@@ -50,6 +50,7 @@ final class ContentControllerTest extends TestCase
             self::COURSE.'/tools/index.html' => '<p>Chisels</p>',
             self::COURSE.'/tools/img/logo.png' => 'PNG',
             self::COURSE.'/style.css' => 'p{}',
+            self::COURSE.'/PAGE.HTML' => '<p>Loud</p>',
             self::OTHER.'/index.html' => '<p>Answers</p>',
         ];
         $this->controller = new ContentController($storage, $this->urls, 'https://learn.example.org', 'https://learn.example.org');
@@ -83,6 +84,14 @@ final class ContentControllerTest extends TestCase
             "frame-ancestors 'self' https://learn.example.org",
         ]), $response->headers->get('Content-Security-Policy'));
         self::assertStringNotContainsString("'self'", explode('; frame-ancestors', $response->headers->get('Content-Security-Policy'))[0]);
+    }
+
+    public function testTheTypeOfAFileFollowsItsExtensionInAnyCase(): void
+    {
+        $response = $this->get($this->urls->url(CourseId::of(self::COURSE), self::LAUNCH, 'PAGE.HTML'));
+
+        self::assertSame('text/html; charset=UTF-8', $response->headers->get('Content-Type'));
+        self::assertNull($response->headers->get('Content-Disposition'));
     }
 
     public function testTheRelativeAddressesOfThePackageInheritTheSignedPrefix(): void

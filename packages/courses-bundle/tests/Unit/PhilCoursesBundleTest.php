@@ -256,6 +256,15 @@ final class PhilCoursesBundleTest extends TestCase
             }
         }
 
+        foreach ([60 => true, 86_400 => true, 59 => false, 86_401 => false] as $ttl => $accepted) {
+            try {
+                self::assertSame($ttl, $this->load([['content' => ['url_ttl' => $ttl]]])->getDefinition(ContentSignatures::class)->getArgument(2));
+                self::assertTrue($accepted, 'The duration of the signed prefix is accepted: '.$ttl);
+            } catch (InvalidConfigurationException) {
+                self::assertFalse($accepted, 'The duration of the signed prefix is refused: '.$ttl);
+            }
+        }
+
         self::assertTrue($this->load([['locked_activities' => 'show']])->getDefinition(CourseController::class)->getArgument(13));
     }
 
