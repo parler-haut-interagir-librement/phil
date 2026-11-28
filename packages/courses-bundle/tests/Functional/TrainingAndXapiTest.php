@@ -7,6 +7,7 @@ namespace Phil\CoursesBundle\Tests\Functional;
 use Doctrine\DBAL\Connection;
 use Override;
 use Phil\CoursesBundle\Application\ActivityType\XapiActivity;
+use Phil\CoursesBundle\Application\ContentSignatures;
 use Phil\CoursesBundle\Application\Courses;
 use Phil\CoursesBundle\Application\Enrollments;
 use Phil\CoursesBundle\Domain\Model\Course;
@@ -65,7 +66,7 @@ final class TrainingAndXapiTest extends WebTestCase
         $this->client->submit($crawler->filter('form[action$="/'.$activity->id->value.'/launch"]')->form(), [], self::ADA);
         self::assertResponseIsSuccessful();
         $src = (string) $this->client->getCrawler()->filter('iframe.phil-courses__frame')->attr('src');
-        self::assertStringStartsWith('http://content.localhost/content/'.$course->id->value.'/knots/index.html?endpoint=http%3A%2F%2Flocalhost%2Fcmi5%2Fxapi%2F&auth=Basic%20', $src);
+        self::assertMatchesRegularExpression('#^http://content\.localhost/content/'.ContentSignatures::PATTERN.'/'.$course->id->value.'/knots/index\.html\?endpoint=http%3A%2F%2Flocalhost%2Fcmi5%2Fxapi%2F&auth=Basic%20#', $src);
         parse_str((string) parse_url($src, \PHP_URL_QUERY), $query);
         $xapi = ['HTTP_AUTHORIZATION' => Json::text($query, 'auth'), 'HTTP_X_EXPERIENCE_API_VERSION' => '1.0.3', 'CONTENT_TYPE' => 'application/json'];
         $actor = Json::decode(Json::text($query, 'actor'));

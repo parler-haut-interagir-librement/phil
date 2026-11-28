@@ -6,12 +6,27 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.4.1-alpha.
+The next version is 0.5.0-alpha.
 
 ### Security
 
+- The files of the imported SCORM, cmi5 and xAPI packages were served on the content origin to anyone who knew a
+  course's identifier. They are served only under a signed prefix, `<base URL>/<expiry>.<signature>.<launch>/<course>/`,
+  that each launch gives: an HMAC-SHA256 of the course, the launch — the SCORM attempt, the cmi5 or xAPI session, or the
+  enrollment without the run time — and the expiry, under a key derived by HKDF-SHA256 from `content.secret`, which
+  defaults to `kernel.secret`, compared in constant time. A prefix holds `content.url_ttl` seconds, two hours by default.
+  The relative addresses of a package inherit it; a forged, altered or expired prefix, or one of another course, is
+  answered 404 as a missing file. The content security policy of the files names their signed directory instead of
+  `'self'`.
 - `ScormController::commit()` checked its limit of 2 MiB after reading the whole body when no `Content-Length` was
   sent, before the CSRF and attempt tokens. It reads the stream to one byte past `MAX_BYTES` and no further.
+
+### Changed
+
+- The launch URLs of the files of a package change: the route `phil_courses_content` is `/{prefix}/{path}`, and an
+  address without a signed prefix is not found. `ContentUrls` takes a `ContentSignatures` after its base URL, and
+  `ContentUrls::url()` the identifier of the launch after the course. A web server that served the storage directory
+  itself no longer fits: the content origin is routed to the application.
 
 ## 0.4.0-alpha - 2026-11-26
 

@@ -11,9 +11,10 @@ use Phil\Url\Exception\InvalidUrl;
 use Phil\Url\Url;
 
 /**
- * The addresses of the imported files on the content origin: its base URL, then the course, then the file's path, each
- * segment percent-encoded. The content origin is not the application's, so that the scripts of a package never run
- * with the application's cookies.
+ * The addresses of the imported files on the content origin: its base URL, then the signed prefix of the launch, then
+ * the course, then the file's path, each segment percent-encoded. The content origin is not the application's, so that
+ * the scripts of a package never run with the application's cookies, and serves a file only under a prefix signed for
+ * its course that has not expired, so that knowing a course's identifier does not open its files.
  */
 final readonly class ContentUrls
 {
@@ -25,8 +26,11 @@ final readonly class ContentUrls
      *
      * @throws InvalidCourse when the base is not an absolute HTTP address
      */
-    public function __construct(?string $base, bool $allowLocalhost = false)
-    {
+    public function __construct(
+        ?string $base,
+        private ContentSignatures $signatures,
+        bool $allowLocalhost = false,
+    ) {
         if (null === $base) {
             $this->base = null;
 
@@ -43,6 +47,16 @@ final readonly class ContentUrls
     public function isConfigured(): bool
     {
         return null !== $this->base;
+    }
+
+    /**
+     * @throws ActivityUnavailable when no content origin is configured
+     */
+    public function ensureConfigured(): void
+    {
+        if (null === $this->base) {
+            throw ActivityUnavailable::because('The content of imported courses is served from the content origin, which "phil_courses.content.base_url" does not name.');
+        }
     }
 
     /**
@@ -72,20 +86,42 @@ final readonly class ContentUrls
     }
 
     /**
-     * @param string  $path  the file's path inside the course's directory
-     * @param ?string $query what follows the path: the parameters of a SCORM item, with their `?` or `#`
+     * The address of a file of the course for one launch, under a prefix signed for the course and the launch.
+     *
+     * @param string  $launch the identifier of the attempt, the session or the enrollment the file is launched for
+     * @param string  $path   the file's path inside the course's directory
+     * @param ?string $query  what follows the path: the parameters of a SCORM item, with their `?` or `#`
      *
      * @throws ActivityUnavailable when no content origin is configured
+     * @throws InvalidCourse       when the launch is not an identifier
      */
-    public function url(CourseId $course, string $path, ?string $query = null): string
+    public function url(CourseId $course, string $launch, string $path, ?string $query = null): string
     {
-        if (null === $this->base) {
-            throw ActivityUnavailable::because('The content of imported courses is served from the content origin, which "phil_courses.content.base_url" does not name.');
-        }
-
+        $this->ensureConfigured();
         $segments = array_map(rawurlencode(...), explode('/', $course->value.'/'.$path));
 
-        return $this->base.'/'.implode('/', $segments).$this->query($query);
+        return $this->base.'/'.rawurlencode($this->signatures->prefix($course, $launch)).'/'.implode('/', $segments).$this->query($query);
+    }
+
+    /**
+     * The directory a signed prefix opens for a course, with its trailing slash: the only place the content security
+     * policy of its files lets them load from; null when no content origin is configured.
+     */
+    public function directory(string $prefix, string $course): ?string
+    {
+        if (null === $this->base) {
+            return null;
+        }
+
+        return $this->base.'/'.rawurlencode($prefix).'/'.rawurlencode($course).'/';
+    }
+
+    /**
+     * Whether the prefix was signed for this course and has not expired.
+     */
+    public function allows(string $prefix, string $course): bool
+    {
+        return $this->signatures->allows($prefix, $course);
     }
 
     private function query(?string $query): string

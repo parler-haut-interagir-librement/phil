@@ -127,7 +127,9 @@ final class XapiRuntimeTest extends TestCase
         $launch = $this->store->learning->launch($this->enrollment, $this->framed->id);
 
         self::assertSame(LaunchWindow::Embedded, $launch->window);
-        self::assertStringStartsWith('https://content.example.org/'.$this->framed->course->value.'/sails/index.html?mode=short&endpoint=', (string) $launch->url);
+        $session = $this->store->sessionStore->open($this->enrollment->id, $this->framed->id)[0];
+        self::assertStringStartsWith($this->store->urls->url($this->framed->course, $session->id->value, 'sails/index.html', '?mode=short').'&endpoint=', (string) $launch->url);
+        self::assertMatchesRegularExpression('#^https://content\.example\.org/[0-9]+\.[A-Za-z0-9_-]{43}\.'.$session->id->value.'/'.$this->framed->course->value.'/sails/index\.html\?#', (string) $launch->url);
     }
 
     public function testALaunchAbandonsTheSessionStillOpen(): void

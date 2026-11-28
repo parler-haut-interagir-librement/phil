@@ -14,10 +14,13 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Serves the files of the imported packages, on the content origin only: a request to any other host is not found,
- * so that a package's scripts never run on the application's origin, with its cookies. Each file goes out with the
- * media type of its extension — an unknown one as a download —, `nosniff`, no referrer, and a content security policy
- * that lets the content run its own scripts and talk to the application's xAPI endpoint, and be framed by the
- * application, or by the frame of the SCORM run time on the content origin itself.
+ * so that a package's scripts never run on the application's origin, with its cookies. A file is served only under a
+ * prefix signed for its course that has not expired, as `ContentUrls` gives it to a launch: a forged, altered or
+ * expired prefix, one of another course, and a file that does not exist are all answered 404 alike. Each file goes out
+ * with the media type of its extension — an unknown one as a download —, `nosniff`, no referrer, and a content
+ * security policy that lets the content load and run only what lies under its signed directory, talk to the
+ * application's xAPI endpoint, and be framed by the application, or by the frame of the SCORM run time on the content
+ * origin itself.
  */
 final readonly class ContentController
 {
@@ -45,10 +48,21 @@ final readonly class ContentController
     ) {
     }
 
-    public function serve(Request $request, string $path): Response
+    /**
+     * @param string $prefix the signed prefix of the launch
+     * @param string $path   the course, then the file's path in its directory
+     */
+    public function serve(Request $request, string $prefix, string $path): Response
     {
         if (null === $this->urls->origin() || $request->getSchemeAndHttpHost() !== $this->urls->origin()) {
             throw new NotFoundHttpException('The content is served from the content origin only.');
+        }
+
+        $course = explode('/', $path, 2)[0];
+        $directory = $this->urls->directory($prefix, $course);
+
+        if (null === $directory || !$this->urls->allows($prefix, $course)) {
+            throw new NotFoundHttpException('No such file.');
         }
 
         try {
@@ -67,7 +81,7 @@ final readonly class ContentController
             'Content-Type' => $type ?? 'application/octet-stream',
             'X-Content-Type-Options' => 'nosniff',
             'Referrer-Policy' => 'no-referrer',
-            'Content-Security-Policy' => $this->policy(),
+            'Content-Security-Policy' => $this->policy($directory),
             'Cache-Control' => 'private, max-age=300',
         ]);
 
@@ -78,19 +92,22 @@ final readonly class ContentController
         return $response;
     }
 
-    private function policy(): string
+    /**
+     * @param string $directory the directory the signed prefix opens, the only source of the content's own files
+     */
+    private function policy(string $directory): string
     {
         return implode('; ', [
-            "default-src 'self'",
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
-            "style-src 'self' 'unsafe-inline'",
-            "img-src 'self' data: blob:",
-            "media-src 'self' blob:",
-            "font-src 'self' data:",
-            "connect-src 'self'".(null === $this->connectTo ? '' : ' '.$this->connectTo),
+            'default-src '.$directory,
+            "script-src {$directory} 'unsafe-inline' 'unsafe-eval'",
+            "style-src {$directory} 'unsafe-inline'",
+            "img-src {$directory} data: blob:",
+            "media-src {$directory} blob:",
+            "font-src {$directory} data:",
+            'connect-src '.$directory.(null === $this->connectTo ? '' : ' '.$this->connectTo),
             "object-src 'none'",
-            "base-uri 'self'",
-            "form-action 'self'",
+            'base-uri '.$directory,
+            'form-action '.$directory,
             'frame-ancestors '.(null === $this->frameAncestors ? "'none'" : "'self' ".$this->frameAncestors),
         ]);
     }

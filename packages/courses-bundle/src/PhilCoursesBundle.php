@@ -6,6 +6,7 @@ namespace Phil\CoursesBundle;
 
 use Override;
 use Phil\CoursesBundle\Application\Cmi5\Cmi5Settings;
+use Phil\CoursesBundle\Application\ContentSignatures;
 use Phil\CoursesBundle\Application\Scorm\ScormTokens;
 use Phil\CoursesBundle\Application\Training\TrainingSettings;
 use Phil\CoursesBundle\Domain\ValueObject\Credits;
@@ -143,6 +144,8 @@ final class PhilCoursesBundle extends AbstractBundle
                     ->scalarNode('base_url')->info('The base URL of the content origin, such as "https://content.example.org"; null leaves the imported content without a place to launch from.')->defaultNull()->end()
                     ->scalarNode('application_origin')->info('The origin of the site that frames the content, such as "https://www.example.org"; the origin of "cmi5.actor_home_page" when null.')->defaultNull()->end()
                     ->booleanNode('allow_localhost')->info('Whether the content origin and the home page of the accounts may be on localhost, in development.')->defaultFalse()->end()
+                    ->integerNode('url_ttl')->info('How many seconds the signed prefix of a launch opens the files of its course.')->min(60)->max(86_400)->defaultValue(ContentSignatures::TTL)->end()
+                    ->scalarNode('secret')->info('The secret the prefixes of the content addresses are signed with, under a key derived for this usage alone.')->cannotBeEmpty()->defaultValue('%kernel.secret%')->end()
                 ->end()
             ->end();
     }

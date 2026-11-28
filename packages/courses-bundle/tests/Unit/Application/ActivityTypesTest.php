@@ -9,6 +9,7 @@ use Phil\CoursesBundle\Application\ActivityType\Cmi5Activity;
 use Phil\CoursesBundle\Application\ActivityType\LinkActivity;
 use Phil\CoursesBundle\Application\ActivityType\PageActivity;
 use Phil\CoursesBundle\Application\ActivityType\ScormActivity;
+use Phil\CoursesBundle\Application\ContentSignatures;
 use Phil\CoursesBundle\Application\ContentUrls;
 use Phil\CoursesBundle\Application\Launch;
 use Phil\CoursesBundle\Application\LaunchWindow;
@@ -25,6 +26,7 @@ use Phil\CoursesBundle\Tests\Unit\Fixture\Store;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(PageActivity::class)]
 #[CoversClass(LinkActivity::class)]
@@ -86,7 +88,7 @@ final class ActivityTypesTest extends TestCase
 
     public function testAScormContentIsFramedFromTheContentOrigin(): void
     {
-        $scorm = new ScormActivity(new ContentUrls('https://content.example.org/base/'));
+        $scorm = new ScormActivity(Store::contentUrls('https://content.example.org/base/'));
 
         self::assertSame('scorm', $scorm->name());
         self::assertTrue($scorm->completesManually());
@@ -95,7 +97,8 @@ final class ActivityTypesTest extends TestCase
 
         $launch = $scorm->launch($this->activity('scorm', ['path' => 'tools/chisels care.html', 'query' => '?page=2']), $this->enrollment());
         self::assertSame(LaunchWindow::Embedded, $launch->window);
-        self::assertSame('https://content.example.org/base/c/tools/chisels%20care.html?page=2', $launch->url);
+        self::assertSame(Store::contentUrls('https://content.example.org/base/')->url(CourseId::of('c'), 'e', 'tools/chisels care.html', '?page=2'), $launch->url);
+        self::assertMatchesRegularExpression('#^https://content\.example\.org/base/1794571200\.[A-Za-z0-9_-]{43}\.e/c/tools/chisels%20care\.html\?page=2$#D', $launch->url);
 
         foreach ([[], ['path' => 3], ['path' => 'a.html', 'query' => 4]] as $settings) {
             try {
@@ -121,22 +124,27 @@ final class ActivityTypesTest extends TestCase
 
     public function testTheContentOriginBuildsTheAddresses(): void
     {
-        $urls = new ContentUrls('https://Content.example.org:8443/files');
+        $urls = Store::contentUrls('https://Content.example.org:8443/files');
 
         self::assertTrue($urls->isConfigured());
         self::assertSame('https://content.example.org:8443', $urls->origin());
-        self::assertSame('https://content.example.org:8443/files/c/a.html', $urls->url(CourseId::of('c'), 'a.html'));
-        self::assertSame('https://content.example.org:8443/files/c/a.html', $urls->url(CourseId::of('c'), 'a.html', ''));
-        self::assertSame('https://content.example.org:8443/files/c/a.html?x=1', $urls->url(CourseId::of('c'), 'a.html', 'x=1'));
-        self::assertSame('https://content.example.org:8443/files/c/a.html#top', $urls->url(CourseId::of('c'), 'a.html', '#top'));
-        self::assertSame('http://content.localhost/c/a.html', new ContentUrls('http://content.localhost', true)->url(CourseId::of('c'), 'a.html'));
+        $prefix = new ContentSignatures(new MockClock('2026-11-13 10:00:00 UTC'), Store::SECRET)->prefix(CourseId::of('c'), 'l');
+        self::assertSame('https://content.example.org:8443/files/'.$prefix.'/c/a.html', $urls->url(CourseId::of('c'), 'l', 'a.html'));
+        self::assertSame('https://content.example.org:8443/files/'.$prefix.'/c/a.html', $urls->url(CourseId::of('c'), 'l', 'a.html', ''));
+        self::assertSame('https://content.example.org:8443/files/'.$prefix.'/c/a.html?x=1', $urls->url(CourseId::of('c'), 'l', 'a.html', 'x=1'));
+        self::assertSame('https://content.example.org:8443/files/'.$prefix.'/c/a.html#top', $urls->url(CourseId::of('c'), 'l', 'a.html', '#top'));
+        self::assertSame('https://content.example.org:8443/files/'.$prefix.'/c/', $urls->directory($prefix, 'c'));
+        self::assertTrue($urls->allows($prefix, 'c'));
+        self::assertFalse($urls->allows($prefix, 'd'));
+        self::assertSame('http://content.localhost/'.$prefix.'/c/a.html', Store::contentUrls('http://content.localhost', true)->url(CourseId::of('c'), 'l', 'a.html'));
 
-        $none = new ContentUrls(null);
+        $none = Store::contentUrls(null);
         self::assertFalse($none->isConfigured());
         self::assertNull($none->origin());
+        self::assertNull($none->directory($prefix, 'c'));
 
         try {
-            new ContentUrls('http://content.localhost');
+            Store::contentUrls('http://content.localhost');
             self::fail('Localhost is accepted.');
         } catch (InvalidCourse $invalidCourse) {
             self::assertStringStartsWith('The base URL of the content origin is not an address: ', $invalidCourse->getMessage());
@@ -145,7 +153,7 @@ final class ActivityTypesTest extends TestCase
         $this->expectException(ActivityUnavailable::class);
         $this->expectExceptionMessageIsOrContains('"phil_courses.content.base_url"');
 
-        $none->url(CourseId::of('c'), 'a.html');
+        $none->url(CourseId::of('c'), 'l', 'a.html');
     }
 
     /**

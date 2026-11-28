@@ -51,7 +51,7 @@ refuses one that holds an `@`; an application whose users sign in with their e-m
 Where the files of the imported packages are kept: `write()`, `exists()`, `read()` and `removeDirectory()`, on
 relative paths the import checked. `FilesystemContentStorage` writes to `phil_courses.storage.directory`; an
 application names its own in `phil_courses.storage.service`, an object storage for instance. The content origin then
-serves the files from there.
+serves the files from there, through `ContentController`, which checks the signed prefix of each request first.
 
 ## `LearningRecordStore`
 

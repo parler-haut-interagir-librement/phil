@@ -19,7 +19,8 @@ The bundle imports SCORM 1.2, SCORM 2004 and cmi5 packages, to run them or to mi
 read by phil/elearning-packages. The ZIP archive is read within bounds — its size, its number of entries, the size of
 each file uncompressed, its compression ratio —, and an entry that would leave the package, a symbolic link or a corrupt
 entry is refused. The manifest is parsed without any document type or entity. The files are stored apart, and served
-from a content origin that is not the application's, with a content security policy.
+from a content origin that is not the application's, under an address signed for the launch that expires, with a
+content security policy.
 SCORM content runs inside the platform: a Stimulus controller frames it under the run-time API of SCORM 1.2 (`API`) or
 SCORM 2004 (`API_1484_11`), which answers each call at once by the data model of phil/elearning-packages and sends the
 commits to an endpoint that checks them again. Attempts are kept with their tracking data — suspended and resumed,
@@ -101,7 +102,7 @@ on SQLite, MySQL 8.4 and PostgreSQL 17.
 | The state documents of the units with a remote store | Kept in the store inside the bundle, never sent: the port names no agent, which the State resource of xAPI asks for |
 | A remote store on a private network | Refused by phil/safe-http: an application's own adapter of the port reaches it |
 | The upgrade of the tables of an earlier schema, on SQLite, MySQL and PostgreSQL | Implemented and tested |
-| The content served from its own origin, with its content security policy | Implemented and tested |
+| The content served from its own origin, under a signed and expiring prefix, with its content security policy | Implemented and tested |
 | `phil:courses:import`, `phil:courses:import-results`, `phil:courses:retries` | Implemented and tested |
 | The pages — outline, activity, enrollment, second chance — with the recipes of the kit, English and French | Implemented and tested |
 | The Flex recipe: the bundle, its configuration and its routes | Written in `recipe/0.2`, for the recipes repository of PHIL; `recipe/0.1` serves the versions 0.1 |
@@ -126,7 +127,7 @@ on SQLite, MySQL 8.4 and PostgreSQL 17.
 | [Learning paths](doc/learning-paths.md) | Ordered courses with prerequisites, the enrollment in a path, its progress and its completion, certificates and badges, privacy. |
 | [Equivalent courses](doc/equivalent-courses.md) | One training in several languages: the groups, the course of the learner's language, the completion recognised across the group. |
 | [Catalogues](doc/catalogues.md) | The public catalogue and those of the units, the order of the courses, filters, sorts and pages, self-enrollment, the courses sold through phil/commerce-bundle, the pages. |
-| [Security](doc/security.md) | The bounds of the archive and the manifest, the content origin and its headers, the SCORM run time, the remote store, the administration page, the catalogues. |
+| [Security](doc/security.md) | The bounds of the archive and the manifest, the content origin, its signed addresses and its headers, the SCORM run time, the remote store, the administration page, the catalogues. |
 | [Extension points](doc/extension-points.md) | The ports, the events, the services to replace, and when they are stable. |
 | [Testing](doc/testing.md) | The bundle's tests, the servers and the learning record store its integration tests read, and the fuzz target. |
 | [Reference](doc/reference.md) | Every class and file of the bundle. |

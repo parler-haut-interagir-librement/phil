@@ -82,7 +82,8 @@
 | `Application\ActivityTypes` | The activity types by name |
 | `Application\ActivityType\PageActivity`, `LinkActivity`, `ScormActivity`, `Cmi5Activity`, `XapiActivity` | The adapters of the activity types |
 | `Application\Launch`, `LaunchWindow`, `LaunchUrl` | Where the learner goes to take an activity, and the parameters added to its URL |
-| `Application\ContentUrls` | The addresses of the files on the content origin |
+| `Application\ContentUrls` | The addresses of the files on the content origin, under the signed prefix of a launch |
+| `Application\ContentSignatures` | The signed prefixes: the expiry, an HMAC-SHA256 of the course, the launch and the expiry, and the launch |
 | `Application\CourseOutline`, `ModuleOutline`, `ActivityStatus` | A course read as an outline, and where an activity stands |
 | `Application\Contract\ActivityType`, `CurrentLearner`, `ContentStorage`, `LearningRecordStore`, `Cmi5Endpoints`, `XapiPackageReader`, `AssigneeMembers`, `TrainingNotifier`, `LearnerUnits`, `CourseCheckout`, `TrainingCosts`, `TrainingUnits` | The ports; the packages are opened through the `PackageOpener` of phil/elearning-packages |
 | `Application\Import\CourseImporter` | Imports a package or a course structure, read by phil/elearning-packages |

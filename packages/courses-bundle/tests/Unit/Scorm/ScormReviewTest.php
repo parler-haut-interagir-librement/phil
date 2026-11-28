@@ -6,7 +6,6 @@ namespace Phil\CoursesBundle\Tests\Unit\Scorm;
 
 use Phil\CoursesBundle\Application\ActivityType\ScormActivity;
 use Phil\CoursesBundle\Application\ActivityTypes;
-use Phil\CoursesBundle\Application\ContentUrls;
 use Phil\CoursesBundle\Application\Learning;
 use Phil\CoursesBundle\Application\Scorm\ScormLaunch;
 use Phil\CoursesBundle\Application\Scorm\ScormRuntime;
@@ -157,7 +156,7 @@ final class ScormReviewTest extends TestCase
         [$activity, $enrollment] = $this->activity('scorm12');
         $page = $this->store->courses->addActivity($activity->module, 'P', 'page', ['body' => 'Hi']);
         $later = $this->store->courses->addActivity($activity->module, 'L', 'scorm', ['path' => 'a.html', 'scorm_version' => 'scorm12'], release: Release::daysAfterEnrollment(3));
-        $types = new ActivityTypes([new ScormActivity(new ContentUrls(Store::CONTENT), $this->store->scorm), ...array_map($this->store->types->get(...), ['page', 'link', 'cmi5'])]);
+        $types = new ActivityTypes([new ScormActivity(Store::contentUrls(), $this->store->scorm), ...array_map($this->store->types->get(...), ['page', 'link', 'cmi5'])]);
         $learning = new Learning($this->store->enrollments, $this->store->availabilities, $types);
         $launch = $learning->launch($enrollment, $activity->id);
         $this->store->scorm->commit((string) $launch->scorm?->token, ['cmi.core.lesson_status' => 'passed'], true);
@@ -166,7 +165,7 @@ final class ScormReviewTest extends TestCase
         self::assertSame([], $this->store->learning->reviewable($enrollment));
         self::assertSame([], new Learning($this->store->enrollments, $this->store->availabilities, new ActivityTypes([]))->reviewable($enrollment));
         $review = $learning->review($enrollment, $activity->id);
-        self::assertSame(Store::CONTENT.'/'.$activity->course->value.'/a.html', $review->url);
+        self::assertSame(Store::contentUrls()->url($activity->course, (string) $review->scorm?->attempt->value, 'a.html'), $review->url);
         self::assertTrue($review->scorm?->review);
 
         foreach ([

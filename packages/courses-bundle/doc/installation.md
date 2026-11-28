@@ -64,12 +64,12 @@ phil_courses_admin:
 |---|---|---|
 | `config/routes.php` | The pages of a course: the outline, the course of the learner's language, the enrollment, the launch, the completion, the second chance, the commit endpoint of the SCORM sessions, the learner's training and transcript; the catalogues and the enrollment from a catalogue | Behind the application's firewall: the pages need a learner, and a commit names its attempt by its token. The pages of the catalogues also answer a visitor signed out, with the public catalogues: an application that shows them to everyone lets `/catalogues` through its access control |
 | `config/cmi5_routes.php` | The fetch URL and the xAPI endpoint the cmi5 units and the xAPI activities talk to | Outside it: each request carries the token of its session, not the learner's cookies |
-| `config/content_routes.php` | The files of the imported packages, and the frame of the SCORM run time under `_phil/scorm/` | Outside it, and answered on the content origin only |
+| `config/content_routes.php` | The files of the imported packages, under the signed prefix of a launch, and the frame of the SCORM run time under `_phil/scorm/` | Outside it, and answered on the content origin only: a file needs a prefix signed for its course that has not expired |
 | `config/admin_routes.php` | The administration pages: the second chances, the training overdue or due soon, the transcripts of the learners | Behind the application's firewall: the pages ask for the roles `phil_courses.admin.role` and `phil_courses.training.manager_role` |
 
-An application whose web server serves the storage directory on the content origin does not import the content routes;
-it routes `<content base URL>/_phil/scorm/` to the application, for the frame of the SCORM run time, and
-[Security](security.md) gives the headers to send.
+The content routes check the signed prefix of each file, as [Security](security.md#the-signed-addresses) explains. A
+web server that serves the storage directory itself would hand the files to anyone who knows a course's identifier:
+route the whole content origin to the application instead, and let a cache or a CDN in front of it keep the files.
 
 ## The Stimulus controller
 
@@ -95,9 +95,8 @@ composer require symfony/asset-mapper symfony/stimulus-bundle
 
 The files of an imported package hold scripts the application did not write. They are served from a content origin —
 another host than the application's, best on another registrable domain — so that those scripts never run with the
-application's cookies. Point a host of the content origin at the application, or at a web server that serves the
-storage directory, and name it in `phil_courses.content.base_url`. Without it, the bundle imports packages but does not
-launch their content.
+application's cookies. Point a host of the content origin at the application and name it in
+`phil_courses.content.base_url`. Without it, the bundle imports packages but does not launch their content.
 
 ## The tables of the SCORM attempts
 

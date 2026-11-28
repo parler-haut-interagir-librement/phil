@@ -7,7 +7,6 @@ namespace Phil\CoursesBundle\Tests\Unit\Scorm;
 use DateTimeImmutable;
 use DateTimeZone;
 use Phil\CoursesBundle\Application\ActivityType\ScormActivity;
-use Phil\CoursesBundle\Application\ContentUrls;
 use Phil\CoursesBundle\Application\Scorm\CommitAnswer;
 use Phil\CoursesBundle\Application\Scorm\ScormRuntime;
 use Phil\CoursesBundle\Application\Scorm\TimeLimit;
@@ -92,7 +91,7 @@ final class ScormTimeLimitTest extends TestCase
 
     public function testTheActivityChecksItsOwnLimit(): void
     {
-        $type = new ScormActivity(new ContentUrls(Store::CONTENT));
+        $type = new ScormActivity(Store::contentUrls());
         self::assertSame(['path' => 'a.html', 'time_limit' => 600], $type->settings(['path' => 'a.html', 'time_limit' => 600]));
         self::assertSame(['path' => 'a.html', 'time_limit' => 1], $type->settings(['path' => 'a.html', 'time_limit' => 1]));
         self::assertSame(['path' => 'a.html', 'time_limit' => 35_999_999], $type->settings(['path' => 'a.html', 'time_limit' => 35_999_999]));

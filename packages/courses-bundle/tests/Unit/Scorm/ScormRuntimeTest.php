@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Phil\CoursesBundle\Tests\Unit\Scorm;
 
 use Phil\CoursesBundle\Application\ActivityType\ScormActivity;
-use Phil\CoursesBundle\Application\ContentUrls;
 use Phil\CoursesBundle\Application\Launch;
 use Phil\CoursesBundle\Application\LaunchWindow;
 use Phil\CoursesBundle\Application\Scorm\CommitAnswer;
@@ -245,15 +244,17 @@ final class ScormRuntimeTest extends TestCase
     public function testTheActivityTypeLaunchesThroughTheRunTime(): void
     {
         [$activity, $enrollment] = $this->activity('scorm2004');
-        $type = new ScormActivity(new ContentUrls(Store::CONTENT), $this->store->scorm);
+        $type = new ScormActivity(Store::contentUrls(), $this->store->scorm);
         $launch = $type->launch($activity, $enrollment);
 
         self::assertFalse($type->completesManually());
-        self::assertTrue(new ScormActivity(new ContentUrls(Store::CONTENT))->completesManually());
+        self::assertTrue(new ScormActivity(Store::contentUrls())->completesManually());
         self::assertSame(LaunchWindow::Embedded, $launch->window);
-        self::assertSame(Store::CONTENT.'/'.$activity->course->value.'/a.html', $launch->url);
         self::assertInstanceOf(ScormLaunch::class, $launch->scorm);
-        self::assertNull(new ScormActivity(new ContentUrls(Store::CONTENT))->launch($activity, $enrollment)->scorm);
+        self::assertSame(Store::contentUrls()->url($activity->course, $launch->scorm->attempt->value, 'a.html'), $launch->url);
+        $manual = new ScormActivity(Store::contentUrls())->launch($activity, $enrollment);
+        self::assertNull($manual->scorm);
+        self::assertSame(Store::contentUrls()->url($activity->course, $enrollment->id->value, 'a.html'), $manual->url);
     }
 
     public function testATokenExpiresAndIsBoundToItsSignature(): void

@@ -146,10 +146,11 @@ return [
         ],
     ],
     'fuzz' => [
-        // The checks of the cmi5 and xAPI statements, the body of a SCORM commit and the query string of a catalogue page on
-        // bytes nobody wrote, from the seeds of tests/Fuzz/corpus/<target>.
+        // The checks of the cmi5 and xAPI statements, the body of a SCORM commit, the query string of a catalogue page and the
+        // signed prefix of a content address on bytes nobody wrote, from the seeds of tests/Fuzz/corpus/<target>.
         'targets' => [
             'catalogue-query' => 'tests/Fuzz/catalogue-query.php',
+            'content-prefix' => 'tests/Fuzz/content-prefix.php',
             'cmi5-statement' => 'tests/Fuzz/cmi5-statement.php',
             'scorm-commit' => 'tests/Fuzz/scorm-commit.php',
             'xapi-statement' => 'tests/Fuzz/xapi-statement.php',
