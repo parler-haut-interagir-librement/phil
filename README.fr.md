@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2d8a89b24a116cb471be0d499825760e00c096e5ab748c5ef92fa8968784e970 -->
+<!-- phil-dev source-sha256=e56a9fb6c02c4b380b588e8d1abf73141c24a1d17773be19c8ffcc717c539283 -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -362,6 +362,7 @@ règles que suit un changement.
 | [`phil/courses-bundle`](https://github.com/parler-haut-interagir-librement/courses-bundle) | Des cours en ligne dans Symfony : modules et activités, inscriptions, progression et achèvement, ouverture par date, import des paquets SCORM et cmi5, lancements cmi5 vérifiés, un magasin xAPI local ou distant. |
 | [`phil/competencies`](https://github.com/parler-haut-interagir-librement/competencies) | Savoir ce que chaque personne maîtrise : référentiels de compétences à identifiants stables, évaluations sur des échelles, plans par rôle, alignement Open Badges, import CASE et CSV. |
 | [`phil/spaced-repetition`](https://github.com/parler-haut-interagir-librement/spaced-repetition) | Planifiez des révisions pour que l'apprenant retienne plus en étudiant moins : l'algorithme FSRS-6, des étapes d'apprentissage, une file de révision et des journaux de révision à rejouer. |
+| [`phil/story-graph`](https://github.com/parler-haut-interagir-librement/story-graph) | Écrivez des leçons à embranchements et des livres-jeux sous forme de graphes vérifiés : choix conditionnés par des règles, variables, choix à usage unique et de repli, lectures à conserver, Twee 3. |
 | [`phil/virtual-classroom`](https://github.com/parler-haut-interagir-librement/virtual-classroom) | Des classes en ligne en direct derrière un seul port : salles BigBlueButton et Jitsi, liens d'accès signés par rôle, assiduité avec heures d'arrivée et de départ, enregistrements. |
 | [`phil/virtual-classroom-bundle`](https://github.com/parler-haut-interagir-librement/virtual-classroom-bundle) | Des classes en direct dans Symfony sur BigBlueButton ou Jitsi : liens d'accès par rôle, assiduité et enregistrements par des webhooks signés, assiduité comptée comme achèvement de cours. |
 | [`phil/mime-reader`](https://github.com/parler-haut-interagir-librement/mime-reader) | Des courriels bruts lus comme des entrées hostiles : champs d'en-tête, parties MIME imbriquées et champs des rapports sous des limites, corps décodés à la demande en UTF-8. |
