@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6c521130396168afae84daca266be7420062a3aace95c5d1a52d6a4ac430ceb5 -->
+<!-- phil-dev source-sha256=366b64499a6920039cedd552330847419af68135406b95c63e45bb6190df2f04 -->
 # Tests
 
 ## Les tests du paquet
@@ -10,7 +10,7 @@ vendor/bin/phpunit --no-configuration tests
 
 | Suite | Ce qu'elle couvre |
 |---|---|
-| `tests/Unit` | Le domaine, les points d'entrée, l'import et ses blocs, les achèvements, les règles de cmi5, les énoncés `satisfied`, l'environnement d'exécution SCORM, ses tentatives, jetons, point de terminaison, cadre et module de vie privée, la révision d'une tentative terminée, les limites de temps, le module de vie privée de cmi5, les entrepôts, la mise à niveau des tables, sur SQLite en mémoire, et l'entrepôt de traces d'apprentissage distant sur un client simulé |
+| `tests/Unit` | Le domaine, les points d'entrée, l'import et ses blocs, les achèvements, les règles de cmi5, les énoncés `satisfied`, l'environnement d'exécution SCORM, ses tentatives, jetons, point de terminaison, cadre et module de vie privée, la révision d'une tentative terminée, les limites de temps, les adresses signées du contenu et leurs refus, le module de vie privée de cmi5, les entrepôts, la mise à niveau des tables, sur SQLite en mémoire, et l'entrepôt de traces d'apprentissage distant sur un client simulé |
 | `tests/Functional` | Le bundle dans une petite application : les pages, la page d'administration, l'origine du contenu, l'URL de récupération, le point de terminaison xAPI, les commandes, et un paquet SCORM 1.2 et un paquet SCORM 2004 importés, lancés et validés, suspendus, repris et recommencés, révisés une fois terminés, et une limite de temps appliquée |
 | `tests/Integration` | Les tables, leur mise à niveau et les requêtes sur MySQL 8.4 et PostgreSQL 17 — les tentatives SCORM et leurs clés comparées octet par octet, entre autres, leur temps et leur révision, les enregistrements cmi5 d'un apprenant exportés et effacés —, et un énoncé envoyé à un vrai entrepôt de traces d'apprentissage |
 
@@ -57,11 +57,13 @@ l'enregistrement et la session de son lancement, ou refusé. La cible de fuzzing
 validation et au modèle de données de chaque version des corps que personne n'a écrits : un corps est lu ou refusé, et ce
 qui est conservé reste dans sa limite. La cible de fuzzing `catalogue-query` donne à la lecture d'une page de catalogue des
 chaînes de requête que personne n'a écrites : quoi qu'elles contiennent, la requête lue reste dans ses limites, et la
-chaîne de requête qu'elle écrit se lit comme la même requête. Les lecteurs des paquets et le modèle de données sont
+chaîne de requête qu'elle écrit se lit comme la même requête. La cible de fuzzing `content-prefix` donne à la vérification des adresses signées du contenu des préfixes que personne
+n'a écrits : aucun n'est permis, sauf celui que le site a signé, et aucun pour un autre cours. Les lecteurs des paquets et
+le modèle de données sont
 soumis au fuzzing dans phil/elearning-packages.
 
 ```sh
-composer fuzz -- cmi5-statement scorm-commit catalogue-query
+composer fuzz -- cmi5-statement scorm-commit catalogue-query content-prefix
 ```
 
 ## Bancs d'essai

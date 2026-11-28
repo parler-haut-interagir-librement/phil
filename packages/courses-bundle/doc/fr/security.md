@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=23b37d7a5019aef1801900b154e7268ffe7cceeaa275899adf1fca820339d928 -->
+<!-- phil-dev source-sha256=3c63dbc42006afb824185e7e0afded44bf6c7d9893d10d6ee4ce94f4003ccfe8 -->
 # Sécurité
 
 Un paquet vient d'une autre plateforme, et ses fichiers contiennent des scripts que personne sur ce site n'a écrits.
@@ -52,18 +52,44 @@ de l'activité refuse d'encadrer un contenu dont l'origine est le site lui-même
 part, comme `example-content.org` ; un sous-domaine du domaine du site partage son site, et tout témoin de connexion que
 l'application fixe pour tout le domaine.
 
-`ContentController` ne répond que sur l'origine du contenu — tout autre hôte est introuvable — et envoie chaque fichier
-avec :
+`ContentController` ne répond que sur l'origine du contenu — tout autre hôte est introuvable —, sous un préfixe signé
+seulement, comme l'explique la section suivante, et envoie chaque fichier avec :
 
 | En-tête | Valeur |
 |---|---|
 | `Content-Type` | Le type de son extension parmi HTML, scripts, styles, JSON, XML, texte, sous-titres, images, audio, vidéo, polices et PDF ; `application/octet-stream` avec `Content-Disposition: attachment` pour tout autre |
 | `X-Content-Type-Options` | `nosniff` |
 | `Referrer-Policy` | `no-referrer` |
-| `Content-Security-Policy` | `default-src 'self'` ; scripts et styles de l'origine propre du contenu, en ligne compris, comme l'exige le contenu SCORM ; images, médias et polices de son origine et `data:` ou `blob:` ; `connect-src` son origine et celle de l'application, pour le point de terminaison xAPI ; `object-src 'none'` ; `base-uri` et `form-action` son origine ; `frame-ancestors` l'origine de l'application |
+| `Content-Security-Policy` | `default-src` le répertoire qu'ouvre le préfixe signé, `<base URL>/<prefix>/<course>/` ; scripts et styles de ce répertoire, en ligne compris, comme l'exige le contenu SCORM ; images, médias et polices de ce répertoire et `data:` ou `blob:` ; `connect-src` ce répertoire et l'origine de l'application, pour le point de terminaison xAPI ; `object-src 'none'` ; `base-uri` et `form-action` ce répertoire ; `frame-ancestors` sa propre origine, pour le cadre de l'environnement d'exécution SCORM, et l'origine de l'application |
 
-Un serveur Web qui sert lui-même le répertoire de stockage envoie les mêmes en-têtes, sur un hôte qui ne sert rien
-d'autre.
+Un serveur Web qui sert lui-même le répertoire de stockage ne vérifie aucun préfixe, et remet les fichiers à quiconque
+connaît l'identifiant d'un cours : l'origine du contenu est acheminée vers l'application.
+
+## Les adresses signées
+
+L'adresse d'un fichier d'un cours est `<base URL>/<prefix>/<course>/<path>`. Le préfixe est un seul segment de chemin,
+`<expiry>.<signature>.<launch>` :
+
+| Partie | Ce qu'elle contient |
+|---|---|
+| `expiry` | L'heure Unix de son expiration, `content.url_ttl` secondes après le lancement — deux heures par défaut |
+| `signature` | Un HMAC-SHA256, en Base64 sûr pour les URL, du cours, du lancement et de l'expiration, sous une clé dérivée par HKDF-SHA256 de `content.secret` pour cet usage seul |
+| `launch` | Ce pour quoi les fichiers ont été lancés : la tentative SCORM, la session cmi5 ou xAPI, ou l'inscription quand l'environnement d'exécution SCORM est désactivé |
+
+`ContentUrls` signe un préfixe à chaque lancement, et l'URL de lancement le porte. Puisque le préfixe précède le
+répertoire du cours, toute adresse relative du paquet — une image, un script, la page suivante d'un SCO — l'hérite, et le
+contenu n'a besoin d'aucun changement. Une adresse qui commence par `/` saute le préfixe, et est introuvable.
+
+`ContentSignatures::allows()` compare la signature en temps constant, par `hash_equals()`, puis vérifie l'expiration
+selon l'horloge du serveur. Un préfixe forgé ou modifié — son expiration repoussée, son lancement changé, un caractère de
+sa signature échangé —, signé sous un autre secret, expiré, ou signé pour un autre cours reçoit la réponse `404`, la même
+que pour un fichier qui n'existe pas : la réponse ne dit jamais quelle vérification a échoué. Rien n'est conservé dans la
+base de données, et vérifier un préfixe coûte un HMAC.
+
+Le préfixe est une capacité pour son cours jusqu'à son expiration : quiconque détient l'adresse lit les fichiers du cours
+jusque-là. Il ne quitte le navigateur que dans l'adresse elle-même : l'origine du contenu répond avec
+`Referrer-Policy: no-referrer`, et les fichiers sont gardés en cache `private`. L'énoncé `launched` d'une unité cmi5
+enregistre l'URL de lancement, préfixe compris, dans l'entrepôt de traces d'apprentissage, comme cmi5 le demande.
 
 ## Le cadre
 
@@ -77,7 +103,8 @@ Le cadre de l'environnement d'exécution, `_phil/scorm/frame.html` et ses script
 seulement, avec `default-src 'none'`, des scripts de sa propre origine seulement, `frame-src 'self'` et `frame-ancestors`
 l'origine de l'application : seule l'application l'encadre, et il n'encadre que l'origine du contenu. Les SCO qu'il
 encadre sont servis avec `frame-ancestors 'self'` et l'origine de l'application, afin que le cadre de l'origine du contenu
-puisse les contenir.
+puisse les contenir. Le cadre reçoit le chemin du SCO, son préfixe signé compris, dans l'état de la session, et l'encadre tel
+qu'il l'a reçu.
 
 Le cadre et la page de l'activité se parlent par `postMessage()`, chacun à l'origine de l'autre seulement : le cadre
 n'accepte l'état d'une session que de sa fenêtre parente et de l'origine de l'application, la page de l'activité

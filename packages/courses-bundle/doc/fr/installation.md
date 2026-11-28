@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=20f58f35c447fed3e6a62b16b5e449fdfdef7b33e309075752605e1e5647ea5c -->
+<!-- phil-dev source-sha256=96f4306187fb7377b2860316d6528586e45c60b631a28733cca60553b5c2ce61 -->
 # Installation
 
 ```sh
@@ -66,12 +66,13 @@ phil_courses_admin:
 |---|---|---|
 | `config/routes.php` | Les pages d'un cours : le plan, le cours de la langue de l'apprenant, l'inscription, le lancement, l'achèvement, la seconde chance, et le point de terminaison de validation des sessions SCORM, la formation et le relevé de l'apprenant ; les catalogues et l'inscription depuis un catalogue | Derrière le pare-feu de l'application : les pages exigent un apprenant, et une validation nomme sa tentative par son jeton. Les pages des catalogues répondent aussi à un visiteur déconnecté, avec les catalogues publics : une application qui les montre à tous laisse passer `/catalogues` dans son contrôle d'accès |
 | `config/cmi5_routes.php` | L'URL de récupération et le point de terminaison xAPI auxquels parlent les unités cmi5 et les activités xAPI | En dehors : chaque requête porte le jeton de sa session, non les témoins de connexion de l'apprenant |
-| `config/content_routes.php` | Les fichiers des paquets importés, et le cadre de l'environnement d'exécution SCORM sous `_phil/scorm/` | En dehors, et servis sur l'origine du contenu seulement |
+| `config/content_routes.php` | Les fichiers des paquets importés, sous le préfixe signé d'un lancement, et le cadre de l'environnement d'exécution SCORM sous `_phil/scorm/` | En dehors, et servis sur l'origine du contenu seulement : un fichier exige un préfixe signé pour son cours qui n'a pas expiré |
 | `config/admin_routes.php` | Les pages d'administration : les secondes chances, la formation en retard ou bientôt due, les relevés des apprenants | Derrière le pare-feu de l'application : les pages demandent les rôles `phil_courses.admin.role` et `phil_courses.training.manager_role` |
 
-Une application dont le serveur Web sert le répertoire de stockage sur l'origine du contenu n'importe pas les routes du
-contenu ; il achemine `<content base URL>/_phil/scorm/` vers l'application, pour le cadre de l'environnement d'exécution
-SCORM, et [Sécurité](security.md) donne les en-têtes à envoyer.
+Les routes du contenu vérifient le préfixe signé de chaque fichier, comme l'explique [Sécurité](security.md#les-adresses-signées).
+Un serveur Web qui sert lui-même le répertoire de stockage remettrait les fichiers à quiconque connaît l'identifiant d'un
+cours : acheminez plutôt toute l'origine du contenu vers l'application, et laissez un cache ou un CDN devant elle garder
+les fichiers.
 
 ## Le contrôleur Stimulus
 
@@ -98,8 +99,8 @@ composer require symfony/asset-mapper symfony/stimulus-bundle
 Les fichiers d'un paquet importé contiennent des scripts que l'application n'a pas écrits. Ils sont servis depuis une
 origine de contenu — un autre hôte que celui de l'application, idéalement sur un autre domaine enregistrable — afin que
 ces scripts ne s'exécutent jamais avec les témoins de connexion de l'application. Faites pointer un hôte de l'origine du
-contenu vers l'application, ou vers un serveur Web qui sert le répertoire de stockage, et nommez-le dans
-`phil_courses.content.base_url`. Sans lui, le bundle importe les paquets mais ne lance pas leur contenu.
+contenu vers l'application et nommez-le dans `phil_courses.content.base_url`. Sans lui, le bundle importe les paquets mais
+ne lance pas leur contenu.
 
 ## Les tables des tentatives SCORM
 

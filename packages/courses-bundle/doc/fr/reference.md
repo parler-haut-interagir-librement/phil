@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=63ecdb478f0d84fc56eda6e06c8265ca4a080ced1620e2c63837f579deac3a2d -->
+<!-- phil-dev source-sha256=ca0c4fcec51fcf74d60ae88cb89783bccb212f29b75fb0c4560c62d8a3d3469b -->
 # Référence
 
 ## Bundle
@@ -83,7 +83,8 @@
 | `Application\ActivityTypes` | Les types d'activité par nom |
 | `Application\ActivityType\PageActivity`, `LinkActivity`, `ScormActivity`, `Cmi5Activity`, `XapiActivity` | Les adaptateurs des types d'activité |
 | `Application\Launch`, `LaunchWindow`, `LaunchUrl` | L'endroit où l'apprenant va pour suivre une activité, et les paramètres ajoutés à son URL |
-| `Application\ContentUrls` | Les adresses des fichiers sur l'origine du contenu |
+| `Application\ContentUrls` | Les adresses des fichiers sur l'origine du contenu, sous le préfixe signé d'un lancement |
+| `Application\ContentSignatures` | Les préfixes signés : l'expiration, un HMAC-SHA256 du cours, du lancement et de l'expiration, et le lancement |
 | `Application\CourseOutline`, `ModuleOutline`, `ActivityStatus` | Un cours lu comme un plan, et où en est une activité |
 | `Application\Contract\ActivityType`, `CurrentLearner`, `ContentStorage`, `LearningRecordStore`, `Cmi5Endpoints`, `XapiPackageReader`, `AssigneeMembers`, `TrainingNotifier`, `LearnerUnits`, `CourseCheckout`, `TrainingCosts`, `TrainingUnits` | Les ports ; les paquets sont ouverts par le `PackageOpener` de phil/elearning-packages |
 | `Application\Import\CourseImporter` | Importe un paquet ou une structure de cours, lus par phil/elearning-packages |
