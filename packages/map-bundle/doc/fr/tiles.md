@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0e902755a2c700238615d1463baec1deb2936211d4bfce81facd1168513f8418 -->
+<!-- phil-dev source-sha256=a57fda77a2ac0fdf96dbf92e5a4af18e7553caacd0ed3660511de99362446699 -->
 # Tuiles
 
 Une carte géographique se dessine sur des tuiles, des images de 256 pixels que le navigateur va chercher pour chaque zoom
@@ -38,6 +38,58 @@ phil_map:
             user_agent: 'example.org maps (maps@example.org)'
             cache: cache.tiles
 ```
+
+## Les miroirs du serveur de tuiles
+
+Un serveur de tuiles à soi, ou celui d'un fournisseur, tourne souvent sur plusieurs hôtes. Un client à portée du client
+HTTP de Symfony les nomme : `base_uri` est le premier demandé, et `retry_failed.base_uris` liste les autres, essayés à
+tour de rôle, un par nouvel essai, lorsqu'une requête échoue. Le mandataire prend ce client comme
+`tiles.proxy.http_client`, et lui demande `tiles.proxy.path`, un gabarit qui est un chemin plutôt qu'une adresse :
+
+```yaml
+framework:
+    http_client:
+        scoped_clients:
+            tiles.client:
+                base_uri: 'https://tiles-a.example.org'
+                retry_failed:
+                    max_retries: 2
+                    delay: 200
+                    base_uris: ['https://tiles-b.example.org', 'https://tiles-c.example.org']
+
+phil_map:
+    tiles:
+        source: proxy
+        url: 'https://tiles-a.example.org/osm/{z}/{x}/{y}.png'   # the template of direct tiles, and the grid's source
+        attribution: '© Example tiles, © OpenStreetMap contributors'
+        proxy:
+            http_client: tiles.client
+            path: '/osm/{z}/{x}/{y}.png'                         # a path: the client puts each host in front of it
+            user_agent: 'example.org maps (maps@example.org)'
+```
+
+Le client résout le chemin contre l'hôte de chaque tentative, comme le dit la RFC 3986 :
+`https://tiles-a.example.org/osm/3/4/2.png`, puis `https://tiles-b.example.org/osm/3/4/2.png`. Un chemin sans barre
+oblique initiale va après le chemin de l'adresse de base, jusqu'à sa dernière barre oblique : `tiles/{z}/{x}/{y}.png`
+sous `https://tiles.example.org/v2/` demande `https://tiles.example.org/v2/tiles/3/4/2.png`. Sans `tiles.proxy.path`, le
+mandataire demande l'adresse de `tiles.url`, qui garde son hôte à chaque nouvel essai : un miroir n'est donc jamais
+demandé.
+
+`tiles.url` reste le gabarit que Leaflet reçoit lorsque `tiles.source` vaut `direct`, et `tiles.max_zoom` la grille hors
+de laquelle le mandataire répond 404 ; le chemin ne sert qu'au mandataire et n'atteint jamais le navigateur. Le cache
+conserve les tuiles sous le chemin.
+
+Le chemin est lu par `TilePath` à la compilation du conteneur : il contient `{z}`, `{x}` et `{y}`, aucun schéma, aucun
+`//` au début qui nommerait un hôte, aucune barre oblique inverse, aucun fragment, aucun segment `.` ni `..`, écrit tel
+quel ou échappé, et seulement les caractères qu'un chemin et une requête peuvent contenir, de l'ASCII sans espaces.
+Quel que soit l'hôte qui répond, son adresse est lue par `phil/url` avant la lecture de la tuile, comme l'est l'adresse
+de `tiles.url` : une adresse IP, un hôte sans point, ou `localhost` sans `tiles.allow_localhost`, ne donne aucune
+tuile, répondue par 502 et non conservée. Un nom d'utilisateur et un mot de passe dans une adresse de base sont ceux du
+client : le client HTTP de Symfony les envoie dans un en-tête `Authorization` à cet hôte seulement.
+
+Chaque tentative a le `timeout` du mandataire : une tuile peut occuper un worker pendant `max_retries + 1` fois
+`tiles.proxy.timeout`, plus les délais entre les tentatives. Le mandataire ne suit aucune redirection, sur aucun hôte.
+Avec `tiles.proxy.path` défini et un client sans adresse de base, chaque tuile est répondue par 502.
 
 ## Les tuiles directes
 

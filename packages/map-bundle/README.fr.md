@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=501bd01001e22b7b6914891a4da20ade6e8bb1d02b6c267fc0f9fbbf1d4cae78 -->
+<!-- phil-dev source-sha256=9075dc07d89af8dc2d9d0691c467569bc39b7cad7998c9b03b0f034c5b573798 -->
 # phil/map-bundle
 
 **Des cartes pour Symfony sur Symfony UX Map et Leaflet, avec des tuiles par lesquelles aucun serveur de tuiles ne peut suivre le visiteur.**
@@ -27,6 +27,7 @@ celui de Leaflet, jamais une carte qui lui soit propre.
 |---|---|
 | `TileSource`, `SiteAddress`, `MapPlace` : le gabarit de tuile, les adresses, les lieux de `phil/geo` | Implémenté et testé |
 | `ProxiedTiles` et le mandataire de tuiles : des tuiles par le site, conservées dans un pool de cache | Implémenté et testé |
+| `TilePath` : le chemin du mandataire, demandé à un client à portée et à ses miroirs | Implémenté, testé et fuzzé |
 | `DirectTiles`, `NoTiles` : des tuiles de la source sans référent ni témoins, ou aucune | Implémenté et testé |
 | `PmtilesLayer` : une archive PMTiles auto-hébergée, raster ou vectorielle, son paquet trouvé dans l'import map | Implémenté et testé ; le repli piloté dans Chrome par la suite de navigateur |
 | `PrivacyGrid`, `Neighbourhood` : des zones approximatives d'une grille fixe, les cellules sous le minimum écartées | Implémenté et testé |
@@ -44,12 +45,12 @@ celui de Leaflet, jamais une carte qui lui soit propre.
 | [Installation](doc/fr/installation.md) | Les prérequis, le bundle, la route, le contrôleur, la recette du kit. |
 | [Configuration](doc/fr/configuration.md) | Chaque option, et les services enregistrés. |
 | [Cartes](doc/fr/maps.md) | Les lieux, le quartier et les plans d'étage, construits avec `Maps` et rendus avec `phil_map()`. |
-| [Tuiles](doc/fr/tiles.md) | Le mandataire, les tuiles directes, les archives PMTiles, et ce que chacun dit à qui. |
+| [Tuiles](doc/fr/tiles.md) | Le mandataire et les miroirs de son serveur de tuiles, les tuiles directes, les archives PMTiles, et ce que chacun dit à qui. |
 | [Vie privée](doc/fr/privacy.md) | Pourquoi la couche de quartier emploie une grille fixe et un minimum, et ce qu'elle ne montre jamais. |
 | [Plans d'étage](doc/fr/floor-plans.md) | Le système de référence plat, les kiosques et leurs états, les grandes images découpées en tuiles. |
 | [JavaScript](doc/fr/javascript.md) | Le contrôleur, les événements de Symfony UX Map qu'il écoute, et la feuille de style. |
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'une application implémente, configure, remplace ou utilise. |
-| [Tests](doc/fr/testing.md) | Les tests PHP et Node, et les vérifications dans un navigateur. |
+| [Tests](doc/fr/testing.md) | Les tests PHP et Node, la cible de fuzz, et les vérifications dans un navigateur. |
 | [Référence](doc/fr/reference.md) | Chaque classe et chaque module du bundle, avec son rôle. |
 
 ## Démarrage rapide

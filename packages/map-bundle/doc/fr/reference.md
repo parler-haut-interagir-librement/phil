@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3b958fb64288ab1c176c7dcc6b11cfb1069117927848d0d7d730fef1aac9cdc7 -->
+<!-- phil-dev source-sha256=98669857d8cc0ad776b0f13f4f37d868c1de5bf7d3dcf6386b8ccf6904a77b69 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -7,6 +7,7 @@ Chaque type public du paquet, avec son rôle.
 |---|---|
 | `Phil\MapBundle\PhilMapBundle` | Le bundle : sa configuration `phil_map`, ses services, les chemins d'AssetMapper et le moteur de rendu de Symfony UX Map. |
 | `Domain\ValueObject\TileSource` | Un gabarit de tuile, son attribution et son zoom le plus profond ; l'adresse d'une tuile. |
+| `Domain\ValueObject\TilePath` | Le gabarit que le mandataire demande à son client, un chemin relatif à l'adresse de base du client ; le chemin d'une tuile. |
 | `Domain\ValueObject\SiteAddress` | Un chemin du site ou une adresse absolue lue par `phil/url`. |
 | `Domain\ValueObject\MapPlace` | Un lieu : identifiant, nom, coordonnées, ligne, lien. |
 | `Domain\ValueObject\PrivacyGrid` | La grille fixe de la couche de quartier : la taille d'une cellule et le minimum. |

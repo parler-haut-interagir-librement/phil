@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=959a8b284a5dc3bd710a7ea436f79a7764dd76c5e4fec2419c11407c64e871b1 -->
+<!-- phil-dev source-sha256=c4fb1c5b02cde3a55fffe2b736521528e87d669892f585eddeb64b8225ecdac1 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -7,6 +7,7 @@ version mineure peut les changer, et son CHANGELOG dit comment.
 | Pour | Faites |
 |---|---|
 | Utiliser d'autres tuiles | Fixez `tiles.source` et `tiles.url`, ou implémentez `Application\Contract\BaseLayer` et créez-en un alias |
+| Demander les tuiles du mandataire à des miroirs | Nommez un client à portée avec `retry_failed.base_uris` dans `tiles.proxy.http_client` et un chemin dans `tiles.proxy.path` |
 | Donner aux kiosques leurs états à partir de vos propres réservations | Implémentez `Application\Contract\BoothAvailability` et nommez-le dans `booths.availability` |
 | Découper de grandes images avec une autre bibliothèque | Implémentez `Application\Contract\ImageTiler` et créez-en un alias |
 | Changer les mots | Traduisez le domaine `phil_map`, ou surchargez ses messages |
