@@ -1,0 +1,46 @@
+{
+    "name": "phil/ranking",
+    "description": "Sort threads, ideas and questions fairly, with explainable keys a database can store: Hot, Active, Scaled, Controversial, Top by period, Best, New Comments.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "ranking",
+        "sorting",
+        "hot",
+        "wilson-score",
+        "community",
+        "forum"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.4"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\Ranking\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\Ranking\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

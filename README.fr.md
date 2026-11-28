@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=68e0b9de634f980c1c34ffde07311ae6b309ad09a161f5b8efaed0432c7df779 -->
+<!-- phil-dev source-sha256=d4d409ac7f6116706135a76394bcb1d62f8197e8f8ce515bdfcc0fd77139ec16 -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -215,6 +215,7 @@ règles que suit un changement.
 | [`phil/newsletter-archive`](https://github.com/parler-haut-interagir-librement/newsletter-archive) | Mettez les infolettres envoyées sur le Web sans exposer les abonnés : numéros publiés par liste et par étiquette, liens de partage révocables, versions Web sans renseignements personnels. |
 | [`phil/reactions-bundle`](https://github.com/parler-haut-interagir-librement/reactions-bundle) | Des réactions sur tout contenu : émojis Unicode et ceux du site, un sélecteur accessible, un Live Component qui marche aussi en simple formulaire, et des compteurs réglés par chaque site. |
 | [`phil/reviews-bundle`](https://github.com/parler-haut-interagir-librement/reviews-bundle) | Des avis et des notes fiables pour les produits, les jeux ou les lieux : un par membre, notes par critère, votes d'utilité, réponses publiques, retrait selon des règles énoncées. |
+| [`phil/ranking`](https://github.com/parler-haut-interagir-librement/ranking) | Triez fils, idées et questions équitablement, avec des clés explicables qu'une base de données peut stocker : Populaire, Actif, Normalisé, Controversé, Meilleur par période, Meilleur, Nouveaux commentaires. |
 | [`phil/avatar`](https://github.com/parler-haut-interagir-librement/avatar) | Des avatars pour les membres sans photo : un SVG tiré d'une graine opaque, jamais d'une adresse courriel, en initiales au contraste WCAG AA, en formes ou en grilles de pixels, déterministe. |
 | [`phil/habits`](https://github.com/parler-haut-interagir-librement/habits) | Le suivi d'habitudes qui ne punit pas : horaires dans le fuseau du membre, pointages faits, sautés ou partiels, séries indulgentes, une force de 0 à 100 %, stockage DBAL. |
 | [`phil/assignment`](https://github.com/parler-haut-interagir-librement/assignment) | Place des personnes selon leurs préférences classées (tables de jeu, ateliers, chambres, rôles) : rondes de choix ou optimum à coût minimal, avec graine, reproductible, chaque placement expliqué. |
