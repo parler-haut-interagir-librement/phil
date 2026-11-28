@@ -16,6 +16,7 @@ use Phil\MapBundle\Application\Tiles\ProxiedTiles;
 use Phil\MapBundle\Application\UnknownBoothAvailability;
 use Phil\MapBundle\Domain\ValueObject\PrivacyGrid;
 use Phil\MapBundle\Domain\ValueObject\SiteAddress;
+use Phil\MapBundle\Domain\ValueObject\TilePath;
 use Phil\MapBundle\Domain\ValueObject\TileSource;
 use Phil\MapBundle\Infrastructure\Console\TileImageCommand;
 use Phil\MapBundle\Infrastructure\DependencyInjection\BoothAvailabilityPass;
@@ -35,6 +36,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
@@ -56,7 +58,7 @@ final class PhilMapBundleTest extends TestCase
         self::assertSame(UnknownBoothAvailability::class, (string) $container->getAlias(BoothAvailability::class));
         self::assertSame([PhilMapBundle::DEFAULT_TILES, PhilMapBundle::DEFAULT_ATTRIBUTION, 19, false], $container->getDefinition(TileSource::class)->getArguments());
         $proxy = $container->getDefinition(TileProxyController::class);
-        self::assertEquals([new Reference(TileSource::class), new Reference('http_client'), new Reference('cache.app'), 'phil/map-bundle tile proxy', 604_800, 524_288, 5.0], $proxy->getArguments());
+        self::assertEquals([new Reference(TileSource::class), new Reference('http_client'), new Reference('cache.app'), 'phil/map-bundle tile proxy', 604_800, 524_288, 5.0, null], $proxy->getArguments());
         self::assertTrue($proxy->isPublic());
         self::assertTrue($proxy->hasTag('controller.service_arguments'));
         self::assertSame([1000, 3], $container->getDefinition(PrivacyGrid::class)->getArguments());
@@ -137,7 +139,7 @@ final class PhilMapBundleTest extends TestCase
                 'max_zoom' => 12,
                 'allow_localhost' => true,
                 'anonymous' => false,
-                'proxy' => ['cache' => 'cache.tiles', 'ttl' => 60, 'user_agent' => 'ua', 'timeout' => 1.5, 'max_bytes' => 2048],
+                'proxy' => ['cache' => 'cache.tiles', 'ttl' => 60, 'user_agent' => 'ua', 'timeout' => 1.5, 'max_bytes' => 2048, 'http_client' => 'tiles.client', 'path' => '/osm/{z}/{x}/{y}.png'],
             ],
             'neighbourhood' => ['cell_metres' => 250, 'minimum' => 5],
             'booths' => ['availability' => 'app.booths'],
@@ -148,7 +150,11 @@ final class PhilMapBundleTest extends TestCase
         self::assertSame(DirectTiles::class, (string) $container->getAlias(BaseLayer::class));
         self::assertSame('app.booths', (string) $container->getAlias(BoothAvailability::class));
         self::assertSame(['http://localhost:8080/{z}/{x}/{y}.png', '© Local', 12, true], $container->getDefinition(TileSource::class)->getArguments());
-        self::assertEquals([new Reference('cache.tiles'), 'ua', 60, 2048, 1.5], \array_slice($container->getDefinition(TileProxyController::class)->getArguments(), 2));
+        $proxy = $container->getDefinition(TileProxyController::class)->getArguments();
+        self::assertEquals([new Reference('tiles.client'), new Reference('cache.tiles'), 'ua', 60, 2048, 1.5], \array_slice($proxy, 1, 6));
+        $path = $proxy[7] ?? null;
+        self::assertInstanceOf(Definition::class, $path);
+        self::assertSame([TilePath::class, [TilePath::class, 'of'], ['/osm/{z}/{x}/{y}.png']], [$path->getClass(), $path->getFactory(), $path->getArguments()]);
         self::assertSame([false], \array_slice($container->getDefinition(DirectTiles::class)->getArguments(), 1));
         self::assertSame([250, 5], $container->getDefinition(PrivacyGrid::class)->getArguments());
         self::assertSame([1000, 512], $container->getDefinition(GdImageTiler::class)->getArguments());
@@ -182,6 +188,10 @@ final class PhilMapBundleTest extends TestCase
         yield 'an archive missing' => [['tiles' => ['source' => 'pmtiles']], 'needs tiles.pmtiles.url'];
         yield 'an archive elsewhere' => [['tiles' => ['source' => 'pmtiles', 'pmtiles' => ['url' => '//evil.example/a.pmtiles']]], 'needs tiles.pmtiles.url'];
         yield 'an unknown source' => [['tiles' => ['source' => 'google']], 'tiles.source'];
+        yield 'a proxy path that is an address' => [['tiles' => ['proxy' => ['path' => 'https://elsewhere.example/{z}/{x}/{y}.png']]], 'see TilePath'];
+        yield 'a proxy path that names a host' => [['tiles' => ['proxy' => ['path' => '//elsewhere.example/{z}/{x}/{y}.png']]], 'see TilePath'];
+        yield 'a proxy path without placeholder' => [['tiles' => ['proxy' => ['path' => '/tiles']]], 'see TilePath'];
+        yield 'an empty client' => [['tiles' => ['proxy' => ['http_client' => '']]], 'http_client'];
     }
 
     /**

@@ -18,6 +18,8 @@ phil_map:
             user_agent: 'phil/map-bundle tile proxy'
             timeout: 5.0
             max_bytes: 524288
+            http_client: http_client
+            path: ~                   # /osm/{z}/{x}/{y}.png, relative to the base address of http_client
         pmtiles:
             url: ~                    # /maps/world.pmtiles
             kind: raster              # raster or vector
@@ -48,6 +50,8 @@ phil_map:
 | `tiles.proxy.user_agent` | `phil/map-bundle tile proxy` | The user agent the proxy names itself with; tile policies ask for one that names the site and a contact. |
 | `tiles.proxy.timeout` | `5.0` | Seconds the source has to answer. |
 | `tiles.proxy.max_bytes` | `524288` | The largest tile accepted, in bytes. |
+| `tiles.proxy.http_client` | `http_client` | The HTTP client the proxy fetches with, a service id; a scoped client with a base address and mirrors goes with `tiles.proxy.path`. See [Tiles](tiles.md#mirrors-of-the-tile-server). |
+| `tiles.proxy.path` | `null` | The template the proxy asks its client for, a path with `{z}`, `{x}` and `{y}` relative to the client's base address, read by `TilePath`; the address of `tiles.url` when null. |
 | `tiles.pmtiles.url` | `null` | The archive, a path of the site or an address; required with the `pmtiles` source. |
 | `tiles.pmtiles.kind` | `raster` | `raster` for an archive of images, `vector` for one of vector tiles. |
 | `tiles.pmtiles.attribution` | `null` | The attribution of the archive; that of the source when null. |
@@ -60,8 +64,8 @@ phil_map:
 | `image_tiles.tile_size` | `256` | The side of a tile, from 64 to 1024 pixels. |
 | `kit_subdirectory` | `null` | Where the recipes of the PHIL UX kit are installed; the subdirectory of `ux_toolkit` when null. |
 
-A tile template that is no address, or lacks a placeholder, and a PMTiles source without an archive stop the container
-from compiling.
+A tile template that is no address, or lacks a placeholder, a proxy path that `TilePath` refuses, and a PMTiles source
+without an archive stop the container from compiling.
 
 ## Services
 

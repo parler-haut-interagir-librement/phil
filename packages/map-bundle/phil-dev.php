@@ -58,6 +58,12 @@ return [
         ],
     ],
     'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['chromedriver', 'Imagick', 'libvips']],
+    'fuzz' => [
+        // The paths the proxy asks its client for, on paths nobody wrote, from the seeds of tests/Fuzz/corpus/<target>.
+        'targets' => [
+            'map-bundle-tile-paths' => 'tests/Fuzz/map-bundle-tile-paths.php',
+        ],
+    ],
     'phpstan' => [
         // The fuzz targets run inside nikic/php-fuzzer, which gives them `$config`; PHPStan knows neither.
         'excludePaths' => ['tests/Fuzz/*'],

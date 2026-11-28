@@ -17,6 +17,7 @@ use Phil\MapBundle\Application\UnknownBoothAvailability;
 use Phil\MapBundle\Domain\Enum\TileMode;
 use Phil\MapBundle\Domain\ValueObject\PrivacyGrid;
 use Phil\MapBundle\Domain\ValueObject\SiteAddress;
+use Phil\MapBundle\Domain\ValueObject\TilePath;
 use Phil\MapBundle\Domain\ValueObject\TileSource;
 use Phil\MapBundle\Infrastructure\Console\TileImageCommand;
 use Phil\MapBundle\Infrastructure\Gd\GdImageTiler;
@@ -26,6 +27,7 @@ use Phil\MapBundle\Infrastructure\Twig\KitComponents;
 use Phil\MapBundle\Infrastructure\Twig\MapExtension;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Reference;
 
 /**
@@ -35,7 +37,7 @@ use Symfony\Component\DependencyInjection\Reference;
  *
  * @phpstan-type Config array{
  *     tiles: array{source: string, url: string, attribution: string, max_zoom: int, allow_localhost: bool, anonymous: bool,
- *         proxy: array{cache: string, ttl: int, user_agent: string, timeout: float, max_bytes: int},
+ *         proxy: array{cache: string, ttl: int, user_agent: string, timeout: float, max_bytes: int, http_client: string, path: ?string},
  *         pmtiles: array{url: ?string, kind: string, attribution: ?string, max_zoom: int, flavor: string}},
  *     neighbourhood: array{cell_metres: int, minimum: int},
  *     booths: array{availability: ?string},
@@ -57,12 +59,13 @@ final class MapServices
         $container->register(TileProxyController::class, TileProxyController::class)
             ->setArguments([
                 new Reference(TileSource::class),
-                new Reference('http_client'),
+                new Reference($tiles['proxy']['http_client']),
                 new Reference($tiles['proxy']['cache']),
                 $tiles['proxy']['user_agent'],
                 $tiles['proxy']['ttl'],
                 $tiles['proxy']['max_bytes'],
                 $tiles['proxy']['timeout'],
+                self::tilePath($tiles['proxy']['path']),
             ])
             ->addTag('controller.service_arguments')
             ->setPublic(true);
@@ -100,6 +103,14 @@ final class MapServices
             ->setArguments([new Reference(KitComponents::class)])
             ->addTag('twig.attribute_extension')
             ->addTag('twig.runtime');
+    }
+
+    /**
+     * The path the proxy asks its client for, when the configuration names one; the source's address otherwise.
+     */
+    private static function tilePath(?string $path): ?Definition
+    {
+        return null === $path ? null : new Definition(TilePath::class)->setFactory([TilePath::class, 'of'])->setArguments([$path]);
     }
 
     /**
