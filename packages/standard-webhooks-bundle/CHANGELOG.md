@@ -6,7 +6,18 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.1-alpha.
+The next version is 0.3.0-alpha.
+
+### Added
+
+- `webhook_transport`, `false` by default: with `symfony/webhook`, the Webhook component's `webhook.transport` signs
+  per Standard Webhooks with `signing_keys`, so that deliveries go through `SendWebhookMessage` and Messenger, and
+  `WebhookAssertionsTrait` sees them in tests. `StandardWebhooksRequestSigner` decorates `webhook.signer`, with the
+  event's id as `webhook-id`; a subscriber is given `StandardWebhooksRequestSigner::SUBSCRIBER_SECRET`, never a key,
+  and any other secret is refused without being repeated. `GuardedWebhookTransport` decorates `webhook.transport` and
+  refuses the URLs `WebhookSender` refuses, under the same `allow_plain_http` and `allow_localhost`, with the same
+  `DeliveryFailed`; `GuardWebhookClientPass` wraps its HTTP client in `NoPrivateNetworkHttpClient` unless
+  `allow_private_networks`. Without `symfony/webhook`, `webhook_transport: true` is refused at build time.
 
 ### Security
 
