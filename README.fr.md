@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9d947c31f8f05ce1e936b9fb63edafd46cd9c1f57a22de22504ffbd3cbf6c971 -->
+<!-- phil-dev source-sha256=1d3095b4ee5762f03bdb38c0a3ae2d6d9a17e436349d5d57bc1cef9febde8bfa -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -219,6 +219,7 @@ règles que suit un changement.
 | [`phil/habits`](https://github.com/parler-haut-interagir-librement/habits) | Le suivi d'habitudes qui ne punit pas : horaires dans le fuseau du membre, pointages faits, sautés ou partiels, séries indulgentes, une force de 0 à 100 %, stockage DBAL. |
 | [`phil/assignment`](https://github.com/parler-haut-interagir-librement/assignment) | Place des personnes selon leurs préférences classées (tables de jeu, ateliers, chambres, rôles) : rondes de choix ou optimum à coût minimal, avec graine, reproductible, chaque placement expliqué. |
 | [`phil/proposal-review`](https://github.com/parler-haut-interagir-librement/proposal-review) | L'évaluation par un jury des appels à propositions et des concours : phases datées, critères pondérés, évaluation à l'aveugle avec conflits d'intérêts, décisions en lot, votes par paires, stockage DBAL. |
+| [`phil/peer-review`](https://github.com/parler-haut-interagir-librement/peer-review) | Une évaluation équitable par les pairs pour des cours : phases datées, une répartition équilibrée tirée d'un germe, un étalonnage sur des exemples déjà notés, une double note pour le travail et pour les corrections. |
 | [`phil/event-weather`](https://github.com/parler-haut-interagir-librement/event-weather) | La météo prévue au lieu et à l'heure d'un événement extérieur : Environnement Canada et ses alertes au Canada, MET Norway ailleurs, chaque fournisseur cité. |
 | [`phil/library-bundle`](https://github.com/parler-haut-interagir-librement/library-bundle) | Les prêts d'une ludothèque ou d'une bibliothèque dans Symfony : un catalogue cherché sans JavaScript, des exemplaires prêtés, réservés, renouvelés et rendus, des rappels de retard par Messenger. |
 | [`phil/shifts`](https://github.com/parler-haut-interagir-librement/shifts) | Des quarts de bénévoles sans double inscription : quarts fixes, par tâche ou par durée, inscription, affectation ou répartition selon les intérêts, une réserve et un tableau d'échanges. |
