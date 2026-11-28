@@ -122,8 +122,11 @@ other is a 403.
 
 `TenantMiddleware` carries Messenger's `#[AsMessageMiddleware(bus: '*')]`, and the bundle registers it
 autoconfigured: it goes on every bus, in front of the middleware that sends and handles the message, and before the
-Doctrine middleware `doctrine_ping_connection`, `doctrine_close_connection`, `doctrine_open_transaction_logger` and
-`doctrine_transaction`, so that the connection they open is the tenant's. Nothing needs listing.
+Doctrine middleware of an entity manager, `doctrine_ping_connection`, `doctrine_close_connection`,
+`doctrine_open_transaction_logger` and `doctrine_transaction`, and of a DBAL connection alone,
+`doctrine_dbal_ping_connection`, `doctrine_dbal_close_connection`, `doctrine_dbal_open_transaction_logger` and
+`doctrine_dbal_transaction`, so that the connection they ping, close or open a transaction on is the tenant's.
+`TenantMiddleware::BEFORE` lists the eight. Nothing needs listing.
 
 A bus whose configuration lists it keeps it where the configuration puts it, for an application that writes the order
 out:

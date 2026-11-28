@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=412eed1570fe89a613a1579ff21f437cffe1ebdedc8d237460898654bf1f170c -->
+<!-- phil-dev source-sha256=0ed568cc6b3352bfa91fc558ec523458864a7cb6d5864fe3d2853a297603be27 -->
 # Configuration
 
 ```yaml
@@ -66,8 +66,10 @@ suspensions.
 
 `RefuseUnavailableTenantMiddleware` porte l'attribut de Messenger `#[AsMessageMiddleware(bus: '*')]`, et le bundle
 l'enregistre autoconfiguré : il va sur chaque bus, après le middleware du locataire de `phil/tenancy-bundle`, qui entre
-dans le locataire de chaque message reçu, et avant le middleware de Doctrine qui ouvre, sonde ou ferme une connexion.
-Rien n'est à lister. Un bus dont la configuration liste les deux les garde là où la configuration les met :
+dans le locataire de chaque message reçu, et avant le middleware de Doctrine qui ouvre, sonde ou ferme une connexion,
+celui d'un gestionnaire d'entités comme celui d'une connexion DBAL seule (`doctrine_dbal_*`), que
+`TenantMiddleware::BEFORE` liste. Rien n'est à lister. Un bus dont la configuration liste les deux les garde là où la
+configuration les met :
 
 ```yaml
 framework:

@@ -34,7 +34,16 @@ final class TenantMiddlewareTest extends TestCase
         $attribute = $attributes[0]->newInstance();
 
         self::assertSame('*', $attribute->bus);
-        self::assertSame(['doctrine_ping_connection', 'doctrine_close_connection', 'doctrine_open_transaction_logger', 'doctrine_transaction'], $attribute->before);
+        self::assertSame([
+            'doctrine_ping_connection',
+            'doctrine_close_connection',
+            'doctrine_open_transaction_logger',
+            'doctrine_transaction',
+            'doctrine_dbal_ping_connection',
+            'doctrine_dbal_close_connection',
+            'doctrine_dbal_open_transaction_logger',
+            'doctrine_dbal_transaction',
+        ], $attribute->before);
         self::assertNull($attribute->after);
     }
 
