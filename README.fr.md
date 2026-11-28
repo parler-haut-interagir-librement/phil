@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e56a9fb6c02c4b380b588e8d1abf73141c24a1d17773be19c8ffcc717c539283 -->
+<!-- phil-dev source-sha256=89c6e1f280f39302210097c73dfe35154b7cc6dbc5fca25a8d7c37a5e05f445f -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -218,6 +218,7 @@ règles que suit un changement.
 | [`phil/ranking`](https://github.com/parler-haut-interagir-librement/ranking) | Triez fils, idées et questions équitablement, avec des clés explicables qu'une base de données peut stocker : Populaire, Actif, Normalisé, Controversé, Meilleur par période, Meilleur, Nouveaux commentaires. |
 | [`phil/avatar`](https://github.com/parler-haut-interagir-librement/avatar) | Des avatars pour les membres sans photo : un SVG tiré d'une graine opaque, jamais d'une adresse courriel, en initiales au contraste WCAG AA, en formes ou en grilles de pixels, déterministe. |
 | [`phil/habits`](https://github.com/parler-haut-interagir-librement/habits) | Le suivi d'habitudes qui ne punit pas : horaires dans le fuseau du membre, pointages faits, sautés ou partiels, séries indulgentes, une force de 0 à 100 %, stockage DBAL. |
+| [`phil/secret-santa`](https://github.com/parler-haut-interagir-librement/secret-santa) | Un échange de cadeaux équitable : des tirages qui séparent les foyers et les paires de l'an dernier, en une seule boucle, vérifiables par un germe, rapiécés quand quelqu'un se retire. |
 | [`phil/assignment`](https://github.com/parler-haut-interagir-librement/assignment) | Place des personnes selon leurs préférences classées (tables de jeu, ateliers, chambres, rôles) : rondes de choix ou optimum à coût minimal, avec graine, reproductible, chaque placement expliqué. |
 | [`phil/proposal-review`](https://github.com/parler-haut-interagir-librement/proposal-review) | L'évaluation par un jury des appels à propositions et des concours : phases datées, critères pondérés, évaluation à l'aveugle avec conflits d'intérêts, décisions en lot, votes par paires, stockage DBAL. |
 | [`phil/peer-review`](https://github.com/parler-haut-interagir-librement/peer-review) | Une évaluation équitable par les pairs pour des cours : phases datées, une répartition équilibrée tirée d'un germe, un étalonnage sur des exemples déjà notés, une double note pour le travail et pour les corrections. |
