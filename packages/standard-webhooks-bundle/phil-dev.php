@@ -43,6 +43,12 @@ return [
             'CastString' => [
                 'ignoreSourceCodeByRegex' => ['\\$error = \\(string\\) preg_replace\\(.*'],
             ],
+            // The webhook_transport option is a boolean: `true !== $enabled && !interface_exists(...)` and `true === $enabled
+            // && !interface_exists(...)` differ only where symfony/webhook is absent, which the suite, that requires it,
+            // never reaches; the other mutants of the line are killed.
+            'Identical' => [
+                'ignoreSourceCodeByRegex' => ['->ifTrue\\(static fn \\(mixed \\$enabled\\): bool => true === \\$enabled && !interface_exists\\(.*'],
+            ],
             // A declared length of digits alone is compared to the limit: PHP compares a numeric string to an integer
             // by value, so the cast changes no outcome.
             'CastInt' => [

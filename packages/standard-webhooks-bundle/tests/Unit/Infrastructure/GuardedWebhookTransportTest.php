@@ -116,6 +116,21 @@ final class GuardedWebhookTransportTest extends TestCase
         self::assertSame(2, $client->getRequestsCount());
     }
 
+    public function testPlainHttpAndLocalhostAreRefusedByDefault(): void
+    {
+        $client = new MockHttpClient(static fn (): MockResponse => self::fail('A refused URL was sent to.'));
+        $transport = new GuardedWebhookTransport($this->transport($client));
+
+        foreach (['http://hooks.example/hook', 'https://localhost/hook', 'https://app.localhost/hook'] as $url) {
+            try {
+                $transport->send(new Subscriber($url, self::SECRET), $this->event());
+                self::fail($url);
+            } catch (DeliveryFailed) {
+                self::assertSame(0, $client->getRequestsCount(), $url);
+            }
+        }
+    }
+
     public function testAnAnswerOutsideTwoHundredsIsAFailure(): void
     {
         foreach ([200 => false, 299 => false, 302 => true, 404 => true, 500 => true] as $status => $fails) {
