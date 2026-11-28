@@ -143,7 +143,7 @@ final class PhilStandardWebhooksBundleTest extends TestCase
         self::assertSame(['webhook.transport', null, 0], $transport->getDecoratedService());
         self::assertSame([['within' => 'webhook.transport.traceable']], $transport->getTag('container.decoration_order'));
         self::assertEquals([new Reference('.inner'), '$allowPlainHttp' => true, '$allowLocalhost' => true], $transport->getArguments());
-        self::assertTrue($container->getParameter(GuardWebhookClientPass::PARAMETER), 'The component\'s client is guarded against private networks by default.');
+        self::assertTrue($container->getParameter(GuardWebhookClientPass::PARAMETER), "The component's client is guarded against private networks by default.");
 
         $open = $this->load([['webhook_transport' => true, 'allow_private_networks' => true]]);
         self::assertFalse($open->getParameter(GuardWebhookClientPass::PARAMETER));
