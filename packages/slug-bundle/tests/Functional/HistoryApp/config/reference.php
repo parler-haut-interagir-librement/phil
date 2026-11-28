@@ -483,6 +483,27 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         anchor_at?: scalar|Param|null, // Aligns the "fixed_window" policy to a calendar (e.g. "2024-01-05 00:00:00 UTC" combined with `interval: 1 month` resets the counter on the 5th of each month). UTC if not specified. // Default: null
  *     }>,
  * }
+ * @psalm-type WebhookConfig = bool|array{
+ *     enabled?: bool|Param, // Resolved at compile time // Default: true
+ *     message_bus?: scalar|Param|null, // The message bus to use. // Resolved at compile time // Default: "messenger.default_bus"
+ *     http_client?: scalar|Param|null, // The HTTP client to use to send webhooks. // Resolved at compile time // Default: "http_client"
+ *     no_private_network?: bool|array{ // Refuse to send webhooks to URLs that resolve to a private network.
+ *         enabled?: bool|Param, // Resolved at compile time // Default: false
+ *         subnets?: Param|null|string|list<scalar|Param|null>,
+ *         allow_list?: Param|string|list<scalar|Param|null>,
+ *     },
+ *     event_header_name?: scalar|Param|null, // Default: "Webhook-Event"
+ *     id_header_name?: scalar|Param|null, // Default: "Webhook-Id"
+ *     timestamp_header_name?: scalar|Param|null, // Default: "Webhook-Timestamp"
+ *     signature_header_name?: scalar|Param|null, // Default: "Webhook-Signature"
+ *     signing_algorithm?: scalar|Param|null, // Default: "sha256"
+ *     signature_format?: "legacy"|"standard"|"transitional"|Param, // The signature scheme to emit and to require: "legacy" (default) for Symfony's historical "<algo>=<hex>" over the event name, the id and the body; "standard" for the Standard Webhooks "v1,<base64>" over the id, the timestamp and the body, which moves the event name from the "Webhook-Event" header to the payload's "type" key; "transitional" for both at once, during a migration. // Resolved at compile time // Default: "legacy"
+ *     timestamp_tolerance?: int|Param, // How far, in seconds, an incoming Standard Webhooks timestamp may be from the current time before the request is rejected as a replay. Set to 0 to accept any timestamp. Legacy signatures carry no timestamp and are never bounded. // Default: 300
+ *     routing?: array<string, array{ // Default: []
+ *         service?: scalar|Param|null, // The id of the request parser service for this type of webhook; defaults to the generic parser of the component, which checks the signature scheme set in "signature_format". // Resolved at compile time // Default: "webhook.request_parser"
+ *         secret?: scalar|Param|null, // The secret used to verify incoming request signatures. It must be set in production: with an empty value, depending on the parser, requests from any sender are accepted or every request is rejected. // Default: ""
+ *     }>,
+ * }
  * @psalm-type HttpClientConfig = bool|array{
  *     enabled?: bool|Param, // Resolved at compile time // Default: true
  *     max_host_connections?: int|Param, // The maximum number of connections to a single host.
@@ -657,7 +678,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         binary?: scalar|Param|null, // Path to the GnuPG binary // Default: "gpg"
  *         cipher_algorithm?: "AES"|"AES192"|"AES256"|"TWOFISH"|"CAMELLIA128"|"CAMELLIA192"|"CAMELLIA256"|Param, // The cipher algorithm used to encrypt the message // Default: "AES256"
  *         timeout?: float|Param, // Timeout in seconds for the GPG process (null for no timeout) // Default: 60.0
- *         hide_recipients?: bool|Param, // Hide every recipient's key ID in the encrypted message (gpg --hidden-recipient). Recipients listed in the Bcc header are always hidden regardless of this option; set it to true to also hide To and Cc recipients. // Default: false
+ *         hide_recipients?: bool|Param, // Hide every recipient's key ID in the encrypted message (gpg --hidden-recipient-file). Recipients listed in the Bcc header are always hidden regardless of this option; set it to true to also hide To and Cc recipients. // Default: false
  *         on_missing_key?: "fail"|"encrypt"|"skip"|Param, // Default behavior when a recipient has no PGP public key: "fail" (throw an exception), "encrypt" (encrypt for the recipients that have a key, the others receive an unreadable message), "skip" (encrypt for the recipients that have a key and drop the others from the envelope; note that "mailer.envelope.recipients" is applied afterwards and overrides that list). The message is never sent unencrypted. Can be overridden per message by setting the "X-Pgp-Encrypt" header to one of these values. // Default: "fail"
  *         encrypt_for_sender?: bool|Param, // Also encrypt for the sender, when a public key is available for its address, so that the sender can read the messages it sent. // Default: false
  *     },
@@ -794,7 +815,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     rate_limiter?: RateLimiterConfig,
  *     uid?: UidConfig,
  *     html_sanitizer?: HtmlSanitizerConfig,
- *     webhook?: mixed,
+ *     webhook?: WebhookConfig,
  *     remote_event?: RemoteEventConfig,
  *     json_streamer?: mixed,
  *     session?: bool|array{ // Session configuration
@@ -1249,6 +1270,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     scheduler?: SchedulerConfig,
  *     asset_mapper?: AssetMapperConfig,
  *     rate_limiter?: RateLimiterConfig,
+ *     webhook?: WebhookConfig,
  *     http_client?: HttpClientConfig,
  *     mailer?: MailerConfig,
  *     notifier?: NotifierConfig,
@@ -1280,6 +1302,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         scheduler?: SchedulerConfig,
  *         asset_mapper?: AssetMapperConfig,
  *         rate_limiter?: RateLimiterConfig,
+ *         webhook?: WebhookConfig,
  *         http_client?: HttpClientConfig,
  *         mailer?: MailerConfig,
  *         notifier?: NotifierConfig,
