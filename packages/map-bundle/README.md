@@ -24,6 +24,7 @@ bridge and decorates them through their events: it adds a Stimulus controller be
 |---|---|
 | `TileSource`, `SiteAddress`, `MapPlace`: the tile template, the addresses, the places from `phil/geo` | Implemented and tested |
 | `ProxiedTiles` and the tile proxy: tiles through the site, kept in a cache pool | Implemented and tested |
+| `TilePath`: the proxy's path, asked of a scoped client and its mirrors | Implemented, tested and fuzzed |
 | `DirectTiles`, `NoTiles`: tiles from the source without referrer nor cookies, or none | Implemented and tested |
 | `PmtilesLayer`: a self-hosted PMTiles archive, raster or vector, its package found in the import map | Implemented and tested; the fallback driven in Chrome by the browser suite |
 | `PrivacyGrid`, `Neighbourhood`: approximate areas of a fixed grid, the cells below the minimum left out | Implemented and tested |
@@ -41,12 +42,12 @@ bridge and decorates them through their events: it adds a Stimulus controller be
 | [Installation](doc/installation.md) | Requirements, the bundle, the route, the controller, the recipe of the kit. |
 | [Configuration](doc/configuration.md) | Every option, and the services registered. |
 | [Maps](doc/maps.md) | Places, the neighbourhood and floor plans, built with `Maps` and rendered with `phil_map()`. |
-| [Tiles](doc/tiles.md) | The proxy, direct tiles, PMTiles archives, and what each one tells whom. |
+| [Tiles](doc/tiles.md) | The proxy and the mirrors of its tile server, direct tiles, PMTiles archives, and what each one tells whom. |
 | [Privacy](doc/privacy.md) | Why the neighbourhood layer uses a fixed grid and a minimum, and what it never shows. |
 | [Floor plans](doc/floor-plans.md) | The flat reference system, booths and their states, large images cut into tiles. |
 | [JavaScript](doc/javascript.md) | The controller, the events of Symfony UX Map it listens to, and the stylesheet. |
 | [Extension points](doc/extension-points.md) | What an application implements, configures, replaces or relies on. |
-| [Testing](doc/testing.md) | The PHP and Node tests, and the checks in a browser. |
+| [Testing](doc/testing.md) | The PHP and Node tests, the fuzz target, and the checks in a browser. |
 | [Reference](doc/reference.md) | Every class and module of the bundle, with its role. |
 
 ## Quick start

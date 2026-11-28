@@ -6,6 +6,7 @@ Every public type of the package, with its role.
 |---|---|
 | `Phil\MapBundle\PhilMapBundle` | The bundle: its configuration `phil_map`, its services, the paths of AssetMapper and the renderer of Symfony UX Map. |
 | `Domain\ValueObject\TileSource` | A tile template, its attribution and its deepest zoom; the address of one tile. |
+| `Domain\ValueObject\TilePath` | The template the proxy asks its client for, a path relative to the client's base address; the path of one tile. |
 | `Domain\ValueObject\SiteAddress` | A path of the site or an absolute address read by `phil/url`. |
 | `Domain\ValueObject\MapPlace` | A place: identifier, name, coordinates, line, link. |
 | `Domain\ValueObject\PrivacyGrid` | The fixed grid of the neighbourhood layer: a cell's size and the minimum. |

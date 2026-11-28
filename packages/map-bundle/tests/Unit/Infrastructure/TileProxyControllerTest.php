@@ -5,17 +5,25 @@ declare(strict_types=1);
 namespace Phil\MapBundle\Tests\Unit\Infrastructure;
 
 use Phil\MapBundle\Domain\Exception\TileUnavailable;
+use Phil\MapBundle\Domain\ValueObject\TilePath;
 use Phil\MapBundle\Domain\ValueObject\TileSource;
 use Phil\MapBundle\Infrastructure\Http\TileProxyController;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
+use Symfony\Component\HttpClient\Retry\GenericRetryStrategy;
+use Symfony\Component\HttpClient\RetryableHttpClient;
+use Symfony\Component\HttpClient\ScopingHttpClient;
 use Symfony\Contracts\Cache\ItemInterface;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
+use Symfony\Contracts\HttpClient\ResponseInterface;
 
 #[CoversClass(TileProxyController::class)]
 #[CoversClass(TileUnavailable::class)]
+#[CoversClass(TilePath::class)]
 final class TileProxyControllerTest extends TestCase
 {
     public function testATileIsFetchedUnderTheSitesNameAndKept(): void
@@ -169,6 +177,119 @@ final class TileProxyControllerTest extends TestCase
         $other = TileSource::of('https://other.example.org/{z}/{x}/{y}.png', 'x');
 
         self::assertSame('B', new TileProxyController($other, new MockHttpClient(new MockResponse('B', ['http_code' => 200, 'response_headers' => ['Content-Type' => 'image/png']])), $cache, 'ua')(0, 0, 0)->getContent());
+    }
+
+    public function testAPathIsAskedOfTheBaseAddressOfAScopedClient(): void
+    {
+        $requests = [];
+        $http = new MockHttpClient(static function (string $method, string $url) use (&$requests): MockResponse {
+            $requests[] = $url;
+
+            return new MockResponse('PNG', ['http_code' => 200, 'response_headers' => ['Content-Type' => 'image/png']]);
+        }, null);
+        $scoped = ScopingHttpClient::forBaseUri($http, 'https://a.tiles.example.net/osm/');
+        $cache = new ArrayAdapter();
+        $controller = new TileProxyController($this->source(), $scoped, $cache, 'ua', 3600, 1000, 5.0, TilePath::of('tiles/{z}/{x}/{y}.png'));
+
+        $response = $controller(2, 1, 3);
+
+        self::assertSame([200, 'PNG'], [$response->getStatusCode(), $response->getContent()]);
+        self::assertSame(['https://a.tiles.example.net/osm/tiles/2/1/3.png'], $requests, 'the path, never the address of tiles.url');
+        self::assertTrue($cache->getItem('phil_map_tile.'.hash('xxh128', 'tiles/{z}/{x}/{y}.png').'.2.1.3')->isHit(), 'kept under the path');
+        self::assertSame(404, $controller(1, 2, 0)->getStatusCode(), "the grid is the source's");
+        self::assertCount(1, $requests);
+    }
+
+    public function testAMirrorAnswersWhenTheBaseAddressFails(): void
+    {
+        $requests = [];
+        $http = new MockHttpClient(static function (string $method, string $url) use (&$requests): MockResponse {
+            $requests[] = $url;
+
+            return 1 === \count($requests)
+                ? new MockResponse('', ['http_code' => 503])
+                : new MockResponse('PNG', ['http_code' => 200, 'response_headers' => ['Content-Type' => 'image/png']]);
+        }, null);
+        $mirrors = new RetryableHttpClient($http, new GenericRetryStrategy(delayMs: 0), 2)
+            ->withOptions(['base_uri' => ['https://a.tiles.example.net', 'https://b.tiles.example.net']]);
+        $controller = new TileProxyController($this->source(), $mirrors, new ArrayAdapter(), 'ua', 60, 1000, 5.0, TilePath::of('/{z}/{x}/{y}.png'));
+
+        $response = $controller(0, 0, 0);
+
+        self::assertSame([200, 'PNG'], [$response->getStatusCode(), $response->getContent()]);
+        self::assertSame(['https://a.tiles.example.net/0/0/0.png', 'https://b.tiles.example.net/0/0/0.png'], $requests);
+    }
+
+    public function testAnAbsoluteAddressKeepsItsHostOnEveryRetry(): void
+    {
+        $requests = [];
+        $http = new MockHttpClient(static function (string $method, string $url) use (&$requests): MockResponse {
+            $requests[] = $url;
+
+            return new MockResponse('', ['http_code' => 503]);
+        }, null);
+        $mirrors = new RetryableHttpClient($http, new GenericRetryStrategy(delayMs: 0), 1)
+            ->withOptions(['base_uri' => ['https://a.tiles.example.net', 'https://b.tiles.example.net']]);
+
+        self::assertSame(502, new TileProxyController($this->source(), $mirrors, new ArrayAdapter(), 'ua')(0, 0, 0)->getStatusCode());
+        self::assertSame(['https://t.example.org/0/0/0.png', 'https://t.example.org/0/0/0.png'], $requests);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function refusedBases(): iterable
+    {
+        yield 'an IPv4 address' => ['https://192.0.2.1/'];
+        yield 'an IPv6 address' => ['https://[2001:db8::1]/'];
+        yield 'localhost, not allowed' => ['http://localhost:8080/'];
+        yield 'a single name' => ['http://tiles/'];
+    }
+
+    #[DataProvider('refusedBases')]
+    public function testAnAddressPhilUrlRefusesGivesNoTileAndIsNotKept(string $base): void
+    {
+        $requests = 0;
+        $http = new MockHttpClient(static function () use (&$requests): MockResponse {
+            ++$requests;
+
+            return new MockResponse('PNG', ['http_code' => 200, 'response_headers' => ['Content-Type' => 'image/png']]);
+        }, null);
+        $controller = new TileProxyController($this->source(), ScopingHttpClient::forBaseUri($http, $base), new ArrayAdapter(), 'ua', 60, 1000, 5.0, TilePath::of('/{z}/{x}/{y}.png'));
+
+        foreach ([1, 2] as $attempt) {
+            $response = $controller(0, 0, 0);
+            self::assertSame([502, '', 'no-store, private'], [$response->getStatusCode(), $response->getContent(), $response->headers->get('Cache-Control')]);
+            self::assertSame($attempt, $requests, 'asked again: a refusal is not kept');
+        }
+    }
+
+    public function testLocalhostAnswersWhenTheSourceAllowsIt(): void
+    {
+        $http = new MockHttpClient(new MockResponse('PNG', ['http_code' => 200, 'response_headers' => ['Content-Type' => 'image/png']]), null);
+        $source = TileSource::of('http://localhost/{z}/{x}/{y}.png', '© X', 18, true);
+
+        self::assertSame(200, new TileProxyController($source, ScopingHttpClient::forBaseUri($http, 'http://localhost:8080/'), new ArrayAdapter(), 'ua', 60, 1000, 5.0, TilePath::of('/{z}/{x}/{y}.png'))(0, 0, 0)->getStatusCode());
+    }
+
+    public function testAPathWithoutABaseAddressIsBadGateway(): void
+    {
+        $http = new MockHttpClient(static fn (): MockResponse => self::fail('Nothing is fetched.'), null);
+
+        self::assertSame(502, new TileProxyController($this->source(), $http, new ArrayAdapter(), 'ua', 60, 1000, 5.0, TilePath::of('/{z}/{x}/{y}.png'))(0, 0, 0)->getStatusCode());
+    }
+
+    public function testAnAnswerThatNamesNoAddressGivesNoTile(): void
+    {
+        $response = self::createStub(ResponseInterface::class);
+        $response->method('getStatusCode')->willReturn(200);
+        $response->method('getInfo')->willReturn(null);
+        $response->method('getHeaders')->willReturn(['content-type' => ['image/png']]);
+        $response->method('getContent')->willReturn('PNG');
+        $http = self::createStub(HttpClientInterface::class);
+        $http->method('request')->willReturn($response);
+
+        self::assertSame(502, new TileProxyController($this->source(), $http, new ArrayAdapter(), 'ua')(0, 0, 0)->getStatusCode());
     }
 
     private function source(): TileSource

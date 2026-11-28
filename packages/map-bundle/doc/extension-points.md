@@ -6,6 +6,7 @@ change them, and its CHANGELOG says how.
 | To | Do |
 |---|---|
 | Use other tiles | Set `tiles.source` and `tiles.url`, or implement `Application\Contract\BaseLayer` and alias it |
+| Fetch the proxied tiles from mirrors | Name a scoped client with `retry_failed.base_uris` in `tiles.proxy.http_client` and a path in `tiles.proxy.path` |
 | Give the booths their states from your own bookings | Implement `Application\Contract\BoothAvailability` and name it in `booths.availability` |
 | Cut large images with another library | Implement `Application\Contract\ImageTiler` and alias it |
 | Change the words | Translate the `phil_map` domain, or override its messages |

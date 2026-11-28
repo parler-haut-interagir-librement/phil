@@ -44,6 +44,7 @@
     },
     "require-dev": {
         "ext-gd": "*",
+        "ext-uri": "*",
         "phil/reservation": "^0.1@dev",
         "phil/reservation-bundle": "^0.1@dev",
         "phil/ux-kit": "^0.7@dev",

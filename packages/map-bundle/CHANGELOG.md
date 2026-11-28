@@ -6,6 +6,18 @@ All notable changes to `phil/map-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `tiles.proxy.http_client`, the HTTP client the tile proxy fetches with, and `tiles.proxy.path`, a template relative to
+  that client's base address, read by `TilePath`: a scoped client with `retry_failed.base_uris` then asks the mirrors of
+  the tile server in turn. The address that answers is read by `phil/url` before the tile is read; `tiles.url` stays the
+  template of direct tiles.
+- The fuzz target `map-bundle-tile-paths`.
+
 ## 0.1.1-alpha - 2026-11-25
 
 ### Changed

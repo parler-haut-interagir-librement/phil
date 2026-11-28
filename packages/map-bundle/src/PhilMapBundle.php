@@ -9,6 +9,7 @@ use Phil\MapBundle\Domain\Enum\TileMode;
 use Phil\MapBundle\Domain\Exception\InvalidMap;
 use Phil\MapBundle\Domain\ValueObject\PrivacyGrid;
 use Phil\MapBundle\Domain\ValueObject\SiteAddress;
+use Phil\MapBundle\Domain\ValueObject\TilePath;
 use Phil\MapBundle\Domain\ValueObject\TileSource;
 use Phil\MapBundle\Infrastructure\DependencyInjection\BoothAvailabilityPass;
 use Phil\MapBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
@@ -54,6 +55,7 @@ final class PhilMapBundle extends AbstractBundle
     {
         $definition->rootNode()
             ->validate()->ifTrue($this->isInvalidSource(...))->thenInvalid('The tile source of %s is refused: see TileSource.')->end()
+            ->validate()->ifTrue($this->isInvalidPath(...))->thenInvalid('The proxy path of %s is refused: see TilePath.')->end()
             ->validate()->ifTrue($this->lacksArchive(...))->thenInvalid('The PMTiles source of %s needs tiles.pmtiles.url, a path of the site or an address.')->end()
             ->children()
                 ->arrayNode('tiles')
@@ -77,6 +79,8 @@ final class PhilMapBundle extends AbstractBundle
                                 ->scalarNode('user_agent')->info('The user agent the proxy names itself with; tile policies ask for one that names the site and a contact.')->cannotBeEmpty()->defaultValue('phil/map-bundle tile proxy')->end()
                                 ->floatNode('timeout')->info('Seconds the source has to answer.')->min(0.5)->max(60.0)->defaultValue(5.0)->end()
                                 ->integerNode('max_bytes')->info('The largest tile accepted, in bytes.')->min(1024)->max(16_777_216)->defaultValue(524_288)->end()
+                                ->scalarNode('http_client')->info('The HTTP client the proxy fetches with, a service id: a scoped client with a base address and mirrors goes with a path.')->cannotBeEmpty()->defaultValue('http_client')->end()
+                                ->scalarNode('path')->info('The template the proxy asks its client for, a path with {z}, {x} and {y} relative to its base address; the address of tiles.url when null.')->defaultNull()->end()
                             ->end()
                         ->end()
                         ->arrayNode('pmtiles')
@@ -154,6 +158,22 @@ final class PhilMapBundle extends AbstractBundle
         /** @var Config $config */
         try {
             TileSource::of($config['tiles']['url'], $config['tiles']['attribution'], $config['tiles']['max_zoom'], $config['tiles']['allow_localhost']);
+        } catch (InvalidMap) {
+            return true;
+        }
+
+        return false;
+    }
+
+    private function isInvalidPath(mixed $config): bool
+    {
+        /** @var Config $config */
+        if (null === $config['tiles']['proxy']['path']) {
+            return false;
+        }
+
+        try {
+            TilePath::of($config['tiles']['proxy']['path']);
         } catch (InvalidMap) {
             return true;
         }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1a841dfedaec8a4211f17be7eb6f6de916d0577667f93703cac6e6fa4398e26b -->
+<!-- phil-dev source-sha256=d6f9d1bdf72fb65ab09a96aa5c82d475734f09a23c5a910e2378961c4160f321 -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_map`. Chaque option a une valeur par défaut :
@@ -19,6 +19,8 @@ phil_map:
             user_agent: 'phil/map-bundle tile proxy'
             timeout: 5.0
             max_bytes: 524288
+            http_client: http_client
+            path: ~                   # /osm/{z}/{x}/{y}.png, relative to the base address of http_client
         pmtiles:
             url: ~                    # /maps/world.pmtiles
             kind: raster              # raster or vector
@@ -49,6 +51,8 @@ phil_map:
 | `tiles.proxy.user_agent` | `phil/map-bundle tile proxy` | L'agent utilisateur sous lequel le mandataire se nomme ; les politiques de tuiles en demandent un qui nomme le site et un contact. |
 | `tiles.proxy.timeout` | `5.0` | Les secondes dont la source dispose pour répondre. |
 | `tiles.proxy.max_bytes` | `524288` | La plus grande tuile acceptée, en octets. |
+| `tiles.proxy.http_client` | `http_client` | Le client HTTP avec lequel le mandataire demande les tuiles, un identifiant de service ; un client à portée avec une adresse de base et des miroirs va avec `tiles.proxy.path`. Voir [Tuiles](tiles.md#les-miroirs-du-serveur-de-tuiles). |
+| `tiles.proxy.path` | `null` | Le gabarit que le mandataire demande à son client, un chemin avec `{z}`, `{x}` et `{y}` relatif à l'adresse de base du client, lu par `TilePath` ; l'adresse de `tiles.url` lorsque la valeur est nulle. |
 | `tiles.pmtiles.url` | `null` | L'archive, un chemin du site ou une adresse ; obligatoire avec la source `pmtiles`. |
 | `tiles.pmtiles.kind` | `raster` | `raster` pour une archive d'images, `vector` pour une archive de tuiles vectorielles. |
 | `tiles.pmtiles.attribution` | `null` | L'attribution de l'archive ; celle de la source lorsque la valeur est nulle. |
@@ -61,8 +65,8 @@ phil_map:
 | `image_tiles.tile_size` | `256` | Le côté d'une tuile, de 64 à 1024 pixels. |
 | `kit_subdirectory` | `null` | L'endroit où les recettes du kit PHIL UX sont installées ; le sous-répertoire de `ux_toolkit` lorsque la valeur est nulle. |
 
-Un gabarit de tuile qui n'est pas une adresse ou qui manque d'un substitut, et une source PMTiles sans archive,
-empêchent la compilation du conteneur.
+Un gabarit de tuile qui n'est pas une adresse ou qui manque d'un substitut, un chemin de mandataire que `TilePath`
+refuse, et une source PMTiles sans archive, empêchent la compilation du conteneur.
 
 ## Services
 

@@ -24,6 +24,8 @@ return [
                     '.*imagecreatetruecolor\\(max\\(1, \\$width\\), max\\(1, \\$height\\)\\).*',
                     '.*\\$plan->position\\(0, \\$plan->height\\)\\[0\\].*',
                     '.*imagefill\\(\\$canvas, 0, 0, \\$transparent\\).*',
+                    // Only the part before the first question mark is kept: a limit of two or three parts gives the same first one.
+                    '.*\\$path = explode\\(.\\?., \\$sample, 2\\)\\[0\\].*',
                 ],
             ],
             // The canvas is one transparent colour from end to end before anything is drawn, so a flood fill gives the same
@@ -58,6 +60,12 @@ return [
         ],
     ],
     'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['chromedriver', 'Imagick', 'libvips']],
+    'fuzz' => [
+        // The paths the proxy asks its client for, on paths nobody wrote, from the seeds of tests/Fuzz/corpus/<target>.
+        'targets' => [
+            'map-bundle-tile-paths' => 'tests/Fuzz/map-bundle-tile-paths.php',
+        ],
+    ],
     'phpstan' => [
         // The fuzz targets run inside nikic/php-fuzzer, which gives them `$config`; PHPStan knows neither.
         'excludePaths' => ['tests/Fuzz/*'],
