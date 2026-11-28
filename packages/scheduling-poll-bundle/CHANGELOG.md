@@ -14,7 +14,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Fixed
 
 - The compiler pass that removes Messenger handlers runs before the one of
-  `symfony/messenger`, which Symfony 8.2.0-RC1 registers in its own bundle at the default priority: the container no
+  `symfony/messenger`, which Symfony 8.2 registers in its own bundle at the default priority: the container no
   longer fails to build with a handler locator that names a removed service.
 
 ## 0.1.0-alpha - 2026-11-24

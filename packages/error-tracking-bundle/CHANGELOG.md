@@ -41,7 +41,7 @@ The next version is 0.1.2-alpha.
 - The handler of the queued alerts is tied to the default bus, the one they are dispatched on: an application with a
   query bus beside it no longer finds the handler there, and its container compiles.
 - The compiler pass that removes Messenger handlers runs before the one of
-  `symfony/messenger`, which Symfony 8.2.0-RC1 registers in its own bundle at the default priority: the container no
+  `symfony/messenger`, which Symfony 8.2 registers in its own bundle at the default priority: the container no
   longer fails to build with a handler locator that names a removed service.
 
 ### Security

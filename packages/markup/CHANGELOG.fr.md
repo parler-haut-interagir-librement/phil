@@ -142,7 +142,7 @@ HTML de plus de 4 Mio donné à un purificateur, et un commentaire HTML seul en 
 
 ### Modifié
 
-- Le niveau `all` suit les éléments sûrs de l'HtmlSanitizer de Symfony 8.2.0-BETA2 : `link`, `meta`, `plaintext`,
+- Le niveau `all` suit les éléments sûrs de l'HtmlSanitizer de Symfony 8.2 : `link`, `meta`, `plaintext`,
   `html`, `body` et l'attribut `referrerpolicy` ne sont plus gardés.
 - `phil/ujo` 0.1.1 ou plus récent est exigé, pour que `<strong>` et `<em>` soient gardés du lecteur jusqu'au HTML rendu.
 
