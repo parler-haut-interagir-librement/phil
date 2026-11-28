@@ -6,7 +6,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.0-alpha.
+The next version is 0.2.1-alpha.
+
+### Changed
+
+- Requires Symfony 8.2.0 stable.
+
+## 0.2.0-alpha - 2026-11-27
 
 ### Added
 
@@ -19,10 +25,6 @@ The next version is 0.2.0-alpha.
   refuses as a whole; `QuestionImports`, the public service of the dry run and the import.
 - The command `phil:survey:import-questions`: the dry run line by line, and the import with `--write`.
 - The fuzz target `survey-question-csv`, and the documentation of the import in `doc/csv-import.md`.
-
-### Changed
-
-- Requires Symfony 8.2.0 stable.
 
 ## 0.1.1-alpha - 2026-11-25
 

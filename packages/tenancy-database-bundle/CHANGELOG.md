@@ -6,13 +6,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.4-alpha.
-
-### Changed
-
-- `RefuseUnavailableTenantMiddleware` carries Messenger's `#[AsMessageMiddleware(bus: '*')]`, after the `TenantMiddleware`
-  of `phil/tenancy-bundle` and before the Doctrine middleware, and the bundle registers it autoconfigured: it goes on
-  every bus without being listed. A bus whose configuration lists it keeps it where the configuration puts it.
+The next version is 0.1.5-alpha.
 
 ### Security
 
@@ -20,6 +14,14 @@ The next version is 0.1.4-alpha.
   (`doctrine_dbal_ping_connection`, `doctrine_dbal_close_connection`, `doctrine_dbal_open_transaction_logger`,
   `doctrine_dbal_transaction`), through `TenantMiddleware::BEFORE` of `phil/tenancy-bundle`: the message of a
   suspended tenant is refused before a connection to its database is pinged or a transaction opened on it.
+
+## 0.1.4-alpha - 2026-11-27
+
+### Changed
+
+- `RefuseUnavailableTenantMiddleware` carries Messenger's `#[AsMessageMiddleware(bus: '*')]`, after the `TenantMiddleware`
+  of `phil/tenancy-bundle` and before the Doctrine middleware, and the bundle registers it autoconfigured: it goes on
+  every bus without being listed. A bus whose configuration lists it keeps it where the configuration puts it.
 
 ## 0.1.3-alpha - 2026-11-26
 

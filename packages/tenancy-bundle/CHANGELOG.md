@@ -6,14 +6,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.2-alpha.
-
-### Changed
-
-- `TenantMiddleware` carries Messenger's `#[AsMessageMiddleware(bus: '*')]`, and the bundle registers it autoconfigured:
-  it goes on every bus without being listed, in front of the middleware that sends and handles the message and before
-  the Doctrine middleware (`TenantMiddleware::BEFORE`), so that the connection they open is the tenant's. A bus whose
-  configuration lists it keeps it where the configuration puts it.
+The next version is 0.2.3-alpha.
 
 ### Security
 
@@ -21,6 +14,15 @@ The next version is 0.2.2-alpha.
   `doctrine_dbal_close_connection`, `doctrine_dbal_open_transaction_logger` and `doctrine_dbal_transaction`, which
   `TenantMiddleware::BEFORE` now lists: a received message no longer pings its connection or opens its transaction on
   the connection of another tenant, or of none, before entering the tenant of its stamp.
+
+## 0.2.2-alpha - 2026-11-27
+
+### Changed
+
+- `TenantMiddleware` carries Messenger's `#[AsMessageMiddleware(bus: '*')]`, and the bundle registers it autoconfigured:
+  it goes on every bus without being listed, in front of the middleware that sends and handles the message and before
+  the Doctrine middleware (`TenantMiddleware::BEFORE`), so that the connection they open is the tenant's. A bus whose
+  configuration lists it keeps it where the configuration puts it.
 
 ## 0.2.1-alpha - 2026-11-26
 
