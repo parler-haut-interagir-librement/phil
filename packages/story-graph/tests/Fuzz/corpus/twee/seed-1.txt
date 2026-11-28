@@ -1,0 +1,16 @@
+:: StoryTitle
+Seed
+
+:: StoryData
+{
+    "ifid": "fuzz",
+    "start": "Start"
+}
+
+:: Start [a]
+Hello.
+\:: x
+[[Go on->End]]
+
+:: End
+Bye.

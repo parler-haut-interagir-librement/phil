@@ -1,0 +1,7 @@
+:: StoryData
+{"ifid":"x","start":"A"}
+:: A [t] {"position":"1,1"}
+Say [[hi|B]] or [[B<-bye]].
+[[Missing]]
+:: B
+End.

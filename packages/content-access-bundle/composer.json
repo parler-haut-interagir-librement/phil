@@ -1,0 +1,74 @@
+{
+    "name": "phil/content-access-bundle",
+    "description": "Show each person only the content they may see in Symfony: voters, Twig checks, per-request cached grants, and a 404 with the right cache headers.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "content-access",
+        "paywall",
+        "membership",
+        "voter",
+        "symfony-bundle"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "phil/content-access": "^0.1@dev",
+        "phil/rules": "^0.1@dev",
+        "psr/clock": "^1.0",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/http-foundation": "^8.2",
+        "symfony/http-kernel": "^8.2",
+        "symfony/security-core": "^8.2",
+        "symfony/service-contracts": "^3.8"
+    },
+    "require-dev": {
+        "phil/commerce-subscription-bundle": "^0.2@dev",
+        "phil/money": "^0.1@dev",
+        "phpunit/phpunit": "^13.4",
+        "psr/log": "^3.0",
+        "symfony/browser-kit": "^8.2",
+        "symfony/clock": "^8.2",
+        "symfony/console": "^8.2",
+        "symfony/css-selector": "^8.2",
+        "symfony/dom-crawler": "^8.2",
+        "symfony/event-dispatcher": "^8.2",
+        "symfony/framework-bundle": "^8.2",
+        "symfony/routing": "^8.2",
+        "symfony/security-bundle": "^8.2",
+        "symfony/twig-bundle": "^8.2",
+        "twig/twig": "^3.31.1"
+    },
+    "suggest": {
+        "phil/commerce-subscription-bundle": "For the features of a person's subscriptions as grants",
+        "symfony/console": "For phil:content-access:lint-policy",
+        "symfony/security-bundle": "For the viewer signed in and the voter",
+        "twig/twig": "For content_access(), content_visible_blocks() and content_access_structured_data() in templates"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\ContentAccessBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\ContentAccessBundle\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

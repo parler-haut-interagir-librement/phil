@@ -1,0 +1,1 @@
+{"version":1,"reading":{"story":"lesson-1","revision":"1","node":"Intro","variables":{"score":1,"readCase":true,"name":""},"visits":[["Intro",2],["Case",1]],"used":[["Case",["back"]]],"turns":2,"history":[["Intro","read","Case"],["Case","back","Intro"]]}}

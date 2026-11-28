@@ -1,0 +1,46 @@
+{
+    "name": "phil/spaced-repetition",
+    "description": "Schedule reviews so learners remember more while studying less: the FSRS-6 algorithm, learning steps, a review queue and review logs to replay.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "spaced-repetition",
+        "fsrs",
+        "flashcards",
+        "learning",
+        "lms",
+        "memory"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.4"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\SpacedRepetition\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\SpacedRepetition\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

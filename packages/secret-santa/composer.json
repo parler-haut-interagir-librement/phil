@@ -1,0 +1,47 @@
+{
+    "name": "phil/secret-santa",
+    "description": "Run a fair gift exchange: draws that keep households and last year's pairs apart, in a single loop, verifiable by seed, mended when someone drops out.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "secret-santa",
+        "gift-exchange",
+        "draw",
+        "derangement",
+        "events",
+        "community"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-sodium": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.4"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\SecretSanta\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\SecretSanta\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

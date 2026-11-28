@@ -1,0 +1,10 @@
+{%- set decision = content_access(article) -%}
+<article data-access="{{ decision.access.value }}">
+    {%- for block in content_visible_blocks(decision, blocks) -%}
+        <p>{{ block.data.text }}</p>
+    {%- endfor -%}
+    {%- if not decision.granted -%}
+        <aside>{{ decision.reason.value }}</aside>
+    {%- endif -%}
+</article>
+<script type="application/ld+json">{{ content_access_structured_data(article)|json_encode|raw }}</script>

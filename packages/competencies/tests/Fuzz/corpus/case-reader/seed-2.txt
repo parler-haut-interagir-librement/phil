@@ -1,0 +1,1 @@
+{"CFPackage":{"CFDocument":{"identifier":"d","title":"T"},"CFItems":[{"identifier":"x","fullStatement":"X"}],"CFAssociations":[{"associationType":"exemplar","originNodeURI":{"identifier":"x"},"destinationNodeURI":{"identifier":"y"}}]}}

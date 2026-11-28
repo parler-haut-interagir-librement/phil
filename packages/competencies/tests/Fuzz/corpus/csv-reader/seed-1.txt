@@ -1,0 +1,3 @@
+id,parent,code,name,description,url,rule
+1,,1,Information,,,at-least:1
+1.1,1,1.1,Browse,"Opens pages, follows links",https://frameworks.example/c/1.1,

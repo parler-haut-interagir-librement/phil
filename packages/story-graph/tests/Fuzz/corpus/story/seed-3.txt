@@ -1,0 +1,1 @@
+{"version":1,"story":{"id":"s","start":"A","nodes":[{"id":"A","choices":[{"id":"go","label":"Go","target":"B","fallback":true}]},{"id":"B","kind":"ending"}]}}
