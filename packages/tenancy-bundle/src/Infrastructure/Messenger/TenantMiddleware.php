@@ -27,9 +27,19 @@ use Symfony\Component\Messenger\Stamp\StampInterface;
 final readonly class TenantMiddleware implements MiddlewareInterface
 {
     /**
-     * The middleware of Symfony's Doctrine bridge this one runs before, as a bus configuration names them.
+     * The Doctrine middleware this one runs before, as a bus configuration names them: those of an entity manager, then
+     * those of a DBAL connection alone.
      */
-    public const array BEFORE = ['doctrine_ping_connection', 'doctrine_close_connection', 'doctrine_open_transaction_logger', 'doctrine_transaction'];
+    public const array BEFORE = [
+        'doctrine_ping_connection',
+        'doctrine_close_connection',
+        'doctrine_open_transaction_logger',
+        'doctrine_transaction',
+        'doctrine_dbal_ping_connection',
+        'doctrine_dbal_close_connection',
+        'doctrine_dbal_open_transaction_logger',
+        'doctrine_dbal_transaction',
+    ];
 
     public function __construct(
         private TenantContext $context,

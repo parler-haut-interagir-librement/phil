@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eda13b1ba861eacdfbfb19a5f907fbe789577a4eff17b819094013e6bf78d44a -->
+<!-- phil-dev source-sha256=471a9595e6ffbd438e8ae2f857994b9fc350f01162819bca0f4566c21111e587 -->
 # Intégrations
 
 Ce que le bundle branche autour d'`ActiveTenant` : le contexte du locataire, l'écouteur de requêtes, le changement,
@@ -126,8 +126,11 @@ tout autre donne une 403.
 
 `TenantMiddleware` porte l'attribut de Messenger `#[AsMessageMiddleware(bus: '*')]`, et le bundle l'enregistre
 autoconfiguré : il va sur chaque bus, devant les middleware qui envoient et traitent le message, et avant les
-middleware de Doctrine `doctrine_ping_connection`, `doctrine_close_connection`, `doctrine_open_transaction_logger` et
-`doctrine_transaction`, pour que la connexion qu'ils ouvrent soit celle du locataire. Rien n'est à lister.
+middleware de Doctrine d'un gestionnaire d'entités, `doctrine_ping_connection`, `doctrine_close_connection`,
+`doctrine_open_transaction_logger` et `doctrine_transaction`, et d'une connexion DBAL seule,
+`doctrine_dbal_ping_connection`, `doctrine_dbal_close_connection`, `doctrine_dbal_open_transaction_logger` et
+`doctrine_dbal_transaction`, pour que la connexion qu'ils sondent, ferment ou sur laquelle ils ouvrent une transaction
+soit celle du locataire. `TenantMiddleware::BEFORE` liste les huit. Rien n'est à lister.
 
 Un bus dont la configuration le liste le garde là où la configuration le met, pour une application qui écrit l'ordre
 en entier :

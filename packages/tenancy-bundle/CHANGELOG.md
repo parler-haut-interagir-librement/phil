@@ -15,6 +15,13 @@ The next version is 0.2.2-alpha.
   the Doctrine middleware (`TenantMiddleware::BEFORE`), so that the connection they open is the tenant's. A bus whose
   configuration lists it keeps it where the configuration puts it.
 
+### Security
+
+- `TenantMiddleware` also runs before the Doctrine middleware of a DBAL connection alone, `doctrine_dbal_ping_connection`,
+  `doctrine_dbal_close_connection`, `doctrine_dbal_open_transaction_logger` and `doctrine_dbal_transaction`, which
+  `TenantMiddleware::BEFORE` now lists: a received message no longer pings its connection or opens its transaction on
+  the connection of another tenant, or of none, before entering the tenant of its stamp.
+
 ## 0.2.1-alpha - 2026-11-26
 
 ### Changed

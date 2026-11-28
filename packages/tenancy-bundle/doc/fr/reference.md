@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c4874d6ca1307b94beac3a4bc9c3a19c9d5fc26e3f16d54c2333eddff5c05157 -->
+<!-- phil-dev source-sha256=7c8bad00afd1d27a8cd8f328785f29c4f3eae65c6416e99c88b4ee08955e4cd2 -->
 # Référence
 
 Chaque type public du bundle, par couche.
@@ -70,7 +70,7 @@ Chaque type public du bundle, par couche.
 | `Mailer\Contract\TenantMailSettings` | port | Les réglages de courrier de chaque locataire | `ConfiguredTenantMailSettings` dans le bundle, ou celui de l'application |
 | `Mailer\ConfiguredTenantMailSettings` | `final readonly class`, `TenantMailSettings` | Les réglages de `phil_tenancy.mailer`, vérifiés | Implémenté et testé |
 | `Messenger\TenantStamp` | `final readonly class`, `StampInterface` | La référence du locataire dans lequel un message a été réparti, vérifiée | Implémenté et testé |
-| `Messenger\TenantMiddleware` | `final readonly class`, `MiddlewareInterface`, `#[AsMessageMiddleware]` sur chaque bus | Estampille à la répartition, traite dans le locataire de l'estampille à la réception ; constante `BEFORE`, les middleware de Doctrine devant lesquels il passe | Implémenté et testé |
+| `Messenger\TenantMiddleware` | `final readonly class`, `MiddlewareInterface`, `#[AsMessageMiddleware]` sur chaque bus | Estampille à la répartition, traite dans le locataire de l'estampille à la réception ; constante `BEFORE`, les middleware de Doctrine d'un gestionnaire d'entités et d'une connexion DBAL seule devant lesquels il passe | Implémenté et testé |
 | `Console\TenantOption` | `final readonly class`, écouteur de console | L'option `--tenant` de chaque commande | Implémenté et testé |
 | `Cache\TenantScopedPool` | `final class`, `AdapterInterface`, `CacheInterface`, `NamespacedPoolInterface`, `TenantActivation` | Un pool limité au locataire actif : le sous-espace de noms du locataire à chaque appel, le pool lui-même sans locataire | Implémenté et testé ; décore `cache.app` et les pools construits dessus |
 | `Cache\TenantScopedTagAwarePool` | `final class`, `TagAwareAdapterInterface`, `TagAwareCacheInterface`, `NamespacedPoolInterface`, `TenantActivation` | Les étiquettes préfixées pour le locataire actif ; le sous-espace de noms aussi au-dessus d'un pool nativement à étiquettes | Implémenté et testé ; décore `cache.app.taggable` et les pools à étiquettes |

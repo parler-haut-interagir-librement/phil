@@ -65,8 +65,9 @@ suspensions.
 
 `RefuseUnavailableTenantMiddleware` carries Messenger's `#[AsMessageMiddleware(bus: '*')]`, and the bundle registers
 it autoconfigured: it goes on every bus, after the tenant middleware of `phil/tenancy-bundle`, which enters the tenant
-of each received message, and before the Doctrine middleware that opens, pings or closes a connection. Nothing needs
-listing. A bus whose configuration lists both keeps them where the configuration puts them:
+of each received message, and before the Doctrine middleware that opens, pings or closes a connection, those of an
+entity manager as well as those of a DBAL connection alone (`doctrine_dbal_*`), which `TenantMiddleware::BEFORE` lists.
+Nothing needs listing. A bus whose configuration lists both keeps them where the configuration puts them:
 
 ```yaml
 framework:

@@ -48,6 +48,16 @@ final class RefuseUnavailableTenantMiddlewareTest extends TestCase
         self::assertSame(TenantMiddleware::class, $attribute->after);
     }
 
+    public function testItGoesBeforeTheDoctrineMiddlewareOfADbalConnectionAlone(): void
+    {
+        $attribute = new ReflectionClass(RefuseUnavailableTenantMiddleware::class)->getAttributes(AsMessageMiddleware::class)[0]->newInstance();
+        self::assertIsArray($attribute->before);
+
+        foreach (['doctrine_dbal_ping_connection', 'doctrine_dbal_close_connection', 'doctrine_dbal_open_transaction_logger', 'doctrine_dbal_transaction'] as $name) {
+            self::assertContains($name, $attribute->before);
+        }
+    }
+
     public function testAReceivedMessageOfASuspendedTenantWaits(): void
     {
         $this->context->enter(TenantId::fromString('retail'));

@@ -14,6 +14,13 @@ The next version is 0.1.4-alpha.
   of `phil/tenancy-bundle` and before the Doctrine middleware, and the bundle registers it autoconfigured: it goes on
   every bus without being listed. A bus whose configuration lists it keeps it where the configuration puts it.
 
+### Security
+
+- `RefuseUnavailableTenantMiddleware` also runs before the Doctrine middleware of a DBAL connection alone
+  (`doctrine_dbal_ping_connection`, `doctrine_dbal_close_connection`, `doctrine_dbal_open_transaction_logger`,
+  `doctrine_dbal_transaction`), through `TenantMiddleware::BEFORE` of `phil/tenancy-bundle`: the message of a
+  suspended tenant is refused before a connection to its database is pinged or a transaction opened on it.
+
 ## 0.1.3-alpha - 2026-11-26
 
 ### Changed
