@@ -47,6 +47,7 @@
     "require-dev": {
         "ext-intl": "*",
         "ext-pdo": "*",
+        "ext-uri": "*",
         "ext-zip": "*",
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/orm": "^3.8",

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b56bbac1347a5800d56b58cad5e781dcc6deb490801114ed57f2684063bbf64f -->
+<!-- phil-dev source-sha256=33bda5c59c8469a83807123129755e3656190fb91174bb49360a5472ae8b88a7 -->
 # phil/courses-bundle
 
 **Cours en ligne pour Symfony : du contenu SCORM, cmi5 et xAPI exécuté dans la plateforme, la formation obligatoire, les relevés.**
@@ -20,8 +20,8 @@ Le bundle importe des paquets SCORM 1.2, SCORM 2004 et cmi5, pour les exécuter 
 plateforme, lus par phil/elearning-packages. L'archive ZIP est lue dans des limites — sa taille, son nombre d'entrées,
 la taille décompressée de chaque fichier, son taux de compression —, et une entrée qui sortirait du paquet, un lien
 symbolique ou une entrée corrompue est refusé. Le manifeste est analysé sans type de document ni entité. Les fichiers
-sont stockés à part, et servis depuis une origine de contenu qui n'est pas celle de l'application, avec une politique de
-sécurité du contenu.
+sont stockés à part, et servis depuis une origine de contenu qui n'est pas celle de l'application, à une adresse signée
+pour le lancement et qui expire, avec une politique de sécurité du contenu.
 Le contenu SCORM s'exécute dans la plateforme : un contrôleur Stimulus l'encadre sous l'API d'exécution de SCORM 1.2
 (`API`) ou de SCORM 2004 (`API_1484_11`), qui répond tout de suite à chaque appel selon le modèle de données de
 phil/elearning-packages et envoie les validations à un point de terminaison qui les vérifie de nouveau. Les tentatives
@@ -107,7 +107,7 @@ utilisent DBAL, et sont testés sur SQLite, MySQL 8.4 et PostgreSQL 17.
 | Les documents d'état des unités avec un entrepôt distant | Conservés dans l'entrepôt intégré au bundle, jamais envoyés : le port ne nomme aucun agent, que la ressource State de xAPI exige |
 | Un entrepôt distant sur un réseau privé | Refusé par phil/safe-http : l'adaptateur du port propre à une application l'atteint |
 | La mise à niveau des tables d'un schéma antérieur, sur SQLite, MySQL et PostgreSQL | Implémenté et testé |
-| Contenu servi depuis sa propre origine, avec sa politique de sécurité du contenu | Implémenté et testé |
+| Contenu servi depuis sa propre origine, sous un préfixe signé qui expire, avec sa politique de sécurité du contenu | Implémenté et testé |
 | `phil:courses:import`, `phil:courses:import-results`, `phil:courses:retries` | Implémenté et testé |
 | Les pages — plan, activité, inscription, seconde chance — avec les recettes du kit, en anglais et en français | Implémenté et testé |
 | La recette Flex : le bundle, sa configuration et ses routes | Écrite dans `recipe/0.2`, pour le dépôt de recettes de PHIL ; `recipe/0.1` sert les versions 0.1 |
@@ -132,7 +132,7 @@ utilisent DBAL, et sont testés sur SQLite, MySQL 8.4 et PostgreSQL 17.
 | [Parcours d'apprentissage](doc/fr/learning-paths.md) | Des cours ordonnés avec prérequis, l'inscription à un parcours, sa progression et son achèvement, certificats et insignes, vie privée. |
 | [Cours équivalents](doc/fr/equivalent-courses.md) | Une formation en plusieurs langues : les groupes, le cours de la langue de l'apprenant, l'achèvement reconnu dans tout le groupe. |
 | [Catalogues](doc/fr/catalogues.md) | Le catalogue public et ceux des unités, l'ordre des cours, les filtres, les tris et les pages, l'autoinscription, les cours vendus par phil/commerce-bundle, les pages. |
-| [Sécurité](doc/fr/security.md) | Les limites de l'archive et du manifeste, l'origine du contenu et ses en-têtes, l'environnement d'exécution SCORM, l'entrepôt distant, la page d'administration, les catalogues. |
+| [Sécurité](doc/fr/security.md) | Les limites de l'archive et du manifeste, l'origine du contenu, ses adresses signées et ses en-têtes, l'environnement d'exécution SCORM, l'entrepôt distant, la page d'administration, les catalogues. |
 | [Points d'extension](doc/fr/extension-points.md) | Les ports, les événements, les services à remplacer, et quand c'est stable. |
 | [Tests](doc/fr/testing.md) | Les tests du bundle, les serveurs et l'entrepôt de traces d'apprentissage que lisent ses tests d'intégration, et la cible de fuzzing. |
 | [Référence](doc/fr/reference.md) | Chaque classe et chaque fichier du bundle. |

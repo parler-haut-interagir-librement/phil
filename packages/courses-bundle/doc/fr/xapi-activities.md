@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1029a0ce6efd4b0185ddc843ffd7092644a27793f6ba9502b95185fa227ed2aa -->
+<!-- phil-dev source-sha256=d798f7dbb82fcedb72525304448a87de01aa98d7526cf4a3fcf56d1f2a88175e -->
 # Activités xAPI
 
 Un paquet xAPI — du contenu qui rapporte à un entrepôt de traces d'apprentissage au moyen d'énoncés, sans les règles de
@@ -13,7 +13,7 @@ terminée.
 |---|---|---|
 | `activity_id` | oui | L'IRI par laquelle le paquet nomme son activité — un schéma, un deux-points, aucune espace, 2 048 octets au plus —, l'identifiant que ses énoncés portent comme objet. |
 | `url` | l'un de `url` et `path` | Une adresse absolue du contenu. |
-| `path`, `query` | l'un de `url` et `path` | Le fichier de lancement dans le paquet, servi depuis l'origine du contenu, et sa requête. |
+| `path`, `query` | l'un de `url` et `path` | Le fichier de lancement dans le paquet, servi depuis l'origine du contenu sous le préfixe signé pour sa session, et sa requête. |
 | `launch_method` | non | `AnyWindow`, la valeur par défaut, dans un cadre de la page de l'activité ; ou `OwnWindow`, ouvert dans sa propre fenêtre. |
 | `mastery_score` | non | La note ramenée à l'échelle, de 0 à 1, qui réussit l'activité. |
 

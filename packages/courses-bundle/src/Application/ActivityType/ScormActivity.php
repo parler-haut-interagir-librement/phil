@@ -76,9 +76,14 @@ final readonly class ScormActivity implements ActivityType
     #[Override]
     public function launch(Activity $activity, Enrollment $enrollment): Launch
     {
-        $url = $this->url($activity);
+        if (!$this->runtime instanceof ScormRuntime) {
+            return Launch::embedded($this->url($activity, $enrollment->id->value));
+        }
 
-        return $this->runtime instanceof ScormRuntime ? Launch::scorm($url, $this->runtime->launch($activity, $enrollment)) : Launch::embedded($url);
+        $this->launchable($activity);
+        $scorm = $this->runtime->launch($activity, $enrollment);
+
+        return Launch::scorm($this->url($activity, $scorm->attempt->value), $scorm);
     }
 
     /**
@@ -92,7 +97,10 @@ final readonly class ScormActivity implements ActivityType
             throw ActivityUnavailable::because('An attempt opens for review with the SCORM run time only.');
         }
 
-        return Launch::scorm($this->url($activity), $this->runtime->review($activity, $enrollment));
+        $this->launchable($activity);
+        $scorm = $this->runtime->review($activity, $enrollment);
+
+        return Launch::scorm($this->url($activity, $scorm->attempt->value), $scorm);
     }
 
     /**
@@ -105,14 +113,26 @@ final readonly class ScormActivity implements ActivityType
         return $this->runtime?->reviewable($enrollment) ?? [];
     }
 
-    private function url(Activity $activity): string
+    /**
+     * The launch file of the activity, checked before an attempt is opened.
+     *
+     * @throws ActivityUnavailable when the activity names no launch file, or no content origin is configured
+     */
+    private function launchable(Activity $activity): string
     {
-        $path = $activity->stringSetting('path');
+        $path = $activity->stringSetting('path') ?? throw ActivityUnavailable::because(\sprintf('The SCORM activity "%s" names no launch file.', $activity->id->value));
+        $this->urls->ensureConfigured();
 
-        if (null === $path) {
-            throw ActivityUnavailable::because(\sprintf('The SCORM activity "%s" names no launch file.', $activity->id->value));
-        }
+        return $path;
+    }
 
-        return $this->urls->url($activity->course, $path, $activity->stringSetting('query'));
+    /**
+     * @param string $launch the attempt the content is launched for, or the enrollment without the run time
+     */
+    private function url(Activity $activity, string $launch): string
+    {
+        $path = $this->launchable($activity);
+
+        return $this->urls->url($activity->course, $launch, $path, $activity->stringSetting('query'));
     }
 }

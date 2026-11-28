@@ -8,6 +8,7 @@ use Doctrine\DBAL\Connection;
 use LogicException;
 use Override;
 use Phil\CoursesBundle\Application\Cmi5\Cmi5Statements;
+use Phil\CoursesBundle\Application\ContentSignatures;
 use Phil\CoursesBundle\Application\Courses;
 use Phil\CoursesBundle\Application\Enrollments;
 use Phil\CoursesBundle\Application\Equivalences;
@@ -89,7 +90,9 @@ final class CoursesBundleTest extends WebTestCase
         self::assertSame('http://content.localhost/content/_phil/scorm/frame.html', $session['frame']);
         self::assertSame('http://content.localhost', $session['origin']);
         self::assertSame('/courses/scorm/commit', $session['commit']);
-        self::assertSame(['1.2', 'API', '/content/'.$course->id->value.'/content/tools/saws.html?lang=en&page=2', 'Saws'], [$session['state']['version'], $session['state']['api'], $session['state']['sco'], $session['state']['title']]);
+        self::assertSame(['1.2', 'API', 'Saws'], [$session['state']['version'], $session['state']['api'], $session['state']['title']]);
+        self::assertMatchesRegularExpression('#^/content/'.ContentSignatures::PATTERN.'/'.$course->id->value.'/content/tools/saws\.html\?lang=en&page=2$#D', $session['state']['sco']);
+        $files = 'http://content.localhost/content/'.explode('/', $session['state']['sco'])[2].'/'.$course->id->value;
         self::assertSame(['ada', 'ab-initio', 'not attempted', '80'], [$session['state']['values']['cmi.core.student_id'], $session['state']['values']['cmi.core.entry'], $session['state']['values']['cmi.core.lesson_status'], $session['state']['values']['cmi.student_data.mastery_score']]);
         self::assertSame('allow-scripts allow-same-origin allow-forms allow-popups allow-downloads', $this->client->getCrawler()->filter('iframe.phil-courses__frame')->attr('sandbox'));
         self::assertSelectorTextContains('.phil-courses__scorm [data-slot="badge"]', 'Attempt 1');
@@ -128,7 +131,7 @@ final class CoursesBundleTest extends WebTestCase
         $this->client->request('GET', 'http://localhost/content/_phil/scorm/frame.html');
         self::assertResponseStatusCodeSame(404);
 
-        $this->client->request('GET', 'http://content.localhost/content/'.$course->id->value.'/content/tools/saws.html');
+        $this->client->request('GET', $files.'/content/tools/saws.html');
         self::assertResponseIsSuccessful();
         $headers = $this->client->getResponse()->headers;
         self::assertSame('<h1>Saws</h1>', $this->client->getResponse()->getContent());
@@ -136,17 +139,19 @@ final class CoursesBundleTest extends WebTestCase
         self::assertSame('nosniff', $headers->get('X-Content-Type-Options'));
         self::assertSame('no-referrer', $headers->get('Referrer-Policy'));
         self::assertStringContainsString("frame-ancestors 'self' http://localhost; ", $headers->get('Content-Security-Policy').'; ');
-        self::assertStringContainsString("connect-src 'self' http://localhost", (string) $headers->get('Content-Security-Policy'));
+        self::assertStringContainsString('connect-src '.$files.'/ http://localhost;', (string) $headers->get('Content-Security-Policy'));
+        self::assertStringContainsString("script-src {$files}/ 'unsafe-inline' 'unsafe-eval';", (string) $headers->get('Content-Security-Policy'));
         self::assertStringContainsString("object-src 'none'", (string) $headers->get('Content-Security-Policy'));
 
-        $this->client->request('GET', 'http://content.localhost/content/'.$course->id->value.'/imsmanifest.xml');
+        $this->client->request('GET', $files.'/imsmanifest.xml');
         self::assertSame('application/xml', $this->client->getResponse()->headers->get('Content-Type'));
         file_put_contents($this->kernel()->storage().'/'.$course->id->value.'/run.exe', 'MZ');
-        $this->client->request('GET', 'http://content.localhost/content/'.$course->id->value.'/run.exe');
+        $this->client->request('GET', $files.'/run.exe');
         self::assertSame('application/octet-stream', $this->client->getResponse()->headers->get('Content-Type'));
         self::assertSame('attachment', $this->client->getResponse()->headers->get('Content-Disposition'));
 
-        foreach (['http://localhost/content/'.$course->id->value.'/content/tools/saws.html', 'http://content.localhost/content/'.$course->id->value.'/missing.html', 'http://content.localhost/content/'.$course->id->value.'/a/%2E%2E/b'] as $url) {
+        $forged = preg_replace('#/content/[0-9]+\.[A-Za-z0-9_-]#', '/content/1.A', $files);
+        foreach (['http://localhost'.substr($files, \strlen('http://content.localhost')).'/content/tools/saws.html', $files.'/missing.html', $files.'/a/%2E%2E/b', 'http://content.localhost/content/'.$course->id->value.'/content/tools/saws.html', $forged.'/content/tools/saws.html'] as $url) {
             $this->client->request('GET', $url);
             self::assertResponseStatusCodeSame(404, $url);
         }
@@ -354,7 +359,7 @@ final class CoursesBundleTest extends WebTestCase
         $crawler = $this->client->request('GET', '/courses/'.$course->id->value, server: self::ADA);
         $this->client->submit($crawler->filter('form[action$="/'.$tides->id->value.'/launch"]')->form(), [], self::ADA);
         $src = (string) $this->client->getCrawler()->filter('iframe.phil-courses__frame')->attr('src');
-        self::assertStringStartsWith('http://content.localhost/content/'.$course->id->value.'/tides/start.html?endpoint=http%3A%2F%2Flocalhost%2Fcmi5%2Fxapi%2F&fetch=', $src);
+        self::assertMatchesRegularExpression('#^http://content\.localhost/content/'.ContentSignatures::PATTERN.'/'.$course->id->value.'/tides/start\.html\?endpoint=http%3A%2F%2Flocalhost%2Fcmi5%2Fxapi%2F&fetch=#', $src);
         self::assertSelectorNotExists('form[action$="/complete"]');
         parse_str((string) parse_url($src, \PHP_URL_QUERY), $query);
         $fetch = Json::text($query, 'fetch');

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b0e81a93cd23427d0762c155e30cb22d87046807b795e5a57670df229c378a3f -->
+<!-- phil-dev source-sha256=3d0ae1776db3cc9e738eb2e5db765366eb5a605d4b0193fae6c5686f3a8cb4b0 -->
 # cmi5
 
 Le bundle importe des cours cmi5, lance leurs unités assignables comme l'exige cmi5, et reçoit leurs énoncés par un point
@@ -22,7 +22,7 @@ php bin/console phil:courses:import var/import/cmi5.xml
 | Une unité du premier niveau | Une activité d'un module nommé d'après le cours, dans aucun bloc |
 | Une unité | Une activité `cmi5` : son IRI comme `au_id` et source, son `moveOn` comme exigence, son `masteryScore`, `launchMethod`, `activityType`, `launchParameters` et `entitlementKey`, et le bloc le plus interne qui la contient |
 | Une unité dont le `moveOn` est `NotApplicable` | Une activité que le cours n'exige pas, car cmi5 la compte satisfaite |
-| L'URL d'une unité | Un fichier du paquet, servi depuis l'origine du contenu, ou une adresse absolue |
+| L'URL d'une unité | Un fichier du paquet, servi depuis l'origine du contenu sous le préfixe signé pour sa session, ou une adresse absolue |
 
 Les identifiants sont uniques, `moveOn` et `launchMethod` sont des valeurs que cmi5 définit, un score de maîtrise est un
 nombre décimal de 0 à 1 ; une structure qui enfreint l'une de ces règles est refusée. Les objectifs sont laissés de

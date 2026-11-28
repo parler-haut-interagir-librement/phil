@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=732317363d415119f843a14918cf9d7bde8f9a68d76ce2f930b653f03305a9c1 -->
+<!-- phil-dev source-sha256=bfae2edc2c375369292aab1c401faadf39ab91c6969656f9fb1a9bb86281fcbb -->
 # Environnement d'exécution SCORM
 
 Une activité SCORM s'exécute dans la plateforme : son contenu trouve l'API d'exécution de sa version, signale où en est
@@ -25,8 +25,9 @@ activity page (application origin)            frame (content origin)            
 2. Le contrôleur encadre `<content base URL>/_phil/scorm/frame.html`, le cadre de l'environnement d'exécution, servi sur
    l'origine du contenu. Quand le cadre dit qu'il est prêt, le contrôleur lui remet l'état — par `postMessage()`, à
    l'origine du contenu seulement.
-3. Le cadre place l'API de la version sur sa fenêtre, puis encadre le SCO, sur la même origine : le SCO trouve l'API
-   dans sa fenêtre parente, comme SCORM le demande. Le cadre n'accepte que les messages de l'origine de l'application,
+3. Le cadre place l'API de la version sur sa fenêtre, puis encadre le SCO, sur la même origine, à l'adresse signée pour
+   la tentative — voir [Sécurité](security.md#les-adresses-signées) : le SCO trouve l'API dans sa fenêtre parente,
+   comme SCORM le demande. Le cadre n'accepte que les messages de l'origine de l'application,
    que nomme `phil_courses.content.application_origin`, et seule l'origine de l'application peut l'encadrer.
 4. Chaque appel reçoit tout de suite une réponse tirée des valeurs que conserve le cadre, avec le code d'erreur de la
    version. Chaque valeur que le contenu écrit est remise au contrôleur ; `LMSCommit()` ou `Commit()` les envoie au point

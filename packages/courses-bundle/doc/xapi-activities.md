@@ -11,7 +11,7 @@ xAPI endpoint as the cmi5 units, with the same tokens, and moves the learner's p
 |---|---|---|
 | `activity_id` | yes | The IRI the package names its activity by — a scheme, a colon, no space, 2 048 bytes at most —, the identifier its statements carry as their object. |
 | `url` | one of `url` and `path` | An absolute address of the content. |
-| `path`, `query` | one of `url` and `path` | The launch file in the package, served from the content origin, and its query. |
+| `path`, `query` | one of `url` and `path` | The launch file in the package, served from the content origin under the prefix signed for its session, and its query. |
 | `launch_method` | no | `AnyWindow`, the default, framed in the activity page; or `OwnWindow`, opened in a window of its own. |
 | `mastery_score` | no | The scaled score, from 0 to 1, that passes the activity. |
 

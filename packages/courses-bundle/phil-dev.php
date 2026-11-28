@@ -89,6 +89,8 @@ return [
                 '.*\\(\\$depths\\[\\$parent\\] \\?\\? 0\\) \\+ 1.*',
                 // The rank of a course in no language and the default of the first one stay behind the others whichever number they take.
                 '.*default => 2,.*',
+                // The course is the first segment of the path: a third piece after it changes no first piece.
+                '.*\\$course = explode\\(./., \\$path, 2\\)\\[0\\];.*',
             ]],
             // A score equal to the best kept is the same score.
             'GreaterThan' => ['ignoreSourceCodeByRegex' => [
@@ -102,6 +104,8 @@ return [
             'CastInt' => ['ignoreSourceCodeByRegex' => [
                 '.*\\(int\\) \\$match\\[3\\] < .*',
                 '.*\\(int\\) \\$length > self::MAX_BYTES.*',
+                // The expiry of a prefix is made of digits alone, which its pattern checked: PHP compares a numeric string with an integer as numbers.
+                '.*return \\(int\\) \\$expiry >= \\$this->clock->now\\(\\)->getTimestamp\\(\\);.*',
                 // The digits an amount matched by its pattern multiply and add as the numbers they read: only the type of the sum is at stake.
                 '.*self::hundredths\\(\\(int\\) \\$whole \\* 100 \\+ \\(int\\) str_pad.*',
             ]],
@@ -146,10 +150,11 @@ return [
         ],
     ],
     'fuzz' => [
-        // The checks of the cmi5 and xAPI statements, the body of a SCORM commit and the query string of a catalogue page on
-        // bytes nobody wrote, from the seeds of tests/Fuzz/corpus/<target>.
+        // The checks of the cmi5 and xAPI statements, the body of a SCORM commit, the query string of a catalogue page and the
+        // signed prefix of a content address on bytes nobody wrote, from the seeds of tests/Fuzz/corpus/<target>.
         'targets' => [
             'catalogue-query' => 'tests/Fuzz/catalogue-query.php',
+            'content-prefix' => 'tests/Fuzz/content-prefix.php',
             'cmi5-statement' => 'tests/Fuzz/cmi5-statement.php',
             'scorm-commit' => 'tests/Fuzz/scorm-commit.php',
             'xapi-statement' => 'tests/Fuzz/xapi-statement.php',

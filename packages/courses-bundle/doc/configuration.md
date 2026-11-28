@@ -20,6 +20,8 @@ phil_courses:
         base_url: 'https://content.example.org'
         application_origin: null
         allow_localhost: false
+        url_ttl: 7200
+        secret: '%kernel.secret%'
     import:
         language: null
         xapi_reader: null
@@ -94,6 +96,8 @@ phil_courses:
 | `content.base_url` | `null` | The base URL of the content origin; null leaves the imported content without a place to launch from. |
 | `content.application_origin` | `null` | The origin of the site that frames the content, such as `https://www.example.org`: the only origin that may frame the content and the frame of the SCORM run time, and the only one the frame talks to. The origin of `cmi5.actor_home_page` when null; with neither, the content may be framed by nobody. |
 | `content.allow_localhost` | `false` | Whether the content origin and the home page may be on `localhost`, in development. |
+| `content.url_ttl` | `7200` | How many seconds, from 60 to 86 400, the signed prefix of a launch opens the files of its course. A file of the package the content asks for later is not found, and the learner launches the activity again. |
+| `content.secret` | `%kernel.secret%` | The secret the prefixes of the content addresses are signed with, under a key derived from it for this usage alone, by HKDF-SHA256. Changing it ends every prefix given. |
 | `import.language` | `null` | The language of the titles read from a cmi5 course structure, such as `fr`; its first title when null. |
 | `import.xapi_reader` | `null` | An `XapiPackageReader` service that reads the `tincan.xml` of xAPI packages; `ElearningXapiPackageReader`, on the reader of phil/elearning-packages, when null. See [xAPI activities](xapi-activities.md#importing-an-xapi-package). |
 | `import.limits.archive_bytes` | 512 MiB | The size of the archive. |

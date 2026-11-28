@@ -49,16 +49,44 @@ refuses to frame content whose origin is the site itself. Best is a registrable 
 `example-content.org`; a subdomain of the site's domain shares its site, and any cookie the application sets for the
 whole domain.
 
-`ContentController` answers on the content origin only — any other host is not found — and sends each file with:
+`ContentController` answers on the content origin only — any other host is not found —, under a signed prefix only, as
+the next section explains, and sends each file with:
 
 | Header | Value |
 |---|---|
 | `Content-Type` | The type of its extension among HTML, scripts, styles, JSON, XML, text, captions, images, audio, video, fonts and PDF; `application/octet-stream` with `Content-Disposition: attachment` for any other |
 | `X-Content-Type-Options` | `nosniff` |
 | `Referrer-Policy` | `no-referrer` |
-| `Content-Security-Policy` | `default-src 'self'`; scripts and styles of the content's own origin, inline included, as SCORM content needs; images, media and fonts of its origin and `data:` or `blob:`; `connect-src` its origin and the application's, for the xAPI endpoint; `object-src 'none'`; `base-uri` and `form-action` its origin; `frame-ancestors` the application's origin |
+| `Content-Security-Policy` | `default-src` the directory the signed prefix opens, `<base URL>/<prefix>/<course>/`; scripts and styles of that directory, inline included, as SCORM content needs; images, media and fonts of that directory and `data:` or `blob:`; `connect-src` that directory and the application's origin, for the xAPI endpoint; `object-src 'none'`; `base-uri` and `form-action` that directory; `frame-ancestors` its own origin, for the frame of the SCORM run time, and the application's origin |
 
-A web server that serves the storage directory itself sends the same headers, on a host that serves nothing else.
+A web server that serves the storage directory itself checks no prefix, and hands the files to anyone who knows a
+course's identifier: the content origin is routed to the application.
+
+## The signed addresses
+
+The address of a file of a course is `<base URL>/<prefix>/<course>/<path>`. The prefix is one path segment,
+`<expiry>.<signature>.<launch>`:
+
+| Part | What it holds |
+|---|---|
+| `expiry` | The Unix time it expires at, `content.url_ttl` seconds after the launch — two hours by default |
+| `signature` | An HMAC-SHA256, in URL-safe Base64, of the course, the launch and the expiry, under a key derived by HKDF-SHA256 from `content.secret` for this usage alone |
+| `launch` | What the files were launched for: the SCORM attempt, the cmi5 or xAPI session, or the enrollment when the SCORM run time is off |
+
+`ContentUrls` signs a prefix at each launch, and the launch URL carries it. Since the prefix sits before the course's
+directory, every relative address of the package — an image, a script, the next page of a SCO — inherits it, and the
+content needs no change. An address that starts with `/` skips the prefix, and is not found.
+
+`ContentSignatures::allows()` compares the signature in constant time, by `hash_equals()`, then checks the expiry by
+the server's clock. A prefix forged or altered — its expiry pushed back, its launch changed, a character of its
+signature swapped —, signed under another secret, expired, or signed for another course is answered `404`, the same
+answer as a file that does not exist: the answer never says which check failed. Nothing is kept in the database, and
+checking a prefix costs one HMAC.
+
+The prefix is a capability for its course until it expires: whoever holds the address reads the files of the course
+until then. It leaves the browser only in the address itself: the content origin answers with `Referrer-Policy:
+no-referrer`, and the files are cached `private`. The `launched` statement of a cmi5 unit records the launch URL, its
+prefix included, in the learning record store, as cmi5 asks.
 
 ## The frame
 
@@ -71,7 +99,8 @@ the xAPI endpoint need, and it cannot reach the page that frames it.
 The frame of the run time, `_phil/scorm/frame.html` and its scripts, is served on the content origin only, with
 `default-src 'none'`, scripts of its own origin only, `frame-src 'self'` and `frame-ancestors` the application's origin:
 only the application frames it, and it frames only the content origin. The SCOs it frames are served with
-`frame-ancestors 'self'` and the application's origin, so that the frame on the content origin can hold them.
+`frame-ancestors 'self'` and the application's origin, so that the frame on the content origin can hold them. The
+frame receives the path of the SCO, its signed prefix included, in the state of the session, and frames it as given.
 
 The frame and the activity page talk by `postMessage()`, each to the other's origin alone: the frame accepts the
 state of a session from its parent window and the application's origin only, the activity page accepts writes from its

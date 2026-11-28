@@ -9,7 +9,7 @@ vendor/bin/phpunit --no-configuration tests
 
 | Suite | What it covers |
 |---|---|
-| `tests/Unit` | The domain, the entry points, the import and its blocks, the completions, the rules of cmi5, the `satisfied` statements, the SCORM run time, its attempts, tokens, endpoint, frame and privacy module, the review of an ended attempt, the time limits, the privacy module of cmi5, the stores, the upgrade of the tables, on SQLite in memory, and the remote learning record store on a simulated client |
+| `tests/Unit` | The domain, the entry points, the import and its blocks, the completions, the rules of cmi5, the `satisfied` statements, the SCORM run time, its attempts, tokens, endpoint, frame and privacy module, the review of an ended attempt, the time limits, the signed addresses of the content and their refusals, the privacy module of cmi5, the stores, the upgrade of the tables, on SQLite in memory, and the remote learning record store on a simulated client |
 | `tests/Functional` | The bundle in a small application: the pages, the administration page, the content origin, the fetch URL, the xAPI endpoint, the commands, and a SCORM 1.2 and a SCORM 2004 package imported, launched and committed to, suspended, resumed and attempted again, reviewed once ended, and a time limit held |
 | `tests/Integration` | The tables, their upgrade and the queries on MySQL 8.4 and PostgreSQL 17 — the SCORM attempts and their keys compared byte by byte among them, their time and their review, the cmi5 records of a learner exported and erased —, and a statement sent to a real learning record store |
 
@@ -57,11 +57,12 @@ The fuzz target `cmi5-statement` feeds statements nobody wrote to the checks of 
 or refused. The fuzz target `scorm-commit` feeds bodies nobody wrote to the reading of a commit and to the data model of
 each version: a body is read or refused, and what is kept stays within its bound. The fuzz target `catalogue-query`
 feeds query strings nobody wrote to the reading of a catalogue page: whatever they hold, the query read stays within its
-bounds, and the query string it writes back reads as the same query. The readers of the packages and the data model are
-fuzzed in phil/elearning-packages.
+bounds, and the query string it writes back reads as the same query. The fuzz target `content-prefix` feeds prefixes
+nobody wrote to the check of the signed content addresses: none is allowed but the one the site signed, and none for
+another course. The readers of the packages and the data model are fuzzed in phil/elearning-packages.
 
 ```sh
-composer fuzz -- cmi5-statement scorm-commit catalogue-query
+composer fuzz -- cmi5-statement scorm-commit catalogue-query content-prefix
 ```
 
 ## Benchmarks

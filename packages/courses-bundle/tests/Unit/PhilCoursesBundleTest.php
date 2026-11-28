@@ -22,6 +22,7 @@ use Phil\CoursesBundle\Application\Cmi5\Cmi5Statements;
 use Phil\CoursesBundle\Application\Cmi5\Cmi5Tokens;
 use Phil\CoursesBundle\Application\Cmi5\IssueWaivedStatement;
 use Phil\CoursesBundle\Application\Completions;
+use Phil\CoursesBundle\Application\ContentSignatures;
 use Phil\CoursesBundle\Application\ContentUrls;
 use Phil\CoursesBundle\Application\Contract\ActivityType;
 use Phil\CoursesBundle\Application\Contract\AssigneeMembers;
@@ -162,7 +163,8 @@ final class PhilCoursesBundleTest extends TestCase
         self::assertSame(ZipPackageOpener::class, (string) $container->getAlias(PackageOpener::class));
         self::assertSame(RoutedCmi5Endpoints::class, (string) $container->getAlias(Cmi5Endpoints::class));
         self::assertSame(['UTC'], $container->getDefinition('phil_courses.site_zone')->getArguments());
-        self::assertSame([null, false], $container->getDefinition(ContentUrls::class)->getArguments());
+        self::assertEquals([null, new Reference(ContentSignatures::class), false], $container->getDefinition(ContentUrls::class)->getArguments());
+        self::assertEquals([new Reference('clock'), '%kernel.secret%', ContentSignatures::TTL], $container->getDefinition(ContentSignatures::class)->getArguments());
         self::assertSame([null, 14_400, false], $container->getDefinition(Cmi5Settings::class)->getArguments());
         self::assertSame('%kernel.secret%', $container->getDefinition(Cmi5Tokens::class)->getArgument(2));
         self::assertSame([PackageLimits::ARCHIVE_BYTES, PackageLimits::ENTRIES, PackageLimits::ENTRY_BYTES, PackageLimits::TOTAL_BYTES, PackageLimits::RATIO, PackageLimits::MANIFEST_BYTES, PackageLimits::DEPTH, PackageLimits::ITEMS, PackageLimits::MANIFEST_NODES, PackageLimits::MANIFEST_DEPTH], $container->getDefinition(PackageLimits::class)->getArguments());
@@ -196,7 +198,7 @@ final class PhilCoursesBundleTest extends TestCase
             'self_enrollment' => true,
             'locked_activities' => 'hide',
             'storage' => ['service' => 'app.storage'],
-            'content' => ['base_url' => 'https://Content.example.org:8443/files', 'allow_localhost' => true],
+            'content' => ['base_url' => 'https://Content.example.org:8443/files', 'allow_localhost' => true, 'url_ttl' => 900, 'secret' => 'content secret'],
             'import' => ['language' => 'fr', 'limits' => ['archive_bytes' => 10, 'entries' => 2, 'entry_bytes' => 3, 'total_bytes' => 4, 'ratio' => 5, 'manifest_bytes' => 6, 'depth' => 7, 'items' => 8, 'manifest_nodes' => 9, 'manifest_depth' => 11]],
             'cmi5' => ['actor_home_page' => 'https://learn.example.org/', 'session_ttl' => 600, 'secret' => 'own', 'allowed_origins' => ['https://units.example.net', 'https://content.example.org:8443'], 'lrs' => 'app.lrs'],
             'audit' => ['segment' => 'learning'],
@@ -209,7 +211,8 @@ final class PhilCoursesBundleTest extends TestCase
         self::assertSame('app.storage', (string) $container->getAlias(ContentStorage::class));
         self::assertFalse($container->hasDefinition(FilesystemContentStorage::class));
         self::assertSame('app.lrs', (string) $container->getAlias(LearningRecordStore::class));
-        self::assertSame(['https://Content.example.org:8443/files', true], $container->getDefinition(ContentUrls::class)->getArguments());
+        self::assertEquals(['https://Content.example.org:8443/files', new Reference(ContentSignatures::class), true], $container->getDefinition(ContentUrls::class)->getArguments());
+        self::assertEquals([new Reference('clock'), 'content secret', 900], $container->getDefinition(ContentSignatures::class)->getArguments());
         self::assertSame(['https://learn.example.org/', 600, true], $container->getDefinition(Cmi5Settings::class)->getArguments());
         self::assertSame('own', $container->getDefinition(Cmi5Tokens::class)->getArgument(2));
         self::assertSame([10, 2, 3, 4, 5, 6, 7, 8, 9, 11], $container->getDefinition(PackageLimits::class)->getArguments());
@@ -250,6 +253,15 @@ final class PhilCoursesBundleTest extends TestCase
                 self::assertTrue($accepted, 'The time to live is accepted: '.$ttl);
             } catch (InvalidConfigurationException) {
                 self::assertFalse($accepted, 'The time to live is refused: '.$ttl);
+            }
+        }
+
+        foreach ([60 => true, 86_400 => true, 59 => false, 86_401 => false] as $ttl => $accepted) {
+            try {
+                self::assertSame($ttl, $this->load([['content' => ['url_ttl' => $ttl]]])->getDefinition(ContentSignatures::class)->getArgument(2));
+                self::assertTrue($accepted, 'The duration of the signed prefix is accepted: '.$ttl);
+            } catch (InvalidConfigurationException) {
+                self::assertFalse($accepted, 'The duration of the signed prefix is refused: '.$ttl);
             }
         }
 
@@ -347,7 +359,7 @@ final class PhilCoursesBundleTest extends TestCase
             Equivalences::class, LearningPaths::class, Catalogues::class, CatalogueController::class,
         ];
         $private = [
-            AuditSecondChances::class, CertificatesCourseCompletions::class, Cmi5Activity::class, Cmi5Settings::class, ContentUrls::class, CourseRequest::class, CoursesExtension::class,
+            AuditSecondChances::class, CertificatesCourseCompletions::class, Cmi5Activity::class, Cmi5Settings::class, ContentSignatures::class, ContentUrls::class, CourseRequest::class, CoursesExtension::class,
             DbalCourseRepository::class, DbalEnrollmentRepository::class, DbalLaunchSessionRepository::class, DbalLearningRecordStore::class,
             DbalRetryRequestRepository::class, FilesystemContentStorage::class, ImportCommand::class, ImportResultsCommand::class,
             IssueWaivedStatement::class, KitComponents::class, LinkActivity::class, PackageLimits::class, PackageReader::class, PageActivity::class,

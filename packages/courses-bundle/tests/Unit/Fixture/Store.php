@@ -21,6 +21,7 @@ use Phil\CoursesBundle\Application\Cmi5\Cmi5Settings;
 use Phil\CoursesBundle\Application\Cmi5\Cmi5Statements;
 use Phil\CoursesBundle\Application\Cmi5\Cmi5Tokens;
 use Phil\CoursesBundle\Application\Completions;
+use Phil\CoursesBundle\Application\ContentSignatures;
 use Phil\CoursesBundle\Application\ContentUrls;
 use Phil\CoursesBundle\Application\Courses;
 use Phil\CoursesBundle\Application\Enrollments;
@@ -73,6 +74,8 @@ final readonly class Store
     public Connection $connection;
 
     public MockClock $clock;
+
+    public ContentSignatures $signatures;
 
     public RecordingEvents $events;
 
@@ -160,6 +163,14 @@ final readonly class Store
 
     public Catalogues $catalogues;
 
+    /**
+     * The addresses of a content origin, their prefixes signed under the secret of the fixture at its moment.
+     */
+    public static function contentUrls(?string $base = self::CONTENT, bool $allowLocalhost = false): ContentUrls
+    {
+        return new ContentUrls($base, new ContentSignatures(new MockClock('2026-11-13 10:00:00 UTC'), self::SECRET), $allowLocalhost);
+    }
+
     public function __construct(?Connection $connection = null, PackageLimits $limits = new PackageLimits())
     {
         $this->connection = $connection ?? self::sqlite();
@@ -171,7 +182,8 @@ final readonly class Store
         $this->retryStore = new DbalRetryRequestRepository($this->connection);
         $this->sessionStore = new DbalLaunchSessionRepository($this->connection);
         $this->lrs = new DbalLearningRecordStore($this->connection, $this->clock);
-        $this->urls = new ContentUrls(self::CONTENT);
+        $this->signatures = new ContentSignatures($this->clock, self::SECRET);
+        $this->urls = new ContentUrls(self::CONTENT, $this->signatures);
         $this->settings = new Cmi5Settings(self::HOME);
         $this->enrollments = new Enrollments($this->courseStore, $this->enrollmentStore, $this->clock, $this->events);
         $this->equivalenceStore = new DbalEquivalenceRepository($this->connection);

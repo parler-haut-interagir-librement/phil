@@ -21,7 +21,7 @@ php bin/console phil:courses:import var/import/cmi5.xml
 | A unit of the first level | An activity of a module named after the course, in no block |
 | A unit | A `cmi5` activity: its IRI as `au_id` and source, its `moveOn` as its requirement, its `masteryScore`, `launchMethod`, `activityType`, `launchParameters` and `entitlementKey`, and the innermost block that holds it |
 | A unit whose `moveOn` is `NotApplicable` | An activity the course does not require, as cmi5 counts it satisfied |
-| A unit's URL | A file of the package, served from the content origin, or an absolute address |
+| A unit's URL | A file of the package, served from the content origin under the prefix signed for its session, or an absolute address |
 
 Identifiers are unique, `moveOn` and `launchMethod` are values cmi5 defines, a mastery score is a decimal from 0 to 1;
 a structure that breaks one of these is refused. The objectives are left out, and the report says so. The entitlement

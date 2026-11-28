@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CoursesBundle\Application\Cmi5;
 
+use Closure;
 use DateInterval;
 use Phil\CoursesBundle\Application\ContentUrls;
 use Phil\CoursesBundle\Application\Contract\Cmi5Endpoints;
@@ -56,7 +57,7 @@ final readonly class Cmi5Launcher
         $session = new LaunchSession(LaunchSessionId::generate(), $enrollment->id, $activity->id, $now, $now->add(new DateInterval(\sprintf('PT%dS', $this->settings->sessionTtl))));
         $this->sessions->save($session);
         $context = Cmi5Context::of($session, $enrollment, $activity, $homePage);
-        $url = LaunchUrl::with($target, [
+        $url = LaunchUrl::with($target($session->id->value), [
             'endpoint' => $this->endpoints->endpoint(),
             'fetch' => $this->endpoints->fetch($session->id),
             'registration' => $enrollment->registration,
@@ -68,16 +69,27 @@ final readonly class Cmi5Launcher
         return LaunchMethod::OwnWindow->value === $activity->stringSetting('launch_method') ? Launch::newWindow($url) : Launch::embedded($url);
     }
 
-    private function target(Activity $activity): string
+    /**
+     * The launch URL of a session, its absolute URL, or its file on the content origin under the session's signed prefix;
+     * checked before any session is opened.
+     *
+     * @return Closure(string): string
+     *
+     * @throws ActivityUnavailable when the activity names no URL, or no content origin is configured
+     */
+    private function target(Activity $activity): Closure
     {
         $url = $activity->stringSetting('url');
 
         if (null !== $url) {
-            return $url;
+            return static fn (): string => $url;
         }
 
         $path = $activity->stringSetting('path') ?? throw ActivityUnavailable::because(\sprintf('The assignable unit "%s" names no URL.', $activity->id->value));
+        $query = $activity->stringSetting('query');
 
-        return $this->urls->url($activity->course, $path, $activity->stringSetting('query'));
+        $this->urls->ensureConfigured();
+
+        return fn (string $launch): string => $this->urls->url($activity->course, $launch, $path, $query);
     }
 }

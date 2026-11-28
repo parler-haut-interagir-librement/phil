@@ -29,7 +29,8 @@ use Phil\CoursesBundle\Tests\Unit\Fixture\Store;
  * placing every activity of a course of ten modules of ten activities for a learner half-way through it, and the
  * commit of a SCORM session — the token checked, the attempt read, the values checked and kept — whose attempt holds
  * fifty interactions already, and a page of a catalogue of five hundred courses, filtered by words and sorted by title,
- * with where the learner stands in each course of the page.
+ * with where the learner stands in each course of the page; and the check of the signed prefix every file of a
+ * package is served under.
  */
 final readonly class CoursesBench
 {
@@ -53,6 +54,10 @@ final readonly class CoursesBench
     private array $commit;
 
     private CatalogueId $catalogue;
+
+    private string $prefix;
+
+    private string $course;
 
     public function __construct()
     {
@@ -102,6 +107,13 @@ final readonly class CoursesBench
         }
 
         $this->store->catalogueStore->saveEntries($this->catalogue, $entries);
+        $this->course = $course->id->value;
+        $this->prefix = $this->store->signatures->prefix($course->id, $launch->attempt->value);
+    }
+
+    public function benchCheckTheSignedPrefixOfAContentFile(): void
+    {
+        $this->store->signatures->allows($this->prefix, $this->course);
     }
 
     public function benchBrowseACatalogue(): void

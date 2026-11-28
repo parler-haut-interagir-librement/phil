@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=16bd96806a5e0393a634c959691bba8ee17b676c148f808732d70c1e7bb5c1c1 -->
+<!-- phil-dev source-sha256=38655b7182874b861bec8dabc6aa4eafd2367de741b498d87076b5070be3d053 -->
 # Points d'extension
 
 Le bundle est en versions `0.x` : les ports, les événements et les services ci-dessous peuvent changer dans une version
@@ -53,7 +53,7 @@ stable.
 L'endroit où sont conservés les fichiers des paquets importés : `write()`, `exists()`, `read()` et `removeDirectory()`,
 sur des chemins relatifs que l'import a vérifiés. `FilesystemContentStorage` écrit dans `phil_courses.storage.directory`
 ; une application nomme le sien dans `phil_courses.storage.service`, un stockage d'objets par exemple. L'origine du
-contenu sert alors les fichiers à partir de là.
+contenu sert alors les fichiers à partir de là, par `ContentController`, qui vérifie d'abord le préfixe signé de chaque requête.
 
 ## `LearningRecordStore`
 

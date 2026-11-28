@@ -25,6 +25,7 @@ use Phil\CoursesBundle\Application\Cmi5\Cmi5Statements;
 use Phil\CoursesBundle\Application\Cmi5\Cmi5Tokens;
 use Phil\CoursesBundle\Application\Cmi5\IssueWaivedStatement;
 use Phil\CoursesBundle\Application\Completions;
+use Phil\CoursesBundle\Application\ContentSignatures;
 use Phil\CoursesBundle\Application\ContentUrls;
 use Phil\CoursesBundle\Application\Contract\ActivityType;
 use Phil\CoursesBundle\Application\Contract\AssigneeMembers;
@@ -162,7 +163,7 @@ use Twig\Environment;
  *     self_enrollment: bool,
  *     locked_activities: 'show'|'hide',
  *     storage: array{directory: string, service: ?string},
- *     content: array{base_url: ?string, application_origin: ?string, allow_localhost: bool},
+ *     content: array{base_url: ?string, application_origin: ?string, allow_localhost: bool, url_ttl: int, secret: string},
  *     import: array{language: ?string, xapi_reader: ?string, limits: array{archive_bytes: int, entries: int, entry_bytes: int, total_bytes: int, ratio: int, manifest_bytes: int, depth: int, items: int, manifest_nodes: int, manifest_depth: int}},
  *     cmi5: array{actor_home_page: ?string, session_ttl: int, secret: string, allowed_origins: list<string>, lrs: ?string, remote_lrs: array{enabled: bool, endpoint: ?string, username: ?string, password: ?string, version: string, timeout: float, max_duration: float}},
  *     scorm: array{enabled: bool, token_ttl: int, secret: string},
@@ -189,7 +190,8 @@ final class CoursesServices
         self::ports($container, $config);
 
         $container->register('phil_courses.site_zone', DateTimeZone::class)->setArguments([$config['timezone']]);
-        $container->register(ContentUrls::class, ContentUrls::class)->setArguments([$config['content']['base_url'], $config['content']['allow_localhost']]);
+        $container->register(ContentSignatures::class, ContentSignatures::class)->setArguments([$clock, $config['content']['secret'], $config['content']['url_ttl']]);
+        $container->register(ContentUrls::class, ContentUrls::class)->setArguments([$config['content']['base_url'], new Reference(ContentSignatures::class), $config['content']['allow_localhost']]);
         $container->register(Cmi5Settings::class, Cmi5Settings::class)->setArguments([$config['cmi5']['actor_home_page'], $config['cmi5']['session_ttl'], $config['content']['allow_localhost']]);
 
         self::scorm($container, $clock, $events, $config);

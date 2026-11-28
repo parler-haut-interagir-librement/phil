@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b6db3ea7e803713cd0ea3bfcf02d52f5ddc2c2825b9822db3600d6a9b0ce02d9 -->
+<!-- phil-dev source-sha256=872a1502f7b11db2e5223b25e813f3b94f6b4b4674c94216741eb802e08a9978 -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_courses`. Chaque option a une valeur par défaut ; une application nomme
@@ -21,6 +21,8 @@ phil_courses:
         base_url: 'https://content.example.org'
         application_origin: null
         allow_localhost: false
+        url_ttl: 7200
+        secret: '%kernel.secret%'
     import:
         language: null
         xapi_reader: null
@@ -95,6 +97,8 @@ phil_courses:
 | `content.base_url` | `null` | L'URL de base de l'origine du contenu ; si null, le contenu importé n'a aucun endroit d'où se lancer. |
 | `content.application_origin` | `null` | L'origine du site qui encadre le contenu, comme `https://www.example.org` : la seule origine qui peut encadrer le contenu et le cadre de l'environnement d'exécution SCORM, et la seule à laquelle le cadre parle. L'origine de `cmi5.actor_home_page` quand elle est null ; avec ni l'une ni l'autre, personne ne peut encadrer le contenu. |
 | `content.allow_localhost` | `false` | Si l'origine du contenu et la page d'accueil peuvent être sur `localhost`, en développement. |
+| `content.url_ttl` | `7200` | Pendant combien de secondes, de 60 à 86 400, le préfixe signé d'un lancement ouvre les fichiers de son cours. Un fichier du paquet que le contenu demande plus tard est introuvable, et l'apprenant lance de nouveau l'activité. |
+| `content.secret` | `%kernel.secret%` | Le secret avec lequel sont signés les préfixes des adresses du contenu, sous une clé qui en est dérivée pour cet usage seul, par HKDF-SHA256. Le changer met fin à tous les préfixes remis. |
 | `import.language` | `null` | La langue des titres lus dans une structure de cours cmi5, comme `fr` ; son premier titre si null. |
 | `import.xapi_reader` | `null` | Un service `XapiPackageReader` qui lit le `tincan.xml` des paquets xAPI ; `ElearningXapiPackageReader`, sur le lecteur de phil/elearning-packages, quand il vaut null. Voir [activités xAPI](xapi-activities.md#importer-un-paquet-xapi). |
 | `import.limits.archive_bytes` | 512 Mio | La taille de l'archive. |
