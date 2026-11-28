@@ -24,6 +24,8 @@ return [
                     '.*imagecreatetruecolor\\(max\\(1, \\$width\\), max\\(1, \\$height\\)\\).*',
                     '.*\\$plan->position\\(0, \\$plan->height\\)\\[0\\].*',
                     '.*imagefill\\(\\$canvas, 0, 0, \\$transparent\\).*',
+                    // Only the part before the first question mark is kept: a limit of two or three parts gives the same first one.
+                    '.*\\$path = explode\\(.\\?., \\$sample, 2\\)\\[0\\].*',
                 ],
             ],
             // The canvas is one transparent colour from end to end before anything is drawn, so a flood fill gives the same
