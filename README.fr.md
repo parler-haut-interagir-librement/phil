@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=89c6e1f280f39302210097c73dfe35154b7cc6dbc5fca25a8d7c37a5e05f445f -->
+<!-- phil-dev source-sha256=8e7d5020fe907850910516cb8caf26a0fe46b92048e22cbffb7ff61ef8ad7647 -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -289,6 +289,7 @@ règles que suit un changement.
 | [`phil/editorial-calendar`](https://github.com/parler-haut-interagir-librement/editorial-calendar) | Planifier les publications : éléments par contenu, langue et auteur dans leur flux de travail, lots tout ou rien, vues de calendrier, conflits et trous, export iCalendar. |
 | [`phil/faq-bundle`](https://github.com/parler-haut-interagir-librement/faq-bundle) | Les questions fréquentes par section, cherchables sans JavaScript, avec des ancres stables, des votes anonymes et les données structurées FAQPage. |
 | [`phil/content-access`](https://github.com/parler-haut-interagir-librement/content-access) | Décidez qui lit un contenu : public, membres, paliers par règles, accès anticipé puis public, accès progressif et glissant, établissements ; parties réservées jamais envoyées. |
+| [`phil/content-access-bundle`](https://github.com/parler-haut-interagir-librement/content-access-bundle) | Montrez à chaque personne seulement les contenus qu'elle peut voir dans Symfony : voteurs, vérifications Twig, droits mis en cache par requête, et un 404 avec les bons en-têtes de cache. |
 | [`phil/related-content`](https://github.com/parler-haut-interagir-librement/related-content) | Montrez les pages et produits apparentés sans profiler les lecteurs : termes communs pondérés, épingles manuelles et accessoires, achats conjoints comptés par paire, jamais par personne. |
 
 ### Vie privée, sécurité et accessibilité
