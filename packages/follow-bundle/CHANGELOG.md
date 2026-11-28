@@ -4,6 +4,14 @@ All notable changes to `phil/follow-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Changed
+
+- Requires Symfony 8.2.0 stable.
+
 ## 0.1.0-alpha - 2026-11-24
 
 ### Added

@@ -22,7 +22,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ### Corrigé
 
 - La passe de compilation qui retire des handlers de Messenger s'exécute avant celle de `symfony/messenger`, que Symfony
-  8.2.0-RC1 enregistre dans son propre bundle à la priorité par défaut : la construction du conteneur n'échoue plus sur
+  8.2 enregistre dans son propre bundle à la priorité par défaut : la construction du conteneur n'échoue plus sur
   un localisateur de handlers qui nomme un service retiré.
 
 ## 0.1.1-alpha - 2026-11-18

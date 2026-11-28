@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7cc316019657fd458b34cd534446fca89b98278af2afbb16639a6c90fb271714 -->
+<!-- phil-dev source-sha256=039c4a3507d9517923e0039dd7ebd5414a71fdb68d8501b5df30af34ad94e28e -->
 # Installation
 
 ## Stabilité
@@ -12,8 +12,7 @@ composer config prefer-stable true
 composer require phil/profile-secure-input
 ```
 
-Les membres exigent Symfony 8.2 ou une version plus récente : tant que la 8.2 n'a pas de version stable, les mêmes
-réglages permettent à Composer d'installer sa bêta ou sa version candidate.
+Les membres exigent Symfony 8.2 ou une version plus récente.
 
 Un indicateur de stabilité sur la seule exigence, `phil/profile-secure-input:@alpha`, ne suffit pas : Composer applique
 les indicateurs aux paquets que le projet nomme, jamais aux membres qu'un métapaquet exige.

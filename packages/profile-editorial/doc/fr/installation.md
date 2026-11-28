@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=472b1d28c9b39acb902cad25b020a552bd6ce48b94dc0bf5c88e9297fe9d6cee -->
+<!-- phil-dev source-sha256=e25d77a94e6ed543941c27e8445ea1c87826617f2f708dbb03a0344f58c717de -->
 # Installation
 
 ## Stabilité
@@ -12,8 +12,7 @@ composer config prefer-stable true
 composer require phil/profile-editorial
 ```
 
-Les membres exigent Symfony 8.2 ou une version plus récente : tant que la 8.2 n'a pas de version stable, les mêmes
-réglages permettent à Composer d'installer sa bêta ou sa version candidate.
+Les membres exigent Symfony 8.2 ou une version plus récente.
 
 Un indicateur de stabilité sur la seule exigence, `phil/profile-editorial:@alpha`, ne suffit pas : Composer applique
 les indicateurs aux paquets que le projet nomme, jamais aux membres qu'un métapaquet exige.

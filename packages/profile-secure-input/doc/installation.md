@@ -11,8 +11,7 @@ composer config prefer-stable true
 composer require phil/profile-secure-input
 ```
 
-The members require Symfony 8.2 or later: while 8.2 has no stable release, the same settings let Composer install its
-beta or release candidate.
+The members require Symfony 8.2 or later.
 
 A stability flag on the requirement alone, `phil/profile-secure-input:@alpha`, is not enough: Composer applies flags
 to the packages the project names, never to the members a metapackage requires.

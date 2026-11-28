@@ -43,7 +43,7 @@ The next version is 0.3.3-alpha.
 ### Fixed
 
 - The compiler pass that adds the tenant scope of the idempotency keys to the middleware of each bus runs before the
-  one of `symfony/messenger`, which Symfony 8.2.0-RC1 registers in its own bundle at the default priority, so the
+  one of `symfony/messenger`, which Symfony 8.2 registers in its own bundle at the default priority, so the
   buses keep that middleware.
 
 ## 0.3.1-alpha - 2026-11-18
