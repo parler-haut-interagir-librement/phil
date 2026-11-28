@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1d3095b4ee5762f03bdb38c0a3ae2d6d9a17e436349d5d57bc1cef9febde8bfa -->
+<!-- phil-dev source-sha256=68e0b9de634f980c1c34ffde07311ae6b309ad09a161f5b8efaed0432c7df779 -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -359,6 +359,7 @@ règles que suit un changement.
 | [`phil/lti-bundle`](https://github.com/parler-haut-interagir-librement/lti-bundle) | LTI 1.3 dans Symfony : les routes du lancement, de Deep Linking et du jeu de clés, un authentificateur des lancements vérifiés, des magasins sur Doctrine DBAL et des notes envoyées par Messenger. |
 | [`phil/elearning-packages`](https://github.com/parler-haut-interagir-librement/elearning-packages) | Les paquets SCORM 1.2, SCORM 2004 et cmi5 lus de façon sûre, sans plateforme d'apprentissage : l'archive vérifiée avant toute lecture, le manifeste lu en valeurs. |
 | [`phil/courses-bundle`](https://github.com/parler-haut-interagir-librement/courses-bundle) | Des cours en ligne dans Symfony : modules et activités, inscriptions, progression et achèvement, ouverture par date, import des paquets SCORM et cmi5, lancements cmi5 vérifiés, un magasin xAPI local ou distant. |
+| [`phil/competencies`](https://github.com/parler-haut-interagir-librement/competencies) | Savoir ce que chaque personne maîtrise : référentiels de compétences à identifiants stables, évaluations sur des échelles, plans par rôle, alignement Open Badges, import CASE et CSV. |
 | [`phil/virtual-classroom`](https://github.com/parler-haut-interagir-librement/virtual-classroom) | Des classes en ligne en direct derrière un seul port : salles BigBlueButton et Jitsi, liens d'accès signés par rôle, assiduité avec heures d'arrivée et de départ, enregistrements. |
 | [`phil/virtual-classroom-bundle`](https://github.com/parler-haut-interagir-librement/virtual-classroom-bundle) | Des classes en direct dans Symfony sur BigBlueButton ou Jitsi : liens d'accès par rôle, assiduité et enregistrements par des webhooks signés, assiduité comptée comme achèvement de cours. |
 | [`phil/mime-reader`](https://github.com/parler-haut-interagir-librement/mime-reader) | Des courriels bruts lus comme des entrées hostiles : champs d'en-tête, parties MIME imbriquées et champs des rapports sous des limites, corps décodés à la demande en UTF-8. |

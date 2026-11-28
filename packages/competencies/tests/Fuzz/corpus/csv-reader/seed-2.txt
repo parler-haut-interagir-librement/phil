@@ -1,0 +1,3 @@
+Identifiant;Nom;Parent;Règle
+a;Lire;;manual
+b;Écrire;a;
