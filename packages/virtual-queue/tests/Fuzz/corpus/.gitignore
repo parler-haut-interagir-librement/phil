@@ -1,0 +1,3 @@
+# The fuzzer stores each input it finds under the md5 of its content; git keeps only the seeds.
+/*/*
+!/*/seed-*

@@ -1,0 +1,1 @@
+{"v":1,"policy":{"capacity":1000,"maxPartySize":8,"returnWindow":600,"maxRequeues":1,"serviceSeconds":120,"throughputWindow":1800,"minSamples":3,"reminderSeconds":600,"reminderPositions":3,"groupSize":null},"open":true,"openGroup":1,"version":0,"tickets":[]}
