@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8e7d5020fe907850910516cb8caf26a0fe46b92048e22cbffb7ff61ef8ad7647 -->
+<!-- phil-dev source-sha256=a707c2bc8c4e6f2acef28bdea5d87a8f07b4049271e2ba01dc56c1476ed0764a -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -62,6 +62,7 @@ règles que suit un changement.
 | [`phil/outbox`](https://github.com/parler-haut-interagir-librement/outbox) | Une boîte d'envoi transactionnelle : des événements enregistrés avec l'écriture qu'ils décrivent, relayés au moins une fois, dans l'ordre de leur clé, avec nouveaux essais et enregistrements morts. |
 | [`phil/outbox-bundle`](https://github.com/parler-haut-interagir-librement/outbox-bundle) | La boîte d'envoi dans Symfony : une table de la connexion Doctrine DBAL, une commande de relais sûre en mode worker, un déclencheur planifié et un pont facultatif vers Messenger. |
 | [`phil/rules`](https://github.com/parler-haut-interagir-librement/rules) | Décidez des prix, des promotions, des accès ou des publics par des règles enregistrées : conditions all/any/not typées, coût borné, trace du pourquoi, JSON versionné, aucun eval. |
+| [`phil/rules-bundle`](https://github.com/parler-haut-interagir-librement/rules-bundle) | Conservez des règles d'affaires nommées et vérifiez-les partout dans Symfony : des conditions en services étiquetés, évaluées avec les faits de la requête ou de l'utilisateur. |
 | [`phil/bulk-actions`](https://github.com/parler-haut-interagir-librement/bulk-actions) | Modifiez des milliers d'enregistrements sans risque depuis une liste d'administration : sélection côté serveur, changements par champ, aperçu, voters et versions par élément, passes par lots, nouvelles tentatives. |
 
 ### Texte et documents

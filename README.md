@@ -60,6 +60,7 @@ rules a change follows.
 | [`phil/outbox`](https://github.com/parler-haut-interagir-librement/outbox) | A transactional outbox: events recorded with the write they describe, relayed at least once, in order per key, with retries and dead records. |
 | [`phil/outbox-bundle`](https://github.com/parler-haut-interagir-librement/outbox-bundle) | The outbox in Symfony: a table of the Doctrine DBAL connection, a relay command safe in worker mode, a scheduled trigger and an optional bridge to Messenger. |
 | [`phil/rules`](https://github.com/parler-haut-interagir-librement/rules) | Decide prices, promotions, access or audiences with stored rules: typed all/any/not conditions, bounded cost, a trace of why, versioned JSON, no eval. |
+| [`phil/rules-bundle`](https://github.com/parler-haut-interagir-librement/rules-bundle) | Store named business rules and check them anywhere in Symfony: conditions as tagged services, evaluated with the facts of the request or the user. |
 | [`phil/bulk-actions`](https://github.com/parler-haut-interagir-librement/bulk-actions) | Change thousands of records safely from an admin list: server-side selection, per-field edits, preview, per-item voters and versions, chunked runs, retries. |
 
 ### Text and documents
