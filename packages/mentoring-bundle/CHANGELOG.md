@@ -1,0 +1,29 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `phil/mentoring-bundle` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.0-alpha - 2026-11-29
+
+### Added
+
+- `Program`, `Profile`, `Mentorship`, `Meeting` and `Note`, mapped by attributes in Doctrine, moments in UTC; people
+  are identifiers, never e-mail addresses.
+- Profiles per role and program: topics, languages and a mentor's capacity, normalized and bounded; a closed profile is
+  neither suggested nor proposed.
+- `Matcher` and `Suggestion`: mentors ranked by shared topics, then load, then identifier, with the shared criteria as
+  the reasons; at most 1,000 candidates read.
+- `Mentoring::propose()` under the mentee's then the mentor's profile lock: a mentor's capacity and one mentorship per
+  mentee and program kept, a pair proposed twice given back; `MentoringRefused` with a `RefusalReason`.
+- Acceptance by both people, decline, an agreement of goals, frequency and end, goals reached, meetings recorded and
+  the next one due.
+- Notes private by default or shared, read through a query that leaves out the other person's private notes.
+- Completion, withdrawal, and `forget()`, which withdraws a person's live mentorships and removes their notes and
+  profiles.
+- Events carrying identifiers only, from `MentorshipProposed` to `MentorshipWithdrawn`.
+- The options `max_mentees` and `max_suggestions`, the Flex recipe, and the benchmark of a suggestion at its bound.
+- The documentation in `doc/`, one file per topic, indexed by the README.
+- `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.
