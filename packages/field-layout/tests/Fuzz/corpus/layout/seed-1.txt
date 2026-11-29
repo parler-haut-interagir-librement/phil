@@ -1,0 +1,1 @@
+{"tabs":[{"name":"t","label":"T","fields":[{"field":"a"},{"field":"b","width":2,"visible_when":{"var":"a"}}]}]}
