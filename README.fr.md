@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=96c62ab16246e9b37ebb102909fb1da13c5c4a730537140af619388b9da92e92 -->
+<!-- phil-dev source-sha256=a028e08e1487590a9f3d346bfd3782e53fe323cff5cc8ba9b023630399362357 -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -272,6 +272,7 @@ règles que suit un changement.
 | [`phil/receipt-email`](https://github.com/parler-haut-interagir-librement/receipt-email) | Envoyez par courriel à chaque paiement son reçu numéroté et à chaque don son reçu fiscal officiel : montants tels qu'émis, une partie en texte brut, le PDF sur demande, aucun suivi. |
 | [`phil/local-pickup`](https://github.com/parler-haut-interagir-librement/local-pickup) | Laissez les clients récupérer leurs commandes en magasin ou au kiosque d'un congrès : créneaux avec capacité, avis de commande prête, codes de comptoir à usage unique avec QR, délais de garde et expiration. |
 | [`phil/product-bundles`](https://github.com/parler-haut-interagir-librement/product-bundles) | Vendez des produits en un seul lot : prix fixe ou réduit, stock fixé par la pièce la plus rare, coût composé de ses pièces, retours complets, lots partagés entre vendeurs. |
+| [`phil/milestones`](https://github.com/parler-haut-interagir-librement/milestones) | Débloquez les jalons d'un but à mesure que son compteur grandit (montant, personnes, jour, valeur saisie), et ne fabriquez un article que si assez de commandes arrivent avant une échéance. |
 
 ### Contenu et recherche
 

@@ -270,6 +270,7 @@ rules a change follows.
 | [`phil/receipt-email`](https://github.com/parler-haut-interagir-librement/receipt-email) | Email each payment its numbered receipt and each gift its official tax receipt: amounts as issued, a plain-text part, the PDF on request, no tracking. |
 | [`phil/local-pickup`](https://github.com/parler-haut-interagir-librement/local-pickup) | Let customers collect orders at a store or convention booth: slots with capacity, ready notices, one-time counter codes with QR, hold periods and expiry. |
 | [`phil/product-bundles`](https://github.com/parler-haut-interagir-librement/product-bundles) | Sell products as one bundle: fixed or discounted price, stock set by the scarcest part, cost composed from its parts, whole returns, bundles shared by sellers. |
+| [`phil/milestones`](https://github.com/parler-haut-interagir-librement/milestones) | Unlock a goal's milestones as its counter grows (amount, people, day, entered value), and make an item only on enough orders before a deadline. |
 
 ### Content and search
 
