@@ -182,6 +182,7 @@ rules a change follows.
 | [`phil/social-cards-bundle`](https://github.com/parler-haut-interagir-librement/social-cards-bundle) | Share tags on each page, share cards drawn by a worker, and safe previews of the links members paste. |
 | [`phil/embed-bundle`](https://github.com/parler-haut-interagir-librement/embed-bundle) | Features other sites embed: a token signed for one origin, frame-ancestors for that origin alone, and a plain link without JavaScript. |
 | [`phil/pwa-bundle`](https://github.com/parler-haut-interagir-librement/pwa-bundle) | An installable site that reads offline, without Workbox: a manifest, a service worker, an offline page and a second screen. |
+| [`phil/announcement-bar`](https://github.com/parler-haut-interagir-librement/announcement-bar) | Show visitors one dated, targeted site announcement at a time, closed until it changes: levels, paths, roles, languages and cache expiry. |
 
 ### Community and events
 
