@@ -60,6 +60,7 @@ rules a change follows.
 | [`phil/outbox`](https://github.com/parler-haut-interagir-librement/outbox) | A transactional outbox: events recorded with the write they describe, relayed at least once, in order per key, with retries and dead records. |
 | [`phil/outbox-bundle`](https://github.com/parler-haut-interagir-librement/outbox-bundle) | The outbox in Symfony: a table of the Doctrine DBAL connection, a relay command safe in worker mode, a scheduled trigger and an optional bridge to Messenger. |
 | [`phil/rules`](https://github.com/parler-haut-interagir-librement/rules) | Decide prices, promotions, access or audiences with stored rules: typed all/any/not conditions, bounded cost, a trace of why, versioned JSON, no eval. |
+| [`phil/rules-bundle`](https://github.com/parler-haut-interagir-librement/rules-bundle) | Store named business rules and check them anywhere in Symfony: conditions as tagged services, evaluated with the facts of the request or the user. |
 | [`phil/bulk-actions`](https://github.com/parler-haut-interagir-librement/bulk-actions) | Change thousands of records safely from an admin list: server-side selection, per-field edits, preview, per-item voters and versions, chunked runs, retries. |
 
 ### Text and documents
@@ -120,6 +121,7 @@ rules a change follows.
 | [`phil/forms-autosave`](https://github.com/parler-haut-interagir-librement/forms-autosave) | A form's input kept while it is filled, restored after a reload, and forgotten once it is sent. |
 | [`phil/form-logic`](https://github.com/parler-haut-interagir-librement/form-logic) | Typed conditional logic for forms, evaluated alike in PHP and in a Stimulus controller with the server as judge, as a strict JsonLogic subset. |
 | [`phil/forms-bundle`](https://github.com/parler-haut-interagir-librement/forms-bundle) | Forms defined in the database: a page for each, protected against spam, questions asked under conditions, entries kept no longer than needed, sent by email or to a signed webhook. |
+| [`phil/custom-fields`](https://github.com/parler-haut-interagir-librement/custom-fields) | Let administrators add fields to records without code: typed values, kits per category, internal, permission-gated or secret fields, and safe formulas. |
 | [`phil/upload-scan-bundle`](https://github.com/parler-haut-interagir-librement/upload-scan-bundle) | Uploads through the antivirus in Symfony: a constraint, a quarantine outside the web root, an admin page, rescans on a worker and a health check. |
 | [`phil/profile-secure-input`](https://github.com/parler-haut-interagir-librement/profile-secure-input) | One require for the packages that guard what users send: addresses, outgoing fetches, request rates, form spam and uploaded files. |
 
@@ -209,6 +211,7 @@ rules a change follows.
 | [`phil/certificates-bundle`](https://github.com/parler-haut-interagir-librement/certificates-bundle) | Certificates of completion on Open Badges: courses and pass criteria, a PDF certificate with a verification QR code and the signed credential, a public register and revocation. |
 | [`phil/stockroom-bundle`](https://github.com/parler-haut-interagir-librement/stockroom-bundle) | The props stockroom in Symfony: containers, items, journal and load lists in Doctrine DBAL tables, moves in a transaction that locks the items. |
 | [`phil/moderation-bundle`](https://github.com/parler-haut-interagir-librement/moderation-bundle) | One report queue for posts, comments, reactions, listings, messages and profiles: roles, decision history, a statement of reasons to authors and a public journal without names. |
+| [`phil/watched-words`](https://github.com/parler-haut-interagir-librement/watched-words) | Keep slurs, spam and banned phrases out of posts: watched words that block, hold, flag, censor, replace, link or tag, seeing through leetspeak. |
 | [`phil/newsletter-bundle`](https://github.com/parler-haut-interagir-librement/newsletter-bundle) | A site's newsletter: lists, double opt-in, campaigns in Markdown, sending at the pace of sender profiles, one-click unsubscription, a preference centre and bounces read back. |
 | [`phil/newsletter-archive`](https://github.com/parler-haut-interagir-librement/newsletter-archive) | Put sent newsletters on the web without leaking subscribers: published issues by list and tag, revocable share links, web versions with no personal data. |
 | [`phil/reactions-bundle`](https://github.com/parler-haut-interagir-librement/reactions-bundle) | Reactions to any content: Unicode emojis and the site's own, an accessible picker, a Live Component that also works as a plain form, and counters as each site sets. |
@@ -229,6 +232,7 @@ rules a change follows.
 | [`phil/participant-safety-info`](https://github.com/parler-haut-interagir-librement/participant-safety-info) | Keep a participant's emergency contacts, allergies and needs for an event encrypted, readable only by its responsible people, each reading logged. |
 | [`phil/shifts-bundle`](https://github.com/parler-haut-interagir-librement/shifts-bundle) | Volunteer shifts in Symfony: rosters and a swap board stored with Doctrine, volunteer and coordinator pages, a shift form, Twig components, Messenger. |
 | [`phil/waitlist-bundle`](https://github.com/parler-haut-interagir-librement/waitlist-bundle) | Full sessions, workshops and events lose the places freed by cancellations: a waiting list offers them in turn, with a deadline, and passes lapsed offers on. |
+| [`phil/virtual-queue`](https://github.com/parler-haut-interagir-librement/virtual-queue) | Let visitors queue for a booth or an activity from their phone: calls by turn or boarding group, a return window, and waits estimated on the real pace. |
 | [`phil/workshops-bundle`](https://github.com/parler-haut-interagir-librement/workshops-bundle) | Workshop sessions in Symfony: seats taken without overbooking, duplicate sign-ups ignored, waiting lists that offer freed seats in turn. |
 
 ### Print and products

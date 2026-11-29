@@ -1,0 +1,34 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `phil/rules-bundle` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.0-alpha - 2026-11-29
+
+### Added
+
+- `PhilRulesBundle` and its configuration `phil_rules`: the scopes, the generic comparisons in every scope or none, the
+  limits of every rule, the Doctrine storage, the compiled rules kept per request; values outside their bounds refused.
+- `RuleScopes`: the declared scopes, each with its registry of condition types, a rule read against its scope, the
+  types of a scope described for a builder, the canonical JSON form of a rule and its fingerprint.
+- `#[AsConditionType]` and the tag `phil_rules.condition_type`: a condition type in the scopes named, or in every scope;
+  a tag naming an undeclared scope stops the compilation.
+- `NamedRule` and its Doctrine mapping: a rule kept under a stable ASCII name in one scope, with an optional label, its
+  canonical definition, its fingerprint and a revision raised on each change.
+- `RuleBook`: rules defined, revised and removed at the revision the editor read, `StaleRule` otherwise; a name kept in
+  its scope; storing what is stored changes nothing; rules read and compiled once per request, the oldest forgotten
+  past the capacity, all of them reset between requests of a worker; a stored rule its scope no longer accepts thrown
+  as `BrokenRule`, never evaluated.
+- `DoctrineNamedRuleRepository`: changes written at the revision read, through the version column on a save and the
+  query of a removal; a name taken first refused; pages in order of name.
+- The events `RuleDefined` and `RuleRemoved`, with identifiers only.
+- `FactProviderInterface`, autoconfigured, and `ScopeFacts`: the facts of every provider joined with the caller's, a
+  fact given twice refused.
+- `RuleVoter`: the attribute `rule:<name>` of Symfony Security, on any subject, refusing an unknown, broken or failing
+  rule without throwing, with the rule name and the reason codes of the deciding leaves.
+- The commands `phil:rules:lint`, `phil:rules:list` and `phil:rules:types`.
+- The documentation in `doc/`, one file per topic, indexed by the README; `CONTRIBUTING.md`, `SECURITY.md` and
+  `CODE_OF_CONDUCT.md`, each with its French twin beside it.

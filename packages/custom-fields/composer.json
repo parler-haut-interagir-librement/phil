@@ -1,0 +1,47 @@
+{
+    "name": "phil/custom-fields",
+    "description": "Let administrators add fields to records without code: typed values, kits per category, internal, permission-gated or secret fields, and safe formulas.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "custom-fields",
+        "fields",
+        "formulas",
+        "kits",
+        "schema",
+        "validation"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-mbstring": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.4"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\CustomFields\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\CustomFields\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

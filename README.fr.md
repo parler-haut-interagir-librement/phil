@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8e7d5020fe907850910516cb8caf26a0fe46b92048e22cbffb7ff61ef8ad7647 -->
+<!-- phil-dev source-sha256=a23794355bcb937d64873a7a780b73c7bef04107957e553b1dec6faa83633cee -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -62,6 +62,7 @@ règles que suit un changement.
 | [`phil/outbox`](https://github.com/parler-haut-interagir-librement/outbox) | Une boîte d'envoi transactionnelle : des événements enregistrés avec l'écriture qu'ils décrivent, relayés au moins une fois, dans l'ordre de leur clé, avec nouveaux essais et enregistrements morts. |
 | [`phil/outbox-bundle`](https://github.com/parler-haut-interagir-librement/outbox-bundle) | La boîte d'envoi dans Symfony : une table de la connexion Doctrine DBAL, une commande de relais sûre en mode worker, un déclencheur planifié et un pont facultatif vers Messenger. |
 | [`phil/rules`](https://github.com/parler-haut-interagir-librement/rules) | Décidez des prix, des promotions, des accès ou des publics par des règles enregistrées : conditions all/any/not typées, coût borné, trace du pourquoi, JSON versionné, aucun eval. |
+| [`phil/rules-bundle`](https://github.com/parler-haut-interagir-librement/rules-bundle) | Conservez des règles d'affaires nommées et vérifiez-les partout dans Symfony : des conditions en services étiquetés, évaluées avec les faits de la requête ou de l'utilisateur. |
 | [`phil/bulk-actions`](https://github.com/parler-haut-interagir-librement/bulk-actions) | Modifiez des milliers d'enregistrements sans risque depuis une liste d'administration : sélection côté serveur, changements par champ, aperçu, voters et versions par élément, passes par lots, nouvelles tentatives. |
 
 ### Texte et documents
@@ -122,6 +123,7 @@ règles que suit un changement.
 | [`phil/forms-autosave`](https://github.com/parler-haut-interagir-librement/forms-autosave) | La saisie d'un formulaire gardée pendant qu'on le remplit, rendue après un rechargement, oubliée une fois envoyée. |
 | [`phil/form-logic`](https://github.com/parler-haut-interagir-librement/form-logic) | Une logique conditionnelle typée pour les formulaires, évaluée pareil en PHP et dans un contrôleur Stimulus, le serveur ayant le dernier mot, en sous-ensemble strict de JsonLogic. |
 | [`phil/forms-bundle`](https://github.com/parler-haut-interagir-librement/forms-bundle) | Des formulaires définis en base : une page pour chacun, protégée du pourriel, des questions posées sous condition, des réponses gardées le temps nécessaire, envoyées par courriel ou à un webhook signé. |
+| [`phil/custom-fields`](https://github.com/parler-haut-interagir-librement/custom-fields) | Laissez les administrateurs ajouter des champs aux enregistrements sans code : valeurs typées, trousses par catégorie, champs internes, protégés par permission ou secrets, et formules sûres. |
 | [`phil/upload-scan-bundle`](https://github.com/parler-haut-interagir-librement/upload-scan-bundle) | Les téléversements passés à l'antivirus dans Symfony : une contrainte, une quarantaine hors de la racine web, une page d'administration, des analyses sur un worker et un contrôle de santé. |
 | [`phil/profile-secure-input`](https://github.com/parler-haut-interagir-librement/profile-secure-input) | Un seul require pour les paquets qui gardent ce que les usagers envoient : adresses, requêtes sortantes, débit des requêtes, pourriel des formulaires et fichiers téléversés. |
 
@@ -211,6 +213,7 @@ règles que suit un changement.
 | [`phil/certificates-bundle`](https://github.com/parler-haut-interagir-librement/certificates-bundle) | Des attestations de réussite sur Open Badges : cours et critères, attestation PDF avec code QR de vérification et justificatif signé, registre public et révocation. |
 | [`phil/stockroom-bundle`](https://github.com/parler-haut-interagir-librement/stockroom-bundle) | Le magasin d'accessoires dans Symfony : contenants, objets, journal et listes de chargement dans des tables Doctrine DBAL, mouvements dans une transaction qui verrouille les objets. |
 | [`phil/moderation-bundle`](https://github.com/parler-haut-interagir-librement/moderation-bundle) | Une seule file de signalements pour les messages, commentaires, réactions, annonces, messages privés et profils : rôles, historique des décisions, avis motivé aux auteurs et journal public sans noms. |
+| [`phil/watched-words`](https://github.com/parler-haut-interagir-librement/watched-words) | Gardez les insultes, le pourriel et les expressions interdites hors des publications : des mots surveillés qui bloquent, retiennent, signalent, censurent, remplacent, lient ou étiquettent, et qui voient à travers le leetspeak. |
 | [`phil/newsletter-bundle`](https://github.com/parler-haut-interagir-librement/newsletter-bundle) | L'infolettre d'un site : listes, double confirmation, campagnes en Markdown, envoi au rythme des profils d'expéditeur, désabonnement en un clic, centre de préférences et retours lus. |
 | [`phil/newsletter-archive`](https://github.com/parler-haut-interagir-librement/newsletter-archive) | Mettez les infolettres envoyées sur le Web sans exposer les abonnés : numéros publiés par liste et par étiquette, liens de partage révocables, versions Web sans renseignements personnels. |
 | [`phil/reactions-bundle`](https://github.com/parler-haut-interagir-librement/reactions-bundle) | Des réactions sur tout contenu : émojis Unicode et ceux du site, un sélecteur accessible, un Live Component qui marche aussi en simple formulaire, et des compteurs réglés par chaque site. |
@@ -231,6 +234,7 @@ règles que suit un changement.
 | [`phil/participant-safety-info`](https://github.com/parler-haut-interagir-librement/participant-safety-info) | Gardez chiffrés les contacts d'urgence, les allergies et les besoins d'un participant pour un événement, lisibles par ses seuls responsables, chaque lecture journalisée. |
 | [`phil/shifts-bundle`](https://github.com/parler-haut-interagir-librement/shifts-bundle) | Les quarts de bénévoles dans Symfony : horaires et tableau d'échanges enregistrés par Doctrine, pages des bénévoles et des coordonnateurs, un formulaire de quart, des composants Twig, Messenger. |
 | [`phil/waitlist-bundle`](https://github.com/parler-haut-interagir-librement/waitlist-bundle) | Les séances, ateliers et événements complets perdent les places libérées par les annulations : une liste d'attente les offre à tour de rôle, avec un délai, et passe les offres échues au suivant. |
+| [`phil/virtual-queue`](https://github.com/parler-haut-interagir-librement/virtual-queue) | Laissez les visiteurs faire la file d'un kiosque ou d'une activité depuis leur téléphone : appels à tour de rôle ou par groupe d'embarquement, fenêtre de retour, et attente estimée sur le rythme réel. |
 | [`phil/workshops-bundle`](https://github.com/parler-haut-interagir-librement/workshops-bundle) | Les séances d'atelier dans Symfony : places prises sans surréservation, inscriptions en double ignorées, listes d'attente qui offrent à tour de rôle les places libérées. |
 
 ### Impression et produits

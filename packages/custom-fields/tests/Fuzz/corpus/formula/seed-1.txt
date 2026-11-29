@@ -1,0 +1,1 @@
+price * quantity + coalesce(shipping, 0)

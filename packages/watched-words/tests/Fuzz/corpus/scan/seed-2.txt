@@ -1,0 +1,1 @@
+{"v":1,"evasion":{"leetspeak":true,"repeats":true,"lookalikes":true},"allowed":["scunthorpe"],"entries":[{"id":"a","pattern":"*cunt*","kind":"words","action":"censor","argument":null,"caseSensitive":false},{"id":"b","pattern":"\\d+","kind":"regex","action":"hold","argument":null,"caseSensitive":true}]}
