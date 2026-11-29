@@ -121,6 +121,7 @@ rules a change follows.
 | [`phil/forms-autosave`](https://github.com/parler-haut-interagir-librement/forms-autosave) | A form's input kept while it is filled, restored after a reload, and forgotten once it is sent. |
 | [`phil/form-logic`](https://github.com/parler-haut-interagir-librement/form-logic) | Typed conditional logic for forms, evaluated alike in PHP and in a Stimulus controller with the server as judge, as a strict JsonLogic subset. |
 | [`phil/forms-bundle`](https://github.com/parler-haut-interagir-librement/forms-bundle) | Forms defined in the database: a page for each, protected against spam, questions asked under conditions, entries kept no longer than needed, sent by email or to a signed webhook. |
+| [`phil/custom-fields`](https://github.com/parler-haut-interagir-librement/custom-fields) | Let administrators add fields to records without code: typed values, kits per category, internal, permission-gated or secret fields, and safe formulas. |
 | [`phil/upload-scan-bundle`](https://github.com/parler-haut-interagir-librement/upload-scan-bundle) | Uploads through the antivirus in Symfony: a constraint, a quarantine outside the web root, an admin page, rescans on a worker and a health check. |
 | [`phil/profile-secure-input`](https://github.com/parler-haut-interagir-librement/profile-secure-input) | One require for the packages that guard what users send: addresses, outgoing fetches, request rates, form spam and uploaded files. |
 
