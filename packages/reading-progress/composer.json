@@ -1,0 +1,46 @@
+{
+    "name": "phil/reading-progress",
+    "description": "Resume a long text where the reader stopped, even after it is edited, and keep the furthest percent read, with one event at the start and one at completion.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "bookmarks",
+        "elearning",
+        "progress",
+        "reading",
+        "resume"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-mbstring": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.4"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\ReadingProgress\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\ReadingProgress\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

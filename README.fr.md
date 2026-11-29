@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a028e08e1487590a9f3d346bfd3782e53fe323cff5cc8ba9b023630399362357 -->
+<!-- phil-dev source-sha256=93a922f2a676461ef6608e0631567afd49c8cc5cf0424b71a551b2bc56de1f9c -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -299,6 +299,7 @@ règles que suit un changement.
 | [`phil/content-access`](https://github.com/parler-haut-interagir-librement/content-access) | Décidez qui lit un contenu : public, membres, paliers par règles, accès anticipé puis public, accès progressif et glissant, établissements ; parties réservées jamais envoyées. |
 | [`phil/content-access-bundle`](https://github.com/parler-haut-interagir-librement/content-access-bundle) | Montrez à chaque personne seulement les contenus qu'elle peut voir dans Symfony : voteurs, vérifications Twig, droits mis en cache par requête, et un 404 avec les bons en-têtes de cache. |
 | [`phil/related-content`](https://github.com/parler-haut-interagir-librement/related-content) | Montrez les pages et produits apparentés sans profiler les lecteurs : termes communs pondérés, épingles manuelles et accessoires, achats conjoints comptés par paire, jamais par personne. |
+| [`phil/reading-progress`](https://github.com/parler-haut-interagir-librement/reading-progress) | Reprenez un texte long là où le lecteur s'est arrêté, même après une modification, et gardez le pourcentage lu le plus loin, avec un événement au début et un autre à la fin. |
 
 ### Vie privée, sécurité et accessibilité
 

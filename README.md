@@ -297,6 +297,7 @@ rules a change follows.
 | [`phil/content-access`](https://github.com/parler-haut-interagir-librement/content-access) | Decide who reads a content: public, members, tiers by rules, early access then public, drip and rolling access, institutions; reserved parts never sent. |
 | [`phil/content-access-bundle`](https://github.com/parler-haut-interagir-librement/content-access-bundle) | Show each person only the content they may see in Symfony: voters, Twig checks, per-request cached grants, and a 404 with the right cache headers. |
 | [`phil/related-content`](https://github.com/parler-haut-interagir-librement/related-content) | Show related pages and products without profiling readers: weighted shared terms, manual pins and accessories, bought-together counts by pair, never by person. |
+| [`phil/reading-progress`](https://github.com/parler-haut-interagir-librement/reading-progress) | Resume a long text where the reader stopped, even after it is edited, and keep the furthest percent read, with one event at the start and one at completion. |
 
 ### Privacy, security and accessibility
 
