@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a707c2bc8c4e6f2acef28bdea5d87a8f07b4049271e2ba01dc56c1476ed0764a -->
+<!-- phil-dev source-sha256=25f2c52fc80f0e8b0f10492e24e0013f0b26c530b1a1dff2fb97414ab2bd1634 -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -212,6 +212,7 @@ règles que suit un changement.
 | [`phil/certificates-bundle`](https://github.com/parler-haut-interagir-librement/certificates-bundle) | Des attestations de réussite sur Open Badges : cours et critères, attestation PDF avec code QR de vérification et justificatif signé, registre public et révocation. |
 | [`phil/stockroom-bundle`](https://github.com/parler-haut-interagir-librement/stockroom-bundle) | Le magasin d'accessoires dans Symfony : contenants, objets, journal et listes de chargement dans des tables Doctrine DBAL, mouvements dans une transaction qui verrouille les objets. |
 | [`phil/moderation-bundle`](https://github.com/parler-haut-interagir-librement/moderation-bundle) | Une seule file de signalements pour les messages, commentaires, réactions, annonces, messages privés et profils : rôles, historique des décisions, avis motivé aux auteurs et journal public sans noms. |
+| [`phil/watched-words`](https://github.com/parler-haut-interagir-librement/watched-words) | Gardez les insultes, le pourriel et les expressions interdites hors des publications : des mots surveillés qui bloquent, retiennent, signalent, censurent, remplacent, lient ou étiquettent, et qui voient à travers le leetspeak. |
 | [`phil/newsletter-bundle`](https://github.com/parler-haut-interagir-librement/newsletter-bundle) | L'infolettre d'un site : listes, double confirmation, campagnes en Markdown, envoi au rythme des profils d'expéditeur, désabonnement en un clic, centre de préférences et retours lus. |
 | [`phil/newsletter-archive`](https://github.com/parler-haut-interagir-librement/newsletter-archive) | Mettez les infolettres envoyées sur le Web sans exposer les abonnés : numéros publiés par liste et par étiquette, liens de partage révocables, versions Web sans renseignements personnels. |
 | [`phil/reactions-bundle`](https://github.com/parler-haut-interagir-librement/reactions-bundle) | Des réactions sur tout contenu : émojis Unicode et ceux du site, un sélecteur accessible, un Live Component qui marche aussi en simple formulaire, et des compteurs réglés par chaque site. |
