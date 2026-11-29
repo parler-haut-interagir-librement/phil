@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4955bb4ac5c215e139dc2d0fbc3ee67b2a622a8b4844452fb25fbab508fb37bc -->
+<!-- phil-dev source-sha256=d986b51c3797f05c1e64bdfa27187ab484d3df4d999ff3941422e4989388fc5a -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -122,6 +122,7 @@ règles que suit un changement.
 | [`phil/upload-scan`](https://github.com/parler-haut-interagir-librement/upload-scan) | Chaque fichier téléversé passe par un antivirus avant que quiconque puisse l'ouvrir. |
 | [`phil/forms-autosave`](https://github.com/parler-haut-interagir-librement/forms-autosave) | La saisie d'un formulaire gardée pendant qu'on le remplit, rendue après un rechargement, oubliée une fois envoyée. |
 | [`phil/form-logic`](https://github.com/parler-haut-interagir-librement/form-logic) | Une logique conditionnelle typée pour les formulaires, évaluée pareil en PHP et dans un contrôleur Stimulus, le serveur ayant le dernier mot, en sous-ensemble strict de JsonLogic. |
+| [`phil/field-layout`](https://github.com/parler-haut-interagir-librement/field-layout) | Disposez les formulaires d'édition en onglets et en rangées de quarts de largeur, avec des textes par emplacement et des conditions d'affichage ou de verrouillage que le serveur impose à chaque soumission. |
 | [`phil/forms-bundle`](https://github.com/parler-haut-interagir-librement/forms-bundle) | Des formulaires définis en base : une page pour chacun, protégée du pourriel, des questions posées sous condition, des réponses gardées le temps nécessaire, envoyées par courriel ou à un webhook signé. |
 | [`phil/custom-fields`](https://github.com/parler-haut-interagir-librement/custom-fields) | Laissez les administrateurs ajouter des champs aux enregistrements sans code : valeurs typées, trousses par catégorie, champs internes, protégés par permission ou secrets, et formules sûres. |
 | [`phil/custom-fields-bundle`](https://github.com/parler-haut-interagir-librement/custom-fields-bundle) | Donnez aux champs personnalisés un formulaire d'édition Symfony et un affichage Twig qui montrent chaque valeur seulement aux personnes autorisées à la voir, avec des schémas tirés de fichiers JSON ou de votre stockage. |
@@ -271,6 +272,7 @@ règles que suit un changement.
 | [`phil/receipt-email`](https://github.com/parler-haut-interagir-librement/receipt-email) | Envoyez par courriel à chaque paiement son reçu numéroté et à chaque don son reçu fiscal officiel : montants tels qu'émis, une partie en texte brut, le PDF sur demande, aucun suivi. |
 | [`phil/local-pickup`](https://github.com/parler-haut-interagir-librement/local-pickup) | Laissez les clients récupérer leurs commandes en magasin ou au kiosque d'un congrès : créneaux avec capacité, avis de commande prête, codes de comptoir à usage unique avec QR, délais de garde et expiration. |
 | [`phil/product-bundles`](https://github.com/parler-haut-interagir-librement/product-bundles) | Vendez des produits en un seul lot : prix fixe ou réduit, stock fixé par la pièce la plus rare, coût composé de ses pièces, retours complets, lots partagés entre vendeurs. |
+| [`phil/milestones`](https://github.com/parler-haut-interagir-librement/milestones) | Débloquez les jalons d'un but à mesure que son compteur grandit (montant, personnes, jour, valeur saisie), et ne fabriquez un article que si assez de commandes arrivent avant une échéance. |
 
 ### Contenu et recherche
 
@@ -297,6 +299,7 @@ règles que suit un changement.
 | [`phil/content-access`](https://github.com/parler-haut-interagir-librement/content-access) | Décidez qui lit un contenu : public, membres, paliers par règles, accès anticipé puis public, accès progressif et glissant, établissements ; parties réservées jamais envoyées. |
 | [`phil/content-access-bundle`](https://github.com/parler-haut-interagir-librement/content-access-bundle) | Montrez à chaque personne seulement les contenus qu'elle peut voir dans Symfony : voteurs, vérifications Twig, droits mis en cache par requête, et un 404 avec les bons en-têtes de cache. |
 | [`phil/related-content`](https://github.com/parler-haut-interagir-librement/related-content) | Montrez les pages et produits apparentés sans profiler les lecteurs : termes communs pondérés, épingles manuelles et accessoires, achats conjoints comptés par paire, jamais par personne. |
+| [`phil/reading-progress`](https://github.com/parler-haut-interagir-librement/reading-progress) | Reprenez un texte long là où le lecteur s'est arrêté, même après une modification, et gardez le pourcentage lu le plus loin, avec un événement au début et un autre à la fin. |
 
 ### Vie privée, sécurité et accessibilité
 
@@ -371,6 +374,7 @@ règles que suit un changement.
 | [`phil/competencies`](https://github.com/parler-haut-interagir-librement/competencies) | Savoir ce que chaque personne maîtrise : référentiels de compétences à identifiants stables, évaluations sur des échelles, plans par rôle, alignement Open Badges, import CASE et CSV. |
 | [`phil/spaced-repetition`](https://github.com/parler-haut-interagir-librement/spaced-repetition) | Planifiez des révisions pour que l'apprenant retienne plus en étudiant moins : l'algorithme FSRS-6, des étapes d'apprentissage, une file de révision et des journaux de révision à rejouer. |
 | [`phil/story-graph`](https://github.com/parler-haut-interagir-librement/story-graph) | Écrivez des leçons à embranchements et des livres-jeux sous forme de graphes vérifiés : choix conditionnés par des règles, variables, choix à usage unique et de repli, lectures à conserver, Twee 3. |
+| [`phil/mentoring-bundle`](https://github.com/parler-haut-interagir-librement/mentoring-bundle) | Le mentorat dans Symfony : des mentors suggérés selon les critères déclarés, acceptés par les deux personnes, suivis par objectifs, rencontres et notes privées ou partagées. |
 | [`phil/virtual-classroom`](https://github.com/parler-haut-interagir-librement/virtual-classroom) | Des classes en ligne en direct derrière un seul port : salles BigBlueButton et Jitsi, liens d'accès signés par rôle, assiduité avec heures d'arrivée et de départ, enregistrements. |
 | [`phil/virtual-classroom-bundle`](https://github.com/parler-haut-interagir-librement/virtual-classroom-bundle) | Des classes en direct dans Symfony sur BigBlueButton ou Jitsi : liens d'accès par rôle, assiduité et enregistrements par des webhooks signés, assiduité comptée comme achèvement de cours. |
 | [`phil/mime-reader`](https://github.com/parler-haut-interagir-librement/mime-reader) | Des courriels bruts lus comme des entrées hostiles : champs d'en-tête, parties MIME imbriquées et champs des rapports sous des limites, corps décodés à la demande en UTF-8. |

@@ -120,6 +120,7 @@ rules a change follows.
 | [`phil/upload-scan`](https://github.com/parler-haut-interagir-librement/upload-scan) | Every uploaded file through an antivirus before anyone else can open it. |
 | [`phil/forms-autosave`](https://github.com/parler-haut-interagir-librement/forms-autosave) | A form's input kept while it is filled, restored after a reload, and forgotten once it is sent. |
 | [`phil/form-logic`](https://github.com/parler-haut-interagir-librement/form-logic) | Typed conditional logic for forms, evaluated alike in PHP and in a Stimulus controller with the server as judge, as a strict JsonLogic subset. |
+| [`phil/field-layout`](https://github.com/parler-haut-interagir-librement/field-layout) | Lay out edit forms in tabs and quarter-width rows, with per-placement texts and show or lock conditions the server enforces on every submit. |
 | [`phil/forms-bundle`](https://github.com/parler-haut-interagir-librement/forms-bundle) | Forms defined in the database: a page for each, protected against spam, questions asked under conditions, entries kept no longer than needed, sent by email or to a signed webhook. |
 | [`phil/custom-fields`](https://github.com/parler-haut-interagir-librement/custom-fields) | Let administrators add fields to records without code: typed values, kits per category, internal, permission-gated or secret fields, and safe formulas. |
 | [`phil/custom-fields-bundle`](https://github.com/parler-haut-interagir-librement/custom-fields-bundle) | Give custom fields a Symfony edit form and Twig display that show each value only to people allowed to see it, with schemas from JSON files or your store. |
@@ -269,6 +270,7 @@ rules a change follows.
 | [`phil/receipt-email`](https://github.com/parler-haut-interagir-librement/receipt-email) | Email each payment its numbered receipt and each gift its official tax receipt: amounts as issued, a plain-text part, the PDF on request, no tracking. |
 | [`phil/local-pickup`](https://github.com/parler-haut-interagir-librement/local-pickup) | Let customers collect orders at a store or convention booth: slots with capacity, ready notices, one-time counter codes with QR, hold periods and expiry. |
 | [`phil/product-bundles`](https://github.com/parler-haut-interagir-librement/product-bundles) | Sell products as one bundle: fixed or discounted price, stock set by the scarcest part, cost composed from its parts, whole returns, bundles shared by sellers. |
+| [`phil/milestones`](https://github.com/parler-haut-interagir-librement/milestones) | Unlock a goal's milestones as its counter grows (amount, people, day, entered value), and make an item only on enough orders before a deadline. |
 
 ### Content and search
 
@@ -295,6 +297,7 @@ rules a change follows.
 | [`phil/content-access`](https://github.com/parler-haut-interagir-librement/content-access) | Decide who reads a content: public, members, tiers by rules, early access then public, drip and rolling access, institutions; reserved parts never sent. |
 | [`phil/content-access-bundle`](https://github.com/parler-haut-interagir-librement/content-access-bundle) | Show each person only the content they may see in Symfony: voters, Twig checks, per-request cached grants, and a 404 with the right cache headers. |
 | [`phil/related-content`](https://github.com/parler-haut-interagir-librement/related-content) | Show related pages and products without profiling readers: weighted shared terms, manual pins and accessories, bought-together counts by pair, never by person. |
+| [`phil/reading-progress`](https://github.com/parler-haut-interagir-librement/reading-progress) | Resume a long text where the reader stopped, even after it is edited, and keep the furthest percent read, with one event at the start and one at completion. |
 
 ### Privacy, security and accessibility
 
@@ -369,6 +372,7 @@ rules a change follows.
 | [`phil/competencies`](https://github.com/parler-haut-interagir-librement/competencies) | Know what each person masters: competency frameworks with stable IDs, ratings on scales, plans by role, Open Badges alignment, CASE and CSV import. |
 | [`phil/spaced-repetition`](https://github.com/parler-haut-interagir-librement/spaced-repetition) | Schedule reviews so learners remember more while studying less: the FSRS-6 algorithm, learning steps, a review queue and review logs to replay. |
 | [`phil/story-graph`](https://github.com/parler-haut-interagir-librement/story-graph) | Write branching lessons and gamebooks as checked graphs: choices gated by rules, variables, once-only and fallback choices, readings to store, Twee 3. |
+| [`phil/mentoring-bundle`](https://github.com/parler-haut-interagir-librement/mentoring-bundle) | Mentoring in Symfony: mentors suggested by declared criteria, accepted by both people, followed by goals, meetings and private or shared notes. |
 | [`phil/virtual-classroom`](https://github.com/parler-haut-interagir-librement/virtual-classroom) | Live online classes behind one port: BigBlueButton and Jitsi rooms, signed join links per role, attendance with arrival and departure times, recordings. |
 | [`phil/virtual-classroom-bundle`](https://github.com/parler-haut-interagir-librement/virtual-classroom-bundle) | Live classes in Symfony on BigBlueButton or Jitsi: join links by role, attendance and recordings from signed webhooks, attendance counted as course completion. |
 | [`phil/mime-reader`](https://github.com/parler-haut-interagir-librement/mime-reader) | Raw emails read as hostile input: header fields, nested MIME parts and report fields within limits, bodies decoded on demand into UTF-8. |
