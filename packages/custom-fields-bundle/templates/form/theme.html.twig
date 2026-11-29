@@ -1,0 +1,20 @@
+{#
+    The edit form of phil/custom-fields-bundle: its fields grouped by section, in the order of each section's first
+    field, each section a fieldset whose legend is the section. Its own errors come first when it is the root form; in
+    another form, its row shows them.
+#}
+{% block phil_custom_fields_widget -%}
+    <div {{ block('widget_container_attributes') }}>
+        {%- if form is rootform -%}{{ form_errors(form) }}{%- endif -%}
+        {%- for section in sections %}
+            {%- if section.label is null %}
+                {%- for key in section.children %}{{ form_row(form[key]) }}{% endfor -%}
+            {%- else %}
+                <fieldset>
+                    <legend>{{ section.label }}</legend>
+                    {%- for key in section.children %}{{ form_row(form[key]) }}{% endfor -%}
+                </fieldset>
+            {%- endif %}
+        {%- endfor %}
+    </div>
+{%- endblock %}

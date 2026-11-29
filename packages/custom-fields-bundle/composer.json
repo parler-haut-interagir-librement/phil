@@ -1,0 +1,69 @@
+{
+    "name": "phil/custom-fields-bundle",
+    "description": "Give custom fields a Symfony edit form and Twig display that show each value only to people allowed to see it, with schemas from JSON files or your store.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "custom-fields",
+        "fields",
+        "forms",
+        "schema",
+        "twig",
+        "symfony-bundle"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "phil/custom-fields": "^0.1@dev",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/form": "^8.2",
+        "symfony/options-resolver": "^8.2",
+        "symfony/security-core": "^8.2",
+        "symfony/service-contracts": "^3.8",
+        "symfony/translation-contracts": "^3.8"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.4",
+        "symfony/console": "^8.2",
+        "symfony/css-selector": "^8.2",
+        "symfony/dom-crawler": "^8.2",
+        "symfony/event-dispatcher": "^8.2",
+        "symfony/framework-bundle": "^8.2",
+        "symfony/http-kernel": "^8.2",
+        "symfony/translation": "^8.2",
+        "symfony/twig-bridge": "^8.2",
+        "symfony/twig-bundle": "^8.2",
+        "twig/twig": "^3.31.1"
+    },
+    "suggest": {
+        "symfony/console": "For phil:custom-fields:lint",
+        "symfony/security-bundle": "For the permissions of restricted fields and of the staff audience",
+        "twig/twig": "For custom_field_set(), custom_field_values() and the form theme"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\CustomFieldsBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\CustomFieldsBundle\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

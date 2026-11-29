@@ -1,0 +1,5 @@
+{% set fields = custom_field_set('course', categories) %}
+<main>
+    {{ form(form) }}
+    {{ include('@PhilCustomFields/values.html.twig', {values: custom_field_values(fields, stored, audience)}) }}
+</main>

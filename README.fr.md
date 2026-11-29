@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a23794355bcb937d64873a7a780b73c7bef04107957e553b1dec6faa83633cee -->
+<!-- phil-dev source-sha256=4955bb4ac5c215e139dc2d0fbc3ee67b2a622a8b4844452fb25fbab508fb37bc -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -124,6 +124,7 @@ règles que suit un changement.
 | [`phil/form-logic`](https://github.com/parler-haut-interagir-librement/form-logic) | Une logique conditionnelle typée pour les formulaires, évaluée pareil en PHP et dans un contrôleur Stimulus, le serveur ayant le dernier mot, en sous-ensemble strict de JsonLogic. |
 | [`phil/forms-bundle`](https://github.com/parler-haut-interagir-librement/forms-bundle) | Des formulaires définis en base : une page pour chacun, protégée du pourriel, des questions posées sous condition, des réponses gardées le temps nécessaire, envoyées par courriel ou à un webhook signé. |
 | [`phil/custom-fields`](https://github.com/parler-haut-interagir-librement/custom-fields) | Laissez les administrateurs ajouter des champs aux enregistrements sans code : valeurs typées, trousses par catégorie, champs internes, protégés par permission ou secrets, et formules sûres. |
+| [`phil/custom-fields-bundle`](https://github.com/parler-haut-interagir-librement/custom-fields-bundle) | Donnez aux champs personnalisés un formulaire d'édition Symfony et un affichage Twig qui montrent chaque valeur seulement aux personnes autorisées à la voir, avec des schémas tirés de fichiers JSON ou de votre stockage. |
 | [`phil/upload-scan-bundle`](https://github.com/parler-haut-interagir-librement/upload-scan-bundle) | Les téléversements passés à l'antivirus dans Symfony : une contrainte, une quarantaine hors de la racine web, une page d'administration, des analyses sur un worker et un contrôle de santé. |
 | [`phil/profile-secure-input`](https://github.com/parler-haut-interagir-librement/profile-secure-input) | Un seul require pour les paquets qui gardent ce que les usagers envoient : adresses, requêtes sortantes, débit des requêtes, pourriel des formulaires et fichiers téléversés. |
 
@@ -183,6 +184,7 @@ règles que suit un changement.
 | [`phil/social-cards-bundle`](https://github.com/parler-haut-interagir-librement/social-cards-bundle) | Les balises de partage de chaque page, des cartes de partage dessinées par un worker, et des aperçus sûrs des liens que collent les membres. |
 | [`phil/embed-bundle`](https://github.com/parler-haut-interagir-librement/embed-bundle) | Des fonctions que d'autres sites intègrent : un jeton signé pour une origine, frame-ancestors pour elle seule, et un lien simple sans JavaScript. |
 | [`phil/pwa-bundle`](https://github.com/parler-haut-interagir-librement/pwa-bundle) | Un site installable qui se lit hors ligne, sans Workbox : manifeste, service worker, page hors ligne et second écran. |
+| [`phil/announcement-bar`](https://github.com/parler-haut-interagir-librement/announcement-bar) | Montrez aux visiteurs une annonce du site à la fois, datée et ciblée, fermée jusqu'à ce qu'elle change : niveaux, chemins, rôles, langues et expiration du cache. |
 
 ### Communauté et événements
 

@@ -1,0 +1,41 @@
+<!-- phil-dev source-sha256=c4aab18e28fb348e6ca7e33971bfd5b0abdf4bb5c27fcc8f63893037639a6286 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/custom-fields-bundle` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.0-alpha - 2026-11-29
+
+### Ajouté
+
+- `Schema` et `Schemas` : l'ensemble de champs et les trousses d'un type d'enregistrement, trouvés par nom parmi les
+  sources et gardés pour la durée d'une requête, oubliés par la réinitialisation du noyau ; un nom que deux sources
+  donnent est refusé (`UnknownSchema`, `ConflictingSchema`, `UnreadableSchema`, sous
+  `CustomFieldsBundleExceptionInterface`).
+- `SchemaSourceInterface`, autoconfiguré avec l'étiquette `phil_custom_fields.schema_source`, et
+  `JsonFileSchemaSource`, les schémas de la configuration lus dans des fichiers JSON versionnés, dans la limite de
+  `max_definition_bytes`.
+- `CustomFieldsType` : le formulaire d'édition généré depuis un ensemble de champs ou un schéma, un enfant par champ
+  que la personne peut modifier, de son type Symfony avec les bornes du navigateur ; les valeurs que le formulaire ne
+  montre pas et les secrets vides gardent leur valeur, le validateur de la bibliothèque vérifie tout l'enregistrement et
+  ses violations s'affichent à côté de leurs champs ; une soumission valide donne les valeurs stockées ou, avec
+  `output: record`, le `Record`, dont un ensemble de champs avec secrets a besoin.
+- Le thème de formulaire `@PhilCustomFields/form/theme.html.twig`, champs regroupés par section dans des fieldsets,
+  ajouté aux thèmes de formulaire de TwigBundle.
+- `FieldValues` et `ShownValue` : les valeurs vérifiées, relues avec leurs formules — une valeur qu'une définition
+  modifiée refuse est écartée —, et celles qu'une personne voit pour une audience.
+- `Exposures` et `SecurityPermissions` : les champs restreints demandés à Symfony Security, et l'audience du personnel
+  accordée seulement à qui détient `staff_permission`, `ROLE_ADMIN` par défaut.
+- Les fonctions Twig `custom_field_set()` et `custom_field_values()`, et le gabarit
+  `@PhilCustomFields/values.html.twig`, une liste de description par section.
+- La commande `phil:custom-fields:lint`, qui lit chaque schéma et construit son ensemble de champs avec chacune de ses
+  trousses.
+- Les messages du domaine de traduction `phil_custom_fields`, en anglais et en français.
+- La configuration `phil_custom_fields` : `schemas`, `staff_permission`, `max_definition_bytes` et `max_related`.
+- Le banc d'essai des valeurs qu'une page montre.
+- Le squelette du paquet : `composer.json`, `phil-dev.php` et `composer-dependency-analyser.php`.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.

@@ -1,0 +1,29 @@
+{#
+    The values a person sees of a record's custom fields, from custom_field_values(): a description list per section,
+    with the section as its heading. `heading_level` sets the level of those headings, 3 by default.
+#}
+{%- set heading_level = heading_level ?? 3 -%}
+{%- set groups = values|reduce((groups, shown) => groups|merge({(shown.field.section ?? ''): (groups[shown.field.section ?? ''] ?? [])|merge([shown])}), {}) -%}
+{%- for section, shown_values in groups %}
+    <div class="custom-fields">
+        {%- if section is not same as('') %}
+            <h{{ heading_level }}>{{ section }}</h{{ heading_level }}>
+        {%- endif %}
+        <dl>
+            {%- for shown in shown_values %}
+                <dt>{{ shown.field.label }}</dt>
+                <dd>
+                    {%- if shown.value is same as(true) -%}
+                        {{ 'value.yes'|trans({}, 'phil_custom_fields') }}
+                    {%- elseif shown.value is same as(false) -%}
+                        {{ 'value.no'|trans({}, 'phil_custom_fields') }}
+                    {%- elseif shown.value is iterable -%}
+                        {{ shown.value|join(', ') }}
+                    {%- else -%}
+                        {{ shown.value }}
+                    {%- endif -%}
+                </dd>
+            {%- endfor %}
+        </dl>
+    </div>
+{%- endfor %}
