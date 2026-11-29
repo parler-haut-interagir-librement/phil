@@ -1,0 +1,29 @@
+{
+    "v": 1,
+    "kits": [
+        {
+            "name": "safety",
+            "label": "Sécurité au travail",
+            "categories": [
+                "safety"
+            ],
+            "fields": [
+                {
+                    "key": "certificate",
+                    "type": "date",
+                    "label": "Certificat valide jusqu’au",
+                    "required": false,
+                    "default": null,
+                    "choices": [],
+                    "min": null,
+                    "max": null,
+                    "scale": 2,
+                    "formula": null,
+                    "visibility": "public",
+                    "permission": null,
+                    "section": "Sécurité"
+                }
+            ]
+        }
+    ]
+}

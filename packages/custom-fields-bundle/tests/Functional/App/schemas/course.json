@@ -1,0 +1,84 @@
+{
+    "v": 1,
+    "fields": [
+        {
+            "key": "hours",
+            "type": "decimal",
+            "label": "Heures de formation",
+            "required": true,
+            "default": null,
+            "choices": [],
+            "min": 0,
+            "max": null,
+            "scale": 1,
+            "formula": null,
+            "visibility": "public",
+            "permission": null,
+            "section": null
+        },
+        {
+            "key": "online",
+            "type": "boolean",
+            "label": "En ligne",
+            "required": false,
+            "default": null,
+            "choices": [],
+            "min": null,
+            "max": null,
+            "scale": 2,
+            "formula": null,
+            "visibility": "public",
+            "permission": null,
+            "section": null
+        },
+        {
+            "key": "topics",
+            "type": "multi_choice",
+            "label": "Sujets",
+            "required": false,
+            "default": null,
+            "choices": [
+                "Sécurité",
+                "Santé"
+            ],
+            "min": null,
+            "max": null,
+            "scale": 2,
+            "formula": null,
+            "visibility": "public",
+            "permission": null,
+            "section": null
+        },
+        {
+            "key": "rate",
+            "type": "decimal",
+            "label": "Coût horaire",
+            "required": false,
+            "default": null,
+            "choices": [],
+            "min": null,
+            "max": null,
+            "scale": 2,
+            "formula": null,
+            "visibility": "internal",
+            "permission": null,
+            "section": "Budget"
+        },
+        {
+            "key": "cost",
+            "type": "formula",
+            "label": "Coût",
+            "required": false,
+            "default": null,
+            "choices": [],
+            "min": null,
+            "max": null,
+            "scale": 2,
+            "formula": "hours * rate",
+            "visibility": "internal",
+            "permission": null,
+            "section": "Budget"
+        }
+    ],
+    "relations": []
+}
