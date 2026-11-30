@@ -33,7 +33,7 @@ final class MockupsTest extends TestCase
 
     private InMemoryDesigns $designs;
 
-    private InMemoryGroups $groups;
+    private InMemoryGroups $productGroups;
 
     private InMemoryImages $images;
 
@@ -42,8 +42,8 @@ final class MockupsTest extends TestCase
     {
         $this->templates = new InMemoryTemplates(Shirts::productTemplate());
         $this->designs = new InMemoryDesigns(Shirts::productDesign());
-        $this->groups = new InMemoryGroups();
-        new CatalogGeneration($this->templates, $this->designs, $this->groups, new InMemoryProducts(), new VariantPlanner(), 'en')->generate('NAQ001', 'unisex');
+        $this->productGroups = new InMemoryGroups();
+        new CatalogGeneration($this->templates, $this->designs, $this->productGroups, new InMemoryProducts(), new VariantPlanner(), 'en')->generate('NAQ001', 'unisex');
         $this->images = new InMemoryImages();
         $this->images->images = [
             'blanks/front-bk.png' => Images::png(8, 8, 0, 0, 0),
@@ -59,12 +59,12 @@ final class MockupsTest extends TestCase
     {
         self::assertSame(3, $this->mockups()->render('NAQ001', 'unisex'));
 
-        $black = $this->groups->findMember('NAQ001FOMBK')?->mockups() ?? [];
-        $pink = $this->groups->findMember('NAQ001FOMPK')?->mockups() ?? [];
+        $black = $this->productGroups->findMember('NAQ001FOMBK')?->mockups() ?? [];
+        $pink = $this->productGroups->findMember('NAQ001FOMPK')?->mockups() ?? [];
 
         self::assertSame(['back' => $this->expectedPath('blanks/back-bk.png', ['full@0,0,2,2' => 'art/back.png']), 'front' => $this->expectedPath('blanks/front-bk.png', ['chest@2,2,4,4' => 'art/front.png'])], $black);
         self::assertSame(['front' => $this->expectedPath('blanks/front-pk.png', ['chest@2,2,4,4' => 'art/front.png'])], $pink);
-        self::assertSame($black, $this->groups->findMember('NAQ001EC2XBK')?->mockups());
+        self::assertSame($black, $this->productGroups->findMember('NAQ001EC2XBK')?->mockups());
         self::assertCount(9, $this->images->images);
 
         $mockup = Raster::fromBytes($this->images->images[$black['front']]);
@@ -78,10 +78,10 @@ final class MockupsTest extends TestCase
     {
         $this->designs->find('NAQ001')?->redefine(Design::of('NAQ001', Label::of(['en' => 'x']), artworks: [Artwork::of('back', 'art/back.png')]));
         $this->images->images = array_diff_key($this->images->images, ['art/front.png' => true]);
-        new CatalogGeneration($this->templates, $this->designs, $this->groups, new InMemoryProducts(), new VariantPlanner(), 'en')->generate('NAQ001', 'unisex');
+        new CatalogGeneration($this->templates, $this->designs, $this->productGroups, new InMemoryProducts(), new VariantPlanner(), 'en')->generate('NAQ001', 'unisex');
 
         self::assertSame(1, $this->mockups()->render('NAQ001', 'unisex'));
-        self::assertSame(['back'], array_keys($this->groups->findMember('NAQ001OMBK')?->mockups() ?? []));
+        self::assertSame(['back'], array_keys($this->productGroups->findMember('NAQ001OMBK')?->mockups() ?? []));
     }
 
     public function testEachImageIsReadOncePerRun(): void
@@ -107,13 +107,13 @@ final class MockupsTest extends TestCase
     public function testTheShadingAndQualityNameTheMockup(): void
     {
         $this->mockups()->render('NAQ001', 'unisex');
-        $first = $this->groups->findMember('NAQ001FOMBK')?->mockups();
+        $first = $this->productGroups->findMember('NAQ001FOMBK')?->mockups();
 
         $this->mockups(0.5)->render('NAQ001', 'unisex');
-        $shaded = $this->groups->findMember('NAQ001FOMBK')?->mockups();
+        $shaded = $this->productGroups->findMember('NAQ001FOMBK')?->mockups();
 
         $this->mockups(0.5, 90)->render('NAQ001', 'unisex');
-        $finer = $this->groups->findMember('NAQ001FOMBK')?->mockups();
+        $finer = $this->productGroups->findMember('NAQ001FOMBK')?->mockups();
 
         self::assertNotSame($first, $shaded);
         self::assertNotSame($shaded, $finer);
@@ -121,26 +121,26 @@ final class MockupsTest extends TestCase
 
     public function testAWithdrawnMemberKeepsItsMockups(): void
     {
-        $member = $this->groups->findMember('NAQ001FOMBK');
+        $member = $this->productGroups->findMember('NAQ001FOMBK');
         self::assertInstanceOf(GroupMember::class, $member);
         $member->showMockups(['front' => 'old.webp']);
         $member->withdraw();
 
-        $this->groups->addMember(GroupMember::of('NAQ001GONE', 'NAQ001:unisex', ['size' => 'M'], null));
+        $this->productGroups->addMember(GroupMember::of('NAQ001GONE', 'NAQ001:unisex', ['size' => 'M'], null));
 
         $this->mockups()->render('NAQ001', 'unisex');
 
         self::assertSame(['front' => 'old.webp'], $member->mockups());
-        self::assertSame([], $this->groups->findMember('NAQ001GONE')?->mockups());
+        self::assertSame([], $this->productGroups->findMember('NAQ001GONE')?->mockups());
     }
 
     public function testAnArtworkWithoutPhotoBoxMakesNoMockup(): void
     {
         $this->designs->find('NAQ001')?->redefine(Design::of('NAQ001', Label::of(['en' => 'x']), artworks: [Artwork::of('front', 'art/pocket.png', 'pocket')]));
-        new CatalogGeneration($this->templates, $this->designs, $this->groups, new InMemoryProducts(), new VariantPlanner(), 'en')->generate('NAQ001', 'unisex');
+        new CatalogGeneration($this->templates, $this->designs, $this->productGroups, new InMemoryProducts(), new VariantPlanner(), 'en')->generate('NAQ001', 'unisex');
 
         self::assertSame(0, $this->mockups()->render('NAQ001', 'unisex'));
-        self::assertSame([], $this->groups->findMember('NAQ001OMBK')?->mockups());
+        self::assertSame([], $this->productGroups->findMember('NAQ001OMBK')?->mockups());
     }
 
     public function testAMissingImageIsRefused(): void
@@ -182,7 +182,7 @@ final class MockupsTest extends TestCase
 
     private function mockups(float $shading = 0.8, int $quality = 82, ?InMemoryTemplates $templates = null, ?InMemoryDesigns $designs = null): Mockups
     {
-        return new Mockups($templates ?? $this->templates, $designs ?? $this->designs, $this->groups, new VariantPlanner(), $this->images, new MockupCompositor(), 'mockups', $shading, $quality);
+        return new Mockups($templates ?? $this->templates, $designs ?? $this->designs, $this->productGroups, new VariantPlanner(), $this->images, new MockupCompositor(), 'mockups', $shading, $quality);
     }
 
     /**

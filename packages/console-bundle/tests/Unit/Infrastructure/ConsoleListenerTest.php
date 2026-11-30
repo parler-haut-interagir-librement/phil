@@ -129,7 +129,7 @@ final class ConsoleListenerTest extends TestCase
     public function testACommandsOwnOptionIsLeftAlone(): void
     {
         $tester = $this->tester('test', new ConsoleSettings(timestamps: true), new RecordingSwitch());
-        $command = $tester->application->find('test:slow');
+        $command = $tester->console->find('test:slow');
         $command->addOption(ConsoleOptions::TIMESTAMPS, null, InputOption::VALUE_REQUIRED, 'Its own', 'x');
         $command->addOption(ConsoleOptions::DEBUG, null, InputOption::VALUE_NONE);
 
@@ -197,7 +197,7 @@ final class ConsoleListenerTest extends TestCase
 
         self::assertSame(1, $tester->run(['command' => 'test:slow', '--debug-phil' => null], ['capture_stderr_separately' => true]));
         self::assertStringContainsString('The "--debug-phil" option does not exist.', $tester->getErrorOutput());
-        self::assertFalse($tester->application->find('test:slow')->getDefinition()->hasOption(ConsoleOptions::DEBUG));
+        self::assertFalse($tester->console->find('test:slow')->getDefinition()->hasOption(ConsoleOptions::DEBUG));
     }
 
     public function testTheOptionsAreTheCommands(): void
@@ -205,8 +205,8 @@ final class ConsoleListenerTest extends TestCase
         $tester = $this->tester('test', switch: new RecordingSwitch());
         $tester->run(['command' => 'test:slow', '--help' => true]);
 
-        self::assertFalse($tester->application->getDefinition()->hasOption(ConsoleOptions::TIMESTAMPS));
-        $definition = $tester->application->find('help')->getDefinition();
+        self::assertFalse($tester->console->getDefinition()->hasOption(ConsoleOptions::TIMESTAMPS));
+        $definition = $tester->console->find('help')->getDefinition();
         self::assertTrue($definition->hasOption(ConsoleOptions::TIMESTAMPS));
         self::assertTrue($definition->hasOption(EnvironmentGuard::FORCE_OPTION));
         self::assertTrue($definition->hasOption(ConsoleOptions::DEBUG));
@@ -357,9 +357,9 @@ final class ConsoleListenerTest extends TestCase
 final class ListenedTester extends ApplicationTester
 {
     public function __construct(
-        public readonly Application $application,
+        public readonly Application $console,
         public readonly RecordingSwitch $switch,
     ) {
-        parent::__construct($application);
+        parent::__construct($console);
     }
 }

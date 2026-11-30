@@ -61,7 +61,8 @@ final class PdfLayout
 
         foreach ($runs as $run) {
             if ($run->image instanceof Media) {
-                $lines[] = $line = new PdfLine($page, $run->x, $run->y, $run, $run->image);
+                $line = new PdfLine($page, $run->x, $run->y, $run, $run->image);
+                $lines[] = $line;
 
                 continue;
             }
@@ -76,7 +77,8 @@ final class PdfLayout
                 continue;
             }
 
-            $lines[] = $line = new PdfLine($page, $run->x, $run->y, $run);
+            $line = new PdfLine($page, $run->x, $run->y, $run);
+            $lines[] = $line;
         }
 
         return $lines;

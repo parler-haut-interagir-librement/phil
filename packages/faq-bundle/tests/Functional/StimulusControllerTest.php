@@ -54,7 +54,7 @@ final class StimulusControllerTest extends TestCase
 
     public function testTheControllerAndItsModulesAreMapped(): void
     {
-        $this->kernel = new TestKernel('test', true, projectDir: $this->project);
+        $this->kernel = new TestKernel('test', true, assetProjectDir: $this->project);
         $this->kernel->boot();
 
         $container = $this->kernel->getContainer()->get('test.service_container');

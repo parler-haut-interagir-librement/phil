@@ -31,7 +31,7 @@ final class TestKernel extends Kernel
     public function __construct(
         string $environment,
         bool $debug,
-        private readonly ?string $projectDir = null,
+        private readonly ?string $assetProjectDir = null,
     ) {
         parent::__construct($environment, $debug);
     }
@@ -39,7 +39,7 @@ final class TestKernel extends Kernel
     #[Override]
     public function getProjectDir(): string
     {
-        return $this->projectDir ?? __DIR__;
+        return $this->assetProjectDir ?? __DIR__;
     }
 
     /**
@@ -69,7 +69,7 @@ final class TestKernel extends Kernel
 
     private function root(): string
     {
-        return sys_get_temp_dir().'/phil-faq-bundle-test/'.hash('xxh128', __DIR__.$this->projectDir);
+        return sys_get_temp_dir().'/phil-faq-bundle-test/'.hash('xxh128', __DIR__.$this->assetProjectDir);
     }
 
     /**
@@ -77,7 +77,7 @@ final class TestKernel extends Kernel
      */
     private function getBundlesPath(): string
     {
-        return __DIR__.'/config/'.(null === $this->projectDir ? 'bundles.php' : 'bundles-with-assets.php');
+        return __DIR__.'/config/'.(null === $this->assetProjectDir ? 'bundles.php' : 'bundles-with-assets.php');
     }
 
     /**
@@ -128,7 +128,7 @@ final class TestKernel extends Kernel
         $container->extension('twig_component', ['anonymous_template_directory' => 'components/', 'defaults' => []]);
         $container->extension('doctrine', ['dbal' => ['driver' => 'pdo_sqlite', 'path' => $this->root().'/faq.sqlite'], 'orm' => []]);
 
-        if (null !== $this->projectDir) {
+        if (null !== $this->assetProjectDir) {
             $container->extension('asset_mapper', ['paths' => []]);
         }
 

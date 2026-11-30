@@ -583,7 +583,8 @@ final class PositionTest extends TestCase
         $tracks = [];
 
         foreach ($ids as $id) {
-            $tracks[] = $track = new Track($id);
+            $track = new Track($id);
+            $tracks[] = $track;
             $this->manager->persist($track);
         }
 

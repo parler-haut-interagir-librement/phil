@@ -24,15 +24,15 @@ final class TestKernel extends Kernel
     use MicroKernelTrait;
 
     /**
-     * @param array<string, mixed> $pos        the module's configuration
-     * @param string|null          $projectDir a project with AssetMapper and StimulusBundle, or none
+     * @param array<string, mixed> $pos             the module's configuration
+     * @param string|null          $assetProjectDir a project with AssetMapper and StimulusBundle, or none
      */
     public function __construct(
         string $environment,
         bool $debug,
         private readonly bool $withCore = true,
         private readonly array $pos = [],
-        private readonly ?string $projectDir = null,
+        private readonly ?string $assetProjectDir = null,
     ) {
         parent::__construct($environment, $debug);
     }
@@ -44,7 +44,7 @@ final class TestKernel extends Kernel
     {
         $bundles = match (true) {
             !$this->withCore => 'bundles-without-core.php',
-            null !== $this->projectDir => 'bundles-with-assets.php',
+            null !== $this->assetProjectDir => 'bundles-with-assets.php',
             default => 'bundles.php',
         };
 
@@ -54,7 +54,7 @@ final class TestKernel extends Kernel
     #[Override]
     public function getProjectDir(): string
     {
-        return $this->projectDir ?? __DIR__;
+        return $this->assetProjectDir ?? __DIR__;
     }
 
     #[Override]
@@ -71,7 +71,7 @@ final class TestKernel extends Kernel
 
     private function varDir(): string
     {
-        $variant = ($this->withCore ? 'core' : 'alone').'-'.substr(hash('xxh128', serialize([$this->pos, $this->projectDir])), 0, 12);
+        $variant = ($this->withCore ? 'core' : 'alone').'-'.substr(hash('xxh128', serialize([$this->pos, $this->assetProjectDir])), 0, 12);
 
         return sys_get_temp_dir().'/phil-commerce-pos-bundle-test/'.$variant;
     }

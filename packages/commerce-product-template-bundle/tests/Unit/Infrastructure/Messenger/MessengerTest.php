@@ -146,29 +146,29 @@ final class MessengerTest extends TestCase
 
     private ?InMemoryDesigns $designs = null;
 
-    private ?InMemoryGroups $groups = null;
+    private ?InMemoryGroups $productGroups = null;
 
     private function options(): TemplateOptions
     {
-        if (!$this->groups instanceof InMemoryGroups) {
+        if (!$this->productGroups instanceof InMemoryGroups) {
             $this->templates = new InMemoryTemplates(LootShirts::template());
             $this->designs = new InMemoryDesigns(LootShirts::design());
-            $this->groups = new InMemoryGroups();
-            new CatalogGeneration($this->templates, $this->designs, $this->groups, new InMemoryProducts(), new VariantPlanner(), 'en')->generate('LOOT01', 'tee');
+            $this->productGroups = new InMemoryGroups();
+            new CatalogGeneration($this->templates, $this->designs, $this->productGroups, new InMemoryProducts(), new VariantPlanner(), 'en')->generate('LOOT01', 'tee');
         }
 
         \assert($this->templates instanceof InMemoryTemplates && $this->designs instanceof InMemoryDesigns);
 
-        return new TemplateOptions($this->groups, $this->templates, $this->designs, 'product');
+        return new TemplateOptions($this->productGroups, $this->templates, $this->designs, 'product');
     }
 
     private function production(InMemoryOrders $orders, ProductionStore $store): PrintProduction
     {
         $options = $this->options();
-        \assert($this->templates instanceof InMemoryTemplates && $this->designs instanceof InMemoryDesigns && $this->groups instanceof InMemoryGroups);
+        \assert($this->templates instanceof InMemoryTemplates && $this->designs instanceof InMemoryDesigns && $this->productGroups instanceof InMemoryGroups);
         $images = new InMemoryImages();
         $images->images = LootShirts::images();
 
-        return new PrintProduction($orders, $this->templates, $this->designs, $this->groups, new VariantPlanner(), $options, $images, $store, new ConfiguredFonts([LootShirts::FONT => LootShirts::font()]), new PrintCompositor(), 'product', 'en', 'print-files', 'production-orders');
+        return new PrintProduction($orders, $this->templates, $this->designs, $this->productGroups, new VariantPlanner(), $options, $images, $store, new ConfiguredFonts([LootShirts::FONT => LootShirts::font()]), new PrintCompositor(), 'product', 'en', 'print-files', 'production-orders');
     }
 }

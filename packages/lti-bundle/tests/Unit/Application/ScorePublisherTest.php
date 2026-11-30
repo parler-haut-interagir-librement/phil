@@ -75,7 +75,7 @@ final class ScorePublisherTest extends TestCase
     /** @var list<ServiceRequest> */
     private array $requests = [];
 
-    private int $status = 204;
+    private int $answerStatus = 204;
 
     private ?Throwable $failure = null;
 
@@ -161,7 +161,7 @@ final class ScorePublisherTest extends TestCase
         $handler = new PublishScoreHandler($publisher);
 
         foreach ([500 => ServiceFailed::class, 429 => ServiceFailed::class, 408 => ServiceFailed::class, 400 => UnrecoverableMessageHandlingException::class, 404 => UnrecoverableMessageHandlingException::class, 499 => UnrecoverableMessageHandlingException::class, 399 => ServiceFailed::class] as $status => $class) {
-            $this->status = $status;
+            $this->answerStatus = $status;
             $id = $publisher->publish($this->launch(), $this->score());
 
             try {
@@ -178,7 +178,7 @@ final class ScorePublisherTest extends TestCase
             }
         }
 
-        $this->status = 204;
+        $this->answerStatus = 204;
         $id = $publisher->publish($this->launch(issuer: 'https://gone.example.org'), $this->score());
 
         try {
@@ -209,7 +209,7 @@ final class ScorePublisherTest extends TestCase
         $publisher = $this->publisher($this->bus(), $events);
         $id = $publisher->publish($this->launch(), $this->score());
         $this->clock->sleep(5);
-        $this->status = 404;
+        $this->answerStatus = 404;
 
         try {
             $publisher->send($id);
@@ -240,7 +240,7 @@ final class ScorePublisherTest extends TestCase
         $id = $publisher->publish($this->launch(), $this->score());
 
         foreach ([500, 429, 408] as $status) {
-            $this->status = $status;
+            $this->answerStatus = $status;
 
             try {
                 $publisher->send($id);
@@ -322,12 +322,12 @@ final class ScorePublisherTest extends TestCase
         }
 
         $this->clock->sleep(60);
-        $this->status = 503;
+        $this->answerStatus = 503;
         self::assertSame(0, $publisher->recover(60), 'A platform that still fails leaves the scores pending.');
         self::assertCount(3, $this->scoreRequests());
         self::assertNotNull($this->pending->find('a'));
         $this->clock->sleep(60);
-        $this->status = 204;
+        $this->answerStatus = 204;
         self::assertSame(2, $publisher->recover(60, 2));
         self::assertSame([null, null, false], [$this->pending->find('a'), $this->pending->find('b'), !$this->pending->find('c') instanceof PendingScore]);
         self::assertSame(1, $publisher->recover(60), 'The one the limit left out is sent by the next recovery.');
@@ -488,7 +488,7 @@ final class ScorePublisherTest extends TestCase
             throw $this->failure;
         }
 
-        return new ServiceResponse($this->status, [], '');
+        return new ServiceResponse($this->answerStatus, [], '');
     }
 
     /**

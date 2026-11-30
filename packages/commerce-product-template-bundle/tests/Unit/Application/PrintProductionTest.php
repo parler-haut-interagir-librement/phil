@@ -61,7 +61,7 @@ final class PrintProductionTest extends TestCase
 
     private InMemoryDesigns $designs;
 
-    private InMemoryGroups $groups;
+    private InMemoryGroups $productGroups;
 
     private InMemoryOrders $orders;
 
@@ -74,8 +74,8 @@ final class PrintProductionTest extends TestCase
     {
         $this->templates = new InMemoryTemplates(LootShirts::template());
         $this->designs = new InMemoryDesigns(LootShirts::design());
-        $this->groups = new InMemoryGroups();
-        new CatalogGeneration($this->templates, $this->designs, $this->groups, new InMemoryProducts(), new VariantPlanner(), 'en')->generate('LOOT01', 'tee');
+        $this->productGroups = new InMemoryGroups();
+        new CatalogGeneration($this->templates, $this->designs, $this->productGroups, new InMemoryProducts(), new VariantPlanner(), 'en')->generate('LOOT01', 'tee');
         $this->orders = new InMemoryOrders();
         $this->images = new InMemoryImages();
         $this->images->images = LootShirts::images();
@@ -252,7 +252,7 @@ final class PrintProductionTest extends TestCase
 
     public function testAProductItsPlanNoLongerGivesIsRefused(): void
     {
-        $this->groups->addMember(GroupMember::of('LOOT01FXMBLK', 'LOOT01:tee', ['version' => 'X', 'size' => 'M', 'colour' => 'BLK'], 'F'));
+        $this->productGroups->addMember(GroupMember::of('LOOT01FXMBLK', 'LOOT01:tee', ['version' => 'X', 'size' => 'M', 'colour' => 'BLK'], 'F'));
         $order = Order::open('R-50', Currency::of('CAD'));
         $order->add(Sellable::of(SellableReference::of('product', 'LOOT01FXMBLK'), 'Tee', Shirts::cad(2_500), 'goods'), 1, Shirts::cad(2_500));
         $order->place(new DateTimeImmutable());
@@ -352,9 +352,9 @@ final class PrintProductionTest extends TestCase
     public function testAGroupATemplateOrADesignTheStoreLacksIsRefused(): void
     {
         $this->order('R-61', [['LOOT01FOMBLK', 1, []]]);
-        $groups = $this->groups;
+        $groups = $this->productGroups;
         $lacking = new readonly class($groups) implements ProductGroupRepository {
-            public function __construct(private ProductGroupRepository $groups)
+            public function __construct(private ProductGroupRepository $productGroups)
             {
             }
 
@@ -369,7 +369,7 @@ final class PrintProductionTest extends TestCase
 
             public function findMember(string $sku): ?GroupMember
             {
-                return $this->groups->findMember($sku);
+                return $this->productGroups->findMember($sku);
             }
 
             public function membersOf(string $groupId): array
@@ -440,7 +440,7 @@ final class PrintProductionTest extends TestCase
     public function testAProductWithoutALanguageVersionHasNoLanguage(): void
     {
         $this->designs->add(ProductDesign::create(Design::of('PLAIN', Label::of(['en' => 'Plain']), [], [Artwork::of('front', 'art/chest.png')])));
-        new CatalogGeneration($this->templates, $this->designs, $this->groups, new InMemoryProducts(), new VariantPlanner(), 'en')->generate('PLAIN', 'tee');
+        new CatalogGeneration($this->templates, $this->designs, $this->productGroups, new InMemoryProducts(), new VariantPlanner(), 'en')->generate('PLAIN', 'tee');
         $this->order('R-65', [['PLAINOMBLK', 1, []]]);
 
         $production = $this->production()->produce('R-65');
@@ -452,7 +452,7 @@ final class PrintProductionTest extends TestCase
     public function testEachZoneHasItsOwnFileEvenWhenTwoZonesPrintTheSame(): void
     {
         $this->designs->add(ProductDesign::create(Design::of('TWIN', Label::of(['en' => 'Twin']), [], [Artwork::of('front', 'art/chest.png'), Artwork::of('front', 'art/chest.png', 'pocket')])));
-        new CatalogGeneration($this->templates, $this->designs, $this->groups, new InMemoryProducts(), new VariantPlanner(), 'en')->generate('TWIN', 'tee');
+        new CatalogGeneration($this->templates, $this->designs, $this->productGroups, new InMemoryProducts(), new VariantPlanner(), 'en')->generate('TWIN', 'tee');
         $this->order('R-66', [['TWINOMBLK', 1, []]]);
 
         $files = $this->production()->produce('R-66')->lines[0]->files;
@@ -570,7 +570,7 @@ final class PrintProductionTest extends TestCase
      */
     private function order(string $number, array $lines): Order
     {
-        $options = new TemplateOptions($this->groups, $this->templates, $this->designs, 'product');
+        $options = new TemplateOptions($this->productGroups, $this->templates, $this->designs, 'product');
         $order = Order::open($number, Currency::of('CAD'));
 
         foreach ($lines as [$sku, $quantity, $values]) {
@@ -590,9 +590,9 @@ final class PrintProductionTest extends TestCase
             $this->orders,
             $templates ?? $this->templates,
             $designs ?? $this->designs,
-            $groups ?? $this->groups,
+            $groups ?? $this->productGroups,
             new VariantPlanner(),
-            new TemplateOptions($this->groups, $this->templates, $this->designs, 'product'),
+            new TemplateOptions($this->productGroups, $this->templates, $this->designs, 'product'),
             $this->images,
             $this->store,
             $fonts ?? new ConfiguredFonts([LootShirts::FONT => LootShirts::font()]),

@@ -65,7 +65,7 @@ final class EmailAddressesTest extends TestCase
         $fingerprint = new EmailAddresses($secret)->fingerprint('ada@example.org');
 
         self::assertNotNull($fingerprint);
-        self::assertNotSame(hash_hmac('sha256', 'ada@example.org', $secret), $fingerprint->value);
+        self::assertNotSame(hash_hmac('sha256', 'ada@example.org', $secret), $fingerprint->value); // @phpstan-ignore phil.hmacSecretKey (the digest the fingerprint must not be)
         self::assertNotSame(hash_hmac('sha256', 'ada@example.org', hash_hkdf('sha256', $secret, 32, 'phil_forms.email_digest')), $fingerprint->value);
     }
 
