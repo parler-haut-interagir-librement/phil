@@ -6,9 +6,7 @@ All notable changes to `phil/guardian-consent` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.1.2-alpha.
+## 0.1.2-alpha - 2026-11-29
 
 A guardian's answer is written whole: a write that fails no longer uses the link up over an answer half recorded.
 

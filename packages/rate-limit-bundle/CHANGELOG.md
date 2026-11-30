@@ -4,9 +4,9 @@ All notable changes to `phil/rate-limit-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.2.0-alpha - 2026-11-29
 
-The next version is 0.2.0-alpha: controllers carry Symfony's own `#[RateLimit]`, which names the bundle's limiters.
+Controllers carry Symfony's own `#[RateLimit]`, which names the bundle's limiters.
 
 ### Upgrading
 
