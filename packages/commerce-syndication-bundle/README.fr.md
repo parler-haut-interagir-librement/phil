@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6b57884edf80ac608005360ae8b757a146d7bd7c84e73e4bd7f0293df223670f -->
+<!-- phil-dev source-sha256=a3b83fbd648f36cdedf15efb1247b46f120153cf20db53b4e2f1f5b2a9ab2c74 -->
 <!-- phil-dev source-sha256=0 -->
 # phil/commerce-syndication-bundle
 
@@ -18,7 +18,8 @@ Il s'adresse à des applications qui commercent entre elles. Une application peu
 partenaires et le revendeur d'autres ; une boutique seule qui ne vend que son propre catalogue n'a besoin que de
 `phil/commerce-bundle`. Chaque partenaire fonctionne de son côté, avec sa propre base de données, et ils ne se parlent
 que par des [Standard Webhooks](https://www.standardwebhooks.com/) signés avec Ed25519, par `phil/standard-webhooks`.
-Chaque partenaire est connu par son code, son point de terminaison https et sa clé publique. Un message est vérifié avec
+Chaque partenaire est connu par son code, son point de terminaison https et sa clé publique ; les messages ne sont
+livrés qu'à un hôte public, jamais à un réseau privé. Un message est vérifié avec
 la clé du partenaire dont il prétend venir, doit être adressé à cette application, et n'est appliqué qu'une fois. Les
 messages sortants attendent dans une boîte d'envoi, envoyés par la commande `phil:commerce-syndication:deliver`, et une
 tentative échouée attend deux fois plus longtemps que la précédente. Un fournisseur vérifie chaque ligne transmise par
@@ -31,7 +32,7 @@ C'est un bundle Symfony et un module de `phil/commerce-bundle`, et il refuse de 
 DoctrineBundle, il enregistre les partenaires, les messages, les produits syndiqués et le registre ; sans lui,
 l'application déclare les services avec ses propres adaptateurs. Les produits syndiqués sont des vendables du noyau.
 Des ports qui lui sont propres gardent les bords ouverts : `MessageTransport` transporte un message signé, par le
-client HTTP de Symfony par défaut ; `ForwardedOrderHandler` est ce que fait le fournisseur d'une commande qu'un
+client HTTP de Symfony à travers `phil/safe-http` par défaut ; `ForwardedOrderHandler` est ce que fait le fournisseur d'une commande qu'un
 revendeur lui a transmise ; `PartnerShipmentHandler` et `PartnerReturnHandler` sont ce que fait chaque côté quand les
 colis et les retours circulent.
 
@@ -64,7 +65,7 @@ colis et les retours circulent.
 ## Démarrage rapide
 
 ```sh
-composer require phil/commerce-bundle phil/commerce-syndication-bundle symfony/http-client
+composer require phil/commerce-bundle phil/commerce-syndication-bundle
 ```
 
 ```php
@@ -85,10 +86,12 @@ phil_commerce_syndication:
 
 ## Prérequis
 
-PHP 8.5 ou plus récent ; `phil/commerce-bundle`, `phil/standard-webhooks`, `phil/ddd-bundle` et `phil/money` 0.1 ;
+PHP 8.5 ou plus récent ; `phil/commerce-bundle`, `phil/standard-webhooks`, `phil/ddd-bundle`, `phil/money` et
+`phil/url` 0.1, `phil/safe-http` 0.2 ;
 Doctrine ORM 3.7 et DBAL 4.5 ; `psr/clock` 1.0 ; `symfony/config`, `symfony/dependency-injection`,
-`symfony/http-foundation` et `symfony/uid` 8.2 ou plus récent ; `symfony/polyfill-php86` 1.37. `ext-sodium` vient avec `phil/standard-webhooks` ; `symfony/http-client` et
-`symfony/console` sont suggérés.
+`symfony/http-foundation` et `symfony/uid` 8.2 ou plus récent ; `symfony/service-contracts` 3.8 ;
+`symfony/polyfill-php86` 1.37. `ext-sodium` vient avec `phil/standard-webhooks`, le client HTTP de Symfony avec
+`phil/safe-http` ; `symfony/console` est suggéré.
 
 ## Contribuer
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cb358cbd0f7002b0726bb75aa7c0fe0d8360e97187fa56fd55e77677232cb869 -->
+<!-- phil-dev source-sha256=559a358213314c6c517d4ed31117d72e754e2f292d899bf3211f6be49733ba95 -->
 <!-- phil-dev source-sha256=0 -->
 # Tests
 
@@ -11,7 +11,7 @@
 | `Forwarder`, `SyndicatedSellables` | Le regroupement par fournisseur, le registre, l'idempotence, les refus ; la résolution et la disponibilité |
 | `Inbox`, `PartnerKey` | La vérification par la clé propre au partenaire, l'audience, la péremption, la déduplication, chaque type de message et ses refus |
 | `ShipmentTracking`, `PartnerReturns`, `PartnerShipment`, `PartnerReturn`, `MessageData` | Un fournisseur et un revendeur, chacun avec son propre stockage, qui échangent un colis et un retour par des messages signés : chacun envoyé une seule fois, les bornes contre le registre des deux côtés, un retour reçu une seule fois et jamais au-delà de ce qui a été annoncé, des crédits égaux des deux côtés et un crédit différent refusé, les soldes après le crédit |
-| `SyndicationWebhookController`, `HttpClientTransport`, `DeliverMessagesCommand` | Les réponses, la requête HTTP, la limite de la commande |
+| `SyndicationWebhookController`, `HttpClientTransport`, `DeliverMessagesCommand` | Les réponses, la requête HTTP, les réseaux privés et les redirections refusés, la limite de la commande |
 | Correspondance | Chaque colonne des neuf tables |
 | `DoctrineSyndicationRepository`, `FedSkuIndex` | Sur SQLite en mémoire : les revendeurs à qui une UGS est fournie, trouvés par l'index au fil des changements de listes, les derniers prix et les prix en vigueur lus pour plusieurs revendeurs ou UGS d'un coup |
 | `PhilCommerceSyndicationBundle` | La configuration et ses bornes, les services avec DoctrineBundle, rien sans lui, la correspondance, le refus sans le noyau |

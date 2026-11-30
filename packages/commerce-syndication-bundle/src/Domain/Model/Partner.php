@@ -7,6 +7,8 @@ namespace Phil\CommerceSyndicationBundle\Domain\Model;
 use Doctrine\ORM\Mapping as ORM;
 use Phil\CommerceSyndicationBundle\Domain\Partner\PartnerRole;
 use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Url\Exception\UrlException;
+use Phil\Url\Url;
 
 /**
  * Another application this one trades with: who it is — its code is its own name for itself, which the messages sent
@@ -45,7 +47,8 @@ final class Partner
     }
 
     /**
-     * @param string $endpoint  the https URL its messages are delivered to
+     * @param string $endpoint  the https address its messages are delivered to, read by phil/url: a public host name,
+     *                          never an IP address, `localhost` nor a user name or password; kept in its canonical form
      * @param string $publicKey its `whpk_` Ed25519 public key, which verifies its messages
      */
     public static function of(string $code, string $name, PartnerRole $role, string $endpoint, string $publicKey): self
@@ -58,7 +61,7 @@ final class Partner
             throw InvalidValue::because(\sprintf('The partner %s has a name.', $code));
         }
 
-        return new self($code, $name, $role, self::checkedEndpoint($endpoint), self::checkedKey($publicKey));
+        return new self($code, $name, $role, self::checkedEndpoint($code, $endpoint), self::checkedKey($publicKey));
     }
 
     public function endpoint(): string
@@ -94,7 +97,7 @@ final class Partner
      */
     public function reach(string $endpoint, string $publicKey): void
     {
-        $this->endpoint = self::checkedEndpoint($endpoint);
+        $this->endpoint = self::checkedEndpoint($this->code, $endpoint);
         $this->publicKey = self::checkedKey($publicKey);
     }
 
@@ -138,13 +141,24 @@ final class Partner
         $this->active = true;
     }
 
-    private static function checkedEndpoint(string $endpoint): string
+    /**
+     * The endpoint read by phil/url, which refuses an IP address in any of its spellings, `localhost`, a single name and
+     * a user name or password, then held to `https`. The message names the partner, never the address, whose path or
+     * query may carry a secret.
+     */
+    private static function checkedEndpoint(string $code, string $endpoint): string
     {
-        if (\strlen($endpoint) > 2048 || 1 !== preg_match('#^https://[\x21-\x7E]+$#D', $endpoint)) {
-            throw InvalidValue::because(\sprintf('"%s" is not an https endpoint.', $endpoint));
+        try {
+            $url = Url::fromString($endpoint);
+        } catch (UrlException) {
+            $url = null;
         }
 
-        return $endpoint;
+        if (!$url instanceof Url || 'https' !== $url->scheme) {
+            throw InvalidValue::because(\sprintf('The endpoint of the partner %s is not an https address of a public host name.', $code));
+        }
+
+        return $url->toString();
     }
 
     private static function checkedKey(string $publicKey): string

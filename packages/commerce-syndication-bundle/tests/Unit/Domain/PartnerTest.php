@@ -80,24 +80,43 @@ final class PartnerTest extends TestCase
         yield 'a scheme inside' => ['xhttps://shop.example/in'];
         yield 'no host' => ['https://'];
         yield 'a space' => ['https://shop.example/a b'];
-        yield 'a trailing newline' => ["https://shop.example\n"];
-        yield 'too long' => ['https://'.str_repeat('a', 2041)];
+        yield 'too long' => ['https://shop.example/'.str_repeat('a', 2028)];
+        yield 'an IP address of a private network' => ['https://10.0.0.7/in'];
+        yield 'the loopback address' => ['https://127.0.0.1/in'];
+        yield 'the loopback address in hexadecimal' => ['https://0x7f000001/in'];
+        yield 'the IPv6 loopback address' => ['https://[::1]/in'];
+        yield 'the link-local cloud metadata address' => ['https://169.254.169.254/latest'];
+        yield 'localhost' => ['https://localhost/in'];
+        yield 'a name under localhost' => ['https://shop.localhost/in'];
+        yield 'a single name' => ['https://intranet/in'];
+        yield 'a user name and a password' => ['https://user:secret@shop.example/in'];
+        yield 'a scheme of another kind' => ['ftp://shop.example/in'];
     }
 
     #[DataProvider('badEndpoints')]
-    public function testAnEndpointIsHttps(string $endpoint): void
+    public function testAnEndpointIsAnHttpsAddressOfAPublicHostName(string $endpoint): void
     {
-        $this->expectException(InvalidValue::class);
-        $this->expectExceptionMessageIsOrContains(\sprintf('"%s" is not an https endpoint.', $endpoint));
-
-        Partner::of('shop', 'Shop', PartnerRole::Supplier, $endpoint, Partners::supplierKey()->publicKey()->toString());
+        try {
+            Partner::of('shop', 'Shop', PartnerRole::Supplier, $endpoint, Partners::supplierKey()->publicKey()->toString());
+            self::fail('The endpoint was accepted.');
+        } catch (InvalidValue $invalidValue) {
+            self::assertStringContainsString('The endpoint of the partner shop is not an https address of a public host name.', $invalidValue->getMessage());
+            self::assertStringNotContainsString('secret', $invalidValue->getMessage());
+        }
     }
 
     public function testAnEndpointHoldsUpTo2048Characters(): void
     {
-        $endpoint = 'https://'.str_repeat('a', 2040);
+        $endpoint = 'https://shop.example/'.str_repeat('a', 2027);
 
+        self::assertSame(2048, \strlen($endpoint));
         self::assertSame($endpoint, Partner::of('shop', 'Shop', PartnerRole::Supplier, $endpoint, Partners::supplierKey()->publicKey()->toString())->endpoint());
+    }
+
+    public function testAnEndpointIsKeptInItsCanonicalForm(): void
+    {
+        self::assertSame('https://shop.example/in/b?x=1', Partner::of('shop', 'Shop', PartnerRole::Supplier, 'HTTPS://Shop.Example:443/in/a/../b?x=1', Partners::supplierKey()->publicKey()->toString())->endpoint());
+        self::assertSame('https://shop.example/', Partner::of('shop', 'Shop', PartnerRole::Supplier, "https://shop.example\n", Partners::supplierKey()->publicKey()->toString())->endpoint());
     }
 
     /**
@@ -137,11 +156,16 @@ final class PartnerTest extends TestCase
     {
         $partner = Partners::supplier();
 
-        try {
-            $partner->reach('http://elsewhere.example', $partner->publicKey());
-            self::fail('A plain http endpoint was accepted.');
-        } catch (InvalidValue) {
+        foreach (['http://elsewhere.example', 'https://10.0.0.7/in'] as $endpoint) {
+            try {
+                $partner->reach($endpoint, $partner->publicKey());
+                self::fail('The endpoint was accepted.');
+            } catch (InvalidValue $invalidValue) {
+                self::assertStringContainsString('The endpoint of the partner supplier is not an https address of a public host name.', $invalidValue->getMessage());
+            }
         }
+
+        self::assertSame('https://supplier.example/syndication', $partner->endpoint());
 
         $this->expectException(InvalidValue::class);
 

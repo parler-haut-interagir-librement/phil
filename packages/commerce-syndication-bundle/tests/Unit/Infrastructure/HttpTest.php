@@ -4,27 +4,43 @@ declare(strict_types=1);
 
 namespace Phil\CommerceSyndicationBundle\Tests\Unit\Infrastructure;
 
+use ArrayObject;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use Override;
 use Phil\CommerceSyndicationBundle\Application\Inbox;
 use Phil\CommerceSyndicationBundle\Infrastructure\Http\HttpClientTransport;
 use Phil\CommerceSyndicationBundle\Infrastructure\Http\SyndicationWebhookController;
 use Phil\CommerceSyndicationBundle\Tests\Unit\Support\InMemorySyndication;
 use Phil\CommerceSyndicationBundle\Tests\Unit\Support\Partners;
+use Phil\SafeHttp\SafeHttpClient;
 use Phil\StandardWebhooks\Signer;
 use Phil\StandardWebhooks\WebhookId;
 use Phil\StandardWebhooks\WebhookTimestamp;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\HttpClient\DecoratorTrait;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
+use Symfony\Contracts\Service\ResetInterface;
 
 #[CoversClass(SyndicationWebhookController::class)]
 #[CoversClass(HttpClientTransport::class)]
 final class HttpTest extends TestCase
 {
+    /** @var ArrayObject<int, array{string, string, mixed, bool, bool}> */
+    private ArrayObject $sent;
+
+    #[Override]
+    protected function setUp(): void
+    {
+        $this->sent = new ArrayObject();
+    }
+
     public function testAnAppliedMessageIsFlushedAndAcknowledged(): void
     {
         [$controller, $store] = $this->controller(1);
@@ -66,25 +82,99 @@ final class HttpTest extends TestCase
         self::assertSame(400, $controller(Request::create('/', 'POST', content: str_repeat(' ', SyndicationWebhookController::MAX_BYTES)), 'supplier')->getStatusCode());
     }
 
-    public function testTheTransportPostsAndAnswersTheStatus(): void
+    public function testTheTransportPostsToAPublicHostAndAnswersTheStatus(): void
     {
-        $requests = [];
-        $client = new MockHttpClient(static function (string $method, string $url, array $options) use (&$requests): MockResponse {
-            $headers = $options['headers'] ?? null;
-            $requests[] = [$method, $url, $options['body'], $options['max_redirects'], $options['timeout'], \is_array($headers) && \in_array('webhook-id: msg_1', $headers, true)];
+        $transport = $this->transport([new MockResponse('', ['http_code' => 202])]);
 
-            return new MockResponse('', ['http_code' => 202]);
-        });
+        self::assertSame(202, $transport->send('https://reseller.example/in', ['content-type' => 'application/json', 'webhook-id' => 'msg_1'], '{}'));
+        self::assertCount(1, $this->sent);
+        self::assertSame(['POST', 'https://reseller.example/in', '{}', true, true], $this->sent[0] ?? null);
+    }
 
-        self::assertSame(202, new HttpClientTransport($client)->send('https://reseller.example/in', ['webhook-id' => 'msg_1'], '{}'));
-        self::assertSame([['POST', 'https://reseller.example/in', '{}', 0, 10.0, true]], $requests);
+    public function testTheLimitsOfADeliveryAreTenSecondsNoRedirectAndTheSizeAnInboxTakes(): void
+    {
+        $limits = HttpClientTransport::limits();
+
+        self::assertSame([10.0, 10.0, SyndicationWebhookController::MAX_BYTES, 0, 'PhilCommerceSyndication/0.1'], [$limits->timeout, $limits->maxDuration, $limits->maxBytes, $limits->maxRedirects, $limits->userAgent]);
+        self::assertSame('Shop/2.0', HttpClientTransport::limits('Shop/2.0')->userAgent);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function privateEndpoints(): iterable
+    {
+        yield 'a host of a private network' => ['https://internal.example/in'];
+        yield 'a host of the loopback' => ['https://loopback.example/in'];
+        yield 'a link-local host, the cloud metadata endpoint' => ['https://metadata.example/in'];
+        yield 'an IP address of a private network' => ['https://10.0.0.7/in'];
+        yield 'the loopback by name' => ['https://localhost/in'];
+        yield 'plain http' => ['http://reseller.example/in'];
+    }
+
+    #[DataProvider('privateEndpoints')]
+    public function testAnEndpointOfAPrivateNetworkIsNeverReached(string $endpoint): void
+    {
+        self::assertSame(0, $this->transport([new MockResponse('', ['http_code' => 204])])->send($endpoint, ['webhook-id' => 'msg_1'], '{}'));
+        self::assertCount(0, $this->sent);
+    }
+
+    public function testARedirectToAPrivateNetworkIsNotFollowed(): void
+    {
+        $transport = $this->transport([
+            new MockResponse('', ['http_code' => 307, 'response_headers' => ['Location' => 'https://internal.example/admin']]),
+            new MockResponse('', ['http_code' => 204]),
+        ]);
+
+        self::assertSame(0, $transport->send('https://reseller.example/in', ['webhook-id' => 'msg_1'], '{}'));
+        self::assertCount(1, $this->sent);
+        self::assertSame('https://reseller.example/in', ($this->sent[0] ?? null)[1] ?? null);
     }
 
     public function testNoAnswerIsZero(): void
     {
-        $client = new MockHttpClient(new MockResponse('', ['error' => 'Connection refused']));
+        self::assertSame(0, $this->transport([new MockResponse('', ['error' => 'Connection refused'])])->send('https://reseller.example/in', [], '{}'));
+    }
 
-        self::assertSame(0, new HttpClientTransport($client)->send('https://reseller.example/in', [], '{}'));
+    public function testTheTransportResetsItsClient(): void
+    {
+        $inner = new class(new MockHttpClient()) implements HttpClientInterface, ResetInterface {
+            use DecoratorTrait;
+
+            public int $resets = 0;
+
+            public function reset(): void
+            {
+                ++$this->resets;
+            }
+        };
+
+        new HttpClientTransport(new SafeHttpClient($inner, HttpClientTransport::limits()))->reset();
+
+        self::assertSame(1, $inner->resets);
+    }
+
+    /**
+     * A transport over a mock client, its host names pinned so that no test resolves a name.
+     *
+     * @param list<MockResponse> $responses
+     */
+    private function transport(array $responses): HttpClientTransport
+    {
+        $sent = $this->sent;
+        $client = new MockHttpClient(static function (string $method, string $url, array $options) use ($sent, &$responses): MockResponse {
+            $headers = $options['headers'] ?? null;
+            $sent[] = [$method, $url, $options['body'] ?? null, \is_array($headers) && \in_array('webhook-id: msg_1', $headers, true), \is_array($headers) && \in_array('User-Agent: PhilCommerceSyndication/0.1', $headers, true)];
+
+            return array_shift($responses) ?? new MockResponse('');
+        });
+
+        return new HttpClientTransport(new SafeHttpClient($client, HttpClientTransport::limits(), [
+            'reseller.example' => '93.184.215.14',
+            'internal.example' => '10.0.0.7',
+            'loopback.example' => '127.0.0.1',
+            'metadata.example' => '169.254.169.254',
+        ]));
     }
 
     /**

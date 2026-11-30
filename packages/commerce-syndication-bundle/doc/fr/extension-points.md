@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9f640e9088803b1146ce034d495d2fd7a009d12b0582e02defa7eea29d271e10 -->
+<!-- phil-dev source-sha256=471f7f74a3a8eee593ba6a387ea09dd7336628461ddecf0abf2b3b0b484785a0 -->
 <!-- phil-dev source-sha256=0 -->
 # Points d'extension
 
@@ -51,12 +51,15 @@ autoconfiguration.
 ### `MessageTransport`
 
 `Phil\CommerceSyndicationBundle\Application\Port\MessageTransport` — transporte un message signé jusqu'à un
-partenaire. `HttpClientTransport` publie par le client HTTP de Symfony ; une application fait pointer le port vers le
-sien par un alias.
+partenaire. `HttpClientTransport` publie par le client HTTP de Symfony, à travers `phil/safe-http` : seulement vers
+l'adresse https d'un nom d'hôte public — une adresse IP, ou un hôte qui est ou se résout en une adresse de bouclage,
+privée, de lien local ou réservée, est refusé —, sans suivre de redirection, dix secondes au plus. Une application fait
+pointer le port vers le sien par un alias ; un transport qui lui est propre refuse lui aussi les réseaux privés, puisqu'un
+point de terminaison est écrit par qui inscrit le partenaire.
 
 | Méthode | Contrat |
 |---|---|
-| `send(string $url, array $headers, string $body): int` | Publie le corps avec ses en-têtes tels quels et retourne le statut HTTP ; `0` quand aucune réponse n'est venue — le point de terminaison injoignable, la connexion coupée, le délai expiré |
+| `send(string $url, array $headers, string $body): int` | Publie le corps avec ses en-têtes tels quels et retourne le statut HTTP ; `0` quand aucune réponse n'est venue — le point de terminaison injoignable ou refusé, une redirection, la connexion coupée, le délai expiré |
 
 ## Dépôts
 

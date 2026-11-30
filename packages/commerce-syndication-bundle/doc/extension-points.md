@@ -47,11 +47,15 @@ Tagged `phil_commerce_syndication.return_handler` by autoconfiguration.
 ### `MessageTransport`
 
 `Phil\CommerceSyndicationBundle\Application\Port\MessageTransport` — carries one signed message to a partner.
-`HttpClientTransport` posts over Symfony's HTTP client; an application aliases the port to its own.
+`HttpClientTransport` posts over Symfony's HTTP client, through `phil/safe-http`: only to the https address of a
+public host name — an IP address, or a host that is or resolves to a loopback, private, link-local or reserved
+address, is refused —, following no redirect, ten seconds at most. An application aliases the port to its own; a
+transport of its own refuses the private networks as well, since an endpoint is written by whoever registers the
+partner.
 
 | Method | Contract |
 |---|---|
-| `send(string $url, array $headers, string $body): int` | Posts the body with its headers as given and returns the HTTP status; `0` when no answer came — the endpoint unreachable, the connection cut, the time out |
+| `send(string $url, array $headers, string $body): int` | Posts the body with its headers as given and returns the HTTP status; `0` when no answer came — the endpoint unreachable or refused, a redirect, the connection cut, the time out |
 
 ## Repositories
 

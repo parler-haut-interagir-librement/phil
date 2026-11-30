@@ -14,7 +14,7 @@ It is for applications that trade with one another. An application can be a supp
 of others; a single shop that sells only its own catalogue needs `phil/commerce-bundle` alone. Each partner runs on
 its own, with its own database, and they talk only through [Standard Webhooks](https://www.standardwebhooks.com/)
 signed with Ed25519, through `phil/standard-webhooks`. Each partner is known by its code, its https endpoint and its
-public key. A message is verified with the key of the partner it claims to come from, must be addressed to this
+public key; the messages are delivered only to a public host, never to a private network. A message is verified with the key of the partner it claims to come from, must be addressed to this
 application, and is applied once. Outgoing messages wait in an outbox, sent by the
 `phil:commerce-syndication:deliver` command, and a failed attempt waits twice as long as the one before. A supplier
 checks each forwarded line against the costs it published to that reseller, and both sides compute a return's credit
@@ -25,7 +25,7 @@ messages past their retention.
 It is a Symfony bundle and a module of `phil/commerce-bundle`, and refuses to load without the core. With
 DoctrineBundle it stores partners, messages, syndicated products and the ledger; without it, the application declares
 the services with its own adapters. Syndicated products are sellables of the core. Ports of its own keep the edges
-open: `MessageTransport` carries a signed message, over Symfony's HTTP client by default; `ForwardedOrderHandler` is
+open: `MessageTransport` carries a signed message, over Symfony's HTTP client through `phil/safe-http` by default; `ForwardedOrderHandler` is
 what the supplier does with an order a reseller forwarded; `PartnerShipmentHandler` and `PartnerReturnHandler` are
 what each side does as parcels and returns move.
 
@@ -58,7 +58,7 @@ what each side does as parcels and returns move.
 ## Quick start
 
 ```sh
-composer require phil/commerce-bundle phil/commerce-syndication-bundle symfony/http-client
+composer require phil/commerce-bundle phil/commerce-syndication-bundle
 ```
 
 ```php
@@ -79,10 +79,11 @@ phil_commerce_syndication:
 
 ## Requirements
 
-PHP 8.5 or later; `phil/commerce-bundle`, `phil/standard-webhooks`, `phil/ddd-bundle` and
-`phil/money` 0.1; Doctrine ORM 3.7 and DBAL 4.5; `psr/clock` 1.0; `symfony/config`, `symfony/dependency-injection`,
-`symfony/http-foundation` and `symfony/uid` 8.2 or later; `symfony/polyfill-php86` 1.37. `ext-sodium` comes with
-`phil/standard-webhooks`; `symfony/http-client` and `symfony/console` are suggested.
+PHP 8.5 or later; `phil/commerce-bundle`, `phil/standard-webhooks`, `phil/ddd-bundle`,
+`phil/money` and `phil/url` 0.1, `phil/safe-http` 0.2; Doctrine ORM 3.7 and DBAL 4.5; `psr/clock` 1.0; `symfony/config`, `symfony/dependency-injection`,
+`symfony/http-foundation` and `symfony/uid` 8.2 or later; `symfony/service-contracts` 3.8; `symfony/polyfill-php86`
+1.37. `ext-sodium` comes with `phil/standard-webhooks`, Symfony's HTTP client with `phil/safe-http`;
+`symfony/console` is suggested.
 
 ## Contributing
 

@@ -4,6 +4,23 @@ All notable changes to `phil/commerce-syndication-bundle` will be documented in 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.4-alpha.
+
+### Security
+
+- `HttpClientTransport` posted a partner's messages with the raw HTTP client, to any address its endpoint named, and a
+  partner's endpoint was only checked to begin with `https://`: an endpoint on the loopback, a private network or a
+  cloud metadata address was reached by the courier. The endpoint is now read by `phil/url` and kept in its canonical
+  form, an https address of a public host name, never an IP address, `localhost`, a single name, nor a user name or
+  password; the refusal names the partner, never the address. The transport sends through `phil/safe-http`, whose
+  `SafeHttpClient` wraps the client in Symfony's `NoPrivateNetworkHttpClient`: a host that is or resolves to a
+  loopback, private, link-local or reserved address is refused, no redirect is followed, and either is status `0`,
+  retried as no answer. `HttpClientTransport` takes a `SafeHttpClient`, `HttpClientTransport::limits()` gives the limits
+  of a delivery, and the bundle registers the client as `phil_commerce_syndication.http_client`, reset between the
+  messages of a worker. It requires `phil/url`, `phil/safe-http` and `symfony/service-contracts`.
+
 ## 0.1.3-alpha - 2026-11-29
 
 ### Security

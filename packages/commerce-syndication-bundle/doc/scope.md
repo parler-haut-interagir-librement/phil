@@ -23,7 +23,8 @@ Catalogue syndication between distinct applications of the core of commerce.
 
 ## Its own ports
 
-- `MessageTransport`: carries a signed message; `HttpClientTransport` over Symfony's HTTP client.
+- `MessageTransport`: carries a signed message; `HttpClientTransport` over Symfony's HTTP client, through
+  `phil/safe-http`, which refuses the private networks.
 - `ForwardedOrderHandler`: what the supplier does with an order a reseller forwarded.
 - `PartnerShipmentHandler`: what the reseller does once its supplier shipped a parcel.
 - `PartnerReturnHandler`: what each side does as a return is requested and received.

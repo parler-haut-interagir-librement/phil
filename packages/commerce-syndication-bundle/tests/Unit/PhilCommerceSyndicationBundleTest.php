@@ -32,6 +32,7 @@ use Phil\CommerceSyndicationBundle\Infrastructure\Doctrine\FedSkuIndex;
 use Phil\CommerceSyndicationBundle\Infrastructure\Http\HttpClientTransport;
 use Phil\CommerceSyndicationBundle\Infrastructure\Http\SyndicationWebhookController;
 use Phil\CommerceSyndicationBundle\PhilCommerceSyndicationBundle;
+use Phil\SafeHttp\SafeHttpClient;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -39,6 +40,7 @@ use ReflectionClass;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
@@ -156,8 +158,16 @@ final class PhilCommerceSyndicationBundleTest extends TestCase
     {
         $container = $this->load(self::CONFIG);
 
-        self::assertTrue($container->getDefinition(HttpClientTransport::class)->isAutowired());
+        $transport = $container->getDefinition(HttpClientTransport::class);
+        $client = $container->getDefinition('phil_commerce_syndication.http_client');
+        $limits = $client->getArgument(1);
+        self::assertEquals([new Reference('phil_commerce_syndication.http_client')], $transport->getArguments());
         self::assertSame(HttpClientTransport::class, (string) $container->getAlias(MessageTransport::class));
+        self::assertSame(SafeHttpClient::class, $client->getClass());
+        self::assertNull($client->getArgument(0));
+        self::assertInstanceOf(Definition::class, $limits);
+        self::assertSame([HttpClientTransport::class, 'limits'], $limits->getFactory());
+        self::assertSame([['method' => 'reset']], $client->getTag('kernel.reset'));
         foreach ([DeliverMessagesCommand::class, PurgeMessagesCommand::class] as $class) {
             $command = $container->getDefinition($class);
             self::assertTrue($command->isAutowired());
@@ -201,7 +211,7 @@ final class PhilCommerceSyndicationBundleTest extends TestCase
     {
         $container = $this->load(self::CONFIG, []);
 
-        foreach ([SyndicatedSellables::class, Inbox::class, Courier::class, MessageRetention::class, HttpClientTransport::class, DeliverMessagesCommand::class, PurgeMessagesCommand::class, DoctrineSyndicationRepository::class, FedSkuIndex::class] as $service) {
+        foreach ([SyndicatedSellables::class, Inbox::class, Courier::class, MessageRetention::class, HttpClientTransport::class, 'phil_commerce_syndication.http_client', DeliverMessagesCommand::class, PurgeMessagesCommand::class, DoctrineSyndicationRepository::class, FedSkuIndex::class] as $service) {
             self::assertFalse($container->hasDefinition($service), $service);
         }
 
