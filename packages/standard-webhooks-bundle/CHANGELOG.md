@@ -4,6 +4,19 @@ All notable changes to `phil/standard-webhooks-bundle` will be documented in thi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.1-alpha.
+
+### Security
+
+- `webhook_transport: true` sets the Webhook component's `signature_format` to `standard`, prepended so that the
+  application's own setting wins. At the component's default `legacy` format, the event's name travelled in a
+  `Webhook-Event` header the signature does not cover and the body had no `type`, so that this bundle's receivers
+  could not read the envelope of a delivery sent through `webhook.transport`. The documentation describes receiving
+  from a Symfony 8.2 sender, whose payload is at the root of the body, and keeping `transitional`, which accepts the
+  legacy signature without a timestamp, to a migration.
+
 ## 0.3.0-alpha - 2026-11-29
 
 ### Added

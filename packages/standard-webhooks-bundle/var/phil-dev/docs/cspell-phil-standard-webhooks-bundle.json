@@ -1,0 +1,20 @@
+{
+    "version": "0.2",
+    "language": "en,en-GB",
+    "dictionaryDefinitions": [
+        {
+            "name": "phil",
+            "path": "/Users/philippegamache/Projects/Phil/phil-pub-wt-r91-mw1-webhooks-standard/vendor/phil/dev-tools/resources/docs/words.txt",
+            "addWords": false
+        }
+    ],
+    "dictionaries": [
+        "phil"
+    ],
+    "words": [],
+    "ignoreRegExpList": [
+        "/```[\\s\\S]*?```/g",
+        "/`[^`\\n]+`/g",
+        "/\\]\\([^)]*\\)/g"
+    ]
+}

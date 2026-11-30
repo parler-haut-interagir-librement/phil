@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d9111ed877d17f36273c6f9b9e3c73b4a567fdf20fc10eef4d31b321601d3087 -->
+<!-- phil-dev source-sha256=5e1cbc26c308b213fb1d54aa36a221bbd834650ca1ceb4332f60534e630ce1a7 -->
 # Configuration
 
 ```yaml
@@ -29,7 +29,8 @@ phil_standard_webhooks:
     # Whether deliveries may go to localhost or under .localhost, with allow_private_networks. false when left out.
     allow_localhost: false
     # Whether the webhook.transport service of symfony/webhook signs per Standard Webhooks with signing_keys, and
-    # sends where WebhookSender sends, under the same allow_* options. false when left out.
+    # sends where WebhookSender sends, under the same allow_* options; true also sets the component's
+    # signature_format to standard, unless the application sets its own. false when left out.
     webhook_transport: false
 ```
 
