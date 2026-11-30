@@ -29,7 +29,7 @@ Une requête refusée avant d'être envoyée étend `InvalidArgumentException` :
 | `InvalidRequest` | Aucun fichier, deux fichiers différents du même nom, un fichier illisible ou impossible à écrire, une URL qui n'est pas en HTTP absolu, une valeur d'en-tête avec un saut de ligne, des options de conversion qui s'excluent |
 
 Une réponse qui n'est pas un succès étend la classe abstraite `GotenbergFailure`, une `RuntimeException` qui garde le
-`$status` HTTP (`0` quand Gotenberg n'a pas pu être joint) et la `$trace` de la requête, et qui indique par
+`$status` HTTP (`0` quand Gotenberg n'a pas pu être joint) et le `$traceId` de la requête, et qui indique par
 `isRetryable()` si la même requête peut réussir plus tard :
 
 | Exception | Statut | Nouvelle tentative possible |

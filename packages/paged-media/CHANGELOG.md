@@ -4,6 +4,16 @@ All notable changes to `phil/paged-media` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Changed
+
+- The request's trace identifier of a `GotenbergFailure` is `$traceId`, the name of the third parameter of its
+  constructor and of the last one of `GotenbergFailure::fromStatus()`: `$trace` declared again the private `$trace` of
+  `Exception`, which holds the stack trace that `getTrace()` returns.
+
 ## 0.1.1-alpha - 2026-11-25
 
 ### Added

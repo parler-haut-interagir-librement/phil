@@ -16,7 +16,7 @@ abstract class GotenbergFailure extends RuntimeException implements GotenbergExc
     final public function __construct(
         string $message,
         public readonly int $status,
-        public readonly ?string $trace = null,
+        public readonly ?string $traceId = null,
         ?Throwable $previous = null,
     ) {
         parent::__construct($message, $status, $previous);
@@ -27,16 +27,16 @@ abstract class GotenbergFailure extends RuntimeException implements GotenbergExc
      * credentials or a URL its outbound filter blocks, `RouteUnavailable` for a route or an engine the image lacks,
      * `ServiceUnavailable` for a full queue or a timeout, worth retrying, and `ConversionFailed` for the rest.
      */
-    public static function fromStatus(int $status, string $message, ?string $trace = null): self
+    public static function fromStatus(int $status, string $message, ?string $traceId = null): self
     {
         $text = '' === trim($message) ? \sprintf('Gotenberg answered %d.', $status) : \sprintf('Gotenberg answered %d: %s', $status, trim($message));
 
         return match (true) {
-            401 === $status, 403 === $status => new AccessDenied($text, $status, $trace),
-            404 === $status => new RouteUnavailable($text, $status, $trace),
-            429 === $status, 503 === $status => new ServiceUnavailable($text, $status, $trace),
-            409 === $status, $status >= 500 => new ConversionFailed($text, $status, $trace),
-            default => new RequestRefused($text, $status, $trace),
+            401 === $status, 403 === $status => new AccessDenied($text, $status, $traceId),
+            404 === $status => new RouteUnavailable($text, $status, $traceId),
+            429 === $status, 503 === $status => new ServiceUnavailable($text, $status, $traceId),
+            409 === $status, $status >= 500 => new ConversionFailed($text, $status, $traceId),
+            default => new RequestRefused($text, $status, $traceId),
         };
     }
 

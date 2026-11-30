@@ -420,7 +420,7 @@ final class GotenbergTest extends TestCase
             self::assertSame($message, $gotenbergFailure->getMessage());
             self::assertSame($status, $gotenbergFailure->status);
             self::assertSame($status, $gotenbergFailure->getCode());
-            self::assertSame('trace-9', $gotenbergFailure->trace);
+            self::assertSame('trace-9', $gotenbergFailure->traceId);
             self::assertSame($retryable, $gotenbergFailure->isRetryable());
         }
     }
@@ -453,7 +453,7 @@ final class GotenbergTest extends TestCase
             $this->gotenberg->run(Files::of(InputFile::fromContents('a.pdf', 'A')), new Merge());
             self::fail('A failure was taken for a success.');
         } catch (RequestRefused $requestRefused) {
-            self::assertNull($requestRefused->trace);
+            self::assertNull($requestRefused->traceId);
         }
     }
 

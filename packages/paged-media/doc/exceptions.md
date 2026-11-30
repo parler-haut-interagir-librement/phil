@@ -28,7 +28,7 @@ A request refused before it is sent extends `InvalidArgumentException`:
 | `InvalidRequest` | No file, two different files of the same name, a file that cannot be read or written, a URL that is not absolute HTTP, a header value with a line break, conversion options that exclude each other |
 
 An answer that is not a success extends the abstract `GotenbergFailure`, a `RuntimeException` that keeps the HTTP
-`$status` (`0` when Gotenberg could not be reached), the request's `$trace`, and says by `isRetryable()` whether the
+`$status` (`0` when Gotenberg could not be reached), the request's `$traceId`, and says by `isRetryable()` whether the
 same request may succeed later:
 
 | Exception | Status | Retryable |
