@@ -82,7 +82,7 @@ return [
 PHP 8.5 ou plus récent ; `phil/commerce-bundle` 0.4 ; `phil/address`, `phil/ddd-bundle` et `phil/money` 0.1 ; Doctrine
 ORM 3.7 et DBAL 4.5 ; `psr/clock` 1.0 ; `symfony/uid`, `symfony/config` et `symfony/dependency-injection` 8.2 ou plus
 récent. Facultatifs : `symfony/console`, `symfony/scheduler` et `symfony/lock` pour la purge des adresses de livraison,
-et `phil/privacy-bundle` 0.3 pour leurs demandes d'accès et d'effacement.
+et `phil/privacy-bundle` 0.4 pour leurs demandes d'accès et d'effacement.
 
 ## Contribuer
 

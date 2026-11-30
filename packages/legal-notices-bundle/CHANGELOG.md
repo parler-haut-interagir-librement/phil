@@ -4,6 +4,17 @@ All notable changes to `phil/legal-notices-bundle` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+Development only.
+
+### Changed
+
+- The development requirements accept `phil/privacy-bundle` 0.4, the minor version of its main branch and no earlier
+  one, so that the package installs on its own beside that bundle.
+
 ## 0.1.1-alpha - 2026-11-25
 
 ### Changed

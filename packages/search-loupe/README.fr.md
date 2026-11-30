@@ -55,7 +55,7 @@ phil_search:
 ## Prérequis
 
 PHP 8.5 ou plus récent avec `pdo_sqlite` sur SQLite 3.35 ou plus récent et `mbstring` ; Loupe 1.1 ;
-`phil/search-bundle` 0.1 ou 0.2.
+`phil/search-bundle` 0.3.
 
 ## Licences
 

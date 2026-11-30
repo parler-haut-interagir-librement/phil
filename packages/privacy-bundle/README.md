@@ -147,7 +147,7 @@ for what the application decides.
 ## Quick start
 
 ```bash
-composer require phil/privacy-bundle:^0.1@dev
+composer require phil/privacy-bundle
 ```
 
 ```yaml

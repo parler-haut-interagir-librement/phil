@@ -12,8 +12,8 @@ Development only.
 
 ### Changed
 
-- The development requirements accept `phil/ux-kit` 0.6, the minor version of its main branch and no earlier one, so
-  that the package installs on its own beside that package.
+- The development requirements accept `phil/privacy-bundle` 0.4 and `phil/ux-kit` 0.6, the minor versions of their main
+  branches and no earlier one, so that the package installs on its own beside those packages.
 
 ## 0.1.0-alpha - 2026-11-24
 

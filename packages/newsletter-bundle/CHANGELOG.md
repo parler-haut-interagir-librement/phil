@@ -4,6 +4,17 @@ All notable changes to `phil/newsletter-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.2-alpha.
+
+Development only.
+
+### Changed
+
+- The development requirements accept `phil/privacy-bundle` 0.4 and `phil/standard-webhooks-bundle` 0.3, the minor
+  versions of their main branches and no earlier one, so that the package installs on its own beside those bundles.
+
 ## 0.4.1-alpha - 2026-11-25
 
 ### Security

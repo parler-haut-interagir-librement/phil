@@ -57,7 +57,7 @@
         "phil/money": "^0.1@dev",
         "phil/notifications-bundle": "^0.4@dev",
         "phil/organizations-bundle": "^0.3@dev",
-        "phil/privacy-bundle": "^0.3@dev",
+        "phil/privacy-bundle": "^0.4@dev",
         "phil/reporting-bundle": "^0.2@dev",
         "phil/safe-http": "^0.2@dev",
         "phil/slug": "^0.1@dev",
@@ -121,7 +121,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.4.x-dev"
+            "dev-main": "0.5.x-dev"
         }
     }
 }

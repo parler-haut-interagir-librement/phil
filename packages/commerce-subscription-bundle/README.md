@@ -77,7 +77,7 @@ return [
 PHP 8.5 or later; `phil/commerce-bundle` 0.4; `phil/address`, `phil/ddd-bundle` and `phil/money` 0.1; Doctrine ORM 3.7
 and DBAL 4.5; `psr/clock` 1.0; `symfony/uid`, `symfony/config` and `symfony/dependency-injection` 8.2 or later.
 Optional: `symfony/console`, `symfony/scheduler` and `symfony/lock` for the purge of the delivery addresses, and
-`phil/privacy-bundle` 0.3 for their access and erasure requests.
+`phil/privacy-bundle` 0.4 for their access and erasure requests.
 
 ## Contributing
 

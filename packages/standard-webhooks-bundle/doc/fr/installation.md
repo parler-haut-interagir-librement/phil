@@ -14,7 +14,7 @@
 | `symfony/webhook` | facultatif | Les livraisons de `webhook.transport` signées par le bundle, avec `webhook_transport: true` |
 
 ```bash
-composer require phil/standard-webhooks-bundle:^0.1@dev
+composer require phil/standard-webhooks-bundle
 ```
 
 ```php

@@ -43,9 +43,6 @@ s'utilisent dans n'importe quel code PHP, avec ou sans Symfony.
 composer require phil/privacy-bundle
 ```
 
-Le paquet déclare `"minimum-stability": "dev"` et un alias de branche `dev-main` → `0.1.x-dev` ; tant qu'aucune version
-étiquetée n'existe, demandez-le comme `phil/privacy-bundle:^0.1@dev`.
-
 ## Enregistrer le bundle
 
 Avec Symfony Flex, le bundle est enregistré tout seul. Sinon, ajoutez-le à `config/bundles.php` :

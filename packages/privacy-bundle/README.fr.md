@@ -154,7 +154,7 @@ l'application décide.
 ## Démarrage rapide
 
 ```bash
-composer require phil/privacy-bundle:^0.1@dev
+composer require phil/privacy-bundle
 ```
 
 ```yaml
