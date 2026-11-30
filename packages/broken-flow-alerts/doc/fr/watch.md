@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b1af0f910d464e337355cf15147ce66cc3bda313b82f61e8c5bbc8e2a5582154 -->
+<!-- phil-dev source-sha256=48fc6b9f34ab9d5b1c00a98a7cdae848257034870a029d9e0cead9b54e4454fb -->
 # La surveillance et ses alertes
 
 `BrokenFlowWatch::check()` applique la règle à chaque parcours qu'on lui donne et envoie les alertes des parcours dont
@@ -68,6 +68,20 @@ répété le même jour renvoie les mêmes alertes** : planifiez un passage par 
 ```php
 new NotifierAlertSender($notifier);                                   // to the channels that need no recipient
 new NotifierAlertSender($notifier, new Recipient('ops@example.com')); // to these recipients
+```
+
+Pour envoyer les alertes aux destinataires administrateurs de Notifier — `framework.notifier.admin_recipients` —, on
+donne à l'expéditeur les destinataires de `AdminRecipientsProviderInterface`, injecté par autowiring comme le
+notificateur :
+
+```php
+use Symfony\Component\Notifier\AdminRecipientsProviderInterface;
+use Symfony\Component\Notifier\NotifierInterface;
+
+public function __construct(NotifierInterface $notifier, AdminRecipientsProviderInterface $adminRecipients)
+{
+    $this->sender = new NotifierAlertSender($notifier, ...$adminRecipients->getAdminRecipients());
+}
 ```
 
 L'importance permet à la politique de canaux de l'application d'envoyer un parcours interrompu à un salon de clavardage

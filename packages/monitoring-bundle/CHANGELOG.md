@@ -8,7 +8,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.2-alpha.
 
-Development only.
+An alert without an admin recipient on the email or sms channel is logged. See
+[Heartbeats](doc/heartbeats.md#the-alerts).
+
+### Fixed
+
+- `DeadManSwitch` takes the admin recipients from the `AdminRecipientsProviderInterface` alias, injected apart from
+  the notifier, and logs a warning when an alert on the email or sms channel has no admin recipient: a notifier
+  decorated by a class that does not implement the interface sent the alerts to no one on the email channel, without
+  trace. The provider is dropped when the decorated service does not implement the interface.
 
 ### Changed
 
