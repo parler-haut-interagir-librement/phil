@@ -3,7 +3,7 @@
 `BlockMarkup` draws the blocks of a document and keeps each drawing with its block:
 
 ```json
-{"id": "f1", "type": "math", "data": {"latex": "x^2", "rendered": {"markup": "<math …>…</math>", "key": "v1.…"}}}
+{"id": "f1", "type": "math", "data": {"latex": "x^2", "rendered": {"markup": "<math …>…</math>", "key": "v2.…"}}}
 ```
 
 ```php

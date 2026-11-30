@@ -4,7 +4,7 @@
 `BlockMarkup` dessine les blocs d'un document et conserve chaque dessin avec son bloc :
 
 ```json
-{"id": "f1", "type": "math", "data": {"latex": "x^2", "rendered": {"markup": "<math …>…</math>", "key": "v1.…"}}}
+{"id": "f1", "type": "math", "data": {"latex": "x^2", "rendered": {"markup": "<math …>…</math>", "key": "v2.…"}}}
 ```
 
 ```php

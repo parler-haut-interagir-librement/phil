@@ -16,8 +16,9 @@ true as soon as there is one.
 ## Tokens
 
 A `SubmissionToken` holds the form's scope, the second it was issued and a 32-character hexadecimal nonce.
-`TokenCodec` writes it as `payload.signature`, both in URL-safe base64, signed with HMAC-SHA256 under a secret of at
-least 16 bytes, and reads it back in constant time: anything it cannot verify is `null`. `decode()` does not know
+`TokenCodec` writes it as `payload.signature`, both in URL-safe base64, signed with HMAC-SHA256 under a key that
+HKDF-SHA256 derives from a secret of at least 16 bytes with the label `TokenCodec::KEY_USAGE`, and reads it back in
+constant time: anything it cannot verify is `null`. `decode()` does not know
 which form is being submitted, so the caller compares `$token->scope` with the form's scope and raises
 `TokenForged` when they differ: a token issued for one form is not accepted for another.
 

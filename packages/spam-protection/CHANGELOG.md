@@ -6,6 +6,17 @@ All notable changes to `phil/spam-protection` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Security
+
+- `TokenCodec` signs under a key that HKDF-SHA256 derives from the secret with the label
+  `TokenCodec::KEY_USAGE` (`phil_spam_protection.submission_token`), no longer under the secret itself: a signature
+  made for another use of the application's secret never reads as a token. A token issued before the update is
+  refused, as a forged one is.
+
 ## 0.1.1-alpha - 2026-11-17
 
 Documentation only.

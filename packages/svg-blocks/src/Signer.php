@@ -9,32 +9,43 @@ use Phil\Ujo\Block;
 use SensitiveParameter;
 
 /**
- * The key of a stored drawing: an HMAC-SHA256, under the application's secret, of the block's type, its source and
- * the markup. A drawing whose key does not match was not written by this server for this source — forged by a
- * client, or left behind when the source changed — and is never written in a page.
+ * The key of a stored drawing: an HMAC-SHA256 of the block's type, its source and the markup, under a key that
+ * HKDF-SHA256 derives from the application's secret with the label `KEY_USAGE`. A drawing whose key does not match
+ * was not written by this server for this source — forged by a client, or left behind when the source changed — and
+ * is never written in a page.
  *
- * The key is `v1.` and the 43 characters of the HMAC in URL-safe Base64; the prefix lets a later version change the
- * construction and still read the drawings already kept. Comparisons take constant time.
+ * The key is `v2.` and the 43 characters of the HMAC in URL-safe Base64; the prefix names the construction. Comparisons
+ * take constant time.
  */
 final readonly class Signer
 {
-    private const string VERSION = 'v1.';
+    /**
+     * The label under which the key of the drawings is derived from the secret: a key made for another use of the
+     * same secret never matches.
+     */
+    public const string KEY_USAGE = 'phil_svg_blocks.drawing_key';
+
+    private const string VERSION = 'v2.';
+
+    private string $key;
 
     /**
      * @throws InvalidConfiguration when the secret is shorter than 32 bytes
      */
     public function __construct(
         #[SensitiveParameter]
-        private string $secret,
+        string $secret,
     ) {
         if (\strlen($secret) < 32) {
             throw InvalidConfiguration::of('secret of the drawing keys', 'at least 32 bytes long');
         }
+
+        $this->key = hash_hkdf('sha256', $secret, 32, self::KEY_USAGE);
     }
 
     public function sign(string $type, string $source, string $markup): string
     {
-        $mac = hash_hmac('sha256', $type."\0".$source."\0".$markup, $this->secret, true);
+        $mac = hash_hmac('sha256', $type."\0".$source."\0".$markup, $this->key, true);
 
         return self::VERSION.sodium_bin2base64($mac, \SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING);
     }
