@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5b9150b67754dd2e401ed317b5e67340143a65b40bc54967b4013eb8dd1555ad -->
+<!-- phil-dev source-sha256=a6eb19752d4e5db7ee5739d1e1aefe3f426ad92983842cf09a2474fb16435941 -->
 # Battements de cœur
 
 ## Déclarer les tâches
@@ -111,10 +111,22 @@ Chaque alerte est une `Notification` de Symfony Notifier, sur les canaux et avec
 >
 > It was expected to run again by 2026-11-09T04:00:00+00:00.
 
-Elle va aux destinataires administrateurs du notificateur — `framework.notifier.admin_recipients` —, et à la
-destination par défaut du canal pour un canal de clavardage. Elle nomme seulement la tâche et le moment où elle était
-attendue. Une alerte qui ne peut pas être envoyée est journalisée au niveau erreur, et la tâche reste non marquée : la
-ronde suivante réessaie. Sans Notifier, les tâches en retard sont marquées et rendues à la commande, qui les affiche.
+Elle va aux destinataires administrateurs — `framework.notifier.admin_recipients` —, et à la destination par défaut du
+canal pour un canal de clavardage. Elle nomme seulement la tâche et le moment où elle était attendue. Une alerte qui ne
+peut pas être envoyée est journalisée au niveau erreur, et la tâche reste non marquée : la ronde suivante réessaie.
+Sans Notifier, les tâches en retard sont marquées et rendues à la commande, qui les affiche.
+
+Les destinataires administrateurs viennent du service de l'alias `AdminRecipientsProviderInterface`, que Notifier fait
+pointer sur `notifier`. Une application qui décore `notifier` par une classe qui n'implémente pas l'interface laisse les
+alertes sans destinataire administrateur : les canaux « email » et « sms » n'atteignent alors personne, et chacune de ces
+alertes est journalisée comme avertissement, `The alert of the scheduled task {task} has no admin recipient: its email
+or sms channel reached no one.`, la tâche étant marquée quand même. Le décorateur implémente
+`AdminRecipientsProviderInterface`, ou l'application fait pointer l'alias sur un service qui l'implémente :
+
+```yaml
+services:
+    Symfony\Component\Notifier\AdminRecipientsProviderInterface: '@app.admin_recipients'
+```
 
 Les tâches en retard rendent aussi la vérification `heartbeats` dégradée, pour qu'un moniteur qui lit la vue détaillée
 les voie.

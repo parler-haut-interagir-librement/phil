@@ -24,6 +24,10 @@ use Throwable;
  * returned, for the caller to report. An alert that cannot be sent is logged, and the task left unmarked: the next
  * round tries again.
  *
+ * The alert goes to the admin recipients of `$adminRecipients`, or of the notifier when it provides them itself. An
+ * alert sent without an admin recipient on a channel that needs one, "email" or "sms", reaches no one there: it is
+ * logged as a warning, and the task is marked all the same.
+ *
  * Each task is alerted under a lock named after it, taken without waiting and held at most `$lockTtl` seconds: two
  * workers, or two servers sharing the lock store, never alert the same lateness twice. The round that finds the lock
  * taken skips the task; the one that holds it reads the alert mark again, then renews the lock and checks it is still
@@ -41,8 +45,14 @@ final readonly class DeadManSwitch
     public const string LOCK_PREFIX = 'phil_monitoring.heartbeat.';
 
     /**
-     * @param list<string> $channels the Notifier channels of the alert: "chat", "email", "chat/slack"…
-     * @param float        $lockTtl  the seconds a round holds the lock of a task at most
+     * The channels whose messages go to a recipient, and reach no one without.
+     */
+    private const array RECIPIENT_CHANNELS = ['email', 'sms'];
+
+    /**
+     * @param list<string>                      $channels        the Notifier channels of the alert: "chat", "email", "chat/slack"…
+     * @param float                             $lockTtl         the seconds a round holds the lock of a task at most
+     * @param ?AdminRecipientsProviderInterface $adminRecipients the provider of the recipients of the alert; the notifier when null and it provides them
      */
     public function __construct(
         private Heartbeats $heartbeats,
@@ -53,6 +63,7 @@ final readonly class DeadManSwitch
         private string $importance = Notification::IMPORTANCE_URGENT,
         private ?LoggerInterface $logger = null,
         private float $lockTtl = 30.0,
+        private ?AdminRecipientsProviderInterface $adminRecipients = null,
     ) {
     }
 
@@ -151,7 +162,20 @@ final readonly class DeadManSwitch
             ->content(\sprintf('It was expected to run again by %s.', $lateSince->format(DateTimeInterface::ATOM)))
             ->importance($this->importance);
 
-        $recipients = $this->notifier instanceof AdminRecipientsProviderInterface ? $this->notifier->getAdminRecipients() : [];
+        $recipients = $this->adminRecipients()?->getAdminRecipients() ?? [];
         $this->notifier->send($notification, ...$recipients);
+
+        if ([] === $recipients && array_any($this->channels, static fn (string $channel): bool => \in_array(explode('/', $channel)[0], self::RECIPIENT_CHANNELS, true))) {
+            $this->logger?->warning('The alert of the scheduled task {task} has no admin recipient: its email or sms channel reached no one.', ['task' => $task]);
+        }
+    }
+
+    private function adminRecipients(): ?AdminRecipientsProviderInterface
+    {
+        if ($this->adminRecipients instanceof AdminRecipientsProviderInterface) {
+            return $this->adminRecipients;
+        }
+
+        return $this->notifier instanceof AdminRecipientsProviderInterface ? $this->notifier : null;
     }
 }

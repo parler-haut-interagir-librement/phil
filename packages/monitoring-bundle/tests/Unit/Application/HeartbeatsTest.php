@@ -17,6 +17,7 @@ use Phil\MonitoringBundle\Tests\Unit\Support\ExpiringLockStore;
 use Phil\MonitoringBundle\Tests\Unit\Support\HookedHeartbeats;
 use Phil\MonitoringBundle\Tests\Unit\Support\InMemoryHeartbeats;
 use Phil\MonitoringBundle\Tests\Unit\Support\RecordingAdminNotifier;
+use Phil\MonitoringBundle\Tests\Unit\Support\RecordingLogger;
 use Phil\MonitoringBundle\Tests\Unit\Support\RecordingNotifier;
 use Phil\MonitoringBundle\Tests\Unit\Support\ScriptedLockStore;
 use Phil\MonitoringBundle\Tests\Unit\Support\SlowNotifier;
@@ -113,6 +114,77 @@ final class HeartbeatsTest extends TestCase
 
         self::assertSame([$admin], $notifier->sent[0][1]);
         self::assertSame(Notification::IMPORTANCE_URGENT, $notifier->sent[0][0]->getImportance());
+    }
+
+    public function testTheAlertGoesToTheRecipientsOfTheProvider(): void
+    {
+        $admin = new Recipient('ops@example.com');
+        $notifier = new RecordingNotifier();
+        $logger = new RecordingLogger();
+        $switch = new DeadManSwitch($this->heartbeats, $this->store, new LockFactory(new InMemoryStore()), $notifier, ['email'], logger: $logger, adminRecipients: new RecordingAdminNotifier([$admin]));
+        $this->heartbeats->beat('report');
+        $this->clock->modify('+2 minutes');
+
+        self::assertSame(['report'], $switch->watch());
+        self::assertSame([$admin], $notifier->sent[0][1]);
+        self::assertSame([], $logger->logs);
+    }
+
+    public function testTheProviderTakesPrecedenceOverTheNotifier(): void
+    {
+        $admin = new Recipient('ops@example.com');
+        $notifier = new RecordingAdminNotifier([new Recipient('other@example.com')]);
+        $switch = new DeadManSwitch($this->heartbeats, $this->store, new LockFactory(new InMemoryStore()), $notifier, ['email'], adminRecipients: new RecordingAdminNotifier([$admin]));
+        $this->heartbeats->beat('report');
+        $this->clock->modify('+2 minutes');
+
+        $switch->watch();
+
+        self::assertSame([$admin], $notifier->sent[0][1]);
+    }
+
+    public function testAnAlertWithoutAdminRecipientOnAChannelThatNeedsOneIsLogged(): void
+    {
+        foreach ([['email'], ['chat/slack', 'email/ses'], ['sms']] as $channels) {
+            foreach ([null, new RecordingAdminNotifier([])] as $provider) {
+                $store = new InMemoryHeartbeats();
+                $heartbeats = new Heartbeats([new ExpectedTask('report', 60, 30)], $store, $this->clock);
+                $notifier = new RecordingNotifier();
+                $logger = new RecordingLogger();
+                $switch = new DeadManSwitch($heartbeats, $store, new LockFactory(new InMemoryStore()), $notifier, $channels, logger: $logger, adminRecipients: $provider);
+                $heartbeats->beat('report');
+                $this->clock->modify('+2 minutes');
+
+                self::assertSame(['report'], $switch->watch(), implode(',', $channels));
+                self::assertSame(1, $notifier->count());
+                self::assertSame([], $notifier->sent[0][1]);
+                self::assertTrue($store->isAlerted('report'));
+                self::assertSame([['warning', 'The alert of the scheduled task {task} has no admin recipient: its email or sms channel reached no one.', ['task' => 'report']]], $logger->logs);
+            }
+        }
+    }
+
+    public function testAnAlertWithoutAdminRecipientOnChannelsThatNeedNoneIsNotLogged(): void
+    {
+        $notifier = new RecordingNotifier();
+        $logger = new RecordingLogger();
+        $switch = new DeadManSwitch($this->heartbeats, $this->store, new LockFactory(new InMemoryStore()), $notifier, ['chat/slack', 'chat/email', 'push', 'emails'], logger: $logger);
+        $this->heartbeats->beat('report');
+        $this->clock->modify('+2 minutes');
+
+        self::assertSame(['report'], $switch->watch());
+        self::assertSame(1, $notifier->count());
+        self::assertSame([], $logger->logs);
+    }
+
+    public function testAnAlertWithoutAdminRecipientIsMarkedWithoutALogger(): void
+    {
+        $switch = new DeadManSwitch($this->heartbeats, $this->store, new LockFactory(new InMemoryStore()), new RecordingNotifier(), ['email']);
+        $this->heartbeats->beat('report');
+        $this->clock->modify('+2 minutes');
+
+        self::assertSame(['report'], $switch->watch());
+        self::assertTrue($this->store->isAlerted('report'));
     }
 
     public function testWithoutANotifierTheLateTasksAreMarkedAndReturned(): void

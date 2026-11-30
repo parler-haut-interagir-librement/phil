@@ -39,6 +39,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Reference;
+use Symfony\Component\Notifier\AdminRecipientsProviderInterface;
 use Symfony\Component\Scheduler\Event\PostRunEvent;
 
 /**
@@ -141,6 +142,7 @@ final class MonitoringServices
                 $config['alerts']['importance'],
                 $logger,
                 (float) $config['lock']['ttl'],
+                new Reference(AdminRecipientsProviderInterface::class, ContainerInterface::NULL_ON_INVALID_REFERENCE),
             ]);
         $container->register(WatchHeartbeatsHandler::class, WatchHeartbeatsHandler::class)
             ->setArguments([new Reference(DeadManSwitch::class)])

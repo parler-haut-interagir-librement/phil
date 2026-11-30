@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Phil\MonitoringBundle;
 
 use Override;
+use Phil\MonitoringBundle\Infrastructure\DependencyInjection\AdminRecipientsPass;
 use Phil\MonitoringBundle\Infrastructure\DependencyInjection\MonitoringPass;
 use Phil\MonitoringBundle\Infrastructure\DependencyInjection\MonitoringServices;
 use Symfony\Component\Config\Definition\Builder\NodeBuilder;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
+use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -78,6 +80,7 @@ final class PhilMonitoringBundle extends AbstractBundle
     public function build(ContainerBuilder $container): void
     {
         $container->addCompilerPass(new MonitoringPass());
+        $container->addCompilerPass(new AdminRecipientsPass(), PassConfig::TYPE_BEFORE_REMOVING);
     }
 
     private function health(NodeBuilder $health): void

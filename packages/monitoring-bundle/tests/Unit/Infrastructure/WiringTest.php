@@ -27,6 +27,7 @@ use Phil\MonitoringBundle\Infrastructure\Console\HealthCommand;
 use Phil\MonitoringBundle\Infrastructure\Console\HeartbeatCommand;
 use Phil\MonitoringBundle\Infrastructure\Console\MaintenanceCommand;
 use Phil\MonitoringBundle\Infrastructure\Console\WatchCommand;
+use Phil\MonitoringBundle\Infrastructure\DependencyInjection\AdminRecipientsPass;
 use Phil\MonitoringBundle\Infrastructure\DependencyInjection\MonitoringPass;
 use Phil\MonitoringBundle\Infrastructure\DependencyInjection\MonitoringServices;
 use Phil\MonitoringBundle\Infrastructure\Http\HealthController;
@@ -38,23 +39,29 @@ use Phil\MonitoringBundle\Infrastructure\Store\CacheHeartbeatStore;
 use Phil\MonitoringBundle\Infrastructure\Store\CacheMaintenanceStore;
 use Phil\MonitoringBundle\Infrastructure\Store\FileMaintenanceStore;
 use Phil\MonitoringBundle\PhilMonitoringBundle;
+use Phil\MonitoringBundle\Tests\Unit\Support\RecordingAdminNotifier;
+use Phil\MonitoringBundle\Tests\Unit\Support\RecordingNotifier;
 use Phil\MonitoringBundle\Tests\Unit\Support\StubCheck;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\Argument\ServiceClosureArgument;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
+use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\DependencyInjection\ServiceLocator;
+use Symfony\Component\Notifier\AdminRecipientsProviderInterface;
+use Symfony\Component\Notifier\Notifier;
 use Symfony\Component\Scheduler\Event\PostRunEvent;
 
 #[CoversClass(PhilMonitoringBundle::class)]
 #[CoversClass(MonitoringServices::class)]
 #[CoversClass(MonitoringPass::class)]
+#[CoversClass(AdminRecipientsPass::class)]
 final class WiringTest extends TestCase
 {
     public function testTheExtensionAlias(): void
@@ -71,7 +78,7 @@ final class WiringTest extends TestCase
         self::assertEquals([new Reference('cache.app')], $container->getDefinition(CacheHeartbeatStore::class)->getArguments());
         self::assertSame(CacheHeartbeatStore::class, (string) $container->getAlias(HeartbeatStore::class));
         self::assertEquals([[], new Reference(HeartbeatStore::class), $clock], $container->getDefinition(Heartbeats::class)->getArguments());
-        self::assertEquals([new Reference(Heartbeats::class), new Reference(HeartbeatStore::class), new Reference('lock.factory'), new Reference('notifier', ContainerInterface::NULL_ON_INVALID_REFERENCE), ['chat'], 'urgent', $logger, 30.0], $container->getDefinition(DeadManSwitch::class)->getArguments());
+        self::assertEquals([new Reference(Heartbeats::class), new Reference(HeartbeatStore::class), new Reference('lock.factory'), new Reference('notifier', ContainerInterface::NULL_ON_INVALID_REFERENCE), ['chat'], 'urgent', $logger, 30.0, new Reference(AdminRecipientsProviderInterface::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(DeadManSwitch::class)->getArguments());
         self::assertEquals([new Reference(DeadManSwitch::class)], $container->getDefinition(WatchHeartbeatsHandler::class)->getArguments());
         self::assertSame([['handles' => WatchHeartbeats::class]], $container->getDefinition(WatchHeartbeatsHandler::class)->getTag('messenger.message_handler'));
         self::assertEquals([new Reference(Heartbeats::class), $logger], $container->getDefinition(HeartbeatOnScheduledRun::class)->getArguments());
@@ -306,6 +313,98 @@ final class WiringTest extends TestCase
 
         $passes = array_filter($container->getCompilerPassConfig()->getBeforeOptimizationPasses(), static fn (object $pass): bool => $pass instanceof MonitoringPass);
         self::assertCount(1, $passes);
+        $passes = array_filter($container->getCompilerPassConfig()->getBeforeRemovingPasses(), static fn (object $pass): bool => $pass instanceof AdminRecipientsPass);
+        self::assertCount(1, $passes);
+    }
+
+    public function testThePassKeepsANotifierThatProvidesTheAdminRecipients(): void
+    {
+        $container = $this->load([]);
+        $container->register('notifier', Notifier::class);
+        $container->setAlias(AdminRecipientsProviderInterface::class, 'notifier');
+
+        new AdminRecipientsPass()->process($container);
+
+        self::assertEquals(new Reference(AdminRecipientsProviderInterface::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), $container->getDefinition(DeadManSwitch::class)->getArgument(AdminRecipientsPass::ARGUMENT));
+    }
+
+    public function testThePassReadsTheClassFromAParameterOrTheId(): void
+    {
+        $container = $this->load([]);
+        $container->setParameter('app.notifier.class', RecordingAdminNotifier::class);
+        $container->register('notifier', '%app.notifier.class%');
+        $container->setAlias(AdminRecipientsProviderInterface::class, 'notifier');
+
+        new AdminRecipientsPass()->process($container);
+
+        self::assertNotNull($container->getDefinition(DeadManSwitch::class)->getArgument(AdminRecipientsPass::ARGUMENT));
+
+        $container = $this->load([]);
+        $container->register(RecordingAdminNotifier::class);
+        $container->setAlias(AdminRecipientsProviderInterface::class, RecordingAdminNotifier::class);
+
+        new AdminRecipientsPass()->process($container);
+
+        self::assertNotNull($container->getDefinition(DeadManSwitch::class)->getArgument(AdminRecipientsPass::ARGUMENT));
+    }
+
+    public function testThePassDropsAProviderThatDoesNotProvide(): void
+    {
+        $container = $this->load([]);
+        $container->register('notifier', RecordingNotifier::class);
+        $container->setAlias(AdminRecipientsProviderInterface::class, 'notifier');
+
+        new AdminRecipientsPass()->process($container);
+
+        self::assertNull($container->getDefinition(DeadManSwitch::class)->getArgument(AdminRecipientsPass::ARGUMENT));
+
+        $container = $this->load([]);
+        new AdminRecipientsPass()->process($container);
+
+        self::assertNull($container->getDefinition(DeadManSwitch::class)->getArgument(AdminRecipientsPass::ARGUMENT));
+    }
+
+    public function testThePassLeavesAContainerWithoutTheSwitchOrItsProviderAlone(): void
+    {
+        $container = new ContainerBuilder();
+        new AdminRecipientsPass()->process($container);
+        self::assertFalse($container->hasDefinition(DeadManSwitch::class));
+
+        $container->register(DeadManSwitch::class, DeadManSwitch::class)->setArguments([1, 2, 3, null, [], 'urgent', null, 30.0, null]);
+        new AdminRecipientsPass()->process($container);
+        self::assertNull($container->getDefinition(DeadManSwitch::class)->getArgument(AdminRecipientsPass::ARGUMENT));
+
+        $container->getDefinition(DeadManSwitch::class)->replaceArgument(AdminRecipientsPass::ARGUMENT, 'a provider that is no reference');
+        new AdminRecipientsPass()->process($container);
+        self::assertSame('a provider that is no reference', $container->getDefinition(DeadManSwitch::class)->getArgument(AdminRecipientsPass::ARGUMENT));
+
+        $container->register('app.switch', DeadManSwitch::class)->setArguments([1]);
+        $container->setAlias(DeadManSwitch::class, 'app.switch');
+        new AdminRecipientsPass()->process($container);
+        self::assertSame([1], $container->getDefinition('app.switch')->getArguments());
+    }
+
+    public function testADecoratedNotifierThatDoesNotProvideLeavesTheSwitchWithoutAProvider(): void
+    {
+        foreach ([RecordingNotifier::class => false, RecordingAdminNotifier::class => true] as $decorator => $kept) {
+            $container = new ContainerBuilder();
+            $container->register('notifier', Notifier::class)->setArguments([[]]);
+            $container->setAlias(AdminRecipientsProviderInterface::class, 'notifier');
+            $container->register('app.notifier', $decorator)->setDecoratedService('notifier')->setArguments([[]]);
+            $container->register(DeadManSwitch::class, DeadManSwitch::class)
+                ->setPublic(true)
+                ->setArguments([null, null, null, null, [], 'urgent', null, 30.0, new Reference(AdminRecipientsProviderInterface::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)]);
+            $container->addCompilerPass(new AdminRecipientsPass(), PassConfig::TYPE_BEFORE_REMOVING);
+            $container->compile(true);
+
+            $provider = $container->getDefinition(DeadManSwitch::class)->getArgument(AdminRecipientsPass::ARGUMENT);
+            $class = match (true) {
+                $provider instanceof Definition => $provider->getClass(),
+                $provider instanceof Reference => $container->findDefinition((string) $provider)->getClass(),
+                default => null,
+            };
+            self::assertSame($kept ? $decorator : null, $class, $decorator);
+        }
     }
 
     public function testThePassGivesTheQueuesTheirTransports(): void

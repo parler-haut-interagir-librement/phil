@@ -68,6 +68,19 @@ new NotifierAlertSender($notifier);                                   // to the 
 new NotifierAlertSender($notifier, new Recipient('ops@example.com')); // to these recipients
 ```
 
+To send the alerts to the admin recipients of Notifier — `framework.notifier.admin_recipients` —, give the sender the
+recipients of `AdminRecipientsProviderInterface`, autowired like the notifier:
+
+```php
+use Symfony\Component\Notifier\AdminRecipientsProviderInterface;
+use Symfony\Component\Notifier\NotifierInterface;
+
+public function __construct(NotifierInterface $notifier, AdminRecipientsProviderInterface $adminRecipients)
+{
+    $this->sender = new NotifierAlertSender($notifier, ...$adminRecipients->getAdminRecipients());
+}
+```
+
 The importance lets the application's channel policy send a broken flow to a chat room and a phone, and a recovery to a
 chat room only. The text is in English; an application that wants its own wording, or a translation, writes its own
 `AlertSender` ([extension-points.md](extension-points.md)).

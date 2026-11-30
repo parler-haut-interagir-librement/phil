@@ -105,9 +105,21 @@ Each alert is a `Notification` of Symfony Notifier, on the channels and with the
 >
 > It was expected to run again by 2026-11-09T04:00:00+00:00.
 
-It goes to the admin recipients of the notifier — `framework.notifier.admin_recipients` —, and to the channel's
-default destination for a chat channel. It names the task and the moment it was due only. An alert that cannot be sent is
-logged at the error level, and the task stays unmarked: the next round tries again. Without Notifier, the late tasks
-are marked and returned to the command, which prints them.
+It goes to the admin recipients — `framework.notifier.admin_recipients` —, and to the channel's default destination
+for a chat channel. It names the task and the moment it was due only. An alert that cannot be sent is logged at the
+error level, and the task stays unmarked: the next round tries again. Without Notifier, the late tasks are marked and
+returned to the command, which prints them.
+
+The admin recipients come from the service of the `AdminRecipientsProviderInterface` alias, which Notifier points at
+`notifier`. An application that decorates `notifier` with a class that does not implement the interface leaves the
+alerts without an admin recipient: the "email" and "sms" channels then reach no one, and each such alert is logged as a
+warning, `The alert of the scheduled task {task} has no admin recipient: its email or sms channel reached no one.`, the
+task being marked all the same. The decorator implements `AdminRecipientsProviderInterface`, or the application points
+the alias at a service that does:
+
+```yaml
+services:
+    Symfony\Component\Notifier\AdminRecipientsProviderInterface: '@app.admin_recipients'
+```
 
 The late tasks also make the `heartbeats` check degraded, so that a monitor reading the detailed view sees them.
