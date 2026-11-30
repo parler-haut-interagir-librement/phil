@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=03e0e15dfd546200f302a2a3184643fba93ad2906da776fc986ff37593a0ab56 -->
+<!-- phil-dev source-sha256=d60a1644b4e7a8c99ee8eb82e4c2ebcd0f134e7e62e2bad5f1f920cad40037ba -->
 # Envoi
 
 `WebhookSender::send()` fait une tentative d'une livraison : le corps, signé avec les clés de signature configurées à
@@ -72,10 +72,6 @@ direct ou mis en file comme un `SendWebhookMessage` pour Messenger. Avec `webhoo
 phil_standard_webhooks:
     signing_keys: ['%env(WEBHOOK_SIGNING_KEY)%']
     webhook_transport: true
-
-webhook:
-    # the event's name in the body, under "type", which the signature covers
-    signature_format: standard
 ```
 
 ```php
@@ -89,6 +85,23 @@ $event = new RemoteEvent('invoice.paid', 'msg_2Lh7Xk', ['timestamp' => $now->for
 
 $bus->dispatch(new SendWebhookMessage($subscriber, $event));   // or $transport->send($subscriber, $event)
 ```
+
+`webhook_transport: true` règle aussi le `signature_format` du composant (`webhook.signature_format`, ou
+`framework.webhook.signature_format`) à `standard` : le composant met alors le nom de l'événement dans le corps, sous
+le `type` qu'un récepteur exige et que la signature couvre, et n'envoie aucun en-tête `Webhook-Event`, qu'aucune
+signature ne couvrirait. Le réglage est ajouté en tête, de sorte que le `signature_format` de l'application l'emporte :
+
+| Le `signature_format` de l'application | Ce que reçoivent les récepteurs |
+|---|---|
+| Aucun | `standard` : la charge utile à la racine du corps, avec `type` |
+| `transitional` | Le même corps, et un en-tête `Webhook-Event` à côté |
+| `legacy` | Aucun `type` : un récepteur de ce bundle ne peut pas lire l'enveloppe ([Réception](receiving.md#dun-émetteur-symfony-82)) |
+
+La valeur est lue avant la fusion de la configuration : donnez `webhook_transport` en booléen, non en paramètre ni en
+variable d'environnement. Le signataire du bundle remplace la signature du composant par la sienne quel que soit le
+format, de sorte qu'un récepteur bâti sur l'analyseur de requêtes de Symfony vérifie ces livraisons à `standard` ou à
+`transitional`. Ne gardez un récepteur à `transitional` que le temps d'une migration : il accepte aussi la signature
+historique, qui ne porte aucun horodatage et peut être rejouée.
 
 Les services du composant sont décorés, non remplacés :
 

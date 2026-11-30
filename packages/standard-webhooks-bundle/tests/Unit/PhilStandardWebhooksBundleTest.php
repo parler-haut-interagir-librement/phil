@@ -32,6 +32,7 @@ use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\Webhook\Server\TransportInterface;
+use Symfony\Component\Webhook\WebhookBundle;
 
 #[CoversClass(PhilStandardWebhooksBundle::class)]
 final class PhilStandardWebhooksBundleTest extends TestCase
@@ -99,6 +100,37 @@ final class PhilStandardWebhooksBundleTest extends TestCase
         self::assertSame([], $with->getExtensionConfig('phil_standard_webhooks'));
     }
 
+    /**
+     * The Webhook component emits the Standard Webhooks format when the last `webhook_transport` given is `true`;
+     * prepended, the setting comes before the application's own.
+     */
+    public function testTheWebhookTransportPrependsTheStandardSignatureFormat(): void
+    {
+        $standard = [['signature_format' => 'standard']];
+
+        foreach ([
+            [[['webhook_transport' => true]], $standard],
+            [[['webhook_transport' => false], ['audience' => 'a'], ['webhook_transport' => true]], $standard],
+            [[['webhook_transport' => true], ['webhook_transport' => false]], []],
+            [[['webhook_transport' => true], ['audience' => 'a']], $standard],
+            [[['webhook_transport' => 'true']], []],
+            [[['audience' => 'a']], []],
+            [[], []],
+        ] as $i => [$configs, $expected]) {
+            $container = $this->prependWith($configs, [['signature_format' => 'legacy']]);
+            self::assertSame([...$expected, ['signature_format' => 'legacy']], $container->getExtensionConfig('webhook'), 'Case '.$i);
+        }
+
+        $extension = $this->extension();
+        self::assertInstanceOf(PrependExtensionInterface::class, $extension);
+        $withoutComponent = new ContainerBuilder();
+        $withoutComponent->registerExtension($extension);
+        $withoutComponent->loadFromExtension('phil_standard_webhooks', ['webhook_transport' => true]);
+
+        $extension->prepend($withoutComponent);
+        self::assertSame([], $withoutComponent->getExtensionConfig('webhook'));
+    }
+
     public function testARefusedConfiguration(): void
     {
         foreach ([[['audience' => ''], 'The audience is a name, or null to accept any'], [['tolerance' => 0], 'Should be greater than or equal to 1'], [['max_body_bytes' => 0], 'Should be greater than or equal to 1'], [['receiver' => ''], 'The receiver is a name of 1 to 64 letters'], [['receiver' => str_repeat('a', 65)], 'The receiver is a name of 1 to 64 letters'], [['receiver' => 'shop partner'], 'The receiver is a name of 1 to 64 letters'], [['receiver' => 12], 'The receiver is a name of 1 to 64 letters']] as [$config, $message]) {
@@ -157,6 +189,36 @@ final class PhilStandardWebhooksBundleTest extends TestCase
     {
         $container = new ContainerBuilder();
         $this->extension()->load($configs, $container);
+
+        return $container;
+    }
+
+    /**
+     * A container with the Webhook component, the bundle's `$configs` and the component's
+     * `$webhook` loaded, then the bundle's prepending.
+     *
+     * @param list<array<string, mixed>> $configs
+     * @param list<array<string, mixed>> $webhook
+     */
+    private function prependWith(array $configs, array $webhook): ContainerBuilder
+    {
+        $extension = $this->extension();
+        self::assertInstanceOf(PrependExtensionInterface::class, $extension);
+        $component = new WebhookBundle()->getContainerExtension();
+        self::assertNotNull($component);
+
+        $container = new ContainerBuilder();
+        $container->registerExtension($component);
+        $container->registerExtension($extension);
+        foreach ($configs as $config) {
+            $container->loadFromExtension('phil_standard_webhooks', $config);
+        }
+
+        foreach ($webhook as $config) {
+            $container->loadFromExtension('webhook', $config);
+        }
+
+        $extension->prepend($container);
 
         return $container;
     }

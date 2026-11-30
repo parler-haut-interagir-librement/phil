@@ -39,6 +39,11 @@ use Symfony\Component\Webhook\Server\TransportInterface;
  */
 final class PhilStandardWebhooksBundle extends AbstractBundle
 {
+    /**
+     * The configuration of symfony/webhook, also given under `framework.webhook`.
+     */
+    private const string WEBHOOK_EXTENSION = 'webhook';
+
     #[Override]
     protected string $extensionAlias = 'phil_standard_webhooks';
 
@@ -100,7 +105,7 @@ final class PhilStandardWebhooksBundle extends AbstractBundle
                     ->defaultFalse()
                 ->end()
                 ->booleanNode('webhook_transport')
-                    ->info('Whether the webhook.transport service of symfony/webhook signs per Standard Webhooks with signing_keys, and sends where WebhookSender sends, under the same allow_* options.')
+                    ->info("Whether the webhook.transport service of symfony/webhook signs per Standard Webhooks with signing_keys, and sends where WebhookSender sends, under the same allow_* options; true also sets the component's signature_format to standard, unless the application sets its own.")
                     ->defaultFalse()
                     ->validate()
                         ->ifTrue(static fn (mixed $enabled): bool => true === $enabled && !interface_exists(TransportInterface::class))
@@ -118,12 +123,20 @@ final class PhilStandardWebhooksBundle extends AbstractBundle
 
     /**
      * Without DoctrineBundle, the processed ids are kept elsewhere: the application's own repository.
+     *
+     * With `webhook_transport: true`, the Webhook component emits the Standard Webhooks format: the event's name in
+     * the body, under the `type` a receiver requires and the signature covers, rather than in a `Webhook-Event` header
+     * the signature does not cover. The setting is prepended, so that the application's own `signature_format` wins.
      */
     #[Override]
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
         if (!$builder->hasExtension('doctrine')) {
             $builder->prependExtensionConfig('phil_standard_webhooks', ['connection' => null]);
+        }
+
+        if ($builder->hasExtension(self::WEBHOOK_EXTENSION) && $this->signsWebhookTransport($builder)) {
+            $builder->prependExtensionConfig(self::WEBHOOK_EXTENSION, ['signature_format' => 'standard']);
         }
     }
 
@@ -179,6 +192,21 @@ final class PhilStandardWebhooksBundle extends AbstractBundle
                 ->args([$connection])
                 ->tag('doctrine.event_listener', ['event' => 'postGenerateSchema', 'connection' => $config['connection']]);
         }
+    }
+
+    /**
+     * Whether the last `webhook_transport` the application's configurations give is `true`, before they are merged.
+     */
+    private function signsWebhookTransport(ContainerBuilder $builder): bool
+    {
+        $enabled = false;
+        foreach ($builder->getExtensionConfig($this->extensionAlias) as $config) {
+            if (\is_array($config) && \array_key_exists('webhook_transport', $config)) {
+                $enabled = true === $config['webhook_transport'];
+            }
+        }
+
+        return $enabled;
     }
 
     /**

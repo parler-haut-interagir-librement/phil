@@ -28,7 +28,8 @@ phil_standard_webhooks:
     # Whether deliveries may go to localhost or under .localhost, with allow_private_networks. false when left out.
     allow_localhost: false
     # Whether the webhook.transport service of symfony/webhook signs per Standard Webhooks with signing_keys, and
-    # sends where WebhookSender sends, under the same allow_* options. false when left out.
+    # sends where WebhookSender sends, under the same allow_* options; true also sets the component's
+    # signature_format to standard, unless the application sets its own. false when left out.
     webhook_transport: false
 ```
 

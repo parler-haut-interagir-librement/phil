@@ -17,9 +17,12 @@ use Phil\StandardWebhooksBundle\Infrastructure\Webhook\StandardWebhooksRequestSi
 use Phil\StandardWebhooksBundle\PhilStandardWebhooksBundle;
 use Phil\StandardWebhooksBundle\Tests\Functional\App\TestKernel;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\HttpClient\HttpOptions;
 use Symfony\Component\HttpClient\NoPrivateNetworkHttpClient;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\RemoteEvent\RemoteEvent;
+use Symfony\Component\Webhook\Server\RequestConfiguratorInterface;
 use Symfony\Component\Webhook\Server\TransportInterface;
 use Symfony\Component\Webhook\Subscriber;
 
@@ -40,9 +43,15 @@ final class WebhookTransportTest extends FunctionalTestCase
      */
     private static array $configuration = ['webhook_transport' => true];
 
+    /**
+     * @var array<string, array<string, mixed>>
+     */
+    private static array $extensions = [];
+
     protected function setUp(): void
     {
         self::$configuration = ['webhook_transport' => true];
+        self::$extensions = [];
         parent::setUp();
         $entityManager = $this->service('doctrine.orm.entity_manager', EntityManagerInterface::class);
         foreach (new SchemaTool($entityManager)->getCreateSchemaSql([]) as $sql) {
@@ -59,6 +68,61 @@ final class WebhookTransportTest extends FunctionalTestCase
         self::assertSame(['msg_1'], $this->claimed());
         self::assertWebhookCount(1);
         self::assertWebhookSent(self::URL, 'invoice.paid', $payload);
+    }
+
+    /**
+     * The event's name is in the body, under the `type` the receiver requires and the signature covers, and in no
+     * header; the payload stays at the root of the body.
+     */
+    public function testTheComponentPutsTheEventNameInTheSignedBody(): void
+    {
+        [$headers, $body] = $this->configured();
+
+        self::assertArrayNotHasKey('Webhook-Event', $headers);
+        self::assertSame(['data' => ['id' => 'inv_1'], 'type' => 'invoice.paid'], $body);
+    }
+
+    /**
+     * @return iterable<string, array{array<string, array<string, mixed>>, bool, bool}>
+     */
+    public static function applicationSignatureFormats(): iterable
+    {
+        yield 'legacy, under framework.webhook' => [['framework' => ['webhook' => ['signature_format' => 'legacy']]], true, false];
+        yield 'transitional, under webhook' => [['webhook' => ['signature_format' => 'transitional']], true, true];
+        yield 'standard, under webhook' => [['webhook' => ['signature_format' => 'standard']], false, true];
+    }
+
+    /**
+     * @param array<string, array<string, mixed>> $extensions
+     */
+    #[DataProvider('applicationSignatureFormats')]
+    public function testTheApplicationsSignatureFormatWins(array $extensions, bool $eventHeader, bool $type): void
+    {
+        self::ensureKernelShutdown();
+        self::$extensions = $extensions;
+        self::bootKernel();
+
+        [$headers, $body] = $this->configured();
+
+        self::assertSame($eventHeader, \array_key_exists('Webhook-Event', $headers));
+        self::assertSame($type, \array_key_exists('type', $body));
+    }
+
+    /**
+     * At the legacy format the application chose, the body has no `type`: the receiver refuses the delivery.
+     */
+    public function testAtTheLegacyFormatTheReceiverRefusesTheDelivery(): void
+    {
+        self::ensureKernelShutdown();
+        self::$extensions = ['framework' => ['webhook' => ['signature_format' => 'legacy']]];
+        self::bootKernel();
+
+        try {
+            $this->transport()->send(new Subscriber(self::URL, StandardWebhooksRequestSigner::SUBSCRIBER_SECRET), new RemoteEvent('invoice.paid', 'msg_1', ['data' => ['id' => 'inv_1'], 'audience' => TestKernel::AUDIENCE]));
+            self::fail('A delivery without a type was acknowledged.');
+        } catch (DeliveryFailed $deliveryFailed) {
+            self::assertSame(400, $deliveryFailed->status);
+        }
     }
 
     /**
@@ -120,6 +184,7 @@ final class WebhookTransportTest extends FunctionalTestCase
         self::assertFalse(self::getContainer()->has(GuardedWebhookTransport::class));
         self::assertFalse(self::getContainer()->has(StandardWebhooksRequestSigner::class));
         self::assertNotInstanceOf(StandardWebhooksRequestSigner::class, self::getContainer()->get('webhook.signer'));
+        self::assertArrayHasKey('Webhook-Event', $this->configured()[0], "The component's own format is left as it is.");
     }
 
     /**
@@ -128,7 +193,29 @@ final class WebhookTransportTest extends FunctionalTestCase
     #[Override]
     protected static function createKernel(array $options = []): KernelInterface
     {
-        return new TestKernel('test', true, self::$configuration);
+        return new TestKernel('test', true, self::$configuration, self::$extensions);
+    }
+
+    /**
+     * The headers and the decoded body the component's own configurators give a delivery of `invoice.paid`.
+     *
+     * @return array{array<array-key, mixed>, array<array-key, mixed>}
+     */
+    private function configured(): array
+    {
+        $event = new RemoteEvent('invoice.paid', 'msg_1', ['data' => ['id' => 'inv_1']]);
+        $options = new HttpOptions();
+        foreach (['webhook.headers_configurator', 'webhook.body_configurator.json'] as $id) {
+            $this->service($id, RequestConfiguratorInterface::class)->configure($event, StandardWebhooksRequestSigner::SUBSCRIBER_SECRET, $options);
+        }
+
+        $request = $options->toArray();
+        $headers = $request['headers'] ?? [];
+        $body = json_decode(\is_string($request['body'] ?? null) ? $request['body'] : 'null', true, 8, \JSON_THROW_ON_ERROR);
+        self::assertIsArray($headers);
+        self::assertIsArray($body);
+
+        return [$headers, $body];
     }
 
     private function transport(): TransportInterface
