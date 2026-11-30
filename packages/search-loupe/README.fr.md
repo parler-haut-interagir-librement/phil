@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=68ab48ca3766993446b2ade0a5dfc71fac32418d0af5bd526e909265595991f7 -->
+<!-- phil-dev source-sha256=3e7de5da2c58c4d8871bd894a190a72deefec61b91617c4e05972fbfe50b920d -->
 # phil/search-loupe
 
 **Une recherche tolérante aux fautes de frappe dans des fichiers SQLite pour phil/search-bundle, sans serveur à

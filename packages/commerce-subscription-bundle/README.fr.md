@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3f312b3678c877ca5b37a8dcc15a3aa70efbf1ca00bf1159731ece8b86b0e443 -->
+<!-- phil-dev source-sha256=acc0df14ec8859eeccd74b54efe986415708817fcb327c135e594cb603c235d6 -->
 # phil/commerce-subscription-bundle
 
 **Des offres récurrentes en paliers, avec essais, renouvellement, relances, calcul au prorata, cadeaux et les
