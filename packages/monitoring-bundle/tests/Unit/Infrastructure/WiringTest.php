@@ -374,6 +374,10 @@ final class WiringTest extends TestCase
         new AdminRecipientsPass()->process($container);
         self::assertNull($container->getDefinition(DeadManSwitch::class)->getArgument(AdminRecipientsPass::ARGUMENT));
 
+        $container->getDefinition(DeadManSwitch::class)->replaceArgument(AdminRecipientsPass::ARGUMENT, 'a provider that is no reference');
+        new AdminRecipientsPass()->process($container);
+        self::assertSame('a provider that is no reference', $container->getDefinition(DeadManSwitch::class)->getArgument(AdminRecipientsPass::ARGUMENT));
+
         $container->register('app.switch', DeadManSwitch::class)->setArguments([1]);
         $container->setAlias(DeadManSwitch::class, 'app.switch');
         new AdminRecipientsPass()->process($container);

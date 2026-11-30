@@ -165,7 +165,7 @@ final readonly class DeadManSwitch
         $recipients = $this->adminRecipients()?->getAdminRecipients() ?? [];
         $this->notifier->send($notification, ...$recipients);
 
-        if ([] === $recipients && array_any($this->channels, static fn (string $channel): bool => \in_array(explode('/', $channel, 2)[0], self::RECIPIENT_CHANNELS, true))) {
+        if ([] === $recipients && array_any($this->channels, static fn (string $channel): bool => \in_array(explode('/', $channel)[0], self::RECIPIENT_CHANNELS, true))) {
             $this->logger?->warning('The alert of the scheduled task {task} has no admin recipient: its email or sms channel reached no one.', ['task' => $task]);
         }
     }
