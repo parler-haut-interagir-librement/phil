@@ -9,7 +9,7 @@
 | `Forwarder`, `SyndicatedSellables` | Grouping by supplier, the ledger, idempotence, refusals; resolution and availability |
 | `Inbox`, `PartnerKey` | Verification by the partner's own key, audience, staleness, deduplication, each message type and its refusals |
 | `ShipmentTracking`, `PartnerReturns`, `PartnerShipment`, `PartnerReturn`, `MessageData` | A supplier and a reseller, each with its own store, trading a parcel and a return through signed messages: each sent once, bounds against the ledger on both sides, a return received once and never beyond what was announced, credits equal on both sides and a differing one refused, the balances after the credit |
-| `SyndicationWebhookController`, `HttpClientTransport`, `DeliverMessagesCommand` | The answers, the HTTP request, the command's limit |
+| `SyndicationWebhookController`, `HttpClientTransport`, `DeliverMessagesCommand` | The answers, the HTTP request, the private networks and the redirects refused, the command's limit |
 | Mapping | Every column of the nine tables |
 | `DoctrineSyndicationRepository`, `FedSkuIndex` | On SQLite in memory: the resellers fed a SKU through the index as lists change, the latest prices and the prices in effect read for many resellers or SKUs at once |
 | `PhilCommerceSyndicationBundle` | The configuration and its bounds, the services with DoctrineBundle, nothing without, the mapping, the refusal without the core |

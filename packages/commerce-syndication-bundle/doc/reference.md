@@ -39,7 +39,7 @@ Every public type of the module.
 | `Infrastructure\Doctrine\DoctrineSyndicationRepository` | `final readonly class` | Every repository on the entity manager |
 | `Infrastructure\Doctrine\FedSkuIndex` | `final readonly class`, Doctrine `onFlush` listener | Keeps the `FedSku` rows in step with each partner's list of SKUs |
 | `Infrastructure\Http\SyndicationWebhookController` | `final readonly class` | Where partners post |
-| `Infrastructure\Http\HttpClientTransport` | `final readonly class` | The transport over Symfony's HTTP client |
+| `Infrastructure\Http\HttpClientTransport` | `final readonly class` | The transport over Symfony's HTTP client, through `phil/safe-http`: public https hosts only, no redirect; `limits()` gives the limits of a delivery |
 | `Infrastructure\Console\DeliverMessagesCommand` | `final class` | `phil:commerce-syndication:deliver` |
 | `Infrastructure\Console\PurgeMessagesCommand` | `final class` | `phil:commerce-syndication:purge` |
 

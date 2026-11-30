@@ -26,14 +26,16 @@ use Phil\CommerceSyndicationBundle\Infrastructure\Doctrine\DoctrineSyndicationRe
 use Phil\CommerceSyndicationBundle\Infrastructure\Doctrine\FedSkuIndex;
 use Phil\CommerceSyndicationBundle\Infrastructure\Http\HttpClientTransport;
 use Phil\CommerceSyndicationBundle\Infrastructure\Http\SyndicationWebhookController;
+use Phil\SafeHttp\Limits;
+use Phil\SafeHttp\SafeHttpClient;
 use ReflectionClass;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
-use Symfony\Contracts\HttpClient\HttpClientInterface;
 
+use function Symfony\Component\DependencyInjection\Loader\Configurator\inline_service;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_iterator;
 
@@ -158,11 +160,13 @@ final class PhilCommerceSyndicationBundle extends AbstractBundle
 
         $services->set(SyndicationWebhookController::class)->autowire()->public()->tag('controller.service_arguments');
 
-        // The transport over Symfony's HTTP client when it is installed; an application without it declares its own.
-        if (interface_exists(HttpClientInterface::class)) {
-            $services->set(HttpClientTransport::class)->autowire();
-            $services->alias(MessageTransport::class, HttpClientTransport::class);
-        }
+        // The transport through phil/safe-http: its own client, which refuses the private networks and follows no
+        // redirect, reset between the messages of a worker. An application aliases the port to its own transport.
+        $services->set('phil_commerce_syndication.http_client', SafeHttpClient::class)
+            ->args([null, inline_service(Limits::class)->factory([HttpClientTransport::class, 'limits'])])
+            ->tag('kernel.reset', ['method' => 'reset']);
+        $services->set(HttpClientTransport::class)->args([service('phil_commerce_syndication.http_client')]);
+        $services->alias(MessageTransport::class, HttpClientTransport::class);
 
         if (class_exists(Command::class)) {
             $services->set(DeliverMessagesCommand::class)->autowire()->tag('console.command');

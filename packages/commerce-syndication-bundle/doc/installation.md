@@ -16,13 +16,15 @@
 | `symfony/http-foundation` | ^8.2 | The controller partners post to |
 | `symfony/uid` | ^8.2 | Message and ledger identifiers |
 | `symfony/dependency-injection`, `symfony/config` | ^8.2 | The bundle class and its configuration tree |
-| `symfony/http-client` | suggested | `HttpClientTransport`, which delivers the messages |
+| `phil/url` | ^0.1@dev | Reading a partner's endpoint: an https address of a public host name |
+| `phil/safe-http` | ^0.2.1@dev | `HttpClientTransport`, which delivers the messages over Symfony's HTTP client and refuses the private networks |
+| `symfony/service-contracts` | ^3.8 | The reset of the transport's client between the messages of a worker |
 | `symfony/console` | suggested | The `phil:commerce-syndication:deliver` command |
 
 ## Installing
 
 ```sh
-composer require phil/commerce-bundle phil/commerce-syndication-bundle symfony/http-client
+composer require phil/commerce-bundle phil/commerce-syndication-bundle
 ```
 
 ## Registering

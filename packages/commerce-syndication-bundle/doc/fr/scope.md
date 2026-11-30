@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bb4272955552d48e8f0d3adedd9e13d3f0c6f8d74b408b1e24ff622a08650ea7 -->
+<!-- phil-dev source-sha256=7aa49035bd89bbcafabdd2e6f29c9ec1e325f8aa89949e034acff40bfe1597f1 -->
 <!-- phil-dev source-sha256=0 -->
 # Portée
 
@@ -25,7 +25,8 @@ La syndication de catalogue entre des applications distinctes du noyau du commer
 
 ## Ses propres ports
 
-- `MessageTransport` : transporte un message signé ; `HttpClientTransport` par le client HTTP de Symfony.
+- `MessageTransport` : transporte un message signé ; `HttpClientTransport` par le client HTTP de Symfony, à travers
+  `phil/safe-http`, qui refuse les réseaux privés.
 - `ForwardedOrderHandler` : ce que fait le fournisseur d'une commande qu'un revendeur lui a transmise.
 - `PartnerShipmentHandler` : ce que fait le revendeur une fois que son fournisseur a expédié un colis.
 - `PartnerReturnHandler` : ce que fait chaque côté quand un retour est demandé et reçu.

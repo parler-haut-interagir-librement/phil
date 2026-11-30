@@ -52,7 +52,7 @@ final class MappingTest extends TestCase
             'publicKey' => ['public_key', 'string', 64, false, null],
         ]], $this->table(Partner::class));
 
-        $partner = Partner::of(str_repeat('p', 63), str_repeat('n', 255), Partners::supplier()->role, 'https://'.str_repeat('a', 2040), Partners::supplierKey()->publicKey()->toString());
+        $partner = Partner::of(str_repeat('p', 63), str_repeat('n', 255), Partners::supplier()->role, 'https://shop.example/'.str_repeat('a', 2027), Partners::supplierKey()->publicKey()->toString());
         self::assertSame($this->metadata(Partner::class)->fieldMappings['code']->length, \strlen($partner->code));
         self::assertSame($this->metadata(Partner::class)->fieldMappings['name']->length, \strlen($partner->name));
         self::assertSame($this->metadata(Partner::class)->fieldMappings['endpoint']->length, \strlen($partner->endpoint()));

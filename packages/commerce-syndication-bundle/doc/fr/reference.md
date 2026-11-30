@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dc0036c1f9c786b03081fb8b36c3dbc7395942485d7d7bbb9e09e8cdfd2a8057 -->
+<!-- phil-dev source-sha256=226c93cc67664d390f41558e9228ac291d89e452f2f349d328fe8aae5583159e -->
 <!-- phil-dev source-sha256=0 -->
 # Référence
 
@@ -41,7 +41,7 @@ Chaque type public du module.
 | `Infrastructure\Doctrine\DoctrineSyndicationRepository` | `final readonly class` | Chaque dépôt sur le gestionnaire d'entités |
 | `Infrastructure\Doctrine\FedSkuIndex` | `final readonly class`, écouteur Doctrine `onFlush` | Garde les rangées `FedSku` au diapason de la liste d'UGS de chaque partenaire |
 | `Infrastructure\Http\SyndicationWebhookController` | `final readonly class` | L'endroit où publient les partenaires |
-| `Infrastructure\Http\HttpClientTransport` | `final readonly class` | Le transport par le client HTTP de Symfony |
+| `Infrastructure\Http\HttpClientTransport` | `final readonly class` | Le transport par le client HTTP de Symfony, à travers `phil/safe-http` : hôtes https publics seulement, aucune redirection ; `limits()` donne les limites d'une livraison |
 | `Infrastructure\Console\DeliverMessagesCommand` | `final class` | `phil:commerce-syndication:deliver` |
 | `Infrastructure\Console\PurgeMessagesCommand` | `final class` | `phil:commerce-syndication:purge` |
 

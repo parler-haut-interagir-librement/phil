@@ -8,7 +8,9 @@ a supplier to some partners and a reseller of others.
 
 A partner is another application: its code — the `identity` it configured, which messages sent to it are addressed
 to —, a name, its role, the https endpoint it receives messages at, and the `whpk_` public key its messages are
-verified with.
+verified with. The endpoint is read by `phil/url` and kept in its canonical form: an https address of a public host
+name, never an IP address, `localhost`, a single name, nor a user name or password. A host whose name resolves to a
+loopback, private, link-local or reserved address is refused by the transport, at each delivery.
 
 ```php
 $partners->register('tea-house', 'The tea house', PartnerRole::Supplier, 'https://tea.example/syndication/shop', 'whpk_…');

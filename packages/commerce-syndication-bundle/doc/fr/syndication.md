@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=05124b4491326d8db0e230dfce1651d7f1bfa16e5b2bdf6722cc959b96a2484d -->
+<!-- phil-dev source-sha256=d5de62f9d6bd8b658b765bb8bdf8447f12a977a8396dfb7bbe65100b2d1fcff5 -->
 <!-- phil-dev source-sha256=0 -->
 # Syndication
 
@@ -10,7 +10,10 @@ Une application peut être les deux, le fournisseur de certains partenaires et l
 
 Un partenaire est une autre application : son code — l'`identity` qu'elle a configurée, à laquelle sont adressés les
 messages qui lui sont envoyés —, un nom, son rôle, le point de terminaison https où elle reçoit les messages, et la clé
-publique `whpk_` avec laquelle ses messages sont vérifiés.
+publique `whpk_` avec laquelle ses messages sont vérifiés. Le point de terminaison est lu par `phil/url` et gardé sous
+sa forme canonique : une adresse https d'un nom d'hôte public, jamais une adresse IP, `localhost`, un nom seul, ni un
+nom d'utilisateur ou un mot de passe. Un hôte dont le nom se résout en une adresse de bouclage, privée, de lien local
+ou réservée est refusé par le transport, à chaque livraison.
 
 ```php
 $partners->register('tea-house', 'The tea house', PartnerRole::Supplier, 'https://tea.example/syndication/shop', 'whpk_…');
