@@ -13,18 +13,18 @@ use Doctrine\Persistence\ObjectManager;
 final class Registry extends AbstractManagerRegistry
 {
     /**
-     * @param non-empty-array<string, ObjectManager> $managers
+     * @param non-empty-array<string, ObjectManager> $objectManagers
      */
     public function __construct(
-        private readonly array $managers,
+        private readonly array $objectManagers,
     ) {
-        $names = array_combine(array_keys($managers), array_keys($managers));
-        parent::__construct('test', [], $names, '', array_key_first($managers));
+        $names = array_combine(array_keys($objectManagers), array_keys($objectManagers));
+        parent::__construct('test', [], $names, '', array_key_first($objectManagers));
     }
 
     protected function getService(string $name): ObjectManager
     {
-        return $this->managers[$name];
+        return $this->objectManagers[$name];
     }
 
     protected function resetService(string $name): void

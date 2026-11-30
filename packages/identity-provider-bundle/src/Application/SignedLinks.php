@@ -131,11 +131,13 @@ final readonly class SignedLinks
      */
     private function tokenId(string $token): string
     {
-        return hash_hmac('sha256', $token, hash_hmac('sha256', 'phil_identity_provider.link_token', $this->secret));
+        // The inner HMAC derives the key of this use from the secret under a label of its own.
+        return hash_hmac('sha256', $token, hash_hmac('sha256', 'phil_identity_provider.link_token', $this->secret)); // @phpstan-ignore phil.hmacSecretKey (labelled derivation; the stored tokens are kept under it)
     }
 
     private function hasher(string $purpose): SignatureHasher
     {
-        return new SignatureHasher(PropertyAccess::createPropertyAccessor(), self::PROPERTIES[$purpose] ?? self::PROPERTIES[self::VERIFY], hash_hmac('sha256', 'phil_identity_provider.'.$purpose, $this->secret));
+        // The key of each purpose is derived from the secret under a label of its own.
+        return new SignatureHasher(PropertyAccess::createPropertyAccessor(), self::PROPERTIES[$purpose] ?? self::PROPERTIES[self::VERIFY], hash_hmac('sha256', 'phil_identity_provider.'.$purpose, $this->secret)); // @phpstan-ignore phil.hmacSecretKey (labelled derivation, one key per purpose)
     }
 }

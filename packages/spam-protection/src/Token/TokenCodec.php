@@ -10,21 +10,31 @@ use SodiumException;
 
 /**
  * Writes a token as `payload.signature` — both in URL-safe Base64, the signature an HMAC-SHA256 of the payload
- * under the application's secret — and reads it back. A token read back is one this server issued: a changed
- * scope, date or nonce no longer matches its signature.
+ * under a key derived from the application's secret — and reads it back. A token read back is one this server issued:
+ * a changed scope, date or nonce no longer matches its signature.
  */
 final readonly class TokenCodec
 {
+    /**
+     * The label under which the key of the signatures is derived from the secret with HKDF-SHA256: a signature made
+     * for another use of the same secret never matches.
+     */
+    public const string KEY_USAGE = 'phil_spam_protection.submission_token';
+
+    private string $key;
+
     /**
      * @throws InvalidArgumentException when the secret is shorter than 16 bytes
      */
     public function __construct(
         #[SensitiveParameter]
-        private string $secret,
+        string $secret,
     ) {
         if (\strlen($secret) < 16) {
             throw new InvalidArgumentException('The secret that signs the tokens is at least 16 bytes.');
         }
+
+        $this->key = hash_hkdf('sha256', $secret, 32, self::KEY_USAGE);
     }
 
     public function encode(SubmissionToken $token): string
@@ -67,7 +77,7 @@ final readonly class TokenCodec
 
     private function sign(string $payload): string
     {
-        return hash_hmac('sha256', $payload, $this->secret, true);
+        return hash_hmac('sha256', $payload, $this->key, true);
     }
 
     private function base64(string $bytes): string

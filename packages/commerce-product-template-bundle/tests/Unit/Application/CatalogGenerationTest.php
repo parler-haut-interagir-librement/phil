@@ -36,7 +36,7 @@ final class CatalogGenerationTest extends TestCase
 
     private InMemoryDesigns $designs;
 
-    private InMemoryGroups $groups;
+    private InMemoryGroups $productGroups;
 
     private InMemoryProducts $products;
 
@@ -47,9 +47,9 @@ final class CatalogGenerationTest extends TestCase
     {
         $this->templates = new InMemoryTemplates(Shirts::productTemplate());
         $this->designs = new InMemoryDesigns(Shirts::productDesign());
-        $this->groups = new InMemoryGroups();
+        $this->productGroups = new InMemoryGroups();
         $this->products = new InMemoryProducts();
-        $this->generation = new CatalogGeneration($this->templates, $this->designs, $this->groups, $this->products, new VariantPlanner(), 'en');
+        $this->generation = new CatalogGeneration($this->templates, $this->designs, $this->productGroups, $this->products, new VariantPlanner(), 'en');
     }
 
     public function testAGenerationCreatesEveryPlannedProductInTheCatalogue(): void
@@ -71,14 +71,14 @@ final class CatalogGenerationTest extends TestCase
         self::assertTrue($product->isActive());
         self::assertSame([], $this->product('NAQ001EOMBK')->channels());
 
-        $group = $this->groups->find('NAQ001:unisex');
+        $group = $this->productGroups->find('NAQ001:unisex');
         self::assertInstanceOf(ProductGroup::class, $group);
         self::assertSame(['NAQ001', 'unisex', true], [$group->design, $group->template, $group->isActive()]);
 
-        $member = $this->groups->findMember('NAQ001FC2XBK');
+        $member = $this->productGroups->findMember('NAQ001FC2XBK');
         self::assertInstanceOf(GroupMember::class, $member);
         self::assertSame(['NAQ001:unisex', ['version' => 'C', 'size' => '2X', 'colour' => 'BK'], 'F', true], [$member->groupId, $member->values(), $member->language(), $member->isActive()]);
-        self::assertCount(12, $this->groups->membersOf('NAQ001:unisex'));
+        self::assertCount(12, $this->productGroups->membersOf('NAQ001:unisex'));
     }
 
     public function testAGenerationRunAgainChangesNothing(): void
@@ -139,7 +139,7 @@ final class CatalogGenerationTest extends TestCase
         self::assertCount(6, $report->unchanged);
         self::assertCount(12, $this->products->products);
         self::assertFalse($this->product('NAQ001EOMBK')->isActive());
-        self::assertFalse($this->groups->findMember('NAQ001EOMBK')?->isActive());
+        self::assertFalse($this->productGroups->findMember('NAQ001EOMBK')?->isActive());
 
         self::assertSame([], $this->generation->generate('NAQ001', 'unisex')->withdrawn);
 
@@ -148,13 +148,13 @@ final class CatalogGenerationTest extends TestCase
 
         self::assertSame(['NAQ001EOMBK', 'NAQ001EOMPK', 'NAQ001EO2XBK', 'NAQ001ECMBK', 'NAQ001ECMPK', 'NAQ001EC2XBK'], $restored->restored);
         self::assertTrue($this->product('NAQ001EOMBK')->isActive());
-        self::assertTrue($this->groups->findMember('NAQ001EOMBK')?->isActive());
+        self::assertTrue($this->productGroups->findMember('NAQ001EOMBK')?->isActive());
     }
 
     public function testAMemberPlacedAgainTakesItsNewValues(): void
     {
         $this->generation->generate('NAQ001', 'unisex');
-        $member = $this->groups->findMember('NAQ001FOMBK');
+        $member = $this->productGroups->findMember('NAQ001FOMBK');
         self::assertNotNull($member);
         $member->place(['version' => 'X'], null);
 
@@ -167,25 +167,25 @@ final class CatalogGenerationTest extends TestCase
     public function testAWithdrawnGroupWithdrawsItsProductsAndComesBackWhenGeneratedAgain(): void
     {
         $this->generation->generate('NAQ001', 'unisex');
-        $this->groups->findMember('NAQ001FOMBK')?->withdraw();
+        $this->productGroups->findMember('NAQ001FOMBK')?->withdraw();
 
         $report = $this->generation->withdraw('NAQ001', 'unisex');
 
         self::assertCount(11, $report->withdrawn);
         self::assertNotContains('NAQ001FOMBK', $report->withdrawn);
-        self::assertFalse($this->groups->find('NAQ001:unisex')?->isActive());
+        self::assertFalse($this->productGroups->find('NAQ001:unisex')?->isActive());
         self::assertFalse($this->product('NAQ001FOMPK')->isActive());
 
         $this->generation->generate('NAQ001', 'unisex');
 
-        self::assertTrue($this->groups->find('NAQ001:unisex')?->isActive());
+        self::assertTrue($this->productGroups->find('NAQ001:unisex')?->isActive());
         self::assertTrue($this->product('NAQ001FOMPK')->isActive());
     }
 
     public function testAWithdrawnMemberWhoseProductIsGoneIsStillWithdrawn(): void
     {
-        $this->groups->add(ProductGroup::of('NAQ001', 'unisex'));
-        $this->groups->addMember(GroupMember::of('ORPHAN', 'NAQ001:unisex', ['size' => 'M'], null));
+        $this->productGroups->add(ProductGroup::of('NAQ001', 'unisex'));
+        $this->productGroups->addMember(GroupMember::of('ORPHAN', 'NAQ001:unisex', ['size' => 'M'], null));
 
         self::assertSame(['ORPHAN'], $this->generation->withdraw('NAQ001', 'unisex')->withdrawn);
     }
@@ -217,7 +217,7 @@ final class CatalogGenerationTest extends TestCase
 
     public function testASkuOfAnotherGroupIsNeverTakenOver(): void
     {
-        $this->groups->addMember(GroupMember::of('NAQ001EC2XBK', 'NAQ001:fitted', ['size' => '2X'], 'E'));
+        $this->productGroups->addMember(GroupMember::of('NAQ001EC2XBK', 'NAQ001:fitted', ['size' => '2X'], 'E'));
 
         $this->expectExceptionObject(TemplateRefused::foreignSku('NAQ001EC2XBK', 'NAQ001:fitted'));
 
@@ -225,7 +225,7 @@ final class CatalogGenerationTest extends TestCase
             $this->generation->generate('NAQ001', 'unisex');
         } finally {
             self::assertSame([], $this->products->products);
-            self::assertNull($this->groups->find('NAQ001:unisex'));
+            self::assertNull($this->productGroups->find('NAQ001:unisex'));
         }
     }
 
@@ -269,11 +269,11 @@ final class CatalogGenerationTest extends TestCase
     public function testADesignWithoutLanguageIsNamedInTheDefaultLocale(): void
     {
         $this->designs->find('NAQ001')?->redefine(Shirts::design([]));
-        $generation = new CatalogGeneration($this->templates, $this->designs, $this->groups, $this->products, new VariantPlanner(), 'fr');
+        $generation = new CatalogGeneration($this->templates, $this->designs, $this->productGroups, $this->products, new VariantPlanner(), 'fr');
         $generation->generate('NAQ001', 'unisex');
 
         self::assertSame('Le gnome – T-shirt unisexe (Regular, M, Noir)', $this->product('NAQ001OMBK')->name());
-        self::assertNull($this->groups->findMember('NAQ001OMBK')?->language());
+        self::assertNull($this->productGroups->findMember('NAQ001OMBK')?->language());
         self::assertArrayNotHasKey('language', $this->product('NAQ001OMBK')->attributes());
     }
 

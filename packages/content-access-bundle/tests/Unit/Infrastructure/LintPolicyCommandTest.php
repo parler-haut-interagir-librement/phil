@@ -73,7 +73,8 @@ final class LintPolicyCommandTest extends TestCase
         $tester = $this->tester();
 
         self::assertSame(Command::FAILURE, $tester->execute(['files' => [$this->directory]]));
-        self::assertStringContainsString('the file cannot be read.', $tester->getDisplay());
+        // The console wraps a long path: the display is compared without its spaces.
+        self::assertStringContainsString($this->directory.':thefilecannotberead.', preg_replace('/\s+/', '', $tester->getDisplay()) ?? '');
     }
 
     public function testAFileLargerThanTheLimitIsRefusedWithoutBeingReadWhole(): void

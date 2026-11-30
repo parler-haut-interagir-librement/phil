@@ -153,14 +153,16 @@ final class RenderersTest extends TestCase
         $signer = new Signer(str_repeat('k', 32));
         $key = $signer->sign('math', 'x', '<math/>');
 
-        self::assertMatchesRegularExpression('/^v1\.[A-Za-z0-9_-]{43}$/D', $key);
+        self::assertMatchesRegularExpression('/^v2\.[A-Za-z0-9_-]{43}$/D', $key);
+        self::assertSame('phil_svg_blocks.drawing_key', Signer::KEY_USAGE);
+        self::assertSame('v2.'.sodium_bin2base64(hash_hmac('sha256', "math\0x\0<math/>", hash_hkdf('sha256', str_repeat('k', 32), 32, Signer::KEY_USAGE), true), \SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING), $key);
+        self::assertNotSame('v2.'.sodium_bin2base64(hash_hmac('sha256', "math\0x\0<math/>", str_repeat('k', 32), true), \SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING), $key);
         self::assertSame($key, $signer->sign('math', 'x', '<math/>'));
         self::assertNotSame($key, $signer->sign('qrCode', 'x', '<math/>'));
         self::assertNotSame($key, $signer->sign('math', 'y', '<math/>'));
         self::assertNotSame($key, $signer->sign('math', 'x', '<math />'));
         self::assertNotSame($signer->sign('ma', "th\0x", '<math/>'), $signer->sign('mat', "h\0x", '<math/>'));
         self::assertNotSame($key, new Signer(str_repeat('j', 32))->sign('math', 'x', '<math/>'));
-        self::assertSame('v1.'.sodium_bin2base64(hash_hmac('sha256', "math\0x\0<math/>", str_repeat('k', 32), true), \SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING), $key);
 
         self::assertTrue($signer->trusts(new Block('m', 'math', ['latex' => 'x']), '<math/>', $key));
         self::assertFalse($signer->trusts(new Block('m', 'math', ['latex' => 'y']), '<math/>', $key));

@@ -9,6 +9,7 @@
          colors="true"
          failOnDeprecation="true"
          failOnNotice="true"
+         failOnRisky="true"
          failOnWarning="true"
          requireCoverageMetadata="true"
          bootstrap="tests/bootstrap.php"

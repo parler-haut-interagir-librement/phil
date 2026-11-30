@@ -29,7 +29,7 @@ final class TemplateOptionsTest extends TestCase
 
     private InMemoryDesigns $designs;
 
-    private InMemoryGroups $groups;
+    private InMemoryGroups $productGroups;
 
     private TemplateOptions $options;
 
@@ -47,19 +47,19 @@ final class TemplateOptionsTest extends TestCase
 
         $this->templates = new InMemoryTemplates($template);
         $this->designs = new InMemoryDesigns($design);
-        $this->groups = new InMemoryGroups();
-        $this->groups->add(ProductGroup::of('NAQ001', 'unisex'));
-        $this->groups->addMember(GroupMember::of('NAQ001FCMBK', 'NAQ001:unisex', ['version' => 'C', 'size' => 'M', 'colour' => 'BK'], 'F'));
-        $this->groups->addMember(GroupMember::of('NAQ001FOMPK', 'NAQ001:unisex', ['version' => 'O', 'size' => 'M', 'colour' => 'PK'], 'F'));
+        $this->productGroups = new InMemoryGroups();
+        $this->productGroups->add(ProductGroup::of('NAQ001', 'unisex'));
+        $this->productGroups->addMember(GroupMember::of('NAQ001FCMBK', 'NAQ001:unisex', ['version' => 'C', 'size' => 'M', 'colour' => 'BK'], 'F'));
+        $this->productGroups->addMember(GroupMember::of('NAQ001FOMPK', 'NAQ001:unisex', ['version' => 'O', 'size' => 'M', 'colour' => 'PK'], 'F'));
 
-        $this->options = new TemplateOptions($this->groups, $this->templates, $this->designs, 'product');
+        $this->options = new TemplateOptions($this->productGroups, $this->templates, $this->designs, 'product');
     }
 
     public function testItDeclaresTheOptionsOfTheConfiguredType(): void
     {
         self::assertTrue($this->options->supports('product'));
         self::assertFalse($this->options->supports('offer'));
-        self::assertTrue(new TemplateOptions($this->groups, $this->templates, $this->designs, 'shirt')->supports('shirt'));
+        self::assertTrue(new TemplateOptions($this->productGroups, $this->templates, $this->designs, 'shirt')->supports('shirt'));
     }
 
     public function testAProductHasTheOptionsWhoseConditionItsValuesMeetTheDesignsReplacingTheTemplates(): void
@@ -78,13 +78,13 @@ final class TemplateOptionsTest extends TestCase
     {
         self::assertTrue($this->options->optionsOf(SellableReference::of('product', 'HANDMADE'), Currency::of('CAD'))->isEmpty());
 
-        $this->groups->addMember(GroupMember::of('LOST', 'GONE:unisex', ['size' => 'M'], null));
+        $this->productGroups->addMember(GroupMember::of('LOST', 'GONE:unisex', ['size' => 'M'], null));
         self::assertTrue($this->options->optionsOf(SellableReference::of('product', 'LOST'), Currency::of('CAD'))->isEmpty());
     }
 
     public function testAGroupWhoseTemplateAndDesignAreGoneHasNoOptions(): void
     {
-        $options = new TemplateOptions($this->groups, new InMemoryTemplates(), new InMemoryDesigns(), 'product');
+        $options = new TemplateOptions($this->productGroups, new InMemoryTemplates(), new InMemoryDesigns(), 'product');
 
         self::assertTrue($options->optionsOf(SellableReference::of('product', 'NAQ001FCMBK'), Currency::of('CAD'))->isEmpty());
     }
@@ -102,6 +102,6 @@ final class TemplateOptionsTest extends TestCase
 
         $this->expectExceptionObject(TemplateRefused::currency('The option loot', 'EUR', 'CAD'));
 
-        new TemplateOptions($this->groups, $this->templates, new InMemoryDesigns(), 'product')->optionsOf(SellableReference::of('product', 'NAQ001FOMPK'), Currency::of('CAD'));
+        new TemplateOptions($this->productGroups, $this->templates, new InMemoryDesigns(), 'product')->optionsOf(SellableReference::of('product', 'NAQ001FOMPK'), Currency::of('CAD'));
     }
 }

@@ -30,6 +30,17 @@ final class TokenTest extends TestCase
         self::assertEquals($token, $codec->decode($encoded));
     }
 
+    public function testTheSignatureIsMadeUnderAKeyDerivedFromTheSecret(): void
+    {
+        $token = new SubmissionToken('contact', 1_700_000_000, self::NONCE);
+        $encoded = new TokenCodec(self::SECRET)->encode($token);
+        $base64 = static fn (string $bytes): string => sodium_bin2base64($bytes, \SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING);
+
+        self::assertSame('phil_spam_protection.submission_token', TokenCodec::KEY_USAGE);
+        self::assertSame(self::sign($token->payload()), $encoded);
+        self::assertNull(new TokenCodec(self::SECRET)->decode($base64($token->payload()).'.'.$base64(hash_hmac('sha256', $token->payload(), self::SECRET, true))));
+    }
+
     public function testAnotherSecretDoesNotReadIt(): void
     {
         $encoded = new TokenCodec(self::SECRET)->encode(new SubmissionToken('contact', 1, self::NONCE));
@@ -102,6 +113,6 @@ final class TokenTest extends TestCase
     {
         $base64 = static fn (string $bytes): string => sodium_bin2base64($bytes, \SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING);
 
-        return $base64($payload).'.'.$base64(hash_hmac('sha256', $payload, self::SECRET, true));
+        return $base64($payload).'.'.$base64(hash_hmac('sha256', $payload, hash_hkdf('sha256', self::SECRET, 32, TokenCodec::KEY_USAGE), true));
     }
 }

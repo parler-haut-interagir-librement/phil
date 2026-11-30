@@ -34,9 +34,45 @@ return [
     ],
     'deptrac' => [
         // A listing is a content: its domain uses the capability traits of phil/content-bundle, which carry the slug,
-        // the URL and the marked-up body of their own libraries.
+        // the URL and the marked-up body of their own libraries. Its infrastructure keeps the default rules and sees
+        // the integration of phil/ddd-bundle as well: the Doctrine type of the listing identifier extends its
+        // `IdentifierType`, which sits in that integration.
         'ruleset' => [
             'PhilDirectoryBundleDomain' => ['DefaultAllowed', 'PhilAddress', 'PhilAddressBundleDomain', 'PhilContact', 'PhilContactBundleDomain', 'PhilContentBundleDomain', 'PhilDddBundleDomain', 'PhilGeo', 'PhilGeoBundleDomain', 'PhilIndexingConsent', 'PhilLocaleDimensions', 'PhilSitemap', 'PhilSlug', 'PhilUrl', 'PhilMarkup'],
+            'PhilDirectoryBundleInfrastructure' => [
+                'PhilDirectoryBundleDomain',
+                'PhilDirectoryBundleApplication',
+                'DefaultAllowed',
+                'Forbidden',
+                'PhilAddress',
+                'PhilAddressBundleDomain',
+                'PhilAddressBundleApplication',
+                'PhilAddressBundleInfrastructure',
+                'PhilAddressBundle',
+                'PhilContact',
+                'PhilContactBundleDomain',
+                'PhilContactBundleApplication',
+                'PhilContactBundleInfrastructure',
+                'PhilContactBundle',
+                'PhilContentBundleDomain',
+                'PhilContentBundleApplication',
+                'PhilContentBundleInfrastructure',
+                'PhilContentBundle',
+                'PhilDddBundleDomain',
+                'PhilDddBundleApplication',
+                'PhilDddBundleInfrastructure',
+                'PhilDddBundleIntegration',
+                'PhilDddBundle',
+                'PhilGeo',
+                'PhilGeoGeocodingAdapter',
+                'PhilGeoBundleDomain',
+                'PhilGeoBundleApplication',
+                'PhilGeoBundleInfrastructure',
+                'PhilGeoBundle',
+                'PhilIndexingConsent',
+                'PhilLocaleDimensions',
+                'PhilSitemap',
+            ],
         ],
     ],
 ];

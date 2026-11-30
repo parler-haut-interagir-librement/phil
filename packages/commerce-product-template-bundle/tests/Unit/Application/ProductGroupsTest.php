@@ -26,7 +26,7 @@ final class ProductGroupsTest extends TestCase
 
     private InMemoryDesigns $designs;
 
-    private InMemoryGroups $groups;
+    private InMemoryGroups $productGroups;
 
     private CatalogGeneration $generation;
 
@@ -35,16 +35,16 @@ final class ProductGroupsTest extends TestCase
     {
         $this->templates = new InMemoryTemplates(Shirts::productTemplate(Shirts::template(['BK', 'PK', 'WH'])));
         $this->designs = new InMemoryDesigns(Shirts::productDesign(Shirts::design(['F'])));
-        $this->groups = new InMemoryGroups();
-        $this->generation = new CatalogGeneration($this->templates, $this->designs, $this->groups, new InMemoryProducts(), new VariantPlanner(), 'en');
+        $this->productGroups = new InMemoryGroups();
+        $this->generation = new CatalogGeneration($this->templates, $this->designs, $this->productGroups, new InMemoryProducts(), new VariantPlanner(), 'en');
         $this->generation->generate('NAQ001', 'unisex');
     }
 
     public function testAPageHasASelectorPerAxisWithTheValuesSold(): void
     {
-        $this->groups->findMember('NAQ001FOMPK')?->withdraw();
-        $this->groups->findMember('NAQ001FCMPK')?->withdraw();
-        $page = new ProductGroups($this->groups, $this->templates, $this->designs)->page('NAQ001', 'unisex', 'fr');
+        $this->productGroups->findMember('NAQ001FOMPK')?->withdraw();
+        $this->productGroups->findMember('NAQ001FCMPK')?->withdraw();
+        $page = new ProductGroups($this->productGroups, $this->templates, $this->designs)->page('NAQ001', 'unisex', 'fr');
 
         self::assertInstanceOf(GroupPage::class, $page);
         self::assertSame('NAQ001:unisex', $page->id);
@@ -60,7 +60,7 @@ final class ProductGroupsTest extends TestCase
 
     public function testAPageFindsTheSkuOfTheValuesChosen(): void
     {
-        $page = new ProductGroups($this->groups, $this->templates, $this->designs)->page('NAQ001', 'unisex', 'en');
+        $page = new ProductGroups($this->productGroups, $this->templates, $this->designs)->page('NAQ001', 'unisex', 'en');
         self::assertNotNull($page);
 
         self::assertSame('NAQ001FO2XBK', $page->skuFor(['size' => '2X', 'version' => 'O', 'colour' => 'BK'], 'F'));
@@ -74,15 +74,15 @@ final class ProductGroupsTest extends TestCase
     {
         $this->generation->withdraw('NAQ001', 'unisex');
 
-        self::assertNull(new ProductGroups($this->groups, $this->templates, $this->designs)->page('NAQ001', 'unisex', 'en'));
+        self::assertNull(new ProductGroups($this->productGroups, $this->templates, $this->designs)->page('NAQ001', 'unisex', 'en'));
     }
 
     public function testAnUnknownGroupTemplateOrDesignIsRefused(): void
     {
         foreach ([
-            [new ProductGroups($this->groups, $this->templates, $this->designs), 'NAQ002', 'No product group has the identifier NAQ002:unisex.'],
-            [new ProductGroups($this->groups, new InMemoryTemplates(), $this->designs), 'NAQ001', 'No product template has the code unisex.'],
-            [new ProductGroups($this->groups, $this->templates, new InMemoryDesigns()), 'NAQ001', 'No design has the code NAQ001.'],
+            [new ProductGroups($this->productGroups, $this->templates, $this->designs), 'NAQ002', 'No product group has the identifier NAQ002:unisex.'],
+            [new ProductGroups($this->productGroups, new InMemoryTemplates(), $this->designs), 'NAQ001', 'No product template has the code unisex.'],
+            [new ProductGroups($this->productGroups, $this->templates, new InMemoryDesigns()), 'NAQ001', 'No design has the code NAQ001.'],
         ] as [$groups, $design, $message]) {
             try {
                 $groups->page($design, 'unisex', 'en');

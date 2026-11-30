@@ -34,7 +34,7 @@ final class TestKernel extends Kernel implements CompilerPassInterface
         private readonly string $kit = 'ux-kit',
         private readonly string $subdirectory = 'ui',
         private readonly int $perMember = 1,
-        private readonly ?string $projectDir = null,
+        private readonly ?string $assetProjectDir = null,
     ) {
         parent::__construct($environment, $debug);
     }
@@ -42,7 +42,7 @@ final class TestKernel extends Kernel implements CompilerPassInterface
     #[Override]
     public function getProjectDir(): string
     {
-        return $this->projectDir ?? __DIR__;
+        return $this->assetProjectDir ?? __DIR__;
     }
 
     /**
@@ -78,7 +78,7 @@ final class TestKernel extends Kernel implements CompilerPassInterface
 
     private function root(): string
     {
-        return sys_get_temp_dir().'/phil-reactions-bundle-test/'.hash('xxh128', __DIR__.$this->kit.$this->subdirectory.$this->perMember.$this->projectDir);
+        return sys_get_temp_dir().'/phil-reactions-bundle-test/'.hash('xxh128', __DIR__.$this->kit.$this->subdirectory.$this->perMember.$this->assetProjectDir);
     }
 
     /**
@@ -86,7 +86,7 @@ final class TestKernel extends Kernel implements CompilerPassInterface
      */
     private function getBundlesPath(): string
     {
-        return __DIR__.'/config/'.(null === $this->projectDir ? 'bundles.php' : 'bundles-with-assets.php');
+        return __DIR__.'/config/'.(null === $this->assetProjectDir ? 'bundles.php' : 'bundles-with-assets.php');
     }
 
     /**
@@ -134,7 +134,7 @@ final class TestKernel extends Kernel implements CompilerPassInterface
         $container->extension('twig_component', ['anonymous_template_directory' => 'components/', 'defaults' => []]);
         $container->extension('doctrine', ['dbal' => ['driver' => 'pdo_sqlite', 'path' => $this->root().'/reactions.sqlite'], 'orm' => []]);
 
-        if (null !== $this->projectDir) {
+        if (null !== $this->assetProjectDir) {
             $container->extension('asset_mapper', ['paths' => []]);
         }
 

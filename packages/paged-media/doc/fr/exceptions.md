@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c2af546d531c2edb9ee47033a76d8de29bf683fadf2be052dfb21d56fb2178c1 -->
+<!-- phil-dev source-sha256=f42f50ef34206c16f6c01ad32d839d66dc02b4c62c109435593661399d5a6c17 -->
 # Exceptions
 
 Chaque exception implémente `Phil\PagedMedia\Exception\PagedMediaException`.
@@ -29,7 +29,7 @@ Une requête refusée avant d'être envoyée étend `InvalidArgumentException` :
 | `InvalidRequest` | Aucun fichier, deux fichiers différents du même nom, un fichier illisible ou impossible à écrire, une URL qui n'est pas en HTTP absolu, une valeur d'en-tête avec un saut de ligne, des options de conversion qui s'excluent |
 
 Une réponse qui n'est pas un succès étend la classe abstraite `GotenbergFailure`, une `RuntimeException` qui garde le
-`$status` HTTP (`0` quand Gotenberg n'a pas pu être joint) et la `$trace` de la requête, et qui indique par
+`$status` HTTP (`0` quand Gotenberg n'a pas pu être joint) et le `$traceId` de la requête, et qui indique par
 `isRetryable()` si la même requête peut réussir plus tard :
 
 | Exception | Statut | Nouvelle tentative possible |

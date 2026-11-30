@@ -21,14 +21,6 @@ return [
         'excludePaths' => ['tests/Fuzz/*'],
         // La dette de phil/dev-tools v2 : ce que ses règles relèvent et qui reste à corriger.
         'ignoreErrors' => [
-            // `VipsImageProcessor::find()` reads the process's `PATH` when none is given: the test puts its stand-in
-            // directory there for one call and gives `PATH` back in a `finally`.
-            [
-                'identifier' => 'disallowed.function',
-                'message' => '#^Calling putenv\\(\\) is forbidden#',
-                'path' => 'tests/Unit/Infrastructure/VipsImageProcessorTest.php',
-                'count' => 2,
-            ],
             // à corriger : API interne de EasyCorp à remplacer par une API publique.
             [
                 'identifier' => 'method.internal',

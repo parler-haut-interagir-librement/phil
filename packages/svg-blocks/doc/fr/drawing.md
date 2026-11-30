@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=41ccfee600c123c6a4c113e433bf2b31e3237a702693e297fb850b57e6eb7da3 -->
+<!-- phil-dev source-sha256=a8015657eed0a4b02806bc83fc43998d1cb7874af7395ddf92a08a32131b96d4 -->
 # Dessiner les blocs
 
 `BlockMarkup` dessine les blocs d'un document et conserve chaque dessin avec son bloc :
 
 ```json
-{"id": "f1", "type": "math", "data": {"latex": "x^2", "rendered": {"markup": "<math …>…</math>", "key": "v1.…"}}}
+{"id": "f1", "type": "math", "data": {"latex": "x^2", "rendered": {"markup": "<math …>…</math>", "key": "v2.…"}}}
 ```
 
 ```php

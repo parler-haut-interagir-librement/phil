@@ -27,11 +27,11 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(CustomerGroups::class)]
 final class WholesaleTest extends TestCase
 {
-    private InMemoryGroups $groups;
+    private InMemoryGroups $productGroups;
 
     protected function setUp(): void
     {
-        $this->groups = new InMemoryGroups(
+        $this->productGroups = new InMemoryGroups(
             CustomerGroup::of('wholesale', 'Wholesale', Currency::of('CAD'), 250_000, Money::of(10_000, Currency::of('CAD'))),
             CustomerGroup::of('staff', 'Staff', Currency::of('CAD')),
             CustomerGroup::of('euro', 'Euro', Currency::of('EUR'), 100_000, Money::of(1, Currency::of('EUR'))),
@@ -40,7 +40,7 @@ final class WholesaleTest extends TestCase
 
     public function testAProductIsPricedForTheOrdersGroup(): void
     {
-        $prices = new GroupPrices($this->groups);
+        $prices = new GroupPrices($this->productGroups);
         $dice = $this->sellable('product');
 
         self::assertSame(750, $prices->priceFor($dice, $this->context('wholesale'))?->minorUnits);
@@ -50,7 +50,7 @@ final class WholesaleTest extends TestCase
         self::assertNull($prices->priceFor($dice, $this->context('euro')));
         self::assertNull($prices->priceFor($this->sellable('offer'), $this->context('wholesale')));
 
-        $this->groups->findGroup('wholesale')?->withdraw();
+        $this->productGroups->findGroup('wholesale')?->withdraw();
         self::assertNull($prices->priceFor($dice, $this->context('wholesale')));
     }
 
@@ -66,7 +66,7 @@ final class WholesaleTest extends TestCase
                 return 'list' === $sellable->reference->id ? Money::of(600, Currency::of('CAD')) : null;
             }
         };
-        $modifier = new OrderModifier([$this->resolver()], [$book, new GroupPrices($this->groups)], []);
+        $modifier = new OrderModifier([$this->resolver()], [$book, new GroupPrices($this->productGroups)], []);
         $order = Order::open('1', Currency::of('CAD'));
         $modifier->changeAudience($order, null, 'wholesale', $this->context(null));
         $modifier->add($order, SellableReference::of('product', 'list'), 1, $this->context(null));
@@ -77,7 +77,7 @@ final class WholesaleTest extends TestCase
 
     public function testBuyersJoinMoveAndLeaveGroups(): void
     {
-        $groups = new CustomerGroups($this->groups);
+        $groups = new CustomerGroups($this->productGroups);
 
         self::assertNull($groups->groupOf('tenant-1'));
 
@@ -86,26 +86,26 @@ final class WholesaleTest extends TestCase
 
         $groups->join('tenant-1', 'staff');
         self::assertSame('staff', $groups->groupOf('tenant-1'));
-        self::assertCount(1, $this->groups->memberships);
+        self::assertCount(1, $this->productGroups->memberships);
 
-        $this->groups->findGroup('staff')?->withdraw();
+        $this->productGroups->findGroup('staff')?->withdraw();
         self::assertNull($groups->groupOf('tenant-1'));
 
         $groups->leave('tenant-1');
         $groups->leave('tenant-1');
-        self::assertSame([], $this->groups->memberships);
+        self::assertSame([], $this->productGroups->memberships);
     }
 
     public function testAnUnknownGroupIsRefused(): void
     {
         $this->expectException(WholesaleRefused::class);
 
-        new CustomerGroups($this->groups)->join('tenant-1', 'gold');
+        new CustomerGroups($this->productGroups)->join('tenant-1', 'gold');
     }
 
     public function testAnOrderIsShortOfItsGroupsMinimum(): void
     {
-        $groups = new CustomerGroups($this->groups);
+        $groups = new CustomerGroups($this->productGroups);
         $order = $this->order('wholesale', 6);
 
         self::assertSame(4_000, $groups->shortOfMinimum($order)->minorUnits);
@@ -116,7 +116,7 @@ final class WholesaleTest extends TestCase
         self::assertTrue($groups->shortOfMinimum($this->order('euro', 1))->isZero());
         self::assertSame('CAD', $groups->shortOfMinimum($this->order(null, 1))->currency->code);
 
-        $this->groups->findGroup('wholesale')?->withdraw();
+        $this->productGroups->findGroup('wholesale')?->withdraw();
         self::assertTrue($groups->shortOfMinimum($order)->isZero());
     }
 

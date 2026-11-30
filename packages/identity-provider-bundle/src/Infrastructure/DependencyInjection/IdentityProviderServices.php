@@ -645,7 +645,8 @@ final class IdentityProviderServices
         }
 
         if (\in_array(Modules::TOTP, $modules, true)) {
-            $container->register(RecoveryCodes::class, RecoveryCodes::class)->setArguments([hash_hmac('sha256', 'phil_identity_provider.recovery_codes', $config['secret'])]);
+            // The key of the recovery codes, derived from the secret under a label of its own.
+            $container->register(RecoveryCodes::class, RecoveryCodes::class)->setArguments([hash_hmac('sha256', 'phil_identity_provider.recovery_codes', $config['secret'])]); // @phpstan-ignore phil.hmacSecretKey (labelled derivation)
             $container->register(SecondFactors::class, SecondFactors::class)
                 ->setArguments([new Reference(SecondFactorRepository::class), new Reference(SecretCipher::class), new Reference(RecoveryCodes::class), $journal, $clock, $config['totp']['issuer'] ?? $config['site_name'], $config['totp']['window']])
                 ->setPublic(true);

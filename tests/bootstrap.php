@@ -27,7 +27,7 @@ if (!is_dir($temporary) && !mkdir($temporary, recursive: true) && !is_dir($tempo
     throw new RuntimeException(sprintf('The temporary directory "%s" cannot be created.', $temporary));
 }
 
-putenv('TMPDIR='.$temporary); // @phpstan-ignore disallowed.function (overwriting TMPDIR is the purpose of this file)
+putenv('TMPDIR='.$temporary); // @phpstan-ignore phil.processState (overwriting TMPDIR is the purpose of this file)
 $_ENV['TMPDIR'] = $_SERVER['TMPDIR'] = $temporary;
 
 require $root.'/vendor/autoload.php';
@@ -70,6 +70,6 @@ foreach (['PHIL_TEST_MYSQL_URL', 'PHIL_TEST_POSTGRESQL_URL'] as $variable) {
     }
 
     $url = $parts[1].$database.$parts[3];
-    putenv($variable.'='.$url); // @phpstan-ignore disallowed.function (the tests read the URL from the environment)
+    putenv($variable.'='.$url); // @phpstan-ignore phil.processState (the tests read the URL from the environment)
     $_ENV[$variable] = $_SERVER[$variable] = $url;
 }
