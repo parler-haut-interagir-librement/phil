@@ -12,6 +12,44 @@ return [
     // The package is released from its own repository: its CHANGELOG uses every section.
     'docs' => ['public' => true, 'words' => ['Doku', 'HMAC', 'savepoint', 'unlocalized']],
     'paths' => ['src', 'tests'],
+    'deptrac' => [
+        // The default rules of the infrastructure, plus the integration of phil/ddd-bundle: the Doctrine types of the
+        // identifiers extend its `IdentifierType`, which sits in that integration.
+        'ruleset' => [
+            'PhilContentBundleInfrastructure' => [
+                'PhilContentBundleDomain',
+                'PhilContentBundleApplication',
+                'DefaultAllowed',
+                'Forbidden',
+                'PhilDddBundleDomain',
+                'PhilDddBundleApplication',
+                'PhilDddBundleInfrastructure',
+                'PhilDddBundleIntegration',
+                'PhilDddBundle',
+                'PhilLocaleDimensions',
+                'PhilMarkup',
+                'PhilMarkupAdapter',
+                'PhilPublishing',
+                'PhilSitemap',
+                'PhilSlug',
+                'PhilUjo',
+                'PhilUrl',
+                'PhilResource',
+                'PhilScheduledTransitionsBundleDomain',
+                'PhilScheduledTransitionsBundleApplication',
+                'PhilScheduledTransitionsBundleInfrastructure',
+                'PhilScheduledTransitionsBundle',
+                'PhilSearchBundleDomain',
+                'PhilSearchBundleApplication',
+                'PhilSearchBundleInfrastructure',
+                'PhilSearchBundle',
+                'PhilTenancyBundleDomain',
+                'PhilTenancyBundleApplication',
+                'PhilTenancyBundleInfrastructure',
+                'PhilTenancyBundle',
+            ],
+        ],
+    ],
     'phpstan' => [
         // La dette de phil/dev-tools v2 : ce que ses règles relèvent et qui reste à corriger.
         'ignoreErrors' => [
