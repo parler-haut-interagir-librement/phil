@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0a8eefc2d7b11f5e3ebb2aef97a5f8387a579cdcad009f5fd8d9fe886b09ab36 -->
+<!-- phil-dev source-sha256=30fe847d6e1bca44bd1f2a73191496efcd502f642149e3e2ad70ab9678c8d47a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/spam-protection` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Sécurité
+
+- `TokenCodec` signe sous une clé que HKDF-SHA256 dérive du secret avec l'étiquette `TokenCodec::KEY_USAGE`
+  (`phil_spam_protection.submission_token`), et non plus sous le secret lui-même : une signature faite pour un autre
+  usage du secret de l'application n'est jamais lue comme un jeton. Un jeton émis avant la mise à jour est refusé,
+  comme un jeton forgé.
 
 ## 0.1.1-alpha - 2026-11-17
 

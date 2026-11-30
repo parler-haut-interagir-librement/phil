@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5da75b924c83120d4485065b1e76233cc354371ac64bc34b555cf192562d27e1 -->
+<!-- phil-dev source-sha256=e416f4989d792afc800002a51be72e893c0b72bf9ed0c0331a5a10eb8fbe9165 -->
 # Signaux
 
 | Vérification | Type | Signaux |
@@ -18,10 +18,10 @@
 
 Un `SubmissionToken` contient la portée du formulaire, la seconde de son émission et un nonce hexadécimal de
 32 caractères. `TokenCodec` l'écrit sous la forme `payload.signature`, les deux en base64 compatible avec les URL,
-signé avec HMAC-SHA256 sous un secret d'au moins 16 octets, et le relit en temps constant : tout ce qu'il ne peut pas
-vérifier donne `null`. `decode()` ne sait pas quel formulaire est envoyé : l'appelant compare donc `$token->scope` avec
-la portée du formulaire et lève `TokenForged` quand elles diffèrent. Un jeton émis pour un formulaire n'est pas
-accepté pour un autre.
+signé avec HMAC-SHA256 sous une clé que HKDF-SHA256 dérive d'un secret d'au moins 16 octets avec l'étiquette
+`TokenCodec::KEY_USAGE`, et le relit en temps constant : tout ce qu'il ne peut pas vérifier donne `null`. `decode()` ne
+sait pas quel formulaire est envoyé : l'appelant compare donc `$token->scope` avec la portée du formulaire et lève
+`TokenForged` quand elles diffèrent. Un jeton émis pour un formulaire n'est pas accepté pour un autre.
 
 ## Durée
 

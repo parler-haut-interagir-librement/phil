@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6576824e89877a779937f362b34dcfd49b4412b2e4df311c13a087481e63e302 -->
+<!-- phil-dev source-sha256=845ad01c29bb58141674dc0a5f71915a4ad3c5a282c2c86a46373ea4b03f23b2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,7 +11,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.1.1-alpha.
 
-Développement seulement.
+### Sécurité
+
+- `Signer` fait le HMAC d'un dessin sous une clé que HKDF-SHA256 dérive du secret avec l'étiquette
+  `Signer::KEY_USAGE` (`phil_svg_blocks.drawing_key`), et non plus sous le secret lui-même, et ses clés commencent par
+  `v2.` : un condensé fait pour un autre usage du secret de l'application ne passe jamais pour la clé d'un dessin. Un
+  dessin conservé avec une clé `v1.` n'est pas digne de confiance : son bloc est affiché avec son rendu propre jusqu'à
+  ce que le document soit enregistré de nouveau ou dessiné de nouveau.
 
 ### Modifié
 
