@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3f312b3678c877ca5b37a8dcc15a3aa70efbf1ca00bf1159731ece8b86b0e443 -->
+<!-- phil-dev source-sha256=acc0df14ec8859eeccd74b54efe986415708817fcb327c135e594cb603c235d6 -->
 # phil/commerce-subscription-bundle
 
 **Des offres récurrentes en paliers, avec essais, renouvellement, relances, calcul au prorata, cadeaux et les
@@ -82,7 +82,7 @@ return [
 PHP 8.5 ou plus récent ; `phil/commerce-bundle` 0.4 ; `phil/address`, `phil/ddd-bundle` et `phil/money` 0.1 ; Doctrine
 ORM 3.7 et DBAL 4.5 ; `psr/clock` 1.0 ; `symfony/uid`, `symfony/config` et `symfony/dependency-injection` 8.2 ou plus
 récent. Facultatifs : `symfony/console`, `symfony/scheduler` et `symfony/lock` pour la purge des adresses de livraison,
-et `phil/privacy-bundle` 0.3 pour leurs demandes d'accès et d'effacement.
+et `phil/privacy-bundle` 0.4 pour leurs demandes d'accès et d'effacement.
 
 ## Contribuer
 

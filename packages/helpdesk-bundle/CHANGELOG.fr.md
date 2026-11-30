@@ -7,6 +7,17 @@ Tous les changements notables de `phil/helpdesk-bundle` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+Développement seulement.
+
+### Modifié
+
+- Les prérequis de développement acceptent `phil/privacy-bundle` 0.4, la version mineure de sa branche principale et
+  aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+
 ## 0.1.1-alpha - 2026-11-25
 
 ### Modifié

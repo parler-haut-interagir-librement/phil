@@ -10,6 +10,8 @@ The next version is 0.1.3-alpha.
 
 ### Changed
 
+- The development requirements accept `phil/privacy-bundle` 0.4, the minor version of its main branch and no earlier
+  one, so that the package installs on its own beside that bundle.
 - The development requirements take `phil/rate-limit-bundle` 0.2.
 
 ## 0.1.2-alpha - 2026-11-27

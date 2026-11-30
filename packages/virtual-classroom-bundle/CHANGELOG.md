@@ -4,6 +4,17 @@ All notable changes to `phil/virtual-classroom-bundle` will be documented in thi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.3-alpha.
+
+Development only.
+
+### Changed
+
+- The development requirements accept `phil/courses-bundle` 0.5 and `phil/privacy-bundle` 0.4, the minor versions of
+  their main branches and no earlier one, so that the package installs on its own beside those bundles.
+
 ## 0.1.2-alpha - 2026-11-29
 
 ### Security

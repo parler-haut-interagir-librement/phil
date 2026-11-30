@@ -7,6 +7,14 @@ Tous les changements notables de `phil/search-loupe` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+### Modifié
+
+- Exige la dernière mineure de `phil/search-bundle` (0.3). Le port `SearchIndex` qu'il implémente est le même qu'en 0.2.
+
 ## 0.1.2-alpha - 2026-11-24
 
 ### Modifié

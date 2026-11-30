@@ -12,8 +12,8 @@ Development only.
 
 ### Changed
 
-- The development requirements accept `phil/user-secrets-bundle` 0.2, the minor version of its main branch and no
-  earlier one, so that the package installs on its own beside that bundle.
+- The development requirements accept `phil/privacy-bundle` 0.4 and `phil/user-secrets-bundle` 0.2, the minor versions
+  of their main branches and no earlier one, so that the package installs on its own beside those bundles.
 
 ## 0.1.1-alpha - 2026-11-24
 

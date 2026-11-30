@@ -41,9 +41,6 @@ can be used in any PHP code, with or without Symfony.
 composer require phil/privacy-bundle
 ```
 
-The package declares `"minimum-stability": "dev"` and a branch alias `dev-main` → `0.1.x-dev`; until a tagged
-release exists, require it as `phil/privacy-bundle:^0.1@dev`.
-
 ## Registering the bundle
 
 With Symfony Flex the bundle is registered automatically. Otherwise add it to `config/bundles.php`:

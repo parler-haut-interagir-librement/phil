@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a88a51f28b24c53396ac7c86ccfba8895d054c8d3fb6ba7e818d0d25544c5868 -->
+<!-- phil-dev source-sha256=bbf03aa3e7fb07a3904af3dd1e8a1c3d69762a4bcfd615643e7f51664b2641e2 -->
 # phil/privacy-bundle
 
 **Déclarer les champs personnels, caviarder les journaux, respecter les droits des membres et des personnes sans compte,
@@ -154,7 +154,7 @@ l'application décide.
 ## Démarrage rapide
 
 ```bash
-composer require phil/privacy-bundle:^0.1@dev
+composer require phil/privacy-bundle
 ```
 
 ```yaml

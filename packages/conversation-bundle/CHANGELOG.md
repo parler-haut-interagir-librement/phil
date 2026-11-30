@@ -10,7 +10,7 @@ The next version is 0.1.1-alpha.
 
 ### Changed
 
-- The development requirements accept `phil/notifications-bundle` 0.4, `phil/privacy-bundle` 0.3 and `phil/ux-kit` 0.6,
+- The development requirements accept `phil/notifications-bundle` 0.4, `phil/privacy-bundle` 0.4 and `phil/ux-kit` 0.6,
   the minor versions of their main branches and no earlier one, so that the package installs on its own beside those
   packages.
 - Requires the latest minor of each dependency (`doctrine/dbal` 4.6), and of each development requirement

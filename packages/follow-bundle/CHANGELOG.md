@@ -10,6 +10,8 @@ The next version is 0.1.1-alpha.
 
 ### Changed
 
+- The development requirements accept `phil/privacy-bundle` 0.4, the minor version of its main branch and no earlier
+  one, so that the package installs on its own beside that bundle.
 - Requires Symfony 8.2.0 stable.
 
 ## 0.1.0-alpha - 2026-11-24
