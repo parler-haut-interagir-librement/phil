@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=483156f013a128051eeb6c590654db6cb0f6ed4c5419b95e9f2716528c13427b -->
+<!-- phil-dev source-sha256=971a8d4033b182acab50269231090d735ad0ad7415105ca0e5506827102d976e -->
 # phil/legal-notices-bundle
 
 **Les mentions légales et la politique de confidentialité d'un site Symfony, versionnées, dans chaque locale, à
@@ -87,7 +87,7 @@ This site is published by **${publisher_name}**, ${publisher_address}.
 
 ## Prérequis
 
-PHP 8.5 ou plus récent avec `ext-intl`, Symfony 8.2 ou plus récent, Twig avec twig/intl-extra, Symfony UX Twig
+PHP 8.5 ou plus récent avec `ext-intl`, Symfony 8.2 ou plus récent, Twig avec twig/intl-extra et twig/string-extra, Symfony UX Twig
 Components et les recettes `badge` et `table` du kit PHIL UX, ou du kit Shadcn sur Tailwind ; phil/markup, phil/privacy-bundle,
 phil/terms-bundle et phil/sitemap-bundle sont facultatifs.
 

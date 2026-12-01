@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=30db4d1118d23e8dca3f1869b2efe9ddc8f36cb57a1ac6543450de486d26d74c -->
+<!-- phil-dev source-sha256=6cdd1f4419fb6d6c6b63d9e1fee8e7a784ef6b87b155ae5a726199b07973d4f8 -->
 # Noms de personnes
 
 Une `ContactCard` garde le nom d'une personne en un seul texte, `name`, et peut aussi le garder en ses parties,
@@ -58,7 +58,7 @@ quand ils sont romanisés, `Mao Zedong`.
 
 `sortKey()` met d'abord le nom de famille trié, puis le prénom et les prénoms additionnels, puis ce que le tri laisse
 de côté de la particule : `Gogh, Vincent van`. Ce que la clé garde d'une particule commence par une majuscule, comme
-l'imprime une liste triée : `Du Bellay, Joachim`. Une culture qui trie par le prénom le met en premier : `Giáp, Võ
+l'imprime une liste triée : `Du Bellay, Joachim` ; la majuscule suit les règles de la langue du nom, `İbn Sina, Ali` en turc. Une culture qui trie par le prénom le met en premier : `Giáp, Võ
 Nguyên`. Triez les clés avec un collationneur de la langue du lecteur, `Collator::compare()` de `ext-intl` : la clé
 ordonne les parties, le collationneur ordonne les lettres.
 

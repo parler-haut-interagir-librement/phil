@@ -21,13 +21,13 @@
     "require": {
         "php": ">=8.5",
         "ext-intl": "*",
-        "ext-mbstring": "*",
         "phil/opening-hours": "^0.1@dev",
         "psr/clock": "^1.0",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
         "symfony/form": "^8.2",
-        "symfony/options-resolver": "^8.2"
+        "symfony/options-resolver": "^8.2",
+        "symfony/string": "^8.2"
     },
     "require-dev": {
         "doctrine/dbal": "^4.6",

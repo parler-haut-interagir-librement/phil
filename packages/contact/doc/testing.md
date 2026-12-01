@@ -3,7 +3,7 @@
 | Area | What is covered |
 |---|---|
 | `Email`, `ContactCard` | Normalising, refusals, display names, empty cards, phone roles |
-| `PersonName`, `NameConventions` | Real names of each culture written and sorted — French, Dutch of the Netherlands and of Belgium, German, Spanish, Portuguese, Italian, English, Chinese, Japanese, Korean, Hungarian, Vietnamese, Icelandic —, orders given, refusals, bounds |
+| `PersonName`, `NameConventions` | Real names of each culture written and sorted — French, Dutch of the Netherlands and of Belgium, German, Spanish, Portuguese, Italian, English, Chinese, Japanese, Korean, Hungarian, Vietnamese, Icelandic —, orders given, the capital of a kept particle by the rules of Turkish and Dutch, refusals, bounds |
 | `VCard`, `SchemaOrg` | Every property, escaping, folding between characters, persons and organisations |
 | `ContactCardArray` | The round trip, missing keys, structured names, and each way a stored card is refused |
 | `JSContactWriter`, `JSContactReader` | Every property written, the round trip, each notice, each refusal, the bounds |

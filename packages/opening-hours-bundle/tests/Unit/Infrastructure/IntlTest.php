@@ -13,6 +13,7 @@ use Phil\OpeningHoursBundle\Infrastructure\Intl\Intl;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
+use Symfony\Component\String\AbstractUnicodeString;
 
 #[CoversClass(Intl::class)]
 final class IntlTest extends TestCase
@@ -47,6 +48,36 @@ final class IntlTest extends TestCase
 
         Locale::setDefault('fr_CA');
         self::assertSame('lundi', Intl::day(DayOfWeek::Monday, null));
+    }
+
+    /**
+     * Only the first letter becomes a capital, by the rules of the language: the dotted `İ` of Turkish, the `IJ` of
+     * Dutch, Portuguese and Catalan words whose following letters stay as they are.
+     */
+    public function testTheFirstLetterIsACapitalByTheLanguagesRules(): void
+    {
+        self::assertSame(['İstanbul ili', 'Istanbul ili'], [Intl::capital('istanbul ili', 'tr_TR'), Intl::capital('istanbul ili', 'en')]);
+        self::assertSame(['IJsselmeer en ijmuiden', 'IJs', 'Ijs'], [Intl::capital('ijsselmeer en ijmuiden', 'nl'), Intl::capital('ijs', 'nl_BE'), Intl::capital('ijs', 'fr')]);
+        self::assertSame(['Segunda-feira – quarta-feira', 'L’hospitalet, d’Urgell'], [Intl::capital('segunda-feira – quarta-feira', 'pt'), Intl::capital('l’hospitalet, d’Urgell', 'ca')]);
+        self::assertSame(['« Lundi', 'MARDI', 'ÉTé', ''], [Intl::capital('« lundi', 'fr'), Intl::capital('mARDI', 'fr'), Intl::capital('éTé', 'fr'), Intl::capital('', 'fr')]);
+        self::assertSame(['İlkbahar', 'Ilkbahar'], [Intl::capital('ilkbahar', 'tr-Latn-TR'), Intl::capital('ilkbahar', 'trTR')]);
+
+        Locale::setDefault('tr_TR');
+        self::assertSame('İlkbahar', Intl::capital('ilkbahar', null));
+    }
+
+    /**
+     * A primary language that is not two or three letters, whole, keeps the root rules and no transliterator of its own:
+     * Symfony String keeps every one it asks for for the life of the worker.
+     */
+    public function testALanguageOfAnotherShapeLeavesNoTransliteratorBehind(): void
+    {
+        $cache = new ReflectionProperty(AbstractUnicodeString::class, 'transliterators');
+        $texts = array_map(static fn (string $locale): string => Intl::capital('istanbul', $locale), ['i-klingon', 'no-bok', 'tr1', '1tr']);
+        $kept = array_keys((array) $cache->getValue());
+
+        self::assertSame(['Istanbul', 'Istanbul', 'Istanbul', 'Istanbul'], $texts);
+        self::assertSame([], array_values(array_intersect(['i-klingon-Title', 'no-bok-Title', 'tr1-Title', '1tr-Title'], $kept)));
     }
 
     public function testManyLanguagesStillWriteTheirOwnWords(): void

@@ -39,6 +39,7 @@
         "symfony/form": "^8.2",
         "symfony/http-foundation": "^8.2",
         "symfony/options-resolver": "^8.2",
+        "symfony/string": "^8.2",
         "symfony/translation-contracts": "^3.8",
         "symfony/uid": "^8.2",
         "symfony/validator": "^8.2",

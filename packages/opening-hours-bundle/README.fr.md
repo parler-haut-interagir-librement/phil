@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d1c3f4b9e026e2b2ee315afb7ab2a4c7a528903b561e77db659b4c99e0a6d241 -->
+<!-- phil-dev source-sha256=b9163f58e814ce8b6890eeaa1a4a1261d0e7cfb663e57dda79b277609654919c -->
 # phil/opening-hours-bundle
 
 **Un formulaire d'heures d'ouverture, une colonne JSON et des heures localisées dans Twig, pour Symfony.**
@@ -59,8 +59,8 @@ $builder->add('hours', OpeningHoursType::class);
 
 ## Prérequis
 
-PHP 8.5 ou plus récent avec `ext-intl` et `ext-mbstring` ; `phil/opening-hours` 0.1 ; `psr/clock` 1 ;
-`symfony/config`, `symfony/dependency-injection`, `symfony/form` et `symfony/options-resolver` 8.2 ou plus récent.
+PHP 8.5 ou plus récent avec `ext-intl` ; `phil/opening-hours` 0.1 ; `psr/clock` 1 ; `symfony/config`,
+`symfony/dependency-injection`, `symfony/form`, `symfony/options-resolver` et `symfony/string` 8.2 ou plus récent.
 Doctrine DBAL et Twig sont facultatifs. Avec Twig, le conteneur a besoin d'un service `clock`, que FrameworkBundle
 enregistre dès que `symfony/clock` est installé : sans lui, le conteneur ne se compile pas.
 

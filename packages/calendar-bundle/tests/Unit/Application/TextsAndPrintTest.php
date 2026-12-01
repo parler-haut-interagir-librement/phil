@@ -22,8 +22,11 @@ use Phil\CalendarBundle\Domain\Model\Venue;
 use Phil\CalendarBundle\Infrastructure\Twig\CalendarExtension;
 use Phil\CalendarBundle\Tests\Unit\Fixtures\InMemoryEvents;
 use Phil\LocaleDimensions\DeclaredLocales;
+use Phil\PagedMedia\Template\CalendarMonth;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use ReflectionProperty;
+use Symfony\Component\String\AbstractUnicodeString;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
 
 #[CoversClass(EventTexts::class)]
@@ -156,6 +159,42 @@ final class TextsAndPrintTest extends TestCase
                 self::assertSame('A printed calendar is 1 to 24 months from a month of a year from 1 to 9999.', $invalid->getMessage());
             }
         }
+    }
+
+    /**
+     * Only the first letter of a name is a capital, by its language's rules: Portuguese `Segunda-feira`, not
+     * `Segunda-Feira`; Azerbaijani, a Turkic language like Turkish, `İyun`, its dotted capital; Turkish, Catalan, Dutch.
+     */
+    public function testThePrintedCapitalsFollowTheLanguage(): void
+    {
+        $empty = new PrintableCalendar(new Items([]), 'UTC');
+
+        self::assertSame(['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado', 'Domingo'], $empty->weekdays('pt'));
+        self::assertSame('Junho 2026', $empty->months(2026, 6, 1, 'pt_BR')[0]->title);
+        self::assertSame('İyun 2026', $empty->months(2026, 6, 1, 'az')[0]->title);
+        self::assertSame('İyul 2026', $empty->months(2026, 7, 1, 'az_AZ')[0]->title);
+        self::assertSame(['Şubat 2026', 'Mart 2026'], array_map(static fn (CalendarMonth $month): string => $month->title, $empty->months(2026, 2, 2, 'tr')));
+        self::assertSame(['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'], $empty->weekdays('tr_TR'));
+        self::assertSame(['Dilluns', 'Dimarts', 'Dimecres', 'Dijous', 'Divendres', 'Dissabte', 'Diumenge'], $empty->weekdays('ca'));
+        self::assertSame('Febrer 2026', $empty->months(2026, 2, 1, 'ca_ES')[0]->title);
+        self::assertSame(['Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag', 'Zondag'], $empty->weekdays('nl_BE'));
+        self::assertSame('Februari 2026', $empty->months(2026, 2, 1, 'nl')[0]->title);
+        self::assertSame('Monday', $empty->weekdays('en_GB')[0]);
+    }
+
+    /**
+     * A primary language that is not two or three letters, whole, keeps the root rules and no transliterator of its own:
+     * Symfony String keeps every one it asks for for the life of the worker.
+     */
+    public function testALanguageOfAnotherShapeLeavesNoTransliteratorBehind(): void
+    {
+        $cache = new ReflectionProperty(AbstractUnicodeString::class, 'transliterators');
+        $empty = new PrintableCalendar(new Items([]), 'UTC');
+        $texts = array_map(static fn (string $locale): string => $empty->weekdays($locale)[0], ['i-klingon', 'no-bok']);
+        $kept = array_keys((array) $cache->getValue());
+
+        self::assertSame(['Monday', 'Mandag'], $texts);
+        self::assertSame([], array_values(array_intersect(['i-klingon-Title', 'no-bok-Title', 'tr1-Title', '1tr-Title'], $kept)));
     }
 
     /**

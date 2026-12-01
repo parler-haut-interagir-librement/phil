@@ -3,7 +3,8 @@
 With `phil/paged-media` installed, `PrintableCalendar` prints the calendar a month per page, by the library's calendar
 template: every item of the views — the events in the reader's locale, the almanac's dates — on each day it covers, its
 time first when it has one, a cancelled one marked `×`, the month and the weekdays named by ICU in the reader's
-language, the weeks from the configured first day.
+language, the weeks from the configured first day. Only the first letter of a name is made a capital, by the rules of
+that language: `Segunda-feira` in Portuguese, `İyun 2026` in Azerbaijani.
 
 ```php
 $pdf = $printable->document(2026, 11, count: 3, locale: 'fr_CA', tags: ['jeux'])->render();

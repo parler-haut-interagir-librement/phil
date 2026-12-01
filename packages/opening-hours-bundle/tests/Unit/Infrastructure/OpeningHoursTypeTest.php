@@ -45,6 +45,14 @@ final class OpeningHoursTypeTest extends TestCase
         self::assertSame(['opening_hours.specials', 'opening_hours.specials_help', 'opening_hours.timezone', 'phil_opening_hours'], [$view['specials']->vars['label'], $view['specials']->vars['help'], $view['timezone']->vars['label'], $view['specials']->vars['translation_domain']]);
         self::assertSame('Monday', $this->forms()->create(OpeningHoursType::class, null, ['locale' => 'en'])->createView()['monday']->vars['label']);
         self::assertSame('Úterý', $this->forms()->create(OpeningHoursType::class, null, ['locale' => 'cs'])->createView()['tuesday']->vars['label']);
+        // Only the first letter is a capital, by the language's rules: `Segunda-feira`, not `Segunda-Feira`.
+        $portuguese = $this->forms()->create(OpeningHoursType::class, null, ['locale' => 'pt_BR'])->createView();
+        self::assertSame(['Segunda-feira', 'Sábado'], [$portuguese['monday']->vars['label'], $portuguese['saturday']->vars['label']]);
+        self::assertSame(['Dilluns', 'Pazartesi', 'Maandag'], [
+            $this->forms()->create(OpeningHoursType::class, null, ['locale' => 'ca'])->createView()['monday']->vars['label'],
+            $this->forms()->create(OpeningHoursType::class, null, ['locale' => 'tr'])->createView()['monday']->vars['label'],
+            $this->forms()->create(OpeningHoursType::class, null, ['locale' => 'nl'])->createView()['monday']->vars['label'],
+        ]);
     }
 
     public function testTheFormsTimeZoneWinsAndMayBeHidden(): void

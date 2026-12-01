@@ -6,6 +6,15 @@ All notable changes to `phil/contact` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Fixed
+
+- The capital of what `PersonName::sortKey()` keeps of a particle follows the rules of the name's language, through
+  `symfony/string`, now required: `İbn Sina, Ali` for a Turkish name rather than `Ibn Sina, Ali`, `IJ` in Dutch.
+
 ## 0.1.0-alpha - 2026-11-12
 
 ### Added

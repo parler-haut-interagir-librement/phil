@@ -1,10 +1,11 @@
-<!-- phil-dev source-sha256=eae783ca451cf7c4716bc7ae6a0c3673b29014eaeb46d003c773e7d5984cab27 -->
+<!-- phil-dev source-sha256=45f3f320399db0f40eb5beb77d2aa291a538f06d2ecee7155bd81ecb456223c1 -->
 # Le calendrier imprimé
 
 Avec `phil/paged-media` installé, `PrintableCalendar` imprime le calendrier à raison d'un mois par page, avec le gabarit
 de calendrier de la bibliothèque : chaque élément des vues (les événements dans la locale du lecteur, les dates de
 l'almanach) sur chaque jour qu'il couvre, son heure d'abord quand il en a une, un élément annulé marqué `×`, le mois et
-les jours de la semaine nommés par ICU dans la langue du lecteur, les semaines à partir du premier jour configuré.
+les jours de la semaine nommés par ICU dans la langue du lecteur, les semaines à partir du premier jour configuré. Seule la première lettre d'un nom prend la majuscule, selon les règles
+de cette langue : `Segunda-feira` en portugais, `İyun 2026` en azéri.
 
 ```php
 $pdf = $printable->document(2026, 11, count: 3, locale: 'fr_CA', tags: ['jeux'])->render();

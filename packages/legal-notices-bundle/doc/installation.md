@@ -5,7 +5,8 @@
 - PHP 8.5 or later with `ext-intl`, Symfony 8.2 or later and Twig, with the Twig bundle and the translator for the
   pages.
 - Symfony UX Twig Components and the recipes `badge` and `table` of the PHIL UX kit, installed by the Symfony UX
-  Toolkit, for the pages; twig/intl-extra writes their lists in the language of the page.
+  Toolkit, for the pages; twig/intl-extra writes their lists in the language of the page, and twig/string-extra makes
+  the first letter of a footer link a capital without lowering the others.
 - phil/markup for bodies in Markdown, UJO (Universal JSON Output) or HTML; without it, bodies are plain text.
 - phil/privacy-bundle for the retention periods of its schedule, phil/terms-bundle for its policies among the footer
   links, phil/sitemap-bundle for the pages in the sitemap, phil/structured-data-bundle for the pages in JSON-LD: each is

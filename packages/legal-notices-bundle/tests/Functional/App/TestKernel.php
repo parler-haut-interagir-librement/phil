@@ -28,7 +28,7 @@ use Twig\Extra\Html\HtmlExtension;
  *
  * The recipes are those of the PHIL UX kit, or of the Shadcn kit of the Symfony UX Toolkit with Twig's HTML extension
  * for their variants and the filter of Tailwind's classes returning the classes as they come. With `$twigExtra`, the
- * application has TwigExtraBundle too, its intl part enabled.
+ * application has TwigExtraBundle too, its intl and string parts enabled.
  */
 final class TestKernel extends Kernel
 {
@@ -166,7 +166,7 @@ final class TestKernel extends Kernel
         $container->services()->set(FixedSchedule::class);
 
         if ($this->twigExtra) {
-            $container->extension('twig_extra', ['intl' => ['enabled' => true]]);
+            $container->extension('twig_extra', ['intl' => ['enabled' => true], 'string' => ['enabled' => true]]);
         }
 
         if (self::SHADCN === $this->kit) {

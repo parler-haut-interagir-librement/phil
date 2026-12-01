@@ -17,6 +17,12 @@ The next version is 0.1.2-alpha.
 - The development requirements accept `phil/privacy-bundle` 0.4, the minor version of its main branch and no earlier
   one, so that the package installs on its own beside that bundle.
 
+### Fixed
+
+- The printed months and weekdays only have their first letter made a capital, by the rules of the reader's language,
+  through `symfony/string`, now required: `Segunda-feira` in Portuguese rather than `Segunda-Feira`, `İyun 2026` in
+  Azerbaijani rather than `Iyun 2026`.
+
 ## 0.1.1-alpha - 2026-11-25
 
 ### Added

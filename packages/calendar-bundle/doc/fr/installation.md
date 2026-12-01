@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8e8f3fac2523a5145854d7f830cbd20b030e4845cbd625a8a355b91210ab2eae -->
+<!-- phil-dev source-sha256=0a38b9b8d8b84ed37ccb55c3650827fbde199fb1b6fb773160bd9f6545a58947 -->
 # Installation
 
 | Prérequis | Version | Pourquoi |
@@ -6,6 +6,7 @@
 | PHP | 8.5 ou plus récent | Le plancher que déclare le bundle |
 | `ext-intl` | n'importe laquelle | Le moment où une occurrence a lieu, écrit par ICU |
 | `ext-mbstring` | n'importe laquelle | Les longueurs et le repliement des lignes en caractères |
+| `symfony/string` | ^8.2 | La première lettre d'un mois ou d'un jour imprimé mise en majuscule selon les règles de sa langue |
 | `ext-sodium` | n'importe laquelle | Le secret du flux d'un membre, écrit en hexadécimal |
 | `phil/recurrence`, `phil/recurrence-bundle` | ^0.1@dev | Les règles, leur type de colonne `phil_rrule` et leur champ de formulaire |
 | `phil/doctrine-behaviours`, `phil/locale-dimensions` | ^0.1@dev | Les traductions des événements et des lieux, et leurs locales |

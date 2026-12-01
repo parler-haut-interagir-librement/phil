@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use IntlDateFormatter;
 use InvalidArgumentException;
+use Locale;
 use Phil\CalendarBundle\Application\View\CalendarView;
 use Phil\CalendarBundle\Application\View\Item;
 use Phil\CalendarBundle\Application\View\Items;
@@ -16,15 +17,21 @@ use Phil\PagedMedia\Pdf\Document;
 use Phil\PagedMedia\Template\Calendar as CalendarTemplate;
 use Phil\PagedMedia\Template\CalendarMonth;
 
+use function Symfony\Component\String\u;
+
 /**
  * The calendar printed, a month per page, by the calendar template of `phil/paged-media`: every item of the views —
  * events in the reader's locale, the almanac's dates — on each day it covers, a time before those that have one, the
- * month and the weekdays named by ICU in the reader's language.
+ * month and the weekdays named by ICU in the reader's language. Only the first letter of a name is made a capital, by
+ * the rules of that language: `Segunda-feira` in Portuguese, `İyun 2026` in Azerbaijani.
  */
 final readonly class PrintableCalendar
 {
     /** The months printed at once, at most. */
     public const int MONTHS = 24;
+
+    /** The first letter of a text, after what is not a letter; `ij` for Dutch, which makes it `IJ`. */
+    private const string FIRST_LETTER = '/^\P{L}*(?:[iI][jJ]|\p{L})/u';
 
     public function __construct(
         private Items $items,
@@ -66,7 +73,7 @@ final readonly class PrintableCalendar
             }
 
             ksort($events);
-            $months[] = new CalendarMonth((int) $day->format('Y'), (int) $day->format('n'), mb_convert_case((string) $title->format($day), \MB_CASE_TITLE), $events);
+            $months[] = new CalendarMonth((int) $day->format('Y'), (int) $day->format('n'), $this->capital((string) $title->format($day), $locale), $events);
         }
 
         return $months;
@@ -93,7 +100,19 @@ final readonly class PrintableCalendar
         // 2024-01-01 is a Monday.
         $monday = new DateTimeImmutable('2024-01-01', new DateTimeZone('UTC'));
 
-        return array_map(fn (int $offset): string => mb_convert_case((string) $name->format($monday->modify(\sprintf('+%d days', ($this->firstWeekday - 1 + $offset) % 7))), \MB_CASE_TITLE), range(0, 6));
+        return array_map(fn (int $offset): string => $this->capital((string) $name->format($monday->modify(\sprintf('+%d days', ($this->firstWeekday - 1 + $offset) % 7))), $locale), range(0, 6));
+    }
+
+    /**
+     * A text with its first letter made a capital by the rules of a language: `İ` in Turkish and Azerbaijani, `IJ` in
+     * Dutch. The language alone is kept, two or three letters, so that the transliterators Symfony String keeps for the
+     * life of a worker stay few whatever locales the requests bring.
+     */
+    private function capital(string $text, string $locale): string
+    {
+        $language = Locale::getPrimaryLanguage($locale) ?? '';
+
+        return u($text)->localeTitle(1 === preg_match('/^[a-z]{2,3}$/', $language) ? $language : 'und', self::FIRST_LETTER)->toString();
     }
 
     /**

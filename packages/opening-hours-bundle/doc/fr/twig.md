@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5c3d542e0deab6f12b7ea1aea1e9d37062397412d32395337d43a0d812f22146 -->
+<!-- phil-dev source-sha256=e598577df2a13413203d315a0b9afc373c11fffd9d8877c35681c83d363e8437 -->
 # Twig
 
 | Fonction | Donne |
@@ -11,7 +11,8 @@
 
 Les jours, les dates et les heures sont écrits par ICU dans la langue de la requête, ou dans celle donnée ; la fin du
 jour s'écrit minuit. Le filtre `capitalize` de Twig mettrait en minuscules toutes les lettres après la première,
-`Monday – friday` : c'est le `heading` d'une ligne qu'il faut mettre en début de ligne. Les formateurs sont construits
+`Monday – friday` : c'est le `heading` d'une ligne qu'il faut mettre en début de ligne. Sa majuscule, comme celle des libellés du formulaire, suit les règles de la langue :
+`Segunda-feira – quarta-feira` en portugais, le `İ` pointé du turc, le `IJ` du néerlandais. Les formateurs sont construits
 une seule fois par langue et par style, puis gardés.
 
 ## Le gabarit de tableau

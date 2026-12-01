@@ -42,6 +42,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Reference;
 use Twig\Extra\Intl\IntlExtension;
+use Twig\Extra\String\StringExtension;
 
 /**
  * The services of the configuration. The identity, the versions written in the configuration and the consent
@@ -74,6 +75,8 @@ final class LegalNoticesServices
     public const string SITEMAP_ROUTES = RouteUrlProvider::class;
 
     public const string INTL_EXTENSION = 'phil_legal_notices.twig.intl_extension';
+
+    public const string STRING_EXTENSION = 'phil_legal_notices.twig.string_extension';
 
     private function __construct()
     {
@@ -117,9 +120,11 @@ final class LegalNoticesServices
             ->addTag('twig.attribute_extension')
             ->addTag('twig.runtime');
 
-        // format_list, which writes the lists of the pages in their language; IntlExtensionPass removes it when the
+        // format_list, which writes the lists of the pages in their language, and u, which makes the first letter of a
+        // footer link a capital without lowering the others; TwigExtraExtensionPass removes each one when the
         // application registers its own, through TwigExtraBundle for instance.
         $container->register(self::INTL_EXTENSION, IntlExtension::class)->addTag('twig.extension');
+        $container->register(self::STRING_EXTENSION, StringExtension::class)->addTag('twig.extension');
 
         $container->register(CheckCommand::class, CheckCommand::class)->setArguments([$notices])->addTag('console.command');
         $container->register(AnnounceCommand::class, AnnounceCommand::class)->setArguments([$notices, new Reference('event_dispatcher'), $clock])->addTag('console.command');

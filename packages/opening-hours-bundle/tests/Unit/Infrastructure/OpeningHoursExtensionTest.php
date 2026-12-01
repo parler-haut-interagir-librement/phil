@@ -72,6 +72,8 @@ final class OpeningHoursExtensionTest extends TestCase
         self::assertSame(['Monday – Wednesday', 'Monday – Wednesday'], array_values(array_intersect_key($extension->week($this->hours(), 'en_US')[0], ['days' => 0, 'heading' => 0])));
         self::assertSame(['Montag – Mittwoch', 'Montag – Mittwoch'], array_values(array_intersect_key($extension->week($this->hours(), 'de')[0], ['days' => 0, 'heading' => 0])));
         self::assertSame(['понедельник – среда', 'Понедельник – среда'], array_values(array_intersect_key($extension->week($this->hours(), 'ru')[0], ['days' => 0, 'heading' => 0])));
+        self::assertSame(['segunda-feira – quarta-feira', 'Segunda-feira – quarta-feira'], array_values(array_intersect_key($extension->week($this->hours(), 'pt')[0], ['days' => 0, 'heading' => 0])));
+        self::assertSame(['Pazartesi – Çarşamba', 'Pazartesi – Çarşamba'], array_values(array_intersect_key($extension->week($this->hours(), 'tr')[0], ['days' => 0, 'heading' => 0])));
         self::assertSame([], $extension->week(null));
     }
 

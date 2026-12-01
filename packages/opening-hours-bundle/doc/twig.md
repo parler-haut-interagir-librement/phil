@@ -10,7 +10,8 @@
 
 Days, dates and times are written by ICU in the request's language, or the one given; the end of the day is written
 as midnight. Twig's `capitalize` filter would lower every letter after the first, `Monday – friday`: a row's
-`heading` is the one to put at the start of a line. The formatters are built once per language and style, and kept.
+`heading` is the one to put at the start of a line. Its capital, like that of the form's labels, follows the rules of
+the language: `Segunda-feira – quarta-feira` in Portuguese, the dotted `İ` of Turkish, the `IJ` of Dutch. The formatters are built once per language and style, and kept.
 
 ## The table template
 

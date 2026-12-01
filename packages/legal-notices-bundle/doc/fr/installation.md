@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4affe70783d8c426f50636feae4347701aeca62aa068f263d5190f348fc6bfa5 -->
+<!-- phil-dev source-sha256=76cb4e8a95eb189093b8eb7c4903f898100f52397ca804360bad55fc138fa8ca -->
 # Installation
 
 ## Prérequis
@@ -6,7 +6,8 @@
 - PHP 8.5 ou plus récent avec `ext-intl`, Symfony 8.2 ou plus récent et Twig, avec le bundle Twig et le traducteur pour
   les pages.
 - Symfony UX Twig Components et les recettes `badge` et `table` du kit PHIL UX, installées par le Symfony UX Toolkit,
-  pour les pages ; twig/intl-extra écrit leurs listes dans la langue de la page.
+  pour les pages ; twig/intl-extra écrit leurs listes dans la langue de la page, et
+  twig/string-extra met en majuscule la première lettre d'un lien du pied de page sans abaisser les autres.
 - phil/markup pour des corps en Markdown, en UJO (Universal JSON Output) ou en HTML ; sans lui, les corps sont en texte
   brut.
 - phil/privacy-bundle pour les durées de conservation de son calendrier, phil/terms-bundle pour ses politiques parmi
