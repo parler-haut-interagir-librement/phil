@@ -86,7 +86,7 @@ $event = new RemoteEvent('invoice.paid', 'msg_2Lh7Xk', ['timestamp' => $now->for
 $bus->dispatch(new SendWebhookMessage($subscriber, $event));   // or $transport->send($subscriber, $event)
 ```
 
-`webhook_transport: true` règle aussi le `signature_format` du composant (`webhook.signature_format`, ou
+`webhook_transport: true` règle le `signature_format` du composant (`webhook.signature_format`, ou
 `framework.webhook.signature_format`) à `standard` : le composant met alors le nom de l'événement dans le corps, sous
 le `type` qu'un récepteur exige et que la signature couvre, et n'envoie aucun en-tête `Webhook-Event`, qu'aucune
 signature ne couvrirait. Le réglage est ajouté en tête, de sorte que le `signature_format` de l'application l'emporte :
@@ -114,8 +114,24 @@ Les services du composant sont décorés, non remplacés :
   URL que `WebhookSender` refuse, sous les mêmes `allow_plain_http` et `allow_localhost`, et échoue avec la même
   `DeliveryFailed` : une réponse hors de `2xx` donne son état, l'absence de réponse l'erreur de transport, chaque URL
   réduite à son origine ;
-- le client HTTP du transport est enveloppé dans `NoPrivateNetworkHttpClient`, sauf avec `allow_private_networks: true`
-  ou si le composant le protège déjà avec `webhook.no_private_network`.
+- sauf avec `allow_private_networks: true`, la protection propre au composant est activée,
+  `webhook.no_private_network.enabled: true` : son `webhook.http_client` enveloppe le client HTTP du transport dans
+  `NoPrivateNetworkHttpClient`, qui refuse un hôte qui se résout en une adresse de bouclage, privée, de lien local ou
+  réservée avant tout envoi, un `DeliveryFailed` sans état dont le message dit que l'hôte `is blocked`.
+
+La protection est ajoutée en tête comme `signature_format`, de sorte que le `no_private_network` de l'application
+l'emporte. Son `allow_list` laisse le transport joindre des adresses données, en notation CIDR, pendant que toute autre
+adresse privée reste refusée ; son `subnets` remplace la liste des sous-réseaux privés :
+
+```yaml
+webhook:
+    no_private_network:
+        allow_list: ['10.20.0.0/16']   # les récepteurs internes, et aucune autre adresse privée
+```
+
+`allow_private_networks` est lu avant la fusion de la configuration, comme `webhook_transport` : donnez-le en booléen.
+Toute autre valeur, un paramètre ou une variable d'environnement, garde la protection. `WebhookSender` n'est pas celui
+du composant : il garde son propre `NoPrivateNetworkHttpClient`, que l'`allow_list` du composant n'atteint pas.
 
 **Le secret de l'abonné n'est jamais une clé.** Un `SendWebhookMessage` voyage sérialisé dans le transport de
 Messenger, abonné et secret compris : chaque abonné reçoit `StandardWebhooksRequestSigner::SUBSCRIBER_SECRET`, un nom

@@ -24,6 +24,7 @@ Chacun est un alias que l'application fait pointer vers un service à elle — v
 | `connection` | Là où les identifiants traités sont gardés ; `null` pour un stockage propre à l'application |
 | `allow_private_networks`, `allow_plain_http` | Si les livraisons peuvent aller vers des adresses privées et en HTTP simple — pour des récepteurs auxquels l'application elle-même fait confiance |
 | `webhook_transport` | Si le `webhook.transport` du composant Webhook signe selon Standard Webhooks, avec `symfony/webhook` |
+| `webhook.no_private_network` (celui du composant) | Activé par le bundle avec `webhook_transport` sauf avec `allow_private_networks` ; l'`allow_list`, le `subnets` ou l'`enabled` de l'application l'emporte |
 
 ## Services
 
