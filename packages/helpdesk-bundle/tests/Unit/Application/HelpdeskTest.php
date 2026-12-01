@@ -26,6 +26,7 @@ use Phil\HelpdeskBundle\Infrastructure\Doctrine\HelpdeskTables;
 use Phil\HelpdeskBundle\Tests\Unit\Fixture\Desk;
 use Phil\HelpdeskBundle\Tests\Unit\Fixture\FixedCannedReplies;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Workflow\Event\GuardEvent;
 
@@ -285,6 +286,37 @@ final class HelpdeskTest extends TestCase
         $this->expectException(TransitionRefused::class);
 
         $desk->helpdesk->apply($id, 'close');
+    }
+
+    /**
+     * `workflow.announce` asks every guard of the transitions enabled after a transition, with no one listening: it is
+     * off unless asked. Resolving a new request asks the guard of `resolve`; announced, those of `answer`, `reopen` and
+     * `close` too.
+     *
+     * @param array{guards: int, announces: int} $expected
+     */
+    #[TestWith([null, ['guards' => 1, 'announces' => 0]])]
+    #[TestWith([false, ['guards' => 1, 'announces' => 0]])]
+    #[TestWith([true, ['guards' => 4, 'announces' => 1]])]
+    public function testTheAnnounceEventIsOffUnlessAsked(?bool $announce, array $expected): void
+    {
+        $desk = new Desk();
+        $id = $desk->open();
+        $helpdesk = null === $announce
+            ? new Helpdesk($desk->tickets, $desk->conversations, $desk->queues, $desk->access, $desk->clock, new NoCannedReplies(), $desk->dispatcher)
+            : new Helpdesk($desk->tickets, $desk->conversations, $desk->queues, $desk->access, $desk->clock, new NoCannedReplies(), $desk->dispatcher, $announce);
+        $counts = ['guards' => 0, 'announces' => 0];
+        $desk->dispatcher->addListener('workflow.phil_helpdesk_ticket.guard', static function () use (&$counts): void {
+            ++$counts['guards'];
+        });
+        $desk->dispatcher->addListener('workflow.phil_helpdesk_ticket.announce', static function () use (&$counts): void {
+            ++$counts['announces'];
+        });
+
+        $helpdesk->apply($id, 'resolve');
+
+        self::assertSame(Status::Resolved, $this->statusOf($desk, $id));
+        self::assertSame($expected, $counts);
     }
 
     public function testARequestMovesBetweenTheQueuesOfTheAgent(): void

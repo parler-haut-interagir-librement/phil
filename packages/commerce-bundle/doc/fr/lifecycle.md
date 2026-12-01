@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=658fb2b337057851475b72fe36cd7547969b3ed4d4bfb7d5a0892e7ff3fdab87 -->
+<!-- phil-dev source-sha256=6cfde8d803c59e4cea1625eb4e397110f0a018a45cae2dccd8d91d5404729add -->
 # Le cycle de vie d'une commande
 
 Les états d'une commande — panier, soumission, passée, annulée — sont décrits par `symfony/workflow` : la machine à
@@ -37,8 +37,9 @@ $lifecycle->cancel($order, $now, 'employee-7');
 - **La commande fait le passage** : `OrderMarkingStore` stocke une place en appelant la méthode de la commande, avec le
   moment que le contexte du workflow garde sous `at` ; un invariant que la commande respecte — un panier vide n'est
   jamais passé — lève depuis là.
-- **Les événements suivent** : `leave`, `transition`, `enter`, `entered`, `completed` et `announce`, sous
-  `workflow.phil_commerce_order.*`, comme Symfony les nomme.
+- **Les événements suivent** : `leave`, `transition`, `enter`, `entered` et `completed`, sous
+  `workflow.phil_commerce_order.*`, comme Symfony les nomme. `announce` ne suit qu'avec `workflow_announce: true`
+  ([configuration.md](configuration.md)) : il demande à chaque garde des transitions alors permises.
 - **Chaque passage est journalisé** : un `OrderStateChange` par passage, avec la transition, qui l'a fait et quand, par
   `OrderJournal` (`DoctrineOrderJournal` avec DoctrineBundle, table `phil_commerce_order_state_change`). La ligne est
   stockée au prochain commit de l'application.

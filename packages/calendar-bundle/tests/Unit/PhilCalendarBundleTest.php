@@ -99,7 +99,8 @@ final class PhilCalendarBundleTest extends TestCase
         self::assertTrue($container->getDefinition(CalendarChoiceType::class)->hasTag('form.type'));
         self::assertSame(DoctrineCalendarChoiceRepository::class, (string) $container->getAlias(CalendarChoiceRepository::class));
         self::assertSame(DoctrinePersonalFeedTokenRepository::class, (string) $container->getAlias(PersonalFeedTokenRepository::class));
-        self::assertEquals([new Reference(Calendar::class), new Reference(DoctrineEventRepository::class), new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(Proposals::class)->getArguments());
+        self::assertEquals([new Reference(Calendar::class), new Reference(DoctrineEventRepository::class), new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE), false], $container->getDefinition(Proposals::class)->getArguments());
+        self::assertTrue($this->load([['workflow_announce' => true]])->getDefinition(Proposals::class)->getArgument(3), 'the application turns workflow.announce back on');
         self::assertEquals([new Reference(Items::class), 'America/Toronto', 7], $container->getDefinition(PrintableCalendar::class)->getArguments());
 
         foreach ([Attendees::class, PersonalCalendar::class, CalendarChoices::class, PersonalFeeds::class, Proposals::class, PrintableCalendar::class] as $public) {

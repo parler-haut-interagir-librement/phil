@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=dc252150621f38c6e0b2627c090e76e74aad70a5c6967165ae00068aefc6b89d -->
+<!-- phil-dev source-sha256=eb03521ee015ee17382ff3c8c3c84454afb74fe6de29dc958567077256b98049 -->
 # Référence de la configuration
 
 L'alias de l'extension est `phil_commerce`. Ses clés sont la table des taux de taxe, les reçus, les types de documents, les
 statuts de commande, l'emballage-cadeau, les paiements hors ligne, les liens de paiement, l'expiration des commandes
-impayées et les remboursements.
+impayées, les remboursements et l'événement `workflow.announce` du workflow des commandes.
 
 ```yaml
 # config/packages/phil_commerce.yaml
@@ -35,6 +35,7 @@ phil_commerce:
 | `payment_links.default_hours`, `payment_links.max_hours` | entier | `72`, `720` | La durée par défaut d'un lien de paiement, et sa durée maximale ([payment-links.md](payment-links.md)) |
 | `order_expiry.unpaid_hours`, `order_expiry.delete_after_days` | entier ou `null` | `24`, `30` | Pour les commandes d'aucun canal que la boutique connaît : quand une commande impayée expire, quand une commande expirée est supprimée ([expiry.md](expiry.md)) |
 | `refunds.single_step` | booléen | `false` | Si accorder un remboursement l'exécute aussitôt ([refunds.md](refunds.md)) |
+| `workflow_announce` | booléen | `false` | Si le workflow `phil_commerce_order` répartit `workflow.announce` après chaque transition ; l'événement demande à chaque garde des transitions alors permises, il reste donc coupé sauf si un écouteur en a besoin ([lifecycle.md](lifecycle.md)) |
 
 - **Les catégories, les zones, les codes de taux et les codes de `tax_numbers` sont gardés tels qu'écrits** :
   `digital-goods`, `CA-QC` et `QC-TVQ` gardent leurs tirets, pour correspondre aux catégories de taxe des articles

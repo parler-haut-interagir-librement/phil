@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2da746f565a4d3777b8ec0eb60cc22b6173843379822a86db95424b19715bf96 -->
+<!-- phil-dev source-sha256=e110bf27b4bde41b84110b71f718718cd709f7e093b60e0cf2a3be3b49c912d7 -->
 # Demandes
 
 ## Une demande est une conversation
@@ -79,6 +79,10 @@ final class CloseAfterTheSurvey
     }
 }
 ```
+
+`workflow.announce` n'est pas répartie sauf si `workflow_announce` est vrai
+([Configuration](configuration.md#workflow_announce)) : après chaque transition, elle demanderait à chaque garde des
+transitions alors permises.
 
 ## Événements
 

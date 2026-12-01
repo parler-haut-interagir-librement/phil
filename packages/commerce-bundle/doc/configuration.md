@@ -1,8 +1,8 @@
 # Configuration reference
 
 The extension alias is `phil_commerce`. Its keys are the table of tax rates, the receipts, the document types, the
-order statuses, the gift wrapping, the offline payments, the payment links, the expiry of unpaid orders and the
-refunds.
+order statuses, the gift wrapping, the offline payments, the payment links, the expiry of unpaid orders, the
+refunds and the `workflow.announce` event of the orders' workflow.
 
 ```yaml
 # config/packages/phil_commerce.yaml
@@ -34,6 +34,7 @@ phil_commerce:
 | `payment_links.default_hours`, `payment_links.max_hours` | int | `72`, `720` | How long a payment link lasts by default, and at most ([payment-links.md](payment-links.md)) |
 | `order_expiry.unpaid_hours`, `order_expiry.delete_after_days` | int or `null` | `24`, `30` | For orders of no channel the store knows: when an unpaid order expires, when an expired one is deleted ([expiry.md](expiry.md)) |
 | `refunds.single_step` | bool | `false` | Whether granting a refund executes it at once ([refunds.md](refunds.md)) |
+| `workflow_announce` | bool | `false` | Whether the workflow `phil_commerce_order` dispatches `workflow.announce` after each transition; the event asks every guard of the transitions then enabled, so it stays off unless a listener needs it ([lifecycle.md](lifecycle.md)) |
 
 - **Categories, zones, rate codes and the codes of `tax_numbers` are kept as written**: `digital-goods`, `CA-QC`
   and `QC-TVQ` keep their dashes, so they match the tax categories of the sellables, the tax zones of the orders

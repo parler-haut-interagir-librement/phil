@@ -4,6 +4,17 @@ All notable changes to `phil/commerce-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.4-alpha.
+
+### Changed
+
+- The workflow `phil_commerce_order` no longer dispatches `workflow.announce`, which asked every guard of the
+  transitions enabled after each transition, the application's included, with no one listening.
+  `phil_commerce.workflow_announce: true` dispatches it again; every other event of `symfony/workflow` is dispatched as
+  before. `OrderWorkflow::create()` takes the flag after the dispatcher.
+
 ## 0.5.3-alpha - 2026-11-29
 
 ### Security

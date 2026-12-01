@@ -67,6 +67,7 @@ final class RightsConfiguration
                 ->scalarNode('export_archive')->info('Service id of an ExportArchive; null, encrypted files in export_directory.')->defaultNull()->end()
                 ->scalarNode('export_directory')->info('The private directory of the exports written before an erasure.')->defaultValue('%kernel.project_dir%/var/privacy-exports')->cannotBeEmpty()->end()
                 ->scalarNode('export_retention')->info('ISO 8601 duration an export is kept for the person to fetch it.')->defaultValue('P7D')->cannotBeEmpty()->end()
+                ->booleanNode('workflow_announce')->info('Dispatches "workflow.announce" after each transition of the "phil_privacy_account_deletion" workflow. It asks every guard of the transitions then enabled again, so it stays off unless a listener needs it.')->defaultFalse()->end()
             ->end();
     }
 

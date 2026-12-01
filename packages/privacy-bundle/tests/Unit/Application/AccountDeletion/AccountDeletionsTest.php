@@ -30,6 +30,7 @@ use Phil\PrivacyBundle\Tests\Unit\Application\Fixture\RecordingLockStore;
 use Phil\PrivacyBundle\Tests\Unit\Application\Fixture\ScriptedLockStore;
 use Phil\PrivacyBundle\Tests\Unit\Application\Fixture\StaleFirstRead;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Clock\MockClock;
@@ -311,6 +312,33 @@ final class AccountDeletionsTest extends TestCase
 
         self::assertNull($removed->advance($deletion->id));
         self::assertSame(0, $this->eraser->calls);
+    }
+
+    /**
+     * `workflow.announce` asks every guard of the transitions enabled after a transition, with no one listening: it is
+     * off unless asked. The export asks the guard of `export`; announced, that of `erase` too.
+     *
+     * @param array{guards: int, announces: int} $expected
+     */
+    #[TestWith([null, ['guards' => 1, 'announces' => 0]])]
+    #[TestWith([false, ['guards' => 1, 'announces' => 0]])]
+    #[TestWith([true, ['guards' => 2, 'announces' => 1]])]
+    public function testTheAnnounceEventIsOffUnlessAsked(?bool $announce, array $expected): void
+    {
+        $dispatcher = new EventDispatcher();
+        $counts = ['guards' => 0, 'announces' => 0];
+        $dispatcher->addListener('workflow.phil_privacy_account_deletion.guard', static function () use (&$counts): void {
+            ++$counts['guards'];
+        });
+        $dispatcher->addListener('workflow.phil_privacy_account_deletion.announce', static function () use (&$counts): void {
+            ++$counts['announces'];
+        });
+        $deletion = new AccountDeletion(str_repeat('a', 32), $this->subject, DeletionPlace::Requested, $this->clock->now(), $this->clock->now());
+
+        (null === $announce ? DeletionWorkflow::create($dispatcher) : DeletionWorkflow::create($dispatcher, $announce))->apply($deletion, DeletionWorkflow::EXPORT);
+
+        self::assertSame(DeletionPlace::Exported, $deletion->getPlace());
+        self::assertSame($expected, $counts);
     }
 
     public function testTheWorkflowDeclaresItsPlacesInTheOrderOfTheStages(): void

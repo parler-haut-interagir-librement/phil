@@ -54,7 +54,7 @@ final class BundleRegistrationTest extends FunctionalTestCase
         $kernel = new TestKernel('test', true, ['foo' => true]);
 
         $this->expectException(InvalidConfigurationException::class);
-        $this->expectExceptionMessageIsOrContains('Unrecognized option "foo" under "phil_commerce". Available options are "document_types", "gift_wrapping", "offline_payments", "order_expiry", "order_statuses", "payment_links", "receipts", "refunds", "tax_rates".');
+        $this->expectExceptionMessageIsOrContains('Unrecognized option "foo" under "phil_commerce". Available options are "document_types", "gift_wrapping", "offline_payments", "order_expiry", "order_statuses", "payment_links", "receipts", "refunds", "tax_rates", "workflow_announce".');
 
         $kernel->boot();
     }

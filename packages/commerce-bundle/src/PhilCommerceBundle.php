@@ -270,6 +270,10 @@ final class PhilCommerceBundle extends AbstractBundle
                         ->end()
                     ->end()
                 ->end()
+                ->booleanNode('workflow_announce')
+                    ->info('Dispatches "workflow.announce" after each transition of the "phil_commerce_order" workflow. It asks every guard of the transitions then enabled again, so it stays off unless a listener needs it.')
+                    ->defaultFalse()
+                ->end()
             ->end();
     }
 
@@ -318,7 +322,7 @@ final class PhilCommerceBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{tax_rates: array<string, array<string, array<string, string>>>, receipts: array{enabled: bool, issuer?: array{name: string, address: list<string>, tax_numbers: array<string, string>}, receipt_prefix: string, credit_note_prefix: string, number_digits: int}, document_types: array<string, array{prefix: string, digits: int, visibility: string}>, order_statuses: array<string, string>, gift_wrapping: array{enabled: bool, recycled_option: bool, label: string, prices: array<string, string>, recycled_prices: array<string, string>}, offline_payments: list<string>, payment_links: array{default_hours: int, max_hours: int}, order_expiry: array{unpaid_hours: int|null, delete_after_days: int|null}, refunds: array{single_step: bool}} $config */
+        /** @var array{tax_rates: array<string, array<string, array<string, string>>>, receipts: array{enabled: bool, issuer?: array{name: string, address: list<string>, tax_numbers: array<string, string>}, receipt_prefix: string, credit_note_prefix: string, number_digits: int}, document_types: array<string, array{prefix: string, digits: int, visibility: string}>, order_statuses: array<string, string>, gift_wrapping: array{enabled: bool, recycled_option: bool, label: string, prices: array<string, string>, recycled_prices: array<string, string>}, offline_payments: list<string>, payment_links: array{default_hours: int, max_hours: int}, order_expiry: array{unpaid_hours: int|null, delete_after_days: int|null}, refunds: array{single_step: bool}, workflow_announce: bool} $config */
         $builder->registerForAutoconfiguration(SellableResolver::class)->addTag(self::SELLABLE_RESOLVER_TAG);
         $builder->registerForAutoconfiguration(UnitPriceResolver::class)->addTag(self::UNIT_PRICE_RESOLVER_TAG);
         $builder->registerForAutoconfiguration(OrderProcessor::class)->addTag(self::ORDER_PROCESSOR_TAG);
@@ -369,7 +373,7 @@ final class PhilCommerceBundle extends AbstractBundle
         $services->set(OrderMarkingStore::class);
         $services->set(OrderWorkflow::SERVICE, StateMachine::class)
             ->factory(OrderWorkflow::create(...))
-            ->args([service(OrderMarkingStore::class), service('event_dispatcher')->nullOnInvalid()])
+            ->args([service(OrderMarkingStore::class), service('event_dispatcher')->nullOnInvalid(), $config['workflow_announce']])
             ->public();
         $services->set(UnknownShipments::class);
         $services->alias(OrderShipments::class, UnknownShipments::class)->public();

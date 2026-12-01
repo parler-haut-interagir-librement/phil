@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3946c96726823db333c00512c8cae37bbcfc2a2eb10ce73d71783f498f290dc9 -->
+<!-- phil-dev source-sha256=862f1fb06b560fe7cc8668c6d03e5f467a90b910abf89d2df7681c4af3de74a2 -->
 # Supprimer un compte
 
 `AccountDeletions` supprime un compte par étapes, sur `symfony/workflow` : une demande, un délai pendant lequel la
@@ -22,6 +22,9 @@ public function deliver(CompletedEvent $event): void
     // Send it to the person: their account is erased when this listener returns.
 }
 ```
+
+`workflow.announce` est le seul événement laissé de côté, sauf si `account_deletion.workflow_announce` est vrai : après
+chaque transition, elle demanderait à chaque garde des transitions alors permises.
 
 ## La personne
 

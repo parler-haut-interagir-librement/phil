@@ -37,6 +37,9 @@ phil_helpdesk:
     notifications:
         enabled: true
         type: phil_helpdesk.assigned
+
+    # Whether the workflow dispatches workflow.announce after each transition.
+    workflow_announce: false
 ```
 
 ## `queues`
@@ -65,3 +68,9 @@ renders in the dashboard's layout. The default is a bare HTML page.
 With phil/notifications-bundle registered, the type is declared to it with the channels `site` and `email`, and an agent
 is notified when someone else assigns them a request. `enabled: false` turns it off. The messages of the conversation
 are notified by phil/conversation-bundle, as for any conversation.
+
+## `workflow_announce`
+
+Whether the workflow `phil_helpdesk_ticket` dispatches `workflow.announce` after each transition. The event asks every
+guard of the transitions then enabled, the application's included, so it stays off unless a listener needs it; every
+other event of `symfony/workflow` is dispatched either way.

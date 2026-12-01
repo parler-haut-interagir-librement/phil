@@ -64,8 +64,10 @@ final class HelpdeskServicesTest extends TestCase
             new Reference('clock'),
             new Reference(CannedReplies::class),
             new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+            false,
         ], $helpdesk->getArguments());
         self::assertTrue($helpdesk->isPublic());
+        self::assertTrue($this->load([[...self::CONFIG, 'workflow_announce' => true]])->getDefinition(Helpdesk::class)->getArgument(7), 'the application turns workflow.announce back on');
 
         self::assertEquals([$connection], $container->getDefinition(SchemaListener::class)->getArguments());
 

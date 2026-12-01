@@ -57,6 +57,11 @@ final class PublishOnlyWithATitle
 A blocked guard makes the transition not enabled, so `publish()` throws `TransitionRefused`. The subject is the
 localized draft row.
 
+`workflow.announce` is not dispatched: after each transition it would ask every guard of the transitions then
+enabled, the application's included, with no one listening. An application that listens to it sets
+`phil_content.workflow_announce: true` ([configuration.md](configuration.md#workflow_announce)); the
+`phil_content_publication` workflow follows the same key.
+
 ## Publishing
 
 `ContentPublisher::publish(ContentRoot $root, Locale $locale)`:

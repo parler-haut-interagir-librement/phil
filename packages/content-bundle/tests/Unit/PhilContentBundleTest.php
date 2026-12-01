@@ -467,6 +467,9 @@ final class PhilContentBundleTest extends TestCase
         self::assertTrue($publication->isPublic());
         $this->assertReference(PublicationMarkingStore::class, $publication->getArgument(0));
         $this->assertReference('event_dispatcher', $publication->getArgument(1));
+        self::assertSame([false, false], [$container->getDefinition(ContentWorkflow::class)->getArgument(1), $publication->getArgument(2)], 'workflow.announce is off by default');
+        $announced = $this->load(['workflow_announce' => true]);
+        self::assertSame([true, true], [$announced->getDefinition(ContentWorkflow::class)->getArgument(1), $announced->getDefinition(PublicationWorkflow::SERVICE)->getArgument(2)]);
         $this->assertTaggedIterator('phil_content.merger', $container->getDefinition(DimensionContentCopier::class)->getArgument(0));
         self::assertSame([[]], $container->getDefinition(TemplateDataMapper::class)->getTag('phil_content.data_mapper'));
         self::assertFalse($container->hasDefinition(CreateContentCommand::class));

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=454be13fb6d098b87d0d96d3c3e1914ccd097a7f22179a95be06985f06032670 -->
+<!-- phil-dev source-sha256=8ef40de6502a28a212ab0a060c3dc6fc9e033ed2b8c6dc579ae67dfba022ee90 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,10 +11,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.1.2-alpha.
 
-Développement seulement.
-
 ### Modifié
 
+- Le workflow `phil_helpdesk_ticket` ne répartit plus `workflow.announce`, qui demandait à chaque garde des
+  transitions permises après chaque transition, celles de l'application comprises, sans que personne l'écoute.
+  `phil_helpdesk.workflow_announce: true` la répartit de nouveau ; tous les autres événements de `symfony/workflow` sont
+  répartis comme avant. `Helpdesk` prend l'option après le répartiteur.
 - Les prérequis de développement acceptent `phil/privacy-bundle` 0.4, la version mineure de sa branche principale et
   aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
 

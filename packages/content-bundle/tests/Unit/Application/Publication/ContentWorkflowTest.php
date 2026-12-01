@@ -112,6 +112,48 @@ final class ContentWorkflowTest extends TestCase
         self::assertFalse($workflow->can($this->row('unpublished'), ContentWorkflow::PUBLISH));
     }
 
+    /**
+     * `workflow.announce` asks every guard of the transitions enabled after a transition: off by default, a draft
+     * created from a published row asks the guard of `create_draft` alone, once to check it and once to apply it;
+     * on, the three guards of a draft too.
+     *
+     * @param array{guards: int, announces: int} $expected
+     */
+    #[DataProvider('announcements')]
+    public function testTheAnnounceEventIsOffUnlessAsked(?bool $announce, array $expected): void
+    {
+        $dispatcher = new EventDispatcher();
+        $counts = ['guards' => 0, 'announces' => 0];
+        $dispatcher->addListener('workflow.phil_content.guard', static function () use (&$counts): void {
+            ++$counts['guards'];
+        });
+        $dispatcher->addListener('workflow.phil_content.announce', static function () use (&$counts): void {
+            ++$counts['announces'];
+        });
+        $row = $this->row('published');
+
+        (null === $announce ? ContentWorkflow::create($dispatcher) : ContentWorkflow::create($dispatcher, $announce))->apply($row, ContentWorkflow::CREATE_DRAFT);
+
+        self::assertSame('draft', $row->getWorkflowPlace());
+        self::assertSame($expected, $counts);
+    }
+
+    /**
+     * @return iterable<string, array{bool|null, array{guards: int, announces: int}}>
+     */
+    public static function announcements(): iterable
+    {
+        yield 'default' => [null, ['guards' => 2, 'announces' => 0]];
+        yield 'off' => [false, ['guards' => 2, 'announces' => 0]];
+        yield 'on' => [true, ['guards' => 5, 'announces' => 1]];
+    }
+
+    public function testTheEventsToDispatchBlockTheAnnounceEventAlone(): void
+    {
+        self::assertSame(['!workflow.announce'], ContentWorkflow::eventsToDispatch(false));
+        self::assertNull(ContentWorkflow::eventsToDispatch(true));
+    }
+
     public function testTheDefinitionStartsUnpublished(): void
     {
         $definition = ContentWorkflow::definition();

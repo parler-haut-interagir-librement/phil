@@ -9,6 +9,7 @@ use Phil\CalendarBundle\Domain\Repository\EventRepository;
 use Phil\CalendarBundle\Domain\ValueObject\Member;
 use Symfony\Component\Workflow\Exception\NotEnabledTransitionException;
 use Symfony\Component\Workflow\StateMachine;
+use Symfony\Component\Workflow\WorkflowEvents;
 use Symfony\Component\Workflow\WorkflowInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
@@ -25,8 +26,9 @@ final readonly class Proposals
         private Calendar $calendar,
         private EventRepository $events,
         ?EventDispatcherInterface $dispatcher = null,
+        bool $announce = false,
     ) {
-        $this->workflow = new StateMachine(ProposalWorkflow::definition(), ProposalWorkflow::markingStore(), $dispatcher, ProposalWorkflow::NAME);
+        $this->workflow = new StateMachine(ProposalWorkflow::definition(), ProposalWorkflow::markingStore(), $dispatcher, ProposalWorkflow::NAME, $announce ? null : ['!'.WorkflowEvents::ANNOUNCE]);
     }
 
     /**

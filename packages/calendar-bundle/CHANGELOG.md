@@ -8,10 +8,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.2-alpha.
 
-Development only.
-
 ### Changed
 
+- The workflow `phil_calendar_proposal` no longer dispatches `workflow.announce`, which asked every guard of the
+  transitions enabled after each transition, the application's included, with no one listening.
+  `phil_calendar.workflow_announce: true` dispatches it again; every other event of `symfony/workflow` is dispatched as
+  before. `Proposals` takes the flag after the dispatcher.
 - The development requirements accept `phil/privacy-bundle` 0.4, the minor version of its main branch and no earlier
   one, so that the package installs on its own beside that bundle.
 

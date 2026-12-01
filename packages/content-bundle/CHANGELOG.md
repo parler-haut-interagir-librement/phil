@@ -8,10 +8,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.3-alpha.
 
-Development only.
-
 ### Changed
 
+- The workflows `phil_content` and `phil_content_publication` no longer dispatch `workflow.announce`, which asked every
+  guard of the transitions enabled after each transition, the application's included, with no one listening.
+  `phil_content.workflow_announce: true` dispatches it again; every other event of `symfony/workflow` is dispatched as
+  before. `ContentWorkflow::create()` and `PublicationWorkflow::create()` take the flag after the dispatcher, and
+  `ContentWorkflow::eventsToDispatch()` gives the events argument of both.
 - The development requirements accept `phil/search-bundle` 0.3, the minor version of its main branch and no earlier one,
   so that the package installs on its own beside that bundle.
 

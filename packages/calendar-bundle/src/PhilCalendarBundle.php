@@ -192,6 +192,10 @@ final class PhilCalendarBundle extends AbstractBundle
                         ->end()
                     ->end()
                 ->end()
+                ->booleanNode('workflow_announce')
+                    ->info('Dispatches "workflow.announce" after each transition of the "phil_calendar_proposal" workflow. It asks every guard of the transitions then enabled again, so it stays off unless a listener needs it.')
+                    ->defaultFalse()
+                ->end()
             ->end();
     }
 
@@ -306,7 +310,7 @@ final class PhilCalendarBundle extends AbstractBundle
         }
 
         $services->set(Proposals::class)
-            ->args([new Reference(Calendar::class), new Reference(DoctrineEventRepository::class), new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE)])
+            ->args([new Reference(Calendar::class), new Reference(DoctrineEventRepository::class), new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE), $config['workflow_announce']])
             ->public();
 
         $services->set(Items::class)->args([new TaggedIteratorArgument(self::ITEM_SOURCE)])->public();

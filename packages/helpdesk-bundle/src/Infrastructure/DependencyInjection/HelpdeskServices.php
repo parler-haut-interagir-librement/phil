@@ -44,7 +44,7 @@ use Twig\Environment;
  *
  * @phpstan-import-type Declaration from TwigCannedReplies
  *
- * @phpstan-type Config array{connection: string, queues: array<string, array{label: string, roles: non-empty-list<string>}>, queue_access: ?string, canned_replies: array<string, Declaration>, canned_reply_source: ?string, layout: string, agent_layout: string, kit_subdirectory: ?string, notifications: array{enabled: bool, type: string}}
+ * @phpstan-type Config array{connection: string, queues: array<string, array{label: string, roles: non-empty-list<string>}>, queue_access: ?string, canned_replies: array<string, Declaration>, canned_reply_source: ?string, layout: string, agent_layout: string, kit_subdirectory: ?string, notifications: array{enabled: bool, type: string}, workflow_announce: bool}
  */
 final class HelpdeskServices
 {
@@ -86,6 +86,7 @@ final class HelpdeskServices
                 new Reference('clock'),
                 new Reference(CannedReplies::class),
                 new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+                $config['workflow_announce'],
             ])
             ->setPublic(true);
 

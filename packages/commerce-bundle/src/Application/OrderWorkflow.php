@@ -8,6 +8,7 @@ use Phil\CommerceBundle\Domain\Order\OrderState;
 use Symfony\Component\Workflow\Definition;
 use Symfony\Component\Workflow\StateMachine;
 use Symfony\Component\Workflow\Transition;
+use Symfony\Component\Workflow\WorkflowEvents;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
@@ -15,7 +16,8 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  * the moves the order allows. The order's own methods make each move, under their invariants, through
  * `OrderMarkingStore`; the workflow checks the move against its graph and its guards, and dispatches the events of
  * `symfony/workflow` under the name `phil_commerce_order`, so that whatever listens to workflows — an automation, an
- * audit — follows orders without knowing the bundle.
+ * audit — follows orders without knowing the bundle. `workflow.announce` is dispatched only when asked, since it
+ * would ask every guard again after each transition.
  *
  * | Transition | From | To | Does |
  * |---|---|---|---|
@@ -45,9 +47,12 @@ final class OrderWorkflow
     {
     }
 
-    public static function create(OrderMarkingStore $places, ?EventDispatcherInterface $dispatcher = null): StateMachine
+    /**
+     * @param bool $announce whether `workflow.announce` is dispatched after each transition
+     */
+    public static function create(OrderMarkingStore $places, ?EventDispatcherInterface $dispatcher = null, bool $announce = false): StateMachine
     {
-        return new StateMachine(self::definition(), $places, $dispatcher, self::NAME);
+        return new StateMachine(self::definition(), $places, $dispatcher, self::NAME, $announce ? null : ['!'.WorkflowEvents::ANNOUNCE]);
     }
 
     public static function definition(): Definition

@@ -21,8 +21,10 @@ use Phil\CalendarBundle\Tests\Unit\Fixtures\InMemoryAttendances;
 use Phil\CalendarBundle\Tests\Unit\Fixtures\InMemoryEvents;
 use Phil\Recurrence\RecurrenceRule;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\Workflow\Exception\NotEnabledTransitionException;
 
 #[CoversClass(Attendees::class)]
@@ -229,6 +231,37 @@ final class AttendeesTest extends TestCase
 
         $this->expectException(NotEnabledTransitionException::class);
         $proposals->approve($proposal);
+    }
+
+    /**
+     * `workflow.announce` asks every guard of the transitions enabled after a transition, with no one listening: it is
+     * off unless asked. Refusing a proposal asks the guard of `refuse`; announced, that of `approve` too.
+     *
+     * @param array{guards: int, announces: int, completed: int} $expected
+     */
+    #[TestWith([null, ['guards' => 1, 'announces' => 0, 'completed' => 1]])]
+    #[TestWith([false, ['guards' => 1, 'announces' => 0, 'completed' => 1]])]
+    #[TestWith([true, ['guards' => 2, 'announces' => 1, 'completed' => 1]])]
+    public function testTheAnnounceEventIsOffUnlessAsked(?bool $announce, array $expected): void
+    {
+        $dispatcher = new EventDispatcher();
+        $counts = ['guards' => 0, 'announces' => 0, 'completed' => 0];
+        $dispatcher->addListener('workflow.phil_calendar_proposal.completed', static function () use (&$counts): void {
+            ++$counts['completed'];
+        });
+        $dispatcher->addListener('workflow.phil_calendar_proposal.guard', static function () use (&$counts): void {
+            ++$counts['guards'];
+        });
+        $dispatcher->addListener('workflow.phil_calendar_proposal.announce', static function () use (&$counts): void {
+            ++$counts['announces'];
+        });
+        $proposals = null === $announce ? new Proposals($this->calendar, $this->events, $dispatcher) : new Proposals($this->calendar, $this->events, $dispatcher, $announce);
+        $proposal = $proposals->propose($this->draft('Murder'), Member::of('member', 'ana'));
+
+        $proposals->refuse($proposal);
+
+        self::assertSame(Event::REFUSED, $proposal->getProposalState());
+        self::assertSame($expected, $counts);
     }
 
     public function testAPersonalCalendar(): void
