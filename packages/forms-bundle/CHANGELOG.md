@@ -19,6 +19,11 @@ The next version is 0.3.0-alpha.
 - The development requirements accept `phil/privacy-bundle` 0.4, the minor version of its main branch and no earlier
   one, so that the package installs on its own beside that bundle.
 
+### Security
+
+- Requires `phil/spam-protection-bundle` 0.3.1-alpha, which keeps the nonce of a token out of its lock and cache keys
+  and derives the key of the counts per client by HKDF; earlier versions are no longer accepted.
+
 ## 0.2.2-alpha - 2026-11-25
 
 ### Security

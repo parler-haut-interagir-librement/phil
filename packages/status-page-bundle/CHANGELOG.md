@@ -19,6 +19,11 @@ The next version is 0.1.3-alpha.
   `scheduler.schedules.phil_status_page` passes over these options; the doc says how to share the pool and the lock
   between hosts.
 
+### Security
+
+- Requires `phil/url` 0.1.2-alpha, which reads a path as a browser opens it, so that `..` and its encodings no longer
+  get past an allowed prefix; earlier versions are no longer accepted.
+
 ## 0.1.2-alpha - 2026-11-25
 
 ### Security

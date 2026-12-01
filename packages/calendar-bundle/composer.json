@@ -29,8 +29,8 @@
         "phil/doctrine-behaviours": "^0.3@dev",
         "phil/locale-dimensions": "^0.1@dev",
         "phil/recurrence": "^0.1@dev",
-        "phil/recurrence-bundle": "^0.1@dev",
-        "phil/url": "^0.1@dev",
+        "phil/recurrence-bundle": "^0.2@dev",
+        "phil/url": "^0.1.2@dev",
         "psr/clock": "^1.0",
         "psr/log": "^3.0",
         "symfony/config": "^8.2",
@@ -105,7 +105,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.1.x-dev"
+            "dev-main": "0.2.x-dev"
         }
     }
 }

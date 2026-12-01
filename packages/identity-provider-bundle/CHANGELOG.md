@@ -4,6 +4,18 @@ All notable changes to `phil/identity-provider-bundle` will be documented in thi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.3-alpha.
+
+### Security
+
+- Requires `web-token/jwt-library` 4.2.6 or later, which fixes the advisories published on 2026-10-30 and 2026-11-08:
+  the length of an AES-GCM tag, the key sizes of `dir`, AES key wrap and RSA, the timing of RSA-OAEP and RSA1_5, the
+  cost of a crafted token, and decryption keys in stack traces; earlier versions are no longer accepted.
+- Requires `phil/url` 0.1.2-alpha, which reads a path as a browser opens it, so that `..` and its encodings no longer
+  get past an allowed prefix; earlier versions are no longer accepted.
+
 ## 0.4.2-alpha - 2026-11-29
 
 A verification link used up while the address could not be written works again.

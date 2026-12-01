@@ -27,7 +27,7 @@
         "ext-intl": "*",
         "ext-libxml": "*",
         "ext-mbstring": "*",
-        "phil/email-templates-bundle": "^0.1@dev",
+        "phil/email-templates-bundle": "^0.2@dev",
         "symfony/mime": "^8.2"
     },
     "require-dev": {

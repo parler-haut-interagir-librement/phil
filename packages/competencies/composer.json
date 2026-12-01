@@ -24,7 +24,7 @@
         "php": ">=8.5",
         "ext-mbstring": "*",
         "phil/import-wizard": "^0.1@dev",
-        "phil/url": "^0.1@dev"
+        "phil/url": "^0.1.2@dev"
     },
     "require-dev": {
         "phpunit/phpunit": "^13.4"

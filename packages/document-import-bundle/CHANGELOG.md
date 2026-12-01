@@ -12,6 +12,8 @@ Development only.
 
 ### Changed
 
+- The development requirements accept `phil/media-bundle` 0.3, the minor version of its main branch and no earlier one,
+  so that the package installs on its own beside that bundle.
 - The development requirements ask for the latest minor of each dependency (`twig/twig` 3.31,
   `symfony/event-dispatcher-contracts` 3.8).
 - The development requirements take `twig/twig` 3.31.1 or later, which fixes the advisories of its sandbox published on

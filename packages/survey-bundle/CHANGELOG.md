@@ -6,7 +6,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.1-alpha.
+The next version is 0.3.0-alpha.
 
 ### Changed
 
@@ -33,6 +33,13 @@ The next version is 0.2.1-alpha.
   `InvalidArgumentException`, which answered 500, and French puts 0 and a fraction in the singular, as its plural rules
   ask. A number is printed in the format of the locale (`1,000,000`, `1 000 000`). An application that overrides one of
   these keys moves it to its own `phil_survey+intl-icu` catalogue, in ICU MessageFormat.
+
+### Security
+
+- Requires `phil/forms-bundle` 0.3, the minor version published on 2026-12-01: 0.2.1-alpha and earlier, which accepted a
+  `twig/twig` whose sandbox 3.31.1 fixed until 0.2.2-alpha, are no longer accepted.
+- Requires `phil/url` 0.1.2-alpha, which reads a path as a browser opens it, so that `..` and its encodings no longer
+  get past an allowed prefix; earlier versions are no longer accepted.
 
 ## 0.2.0-alpha - 2026-11-27
 

@@ -14,6 +14,11 @@ The next version is 0.2.0-alpha.
   `rate_limiter`: they throw a `RecoverableMessageHandlingException` whose delay is the limiter's, for Messenger to send
   the receipt again once the limiter allows it. See [Sending](doc/sending.md).
 
+### Changed
+
+- The development requirements accept `phil/email-templates-bundle` 0.2, the minor version of its main branch and no
+  earlier one, so that the package installs on its own beside that bundle.
+
 ## 0.1.0-alpha - 2026-11-27
 
 ### Added

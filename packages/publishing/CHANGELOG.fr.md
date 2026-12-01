@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d5cce673226cc42abf5abca41674c71fd1045efc60e71b8a5f74f646c69613cf -->
+<!-- phil-dev source-sha256=f7634a141e30a3595e74e21891ee2bef2f8f590e83c73c84334748bff0208c10 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/publishing` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Sécurité
+
+- Exige `phil/url` 0.1.2-alpha, qui lit un chemin comme l'ouvre un navigateur, pour que `..` et ses encodages ne passent
+  plus un préfixe permis ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-11-12
 

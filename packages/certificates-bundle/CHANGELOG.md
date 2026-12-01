@@ -26,6 +26,15 @@ The next version is 0.3.2-alpha.
   ask. A number is printed in the format of the locale (`1,000,000`, `1 000 000`). An application that overrides one of
   these keys moves it to its own `phil_certificates+intl-icu` catalogue, in ICU MessageFormat.
 
+### Security
+
+- Requires `phil/open-badges-bundle` 0.1.5-alpha, which reads the profile of an issuer only over HTTPS, after its
+  redirects, and requires `twig/twig` 3.31.1 or later; earlier versions are no longer accepted.
+- Requires `phil/paged-media` 0.1.1-alpha, which puts a timeout on its calls to the vault; earlier versions are no
+  longer accepted.
+- Requires `phil/paged-media-bundle` 0.1.1-alpha, which writes a job unreadable by the other users of the machine from
+  its first byte; earlier versions are no longer accepted.
+
 ## 0.3.1-alpha - 2026-11-25
 
 ### Security

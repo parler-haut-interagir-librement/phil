@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9aff24b2985db3efbbf1907e073950377aa1bb0866c914b3e40068856dad6972 -->
+<!-- phil-dev source-sha256=d273b06e80e995ade0ef1d10321fbd34b0f79f269b593231bf1062feb9afb5da -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/epub-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+Développement seulement.
+
+### Modifié
+
+- Les prérequis de développement acceptent `phil/media-bundle` 0.3, la version mineure de sa branche principale et
+  aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
 
 ## 0.1.1-alpha - 2026-11-18
 

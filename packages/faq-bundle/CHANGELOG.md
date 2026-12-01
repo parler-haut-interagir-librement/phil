@@ -4,6 +4,15 @@ All notable changes to `phil/faq-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Security
+
+- Requires `phil/structured-data` 0.1.1-alpha, which reads an address property as a browser does, so that a user name no
+  longer passes for the host; earlier versions are no longer accepted.
+
 ## 0.1.1-alpha - 2026-11-25
 
 ### Changed

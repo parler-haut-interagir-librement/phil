@@ -4,6 +4,15 @@ All notable changes to `phil/svg-blocks-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Security
+
+- Requires `phil/svg-blocks` 0.1.1-alpha, which signs a drawing under a key HKDF derives from the secret, no longer
+  under the secret itself; earlier versions are no longer accepted.
+
 ## 0.1.0-alpha - 2026-11-27
 
 ### Added

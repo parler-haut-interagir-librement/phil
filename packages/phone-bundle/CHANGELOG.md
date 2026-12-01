@@ -16,6 +16,11 @@ The next version is 0.2.0-alpha.
   class to the shared typed field mapper `phil.doctrine.typed_field_mapper`, chained after the application's, once the
   type is registered. A column that names its `type` keeps it.
 
+### Security
+
+- Requires `phil/phone` 0.1.2-alpha, which no longer writes the number typed in the messages of its exceptions; earlier
+  versions are no longer accepted.
+
 ## 0.1.2-alpha - 2026-11-25
 
 ### Changed

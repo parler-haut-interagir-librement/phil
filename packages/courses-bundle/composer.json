@@ -33,7 +33,7 @@
         "doctrine/dbal": "^4.6",
         "phil/elearning-packages": "^0.2@dev",
         "phil/recurrence": "^0.1@dev",
-        "phil/url": "^0.1@dev",
+        "phil/url": "^0.1.2@dev",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",
         "symfony/config": "^8.2",
@@ -58,10 +58,10 @@
         "phil/certificates-bundle": "^0.3@dev",
         "phil/commerce-bundle": "^0.5@dev",
         "phil/money": "^0.1@dev",
-        "phil/notifications-bundle": "^0.4@dev",
+        "phil/notifications-bundle": "^0.5@dev",
         "phil/organizations-bundle": "^0.3@dev",
         "phil/privacy-bundle": "^0.4@dev",
-        "phil/reporting-bundle": "^0.2@dev",
+        "phil/reporting-bundle": "^0.3@dev",
         "phil/safe-http": "^0.2@dev",
         "phil/slug": "^0.1@dev",
         "phil/ux-kit": "^0.7@dev",
@@ -124,7 +124,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.5.x-dev"
+            "dev-main": "0.6.x-dev"
         }
     }
 }

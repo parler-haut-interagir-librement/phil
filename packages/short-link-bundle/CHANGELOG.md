@@ -24,6 +24,11 @@ The next version is 0.1.1-alpha.
 - The list of the short links reads `?page=` into `PageQuery` with `#[MapQueryString]` and `skip_invalid_attributes`: a
   value that is not a whole number (`?page=abc`, `?page[]=2`) shows the first page instead of answering 400.
 
+### Security
+
+- Requires `phil/redirects-bundle` 0.1.2-alpha, which conflicts with an EasyAdmin open to GHSA-f7rw-7wx5-3c54; earlier
+  versions are no longer accepted.
+
 ## 0.1.0-alpha - 2026-11-20
 
 ### Added

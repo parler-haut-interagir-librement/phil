@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4616f3a7336a8e49458f7207f3898e816eb02b99bae7ac0b3f1aac47018c16f5 -->
+<!-- phil-dev source-sha256=aeec38cd71da14cddde4f34d6b09a58e0c75e6353dfd03fe6b26d45a09476fa2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/print-preflight-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+Développement seulement.
+
+### Modifié
+
+- Les prérequis de développement acceptent `phil/media-bundle` 0.3, la version mineure de sa branche principale et
+  aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
 
 ## 0.1.1-alpha - 2026-11-18
 

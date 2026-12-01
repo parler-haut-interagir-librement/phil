@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9ea5d02f183a1ddd3617a9003d6a6f705652d2a89efb81014fdfb8a82a03ad9a -->
+<!-- phil-dev source-sha256=2dbe2e435b17fcfd37a3ee19b4f673fd563398587bf00f19b755020e1333b98d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,11 @@ La prochaine version est la 0.2.0-alpha.
 - `sender` est facultatif : sans lui, un message prend l'en-tête `From` global du Mailer,
   `framework.mailer.headers.From`, pour que le site nomme son expéditeur une seule fois. `GlobalSenderPass` fait échouer
   la construction du conteneur sans l'un ni l'autre. `ContactMailer` prend un expéditeur `?string`.
+
+### Sécurité
+
+- Exige `phil/spam-protection-bundle` 0.3.1-alpha, qui garde le nonce d'un jeton hors de ses clés de verrou et de cache
+  et dérive par HKDF la clé des comptes par client ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.3-alpha - 2026-11-25
 

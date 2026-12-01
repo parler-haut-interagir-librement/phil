@@ -6,10 +6,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.5.1-alpha.
+The next version is 0.6.0-alpha.
 
 ### Changed
 
+- The development requirements accept `phil/notifications-bundle` 0.5 and `phil/reporting-bundle` 0.3, the minor
+  versions of their main branches and no earlier one, so that the package installs on its own beside those bundles.
 - The development requirements accept `phil/privacy-bundle` 0.4, the minor version of its main branch and no earlier
   one, so that the package installs on its own beside that bundle.
 - Requires `symfony/serializer`, `symfony/property-access` and `symfony/property-info` 8.2: the pages of the catalogues
@@ -28,6 +30,11 @@ The next version is 0.5.1-alpha.
 ### Removed
 
 - `CatalogueQuery::fromQuery()`, whose reading of the query string `CatalogueQueryString` does.
+
+### Security
+
+- Requires `phil/url` 0.1.2-alpha, which reads a path as a browser opens it, so that `..` and its encodings no longer
+  get past an allowed prefix; earlier versions are no longer accepted.
 
 ## 0.5.0-alpha - 2026-11-29
 

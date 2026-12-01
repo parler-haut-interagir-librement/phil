@@ -16,6 +16,11 @@ The next version is 0.1.2-alpha.
   constructor and of the last one of `GotenbergFailure::fromStatus()`: `$trace` declared again the private `$trace` of
   `Exception`, which holds the stack trace that `getTrace()` returns.
 
+### Security
+
+- Requires `phil/url` 0.1.2-alpha, which reads a path as a browser opens it, so that `..` and its encodings no longer
+  get past an allowed prefix; earlier versions are no longer accepted.
+
 ## 0.1.1-alpha - 2026-11-25
 
 ### Added

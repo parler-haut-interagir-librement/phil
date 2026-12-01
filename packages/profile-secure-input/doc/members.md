@@ -5,7 +5,7 @@ latest published minor version, from the release whose fixes the profile relies 
 
 ## `phil/url-bundle` — the addresses people type
 
-- **Constraint:** `^0.1.3`, which boots without `doctrine/dbal`. **Brings:** `phil/url`, `phil/enums`.
+- **Constraint:** `^0.2`. **Brings:** `phil/url`, `phil/enums`.
 - **Role:** an address given in a form is read as a browser reads it — by the WHATWG parser of PHP 8.5 —, normalised,
   and its kind detected: a plain website, a video channel, a social account.
 - **Adds:** the form field `TypedUrlType`, the constraint `#[UrlOfType]`, the Doctrine column type, addresses in Twig.
@@ -14,7 +14,7 @@ latest published minor version, from the release whose fixes the profile relies 
 
 ## `phil/safe-http` — the addresses the application fetches
 
-- **Constraint:** `^0.2`. **Brings:** `phil/url`.
+- **Constraint:** `^0.2.4`, which refuses a redirect from HTTPS to HTTP. **Brings:** `phil/url`.
 - **Role:** an HTTP client over Symfony's that refuses private and reserved networks, checks every redirect again,
   and bounds the time and the size of a response.
 - **Adds:** `SafeHttpClient`, `AddressGuard`, `Limits`; a library, with no bundle.
@@ -24,7 +24,7 @@ latest published minor version, from the release whose fixes the profile relies 
 
 ## `phil/rate-limit-bundle` — how often a client may ask
 
-- **Constraint:** `^0.1`. **Brings:** `phil/rate-limit`.
+- **Constraint:** `^0.2`. **Brings:** `phil/rate-limit`.
 - **Role:** limits declared in the configuration and on controllers, routes and forms; a refused request gets a 429
   answer with the standard RateLimit headers.
 - **Adds:** `#[RateLimit]`, the configuration `phil_rate_limit`, the refusal template; and, from `phil/rate-limit`, a
@@ -34,7 +34,7 @@ latest published minor version, from the release whose fixes the profile relies 
 
 ## `phil/spam-protection-bundle` — the spam in forms
 
-- **Constraint:** `^0.3`. **Brings:** `phil/spam-protection`, `phil/bot-detection-bundle`, `phil/rate-limit`.
+- **Constraint:** `^0.3.1`. **Brings:** `phil/spam-protection`, `phil/bot-detection-bundle`, `phil/rate-limit`.
 - **Role:** form submissions checked without a captcha, a third party or tracking: a signed token, the filling time,
   a small proof of work and content rules; the browser detectors of `phil/bot-detection-bundle` give a verdict that
   decides how much friction a visitor meets.
@@ -45,7 +45,7 @@ latest published minor version, from the release whose fixes the profile relies 
 
 ## `phil/upload-scan-bundle` — the files people upload
 
-- **Constraint:** `^0.1.1`, whose quarantine page checks its token without a session. **Brings:** `phil/upload-scan`.
+- **Constraint:** `^0.1.3`, whose quarantine page checks its token without a session and follows links before it compares paths. **Brings:** `phil/upload-scan`.
 - **Role:** every uploaded file passes through an antivirus as the form is validated: clean, infected or not scanned,
   with a policy for files not scanned; infected files are quarantined, listed for administrators and purged.
 - **Adds:** the constraint `#[CleanFile]`, the ClamAV scanner, the quarantine and its page, a purge command.

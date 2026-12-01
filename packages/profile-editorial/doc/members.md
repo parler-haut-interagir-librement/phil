@@ -35,7 +35,7 @@ latest published minor version.
 
 ## `phil/content-warnings-bundle` — warnings readers control
 
-- **Constraint:** `^0.1`. **Brings:** `phil/content-warnings`.
+- **Constraint:** `^0.2`. **Brings:** `phil/content-warnings`.
 - **Role:** a catalogue of warning themes from configuration, in six languages; warnings on any entity; content folded
   or hidden as each reader chooses.
 - **Adds:** the column type `phil_content_warnings`, the fields `ContentWarningsType` and `WarningPreferencesType`, the

@@ -6,6 +6,14 @@ All notable changes to `phil/profile-editorial` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Changed
+
+- It follows `phil/content-warnings-bundle` 0.2, the minor version published on 2026-12-01, instead of 0.1.
+
 ## 0.1.0-alpha - 2026-11-18
 
 ### Added

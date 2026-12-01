@@ -4,6 +4,18 @@ All notable changes to `phil/lti` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.2-alpha.
+
+### Security
+
+- Requires `web-token/jwt-library` 4.2.6 or later, which fixes the advisories published on 2026-10-30 and 2026-11-08:
+  the length of an AES-GCM tag, the key sizes of `dir`, AES key wrap and RSA, the timing of RSA-OAEP and RSA1_5, the
+  cost of a crafted token, and decryption keys in stack traces; earlier versions are no longer accepted.
+- Requires `phil/safe-http` 0.2.4-alpha, which refuses a redirect from HTTPS to HTTP and keeps the secrets of an address
+  out of its error messages; earlier versions are no longer accepted.
+
 ## 0.2.1-alpha - 2026-11-24
 
 ### Changed

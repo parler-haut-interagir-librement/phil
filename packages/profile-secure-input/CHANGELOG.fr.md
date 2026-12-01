@@ -7,6 +7,23 @@ Tous les changements notables de `phil/profile-secure-input` sont consignés dan
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## Non publié
+
+La prochaine version est la 0.1.4-alpha.
+
+### Modifié
+
+- Il suit `phil/url-bundle` 0.2, la mineure publiée le 2026-12-01, au lieu de 0.1.
+
+### Sécurité
+
+- Exige `phil/safe-http` 0.2.4-alpha, qui refuse une redirection de HTTPS vers HTTP et garde les secrets d'une adresse
+  hors de ses messages d'erreur ; les versions antérieures ne sont plus acceptées.
+- Exige `phil/spam-protection-bundle` 0.3.1-alpha, qui garde le nonce d'un jeton hors de ses clés de verrou et de cache
+  et dérive par HKDF la clé des comptes par client ; les versions antérieures ne sont plus acceptées.
+- Exige `phil/upload-scan-bundle` 0.1.3-alpha, qui compare la quarantaine à `public/` une fois leurs liens suivis et
+  entre en conflit avec un EasyAdmin exposé à GHSA-f7rw-7wx5-3c54 ; les versions antérieures ne sont plus acceptées.
+
 ## 0.1.2-alpha - 2026-11-24
 
 ### Corrigé

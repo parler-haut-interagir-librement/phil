@@ -32,6 +32,11 @@ The next version is 0.2.0-alpha.
   `scheduler.schedules.phil_scheduling_poll` sets the pool and the lock of the schedule. The package no longer requires
   `symfony/lock` and `symfony/cache-contracts`; `symfony/lock` is suggested for the lock.
 
+### Security
+
+- Requires `phil/url` 0.1.2-alpha, which reads a path as a browser opens it, so that `..` and its encodings no longer
+  get past an allowed prefix; earlier versions are no longer accepted.
+
 ## 0.1.1-alpha - 2026-11-25
 
 ### Changed

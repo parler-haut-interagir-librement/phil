@@ -22,7 +22,7 @@ alone.
 | `phil/markup-bundle` | `^0.1` | `phil/markup` 0.2, `phil/ujo`, `phil/svg-sanitizer`, `phil/css-sanitizer` | Authors write Markdown, BBCode, wiki syntaxes, UJO (Universal JSON Output) or HTML; readers get purified HTML, at the level the application chooses. |
 | `phil/citations` | `^0.1` | nothing more | References kept as CSL-JSON, imported from BibTeX and RIS, and written in author-date, notes or numeric styles, in English or French. |
 | `phil/footnotes-sidenotes` | `^0.1` | `phil/ujo` | Footnotes and margin notes of UJO documents, numbered and checked, shown as accessible endnotes, sidenotes or at the foot of printed pages. |
-| `phil/content-warnings-bundle` | `^0.1` | `phil/content-warnings` | Warnings from a translated catalogue of themes on any content, folded or hidden as each reader chooses. |
+| `phil/content-warnings-bundle` | `^0.2` | `phil/content-warnings` | Warnings from a translated catalogue of themes on any content, folded or hidden as each reader chooses. |
 | `phil/structured-data-bundle` | `^0.1` | `phil/structured-data`, `phil/indexing-consent`, `phil/url` | One schema.org graph per page, printed safely as JSON-LD, and left out of pages withdrawn from search engines. |
 
 The [members](doc/members.md) page gives each one's role, what it adds to the application and what it needs.

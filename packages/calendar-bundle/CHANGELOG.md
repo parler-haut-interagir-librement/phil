@@ -10,6 +10,7 @@ The next version is 0.2.0-alpha.
 
 ### Changed
 
+- Requires `phil/recurrence-bundle` 0.2, the minor version published on 2026-12-01, and no earlier one.
 - The `rule` column of an event names no type: `phil/recurrence-bundle` maps a `RecurrenceRule` property to
   `phil_rrule`.
 - The workflow `phil_calendar_proposal` no longer dispatches `workflow.announce`, which asked every guard of the
@@ -24,6 +25,11 @@ The next version is 0.2.0-alpha.
 - The printed months and weekdays only have their first letter made a capital, by the rules of the reader's language,
   through `symfony/string`, now required: `Segunda-feira` in Portuguese rather than `Segunda-Feira`, `İyun 2026` in
   Azerbaijani rather than `Iyun 2026`.
+
+### Security
+
+- Requires `phil/url` 0.1.2-alpha, which reads a path as a browser opens it, so that `..` and its encodings no longer
+  get past an allowed prefix; earlier versions are no longer accepted.
 
 ## 0.1.1-alpha - 2026-11-25
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1d50a4960065d44fcb0c703e6411dc7651c1b69080dccd09bad8fba2a72ea481 -->
+<!-- phil-dev source-sha256=d69807a61ae5418803a37dbf960145cf563e4203a36ab0f8b0670f48915620ab -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/audio` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Sécurité
+
+- Exige `phil/url` 0.1.2-alpha, qui lit un chemin comme l'ouvre un navigateur, pour que `..` et ses encodages ne passent
+  plus un préfixe permis ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-11-15
 

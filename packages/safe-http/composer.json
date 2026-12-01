@@ -22,7 +22,7 @@
         "php": ">=8.5",
         "ext-mbstring": "*",
         "ext-uri": "*",
-        "phil/url": "^0.1@dev",
+        "phil/url": "^0.1.2@dev",
         "symfony/http-client": "^8.2",
         "symfony/http-client-contracts": "^3.8",
         "symfony/http-foundation": "^8.2",

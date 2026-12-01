@@ -10,6 +10,7 @@ The next version is 0.2.3-alpha.
 
 ### Changed
 
+- Requires `phil/ddd-bundle` 0.3, the minor version published on 2026-12-01, and no earlier one.
 - The schedule `phil_analytics` is stateful by default: the bundle prepends `stateful: true` and
   `process_only_last_missed_run: true` to `scheduler.schedules.phil_analytics` of Symfony 8.2, so that a worker that
   restarts resumes where the last one stopped, sends a missed run once, and runs under the lock

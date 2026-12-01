@@ -10,6 +10,8 @@ The next version is 0.4.2-alpha.
 
 ### Changed
 
+- The development requirements accept `phil/outbox` 0.3, the minor version of its main branch and no earlier one, so
+  that the package installs on its own beside that package.
 - The workflow `phil_privacy_account_deletion` no longer dispatches `workflow.announce`, which asked every guard of the
   transitions enabled after each transition, the application's included, with no one listening.
   `phil_privacy.account_deletion.workflow_announce: true` dispatches it again; every other event of `symfony/workflow`
@@ -22,6 +24,11 @@ The next version is 0.4.2-alpha.
   restarts resumes where the last one stopped, sends a missed run once, and runs under the lock `scheduler_phil_privacy`
   of `lock.factory` when that service exists. The application's own `scheduler.schedules.phil_privacy` passes over these
   options; the doc says how to share the pool and the lock between hosts.
+
+### Security
+
+- Requires `phil/url` 0.1.2-alpha, which reads a path as a browser opens it, so that `..` and its encodings no longer
+  get past an allowed prefix; earlier versions are no longer accepted.
 
 ## 0.4.1-alpha - 2026-11-29
 

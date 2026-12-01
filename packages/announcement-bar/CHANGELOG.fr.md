@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=03a0a755c5b79d06460f937e338257a1d5e26f6455c12ed692399e8a175ca13d -->
+<!-- phil-dev source-sha256=38ef7acea91912ef2c6cb36c8e3be67f19fa8d3da70a7dbbd98e570f34c07371 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/announcement-bar` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Sécurité
+
+- Exige `phil/url` 0.1.2-alpha, qui lit un chemin comme l'ouvre un navigateur, pour que `..` et ses encodages ne passent
+  plus un préfixe permis ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-11-29
 

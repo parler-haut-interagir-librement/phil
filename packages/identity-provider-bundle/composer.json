@@ -32,7 +32,7 @@
         "doctrine/orm": "^3.8",
         "phil/passwords": "^0.2@dev",
         "phil/rate-limit": "^0.1@dev",
-        "phil/url": "^0.1@dev",
+        "phil/url": "^0.1.2@dev",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",
         "symfony/clock": "^8.2",
@@ -53,7 +53,7 @@
         "symfony/service-contracts": "^3.8",
         "symfony/uid": "^8.2",
         "twig/twig": "^3.31.1",
-        "web-token/jwt-library": "^4.2"
+        "web-token/jwt-library": "^4.2.6"
     },
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",

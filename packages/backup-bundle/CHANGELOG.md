@@ -15,6 +15,11 @@ The next version is 0.1.3-alpha.
   `RestoreBackupCommand` take the clock as their last argument, and `ClockSensitiveTrait::mockTime()` freezes all three
   in a test. Requires `symfony/clock` 8.2.
 
+### Security
+
+- Requires `phil/backup` 0.1.5-alpha, which writes a backup unreadable by the other users of the machine from its first
+  byte and restores no file they can rewrite; earlier versions are no longer accepted.
+
 ## 0.1.2-alpha - 2026-11-24
 
 ### Added

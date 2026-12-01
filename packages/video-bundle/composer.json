@@ -22,7 +22,7 @@
     "require": {
         "php": ">=8.5",
         "phil/timed-text": "^0.1@dev",
-        "phil/url": "^0.1@dev",
+        "phil/url": "^0.1.2@dev",
         "psr/cache": "^3.0",
         "psr/event-dispatcher": "^1.0",
         "symfony/config": "^8.2",

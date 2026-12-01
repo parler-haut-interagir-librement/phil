@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f85ea30a0961bd6f9aaec6415b99858d3780bf3912bc927aa28672afe3a15a62 -->
+<!-- phil-dev source-sha256=43c470cf0dce3b48e2e7c2ba5052682648141e2bf4bd16b1a4f3a9f315e3a9e8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,11 @@ La prochaine version est la 0.1.3-alpha.
   redémarre reprenne où le précédent s'est arrêté, envoie une seule fois une exécution manquée, et tourne sous le verrou
   `scheduler_phil_status_page` de `lock.factory` quand ce service existe. Le `scheduler.schedules.phil_status_page` de
   l'application passe par-dessus ces options ; la doc dit comment partager le pool et le verrou entre hôtes.
+
+### Sécurité
+
+- Exige `phil/url` 0.1.2-alpha, qui lit un chemin comme l'ouvre un navigateur, pour que `..` et ses encodages ne passent
+  plus un préfixe permis ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.2-alpha - 2026-11-25
 

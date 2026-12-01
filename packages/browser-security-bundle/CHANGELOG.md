@@ -12,6 +12,11 @@ The next version is 0.2.3-alpha.
 
 - The development requirements take `phil/rate-limit-bundle` 0.2.
 
+### Security
+
+- Requires `phil/url` 0.1.2-alpha, which reads a path as a browser opens it, so that `..` and its encodings no longer
+  get past an allowed prefix; earlier versions are no longer accepted.
+
 ## 0.2.2-alpha - 2026-11-27
 
 ### Added

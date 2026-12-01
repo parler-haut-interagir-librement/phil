@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=480ef0ceca4ae393f64f89894552c5c2f83adb7793f7f29f5d908b55399be2f3 -->
+<!-- phil-dev source-sha256=a4aba127a224f4c424dd4dd34d294908030718cad7fcb015c5e7101fdba00d55 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,12 @@ La prochaine version est la 0.1.1-alpha.
   pas un nombre entier (`?page=abc`, `?page=0`, `?page=-3`) montre la première page, dont l'adresse canonique est celle
   de l'archive, au lieu de répondre 404 ; une page au-dessus de 1 000 se lit comme la 1 000e, et une page après la
   dernière répond toujours 404.
+
+### Sécurité
+
+- Exige `phil/newsletter-bundle` 0.5, la mineure publiée le 2026-12-01 : la 0.4.0-alpha et les précédentes, dont le bac
+  à sable laissait un gabarit lire les propriétés publiques d'un objet du contexte jusqu'à la 0.4.1-alpha, ne sont plus
+  acceptées.
 
 ## 0.1.0-alpha - 2026-11-24
 
