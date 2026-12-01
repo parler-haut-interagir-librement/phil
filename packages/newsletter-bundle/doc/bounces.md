@@ -34,7 +34,7 @@ another address. Without it, the subscriber is found by the failed address on th
 ## Providers' webhooks
 
 A provider that posts its events — through Symfony's Webhook component and the provider's Mailer bridge — reaches
-`MailerEventConsumer` when `bounces.remote_event_consumer` names the provider's webhook route:
+`MailerEventConsumer` when `bounces.remote_event_consumers` names the provider's webhook route:
 
 ```yaml
 framework:
@@ -43,7 +43,33 @@ framework:
             mail_provider:
                 service: mailer.webhook.request_parser.<provider>
                 secret: '%env(MAIL_PROVIDER_WEBHOOK_SECRET)%'
+
+phil_newsletter:
+    bounces:
+        remote_event_consumers: [mail_provider]
 ```
+
+Each sender profile goes out through its own transport, often through its own provider account, which posts to its own
+webhook route with its own secret. The list names each of them, and the one consumer receives the events of all:
+
+```yaml
+framework:
+    webhook:
+        routing:
+            news_provider:
+                service: mailer.webhook.request_parser.<provider>
+                secret: '%env(NEWS_WEBHOOK_SECRET)%'
+            alerts_provider:
+                service: mailer.webhook.request_parser.<other_provider>
+                secret: '%env(ALERTS_WEBHOOK_SECRET)%'
+
+phil_newsletter:
+    bounces:
+        remote_event_consumers: [news_provider, alerts_provider]
+```
+
+One name alone is also accepted, as `remote_event_consumers: mail_provider` or `remote_event_consumer: mail_provider`.
+The names of several configuration files add up.
 
 | Event | Effect |
 |---|---|

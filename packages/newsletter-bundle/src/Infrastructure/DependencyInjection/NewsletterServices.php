@@ -322,10 +322,14 @@ final class NewsletterServices
                 ->autoconfigure();
         }
 
-        $consumer = self::array($config['bounces'])['remote_event_consumer'];
+        $consumers = self::array(self::array($config['bounces'])['remote_event_consumers']);
 
-        if (\is_string($consumer) && interface_exists(ConsumerInterface::class)) {
-            $services->set(MailerEventConsumer::class)->args([service(BounceHandler::class)])->tag('remote_event.consumer', ['consumer' => $consumer]);
+        if ([] !== $consumers && interface_exists(ConsumerInterface::class)) {
+            $consumer = $services->set(MailerEventConsumer::class)->args([service(BounceHandler::class)]);
+
+            foreach ($consumers as $name) {
+                $consumer->tag('remote_event.consumer', ['consumer' => self::string($name)]);
+            }
         }
 
         $webhooks = self::array($config['webhooks']);

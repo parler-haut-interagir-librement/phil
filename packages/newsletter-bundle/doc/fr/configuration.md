@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8e7d44cb04ea30f34effbd8517f54e71f10b98330977ebc583a2ae9e00f6b976 -->
+<!-- phil-dev source-sha256=fb51e0836a9386a6c3e871d9f9e007fcff8be33a8eaffcf368bd9e99b35af814 -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_newsletter` :
@@ -30,7 +30,7 @@ phil_newsletter:
         soft_threshold: 3
         verp: { local_part: bounces, domain: 'example.com', separator: '+' }
         imap: { host: 'imap.example.com', port: 993, user: 'bounces@example.com', password: '%env(BOUNCES_PASSWORD)%', folder: INBOX, delete: false }
-        remote_event_consumer: mail_provider
+        remote_event_consumers: [mail_provider]
     rate_limiter_storage: cache.rate_limiter
     subscription:
         rate_limit:             # "rate_limit: false" turns the limits off
@@ -65,7 +65,7 @@ phil_newsletter:
 | `bounces.soft_threshold` | `3` | Le nombre de rebonds souples d'affilée après lequel une adresse compte comme ayant rebondi. |
 | `bounces.verp` | désactivé | Le chemin de retour signé de chaque message, pour qu'un rebond nomme son envoi. |
 | `bounces.imap` | désactivé | La boîte des rebonds, lue en TLS implicite (port 993, RFC 8314 ; pas de STARTTLS) toutes les cinq minutes. |
-| `bounces.remote_event_consumer` | `null` | Le nom de route du webhook du fournisseur de courriel dont le bundle consomme les événements. |
+| `bounces.remote_event_consumers` | `[]` | Les noms de route des webhooks des fournisseurs de courriel dont le bundle consomme les événements ; un nom seul est accepté, ici ou sous `remote_event_consumer`. Voir [Les webhooks des fournisseurs](bounces.md#les-webhooks-des-fournisseurs). |
 | `rate_limiter_storage` | `cache.rate_limiter` | Le groupe de cache où le rythme et les limites du formulaire d'abonnement sont comptés ; partagé par chaque *worker* et chaque serveur Web. |
 | `subscription.rate_limit.enabled` | `true` | Limite le formulaire d'abonnement public et les confirmations d'une double confirmation ; `rate_limit: false` désactive les limites. Voir [Les limites du formulaire](subscriptions.md#les-limites-du-formulaire). |
 | `subscription.rate_limit.per_ip.limit`, `.interval` | `10`, `1 hour` | Les abonnements par adresse de client, ou par réseau IPv6 /64, dans chaque intervalle. |

@@ -85,7 +85,7 @@ final class TestKernel extends Kernel
             'check_mail_domain' => false,
             'sites' => ['default' => ['base_url' => 'https://example.com']],
             'profiles' => ['default' => ['from' => 'news@example.com', 'from_name' => 'Example']],
-            'bounces' => ['verp' => ['domain' => 'example.com'], 'remote_event_consumer' => 'mail_provider'],
+            'bounces' => ['verp' => ['domain' => 'example.com'], 'remote_event_consumers' => ['mail_provider']],
             'approval' => ['four_eyes' => true],
         ]);
         $container->services()->alias('test.connection', 'doctrine.dbal.default_connection')->public();

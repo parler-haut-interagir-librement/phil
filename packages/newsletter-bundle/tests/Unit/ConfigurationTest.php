@@ -32,7 +32,7 @@ final class ConfigurationTest extends TestCase
                 'soft_threshold' => 3,
                 'verp' => ['enabled' => false, 'local_part' => 'bounces', 'domain' => 'example.com', 'separator' => '+'],
                 'imap' => ['enabled' => false, 'host' => '', 'port' => 993, 'user' => '', 'password' => '', 'folder' => 'INBOX', 'delete' => false],
-                'remote_event_consumer' => null,
+                'remote_event_consumers' => [],
             ],
             'rate_limiter_storage' => 'cache.rate_limiter',
             'subscription' => ['rate_limit' => ['enabled' => true, 'per_ip' => ['limit' => 10, 'interval' => '1 hour'], 'per_address' => ['limit' => 5, 'interval' => '1 hour'], 'resend_delay' => '5 minutes']],
@@ -62,6 +62,13 @@ final class ConfigurationTest extends TestCase
         } catch (InvalidConfigurationException $invalidConfigurationException) {
             self::assertStringContainsString('approval.role', $invalidConfigurationException->getMessage());
         }
+    }
+
+    public function testTheLowestValuesOfTheCircuitBreakerAreAccepted(): void
+    {
+        $breaker = $this->process(['circuit_breaker' => ['minimum' => 1, 'transport_failure_rate' => 0.0, 'bounce_rate' => 0.0, 'complaint_rate' => 0.0]])['circuit_breaker'];
+
+        self::assertSame(['minimum' => 1, 'transport_failure_rate' => 0.0, 'bounce_rate' => 0.0, 'complaint_rate' => 0.0, 'enabled' => true], $breaker);
     }
 
     public function testTheDefaultsOfAProfile(): void

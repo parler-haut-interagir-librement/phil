@@ -10,4 +10,4 @@ phil_newsletter:
         default: { from: 'news@example.com', from_name: 'Example' }
     # bounces:
     #     verp: { domain: 'example.com' }
-    #     remote_event_consumer: mail_provider
+    #     remote_event_consumers: [mail_provider]

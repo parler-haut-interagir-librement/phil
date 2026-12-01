@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=23aaf4918b41d8b65deeb0eb6310adf97805900346a582fc82532121116698e1 -->
+<!-- phil-dev source-sha256=3d31296fcd7cec1ceaa241566a30f421cd1ba2e5e5e505e98de83327d795e74c -->
 # Rebonds
 
 Un rebond change l'abonné dont il s'agit :
@@ -36,7 +36,7 @@ rapport nomme une autre adresse. Sans lui, l'abonné est retrouvé par l'adresse
 ## Les webhooks des fournisseurs
 
 Un fournisseur qui publie ses événements — par le composant Webhook de Symfony et le pont Mailer du fournisseur —
-atteint `MailerEventConsumer` quand `bounces.remote_event_consumer` nomme la route de webhook du fournisseur :
+atteint `MailerEventConsumer` quand `bounces.remote_event_consumers` nomme la route de webhook du fournisseur :
 
 ```yaml
 framework:
@@ -45,7 +45,34 @@ framework:
             mail_provider:
                 service: mailer.webhook.request_parser.<provider>
                 secret: '%env(MAIL_PROVIDER_WEBHOOK_SECRET)%'
+
+phil_newsletter:
+    bounces:
+        remote_event_consumers: [mail_provider]
 ```
+
+Chaque profil d'expéditeur part par son propre transport, souvent par son propre compte chez un fournisseur, qui publie
+sur sa propre route de webhook avec son propre secret. La liste nomme chacune d'elles, et l'unique consommateur reçoit
+les événements de toutes :
+
+```yaml
+framework:
+    webhook:
+        routing:
+            news_provider:
+                service: mailer.webhook.request_parser.<provider>
+                secret: '%env(NEWS_WEBHOOK_SECRET)%'
+            alerts_provider:
+                service: mailer.webhook.request_parser.<other_provider>
+                secret: '%env(ALERTS_WEBHOOK_SECRET)%'
+
+phil_newsletter:
+    bounces:
+        remote_event_consumers: [news_provider, alerts_provider]
+```
+
+Un nom seul est aussi accepté, sous la forme `remote_event_consumers: mail_provider` ou
+`remote_event_consumer: mail_provider`. Les noms de plusieurs fichiers de configuration s'additionnent.
 
 | Événement | Effet |
 |---|---|

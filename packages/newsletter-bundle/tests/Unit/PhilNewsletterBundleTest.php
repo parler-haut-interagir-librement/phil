@@ -18,6 +18,7 @@ use Phil\NewsletterBundle\Infrastructure\Privacy\NewsletterPrivacy;
 use Phil\NewsletterBundle\Infrastructure\RemoteEvent\MailerEventConsumer;
 use Phil\NewsletterBundle\PhilNewsletterBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -67,6 +68,49 @@ final class PhilNewsletterBundleTest extends TestCase
         self::assertSame(['crm' => 'https://crm.example.com/hooks'], $container->getDefinition(DeliverAudienceWebhookHandler::class)->getArgument(2));
         self::assertNotNull($container->getDefinition(MessageComposer::class)->getArgument(0));
         self::assertSame(['default' => 'https://example.com'], $container->getDefinition(NewsletterUrls::class)->getArgument(1));
+    }
+
+    /**
+     * @param array<string, mixed>          $bounces
+     * @param list<array{consumer: string}> $tags
+     */
+    #[DataProvider('consumers')]
+    public function testTheMailerEventConsumerConsumesEachWebhookRouteNamed(array $bounces, array $tags): void
+    {
+        $container = $this->load([['bounces' => $bounces]]);
+
+        self::assertSame($tags, $container->getDefinition(MailerEventConsumer::class)->getTag('remote_event.consumer'));
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, list<array{consumer: string}>}>
+     */
+    public static function consumers(): iterable
+    {
+        yield 'one name' => [['remote_event_consumers' => 'provider'], [['consumer' => 'provider']]];
+        yield 'one name under the singular key' => [['remote_event_consumer' => 'provider'], [['consumer' => 'provider']]];
+        yield 'a list, one route per sender profile' => [['remote_event_consumers' => ['news_provider', 'alerts_provider']], [['consumer' => 'news_provider'], ['consumer' => 'alerts_provider']]];
+    }
+
+    public function testTheWebhookRoutesOfSeveralFilesAddUp(): void
+    {
+        $container = $this->load([['bounces' => ['remote_event_consumer' => 'news_provider']], ['bounces' => ['remote_event_consumers' => 'alerts_provider']]]);
+
+        self::assertSame([['consumer' => 'news_provider'], ['consumer' => 'alerts_provider']], $container->getDefinition(MailerEventConsumer::class)->getTag('remote_event.consumer'));
+    }
+
+    public function testAnEmptyListRegistersNoMailerEventConsumer(): void
+    {
+        $container = $this->load([['bounces' => ['remote_event_consumers' => []]]]);
+
+        self::assertFalse($container->hasDefinition(MailerEventConsumer::class));
+    }
+
+    public function testAnEmptyWebhookRouteNameIsRefused(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->load([['bounces' => ['remote_event_consumers' => ['provider', '']]]]);
     }
 
     public function testTheBundleCanBeDisabled(): void

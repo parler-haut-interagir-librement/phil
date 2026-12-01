@@ -189,7 +189,7 @@ final class NewsletterServicesTest extends TestCase
                 'soft_threshold' => 'x',
                 'verp' => ['enabled' => true, 'local_part' => 'rebonds', 'domain' => 'bounce.example.com', 'separator' => '-'],
                 'imap' => ['enabled' => true, 'host' => 5, 'port' => 'x', 'user' => 'bounces', 'password' => 'secret', 'folder' => 'Bounces', 'delete' => true],
-                'remote_event_consumer' => 'provider',
+                'remote_event_consumers' => ['provider'],
             ],
             'webhooks' => ['crm' => ['url' => 'https://crm.example.com/hooks', 'events' => ['first' => 'subscribed', 'second' => 4]], 'odd' => ['url' => 5, 'events' => 'x']],
         ];

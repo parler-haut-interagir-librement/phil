@@ -18,8 +18,8 @@ use Symfony\Component\RemoteEvent\RemoteEvent;
  * them: a bounce or a dropped message is a hard bounce, a deferral a soft one, a spam report a complaint, an
  * unsubscription a request to leave. The delivery is found by the metadata the bundle set on the message.
  *
- * The application registers it as the consumer of its provider's webhook, with `#[AsRemoteEventConsumer]` or the tag
- * `remote_event.consumer`.
+ * The bundle registers it as the consumer of each webhook route that `bounces.remote_event_consumers` names, one
+ * `remote_event.consumer` tag per route.
  */
 final readonly class MailerEventConsumer implements ConsumerInterface
 {
