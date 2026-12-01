@@ -15,4 +15,11 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
     ->addPathToScan(__DIR__.'/tests', isDev: true)
-    ->ignoreErrorsOnPackages(['doctrine/dbal', 'phil/structured-data', 'symfony/http-foundation', 'twig/twig'], [ErrorType::DEV_DEPENDENCY_IN_PROD]);
+    ->ignoreErrorsOnPackages(['doctrine/dbal', 'phil/structured-data', 'symfony/http-foundation', 'twig/twig'], [ErrorType::DEV_DEPENDENCY_IN_PROD])
+    // `doctrine/orm` is optional too: only the typed field mapper of `TypedColumnsPass` names it, by class name, after
+    // checking that the ORM is installed.
+    ->ignoreErrorsOnPackageAndPath(
+        'doctrine/orm',
+        __DIR__.'/src/Infrastructure/Doctrine/TypedColumnsPass.php',
+        [ErrorType::DEV_DEPENDENCY_IN_PROD],
+    );

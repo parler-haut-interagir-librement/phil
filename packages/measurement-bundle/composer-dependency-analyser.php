@@ -19,4 +19,11 @@ return new Configuration()
     ->ignoreErrorsOnPackages(['doctrine/dbal', 'twig/twig'], [ErrorType::DEV_DEPENDENCY_IN_PROD])
     ->ignoreUnknownFunctions([
         'Symfony\Component\DependencyInjection\Loader\Configurator\service',
-    ]);
+    ])
+    // `doctrine/orm` is optional too: only the typed field mapper of `TypedColumnsPass` names it, by class name, after
+    // checking that the ORM is installed.
+    ->ignoreErrorsOnPackageAndPath(
+        'doctrine/orm',
+        __DIR__.'/src/Infrastructure/Doctrine/TypedColumnsPass.php',
+        [ErrorType::DEV_DEPENDENCY_IN_PROD],
+    );
