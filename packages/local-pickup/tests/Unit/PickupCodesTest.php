@@ -14,6 +14,7 @@ use Phil\QrCode\ErrorCorrection;
 use Phil\QrCode\SvgWriter;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
 // Before any call of the code under test: PHP remembers which `random_int()` a call site resolved to.
@@ -51,6 +52,11 @@ final class PickupCodesTest extends TestCase
         self::assertSame('0123456789ABCDEFGHJKMNPQRSTVWXYZ', $characters);
     }
 
+    /**
+     * In a process of its own: a test of the package that issued a code earlier in the same process, as a ParaTest
+     * worker runs one, has already resolved the call site to the global `random_int()`, and the spy never sees a call.
+     */
+    #[RunInSeparateProcess]
     public function testEachCharacterIsDrawnBetweenTheFirstAndTheLastOfTheAlphabet(): void
     {
         RandomIntSpy::$bounds = [];
