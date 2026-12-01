@@ -6,9 +6,14 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.2-alpha.
+The next version is 0.2.0-alpha.
 
-Development only.
+### Added
+
+- The handler of `SendChosenDate` handles a Mailer transport past the limit of its own `rate_limiter`: it gives the
+  notice back and throws a `RecoverableMessageHandlingException` whose delay is the limiter's, also when Mailer's own
+  handler of `SendEmailMessage`, left unrouted, has wrapped it, for Messenger to send the mail again once the limiter
+  allows it. See [Closing](doc/closing.md#the-mail-and-its-icalendar-file).
 
 ### Changed
 
