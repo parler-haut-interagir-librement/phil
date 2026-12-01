@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b10e6b7bfe924905907051549db283f5826624b80068b7b4449c3d9b15f36eba -->
+<!-- phil-dev source-sha256=93848c3b0030fef76e5905a91e53c7e550415fd8631581e1a61a3b9dd192e2b7 -->
 # Enregistrement
 
 Une bibliothèque enregistre un événement avec `Outbox::record()`, dans la transaction de l'écriture que l'événement
