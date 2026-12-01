@@ -16,6 +16,8 @@ use Phil\DirectoryBundle\Application\ListingVersion;
 use Phil\DirectoryBundle\Application\RelatedListings;
 use Phil\DirectoryBundle\Application\Relation;
 use Phil\DirectoryBundle\Domain\Exception\ListingRefused;
+use Phil\DirectoryBundle\Domain\Model\Listing;
+use Phil\DirectoryBundle\Domain\ValueObject\ListingId;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\DoctrineRelatedLookup;
 use Phil\DirectoryBundle\Infrastructure\Sitemap\DirectoryUrlProvider;
@@ -73,6 +75,17 @@ final class DirectoryBundleTest extends WebTestCase
         )));
 
         self::assertSame([DimensionContentMappingListener::class, BinaryKeysListener::class], $order);
+    }
+
+    /**
+     * The identifier column of a listing names no type: it gets the one of its class.
+     */
+    public function testTheIdentifierOfAListingMapsToTheTypeOfItsClass(): void
+    {
+        $manager = $this->service('doctrine.orm.entity_manager');
+        self::assertInstanceOf(EntityManagerInterface::class, $manager);
+
+        self::assertSame(ListingId::class, $manager->getClassMetadata(Listing::class)->getTypeOfField('id'));
     }
 
     private function signIn(?string $user, string $role = 'ROLE_USER'): void

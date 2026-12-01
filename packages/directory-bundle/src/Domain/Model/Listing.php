@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\DirectoryBundle\Domain\Model;
 
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Override;
 use Phil\ContentBundle\Domain\Content\AbstractContentRoot;
@@ -30,7 +31,7 @@ final class Listing extends AbstractContentRoot implements HasIndexingConsent
     public const int MAX_EDITORS = 50;
 
     #[ORM\Id]
-    #[ORM\Column(name: 'id', type: 'phil_directory_listing_id')]
+    #[ORM\Column(name: 'id')]
     private ListingId $id;
 
     #[ORM\Column(name: 'genre', length: 64, nullable: true)]
@@ -40,7 +41,7 @@ final class Listing extends AbstractContentRoot implements HasIndexingConsent
     private ?string $author = null;
 
     /** @var list<string> */
-    #[ORM\Column(name: 'editors', type: 'json')]
+    #[ORM\Column(name: 'editors', type: Types::JSON)]
     private array $editors = [];
 
     #[ORM\Column(name: 'indexing', length: 16, enumType: Indexing::class, options: ['default' => 'listed'])]

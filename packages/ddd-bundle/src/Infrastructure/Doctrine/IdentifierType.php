@@ -8,9 +8,11 @@ use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Types\Exception\InvalidType;
 use Doctrine\DBAL\Types\Exception\ValueNotConvertible;
 use Doctrine\DBAL\Types\Type;
+use InvalidArgumentException as InvalidIdentifierClass;
 use Override;
 use Phil\DddBundle\Domain\Exception\InvalidValue;
 use Phil\DddBundle\Domain\Identifier\Identifier;
+use ReflectionClass;
 use Symfony\Component\Uid\Exception\InvalidArgumentException;
 use Symfony\Component\Uid\Uuid;
 use WeakMap;
@@ -19,18 +21,15 @@ use WeakMap;
  * The DBAL type of an identifier: one concrete identifier class per column, stored in 16 bytes on every
  * platform.
  *
- * Each identifier gets its own subclass, which names the class it converts to, and the application registers
- * that subclass under a type name of its choosing (`doctrine.dbal.types` with DoctrineBundle):
+ * One instance per identifier class, which receives that class in its constructor:
  *
  * ```php
- * final class OrderIdType extends IdentifierType
- * {
- *     protected function identifierClass(): string
- *     {
- *         return OrderId::class;
- *     }
- * }
+ * new IdentifierType(OrderId::class);
  * ```
+ *
+ * With DoctrineBundle, the bundle builds these instances itself: it finds the identifier classes when the container
+ * compiles, registers one type per class under the name of the class, and maps a property typed with that class to
+ * its type, so that `#[ORM\Column]` needs no `type`.
  *
  * **One type per identifier class, not one type for all of them.** A shared type would read every column back
  * as the same class, and an `OrderId` would come out of a `customer_id` column without anything noticing. Here
@@ -49,12 +48,12 @@ use WeakMap;
  * code of the application wrote. On a binary column, a value that is not exactly 16 bytes is refused the same
  * way.
  *
- * `doctrine/dbal` is an optional dependency of this bundle: nothing loads this class unless the application
- * registers a subclass of it, and an application that does already requires DBAL.
+ * `doctrine/dbal` is an optional dependency of this bundle: nothing loads this class unless an identifier column
+ * is mapped, and an application that maps one already requires DBAL.
  *
  * @template T of Identifier
  */
-abstract class IdentifierType extends Type
+final class IdentifierType extends Type
 {
     /**
      * Whether each platform object has a native UUID type, worked out once per object: the conversions run for
@@ -66,9 +65,36 @@ abstract class IdentifierType extends Type
     private static ?WeakMap $nativeUuid = null;
 
     /**
+     * @param class-string<T> $identifierClass a concrete subclass of `Identifier`
+     *
+     * @throws InvalidIdentifierClass when the class is not a concrete subclass of `Identifier`
+     */
+    public function __construct(private readonly string $identifierClass)
+    {
+        if (!is_subclass_of($identifierClass, Identifier::class) || new ReflectionClass($identifierClass)->isAbstract()) {
+            throw new InvalidIdentifierClass(\sprintf('The identifier type needs a concrete subclass of "%s"; "%s" is not one.', Identifier::class, $identifierClass));
+        }
+    }
+
+    /**
+     * Whether the class can be the identifier class of a column: a concrete subclass of `Identifier`.
+     *
+     * @phpstan-assert-if-true class-string<Identifier> $class
+     */
+    public static function accepts(string $class): bool
+    {
+        return is_subclass_of($class, Identifier::class) && !new ReflectionClass($class)->isAbstract();
+    }
+
+    /**
+     * The identifier class of the column, which is also the name the type is registered under.
+     *
      * @return class-string<T>
      */
-    abstract protected function identifierClass(): string;
+    public function identifierClass(): string
+    {
+        return $this->identifierClass;
+    }
 
     /**
      * @param array<string, mixed> $column
@@ -90,12 +116,12 @@ abstract class IdentifierType extends Type
             return null;
         }
 
-        $class = $this->identifierClass();
+        $class = $this->identifierClass;
 
         // The exact class, as `Identifier::equals()` reads it: a value of another identifier class is the
         // mistake this type exists to catch, even when it carries a valid UUIDv7.
         if (!$value instanceof Identifier || $value::class !== $class) {
-            throw InvalidType::new($value, static::class, ['null', $class]);
+            throw InvalidType::new($value, $this->name(), ['null', $class]);
         }
 
         return $this->hasNativeUuid($platform) ? $value->toString() : $value->value->toBinary();
@@ -112,7 +138,7 @@ abstract class IdentifierType extends Type
         }
 
         if (!\is_string($value)) {
-            throw ValueNotConvertible::new(get_debug_type($value), static::class);
+            throw ValueNotConvertible::new(get_debug_type($value), $this->name());
         }
 
         if ($this->hasNativeUuid($platform)) {
@@ -123,14 +149,14 @@ abstract class IdentifierType extends Type
             $uuid = Uuid::fromBinary($value);
         } catch (InvalidArgumentException $invalidArgumentException) {
             // Raw bytes are not printable: the message carries their length rather than the value.
-            throw ValueNotConvertible::new(\sprintf('%d bytes', \strlen($value)), static::class, null, $invalidArgumentException);
+            throw ValueNotConvertible::new(\sprintf('%d bytes', \strlen($value)), $this->name(), null, $invalidArgumentException);
         }
 
         // Built from the UUID just read, not from its string printed and parsed again.
         try {
-            return $this->identifierClass()::fromUuid($uuid);
+            return $this->identifierClass::fromUuid($uuid);
         } catch (InvalidValue $invalidValue) {
-            throw ValueNotConvertible::new($uuid->toRfc4122(), static::class, null, $invalidValue);
+            throw ValueNotConvertible::new($uuid->toRfc4122(), $this->name(), null, $invalidValue);
         }
     }
 
@@ -140,10 +166,18 @@ abstract class IdentifierType extends Type
     private function fromCanonical(string $canonical): Identifier
     {
         try {
-            return $this->identifierClass()::fromString($canonical);
+            return $this->identifierClass::fromString($canonical);
         } catch (InvalidValue $invalidValue) {
-            throw ValueNotConvertible::new($canonical, static::class, null, $invalidValue);
+            throw ValueNotConvertible::new($canonical, $this->name(), null, $invalidValue);
         }
+    }
+
+    /**
+     * The type as error messages name it: this class, and the identifier class it stands for.
+     */
+    private function name(): string
+    {
+        return self::class.'<'.$this->identifierClass.'>';
     }
 
     /**

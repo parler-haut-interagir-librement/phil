@@ -9,7 +9,7 @@ Published content has addresses: a **route table** holds the slug of each root i
 
 | Column | Holds |
 |---|---|
-| `id` | `phil_content_route_id`, a UUIDv7 generated when the route is built |
+| `id` | the type of `RouteId`, a UUIDv7 generated when the route is built |
 | `resource_key` | the kind of content (`VARCHAR(64)`) |
 | `locale` | `phil_content_locale` |
 | `slug` | `VARCHAR(255)` |

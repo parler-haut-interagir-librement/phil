@@ -73,6 +73,12 @@ final class PhilDirectoryBundle extends AbstractBundle
     }
 
     #[Override]
+    public function build(ContainerBuilder $container): void
+    {
+        DirectoryServices::passes($container);
+    }
+
+    #[Override]
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
         foreach (DirectoryServices::prepended($this->getPath()) as $extension => $config) {

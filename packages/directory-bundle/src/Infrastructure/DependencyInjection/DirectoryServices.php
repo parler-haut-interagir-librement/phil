@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\DirectoryBundle\Infrastructure\DependencyInjection;
 
+use Phil\DddBundle\Infrastructure\Doctrine\IdentifierTypesPass;
 use Phil\DirectoryBundle\Application\Capability\AddressPipeline;
 use Phil\DirectoryBundle\Application\Capability\ContactPipeline;
 use Phil\DirectoryBundle\Application\Capability\EditedByPipeline;
@@ -17,13 +18,13 @@ use Phil\DirectoryBundle\Application\Relation;
 use Phil\DirectoryBundle\Application\Relations;
 use Phil\DirectoryBundle\Application\UserErasure;
 use Phil\DirectoryBundle\Domain\Model\Listing;
+use Phil\DirectoryBundle\Domain\ValueObject\ListingId;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\AddressCapabilityMapping;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\ContactCapabilityMapping;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\DoctrineRelatedLookup;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\DoctrineUserErasure;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\EditedByCapabilityMapping;
-use Phil\DirectoryBundle\Infrastructure\Doctrine\ListingIdType;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\LocationCapabilityMapping;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\RelatedCapabilityMapping;
 use Phil\DirectoryBundle\Infrastructure\Form\EditorsType;
@@ -57,6 +58,9 @@ final class DirectoryServices
      */
     public static function register(ContainerBuilder $container, array $config): void
     {
+        // The identifier of a listing, which the application does not scan: its Doctrine type comes from the tag.
+        $container->register(ListingId::class, ListingId::class)->addResourceTag(IdentifierTypesPass::TAG);
+
         $genres = [];
 
         foreach ($config['genres'] as $key => $genre) {
@@ -120,8 +124,17 @@ final class DirectoryServices
     }
 
     /**
-     * What the directory adds to DoctrineBundle — the type of a listing's identifier, the mapping of its two entities —
-     * and to content-bundle — the root of a listing.
+     * The pass of `phil/ddd-bundle` that registers the type of a listing's identifier, whichever of the bundles that run
+     * it the application registers: with them, it runs more than once and registers the same types.
+     */
+    public static function passes(ContainerBuilder $container): void
+    {
+        $container->addCompilerPass(new IdentifierTypesPass());
+    }
+
+    /**
+     * What the directory adds to DoctrineBundle — the mapping of its two entities — and to content-bundle — the root of a
+     * listing.
      *
      * @return array{doctrine: array<string, mixed>, phil_content: array<string, mixed>}
      */
@@ -129,7 +142,6 @@ final class DirectoryServices
     {
         return [
             'doctrine' => [
-                'dbal' => ['types' => [ListingIdType::NAME => ListingIdType::class]],
                 'orm' => ['mappings' => ['PhilDirectory' => [
                     'type' => 'attribute',
                     'is_bundle' => false,

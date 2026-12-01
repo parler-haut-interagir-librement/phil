@@ -53,8 +53,10 @@ Two more services follow the components the application installs:
 See [identifiers-in-controllers-and-serializer.md](identifiers-in-controllers-and-serializer.md), and
 [maker.md](maker.md) for the `make:ddd:*` commands.
 
-The bundle registers no Doctrine type, no event listener and no Messenger bus. Identifier column types are
-registered by the application ([doctrine-identifier-type.md](doctrine-identifier-type.md)).
+With DoctrineBundle, the bundle registers one Doctrine type per identifier class, as a service tagged
+`doctrine.dbal.type`, and the typed field mapper `phil.doctrine.typed_field_mapper`, chained after the mapper of each
+entity manager ([doctrine-identifier-type.md](doctrine-identifier-type.md)). It registers no event listener and no
+Messenger bus.
 
 ## Errors at build time
 

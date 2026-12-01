@@ -9,6 +9,8 @@ use Phil\DddBundle\Application\Bus\CommandBus;
 use Phil\DddBundle\Application\Bus\CommandHandler;
 use Phil\DddBundle\Application\Bus\QueryBus;
 use Phil\DddBundle\Application\Bus\QueryHandler;
+use Phil\DddBundle\Domain\Identifier\Identifier;
+use Phil\DddBundle\Infrastructure\Doctrine\IdentifierTypesPass;
 use Phil\DddBundle\Infrastructure\HttpKernel\IdentifierValueResolver;
 use Phil\DddBundle\Infrastructure\Maker\MakeDddCommand;
 use Phil\DddBundle\Infrastructure\Maker\MakeDddContext;
@@ -36,9 +38,12 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
  * on commands, no transaction on queries — is a decision of the application, and it reads in the
  * application's `messenger.yaml`. The bundle only plugs into it through the configured service ids.
  *
- * Three integrations follow the packages the application installs: the controller argument resolver of identifiers
- * with `symfony/http-kernel`, the identifier normaliser with `symfony/serializer`, and the `make:ddd:*` commands with
- * `symfony/maker-bundle`.
+ * Four integrations follow the packages the application installs: one Doctrine type per identifier class with
+ * DoctrineBundle, the controller argument resolver of identifiers with `symfony/http-kernel`, the identifier normaliser
+ * with `symfony/serializer`, and the `make:ddd:*` commands with `symfony/maker-bundle`.
+ *
+ * **Every subclass of `Identifier` the container scans is a resource, never a service.** It carries the
+ * `phil_ddd.identifier` resource tag, which `IdentifierTypesPass` reads to register its Doctrine type.
  */
 final class PhilDddBundle extends AbstractBundle
 {
@@ -61,6 +66,14 @@ final class PhilDddBundle extends AbstractBundle
                     ->cannotBeEmpty()
                 ->end()
             ->end();
+    }
+
+    #[Override]
+    public function build(ContainerBuilder $container): void
+    {
+        // Between the autoconfiguration, which tags the identifiers, and DoctrineBundle's registration of the tagged
+        // types.
+        $container->addCompilerPass(new IdentifierTypesPass());
     }
 
     /**
@@ -88,6 +101,9 @@ final class PhilDddBundle extends AbstractBundle
             ->addTag('messenger.message_handler', ['bus' => $commandBus]);
         $builder->registerForAutoconfiguration(QueryHandler::class)
             ->addTag('messenger.message_handler', ['bus' => $queryBus]);
+
+        $builder->registerForAutoconfiguration(Identifier::class)
+            ->addResourceTag(IdentifierTypesPass::TAG);
 
         if (interface_exists(ValueResolverInterface::class)) {
             // Named after its class: `#[ValueResolver(IdentifierValueResolver::class, disabled: true)]` opts out.

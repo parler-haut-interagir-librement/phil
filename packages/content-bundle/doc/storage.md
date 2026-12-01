@@ -20,7 +20,7 @@ use Phil\ContentBundle\Domain\Content\{AbstractContentRoot, AbstractDimensionCon
 class News extends AbstractContentRoot
 {
     #[ORM\Id]
-    #[ORM\Column(name: 'id', type: NewsIdType::NAME)]
+    #[ORM\Column(name: 'id')]
     private NewsId $id;
 
     public function __construct()
@@ -54,7 +54,9 @@ phil_content:
         - App\Content\News
 ```
 
-`NewsId` here is an `Identifier` of `phil/ddd-bundle` with its `IdentifierType`; any identifier type works, see
+`NewsId` here is an `Identifier` of `phil/ddd-bundle`, whose Doctrine type the column needs not name: with
+`PhilDddBundle` registered, every identifier class the container scans has its type; without it, tag the class
+yourself, `$services->set(NewsId::class)->resourceTag(IdentifierTypesPass::TAG)`. Any identifier type works, see
 [References](#references-and-identifiers).
 
 ### `AbstractContentRoot`
@@ -80,7 +82,7 @@ A mapped superclass. It maps:
 
 | Field | Column | Type |
 |---|---|---|
-| `id` | `id` | `phil_content_dimension_content_id`: a UUIDv7 generated when the row is built; a native `uuid` column where the platform has one, `BINARY(16)` elsewhere |
+| `id` | `id` | the type of `DimensionContentId`: a UUIDv7 generated when the row is built; a native `uuid` column where the platform has one, `BINARY(16)` elsewhere |
 | `locale` | `locale` | `phil_content_locale`, `VARCHAR(12)`, `NULL` for the unlocalized row |
 | `localeKey` | `locale_key` | `VARCHAR(12)`: the locale, or `*` for the unlocalized row |
 | `stage` | `stage` | `phil_content_stage`, `VARCHAR(8)` |
@@ -124,6 +126,10 @@ Rules the listener keeps:
 
 ## DBAL types
 
+The columns of the bundle name no type for an identifier, a locale or a version: the typed field mapper of
+`phil/ddd-bundle`, chained after the application's, maps each property to the type of its class. A stage is a backed
+enum, which the ORM maps first, so its column names `phil_content_stage`.
+
 Registered in the `doctrine.dbal.types` configuration by the bundle:
 
 | Name | Class | Column | PHP value |
@@ -131,8 +137,10 @@ Registered in the `doctrine.dbal.types` configuration by the bundle:
 | `phil_content_locale` | `LocaleType` | `VARCHAR` of the mapped length, 12 by default | `Locale` |
 | `phil_content_stage` | `StageType` | `VARCHAR` of the mapped length, 8 by default | `Stage` (its backing string is accepted on the way in) |
 | `phil_content_version` | `VersionType` | `INT` | `Version` (a numeric string from the driver is read) |
-| `phil_content_dimension_content_id` | `DimensionContentIdType` | native `uuid`, or `BINARY(16)` | `DimensionContentId` |
-| `phil_content_route_id` | `RouteIdType` | native `uuid`, or `BINARY(16)` | `RouteId` |
+
+The identifiers `DimensionContentId`, `RouteId` and `WorkingCopyId` each have the `IdentifierType` of `phil/ddd-bundle`
+registered under the name of their class: a native `uuid` column, or `BINARY(16)`. The bundle tags them itself, and
+runs the pass that registers them, so they need neither `PhilDddBundle` nor any configuration.
 
 They are plain columns, not database enums, so a migration diff of a mapped table finds nothing to change. **A
 stored value that is not a valid locale, stage or version is refused** on the way out as a DBAL conversion error
@@ -201,7 +209,7 @@ reference to an unknown kind is a mistake of the caller's code or configuration,
 
 | Column | Type | Holds |
 |---|---|---|
-| `id` | `phil_content_working_copy_id` | a UUIDv7 |
+| `id` | the type of `WorkingCopyId` | a UUIDv7 |
 | `resource_key`, `resource_id` | string 64 | the content, indexed with `locale` |
 | `locale` | `phil_content_locale` | the locale of the draft it belongs beside |
 | `author` | string 255, nullable | the author of an autosave; the editor who saved a named draft last |

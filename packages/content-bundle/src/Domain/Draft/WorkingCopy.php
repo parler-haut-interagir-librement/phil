@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\ContentBundle\Domain\Draft;
 
 use DateTimeImmutable;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use JsonException;
 use Phil\ContentBundle\Domain\Exception\InvalidContent;
@@ -34,7 +35,7 @@ final class WorkingCopy
     public const int MAX_AUTHOR_LENGTH = 255;
 
     #[ORM\Id]
-    #[ORM\Column(name: 'id', type: 'phil_content_working_copy_id')]
+    #[ORM\Column(name: 'id')]
     private WorkingCopyId $id;
 
     #[ORM\Column(name: 'resource_key', length: 64)]
@@ -51,15 +52,15 @@ final class WorkingCopy
      */
     private function __construct(
         ContentReference $content,
-        #[ORM\Column(name: 'locale', type: 'phil_content_locale')]
+        #[ORM\Column(name: 'locale')]
         private Locale $locale,
         #[ORM\Column(name: 'author', length: 255, nullable: true)]
         private ?string $author,
         #[ORM\Column(name: 'name', length: 100, nullable: true)]
         private ?string $name,
-        #[ORM\Column(name: 'data', type: 'json')]
+        #[ORM\Column(name: 'data', type: Types::JSON)]
         private array $data,
-        #[ORM\Column(name: 'saved_at', type: 'datetime_immutable')]
+        #[ORM\Column(name: 'saved_at', type: Types::DATETIME_IMMUTABLE)]
         private DateTimeImmutable $savedAt,
     ) {
         $this->id = WorkingCopyId::generate();

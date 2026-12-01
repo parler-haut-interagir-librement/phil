@@ -10,9 +10,7 @@ use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Tools\DsnParser;
 use Override;
 use Phil\ContentBundle\Domain\Content\DimensionContentId;
-use Phil\ContentBundle\Infrastructure\Doctrine\Type\DimensionContentIdType;
 use Phil\DirectoryBundle\Domain\ValueObject\ListingId;
-use Phil\DirectoryBundle\Infrastructure\Doctrine\ListingIdType;
 use Phil\DirectoryBundle\Tests\Fixture\ListingSchema;
 use PHPUnit\Framework\TestCase;
 
@@ -42,8 +40,8 @@ abstract class ServerBinaryKeysTestCase extends TestCase
 
         foreach (self::VALUES as $value) {
             $listing = ListingId::generate();
-            $connection->insert(ListingSchema::LISTING_TABLE, ['id' => $listing, 'genre' => $value, 'author' => $value, 'editors' => '[]', 'indexing' => 'listed', 'site_listed' => true], ['id' => ListingIdType::NAME, 'site_listed' => 'boolean']);
-            $connection->insert(ListingSchema::ROW_TABLE, ['id' => DimensionContentId::generate(), 'root_id' => $listing, 'locale_key' => '', 'stage' => 'draft', 'version' => 1, 'edited_by' => $value], ['id' => DimensionContentIdType::NAME, 'root_id' => ListingIdType::NAME]);
+            $connection->insert(ListingSchema::LISTING_TABLE, ['id' => $listing, 'genre' => $value, 'author' => $value, 'editors' => '[]', 'indexing' => 'listed', 'site_listed' => true], ['id' => ListingId::class, 'site_listed' => 'boolean']);
+            $connection->insert(ListingSchema::ROW_TABLE, ['id' => DimensionContentId::generate(), 'root_id' => $listing, 'locale_key' => '', 'stage' => 'draft', 'version' => 1, 'edited_by' => $value], ['id' => DimensionContentId::class, 'root_id' => ListingId::class]);
         }
 
         foreach (self::VALUES as $value) {

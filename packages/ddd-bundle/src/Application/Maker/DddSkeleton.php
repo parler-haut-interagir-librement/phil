@@ -12,10 +12,9 @@ use InvalidArgumentException;
  * ```text
  * src/<Context>/
  * ├── README.md
- * ├── Domain/                     # <Name>Id, Event/<Name>
- * ├── Application/                # <Name>Command, <Name>Query, <Name>Handler
+ * ├── Domain/          # <Name>Id, Event/<Name>
+ * ├── Application/     # <Name>Command, <Name>Query, <Name>Handler
  * └── Infrastructure/
- *     └── Persistence/Doctrine/Type/  # <Name>IdType
  * ```
  *
  * The files are rendered from the templates of `templates/maker/`, by replacing their placeholders: nothing in a
@@ -51,8 +50,8 @@ final readonly class DddSkeleton
      * @param string $sourceDirectory the directory of that namespace, relative to the project directory
      */
     public function __construct(
-        private string $rootNamespace = 'App',
-        private string $sourceDirectory = 'src',
+        public string $rootNamespace = 'App',
+        public string $sourceDirectory = 'src',
         ?string $templates = null,
     ) {
         $this->templates = $templates ?? \dirname(__DIR__, 3).'/templates/maker';
@@ -82,7 +81,8 @@ final readonly class DddSkeleton
     }
 
     /**
-     * An identifier in the domain of the context, and its DBAL type in the infrastructure.
+     * An identifier in the domain of the context. It needs no Doctrine type of its own: the bundle registers one for
+     * each identifier class.
      *
      * @return list<SkeletonFile>
      *
@@ -93,50 +93,27 @@ final readonly class DddSkeleton
         $this->name($context, 'context');
         $base = $this->base($name, 'Id');
         $identifier = $base.'Id';
-        $type = $identifier.'Type';
         $this->className($identifier);
-
-        $domain = $this->namespace($context, 'Domain');
-        $doctrine = $this->namespace($context, 'Infrastructure', 'Persistence', 'Doctrine', 'Type');
 
         return [
             new SkeletonFile($this->path($context, $identifier, 'Domain'), $this->render('Identifier.php.tpl', [
-                'namespace' => $domain,
+                'namespace' => $this->namespace($context, 'Domain'),
                 'class' => $identifier,
                 'subject' => $this->words($base),
-            ])),
-            new SkeletonFile($this->path($context, $type, 'Infrastructure', 'Persistence', 'Doctrine', 'Type'), $this->render('IdentifierType.php.tpl', [
-                'namespace' => $doctrine,
-                'class' => $type,
-                'identifier' => $identifier,
-                'identifier_fqcn' => $domain.'\\'.$identifier,
-                'type_name' => $this->typeName($identifier),
             ])),
         ];
     }
 
     /**
-     * The name a DBAL type of this identifier is registered under: its class name in snake case.
-     *
-     * @throws InvalidArgumentException when the name is not a PascalCase word
-     */
-    public function typeName(string $identifier): string
-    {
-        $base = $this->base($identifier, 'Id');
-
-        return strtolower(implode('_', $this->split($base.'Id')));
-    }
-
-    /**
-     * The class of the DBAL type `identifier()` writes, fully qualified.
+     * The fully qualified class of the identifier `identifier()` writes.
      *
      * @throws InvalidArgumentException when a name is not a PascalCase word
      */
-    public function typeClass(string $context, string $name): string
+    public function identifierClass(string $context, string $name): string
     {
         $this->name($context, 'context');
 
-        return $this->namespace($context, 'Infrastructure', 'Persistence', 'Doctrine', 'Type').'\\'.$this->base($name, 'Id').'IdType';
+        return $this->namespace($context, 'Domain').'\\'.$this->base($name, 'Id').'Id';
     }
 
     /**
@@ -276,22 +253,6 @@ final readonly class DddSkeleton
     }
 
     /**
-     * The imports in the order of the code style, whatever the root namespace: `use App\…` before `use Override`, and
-     * `use Zoo\…` after `use Phil\…`. Only the lines at the start of a line are imports; a trait is used indented.
-     */
-    private function sortImports(string $source): string
-    {
-        $sorted = preg_replace_callback('/^(?:use [^;\n]+;\n)+/m', static function (array $block): string {
-            $lines = explode("\n", rtrim($block[0], "\n"));
-            usort($lines, strcasecmp(...));
-
-            return implode("\n", $lines)."\n";
-        }, $source);
-
-        return $sorted ?? $source;
-    }
-
-    /**
      * @param array<string, string> $values
      */
     private function render(string $template, array $values): string
@@ -309,6 +270,6 @@ final readonly class DddSkeleton
             $placeholders['{{'.$key.'}}'] = $value;
         }
 
-        return $this->sortImports(strtr($source, $placeholders));
+        return strtr($source, $placeholders);
     }
 }

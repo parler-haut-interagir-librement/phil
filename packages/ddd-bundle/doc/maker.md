@@ -10,7 +10,7 @@ composer require --dev symfony/maker-bundle
 | Command | Arguments | Writes |
 |---|---|---|
 | `make:ddd:context` | `<Context>` | `src/<Context>/README.md`, and `Domain/`, `Application/`, `Infrastructure/`, each kept by an empty `.gitignore` |
-| `make:ddd:identifier` | `<Context> <Name>` | `Domain/<Name>Id.php`, an `Identifier`; `Infrastructure/Persistence/Doctrine/Type/<Name>IdType.php`, its `IdentifierType` |
+| `make:ddd:identifier` | `<Context> <Name>` | `Domain/<Name>Id.php`, an `Identifier` |
 | `make:ddd:command` | `<Context> <Name>` | `Application/<Name>Command.php`, a `Command`; `Application/<Name>Handler.php`, its `CommandHandler` |
 | `make:ddd:query` | `<Context> <Name>` | `Application/<Name>Query.php`, a `Query`; `Application/<Name>Handler.php`, its `QueryHandler` |
 | `make:ddd:event` | `<Context> <Name>` | `Domain/Event/<Name>.php`, a `DomainEvent` |
@@ -34,8 +34,6 @@ src/
     │   ├── FindProductQuery.php
     │   └── FindProductHandler.php
     └── Infrastructure/
-        └── Persistence/Doctrine/Type/
-            └── ProductIdType.php
 ```
 
 The namespace of `src/` is the root namespace of MakerBundle (`maker.root_namespace`, `App` by default), and each folder
@@ -43,15 +41,27 @@ below it is a namespace segment: `App\Catalog\Domain\ProductId`. An application 
 in `composer.json` sets the same namespace in MakerBundle's configuration.
 
 This layout fits a service configuration that loads `src/` and leaves out every `src/*/Domain/` and the commands and
-queries of every `src/*/Application/`, since they are plain objects and messages, not services:
+queries of every `src/*/Application/`, since they are plain objects and messages, not services. The identifiers of the
+domains are declared apart, so that the bundle finds them and registers their Doctrine types; autoconfiguration keeps
+them out of the services:
 
-```php
-$services->load('App\\', __DIR__.'/../src')
-    ->exclude([
-        __DIR__.'/../src/*/Domain/',
-        __DIR__.'/../src/*/Application/**/{*Query,*Command}.php',
-        __DIR__.'/../src/Kernel.php',
-    ]);
+```yaml
+# config/services.yaml
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/*/Domain/'
+            - '../src/*/Application/**/{*Query,*Command}.php'
+            - '../src/Kernel.php'
+
+    app.identifiers:
+        namespace: App\
+        resource: '../src/*/Domain/**/*Id.php'
 ```
 
 The handlers are then services, and the bundle tags each one on its bus: see
@@ -70,16 +80,11 @@ The handlers are then services, and the bundle tags each one on its bus: see
 
 ## What each class holds
 
-- **The identifier** is an empty `final readonly` subclass of `Identifier`: see [Identifiers](identifiers.md). Its
-  type is a `final` subclass of `IdentifierType` that names it, and the command shows the line that registers the type
-  with DoctrineBundle, under a name made of the identifier's class in snake case (`product_id`):
-
-  ```php
-  // config/packages/doctrine.php, under doctrine.dbal.types
-  'product_id' => \App\Catalog\Infrastructure\Persistence\Doctrine\Type\ProductIdType::class,
-  ```
-
-  A column then declares `#[ORM\Column(type: 'product_id')]`. See [Doctrine identifier type](doctrine-identifier-type.md).
+- **The identifier** is an empty `final readonly` subclass of `Identifier`: see [Identifiers](identifiers.md). It has no
+  Doctrine type of its own to write: with DoctrineBundle, the bundle registers one for each identifier class the
+  container scans, and a column typed `ProductId` declares `#[ORM\Column]` alone. The command shows the lines of
+  `config/services.yaml` that declare the identifiers of an excluded domain. See
+  [Doctrine identifier type](doctrine-identifier-type.md).
 - **The command** is an empty `final readonly` class: its properties, identifiers and scalars, are yours to add. Its
   handler has an empty `__invoke()` that returns `void`.
 - **The query** declares `@implements Query<null>`, and its handler returns `null`: replace `null` by the type of the
@@ -103,21 +108,22 @@ $ bin/console make:ddd:context Catalog
   Success!
 
  Next: describe the context in src/Catalog/README.md, then, when it has Doctrine entities, add its
- mapping on src/Catalog/Infrastructure/Persistence/Doctrine/Entity in config/packages/doctrine.php,
+ mapping on src/Catalog/Infrastructure/Persistence/Doctrine/Entity in config/packages/doctrine.yaml,
  and add "Catalog" to the contexts of the Deptrac rules.
 
 $ bin/console make:ddd:identifier Catalog Product
 
  created: src/Catalog/Domain/ProductId.php
- created: src/Catalog/Infrastructure/Persistence/Doctrine/Type/ProductIdType.php
 
   Success!
 
- Next: register the type in config/packages/doctrine.php, under doctrine.dbal.types:
+ Next: map a column with #[ORM\Column] on a property typed App\Catalog\Domain\ProductId; the bundle registers its Doctrine type.
 
-     'product_id' => \App\Catalog\Infrastructure\Persistence\Doctrine\Type\ProductIdType::class,
+ If config/services.yaml excludes the domains from the services, add their identifiers as resources there:
 
- then map a column with #[ORM\Column(type: 'product_id')].
+     app.identifiers:
+         namespace: App\
+         resource: '../src/*/Domain/**/*Id.php'
 
 $ bin/console make:ddd:command Catalog AddProduct
 

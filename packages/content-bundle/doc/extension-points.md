@@ -383,7 +383,7 @@ When the container has an `event_dispatcher`, the workflow named `phil_content` 
 | Services | every service under its class name ([configuration.md](configuration.md#services-and-conditions)); the ports `MarkupCompiler`, `HtmlPurifier`, `BodyConverter`, `ConversionLosses`, `CanonicalAddresses`, `PublicationSchedule`, `DimensionContentRepository`, `RouteRepository`, `ContentRootRepository`, `PublishedRowRepository`, `WorkingCopyRepository`, `SingleRootRepository`, `ContentTransaction` and `ContentRootFactory` are aliases |
 | Tags of other bundles | `phil_sitemap.url_provider` on `ContentUrlProvider`; `phil_scheduled_transitions.subject_resolver` on `PublicationSubjects`; `phil_search.provider` on `ContentDocumentProvider` — named by their strings, without depending on those bundles |
 | Container services used | `clock`; when present, `event_dispatcher`; with TwigBundle, `twig`, `router`, `request_stack`; with the administration, `security.token_storage`, `security.authorization_checker`, `security.csrf.token_manager` |
-| DBAL types | `phil_content_locale`, `phil_content_stage`, `phil_content_version`, `phil_content_dimension_content_id`, `phil_content_route_id`, `phil_content_working_copy_id` |
+| DBAL types | `phil_content_locale`, `phil_content_stage`, `phil_content_version`, and the `IdentifierType` of `DimensionContentId`, `RouteId` and `WorkingCopyId`, each under the name of its class |
 | Tables | `phil_content_route`, `phil_content_working_copy` |
 | Doctrine listener | `DimensionContentMappingListener` on `loadClassMetadata` |
 | Console commands | `phil:content:create`, `phil:content:edit`, `phil:content:publish`, `phil:content:unpublish`, `phil:content:list`, `phil:content:preview-link` |

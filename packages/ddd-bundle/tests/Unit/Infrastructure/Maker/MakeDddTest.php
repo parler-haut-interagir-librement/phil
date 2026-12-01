@@ -58,7 +58,7 @@ final class MakeDddTest extends TestCase
     public static function makers(): iterable
     {
         yield 'context' => [new MakeDddContext(), 'make:ddd:context', 'Create a bounded context: src/<Context>/{Domain,Application,Infrastructure} and a README', ['context']];
-        yield 'identifier' => [new MakeDddIdentifier(), 'make:ddd:identifier', 'Create an identifier of a bounded context, and its Doctrine DBAL type', ['context', 'name']];
+        yield 'identifier' => [new MakeDddIdentifier(), 'make:ddd:identifier', 'Create an identifier of a bounded context', ['context', 'name']];
         yield 'command' => [new MakeDddCommand(), 'make:ddd:command', 'Create a command of a bounded context, and its handler on the command bus', ['context', 'name']];
         yield 'query' => [new MakeDddQuery(), 'make:ddd:query', 'Create a query of a bounded context, and its handler on the query bus', ['context', 'name']];
         yield 'event' => [new MakeDddEvent(), 'make:ddd:event', 'Create a domain event of a bounded context', ['context', 'name']];
@@ -118,19 +118,20 @@ final class MakeDddTest extends TestCase
         self::assertStringStartsWith('# Catalog', (string) file_get_contents($this->directory.'/src/Catalog/README.md'));
         self::assertStringContainsString('Success!', $output);
         self::assertStringContainsString('Next: describe the context in src/Catalog/README.md', $output);
-        self::assertStringContainsString('src/Catalog/Infrastructure/Persistence/Doctrine/Entity', $output);
+        self::assertStringContainsString('mapping on src/Catalog/Infrastructure/Persistence/Doctrine/Entity in config/packages/doctrine.yaml,', $output);
         self::assertStringContainsString('add "Catalog" to the contexts of the Deptrac rules.', $output);
     }
 
-    public function testMakeIdentifierWritesTheClassAndTheTypeAndShowsTheRegistration(): void
+    public function testMakeIdentifierWritesTheClassAloneAndShowsTheResourceInYaml(): void
     {
         $output = $this->generate(new MakeDddIdentifier(), ['context' => 'Catalog', 'name' => 'Product']);
 
         self::assertStringContainsString('final readonly class ProductId extends Identifier', (string) file_get_contents($this->directory.'/src/Catalog/Domain/ProductId.php'));
-        self::assertStringContainsString('final class ProductIdType extends IdentifierType', (string) file_get_contents($this->directory.'/src/Catalog/Infrastructure/Persistence/Doctrine/Type/ProductIdType.php'));
-        self::assertStringContainsString("'product_id' => \\App\\Catalog\\Infrastructure\\Persistence\\Doctrine\\Type\\ProductIdType::class,", $output);
-        self::assertStringContainsString("#[ORM\\Column(type: 'product_id')]", $output);
-        self::assertStringContainsString('register the type in config/packages/doctrine.php, under doctrine.dbal.types:', $output);
+        self::assertDirectoryDoesNotExist($this->directory.'/src/Catalog/Infrastructure');
+        self::assertStringContainsString('Next: map a column with #[ORM\\Column] on a property typed App\\Catalog\\Domain\\ProductId; the bundle registers its Doctrine type.', $output);
+        self::assertStringContainsString('If config/services.yaml excludes the domains from the services, add their identifiers as resources there:', $output);
+        self::assertStringContainsString("     app.identifiers:\n         namespace: App\\\n         resource: '../src/*/Domain/**/*Id.php'", $output);
+        self::assertStringNotContainsString('doctrine.php', $output);
     }
 
     public function testMakeCommandAndMakeQueryWriteTheMessagesAndTheirHandlers(): void

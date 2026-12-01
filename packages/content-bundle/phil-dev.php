@@ -53,6 +53,48 @@ return [
     'phpstan' => [
         // La dette de phil/dev-tools v2 : ce que ses règles relèvent et qui reste à corriger.
         'ignoreErrors' => [
+            // Sans gestionnaire d'entités, l'extension Doctrine de PHPStan ne passe pas par le mapper de types par
+            // propriété : une colonne sans type lui semble une chaîne.
+            [
+                'identifier' => 'doctrine.columnType',
+                'path' => 'src/Domain/Content/AbstractDimensionContent.php',
+                'count' => 6,
+            ],
+            [
+                'identifier' => 'doctrine.columnType',
+                'path' => 'src/Domain/Draft/WorkingCopy.php',
+                'count' => 4,
+            ],
+            [
+                'identifier' => 'doctrine.columnType',
+                'path' => 'src/Domain/Routing/Route.php',
+                'count' => 4,
+            ],
+            [
+                'identifier' => 'doctrine.columnType',
+                'path' => 'tests/Functional/App/Entity/News.php',
+                'count' => 2,
+            ],
+            [
+                'identifier' => 'doctrine.columnType',
+                'path' => 'tests/Unit/Infrastructure/Doctrine/Fixture/Article.php',
+                'count' => 2,
+            ],
+            [
+                'identifier' => 'doctrine.columnType',
+                'path' => 'tests/Unit/Infrastructure/Doctrine/Fixture/Brief.php',
+                'count' => 2,
+            ],
+            [
+                'identifier' => 'doctrine.columnType',
+                'path' => 'tests/Unit/Infrastructure/Doctrine/Fixture/Note.php',
+                'count' => 2,
+            ],
+            [
+                'identifier' => 'doctrine.columnType',
+                'path' => 'tests/Unit/Infrastructure/Doctrine/Fixture/Page.php',
+                'count' => 2,
+            ],
             // à corriger : valeur assignée puis écrasée sans être lue.
             [
                 'identifier' => 'assign.overwritten',

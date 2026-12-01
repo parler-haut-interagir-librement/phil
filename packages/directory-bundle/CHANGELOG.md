@@ -4,6 +4,16 @@ All notable changes to `phil/directory-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Changed
+
+- `ListingId` uses the concrete `IdentifierType` of `phil/ddd-bundle`, registered under the name of its class:
+  `ListingIdType` and the type name `phil_directory_listing_id` go, and the `id` column of a listing names no type.
+  The bundle tags `ListingId` and runs the pass that registers it.
+
 ## 0.2.2-alpha - 2026-11-26
 
 ### Changed

@@ -85,12 +85,9 @@ use Phil\ContentBundle\Infrastructure\Doctrine\Mapping\RoutableCapabilityMapping
 use Phil\ContentBundle\Infrastructure\Doctrine\Mapping\SeoCapabilityMapping;
 use Phil\ContentBundle\Infrastructure\Doctrine\Mapping\TemplateCapabilityMapping;
 use Phil\ContentBundle\Infrastructure\Doctrine\Mapping\WorkflowCapabilityMapping;
-use Phil\ContentBundle\Infrastructure\Doctrine\Type\DimensionContentIdType;
 use Phil\ContentBundle\Infrastructure\Doctrine\Type\LocaleType;
-use Phil\ContentBundle\Infrastructure\Doctrine\Type\RouteIdType;
 use Phil\ContentBundle\Infrastructure\Doctrine\Type\StageType;
 use Phil\ContentBundle\Infrastructure\Doctrine\Type\VersionType;
-use Phil\ContentBundle\Infrastructure\Doctrine\Type\WorkingCopyIdType;
 use Phil\ContentBundle\Infrastructure\Http\ArchiveController;
 use Phil\ContentBundle\Infrastructure\Http\ContentAdminController;
 use Phil\ContentBundle\Infrastructure\Http\ContentCanonicalAddresses;
@@ -419,12 +416,9 @@ final class PhilContentBundleTest extends TestCase
         self::assertIsArray($orm);
         self::assertIsArray($orm['mappings'] ?? null);
         self::assertSame([
-            'phil_content_dimension_content_id' => DimensionContentIdType::class,
             'phil_content_locale' => LocaleType::class,
-            'phil_content_route_id' => RouteIdType::class,
             'phil_content_stage' => StageType::class,
             'phil_content_version' => VersionType::class,
-            'phil_content_working_copy_id' => WorkingCopyIdType::class,
         ], $dbal['types'] ?? null);
         $draft = $orm['mappings']['PhilContentBundleDraft'] ?? null;
         self::assertIsArray($draft);

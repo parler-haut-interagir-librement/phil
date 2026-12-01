@@ -159,7 +159,7 @@ Every class implements `Phil\DddBundle\Domain\Exception\DomainError`.
 | `Mapping\TemplateCapabilityMapping`, `WorkflowCapabilityMapping`, `SeoCapabilityMapping`, `ExcerptCapabilityMapping`, `LinkCapabilityMapping`, `RoutableCapabilityMapping`, `BodyCapabilityMapping` | The columns of each capability |
 | `DoctrineWorkingCopyRepository` | Adapter of `WorkingCopyRepository` |
 | `DoctrineSingleRootRepository` | Adapter of `SingleRootRepository`, by statements of the connection |
-| `Type\LocaleType`, `StageType`, `VersionType`, `DimensionContentIdType`, `RouteIdType`, `WorkingCopyIdType` | The DBAL types |
+| `Type\LocaleType`, `StageType`, `VersionType` | The DBAL types; the identifiers use the `IdentifierType` of `phil/ddd-bundle` |
 
 ### `Infrastructure\Http`
 

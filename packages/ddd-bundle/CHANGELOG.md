@@ -8,12 +8,33 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.1-alpha.
+The next version is 0.3.0-alpha.
 
-Documentation only.
+### Added
+
+- With DoctrineBundle, one Doctrine type per identifier class, registered under the name of the class: every
+  autoconfigured subclass of `Identifier` the container scans carries the `phil_ddd.identifier` resource tag, and
+  `IdentifierTypesPass` turns each one into an `IdentifierType` service tagged `doctrine.dbal.type`. A bundle tags its
+  own identifiers with `resourceTag()`. A tagged class that is not a concrete subclass of `Identifier` stops the
+  compilation.
+- `TypedColumnsPass`: a property typed with a mapped class gets its DBAL type, so that its `#[ORM\Column]` names no
+  `type`. The mapper is one ORM `DefaultTypedFieldMapper`, the service `phil.doctrine.typed_field_mapper`, chained
+  after the typed field mapper of each entity manager; the identifier classes go into it, and other bundles add their
+  value objects. A class mapped to two types stops the compilation.
+- `doctrine/doctrine-bundle` and `doctrine/orm` in the development requirements, and `doctrine/doctrine-bundle` in
+  `suggest`, with a `conflict` below 3.4.
 
 ### Changed
 
+- `IdentifierType` is a concrete class that receives the identifier class in its constructor, and refuses a class that
+  is not a concrete subclass of `Identifier`; its subclasses go. `identifierClass()` is public, and the conversion
+  errors name the type as `IdentifierType<OrderId>`. `doctrine/dbal` is in `conflict` below 4.6, the first version
+  whose connections build a type with constructor arguments.
+- Subclasses of `Identifier` are no longer services: autoconfiguration keeps them out of the container.
+- `make:ddd:identifier` writes the identifier alone, no type class, and shows the `config/services.yaml` lines that
+  declare the identifiers of an excluded domain; `make:ddd:context` points at `config/packages/doctrine.yaml`.
+  `DddSkeleton::typeName()` and `typeClass()` give way to `identifierClass()`, and the template
+  `IdentifierType.php.tpl` goes.
 - The documentation of the buses tells how failures come out on a Messenger bus with `unwrap_exceptions`: the domain
   error of a command and the failure of a query come out the same, and a command's other failure unwrapped.
 - The documentation of the buses tells how to rename a queued command with Messenger's `serializedTypeNameAliases`.

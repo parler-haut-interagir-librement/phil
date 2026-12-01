@@ -4,8 +4,8 @@
 
 | Suite | Directory | Needs | What it covers |
 |---|---|---|---|
-| Unit | `tests/Unit` | nothing | `Identifier`, `InvalidValue`, both Messenger adapters on a real `MessageBus` with in-memory handlers, `IdentifierType` against DBAL platform objects (PostgreSQL, SQL Server, MySQL 8, MariaDB, SQLite), `IdentifierValueResolver` on hand-built argument metadata, `IdentifierNormalizer` on its own, `DddSkeleton` on the exact files it renders, which must parse, the `make:ddd:*` commands on MakerBundle's generator writing into a temporary directory, and the bundle's wiring read from an uncompiled `ContainerBuilder` |
-| Functional | `tests/Functional` | nothing | A real kernel with Messenger and two buses of the application's own: a command handled and a query answered through the ports autowired by their interface, each handler on its bus by its marker alone (also as `debug:messenger` lists it), a domain error unwrapped from the command bus, a query handler's exception unwrapped from the query bus, the build-time configuration errors, route placeholders reaching a controller as identifiers (404 otherwise, opt-out in and out of debug mode), and identifiers through the Serializer |
+| Unit | `tests/Unit` | nothing | `Identifier`, `InvalidValue`, both Messenger adapters on a real `MessageBus` with in-memory handlers, `IdentifierType` against DBAL platform objects (PostgreSQL, SQL Server, MySQL 8, MariaDB, SQLite) and its refusal of a class that is not a concrete identifier, the two compiler passes on a hand-built `ContainerBuilder`, `IdentifierValueResolver` on hand-built argument metadata, `IdentifierNormalizer` on its own, `DddSkeleton` on the exact files it renders, which must parse, the `make:ddd:*` commands on MakerBundle's generator writing into a temporary directory, and the bundle's wiring read from an uncompiled `ContainerBuilder` |
+| Functional | `tests/Functional` | nothing | A real kernel with Messenger and two buses of the application's own: a command handled and a query answered through the ports autowired by their interface, each handler on its bus by its marker alone (also as `debug:messenger` lists it), a domain error unwrapped from the command bus, a query handler's exception unwrapped from the query bus, the build-time configuration errors, route placeholders reaching a controller as identifiers (404 otherwise, opt-out in and out of debug mode), identifiers through the Serializer, and, with DoctrineBundle on SQLite, identifier columns without `type` mapped to the type of their class, stored, read back, and a value of another class refused |
 | Integration | `tests/Integration` | a MySQL 8 or PostgreSQL server, else skipped | The round trip of an identifier through real columns: insert, find by identifier, read back, `NULL`, sort order, a foreign value refused, and an introspected column that declares the same SQL as the type |
 
 The unit suite boots no kernel and opens no connection, which keeps it under mutation testing.
@@ -125,10 +125,10 @@ autoconfigured.
 
 ### Identifier types
 
-Unit-test a subclass of `IdentifierType` against platform objects, as the bundle does:
+Unit-test the type of an identifier against platform objects, as the bundle does:
 
 ```php
-$type = new OrderIdType();
+$type = new IdentifierType(OrderId::class);
 $id = OrderId::generate();
 
 self::assertTrue($id->equals($type->convertToPHPValue($type->convertToDatabaseValue($id, new MySQLPlatform()), new MySQLPlatform())));

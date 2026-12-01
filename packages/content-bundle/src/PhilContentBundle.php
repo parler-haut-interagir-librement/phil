@@ -60,6 +60,7 @@ use Phil\ContentBundle\Infrastructure\Console\PreviewLinkCommand;
 use Phil\ContentBundle\Infrastructure\Console\PublishContentCommand;
 use Phil\ContentBundle\Infrastructure\Console\UnpublishContentCommand;
 use Phil\ContentBundle\Infrastructure\Doctrine\BinaryKeysListener;
+use Phil\ContentBundle\Infrastructure\Doctrine\ColumnTypes;
 use Phil\ContentBundle\Infrastructure\Doctrine\ConstructorContentRootFactory;
 use Phil\ContentBundle\Infrastructure\Doctrine\ContentRoots;
 use Phil\ContentBundle\Infrastructure\Doctrine\DimensionContentMappingListener;
@@ -78,12 +79,9 @@ use Phil\ContentBundle\Infrastructure\Doctrine\Mapping\RoutableCapabilityMapping
 use Phil\ContentBundle\Infrastructure\Doctrine\Mapping\SeoCapabilityMapping;
 use Phil\ContentBundle\Infrastructure\Doctrine\Mapping\TemplateCapabilityMapping;
 use Phil\ContentBundle\Infrastructure\Doctrine\Mapping\WorkflowCapabilityMapping;
-use Phil\ContentBundle\Infrastructure\Doctrine\Type\DimensionContentIdType;
 use Phil\ContentBundle\Infrastructure\Doctrine\Type\LocaleType;
-use Phil\ContentBundle\Infrastructure\Doctrine\Type\RouteIdType;
 use Phil\ContentBundle\Infrastructure\Doctrine\Type\StageType;
 use Phil\ContentBundle\Infrastructure\Doctrine\Type\VersionType;
-use Phil\ContentBundle\Infrastructure\Doctrine\Type\WorkingCopyIdType;
 use Phil\ContentBundle\Infrastructure\Http\ArchiveController;
 use Phil\ContentBundle\Infrastructure\Http\ContentAdminController;
 use Phil\ContentBundle\Infrastructure\Http\ContentCanonicalAddresses;
@@ -162,6 +160,7 @@ final class PhilContentBundle extends AbstractBundle
     {
         $container->addCompilerPass(new PublicationWorkflowPass());
         $container->addCompilerPass(new RawHtmlAuthorPass());
+        ColumnTypes::passes($container);
     }
 
     #[Override]
@@ -326,12 +325,9 @@ final class PhilContentBundle extends AbstractBundle
         $builder->prependExtensionConfig('doctrine', [
             'dbal' => [
                 'types' => [
-                    DimensionContentIdType::NAME => DimensionContentIdType::class,
                     LocaleType::NAME => LocaleType::class,
-                    RouteIdType::NAME => RouteIdType::class,
                     StageType::NAME => StageType::class,
                     VersionType::NAME => VersionType::class,
-                    WorkingCopyIdType::NAME => WorkingCopyIdType::class,
                 ],
             ],
             'orm' => [
@@ -370,6 +366,8 @@ final class PhilContentBundle extends AbstractBundle
         $builder->registerForAutoconfiguration(Normalizer::class)->addTag(self::NORMALIZER_TAG);
 
         $services = $container->services();
+
+        ColumnTypes::identifiers($services);
 
         $services->set(DeclaredLocales::class)
             ->factory([DeclaredLocales::class, 'fromArray'])

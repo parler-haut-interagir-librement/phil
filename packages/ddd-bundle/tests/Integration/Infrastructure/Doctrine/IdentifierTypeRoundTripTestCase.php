@@ -11,8 +11,8 @@ use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Tools\DsnParser;
 use Doctrine\DBAL\Types\Exception\ValueNotConvertible;
 use Override;
+use Phil\DddBundle\Infrastructure\Doctrine\IdentifierType;
 use Phil\DddBundle\Tests\Unit\Infrastructure\Doctrine\Fixture\ExampleId;
-use Phil\DddBundle\Tests\Unit\Infrastructure\Doctrine\Fixture\ExampleIdType;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,7 +31,10 @@ abstract class IdentifierTypeRoundTripTestCase extends TestCase
 
     protected AbstractPlatform $platform;
 
-    private ExampleIdType $type;
+    /**
+     * @var IdentifierType<ExampleId>
+     */
+    private IdentifierType $type;
 
     /**
      * @return non-empty-string
@@ -60,7 +63,7 @@ abstract class IdentifierTypeRoundTripTestCase extends TestCase
         $parser = new DsnParser(['mysql' => 'pdo_mysql', 'postgresql' => 'pdo_pgsql', 'postgres' => 'pdo_pgsql']);
         $this->connection = DriverManager::getConnection($parser->parse($url));
         $this->platform = $this->connection->getDatabasePlatform();
-        $this->type = new ExampleIdType();
+        $this->type = new IdentifierType(ExampleId::class);
 
         $declaration = $this->type->getSQLDeclaration([], $this->platform);
 

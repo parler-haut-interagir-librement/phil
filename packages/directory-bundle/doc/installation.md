@@ -33,8 +33,11 @@ return [
 
 When the extension is registered, the bundle prepends:
 
-- to `doctrine`: the type `phil_directory_listing_id` and the attribute mapping `PhilDirectory` of `src/Domain/Model`;
+- to `doctrine`: the attribute mapping `PhilDirectory` of `src/Domain/Model`;
 - to `phil_content`: `Listing` as a content root, under the resource key `listing`.
+
+The identifier `ListingId` has the `IdentifierType` of `phil/ddd-bundle`, registered under the name of its class: the
+bundle tags it and runs the pass that registers it, and the `id` column of a listing names no type.
 
 The application creates the tables with its own migrations. The listing's table holds who finds it in two columns,
 `indexing` (`listed` by default) and `site_listed` (true by default), so that a migration adds them to existing rows

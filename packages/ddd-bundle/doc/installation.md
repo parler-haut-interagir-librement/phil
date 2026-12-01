@@ -9,7 +9,8 @@
 | `symfony/config` | ^8.2 | The configuration tree of the bundle |
 | `symfony/messenger` | ^8.2 | The two bus adapters |
 | `symfony/uid` | ^8.2 | UUIDv7 identifiers |
-| `doctrine/dbal` | ^4.2, optional | Only for the identifier column type; versions below 4.2 are a declared `conflict` |
+| `doctrine/dbal` | ^4.6, optional | Only for the identifier column type; versions below 4.6 are a declared `conflict` |
+| `doctrine/doctrine-bundle` | ^3.4, optional | Only to register one type per identifier class and map the columns that name no type; versions below 3.4 are a declared `conflict` |
 | `symfony/http-kernel` | ^8.2, optional | Only for the controller argument resolver of identifiers, registered when it is installed; versions below 8.2 are a declared `conflict` |
 | `symfony/serializer` | ^8.2, optional | Only for the identifier normaliser, registered when it is installed; versions below 8.2 are a declared `conflict` |
 | `symfony/maker-bundle` | ^1.68, optional, in `require-dev` | Only for the `make:ddd:*` commands, registered when it is installed; versions below 1.68 are a declared `conflict` |

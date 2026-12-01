@@ -53,7 +53,7 @@ final class MakeDddContext extends AbstractDddMaker
 
         return [
             \sprintf('Next: describe the context in src/%s/README.md, then, when it has Doctrine entities, add its', $context),
-            \sprintf('mapping on src/%s/Infrastructure/Persistence/Doctrine/Entity in config/packages/doctrine.php,', $context),
+            \sprintf('mapping on src/%s/Infrastructure/Persistence/Doctrine/Entity in config/packages/doctrine.yaml,', $context),
             \sprintf('and add "%s" to the contexts of the Deptrac rules.', $context),
         ];
     }

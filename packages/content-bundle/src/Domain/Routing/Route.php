@@ -33,7 +33,7 @@ use Phil\Slug\Slug;
 final class Route
 {
     #[ORM\Id]
-    #[ORM\Column(name: 'id', type: 'phil_content_route_id')]
+    #[ORM\Column(name: 'id')]
     private RouteId $id;
 
     #[ORM\Column(name: 'resource_key', length: 64)]
@@ -50,7 +50,7 @@ final class Route
 
     private function __construct(
         ContentReference $content,
-        #[ORM\Column(name: 'locale', type: 'phil_content_locale')]
+        #[ORM\Column(name: 'locale')]
         private Locale $locale,
         Slug $slug,
     ) {

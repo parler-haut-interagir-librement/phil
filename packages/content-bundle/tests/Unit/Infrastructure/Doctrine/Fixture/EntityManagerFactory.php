@@ -10,8 +10,12 @@ use Doctrine\DBAL\Types\TypeRegistry;
 use Doctrine\ORM\Configuration;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\Events;
+use Doctrine\ORM\Mapping\DefaultTypedFieldMapper;
 use Doctrine\ORM\Mapping\Driver\AttributeDriver;
 use Doctrine\ORM\Mapping\NamingStrategy;
+use Phil\ContentBundle\Domain\Content\DimensionContentId;
+use Phil\ContentBundle\Domain\Draft\WorkingCopyId;
+use Phil\ContentBundle\Domain\Routing\RouteId;
 use Phil\ContentBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\ContentBundle\Infrastructure\Doctrine\ContentRoots;
 use Phil\ContentBundle\Infrastructure\Doctrine\DimensionContentMappingListener;
@@ -23,17 +27,17 @@ use Phil\ContentBundle\Infrastructure\Doctrine\Mapping\RoutableCapabilityMapping
 use Phil\ContentBundle\Infrastructure\Doctrine\Mapping\SeoCapabilityMapping;
 use Phil\ContentBundle\Infrastructure\Doctrine\Mapping\TemplateCapabilityMapping;
 use Phil\ContentBundle\Infrastructure\Doctrine\Mapping\WorkflowCapabilityMapping;
-use Phil\ContentBundle\Infrastructure\Doctrine\Type\DimensionContentIdType;
 use Phil\ContentBundle\Infrastructure\Doctrine\Type\LocaleType;
-use Phil\ContentBundle\Infrastructure\Doctrine\Type\RouteIdType;
 use Phil\ContentBundle\Infrastructure\Doctrine\Type\StageType;
 use Phil\ContentBundle\Infrastructure\Doctrine\Type\VersionType;
-use Phil\ContentBundle\Infrastructure\Doctrine\Type\WorkingCopyIdType;
+use Phil\DddBundle\Infrastructure\Doctrine\IdentifierType;
+use Phil\LocaleDimensions\Locale;
+use Phil\LocaleDimensions\Version;
 
 /**
- * An entity manager wired the way the bundle wires one under DoctrineBundle: its DBAL types, the attribute
- * mapping of its base classes, of its working copies and of the fixtures, the mapping listener and the listener of
- * the binary keys.
+ * An entity manager wired the way the bundle wires one under DoctrineBundle: its DBAL types, one per identifier
+ * class, the typed field mapper that lets their columns name no type, the attribute mapping of its base classes, of
+ * its working copies and of the fixtures, the mapping listener and the listener of the binary keys.
  *
  * Reading metadata opens no connection, so the metadata tests use it with SQLite parameters and never query.
  *
@@ -41,6 +45,11 @@ use Phil\ContentBundle\Infrastructure\Doctrine\Type\WorkingCopyIdType;
  */
 final class EntityManagerFactory
 {
+    /**
+     * The identifier classes of the bundle and of the fixtures, each the name of its type.
+     */
+    private const array IDENTIFIERS = [ArticleId::class, DimensionContentId::class, RouteId::class, WorkingCopyId::class];
+
     /**
      * @param Params                           $connection
      * @param list<class-string>|null          $roots        the declared roots; all the example roots by default
@@ -62,6 +71,11 @@ final class EntityManagerFactory
             \dirname(__DIR__, 5).'/src/Domain/Draft',
         ]));
         $config->enableNativeLazyObjects(true);
+        $config->setTypedFieldMapper(new DefaultTypedFieldMapper([
+            ...array_combine(self::IDENTIFIERS, self::IDENTIFIERS),
+            Locale::class => LocaleType::NAME,
+            Version::class => VersionType::NAME,
+        ]));
 
         if ($namingStrategy instanceof NamingStrategy) {
             $config->setNamingStrategy($namingStrategy);
@@ -98,23 +112,19 @@ final class EntityManagerFactory
 
     private static function registerTypes(): void
     {
-        $types = [
-            ArticleIdType::NAME => ArticleIdType::class,
-            DimensionContentIdType::NAME => DimensionContentIdType::class,
-            LocaleType::NAME => LocaleType::class,
-            RouteIdType::NAME => RouteIdType::class,
-            StageType::NAME => StageType::class,
-            VersionType::NAME => VersionType::class,
-            WorkingCopyIdType::NAME => WorkingCopyIdType::class,
-        ];
+        // A configuration without a type provider of its own gives the static registry of DBAL.
+        $registry = new DbalConfiguration()->getTypeProvider();
+        \assert($registry instanceof TypeRegistry);
 
-        foreach ($types as $name => $class) {
-            // A configuration without a type provider of its own gives the static registry of DBAL.
-            $registry = new DbalConfiguration()->getTypeProvider();
-            \assert($registry instanceof TypeRegistry);
+        $types = [LocaleType::NAME => new LocaleType(), StageType::NAME => new StageType(), VersionType::NAME => new VersionType()];
 
+        foreach (self::IDENTIFIERS as $identifier) {
+            $types[$identifier] = new IdentifierType($identifier);
+        }
+
+        foreach ($types as $name => $type) {
             if (!$registry->has($name)) {
-                $registry->register($name, $class);
+                $registry->register($name, $type);
             }
         }
     }
