@@ -29,6 +29,7 @@
         "symfony/dependency-injection": "^8.2",
         "symfony/mailer": "^8.2",
         "symfony/messenger": "^8.2",
+        "symfony/rate-limiter": "^8.2",
         "twig/twig": "^3.31.1"
     },
     "suggest": {

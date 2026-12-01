@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\NewsletterBundle\Tests\Unit\Fixture;
 
+use DateTimeImmutable;
 use Override;
 use Symfony\Component\Mailer\Envelope;
 use Symfony\Component\Mailer\Exception\TransportException;
@@ -11,9 +12,12 @@ use Symfony\Component\Mailer\SentMessage;
 use Symfony\Component\Mailer\Transport\TransportInterface;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Mime\RawMessage;
+use Symfony\Component\RateLimiter\Exception\RateLimitExceededException;
+use Symfony\Component\RateLimiter\RateLimit;
 
 /**
- * A Mailer transport that keeps the messages, and fails as many times as it is told first.
+ * A Mailer transport that keeps the messages, and fails as many times as it is told first; with `limitedUntil`, it is
+ * past the limit of its rate limiter until then, once, as a transport given `rate_limiter` is.
  */
 final class RecordingMailer implements TransportInterface
 {
@@ -22,9 +26,18 @@ final class RecordingMailer implements TransportInterface
 
     public int $failures = 0;
 
+    public ?DateTimeImmutable $limitedUntil = null;
+
     #[Override]
     public function send(RawMessage $message, ?Envelope $envelope = null): ?SentMessage
     {
+        if ($this->limitedUntil instanceof DateTimeImmutable) {
+            $retryAfter = $this->limitedUntil;
+            $this->limitedUntil = null;
+
+            throw new RateLimitExceededException(new RateLimit(0, $retryAfter, false, 10));
+        }
+
         if ($this->failures > 0) {
             --$this->failures;
 

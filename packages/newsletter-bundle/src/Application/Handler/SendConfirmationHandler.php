@@ -29,6 +29,8 @@ use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\Mailer\Transport\TransportInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
+use Symfony\Component\Messenger\Exception\RecoverableMessageHandlingException;
+use Symfony\Component\RateLimiter\Exception\RateLimitExceededException;
 use Twig\Environment;
 
 /**
@@ -43,7 +45,9 @@ use Twig\Environment;
  *
  * The email goes through Symfony Mailer's transports, never `MailerInterface`: with `SendEmailMessage` routed to a
  * Messenger transport, the address and the signed link would wait in a second queue. A refusal of the transport is
- * thrown, and Messenger retries the `SendConfirmation` message, which carries identifiers only.
+ * thrown, and Messenger retries the `SendConfirmation` message, which carries identifiers only. A transport past the
+ * limit of its own rate limiter throws a `RecoverableMessageHandlingException` instead, whose delay is the limiter's:
+ * Messenger tries the message again once the limiter allows it, whatever its retry strategy.
  */
 #[AsMessageHandler]
 final readonly class SendConfirmationHandler
@@ -113,7 +117,13 @@ final readonly class SendConfirmationHandler
             $rendered = new RenderedMessage(trim($page->renderBlock('subject', $context)), $html, $this->renderer->text($html));
         }
 
-        $this->transport->send($this->composer->compose('confirm-'.substr(hash('sha256', $subscriber->id.$list->id), 0, 24), $subscriber, $this->profiles->get($list->senderProfile), $rendered, '', $list, false));
+        try {
+            $this->transport->send($this->composer->compose('confirm-'.substr(hash('sha256', $subscriber->id.$list->id), 0, 24), $subscriber, $this->profiles->get($list->senderProfile), $rendered, '', $list, false));
+        } catch (RateLimitExceededException $rateLimitExceededException) {
+            $delay = (int) ceil(((float) $rateLimitExceededException->getRetryAfter()->format('U.u') - (float) $this->clock->now()->format('U.u')) * 1000);
+
+            throw new RecoverableMessageHandlingException('The rate limit of the mail transport is exceeded.', 0, $rateLimitExceededException, max(0, $delay));
+        }
     }
 
     /**

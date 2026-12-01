@@ -13,12 +13,15 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
+use Symfony\Component\RateLimiter\Exception\RateLimitExceededException;
 use Twig\Environment;
 
 /**
  * The contact page: the form, then — once the message is sent — a redirection to the page with `?sent=1`, so that
  * reloading sends nothing twice. A message the mail transport refuses leaves the form filled, with a message that
- * asks to try again, and is logged without its content.
+ * asks to try again, and is logged without its content. A transport past the limit of its own rate limiter — the
+ * `rate_limiter` of a Mailer transport — answers the same, with a `Retry-After` of the seconds until the limiter allows
+ * another message.
  */
 final readonly class ContactFormController
 {
@@ -37,6 +40,7 @@ final readonly class ContactFormController
         $form->handleRequest($request);
 
         $failed = false;
+        $headers = [];
 
         if ($form->isSubmitted() && $form->isValid()) {
             try {
@@ -46,6 +50,10 @@ final readonly class ContactFormController
             } catch (TransportExceptionInterface $transportException) {
                 $this->logger->error('A contact message could not be sent: {reason}', ['reason' => $transportException->getMessage()]);
                 $failed = true;
+            } catch (RateLimitExceededException $rateLimitExceeded) {
+                $this->logger->warning('A contact message could not be sent: the rate limit of the mail transport is exceeded.');
+                $failed = true;
+                $headers['Retry-After'] = (string) max(1, (int) ceil((float) $rateLimitExceeded->getRetryAfter()->format('U.u') - microtime(true)));
             }
         }
 
@@ -56,6 +64,7 @@ final readonly class ContactFormController
                 $form->isSubmitted() => Response::HTTP_UNPROCESSABLE_ENTITY,
                 default => Response::HTTP_OK,
             },
+            $headers,
         );
     }
 }

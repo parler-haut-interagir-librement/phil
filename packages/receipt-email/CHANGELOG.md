@@ -4,6 +4,16 @@ All notable changes to `phil/receipt-email` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `SendPaymentReceiptHandler` and `SendDonationReceiptHandler` handle a Mailer transport past the limit of its own
+  `rate_limiter`: they throw a `RecoverableMessageHandlingException` whose delay is the limiter's, for Messenger to send
+  the receipt again once the limiter allows it. See [Sending](doc/sending.md).
+
 ## 0.1.0-alpha - 2026-11-27
 
 ### Added

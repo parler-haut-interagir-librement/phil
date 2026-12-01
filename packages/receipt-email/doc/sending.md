@@ -56,4 +56,7 @@ In the worker, `SendPaymentReceiptHandler` and `SendDonationReceiptHandler` buil
 send it through a Symfony Mailer `TransportInterface` — `mailer.transports` in a Symfony application —, never through
 `MailerInterface`: when `SendEmailMessage` is routed asynchronously, `MailerInterface` would put the email, with the
 recipient's address and the receipt, back onto a Messenger transport. A receipt not found when the worker runs throws
-`ReceiptNotFound`, which Messenger retries and then sends to its failure transport.
+`ReceiptNotFound`, which Messenger retries and then sends to its failure transport. A transport past the limit of its own rate limiter —
+the `rate_limiter` of a Mailer transport, the ceiling of the provider account shared by every package that sends
+through it — makes the handler throw a `RecoverableMessageHandlingException` whose delay is the limiter's, as Symfony
+Mailer's own handler does: Messenger sends the receipt again once the limiter allows it, whatever its retry strategy.

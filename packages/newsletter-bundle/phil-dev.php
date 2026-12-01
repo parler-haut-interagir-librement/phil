@@ -25,6 +25,10 @@ return [
     ],
     'infection' => [
         'mutators' => [
+            // A numeric string and a float subtract alike: the `(float)` of the `U.u` of a moment only tells PHPStan so.
+            'CastFloat' => [
+                'ignoreSourceCodeByRegex' => ['.*->format\\(\'U\\.u\'\\).*'],
+            ],
             // `HTMLDocument` closes the elements and the body at the end of its input, and what follows the end of the
             // body returns to it: the wrapper around the HTML only gives the parser its context, and the mutants that
             // move or drop a part of it read the same document. The order of the two fields of a link is of no weight

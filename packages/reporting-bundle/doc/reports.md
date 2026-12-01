@@ -116,6 +116,7 @@ leaves its file in the export store, for the application to hand out by its iden
 |---|---|
 | A failure of the bundle: the job gone, an unknown report, format or delivery, too many rows, a row out of shape | `UnrecoverableMessageHandlingException`: never retried; the job is forgotten with its recipients. |
 | A delivery that fails: a mail server out of reach | Retried by Messenger; the file of the attempt is removed, the job stays. |
+| A Mailer transport past the limit of its own rate limiter, the `rate_limiter` of a Mailer transport: the ceiling of the provider account, shared by every package that sends through it | `RecoverableMessageHandlingException` with the limiter's delay: retried by Messenger once the limiter allows it, whatever its retry strategy; the file of the attempt is removed, the job stays. |
 | An export that cannot be written: the file not created, or its stream not flushed and closed, as on a full disk | `ExportFailed`, retried by Messenger; the file cut short is removed, the job stays. |
 
 The `directory` store keeps each job as a JSON file and each export as a file, named by 32 random hexadecimal digits,

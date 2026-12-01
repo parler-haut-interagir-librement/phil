@@ -37,6 +37,8 @@ use Symfony\Component\Mailer\SentMessage;
 use Symfony\Component\Mailer\Transport\TransportInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\RawMessage;
+use Symfony\Component\RateLimiter\Exception\RateLimitExceededException;
+use Symfony\Component\RateLimiter\RateLimit;
 
 /**
  * The emails a form sends under conditions, and what leaves of a sensitive value: nothing by email or webhook, the
@@ -125,6 +127,45 @@ final class SensitiveAndConditionalNotificationsTest extends TestCase
             self::fail('failed');
         } catch (NotificationFailed $notificationFailed) {
             self::assertSame('The email notification failed: Refused for all@example.com.', $notificationFailed->getMessage());
+        }
+
+        self::assertSame(['all@example.com', 'sales@example.com', 'third@example.com'], $mailer->tried);
+    }
+
+    public function testATransportPastItsRateLimitIsAFailureThrownOnceTheOtherEmailsAreTried(): void
+    {
+        $mailer = new class implements TransportInterface {
+            /** @var list<string> */
+            public array $tried = [];
+
+            #[Override]
+            public function send(RawMessage $message, ?Envelope $envelope = null): ?SentMessage
+            {
+                Assert::assertInstanceOf(TemplatedEmail::class, $message);
+                $this->tried[] = $message->getTo()[0]->getAddress();
+
+                if ('all@example.com' === $message->getTo()[0]->getAddress()) {
+                    throw new RateLimitExceededException(new RateLimit(0, new DateTimeImmutable('+1 minute'), false, 10));
+                }
+
+                return null;
+            }
+
+            #[Override]
+            public function __toString(): string
+            {
+                return 'test://';
+            }
+        };
+        $form = $this->form();
+        $form->notifyAlso([Notification::to(['sales@example.com']), Notification::to(['third@example.com'])]);
+
+        try {
+            new EmailNotifier($mailer, 'site@example.com')->notify($form->submit(['department' => 'Sales'], new DateTimeImmutable(), allowUnsealed: true));
+            self::fail('failed');
+        } catch (NotificationFailed $notificationFailed) {
+            self::assertSame('The email notification failed: Rate Limit Exceeded', $notificationFailed->getMessage());
+            self::assertInstanceOf(RateLimitExceededException::class, $notificationFailed->getPrevious());
         }
 
         self::assertSame(['all@example.com', 'sales@example.com', 'third@example.com'], $mailer->tried);

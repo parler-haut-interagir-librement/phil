@@ -6,9 +6,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.3-alpha.
+The next version is 0.3.0-alpha.
 
-Development only.
+### Added
+
+- `EmailNotifier` handles a Mailer transport past the limit of its own `rate_limiter` as a refusal of the transport: the
+  other emails of the entry are still tried, and `NotificationFailed` is thrown once they are, where the limiter's
+  exception stopped the notifier at the first email. See [Notifications](doc/notifications.md#email).
 
 ### Changed
 

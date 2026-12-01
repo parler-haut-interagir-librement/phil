@@ -14,6 +14,15 @@ return [
     'docs' => ['public' => true, 'translations' => 'blocking'],
     'infection' => [
         'mutators' => [
+            // A numeric string and a float subtract alike: the `(float)` of the `U.u` of a moment only tells PHPStan so.
+            'CastFloat' => [
+                'ignoreSourceCodeByRegex' => ['.*->format\\(\'U\\.u\'\\).*'],
+            ],
+            // The delay comes from the clock of the machine, a few microseconds more at each call: no test can tell the
+            // rounding up of the millisecond from its rounding down.
+            'RoundingFamily' => [
+                'ignoreSourceCodeByRegex' => ['.*ceil\\(.*microtime\\(true\\).*'],
+            ],
             // The parser of HTML5 always gives a document a body, so the fallback to the document is never taken.
             'Coalesce' => [
                 'ignoreSourceCodeByRegex' => ['.*\\$converter->walk\\(\\$document->body \\?\\? \\$document\\);.*'],

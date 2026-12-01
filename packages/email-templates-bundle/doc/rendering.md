@@ -113,4 +113,8 @@ phil_email_templates:
 $bus->dispatch(new SendTemplatedEmail('order.confirmation', $order->id));
 ```
 
-Route the message to an asynchronous transport as any other.
+Route the message to an asynchronous transport as any other. A Mailer transport past the limit of its own rate
+limiter — the `rate_limiter` of a Mailer transport, the ceiling of the provider account shared by every package that
+sends through it — makes the handler throw a `RecoverableMessageHandlingException` whose delay is the limiter's:
+Messenger sends the email again once the limiter allows it, whatever its retry strategy. This holds whether Mailer
+reaches the transport at once or through its own handler of `SendEmailMessage`, left unrouted.

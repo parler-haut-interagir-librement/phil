@@ -22,7 +22,10 @@ use Phil\NotificationsBundle\Tests\Unit\Fixture\RecordingBus;
 use Phil\NotificationsBundle\Tests\Unit\Fixture\RecordingDigests;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Messenger\Exception\RecoverableMessageHandlingException;
 use Symfony\Component\Notifier\Recipient\Recipient;
+use Symfony\Component\RateLimiter\Exception\RateLimitExceededException;
+use Symfony\Component\RateLimiter\RateLimit;
 
 #[CoversClass(Digests::class)]
 #[CoversClass(DigestHandler::class)]
@@ -139,6 +142,41 @@ final class DigestsTest extends TestCase
         $this->keep('b', '42', '-1 hour');
         $handler->sweep(new SendDigests(DigestFrequency::Daily));
         self::assertSame(2, $this->sender->count());
+    }
+
+    public function testATransportPastItsRateLimitHasMessengerRetryTheDigestOrTheSweepWithTheLimitersDelay(): void
+    {
+        $this->kit->preferences->settings['42'] = new RecipientSettings(DigestFrequency::Daily);
+        $this->keep('a', '42', '-1 hour');
+        $handler = new DigestHandler($this->digests());
+
+        foreach ([static fn () => $handler->send(new SendDigest('42', DigestFrequency::Daily)), static fn () => $handler->sweep(new SendDigests(DigestFrequency::Daily))] as $handle) {
+            $this->sender->failure = new RateLimitExceededException(new RateLimit(0, new DateTimeImmutable('+1 hour'), false, 10));
+
+            try {
+                $handle();
+                self::fail('Expected a recoverable failure.');
+            } catch (RecoverableMessageHandlingException $recoverable) {
+                self::assertGreaterThan(3_598_000, $recoverable->getRetryDelay());
+                self::assertLessThanOrEqual(3_600_000, $recoverable->getRetryDelay());
+                self::assertInstanceOf(RateLimitExceededException::class, $recoverable->getPrevious());
+                self::assertSame(0, $recoverable->getCode());
+                self::assertSame('The rate limit of the mail transport is exceeded.', $recoverable->getMessage());
+            }
+        }
+
+        self::assertSame([], $this->sender->sent);
+        $this->sender->failure = new RateLimitExceededException(new RateLimit(0, new DateTimeImmutable('-1 minute'), false, 10));
+
+        try {
+            $handler->send(new SendDigest('42', DigestFrequency::Daily));
+            self::fail('Expected a recoverable failure.');
+        } catch (RecoverableMessageHandlingException $recoverableMessageHandlingException) {
+            self::assertSame(0, $recoverableMessageHandlingException->getRetryDelay());
+        }
+
+        $handler->send(new SendDigest('42', DigestFrequency::Daily));
+        self::assertSame(1, $this->sender->count());
     }
 
     public function testTheRetentionPurgesInBatches(): void

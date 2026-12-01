@@ -67,9 +67,26 @@ Only a refusal of the provider:
 
 - a `TransportExceptionInterface` of Symfony Notifier or of Symfony Mailer, which a sender catches and reports as
   `Refused`;
+- a Mailer transport past the limit of its own rate limiter, the `rate_limiter` of a Mailer transport, which
+  `MailerChannelSender` reports as `Refused` as well: the email is not queued for later, and the next channel is tried;
 - a refusal of the push services, which the `WebPushSender` reports as `Refused`.
 
 Any other exception is a fault of the application, not of the provider: it goes up as it is, and Messenger handles it.
+
+The `rate_limiter` of a Mailer transport is the ceiling of the provider account, shared by every package that sends
+through that transport — the notifications, the digests, a newsletter, the receipts. It complements
+`delivery.rate_limiter`, which limits how many notifications one recipient gets outside the centre:
+
+```yaml
+framework:
+    rate_limiter:
+        mail_provider: { policy: sliding_window, limit: 600, interval: '1 minute' }
+    mailer:
+        transports:
+            main:
+                dsn: '%env(MAILER_DSN)%'
+                rate_limiter: mail_provider
+```
 A push service that answers `404` or `410` no longer knows the subscription: the subscription is forgotten, and the
 channel counts as one without contact, not as an outage.
 

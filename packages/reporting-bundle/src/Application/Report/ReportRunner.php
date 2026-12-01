@@ -36,6 +36,8 @@ final readonly class ReportRunner
     /**
      * @throws NotFound     when the job names a report, a format or a delivery that does not exist
      * @throws ExportFailed when the file cannot be written whole
+     * @throws Throwable    what the delivery throws: a mail server out of reach, or a Mailer transport past the limit of
+     *                      its own rate limiter
      */
     public function run(string $id): StoredExport
     {

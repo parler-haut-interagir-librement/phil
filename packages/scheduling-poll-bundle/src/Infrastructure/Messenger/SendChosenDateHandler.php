@@ -23,7 +23,7 @@ use Throwable;
  * one the application knows for their account —, claims the notice in one conditional write, then builds and sends
  * the mail. Without the Mailer, nothing is sent. A respondent without an address, who has not answered, revoked, or already sent the notice is skipped. A mail that fails gives
  * the notice back before the exception goes on, so that Messenger tries the message again and the respondent gets it
- * once.
+ * once; a transport past the limit of its rate limiter has Messenger try it again after the limiter's delay.
  */
 final readonly class SendChosenDateHandler
 {
@@ -59,7 +59,7 @@ final readonly class SendChosenDateHandler
         } catch (Throwable $throwable) {
             $this->respondents->releaseNotice($respondent->id);
 
-            throw $throwable;
+            throw MailerRateLimit::failure($throwable);
         }
     }
 

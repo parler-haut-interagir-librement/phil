@@ -51,8 +51,11 @@ else — per respondent who answered and was not revoked. The handler of `SendCh
 3. builds the mail and sends it.
 
 A respondent without an address, revoked, or who never answered gets nothing. A mail that fails gives the notice back
-before the exception goes on, so that Messenger tries the message again. No address, name or token travels through the
-queue.
+before the exception goes on, so that Messenger tries the message again. A Mailer transport past the limit of its own
+rate limiter — the `rate_limiter` of a Mailer transport, the ceiling of the provider account shared by every package
+that sends through it — gives the notice back too, and the handler throws a `RecoverableMessageHandlingException`
+whose delay is the limiter's: Messenger sends the mail again once the limiter allows it, whatever its retry strategy.
+No address, name or token travels through the queue.
 
 The mail is in the respondent's language, the date written by ICU in their time zone, and carries `event.ics`: one
 event in a calendar of RFC 5545, written by the writer of `phil/calendar-sync`, its start and end in UTC, the poll's

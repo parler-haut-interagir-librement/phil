@@ -60,6 +60,7 @@
         "symfony/messenger": "^8.2",
         "symfony/mime": "^8.2",
         "symfony/panther": "^2.4",
+        "symfony/rate-limiter": "^8.2",
         "symfony/routing": "^8.2",
         "symfony/security-core": "^8.2",
         "symfony/stimulus-bundle": "^3.8",

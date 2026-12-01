@@ -10,6 +10,7 @@ use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\Transport\TransportInterface;
 use Symfony\Component\Mime\Address;
+use Symfony\Component\RateLimiter\Exception\RateLimitExceededException;
 
 /**
  * Sends a message to its recipients. It is sent from the site's own address — a visitor's address in `From` would
@@ -38,6 +39,7 @@ final readonly class ContactMailer
 
     /**
      * @throws TransportExceptionInterface when the transport refuses the email
+     * @throws RateLimitExceededException  when the transport is past the limit of its own rate limiter
      */
     public function send(ContactMessage $message, ?string $locale = null): void
     {

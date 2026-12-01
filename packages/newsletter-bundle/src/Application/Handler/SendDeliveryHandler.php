@@ -39,14 +39,17 @@ use Symfony\Component\Mailer\Transport\TransportInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\DelayStamp;
+use Symfony\Component\RateLimiter\Exception\RateLimitExceededException;
 
 /**
  * Sends one queued message, at its time. The message of a paused send run is held, left queued until an operator
  * resumes the run, and the message of a cancelled run is skipped. The subscriber is checked again first: one who left
  * the list, paused, bounced or complained since the message was queued is skipped. Outside the profile's send window,
  * or past its pace for the recipient's domain or its daily ceiling, the message is sent again later with a delay. A
- * transport failure leaves the delivery to retry and is thrown for Messenger's retries. What became of the message is
- * counted in its send run.
+ * transport past the limit of its own rate limiter — the provider account's ceiling, `rate_limiter` of a Mailer
+ * transport — sends the message again once the limiter allows it, with neither a failure counted nor the delivery
+ * changed: the circuit breaker of the send run never reads it as a refusal. A transport failure leaves the delivery to
+ * retry and is thrown for Messenger's retries. What became of the message is counted in its send run.
  *
  * The email goes through Symfony Mailer's transports, never `MailerInterface`: with `SendEmailMessage` routed to a
  * Messenger transport, the address and the signed unsubscription link would wait in a second queue, and a refusal
@@ -128,6 +131,10 @@ final readonly class SendDeliveryHandler
 
         try {
             $this->transport->send($this->composer->compose($delivery->id, $subscriber, $profile, $rendered, $unsubscribe, $list, $campaign instanceof Campaign));
+        } catch (RateLimitExceededException $rateLimitExceeded) {
+            $this->later($delivery, $this->secondsUntil($rateLimitExceeded->getRetryAfter()));
+
+            return;
         } catch (TransportExceptionInterface $transportException) {
             $delivery->failed();
             $this->deliveries->save($delivery);
@@ -189,6 +196,14 @@ final readonly class SendDeliveryHandler
         $delivery->skipped();
         $this->deliveries->save($delivery);
         $this->runs?->record($delivery->runId, SendRunCounter::Skipped);
+    }
+
+    /**
+     * The whole seconds from now until a moment, rounded up: never a moment before the limiter allows another message.
+     */
+    private function secondsUntil(DateTimeImmutable $moment): int
+    {
+        return (int) ceil((float) $moment->format('U.u') - (float) $this->clock->now()->format('U.u'));
     }
 
     private function later(Delivery $delivery, int $seconds): void

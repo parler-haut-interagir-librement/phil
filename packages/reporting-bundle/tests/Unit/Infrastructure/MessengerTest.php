@@ -28,8 +28,10 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Messenger\Envelope;
+use Symfony\Component\Messenger\Exception\RecoverableMessageHandlingException;
 use Symfony\Component\Messenger\Exception\UnrecoverableMessageHandlingException;
 use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\RateLimiter\Exception\RateLimitExceededException;
 use Symfony\Component\Scheduler\Generator\MessageContext;
 use Symfony\Component\Scheduler\Trigger\PeriodicalTrigger;
 
@@ -94,6 +96,29 @@ final class MessengerTest extends TestCase
         }
 
         self::assertSame([$id], $jobs->ids());
+    }
+
+    public function testATransportPastItsRateLimitHasMessengerRunTheJobAgainWithTheLimitersDelay(): void
+    {
+        foreach (['+1 hour' => [3_598_000, 3_600_000], '-1 minute' => [0, 0]] as $retryAfter => [$least, $most]) {
+            $jobs = new InMemoryJobStore();
+            $exports = new InMemoryExportStore();
+            $handler = new RunReportHandler(new ReportRunner(Reporting::reports(), $jobs, $exports, new ServiceLocator(['record' => static fn (): RecordingDelivery => new RecordingDelivery(limitedUntil: new DateTimeImmutable($retryAfter))])), $jobs);
+            $id = $jobs->keep(new ReportJob('sales', 'csv', Reporting::request(), 'record'));
+
+            try {
+                $handler(new RunReport($id));
+                self::fail('Handled.');
+            } catch (RecoverableMessageHandlingException $recoverable) {
+                self::assertGreaterThanOrEqual($least, $recoverable->getRetryDelay());
+                self::assertLessThanOrEqual($most, $recoverable->getRetryDelay());
+                self::assertInstanceOf(RateLimitExceededException::class, $recoverable->getPrevious());
+                self::assertSame(0, $recoverable->getCode());
+                self::assertSame('The rate limit of the mail transport is exceeded.', $recoverable->getMessage());
+            }
+
+            self::assertSame([$id], $jobs->ids(), 'The job stays for the retry.');
+        }
     }
 
     public function testAnExportThatCannotBeWrittenIsLeftForARetry(): void

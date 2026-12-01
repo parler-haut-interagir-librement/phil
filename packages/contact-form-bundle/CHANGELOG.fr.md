@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f980b63dc8f2166c49570e39fa7c23ede9014d8f11d805f7e69297d1be60b27c -->
+<!-- phil-dev source-sha256=9ea5d02f183a1ddd3617a9003d6a6f705652d2a89efb81014fdfb8a82a03ad9a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,14 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.4-alpha.
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- La page de contact répond à un transport de Mailer qui a dépassé la limite de son propre `rate_limiter` comme au refus
+  du transport : `503` avec le formulaire toujours rempli, plus un `Retry-After` du nombre de secondes jusqu'à ce que le
+  limiteur permette un autre message ; elle journalise un avertissement, jamais le message. Voir
+  [La page](doc/fr/page.md).
 
 ### Modifié
 

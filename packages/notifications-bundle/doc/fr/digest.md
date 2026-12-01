@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=71f25fa07df6bc035dc567b1a835222674c8ec518ba0733d1332256c08e0a4af -->
+<!-- phil-dev source-sha256=04ddd70835f6ae07426d8391b7a979f582e7c5ecb8700974eae962963350c3d0 -->
 # Résumé et conservation
 
 ## Les résumés
@@ -14,7 +14,10 @@ ceux qui ont choisi cette fréquence son résumé, par un message `SendDigest` c
 `MailerDigestSender` le rédige avec `@PhilNotifications/email/digest.html.twig`, le rend avec le moteur de rendu du corps
 de Twig et l'envoie sur-le-champ par les transports de Symfony Mailer — jamais par `MailerInterface`, qui mettrait sur
 le bus un `SendEmailMessage` contenant l'adresse et chaque ligne du résumé quand il est acheminé ; un refus du
-transport remonte, pour que le *worker* retente le message `SendDigest`. Le contexte du gabarit est `frequency` et
+transport remonte, pour que le *worker* retente le message `SendDigest`. Un transport qui a dépassé la limite de
+son propre limiteur de débit, le `rate_limiter` d'un transport de Mailer, fait lever à `DigestHandler` une
+`RecoverableMessageHandlingException` dont le délai est celui du limiteur : Messenger retente le message `SendDigest` ou
+`SendDigests` dès que le limiteur le permet, et un résumé déjà envoyé ne l'est pas deux fois. Le contexte du gabarit est `frequency` et
 `notifications`, chacune avec ses `id`, `type`, `title`, `body`, `url` et `count` ; son objet est la traduction de
 `digest.subject.daily` ou de `digest.subject.weekly`. La partie texte est `@PhilNotifications/email/digest.txt.twig`, qui
 écrit l'adresse de chaque notification après son titre. Une application qui envoie autrement implémente `DigestSender`.

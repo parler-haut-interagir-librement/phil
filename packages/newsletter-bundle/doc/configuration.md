@@ -93,3 +93,30 @@ Each profile:
 | `daily_cap` | `null` | The messages sent at most in a day. |
 | `rate` | `120` | Messages per minute to one recipient domain. |
 | `domain_rates` | none | Messages per minute to the domains named. |
+
+## The provider's ceiling
+
+The pace of a profile, `rate` and `domain_rates`, spares the reputation of the sender with each recipient domain, and
+`daily_cap` bounds one profile. Neither sees the other senders of the same provider account: the notifications, the
+receipts or the account emails of the application go out through the same Mailer transport. The ceiling of that
+account belongs on the transport itself, with the `rate_limiter` key of a Mailer transport, which names a limiter of
+`framework.rate_limiter` and is shared by every package that sends through it:
+
+```yaml
+framework:
+    rate_limiter:
+        mail_provider:
+            policy: sliding_window
+            limit: 600
+            interval: '1 minute'
+    mailer:
+        transports:
+            newsletter:
+                dsn: '%env(NEWSLETTER_MAILER_DSN)%'
+                rate_limiter: mail_provider
+```
+
+The two complement each other: the profile paces each domain, the transport keeps the whole account under its
+provider's limit. A message the transport's limiter refuses is sent again once that limiter allows it; it is neither a
+failure of its delivery nor one the circuit breaker counts. A confirmation of a double opt-in is retried by Messenger
+after the limiter's delay, whatever the retry strategy of its transport.

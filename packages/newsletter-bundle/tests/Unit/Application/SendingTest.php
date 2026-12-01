@@ -51,8 +51,10 @@ use Stringable;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\Header\MetadataHeader;
 use Symfony\Component\Mailer\Header\TrackingHeader;
+use Symfony\Component\Messenger\Exception\RecoverableMessageHandlingException;
 use Symfony\Component\Messenger\Stamp\DelayStamp;
 use Symfony\Component\Mime\Email;
+use Symfony\Component\RateLimiter\Exception\RateLimitExceededException;
 
 #[CoversClass(SendCampaignHandler::class)]
 #[CoversClass(SendDeliveryHandler::class)]
@@ -263,6 +265,40 @@ final class SendingTest extends TestCase
         self::assertCount(1, $this->newsletter->mailer->sent);
     }
 
+    public function testATransportPastItsRateLimitSendsTheMessageAgainOnceTheLimiterAllowsItWithoutAFailure(): void
+    {
+        $list = $this->newsletter->list('news', false);
+        $ada = $this->subscribe($list, 'ada@example.com');
+        $this->newsletter->templates->save(new Template('welcome', null, 'Hi', 'Hi', $this->newsletter->clock->now()));
+        $this->newsletter->deliveries->create(new Delivery('d1', $ada->id, null, 'welcome', $this->newsletter->clock->now()));
+        $this->newsletter->mailer->limitedUntil = $this->newsletter->clock->now()->modify('+90 seconds 250 milliseconds');
+
+        $this->deliveryHandler()(new SendDelivery('d1'));
+
+        self::assertSame(91_000, $this->lastDelay());
+        self::assertSame(['d1'], array_map(static fn (SendDelivery $message): string => $message->deliveryId, $this->newsletter->bus->messages(SendDelivery::class)));
+        self::assertSame([], $this->newsletter->mailer->sent);
+        self::assertSame([DeliveryStatus::Queued, 0], [$this->newsletter->deliveries->get('d1')?->status, $this->newsletter->deliveries->get('d1')?->attempts]);
+
+        $this->deliveryHandler()(new SendDelivery('d1'));
+        self::assertSame(['ada@example.com'], $this->recipients());
+        self::assertSame([DeliveryStatus::Sent, 1], [$this->newsletter->deliveries->get('d1')?->status, $this->newsletter->deliveries->get('d1')?->attempts]);
+    }
+
+    public function testATransportPastItsRateLimitAMomentAgoWaitsOneSecond(): void
+    {
+        $list = $this->newsletter->list('news', false);
+        $ada = $this->subscribe($list, 'ada@example.com');
+        $this->newsletter->templates->save(new Template('welcome', null, 'Hi', 'Hi', $this->newsletter->clock->now()));
+        $this->newsletter->deliveries->create(new Delivery('d1', $ada->id, null, 'welcome', $this->newsletter->clock->now()));
+        $this->newsletter->mailer->limitedUntil = $this->newsletter->clock->now()->modify('-5 seconds');
+
+        $this->deliveryHandler()(new SendDelivery('d1'));
+
+        self::assertSame(1_000, $this->lastDelay());
+        self::assertSame(DeliveryStatus::Queued, $this->newsletter->deliveries->get('d1')?->status);
+    }
+
     public function testAPauseOverResumesAndADeliveryResetsSoftBounces(): void
     {
         $list = $this->newsletter->list('news', false);
@@ -363,6 +399,36 @@ final class SendingTest extends TestCase
         self::assertCount(0, $this->newsletter->mailer->sent);
         $this->confirmationHandler()(new SendConfirmation($ada->id, $list->id));
         self::assertSame(['ada@example.com'], array_map(static fn (Email $email): string => $email->getTo()[0]->getAddress(), $mailer->sent));
+    }
+
+    public function testATransportPastItsRateLimitHasMessengerRetryTheConfirmationWithTheLimitersDelay(): void
+    {
+        $list = $this->newsletter->list();
+        $this->newsletter->subscriptions->subscribe($list, 'ada@example.com');
+        $ada = $this->newsletter->subscribers->byEmail(Site::default(), 'ada@example.com');
+        self::assertInstanceOf(Subscriber::class, $ada);
+        $this->newsletter->mailer->limitedUntil = $this->newsletter->clock->now()->modify('+12 seconds 500300 microseconds');
+
+        try {
+            $this->confirmationHandler()(new SendConfirmation($ada->id, $list->id));
+            self::fail('Expected a recoverable failure.');
+        } catch (RecoverableMessageHandlingException $recoverableMessageHandlingException) {
+            self::assertSame(12_501, $recoverableMessageHandlingException->getRetryDelay(), 'Rounded up, never before the limiter allows another message.');
+            self::assertSame(0, $recoverableMessageHandlingException->getCode());
+            self::assertTrue($recoverableMessageHandlingException->forceRetry());
+            self::assertInstanceOf(RateLimitExceededException::class, $recoverableMessageHandlingException->getPrevious());
+            self::assertSame('The rate limit of the mail transport is exceeded.', $recoverableMessageHandlingException->getMessage());
+        }
+
+        self::assertSame([], $this->newsletter->mailer->sent);
+        $this->newsletter->mailer->limitedUntil = $this->newsletter->clock->now()->modify('-1 second');
+
+        try {
+            $this->confirmationHandler()(new SendConfirmation($ada->id, $list->id));
+            self::fail('Expected a recoverable failure.');
+        } catch (RecoverableMessageHandlingException $recoverableMessageHandlingException) {
+            self::assertSame(0, $recoverableMessageHandlingException->getRetryDelay());
+        }
     }
 
     public function testTheConfirmationOfADoubleOptIn(): void

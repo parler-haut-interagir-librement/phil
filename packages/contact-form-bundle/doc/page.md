@@ -8,7 +8,7 @@
 | `200` | The page, or the page after a message left (`sent` is true) |
 | `303` | The message left |
 | `422` | A field is missing or wrong, or the protection held the submission |
-| `503` | The mail transport refused the message: the form stays filled and asks to try again; the refusal is logged, never the message |
+| `503` | The mail transport refused the message, or is past the limit of its own rate limiter, with a `Retry-After` of the seconds until the limiter allows another: the form stays filled and asks to try again; the refusal is logged, never the message |
 
 ## The form
 

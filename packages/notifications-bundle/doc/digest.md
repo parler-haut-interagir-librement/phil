@@ -12,7 +12,10 @@ frequency their digest — through one `SendDigest` message each when a bus carr
 with `@PhilNotifications/email/digest.html.twig`, renders it with Twig's body renderer and sends it at once through the
 transports of Symfony Mailer — never through `MailerInterface`, which would put a `SendEmailMessage` holding the address
 and every line of the digest on the bus when one is routed; a refusal of the transport goes up, for the worker to try
-the `SendDigest` message again. The template's context is `frequency` and `notifications`, each with its
+the `SendDigest` message again. A transport past the limit of its own rate limiter, the `rate_limiter` of a Mailer
+transport, makes `DigestHandler` throw a `RecoverableMessageHandlingException` whose delay is the limiter's: Messenger
+tries the `SendDigest` or `SendDigests` message again once the limiter allows it, and a digest already sent is not sent
+twice. The template's context is `frequency` and `notifications`, each with its
 `id`, `type`, `title`, `body`, `url` and `count`; its subject is the translation of `digest.subject.daily` or
 `digest.subject.weekly`. The text part is `@PhilNotifications/email/digest.txt.twig`, which writes the address of each
 notification after its title. An application that sends otherwise implements `DigestSender`.

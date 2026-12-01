@@ -15,6 +15,15 @@ return [
     ],
     'infection' => [
         'mutators' => [
+            // A numeric string and a float subtract alike: the `(float)` of the `U.u` of a moment only tells PHPStan so.
+            'CastFloat' => [
+                'ignoreSourceCodeByRegex' => ['.*->format\\(\'U\\.u\'\\).*'],
+            ],
+            // The delay comes from the clock of the machine, a few microseconds more at each call: no test can tell the
+            // rounding up of the millisecond from its rounding down.
+            'RoundingFamily' => [
+                'ignoreSourceCodeByRegex' => ['.*ceil\\(.*microtime\\(true\\).*'],
+            ],
             // array_map() over several arrays walks their values in order and numbers its result anew.
             'UnwrapArrayValues' => ['ignoreSourceCodeByRegex' => ['.*\'tax_numbers\' => array_map\\(.*']],
             // Symfony's Address, a final class, trims the name it is given already.

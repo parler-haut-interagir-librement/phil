@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\SchedulingPollBundle\Tests\Unit\Infrastructure\Messenger;
 
 use Closure;
+use DateTimeImmutable;
 use Phil\Resource\ResourceReference;
 use Phil\SchedulingPollBundle\Application\Contract\RespondentAddresses;
 use Phil\SchedulingPollBundle\Application\Message\AnnounceChosenDate;
@@ -16,6 +17,7 @@ use Phil\SchedulingPollBundle\Infrastructure\Mailer\ChosenDateMail;
 use Phil\SchedulingPollBundle\Infrastructure\Messenger\AnnounceChosenDateHandler;
 use Phil\SchedulingPollBundle\Infrastructure\Messenger\CloseDuePollsHandler;
 use Phil\SchedulingPollBundle\Infrastructure\Messenger\EraseRespondentsHandler;
+use Phil\SchedulingPollBundle\Infrastructure\Messenger\MailerRateLimit;
 use Phil\SchedulingPollBundle\Infrastructure\Messenger\SendChosenDateHandler;
 use Phil\SchedulingPollBundle\Tests\Unit\Fixture\Fixtures;
 use Phil\SchedulingPollBundle\Tests\Unit\Fixture\RecordingBus;
@@ -26,12 +28,19 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionParameter;
 use RuntimeException;
+use stdClass;
+use Symfony\Component\Messenger\Envelope;
+use Symfony\Component\Messenger\Exception\HandlerFailedException;
+use Symfony\Component\Messenger\Exception\RecoverableMessageHandlingException;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Mime\RawMessage;
+use Symfony\Component\RateLimiter\Exception\RateLimitExceededException;
+use Symfony\Component\RateLimiter\RateLimit;
 
 #[CoversClass(AnnounceChosenDateHandler::class)]
 #[CoversClass(SendChosenDateHandler::class)]
+#[CoversClass(MailerRateLimit::class)]
 #[CoversClass(CloseDuePollsHandler::class)]
 #[CoversClass(EraseRespondentsHandler::class)]
 #[CoversClass(NoRespondentAddresses::class)]
@@ -154,6 +163,62 @@ final class HandlersTest extends TestCase
      * @param Closure(): Fixtures $fixtures
      */
     #[DataProvider('stores')]
+    public function testATransportPastItsRateLimitGivesTheNoticeBackAndHasMessengerRetryWithTheLimitersDelay(Closure $fixtures): void
+    {
+        $test = $fixtures();
+        [$poll, , $ids] = $this->closedPoll($test);
+        $mailer = new RecordingMailer();
+        $handler = $this->sender($test, $mailer, new NoRespondentAddresses());
+        $failures = [
+            'transport at once' => self::limited('+1 hour'),
+            'through the handler of Mailer' => new HandlerFailedException(new Envelope(new stdClass()), ['mailer' => new RecoverableMessageHandlingException('Rate limit for mailer transport exceeded.', 0, self::limited('+1 hour'), 3_600_000)]),
+        ];
+
+        foreach ($failures as $how => $failure) {
+            $mailer->whileSending = static fn (): never => throw $failure;
+
+            try {
+                $handler(new SendChosenDate($poll->id, $ids['bob']));
+                self::fail('Expected a recoverable failure, '.$how.'.');
+            } catch (RecoverableMessageHandlingException $recoverable) {
+                self::assertGreaterThan(3_598_000, $recoverable->getRetryDelay(), $how);
+                self::assertLessThanOrEqual(3_600_000, $recoverable->getRetryDelay(), $how);
+                self::assertInstanceOf(RateLimitExceededException::class, $recoverable->getPrevious(), $how);
+                self::assertSame(0, $recoverable->getCode(), $how);
+            }
+
+            self::assertNull($test->respondentStore->get($ids['bob'])?->notifiedAt(), $how);
+        }
+
+        $mailer->whileSending = static fn (): never => throw self::limited('-1 minute');
+
+        try {
+            $handler(new SendChosenDate($poll->id, $ids['bob']));
+            self::fail('Expected a recoverable failure.');
+        } catch (RecoverableMessageHandlingException $recoverableMessageHandlingException) {
+            self::assertSame(0, $recoverableMessageHandlingException->getRetryDelay());
+            self::assertSame('The rate limit of the mail transport is exceeded.', $recoverableMessageHandlingException->getMessage());
+        }
+
+        $other = new HandlerFailedException(new Envelope(new stdClass()), ['mailer' => new RecoverableMessageHandlingException('Not the limiter.')]);
+        $mailer->whileSending = static fn (): never => throw $other;
+
+        try {
+            $handler(new SendChosenDate($poll->id, $ids['bob']));
+            self::fail('Expected the failure of the handler.');
+        } catch (HandlerFailedException $handlerFailedException) {
+            self::assertSame($other, $handlerFailedException);
+        }
+
+        $mailer->whileSending = null;
+        $handler(new SendChosenDate($poll->id, $ids['bob']));
+        self::assertCount(1, $mailer->sent);
+    }
+
+    /**
+     * @param Closure(): Fixtures $fixtures
+     */
+    #[DataProvider('stores')]
     public function testAMessageThatNamesAnotherPollOrNoneSendsNothing(Closure $fixtures): void
     {
         $test = $fixtures();
@@ -219,6 +284,11 @@ final class HandlersTest extends TestCase
         $test->clock->modify('+31 days');
         new EraseRespondentsHandler($test->polls)();
         self::assertNull($test->polls->respondents($due->id)[0]->name());
+    }
+
+    private static function limited(string $retryAfter): RateLimitExceededException
+    {
+        return new RateLimitExceededException(new RateLimit(0, new DateTimeImmutable($retryAfter), false, 10));
     }
 
     private function sender(Fixtures $test, RecordingMailer $mailer, RespondentAddresses $addresses): SendChosenDateHandler
