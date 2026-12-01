@@ -7,7 +7,7 @@ SQLite — direct and group conversations, the reception settings and blocks, th
 leaving, the inbox and the thread by page, the events, two first messages at once —; the sealer, its format and every altered text it refuses; the
 stores, their moments in UTC, the unique direct conversation, the erasure and the schema listener; the rotation and its
 command; the notifications, the subject of a notification, the Mercure updates and a hub that cannot be reached, the
-export and the erasure of phil/privacy-bundle, the current participant of Symfony Security, the Twig functions and the
+export and the erasure of phil/privacy-bundle, the erasure read in the raw rows by `AssertsRawErasure`, the current participant of Symfony Security, the Twig functions and the
 attributes of the real time; and every definition the configuration wires.
 
 The suite `tests/Functional` boots a kernel with FrameworkBundle, DoctrineBundle on SQLite, the KeyManagement component

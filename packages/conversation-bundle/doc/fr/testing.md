@@ -8,7 +8,7 @@ SQLite — conversations directes et de groupe, réglages de réception et bloca
 sourdine, départ, boîte de réception et fil par page, événements, deux premiers messages au même instant — ; le sceau, son format et chaque texte altéré qu'il
 refuse ; les dépôts, leurs instants en UTC, la conversation directe unique, l'effacement et l'écouteur de schéma ; la
 rotation et sa commande ; les notifications, le sujet d'une notification, les mises à jour Mercure et un hub
-injoignable, l'exportation et l'effacement de phil/privacy-bundle, le participant courant de Symfony Security, les
+injoignable, l'exportation et l'effacement de phil/privacy-bundle, l'effacement relu dans les lignes brutes par `AssertsRawErasure`, le participant courant de Symfony Security, les
 fonctions Twig et les attributs du temps réel ; et chaque définition que câble la configuration.
 
 La suite `tests/Functional` démarre un noyau avec FrameworkBundle, DoctrineBundle sur SQLite, le composant KeyManagement

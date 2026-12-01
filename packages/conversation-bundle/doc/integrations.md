@@ -51,5 +51,6 @@ The export, in the module `conversations`, gives:
 The erasure wipes the body and the author of each of their messages — the others keep the conversation, the message
 shown as erased —, removes their participations, their settings and their blocks, their identifier from the blocks of
 others, and the hash of the pair of each direct conversation of theirs, and removes the conversations left without
-anyone with their messages. Its report says `Redacted` for `phil_conversation_message` and `Deleted` for the
-participants, the reception settings and the blocks.
+anyone with their messages. Its report says `Redacted` for `phil_conversation`, whose direct conversations lose
+that hash, and for `phil_conversation_message`, and `Deleted` for the participants, the reception settings and the
+blocks.

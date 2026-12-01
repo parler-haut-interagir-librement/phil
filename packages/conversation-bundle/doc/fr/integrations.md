@@ -52,5 +52,6 @@ L'exportation, dans le module `conversations`, donne :
 L'effacement vide le corps et l'auteur de chacun de ses messages — les autres gardent la conversation, le message étant
 montré comme effacé —, supprime ses participations, ses réglages et ses blocages, son identifiant dans les blocages des
 autres, et l'empreinte de la paire de chacune de ses conversations directes, et supprime les conversations restées sans
-personne avec leurs messages. Son rapport dit `Redacted` pour `phil_conversation_message` et `Deleted` pour les
-participants, les réglages de réception et les blocages.
+personne avec leurs messages. Son rapport dit `Redacted` pour `phil_conversation`, dont les conversations directes
+perdent cette empreinte, et pour `phil_conversation_message`, et `Deleted` pour les participants, les réglages de
+réception et les blocages.
