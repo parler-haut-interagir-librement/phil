@@ -19,7 +19,6 @@ use Phil\StandardWebhooksBundle\Infrastructure\Doctrine\ProcessedWebhookSchemaLi
 use Phil\StandardWebhooksBundle\Infrastructure\Http\VerifiedWebhookResolver;
 use Phil\StandardWebhooksBundle\Infrastructure\Http\WebhookSender;
 use Phil\StandardWebhooksBundle\Infrastructure\Webhook\GuardedWebhookTransport;
-use Phil\StandardWebhooksBundle\Infrastructure\Webhook\GuardWebhookClientPass;
 use Phil\StandardWebhooksBundle\Infrastructure\Webhook\StandardWebhooksRequestSigner;
 use Phil\StandardWebhooksBundle\PhilStandardWebhooksBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -101,21 +100,29 @@ final class PhilStandardWebhooksBundleTest extends TestCase
     }
 
     /**
-     * The Webhook component emits the Standard Webhooks format when the last `webhook_transport` given is `true`;
-     * prepended, the setting comes before the application's own.
+     * The Webhook component emits the Standard Webhooks format, and refuses private networks unless the last
+     * `allow_private_networks` given is `true`, when the last `webhook_transport` given is `true`; prepended, the
+     * settings come before the application's own.
      */
-    public function testTheWebhookTransportPrependsTheStandardSignatureFormat(): void
+    public function testTheWebhookTransportPrependsTheStandardSignatureFormatAndTheGuard(): void
     {
         $standard = [['signature_format' => 'standard']];
+        $guarded = [['no_private_network' => ['enabled' => true]], ...$standard];
 
         foreach ([
-            [[['webhook_transport' => true]], $standard],
-            [[['webhook_transport' => false], ['audience' => 'a'], ['webhook_transport' => true]], $standard],
+            [[['webhook_transport' => true]], $guarded],
+            [[['webhook_transport' => false], ['audience' => 'a'], ['webhook_transport' => true]], $guarded],
             [[['webhook_transport' => true], ['webhook_transport' => false]], []],
-            [[['webhook_transport' => true], ['audience' => 'a']], $standard],
+            [[['webhook_transport' => true], ['audience' => 'a']], $guarded],
             [[['webhook_transport' => 'true']], []],
             [[['audience' => 'a']], []],
             [[], []],
+            [[['webhook_transport' => true, 'allow_private_networks' => true]], $standard],
+            [[['allow_private_networks' => true], ['webhook_transport' => true]], $standard],
+            [[['webhook_transport' => true, 'allow_private_networks' => true], ['allow_private_networks' => false]], $guarded],
+            [[['webhook_transport' => true, 'allow_private_networks' => false]], $guarded],
+            [[['webhook_transport' => true, 'allow_private_networks' => 'true']], $guarded],
+            [[['webhook_transport' => true, 'allow_private_networks' => true], ['audience' => 'a']], $standard],
         ] as $i => [$configs, $expected]) {
             $container = $this->prependWith($configs, [['signature_format' => 'legacy']]);
             self::assertSame([...$expected, ['signature_format' => 'legacy']], $container->getExtensionConfig('webhook'), 'Case '.$i);
@@ -160,7 +167,6 @@ final class PhilStandardWebhooksBundleTest extends TestCase
 
         self::assertFalse($container->hasDefinition(StandardWebhooksRequestSigner::class));
         self::assertFalse($container->hasDefinition(GuardedWebhookTransport::class));
-        self::assertFalse($container->hasParameter(GuardWebhookClientPass::PARAMETER));
     }
 
     public function testTheWebhookTransportDecoratesTheComponentsServices(): void
@@ -175,10 +181,8 @@ final class PhilStandardWebhooksBundleTest extends TestCase
         self::assertSame(['webhook.transport', null, 0], $transport->getDecoratedService());
         self::assertSame([['within' => 'webhook.transport.traceable']], $transport->getTag('container.decoration_order'));
         self::assertEquals([new Reference('.inner'), '$allowPlainHttp' => true, '$allowLocalhost' => true], $transport->getArguments());
-        self::assertTrue($container->getParameter(GuardWebhookClientPass::PARAMETER), "The component's client is guarded against private networks by default.");
 
         $open = $this->load([['webhook_transport' => true, 'allow_private_networks' => true]]);
-        self::assertFalse($open->getParameter(GuardWebhookClientPass::PARAMETER));
         self::assertEquals([new Reference('.inner'), '$allowPlainHttp' => false, '$allowLocalhost' => false], $open->getDefinition(GuardedWebhookTransport::class)->getArguments());
     }
 

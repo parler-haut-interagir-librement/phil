@@ -12,7 +12,6 @@ use Override;
 use Phil\StandardWebhooksBundle\Infrastructure\Doctrine\ProcessedWebhookTable;
 use Phil\StandardWebhooksBundle\Infrastructure\Http\DeliveryFailed;
 use Phil\StandardWebhooksBundle\Infrastructure\Webhook\GuardedWebhookTransport;
-use Phil\StandardWebhooksBundle\Infrastructure\Webhook\GuardWebhookClientPass;
 use Phil\StandardWebhooksBundle\Infrastructure\Webhook\StandardWebhooksRequestSigner;
 use Phil\StandardWebhooksBundle\PhilStandardWebhooksBundle;
 use Phil\StandardWebhooksBundle\Tests\Functional\App\TestKernel;
@@ -33,7 +32,6 @@ use Symfony\Component\Webhook\Subscriber;
 #[CoversClass(PhilStandardWebhooksBundle::class)]
 #[CoversClass(GuardedWebhookTransport::class)]
 #[CoversClass(StandardWebhooksRequestSigner::class)]
-#[CoversClass(GuardWebhookClientPass::class)]
 final class WebhookTransportTest extends FunctionalTestCase
 {
     private const string URL = 'http://localhost/webhooks';
@@ -159,20 +157,60 @@ final class WebhookTransportTest extends FunctionalTestCase
         $this->transport()->send(new Subscriber(self::URL, TestKernel::HMAC_SECRET), new RemoteEvent('invoice.paid', 'msg_1', []));
     }
 
-    public function testTheClientIsGuardedUnlessPrivateNetworksAreAllowed(): void
+    /**
+     * Without `allow_private_networks`, the component's own `no_private_network` guards the client of the transport.
+     */
+    public function testTheComponentGuardsTheClientUnlessPrivateNetworksAreAllowed(): void
     {
-        self::ensureKernelShutdown();
-        self::$configuration = ['webhook_transport' => true, 'allow_private_networks' => false];
-        self::bootKernel();
+        $this->bootWith(['webhook_transport' => true, 'allow_private_networks' => false]);
 
-        self::assertInstanceOf(NoPrivateNetworkHttpClient::class, self::getContainer()->get(GuardWebhookClientPass::CLIENT));
+        self::assertInstanceOf(NoPrivateNetworkHttpClient::class, self::getContainer()->get('webhook.http_client'));
+
+        $this->bootWith(['webhook_transport' => true]);
+
         self::assertFalse(self::getContainer()->has('webhook.http_client'));
+    }
 
-        self::ensureKernelShutdown();
-        self::$configuration = ['webhook_transport' => true];
-        self::bootKernel();
+    /**
+     * `localhost` passes the URL guard with `allow_localhost`, but resolves to a loopback address, which the client
+     * refuses before anything is sent.
+     */
+    public function testAPrivateTargetIsRefusedThroughTheTransport(): void
+    {
+        $this->bootWith(['webhook_transport' => true, 'allow_private_networks' => false]);
 
-        self::assertFalse(self::getContainer()->has(GuardWebhookClientPass::CLIENT));
+        try {
+            $this->transport()->send(new Subscriber(self::URL, StandardWebhooksRequestSigner::SUBSCRIBER_SECRET), $this->paid());
+            self::fail('A loopback address was sent to.');
+        } catch (DeliveryFailed $deliveryFailed) {
+            self::assertSame([null, 'msg_1'], [$deliveryFailed->status, $deliveryFailed->id->value]);
+            self::assertStringContainsString('is blocked', $deliveryFailed->getMessage());
+        }
+
+        self::assertSame([], $this->claimed());
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>}>
+     */
+    public static function applicationGuards(): iterable
+    {
+        yield 'disabled' => [['no_private_network' => ['enabled' => false]]];
+        yield 'disabled by false' => [['no_private_network' => false]];
+        yield 'loopback allowed' => [['no_private_network' => ['allow_list' => ['127.0.0.0/8', '::1/128']]]];
+    }
+
+    /**
+     * @param array<string, mixed> $webhook
+     */
+    #[DataProvider('applicationGuards')]
+    public function testTheApplicationsGuardWins(array $webhook): void
+    {
+        $this->bootWith(['webhook_transport' => true, 'allow_private_networks' => false], ['webhook' => $webhook]);
+
+        $this->transport()->send(new Subscriber(self::URL, StandardWebhooksRequestSigner::SUBSCRIBER_SECRET), $this->paid());
+
+        self::assertSame(['msg_1'], $this->claimed());
     }
 
     public function testTheComponentIsLeftAsItIsByDefault(): void
@@ -216,6 +254,27 @@ final class WebhookTransportTest extends FunctionalTestCase
         self::assertIsArray($body);
 
         return [$headers, $body];
+    }
+
+    /**
+     * @param array<string, mixed>                $configuration
+     * @param array<string, array<string, mixed>> $extensions
+     */
+    private function bootWith(array $configuration, array $extensions = []): void
+    {
+        self::ensureKernelShutdown();
+        self::$configuration = $configuration;
+        self::$extensions = $extensions;
+        self::bootKernel();
+        $entityManager = $this->service('doctrine.orm.entity_manager', EntityManagerInterface::class);
+        foreach (new SchemaTool($entityManager)->getCreateSchemaSql([]) as $sql) {
+            $this->connection()->executeStatement($sql);
+        }
+    }
+
+    private function paid(): RemoteEvent
+    {
+        return new RemoteEvent('invoice.paid', 'msg_1', ['timestamp' => '2026-10-31T12:00:00Z', 'data' => ['id' => 'inv_1'], 'audience' => TestKernel::AUDIENCE]);
     }
 
     private function transport(): TransportInterface
