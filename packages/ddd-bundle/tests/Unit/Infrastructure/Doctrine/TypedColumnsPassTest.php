@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\DddBundle\Tests\Unit\Infrastructure\Doctrine;
 
+use ArrayObject;
 use Doctrine\ORM\Mapping\ChainTypedFieldMapper;
 use Doctrine\ORM\Mapping\DefaultTypedFieldMapper;
 use Phil\DddBundle\Infrastructure\Doctrine\TypedColumnsPass;
@@ -141,7 +142,47 @@ final class TypedColumnsPassTest extends TestCase
     }
 
     /**
-     * @param array<string, true> $types
+     * The id of an entity manager's configuration is matched whole: neither a prefix nor a suffix makes
+     *  another service one.
+     */
+    public function testOnlyTheExactIdOfAConfigurationIsChained(): void
+    {
+        $container = $this->container(['example' => true]);
+
+        foreach (['app.doctrine.orm.default_configuration', 'doctrine.orm.default_configuration.copy', 'doctrine.orm._configuration'] as $id) {
+            $container->register($id);
+        }
+
+        $container->register('doctrine.orm.default_configuration');
+
+        new TypedColumnsPass([stdClass::class => 'example'])->process($container);
+
+        $chained = [];
+
+        foreach ($container->getDefinitions() as $id => $definition) {
+            if ([] !== $definition->getMethodCalls()) {
+                $chained[] = $id;
+            }
+        }
+
+        self::assertSame(['doctrine.orm.default_configuration'], $chained);
+    }
+
+    /**
+     * The name of a type that is a number is an integer key once registered: it still matches the name of the class.
+     */
+    public function testATypeNamedWithDigitsIsFound(): void
+    {
+        $container = $this->container(['123' => true]);
+        $container->register('tagged')->addTag('doctrine.dbal.type', ['type_name' => '456']);
+
+        new TypedColumnsPass([stdClass::class => '123', ArrayObject::class => '456', Definition::class => '1e2'])->process($container);
+
+        self::assertSame([[stdClass::class => '123', ArrayObject::class => '456']], $container->getDefinition(TypedColumnsPass::MAPPER)->getArguments());
+    }
+
+    /**
+     * @param array<array-key, true> $types
      */
     private function container(array $types): ContainerBuilder
     {

@@ -8,6 +8,8 @@ use Phil\DddBundle\Application\Bus\CommandBus;
 use Phil\DddBundle\Application\Bus\CommandHandler;
 use Phil\DddBundle\Application\Bus\QueryBus;
 use Phil\DddBundle\Application\Bus\QueryHandler;
+use Phil\DddBundle\Domain\Identifier\Identifier;
+use Phil\DddBundle\Infrastructure\Doctrine\IdentifierTypesPass;
 use Phil\DddBundle\Infrastructure\HttpKernel\IdentifierValueResolver;
 use Phil\DddBundle\Infrastructure\Maker\MakeDddCommand;
 use Phil\DddBundle\Infrastructure\Maker\MakeDddContext;
@@ -59,6 +61,16 @@ final class PhilDddBundleTest extends TestCase
 
         self::assertSame(MessengerCommandBus::class, (string) $container->getAlias(CommandBus::class));
         self::assertSame(MessengerQueryBus::class, (string) $container->getAlias(QueryBus::class));
+    }
+
+    /**
+     * An identifier the container scans becomes a resource of the pass that registers its Doctrine type.
+     */
+    public function testEveryIdentifierIsTaggedForItsDoctrineType(): void
+    {
+        $container = $this->load([]);
+
+        self::assertTrue($container->getAutoconfiguredInstanceof()[Identifier::class]->hasTag(IdentifierTypesPass::TAG));
     }
 
     public function testTheValueResolverIsTaggedUnderItsClassName(): void

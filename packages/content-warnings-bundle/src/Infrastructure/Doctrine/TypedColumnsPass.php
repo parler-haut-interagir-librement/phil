@@ -51,7 +51,7 @@ final readonly class TypedColumnsPass implements CompilerPassInterface
 
         if (null === $this->enabledBy) {
             $registered = $this->registeredTypes($container);
-            $types = array_filter($this->types, static fn (string $name): bool => isset($registered[$name]));
+            $types = array_filter($this->types, static fn (string $name): bool => \array_key_exists($name, $registered));
         } else {
             $types = $container->hasParameter($this->enabledBy) && true === $container->getParameter($this->enabledBy) ? $this->types : [];
         }
@@ -70,7 +70,7 @@ final readonly class TypedColumnsPass implements CompilerPassInterface
         $mapper = new Reference(self::MAPPER);
 
         foreach ($container->getDefinitions() as $id => $configuration) {
-            if (1 === preg_match('/^doctrine\.orm\.\w+_configuration$/D', $id)) {
+            if (1 === preg_match('/^doctrine\.orm\.\w+_configuration\z/', $id)) {
                 $this->chain($configuration, $mapper);
             }
         }
@@ -121,7 +121,9 @@ final readonly class TypedColumnsPass implements CompilerPassInterface
     }
 
     /**
-     * @return array<string, true>
+     * The names are the keys: their values mean nothing.
+     *
+     * @return array<array-key, null>
      */
     private function registeredTypes(ContainerBuilder $container): array
     {
@@ -131,14 +133,14 @@ final readonly class TypedColumnsPass implements CompilerPassInterface
             $configured = $container->getParameter('doctrine.dbal.connection_factory.types');
 
             foreach (\is_array($configured) ? array_keys($configured) : [] as $name) {
-                $registered[(string) $name] = true;
+                $registered[$name] = null;
             }
         }
 
         foreach ($container->findTaggedServiceIds('doctrine.dbal.type') as $id => $tags) {
             foreach ($tags as $tag) {
                 $name = \is_array($tag) ? $tag['type_name'] ?? $id : $id;
-                $registered[\is_string($name) ? $name : $id] = true;
+                $registered[\is_string($name) ? $name : $id] = null;
             }
         }
 
