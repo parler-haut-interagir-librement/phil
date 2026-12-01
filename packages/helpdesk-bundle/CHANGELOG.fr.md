@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8ef40de6502a28a212ab0a060c3dc6fc9e033ed2b8c6dc579ae67dfba022ee90 -->
+<!-- phil-dev source-sha256=c2005971956531e374166c73fcd7a5a0f254ccebab6560b4c8ca5bc841f39b38 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,16 @@ La prochaine version est la 0.1.2-alpha.
   répartis comme avant. `Helpdesk` prend l'option après le répartiteur.
 - Les prérequis de développement acceptent `phil/privacy-bundle` 0.4, la version mineure de sa branche principale et
   aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+- Exige `symfony/serializer`, `symfony/property-access` et `symfony/property-info` 8.2 : les pages lisent leur chaîne
+  de requête avec `#[MapQueryString]` et ont besoin du Serializer de FrameworkBundle, actif dès que
+  `symfony/serializer` est installé.
+
+### Corrigé
+
+- Le guichet des agents et la liste des demandes d'un demandeur lisent `?page=` dans `PageQuery` avec
+  `#[MapQueryString]` et `skip_invalid_attributes` : une valeur qui n'est pas un nombre entier (`?page=abc`,
+  `?page[]=2`) montre la première page au lieu de répondre 400, une page sous 1 la première, et une page au-dessus de
+  100 000 la 100 000e, pour que le décalage de la requête reste borné.
 
 ## 0.1.1-alpha - 2026-11-25
 

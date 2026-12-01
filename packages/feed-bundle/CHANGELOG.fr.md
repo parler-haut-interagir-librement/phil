@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8d565d3eb4e3e3a374b52b110788d4cbf34cdeffcb624defb33183c16e19eb9c -->
+<!-- phil-dev source-sha256=90477eb08ad21e0196a5c00a13b49229692b69b9fe7be8d095b50f4ea2f176eb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,19 @@
 Tous les changements notables de `phil/feed-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Modifié
+
+- Exige `symfony/serializer`, `symfony/property-access` et `symfony/property-info` 8.2 : les fils lisent leur chaîne de
+  requête avec `#[MapQueryString]` et ont besoin du Serializer de FrameworkBundle, actif dès que `symfony/serializer`
+  est installé.
+- Un fil lit `?page=` dans `PageQuery` avec `#[MapQueryString]` et `skip_invalid_attributes` : `?page=1` et une valeur
+  qui n'est pas un nombre entier (`?page=abc`, `?page=0`, `?page[]=2`) servent la première page au lieu de répondre 404,
+  une page au-dessus de 1 000 se lit comme la 1 000e, et une page après la dernière répond toujours 404.
 
 ## 0.1.0-alpha - 2026-11-24
 
