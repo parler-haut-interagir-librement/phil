@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e24a11d998d7c15325fe52a3c8af479618b5f657a29ce8ed9b04753b3eba74e5 -->
+<!-- phil-dev source-sha256=fd2141f07fd5bdf0fdfb9576857eaad444f6c640e49cfb24da63de56c2144d79 -->
 # Campagnes
 
 Une `Campaign` est un message à une liste, ou à un segment de celle-ci : un sujet, un préentête — la ligne que les
@@ -110,9 +110,11 @@ chaque minute.
 Chaque `SendDelivery` vérifie de nouveau l'abonné : celui qui a quitté la liste, s'est mis en pause, a rebondi ou s'est
 plaint entre-temps est ignoré, tout comme tout le monde quand la campagne a été annulée. Hors de la fenêtre d'envoi du
 profil, le message est renvoyé avec un délai jusqu'à la prochaine ouverture ; au-delà du rythme du profil pour le
-domaine du destinataire, ou de son plafond quotidien, après l'attente que donne le limiteur de débit. Un échec de
-transport laisse l'envoi à réessayer et est levé, pour les nouvelles tentatives de Messenger. Un abonné en pause dont la
-pause est terminée reçoit de nouveau.
+domaine du destinataire, ou de son plafond quotidien, après l'attente que donne le limiteur de débit. Un transport qui a
+dépassé la limite de son propre limiteur de débit — voir
+[Le plafond du fournisseur](configuration.md#le-plafond-du-fournisseur) — renvoie le message dès que ce limiteur le
+permet, sans échec compté et sans que l'envoi change. Un échec de transport laisse l'envoi à réessayer et est levé, pour
+les nouvelles tentatives de Messenger. Un abonné en pause dont la pause est terminée reçoit de nouveau.
 
 ## Les exécutions d'envoi et le disjoncteur
 
@@ -148,7 +150,8 @@ est distribué.
 messages ont été tentés depuis son démarrage ou sa dernière reprise, elle est mise en pause quand la part des messages
 envoyés signalés comme pourriel dépasse `complaint_rate`, que la part de ceux qui ont rebondi dépasse `bounce_rate`, ou
 que la part des tentatives que le transport a refusées dépasse `transport_failure_rate` — lus dans cet ordre, en
-pourcentage. `SendRunPaused` est distribué avec le `PauseReason`, pour que l'application avertisse un opérateur. Les
+pourcentage ; un transport qui a dépassé la limite de son limiteur de débit n'a rien refusé et ne compte dans aucune.
+`SendRunPaused` est distribué avec le `PauseReason`, pour que l'application avertisse un opérateur. Les
 rebonds et les plaintes d'un envoi viennent de la boîte des rebonds ou du webhook du fournisseur, et chacun est compté
 une seule fois.
 

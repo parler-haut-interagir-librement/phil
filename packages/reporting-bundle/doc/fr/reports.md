@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0a9ceeb973260c262ba7110b309e7b05be2ee4b8f81773bc87898a7431ee0dc3 -->
+<!-- phil-dev source-sha256=91a52f233538b37e84a967b3e93c2a95cb7197b92d31cf2d8f2f55b0e28f8650 -->
 # Rapports
 
 ## Une définition
@@ -119,6 +119,7 @@ son identifiant.
 |---|---|
 | Un échec du bundle : la tâche disparue, un rapport, un format ou une livraison inconnus, trop de lignes, une ligne mal formée | `UnrecoverableMessageHandlingException` : jamais de nouvelle tentative ; la tâche est oubliée avec ses destinataires. |
 | Une livraison qui échoue : un serveur de courriel injoignable | Nouvelle tentative par Messenger ; le fichier de la tentative est retiré, la tâche reste. |
+| Un transport de Mailer qui a dépassé la limite de son propre limiteur de débit, le `rate_limiter` d'un transport de Mailer : le plafond du compte chez le fournisseur, partagé par tous les paquets qui envoient par lui | `RecoverableMessageHandlingException` avec le délai du limiteur : nouvelle tentative par Messenger dès que le limiteur le permet, quelle que soit sa stratégie de nouvelle tentative ; le fichier de la tentative est retiré, la tâche reste. |
 | Un export qui ne peut pas être écrit : le fichier non créé, ou son flux non vidé et fermé, comme sur un disque plein | `ExportFailed`, nouvelle tentative par Messenger ; le fichier tronqué est retiré, la tâche reste. |
 
 Le magasin `directory` garde chaque tâche sous forme de fichier JSON et chaque export sous forme de fichier, nommés par

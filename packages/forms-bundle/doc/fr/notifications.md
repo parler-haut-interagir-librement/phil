@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d3f3da1f3e0af81874ca889feded237e3f4e9cb5d8a01851450097cc9659f30f -->
+<!-- phil-dev source-sha256=a2f8b258fbfa14b71f2ac040d332f91304df8683bd5f7fc598a79bcb2e7c7a3c -->
 # Notifications
 
 `Submissions::submit()` conserve d'abord l'entrée, puis avertit chaque `EntryNotifier` à tour de rôle. Un notificateur
@@ -39,7 +39,10 @@ Les adresses sont celles du formulaire, jamais une adresse que le visiteur a sai
 sur une ligne, et un sujet ne peut nommer ni une case à cocher ni un champ sensible. Une condition lit les champs du
 formulaire comme le fait la condition d'un champ ([formulaires](forms.md#questions-posées-sous-une-condition)) ; celle
 qui lit un champ que l'entrée n'a pas demandé ne tient pas. Chaque courriel est tenté ; quand l'un échoue, le premier
-échec est signalé une fois les autres envoyés.
+échec est signalé une fois les autres envoyés. Un transport de Mailer qui a dépassé la limite de son propre limiteur
+de débit — le `rate_limiter` d'un transport de Mailer, le plafond du compte chez le fournisseur, partagé par tous les
+paquets qui envoient par lui — est un échec comme l'est un refus : les autres courriels sont quand même tentés, et
+l'entrée est conservée.
 
 ### Envoi par Messenger
 

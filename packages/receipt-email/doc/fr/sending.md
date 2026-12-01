@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ba85d4564b49ba95dcd0bac79f62e0264575582cd6237f619ab4b83837b7491c -->
+<!-- phil-dev source-sha256=c3f9b05341ec09d287283cca87c9166878c917e87a68b511c0d224e0e9756f98 -->
 # Envoi
 
 ## Le courriel
@@ -57,4 +57,8 @@ Dans le *worker*, `SendPaymentReceiptHandler` et `SendDonationReceiptHandler` co
 `ReceiptEmails` et l'envoient par un `TransportInterface` de Symfony Mailer — `mailer.transports` dans une application
 Symfony —, jamais par `MailerInterface` : quand `SendEmailMessage` est acheminé de façon asynchrone, `MailerInterface`
 remettrait le courriel, avec l'adresse du destinataire et le reçu, sur un transport de Messenger. Un reçu introuvable
-quand le *worker* s'exécute lève `ReceiptNotFound`, que Messenger retente puis envoie à son transport des échecs.
+quand le *worker* s'exécute lève `ReceiptNotFound`, que Messenger retente puis envoie à son transport des échecs. Un transport qui a dépassé la limite de son propre limiteur
+de débit — le `rate_limiter` d'un transport de Mailer, le plafond du compte chez le fournisseur, partagé par tous les
+paquets qui envoient par lui — fait lever au *handler* une `RecoverableMessageHandlingException` dont le délai est celui
+du limiteur, comme le fait le *handler* propre à Symfony Mailer : Messenger renvoie le reçu dès que le limiteur le
+permet, quelle que soit sa stratégie de nouvelle tentative.

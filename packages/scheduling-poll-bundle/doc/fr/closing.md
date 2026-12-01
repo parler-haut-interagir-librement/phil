@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=979ae30160a38bb0caceb798a83ed72440360cd02e7ff63cd344e8e7f6ed6be2 -->
+<!-- phil-dev source-sha256=a1beef5e8845be3f389200b68757539f22d0296bce9f5edda110717e3071c15c -->
 # Clôture et date choisie
 
 ## Par l'organisateur
@@ -56,8 +56,11 @@ d'autre — par répondant qui a répondu et n'a pas été révoqué. Le *handle
 3. construit le courriel et l'envoie.
 
 Un répondant sans adresse, révoqué ou qui n'a jamais répondu ne reçoit rien. Un courriel qui échoue rend l'avis avant
-que l'exception se propage, afin que Messenger réessaie le message. Aucune adresse, aucun nom ni aucun jeton ne
-traverse la file d'attente.
+que l'exception se propage, afin que Messenger réessaie le message. Un transport de Mailer qui a dépassé la limite de son propre
+limiteur de débit — le `rate_limiter` d'un transport de Mailer, le plafond du compte chez le fournisseur, partagé par
+tous les paquets qui envoient par lui — rend l'avis aussi, et le *handler* lève une `RecoverableMessageHandlingException`
+dont le délai est celui du limiteur : Messenger renvoie le courriel dès que le limiteur le permet, quelle que soit sa
+stratégie de nouvelle tentative. Aucune adresse, aucun nom ni aucun jeton ne traverse la file d'attente.
 
 Le courriel est dans la langue du répondant, la date écrite par ICU dans son fuseau horaire, et porte `event.ics` : un
 événement dans un calendrier de la RFC 5545, écrit par l'écrivain de `phil/calendar-sync`, son début et sa fin en UTC,

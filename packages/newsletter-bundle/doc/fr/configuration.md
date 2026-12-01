@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fb51e0836a9386a6c3e871d9f9e007fcff8be33a8eaffcf368bd9e99b35af814 -->
+<!-- phil-dev source-sha256=c7278d4320bb696dd4ec448b4f3ee71cbb206ad2ff4cc2373c27e1eba2f9afcc -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_newsletter` :
@@ -94,3 +94,30 @@ Chaque profil :
 | `daily_cap` | `null` | Le plus grand nombre de messages envoyés en une journée. |
 | `rate` | `120` | Messages par minute vers un domaine de destinataire. |
 | `domain_rates` | aucun | Messages par minute vers les domaines nommés. |
+
+## Le plafond du fournisseur
+
+Le rythme d'un profil, `rate` et `domain_rates`, ménage la réputation de l'expéditeur auprès de chaque domaine de
+destinataire, et `daily_cap` borne un profil. Ni l'un ni l'autre ne voit les autres expéditeurs du même compte chez le
+fournisseur : les notifications, les reçus ou les courriels de compte de l'application partent par le même transport de
+Mailer. Le plafond de ce compte se pose sur le transport lui-même, avec la clé `rate_limiter` d'un transport de Mailer,
+qui nomme un limiteur de `framework.rate_limiter` et que partagent tous les paquets qui envoient par lui :
+
+```yaml
+framework:
+    rate_limiter:
+        mail_provider:
+            policy: sliding_window
+            limit: 600
+            interval: '1 minute'
+    mailer:
+        transports:
+            newsletter:
+                dsn: '%env(NEWSLETTER_MAILER_DSN)%'
+                rate_limiter: mail_provider
+```
+
+Les deux se complètent : le profil règle le rythme de chaque domaine, le transport garde le compte entier sous la limite
+de son fournisseur. Un message que le limiteur du transport refuse est renvoyé dès que ce limiteur le permet ; ce n'est
+ni un échec de son envoi ni un échec que le disjoncteur compte. Une confirmation de double adhésion est retentée par
+Messenger après le délai du limiteur, quelle que soit la stratégie de nouvelle tentative de son transport.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=519a3e834e51cf7f8c510d740fb76b0cf91564badf34862520474d5824cbd994 -->
+<!-- phil-dev source-sha256=3f4127ff74b2685d656201395ca1aa2145d97f84d23a4cab50ee5caa35ade544 -->
 # Points d'extension
 
 Ce qu'une application implémente, configure, remplace ou utilise. Chaque port est une interface d'un espace de noms
@@ -58,7 +58,7 @@ l'étiquette `phil_notifications.channel_sender`, et interrogé avant les expéd
 | Méthode | Contrat |
 |---|---|
 | `supports(string $channel): bool` | S'il envoie sur le canal, comme `sms` ou `chat/slack` |
-| `send(string $channel, RenderedNotification $notification, NotificationType $type, ?RecipientInterface $contact): ChannelOutcome` | Envoie sur-le-champ : `Accepted` quand le fournisseur l'a pris, `Unreachable` quand le contact n'a pas ce que demande le canal, `Refused` quand le fournisseur l'a refusé ou n'a pu être joint — une `TransportExceptionInterface` de Notifier ou de Mailer, interceptée. Toute autre exception remonte |
+| `send(string $channel, RenderedNotification $notification, NotificationType $type, ?RecipientInterface $contact): ChannelOutcome` | Envoie sur-le-champ : `Accepted` quand le fournisseur l'a pris, `Unreachable` quand le contact n'a pas ce que demande le canal, `Refused` quand le fournisseur l'a refusé ou n'a pu être joint — une `TransportExceptionInterface` de Notifier ou de Mailer, ou la `RateLimitExceededException` d'un transport de Mailer qui a dépassé son limiteur de débit, interceptée. Toute autre exception remonte |
 
 ### `EmailTrackingConsent`
 

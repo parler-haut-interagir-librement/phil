@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=034a34e7d78c35e48c8fafe0e6bd2fee81b924bd3a64e29ca3581187fbf798bd -->
+<!-- phil-dev source-sha256=d17d5d406c5c7e36f077fd4be20945441d55ec7ade06f17b747f1d33ea7e515b -->
 # Rendu et envoi
 
 ## Produire le rendu sans envoyer
@@ -121,4 +121,9 @@ phil_email_templates:
 $bus->dispatch(new SendTemplatedEmail('order.confirmation', $order->id));
 ```
 
-Acheminez le message vers un transport asynchrone comme n'importe quel autre.
+Acheminez le message vers un transport asynchrone comme n'importe quel autre. Un transport de Mailer qui a dépassé la
+limite de son propre limiteur de débit — le `rate_limiter` d'un transport de Mailer, le plafond du compte chez le
+fournisseur, partagé par tous les paquets qui envoient par lui — fait lever au *handler* une
+`RecoverableMessageHandlingException` dont le délai est celui du limiteur : Messenger renvoie le courriel dès que le
+limiteur le permet, quelle que soit sa stratégie de nouvelle tentative. Il en va ainsi que Mailer joigne le transport
+sur-le-champ ou par son propre *handler* de `SendEmailMessage`, laissé sans acheminement.

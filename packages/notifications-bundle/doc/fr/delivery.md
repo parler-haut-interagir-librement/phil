@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a9e8bbec8860e39a40423d446bb67ba00e90c2e54c41aff0e43110a123f5f360 -->
+<!-- phil-dev source-sha256=928d9ef2648b50af076207883b26c677ca9c897a4bbad0e40e9f3f4240e47408 -->
 # Livraison
 
 Ce qui arrive à une notification pour un destinataire une fois son message traité : la fenêtre des doublons, la limite
@@ -70,10 +70,29 @@ Seulement un refus du fournisseur :
 
 - une `TransportExceptionInterface` de Symfony Notifier ou de Symfony Mailer, qu'un expéditeur intercepte et signale
   comme `Refused` ;
+- un transport de Mailer qui a dépassé la limite de son propre limiteur de débit, le `rate_limiter` d'un transport de
+  Mailer, que `MailerChannelSender` signale lui aussi comme `Refused` : le courriel n'est pas mis en file pour plus tard,
+  et le canal suivant est tenté ;
 - un refus des services de poussée, que le `WebPushSender` signale comme `Refused`.
 
 Toute autre exception est une faute de l'application, non du fournisseur : elle remonte telle quelle, et Messenger s'en
-charge. Un service de poussée qui répond `404` ou `410` ne connaît plus l'abonnement : l'abonnement est oublié, et le
+charge.
+
+Le `rate_limiter` d'un transport de Mailer est le plafond du compte chez le fournisseur, partagé par tous les paquets
+qui envoient par ce transport — les notifications, les résumés, une infolettre, les reçus. Il complète
+`delivery.rate_limiter`, qui limite combien de notifications un destinataire reçoit hors du centre :
+
+```yaml
+framework:
+    rate_limiter:
+        mail_provider: { policy: sliding_window, limit: 600, interval: '1 minute' }
+    mailer:
+        transports:
+            main:
+                dsn: '%env(MAILER_DSN)%'
+                rate_limiter: mail_provider
+```
+Un service de poussée qui répond `404` ou `410` ne connaît plus l'abonnement : l'abonnement est oublié, et le
 canal compte comme un canal sans contact, non comme une panne.
 
 ### Les canaux sautés
