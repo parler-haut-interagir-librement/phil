@@ -13,6 +13,7 @@ use Phil\OpeningHoursBundle\Infrastructure\Intl\Intl;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
+use Symfony\Component\String\AbstractUnicodeString;
 
 #[CoversClass(Intl::class)]
 final class IntlTest extends TestCase
@@ -63,6 +64,20 @@ final class IntlTest extends TestCase
 
         Locale::setDefault('tr_TR');
         self::assertSame('İlkbahar', Intl::capital('ilkbahar', null));
+    }
+
+    /**
+     * A primary language that is not two or three letters, whole, keeps the root rules and no transliterator of its own:
+     * Symfony String keeps every one it asks for for the life of the worker.
+     */
+    public function testALanguageOfAnotherShapeLeavesNoTransliteratorBehind(): void
+    {
+        $cache = new ReflectionProperty(AbstractUnicodeString::class, 'transliterators');
+        $texts = array_map(static fn (string $locale): string => Intl::capital('istanbul', $locale), ['i-klingon', 'no-bok', 'tr1', '1tr']);
+        $kept = array_keys((array) $cache->getValue());
+
+        self::assertSame(['Istanbul', 'Istanbul', 'Istanbul', 'Istanbul'], $texts);
+        self::assertSame([], array_values(array_intersect(['i-klingon-Title', 'no-bok-Title', 'tr1-Title', '1tr-Title'], $kept)));
     }
 
     public function testManyLanguagesStillWriteTheirOwnWords(): void

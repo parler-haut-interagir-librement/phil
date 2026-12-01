@@ -25,6 +25,8 @@ use Phil\LocaleDimensions\DeclaredLocales;
 use Phil\PagedMedia\Template\CalendarMonth;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use ReflectionProperty;
+use Symfony\Component\String\AbstractUnicodeString;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
 
 #[CoversClass(EventTexts::class)]
@@ -178,6 +180,21 @@ final class TextsAndPrintTest extends TestCase
         self::assertSame(['Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag', 'Zondag'], $empty->weekdays('nl_BE'));
         self::assertSame('Februari 2026', $empty->months(2026, 2, 1, 'nl')[0]->title);
         self::assertSame('Monday', $empty->weekdays('en_GB')[0]);
+    }
+
+    /**
+     * A primary language that is not two or three letters, whole, keeps the root rules and no transliterator of its own:
+     * Symfony String keeps every one it asks for for the life of the worker.
+     */
+    public function testALanguageOfAnotherShapeLeavesNoTransliteratorBehind(): void
+    {
+        $cache = new ReflectionProperty(AbstractUnicodeString::class, 'transliterators');
+        $empty = new PrintableCalendar(new Items([]), 'UTC');
+        $texts = array_map(static fn (string $locale): string => $empty->weekdays($locale)[0], ['i-klingon', 'no-bok']);
+        $kept = array_keys((array) $cache->getValue());
+
+        self::assertSame(['Monday', 'Mandag'], $texts);
+        self::assertSame([], array_values(array_intersect(['i-klingon-Title', 'no-bok-Title', 'tr1-Title', '1tr-Title'], $kept)));
     }
 
     /**
