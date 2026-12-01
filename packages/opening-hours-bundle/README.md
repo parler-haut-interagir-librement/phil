@@ -45,7 +45,7 @@ composer require phil/opening-hours-bundle
 ```
 
 ```php
-#[ORM\Column(type: 'phil_opening_hours', nullable: true)]
+#[ORM\Column(nullable: true)]
 private ?OpeningHours $hours = null;
 
 $builder->add('hours', OpeningHoursType::class);

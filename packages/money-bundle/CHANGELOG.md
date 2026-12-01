@@ -6,6 +6,17 @@ All notable changes to `phil/money-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- A property typed `Currency` maps to `phil_currency`, so that its `#[ORM\Column]` names no type: the bundle adds its
+  class to the shared typed field mapper `phil.doctrine.typed_field_mapper`, chained after the application's, once the
+  type is registered. A column that names its `type` keeps it. The embedded `Money` keeps its two columns, whose mapping
+  names its types.
+
 ## 0.1.3-alpha - 2026-11-27
 
 ### Changed

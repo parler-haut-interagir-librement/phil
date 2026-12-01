@@ -6,10 +6,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.2-alpha.
+The next version is 0.2.0-alpha.
 
 ### Changed
 
+- The `rule` column of an event names no type: `phil/recurrence-bundle` maps a `RecurrenceRule` property to
+  `phil_rrule`.
 - The workflow `phil_calendar_proposal` no longer dispatches `workflow.announce`, which asked every guard of the
   transitions enabled after each transition, the application's included, with no one listening.
   `phil_calendar.workflow_announce: true` dispatches it again; every other event of `symfony/workflow` is dispatched as

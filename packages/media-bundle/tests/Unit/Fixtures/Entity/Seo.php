@@ -13,6 +13,6 @@ use Phil\MediaBundle\Domain\ValueObject\MediaId;
 #[ORM\Embeddable]
 class Seo
 {
-    #[ORM\Column(type: 'phil_media', nullable: true)]
+    #[ORM\Column(nullable: true)]
     public ?MediaId $image = null;
 }

@@ -3,14 +3,17 @@
 With `doctrine/dbal` and DoctrineBundle, the column type `phil_url` keeps a `Url` normalised in a `VARCHAR(2048)`:
 
 ```php
-#[ORM\Column(type: 'phil_url')]
+#[ORM\Column]
 public Url $website;
 ```
+
+The column names no type: the bundle maps a property typed `Url` to `phil_url`, after the typed field mapper of the
+application, and a column that names its `type` keeps it.
 
 An address and its kind are two columns the application maps itself, the kind with its own enum:
 
 ```php
-#[ORM\Column(type: 'phil_url')]
+#[ORM\Column]
 private Url $url;
 
 #[ORM\Column(enumType: KnownUrlType::class)]

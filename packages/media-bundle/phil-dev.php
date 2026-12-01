@@ -21,6 +21,18 @@ return [
         'excludePaths' => ['tests/Fuzz/*'],
         // La dette de phil/dev-tools v2 : ce que ses règles relèvent et qui reste à corriger.
         'ignoreErrors' => [
+            // Sans gestionnaire d'entités, l'extension Doctrine de PHPStan ne passe pas par le mapper de types par
+            // propriété : une colonne sans type lui semble une chaîne.
+            [
+                'identifier' => 'doctrine.columnType',
+                'path' => 'tests/Unit/Fixtures/Entity/Dated.php',
+                'count' => 2,
+            ],
+            [
+                'identifier' => 'doctrine.columnType',
+                'path' => 'tests/Unit/Fixtures/Entity/Post.php',
+                'count' => 4,
+            ],
             // à corriger : API interne de EasyCorp à remplacer par une API publique.
             [
                 'identifier' => 'method.internal',

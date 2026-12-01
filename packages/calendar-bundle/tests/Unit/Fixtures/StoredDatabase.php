@@ -10,9 +10,11 @@ use Doctrine\DBAL\Types\TypeRegistry;
 use Doctrine\ORM\Configuration;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\Events;
+use Doctrine\ORM\Mapping\DefaultTypedFieldMapper;
 use Doctrine\ORM\Mapping\Driver\AttributeDriver;
 use Doctrine\ORM\Tools\SchemaTool;
 use Phil\DoctrineBehaviours\TranslationListener;
+use Phil\Recurrence\RecurrenceRule;
 use Phil\RecurrenceBundle\Infrastructure\Doctrine\RecurrenceRuleColumnType;
 
 /**
@@ -34,6 +36,8 @@ final class StoredDatabase
         $config = new Configuration();
         $config->setMetadataDriverImpl(new AttributeDriver([\dirname(__DIR__, 3).'/src/Domain/Model']));
         $config->enableNativeLazyObjects(true);
+        // The typed field mapper of phil/recurrence-bundle: the rule's column names no type.
+        $config->setTypedFieldMapper(new DefaultTypedFieldMapper([RecurrenceRule::class => RecurrenceRuleColumnType::NAME]));
         $config->setProxyDir(sys_get_temp_dir());
         $config->setProxyNamespace('Phil\CalendarBundle\Tests\Proxies');
 

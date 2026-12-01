@@ -5,9 +5,12 @@
 ```php
 use Phil\MediaBundle\Domain\ValueObject\MediaId;
 
-#[ORM\Column(type: 'phil_media', nullable: true)]
+#[ORM\Column(nullable: true)]
 private ?MediaId $cover = null;
 ```
+
+The column names no type: the bundle maps a property typed `MediaId` to `phil_media`, after the typed field mapper of
+the application, and a column that names its `type` keeps it.
 
 With DoctrineBundle, the bundle registers the column type `phil_media`, `MediaType`: a fixed 36-character column that
 holds a medium's identifier, read back as a `MediaId`. A `Media` is accepted when written. Reading a `MediaId` loads

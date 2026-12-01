@@ -7,12 +7,14 @@ namespace Phil\ContentWarningsBundle;
 use Doctrine\DBAL\Types\Type;
 use Override;
 use Phil\ContentWarnings\Catalogue;
+use Phil\ContentWarnings\ContentWarnings;
 use Phil\ContentWarnings\Display;
 use Phil\ContentWarningsBundle\Application\CatalogueFactory;
 use Phil\ContentWarningsBundle\Application\CatalogueLabels;
 use Phil\ContentWarningsBundle\Application\Contract\WarningPreferencesStore;
 use Phil\ContentWarningsBundle\Application\WarningScreen;
 use Phil\ContentWarningsBundle\Infrastructure\Doctrine\ContentWarningsColumnType;
+use Phil\ContentWarningsBundle\Infrastructure\Doctrine\TypedColumnsPass;
 use Phil\ContentWarningsBundle\Infrastructure\Form\ContentWarningsType;
 use Phil\ContentWarningsBundle\Infrastructure\Form\WarningPreferencesType;
 use Phil\ContentWarningsBundle\Infrastructure\Memory\InMemoryWarningPreferences;
@@ -78,6 +80,14 @@ final class PhilContentWarningsBundle extends AbstractBundle
                     ->defaultNull()
                 ->end()
             ->end();
+    }
+
+    #[Override]
+    public function build(ContainerBuilder $container): void
+    {
+        // A column typed ContentWarnings names no type. The pass takes the name of the type, not its class, which needs
+        // Doctrine DBAL.
+        $container->addCompilerPass(new TypedColumnsPass([ContentWarnings::class => 'phil_content_warnings']));
     }
 
     #[Override]

@@ -20,6 +20,7 @@ use Phil\MediaBundle\Application\MediaStorage;
 use Phil\MediaBundle\Application\Transform\Transformer;
 use Phil\MediaBundle\Application\Transform\Transformers;
 use Phil\MediaBundle\Application\UrlSigner;
+use Phil\MediaBundle\Domain\ValueObject\MediaId;
 use Phil\MediaBundle\Infrastructure\Admin\ExplorerAccess;
 use Phil\MediaBundle\Infrastructure\Admin\MediaAdminController;
 use Phil\MediaBundle\Infrastructure\Console\PlaceholdersCommand;
@@ -29,6 +30,7 @@ use Phil\MediaBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\MediaBundle\Infrastructure\Doctrine\DoctrineMediaReferences;
 use Phil\MediaBundle\Infrastructure\Doctrine\DoctrineMediaRepository;
 use Phil\MediaBundle\Infrastructure\Doctrine\MediaType;
+use Phil\MediaBundle\Infrastructure\Doctrine\TypedColumnsPass;
 use Phil\MediaBundle\Infrastructure\EasyAdmin\MediaFieldConfigurator;
 use Phil\MediaBundle\Infrastructure\Form\MediaPickerType;
 use Phil\MediaBundle\Infrastructure\Http\MediaController;
@@ -421,6 +423,10 @@ final class PhilMediaBundle extends AbstractBundle
     #[Override]
     public function build(ContainerBuilder $container): void
     {
+        // A column typed MediaId names no type. The pass takes the name of the type, not its class, which needs
+        // Doctrine DBAL.
+        $container->addCompilerPass(new TypedColumnsPass([MediaId::class => 'phil_media']));
+
         $container->addCompilerPass(new CsrfProtectionPass(ExplorerAccess::class, ExplorerAccess::TOKEN_ID));
     }
 }

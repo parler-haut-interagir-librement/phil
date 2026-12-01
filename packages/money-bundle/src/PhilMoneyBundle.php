@@ -8,10 +8,12 @@ use Doctrine\Bundle\DoctrineBundle\DependencyInjection\Compiler\DoctrineOrmMappi
 use Doctrine\DBAL\Types\Type;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
+use Phil\Money\Currency;
 use Phil\Money\Money;
 use Phil\MoneyBundle\Application\AcceptedCurrencies;
 use Phil\MoneyBundle\Infrastructure\Doctrine\CurrencyType;
 use Phil\MoneyBundle\Infrastructure\Doctrine\MoneyMappingDriver;
+use Phil\MoneyBundle\Infrastructure\Doctrine\TypedColumnsPass;
 use Phil\MoneyBundle\Infrastructure\Form\MoneyType;
 use Phil\MoneyBundle\Infrastructure\Twig\MoneyExtension;
 use Phil\MoneyBundle\Infrastructure\Validator\AcceptedCurrencyValidator;
@@ -115,6 +117,10 @@ final class PhilMoneyBundle extends AbstractBundle
     #[Override]
     public function build(ContainerBuilder $container): void
     {
+        // A column typed Currency names no type. The pass takes the name of the type, not its class, which needs
+        // Doctrine DBAL.
+        $container->addCompilerPass(new TypedColumnsPass([Currency::class => 'phil_currency']));
+
         if (class_exists(DoctrineOrmMappingsPass::class)) {
             $container->addCompilerPass(new DoctrineOrmMappingsPass(
                 new Definition(MoneyMappingDriver::class),

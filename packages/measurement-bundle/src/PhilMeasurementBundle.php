@@ -11,8 +11,10 @@ use Phil\Measurement\ChannelConversions;
 use Phil\Measurement\Cldr\UnitFormatter;
 use Phil\Measurement\Cldr\UnitPreferences;
 use Phil\Measurement\Exception\MeasurementException;
+use Phil\Measurement\Measurement;
 use Phil\Measurement\UnitRegistry;
 use Phil\MeasurementBundle\Infrastructure\Doctrine\MeasurementType as MeasurementColumnType;
+use Phil\MeasurementBundle\Infrastructure\Doctrine\TypedColumnsPass;
 use Phil\MeasurementBundle\Infrastructure\Form\MeasurementType;
 use Phil\MeasurementBundle\Infrastructure\Twig\MeasurementExtension;
 use Phil\MeasurementBundle\Infrastructure\Validator\MeasurementRangeValidator;
@@ -104,6 +106,14 @@ final class PhilMeasurementBundle extends AbstractBundle
             ->scalarNode('ucum')->info('The UCUM code exchanged with other systems, when it differs from the code.')->defaultNull()->end()
             ->scalarNode('cldr')->info('The CLDR key of the unit, for its patterns and preferences, such as "mass-grain".')->defaultNull()->end()
             ->scalarNode('difference')->info('The unit of differences of a unit of an affine family.')->defaultNull()->end();
+    }
+
+    #[Override]
+    public function build(ContainerBuilder $container): void
+    {
+        // A column typed Measurement names no type. The name of the type, rather than its class, which needs Doctrine
+        // DBAL; the bundle registers the type when the kernel boots, unless its configuration turns it off.
+        $container->addCompilerPass(new TypedColumnsPass([Measurement::class => 'phil_measurement'], 'phil_measurement.doctrine_type'));
     }
 
     /**

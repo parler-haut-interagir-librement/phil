@@ -6,6 +6,16 @@ All notable changes to `phil/phone-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- A property typed `PhoneNumber` maps to `phil_phone`, so that its `#[ORM\Column]` names no type: the bundle adds its
+  class to the shared typed field mapper `phil.doctrine.typed_field_mapper`, chained after the application's, once the
+  type is registered. A column that names its `type` keeps it.
+
 ## 0.1.2-alpha - 2026-11-25
 
 ### Changed

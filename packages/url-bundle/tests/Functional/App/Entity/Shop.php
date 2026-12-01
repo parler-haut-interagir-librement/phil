@@ -18,7 +18,7 @@ class Shop
     public ?int $id = null;
 
     public function __construct(
-        #[ORM\Column(type: 'phil_url')]
+        #[ORM\Column]
         public Url $website,
         #[UrlOfType([KnownUrlType::Facebook, KnownUrlType::Instagram])]
         public ?string $social = null,

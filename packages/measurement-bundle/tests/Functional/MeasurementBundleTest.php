@@ -10,6 +10,7 @@ use Locale;
 use Override;
 use Phil\Measurement\Measurement;
 use Phil\Measurement\UnitRegistry;
+use Phil\MeasurementBundle\Infrastructure\Doctrine\MeasurementType as MeasurementColumnType;
 use Phil\MeasurementBundle\Infrastructure\Form\MeasurementType;
 use Phil\MeasurementBundle\Infrastructure\Validator\Attribute\MeasurementRange;
 use Phil\MeasurementBundle\Infrastructure\Validator\Attribute\MeasurementUnit;
@@ -117,6 +118,17 @@ final class MeasurementBundleTest extends KernelTestCase
         self::assertSame('1', $parcels[0]->weight->convertTo($this->registry()->unit('[lb_av]'))->toDecimal(6));
         self::assertNull($parcels[1]->length);
         self::assertStringContainsString('VARCHAR(40)', implode(' ', new SchemaTool($manager)->getCreateSchemaSql($manager->getMetadataFactory()->getAllMetadata())));
+    }
+
+    /**
+     * The column names no type: the typed field mapper of the bundle gives it MeasurementColumnType::NAME.
+     */
+    public function testAColumnWithoutTypeMapsToTheTypeOfItsClass(): void
+    {
+        $entityManager = self::getContainer()->get('doctrine.orm.entity_manager');
+        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
+
+        self::assertSame(MeasurementColumnType::NAME, $entityManager->getClassMetadata(Parcel::class)->getTypeOfField('weight'));
     }
 
     private function registry(): UnitRegistry

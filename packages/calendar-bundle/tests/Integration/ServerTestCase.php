@@ -11,6 +11,7 @@ use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Tools\DsnParser;
 use Doctrine\DBAL\Types\TypeRegistry;
 use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\Mapping\DefaultTypedFieldMapper;
 use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
@@ -29,6 +30,7 @@ use Phil\CalendarBundle\Infrastructure\Doctrine\DoctrineAttendanceRepository;
 use Phil\CalendarBundle\Infrastructure\Doctrine\DoctrineCalendarChoiceRepository;
 use Phil\CalendarBundle\Infrastructure\Doctrine\DoctrineEventRepository;
 use Phil\CalendarBundle\Infrastructure\Doctrine\DoctrinePersonalFeedTokenRepository;
+use Phil\Recurrence\RecurrenceRule;
 use Phil\RecurrenceBundle\Infrastructure\Doctrine\RecurrenceRuleColumnType;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
@@ -66,6 +68,8 @@ abstract class ServerTestCase extends TestCase
 
         $configuration = ORMSetup::createAttributeMetadataConfig([\dirname(__DIR__, 2).'/src/Domain/Model'], true);
         $configuration->enableNativeLazyObjects(true);
+        // The typed field mapper of phil/recurrence-bundle: the rule's column names no type.
+        $configuration->setTypedFieldMapper(new DefaultTypedFieldMapper([RecurrenceRule::class => RecurrenceRuleColumnType::NAME]));
 
         $parameters = new DsnParser(['mysql' => 'pdo_mysql', 'postgresql' => 'pdo_pgsql', 'postgres' => 'pdo_pgsql'])->parse($url);
         $this->entityManager = new EntityManager(DriverManager::getConnection($parameters), $configuration);

@@ -6,6 +6,8 @@ namespace Phil\UrlBundle;
 
 use Doctrine\DBAL\Types\Type;
 use Override;
+use Phil\Url\Url;
+use Phil\UrlBundle\Infrastructure\Doctrine\TypedColumnsPass;
 use Phil\UrlBundle\Infrastructure\Doctrine\UrlColumnType;
 use Phil\UrlBundle\Infrastructure\Form\TypedUrlType;
 use Phil\UrlBundle\Infrastructure\Twig\UrlExtension;
@@ -69,6 +71,14 @@ final class PhilUrlBundle extends AbstractBundle
         }
 
         UrlColumnType::allowLocalhost(false);
+    }
+
+    #[Override]
+    public function build(ContainerBuilder $container): void
+    {
+        // A column typed Url names no type. The pass takes the name of the type, not its class, which needs
+        // Doctrine DBAL.
+        $container->addCompilerPass(new TypedColumnsPass([Url::class => 'phil_url']));
     }
 
     #[Override]

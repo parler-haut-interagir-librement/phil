@@ -22,7 +22,7 @@ class Product
     public function __construct(
         #[ORM\Embedded(class: Money::class)]
         public Money $price,
-        #[ORM\Column(type: 'phil_currency', nullable: true)]
+        #[ORM\Column(nullable: true)]
         public ?Currency $supplierCurrency = null,
     ) {
     }

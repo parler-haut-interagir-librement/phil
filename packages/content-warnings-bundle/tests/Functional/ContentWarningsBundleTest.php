@@ -14,6 +14,7 @@ use Phil\ContentWarnings\Display;
 use Phil\ContentWarnings\Severity;
 use Phil\ContentWarnings\WarningPreferences;
 use Phil\ContentWarningsBundle\Application\Contract\WarningPreferencesStore;
+use Phil\ContentWarningsBundle\Infrastructure\Doctrine\ContentWarningsColumnType;
 use Phil\ContentWarningsBundle\Infrastructure\Form\ContentWarningsType;
 use Phil\ContentWarningsBundle\Infrastructure\Form\WarningPreferencesType;
 use Phil\ContentWarningsBundle\PhilContentWarningsBundle;
@@ -151,6 +152,17 @@ final class ContentWarningsBundleTest extends KernelTestCase
         self::assertInstanceOf(Environment::class, $twig);
 
         return $twig->createTemplate($template)->render($context);
+    }
+
+    /**
+     * The column names no type: the typed field mapper of the bundle gives it ContentWarningsColumnType::NAME.
+     */
+    public function testAColumnWithoutTypeMapsToTheTypeOfItsClass(): void
+    {
+        $entityManager = self::getContainer()->get('doctrine.orm.entity_manager');
+        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
+
+        self::assertSame(ContentWarningsColumnType::NAME, $entityManager->getClassMetadata(Book::class)->getTypeOfField('warnings'));
     }
 
     private function service(string $id): object

@@ -7,6 +7,9 @@
 public ?Address $address = null;
 ```
 
+The column names no type: the bundle maps a property typed `Address` to `phil_address`, after the typed field mapper of
+the application, and a column that names its `type` keeps it.
+
 An `Address` is complete and right for its country; each violation is on its field's path, `address.postalCode`.
 `null` is valid.
 
@@ -22,7 +25,7 @@ An `Address` is complete and right for its country; each violation is on its fie
 With DoctrineBundle, the column type `phil_address`: an `Address` in one JSON column, as `AddressArray` writes it.
 
 ```php
-#[ORM\Column(type: 'phil_address', nullable: true)]
+#[ORM\Column(nullable: true)]
 private ?Address $address = null;
 ```
 
