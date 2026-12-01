@@ -2,7 +2,7 @@
  # The pagination: links to the same table on another page, which the component follows in place when it can.
  #}
 <nav class="phil-data-table__pagination" aria-label="{{ 'table.pagination.label'|trans({'%table%': view.caption}, domain) }}">
-    <p class="phil-data-table__range">{{ 'table.pagination.range'|trans({'%first%': pagination.first, '%last%': pagination.last, '%count%': view.total}, domain) }}</p>
+    <p class="phil-data-table__range">{{ 'table.pagination.range'|trans({first: pagination.first, last: pagination.last, count: view.total}, domain) }}</p>
     {%- if pagination.lastPage > 1 %}
     <ul class="phil-data-table__pages">
         {%- if pagination.previousHref is not null %}

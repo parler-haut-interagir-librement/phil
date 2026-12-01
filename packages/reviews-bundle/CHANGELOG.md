@@ -15,12 +15,19 @@ The next version is 0.1.1-alpha.
 - Requires `symfony/serializer`, `symfony/property-access` and `symfony/property-info` 8.2: the pages read their query
   string with `#[MapQueryString]`, and need the Serializer of FrameworkBundle, on whenever `symfony/serializer` is
   installed.
+- Suggests `ext-intl`, with which the translator formats the ICU messages of the labels that follow a count.
 
 ### Fixed
 
 - The page of a subject's reviews reads `?order=` and `?page=` into `ReviewsQuery` with `#[MapQueryString]` and
   `skip_invalid_attributes`: an order or a page of the wrong type (`?page=abc`, `?order[]=lowest`) reads as its default
   instead of answering 400, a page below 1 as the first, and a page past the last still shows the last.
+- The labels that follow a count (`page.reviews`, `summary.average`, `summary.too_few`, `summary.criterion`,
+  `summary.times`, `form.superlatives`) are ICU messages of the catalogue `phil_reviews+intl-icu`, given `{count}`: a
+  count of 0 no longer makes the translator throw an `InvalidArgumentException`, which answered 500, and French puts 0
+  and a fraction in the singular, as its plural rules ask. A number is printed in the format of the locale (`1,000,000`,
+  `1 000 000`). An application that overrides one of these keys moves it to its own `phil_reviews+intl-icu` catalogue,
+  in ICU MessageFormat.
 
 ## 0.1.0-alpha - 2026-11-24
 

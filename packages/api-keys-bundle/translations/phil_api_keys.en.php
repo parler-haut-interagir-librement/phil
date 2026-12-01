@@ -26,6 +26,5 @@ return [
     'api_keys.form.name' => 'Name',
     'api_keys.form.scopes' => 'Scopes',
     'api_keys.form.lifetime' => 'Expires in',
-    'api_keys.form.days' => '{1} 1 day|]1,Inf[ %count% days',
     'api_keys.form.submit' => 'Create the token',
 ];

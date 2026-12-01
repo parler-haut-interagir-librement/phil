@@ -46,7 +46,6 @@ return [
     'preferences.paused' => 'Vos messages sont en pause jusqu’au %date%.',
     'preferences.resume' => 'Les recevoir de nouveau',
     'preferences.pause' => 'Mettre vos messages en pause pour',
-    'preferences.weeks' => '{1} une semaine|]1,Inf[ %count% semaines',
     'preferences.pause.button' => 'Mettre en pause',
     'preferences.leave' => 'Me désabonner de tout',
     'editor.toolbar' => 'Mise en forme',

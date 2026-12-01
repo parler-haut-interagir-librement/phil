@@ -20,6 +20,11 @@ The next version is 0.3.2-alpha.
   `skip_invalid_attributes`: a value that is not a whole number (`?page=abc`, `?page[]=2`) shows the first page instead
   of answering 400, a page below 1 the first, and a page above 100 000 the 100 000th, so that the offset of the query
   stays bounded. A page past the last still shows the last.
+- The labels that follow a count (`course.validity`, `course.certificates`) are ICU messages of the catalogue
+  `phil_certificates+intl-icu`, given `{count}`: a count of 0 no longer makes the translator throw an
+  `InvalidArgumentException`, which answered 500, and French puts 0 and a fraction in the singular, as its plural rules
+  ask. A number is printed in the format of the locale (`1,000,000`, `1 000 000`). An application that overrides one of
+  these keys moves it to its own `phil_certificates+intl-icu` catalogue, in ICU MessageFormat.
 
 ## 0.3.1-alpha - 2026-11-25
 

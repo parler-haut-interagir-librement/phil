@@ -41,6 +41,7 @@
         "symfony/service-contracts": "^3.8"
     },
     "require-dev": {
+        "ext-intl": "*",
         "doctrine/doctrine-bundle": "^3.4",
         "phil/api-contract": "^0.1@dev",
         "phil/api-contract-bundle": "^0.3@dev",
@@ -74,6 +75,7 @@
         "twig/twig": "^3.31.1"
     },
     "suggest": {
+        "ext-intl": "For the labels that follow a count, ICU messages that the translator formats with it",
         "phil/api-contract-bundle": "To answer authentication failures with RFC 9457 problem details",
         "phil/ip-anonymizer": "To keep an anonymized form of the address a token was last used from",
         "phil/rate-limit-bundle": "For rate limits counted by token, with RateLimit headers",

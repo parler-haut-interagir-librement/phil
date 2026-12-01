@@ -19,7 +19,7 @@
 {%- set kit = {Progress: phil_poll_kit('Progress')} -%}
 <section class="phil-poll-results" aria-labelledby="{{ id }}-title" data-controller="{{ c }}" data-{{ c }}-poll-value="{{ results.poll }}" data-{{ c }}-revealed-value="{{ results.revealed ? 'true' : 'false' }}" data-{{ c }}-winners-value="{{ results.winners|json_encode }}">
     <h2 id="{{ id }}-title">{{ results.question }}</h2>
-    <p class="phil-poll-results__ballots">{{ 'results.ballots'|trans({'%count%': results.ballots}, domain) }}{% if results.abstentions > 0 %} {{ 'results.abstentions'|trans({'%count%': results.abstentions}, domain) }}{% endif %}</p>
+    <p class="phil-poll-results__ballots">{{ 'results.ballots'|trans({count: results.ballots}, domain) }}{% if results.abstentions > 0 %} {{ 'results.abstentions'|trans({count: results.abstentions}, domain) }}{% endif %}</p>
     {%- block lines %}
     <ol class="phil-poll-results__lines">
         {%- for line in results.lines %}
@@ -36,7 +36,7 @@
     {%- set decimal = 'number.decimal'|trans({}, domain) -%}
     {%- set thousands = 'number.thousands'|trans({}, domain) -%}
     {%- if results.rating is not null and results.rating.mean is not null %}
-    <p class="phil-poll-results__mean">{{ 'results.mean'|trans({'%mean%': results.rating.mean|number_format(2, decimal, thousands), '%count%': results.rating.marked}, domain) }}</p>
+    <p class="phil-poll-results__mean">{{ 'results.mean'|trans({mean: results.rating.mean|number_format(2, decimal, thousands), count: results.rating.marked}, domain) }}</p>
     {%- endif %}
     {%- if results.netPromoter is not null and results.netPromoter.score is not null %}
     <dl class="phil-poll-results__nps">

@@ -43,6 +43,7 @@
         "twig/twig": "^3.31.1"
     },
     "require-dev": {
+        "ext-intl": "*",
         "doctrine/doctrine-bundle": "^3.3",
         "doctrine/orm": "^3.7",
         "phil/privacy-bundle": "^0.4@dev",
@@ -66,6 +67,7 @@
         "twig/extra-bundle": "^3.24"
     },
     "suggest": {
+        "ext-intl": "For the labels that follow a count, ICU messages that the translator formats with it",
         "doctrine/orm": "To add the tables to the schema the ORM generates, for doctrine:migrations:diff",
         "phil/privacy-bundle": "For the responses that name a person, and their participations, in the export and the erasure of their data",
         "symfony/console": "For phil:survey:export, phil:survey:import and phil:survey:import-questions",

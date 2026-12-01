@@ -77,4 +77,6 @@
 
 ## Translations
 
-The domain `phil_shifts`, in `translations/phil_shifts.en.php` and `translations/phil_shifts.fr.php`.
+The domain `phil_shifts`, in `translations/phil_shifts.en.php` and `translations/phil_shifts.fr.php`; the texts that
+follow a count in `translations/phil_shifts+intl-icu.en.php` and `translations/phil_shifts+intl-icu.fr.php`, in ICU
+MessageFormat.

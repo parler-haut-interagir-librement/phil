@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 return [
     'data_table.preferences.label' => 'Columns and page sizes of the tables',
-    'table.results' => '{0}No results.|{1}1 result.|]1,Inf[%count% results.',
     'table.empty' => 'Nothing to show.',
     'table.yes' => 'Yes',
     'table.no' => 'No',
@@ -21,7 +20,6 @@ return [
     'table.select.all' => 'Select every row of this page',
     'table.select.row' => 'Select %row%',
     'table.select.actions' => 'Actions on the selection',
-    'table.confirm.question' => '{1}%action%: go ahead with this row?|]1,Inf[%action%: go ahead with these %count% rows?',
     'table.action.done' => 'Done.',
     'table.export.csv' => 'Export as CSV',
     'table.export.xlsx' => 'Export as XLSX',
@@ -34,7 +32,6 @@ return [
     'table.edit.invalid' => 'This value cannot be read.',
     'table.edit.conflict' => 'This row changed while it was being edited. Its current value is shown again.',
     'table.pagination.label' => 'Pagination of %table%',
-    'table.pagination.range' => '{0}No rows|]0,Inf[Rows %first% to %last% of %count%',
     'table.pagination.previous' => 'Previous',
     'table.pagination.next' => 'Next',
     'table.pagination.page' => 'Page %page%',

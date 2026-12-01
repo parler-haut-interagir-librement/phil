@@ -38,6 +38,7 @@
         "symfony/uid": "^8.2"
     },
     "require-dev": {
+        "ext-intl": "*",
         "ext-pdo": "*",
         "doctrine/doctrine-bundle": "^3.3",
         "doctrine/orm": "^3.7",
@@ -66,6 +67,7 @@
         "twig/twig": "^3.31.1"
     },
     "suggest": {
+        "ext-intl": "For the labels that follow a count, ICU messages that the translator formats with it",
         "doctrine/orm": "For the tables added to the schema the ORM generates",
         "phil/moderation-bundle": "To report reviews in the one queue of the moderation, and withdraw them under the published criteria",
         "phil/privacy-bundle": "For the reviews, votes and responses in the export and the erasure of a member's data",

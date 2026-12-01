@@ -122,7 +122,7 @@ final class TokenPageTest extends TestCase
         self::assertFalse($view['scopes']->vars['required']);
         $lifetimes = $this->choices($view['lifetime']);
         self::assertSame(['7', '30', '90'], array_map(static fn (ChoiceView $choice): string => $choice->value, $lifetimes));
-        self::assertEquals(new TranslatableMessage('api_keys.form.days', ['%count%' => 7], 'phil_api_keys'), $lifetimes[0]->label);
+        self::assertEquals(new TranslatableMessage('api_keys.form.days', ['count' => 7], 'phil_api_keys'), $lifetimes[0]->label);
         self::assertSame(['maxlength' => 100, 'autocomplete' => 'off'], $view['name']->vars['attr']);
         self::assertSame('api_keys.form.name', $view['name']->vars['label']);
         self::assertSame('api_keys.form.scopes', $view['scopes']->vars['label']);

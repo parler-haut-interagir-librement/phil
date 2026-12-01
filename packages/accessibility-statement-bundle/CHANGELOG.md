@@ -4,6 +4,23 @@ All notable changes to `phil/accessibility-statement-bundle` will be documented 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Changed
+
+- Suggests `ext-intl`, with which the translator formats the ICU messages of the labels that follow a count.
+
+### Fixed
+
+- The labels that follow a count (`content.occurrences`, `feedback.response_days`, `preparation.pages`) are ICU messages
+  of the catalogue `phil_accessibility_statement+intl-icu`, given `{count}`: a count of 0 no longer makes the translator
+  throw an `InvalidArgumentException`, which answered 500, and French puts 0 and a fraction in the singular, as its
+  plural rules ask. A number is printed in the format of the locale (`1,000,000`, `1 000 000`). An application that
+  overrides one of these keys moves it to its own `phil_accessibility_statement+intl-icu` catalogue, in ICU
+  MessageFormat.
+
 ## 0.1.1-alpha - 2026-11-25
 
 ### Changed

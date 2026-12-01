@@ -13,8 +13,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 /**
  * Writes a notification out when it is shown or sent: its type's title and body, translated in the `phil_notifications`
  * domain with `%actor%` — the actor's name —, `%subject%` — the subject's label —, `%count%` — how many it stands for
- * — and each data entry by its key, `%event%`; and the subject's URL. What it says is looked up from its references at
- * that moment, never stored: a renamed subject or actor shows under its new name.
+ * — and each data entry by its key, `%event%`; and the subject's URL. A message of the ICU catalogue
+ * `phil_notifications+intl-icu` reads the same values without the percent signs, `{actor}` or `{count}`. What it says is
+ * looked up from its references at that moment, never stored: a renamed subject or actor shows under its new name.
  */
 final readonly class NotificationRenderer
 {

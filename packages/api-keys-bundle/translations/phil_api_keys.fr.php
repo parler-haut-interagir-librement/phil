@@ -26,6 +26,5 @@ return [
     'api_keys.form.name' => 'Nom',
     'api_keys.form.scopes' => 'Portées',
     'api_keys.form.lifetime' => 'Expire dans',
-    'api_keys.form.days' => '{1} 1 jour|]1,Inf[ %count% jours',
     'api_keys.form.submit' => 'Créer le jeton',
 ];

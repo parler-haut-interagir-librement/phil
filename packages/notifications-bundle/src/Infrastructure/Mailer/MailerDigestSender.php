@@ -71,7 +71,7 @@ final readonly class MailerDigestSender implements DigestSender
         $unsubscribe = $this->links?->unsubscribe($recipient);
         $email = new TemplatedEmail()
             ->to($contact->getEmail())
-            ->subject($this->translator->trans('digest.subject.'.$frequency->value, ['%count%' => \count($notifications)], NotificationType::DOMAIN, $locale))
+            ->subject($this->translator->trans('digest.subject.'.$frequency->value, ['count' => \count($notifications)], NotificationType::DOMAIN, $locale))
             ->htmlTemplate($this->template)
             ->textTemplate($this->textTemplate)
             ->locale($locale)

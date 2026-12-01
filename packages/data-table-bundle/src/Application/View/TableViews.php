@@ -227,7 +227,7 @@ final readonly class TableViews
             $action->name,
             $label,
             null === $action->confirmation
-                ? $this->translator->trans('table.confirm.question', ['%count%' => \count($ids), '%action%' => $label], TableOperations::DOMAIN)
+                ? $this->translator->trans('table.confirm.question', ['count' => \count($ids), 'action' => $label], TableOperations::DOMAIN)
                 : $this->translator->trans($action->confirmation, ['%count%' => \count($ids)], $domain),
             $ids,
             $action->destructive,

@@ -47,7 +47,7 @@
                                                 <p>{{ nonConformity.description|phil_accessibility_text }}</p>
                                             {% endif %}
                                             {% if nonConformity.occurrences > 0 %}
-                                                <p>{{ 'content.occurrences'|trans({'%count%': nonConformity.occurrences}, domain) }}</p>
+                                                <p>{{ 'content.occurrences'|trans({count: nonConformity.occurrences}, domain) }}</p>
                                             {% endif %}
                                             {% if nonConformity.alternative is not null %}
                                                 <p>{{ 'content.alternative'|trans({'%alternative%': nonConformity.alternative|phil_accessibility_text}, domain) }}</p>
@@ -103,7 +103,7 @@
                 {% endif %}
             </ul>
             {% if feedback.responseDays is not null %}
-                <p>{{ 'feedback.response_days'|trans({'%count%': feedback.responseDays}, domain) }}</p>
+                <p>{{ 'feedback.response_days'|trans({count: feedback.responseDays}, domain) }}</p>
             {% endif %}
         </section>
 
@@ -131,7 +131,7 @@
             {% if statement.evaluation is not null %}
                 <p>
                     {{ ('preparation.method.' ~ statement.evaluation.method.value)|trans({'%date%': statement.evaluation.evaluatedAt|date('Y-m-d')}, domain) }}
-                    {% if statement.evaluation.pages > 0 %}{{ 'preparation.pages'|trans({'%count%': statement.evaluation.pages}, domain) }}{% endif %}
+                    {% if statement.evaluation.pages > 0 %}{{ 'preparation.pages'|trans({count: statement.evaluation.pages}, domain) }}{% endif %}
                 </p>
                 {% if statement.evaluation.reportUrl is not null %}
                     <p><a href="{{ statement.evaluation.reportUrl }}">{{ 'preparation.report'|trans({}, domain) }}</a></p>

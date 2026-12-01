@@ -25,7 +25,7 @@
     </p>
     {%- if type.superlatives is not empty and type.maxSuperlatives > 0 %}
     <fieldset class="phil-reviews__choose-superlatives">
-        <legend>{{ 'form.superlatives'|trans({'%count%': type.maxSuperlatives}, 'phil_reviews') }}</legend>
+        <legend>{{ 'form.superlatives'|trans({count: type.maxSuperlatives}, 'phil_reviews') }}</legend>
         {%- for label in type.superlatives %}
         <label>{{ component(phil_reviews_kit('Checkbox'), {name: 'superlatives[]', value: label, checked: label in chosen}) }} {{ ('superlatives.' ~ label)|trans({}, 'phil_reviews') }}</label>
         {%- endfor %}

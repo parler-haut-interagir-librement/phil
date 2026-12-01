@@ -4,6 +4,18 @@ All notable changes to `phil/data-table-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.3-alpha.
+
+### Fixed
+
+- The labels that follow a count (`table.results`, `table.confirm.question`, `table.pagination.range`) are ICU messages
+  of the catalogue `phil_data_table+intl-icu`, given `{count}`: a count of 0 no longer makes the translator throw an
+  `InvalidArgumentException`, which answered 500, and French puts 0 and a fraction in the singular, as its plural rules
+  ask. A number is printed in the format of the locale (`1,000,000`, `1 000 000`). An application that overrides one of
+  these keys moves it to its own `phil_data_table+intl-icu` catalogue, in ICU MessageFormat.
+
 ## 0.1.2-alpha - 2026-11-25
 
 ### Added

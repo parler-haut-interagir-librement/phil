@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 return [
     'inbox.title' => 'Messages',
-    'inbox.unread' => '{0} No unread conversation|{1} One unread conversation|]1,Inf[ %count% unread conversations',
     'inbox.empty' => 'No conversation yet.',
     'inbox.untitled' => 'Conversation',
-    'inbox.new' => '{1} One new|]1,Inf[ %count% new',
     'inbox.older' => 'Older conversations',
     'thread.older' => 'Older messages',
     'thread.erased' => 'This message was erased.',

@@ -36,6 +36,7 @@
         "twig/twig": "^3.31.1"
     },
     "require-dev": {
+        "ext-intl": "*",
         "doctrine/dbal": "^4.6",
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/orm": "^3.8",
@@ -60,6 +61,7 @@
         "twig/html-extra": "^3.31.1"
     },
     "suggest": {
+        "ext-intl": "For the labels that follow a count, ICU messages that the translator formats with it",
         "doctrine/orm": "For the \"doctrine\" source, the versions kept in a table",
         "phil/contact-form-bundle": "For a contact form to name as the page that takes feedback",
         "phil/forms-bundle": "For a form of its own that takes feedback, linked from the page",

@@ -14,7 +14,7 @@
             <span class="phil-notifications-bell__count" data-phil--notifications-bundle--notifications-target="count"
                   {% if this.unread == 0 %}hidden{% endif %}>{{ this.unread }}</span>
             <span class="phil-notifications-visually-hidden" data-phil--notifications-bundle--notifications-target="countLabel">
-                {{- 'centre.unread'|trans({'%count%': this.unread}, 'phil_notifications') -}}
+                {{- 'centre.unread'|trans({count: this.unread}, 'phil_notifications') -}}
             </span>
         </button>
         <div id="{{ panel }}" class="phil-notifications-bell__panel" hidden

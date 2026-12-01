@@ -17,8 +17,9 @@ transport, makes `DigestHandler` throw a `RecoverableMessageHandlingException` w
 tries the `SendDigest` or `SendDigests` message again once the limiter allows it, and a digest already sent is not sent
 twice. The template's context is `frequency` and `notifications`, each with its
 `id`, `type`, `title`, `body`, `url` and `count`; its subject is the translation of `digest.subject.daily` or
-`digest.subject.weekly`. The text part is `@PhilNotifications/email/digest.txt.twig`, which writes the address of each
-notification after its title. An application that sends otherwise implements `DigestSender`.
+`digest.subject.weekly`, in the catalogue `phil_notifications+intl-icu`, where `{count}` is the number of notifications.
+The text part is `@PhilNotifications/email/digest.txt.twig`, which writes the address of each notification after its
+title. An application that sends otherwise implements `DigestSender`.
 
 ## The links of a digest
 

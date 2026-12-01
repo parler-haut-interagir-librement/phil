@@ -46,3 +46,4 @@ review from `Reviews::get()`. A Messenger message built from an event carries th
 | Limit the forms | Declare limiters in `phil/rate-limit-bundle` and name them under `rate_limit`. |
 | Change a page | Override the template under `templates/bundles/PhilReviewsBundle/`. |
 | Change a label | Translate the key in the domain `phil_reviews`. |
+| Change a label that follows a count | Translate the key in the catalogue `phil_reviews+intl-icu`, in ICU MessageFormat, where `{count}` chooses the plural form: `page.reviews`, `summary.average`, `summary.too_few`, `summary.criterion`, `summary.times`, `form.superlatives`. |

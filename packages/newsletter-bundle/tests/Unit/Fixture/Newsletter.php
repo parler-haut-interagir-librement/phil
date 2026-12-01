@@ -127,6 +127,7 @@ final class Newsletter
 
         foreach (['en', 'fr'] as $locale) {
             $translator->addResource('php', \dirname(__DIR__, 3).'/translations/phil_newsletter.'.$locale.'.php', $locale, 'phil_newsletter');
+            $translator->addResource('php', \dirname(__DIR__, 3).'/translations/phil_newsletter+intl-icu.'.$locale.'.php', $locale, 'phil_newsletter+intl-icu');
         }
 
         $loader = new FilesystemLoader();

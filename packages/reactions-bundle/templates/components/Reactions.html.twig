@@ -80,7 +80,7 @@
         <summary>{{ 'reactions.names.title'|trans({}, domain) }}</summary>
         <ul>
             {%- for line in panel.reactors %}
-            <li>{{ line.label }}{{ 'reactions.names.separator'|trans({}, domain) }}{{ (line.others > 0 ? line.names|merge(['reactions.names.others'|trans({'%count%': line.others}, domain)]) : line.names)|format_list(locale: this.locale) }}</li>
+            <li>{{ line.label }}{{ 'reactions.names.separator'|trans({}, domain) }}{{ (line.others > 0 ? line.names|merge(['reactions.names.others'|trans({count: line.others}, domain)]) : line.names)|format_list(locale: this.locale) }}</li>
             {%- endfor %}
         </ul>
     </details>

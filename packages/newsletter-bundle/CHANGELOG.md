@@ -30,6 +30,15 @@ The next version is 0.5.0-alpha.
   of `lock.factory` when that service exists. The application's own `scheduler.schedules.newsletter` passes over these
   options; the doc says how to share the pool and the lock between hosts. `NewsletterSchedule::NAME` holds the name of
   the schedule.
+- Suggests `ext-intl`, with which the translator formats the ICU messages of the labels that follow a count.
+
+### Fixed
+
+- The labels that follow a count (`preferences.weeks`) are ICU messages of the catalogue `phil_newsletter+intl-icu`,
+  given `{count}`: a count of 0 no longer makes the translator throw an `InvalidArgumentException`, which answered 500,
+  and French puts 0 and a fraction in the singular, as its plural rules ask. A number is printed in the format of the
+  locale (`1,000,000`, `1 000 000`). An application that overrides one of these keys moves it to its own
+  `phil_newsletter+intl-icu` catalogue, in ICU MessageFormat.
 
 ## 0.4.1-alpha - 2026-11-25
 

@@ -10,7 +10,7 @@
 
 {% block main %}
 <h1>{{ 'inbox.title'|trans({}, 'phil_conversation') }}</h1>
-<p class="phil-conversation__summary">{{ 'inbox.unread'|trans({'%count%': unread}, 'phil_conversation') }}</p>
+<p class="phil-conversation__summary">{{ 'inbox.unread'|trans({count: unread}, 'phil_conversation') }}</p>
 <p><a href="{{ path('phil_conversation_settings') }}">{{ 'settings.title'|trans({}, 'phil_conversation') }}</a></p>
 {%- if entries is empty %}
 <p class="phil-conversation__empty">{{ 'inbox.empty'|trans({}, 'phil_conversation') }}</p>
@@ -22,7 +22,7 @@
         <a href="{{ path('phil_conversation_thread', {id: conversation.id.value}) }}">{{ conversation.subject ?? ('inbox.untitled'|trans({}, 'phil_conversation')) }}</a>
         <time datetime="{{ conversation.lastMessageAt|date('c') }}">{{ conversation.lastMessageAt|date('Y-m-d H:i', false) }} UTC</time>
         {%- if entry.unread > 0 %}
-        {% component (phil_conversation_kit('Badge')) with {variant: 'default'} %}{% block content %}{{ 'inbox.new'|trans({'%count%': entry.unread}, 'phil_conversation') }}{% endblock %}{% endcomponent %}
+        {% component (phil_conversation_kit('Badge')) with {variant: 'default'} %}{% block content %}{{ 'inbox.new'|trans({count: entry.unread}, 'phil_conversation') }}{% endblock %}{% endcomponent %}
         {%- endif %}
         {%- if entry.participation.muted %}
         {% component (phil_conversation_kit('Badge')) with {variant: 'outline'} %}{% block content %}{{ 'thread.muted'|trans({}, 'phil_conversation') }}{% endblock %}{% endcomponent %}

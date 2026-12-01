@@ -35,6 +35,7 @@
         "symfony/uid": "^8.2"
     },
     "require-dev": {
+        "ext-intl": "*",
         "ext-pdo": "*",
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/orm": "^3.8",
@@ -63,6 +64,7 @@
         "twig/twig": "^3.31.1"
     },
     "suggest": {
+        "ext-intl": "For the labels that follow a count, ICU messages that the translator formats with it",
         "doctrine/orm": "For the tables added to the schema the ORM generates",
         "phil/notifications-bundle": "To notify the recipients of each new message",
         "phil/privacy-bundle": "For the conversations in the export and the erasure of a member's data",

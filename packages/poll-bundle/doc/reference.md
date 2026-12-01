@@ -40,4 +40,5 @@
 | `templates/ballot.html.twig` | The form of a ballot, `@PhilPoll/ballot.html.twig` |
 | `templates/results.html.twig` | The results, `@PhilPoll/results.html.twig` |
 | `translations/phil_poll.en.php`, `phil_poll.fr.php` | The words of the templates, and the separators of their numbers |
+| `translations/phil_poll+intl-icu.en.php`, `phil_poll+intl-icu.fr.php` | The words that follow a count, in ICU MessageFormat |
 | `assets/src/results_controller.js` | The Stimulus controller `phil--poll-bundle--results`, which dispatches `poll:revealed` |

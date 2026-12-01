@@ -31,7 +31,6 @@ return [
     'reason.disproportionate-burden' => 'Charge disproportionnée',
     'reason.out-of-scope' => 'Contenus hors du champ de cette déclaration',
     'criterion.title' => '%number% %title% (niveau %level%)',
-    'content.occurrences' => '{1}Relevé une fois lors de la dernière évaluation.|]1,Inf[Relevé %count% fois lors de la dernière évaluation.',
     'content.alternative' => 'En attendant : %alternative%',
     'content.fix_by' => 'À respecter d’ici le %date%.',
 
@@ -44,7 +43,6 @@ return [
     'feedback.email' => 'Courriel :',
     'feedback.phone' => 'Téléphone :',
     'feedback.postal_address' => 'Adresse postale :',
-    'feedback.response_days' => '{1}Nous répondons en un jour.|]1,Inf[Nous répondons dans un délai de %count% jours.',
 
     'enforcement.heading' => 'Voies de recours',
 
@@ -53,7 +51,6 @@ return [
     'preparation.method.self-assessment' => 'Le contenu a été évalué pour la dernière fois le %date%, par notre propre évaluation.',
     'preparation.method.third-party' => 'Le contenu a été évalué pour la dernière fois le %date%, par une partie indépendante.',
     'preparation.method.automated' => 'Le contenu a été évalué pour la dernière fois le %date%, par une vérification automatisée.',
-    'preparation.pages' => '{1}Une page a été évaluée.|]1,Inf[%count% pages ont été évaluées.',
     'preparation.report' => 'Lire le rapport d’évaluation',
 
     'versions.heading' => 'Versions de cette déclaration',

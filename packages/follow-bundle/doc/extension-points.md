@@ -47,6 +47,13 @@ own when `current_member` is null.
 | `AutoFollow` | `created()`, `replied()` |
 | `Activities` | `publish()` |
 
+## Translations
+
+The labels of the pages are in the translation domain `phil_follow`, the notification types in `phil_notifications`. The
+labels that follow a count — `followers.title`, `follow.activity.body` and `follow.activity_quiet.body` — are in the
+catalogues `phil_follow+intl-icu` and `phil_notifications+intl-icu`, in ICU MessageFormat: an application overrides them
+in its own `translations/<domain>+intl-icu.<locale>.*`, where `{count}` chooses the plural form and `#` prints it.
+
 ## Messages
 
 | Message | Handler | Carries |

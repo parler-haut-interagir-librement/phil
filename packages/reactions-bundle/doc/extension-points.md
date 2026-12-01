@@ -15,4 +15,5 @@
 | The look of a button | The recipes, the application's code once installed |
 | The page after a stopped reaction | `templates/bundles/PhilReactionsBundle/stopped.html.twig` |
 | The texts | The translation domain `phil_reactions` |
+| The labels that follow a count | The catalogue `phil_reactions+intl-icu`, in ICU MessageFormat: `reactions.count` and `reactions.names.others`, where `{count}` chooses the plural form |
 | The list of names | `format_list` of twig/intl-extra, in the translator's language; TwigExtraBundle's extension when it is registered |

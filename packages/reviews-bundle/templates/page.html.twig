@@ -19,7 +19,7 @@
 {%- endif %}
 {{ include('@PhilReviews/_summary.html.twig') }}
 <section class="phil-reviews__list" aria-labelledby="phil-reviews-list-title">
-    <h2 id="phil-reviews-list-title">{{ 'page.reviews'|trans({'%count%': summary.count}, 'phil_reviews') }}</h2>
+    <h2 id="phil-reviews-list-title">{{ 'page.reviews'|trans({count: summary.count}, 'phil_reviews') }}</h2>
     {%- if reviews is not empty %}
     <nav aria-label="{{ 'page.order'|trans({}, 'phil_reviews') }}">
         <ul class="phil-reviews__orders">

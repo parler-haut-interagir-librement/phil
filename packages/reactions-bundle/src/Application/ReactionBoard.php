@@ -193,7 +193,7 @@ final class ReactionBoard implements ResetInterface
             $definition->image,
             null === $definition->imageAlt ? null : $this->translator->trans($definition->imageAlt, [], $definition->domain),
             $shown,
-            null === $shown ? null : $this->translator->trans('reactions.count', ['%count%' => $shown], self::DOMAIN),
+            null === $shown ? null : $this->translator->trans('reactions.count', ['count' => $shown], self::DOMAIN),
             $pressed,
             $allowed,
         );

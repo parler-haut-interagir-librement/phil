@@ -74,6 +74,11 @@ statement are shown in the request's language, else its primary language, else `
 Another language is added with a file `translations/phil_accessibility_statement.<locale>.php` (or `.yaml`, `.xlf`) of
 the application, with the keys of the English file.
 
+The labels that follow a count — `content.occurrences`, `feedback.response_days`, `preparation.pages` — are in the
+catalogue `phil_accessibility_statement+intl-icu`, in ICU MessageFormat: an application overrides them in its own
+`translations/phil_accessibility_statement+intl-icu.<locale>.*`, where `{count}` chooses the plural form and `#` prints
+it.
+
 ## Wording
 
 | `wording` | For |

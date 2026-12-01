@@ -35,3 +35,9 @@ from elsewhere.
 
 The service that puts them together: `get($name, $context)` builds the menu, runs the decorators, then marks the
 current item. An unknown name throws `InvalidMenu`, which lists the menus there are.
+
+## Translations
+
+The labels of the menus are in the translation domain `phil_menu`. The labels that follow a count — `menu.count`,
+`menu.new` — are in the catalogue `phil_menu+intl-icu`, in ICU MessageFormat: an application overrides them in its own
+`translations/phil_menu+intl-icu.<locale>.*`, where `{count}` chooses the plural form and `#` prints it.

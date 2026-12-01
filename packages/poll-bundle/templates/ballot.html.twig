@@ -43,7 +43,7 @@
         {%- else -%}
             {{ 'ballot.help.ranked'|trans({'%min%': ballot.minChoices, '%max%': ballot.maxChoices}, domain) }}
         {%- endif -%}
-        {%- if ballot.seats > 1 %} {{ 'ballot.help.seats'|trans({'%count%': ballot.seats}, domain) }}{% endif -%}
+        {%- if ballot.seats > 1 %} {{ 'ballot.help.seats'|trans({count: ballot.seats}, domain) }}{% endif -%}
     {%- endset -%}
     {#- The choices are drawn here, where an embedding template replaces them, then placed in the fieldset. -#}
     {%- set fields -%}

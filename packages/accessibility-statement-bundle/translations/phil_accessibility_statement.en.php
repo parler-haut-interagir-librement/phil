@@ -35,7 +35,6 @@ return $criteria + [
     'reason.disproportionate-burden' => 'Disproportionate burden',
     'reason.out-of-scope' => 'Content outside the scope of this statement',
     'criterion.title' => '%number% %title% (level %level%)',
-    'content.occurrences' => '{1}Found once by the last evaluation.|]1,Inf[Found %count% times by the last evaluation.',
     'content.alternative' => 'Meanwhile: %alternative%',
     'content.fix_by' => 'To be met by %date%.',
 
@@ -48,7 +47,6 @@ return $criteria + [
     'feedback.email' => 'Email:',
     'feedback.phone' => 'Telephone:',
     'feedback.postal_address' => 'Postal address:',
-    'feedback.response_days' => '{1}We answer within a day.|]1,Inf[We answer within %count% days.',
 
     'enforcement.heading' => 'Enforcement procedure',
 
@@ -57,7 +55,6 @@ return $criteria + [
     'preparation.method.self-assessment' => 'The content was last evaluated on %date%, by our own assessment.',
     'preparation.method.third-party' => 'The content was last evaluated on %date%, by an independent party.',
     'preparation.method.automated' => 'The content was last evaluated on %date%, by an automated check.',
-    'preparation.pages' => '{1}One page was evaluated.|]1,Inf[%count% pages were evaluated.',
     'preparation.report' => 'Read the evaluation report',
 
     'versions.heading' => 'Versions of this statement',

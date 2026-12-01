@@ -82,6 +82,10 @@ themselves are overridden like any bundle template, under `templates/bundles/Phi
 The pages and the PDF read the translation domain `phil_certificates`. An application adds a language, or changes a
 text, in its own `translations/phil_certificates.<locale>.*` file.
 
+The labels that follow a count — `course.validity`, `course.certificates` — are in the catalogue
+`phil_certificates+intl-icu`, in ICU MessageFormat: an application overrides them in its own
+`translations/phil_certificates+intl-icu.<locale>.*`, where `{count}` chooses the plural form and `#` prints it.
+
 ## Other status lists
 
 `status_lists.others` names the application's own `StatusLists`, asked for the lists whose name is not of the layout,

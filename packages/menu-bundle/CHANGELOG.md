@@ -16,6 +16,15 @@ Development only.
   `symfony/translation-contracts` 3.8).
 - The development requirements take `twig/twig` 3.31.1 or later, which fixes the advisories of its sandbox published on
   2026-11-24.
+- Suggests `ext-intl`, with which the translator formats the ICU messages of the labels that follow a count.
+
+### Fixed
+
+- The labels that follow a count (`menu.count`, `menu.new`) are ICU messages of the catalogue `phil_menu+intl-icu`,
+  given `{count}`: a count of 0 no longer makes the translator throw an `InvalidArgumentException`, which answered 500,
+  and French puts 0 and a fraction in the singular, as its plural rules ask. A number is printed in the format of the
+  locale (`1,000,000`, `1 000 000`). An application that overrides one of these keys moves it to its own
+  `phil_menu+intl-icu` catalogue, in ICU MessageFormat.
 
 ## 0.1.1-alpha - 2026-11-11
 
