@@ -6,7 +6,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.4.2-alpha.
+The next version is 0.5.0-alpha.
 
 ### Added
 
@@ -14,6 +14,11 @@ The next version is 0.4.2-alpha.
   `remote_event.consumer` tag per route, so that each sender profile can post its events through its own provider
   account and route. One name alone stays valid, as `remote_event_consumers: <name>` or under the former key
   `remote_event_consumer`; an empty name is refused.
+- A Mailer transport past the limit of its own `rate_limiter`, the ceiling of the provider account shared by every
+  package that sends through it, is handled: `SendDeliveryHandler` sends the message again once the limiter allows it,
+  through a delayed `SendDelivery`, with no failure counted in the send run or its circuit breaker and the delivery
+  unchanged; `SendConfirmationHandler` throws a `RecoverableMessageHandlingException` whose delay is the limiter's.
+  [The provider's ceiling](doc/configuration.md#the-providers-ceiling) sets it beside the pace of each profile.
 
 ### Changed
 

@@ -104,8 +104,10 @@ schedule `newsletter` starts the scheduled campaigns every minute.
 Each `SendDelivery` checks the subscriber again: one who left the list, paused, bounced or complained since is
 skipped, and so is everyone when the campaign was cancelled. Outside the profile's send window, the message is sent
 again with a delay up to the next opening; past the profile's pace for the recipient's domain, or its daily ceiling,
-after the wait the rate limiter gives. A transport failure leaves the delivery to retry and is thrown, for Messenger's
-retries. A paused subscriber whose pause is over receives again.
+after the wait the rate limiter gives. A transport past the limit of its own rate limiter — see
+[The provider's ceiling](configuration.md#the-providers-ceiling) — sends the message again once that limiter allows
+it, with no failure counted and the delivery unchanged. A transport failure leaves the delivery to retry and is thrown,
+for Messenger's retries. A paused subscriber whose pause is over receives again.
 
 ## Send runs and the circuit breaker
 
@@ -137,7 +139,8 @@ A run is completed once every message it queued was sent or skipped; `SendRunCom
 **The circuit breaker.** After each message counted, the run is read back: once at least `circuit_breaker.minimum`
 messages were tried since it started or was last resumed, it is paused when the share of messages sent reported as spam
 passes `complaint_rate`, the share that bounced passes `bounce_rate`, or the share of attempts the transport refused
-passes `transport_failure_rate` — read in that order, in percent. `SendRunPaused` is dispatched with the
+passes `transport_failure_rate` — read in that order, in percent; a transport past the limit of its rate limiter has
+refused nothing, and counts in none of them. `SendRunPaused` is dispatched with the
 `PauseReason`, for the application to warn an operator. The bounces and complaints of a delivery come from the bounce
 mailbox or the provider's webhook, and each is counted once.
 

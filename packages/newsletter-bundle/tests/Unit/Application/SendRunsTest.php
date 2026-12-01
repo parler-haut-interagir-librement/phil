@@ -226,6 +226,33 @@ final class SendRunsTest extends TestCase
         $runs->queuedAll('none');
     }
 
+    public function testATransportPastItsRateLimitIsNoFailureOfTheRunAndNeverPausesIt(): void
+    {
+        foreach (['ada', 'bob'] as $name) {
+            $this->subscribe($name.'@example.com');
+        }
+
+        $this->campaignHandler($this->runs(new BreakerPolicy(minimum: 1, transportFailureRate: 1.0)))(new SendCampaign($this->approved('c1')->id));
+        $id = SendRun::idFor('c1', 1);
+        $messages = $this->newsletter->bus->messages(SendDelivery::class);
+        $handler = $this->deliveryHandler(new BreakerPolicy(minimum: 1, transportFailureRate: 1.0));
+
+        foreach ($messages as $message) {
+            $this->newsletter->mailer->limitedUntil = $this->newsletter->clock->now()->modify('+1 minute');
+            $handler($message);
+        }
+
+        $run = $this->runs()->get($id);
+        self::assertSame([SendRunStatus::Running, 0, 0], [$run->status, $run->count(SendRunCounter::Failed), $run->count(SendRunCounter::Sent)]);
+        self::assertSame([], $this->events(SendRunPaused::class));
+
+        foreach ($messages as $message) {
+            $handler($message);
+        }
+
+        self::assertSame([SendRunStatus::Completed, 2, 0], [$this->runs()->get($id)->status, $this->runs()->get($id)->count(SendRunCounter::Sent), $this->runs()->get($id)->count(SendRunCounter::Failed)]);
+    }
+
     public function testTransportFailuresPauseTheRunWhichHoldsItsMessagesUntilAnOperatorResumesIt(): void
     {
         foreach (['ada', 'bob', 'carl', 'dee'] as $name) {
