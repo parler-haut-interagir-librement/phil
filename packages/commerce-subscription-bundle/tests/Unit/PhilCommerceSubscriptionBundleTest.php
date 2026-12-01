@@ -200,7 +200,7 @@ final class PhilCommerceSubscriptionBundleTest extends TestCase
     {
         $container = $this->load(['delivery_addresses' => [
             'retention_days' => 30,
-            'phone_required_methods' => ['courier', 'express', 'courier'],
+            'phone_required_methods' => ['courier', 'courier', 'express'],
             'purge_batch' => 50,
             'schedule' => ['frequency' => '6 hours'],
             'lock_factory' => 'my.locks',
@@ -227,6 +227,7 @@ final class PhilCommerceSubscriptionBundleTest extends TestCase
         self::assertSame(1, $this->load(['delivery_addresses' => ['retention_days' => 1]])->getDefinition(DeliveryAddresses::class)->getArgument('$retentionDays'));
         self::assertSame(3_650, $this->load(['delivery_addresses' => ['retention_days' => 3_650]])->getDefinition(DeliveryAddresses::class)->getArgument('$retentionDays'));
         self::assertSame(10_000, $this->load(['delivery_addresses' => ['purge_batch' => 10_000]])->getDefinition(PurgeDeliveryAddressesHandler::class)->getArgument('$limit'));
+        self::assertSame(1, $this->load(['delivery_addresses' => ['purge_batch' => 1]])->getDefinition(PurgeDeliveryAddressesHandler::class)->getArgument('$limit'));
     }
 
     public function testWithThePrivacyBundleTheAddressesAreExportedAndErased(): void
