@@ -27,6 +27,23 @@ return [
             EventSubscriberToAttributeRector::class => ['tests/Functional/App/SentMessages.php'],
         ],
     ],
+    'infection' => [
+        'mutators' => [
+            // A numeric string and a float subtract alike: the `(float)` of the `U.u` of a moment only tells PHPStan so.
+            'CastFloat' => [
+                'ignoreSourceCodeByRegex' => ['.*->format\\(\'U\\.u\'\\).*'],
+            ],
+            // The delay comes from the clock of the machine, a few microseconds more at each call: no test can tell the
+            // rounding up of the millisecond from its rounding down.
+            'RoundingFamily' => [
+                'ignoreSourceCodeByRegex' => ['.*ceil\\(.*microtime\\(true\\).*'],
+            ],
+            // The header bag of the response writes every value of a header as a string.
+            'CastString' => [
+                'ignoreSourceCodeByRegex' => ['.*\\$headers\\[\'Retry-After\'\\] = \\(string\\).*'],
+            ],
+        ],
+    ],
     // The package is released from its own repository: its CHANGELOG uses every section.
     'docs' => ['public' => true],
 ];

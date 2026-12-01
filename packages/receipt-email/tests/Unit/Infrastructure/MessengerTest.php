@@ -113,9 +113,10 @@ final class MessengerTest extends TestCase
                 $handle();
                 self::fail('Expected a recoverable failure.');
             } catch (RecoverableMessageHandlingException $recoverable) {
-                self::assertGreaterThan(3_590_000, $recoverable->getRetryDelay());
+                self::assertGreaterThan(3_598_000, $recoverable->getRetryDelay());
                 self::assertLessThanOrEqual(3_600_000, $recoverable->getRetryDelay());
                 self::assertInstanceOf(RateLimitExceededException::class, $recoverable->getPrevious());
+                self::assertSame(0, $recoverable->getCode());
                 self::assertSame('The rate limit of the mail transport is exceeded.', $recoverable->getMessage());
             }
         }

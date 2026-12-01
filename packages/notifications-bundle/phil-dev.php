@@ -21,6 +21,15 @@ return [
     ],
     'infection' => [
         'mutators' => [
+            // A numeric string and a float subtract alike: the `(float)` of the `U.u` of a moment only tells PHPStan so.
+            'CastFloat' => [
+                'ignoreSourceCodeByRegex' => ['.*->format\\(\'U\\.u\'\\).*'],
+            ],
+            // The delay comes from the clock of the machine, a few microseconds more at each call: no test can tell the
+            // rounding up of the millisecond from its rounding down.
+            'RoundingFamily' => [
+                'ignoreSourceCodeByRegex' => ['.*ceil\\(.*microtime\\(true\\).*'],
+            ],
             // OpenSSL gives no key only when it has no elliptic curves; `true` in its place reads no `ec` either, and the
             // result is the same refusal.
             'FalseValue' => [

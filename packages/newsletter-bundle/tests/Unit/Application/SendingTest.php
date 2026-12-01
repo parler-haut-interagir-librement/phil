@@ -407,13 +407,14 @@ final class SendingTest extends TestCase
         $this->newsletter->subscriptions->subscribe($list, 'ada@example.com');
         $ada = $this->newsletter->subscribers->byEmail(Site::default(), 'ada@example.com');
         self::assertInstanceOf(Subscriber::class, $ada);
-        $this->newsletter->mailer->limitedUntil = $this->newsletter->clock->now()->modify('+12 seconds 500 milliseconds');
+        $this->newsletter->mailer->limitedUntil = $this->newsletter->clock->now()->modify('+12 seconds 500300 microseconds');
 
         try {
             $this->confirmationHandler()(new SendConfirmation($ada->id, $list->id));
             self::fail('Expected a recoverable failure.');
         } catch (RecoverableMessageHandlingException $recoverableMessageHandlingException) {
-            self::assertSame(12_500, $recoverableMessageHandlingException->getRetryDelay());
+            self::assertSame(12_501, $recoverableMessageHandlingException->getRetryDelay(), 'Rounded up, never before the limiter allows another message.');
+            self::assertSame(0, $recoverableMessageHandlingException->getCode());
             self::assertTrue($recoverableMessageHandlingException->forceRetry());
             self::assertInstanceOf(RateLimitExceededException::class, $recoverableMessageHandlingException->getPrevious());
             self::assertSame('The rate limit of the mail transport is exceeded.', $recoverableMessageHandlingException->getMessage());

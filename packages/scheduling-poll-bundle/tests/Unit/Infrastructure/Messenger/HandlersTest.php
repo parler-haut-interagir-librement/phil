@@ -181,9 +181,10 @@ final class HandlersTest extends TestCase
                 $handler(new SendChosenDate($poll->id, $ids['bob']));
                 self::fail('Expected a recoverable failure, '.$how.'.');
             } catch (RecoverableMessageHandlingException $recoverable) {
-                self::assertGreaterThan(3_590_000, $recoverable->getRetryDelay(), $how);
+                self::assertGreaterThan(3_598_000, $recoverable->getRetryDelay(), $how);
                 self::assertLessThanOrEqual(3_600_000, $recoverable->getRetryDelay(), $how);
                 self::assertInstanceOf(RateLimitExceededException::class, $recoverable->getPrevious(), $how);
+                self::assertSame(0, $recoverable->getCode(), $how);
             }
 
             self::assertNull($test->respondentStore->get($ids['bob'])?->notifiedAt(), $how);

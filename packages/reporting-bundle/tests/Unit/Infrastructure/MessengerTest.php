@@ -100,7 +100,7 @@ final class MessengerTest extends TestCase
 
     public function testATransportPastItsRateLimitHasMessengerRunTheJobAgainWithTheLimitersDelay(): void
     {
-        foreach (['+1 hour' => [3_590_000, 3_600_000], '-1 minute' => [0, 0]] as $retryAfter => [$least, $most]) {
+        foreach (['+1 hour' => [3_598_000, 3_600_000], '-1 minute' => [0, 0]] as $retryAfter => [$least, $most]) {
             $jobs = new InMemoryJobStore();
             $exports = new InMemoryExportStore();
             $handler = new RunReportHandler(new ReportRunner(Reporting::reports(), $jobs, $exports, new ServiceLocator(['record' => static fn (): RecordingDelivery => new RecordingDelivery(limitedUntil: new DateTimeImmutable($retryAfter))])), $jobs);
@@ -113,6 +113,7 @@ final class MessengerTest extends TestCase
                 self::assertGreaterThanOrEqual($least, $recoverable->getRetryDelay());
                 self::assertLessThanOrEqual($most, $recoverable->getRetryDelay());
                 self::assertInstanceOf(RateLimitExceededException::class, $recoverable->getPrevious());
+                self::assertSame(0, $recoverable->getCode());
                 self::assertSame('The rate limit of the mail transport is exceeded.', $recoverable->getMessage());
             }
 
