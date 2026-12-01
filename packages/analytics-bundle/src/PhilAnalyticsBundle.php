@@ -7,6 +7,7 @@ namespace Phil\AnalyticsBundle;
 use Override;
 use Phil\AnalyticsBundle\Infrastructure\DependencyInjection\AnalyticsConfiguration;
 use Phil\AnalyticsBundle\Infrastructure\DependencyInjection\AnalyticsServices;
+use Phil\AnalyticsBundle\Infrastructure\Scheduler\AnalyticsSchedule;
 use Phil\RateLimit\RateLimitGuard;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -58,6 +59,12 @@ final class PhilAnalyticsBundle extends AbstractBundle
     #[Override]
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
+        // A stateful schedule that sends only the last missed run after a stop; the application's own
+        // `scheduler.schedules` passes over these defaults.
+        if ($builder->hasExtension('scheduler')) {
+            $builder->prependExtensionConfig('scheduler', ['schedules' => [AnalyticsSchedule::NAME => ['stateful' => true, 'process_only_last_missed_run' => true]]]);
+        }
+
         if (!$builder->hasExtension('doctrine')) {
             $builder->prependExtensionConfig('phil_analytics', ['counters' => ['connection' => null]]);
         }

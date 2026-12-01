@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8aed0c3d376c86119ed6e39b70e798b4f7d8efbfa4a86a39ca8cde462557eae6 -->
+<!-- phil-dev source-sha256=23b7385235431dfd5d17cf5c18aadb9100e81f71b16f378a1413c1f67d3fb6ad -->
 # Installation
 
 ```sh
@@ -61,6 +61,33 @@ php bin/console messenger:consume scheduler_phil_scheduling_poll async
 ```
 Acheminez `Phil\SchedulingPollBundle\Application\Message\AnnounceChosenDate` et `SendChosenDate` vers un transport
 asynchrone, afin qu'une clôture n'attende pas les courriels.
+
+### L'état de la planification
+
+Le bundle ajoute en tête `stateful: true` et `process_only_last_missed_run: true` à
+`scheduler.schedules.phil_scheduling_poll`. La planification garde sa dernière exécution dans le pool `cache.scheduler`,
+bâti sur `cache.app`, pour qu'un *worker* qui redémarre reprenne où le précédent s'est arrêté, et, quand le service
+`lock.factory` existe, elle tourne sous le verrou `scheduler_phil_scheduling_poll`, dans un seul *worker* à la fois.
+Après un arrêt, chaque message manqué entre-temps tourne une fois : une exécution ferme les sondages passé leur
+échéance, jusqu'à `closing.batch`, ou efface ce qui a passé son délai, et l'exécution suivante continue.
+
+Les options de l'application passent par-dessus celles-ci, par exemple :
+
+```yaml
+# config/packages/scheduler.yaml
+scheduler:
+    schedules:
+        phil_scheduling_poll:
+            cache_pool: cache.shared        # a pool every host reads
+            lock_factory: app.lock_factory  # a lock store every host shares
+```
+
+`stateful: false`, sans `lock_factory`, retire l'état et le verrou. `cache.app` garde ses éléments sur le système de
+fichiers par défaut, et `lock.factory` prend le magasin que l'application donne au composant Lock, comme `LOCK_DSN` dans
+la recette de Symfony : quand les *workers* de la planification tournent sur plusieurs hôtes, donnez-leur un pool et un
+magasin de verrous partagés, comme Redis ou une base de données, sinon chaque hôte garde son propre état et son propre
+verrou. Un verrou empêche seulement deux *workers* d'envoyer la même exécution : un message que Messenger livre de
+nouveau après un échec atteint quand même le *handler* une deuxième fois.
 
 ## Les recettes du kit
 

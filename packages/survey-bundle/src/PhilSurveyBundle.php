@@ -9,6 +9,7 @@ use Phil\SurveyBundle\Infrastructure\DependencyInjection\CsrfProtectionPass;
 use Phil\SurveyBundle\Infrastructure\DependencyInjection\RespondentPass;
 use Phil\SurveyBundle\Infrastructure\DependencyInjection\SurveyServices;
 use Phil\SurveyBundle\Infrastructure\Http\SurveyGuard;
+use Phil\SurveyBundle\Infrastructure\Scheduler\SurveySchedule;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
@@ -55,8 +56,6 @@ final class PhilSurveyBundle extends AbstractBundle
                         ->booleanNode('enabled')->info('Whether the schedule "phil_survey" purges the responses past their retention every day, with Symfony Scheduler.')->defaultTrue()->end()
                         ->scalarNode('at')->info('The time of the purge, HH:MM.')->defaultValue('03:45')->end()
                         ->scalarNode('timezone')->defaultValue('UTC')->end()
-                        ->scalarNode('lock_factory')->info('The lock factory that keeps the schedule to one worker; used when it exists, none when null.')->defaultValue('lock.factory')->end()
-                        ->scalarNode('state_pool')->info('The cache pool that keeps the last run of the schedule; used when it exists, none when null.')->defaultValue('cache.app')->end()
                     ->end()
                 ->end()
             ->end();
@@ -65,6 +64,12 @@ final class PhilSurveyBundle extends AbstractBundle
     #[Override]
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
+        // A stateful schedule that sends only the last missed run after a stop; the application's own
+        // `scheduler.schedules` passes over these defaults.
+        if ($builder->hasExtension('scheduler')) {
+            $builder->prependExtensionConfig('scheduler', ['schedules' => [SurveySchedule::NAME => ['stateful' => true, 'process_only_last_missed_run' => true]]]);
+        }
+
         if ($builder->hasExtension('framework')) {
             $container->extension('framework', ['csrf_protection' => ['stateless_token_ids' => [SurveyGuard::TOKEN_ID]]]);
         }
@@ -76,7 +81,7 @@ final class PhilSurveyBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{connection: string, secret: string, redirect_origins: list<string>, allow_localhost: bool, respondent: ?string, sessions: ?string, pages: bool, schedule: array{enabled: bool, at: string, timezone: string, lock_factory: ?string, state_pool: ?string}} $config */
+        /** @var array{connection: string, secret: string, redirect_origins: list<string>, allow_localhost: bool, respondent: ?string, sessions: ?string, pages: bool, schedule: array{enabled: bool, at: string, timezone: string}} $config */
         SurveyServices::register($builder, $config);
     }
 }

@@ -16,11 +16,8 @@ use Phil\SurveyBundle\Tests\Fixtures\Samples;
 use Phil\SurveyBundle\Tests\Fixtures\Stage;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
-use Symfony\Component\Lock\LockFactory;
-use Symfony\Component\Lock\Store\InMemoryStore;
 use Symfony\Component\Scheduler\Generator\MessageContext;
 use Symfony\Component\Scheduler\Trigger\TriggerInterface;
 
@@ -60,15 +57,15 @@ final class ConsoleAndScheduleTest extends TestCase
         self::assertStringContainsString('The file is a readable file of at most 1048576 bytes.', $import->getDisplay());
     }
 
-    public function testTheScheduleRunsThePurgeEveryDayOnOneWorker(): void
+    public function testTheScheduleRunsThePurgeEveryDay(): void
     {
-        $locks = new LockFactory(new InMemoryStore());
-        $provider = new SurveySchedule('02:30', 'America/Toronto', $locks, new ArrayAdapter());
+        $provider = new SurveySchedule('02:30', 'America/Toronto');
         $schedule = $provider->getSchedule();
 
         self::assertSame($schedule, $provider->getSchedule());
-        self::assertNotNull($schedule->getLock());
-        self::assertNotNull($schedule->getState());
+        // The state and the lock come from scheduler.schedules, never from the provider.
+        self::assertNull($schedule->getLock());
+        self::assertNull($schedule->getState());
         [$recurring] = $schedule->getRecurringMessages();
         $messages = iterator_to_array($recurring->getProvider()->getMessages(new MessageContext('phil_survey', 'id', $recurring->getTrigger(), new DateTimeImmutable())), false);
         self::assertInstanceOf(PurgeSurveyResponses::class, $messages[0]);
@@ -76,10 +73,7 @@ final class ConsoleAndScheduleTest extends TestCase
         self::assertInstanceOf(TriggerInterface::class, $trigger);
         $next = $trigger->getNextRunDate(new DateTimeImmutable('2026-11-21 12:00:00', new DateTimeZone('America/Toronto')));
         self::assertSame('02:30 America/Toronto', $next?->format('H:i e'));
-
-        $bare = new SurveySchedule()->getSchedule();
-        self::assertNull($bare->getLock());
-        self::assertNull($bare->getState());
+        self::assertSame('03:45', new SurveySchedule()->getSchedule()->getRecurringMessages()[0]->getTrigger()->getNextRunDate(new DateTimeImmutable('2026-11-21 12:00:00 UTC'))?->format('H:i'));
     }
 
     public function testTheExportIsTheDocumentAloneAndEachRefusalIsAnError(): void

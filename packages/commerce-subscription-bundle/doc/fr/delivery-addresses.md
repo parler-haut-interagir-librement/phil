@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4ffad8e133e8837c140972c4a1b955029bf5d28e51227a0bd623199ade0dd465 -->
+<!-- phil-dev source-sha256=60a3106c4ff0babdbfbd9bc59af24d788bed0182c300ec5143a1042ab4d45a8a -->
 # Adresses de livraison
 
 Un abonnement qui expédie quelque chose, un numéro imprimé, un cadeau de bienvenue ou la récompense d'un palier, garde
@@ -107,22 +107,47 @@ php bin/console messenger:consume scheduler_phil_commerce_subscription_addresses
 Le message ne porte rien : le gestionnaire lit l'heure dans l'horloge `clock` du conteneur et la durée de conservation
 dans la configuration.
 
-### Plusieurs travailleurs
+### Le verrou de la commande
 
 Avec `symfony/lock` et le service `lock.factory`, que FrameworkBundle enregistre quand un stockage de verrous est
-configuré, la planification s'exécute sous un verrou, si bien que plusieurs travailleurs qui la consomment envoient
-chaque purge une seule fois. La commande prend un verrou à elle et laisse finir une purge déjà en cours. Le stockage des
-verrous doit être partagé par tous les travailleurs, Redis ou la base de données plutôt que des fichiers sur un seul
-serveur.
+configuré, la commande prend un verrou à elle et laisse finir une purge déjà en cours. Le stockage des verrous doit être
+partagé par tous les hôtes, Redis ou la base de données plutôt que des fichiers sur un seul serveur.
 
 ```yaml
 phil_commerce_subscription:
     delivery_addresses:
-        lock_factory: my.lock.factory   # another LockFactory; null for none
+        lock_factory: my.lock.factory   # another LockFactory for the command; null for none
 ```
 
-Sans verrou, deux travailleurs peuvent purger en même temps : la purge reste correcte, chaque rangée étant effacée une
-seule fois, et seul le travail est fait deux fois.
+Sans verrou, deux purges peuvent tourner en même temps : la purge reste correcte, chaque rangée étant effacée une seule
+fois, et seul le travail est fait deux fois.
+
+### L'état de la planification
+
+Le bundle ajoute en tête `stateful: true` et `process_only_last_missed_run: true` à
+`scheduler.schedules.phil_commerce_subscription_addresses`. La planification garde sa dernière exécution dans le pool
+`cache.scheduler`, bâti sur `cache.app`, pour qu'un *worker* qui redémarre reprenne où le précédent s'est arrêté, et,
+quand le service `lock.factory` existe, elle tourne sous le verrou `scheduler_phil_commerce_subscription_addresses`,
+dans un seul *worker* à la fois. Après un arrêt, les purges manquées entre-temps n'en font qu'une : une purge efface
+chaque adresse passé sa conservation quand elle tourne, et une deuxième ne trouverait plus rien à effacer.
+
+Les options de l'application passent par-dessus celles-ci, par exemple :
+
+```yaml
+# config/packages/scheduler.yaml
+scheduler:
+    schedules:
+        phil_commerce_subscription_addresses:
+            cache_pool: cache.shared        # a pool every host reads
+            lock_factory: app.lock_factory  # a lock store every host shares
+```
+
+`stateful: false`, sans `lock_factory`, retire l'état et le verrou. `cache.app` garde ses éléments sur le système de
+fichiers par défaut, et `lock.factory` prend le magasin que l'application donne au composant Lock, comme `LOCK_DSN` dans
+la recette de Symfony : quand les *workers* de la planification tournent sur plusieurs hôtes, donnez-leur un pool et un
+magasin de verrous partagés, comme Redis ou une base de données, sinon chaque hôte garde son propre état et son propre
+verrou. Un verrou empêche seulement deux *workers* d'envoyer la même exécution : un message que Messenger livre de
+nouveau après un échec atteint quand même le *handler* une deuxième fois.
 
 ## Demandes d'accès et d'effacement
 

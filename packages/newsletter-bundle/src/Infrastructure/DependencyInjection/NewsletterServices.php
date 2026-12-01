@@ -281,7 +281,7 @@ final class NewsletterServices
             ])
             ->tag('messenger.message_handler');
         $services->set(DispatchDueCampaignsHandler::class)->args([service(Campaigns::class)])->tag('messenger.message_handler');
-        $services->set(NewsletterSchedule::class)->args([$mailbox])->tag('scheduler.schedule_provider', ['name' => 'newsletter']);
+        $services->set(NewsletterSchedule::class)->args([$mailbox])->tag('scheduler.schedule_provider', ['name' => NewsletterSchedule::NAME]);
     }
 
     private static function http(ServicesConfigurator $services, mixed $clock, string $role, ?ReferenceConfigurator $limiter): void

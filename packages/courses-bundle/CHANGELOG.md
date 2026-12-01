@@ -18,6 +18,12 @@ The next version is 0.5.1-alpha.
 - The page of a catalogue reads its query string into `Infrastructure\Http\CatalogueQueryString` with
   `#[MapQueryString]` and `skip_invalid_attributes`, then `CatalogueQuery::of()`: a value of the wrong type or not one
   of the values still reads as the default, and a page above 1 000 now reads as the 1 000th instead of the first.
+- The schedule `phil_courses_training` is stateful by default: the bundle prepends `stateful: true` and
+  `process_only_last_missed_run: true` to `scheduler.schedules.phil_courses_training` of Symfony 8.2, so that a worker
+  that restarts resumes where the last one stopped, sends a missed run once, and runs under the lock
+  `scheduler_phil_courses_training` of `lock.factory` when that service exists. The application's own
+  `scheduler.schedules.phil_courses_training` passes over these options; the doc says how to share the pool and the lock
+  between hosts.
 
 ### Removed
 

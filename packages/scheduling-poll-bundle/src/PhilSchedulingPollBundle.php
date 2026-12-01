@@ -8,6 +8,7 @@ use Override;
 use Phil\SchedulingPollBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\SchedulingPollBundle\Infrastructure\DependencyInjection\OptionalServicesPass;
 use Phil\SchedulingPollBundle\Infrastructure\DependencyInjection\SchedulingPollServices;
+use Phil\SchedulingPollBundle\Infrastructure\Scheduler\SchedulingPollSchedule;
 use Phil\Url\Exception\InvalidUrl;
 use Phil\Url\Url;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
@@ -111,14 +112,6 @@ final class PhilSchedulingPollBundle extends AbstractBundle
                         ->scalarNode('frequency')->info('How often the schedule erases what is past its delay.')->defaultValue('1 hour')->end()
                     ->end()
                 ->end()
-                ->arrayNode('schedule')
-                    ->info('What the schedule keeps its state in and locks with.')
-                    ->addDefaultsIfNotSet()
-                    ->children()
-                        ->scalarNode('cache')->info('The cache pool of its state.')->defaultValue('cache.app')->end()
-                        ->scalarNode('lock_factory')->info('The lock factory of its lock.')->defaultValue('lock.factory')->end()
-                    ->end()
-                ->end()
                 ->arrayNode('mailer')
                     ->info('The mail of the date chosen.')
                     ->addDefaultsIfNotSet()
@@ -156,6 +149,12 @@ final class PhilSchedulingPollBundle extends AbstractBundle
     #[Override]
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
+        // A stateful schedule that sends only the last missed run after a stop; the application's own
+        // `scheduler.schedules` passes over these defaults.
+        if ($builder->hasExtension('scheduler')) {
+            $builder->prependExtensionConfig('scheduler', ['schedules' => [SchedulingPollSchedule::NAME => ['stateful' => true, 'process_only_last_missed_run' => true]]]);
+        }
+
         if ($builder->hasExtension('doctrine')) {
             $container->extension('doctrine', ['orm' => ['mappings' => ['PhilSchedulingPollBundle' => [
                 'type' => 'attribute',
@@ -172,7 +171,7 @@ final class PhilSchedulingPollBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{store: string, entity_manager: string, connection: string, links: array{keys: list<string>, page: string, parameter: string}, link_lifetime: string, max_respondents: int, closing: array{frequency: string, batch: int}, erasure: array{frequency: string}, schedule: array{cache: string, lock_factory: string}, mailer: array{from: ?string}, respondent_addresses: ?string, privacy: array{account_kind: string}, kit_subdirectory: ?string} $config */
+        /** @var array{store: string, entity_manager: string, connection: string, links: array{keys: list<string>, page: string, parameter: string}, link_lifetime: string, max_respondents: int, closing: array{frequency: string, batch: int}, erasure: array{frequency: string}, mailer: array{from: ?string}, respondent_addresses: ?string, privacy: array{account_kind: string}, kit_subdirectory: ?string} $config */
         SchedulingPollServices::register($builder, $config);
     }
 

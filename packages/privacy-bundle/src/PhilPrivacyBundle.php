@@ -24,6 +24,7 @@ use Phil\PrivacyBundle\Infrastructure\DependencyInjection\RightsServices;
 use Phil\PrivacyBundle\Infrastructure\Http\PrivacyPages;
 use Phil\PrivacyBundle\Infrastructure\Monolog\RedactingProcessor;
 use Phil\PrivacyBundle\Infrastructure\Routing\GuestLinkOrigin;
+use Phil\PrivacyBundle\Infrastructure\Scheduler\PrivacySchedule;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\Console\Command\Command;
@@ -318,6 +319,12 @@ final class PhilPrivacyBundle extends AbstractBundle
     #[Override]
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
+        // A stateful schedule that sends only the last missed run after a stop; the application's own
+        // `scheduler.schedules` passes over these defaults.
+        if ($builder->hasExtension('scheduler')) {
+            $builder->prependExtensionConfig('scheduler', ['schedules' => [PrivacySchedule::NAME => ['stateful' => true, 'process_only_last_missed_run' => true]]]);
+        }
+
         if ($builder->hasExtension('framework')) {
             $container->extension('framework', ['csrf_protection' => ['stateless_token_ids' => [PrivacyPages::CSRF_TOKEN_ID]]]);
         }

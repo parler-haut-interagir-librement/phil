@@ -30,7 +30,7 @@ phil_commerce_subscription:
 | `delivery_addresses.purge_batch` | int, 1 to 10000 | `500` | How many addresses and copies each batch of a purge erases |
 | `delivery_addresses.schedule.enabled` | bool | `true` | Whether the recurring purge is scheduled, with `symfony/scheduler` |
 | `delivery_addresses.schedule.frequency` | string | `'1 day'` | How often the purge runs, as `RecurringMessage::every()` reads it |
-| `delivery_addresses.lock_factory` | service id or `null` | `'lock.factory'` | The `LockFactory` the scheduled purge and the command run under, when the service exists; `null` for none |
+| `delivery_addresses.lock_factory` | service id or `null` | `'lock.factory'` | The `LockFactory` the command runs under, when the service exists; `null` for none. The schedule takes its lock from `scheduler.schedules` |
 
 ## What the module registers
 
@@ -46,7 +46,7 @@ phil_commerce_subscription:
 | `Application\ConfiguredPhoneRequirement`, aliased as `PhoneRequirement` | The delivery methods of `phone_required_methods` |
 | `Application\Handler\PurgeDeliveryAddressesHandler` | Handles `PurgeDeliveryAddresses`, tagged `messenger.message_handler`, at the time of the container's `clock` |
 | `Infrastructure\Console\PurgeDeliveryAddressesCommand` | `phil:commerce-subscription:purge-addresses`, with `symfony/console` |
-| `Infrastructure\Scheduler\DeliveryAddressSchedule` | The schedule `phil_commerce_subscription_addresses`, with `symfony/scheduler`, under the lock factory when it exists |
+| `Infrastructure\Scheduler\DeliveryAddressSchedule` | The schedule `phil_commerce_subscription_addresses`, with `symfony/scheduler`, stateful through `scheduler.schedules` |
 | `Infrastructure\Privacy\DeliveryAddressPrivacy` | Tagged `phil_privacy.exporter` and `phil_privacy.eraser`, with `phil/privacy-bundle` registered |
 | `Infrastructure\Doctrine\DoctrineOfferRepository`, aliased (public) as `OfferRepository` | With DoctrineBundle only |
 | `Infrastructure\Doctrine\DoctrineSubscriptionRepository`, aliased (public) as `SubscriptionRepository` | With DoctrineBundle only |

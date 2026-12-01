@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=384d555b6d8fe224074cb0dbb1e04f7680083fbd7267dd98e97f383a61c2eb50 -->
+<!-- phil-dev source-sha256=285f98694f58d6be2b4d681874c4ae84eb54aced460d08935ae9be1479706afb -->
 # Livraison
 
 ## Publier une activité
@@ -87,9 +87,9 @@ Les traductions des types du bundle reçoivent `%subject%`, `%actor%`, `%count%`
 
 `PurgeFollowRecords`, que le calendrier `phil_follow` envoie chaque jour à `schedule.at`, supprime mille lignes à la
 fois, cent fois au plus par exécution : les activités plus anciennes que `retention.activity_days`, les revendications
-de leurs livraisons, et les marques de notifications plus anciennes que `email.resend_after`. Avec une fabrique de
-verrous, le calendrier s'exécute sur un seul worker, peu importe combien le consomment ; avec un groupe de cache, il
-garde sa dernière exécution, de sorte qu'un worker qui redémarre ne la répète ni ne la saute.
+de leurs livraisons, et les marques de notifications plus anciennes que `email.resend_after`. Le calendrier a un état
+et, avec une fabrique de verrous, s'exécute sur un seul worker, peu importe combien le consomment
+([L'état de la planification](installation.md#létat-de-la-planification)).
 
 ## Les workers
 

@@ -53,7 +53,7 @@ use Twig\Attribute\AsTwigFunction;
  * Mailer is, the schedule when the Scheduler and the Lock are, the functions of the templates and the pages of a
  * respondent when Twig is, and the export and erasure when `phil/privacy-bundle` is.
  *
- * @phpstan-type Config array{store: string, entity_manager: string, connection: string, links: array{keys: list<string>, page: string, parameter: string}, link_lifetime: string, max_respondents: int, closing: array{frequency: string, batch: int}, erasure: array{frequency: string}, schedule: array{cache: string, lock_factory: string}, mailer: array{from: ?string}, respondent_addresses: ?string, privacy: array{account_kind: string}, kit_subdirectory: ?string}
+ * @phpstan-type Config array{store: string, entity_manager: string, connection: string, links: array{keys: list<string>, page: string, parameter: string}, link_lifetime: string, max_respondents: int, closing: array{frequency: string, batch: int}, erasure: array{frequency: string}, mailer: array{from: ?string}, respondent_addresses: ?string, privacy: array{account_kind: string}, kit_subdirectory: ?string}
  */
 final class SchedulingPollServices
 {
@@ -171,7 +171,7 @@ final class SchedulingPollServices
 
         if (class_exists(Schedule::class)) {
             $container->register(SchedulingPollSchedule::class, SchedulingPollSchedule::class)
-                ->setArguments([new Reference($config['schedule']['cache']), new Reference($config['schedule']['lock_factory'], ContainerInterface::NULL_ON_INVALID_REFERENCE), $config['closing']['frequency'], $config['erasure']['frequency']])
+                ->setArguments([$config['closing']['frequency'], $config['erasure']['frequency']])
                 ->addTag('scheduler.schedule_provider', ['name' => SchedulingPollSchedule::NAME]);
         }
     }

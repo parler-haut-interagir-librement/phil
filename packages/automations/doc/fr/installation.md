@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4de472d9eebe43030334af1d61e65211043c102b3afa6ba73182abce37dd274f -->
+<!-- phil-dev source-sha256=722502395d9e4d6aa684d54294a262605bb9515f2a5e413ea91691adf9cfa822 -->
 # Installation
 
 ```sh
@@ -67,6 +67,25 @@ framework:
 ```sh
 php bin/console messenger:consume automations scheduler_automations
 ```
+
+La planification `automations` ne garde aucun état d'elle-même : donnez-lui-en un, avec un verrou, dans la configuration
+de l'application. Après un arrêt, les tops manqués entre-temps n'en font alors qu'un, puisqu'un top reprend chaque
+exécution due jusqu'à sa limite et que le top suivant continue :
+
+```yaml
+# config/packages/scheduler.yaml
+scheduler:
+    schedules:
+        automations:
+            stateful: true                     # the last run in cache.scheduler, the lock scheduler_automations
+            process_only_last_missed_run: true
+```
+
+`cache.scheduler` est bâti sur `cache.app`, qui garde ses éléments sur le système de fichiers par défaut, et le verrou
+vient de `lock.factory`, quand ce service existe : quand les *workers* de la planification tournent sur plusieurs hôtes,
+nommez dans `cache_pool` et `lock_factory` un pool et un magasin de verrous partagés, comme Redis ou une base de
+données. Un verrou empêche seulement deux *workers* d'envoyer le même top : un message que Messenger livre de nouveau
+après un échec atteint quand même le *handler* une deuxième fois.
 
 Passez ensuite au moteur, depuis un écouteur, chaque événement qu'un déclencheur lit :
 

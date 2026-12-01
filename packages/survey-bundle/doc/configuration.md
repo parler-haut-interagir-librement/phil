@@ -16,8 +16,6 @@ phil_survey:
         enabled: true
         at: '03:45'
         timezone: UTC
-        lock_factory: lock.factory
-        state_pool: cache.app
 ```
 
 | Option | Default | What it does |
@@ -31,8 +29,6 @@ phil_survey:
 | `pages` | `true` | Whether the bundle registers its pages, with Twig. |
 | `schedule.enabled` | `true` | Whether the schedule `phil_survey` purges the responses past their retention every day, with Symfony Scheduler. |
 | `schedule.at`, `schedule.timezone` | `03:45`, `UTC` | The time of the purge. |
-| `schedule.lock_factory` | `lock.factory` | The lock factory that keeps the schedule to one worker, when it exists. |
-| `schedule.state_pool` | `cache.app` | The cache pool that keeps the last run of the schedule, when it exists. |
 
 The pages need Symfony's CSRF protection, `framework.csrf_protection: true`; its token is stateless and needs no
 session. The [pages](pages.md) say how to import the routes.

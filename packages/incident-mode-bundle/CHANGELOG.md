@@ -15,6 +15,12 @@ The next version is 0.1.3-alpha.
 - Requires `symfony/serializer`, `symfony/property-access` and `symfony/property-info` 8.2: the pages read their query
   string with `#[MapQueryString]`, and need the Serializer of FrameworkBundle, on whenever `symfony/serializer` is
   installed.
+- The schedule `incident_mode` is stateful by default: the bundle prepends `stateful: true` and
+  `process_only_last_missed_run: true` to `scheduler.schedules.incident_mode` of Symfony 8.2, so that a worker that
+  restarts resumes where the last one stopped, sends a missed run once, and runs under the lock
+  `scheduler_incident_mode` of `lock.factory` when that service exists. The application's own
+  `scheduler.schedules.incident_mode` passes over these options; the doc says how to share the pool and the lock between
+  hosts. The options follow `lifting.schedule.name` when the application renames the schedule.
 
 ### Fixed
 

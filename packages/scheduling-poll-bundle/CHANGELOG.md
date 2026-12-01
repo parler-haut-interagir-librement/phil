@@ -19,6 +19,18 @@ The next version is 0.2.0-alpha.
 
 - The development requirements accept `phil/privacy-bundle` 0.4, the minor version of its main branch and no earlier
   one, so that the package installs on its own beside that bundle.
+- The schedule `phil_scheduling_poll` is stateful by default: the bundle prepends `stateful: true` and
+  `process_only_last_missed_run: true` to `scheduler.schedules.phil_scheduling_poll` of Symfony 8.2, so that a worker
+  that restarts resumes where the last one stopped, sends a missed run once, and runs under the lock
+  `scheduler_phil_scheduling_poll` of `lock.factory` when that service exists. The application's own
+  `scheduler.schedules.phil_scheduling_poll` passes over these options; the doc says how to share the pool and the lock
+  between hosts.
+
+### Removed
+
+- `schedule.cache` and `schedule.lock_factory`, and the matching arguments of `SchedulingPollSchedule`:
+  `scheduler.schedules.phil_scheduling_poll` sets the pool and the lock of the schedule. The package no longer requires
+  `symfony/lock` and `symfony/cache-contracts`; `symfony/lock` is suggested for the lock.
 
 ## 0.1.1-alpha - 2026-11-25
 

@@ -35,7 +35,6 @@ use Phil\SurveyBundle\Infrastructure\Scheduler\SurveySchedule;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\Scheduler\ScheduleProviderInterface;
 
@@ -52,7 +51,7 @@ use Symfony\Component\Scheduler\ScheduleProviderInterface;
  *     respondent: ?string,
  *     sessions: ?string,
  *     pages: bool,
- *     schedule: array{enabled: bool, at: string, timezone: string, lock_factory: ?string, state_pool: ?string},
+ *     schedule: array{enabled: bool, at: string, timezone: string},
  * }
  */
 final class SurveyServices
@@ -157,8 +156,6 @@ final class SurveyServices
                 ->setArguments([
                     $schedule['at'],
                     $schedule['timezone'],
-                    null === $schedule['lock_factory'] ? null : new Reference($schedule['lock_factory'], ContainerInterface::NULL_ON_INVALID_REFERENCE),
-                    null === $schedule['state_pool'] ? null : new Reference($schedule['state_pool'], ContainerInterface::NULL_ON_INVALID_REFERENCE),
                 ])
                 ->addTag('scheduler.schedule_provider', ['name' => SurveySchedule::NAME]);
         }

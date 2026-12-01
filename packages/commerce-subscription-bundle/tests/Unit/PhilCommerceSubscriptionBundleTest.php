@@ -159,8 +159,8 @@ final class PhilCommerceSubscriptionBundleTest extends TestCase
     }
 
     /**
-     * Addresses kept 90 days after their last shipment, purged by batches of 500 every day, by a command and a
-     * schedule under the default lock factory when one exists.
+     * Addresses kept 90 days after their last shipment, purged by batches of 500 every day, by a command under the
+     * default lock factory when one exists and by a schedule.
      */
     public function testItWiresTheDeliveryAddresses(): void
     {
@@ -191,8 +191,7 @@ final class PhilCommerceSubscriptionBundleTest extends TestCase
 
         $schedule = $container->getDefinition(DeliveryAddressSchedule::class);
         self::assertSame([['name' => DeliveryAddressSchedule::NAME]], $schedule->getTag('scheduler.schedule_provider'));
-        self::assertSame('1 day', $schedule->getArgument(0));
-        $this->assertOptional('lock.factory', $schedule->getArgument(1));
+        self::assertSame(['1 day'], $schedule->getArguments());
 
         self::assertFalse($container->hasDefinition(DeliveryAddressPrivacy::class));
     }
@@ -201,7 +200,7 @@ final class PhilCommerceSubscriptionBundleTest extends TestCase
     {
         $container = $this->load(['delivery_addresses' => [
             'retention_days' => 30,
-            'phone_required_methods' => ['courier', 'express', 'courier'],
+            'phone_required_methods' => ['courier', 'courier', 'express'],
             'purge_batch' => 50,
             'schedule' => ['frequency' => '6 hours'],
             'lock_factory' => 'my.locks',
@@ -210,8 +209,7 @@ final class PhilCommerceSubscriptionBundleTest extends TestCase
         self::assertSame(30, $container->getDefinition(DeliveryAddresses::class)->getArgument('$retentionDays'));
         self::assertSame([['courier', 'express']], $container->getDefinition(ConfiguredPhoneRequirement::class)->getArguments());
         self::assertSame(50, $container->getDefinition(PurgeDeliveryAddressesHandler::class)->getArgument('$limit'));
-        self::assertSame('6 hours', $container->getDefinition(DeliveryAddressSchedule::class)->getArgument(0));
-        $this->assertOptional('my.locks', $container->getDefinition(DeliveryAddressSchedule::class)->getArgument(1));
+        self::assertSame(['6 hours'], $container->getDefinition(DeliveryAddressSchedule::class)->getArguments());
         $this->assertOptional('my.locks', $container->getDefinition(PurgeDeliveryAddressesCommand::class)->getArgument('$locks'));
 
         $without = $this->load(['delivery_addresses' => ['lock_factory' => null, 'schedule' => false]]);
@@ -229,6 +227,7 @@ final class PhilCommerceSubscriptionBundleTest extends TestCase
         self::assertSame(1, $this->load(['delivery_addresses' => ['retention_days' => 1]])->getDefinition(DeliveryAddresses::class)->getArgument('$retentionDays'));
         self::assertSame(3_650, $this->load(['delivery_addresses' => ['retention_days' => 3_650]])->getDefinition(DeliveryAddresses::class)->getArgument('$retentionDays'));
         self::assertSame(10_000, $this->load(['delivery_addresses' => ['purge_batch' => 10_000]])->getDefinition(PurgeDeliveryAddressesHandler::class)->getArgument('$limit'));
+        self::assertSame(1, $this->load(['delivery_addresses' => ['purge_batch' => 1]])->getDefinition(PurgeDeliveryAddressesHandler::class)->getArgument('$limit'));
     }
 
     public function testWithThePrivacyBundleTheAddressesAreExportedAndErased(): void

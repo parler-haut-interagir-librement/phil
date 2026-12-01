@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=13bea7b532a5561f1feb494ba427b07cf1617884b517a69c40c1ebcbf65fdbf9 -->
+<!-- phil-dev source-sha256=8a3dcb13d8d64a9c4706af06daf37b448790b9b7ba313a75534b0d8988ad967b -->
 # Exécution
 
 ## Symfony Scheduler
@@ -9,6 +9,33 @@ Avec `symfony/scheduler`, le bundle déclare le calendrier `phil_transitions` : 
 ```bash
 bin/console messenger:consume scheduler_phil_transitions
 ```
+
+### L'état de la planification
+
+Le bundle ajoute en tête `stateful: true` et `process_only_last_missed_run: true` à
+`scheduler.schedules.phil_transitions`. La planification garde sa dernière exécution dans le pool `cache.scheduler`,
+bâti sur `cache.app`, pour qu'un *worker* qui redémarre reprenne où le précédent s'est arrêté, et, quand le service
+`lock.factory` existe, elle tourne sous le verrou `scheduler_phil_transitions`, dans un seul *worker* à la fois. Après
+un arrêt, les tops manqués entre-temps n'en font qu'un : un top applique les transitions dues jusqu'à sa limite, et le
+top suivant continue.
+
+Les options de l'application passent par-dessus celles-ci, par exemple :
+
+```yaml
+# config/packages/scheduler.yaml
+scheduler:
+    schedules:
+        phil_transitions:
+            cache_pool: cache.shared        # a pool every host reads
+            lock_factory: app.lock_factory  # a lock store every host shares
+```
+
+`stateful: false`, sans `lock_factory`, retire l'état et le verrou. `cache.app` garde ses éléments sur le système de
+fichiers par défaut, et `lock.factory` prend le magasin que l'application donne au composant Lock, comme `LOCK_DSN` dans
+la recette de Symfony : quand les *workers* de la planification tournent sur plusieurs hôtes, donnez-leur un pool et un
+magasin de verrous partagés, comme Redis ou une base de données, sinon chaque hôte garde son propre état et son propre
+verrou. Un verrou empêche seulement deux *workers* d'envoyer la même exécution : un message que Messenger livre de
+nouveau après un échec atteint quand même le *handler* une deuxième fois.
 
 ## Cron
 

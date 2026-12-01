@@ -4,6 +4,18 @@ All notable changes to `phil/outbox-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha.
+
+### Changed
+
+- The schedule `phil_outbox` is stateful by default: the bundle prepends `stateful: true` and
+  `process_only_last_missed_run: true` to `scheduler.schedules.phil_outbox` of Symfony 8.2, so that a worker that
+  restarts resumes where the last one stopped, sends a missed run once, and runs under the lock `scheduler_phil_outbox`
+  of `lock.factory` when that service exists. The application's own `scheduler.schedules.phil_outbox` passes over these
+  options; the doc says how to share the pool and the lock between hosts.
+
 ## 0.2.0-alpha - 2026-11-24
 
 On phil/outbox 0.2.0-alpha: skipped records and the grace of unknown types.

@@ -24,6 +24,12 @@ The next version is 0.5.0-alpha.
 
 - The development requirements accept `phil/privacy-bundle` 0.4 and `phil/standard-webhooks-bundle` 0.3, the minor
   versions of their main branches and no earlier one, so that the package installs on its own beside those bundles.
+- The schedule `newsletter` is stateful by default: the bundle prepends `stateful: true` and
+  `process_only_last_missed_run: true` to `scheduler.schedules.newsletter` of Symfony 8.2, so that a worker that
+  restarts resumes where the last one stopped, sends a missed run once, and runs under the lock `scheduler_newsletter`
+  of `lock.factory` when that service exists. The application's own `scheduler.schedules.newsletter` passes over these
+  options; the doc says how to share the pool and the lock between hosts. `NewsletterSchedule::NAME` holds the name of
+  the schedule.
 
 ## 0.4.1-alpha - 2026-11-25
 

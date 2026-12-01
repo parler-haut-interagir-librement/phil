@@ -12,6 +12,7 @@ use Phil\ReportingBundle\Infrastructure\DependencyInjection\GlobalSenderPass;
 use Phil\ReportingBundle\Infrastructure\DependencyInjection\KeyedServicesPass;
 use Phil\ReportingBundle\Infrastructure\DependencyInjection\ReportingServices;
 use Phil\ReportingBundle\Infrastructure\DependencyInjection\TrainingReportsPass;
+use Phil\ReportingBundle\Infrastructure\Scheduler\ReportScheduleProvider;
 use Phil\SvgChart\ChartType;
 use Phil\SvgChart\Raster\ResvgRasterizer;
 use Symfony\Component\Config\Definition\Builder\NodeBuilder;
@@ -124,6 +125,12 @@ final class PhilReportingBundle extends AbstractBundle
     #[Override]
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
+        // A stateful schedule that sends only the last missed run after a stop; the application's own
+        // `scheduler.schedules` passes over these defaults.
+        if ($builder->hasExtension('scheduler')) {
+            $builder->prependExtensionConfig('scheduler', ['schedules' => [ReportScheduleProvider::NAME => ['stateful' => true, 'process_only_last_missed_run' => true]]]);
+        }
+
         // AssetMapperBundle has its own extension since Symfony 8.2; `framework.asset_mapper` is only an alias of it.
         if ($builder->hasExtension('asset_mapper')) {
             $container->extension('asset_mapper', ['paths' => [\dirname(__DIR__).'/assets/styles' => 'phil-reporting']]);

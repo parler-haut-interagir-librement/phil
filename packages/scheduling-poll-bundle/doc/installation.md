@@ -67,6 +67,32 @@ php bin/console messenger:consume scheduler_phil_scheduling_poll async
 Route `Phil\SchedulingPollBundle\Application\Message\AnnounceChosenDate` and `SendChosenDate` to an asynchronous
 transport, so that a closing does not wait for the mails.
 
+### The state of the schedule
+
+The bundle prepends `stateful: true` and `process_only_last_missed_run: true` to
+`scheduler.schedules.phil_scheduling_poll`. The schedule keeps its last run in the pool `cache.scheduler`, built on
+`cache.app`, so that a worker that restarts resumes where the last one stopped, and, when the service `lock.factory`
+exists, it runs under the lock `scheduler_phil_scheduling_poll`, in one worker at a time. After a stop, each message
+missed meanwhile runs once: a run closes the polls past their deadline, up to `closing.batch`, or erases what is past
+its delay, and the next run goes on.
+
+The application's own options pass over these ones, for instance:
+
+```yaml
+# config/packages/scheduler.yaml
+scheduler:
+    schedules:
+        phil_scheduling_poll:
+            cache_pool: cache.shared        # a pool every host reads
+            lock_factory: app.lock_factory  # a lock store every host shares
+```
+
+`stateful: false`, without a `lock_factory`, drops both the state and the lock. `cache.app` keeps its items on the file
+system by default, and `lock.factory` takes the store the application gives the Lock component, such as `LOCK_DSN` in
+Symfony's recipe: when the workers of the schedule run on several hosts, give them a pool and a lock store they share,
+such as Redis or a database, or each host keeps a state and a lock of its own. A lock only keeps two workers from
+sending the same run: a message Messenger delivers again after a failure still reaches the handler a second time.
+
 ## The recipes of the kit
 
 The templates draw their parts with the recipes `Table`, `Field`, `Input`, `NativeSelect` and `Button` of the PHIL UX

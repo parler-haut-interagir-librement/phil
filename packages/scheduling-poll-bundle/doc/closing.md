@@ -38,8 +38,8 @@ not. The closing that wins, and only it:
 - queues `AnnounceChosenDate`, which carries the poll's identifier only;
 - dispatches the event `DateChosen` — poll, slot, who closed it —, or `ClosedWithoutDate`.
 
-The schedule is stateful, in the cache pool of `schedule.cache`, so that a restarted worker does not run the missed
-messages twice, and holds a lock of `schedule.lock_factory`; the handlers are idempotent all the same.
+The schedule is stateful and holds a lock, from the options the bundle gives `scheduler.schedules.phil_scheduling_poll`
+([The state of the schedule](installation.md#the-state-of-the-schedule)); the handlers are idempotent all the same.
 
 ## The mail and its iCalendar file
 

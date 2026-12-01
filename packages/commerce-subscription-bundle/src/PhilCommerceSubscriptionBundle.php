@@ -118,7 +118,7 @@ final class PhilCommerceSubscriptionBundle extends AbstractBundle
                             ->end()
                         ->end()
                         ->scalarNode('lock_factory')
-                            ->info('Service id of the LockFactory the scheduled purge and the command run under, null for none; the default one is used when FrameworkBundle registers it. Its store must be shared by every worker.')
+                            ->info('Service id of the LockFactory the command runs under, null for none; the default one is used when FrameworkBundle registers it. Its store must be shared by every host. The schedule takes its lock from scheduler.schedules.')
                             ->defaultValue('lock.factory')
                         ->end()
                     ->end()
@@ -128,13 +128,18 @@ final class PhilCommerceSubscriptionBundle extends AbstractBundle
 
     /**
      * The check runs while extensions prepend, the one moment the container knows every registered extension;
-     * each extension then loads in a container of its own.
+     * each extension then loads in a container of its own. The schedule of the purge is made stateful, with only the
+     * last missed run sent after a stop; the application's own `scheduler.schedules` passes over these defaults.
      */
     #[Override]
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
         if (!$builder->hasExtension('phil_commerce')) {
             throw new LogicException('PhilCommerceSubscriptionBundle is a module of the core of commerce: register PhilCommerceBundle, from phil/commerce-bundle, too.');
+        }
+
+        if ($builder->hasExtension('scheduler')) {
+            $builder->prependExtensionConfig('scheduler', ['schedules' => [DeliveryAddressSchedule::NAME => ['stateful' => true, 'process_only_last_missed_run' => true]]]);
         }
 
         if (!$this->hasBundle($builder, 'DoctrineBundle')) {
@@ -205,7 +210,7 @@ final class PhilCommerceSubscriptionBundle extends AbstractBundle
     }
 
     /**
-     * The delivery addresses, their purge by a command and by a schedule, under a lock when one is found, and their
+     * The delivery addresses, their purge by a command under a lock when one is found and by a schedule, and their
      * part of the access and erasure requests when phil/privacy-bundle is installed.
      *
      * @param array{retention_days: int, phone_required_methods: list<string>, purge_batch: int, schedule: array{enabled: bool, frequency: string}, lock_factory: ?string} $config
@@ -238,7 +243,7 @@ final class PhilCommerceSubscriptionBundle extends AbstractBundle
 
         if ($config['schedule']['enabled'] && class_exists(Schedule::class)) {
             $services->set(DeliveryAddressSchedule::class)
-                ->args([$config['schedule']['frequency'], $locks])
+                ->args([$config['schedule']['frequency']])
                 ->tag('scheduler.schedule_provider', ['name' => DeliveryAddressSchedule::NAME]);
         }
 

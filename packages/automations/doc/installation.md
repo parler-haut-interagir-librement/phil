@@ -66,6 +66,24 @@ framework:
 php bin/console messenger:consume automations scheduler_automations
 ```
 
+The schedule `automations` keeps no state of its own: give it one, with a lock, in the application's configuration.
+After a stop, the ticks missed meanwhile then make one, since a tick resumes every due run up to its limit and the next
+tick goes on:
+
+```yaml
+# config/packages/scheduler.yaml
+scheduler:
+    schedules:
+        automations:
+            stateful: true                     # the last run in cache.scheduler, the lock scheduler_automations
+            process_only_last_missed_run: true
+```
+
+`cache.scheduler` is built on `cache.app`, which keeps its items on the file system by default, and the lock comes from
+`lock.factory`, when that service exists: when the workers of the schedule run on several hosts, name a pool and a lock
+store they share in `cache_pool` and `lock_factory`, such as Redis or a database. A lock only keeps two workers from
+sending the same tick: a message Messenger delivers again after a failure still reaches the handler a second time.
+
 Then pass each event a trigger reads to the engine, from a listener:
 
 ```php

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=209eb9c1970116ee5572e1e90649756720bbea04df57d1cfcfe01659fa1f429b -->
+<!-- phil-dev source-sha256=48bcfe7ae62217b736f33c7c203c691bb608a0c24ac33ec99bbe80a0bb11b3c3 -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_survey` ; chaque option a une valeur par défaut :
@@ -17,8 +17,6 @@ phil_survey:
         enabled: true
         at: '03:45'
         timezone: UTC
-        lock_factory: lock.factory
-        state_pool: cache.app
 ```
 
 | Option | Valeur par défaut | Effet |
@@ -32,8 +30,6 @@ phil_survey:
 | `pages` | `true` | Si le bundle enregistre ses pages, avec Twig. |
 | `schedule.enabled` | `true` | Si le calendrier `phil_survey` purge chaque jour les réponses échues, avec Symfony Scheduler. |
 | `schedule.at`, `schedule.timezone` | `03:45`, `UTC` | L'heure de la purge. |
-| `schedule.lock_factory` | `lock.factory` | La fabrique de verrous qui limite le calendrier à un seul *worker*, si elle existe. |
-| `schedule.state_pool` | `cache.app` | Le groupe de cache qui garde la dernière exécution du calendrier, s'il existe. |
 
 Les pages exigent la protection CSRF de Symfony, `framework.csrf_protection: true` ; son jeton est sans état et n'a pas
 besoin de session. Les [pages](pages.md) disent comment importer les routes.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5e900ef194b68ede3ba60b53617a49b63455080a72d2a550a1a147d78033715a -->
+<!-- phil-dev source-sha256=7b2db14d14198502fc7f451cb5f87b6a1356ff720e6af60926dc28fa35e70790 -->
 # Résultats, conservation et vie privée
 
 ## Résultats
@@ -31,9 +31,9 @@ Le `retention_days` d'un questionnaire fixe la durée de conservation de ses ré
 jusqu'à leur suppression. Le message `PurgeSurveyResponses`, qui ne porte rien, supprime par lots les réponses échues,
 avec leurs addenda. Son *handler* est idempotent : exécuté deux fois, il ne supprime rien la seconde fois.
 
-Avec Symfony Scheduler et Messenger, le calendrier `phil_survey` l'envoie chaque jour à `schedule.at`. Avec une fabrique
-de verrous, un seul *worker* l'exécute, peu importe combien consomment le calendrier ; avec un groupe de cache, le
-calendrier garde sa dernière exécution et rattrape une exécution manquée. Consommez-le avec :
+Avec Symfony Scheduler et Messenger, le calendrier `phil_survey` l'envoie chaque jour à `schedule.at`. Le calendrier a
+un état et, avec une fabrique de verrous, un seul *worker* l'exécute, peu importe combien consomment le calendrier
+([L'état de la planification](installation.md#létat-de-la-planification)). Consommez-le avec :
 
 ```sh
 bin/console messenger:consume scheduler_phil_survey

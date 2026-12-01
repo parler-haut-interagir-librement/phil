@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\NewsletterBundle;
 
 use Override;
+use Phil\NewsletterBundle\Application\Handler\NewsletterSchedule;
 use Phil\NewsletterBundle\Domain\ValueObject\Site;
 use Phil\NewsletterBundle\Infrastructure\DependencyInjection\NewsletterServices;
 use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
@@ -174,6 +175,12 @@ final class PhilNewsletterBundle extends AbstractBundle
     #[Override]
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
+        // A stateful schedule that sends only the last missed run after a stop; the application's own
+        // `scheduler.schedules` passes over these defaults.
+        if ($builder->hasExtension('scheduler')) {
+            $builder->prependExtensionConfig('scheduler', ['schedules' => [NewsletterSchedule::NAME => ['stateful' => true, 'process_only_last_missed_run' => true]]]);
+        }
+
         if ($builder->hasExtension('asset_mapper')) {
             $container->extension('asset_mapper', ['paths' => [self::ASSETS_DIR.'/src' => '@phil/newsletter-bundle']]);
         }

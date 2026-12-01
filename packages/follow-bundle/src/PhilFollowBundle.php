@@ -12,6 +12,7 @@ use Phil\FollowBundle\Domain\Status\FollowLevel;
 use Phil\FollowBundle\Infrastructure\DependencyInjection\CsrfProtectionPass;
 use Phil\FollowBundle\Infrastructure\DependencyInjection\FollowServices;
 use Phil\FollowBundle\Infrastructure\Http\FollowGuard;
+use Phil\FollowBundle\Infrastructure\Scheduler\FollowSchedule;
 use Symfony\Component\Config\Definition\Builder\NodeBuilder;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -107,6 +108,12 @@ final class PhilFollowBundle extends AbstractBundle
     #[Override]
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
+        // A stateful schedule that sends only the last missed run after a stop; the application's own
+        // `scheduler.schedules` passes over these defaults.
+        if ($builder->hasExtension('scheduler')) {
+            $builder->prependExtensionConfig('scheduler', ['schedules' => [FollowSchedule::NAME => ['stateful' => true, 'process_only_last_missed_run' => true]]]);
+        }
+
         if ($builder->hasExtension('framework')) {
             $container->extension('framework', ['csrf_protection' => ['stateless_token_ids' => [FollowGuard::TOKEN_ID]]]);
         }
@@ -122,7 +129,7 @@ final class PhilFollowBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{connection: string, member_subject_type: string, batch_size: int, message_bus: ?string, current_member: ?string, access: ?string, approval: ?string, parents: ?string, inheritance: array{max_depth: int}, events: list<string>, auto_follow: array{created: bool, replied: bool, level: string}, mutual: array{enabled: bool, follow_each_other: bool}, followers: array{hidden_by_default: bool}, email: array{once_until_seen: bool, resend_after: int}, notifications: array{declare_types: bool, activity: string, quiet: string, requested: string, accepted: string, followed: string}, retention: array{activity_days: int}, schedule: array{enabled: bool, at: string, timezone: string, lock_factory: ?string, state_pool: ?string}} $config */
+        /** @var array{connection: string, member_subject_type: string, batch_size: int, message_bus: ?string, current_member: ?string, access: ?string, approval: ?string, parents: ?string, inheritance: array{max_depth: int}, events: list<string>, auto_follow: array{created: bool, replied: bool, level: string}, mutual: array{enabled: bool, follow_each_other: bool}, followers: array{hidden_by_default: bool}, email: array{once_until_seen: bool, resend_after: int}, notifications: array{declare_types: bool, activity: string, quiet: string, requested: string, accepted: string, followed: string}, retention: array{activity_days: int}, schedule: array{enabled: bool, at: string, timezone: string}} $config */
         FollowServices::register($builder, $config);
     }
 
@@ -157,8 +164,6 @@ final class PhilFollowBundle extends AbstractBundle
                     ->booleanNode('enabled')->info('Whether the schedule "phil_follow" purges every day, with Symfony Scheduler.')->defaultTrue()->end()
                     ->scalarNode('at')->info('The time of the purge, HH:MM.')->defaultValue('04:15')->end()
                     ->scalarNode('timezone')->defaultValue('UTC')->end()
-                    ->scalarNode('lock_factory')->info('The lock factory that keeps the schedule to one worker; used when it exists, none when null.')->defaultValue('lock.factory')->end()
-                    ->scalarNode('state_pool')->info('The cache pool that keeps the last run of the schedule; used when it exists, none when null.')->defaultValue('cache.app')->end()
                 ->end()
             ->end();
     }

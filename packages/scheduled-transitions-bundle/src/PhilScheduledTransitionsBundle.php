@@ -71,6 +71,12 @@ final class PhilScheduledTransitionsBundle extends AbstractBundle
     #[Override]
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
+        // A stateful schedule that sends only the last missed run after a stop; the application's own
+        // `scheduler.schedules` passes over these defaults.
+        if ($builder->hasExtension('scheduler')) {
+            $builder->prependExtensionConfig('scheduler', ['schedules' => [TransitionsSchedule::NAME => ['stateful' => true, 'process_only_last_missed_run' => true]]]);
+        }
+
         if ($builder->hasExtension('doctrine')) {
             $container->extension('doctrine', ['orm' => ['mappings' => ['PhilScheduledTransitionsBundle' => [
                 'type' => 'attribute',

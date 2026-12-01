@@ -8,6 +8,7 @@ use Override;
 use Phil\TermsBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\TermsBundle\Infrastructure\DependencyInjection\TermsServices;
 use Phil\TermsBundle\Infrastructure\Notifications\NotificationsNotifier;
+use Phil\TermsBundle\Infrastructure\Scheduler\TermsSchedule;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
@@ -140,12 +141,17 @@ final class PhilTermsBundle extends AbstractBundle
     }
 
     /**
-     * Declares the types of the notices to the notifications bundle when the notices are enabled, so that the
-     * application has nothing to write for them.
+     * Makes the schedule `phil_terms` stateful, with only the last missed run sent after a stop, and declares the types
+     * of the notices to the notifications bundle when the notices are enabled, so that the application has nothing to
+     * write for them. The application's own `scheduler.schedules.phil_terms` passes over these defaults.
      */
     #[Override]
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
+        if ($builder->hasExtension('scheduler')) {
+            $builder->prependExtensionConfig('scheduler', ['schedules' => [TermsSchedule::NAME => ['stateful' => true, 'process_only_last_missed_run' => true]]]);
+        }
+
         if (!$builder->hasExtension('phil_notifications')) {
             return;
         }

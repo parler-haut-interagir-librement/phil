@@ -84,9 +84,7 @@ final class PhilSurveyBundleTest extends TestCase
         self::assertFalse($container->hasAlias(RespondentPass::RESPONDENT));
 
         $schedule = $container->getDefinition(SurveySchedule::class);
-        self::assertSame(['03:45', 'UTC'], \array_slice($schedule->getArguments(), 0, 2));
-        self::assertSame('lock.factory', $this->id($schedule->getArgument(2)));
-        self::assertSame('cache.app', $this->id($schedule->getArgument(3)));
+        self::assertSame(['03:45', 'UTC'], $schedule->getArguments());
         self::assertSame([['name' => 'phil_survey']], $schedule->getTag('scheduler.schedule_provider'));
     }
 
@@ -99,7 +97,7 @@ final class PhilSurveyBundleTest extends TestCase
             'allow_localhost' => true,
             'respondent' => 'app.member',
             'sessions' => 'app.sessions',
-            'schedule' => ['at' => '01:00', 'timezone' => 'America/Toronto', 'lock_factory' => null, 'state_pool' => null],
+            'schedule' => ['at' => '01:00', 'timezone' => 'America/Toronto'],
         ]], ['TwigBundle' => TwigBundle::class]);
 
         self::assertSame('doctrine.dbal.surveys_connection', $this->id($container->getDefinition(DbalResponseRepository::class)->getArgument(0)));
@@ -108,7 +106,7 @@ final class PhilSurveyBundleTest extends TestCase
         self::assertSame('app.sessions', (string) $container->getAlias(FeedbackSessions::class));
         self::assertFalse($container->hasDefinition(NoSessions::class));
         self::assertSame('app.member', (string) $container->getAlias(RespondentPass::RESPONDENT));
-        self::assertSame(['01:00', 'America/Toronto', null, null], $container->getDefinition(SurveySchedule::class)->getArguments());
+        self::assertSame(['01:00', 'America/Toronto'], $container->getDefinition(SurveySchedule::class)->getArguments());
         self::assertTrue($container->getDefinition(SurveyController::class)->isPublic());
         self::assertSame(CsrfProtectionPass::TOKEN_MANAGER, $this->id($container->getDefinition(SurveyGuard::class)->getArgument(0)));
         $respondent = $container->getDefinition(SurveyController::class)->getArgument(4);

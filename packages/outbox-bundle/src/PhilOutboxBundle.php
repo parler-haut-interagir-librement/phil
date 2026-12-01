@@ -11,6 +11,7 @@ use Phil\Outbox\OutboxRecord;
 use Phil\Outbox\Relay;
 use Phil\OutboxBundle\Infrastructure\DependencyInjection\OutboxServices;
 use Phil\OutboxBundle\Infrastructure\Doctrine\OutboxTable;
+use Phil\OutboxBundle\Infrastructure\Scheduler\OutboxSchedule;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
@@ -124,6 +125,18 @@ final class PhilOutboxBundle extends AbstractBundle
                     ->end()
                 ->end()
             ->end();
+    }
+
+    /**
+     * Makes the schedule `phil_outbox` stateful, with only the last missed run sent after a stop; the application's own
+     * `scheduler.schedules.phil_outbox` passes over these defaults.
+     */
+    #[Override]
+    public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
+    {
+        if ($builder->hasExtension('scheduler')) {
+            $builder->prependExtensionConfig('scheduler', ['schedules' => [OutboxSchedule::NAME => ['stateful' => true, 'process_only_last_missed_run' => true]]]);
+        }
     }
 
     /**

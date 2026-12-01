@@ -28,9 +28,6 @@ use Phil\PrivacyBundle\Domain\Retention\ErasureEffect;
 use Phil\PrivacyBundle\Domain\Subject\DataSubject;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Cache\Adapter\ArrayAdapter;
-use Symfony\Component\Lock\LockFactory;
-use Symfony\Component\Lock\Store\InMemoryStore;
 use Symfony\Component\Scheduler\Generator\MessageContext;
 use Symfony\Component\Scheduler\Trigger\TriggerInterface;
 
@@ -149,14 +146,12 @@ final class TablesPrivacyScheduleTest extends TestCase
         self::assertEquals($report, $privacy->erase(DataSubject::fromString('a')));
     }
 
-    public function testTheScheduleLocksAndKeepsItsState(): void
+    public function testTheSchedulePurgesEveryDayAtTheConfiguredTime(): void
     {
-        $schedule = new FollowSchedule('02:30', 'America/Toronto', new LockFactory(new InMemoryStore()), new ArrayAdapter())->getSchedule();
+        $schedule = new FollowSchedule('02:30', 'America/Toronto')->getSchedule();
         $messages = $schedule->getRecurringMessages();
 
         self::assertCount(1, $messages);
-        self::assertNotNull($schedule->getLock());
-        self::assertNotNull($schedule->getState());
         $trigger = $messages[0]->getTrigger();
         self::assertInstanceOf(TriggerInterface::class, $trigger);
         // The first run is today at the configured time: a date after it gives the next day at that time.
@@ -166,7 +161,7 @@ final class TablesPrivacyScheduleTest extends TestCase
         self::assertEquals([new PurgeFollowRecords()], iterator_to_array($messages[0]->getMessages($context), false));
     }
 
-    public function testTheScheduleRunsWithoutLockNorState(): void
+    public function testTheScheduleLeavesTheLockAndTheStateToTheScheduler(): void
     {
         $provider = new FollowSchedule();
         $schedule = $provider->getSchedule();

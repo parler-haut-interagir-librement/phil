@@ -17,6 +17,7 @@ use Phil\NotificationsBundle\Infrastructure\Doctrine\DbalPushSubscriptions;
 use Phil\NotificationsBundle\Infrastructure\Http\CentreRequest;
 use Phil\NotificationsBundle\Infrastructure\Idempotency\NotificationDedupe;
 use Phil\NotificationsBundle\Infrastructure\Mercure\MercureToasts;
+use Phil\NotificationsBundle\Infrastructure\Scheduler\NotificationSchedule;
 use Phil\NotificationsBundle\Infrastructure\WebPush\MinishlinkWebPushSender;
 use Phil\RateLimit\RateLimitGuard;
 use Symfony\Component\Config\Definition\Builder\NodeBuilder;
@@ -92,6 +93,12 @@ final class PhilNotificationsBundle extends AbstractBundle
     #[Override]
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
+        // A stateful schedule that sends only the last missed run after a stop; the application's own
+        // `scheduler.schedules` passes over these defaults.
+        if ($builder->hasExtension('scheduler')) {
+            $builder->prependExtensionConfig('scheduler', ['schedules' => [NotificationSchedule::NAME => ['stateful' => true, 'process_only_last_missed_run' => true]]]);
+        }
+
         if ($builder->hasExtension('mercure')) {
             $container->extension('phil_notifications', ['toasts' => ['transport' => 'mercure']]);
         }

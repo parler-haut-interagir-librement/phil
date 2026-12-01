@@ -26,6 +26,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Scheduler\Generator\MessageContext;
 use Symfony\Component\Scheduler\RecurringMessage;
+use Symfony\Component\Scheduler\Schedule;
 
 #[CoversClass(StatusPageController::class)]
 #[CoversClass(TwigPageRenderer::class)]
@@ -165,9 +166,12 @@ final class StatusPageTest extends TestCase
         $bus->dispatch(new PushStatusSnapshot('mirror'));
         self::assertFileExists($kernel->snapshotDirectory().'/feed.atom');
 
+        // The options of scheduler.schedules decorate the provider with the schedule it gives, made stateful.
         $schedule = $container->get(StatusPageSchedule::class);
-        self::assertInstanceOf(StatusPageSchedule::class, $schedule);
-        $messages = $schedule->getSchedule()->getRecurringMessages();
+        self::assertInstanceOf(Schedule::class, $schedule);
+        self::assertNotNull($schedule->getState());
+        self::assertTrue($schedule->shouldProcessOnlyLastMissedRun());
+        $messages = $schedule->getRecurringMessages();
         self::assertCount(1, $messages);
         self::assertInstanceOf(RecurringMessage::class, $messages[0]);
         self::assertSame('every 5 minutes', (string) $messages[0]->getTrigger());
