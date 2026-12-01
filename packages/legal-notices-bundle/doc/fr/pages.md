@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c182ff24f859d26b6ed6165714b0fff9f38b0e670c3019d39be98a72aae1a127 -->
+<!-- phil-dev source-sha256=c2fec7cbf6fa67e2e35e5ce6da0fe1c26660820c053b808a3ee2c3b3a3c5628a -->
 # Pages
 
 ## Les routes
@@ -56,9 +56,12 @@ activé, comme l'est souvent la production, répétez-le dans l'option `pages.ki
 l'application appelle une recette de la même façon : `{% component (phil_legal_notices_kit('Badge')) with {variant: 'secondary'} %}`.
 
 Les témoins d'une catégorie de consentement s'écrivent comme une liste dans la langue de la page — `_pk_id.*, _pk_ses.*, and
-_pk_ref.*`, `_pk_id.*, _pk_ses.* et _pk_ref.*` — par le filtre `format_list` de twig/intl-extra. Le bundle enregistre
-cette extension, et `IntlExtensionPass` la retire quand l'application enregistre la sienne : TwigExtraBundle avec sa
-partie intl activée, ou une extension Twig de la classe `Twig\Extra\Intl\IntlExtension`. Twig en a toujours une.
+_pk_ref.*`, `_pk_id.*, _pk_ses.* et _pk_ref.*` — par le filtre `format_list` de twig/intl-extra. Les liens du pied de page
+commencent par une majuscule grâce au filtre `u.title` de twig/string-extra, qui laisse les autres lettres comme le
+libellé les écrit : `WCAG statement`, là où `capitalize` écrirait `Wcag statement`. Le bundle enregistre les deux
+extensions, et `TwigExtraExtensionPass` retire chacune quand l'application enregistre la sienne : TwigExtraBundle avec sa
+partie intl ou string activée, ou une extension Twig de la classe `Twig\Extra\Intl\IntlExtension` ou
+`Twig\Extra\String\StringExtension`. Twig en a toujours une de chaque.
 
 ## Gabarits
 

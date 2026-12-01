@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=ff842e6d3a196e07204cabbafde46db09e534ea888380942ae603432cf01eb74 -->
+<!-- phil-dev source-sha256=9210d2cbb8a752a636808669c44213e1b3c5360fcbb10f244ac1dd566a65108c -->
 # Tests
 
 | Domaine | Ce qui est couvert |
 |---|---|
 | `Email`, `ContactCard` | La normalisation, les refus, les noms affichés, les fiches vides, les rôles téléphoniques |
-| `PersonName`, `NameConventions` | De vrais noms de chaque culture, écrits et triés — français, néerlandais des Pays-Bas et de Belgique, allemand, espagnol, portugais, italien, anglais, chinois, japonais, coréen, hongrois, vietnamien, islandais —, les ordres donnés, les refus, les limites |
+| `PersonName`, `NameConventions` | De vrais noms de chaque culture, écrits et triés — français, néerlandais des Pays-Bas et de Belgique, allemand, espagnol, portugais, italien, anglais, chinois, japonais, coréen, hongrois, vietnamien, islandais —, les ordres donnés, la majuscule d'une particule gardée selon les règles du turc et du néerlandais, les refus, les limites |
 | `VCard`, `SchemaOrg` | Chaque propriété, l'échappement, le repli entre deux caractères, les personnes et les organisations |
 | `ContactCardArray` | L'aller-retour, les clés absentes, les noms structurés, et chaque façon dont une fiche enregistrée est refusée |
 | `JSContactWriter`, `JSContactReader` | Chaque propriété écrite, l'aller-retour, chaque avis, chaque refus, les limites |

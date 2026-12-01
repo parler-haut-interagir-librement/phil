@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=760d676b99fa5f523693b1e996b5f850bcdf6df3ce85ae067e3dbcf41839dacf -->
+<!-- phil-dev source-sha256=33e0e420a42a5ab51f688fa12d4eac926715c2b5e07d703494c894149e4a74f0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/contact` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Corrigé
+
+- La majuscule de ce que `PersonName::sortKey()` garde d'une particule suit les règles de la langue du nom, par
+  `symfony/string`, désormais requis : `İbn Sina, Ali` pour un nom turc plutôt que `Ibn Sina, Ali`, `IJ` en néerlandais.
 
 ## 0.1.0-alpha - 2026-11-12
 

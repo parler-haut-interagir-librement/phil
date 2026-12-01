@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2b0636797f4d77ebf8a7b13d1294682b0e23fed8b707b76ed766a3b6d815aae8 -->
+<!-- phil-dev source-sha256=6c9414c7a647d521ee51236d2fa8801d52b1fe94525c5c7112d1865979fde1f6 -->
 # phil/contact
 
 **Une fiche de contact pour une personne ou une organisation, prête à enregistrer en vCard ou en JSON-LD.**
@@ -85,7 +85,7 @@ VCard::of($card);                     // "BEGIN:VCARD\r\nVERSION:4.0\r\nKIND:ind
 ## Prérequis
 
 PHP 8.5 ou plus récent avec `ext-filter`, `ext-intl` et `ext-mbstring` ; `phil/phone`, `phil/url`,
-`phil/instant-messenger` et `phil/address` 0.1, et `phil/enums` 0.3.
+`phil/instant-messenger` et `phil/address` 0.1, `phil/enums` 0.3 et `symfony/string` 8.2.
 
 ## Contribuer
 

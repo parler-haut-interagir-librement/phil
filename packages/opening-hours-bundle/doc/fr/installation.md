@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=9103fc4dd25c3ef6bda667b548aeb647995d279376483e24e6882c1818c8b837 -->
+<!-- phil-dev source-sha256=45046797db02cee048ce1bd1de44d70c1c329f760453b180d647650a8a018aa1 -->
 # Installation
 
 | Prérequis | Version | Pourquoi |
 |---|---|---|
 | PHP | 8.5 ou plus récent | Le plancher que déclare le bundle |
 | `ext-intl` | toutes | Les jours, les dates et les heures écrits par ICU |
-| `ext-mbstring` | toutes | Les noms de jours avec une majuscule dans toute écriture |
+| `symfony/string` | ^8.2 | La première lettre d'un jour mise en majuscule selon les règles de sa langue : `İ` en turc, `IJ` en néerlandais |
 | `phil/opening-hours` | ^0.1@dev | Les heures |
 | `psr/clock` | ^1.0 | Maintenant, pour Twig ; le service `clock` du conteneur, que FrameworkBundle enregistre dès que `symfony/clock` est installé |
 | `symfony/form`, `symfony/options-resolver` | ^8.2 | Le formulaire |

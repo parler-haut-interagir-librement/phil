@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=778b92d5f9bb5479901bfa9272a46642c821c8e37ae4aee74c55bc42d4f9ebf0 -->
+<!-- phil-dev source-sha256=050bde9058fde967b12622cf6eb84d9239fcbb0dbcfd9964f14f25e98f7c0004 -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -21,7 +21,7 @@
 | Le budget, `ExpansionBudget` | Ses bornes, ce que coûte chaque événement, un événement coupé aux occurrences restantes, l'arrêt consigné une fois, la remise à zéro ; une requête de 1 500 règles qui ne correspondent jamais, tenue dans un temps borné qui croît avec le budget et non avec les événements |
 | Le calendrier d'un membre | La valeur de chaque source, suivre, masquer et oublier, 200 choix au plus, le brouillon validé ; ce à quoi il participe, ce qu'il organise et ce qu'il suit moins ce qu'il masque, en une période et une requête d'organisateurs ; les secrets de flux émis, révoqués, refusés lorsqu'ils sont mal formés |
 | Le flux d'un membre, la vie privée, le formulaire de choix | Des occurrences comme fichier à elles, la réponse privée, `304`, `404` pour un secret révoqué, inconnu ou mal formé ; l'exportation et un effacement exécutés deux fois ; les champs du formulaire ; le composant d'un membre, et sa note lorsque le budget coupe la période |
-| Pages propres, impression | Les adresses lues par `phil/url`, leur borne, une nouvelle règle qui les retire ; les mois imprimés (éléments à cheval sur des mois, un élément annulé, un élément qui finit à minuit, des semaines à partir du dimanche), les bornes, le PDF |
+| Pages propres, impression | Les adresses lues par `phil/url`, leur borne, une nouvelle règle qui les retire ; les mois imprimés (éléments à cheval sur des mois, un élément annulé, un élément qui finit à minuit, des semaines à partir du dimanche, des noms dont seule la première lettre prend la majuscule selon les règles de leur langue en portugais, en azéri, en turc, en catalan et en néerlandais), les bornes, le PDF |
 
 Une suite fonctionnelle démarre un noyau avec FrameworkBundle, DoctrineBundle sur SQLite, TwigBundle, PhilRecurrenceBundle
 et le bundle : `CalendarBundleTest` stocke des événements et leurs organisateurs, les trouve par période, par

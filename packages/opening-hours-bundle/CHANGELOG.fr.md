@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b49d7d00b6d9bbbd8173b203a4d8bf05f6c008d2f53db2aba0ed871645b934f8 -->
+<!-- phil-dev source-sha256=43fe17da48c93969c008152cd033b33ee2738dbe0d6515b0ae46635f04022c5d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,14 +11,19 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.1.1-alpha.
 
-Développement seulement.
-
 ### Modifié
 
 - Les prérequis de développement demandent la dernière mineure de chaque dépendance (`doctrine/orm` 3.8, `doctrine/dbal`
   4.6, `doctrine/doctrine-bundle` 3.4, `twig/twig` 3.31).
 - Les prérequis de développement prennent `twig/twig` 3.31.1 ou plus récent, qui corrige les avis sur son bac à sable
   publiés le 2026-11-24.
+
+### Corrigé
+
+- Les libellés de jours d'`OpeningHoursType` n'ont que leur première lettre en majuscule : `Segunda-feira` en portugais
+  plutôt que `Segunda-Feira`. Ces libellés et le `heading` d'`opening_hours_week` prennent leur majuscule selon les
+  règles de la langue, par `symfony/string`, désormais requis : le `İ` pointé du turc, le `IJ` du néerlandais.
+  `ext-mbstring` n'est plus requis.
 
 ## 0.1.0-alpha - 2026-11-11
 
