@@ -43,7 +43,7 @@ final readonly class GlobalSenderPass implements CompilerPassInterface
             return true;
         }
 
-        return array_any($headers->getMethodCalls(), fn ($call): bool => $this->addsFrom($call));
+        return array_any($headers->getMethodCalls(), fn (mixed $call): bool => $this->addsFrom($call));
     }
 
     /**
