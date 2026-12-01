@@ -40,7 +40,7 @@ final class OpeningHoursType extends AbstractType
 
         foreach (DayOfWeek::cases() as $day) {
             $builder->add(strtolower($day->name), TextType::class, [
-                'label' => mb_convert_case(Intl::day($day, $locale), \MB_CASE_TITLE),
+                'label' => Intl::capital(Intl::day($day, $locale), $locale),
                 'translation_domain' => false,
                 'required' => false,
                 'invalid_message' => 'These hours cannot be read: type ranges such as 09:00-12:00, 13:00-17:00.',

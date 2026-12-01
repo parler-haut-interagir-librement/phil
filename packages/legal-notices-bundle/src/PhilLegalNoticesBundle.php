@@ -5,13 +5,15 @@ declare(strict_types=1);
 namespace Phil\LegalNoticesBundle;
 
 use Override;
-use Phil\LegalNoticesBundle\Infrastructure\DependencyInjection\IntlExtensionPass;
 use Phil\LegalNoticesBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\LegalNoticesBundle\Infrastructure\DependencyInjection\LegalNoticesServices;
+use Phil\LegalNoticesBundle\Infrastructure\DependencyInjection\TwigExtraExtensionPass;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Twig\Extra\Intl\IntlExtension;
+use Twig\Extra\String\StringExtension;
 
 /**
  * The legal notice and the privacy policy of a site, wired from its configuration:
@@ -54,15 +56,16 @@ final class PhilLegalNoticesBundle extends AbstractBundle
     protected string $extensionAlias = 'phil_legal_notices';
 
     /**
-     * The recipes of the kit are named after the components subdirectory of the Toolkit; the extension of twig/intl-extra
-     * is left to the application when it registers its own.
+     * The recipes of the kit are named after the components subdirectory of the Toolkit; the extensions of
+     * twig/intl-extra and twig/string-extra are left to the application when it registers its own.
      */
     #[Override]
     public function build(ContainerBuilder $container): void
     {
         $container->addCompilerPass(new KitSubdirectoryPass());
         // Priority 1: before the TwigEnvironmentPass of TwigBundle (priority 0), which adds the extensions to Twig.
-        $container->addCompilerPass(new IntlExtensionPass(), priority: 1);
+        $container->addCompilerPass(new TwigExtraExtensionPass(LegalNoticesServices::INTL_EXTENSION, IntlExtension::class), priority: 1);
+        $container->addCompilerPass(new TwigExtraExtensionPass(LegalNoticesServices::STRING_EXTENSION, StringExtension::class), priority: 1);
     }
 
     #[Override]

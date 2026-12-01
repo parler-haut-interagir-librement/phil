@@ -20,7 +20,7 @@
 | The budget, `ExpansionBudget` | Its bounds, what each event costs, an event cut at the occurrences left, the stop logged once, the reset; a request of 1,500 rules that never match, held to a bounded time that grows with the budget and not with the events |
 | A member's calendar | The value of each source, following, hiding and forgetting, 200 choices at most, the draft validated; attended, hosted and followed less hidden, in one period and one query of hosts; the secrets of feeds issued, revoked, refused when malformed |
 | A member's feed, privacy, the choice form | Occurrences as a file of their own, the private answer, `304`, `404` for a secret revoked, unknown or malformed; the export and an erasure run twice; the form's fields; the component of a member, and its note when the budget cuts the period |
-| Pages of their own, printing | Addresses read by `phil/url`, their bound, a new rule that takes them away; the months printed — items across months, a cancelled one, an item that ends at midnight, weekdays from Sunday —, the bounds, the PDF |
+| Pages of their own, printing | Addresses read by `phil/url`, their bound, a new rule that takes them away; the months printed — items across months, a cancelled one, an item that ends at midnight, weekdays from Sunday, names with only their first letter a capital by the rules of their language in Portuguese, Azerbaijani, Turkish, Catalan and Dutch —, the bounds, the PDF |
 
 A functional suite boots a kernel with FrameworkBundle, DoctrineBundle on SQLite, TwigBundle, PhilRecurrenceBundle
 and the bundle: `CalendarBundleTest` stores events and their hosts, finds them by period, host and tag, asks both

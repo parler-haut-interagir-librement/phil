@@ -15,9 +15,9 @@ use Phil\LegalNoticesBundle\Infrastructure\Body\MarkupBody;
 use Phil\LegalNoticesBundle\Infrastructure\Consent\ConfiguredConsentCategories;
 use Phil\LegalNoticesBundle\Infrastructure\Console\AnnounceCommand;
 use Phil\LegalNoticesBundle\Infrastructure\Console\CheckCommand;
-use Phil\LegalNoticesBundle\Infrastructure\DependencyInjection\IntlExtensionPass;
 use Phil\LegalNoticesBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\LegalNoticesBundle\Infrastructure\DependencyInjection\LegalNoticesServices;
+use Phil\LegalNoticesBundle\Infrastructure\DependencyInjection\TwigExtraExtensionPass;
 use Phil\LegalNoticesBundle\Infrastructure\Http\DocumentController;
 use Phil\LegalNoticesBundle\Infrastructure\Privacy\ScheduleRetentionDurations;
 use Phil\LegalNoticesBundle\Infrastructure\Sitemap\LegalUrlProvider;
@@ -47,6 +47,7 @@ use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
 use Twig\Extra\Intl\IntlExtension;
+use Twig\Extra\String\StringExtension;
 use Twig\Extra\TwigExtraBundle\DependencyInjection\TwigExtraExtension;
 
 #[CoversClass(PhilLegalNoticesBundle::class)]
@@ -102,6 +103,7 @@ final class PhilLegalNoticesBundleTest extends TestCase
             KitComponents::class,
             LegalNoticesExtension::class,
             LegalNoticesServices::INTL_EXTENSION,
+            LegalNoticesServices::STRING_EXTENSION,
             CheckCommand::class,
             AnnounceCommand::class,
             LegalUrlProvider::class,
@@ -132,6 +134,8 @@ final class PhilLegalNoticesBundleTest extends TestCase
         self::assertSame(['twig.attribute_extension' => [[]], 'twig.runtime' => [[]]], $container->getDefinition(LegalNoticesExtension::class)->getTags());
         self::assertSame(IntlExtension::class, $container->getDefinition(LegalNoticesServices::INTL_EXTENSION)->getClass());
         self::assertSame(['twig.extension' => [[]]], $container->getDefinition(LegalNoticesServices::INTL_EXTENSION)->getTags());
+        self::assertSame(StringExtension::class, $container->getDefinition(LegalNoticesServices::STRING_EXTENSION)->getClass());
+        self::assertSame(['twig.extension' => [[]]], $container->getDefinition(LegalNoticesServices::STRING_EXTENSION)->getTags());
         self::assertEquals([new Reference(LegalNotices::class)], $container->getDefinition(CheckCommand::class)->getArguments());
         self::assertTrue($container->getDefinition(CheckCommand::class)->hasTag('console.command'));
         self::assertEquals([new Reference(LegalNotices::class), new Reference('event_dispatcher'), new Reference('clock')], $container->getDefinition(AnnounceCommand::class)->getArguments());
@@ -233,7 +237,7 @@ final class PhilLegalNoticesBundleTest extends TestCase
 
         self::assertContainsOnlyInstancesOf(KitSubdirectoryPass::class, array_filter($container->getCompilerPassConfig()->getBeforeOptimizationPasses(), static fn (object $pass): bool => $pass instanceof KitSubdirectoryPass));
         self::assertCount(1, array_filter($container->getCompilerPassConfig()->getBeforeOptimizationPasses(), static fn (object $pass): bool => $pass instanceof KitSubdirectoryPass));
-        self::assertCount(1, array_filter($container->getCompilerPassConfig()->getBeforeOptimizationPasses(), static fn (object $pass): bool => $pass instanceof IntlExtensionPass));
+        self::assertCount(2, array_filter($container->getCompilerPassConfig()->getBeforeOptimizationPasses(), static fn (object $pass): bool => $pass instanceof TwigExtraExtensionPass));
     }
 
     public function testTheIntlPassRunsBeforeTwigAtPriorityOneNotHigher(): void
@@ -249,18 +253,19 @@ final class PhilLegalNoticesBundleTest extends TestCase
 
         $passes = array_map(static fn (object $pass): string => $pass::class, $container->getCompilerPassConfig()->getBeforeOptimizationPasses());
         $marker = array_search(true, array_map(static fn (string $class): bool => str_contains($class, '@anonymous'), $passes), true);
-        $intl = array_search(IntlExtensionPass::class, $passes, true);
+        $extras = array_keys($passes, TwigExtraExtensionPass::class, true);
         $twig = array_search(TwigEnvironmentPass::class, $passes, true);
         self::assertIsInt($marker);
-        self::assertIsInt($intl);
+        self::assertCount(2, $extras);
         self::assertIsInt($twig);
-        self::assertGreaterThan($marker, $intl, 'IntlExtensionPass must run at priority 1, after a pass of priority 2.');
-        self::assertLessThan($twig, $intl);
+        self::assertGreaterThan($marker, min($extras), 'TwigExtraExtensionPass must run at priority 1, after a pass of priority 2.');
+        self::assertLessThan($twig, max($extras));
     }
 
     /**
-     * The extension of twig/intl-extra is registered whatever the extensions loaded beside: inside the loading of a
-     * bundle, they are not known yet. IntlExtensionPass removes it when the application has its own.
+     * The extensions of twig/intl-extra and twig/string-extra are registered whatever the extensions loaded beside:
+     * inside the loading of a bundle, they are not known yet. TwigExtraExtensionPass removes each one when the
+     * application has its own.
      */
     public function testTheIntlExtensionIsRegisteredBesideTwigExtraBundle(): void
     {
@@ -269,6 +274,7 @@ final class PhilLegalNoticesBundleTest extends TestCase
         $this->extension()->load([[]], $container);
 
         self::assertTrue($container->hasDefinition(LegalNoticesServices::INTL_EXTENSION));
+        self::assertTrue($container->hasDefinition(LegalNoticesServices::STRING_EXTENSION));
     }
 
     public function testTheSourcesOfTheApplication(): void

@@ -95,7 +95,7 @@ foreach ($calendar->occurrences($from, $through, 'association', '42') as $occurr
 
 PHP 8.5 or later with `ext-intl`, `ext-mbstring` and `ext-sodium`; `phil/recurrence`, `phil/recurrence-bundle`, `phil/url`,
 `phil/doctrine-behaviours` and `phil/locale-dimensions` 0.1; Doctrine ORM 3.7 and DBAL 4.5; Symfony 8.2's dependency
-injection, config, form, HTTP foundation, UID, validator and workflow; PSR-20's clock and PSR-3's logger. Twig,
+injection, config, form, HTTP foundation, string, UID, validator and workflow; PSR-20's clock and PSR-3's logger. Twig,
 Symfony UX Live Component with Twig Component and the Stimulus bundle with the recipes of the PHIL UX kit, AssetMapper,
 the console, `phil/almanac`, `phil/paged-media`, `phil/privacy-bundle` and `phil/taxonomy-bundle` are optional.
 

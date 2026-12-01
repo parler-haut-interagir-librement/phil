@@ -44,8 +44,8 @@ final readonly class OpeningHoursExtension
 
     /**
      * The week, a row a run of days with the same hours. `days` is written as ICU writes it, `lundi – vendredi`; the
-     * `heading`, `Lundi – vendredi`, `Monday – Friday`, only has its first letter made a capital, for the start of a
-     * line.
+     * `heading`, `Lundi – vendredi`, `Monday – Friday`, only has its first letter made a capital by the rules of the
+     * language, for the start of a line.
      *
      * @return list<array{days: string, heading: string, hours: ?string}>
      */
@@ -57,7 +57,7 @@ final readonly class OpeningHoursExtension
         return array_map(function (array $group) use ($name, $locale): array {
             $days = implode(' – ', array_unique([$name($group['days'][0]), $name(array_last($group['days']))]));
 
-            return ['days' => $days, 'heading' => mb_strtoupper(mb_substr($days, 0, 1)).mb_substr($days, 1), 'hours' => $this->hours($group['hours'], $locale)];
+            return ['days' => $days, 'heading' => Intl::capital($days, $locale), 'hours' => $this->hours($group['hours'], $locale)];
         }, $hours?->groups() ?? []);
     }
 

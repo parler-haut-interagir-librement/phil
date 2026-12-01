@@ -53,9 +53,12 @@ as production often is, repeat it in the option `pages.kit_subdirectory`. A temp
 recipe the same way: `{% component (phil_legal_notices_kit('Badge')) with {variant: 'secondary'} %}`.
 
 The cookies of a consent category are written as a list in the language of the page — `_pk_id.*, _pk_ses.*, and
-_pk_ref.*`, `_pk_id.*, _pk_ses.* et _pk_ref.*` — by the `format_list` filter of twig/intl-extra. The bundle registers
-that extension, and `IntlExtensionPass` removes it when the application registers its own: TwigExtraBundle with its
-intl part enabled, or a Twig extension of the class `Twig\Extra\Intl\IntlExtension`. Twig always holds one.
+_pk_ref.*`, `_pk_id.*, _pk_ses.* et _pk_ref.*` — by the `format_list` filter of twig/intl-extra. The footer links start
+with a capital by the `u.title` filter of twig/string-extra, which leaves the other letters as the label writes them:
+`WCAG statement`, where `capitalize` would write `Wcag statement`. The bundle registers both extensions, and
+`TwigExtraExtensionPass` removes each one when the application registers its own: TwigExtraBundle with its intl or
+string part enabled, or a Twig extension of the class `Twig\Extra\Intl\IntlExtension` or
+`Twig\Extra\String\StringExtension`. Twig always holds one of each.
 
 ## Templates
 

@@ -84,7 +84,7 @@ This site is published by **${publisher_name}**, ${publisher_address}.
 
 ## Requirements
 
-PHP 8.5 or later with `ext-intl`, Symfony 8.2 or later, Twig with twig/intl-extra, Symfony UX Twig Components and the
+PHP 8.5 or later with `ext-intl`, Symfony 8.2 or later, Twig with twig/intl-extra and twig/string-extra, Symfony UX Twig Components and the
 recipes `badge` and `table` of the PHIL UX kit, or of the Shadcn kit on Tailwind; phil/markup, phil/privacy-bundle,
 phil/terms-bundle and phil/sitemap-bundle are optional.
 

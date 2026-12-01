@@ -20,6 +20,7 @@ use Phil\LegalNoticesBundle\Tests\Unit\Fixture\Announcements;
 use Phil\LegalNoticesBundle\Tests\Unit\Fixture\Kit;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Bridge\Twig\Extension\TranslationExtension;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -30,7 +31,9 @@ use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
 use Twig\Environment;
 use Twig\Extension\AttributeExtension;
+use Twig\Extra\String\StringExtension;
 use Twig\Loader\ArrayLoader;
+use Twig\Loader\FilesystemLoader;
 use Twig\RuntimeLoader\FactoryRuntimeLoader;
 
 #[CoversClass(FooterLinks::class)]
@@ -146,6 +149,40 @@ final class TwigAndConsoleTest extends TestCase
         self::assertCount(4, $links);
         self::assertSame([$link, $link], \array_slice($links, 2));
         self::assertSame('policy.terms', $links[1]['label']);
+    }
+
+    /**
+     * The footer template makes the first letter of a link a capital and leaves the others as they are written: an
+     * acronym stays one, `WCAG statement`, not `Wcag statement`.
+     */
+    public function testTheFooterLinksKeepTheCapitalsOfTheirLabels(): void
+    {
+        $provider = new readonly class implements FooterLinkProvider {
+            public function footerLinks(): array
+            {
+                return [
+                    ['url' => '/accessibility', 'label' => 'WCAG statement', 'domain' => 'other'],
+                    ['url' => '/data', 'label' => 'your data under the GDPR', 'domain' => 'other'],
+                    ['url' => '/ijs', 'label' => 'éditeur', 'domain' => 'other'],
+                ];
+            }
+        };
+        $extension = new LegalNoticesExtension(new FooterLinks(Kit::notices(), $this->urls(), new MockClock(new DateTimeImmutable('2026-12-01')), [], [$provider]));
+        $loader = new FilesystemLoader();
+        $loader->addPath(\dirname(__DIR__, 2).'/templates', 'PhilLegalNotices');
+
+        $twig = new Environment($loader);
+        $twig->addExtension(new AttributeExtension(LegalNoticesExtension::class));
+        $twig->addExtension(new TranslationExtension());
+        $twig->addExtension(new StringExtension());
+        $twig->addRuntimeLoader(new FactoryRuntimeLoader([LegalNoticesExtension::class => static fn (): LegalNoticesExtension => $extension]));
+
+        $html = $twig->render('@PhilLegalNotices/_links.html.twig');
+
+        self::assertStringContainsString('<a href="/accessibility">WCAG statement</a>', $html);
+        self::assertStringContainsString('<a href="/data">Your data under the GDPR</a>', $html);
+        self::assertStringContainsString('<a href="/ijs">Éditeur</a>', $html);
+        self::assertStringContainsString('<a href="/legal">Link.legal_notice</a>', $html, 'without a translator, the key is written');
     }
 
     private function urls(): UrlGenerator

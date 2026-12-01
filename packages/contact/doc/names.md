@@ -57,7 +57,7 @@ Korean names written in their own characters are joined without a space, `毛泽
 
 `sortKey()` puts the sorted family name first, then the given and additional names, then what the sort leaves out of
 the particle: `Gogh, Vincent van`. What the key keeps of a particle starts with a capital, as a sorted list prints it:
-`Du Bellay, Joachim`. A culture that sorts by the given name puts it first: `Giáp, Võ Nguyên`. Sort the keys with a
+`Du Bellay, Joachim`; the capital follows the rules of the name's language, `İbn Sina, Ali` in Turkish. A culture that sorts by the given name puts it first: `Giáp, Võ Nguyên`. Sort the keys with a
 collator of the reader's language, `Collator::compare()` of `ext-intl`: the key orders the parts, the collator orders
 the letters.
 

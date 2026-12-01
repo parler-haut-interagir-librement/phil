@@ -3,7 +3,7 @@
     <nav aria-label="{{ 'links.label'|trans({}, 'phil_legal_notices') }}">
         <ul>
             {% for link in links %}
-                <li><a href="{{ link.url }}">{{ link.label|trans({}, link.domain)|capitalize }}</a></li>
+                <li><a href="{{ link.url }}">{{ link.label|trans({}, link.domain)|u.title }}</a></li>
             {% endfor %}
         </ul>
     </nav>

@@ -10,14 +10,19 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.1-alpha.
 
-Development only.
-
 ### Changed
 
 - The development requirements ask for the latest minor of each dependency (`doctrine/orm` 3.8, `doctrine/dbal` 4.6,
   `doctrine/doctrine-bundle` 3.4, `twig/twig` 3.31).
 - The development requirements take `twig/twig` 3.31.1 or later, which fixes the advisories of its sandbox published on
   2026-11-24.
+
+### Fixed
+
+- The day labels of `OpeningHoursType` only have their first letter made a capital: `Segunda-feira` in Portuguese
+  rather than `Segunda-Feira`. Those labels and the `heading` of `opening_hours_week` take their capital by the rules
+  of the language, through `symfony/string`, now required: the dotted `İ` of Turkish, the `IJ` of Dutch. `ext-mbstring`
+  is no longer required.
 
 ## 0.1.0-alpha - 2026-11-11
 

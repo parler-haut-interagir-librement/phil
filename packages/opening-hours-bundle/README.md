@@ -57,8 +57,8 @@ $builder->add('hours', OpeningHoursType::class);
 
 ## Requirements
 
-PHP 8.5 or later with `ext-intl` and `ext-mbstring`; `phil/opening-hours` 0.1; `psr/clock` 1; `symfony/config`,
-`symfony/dependency-injection`, `symfony/form` and `symfony/options-resolver` 8.2 or later. Doctrine DBAL and Twig
+PHP 8.5 or later with `ext-intl`; `phil/opening-hours` 0.1; `psr/clock` 1; `symfony/config`,
+`symfony/dependency-injection`, `symfony/form`, `symfony/options-resolver` and `symfony/string` 8.2 or later. Doctrine DBAL and Twig
 are optional. With Twig, the container needs a `clock` service, which FrameworkBundle registers once `symfony/clock`
 is installed: without it, the container does not compile.
 

@@ -192,6 +192,30 @@ final class PersonNameTest extends TestCase
         self::assertSame('Élan Gaulle, Charles d’', PersonName::of('Charles', 'Gaulle', 'd’élan', culture: 'fr')->sortKey());
     }
 
+    /**
+     * The capital of what the key keeps of a particle follows the name's language: the dotted `İ` of Turkish, `IJ` in
+     * Dutch; the rest of the particle stays as it is written, and Portuguese leaves the particle out of the key.
+     */
+    public function testTheCapitalOfAKeptParticleFollowsTheNamesLanguage(): void
+    {
+        self::assertSame(['İbn Sina, Ali', 'İbn Sina, Ali', 'Ibn Sina, Ali'], [
+            PersonName::of('Ali', 'Sina', 'ibn', culture: 'tr')->sortKey(),
+            PersonName::of('Ali', 'Sina', 'ibn', culture: 'TR-tr')->sortKey(),
+            PersonName::of('Ali', 'Sina', 'ibn', culture: 'en')->sortKey(),
+        ]);
+        self::assertSame(['Ibn Sina, Ali', 'IJsbrand Jansen, Piet', 'Ijsbrand Jansen, Piet'], [
+            PersonName::of('Ali', 'Sina', 'ibn')->sortKey(),
+            PersonName::of('Piet', 'Jansen', 'ijsbrand', culture: 'nl-BE')->sortKey(),
+            PersonName::of('Piet', 'Jansen', 'ijsbrand', culture: 'fr')->sortKey(),
+        ]);
+        self::assertSame(['In ’t Veld, Jan', 'De Sant Jordi, Ramon', 'Sousa, Ana de', 'VAN Rompuy, Herman'], [
+            PersonName::of('Jan', 'Veld', 'in ’t', culture: 'nl-BE')->sortKey(),
+            PersonName::of('Ramon', 'Sant Jordi', 'de', culture: 'ca')->sortKey(),
+            PersonName::of('Ana', 'Sousa', 'de', culture: 'pt-BR')->sortKey(),
+            PersonName::of('Herman', 'Rompuy', 'vAN', culture: 'nl-BE')->sortKey(),
+        ]);
+    }
+
     public function testALongLanguageTagIsCutAtFortyCharactersInTheReason(): void
     {
         try {

@@ -5,6 +5,7 @@
 | PHP | 8.5 or later | The floor the bundle declares |
 | `ext-intl` | any | When an occurrence takes place, written by ICU |
 | `ext-mbstring` | any | Lengths and line folding in characters |
+| `symfony/string` | ^8.2 | The first letter of a printed month or weekday made a capital by the rules of its language |
 | `ext-sodium` | any | The secret of a member's feed, written in hexadecimal |
 | `phil/recurrence`, `phil/recurrence-bundle` | ^0.1@dev | The rules, their column type `phil_rrule` and their form field |
 | `phil/doctrine-behaviours`, `phil/locale-dimensions` | ^0.1@dev | The translations of events and venues, and their locales |

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Phil\LegalNoticesBundle\Tests\Functional;
 
 use Override;
-use Phil\LegalNoticesBundle\Infrastructure\DependencyInjection\IntlExtensionPass;
 use Phil\LegalNoticesBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\LegalNoticesBundle\Infrastructure\DependencyInjection\LegalNoticesServices;
+use Phil\LegalNoticesBundle\Infrastructure\DependencyInjection\TwigExtraExtensionPass;
 use Phil\LegalNoticesBundle\Infrastructure\Twig\KitComponents;
 use Phil\LegalNoticesBundle\Infrastructure\Twig\LegalNoticesExtension;
 use Phil\LegalNoticesBundle\PhilLegalNoticesBundle;
@@ -26,7 +26,7 @@ use Symfony\Component\HttpKernel\KernelInterface;
  */
 #[CoversClass(PhilLegalNoticesBundle::class)]
 #[CoversClass(KitSubdirectoryPass::class)]
-#[CoversClass(IntlExtensionPass::class)]
+#[CoversClass(TwigExtraExtensionPass::class)]
 #[CoversClass(KitComponents::class)]
 #[CoversClass(LegalNoticesExtension::class)]
 final class LegalNoticesBundleTest extends WebTestCase
@@ -131,12 +131,13 @@ final class LegalNoticesBundleTest extends WebTestCase
      */
     public static function twigExtra(): iterable
     {
-        yield 'an application with TwigExtraBundle, its intl part enabled' => [true];
+        yield 'an application with TwigExtraBundle, its intl and string parts enabled' => [true];
         yield 'an application without TwigExtraBundle' => [false];
     }
 
     /**
-     * Twig holds one extension of twig/intl-extra, TwigExtraBundle's when the application has it, else the bundle's.
+     * Twig holds one extension of twig/intl-extra and one of twig/string-extra, TwigExtraBundle's when the application
+     * has it, else the bundle's.
      */
     #[DataProvider('twigExtra')]
     public function testTheListsOfThePagesAreWrittenWithOrWithoutTwigExtraBundle(bool $twigExtra): void
@@ -149,6 +150,9 @@ final class LegalNoticesBundleTest extends WebTestCase
         self::assertStringContainsString('Cookies: _pk_id.*, _pk_ses.*, and _pk_ref.*', (string) $client->getResponse()->getContent());
         self::assertSame($twigExtra, self::getContainer()->has('twig.extension.intl'));
         self::assertSame(!$twigExtra, self::getContainer()->has(LegalNoticesServices::INTL_EXTENSION));
+        self::assertSame($twigExtra, self::getContainer()->has('twig.extension.string'));
+        self::assertSame(!$twigExtra, self::getContainer()->has(LegalNoticesServices::STRING_EXTENSION));
+        self::assertStringContainsString('<a href="/legal">Legal notice</a>', (string) $client->getResponse()->getContent());
     }
 
     public function testThePagesInEachLocale(): void

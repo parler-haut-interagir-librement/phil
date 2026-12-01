@@ -49,6 +49,22 @@ final class IntlTest extends TestCase
         self::assertSame('lundi', Intl::day(DayOfWeek::Monday, null));
     }
 
+    /**
+     * Only the first letter becomes a capital, by the rules of the language: the dotted `İ` of Turkish, the `IJ` of
+     * Dutch, Portuguese and Catalan words whose following letters stay as they are.
+     */
+    public function testTheFirstLetterIsACapitalByTheLanguagesRules(): void
+    {
+        self::assertSame(['İstanbul ili', 'Istanbul ili'], [Intl::capital('istanbul ili', 'tr_TR'), Intl::capital('istanbul ili', 'en')]);
+        self::assertSame(['IJsselmeer en ijmuiden', 'IJs', 'Ijs'], [Intl::capital('ijsselmeer en ijmuiden', 'nl'), Intl::capital('ijs', 'nl_BE'), Intl::capital('ijs', 'fr')]);
+        self::assertSame(['Segunda-feira – quarta-feira', 'L’hospitalet, d’Urgell'], [Intl::capital('segunda-feira – quarta-feira', 'pt'), Intl::capital('l’hospitalet, d’Urgell', 'ca')]);
+        self::assertSame(['« Lundi', 'MARDI', 'ÉTé', ''], [Intl::capital('« lundi', 'fr'), Intl::capital('mARDI', 'fr'), Intl::capital('éTé', 'fr'), Intl::capital('', 'fr')]);
+        self::assertSame(['İlkbahar', 'Ilkbahar'], [Intl::capital('ilkbahar', 'tr-Latn-TR'), Intl::capital('ilkbahar', 'trTR')]);
+
+        Locale::setDefault('tr_TR');
+        self::assertSame('İlkbahar', Intl::capital('ilkbahar', null));
+    }
+
     public function testManyLanguagesStillWriteTheirOwnWords(): void
     {
         foreach (range(1, 100) as $number) {

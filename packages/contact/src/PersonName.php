@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Phil\Contact;
 
+use Locale;
 use Phil\Contact\Exception\InvalidContact;
+
+use function Symfony\Component\String\u;
 
 /**
  * The name of a person in its parts: the given name, additional names, the particle and the family name, a second
@@ -25,6 +28,9 @@ final readonly class PersonName
     public const int MAX_ADDITIONAL = 10;
 
     private const string NATIVE_SCRIPT = '/^[\p{Han}\p{Hiragana}\p{Katakana}\p{Hangul}ー々]+$/u';
+
+    /** The first letter of a text, after what is not a letter; `ij` for Dutch, which makes it `IJ`. */
+    private const string FIRST_LETTER = '/^\P{L}*(?:[iI][jJ]|\p{L})/u';
 
     /**
      * @param list<string> $additional
@@ -167,8 +173,9 @@ final readonly class PersonName
     /**
      * The text a list of people sorts by, with a collator of the reader's language: the sorted family name, then the
      * given and additional names and what the sort leaves out of the particle — `Gaulle, Charles de` —, then the
-     * generation. What the key keeps of a particle starts with a capital, as a sorted list prints it: `Du Bellay,
-     * Joachim`. A culture that sorts by the given name puts it first: `Giáp, Võ Nguyên`.
+     * generation. What the key keeps of a particle starts with a capital, as a sorted list prints it, by the rules of
+     * the name's language: `Du Bellay, Joachim`, `İbn Sina, Ali` in Turkish. A culture that sorts by the given name
+     * puts it first: `Giáp, Võ Nguyên`.
      */
     public function sortKey(?NameConvention $convention = null): string
     {
@@ -182,7 +189,7 @@ final readonly class PersonName
             $sorted = $this->sortFamily($convention);
             $kept = null === $this->particle ? '' : $convention->sortedParticle($this->particle);
             $left = null === $this->particle ? '' : trim(mb_substr($this->particle, 0, mb_strlen($this->particle) - mb_strlen($kept)));
-            $sorted = null === $sorted || '' === $kept ? $sorted : mb_strtoupper(mb_substr($sorted, 0, 1)).mb_substr($sorted, 1);
+            $sorted = null === $sorted || '' === $kept ? $sorted : $this->capital($sorted);
             $key = $this->list([$this->join([$sorted, $this->secondFamily], $separator), $this->join([$this->given, ...$this->additional, $left], $separator)]);
         }
 
@@ -210,6 +217,17 @@ final readonly class PersonName
         $parts = array_filter([$this->given, $this->family, $this->particle, $this->secondFamily, ...$this->additional], static fn (?string $part): bool => null !== $part);
 
         return array_all($parts, static fn (string $part): bool => 1 === preg_match(self::NATIVE_SCRIPT, $part)) ? '' : ' ';
+    }
+
+    /**
+     * A text with its first letter made a capital by the rules of the name's language: `İ` in Turkish and Azerbaijani,
+     * `IJ` in Dutch; by the rules shared by every language when the name has no culture.
+     */
+    private function capital(string $text): string
+    {
+        $language = null === $this->culture ? 'und' : (Locale::getPrimaryLanguage($this->culture) ?? 'und');
+
+        return u($text)->localeTitle($language, self::FIRST_LETTER)->toString();
     }
 
     private function withParticle(?string $particle, string $family): string

@@ -8,12 +8,18 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.2-alpha.
 
-Development only.
-
 ### Changed
 
 - The development requirements accept `phil/privacy-bundle` 0.4, the minor version of its main branch and no earlier
   one, so that the package installs on its own beside that bundle.
+- `TwigExtraExtensionPass`, given the service and the class of the bundle's extension, takes the place of
+  `IntlExtensionPass` and keeps one extension of twig/intl-extra and one of twig/string-extra in Twig.
+
+### Fixed
+
+- The footer links keep the capitals their labels are written with: the `u.title` filter of `twig/string-extra`, now
+  required, makes the first letter a capital where `capitalize` lowered the others, `WCAG statement` rather than
+  `Wcag statement`. The bundle registers that extension, removed when the application registers its own.
 
 ## 0.1.1-alpha - 2026-11-25
 

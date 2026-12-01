@@ -2,9 +2,9 @@
 
 | Area | What is covered |
 |---|---|
-| `OpeningHoursType` and its transformers | Submitting, day names in several languages, time zones, showing, empty hours, unreadable fields |
+| `OpeningHoursType` and its transformers | Submitting, day names in several languages with only their first letter a capital, `Segunda-feira`, time zones, showing, empty hours, unreadable fields |
 | `OpeningHoursColumnType` | JSON, nesting, refusals |
-| `OpeningHoursExtension`, `Intl`, `PhilOpeningHoursBundle` | Open now with a clock, next openings, the week and special hours in French and English, the configuration |
+| `OpeningHoursExtension`, `Intl`, `PhilOpeningHoursBundle` | Open now with a clock, next openings, the week and special hours in French and English, the first letter made a capital by the rules of Turkish, Dutch, Portuguese and Catalan, the configuration |
 
 A functional suite boots a kernel with FrameworkBundle, DoctrineBundle on SQLite, TwigBundle and the bundle in
 Toronto: `OpeningHoursBundleTest` stores hours, renders the form and the table template in `fr_CA`. Installed on its

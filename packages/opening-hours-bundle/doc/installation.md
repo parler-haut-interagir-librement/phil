@@ -4,7 +4,7 @@
 |---|---|---|
 | PHP | 8.5 or later | The floor the bundle declares |
 | `ext-intl` | any | Days, dates and times written by ICU |
-| `ext-mbstring` | any | Day names with a capital in any script |
+| `symfony/string` | ^8.2 | The first letter of a day made a capital by the rules of its language: `İ` in Turkish, `IJ` in Dutch |
 | `phil/opening-hours` | ^0.1@dev | The hours |
 | `psr/clock` | ^1.0 | Now, for Twig; the container's `clock` service, which FrameworkBundle registers once `symfony/clock` is installed |
 | `symfony/form`, `symfony/options-resolver` | ^8.2 | The form |
