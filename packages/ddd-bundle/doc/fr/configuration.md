@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4f43b0a61bbe9769025490250bef3a6eb4ca67e051bcf035262eac42fc8c68a8 -->
+<!-- phil-dev source-sha256=110567b97a76ac9283a474cad255fb421610448881bde4f26f00763cd254d77b -->
 # Référence de la configuration
 
 La configuration se trouve sous la clé `phil_ddd`. Elle a deux clés, toutes deux facultatives.
@@ -55,8 +55,10 @@ Deux autres services suivent les composants que l'application installe :
 Voir [identifiers-in-controllers-and-serializer.md](identifiers-in-controllers-and-serializer.md), et
 [maker.md](maker.md) pour les commandes `make:ddd:*`.
 
-Le bundle n'enregistre aucun type Doctrine, aucun écouteur d'événements et aucun bus Messenger. Les types de colonne
-des identifiants sont enregistrés par l'application ([doctrine-identifier-type.md](doctrine-identifier-type.md)).
+Avec DoctrineBundle, le bundle enregistre un type Doctrine par classe d'identifiant, sous forme de service étiqueté
+`doctrine.dbal.type`, et le mappeur de champs typés `phil.doctrine.typed_field_mapper`, chaîné après le mappeur de
+chaque gestionnaire d'entités ([doctrine-identifier-type.md](doctrine-identifier-type.md)). Il n'enregistre aucun
+écouteur d'événements ni aucun bus Messenger.
 
 ## Erreurs à la construction
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=07aeb8faa4686723be36b00888a8912d283499a2fb5e436f32044286b54a220b -->
+<!-- phil-dev source-sha256=1db43b5ed45c60ab88d6bdb60fdb48d37b953b4bb368d9731c46ce6e486f8f57 -->
 # phil/ddd-bundle
 
 **Les quelques types que partagent tous les contextes délimités : identifiants, événements du domaine, erreurs, bus de
@@ -8,7 +8,8 @@ phil/ddd-bundle est le noyau DDD/CQRS d'une application Symfony découpée en co
 identifiants d'agrégat UUIDv7 que l'appelant génère, une interface d'événement du domaine, des erreurs du domaine, et
 des ports de bus de commandes et de requêtes avec leurs adaptateurs Messenger. Les *handlers* sont autoconfigurés sur
 le bon bus. Un type de colonne Doctrine DBAL facultatif stocke les identifiants dans une colonne `uuid` native, ou en
-`BINARY(16)` quand la plateforme n'en a pas. Quand l'application les a, un argument de contrôleur typé avec une classe
+`BINARY(16)` quand la plateforme n'en a pas ; avec DoctrineBundle, le bundle enregistre un type par classe
+d'identifiant, et une colonne typée avec une classe d'identifiant ne nomme aucun type. Quand l'application les a, un argument de contrôleur typé avec une classe
 d'identifiant reçoit le paramètre de route sous cette classe, un 404 pour toute autre valeur, et le Serializer écrit
 les identifiants sous leur forme canonique de chaîne et les reconstruit. Avec MakerBundle, les commandes `make:ddd:*`
 écrivent dans cette disposition un nouveau contexte, identifiant, commande, requête ou événement du domaine. Le bundle
@@ -33,7 +34,7 @@ Messenger se trouvent derrière eux, dans la couche d'infrastructure.
 | `Identifier`, `DomainEvent`, `DomainError`, `InvalidValue` | Implémenté et testé |
 | `Command`, `Query`, `CommandBus`, `QueryBus`, `CommandHandler`, `QueryHandler` | Implémenté et testé |
 | `MessengerCommandBus`, `MessengerQueryBus`, `PhilDddBundle` (configuration `phil_ddd`) | Implémenté et testé |
-| `IdentifierType` (DBAL, facultatif) | Implémenté ; tests unitaires sur cinq plateformes, tests d'intégration sur MySQL 8 et PostgreSQL |
+| `IdentifierType` (DBAL, facultatif), un type par classe d'identifiant avec DoctrineBundle | Implémenté ; tests unitaires sur cinq plateformes, tests d'intégration sur MySQL 8 et PostgreSQL |
 | `IdentifierValueResolver` (arguments de contrôleur, facultatif), `IdentifierNormalizer` (Serializer, facultatif) | Implémenté et testé |
 | `make:ddd:context`, `make:ddd:identifier`, `make:ddd:command`, `make:ddd:query`, `make:ddd:event` (MakerBundle, facultatif) | Implémenté et testé |
 | Répartition des événements du domaine après le *flush* de Doctrine, dans la transaction | Non commencé |
@@ -109,8 +110,9 @@ $commandBus->dispatch(new PlaceOrder($orderId->toString()));
 ## Prérequis
 
 PHP 8.5 ou plus récent ; `symfony/config`, `symfony/dependency-injection`, `symfony/messenger` et `symfony/uid` 8.2 ou
-plus récents ; `doctrine/dbal` 4.2 ou plus récent seulement pour le type de colonne des identifiants ; `symfony/http-kernel` et `symfony/serializer` 8.2 ou
-plus récents seulement pour le résolveur d'arguments de contrôleur et le normaliseur des identifiants ;
+plus récents ; `doctrine/dbal` 4.6 ou plus récent seulement pour le type de colonne des identifiants, et
+`doctrine/doctrine-bundle` 3.4 ou plus récent pour son enregistrement ; `symfony/http-kernel` et `symfony/serializer`
+8.2 ou plus récents seulement pour le résolveur d'arguments de contrôleur et le normaliseur des identifiants ;
 `symfony/maker-bundle` 1.68 ou plus récent seulement pour les commandes `make:ddd:*`.
 
 ## Contribuer

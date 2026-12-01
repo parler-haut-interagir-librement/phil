@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=af7f8f440f0b800349a0579872c67f5a32d866481e5ccfd75b701127e49d85b1 -->
+<!-- phil-dev source-sha256=916a9bb5be496d14dff49b5480d037b69bf9090ede588f9513a1ae2b91c9f3df -->
 # Installation
 
 ## Prérequis
@@ -10,7 +10,8 @@
 | `symfony/config` | ^8.2 | L'arbre de configuration du bundle |
 | `symfony/messenger` | ^8.2 | Les deux adaptateurs de bus |
 | `symfony/uid` | ^8.2 | Les identifiants UUIDv7 |
-| `doctrine/dbal` | ^4.2, facultatif | Seulement pour le type de colonne des identifiants ; les versions antérieures à 4.2 sont déclarées en `conflict` |
+| `doctrine/dbal` | ^4.6, facultatif | Seulement pour le type de colonne des identifiants ; les versions antérieures à 4.6 sont déclarées en `conflict` |
+| `doctrine/doctrine-bundle` | ^3.4, facultatif | Seulement pour enregistrer un type par classe d'identifiant et associer les colonnes qui ne nomment aucun type ; les versions antérieures à 3.4 sont déclarées en `conflict` |
 | `symfony/http-kernel` | ^8.2, facultatif | Seulement pour le résolveur d'arguments de contrôleur des identifiants, enregistré quand il est installé ; les versions antérieures à 8.2 sont déclarées en `conflict` |
 | `symfony/serializer` | ^8.2, facultatif | Seulement pour le normaliseur des identifiants, enregistré quand il est installé ; les versions antérieures à 8.2 sont déclarées en `conflict` |
 | `symfony/maker-bundle` | ^1.68, facultatif, dans `require-dev` | Seulement pour les commandes `make:ddd:*`, enregistrées quand il est installé ; les versions antérieures à 1.68 sont déclarées en `conflict` |

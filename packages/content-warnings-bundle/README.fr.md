@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a6d3cceb2ea360ed916a97b1f6c2d3d9d8d77fa9cf246ec7e028e70a6e864ad9 -->
+<!-- phil-dev source-sha256=96c2cadf9143f66543b72664ecbc41f96b5a85e9df767556609de90c0070e6a5 -->
 # phil/content-warnings-bundle
 
 **Des avertissements de contenu dans les applications Symfony : un catalogue tiré de la configuration, des
@@ -56,7 +56,7 @@ composer require phil/content-warnings-bundle
 ```
 
 ```php
-#[ORM\Column(type: 'phil_content_warnings', nullable: true)]
+#[ORM\Column(nullable: true)]
 private ?ContentWarnings $warnings = null;
 
 $builder->add('warnings', ContentWarningsType::class);

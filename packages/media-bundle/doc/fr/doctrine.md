@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fc1d813107f7e5c8f2f162e6c2aed68a2330744d207f09519165cb52278906c8 -->
+<!-- phil-dev source-sha256=22307a3820c36a54eb82adf0751de19c45da4442e1d40b86c7b8c5112c879892 -->
 # Enregistrements qui montrent des médias
 
 ## Le type de colonne
@@ -6,9 +6,12 @@
 ```php
 use Phil\MediaBundle\Domain\ValueObject\MediaId;
 
-#[ORM\Column(type: 'phil_media', nullable: true)]
+#[ORM\Column(nullable: true)]
 private ?MediaId $cover = null;
 ```
+
+La colonne ne nomme aucun type : le bundle associe une propriété de type `MediaId` à `phil_media`, après le mappeur de
+champs typés de l'application, et une colonne qui nomme son `type` le garde.
 
 Avec DoctrineBundle, le bundle enregistre le type de colonne `phil_media`, `MediaType` : une colonne fixe de
 36 caractères qui contient l'identifiant d'un média, relu comme un `MediaId`. Un `Media` est accepté à l'écriture. Lire

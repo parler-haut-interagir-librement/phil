@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=034d445f63a0805cdbd7e4788716500572f9cec760c14d4340abaa2acecb4022 -->
+<!-- phil-dev source-sha256=d85881568e9d7d9fa051505a76e961ca08e52694c3e12bdc6c29606761d79048 -->
 # Doctrine
 
 ## `phil_currency`
@@ -6,9 +6,12 @@
 Un type de colonne pour un `Currency` : une colonne fixe de trois caractères qui contient son code.
 
 ```php
-#[ORM\Column(type: 'phil_currency')]
+#[ORM\Column]
 public Currency $currency;
 ```
+
+La colonne ne nomme aucun type : le bundle associe une propriété de type `Currency` à `phil_currency`, après le mappeur
+de champs typés de l'application, et une colonne qui nomme son `type` le garde.
 
 Enregistré sous `CurrencyType::NAME` (`phil_currency`) dès que DoctrineBundle est installé. Un code relu que les données
 des devises ne connaissent plus fait échouer l'hydratation avec un `ValueNotConvertible`, au lieu de passer sans

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7731792966f095fc5783ca5a72c1c86671de7ae622e60ef3dc2ccc14d3048e53 -->
+<!-- phil-dev source-sha256=499f5a5b0b8b631d5f4f684f7fbeab50e2927aefc0184705562418925e62f13e -->
 # phil/contact-bundle
 
 **Un formulaire de fiche de contact, une colonne JSON, et du vCard et du JSContact pour les applications Symfony.**
@@ -56,7 +56,7 @@ composer require phil/contact-bundle
 ```
 
 ```php
-#[ORM\Column(type: 'phil_contact', nullable: true)]
+#[ORM\Column(nullable: true)]
 private ?ContactCard $contact = null;
 
 $builder->add('contact', ContactCardType::class, ['structured_name' => true]);

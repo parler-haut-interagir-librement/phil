@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e3976cbb4bc953e144868fa4434e849edffbd3f74b295e1d087b8be0d001a294 -->
+<!-- phil-dev source-sha256=6ec3ede78caf317fc21ba53503cd2e4e71be2046eead834d4a7c726c6dab9f05 -->
 # phil/measurement-bundle
 
 **Poids et dimensions dans les formulaires, la validation, Twig et Doctrine de Symfony, sous forme de nombres décimaux
@@ -11,7 +11,7 @@ la locale ou dans l'unité qu'une région préfère, et un type de colonne Doctr
 flottante. La bibliothèque seule convient à une application sans Symfony.
 
 ```php
-#[ORM\Column(type: 'phil_measurement')]
+#[ORM\Column]
 #[MeasurementRange(min: '0 kg', max: '30 kg')]
 #[MeasurementUnit(family: 'mass')]
 public ?Measurement $weight = null;

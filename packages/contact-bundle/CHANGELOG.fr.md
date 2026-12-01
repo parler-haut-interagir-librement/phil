@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ce598f0c2ce48cd85cc68544f3e249e751b42f301cc291115dd53d75032d1465 -->
+<!-- phil-dev source-sha256=d20356e4bf7ede5457621aad4dcb9b4e202828bf705bc223b02e30fac14e6058 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/contact-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- Une propriété de type `ContactCard` est associée à `phil_contact`, de sorte que son `#[ORM\Column]` ne nomme aucun
+  type : le bundle ajoute sa classe au mappeur de champs typés partagé `phil.doctrine.typed_field_mapper`, chaîné après
+  celui de l'application, une fois le type enregistré. Une colonne qui nomme son `type` le garde.
 
 ## 0.1.1-alpha - 2026-11-25
 

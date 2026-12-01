@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=134e50770219c32385e0efb64f575110f917c4a596a442af1bd5af1d1130886a -->
+<!-- phil-dev source-sha256=a6d8acc60bc8c99bc9c6f8228ea8d0b7949ed14fbe26a59e878e32e7ce847bd3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,9 +9,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.2-alpha.
+La prochaine version est la 0.2.0-alpha.
 
-Tests seulement.
+### Ajouté
+
+- Une propriété de type `Address` est associée à `phil_address`, de sorte que son `#[ORM\Column]` ne nomme aucun type :
+  le bundle ajoute sa classe au mappeur de champs typés partagé `phil.doctrine.typed_field_mapper`, chaîné après celui
+  de l'application, une fois le type enregistré. Une colonne qui nomme son `type` le garde.
 
 ### Modifié
 

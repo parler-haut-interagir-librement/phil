@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=469ad4c09819e6e4f21c76e1925090ccbbac065656f017810f884923d470bd33 -->
+<!-- phil-dev source-sha256=fde5de1f3043ba15fd163b41b7d0f28e4e3fd2fa3f4ff05f9e0553fe7614e039 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,9 +9,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.4-alpha.
+La prochaine version est la 0.2.0-alpha.
 
-Développement seulement.
+### Ajouté
+
+- Une propriété de type `Url` est associée à `phil_url`, de sorte que son `#[ORM\Column]` ne nomme aucun type : le
+  bundle ajoute sa classe au mappeur de champs typés partagé `phil.doctrine.typed_field_mapper`, chaîné après celui de
+  l'application, une fois le type enregistré. Une colonne qui nomme son `type` le garde.
 
 ### Modifié
 

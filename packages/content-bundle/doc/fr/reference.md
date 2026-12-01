@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=df32c98aa60dc45ce7585cdb96ecbe69a4a67f6d1b1c3ab5a503828dc232c587 -->
+<!-- phil-dev source-sha256=dd2afae21c34c385b60d27b8f4ffe8fe9418ba0c49f4b1afa0e79c68ae29f44d -->
 # Référence de l'API
 
 Chaque classe et interface du bundle, par couche. Tous les espaces de noms sont sous `Phil\ContentBundle`. « Port »
@@ -160,7 +160,7 @@ Chaque classe implémente `Phil\DddBundle\Domain\Exception\DomainError`.
 | `Mapping\TemplateCapabilityMapping`, `WorkflowCapabilityMapping`, `SeoCapabilityMapping`, `ExcerptCapabilityMapping`, `LinkCapabilityMapping`, `RoutableCapabilityMapping`, `BodyCapabilityMapping` | Les colonnes de chaque capacité |
 | `DoctrineWorkingCopyRepository` | Adaptateur de `WorkingCopyRepository` |
 | `DoctrineSingleRootRepository` | Adaptateur de `SingleRootRepository`, par des instructions de la connexion |
-| `Type\LocaleType`, `StageType`, `VersionType`, `DimensionContentIdType`, `RouteIdType`, `WorkingCopyIdType` | Les types DBAL |
+| `Type\LocaleType`, `StageType`, `VersionType` | Les types DBAL ; les identifiants utilisent l'`IdentifierType` de `phil/ddd-bundle` |
 
 ### `Infrastructure\Http`
 

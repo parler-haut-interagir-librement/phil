@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c6a52fda21b927a01d901c11e8cfa8641b6e1a7e2c8e72e20d071b12d9969a59 -->
+<!-- phil-dev source-sha256=79016eefd31ec089b24705138d07c747052f117733dbfaf605cffe38f9697c76 -->
 # phil/recurrence-bundle
 
 **Un formulaire pour les événements qui se répètent, une colonne pour enregistrer la règle, et la règle en mots.**
@@ -49,7 +49,7 @@ composer require phil/recurrence-bundle
 ```
 
 ```php
-#[ORM\Column(type: 'phil_rrule', nullable: true)]
+#[ORM\Column(nullable: true)]
 private ?RecurrenceRule $rule = null;
 
 $builder->add('rule', RecurrenceRuleType::class, ['required' => false]);

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b28790b2d41a7ee67d293233c7fbd5df1944088586291adca8079382b4a8306c -->
+<!-- phil-dev source-sha256=c682558e91667f0ac3a7373ead30b7052f1ae160d8ee5fd54e19fedde4379797 -->
 # Stockage Doctrine
 
 Avec DoctrineBundle, le bundle enregistre les racines, les lignes et les routes par l'ORM. L'application écrit **deux
@@ -21,7 +21,7 @@ use Phil\ContentBundle\Domain\Content\{AbstractContentRoot, AbstractDimensionCon
 class News extends AbstractContentRoot
 {
     #[ORM\Id]
-    #[ORM\Column(name: 'id', type: NewsIdType::NAME)]
+    #[ORM\Column(name: 'id')]
     private NewsId $id;
 
     public function __construct()
@@ -55,8 +55,10 @@ phil_content:
         - App\Content\News
 ```
 
-`NewsId` est ici un `Identifier` de `phil/ddd-bundle` avec son `IdentifierType` ; tout type d'identifiant fonctionne,
-voir [Références](#références-et-identifiants).
+`NewsId` est ici un `Identifier` de `phil/ddd-bundle`, dont la colonne n'a pas besoin de nommer le type Doctrine : avec
+`PhilDddBundle` enregistré, chaque classe d'identifiant que le conteneur analyse a son type ; sans lui, étiquetez la
+classe vous-même, `$services->set(NewsId::class)->resourceTag(IdentifierTypesPass::TAG)`. Tout type d'identifiant
+fonctionne, voir [Références](#références-et-identifiants).
 
 ### `AbstractContentRoot`
 
@@ -82,7 +84,7 @@ Une superclasse mappée. Elle mappe :
 
 | Champ | Colonne | Type |
 |---|---|---|
-| `id` | `id` | `phil_content_dimension_content_id` : un UUIDv7 généré à la construction de la ligne ; une colonne `uuid` native là où la plateforme en a une, `BINARY(16)` ailleurs |
+| `id` | `id` | le type de `DimensionContentId` : un UUIDv7 généré à la construction de la ligne ; une colonne `uuid` native là où la plateforme en a une, `BINARY(16)` ailleurs |
 | `locale` | `locale` | `phil_content_locale`, `VARCHAR(12)`, `NULL` pour la ligne non localisée |
 | `localeKey` | `locale_key` | `VARCHAR(12)` : la locale, ou `*` pour la ligne non localisée |
 | `stage` | `stage` | `phil_content_stage`, `VARCHAR(8)` |
@@ -129,6 +131,10 @@ Règles que l'écouteur respecte :
 
 ## Les types DBAL
 
+Les colonnes du bundle ne nomment aucun type pour un identifiant, une locale ou une version : le mappeur de champs typés
+de `phil/ddd-bundle`, chaîné après celui de l'application, associe chaque propriété au type de sa classe. Une étape est
+une énumération adossée, que l'ORM associe en premier : sa colonne nomme donc `phil_content_stage`.
+
 Enregistrés par le bundle dans la configuration `doctrine.dbal.types` :
 
 | Nom | Classe | Colonne | Valeur PHP |
@@ -136,8 +142,10 @@ Enregistrés par le bundle dans la configuration `doctrine.dbal.types` :
 | `phil_content_locale` | `LocaleType` | `VARCHAR` de la longueur mappée, 12 par défaut | `Locale` |
 | `phil_content_stage` | `StageType` | `VARCHAR` de la longueur mappée, 8 par défaut | `Stage` (sa chaîne sous-jacente est acceptée en entrée) |
 | `phil_content_version` | `VersionType` | `INT` | `Version` (une chaîne numérique du pilote est lue) |
-| `phil_content_dimension_content_id` | `DimensionContentIdType` | `uuid` natif, ou `BINARY(16)` | `DimensionContentId` |
-| `phil_content_route_id` | `RouteIdType` | `uuid` natif, ou `BINARY(16)` | `RouteId` |
+
+Les identifiants `DimensionContentId`, `RouteId` et `WorkingCopyId` ont chacun l'`IdentifierType` de `phil/ddd-bundle`,
+enregistré sous le nom de leur classe : une colonne `uuid` native, ou `BINARY(16)`. Le bundle les étiquette lui-même et
+lance la passe qui les enregistre : ils n'ont besoin ni de `PhilDddBundle` ni d'aucune configuration.
 
 Ce sont de simples colonnes, pas des énumérations de base de données : la comparaison de migration d'une table mappée
 ne trouve donc rien à changer. **Une valeur enregistrée qui n'est pas une locale, une étape ou une version valide est
@@ -207,7 +215,7 @@ locale ([administration.md](administration.md#copies-de-travail)).
 
 | Colonne | Type | Contient |
 |---|---|---|
-| `id` | `phil_content_working_copy_id` | un UUIDv7 |
+| `id` | le type de `WorkingCopyId` | un UUIDv7 |
 | `resource_key`, `resource_id` | chaîne de 64 | le contenu, indexé avec `locale` |
 | `locale` | `phil_content_locale` | la locale du brouillon à côté duquel elle se trouve |
 | `author` | chaîne de 255, nullable | l'auteur d'un enregistrement automatique ; le rédacteur qui a enregistré en dernier un brouillon nommé |

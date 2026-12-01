@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0992e4a0453e0a9be1cdc1d47c1d01cc227051fd4ac56eece6449d37a6589661 -->
+<!-- phil-dev source-sha256=80ea9e1f0dac9bf40f4230ec583dbae28c73c647ee80566cfec68816949d3725 -->
 # Doctrine
 
 Avec DoctrineBundle, le bundle enregistre le type de colonne `phil_contact` : un `ContactCard` dans une seule colonne
@@ -6,9 +6,12 @@ JSON, tel que l'écrit `ContactCardArray` de `phil/contact`. Aucune table par pr
 une organisation conservent chacune leur fiche dans une colonne qui leur est propre.
 
 ```php
-#[ORM\Column(type: 'phil_contact', nullable: true)]
+#[ORM\Column(nullable: true)]
 private ?ContactCard $contact = null;
 ```
+
+La colonne ne nomme aucun type : le bundle associe une propriété de type `ContactCard` à `phil_contact`, après le mappeur
+de champs typés de l'application, et une colonne qui nomme son `type` le garde.
 
 Une valeur qui n'est pas un `ContactCard` est refusée à l'écriture ; un texte stocké qui n'est pas du JSON, qui est
 imbriqué sur plus de 8 niveaux ou qui n'est pas une fiche est refusé à la lecture.

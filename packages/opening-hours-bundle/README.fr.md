@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b9163f58e814ce8b6890eeaa1a4a1261d0e7cfb663e57dda79b277609654919c -->
+<!-- phil-dev source-sha256=21588df9825293d88805c6bf7c901e8a573f65c37cad5fd497df9635d13b27d0 -->
 # phil/opening-hours-bundle
 
 **Un formulaire d'heures d'ouverture, une colonne JSON et des heures localisées dans Twig, pour Symfony.**
@@ -47,7 +47,7 @@ composer require phil/opening-hours-bundle
 ```
 
 ```php
-#[ORM\Column(type: 'phil_opening_hours', nullable: true)]
+#[ORM\Column(nullable: true)]
 private ?OpeningHours $hours = null;
 
 $builder->add('hours', OpeningHoursType::class);

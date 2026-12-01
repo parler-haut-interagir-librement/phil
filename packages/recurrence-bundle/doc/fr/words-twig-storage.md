@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=801f7e9fa19be427c6beacf834ee6b2c4f51dd04383cece6c3697e2cf866e3ef -->
+<!-- phil-dev source-sha256=282df346ae614657ec0a7dd32d4cc9cfde967f7c3402120c4f75202392f1306a -->
 # Mots, Twig et stockage
 
 ## `RuleDescription`
@@ -7,6 +7,9 @@
 $description->describe(RecurrenceRule::parse('FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,WE;COUNT=10'), 'fr');
 // "Toutes les 2 semaines le lundi et le mercredi, 10 fois"
 ```
+
+La colonne ne nomme aucun type : le bundle associe une propriété de type `RecurrenceRule` à `phil_rrule`, après le
+mappeur de champs typés de l'application, et une colonne qui nomme son `type` le garde.
 
 Les phrases sont des messages ICU du domaine `phil_recurrence` — pluriels, ordinaux, *le 1er*, *the 2nd* —, et ICU
 écrit les jours, les mois et les dates de fin dans la langue donnée ou celle du traducteur. L'application change les
@@ -34,7 +37,7 @@ RFC 5545, sa fin en UTC ou sous forme de jour, pour qu'il se relise à l'identiq
 est refusée à l'écriture ; un texte qui n'est pas une règle, à la lecture.
 
 ```php
-#[ORM\Column(type: 'phil_rrule', nullable: true)]
+#[ORM\Column(nullable: true)]
 private ?RecurrenceRule $rule = null;
 ```
 
