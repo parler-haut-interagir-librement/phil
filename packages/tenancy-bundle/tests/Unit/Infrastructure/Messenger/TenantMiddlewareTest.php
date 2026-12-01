@@ -12,12 +12,14 @@ use Phil\TenancyBundle\Infrastructure\Messenger\TenantStamp;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use RuntimeException;
 use stdClass;
 use Symfony\Component\Messenger\Attribute\AsMessageMiddleware;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Middleware\MiddlewareInterface;
 use Symfony\Component\Messenger\Middleware\StackInterface;
 use Symfony\Component\Messenger\Middleware\StackMiddleware;
+use Symfony\Component\Messenger\Stamp\ConsumedByWorkerStamp;
 use Symfony\Component\Messenger\Stamp\ReceivedStamp;
 
 #[CoversClass(TenantMiddleware::class)]
@@ -98,6 +100,76 @@ final class TenantMiddlewareTest extends TestCase
         self::assertNull($envelope->last(TenantStamp::class));
     }
 
+    public function testAMessageAWorkerConsumedIsHandledInTheTenantOfItsStampThenEndsInNone(): void
+    {
+        $context = $this->context('outlet');
+
+        new TenantMiddleware($context)->handle($this->consumed(new TenantStamp('retail')), $this->stack($context));
+
+        self::assertSame(['retail'], $this->seen);
+        // A unit of work of its own: the next message of the process starts in no tenant, not in the worker's.
+        self::assertNull($context->current());
+    }
+
+    public function testAMessageAWorkerConsumedEndsInNoTenantWhateverItsHandlersEntered(): void
+    {
+        $context = new TenantContext();
+        $enter = static fn () => $context->enter(TenantId::fromString('wholesale'));
+
+        new TenantMiddleware($context)->handle($this->consumed(new TenantStamp('retail')), $this->stack($context, $enter));
+        self::assertNull($context->current(), 'A stamped message.');
+
+        new TenantMiddleware($context)->handle($this->consumed(), $this->stack($context, $enter));
+        self::assertNull($context->current(), 'A message without a stamp.');
+        self::assertSame(['retail', null], $this->seen);
+    }
+
+    public function testAMessageAWorkerConsumedEndsInNoTenantWhenItsHandlersFail(): void
+    {
+        $context = new TenantContext();
+        $failure = new RuntimeException('The handler failed.');
+
+        try {
+            new TenantMiddleware($context)->handle($this->consumed(new TenantStamp('retail')), $this->stack($context, static fn (): never => throw $failure));
+            self::fail('The failure of the handler goes through.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame($failure, $runtimeException);
+        }
+
+        self::assertSame(['retail'], $this->seen);
+        self::assertNull($context->current());
+    }
+
+    public function testAMessageAWorkerConsumedWithoutAStampIsHandledInTheWorkersTenantThenEndsInNone(): void
+    {
+        $context = $this->context('outlet');
+
+        $envelope = new TenantMiddleware($context)->handle($this->consumed(), $this->stack($context));
+
+        self::assertSame(['outlet'], $this->seen);
+        self::assertNull($envelope->last(TenantStamp::class));
+        self::assertNull($context->current());
+    }
+
+    public function testAMessageOfTheSyncTransportReturnsToTheTenantOfTheRequest(): void
+    {
+        $context = $this->context('outlet');
+        $enter = static fn () => $context->enter(TenantId::fromString('wholesale'));
+
+        new TenantMiddleware($context)->handle(new Envelope(new stdClass(), [new TenantStamp('retail'), new ReceivedStamp('sync')]), $this->stack($context, $enter));
+
+        self::assertSame(['retail'], $this->seen);
+        self::assertSame('outlet', $context->current()?->value);
+    }
+
+    /**
+     * An envelope as a worker hands it to the bus, in its own process or in a child of its pool.
+     */
+    private function consumed(TenantStamp ...$stamps): Envelope
+    {
+        return new Envelope(new stdClass(), [...$stamps, new ReceivedStamp('async'), new ConsumedByWorkerStamp()]);
+    }
+
     private function context(string $tenant): TenantContext
     {
         $context = new TenantContext();
@@ -107,12 +179,18 @@ final class TenantMiddlewareTest extends TestCase
     }
 
     /**
-     * A stack whose next middleware records the tenant it runs in.
+     * A stack whose next middleware records the tenant it runs in, then does what the handlers do.
+     *
+     * @param ?Closure(): mixed $handlers
      */
-    private function stack(TenantContext $context): StackInterface
+    private function stack(TenantContext $context, ?Closure $handlers = null): StackInterface
     {
-        $record = function () use ($context): void {
+        $record = function () use ($context, $handlers): void {
             $this->seen[] = $context->current()?->value;
+
+            if ($handlers instanceof Closure) {
+                $handlers();
+            }
         };
 
         $recorder = new readonly class($record) implements MiddlewareInterface {

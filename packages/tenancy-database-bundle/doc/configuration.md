@@ -44,7 +44,7 @@ phil_tenancy_database:
 | `TenantDatabaseRouter` | always; reset with the kernel |
 | `TenantDatabaseMiddleware` | always, tagged `doctrine.middleware` for `connection` |
 | `TenantConnectionSwitch` | always, tagged `phil_tenancy.activation` and reset with the kernel |
-| `RollBackOpenTransactions` | always, listening to `kernel.terminate`; to `console.terminate` with the Console component, and to `WorkerMessageHandledEvent` and `WorkerMessageFailedEvent` with Messenger. See [Workers](connection.md#workers) |
+| `RollBackOpenTransactions` | always, listening to `kernel.terminate`, and to `console.terminate` with the Console component. See [Workers](connection.md#workers) |
 | `ConfiguredPlacements`, aliased as `TenantPlacement` | when `placement` is `null` |
 | `DbalPlacementStore`, aliased as `TenantPlacement` | with `placement: dbal`; for a service id, `TenantPlacement` is an alias of that service |
 | `DbalTenantDatabaseAvailability`, aliased as `TenantDatabaseAvailability` | with `availability: dbal`, the default |
@@ -54,6 +54,7 @@ phil_tenancy_database:
 | `TenantAvailabilityGuard` | always |
 | `RefuseUnavailableTenant` | always, listening to `kernel.request` twice: after `ResolveHostTenant` and before the firewall, then after `ResolveActiveTenant` |
 | `RefuseUnavailableTenantMiddleware` | when Messenger is installed; autoconfigured, on every bus by its `#[AsMessageMiddleware]`, after the tenant middleware |
+| `RollBackOpenTransactionsMiddleware` | when Messenger is installed; autoconfigured, on every bus by its `#[AsMessageMiddleware]`, after the tenant middleware. Rolls back what a message a worker consumed left open, in the process that handled it. See [`--concurrency`](connection.md#messengerconsume---concurrency) |
 | `TenantDatabaseCreator`, `TenantMover` | always |
 | `MigrationRunner`, `MigrationTargets` and the three commands | when the Console and Process components are installed |
 

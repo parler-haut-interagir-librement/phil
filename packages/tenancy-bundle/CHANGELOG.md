@@ -4,6 +4,26 @@ All notable changes to `phil/tenancy-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.4-alpha.
+
+### Security
+
+- `TenantMiddleware` leaves the tenant once a message a worker consumed (Messenger's `ConsumedByWorkerStamp`) is
+  handled or has failed, in the process that handled it, even when its handlers entered another tenant. In a child of
+  `messenger:consume --concurrency`, where the worker events of a message are dispatched in the parent and the services
+  are reset only every N messages with `--no-reset=N`, or never with `--no-reset`, the next message, of any tenant, no
+  longer starts in the tenant a handler of the previous one entered. A message received from the `sync://` transport
+  still returns to the tenant of its request or command.
+
+### Added
+
+- The Messenger documentation explains `messenger:consume --concurrency` for a tenant application: what runs in the
+  child and in the parent, the connections multiplied by the size of the pool, the first message of each group after
+  every restart, transports and workers for slow and urgent messages, `--time-limit`, `--memory-limit`, and batch
+  handlers that process one tenant at a time.
+
 ## 0.2.3-alpha - 2026-11-29
 
 ### Security

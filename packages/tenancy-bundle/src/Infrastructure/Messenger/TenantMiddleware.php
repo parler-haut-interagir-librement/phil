@@ -11,14 +11,21 @@ use Symfony\Component\Messenger\Attribute\AsMessageMiddleware;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Middleware\MiddlewareInterface;
 use Symfony\Component\Messenger\Middleware\StackInterface;
+use Symfony\Component\Messenger\Stamp\ConsumedByWorkerStamp;
 use Symfony\Component\Messenger\Stamp\ReceivedStamp;
 use Symfony\Component\Messenger\Stamp\StampInterface;
 
 /**
  * Carries the active tenant across a transport: a message dispatched in a tenant is stamped with it, and a
- * message received from a transport is handled in the tenant of its stamp, then the worker returns to the tenant
- * it was in. A message received without a stamp is handled in the worker's tenant — usually none, where the
- * Doctrine filter fails closed.
+ * message received from a transport is handled in the tenant of its stamp. A message received without a stamp is
+ * handled in the tenant active then — none in a worker, where the Doctrine filter fails closed.
+ *
+ * A message a worker consumed is a unit of work of its own: whatever happens in its handlers, the tenant is left once
+ * it is handled or has failed, in the process that handled it. With `messenger:consume --concurrency`, that process is
+ * a child of the pool, where the worker events that end a message are not dispatched, and the services are reset
+ * every N messages with `--no-reset=N`, or never with `--no-reset`: the next message of that child, of any tenant,
+ * starts in none. A message received from the `sync://` transport, in a request or a command, returns to the tenant
+ * that was active before it.
  *
  * On every bus, in front of the middleware that opens, pings or closes a Doctrine connection, so that the connection is
  * the tenant's: an application whose bus configuration lists it keeps it where the configuration puts it.
@@ -61,10 +68,31 @@ final readonly class TenantMiddleware implements MiddlewareInterface
             return $stack->next()->handle($envelope, $stack);
         }
 
+        if ($envelope->last(ConsumedByWorkerStamp::class) instanceof StampInterface) {
+            return $this->consumed($envelope, $stack, $stamp);
+        }
+
         if (!$stamp instanceof StampInterface) {
             return $stack->next()->handle($envelope, $stack);
         }
 
         return $this->context->within(TenantId::fromString($stamp->tenant), static fn (): Envelope => $stack->next()->handle($envelope, $stack));
+    }
+
+    /**
+     * Handles a message a worker consumed in the tenant of its stamp, or in the worker's, then leaves the tenant, even
+     * when the handlers entered another one or failed.
+     */
+    private function consumed(Envelope $envelope, StackInterface $stack, ?TenantStamp $stamp): Envelope
+    {
+        try {
+            if ($stamp instanceof TenantStamp) {
+                $this->context->enter(TenantId::fromString($stamp->tenant));
+            }
+
+            return $stack->next()->handle($envelope, $stack);
+        } finally {
+            $this->context->leave();
+        }
     }
 }

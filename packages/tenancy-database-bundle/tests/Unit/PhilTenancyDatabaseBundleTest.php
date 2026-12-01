@@ -30,6 +30,7 @@ use Phil\TenancyDatabaseBundle\Infrastructure\Doctrine\TenantDatabaseMiddleware;
 use Phil\TenancyDatabaseBundle\Infrastructure\Doctrine\TenantDatabaseRouter;
 use Phil\TenancyDatabaseBundle\Infrastructure\Http\RefuseUnavailableTenant;
 use Phil\TenancyDatabaseBundle\Infrastructure\Messenger\RefuseUnavailableTenantMiddleware;
+use Phil\TenancyDatabaseBundle\Infrastructure\Messenger\RollBackOpenTransactionsMiddleware;
 use Phil\TenancyDatabaseBundle\Infrastructure\Migration\MigrationRunner;
 use Phil\TenancyDatabaseBundle\Infrastructure\Move\TenantMover;
 use Phil\TenancyDatabaseBundle\Infrastructure\Placement\ConfiguredPlacements;
@@ -47,8 +48,6 @@ use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
-use Symfony\Component\Messenger\Event\WorkerMessageFailedEvent;
-use Symfony\Component\Messenger\Event\WorkerMessageHandledEvent;
 
 #[CoversClass(PhilTenancyDatabaseBundle::class)]
 final class PhilTenancyDatabaseBundleTest extends TestCase
@@ -141,9 +140,9 @@ final class PhilTenancyDatabaseBundleTest extends TestCase
         self::assertSame([
             ['event' => 'kernel.terminate', 'method' => 'endUnitOfWork', 'priority' => -2048],
             ['event' => 'console.terminate', 'method' => 'endUnitOfWork', 'before' => [TenantOption::class]],
-            ['event' => WorkerMessageHandledEvent::class, 'method' => 'endUnitOfWork', 'priority' => -2048],
-            ['event' => WorkerMessageFailedEvent::class, 'method' => 'endUnitOfWork', 'priority' => -2048],
-        ], $rollback->getTag('kernel.event_listener'));
+        ], $rollback->getTag('kernel.event_listener'), 'A message a worker consumed is ended by the middleware, in the process that handles it.');
+        self::assertSame([RollBackOpenTransactions::class], $this->arguments($container, RollBackOpenTransactionsMiddleware::class));
+        self::assertTrue($container->getDefinition(RollBackOpenTransactionsMiddleware::class)->isAutoconfigured());
         self::assertSame(-2048, PhilTenancyDatabaseBundle::ROLLBACK_PRIORITY);
         self::assertSame([['doctrine.dbal.default_connection', PhilTenancyDatabaseBundle::STORE_CONNECTION], TenantContext::class, 'logger'], $this->rollbackArguments($container));
         $logger = $rollback->getArgument(2);

@@ -180,17 +180,64 @@ services:
 | Dispatched in a tenant, without `TenantStamp` | Adds `TenantStamp` with the tenant's reference |
 | Dispatched with a `TenantStamp` already | Keeps it |
 | Dispatched in no tenant | Adds nothing |
-| Received from a transport with a `TenantStamp` | Handles it in that tenant, then returns the worker to its own tenant |
-| Received without a stamp | Handles it in the worker's tenant — usually none, where the filter fails closed |
+| Consumed by a worker, with a `TenantStamp` | Handles it in that tenant, then leaves the tenant, even when the handlers entered another one or failed |
+| Consumed by a worker, without a stamp | Handles it in the tenant active then — none in a worker, where the filter fails closed — then leaves the tenant |
+| Received from the `sync://` transport, with a `TenantStamp` | Handles it in that tenant, then returns to the tenant of the request or command |
+| Received from the `sync://` transport, without a stamp | Handles it in the tenant of the request or command |
 
 The stamp carries the reference as a string, which every transport serializer keeps, and nothing else of the
 tenant: no name, no setting, no personal data. Its constructor refuses a value that is not a valid reference. A
 message handled synchronously is handled in the dispatcher's tenant.
 
 Messages stay short and carry identifiers: a message that acts on heavy content carries the identifier of that
-content, or uses the claim check of Messenger, rather than the content itself. A worker leaves the tenant after each
-message, and Symfony resets the services between messages (`kernel.reset`), so no tenant is carried from one message to
-the next. Mail queued in a tenant is sent in that tenant ([mail.md](mail.md)).
+content, or uses the claim check of Messenger, rather than the content itself. A message a worker consumed carries
+Messenger's `ConsumedByWorkerStamp`: the middleware leaves the tenant once it is handled or has failed, in the process
+that handled it, so no tenant is carried from one message to the next, whether Symfony resets the services between
+messages (`kernel.reset`) or not. Mail queued in a tenant is sent in that tenant ([mail.md](mail.md)).
+
+### Workers and `--concurrency`
+
+`messenger:consume --concurrency=N` makes the worker a parent process that fetches the messages and hands each to one
+of at most N child processes, each of which boots the whole application. The bus — this middleware, the Doctrine
+middleware and the handlers — runs in the child; `WorkerMessageHandledEvent`, `WorkerMessageFailedEvent`, the
+acknowledgement and the retry run in the parent. The child resets its services after each message by default, every N
+messages with `--no-reset=N`, never with `--no-reset`. An application that ends a message on those worker events, or
+counts on `kernel.reset`, leaves the child with the tenant, the transaction or the locks of the message before: end
+the unit of work in a middleware of the bus instead, as this one leaves the tenant and `phil/tenancy-database-bundle`
+rolls back the transactions left open.
+
+Each child opens its own connections. A worker started with `--concurrency=N` holds up to N times the database
+connections of a worker without it: add up the workers of every host per database server, keep the sum under the
+server's connection limit next to what the web servers hold, and watch the open connections per server.
+
+The children learn how to spread each kind of message. Messages are grouped by bus, transport and class; the first
+message of a group runs alone while the others of its group wait, to find out whether a batch handler takes it. A group
+whose handler batches is then pinned to one child; any other is spread over every child. What was learned lives in the
+parent's memory: every restart — `--time-limit`, `--memory-limit`, a deployment, a crash — learns it again, the first
+message of each group alone. So:
+
+- **Slow classes on a transport of their own.** A message that waits behind the first, slow message of its group, or
+  behind a busy pool, waits for nothing it needs.
+- **A second `messenger:consume` for what is urgent.** Its own transport, its own worker, without `--concurrency` when
+  its handlers are short: the parent of a pool becomes the bottleneck for short messages.
+- **`--time-limit` from the slowest handler.** Well above it, so that a worker does not stop in the middle of its
+  longest message, and long enough that the first message of each group, alone after each restart, is a small share of
+  the time.
+- **`--memory-limit` for leaks.** It stops a child that grows, and the parent replaces it without learning the groups
+  again; it is not a way to bound the duration of the worker.
+- **`--concurrency` only for slow handlers.** Handlers that wait on the network or a disk gain from it; short ones gain
+  nothing. With batch handlers, each group stays on one child, so the gain is capped by the number of groups that batch:
+  several workers suit a single batching class better.
+
+Since Symfony 8.2.0, the parent no longer sends a periodic flush to a child that is inside a handler (symfony/symfony
+#68459), so a slow handler no longer holds the parent and the other children until it ends. A worker that stops still
+flushes every child, and waits for the busiest.
+
+A batch handler that serves several tenants receives the messages of one group, whichever tenant each belongs to, and
+its flush runs in the tenant of the message that triggered it. It reads the tenant of each message as the message
+reaches it — `TenantContext::current()` — keeps it beside the message, and processes the batch one tenant at a time:
+each group of messages inside `TenantContext::within()` for its tenant, flushed on its own, its messages acknowledged
+together once it succeeds, or each rejected with the failure when it fails. Two tenants are never written in one flush.
 
 ## The console
 
