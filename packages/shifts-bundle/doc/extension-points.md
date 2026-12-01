@@ -13,6 +13,7 @@ changelog. They are meant to be stable from `1.0`.
 | Store elsewhere | Implement `Domain\Repository\RosterRepository`, `SwapRepository`, `GuardianRepository` and `AbsenceRepository`, and alias them. |
 | Change a page | Override a template under `templates/bundles/PhilShiftsBundle/`. |
 | Change a text | Override a key of the domain `phil_shifts` in the application's translations. |
+| Change a text that follows a count | Override the key in the catalogue `phil_shifts+intl-icu`, in ICU MessageFormat, where `{count}` chooses the plural form: `shift.minutes`, `shift.places_left`, `mine.served`, `manage.interested`. |
 | Use the pages' services | Inject `Application\Rosters`, `Application\SwapBoard`, `Application\Minors` and `Application\Absences`. |
 
 ## The person signed in

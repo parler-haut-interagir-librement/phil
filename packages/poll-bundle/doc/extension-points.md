@@ -93,6 +93,10 @@ which prefixes the subdirectory of the recipes. An application overrides a whole
 `templates/bundles/PhilPollBundle/`, and the words under its own translation domain `phil_poll`. A page that draws the
 views its own way reads them from `PollViews`. See [The voting interface](voting-interface.md).
 
+The labels that follow a count — `ballot.help.seats`, `results.ballots`, `results.abstentions`, `results.mean` — are in
+the catalogue `phil_poll+intl-icu`, in ICU MessageFormat: an application overrides them in its own
+`translations/phil_poll+intl-icu.<locale>.*`, where `{count}` chooses the plural form and `#` prints it.
+
 | What | Where |
 |---|---|
 | The recipes | Installed by the Symfony UX Toolkit from the PHIL UX kit or the Shadcn kit; their subdirectory read from `ux_toolkit`, or `kit_subdirectory` |

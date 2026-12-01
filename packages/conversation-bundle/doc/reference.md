@@ -75,4 +75,5 @@
 | `templates/inbox.html.twig`, `thread.html.twig`, `_messages.html.twig`, `start.html.twig`, `settings.html.twig` | The pages |
 | `templates/_realtime.html.twig` | The attributes of the controller of the real time |
 | `translations/phil_conversation.en.php`, `phil_conversation.fr.php` | The labels |
+| `translations/phil_conversation+intl-icu.en.php`, `phil_conversation+intl-icu.fr.php` | The labels that follow a count, in ICU MessageFormat |
 | `assets/src/thread_controller.js` | The Stimulus controller that loads the new messages |

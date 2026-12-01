@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b27ef15eb052b859deb98a34d3d44802fb0d6a4866dfe87b99227e20b77b729d -->
+<!-- phil-dev source-sha256=552e98be0a820221993a8456468a3cfc8cb575770c220d6d8dd4f5f0cf35c0bf -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension ne sont stables qu'à partir de sa version 1.0. D'ici là, une version
@@ -47,3 +47,4 @@ par `Reviews::get()`. Un message de Messenger construit à partir d'un événeme
 | Limiter les formulaires | Déclarez des limiteurs dans `phil/rate-limit-bundle` et nommez-les sous `rate_limit`. |
 | Changer une page | Remplacez le gabarit sous `templates/bundles/PhilReviewsBundle/`. |
 | Changer un libellé | Traduisez la clé dans le domaine `phil_reviews`. |
+| Changer un libellé qui suit un nombre | Traduisez la clé dans le catalogue `phil_reviews+intl-icu`, en ICU MessageFormat, où `{count}` choisit la forme du pluriel : `page.reviews`, `summary.average`, `summary.too_few`, `summary.criterion`, `summary.times`, `form.superlatives`. |

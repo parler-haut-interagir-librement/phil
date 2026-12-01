@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 return [
     'data_table.preferences.label' => 'Colonnes et tailles de page des tableaux',
-    'table.results' => '{0}Aucun résultat.|{1}1 résultat.|]1,Inf[%count% résultats.',
     'table.empty' => 'Rien à afficher.',
     'table.yes' => 'Oui',
     'table.no' => 'Non',
@@ -21,7 +20,6 @@ return [
     'table.select.all' => 'Sélectionner toutes les lignes de cette page',
     'table.select.row' => 'Sélectionner %row%',
     'table.select.actions' => 'Actions sur la sélection',
-    'table.confirm.question' => '{1}%action% : poursuivre pour cette ligne ?|]1,Inf[%action% : poursuivre pour ces %count% lignes ?',
     'table.action.done' => 'C’est fait.',
     'table.export.csv' => 'Exporter en CSV',
     'table.export.xlsx' => 'Exporter en XLSX',
@@ -34,7 +32,6 @@ return [
     'table.edit.invalid' => 'Cette valeur ne peut pas être lue.',
     'table.edit.conflict' => 'Cette ligne a changé pendant sa modification. Sa valeur actuelle est affichée de nouveau.',
     'table.pagination.label' => 'Pagination de %table%',
-    'table.pagination.range' => '{0}Aucune ligne|]0,Inf[Lignes %first% à %last% sur %count%',
     'table.pagination.previous' => 'Précédente',
     'table.pagination.next' => 'Suivante',
     'table.pagination.page' => 'Page %page%',

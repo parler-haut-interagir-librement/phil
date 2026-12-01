@@ -6,7 +6,7 @@
 {%- set domain = 'phil_shifts' -%}
 <section class="phil-shifts isStack" lang="{{ app.request.locale|default('en') }}">
     <h1>{{ 'mine.title'|trans({}, domain) }}</h1>
-    <p>{{ 'mine.served'|trans({'%hours%': (served.minutes / 60)|round(1), '%weighted%': (served.weightedMinutes / 60)|round(1), '%count%': served.shifts|length}, domain) }}</p>
+    <p>{{ 'mine.served'|trans({hours: (served.minutes / 60)|round(1), weighted: (served.weightedMinutes / 60)|round(1), count: served.shifts|length}, domain) }}</p>
     {%- if rosters is empty %}
     <p>{{ 'mine.none'|trans({}, domain) }}</p>
     {%- else %}

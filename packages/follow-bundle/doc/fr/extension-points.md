@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a93e76add6f3f6dd1d501a17c08afc0966f9abdf695a5da82fcad4e054834ecb -->
+<!-- phil-dev source-sha256=bee5582bfd2d7ddb9a2dc86981f6a381b52a28edcad71501d39fd76050c4f113 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -47,6 +47,14 @@ bundle quand `current_member` est nul.
 | `Followers` | `followersOf()`, `count()`, `isHidden()`, `followersHidden()`, `hideFollowers()` |
 | `AutoFollow` | `created()`, `replied()` |
 | `Activities` | `publish()` |
+
+## Traductions
+
+Les libellés des pages sont dans le domaine de traduction `phil_follow`, les types de notification dans
+`phil_notifications`. Les libellés qui suivent un nombre — `followers.title`, `follow.activity.body` et
+`follow.activity_quiet.body` — sont dans les catalogues `phil_follow+intl-icu` et `phil_notifications+intl-icu`, en ICU
+MessageFormat : une application les redéfinit dans son propre `translations/<domain>+intl-icu.<locale>.*`, où `{count}`
+choisit la forme du pluriel et `#` l'écrit.
 
 ## Messages
 

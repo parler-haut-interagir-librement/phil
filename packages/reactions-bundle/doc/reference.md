@@ -37,6 +37,7 @@
 | `config/routes.php` | The route of the plain form |
 | `templates/components/Reactions.html.twig`, `templates/stopped.html.twig` | The component and the page of a stopped reaction |
 | `translations/phil_reactions.{en,fr}.php` | The texts |
+| `translations/phil_reactions+intl-icu.{en,fr}.php` | The texts that follow a count, in ICU MessageFormat |
 | `assets/src/reactions_controller.js`, `picker_controller.js`, `lib/search.js` | The Stimulus controllers and the search |
 | `assets/styles/reactions.css` | The arrangement around the recipes |
 | `assets/package.json` | The controllers for Symfony Flex and StimulusBundle, fetched lazily |

@@ -33,7 +33,6 @@ return [
     'requests.mutual' => '%name% demande à se connecter avec vous.',
     'requests.accept' => 'Accepter',
     'requests.reject' => 'Refuser',
-    'followers.title' => '{0}Aucun abonné|{1}1 abonné|]1,Inf[%count% abonnés',
     'visibility.shown' => 'Quiconque voit votre profil voit qui vous suit.',
     'visibility.hidden' => 'Vous seul voyez qui vous suit.',
     'visibility.hide' => 'Cacher mes abonnés',

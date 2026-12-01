@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fbe03dbbafcea45c9e0eb1fc8ade011e2ed62db89c259d34a33f741834a4480a -->
+<!-- phil-dev source-sha256=924a326dff2e03478c39e7955a929087c2a0031a60af9506712be75aed138430 -->
 # Points d'extension
 
 ## Les dépôts
@@ -85,6 +85,10 @@ elles-mêmes se remplacent comme n'importe quel gabarit de bundle, sous `templat
 
 Les pages et le PDF lisent le domaine de traduction `phil_certificates`. Une application ajoute une langue, ou change un
 texte, dans son propre fichier `translations/phil_certificates.<locale>.*`.
+
+Les libellés qui suivent un nombre — `course.validity`, `course.certificates` — sont dans le catalogue
+`phil_certificates+intl-icu`, en ICU MessageFormat : une application les redéfinit dans son propre
+`translations/phil_certificates+intl-icu.<locale>.*`, où `{count}` choisit la forme du pluriel et `#` l'écrit.
 
 ## D'autres listes d'état
 

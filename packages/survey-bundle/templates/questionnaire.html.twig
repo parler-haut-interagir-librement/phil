@@ -23,7 +23,7 @@
     {%- else %}
     {%- if errors is not empty %}
     <div class="phil-survey__errors" role="alert" tabindex="-1">
-        <p>{{ 'survey.errors'|trans({'%count%': errors|length}, domain) }}</p>
+        <p>{{ 'survey.errors'|trans({count: errors|length}, domain) }}</p>
         <ul>
             {%- for name, error in errors %}
             <li><a href="#phil-survey-{{ name }}">{{ questionnaire.question(name).label }}</a> — {{ ('survey.error.' ~ error)|trans({}, domain) }}</li>

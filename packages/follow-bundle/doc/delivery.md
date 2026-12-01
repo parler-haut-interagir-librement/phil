@@ -79,7 +79,9 @@ schedule of its own for it.
 | `data` | `event`, the kind of event, and `activity`, its identifier |
 | `dedupeKey` | `follow:<activity>` |
 
-The translations of the bundle's types receive `%subject%`, `%actor%`, `%count%`, `%event%` and `%activity%`.
+The translations of the bundle's types receive `%subject%`, `%actor%`, `%count%`, `%event%` and `%activity%`. The
+bodies, which follow the count, are in the catalogue `phil_notifications+intl-icu`, in ICU MessageFormat, where the same
+values are named `{subject}`, `{actor}`, `{count}`, `{event}` and `{activity}`.
 
 ## The purge
 

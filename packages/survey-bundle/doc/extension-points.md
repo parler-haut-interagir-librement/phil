@@ -13,6 +13,7 @@ change them, and its CHANGELOG says how.
 | The pages | Turn them off with `phil_survey.pages: false` and call `Submissions`, `Results` and `Addenda` from controllers of the application |
 | The templates | Override them under `templates/bundles/PhilSurveyBundle/` |
 | The texts | Translate the domain `phil_survey` |
+| The texts that follow a count | The catalogue `phil_survey+intl-icu`, in ICU MessageFormat: `survey.errors` and `survey.results.responses`, where `{count}` chooses the plural form |
 | The exchange of questionnaires | `Questionnaires::export()` and `import()`, or the JSON schema in `schema/` |
 | The CSV import of questions | `QuestionImports`, or `QuestionCsvProfile::profile()` with a `QuestionImportTarget` given to the planner and the importer of `phil/import-wizard`; another source of rows implements its `RowSource` |
 

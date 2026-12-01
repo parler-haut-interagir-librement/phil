@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3e5d282a8f23c9c59a0806c07c97aa9c22c85aa2ef55b1ac59efc14826a75c33 -->
+<!-- phil-dev source-sha256=d7f6ef0fad8de394794845df8ceaf34add8143edcc6657f20d61f43d4fdf3b86 -->
 # Points d'extension
 
 Le bundle est dans ses versions `0.x` : ses services, ses routes et ses gabarits peuvent changer dans une version
@@ -14,6 +14,7 @@ mineure, ce que dit le journal des modifications. Ils sont destinés à être st
 | Stocker ailleurs | Implémentez `Domain\Repository\RosterRepository`, `SwapRepository`, `GuardianRepository` et `AbsenceRepository`, et créez-leur des alias. |
 | Changer une page | Remplacez un gabarit sous `templates/bundles/PhilShiftsBundle/`. |
 | Changer un texte | Remplacez une clé du domaine `phil_shifts` dans les traductions de l'application. |
+| Changer un texte qui suit un nombre | Remplacez la clé dans le catalogue `phil_shifts+intl-icu`, en ICU MessageFormat, où `{count}` choisit la forme du pluriel : `shift.minutes`, `shift.places_left`, `mine.served`, `manage.interested`. |
 | Utiliser les services des pages | Injectez `Application\Rosters`, `Application\SwapBoard`, `Application\Minors` et `Application\Absences`. |
 
 ## La personne connectée

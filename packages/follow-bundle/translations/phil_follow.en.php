@@ -33,7 +33,6 @@ return [
     'requests.mutual' => '%name% asks to connect with you.',
     'requests.accept' => 'Accept',
     'requests.reject' => 'Reject',
-    'followers.title' => '{0}No follower|{1}1 follower|]1,Inf[%count% followers',
     'visibility.shown' => 'Anyone who can see your profile sees who follows you.',
     'visibility.hidden' => 'Only you see who follows you.',
     'visibility.hide' => 'Hide my followers',

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1fdc485d46b760c8abb0141b9c7d76ebed5084119398be162f71677a8b19784c -->
+<!-- phil-dev source-sha256=8955ede6bc5c54f0176935a5afd7135459d94a5b931b30290f97a676130a0d76 -->
 # Constructeurs et décorateurs
 
 ## `MenuBuilder`
@@ -37,3 +37,10 @@ un badge, une icône, un attribut ; des enfants qui viennent d'ailleurs.
 
 Le service qui les assemble : `get($name, $context)` construit le menu, exécute les décorateurs, puis marque l'élément
 courant. Un nom inconnu lance `InvalidMenu`, qui liste les menus existants.
+
+## Traductions
+
+Les libellés des menus sont dans le domaine de traduction `phil_menu`. Les libellés qui suivent un nombre —
+`menu.count`, `menu.new` — sont dans le catalogue `phil_menu+intl-icu`, en ICU MessageFormat : une application les
+redéfinit dans son propre `translations/phil_menu+intl-icu.<locale>.*`, où `{count}` choisit la forme du pluriel et `#`
+l'écrit.

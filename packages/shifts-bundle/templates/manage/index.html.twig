@@ -21,7 +21,7 @@
             <tr>
                 <td><a href="{{ path('phil_shifts_manage_roster', {id: roster.shift.id}) }}">{{ roster.shift.title }}</a>{% if roster.understaffed %} <span class="isBadge isWarning">{{ 'manage.understaffed'|trans({}, domain) }}</span>{% endif %}</td>
                 <td>{{ roster.shift.startsAt|date('Y-m-d H:i', zone) }} – {{ roster.shift.endsAt|date('H:i', zone) }}</td>
-                <td>{{ roster.confirmed|length }} / {{ roster.shift.capacity }}{% if roster.reserve is not empty %} (+{{ roster.reserve|length }}){% endif %}{% if roster.interested is not empty %} · {{ 'manage.interested'|trans({'%count%': roster.interested|length}, domain) }}{% endif %}</td>
+                <td>{{ roster.confirmed|length }} / {{ roster.shift.capacity }}{% if roster.reserve is not empty %} (+{{ roster.reserve|length }}){% endif %}{% if roster.interested is not empty %} · {{ 'manage.interested'|trans({count: roster.interested|length}, domain) }}{% endif %}</td>
             </tr>
             {%- endfor %}
         </tbody>

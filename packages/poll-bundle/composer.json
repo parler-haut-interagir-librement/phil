@@ -39,6 +39,7 @@
         "symfony/ux-twig-component": "^3.8"
     },
     "require-dev": {
+        "ext-intl": "*",
         "doctrine/doctrine-bundle": "^3.4",
         "phil/ux-kit": ">=0.5.0-alpha <1.0",
         "php-webdriver/webdriver": "^1.16",
@@ -59,6 +60,7 @@
         "twig/twig": "^3.31.1"
     },
     "suggest": {
+        "ext-intl": "For the labels that follow a count, ICU messages that the translator formats with it",
         "doctrine/doctrine-bundle": "To keep the polls and their ballots in the application's database",
         "phil/ux-kit": "For the recipes the templates draw — Field, RadioGroup, Checkbox, NativeSelect, Button, Progress —, through the Symfony UX Toolkit; or the Shadcn kit on Tailwind",
         "symfony/cache": "To keep the counts of the polls until their next ballot",

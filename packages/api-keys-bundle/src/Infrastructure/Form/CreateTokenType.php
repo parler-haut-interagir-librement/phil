@@ -66,7 +66,7 @@ final class CreateTokenType extends AbstractType
             ->add('lifetime', ChoiceType::class, [
                 'label' => 'api_keys.form.lifetime',
                 'choices' => $this->lifetimes,
-                'choice_label' => static fn (int $days): TranslatableMessage => new TranslatableMessage('api_keys.form.days', ['%count%' => $days], 'phil_api_keys'),
+                'choice_label' => static fn (int $days): TranslatableMessage => new TranslatableMessage('api_keys.form.days', ['count' => $days], 'phil_api_keys'),
                 'data' => \in_array($this->defaultLifetime, $this->lifetimes, true) ? $this->defaultLifetime : null,
                 'constraints' => [new NotBlank()],
             ]);

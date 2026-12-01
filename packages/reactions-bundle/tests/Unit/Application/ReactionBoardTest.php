@@ -64,7 +64,8 @@ final class ReactionBoardTest extends TestCase
         self::assertSame(['gnome'], $this->codes($panel->picker[1]->items));
 
         $like = $panel->bar[0];
-        self::assertSame(['label.like', '👍', null, null, 0, 'reactions.count', false, true], [$like->label, $like->emoji, $like->image, $like->imageAlt, $like->count, $like->countLabel, $like->pressed, $like->interactive]);
+        // The identity translator puts the count, 0, in place of the word `count` of the key.
+        self::assertSame(['label.like', '👍', null, null, 0, 'reactions.0', false, true], [$like->label, $like->emoji, $like->image, $like->imageAlt, $like->count, $like->countLabel, $like->pressed, $like->interactive]);
         $gnome = $panel->picker[1]->items[0];
         self::assertSame(['label.gnome', null, '/e/gnome.webp', 'alt.gnome'], [$gnome->label, $gnome->emoji, $gnome->image, $gnome->imageAlt]);
     }
@@ -348,7 +349,7 @@ final class ReactionBoardTest extends TestCase
     {
         $translator = new Translator('en');
         $translator->addLoader('array', new ArrayLoader());
-        $translator->addResource('array', ['reactions.count' => '%count% counted'], 'en', 'phil_reactions');
+        $translator->addResource('array', ['reactions.count' => '{count} counted'], 'en', 'phil_reactions+intl-icu');
         $this->react('ada', 'like');
         $board = new ReactionBoard($this->stage->repository, $this->stage->catalog, $this->stage, $this->stage, $this->stage, $this->stage, $translator);
 

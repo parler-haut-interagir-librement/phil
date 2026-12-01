@@ -8,7 +8,7 @@
 {%- set list = phil_follow_followers(subject, limit|default(50)) -%}
 {%- if not list.hidden %}
 <section class="phil-follow-followers">
-    <h2>{{ 'followers.title'|trans({'%count%': list.count}, domain) }}</h2>
+    <h2>{{ 'followers.title'|trans({count: list.count}, domain) }}</h2>
     {%- if list.followers is not empty %}
     <ul role="list">
         {%- for follower in list.followers %}

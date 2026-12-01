@@ -44,6 +44,7 @@
         "symfony/uid": "^8.2"
     },
     "require-dev": {
+        "ext-intl": "*",
         "ext-openssl": "*",
         "ext-pdo": "*",
         "doctrine/doctrine-bundle": "^3.4",
@@ -90,6 +91,7 @@
         "symfony/mailer": "<8.2"
     },
     "suggest": {
+        "ext-intl": "For the labels that follow a count, ICU messages that the translator formats with it",
         "ext-openssl": "To make VAPID keys with phil:notifications:vapid-keys and encrypt Web Push messages",
         "doctrine/orm": "To add the tables to the schema the ORM generates, for doctrine:migrations:diff",
         "minishlink/web-push": "For the bundle's Web Push sender, with a PSR-7 implementation such as nyholm/psr7",

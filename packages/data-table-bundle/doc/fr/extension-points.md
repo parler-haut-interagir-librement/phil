@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=25eab723741df32b44a8d23fa78b02ad9d011c769296a372f72678366893da33 -->
+<!-- phil-dev source-sha256=79e20a7644767a7f3bccad1076d32302f6b29ed87bc71bf2afc40dc5fd04250a -->
 # Points d'extension
 
 Chaque port se trouve dans `Phil\DataTableBundle\Application\Contract`. Jusqu'à la première version, chacun peut encore
@@ -49,6 +49,13 @@ Redéfinissez n'importe quel gabarit sous `templates/bundles/PhilDataTableBundle
 colonne dessinent une cellule avec `Column::block()`, et les gabarits de `cell_themes` en redéfinissent les blocs un à un :
 voir [Thèmes de cellules](tables.md#thèmes-de-cellules). La feuille de style est dans la couche `phil.components` : les
 styles hors de toute couche l'emportent.
+
+## Traductions
+
+Les libellés des tableaux sont dans le domaine de traduction `phil_data_table`. Les libellés qui suivent un nombre —
+`table.results`, `table.confirm.question`, `table.pagination.range` — sont dans le catalogue
+`phil_data_table+intl-icu`, en ICU MessageFormat : une application les redéfinit dans son propre
+`translations/phil_data_table+intl-icu.<locale>.*`, où `{count}` choisit la forme du pluriel et `#` l'écrit.
 
 ## Mode worker
 

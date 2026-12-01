@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6b6cd4138200b27362885a865ab172766d44dbcca17cb42a4014ed83379f8c59 -->
+<!-- phil-dev source-sha256=090d6f3200e0bfca1a666ee0ce2d01eae1d7dd8f0bfb3c9882db3b7e728c928d -->
 # La page
 
 `config/routes.php` déclare deux routes localisées :
@@ -76,6 +76,10 @@ des critères de succès sont ceux du W3C en anglais, et le bundle les fournit e
 sont montrés dans la langue de la requête, sinon dans sa langue principale, sinon dans `default_locale`, sinon dans la
 première fournie. Ajoutez une autre langue avec un fichier `translations/phil_accessibility_statement.<locale>.php`
 (ou `.yaml`, `.xlf`) de l'application, qui reprend les clés du fichier anglais.
+
+Les libellés qui suivent un nombre — `content.occurrences`, `feedback.response_days`, `preparation.pages` — sont dans le
+catalogue `phil_accessibility_statement+intl-icu`, en ICU MessageFormat : une application les redéfinit dans son propre
+`translations/phil_accessibility_statement+intl-icu.<locale>.*`, où `{count}` choisit la forme du pluriel et `#` l'écrit.
 
 ## Le libellé
 

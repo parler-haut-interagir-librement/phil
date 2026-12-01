@@ -92,3 +92,7 @@ application's event dispatcher; see [Conversations](conversations.md#events). Bo
 The pages are the templates `@PhilConversation/inbox.html.twig`, `thread.html.twig`, `_messages.html.twig`,
 `start.html.twig` and `settings.html.twig`, which an application overrides in `templates/bundles/PhilConversationBundle/`,
 and the layout `phil_conversation.layout` names. Their labels are in the translation domain `phil_conversation`.
+
+The labels that follow a count — `inbox.unread`, `inbox.new` — are in the catalogue `phil_conversation+intl-icu`, in ICU
+MessageFormat: an application overrides them in its own `translations/phil_conversation+intl-icu.<locale>.*`, where
+`{count}` chooses the plural form and `#` prints it.

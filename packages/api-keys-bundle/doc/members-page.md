@@ -135,3 +135,7 @@ The domain `phil_api_keys` is given in English and French. The scope labels are 
 scope.projects_read: Lire les projets
 scope.projects_write: Créer et modifier les projets
 ```
+
+The label that follows a count, `api_keys.form.days`, is in the catalogue `phil_api_keys+intl-icu`, in ICU
+MessageFormat: an application overrides it in its own `translations/phil_api_keys+intl-icu.<locale>.*`, where `{count}`
+chooses the plural form and `#` prints it.

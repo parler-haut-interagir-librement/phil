@@ -20,13 +20,13 @@
     <h2>{{ 'course.criteria'|trans }}</h2>
     <p>{{ course.narrative }}</p>
     {% if course.validityMonths is not null %}
-        <p>{{ 'course.validity'|trans({'%count%': course.validityMonths}) }}</p>
+        <p>{{ 'course.validity'|trans({count: course.validityMonths}) }}</p>
     {% endif %}
     {% if course.recertificationCredits is not null %}
         <p>{{ 'course.recertification'|trans({'%credits%': course.recertificationCredits.formatted}) }}</p>
     {% endif %}
 
-    <h2>{{ 'course.certificates'|trans({'%count%': total}) }}</h2>
+    <h2>{{ 'course.certificates'|trans({count: total}) }}</h2>
     {% if certificates is not empty %}
         <ul>
             {% for certificate in certificates %}

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e070e2666a28b8f5ecc9951d388495743c8252fcdec2bea5771fb154be6c9c5a -->
+<!-- phil-dev source-sha256=b105ecf1013b5c053645efaab67475d1855f5667b6d7dc05f610ee6e8bd98c66 -->
 # Référence
 
 ## `Phil\ShiftsBundle`
@@ -78,4 +78,6 @@
 
 ## Traductions
 
-Le domaine `phil_shifts`, dans `translations/phil_shifts.en.php` et `translations/phil_shifts.fr.php`.
+Le domaine `phil_shifts`, dans `translations/phil_shifts.en.php` et `translations/phil_shifts.fr.php` ; les textes qui
+suivent un nombre dans `translations/phil_shifts+intl-icu.en.php` et `translations/phil_shifts+intl-icu.fr.php`, en ICU
+MessageFormat.

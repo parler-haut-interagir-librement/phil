@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b164360ed457824f60902e8c11eebf871909abcfc7b35e0b176333e2ebef9629 -->
+<!-- phil-dev source-sha256=00ef877b39c81d2ce50a9e8645db403adc1f2b55b919f9e8b8465130c413c974 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -14,6 +14,7 @@ version mineure peut les changer, et son CHANGELOG dit comment.
 | Les pages | Désactivez-les avec `phil_survey.pages: false` et appelez `Submissions`, `Results` et `Addenda` depuis des contrôleurs de l'application |
 | Les gabarits Twig | Remplacez-les sous `templates/bundles/PhilSurveyBundle/` |
 | Les textes | Traduisez le domaine `phil_survey` |
+| Les textes qui suivent un nombre | Le catalogue `phil_survey+intl-icu`, en ICU MessageFormat : `survey.errors` et `survey.results.responses`, où `{count}` choisit la forme du pluriel |
 | L'échange de questionnaires | `Questionnaires::export()` et `import()`, ou le schéma JSON dans `schema/` |
 | L'importation CSV des questions | `QuestionImports`, ou `QuestionCsvProfile::profile()` avec un `QuestionImportTarget` donné au planificateur et à l'importateur de `phil/import-wizard` ; une autre source de lignes implémente son `RowSource` |
 

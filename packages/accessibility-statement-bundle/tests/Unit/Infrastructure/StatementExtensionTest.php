@@ -49,6 +49,7 @@ final class StatementExtensionTest extends TestCase
 
         foreach (['en', 'fr'] as $locale) {
             $this->translator->addResource('php', self::ROOT.'/translations/phil_accessibility_statement.'.$locale.'.php', $locale, StatementExtension::DOMAIN);
+            $this->translator->addResource('php', self::ROOT.'/translations/phil_accessibility_statement+intl-icu.'.$locale.'.php', $locale, StatementExtension::DOMAIN.'+intl-icu');
         }
 
         $routes = new RoutesLoader(new FileLocator(self::ROOT.'/config'))->load('routes.php');

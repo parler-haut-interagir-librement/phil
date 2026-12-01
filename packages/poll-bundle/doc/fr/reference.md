@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4a40d3282dc958dfa80343584e2bfda4e09c81d05a2b68a9a26d48d1cf046539 -->
+<!-- phil-dev source-sha256=6c363c16239f9739118d61c260713e7392b64abd6045479dc552562ba1290cf2 -->
 # Référence
 
 | Classe | Nature | Rôle |
@@ -41,4 +41,5 @@
 | `templates/ballot.html.twig` | Le formulaire d'un bulletin, `@PhilPoll/ballot.html.twig` |
 | `templates/results.html.twig` | Les résultats, `@PhilPoll/results.html.twig` |
 | `translations/phil_poll.en.php`, `phil_poll.fr.php` | Les mots des gabarits, et les séparateurs de leurs nombres |
+| `translations/phil_poll+intl-icu.en.php`, `phil_poll+intl-icu.fr.php` | Les mots qui suivent un nombre, en ICU MessageFormat |
 | `assets/src/results_controller.js` | Le contrôleur Stimulus `phil--poll-bundle--results`, qui diffuse `poll:revealed` |

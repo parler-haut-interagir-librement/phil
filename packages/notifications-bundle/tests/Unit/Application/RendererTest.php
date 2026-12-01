@@ -69,6 +69,16 @@ final class RendererTest extends TestCase
         self::assertNull($rendered->url);
     }
 
+    public function testAnIcuTemplateReadsTheValuesWithoutPercentSigns(): void
+    {
+        $translator = Translator::make();
+        $translator->addResource('array', ['comment.replied.body' => '{count, plural, =1 {{actor} replied on event {event}} other {# replies on event {event}}}'], 'fr', 'phil_notifications+intl-icu');
+
+        $renderer = new NotificationRenderer($translator, new NotificationTypes(new NotificationType('comment.replied')), new Directory(), [new Subjects()]);
+
+        self::assertSame('Grace replied on event 7', $renderer->render($this->notification(), 'fr')->body);
+    }
+
     public function testTheTypeNamesItsTemplates(): void
     {
         $renderer = new NotificationRenderer(Translator::make(), new NotificationTypes(new NotificationType('event.created', title: 'custom.title', body: 'custom.body')), new Directory());

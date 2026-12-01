@@ -11,7 +11,7 @@
     {%- if view.confirmation is not null %}
         {{- include('@PhilDataTable/table/_confirm.html.twig', {confirmation: view.confirmation}) }}
     {%- endif %}
-    <p class="phil-data-table__status" role="status">{% if this.notice != '' %}{{ this.notice }} {% endif %}{% if view.editLeft %}{{ 'table.edit.left'|trans({}, domain) }} {% endif %}{{ 'table.results'|trans({'%count%': view.total}, domain) }}</p>
+    <p class="phil-data-table__status" role="status">{% if this.notice != '' %}{{ this.notice }} {% endif %}{% if view.editLeft %}{{ 'table.edit.left'|trans({}, domain) }} {% endif %}{{ 'table.results'|trans({count: view.total}, domain) }}</p>
     <div class="phil-data-table__frame">
         <table class="phil-data-table__table" role="table">
             <caption class="phil-data-table__caption">{{ view.caption }}</caption>

@@ -10,7 +10,7 @@
     {%- if results.withheld %}
     <p>{{ 'survey.results.withheld'|trans({'%minimum%': results.minimum}, domain) }}</p>
     {%- else %}
-    <p>{{ 'survey.results.responses'|trans({'%count%': results.responses}, domain) }}</p>
+    <p>{{ 'survey.results.responses'|trans({count: results.responses}, domain) }}</p>
     {%- for item in results.questions %}
     <figure class="phil-survey__result">
         <figcaption>{{ item.question.label }}</figcaption>

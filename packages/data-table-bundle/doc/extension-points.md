@@ -46,6 +46,13 @@ Override any template under `templates/bundles/PhilDataTableBundle/`. A column's
 `Column::block()`, and the templates of `cell_themes` override its blocks one by one: see
 [Cell themes](tables.md#cell-themes). The stylesheet is in the `phil.components` layer, so styles outside any layer win.
 
+## Translations
+
+The labels of the tables are in the translation domain `phil_data_table`. The labels that follow a count —
+`table.results`, `table.confirm.question`, `table.pagination.range` — are in the catalogue `phil_data_table+intl-icu`,
+in ICU MessageFormat: an application overrides them in its own `translations/phil_data_table+intl-icu.<locale>.*`, where
+`{count}` chooses the plural form and `#` prints it.
+
 ## Worker mode
 
 The services keep nothing between two requests. A table's implementation does the same: its context comes as an argument.

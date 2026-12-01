@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=87a89a173708f96bf9d914d31e28d3d7f83c54e8cef70507439d7e6708575682 -->
+<!-- phil-dev source-sha256=ac2a6ba73aa2118d56adb0c798a91e0c48d2b815d02f92809cc13604d03a908b -->
 # Points d'extension
 
 ## `PollPolicy`
@@ -98,6 +98,10 @@ recettes du kit par la table `kit` que définit le gabarit — `kit.Checkbox`, `
 `phil_poll_kit('Name')`, qui préfixe le sous-répertoire des recettes. Une application remplace un gabarit entier sous
 `templates/bundles/PhilPollBundle/`, et les mots sous son propre domaine de traduction `phil_poll`. Une page qui
 dessine les vues à sa façon les lit dans `PollViews`. Voir [L'interface de vote](voting-interface.md).
+
+Les libellés qui suivent un nombre — `ballot.help.seats`, `results.ballots`, `results.abstentions`, `results.mean` —
+sont dans le catalogue `phil_poll+intl-icu`, en ICU MessageFormat : une application les redéfinit dans son propre
+`translations/phil_poll+intl-icu.<locale>.*`, où `{count}` choisit la forme du pluriel et `#` l'écrit.
 
 | Quoi | Où |
 |---|---|

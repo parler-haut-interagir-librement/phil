@@ -16,6 +16,6 @@
     </ul>
     {%- endif %}
     {%- set served = this.served %}
-    <p>{{ 'mine.served'|trans({'%hours%': (served.minutes / 60)|round(1), '%weighted%': (served.weightedMinutes / 60)|round(1), '%count%': served.shifts|length}, domain) }}</p>
+    <p>{{ 'mine.served'|trans({hours: (served.minutes / 60)|round(1), weighted: (served.weightedMinutes / 60)|round(1), count: served.shifts|length}, domain) }}</p>
 </section>
 {%- endif %}

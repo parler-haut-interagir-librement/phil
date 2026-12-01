@@ -383,7 +383,7 @@ final class TableViewsTest extends TestCase
 
         $translator = new Translator('en');
         $translator->addLoader('array', new ArrayLoader());
-        $translator->addResource('array', ['table.confirm.question' => '%action% on %count%'], 'en', 'phil_data_table');
+        $translator->addResource('array', ['table.confirm.question' => '{action} on {count}'], 'en', 'phil_data_table+intl-icu');
 
         $kit = new Kit($translator);
         $table = new TableBuilder('t')->caption('C')->column(Column::text('a', 'A'))->action(Action::bulk('b', 'B', 'X', static function (): void {}))->build();

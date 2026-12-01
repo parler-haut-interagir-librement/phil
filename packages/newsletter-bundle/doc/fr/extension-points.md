@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4cccd83ae8fb53337a6bb064c9f397473b96aeb966e62de302eea78c0aad43ac -->
+<!-- phil-dev source-sha256=d65c4b770977f08400cbf3bdefbea1c8df76e1ebd7c10b1c8338af687b71f6fa -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -46,6 +46,10 @@ les *workers* d'une même exécution ne se fassent rien perdre les uns aux autre
 | `@PhilNewsletter/editor/markdown.html.twig` | L'éditeur Markdown |
 
 Remplacez-les sous `templates/bundles/PhilNewsletterBundle/`. Les textes sont dans le domaine `phil_newsletter`.
+
+Le libellé qui suit un nombre, `preferences.weeks`, est dans le catalogue `phil_newsletter+intl-icu`, en ICU
+MessageFormat : une application le redéfinit dans son propre `translations/phil_newsletter+intl-icu.<locale>.*`, où
+`{count}` choisit la forme du pluriel et `#` l'écrit.
 
 ## Les messages
 

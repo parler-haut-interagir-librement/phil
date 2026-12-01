@@ -219,6 +219,10 @@ overridden under `templates/bundles/PhilNotificationsBundle/`.
 The `phil_notifications` domain holds the types' templates, which the application writes, and the centre's labels,
 shipped in English and French.
 
+The labels that follow a count — `centre.unread`, `digest.subject.daily`, `digest.subject.weekly` — are in the catalogue
+`phil_notifications+intl-icu`, in ICU MessageFormat: an application overrides them in its own
+`translations/phil_notifications+intl-icu.<locale>.*`, where `{count}` chooses the plural form and `#` prints it.
+
 ## Stability
 
 The bundle is in alpha: an extension point may change in a minor version, which the changelog and

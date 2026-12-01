@@ -46,7 +46,6 @@ return [
     'preferences.paused' => 'Your messages are paused until %date%.',
     'preferences.resume' => 'Receive them again now',
     'preferences.pause' => 'Pause your messages for',
-    'preferences.weeks' => '{1} one week|]1,Inf[ %count% weeks',
     'preferences.pause.button' => 'Pause',
     'preferences.leave' => 'Unsubscribe from everything',
     'editor.toolbar' => 'Formatting',

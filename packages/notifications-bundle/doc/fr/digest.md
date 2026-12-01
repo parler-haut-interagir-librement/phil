@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6a64ae1d4fce3921791bc7b71685911dc6c77b7f667f98cd675cb1562a61271e -->
+<!-- phil-dev source-sha256=19fde17b6537d7a6f96e06b92eb7df57d6f7c1e88a93bb45104f4d28d862f609 -->
 # Résumé et conservation
 
 ## Les résumés
@@ -19,8 +19,9 @@ son propre limiteur de débit, le `rate_limiter` d'un transport de Mailer, fait 
 `RecoverableMessageHandlingException` dont le délai est celui du limiteur : Messenger retente le message `SendDigest` ou
 `SendDigests` dès que le limiteur le permet, et un résumé déjà envoyé ne l'est pas deux fois. Le contexte du gabarit est `frequency` et
 `notifications`, chacune avec ses `id`, `type`, `title`, `body`, `url` et `count` ; son objet est la traduction de
-`digest.subject.daily` ou de `digest.subject.weekly`. La partie texte est `@PhilNotifications/email/digest.txt.twig`, qui
-écrit l'adresse de chaque notification après son titre. Une application qui envoie autrement implémente `DigestSender`.
+`digest.subject.daily` ou de `digest.subject.weekly`, dans le catalogue `phil_notifications+intl-icu`, où `{count}` est le
+nombre de notifications. La partie texte est `@PhilNotifications/email/digest.txt.twig`, qui écrit l'adresse de chaque
+notification après son titre. Une application qui envoie autrement implémente `DigestSender`.
 
 ## Les liens d'un résumé
 

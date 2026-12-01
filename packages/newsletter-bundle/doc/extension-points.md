@@ -46,6 +46,10 @@ run lose nothing to each other.
 
 Override them under `templates/bundles/PhilNewsletterBundle/`. The texts are in the domain `phil_newsletter`.
 
+The label that follows a count, `preferences.weeks`, is in the catalogue `phil_newsletter+intl-icu`, in ICU
+MessageFormat: an application overrides it in its own `translations/phil_newsletter+intl-icu.<locale>.*`, where
+`{count}` chooses the plural form and `#` prints it.
+
 ## Messages
 
 `SendCampaign`, `SendDelivery`, `SendConfirmation`, `DispatchDueCampaigns`, `FetchBounces` and

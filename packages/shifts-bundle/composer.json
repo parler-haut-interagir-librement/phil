@@ -39,6 +39,7 @@
         "twig/twig": "^3.31.1"
     },
     "require-dev": {
+        "ext-intl": "*",
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/orm": "^3.8",
         "phil/privacy-bundle": "^0.4@dev",
@@ -61,6 +62,7 @@
         "symfony/ux-twig-component": "^3.8"
     },
     "suggest": {
+        "ext-intl": "For the labels that follow a count, ICU messages that the translator formats with it",
         "doctrine/orm": "To add the tables to the schema the ORM generates, for doctrine:migrations:diff",
         "phil/privacy-bundle": "For the shifts and swaps of a volunteer in the export and the erasure of their data",
         "symfony/console": "For phil:shifts:import",

@@ -14,10 +14,10 @@
     {%- if mean is not null and type.prior.shows(summary.count) %}
     <p class="phil-reviews__average">
         {{ component(phil_reviews_kit('Rating'), {label: 'summary.average_label'|trans({}, 'phil_reviews'), value: (mean * 2)|round / 2, max: type.scale, starLabel: 'stars.read'|trans({}, 'phil_reviews')}) }}
-        <span>{{ 'summary.average'|trans({'%average%': mean|number_format(1), '%scale%': type.scale, '%count%': summary.count}, 'phil_reviews') }}</span>
+        <span>{{ 'summary.average'|trans({average: mean|number_format(1), scale: type.scale, count: summary.count}, 'phil_reviews') }}</span>
     </p>
     {%- elseif summary.count > 0 %}
-    <p class="phil-reviews__average">{{ 'summary.too_few'|trans({'%count%': summary.count, '%minimum%': type.prior.minimum}, 'phil_reviews') }}</p>
+    <p class="phil-reviews__average">{{ 'summary.too_few'|trans({count: summary.count, minimum: type.prior.minimum}, 'phil_reviews') }}</p>
     {%- else %}
     <p class="phil-reviews__average">{{ 'summary.none'|trans({}, 'phil_reviews') }}</p>
     {%- endif %}
@@ -27,14 +27,14 @@
         {%- set criterion = summary.criteria[code] %}
         <dt>{{ ('criteria.' ~ code)|trans({}, 'phil_reviews') }}</dt>
         <dd>{{ component(phil_reviews_kit('Rating'), {label: ('criteria.' ~ code)|trans({}, 'phil_reviews'), value: (criterion.mean * 2)|round / 2, max: type.scale, starLabel: 'stars.read'|trans({}, 'phil_reviews')}) }}
-            <span>{{ 'summary.criterion'|trans({'%average%': criterion.mean|number_format(1), '%scale%': type.scale, '%count%': criterion.count}, 'phil_reviews') }}</span></dd>
+            <span>{{ 'summary.criterion'|trans({average: criterion.mean|number_format(1), scale: type.scale, count: criterion.count}, 'phil_reviews') }}</span></dd>
         {%- endfor %}
     </dl>
     {%- endif %}
     {%- if superlatives is not empty %}
     <ul class="phil-reviews__superlatives" aria-label="{{ 'summary.superlatives'|trans({}, 'phil_reviews') }}">
         {%- for label, times in superlatives %}
-        <li>{% component (phil_reviews_kit('Badge')) with {variant: 'secondary'} %}{% block content %}{{ ('superlatives.' ~ label)|trans({}, 'phil_reviews') }} · {{ 'summary.times'|trans({'%count%': times}, 'phil_reviews') }}{% endblock %}{% endcomponent %}</li>
+        <li>{% component (phil_reviews_kit('Badge')) with {variant: 'secondary'} %}{% block content %}{{ ('superlatives.' ~ label)|trans({}, 'phil_reviews') }} · {{ 'summary.times'|trans({count: times}, 'phil_reviews') }}{% endblock %}{% endcomponent %}</li>
         {%- endfor %}
     </ul>
     {%- endif %}
