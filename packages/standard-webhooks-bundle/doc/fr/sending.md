@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d60a1644b4e7a8c99ee8eb82e4c2ebcd0f134e7e62e2bad5f1f920cad40037ba -->
+<!-- phil-dev source-sha256=77536f2deef6b6450d34c5b707e34c181331bbcd6e8f4e15b5a5d504b3990ac2 -->
 # Envoi
 
 `WebhookSender::send()` fait une tentative d'une livraison : le corps, signé avec les clés de signature configurées à
@@ -126,7 +126,7 @@ adresse privée reste refusée ; son `subnets` remplace la liste des sous-résea
 ```yaml
 webhook:
     no_private_network:
-        allow_list: ['10.20.0.0/16']   # les récepteurs internes, et aucune autre adresse privée
+        allow_list: ['10.20.0.0/16']   # the internal receivers, and no other private address
 ```
 
 `allow_private_networks` est lu avant la fusion de la configuration, comme `webhook_transport` : donnez-le en booléen.

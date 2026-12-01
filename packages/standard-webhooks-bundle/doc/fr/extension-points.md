@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bf64c04352db5df0add707f864465dbc7563d6466a58177974dee399db3d8a78 -->
+<!-- phil-dev source-sha256=1f8b950133a9ea80d6dd61f0ac70f041262bc5f20306bd6630b904db239b321d -->
 # Points d'extension
 
 Ce qu'une application implémente, remplace, configure ou utilise. Les ports et leurs invariants sont ceux de
