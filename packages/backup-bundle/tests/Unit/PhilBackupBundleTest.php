@@ -108,6 +108,14 @@ final class PhilBackupBundleTest extends TestCase
         }
     }
 
+    public function testTheShortestLockLifeAndMonitorAgeAreAccepted(): void
+    {
+        $container = $this->load(['directory' => '/backups', 'lock' => ['ttl' => 1], 'monitor' => ['max_age_hours' => 1]]);
+
+        self::assertEquals(1.0, $container->getDefinition(BackupLock::class)->getArgument(2));
+        self::assertSame(1, $container->getDefinition(MonitorBackupCommand::class)->getArgument(1));
+    }
+
     public function testTheConfigurationReachesTheServices(): void
     {
         $container = $this->load([

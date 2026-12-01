@@ -15,6 +15,7 @@ use Phil\CommerceSubscriptionBundle\Tests\Unit\Support\InMemorySubscriptions;
 use Phil\CommerceSubscriptionBundle\Tests\Unit\Support\Offers;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\Console\Command\Command;
@@ -80,6 +81,22 @@ final class PurgeDeliveryAddressesCommandTest extends TestCase
         $store = new InMemoryStore();
         $tester = $this->tester(new PurgeDeliveryAddressesCommand($this->addresses, new LockFactory($store), new MockClock('2026-03-01')));
         $tester->execute([]);
+
+        self::assertTrue(new LockFactory($store)->createLock(PurgeDeliveryAddressesCommand::LOCK)->acquire());
+    }
+
+    public function testTheLockIsReleasedWhenThePurgeFails(): void
+    {
+        $store = new InMemoryStore();
+        $this->copies->purgeFailure = new RuntimeException('The database is gone.');
+        $tester = $this->tester(new PurgeDeliveryAddressesCommand($this->addresses, new LockFactory($store), new MockClock('2026-03-01')));
+
+        try {
+            $tester->execute([]);
+            self::fail('The failure of the purge reaches the caller.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame('The database is gone.', $runtimeException->getMessage());
+        }
 
         self::assertTrue(new LockFactory($store)->createLock(PurgeDeliveryAddressesCommand::LOCK)->acquire());
     }

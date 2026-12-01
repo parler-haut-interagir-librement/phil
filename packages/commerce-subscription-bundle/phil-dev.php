@@ -69,6 +69,14 @@ return [
             'CastInt' => [
                 'ignoreSourceCodeByRegex' => ['return \\(int\\) \\$before < \\$seats;'],
             ],
+            // A lock made by the factory releases itself when it is destroyed, at the latest when the command returns:
+            // the release in `finally` only frees it a few statements earlier, and no one can observe the difference.
+            'MethodCallRemoval' => [
+                'ignoreSourceCodeByRegex' => ['\\$lock\\?->release\\(\\);'],
+            ],
+            'UnwrapFinally' => [
+                'ignoreSourceCodeByRegex' => ['\\$lock\\?->release\\(\\);'],
+            ],
         ],
     ],
 ];
