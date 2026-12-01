@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Phil\BackupBundle\Infrastructure\Console;
 
-use DateTimeImmutable;
 use Override;
 use Phil\Backup\Backups;
 use Phil\Backup\Storage\BackupSet;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\Clock;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -62,7 +62,7 @@ final class MonitorBackupCommand extends Command
             return Command::FAILURE;
         }
 
-        $now = $this->clock?->now() ?? new DateTimeImmutable();
+        $now = ($this->clock ?? Clock::get())->now();
         $age = $now->getTimestamp() - $latest->time->getTimestamp();
         $described = \sprintf('The most recent backup, %s, was taken %s ago', $latest->stem, $this->duration(max(0, $age)));
 

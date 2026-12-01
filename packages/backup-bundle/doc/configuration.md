@@ -60,7 +60,7 @@ phil_backup:
 | `Phil\Backup\Backups` | — | public | Over the client, the directory, the cipher or null, the media archive and the rotation or null. |
 | `phil_backup.lock_factory` | `Symfony\Component\Lock\LockFactory` | private | Only with the lock enabled and no `lock.factory`: over a `FlockStore` in the system temporary directory (`PhilBackupBundle::LOCK_FACTORY`). |
 | `Phil\BackupBundle\Infrastructure\Lock\BackupLock` | — | private | Only with the lock enabled: over the factory, `directory` and `lock.ttl`. |
-| `CreateBackupCommand`, `RestoreBackupCommand`, `VerifyBackupCommand` | — | private | `phil:backup:create`, `phil:backup:restore`, `phil:backup:verify`, each with the lock or null; the restore with `restore.keep_before_restore`, the test with `verify.database`. |
+| `CreateBackupCommand`, `RestoreBackupCommand`, `VerifyBackupCommand` | — | private | `phil:backup:create`, `phil:backup:restore`, `phil:backup:verify`, each with the lock or null; the restore with `restore.keep_before_restore`, the test with `verify.database`; the creation and the restore with the `clock` service when it exists, which dates the new set. |
 | `MonitorBackupCommand` | — | private | `phil:backup:monitor`, with `monitor.max_age_hours` and the `clock` service when it exists. |
 
 Nothing connects to the database while the container is built or the client created: the platform comes from the

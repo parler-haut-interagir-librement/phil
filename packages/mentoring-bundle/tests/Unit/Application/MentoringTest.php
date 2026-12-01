@@ -26,7 +26,6 @@ use Phil\MentoringBundle\Domain\Status\MentorshipStatus;
 use Phil\MentoringBundle\Domain\Status\RefusalReason;
 use Phil\MentoringBundle\Domain\Status\Role;
 use Phil\MentoringBundle\Domain\Status\Visibility;
-use Phil\MentoringBundle\Tests\Unit\Fixture\FrozenClock;
 use Phil\MentoringBundle\Tests\Unit\Fixture\InMemoryMeetings;
 use Phil\MentoringBundle\Tests\Unit\Fixture\InMemoryMentorships;
 use Phil\MentoringBundle\Tests\Unit\Fixture\InMemoryNotes;
@@ -35,6 +34,7 @@ use Phil\MentoringBundle\Tests\Unit\Fixture\InMemoryPrograms;
 use Phil\MentoringBundle\Tests\Unit\Fixture\RecordingEvents;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(Mentoring::class)]
 #[CoversClass(MentorshipProposed::class)]
@@ -57,7 +57,7 @@ final class MentoringTest extends TestCase
 
     private InMemoryNotes $notes;
 
-    private FrozenClock $clock;
+    private MockClock $clock;
 
     private RecordingEvents $events;
 
@@ -72,7 +72,7 @@ final class MentoringTest extends TestCase
         $this->mentorships = new InMemoryMentorships();
         $this->meetings = new InMemoryMeetings();
         $this->notes = new InMemoryNotes();
-        $this->clock = new FrozenClock();
+        $this->clock = new MockClock('2026-11-01 12:00:00 UTC');
         $this->events = new RecordingEvents();
         $this->mentoring = $this->mentoring();
         $this->program = $this->mentoring->createProgram('Program');
@@ -111,7 +111,7 @@ final class MentoringTest extends TestCase
     {
         self::assertSame('Program', $this->program->title());
         self::assertSame($this->program, $this->programs->get($this->program->id));
-        self::assertEquals($this->clock->now, $this->program->createdAt());
+        self::assertEquals($this->clock->now(), $this->program->createdAt());
     }
 
     public function testDeclaringCreatesAProfileThenReplacesItsCriteria(): void
@@ -120,7 +120,7 @@ final class MentoringTest extends TestCase
 
         self::assertSame($profile, $this->profiles->get($profile->id));
         self::assertSame([['php'], ['en'], 5], [$profile->topics(), $profile->languages(), $profile->capacity()]);
-        self::assertEquals($this->clock->now, $profile->createdAt());
+        self::assertEquals($this->clock->now(), $profile->createdAt());
 
         $again = $this->mentoring->declare($this->program->id, 'ada', Role::Mentor, ['go'], ['fr'], 2);
         self::assertSame($profile, $again);
@@ -209,7 +209,7 @@ final class MentoringTest extends TestCase
         self::assertSame(['grace', 'ada'], $this->profiles->locked, 'the mentee is locked, then the mentor');
         self::assertSame([], $this->profiles->held);
 
-        $this->clock->set('2026-11-02 09:00 UTC');
+        $this->clock->modify('2026-11-02 09:00 UTC');
         $this->mentoring->accept($mentorship->id, 'ada');
         self::assertSame(MentorshipStatus::Proposed, $mentorship->status());
         self::assertTrue($mentorship->acceptedBy('ada'));
@@ -327,7 +327,7 @@ final class MentoringTest extends TestCase
     {
         $this->pair();
         $mentorship = $this->mentoring->propose($this->program->id, 'ada', 'grace');
-        $this->clock->set('2026-11-03 09:00 UTC');
+        $this->clock->modify('2026-11-03 09:00 UTC');
 
         $this->mentoring->decline($mentorship->id, 'grace');
         self::assertSame(MentorshipStatus::Declined, $mentorship->status());
@@ -383,7 +383,7 @@ final class MentoringTest extends TestCase
         self::assertNull($mentorship->frequencyDays());
         self::assertNull($mentorship->endsOn());
 
-        $this->clock->set('2026-12-01 10:00 UTC');
+        $this->clock->modify('2026-12-01 10:00 UTC');
         $saves = $this->mentorships->saves;
         $this->mentoring->reachGoal($mentorship->id, 'grace', 0);
         self::assertSame($saves + 1, $this->mentorships->saves);
@@ -403,7 +403,7 @@ final class MentoringTest extends TestCase
         $this->mentoring->agree($mentorship->id, 'ada', [], 14);
         self::assertEquals(new DateTimeImmutable('2026-11-15 12:00 UTC'), $this->mentoring->nextMeetingDue($mentorship->id), 'fourteen days after the start');
 
-        $this->clock->set('2026-11-20 12:00 UTC');
+        $this->clock->modify('2026-11-20 12:00 UTC');
         $first = $this->mentoring->recordMeeting($mentorship->id, 'grace', new DateTimeImmutable('2026-11-10 09:00 UTC'), new DateTimeImmutable('2026-11-10 10:00 UTC'));
         $second = $this->mentoring->recordMeeting($mentorship->id, 'ada', new DateTimeImmutable('2026-11-18 09:00 UTC'), new DateTimeImmutable('2026-11-18 09:45 UTC'));
 
@@ -465,7 +465,7 @@ final class MentoringTest extends TestCase
     public function testCompletingAndWithdrawing(): void
     {
         $mentorship = $this->active();
-        $this->clock->set('2027-01-01 10:00 UTC');
+        $this->clock->modify('2027-01-01 10:00 UTC');
         $saves = $this->mentorships->saves;
 
         $this->mentoring->complete($mentorship->id, 'grace');

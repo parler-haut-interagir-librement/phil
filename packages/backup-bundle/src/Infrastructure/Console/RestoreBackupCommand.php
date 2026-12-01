@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Phil\BackupBundle\Infrastructure\Console;
 
-use DateTimeImmutable;
 use Override;
 use Phil\Backup\Backups;
 use Phil\Backup\Exception\BackupError;
 use Phil\Backup\Restore\RestoreGuard;
 use Phil\Backup\Storage\BackupSet;
 use Phil\BackupBundle\Infrastructure\Lock\BackupLock;
+use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\Clock;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -42,6 +43,7 @@ final class RestoreBackupCommand extends Command
         private readonly RestoreGuard $guard,
         private readonly int $keepBeforeRestore = 3,
         private readonly ?BackupLock $lock = null,
+        private readonly ?ClockInterface $clock = null,
     ) {
         parent::__construct();
     }
@@ -91,7 +93,7 @@ final class RestoreBackupCommand extends Command
         }
 
         $work = function () use ($set, $media, $prune, $output): array {
-            $before = $this->backups->create(new DateTimeImmutable(), self::LABEL, $media);
+            $before = $this->backups->create(($this->clock ?? Clock::get())->now(), self::LABEL, $media);
             $output->writeln(\sprintf('The current content is backed up in %s first.', $before->database));
 
             return [$this->backups->restore($set, $media, $prune), $this->backups->keepLatest(self::LABEL, $this->keepBeforeRestore)];

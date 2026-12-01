@@ -20,10 +20,10 @@ use Phil\MediaBundle\Infrastructure\Svg\SanitizingSvgPurifier;
 use Phil\MediaBundle\Infrastructure\Twig\MediaExtension;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Database;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Images;
-use Phil\MediaBundle\Tests\Unit\Fixtures\MutableClock;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\HttpFoundation\Request;
@@ -47,14 +47,14 @@ final class HttpTest extends TestCase
 
     private UrlSigner $signer;
 
-    private MutableClock $clock;
+    private MockClock $clock;
 
     private FilesystemStorage $storage;
 
     protected function setUp(): void
     {
         $this->repository = new DoctrineMediaRepository(Database::entityManager());
-        $this->clock = new MutableClock(new DateTimeImmutable('2026-11-04 12:00 UTC'));
+        $this->clock = new MockClock(new DateTimeImmutable('2026-11-04 12:00 UTC'));
         $this->storage = new FilesystemStorage(Images::directory());
         $this->library = new MediaLibrary($this->repository, $this->storage, new GdImageProcessor(), $this->clock, ['thumb' => ImageFormat::of('thumb', 100, 100, widths: [50])]);
         $routes = new PhpFileLoader(new FileLocator(\dirname(__DIR__, 3).'/config'))->load('routes.php');
@@ -92,9 +92,9 @@ final class HttpTest extends TestCase
         self::assertSame([50, 50], [$size[0], $size[1]]);
         self::assertStringStartsWith(\sprintf('/index.php/media/%s/1/original.webp?signature=', $media->id), new MediaExtension($this->urls, $this->signer, new NativeClock())->url($media, 'original', 'webp'));
 
-        $this->clock->now = new DateTimeImmutable('2026-11-04 12:59:30 UTC');
+        $this->clock->modify('2026-11-04 12:59:30 UTC');
         self::assertSame('immutable, max-age=30, public', $this->controller()->original($this->request($url), $media->id, 1)->headers->get('Cache-Control'));
-        $this->clock->now = new DateTimeImmutable('2026-11-04 13:00 UTC');
+        $this->clock->modify('2026-11-04 13:00 UTC');
         $last = $this->controller()->original($this->request($url), $media->id, 1);
         self::assertSame([Response::HTTP_OK, 'immutable, max-age=0, public'], [$last->getStatusCode(), $last->headers->get('Cache-Control')]);
         self::assertEqualsWithDelta(time() + 63, (int) $this->query(new MediaExtension($this->urls, $this->signer, new NativeClock(), 60)->url($media))['expires'], 8);
@@ -103,7 +103,7 @@ final class HttpTest extends TestCase
     public function testAUrlThatExpiresIsTheSameDuringAStep(): void
     {
         $media = $this->library->upload(Images::file(Images::png(40, 20)), 'a.png');
-        $expires = fn (string $at, int $ttl): int => (int) $this->query(new MediaExtension($this->urls, $this->signer, new MutableClock(new DateTimeImmutable($at)), max(1, $ttl))->url($media))['expires'];
+        $expires = fn (string $at, int $ttl): int => (int) $this->query(new MediaExtension($this->urls, $this->signer, new MockClock(new DateTimeImmutable($at)), max(1, $ttl))->url($media))['expires'];
 
         // A tenth of an hour: from 12:00:01 to 12:06:00, every page hands out the URL that expires at 13:06.
         self::assertSame(1_793_797_200 + 360, $expires('2026-11-04 12:00:01 UTC', 3600));

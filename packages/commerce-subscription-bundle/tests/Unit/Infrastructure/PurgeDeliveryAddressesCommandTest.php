@@ -15,7 +15,9 @@ use Phil\CommerceSubscriptionBundle\Tests\Unit\Support\InMemorySubscriptions;
 use Phil\CommerceSubscriptionBundle\Tests\Unit\Support\Offers;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Lock\LockFactory;
@@ -24,6 +26,8 @@ use Symfony\Component\Lock\Store\InMemoryStore;
 #[CoversClass(PurgeDeliveryAddressesCommand::class)]
 final class PurgeDeliveryAddressesCommandTest extends TestCase
 {
+    use ClockSensitiveTrait;
+
     private InMemoryDeliveryAddresses $copies;
 
     private DeliveryAddresses $addresses;
@@ -48,14 +52,15 @@ final class PurgeDeliveryAddressesCommandTest extends TestCase
         self::assertEquals([[new DateTimeImmutable('2026-01-30'), 7]], $this->copies->purges);
     }
 
-    public function testItPurgesNowWithoutClockNorLock(): void
+    public function testItPurgesAtTheGlobalClocksTimeWithoutClockNorLock(): void
     {
+        self::mockTime('2026-12-31 23:59:59 UTC');
         $tester = $this->tester(new PurgeDeliveryAddressesCommand($this->addresses));
 
         self::assertSame(Command::SUCCESS, $tester->execute([]));
         [[$cutoff, $limit]] = $this->copies->purges;
         self::assertSame(500, $limit);
-        self::assertEqualsWithDelta(new DateTimeImmutable('-30 days')->getTimestamp(), $cutoff->getTimestamp(), 5);
+        self::assertSame('2026-12-01T23:59:59+00:00', $cutoff->format(\DATE_ATOM));
     }
 
     public function testAPurgeRunningElsewhereIsLeftToFinish(): void
@@ -76,6 +81,22 @@ final class PurgeDeliveryAddressesCommandTest extends TestCase
         $store = new InMemoryStore();
         $tester = $this->tester(new PurgeDeliveryAddressesCommand($this->addresses, new LockFactory($store), new MockClock('2026-03-01')));
         $tester->execute([]);
+
+        self::assertTrue(new LockFactory($store)->createLock(PurgeDeliveryAddressesCommand::LOCK)->acquire());
+    }
+
+    public function testTheLockIsReleasedWhenThePurgeFails(): void
+    {
+        $store = new InMemoryStore();
+        $this->copies->purgeFailure = new RuntimeException('The database is gone.');
+        $tester = $this->tester(new PurgeDeliveryAddressesCommand($this->addresses, new LockFactory($store), new MockClock('2026-03-01')));
+
+        try {
+            $tester->execute([]);
+            self::fail('The failure of the purge reaches the caller.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame('The database is gone.', $runtimeException->getMessage());
+        }
 
         self::assertTrue(new LockFactory($store)->createLock(PurgeDeliveryAddressesCommand::LOCK)->acquire());
     }

@@ -16,10 +16,10 @@ use Phil\MediaBundle\Infrastructure\Image\GdImageProcessor;
 use Phil\MediaBundle\Infrastructure\Storage\FilesystemStorage;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Database;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Images;
-use Phil\MediaBundle\Tests\Unit\Fixtures\MutableClock;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(MediaLibrary::class)]
 #[CoversClass(MediaStreams::class)]
@@ -143,7 +143,7 @@ final class StreamingTest extends TestCase
 
     private function library(MediaStorage $storage): MediaLibrary
     {
-        return new MediaLibrary(new DoctrineMediaRepository(Database::entityManager()), $storage, new GdImageProcessor(), new MutableClock(new DateTimeImmutable('2026-11-14 12:00 UTC')));
+        return new MediaLibrary(new DoctrineMediaRepository(Database::entityManager()), $storage, new GdImageProcessor(), new MockClock(new DateTimeImmutable('2026-11-14 12:00 UTC')));
     }
 
     /**

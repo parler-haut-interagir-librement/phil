@@ -76,8 +76,8 @@ final class PhilBackupBundleTest extends TestCase
         self::assertTrue($container->getDefinition(Backups::class)->isPublic());
         $lock = new Reference(BackupLock::class);
         self::assertEquals([new Reference(Backups::class), null, $lock], $container->getDefinition(VerifyBackupCommand::class)->getArguments());
-        self::assertEquals([new Reference(Backups::class), new Reference(RestoreGuard::class), 3, $lock], $container->getDefinition(RestoreBackupCommand::class)->getArguments());
-        self::assertEquals([new Reference(Backups::class), $lock], $container->getDefinition(CreateBackupCommand::class)->getArguments());
+        self::assertEquals([new Reference(Backups::class), new Reference(RestoreGuard::class), 3, $lock, new Reference('clock', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(RestoreBackupCommand::class)->getArguments());
+        self::assertEquals([new Reference(Backups::class), $lock, new Reference('clock', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(CreateBackupCommand::class)->getArguments());
         self::assertEquals([new Reference(Backups::class), 26, new Reference('clock', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(MonitorBackupCommand::class)->getArguments());
         self::assertEquals([new Reference(PhilBackupBundle::LOCK_FACTORY), '%kernel.project_dir%/var/backup', 86400.0], $container->getDefinition(BackupLock::class)->getArguments());
         self::assertSame(LockFactory::class, $container->getDefinition(PhilBackupBundle::LOCK_FACTORY)->getClass());
@@ -106,6 +106,14 @@ final class PhilBackupBundleTest extends TestCase
             self::assertNull($unlocked->getDefinition(RestoreBackupCommand::class)->getArgument(3));
             self::assertNull($unlocked->getDefinition(VerifyBackupCommand::class)->getArgument(2));
         }
+    }
+
+    public function testTheShortestLockLifeAndMonitorAgeAreAccepted(): void
+    {
+        $container = $this->load(['directory' => '/backups', 'lock' => ['ttl' => 1], 'monitor' => ['max_age_hours' => 1]]);
+
+        self::assertEquals(1.0, $container->getDefinition(BackupLock::class)->getArgument(2));
+        self::assertSame(1, $container->getDefinition(MonitorBackupCommand::class)->getArgument(1));
     }
 
     public function testTheConfigurationReachesTheServices(): void

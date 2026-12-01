@@ -16,7 +16,6 @@ use Phil\MediaBundle\Infrastructure\Storage\FilesystemStorage;
 use Phil\MediaBundle\Infrastructure\Twig\MediaExtension;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Database;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Images;
-use Phil\MediaBundle\Tests\Unit\Fixtures\MutableClock;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Twig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -24,6 +23,7 @@ use ReflectionClass;
 use Symfony\Bridge\Twig\Extension\FormExtension;
 use Symfony\Bridge\Twig\Extension\TranslationExtension;
 use Symfony\Bridge\Twig\Form\TwigRendererEngine;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
@@ -52,7 +52,7 @@ final class MediaPickerTypeTest extends TestCase
     protected function setUp(): void
     {
         $this->repository = new DoctrineMediaRepository(Database::entityManager());
-        $clock = new MutableClock(new DateTimeImmutable('2026-11-06 12:00 UTC'));
+        $clock = new MockClock(new DateTimeImmutable('2026-11-06 12:00 UTC'));
         $this->library = new MediaLibrary($this->repository, new FilesystemStorage(Images::directory()), new GdImageProcessor(), $clock, ['admin_thumbnail' => ImageFormat::of('admin_thumbnail', 240, 240, 'fit')]);
         $locator = new FileLocator(\dirname(__DIR__, 3).'/config');
         $routes = new PhpFileLoader($locator)->load('routes.php');

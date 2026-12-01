@@ -24,10 +24,10 @@ use Phil\MediaBundle\Tests\Unit\Fixtures\Database;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Entity\Page;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Entity\Post;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Images;
-use Phil\MediaBundle\Tests\Unit\Fixtures\MutableClock;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
+use Symfony\Component\Clock\MockClock;
 use Throwable;
 
 #[CoversClass(MediaType::class)]
@@ -118,7 +118,7 @@ final class ReferencesTest extends TestCase
     {
         $directory = Images::directory();
         $references = new DoctrineMediaReferences($this->entityManager, DeleteBehaviour::SetNull, ['Phil\MediaBundle\Tests\Unit\Fixtures\Entity\Page.stamp' => DeleteBehaviour::Keep]);
-        $library = new MediaLibrary($this->repository, new FilesystemStorage($directory), new GdImageProcessor(), new MutableClock(new DateTimeImmutable('2026-11-06 12:00 UTC')), references: $references);
+        $library = new MediaLibrary($this->repository, new FilesystemStorage($directory), new GdImageProcessor(), new MockClock(new DateTimeImmutable('2026-11-06 12:00 UTC')), references: $references);
         $media = $library->upload(Images::file(Images::png(4, 4)), 'a.png');
         $kept = $library->upload(Images::file(Images::png(4, 4)), 'b.png');
         $id = MediaId::fromString($media->id);
@@ -156,6 +156,6 @@ final class ReferencesTest extends TestCase
 
     private function upload(): Media
     {
-        return new MediaLibrary($this->repository, new FilesystemStorage(Images::directory()), new GdImageProcessor(), new MutableClock(new DateTimeImmutable('2026-11-06 12:00 UTC')))->upload(Images::file(Images::png(4, 4)), 'a.png');
+        return new MediaLibrary($this->repository, new FilesystemStorage(Images::directory()), new GdImageProcessor(), new MockClock(new DateTimeImmutable('2026-11-06 12:00 UTC')))->upload(Images::file(Images::png(4, 4)), 'a.png');
     }
 }

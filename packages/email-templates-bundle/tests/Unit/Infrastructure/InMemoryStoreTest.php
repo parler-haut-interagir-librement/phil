@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\EmailTemplatesBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Override;
 use Phil\EmailTemplatesBundle\Application\Contract\TemplateStore;
 use Phil\EmailTemplatesBundle\Domain\ValueObject\Locale;
@@ -12,10 +13,13 @@ use Phil\EmailTemplatesBundle\Domain\ValueObject\TemplateKey;
 use Phil\EmailTemplatesBundle\Infrastructure\Memory\InMemoryTemplateStore;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 
 #[CoversClass(InMemoryTemplateStore::class)]
 final class InMemoryStoreTest extends StoreTestCase
 {
+    use ClockSensitiveTrait;
+
     public function testThePublicationIsDatedByTheClock(): void
     {
         $store = new InMemoryTemplateStore(new MockClock('2026-11-18 10:00:00 UTC'));
@@ -24,17 +28,16 @@ final class InMemoryStoreTest extends StoreTestCase
         self::assertSame('2026-11-18 10:00:00', $store->publish(self::key(), self::site(), self::locale())->publishedAt?->format('Y-m-d H:i:s'));
     }
 
-    public function testWithoutAClockThePublicationIsDatedNowInUtc(): void
+    public function testWithoutAClockThePublicationIsDatedByTheGlobalClockInUtc(): void
     {
+        self::mockTime(new DateTimeImmutable('2026-12-31 18:59:59', new DateTimeZone('America/Toronto')));
         $store = new InMemoryTemplateStore();
         $store->saveDraft(self::key(), self::site(), self::locale(), self::definition('One'), new DateTimeImmutable('@0'), null, 0);
 
-        $before = time();
         $publishedAt = $store->publish(self::key(), self::site(), self::locale())->publishedAt;
 
-        self::assertSame('UTC', $publishedAt?->getTimezone()->getName());
-        self::assertGreaterThanOrEqual($before, $publishedAt->getTimestamp());
-        self::assertLessThanOrEqual(time(), $publishedAt->getTimestamp());
+        self::assertSame('2026-12-31T23:59:59+00:00', $publishedAt?->format(\DATE_ATOM));
+        self::assertSame('UTC', $publishedAt->getTimezone()->getName());
     }
 
     /** The locales of the content store are served ones, none of which ends another: only the memory is free to name any. */

@@ -15,7 +15,6 @@ use Phil\ErrorTrackingBundle\Infrastructure\Notifications\ErrorGroupSubjects;
 use Phil\ErrorTrackingBundle\Infrastructure\Notifications\NotificationAlerter;
 use Phil\ErrorTrackingBundle\Infrastructure\RateLimit\LimiterCaptureThrottle;
 use Phil\ErrorTrackingBundle\Tests\Unit\Fixture\FixedUrls;
-use Phil\ErrorTrackingBundle\Tests\Unit\Fixture\FrozenClock;
 use Phil\ErrorTrackingBundle\Tests\Unit\Fixture\MemoryStore;
 use Phil\ErrorTrackingBundle\Tests\Unit\Fixture\RecordingBus;
 use Phil\ErrorTrackingBundle\Tests\Unit\Fixture\RecordingReader;
@@ -31,6 +30,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use RuntimeException;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Messenger\MessageBusInterface;
@@ -44,12 +44,12 @@ final class BridgesTest extends TestCase
 {
     public function testTheCheckIsNamed(): void
     {
-        self::assertSame('error_tracking', new ErrorStoreCheck(new MemoryStore(), new FrozenClock(), 20, 900)->name());
+        self::assertSame('error_tracking', new ErrorStoreCheck(new MemoryStore(), new MockClock('2026-11-08T10:00:00+00:00'), 20, 900)->name());
     }
 
     public function testAStoreThatDoesNotAnswerIsDegradedAndNamesNothing(): void
     {
-        $outcome = new ErrorStoreCheck(new RecordingReader(new RuntimeException('SQLSTATE: db.internal refused')), new FrozenClock(), 20, 900)->check();
+        $outcome = new ErrorStoreCheck(new RecordingReader(new RuntimeException('SQLSTATE: db.internal refused')), new MockClock('2026-11-08T10:00:00+00:00'), 20, 900)->check();
 
         self::assertSame(HealthStatus::Degraded, $outcome->status);
         self::assertSame('The error store does not answer.', $outcome->summary);
@@ -62,11 +62,11 @@ final class BridgesTest extends TestCase
         $this->group($store, 'b', '2026-11-08T09:50:00+00:00');
         $this->group($store, 'c', '2026-11-08T09:49:59+00:00');
 
-        $below = new ErrorStoreCheck($store, new FrozenClock(), 3, 600)->check();
+        $below = new ErrorStoreCheck($store, new MockClock('2026-11-08T10:00:00+00:00'), 3, 600)->check();
         self::assertSame(HealthStatus::Up, $below->status);
         self::assertSame('2 new error groups in 600 seconds.', $below->summary);
 
-        $at = new ErrorStoreCheck($store, new FrozenClock(), 2, 600)->check();
+        $at = new ErrorStoreCheck($store, new MockClock('2026-11-08T10:00:00+00:00'), 2, 600)->check();
         self::assertSame(HealthStatus::Degraded, $at->status);
         self::assertSame('2 new error groups in 600 seconds.', $at->summary);
     }
@@ -75,15 +75,15 @@ final class BridgesTest extends TestCase
     {
         $reader = new RecordingReader();
 
-        new ErrorStoreCheck($reader, new FrozenClock(), 5, 900)->check();
-        new ErrorStoreCheck($reader, new FrozenClock(), 0, 900)->check();
+        new ErrorStoreCheck($reader, new MockClock('2026-11-08T10:00:00+00:00'), 5, 900)->check();
+        new ErrorStoreCheck($reader, new MockClock('2026-11-08T10:00:00+00:00'), 0, 900)->check();
 
         self::assertSame([[null, 200, 0], [null, 1, 0]], $reader->asked);
     }
 
     public function testWithoutThresholdTheCheckOnlyAsksTheStore(): void
     {
-        $outcome = new ErrorStoreCheck(new MemoryStore(), new FrozenClock(), 0, 900)->check();
+        $outcome = new ErrorStoreCheck(new MemoryStore(), new MockClock('2026-11-08T10:00:00+00:00'), 0, 900)->check();
 
         self::assertSame(HealthStatus::Up, $outcome->status);
         self::assertSame('', $outcome->summary);

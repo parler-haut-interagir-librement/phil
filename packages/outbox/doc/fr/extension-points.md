@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4baa5d7ee46f85ecadcb9b7aed629068d12015ab920f3fc23dd3788ebd8e90b8 -->
+<!-- phil-dev source-sha256=6d6226872e3b5d5eb533cbe67264ae998cf4114b7e29aae3eb0871fb44640100 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension ne sont stables qu'à partir de sa version 1.0. D'ici là, une version
@@ -36,5 +36,5 @@ relaie vers un bus de Messenger.
 
 ## L'horloge et le recul
 
-N'importe quel `ClockInterface` de PSR-20, `SystemClock` en UTC par défaut. `Backoff` prend son premier délai, son délai
-le plus long et son nombre de tentatives.
+N'importe quel `ClockInterface` de PSR-20 ; l'horloge globale de `symfony/clock`, `Clock::get()` en UTC, par défaut.
+`Backoff` prend son premier délai, son délai le plus long et son nombre de tentatives.

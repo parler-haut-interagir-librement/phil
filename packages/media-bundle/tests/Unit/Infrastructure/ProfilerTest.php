@@ -20,9 +20,9 @@ use Phil\MediaBundle\Infrastructure\Profiler\TraceableMediaStorage;
 use Phil\MediaBundle\Infrastructure\Storage\FilesystemStorage;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Database;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Images;
-use Phil\MediaBundle\Tests\Unit\Fixtures\MutableClock;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Twig\Environment;
@@ -41,7 +41,7 @@ final class ProfilerTest extends TestCase
     {
         $trace = new MediaTrace();
         $storage = new TraceableMediaStorage(new FilesystemStorage(Images::directory()), $trace);
-        $library = new MediaLibrary(new DoctrineMediaRepository(Database::entityManager()), $storage, new TraceableImageProcessor(new GdImageProcessor(), $trace), new MutableClock(new DateTimeImmutable('2026-11-06 12:00 UTC')), ['thumb' => ImageFormat::of('thumb', 10, 10)]);
+        $library = new MediaLibrary(new DoctrineMediaRepository(Database::entityManager()), $storage, new TraceableImageProcessor(new GdImageProcessor(), $trace), new MockClock(new DateTimeImmutable('2026-11-06 12:00 UTC')), ['thumb' => ImageFormat::of('thumb', 10, 10)]);
         $media = $library->upload(Images::file(Images::png(40, 20)), 'a.png');
         $library->rendered($media, 'thumb', 'png');
         $library->rendered($media, 'thumb', 'png');

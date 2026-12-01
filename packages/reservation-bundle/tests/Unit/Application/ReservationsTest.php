@@ -21,13 +21,13 @@ use Phil\ReservationBundle\Domain\Event\ReservationRescheduled;
 use Phil\ReservationBundle\Domain\Exception\InvalidReservation;
 use Phil\ReservationBundle\Domain\Model\BookableResource;
 use Phil\ReservationBundle\Domain\Status\ReservationStatus;
-use Phil\ReservationBundle\Tests\Unit\Fixture\FrozenClock;
 use Phil\ReservationBundle\Tests\Unit\Fixture\InMemoryReservations;
 use Phil\ReservationBundle\Tests\Unit\Fixture\InMemoryResources;
 use Phil\ReservationBundle\Tests\Unit\Fixture\RecordingEvents;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(Reservations::class)]
 #[CoversClass(ReservationRefused::class)]
@@ -43,7 +43,7 @@ final class ReservationsTest extends TestCase
 
     private InMemoryReservations $reservations;
 
-    private FrozenClock $clock;
+    private MockClock $clock;
 
     private RecordingEvents $events;
 
@@ -53,7 +53,7 @@ final class ReservationsTest extends TestCase
     {
         $this->resources = new InMemoryResources();
         $this->reservations = new InMemoryReservations();
-        $this->clock = new FrozenClock(new DateTimeImmutable('2026-11-01 12:00', new DateTimeZone('America/Toronto')));
+        $this->clock = new MockClock(new DateTimeImmutable('2026-11-01 12:00', new DateTimeZone('America/Toronto')));
         $this->events = new RecordingEvents();
         $this->table = BookableResource::create('Table 4', 8, 'America/Toronto');
         $this->table->holdFor(10);
@@ -132,7 +132,7 @@ final class ReservationsTest extends TestCase
         }
 
         // Once the hold expired, its seats are free.
-        $this->clock->now = $this->at('2026-11-01 12:10');
+        $this->clock->modify('2026-11-01 12:10');
         self::assertSame(8, $this->service()->book($this->table->id, $this->at('2026-11-10 19:00'), $this->at('2026-11-10 21:00'), 8)->quantity());
     }
 
@@ -210,7 +210,7 @@ final class ReservationsTest extends TestCase
     {
         $this->table->restrict(minimumNotice: 60);
         $reservation = $this->service()->book($this->table->id, $this->at('2026-11-01 13:30'), $this->at('2026-11-01 15:00'));
-        $this->clock->now = $this->at('2026-11-01 13:00');
+        $this->clock->modify('2026-11-01 13:00');
 
         // From when it was booked the notice would be met; a move is a new request, made now.
         try {
@@ -286,11 +286,11 @@ final class ReservationsTest extends TestCase
         $hold = $this->service()->hold($this->table->id, $this->at('2026-11-01 13:30'), $this->at('2026-11-01 15:00'), 5);
 
         // An hour later the notice is not met any more, but it counts from when the hold was made.
-        $this->clock->now = $this->at('2026-11-01 13:00');
+        $this->clock->modify('2026-11-01 13:00');
         self::assertSame(ReservationStatus::Confirmed, $this->service()->confirm($hold->id)->status());
 
         $late = $this->service()->hold($this->table->id, $this->at('2026-11-02 19:00'), $this->at('2026-11-02 21:00'), 5);
-        $this->clock->now = $this->at('2026-11-01 13:30');
+        $this->clock->modify('2026-11-01 13:30');
         $this->service()->expireHolds();
         $this->service()->book($this->table->id, $this->at('2026-11-02 19:00'), $this->at('2026-11-02 21:00'), 4);
 
@@ -306,7 +306,7 @@ final class ReservationsTest extends TestCase
     public function testAnExpiredHoldNotYetMarkedIsCheckedAgain(): void
     {
         $hold = $this->service()->hold($this->table->id, $this->at('2026-11-02 19:00'), $this->at('2026-11-02 21:00'), 5);
-        $this->clock->now = $this->at('2026-11-01 12:30');
+        $this->clock->modify('2026-11-01 12:30');
         $this->service()->book($this->table->id, $this->at('2026-11-02 19:00'), $this->at('2026-11-02 21:00'), 4);
 
         $this->expectException(ReservationRefused::class);
@@ -396,10 +396,10 @@ final class ReservationsTest extends TestCase
     public function testHoldsWhoseMomentCameAreMarkedExpired(): void
     {
         $first = $this->service()->hold($this->table->id, $this->at('2026-11-10 19:00'), $this->at('2026-11-10 21:00'));
-        $this->clock->now = $this->at('2026-11-01 12:05');
+        $this->clock->modify('2026-11-01 12:05');
         $second = $this->service()->hold($this->table->id, $this->at('2026-11-10 19:00'), $this->at('2026-11-10 21:00'));
         $this->events->events = [];
-        $this->clock->now = $this->at('2026-11-01 12:10');
+        $this->clock->modify('2026-11-01 12:10');
         $saves = $this->reservations->saves;
 
         self::assertSame(1, $this->service()->expireHolds(20));
@@ -416,8 +416,8 @@ final class ReservationsTest extends TestCase
     public function testAMarkedHoldIsNotExpiredTwice(): void
     {
         $hold = $this->service()->hold($this->table->id, $this->at('2026-11-10 19:00'), $this->at('2026-11-10 21:00'));
-        $this->clock->now = $this->at('2026-11-02 00:00');
-        $hold->expire($this->clock->now);
+        $this->clock->modify('2026-11-02 00:00');
+        $hold->expire($this->clock->now());
         $hold->confirm();
 
         $saves = $this->reservations->saves;

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Phil\CommerceSubscriptionBundle\Application;
 
-use DateTimeImmutable;
 use Phil\CommerceSubscriptionBundle\Application\Contract\OrganizationMembership;
 use Phil\CommerceSubscriptionBundle\Domain\Model\Subscription;
 use Phil\CommerceSubscriptionBundle\Domain\Repository\OfferRepository;
 use Phil\CommerceSubscriptionBundle\Domain\Repository\SeatRepository;
 use Phil\CommerceSubscriptionBundle\Domain\Repository\SubscriptionRepository;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\Clock;
 
 /**
  * What a subscriber may use: the features of every offer they hold a subscription granting access to — trialing,
@@ -114,7 +114,7 @@ final class FeatureAccess
         // The offers in one read, whatever the number of subscriptions.
         $offers = $this->offers->findByCodes(array_map(static fn (Subscription $subscription): string => $subscription->offerCode(), $granting));
         $features = [];
-        $now = $this->clock?->now() ?? new DateTimeImmutable();
+        $now = ($this->clock ?? Clock::get())->now();
 
         foreach ($granting as $subscription) {
             $offer = $offers[$subscription->offerCode()] ?? null;

@@ -16,10 +16,13 @@ use Phil\Outbox\Tests\Unit\Fixture\SpyStore;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 
 #[CoversClass(Housekeeping::class)]
 final class HousekeepingTest extends TestCase
 {
+    use ClockSensitiveTrait;
+
     private SpyStore $store;
 
     private Housekeeping $housekeeping;
@@ -105,6 +108,15 @@ final class HousekeepingTest extends TestCase
         self::assertSame(5, $this->store->purges[0][1]);
         self::assertSame('2026-11-10 12:00:00', $this->store->purges[1][0]->format('Y-m-d H:i:s'));
         self::assertSame(1000, $this->store->purges[1][1]);
+    }
+
+    public function testWithoutAClockTheRetentionIsCountedFromTheGlobalClockInUtc(): void
+    {
+        self::mockTime(new DateTimeImmutable('2026-12-31 18:59:59', new DateTimeZone('America/Toronto')));
+
+        new Housekeeping($this->store)->purge(3600);
+
+        self::assertSame('2026-12-31T22:59:59+00:00', $this->store->purges[0][0]->format(\DATE_ATOM));
     }
 
     public function testTheDeadRecordsAreListedFiftyAtATimeFromTheFirstByDefault(): void

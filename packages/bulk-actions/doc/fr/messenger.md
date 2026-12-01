@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=58f65e1e7bc7ee7a334a5e8558fb1388a3a0ac13aee1a0f3f061a5f8adb2e769 -->
+<!-- phil-dev source-sha256=f1a04f86c10eee50eca24c4095fd419ac7e39578255d5ed49acc21199cb61d27 -->
 # Exécution avec Messenger
 
 ## Les messages
@@ -27,7 +27,9 @@ final readonly class MessengerRunDispatcher implements RunDispatcher
 ```
 
 `ExecuteBulkRunHandler` exécute un lot et envoie de nouveau l'exécution tant qu'il lui reste du travail ; une
-exécution de 10 000 éléments donne donc 100 messages courts plutôt qu'un long, et le reste du travail s'intercale.
+exécution de 10 000 éléments donne donc 100 messages courts plutôt qu'un long, et le reste du travail s'intercale. Il
+date chaque lot par l'horloge PSR-20 qu'il reçoit, que l'autowiring lui passe, ou par l'horloge globale de
+`symfony/clock`, `Clock::get()`, sans horloge.
 
 ## Un lot
 

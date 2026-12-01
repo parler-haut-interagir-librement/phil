@@ -35,13 +35,13 @@ use Phil\FeatureFlagsBundle\Infrastructure\Routing\FlagRoutingCondition;
 use Phil\FeatureFlagsBundle\Infrastructure\Twig\FeatureFlagsExtension;
 use Phil\FeatureFlagsBundle\PhilFeatureFlagsBundle;
 use Phil\FeatureFlagsBundle\Tests\Unit\Fixture\CountingResolver;
-use Phil\FeatureFlagsBundle\Tests\Unit\Fixture\FrozenClock;
 use Phil\FeatureFlagsBundle\Tests\Unit\Fixture\InMemoryCircuitStore;
 use Phil\FeatureFlagsBundle\Tests\Unit\Fixture\InMemoryFlagStore;
 use Phil\FeatureFlagsBundle\Tests\Unit\Fixture\ListAuthorizer;
 use Phil\FeatureFlagsBundle\Tests\Unit\Fixture\RecordingAuditor;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -156,7 +156,7 @@ final class PhilFeatureFlagsBundleTest extends TestCase
                 'clock' => 'app.clock',
                 'flags' => ['new-checkout' => true],
             ],
-            ['app.store' => $store, 'app.authorizer' => new ListAuthorizer(['operator']), 'app.auditor' => $auditor, 'app.clock' => new FrozenClock()]
+            ['app.store' => $store, 'app.authorizer' => new ListAuthorizer(['operator']), 'app.auditor' => $auditor, 'app.clock' => new MockClock('2026-01-01T00:00:00+00:00')]
         );
         $toggler = $this->service($container, FlagToggler::class);
 
@@ -463,7 +463,7 @@ final class PhilFeatureFlagsBundleTest extends TestCase
         self::assertNotNull($extension);
         $extension->load([['state_store' => 'app.circuits', 'clock' => 'app.clock', 'circuits' => array_fill_keys($circuits, $policy)]], $container);
 
-        return $this->compiled($container, [...$adapters, 'app.circuits' => new InMemoryCircuitStore(), 'app.clock' => new FrozenClock()]);
+        return $this->compiled($container, [...$adapters, 'app.circuits' => new InMemoryCircuitStore(), 'app.clock' => new MockClock('2026-01-01T00:00:00+00:00')]);
     }
 
     /**

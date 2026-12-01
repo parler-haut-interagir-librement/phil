@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Phil\BackupBundle\Infrastructure\Console;
 
-use DateTimeImmutable;
 use Override;
 use Phil\Backup\Backups;
 use Phil\Backup\Exception\BackupError;
 use Phil\BackupBundle\Infrastructure\Lock\BackupLock;
+use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\Clock;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -28,6 +29,7 @@ final class CreateBackupCommand extends Command
     public function __construct(
         private readonly Backups $backups,
         private readonly ?BackupLock $lock = null,
+        private readonly ?ClockInterface $clock = null,
     ) {
         parent::__construct();
     }
@@ -47,7 +49,7 @@ final class CreateBackupCommand extends Command
         $label = $input->getOption('label');
 
         $work = function () use ($input, $output, $label): void {
-            $set = $this->backups->create(new DateTimeImmutable(), \is_string($label) ? $label : '', true !== $input->getOption('no-media'));
+            $set = $this->backups->create(($this->clock ?? Clock::get())->now(), \is_string($label) ? $label : '', true !== $input->getOption('no-media'));
             $output->writeln(\sprintf('The %s is backed up in %s.', $this->backups->client()->identity()->describe(), $set->database));
 
             if (null !== $set->media) {

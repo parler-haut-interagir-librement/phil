@@ -4,6 +4,15 @@ All notable changes to `phil/commerce-catalog-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.3-alpha.
+
+### Changed
+
+- `ProductFeeds` given no clock prices a feed at the moment of the global clock of `symfony/clock`, `Clock::get()`,
+  which `ClockSensitiveTrait::mockTime()` freezes in a test. Requires `symfony/clock` 8.2.
+
 ## 0.1.2-alpha - 2026-11-26
 
 ### Changed

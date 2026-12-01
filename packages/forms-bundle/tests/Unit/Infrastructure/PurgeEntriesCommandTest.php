@@ -12,9 +12,9 @@ use Phil\FormsBundle\Infrastructure\Console\PurgeEntriesCommand;
 use Phil\FormsBundle\Infrastructure\Doctrine\DoctrineFormRepository;
 use Phil\FormsBundle\Tests\Unit\Fixtures\Database;
 use Phil\FormsBundle\Tests\Unit\Fixtures\Forms;
-use Phil\FormsBundle\Tests\Unit\Fixtures\MutableClock;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -29,13 +29,13 @@ final class PurgeEntriesCommandTest extends TestCase
         $form->keepFor(1);
 
         $repository->save($form);
-        $submissions = new Submissions($repository, new MutableClock(new DateTimeImmutable('2026-11-01 UTC')), new HmacEmailDigester('key'));
+        $submissions = new Submissions($repository, new MockClock(new DateTimeImmutable('2026-11-01 UTC')), new HmacEmailDigester('key'));
 
         for ($i = 0; $i < 5; ++$i) {
             $submissions->submit($form, Forms::values());
         }
 
-        $command = new PurgeEntriesCommand(new Retention($repository, new MutableClock(new DateTimeImmutable('2026-11-04 UTC'))));
+        $command = new PurgeEntriesCommand(new Retention($repository, new MockClock(new DateTimeImmutable('2026-11-04 UTC'))));
         self::assertSame('phil:forms:purge', $command->getName());
 
         $tester = new CommandTester($command);

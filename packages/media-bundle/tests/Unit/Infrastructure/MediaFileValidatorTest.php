@@ -16,8 +16,8 @@ use Phil\MediaBundle\Infrastructure\Validator\MediaFile;
 use Phil\MediaBundle\Infrastructure\Validator\MediaFileValidator;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Database;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Images;
-use Phil\MediaBundle\Tests\Unit\Fixtures\MutableClock;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Exception\UnexpectedTypeException;
 use Symfony\Component\Validator\Exception\UnexpectedValueException;
@@ -37,7 +37,7 @@ final class MediaFileValidatorTest extends ConstraintValidatorTestCase
     protected function setUp(): void
     {
         $this->repository = new DoctrineMediaRepository(Database::entityManager());
-        $this->library = new MediaLibrary($this->repository, new FilesystemStorage(Images::directory()), new GdImageProcessor(), new MutableClock(new DateTimeImmutable('2026-11-06 12:00 UTC')));
+        $this->library = new MediaLibrary($this->repository, new FilesystemStorage(Images::directory()), new GdImageProcessor(), new MockClock(new DateTimeImmutable('2026-11-06 12:00 UTC')));
         parent::setUp();
     }
 

@@ -22,6 +22,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LogLevel;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\RateLimiter\Event\RateLimitExceededEvent;
 
@@ -33,6 +34,8 @@ use Symfony\Component\RateLimiter\Event\RateLimitExceededEvent;
 #[CoversClass(RateLimitObserved::class)]
 final class RateLimitEnforcerTest extends TestCase
 {
+    use ClockSensitiveTrait;
+
     public function testEachRuleConsumesUntilTheLimiterRefuses(): void
     {
         $api = new ScriptedLimiter(3);
@@ -253,6 +256,13 @@ final class RateLimitEnforcerTest extends TestCase
         $unlimited = $enforcer->rateLimitOf(Decision::accepted(null, 0, 0));
         self::assertSame([true, \PHP_INT_MAX], [$unlimited->isAccepted(), $unlimited->getLimit()]);
         self::assertSame('2026-11-28 12:00:00', $unlimited->getRetryAfter()->format('Y-m-d H:i:s'));
+    }
+
+    public function testWithoutAClockTheDecisionIsCountedFromTheGlobalClock(): void
+    {
+        self::mockTime('2026-12-31 23:59:59 UTC');
+
+        self::assertSame('2027-01-01 00:00:19', Enforcers::of()->rateLimitOf(Decision::refused(3, 0, 60, 20))->getRetryAfter()->format('Y-m-d H:i:s'));
     }
 
     public function testTheHeadersOfADecision(): void

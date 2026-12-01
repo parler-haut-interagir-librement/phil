@@ -10,11 +10,11 @@ use Phil\CircuitBreaker\CircuitKey;
 use Phil\CircuitBreaker\CircuitPolicy;
 use Phil\CircuitBreaker\Exception\InvalidCircuit;
 use Phil\CircuitBreaker\Exception\UnknownCircuit;
-use Phil\CircuitBreaker\Tests\Unit\Fixture\FrozenClock;
 use Phil\CircuitBreaker\Tests\Unit\Fixture\InMemoryCircuitStore;
 use Phil\CircuitBreaker\Tests\Unit\Fixture\SwitchableOverride;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(CircuitBreakers::class)]
 #[CoversClass(UnknownCircuit::class)]
@@ -59,6 +59,6 @@ final class CircuitBreakersTest extends TestCase
 
     private function breaker(string $key): CircuitBreaker
     {
-        return new CircuitBreaker(CircuitKey::of($key), CircuitPolicy::of(50, 2, 60, 30), new InMemoryCircuitStore(), new SwitchableOverride(), new FrozenClock());
+        return new CircuitBreaker(CircuitKey::of($key), CircuitPolicy::of(50, 2, 60, 30), new InMemoryCircuitStore(), new SwitchableOverride(), new MockClock('2026-01-01T00:00:00+00:00'));
     }
 }

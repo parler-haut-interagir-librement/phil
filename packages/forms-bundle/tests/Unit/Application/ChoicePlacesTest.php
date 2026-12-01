@@ -20,11 +20,11 @@ use Phil\FormsBundle\Domain\Repository\FormRepository;
 use Phil\FormsBundle\Domain\ValueObject\Field;
 use Phil\FormsBundle\Infrastructure\Doctrine\DoctrineFormRepository;
 use Phil\FormsBundle\Tests\Unit\Fixtures\Database;
-use Phil\FormsBundle\Tests\Unit\Fixtures\MutableClock;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use SensitiveParameter;
+use Symfony\Component\Clock\MockClock;
 
 /**
  * The places of the choices that have a capacity: taken by the entries that keep them, given back when an entry is
@@ -54,7 +54,7 @@ final class ChoicePlacesTest extends TestCase
 
     private function submissions(?FormRepository $forms = null): Submissions
     {
-        return new Submissions($forms ?? $this->repository, new MutableClock(new DateTimeImmutable('2026-11-11 12:00 UTC')), new HmacEmailDigester('key'), places: $this->repository);
+        return new Submissions($forms ?? $this->repository, new MockClock(new DateTimeImmutable('2026-11-11 12:00 UTC')), new HmacEmailDigester('key'), places: $this->repository);
     }
 
     public function testAnEntryTakesAPlaceInEachChoiceThatHasACapacity(): void
@@ -258,13 +258,13 @@ final class ChoicePlacesTest extends TestCase
                 return $sealed;
             }
         };
-        $submissions = new Submissions($this->repository, new MutableClock(new DateTimeImmutable('2026-11-11 12:00 UTC')), new HmacEmailDigester('key'), logic: $logic, sealer: $sealer);
+        $submissions = new Submissions($this->repository, new MockClock(new DateTimeImmutable('2026-11-11 12:00 UTC')), new HmacEmailDigester('key'), logic: $logic, sealer: $sealer);
 
         $entry = $submissions->submit($form, ['size' => 'S', 'note' => 'n']);
         $submissions->submit($form, ['size' => 'S']);
         self::assertSame(['size' => 'S', 'note' => 'sealed'], $entry->values);
         self::assertSame([[], 0], [$submissions->fullChoices($form), $this->repository->taken($form, 'size', 'S')]);
-        self::assertSame(['size' => 'S', 'note' => 'n'], new Submissions($this->repository, new MutableClock(new DateTimeImmutable()), new HmacEmailDigester('key'), allowUnsealed: true)->submit($form, ['size' => 'S', 'note' => 'n'], tiers: ['x'])->values, "the bundle's conditions, and no sealer when the application allows it");
+        self::assertSame(['size' => 'S', 'note' => 'n'], new Submissions($this->repository, new MockClock(new DateTimeImmutable()), new HmacEmailDigester('key'), allowUnsealed: true)->submit($form, ['size' => 'S', 'note' => 'n'], tiers: ['x'])->values, "the bundle's conditions, and no sealer when the application allows it");
     }
 
     public function testATierChoosesTheFieldsOfTheEntry(): void

@@ -18,6 +18,9 @@ The next version is 0.2.2-alpha.
   `scheduler_phil_commerce_subscription_addresses` of `lock.factory` when that service exists. The application's own
   `scheduler.schedules.phil_commerce_subscription_addresses` passes over these options; the doc says how to share the
   pool and the lock between hosts. `delivery_addresses.lock_factory` names the lock of the command alone.
+- `FeatureAccess`, `PurgeDeliveryAddressesHandler` and `phil:commerce-subscription:purge-addresses` given no clock read
+  the global clock of `symfony/clock`, `Clock::get()`, which `ClockSensitiveTrait::mockTime()` freezes in a test.
+  Requires `symfony/clock` 8.2.
 
 ### Removed
 

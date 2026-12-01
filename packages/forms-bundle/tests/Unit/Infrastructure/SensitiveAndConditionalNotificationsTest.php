@@ -21,7 +21,6 @@ use Phil\FormsBundle\Infrastructure\Mailer\EmailNotifier;
 use Phil\FormsBundle\Infrastructure\Privacy\FormEntriesPrivacy;
 use Phil\FormsBundle\Infrastructure\Webhook\WebhookNotifier;
 use Phil\FormsBundle\Tests\Unit\Fixtures\Database;
-use Phil\FormsBundle\Tests\Unit\Fixtures\MutableClock;
 use Phil\FormsBundle\Tests\Unit\Fixtures\RecordingMailer;
 use Phil\PrivacyBundle\Domain\Subject\DataSubject;
 use PHPUnit\Framework\Assert;
@@ -29,6 +28,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use SensitiveParameter;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\Mailer\Envelope;
@@ -182,7 +182,7 @@ final class SensitiveAndConditionalNotificationsTest extends TestCase
 
             return new MockResponse('', ['http_code' => 200]);
         });
-        $notifier = new WebhookNotifier($client, 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw', new MutableClock(new DateTimeImmutable('2026-11-11 12:00 UTC')));
+        $notifier = new WebhookNotifier($client, 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw', new MockClock(new DateTimeImmutable('2026-11-11 12:00 UTC')));
 
         $notifier->notify($form->submit(['name' => 'Ada', 'private' => 'ada@home.example', 'department' => 'Sales'], new DateTimeImmutable(), allowUnsealed: true));
         $notifier->notify(Form::create('plain', 'Plain', [Field::of('name', 'Name', FieldType::Text)])->submit(['name' => 'Ada'], new DateTimeImmutable()));

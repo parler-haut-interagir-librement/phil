@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Phil\RateLimitBundle\Application;
 
 use DateInterval;
-use DateTimeImmutable;
 use Phil\RateLimitBundle\Application\Event\RateLimitExceeded;
 use Phil\RateLimitBundle\Application\Event\RateLimitObserved;
 use Phil\RateLimitBundle\Application\Exception\TooManyRequests;
@@ -15,6 +14,7 @@ use Phil\RateLimitBundle\Domain\ValueObject\Rule;
 use Psr\Clock\ClockInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\Clock\Clock;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\RateLimiter\Event\RateLimitExceededEvent;
 use Symfony\Component\RateLimiter\RateLimit;
@@ -149,7 +149,7 @@ final readonly class RateLimitEnforcer
      */
     public function rateLimitOf(Decision $decision, ?bool $accepted = null): RateLimit
     {
-        $now = $this->clock?->now() ?? new DateTimeImmutable();
+        $now = ($this->clock ?? Clock::get())->now();
 
         return new RateLimit(
             $decision->remaining,

@@ -4,6 +4,19 @@ All notable changes to `phil/outbox` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha.
+
+### Changed
+
+- `StoreOutbox`, `Relay` and `Housekeeping` given no clock read the global clock of `symfony/clock`, `Clock::get()`, in
+  UTC, which `ClockSensitiveTrait::mockTime()` freezes in a test. Requires `symfony/clock` 8.2.
+
+### Removed
+
+- `SystemClock`: without a clock of its own, the outbox reads `Clock::get()`.
+
 ## 0.2.0-alpha - 2026-11-24
 
 A record whose state was erased is skipped instead of dead, a record of an unknown

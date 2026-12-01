@@ -4,6 +4,16 @@ All notable changes to `phil/bulk-actions` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Changed
+
+- `ExecuteBulkRunHandler` takes a PSR-20 clock as its third argument, which autowiring passes, and dates each chunk by
+  it, or by the global clock of `symfony/clock`, `Clock::get()`, without one, which `ClockSensitiveTrait::mockTime()`
+  freezes in a test. Requires `psr/clock` 1 and `symfony/clock` 8.2.
+
 ## 0.1.0-alpha - 2026-11-27
 
 ### Added

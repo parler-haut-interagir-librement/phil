@@ -15,13 +15,13 @@ use Phil\FeatureFlagsBundle\Domain\Toggle\ToggleRecord;
 use Phil\FeatureFlagsBundle\Domain\Toggle\ToggleRequest;
 use Phil\FeatureFlagsBundle\Infrastructure\Configuration\ConfiguredFlagProvider;
 use Phil\FeatureFlagsBundle\Tests\Unit\Fixture\CallJournal;
-use Phil\FeatureFlagsBundle\Tests\Unit\Fixture\FrozenClock;
 use Phil\FeatureFlagsBundle\Tests\Unit\Fixture\InMemoryFlagStore;
 use Phil\FeatureFlagsBundle\Tests\Unit\Fixture\ListAuthorizer;
 use Phil\FeatureFlagsBundle\Tests\Unit\Fixture\RecordingAuditor;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(FlagToggler::class)]
 #[CoversClass(ToggleRefused::class)]
@@ -36,7 +36,7 @@ final class FlagTogglerTest extends TestCase
 
     private RecordingAuditor $auditor;
 
-    private FrozenClock $clock;
+    private MockClock $clock;
 
     private FlagToggler $toggler;
 
@@ -45,7 +45,7 @@ final class FlagTogglerTest extends TestCase
         $this->journal = new CallJournal();
         $this->store = new InMemoryFlagStore(['new-checkout' => true], $this->journal);
         $this->auditor = new RecordingAuditor($this->journal);
-        $this->clock = new FrozenClock();
+        $this->clock = new MockClock('2026-01-01T00:00:00+00:00');
         $this->toggler = new FlagToggler(new ListAuthorizer(['operator']), $this->store, $this->auditor, $this->clock);
     }
 

@@ -14,7 +14,6 @@ use Phil\AudienceSegments\MemberPage;
 use Phil\AudienceSegments\Membership;
 use Phil\AudienceSegments\Segment;
 use Phil\AudienceSegments\Segments;
-use Phil\AudienceSegments\Tests\Support\FixedClock;
 use Phil\AudienceSegments\Tests\Support\MemoryAudience;
 use Phil\AudienceSegments\Tests\Support\MemoryExclusions;
 use Phil\AudienceSegments\Tests\Support\MemoryFacts;
@@ -26,6 +25,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
+use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(Segments::class)]
 #[CoversClass(MemberPage::class)]
@@ -120,7 +120,7 @@ final class SegmentsTest extends TestCase
     public function testFreezesTheMembersWithTheRuleAndTheDate(): void
     {
         $now = new DateTimeImmutable('2026-11-21 09:30');
-        $segments = $this->segments(new MemoryAudience('m01', 'm02', 'm03', 'm04', 'm05'), new MemoryExclusions('m03'), pageSize: 2, clock: new FixedClock($now));
+        $segments = $this->segments(new MemoryAudience('m01', 'm02', 'm03', 'm04', 'm05'), new MemoryExclusions('m03'), pageSize: 2, clock: new MockClock($now));
 
         $list = $segments->freeze($this->press);
 
@@ -128,7 +128,7 @@ final class SegmentsTest extends TestCase
         self::assertSame('press', $list->segment);
         self::assertSame('Press', $list->name);
         self::assertSame(new RuleWriter()->fingerprint($this->press->rule), $list->fingerprint);
-        self::assertSame($now, $list->frozenAt);
+        self::assertEquals($now, $list->frozenAt);
     }
 
     public function testReadsTheAudienceToItsLastFullPage(): void
@@ -212,12 +212,12 @@ final class SegmentsTest extends TestCase
         $this->expectException(InvalidLimit::class);
         $this->expectExceptionMessageIsOrContains($message);
 
-        new Segments(new MemoryAudience(), new MemoryExclusions(), new FixedClock(), ...$limits);
+        new Segments(new MemoryAudience(), new MemoryExclusions(), new MockClock('2026-11-21 10:00:00'), ...$limits);
     }
 
     public function testKeepsItsDefaultBounds(): void
     {
-        $segments = new Segments(new MemoryAudience(), new MemoryExclusions(), new FixedClock());
+        $segments = new Segments(new MemoryAudience(), new MemoryExclusions(), new MockClock('2026-11-21 10:00:00'));
 
         foreach (['pageSize' => 500, 'maxScanned' => 10000, 'maxMembers' => 200000] as $name => $default) {
             self::assertSame($default, new ReflectionProperty(Segments::class, $name)->getValue($segments), $name);
@@ -230,7 +230,7 @@ final class SegmentsTest extends TestCase
         $ids = array_map(static fn (int $n): string => \sprintf('m%03d', $n), range(1, 150));
         $facts->tags = array_fill_keys($ids, ['press']);
 
-        $segments = new Segments(new MemoryAudience(...$ids), new MemoryExclusions(), new FixedClock());
+        $segments = new Segments(new MemoryAudience(...$ids), new MemoryExclusions(), new MockClock('2026-11-21 10:00:00'));
         $page = $segments->page(new Segment('press', 'Press', new Rule(new Leaf('person.tagged', ['tags' => ['press']]), AudienceConditions::types(tags: $facts))));
 
         self::assertCount(100, $page->members);
@@ -246,8 +246,8 @@ final class SegmentsTest extends TestCase
 
     public function testAcceptsTheWidestLimits(): void
     {
-        $segments = new Segments(new MemoryAudience('m01'), new MemoryExclusions(), new FixedClock(), 1000, 1000000, 10000000);
-        $narrow = new Segments(new MemoryAudience('m01'), new MemoryExclusions(), new FixedClock(), 1, 1, 1);
+        $segments = new Segments(new MemoryAudience('m01'), new MemoryExclusions(), new MockClock('2026-11-21 10:00:00'), 1000, 1000000, 10000000);
+        $narrow = new Segments(new MemoryAudience('m01'), new MemoryExclusions(), new MockClock('2026-11-21 10:00:00'), 1, 1, 1);
 
         self::assertSame(['m01'], $segments->page($this->press, null, 1000)->members);
         self::assertSame(['m01'], $narrow->page($this->press, null, 1)->members);
@@ -271,8 +271,8 @@ final class SegmentsTest extends TestCase
         $this->segments(new MemoryAudience(), new MemoryExclusions())->page($this->press, null, $limit);
     }
 
-    private function segments(Audience $audience, MemoryExclusions $exclusions, int $pageSize = 500, int $maxScanned = 10000, int $maxMembers = 200000, ?FixedClock $clock = null): Segments
+    private function segments(Audience $audience, MemoryExclusions $exclusions, int $pageSize = 500, int $maxScanned = 10000, int $maxMembers = 200000, ?MockClock $clock = null): Segments
     {
-        return new Segments($audience, $exclusions, $clock ?? new FixedClock(), $pageSize, $maxScanned, $maxMembers);
+        return new Segments($audience, $exclusions, $clock ?? new MockClock('2026-11-21 10:00:00'), $pageSize, $maxScanned, $maxMembers);
     }
 }

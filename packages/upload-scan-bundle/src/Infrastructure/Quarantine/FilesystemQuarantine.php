@@ -16,6 +16,7 @@ use Phil\UploadScanBundle\Application\Exception\QuarantineFailed;
 use Phil\UploadScanBundle\Application\QuarantinedFile;
 use Psr\Clock\ClockInterface;
 use SplFileInfo;
+use Symfony\Component\Clock\Clock;
 use UnexpectedValueException;
 
 /**
@@ -73,7 +74,7 @@ final readonly class FilesystemQuarantine implements Quarantine, QuarantineInven
             $json = json_encode([
                 'name' => substr((string) preg_replace('/[\x00-\x1F\x7F]/', '', $name), 0, self::NAME_BYTES),
                 'signature' => $result->signature,
-                'quarantined_at' => ($this->clock?->now() ?? new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+                'quarantined_at' => ($this->clock ?? Clock::get())->now()->format(DateTimeInterface::ATOM),
             ], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_INVALID_UTF8_SUBSTITUTE | \JSON_THROW_ON_ERROR);
 
             if (!$copied || false === $this->quietly(static fn (): int|false => file_put_contents($record, $json."\n"))) {

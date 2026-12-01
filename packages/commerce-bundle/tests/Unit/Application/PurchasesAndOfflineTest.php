@@ -23,6 +23,7 @@ use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 
 /**
  * Offline payments, and the purchase announced once an order is paid in full.
@@ -31,6 +32,8 @@ use Symfony\Component\Clock\MockClock;
 #[CoversClass(OrderPurchased::class)]
 final class PurchasesAndOfflineTest extends TestCase
 {
+    use ClockSensitiveTrait;
+
     private InMemoryPayments $repository;
 
     private InMemoryOrders $orders;
@@ -211,19 +214,18 @@ final class PurchasesAndOfflineTest extends TestCase
         return Money::of($cents, Currency::of('CAD'));
     }
 
-    public function testAPurchaseIsAnnouncedAtTheSystemClockWhenThereIsNoOther(): void
+    public function testAPurchaseIsAnnouncedAtTheGlobalClockWhenThereIsNoOther(): void
     {
+        self::mockTime('2026-12-31 23:59:59 UTC');
         $payments = new Payments([$this->card], $this->repository, $this->orders, $this->dispatcher);
-        $payments->start($this->order(), 'card', new DateTimeImmutable());
-
-        $before = new DateTimeImmutable();
+        $payments->start($this->order(), 'card', new DateTimeImmutable('2026-12-31 23:00:00 UTC'));
 
         $payments->notify('card', 'evt_1|ref-1|captured', ['x-signature' => ['ok']]);
 
         self::assertCount(1, $this->dispatcher->events);
         $event = $this->dispatcher->events[0];
         self::assertInstanceOf(OrderPurchased::class, $event);
-        self::assertGreaterThanOrEqual($before->getTimestamp(), $event->occurredAt()->getTimestamp());
+        self::assertSame('2026-12-31T23:59:59+00:00', $event->occurredAt()->format(\DATE_ATOM));
     }
 
     public function testAnOrderPaidInFullIsPaidWhetherOrNotAnyoneListens(): void

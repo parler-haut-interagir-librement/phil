@@ -25,6 +25,7 @@ use Phil\DddBundle\Domain\Exception\InvalidValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 
 #[CoversClass(DeliveryAddresses::class)]
 #[CoversClass(ConfiguredPhoneRequirement::class)]
@@ -32,6 +33,8 @@ use Symfony\Component\Clock\MockClock;
 #[CoversClass(Subscriptions::class)]
 final class DeliveryAddressesTest extends TestCase
 {
+    use ClockSensitiveTrait;
+
     private InMemorySubscriptions $repository;
 
     private InMemoryDeliveryAddresses $copies;
@@ -235,13 +238,14 @@ final class DeliveryAddressesTest extends TestCase
         self::assertEquals([[new DateTimeImmutable('2026-03-03'), 7]], $this->copies->purges);
     }
 
-    public function testTheHandlerPurgesNowWithoutAClock(): void
+    public function testTheHandlerPurgesAtTheGlobalClocksTimeWithoutAClock(): void
     {
+        self::mockTime('2026-12-31 23:59:59 UTC');
         new PurgeDeliveryAddressesHandler($this->addresses)(new PurgeDeliveryAddresses());
 
         [[$cutoff, $limit]] = $this->copies->purges;
         self::assertSame(500, $limit);
-        self::assertEqualsWithDelta(new DateTimeImmutable('-90 days')->getTimestamp(), $cutoff->getTimestamp(), 5);
+        self::assertSame('2026-10-02T23:59:59+00:00', $cutoff->format(\DATE_ATOM));
     }
 
     public function testTheRetentionIsBounded(): void

@@ -11,16 +11,19 @@ use Phil\UploadScan\ScanResult;
 use Phil\UploadScanBundle\Application\QuarantinedFile;
 use Phil\UploadScanBundle\Application\QuarantinePurger;
 use Phil\UploadScanBundle\Infrastructure\Quarantine\FilesystemQuarantine;
-use Phil\UploadScanBundle\Tests\Unit\Fixture\FrozenClock;
 use Phil\UploadScanBundle\Tests\Unit\Fixture\MemoryInventory;
 use Phil\UploadScanBundle\Tests\Unit\Fixture\RecordingLogger;
 use Phil\UploadScanBundle\Tests\Unit\Fixture\Temporary;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 
 #[CoversClass(QuarantinePurger::class)]
 final class QuarantinePurgerTest extends TestCase
 {
+    use ClockSensitiveTrait;
+
     private const string NOW = '2026-11-12T12:00:00+00:00';
 
     public function testTheFilesKeptLongerThanTheRetentionAreDeletedAndLogged(): void
@@ -97,9 +100,10 @@ final class QuarantinePurgerTest extends TestCase
         self::assertSame(2, $inventory->listings);
     }
 
-    public function testWithoutAClockTheSystemTimeIsRead(): void
+    public function testWithoutAClockTheGlobalClockIsRead(): void
     {
-        $inventory = new MemoryInventory([self::file('a', new DateTimeImmutable('-2 days')->format(\DATE_ATOM)), self::file('b', new DateTimeImmutable('-12 hours')->format(\DATE_ATOM))]);
+        self::mockTime('2026-12-31 23:59:59 UTC');
+        $inventory = new MemoryInventory([self::file('a', '2026-12-29T23:59:59+00:00'), self::file('b', '2026-12-31T11:59:59+00:00')]);
 
         self::assertSame(1, new QuarantinePurger($inventory)->purge(1));
         self::assertSame(['b'], array_keys($inventory->files));
@@ -108,7 +112,7 @@ final class QuarantinePurgerTest extends TestCase
     public function testTheFilesystemQuarantineIsPurged(): void
     {
         $directory = Temporary::directory();
-        $quarantine = new FilesystemQuarantine($directory, new FrozenClock(new DateTimeImmutable('2026-01-01T00:00:00+00:00')));
+        $quarantine = new FilesystemQuarantine($directory, new MockClock(new DateTimeImmutable('2026-01-01T00:00:00+00:00')));
         $recent = new FilesystemQuarantine($directory, $this->clock());
         $old = $quarantine->isolate($this->stream(), 'old.exe', ScanResult::infected(FakeScanner::EICAR_SIGNATURE));
         $kept = $recent->isolate($this->stream(), 'new.exe', ScanResult::infected(FakeScanner::EICAR_SIGNATURE));
@@ -133,9 +137,9 @@ final class QuarantinePurgerTest extends TestCase
         }
     }
 
-    private function clock(): FrozenClock
+    private function clock(): MockClock
     {
-        return new FrozenClock(new DateTimeImmutable(self::NOW));
+        return new MockClock(new DateTimeImmutable(self::NOW));
     }
 
     private static function file(string $id, string $at): QuarantinedFile

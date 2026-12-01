@@ -11,6 +11,7 @@ use Phil\CommerceSubscriptionBundle\Domain\Model\OrderAddress;
 use Phil\CommerceSubscriptionBundle\Domain\Model\Subscription;
 use Phil\CommerceSubscriptionBundle\Domain\Subscription\SubscriptionState;
 use Phil\CommerceSubscriptionBundle\Domain\ValueObject\DeliveryAddress;
+use RuntimeException;
 
 class InMemoryDeliveryAddresses implements DeliveryAddressRepository
 {
@@ -19,6 +20,9 @@ class InMemoryDeliveryAddresses implements DeliveryAddressRepository
 
     /** @var list<array{DateTimeImmutable, int}> the cutoff and limit of each purge batch */
     public array $purges = [];
+
+    /** Thrown by the next purge, once it has been recorded. */
+    public ?RuntimeException $purgeFailure = null;
 
     public function __construct(private readonly InMemorySubscriptions $subscriptions)
     {
@@ -67,6 +71,11 @@ class InMemoryDeliveryAddresses implements DeliveryAddressRepository
     public function purge(DateTimeImmutable $cutoff, int $limit): array
     {
         $this->purges[] = [$cutoff, $limit];
+
+        if ($this->purgeFailure instanceof RuntimeException) {
+            throw $this->purgeFailure;
+        }
+
         $addresses = 0;
 
         foreach ($this->subscriptions->subscriptions as $subscription) {

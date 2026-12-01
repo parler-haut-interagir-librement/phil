@@ -20,6 +20,7 @@ use Phil\CommerceBundle\Domain\ValueObject\PaymentNotification;
 use Phil\CommerceBundle\Domain\ValueObject\PaymentStart;
 use Phil\Money\Money;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\Clock;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
@@ -155,7 +156,7 @@ final readonly class Payments
         }
 
         if ($applied && $order instanceof Order) {
-            $this->announceIfPaid($order, $before, $this->clock?->now() ?? new DateTimeImmutable());
+            $this->announceIfPaid($order, $before, ($this->clock ?? Clock::get())->now());
         }
 
         return [$applied ? NotificationOutcome::Applied : NotificationOutcome::AlreadyApplied, $payment, $notification];

@@ -30,13 +30,13 @@ use Phil\CommercePromotionsBundle\Domain\Exception\PromotionRefused;
 use Phil\CommercePromotionsBundle\Domain\Model\Promotion;
 use Phil\CommercePromotionsBundle\Domain\Model\PromotionRedemption;
 use Phil\CommercePromotionsBundle\Domain\ValueObject\BundleGroup;
-use Phil\CommercePromotionsBundle\Tests\Unit\Support\FixedClock;
 use Phil\CommercePromotionsBundle\Tests\Unit\Support\InMemoryProducts;
 use Phil\CommercePromotionsBundle\Tests\Unit\Support\InMemoryPromotions;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 
 /**
  * What the promotions give beyond a share, an amount or N for X: bundles, free shipping, exclusions, uses per
@@ -50,7 +50,7 @@ final class PromotionFeaturesTest extends TestCase
 {
     private InMemoryPromotions $promotions;
 
-    private FixedClock $clock;
+    private MockClock $clock;
 
     private ?CustomerOwnership $ownership = null;
 
@@ -58,7 +58,7 @@ final class PromotionFeaturesTest extends TestCase
     protected function setUp(): void
     {
         $this->promotions = new InMemoryPromotions();
-        $this->clock = new FixedClock(new DateTimeImmutable('2026-11-28T12:00:00Z'));
+        $this->clock = new MockClock(new DateTimeImmutable('2026-11-28T12:00:00Z'));
     }
 
     /**
@@ -226,7 +226,7 @@ final class PromotionFeaturesTest extends TestCase
     {
         $this->promotions->add(Promotion::freeShipping('ship', 'Free shipping', Currency::of('CAD')));
         $order = $this->order(['BOOK' => 1], method: 'post');
-        $order->place($this->clock->now);
+        $order->place($this->clock->now());
 
         self::assertSame(['ship'], array_map(static fn (PromotionRedemption $redemption): string => $redemption->promotion, new Promotions($this->promotions)->redeem($order)));
     }
@@ -254,7 +254,7 @@ final class PromotionFeaturesTest extends TestCase
         $order = $this->order(['PDF' => 1], customer: 'customer-7');
         self::assertSame([['product:PDF', 'Welcome', -100]], $this->discounts($order));
 
-        $order->place($this->clock->now);
+        $order->place($this->clock->now());
         $redeemed = new Promotions($this->promotions)->redeem($order);
         self::assertSame('customer-7', $redeemed[0]->customer);
         self::assertSame(1, $this->promotions->customerUses('welcome', 'customer-7'));
@@ -270,8 +270,8 @@ final class PromotionFeaturesTest extends TestCase
         $this->promotions->add(Promotion::percentOff('welcome', 'Welcome', 100_000, Currency::of('CAD'))->when(perCustomerLimit: 1));
         $first = $this->order(['PDF' => 1], customer: 'customer-7');
         $second = $this->order(['PDF' => 1], customer: 'customer-7', number: '2');
-        $first->place($this->clock->now);
-        $second->place($this->clock->now);
+        $first->place($this->clock->now());
+        $second->place($this->clock->now());
         $promotions = new Promotions($this->promotions);
         $promotions->redeem($first);
 
@@ -287,7 +287,7 @@ final class PromotionFeaturesTest extends TestCase
     {
         $this->promotions->add(Promotion::percentOff('sale', 'Sale', 100_000, Currency::of('CAD')));
         $order = $this->order(['PDF' => 1], customer: 'customer-7');
-        $order->place($this->clock->now);
+        $order->place($this->clock->now());
         new Promotions($this->promotions)->redeem($order);
 
         self::assertSame([], $this->promotions->customerUses);
@@ -302,7 +302,7 @@ final class PromotionFeaturesTest extends TestCase
         $welcome = Promotion::percentOff('welcome', 'Welcome', 100_000, Currency::of('CAD'))->when(perCustomerLimit: 1);
         $this->promotions->add($welcome);
         $order = $this->order(['PDF' => 1], customer: 'customer-7');
-        $order->place($this->clock->now);
+        $order->place($this->clock->now());
 
         $welcome->withdraw();
 
@@ -429,7 +429,7 @@ final class PromotionFeaturesTest extends TestCase
         $order = Order::open($number, Currency::of('CAD'));
         $order->assignCustomer($customer);
 
-        $context = PricingContext::of(1, $this->clock->now);
+        $context = PricingContext::of(1, $this->clock->now());
 
         foreach ($lines as $sku => $quantity) {
             $modifier->add($order, SellableReference::of('product', $sku), $quantity, $context);

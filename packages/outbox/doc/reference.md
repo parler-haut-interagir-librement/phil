@@ -8,7 +8,6 @@
 | `StoreOutbox` | The outbox on a store: checks the allowlist and the bounds, dates the record, adds it |
 | `Payload` | The identifiers of a record by name, bounded; `of()`, which refuses a string with `@` or whitespace, `withText()`, `fromJson()`, `toJson()`, `get()`, `has()`, `string()`, `int()`; `TEXT_PATTERN` |
 | `RecordId` | The stable identifier of a record, 32 lowercase hexadecimal digits; `generate()`, `fromString()`, `equals()` |
-| `SystemClock` | The clock of the system, in UTC |
 
 ## Records and stores
 

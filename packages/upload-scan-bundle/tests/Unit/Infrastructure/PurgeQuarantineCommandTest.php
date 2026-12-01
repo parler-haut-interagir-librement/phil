@@ -9,10 +9,10 @@ use Phil\UploadScan\FakeScanner;
 use Phil\UploadScanBundle\Application\QuarantinedFile;
 use Phil\UploadScanBundle\Application\QuarantinePurger;
 use Phil\UploadScanBundle\Infrastructure\Console\PurgeQuarantineCommand;
-use Phil\UploadScanBundle\Tests\Unit\Fixture\FrozenClock;
 use Phil\UploadScanBundle\Tests\Unit\Fixture\MemoryInventory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -86,7 +86,7 @@ final class PurgeQuarantineCommandTest extends TestCase
     private function tester(MemoryInventory $inventory, int $retention): CommandTester
     {
         $application = new Application();
-        $application->addCommand(new PurgeQuarantineCommand(new QuarantinePurger($inventory, new FrozenClock(new DateTimeImmutable('2026-11-12T12:00:00+00:00'))), $retention));
+        $application->addCommand(new PurgeQuarantineCommand(new QuarantinePurger($inventory, new MockClock(new DateTimeImmutable('2026-11-12T12:00:00+00:00'))), $retention));
 
         return new CommandTester($application->find(PurgeQuarantineCommand::NAME));
     }

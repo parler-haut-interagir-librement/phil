@@ -26,12 +26,12 @@ use Phil\MediaBundle\Infrastructure\Twig\MediaExtension;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Database;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Entity\Post;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Images;
-use Phil\MediaBundle\Tests\Unit\Fixtures\MutableClock;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Twig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use stdClass;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\Routing\Generator\UrlGenerator;
 use Symfony\Component\Routing\Loader\PhpFileLoader;
@@ -54,7 +54,7 @@ final class EasyAdminTest extends TestCase
     {
         $this->entityManager = Database::entityManager(records: true);
         $this->repository = new DoctrineMediaRepository($this->entityManager);
-        $this->library = new MediaLibrary($this->repository, new FilesystemStorage(Images::directory()), new GdImageProcessor(), new MutableClock(new DateTimeImmutable('2026-11-06 12:00 UTC')), ['admin_thumbnail' => ImageFormat::of('admin_thumbnail', 240, 240, 'fit')]);
+        $this->library = new MediaLibrary($this->repository, new FilesystemStorage(Images::directory()), new GdImageProcessor(), new MockClock(new DateTimeImmutable('2026-11-06 12:00 UTC')), ['admin_thumbnail' => ImageFormat::of('admin_thumbnail', 240, 240, 'fit')]);
     }
 
     public function testTheFieldShowsAMediumAndOpensThePicker(): void
@@ -108,7 +108,7 @@ final class EasyAdminTest extends TestCase
         $routes->addPrefix('/media');
 
         $urls = new UrlGenerator($routes, new RequestContext());
-        $twig = Twig::environment($urls, new MediaExtension($urls, new UrlSigner('secret'), new MutableClock(new DateTimeImmutable('2026-11-06 12:00 UTC'))));
+        $twig = Twig::environment($urls, new MediaExtension($urls, new UrlSigner('secret'), new MockClock(new DateTimeImmutable('2026-11-06 12:00 UTC'))));
 
         $field = MediaField::new('cover')->getAsDto();
         $field->setFormattedValue($media);

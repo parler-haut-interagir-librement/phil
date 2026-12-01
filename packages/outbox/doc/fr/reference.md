@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d6c73322f1a81d7696938a9f31abc7e9b412278c79010522ca990a3e8c31a3b8 -->
+<!-- phil-dev source-sha256=969bb845d84871cd47b6228d8b720133bfeaf6498cfc7b7272ac418b9b55eb9d -->
 # Référence
 
 ## Enregistrement
@@ -9,7 +9,6 @@
 | `StoreOutbox` | L'outbox sur un entrepôt : vérifie la liste d'autorisation et les bornes, date l'enregistrement, l'ajoute |
 | `Payload` | Les identifiants d'un enregistrement par nom, bornés ; `of()`, qui refuse une chaîne contenant `@` ou une espace, `withText()`, `fromJson()`, `toJson()`, `get()`, `has()`, `string()`, `int()` ; `TEXT_PATTERN` |
 | `RecordId` | L'identifiant stable d'un enregistrement, 32 chiffres hexadécimaux minuscules ; `generate()`, `fromString()`, `equals()` |
-| `SystemClock` | L'horloge du système, en UTC |
 
 ## Enregistrements et entrepôts
 

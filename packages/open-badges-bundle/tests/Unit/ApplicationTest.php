@@ -13,10 +13,10 @@ use Phil\OpenBadges\Verification\CredentialVerifier;
 use Phil\OpenBadgesBundle\Application\SecuredCredential;
 use Phil\OpenBadgesBundle\Application\Securing;
 use Phil\OpenBadgesBundle\Application\StatusListContent;
-use Phil\OpenBadgesBundle\Tests\Unit\Fixture\FrozenClock;
 use Phil\OpenBadgesBundle\Tests\Unit\Fixture\Kit;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(Securing::class)]
 #[CoversClass(StatusListContent::class)]
@@ -27,7 +27,7 @@ final class ApplicationTest extends TestCase
 
     public function testTokens(): void
     {
-        $securing = new Securing(Kit::signer(), Kit::METHOD, Securing::JWT, new FrozenClock());
+        $securing = new Securing(Kit::signer(), Kit::METHOD, Securing::JWT, new MockClock('2026-11-08 10:00:00 UTC'));
         $secured = $securing->secure(self::CREDENTIAL);
         $token = $secured->content;
 
@@ -40,7 +40,7 @@ final class ApplicationTest extends TestCase
 
     public function testDataIntegrityProofs(): void
     {
-        $securing = new Securing(Kit::signer(), Kit::METHOD, Securing::DATA_INTEGRITY, new FrozenClock());
+        $securing = new Securing(Kit::signer(), Kit::METHOD, Securing::DATA_INTEGRITY, new MockClock('2026-11-08 10:00:00 UTC'));
         $secured = $securing->secure(self::CREDENTIAL);
         $document = json_decode($secured->content, true, flags: \JSON_THROW_ON_ERROR);
 
@@ -63,7 +63,7 @@ final class ApplicationTest extends TestCase
         openssl_pkey_export($key, $pem);
         self::assertIsString($pem);
         $signer = RsaSigner::fromPem($pem);
-        $securing = new Securing($signer, Kit::METHOD, Securing::DATA_INTEGRITY, new FrozenClock());
+        $securing = new Securing($signer, Kit::METHOD, Securing::DATA_INTEGRITY, new MockClock('2026-11-08 10:00:00 UTC'));
         $secured = $securing->secure(self::CREDENTIAL);
 
         self::assertSame('application/vc+jwt', $secured->mediaType);

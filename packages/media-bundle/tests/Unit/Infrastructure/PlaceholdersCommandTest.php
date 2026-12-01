@@ -17,9 +17,9 @@ use Phil\MediaBundle\Infrastructure\Image\GdImageProcessor;
 use Phil\MediaBundle\Infrastructure\Storage\FilesystemStorage;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Database;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Images;
-use Phil\MediaBundle\Tests\Unit\Fixtures\MutableClock;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
@@ -30,13 +30,13 @@ final class PlaceholdersCommandTest extends TestCase
 
     private FilesystemStorage $storage;
 
-    private MutableClock $clock;
+    private MockClock $clock;
 
     protected function setUp(): void
     {
         $this->repository = new DoctrineMediaRepository(Database::entityManager());
         $this->storage = new FilesystemStorage(Images::directory());
-        $this->clock = new MutableClock(new DateTimeImmutable('2026-11-12 12:00 UTC'));
+        $this->clock = new MockClock(new DateTimeImmutable('2026-11-12 12:00 UTC'));
     }
 
     public function testTheImagesKeptWithoutAPreviewGetOne(): void
@@ -49,7 +49,7 @@ final class PlaceholdersCommandTest extends TestCase
 
         foreach (range(1, 3) as $index) {
             $loose[] = $before->upload(Images::file(Images::png(10 + $index, 10)), $index.'.png');
-            $this->clock->now = $this->clock->now->modify('+1 second');
+            $this->clock->modify('+1 second');
         }
 
         $grouped = $before->upload(Images::file(Images::jpeg(20, 10)), 'party.jpg', $events);
@@ -91,7 +91,7 @@ final class PlaceholdersCommandTest extends TestCase
 
         foreach (range(1, 4) as $index) {
             $before->upload(Images::file(Images::png(10, 10 + $index)), $index.'.png');
-            $this->clock->now = $this->clock->now->modify('+1 second');
+            $this->clock->modify('+1 second');
         }
 
         $failing = new class implements ImageProcessor {

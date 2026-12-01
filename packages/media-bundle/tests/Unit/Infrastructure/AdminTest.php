@@ -24,11 +24,11 @@ use Phil\MediaBundle\Tests\Unit\Fixtures\Database;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Entity\Post;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Grants;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Images;
-use Phil\MediaBundle\Tests\Unit\Fixtures\MutableClock;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Twig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -69,7 +69,7 @@ final class AdminTest extends TestCase
     {
         $this->entityManager = Database::entityManager(records: true);
         $this->repository = new DoctrineMediaRepository($this->entityManager);
-        $clock = new MutableClock(new DateTimeImmutable('2026-11-06 12:00 UTC'));
+        $clock = new MockClock(new DateTimeImmutable('2026-11-06 12:00 UTC'));
         $this->library = new MediaLibrary($this->repository, new FilesystemStorage(Images::directory()), new GdImageProcessor(), $clock, ['admin_thumbnail' => ImageFormat::of('admin_thumbnail', 240, 240, 'fit')], references: new DoctrineMediaReferences($this->entityManager));
         $locator = new FileLocator(\dirname(__DIR__, 3).'/config');
         $routes = new PhpFileLoader($locator)->load('routes.php');

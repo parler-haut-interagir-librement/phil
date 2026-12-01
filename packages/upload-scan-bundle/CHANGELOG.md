@@ -20,6 +20,8 @@ The next version is 0.1.3-alpha.
 - Requires `symfony/serializer`, `symfony/property-access` and `symfony/property-info` 8.2: the pages read their query
   string with `#[MapQueryString]`, and need the Serializer of FrameworkBundle, on whenever `symfony/serializer` is
   installed.
+- `QuarantinePurger` and `FilesystemQuarantine` given no clock read the global clock of `symfony/clock`, `Clock::get()`,
+  which `ClockSensitiveTrait::mockTime()` freezes in a test. Requires `symfony/clock` 8.2.
 
 ### Fixed
 

@@ -12,6 +12,7 @@ use Phil\UploadScanBundle\Tests\Unit\Fixture\Temporary;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(FilesystemQuarantine::class)]
 #[CoversClass(QuarantinedFile::class)]
@@ -157,16 +158,7 @@ final class QuarantineInventoryTest extends TestCase
 
     private function clock(string $now): ClockInterface
     {
-        return new readonly class(new DateTimeImmutable($now)) implements ClockInterface {
-            public function __construct(private DateTimeImmutable $now)
-            {
-            }
-
-            public function now(): DateTimeImmutable
-            {
-                return $this->now;
-            }
-        };
+        return new MockClock(new DateTimeImmutable($now));
     }
 
     /**

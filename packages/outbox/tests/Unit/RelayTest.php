@@ -6,6 +6,7 @@ namespace Phil\Outbox\Tests\Unit;
 
 use Closure;
 use DateTimeImmutable;
+use DateTimeZone;
 use Override;
 use Phil\Outbox\Backoff;
 use Phil\Outbox\Codecs;
@@ -29,6 +30,7 @@ use Psr\Clock\ClockInterface;
 use RuntimeException;
 use Symfony\Component\Clock\DatePoint;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 
 #[CoversClass(Relay::class)]
 #[CoversClass(RelayReport::class)]
@@ -36,6 +38,8 @@ use Symfony\Component\Clock\MockClock;
 #[CoversClass(ForgottenRecord::class)]
 final class RelayTest extends TestCase
 {
+    use ClockSensitiveTrait;
+
     private SpyStore $store;
 
     private MockClock $clock;
@@ -65,6 +69,16 @@ final class RelayTest extends TestCase
         self::assertSame(RecordState::Delivered, $this->store->find($first)?->state);
         self::assertSame('2026-11-17 10:00:00', $this->store->find($first)->settledAt?->format('Y-m-d H:i:s'));
         self::assertTrue($this->relay()->relay()->isEmpty());
+    }
+
+    public function testWithoutAClockTheRecordsAreSettledAtTheGlobalClockInUtc(): void
+    {
+        self::mockTime(new DateTimeImmutable('2026-12-31 18:59:59', new DateTimeZone('America/Toronto')));
+        $first = $this->record('s1');
+
+        new Relay($this->store, new Codecs([$this->codec]), $this->dispatcher)->relay();
+
+        self::assertSame('2026-12-31T23:59:59+00:00', $this->store->find($first)?->settledAt?->format(\DATE_ATOM));
     }
 
     public function testAClaimIsLeasedForTheLeaseAndUnderATokenOfItsOwn(): void

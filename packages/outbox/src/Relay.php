@@ -12,6 +12,7 @@ use Phil\Outbox\Exception\UndeliverableRecord;
 use Phil\Outbox\Exception\UnknownEventType;
 use Psr\Clock\ClockInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\Clock\Clock;
 use Throwable;
 
 /**
@@ -44,6 +45,8 @@ final readonly class Relay
     /** The longest grace of unknown types, in seconds: seven days. */
     public const int MAX_UNKNOWN_TYPE_GRACE = 604_800;
 
+    private ClockInterface $clock;
+
     /**
      * @param int $lease            how long a claim holds its records, in seconds, from 1 to 3,600: longer than the
      *                              slowest listener, or another relay claims the record again and it is delivered twice
@@ -56,11 +59,13 @@ final readonly class Relay
         private OutboxStore $store,
         private Codecs $codecs,
         private EventDispatcherInterface $dispatcher,
-        private ClockInterface $clock = new SystemClock(),
+        ?ClockInterface $clock = null,
         private Backoff $backoff = new Backoff(),
         private int $lease = self::LEASE,
         private int $unknownTypeGrace = self::UNKNOWN_TYPE_GRACE,
     ) {
+        $this->clock = $clock ?? Clock::get()->withTimeZone('UTC');
+
         if ($lease < 1 || $lease > 3600) {
             throw InvalidSetting::because(\sprintf('A lease lasts from 1 to 3600 seconds, not %d.', $lease));
         }

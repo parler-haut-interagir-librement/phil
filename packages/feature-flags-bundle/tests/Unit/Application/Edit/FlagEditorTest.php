@@ -21,13 +21,13 @@ use Phil\FeatureFlagsBundle\Domain\Flag\TargetingAttribute;
 use Phil\FeatureFlagsBundle\Domain\Toggle\ToggleReason;
 use Phil\FeatureFlagsBundle\Infrastructure\Configuration\ConfiguredFlagProvider;
 use Phil\FeatureFlagsBundle\Tests\Unit\Fixture\CallJournal;
-use Phil\FeatureFlagsBundle\Tests\Unit\Fixture\FrozenClock;
 use Phil\FeatureFlagsBundle\Tests\Unit\Fixture\InMemoryDefinitions;
 use Phil\FeatureFlagsBundle\Tests\Unit\Fixture\InMemoryFlagStore;
 use Phil\FeatureFlagsBundle\Tests\Unit\Fixture\ListAuthorizer;
 use Phil\FeatureFlagsBundle\Tests\Unit\Fixture\RecordingAuditor;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(FlagEditor::class)]
 #[CoversClass(EditRecord::class)]
@@ -54,7 +54,7 @@ final class FlagEditorTest extends TestCase
             $this->definitions,
             $this->states,
             $this->auditor,
-            new FrozenClock(),
+            new MockClock('2026-01-01T00:00:00+00:00'),
             new FlagCatalog([
                 'yaml' => ConfiguredFlagProvider::fromConfiguration(['new-checkout' => ['active' => true]]),
                 'db' => $this->definitions,
@@ -110,7 +110,7 @@ final class FlagEditorTest extends TestCase
     public function testACreationThatLostARaceIsAConflict(): void
     {
         $definitions = new InMemoryDefinitions();
-        $editor = new FlagEditor(new ListAuthorizer(['operator']), $definitions, $this->states, $this->auditor, new FrozenClock(), new FlagCatalog([]));
+        $editor = new FlagEditor(new ListAuthorizer(['operator']), $definitions, $this->states, $this->auditor, new MockClock('2026-01-01T00:00:00+00:00'), new FlagCatalog([]));
         $definitions->definitions['beta'] = new RevisedDefinition(new FlagDefinition(FlagName::of('beta'), false), 1);
 
         $this->expectException(EditConflict::class);

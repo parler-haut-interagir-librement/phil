@@ -26,7 +26,9 @@ final readonly class MessengerRunDispatcher implements RunDispatcher
 ```
 
 `ExecuteBulkRunHandler` executes one chunk and dispatches the run again while it has more to do, so a run of 10,000
-items is 100 short messages rather than one long one, and other work interleaves with it.
+items is 100 short messages rather than one long one, and other work interleaves with it. It dates each chunk by the
+PSR-20 clock it is given, which autowiring passes, or by the global clock of `symfony/clock`, `Clock::get()`, without
+one.
 
 ## A chunk
 

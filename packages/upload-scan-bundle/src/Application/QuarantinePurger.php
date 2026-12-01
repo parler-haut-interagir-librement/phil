@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Phil\UploadScanBundle\Application;
 
 use DateInterval;
-use DateTimeImmutable;
 use InvalidArgumentException;
 use Phil\UploadScanBundle\Application\Contract\QuarantineInventory;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\Clock\Clock;
 
 /**
  * The retention of the quarantine: the files kept longer than a number of days deleted for good with their record,
@@ -48,7 +48,7 @@ final readonly class QuarantinePurger
             throw new InvalidArgumentException('A purge keeps files at least one day and deletes at least one file.');
         }
 
-        $before = ($this->clock?->now() ?? new DateTimeImmutable())->sub(new DateInterval('P'.$days.'D'));
+        $before = ($this->clock ?? Clock::get())->now()->sub(new DateInterval('P'.$days.'D'));
         $purged = 0;
         $kept = 0;
 

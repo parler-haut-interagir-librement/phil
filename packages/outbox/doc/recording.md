@@ -62,5 +62,5 @@ quoted in the message of an `InvalidRecord`, and shown by the commands of the de
 
 ## The clock
 
-The outbox dates the record by its PSR-20 clock, `SystemClock` in UTC unless the application gives its own. Moments
-are kept to the second.
+The outbox dates the record by its PSR-20 clock. Without one, it reads the global clock of `symfony/clock`,
+`Clock::get()` in UTC, which `ClockSensitiveTrait::mockTime()` freezes in a test. Moments are kept to the second.

@@ -20,6 +20,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Lock\Key;
@@ -35,6 +36,8 @@ use Symfony\Component\Lock\Store\InMemoryStore;
 #[CoversClass(MonitorBackupCommand::class)]
 final class LockAndMonitorTest extends TestCase
 {
+    use ClockSensitiveTrait;
+
     private string $directory;
 
     protected function setUp(): void
@@ -157,10 +160,11 @@ final class LockAndMonitorTest extends TestCase
         self::assertSame(Command::FAILURE, $this->monitor($command, ['--max-age' => '999999'])[0], 'no backup yet');
     }
 
-    public function testWithoutAClockTheTimeIsNow(): void
+    public function testWithoutAClockTheTimeIsThatOfTheGlobalClock(): void
     {
+        self::mockTime('2026-12-31 23:59:59 UTC');
         $backups = $this->backups();
-        $backups->create(new DateTimeImmutable('-1 hour'));
+        $backups->create(new DateTimeImmutable('2026-12-31 22:59:59 UTC'));
 
         self::assertSame(Command::SUCCESS, $this->monitor(new MonitorBackupCommand($backups, 2))[0]);
         self::assertSame(Command::FAILURE, $this->monitor(new MonitorBackupCommand($backups, 1))[0]);

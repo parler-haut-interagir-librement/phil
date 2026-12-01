@@ -12,12 +12,12 @@ use Phil\ScheduledTransitionsBundle\Application\Scheduler;
 use Phil\ScheduledTransitionsBundle\Domain\Model\ScheduledTransition;
 use Phil\ScheduledTransitionsBundle\Domain\Transition\TransitionStatus;
 use Phil\ScheduledTransitionsBundle\Infrastructure\Doctrine\DoctrineScheduledTransitionRepository;
-use Phil\ScheduledTransitionsBundle\Tests\Unit\Fixtures\Clock;
 use Phil\ScheduledTransitionsBundle\Tests\Unit\Fixtures\Database;
 use Phil\ScheduledTransitionsBundle\Tests\Unit\Fixtures\RecordingHandler;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Clock\NativeClock;
 
 #[CoversClass(Scheduler::class)]
@@ -29,7 +29,7 @@ final class SchedulerTest extends TestCase
 
     private RecordingHandler $handler;
 
-    private Clock $clock;
+    private MockClock $clock;
 
     private Scheduler $scheduler;
 
@@ -37,7 +37,7 @@ final class SchedulerTest extends TestCase
     {
         $this->entityManager = Database::entityManager();
         $this->handler = new RecordingHandler();
-        $this->clock = new Clock(new DateTimeImmutable('2026-11-09 12:00 UTC'));
+        $this->clock = new MockClock(new DateTimeImmutable('2026-11-09 12:00 UTC'));
         $this->scheduler = new Scheduler(new DoctrineScheduledTransitionRepository($this->entityManager), [$this->handler], $this->clock, 2);
     }
 
@@ -53,7 +53,7 @@ final class SchedulerTest extends TestCase
         self::assertSame('2026-11-09T13:00:00+00:00', $this->scheduler->pendingFor($page)[0]->dueAt()->format('c'));
         self::assertEquals(new RunReport(0, 0), $this->scheduler->runDue());
 
-        $this->clock->now = new DateTimeImmutable('2026-11-09 13:00 UTC');
+        $this->clock->modify('2026-11-09 13:00 UTC');
         self::assertEquals(new RunReport(1, 0), $this->scheduler->runDue());
         self::assertSame(['publish page:42'], $this->handler->applied);
         $this->entityManager->clear();
@@ -159,7 +159,7 @@ final class SchedulerTest extends TestCase
         self::assertSame(['publish page:2', 'publish page:1', 'publish page:3'], $this->handler->applied);
 
         $this->entityManager->clear();
-        self::assertFalse($repository->claim($this->entityManager->find(ScheduledTransition::class, $first->id) ?? self::fail('gone'), $this->clock->now, $this->clock->now->modify('+1 minute')));
+        self::assertFalse($repository->claim($this->entityManager->find(ScheduledTransition::class, $first->id) ?? self::fail('gone'), $this->clock->now(), $this->clock->now()->modify('+1 minute')));
     }
 
     public function testAClaimRunsFromTheMomentItIsMadeInALongRun(): void
@@ -171,7 +171,7 @@ final class SchedulerTest extends TestCase
         // Page 1 takes longer than a claim lasts: page 2 is still claimed for ten minutes from when its turn comes.
         $this->handler->during = function (string $applied) use ($connection, $second, &$claims): void {
             if ('publish page:1' === $applied) {
-                $this->clock->now = $this->clock->now->modify('+700 seconds');
+                $this->clock->modify('+700 seconds');
             } else {
                 $claims[] = $connection->fetchOne('SELECT claimed_until FROM phil_scheduled_transition WHERE id = ?', [$second->id]);
             }
@@ -185,7 +185,7 @@ final class SchedulerTest extends TestCase
     {
         $repository = new DoctrineScheduledTransitionRepository($this->entityManager);
         $page = $this->scheduler->schedule(ResourceReference::of('page', '1'), 'publish', new DateTimeImmutable('2026-11-09 11:00 UTC'));
-        $now = $this->clock->now;
+        $now = $this->clock->now();
 
         self::assertTrue($repository->claim($page, $now, $now->modify('+10 minutes')));
         self::assertFalse($repository->claim($page, $now, $now->modify('+10 minutes')));
@@ -251,7 +251,7 @@ final class SchedulerTest extends TestCase
         ], $rows, 'the attempt is saved, and the run stops before the next transition');
 
         $entityManager = Database::entityManager();
-        $applied = new Scheduler(new DoctrineScheduledTransitionRepository($entityManager), [new RecordingHandler()], new Clock(new DateTimeImmutable('2026-11-09 12:00 UTC')));
+        $applied = new Scheduler(new DoctrineScheduledTransitionRepository($entityManager), [new RecordingHandler()], new MockClock(new DateTimeImmutable('2026-11-09 12:00 UTC')));
         $entityManager->getConnection()->executeStatement('DELETE FROM phil_scheduled_transition');
         $done = ScheduledTransition::of(ResourceReference::of('page', '3'), 'publish', new DateTimeImmutable('2026-11-09 11:00 UTC'));
         $done->applied(new DateTimeImmutable('2026-11-09 12:00 Europe/Paris'));

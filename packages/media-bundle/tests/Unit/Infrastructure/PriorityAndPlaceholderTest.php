@@ -20,10 +20,10 @@ use Phil\MediaBundle\Infrastructure\Twig\MediaExtension;
 use Phil\MediaBundle\Infrastructure\Twig\ResponsiveImages;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Database;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Images;
-use Phil\MediaBundle\Tests\Unit\Fixtures\MutableClock;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Link\LinkInterface;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -49,7 +49,7 @@ final class PriorityAndPlaceholderTest extends TestCase
     protected function setUp(): void
     {
         $repository = new DoctrineMediaRepository(Database::entityManager());
-        $clock = new MutableClock(new DateTimeImmutable('2026-11-06 12:00 UTC'));
+        $clock = new MockClock(new DateTimeImmutable('2026-11-06 12:00 UTC'));
         $this->library = new MediaLibrary($repository, new FilesystemStorage(Images::directory()), new GdImageProcessor(), $clock, [
             'card' => ImageFormat::of('card', 300, 200, widths: [150]),
         ]);
@@ -146,7 +146,7 @@ final class PriorityAndPlaceholderTest extends TestCase
     public function testAPreloadNeedsAnEvolvableProviderAndARequest(): void
     {
         $image = new ImageCandidates('/a.webp', null, null, null, 'image/webp');
-        new ResponsiveImages($this->library, new MediaExtension(new UrlGenerator(new PhpFileLoader(new FileLocator(\dirname(__DIR__, 3).'/config'))->load('routes.php'), new RequestContext()), new UrlSigner('secret'), new MutableClock(new DateTimeImmutable())), new DoctrineMediaRepository(Database::entityManager()))->preload($image);
+        new ResponsiveImages($this->library, new MediaExtension(new UrlGenerator(new PhpFileLoader(new FileLocator(\dirname(__DIR__, 3).'/config'))->load('routes.php'), new RequestContext()), new UrlSigner('secret'), new MockClock(new DateTimeImmutable())), new DoctrineMediaRepository(Database::entityManager()))->preload($image);
         $this->requests->push($request = new Request());
         $request->attributes->set('_links', 'not a provider');
         $this->images->preload($image, '100vw');
