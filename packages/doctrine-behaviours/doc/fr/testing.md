@@ -4,7 +4,7 @@
 | Domaine | Ce qui est couvert |
 |---|---|
 | Horodatage et auteur | Des entités horodatées et nommées à leur persistance et à leur modification, l'instant de l'horloge relu en UTC, personne de connu, des valeurs données gardées, des entités sans comportement laissées en paix |
-| Suppression douce | Une suppression gardée comme date, les données d'origine que garde l'unité de travail, le filtre actif et inactif, la restauration, une seconde suppression qui efface pour de bon, une entité qui a son propre `deletedAt` laissée visible |
+| Suppression douce | Une suppression gardée comme date, les données d'origine que garde l'unité de travail, le filtre actif et inactif, la restauration, une seconde suppression qui efface pour de bon, une entité qui a son propre `deletedAt` laissée visible ; une ligne supprimée en douceur qui bloque par sa contrainte d'unicité une inscription avec la même adresse jusqu'à son effacement ou sa purge, un index unique partiel qui la laisse de côté, et `find()` qui la sert depuis la carte d'identité au-delà du filtre |
 | Désactivation | Éteindre et rallumer, la date gardée accordée, des dates données gardées, le filtre actif et inactif, une entité sans colonne à elle laissée visible |
 | Propriétaire | Les identifiants refusés et acceptés, le propriétaire donné à la persistance, gardé à la modification, transféré, personne de connu, l'effaceur sur les tables et les sous-classes |
 | Publication | La machine à états avec ses dates, une transition refusée, une date donnée gardée, d'autres sujets et d'autres places laissés en paix |

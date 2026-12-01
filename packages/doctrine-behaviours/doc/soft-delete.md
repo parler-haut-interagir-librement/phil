@@ -33,6 +33,29 @@ The entity must be managed. Given a `ManagerRegistry`, `purge()` takes the manag
 The filter hides deleted rows from every query — `find()`, DQL, the collections of a relation loaded lazily — while it
 is enabled. A foreign key `ON DELETE CASCADE` of the database never runs, since no row is deleted.
 
+## Unique constraints
+
+A soft-deleted row still holds its unique constraints: the database knows nothing of the filter. A member who closed
+their account keeps their address in the table, and a sign-up with that address fails on the constraint, though no
+query of the application finds the row. Choose one of:
+
+- **A partial unique index**, which leaves the deleted rows out, on PostgreSQL and SQLite:
+  `CREATE UNIQUE INDEX uniq_member_live_email ON member (email) WHERE deleted_at IS NULL`. Doctrine DBAL writes it
+  from `#[ORM\UniqueConstraint(columns: ['email'], options: ['where' => 'deleted_at IS NULL'])]` on PostgreSQL only;
+  on SQLite, write it in the migration. MySQL and MariaDB have no partial index.
+- **A replacement value derived from the identifier**, set when the row is soft deleted or erased, such as
+  `erased-<id>@invalid` under the reserved domain `.invalid`: unique since the identifier is, and no sign-up can type
+  it. It also takes the address out of the row, which the soft delete alone does not.
+- **The purge**, `SoftDeletes::purge()`, which deletes the row and frees the value with it.
+
+## `find()` and the identity map
+
+`find()` reads the identity map before it queries. A soft-deleted entity stays managed after the flush, so `find()` with
+its identifier returns it, deleted, past the filter, until the entity manager is cleared; a DQL query or `findBy()`
+runs SQL and does not return it. Code that loads by identifier after a removal in the same unit of work checks
+`isDeleted()`, or clears the entity manager first. A Messenger worker clears it after each message through
+`DoctrineClearEntityManagerWorkerSubscriber` of `symfony/doctrine-bridge`; a worker of its own clears it the same way.
+
 ## Cascades
 
 The listener keeps a removed `SoftDeletable` entity by persisting it again, and that persist cascades as the
