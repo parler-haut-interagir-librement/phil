@@ -8,12 +8,19 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.3-alpha.
 
-Development only.
-
 ### Changed
 
 - The development requirements accept `phil/privacy-bundle` 0.4, the minor version of its main branch and no earlier
   one, so that the package installs on its own beside that bundle.
+- Requires `symfony/serializer`, `symfony/property-access` and `symfony/property-info` 8.2: the pages read their query
+  string with `#[MapQueryString]`, and need the Serializer of FrameworkBundle, on whenever `symfony/serializer` is
+  installed.
+
+### Fixed
+
+- The journal of the incidents read `?page=` into `PageQuery` with `#[MapQueryString]` and `skip_invalid_attributes`: a
+  value that is not a whole number (`?page=abc`, `?page[]=2`) shows the first page instead of answering 400, a page
+  below 1 the first, and a page above 100 000 the 100 000th, so that the offset of the query stays bounded.
 
 ## 0.1.2-alpha - 2026-11-25
 

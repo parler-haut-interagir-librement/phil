@@ -11,6 +11,7 @@ use Phil\HelpdeskBundle\Infrastructure\Doctrine\HelpdeskTables;
 use Phil\HelpdeskBundle\Tests\Functional\App\TestKernel;
 use Phil\HelpdeskBundle\Tests\Unit\Fixture\Desk;
 use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Routing\RouterInterface;
@@ -207,6 +208,36 @@ final class HelpdeskBundleTest extends WebTestCase
         self::assertResponseIsSuccessful();
         $this->client->submit($crawler->filter('form.phil-helpdesk__reply')->form(['body' => 'On it.']), [], self::SAME_SITE);
         self::assertResponseRedirects('/admin/helpdesk/'.$id, 303);
+    }
+
+    /**
+     * @return iterable<string, array{string, int}>
+     */
+    public static function pages(): iterable
+    {
+        yield 'a word' => ['abc', 1];
+        yield 'a page below the first' => ['-3', 1];
+        yield 'an empty value' => ['', 1];
+        yield 'a list' => ['[]=2', 1];
+        yield 'a page past the last' => ['99999', 0];
+        yield 'a page past the bound' => ['99999999999999999999', 0];
+        yield 'a page above the bound' => ['100001', 0];
+    }
+
+    #[DataProvider('pages')]
+    public function testAPageOfTheQueryStringReadsAsAWholeNumberWithinBounds(string $page, int $rows): void
+    {
+        $id = $this->open('ada', 'billing');
+        $query = str_starts_with($page, '[') ? 'page'.$page : 'page='.$page;
+
+        $this->client->request('GET', '/help/?'.$query);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorCount($rows, '.phil-helpdesk__request');
+
+        $this->signIn('agent-1');
+        $this->client->request('GET', '/desk/?'.$query);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorCount($rows, 'a[href="/desk/'.$id.'"]');
     }
 
     private function open(string $requester, string $queue): string

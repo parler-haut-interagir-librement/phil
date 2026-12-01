@@ -19,6 +19,7 @@
 | `Phil\ErrorTrackingBundle\Infrastructure\Http\RequestSummaries` | The reduced request |
 | `Phil\ErrorTrackingBundle\Infrastructure\Http\BrowserErrorController` | The endpoint of the browsers |
 | `Phil\ErrorTrackingBundle\Infrastructure\Http\AdminController` | The administration pages |
+| `Phil\ErrorTrackingBundle\Infrastructure\Http\PageQuery` | The page of a list, read from the query string by `#[MapQueryString]` within its bounds |
 | `Phil\ErrorTrackingBundle\Infrastructure\Messenger\WorkerFailureListener` | A failed message |
 | `Phil\ErrorTrackingBundle\Infrastructure\Messenger\MessengerAlerter` | Queues an alert |
 | `Phil\ErrorTrackingBundle\Infrastructure\Messenger\AlertErrorGroupHandler` | Sends a queued alert |

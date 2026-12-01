@@ -96,6 +96,18 @@ final class UploadToQuarantineTest extends WebTestCase
         self::assertSelectorTextContains('tbody code', $file->id);
         self::assertStringNotContainsString(FakeScanner::eicar(), (string) $this->browser->getResponse()->getContent());
 
+        foreach (['abc', '-3', '', '[]=2'] as $page) {
+            $this->browser->request('GET', '/admin/quarantine/?page'.('[' === ($page[0] ?? '') ? $page : '='.$page), server: ['PHP_AUTH_USER' => 'admin', 'PHP_AUTH_PW' => 'admin']);
+            self::assertResponseIsSuccessful('not a page, the first: '.$page);
+            self::assertSelectorTextContains('tbody tr td', 'Chapter 2.docx');
+        }
+
+        foreach (['99999', '99999999999999999999'] as $page) {
+            $this->browser->request('GET', '/admin/quarantine/?page='.$page, server: ['PHP_AUTH_USER' => 'admin', 'PHP_AUTH_PW' => 'admin']);
+            self::assertResponseIsSuccessful('a page past the last lists nothing: '.$page);
+            self::assertSelectorNotExists('tbody code');
+        }
+
         $this->browser->request('POST', '/admin/quarantine/'.$file->id.'/delete', ['_token' => 'forged'], server: ['PHP_AUTH_USER' => 'admin', 'PHP_AUTH_PW' => 'admin']);
         self::assertResponseStatusCodeSame(400);
         self::assertCount(1, $this->inventory()->files(10));

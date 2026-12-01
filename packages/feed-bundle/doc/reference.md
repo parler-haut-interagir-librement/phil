@@ -26,6 +26,7 @@
 | `…\Domain\ValueObject\FeedLinks` | value object | The addresses a written feed names; `feedId()` |
 | `…\Domain\Exception\InvalidFeed` | `InvalidArgumentException` | A part no format could write |
 | `…\Infrastructure\Http\FeedController` | controller | `/feeds/{name}.{format}` with its cache headers |
+| `…\Infrastructure\Http\PageQuery` | value object | The page of a list, read from the query string by `#[MapQueryString]` within its bounds |
 | `…\Infrastructure\Routing\RouterFeedUrls` | `FeedUrls` | The addresses through the route `phil_feed` |
 | `…\Infrastructure\Twig\FeedExtension`, `FeedRuntime` | Twig | `phil_feed_links(names, formats)` |
 | `…\Infrastructure\WebSub\AnnounceChangedFeeds` | listener | `PagePublished` and `PageRetired` to `AnnounceFeedUpdate` |

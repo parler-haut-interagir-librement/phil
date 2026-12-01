@@ -54,6 +54,7 @@ Every public type of the package, with its role.
 | `Infrastructure\Doctrine\SchemaListener` | Adds the tables to the schema the ORM generates. |
 | `Infrastructure\Doctrine\Columns` | The values of a row narrowed to what the columns hold. |
 | `Infrastructure\Http\ReviewsController` | The pages and their forms. |
+| `Infrastructure\Http\ReviewsQuery` | The order and the page of a subject's reviews, read from the query string by `#[MapQueryString]`. |
 | `Infrastructure\Http\ReviewsRequest` | The stateless CSRF check of the forms. |
 | `Infrastructure\Http\SpamGuard` | The review form held to `phil/spam-protection-bundle`. |
 | `Infrastructure\Http\RateLimitRoutes` | The rules of `phil/rate-limit-bundle` given to the forms. |

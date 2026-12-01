@@ -24,9 +24,11 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 use Twig\Environment;
 
 /**
@@ -51,18 +53,11 @@ final readonly class DirectoryController
     }
 
     /**
-     * A page of the listings of a genre, `?page=2` and after; a page past the last, or a page that is not a number from
-     * 1 to 999999999, is not found.
+     * A page of the listings of a genre, `?page=2` and after, read by `PageQuery`; a page past the last is not found.
      */
-    public function index(string $genre, Request $request): Response
+    public function index(string $genre, Request $request, #[MapQueryString(serializationContext: [AbstractNormalizer::SKIP_INVALID_ATTRIBUTES => true])] PageQuery $query): Response
     {
-        $number = $request->query->getString('page', '1');
-
-        if (1 !== preg_match('/^[1-9]\d{0,8}$/D', $number)) {
-            throw new NotFoundHttpException(\sprintf('"%s" is not a page of the genre "%s".', $number, $genre));
-        }
-
-        $page = (int) $number;
+        $page = $query->page;
         $listings = $this->directory->published($genre, $request->getLocale(), ($page - 1) * $this->pageSize, $this->pageSize + 1);
 
         if ($page > 1 && [] === $listings) {

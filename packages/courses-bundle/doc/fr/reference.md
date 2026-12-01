@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ca0c4fcec51fcf74d60ae88cb89783bccb212f29b75fb0c4560c62d8a3d3469b -->
+<!-- phil-dev source-sha256=144f8011ac8155acbdd16c1f8492ac6bde924e1b87153899948cecfcc7caa812 -->
 # Référence
 
 ## Bundle
@@ -123,7 +123,7 @@
 | `Infrastructure\Certificates\CertificatesCourseCompletions` | L'adaptateur du port `CourseCompletions` de phil/certificates-bundle, pour les cours et, après `path:`, les parcours d'apprentissage |
 | `Infrastructure\Doctrine\DbalLearningPathRepository`, `DbalEquivalenceRepository` | Les parcours d'apprentissage et les groupes de cours équivalents par DBAL |
 | `Infrastructure\Doctrine\DbalCatalogueRepository` | Les catalogues et leurs entrées par DBAL, les cours offerts lus en une requête |
-| `Infrastructure\Http\CatalogueController` | Les pages des catalogues et l'inscription depuis un catalogue |
+| `Infrastructure\Http\CatalogueController`, `CatalogueQueryString` | Les pages des catalogues et l'inscription depuis un catalogue, et la chaîne de requête d'une page de catalogue |
 | `Infrastructure\Organizations\OrganizationsLearnerUnits` | Les unités dont les catalogues atteignent un apprenant, d'après l'arbre d'unités de phil/organizations-bundle |
 | `Infrastructure\Organizations\OrganizationsTrainingUnits` | L'unité dans laquelle compte la formation d'un apprenant, d'après l'arbre d'unités de phil/organizations-bundle |
 | `Infrastructure\Reporting\CoursesTrainingSource` | Les achèvements des relevés comme `TrainingSource` de phil/reporting-bundle : leurs heures d'après leurs crédits, leurs coûts et leurs unités d'après les ports |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fe497a71d8e0068e86930d5c68385b870d1dab9f25d791956107cd23557ab55e -->
+<!-- phil-dev source-sha256=9bd9fbbd452fd554cc090913ef1cd46e8da08cf3ccb02ae5f8edc62982991855 -->
 # Référence
 
 | Type | Genre | Rôle |
@@ -27,6 +27,7 @@
 | `…\Domain\ValueObject\FeedLinks` | objet-valeur | Les adresses que nomme un flux écrit ; `feedId()` |
 | `…\Domain\Exception\InvalidFeed` | `InvalidArgumentException` | Une partie qu'aucun format ne pourrait écrire |
 | `…\Infrastructure\Http\FeedController` | contrôleur | `/feeds/{name}.{format}` avec ses en-têtes de cache |
+| `…\Infrastructure\Http\PageQuery` | objet-valeur | La page d'une liste, lue dans la chaîne de requête par `#[MapQueryString]` dans ses bornes |
 | `…\Infrastructure\Routing\RouterFeedUrls` | `FeedUrls` | Les adresses par la route `phil_feed` |
 | `…\Infrastructure\Twig\FeedExtension`, `FeedRuntime` | Twig | `phil_feed_links(names, formats)` |
 | `…\Infrastructure\WebSub\AnnounceChangedFeeds` | écouteur | `PagePublished` et `PageRetired` vers `AnnounceFeedUpdate` |

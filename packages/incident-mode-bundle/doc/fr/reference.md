@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cc5c28d6d50c1b401b364202cea5c73b4f0c6ffe97d2d6602b606ea7448a7418 -->
+<!-- phil-dev source-sha256=b4896cfa3b8ec4d68fbf73a33630a7453144c824ead7deb642b64ffc64de5358 -->
 # Référence
 
 Chaque classe du bundle, avec son rôle. Les types de la bibliothèque — `IncidentMode`, `Preset`, `Activation`,
@@ -17,6 +17,7 @@ Chaque classe du bundle, avec son rôle. Les types de la bibliothèque — `Inci
 | `Infrastructure\Http\CheckpointListener` | Vérifie l'attribut et la valeur par défaut de route ; produit le rendu d'un refus |
 | `Infrastructure\Http\SuspensionPage` | La page de refus, la page d'état, le fragment d'avis |
 | `Infrastructure\Http\IncidentAdminController` | La page d'administration et ses formulaires |
+| `Infrastructure\Http\PageQuery` | La page d'une liste, lue dans la chaîne de requête par `#[MapQueryString]` dans ses bornes |
 | `Infrastructure\Http\AdminRequest` | La vérification CSRF sans état de l'administration |
 | `Infrastructure\Form\SuspendedDuringTypeExtension` | L'option `suspended_during` de chaque formulaire |
 | `Infrastructure\Translation\IncidentWording` | Ce qui est suspendu et jusqu'à quand, dans la langue du visiteur et le fuseau horaire configuré |

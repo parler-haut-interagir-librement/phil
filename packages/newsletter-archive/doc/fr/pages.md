@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=45656026cc4507e3e8390cc9e2288cbf345b78e7e8a78c5c8fcfae0bdfc12959 -->
+<!-- phil-dev source-sha256=7bf297c16e8d4d2476f2716f4b793a464447ba190cd0cc090b658e4763502579 -->
 # Pages
 
 ## Les routes
@@ -9,9 +9,10 @@
 | `phil_newsletter_archive_issue` | `/{slug}` | Un numéro publié. |
 | `phil_newsletter_archive_link` | `/shared/{token}` | Un numéro partagé par un lien, publié ou non. |
 
-La liste lit trois paramètres de requête : `list`, la clé d'une liste ; `tag`, une étiquette ; `page`, de 1 à 1000. Un
-paramètre mal formé, une page au-delà de la dernière, un slug sans numéro publié, un jeton révoqué, mal formé ou jamais
-émis, et un jeton du numéro d'un autre site répondent tous 404.
+La liste lit trois paramètres de requête : `list`, la clé d'une liste ; `tag`, une étiquette ; `page`, de 1 à 1000, lu
+par `#[MapQueryString]` : une page qui n'est pas un nombre entier se lit comme la première, et un nombre hors de 1 à 1000
+comme le plus proche des deux. Une liste ou une étiquette mal formée, une page au-delà de la dernière, un slug sans
+numéro publié, un jeton révoqué, mal formé ou jamais émis, et un jeton du numéro d'un autre site répondent tous 404.
 
 ## Les gabarits
 

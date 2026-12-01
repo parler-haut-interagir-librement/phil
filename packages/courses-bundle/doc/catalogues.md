@@ -116,9 +116,12 @@ $page->tags;    // every tag of the catalogue, sorted
 | `language` | With a language, a group of [equivalent courses](equivalent-courses.md) is listed once: the course of that very tag, else the first of its primary language, else the first placed. Without one, every course |
 | `page` | The page, from 1 to 1 000; a page beyond the last reads as the last |
 
-`CatalogueQuery::fromQuery()` reads the query string of a page — `q`, `tag`, `price`, `sort` and `page` — and a value
-that is not one of these reads as the default, so that an address typed by hand still lists the catalogue;
-`parameters()` writes the query back, its defaults left out, for the links between pages.
+The page of a catalogue reads its query string — `q`, `tag`, `price`, `sort` and `page` — into
+`Infrastructure\Http\CatalogueQueryString` with `#[MapQueryString]` and the Serializer's `skip_invalid_attributes`:
+a value of the wrong type, or not one of these, reads as the default, and a page out of 1 to 1 000 as the nearest of
+the two, so that an address typed by hand still lists the catalogue instead of answering an error;
+`parameters()` writes the query back, its defaults left out, for the links between pages. The page needs the
+Serializer of FrameworkBundle, on whenever `symfony/serializer` is installed.
 
 Each `CatalogueItem` holds the course, its entry and where the learner stands: `enrollment`, their enrollment in it;
 `completed`, whether they completed it or an equivalent course, as `Completions` answers — so that a recertification

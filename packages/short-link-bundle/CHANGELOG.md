@@ -15,6 +15,14 @@ The next version is 0.1.1-alpha.
   `symfony/translation-contracts` 3.8).
 - The development requirements take `twig/twig` 3.31.1 or later, which fixes the advisories of its sandbox published on
   2026-11-24.
+- Requires `symfony/serializer`, `symfony/property-access` and `symfony/property-info` 8.2: the pages read their query
+  string with `#[MapQueryString]`, and need the Serializer of FrameworkBundle, on whenever `symfony/serializer` is
+  installed.
+
+### Fixed
+
+- The list of the short links reads `?page=` into `PageQuery` with `#[MapQueryString]` and `skip_invalid_attributes`: a
+  value that is not a whole number (`?page=abc`, `?page[]=2`) shows the first page instead of answering 400.
 
 ## 0.1.0-alpha - 2026-11-20
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=80862ea9fbce8d2d14a76507771021aaa668bfef5ac228ae0f282cabb62caa3a -->
+<!-- phil-dev source-sha256=f4d9904637c56693ccf2cc4b9bd3320f8616ee9ffc5929a55987551a2ef41022 -->
 # Catalogues
 
 Un catalogue liste les cours qu'un apprenant peut suivre. Un site a un catalogue public, montré à tous — visiteurs
@@ -120,9 +120,12 @@ $page->tags;    // every tag of the catalogue, sorted
 | `language` | Avec une langue, un groupe de [cours équivalents](equivalent-courses.md) est listé une fois : le cours de cette étiquette exacte, sinon le premier de sa langue principale, sinon le premier placé. Sans langue, chaque cours |
 | `page` | La page, de 1 à 1 000 ; une page au-delà de la dernière se lit comme la dernière |
 
-`CatalogueQuery::fromQuery()` lit la chaîne de requête d'une page — `q`, `tag`, `price`, `sort` et `page` — et une valeur
-qui n'en est pas une se lit comme la valeur par défaut, de sorte qu'une adresse tapée à la main liste quand même le
-catalogue ; `parameters()` écrit la requête de nouveau, ses valeurs par défaut omises, pour les liens entre les pages.
+La page d'un catalogue lit sa chaîne de requête — `q`, `tag`, `price`, `sort` et `page` — dans
+`Infrastructure\Http\CatalogueQueryString` par `#[MapQueryString]` et l'option `skip_invalid_attributes` du
+Serializer : une valeur du mauvais type, ou qui n'en est pas une, se lit comme la valeur par défaut, et une page hors de
+1 à 1 000 comme la plus proche des deux, de sorte qu'une adresse tapée à la main liste quand même le catalogue au lieu de
+répondre par une erreur ; `parameters()` écrit la requête de nouveau, ses valeurs par défaut omises, pour les liens
+entre les pages. La page a besoin du Serializer de FrameworkBundle, actif dès que `symfony/serializer` est installé.
 
 Chaque `CatalogueItem` contient le cours, son entrée et où en est l'apprenant : `enrollment`, son inscription à ce cours ;
 `completed`, s'il l'a terminé ou a terminé un cours équivalent, comme `Completions` y répond — de sorte qu'une

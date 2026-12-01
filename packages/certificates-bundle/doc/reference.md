@@ -49,6 +49,7 @@
 | `Infrastructure\Doctrine\BinaryKeysListener` | The keys of the register in `utf8mb4_bin` on MySQL and MariaDB. |
 | `Infrastructure\Routing\RoutedCertificateUrls` | The URLs from the register's routes. |
 | `Infrastructure\Http\RegisterController` | The register's pages and downloads. |
+| `Infrastructure\Http\PageQuery` | The page of a list, read from the query string by `#[MapQueryString]` within its bounds. |
 | `Infrastructure\Console\CourseCommand` | `phil:certificates:course`. |
 | `Infrastructure\Console\AwardCommand` | `phil:certificates:award`. |
 | `Infrastructure\Console\RevokeCommand` | `phil:certificates:revoke`. |

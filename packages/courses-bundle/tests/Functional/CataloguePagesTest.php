@@ -116,6 +116,19 @@ final class CataloguePagesTest extends WebTestCase
         self::assertSelectorTextContains('.phil-courses__count', '1 course');
         self::assertSelectorNotExists('.phil-courses__pages');
 
+        foreach (['abc', '-3', '', '[]=2'] as $page) {
+            $crawler = $this->client->request('GET', '/courses/catalogues/'.$catalogue->id->value.'?price=cheap&sort[]=title&q[]=x&page'.('[' === ($page[0] ?? '') ? $page : '='.$page));
+            self::assertResponseIsSuccessful('not a page, the first: '.$page);
+            self::assertSame('Page 1 of 2', $crawler->filter('.phil-courses__pages span')->text());
+            self::assertSame(['any', 'placed'], [$crawler->filter('#phil-courses-price option[selected]')->attr('value'), $crawler->filter('#phil-courses-sort option[selected]')->attr('value')]);
+        }
+
+        foreach (['99999', '99999999999999999999'] as $page) {
+            $crawler = $this->client->request('GET', '/courses/catalogues/'.$catalogue->id->value.'?page='.$page);
+            self::assertResponseIsSuccessful('a page past the last, the last: '.$page);
+            self::assertSame('Page 2 of 2', $crawler->filter('.phil-courses__pages span')->text());
+        }
+
         $this->client->request('GET', '/courses/catalogues/'.$catalogue->id->value.'?q=nothing');
         self::assertSelectorTextContains('.phil-courses__count', 'No course');
         self::assertSelectorNotExists('.phil-courses__offered');

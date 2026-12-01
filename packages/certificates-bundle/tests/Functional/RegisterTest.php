@@ -203,6 +203,18 @@ final class RegisterTest extends WebTestCase
         $this->client->request('GET', '/certificates/courses/first-aid?page=0');
         self::assertSelectorTextContains('nav', '1 / 2');
 
+        foreach (['abc', '-3', '', '[]=2'] as $page) {
+            $this->client->request('GET', '/certificates/courses/first-aid?page'.('[' === ($page[0] ?? '') ? $page : '='.$page));
+            self::assertResponseIsSuccessful('not a page, the first: '.$page);
+            self::assertSelectorTextContains('nav', '1 / 2');
+        }
+
+        foreach (['99999', '99999999999999999999'] as $page) {
+            $this->client->request('GET', '/certificates/courses/first-aid?page='.$page);
+            self::assertResponseIsSuccessful('a page past the last, the last: '.$page);
+            self::assertSelectorTextContains('nav', '2 / 2');
+        }
+
         $this->client->request('GET', '/certificates/courses/archery');
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('body', 'This course no longer awards certificates.');

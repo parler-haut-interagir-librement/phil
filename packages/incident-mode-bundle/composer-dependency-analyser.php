@@ -16,6 +16,9 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
  * Doctrine DBAL and the Symfony UX Twig components are required without a class of theirs named in the code: the
  * library's store, which the bundle registers, runs on DBAL, and the templates draw the recipes of the kit with the
  * `component` tag.
+ *
+ * `symfony/property-access` and `symfony/property-info` are never named by the code: the Serializer's `ObjectNormalizer`
+ * needs them to read the query strings `#[MapQueryString]` maps.
  */
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
@@ -30,4 +33,5 @@ return new Configuration()
         'symfony/options-resolver',
         'symfony/scheduler',
     ], [ErrorType::DEV_DEPENDENCY_IN_PROD])
-    ->ignoreErrorsOnPackages(['doctrine/dbal', 'symfony/ux-twig-component'], [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV]);
+    ->ignoreErrorsOnPackages(['doctrine/dbal', 'symfony/ux-twig-component'], [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV])
+    ->ignoreErrorsOnPackages(['symfony/property-access', 'symfony/property-info'], [ErrorType::UNUSED_DEPENDENCY]);

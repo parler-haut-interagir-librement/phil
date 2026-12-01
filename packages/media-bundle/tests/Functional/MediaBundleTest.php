@@ -102,6 +102,18 @@ final class MediaBundleTest extends KernelTestCase
         self::assertStringContainsString('photo.png', (string) $explorer->getContent());
         self::assertStringContainsString('/admin_thumbnail.webp?', (string) $explorer->getContent());
 
+        foreach (['abc', '-3', '', '[]=2'] as $page) {
+            $first = $kernel->handle(Request::create('/admin/media/?view=list&page'.('[' === ($page[0] ?? '') ? $page : '='.$page)));
+            self::assertSame(200, $first->getStatusCode(), 'not a page, the first: '.$page);
+            self::assertStringContainsString('photo.png', (string) $first->getContent());
+        }
+
+        foreach (['99999', '99999999999999999999'] as $page) {
+            $past = $kernel->handle(Request::create('/admin/media/?view=list&page='.$page));
+            self::assertSame(200, $past->getStatusCode(), 'a page past the last lists nothing: '.$page);
+            self::assertStringNotContainsString('photo.png', (string) $past->getContent());
+        }
+
         $thumbnail = [];
         preg_match('{src="(/media/[^"]+/admin_thumbnail\.webp\?[^"]+)"}', (string) $explorer->getContent(), $thumbnail);
         self::assertSame(200, $kernel->handle(Request::create(html_entity_decode($thumbnail[1] ?? '')))->getStatusCode());

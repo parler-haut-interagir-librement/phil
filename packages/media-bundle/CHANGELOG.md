@@ -14,6 +14,19 @@ The next version is 0.3.0-alpha.
   to the shared typed field mapper `phil.doctrine.typed_field_mapper`, chained after the application's, once the type is
   registered. A column that names its `type` keeps it.
 
+### Changed
+
+- Requires `symfony/serializer`, `symfony/property-access` and `symfony/property-info` 8.2: the pages read their query
+  string with `#[MapQueryString]`, and need the Serializer of FrameworkBundle, on whenever `symfony/serializer` is
+  installed.
+
+### Fixed
+
+- The explorer and the picker of the media read `?page=` into `PageQuery` with `#[MapQueryString]` and
+  `skip_invalid_attributes`: a value that is not a whole number (`?page=abc`, `?page[]=2`) shows the first page instead
+  of answering 400, a page below 1 the first, and a page above 100 000 the 100 000th, so that the offset of the query
+  stays bounded.
+
 ## 0.2.2-alpha - 2026-11-25
 
 ### Added

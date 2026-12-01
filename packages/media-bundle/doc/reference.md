@@ -41,6 +41,7 @@
 | `Infrastructure\Twig\ResponsiveImages`, `ImageCandidates` | service, value | Each file type's URL, `srcset` and size; the placeholder and its position; the preload of a priority image |
 | `Infrastructure\Console\PlaceholdersCommand` | console command | `phil:media:placeholders`: a tiny preview for the images kept without one |
 | `Infrastructure\Admin\MediaAdminController` | controller | The file explorer and its picker; `INDEX_ROUTE`, `VIEWS`, `OUTCOMES` |
+| `Infrastructure\Admin\PageQuery` | value object | The page of a list, read from the query string by `#[MapQueryString]` within its bounds |
 | `Infrastructure\Admin\ExplorerAccess` | service | Who may use the explorer, by the configured attribute, and whether a form comes from it, by its origin and the stateless CSRF token `phil_media_explorer` |
 | `Infrastructure\DependencyInjection\CsrfProtectionPass` | compiler pass | Stops the container with a message that says what to change when `framework.csrf_protection` is false |
 | `Infrastructure\Form\MediaPickerType` | form type | The field that opens the picker |

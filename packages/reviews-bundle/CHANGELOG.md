@@ -8,12 +8,19 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.1-alpha.
 
-Development only.
-
 ### Changed
 
 - The development requirements accept `phil/privacy-bundle` 0.4 and `phil/ux-kit` 0.6, the minor versions of their main
   branches and no earlier one, so that the package installs on its own beside those packages.
+- Requires `symfony/serializer`, `symfony/property-access` and `symfony/property-info` 8.2: the pages read their query
+  string with `#[MapQueryString]`, and need the Serializer of FrameworkBundle, on whenever `symfony/serializer` is
+  installed.
+
+### Fixed
+
+- The page of a subject's reviews reads `?order=` and `?page=` into `ReviewsQuery` with `#[MapQueryString]` and
+  `skip_invalid_attributes`: an order or a page of the wrong type (`?page=abc`, `?order[]=lowest`) reads as its default
+  instead of answering 400, a page below 1 as the first, and a page past the last still shows the last.
 
 ## 0.1.0-alpha - 2026-11-24
 

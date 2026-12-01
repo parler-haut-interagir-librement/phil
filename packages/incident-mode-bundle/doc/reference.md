@@ -16,6 +16,7 @@ Every class of the bundle, with its role. The types of the library — `Incident
 | `Infrastructure\Http\CheckpointListener` | Checks the attribute and the route default; renders a refusal |
 | `Infrastructure\Http\SuspensionPage` | The refusal page, the status page, the notice fragment |
 | `Infrastructure\Http\IncidentAdminController` | The administration page and its forms |
+| `Infrastructure\Http\PageQuery` | The page of a list, read from the query string by `#[MapQueryString]` within its bounds |
 | `Infrastructure\Http\AdminRequest` | The stateless CSRF check of the administration |
 | `Infrastructure\Form\SuspendedDuringTypeExtension` | The option `suspended_during` of every form |
 | `Infrastructure\Translation\IncidentWording` | What is suspended and until when, in the visitor's language and the configured time zone |

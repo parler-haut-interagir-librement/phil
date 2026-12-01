@@ -6,6 +6,19 @@ All notable changes to `phil/feed-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Changed
+
+- Requires `symfony/serializer`, `symfony/property-access` and `symfony/property-info` 8.2: the feeds read their query
+  string with `#[MapQueryString]`, and need the Serializer of FrameworkBundle, on whenever `symfony/serializer` is
+  installed.
+- A feed reads `?page=` into `PageQuery` with `#[MapQueryString]` and `skip_invalid_attributes`: `?page=1` and a value
+  that is not a whole number (`?page=abc`, `?page=0`, `?page[]=2`) serve the first page instead of answering 404, a page
+  above 1 000 reads as the 1 000th, and a page past the last still answers 404.
+
 ## 0.1.0-alpha - 2026-11-24
 
 ### Added

@@ -14,6 +14,7 @@ use Phil\MediaBundle\Domain\Model\MediaCollection;
 use Phil\MediaBundle\Domain\ValueObject\MediaId;
 use Phil\MediaBundle\Infrastructure\Admin\ExplorerAccess;
 use Phil\MediaBundle\Infrastructure\Admin\MediaAdminController;
+use Phil\MediaBundle\Infrastructure\Admin\PageQuery;
 use Phil\MediaBundle\Infrastructure\Doctrine\DoctrineMediaReferences;
 use Phil\MediaBundle\Infrastructure\Doctrine\DoctrineMediaRepository;
 use Phil\MediaBundle\Infrastructure\Image\GdImageProcessor;
@@ -40,6 +41,7 @@ use Symfony\Component\Routing\Loader\PhpFileLoader;
 use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Security\Csrf\SameOriginCsrfTokenManager;
 
+#[CoversClass(PageQuery::class)]
 #[CoversClass(MediaAdminController::class)]
 #[CoversClass(ExplorerAccess::class)]
 final class AdminTest extends TestCase
@@ -95,7 +97,7 @@ final class AdminTest extends TestCase
         $this->library->upload(Images::file('y'), 'more.txt', $events);
         $this->library->upload(Images::file('<svg xmlns="http://www.w3.org/2000/svg"/>'), 'logo.svg');
 
-        $grid = (string) $this->controller->index($this->current(Request::create('/admin/media/?collection=events')))->getContent();
+        $grid = (string) $this->controller->index($this->current(Request::create('/admin/media/?collection=events')), new PageQuery())->getContent();
         self::assertStringContainsString('<title>Media · Événements</title>', $grid);
         self::assertStringContainsString('data-phil--media-bundle--explorer-view-value="grid"', $grid);
         self::assertStringContainsString('class="phil-media-items phil-media-grid"', $grid);
@@ -109,7 +111,7 @@ final class AdminTest extends TestCase
         self::assertStringNotContainsString('role="status"', $grid);
         self::assertStringNotContainsString('role="alert"', $grid);
 
-        $list = (string) $this->controller->index($this->current(Request::create('/admin/media/?collection=events&view=list&page=2&done=moved&error=Nope')))->getContent();
+        $list = (string) $this->controller->index($this->current(Request::create('/admin/media/?collection=events&view=list&page=2&done=moved&error=Nope')), new PageQuery(2))->getContent();
         self::assertStringContainsString('class="phil-media-items phil-media-list"', $list);
         self::assertStringContainsString('rel="prev">Previous</a>', $list);
         self::assertStringNotContainsString('rel="next"', $list);
@@ -120,7 +122,7 @@ final class AdminTest extends TestCase
         self::assertStringContainsString('alt="Lanterns"', $list);
         self::assertStringContainsString('image/png · 40 × 20 · 1 KiB', $list);
 
-        $outside = (string) $this->controller->index($this->current(Request::create('/admin/media/?view=mosaic&done=exploded&page=0')))->getContent();
+        $outside = (string) $this->controller->index($this->current(Request::create('/admin/media/?view=mosaic&done=exploded&page=0')), new PageQuery(0))->getContent();
         self::assertStringContainsString('class="phil-media-items phil-media-grid"', $outside);
         self::assertStringContainsString('logo.svg', $outside);
         self::assertStringContainsString('<span class="phil-media-thumb phil-media-file" aria-hidden="true">SVG</span>', $outside);
@@ -129,14 +131,14 @@ final class AdminTest extends TestCase
         self::assertStringContainsString('aria-current="page">Outside every collection</a>', $outside);
         self::assertStringContainsString('<title>Media</title>', $outside);
 
-        $empty = (string) $this->controller->index($this->current(Request::create('/admin/media/?collection=books')))->getContent();
+        $empty = (string) $this->controller->index($this->current(Request::create('/admin/media/?collection=books')), new PageQuery())->getContent();
         self::assertStringContainsString('<p>This collection holds no file.</p>', $empty);
-        self::assertStringContainsString('<p>This collection holds no file.</p>', (string) $this->controller->index($this->current(Request::create('/admin/media/?collection=books&picker=1')))->getContent());
+        self::assertStringContainsString('<p>This collection holds no file.</p>', (string) $this->controller->index($this->current(Request::create('/admin/media/?collection=books&picker=1')), new PageQuery())->getContent());
 
-        $fromMenu = (string) $this->controller->index($this->current(Request::create('/admin?routeName=phil_media_admin&routeParams[collection]=events')))->getContent();
+        $fromMenu = (string) $this->controller->index($this->current(Request::create('/admin?routeName=phil_media_admin&routeParams[collection]=events')), new PageQuery())->getContent();
         self::assertStringContainsString('<title>Media · Événements</title>', $fromMenu);
-        self::assertStringContainsString('<title>Media · Événements</title>', (string) $this->controller->index($this->current(Request::create('/admin/media/?collection=events&routeParams[collection]=books')))->getContent());
-        self::assertStringContainsString('<title>Media</title>', (string) $this->controller->index($this->current(Request::create('/admin?routeName=phil_media_admin&routeParams[collection][]=events')))->getContent());
+        self::assertStringContainsString('<title>Media · Événements</title>', (string) $this->controller->index($this->current(Request::create('/admin/media/?collection=events&routeParams[collection]=books')), new PageQuery())->getContent());
+        self::assertStringContainsString('<title>Media</title>', (string) $this->controller->index($this->current(Request::create('/admin?routeName=phil_media_admin&routeParams[collection][]=events')), new PageQuery())->getContent());
     }
 
     public function testThePickerIsTheListingWithoutTheLayout(): void
@@ -144,7 +146,7 @@ final class AdminTest extends TestCase
         $image = $this->library->upload(Images::file(Images::png(40, 20)), 'fête.png');
         $pdf = $this->library->upload(Images::file('%PDF-1.4'), 'rapport.pdf');
 
-        $picker = (string) $this->controller->index($this->current(Request::create('/admin/media/?picker=1')))->getContent();
+        $picker = (string) $this->controller->index($this->current(Request::create('/admin/media/?picker=1')), new PageQuery())->getContent();
         self::assertStringNotContainsString('<html', $picker);
         self::assertStringContainsString('data-media-id="'.$image->id.'" data-media-label="fête.png" data-media-preview="/media/'.$image->id.'/1/admin_thumbnail.webp?signature=', $picker);
         self::assertStringContainsString('data-media-id="'.$pdf->id.'" data-media-label="rapport.pdf">', $picker);
@@ -314,7 +316,7 @@ final class AdminTest extends TestCase
         $events = MediaCollection::create('events', 'Événements');
         $this->repository->save($events);
         $media = $this->library->upload(Images::file('x'), 'a.txt', $events);
-        $this->controller->index($this->current(Request::create('/admin/media/?collection=events')));
+        $this->controller->index($this->current(Request::create('/admin/media/?collection=events')), new PageQuery());
         $this->controller->rename($this->post('/', ['filename' => 'b.txt']), $media->id);
         self::assertSame([['ROLE_ADMIN', $events], ['ROLE_ADMIN', $media]], $this->grants->asked, 'the collection listed, the medium changed');
 
@@ -322,8 +324,8 @@ final class AdminTest extends TestCase
         $this->grants->asked = [];
 
         foreach ([
-            'index' => fn (): Response => $this->controller->index($this->current(Request::create('/admin/media/?collection=events'))),
-            'picker' => fn (): Response => $this->controller->index($this->current(Request::create('/admin/media/?picker=1'))),
+            'index' => fn (): Response => $this->controller->index($this->current(Request::create('/admin/media/?collection=events')), new PageQuery()),
+            'picker' => fn (): Response => $this->controller->index($this->current(Request::create('/admin/media/?picker=1')), new PageQuery()),
             'upload' => fn (): Response => $this->controller->upload($this->post('/', ['collection' => 'events'], ['files' => [$this->file('c.txt', 'c')]])),
             'createCollection' => fn (): Response => $this->controller->createCollection($this->post('/', ['key' => 'books', 'name' => 'Books'])),
             'rename' => fn (): Response => $this->controller->rename($this->post('/', ['filename' => 'c.txt']), $media->id),
@@ -362,7 +364,7 @@ final class AdminTest extends TestCase
     public function testTheFormsCarryTheFieldOfTheToken(): void
     {
         $this->library->upload(Images::file('x'), 'a.txt');
-        $html = (string) $this->controller->index($this->current(Request::create('/admin/media/')))->getContent();
+        $html = (string) $this->controller->index($this->current(Request::create('/admin/media/')), new PageQuery())->getContent();
 
         self::assertSame(5, substr_count($html, '<input type="hidden" name="_csrf_token" value="csrf-token">'), 'the collection, upload, rename, move and delete forms');
     }

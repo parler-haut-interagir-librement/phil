@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=efea407fdf9d170158d78ab528f1f2d811f92b9fe5513e3355039b394646d1dd -->
+<!-- phil-dev source-sha256=0310cd650f785f5d81cd1684dbc9715f11fe31ae1a7361a6561a3206b815642a -->
 # Référence
 
 Chaque classe et chaque service du bundle, avec son rôle.
@@ -32,6 +32,7 @@ Chaque classe et chaque service du bundle, avec son rôle.
 | `Infrastructure\Doctrine\*` | Les magasins DBAL, `ModerationTables`, `ModerationSchemaListener`, `Rows` |
 | `Infrastructure\Security\TokenCurrentMember`, `TokenCurrentModerator` | Le membre et le modérateur du jeton de sécurité |
 | `Infrastructure\Http\AdminController`, `ReportController`, `JournalController`, `StatementController` | Les pages |
+| `Infrastructure\Http\PageQuery` | La page d'une liste, lue dans la chaîne de requête par `#[MapQueryString]` dans ses bornes |
 | `Infrastructure\EasyAdmin\ModerationAdmin` | Les éléments de menu et les routes dans EasyAdmin |
 | `Infrastructure\IncidentMode\IncidentProposal` | Le mode d'incident de `phil/incident-mode-bundle` dans la file : `isOffered()` au rôle de son administration, `isProposed()` quand les signalements affluent et qu'aucun incident n'est en vigueur ; `ROUTE` |
 | `Infrastructure\Notifications\StatementNotifier`, `StatementSubjects` | La notification d'un exposé, et ce que son sujet désigne, avec `phil/notifications-bundle` |

@@ -23,8 +23,10 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 use Twig\Environment;
 
 /**
@@ -72,9 +74,14 @@ final readonly class ReviewsController
     ) {
     }
 
-    public function page(Request $request, string $type, string $id): Response
-    {
-        return $this->render($request, $this->subject($type, $id));
+    public function page(
+        Request $request,
+        string $type,
+        string $id,
+        #[MapQueryString(serializationContext: [AbstractNormalizer::SKIP_INVALID_ATTRIBUTES => true])]
+        ReviewsQuery $query,
+    ): Response {
+        return $this->render($request, $this->subject($type, $id), query: $query);
     }
 
     public function write(Request $request, string $type, string $id): Response
@@ -248,13 +255,16 @@ final readonly class ReviewsController
         );
     }
 
-    private function render(Request $request, SubjectRef $subject, ?string $error = null, int $status = Response::HTTP_OK): Response
+    /**
+     * The page of the subject's reviews; a form refused shows them in the default order, from the first page.
+     */
+    private function render(Request $request, SubjectRef $subject, ?string $error = null, int $status = Response::HTTP_OK, ReviewsQuery $query = new ReviewsQuery()): Response
     {
         $type = $this->types->get($subject->type);
-        $order = ReviewOrder::tryFrom($request->query->getString('order')) ?? ReviewOrder::Helpful;
+        $order = $query->order;
         $count = $this->reviews->count($subject);
         $pages = max(1, (int) ceil($count / $this->pageSize));
-        $page = min($pages, max(1, $request->query->getInt('page', 1)));
+        $page = min($pages, $query->page);
         $reviews = $this->reviews->of($subject, $order, $this->pageSize, ($page - 1) * $this->pageSize);
         $member = $this->current->member();
         $votes = [];

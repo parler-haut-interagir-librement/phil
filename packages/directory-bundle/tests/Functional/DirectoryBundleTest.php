@@ -254,12 +254,17 @@ final class DirectoryBundleTest extends WebTestCase
         self::assertSame(['/balados'], $this->client->getCrawler()->filter('nav.phil-directory-pages a[rel="prev"]')->each(static fn (Crawler $link): string => (string) $link->attr('href')));
         self::assertSelectorNotExists('nav.phil-directory-pages a[rel="next"]');
 
-        $this->client->request('GET', '/balados?page=3');
-        self::assertResponseStatusCodeSame(404);
-        $this->client->request('GET', '/balados?page=nope');
-        self::assertResponseStatusCodeSame(404);
-        $this->client->request('GET', '/balados?page=0');
-        self::assertResponseStatusCodeSame(404);
+        foreach (['3', '99999', '99999999999999999999'] as $page) {
+            $this->client->request('GET', '/balados?page='.$page);
+            self::assertResponseStatusCodeSame(404, 'a page past the last: '.$page);
+        }
+
+        foreach (['nope', '0', '-3', '', '%5B%5D=2'] as $page) {
+            $this->client->request('GET', '/balados?page='.$page);
+            self::assertResponseIsSuccessful('not a page, the first: '.$page);
+            self::assertSame(['Abeille', 'Bourdon'], $this->client->getCrawler()->filter('ul.phil-directory li a')->each(static fn (Crawler $link): string => $link->text()));
+        }
+
         $this->client->request('GET', '/terrains');
         self::assertSelectorTextContains('ul.phil-directory', 'Aucune fiche');
 

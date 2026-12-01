@@ -40,6 +40,7 @@ Every type of the bundle, with its role.
 | `Infrastructure\Console\ForgetHistoryCommand` | `phil:library:forget-history` |
 | `Infrastructure\Form\SearchType`, `LendType`, `ReturnType`, `TitleType`, `CopyType`, `TitleData` | The forms of the pages |
 | `Infrastructure\Http\CatalogueController`, `DeskController`, `AdminController`, `MemberLoansController`, `Pages` | The pages |
+| `Infrastructure\Http\PageQuery` | The page of a list, read from the query string by `#[MapQueryString]` within its bounds |
 | `Infrastructure\Twig\LibraryExtension`, `KitComponents` | `phil_library_kit()` and `phil_library_timezone()` |
 | `Infrastructure\DependencyInjection\LibraryPass`, `KitSubdirectoryPass` | What depends on the application, and the kit's subdirectory |
 | `Infrastructure\EasyAdmin\LibraryAdmin` | The links of an EasyAdmin back office |

@@ -8,9 +8,10 @@
 | `phil_newsletter_archive_issue` | `/{slug}` | A published issue. |
 | `phil_newsletter_archive_link` | `/shared/{token}` | An issue shared by a link, published or not. |
 
-The list reads three query parameters: `list`, the key of a list; `tag`, a tag; `page`, from 1 to 1000. A parameter
-out of shape, a page past the last one, a slug of no published issue, a token revoked, malformed or never issued, and
-a token of another site's issue all answer 404.
+The list reads three query parameters: `list`, the key of a list; `tag`, a tag; `page`, from 1 to 1000, read by
+`#[MapQueryString]`: a page that is not a whole number reads as the first, and a number out of 1 to 1000 as the nearest
+of the two. A list or a tag out of shape, a page past the last one, a slug of no published issue, a token revoked,
+malformed or never issued, and a token of another site's issue all answer 404.
 
 ## The templates
 

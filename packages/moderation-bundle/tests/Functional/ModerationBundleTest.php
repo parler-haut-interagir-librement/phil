@@ -206,6 +206,46 @@ final class ModerationBundleTest extends WebTestCase
         self::assertStringNotContainsString('author', $journal);
 
         $this->assertTheAuthorReadsTheirStatement();
+        $this->assertTheListsReadTheirPageAsAWholeNumberWithinBounds();
+    }
+
+    public function testTheQueueReadsItsPageAsAWholeNumberWithinBounds(): void
+    {
+        $this->report('m-1', 'spam');
+
+        foreach (['abc', '-3', '', '[]=2'] as $page) {
+            $this->client->request('GET', '/admin/moderation/?page'.('[' === ($page[0] ?? '') ? $page : '='.$page), server: $this->as('mod-1'));
+            self::assertResponseIsSuccessful('not a page, the first: '.$page);
+            self::assertStringContainsString('Cheap watches', (string) $this->client->getResponse()->getContent());
+        }
+
+        foreach (['99999', '99999999999999999999'] as $page) {
+            $this->client->request('GET', '/admin/moderation/?page='.$page, server: $this->as('mod-1'));
+            self::assertResponseIsSuccessful('a page past the last lists nothing: '.$page);
+            self::assertStringNotContainsString('Cheap watches', (string) $this->client->getResponse()->getContent());
+        }
+    }
+
+    private function assertTheListsReadTheirPageAsAWholeNumberWithinBounds(): void
+    {
+        foreach (['abc', '-3', '', '[]=2'] as $page) {
+            $query = '?page'.('[' === ($page[0] ?? '') ? $page : '='.$page);
+            $this->client->request('GET', '/moderation/journal/'.$query);
+            self::assertResponseIsSuccessful('not a page of the journal, the first: '.$page);
+            self::assertStringContainsString('Advertising', (string) $this->client->getResponse()->getContent());
+            $list = $this->client->request('GET', '/moderation/statements/'.$query, server: $this->as('author'));
+            self::assertResponseIsSuccessful('not a page of the statements, the first: '.$page);
+            self::assertCount(1, $list->filter('a[href^="/moderation/statements/"]'));
+        }
+
+        foreach (['99999', '99999999999999999999'] as $page) {
+            $this->client->request('GET', '/moderation/journal/?page='.$page);
+            self::assertResponseIsSuccessful('a page of the journal past the last lists nothing: '.$page);
+            self::assertStringNotContainsString('Advertising', (string) $this->client->getResponse()->getContent());
+            $list = $this->client->request('GET', '/moderation/statements/?page='.$page, server: $this->as('author'));
+            self::assertResponseIsSuccessful('a page of the statements past the last lists nothing: '.$page);
+            self::assertCount(0, $list->filter('a[href^="/moderation/statements/"]'));
+        }
     }
 
     private function assertTheAuthorReadsTheirStatement(): void

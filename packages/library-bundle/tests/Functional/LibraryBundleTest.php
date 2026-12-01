@@ -120,8 +120,12 @@ final class LibraryBundleTest extends WebTestCase
         self::assertSame(['100% Orange'], $this->client->request('GET', '/library/?q=100%25')->filter('td a')->each(static fn (Crawler $link): string => $link->text()), 'a percent sign is literal');
         self::assertSame('No title found.', $this->client->request('GET', '/library/?q=_')->filter('main p')->first()->text(), 'an underscore is literal');
         self::assertSame(['100% Orange', 'Azul'], $this->client->request('GET', '/library/?page=nope')->filter('td a')->each(static fn (Crawler $link): string => $link->text()));
-        self::assertSame(['100% Orange', 'Azul'], $this->client->request('GET', '/library/?page=1001')->filter('td a')->each(static fn (Crawler $link): string => $link->text()), 'past the last page read, the first');
-        self::assertSame(['100% Orange', 'Azul'], $this->client->request('GET', '/library/?page=02')->filter('td a')->each(static fn (Crawler $link): string => $link->text()));
+        self::assertSame(['100% Orange', 'Azul'], $this->client->request('GET', '/library/?page=-3')->filter('td a')->each(static fn (Crawler $link): string => $link->text()));
+        self::assertSame(['100% Orange', 'Azul'], $this->client->request('GET', '/library/?page[]=2')->filter('td a')->each(static fn (Crawler $link): string => $link->text()));
+        self::assertSame([], $this->client->request('GET', '/library/?page=1001')->filter('td a')->each(static fn (Crawler $link): string => $link->text()), 'past the bound, the last page read');
+        self::assertSame([], $this->client->request('GET', '/library/?page=99999')->filter('td a')->each(static fn (Crawler $link): string => $link->text()));
+        self::assertResponseIsSuccessful();
+        self::assertSame(['Catan', 'Patchwork'], $this->client->request('GET', '/library/?page=02')->filter('td a')->each(static fn (Crawler $link): string => $link->text()));
         self::assertSame([], $this->client->request('GET', '/library/?page=1000')->filter('td a')->each(static fn (Crawler $link): string => $link->text()));
         self::assertSame([], $this->client->request('GET', '/library/?page=999')->filter('td a')->each(static fn (Crawler $link): string => $link->text()));
 

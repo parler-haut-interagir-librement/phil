@@ -20,7 +20,9 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 
 /**
  * The public pages of the catalogue: the search, a list filtered by a form sent by GET, paged by links, without
@@ -43,7 +45,7 @@ final readonly class CatalogueController
     ) {
     }
 
-    public function search(Request $request): Response
+    public function search(Request $request, #[MapQueryString(serializationContext: [AbstractNormalizer::SKIP_INVALID_ATTRIBUTES => true])] PageQuery $query): Response
     {
         $form = $this->forms->create(SearchType::class);
         $form->handleRequest($request);
@@ -60,7 +62,7 @@ final readonly class CatalogueController
             $status = $form->isValid() ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY;
         }
 
-        $result = $this->search->search($criteria, $this->page($request->query->all()['page'] ?? null), $this->perPage);
+        $result = $this->search->search($criteria, $query->page, $this->perPage);
 
         return $this->pages->render('catalogue', [
             'form' => $form->createView(),
@@ -117,11 +119,6 @@ final readonly class CatalogueController
     /**
      * The page asked for, 1 to 1000; the first one for anything else.
      */
-    private function page(mixed $value): int
-    {
-        return \is_string($value) && 1 === preg_match('/^[1-9]\d{0,2}$|^1000$/D', $value) ? (int) $value : 1;
-    }
-
     private function string(mixed $value): ?string
     {
         return \is_string($value) ? $value : null;

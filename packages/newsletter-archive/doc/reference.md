@@ -25,6 +25,7 @@ Every public type of the package, with its role.
 | `Infrastructure\Dbal\ArchiveSchema` | The archive's tables, added to a schema that lacks them. |
 | `Infrastructure\Dbal\ArchiveSchemaListener` | Adds the tables to the schema the ORM generates. |
 | `Infrastructure\Http\ArchiveController` | The list, the issue and the shared page. |
+| `Infrastructure\Http\PageQuery` | The page of a list, read from the query string by `#[MapQueryString]` within its bounds. |
 | `Infrastructure\Routing\RouterIssueUrls` | `IssueUrls` from the router, and the names of the routes. |
 | `Infrastructure\Console\ArchiveCommand` | `phil:newsletter-archive`: publish, unpublish, share, revoke, retag. |
 | `Infrastructure\DependencyInjection\ArchiveServices` | Registers the services from the configuration. |

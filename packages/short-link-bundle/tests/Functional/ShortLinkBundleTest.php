@@ -213,6 +213,18 @@ final class ShortLinkBundleTest extends WebTestCase
         $this->client->request('GET', '/admin/short-links/?page=2', server: $this->admin());
         self::assertStringContainsString('code1<', (string) $this->client->getResponse()->getContent());
 
+        foreach (['abc', '-3', '', '[]=2'] as $page) {
+            $this->client->request('GET', '/admin/short-links/?page'.('[' === ($page[0] ?? '') ? $page : '='.$page), server: $this->admin());
+            self::assertResponseIsSuccessful('not a page, the first: '.$page);
+            self::assertStringContainsString('Page 1 of 2', (string) $this->client->getResponse()->getContent());
+        }
+
+        foreach (['99999', '99999999999999999999'] as $page) {
+            $this->client->request('GET', '/admin/short-links/?page='.$page, server: $this->admin());
+            self::assertResponseIsSuccessful('a page past the last lists nothing: '.$page);
+            self::assertStringNotContainsString('code1<', (string) $this->client->getResponse()->getContent());
+        }
+
         $this->client->request('GET', '/admin/short-links/?q=code51', server: $this->admin());
         $html = (string) $this->client->getResponse()->getContent();
         self::assertStringContainsString('code51', $html);

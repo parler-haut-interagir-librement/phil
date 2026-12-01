@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9d93c8d12108863ed74737aa6be3ea2245329c51e988e52ffe5116ad5669c196 -->
+<!-- phil-dev source-sha256=c6575e90e4118b391b0d051eb3c1c67dae0ab0793c50355d53fabdd341ad802d -->
 # Référence
 
 ## Bundle
@@ -50,6 +50,7 @@
 | `Infrastructure\Twig\KitComponents` | Les noms des recettes du kit |
 | `Infrastructure\Http\RequesterController` | Les pages des demandeurs |
 | `Infrastructure\Http\AgentController` | Le bureau des agents, aussi greffé sur EasyAdmin |
+| `Infrastructure\Http\PageQuery` | La page d'une liste, lue dans la chaîne de requête par `#[MapQueryString]` dans ses bornes |
 | `Infrastructure\Http\HelpdeskRequest` | La vérification CSRF sans état des formulaires |
 | `Infrastructure\EasyAdmin\HelpdeskAdmin` | Le lien du menu d'un tableau de bord, et les routes et la mise en page dans une interface d'administration |
 | `Infrastructure\Notifications\NotifyAssignee` | Avertit un agent d'une demande qui lui est assignée |

@@ -6,6 +6,19 @@ All notable changes to `phil/newsletter-archive` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Changed
+
+- Requires `symfony/serializer`, `symfony/property-access` and `symfony/property-info` 8.2: the pages read their query
+  string with `#[MapQueryString]`, and need the Serializer of FrameworkBundle, on whenever `symfony/serializer` is
+  installed.
+- The archive reads `?page=` into `PageQuery` with `#[MapQueryString]` and `skip_invalid_attributes`: a value that is
+  not a whole number (`?page=abc`, `?page=0`, `?page=-3`) shows the first page, whose canonical address is the archive's
+  own, instead of answering 404; a page above 1 000 reads as the 1 000th, and a page past the last still answers 404.
+
 ## 0.1.0-alpha - 2026-11-24
 
 ### Added

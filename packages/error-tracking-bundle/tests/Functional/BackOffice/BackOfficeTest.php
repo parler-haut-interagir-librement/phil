@@ -91,6 +91,27 @@ final class BackOfficeTest extends WebTestCase
         self::assertSame(GroupStatus::Resolved, $reader->groups(null, 1)[0]->status);
     }
 
+    public function testTheListReadsItsPageAsAWholeNumberWithinBounds(): void
+    {
+        $tracker = self::getContainer()->get(ErrorTracker::class);
+        self::assertInstanceOf(ErrorTracker::class, $tracker);
+        $fingerprint = $tracker->captureThrowable(new RuntimeException('The export failed'))?->fingerprint;
+        self::assertIsString($fingerprint);
+        $this->client->loginUser($this->account('operator'));
+
+        foreach (['abc', '-3', '', '[]=2'] as $page) {
+            $list = $this->client->request('GET', '/admin/errors?page'.('[' === ($page[0] ?? '') ? $page : '='.$page));
+            self::assertResponseIsSuccessful('not a page, the first: '.$page);
+            self::assertCount(1, $list->filter('a[href="/admin/errors/'.$fingerprint.'"]'));
+        }
+
+        foreach (['99999', '99999999999999999999'] as $page) {
+            $list = $this->client->request('GET', '/admin/errors?page='.$page);
+            self::assertResponseIsSuccessful('a page past the last lists nothing: '.$page);
+            self::assertCount(0, $list->filter('a[href="/admin/errors/'.$fingerprint.'"]'));
+        }
+    }
+
     public function testAMemberIsDenied(): void
     {
         $this->client->loginUser($this->account('member'));

@@ -26,6 +26,7 @@
 | `Infrastructure\Security\ListingVoter` | *voter* | `phil_directory.edit`, `.editors`, `.publish` |
 | `Infrastructure\Form\ListingType`, `EditorsType` | types de formulaire | Une fiche ; ses rédacteurs et qui la trouve |
 | `Infrastructure\Http\DirectoryController` | contrôleur | Les sept pages |
+| `Infrastructure\Http\PageQuery` | objet-valeur | La page d'une liste, lue dans la chaîne de requête par `#[MapQueryString]` dans ses bornes |
 | `Infrastructure\Routing\DirectoryRoutes` | chargeur de routes | `phil_directory` |
 | `Infrastructure\Sitemap\DirectoryUrlProvider` | fournisseur d'URL | Une section du plan du site par genre |
 | `Infrastructure\DependencyInjection\DirectoryServices` | `final class` | Enregistre les services |

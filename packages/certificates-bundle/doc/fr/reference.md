@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3a005f3f068d089464aad0880c29abc91407952986d07c2ff598913479d49049 -->
+<!-- phil-dev source-sha256=db77601e10d0cf0809a5edcdbc5f814ccd25bc11059832e878b8ce4fa9c98553 -->
 # Référence
 
 ## Domain
@@ -50,6 +50,7 @@
 | `Infrastructure\Doctrine\BinaryKeysListener` | Les clés du registre en `utf8mb4_bin` sur MySQL et MariaDB. |
 | `Infrastructure\Routing\RoutedCertificateUrls` | Les URL tirées des routes du registre. |
 | `Infrastructure\Http\RegisterController` | Les pages et les téléchargements du registre. |
+| `Infrastructure\Http\PageQuery` | La page d'une liste, lue dans la chaîne de requête par `#[MapQueryString]` dans ses bornes. |
 | `Infrastructure\Console\CourseCommand` | `phil:certificates:course`. |
 | `Infrastructure\Console\AwardCommand` | `phil:certificates:award`. |
 | `Infrastructure\Console\RevokeCommand` | `phil:certificates:revoke`. |
