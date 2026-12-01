@@ -144,9 +144,10 @@ final class PublicationWorkflowTest extends TestCase
      *
      * @param array{guards: int, announces: int} $expected
      */
+    #[TestWith([null, ['guards' => 1, 'announces' => 0]])]
     #[TestWith([false, ['guards' => 1, 'announces' => 0]])]
     #[TestWith([true, ['guards' => 2, 'announces' => 1]])]
-    public function testTheAnnounceEventIsOffUnlessAsked(bool $announce, array $expected): void
+    public function testTheAnnounceEventIsOffUnlessAsked(?bool $announce, array $expected): void
     {
         $dispatcher = new EventDispatcher();
         $counts = ['guards' => 0, 'announces' => 0];
@@ -157,7 +158,7 @@ final class PublicationWorkflowTest extends TestCase
             ++$counts['announces'];
         });
 
-        PublicationWorkflow::create(new PublicationMarkingStore($this->manager), $dispatcher, $announce)->apply(Publication::of($this->news, 'fr'), 'publish');
+        (null === $announce ? PublicationWorkflow::create(new PublicationMarkingStore($this->manager), $dispatcher) : PublicationWorkflow::create(new PublicationMarkingStore($this->manager), $dispatcher, $announce))->apply(Publication::of($this->news, 'fr'), 'publish');
 
         self::assertSame(['published', 1], $this->place('fr'));
         self::assertSame($expected, $counts);

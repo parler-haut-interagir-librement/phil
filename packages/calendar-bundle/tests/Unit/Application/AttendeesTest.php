@@ -237,21 +237,25 @@ final class AttendeesTest extends TestCase
      * `workflow.announce` asks every guard of the transitions enabled after a transition, with no one listening: it is
      * off unless asked. Refusing a proposal asks the guard of `refuse`; announced, that of `approve` too.
      *
-     * @param array{guards: int, announces: int} $expected
+     * @param array{guards: int, announces: int, completed: int} $expected
      */
-    #[TestWith([false, ['guards' => 1, 'announces' => 0]])]
-    #[TestWith([true, ['guards' => 2, 'announces' => 1]])]
-    public function testTheAnnounceEventIsOffUnlessAsked(bool $announce, array $expected): void
+    #[TestWith([null, ['guards' => 1, 'announces' => 0, 'completed' => 1]])]
+    #[TestWith([false, ['guards' => 1, 'announces' => 0, 'completed' => 1]])]
+    #[TestWith([true, ['guards' => 2, 'announces' => 1, 'completed' => 1]])]
+    public function testTheAnnounceEventIsOffUnlessAsked(?bool $announce, array $expected): void
     {
         $dispatcher = new EventDispatcher();
-        $counts = ['guards' => 0, 'announces' => 0];
+        $counts = ['guards' => 0, 'announces' => 0, 'completed' => 0];
+        $dispatcher->addListener('workflow.phil_calendar_proposal.completed', static function () use (&$counts): void {
+            ++$counts['completed'];
+        });
         $dispatcher->addListener('workflow.phil_calendar_proposal.guard', static function () use (&$counts): void {
             ++$counts['guards'];
         });
         $dispatcher->addListener('workflow.phil_calendar_proposal.announce', static function () use (&$counts): void {
             ++$counts['announces'];
         });
-        $proposals = new Proposals($this->calendar, $this->events, $dispatcher, $announce);
+        $proposals = null === $announce ? new Proposals($this->calendar, $this->events, $dispatcher) : new Proposals($this->calendar, $this->events, $dispatcher, $announce);
         $proposal = $proposals->propose($this->draft('Murder'), Member::of('member', 'ana'));
 
         $proposals->refuse($proposal);

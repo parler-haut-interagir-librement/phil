@@ -295,13 +295,16 @@ final class HelpdeskTest extends TestCase
      *
      * @param array{guards: int, announces: int} $expected
      */
+    #[TestWith([null, ['guards' => 1, 'announces' => 0]])]
     #[TestWith([false, ['guards' => 1, 'announces' => 0]])]
     #[TestWith([true, ['guards' => 4, 'announces' => 1]])]
-    public function testTheAnnounceEventIsOffUnlessAsked(bool $announce, array $expected): void
+    public function testTheAnnounceEventIsOffUnlessAsked(?bool $announce, array $expected): void
     {
         $desk = new Desk();
         $id = $desk->open();
-        $helpdesk = new Helpdesk($desk->tickets, $desk->conversations, $desk->queues, $desk->access, $desk->clock, new NoCannedReplies(), $desk->dispatcher, $announce);
+        $helpdesk = null === $announce
+            ? new Helpdesk($desk->tickets, $desk->conversations, $desk->queues, $desk->access, $desk->clock, new NoCannedReplies(), $desk->dispatcher)
+            : new Helpdesk($desk->tickets, $desk->conversations, $desk->queues, $desk->access, $desk->clock, new NoCannedReplies(), $desk->dispatcher, $announce);
         $counts = ['guards' => 0, 'announces' => 0];
         $desk->dispatcher->addListener('workflow.phil_helpdesk_ticket.guard', static function () use (&$counts): void {
             ++$counts['guards'];

@@ -320,9 +320,10 @@ final class AccountDeletionsTest extends TestCase
      *
      * @param array{guards: int, announces: int} $expected
      */
+    #[TestWith([null, ['guards' => 1, 'announces' => 0]])]
     #[TestWith([false, ['guards' => 1, 'announces' => 0]])]
     #[TestWith([true, ['guards' => 2, 'announces' => 1]])]
-    public function testTheAnnounceEventIsOffUnlessAsked(bool $announce, array $expected): void
+    public function testTheAnnounceEventIsOffUnlessAsked(?bool $announce, array $expected): void
     {
         $dispatcher = new EventDispatcher();
         $counts = ['guards' => 0, 'announces' => 0];
@@ -334,7 +335,7 @@ final class AccountDeletionsTest extends TestCase
         });
         $deletion = new AccountDeletion(str_repeat('a', 32), $this->subject, DeletionPlace::Requested, $this->clock->now(), $this->clock->now());
 
-        DeletionWorkflow::create($dispatcher, $announce)->apply($deletion, DeletionWorkflow::EXPORT);
+        (null === $announce ? DeletionWorkflow::create($dispatcher) : DeletionWorkflow::create($dispatcher, $announce))->apply($deletion, DeletionWorkflow::EXPORT);
 
         self::assertSame(DeletionPlace::Exported, $deletion->getPlace());
         self::assertSame($expected, $counts);

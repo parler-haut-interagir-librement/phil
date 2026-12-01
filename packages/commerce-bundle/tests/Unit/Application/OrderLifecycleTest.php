@@ -108,9 +108,10 @@ final class OrderLifecycleTest extends TestCase
      *
      * @param array{guards: int, announces: int} $expected
      */
+    #[TestWith([null, ['guards' => 1, 'announces' => 0]])]
     #[TestWith([false, ['guards' => 1, 'announces' => 0]])]
     #[TestWith([true, ['guards' => 4, 'announces' => 1]])]
-    public function testTheAnnounceEventIsOffUnlessAsked(bool $announce, array $expected): void
+    public function testTheAnnounceEventIsOffUnlessAsked(?bool $announce, array $expected): void
     {
         $counts = ['guards' => 0, 'announces' => 0];
         $this->dispatcher->addListener('workflow.phil_commerce_order.guard', static function () use (&$counts): void {
@@ -121,7 +122,7 @@ final class OrderLifecycleTest extends TestCase
         });
         $order = $this->orderIn(OrderState::Cart);
 
-        OrderWorkflow::create(new OrderMarkingStore(), $this->dispatcher, $announce)->apply($order, OrderWorkflow::QUOTE, ['at' => new DateTimeImmutable('2026-11-11T10:00:00Z')]);
+        (null === $announce ? OrderWorkflow::create(new OrderMarkingStore(), $this->dispatcher) : OrderWorkflow::create(new OrderMarkingStore(), $this->dispatcher, $announce))->apply($order, OrderWorkflow::QUOTE, ['at' => new DateTimeImmutable('2026-11-11T10:00:00Z')]);
 
         self::assertSame(OrderState::Quoted, $order->state());
         self::assertSame($expected, $counts);

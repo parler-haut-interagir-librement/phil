@@ -120,7 +120,7 @@ final class ContentWorkflowTest extends TestCase
      * @param array{guards: int, announces: int} $expected
      */
     #[DataProvider('announcements')]
-    public function testTheAnnounceEventIsOffUnlessAsked(bool $announce, array $expected): void
+    public function testTheAnnounceEventIsOffUnlessAsked(?bool $announce, array $expected): void
     {
         $dispatcher = new EventDispatcher();
         $counts = ['guards' => 0, 'announces' => 0];
@@ -132,17 +132,18 @@ final class ContentWorkflowTest extends TestCase
         });
         $row = $this->row('published');
 
-        ContentWorkflow::create($dispatcher, $announce)->apply($row, ContentWorkflow::CREATE_DRAFT);
+        (null === $announce ? ContentWorkflow::create($dispatcher) : ContentWorkflow::create($dispatcher, $announce))->apply($row, ContentWorkflow::CREATE_DRAFT);
 
         self::assertSame('draft', $row->getWorkflowPlace());
         self::assertSame($expected, $counts);
     }
 
     /**
-     * @return iterable<string, array{bool, array{guards: int, announces: int}}>
+     * @return iterable<string, array{bool|null, array{guards: int, announces: int}}>
      */
     public static function announcements(): iterable
     {
+        yield 'default' => [null, ['guards' => 2, 'announces' => 0]];
         yield 'off' => [false, ['guards' => 2, 'announces' => 0]];
         yield 'on' => [true, ['guards' => 5, 'announces' => 1]];
     }
