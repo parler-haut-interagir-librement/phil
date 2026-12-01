@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2ddc0147e3279cae26f0175b98325b49dc32ffb96f1a6a5025f5a0818dd67667 -->
+<!-- phil-dev source-sha256=67cc6d298714786216d37e84da831566cd1bce966aba40d6aa8cf5c1a43ccb04 -->
 # phil/tenancy-database-bundle
 
 **Une base de données pour chaque locataire, ou la base partagée, choisie à chaque requête sur une seule connexion Doctrine.**
@@ -29,7 +29,7 @@ MariaDB et PostgreSQL.
 |---|---|
 | `TenantDatabaseRouter`, `TenantDatabaseMiddleware`, `TenantDatabaseDriver` | Implémenté et testé sur MySQL et PostgreSQL |
 | `TenantConnectionSwitch` | Implémenté et testé sur MySQL et PostgreSQL ; une activation de locataire, réinitialisée avec le noyau |
-| `RollBackOpenTransactions` | Implémenté et testé sur MySQL et PostgreSQL ; à `kernel.terminate`, à `console.terminate` et à la fin de chaque message de Messenger |
+| `RollBackOpenTransactions`, `RollBackOpenTransactionsMiddleware` | Implémentés et testés sur MySQL, PostgreSQL et SQLite ; à `kernel.terminate`, à `console.terminate` et à la fin de chaque message qu'un *worker* a consommé, dans un enfant de `messenger:consume --concurrency` aussi |
 | `ConfiguredPlacements`, `PlacedTenants`, `PlacementStore` | Implémenté et testé |
 | `DbalPlacementStore`, `DbalTenantDatabaseAvailability`, `StoreTables`, `StoreSchemaListener`, `PinnedConnection` | Implémenté et testé sur MySQL et PostgreSQL ; la disponibilité par défaut |
 | `TenantDatabaseAvailability`, `CacheTenantDatabaseAvailability`, `TenantAvailabilityGuard` | Implémenté et testé ; le pool de cache avec `availability: cache`, non durable |

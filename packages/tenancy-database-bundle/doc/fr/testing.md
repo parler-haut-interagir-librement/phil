@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7246d4d3e013f5edc90edf34621d4fb7543120d7046b176b5a2b858dfc807756 -->
+<!-- phil-dev source-sha256=b3194571ccc3b813f031d24b9a006d47cd88e9683b7267a5a5915dd5f96e36fb -->
 # Tests
 
 ## Les tests du paquet
@@ -50,6 +50,13 @@ MySQL sont alors ignorés, chacun avec sa raison. Donnez le compte root, dont le
 services, dans `PHIL_TENANCY_DATABASE_TEST_MYSQL_URL`, comme ci-dessus ; seuls les tests de ce bundle lisent la
 variable, de sorte que les autres paquets gardent le compte restreint. Le compte PostgreSQL est celui du serveur
 lui-même, qui peut créer des bases.
+
+`ConcurrencyPoolTest` n'a besoin d'aucun serveur : il démarre deux processus PHP sur un même fichier SQLite, comme le fait
+le bassin de `messenger:consume --concurrency=2`, et confie à chacun une part de messages de deux locataires mêlés —
+certains sans estampille, un qui laisse sa transaction ouverte, un qui échoue avec sa transaction ouverte, un dont le
+*handler* entre lui-même dans un locataire — sans réinitialiser les services entre eux. Chaque ligne est écrite dans le
+locataire de son propre message, et aucune n'est perdue dans une transaction qu'un autre message a laissée ouverte. Le
+test est ignoré, avec la raison, là où PHP ne peut pas démarrer un processus ou n'a pas SQLite.
 
 Chaque serveur exécute deux suites. `MySqlTenantDatabasesTest` et `PostgreSqlTenantDatabasesTest` gardent les
 emplacements en mémoire ; ils couvrent deux locataires de chaque sorte lus l'un après l'autre dans une requête, sans

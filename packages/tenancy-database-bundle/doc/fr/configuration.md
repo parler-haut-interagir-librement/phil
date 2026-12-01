@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0ed568cc6b3352bfa91fc558ec523458864a7cb6d5864fe3d2853a297603be27 -->
+<!-- phil-dev source-sha256=59c348cbd15d4ab8930de48b599428a905cc1b0039c43e37220c598f1910a6f2 -->
 # Configuration
 
 ```yaml
@@ -45,7 +45,7 @@ phil_tenancy_database:
 | `TenantDatabaseRouter` | toujours ; réinitialisé avec le noyau |
 | `TenantDatabaseMiddleware` | toujours, étiqueté `doctrine.middleware` pour `connection` |
 | `TenantConnectionSwitch` | toujours, étiqueté `phil_tenancy.activation` et réinitialisé avec le noyau |
-| `RollBackOpenTransactions` | toujours, à l'écoute de `kernel.terminate` ; de `console.terminate` avec le composant Console, et de `WorkerMessageHandledEvent` et `WorkerMessageFailedEvent` avec Messenger. Voir [Les *workers*](connection.md#les-workers) |
+| `RollBackOpenTransactions` | toujours, à l'écoute de `kernel.terminate`, et de `console.terminate` avec le composant Console. Voir [Les *workers*](connection.md#les-workers) |
 | `ConfiguredPlacements`, avec l'alias `TenantPlacement` | quand `placement` vaut `null` |
 | `DbalPlacementStore`, avec l'alias `TenantPlacement` | avec `placement: dbal` ; pour un identifiant de service, `TenantPlacement` est un alias de ce service |
 | `DbalTenantDatabaseAvailability`, avec l'alias `TenantDatabaseAvailability` | avec `availability: dbal`, la valeur par défaut |
@@ -55,6 +55,7 @@ phil_tenancy_database:
 | `TenantAvailabilityGuard` | toujours |
 | `RefuseUnavailableTenant` | toujours, à l'écoute de `kernel.request` deux fois : après `ResolveHostTenant` et avant le pare-feu, puis après `ResolveActiveTenant` |
 | `RefuseUnavailableTenantMiddleware` | quand Messenger est installé ; autoconfiguré, sur chaque bus par son `#[AsMessageMiddleware]`, après le middleware du locataire |
+| `RollBackOpenTransactionsMiddleware` | quand Messenger est installé ; autoconfiguré, sur chaque bus par son `#[AsMessageMiddleware]`, après le middleware du locataire. Annule ce qu'un message qu'un *worker* a consommé a laissé ouvert, dans le processus qui l'a traité. Voir [`--concurrency`](connection.md#messengerconsume---concurrency) |
 | `TenantDatabaseCreator`, `TenantMover` | toujours |
 | `MigrationRunner`, `MigrationTargets` et les trois commandes | quand les composants Console et Process sont installés |
 
