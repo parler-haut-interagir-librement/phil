@@ -64,6 +64,13 @@ final class ConfigurationTest extends TestCase
         }
     }
 
+    public function testTheLowestValuesOfTheCircuitBreakerAreAccepted(): void
+    {
+        $breaker = $this->process(['circuit_breaker' => ['minimum' => 1, 'transport_failure_rate' => 0.0, 'bounce_rate' => 0.0, 'complaint_rate' => 0.0]])['circuit_breaker'];
+
+        self::assertSame(['minimum' => 1, 'transport_failure_rate' => 0.0, 'bounce_rate' => 0.0, 'complaint_rate' => 0.0, 'enabled' => true], $breaker);
+    }
+
     public function testTheDefaultsOfAProfile(): void
     {
         $profiles = $this->process(['profiles' => ['news' => ['from' => 'news@example.com']]])['profiles'];
