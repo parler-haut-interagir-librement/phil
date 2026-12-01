@@ -112,6 +112,15 @@ final class RollBackOpenTransactionsMiddlewareTest extends TestCase
         self::assertSame([[LogLevel::WARNING, self::WARNING, ['tenant' => 'wholesale']]], $this->logger->records);
     }
 
+    public function testAConsumedMessageWithoutTenantStampIsRolledBackWithoutAnyTenant(): void
+    {
+        $envelope = $this->dispatch(new Envelope(new stdClass(), [new ReceivedStamp('async'), new ConsumedByWorkerStamp()]), $this->leaveOpen(...));
+
+        self::assertFalse($this->connection->isTransactionActive());
+        self::assertSame([[LogLevel::WARNING, self::WARNING, ['tenant' => null]]], $this->logger->records);
+        self::assertInstanceOf(StampInterface::class, $envelope->last(ConsumedByWorkerStamp::class));
+    }
+
     public function testTheNextMessageOfTheProcessNeverRunsInsideTheTransactionOfThePreviousOne(): void
     {
         $this->dispatch($this->consumed('retail'), $this->leaveOpen(...));
