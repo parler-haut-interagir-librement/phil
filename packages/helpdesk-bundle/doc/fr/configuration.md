@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d3cb95668f29223c192f07874e87767377650b0f293f80423af1acb3d94327b7 -->
+<!-- phil-dev source-sha256=a698309ea36269bee45ff1a4919360f0e9f898b6c1501d7687c25c5aa7d00325 -->
 # Configuration
 
 ```yaml
@@ -38,6 +38,9 @@ phil_helpdesk:
     notifications:
         enabled: true
         type: phil_helpdesk.assigned
+
+    # Whether the workflow dispatches workflow.announce after each transition.
+    workflow_announce: false
 ```
 
 ## `queues`
@@ -67,3 +70,9 @@ HTML nue.
 Avec phil/notifications-bundle enregistré, le type lui est déclaré avec les canaux `site` et `email`, et un agent est
 averti quand quelqu'un d'autre lui assigne une demande. `enabled: false` le désactive. Les messages de la conversation
 sont notifiés par phil/conversation-bundle, comme pour toute conversation.
+
+## `workflow_announce`
+
+Si le workflow `phil_helpdesk_ticket` répartit `workflow.announce` après chaque transition. L'événement demande à
+chaque garde des transitions alors permises, celles de l'application comprises, il reste donc coupé sauf si un écouteur
+en a besoin ; tous les autres événements de `symfony/workflow` sont répartis dans les deux cas.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aa0daaa774fcad659bd6c4e760c6a2ff23ee56b9bb437cda9b639e0b29cbd3f8 -->
+<!-- phil-dev source-sha256=8e8f3fac2523a5145854d7f830cbd20b030e4845cbd625a8a355b91210ab2eae -->
 # Installation
 
 | Prérequis | Version | Pourquoi |
@@ -63,6 +63,7 @@ phil_calendar:
     privacy_member_kind: member         # the kind of member a data subject of phil/privacy-bundle is
     translations:
         locales: { fr_CA: [fr], fr: [], en: [] }   # the locales events are shown in; none by default
+    workflow_announce: false            # whether the proposals' workflow dispatches workflow.announce
 ```
 
 ## Les tables

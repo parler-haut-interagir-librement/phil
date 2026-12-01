@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=462aa04a4b31d07fa15b22c406167ed96aee3482f0841716f599dabbf4b80727 -->
+<!-- phil-dev source-sha256=31dd29c7983f68233d429fbc8af888ec3a8a6220d273aeca19922a013b8ea023 -->
 # Référence de la configuration
 
 L'alias de l'extension est `phil_privacy`. L'arbre de configuration est défini dans `PhilPrivacyBundle::configure()` et
@@ -39,6 +39,7 @@ registre ne nomme que les règles.
 | `export_archive` | `null` | Identifiant de service d'une `ExportArchive` ; `null`, des fichiers chiffrés. |
 | `export_directory` | `%kernel.project_dir%/var/privacy-exports` | Où les fichiers chiffrés sont écrits. |
 | `export_retention` | `P7D` | Combien de temps un export est gardé. |
+| `workflow_announce` | `false` | Si le workflow `phil_privacy_account_deletion` répartit `workflow.announce` après chaque transition. L'événement demande à chaque garde des transitions alors permises, il reste donc coupé sauf si un écouteur en a besoin. |
 
 Voir [account-deletion.md](account-deletion.md).
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6e8c32ebcd93e48723440658a8cec0a954e579c33c7aa1355a7c974dafe89f0e -->
+<!-- phil-dev source-sha256=a2caad05e6157beae1e8752ff77fe59ce4a62086045ef2c9b2aae26e2ac6d59b -->
 # Référence de la configuration
 
 La configuration du bundle se trouve sous `phil_content`. Chaque clé est facultative. Une configuration vide construit
@@ -55,6 +55,9 @@ phil_content:
         role: ROLE_EDITOR
         layout: admin/content_layout.html.twig
         timezone: America/Toronto
+
+    # Whether the workflows dispatch workflow.announce after each transition (off by default).
+    workflow_announce: false
 ```
 
 ## Les clés
@@ -263,6 +266,19 @@ L'index auquel les contenus publiés sont fournis ([search.md](search.md)).
 | Exige | DoctrineBundle, TwigBundle, SecurityBundle avec la protection CSRF, `symfony/translation` pour ses libellés |
 
 L'administration des contenus ([administration.md](administration.md)).
+
+### `workflow_announce`
+
+| | |
+|---|---|
+| Type | booléen |
+| Valeur par défaut | `false` |
+| Branche | `Phil\ContentBundle\Application\Publication\ContentWorkflow`, le service `phil_content.publication_workflow` |
+
+Si les workflows `phil_content` et `phil_content_publication` répartissent `workflow.announce` après chaque
+transition. L'événement demande à chaque garde des transitions alors permises, il reste donc coupé sauf si un écouteur
+en a besoin ([publication.md](publication.md#guarding-a-transition)). Tous les autres événements de
+`symfony/workflow` sont répartis dans les deux cas.
 
 ## Services et conditions
 

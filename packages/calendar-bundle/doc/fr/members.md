@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=76381941e62f8e07bc334d39583855abfe84120b6f5f2fddc0ebd89c7fac5bee -->
+<!-- phil-dev source-sha256=5493c283d375b28f3ff63c9f0fed4f0938efeacf989a678639b6e67e62e95a97 -->
 # Participants, propositions et calendriers de membres
 
 Un membre est une personne de l'application, nommée comme le sont les organisateurs : un genre et une référence,
@@ -153,3 +153,5 @@ Les événements du flux de travail passent par le répartiteur d'événements d
 `workflow.phil_calendar_proposal.guard.approve` retient une approbation, un écouteur sur
 `workflow.phil_calendar_proposal.completed.approve` en avise le membre. Une transition qui n'est pas permise est une
 `NotEnabledTransitionException` ; `can($event, 'approve')` le demande d'abord. `Event::proposedBy()` nomme le membre.
+`workflow.announce` n'est répartie qu'avec `phil_calendar.workflow_announce: true` : après chaque transition, elle
+demanderait à chaque garde des transitions alors permises, sans que personne l'écoute.

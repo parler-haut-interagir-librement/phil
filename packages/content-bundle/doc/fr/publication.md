@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=26a69b6a510aa781ff5cbfe19c65f71866313fc6e8fe77a53e5ed850db20ef95 -->
+<!-- phil-dev source-sha256=c3587156b538687414b8eb95b5409352b5be76ae6a6ce544ab840d17fee5b976 -->
 # Publication et versions
 
 Les brouillons atteignent les lecteurs en étant **copiés** vers l'étape en ligne. Le workflow éditorial de chaque
@@ -58,6 +58,11 @@ final class PublishOnlyWithATitle
 
 Une protection bloquée rend la transition non permise : `publish()` lève donc `TransitionRefused`. Le sujet est la
 ligne de brouillon localisée.
+
+`workflow.announce` n'est pas répartie : après chaque transition, elle demanderait à chaque garde des transitions alors
+permises, celles de l'application comprises, sans que personne l'écoute. Une application qui l'écoute règle
+`phil_content.workflow_announce: true` ([configuration.md](configuration.md#workflow_announce)) ; le workflow
+`phil_content_publication` suit la même clé.
 
 ## Publier
 
