@@ -8,16 +8,21 @@ use Phil\NewsletterBundle\Domain\Enum\MembershipStatus;
 use Phil\NewsletterBundle\Domain\Model\Delivery;
 use Phil\NewsletterBundle\Domain\Model\Membership;
 use Phil\NewsletterBundle\Domain\ValueObject\Site;
+use Phil\NewsletterBundle\Infrastructure\Dbal\NewsletterSchema;
 use Phil\NewsletterBundle\Infrastructure\Privacy\NewsletterPrivacy;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\Newsletter;
 use Phil\PrivacyBundle\Domain\Retention\ErasureEffect;
 use Phil\PrivacyBundle\Domain\Subject\DataSubject;
+use Phil\PrivacyBundle\Infrastructure\Testing\AssertsRawErasure;
+use Phil\PrivacyBundle\Infrastructure\Testing\PersonalColumns;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(NewsletterPrivacy::class)]
 final class PrivacyTest extends TestCase
 {
+    use AssertsRawErasure;
+
     public function testTheExportListsEverySubscriptionOfTheSubjectAndTheErasureDeletesThem(): void
     {
         $newsletter = new Newsletter();
@@ -67,6 +72,34 @@ final class PrivacyTest extends TestCase
         self::assertSame([], $privacy->export(DataSubject::fromString('u1')));
         self::assertNotSame([], $privacy->export(DataSubject::fromString('u2')));
         self::assertEquals($report, $privacy->erase(DataSubject::fromString('u1')));
+    }
+
+    /**
+     * Read in the raw rows: nothing of the subscriber is left in the tables the report says are deleted, on either
+     * site, and the other subscriber stays.
+     */
+    public function testTheErasureLeavesNoValueOfTheSubscriberInTheRawRows(): void
+    {
+        $newsletter = new Newsletter();
+        $privacy = new NewsletterPrivacy($newsletter->subscribers, $newsletter->lists, $newsletter->deliveries, $newsletter->engagement, $newsletter->subscriptions);
+        $newsletter->subscriptions->subscribe($newsletter->list('news', false), 'ada@example.com', 'u1');
+        $newsletter->subscriptions->subscribe($newsletter->list('news', false, 'shop'), 'ada@example.com', 'u1');
+        $newsletter->subscriptions->subscribe($newsletter->list('news', false), 'bob@example.com', 'u2');
+
+        $stores = [PersonalColumns::named('subscribers', NewsletterSchema::SUBSCRIBERS, ['id', 'email', 'email_key', 'external_id'], ['external_id' => 'u1'])];
+
+        foreach ($newsletter->subscribers->withExternalId('u1') as $ada) {
+            $delivery = new Delivery('d-'.$ada->site->key, $ada->id, 'c1', null, $newsletter->clock->now());
+            $newsletter->deliveries->create($delivery);
+            $newsletter->engagement->recordRecipientClick('c1', 3, $ada->id, $newsletter->clock->now());
+            $stores[] = PersonalColumns::named('memberships', NewsletterSchema::MEMBERSHIPS, ['subscriber_id'], ['subscriber_id' => $ada->id]);
+            $stores[] = PersonalColumns::named('deliveries', NewsletterSchema::DELIVERIES, ['subscriber_id'], ['subscriber_id' => $ada->id]);
+            $stores[] = PersonalColumns::named('recipient clicks', NewsletterSchema::RECIPIENT_CLICKS, ['subscriber_id'], ['subscriber_id' => $ada->id]);
+        }
+
+        self::assertCount(7, $stores);
+        self::assertErasureLeavesNoPersonalValue($newsletter->connection, $privacy, DataSubject::fromString('u1'), ...$stores);
+        self::assertSame(['bob@example.com'], $newsletter->connection->fetchFirstColumn('SELECT email FROM '.NewsletterSchema::SUBSCRIBERS));
     }
 
     public function testWhatIsNotYetConfirmedNorSentIsExportedAsNothing(): void

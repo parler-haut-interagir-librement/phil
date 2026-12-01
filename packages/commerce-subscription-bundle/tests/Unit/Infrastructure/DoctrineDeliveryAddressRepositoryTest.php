@@ -11,6 +11,8 @@ use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\Mapping\Driver\AttributeDriver;
 use Doctrine\ORM\Tools\SchemaTool;
 use Phil\Address\Address;
+use Phil\CommerceSubscriptionBundle\Application\ConfiguredPhoneRequirement;
+use Phil\CommerceSubscriptionBundle\Application\DeliveryAddresses;
 use Phil\CommerceSubscriptionBundle\Domain\Model\Offer;
 use Phil\CommerceSubscriptionBundle\Domain\Model\OrderAddress;
 use Phil\CommerceSubscriptionBundle\Domain\Model\Subscription;
@@ -18,8 +20,13 @@ use Phil\CommerceSubscriptionBundle\Domain\Offer\BillingUnit;
 use Phil\CommerceSubscriptionBundle\Domain\ValueObject\BillingPeriod;
 use Phil\CommerceSubscriptionBundle\Domain\ValueObject\DeliveryAddress;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrineDeliveryAddressRepository;
+use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrineSubscriptionRepository;
+use Phil\CommerceSubscriptionBundle\Infrastructure\Privacy\DeliveryAddressPrivacy;
 use Phil\Money\Currency;
 use Phil\Money\Money;
+use Phil\PrivacyBundle\Domain\Subject\DataSubject;
+use Phil\PrivacyBundle\Infrastructure\Testing\AssertsRawErasure;
+use Phil\PrivacyBundle\Infrastructure\Testing\PersonalColumns;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -30,6 +37,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(DoctrineDeliveryAddressRepository::class)]
 final class DoctrineDeliveryAddressRepositoryTest extends TestCase
 {
+    use AssertsRawErasure;
+
     private EntityManager $entityManager;
 
     private DoctrineDeliveryAddressRepository $copies;
@@ -92,6 +101,36 @@ final class DoctrineDeliveryAddressRepositoryTest extends TestCase
         self::assertSame(1, $this->reload($b)->version());
         self::assertNull($this->copies->find('O-1'));
         self::assertNotNull($this->copies->find('O-2'));
+    }
+
+    /**
+     * Read in the raw rows: the delivery addresses and the last shipment of the subscriber are wiped from the
+     * subscriptions, the copies of the orders are gone, and the other subscriber keeps theirs.
+     */
+    public function testTheErasureLeavesNoAddressOfTheSubscriberInTheRawRows(): void
+    {
+        $a = $this->subscription('a', true);
+        $a->shipped($this->at('2026-01-05'));
+
+        $b = $this->subscription('b');
+        $grace = DeliveryAddress::of(Address::of('CA', ['givenName' => 'Grace', 'locality' => 'Québec']), 'post');
+        $b->shipTo($grace);
+        $this->copies->add(OrderAddress::freeze($a, $this->delivery(), 'O-1', $this->at('2026-01-01')));
+        $this->copies->add(OrderAddress::freeze($b, $grace, 'O-2', $this->at('2026-01-02')));
+
+        $this->entityManager->flush();
+        $subscriptions = new DoctrineSubscriptionRepository($this->entityManager);
+        $privacy = new DeliveryAddressPrivacy($subscriptions, new DeliveryAddresses($subscriptions, $this->copies, new ConfiguredPhoneRequirement([])));
+
+        self::assertErasureLeavesNoPersonalValue(
+            $this->entityManager->getConnection(),
+            $privacy,
+            DataSubject::fromString('a'),
+            PersonalColumns::named('phil_commerce_subscription.delivery_address', 'phil_commerce_subscription', ['delivery_address', 'last_shipped_at'], ['subscriber' => 'a']),
+            PersonalColumns::named('phil_commerce_subscription_order_address', 'phil_commerce_subscription_order_address', ['address', 'frozen_at'], ['subscriber' => 'a']),
+        );
+        self::assertSame(['O-2'], $this->entityManager->getConnection()->fetchFirstColumn('SELECT order_number FROM phil_commerce_subscription_order_address'));
+        self::assertSame(['b'], $this->entityManager->getConnection()->fetchFirstColumn('SELECT subscriber FROM phil_commerce_subscription WHERE delivery_address IS NOT NULL'));
     }
 
     /**

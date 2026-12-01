@@ -26,6 +26,8 @@ use Phil\DirectoryBundle\Tests\Functional\App\TestKernel;
 use Phil\IndexingConsent\Indexing;
 use Phil\IndexingConsent\IndexingPolicy;
 use Phil\IndexingConsent\Reader;
+use Phil\PrivacyBundle\Infrastructure\Testing\AssertsRawErasure;
+use Phil\PrivacyBundle\Infrastructure\Testing\PersonalColumns;
 use Phil\Sitemap\Sitemap;
 use Phil\Sitemap\Url;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -39,6 +41,8 @@ use Symfony\Component\Security\Core\User\InMemoryUser;
 #[CoversClass(PhilDirectoryBundle::class)]
 final class DirectoryBundleTest extends WebTestCase
 {
+    use AssertsRawErasure;
+
     private KernelBrowser $client;
 
     #[Override]
@@ -302,6 +306,39 @@ final class DirectoryBundleTest extends WebTestCase
         self::assertSame([null, null, null], array_map(static fn (ListingVersion $version): ?string => $version->editedBy, $directory->history($listing, 'fr')));
         self::assertSame(0, $directory->eraseUser('ada'));
         self::assertSame('Les Rôlistes du jeudi', $directory->draft($listing, 'fr')['excerptTitle']);
+    }
+
+    /**
+     * Read in the raw rows: the account is no longer the author of a listing, among its editors, nor the editor of a
+     * version, and the other account stays.
+     */
+    public function testAnErasedUserLeavesNothingOfItInTheRawRows(): void
+    {
+        $directory = $this->service(Directory::class);
+        $manager = $this->service('doctrine.orm.entity_manager');
+        self::assertInstanceOf(Directory::class, $directory);
+        self::assertInstanceOf(EntityManagerInterface::class, $manager);
+        $admin = new Actor('admin', true);
+        $written = $directory->create('podcast', 'fr', ['excerptTitle' => 'Les Rôlistes', 'slug' => 'les-rolistes'], new Actor('ada-lovelace'));
+        $edited = $directory->create('podcast', 'fr', ['excerptTitle' => 'Le Donjon', 'slug' => 'le-donjon'], new Actor('grace-hopper'));
+        $directory->addEditor($edited, 'ada-lovelace', new Actor('grace-hopper'));
+        $directory->publish($edited, 'fr', $admin);
+        $directory->edit($edited, 'fr', ['excerptTitle' => 'Le Donjon du mardi'], new Actor('ada-lovelace'));
+
+        $connection = $manager->getConnection();
+
+        $before = self::personalValuesBefore(
+            $connection,
+            PersonalColumns::named('listings', 'phil_directory_listing', ['author'], ['author' => 'ada-lovelace']),
+            PersonalColumns::named('listings', 'phil_directory_listing', ['editors'], ['author' => 'grace-hopper']),
+            PersonalColumns::named('versions', 'phil_directory_listing_dimension', ['edited_by'], ['edited_by' => 'ada-lovelace']),
+        );
+        $directory->eraseUser('ada-lovelace');
+
+        self::assertNoPersonalValueSurvives($connection, $before);
+        self::assertSame([], $directory->listing($edited)->editors());
+        self::assertNull($directory->listing($written)->author());
+        self::assertSame('grace-hopper', $directory->listing($edited)->author());
     }
 
     /**

@@ -7,7 +7,7 @@ queues of the configuration and the workflow; `Helpdesk` over the DBAL stores of
 on SQLite — opening, the requester's requests and answers, an agent's answer and its assignment, the queues an agent
 works, the desk and its filters, assigning, moving, the manual transitions, a guard of the application, a closed request,
 canned replies —; the store, its moments in UTC, its pages and the erasure, the schema listener; the access by role,
-the canned replies of the templates, the export and the erasure, the notification of an assignment, the Twig functions
+the canned replies of the templates, the export and the erasure, read in the raw rows by `AssertsRawErasure` too, the notification of an assignment, the Twig functions
 and the link of an EasyAdmin dashboard; and every definition the configuration wires.
 
 The suite `tests/Functional` boots a kernel with FrameworkBundle, Symfony Security with members in memory,

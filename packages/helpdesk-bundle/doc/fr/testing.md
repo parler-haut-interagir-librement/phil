@@ -8,7 +8,7 @@ configuration et le workflow ; `Helpdesk` sur les dépôts DBAL du service d'ass
 — l'ouverture, les demandes et les réponses du demandeur, la réponse d'un agent et son assignation, les files qu'un
 agent travaille, le bureau et ses filtres, l'assignation, le déplacement, les transitions manuelles, une garde de
 l'application, une demande fermée, les réponses types — ; le dépôt, ses instants en UTC, ses pages et l'effacement,
-l'écouteur de schéma ; l'accès par rôle, les réponses types des gabarits, l'exportation et l'effacement, la notification
+l'écouteur de schéma ; l'accès par rôle, les réponses types des gabarits, l'exportation et l'effacement, relu aussi dans les lignes brutes par `AssertsRawErasure`, la notification
 d'une assignation, les fonctions Twig et le lien d'un tableau de bord EasyAdmin ; et chaque définition que câble la
 configuration.
 
