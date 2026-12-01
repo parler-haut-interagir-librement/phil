@@ -29,7 +29,7 @@ phil_newsletter:
         soft_threshold: 3
         verp: { local_part: bounces, domain: 'example.com', separator: '+' }
         imap: { host: 'imap.example.com', port: 993, user: 'bounces@example.com', password: '%env(BOUNCES_PASSWORD)%', folder: INBOX, delete: false }
-        remote_event_consumer: mail_provider
+        remote_event_consumers: [mail_provider]
     rate_limiter_storage: cache.rate_limiter
     subscription:
         rate_limit:             # "rate_limit: false" turns the limits off
@@ -64,7 +64,7 @@ phil_newsletter:
 | `bounces.soft_threshold` | `3` | Soft bounces in a row after which an address counts as bounced. |
 | `bounces.verp` | off | The signed return path of each message, so that a bounce names its delivery. |
 | `bounces.imap` | off | The bounce mailbox, read over implicit TLS (port 993, RFC 8314; no STARTTLS) every five minutes. |
-| `bounces.remote_event_consumer` | `null` | The webhook route name of the mail provider whose events the bundle consumes. |
+| `bounces.remote_event_consumers` | `[]` | The webhook route names of the mail providers whose events the bundle consumes; one name alone is accepted, here or as `remote_event_consumer`. See [Providers' webhooks](bounces.md#providers-webhooks). |
 | `rate_limiter_storage` | `cache.rate_limiter` | The cache pool the pace and the limits of the subscription form are counted in; shared by every worker and web server. |
 | `subscription.rate_limit.enabled` | `true` | Limits the public subscription form and the confirmations of a double opt-in; `rate_limit: false` turns the limits off. See [The limits of the form](subscriptions.md#the-limits-of-the-form). |
 | `subscription.rate_limit.per_ip.limit`, `.interval` | `10`, `1 hour` | Subscriptions per client address, or IPv6 /64 network, in each interval. |

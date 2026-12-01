@@ -32,7 +32,7 @@ final class ConfigurationTest extends TestCase
                 'soft_threshold' => 3,
                 'verp' => ['enabled' => false, 'local_part' => 'bounces', 'domain' => 'example.com', 'separator' => '+'],
                 'imap' => ['enabled' => false, 'host' => '', 'port' => 993, 'user' => '', 'password' => '', 'folder' => 'INBOX', 'delete' => false],
-                'remote_event_consumer' => null,
+                'remote_event_consumers' => [],
             ],
             'rate_limiter_storage' => 'cache.rate_limiter',
             'subscription' => ['rate_limit' => ['enabled' => true, 'per_ip' => ['limit' => 10, 'interval' => '1 hour'], 'per_address' => ['limit' => 5, 'interval' => '1 hour'], 'resend_delay' => '5 minutes']],

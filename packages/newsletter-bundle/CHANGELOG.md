@@ -8,7 +8,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.4.2-alpha.
 
-Development only.
+### Added
+
+- `bounces.remote_event_consumers`, a list of webhook routes whose mailer events `MailerEventConsumer` consumes, one
+  `remote_event.consumer` tag per route, so that each sender profile can post its events through its own provider
+  account and route. One name alone stays valid, as `remote_event_consumers: <name>` or under the former key
+  `remote_event_consumer`; an empty name is refused.
 
 ### Changed
 
