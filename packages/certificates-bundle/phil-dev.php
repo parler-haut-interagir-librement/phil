@@ -19,7 +19,10 @@ return [
                 'ignoreSourceCodeByRegex' => ['.*\\$certificate->daysLeft\\(\\$now\\) \\?\\? 0.*'],
             ],
             'DecrementInteger' => [
-                'ignoreSourceCodeByRegex' => ['.*\\$certificate->daysLeft\\(\\$now\\) \\?\\? 0.*'],
+                'ignoreSourceCodeByRegex' => [
+                    '.*\\$certificate->daysLeft\\(\\$now\\) \\?\\? 0.*',
+                    '.*public function __construct\\(int \\$page = 1\\).*',
+                ],
             ],
             // A renewal carries no completion, so the certificate it stores is always awarded now and the flag that
             // tells an award on a known completion to return the certificate found is never read.

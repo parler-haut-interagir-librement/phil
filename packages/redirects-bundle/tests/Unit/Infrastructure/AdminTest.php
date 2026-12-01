@@ -16,13 +16,16 @@ use Phil\RedirectsBundle\Infrastructure\Http\RedirectAdminController;
 use Phil\RedirectsBundle\Tests\Unit\Fixture\AdminKit;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Csrf\CsrfToken;
+use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 
 #[CoversClass(PageQuery::class)]
 #[CoversClass(AdminGuard::class)]
@@ -355,5 +358,25 @@ final class AdminTest extends TestCase
 
         self::assertStringContainsString('/p51/', (string) $kit->notFoundController()->list(Request::create('/not-found?page=2'), new PageQuery(2))->getContent());
         self::assertStringNotContainsString('/p51/', (string) $kit->notFoundController()->list(Request::create('/not-found'), new PageQuery())->getContent());
+    }
+
+    public function testTheRedirectsPageSkipsWhatTheQueryStringCannotRead(): void
+    {
+        new AdminKit()->redirectsController()->list(Request::create('/'), new PageQuery());
+
+        $attributes = new ReflectionMethod(RedirectAdminController::class, 'list')->getParameters()[1]->getAttributes(MapQueryString::class);
+
+        self::assertCount(1, $attributes);
+        self::assertTrue($attributes[0]->newInstance()->serializationContext[AbstractNormalizer::SKIP_INVALID_ATTRIBUTES] ?? null);
+    }
+
+    public function testTheNotFoundPageSkipsWhatTheQueryStringCannotRead(): void
+    {
+        new AdminKit()->notFoundController()->list(Request::create('/not-found'), new PageQuery());
+
+        $attributes = new ReflectionMethod(NotFoundAdminController::class, 'list')->getParameters()[1]->getAttributes(MapQueryString::class);
+
+        self::assertCount(1, $attributes);
+        self::assertTrue($attributes[0]->newInstance()->serializationContext[AbstractNormalizer::SKIP_INVALID_ATTRIBUTES] ?? null);
     }
 }

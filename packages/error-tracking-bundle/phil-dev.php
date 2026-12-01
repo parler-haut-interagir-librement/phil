@@ -37,6 +37,8 @@ return [
             ],
             'DecrementInteger' => [
                 'ignoreSourceCodeByRegex' => [
+                    // Each page query: the page is brought back to the first by `max(1, …)`, so a default of 0 or of 1 reads the same page.
+                    '.*public function __construct\\(int \\$page = 1\\).*',
                     '.*return is_numeric\\(\$value\\) \? \(int\) \$value : 0;.*',
                 ],
             ],

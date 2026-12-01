@@ -15,6 +15,7 @@ use Phil\UploadScanBundle\Tests\Unit\Fixture\RecordingLogger;
 use Phil\UploadScanBundle\Tests\Unit\Fixture\Temporary;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 use SensitiveParameter;
 use Symfony\Bridge\Twig\Extension\CsrfExtension;
 use Symfony\Bridge\Twig\Extension\CsrfRuntime;
@@ -22,6 +23,7 @@ use Symfony\Bridge\Twig\Extension\RoutingExtension;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Generator\UrlGenerator;
@@ -32,6 +34,7 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Csrf\CsrfTokenManager;
 use Symfony\Component\Security\Csrf\TokenStorage\TokenStorageInterface;
+use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
@@ -300,5 +303,15 @@ final class QuarantineAdminTest extends TestCase
         rewind($stream);
 
         return $stream;
+    }
+
+    public function testThePageQuerySkipsWhatTheQueryStringCannotRead(): void
+    {
+        $this->controller(pageSize: 2)->list(Request::create('/admin/quarantine/'), new PageQuery());
+
+        $attributes = new ReflectionMethod(QuarantineAdminController::class, 'list')->getParameters()[1]->getAttributes(MapQueryString::class);
+
+        self::assertCount(1, $attributes);
+        self::assertTrue($attributes[0]->newInstance()->serializationContext[AbstractNormalizer::SKIP_INVALID_ATTRIBUTES] ?? null);
     }
 }

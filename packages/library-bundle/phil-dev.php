@@ -10,6 +10,12 @@ return [
     'docs' => ['public' => true, 'translations' => 'blocking'],
     'infection' => [
         'mutators' => [
+            // The page is brought back to the first by `max(1, …)`: a default of 0 or of 1 reads the same page.
+            'DecrementInteger' => [
+                'ignoreSourceCodeByRegex' => [
+                    '.*public function __construct\\(int \\$page = 1\\).*',
+                ],
+            ],
             // The string is trimmed first, so that no line feed is left at its end for the `D` of the shape to refuse.
             'PregMatchRemoveFlags' => [
                 'ignoreSourceCodeByRegex' => ['.*preg_match\\(\'/\\^\\(\\\\d\\{9\\}\\[\\\\dX\\]\\|\\\\d\\{13\\}\\)\\$/D\', \\$digits\\).*'],

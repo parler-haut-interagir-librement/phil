@@ -28,18 +28,21 @@ use Phil\MediaBundle\Tests\Unit\Fixtures\MutableClock;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Twig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Generator\UrlGenerator;
 use Symfony\Component\Routing\Loader\PhpFileLoader;
 use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Security\Csrf\SameOriginCsrfTokenManager;
+use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 
 #[CoversClass(PageQuery::class)]
 #[CoversClass(MediaAdminController::class)]
@@ -404,5 +407,15 @@ final class AdminTest extends TestCase
         sort($names);
 
         return $names;
+    }
+
+    public function testThePageQuerySkipsWhatTheQueryStringCannotRead(): void
+    {
+        $this->controller->index($this->current(Request::create('/admin/media/?collection=events')), new PageQuery());
+
+        $attributes = new ReflectionMethod(MediaAdminController::class, 'index')->getParameters()[1]->getAttributes(MapQueryString::class);
+
+        self::assertCount(1, $attributes);
+        self::assertTrue($attributes[0]->newInstance()->serializationContext[AbstractNormalizer::SKIP_INVALID_ATTRIBUTES] ?? null);
     }
 }

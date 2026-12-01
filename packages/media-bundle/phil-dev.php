@@ -79,6 +79,8 @@ return [
             // short stays mutated.
             'DecrementInteger' => [
                 'ignoreSourceCodeByRegex' => [
+                    // The page query: `max(1, …)` brings a page below the first back to it, so a default of 0 or of 1 reads the same page.
+                    '.*public function __construct\\(int \\$page = 1\\).*',
                     '\\$(width|height) = max\\(1, images[xy]\\(\\$source\\)\\);',
                     'imagefilledrectangle\\(\\$target, 0, 0, \\$step->canvasWidth - 1, \\$step->canvasHeight - 1, .*',
                     // `VipsImageProcessor`: the random part only makes the working directory's name unguessable; seven

@@ -7,6 +7,16 @@ declare(strict_types=1);
  */
 return [
     'paths' => ['src', 'tests'],
+    'infection' => [
+        'mutators' => [
+            // The page is brought back to the first by `max(1, …)`: a default of 0 or of 1 reads the same page.
+            'DecrementInteger' => [
+                'ignoreSourceCodeByRegex' => [
+                    '.*public function __construct\\(int \\$page = 1\\).*',
+                ],
+            ],
+        ],
+    ],
     'docs' => ['public' => true, 'words' => ['larp', 'larps', 'noarchive']],
     'phpstan' => [
         // La dette de phil/dev-tools v2 : ce que ses règles relèvent et qui reste à corriger.

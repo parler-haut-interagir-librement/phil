@@ -19,11 +19,14 @@ use Phil\CertificatesBundle\Tests\Unit\Support\PdfStreams;
 use Phil\CertificatesBundle\Tests\Unit\Support\Register;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Exception\GoneHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 
 #[CoversClass(RegisterController::class)]
 #[CoversClass(PageQuery::class)]
@@ -282,5 +285,15 @@ final class RegisterControllerTest extends TestCase
         $this->expectExceptionMessageIsOrContains('There is no course "cpr".');
 
         $this->controller->course('cpr', new PageQuery());
+    }
+
+    public function testThePageQuerySkipsWhatTheQueryStringCannotRead(): void
+    {
+        $this->controller->course('first-aid', new PageQuery());
+
+        $attributes = new ReflectionMethod(RegisterController::class, 'course')->getParameters()[1]->getAttributes(MapQueryString::class);
+
+        self::assertCount(1, $attributes);
+        self::assertTrue($attributes[0]->newInstance()->serializationContext[AbstractNormalizer::SKIP_INVALID_ATTRIBUTES] ?? null);
     }
 }

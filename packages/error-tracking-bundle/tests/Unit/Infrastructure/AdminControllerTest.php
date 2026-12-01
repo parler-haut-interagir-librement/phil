@@ -25,12 +25,14 @@ use Phil\ErrorTrackingBundle\Tests\Unit\Fixture\Tracking;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 use RuntimeException;
 use Symfony\Bridge\Twig\Extension\RoutingExtension;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\HttpKernel;
@@ -38,6 +40,7 @@ use Symfony\Component\Routing\Generator\UrlGenerator;
 use Symfony\Component\Routing\Loader\PhpFileLoader;
 use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
 
@@ -318,5 +321,15 @@ final class AdminControllerTest extends TestCase
         $twig->addExtension(new RoutingExtension($urls));
 
         return new AdminController($this->tracking->store, $this->tracking->store, new RoleChecker($roles), new FixedCsrfTokens(), $twig, $urls, $alerts, 'ROLE_ERRORS', '@PhilErrorTracking/layout.html.twig', $pageSize, $eventsShown);
+    }
+
+    public function testThePageQuerySkipsWhatTheQueryStringCannotRead(): void
+    {
+        $this->controller()->index(Request::create('/admin/errors'), new PageQuery());
+
+        $attributes = new ReflectionMethod(AdminController::class, 'index')->getParameters()[1]->getAttributes(MapQueryString::class);
+
+        self::assertCount(1, $attributes);
+        self::assertTrue($attributes[0]->newInstance()->serializationContext[AbstractNormalizer::SKIP_INVALID_ATTRIBUTES] ?? null);
     }
 }
