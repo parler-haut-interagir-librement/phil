@@ -14,7 +14,8 @@ use Symfony\Component\Mailer\MailerInterface;
 /**
  * Handles `SendTemplatedEmail`: asks the application whom the email goes to and what it says, renders the template for
  * the site and the locale of the delivery, and sends it through Symfony Mailer. A reference the application no longer
- * sends anything for is dropped.
+ * sends anything for is dropped. A transport past the limit of its rate limiter has Messenger try the message again
+ * after the limiter's delay.
  */
 final readonly class SendTemplatedEmailHandler
 {
@@ -35,6 +36,6 @@ final readonly class SendTemplatedEmailHandler
 
         $site = $delivery->site ?? $message->site;
         $email = $this->composer->compose($message->template, $delivery->variables, new RenderOptions(null === $site ? null : Site::fromString($site), $delivery->locale, $delivery->segments));
-        $this->mailer->send($email->to(...$delivery->to));
+        MailerRateLimit::send($this->mailer, $email->to(...$delivery->to));
     }
 }

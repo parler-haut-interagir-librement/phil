@@ -4,6 +4,17 @@ All notable changes to `phil/email-templates-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `SendTemplatedEmailHandler` handles a Mailer transport past the limit of its own `rate_limiter`: it throws a
+  `RecoverableMessageHandlingException` whose delay is the limiter's, also when Mailer's own handler of
+  `SendEmailMessage`, left unrouted, has wrapped it, for Messenger to send the email again once the limiter allows it.
+  See [Sending from a message](doc/rendering.md#sending-from-a-message).
+
 ## 0.1.0-alpha - 2026-11-27
 
 ### Added
