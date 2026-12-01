@@ -109,7 +109,7 @@ final class ConsoleAndMessengerBoundariesTest extends TestCase
 
     public function testATransportPastItsRateLimitHasMessengerRetryTheMessageWithTheLimitersDelay(): void
     {
-        $transport = self::limited(new DateTimeImmutable('+1 hour'));
+        $transport = $this->limited(new DateTimeImmutable('+1 hour'));
 
         foreach ([new Mailer($transport), new Mailer($transport, new MessageBus([new HandleMessageMiddleware(new HandlersLocator([SendEmailMessage::class => [new MessageHandler($transport)]]))]))] as $mailer) {
             try {
@@ -126,26 +126,26 @@ final class ConsoleAndMessengerBoundariesTest extends TestCase
     public function testALimitAlreadyOverWaitsNoLonger(): void
     {
         try {
-            $this->handler(new Mailer(self::limited(new DateTimeImmutable('-1 minute'))))(new SendTemplatedEmail('welcome', 'r-1'));
+            $this->handler(new Mailer($this->limited(new DateTimeImmutable('-1 minute'))))(new SendTemplatedEmail('welcome', 'r-1'));
             self::fail('Expected a recoverable failure.');
-        } catch (RecoverableMessageHandlingException $recoverable) {
-            self::assertSame(0, $recoverable->getRetryDelay());
-            self::assertSame('The rate limit of the mail transport is exceeded.', $recoverable->getMessage());
+        } catch (RecoverableMessageHandlingException $recoverableMessageHandlingException) {
+            self::assertSame(0, $recoverableMessageHandlingException->getRetryDelay());
+            self::assertSame('The rate limit of the mail transport is exceeded.', $recoverableMessageHandlingException->getMessage());
         }
     }
 
     public function testAnyOtherFailureOfTheMailersHandlerGoesUpAsItIs(): void
     {
-        $transport = self::failing(new TransportException('The transport is down.'));
-        $bus = new MessageBus([new HandleMessageMiddleware(new HandlersLocator([SendEmailMessage::class => [static function (): void {
+        $transport = $this->failing(new TransportException('The transport is down.'));
+        $bus = new MessageBus([new HandleMessageMiddleware(new HandlersLocator([SendEmailMessage::class => [static function (): never {
             throw new RecoverableMessageHandlingException('Not the limiter.', previous: new TransportException('Down.'));
         }]]))]);
 
         try {
             $this->handler(new Mailer($transport, $bus))(new SendTemplatedEmail('welcome', 'r-1'));
             self::fail('Expected the failure of the handler.');
-        } catch (HandlerFailedException $handlerFailed) {
-            self::assertInstanceOf(RecoverableMessageHandlingException::class, $handlerFailed->getPrevious());
+        } catch (HandlerFailedException $handlerFailedException) {
+            self::assertInstanceOf(RecoverableMessageHandlingException::class, $handlerFailedException->getPrevious());
         }
 
         $this->expectException(TransportException::class);
@@ -157,6 +157,7 @@ final class ConsoleAndMessengerBoundariesTest extends TestCase
     {
         $stage = new Stage();
         $stage->publish('welcome', 'en', TemplateDefinition::fromArray(['subject' => 'Hello', 'body' => '<p>x</p>', 'variables' => []]));
+
         $resolver = new class implements DeliveryResolver {
             public function resolve(string $template, string $reference): Delivery
             {
@@ -167,12 +168,12 @@ final class ConsoleAndMessengerBoundariesTest extends TestCase
         return new SendTemplatedEmailHandler($resolver, new EmailComposer($stage->renderer), $mailer);
     }
 
-    private static function limited(DateTimeImmutable $retryAfter): TransportInterface
+    private function limited(DateTimeImmutable $retryAfter): TransportInterface
     {
-        return self::failing(new RateLimitExceededException(new RateLimit(0, $retryAfter, false, 10)));
+        return $this->failing(new RateLimitExceededException(new RateLimit(0, $retryAfter, false, 10)));
     }
 
-    private static function failing(Throwable $failure): TransportInterface
+    private function failing(Throwable $failure): TransportInterface
     {
         return new readonly class($failure) implements TransportInterface {
             public function __construct(

@@ -126,8 +126,8 @@ final class MessengerTest extends TestCase
         try {
             $handlers[0]();
             self::fail('Expected a recoverable failure.');
-        } catch (RecoverableMessageHandlingException $recoverable) {
-            self::assertSame(0, $recoverable->getRetryDelay());
+        } catch (RecoverableMessageHandlingException $recoverableMessageHandlingException) {
+            self::assertSame(0, $recoverableMessageHandlingException->getRetryDelay());
         }
 
         $handlers[0]();

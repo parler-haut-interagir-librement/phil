@@ -23,10 +23,10 @@ final class TransportRateLimit
     {
         try {
             $transport->send($email);
-        } catch (RateLimitExceededException $rateLimitExceeded) {
-            $delay = (int) ceil(((float) $rateLimitExceeded->getRetryAfter()->format('U.u') - microtime(true)) * 1000);
+        } catch (RateLimitExceededException $rateLimitExceededException) {
+            $delay = (int) ceil(((float) $rateLimitExceededException->getRetryAfter()->format('U.u') - microtime(true)) * 1000);
 
-            throw new RecoverableMessageHandlingException('The rate limit of the mail transport is exceeded.', 0, $rateLimitExceeded, max(0, $delay));
+            throw new RecoverableMessageHandlingException('The rate limit of the mail transport is exceeded.', 0, $rateLimitExceededException, max(0, $delay));
         }
     }
 }

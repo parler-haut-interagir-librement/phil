@@ -170,8 +170,8 @@ final class DigestsTest extends TestCase
         try {
             $handler->send(new SendDigest('42', DigestFrequency::Daily));
             self::fail('Expected a recoverable failure.');
-        } catch (RecoverableMessageHandlingException $recoverable) {
-            self::assertSame(0, $recoverable->getRetryDelay());
+        } catch (RecoverableMessageHandlingException $recoverableMessageHandlingException) {
+            self::assertSame(0, $recoverableMessageHandlingException->getRetryDelay());
         }
 
         $handler->send(new SendDigest('42', DigestFrequency::Daily));

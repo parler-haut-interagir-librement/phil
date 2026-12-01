@@ -28,8 +28,8 @@ final readonly class DigestHandler
     {
         try {
             $this->digests->sweep($message->frequency);
-        } catch (RateLimitExceededException $rateLimitExceeded) {
-            throw self::later($rateLimitExceeded);
+        } catch (RateLimitExceededException $rateLimitExceededException) {
+            throw $this->later($rateLimitExceededException);
         }
     }
 
@@ -37,12 +37,12 @@ final readonly class DigestHandler
     {
         try {
             $this->digests->send($message->recipient, $message->frequency);
-        } catch (RateLimitExceededException $rateLimitExceeded) {
-            throw self::later($rateLimitExceeded);
+        } catch (RateLimitExceededException $rateLimitExceededException) {
+            throw $this->later($rateLimitExceededException);
         }
     }
 
-    private static function later(RateLimitExceededException $rateLimitExceeded): RecoverableMessageHandlingException
+    private function later(RateLimitExceededException $rateLimitExceeded): RecoverableMessageHandlingException
     {
         $delay = (int) ceil(((float) $rateLimitExceeded->getRetryAfter()->format('U.u') - microtime(true)) * 1000);
 

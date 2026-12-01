@@ -412,11 +412,11 @@ final class SendingTest extends TestCase
         try {
             $this->confirmationHandler()(new SendConfirmation($ada->id, $list->id));
             self::fail('Expected a recoverable failure.');
-        } catch (RecoverableMessageHandlingException $recoverable) {
-            self::assertSame(12_500, $recoverable->getRetryDelay());
-            self::assertTrue($recoverable->forceRetry());
-            self::assertInstanceOf(RateLimitExceededException::class, $recoverable->getPrevious());
-            self::assertSame('The rate limit of the mail transport is exceeded.', $recoverable->getMessage());
+        } catch (RecoverableMessageHandlingException $recoverableMessageHandlingException) {
+            self::assertSame(12_500, $recoverableMessageHandlingException->getRetryDelay());
+            self::assertTrue($recoverableMessageHandlingException->forceRetry());
+            self::assertInstanceOf(RateLimitExceededException::class, $recoverableMessageHandlingException->getPrevious());
+            self::assertSame('The rate limit of the mail transport is exceeded.', $recoverableMessageHandlingException->getMessage());
         }
 
         self::assertSame([], $this->newsletter->mailer->sent);
@@ -425,8 +425,8 @@ final class SendingTest extends TestCase
         try {
             $this->confirmationHandler()(new SendConfirmation($ada->id, $list->id));
             self::fail('Expected a recoverable failure.');
-        } catch (RecoverableMessageHandlingException $recoverable) {
-            self::assertSame(0, $recoverable->getRetryDelay());
+        } catch (RecoverableMessageHandlingException $recoverableMessageHandlingException) {
+            self::assertSame(0, $recoverableMessageHandlingException->getRetryDelay());
         }
     }
 

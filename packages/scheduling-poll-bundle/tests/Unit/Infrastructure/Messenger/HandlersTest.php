@@ -194,9 +194,9 @@ final class HandlersTest extends TestCase
         try {
             $handler(new SendChosenDate($poll->id, $ids['bob']));
             self::fail('Expected a recoverable failure.');
-        } catch (RecoverableMessageHandlingException $recoverable) {
-            self::assertSame(0, $recoverable->getRetryDelay());
-            self::assertSame('The rate limit of the mail transport is exceeded.', $recoverable->getMessage());
+        } catch (RecoverableMessageHandlingException $recoverableMessageHandlingException) {
+            self::assertSame(0, $recoverableMessageHandlingException->getRetryDelay());
+            self::assertSame('The rate limit of the mail transport is exceeded.', $recoverableMessageHandlingException->getMessage());
         }
 
         $other = new HandlerFailedException(new Envelope(new stdClass()), ['mailer' => new RecoverableMessageHandlingException('Not the limiter.')]);
@@ -205,8 +205,8 @@ final class HandlersTest extends TestCase
         try {
             $handler(new SendChosenDate($poll->id, $ids['bob']));
             self::fail('Expected the failure of the handler.');
-        } catch (HandlerFailedException $handlerFailed) {
-            self::assertSame($other, $handlerFailed);
+        } catch (HandlerFailedException $handlerFailedException) {
+            self::assertSame($other, $handlerFailedException);
         }
 
         $mailer->whileSending = null;

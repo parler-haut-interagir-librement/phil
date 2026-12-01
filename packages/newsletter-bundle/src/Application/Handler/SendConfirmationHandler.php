@@ -119,10 +119,10 @@ final readonly class SendConfirmationHandler
 
         try {
             $this->transport->send($this->composer->compose('confirm-'.substr(hash('sha256', $subscriber->id.$list->id), 0, 24), $subscriber, $this->profiles->get($list->senderProfile), $rendered, '', $list, false));
-        } catch (RateLimitExceededException $rateLimitExceeded) {
-            $delay = (int) ceil(((float) $rateLimitExceeded->getRetryAfter()->format('U.u') - (float) $this->clock->now()->format('U.u')) * 1000);
+        } catch (RateLimitExceededException $rateLimitExceededException) {
+            $delay = (int) ceil(((float) $rateLimitExceededException->getRetryAfter()->format('U.u') - (float) $this->clock->now()->format('U.u')) * 1000);
 
-            throw new RecoverableMessageHandlingException('The rate limit of the mail transport is exceeded.', 0, $rateLimitExceeded, max(0, $delay));
+            throw new RecoverableMessageHandlingException('The rate limit of the mail transport is exceeded.', 0, $rateLimitExceededException, max(0, $delay));
         }
     }
 
