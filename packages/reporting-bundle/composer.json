@@ -47,6 +47,7 @@
         "symfony/messenger": "^8.2",
         "symfony/mime": "^8.2",
         "symfony/notifier": "^8.2",
+        "symfony/rate-limiter": "^8.2",
         "symfony/routing": "^8.2",
         "symfony/scheduler": "^8.2",
         "symfony/security-core": "^8.2",

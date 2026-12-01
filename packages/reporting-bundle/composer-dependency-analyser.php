@@ -12,7 +12,8 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
  * translation contracts and EasyAdmin are used by the production code but only required in development and
  * suggested: the bundle registers the components, the queue, the schedule, the deliveries, the command, the
  * downloads, the access check, the translated headings of the training reports and the EasyAdmin page only when their
- * packages are there.
+ * packages are there. `symfony/rate-limiter` gives the exception a Mailer transport throws past its limiter, only when
+ * the application gave it one.
  */
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
@@ -25,6 +26,7 @@ return new Configuration()
         'symfony/messenger',
         'symfony/mime',
         'symfony/notifier',
+        'symfony/rate-limiter',
         'symfony/scheduler',
         'symfony/security-core',
         'symfony/translation-contracts',
