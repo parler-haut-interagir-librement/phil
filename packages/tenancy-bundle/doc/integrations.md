@@ -128,6 +128,31 @@ Doctrine middleware of an entity manager, `doctrine_ping_connection`, `doctrine_
 `doctrine_dbal_transaction`, so that the connection they ping, close or open a transaction on is the tenant's.
 `TenantMiddleware::BEFORE` lists the eight. Nothing needs listing.
 
+`debug:messenger --middleware` prints the middleware of each bus in the order they are called, so the order the
+container ended with can be read rather than assumed:
+
+```bash
+bin/console debug:messenger --middleware
+```
+
+On a bus whose configuration lists the Doctrine middleware, `Phil\TenancyBundle\Infrastructure\Messenger\TenantMiddleware`
+comes before every `messenger.bus.<bus>.middleware.doctrine_*` and `messenger.bus.<bus>.middleware.doctrine_dbal_*`
+entry, and all of them come before `send_message` and `handle_message`. For a default bus that lists the four
+middleware of a DBAL connection, the part of the list that matters reads:
+
+```text
+Phil\TenancyBundle\Infrastructure\Messenger\TenantMiddleware
+messenger.bus.default.middleware.doctrine_dbal_ping_connection
+messenger.bus.default.middleware.doctrine_dbal_close_connection
+messenger.bus.default.middleware.doctrine_dbal_open_transaction_logger
+messenger.bus.default.middleware.doctrine_dbal_transaction
+messenger.bus.default.middleware.send_message
+messenger.bus.default.middleware.handle_message
+```
+
+A bus that shows a Doctrine middleware above the tenant middleware is one whose configuration lists the tenant
+middleware after it: move it up in the configuration of that bus.
+
 A bus whose configuration lists it keeps it where the configuration puts it, for an application that writes the order
 out:
 

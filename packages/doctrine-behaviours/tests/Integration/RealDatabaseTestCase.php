@@ -34,6 +34,7 @@ use Phil\DoctrineBehaviours\Tests\Unit\Fixtures\Entity\RecipeTranslation;
 use Phil\DoctrineBehaviours\Tests\Unit\Fixtures\Entity\Tag;
 use Phil\DoctrineBehaviours\Tests\Unit\Fixtures\Entity\Ticket;
 use Phil\DoctrineBehaviours\Tests\Unit\Fixtures\MutableBlame;
+use Phil\DoctrineBehaviours\Tests\Unit\Fixtures\TicketPeriod;
 use Phil\DoctrineBehaviours\Translations;
 use Phil\DoctrineBehaviours\VersionEraser;
 use Phil\DoctrineBehaviours\Versions;
@@ -170,6 +171,16 @@ abstract class RealDatabaseTestCase extends TestCase
 
         $reread = $manager->find(Ticket::class, $ticket->datedId());
         self::assertSame('2026-11-04T13:00:00+00:00', $reread?->datedIdTime()?->format('c'));
+    }
+
+    public function testAPeriodIsFoundByItsDatedIdentifiers(): void
+    {
+        TicketPeriod::persist($this->manager());
+
+        self::assertSame(TicketPeriod::ALL, TicketPeriod::inKeyOrder($this->manager()));
+        self::assertSame(TicketPeriod::NOVEMBER, TicketPeriod::between($this->manager(), new DateTimeImmutable('2026-11-01 00:00 UTC'), new DateTimeImmutable('2026-12-01 00:00 UTC')));
+        self::assertSame(['first'], TicketPeriod::between($this->manager(), new DateTimeImmutable('2026-11-01 00:00:00.000 UTC'), new DateTimeImmutable('2026-11-01 00:00:00.001 UTC')));
+        self::assertSame([], TicketPeriod::between($this->manager(), new DateTimeImmutable('2026-11-01 00:00:00.001 UTC'), new DateTimeImmutable('2026-11-15 12:34:56.789 UTC')));
     }
 
     public function testAnOwnerIsErased(): void

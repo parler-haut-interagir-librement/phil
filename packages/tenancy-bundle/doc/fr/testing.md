@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fe3bad8664913b70e83442e9870836b0d43c92a84af91c747d469c7ff6f1a5bc -->
+<!-- phil-dev source-sha256=b360c95e214259c0a69ed14866dbed12572d2c1a0b1e289beab2c38ace9e8ee3 -->
 # Tests
 
 ## Comment le bundle est testé
@@ -52,7 +52,9 @@ SecurityBundle et le bundle, quatre hôtes de boutiques qui partagent un témoin
 prouve les hôtes, le réseau de boutiques, un compte connecté sur une boutique et sur les boutiques qui lui sont liées
 mais sur aucune autre — règle `access_control` comprise —, et le courrier de chaque boutique envoyé à sa façon par le
 *worker* de la file, dans un seul conteneur gardé d'une requête à l'autre comme le garde un serveur de longue durée.
-Lancez-les avec
+Un troisième noyau (`DbalBus\DbalBusKernel` : DBAL sans gestionnaire d'entités, un bus par défaut qui liste les quatre
+middleware de Doctrine d'une connexion DBAL) prouve que le middleware du locataire passe avant chacun d'eux, dans le
+conteneur et dans la liste qu'affiche `debug:messenger --middleware`. Lancez-les avec
 `vendor/bin/phpunit packages/tenancy-bundle/tests/Functional`, sur un autre serveur avec
 `PHIL_TENANCY_TEST_DATABASE_URL`. Installés seuls, là où FrameworkBundle n'est qu'une dépendance de développement et
 où Symfony ne branche aucun répartiteur d'événements, ils sont ignorés.

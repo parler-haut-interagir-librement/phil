@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c035daf8c09f61afa3884d06038cc043bb820e36ede9305acb018639015b0212 -->
+<!-- phil-dev source-sha256=20953da18b751f6927539a80146c32b26c1f667ef348e3510819abdb41ee7063 -->
 # Routes publiques
 
 Une route publique se déclare elle-même, pour qu'aucune route ne soit publique par omission. La déclaration porte sa
@@ -44,10 +44,25 @@ health:
 ```
 
 ```php
-$routes->add('legal', '/legal')->controller(TemplateController::class)->options(['public' => true]);
+$routes->add('old_news', '/news')->redirectToRoute('blog')->options(['public' => true]);
 ```
 
 `PublicRouteDetector` accepte un autre nom d'option quand l'application utilise déjà `public`.
+
+### Routes de gabarit
+
+Le raccourci `->template()` du configurateur de routes, dans Symfony 8.2, fixe la valeur par défaut `_template` d'une
+route, et TwigBundle la change en appel à son `TemplateController` au chargement des routes. La vérification lit cette
+route comme toute autre : son contrôleur est `TemplateController::templateAction`, qui ne porte aucun `#[PublicRoute]`,
+donc une route de gabarit que tout le monde peut lire se déclare par l'option de route :
+
+```php
+$routes->add('legal', '/legal')->template('legal.html.twig')->options(['public' => 'The legal notice.']);
+```
+
+Sans l'option, et sans entrée `access_control` ni pare-feu qui couvre son chemin, la route de gabarit est non couverte.
+Dans une application sans TwigBundle, le routeur refuse une route qui nomme un gabarit et aucun contrôleur au
+chargement des routes, avant que la vérification ne les lise.
 
 ## Publique par la configuration
 
