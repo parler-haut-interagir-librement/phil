@@ -56,13 +56,13 @@ units of work. Each unit of work ends in two steps.
 
 ### At the end: terminate
 
-`RollBackOpenTransactions` listens to the events that end a unit of work:
+`RollBackOpenTransactions` ends each unit of work:
 
-| Event | When it runs |
+| Unit of work | Where it ends |
 |---|---|
-| `kernel.terminate` | After the response is sent, after the application's own listeners (priority `-2048`). |
-| `console.terminate` | Before the tenant of the command is left by `phil/tenancy-bundle`. |
-| `WorkerMessageHandledEvent`, `WorkerMessageFailedEvent` | After a message is handled or has failed (priority `-2048`). |
+| A request | At `kernel.terminate`, after the response is sent, after the application's own listeners (priority `-2048`). |
+| A command | At `console.terminate`, before the tenant of the command is left by `phil/tenancy-bundle`. |
+| A message a worker consumed | In `RollBackOpenTransactionsMiddleware`, once the message is handled or has failed, in the process that handled it, before the tenant middleware leaves the tenant. |
 
 For the connection that follows the tenant, and for `phil_tenancy_database.store_connection` when the bundle declares
 it:
@@ -74,7 +74,8 @@ it:
    open, and the next statement opens a new connection.
 3. A connection never opened in the process is not created; one with no transaction, or closed, is left as it is.
 
-Then the tenant is left: the connection returns to the shared database and the entity managers of the connection are
+Then the tenant is left — by the listener for a request or a command, by the tenant middleware of `phil/tenancy-bundle`
+for a message: the connection returns to the shared database and the entity managers of the connection are
 cleared. A request that throws in the middle of a transaction therefore leaves neither its writes nor its locks to the
 next one, which `kernel.reset` alone would only reach when the next request starts.
 
@@ -94,6 +95,38 @@ A message carries the tenant's reference only, in the stamp of `phil/tenancy-bun
 credentials. The worker enters the tenant of each received message, and the connection follows its placement as it is
 when the message is handled, not as it was when it was sent. With `RefuseUnavailableTenantMiddleware`, a message of a
 suspended tenant throws `TenantDatabaseUnavailable` and is retried by the transport's retry strategy.
+
+`RollBackOpenTransactionsMiddleware` carries Messenger's `#[AsMessageMiddleware(bus: '*')]`, after the tenant middleware
+of `phil/tenancy-bundle` and before the Doctrine middleware, so that `doctrine_transaction` commits or rolls back its own
+transaction first. It acts on the messages a worker consumed, which carry Messenger's `ConsumedByWorkerStamp`; a message
+dispatched, or received from the `sync://` transport inside a request or a command, runs in the transaction of that
+request or command, which ends it.
+
+### `messenger:consume --concurrency`
+
+With `--concurrency=N`, the worker is a parent process that fetches the messages and hands each to one of at most N
+child processes; each child boots the whole application and runs the bus. The two ends of a message are in different
+processes:
+
+| Where | What runs there |
+|---|---|
+| The child | The bus: the tenant middleware, `RefuseUnavailableTenantMiddleware`, `RollBackOpenTransactionsMiddleware`, the Doctrine middleware and the handlers; the reset of the services after each message by default, every N messages with `--no-reset=N`, never with `--no-reset`. |
+| The parent | `WorkerMessageHandledEvent`, `WorkerMessageFailedEvent`, the acknowledgement to the transport and the retry. |
+
+The end of a message is therefore in the bus itself: the child rolls back what the handlers left open and leaves the
+tenant before it takes its next message, whichever tenant that message belongs to, and whatever `--no-reset` says.
+`ConcurrencyPoolTest` runs two such children on messages of two tenants mixed together, without any reset, and finds
+every row in the tenant of its own message.
+
+How to split the messages between workers, and which limits to give them, is in `doc/integrations.md` of
+`phil/tenancy-bundle`, under “Workers and `--concurrency`”.
+
+Each child opens its own connections: the connection that follows the tenant, and the store connection of the bundle
+when it declares one. A worker started with `--concurrency=N` holds up to N times the connections of a worker without
+it, and N + 1 when the parent opens one too. Add up the workers of every host, by database server — the shared one and
+each server that holds dedicated databases — and keep the sum under the server's connection limit (`max_connections`
+on PostgreSQL and MySQL), next to what the web servers hold. Watch the open connections per server, not per
+application: a dedicated tenant moved to another server moves its connections with it.
 
 ## The cache
 

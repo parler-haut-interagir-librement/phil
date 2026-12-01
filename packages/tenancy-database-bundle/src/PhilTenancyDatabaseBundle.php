@@ -29,6 +29,7 @@ use Phil\TenancyDatabaseBundle\Infrastructure\Doctrine\TenantDatabaseMiddleware;
 use Phil\TenancyDatabaseBundle\Infrastructure\Doctrine\TenantDatabaseRouter;
 use Phil\TenancyDatabaseBundle\Infrastructure\Http\RefuseUnavailableTenant;
 use Phil\TenancyDatabaseBundle\Infrastructure\Messenger\RefuseUnavailableTenantMiddleware;
+use Phil\TenancyDatabaseBundle\Infrastructure\Messenger\RollBackOpenTransactionsMiddleware;
 use Phil\TenancyDatabaseBundle\Infrastructure\Migration\MigrationRunner;
 use Phil\TenancyDatabaseBundle\Infrastructure\Move\TenantMover;
 use Phil\TenancyDatabaseBundle\Infrastructure\Placement\ConfiguredPlacements;
@@ -41,8 +42,6 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\KernelEvents;
-use Symfony\Component\Messenger\Event\WorkerMessageFailedEvent;
-use Symfony\Component\Messenger\Event\WorkerMessageHandledEvent;
 use Symfony\Component\Messenger\Middleware\MiddlewareInterface;
 use Symfony\Component\Process\Process;
 
@@ -87,8 +86,8 @@ final class PhilTenancyDatabaseBundle extends AbstractBundle
     public const string CACHE = 'cache';
 
     /**
-     * The priority of the rollback of the transactions left open at `kernel.terminate` and in a Messenger worker: after
-     * the listeners of the application, which may still write.
+     * The priority of the rollback of the transactions left open at `kernel.terminate`: after the listeners of the
+     * application, which may still write.
      */
     public const int ROLLBACK_PRIORITY = -2048;
 
@@ -279,8 +278,9 @@ final class PhilTenancyDatabaseBundle extends AbstractBundle
     }
 
     /**
-     * The rollback of the transactions left open at the end of each request, command and message, on the connection
-     * that follows the tenant and on the store connection of the bundle; a connection not yet created is skipped.
+     * The rollback of the transactions left open at the end of each request, command and message a worker consumed, on
+     * the connection that follows the tenant and on the store connection of the bundle; a connection not yet created is
+     * skipped.
      *
      * @param bool $store whether the bundle declares its own store connection
      */
@@ -301,10 +301,10 @@ final class PhilTenancyDatabaseBundle extends AbstractBundle
             $listener->tag('kernel.event_listener', ['event' => ConsoleEvents::TERMINATE, 'method' => 'endUnitOfWork', 'before' => [TenantOption::class]]);
         }
 
-        if (class_exists(WorkerMessageHandledEvent::class)) {
-            $listener
-                ->tag('kernel.event_listener', ['event' => WorkerMessageHandledEvent::class, 'method' => 'endUnitOfWork', 'priority' => self::ROLLBACK_PRIORITY])
-                ->tag('kernel.event_listener', ['event' => WorkerMessageFailedEvent::class, 'method' => 'endUnitOfWork', 'priority' => self::ROLLBACK_PRIORITY]);
+        if (interface_exists(MiddlewareInterface::class)) {
+            // Autoconfigured: its #[AsMessageMiddleware] puts it on every bus, after the tenant middleware, in the process
+            // that handles each message, a child of the pool of `messenger:consume --concurrency` included.
+            $container->services()->set(RollBackOpenTransactionsMiddleware::class)->args([service(RollBackOpenTransactions::class)])->autoconfigure();
         }
     }
 

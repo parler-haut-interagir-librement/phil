@@ -48,6 +48,13 @@ then skipped, each with the reason. Give the root account, whose password is `ph
 `PHIL_TENANCY_DATABASE_TEST_MYSQL_URL`, as above; the variable is read by the tests of this bundle only, so the other
 packages keep the restricted account. The PostgreSQL account is the server's own, which may create databases.
 
+`ConcurrencyPoolTest` needs no server: it starts two PHP processes on one SQLite file, as the pool of
+`messenger:consume --concurrency=2` does, and hands each a share of messages of two tenants mixed together — some
+without a stamp, one leaving its transaction open, one failing with its transaction open, one whose handler enters a
+tenant itself — without resetting the services between them. Every row is written in the tenant of its own message,
+and none is lost in a transaction another message left open. It is skipped, with the reason, where PHP cannot start a
+process or has no SQLite.
+
 Each server runs two suites. `MySqlTenantDatabasesTest` and `PostgreSqlTenantDatabasesTest` keep the placements in
 memory; they cover two tenants of each kind read one after the other in one request, with no row of one seen by the
 other — through the entity manager, native SQL and `find()` on the same key —, the refusal inside a transaction, the

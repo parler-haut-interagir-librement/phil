@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d43dbeaa43d99eca87c34bf81adf121b9cd9c6128026775505004480559a96c0 -->
+<!-- phil-dev source-sha256=be2947625106a94fd6b16a1c1bc63184016468f82ec4632e0edc5ac3eff5dca2 -->
 # La connexion de chaque locataire
 
 ## Une connexion, réécrite à son ouverture
@@ -59,13 +59,13 @@ n'est conservé entre les unités de travail. Chaque unité de travail se termin
 
 ### À la fin : terminate
 
-`RollBackOpenTransactions` écoute les événements qui terminent une unité de travail :
+`RollBackOpenTransactions` termine chaque unité de travail :
 
-| Événement | Quand il s'exécute |
+| Unité de travail | Où elle se termine |
 |---|---|
-| `kernel.terminate` | Après l'envoi de la réponse, après les écouteurs propres à l'application (priorité `-2048`). |
-| `console.terminate` | Avant que `phil/tenancy-bundle` quitte le locataire de la commande. |
-| `WorkerMessageHandledEvent`, `WorkerMessageFailedEvent` | Après qu'un message est traité ou a échoué (priorité `-2048`). |
+| Une requête | À `kernel.terminate`, après l'envoi de la réponse, après les écouteurs propres à l'application (priorité `-2048`). |
+| Une commande | À `console.terminate`, avant que `phil/tenancy-bundle` quitte le locataire de la commande. |
+| Un message consommé par un *worker* | Dans `RollBackOpenTransactionsMiddleware`, une fois le message traité ou échoué, dans le processus qui l'a traité, avant que le *middleware* du locataire quitte le locataire. |
 
 Pour la connexion qui suit le locataire, et pour `phil_tenancy_database.store_connection` quand le bundle la déclare :
 
@@ -77,7 +77,8 @@ Pour la connexion qui suit le locataire, et pour `phil_tenancy_database.store_co
 3. Une connexion jamais ouverte dans le processus n'est pas créée ; une connexion sans transaction, ou fermée, est
    laissée telle quelle.
 
-Ensuite, le locataire est quitté : la connexion revient à la base partagée et les gestionnaires d'entités de la
+Ensuite, le locataire est quitté — par l'écouteur pour une requête ou une commande, par le *middleware* du locataire de
+`phil/tenancy-bundle` pour un message : la connexion revient à la base partagée et les gestionnaires d'entités de la
 connexion sont vidés. Une requête qui lance une exception au milieu d'une transaction ne laisse donc ni ses écritures
 ni ses verrous à la suivante, ce que `kernel.reset` seul n'atteindrait qu'au début de la requête suivante.
 
@@ -99,6 +100,39 @@ ni des identifiants. Le *worker* entre dans le locataire de chaque message reçu
 tel qu'il est quand le message est traité, non tel qu'il était à l'envoi. Avec `RefuseUnavailableTenantMiddleware`, un
 message d'un locataire suspendu lance `TenantDatabaseUnavailable` et est réessayé par la stratégie de nouvelle tentative
 du transport.
+
+`RollBackOpenTransactionsMiddleware` porte le `#[AsMessageMiddleware(bus: '*')]` de Messenger, après le *middleware* du
+locataire de `phil/tenancy-bundle` et avant celui de Doctrine, pour que `doctrine_transaction` valide ou annule d'abord sa
+propre transaction. Il agit sur les messages qu'un *worker* a consommés, qui portent le `ConsumedByWorkerStamp` de
+Messenger ; un message réparti, ou reçu du transport `sync://` dans une requête ou une commande, s'exécute dans la
+transaction de cette requête ou de cette commande, qui la termine.
+
+### `messenger:consume --concurrency`
+
+Avec `--concurrency=N`, le *worker* est un processus parent qui récupère les messages et confie chacun à l'un d'au plus N
+processus enfants ; chaque enfant démarre toute l'application et exécute le bus. Les deux bouts d'un message sont dans
+des processus différents :
+
+| Où | Ce qui s'y exécute |
+|---|---|
+| L'enfant | Le bus : le *middleware* du locataire, `RefuseUnavailableTenantMiddleware`, `RollBackOpenTransactionsMiddleware`, le *middleware* de Doctrine et les *handlers* ; la réinitialisation des services après chaque message par défaut, tous les N messages avec `--no-reset=N`, jamais avec `--no-reset`. |
+| Le parent | `WorkerMessageHandledEvent`, `WorkerMessageFailedEvent`, l'accusé de réception au transport et la nouvelle tentative. |
+
+La fin d'un message est donc dans le bus lui-même : l'enfant annule ce que les *handlers* ont laissé ouvert et quitte le
+locataire avant de prendre son message suivant, quel que soit le locataire de ce message, et quoi que dise `--no-reset`.
+`ConcurrencyPoolTest` exécute deux enfants de cette sorte sur des messages de deux locataires mêlés, sans aucune
+réinitialisation, et trouve chaque ligne dans le locataire de son propre message.
+
+La façon de répartir les messages entre des *workers*, et les limites à leur donner, est dans `doc/integrations.md` de
+`phil/tenancy-bundle`, sous « Workers and `--concurrency` ».
+
+Chaque enfant ouvre ses propres connexions : la connexion qui suit le locataire, et la connexion du stockage du bundle
+quand il en déclare une. Un *worker* démarré avec `--concurrency=N` détient jusqu'à N fois les connexions d'un *worker*
+sans cette option, et N + 1 quand le parent en ouvre une aussi. Additionnez les *workers* de chaque hôte, par serveur de
+base de données — le serveur partagé et chaque serveur qui détient des bases dédiées —, et gardez la somme sous la limite
+de connexions du serveur (`max_connections` sur PostgreSQL et MySQL), à côté de ce que détiennent les serveurs web.
+Surveillez les connexions ouvertes par serveur, non par application : un locataire dédié déplacé vers un autre serveur
+y déplace ses connexions.
 
 ## Le cache
 

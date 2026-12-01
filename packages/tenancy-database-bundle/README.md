@@ -27,7 +27,7 @@ component, Messenger and FrameworkBundle's cache pools are optional. It works on
 |---|---|
 | `TenantDatabaseRouter`, `TenantDatabaseMiddleware`, `TenantDatabaseDriver` | Implemented and tested on MySQL and PostgreSQL |
 | `TenantConnectionSwitch` | Implemented and tested on MySQL and PostgreSQL; a tenant activation, reset with the kernel |
-| `RollBackOpenTransactions` | Implemented and tested on MySQL and PostgreSQL; at `kernel.terminate`, `console.terminate` and the end of each Messenger message |
+| `RollBackOpenTransactions`, `RollBackOpenTransactionsMiddleware` | Implemented and tested on MySQL, PostgreSQL and SQLite; at `kernel.terminate`, `console.terminate` and the end of each message a worker consumed, in a child of `messenger:consume --concurrency` too |
 | `ConfiguredPlacements`, `PlacedTenants`, `PlacementStore` | Implemented and tested |
 | `DbalPlacementStore`, `DbalTenantDatabaseAvailability`, `StoreTables`, `StoreSchemaListener`, `PinnedConnection` | Implemented and tested on MySQL and PostgreSQL; the default availability |
 | `TenantDatabaseAvailability`, `CacheTenantDatabaseAvailability`, `TenantAvailabilityGuard` | Implemented and tested; the cache pool with `availability: cache`, not durable |

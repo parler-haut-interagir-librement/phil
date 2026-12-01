@@ -10,7 +10,6 @@ use Doctrine\DBAL\DriverManager;
 use Override;
 use Phil\TenancyBundle\Application\TenantContext;
 use Phil\TenancyBundle\Domain\ValueObject\TenantId;
-use Phil\TenancyBundle\Infrastructure\Messenger\TenantStamp;
 use Phil\TenancyDatabaseBundle\Infrastructure\Doctrine\RollBackOpenTransactions;
 use Phil\TenancyDatabaseBundle\Tests\Unit\Fixture\RecordingLogger;
 use Phil\TenancyDatabaseBundle\Tests\Unit\Fixture\RefusedRollback;
@@ -18,11 +17,6 @@ use Phil\TenancyDatabaseBundle\Tests\Unit\Fixture\WatchingActivation;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LogLevel;
-use RuntimeException;
-use stdClass;
-use Symfony\Component\Messenger\Envelope;
-use Symfony\Component\Messenger\Event\WorkerMessageFailedEvent;
-use Symfony\Component\Messenger\Event\WorkerMessageHandledEvent;
 
 #[CoversClass(RollBackOpenTransactions::class)]
 final class RollBackOpenTransactionsTest extends TestCase
@@ -57,7 +51,7 @@ final class RollBackOpenTransactionsTest extends TestCase
         $unopened = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
         $this->context->enter(TenantId::fromString('retail'));
 
-        new RollBackOpenTransactions([$this->connection, $unopened], $this->context, $this->logger)->endUnitOfWork(new stdClass());
+        new RollBackOpenTransactions([$this->connection, $unopened], $this->context, $this->logger)->endUnitOfWork();
 
         self::assertSame([], $this->logger->records);
         self::assertNull($this->context->current());
@@ -72,7 +66,7 @@ final class RollBackOpenTransactionsTest extends TestCase
         $this->connection->beginTransaction();
         $this->connection->executeStatement("INSERT INTO note (text) VALUES ('kept back')");
 
-        $this->rollback->endUnitOfWork(new stdClass());
+        $this->rollback->endUnitOfWork();
 
         self::assertSame([[LogLevel::WARNING, self::WARNING, ['tenant' => 'retail']]], $this->logger->records);
         self::assertSame([0], $this->activation->left, 'Rolled back before the tenant is left.');
@@ -88,7 +82,7 @@ final class RollBackOpenTransactionsTest extends TestCase
         $this->connection->beginTransaction();
         $this->connection->executeStatement("INSERT INTO note (text) VALUES ('inner')");
 
-        $this->rollback->endUnitOfWork(new stdClass());
+        $this->rollback->endUnitOfWork();
 
         self::assertSame(0, $this->connection->getTransactionNestingLevel());
         self::assertTrue($this->connection->isConnected());
@@ -102,7 +96,7 @@ final class RollBackOpenTransactionsTest extends TestCase
         $this->store->beginTransaction();
         $this->store->executeStatement("INSERT INTO note (text) VALUES ('store')");
 
-        $this->rollback->endUnitOfWork(new stdClass());
+        $this->rollback->endUnitOfWork();
 
         self::assertFalse($this->connection->isTransactionActive());
         self::assertFalse($this->store->isTransactionActive());
@@ -120,7 +114,7 @@ final class RollBackOpenTransactionsTest extends TestCase
         $connection->commit();
         $connection->executeStatement("INSERT INTO note (text) VALUES ('uncommitted')");
 
-        new RollBackOpenTransactions([$connection], $this->context, $this->logger)->endUnitOfWork(new stdClass());
+        new RollBackOpenTransactions([$connection], $this->context, $this->logger)->endUnitOfWork();
 
         self::assertSame(1, $connection->getTransactionNestingLevel(), 'The transaction a connection without autocommit begins again.');
         self::assertSame(0, $this->notes($connection));
@@ -134,7 +128,7 @@ final class RollBackOpenTransactionsTest extends TestCase
         $connection->beginTransaction();
         $connection->beginTransaction();
 
-        new RollBackOpenTransactions([$connection, $this->store], $this->context, $this->logger)->endUnitOfWork(new stdClass());
+        new RollBackOpenTransactions([$connection, $this->store], $this->context, $this->logger)->endUnitOfWork();
 
         self::assertSame(1, $connection->attempts, 'Closed at the first refusal.');
         self::assertFalse($connection->isConnected());
@@ -148,36 +142,44 @@ final class RollBackOpenTransactionsTest extends TestCase
         $this->connection->beginTransaction();
         $this->connection->close();
 
-        $this->rollback->endUnitOfWork(new stdClass());
+        $this->rollback->endUnitOfWork();
 
         self::assertFalse($this->connection->isConnected());
         self::assertSame([], $this->logger->records);
     }
 
-    public function testTheTenantOfAMessageIsReadFromItsStampOnceTheTenantIsLeft(): void
+    public function testARollBackAloneKeepsTheTenant(): void
+    {
+        $this->context->enter(TenantId::fromString('retail'));
+        $this->connection->beginTransaction();
+
+        $this->rollback->rollBack();
+
+        self::assertFalse($this->connection->isTransactionActive());
+        self::assertSame('retail', $this->context->current()?->value);
+        self::assertSame([], $this->activation->left);
+        self::assertSame([[LogLevel::WARNING, self::WARNING, ['tenant' => 'retail']]], $this->logger->records);
+    }
+
+    public function testTheGivenTenantIsNamedWhenNoTenantIsActive(): void
     {
         $this->connection->beginTransaction();
-        $envelope = new Envelope(new stdClass(), [new TenantStamp('wholesale')]);
-
-        $this->rollback->endUnitOfWork(new WorkerMessageHandledEvent($envelope, 'async'));
+        $this->rollback->rollBack('wholesale');
         $this->connection->beginTransaction();
-        $this->rollback->endUnitOfWork(new WorkerMessageFailedEvent($envelope, 'async', new RuntimeException('Failed.')));
-        $this->connection->beginTransaction();
-        $this->rollback->endUnitOfWork(new WorkerMessageHandledEvent(new Envelope(new stdClass()), 'async'));
+        $this->rollback->rollBack();
 
         self::assertSame([
-            [LogLevel::WARNING, self::WARNING, ['tenant' => 'wholesale']],
             [LogLevel::WARNING, self::WARNING, ['tenant' => 'wholesale']],
             [LogLevel::WARNING, self::WARNING, ['tenant' => null]],
         ], $this->logger->records);
     }
 
-    public function testTheActiveTenantComesBeforeTheStampOfAMessage(): void
+    public function testTheActiveTenantComesBeforeTheGivenOne(): void
     {
         $this->context->enter(TenantId::fromString('retail'));
         $this->connection->beginTransaction();
 
-        $this->rollback->endUnitOfWork(new WorkerMessageHandledEvent(new Envelope(new stdClass(), [new TenantStamp('wholesale')]), 'async'));
+        $this->rollback->rollBack('wholesale');
 
         self::assertSame([[LogLevel::WARNING, self::WARNING, ['tenant' => 'retail']]], $this->logger->records);
     }
@@ -186,7 +188,7 @@ final class RollBackOpenTransactionsTest extends TestCase
     {
         $this->connection->beginTransaction();
 
-        new RollBackOpenTransactions([$this->connection], $this->context)->endUnitOfWork(new stdClass());
+        new RollBackOpenTransactions([$this->connection], $this->context)->endUnitOfWork();
 
         self::assertFalse($this->connection->isTransactionActive());
     }

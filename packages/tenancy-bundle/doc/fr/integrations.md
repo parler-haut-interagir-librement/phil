@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f06d512251203b380b16dadd32d509a98a58bacffbf6d3ca8e6dd2093195111b -->
+<!-- phil-dev source-sha256=0344b17758f8c18dfbef6fbe2f8c2fb1862e244b86fddf01546a241f77ba5dec -->
 # Intégrations
 
 Ce que le bundle branche autour d'`ActiveTenant` : le contexte du locataire, l'écouteur de requêtes, le changement,
@@ -185,18 +185,69 @@ services:
 | Répartie dans un locataire, sans `TenantStamp` | Ajoute un `TenantStamp` avec la référence du locataire |
 | Répartie avec un `TenantStamp` déjà présent | Le garde |
 | Répartie hors de tout locataire | N'ajoute rien |
-| Reçue d'un transport avec un `TenantStamp` | La traite dans ce locataire, puis ramène le *worker* à son propre locataire |
-| Reçue sans estampille | La traite dans le locataire du *worker*, en général aucun, où le filtre échoue en mode fermé |
+| Consommée par un *worker*, avec un `TenantStamp` | La traite dans ce locataire, puis quitte le locataire, même quand les *handlers* sont entrés dans un autre ou ont échoué |
+| Consommée par un *worker*, sans estampille | La traite dans le locataire alors actif — aucun dans un *worker*, où le filtre échoue en mode fermé —, puis quitte le locataire |
+| Reçue du transport `sync://`, avec un `TenantStamp` | La traite dans ce locataire, puis revient au locataire de la requête ou de la commande |
+| Reçue du transport `sync://`, sans estampille | La traite dans le locataire de la requête ou de la commande |
 
 L'estampille porte la référence sous forme de chaîne, que tout sérialiseur de transport conserve, et rien d'autre du
 locataire : ni nom, ni réglage, ni donnée personnelle. Son constructeur refuse une valeur qui n'est pas une référence
 valide. Un message traité de façon synchrone est traité dans le locataire de celui qui l'a réparti.
 
 Les messages restent courts et portent des identifiants : un message qui agit sur un contenu lourd porte l'identifiant
-de ce contenu, ou emploie le *claim check* de Messenger, plutôt que le contenu lui-même. Un *worker* quitte le locataire
-après chaque message, et Symfony réinitialise les services entre les messages (`kernel.reset`) : aucun locataire n'est
-donc transporté d'un message au suivant. Le courrier mis en file dans un locataire est envoyé dans ce locataire
-([mail.md](mail.md)).
+de ce contenu, ou emploie le *claim check* de Messenger, plutôt que le contenu lui-même. Un message qu'un *worker* a
+consommé porte le `ConsumedByWorkerStamp` de Messenger : le *middleware* quitte le locataire une fois le message traité
+ou échoué, dans le processus qui l'a traité, de sorte qu'aucun locataire n'est transporté d'un message au suivant, que
+Symfony réinitialise les services entre les messages (`kernel.reset`) ou non. Le courrier mis en file dans un locataire
+est envoyé dans ce locataire ([mail.md](mail.md)).
+
+### Les *workers* et `--concurrency`
+
+`messenger:consume --concurrency=N` fait du *worker* un processus parent qui récupère les messages et confie chacun à
+l'un d'au plus N processus enfants, dont chacun démarre toute l'application. Le bus — ce *middleware*, le *middleware*
+de Doctrine et les *handlers* — s'exécute dans l'enfant ; `WorkerMessageHandledEvent`, `WorkerMessageFailedEvent`,
+l'accusé de réception et la nouvelle tentative s'exécutent dans le parent. L'enfant réinitialise ses services après
+chaque message par défaut, tous les N messages avec `--no-reset=N`, jamais avec `--no-reset`. Une application qui
+termine un message sur ces événements du *worker*, ou qui compte sur `kernel.reset`, laisse à l'enfant le locataire, la
+transaction ou les verrous du message précédent : terminez plutôt l'unité de travail dans un *middleware* du bus, comme
+celui-ci quitte le locataire et comme `phil/tenancy-database-bundle` annule les transactions restées ouvertes.
+
+Chaque enfant ouvre ses propres connexions. Un *worker* démarré avec `--concurrency=N` détient jusqu'à N fois les
+connexions à la base de données d'un *worker* sans cette option : additionnez les *workers* de chaque hôte par serveur
+de base de données, gardez la somme sous la limite de connexions du serveur, à côté de ce que détiennent les serveurs
+web, et surveillez les connexions ouvertes par serveur.
+
+Les enfants apprennent comment répartir chaque sorte de message. Les messages sont groupés par bus, transport et classe ;
+le premier message d'un groupe s'exécute seul pendant que les autres de son groupe attendent, pour savoir si un
+*handler* par lots le prend. Un groupe dont le *handler* travaille par lots est ensuite fixé à un enfant ; tout autre
+est réparti sur tous les enfants. Ce qui a été appris vit dans la mémoire du parent : chaque redémarrage — `--time-limit`,
+`--memory-limit`, un déploiement, une panne — l'apprend de nouveau, le premier message de chaque groupe seul. Donc :
+
+- **Les classes lentes sur un transport à part.** Un message qui attend derrière le premier message, lent, de son
+  groupe, ou derrière un bassin occupé, n'attend rien dont il a besoin.
+- **Un second `messenger:consume` pour ce qui est urgent.** Son propre transport, son propre *worker*, sans
+  `--concurrency` quand ses *handlers* sont courts : le parent d'un bassin devient le goulot d'étranglement des messages
+  courts.
+- **`--time-limit` à partir du *handler* le plus lent.** Bien au-dessus, pour qu'un *worker* ne s'arrête pas au milieu
+  de son plus long message, et assez long pour que le premier message de chaque groupe, seul après chaque redémarrage,
+  soit une petite part du temps.
+- **`--memory-limit` pour les fuites.** Il arrête un enfant qui grossit, et le parent le remplace sans réapprendre les
+  groupes ; ce n'est pas un moyen de borner la durée du *worker*.
+- **`--concurrency` seulement pour les *handlers* lents.** Les *handlers* qui attendent le réseau ou un disque y gagnent ;
+  les courts n'y gagnent rien. Avec des *handlers* par lots, chaque groupe reste sur un enfant, de sorte que le gain est
+  plafonné par le nombre de groupes qui travaillent par lots : plusieurs *workers* conviennent mieux à une seule classe
+  par lots.
+
+Depuis Symfony 8.2.0, le parent n'envoie plus de vidage périodique à un enfant qui est dans un *handler* (symfony/symfony
+#68459) : un *handler* lent ne retient donc plus le parent et les autres enfants jusqu'à sa fin. Un *worker* qui s'arrête
+vide encore chaque enfant, et attend le plus occupé.
+
+Un *handler* par lots qui sert plusieurs locataires reçoit les messages d'un groupe, quel que soit le locataire de chacun,
+et son vidage s'exécute dans le locataire du message qui l'a déclenché. Il lit le locataire de chaque message à mesure
+que le message lui parvient — `TenantContext::current()` —, le garde à côté du message et traite le lot un locataire à
+la fois : chaque groupe de messages dans `TenantContext::within()` pour son locataire, vidé à part, ses messages
+accusés ensemble une fois qu'il réussit, ou rejetés chacun avec l'échec quand il échoue. Deux locataires ne sont jamais
+écrits dans un même vidage.
 
 ## La console
 
