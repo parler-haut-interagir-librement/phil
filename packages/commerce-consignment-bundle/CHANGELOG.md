@@ -4,6 +4,17 @@ All notable changes to `phil/commerce-consignment-bundle` will be documented in 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Security
+
+- Requires `phil/commerce-bundle` 0.5.3-alpha, which bounds the body of a payment webhook it reads before the gateway
+  verifies it; earlier versions are no longer accepted.
+- Requires `phil/commerce-logistics-bundle` 0.3.0-alpha, which ships an order only once it is paid or otherwise
+  authorized; earlier versions are no longer accepted.
+
 ## 0.1.1-alpha - 2026-11-29
 
 ### Fixed

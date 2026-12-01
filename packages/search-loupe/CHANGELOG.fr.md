@@ -11,9 +11,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.1.3-alpha.
 
-### Modifié
+### Sécurité
 
-- Exige la dernière mineure de `phil/search-bundle` (0.3). Le port `SearchIndex` qu'il implémente est le même qu'en 0.2.
+- Exige la dernière mineure de `phil/search-bundle` (0.3) : la 0.2.0-alpha, sans les correctifs de sécurité de la
+  0.3.0-alpha, n'est plus acceptée. Le port `SearchIndex` qu'il implémente est le même qu'en 0.2.
 
 ## 0.1.2-alpha - 2026-11-24
 

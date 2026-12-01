@@ -13,6 +13,8 @@ La prochaine version est la 0.2.3-alpha.
 
 ### Sécurité
 
+- Exige `phil/url` 0.1.2-alpha, qui lit un chemin comme l'ouvre un navigateur, pour que `..` et ses encodages ne passent
+  plus un préfixe permis ; les versions antérieures ne sont plus acceptées.
 - Une redirection d'une adresse HTTPS vers une adresse HTTP est refusée avec `RefusedAddress::downgrade()`, quels que
   soient son statut (`301`, `302`, `303`, `307`, `308`) et son hôte : les en-têtes, le corps qu'une `307` ou une `308`
   envoie de nouveau, et la réponse voyageraient en clair, là où on peut les lire ou les changer. Une redirection de HTTP

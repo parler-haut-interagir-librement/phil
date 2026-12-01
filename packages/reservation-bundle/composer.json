@@ -38,8 +38,8 @@
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/persistence": "^4.2",
-        "phil/calendar-bundle": "^0.1@dev",
-        "phil/recurrence-bundle": "^0.1@dev",
+        "phil/calendar-bundle": "^0.2@dev",
+        "phil/recurrence-bundle": "^0.2@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2",
         "symfony/console": "^8.2",

@@ -32,7 +32,7 @@
         "symfony/service-contracts": "^3.8"
     },
     "require-dev": {
-        "phil/commerce-subscription-bundle": "^0.2@dev",
+        "phil/commerce-subscription-bundle": "^0.3@dev",
         "phil/money": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",

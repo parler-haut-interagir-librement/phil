@@ -23,7 +23,7 @@
         "ext-dom": "*",
         "ext-libxml": "*",
         "ext-sodium": "*",
-        "phil/paged-media-bundle": "^0.1@dev",
+        "phil/paged-media-bundle": "^0.1.1@dev",
         "symfony/process": "^8.2"
     },
     "require-dev": {

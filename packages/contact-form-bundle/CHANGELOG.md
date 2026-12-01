@@ -22,6 +22,11 @@ The next version is 0.2.0-alpha.
   so that the site names its sender once. `GlobalSenderPass` fails the build when there is neither.
   `ContactMailer` takes a `?string` sender.
 
+### Security
+
+- Requires `phil/spam-protection-bundle` 0.3.1-alpha, which keeps the nonce of a token out of its lock and cache keys
+  and derives the key of the counts per client by HKDF; earlier versions are no longer accepted.
+
 ## 0.1.3-alpha - 2026-11-25
 
 ### Security

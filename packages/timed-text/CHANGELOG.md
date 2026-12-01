@@ -4,6 +4,15 @@ All notable changes to `phil/timed-text` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Security
+
+- Requires `phil/url` 0.1.2-alpha, which reads a path as a browser opens it, so that `..` and its encodings no longer
+  get past an allowed prefix; earlier versions are no longer accepted.
+
 ## 0.1.1-alpha - 2026-11-20
 
 A WebVTT file holding more than 100,000 notes, 1,000 regions or 1,000 style blocks is

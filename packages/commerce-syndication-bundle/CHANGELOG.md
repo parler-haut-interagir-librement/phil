@@ -8,8 +8,18 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.4-alpha.
 
+### Changed
+
+- Requires `phil/ddd-bundle` 0.3, the minor version published on 2026-12-01, and no earlier one.
+
 ### Security
 
+- Requires `phil/commerce-bundle` 0.5.3-alpha, which bounds the body of a payment webhook it reads before the gateway
+  verifies it; earlier versions are no longer accepted.
+- Requires `phil/safe-http` 0.2.4-alpha, which refuses a redirect from HTTPS to HTTP and keeps the secrets of an address
+  out of its error messages; earlier versions are no longer accepted.
+- Requires `phil/url` 0.1.2-alpha, which reads a path as a browser opens it, so that `..` and its encodings no longer
+  get past an allowed prefix; earlier versions are no longer accepted.
 - `HttpClientTransport` posted a partner's messages with the raw HTTP client, to any address its endpoint named, and a
   partner's endpoint was only checked to begin with `https://`: an endpoint on the loopback, a private network or a
   cloud metadata address was reached by the courier. The endpoint is now read by `phil/url` and kept in its canonical

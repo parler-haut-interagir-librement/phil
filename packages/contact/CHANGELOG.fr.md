@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=33e0e420a42a5ab51f688fa12d4eac926715c2b5e07d703494c894149e4a74f0 -->
+<!-- phil-dev source-sha256=f5c3df11da31af98f405868c28859f80149acf16169b5f5cd8a05010a0a52093 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,13 @@ La prochaine version est la 0.1.1-alpha.
 
 - La majuscule de ce que `PersonName::sortKey()` garde d'une particule suit les règles de la langue du nom, par
   `symfony/string`, désormais requis : `İbn Sina, Ali` pour un nom turc plutôt que `Ibn Sina, Ali`, `IJ` en néerlandais.
+
+### Sécurité
+
+- Exige `phil/phone` 0.1.2-alpha, qui n'écrit plus le numéro saisi dans les messages de ses exceptions ; les versions
+  antérieures ne sont plus acceptées.
+- Exige `phil/url` 0.1.2-alpha, qui lit un chemin comme l'ouvre un navigateur, pour que `..` et ses encodages ne passent
+  plus un préfixe permis ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-11-12
 

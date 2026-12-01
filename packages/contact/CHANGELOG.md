@@ -15,6 +15,13 @@ The next version is 0.1.1-alpha.
 - The capital of what `PersonName::sortKey()` keeps of a particle follows the rules of the name's language, through
   `symfony/string`, now required: `İbn Sina, Ali` for a Turkish name rather than `Ibn Sina, Ali`, `IJ` in Dutch.
 
+### Security
+
+- Requires `phil/phone` 0.1.2-alpha, which no longer writes the number typed in the messages of its exceptions; earlier
+  versions are no longer accepted.
+- Requires `phil/url` 0.1.2-alpha, which reads a path as a browser opens it, so that `..` and its encodings no longer
+  get past an allowed prefix; earlier versions are no longer accepted.
+
 ## 0.1.0-alpha - 2026-11-12
 
 ### Added

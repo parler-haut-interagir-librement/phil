@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=196aaf2b9116b7c0ac38ffc3fce9773382e8ce622673f9267227ae689fef982d -->
+<!-- phil-dev source-sha256=18c7108920d4f295fcf69d407dfc4fd27a4083997924b2c4eaa21559c594e317 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,11 @@ La prochaine version est la 0.1.2-alpha.
 - L'identifiant de trace de la requête d'un `GotenbergFailure` est `$traceId`, le nom du troisième paramètre de son
   constructeur et du dernier de `GotenbergFailure::fromStatus()` : `$trace` déclarait de nouveau le `$trace` privé
   d'`Exception`, qui garde la pile d'appels que `getTrace()` renvoie.
+
+### Sécurité
+
+- Exige `phil/url` 0.1.2-alpha, qui lit un chemin comme l'ouvre un navigateur, pour que `..` et ses encodages ne passent
+  plus un préfixe permis ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.1-alpha - 2026-11-25
 

@@ -4,6 +4,21 @@ All notable changes to `phil/commerce-stored-value-bundle` will be documented in
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.2-alpha.
+
+### Changed
+
+- Requires `phil/ddd-bundle` 0.3, the minor version published on 2026-12-01, and no earlier one.
+
+### Security
+
+- Requires `phil/commerce-bundle` 0.5.3-alpha, which bounds the body of a payment webhook it reads before the gateway
+  verifies it; earlier versions are no longer accepted.
+- Requires `phil/paged-media` 0.1.1-alpha, which puts a timeout on its calls to the vault; earlier versions are no
+  longer accepted.
+
 ## 0.2.1-alpha - 2026-11-26
 
 ### Changed

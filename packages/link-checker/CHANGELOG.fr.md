@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=62cd99401491ccb9c048c7f157da36e27611694bd1bb3bdd91ca5f721ef31095 -->
+<!-- phil-dev source-sha256=88440372a24678d471b7d858a7ba4287aad69c3cbaf8c91e3737f30a1423f074 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/link-checker` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Sécurité
+
+- Exige `phil/safe-http` 0.2.4-alpha, qui refuse une redirection de HTTPS vers HTTP et garde les secrets d'une adresse
+  hors de ses messages d'erreur ; les versions antérieures ne sont plus acceptées.
+- Exige `phil/url` 0.1.2-alpha, qui lit un chemin comme l'ouvre un navigateur, pour que `..` et ses encodages ne passent
+  plus un préfixe permis ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-11-24
 

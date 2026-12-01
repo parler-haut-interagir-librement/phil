@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d20356e4bf7ede5457621aad4dcb9b4e202828bf705bc223b02e30fac14e6058 -->
+<!-- phil-dev source-sha256=b6b6992b8ad82f546570ebeec3a57687c2c15510236a47fc2371dfef75f080cd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,17 @@ La prochaine version est la 0.2.0-alpha.
 - Une propriété de type `ContactCard` est associée à `phil_contact`, de sorte que son `#[ORM\Column]` ne nomme aucun
   type : le bundle ajoute sa classe au mappeur de champs typés partagé `phil.doctrine.typed_field_mapper`, chaîné après
   celui de l'application, une fois le type enregistré. Une colonne qui nomme son `type` le garde.
+
+### Modifié
+
+- Exige `phil/url-bundle` 0.2, la mineure publiée le 2026-12-01, et aucune plus ancienne.
+
+### Sécurité
+
+- Exige `phil/phone-bundle` 0.2, la mineure publiée le 2026-12-01 : la 0.1.1-alpha et les précédentes, dont le
+  `PhoneNumberTransformer` écrivait le numéro saisi dans ses messages jusqu'à la 0.1.2-alpha, ne sont plus acceptées.
+- Exige `phil/phone` 0.1.2-alpha, qui n'écrit plus le numéro saisi dans les messages de ses exceptions ; les versions
+  antérieures ne sont plus acceptées.
 
 ## 0.1.1-alpha - 2026-11-25
 

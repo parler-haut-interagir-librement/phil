@@ -13,6 +13,16 @@ The next version is 0.4.1-alpha.
 - Requires the latest minor of each dependency (`phil/safe-http` 0.2, `symfony/service-contracts` 3.8), and of each
   development requirement (`symfony/http-client-contracts` 3.8).
 
+### Security
+
+- Requires `web-token/jwt-library` 4.2.6 or later, which fixes the advisories published on 2026-10-30 and 2026-11-08:
+  the length of an AES-GCM tag, the key sizes of `dir`, AES key wrap and RSA, the timing of RSA-OAEP and RSA1_5, the
+  cost of a crafted token, and decryption keys in stack traces; earlier versions are no longer accepted.
+- Requires `phil/safe-http` 0.2.4-alpha, which refuses a redirect from HTTPS to HTTP and keeps the secrets of an address
+  out of its error messages; earlier versions are no longer accepted.
+- Requires `phil/url` 0.1.2-alpha, which reads a path as a browser opens it, so that `..` and its encodings no longer
+  get past an allowed prefix; earlier versions are no longer accepted.
+
 ## 0.4.0-alpha - 2026-11-18
 
 The verifier refuses tokens whose registered claims contradict their credential and

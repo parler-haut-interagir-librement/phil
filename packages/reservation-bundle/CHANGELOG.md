@@ -10,6 +10,8 @@ The next version is 0.1.1-alpha.
 
 ### Changed
 
+- The development requirements accept `phil/calendar-bundle` 0.2 and `phil/recurrence-bundle` 0.2, the minor versions of
+  their main branches and no earlier one, so that the package installs on its own beside those bundles.
 - Requires the latest minor of each dependency (`doctrine/orm` 3.8, `doctrine/dbal` 4.6, `symfony/polyfill-php86`
   1.43, `symfony/translation-contracts` 3.8), and of each development requirement (`doctrine/doctrine-bundle` 3.4,
   `doctrine/persistence` 4.2, `symfony/event-dispatcher-contracts` 3.8).

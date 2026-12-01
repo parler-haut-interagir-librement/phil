@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3be9e2449b2d6a057e1d7a1375c89bb1f8ccf46ead76aaff34de35db0241e79f -->
+<!-- phil-dev source-sha256=deea329535fca7e53b71c5ef50fa6c640cce98c60a002ed56850e7d281d4abd6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/event-weather` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Sécurité
+
+- Exige `phil/geo` 0.1.1-alpha, qui borne d'un délai ses adaptateurs HTTP et n'envoie plus d'adresse privée à ipstack ;
+  les versions antérieures ne sont plus acceptées.
+- Exige `phil/url` 0.1.2-alpha, qui lit un chemin comme l'ouvre un navigateur, pour que `..` et ses encodages ne passent
+  plus un préfixe permis ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.1-alpha - 2026-11-24
 

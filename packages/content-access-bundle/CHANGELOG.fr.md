@@ -7,6 +7,17 @@ Tous les changements notables de `phil/content-access-bundle` seront consignés 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+Développement seulement.
+
+### Modifié
+
+- Les prérequis de développement acceptent `phil/commerce-subscription-bundle` 0.3, la version mineure de sa branche
+  principale et aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+
 ## 0.1.0-alpha - 2026-11-28
 
 ### Ajouté

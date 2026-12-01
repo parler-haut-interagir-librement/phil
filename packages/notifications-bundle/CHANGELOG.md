@@ -18,7 +18,7 @@ The next version is 0.5.0-alpha.
 
 ### Changed
 
-- The development requirements accept `phil/standard-webhooks-bundle` 0.3, the minor version of its main branch and no
+- The development requirements accept `phil/standard-webhooks-bundle` 0.4, the minor version of its main branch and no
   earlier one, so that the package installs on its own beside that bundle.
 - The schedule `phil_notifications` is stateful by default: the bundle prepends `stateful: true` and
   `process_only_last_missed_run: true` to `scheduler.schedules.phil_notifications` of Symfony 8.2, so that a worker that
@@ -35,6 +35,11 @@ The next version is 0.5.0-alpha.
   `InvalidArgumentException`, which answered 500, and French puts 0 and a fraction in the singular, as its plural rules
   ask. A number is printed in the format of the locale (`1,000,000`, `1 000 000`). An application that overrides one of
   these keys moves it to its own `phil_notifications+intl-icu` catalogue, in ICU MessageFormat.
+
+### Security
+
+- Requires `phil/url` 0.1.2-alpha, which reads a path as a browser opens it, so that `..` and its encodings no longer
+  get past an allowed prefix; earlier versions are no longer accepted.
 
 ## 0.4.1-alpha - 2026-11-25
 

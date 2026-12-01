@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7f0c55c16877f91c125b77fea703a3a55684828e4fca8bc41a89f8c09c83ced3 -->
+<!-- phil-dev source-sha256=3593d9d2fe09081b38fa54f8b8d05be1b3f7fb42b1917fdfddb2ba2590b4c1e5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ Développement seulement.
 
 ### Modifié
 
+- Les prérequis de développement acceptent `phil/media-bundle` 0.3, la version mineure de sa branche principale et
+  aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
 - Les prérequis de développement demandent la dernière mineure de chaque dépendance (`twig/twig` 3.31).
 - Les prérequis de développement prennent `twig/twig` 3.31.1 ou plus récent, qui corrige les avis sur son bac à sable
   publiés le 2026-11-24.

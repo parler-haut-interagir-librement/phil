@@ -10,6 +10,7 @@ The next version is 0.4.0-alpha.
 
 ### Changed
 
+- Requires `phil/ddd-bundle` 0.3, the minor version published on 2026-12-01, and no earlier one.
 - The identifiers `DimensionContentId`, `RouteId` and `WorkingCopyId` use the concrete `IdentifierType` of
   `phil/ddd-bundle`, registered under the name of their class: `DimensionContentIdType`, `RouteIdType` and
   `WorkingCopyIdType` go, with the type names `phil_content_dimension_content_id`, `phil_content_route_id` and
@@ -25,6 +26,13 @@ The next version is 0.4.0-alpha.
   `ContentWorkflow::eventsToDispatch()` gives the events argument of both.
 - The development requirements accept `phil/search-bundle` 0.3, the minor version of its main branch and no earlier one,
   so that the package installs on its own beside that bundle.
+
+### Security
+
+- Requires `phil/sitemap` 0.1.1-alpha, which reads an address as a browser does, so that a user name no longer passes
+  for the host; earlier versions are no longer accepted.
+- Requires `phil/url` 0.1.2-alpha, which reads a path as a browser opens it, so that `..` and its encodings no longer
+  get past an allowed prefix; earlier versions are no longer accepted.
 
 ## 0.3.2-alpha - 2026-11-26
 

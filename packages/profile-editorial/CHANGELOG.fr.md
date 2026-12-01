@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7eba934de4f60e526c2eae5d65e5d8803ee2a563558a59d2bd0020ef5bdd0ceb -->
+<!-- phil-dev source-sha256=eaffb5871e723c9538847d99a75f2a9edcdfa977724327b02f73bdafec143842 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/profile-editorial` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Modifié
+
+- Il suit `phil/content-warnings-bundle` 0.2, la mineure publiée le 2026-12-01, au lieu de 0.1.
 
 ## 0.1.0-alpha - 2026-11-18
 

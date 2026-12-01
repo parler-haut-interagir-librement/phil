@@ -12,6 +12,8 @@ The next version is 0.1.2-alpha.
 
 ### Changed
 
+- The development requirements accept `phil/notifications-bundle` 0.5, the minor version of its main branch and no
+  earlier one, so that the package installs on its own beside that bundle.
 - The workflow `phil_helpdesk_ticket` no longer dispatches `workflow.announce`, which asked every guard of the
   transitions enabled after each transition, the application's included, with no one listening.
   `phil_helpdesk.workflow_announce: true` dispatches it again; every other event of `symfony/workflow` is dispatched as

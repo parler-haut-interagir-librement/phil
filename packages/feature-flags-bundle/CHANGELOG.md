@@ -4,6 +4,14 @@ All notable changes to `phil/feature-flags-bundle` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.4-alpha.
+
+### Changed
+
+- Requires `phil/ddd-bundle` 0.3, the minor version published on 2026-12-01, and no earlier one.
+
 ## 0.1.3-alpha - 2026-11-26
 
 ### Changed

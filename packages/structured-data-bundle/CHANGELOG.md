@@ -4,6 +4,17 @@ All notable changes to `phil/structured-data-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Security
+
+- Requires `phil/structured-data` 0.1.1-alpha, which reads an address property as a browser does, so that a user name no
+  longer passes for the host; earlier versions are no longer accepted.
+- Requires `phil/url` 0.1.2-alpha, which reads a path as a browser opens it, so that `..` and its encodings no longer
+  get past an allowed prefix; earlier versions are no longer accepted.
+
 ## 0.1.1-alpha - 2026-11-27
 
 ### Changed

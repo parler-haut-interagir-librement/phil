@@ -23,7 +23,7 @@
     "require-dev": {
         "ext-zlib": "*",
         "phil/commerce-bundle": "^0.5@dev",
-        "phil/email-templates-bundle": "^0.1@dev",
+        "phil/email-templates-bundle": "^0.2@dev",
         "phil/paged-media": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/dependency-injection": "^8.2",
@@ -53,7 +53,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.1.x-dev"
+            "dev-main": "0.2.x-dev"
         }
     }
 }

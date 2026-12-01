@@ -8,14 +8,18 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.2-alpha.
 
-Development only.
-
 ### Changed
 
+- Requires `phil/ddd-bundle` 0.3, the minor version published on 2026-12-01, and no earlier one.
 - Accepts `phil/ddd-bundle` 0.2 as well as 0.1 (`^0.1@dev || ^0.2@dev`), so that it installs beside the typed identifiers in
   controllers and the Serializer.
 - The development requirements accept `phil/commerce-stored-value-bundle` 0.2, the minor version of its main branch and
   no earlier one, so that the package installs on its own beside that bundle.
+
+### Security
+
+- Requires `phil/commerce-bundle` 0.5.3-alpha, which bounds the body of a payment webhook it reads before the gateway
+  verifies it; earlier versions are no longer accepted.
 
 ## 0.1.1-alpha - 2026-11-24
 

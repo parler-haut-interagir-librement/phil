@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=facfbeb1a9f6eb8517349fba9cf079f7e97b5de5c9cab14e62334fd75efca68e -->
+<!-- phil-dev source-sha256=253a4886928cd0fe2ae1f7b9e7028a0a4b7a8366a0365c514c35c31a067381ea -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/watched-words` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Sécurité
+
+- Exige `phil/url` 0.1.2-alpha, qui lit un chemin comme l'ouvre un navigateur, pour que `..` et ses encodages ne passent
+  plus un préfixe permis ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-11-29
 

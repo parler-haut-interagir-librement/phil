@@ -10,6 +10,8 @@ The next version is 0.1.3-alpha.
 
 ### Changed
 
+- The development requirements accept `phil/media-bundle` 0.3, the minor version of its main branch and no earlier one,
+  so that the package installs on its own beside that bundle.
 - The development requirements ask for the latest minor of each dependency (`twig/twig` 3.31,
   `easycorp/easyadmin-bundle` 5.10, `symfony/event-dispatcher-contracts` 3.8, `symfony/translation-contracts` 3.8).
 - The development requirements take `twig/twig` 3.31.1 or later, which fixes the advisories of its sandbox published on
@@ -31,6 +33,8 @@ The next version is 0.1.3-alpha.
 
 ### Security
 
+- Requires `phil/upload-scan` 0.1.1-alpha, which reads an answer of clamd cut short, or a source stream that stalled, as
+  an error and no longer as clean; earlier versions are no longer accepted.
 - Conflicts with `easycorp/easyadmin-bundle` below 5.10.4, the release that fixes GHSA-f7rw-7wx5-3c54: an application
   cannot install this bundle next to a vulnerable EasyAdmin, which stays optional.
 

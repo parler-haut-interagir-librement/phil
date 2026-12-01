@@ -4,6 +4,15 @@ All notable changes to `phil/saml-sp-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Security
+
+- Requires `phil/safe-http` 0.2.4-alpha, which refuses a redirect from HTTPS to HTTP and keeps the secrets of an address
+  out of its error messages; earlier versions are no longer accepted.
+
 ## 0.1.0-alpha - 2026-11-24
 
 ### Added

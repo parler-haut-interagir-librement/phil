@@ -20,6 +20,13 @@ The next version is 0.2.0-alpha.
 - `InMemoryTemplateStore` given no clock dates a publication by the global clock of `symfony/clock`, `Clock::get()`, in
   UTC, which `ClockSensitiveTrait::mockTime()` freezes in a test. Requires `symfony/clock` 8.2.
 
+### Security
+
+- Requires `phil/content-bundle` 0.4, the minor version published on 2026-12-01: 0.3.0-alpha, which signed preview links
+  under the secret itself and accepted a vulnerable `twig/twig` until 0.3.1-alpha, is no longer accepted.
+- Requires `phil/url` 0.1.2-alpha, which reads a path as a browser opens it, so that `..` and its encodings no longer
+  get past an allowed prefix; earlier versions are no longer accepted.
+
 ## 0.1.0-alpha - 2026-11-27
 
 ### Added

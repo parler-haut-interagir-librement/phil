@@ -8,11 +8,14 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.2-alpha.
 
-Development only.
-
 ### Changed
 
 - The development requirements ask for the latest minor of each dependency (`symfony/http-client-contracts` 3.8).
+
+### Security
+
+- Requires `phil/paged-media` 0.1.1-alpha, which puts a timeout on its calls to the vault; earlier versions are no
+  longer accepted.
 
 ## 0.1.1-alpha - 2026-11-18
 

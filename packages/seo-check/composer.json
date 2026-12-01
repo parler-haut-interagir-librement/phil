@@ -28,7 +28,7 @@
         "ext-mbstring": "*",
         "ext-uri": "*",
         "phil/publishing": "^0.1@dev",
-        "phil/url": "^0.1@dev",
+        "phil/url": "^0.1.2@dev",
         "symfony/translation": "^8.2",
         "symfony/translation-contracts": "^3.6"
     },

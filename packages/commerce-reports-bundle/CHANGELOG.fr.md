@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0b1586abce3061b08c41f365a0743d6193881fef2325460a6d59c4be95048a9b -->
+<!-- phil-dev source-sha256=6861a8c978490307904eb124569fd99674a140f5bd2033044629db56e67a0526 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `phil/commerce-reports-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Sécurité
+
+- Exige `phil/reporting-bundle` 0.3, la mineure publiée le 2026-12-01 : la 0.2.0-alpha et les précédentes, qui
+  acceptaient un EasyAdmin exposé à GHSA-f7rw-7wx5-3c54 et un `symfony/ux-live-component` vulnérable jusqu'à la
+  0.2.1-alpha, ne sont plus acceptées.
+- Exige `phil/commerce-bundle` 0.5.3-alpha, qui borne le corps d'un webhook de paiement lu avant que la passerelle le
+  vérifie ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-11-24
 

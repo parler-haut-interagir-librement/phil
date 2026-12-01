@@ -6,6 +6,15 @@ All notable changes to `phil/paged-media-weasyprint` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Security
+
+- Requires `phil/paged-media-bundle` 0.1.1-alpha, which writes a job unreadable by the other users of the machine from
+  its first byte; earlier versions are no longer accepted.
+
 ## 0.1.0-alpha - 2026-11-13
 
 ### Added

@@ -6,7 +6,7 @@ version mineure publiée, à partir de la version dont il a besoin pour les corr
 
 ## `phil/url-bundle` — les adresses que les gens saisissent
 
-- **Contrainte :** `^0.1.3`, qui démarre sans `doctrine/dbal`. **Apporte :** `phil/url`, `phil/enums`.
+- **Contrainte :** `^0.2`. **Apporte :** `phil/url`, `phil/enums`.
 - **Rôle :** une adresse donnée dans un formulaire est lue comme le fait un navigateur — par l'analyseur WHATWG de
   PHP 8.5 —, normalisée, et son genre est détecté : un site Web ordinaire, une chaîne vidéo, un compte de réseau
   social.
@@ -18,7 +18,7 @@ version mineure publiée, à partir de la version dont il a besoin pour les corr
 
 ## `phil/safe-http` — les adresses que l'application va chercher
 
-- **Contrainte :** `^0.2`. **Apporte :** `phil/url`.
+- **Contrainte :** `^0.2.4`, qui refuse une redirection de HTTPS vers HTTP. **Apporte :** `phil/url`.
 - **Rôle :** un client HTTP au-dessus de celui de Symfony, qui refuse les réseaux privés et réservés, revérifie chaque
   redirection, et borne le temps et la taille d'une réponse.
 - **Ajoute :** `SafeHttpClient`, `AddressGuard`, `Limits` ; une bibliothèque, sans bundle.
@@ -28,7 +28,7 @@ version mineure publiée, à partir de la version dont il a besoin pour les corr
 
 ## `phil/rate-limit-bundle` — la fréquence des requêtes d'un client
 
-- **Contrainte :** `^0.1`. **Apporte :** `phil/rate-limit`.
+- **Contrainte :** `^0.2`. **Apporte :** `phil/rate-limit`.
 - **Rôle :** des limites déclarées dans la configuration et sur les contrôleurs, les routes et les formulaires ; une
   requête refusée reçoit une réponse 429 avec les en-têtes RateLimit standard.
 - **Ajoute :** `#[RateLimit]`, la configuration `phil_rate_limit`, le gabarit de refus ; et, depuis
@@ -40,7 +40,7 @@ version mineure publiée, à partir de la version dont il a besoin pour les corr
 
 ## `phil/spam-protection-bundle` — le pourriel dans les formulaires
 
-- **Contrainte :** `^0.3`. **Apporte :** `phil/spam-protection`, `phil/bot-detection-bundle`, `phil/rate-limit`.
+- **Contrainte :** `^0.3.1`. **Apporte :** `phil/spam-protection`, `phil/bot-detection-bundle`, `phil/rate-limit`.
 - **Rôle :** des soumissions de formulaire vérifiées sans captcha, sans tiers et sans pistage : un jeton signé, le
   temps de remplissage, une petite preuve de travail et des règles de contenu ; les détecteurs côté navigateur de
   `phil/bot-detection-bundle` donnent un verdict qui décide de la friction que rencontre un visiteur.
@@ -52,7 +52,7 @@ version mineure publiée, à partir de la version dont il a besoin pour les corr
 
 ## `phil/upload-scan-bundle` — les fichiers que les gens téléversent
 
-- **Contrainte :** `^0.1.1`, dont la page de quarantaine vérifie son jeton sans session. **Apporte :** `phil/upload-scan`.
+- **Contrainte :** `^0.1.3`, dont la page de quarantaine vérifie son jeton sans session et qui suit les liens avant de comparer les chemins. **Apporte :** `phil/upload-scan`.
 - **Rôle :** chaque fichier téléversé passe par un antivirus pendant la validation du formulaire : sain, infecté ou non
   analysé, avec une politique pour les fichiers non analysés ; les fichiers infectés sont mis en quarantaine, listés
   pour les administrateurs et purgés.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c2005971956531e374166c73fcd7a5a0f254ccebab6560b4c8ca5bc841f39b38 -->
+<!-- phil-dev source-sha256=eeb5f72073434ba75813450b3f9470bfe33bd33f44e0a4b1c17eb4105caf493c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,8 @@ La prochaine version est la 0.1.2-alpha.
 
 ### Modifié
 
+- Les prérequis de développement acceptent `phil/notifications-bundle` 0.5, la version mineure de sa branche principale
+  et aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
 - Le workflow `phil_helpdesk_ticket` ne répartit plus `workflow.announce`, qui demandait à chaque garde des
   transitions permises après chaque transition, celles de l'application comprises, sans que personne l'écoute.
   `phil_helpdesk.workflow_announce: true` la répartit de nouveau ; tous les autres événements de `symfony/workflow` sont

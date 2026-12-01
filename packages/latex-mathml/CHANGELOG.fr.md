@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=53ccf03d51ead515443ef0332d485b7ad7dc3c797e34c14e96f6415a8ec60ee2 -->
+<!-- phil-dev source-sha256=0d161b50c7d601e2fef117ecdd4742c02964ae10f35415d2415cf31eda8ce97f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/latex-mathml` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Sécurité
+
+- Exige `phil/url` 0.1.2-alpha, qui lit un chemin comme l'ouvre un navigateur, pour que `..` et ses encodages ne passent
+  plus un préfixe permis ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-11-13
 

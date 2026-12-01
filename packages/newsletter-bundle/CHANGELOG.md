@@ -22,7 +22,7 @@ The next version is 0.5.0-alpha.
 
 ### Changed
 
-- The development requirements accept `phil/privacy-bundle` 0.4 and `phil/standard-webhooks-bundle` 0.3, the minor
+- The development requirements accept `phil/privacy-bundle` 0.4 and `phil/standard-webhooks-bundle` 0.4, the minor
   versions of their main branches and no earlier one, so that the package installs on its own beside those bundles.
 - The schedule `newsletter` is stateful by default: the bundle prepends `stateful: true` and
   `process_only_last_missed_run: true` to `scheduler.schedules.newsletter` of Symfony 8.2, so that a worker that

@@ -6,10 +6,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.1-alpha.
+The next version is 0.2.0-alpha.
 
 ### Changed
 
+- Requires `phil/notifications-bundle` 0.5, the minor version published on 2026-12-01, and no earlier one.
 - The development requirements accept `phil/privacy-bundle` 0.4, the minor version of its main branch and no earlier
   one, so that the package installs on its own beside that bundle.
 - Requires Symfony 8.2.0 stable.

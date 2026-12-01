@@ -7,6 +7,17 @@ Tous les changements notables de `phil/map-bundle` sont consignés dans ce fichi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Sécurité
+
+- Exige `phil/geo` 0.1.1-alpha, qui borne d'un délai ses adaptateurs HTTP et n'envoie plus d'adresse privée à ipstack ;
+  les versions antérieures ne sont plus acceptées.
+- Exige `phil/url` 0.1.2-alpha, qui lit un chemin comme l'ouvre un navigateur, pour que `..` et ses encodages ne passent
+  plus un préfixe permis ; les versions antérieures ne sont plus acceptées.
+
 ## 0.1.1-alpha - 2026-11-25
 
 ### Modifié

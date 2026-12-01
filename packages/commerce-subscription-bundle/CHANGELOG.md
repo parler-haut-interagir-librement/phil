@@ -6,10 +6,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.2-alpha.
+The next version is 0.3.0-alpha.
 
 ### Changed
 
+- Requires `phil/ddd-bundle` 0.3, the minor version published on 2026-12-01, and no earlier one.
 - The development requirements accept `phil/privacy-bundle` 0.4, the minor version of its main branch and no earlier
   one, so that the package installs on its own beside that bundle.
 - The schedule `phil_commerce_subscription_addresses` is stateful by default: the bundle prepends `stateful: true` and
@@ -26,6 +27,11 @@ The next version is 0.2.2-alpha.
 
 - The lock `DeliveryAddressSchedule` took from `delivery_addresses.lock_factory`, and its second argument: the schedule
   takes its lock from `scheduler.schedules.phil_commerce_subscription_addresses`.
+
+### Security
+
+- Requires `phil/commerce-bundle` 0.5.3-alpha, which bounds the body of a payment webhook it reads before the gateway
+  verifies it; earlier versions are no longer accepted.
 
 ## 0.2.1-alpha - 2026-11-26
 

@@ -19,6 +19,12 @@ The next version is 0.1.1-alpha.
   not a whole number (`?page=abc`, `?page=0`, `?page=-3`) shows the first page, whose canonical address is the archive's
   own, instead of answering 404; a page above 1 000 reads as the 1 000th, and a page past the last still answers 404.
 
+### Security
+
+- Requires `phil/newsletter-bundle` 0.5, the minor version published on 2026-12-01: 0.4.0-alpha and earlier, whose
+  sandbox let a template read the public properties of an object of the context until 0.4.1-alpha, are no longer
+  accepted.
+
 ## 0.1.0-alpha - 2026-11-24
 
 ### Added

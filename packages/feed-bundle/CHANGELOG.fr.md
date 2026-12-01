@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=90477eb08ad21e0196a5c00a13b49229692b69b9fe7be8d095b50f4ea2f176eb -->
+<!-- phil-dev source-sha256=928ccbf6c8c2ef4424303f12039339354436cc6e962ba4f4c0e3d18c3adbb404 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,12 +13,21 @@ La prochaine version est la 0.1.1-alpha.
 
 ### Modifié
 
+- Les prérequis de développement acceptent `phil/content-bundle` 0.4, la version mineure de sa branche principale et
+  aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
 - Exige `symfony/serializer`, `symfony/property-access` et `symfony/property-info` 8.2 : les fils lisent leur chaîne de
   requête avec `#[MapQueryString]` et ont besoin du Serializer de FrameworkBundle, actif dès que `symfony/serializer`
   est installé.
 - Un fil lit `?page=` dans `PageQuery` avec `#[MapQueryString]` et `skip_invalid_attributes` : `?page=1` et une valeur
   qui n'est pas un nombre entier (`?page=abc`, `?page=0`, `?page[]=2`) servent la première page au lieu de répondre 404,
   une page au-dessus de 1 000 se lit comme la 1 000e, et une page après la dernière répond toujours 404.
+
+### Sécurité
+
+- Exige `phil/safe-http` 0.2.4-alpha, qui refuse une redirection de HTTPS vers HTTP et garde les secrets d'une adresse
+  hors de ses messages d'erreur ; les versions antérieures ne sont plus acceptées.
+- Exige `phil/url` 0.1.2-alpha, qui lit un chemin comme l'ouvre un navigateur, pour que `..` et ses encodages ne passent
+  plus un préfixe permis ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-11-24
 

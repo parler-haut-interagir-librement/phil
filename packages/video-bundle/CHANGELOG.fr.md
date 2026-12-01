@@ -13,6 +13,8 @@ La prochaine version est la 0.1.2-alpha.
 
 ### Sécurité
 
+- Exige `phil/url` 0.1.2-alpha, qui lit un chemin comme l'ouvre un navigateur, pour que `..` et ses encodages ne passent
+  plus un préfixe permis ; les versions antérieures ne sont plus acceptées.
 - `ProgressController`, dont la vérification de l'origine n'est pas une connexion, comparait le corps à son kilooctet
   après l'avoir lu en entier. Il lit le flux jusqu'à un octet au-delà de `MAX_BYTES` et pas plus loin.
 

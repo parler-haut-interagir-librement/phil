@@ -10,6 +10,8 @@ The next version is 0.3.2-alpha.
 
 ### Changed
 
+- The development requirements accept `phil/notifications-bundle` 0.5, the minor version of its main branch and no
+  earlier one, so that the package installs on its own beside that bundle.
 - The development requirements accept `phil/privacy-bundle` 0.4, the minor version of its main branch and no earlier
   one, so that the package installs on its own beside that bundle.
 - Requires `symfony/serializer`, `symfony/property-access` and `symfony/property-info` 8.2: the pages read their query

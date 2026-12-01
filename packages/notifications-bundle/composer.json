@@ -30,7 +30,7 @@
         "ext-sodium": "*",
         "doctrine/dbal": "^4.6",
         "phil/rate-limit": "^0.1@dev",
-        "phil/url": "^0.1@dev",
+        "phil/url": "^0.1.2@dev",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",
         "psr/log": "^3.0",
@@ -54,7 +54,7 @@
         "phil/circuit-breaker": "^0.1@dev",
         "phil/idempotency": "^0.3@dev",
         "phil/standard-webhooks": "^0.1@dev",
-        "phil/standard-webhooks-bundle": "^0.3@dev",
+        "phil/standard-webhooks-bundle": "^0.4@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/asset": "^8.2",
         "symfony/asset-mapper": "^8.2",
@@ -131,7 +131,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.4.x-dev"
+            "dev-main": "0.5.x-dev"
         }
     }
 }

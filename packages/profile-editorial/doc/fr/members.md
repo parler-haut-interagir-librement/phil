@@ -36,7 +36,7 @@ version mineure publiée.
 
 ## `phil/content-warnings-bundle` — des avertissements que les lecteurs contrôlent
 
-- **Contrainte :** `^0.1`. **Apporte :** `phil/content-warnings`.
+- **Contrainte :** `^0.2`. **Apporte :** `phil/content-warnings`.
 - **Rôle :** un catalogue de thèmes d'avertissement tiré de la configuration, en six langues ; des avertissements sur
   n'importe quelle entité ; un contenu replié ou masqué selon le choix de chaque lecteur.
 - **Ajoute :** le type de colonne `phil_content_warnings`, les champs `ContentWarningsType` et
