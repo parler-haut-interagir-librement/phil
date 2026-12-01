@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eb0909c9a0a20371c8bef6f22017602b5c2c2830179d316ef5514167b527e57d -->
+<!-- phil-dev source-sha256=f4ef5e916ebeecb12985f994a4b0f679b76f33ce6d0e9719e8c197683e7b4138 -->
 # Commandes Maker
 
 Avec `symfony/maker-bundle` installé, le bundle ajoute cinq commandes qui écrivent le squelette d'un contexte délimité et
@@ -11,7 +11,7 @@ composer require --dev symfony/maker-bundle
 | Commande | Arguments | Écrit |
 |---|---|---|
 | `make:ddd:context` | `<Context>` | `src/<Context>/README.md`, et `Domain/`, `Application/`, `Infrastructure/`, chacun conservé par un `.gitignore` vide |
-| `make:ddd:identifier` | `<Context> <Name>` | `Domain/<Name>Id.php`, un `Identifier` ; `Infrastructure/Persistence/Doctrine/Type/<Name>IdType.php`, son `IdentifierType` |
+| `make:ddd:identifier` | `<Context> <Name>` | `Domain/<Name>Id.php`, un `Identifier` |
 | `make:ddd:command` | `<Context> <Name>` | `Application/<Name>Command.php`, une `Command` ; `Application/<Name>Handler.php`, son `CommandHandler` |
 | `make:ddd:query` | `<Context> <Name>` | `Application/<Name>Query.php`, une `Query` ; `Application/<Name>Handler.php`, son `QueryHandler` |
 | `make:ddd:event` | `<Context> <Name>` | `Domain/Event/<Name>.php`, un `DomainEvent` |
@@ -35,8 +35,6 @@ src/
     │   ├── FindProductQuery.php
     │   └── FindProductHandler.php
     └── Infrastructure/
-        └── Persistence/Doctrine/Type/
-            └── ProductIdType.php
 ```
 
 L'espace de noms de `src/` est l'espace de noms racine de MakerBundle (`maker.root_namespace`, `App` par défaut), et
@@ -46,15 +44,26 @@ MakerBundle.
 
 Cette disposition convient à une configuration de services qui charge `src/` et exclut chaque `src/*/Domain/` ainsi que
 les commandes et les requêtes de chaque `src/*/Application/`, puisque ce sont de simples objets et messages, non des
-services :
+services. Les identifiants des domaines sont déclarés à part, pour que le bundle les trouve et enregistre leurs types
+Doctrine ; l'autoconfiguration les garde hors des services :
 
-```php
-$services->load('App\\', __DIR__.'/../src')
-    ->exclude([
-        __DIR__.'/../src/*/Domain/',
-        __DIR__.'/../src/*/Application/**/{*Query,*Command}.php',
-        __DIR__.'/../src/Kernel.php',
-    ]);
+```yaml
+# config/services.yaml
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/*/Domain/'
+            - '../src/*/Application/**/{*Query,*Command}.php'
+            - '../src/Kernel.php'
+
+    app.identifiers:
+        namespace: App\
+        resource: '../src/*/Domain/**/*Id.php'
 ```
 
 Les *handlers* sont alors des services, et le bundle étiquette chacun sur son bus : voir
@@ -74,16 +83,10 @@ Les *handlers* sont alors des services, et le bundle étiquette chacun sur son b
 
 ## Ce que contient chaque classe
 
-- **L'identifiant** est une sous-classe `final readonly` vide d'`Identifier` : voir [Identifiants](identifiers.md). Son
-  type est une sous-classe `final` d'`IdentifierType` qui le nomme, et la commande affiche la ligne qui enregistre le
-  type auprès de DoctrineBundle, sous un nom formé de la classe de l'identifiant en snake case (`product_id`) :
-
-  ```php
-  // config/packages/doctrine.php, under doctrine.dbal.types
-  'product_id' => \App\Catalog\Infrastructure\Persistence\Doctrine\Type\ProductIdType::class,
-  ```
-
-  Une colonne déclare alors `#[ORM\Column(type: 'product_id')]`. Voir
+- **L'identifiant** est une sous-classe `final readonly` vide d'`Identifier` : voir [Identifiants](identifiers.md). Il
+  n'a aucun type Doctrine à écrire : avec DoctrineBundle, le bundle en enregistre un pour chaque classe d'identifiant
+  que le conteneur analyse, et une colonne typée `ProductId` déclare `#[ORM\Column]` seul. La commande affiche les
+  lignes de `config/services.yaml` qui déclarent les identifiants d'un domaine exclu. Voir
   [Type d'identifiant Doctrine](doctrine-identifier-type.md).
 - **La commande** est une classe `final readonly` vide : ses propriétés, identifiants et scalaires, sont à vous
   d'ajouter. Son *handler* a un `__invoke()` vide qui retourne `void`.
@@ -108,21 +111,22 @@ $ bin/console make:ddd:context Catalog
   Success!
 
  Next: describe the context in src/Catalog/README.md, then, when it has Doctrine entities, add its
- mapping on src/Catalog/Infrastructure/Persistence/Doctrine/Entity in config/packages/doctrine.php,
+ mapping on src/Catalog/Infrastructure/Persistence/Doctrine/Entity in config/packages/doctrine.yaml,
  and add "Catalog" to the contexts of the Deptrac rules.
 
 $ bin/console make:ddd:identifier Catalog Product
 
  created: src/Catalog/Domain/ProductId.php
- created: src/Catalog/Infrastructure/Persistence/Doctrine/Type/ProductIdType.php
 
   Success!
 
- Next: register the type in config/packages/doctrine.php, under doctrine.dbal.types:
+ Next: map a column with #[ORM\Column] on a property typed App\Catalog\Domain\ProductId; the bundle registers its Doctrine type.
 
-     'product_id' => \App\Catalog\Infrastructure\Persistence\Doctrine\Type\ProductIdType::class,
+ If config/services.yaml excludes the domains from the services, add their identifiers as resources there:
 
- then map a column with #[ORM\Column(type: 'product_id')].
+     app.identifiers:
+         namespace: App\
+         resource: '../src/*/Domain/**/*Id.php'
 
 $ bin/console make:ddd:command Catalog AddProduct
 

@@ -16,7 +16,7 @@ class Event
     public ?int $id = null;
 
     public function __construct(
-        #[ORM\Column(type: 'phil_rrule', nullable: true)]
+        #[ORM\Column(nullable: true)]
         public ?RecurrenceRule $rule = null,
     ) {
     }

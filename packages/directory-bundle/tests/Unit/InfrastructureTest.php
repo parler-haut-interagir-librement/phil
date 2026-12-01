@@ -6,6 +6,7 @@ namespace Phil\DirectoryBundle\Tests\Unit;
 
 use Phil\ContentBundle\Infrastructure\Doctrine\Mapping\CapabilityMapping;
 use Phil\ContentBundle\PhilContentBundle;
+use Phil\DddBundle\Infrastructure\Doctrine\IdentifierTypesPass;
 use Phil\DirectoryBundle\Application\Capability\AddressPipeline;
 use Phil\DirectoryBundle\Application\Capability\ContactPipeline;
 use Phil\DirectoryBundle\Application\Capability\EditedByPipeline;
@@ -32,7 +33,6 @@ use Phil\DirectoryBundle\Infrastructure\Doctrine\ContactCapabilityMapping;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\DoctrineRelatedLookup;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\DoctrineUserErasure;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\EditedByCapabilityMapping;
-use Phil\DirectoryBundle\Infrastructure\Doctrine\ListingIdType;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\LocationCapabilityMapping;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\RelatedCapabilityMapping;
 use Phil\DirectoryBundle\Infrastructure\Form\EditorsType;
@@ -50,6 +50,7 @@ use ReflectionMethod;
 use stdClass;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\Config\Loader\LoaderResolver;
+use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
@@ -76,7 +77,6 @@ use Symfony\Component\Security\Core\User\InMemoryUser;
 #[CoversClass(AddressCapabilityMapping::class)]
 #[CoversClass(LocationCapabilityMapping::class)]
 #[CoversClass(EditedByCapabilityMapping::class)]
-#[CoversClass(ListingIdType::class)]
 final class InfrastructureTest extends TestCase
 {
     public function testTheConfigurationAndTheServices(): void
@@ -95,6 +95,9 @@ final class InfrastructureTest extends TestCase
         self::assertSame([], $container->getDefinition(Relations::class)->getArgument(0));
         self::assertTrue($container->getDefinition(RelatedPipeline::class)->hasTag('phil_content.merger'));
         self::assertTrue($container->getDefinition(RelatedCapabilityMapping::class)->hasTag('phil_content.capability_mapping'));
+        // The identifier of a listing is a resource for the Doctrine type of its class, never a service.
+        self::assertTrue($container->getDefinition(ListingId::class)->hasTag(IdentifierTypesPass::TAG));
+        self::assertTrue($container->getDefinition(ListingId::class)->hasTag('container.excluded'));
 
         $related = $this->load([
             'genres' => ['larp' => ['path' => 'gn', 'title' => 'GN'], 'larp_site' => ['path' => 'terrains', 'title' => 'Terrains']],
@@ -191,7 +194,6 @@ final class InfrastructureTest extends TestCase
 
         self::assertSame([['roots' => [Listing::class]]], $container->getExtensionConfig('phil_content'));
         self::assertSame([[
-            'dbal' => ['types' => ['phil_directory_listing_id' => ListingIdType::class]],
             'orm' => ['mappings' => ['PhilDirectory' => ['type' => 'attribute', 'is_bundle' => false, 'dir' => $bundle->getPath().'/src/Domain/Model', 'prefix' => 'Phil\DirectoryBundle\Domain\Model']]],
         ]], $container->getExtensionConfig('doctrine'));
         self::assertDirectoryExists($bundle->getPath().'/src/Domain/Model');
@@ -307,7 +309,7 @@ final class InfrastructureTest extends TestCase
         }
     }
 
-    public function testTheMappingsAndTheIdentifierType(): void
+    public function testTheMappings(): void
     {
         $fields = static fn (CapabilityMapping $mapping): mixed => new ReflectionMethod($mapping, 'fields')->invoke($mapping);
 
@@ -326,8 +328,6 @@ final class InfrastructureTest extends TestCase
             LocationCapable::class,
             EditedByCapable::class,
         ], [new ContactCapabilityMapping()->capability(), new AddressCapabilityMapping()->capability(), new LocationCapabilityMapping()->capability(), new EditedByCapabilityMapping()->capability()]);
-        self::assertSame('phil_directory_listing_id', ListingIdType::NAME);
-        self::assertSame(ListingId::class, new ReflectionMethod(ListingIdType::class, 'identifierClass')->invoke(new ListingIdType()));
     }
 
     /**
@@ -339,6 +339,15 @@ final class InfrastructureTest extends TestCase
         $this->extension()->load([$config], $container);
 
         return $container;
+    }
+
+    public function testTheBundleRegistersTheTypesOfTheIdentifiers(): void
+    {
+        $container = new ContainerBuilder();
+        new PhilDirectoryBundle()->build($container);
+
+        self::assertContainsOnlyInstancesOf(CompilerPassInterface::class, $container->getCompilerPassConfig()->getBeforeOptimizationPasses());
+        self::assertCount(1, array_filter($container->getCompilerPassConfig()->getBeforeOptimizationPasses(), static fn (CompilerPassInterface $pass): bool => $pass instanceof IdentifierTypesPass));
     }
 
     private function extension(): ExtensionInterface

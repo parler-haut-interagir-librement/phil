@@ -308,9 +308,9 @@ them by class.
 | `ContentDocumentProvider` | with DoctrineBundle and `phil/search-bundle` | `search_index`, `roots`, `locales` |
 | `ContentAdminController` | with DoctrineBundle, TwigBundle and `admin.enabled` | `admin`, `roots` |
 
-With DoctrineBundle, the bundle also prepends to the `doctrine` configuration the DBAL types
-`phil_content_dimension_content_id`, `phil_content_locale`, `phil_content_route_id`, `phil_content_stage`,
-`phil_content_version` and `phil_content_working_copy_id`, and the mappings `PhilContentBundle`,
-`PhilContentBundleRouting` and `PhilContentBundleDraft`.
+With DoctrineBundle, the bundle also prepends to the `doctrine` configuration the DBAL types `phil_content_locale`,
+`phil_content_stage` and `phil_content_version`, and the mappings `PhilContentBundle`, `PhilContentBundleRouting` and
+`PhilContentBundleDraft`; it registers the types of its three identifiers, under the name of their class, and maps
+`Locale` and `Version` properties to their types.
 
 Every class is listed with its namespace in [reference.md](reference.md).

@@ -6,6 +6,7 @@ namespace Phil\CalendarBundle\Tests\Unit\Domain;
 
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping\ClassMetadata;
+use Doctrine\ORM\Mapping\DefaultTypedFieldMapper;
 use Doctrine\ORM\Mapping\Driver\AttributeDriver;
 use Doctrine\Persistence\Mapping\RuntimeReflectionService;
 use Phil\CalendarBundle\Domain\Model\Attendance;
@@ -14,6 +15,8 @@ use Phil\CalendarBundle\Domain\Model\EventHost;
 use Phil\CalendarBundle\Domain\Model\EventTranslation;
 use Phil\CalendarBundle\Domain\Model\Venue;
 use Phil\CalendarBundle\Domain\Model\VenueTranslation;
+use Phil\Recurrence\RecurrenceRule;
+use Phil\RecurrenceBundle\Infrastructure\Doctrine\RecurrenceRuleColumnType;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -158,7 +161,8 @@ final class MappingTest extends TestCase
      */
     private function metadata(string $class): ClassMetadata
     {
-        $metadata = new ClassMetadata($class);
+        // The typed field mapper of phil/recurrence-bundle: the rule's column names no type.
+        $metadata = new ClassMetadata($class, null, new DefaultTypedFieldMapper([RecurrenceRule::class => RecurrenceRuleColumnType::NAME]));
         $metadata->initializeReflection(new RuntimeReflectionService());
         new AttributeDriver([\dirname(__DIR__, 3).'/src/Domain/Model'])->loadMetadataForClass($class, $metadata);
 

@@ -16,7 +16,7 @@ class Shop
     public ?int $id = null;
 
     public function __construct(
-        #[ORM\Column(type: 'phil_opening_hours', nullable: true)]
+        #[ORM\Column(nullable: true)]
         public ?OpeningHours $hours = null,
     ) {
     }

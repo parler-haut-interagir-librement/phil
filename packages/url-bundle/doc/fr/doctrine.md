@@ -1,17 +1,20 @@
-<!-- phil-dev source-sha256=6d9fbe71db57ed97ef40bed8c517e8adae591b600158878c574decddfbcb9435 -->
+<!-- phil-dev source-sha256=15875967fcfba61cf843bd74890d82bf5604f98a68e40cf97a80ec3bef8967fd -->
 # Doctrine
 
 Avec `doctrine/dbal` et DoctrineBundle, le type de colonne `phil_url` garde un `Url` normalisé dans un `VARCHAR(2048)` :
 
 ```php
-#[ORM\Column(type: 'phil_url')]
+#[ORM\Column]
 public Url $website;
 ```
+
+La colonne ne nomme aucun type : le bundle associe une propriété de type `Url` à `phil_url`, après le mappeur de champs
+typés de l'application, et une colonne qui nomme son `type` le garde.
 
 Une adresse et son genre sont deux colonnes que l'application mappe elle-même, le genre avec sa propre enum :
 
 ```php
-#[ORM\Column(type: 'phil_url')]
+#[ORM\Column]
 private Url $url;
 
 #[ORM\Column(enumType: KnownUrlType::class)]

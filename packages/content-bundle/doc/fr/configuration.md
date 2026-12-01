@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a2caad05e6157beae1e8752ff77fe59ce4a62086045ef2c9b2aae26e2ac6d59b -->
+<!-- phil-dev source-sha256=0506273dfe2096b2056eb325c0c09bfbdbc25fc91841ee27fe8c9ee6c133cad7 -->
 # Référence de la configuration
 
 La configuration du bundle se trouve sous `phil_content`. Chaque clé est facultative. Une configuration vide construit
@@ -312,9 +312,9 @@ Les services sont enregistrés sous leur nom de classe et sont privés, sauf les
 | `ContentDocumentProvider` | avec DoctrineBundle et `phil/search-bundle` | `search_index`, `roots`, `locales` |
 | `ContentAdminController` | avec DoctrineBundle, TwigBundle et `admin.enabled` | `admin`, `roots` |
 
-Avec DoctrineBundle, le bundle ajoute aussi en tête de la configuration `doctrine` les types DBAL
-`phil_content_dimension_content_id`, `phil_content_locale`, `phil_content_route_id`, `phil_content_stage`,
-`phil_content_version` et `phil_content_working_copy_id`, et les mappages `PhilContentBundle`,
-`PhilContentBundleRouting` et `PhilContentBundleDraft`.
+Avec DoctrineBundle, le bundle ajoute aussi en tête de la configuration `doctrine` les types DBAL `phil_content_locale`,
+`phil_content_stage` et `phil_content_version`, et les mappages `PhilContentBundle`, `PhilContentBundleRouting` et
+`PhilContentBundleDraft` ; il enregistre les types de ses trois identifiants, sous le nom de leur classe, et associe les
+propriétés `Locale` et `Version` à leurs types.
 
 Chaque classe est listée avec son espace de noms dans [reference.md](reference.md).

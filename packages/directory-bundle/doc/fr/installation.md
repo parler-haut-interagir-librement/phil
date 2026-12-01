@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fbb879c419b4c8d5e8976f27271caf40dfa612f3e0a38bd13de219be1596f649 -->
+<!-- phil-dev source-sha256=507548795be6dc19930898788482b2d0d663983c741be439e7080d50a12171ed -->
 # Installation
 
 | Prérequis | Version | Pourquoi |
@@ -34,9 +34,11 @@ return [
 
 Lorsque l'extension est enregistrée, le bundle ajoute au préalable :
 
-- à `doctrine` : le type `phil_directory_listing_id` et l'association par attributs `PhilDirectory` de
-  `src/Domain/Model` ;
+- à `doctrine` : l'association par attributs `PhilDirectory` de `src/Domain/Model` ;
 - à `phil_content` : `Listing` comme racine de contenu, sous la clé de ressource `listing`.
+
+L'identifiant `ListingId` a l'`IdentifierType` de `phil/ddd-bundle`, enregistré sous le nom de sa classe : le bundle
+l'étiquette et lance la passe qui l'enregistre, et la colonne `id` d'une fiche ne nomme aucun type.
 
 L'application crée les tables avec ses propres migrations. La table des fiches garde qui trouve une fiche dans deux
 colonnes, `indexing` (`listed` par défaut) et `site_listed` (vrai par défaut), pour qu'une migration les ajoute aux

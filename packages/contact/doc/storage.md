@@ -43,7 +43,7 @@ use Phil\Contact\ContactCard;
 use Symfony\Component\KeyManagement\Bridge\DoctrineOrm\Attribute\BlindIndexed;
 use Symfony\Component\KeyManagement\Bridge\DoctrineOrm\Attribute\Encrypted;
 
-#[ORM\Column(type: 'phil_contact', nullable: true)]
+#[ORM\Column(nullable: true)]
 #[Encrypted(key: 'member.contact')]
 private ?ContactCard $contact = null;
 
@@ -55,6 +55,9 @@ private string $email = '';
 #[BlindIndexed('email', 'member-email')]
 private string $emailIndex = '';
 ```
+
+The column names no type: `phil/contact-bundle` maps a property typed `ContactCard` to `phil_contact`, after the typed
+field mapper of the application, and a column that names its `type` keeps it.
 
 An encrypted column cannot be searched. A card holds several addresses and phone lines, so the one value the
 application looks people up by goes in a column of its own, encrypted too, with a blind index beside it:

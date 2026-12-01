@@ -16,7 +16,7 @@ use Phil\ContentBundle\Domain\Content\AbstractContentRoot;
 class Article extends AbstractContentRoot
 {
     #[ORM\Id]
-    #[ORM\Column(name: 'id', type: ArticleIdType::NAME)]
+    #[ORM\Column(name: 'id')]
     private ArticleId $id;
 
     #[ORM\Column(name: 'genre', nullable: true)]

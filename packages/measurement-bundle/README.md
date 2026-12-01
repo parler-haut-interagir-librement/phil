@@ -10,7 +10,7 @@ prefers, and a Doctrine column type that stores it without a float. The library 
 Symfony.
 
 ```php
-#[ORM\Column(type: 'phil_measurement')]
+#[ORM\Column]
 #[MeasurementRange(min: '0 kg', max: '30 kg')]
 #[MeasurementUnit(family: 'mass')]
 public ?Measurement $weight = null;

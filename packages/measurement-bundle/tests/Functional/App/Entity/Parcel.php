@@ -19,9 +19,9 @@ class Parcel
     public ?int $id = null;
 
     public function __construct(
-        #[ORM\Column(type: 'phil_measurement')]
+        #[ORM\Column]
         public Measurement $weight,
-        #[ORM\Column(type: 'phil_measurement', length: 40, nullable: true)]
+        #[ORM\Column(length: 40, nullable: true)]
         public ?Measurement $length = null,
     ) {
     }

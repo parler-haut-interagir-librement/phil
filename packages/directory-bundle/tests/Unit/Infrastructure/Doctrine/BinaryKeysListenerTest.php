@@ -7,10 +7,8 @@ namespace Phil\DirectoryBundle\Tests\Unit\Infrastructure\Doctrine;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Schema\Schema;
 use Phil\ContentBundle\Domain\Content\DimensionContentId;
-use Phil\ContentBundle\Infrastructure\Doctrine\Type\DimensionContentIdType;
 use Phil\DirectoryBundle\Domain\ValueObject\ListingId;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\BinaryKeysListener;
-use Phil\DirectoryBundle\Infrastructure\Doctrine\ListingIdType;
 use Phil\DirectoryBundle\Tests\Fixture\ListingSchema;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -49,8 +47,8 @@ final class BinaryKeysListenerTest extends TestCase
 
         foreach ($values as $value) {
             $listing = ListingId::generate();
-            $connection->insert(ListingSchema::LISTING_TABLE, ['id' => $listing, 'genre' => $value, 'author' => $value, 'editors' => '[]', 'indexing' => 'listed', 'site_listed' => true], ['id' => ListingIdType::NAME, 'site_listed' => 'boolean']);
-            $connection->insert(ListingSchema::ROW_TABLE, ['id' => DimensionContentId::generate(), 'root_id' => $listing, 'locale_key' => '', 'stage' => 'draft', 'version' => 1, 'edited_by' => $value], ['id' => DimensionContentIdType::NAME, 'root_id' => ListingIdType::NAME]);
+            $connection->insert(ListingSchema::LISTING_TABLE, ['id' => $listing, 'genre' => $value, 'author' => $value, 'editors' => '[]', 'indexing' => 'listed', 'site_listed' => true], ['id' => ListingId::class, 'site_listed' => 'boolean']);
+            $connection->insert(ListingSchema::ROW_TABLE, ['id' => DimensionContentId::generate(), 'root_id' => $listing, 'locale_key' => '', 'stage' => 'draft', 'version' => 1, 'edited_by' => $value], ['id' => DimensionContentId::class, 'root_id' => ListingId::class]);
         }
 
         foreach ($values as $value) {

@@ -6,7 +6,9 @@ are subclasses, implementations of marker interfaces, and, if it wants, its own 
 | Extension point | Kind | Who implements it | Service id or tag |
 |---|---|---|---|
 | `Identifier` | abstract class | one empty `final readonly` subclass per aggregate | none |
-| `IdentifierType` | abstract DBAL type | one subclass per identifier class | a DBAL type name chosen by the application |
+| `IdentifierType` | concrete DBAL type | one instance per identifier class, built by the bundle with DoctrineBundle | tag `doctrine.dbal.type`, under the identifier class |
+| Identifier classes of a bundle | resources | a bundle whose identifiers the application does not scan | resource tag `phil_ddd.identifier` |
+| `phil.doctrine.typed_field_mapper` | ORM `DefaultTypedFieldMapper` | the bundles that map their value objects to their DBAL types | service id, filled by `TypedColumnsPass` |
 | `DomainEvent` | interface | each event of a context | none |
 | `DomainError` | interface | each domain exception of a context | none |
 | `Command`, `Query` | marker interfaces | each message | none |
@@ -21,10 +23,25 @@ are subclasses, implementations of marker interfaces, and, if it wants, its own 
 
 ## `IdentifierType`
 
-- Contract: `protected function identifierClass(): string`, returning the `class-string` of exactly one
-  `Identifier` subclass. Return a constant: it is called on every conversion.
-- Invariants: one type per identifier class; never register two type names for the same subclass in one schema
-  unless both columns really hold that identifier.
+- Contract: none to write. `new IdentifierType(OrderId::class)` is the type of `OrderId`; the constructor refuses a
+  class that is not a concrete subclass of `Identifier`.
+- Invariants: one type per identifier class, registered under the name of the class. With DoctrineBundle the bundle
+  registers it; without it, the application registers it before the first connection.
+- See [doctrine-identifier-type.md](doctrine-identifier-type.md).
+
+## Identifier classes of a bundle
+
+- Contract: `$services->set(ListingId::class)->resourceTag(IdentifierTypesPass::TAG)` in the bundle's extension.
+- Invariants: a concrete subclass of `Identifier`; anything else stops the compilation.
+- See [doctrine-identifier-type.md](doctrine-identifier-type.md).
+
+## `phil.doctrine.typed_field_mapper`
+
+- Contract: a bundle adds `new TypedColumnsPass([Address::class => 'phil_address'])`, or a pass of its own that fills
+  the same service the same way, to map a property typed with its class to its DBAL type.
+- Invariants: chained after the typed field mapper of each entity manager, which keeps the first say; a class maps to
+  one type only; a type no connection registers is left out. A bundle that registers its type itself when the kernel
+  boots passes, as second argument, the boolean container parameter that says it does.
 - See [doctrine-identifier-type.md](doctrine-identifier-type.md).
 
 ## `DomainEvent`

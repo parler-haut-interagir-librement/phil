@@ -57,4 +57,11 @@ return new Configuration()
         'symfony/maker-bundle',
         [__DIR__.'/src/Infrastructure/Maker', __DIR__.'/src/PhilDddBundle.php'],
         [ErrorType::DEV_DEPENDENCY_IN_PROD],
+    )
+    // `doctrine/orm` is optional too: only the typed field mapper of `TypedColumnsPass` names it, by class name, after
+    // checking that the ORM is installed.
+    ->ignoreErrorsOnPackageAndPath(
+        'doctrine/orm',
+        __DIR__.'/src/Infrastructure/Doctrine/TypedColumnsPass.php',
+        [ErrorType::DEV_DEPENDENCY_IN_PROD],
     );

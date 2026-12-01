@@ -69,7 +69,7 @@ final class Event implements Translatable
     #[ORM\Column(name: 'image', length: 2048, nullable: true)]
     private ?string $image = null;
 
-    #[ORM\Column(name: 'rule', type: 'phil_rrule', nullable: true)]
+    #[ORM\Column(name: 'rule', nullable: true)]
     private ?RecurrenceRule $rule = null;
 
     /** @var list<string> occurrences taken away, by their start in UTC */

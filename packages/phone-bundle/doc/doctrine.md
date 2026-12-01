@@ -6,8 +6,11 @@ with its extension as RFC 3966 writes it, `+15145550123;ext=12`. Thirty-three ch
 extension of seven. A column created as `VARCHAR(32)` is widened by the next migration Doctrine generates.
 
 ```php
-#[ORM\Column(type: 'phil_phone', nullable: true)]
+#[ORM\Column(nullable: true)]
 private ?PhoneNumber $phone = null;
 ```
+
+The column names no type: the bundle maps a property typed `PhoneNumber` to `phil_phone`, after the typed field mapper
+of the application, and a column that names its `type` keeps it.
 
 A value that is not a `PhoneNumber` is refused on writing; a stored text that is no number, on reading.

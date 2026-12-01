@@ -21,9 +21,9 @@ class Post
         #[ORM\Id]
         #[ORM\Column]
         public int $id,
-        #[ORM\Column(type: 'phil_media')]
+        #[ORM\Column]
         public MediaId $banner,
-        #[ORM\Column(type: 'phil_media', nullable: true)]
+        #[ORM\Column(nullable: true)]
         public ?MediaId $cover = null
     ) {
     }

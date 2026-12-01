@@ -9,6 +9,7 @@ use Doctrine\ORM\Tools\SchemaTool;
 use Locale;
 use Override;
 use Phil\Phone\PhoneNumber;
+use Phil\PhoneBundle\Infrastructure\Doctrine\PhoneNumberColumnType;
 use Phil\PhoneBundle\Infrastructure\Form\PhoneType;
 use Phil\PhoneBundle\PhilPhoneBundle;
 use Phil\PhoneBundle\Tests\Functional\App\Entity\Shop;
@@ -90,6 +91,17 @@ final class PhoneBundleTest extends KernelTestCase
         $twig = $this->service('twig');
         self::assertInstanceOf(Environment::class, $twig);
         self::assertSame('<a href="tel:+1-514-555-0123">(514) 555-0123</a>', $twig->createTemplate('<a href="{{ phone|phone_link }}">{{ phone|phone(\'national\') }}</a>')->render(['phone' => '514 555 0123']));
+    }
+
+    /**
+     * The column names no type: the typed field mapper of the bundle gives it PhoneNumberColumnType::NAME.
+     */
+    public function testAColumnWithoutTypeMapsToTheTypeOfItsClass(): void
+    {
+        $entityManager = self::getContainer()->get('doctrine.orm.entity_manager');
+        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
+
+        self::assertSame(PhoneNumberColumnType::NAME, $entityManager->getClassMetadata(Shop::class)->getTypeOfField('phone'));
     }
 
     private function service(string $id): object

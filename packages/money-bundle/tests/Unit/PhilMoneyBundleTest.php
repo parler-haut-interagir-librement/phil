@@ -6,10 +6,12 @@ namespace Phil\MoneyBundle\Tests\Unit;
 
 use Doctrine\Bundle\DoctrineBundle\DependencyInjection\Compiler\DoctrineOrmMappingsPass;
 use Doctrine\Bundle\DoctrineBundle\DependencyInjection\DoctrineExtension;
+use Phil\Money\Currency;
 use Phil\Money\Money;
 use Phil\MoneyBundle\Application\AcceptedCurrencies;
 use Phil\MoneyBundle\Infrastructure\Doctrine\CurrencyType;
 use Phil\MoneyBundle\Infrastructure\Doctrine\MoneyMappingDriver;
+use Phil\MoneyBundle\Infrastructure\Doctrine\TypedColumnsPass;
 use Phil\MoneyBundle\Infrastructure\Form\MoneyType;
 use Phil\MoneyBundle\Infrastructure\Twig\MoneyExtension;
 use Phil\MoneyBundle\Infrastructure\Validator\AcceptedCurrencyValidator;
@@ -144,6 +146,26 @@ final class PhilMoneyBundleTest extends TestCase
         self::assertSame(Money::class, $namespace);
         self::assertInstanceOf(Definition::class, $driver);
         self::assertSame(MoneyMappingDriver::class, $driver->getClass());
+    }
+
+    /**
+     * A column typed `Currency` names no type: the pass of the bundle maps the class to its type.
+     */
+    public function testACurrencyColumnMapsToItsType(): void
+    {
+        $container = new ContainerBuilder();
+        $container->setParameter('doctrine.dbal.connection_factory.types', ['phil_currency' => ['class' => CurrencyType::class]]);
+        $container->register('doctrine.orm.default_configuration');
+        new PhilMoneyBundle()->build($container);
+
+        $passes = array_filter($container->getCompilerPassConfig()->getPasses(), static fn (CompilerPassInterface $pass): bool => $pass instanceof TypedColumnsPass);
+        self::assertCount(1, $passes);
+
+        foreach ($passes as $pass) {
+            $pass->process($container);
+        }
+
+        self::assertSame([[Currency::class => 'phil_currency']], $container->getDefinition(TypedColumnsPass::MAPPER)->getArguments());
     }
 
     public function testTheDriverStaysOutWhileTheMappingIsOff(): void

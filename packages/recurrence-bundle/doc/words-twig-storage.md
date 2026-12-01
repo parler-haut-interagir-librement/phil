@@ -7,6 +7,9 @@ $description->describe(RecurrenceRule::parse('FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,WE
 // "Toutes les 2 semaines le lundi et le mercredi, 10 fois"
 ```
 
+The column names no type: the bundle maps a property typed `RecurrenceRule` to `phil_rrule`, after the typed field
+mapper of the application, and a column that names its `type` keeps it.
+
 The sentences are ICU messages of the `phil_recurrence` domain — plurals, ordinals, *le 1er*, *the 2nd* —, the days,
 months and end dates written by ICU, in the language given or the translator's. An application changes the words by
 overriding the messages. A formatter is built once for each language, pattern and time zone, then kept: a list of
@@ -32,7 +35,7 @@ its end in UTC or as a day, so that it reads back the same. A value that is not 
 that is no rule, on reading.
 
 ```php
-#[ORM\Column(type: 'phil_rrule', nullable: true)]
+#[ORM\Column(nullable: true)]
 private ?RecurrenceRule $rule = null;
 ```
 

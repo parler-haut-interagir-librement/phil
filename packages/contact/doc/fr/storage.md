@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=435bb709e66828ebcc2d2db243426208c099dd0a101fd5b84480a74d9bd5c2b1 -->
+<!-- phil-dev source-sha256=84f026363b910a285c0dc79faa0301df74551304ea80472be77e8e4b140510e0 -->
 # Stockage
 
 `ContactCardArray::from($card)` écrit une fiche en tableau de textes, `ContactCardArray::to($array)` la relit : c'est ce
@@ -45,7 +45,7 @@ use Phil\Contact\ContactCard;
 use Symfony\Component\KeyManagement\Bridge\DoctrineOrm\Attribute\BlindIndexed;
 use Symfony\Component\KeyManagement\Bridge\DoctrineOrm\Attribute\Encrypted;
 
-#[ORM\Column(type: 'phil_contact', nullable: true)]
+#[ORM\Column(nullable: true)]
 #[Encrypted(key: 'member.contact')]
 private ?ContactCard $contact = null;
 
@@ -57,6 +57,9 @@ private string $email = '';
 #[BlindIndexed('email', 'member-email')]
 private string $emailIndex = '';
 ```
+
+La colonne ne nomme aucun type : `phil/contact-bundle` associe une propriété de type `ContactCard` à `phil_contact`, après
+le mappeur de champs typés de l'application, et une colonne qui nomme son `type` le garde.
 
 On ne peut pas chercher dans une colonne chiffrée. Une fiche garde plusieurs adresses et lignes téléphoniques : la
 valeur par laquelle l'application retrouve les gens va donc dans une colonne à part, chiffrée elle aussi, avec un index

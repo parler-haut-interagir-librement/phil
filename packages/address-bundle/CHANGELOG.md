@@ -8,9 +8,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.2-alpha.
+The next version is 0.2.0-alpha.
 
-Tests only.
+### Added
+
+- A property typed `Address` maps to `phil_address`, so that its `#[ORM\Column]` names no type: the bundle adds its
+  class to the shared typed field mapper `phil.doctrine.typed_field_mapper`, chained after the application's, once the
+  type is registered. A column that names its `type` keeps it.
 
 ### Changed
 

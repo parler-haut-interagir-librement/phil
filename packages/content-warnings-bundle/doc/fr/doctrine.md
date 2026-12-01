@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c27d6ed645307c395588fe4dae89ad924347ea6792fdba2a4ebb6bd672ecdb88 -->
+<!-- phil-dev source-sha256=490a1b4628daf8d5407935ae2d16e137c57221cf58b0fca258f630fe6bff1adb -->
 # Doctrine
 
 Le bundle enregistre le type de colonne `phil_content_warnings` lorsque DoctrineBundle est activé. Il conserve un
@@ -8,9 +8,12 @@ quelle entité :
 ```php
 use Phil\ContentWarnings\ContentWarnings;
 
-#[ORM\Column(type: 'phil_content_warnings', nullable: true)]
+#[ORM\Column(nullable: true)]
 private ?ContentWarnings $warnings = null;
 ```
+
+La colonne ne nomme aucun type : le bundle associe une propriété de type `ContentWarnings` à `phil_content_warnings`,
+après le mappeur de champs typés de l'application, et une colonne qui nomme son `type` le garde.
 
 ```json
 [{"theme":"gore","severity":"severe","note":"The final battle"},{"theme":"spiders"}]

@@ -9,14 +9,15 @@ use Phil\DddBundle\Application\Maker\DddSkeleton;
 use Symfony\Component\Console\Input\InputInterface;
 
 /**
- * `make:ddd:identifier`: an identifier in the domain of a context, and its DBAL type in the infrastructure.
+ * `make:ddd:identifier`: an identifier in the domain of a context.
  *
  * ```console
  * $ bin/console make:ddd:identifier Catalog Product
  * ```
  *
- * writes `App\Catalog\Domain\ProductId` and `App\Catalog\Infrastructure\Persistence\Doctrine\Type\ProductIdType`, and
- * shows the line that registers the type with DoctrineBundle.
+ * writes `App\Catalog\Domain\ProductId`, and shows how a column maps it: the bundle registers the Doctrine type of
+ * each identifier class the container scans, and the lines of `config/services.yaml` that make it scan the identifiers
+ * of a domain excluded from the services.
  */
 final class MakeDddIdentifier extends AbstractDddMaker
 {
@@ -28,7 +29,7 @@ final class MakeDddIdentifier extends AbstractDddMaker
 
     public static function getCommandDescription(): string
     {
-        return 'Create an identifier of a bounded context, and its Doctrine DBAL type';
+        return 'Create an identifier of a bounded context';
     }
 
     #[Override]
@@ -52,14 +53,16 @@ final class MakeDddIdentifier extends AbstractDddMaker
     #[Override]
     protected function next(DddSkeleton $skeleton, InputInterface $input): array
     {
-        $name = $this->argument($input, 'name');
+        $class = $skeleton->identifierClass($this->argument($input, 'context'), $this->argument($input, 'name'));
 
         return [
-            'Next: register the type in config/packages/doctrine.php, under doctrine.dbal.types:',
+            \sprintf('Next: map a column with #[ORM\\Column] on a property typed %s; the bundle registers its Doctrine type.', $class),
             '',
-            \sprintf("    '%s' => \\%s::class,", $skeleton->typeName($name), $skeleton->typeClass($this->argument($input, 'context'), $name)),
+            'If config/services.yaml excludes the domains from the services, add their identifiers as resources there:',
             '',
-            \sprintf("then map a column with #[ORM\\Column(type: '%s')].", $skeleton->typeName($name)),
+            '    app.identifiers:',
+            \sprintf('        namespace: %s\\', $skeleton->rootNamespace),
+            \sprintf("        resource: '../%s/*/Domain/**/*Id.php'", $skeleton->sourceDirectory),
         ];
     }
 }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8f1766c0525685fc1eb16743b3bb5cbf3b46cc29f836b6bad7740f37b4e7e3c7 -->
+<!-- phil-dev source-sha256=21ad068e001c0dc9351824e7d3eadb698bbec487ade9eeb1aaa50a0d9d3826d1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,16 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.3-alpha.
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- Une propriété de type `Currency` est associée à `phil_currency`, de sorte que son `#[ORM\Column]` ne nomme aucun type :
+  le bundle ajoute sa classe au mappeur de champs typés partagé `phil.doctrine.typed_field_mapper`, chaîné après celui
+  de l'application, une fois le type enregistré. Une colonne qui nomme son `type` le garde. Le `Money` intégré garde ses
+  deux colonnes, dont l'association nomme les types.
+
+## 0.1.3-alpha - 2026-11-27
 
 ### Modifié
 

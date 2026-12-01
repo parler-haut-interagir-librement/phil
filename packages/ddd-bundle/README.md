@@ -5,7 +5,8 @@
 phil/ddd-bundle is the DDD/CQRS core of a Symfony application split into bounded contexts. It gives UUIDv7 aggregate
 identifiers that the caller generates, a domain event interface, domain errors, and command and query bus ports with
 their Messenger adapters. Handlers are autoconfigured onto the right bus. An optional Doctrine DBAL column type stores
-identifiers in a native `uuid` column, or `BINARY(16)` where the platform has none. When the application has them,
+identifiers in a native `uuid` column, or `BINARY(16)` where the platform has none; with DoctrineBundle, the bundle
+registers one type per identifier class, and a column typed with an identifier class names no type. When the application has them,
 a controller argument typed with an identifier class receives the route placeholder as that class, a 404 for any
 other value, and the Serializer writes identifiers as their canonical string and builds them back. With MakerBundle, `make:ddd:*` commands write a new
 context, identifier, command, query or domain event in that layout. The bundle does
@@ -29,7 +30,7 @@ behind them in the infrastructure layer.
 | `Identifier`, `DomainEvent`, `DomainError`, `InvalidValue` | Implemented and tested |
 | `Command`, `Query`, `CommandBus`, `QueryBus`, `CommandHandler`, `QueryHandler` | Implemented and tested |
 | `MessengerCommandBus`, `MessengerQueryBus`, `PhilDddBundle` (configuration `phil_ddd`) | Implemented and tested |
-| `IdentifierType` (DBAL, optional) | Implemented; unit-tested on five platforms, integration-tested on MySQL 8 and PostgreSQL |
+| `IdentifierType` (DBAL, optional), one type per identifier class with DoctrineBundle | Implemented; unit-tested on five platforms, integration-tested on MySQL 8 and PostgreSQL |
 | `IdentifierValueResolver` (controller arguments, optional), `IdentifierNormalizer` (Serializer, optional) | Implemented and tested |
 | `make:ddd:context`, `make:ddd:identifier`, `make:ddd:command`, `make:ddd:query`, `make:ddd:event` (MakerBundle, optional) | Implemented and tested |
 | Dispatching domain events after the Doctrine flush, inside the transaction | Not started |
@@ -102,7 +103,8 @@ $commandBus->dispatch(new PlaceOrder($orderId->toString()));
 ## Requirements
 
 PHP 8.5 or later; `symfony/config`, `symfony/dependency-injection`, `symfony/messenger` and `symfony/uid` 8.2 or
-later; `doctrine/dbal` 4.2 or later only for the identifier column type; `symfony/http-kernel` and
+later; `doctrine/dbal` 4.6 or later only for the identifier column type, and `doctrine/doctrine-bundle` 3.4 or later for its
+registration; `symfony/http-kernel` and
 `symfony/serializer` 8.2 or later only for the controller argument resolver and the normaliser of identifiers;
 `symfony/maker-bundle` 1.68 or later only for the `make:ddd:*` commands.
 

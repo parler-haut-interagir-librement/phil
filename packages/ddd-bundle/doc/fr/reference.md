@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c7151162e8504f5fc56145662369d1a51493fffac847345f9f9cc7aca7891767 -->
+<!-- phil-dev source-sha256=d22da16e0306787d5456ccae2bd8fd3f43e972e8da3f35d151fce52571f35f62 -->
 # Référence
 
 Chaque type public du bundle, par couche. Tous sont implémentés et testés, sauf si l'état dit autre chose.
@@ -33,7 +33,9 @@ Ne dépend que de `symfony/uid`.
 |---|---|---|---|
 | `Messenger\MessengerCommandBus` | `final readonly class`, `CommandBus` | Répartit sur le bus Messenger configuré ; désenveloppe la première `DomainError` | Implémenté |
 | `Messenger\MessengerQueryBus` | `final class`, `QueryBus` | Répartit sur le bus Messenger configuré ; retourne le résultat de l'unique *handler* ; désenveloppe tout échec du *handler* | Implémenté |
-| `Doctrine\IdentifierType` | `abstract class`, `Type` DBAL, `@template T of Identifier` | Type de colonne d'une classe d'identifiant : UUID natif ou binaire de 16 octets | Implémenté ; facultatif, exige `doctrine/dbal` 4.2 ou plus récent |
+| `Doctrine\IdentifierType` | `final class`, `Type` DBAL, `@template T of Identifier` | Type de colonne de la classe d'identifiant que reçoit son constructeur : UUID natif ou binaire de 16 octets | Implémenté ; facultatif, exige `doctrine/dbal` 4.6 ou plus récent |
+| `Doctrine\IdentifierTypesPass` | `final class`, passe de compilation | Enregistre un `IdentifierType` par classe étiquetée `phil_ddd.identifier`, sous le nom de la classe | Implémenté ; avec DoctrineBundle 3.4 ou plus récent |
+| `Doctrine\TypedColumnsPass` | `final readonly class`, passe de compilation | Associe une propriété typée avec une classe donnée à son type DBAL, dans le mappeur partagé `phil.doctrine.typed_field_mapper` | Implémenté ; avec `doctrine/orm` |
 | `HttpKernel\IdentifierValueResolver` | `final readonly class`, `ValueResolverInterface` | Transforme l'attribut de requête nommé comme un argument de contrôleur en la classe d'identifiant que celui-ci déclare ; 404 pour toute autre valeur | Implémenté ; enregistré quand `symfony/http-kernel` est installé |
 | `Serializer\IdentifierNormalizer` | `final readonly class`, `NormalizerInterface`, `DenormalizerInterface` | Un identifiant sous sa forme canonique de chaîne, reconstruit sous la classe demandée ; `NotNormalizableValueException` pour toute autre valeur | Implémenté ; enregistré quand `symfony/serializer` est installé |
 | `Maker\MakeDddContext`, `Maker\MakeDddIdentifier`, `Maker\MakeDddCommand`, `Maker\MakeDddQuery`, `Maker\MakeDddEvent` | `final class`, `AbstractMaker` de MakerBundle par `Maker\AbstractDddMaker` | Les commandes `make:ddd:*` : écrivent ce que produit `DddSkeleton`, jamais par-dessus un fichier existant | Implémenté ; enregistré quand `symfony/maker-bundle` est installé |

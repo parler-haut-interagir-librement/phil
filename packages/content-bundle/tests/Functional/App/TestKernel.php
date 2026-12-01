@@ -9,8 +9,9 @@ use Phil\ContentBundle\Infrastructure\Http\ArchiveController;
 use Phil\ContentBundle\Infrastructure\Http\ContentController;
 use Phil\ContentBundle\Infrastructure\Http\FeedController;
 use Phil\ContentBundle\Tests\Functional\App\Entity\News;
-use Phil\ContentBundle\Tests\Functional\App\Entity\NewsIdType;
+use Phil\ContentBundle\Tests\Functional\App\Entity\NewsId;
 use Phil\ContentBundle\Tests\Functional\App\Entity\StaticPage;
+use Phil\DddBundle\Infrastructure\Doctrine\IdentifierTypesPass;
 use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -85,12 +86,11 @@ final class TestKernel extends Kernel
         // The 404 responses the tests ask for are logged as warnings; the default logger would print them.
         $container->services()->set('logger', NullLogger::class);
         $container->services()->set(PageEventRecorder::class)->autoconfigure()->public();
+        // The identifier of the application's root, which the kernel does not scan: its Doctrine type comes from the tag.
+        $container->services()->set(NewsId::class)->resourceTag(IdentifierTypesPass::TAG);
         $container->services()->set(SlugTakenMeanwhile::class)->public()->tag('doctrine.event_listener', ['event' => 'onFlush']);
         $container->extension('doctrine', [
-            'dbal' => [
-                'url' => self::databaseUrl(),
-                'types' => [NewsIdType::NAME => NewsIdType::class],
-            ],
+            'dbal' => ['url' => self::databaseUrl()],
             'orm' => [
                 'mappings' => [
                     'App' => [

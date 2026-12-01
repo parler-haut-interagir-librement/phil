@@ -52,10 +52,10 @@ abstract class AbstractDimensionContent implements DimensionContent
     public const string UNLOCALIZED_KEY = '*';
 
     #[ORM\Id]
-    #[ORM\Column(name: 'id', type: 'phil_content_dimension_content_id')]
+    #[ORM\Column(name: 'id')]
     private DimensionContentId $id;
 
-    #[ORM\Column(name: 'locale', type: 'phil_content_locale', length: 12, nullable: true)]
+    #[ORM\Column(name: 'locale', length: 12, nullable: true)]
     private ?Locale $locale;
 
     #[ORM\Column(name: 'locale_key', length: 12)]
@@ -64,7 +64,7 @@ abstract class AbstractDimensionContent implements DimensionContent
     #[ORM\Column(name: 'stage', type: 'phil_content_stage', length: 8)]
     private Stage $stage;
 
-    #[ORM\Column(name: 'version', type: 'phil_content_version')]
+    #[ORM\Column(name: 'version')]
     private Version $version;
 
     final public function __construct(

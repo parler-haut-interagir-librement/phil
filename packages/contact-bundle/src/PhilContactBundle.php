@@ -6,8 +6,10 @@ namespace Phil\ContactBundle;
 
 use Doctrine\DBAL\Types\Type;
 use Override;
+use Phil\Contact\ContactCard;
 use Phil\Contact\JSContactReader;
 use Phil\ContactBundle\Infrastructure\Doctrine\ContactCardColumnType;
+use Phil\ContactBundle\Infrastructure\Doctrine\TypedColumnsPass;
 use Phil\ContactBundle\Infrastructure\Twig\ContactExtension;
 use Phil\StructuredData\Contract\NodeCollector;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
@@ -50,6 +52,14 @@ final class PhilContactBundle extends AbstractBundle
                     ->end()
                 ->end()
             ->end();
+    }
+
+    #[Override]
+    public function build(ContainerBuilder $container): void
+    {
+        // A column typed ContactCard names no type. The pass takes the name of the type, not its class, which needs
+        // Doctrine DBAL.
+        $container->addCompilerPass(new TypedColumnsPass([ContactCard::class => 'phil_contact']));
     }
 
     #[Override]

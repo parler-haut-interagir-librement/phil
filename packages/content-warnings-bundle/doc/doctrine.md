@@ -6,9 +6,12 @@ The bundle registers the column type `phil_content_warnings` when DoctrineBundle
 ```php
 use Phil\ContentWarnings\ContentWarnings;
 
-#[ORM\Column(type: 'phil_content_warnings', nullable: true)]
+#[ORM\Column(nullable: true)]
 private ?ContentWarnings $warnings = null;
 ```
+
+The column names no type: the bundle maps a property typed `ContentWarnings` to `phil_content_warnings`, after the typed
+field mapper of the application, and a column that names its `type` keeps it.
 
 ```json
 [{"theme":"gore","severity":"severe","note":"The final battle"},{"theme":"spiders"}]

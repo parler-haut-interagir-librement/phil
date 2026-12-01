@@ -16,7 +16,7 @@ use Phil\ContentBundle\Domain\Content\AbstractContentRoot;
 class Page extends AbstractContentRoot
 {
     #[ORM\Id]
-    #[ORM\Column(name: 'id', type: ArticleIdType::NAME)]
+    #[ORM\Column(name: 'id')]
     private ArticleId $id;
 
     public function __construct()

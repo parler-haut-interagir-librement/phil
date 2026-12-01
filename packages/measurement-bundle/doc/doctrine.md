@@ -5,12 +5,15 @@
 A `Measurement` in one string column, as its text: its exact decimal and its unit code, `12.5 kg`, never a float.
 
 ```php
-#[ORM\Column(type: 'phil_measurement')]
+#[ORM\Column]
 public Measurement $weight;
 
-#[ORM\Column(type: 'phil_measurement', length: 40, nullable: true)]
+#[ORM\Column(length: 40, nullable: true)]
 public ?Measurement $length = null;
 ```
+
+The column names no type: the bundle maps a property typed `Measurement` to `phil_measurement`, after the typed field
+mapper of the application, and a column that names its `type` keeps it.
 
 The column holds 100 characters unless the mapping gives its `length`: a canonical decimal of 18 significant digits, a
 space and a code of 64 bytes fit. The text is read back by the application's registry, so its own units are known; a

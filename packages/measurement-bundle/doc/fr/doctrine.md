@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1399c377b569bd0bc10af90f5de967bfaf9e14f44d92423db96bd5cadc0bbfa7 -->
+<!-- phil-dev source-sha256=632f7d4fb6f0fcddcb657e7ef06ad808e5ad70c07e932e141a39f951e04d8e14 -->
 # Doctrine
 
 ## Le type de colonne `phil_measurement`
@@ -7,12 +7,15 @@ Une `Measurement` dans une seule colonne de chaîne, sous la forme de son texte 
 d'unité, `12.5 kg`, jamais un nombre à virgule flottante.
 
 ```php
-#[ORM\Column(type: 'phil_measurement')]
+#[ORM\Column]
 public Measurement $weight;
 
-#[ORM\Column(type: 'phil_measurement', length: 40, nullable: true)]
+#[ORM\Column(length: 40, nullable: true)]
 public ?Measurement $length = null;
 ```
+
+La colonne ne nomme aucun type : le bundle associe une propriété de type `Measurement` à `phil_measurement`, après le
+mappeur de champs typés de l'application, et une colonne qui nomme son `type` le garde.
 
 La colonne contient 100 caractères à moins que le mappage ne donne sa `length` : un nombre décimal canonique de
 18 chiffres significatifs, une espace et un code de 64 octets y tiennent. Le texte est relu par le registre de

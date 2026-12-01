@@ -10,8 +10,10 @@ use Doctrine\DBAL\Configuration as DbalConfiguration;
 use Doctrine\DBAL\Types\TypeRegistry;
 use Doctrine\ORM\Configuration;
 use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\Mapping\DefaultTypedFieldMapper;
 use Doctrine\ORM\Mapping\Driver\AttributeDriver;
 use Doctrine\ORM\Tools\SchemaTool;
+use Phil\MediaBundle\Domain\ValueObject\MediaId;
 use Phil\MediaBundle\Infrastructure\Doctrine\MediaType;
 
 /**
@@ -20,7 +22,7 @@ use Phil\MediaBundle\Infrastructure\Doctrine\MediaType;
 final class Database
 {
     /**
-     * @param bool             $records     with the test entities that show media in columns of type `phil_media`
+     * @param bool             $records     with the test entities that show media in `MediaId` columns, of type `phil_media`
      * @param list<Middleware> $middlewares around the connection, to watch its queries
      */
     public static function entityManager(bool $records = false, array $middlewares = []): EntityManager
@@ -36,6 +38,8 @@ final class Database
         $config = new Configuration();
         $config->setMetadataDriverImpl(new AttributeDriver($records ? [\dirname(__DIR__, 3).'/src/Domain/Model', __DIR__.'/Entity'] : [\dirname(__DIR__, 3).'/src/Domain/Model']));
         $config->enableNativeLazyObjects(true);
+        // The typed field mapper the bundle chains under DoctrineBundle: a `MediaId` column names no type.
+        $config->setTypedFieldMapper(new DefaultTypedFieldMapper([MediaId::class => MediaType::NAME]));
         $config->setMiddlewares($middlewares);
 
         $entityManager = new EntityManager(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true], $config), $config);

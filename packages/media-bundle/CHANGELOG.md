@@ -4,6 +4,16 @@ All notable changes to `phil/media-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Added
+
+- A property typed `MediaId` maps to `phil_media`, so that its `#[ORM\Column]` names no type: the bundle adds its class
+  to the shared typed field mapper `phil.doctrine.typed_field_mapper`, chained after the application's, once the type is
+  registered. A column that names its `type` keeps it.
+
 ## 0.2.2-alpha - 2026-11-25
 
 ### Added

@@ -32,11 +32,11 @@ final class DddSkeletonTest extends TestCase
         self::assertSame('', $files[3]->contents);
     }
 
-    public function testAnIdentifierIsItsClassAndItsType(): void
+    public function testAnIdentifierIsItsClassAlone(): void
     {
         $files = new DddSkeleton()->identifier('Catalog', 'Product');
 
-        self::assertCount(2, $files);
+        self::assertCount(1, $files);
         self::assertSame('src/Catalog/Domain/ProductId.php', $files[0]->path);
         self::assertSame(<<<'PHP'
             <?php
@@ -55,33 +55,6 @@ final class DddSkeletonTest extends TestCase
             }
 
             PHP, $files[0]->contents);
-        self::assertSame('src/Catalog/Infrastructure/Persistence/Doctrine/Type/ProductIdType.php', $files[1]->path);
-        self::assertSame(<<<'PHP'
-            <?php
-
-            declare(strict_types=1);
-
-            namespace App\Catalog\Infrastructure\Persistence\Doctrine\Type;
-
-            use App\Catalog\Domain\ProductId;
-            use Override;
-            use Phil\DddBundle\Infrastructure\Doctrine\IdentifierType;
-
-            /**
-             * The DBAL type of ProductId, registered as "product_id" in config/packages/doctrine.php.
-             *
-             * @extends IdentifierType<ProductId>
-             */
-            final class ProductIdType extends IdentifierType
-            {
-                #[Override]
-                protected function identifierClass(): string
-                {
-                    return ProductId::class;
-                }
-            }
-
-            PHP, $files[1]->contents);
     }
 
     public function testTheIdSuffixIsNotRepeated(): void
@@ -90,22 +63,10 @@ final class DddSkeletonTest extends TestCase
 
         self::assertSame('src/Catalog/Domain/ProductId.php', $skeleton->identifier('Catalog', 'ProductId')[0]->path);
         self::assertSame('src/Catalog/Domain/IdId.php', $skeleton->identifier('Catalog', 'Id')[0]->path);
-        self::assertSame('product_id', $skeleton->typeName('ProductId'));
-        self::assertSame('product_id', $skeleton->typeName('Product'));
-        self::assertSame('html_page_id', $skeleton->typeName('HTMLPage'));
-        self::assertSame('order2_line_id', $skeleton->typeName('Order2Line'));
-        self::assertSame('App\Catalog\Infrastructure\Persistence\Doctrine\Type\ProductIdType', $skeleton->typeClass('Catalog', 'ProductId'));
-    }
-
-    public function testTheImportsAreSortedWhateverTheRootNamespace(): void
-    {
-        $files = new DddSkeleton('Zoo', 'app')->identifier('Animals', 'Lion');
-
-        self::assertSame('app/Animals/Infrastructure/Persistence/Doctrine/Type/LionIdType.php', $files[1]->path);
-        self::assertStringContainsString(
-            "use Override;\nuse Phil\\DddBundle\\Infrastructure\\Doctrine\\IdentifierType;\nuse Zoo\\Animals\\Domain\\LionId;\n",
-            $files[1]->contents,
-        );
+        self::assertSame('App\Catalog\Domain\ProductId', $skeleton->identifierClass('Catalog', 'ProductId'));
+        self::assertSame('App\Catalog\Domain\ProductId', $skeleton->identifierClass('Catalog', 'Product'));
+        self::assertSame('App\Catalog\Domain\IdId', $skeleton->identifierClass('Catalog', 'Id'));
+        self::assertSame('Zoo\Animals\Domain\LionId', new DddSkeleton('Zoo', 'app')->identifierClass('Animals', 'Lion'));
     }
 
     public function testACommandIsItsMessageAndItsHandler(): void
@@ -305,7 +266,7 @@ final class DddSkeletonTest extends TestCase
             static fn (): array => $skeleton->identifier('catalog', 'Product'),
             static fn (): array => $skeleton->query('catalog', 'FindProduct'),
             static fn (): array => $skeleton->event('catalog', 'ProductAdded'),
-            static fn (): string => $skeleton->typeClass('catalog', 'Product'),
+            static fn (): string => $skeleton->identifierClass('catalog', 'Product'),
         ] as $call) {
             try {
                 $call();

@@ -9,7 +9,6 @@ use Doctrine\ORM\Event\OnFlushEventArgs;
 use Phil\ContentBundle\Domain\Routing\Route;
 use Phil\ContentBundle\Domain\Routing\RouteId;
 use Phil\ContentBundle\Infrastructure\Doctrine\Type\LocaleType;
-use Phil\ContentBundle\Infrastructure\Doctrine\Type\RouteIdType;
 
 /**
  * Another publication taking a slug between the check and the write: when a flush is about to insert the route of
@@ -33,7 +32,7 @@ final class SlugTakenMeanwhile
                     'slug' => $this->slug,
                     'history' => false,
                     'locale' => $entity->locale(),
-                ], ['id' => RouteIdType::NAME, 'history' => Types::BOOLEAN, 'locale' => LocaleType::NAME]);
+                ], ['id' => RouteId::class, 'history' => Types::BOOLEAN, 'locale' => LocaleType::NAME]);
                 $this->slug = null;
             }
         }

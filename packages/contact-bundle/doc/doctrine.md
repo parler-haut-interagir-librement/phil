@@ -5,9 +5,12 @@ With DoctrineBundle, the bundle registers the column type `phil_contact`: a `Con
 card in a column of their own.
 
 ```php
-#[ORM\Column(type: 'phil_contact', nullable: true)]
+#[ORM\Column(nullable: true)]
 private ?ContactCard $contact = null;
 ```
+
+The column names no type: the bundle maps a property typed `ContactCard` to `phil_contact`, after the typed field mapper
+of the application, and a column that names its `type` keeps it.
 
 A value that is not a `ContactCard` is refused on writing; a stored text that is no JSON, nested more than 8 levels,
 or no card, on reading.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b2e7b9380cda1b7332549e2c5e688d2679aa72d1034aeb10beb4abb80bac97f6 -->
+<!-- phil-dev source-sha256=b396e9cef1cc8ff54e995ec426011037023fb157cc20fcd8b86c41ca5ec2148f -->
 # Points d'extension
 
 Le bundle n'a aucun port que l'application doit implémenter avant qu'il fonctionne. Ce que l'application écrit contre
@@ -8,7 +8,9 @@ des deux ports de bus.
 | Point d'extension | Nature | Qui l'implémente | Identifiant de service ou étiquette |
 |---|---|---|---|
 | `Identifier` | classe abstraite | une sous-classe `final readonly` vide par agrégat | aucun |
-| `IdentifierType` | type DBAL abstrait | une sous-classe par classe d'identifiant | un nom de type DBAL choisi par l'application |
+| `IdentifierType` | type DBAL concret | une instance par classe d'identifiant, construite par le bundle avec DoctrineBundle | étiquette `doctrine.dbal.type`, sous la classe d'identifiant |
+| Classes d'identifiant d'un bundle | ressources | un bundle dont l'application n'analyse pas les identifiants | étiquette de ressource `phil_ddd.identifier` |
+| `phil.doctrine.typed_field_mapper` | `DefaultTypedFieldMapper` de l'ORM | les bundles qui associent leurs objets-valeurs à leurs types DBAL | identifiant de service, rempli par `TypedColumnsPass` |
 | `DomainEvent` | interface | chaque événement d'un contexte | aucun |
 | `DomainError` | interface | chaque exception du domaine d'un contexte | aucun |
 | `Command`, `Query` | interfaces marqueurs | chaque message | aucun |
@@ -24,10 +26,25 @@ des deux ports de bus.
 
 ## `IdentifierType`
 
-- Contrat : `protected function identifierClass(): string`, qui retourne la `class-string` d'exactement une
-  sous-classe d'`Identifier`. Retournez une constante : la méthode est appelée à chaque conversion.
-- Invariants : un type par classe d'identifiant ; n'enregistrez jamais deux noms de type pour la même sous-classe dans
-  un même schéma, sauf si les deux colonnes contiennent vraiment cet identifiant.
+- Contrat : rien à écrire. `new IdentifierType(OrderId::class)` est le type de `OrderId` ; le constructeur refuse une
+  classe qui n'est pas une sous-classe concrète d'`Identifier`.
+- Invariants : un type par classe d'identifiant, enregistré sous le nom de la classe. Avec DoctrineBundle, le bundle
+  l'enregistre ; sans lui, l'application l'enregistre avant la première connexion.
+- Voir [doctrine-identifier-type.md](doctrine-identifier-type.md).
+
+## Classes d'identifiant d'un bundle
+
+- Contrat : `$services->set(ListingId::class)->resourceTag(IdentifierTypesPass::TAG)` dans l'extension du bundle.
+- Invariants : une sous-classe concrète d'`Identifier` ; tout le reste arrête la compilation.
+- Voir [doctrine-identifier-type.md](doctrine-identifier-type.md).
+
+## `phil.doctrine.typed_field_mapper`
+
+- Contrat : un bundle ajoute `new TypedColumnsPass([Address::class => 'phil_address'])`, ou une passe à lui qui remplit
+  le même service de la même façon, pour associer une propriété typée avec sa classe à son type DBAL.
+- Invariants : chaîné après le mappeur de champs typés de chaque gestionnaire d'entités, qui garde le premier mot ; une
+  classe n'a qu'un seul type ; un type qu'aucune connexion n'enregistre est laissé de côté. Un bundle qui enregistre
+  lui-même son type au démarrage du noyau passe, en second argument, le paramètre booléen du conteneur qui le dit.
 - Voir [doctrine-identifier-type.md](doctrine-identifier-type.md).
 
 ## `DomainEvent`

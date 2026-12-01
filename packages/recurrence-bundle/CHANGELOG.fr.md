@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9bdcee145a6919d0593136e06be3e92ea97ec8aa4195cc8f3fc6427801636127 -->
+<!-- phil-dev source-sha256=0e9ee33403b68c3bebeae888ffdf410bd922ade34c1c73de868d6563d67abcfd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,9 +9,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.3-alpha.
+La prochaine version est la 0.2.0-alpha.
 
-Tests seulement.
+### Ajouté
+
+- Une propriété de type `RecurrenceRule` est associée à `phil_rrule`, de sorte que son `#[ORM\Column]` ne nomme aucun
+  type : le bundle ajoute sa classe au mappeur de champs typés partagé `phil.doctrine.typed_field_mapper`, chaîné après
+  celui de l'application, une fois le type enregistré. Une colonne qui nomme son `type` le garde.
 
 ### Modifié
 

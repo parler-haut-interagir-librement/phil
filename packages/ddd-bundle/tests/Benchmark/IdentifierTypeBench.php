@@ -7,8 +7,8 @@ namespace Phil\DddBundle\Tests\Benchmark;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Generator;
+use Phil\DddBundle\Infrastructure\Doctrine\IdentifierType;
 use Phil\DddBundle\Tests\Unit\Infrastructure\Doctrine\Fixture\ExampleId;
-use Phil\DddBundle\Tests\Unit\Infrastructure\Doctrine\Fixture\ExampleIdType;
 
 /**
  * The identifier type converts every identifier column of every hydrated row: a platform check, the binary to
@@ -22,7 +22,10 @@ use Phil\DddBundle\Tests\Unit\Infrastructure\Doctrine\Fixture\ExampleIdType;
  */
 final class IdentifierTypeBench
 {
-    private readonly ExampleIdType $type;
+    /**
+     * @var IdentifierType<ExampleId>
+     */
+    private readonly IdentifierType $type;
 
     private readonly SQLitePlatform $binaryPlatform;
 
@@ -40,7 +43,7 @@ final class IdentifierTypeBench
 
     public function __construct()
     {
-        $this->type = new ExampleIdType();
+        $this->type = new IdentifierType(ExampleId::class);
         $this->binaryPlatform = new SQLitePlatform();
         $this->nativePlatform = new PostgreSQLPlatform();
     }

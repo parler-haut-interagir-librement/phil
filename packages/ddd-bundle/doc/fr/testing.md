@@ -1,12 +1,12 @@
-<!-- phil-dev source-sha256=56b66e08d8832fcb46d417eb12cc858b9c8f364e29de924fe8cdf4218760d55e -->
+<!-- phil-dev source-sha256=5e2d1a287f03de3b5ad42462b27ba5667f59f7b4b19e11ec33360e7c8e7a6292 -->
 # Tests
 
 ## Comment le bundle est testé
 
 | Suite | Répertoire | Exige | Ce qu'elle couvre |
 |---|---|---|---|
-| Unitaire | `tests/Unit` | rien | `Identifier`, `InvalidValue`, les deux adaptateurs Messenger sur un vrai `MessageBus` avec des *handlers* en mémoire, `IdentifierType` contre des objets de plateforme DBAL (PostgreSQL, SQL Server, MySQL 8, MariaDB, SQLite), `IdentifierValueResolver` sur des métadonnées d'argument construites à la main, `IdentifierNormalizer` seul, `DddSkeleton` sur les fichiers exacts qu'il produit, qui doivent être analysables, les commandes `make:ddd:*` sur le générateur de MakerBundle qui écrit dans un répertoire temporaire, et le câblage du bundle lu dans un `ContainerBuilder` non compilé |
-| Fonctionnelle | `tests/Functional` | rien | Un vrai noyau avec Messenger et deux bus propres à l'application : une commande traitée et une requête répondue par les ports injectés par leur interface, chaque *handler* sur son bus par son seul marqueur (aussi tel que le liste `debug:messenger`), une erreur du domaine désenveloppée par le bus de commandes, l'exception d'un *handler* de requête désenveloppée par le bus de requêtes, les erreurs de configuration à la construction, des paramètres de route qui parviennent à un contrôleur sous forme d'identifiants (404 autrement, exclusion en mode débogage et hors de celui-ci), et des identifiants à travers le Serializer |
+| Unitaire | `tests/Unit` | rien | `Identifier`, `InvalidValue`, les deux adaptateurs Messenger sur un vrai `MessageBus` avec des *handlers* en mémoire, `IdentifierType` contre des objets de plateforme DBAL (PostgreSQL, SQL Server, MySQL 8, MariaDB, SQLite) et son refus d'une classe qui n'est pas un identifiant concret, les deux passes de compilation sur un `ContainerBuilder` construit à la main, `IdentifierValueResolver` sur des métadonnées d'argument construites à la main, `IdentifierNormalizer` seul, `DddSkeleton` sur les fichiers exacts qu'il produit, qui doivent être analysables, les commandes `make:ddd:*` sur le générateur de MakerBundle qui écrit dans un répertoire temporaire, et le câblage du bundle lu dans un `ContainerBuilder` non compilé |
+| Fonctionnelle | `tests/Functional` | rien | Un vrai noyau avec Messenger et deux bus propres à l'application : une commande traitée et une requête répondue par les ports injectés par leur interface, chaque *handler* sur son bus par son seul marqueur (aussi tel que le liste `debug:messenger`), une erreur du domaine désenveloppée par le bus de commandes, l'exception d'un *handler* de requête désenveloppée par le bus de requêtes, les erreurs de configuration à la construction, des paramètres de route qui parviennent à un contrôleur sous forme d'identifiants (404 autrement, exclusion en mode débogage et hors de celui-ci), des identifiants à travers le Serializer et, avec DoctrineBundle sur SQLite, des colonnes d'identifiant sans `type` associées au type de leur classe, enregistrées, relues, et une valeur d'une autre classe refusée |
 | Intégration | `tests/Integration` | un serveur MySQL 8 ou PostgreSQL, sinon sautée | L'aller-retour d'un identifiant dans de vraies colonnes : insertion, recherche par identifiant, relecture, `NULL`, ordre de tri, une valeur étrangère refusée, et une colonne relue par introspection qui déclare le même SQL que le type |
 
 La suite unitaire ne démarre aucun noyau et n'ouvre aucune connexion, ce qui la garde sous les tests de mutation.
@@ -127,10 +127,10 @@ service qui n'est pas autoconfiguré.
 
 ### Les types d'identifiants
 
-Testez une sous-classe d'`IdentifierType` contre des objets de plateforme, comme le fait le bundle :
+Testez le type d'un identifiant contre des objets de plateforme, comme le fait le bundle :
 
 ```php
-$type = new OrderIdType();
+$type = new IdentifierType(OrderId::class);
 $id = OrderId::generate();
 
 self::assertTrue($id->equals($type->convertToPHPValue($type->convertToDatabaseValue($id, new MySQLPlatform()), new MySQLPlatform())));

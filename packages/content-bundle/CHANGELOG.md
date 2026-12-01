@@ -6,10 +6,18 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.3.3-alpha.
+The next version is 0.4.0-alpha.
 
 ### Changed
 
+- The identifiers `DimensionContentId`, `RouteId` and `WorkingCopyId` use the concrete `IdentifierType` of
+  `phil/ddd-bundle`, registered under the name of their class: `DimensionContentIdType`, `RouteIdType` and
+  `WorkingCopyIdType` go, with the type names `phil_content_dimension_content_id`, `phil_content_route_id` and
+  `phil_content_working_copy_id`. The bundle tags its identifiers and runs the pass that registers them, with or
+  without `PhilDddBundle`.
+- The columns of the identifiers, the locales and the versions name no type: a `Locale` or `Version` property maps to
+  `phil_content_locale` or `phil_content_version` through the shared typed field mapper. The stage, a backed enum the
+  ORM maps first, keeps `phil_content_stage`.
 - The workflows `phil_content` and `phil_content_publication` no longer dispatch `workflow.announce`, which asked every
   guard of the transitions enabled after each transition, the application's included, with no one listening.
   `phil_content.workflow_announce: true` dispatches it again; every other event of `symfony/workflow` is dispatched as

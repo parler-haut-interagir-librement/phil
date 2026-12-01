@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f27731050f7ace14ef9c5523468a2020ec8ea5436455fb42c68085e8fe630b80 -->
+<!-- phil-dev source-sha256=fb54839c4459856d654d63cd7b7d2bfde1a6b47d19d27bc1c2afe0a5e9b90400 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,12 +9,34 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.1-alpha.
+La prochaine version est la 0.3.0-alpha.
 
-Documentation seulement.
+### Ajouté
+
+- Avec DoctrineBundle, un type Doctrine par classe d'identifiant, enregistré sous le nom de la classe : chaque
+  sous-classe autoconfigurée d'`Identifier` que le conteneur analyse porte l'étiquette de ressource
+  `phil_ddd.identifier`, et `IdentifierTypesPass` fait de chacune un service `IdentifierType` étiqueté
+  `doctrine.dbal.type`. Un bundle étiquette ses propres identifiants avec `resourceTag()`. Une classe étiquetée qui
+  n'est pas une sous-classe concrète d'`Identifier` arrête la compilation.
+- `TypedColumnsPass` : une propriété typée avec une classe associée reçoit son type DBAL, de sorte que son
+  `#[ORM\Column]` ne nomme aucun `type`. Le mappeur est un seul `DefaultTypedFieldMapper` de l'ORM, le service
+  `phil.doctrine.typed_field_mapper`, chaîné après le mappeur de champs typés de chaque gestionnaire d'entités ; les
+  classes d'identifiant y entrent, et les autres bundles y ajoutent leurs objets-valeurs. Une classe associée à deux
+  types arrête la compilation.
+- `doctrine/doctrine-bundle` et `doctrine/orm` dans les prérequis de développement, et `doctrine/doctrine-bundle` dans
+  `suggest`, avec un `conflict` sous 3.4.
 
 ### Modifié
 
+- `IdentifierType` est une classe concrète qui reçoit la classe d'identifiant dans son constructeur, et refuse une
+  classe qui n'est pas une sous-classe concrète d'`Identifier` ; ses sous-classes disparaissent. `identifierClass()` est
+  publique, et les erreurs de conversion nomment le type sous la forme `IdentifierType<OrderId>`. `doctrine/dbal` est en
+  `conflict` sous 4.6, la première version dont les connexions construisent un type avec des arguments de constructeur.
+- Les sous-classes d'`Identifier` ne sont plus des services : l'autoconfiguration les garde hors du conteneur.
+- `make:ddd:identifier` écrit l'identifiant seul, sans classe de type, et affiche les lignes de `config/services.yaml`
+  qui déclarent les identifiants d'un domaine exclu ; `make:ddd:context` renvoie à `config/packages/doctrine.yaml`.
+  `DddSkeleton::typeName()` et `typeClass()` cèdent la place à `identifierClass()`, et le gabarit
+  `IdentifierType.php.tpl` disparaît.
 - La documentation des bus dit comment les échecs sortent sur un bus de Messenger avec `unwrap_exceptions` : l'erreur de
   domaine d'une commande et l'échec d'une requête sortent de la même façon, et l'autre échec d'une commande déballé.
 - La documentation des bus dit comment renommer une commande en file avec le `serializedTypeNameAliases` de Messenger.

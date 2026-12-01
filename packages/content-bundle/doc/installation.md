@@ -87,7 +87,9 @@ return [
 ];
 ```
 
-Registering `phil/ddd-bundle` is optional for this bundle: it only uses its classes, not its services.
+Registering `phil/ddd-bundle` is optional for this bundle, which registers the Doctrine types of its own identifiers.
+With it, the identifier class of your root has its type too, and its column names none; without it, tag that class
+with `IdentifierTypesPass::TAG` ([storage.md](storage.md)).
 
 ## What to write in the application
 

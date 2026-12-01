@@ -4,6 +4,17 @@ All notable changes to `phil/measurement-bundle` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- A property typed `Measurement` maps to `phil_measurement`, so that its `#[ORM\Column]` names no type: the bundle adds
+  its class to the shared typed field mapper `phil.doctrine.typed_field_mapper`, chained after the application's, once
+  the type is registered. A column that names its `type` keeps it. The mapping waits on
+  `phil_measurement.doctrine_type`, since the bundle registers the type when the kernel boots.
+
 ## 0.1.0-alpha - 2026-11-27
 
 ### Added

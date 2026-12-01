@@ -46,7 +46,7 @@ composer require phil/recurrence-bundle
 ```
 
 ```php
-#[ORM\Column(type: 'phil_rrule', nullable: true)]
+#[ORM\Column(nullable: true)]
 private ?RecurrenceRule $rule = null;
 
 $builder->add('rule', RecurrenceRuleType::class, ['required' => false]);

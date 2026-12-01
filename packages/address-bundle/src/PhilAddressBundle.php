@@ -6,8 +6,10 @@ namespace Phil\AddressBundle;
 
 use Doctrine\DBAL\Types\Type;
 use Override;
+use Phil\Address\Address;
 use Phil\AddressBundle\Application\KnownCountries;
 use Phil\AddressBundle\Infrastructure\Doctrine\AddressColumnType;
+use Phil\AddressBundle\Infrastructure\Doctrine\TypedColumnsPass;
 use Phil\AddressBundle\Infrastructure\Form\AddressType;
 use Phil\AddressBundle\Infrastructure\Http\AddressFormatController;
 use Phil\AddressBundle\Infrastructure\Twig\AddressExtension;
@@ -47,6 +49,14 @@ final class PhilAddressBundle extends AbstractBundle
                     ->defaultNull()
                 ->end()
             ->end();
+    }
+
+    #[Override]
+    public function build(ContainerBuilder $container): void
+    {
+        // A column typed Address names no type. The pass takes the name of the type, not its class, which needs
+        // Doctrine DBAL.
+        $container->addCompilerPass(new TypedColumnsPass([Address::class => 'phil_address']));
     }
 
     #[Override]

@@ -19,7 +19,7 @@ class Book
     public ?int $id = null;
 
     public function __construct(
-        #[ORM\Column(type: 'phil_content_warnings', nullable: true)]
+        #[ORM\Column(nullable: true)]
         public ?ContentWarnings $warnings = null,
     ) {
     }

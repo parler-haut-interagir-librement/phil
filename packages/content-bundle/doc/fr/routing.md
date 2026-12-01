@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=889c021f8b5066120b72402c4646ef334ecab9bf9db4355c43eb39c696045779 -->
+<!-- phil-dev source-sha256=accb6661f853505058935fe0566fe20d832f8628ba7286ce9ff2a41c69698f74 -->
 # Routage
 
 Le contenu publié a des adresses : une **table de routes** contient le slug de chaque racine dans chaque locale, le
@@ -10,7 +10,7 @@ Le contenu publié a des adresses : une **table de routes** contient le slug de 
 
 | Colonne | Contient |
 |---|---|
-| `id` | `phil_content_route_id`, un UUIDv7 généré à la construction de la route |
+| `id` | le type de `RouteId`, un UUIDv7 généré à la construction de la route |
 | `resource_key` | le genre de contenu (`VARCHAR(64)`) |
 | `locale` | `phil_content_locale` |
 | `slug` | `VARCHAR(255)` |

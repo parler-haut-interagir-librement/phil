@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=43fe17da48c93969c008152cd033b33ee2738dbe0d6515b0ae46635f04022c5d -->
+<!-- phil-dev source-sha256=8f0352e9fce995b9d4c4c71ffaf0f1f3e274ebc600a34b908dea4ba4b6c67aa2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.1-alpha.
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- Une propriété de type `OpeningHours` est associée à `phil_opening_hours`, de sorte que son `#[ORM\Column]` ne nomme
+  aucun type : le bundle ajoute sa classe au mappeur de champs typés partagé `phil.doctrine.typed_field_mapper`, chaîné
+  après celui de l'application, une fois le type enregistré. Une colonne qui nomme son `type` le garde.
 
 ### Modifié
 

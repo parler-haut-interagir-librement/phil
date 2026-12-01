@@ -10,19 +10,23 @@ use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Types\TypeRegistry;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\Events;
+use Doctrine\ORM\Mapping\DefaultTypedFieldMapper;
 use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
+use Phil\ContentBundle\Domain\Content\DimensionContentId;
 use Phil\ContentBundle\Infrastructure\Doctrine\ContentRoots;
 use Phil\ContentBundle\Infrastructure\Doctrine\DimensionContentMappingListener;
-use Phil\ContentBundle\Infrastructure\Doctrine\Type\DimensionContentIdType;
 use Phil\ContentBundle\Infrastructure\Doctrine\Type\LocaleType;
 use Phil\ContentBundle\Infrastructure\Doctrine\Type\StageType;
 use Phil\ContentBundle\Infrastructure\Doctrine\Type\VersionType;
+use Phil\DddBundle\Infrastructure\Doctrine\IdentifierType;
 use Phil\DirectoryBundle\Domain\Model\Listing;
 use Phil\DirectoryBundle\Domain\Model\ListingDimension;
+use Phil\DirectoryBundle\Domain\ValueObject\ListingId;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\EditedByCapabilityMapping;
-use Phil\DirectoryBundle\Infrastructure\Doctrine\ListingIdType;
+use Phil\LocaleDimensions\Locale;
+use Phil\LocaleDimensions\Version;
 
 /**
  * The schema of the listing table and of the table of its rows, as the ORM generates it in an application: the mapping
@@ -38,25 +42,33 @@ final class ListingSchema
     public static function of(Connection $connection, bool $listening): Schema
     {
         $types = [
-            ListingIdType::NAME => ListingIdType::class,
-            DimensionContentIdType::NAME => DimensionContentIdType::class,
-            LocaleType::NAME => LocaleType::class,
-            StageType::NAME => StageType::class,
-            VersionType::NAME => VersionType::class,
+            ListingId::class => new IdentifierType(ListingId::class),
+            DimensionContentId::class => new IdentifierType(DimensionContentId::class),
+            LocaleType::NAME => new LocaleType(),
+            StageType::NAME => new StageType(),
+            VersionType::NAME => new VersionType(),
         ];
 
-        foreach ($types as $name => $class) {
-            // A configuration without a type provider of its own gives the static registry of DBAL.
-            $registry = new DbalConfiguration()->getTypeProvider();
-            \assert($registry instanceof TypeRegistry);
+        // A configuration without a type provider of its own gives the static registry of DBAL.
+        $registry = new DbalConfiguration()->getTypeProvider();
+        \assert($registry instanceof TypeRegistry);
 
+        foreach ($types as $name => $type) {
             if (!$registry->has($name)) {
-                $registry->register($name, $class);
+                $registry->register($name, $type);
             }
         }
 
         $config = ORMSetup::createAttributeMetadataConfig([\dirname(__DIR__, 2).'/src/Domain/Model'], true);
         $config->enableNativeLazyObjects(true);
+        // The typed field mapper the bundles chain under DoctrineBundle: the columns of the identifiers, the locale and
+        // the version name no type.
+        $config->setTypedFieldMapper(new DefaultTypedFieldMapper([
+            ListingId::class => ListingId::class,
+            DimensionContentId::class => DimensionContentId::class,
+            Locale::class => LocaleType::NAME,
+            Version::class => VersionType::NAME,
+        ]));
 
         $entityManager = new EntityManager($connection, $config);
         $events = $entityManager->getEventManager();

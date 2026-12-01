@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c77001b55e004c616ba757022bf1802d49f6a0f8abe75ca6e462c905331f09b9 -->
+<!-- phil-dev source-sha256=9c5d04bd835a13567acc76b570e5039b212042379cd75bc983e18d168fb7dfad -->
 # Points d'extension
 
 Ce qu'une application implémente, remplace ou utilise. Chaque port a un adaptateur Doctrine enregistré quand le noyau a
@@ -391,7 +391,7 @@ la ligne de brouillon localisée comme sujet. Une protection qui bloque fait lev
 | Services | chaque service sous son nom de classe ([configuration.md](configuration.md#services-et-conditions)) ; les ports `MarkupCompiler`, `HtmlPurifier`, `BodyConverter`, `ConversionLosses`, `CanonicalAddresses`, `PublicationSchedule`, `DimensionContentRepository`, `RouteRepository`, `ContentRootRepository`, `PublishedRowRepository`, `WorkingCopyRepository`, `SingleRootRepository`, `ContentTransaction` et `ContentRootFactory` sont des alias |
 | Étiquettes d'autres bundles | `phil_sitemap.url_provider` sur `ContentUrlProvider` ; `phil_scheduled_transitions.subject_resolver` sur `PublicationSubjects` ; `phil_search.provider` sur `ContentDocumentProvider` — nommées par leurs chaînes, sans dépendre de ces bundles |
 | Services du conteneur utilisés | `clock` ; s'il existe, `event_dispatcher` ; avec TwigBundle, `twig`, `router`, `request_stack` ; avec l'administration, `security.token_storage`, `security.authorization_checker`, `security.csrf.token_manager` |
-| Types DBAL | `phil_content_locale`, `phil_content_stage`, `phil_content_version`, `phil_content_dimension_content_id`, `phil_content_route_id`, `phil_content_working_copy_id` |
+| Types DBAL | `phil_content_locale`, `phil_content_stage`, `phil_content_version`, et l'`IdentifierType` de `DimensionContentId`, `RouteId` et `WorkingCopyId`, chacun sous le nom de sa classe |
 | Tables | `phil_content_route`, `phil_content_working_copy` |
 | Écouteur Doctrine | `DimensionContentMappingListener` sur `loadClassMetadata` |
 | Commandes de console | `phil:content:create`, `phil:content:edit`, `phil:content:publish`, `phil:content:unpublish`, `phil:content:list`, `phil:content:preview-link` |

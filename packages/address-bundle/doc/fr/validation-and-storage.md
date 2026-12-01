@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=837ec6ca3f563fa4edb1bd03b371aa8c3b98f94e2e46aedd6f66adb745402cb8 -->
+<!-- phil-dev source-sha256=ff436bb7c7b017b95ceb70bc138fd1972beef9a43cd249ded4fc33cae0ea8cd1 -->
 # Validation et stockage
 
 ## `ValidAddress`
@@ -24,9 +24,12 @@ Avec DoctrineBundle, le type de colonne `phil_address` : une `Address` dans une 
 `AddressArray`.
 
 ```php
-#[ORM\Column(type: 'phil_address', nullable: true)]
+#[ORM\Column(nullable: true)]
 private ?Address $address = null;
 ```
+
+La colonne ne nomme aucun type : le bundle associe une propriété de type `Address` à `phil_address`, après le mappeur de
+champs typés de l'application, et une colonne qui nomme son `type` le garde.
 
 Une valeur qui n'est pas une `Address` est refusée à l'écriture. Un texte stocké qui n'est pas du JSON, qui est imbriqué
 plus profondément qu'une adresse ou qui n'est pas une adresse est refusé à la lecture.

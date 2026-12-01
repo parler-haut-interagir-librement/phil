@@ -16,7 +16,7 @@ class Shop
     public ?int $id = null;
 
     public function __construct(
-        #[ORM\Column(type: 'phil_contact', nullable: true)]
+        #[ORM\Column(nullable: true)]
         public ?ContactCard $contact = null,
     ) {
     }

@@ -10,6 +10,7 @@ use Locale;
 use Override;
 use Phil\Money\Currency;
 use Phil\Money\Money;
+use Phil\MoneyBundle\Infrastructure\Doctrine\CurrencyType;
 use Phil\MoneyBundle\Infrastructure\Form\MoneyType;
 use Phil\MoneyBundle\Infrastructure\Validator\AcceptedCurrency;
 use Phil\MoneyBundle\Infrastructure\Validator\MoneyRange;
@@ -154,6 +155,17 @@ final class MoneyBundleTest extends KernelTestCase
         self::assertIsObject($service);
 
         return $service;
+    }
+
+    /**
+     * The column names no type: the typed field mapper of the bundle gives it CurrencyType::NAME.
+     */
+    public function testAColumnWithoutTypeMapsToTheTypeOfItsClass(): void
+    {
+        $entityManager = self::getContainer()->get('doctrine.orm.entity_manager');
+        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
+
+        self::assertSame(CurrencyType::NAME, $entityManager->getClassMetadata(Product::class)->getTypeOfField('supplierCurrency'));
     }
 
     private function validator(): ValidatorInterface

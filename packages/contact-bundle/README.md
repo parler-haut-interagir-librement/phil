@@ -52,7 +52,7 @@ composer require phil/contact-bundle
 ```
 
 ```php
-#[ORM\Column(type: 'phil_contact', nullable: true)]
+#[ORM\Column(nullable: true)]
 private ?ContactCard $contact = null;
 
 $builder->add('contact', ContactCardType::class, ['structured_name' => true]);

@@ -42,7 +42,6 @@ use Phil\ContentBundle\Infrastructure\Doctrine\DoctrineRouteRepository;
 use Phil\ContentBundle\Infrastructure\Doctrine\DoctrineSingleRootRepository;
 use Phil\ContentBundle\Infrastructure\Doctrine\InvalidContentMapping;
 use Phil\ContentBundle\Infrastructure\Doctrine\Type\LocaleType;
-use Phil\ContentBundle\Infrastructure\Doctrine\Type\RouteIdType;
 use Phil\ContentBundle\Tests\Unit\Infrastructure\Doctrine\Fixture\Article;
 use Phil\ContentBundle\Tests\Unit\Infrastructure\Doctrine\Fixture\ArticleDimension;
 use Phil\ContentBundle\Tests\Unit\Infrastructure\Doctrine\Fixture\ArticleId;
@@ -614,7 +613,7 @@ abstract class ContentStorageTestCase extends TestCase
         try {
             $transaction->run(function () use ($routes, $transaction): void {
                 // Another publication commits the slug after this one found it free.
-                $this->connection->insert('phil_content_route', ['id' => RouteId::generate(), 'resource_key' => 'article', 'resource_id' => '2', 'slug' => 'ouverture', 'history' => false, 'locale' => Locale::fromString('fr')], ['id' => RouteIdType::NAME, 'history' => Types::BOOLEAN, 'locale' => LocaleType::NAME]);
+                $this->connection->insert('phil_content_route', ['id' => RouteId::generate(), 'resource_key' => 'article', 'resource_id' => '2', 'slug' => 'ouverture', 'history' => false, 'locale' => Locale::fromString('fr')], ['id' => RouteId::class, 'history' => Types::BOOLEAN, 'locale' => LocaleType::NAME]);
                 $routes->add(Route::current(ContentReference::of('article', '1'), Locale::fromString('fr'), Slug::fromString('ouverture')));
                 $transaction->flush();
             });

@@ -16,7 +16,7 @@ use Phil\ContentBundle\Domain\Content\AbstractContentRoot;
 class News extends AbstractContentRoot
 {
     #[ORM\Id]
-    #[ORM\Column(name: 'id', type: NewsIdType::NAME)]
+    #[ORM\Column(name: 'id')]
     private NewsId $id;
 
     public function __construct()

@@ -12,11 +12,13 @@ use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Doctrine\DBAL\Platforms\SQLServerPlatform;
 use Doctrine\DBAL\Types\Exception\InvalidType;
 use Doctrine\DBAL\Types\Exception\ValueNotConvertible;
+use InvalidArgumentException;
 use Override;
 use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\DddBundle\Domain\Identifier\Identifier;
 use Phil\DddBundle\Infrastructure\Doctrine\IdentifierType;
+use Phil\DddBundle\Tests\Unit\Domain\Identifier\Fixture\AbstractExampleId;
 use Phil\DddBundle\Tests\Unit\Infrastructure\Doctrine\Fixture\ExampleId;
-use Phil\DddBundle\Tests\Unit\Infrastructure\Doctrine\Fixture\ExampleIdType;
 use Phil\DddBundle\Tests\Unit\Infrastructure\Doctrine\Fixture\OtherId;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -34,12 +36,53 @@ use Symfony\Component\Uid\Uuid;
 #[CoversClass(IdentifierType::class)]
 final class IdentifierTypeTest extends TestCase
 {
-    private ExampleIdType $type;
+    /**
+     * @var IdentifierType<ExampleId>
+     */
+    private IdentifierType $type;
 
     #[Override]
     protected function setUp(): void
     {
-        $this->type = new ExampleIdType();
+        $this->type = new IdentifierType(ExampleId::class);
+    }
+
+    public function testTheTypeKnowsItsIdentifierClass(): void
+    {
+        self::assertSame(ExampleId::class, $this->type->identifierClass());
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function notAnIdentifierClass(): iterable
+    {
+        yield 'a class that is no identifier' => [stdClass::class];
+        yield 'an abstract identifier' => [AbstractExampleId::class];
+        yield 'the base class itself' => [Identifier::class];
+        yield 'no class at all' => ['App\\Missing\\OrderId'];
+    }
+
+    /**
+     * A wrong class fails when the type is built, before any column reads or writes through it.
+     */
+    #[DataProvider('notAnIdentifierClass')]
+    public function testAWrongIdentifierClassIsRefused(string $class): void
+    {
+        self::assertFalse(IdentifierType::accepts($class));
+
+        try {
+            new IdentifierType($class); // @phpstan-ignore argument.type (the refusal under test)
+            self::fail(\sprintf('The identifier type accepted "%s".', $class));
+        } catch (InvalidArgumentException $invalidArgumentException) {
+            self::assertSame(\sprintf('The identifier type needs a concrete subclass of "%s"; "%s" is not one.', Identifier::class, $class), $invalidArgumentException->getMessage());
+        }
+    }
+
+    public function testAConcreteIdentifierIsAccepted(): void
+    {
+        self::assertTrue(IdentifierType::accepts(ExampleId::class));
+        self::assertTrue(IdentifierType::accepts(OtherId::class));
     }
 
     /**
@@ -186,7 +229,7 @@ final class IdentifierTypeTest extends TestCase
             self::assertTrue($id->equals($read));
         }
 
-        self::assertSame('BLOB', new ExampleIdType()->getSQLDeclaration([], $counting));
+        self::assertSame('BLOB', new IdentifierType(ExampleId::class)->getSQLDeclaration([], $counting));
         self::assertSame(1, $counting->asked, 'Six conversions and a declaration, one question, shared by every type instance.');
 
         $this->type->convertToDatabaseValue(ExampleId::generate(), $other);
@@ -228,7 +271,7 @@ final class IdentifierTypeTest extends TestCase
             $this->type->convertToPHPValue($value, $platform);
             self::fail('A value that is not a UUIDv7 must not be read back as an identifier.');
         } catch (ValueNotConvertible $valueNotConvertible) {
-            self::assertStringContainsString(ExampleIdType::class, $valueNotConvertible->getMessage());
+            self::assertStringContainsString(IdentifierType::class.'<'.ExampleId::class.'>', $valueNotConvertible->getMessage());
             self::assertInstanceOf(InvalidValue::class, $valueNotConvertible->getPrevious());
         }
     }
@@ -256,7 +299,7 @@ final class IdentifierTypeTest extends TestCase
             self::fail('A binary value that is not 16 bytes must not be read back as an identifier.');
         } catch (ValueNotConvertible $valueNotConvertible) {
             self::assertStringContainsString(\sprintf('"%d bytes"', $length), $valueNotConvertible->getMessage());
-            self::assertStringContainsString(ExampleIdType::class, $valueNotConvertible->getMessage());
+            self::assertStringContainsString(IdentifierType::class.'<'.ExampleId::class.'>', $valueNotConvertible->getMessage());
             self::assertInstanceOf(NotAUid::class, $valueNotConvertible->getPrevious());
         }
     }

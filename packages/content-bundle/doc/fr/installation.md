@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e3bd34aaa02977aee35056ade388884b791ef2ba0eb9f780b5646e7f8c2690c4 -->
+<!-- phil-dev source-sha256=ee281f8ac7fd78f1198cf38d73b525699e9c76160f574a5bace26c7481c4e4ae -->
 # Installation
 
 ## Prérequis
@@ -88,7 +88,9 @@ return [
 ];
 ```
 
-Enregistrer `phil/ddd-bundle` est facultatif pour ce bundle : il utilise seulement ses classes, pas ses services.
+Enregistrer `phil/ddd-bundle` est facultatif pour ce bundle, qui enregistre les types Doctrine de ses propres
+identifiants. Avec lui, la classe d'identifiant de votre racine a elle aussi son type, et sa colonne n'en nomme aucun ;
+sans lui, étiquetez cette classe avec `IdentifierTypesPass::TAG` ([storage.md](storage.md)).
 
 ## Ce qu'il faut écrire dans l'application
 

@@ -6,8 +6,10 @@ namespace Phil\RecurrenceBundle;
 
 use Doctrine\DBAL\Types\Type;
 use Override;
+use Phil\Recurrence\RecurrenceRule;
 use Phil\RecurrenceBundle\Application\RuleDescription;
 use Phil\RecurrenceBundle\Infrastructure\Doctrine\RecurrenceRuleColumnType;
+use Phil\RecurrenceBundle\Infrastructure\Doctrine\TypedColumnsPass;
 use Phil\RecurrenceBundle\Infrastructure\Form\RecurrenceRuleType;
 use Phil\RecurrenceBundle\Infrastructure\Twig\RecurrenceExtension;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -23,6 +25,14 @@ final class PhilRecurrenceBundle extends AbstractBundle
 {
     #[Override]
     protected string $extensionAlias = 'phil_recurrence';
+
+    #[Override]
+    public function build(ContainerBuilder $container): void
+    {
+        // A column typed RecurrenceRule names no type. The pass takes the name of the type, not its class, which needs
+        // Doctrine DBAL.
+        $container->addCompilerPass(new TypedColumnsPass([RecurrenceRule::class => 'phil_rrule']));
+    }
 
     #[Override]
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void

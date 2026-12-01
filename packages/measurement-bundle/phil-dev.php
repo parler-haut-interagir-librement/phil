@@ -8,6 +8,17 @@ declare(strict_types=1);
  */
 return [
     'paths' => ['src', 'tests'],
+    'phpstan' => [
+        'ignoreErrors' => [
+            // Sans gestionnaire d'entités, l'extension Doctrine de PHPStan ne passe pas par le mapper de types par
+            // propriété : une colonne sans type lui semble une chaîne.
+            [
+                'identifier' => 'doctrine.columnType',
+                'path' => 'tests/Functional/App/Entity/Parcel.php',
+                'count' => 4,
+            ],
+        ],
+    ],
     'deptrac' => [
         // The phil_measurement column type is a type of Doctrine DBAL.
         'allow' => ['^Doctrine\\\\DBAL\\\\.*'],

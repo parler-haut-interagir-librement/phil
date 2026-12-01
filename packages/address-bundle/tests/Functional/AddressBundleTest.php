@@ -10,6 +10,7 @@ use Locale;
 use Override;
 use Phil\Address\Address;
 use Phil\Address\AddressField;
+use Phil\AddressBundle\Infrastructure\Doctrine\AddressColumnType;
 use Phil\AddressBundle\Infrastructure\Form\AddressType;
 use Phil\AddressBundle\PhilAddressBundle;
 use Phil\AddressBundle\Tests\Functional\App\Entity\Shop;
@@ -107,6 +108,17 @@ final class AddressBundleTest extends KernelTestCase
         self::assertIsArray($format['subdivisions'] ?? null);
         self::assertContains(['name' => 'administrativeArea', 'label' => 'État', 'required' => true], $format['fields']);
         self::assertContains(['code' => 'TX', 'name' => 'Texas (TX)'], $format['subdivisions']);
+    }
+
+    /**
+     * The column names no type: the typed field mapper of the bundle gives it AddressColumnType::NAME.
+     */
+    public function testAColumnWithoutTypeMapsToTheTypeOfItsClass(): void
+    {
+        $entityManager = self::getContainer()->get('doctrine.orm.entity_manager');
+        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
+
+        self::assertSame(AddressColumnType::NAME, $entityManager->getClassMetadata(Shop::class)->getTypeOfField('address'));
     }
 
     private function service(string $id): object

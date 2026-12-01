@@ -6,8 +6,10 @@ namespace Phil\PhoneBundle;
 
 use Doctrine\DBAL\Types\Type;
 use Override;
+use Phil\Phone\PhoneNumber;
 use Phil\PhoneBundle\Application\Regions;
 use Phil\PhoneBundle\Infrastructure\Doctrine\PhoneNumberColumnType;
+use Phil\PhoneBundle\Infrastructure\Doctrine\TypedColumnsPass;
 use Phil\PhoneBundle\Infrastructure\Form\PhoneType;
 use Phil\PhoneBundle\Infrastructure\Twig\PhoneExtension;
 use Phil\PhoneBundle\Infrastructure\Validator\ValidPhoneNumberValidator;
@@ -40,6 +42,14 @@ final class PhilPhoneBundle extends AbstractBundle
                     ->end()
                 ->end()
             ->end();
+    }
+
+    #[Override]
+    public function build(ContainerBuilder $container): void
+    {
+        // A column typed PhoneNumber names no type. The pass takes the name of the type, not its class, which needs
+        // Doctrine DBAL.
+        $container->addCompilerPass(new TypedColumnsPass([PhoneNumber::class => 'phil_phone']));
     }
 
     #[Override]

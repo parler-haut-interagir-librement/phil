@@ -10,6 +10,7 @@ use Locale;
 use Override;
 use Phil\OpeningHours\HoursText;
 use Phil\OpeningHours\OpeningHours;
+use Phil\OpeningHoursBundle\Infrastructure\Doctrine\OpeningHoursColumnType;
 use Phil\OpeningHoursBundle\Infrastructure\Form\OpeningHoursType;
 use Phil\OpeningHoursBundle\PhilOpeningHoursBundle;
 use Phil\OpeningHoursBundle\Tests\Functional\App\Entity\Shop;
@@ -110,6 +111,17 @@ final class OpeningHoursBundleTest extends KernelTestCase
         $weekday = HoursText::day('09:00-17:00');
 
         return OpeningHours::of([1 => $weekday, 2 => $weekday, 3 => $weekday, 4 => $weekday, 5 => $weekday], HoursText::specials('2099-12-25 # Noël'), 'America/Toronto');
+    }
+
+    /**
+     * The column names no type: the typed field mapper of the bundle gives it OpeningHoursColumnType::NAME.
+     */
+    public function testAColumnWithoutTypeMapsToTheTypeOfItsClass(): void
+    {
+        $entityManager = self::getContainer()->get('doctrine.orm.entity_manager');
+        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
+
+        self::assertSame(OpeningHoursColumnType::NAME, $entityManager->getClassMetadata(Shop::class)->getTypeOfField('hours'));
     }
 
     private function service(string $id): object

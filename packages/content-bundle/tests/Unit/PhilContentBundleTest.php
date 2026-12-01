@@ -54,12 +54,15 @@ use Phil\ContentBundle\Application\Publication\PublishedContents;
 use Phil\ContentBundle\Application\Rendering\TemplateResolver;
 use Phil\ContentBundle\Application\Routing\RouteResolver;
 use Phil\ContentBundle\Application\Routing\RouteUpdater;
+use Phil\ContentBundle\Domain\Content\DimensionContentId;
 use Phil\ContentBundle\Domain\Contract\SingleRootRepository;
 use Phil\ContentBundle\Domain\Contract\WorkingCopyRepository;
+use Phil\ContentBundle\Domain\Draft\WorkingCopyId;
 use Phil\ContentBundle\Domain\Repository\ContentRootRepository;
 use Phil\ContentBundle\Domain\Repository\DimensionContentRepository;
 use Phil\ContentBundle\Domain\Repository\PublishedRowRepository;
 use Phil\ContentBundle\Domain\Repository\RouteRepository;
+use Phil\ContentBundle\Domain\Routing\RouteId;
 use Phil\ContentBundle\Infrastructure\Console\CreateContentCommand;
 use Phil\ContentBundle\Infrastructure\Console\EditContentCommand;
 use Phil\ContentBundle\Infrastructure\Console\ListContentCommand;
@@ -85,12 +88,9 @@ use Phil\ContentBundle\Infrastructure\Doctrine\Mapping\RoutableCapabilityMapping
 use Phil\ContentBundle\Infrastructure\Doctrine\Mapping\SeoCapabilityMapping;
 use Phil\ContentBundle\Infrastructure\Doctrine\Mapping\TemplateCapabilityMapping;
 use Phil\ContentBundle\Infrastructure\Doctrine\Mapping\WorkflowCapabilityMapping;
-use Phil\ContentBundle\Infrastructure\Doctrine\Type\DimensionContentIdType;
 use Phil\ContentBundle\Infrastructure\Doctrine\Type\LocaleType;
-use Phil\ContentBundle\Infrastructure\Doctrine\Type\RouteIdType;
 use Phil\ContentBundle\Infrastructure\Doctrine\Type\StageType;
 use Phil\ContentBundle\Infrastructure\Doctrine\Type\VersionType;
-use Phil\ContentBundle\Infrastructure\Doctrine\Type\WorkingCopyIdType;
 use Phil\ContentBundle\Infrastructure\Http\ArchiveController;
 use Phil\ContentBundle\Infrastructure\Http\ContentAdminController;
 use Phil\ContentBundle\Infrastructure\Http\ContentCanonicalAddresses;
@@ -116,6 +116,8 @@ use Phil\ContentBundle\PhilContentBundle;
 use Phil\ContentBundle\Tests\Unit\Fixture\ExampleRoot;
 use Phil\ContentBundle\Tests\Unit\Infrastructure\Doctrine\Fixture\Article;
 use Phil\ContentBundle\Tests\Unit\Infrastructure\Doctrine\Fixture\Page;
+use Phil\DddBundle\Infrastructure\Doctrine\IdentifierTypesPass;
+use Phil\DddBundle\Infrastructure\Doctrine\TypedColumnsPass;
 use Phil\LocaleDimensions\DeclaredLocales;
 use Phil\Markup\Adapter\DefaultCompiler;
 use Phil\Markup\Adapter\SanitizerPurifier;
@@ -419,12 +421,9 @@ final class PhilContentBundleTest extends TestCase
         self::assertIsArray($orm);
         self::assertIsArray($orm['mappings'] ?? null);
         self::assertSame([
-            'phil_content_dimension_content_id' => DimensionContentIdType::class,
             'phil_content_locale' => LocaleType::class,
-            'phil_content_route_id' => RouteIdType::class,
             'phil_content_stage' => StageType::class,
             'phil_content_version' => VersionType::class,
-            'phil_content_working_copy_id' => WorkingCopyIdType::class,
         ], $dbal['types'] ?? null);
         $draft = $orm['mappings']['PhilContentBundleDraft'] ?? null;
         self::assertIsArray($draft);
@@ -785,6 +784,21 @@ final class PhilContentBundleTest extends TestCase
 
         self::assertCount(1, array_filter($container->getCompilerPassConfig()->getPasses(), static fn (object $pass): bool => $pass instanceof PublicationWorkflowPass));
         self::assertCount(1, array_filter($container->getCompilerPassConfig()->getPasses(), static fn (object $pass): bool => $pass instanceof RawHtmlAuthorPass));
+        self::assertCount(1, array_filter($container->getCompilerPassConfig()->getPasses(), static fn (object $pass): bool => $pass instanceof IdentifierTypesPass));
+        self::assertCount(1, array_filter($container->getCompilerPassConfig()->getPasses(), static fn (object $pass): bool => $pass instanceof TypedColumnsPass));
+    }
+
+    /**
+     * The identifiers of the bundle's entities are resources of the identifier pass, whatever the application scans.
+     */
+    public function testTheIdentifiersOfTheEntitiesAreTaggedForTheirDoctrineTypes(): void
+    {
+        $container = $this->load();
+
+        foreach ([DimensionContentId::class, RouteId::class, WorkingCopyId::class] as $identifier) {
+            self::assertTrue($container->hasDefinition($identifier));
+            self::assertTrue($container->getDefinition($identifier)->hasTag(IdentifierTypesPass::TAG));
+        }
     }
 
     /**

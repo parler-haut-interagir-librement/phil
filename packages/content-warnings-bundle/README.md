@@ -52,7 +52,7 @@ composer require phil/content-warnings-bundle
 ```
 
 ```php
-#[ORM\Column(type: 'phil_content_warnings', nullable: true)]
+#[ORM\Column(nullable: true)]
 private ?ContentWarnings $warnings = null;
 
 $builder->add('warnings', ContentWarningsType::class);

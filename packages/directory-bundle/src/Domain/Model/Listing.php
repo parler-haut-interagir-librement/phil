@@ -30,7 +30,7 @@ final class Listing extends AbstractContentRoot implements HasIndexingConsent
     public const int MAX_EDITORS = 50;
 
     #[ORM\Id]
-    #[ORM\Column(name: 'id', type: 'phil_directory_listing_id')]
+    #[ORM\Column(name: 'id')]
     private ListingId $id;
 
     #[ORM\Column(name: 'genre', length: 64, nullable: true)]

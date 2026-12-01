@@ -18,7 +18,7 @@ class Shop
     public ?int $id = null;
 
     public function __construct(
-        #[ORM\Column(type: 'phil_phone')]
+        #[ORM\Column]
         public PhoneNumber $phone,
         #[ValidPhoneNumber(types: [PhoneNumberType::Mobile, PhoneNumberType::FixedLineOrMobile], regions: ['CA', 'US'])]
         public ?string $mobile = null,

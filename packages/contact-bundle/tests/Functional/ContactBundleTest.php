@@ -15,6 +15,7 @@ use Phil\Contact\JSContactReader;
 use Phil\Contact\PersonName;
 use Phil\Contact\PhoneLine;
 use Phil\Contact\PhoneRole;
+use Phil\ContactBundle\Infrastructure\Doctrine\ContactCardColumnType;
 use Phil\ContactBundle\Infrastructure\Form\ContactCardType;
 use Phil\ContactBundle\Infrastructure\Http\JSContactResponse;
 use Phil\ContactBundle\Infrastructure\Http\VCardResponse;
@@ -164,6 +165,17 @@ final class ContactBundleTest extends KernelTestCase
             handles: [Handle::of(KnownMessenger::Telegram, 'adalove')],
             structuredName: PersonName::of('Ada', 'Lovelace', additional: ['Augusta'], culture: 'en-GB'),
         );
+    }
+
+    /**
+     * The column names no type: the typed field mapper of the bundle gives it ContactCardColumnType::NAME.
+     */
+    public function testAColumnWithoutTypeMapsToTheTypeOfItsClass(): void
+    {
+        $entityManager = self::getContainer()->get('doctrine.orm.entity_manager');
+        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
+
+        self::assertSame(ContactCardColumnType::NAME, $entityManager->getClassMetadata(Shop::class)->getTypeOfField('contact'));
     }
 
     private function service(string $id): object

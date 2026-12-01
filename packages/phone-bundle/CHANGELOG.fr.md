@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1e76817d33c7a1c0637a932cea236469411822093211687f8163d08385708cc5 -->
+<!-- phil-dev source-sha256=cf2990a9fb0159885cc6c1186b1c8ee2f947f12b9089b760eef8786e2dacb7f5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/phone-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- Une propriété de type `PhoneNumber` est associée à `phil_phone`, de sorte que son `#[ORM\Column]` ne nomme aucun type :
+  le bundle ajoute sa classe au mappeur de champs typés partagé `phil.doctrine.typed_field_mapper`, chaîné après celui
+  de l'application, une fois le type enregistré. Une colonne qui nomme son `type` le garde.
 
 ## 0.1.2-alpha - 2026-11-25
 

@@ -17,7 +17,7 @@ class Shop
     public ?int $id = null;
 
     public function __construct(
-        #[ORM\Column(type: 'phil_address', nullable: true)]
+        #[ORM\Column(nullable: true)]
         #[ValidAddress]
         public ?Address $address = null,
     ) {

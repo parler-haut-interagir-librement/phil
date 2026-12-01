@@ -11,6 +11,7 @@ use Override;
 use Phil\Url\KnownUrlType;
 use Phil\Url\TypedUrl;
 use Phil\Url\Url;
+use Phil\UrlBundle\Infrastructure\Doctrine\UrlColumnType;
 use Phil\UrlBundle\Infrastructure\Form\TypedUrlType;
 use Phil\UrlBundle\PhilUrlBundle;
 use Phil\UrlBundle\Tests\Functional\App\Entity\Shop;
@@ -93,6 +94,17 @@ final class UrlBundleTest extends KernelTestCase
         self::assertInstanceOf(Environment::class, $twig);
         self::assertSame('YouTube youtube.com/@shop', $twig->createTemplate('{{ url_type(link)|url_type_label }} {{ link|url_display }}')->render(['link' => 'https://www.youtube.com/@shop/']));
         self::assertSame('Facebook', $twig->createTemplate('{{ url_type(link)|url_type_label }}')->render(['link' => TypedUrl::of(KnownUrlType::Facebook, 'https://facebook.com/x')]));
+    }
+
+    /**
+     * The column names no type: the typed field mapper of the bundle gives it UrlColumnType::NAME.
+     */
+    public function testAColumnWithoutTypeMapsToTheTypeOfItsClass(): void
+    {
+        $entityManager = self::getContainer()->get('doctrine.orm.entity_manager');
+        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
+
+        self::assertSame(UrlColumnType::NAME, $entityManager->getClassMetadata(Shop::class)->getTypeOfField('website'));
     }
 
     private function service(string $id): object

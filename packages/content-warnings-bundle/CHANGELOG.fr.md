@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c3dd609eaeda63a9f3f245db6f7c216ece1ab92d65a4686e2965e8e78aa226d2 -->
+<!-- phil-dev source-sha256=7f8ab2ea8c839fd997428a0b51843839377b9cd81b9ffeac2bc267562b12f7c0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,9 +9,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.2-alpha.
+La prochaine version est la 0.2.0-alpha.
 
-Tests seulement.
+### Ajouté
+
+- Une propriété de type `ContentWarnings` est associée à `phil_content_warnings`, de sorte que son `#[ORM\Column]` ne
+  nomme aucun type : le bundle ajoute sa classe au mappeur de champs typés partagé `phil.doctrine.typed_field_mapper`,
+  chaîné après celui de l'application, une fois le type enregistré. Une colonne qui nomme son `type` le garde.
 
 ### Modifié
 

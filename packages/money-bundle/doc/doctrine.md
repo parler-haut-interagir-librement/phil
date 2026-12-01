@@ -5,9 +5,12 @@
 A column type for a `Currency`: a fixed three-character column holding its code.
 
 ```php
-#[ORM\Column(type: 'phil_currency')]
+#[ORM\Column]
 public Currency $currency;
 ```
+
+The column names no type: the bundle maps a property typed `Currency` to `phil_currency`, after the typed field mapper
+of the application, and a column that names its `type` keeps it.
 
 Registered under `CurrencyType::NAME` (`phil_currency`) whenever DoctrineBundle is installed. A code read back
 that the currency data no longer knows fails the hydration with a `ValueNotConvertible`, rather than passing

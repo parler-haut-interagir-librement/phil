@@ -10,6 +10,7 @@ use Doctrine\ORM\Tools\SchemaTool;
 use Locale;
 use Override;
 use Phil\Recurrence\RecurrenceRule;
+use Phil\RecurrenceBundle\Infrastructure\Doctrine\RecurrenceRuleColumnType;
 use Phil\RecurrenceBundle\Infrastructure\Form\RecurrenceRuleType;
 use Phil\RecurrenceBundle\PhilRecurrenceBundle;
 use Phil\RecurrenceBundle\Tests\Functional\App\Entity\Event;
@@ -83,6 +84,17 @@ final class RecurrenceBundleTest extends KernelTestCase
         $form = $forms->createNamed('rule', RecurrenceRuleType::class);
         $form->submit(['frequency' => 'DAILY', 'interval' => '0', 'end' => 'never']);
         self::assertSame('Cette récurrence n’est pas valide.', $form->getErrors()->current()->getMessage());
+    }
+
+    /**
+     * The column names no type: the typed field mapper of the bundle gives it RecurrenceRuleColumnType::NAME.
+     */
+    public function testAColumnWithoutTypeMapsToTheTypeOfItsClass(): void
+    {
+        $entityManager = self::getContainer()->get('doctrine.orm.entity_manager');
+        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
+
+        self::assertSame(RecurrenceRuleColumnType::NAME, $entityManager->getClassMetadata(Event::class)->getTypeOfField('rule'));
     }
 
     private function service(string $id): object

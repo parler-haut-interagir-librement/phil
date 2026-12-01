@@ -7,7 +7,9 @@ namespace Phil\OpeningHoursBundle;
 use DateTimeZone;
 use Doctrine\DBAL\Types\Type;
 use Override;
+use Phil\OpeningHours\OpeningHours;
 use Phil\OpeningHoursBundle\Infrastructure\Doctrine\OpeningHoursColumnType;
+use Phil\OpeningHoursBundle\Infrastructure\Doctrine\TypedColumnsPass;
 use Phil\OpeningHoursBundle\Infrastructure\Form\OpeningHoursType;
 use Phil\OpeningHoursBundle\Infrastructure\Twig\OpeningHoursExtension;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
@@ -40,6 +42,14 @@ final class PhilOpeningHoursBundle extends AbstractBundle
                     ->end()
                 ->end()
             ->end();
+    }
+
+    #[Override]
+    public function build(ContainerBuilder $container): void
+    {
+        // A column typed OpeningHours names no type. The pass takes the name of the type, not its class, which needs
+        // Doctrine DBAL.
+        $container->addCompilerPass(new TypedColumnsPass([OpeningHours::class => 'phil_opening_hours']));
     }
 
     #[Override]
