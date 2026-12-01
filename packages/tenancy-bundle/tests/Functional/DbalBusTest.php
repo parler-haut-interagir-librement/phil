@@ -9,11 +9,15 @@ use Phil\TenancyBundle\Infrastructure\Messenger\TenantMiddleware;
 use Phil\TenancyBundle\Tests\Functional\DbalBus\DbalBusKernel;
 use Phil\TenancyBundle\Tests\Functional\DbalBus\RecordBusMiddleware;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Console\Tester\ApplicationTester;
+use Symfony\Component\HttpKernel\KernelInterface;
 
 /**
  * A bus that lists only the Doctrine middleware of a DBAL connection: the tenant middleware runs before each of them,
- * so that the connection they ping, close or open a transaction on is the tenant's.
+ * so that the connection they ping, close or open a transaction on is the tenant's, and `debug:messenger --middleware`
+ * shows that order.
  */
 #[CoversClass(TenantMiddleware::class)]
 final class DbalBusTest extends KernelTestCase
@@ -37,6 +41,28 @@ final class DbalBusTest extends KernelTestCase
             $position = array_search('messenger.bus.default.middleware.'.$name, $middleware, true);
             self::assertIsInt($position, \sprintf('"%s" is on the bus.', $name));
             self::assertLessThan($position, $tenant, \sprintf('The tenant middleware runs before "%s".', $name));
+        }
+    }
+
+    public function testTheDebugCommandShowsTheTenantMiddlewareBeforeTheDbalMiddleware(): void
+    {
+        $kernel = self::bootKernel();
+        self::assertInstanceOf(KernelInterface::class, $kernel);
+        $application = new Application($kernel);
+        $application->setAutoExit(false);
+
+        $tester = new ApplicationTester($application);
+
+        self::assertSame(0, $tester->run(['command' => 'debug:messenger', '--middleware' => true]));
+        $display = $tester->getDisplay(true);
+
+        $tenant = strpos($display, TenantMiddleware::class);
+        self::assertIsInt($tenant, 'The command lists the tenant middleware.');
+
+        foreach (DbalBusKernel::DBAL_MIDDLEWARE as $name) {
+            $position = strpos($display, 'messenger.bus.default.middleware.'.$name);
+            self::assertIsInt($position, \sprintf('The command lists "%s".', $name));
+            self::assertLessThan($position, $tenant, \sprintf('The command lists the tenant middleware before "%s".', $name));
         }
     }
 }

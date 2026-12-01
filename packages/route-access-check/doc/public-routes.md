@@ -43,10 +43,25 @@ health:
 ```
 
 ```php
-$routes->add('legal', '/legal')->controller(TemplateController::class)->options(['public' => true]);
+$routes->add('old_news', '/news')->redirectToRoute('blog')->options(['public' => true]);
 ```
 
 `PublicRouteDetector` takes another option name when `public` is already used by the application.
+
+### Template routes
+
+The `->template()` shortcut of the routing configurator, in Symfony 8.2, sets the `_template` default of a route, and
+TwigBundle turns it into a call to its `TemplateController` as the routes are loaded. The check reads that route as
+any other: its controller is `TemplateController::templateAction`, which carries no `#[PublicRoute]`, so a template
+route that everybody may read declares itself through the route option:
+
+```php
+$routes->add('legal', '/legal')->template('legal.html.twig')->options(['public' => 'The legal notice.']);
+```
+
+Without the option, and with no `access_control` entry or firewall that covers its path, the template route is
+uncovered. In an application without TwigBundle, the router refuses a route that names a template and no controller
+as it loads the routes, before the check reads them.
 
 ## Public through the configuration
 

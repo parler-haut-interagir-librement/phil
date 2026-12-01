@@ -55,10 +55,12 @@ final class RouteAccessCheckBundleTest extends KernelTestCase
             'admin_help' => 'conflict',
             'api_items' => 'uncovered',
             'health' => 'public',
+            'legal' => 'public',
             'login' => 'public',
             'reports' => 'uncovered',
             'reports_by_service' => 'protected',
             'status' => 'conflict',
+            'terms' => 'uncovered',
         ], $statuses);
 
         $byName = array_column($report['routes'], null, 'name');

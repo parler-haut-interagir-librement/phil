@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=471a9595e6ffbd438e8ae2f857994b9fc350f01162819bca0f4566c21111e587 -->
+<!-- phil-dev source-sha256=f06d512251203b380b16dadd32d509a98a58bacffbf6d3ca8e6dd2093195111b -->
 # Intégrations
 
 Ce que le bundle branche autour d'`ActiveTenant` : le contexte du locataire, l'écouteur de requêtes, le changement,
@@ -131,6 +131,32 @@ middleware de Doctrine d'un gestionnaire d'entités, `doctrine_ping_connection`,
 `doctrine_dbal_ping_connection`, `doctrine_dbal_close_connection`, `doctrine_dbal_open_transaction_logger` et
 `doctrine_dbal_transaction`, pour que la connexion qu'ils sondent, ferment ou sur laquelle ils ouvrent une transaction
 soit celle du locataire. `TenantMiddleware::BEFORE` liste les huit. Rien n'est à lister.
+
+`debug:messenger --middleware` affiche les middleware de chaque bus dans l'ordre de leur appel : l'ordre auquel le
+conteneur est arrivé se lit au lieu de se supposer.
+
+```bash
+bin/console debug:messenger --middleware
+```
+
+Sur un bus dont la configuration liste les middleware de Doctrine,
+`Phil\TenancyBundle\Infrastructure\Messenger\TenantMiddleware` vient avant chaque entrée
+`messenger.bus.<bus>.middleware.doctrine_*` et `messenger.bus.<bus>.middleware.doctrine_dbal_*`, et tous viennent
+avant `send_message` et `handle_message`. Pour un bus par défaut qui liste les quatre middleware d'une connexion DBAL,
+la partie de la liste qui compte se lit ainsi :
+
+```text
+Phil\TenancyBundle\Infrastructure\Messenger\TenantMiddleware
+messenger.bus.default.middleware.doctrine_dbal_ping_connection
+messenger.bus.default.middleware.doctrine_dbal_close_connection
+messenger.bus.default.middleware.doctrine_dbal_open_transaction_logger
+messenger.bus.default.middleware.doctrine_dbal_transaction
+messenger.bus.default.middleware.send_message
+messenger.bus.default.middleware.handle_message
+```
+
+Un bus qui montre un middleware de Doctrine au-dessus du middleware du locataire est un bus dont la configuration liste
+le middleware du locataire après lui : remontez-le dans la configuration de ce bus.
 
 Un bus dont la configuration le liste le garde là où la configuration le met, pour une application qui écrit l'ordre
 en entier :

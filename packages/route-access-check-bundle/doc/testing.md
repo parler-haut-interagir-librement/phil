@@ -8,8 +8,9 @@ the services SecurityBundle leaves before the optimisation passes — firewall m
 request matchers, expressions, parameters, aliases, custom matchers —; and the command: its formats, its exit codes,
 its baseline generated, read and refused, its strict mode, its error output.
 
-The suite `tests/Functional` boots a kernel with FrameworkBundle, SecurityBundle and the bundle, routes controllers
-by their attributes, and runs the command: the firewalls and `access_control` entries of a real security
+The suite `tests/Functional` boots a kernel with FrameworkBundle, SecurityBundle, TwigBundle and the bundle, routes
+controllers by their attributes and two pages by `->template()`, one declared public by its route option, and runs the
+command: the firewalls and `access_control` entries of a real security
 configuration reach the check, parameters resolved, and nothing is registered in `prod`.
 
 From the monorepo root:

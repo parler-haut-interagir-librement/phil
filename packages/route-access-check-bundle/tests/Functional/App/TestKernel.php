@@ -13,8 +13,9 @@ use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 
 /**
- * An application with FrameworkBundle, SecurityBundle and the check: a firewall without security for the profiler, a
- * main firewall, four access_control entries, and the controllers of Controller/ routed by their attributes.
+ * An application with FrameworkBundle, SecurityBundle, TwigBundle and the check: a firewall without security for the profiler, a
+ * main firewall, four access_control entries, the controllers of Controller/ routed by their attributes, and two
+ * template routes, one of them declared public by its route option.
  */
 final class TestKernel extends Kernel
 {
@@ -73,6 +74,8 @@ final class TestKernel extends Kernel
         $routes->add('status', '/status')->controller(StatusController::class);
         $routes->add('reports_by_service', '/reports/by-service')->controller('app.reports_controller::list');
         $routes->add('health', '/health')->options(['public' => 'Probed by the load balancer.']);
+        $routes->add('legal', '/legal')->template('legal.html.twig')->options(['public' => 'The legal notice.']);
+        $routes->add('terms', '/terms')->template('terms.html.twig');
         $routes->add('_wdt', '/_wdt/{token}');
     }
 }

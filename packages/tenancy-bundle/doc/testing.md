@@ -48,7 +48,9 @@ scoping turned off. A
 second kernel (`Sites\SitesKernel`: FrameworkBundle, SecurityBundle and the bundle, four shop hosts sharing a session
 cookie, a queue for mail) proves the hosts, the shop network, an account signed in on one shop and on the shops linked
 to it but on no other — an `access_control` rule included —, and each shop's mail sent its own way by the queue's
-worker, in one container kept across requests as a long-running server keeps it. Run them with
+worker, in one container kept across requests as a long-running server keeps it. A third kernel (`DbalBus\DbalBusKernel`: DBAL without an
+entity manager, a default bus that lists the four Doctrine middleware of a DBAL connection) proves that the tenant
+middleware runs before each of them, in the container and in the list `debug:messenger --middleware` prints. Run them with
 `vendor/bin/phpunit packages/tenancy-bundle/tests/Functional`, on another server with
 `PHIL_TENANCY_TEST_DATABASE_URL`; installed on its own, where FrameworkBundle is only a development dependency and
 Symfony wires no event dispatcher, they are skipped.

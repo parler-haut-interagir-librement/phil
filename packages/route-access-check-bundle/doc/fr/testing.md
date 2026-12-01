@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fb568cda0f92bc73335f4ca80e2c613357c81d0b23b01e678a1b62d4d610498d -->
+<!-- phil-dev source-sha256=bfc120cadc2d1b037214f3141aeb3b1426f11c8e6f212fd4928561ac65b60a83 -->
 # Tests
 
 ## Les tests du bundle
@@ -10,8 +10,9 @@ pare-feu, table d'accès, correspondants de requête, expressions, paramètres, 
 commande : ses formats, ses codes de sortie, sa ligne de base générée, lue et refusée, son mode strict, sa sortie
 d'erreur.
 
-La suite `tests/Functional` démarre un noyau avec FrameworkBundle, SecurityBundle et le bundle, route des contrôleurs
-par leurs attributs, et lance la commande : les pare-feu et les entrées `access_control` d'une vraie configuration de
+La suite `tests/Functional` démarre un noyau avec FrameworkBundle, SecurityBundle, TwigBundle et le bundle, route des
+contrôleurs par leurs attributs et deux pages par `->template()`, dont une déclarée publique par son option de route,
+et lance la commande : les pare-feu et les entrées `access_control` d'une vraie configuration de
 sécurité atteignent la vérification, paramètres résolus, et rien n'est enregistré en `prod`.
 
 Depuis la racine du monodépôt :
