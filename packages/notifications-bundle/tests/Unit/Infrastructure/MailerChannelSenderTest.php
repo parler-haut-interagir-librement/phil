@@ -20,6 +20,8 @@ use Symfony\Component\Mailer\Messenger\SendEmailMessage;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Notifier\Recipient\NoRecipient;
 use Symfony\Component\Notifier\Recipient\Recipient;
+use Symfony\Component\RateLimiter\Exception\RateLimitExceededException;
+use Symfony\Component\RateLimiter\RateLimit;
 
 #[CoversClass(MailerChannelSender::class)]
 final class MailerChannelSenderTest extends TestCase
@@ -92,6 +94,14 @@ final class MailerChannelSenderTest extends TestCase
     public function testARefusalOfTheTransportIsARefusal(): void
     {
         self::assertSame(ChannelOutcome::Refused, new MailerChannelSender(MailerTransport::refusing())->send('email', $this->rendered(), new NotificationType('comment.replied'), new Recipient('ada@example.test')));
+    }
+
+    public function testATransportPastItsRateLimitIsARefusalSoThatTheNextChannelIsTried(): void
+    {
+        $transport = new MailerTransport();
+        $transport->failure = new RateLimitExceededException(new RateLimit(0, new DateTimeImmutable('+1 minute'), false, 10));
+
+        self::assertSame(ChannelOutcome::Refused, new MailerChannelSender($transport)->send('email', $this->rendered(), new NotificationType('comment.replied'), new Recipient('ada@example.test')));
     }
 
     public function testAnyOtherExceptionGoesUp(): void

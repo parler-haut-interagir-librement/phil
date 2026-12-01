@@ -15,6 +15,7 @@ use Symfony\Component\Mailer\Transport\TransportInterface;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Notifier\Recipient\EmailRecipientInterface;
 use Symfony\Component\Notifier\Recipient\RecipientInterface;
+use Symfony\Component\RateLimiter\Exception\RateLimitExceededException;
 
 /**
  * The `email` channel of the `first_success` mode: a plain text email, the title as its subject and its first line,
@@ -22,6 +23,9 @@ use Symfony\Component\Notifier\Recipient\RecipientInterface;
  * `SendEmailMessage` on the bus when Messenger routes it, with the address and the text, where a failure is only seen
  * later by a worker. An `urgent` type has the highest priority. A transport after the slash, "email/backup", is picked by the `X-Transport` header. The sender is
  * the configured address, or the one the mailer's `headers` give when none is configured.
+ *
+ * A transport past the limit of its own rate limiter, the `rate_limiter` of a Mailer transport, is `Refused` as a
+ * refusal of the transport is: the `first_success` mode moves on to the next channel.
  */
 final readonly class MailerChannelSender implements ChannelSender
 {
@@ -65,7 +69,7 @@ final readonly class MailerChannelSender implements ChannelSender
 
         try {
             $this->transport->send($email);
-        } catch (TransportExceptionInterface) {
+        } catch (TransportExceptionInterface|RateLimitExceededException) {
             return ChannelOutcome::Refused;
         }
 
