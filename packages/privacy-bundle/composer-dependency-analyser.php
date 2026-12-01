@@ -10,7 +10,7 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
  * integrations — `symfony/console` for the commands, `symfony/scheduler` for the schedule, `doctrine/persistence` for
  * the register drawn from every Doctrine entity, `doctrine/dbal` and `doctrine/orm` for anonymization and the tables,
  * `symfony/rate-limiter`, `symfony/mailer` and `symfony/mime` for the requests made without an account, and
- * `phpunit/phpunit` for the test helper of `src/Infrastructure/Testing`, `phil/legal-notices` for the organisation that
+ * `phpunit/phpunit` for the test helpers of `src/Infrastructure/Testing`, `phil/legal-notices` for the organisation that
  * gives the notices of an incident —, required in development only and
  * suggested: the bundle registers the commands only when the console is installed, the database services only when
  * DBAL is, the requests without an account only when they are enabled, refusing the build without the rate limiter,

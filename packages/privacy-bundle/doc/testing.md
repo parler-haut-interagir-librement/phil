@@ -23,6 +23,7 @@ directory of their own under the system's temporary directory, removed after eac
 | `Application\Anonymization` | the run on tables in memory (fixture `MemoryTarget`): one transaction, nulls left, a seed repeated, a salt drawn per run, every refusal before a row is read, the rollback on a bad option, keys of several columns; the guard |
 | `Infrastructure\Database` | the identity of each platform's connection, without connecting; the DBAL target in pages, by key, on quoted names; the requests without an account, their address sealed, and the register of incidents on SQLite in memory; the keys in `utf8mb4_bin` on MySQL and MariaDB only |
 | `Infrastructure\Doctrine` | the plan drawn from an ORM mapping on SQLite in memory: attributes, categories, configuration, single table inheritance, a mapped superclass, an embeddable |
+| `Infrastructure\Testing` | the raw erasure check on SQLite in memory (fixture `SqlEraser`): a witness eraser that only soft deletes fails it, a delete passes and leaves the other rows, a redaction that forgets a column, a value kept inside its replacement or moved to another row, numbers, `Survives` and `AwaitsExpiry` not looked at, a store the report forgets, rows without a value; the columns declared on an entity in single table and joined inheritance |
 | `Infrastructure\Console` | the anonymize command on a SQLite file: the dry run, the guard, `--confirm`, `--seed`, `--strict`; the register and its gaps; recording, completing and listing incidents |
 | `Infrastructure\Twig`, `Infrastructure\Mailer`, `Infrastructure\Http` | what a blocked frame's placeholder receives and every refused option; every form of a YouTube and a Vimeo address turned into its player by `phil/url`, the addresses kept as given and those refused; the link sent at once; the undeclared cookies of a response and the warning |
 | `PhilPrivacyBundle` | the extension loaded on an uncompiled `ContainerBuilder`: the tag, the factory, the arguments, every build-time error; a compiled container with an application's anonymizer and locale pack, and without a connection |
@@ -105,6 +106,48 @@ public function testErasureIsIdempotent(): void
 
 Then build `SubjectExport` and `SubjectErasure` from the container once, so a duplicate module name fails a
 test rather than a request.
+
+### Erasers in the raw rows
+
+An eraser's report says `Deleted`; the database may say otherwise. A soft delete hides the row from the entities and
+keeps every column, a redaction may forget a column, a replacement may keep the address inside it. `AssertsRawErasure`
+reads the personal columns with Doctrine DBAL, past every filter and identity map, before and after `erase()`, and fails
+on any value of the person still there:
+
+```php
+use Phil\PrivacyBundle\Infrastructure\Testing\AssertsRawErasure;
+use Phil\PrivacyBundle\Infrastructure\Testing\PersonalColumns;
+
+final class BillingEraserTest extends TestCase
+{
+    use AssertsRawErasure;
+
+    public function testTheErasureLeavesNothingOfTheCustomer(): void
+    {
+        // Rows of customer-1, and rows of someone else that must stay.
+        $report = self::assertErasureLeavesNoPersonalValue(
+            $this->connection,
+            new BillingEraser($this->connection),
+            DataSubject::fromString('customer-1'),
+            PersonalColumns::named('invoices', 'billing_invoice', ['name', 'address'], ['customer_id' => 'customer-1']),
+            ...PersonalColumns::declaredOn($this->entityManager, Customer::class, 'customers', ['id' => 'customer-1']),
+        );
+    }
+}
+```
+
+- `PersonalColumns::named()` takes the store of the report, the table, its personal columns and the rows of the person;
+  `declaredOn()` reads the columns of the mapped `#[PersonalData]` properties of an entity, one `PersonalColumns` per
+  table. Without rows named, every row of the table is the person's.
+- The values are read in the rows of the person before the erasure, then looked for in every row of the table after it:
+  give the person values no other row holds. A value survives when a column still holds it, or, from four bytes, a value
+  that contains it, ASCII case aside.
+- A store the report gives `Survives` or `AwaitsExpiry` is not looked at after: keeping its data is the answer. Every
+  other effect, `Redacted` and `Pseudonymised` included, must leave none of the values of the columns named; a store the
+  report does not name fails.
+- Rows that hold no value fail before the erasure: the check would prove nothing.
+- For an erasure that returns no `ErasureReport`, call `personalValuesBefore()`, erase, then
+  `assertNoPersonalValueSurvives()` without a report.
 
 ### Purgers and the schedule
 

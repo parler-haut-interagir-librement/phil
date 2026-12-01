@@ -6,6 +6,14 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## 0.4.2-alpha - 2026-12-01
 
+### Added
+
+- `Infrastructure\Testing\AssertsRawErasure`, with `PersonalColumns` and `PersonalValues`: the PHPUnit trait that reads
+  the personal columns of an eraser's tables with Doctrine DBAL before and after `erase()`, past every filter and
+  identity map, and fails on a value of the person still there, unless the report gives the store `Survives` or
+  `AwaitsExpiry`. An eraser that only soft deletes a row fails it. The columns are named by the test, or read from the
+  mapped `#[PersonalData]` properties of an entity. See [Testing](doc/testing.md#erasers-in-the-raw-rows).
+
 ### Changed
 
 - The development requirements accept `phil/outbox` 0.3, the minor version of its main branch and no earlier one, so

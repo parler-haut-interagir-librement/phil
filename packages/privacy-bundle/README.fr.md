@@ -80,6 +80,7 @@ l'application décide.
 | Le workflow d'effacement : `ErasureRequests`, un message d'outbox par module, la page de progression et le JSON, `phil:privacy:erasure` | Implémentés, testés et branchés ; inactifs tant qu'ils ne sont pas activés |
 | Le consentement aux témoins : bannière, page, fonctions Twig, contrôleur Stimulus, preuves | Implémenté, testé et branché |
 | L'inventaire des témoins, la politique des témoins, `AssertsDeclaredCookies` | Implémentés, testés et branchés |
+| `AssertsRawErasure` : un effaceur testé sur les lignes brutes de sa base | Implémenté et testé |
 | `privacy_embed()` : les cadres tiers retenus jusqu'au consentement | Implémenté, testé et branché |
 | L'export et l'effacement d'un membre depuis ses préférences, en archive ZIP | Implémentés, testés et actifs par défaut |
 | Les demandes des personnes sans compte, par un lien vérifié | Implémentées, testées et branchées ; inactives tant qu'elles ne sont pas activées |

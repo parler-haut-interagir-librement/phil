@@ -287,6 +287,7 @@ unitaires.
 | `Infrastructure\Twig\EmbedExtension` | `privacy_embed()` : l'adresse HTTPS du cadre vérifiée, une vidéo YouTube ou Vimeo changée en son lecteur sans témoins par `CookielessVideo` de `phil/url` ; `MAX_URL_LENGTH` | Implémenté ; branché |
 | `Infrastructure\Twig\TwigExportReadme` | Le README d'une archive à partir de son gabarit | Implémenté ; branché |
 | `Infrastructure\Testing\AssertsDeclaredCookies` | `assertResponseSetsDeclaredCookiesOnly()`, pour un test fonctionnel | Implémenté |
+| `Infrastructure\Testing\AssertsRawErasure`, `PersonalColumns`, `PersonalValues` | `assertErasureLeavesNoPersonalValue()`, `personalValuesBefore()`, `assertNoPersonalValueSurvives()`, pour le test d'un effaceur sur sa base | Implémenté |
 | `Infrastructure\Scheduler\PrivacySchedule` | Le calendrier `phil_privacy` | Implémenté ; branché avec `symfony/scheduler` |
 
 ## Hors du bundle
