@@ -7,6 +7,7 @@ namespace Phil\ContactFormBundle\Tests\Unit;
 use LogicException;
 use Phil\ContactFormBundle\Application\ConfiguredRecipients;
 use Phil\ContactFormBundle\Application\Recipients;
+use Phil\ContactFormBundle\Infrastructure\DependencyInjection\GlobalSenderPass;
 use Phil\ContactFormBundle\Infrastructure\Form\ContactFormType;
 use Phil\ContactFormBundle\Infrastructure\Http\ContactFormController;
 use Phil\ContactFormBundle\Infrastructure\Mailer\ContactMailer;
@@ -58,12 +59,25 @@ final class PhilContactFormBundleTest extends TestCase
         self::assertSame('contact.html.twig', $container->getDefinition(ContactFormController::class)->getArgument(4));
     }
 
+    public function testWithoutSenderTheMailerTakesNone(): void
+    {
+        self::assertNull($this->load([['recipients' => ['info@example.com']]])->getDefinition(ContactMailer::class)->getArgument(2));
+        self::assertNull($this->load([['sender' => null, 'recipients' => ['info@example.com']]])->getDefinition(ContactMailer::class)->getArgument(2));
+    }
+
+    public function testTheBundleChecksTheGlobalSender(): void
+    {
+        $container = new ContainerBuilder();
+        new PhilContactFormBundle()->build($container);
+
+        self::assertContains(GlobalSenderPass::class, array_map(get_class(...), $container->getCompilerPassConfig()->getBeforeOptimizationPasses()));
+    }
+
     /**
      * @return iterable<string, array{array<string, mixed>, string}>
      */
     public static function badConfigs(): iterable
     {
-        yield 'no sender' => [['recipients' => ['info@example.com']], 'The child config "sender" under "phil_contact_form" must be configured'];
         yield 'a sender that is no address' => [['sender' => 'contact', 'recipients' => ['info@example.com']], 'The sender is an email address: "contact".'];
         yield 'a sender that is no text' => [['sender' => 12, 'recipients' => ['info@example.com']], 'The sender is an email address: 12.'];
         yield 'no recipients' => [['sender' => 'contact@example.com'], 'The child config "recipients" under "phil_contact_form" must be configured'];

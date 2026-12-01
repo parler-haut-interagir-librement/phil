@@ -22,11 +22,16 @@ use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ServiceLocator;
+use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\Mailer\Envelope;
+use Symfony\Component\Mailer\EventListener\MessageListener;
 use Symfony\Component\Mailer\SentMessage;
+use Symfony\Component\Mailer\Transport\AbstractTransport;
 use Symfony\Component\Mailer\Transport\TransportInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
+use Symfony\Component\Mime\Header\Headers;
+use Symfony\Component\Mime\Header\MailboxListHeader;
 use Symfony\Component\Mime\Part\DataPart;
 use Symfony\Component\Mime\RawMessage;
 use Symfony\Component\Notifier\Notification\Notification;
@@ -152,6 +157,36 @@ final class DeliveriesTest extends TestCase
         self::assertEquals([new Recipient('ada@example.com')], $recipients);
         self::assertSame([], $notifier->sent[1][1]);
         self::assertSame([], $notifier->sent[1][0]->getChannels(new Recipient('ada@example.com')));
+    }
+
+    public function testWithoutSenderTheEmailTakesTheGlobalFromOfTheMailer(): void
+    {
+        $dispatcher = new EventDispatcher();
+        $dispatcher->addSubscriber(new MessageListener(new Headers(new MailboxListHeader('From', [new Address('site@example.com', 'Site')]))));
+
+        $transport = new RecordingTransport();
+        $job = new ReportJob('sales', 'csv', Reporting::request(), 'mail', ['ada@example.com']);
+
+        new MailDelivery(new class($dispatcher, $transport) extends AbstractTransport {
+            public function __construct(EventDispatcher $dispatcher, private readonly RecordingTransport $inner)
+            {
+                parent::__construct($dispatcher);
+            }
+
+            protected function doSend(SentMessage $message): void
+            {
+                $this->inner->send($message->getOriginalMessage());
+            }
+
+            public function __toString(): string
+            {
+                return 'global://';
+            }
+        }, Reporting::reports(), null)->deliver($job, new StoredExport(str_repeat('a', 32), 'sales.csv', 'text/csv', 5, 1), $this->stream("a,b\r\n"));
+
+        self::assertCount(1, $transport->sent);
+        self::assertSame('"Site" <site@example.com>', $transport->sent[0]->getFrom()[0]->toString());
+        self::assertSame(['ada@example.com'], array_map(static fn (Address $address): string => $address->getAddress(), $transport->sent[0]->getTo()));
     }
 
     private function transport(): RecordingTransport

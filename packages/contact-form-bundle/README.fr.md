@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c81e5b0d2821b614c9caa59400c7c0dfcbe6395571d103cd91bba286d5e6b4e8 -->
+<!-- phil-dev source-sha256=06f52fa9ad86b1bc5f56ec1288f6461b6ac4c7346c016aeb29130288f53649ba -->
 # phil/contact-form-bundle
 
 **Une page « écrivez-nous » pour Symfony, protégée du pourriel sans captcha.**
@@ -51,9 +51,14 @@ composer require phil/contact-form-bundle
 ```
 
 ```yaml
+# config/packages/mailer.yaml: the sender of the whole site, once
+framework:
+    mailer:
+        headers:
+            From: 'Example <contact@example.com>'
+
 # config/packages/phil_contact_form.yaml
 phil_contact_form:
-    sender: contact@example.com
     recipients: [info@example.com]
 
 # config/routes/phil_contact_form.yaml

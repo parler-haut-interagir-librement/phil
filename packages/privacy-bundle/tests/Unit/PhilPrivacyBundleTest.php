@@ -14,6 +14,7 @@ use Phil\PrivacyBundle\Infrastructure\Console\EraseSubjectCommand;
 use Phil\PrivacyBundle\Infrastructure\Console\ExportSubjectCommand;
 use Phil\PrivacyBundle\Infrastructure\Console\ProcessingRegisterCommand;
 use Phil\PrivacyBundle\Infrastructure\DependencyInjection\DatabaseServicesPass;
+use Phil\PrivacyBundle\Infrastructure\DependencyInjection\GlobalSenderPass;
 use Phil\PrivacyBundle\Infrastructure\DependencyInjection\PrivacyServicesPass;
 use Phil\PrivacyBundle\Infrastructure\Monolog\RedactingProcessor;
 use Phil\PrivacyBundle\PhilPrivacyBundle;
@@ -211,6 +212,7 @@ final class PhilPrivacyBundleTest extends TestCase
         $removal = array_search(PrivacyServicesPass::class, $passes, true);
         self::assertIsInt($removal);
         self::assertLessThan($messenger, $removal);
+        self::assertContains(GlobalSenderPass::class, $passes);
     }
 
     public function testThePassesRunAtPriorityOneNotHigher(): void

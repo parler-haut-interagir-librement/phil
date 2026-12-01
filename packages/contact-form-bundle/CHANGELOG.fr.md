@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=20773821eabfbe0393089f14e697d9fc676d6bc24152d7f8e4e5b744d2715030 -->
+<!-- phil-dev source-sha256=f980b63dc8f2166c49570e39fa7c23ede9014d8f11d805f7e69297d1be60b27c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/contact-form-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.4-alpha.
+
+### Modifié
+
+- `sender` est facultatif : sans lui, un message prend l'en-tête `From` global du Mailer,
+  `framework.mailer.headers.From`, pour que le site nomme son expéditeur une seule fois. `GlobalSenderPass` fait échouer
+  la construction du conteneur sans l'un ni l'autre. `ContactMailer` prend un expéditeur `?string`.
 
 ## 0.1.3-alpha - 2026-11-25
 

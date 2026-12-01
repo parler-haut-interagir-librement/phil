@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6b9dba88373a7c9efd705d347557fca925b70f1716e1479f5c109addcfdb80ce -->
+<!-- phil-dev source-sha256=90da0712c7589e69edd2cd4771042c0f59dec37a3084cc5431ede234b1e31529 -->
 # Configuration
 
 ```yaml
@@ -17,7 +17,7 @@ phil_reporting:
     keep_delivered: false            # whether a delivered export stays in the export store
     mail:
         enabled: true
-        from: 'Reports <reports@example.com>'
+        from: 'Reports <reports@example.com>'   # null by default: the Mailer's global From header
     notification:
         enabled: true
         channels: [chat/slack]       # the importance's channels when empty
@@ -106,6 +106,19 @@ enregistre un.
 
 ## Les livraisons
 
-`mail` a besoin de son adresse `from` ; elle est enregistrée quand Mailer est installé et que `mail` est activé. Le
+`mail` est enregistrée quand Mailer est installé et que `mail` est activé. Ses courriels partent de `mail.from`, sinon
+de l'en-tête que le Mailer ajoute à chaque courriel sans `From`, qui nomme une seule fois l'expéditeur de tout le site :
+
+```yaml
+# config/packages/mailer.yaml
+framework:
+    mailer:
+        headers:
+            From: 'Example <reports@example.com>'
+```
+
+L'en-tête global s'applique que l'application nomme un seul `dsn` ou plusieurs `transports`. Sans l'un ni l'autre, le
+conteneur ne se construit pas : `phil_reporting.mail.from is not set and the Mailer adds no "From" header …` ; un
+`mail.from` vide est refusé. Le
 graphique d'un rapport qui en a un est l'image de son courriel quand des graphiques PNG sont dessinés ; voir
 [Rapports](reports.md#le-graphique-dun-rapport-dans-son-courriel). `notification` est enregistrée quand Notifier est installé et que `notification` est activé.

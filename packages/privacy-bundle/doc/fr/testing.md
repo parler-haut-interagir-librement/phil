@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3d22b43ba61086935b66337756788451dfaf3485c86b54515dba90db319b9edb -->
+<!-- phil-dev source-sha256=4d94dde31863a57add533d6f4a55910d244cdccd253b401272ad58c5d2ff3e7e -->
 # Tests
 
 ## Comment le bundle est testé
@@ -42,7 +42,9 @@ qu'une dépendance de développement et où Symfony ne branche aucun distributeu
 l'annulation et l'export en archive. `CookiesEmbedsAndGuestsTest` le démarre avec l'inventaire des témoins de
 `rights/config/privacy/cookies.yaml` : la politique des témoins, la bannière, un cadre bloqué puis accordé, l'aide de
 test sur un témoin déclaré et sur un témoin non déclaré, et les demandes sans compte du formulaire jusqu'à l'archive et
-à l'effacement, avec leurs protections. Les contrôleurs Stimulus s'exécutent sous l'exécuteur de tests de Node : `node
+à l'effacement, avec leurs protections. `GlobalSenderTest` lui donne un service d'envoi de courriels et envoie un lien
+sans `guest_requests.from`, depuis l'en-tête `From` global du Mailer, par un seul DSN et par des transports nommés, et
+constate qu'il refuse de démarrer sans l'un ni l'autre. Les contrôleurs Stimulus s'exécutent sous l'exécuteur de tests de Node : `node
 --import ./tests/js/register.mjs --test tests/js`.
 
 ### Depuis la racine d'un monodépôt qui installe le bundle par chemin

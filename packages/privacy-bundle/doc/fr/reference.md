@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8ec97b607d3ddb14ad650b1585bed8b94dfbaf15cad1bb2fc8b701a6c9a7dbc0 -->
+<!-- phil-dev source-sha256=6ad3ea4f12fe73024b277c27be361244250a2cc60a8a56a767d6b0dbbef9a471 -->
 # Référence de l'API
 
 Chaque type sous `Phil\PrivacyBundle\`, par couche. « Implémenté » veut dire implémenté et couvert par des tests
@@ -258,6 +258,7 @@ unitaires.
 | `Infrastructure\DependencyInjection\RightsConfiguration`, `RightsServices` | La configuration et les services des droits, du consentement et de la tâche de conservation ; les suppressions de compte actives par défaut avec `RightsServices::SECURITY_BUNDLE` dans `kernel.bundles` | Implémenté |
 | `Infrastructure\DependencyInjection\CookieServices` | La politique de consentement et l'inventaire des témoins, lus à la construction | Implémenté |
 | `Infrastructure\DependencyInjection\GuestRequestServices` | Les demandes sans compte et leurs limites | Implémenté |
+| `Infrastructure\DependencyInjection\GlobalSenderPass` | Fait échouer la construction quand l'expéditeur par courriel n'a ni `guest_requests.from` ni l'en-tête `From` global du Mailer | Implémenté |
 | `Infrastructure\DependencyInjection\PrivacyServicesPass` | Retire ce que l'application ne peut pas faire tourner, puis les stockages du bundle qu'aucune fonctionnalité n'utilise, et écrit les tables des autres dans `TABLES_PARAMETER` ; `PROOFS_PARAMETER`, `DELETIONS_REQUIRED` | Implémenté |
 | `Infrastructure\Console\RunRetentionCommand`, `ProcessDeletionsCommand` | `phil:privacy:retention`, `phil:privacy:deletions` | Implémenté ; branché avec Symfony Console |
 | `Infrastructure\Console\DisabledRightsWarning` | L'avertissement avant chaque commande quand un droit est désactivé | Implémenté |

@@ -18,7 +18,8 @@ use Twig\Environment;
 /**
  * Sends the link of a request made without an account through the mailer's transports, at once: the secret of the link
  * never sits in a message queue. The text is `@PhilPrivacy/guest/email.txt.twig`, its block `subject` the subject. The
- * link is put on the canonical origin by `GuestLinkOrigin`, never on the host the request named.
+ * link is put on the canonical origin by `GuestLinkOrigin`, never on the host the request named. Without a sender of its
+ * own, the email takes the `From` the Mailer adds to every email, `framework.mailer.headers.From`.
  */
 final readonly class MailerGuestLinkSender implements GuestLinkSender
 {
@@ -28,7 +29,7 @@ final readonly class MailerGuestLinkSender implements GuestLinkSender
         private TransportInterface $transport,
         private Environment $twig,
         private UrlGeneratorInterface $urls,
-        private string $from,
+        private ?string $from,
         private ?GuestLinkOrigin $origin = null,
     ) {
     }
@@ -44,10 +45,14 @@ final readonly class MailerGuestLinkSender implements GuestLinkSender
         ];
         $template = $this->twig->load(self::TEMPLATE);
 
-        $this->transport->send(new Email()
-            ->from(Address::create($this->from))
+        $email = new Email()
             ->to(new Address($request->email))
             ->subject(trim($template->renderBlock('subject', $context)))
-            ->text($template->render($context)));
+            ->text($template->render($context));
+        if (null !== $this->from) {
+            $email->from(Address::create($this->from));
+        }
+
+        $this->transport->send($email);
     }
 }

@@ -62,4 +62,36 @@ final class MailerGuestLinkSenderTest extends TestCase
         self::assertSame('eloise@example.org', $email->getTo()[0]->getAddress());
         self::assertSame(' Subject erasure Body https://example.org/privacy-choices/request/aaa?token=the-token until 2026-11-10', $email->getTextBody());
     }
+
+    public function testWithoutSenderTheEmailLeavesFromToTheMailer(): void
+    {
+        $transport = new class implements TransportInterface {
+            public ?RawMessage $sent = null;
+
+            public function send(RawMessage $message, ?Envelope $envelope = null): ?SentMessage
+            {
+                $this->sent = $message;
+
+                return null;
+            }
+
+            public function __toString(): string
+            {
+                return 'memory://';
+            }
+        };
+        $urls = self::createStub(UrlGeneratorInterface::class);
+        $urls->method('generate')->willReturn('https://example.org/privacy-choices/request/aaa?token=the-token');
+        $twig = new Environment(new ArrayLoader([MailerGuestLinkSender::TEMPLATE => '{% block subject %}Subject{% endblock %}Body']));
+
+        $now = new DateTimeImmutable('2026-11-10T12:00:00Z');
+        new MailerGuestLinkSender($transport, $twig, $urls, null)
+            ->send(new GuestRequest(str_repeat('a', 32), GuestRequestKind::Access, 'eloise@example.org', hash('sha256', 'x'), $now, $now->modify('+1 hour')), 'the-token');
+
+        $email = $transport->sent;
+        self::assertInstanceOf(Email::class, $email);
+        self::assertFalse($email->getHeaders()->has('From'));
+        self::assertSame('eloise@example.org', $email->getTo()[0]->getAddress());
+        self::assertSame('Subject', $email->getSubject());
+    }
 }

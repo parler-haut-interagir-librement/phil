@@ -41,7 +41,9 @@ banner, a decision with and without JavaScript, the Global Privacy Control, the 
 cancellation and the export as an archive. `CookiesEmbedsAndGuestsTest` boots it with the cookie inventory of
 `rights/config/privacy/cookies.yaml`: the cookie policy, the banner, a frame blocked then granted, the test helper on a
 declared and an undeclared cookie, and the requests without an account from the form to the archive and the erasure,
-with their guards. The Stimulus controllers run under Node's test runner:
+with their guards. `GlobalSenderTest` gives it a mailer and sends a link without `guest_requests.from`, from the
+Mailer's global `From` header, through one DSN and through named transports, and sees it refuse to boot with neither.
+The Stimulus controllers run under Node's test runner:
 `node --import ./tests/js/register.mjs --test tests/js`.
 
 ### From a monorepo root that installs the bundle by path

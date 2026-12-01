@@ -9,7 +9,7 @@ phil_privacy:
     public_origin: '%env(APP_PUBLIC_ORIGIN)%'   # https://example.org
     guest_requests:
         enabled: true
-        from: 'Privacy <privacy@example.org>'
+        from: 'Privacy <privacy@example.org>'   # null by default: the Mailer's global From header
 ```
 
 It is off until `enabled` is true. Once on, nothing in it is optional: the build fails without `symfony/rate-limiter`,
@@ -77,14 +77,26 @@ final readonly class Subscribers implements GuestSubjects
 ## The link
 
 `MailerGuestLinkSender` renders `@PhilPrivacy/guest/email.txt.twig` — its block `subject` is the subject — and sends it
-from `guest_requests.from`. Another way of sending is a `GuestLinkSender` named under `guest_requests.sender`; it keeps
+from `guest_requests.from`, or else from the header the Mailer adds to every email without a `From`, which names the
+sender of the whole site once:
+
+```yaml
+# config/packages/mailer.yaml
+framework:
+    mailer:
+        headers:
+            From: 'Example <privacy@example.org>'
+```
+
+The global header applies whether the application names one `dsn` or several `transports`; with neither, the
+container does not build. Another way of sending is a `GuestLinkSender` named under `guest_requests.sender`; it keeps
 the secret out of any log or queue.
 
 | Key | Default | Effect |
 |---|---|---|
 | `enabled` | `false` | Turns the requests on. While off, their pages answer `404`. |
 | `link_lifetime` | `PT1H` | How long a link works. |
-| `from` | `null` | The sender of the links; required by the mailer sender. |
+| `from` | `null` | The sender of the links; `null`, the Mailer's global `From` header. |
 | `sender` | `null` | Service id of a `GuestLinkSender`. |
 | `subjects` | `null` | Service id of a `GuestSubjects`. |
 | `store` | `null` | Service id of a `GuestRequestStore`; `null`, the table of the bundle. |

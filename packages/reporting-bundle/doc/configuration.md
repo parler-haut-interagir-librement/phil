@@ -16,7 +16,7 @@ phil_reporting:
     keep_delivered: false            # whether a delivered export stays in the export store
     mail:
         enabled: true
-        from: 'Reports <reports@example.com>'
+        from: 'Reports <reports@example.com>'   # null by default: the Mailer's global From header
     notification:
         enabled: true
         channels: [chat/slack]       # the importance's channels when empty
@@ -101,6 +101,19 @@ listed, a `Phil\SvgChart\Contract\Rasterizer` service of the application draws t
 
 ## The deliveries
 
-`mail` needs its `from` address; it is registered when Mailer is installed and `mail` is enabled. The chart of a
+`mail` is registered when Mailer is installed and `mail` is enabled. Its e-mails are sent from `mail.from`, or else
+from the header the Mailer adds to every email without a `From`, which names the sender of the whole site once:
+
+```yaml
+# config/packages/mailer.yaml
+framework:
+    mailer:
+        headers:
+            From: 'Example <reports@example.com>'
+```
+
+The global header applies whether the application names one `dsn` or several `transports`. With neither, the
+container does not build: `phil_reporting.mail.from is not set and the Mailer adds no "From" header …`; an empty
+`mail.from` is refused. The chart of a
 report that has one is the image of its e-mail when PNG charts are drawn; see [Reports](reports.md#the-deliveries). `notification` is
 registered when Notifier is installed and `notification` is enabled.

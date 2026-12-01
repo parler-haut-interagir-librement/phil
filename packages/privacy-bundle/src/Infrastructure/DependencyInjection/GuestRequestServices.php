@@ -52,10 +52,6 @@ final class GuestRequestServices
             throw new InvalidConfigurationException('phil_privacy.guest_requests needs symfony/rate-limiter: a form that sends mail to any address must be limited.');
         }
 
-        if (null === $config['sender'] && null === $config['from']) {
-            throw new InvalidConfigurationException('phil_privacy.guest_requests.from is the sender of the links; name it, or a service of your own under guest_requests.sender.');
-        }
-
         RightsServices::duration('guest_requests.link_lifetime', $config['link_lifetime']);
         $storage = new Definition(CacheStorage::class, [new Reference($config['cache'])]);
 

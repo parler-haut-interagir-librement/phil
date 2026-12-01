@@ -15,7 +15,7 @@ use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 /**
  * An application with a firewall, Twig, Messenger, a lock and an SQLite database in memory (`rights/config/bundles.php`):
  * the rights of a member, end to end, with the cookie inventory of `rights/config/privacy/cookies.yaml`. The
- * `phil_privacy` configuration is the kernel's argument.
+ * `phil_privacy` configuration is the kernel's argument, and the `framework.mailer` configuration its second.
  */
 final class RightsKernel extends Kernel
 {
@@ -38,8 +38,9 @@ final class RightsKernel extends Kernel
 
     /**
      * @param array<string, mixed> $configuration
+     * @param array<string, mixed> $mailer        the `framework.mailer` configuration; none, no mailer
      */
-    public function __construct(private readonly array $configuration = self::CONFIGURATION)
+    public function __construct(private readonly array $configuration = self::CONFIGURATION, private readonly array $mailer = [])
     {
         parent::__construct('test', true);
     }
@@ -70,7 +71,7 @@ final class RightsKernel extends Kernel
 
     private function fingerprint(): string
     {
-        return hash('xxh128', __DIR__.json_encode($this->configuration, \JSON_THROW_ON_ERROR));
+        return hash('xxh128', __DIR__.json_encode([$this->configuration, $this->mailer], \JSON_THROW_ON_ERROR));
     }
 
     private function configureContainer(ContainerConfigurator $container): void
@@ -85,6 +86,7 @@ final class RightsKernel extends Kernel
             'csrf_protection' => ['enabled' => true],
             'lock' => 'flock',
             'messenger' => ['default_bus' => 'messenger.bus.default', 'buses' => ['messenger.bus.default' => null]],
+            ...([] === $this->mailer ? [] : ['mailer' => $this->mailer]),
         ]);
         $container->extension('twig', ['default_path' => __DIR__.'/templates']);
         $container->extension('security', [

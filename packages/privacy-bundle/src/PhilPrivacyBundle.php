@@ -17,6 +17,7 @@ use Phil\PrivacyBundle\Infrastructure\Console\ExportSubjectCommand;
 use Phil\PrivacyBundle\Infrastructure\Console\ProcessingRegisterCommand;
 use Phil\PrivacyBundle\Infrastructure\DependencyInjection\AnonymizationServices;
 use Phil\PrivacyBundle\Infrastructure\DependencyInjection\DatabaseServicesPass;
+use Phil\PrivacyBundle\Infrastructure\DependencyInjection\GlobalSenderPass;
 use Phil\PrivacyBundle\Infrastructure\DependencyInjection\PrivacyServicesPass;
 use Phil\PrivacyBundle\Infrastructure\DependencyInjection\RightsConfiguration;
 use Phil\PrivacyBundle\Infrastructure\DependencyInjection\RightsServices;
@@ -311,6 +312,7 @@ final class PhilPrivacyBundle extends AbstractBundle
         // Priority 1: before the MessengerPass of symfony/messenger (priority 0, from a bundle registered before this one), which wires the handlers and middleware these passes may remove or add.
         $container->addCompilerPass(new DatabaseServicesPass(), priority: 1);
         $container->addCompilerPass(new PrivacyServicesPass(), priority: 1);
+        $container->addCompilerPass(new GlobalSenderPass());
     }
 
     #[Override]

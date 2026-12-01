@@ -256,6 +256,7 @@ Every type under `Phil\PrivacyBundle\`, by layer. "Implemented" means implemente
 | `Infrastructure\DependencyInjection\RightsConfiguration`, `RightsServices` | The configuration and the services of the rights, the consent and the retention job; the account deletions on by default with `RightsServices::SECURITY_BUNDLE` in `kernel.bundles` | Implemented |
 | `Infrastructure\DependencyInjection\CookieServices` | The consent policy and the cookie inventory, read at the build | Implemented |
 | `Infrastructure\DependencyInjection\GuestRequestServices` | The requests without an account and their limits | Implemented |
+| `Infrastructure\DependencyInjection\GlobalSenderPass` | Fails the build when the mailer sender has neither `guest_requests.from` nor the Mailer's global `From` header | Implemented |
 | `Infrastructure\DependencyInjection\PrivacyServicesPass` | Removes what the application cannot run, then the stores of the bundle no feature uses, and writes the tables of the others in `TABLES_PARAMETER`; `PROOFS_PARAMETER`, `DELETIONS_REQUIRED` | Implemented |
 | `Infrastructure\Console\RunRetentionCommand`, `ProcessDeletionsCommand` | `phil:privacy:retention`, `phil:privacy:deletions` | Implemented; wired with Symfony Console |
 | `Infrastructure\Console\DisabledRightsWarning` | The warning before every command when a right is off | Implemented |

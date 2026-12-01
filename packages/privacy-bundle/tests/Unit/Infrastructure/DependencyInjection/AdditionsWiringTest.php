@@ -199,10 +199,18 @@ final class AdditionsWiringTest extends TestCase
         self::assertFalse($container->hasDefinition(MailerGuestLinkSender::class));
     }
 
-    public function testTurnedOnWithoutASenderOrWithABadLifetimeStopsTheBuild(): void
+    public function testWithoutFromTheMailerSenderTakesNone(): void
+    {
+        $container = $this->load(['guest_requests' => ['enabled' => true]]);
+
+        self::assertNull($container->getDefinition(MailerGuestLinkSender::class)->getArgument(3));
+        self::assertSame(MailerGuestLinkSender::class, (string) $container->getAlias(GuestLinkSender::class));
+        self::assertTrue($container->getParameter(PhilPrivacyBundle::MAILED_LINKS));
+    }
+
+    public function testTurnedOnWithABadLifetimeStopsTheBuild(): void
     {
         foreach ([
-            'phil_privacy.guest_requests.from is the sender of the links' => ['guest_requests' => ['enabled' => true]],
             'phil_privacy.guest_requests.link_lifetime: ' => ['guest_requests' => ['enabled' => true, 'from' => 'a@b.c', 'link_lifetime' => 'an hour']],
         ] as $message => $config) {
             try {

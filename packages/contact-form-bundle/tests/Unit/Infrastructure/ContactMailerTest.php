@@ -58,4 +58,16 @@ final class ContactMailerTest extends TestCase
         self::assertInstanceOf(TemplatedEmail::class, $mailer->sent[1]);
         self::assertSame('Ada Bcc: spam@example.com', $mailer->sent[1]->getSubject());
     }
+
+    public function testWithoutSenderTheEmailLeavesFromToTheMailer(): void
+    {
+        $mailer = new RecordingMailer();
+        new ContactMailer($mailer, new ConfiguredRecipients(['info@example.com']), null)->send($this->message('A quote'));
+
+        $email = $mailer->sent[0];
+        self::assertInstanceOf(TemplatedEmail::class, $email);
+        self::assertSame([], $email->getFrom());
+        self::assertFalse($email->getHeaders()->has('From'));
+        self::assertSame('OOF, AutoReply', $email->getHeaders()->getHeaderBody('X-Auto-Response-Suppress'));
+    }
 }

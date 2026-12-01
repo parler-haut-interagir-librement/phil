@@ -21,10 +21,22 @@ use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
  * An application as small as the bundle needs: FrameworkBundle with Messenger on its synchronous transport, Mailer on
  * its null transport and the translator in `en`; TwigBundle with TwigComponent and LiveComponent; a metric, a series
  * and a report of its own, training activities; a dashboard and a schedule; the stores in memory; a clock frozen on 8 November 2026.
+ *
+ * The environment `global_from` mails without `mail.from`, from the Mailer's global `From` header;
+ * `global_from_transports` does the same through two named transports; `no_sender` has neither.
  */
 final class TestKernel extends Kernel
 {
     use MicroKernelTrait;
+
+    /** The global sender of the site, which the Mailer adds to every email without a `From`. */
+    public const string GLOBAL_FROM = 'Site <site@example.com>';
+
+    /** @var array<string, array<string, mixed>> */
+    private const array MAILERS = [
+        'global_from' => ['dsn' => 'null://null', 'headers' => ['From' => self::GLOBAL_FROM]],
+        'global_from_transports' => ['transports' => ['main' => 'null://null', 'backup' => 'null://null'], 'headers' => ['From' => self::GLOBAL_FROM]],
+    ];
 
     #[Override]
     public function getProjectDir(): string
@@ -35,13 +47,13 @@ final class TestKernel extends Kernel
     #[Override]
     public function getCacheDir(): string
     {
-        return sys_get_temp_dir().'/phil-reporting-bundle-test/'.hash('xxh128', __DIR__).'/cache';
+        return sys_get_temp_dir().'/phil-reporting-bundle-test/'.hash('xxh128', __DIR__).'/'.$this->environment.'/cache';
     }
 
     #[Override]
     public function getLogDir(): string
     {
-        return sys_get_temp_dir().'/phil-reporting-bundle-test/'.hash('xxh128', __DIR__).'/log';
+        return sys_get_temp_dir().'/phil-reporting-bundle-test/'.hash('xxh128', __DIR__).'/'.$this->environment.'/log';
     }
 
     private function configureContainer(ContainerConfigurator $container): void
@@ -55,14 +67,14 @@ final class TestKernel extends Kernel
             'default_locale' => 'en',
             'translator' => ['fallbacks' => ['en']],
             'messenger' => ['transports' => ['sync' => 'sync://']],
-            'mailer' => ['dsn' => 'null://null'],
+            'mailer' => self::MAILERS[$this->environment] ?? ['dsn' => 'null://null'],
         ]);
         $container->extension('twig', ['strict_variables' => true]);
         $container->extension('twig_component', ['anonymous_template_directory' => 'components/', 'defaults' => []]);
         $container->extension('phil_reporting', [
             'timezone' => 'America/Toronto',
             'store' => 'memory',
-            'mail' => ['from' => 'reports@example.com'],
+            'mail' => isset(self::MAILERS[$this->environment]) || 'no_sender' === $this->environment ? ['enabled' => true] : ['from' => 'reports@example.com'],
             'png' => ['fonts' => [\dirname(__DIR__, 2).'/Fixtures/fonts/test.ttf']],
             'dashboards' => [
                 'members' => [

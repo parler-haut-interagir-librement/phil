@@ -4,7 +4,7 @@
 
 | Part | Is | Why |
 |---|---|---|
-| `From` | The `sender` | A visitor's address in `From` fails the domain's SPF and DMARC, and the message lands in spam |
+| `From` | The `sender`, or else the Mailer's global `From` header | A visitor's address in `From` fails the domain's SPF and DMARC, and the message lands in spam |
 | `To` | The `Recipients` of the message | |
 | `Reply-To` | The visitor, with their name | Answering answers them |
 | `Subject` | The `subject_prefix`, then the subject or the visitor's name | |
