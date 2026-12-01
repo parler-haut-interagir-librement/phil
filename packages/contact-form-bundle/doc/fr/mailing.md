@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=b1bcb9dc56b64014f2b5ac7c3007e23e8f8038e17a924234c5f2571fb4e3e77b -->
+<!-- phil-dev source-sha256=f9fc0c2406fbcc23fb3237fbdcfd9adfa681831d72a03ceac2f20cca26d63e2e -->
 # Envoi du courriel
 
 `ContactMailer` envoie un `TemplatedEmail` :
 
 | Partie | Contenu | Pourquoi |
 |---|---|---|
-| `From` | Le `sender` | L'adresse d'un visiteur dans `From` échoue aux vérifications SPF et DMARC du domaine, et le message aboutit dans les pourriels |
+| `From` | Le `sender`, sinon l'en-tête `From` global du Mailer | L'adresse d'un visiteur dans `From` échoue aux vérifications SPF et DMARC du domaine, et le message aboutit dans les pourriels |
 | `To` | Les `Recipients` du message | |
 | `Reply-To` | Le visiteur, avec son nom | Répondre, c'est lui répondre |
 | `Subject` | Le `subject_prefix`, puis le sujet ou le nom du visiteur | |

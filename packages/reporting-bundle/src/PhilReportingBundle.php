@@ -8,6 +8,7 @@ use DateTimeZone;
 use Override;
 use Phil\ReportingBundle\Application\Dashboard\ChartRendering;
 use Phil\ReportingBundle\Application\PeriodPreset;
+use Phil\ReportingBundle\Infrastructure\DependencyInjection\GlobalSenderPass;
 use Phil\ReportingBundle\Infrastructure\DependencyInjection\KeyedServicesPass;
 use Phil\ReportingBundle\Infrastructure\DependencyInjection\ReportingServices;
 use Phil\ReportingBundle\Infrastructure\DependencyInjection\TrainingReportsPass;
@@ -35,6 +36,7 @@ final class PhilReportingBundle extends AbstractBundle
     {
         $container->addCompilerPass(new TrainingReportsPass());
         $container->addCompilerPass(new KeyedServicesPass());
+        $container->addCompilerPass(new GlobalSenderPass());
     }
 
     #[Override]
@@ -100,11 +102,11 @@ final class PhilReportingBundle extends AbstractBundle
                 ->info('The "mail" delivery: the file attached to an e-mail, sent by the mailer\'s transports.')
                 ->canBeEnabled()
                 ->children()
-                    ->scalarNode('from')->info('The sender of the e-mails.')->defaultValue('')->end()
-                ->end()
-                ->validate()
-                    ->ifTrue(static fn (array $mail): bool => true === $mail['enabled'] && '' === $mail['from'])
-                    ->thenInvalid('The "mail" delivery needs its "from" address.')
+                    ->scalarNode('from')
+                        ->info('The sender of the e-mails; null, the Mailer\'s global "From" header.')
+                        ->defaultNull()
+                        ->validate()->ifTrue(static fn (mixed $from): bool => '' === $from)->thenInvalid('The sender of the "mail" delivery is an address; leave it out for the Mailer\'s global "From" header.')->end()
+                    ->end()
                 ->end()
             ->end()
             ->arrayNode('notification')
@@ -134,7 +136,7 @@ final class PhilReportingBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{timezone: string, chart: array{width: int, height: int}, png: array{fonts: list<string>, scale: int<1, 4>, max_pixels: int}, max_rows: int, store: string, directory: string, tighten_open_directory: bool, keep_delivered: bool, mail: array{enabled: bool, from: string}, notification: array{enabled: bool, channels: list<string>}, dashboards: array<string, mixed>, schedules: array<string, mixed>} $config */
+        /** @var array{timezone: string, chart: array{width: int, height: int}, png: array{fonts: list<string>, scale: int<1, 4>, max_pixels: int}, max_rows: int, store: string, directory: string, tighten_open_directory: bool, keep_delivered: bool, mail: array{enabled: bool, from: string|null}, notification: array{enabled: bool, channels: list<string>}, dashboards: array<string, mixed>, schedules: array<string, mixed>} $config */
         ReportingServices::register($builder, $config);
     }
 

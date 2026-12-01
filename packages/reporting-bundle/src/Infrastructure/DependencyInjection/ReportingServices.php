@@ -71,7 +71,7 @@ use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
  * extension is loaded and fonts are listed; the training reports, which `TrainingReportsPass` removes when the
  * application has no `TrainingSource`.
  *
- * @phpstan-type Config array{timezone: string, chart: array{width: int, height: int}, png: array{fonts: list<string>, scale: int<1, 4>, max_pixels: int}, max_rows: int, store: string, directory: string, tighten_open_directory: bool, keep_delivered: bool, mail: array{enabled: bool, from: string}, notification: array{enabled: bool, channels: list<string>}, dashboards: array<string, mixed>, schedules: array<string, mixed>}
+ * @phpstan-type Config array{timezone: string, chart: array{width: int, height: int}, png: array{fonts: list<string>, scale: int<1, 4>, max_pixels: int}, max_rows: int, store: string, directory: string, tighten_open_directory: bool, keep_delivered: bool, mail: array{enabled: bool, from: string|null}, notification: array{enabled: bool, channels: list<string>}, dashboards: array<string, mixed>, schedules: array<string, mixed>}
  */
 final class ReportingServices
 {
@@ -228,7 +228,7 @@ final class ReportingServices
     }
 
     /**
-     * @param array{enabled: bool, from: string}           $mail
+     * @param array{enabled: bool, from: string|null}      $mail
      * @param array{enabled: bool, channels: list<string>} $notification
      */
     private static function deliveries(ContainerBuilder $container, array $mail, array $notification): void

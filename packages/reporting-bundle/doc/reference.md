@@ -56,5 +56,6 @@
 | `Phil\ReportingBundle\Infrastructure\Console\ExportReportCommand` | `final readonly class` | `phil:reporting:export` |
 | `Phil\ReportingBundle\Infrastructure\EasyAdmin\ReportingAdmin` | `final class` | The EasyAdmin template and menu link |
 | `Phil\ReportingBundle\Infrastructure\DependencyInjection\ReportingServices` | `final class` | The services and the tags `phil_reporting.*` |
+| `Phil\ReportingBundle\Infrastructure\DependencyInjection\GlobalSenderPass` | `final readonly class` | A sender required for `mail`: `mail.from` or the Mailer's global `From` header |
 | `Phil\ReportingBundle\Infrastructure\DependencyInjection\KeyedServicesPass` | `final class` | The keys of the tagged services |
 | `Phil\ReportingBundle\Infrastructure\DependencyInjection\TrainingReportsPass` | `final class` | The training reports left out without a `TrainingSource` |

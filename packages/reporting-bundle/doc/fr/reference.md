@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fdb40274ab7e95ca709b96f2d4224f2da2577b1a3b44a22a888b6063c2e8232b -->
+<!-- phil-dev source-sha256=67a863b3efa697c3bdbf9fca66ba16a683ee2417d4c777104d711e731be32efc -->
 # Référence
 
 | Classe | Nature | Rôle |
@@ -57,5 +57,6 @@
 | `Phil\ReportingBundle\Infrastructure\Console\ExportReportCommand` | `final readonly class` | `phil:reporting:export` |
 | `Phil\ReportingBundle\Infrastructure\EasyAdmin\ReportingAdmin` | `final class` | Le gabarit EasyAdmin et le lien du menu |
 | `Phil\ReportingBundle\Infrastructure\DependencyInjection\ReportingServices` | `final class` | Les services et les étiquettes `phil_reporting.*` |
+| `Phil\ReportingBundle\Infrastructure\DependencyInjection\GlobalSenderPass` | `final readonly class` | Un expéditeur requis pour `mail` : `mail.from` ou l'en-tête `From` global du Mailer |
 | `Phil\ReportingBundle\Infrastructure\DependencyInjection\KeyedServicesPass` | `final class` | Les clés des services étiquetés |
 | `Phil\ReportingBundle\Infrastructure\DependencyInjection\TrainingReportsPass` | `final class` | Les rapports de formation écartés sans `TrainingSource` |

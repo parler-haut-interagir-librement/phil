@@ -6,6 +6,16 @@ All notable changes to `phil/contact-form-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.4-alpha.
+
+### Changed
+
+- `sender` is optional: without it, a message takes the Mailer's global `From` header, `framework.mailer.headers.From`,
+  so that the site names its sender once. `GlobalSenderPass` fails the build when there is neither.
+  `ContactMailer` takes a `?string` sender.
+
 ## 0.1.3-alpha - 2026-11-25
 
 ### Security

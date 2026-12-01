@@ -4,6 +4,16 @@ All notable changes to `phil/reporting-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.2-alpha.
+
+### Changed
+
+- `mail.from` is optional: without it, a mailed report takes the Mailer's global `From` header,
+  `framework.mailer.headers.From`, so that the site names its sender once. `GlobalSenderPass` fails the build when the
+  `mail` delivery is enabled with neither; an empty `mail.from` is refused. `MailDelivery` takes a `?string` sender.
+
 ## 0.2.1-alpha - 2026-11-25
 
 ### Added

@@ -4,6 +4,16 @@ All notable changes to `phil/privacy-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.2-alpha.
+
+### Changed
+
+- `guest_requests.from` is optional: without it, the link of a request without an account takes the Mailer's global
+  `From` header, `framework.mailer.headers.From`, so that the site names its sender once. `GlobalSenderPass` fails the
+  build when the mailer sender has neither. `MailerGuestLinkSender` takes a `?string` sender.
+
 ## 0.4.1-alpha - 2026-11-29
 
 An export past its expiry no longer opens while it waits for the sweep.

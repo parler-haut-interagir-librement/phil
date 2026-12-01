@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bc5d837d651b154c7cb3c5789988f3ec93577a425ecf0bddc19c9f9063681642 -->
+<!-- phil-dev source-sha256=30c0f030cee696005acaf628402c67e14cb0a91493899ff16b7b209aeb051d78 -->
 # Demandes sans compte
 
 Une personne qui n'a pas de compte — abonnée à une infolettre, quelqu'un qui a écrit par un formulaire, l'acheteuse d'un
@@ -10,7 +10,7 @@ phil_privacy:
     public_origin: '%env(APP_PUBLIC_ORIGIN)%'   # https://example.org
     guest_requests:
         enabled: true
-        from: 'Privacy <privacy@example.org>'
+        from: 'Privacy <privacy@example.org>'   # null by default: the Mailer's global From header
 ```
 
 C'est inactif tant que `enabled` ne vaut pas `true`. Une fois activé, rien n'y est facultatif : la construction échoue
@@ -79,14 +79,26 @@ final readonly class Subscribers implements GuestSubjects
 ## Le lien
 
 `MailerGuestLinkSender` rend `@PhilPrivacy/guest/email.txt.twig` — son bloc `subject` est l'objet — et l'envoie depuis
-`guest_requests.from`. Une autre façon d'envoyer est un `GuestLinkSender` nommé sous `guest_requests.sender` ; il garde
+`guest_requests.from`, sinon depuis l'en-tête que le Mailer ajoute à chaque courriel sans `From`, qui nomme une seule
+fois l'expéditeur de tout le site :
+
+```yaml
+# config/packages/mailer.yaml
+framework:
+    mailer:
+        headers:
+            From: 'Example <privacy@example.org>'
+```
+
+L'en-tête global s'applique que l'application nomme un seul `dsn` ou plusieurs `transports` ; sans l'un ni l'autre, le
+conteneur ne se construit pas. Une autre façon d'envoyer est un `GuestLinkSender` nommé sous `guest_requests.sender` ; il garde
 le secret hors de tout journal et de toute file.
 
 | Clé | Par défaut | Effet |
 |---|---|---|
 | `enabled` | `false` | Active les demandes. Tant qu'elles sont inactives, leurs pages répondent `404`. |
 | `link_lifetime` | `PT1H` | Combien de temps un lien fonctionne. |
-| `from` | `null` | L'expéditeur des liens ; exigé par l'expéditeur par courriel. |
+| `from` | `null` | L'expéditeur des liens ; `null`, l'en-tête `From` global du Mailer. |
 | `sender` | `null` | Identifiant de service d'un `GuestLinkSender`. |
 | `subjects` | `null` | Identifiant de service d'un `GuestSubjects`. |
 | `store` | `null` | Identifiant de service d'un `GuestRequestStore` ; `null`, la table du bundle. |

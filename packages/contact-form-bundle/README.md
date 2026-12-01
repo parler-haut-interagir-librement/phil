@@ -47,9 +47,14 @@ composer require phil/contact-form-bundle
 ```
 
 ```yaml
+# config/packages/mailer.yaml: the sender of the whole site, once
+framework:
+    mailer:
+        headers:
+            From: 'Example <contact@example.com>'
+
 # config/packages/phil_contact_form.yaml
 phil_contact_form:
-    sender: contact@example.com
     recipients: [info@example.com]
 
 # config/routes/phil_contact_form.yaml

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9beb9407fc8f48a1697a552f3ff1264a99429f665bc033fea6deac468c5fe69a -->
+<!-- phil-dev source-sha256=95f0e042b44943eeb18a18d252ca6bfd928dce7690bbc6c020dcc2afaddfa09c -->
 # Tests
 
 ## Les tests du bundle
@@ -16,7 +16,9 @@ des services étiquetés.
 
 La suite `tests/Functional` démarre un noyau avec TwigComponent, LiveComponent, Messenger sur son transport synchrone
 et Mailer sur son transport nul. Elle produit le rendu d'un tableau de bord, d'un tableau de bord en direct, d'une
-mesure et d'un graphique, et exécute un rapport planifié jusqu'à son courriel.
+mesure et d'un graphique, et exécute un rapport planifié jusqu'à son courriel. `GlobalSenderTest` l'envoie sans `mail.from`, depuis l'en-tête
+`From` global du Mailer, par un seul DSN et par des transports nommés, et constate que le noyau refuse de démarrer sans
+l'un ni l'autre.
 
 À partir de la racine du monodépôt :
 

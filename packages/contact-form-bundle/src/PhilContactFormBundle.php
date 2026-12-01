@@ -8,6 +8,7 @@ use LogicException;
 use Override;
 use Phil\ContactFormBundle\Application\ConfiguredRecipients;
 use Phil\ContactFormBundle\Application\Recipients;
+use Phil\ContactFormBundle\Infrastructure\DependencyInjection\GlobalSenderPass;
 use Phil\ContactFormBundle\Infrastructure\Form\ContactFormType;
 use Phil\ContactFormBundle\Infrastructure\Http\ContactFormController;
 use Phil\ContactFormBundle\Infrastructure\Mailer\ContactMailer;
@@ -31,6 +32,12 @@ final class PhilContactFormBundle extends AbstractBundle
     protected string $extensionAlias = 'phil_contact_form';
 
     #[Override]
+    public function build(ContainerBuilder $container): void
+    {
+        $container->addCompilerPass(new GlobalSenderPass());
+    }
+
+    #[Override]
     public function configure(DefinitionConfigurator $definition): void
     {
         $email = static fn (mixed $address): bool => !\is_string($address) || false === filter_var($address, \FILTER_VALIDATE_EMAIL);
@@ -38,9 +45,9 @@ final class PhilContactFormBundle extends AbstractBundle
         $definition->rootNode()
             ->children()
                 ->scalarNode('sender')
-                    ->info('The address messages are sent from, one of the site\'s own domain: "contact@example.com".')
-                    ->isRequired()
-                    ->validate()->ifTrue($email)->thenInvalid('The sender is an email address: %s.')->end()
+                    ->info('The address messages are sent from, one of the site\'s own domain: "contact@example.com"; null, the Mailer\'s global "From" header.')
+                    ->defaultNull()
+                    ->validate()->ifTrue(static fn (mixed $address): bool => null !== $address && $email($address))->thenInvalid('The sender is an email address: %s.')->end()
                 ->end()
                 ->arrayNode('recipients')
                     ->info('The addresses messages are sent to.')

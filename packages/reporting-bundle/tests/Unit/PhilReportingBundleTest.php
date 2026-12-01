@@ -29,6 +29,7 @@ use Phil\ReportingBundle\Application\View\MetricReading;
 use Phil\ReportingBundle\Infrastructure\Console\ExportReportCommand;
 use Phil\ReportingBundle\Infrastructure\Delivery\MailDelivery;
 use Phil\ReportingBundle\Infrastructure\Delivery\NotificationDelivery;
+use Phil\ReportingBundle\Infrastructure\DependencyInjection\GlobalSenderPass;
 use Phil\ReportingBundle\Infrastructure\DependencyInjection\KeyedServicesPass;
 use Phil\ReportingBundle\Infrastructure\DependencyInjection\ReportingServices;
 use Phil\ReportingBundle\Infrastructure\DependencyInjection\TrainingReportsPass;
@@ -242,7 +243,7 @@ final class PhilReportingBundleTest extends TestCase
             'The value 10000001 is too big' => ['max_rows' => 10_000_001],
             'The value "redis" is not allowed' => ['store' => 'redis'],
             'cannot contain an empty value' => ['directory' => ''],
-            'The "mail" delivery needs its "from" address.' => ['mail' => ['enabled' => true]],
+            'The sender of the "mail" delivery is an address; leave it out for the Mailer\'s global "From" header.' => ['mail' => ['from' => '']],
             'A widget names either a "metric" or a "series" source.' => ['dashboards' => ['d' => ['title' => 'D', 'widgets' => [['metric' => 'a', 'series' => 'b']]]]],
             'A widget names either a "metric" or a "series" source. ' => ['dashboards' => ['d' => ['title' => 'D', 'widgets' => [['title' => 'nothing']]]]],
             "A dashboard's period is among the periods it offers." => ['dashboards' => ['d' => ['title' => 'D', 'period' => 'today', 'periods' => ['this_month']]]],
@@ -266,6 +267,7 @@ final class PhilReportingBundleTest extends TestCase
         }
 
         self::assertTrue($this->load(['mail' => ['enabled' => false]])->hasDefinition(Periods::class));
+        self::assertNull($this->load(['mail' => ['enabled' => true]])->getDefinition(MailDelivery::class)->getArgument(2));
         self::assertSame([100, 100], \array_slice($this->load(['chart' => ['width' => 100, 'height' => 100]])->getDefinition(ChartDrawing::class)->getArguments(), 0, 2));
         self::assertSame([4000, 4000], \array_slice($this->load(['chart' => ['width' => 4000, 'height' => 4000]])->getDefinition(ChartDrawing::class)->getArguments(), 0, 2));
         self::assertSame(1, $this->load(['png' => ['scale' => 1]])->getDefinition(ChartDrawing::class)->getArgument(3));
@@ -355,6 +357,7 @@ final class PhilReportingBundleTest extends TestCase
         new PhilReportingBundle()->build($container);
         self::assertCount(1, array_filter($container->getCompilerPassConfig()->getBeforeOptimizationPasses(), static fn (object $pass): bool => $pass instanceof KeyedServicesPass));
         self::assertCount(1, array_filter($container->getCompilerPassConfig()->getBeforeOptimizationPasses(), static fn (object $pass): bool => $pass instanceof TrainingReportsPass));
+        self::assertCount(1, array_filter($container->getCompilerPassConfig()->getBeforeOptimizationPasses(), static fn (object $pass): bool => $pass instanceof GlobalSenderPass));
 
         $this->extension()->load([['store' => 'memory']], $container);
         $container->register('clock', MockClock::class)->setArguments(['2026-11-08 10:00:00 UTC']);

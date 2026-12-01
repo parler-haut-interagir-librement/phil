@@ -14,7 +14,8 @@ the configuration, the services and the keys of the tagged services.
 
 The suite `tests/Functional` boots a kernel with TwigComponent, LiveComponent, Messenger on its synchronous transport
 and Mailer on its null transport, renders a dashboard, a live dashboard, a metric and a chart, and runs a scheduled
-report to its e-mail.
+report to its e-mail. `GlobalSenderTest` mails it without `mail.from`, from the Mailer's global `From` header, through
+one DSN and through named transports, and sees the kernel refuse to boot with neither.
 
 From the monorepo root:
 
