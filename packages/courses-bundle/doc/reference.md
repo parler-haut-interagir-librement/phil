@@ -122,7 +122,7 @@
 | `Infrastructure\Certificates\CertificatesCourseCompletions` | The adapter of the `CourseCompletions` port of phil/certificates-bundle, for the courses and, after `path:`, the learning paths |
 | `Infrastructure\Doctrine\DbalLearningPathRepository`, `DbalEquivalenceRepository` | The learning paths and the groups of equivalent courses through DBAL |
 | `Infrastructure\Doctrine\DbalCatalogueRepository` | The catalogues and their entries through DBAL, the courses offered read in one query |
-| `Infrastructure\Http\CatalogueController` | The pages of the catalogues and the enrollment from a catalogue |
+| `Infrastructure\Http\CatalogueController`, `CatalogueQueryString` | The pages of the catalogues and the enrollment from a catalogue, and the query string of a catalogue page |
 | `Infrastructure\Organizations\OrganizationsLearnerUnits` | The units whose catalogues reach a learner, from the tree of units of phil/organizations-bundle |
 | `Infrastructure\Organizations\OrganizationsTrainingUnits` | The unit the training of a learner counts in, from the tree of units of phil/organizations-bundle |
 | `Infrastructure\Reporting\CoursesTrainingSource` | The completions of the transcripts as the `TrainingSource` of phil/reporting-bundle: their hours from their credits, their costs and units from the ports |

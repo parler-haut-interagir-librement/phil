@@ -8,8 +8,6 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.3-alpha.
 
-Development only.
-
 ### Changed
 
 - The development requirements ask for the latest minor of each dependency (`twig/twig` 3.31,
@@ -19,6 +17,15 @@ Development only.
 - The development requirements take `easycorp/easyadmin-bundle` 5.10.4 or later, the release that fixes
   GHSA-f7rw-7wx5-3c54: a link to a route, like the menu links of this bundle, passed its `routeParams` to the controller
   of that route as arguments.
+- Requires `symfony/serializer`, `symfony/property-access` and `symfony/property-info` 8.2: the pages read their query
+  string with `#[MapQueryString]`, and need the Serializer of FrameworkBundle, on whenever `symfony/serializer` is
+  installed.
+
+### Fixed
+
+- The list of the quarantine read `?page=` into `PageQuery` with `#[MapQueryString]` and `skip_invalid_attributes`: a
+  value that is not a whole number (`?page=abc`, `?page[]=2`) shows the first page instead of answering 400, a page
+  below 1 the first, and a page above 100 000 the 100 000th, so that the offset of the query stays bounded.
 
 ### Security
 

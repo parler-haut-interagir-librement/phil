@@ -9,6 +9,12 @@ return [
     'paths' => ['src', 'tests'],
     'infection' => [
         'mutators' => [
+            // The page is brought back to the first by `max(1, …)`: a default of 0 or of 1 reads the same page.
+            'DecrementInteger' => [
+                'ignoreSourceCodeByRegex' => [
+                    '.*public function __construct\\(int \\$page = 1\\).*',
+                ],
+            ],
             // The driver gives the number of rows deleted or changed as an integer, or as a numeric string that the cast
             // turns into the same integer: the cast only serves the strict comparison or the sum.
             'CastInt' => [

@@ -15,8 +15,10 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 use Twig\Environment;
 
 /**
@@ -57,11 +59,11 @@ final readonly class MediaAdminController
     ) {
     }
 
-    public function index(Request $request): Response
+    public function index(Request $request, #[MapQueryString(serializationContext: [AbstractNormalizer::SKIP_INVALID_ATTRIBUTES => true])] PageQuery $query): Response
     {
         $collection = $this->collection($this->listedCollection($request));
         $this->access->assertGranted($collection);
-        $page = max(1, $request->query->getInt('page'));
+        $page = $query->page;
         $view = $request->query->getString('view');
         $done = $request->query->getString('done');
         $media = $this->media->inCollection($collection, $this->pageSize + 1, ($page - 1) * $this->pageSize);

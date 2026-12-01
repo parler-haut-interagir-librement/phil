@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cc24bfa771ede9ad7ac23aef401e65b324155d4eac9a17c07f886dc2dca2f547 -->
+<!-- phil-dev source-sha256=e5f9c8ebfb36fec4a653719a4838f794dab1843493fb4eb990ea93a6c2538e68 -->
 # Référence
 
 ## Types
@@ -23,6 +23,7 @@
 | `Phil\UploadScanBundle\Application\Exception\UnknownRescanTarget` | `final class` | Un message qui ne nomme aucune cible |
 | `Phil\UploadScanBundle\Infrastructure\Quarantine\FilesystemQuarantine` | `final readonly class` | La quarantaine dans un répertoire local, et son inventaire |
 | `Phil\UploadScanBundle\Infrastructure\Admin\QuarantineAdminController` | contrôleur | La page de la quarantaine : `LIST_ROUTE`, `DELETE_ROUTE`, `CSRF_TOKEN_ID` |
+| `Phil\UploadScanBundle\Infrastructure\Admin\PageQuery` | `final readonly class` | La page d'une liste, lue dans la chaîne de requête par `#[MapQueryString]` dans ses bornes |
 | `Phil\UploadScanBundle\Infrastructure\EasyAdmin\QuarantineAdmin` | `final class` | Le lien d'un menu EasyAdmin vers la page de la quarantaine |
 | `Phil\UploadScanBundle\Infrastructure\DependencyInjection\CsrfProtectionPass` | passe du compilateur | Arrête la construction, en nommant `framework.csrf_protection` et `admin.enabled`, quand la page est enregistrée sans le gestionnaire de jetons CSRF de Symfony |
 | `Phil\UploadScanBundle\Infrastructure\DependencyInjection\QuarantineInventoryPass` | passe du compilateur | `QuarantineInventory` donné à la quarantaine quand elle peut être listée ; la page et la purge retirées sans inventaire |

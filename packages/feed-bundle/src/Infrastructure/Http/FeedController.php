@@ -10,16 +10,18 @@ use Phil\FeedBundle\Application\FeedLinkBuilder;
 use Phil\FeedBundle\Application\Feeds;
 use Phil\FeedBundle\Application\FeedWriters;
 use Phil\FeedBundle\Domain\FeedFormat;
-use Phil\FeedBundle\Domain\ValueObject\FeedQuery;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 
 /**
  * A feed in one format: `/feeds/{name}.{format}`, and `?page=2` for an older page of a paged feed.
  *
- * - An unknown feed, a format the application does not serve, a page that is not 2 to 1000 written plainly, and a page
- *   past the last are a `404`.
+ * - `?page=` is read by `PageQuery`: a value that is not a whole number is the first page, and a number out of 1 to
+ *   1000 the nearest of the two.
+ * - An unknown feed, a format the application does not serve, and a page past the last are a `404`.
  * - The answer has the media type of its format in UTF-8, `X-Content-Type-Options: nosniff`, an `ETag` from the format
  *   and the fingerprint of the feed, and the latest change of its entries as `Last-Modified`; a request that already
  *   holds it gets a `304`, before the feed is written.
@@ -28,8 +30,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final readonly class FeedController
 {
-    private const string PAGE = '/^[1-9][0-9]{0,3}$/D';
-
     public function __construct(
         private Feeds $feeds,
         private FeedWriters $writers,
@@ -39,7 +39,7 @@ final readonly class FeedController
     ) {
     }
 
-    public function __invoke(Request $request, string $name, string $format): Response
+    public function __invoke(Request $request, string $name, string $format, #[MapQueryString(serializationContext: [AbstractNormalizer::SKIP_INVALID_ATTRIBUTES => true])] PageQuery $query): Response
     {
         $feedFormat = FeedFormat::tryFrom($format);
         $writer = null === $feedFormat ? null : $this->writers->for($feedFormat);
@@ -48,7 +48,7 @@ final readonly class FeedController
             throw new NotFoundHttpException(\sprintf('The feeds are not served as "%s".', mb_substr($format, 0, 16)));
         }
 
-        $page = $this->page($request);
+        $page = $query->page;
 
         try {
             $feed = $this->feeds->feed($name, $page);
@@ -82,20 +82,5 @@ final readonly class FeedController
         }
 
         return $response->setContent($writer->write($feed, $this->links->links($name, $feedFormat, $feed)));
-    }
-
-    private function page(Request $request): int
-    {
-        if (!$request->query->has('page')) {
-            return 1;
-        }
-
-        $page = $request->query->all()['page'];
-
-        if (!\is_string($page) || 1 !== preg_match(self::PAGE, $page) || (int) $page < 2 || (int) $page > FeedQuery::MAX_PAGE) {
-            throw new NotFoundHttpException('A page of a feed is a number from 2 to 1000.');
-        }
-
-        return (int) $page;
     }
 }

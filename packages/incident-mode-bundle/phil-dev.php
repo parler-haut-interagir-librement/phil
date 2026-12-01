@@ -15,6 +15,12 @@ return [
     ],
     'infection' => [
         'mutators' => [
+            // The page is brought back to the first by `max(1, …)`: a default of 0 or of 1 reads the same page.
+            'DecrementInteger' => [
+                'ignoreSourceCodeByRegex' => [
+                    '.*public function __construct\\(int \\$page = 1\\).*',
+                ],
+            ],
             // Two incidents that suspend the same restriction and end at the same instant: whichever is kept, the
             // restriction ends at that instant.
             'GreaterThan' => [

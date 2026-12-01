@@ -13,6 +13,9 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
  * of a target and the analytics recorder only when they are configured, and refuses the configuration when their
  * packages are missing. The functions of the container configurator are not seen as declared by
  * `symfony/dependency-injection` although that package defines them.
+ *
+ * `symfony/property-access` and `symfony/property-info` are never named by the code: the Serializer's `ObjectNormalizer`
+ * needs them to read the query strings `#[MapQueryString]` maps.
  */
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
@@ -31,4 +34,5 @@ return new Configuration()
     ->ignoreUnknownFunctions([
         'Symfony\Component\DependencyInjection\Loader\Configurator\service',
         'Symfony\Component\DependencyInjection\Loader\Configurator\tagged_iterator',
-    ]);
+    ])
+    ->ignoreErrorsOnPackages(['symfony/property-access', 'symfony/property-info'], [ErrorType::UNUSED_DEPENDENCY]);

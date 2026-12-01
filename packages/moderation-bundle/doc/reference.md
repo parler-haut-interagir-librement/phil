@@ -31,6 +31,7 @@ Every class and service of the bundle, with its role.
 | `Infrastructure\Doctrine\*` | The DBAL stores, `ModerationTables`, `ModerationSchemaListener`, `Rows` |
 | `Infrastructure\Security\TokenCurrentMember`, `TokenCurrentModerator` | The member and moderator of the security token |
 | `Infrastructure\Http\AdminController`, `ReportController`, `JournalController`, `StatementController` | The pages |
+| `Infrastructure\Http\PageQuery` | The page of a list, read from the query string by `#[MapQueryString]` within its bounds |
 | `Infrastructure\EasyAdmin\ModerationAdmin` | The menu items and routes inside EasyAdmin |
 | `Infrastructure\IncidentMode\IncidentProposal` | The incident mode of `phil/incident-mode-bundle` in the queue: `isOffered()` to the role of its administration, `isProposed()` when reports surge and no incident is in force; `ROUTE` |
 | `Infrastructure\Notifications\StatementNotifier`, `StatementSubjects` | The notification of a statement, and what its subject stands for, with `phil/notifications-bundle` |

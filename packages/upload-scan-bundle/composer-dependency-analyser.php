@@ -14,6 +14,9 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
  * and the quarantine's administration — Twig, Symfony's routing, HTTP kernel, security and CSRF components, EasyAdmin
  * and the translation contracts —, wired only when Twig and the CSRF component are installed; and the purge of the
  * quarantine, `symfony/console`, wired only when the Console component is installed.
+ *
+ * `symfony/property-access` and `symfony/property-info` are never named by the code: the Serializer's `ObjectNormalizer`
+ * needs them to read the query strings `#[MapQueryString]` maps.
  */
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
@@ -23,4 +26,5 @@ return new Configuration()
         'Symfony\Component\DependencyInjection\Loader\Configurator\inline_service',
         'Symfony\Component\DependencyInjection\Loader\Configurator\service',
         'Symfony\Component\DependencyInjection\Loader\Configurator\tagged_iterator',
-    ]);
+    ])
+    ->ignoreErrorsOnPackages(['symfony/property-access', 'symfony/property-info'], [ErrorType::UNUSED_DEPENDENCY]);

@@ -13,6 +13,9 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
  * its dashboards, Twig, Routing, CSRF and the Twig components for the pages and the canned replies, Symfony Security
  * for the agents named by role, phil/notifications-bundle for the notifications and phil/privacy-bundle for the export
  * and the erasure.
+ *
+ * `symfony/property-access` and `symfony/property-info` are never named by the code: the Serializer's `ObjectNormalizer`
+ * needs them to read the query strings `#[MapQueryString]` maps.
  */
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
@@ -26,4 +29,5 @@ return new Configuration()
         'symfony/security-core',
         'symfony/security-csrf',
         'twig/twig',
-    ], [ErrorType::DEV_DEPENDENCY_IN_PROD]);
+    ], [ErrorType::DEV_DEPENDENCY_IN_PROD])
+    ->ignoreErrorsOnPackages(['symfony/property-access', 'symfony/property-info'], [ErrorType::UNUSED_DEPENDENCY]);

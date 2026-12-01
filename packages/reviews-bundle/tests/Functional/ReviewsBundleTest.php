@@ -273,6 +273,22 @@ final class ReviewsBundleTest extends WebTestCase
 
         $this->client->request('GET', '/reviews/game/catan?page=9&order=nonsense');
         self::assertSelectorTextContains('.phil-reviews__pages', 'Page 2 of 2');
+
+        foreach (['abc', '-3', '', '[]=2'] as $page) {
+            $this->client->request('GET', '/reviews/game/catan?order=lowest&page'.('[' === ($page[0] ?? '') ? $page : '='.$page));
+            self::assertResponseIsSuccessful('not a page, the first: '.$page);
+            self::assertSelectorTextContains('.phil-reviews__pages', 'Page 1 of 2');
+            self::assertStringStartsWith('cy', trim($this->client->getCrawler()->filter('.phil-reviews__review')->first()->filter('.phil-reviews__byline')->text()));
+        }
+
+        foreach (['99999', '99999999999999999999'] as $page) {
+            $this->client->request('GET', '/reviews/game/catan?page='.$page);
+            self::assertResponseIsSuccessful('a page past the last, the last: '.$page);
+            self::assertSelectorTextContains('.phil-reviews__pages', 'Page 2 of 2');
+        }
+
+        $this->client->request('GET', '/reviews/game/catan?order[]=lowest');
+        self::assertResponseIsSuccessful('an order that is not one, the most helpful first');
     }
 
     /**

@@ -14,7 +14,9 @@ use Phil\Slug\Slug;
 use SensitiveParameter;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 use Twig\Environment;
 
 /**
@@ -36,19 +38,18 @@ final readonly class ArchiveController
     ) {
     }
 
-    public function index(Request $request): Response
+    public function index(Request $request, #[MapQueryString(serializationContext: [AbstractNormalizer::SKIP_INVALID_ATTRIBUTES => true])] PageQuery $query): Response
     {
         $site = $this->site->site()->key;
         $list = $request->query->getString('list');
         $tag = $request->query->getString('tag');
-        $number = $request->query->getString('page', '1');
 
-        if (('' !== $list && 1 !== preg_match('/^[a-z0-9][a-z0-9_-]{0,63}$/D', $list)) || 1 !== preg_match('/^[1-9]\d{0,3}$/D', $number)) {
+        if ('' !== $list && 1 !== preg_match('/^[a-z0-9][a-z0-9_-]{0,63}$/D', $list)) {
             throw new NotFoundHttpException();
         }
 
         try {
-            $filter = new ArchiveFilter($site, '' === $list ? null : $list, '' === $tag ? null : Tag::of($tag), (int) $number, $this->pageSize);
+            $filter = new ArchiveFilter($site, '' === $list ? null : $list, '' === $tag ? null : Tag::of($tag), $query->page, $this->pageSize);
         } catch (InvalidArchiveValue) {
             throw new NotFoundHttpException();
         }

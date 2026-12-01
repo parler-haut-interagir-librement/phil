@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=22a95c1af0d21a9950efa1e808ab371a250d9fbb367b10306c2ffcf2905180df -->
+<!-- phil-dev source-sha256=480ef0ceca4ae393f64f89894552c5c2f83adb7793f7f29f5d908b55399be2f3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,20 @@
 Tous les changements notables de `phil/newsletter-archive` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Modifié
+
+- Exige `symfony/serializer`, `symfony/property-access` et `symfony/property-info` 8.2 : les pages lisent leur chaîne
+  de requête avec `#[MapQueryString]` et ont besoin du Serializer de FrameworkBundle, actif dès que
+  `symfony/serializer` est installé.
+- L'archive lit `?page=` dans `PageQuery` avec `#[MapQueryString]` et `skip_invalid_attributes` : une valeur qui n'est
+  pas un nombre entier (`?page=abc`, `?page=0`, `?page=-3`) montre la première page, dont l'adresse canonique est celle
+  de l'archive, au lieu de répondre 404 ; une page au-dessus de 1 000 se lit comme la 1 000e, et une page après la
+  dernière répond toujours 404.
 
 ## 0.1.0-alpha - 2026-11-24
 

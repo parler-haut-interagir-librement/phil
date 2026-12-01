@@ -49,6 +49,7 @@
 | `Infrastructure\Twig\KitComponents` | The names of the recipes of the kit |
 | `Infrastructure\Http\RequesterController` | The requesters' pages |
 | `Infrastructure\Http\AgentController` | The agents' desk, also grafted on EasyAdmin |
+| `Infrastructure\Http\PageQuery` | The page of a list, read from the query string by `#[MapQueryString]` within its bounds |
 | `Infrastructure\Http\HelpdeskRequest` | The stateless CSRF check of the forms |
 | `Infrastructure\EasyAdmin\HelpdeskAdmin` | The link of a dashboard's menu, and the routes and layout inside a back office |
 | `Infrastructure\Notifications\NotifyAssignee` | Notifies an agent of a request assigned to them |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=54733e2a2f05207a76ae998414f1368a6e4db89f3735dac009f1675ab97d930a -->
+<!-- phil-dev source-sha256=675fd8578dadd05585acebadc895c6b2b170f8185df870e23a8bd8b6b0670487 -->
 # Pages
 
 `config/routes.php` déclare les pages sous le préfixe que l'application choisit :
@@ -15,7 +15,8 @@ Un type non déclaré, un identifiant mal formé ou un avis inconnu reçoit la r
 `Cache-Control: no-store, private` : elle contient les formulaires et les votes du membre.
 
 La page accepte les paramètres de requête `order` — `helpful` (la valeur par défaut), `newest`, `highest` ou
-`lowest` — et `page`.
+`lowest` — et `page`, lus par `#[MapQueryString]` : une valeur du mauvais type se lit comme la valeur par défaut, une
+page sous 1 comme la première, et une page au-delà de la dernière comme la dernière.
 
 ## Des formulaires simples
 

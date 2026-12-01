@@ -78,10 +78,22 @@ final class FeedBundleTest extends WebTestCase
     {
         $client = self::createClient(server: self::SERVER);
 
-        foreach (['/feeds/nope.atom', '/feeds/news.xml', '/feeds/News.atom', '/feeds/news.atom?page=3', '/feeds/news.atom?page=1', '/feeds/news.atom?page=02', '/feeds/news.atom?page=1001', '/feeds/news.atom?page=x', '/feeds/news.atom?page[]=2', '/feeds/quiet.atom?page=2'] as $path) {
+        foreach (['/feeds/nope.atom', '/feeds/news.xml', '/feeds/News.atom', '/feeds/news.atom?page=3', '/feeds/news.atom?page=1001', '/feeds/news.atom?page=99999', '/feeds/quiet.atom?page=2'] as $path) {
             $client->request('GET', $path);
             self::assertResponseStatusCodeSame(404, $path);
         }
+
+        $client->request('GET', '/feeds/news.atom');
+        $first = (string) $client->getResponse()->getContent();
+
+        foreach (['1', 'x', 'abc', '-3', '0', '', '[]=2'] as $page) {
+            $client->request('GET', '/feeds/news.atom?page'.('[' === ($page[0] ?? '') ? $page : '='.$page));
+            self::assertResponseIsSuccessful('not a page, the first: '.$page);
+            self::assertSame($first, $client->getResponse()->getContent());
+        }
+
+        $client->request('GET', '/feeds/news.atom?page=02');
+        self::assertResponseIsSuccessful('a page written with a zero first is that page');
 
         $client->request('POST', '/feeds/news.atom');
         self::assertResponseStatusCodeSame(405);

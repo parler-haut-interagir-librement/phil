@@ -13,7 +13,9 @@
 A type not declared, a malformed identifier or an unknown review is answered `404`. Every page is answered with
 `Cache-Control: no-store, private`: it holds the member's own forms and votes.
 
-The page takes the query parameters `order` — `helpful` (the default), `newest`, `highest` or `lowest` — and `page`.
+The page takes the query parameters `order` — `helpful` (the default), `newest`, `highest` or `lowest` — and `page`,
+read by `#[MapQueryString]`: a value of the wrong type reads as the default, a page below 1 as the first, and a page
+past the last as the last.
 
 ## Plain forms
 

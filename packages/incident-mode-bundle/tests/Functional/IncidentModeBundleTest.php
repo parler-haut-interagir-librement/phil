@@ -216,8 +216,17 @@ final class IncidentModeBundleTest extends WebTestCase
         self::assertCount(0, $crawler->filter('a[rel=next]'));
         self::assertSame('In force or awaiting its lifting', $crawler->filter('tbody tr td')->eq(3)->text());
 
-        $crawler = $this->client->request('GET', '/admin/incidents/?page=0', server: self::ADMIN);
-        self::assertCount(2, $crawler->filter('tbody tr'));
+        foreach (['0', 'abc', '-3', '', '[]=2'] as $page) {
+            $crawler = $this->client->request('GET', '/admin/incidents/?page'.('[' === ($page[0] ?? '') ? $page : '='.$page), server: self::ADMIN);
+            self::assertResponseIsSuccessful('not a page, the first: '.$page);
+            self::assertSame(['Read only', 'Suspend invitations'], $crawler->filter('tbody tr td:first-child')->each(static fn (Crawler $node): string => $node->text()));
+        }
+
+        foreach (['99999', '99999999999999999999'] as $page) {
+            $crawler = $this->client->request('GET', '/admin/incidents/?page='.$page, server: self::ADMIN);
+            self::assertResponseIsSuccessful('a page past the last lists nothing: '.$page);
+            self::assertCount(0, $crawler->filter('tbody tr td:first-child'));
+        }
     }
 
     public function testAControllerIsRefusedWhileWhatItDoesIsSuspended(): void

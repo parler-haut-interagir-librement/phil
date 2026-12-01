@@ -12,9 +12,9 @@ use Phil\CoursesBundle\Domain\Model\CatalogueEntry;
 
 /**
  * What a learner asks of a catalogue: words its titles and descriptions hold, a tag, free or sold courses, an order and
- * a page; with the learner's language, a course of a group of equivalent courses is listed once, in that language. A
- * value that is not one of these reads as its default, so that an address typed by hand lists the catalogue all the
- * same.
+ * a page; with the learner's language, a course of a group of equivalent courses is listed once, in that language.
+ * Words beyond their bound are cut, a tag or a language that is not one reads as none, and a page out of 1 to
+ * `MAX_PAGE` as the nearest of the two.
  */
 final readonly class CatalogueQuery
 {
@@ -51,26 +51,6 @@ final readonly class CatalogueQuery
     }
 
     /**
-     * Reads the query string of a catalogue page: `q`, `tag`, `price` (`free` or `paid`), `sort` (`title`, `newest` or
-     * `price`) and `page`. What is missing or not one of these values reads as the default.
-     *
-     * @param array<array-key, mixed> $query
-     */
-    public static function fromQuery(array $query, ?string $language = null): self
-    {
-        $page = $query['page'] ?? null;
-
-        return self::of(
-            self::string($query['q'] ?? null),
-            self::string($query['tag'] ?? null),
-            PriceFilter::tryFrom(self::string($query['price'] ?? null) ?? '') ?? PriceFilter::Any,
-            CatalogueSort::tryFrom(self::string($query['sort'] ?? null) ?? '') ?? CatalogueSort::Placed,
-            $language,
-            \is_string($page) && 1 === preg_match('/^[1-9]\d{0,3}$/D', $page) ? (int) $page : 1,
-        );
-    }
-
-    /**
      * The same query on another page.
      */
     public function onPage(int $page): self
@@ -92,11 +72,6 @@ final readonly class CatalogueQuery
             'sort' => CatalogueSort::Placed === $this->sort ? null : $this->sort->value,
             'page' => 1 === $this->page ? null : (string) $this->page,
         ], static fn (?string $value): bool => null !== $value);
-    }
-
-    private static function string(mixed $value): ?string
-    {
-        return \is_string($value) ? $value : null;
     }
 
     private static function text(?string $text): ?string

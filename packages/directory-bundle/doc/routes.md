@@ -25,8 +25,8 @@ noarchive`. The locale is the request's. A page nobody may see
 answers 403, an unknown listing 404, a refused form 422.
 
 The list of a genre shows `page_size` listings a page, by slug, with links to the previous and the next page
-(`rel="prev"`, `rel="next"`); `?page=` takes a number from 1 to 999999999, and a page past the last, or anything else,
-answers 404.
+(`rel="prev"`, `rel="next"`); `?page=` takes a number from 1 to 999999999: anything that is not a whole number reads as
+the first page, a number out of these bounds as the nearest bound, and a page past the last answers 404.
 
 ## Templates
 

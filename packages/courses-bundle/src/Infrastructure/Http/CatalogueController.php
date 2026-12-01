@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Phil\CoursesBundle\Infrastructure\Http;
 
 use LogicException;
-use Phil\CoursesBundle\Application\Catalogue\CatalogueQuery;
 use Phil\CoursesBundle\Application\Catalogue\Catalogues;
 use Phil\CoursesBundle\Application\Contract\CourseCheckout;
 use Phil\CoursesBundle\Application\Contract\CurrentLearner;
@@ -18,11 +17,13 @@ use Phil\CoursesBundle\Domain\ValueObject\LearnerId;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 use Twig\Environment;
 
 /**
@@ -56,10 +57,14 @@ final readonly class CatalogueController
         return $this->render('@PhilCourses/catalogues.html.twig', ['catalogues' => $this->catalogues->shownTo($this->current->current())]);
     }
 
-    public function show(Request $request, string $catalogue): Response
-    {
+    public function show(
+        Request $request,
+        string $catalogue,
+        #[MapQueryString(serializationContext: [AbstractNormalizer::SKIP_INVALID_ATTRIBUTES => true])]
+        CatalogueQueryString $query,
+    ): Response {
         try {
-            $page = $this->catalogues->browse(CatalogueId::of($catalogue), $this->current->current(), CatalogueQuery::fromQuery($request->query->all(), $request->getLocale()));
+            $page = $this->catalogues->browse(CatalogueId::of($catalogue), $this->current->current(), $query->query($request->getLocale()));
         } catch (CoursesException $coursesException) {
             throw new NotFoundHttpException('No such catalogue.', $coursesException);
         }

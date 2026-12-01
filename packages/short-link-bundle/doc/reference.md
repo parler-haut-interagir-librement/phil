@@ -32,6 +32,7 @@ Every public type of the package, with its role.
 | `Infrastructure\Doctrine\DoctrineShortLinkRepository` | The links with Doctrine ORM. |
 | `Infrastructure\Http\ShortLinkListener` | Answers the short link domains before the routing and tells the recorders. |
 | `Infrastructure\Http\ShortLinkAdminController` | The administration. |
+| `Infrastructure\Http\PageQuery` | The page of a list, read from the query string by `#[MapQueryString]` within its bounds. |
 | `Infrastructure\Form\ShortLinkType` | The form of a link. |
 | `Infrastructure\RateLimiter\RateLimiterCreationThrottle` | The allowance on a Symfony rate limiter. |
 | `Infrastructure\SafeHttp\SafeHttpTargetCheck` | The check of a target through phil/safe-http. |

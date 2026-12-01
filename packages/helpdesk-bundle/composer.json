@@ -30,6 +30,9 @@
         "symfony/event-dispatcher-contracts": "^3.8",
         "symfony/http-foundation": "^8.2",
         "symfony/http-kernel": "^8.2",
+        "symfony/property-access": "^8.2",
+        "symfony/property-info": "^8.2",
+        "symfony/serializer": "^8.2",
         "symfony/workflow": "^8.2"
     },
     "require-dev": {

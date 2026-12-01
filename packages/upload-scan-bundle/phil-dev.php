@@ -26,6 +26,12 @@ return [
     ],
     'infection' => [
         'mutators' => [
+            // The page is brought back to the first by `max(1, …)`: a default of 0 or of 1 reads the same page.
+            'DecrementInteger' => [
+                'ignoreSourceCodeByRegex' => [
+                    '.*public function __construct\\(int \\$page = 1\\).*',
+                ],
+            ],
             // Twig and the CSRF component are both installed wherever the tests run: `||` differs from `&&` only when
             // exactly one of the two packages is missing, a state no test of this package can build.
             'LogicalAnd' => [

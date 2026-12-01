@@ -17,9 +17,11 @@ use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Exception\GoneHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 use Twig\Environment;
 
 /**
@@ -72,12 +74,12 @@ final readonly class RegisterController
         return $this->render('register', ['courses' => $this->courses->open(), 'searched' => $code], Response::HTTP_NOT_FOUND);
     }
 
-    public function course(Request $request, string $slug): Response
+    public function course(string $slug, #[MapQueryString(serializationContext: [AbstractNormalizer::SKIP_INVALID_ATTRIBUTES => true])] PageQuery $query): Response
     {
         $course = $this->courses->findBySlug($slug) ?? throw new NotFoundHttpException(\sprintf('There is no course "%s".', $slug));
         $total = $this->certificates->countListed($course);
         $pages = max(1, (int) ceil($total / self::PER_PAGE));
-        $page = min($pages, max(1, $request->query->getInt('page')));
+        $page = min($pages, $query->page);
 
         $response = $this->render('course', [
             'course' => $course,

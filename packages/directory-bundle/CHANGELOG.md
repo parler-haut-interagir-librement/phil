@@ -13,6 +13,12 @@ The next version is 0.3.0-alpha.
 - `ListingId` uses the concrete `IdentifierType` of `phil/ddd-bundle`, registered under the name of its class:
   `ListingIdType` and the type name `phil_directory_listing_id` go, and the `id` column of a listing names no type.
   The bundle tags `ListingId` and runs the pass that registers it.
+- Requires `symfony/serializer`, `symfony/property-access` and `symfony/property-info` 8.2: the pages read their query
+  string with `#[MapQueryString]`, and need the Serializer of FrameworkBundle, on whenever `symfony/serializer` is
+  installed.
+- The list of a genre reads `?page=` into `PageQuery` with `#[MapQueryString]` and `skip_invalid_attributes`: a value
+  that is not a whole number (`?page=abc`, `?page=0`, `?page=-3`) shows the first page instead of answering 404; a page
+  above 999 999 999 reads as that bound, and a page past the last still answers 404.
 
 ## 0.2.2-alpha - 2026-11-26
 

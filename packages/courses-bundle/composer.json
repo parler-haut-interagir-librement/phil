@@ -41,7 +41,10 @@
         "symfony/filesystem": "^8.2",
         "symfony/http-foundation": "^8.2",
         "symfony/http-kernel": "^8.2",
+        "symfony/property-access": "^8.2",
+        "symfony/property-info": "^8.2",
         "symfony/routing": "^8.2",
+        "symfony/serializer": "^8.2",
         "symfony/uid": "^8.2"
     },
     "require-dev": {

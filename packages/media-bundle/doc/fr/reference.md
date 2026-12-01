@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=04500fc7612755769e5839f018c0c936e786c738c918bbf477d65da6def13f82 -->
+<!-- phil-dev source-sha256=21e98c1120aeda8e84e74f8d518d1647eee09f3a89f876f48d47ba92c689c91a -->
 # Référence
 
 | Type | Nature | Rôle |
@@ -42,6 +42,7 @@
 | `Infrastructure\Twig\ResponsiveImages`, `ImageCandidates` | service, valeur | L'URL, le `srcset` et la taille de chaque type de fichier ; l'aperçu et sa position ; le préchargement d'une image prioritaire |
 | `Infrastructure\Console\PlaceholdersCommand` | commande de console | `phil:media:placeholders` : un aperçu minuscule pour les images gardées sans aperçu |
 | `Infrastructure\Admin\MediaAdminController` | contrôleur | L'explorateur de fichiers et son sélecteur ; `INDEX_ROUTE`, `VIEWS`, `OUTCOMES` |
+| `Infrastructure\Admin\PageQuery` | objet-valeur | La page d'une liste, lue dans la chaîne de requête par `#[MapQueryString]` dans ses bornes |
 | `Infrastructure\Admin\ExplorerAccess` | service | Qui peut utiliser l'explorateur, selon l'attribut configuré, et si un formulaire en provient, selon son origine et le jeton CSRF sans état `phil_media_explorer` |
 | `Infrastructure\DependencyInjection\CsrfProtectionPass` | passe de compilation | Arrête le conteneur avec un message qui dit quoi changer quand `framework.csrf_protection` vaut false |
 | `Infrastructure\Form\MediaPickerType` | type de formulaire | Le champ qui ouvre le sélecteur |

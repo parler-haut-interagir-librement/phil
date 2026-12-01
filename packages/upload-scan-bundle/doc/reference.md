@@ -22,6 +22,7 @@
 | `Phil\UploadScanBundle\Application\Exception\UnknownRescanTarget` | `final class` | A message naming no target |
 | `Phil\UploadScanBundle\Infrastructure\Quarantine\FilesystemQuarantine` | `final readonly class` | The quarantine in a local directory, and its inventory |
 | `Phil\UploadScanBundle\Infrastructure\Admin\QuarantineAdminController` | controller | The quarantine's page: `LIST_ROUTE`, `DELETE_ROUTE`, `CSRF_TOKEN_ID` |
+| `Phil\UploadScanBundle\Infrastructure\Admin\PageQuery` | `final readonly class` | The page of a list, read from the query string by `#[MapQueryString]` within its bounds |
 | `Phil\UploadScanBundle\Infrastructure\EasyAdmin\QuarantineAdmin` | `final class` | The link of an EasyAdmin menu to the quarantine's page |
 | `Phil\UploadScanBundle\Infrastructure\DependencyInjection\QuarantineInventoryPass` | compiler pass | `QuarantineInventory` given the quarantine when it can be listed; the page and the purge removed without an inventory |
 | `Phil\UploadScanBundle\Infrastructure\DependencyInjection\CsrfProtectionPass` | compiler pass | Stops the build, naming `framework.csrf_protection` and `admin.enabled`, when the page is registered without Symfony's CSRF token manager |

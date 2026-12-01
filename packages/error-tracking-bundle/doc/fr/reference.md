@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d2b1794ac649857a52b9b8376c189d59c84d09e8adcb09a82989d7ad7f873b3d -->
+<!-- phil-dev source-sha256=f90b678c54c4296d686c2cf3ee58569f0782cb2556c932d491372f39ddfdc5b2 -->
 # Référence
 
 ## Classes
@@ -20,6 +20,7 @@
 | `Phil\ErrorTrackingBundle\Infrastructure\Http\RequestSummaries` | La requête réduite |
 | `Phil\ErrorTrackingBundle\Infrastructure\Http\BrowserErrorController` | Le point de terminaison des navigateurs |
 | `Phil\ErrorTrackingBundle\Infrastructure\Http\AdminController` | Les pages d'administration |
+| `Phil\ErrorTrackingBundle\Infrastructure\Http\PageQuery` | La page d'une liste, lue dans la chaîne de requête par `#[MapQueryString]` dans ses bornes |
 | `Phil\ErrorTrackingBundle\Infrastructure\Messenger\WorkerFailureListener` | Un message en échec |
 | `Phil\ErrorTrackingBundle\Infrastructure\Messenger\MessengerAlerter` | Met une alerte en file d'attente |
 | `Phil\ErrorTrackingBundle\Infrastructure\Messenger\AlertErrorGroupHandler` | Envoie une alerte en file d'attente |

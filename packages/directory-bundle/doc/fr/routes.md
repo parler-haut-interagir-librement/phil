@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b9a25e05561cabd51e5662dd87fd53adf1c9e0f1b8f50d1f67075a3bc56d9963 -->
+<!-- phil-dev source-sha256=288aad88b9b7f19027bc0f316f9fcf01f5e36ea63006e49b3b0c112926a56407 -->
 # Routes et pages
 
 ```yaml
@@ -26,8 +26,9 @@ locale est celle de la requête. Une page que personne n'a le droit de voir rép
 formulaire refusé 422.
 
 La liste d'un genre montre `page_size` fiches par page, par *slug*, avec des liens vers la page précédente et la
-suivante (`rel="prev"`, `rel="next"`) ; `?page=` prend un nombre de 1 à 999999999, et une page au-delà de la dernière,
-ou toute autre valeur, répond 404.
+suivante (`rel="prev"`, `rel="next"`) ; `?page=` prend un nombre de 1 à 999999999 : ce qui n'est pas un nombre
+entier se lit comme la première page, un nombre hors de ces bornes comme la borne la plus proche, et une page au-delà
+de la dernière répond 404.
 
 ## Gabarits
 

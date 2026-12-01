@@ -8,10 +8,11 @@ use Phil\ModerationBundle\Application\Contract\CurrentMember;
 use Phil\ModerationBundle\Application\StatementsOfReasons;
 use Phil\ModerationBundle\Domain\ValueObject\MemberId;
 use Phil\ModerationBundle\Domain\ValueObject\StatementOfReasons;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 use Twig\Environment;
 
 /**
@@ -37,10 +38,10 @@ final readonly class StatementController
     ) {
     }
 
-    public function list(Request $request): Response
+    public function list(#[MapQueryString(serializationContext: [AbstractNormalizer::SKIP_INVALID_ATTRIBUTES => true])] PageQuery $query): Response
     {
         $this->member();
-        $page = max(1, $request->query->getInt('page'));
+        $page = $query->page;
         $total = $this->statements->countMine();
 
         return $this->render('@PhilModeration/statements.html.twig', [

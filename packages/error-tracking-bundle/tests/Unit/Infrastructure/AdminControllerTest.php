@@ -18,18 +18,21 @@ use Phil\ErrorTracking\Source;
 use Phil\ErrorTrackingBundle\Application\AlertDestination;
 use Phil\ErrorTrackingBundle\Infrastructure\EasyAdmin\ErrorTrackingAdmin;
 use Phil\ErrorTrackingBundle\Infrastructure\Http\AdminController;
+use Phil\ErrorTrackingBundle\Infrastructure\Http\PageQuery;
 use Phil\ErrorTrackingBundle\Tests\Unit\Fixture\FixedCsrfTokens;
 use Phil\ErrorTrackingBundle\Tests\Unit\Fixture\RoleChecker;
 use Phil\ErrorTrackingBundle\Tests\Unit\Fixture\Tracking;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 use RuntimeException;
 use Symfony\Bridge\Twig\Extension\RoutingExtension;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\HttpKernel;
@@ -37,9 +40,11 @@ use Symfony\Component\Routing\Generator\UrlGenerator;
 use Symfony\Component\Routing\Loader\PhpFileLoader;
 use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
 
+#[CoversClass(PageQuery::class)]
 #[CoversClass(AdminController::class)]
 #[CoversClass(ErrorTrackingAdmin::class)]
 final class AdminControllerTest extends TestCase
@@ -54,7 +59,7 @@ final class AdminControllerTest extends TestCase
     public function testTheListOfTheGroups(): void
     {
         $this->capture('Export of order 12 failed', 'https://example.com/orders?page=2');
-        $response = $this->controller()->index(Request::create('/admin/errors'));
+        $response = $this->controller()->index(Request::create('/admin/errors'), new PageQuery());
         $html = (string) $response->getContent();
 
         self::assertSame(200, $response->getStatusCode());
@@ -71,7 +76,7 @@ final class AdminControllerTest extends TestCase
         $fingerprint = $this->capture('Export failed', 'https://example.com/orders');
         $notice = '<p role="status"><strong>No alert is sent.</strong> '.AlertDestination::None->describe().'</p>';
 
-        self::assertStringContainsString($notice, (string) $this->controller(alerts: AlertDestination::None)->index(Request::create('/admin/errors'))->getContent());
+        self::assertStringContainsString($notice, (string) $this->controller(alerts: AlertDestination::None)->index(Request::create('/admin/errors'), new PageQuery())->getContent());
         self::assertStringContainsString($notice, (string) $this->controller(alerts: AlertDestination::None)->show(Request::create('/'), $fingerprint)->getContent());
     }
 
@@ -82,7 +87,7 @@ final class AdminControllerTest extends TestCase
     {
         $fingerprint = $this->capture('Export failed', 'https://example.com/orders');
 
-        self::assertStringNotContainsString('No alert is sent.', (string) $this->controller(alerts: $alerts)->index(Request::create('/admin/errors'))->getContent());
+        self::assertStringNotContainsString('No alert is sent.', (string) $this->controller(alerts: $alerts)->index(Request::create('/admin/errors'), new PageQuery())->getContent());
         self::assertStringNotContainsString('No alert is sent.', (string) $this->controller(alerts: $alerts)->show(Request::create('/'), $fingerprint)->getContent());
     }
 
@@ -92,7 +97,7 @@ final class AdminControllerTest extends TestCase
             $this->tracking->store->save(new ErrorGroup(str_repeat((string) $index, 64), 'E'.$index, null, 0 === $index ? GroupStatus::Resolved : GroupStatus::Open, 1, new DateTimeImmutable(), new DateTimeImmutable()));
         }
 
-        $html = (string) $this->controller(pageSize: 2)->index(Request::create('/admin/errors?page=2'))->getContent();
+        $html = (string) $this->controller(pageSize: 2)->index(Request::create('/admin/errors?page=2'), new PageQuery(2))->getContent();
         self::assertStringContainsString('<a href="/admin/errors/'.str_repeat('2', 64).'">E2</a>', $html);
         self::assertStringContainsString('<a href="/admin/errors/'.str_repeat('3', 64).'">E3</a>', $html);
         self::assertStringNotContainsString('>E1<', $html);
@@ -100,20 +105,20 @@ final class AdminControllerTest extends TestCase
         self::assertStringContainsString('rel="prev"', $html);
         self::assertStringContainsString('rel="next"', $html);
 
-        $html = (string) $this->controller(pageSize: 2)->index(Request::create('/admin/errors?status=resolved&page=0'))->getContent();
+        $html = (string) $this->controller(pageSize: 2)->index(Request::create('/admin/errors?status=resolved&page=0'), new PageQuery(0))->getContent();
         self::assertStringContainsString('>E0<', $html);
         self::assertStringNotContainsString('>E1<', $html);
         self::assertStringContainsString('1 group(s).', $html);
         self::assertStringNotContainsString('Page 1', $html);
 
-        self::assertStringContainsString('Page 3 of 3', (string) $this->controller(pageSize: 2)->index(Request::create('/admin/errors?page=3'))->getContent());
-        $first = (string) $this->controller(pageSize: 2)->index(Request::create('/admin/errors?page=0'))->getContent();
+        self::assertStringContainsString('Page 3 of 3', (string) $this->controller(pageSize: 2)->index(Request::create('/admin/errors?page=3'), new PageQuery(3))->getContent());
+        $first = (string) $this->controller(pageSize: 2)->index(Request::create('/admin/errors?page=0'), new PageQuery(0))->getContent();
         self::assertStringContainsString('Page 1 of 3', $first);
         self::assertStringContainsString('>E0<', $first);
-        self::assertStringContainsString('Page 1 of 3', (string) $this->controller(pageSize: 2)->index(Request::create('/admin/errors'))->getContent());
-        self::assertStringContainsString('Page 2 of 2', (string) $this->controller(pageSize: 4)->index(Request::create('/admin/errors?page=2'))->getContent());
-        self::assertStringContainsString('Page 1 of 5', (string) $this->controller(pageSize: 1)->index(Request::create('/admin/errors?status=bogus'))->getContent());
-        self::assertStringContainsString('No error.', (string) $this->controller()->index(Request::create('/admin/errors?status=ignored'))->getContent());
+        self::assertStringContainsString('Page 1 of 3', (string) $this->controller(pageSize: 2)->index(Request::create('/admin/errors'), new PageQuery())->getContent());
+        self::assertStringContainsString('Page 2 of 2', (string) $this->controller(pageSize: 4)->index(Request::create('/admin/errors?page=2'), new PageQuery(2))->getContent());
+        self::assertStringContainsString('Page 1 of 5', (string) $this->controller(pageSize: 1)->index(Request::create('/admin/errors?status=bogus'), new PageQuery())->getContent());
+        self::assertStringContainsString('No error.', (string) $this->controller()->index(Request::create('/admin/errors?status=ignored'), new PageQuery())->getContent());
     }
 
     public function testTheDetailOfAGroup(): void
@@ -212,7 +217,7 @@ final class AdminControllerTest extends TestCase
         $controller = $this->controller(['ROLE_USER']);
 
         foreach ([
-            static fn (): Response => $controller->index(Request::create('/')),
+            static fn (): Response => $controller->index(Request::create('/'), new PageQuery()),
             static fn (): Response => $controller->show(Request::create('/'), str_repeat('0', 64)),
             static fn (): RedirectResponse => $controller->status(Request::create('/', 'POST'), str_repeat('0', 64), 'resolve'),
         ] as $call) {
@@ -230,7 +235,7 @@ final class AdminControllerTest extends TestCase
         $fingerprint = $this->capture('Export failed', 'https://example.com/orders');
         $controller = $this->controller(alerts: AlertDestination::None);
 
-        $list = (string) $controller->index($this->inBackOffice('/admin/errors/'))->getContent();
+        $list = (string) $controller->index($this->inBackOffice('/admin/errors/'), new PageQuery())->getContent();
         self::assertStringStartsWith('<ea-page><h1>Errors</h1>', $list, 'the title fills the content title of EasyAdmin');
         self::assertStringContainsString('<ea-main>', $list);
         self::assertStringContainsString('No alert is sent.', $list);
@@ -247,7 +252,7 @@ final class AdminControllerTest extends TestCase
 
         $outside = new Request();
         $outside->attributes->set(ErrorTrackingAdmin::CONTEXT_ATTRIBUTE, 'admin');
-        self::assertStringContainsString('<!DOCTYPE html>', (string) $controller->index($outside)->getContent(), 'only a context of EasyAdmin counts');
+        self::assertStringContainsString('<!DOCTYPE html>', (string) $controller->index($outside, new PageQuery())->getContent(), 'only a context of EasyAdmin counts');
     }
 
     public function testTheMenuItemLinksToTheListUnderTheDashboard(): void
@@ -316,5 +321,15 @@ final class AdminControllerTest extends TestCase
         $twig->addExtension(new RoutingExtension($urls));
 
         return new AdminController($this->tracking->store, $this->tracking->store, new RoleChecker($roles), new FixedCsrfTokens(), $twig, $urls, $alerts, 'ROLE_ERRORS', '@PhilErrorTracking/layout.html.twig', $pageSize, $eventsShown);
+    }
+
+    public function testThePageQuerySkipsWhatTheQueryStringCannotRead(): void
+    {
+        $this->controller()->index(Request::create('/admin/errors'), new PageQuery());
+
+        $attributes = new ReflectionMethod(AdminController::class, 'index')->getParameters()[1]->getAttributes(MapQueryString::class);
+
+        self::assertCount(1, $attributes);
+        self::assertTrue($attributes[0]->newInstance()->serializationContext[AbstractNormalizer::SKIP_INVALID_ATTRIBUTES] ?? null);
     }
 }

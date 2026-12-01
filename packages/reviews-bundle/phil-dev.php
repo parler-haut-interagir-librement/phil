@@ -48,7 +48,8 @@ return [
             // The aggregates always give their columns, and a group has one row at least: what stands after "??" or in
             // "max(1, ...)" is never reached.
             'IncrementInteger' => ['ignoreSourceCodeByRegex' => $unreached],
-            'DecrementInteger' => ['ignoreSourceCodeByRegex' => $unreached],
+            // The page is brought back to the first by `max(1, …)`: a default of 0 or of 1 reads the same page.
+            'DecrementInteger' => ['ignoreSourceCodeByRegex' => [...$unreached, '.*int \\$page = 1,$']],
             'FalseValue' => ['ignoreSourceCodeByRegex' => $unreached],
             // The pages need Twig, the router and the CSRF manager, which every installation the tests can build has
             // together: no test makes one of them absent while the others stay.

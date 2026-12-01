@@ -18,6 +18,10 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
  * schedule, phil/organizations-bundle for the units the catalogues are shown to, phil/commerce-bundle and phil/money
  * for the courses the catalogues sell, ext-intl and symfony/intl to write their prices, and phil/reporting-bundle for
  * the training source of its reports.
+ *
+ * `symfony/property-access` and `symfony/property-info` are never named by the bundle's code: the Serializer's
+ * `ObjectNormalizer` needs them to read the query strings `#[MapQueryString]` maps; the tests name the extractor of
+ * PropertyInfo to build that Serializer.
  */
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
@@ -42,4 +46,6 @@ return new Configuration()
         'symfony/security-csrf',
         'twig/twig',
     ], [ErrorType::DEV_DEPENDENCY_IN_PROD])
-    ->ignoreErrorsOnExtension('ext-intl', [ErrorType::DEV_DEPENDENCY_IN_PROD]);
+    ->ignoreErrorsOnExtension('ext-intl', [ErrorType::DEV_DEPENDENCY_IN_PROD])
+    ->ignoreErrorsOnPackages(['symfony/property-access'], [ErrorType::UNUSED_DEPENDENCY])
+    ->ignoreErrorsOnPackages(['symfony/property-info'], [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV]);

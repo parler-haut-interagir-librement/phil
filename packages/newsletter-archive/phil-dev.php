@@ -15,6 +15,12 @@ return [
     ],
     'infection' => [
         'mutators' => [
+            // The page is brought back to the first by `max(1, …)`: a default of 0 or of 1 reads the same page.
+            'DecrementInteger' => [
+                'ignoreSourceCodeByRegex' => [
+                    '.*public function __construct\\(int \\$page = 1\\).*',
+                ],
+            ],
             // The key of a table makes its columns required: whether the column is declared nullable changes nothing.
             'FalseValue' => [
                 'ignoreSourceCodeByRegex' => ['.*self::string\\(\'campaign_id\', 36, false, \\$binary\\).*'],

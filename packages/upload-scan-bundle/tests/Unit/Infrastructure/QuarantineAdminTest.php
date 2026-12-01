@@ -7,6 +7,7 @@ namespace Phil\UploadScanBundle\Tests\Unit\Infrastructure;
 use Phil\UploadScan\ScanResult;
 use Phil\UploadScanBundle\Application\Contract\QuarantineInventory;
 use Phil\UploadScanBundle\Application\QuarantinedFile;
+use Phil\UploadScanBundle\Infrastructure\Admin\PageQuery;
 use Phil\UploadScanBundle\Infrastructure\Admin\QuarantineAdminController;
 use Phil\UploadScanBundle\Infrastructure\EasyAdmin\QuarantineAdmin;
 use Phil\UploadScanBundle\Infrastructure\Quarantine\FilesystemQuarantine;
@@ -14,6 +15,7 @@ use Phil\UploadScanBundle\Tests\Unit\Fixture\RecordingLogger;
 use Phil\UploadScanBundle\Tests\Unit\Fixture\Temporary;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 use SensitiveParameter;
 use Symfony\Bridge\Twig\Extension\CsrfExtension;
 use Symfony\Bridge\Twig\Extension\CsrfRuntime;
@@ -21,6 +23,7 @@ use Symfony\Bridge\Twig\Extension\RoutingExtension;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Generator\UrlGenerator;
@@ -31,12 +34,14 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Csrf\CsrfTokenManager;
 use Symfony\Component\Security\Csrf\TokenStorage\TokenStorageInterface;
+use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
 use Twig\RuntimeLoader\FactoryRuntimeLoader;
 
+#[CoversClass(PageQuery::class)]
 #[CoversClass(QuarantineAdminController::class)]
 #[CoversClass(QuarantineAdmin::class)]
 final class QuarantineAdminTest extends TestCase
@@ -97,7 +102,7 @@ final class QuarantineAdminTest extends TestCase
             touch($this->root.'/'.$id.'.json', 1_000 + $index);
         }
 
-        $first = $this->controller(pageSize: 2)->list(Request::create('/admin/quarantine/'));
+        $first = $this->controller(pageSize: 2)->list(Request::create('/admin/quarantine/'), new PageQuery());
         $html = (string) $first->getContent();
         self::assertSame(Response::HTTP_OK, $first->getStatusCode());
         self::assertStringContainsString('<title>Quarantine</title>', $html);
@@ -114,7 +119,7 @@ final class QuarantineAdminTest extends TestCase
         self::assertStringNotContainsString('rel="prev"', $html);
         self::assertStringNotContainsString('role="status"', $html);
 
-        $second = (string) $this->controller(pageSize: 2)->list(Request::create('/admin/quarantine/?page=2&done=deleted'))->getContent();
+        $second = (string) $this->controller(pageSize: 2)->list(Request::create('/admin/quarantine/?page=2&done=deleted'), new PageQuery(2))->getContent();
         self::assertStringContainsString('Sig-0', $second);
         self::assertStringNotContainsString('Sig-1', $second);
         self::assertStringContainsString('href="/admin/quarantine/?page=1" rel="prev">Newer</a>', $second);
@@ -123,8 +128,8 @@ final class QuarantineAdminTest extends TestCase
 
         // A page before the first is the first.
         $tokenless = static fn (string $page): string => (string) preg_replace('/name="_token" value="[^"]+"/', '', $page);
-        self::assertSame($tokenless($html), $tokenless((string) $this->controller(pageSize: 2)->list(Request::create('/admin/quarantine/?page=0'))->getContent()));
-        $exact = (string) $this->controller(pageSize: 3)->list(Request::create('/admin/quarantine/'))->getContent();
+        self::assertSame($tokenless($html), $tokenless((string) $this->controller(pageSize: 2)->list(Request::create('/admin/quarantine/?page=0'), new PageQuery(0))->getContent()));
+        $exact = (string) $this->controller(pageSize: 3)->list(Request::create('/admin/quarantine/'), new PageQuery())->getContent();
         self::assertStringContainsString('Sig-0', $exact);
         self::assertStringNotContainsString('<nav', $exact);
     }
@@ -157,7 +162,7 @@ final class QuarantineAdminTest extends TestCase
             }
         };
 
-        $this->controller(pageSize: 2, inventory: $spy)->list(Request::create('/admin/quarantine/?page=3'));
+        $this->controller(pageSize: 2, inventory: $spy)->list(Request::create('/admin/quarantine/?page=3'), new PageQuery(3));
         self::assertSame([[3, 4]], $spy->asked);
     }
 
@@ -174,7 +179,7 @@ final class QuarantineAdminTest extends TestCase
 
     public function testAnEmptyQuarantineSaysSo(): void
     {
-        self::assertStringContainsString('The quarantine holds no file.', (string) $this->controller()->list(Request::create('/admin/quarantine/'))->getContent());
+        self::assertStringContainsString('The quarantine holds no file.', (string) $this->controller()->list(Request::create('/admin/quarantine/'), new PageQuery())->getContent());
     }
 
     public function testAFileIsDeletedWithAValidTokenAndTheDeletionIsLogged(): void
@@ -218,7 +223,7 @@ final class QuarantineAdminTest extends TestCase
         foreach ([$this->grants([]), null] as $checker) {
             foreach (['list', 'delete'] as $page) {
                 try {
-                    'list' === $page ? $this->controller($checker)->list(Request::create('/')) : $this->controller($checker)->delete($request, $id);
+                    'list' === $page ? $this->controller($checker)->list(Request::create('/'), new PageQuery()) : $this->controller($checker)->delete($request, $id);
                     self::fail('The quarantine opened without the role.');
                 } catch (AccessDeniedException $accessDeniedException) {
                     self::assertSame(['ROLE_SECURITY'], $accessDeniedException->getAttributes());
@@ -298,5 +303,15 @@ final class QuarantineAdminTest extends TestCase
         rewind($stream);
 
         return $stream;
+    }
+
+    public function testThePageQuerySkipsWhatTheQueryStringCannotRead(): void
+    {
+        $this->controller(pageSize: 2)->list(Request::create('/admin/quarantine/'), new PageQuery());
+
+        $attributes = new ReflectionMethod(QuarantineAdminController::class, 'list')->getParameters()[1]->getAttributes(MapQueryString::class);
+
+        self::assertCount(1, $attributes);
+        self::assertTrue($attributes[0]->newInstance()->serializationContext[AbstractNormalizer::SKIP_INVALID_ATTRIBUTES] ?? null);
     }
 }

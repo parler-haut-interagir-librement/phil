@@ -25,6 +25,7 @@
 | `Infrastructure\Security\ListingVoter` | voter | `phil_directory.edit`, `.editors`, `.publish` |
 | `Infrastructure\Form\ListingType`, `EditorsType` | form types | A listing; its editors and who finds it |
 | `Infrastructure\Http\DirectoryController` | controller | The seven pages |
+| `Infrastructure\Http\PageQuery` | value object | The page of a list, read from the query string by `#[MapQueryString]` within its bounds |
 | `Infrastructure\Routing\DirectoryRoutes` | route loader | `phil_directory` |
 | `Infrastructure\Sitemap\DirectoryUrlProvider` | URL provider | One sitemap section per genre |
 | `Infrastructure\DependencyInjection\DirectoryServices` | `final class` | Registers the services |

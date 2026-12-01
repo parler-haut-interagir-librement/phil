@@ -185,48 +185,21 @@ final class CatalogueModelTest extends TestCase
         self::assertSame([1, 2, CatalogueQuery::MAX_PAGE], [$query->onPage(-3)->page, $query->onPage(2)->page, $query->onPage(1_001)->page]);
     }
 
-    public function testAQueryIsReadFromTheQueryString(): void
+    public function testTheWordsAndTheTagOfAQueryAreBounded(): void
     {
-        $query = CatalogueQuery::fromQuery(['q' => '  weld  ', 'tag' => ' Safety ', 'price' => 'paid', 'sort' => 'newest', 'page' => '3'], 'fr_CA');
+        $query = CatalogueQuery::of('  weld  ', ' Safety ', PriceFilter::Paid, CatalogueSort::Newest, 'fr_CA', 3);
         self::assertSame(['weld', 'safety', PriceFilter::Paid, CatalogueSort::Newest, 'fr-ca', 3], [$query->text, $query->tag, $query->price, $query->sort, $query->language, $query->page]);
         self::assertSame(['q' => 'weld', 'tag' => 'safety', 'price' => 'paid', 'sort' => 'newest', 'page' => '3'], $query->parameters());
         self::assertSame(['q' => 'weld', 'tag' => 'safety', 'price' => 'paid', 'sort' => 'newest'], $query->onPage(1)->parameters());
-        self::assertSame(1_000, CatalogueQuery::fromQuery(['page' => '1000'])->page);
-        self::assertSame(1_000, CatalogueQuery::fromQuery(['page' => '9999'])->page);
-        self::assertSame(str_repeat('é', 100), CatalogueQuery::fromQuery(['q' => str_repeat('é', 101)])->text);
-        self::assertSame(str_repeat('a', 99), CatalogueQuery::fromQuery(['q' => '  '.str_repeat('a', 99).' b'])->text);
-    }
-
-    /**
-     * @return iterable<string, array{array<array-key, mixed>}>
-     */
-    public static function strangeQueries(): iterable
-    {
-        yield 'nothing' => [[]];
-        yield 'arrays' => [['q' => ['weld'], 'tag' => ['a'], 'price' => ['paid'], 'sort' => ['title'], 'page' => ['2']]];
-        yield 'unknown values' => [['q' => '   ', 'tag' => '-x', 'price' => 'cheap', 'sort' => 'random', 'page' => 'two']];
-        yield 'page zero' => [['page' => '0']];
-        yield 'page with a zero first' => [['page' => '02']];
-        yield 'page too long' => [['page' => '10000']];
-        yield 'page negative' => [['page' => '-2']];
-        yield 'page with a line after' => [['page' => "2\n"]];
-        yield 'page as an integer' => [['page' => 2]];
-    }
-
-    /**
-     * @param array<array-key, mixed> $query
-     */
-    #[DataProvider('strangeQueries')]
-    public function testWhatAQueryStringDoesNotSayReadsAsTheDefault(array $query): void
-    {
-        $read = CatalogueQuery::fromQuery($query, 'not a language');
-        self::assertSame([null, null, PriceFilter::Any, CatalogueSort::Placed, null, 1], [$read->text, $read->tag, $read->price, $read->sort, $read->language, $read->page]);
+        self::assertSame(str_repeat('é', 100), CatalogueQuery::of(str_repeat('é', 101))->text);
+        self::assertSame(str_repeat('a', 99), CatalogueQuery::of('  '.str_repeat('a', 99).' b')->text);
+        self::assertSame([null, null, null], [CatalogueQuery::of('   ')->text, CatalogueQuery::of(tag: '-x')->tag, CatalogueQuery::of(language: 'not a language')->language]);
     }
 
     public function testInvalidUtf8IsScrubbed(): void
     {
-        self::assertSame('a?b', CatalogueQuery::fromQuery(['q' => "a\xFFb"])->text);
-        self::assertNull(CatalogueQuery::fromQuery(['tag' => "\xFF"])->tag);
+        self::assertSame('a?b', CatalogueQuery::of("a\xFFb")->text);
+        self::assertNull(CatalogueQuery::of(tag: "\xFF")->tag);
     }
 
     public function testAnItemAndAPageSayWhereTheLearnerStands(): void

@@ -26,10 +26,12 @@ use Phil\HelpdeskBundle\Infrastructure\EasyAdmin\HelpdeskAdmin;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 use Twig\Environment;
 
 /**
@@ -74,13 +76,16 @@ final readonly class AgentController
     }
 
     #[AdminRoute(path: '/', name: 'desk', options: ['methods' => ['GET']])]
-    public function desk(Request $request): Response
-    {
+    public function desk(
+        Request $request,
+        #[MapQueryString(serializationContext: [AbstractNormalizer::SKIP_INVALID_ATTRIBUTES => true])]
+        PageQuery $query,
+    ): Response {
         $agent = $this->agent();
         $queue = $this->queueFilter($request->query->getString('queue'));
         $status = Status::tryFrom($request->query->getString('status'));
         $mine = $request->query->getBoolean('mine');
-        $page = max(1, $request->query->getInt('page', 1));
+        $page = $query->page;
 
         return $this->render($request, '@PhilHelpdesk/desk.html.twig', [
             'tickets' => $this->helpdesk->desk($queue, $status, $mine ? $agent : null, $page),

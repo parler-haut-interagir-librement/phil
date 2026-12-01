@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=87e9eda530d43888eb7777d45bb4f73b1b1e5c96ac9dc2f4b0646d2cfd68cf1a -->
+<!-- phil-dev source-sha256=9cc7e01c39c75e6691b2a4e84eb1575e0fdae7e9ee87a50b8c819f22cf38fdf3 -->
 # Référence
 
 | Type | Sorte | Rôle |
@@ -26,6 +26,7 @@
 | `Infrastructure\Security\ListingVoter` | *voter* | `phil_directory.edit`, `.editors`, `.publish` |
 | `Infrastructure\Form\ListingType`, `EditorsType` | types de formulaire | Une fiche ; ses rédacteurs et qui la trouve |
 | `Infrastructure\Http\DirectoryController` | contrôleur | Les sept pages |
+| `Infrastructure\Http\PageQuery` | objet-valeur | La page d'une liste, lue dans la chaîne de requête par `#[MapQueryString]` dans ses bornes |
 | `Infrastructure\Routing\DirectoryRoutes` | chargeur de routes | `phil_directory` |
 | `Infrastructure\Sitemap\DirectoryUrlProvider` | fournisseur d'URL | Une section du plan du site par genre |
 | `Infrastructure\DependencyInjection\DirectoryServices` | `final class` | Enregistre les services |

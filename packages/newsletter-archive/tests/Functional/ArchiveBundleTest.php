@@ -131,9 +131,16 @@ final class ArchiveBundleTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('main > p', 'No issue is published yet.');
 
-        foreach (['?page=3', '?page=0', '?page=abc', '?page=99999', '?list=Bad%20List', '?tag=Not%20A%20Tag', '?list=events&page=2'] as $query) {
+        foreach (['?page=3', '?page=99999', '?list=Bad%20List', '?tag=Not%20A%20Tag', '?list=events&page=2'] as $query) {
             $this->client->request('GET', '/newsletter/archive/'.$query);
             self::assertResponseStatusCodeSame(404, $query);
+        }
+
+        foreach (['?page=0', '?page=abc', '?page=-3', '?page=', '?page[]=2'] as $query) {
+            $crawler = $this->client->request('GET', '/newsletter/archive/'.$query);
+            self::assertResponseIsSuccessful($query);
+            self::assertCount(5, $crawler->filter('ol.phil-newsletter-archive__issues > li'), $query);
+            self::assertSame('http://localhost/newsletter/archive/', $crawler->filter('link[rel=canonical]')->attr('href'), 'not a page, the first: '.$query);
         }
     }
 

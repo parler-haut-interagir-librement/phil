@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9e096c82d28a258727e9f7bad2c49b3933bad08539a8fe1943e5bf5e8b25b426 -->
+<!-- phil-dev source-sha256=22e7f707d15ae38a0fab4b959250f7ad7c7533af9221c8d9de44784c396c0553 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -55,6 +55,7 @@ Chaque type public du paquet, avec son rôle.
 | `Infrastructure\Doctrine\SchemaListener` | Ajoute les tables au schéma que l'ORM génère. |
 | `Infrastructure\Doctrine\Columns` | Les valeurs d'une ligne réduites à ce que contiennent les colonnes. |
 | `Infrastructure\Http\ReviewsController` | Les pages et leurs formulaires. |
+| `Infrastructure\Http\ReviewsQuery` | L'ordre et la page des avis d'un sujet, lus dans la chaîne de requête par `#[MapQueryString]`. |
 | `Infrastructure\Http\ReviewsRequest` | La vérification CSRF sans état des formulaires. |
 | `Infrastructure\Http\SpamGuard` | Le formulaire d'avis soumis à `phil/spam-protection-bundle`. |
 | `Infrastructure\Http\RateLimitRoutes` | Les règles de `phil/rate-limit-bundle` données aux formulaires. |

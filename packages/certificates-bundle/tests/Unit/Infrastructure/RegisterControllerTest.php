@@ -9,6 +9,7 @@ use Phil\CertificatesBundle\Domain\Model\Certificate;
 use Phil\CertificatesBundle\Domain\Model\Course;
 use Phil\CertificatesBundle\Domain\ValueObject\Credits;
 use Phil\CertificatesBundle\Domain\ValueObject\VerificationCode;
+use Phil\CertificatesBundle\Infrastructure\Http\PageQuery;
 use Phil\CertificatesBundle\Infrastructure\Http\RegisterController;
 use Phil\CertificatesBundle\Infrastructure\Routing\RoutedCertificateUrls;
 use Phil\CertificatesBundle\Tests\Unit\Support\InMemoryCertificates;
@@ -18,13 +19,17 @@ use Phil\CertificatesBundle\Tests\Unit\Support\PdfStreams;
 use Phil\CertificatesBundle\Tests\Unit\Support\Register;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Exception\GoneHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 
 #[CoversClass(RegisterController::class)]
+#[CoversClass(PageQuery::class)]
 #[CoversClass(RoutedCertificateUrls::class)]
 final class RegisterControllerTest extends TestCase
 {
@@ -163,12 +168,12 @@ final class RegisterControllerTest extends TestCase
     {
         $this->courses->save(Course::define('cpr', 'CPR', '', 'Pass.', validityMonths: 24, recertificationCredits: Credits::fromString('7.5'), endsAt: new DateTimeImmutable('2030-01-01 UTC')));
 
-        $page = (string) $this->controller->course(new Request(), 'cpr')->getContent();
+        $page = (string) $this->controller->course('cpr', new PageQuery())->getContent();
 
         self::assertStringContainsString('<p>This course awards certificates until 2030-01-01; none is valid past that day.</p>', $page);
         self::assertStringContainsString('<p>A certificate is renewed with 7.5 credits of continuing education gathered while it is valid.</p>', $page);
 
-        $page = (string) $this->controller->course(new Request(), 'first-aid')->getContent();
+        $page = (string) $this->controller->course('first-aid', new PageQuery())->getContent();
         self::assertStringNotContainsString('until', $page);
         self::assertStringNotContainsString('continuing education', $page);
     }
@@ -226,7 +231,7 @@ final class RegisterControllerTest extends TestCase
 
         $this->certificates->save(Kit::awarded($course, listed: false, code: '00000000ZZZZ', index: 99));
 
-        $response = $this->controller->course(new Request(), 'first-aid');
+        $response = $this->controller->course('first-aid', new PageQuery());
         $content = (string) $response->getContent();
         self::assertSame(200, $response->getStatusCode());
         self::assertSame('max-age=300, public', $response->headers->get('Cache-Control'));
@@ -243,19 +248,19 @@ final class RegisterControllerTest extends TestCase
         self::assertStringContainsString('href="/certificates/courses/first-aid?page=2" rel="next"', $content);
         self::assertStringNotContainsString('rel="prev"', $content);
 
-        $second = (string) $this->controller->course(new Request(['page' => '2']), 'first-aid')->getContent();
+        $second = (string) $this->controller->course('first-aid', new PageQuery(2))->getContent();
         self::assertSame(1, substr_count($second, '<li>'));
         self::assertStringContainsString('/certificates/000000000050"', $second);
         self::assertStringContainsString('href="/certificates/courses/first-aid?page=1" rel="prev"', $second);
         self::assertStringNotContainsString('rel="next"', $second);
 
-        self::assertStringContainsString('<span>2 / 2</span>', (string) $this->controller->course(new Request(['page' => '9']), 'first-aid')->getContent());
-        self::assertStringContainsString('<span>1 / 2</span>', (string) $this->controller->course(new Request(['page' => '0']), 'first-aid')->getContent());
+        self::assertStringContainsString('<span>2 / 2</span>', (string) $this->controller->course('first-aid', new PageQuery(9))->getContent());
+        self::assertStringContainsString('<span>1 / 2</span>', (string) $this->controller->course('first-aid', new PageQuery(0))->getContent());
     }
 
     public function testACourseWithoutCertificatesSaysSo(): void
     {
-        $content = (string) $this->controller->course(new Request(), 'archery')->getContent();
+        $content = (string) $this->controller->course('archery', new PageQuery())->getContent();
 
         self::assertStringContainsString('This course no longer awards certificates.', $content);
         self::assertStringContainsString('No certificate is listed.', $content);
@@ -271,7 +276,7 @@ final class RegisterControllerTest extends TestCase
             $this->certificates->save(Kit::awarded($course, code: \sprintf('%012d', $i), index: $i));
         }
 
-        self::assertStringNotContainsString('<nav', (string) $this->controller->course(new Request(), 'first-aid')->getContent());
+        self::assertStringNotContainsString('<nav', (string) $this->controller->course('first-aid', new PageQuery())->getContent());
     }
 
     public function testAnUnknownCourseIsNotFound(): void
@@ -279,6 +284,16 @@ final class RegisterControllerTest extends TestCase
         $this->expectException(NotFoundHttpException::class);
         $this->expectExceptionMessageIsOrContains('There is no course "cpr".');
 
-        $this->controller->course(new Request(), 'cpr');
+        $this->controller->course('cpr', new PageQuery());
+    }
+
+    public function testThePageQuerySkipsWhatTheQueryStringCannotRead(): void
+    {
+        $this->controller->course('first-aid', new PageQuery());
+
+        $attributes = new ReflectionMethod(RegisterController::class, 'course')->getParameters()[1]->getAttributes(MapQueryString::class);
+
+        self::assertCount(1, $attributes);
+        self::assertTrue($attributes[0]->newInstance()->serializationContext[AbstractNormalizer::SKIP_INVALID_ATTRIBUTES] ?? null);
     }
 }

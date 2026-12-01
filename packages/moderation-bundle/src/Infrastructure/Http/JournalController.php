@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Phil\ModerationBundle\Infrastructure\Http;
 
 use Phil\ModerationBundle\Application\PublicJournal;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
+use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 use Twig\Environment;
 
 /**
@@ -28,9 +29,9 @@ final readonly class JournalController
     ) {
     }
 
-    public function __invoke(Request $request): Response
+    public function __invoke(#[MapQueryString(serializationContext: [AbstractNormalizer::SKIP_INVALID_ATTRIBUTES => true])] PageQuery $query): Response
     {
-        $page = max(1, $request->query->getInt('page'));
+        $page = $query->page;
         $total = $this->journal->count();
 
         $response = new Response($this->twig->render('@PhilModeration/journal.html.twig', [

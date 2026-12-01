@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8d887a29cc4d5779def63220d2fce586704f861ad6bdd1ca44c5b5bf762a524e -->
+<!-- phil-dev source-sha256=50ef0700c2084433aed6607a235ae7022a0512c5e3f636b418ced8417e55a205 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -33,6 +33,7 @@ Chaque type public du paquet, avec son rôle.
 | `Infrastructure\Doctrine\DoctrineShortLinkRepository` | Les liens avec Doctrine ORM. |
 | `Infrastructure\Http\ShortLinkListener` | Répond aux domaines de liens courts avant le routage et informe les enregistreurs. |
 | `Infrastructure\Http\ShortLinkAdminController` | L'administration. |
+| `Infrastructure\Http\PageQuery` | La page d'une liste, lue dans la chaîne de requête par `#[MapQueryString]` dans ses bornes. |
 | `Infrastructure\Form\ShortLinkType` | Le formulaire d'un lien. |
 | `Infrastructure\RateLimiter\RateLimiterCreationThrottle` | L'allocation sur un limiteur de débit de Symfony. |
 | `Infrastructure\SafeHttp\SafeHttpTargetCheck` | La vérification d'une cible par phil/safe-http. |

@@ -20,10 +20,12 @@ use Phil\HelpdeskBundle\Domain\ValueObject\QueueName;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 use Twig\Environment;
 
 /**
@@ -57,11 +59,11 @@ final readonly class RequesterController
     ) {
     }
 
-    public function requests(Request $request): Response
+    public function requests(#[MapQueryString(serializationContext: [AbstractNormalizer::SKIP_INVALID_ATTRIBUTES => true])] PageQuery $query): Response
     {
         return $this->render('@PhilHelpdesk/requests.html.twig', [
-            'tickets' => $this->helpdesk->requests($this->participant(), max(1, $request->query->getInt('page', 1))),
-            'page' => max(1, $request->query->getInt('page', 1)),
+            'tickets' => $this->helpdesk->requests($this->participant(), $query->page),
+            'page' => $query->page,
         ]);
     }
 

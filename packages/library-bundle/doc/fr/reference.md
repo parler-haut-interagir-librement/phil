@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b678bee6379a168cab599de23415e94fbf787e216ae6a4f6205005412d6da6df -->
+<!-- phil-dev source-sha256=b5f3b68f6b1b5944346960445bd961dd05576b5b21385d319371ceae42633b14 -->
 # Référence
 
 Chaque type du bundle, avec son rôle.
@@ -41,6 +41,7 @@ Chaque type du bundle, avec son rôle.
 | `Infrastructure\Console\ForgetHistoryCommand` | `phil:library:forget-history` |
 | `Infrastructure\Form\SearchType`, `LendType`, `ReturnType`, `TitleType`, `CopyType`, `TitleData` | Les formulaires des pages |
 | `Infrastructure\Http\CatalogueController`, `DeskController`, `AdminController`, `MemberLoansController`, `Pages` | Les pages |
+| `Infrastructure\Http\PageQuery` | La page d'une liste, lue dans la chaîne de requête par `#[MapQueryString]` dans ses bornes |
 | `Infrastructure\Twig\LibraryExtension`, `KitComponents` | `phil_library_kit()` et `phil_library_timezone()` |
 | `Infrastructure\DependencyInjection\LibraryPass`, `KitSubdirectoryPass` | Ce qui dépend de l'application, et le sous-répertoire du kit |
 | `Infrastructure\EasyAdmin\LibraryAdmin` | Les liens d'une interface d'administration EasyAdmin |

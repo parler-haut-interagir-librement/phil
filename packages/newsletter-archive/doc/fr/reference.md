@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=82dbab518a7ec8f3b7df184c4474dbe17f492271c3f0ca9110ac69f220a32c09 -->
+<!-- phil-dev source-sha256=f8b992b962d457c437b213f7a3644f817e61d658f43b04d65ec3bf434b0d09f7 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -26,6 +26,7 @@ Chaque type public du paquet, avec son rôle.
 | `Infrastructure\Dbal\ArchiveSchema` | Les tables de l'archive, ajoutées à un schéma qui en manque. |
 | `Infrastructure\Dbal\ArchiveSchemaListener` | Ajoute les tables au schéma que génère l'ORM. |
 | `Infrastructure\Http\ArchiveController` | La liste, le numéro et la page partagée. |
+| `Infrastructure\Http\PageQuery` | La page d'une liste, lue dans la chaîne de requête par `#[MapQueryString]` dans ses bornes. |
 | `Infrastructure\Routing\RouterIssueUrls` | `IssueUrls` à partir du routeur, et les noms des routes. |
 | `Infrastructure\Console\ArchiveCommand` | `phil:newsletter-archive` : publier, dépublier, partager, révoquer, changer les étiquettes. |
 | `Infrastructure\DependencyInjection\ArchiveServices` | Enregistre les services à partir de la configuration. |

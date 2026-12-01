@@ -16,10 +16,12 @@ use Phil\IncidentModeBundle\Application\DurationInput;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 use Twig\Environment;
 
 /**
@@ -61,11 +63,11 @@ final readonly class IncidentAdminController
     ) {
     }
 
-    public function index(Request $request): Response
+    public function index(#[MapQueryString(serializationContext: [AbstractNormalizer::SKIP_INVALID_ATTRIBUTES => true])] PageQuery $query): Response
     {
         $this->allow();
 
-        return $this->page(max(1, $request->query->getInt('page', 1)));
+        return $this->page($query->page);
     }
 
     public function start(Request $request): Response
