@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=041c9f96f702e6d0e65255518d22f115b7fe29539c5fc36cbaa80d22c13eeacd -->
+<!-- phil-dev source-sha256=760c196ade6033644c4c2077635503fb735601621038e799cb56c12274c38f6f -->
 # Référence
 
 | Type ou fichier | Rôle |
@@ -38,6 +38,7 @@
 | `config/routes.php` | La route du simple formulaire |
 | `templates/components/Reactions.html.twig`, `templates/stopped.html.twig` | Le composant et la page d'une réaction arrêtée |
 | `translations/phil_reactions.{en,fr}.php` | Les textes |
+| `translations/phil_reactions+intl-icu.{en,fr}.php` | Les textes qui suivent un nombre, en ICU MessageFormat |
 | `assets/src/reactions_controller.js`, `picker_controller.js`, `lib/search.js` | Les contrôleurs Stimulus et la recherche |
 | `assets/styles/reactions.css` | La disposition autour des recettes |
 | `assets/package.json` | Les contrôleurs pour Symfony Flex et StimulusBundle, chargés paresseusement |

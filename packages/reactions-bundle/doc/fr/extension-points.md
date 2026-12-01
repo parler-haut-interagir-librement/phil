@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a8b1c43aa249aa77d3cfa7c0066af7bfa956a4348aeba673743bb5e6be03b054 -->
+<!-- phil-dev source-sha256=a6688d1d57394713b089897e6780134c16352116cd661413c4c4aff99d3424f7 -->
 # Points d'extension
 
 | Point | Comment |
@@ -16,4 +16,5 @@
 | L'apparence d'un bouton | Les recettes, du code de l'application une fois installées |
 | La page après une réaction arrêtée | `templates/bundles/PhilReactionsBundle/stopped.html.twig` |
 | Les textes | Le domaine de traduction `phil_reactions` |
+| Les libellés qui suivent un nombre | Le catalogue `phil_reactions+intl-icu`, en ICU MessageFormat : `reactions.count` et `reactions.names.others`, où `{count}` choisit la forme du pluriel |
 | La liste des noms | `format_list` de twig/intl-extra, dans la langue du traducteur ; l'extension de TwigExtraBundle quand elle est enregistrée |

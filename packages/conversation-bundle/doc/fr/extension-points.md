@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=44c234ca861d13b563bfe524c879853e49a0cfd5ffdf9288c92b2c6e682ceae8 -->
+<!-- phil-dev source-sha256=4bcd60f218d9ddb2d5fcaef4659a83c62d5aed8a42e002ed24c26b9ccf5c161b -->
 # Points d'extension
 
 Le bundle est dans ses versions `0.x` : les ports, les événements et les services ci-dessous peuvent changer dans une
@@ -98,3 +98,7 @@ Les pages sont les gabarits `@PhilConversation/inbox.html.twig`, `thread.html.tw
 `start.html.twig` et `settings.html.twig`, qu'une application remplace dans `templates/bundles/PhilConversationBundle/`,
 et la mise en page que nomme `phil_conversation.layout`. Leurs libellés sont dans le domaine de traduction
 `phil_conversation`.
+
+Les libellés qui suivent un nombre — `inbox.unread`, `inbox.new` — sont dans le catalogue
+`phil_conversation+intl-icu`, en ICU MessageFormat : une application les redéfinit dans son propre
+`translations/phil_conversation+intl-icu.<locale>.*`, où `{count}` choisit la forme du pluriel et `#` l'écrit.

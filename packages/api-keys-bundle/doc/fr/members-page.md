@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=45d16c875e515c2f188d8eb4abd88fa31be4f617c1a923c091cd891c5f03deae -->
+<!-- phil-dev source-sha256=b6d1ad5806d64603041e425d314a51462c2f8326869ef2389652c8b648b868ea -->
 # La page des membres
 
 Une page où un membre connecté liste ses jetons, en crée un (son texte montré une fois, dans la réponse au formulaire)
@@ -136,3 +136,7 @@ de `scope_translation_domain`, `phil_api_keys` par défaut : une application les
 scope.projects_read: Lire les projets
 scope.projects_write: Créer et modifier les projets
 ```
+
+Le libellé qui suit un nombre, `api_keys.form.days`, est dans le catalogue `phil_api_keys+intl-icu`, en ICU
+MessageFormat : une application le redéfinit dans son propre `translations/phil_api_keys+intl-icu.<locale>.*`, où
+`{count}` choisit la forme du pluriel et `#` l'écrit.

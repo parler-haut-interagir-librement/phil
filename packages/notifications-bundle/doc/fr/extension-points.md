@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3f4127ff74b2685d656201395ca1aa2145d97f84d23a4cab50ee5caa35ade544 -->
+<!-- phil-dev source-sha256=e9adc47ae542776f0a08053b90619825888239f88a5067127ab526eba92f9038 -->
 # Points d'extension
 
 Ce qu'une application implémente, configure, remplace ou utilise. Chaque port est une interface d'un espace de noms
@@ -223,6 +223,10 @@ ils contiennent des adresses et du texte ; voir [Envoi](sending.md#messenger).
 sous `templates/bundles/PhilNotificationsBundle/`. Le
 domaine `phil_notifications` contient les gabarits des types, qu'écrit l'application, et les libellés du centre, fournis
 en anglais et en français.
+
+Les libellés qui suivent un nombre — `centre.unread`, `digest.subject.daily`, `digest.subject.weekly` — sont dans le
+catalogue `phil_notifications+intl-icu`, en ICU MessageFormat : une application les redéfinit dans son propre
+`translations/phil_notifications+intl-icu.<locale>.*`, où `{count}` choisit la forme du pluriel et `#` l'écrit.
 
 ## Stabilité
 

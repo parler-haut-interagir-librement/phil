@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=285f98694f58d6be2b4d681874c4ae84eb54aced460d08935ae9be1479706afb -->
+<!-- phil-dev source-sha256=aaed2df32d6e6c785d150a83441cebb540ac244c063b3ac8371c4d31b07dc847 -->
 # Livraison
 
 ## Publier une activité
@@ -81,7 +81,9 @@ besoin d'aucun calendrier propre pour cela.
 | `data` | `event`, la sorte d'événement, et `activity`, son identifiant |
 | `dedupeKey` | `follow:<activity>` |
 
-Les traductions des types du bundle reçoivent `%subject%`, `%actor%`, `%count%`, `%event%` et `%activity%`.
+Les traductions des types du bundle reçoivent `%subject%`, `%actor%`, `%count%`, `%event%` et `%activity%`. Les corps,
+qui suivent le nombre, sont dans le catalogue `phil_notifications+intl-icu`, en ICU MessageFormat, où les mêmes valeurs
+se nomment `{subject}`, `{actor}`, `{count}`, `{event}` et `{activity}`.
 
 ## La purge
 
