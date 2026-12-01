@@ -13,13 +13,13 @@ use Phil\FeatureFlagsBundle\Domain\Edit\RevisedDefinition;
 use Phil\FeatureFlagsBundle\Domain\Flag\FlagName;
 use Phil\FeatureFlagsBundle\Infrastructure\Configuration\FlagDefinitionFormat;
 use Phil\FeatureFlagsBundle\Infrastructure\Http\FlagAdminController;
-use Phil\FeatureFlagsBundle\Tests\Unit\Fixture\FrozenClock;
 use Phil\FeatureFlagsBundle\Tests\Unit\Fixture\InMemoryDefinitions;
 use Phil\FeatureFlagsBundle\Tests\Unit\Fixture\InMemoryFlagStore;
 use Phil\FeatureFlagsBundle\Tests\Unit\Fixture\ListAuthorizer;
 use Phil\FeatureFlagsBundle\Tests\Unit\Fixture\RecordingAuditor;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -214,13 +214,13 @@ final class FlagAdminControllerEditTest extends TestCase
 
         return new FlagAdminController(
             new FlagCatalog([]),
-            new FlagToggler($authorizer, new InMemoryFlagStore(), new RecordingAuditor(), new FrozenClock()),
+            new FlagToggler($authorizer, new InMemoryFlagStore(), new RecordingAuditor(), new MockClock('2026-01-01T00:00:00+00:00')),
             $actors,
             $twig,
             $urls,
-            new FrozenClock(),
+            new MockClock('2026-01-01T00:00:00+00:00'),
             'layout.html.twig',
-            new FlagEditor($authorizer, $this->definitions, new InMemoryFlagStore(), new RecordingAuditor(), new FrozenClock(), new FlagCatalog([])),
+            new FlagEditor($authorizer, $this->definitions, new InMemoryFlagStore(), new RecordingAuditor(), new MockClock('2026-01-01T00:00:00+00:00'), new FlagCatalog([])),
             $this->definitions,
         );
     }

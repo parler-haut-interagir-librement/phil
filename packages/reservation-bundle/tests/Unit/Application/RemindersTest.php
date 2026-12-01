@@ -10,12 +10,12 @@ use Phil\Reservation\Interval;
 use Phil\ReservationBundle\Application\Reminders;
 use Phil\ReservationBundle\Domain\Model\BookableResource;
 use Phil\ReservationBundle\Domain\Model\Reservation;
-use Phil\ReservationBundle\Tests\Unit\Fixture\FrozenClock;
 use Phil\ReservationBundle\Tests\Unit\Fixture\InMemoryReservations;
 use Phil\ReservationBundle\Tests\Unit\Fixture\InMemoryResources;
 use Phil\ReservationBundle\Tests\Unit\Fixture\RecordingSender;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(Reminders::class)]
 final class RemindersTest extends TestCase
@@ -30,7 +30,7 @@ final class RemindersTest extends TestCase
         $resources = new InMemoryResources();
         $reservations = new InMemoryReservations();
         $sender = new RecordingSender();
-        $clock = new FrozenClock($this->at('2026-11-09 19:00'));
+        $clock = new MockClock($this->at('2026-11-09 19:00'));
         $room = BookableResource::create('Salle', 1, 'America/Toronto');
         $room->remindBefore(1440, 60);
 
@@ -58,7 +58,7 @@ final class RemindersTest extends TestCase
         self::assertSame('2026-11-10 19:00', $reservations->asked[0]->end->format('Y-m-d H:i'));
         self::assertSame(0, $reminders->send());
 
-        $clock->now = $this->at('2026-11-10 18:00');
+        $clock->modify('2026-11-10 18:00');
         self::assertSame(1, $reminders->send());
         self::assertSame([[$soon->id, 1440], [$soon->id, 60]], $sender->sent);
         self::assertSame([50, 500, 500], $reservations->limits);
@@ -71,9 +71,9 @@ final class RemindersTest extends TestCase
 
         $reservations = new InMemoryReservations();
 
-        self::assertSame(0, new Reminders($resources, $reservations, new RecordingSender(), new FrozenClock())->send());
+        self::assertSame(0, new Reminders($resources, $reservations, new RecordingSender(), new MockClock('2026-11-01 12:00:00 UTC'))->send());
         self::assertSame([], $reservations->limits);
-        self::assertSame(0, new Reminders(new InMemoryResources(), $reservations, new RecordingSender(), new FrozenClock())->send());
+        self::assertSame(0, new Reminders(new InMemoryResources(), $reservations, new RecordingSender(), new MockClock('2026-11-01 12:00:00 UTC'))->send());
     }
 
     public function testTheFurthestReminderOfAllResourcesBoundsTheRead(): void
@@ -89,7 +89,7 @@ final class RemindersTest extends TestCase
         $resources->save($far);
 
         $reservations = new InMemoryReservations();
-        $clock = new FrozenClock(new DateTimeImmutable('2026-11-01 12:00 UTC'));
+        $clock = new MockClock(new DateTimeImmutable('2026-11-01 12:00 UTC'));
 
         new Reminders($resources, $reservations, new RecordingSender(), $clock)->send();
 

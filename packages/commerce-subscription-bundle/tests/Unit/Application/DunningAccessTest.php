@@ -18,6 +18,7 @@ use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 
 /**
  * A renewal past due keeps what the offer's dunning stages say, counted from its first failure.
@@ -25,6 +26,8 @@ use Symfony\Component\Clock\MockClock;
 #[CoversClass(FeatureAccess::class)]
 final class DunningAccessTest extends TestCase
 {
+    use ClockSensitiveTrait;
+
     public function testThePastDueSubscriberLosesFeaturesStageByStage(): void
     {
         $offer = Offer::create('club', 'club', 0, 'Club', Money::zero(Currency::of('CAD')), BillingPeriod::of(BillingUnit::Month), 0, 'digital', ['read', 'post', 'export']);
@@ -56,15 +59,16 @@ final class DunningAccessTest extends TestCase
         self::assertSame(['read', 'post', 'export'], $access->features('member-1'));
     }
 
-    public function testWithoutAClockTheMomentIsNow(): void
+    public function testWithoutAClockTheMomentIsThatOfTheGlobalClock(): void
     {
+        self::mockTime('2026-12-31 23:59:59 UTC');
         $offer = Offer::create('club', 'club', 0, 'Club', Money::zero(Currency::of('CAD')), BillingPeriod::of(BillingUnit::Month), 0, 'digital', ['read']);
-        $offer->changeDunning([DunningStage::cut(0)]);
+        $offer->changeDunning([DunningStage::cut(10)]);
 
         $subscriptions = new InMemorySubscriptions();
-        $subscription = Subscription::start($offer, 'member-1', new DateTimeImmutable('-60 days'));
-        $subscription->awaitPayment('R2', new DateTimeImmutable());
-        $subscription->paymentFailed('R2', 5, new DateTimeImmutable());
+        $subscription = Subscription::start($offer, 'member-1', new DateTimeImmutable('2026-10-21 00:00 UTC'));
+        $subscription->awaitPayment('R2', new DateTimeImmutable('2026-12-21 00:00 UTC'));
+        $subscription->paymentFailed('R2', 5, new DateTimeImmutable('2026-12-21 00:00 UTC'));
 
         $subscriptions->add($subscription);
 

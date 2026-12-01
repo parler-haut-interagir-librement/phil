@@ -14,11 +14,11 @@ use Phil\OpenBadgesBundle\Infrastructure\Http\CredentialCheck;
 use Phil\OpenBadgesBundle\Infrastructure\Http\IssuerController;
 use Phil\OpenBadgesBundle\Infrastructure\Http\StatusListController;
 use Phil\OpenBadgesBundle\Infrastructure\Http\VerificationController;
-use Phil\OpenBadgesBundle\Tests\Unit\Fixture\FrozenClock;
 use Phil\OpenBadgesBundle\Tests\Unit\Fixture\Kit;
 use Phil\OpenBadgesBundle\Tests\Unit\Fixture\Lists;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -64,14 +64,14 @@ final class HttpTest extends TestCase
         self::assertSame(300, $response->getMaxAge());
         self::assertTrue($response->headers->hasCacheControlDirective('public'));
         self::assertStringContainsString('"id":"https://example.com/open-badges/status/main"', (string) $response->getContent());
-        $verified = Kit::verifier()->verify((string) $response->getContent(), new FrozenClock()->now());
+        $verified = Kit::verifier()->verify((string) $response->getContent(), new MockClock('2026-11-08 10:00:00 UTC')->now());
         self::assertSame('2026-11-08T10:00:00Z', $verified->credential['validFrom'] ?? null);
         self::assertSame('2026-11-08T10:05:00Z', $verified->credential['validUntil'] ?? null);
         self::assertTrue(new StatusListIssuer(Kit::issuer())->applies(Kit::urls()->entry('main', 7), $verified->credential));
 
         $token = $this->statusLists(Securing::JWT)->show('paused');
         self::assertSame('application/vc+jwt', $token->headers->get('Content-Type'));
-        $subject = Kit::verifier()->verify((string) $token->getContent(), new FrozenClock()->now())->credential['credentialSubject'] ?? null;
+        $subject = Kit::verifier()->verify((string) $token->getContent(), new MockClock('2026-11-08 10:00:00 UTC')->now())->credential['credentialSubject'] ?? null;
         self::assertIsArray($subject);
         self::assertSame('suspension', $subject['statusPurpose'] ?? null);
     }
@@ -85,7 +85,7 @@ final class HttpTest extends TestCase
     public function testWithoutListsNoneIsFound(): void
     {
         $this->expectException(NotFoundHttpException::class);
-        new StatusListController(new StatusListIssuer(Kit::issuer()), new Securing(Kit::signer(), Kit::METHOD, Securing::JWT, new FrozenClock()), Kit::urls(), new FrozenClock(), 131_072, 300)->show('main');
+        new StatusListController(new StatusListIssuer(Kit::issuer()), new Securing(Kit::signer(), Kit::METHOD, Securing::JWT, new MockClock('2026-11-08 10:00:00 UTC')), Kit::urls(), new MockClock('2026-11-08 10:00:00 UTC'), 131_072, 300)->show('main');
     }
 
     public function testTheCheckOfACredential(): void
@@ -111,7 +111,7 @@ final class HttpTest extends TestCase
         self::assertTrue($check->check(Kit::token(Kit::urls()->entry('paused', 3, 'suspension')))->statusApplies);
         self::assertNull($check->check(Kit::token(Kit::urls()->entry('missing', 3)))->statusApplies);
         self::assertNull($check->check(Kit::token(Kit::urls('partner.example')->entry('main', 7)))->statusApplies);
-        self::assertNull(new CredentialCheck(Kit::verifier(), new FrozenClock(), Kit::urls())->check(Kit::token(Kit::urls()->entry('main', 7)))->statusApplies);
+        self::assertNull(new CredentialCheck(Kit::verifier(), new MockClock('2026-11-08 10:00:00 UTC'), Kit::urls())->check(Kit::token(Kit::urls()->entry('main', 7)))->statusApplies);
         self::assertTrue($check->check(Kit::token(), '   ')->holds());
 
         $refused = $check->check('hello');
@@ -185,12 +185,12 @@ final class HttpTest extends TestCase
 
     private function statusLists(string $format): StatusListController
     {
-        return new StatusListController(new StatusListIssuer(Kit::issuer()), new Securing(Kit::signer(), Kit::METHOD, $format, new FrozenClock()), Kit::urls(), new FrozenClock(), 131_072, 300, new Lists());
+        return new StatusListController(new StatusListIssuer(Kit::issuer()), new Securing(Kit::signer(), Kit::METHOD, $format, new MockClock('2026-11-08 10:00:00 UTC')), Kit::urls(), new MockClock('2026-11-08 10:00:00 UTC'), 131_072, 300, new Lists());
     }
 
     private function check(): CredentialCheck
     {
-        return new CredentialCheck(Kit::verifier(), new FrozenClock(), Kit::urls(), new Lists());
+        return new CredentialCheck(Kit::verifier(), new MockClock('2026-11-08 10:00:00 UTC'), Kit::urls(), new Lists());
     }
 
     private function page(int $maxUpload = 2048): VerificationController

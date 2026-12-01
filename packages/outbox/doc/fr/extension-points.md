@@ -36,5 +36,5 @@ relaie vers un bus de Messenger.
 
 ## L'horloge et le recul
 
-N'importe quel `ClockInterface` de PSR-20, `SystemClock` en UTC par défaut. `Backoff` prend son premier délai, son délai
-le plus long et son nombre de tentatives.
+N'importe quel `ClockInterface` de PSR-20 ; l'horloge globale de `symfony/clock`, `Clock::get()` en UTC, par défaut.
+`Backoff` prend son premier délai, son délai le plus long et son nombre de tentatives.

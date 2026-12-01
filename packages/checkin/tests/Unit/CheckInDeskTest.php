@@ -21,11 +21,11 @@ use Phil\Checkin\ScanId;
 use Phil\Checkin\ScanOutcome;
 use Phil\Checkin\ScanResult;
 use Phil\Checkin\Tests\Unit\Fixture\FixedCredentials;
-use Phil\Checkin\Tests\Unit\Fixture\FrozenClock;
 use Phil\Checkin\Tests\Unit\Fixture\ScriptedLedger;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(CheckInDesk::class)]
 #[CoversClass(ScanResult::class)]
@@ -34,7 +34,7 @@ final class CheckInDeskTest extends TestCase
 {
     private FixedCredentials $credentials;
 
-    private FrozenClock $clock;
+    private MockClock $clock;
 
     private CheckpointId $hall;
 
@@ -46,7 +46,7 @@ final class CheckInDeskTest extends TestCase
             'CODE-1' => Credential::of('T-1', 'Élise'),
             'CODE-2' => Credential::of('T-2', maxEntries: null),
         ]);
-        $this->clock = new FrozenClock();
+        $this->clock = new MockClock('2026-11-08T10:00:00+00:00');
         $this->hall = CheckpointId::of('hall');
         $this->device = DeviceId::of('door-1');
     }
@@ -76,8 +76,8 @@ final class CheckInDeskTest extends TestCase
         self::assertFalse($result->replayed);
         self::assertSame([$result->checkIn], $ledger->all());
         self::assertSame('s1', $result->checkIn?->id->value);
-        self::assertSame($this->clock->now(), $result->checkIn->scannedAt);
-        self::assertSame($this->clock->now(), $result->checkIn->recordedAt);
+        self::assertEquals($this->clock->now(), $result->checkIn->scannedAt);
+        self::assertEquals($this->clock->now(), $result->checkIn->recordedAt);
         self::assertSame('door-1', $result->checkIn->device->value);
         self::assertSame(Direction::In, $result->checkIn->direction);
         self::assertSame(1, $result->checkIn->sequence);
@@ -89,7 +89,7 @@ final class CheckInDeskTest extends TestCase
         $desk = $this->desk($ledger);
         $desk->scan(CredentialCode::of('CODE-1'), $this->hall, $this->device);
 
-        $this->clock->advance(60);
+        $this->clock->sleep(60);
         $result = $desk->scan(CredentialCode::of('CODE-1'), $this->hall, $this->device);
 
         self::assertSame(ScanOutcome::AlreadyAdmitted, $result->outcome);
@@ -121,7 +121,7 @@ final class CheckInDeskTest extends TestCase
         $ledger = new InMemoryCheckInLedger();
         $desk = $this->desk($ledger);
         $first = $desk->scan(CredentialCode::of('CODE-1'), $this->hall, $this->device, id: ScanId::of('s1'));
-        $this->clock->advance(60);
+        $this->clock->sleep(60);
         $again = $desk->scan(CredentialCode::of('CODE-1'), $this->hall, $this->device, id: ScanId::of('s1'));
 
         self::assertSame(ScanOutcome::Admitted, $again->outcome);

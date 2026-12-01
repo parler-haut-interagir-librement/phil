@@ -9,6 +9,7 @@ use Phil\Outbox\Contract\Outbox;
 use Phil\Outbox\Contract\OutboxStore;
 use Phil\Outbox\Exception\UnknownEventType;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\Clock;
 
 /**
  * The outbox on a store: a record is checked against the allowlist of the codecs and the bounds of a record, dated by
@@ -16,11 +17,14 @@ use Psr\Clock\ClockInterface;
  */
 final readonly class StoreOutbox implements Outbox
 {
+    private ClockInterface $clock;
+
     public function __construct(
         private OutboxStore $store,
         private Codecs $codecs,
-        private ClockInterface $clock = new SystemClock(),
+        ?ClockInterface $clock = null,
     ) {
+        $this->clock = $clock ?? Clock::get()->withTimeZone('UTC');
     }
 
     #[Override]

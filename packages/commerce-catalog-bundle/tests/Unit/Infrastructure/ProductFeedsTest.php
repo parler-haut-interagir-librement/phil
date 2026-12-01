@@ -36,6 +36,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Clock\ClockInterface;
 use Psr\Log\AbstractLogger;
 use Stringable;
+use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
@@ -49,6 +51,8 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 #[CoversClass(PublishProductFeedCommand::class)]
 final class ProductFeedsTest extends TestCase
 {
+    use ClockSensitiveTrait;
+
     /** @var list<array{string, string, array<string, mixed>}> */
     private array $logged = [];
 
@@ -203,18 +207,17 @@ final class ProductFeedsTest extends TestCase
 
     public function testTheFeedIsPricedAtTheTimeOfTheClock(): void
     {
-        $at = new DateTimeImmutable('2026-11-27 12:00:00');
-        $clock = new readonly class($at) implements ClockInterface {
-            public function __construct(private DateTimeImmutable $at)
-            {
-            }
+        self::mockTime('2026-12-31 23:59:59 UTC');
 
-            #[Override]
-            public function now(): DateTimeImmutable
-            {
-                return $this->at;
-            }
-        };
+        self::assertSame(['2026-11-27T12:00:00+00:00'], $this->pricedAt(new MockClock('2026-11-27 12:00:00 UTC')));
+        self::assertSame(['2026-12-31T23:59:59+00:00'], $this->pricedAt(null), 'Without a clock, the global clock gives the time.');
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function pricedAt(?ClockInterface $clock): array
+    {
         $asked = [];
         $prices = new class($asked) implements UnitPriceResolver {
             /** @param list<DateTimeImmutable> $asked */
@@ -233,7 +236,7 @@ final class ProductFeedsTest extends TestCase
 
         new ProductFeeds([$this->definition()], new InMemoryListing($this->listed('DICE')), $clock, new FeedPublisher(), $prices)->publish('google');
 
-        self::assertSame([$at], $asked);
+        return array_map(static fn (DateTimeImmutable $at): string => $at->format(\DATE_ATOM), $asked);
     }
 
     public function testTheCatalogueIsReadPageByPageWithoutFamilies(): void
@@ -284,13 +287,7 @@ final class ProductFeedsTest extends TestCase
 
     public function testTheFeedsArePublishedByName(): void
     {
-        $clock = new class implements ClockInterface {
-            #[Override]
-            public function now(): DateTimeImmutable
-            {
-                return new DateTimeImmutable('2026-11-27 12:00:00');
-            }
-        };
+        $clock = new MockClock('2026-11-27 12:00:00');
         $feeds = new ProductFeeds([$this->definition(), $this->definition('meta', FeedFormat::Tsv)], new InMemoryListing($this->listed('DICE')), $clock, new FeedPublisher(), null, $this->logger());
 
         self::assertSame(['google', 'meta'], $feeds->names());

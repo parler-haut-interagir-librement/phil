@@ -24,7 +24,6 @@ use Phil\CommercePromotionsBundle\Domain\Exception\PromotionRefused;
 use Phil\CommercePromotionsBundle\Domain\Model\Promotion;
 use Phil\CommercePromotionsBundle\Domain\Model\PromotionCode;
 use Phil\CommercePromotionsBundle\Domain\Model\PromotionRedemption;
-use Phil\CommercePromotionsBundle\Tests\Unit\Support\FixedClock;
 use Phil\CommercePromotionsBundle\Tests\Unit\Support\InMemoryProducts;
 use Phil\CommercePromotionsBundle\Tests\Unit\Support\InMemoryPromotions;
 use Phil\Money\Currency;
@@ -33,6 +32,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Xoshiro256StarStar;
 use Random\Randomizer;
+use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(PromotionEvaluator::class)]
 #[CoversClass(PromotionProcessor::class)]
@@ -42,12 +42,12 @@ final class PromotionsTest extends TestCase
 {
     private InMemoryPromotions $promotions;
 
-    private FixedClock $clock;
+    private MockClock $clock;
 
     protected function setUp(): void
     {
         $this->promotions = new InMemoryPromotions();
-        $this->clock = new FixedClock(new DateTimeImmutable('2026-11-28T12:00:00Z'));
+        $this->clock = new MockClock(new DateTimeImmutable('2026-11-28T12:00:00Z'));
     }
 
     /**
@@ -175,7 +175,7 @@ final class PromotionsTest extends TestCase
         self::assertSame([], $this->discounts($this->order(['PDF' => 1])));
         self::assertSame([['product:PDF', 'Web VIP', -100]], $this->discounts($this->order(['PDF' => 1], [], 'web', 'vip')));
 
-        $this->clock->now = new DateTimeImmutable('2026-12-01T00:00:00Z');
+        $this->clock->modify('2026-12-01T00:00:00Z');
         self::assertSame([], $this->discounts($this->order(['PDF' => 1], [], 'web', 'vip')));
     }
 
@@ -417,7 +417,7 @@ final class PromotionsTest extends TestCase
         $order->enterCode('NOPE');
         $order->enterCode('nope');
         $order->enterCode('OTHER');
-        new PromotionEvaluator($this->promotions)->evaluate($order, $this->clock->now);
+        new PromotionEvaluator($this->promotions)->evaluate($order, $this->clock->now());
 
         self::assertSame(['NOPE' => 1, 'OTHER' => 1], $this->promotions->lookups);
     }
@@ -460,7 +460,7 @@ final class PromotionsTest extends TestCase
         $order->enterCode('ONE');
         $order->enterCode('TWO');
 
-        $applied = new PromotionEvaluator($this->promotions)->evaluate($order, $this->clock->now);
+        $applied = new PromotionEvaluator($this->promotions)->evaluate($order, $this->clock->now());
 
         self::assertSame([[$first, 'ONE', -100], [$second, 'TWO', -90]], array_map(static fn (array $one): array => [$one['promotion'], $one['code']?->code, $one['adjustments'][0]->amount->minorUnits], $applied));
     }
@@ -512,7 +512,7 @@ final class PromotionsTest extends TestCase
             [new PromotionProcessor(new PromotionEvaluator($this->promotions), $this->clock), new TaxOrderProcessor(new ConfiguredTaxRates(['goods' => ['QC' => ['GST' => '5', 'QST' => '9.975']]]))],
         );
         $order = Order::open('1', Currency::of('CAD'));
-        $context = PricingContext::of(1, $this->clock->now);
+        $context = PricingContext::of(1, $this->clock->now());
         $modifier->changeAudience($order, $channel, $group, $context);
 
         foreach ($lines as $sku => $quantity) {

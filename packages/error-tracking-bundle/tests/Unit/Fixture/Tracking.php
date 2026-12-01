@@ -12,6 +12,7 @@ use Phil\ErrorTracking\Sampler;
 use Phil\ErrorTracking\Scrubber;
 use Phil\ErrorTrackingBundle\Application\SafeCapture;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\Clock\MockClock;
 use Throwable;
 
 /**
@@ -33,7 +34,7 @@ final readonly class Tracking
     public function __construct(array $ignored = [], ?LoggerInterface $logger = null, ?GroupAlerter $alerter = null)
     {
         $this->store = new MemoryStore();
-        $this->factory = new EventFactory('/srv/project-under-test', new FrozenClock(), '1.0.0', 'test');
+        $this->factory = new EventFactory('/srv/project-under-test', new MockClock('2026-11-08T10:00:00+00:00'), '1.0.0', 'test');
         $this->tracker = new ErrorTracker($this->factory, $this->store, new Scrubber(), new Fingerprinter(), new Sampler(), null, $alerter);
         $this->capture = new SafeCapture($this->tracker, $ignored, $logger);
     }

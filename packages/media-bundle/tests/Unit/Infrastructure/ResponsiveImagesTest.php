@@ -23,9 +23,9 @@ use Phil\MediaBundle\Infrastructure\Twig\MediaExtension;
 use Phil\MediaBundle\Infrastructure\Twig\ResponsiveImages;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Database;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Images;
-use Phil\MediaBundle\Tests\Unit\Fixtures\MutableClock;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\Routing\Generator\UrlGenerator;
 use Symfony\Component\Routing\Loader\PhpFileLoader;
@@ -46,7 +46,7 @@ final class ResponsiveImagesTest extends TestCase
     protected function setUp(): void
     {
         $repository = new DoctrineMediaRepository(Database::entityManager());
-        $clock = new MutableClock(new DateTimeImmutable('2026-11-06 12:00 UTC'));
+        $clock = new MockClock(new DateTimeImmutable('2026-11-06 12:00 UTC'));
         $this->library = new MediaLibrary($repository, new FilesystemStorage(Images::directory()), new GdImageProcessor(), $clock, [
             'card' => ImageFormat::transforming('card', [Crop::of(300, 200)], widths: [100, 150, 300, 600]),
             'plain' => ImageFormat::of('plain', 100, 100),

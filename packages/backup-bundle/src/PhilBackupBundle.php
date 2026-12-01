@@ -238,8 +238,8 @@ final class PhilBackupBundle extends AbstractBundle
             $lock = new Reference(BackupLock::class);
         }
 
-        $services->set(CreateBackupCommand::class)->args([new Reference(Backups::class), $lock])->tag('console.command');
-        $services->set(RestoreBackupCommand::class)->args([new Reference(Backups::class), new Reference(RestoreGuard::class), $config['restore']['keep_before_restore'], $lock])->tag('console.command');
+        $services->set(CreateBackupCommand::class)->args([new Reference(Backups::class), $lock, new Reference('clock', ContainerInterface::NULL_ON_INVALID_REFERENCE)])->tag('console.command');
+        $services->set(RestoreBackupCommand::class)->args([new Reference(Backups::class), new Reference(RestoreGuard::class), $config['restore']['keep_before_restore'], $lock, new Reference('clock', ContainerInterface::NULL_ON_INVALID_REFERENCE)])->tag('console.command');
         $services->set(VerifyBackupCommand::class)->args([new Reference(Backups::class), $config['verify']['database'], $lock])->tag('console.command');
         $services->set(MonitorBackupCommand::class)->args([new Reference(Backups::class), $config['monitor']['max_age_hours'], new Reference('clock', ContainerInterface::NULL_ON_INVALID_REFERENCE)])->tag('console.command');
     }

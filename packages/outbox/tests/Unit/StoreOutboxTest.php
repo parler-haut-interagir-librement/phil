@@ -12,16 +12,17 @@ use Phil\Outbox\Exception\UnknownEventType;
 use Phil\Outbox\Memory\InMemoryOutboxStore;
 use Phil\Outbox\RecordState;
 use Phil\Outbox\StoreOutbox;
-use Phil\Outbox\SystemClock;
 use Phil\Outbox\Tests\Unit\Fixture\CompletionCodec;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 
 #[CoversClass(StoreOutbox::class)]
-#[CoversClass(SystemClock::class)]
 final class StoreOutboxTest extends TestCase
 {
+    use ClockSensitiveTrait;
+
     public function testARecordIsAddedPendingAndDatedByTheClock(): void
     {
         $store = new InMemoryOutboxStore();
@@ -61,13 +62,13 @@ final class StoreOutboxTest extends TestCase
         new StoreOutbox(new InMemoryOutboxStore(), new Codecs([new CompletionCodec()]))->record('set.completed', ['amount' => 1.5]);
     }
 
-    public function testTheSystemClockTellsTheTimeInUtc(): void
+    public function testWithoutAClockARecordIsDatedByTheGlobalClockInUtc(): void
     {
-        $before = new DateTimeImmutable();
-        $now = new SystemClock()->now();
+        self::mockTime(new DateTimeImmutable('2026-12-31 18:59:59', new DateTimeZone('America/Toronto')));
+        $store = new InMemoryOutboxStore();
 
-        self::assertEquals(new DateTimeZone('UTC'), $now->getTimezone());
-        self::assertGreaterThanOrEqual($before->getTimestamp(), $now->getTimestamp());
-        self::assertLessThanOrEqual(new DateTimeImmutable()->getTimestamp(), $now->getTimestamp());
+        $occurredAt = $store->find(new StoreOutbox($store, new Codecs([new CompletionCodec()]))->record('set.completed'))?->occurredAt;
+
+        self::assertSame('2026-12-31T23:59:59+00:00', $occurredAt?->format(\DATE_ATOM));
     }
 }

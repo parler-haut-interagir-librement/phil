@@ -15,6 +15,11 @@ The next version is 0.2.0-alpha.
   `SendEmailMessage`, left unrouted, has wrapped it, for Messenger to send the email again once the limiter allows it.
   See [Sending from a message](doc/rendering.md#sending-from-a-message).
 
+### Changed
+
+- `InMemoryTemplateStore` given no clock dates a publication by the global clock of `symfony/clock`, `Clock::get()`, in
+  UTC, which `ClockSensitiveTrait::mockTime()` freezes in a test. Requires `symfony/clock` 8.2.
+
 ## 0.1.0-alpha - 2026-11-27
 
 ### Added

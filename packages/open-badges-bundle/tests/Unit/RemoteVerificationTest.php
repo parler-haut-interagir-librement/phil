@@ -18,7 +18,6 @@ use Phil\OpenBadges\Recipient;
 use Phil\OpenBadges\Verification\CredentialVerifier;
 use Phil\OpenBadgesBundle\Application\Securing;
 use Phil\OpenBadgesBundle\Infrastructure\Verification\RemoteVerificationMethods;
-use Phil\OpenBadgesBundle\Tests\Unit\Fixture\FrozenClock;
 use Phil\OpenBadgesBundle\Tests\Unit\Fixture\Kit;
 use Phil\OpenBadgesBundle\Tests\Unit\Fixture\RsaKeys;
 use Phil\SafeHttp\Limits;
@@ -66,8 +65,8 @@ final class RemoteVerificationTest extends TestCase
     {
         $verifier = $this->verifier([$this->profile()]);
 
-        self::assertSame(self::PARTNER, $verifier->verify(new Securing($this->partner(), self::METHOD, Securing::JWT, new FrozenClock())->secure($this->credential())->content)->issuer());
-        self::assertSame(self::PARTNER, $verifier->verify(new Securing($this->partner(), self::METHOD, Securing::JWT, new FrozenClock())->secure($this->credential())->content)->issuer());
+        self::assertSame(self::PARTNER, $verifier->verify(new Securing($this->partner(), self::METHOD, Securing::JWT, new MockClock('2026-11-08 10:00:00 UTC'))->secure($this->credential())->content)->issuer());
+        self::assertSame(self::PARTNER, $verifier->verify(new Securing($this->partner(), self::METHOD, Securing::JWT, new MockClock('2026-11-08 10:00:00 UTC'))->secure($this->credential())->content)->issuer());
         self::assertSame([self::PARTNER], $this->requested);
         self::assertSame('application/ld+json, application/json;q=0.9', $this->header('accept'));
         self::assertSame('PhilOpenBadges/0.1', $this->header('user-agent'));
@@ -77,7 +76,7 @@ final class RemoteVerificationTest extends TestCase
     public function testADocumentOfAnotherIssuerIsVerifiedByAJsonWebKey(): void
     {
         $profile = $this->profileDocument([['id' => self::METHOD, 'type' => 'JsonWebKey', 'controller' => self::PARTNER, 'publicKeyJwk' => $this->partner()->publicJwk()]]);
-        $document = new Securing($this->partner(), self::METHOD, Securing::DATA_INTEGRITY, new FrozenClock())->secure($this->credential())->content;
+        $document = new Securing($this->partner(), self::METHOD, Securing::DATA_INTEGRITY, new MockClock('2026-11-08 10:00:00 UTC'))->secure($this->credential())->content;
 
         self::assertSame(self::PARTNER, $this->verifier([$this->json($profile)])->verify($document, new DateTimeImmutable('2026-12-01 UTC'))->issuer());
     }
@@ -420,7 +419,7 @@ final class RemoteVerificationTest extends TestCase
     {
         $signer = RsaKeys::signer();
         $profile = $this->profileDocument([['id' => self::METHOD, 'type' => 'JsonWebKey', 'controller' => self::PARTNER, 'publicKeyJwk' => [...$signer->publicJwk(), 'kid' => 'key-1']]]);
-        $token = new Securing($signer, self::METHOD, Securing::JWT, new FrozenClock())->secure($this->credential())->content;
+        $token = new Securing($signer, self::METHOD, Securing::JWT, new MockClock('2026-11-08 10:00:00 UTC'))->secure($this->credential())->content;
         $verifier = $this->verifier([$this->json($profile)]);
 
         self::assertSame(self::PARTNER, $verifier->verify($token)->issuer());
@@ -456,7 +455,7 @@ final class RemoteVerificationTest extends TestCase
         $method = self::DID.'#key-1';
         $document = ['@context' => ['https://www.w3.org/ns/did/v1'], 'id' => self::DID, 'verificationMethod' => [['id' => $method, 'type' => 'Multikey', 'controller' => self::DID, 'publicKeyMultibase' => $this->partner()->verificationKey()->toMultibase()]]];
         $verifier = $this->verifier([$this->json($document)]);
-        $token = new Securing($this->partner(), $method, Securing::JWT, new FrozenClock())->secure($this->credential(self::DID))->content;
+        $token = new Securing($this->partner(), $method, Securing::JWT, new MockClock('2026-11-08 10:00:00 UTC'))->secure($this->credential(self::DID))->content;
 
         self::assertSame(self::DID, $verifier->verify($token)->issuer());
         self::assertSame(self::DID, $verifier->verify($token)->issuer());
@@ -469,7 +468,7 @@ final class RemoteVerificationTest extends TestCase
         $did = self::DID.':badges:2026';
         $signer = RsaKeys::signer();
         $document = ['@context' => ['https://www.w3.org/ns/did/v1'], 'id' => $did, 'verificationMethod' => [['id' => $did.'#rsa', 'type' => 'JsonWebKey', 'controller' => $did, 'publicKeyJwk' => $signer->publicJwk()]], 'assertionMethod' => [$did.'#rsa']];
-        $token = new Securing($signer, $did.'#rsa', Securing::JWT, new FrozenClock())->secure($this->credential($did))->content;
+        $token = new Securing($signer, $did.'#rsa', Securing::JWT, new MockClock('2026-11-08 10:00:00 UTC'))->secure($this->credential($did))->content;
 
         self::assertSame($did, $this->verifier([$this->json($document)])->verify($token)->issuer());
         self::assertSame(['https://partner.example/badges/2026/did.json'], $this->requested);

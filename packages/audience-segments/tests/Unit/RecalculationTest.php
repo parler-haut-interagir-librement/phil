@@ -14,7 +14,6 @@ use Phil\AudienceSegments\Recalculation;
 use Phil\AudienceSegments\RecalculationReport;
 use Phil\AudienceSegments\Segment;
 use Phil\AudienceSegments\Segments;
-use Phil\AudienceSegments\Tests\Support\FixedClock;
 use Phil\AudienceSegments\Tests\Support\MemoryAudience;
 use Phil\AudienceSegments\Tests\Support\MemoryExclusions;
 use Phil\AudienceSegments\Tests\Support\MemoryFacts;
@@ -26,6 +25,7 @@ use Phil\Rules\Rule;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(Recalculation::class)]
 #[CoversClass(RecalculationReport::class)]
@@ -62,8 +62,8 @@ final class RecalculationTest extends TestCase
         self::assertSame(['m1', 'm3'], $this->store->members('gold', null, 10));
         self::assertEquals([new MemberEntered('gold', 'm1', $this->now), new MemberEntered('gold', 'm3', $this->now)], $this->dispatcher->events);
         self::assertSame(['gold', 2, 2, 0], [$report->segment, $report->members, $report->entered, $report->left]);
-        self::assertSame($this->now, $report->at);
-        self::assertSame($this->now, $this->store->lastRecalculation('gold'));
+        self::assertEquals($this->now, $report->at);
+        self::assertEquals($this->now, $this->store->lastRecalculation('gold'));
     }
 
     public function testFindsWhoEnteredAndWhoLeft(): void
@@ -120,7 +120,7 @@ final class RecalculationTest extends TestCase
     {
         $ids = array_map(static fn (int $n): string => \sprintf('m%04d', $n), range(1, 501));
         $this->facts->supporters = array_fill_keys($ids, 'gold');
-        $clock = new FixedClock($this->now);
+        $clock = new MockClock($this->now);
 
         new Recalculation(new Segments(new MemoryAudience(...$ids), new MemoryExclusions(), $clock), $this->store, $this->dispatcher, $clock)->recalculate($this->supporters);
 
@@ -186,7 +186,7 @@ final class RecalculationTest extends TestCase
         $this->expectException(PortContractViolated::class);
         $this->expectExceptionMessageIsOrContains($message);
 
-        new Recalculation(new Segments(new MemoryAudience(), new MemoryExclusions(), new FixedClock()), $store, $this->dispatcher, new FixedClock(), 2)->recalculate($this->supporters);
+        new Recalculation(new Segments(new MemoryAudience(), new MemoryExclusions(), new MockClock('2026-11-21 10:00:00')), $store, $this->dispatcher, new MockClock('2026-11-21 10:00:00'), 2)->recalculate($this->supporters);
     }
 
     /**
@@ -217,7 +217,7 @@ final class RecalculationTest extends TestCase
 
     private function recalculation(MemoryAudience $audience, ?MemoryExclusions $exclusions = null, int $batchSize = 500): Recalculation
     {
-        $clock = new FixedClock($this->now);
+        $clock = new MockClock($this->now);
 
         return new Recalculation(new Segments($audience, $exclusions ?? new MemoryExclusions(), $clock, 2), $this->store, $this->dispatcher, $clock, $batchSize);
     }

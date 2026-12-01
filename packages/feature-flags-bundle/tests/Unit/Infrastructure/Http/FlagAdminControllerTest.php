@@ -15,13 +15,13 @@ use Phil\FeatureFlagsBundle\Domain\Edit\RevisedDefinition;
 use Phil\FeatureFlagsBundle\Domain\Flag\FlagDefinition;
 use Phil\FeatureFlagsBundle\Domain\Flag\FlagName;
 use Phil\FeatureFlagsBundle\Infrastructure\Http\FlagAdminController;
-use Phil\FeatureFlagsBundle\Tests\Unit\Fixture\FrozenClock;
 use Phil\FeatureFlagsBundle\Tests\Unit\Fixture\InMemoryDefinitions;
 use Phil\FeatureFlagsBundle\Tests\Unit\Fixture\InMemoryFlagStore;
 use Phil\FeatureFlagsBundle\Tests\Unit\Fixture\ListAuthorizer;
 use Phil\FeatureFlagsBundle\Tests\Unit\Fixture\RecordingAuditor;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -46,7 +46,7 @@ final class FlagAdminControllerTest extends TestCase
 
     public function testWithoutDefinitionsNoFlagIsEdited(): void
     {
-        $editor = new FlagEditor(new ListAuthorizer(['operator']), new InMemoryDefinitions(), new InMemoryFlagStore(), new RecordingAuditor(), new FrozenClock(), new FlagCatalog([]));
+        $editor = new FlagEditor(new ListAuthorizer(['operator']), new InMemoryDefinitions(), new InMemoryFlagStore(), new RecordingAuditor(), new MockClock('2026-01-01T00:00:00+00:00'), new FlagCatalog([]));
         $controller = $this->controller($editor, null);
 
         $this->assertNotFound(static fn (): mixed => $controller->edit(Request::create('/admin/flags/beta/edit'), 'beta'));
@@ -59,7 +59,7 @@ final class FlagAdminControllerTest extends TestCase
     {
         $read = new InMemoryDefinitions();
         $read->definitions['beta'] = new RevisedDefinition(new FlagDefinition(FlagName::of('beta'), true), 1);
-        $editor = new FlagEditor(new ListAuthorizer(['operator']), new InMemoryDefinitions(), new InMemoryFlagStore(), new RecordingAuditor(), new FrozenClock(), new FlagCatalog([]));
+        $editor = new FlagEditor(new ListAuthorizer(['operator']), new InMemoryDefinitions(), new InMemoryFlagStore(), new RecordingAuditor(), new MockClock('2026-01-01T00:00:00+00:00'), new FlagCatalog([]));
         $request = Request::create('/admin/flags/beta/edit', 'POST', ['revision' => '1', 'definition' => '{"rules": []}', 'description' => '', 'owner' => '', 'kind' => '', 'expires_on' => '', 'reason' => 'Editing.']);
         $request->headers->set('Sec-Fetch-Site', 'same-origin');
 
@@ -93,11 +93,11 @@ final class FlagAdminControllerTest extends TestCase
 
         return new FlagAdminController(
             new FlagCatalog([]),
-            new FlagToggler(new ListAuthorizer(['operator']), new InMemoryFlagStore(), new RecordingAuditor(), new FrozenClock()),
+            new FlagToggler(new ListAuthorizer(['operator']), new InMemoryFlagStore(), new RecordingAuditor(), new MockClock('2026-01-01T00:00:00+00:00')),
             $actors,
             new Environment(new ArrayLoader()),
             self::createStub(UrlGeneratorInterface::class),
-            new FrozenClock(),
+            new MockClock('2026-01-01T00:00:00+00:00'),
             'layout.html.twig',
             $editor,
             $definitions,

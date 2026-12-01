@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Phil\CommerceSubscriptionBundle\Infrastructure\Console;
 
-use DateTimeImmutable;
 use Phil\CommerceSubscriptionBundle\Application\DeliveryAddresses;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\Clock;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
@@ -50,7 +50,7 @@ final readonly class PurgeDeliveryAddressesCommand
         }
 
         try {
-            $erased = $this->addresses->purge($this->clock?->now() ?? new DateTimeImmutable(), $limit);
+            $erased = $this->addresses->purge(($this->clock ?? Clock::get())->now(), $limit);
         } finally {
             $lock?->release();
         }

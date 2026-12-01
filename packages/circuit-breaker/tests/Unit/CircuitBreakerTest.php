@@ -9,16 +9,16 @@ use Phil\CircuitBreaker\CircuitBreaker;
 use Phil\CircuitBreaker\CircuitKey;
 use Phil\CircuitBreaker\CircuitPolicy;
 use Phil\CircuitBreaker\CircuitState;
-use Phil\CircuitBreaker\Tests\Unit\Fixture\FrozenClock;
 use Phil\CircuitBreaker\Tests\Unit\Fixture\InMemoryCircuitStore;
 use Phil\CircuitBreaker\Tests\Unit\Fixture\SwitchableOverride;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(CircuitBreaker::class)]
 final class CircuitBreakerTest extends TestCase
 {
-    private FrozenClock $clock;
+    private MockClock $clock;
 
     private InMemoryCircuitStore $store;
 
@@ -28,7 +28,7 @@ final class CircuitBreakerTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->clock = new FrozenClock();
+        $this->clock = new MockClock('2026-01-01T00:00:00+00:00');
         $this->store = new InMemoryCircuitStore();
         $this->override = new SwitchableOverride();
         $this->breaker = new CircuitBreaker(
@@ -54,10 +54,10 @@ final class CircuitBreakerTest extends TestCase
         self::assertFalse($this->breaker->isAvailable());
         self::assertSame(CircuitState::Open, $this->breaker->state());
 
-        $this->clock->advance(29);
+        $this->clock->sleep(29);
         self::assertFalse($this->breaker->isAvailable());
 
-        $this->clock->advance(1);
+        $this->clock->sleep(1);
         self::assertTrue($this->breaker->isAvailable());
         self::assertSame(CircuitState::HalfOpen, $this->store->snapshots['http.payments']->state, 'the transition is stored');
 

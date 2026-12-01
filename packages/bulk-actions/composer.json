@@ -22,7 +22,9 @@
     "homepage": "https://ph-il.ca",
     "require": {
         "php": ">=8.5",
-        "ext-sodium": "*"
+        "ext-sodium": "*",
+        "psr/clock": "^1.0",
+        "symfony/clock": "^8.2"
     },
     "require-dev": {
         "phpunit/phpunit": "^13.4"

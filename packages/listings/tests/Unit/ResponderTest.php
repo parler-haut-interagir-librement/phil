@@ -23,17 +23,17 @@ use Phil\Listings\ResponseId;
 use Phil\Listings\ResponseStatus;
 use Phil\Listings\Tests\Unit\Fixture\Ages;
 use Phil\Listings\Tests\Unit\Fixture\Blocks;
-use Phil\Listings\Tests\Unit\Fixture\FrozenClock;
 use Phil\Listings\Tests\Unit\Fixture\InMemoryResponseStore;
 use Phil\Listings\Title;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(Responder::class)]
 #[CoversClass(ResponseRefused::class)]
 final class ResponderTest extends TestCase
 {
-    private FrozenClock $clock;
+    private MockClock $clock;
 
     private Blocks $blocks;
 
@@ -43,7 +43,7 @@ final class ResponderTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->clock = new FrozenClock();
+        $this->clock = new MockClock('2026-01-01T00:00:00+00:00');
         $this->blocks = new Blocks();
         $this->ages = new Ages();
         $this->store = new InMemoryResponseStore();
@@ -61,7 +61,7 @@ final class ResponderTest extends TestCase
         self::assertSame(ResponseStatus::Pending, $response->status);
         self::assertSame('l1', $response->listing->value);
         self::assertSame('m1', $response->respondent->value);
-        self::assertSame($this->clock->now(), $response->sentAt);
+        self::assertEquals($this->clock->now(), $response->sentAt);
         self::assertSame($response, $this->store->responses['r1']);
         self::assertSame(0, $this->ages->asked, 'No age is asked of a listing without a minimum.');
     }
@@ -70,7 +70,7 @@ final class ResponderTest extends TestCase
     {
         $policy = KindPolicy::of(ListingKind::of('partner'));
         $listing = $this->listing($policy);
-        $this->clock->advance(30 * 86400);
+        $this->clock->sleep(30 * 86400);
 
         self::assertSame(Refusal::NotOpen, $this->responder($policy)->refusal($listing, MemberId::of('m1')));
     }
@@ -161,20 +161,20 @@ final class ResponderTest extends TestCase
         $responder = $this->responder($policy);
         $first = $responder->respond($listing, ResponseId::of('r1'), MemberId::of('m1'));
         $second = $responder->respond($listing, ResponseId::of('r2'), MemberId::of('m2'));
-        $this->clock->advance(60);
+        $this->clock->sleep(60);
 
         $accepted = $responder->accept($listing, $first);
         self::assertTrue($accepted->permitsContact());
-        self::assertSame($this->clock->now(), $accepted->decidedAt);
+        self::assertEquals($this->clock->now(), $accepted->decidedAt);
         self::assertSame($accepted, $this->store->responses['r1']);
 
         $declined = $responder->decline($listing, $second);
         self::assertSame(ResponseStatus::Declined, $declined->status);
-        self::assertSame($this->clock->now(), $declined->decidedAt);
+        self::assertEquals($this->clock->now(), $declined->decidedAt);
         self::assertSame($declined, $this->store->responses['r2']);
 
         $withdrawn = $responder->withdraw($accepted);
-        self::assertSame($this->clock->now(), $withdrawn->decidedAt);
+        self::assertEquals($this->clock->now(), $withdrawn->decidedAt);
     }
 
     public function testABlockSinceTheResponseForbidsAcceptance(): void
@@ -219,7 +219,7 @@ final class ResponderTest extends TestCase
             }
         }
 
-        $this->clock->advance(30 * 86400);
+        $this->clock->sleep(30 * 86400);
 
         try {
             $this->responder($policy)->accept($listing, $response);

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Phil\UploadScanBundle\Tests\Unit\Infrastructure;
 
-use DateTimeImmutable;
 use Phil\UploadScan\ScanResult;
 use Phil\UploadScanBundle\Application\Exception\QuarantineFailed;
 use Phil\UploadScanBundle\Infrastructure\Quarantine\FilesystemQuarantine;
@@ -12,12 +11,15 @@ use Phil\UploadScanBundle\Tests\Unit\Fixture\Temporary;
 use Phil\UploadScanBundle\Tests\Unit\Fixture\WatchedStream;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 
 #[CoversClass(FilesystemQuarantine::class)]
 #[CoversClass(QuarantineFailed::class)]
 final class FilesystemQuarantineTest extends TestCase
 {
+    use ClockSensitiveTrait;
+
     private string $root;
 
     protected function setUp(): void
@@ -33,12 +35,7 @@ final class FilesystemQuarantineTest extends TestCase
     public function testTheFileIsKeptBesideItsRecordReadableByItsOwnerOnly(): void
     {
         $directory = $this->root.'/var/quarantine';
-        $clock = new class implements ClockInterface {
-            public function now(): DateTimeImmutable
-            {
-                return new DateTimeImmutable('2026-11-08T10:30:00+00:00');
-            }
-        };
+        $clock = new MockClock('2026-11-08T10:30:00+00:00');
 
         $id = new FilesystemQuarantine($directory, $clock)->isolate($this->stream('infected bytes'), "../../etc/\x00passwd\n.png", ScanResult::infected('Eicar-Test-Signature'));
 
@@ -165,14 +162,13 @@ final class FilesystemQuarantineTest extends TestCase
         self::assertNotSame($quarantine->isolate($this->stream('a'), 'a', ScanResult::infected('A')), $quarantine->isolate($this->stream('b'), 'b', ScanResult::infected('B')));
     }
 
-    public function testWithoutAClockTheRecordIsDatedNowAndTheNameIsCut(): void
+    public function testWithoutAClockTheRecordIsDatedByTheGlobalClockAndTheNameIsCut(): void
     {
-        $before = new DateTimeImmutable('-1 second');
+        self::mockTime('2026-12-31 23:59:59 UTC');
         $record = $this->record(new FilesystemQuarantine($this->root)->isolate($this->stream('x'), str_repeat('n', 300), ScanResult::infected('X')));
 
         self::assertSame(str_repeat('n', 255), $record['name']);
-        self::assertIsString($record['quarantined_at']);
-        self::assertGreaterThanOrEqual($before, new DateTimeImmutable($record['quarantined_at']));
+        self::assertSame('2026-12-31T23:59:59+00:00', $record['quarantined_at']);
     }
 
     public function testANameThatIsNotUtf8IsKeptReadable(): void

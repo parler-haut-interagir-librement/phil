@@ -18,9 +18,9 @@ use Phil\MediaBundle\Infrastructure\Storage\FilesystemStorage;
 use Phil\MediaBundle\Infrastructure\Svg\SanitizingSvgPurifier;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Database;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Images;
-use Phil\MediaBundle\Tests\Unit\Fixtures\MutableClock;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(MediaLibrary::class)]
 final class PlaceholderAndSvgTest extends TestCase
@@ -192,8 +192,8 @@ final class PlaceholderAndSvgTest extends TestCase
         };
     }
 
-    private function clock(): MutableClock
+    private function clock(): MockClock
     {
-        return new MutableClock(new DateTimeImmutable('2026-11-04 12:00 UTC'));
+        return new MockClock(new DateTimeImmutable('2026-11-04 12:00 UTC'));
     }
 }

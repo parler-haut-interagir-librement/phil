@@ -11,9 +11,9 @@ use Phil\IpAnonymizer\IpDigest;
 use Phil\IpAnonymizer\KeyedHash;
 use Phil\IpAnonymizer\RotatingSalt;
 use Phil\IpAnonymizer\Salt;
-use Phil\IpAnonymizer\Tests\Unit\Fixture\FrozenClock;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(KeyedHash::class)]
 #[CoversClass(IpDigest::class)]
@@ -43,12 +43,12 @@ final class KeyedHashTest extends TestCase
 
     public function testChangesWithTheSalt(): void
     {
-        $clock = new FrozenClock();
+        $clock = new MockClock('2026-01-01T00:00:00+00:00');
         $hash = new KeyedHash(new RotatingSalt(self::KEY, $clock));
         $address = IpAddress::parse('2001:db8::1');
-        $clock->set('2025-11-08T10:00:00+00:00');
+        $clock->modify('2025-11-08T10:00:00+00:00');
         $today = $hash->digest($address);
-        $clock->set('2025-11-09T10:00:00+00:00');
+        $clock->modify('2025-11-09T10:00:00+00:00');
         $tomorrow = $hash->digest($address);
 
         self::assertFalse($today->equals($tomorrow));

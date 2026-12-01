@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Phil\EmailTemplatesBundle\Infrastructure\Memory;
 
 use DateTimeImmutable;
-use DateTimeZone;
 use Override;
 use Phil\EmailTemplatesBundle\Application\CatalogEntry;
 use Phil\EmailTemplatesBundle\Application\Contract\TemplateStore;
@@ -20,6 +19,7 @@ use Phil\EmailTemplatesBundle\Domain\ValueObject\TemplateDraft;
 use Phil\EmailTemplatesBundle\Domain\ValueObject\TemplateKey;
 use Phil\EmailTemplatesBundle\Domain\ValueObject\TemplateVersion;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\Clock;
 
 /**
  * The templates kept in memory, for tests and for an application without a database: they last as long as the process.
@@ -140,7 +140,7 @@ final class InMemoryTemplateStore implements TemplateStore
 
         $template = $this->templates[$id];
         $published = $template['versions'][$draft->version];
-        $published['publishedAt'] = $this->clock?->now() ?? new DateTimeImmutable('now', new DateTimeZone('UTC'));
+        $published['publishedAt'] = ($this->clock ?? Clock::get()->withTimeZone('UTC'))->now();
         $template['versions'][$draft->version] = $published;
         $template['live'] = $draft->version;
         $template['state'] = PublicationState::Published;

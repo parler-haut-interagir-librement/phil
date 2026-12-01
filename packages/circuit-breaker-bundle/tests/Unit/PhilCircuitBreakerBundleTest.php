@@ -15,11 +15,11 @@ use Phil\CircuitBreakerBundle\Infrastructure\DependencyInjection\SharedStateGuar
 use Phil\CircuitBreakerBundle\Infrastructure\HttpClient\CircuitBreakingHttpClient;
 use Phil\CircuitBreakerBundle\Infrastructure\Profiler\CircuitBreakerDataCollector;
 use Phil\CircuitBreakerBundle\PhilCircuitBreakerBundle;
-use Phil\CircuitBreakerBundle\Tests\Unit\Fixture\FrozenClock;
 use Phil\CircuitBreakerBundle\Tests\Unit\Fixture\InMemoryCircuitStore;
 use Phil\CircuitBreakerBundle\Tests\Unit\Fixture\PaymentsForcedOpen;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -185,7 +185,7 @@ final class PhilCircuitBreakerBundleTest extends TestCase
         $container->setAlias('test.breakers', CircuitBreakers::class)->setPublic(true);
         $container->compile(true);
         $container->set('app.circuits', new InMemoryCircuitStore());
-        $container->set('app.clock', new FrozenClock());
+        $container->set('app.clock', new MockClock('2026-01-01T00:00:00+00:00'));
 
         $breakers = $container->get('test.breakers');
         self::assertInstanceOf(CircuitBreakers::class, $breakers);

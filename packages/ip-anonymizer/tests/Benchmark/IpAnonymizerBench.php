@@ -14,9 +14,9 @@ use Phil\IpAnonymizer\Pipeline;
 use Phil\IpAnonymizer\RotatingSalt;
 use Phil\IpAnonymizer\Salt;
 use Phil\IpAnonymizer\ScopeGeneralisation;
-use Phil\IpAnonymizer\Tests\Unit\Fixture\FrozenClock;
 use Phil\IpAnonymizer\Tests\Unit\Fixture\InMemorySaltStore;
 use Phil\IpAnonymizer\Truncation;
+use Symfony\Component\Clock\MockClock;
 
 /**
  * An address is anonymized on every request that logs or counts it: the reading of the text, each strategy, and a
@@ -50,8 +50,8 @@ final readonly class IpAnonymizerBench
         $this->ipv6 = IpAddress::parse('2001:db8:1234:5678:9abc:def0:1234:5678');
         $this->truncation = new Truncation();
         $this->fixedHash = new KeyedHash(new FixedSalt(Salt::of('bench', str_repeat('k', 32))));
-        $this->rotatingHash = new KeyedHash(new RotatingSalt(str_repeat('m', 32), new FrozenClock()));
-        $this->forgottenHash = new KeyedHash(new ForgottenSalt(new InMemorySaltStore(), new FrozenClock()));
+        $this->rotatingHash = new KeyedHash(new RotatingSalt(str_repeat('m', 32), new MockClock('2026-01-01T00:00:00+00:00')));
+        $this->forgottenHash = new KeyedHash(new ForgottenSalt(new InMemorySaltStore(), new MockClock('2026-01-01T00:00:00+00:00')));
         $this->truncatedHash = new Pipeline($this->fixedHash, new Truncation(32, 64));
         $this->network = new NetworkGeneralisation();
         $this->scope = new ScopeGeneralisation();

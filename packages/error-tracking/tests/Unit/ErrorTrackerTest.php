@@ -16,12 +16,12 @@ use Phil\ErrorTracking\Scrubber;
 use Phil\ErrorTracking\Source;
 use Phil\ErrorTracking\Tests\Unit\Fixture\CountingThrottle;
 use Phil\ErrorTracking\Tests\Unit\Fixture\Events;
-use Phil\ErrorTracking\Tests\Unit\Fixture\FrozenClock;
 use Phil\ErrorTracking\Tests\Unit\Fixture\MemoryStore;
 use Phil\ErrorTracking\Tests\Unit\Fixture\RecordingAlerter;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(ErrorTracker::class)]
 #[CoversClass(Capture::class)]
@@ -127,7 +127,7 @@ final class ErrorTrackerTest extends TestCase
 
     public function testTheDefaults(): void
     {
-        $tracker = new ErrorTracker(new EventFactory('/app', new FrozenClock()), $this->store);
+        $tracker = new ErrorTracker(new EventFactory('/app', new MockClock('2026-11-08T10:00:00.250000+00:00')), $this->store);
         $capture = $tracker->capture(Events::one(context: ['token' => 'abc']));
 
         self::assertSame(['token' => '[Filtered]'], $this->store->events[$capture->fingerprint ?? ''][0]->context);
@@ -136,6 +136,6 @@ final class ErrorTrackerTest extends TestCase
 
     private function tracker(?Sampler $sampler = null, ?CountingThrottle $throttle = null): ErrorTracker
     {
-        return new ErrorTracker(new EventFactory('/app', new FrozenClock()), $this->store, new Scrubber(), new Fingerprinter(), $sampler ?? new Sampler(), $throttle, $this->alerter);
+        return new ErrorTracker(new EventFactory('/app', new MockClock('2026-11-08T10:00:00.250000+00:00')), $this->store, new Scrubber(), new Fingerprinter(), $sampler ?? new Sampler(), $throttle, $this->alerter);
     }
 }

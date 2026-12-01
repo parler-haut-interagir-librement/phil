@@ -14,10 +14,10 @@ use Phil\MediaBundle\Infrastructure\Doctrine\DoctrineMediaRepository;
 use Phil\MediaBundle\Infrastructure\Image\GdImageProcessor;
 use Phil\MediaBundle\Infrastructure\Storage\FilesystemStorage;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Database;
-use Phil\MediaBundle\Tests\Unit\Fixtures\MutableClock;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use SplFileInfo;
+use Symfony\Component\Clock\MockClock;
 
 /**
  * A video handed to a tool that reads files: `original()` holds it whole in the worker's memory, where
@@ -40,7 +40,7 @@ final class OriginalStreamBench
     public function __construct()
     {
         $this->directory = sys_get_temp_dir().'/phil-media-bench-'.bin2hex(random_bytes(6));
-        $this->library = new MediaLibrary(new DoctrineMediaRepository(Database::entityManager()), new FilesystemStorage($this->directory), new GdImageProcessor(), new MutableClock(new DateTimeImmutable('2026-11-14 12:00 UTC')));
+        $this->library = new MediaLibrary(new DoctrineMediaRepository(Database::entityManager()), new FilesystemStorage($this->directory), new GdImageProcessor(), new MockClock(new DateTimeImmutable('2026-11-14 12:00 UTC')));
         $this->media = Media::upload(FileInfo::of('video.mp4', 'video/mp4', 1), null, new DateTimeImmutable('2026-11-14 12:00 UTC'));
     }
 

@@ -11,12 +11,12 @@ use Phil\ReservationBundle\Application\Reservations;
 use Phil\ReservationBundle\Domain\Model\BookableResource;
 use Phil\ReservationBundle\Infrastructure\Form\ReservationType;
 use Phil\ReservationBundle\Infrastructure\Translation\ViolationMessages;
-use Phil\ReservationBundle\Tests\Unit\Fixture\FrozenClock;
 use Phil\ReservationBundle\Tests\Unit\Fixture\InMemoryReservations;
 use Phil\ReservationBundle\Tests\Unit\Fixture\InMemoryResources;
 use Phil\ReservationBundle\Tests\Unit\Fixture\Translations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\Forms;
@@ -34,7 +34,7 @@ final class ReservationTypeTest extends TestCase
     protected function setUp(): void
     {
         $this->resources = new InMemoryResources();
-        $this->service = new Reservations($this->resources, new InMemoryReservations(), new FrozenClock(new DateTimeImmutable('2026-11-01 12:00 UTC')));
+        $this->service = new Reservations($this->resources, new InMemoryReservations(), new MockClock(new DateTimeImmutable('2026-11-01 12:00 UTC')));
     }
 
     private function factory(): FormFactoryInterface

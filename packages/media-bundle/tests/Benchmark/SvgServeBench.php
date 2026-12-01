@@ -15,7 +15,7 @@ use Phil\MediaBundle\Infrastructure\Storage\FilesystemStorage;
 use Phil\MediaBundle\Infrastructure\Svg\SanitizingSvgPurifier;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Database;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Images;
-use Phil\MediaBundle\Tests\Unit\Fixtures\MutableClock;
+use Symfony\Component\Clock\MockClock;
 
 /**
  * An SVG image is purified again the first time `MediaController` serves it, then read back from the storage: the cost
@@ -39,7 +39,7 @@ final class SvgServeBench
     public function __construct()
     {
         $this->purifier = new SanitizingSvgPurifier();
-        $this->library = new MediaLibrary(new DoctrineMediaRepository(Database::entityManager()), new FilesystemStorage(Images::directory()), new GdImageProcessor(), new MutableClock(new DateTimeImmutable('2026-11-12 12:00 UTC')), svg: $this->purifier);
+        $this->library = new MediaLibrary(new DoctrineMediaRepository(Database::entityManager()), new FilesystemStorage(Images::directory()), new GdImageProcessor(), new MockClock(new DateTimeImmutable('2026-11-12 12:00 UTC')), svg: $this->purifier);
     }
 
     /**

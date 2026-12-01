@@ -9,13 +9,13 @@ use Phil\CircuitBreaker\CircuitKey;
 use Phil\CircuitBreaker\CircuitState;
 use Phil\CircuitBreaker\Exception\InvalidCircuit;
 use Phil\CircuitBreakerBundle\Infrastructure\Configuration\ConfiguredCircuitBreakers;
-use Phil\CircuitBreakerBundle\Tests\Unit\Fixture\FrozenClock;
 use Phil\CircuitBreakerBundle\Tests\Unit\Fixture\InMemoryCircuitStore;
 use Phil\CircuitBreakerBundle\Tests\Unit\Fixture\SwitchableOverride;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(ConfiguredCircuitBreakers::class)]
 final class ConfiguredCircuitBreakersTest extends TestCase
@@ -24,7 +24,7 @@ final class ConfiguredCircuitBreakersTest extends TestCase
 
     public function testOneBreakerPerKeyWithItsOwnPolicy(): void
     {
-        $clock = new FrozenClock();
+        $clock = new MockClock('2026-01-01T00:00:00+00:00');
         $breakers = ConfiguredCircuitBreakers::fromConfiguration(
             ['http.payments' => self::POLICY, 'slack-webhook' => ['minimum_calls' => 3] + self::POLICY],
             new InMemoryCircuitStore(),
@@ -48,7 +48,7 @@ final class ConfiguredCircuitBreakersTest extends TestCase
      */
     public function testTheHalfOpenSuccessesAreRead(): void
     {
-        $clock = new FrozenClock();
+        $clock = new MockClock('2026-01-01T00:00:00+00:00');
         $breaker = ConfiguredCircuitBreakers::fromConfiguration(
             ['http.payments' => ['half_open_successes' => 2] + self::POLICY],
             new InMemoryCircuitStore(),
@@ -59,7 +59,7 @@ final class ConfiguredCircuitBreakersTest extends TestCase
         $breaker->recordFailure();
         $breaker->recordFailure();
 
-        $clock->advance(30);
+        $clock->sleep(30);
         $breaker->recordSuccess();
 
         self::assertSame(CircuitState::HalfOpen, $breaker->state());
@@ -67,14 +67,14 @@ final class ConfiguredCircuitBreakersTest extends TestCase
 
     public function testWithoutHalfOpenSuccessesOneTrialSuccessCloses(): void
     {
-        $clock = new FrozenClock();
+        $clock = new MockClock('2026-01-01T00:00:00+00:00');
         $breaker = ConfiguredCircuitBreakers::fromConfiguration(['http.payments' => self::POLICY], new InMemoryCircuitStore(), new SwitchableOverride(), $clock)
             ->get(CircuitKey::of('http.payments'));
 
         $breaker->recordFailure();
         $breaker->recordFailure();
 
-        $clock->advance(30);
+        $clock->sleep(30);
         $breaker->recordSuccess();
 
         self::assertSame(CircuitState::Closed, $breaker->state());
@@ -82,7 +82,7 @@ final class ConfiguredCircuitBreakersTest extends TestCase
 
     public function testTheSlownessThresholdAndRateAreRead(): void
     {
-        $clock = new FrozenClock();
+        $clock = new MockClock('2026-01-01T00:00:00+00:00');
         $configured = ['slow_call_milliseconds' => 300, 'slow_call_rate_percent' => 50, 'failure_rate_percent' => 100] + self::POLICY;
         $breaker = ConfiguredCircuitBreakers::fromConfiguration(['http.payments' => $configured], new InMemoryCircuitStore(), new SwitchableOverride(), $clock)
             ->get(CircuitKey::of('http.payments'));
@@ -99,7 +99,7 @@ final class ConfiguredCircuitBreakersTest extends TestCase
     public function testWithoutARateAllCallsAreSlowBeforeItOpens(): void
     {
         $configured = ['slow_call_milliseconds' => 300, 'minimum_calls' => 100, 'failure_rate_percent' => 100] + self::POLICY;
-        $breaker = ConfiguredCircuitBreakers::fromConfiguration(['http.payments' => $configured], new InMemoryCircuitStore(), new SwitchableOverride(), new FrozenClock())
+        $breaker = ConfiguredCircuitBreakers::fromConfiguration(['http.payments' => $configured], new InMemoryCircuitStore(), new SwitchableOverride(), new MockClock('2026-01-01T00:00:00+00:00'))
             ->get(CircuitKey::of('http.payments'));
 
         $breaker->record(CallOutcome::succeeded(20));
@@ -113,7 +113,7 @@ final class ConfiguredCircuitBreakersTest extends TestCase
 
     public function testWithoutAThresholdNoCallIsSlow(): void
     {
-        $breaker = ConfiguredCircuitBreakers::fromConfiguration(['http.payments' => ['slow_call_milliseconds' => null] + self::POLICY], new InMemoryCircuitStore(), new SwitchableOverride(), new FrozenClock())
+        $breaker = ConfiguredCircuitBreakers::fromConfiguration(['http.payments' => ['slow_call_milliseconds' => null] + self::POLICY], new InMemoryCircuitStore(), new SwitchableOverride(), new MockClock('2026-01-01T00:00:00+00:00'))
             ->get(CircuitKey::of('http.payments'));
 
         $breaker->record(CallOutcome::succeeded(\PHP_INT_MAX));
@@ -164,6 +164,6 @@ final class ConfiguredCircuitBreakersTest extends TestCase
         $this->expectException(InvalidCircuit::class);
         $this->expectExceptionMessageIsOrContains($message);
 
-        ConfiguredCircuitBreakers::fromConfiguration($circuits, new InMemoryCircuitStore(), new SwitchableOverride(), new FrozenClock());
+        ConfiguredCircuitBreakers::fromConfiguration($circuits, new InMemoryCircuitStore(), new SwitchableOverride(), new MockClock('2026-01-01T00:00:00+00:00'));
     }
 }

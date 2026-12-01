@@ -19,10 +19,10 @@ use Phil\FormsBundle\Infrastructure\Doctrine\DoctrineFormRepository;
 use Phil\FormsBundle\Infrastructure\Form\EntryType;
 use Phil\FormsBundle\Infrastructure\KeyManagement\KeyManagementFieldSealer;
 use Phil\FormsBundle\Tests\Unit\Fixtures\Database;
-use Phil\FormsBundle\Tests\Unit\Fixtures\MutableClock;
 use Phil\FormsBundle\Tests\Unit\Fixtures\SpamProtectionOption;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\Forms as FormFactories;
 use Symfony\Component\KeyManagement\Exception\KeyNotFoundException;
@@ -77,7 +77,7 @@ final class SealingTest extends TestCase
         $this->assertRefused(function (): void {
             $this->form->checkSealing(null);
         }, 'the check');
-        $this->assertRefused(fn (): mixed => new Submissions($this->repository, new MutableClock(new DateTimeImmutable('2026-11-12 12:00 UTC')), new HmacEmailDigester('key'))->submit($this->form, ['name' => 'Ada']), 'the submissions');
+        $this->assertRefused(fn (): mixed => new Submissions($this->repository, new MockClock(new DateTimeImmutable('2026-11-12 12:00 UTC')), new HmacEmailDigester('key'))->submit($this->form, ['name' => 'Ada']), 'the submissions');
     }
 
     public function testAFormWithoutASensitiveFieldNeedsNoSealer(): void
@@ -162,7 +162,7 @@ final class SealingTest extends TestCase
 
     private function submissions(?KeyManagementFieldSealer $sealer = null, bool $allowUnsealed = false): Submissions
     {
-        return new Submissions($this->repository, new MutableClock(new DateTimeImmutable('2026-11-12 12:00 UTC')), new HmacEmailDigester('key'), sealer: $sealer, allowUnsealed: $allowUnsealed);
+        return new Submissions($this->repository, new MockClock(new DateTimeImmutable('2026-11-12 12:00 UTC')), new HmacEmailDigester('key'), sealer: $sealer, allowUnsealed: $allowUnsealed);
     }
 
     private function formFactory(EntryType $type): FormFactoryInterface

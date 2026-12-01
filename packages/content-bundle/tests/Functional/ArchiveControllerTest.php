@@ -7,9 +7,7 @@ namespace Phil\ContentBundle\Tests\Functional;
 use Phil\ContentBundle\Application\Publication\ContentArchive;
 use Phil\ContentBundle\Infrastructure\Http\ArchiveController;
 use PHPUnit\Framework\Attributes\CoversClass;
-use Symfony\Component\Clock\Clock;
-use Symfony\Component\Clock\MockClock;
-use Symfony\Component\Clock\NativeClock;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 
 /**
  * The dated archive of a kind declared under `phil_content.archives`, served by `ArchiveController` and listed by the
@@ -19,18 +17,14 @@ use Symfony\Component\Clock\NativeClock;
 #[CoversClass(ContentArchive::class)]
 final class ArchiveControllerTest extends FunctionalTestCase
 {
-    protected function tearDown(): void
-    {
-        Clock::set(new NativeClock());
-        parent::tearDown();
-    }
+    use ClockSensitiveTrait;
 
     public function testEachPublicationStaysReadableAtItsVersion(): void
     {
-        Clock::set(new MockClock('2026-10-01 12:00:00 UTC'));
+        self::mockTime('2026-10-01 12:00:00 UTC');
         $news = $this->contents()->create('news', 'fr', ['templateKey' => 'news', 'slug' => 'maintenant', 'excerptTitle' => 'Octobre']);
         $this->contents()->publish($news, 'fr');
-        Clock::set(new MockClock('2026-11-01 12:00:00 UTC'));
+        self::mockTime('2026-11-01 12:00:00 UTC');
         $this->contents()->edit($news, 'fr', ['excerptTitle' => 'Novembre']);
         $this->contents()->publish($news, 'fr');
 

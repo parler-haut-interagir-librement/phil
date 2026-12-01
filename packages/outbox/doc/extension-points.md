@@ -33,5 +33,5 @@ Messenger bus.
 
 ## The clock and the backoff
 
-Any PSR-20 `ClockInterface`, `SystemClock` in UTC by default. `Backoff` takes its first delay, its longest delay and
-its number of attempts.
+Any PSR-20 `ClockInterface`; the global clock of `symfony/clock`, `Clock::get()` in UTC, by default. `Backoff` takes its
+first delay, its longest delay and its number of attempts.

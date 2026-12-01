@@ -27,7 +27,9 @@ final readonly class MessengerRunDispatcher implements RunDispatcher
 ```
 
 `ExecuteBulkRunHandler` exécute un lot et envoie de nouveau l'exécution tant qu'il lui reste du travail ; une
-exécution de 10 000 éléments donne donc 100 messages courts plutôt qu'un long, et le reste du travail s'intercale.
+exécution de 10 000 éléments donne donc 100 messages courts plutôt qu'un long, et le reste du travail s'intercale. Il
+date chaque lot par l'horloge PSR-20 qu'il reçoit, que l'autowiring lui passe, ou par l'horloge globale de
+`symfony/clock`, `Clock::get()`, sans horloge.
 
 ## Un lot
 

@@ -10,7 +10,7 @@ use Phil\MediaBundle\Application\UrlSigner;
 use Phil\MediaBundle\Domain\Model\Media;
 use Phil\MediaBundle\Domain\ValueObject\FileInfo;
 use Phil\MediaBundle\Infrastructure\Twig\MediaExtension;
-use Phil\MediaBundle\Tests\Unit\Fixtures\MutableClock;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\Routing\Generator\CompiledUrlGenerator;
 use Symfony\Component\Routing\Generator\Dumper\CompiledUrlGeneratorDumper;
@@ -47,7 +47,7 @@ final class MediaUrlBench
         $routes->addPrefix('/media');
 
         $urls = new CompiledUrlGenerator(new CompiledUrlGeneratorDumper($routes)->getCompiledRoutes(), new RequestContext('/index.php'));
-        $clock = new MutableClock(new DateTimeImmutable('2026-11-04 12:00 UTC'));
+        $clock = new MockClock(new DateTimeImmutable('2026-11-04 12:00 UTC'));
 
         $this->signer = new UrlSigner(str_repeat('s', 32));
         $this->forever = new MediaExtension($urls, $this->signer, $clock);

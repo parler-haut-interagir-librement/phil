@@ -71,5 +71,6 @@ des enregistrements morts.
 
 ## L'horloge
 
-L'outbox date l'enregistrement par son horloge PSR-20, `SystemClock` en UTC, sauf si l'application fournit la sienne.
-Les instants sont conservés à la seconde près.
+L'outbox date l'enregistrement par son horloge PSR-20. Sans horloge, elle lit l'horloge globale de `symfony/clock`,
+`Clock::get()` en UTC, que `ClockSensitiveTrait::mockTime()` fige dans un test. Les instants sont conservés à la seconde
+près.

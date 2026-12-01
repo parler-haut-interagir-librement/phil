@@ -14,6 +14,8 @@ The next version is 0.5.4-alpha.
   transitions enabled after each transition, the application's included, with no one listening.
   `phil_commerce.workflow_announce: true` dispatches it again; every other event of `symfony/workflow` is dispatched as
   before. `OrderWorkflow::create()` takes the flag after the dispatcher.
+- `Payments` given no clock announces a purchase at the moment of the global clock of `symfony/clock`, `Clock::get()`,
+  which `ClockSensitiveTrait::mockTime()` freezes in a test. Requires `symfony/clock` 8.2.
 
 ## 0.5.3-alpha - 2026-11-29
 

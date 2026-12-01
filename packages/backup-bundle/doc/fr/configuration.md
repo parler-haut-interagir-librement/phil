@@ -61,7 +61,7 @@ phil_backup:
 | `Phil\Backup\Backups` | — | public | Au-dessus du client, du répertoire, du chiffreur ou de null, de l'archive des médias et de la rotation ou de null. |
 | `phil_backup.lock_factory` | `Symfony\Component\Lock\LockFactory` | privé | Seulement avec le verrou activé et sans `lock.factory` : au-dessus d'un `FlockStore` du répertoire temporaire du système (`PhilBackupBundle::LOCK_FACTORY`). |
 | `Phil\BackupBundle\Infrastructure\Lock\BackupLock` | — | privé | Seulement avec le verrou activé : au-dessus de la fabrique, de `directory` et de `lock.ttl`. |
-| `CreateBackupCommand`, `RestoreBackupCommand`, `VerifyBackupCommand` | — | privé | `phil:backup:create`, `phil:backup:restore`, `phil:backup:verify`, chacune avec le verrou ou null ; la restauration avec `restore.keep_before_restore`, le test avec `verify.database`. |
+| `CreateBackupCommand`, `RestoreBackupCommand`, `VerifyBackupCommand` | — | privé | `phil:backup:create`, `phil:backup:restore`, `phil:backup:verify`, chacune avec le verrou ou null ; la restauration avec `restore.keep_before_restore`, le test avec `verify.database` ; la création et la restauration avec le service `clock` quand il existe, qui date le nouveau jeu. |
 | `MonitorBackupCommand` | — | privé | `phil:backup:monitor`, avec `monitor.max_age_hours` et le service `clock` quand il existe. |
 
 Rien ne se connecte à la base de données pendant la construction du conteneur ou la création du client : la plateforme

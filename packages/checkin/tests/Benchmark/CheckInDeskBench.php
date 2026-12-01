@@ -16,7 +16,7 @@ use Phil\Checkin\InMemoryCheckInLedger;
 use Phil\Checkin\Offline\ManifestIssuer;
 use Phil\Checkin\Offline\OfflineBatch;
 use Phil\Checkin\Tests\Unit\Fixture\FixedCredentials;
-use Phil\Checkin\Tests\Unit\Fixture\FrozenClock;
+use Symfony\Component\Clock\MockClock;
 
 /**
  * What a door costs: a scan decided and recorded, the decision alone, a code fingerprinted; what a device costs when
@@ -36,7 +36,7 @@ final readonly class CheckInDeskBench
 
     private DeviceId $device;
 
-    private FrozenClock $clock;
+    private MockClock $clock;
 
     /** @var list<array<string, int|string>> */
     private array $batch;
@@ -50,7 +50,7 @@ final readonly class CheckInDeskBench
         }
 
         $catalog = new FixedCredentials($credentials);
-        $this->clock = new FrozenClock();
+        $this->clock = new MockClock('2026-11-08T10:00:00+00:00');
         $this->policy = new AdmissionPolicy(antiPassback: false);
         $this->desk = new CheckInDesk($catalog, new InMemoryCheckInLedger(), $this->clock, $this->policy);
         $this->issuer = new ManifestIssuer($catalog, new InMemoryCheckInLedger(), $this->clock, minCodeBits: 0);

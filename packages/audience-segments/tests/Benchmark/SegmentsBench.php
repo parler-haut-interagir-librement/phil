@@ -10,9 +10,9 @@ use Phil\AudienceSegments\Contract\PeopleTags;
 use Phil\AudienceSegments\Segment;
 use Phil\AudienceSegments\SegmentJson;
 use Phil\AudienceSegments\Segments;
-use Phil\AudienceSegments\Tests\Support\FixedClock;
 use Phil\AudienceSegments\Tests\Support\MemoryAudience;
 use Phil\AudienceSegments\Tests\Support\MemoryExclusions;
+use Symfony\Component\Clock\MockClock;
 
 /**
  * The hot path of a send: a segment of two conditions frozen over an audience of 5 000 members, read by pages of 500,
@@ -60,7 +60,7 @@ final readonly class SegmentsBench
             'fair',
             '{"version":1,"name":"Fair buyers","condition":{"all":[{"type":"ticket.holder","operands":{"event":"spring-fair"}},{"not":{"type":"person.tagged","operands":{"tags":["crew"]}}}]}}',
         );
-        $this->segments = new Segments(new MemoryAudience(...$members), new MemoryExclusions(...$exclusions), new FixedClock());
+        $this->segments = new Segments(new MemoryAudience(...$members), new MemoryExclusions(...$exclusions), new MockClock('2026-11-21 10:00:00'));
     }
 
     public function benchFreezeASegment(): int

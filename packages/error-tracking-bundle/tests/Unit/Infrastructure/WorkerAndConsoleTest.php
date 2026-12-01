@@ -17,7 +17,6 @@ use Phil\ErrorTrackingBundle\Infrastructure\Messenger\AlertErrorGroupHandler;
 use Phil\ErrorTrackingBundle\Infrastructure\Messenger\MessengerAlerter;
 use Phil\ErrorTrackingBundle\Infrastructure\Messenger\WorkerFailureListener;
 use Phil\ErrorTrackingBundle\Infrastructure\RateLimiter\RateLimiterThrottle;
-use Phil\ErrorTrackingBundle\Tests\Unit\Fixture\FrozenClock;
 use Phil\ErrorTrackingBundle\Tests\Unit\Fixture\MemoryStore;
 use Phil\ErrorTrackingBundle\Tests\Unit\Fixture\RecordingAlerter;
 use Phil\ErrorTrackingBundle\Tests\Unit\Fixture\Tracking;
@@ -26,6 +25,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use stdClass;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Event\ConsoleErrorEvent;
 use Symfony\Component\Console\Input\ArrayInput;
@@ -175,7 +175,7 @@ final class WorkerAndConsoleTest extends TestCase
     public function testThePurge(): void
     {
         $store = new MemoryStore();
-        $tester = new CommandTester(new PurgeCommand($store, new FrozenClock(), 30));
+        $tester = new CommandTester(new PurgeCommand($store, new MockClock('2026-11-08T10:00:00+00:00'), 30));
 
         self::assertSame(Command::SUCCESS, $tester->execute([]));
         self::assertEquals(new DateTimeImmutable('2026-10-09T10:00:00+00:00'), $store->purgedBefore);
@@ -183,7 +183,7 @@ final class WorkerAndConsoleTest extends TestCase
         self::assertSame(Command::SUCCESS, $tester->execute(['--older-than' => '0']));
         self::assertEquals(new DateTimeImmutable('2026-11-08T10:00:00+00:00'), $store->purgedBefore);
         self::assertSame(Command::SUCCESS, $tester->execute(['--older-than' => '99999']));
-        self::assertSame('phil:error-tracking:purge', new PurgeCommand($store, new FrozenClock(), 30)->getName());
+        self::assertSame('phil:error-tracking:purge', new PurgeCommand($store, new MockClock('2026-11-08T10:00:00+00:00'), 30)->getName());
     }
 
     #[TestWith(['-1'])]
@@ -194,7 +194,7 @@ final class WorkerAndConsoleTest extends TestCase
     #[TestWith(["3\n"])]
     public function testABadNumberOfDays(string $days): void
     {
-        $tester = new CommandTester(new PurgeCommand(new MemoryStore(), new FrozenClock(), 30));
+        $tester = new CommandTester(new PurgeCommand(new MemoryStore(), new MockClock('2026-11-08T10:00:00+00:00'), 30));
 
         self::assertSame(Command::INVALID, $tester->execute(['--older-than' => $days]));
         self::assertSame("The number of days is a whole number from 0 to 99999.\n", $tester->getDisplay());

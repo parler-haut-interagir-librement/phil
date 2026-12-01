@@ -76,8 +76,8 @@ final class PhilBackupBundleTest extends TestCase
         self::assertTrue($container->getDefinition(Backups::class)->isPublic());
         $lock = new Reference(BackupLock::class);
         self::assertEquals([new Reference(Backups::class), null, $lock], $container->getDefinition(VerifyBackupCommand::class)->getArguments());
-        self::assertEquals([new Reference(Backups::class), new Reference(RestoreGuard::class), 3, $lock], $container->getDefinition(RestoreBackupCommand::class)->getArguments());
-        self::assertEquals([new Reference(Backups::class), $lock], $container->getDefinition(CreateBackupCommand::class)->getArguments());
+        self::assertEquals([new Reference(Backups::class), new Reference(RestoreGuard::class), 3, $lock, new Reference('clock', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(RestoreBackupCommand::class)->getArguments());
+        self::assertEquals([new Reference(Backups::class), $lock, new Reference('clock', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(CreateBackupCommand::class)->getArguments());
         self::assertEquals([new Reference(Backups::class), 26, new Reference('clock', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(MonitorBackupCommand::class)->getArguments());
         self::assertEquals([new Reference(PhilBackupBundle::LOCK_FACTORY), '%kernel.project_dir%/var/backup', 86400.0], $container->getDefinition(BackupLock::class)->getArguments());
         self::assertSame(LockFactory::class, $container->getDefinition(PhilBackupBundle::LOCK_FACTORY)->getClass());

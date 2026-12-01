@@ -9,7 +9,6 @@
 | `StoreOutbox` | L'outbox sur un entrepôt : vérifie la liste d'autorisation et les bornes, date l'enregistrement, l'ajoute |
 | `Payload` | Les identifiants d'un enregistrement par nom, bornés ; `of()`, qui refuse une chaîne contenant `@` ou une espace, `withText()`, `fromJson()`, `toJson()`, `get()`, `has()`, `string()`, `int()` ; `TEXT_PATTERN` |
 | `RecordId` | L'identifiant stable d'un enregistrement, 32 chiffres hexadécimaux minuscules ; `generate()`, `fromString()`, `equals()` |
-| `SystemClock` | L'horloge du système, en UTC |
 
 ## Enregistrements et entrepôts
 

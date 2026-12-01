@@ -19,11 +19,11 @@ use Phil\FormsBundle\Domain\Model\Form;
 use Phil\FormsBundle\Infrastructure\Doctrine\DoctrineFormRepository;
 use Phil\FormsBundle\Tests\Unit\Fixtures\Database;
 use Phil\FormsBundle\Tests\Unit\Fixtures\Forms;
-use Phil\FormsBundle\Tests\Unit\Fixtures\MutableClock;
 use Phil\FormsBundle\Tests\Unit\Fixtures\RecordingLogger;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Clock\NativeClock;
 
 #[CoversClass(Submissions::class)]
@@ -36,7 +36,7 @@ final class SubmissionsTest extends TestCase
 
     private DoctrineFormRepository $repository;
 
-    private MutableClock $clock;
+    private MockClock $clock;
 
     private RecordingLogger $logger;
 
@@ -48,7 +48,7 @@ final class SubmissionsTest extends TestCase
     {
         $this->entityManager = Database::entityManager();
         $this->repository = new DoctrineFormRepository($this->entityManager);
-        $this->clock = new MutableClock(new DateTimeImmutable('2026-11-04 12:00 UTC'));
+        $this->clock = new MockClock(new DateTimeImmutable('2026-11-04 12:00 UTC'));
         $this->logger = new RecordingLogger();
     }
 
@@ -110,7 +110,7 @@ final class SubmissionsTest extends TestCase
         $ids = [];
 
         foreach (['2026-11-01', '2026-11-03', '2026-11-02'] as $day) {
-            $this->clock->now = new DateTimeImmutable($day.' 12:00 UTC');
+            $this->clock->modify($day.' 12:00 UTC');
             $ids[$day] = $submissions->submit($registration, Forms::values())->id;
         }
 
@@ -145,14 +145,14 @@ final class SubmissionsTest extends TestCase
         $submissions = new Submissions($this->repository, $this->clock, new HmacEmailDigester('key'));
         $old = $submissions->submit($form, Forms::values());
         $brief = $submissions->submit($short, Forms::values());
-        $this->clock->now = new DateTimeImmutable('2026-11-10 12:00 UTC');
+        $this->clock->modify('2026-11-10 12:00 UTC');
         $recent = $submissions->submit($form, Forms::values());
 
-        self::assertSame(0, new Retention($this->repository, new MutableClock(new DateTimeImmutable('2026-11-05 11:59:59 UTC')))->purge(10));
+        self::assertSame(0, new Retention($this->repository, new MockClock(new DateTimeImmutable('2026-11-05 11:59:59 UTC')))->purge(10));
         self::assertSame([$brief->id], $this->ids($this->repository->expired(new DateTimeImmutable('2026-11-05 07:00 America/Toronto'), 10)));
         self::assertSame([$brief->id, $old->id], $this->ids($this->repository->expired(new DateTimeImmutable('2026-12-04 12:00 UTC'), 10)));
-        self::assertSame(1, new Retention($this->repository, new MutableClock(new DateTimeImmutable('2026-12-04 12:00 UTC')))->purge(1));
-        self::assertSame(1, new Retention($this->repository, new MutableClock(new DateTimeImmutable('2026-12-04 12:00 UTC')))->purge(10));
+        self::assertSame(1, new Retention($this->repository, new MockClock(new DateTimeImmutable('2026-12-04 12:00 UTC')))->purge(1));
+        self::assertSame(1, new Retention($this->repository, new MockClock(new DateTimeImmutable('2026-12-04 12:00 UTC')))->purge(10));
         $this->entityManager->clear();
         self::assertNull($this->repository->entry($old->id));
         self::assertSame([$recent->id], $this->ids($this->repository->entries($form)));

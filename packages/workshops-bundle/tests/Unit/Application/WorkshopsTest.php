@@ -20,7 +20,6 @@ use Phil\WorkshopsBundle\Domain\Status\RefusalReason;
 use Phil\WorkshopsBundle\Domain\Status\RegistrationStatus;
 use Phil\WorkshopsBundle\Domain\Status\SessionStatus;
 use Phil\WorkshopsBundle\Tests\Unit\Fixture\FixedClaims;
-use Phil\WorkshopsBundle\Tests\Unit\Fixture\FrozenClock;
 use Phil\WorkshopsBundle\Tests\Unit\Fixture\InMemoryRegistrations;
 use Phil\WorkshopsBundle\Tests\Unit\Fixture\InMemorySessions;
 use Phil\WorkshopsBundle\Tests\Unit\Fixture\InMemoryWorkshops;
@@ -28,6 +27,7 @@ use Phil\WorkshopsBundle\Tests\Unit\Fixture\RecordingEvents;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(Workshops::class)]
 #[CoversClass(SeatCount::class)]
@@ -41,7 +41,7 @@ final class WorkshopsTest extends TestCase
 
     private InMemoryRegistrations $registrations;
 
-    private FrozenClock $clock;
+    private MockClock $clock;
 
     private RecordingEvents $events;
 
@@ -50,7 +50,7 @@ final class WorkshopsTest extends TestCase
         $this->workshops = new InMemoryWorkshops();
         $this->sessions = new InMemorySessions();
         $this->registrations = new InMemoryRegistrations();
-        $this->clock = new FrozenClock();
+        $this->clock = new MockClock('2026-11-01 12:00:00 UTC');
         $this->events = new RecordingEvents();
     }
 
@@ -289,7 +289,7 @@ final class WorkshopsTest extends TestCase
         $service->openRegistration($session->id, $this->at('2026-11-05'), null);
 
         foreach (['2026-11-04 23:59:59' => RefusalReason::NotOpen, '2026-11-10 14:00' => RefusalReason::Closed] as $moment => $reason) {
-            $this->clock->now = $this->at($moment);
+            $this->clock->modify($moment);
 
             try {
                 $service->register($session->id, 'a', 5);
@@ -299,7 +299,7 @@ final class WorkshopsTest extends TestCase
             }
         }
 
-        $this->clock->now = $this->at('2026-11-06');
+        $this->clock->modify('2026-11-06 00:00');
         $service->cancelSession($session->id);
 
         $this->expectExceptionObject(new RegistrationRefused(RefusalReason::Cancelled));
@@ -313,7 +313,7 @@ final class WorkshopsTest extends TestCase
         $confirmed = $service->register($session->id, 'a', 1);
 
         // Even with more seats, once the session is full and registration has closed: the participant is already in.
-        $this->clock->now = $this->at('2026-11-10 15:00');
+        $this->clock->modify('2026-11-10 15:00');
         self::assertSame($confirmed, $service->register($session->id, 'a', 3));
         self::assertCount(1, $this->events->events);
         self::assertCount(1, $this->registrations->registrations);
@@ -342,7 +342,7 @@ final class WorkshopsTest extends TestCase
         $this->registrations->saved = [];
         $this->registrations->locked = [];
 
-        $this->clock->now = $this->at('2026-11-02 12:00');
+        $this->clock->modify('2026-11-02 12:00');
         $cancelled = $service->cancel($a->id);
 
         self::assertSame($a, $cancelled);

@@ -23,12 +23,12 @@ use Phil\Checkin\Offline\SyncStatus;
 use Phil\Checkin\ScanId;
 use Phil\Checkin\ScanOutcome;
 use Phil\Checkin\Tests\Unit\Fixture\FixedCredentials;
-use Phil\Checkin\Tests\Unit\Fixture\FrozenClock;
 use Phil\Checkin\Tests\Unit\Fixture\ScriptedLedger;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(OfflineSync::class)]
 #[CoversClass(SyncReport::class)]
@@ -36,7 +36,7 @@ final class OfflineSyncTest extends TestCase
 {
     private FixedCredentials $catalog;
 
-    private FrozenClock $clock;
+    private MockClock $clock;
 
     private CheckpointId $hall;
 
@@ -48,7 +48,7 @@ final class OfflineSyncTest extends TestCase
             'CODE-1' => Credential::of('T-1'),
             'CODE-2' => Credential::of('T-2', maxEntries: null),
         ]);
-        $this->clock = new FrozenClock();
+        $this->clock = new MockClock('2026-11-08T10:00:00+00:00');
         $this->hall = CheckpointId::of('hall');
         $this->device = DeviceId::of('door-1');
     }
@@ -73,7 +73,7 @@ final class OfflineSyncTest extends TestCase
         self::assertSame('door-1', $recorded[0]->device->value);
         self::assertSame('hall', $recorded[0]->checkpoint->value);
         self::assertSame($this->clock->now()->getTimestamp() - 120, $recorded[0]->scannedAt->getTimestamp());
-        self::assertSame($this->clock->now(), $recorded[0]->recordedAt);
+        self::assertEquals($this->clock->now(), $recorded[0]->recordedAt);
         self::assertSame([1, 2, 3], array_map(static fn (CheckIn $checkIn): ?int => $checkIn->sequence, $recorded));
         self::assertSame(2, $ledger->attendance('T-2')->entries);
     }
@@ -182,7 +182,7 @@ final class OfflineSyncTest extends TestCase
     {
         $ledger = new ScriptedLedger();
         $this->sync($ledger->inner)->apply($this->hall, $this->device, [$this->scan('a', 'T-1', -60, Direction::In, ScanOutcome::Admitted)]);
-        $this->clock->advance(172_800);
+        $this->clock->sleep(172_800);
         $report = $this->sync($ledger)->apply($this->hall, $this->device, [$this->scan('a', 'T-1', -172_860, Direction::In, ScanOutcome::Admitted)]);
 
         self::assertSame(1, $report->count(SyncStatus::Duplicate));
@@ -222,7 +222,7 @@ final class OfflineSyncTest extends TestCase
             ['id' => 'too-far-ahead', 'status' => 'rejected'],
         ], $report->toArray());
         self::assertSame(2, $report->count(SyncStatus::Rejected));
-        self::assertSame($this->clock->now(), $ledger->all()[1]->scannedAt);
+        self::assertEquals($this->clock->now(), $ledger->all()[1]->scannedAt);
     }
 
     public function testTheDefaultBoundsAreFiveMinutesAheadAndTwoDaysOld(): void

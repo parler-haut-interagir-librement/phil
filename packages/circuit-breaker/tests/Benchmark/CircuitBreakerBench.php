@@ -10,8 +10,8 @@ use Phil\CircuitBreaker\CircuitKey;
 use Phil\CircuitBreaker\CircuitOverrides;
 use Phil\CircuitBreaker\CircuitPolicy;
 use Phil\CircuitBreaker\CircuitSnapshot;
-use Phil\CircuitBreaker\Tests\Unit\Fixture\FrozenClock;
 use Phil\CircuitBreaker\Tests\Unit\Fixture\InMemoryCircuitStore;
+use Symfony\Component\Clock\MockClock;
 
 /**
  * Every call to a third party asks its breaker first and reports its outcome after: the ask reads the store and
@@ -23,13 +23,13 @@ final readonly class CircuitBreakerBench
 
     private CircuitPolicy $policy;
 
-    private FrozenClock $clock;
+    private MockClock $clock;
 
     private CircuitSnapshot $snapshot;
 
     public function __construct()
     {
-        $this->clock = new FrozenClock();
+        $this->clock = new MockClock('2026-01-01T00:00:00+00:00');
         $this->policy = CircuitPolicy::of(50, 10, 60, 30, 1, 500, 50);
         $this->breaker = new CircuitBreaker(CircuitKey::of('http.payments'), $this->policy, new InMemoryCircuitStore(), new CircuitOverrides(), $this->clock);
         $this->snapshot = CircuitSnapshot::closed($this->clock->now());

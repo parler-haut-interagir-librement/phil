@@ -23,6 +23,8 @@ use Phil\BackupBundle\Tests\Unit\Fixture\Files;
 use Phil\BackupBundle\Tests\Unit\Fixture\SilentRunner;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Lock\LockFactory;
@@ -36,6 +38,8 @@ use Symfony\Component\Lock\Store\InMemoryStore;
 #[CoversClass(VerifyBackupCommand::class)]
 final class BackupCommandsTest extends TestCase
 {
+    use ClockSensitiveTrait;
+
     private string $directory;
 
     private string $database;
@@ -83,6 +87,22 @@ final class BackupCommandsTest extends TestCase
         self::assertSame("The label \"Before Migration\" holds characters other than lowercase letters, digits and \"-\", or starts with \"-\".\n", $tester->getDisplay());
     }
 
+    public function testABackupIsDatedByTheGlobalClockWithoutAClockOfItsOwn(): void
+    {
+        self::mockTime('2026-12-31 23:59:59 UTC');
+
+        self::assertSame(Command::SUCCESS, new CommandTester(new CreateBackupCommand($this->backups))->execute(['--no-media' => true]));
+        self::assertSame([$this->directory.'/backup/app-20261231-235959.sqlite.enc'], Files::glob($this->directory.'/backup/*'));
+    }
+
+    public function testABackupIsDatedByTheClockItIsGiven(): void
+    {
+        self::mockTime('2026-12-31 23:59:59 UTC');
+
+        self::assertSame(Command::SUCCESS, new CommandTester(new CreateBackupCommand($this->backups, null, new MockClock('2027-01-02 03:04:05 UTC')))->execute(['--no-media' => true]));
+        self::assertSame([$this->directory.'/backup/app-20270102-030405.sqlite.enc'], Files::glob($this->directory.'/backup/*'));
+    }
+
     public function testARestoreIsRefusedUntilEveryCheckPasses(): void
     {
         $tester = new CommandTester($this->restore('dev'));
@@ -117,6 +137,18 @@ final class BackupCommandsTest extends TestCase
         self::assertSame(Command::INVALID, $production->execute(['--confirm' => true, '--database' => 'app.sqlite']));
         self::assertStringStartsWith('A restore is refused in the "prod" environment', $production->getDisplay(), 'The process environment comes first.');
         self::assertCount(2, Files::glob($this->directory.'/backup/*'), 'No backup is taken before a refused restore.');
+    }
+
+    public function testTheBackupBeforeARestoreIsDatedByTheClock(): void
+    {
+        $set = $this->backups->create(new DateTimeImmutable('2026-11-07 03:15:00 UTC'));
+        self::mockTime('2026-12-31 23:59:59 UTC');
+
+        self::assertSame(Command::SUCCESS, new CommandTester(new RestoreBackupCommand($this->backups, new RestoreGuard('dev')))->execute(['--confirm' => true, '--database' => 'app.sqlite', '--no-media' => true]));
+        self::assertFileExists($this->directory.'/backup/app-20261231-235959-before-restore.sqlite.enc', 'Without a clock of its own, the global clock dates it.');
+
+        self::assertSame(Command::SUCCESS, new CommandTester(new RestoreBackupCommand($this->backups, new RestoreGuard('dev'), 3, null, new MockClock('2027-01-02 03:04:05 UTC')))->execute(['file' => $set->database, '--confirm' => true, '--database' => 'app.sqlite', '--no-media' => true]));
+        self::assertFileExists($this->directory.'/backup/app-20270102-030405-before-restore.sqlite.enc', 'The clock given dates it.');
     }
 
     public function testARestoreBacksTheCurrentContentUpFirst(): void

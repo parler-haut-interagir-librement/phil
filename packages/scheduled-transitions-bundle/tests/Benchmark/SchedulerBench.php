@@ -19,8 +19,8 @@ use Phil\ScheduledTransitionsBundle\Infrastructure\Doctrine\DoctrineScheduledTra
 use Phil\ScheduledTransitionsBundle\Infrastructure\Workflow\SubjectResolver;
 use Phil\ScheduledTransitionsBundle\Infrastructure\Workflow\WorkflowTransitionHandler;
 use Phil\ScheduledTransitionsBundle\Tests\Functional\App\Entity\Page;
-use Phil\ScheduledTransitionsBundle\Tests\Unit\Fixtures\Clock;
 use Phil\ScheduledTransitionsBundle\Tests\Unit\Fixtures\RecordingHandler;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Workflow\Definition;
 use Symfony\Component\Workflow\MarkingStore\MethodMarkingStore;
 use Symfony\Component\Workflow\Registry;
@@ -68,7 +68,7 @@ final readonly class SchedulerBench
         new SchemaTool($this->entityManager)->createSchema($this->entityManager->getMetadataFactory()->getAllMetadata());
 
         $this->now = new DateTimeImmutable('2026-11-05 12:00 UTC');
-        $clock = new Clock($this->now);
+        $clock = new MockClock($this->now);
         $repository = new DoctrineScheduledTransitionRepository($this->entityManager);
 
         $registry = new Registry();

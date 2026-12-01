@@ -17,9 +17,9 @@ use Phil\MediaBundle\Infrastructure\Storage\FilesystemStorage;
 use Phil\MediaBundle\Infrastructure\Twig\MediaExtension;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Database;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Images;
-use Phil\MediaBundle\Tests\Unit\Fixtures\MutableClock;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -38,7 +38,7 @@ final class UserContentTest extends TestCase
 
     private UrlSigner $signer;
 
-    private MutableClock $clock;
+    private MockClock $clock;
 
     protected function setUp(): void
     {
@@ -47,7 +47,7 @@ final class UserContentTest extends TestCase
         }
 
         $this->repository = new DoctrineMediaRepository(Database::entityManager());
-        $this->clock = new MutableClock(new DateTimeImmutable('2026-11-04 12:00 UTC'));
+        $this->clock = new MockClock(new DateTimeImmutable('2026-11-04 12:00 UTC'));
         $this->library = new MediaLibrary($this->repository, new FilesystemStorage(Images::directory()), new GdImageProcessor(), $this->clock, ['thumb' => ImageFormat::of('thumb', 10, 10)]);
         $routes = new PhpFileLoader(new FileLocator(\dirname(__DIR__, 3).'/config'))->load('routes.php');
         $routes->addPrefix('/media');

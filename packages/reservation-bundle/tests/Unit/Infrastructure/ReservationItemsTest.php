@@ -10,11 +10,11 @@ use Phil\CalendarBundle\Application\View\Item;
 use Phil\ReservationBundle\Application\Reservations;
 use Phil\ReservationBundle\Domain\Model\BookableResource;
 use Phil\ReservationBundle\Infrastructure\Calendar\ReservationItems;
-use Phil\ReservationBundle\Tests\Unit\Fixture\FrozenClock;
 use Phil\ReservationBundle\Tests\Unit\Fixture\InMemoryReservations;
 use Phil\ReservationBundle\Tests\Unit\Fixture\InMemoryResources;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(ReservationItems::class)]
 final class ReservationItemsTest extends TestCase
@@ -26,7 +26,7 @@ final class ReservationItemsTest extends TestCase
         $reservations = new InMemoryReservations();
         $room = BookableResource::create('Salle Verne', 2, 'America/Toronto');
         $resources->save($room);
-        $service = new Reservations($resources, $reservations, new FrozenClock(new DateTimeImmutable('2026-11-01 12:00 UTC')));
+        $service = new Reservations($resources, $reservations, new MockClock(new DateTimeImmutable('2026-11-01 12:00 UTC')));
         // The hold comes first: the confirmed reservations after it are items all the same.
         $service->hold($room->id, new DateTimeImmutable('2026-11-10 11:00', $toronto), new DateTimeImmutable('2026-11-10 12:00', $toronto));
 

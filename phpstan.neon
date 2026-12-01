@@ -2,6 +2,7 @@
 # project needs (a Symfony container, a Doctrine object manager) goes below.
 includes:
     - vendor/phil/dev-tools/config/phpstan.neon
+    - phpstan-system-time.neon
 
 parameters:
     tmpDir: var/phpstan
@@ -30,6 +31,9 @@ parameters:
             # the address data runs against commerceguys/addressing, installed only for that import.
             - packages/*/phil-dev.php
             - packages/address/bin/import-data.php
+            # The witnesses of the rules of phpstan-system-time.neon MUST fail: tests/SystemTimeRuleTest.php analyses them
+            # on their own.
+            - tests/Witnesses/SystemTime
 
     ignoreErrors:
         # The closure of a configuration rule receives the node as an array whose values the installed release of

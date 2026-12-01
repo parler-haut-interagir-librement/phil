@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Phil\CommerceCatalogBundle\Infrastructure\ProductFeeds;
 
-use DateTimeImmutable;
 use InvalidArgumentException;
 use Phil\CommerceBundle\Application\Port\UnitPriceResolver;
 use Phil\CommerceCatalogBundle\Application\Contract\ProductListing;
@@ -12,13 +11,14 @@ use Phil\ProductFeeds\FeedPublisher;
 use Phil\ProductFeeds\PublishedFeed;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\Clock\Clock;
 
 /**
  * The feeds the configuration declares, each published on demand: its catalogue read through `ProductListing` and
  * written by `FeedPublisher`, whole or not at all. The command, the message handler and an application's own code
  * publish through it.
  *
- * The moment the price books are read at is the clock's, or the system's without one. It keeps nothing between two feeds: one instance serves every message of a worker.
+ * The moment the price books are read at is the clock's, or the global clock of `Clock::get()` without one. It keeps nothing between two feeds: one instance serves every message of a worker.
  */
 final readonly class ProductFeeds
 {
@@ -67,7 +67,7 @@ final readonly class ProductFeeds
     public function publish(string $name): PublishedFeed
     {
         $definition = $this->definition($name) ?? throw new InvalidArgumentException(\sprintf('No feed is named "%s"; the feeds are: %s.', $name, [] === $this->definitions ? 'none' : implode(', ', $this->names())));
-        $source = new CatalogProductSource($this->listing, $definition, $this->clock?->now() ?? new DateTimeImmutable(), $this->prices, $this->logger);
+        $source = new CatalogProductSource($this->listing, $definition, ($this->clock ?? Clock::get())->now(), $this->prices, $this->logger);
         $feed = $this->publisher->publish($source, $definition->channel, $definition->format->serializer(), $definition->path);
         $this->logger?->info('The feed {feed} is published: {items} items, {bytes} bytes.', ['feed' => $name, 'items' => $feed->items, 'bytes' => $feed->bytes]);
 

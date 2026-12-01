@@ -4,6 +4,16 @@ All notable changes to `phil/rate-limit-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha.
+
+### Changed
+
+- `RateLimitEnforcer::rateLimitOf()` given no clock counts the moments of the decision from the global clock of
+  `symfony/clock`, `Clock::get()`, which `ClockSensitiveTrait::mockTime()` freezes in a test. Requires `symfony/clock`
+  8.2.
+
 ## 0.2.0-alpha - 2026-11-29
 
 Controllers carry Symfony's own `#[RateLimit]`, which names the bundle's limiters.

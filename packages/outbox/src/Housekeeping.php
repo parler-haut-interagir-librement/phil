@@ -7,6 +7,7 @@ namespace Phil\Outbox;
 use Phil\Outbox\Contract\OutboxStore;
 use Phil\Outbox\Exception\InvalidSetting;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\Clock;
 
 /**
  * What an operator does with the outbox: inspect the dead records, try them again or discard them, purge the
@@ -17,10 +18,13 @@ final readonly class Housekeeping
     /** How long a delivered record is kept, in seconds, unless the application chooses otherwise: seven days. */
     public const int RETENTION = 604_800;
 
+    private ClockInterface $clock;
+
     public function __construct(
         private OutboxStore $store,
-        private ClockInterface $clock = new SystemClock(),
+        ?ClockInterface $clock = null,
     ) {
+        $this->clock = $clock ?? Clock::get()->withTimeZone('UTC');
     }
 
     /**

@@ -26,7 +26,7 @@ use Phil\SocialCardsBundle\Infrastructure\Twig\SocialMetaExtension;
 use Phil\SocialCardsBundle\Tests\Support\MemoryRequests;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGenerator;
@@ -128,12 +128,7 @@ final class ShareMetadataFactoryTest extends TestCase
         $routes->add('phil_media_original', new Route('/media/{id}/{version}'));
 
         $context = new RequestContext('', 'GET', 'example.com', 'https');
-        $clock = new class implements ClockInterface {
-            public function now(): DateTimeImmutable
-            {
-                return new DateTimeImmutable('2026-11-08 12:00 UTC');
-            }
-        };
+        $clock = new MockClock('2026-11-08 12:00 UTC');
         $media = new MediaShareImages(new MediaExtension(new UrlGenerator($routes, $context), new UrlSigner('secret'), $clock));
         $photo = Media::upload(FileInfo::of('photo.jpg', 'image/jpeg', 1000, 1600, 900), null, new DateTimeImmutable('2026-11-08 12:00 UTC'));
         $photo->describe('A photo', 'What it shows');

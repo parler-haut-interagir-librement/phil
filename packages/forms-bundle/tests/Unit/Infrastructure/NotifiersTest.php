@@ -12,7 +12,6 @@ use Phil\FormsBundle\Domain\ValueObject\Field;
 use Phil\FormsBundle\Infrastructure\Mailer\EmailNotifier;
 use Phil\FormsBundle\Infrastructure\Webhook\WebhookNotifier;
 use Phil\FormsBundle\Tests\Unit\Fixtures\Forms;
-use Phil\FormsBundle\Tests\Unit\Fixtures\MutableClock;
 use Phil\FormsBundle\Tests\Unit\Fixtures\RecordingMailer;
 use Phil\StandardWebhooks\HmacSecret;
 use Phil\StandardWebhooks\Tolerance;
@@ -22,6 +21,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\NoPrivateNetworkHttpClient;
@@ -93,7 +93,7 @@ final class NotifiersTest extends TestCase
         });
         $now = new DateTimeImmutable('2026-11-04 12:00:05.123 UTC');
 
-        new WebhookNotifier($client, self::SECRET, new MutableClock($now), 3.5)->notify($entry);
+        new WebhookNotifier($client, self::SECRET, new MockClock($now), 3.5)->notify($entry);
 
         self::assertCount(1, $requests);
         [$method, $url, $options] = $requests[0];
