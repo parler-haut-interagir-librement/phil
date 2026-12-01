@@ -26,6 +26,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Messenger\Stamp\DelayStamp;
+use Symfony\Component\Scheduler\Schedule;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
 
@@ -356,7 +357,12 @@ final class IncidentModeBundleTest extends WebTestCase
     public function testTheRecurringSweepIsAScheduleOfItsOwn(): void
     {
         self::assertTrue(self::getContainer()->has('messenger.transport.scheduler_incident_mode'));
-        self::assertInstanceOf(IncidentSchedule::class, self::getContainer()->get(IncidentSchedule::class));
+        // The options of scheduler.schedules decorate the provider with the schedule it gives, made stateful.
+        $schedule = self::getContainer()->get(IncidentSchedule::class);
+        self::assertInstanceOf(Schedule::class, $schedule);
+        self::assertNotNull($schedule->getState());
+        self::assertTrue($schedule->shouldProcessOnlyLastMissedRun());
+        self::assertCount(1, $schedule->getRecurringMessages());
     }
 
     public function testTheShadcnKitDrawsTheSamePages(): void

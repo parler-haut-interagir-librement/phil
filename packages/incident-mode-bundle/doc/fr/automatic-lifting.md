@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1f3d640f76a8fa81ceb5fb0fa774cfd4ca1b93d21c90537ac410345b5b9f8338 -->
+<!-- phil-dev source-sha256=67f7a6a4803d6762f2e4a9db5dbacfce932f74163c7115266aa95498d737468c -->
 # Levée automatique
 
 Un incident prend fin à sa fin, que quoi que ce soit s'exécute ou non : passé sa fin, il ne suspend rien, et chaque
@@ -37,6 +37,33 @@ php bin/console messenger:consume async scheduler_incident_mode
 `lifting.schedule.name` et `lifting.schedule.frequency` changent son nom et sa fréquence ; `lifting.schedule: false` le
 laisse de côté. Deux *workers* qui consignent la même fin envoient son événement une seule fois : la bibliothèque lève
 par une mise à jour conditionnelle.
+
+### L'état de la planification
+
+Le bundle ajoute en tête `stateful: true` et `process_only_last_missed_run: true` à `scheduler.schedules.incident_mode`.
+La planification garde sa dernière exécution dans le pool `cache.scheduler`, bâti sur `cache.app`, pour qu'un *worker*
+qui redémarre reprenne où le précédent s'est arrêté, et, quand le service `lock.factory` existe, elle tourne sous le
+verrou `scheduler_incident_mode`, dans un seul *worker* à la fois. Après un arrêt, les balayages manqués entre-temps
+n'en font qu'un : un balayage lève chaque incident dont la fin est venue quand il tourne. Avec un autre
+`lifting.schedule.name`, les options suivent ce nom.
+
+Les options de l'application passent par-dessus celles-ci, par exemple :
+
+```yaml
+# config/packages/scheduler.yaml
+scheduler:
+    schedules:
+        incident_mode:
+            cache_pool: cache.shared        # a pool every host reads
+            lock_factory: app.lock_factory  # a lock store every host shares
+```
+
+`stateful: false`, sans `lock_factory`, retire l'état et le verrou. `cache.app` garde ses éléments sur le système de
+fichiers par défaut, et `lock.factory` prend le magasin que l'application donne au composant Lock, comme `LOCK_DSN` dans
+la recette de Symfony : quand les *workers* de la planification tournent sur plusieurs hôtes, donnez-leur un pool et un
+magasin de verrous partagés, comme Redis ou une base de données, sinon chaque hôte garde son propre état et son propre
+verrou. Un verrou empêche seulement deux *workers* d'envoyer la même exécution : un message que Messenger livre de
+nouveau après un échec atteint quand même le *handler* une deuxième fois.
 
 ## Sans Messenger
 

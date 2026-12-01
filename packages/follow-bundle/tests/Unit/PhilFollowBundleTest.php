@@ -123,21 +123,18 @@ final class PhilFollowBundleTest extends TestCase
         $this->extension()->load([], $container);
     }
 
-    public function testTheScheduleLocksAndKeepsItsStateByDefault(): void
+    public function testTheSchedulePurgesAtFourFifteenUtcByDefault(): void
     {
         $schedule = $this->load([])->getDefinition(FollowSchedule::class);
 
-        self::assertSame(['04:15', 'UTC', 'lock.factory', 'cache.app'], [$schedule->getArgument(0), $schedule->getArgument(1), $this->id($schedule->getArgument(2)), $this->id($schedule->getArgument(3))]);
+        self::assertSame(['04:15', 'UTC'], $schedule->getArguments());
         self::assertSame([['name' => 'phil_follow']], $schedule->getTag('scheduler.schedule_provider'));
-        $reference = $schedule->getArgument(2);
-        self::assertInstanceOf(Reference::class, $reference);
-        self::assertSame(ContainerBuilder::NULL_ON_INVALID_REFERENCE, $reference->getInvalidBehavior());
     }
 
-    public function testTheScheduleCanRunWithoutLockNorStateOrNotAtAll(): void
+    public function testTheScheduleTakesItsTimeOrDoesNotRun(): void
     {
-        $schedule = $this->load([['schedule' => ['lock_factory' => null, 'state_pool' => null, 'at' => '02:00', 'timezone' => 'America/Toronto']]])->getDefinition(FollowSchedule::class);
-        self::assertSame(['02:00', 'America/Toronto', null, null], $schedule->getArguments());
+        $schedule = $this->load([['schedule' => ['at' => '02:00', 'timezone' => 'America/Toronto']]])->getDefinition(FollowSchedule::class);
+        self::assertSame(['02:00', 'America/Toronto'], $schedule->getArguments());
 
         self::assertFalse($this->load([['schedule' => ['enabled' => false]]])->hasDefinition(FollowSchedule::class));
     }

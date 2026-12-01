@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=27b9e28e50d78ec58bfb44a4102c543b756a1ac581728139466d65df40b752b9 -->
+<!-- phil-dev source-sha256=099a94b2bdee5698b4a714fb6575e9332f75c071147851a757f73514399ca12f -->
 # Configuration
 
 L'alias de l'extension est `phil_commerce_subscription`.
@@ -31,7 +31,7 @@ phil_commerce_subscription:
 | `delivery_addresses.purge_batch` | entier, de 1 à 10000 | `500` | Combien d'adresses et de copies chaque lot d'une purge efface |
 | `delivery_addresses.schedule.enabled` | booléen | `true` | Si la purge récurrente est planifiée, avec `symfony/scheduler` |
 | `delivery_addresses.schedule.frequency` | chaîne | `'1 day'` | À quelle fréquence la purge s'exécute, comme `RecurringMessage::every()` la lit |
-| `delivery_addresses.lock_factory` | identifiant de service ou `null` | `'lock.factory'` | Le `LockFactory` sous lequel s'exécutent la purge planifiée et la commande, quand le service existe ; `null` pour aucun |
+| `delivery_addresses.lock_factory` | identifiant de service ou `null` | `'lock.factory'` | Le `LockFactory` sous lequel s'exécute la commande, quand le service existe ; `null` pour aucun. La planification prend son verrou de `scheduler.schedules` |
 
 ## Ce que le module enregistre
 
@@ -47,7 +47,7 @@ phil_commerce_subscription:
 | `Application\ConfiguredPhoneRequirement`, avec l'alias `PhoneRequirement` | Les modes de livraison de `phone_required_methods` |
 | `Application\Handler\PurgeDeliveryAddressesHandler` | Traite `PurgeDeliveryAddresses`, étiqueté `messenger.message_handler`, à l'heure de l'horloge `clock` du conteneur |
 | `Infrastructure\Console\PurgeDeliveryAddressesCommand` | `phil:commerce-subscription:purge-addresses`, avec `symfony/console` |
-| `Infrastructure\Scheduler\DeliveryAddressSchedule` | La planification `phil_commerce_subscription_addresses`, avec `symfony/scheduler`, sous le verrou quand il existe |
+| `Infrastructure\Scheduler\DeliveryAddressSchedule` | La planification `phil_commerce_subscription_addresses`, avec `symfony/scheduler`, avec un état par `scheduler.schedules` |
 | `Infrastructure\Privacy\DeliveryAddressPrivacy` | Étiqueté `phil_privacy.exporter` et `phil_privacy.eraser`, avec `phil/privacy-bundle` enregistré |
 | `Infrastructure\Doctrine\DoctrineOfferRepository`, avec l'alias (public) `OfferRepository` | Avec DoctrineBundle seulement |
 | `Infrastructure\Doctrine\DoctrineSubscriptionRepository`, avec l'alias (public) `SubscriptionRepository` | Avec DoctrineBundle seulement |

@@ -14,6 +14,7 @@ use Phil\CoursesBundle\Infrastructure\DependencyInjection\CoursesServices;
 use Phil\CoursesBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\CoursesBundle\Infrastructure\Http\CourseRequest;
 use Phil\CoursesBundle\Infrastructure\Notifications\NotificationsTrainingNotifier;
+use Phil\CoursesBundle\Infrastructure\Scheduler\TrainingSchedule;
 use Phil\CoursesBundle\Infrastructure\Xapi\HttpLearningRecordStore;
 use Phil\ElearningPackages\PackageLimits;
 use Symfony\Component\Config\Definition\Builder\NodeBuilder;
@@ -90,6 +91,12 @@ final class PhilCoursesBundle extends AbstractBundle
     #[Override]
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
+        // A stateful schedule that sends only the last missed run after a stop; the application's own
+        // `scheduler.schedules` passes over these defaults.
+        if ($builder->hasExtension('scheduler')) {
+            $builder->prependExtensionConfig('scheduler', ['schedules' => [TrainingSchedule::NAME => ['stateful' => true, 'process_only_last_missed_run' => true]]]);
+        }
+
         if ($builder->hasExtension('framework')) {
             $container->extension('framework', ['csrf_protection' => ['stateless_token_ids' => [CourseRequest::TOKEN_ID]]]);
         }

@@ -84,9 +84,7 @@ final class PhilSchedulingPollBundleTest extends TestCase
         self::assertSame(500, $polls->getArgument(8));
         self::assertSame(NoRespondentAddresses::class, (string) $container->getAlias(RespondentAddresses::class));
         self::assertSame([['name' => 'phil_scheduling_poll']], $container->getDefinition(SchedulingPollSchedule::class)->getTag('scheduler.schedule_provider'));
-        self::assertSame(['5 minutes', '1 hour'], \array_slice($container->getDefinition(SchedulingPollSchedule::class)->getArguments(), 2));
-        self::assertEquals(new Reference('cache.app'), $container->getDefinition(SchedulingPollSchedule::class)->getArgument(0));
-        self::assertEquals(new Reference('lock.factory', ContainerInterface::NULL_ON_INVALID_REFERENCE), $container->getDefinition(SchedulingPollSchedule::class)->getArgument(1));
+        self::assertSame(['5 minutes', '1 hour'], $container->getDefinition(SchedulingPollSchedule::class)->getArguments());
         self::assertSame([['handles' => SendChosenDate::class]], $container->getDefinition(SendChosenDateHandler::class)->getTag('messenger.message_handler'));
         self::assertSame([['handles' => CloseDuePolls::class]], $container->getDefinition(CloseDuePollsHandler::class)->getTag('messenger.message_handler'));
         self::assertSame([['handles' => EraseRespondents::class]], $container->getDefinition(EraseRespondentsHandler::class)->getTag('messenger.message_handler'));
@@ -106,7 +104,6 @@ final class PhilSchedulingPollBundleTest extends TestCase
             'max_respondents' => 40,
             'closing' => ['frequency' => '1 minute', 'batch' => 10],
             'erasure' => ['frequency' => '1 day'],
-            'schedule' => ['cache' => 'cache.scheduler', 'lock_factory' => 'lock.other.factory'],
             'mailer' => ['from' => 'Polls <polls@example.org>'],
             'respondent_addresses' => 'app.addresses',
             'privacy' => ['account_kind' => 'member'],
@@ -120,8 +117,7 @@ final class PhilSchedulingPollBundleTest extends TestCase
         self::assertSame(InMemoryInvitationStore::class, $container->getDefinition('phil_scheduling_poll.invitation_store')->getClass());
         self::assertFalse($container->hasDefinition(InvitationSchemaListener::class));
         self::assertSame(['P1W', 40], \array_slice($container->getDefinition(SchedulingPolls::class)->getArguments(), 7));
-        self::assertSame(['1 minute', '1 day'], \array_slice($container->getDefinition(SchedulingPollSchedule::class)->getArguments(), 2));
-        self::assertEquals(new Reference('cache.scheduler'), $container->getDefinition(SchedulingPollSchedule::class)->getArgument(0));
+        self::assertSame(['1 minute', '1 day'], $container->getDefinition(SchedulingPollSchedule::class)->getArguments());
         self::assertSame('app.addresses', (string) $container->getAlias(RespondentAddresses::class));
         self::assertFalse($container->hasDefinition(NoRespondentAddresses::class));
         self::assertInstanceOf(Definition::class, $container->getDefinition(ChosenDateMail::class)->getArgument(1));

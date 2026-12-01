@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7e23810aef3d48033cab15ed5813570518d43942810c1f8963b130e9b3f038d3 -->
+<!-- phil-dev source-sha256=569e5d1dda0ebf07f4fc15f607bd7c52381631d96de659c04aa1fe87a164b609 -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_scheduling_poll`. Seuls les liens sont obligatoires :
@@ -20,9 +20,6 @@ phil_scheduling_poll:
         batch: 100
     erasure:
         frequency: '1 hour'
-    schedule:
-        cache: cache.app
-        lock_factory: lock.factory
     mailer:
         from: 'Polls <polls@example.org>'
     respondent_addresses: ~
@@ -43,8 +40,6 @@ phil_scheduling_poll:
 | `closing.frequency` | `5 minutes` | À quelle fréquence le planificateur clôt les sondages dont l'échéance est passée. |
 | `closing.batch` | `100` | Le plus grand nombre de sondages clôturés à chaque fois, de 1 à 1000. |
 | `erasure.frequency` | `1 hour` | À quelle fréquence le planificateur efface les noms et les adresses dont le délai est passé. |
-| `schedule.cache` | `cache.app` | Le groupe de cache où le planificateur garde son état. |
-| `schedule.lock_factory` | `lock.factory` | La fabrique de verrous du verrou du planificateur ; sans elle, le planificateur n'en tient aucun. |
 | `mailer.from` | `null` | L'expéditeur du courriel, `Name <address>` ; les en-têtes propres de Mailer quand c'est `null`. |
 | `respondent_addresses` | `null` | Le service, un `RespondentAddresses`, qui trouve l'adresse d'un répondant qui s'est joint avec un compte. |
 | `privacy.account_kind` | `user` | Le genre des références de compte dont sont les personnes concernées de `phil/privacy-bundle`. |

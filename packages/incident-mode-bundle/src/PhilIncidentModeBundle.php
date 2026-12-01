@@ -75,9 +75,17 @@ final class PhilIncidentModeBundle extends AbstractBundle
             ->booleanNode('privacy')->info('Whether the incidents a member started or lifted answer the access and erasure requests of phil/privacy-bundle, when it is registered.')->defaultTrue()->end();
     }
 
+    /**
+     * Declares the token of the administration, and makes the schedule of the recurring sweep stateful, with only the
+     * last missed run sent after a stop; the application's own `scheduler.schedules.<name>` passes over these defaults.
+     */
     #[Override]
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
+        if ($builder->hasExtension('scheduler')) {
+            $builder->prependExtensionConfig('scheduler', ['schedules' => [$this->scheduleName($builder) => ['stateful' => true, 'process_only_last_missed_run' => true]]]);
+        }
+
         if ($builder->hasExtension('framework')) {
             $container->extension('framework', ['csrf_protection' => ['stateless_token_ids' => [AdminRequest::TOKEN_ID]]]);
         }
@@ -93,6 +101,27 @@ final class PhilIncidentModeBundle extends AbstractBundle
 
         /** @var Config $config */
         IncidentModeServices::register($builder, $config, \is_array($bundles) ? array_keys($bundles) : []);
+    }
+
+    /**
+     * The name of the schedule of the recurring sweep: the last one the configurations of the application give, read
+     * before they are processed, or the default one.
+     */
+    private function scheduleName(ContainerBuilder $builder): string
+    {
+        $name = IncidentModeServices::DEFAULT_SCHEDULE_NAME;
+
+        foreach ($builder->getExtensionConfig('phil_incident_mode') as $config) {
+            $lifting = \is_array($config) ? $config['lifting'] ?? null : null;
+            $schedule = \is_array($lifting) ? $lifting['schedule'] ?? null : null;
+            $given = \is_array($schedule) ? $schedule['name'] ?? null : null;
+
+            if (\is_string($given) && '' !== $given) {
+                $name = $given;
+            }
+        }
+
+        return $name;
     }
 
     #[Override]

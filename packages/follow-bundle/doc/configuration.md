@@ -42,8 +42,6 @@ phil_follow:
         enabled: true                 # the schedule phil_follow, with Symfony Scheduler
         at: '04:15'
         timezone: UTC
-        lock_factory: lock.factory    # keeps the schedule to one worker; used when it exists
-        state_pool: cache.app         # keeps the last run; used when it exists
 ```
 
 | Option | Default | What it does |
@@ -70,8 +68,6 @@ phil_follow:
 | `retention.activity_days` | `30` | How many days an activity and the claims of its deliveries are kept. |
 | `schedule.enabled` | `true` | Whether the schedule `phil_follow` purges every day, when Symfony Scheduler is installed. |
 | `schedule.at`, `schedule.timezone` | `04:15`, `UTC` | When the purge runs. |
-| `schedule.lock_factory` | `lock.factory` | The lock factory that keeps the schedule to one worker, used when the service exists; null for none. |
-| `schedule.state_pool` | `cache.app` | The cache pool that keeps the last run of the schedule, used when it exists; null for none. |
 
 ## The notification types
 

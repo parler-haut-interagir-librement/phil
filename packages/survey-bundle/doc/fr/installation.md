@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=69d37493379bd1f1adf30b34e3c68ffce95d3dc20fc88d7f5a0a9b92a170c279 -->
+<!-- phil-dev source-sha256=0fda342ea3c9a70c336ec6bf20d76a010087d70f15e8d6339ae5c0578c969de9 -->
 # Installation
 
 ```sh
@@ -43,4 +43,31 @@ pages fonctionnent sans lui.
 ## La purge
 
 Le calendrier `phil_survey` exige `symfony/scheduler` et `symfony/messenger`, et s'exécute avec
-`bin/console messenger:consume scheduler_phil_survey` ; `symfony/lock` le limite à un seul *worker*.
+`bin/console messenger:consume scheduler_phil_survey` ; avec `symfony/lock`, il tourne dans un seul *worker* à la fois.
+
+### L'état de la planification
+
+Le bundle ajoute en tête `stateful: true` et `process_only_last_missed_run: true` à `scheduler.schedules.phil_survey`.
+La planification garde sa dernière exécution dans le pool `cache.scheduler`, bâti sur `cache.app`, pour qu'un *worker*
+qui redémarre reprenne où le précédent s'est arrêté, et, quand le service `lock.factory` existe, elle tourne sous le
+verrou `scheduler_phil_survey`, dans un seul *worker* à la fois. Après un arrêt, les purges manquées entre-temps n'en
+font qu'une : une purge retire chaque réponse passé sa conservation quand elle tourne, et une deuxième ne trouverait
+plus rien à retirer.
+
+Les options de l'application passent par-dessus celles-ci, par exemple :
+
+```yaml
+# config/packages/scheduler.yaml
+scheduler:
+    schedules:
+        phil_survey:
+            cache_pool: cache.shared        # a pool every host reads
+            lock_factory: app.lock_factory  # a lock store every host shares
+```
+
+`stateful: false`, sans `lock_factory`, retire l'état et le verrou. `cache.app` garde ses éléments sur le système de
+fichiers par défaut, et `lock.factory` prend le magasin que l'application donne au composant Lock, comme `LOCK_DSN` dans
+la recette de Symfony : quand les *workers* de la planification tournent sur plusieurs hôtes, donnez-leur un pool et un
+magasin de verrous partagés, comme Redis ou une base de données, sinon chaque hôte garde son propre état et son propre
+verrou. Un verrou empêche seulement deux *workers* d'envoyer la même exécution : un message que Messenger livre de
+nouveau après un échec atteint quand même le *handler* une deuxième fois.

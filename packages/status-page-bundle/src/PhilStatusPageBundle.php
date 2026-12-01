@@ -9,6 +9,7 @@ use Phil\StatusPageBundle\Domain\Status\ComponentStatus;
 use Phil\StatusPageBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\StatusPageBundle\Infrastructure\DependencyInjection\MonitoringPass;
 use Phil\StatusPageBundle\Infrastructure\DependencyInjection\StatusPageServices;
+use Phil\StatusPageBundle\Infrastructure\Scheduler\StatusPageSchedule;
 use Phil\StatusPageBundle\Infrastructure\Twig\TwigPageRenderer;
 use Phil\Url\Exception\UrlException;
 use Phil\Url\Url;
@@ -95,6 +96,18 @@ final class PhilStatusPageBundle extends AbstractBundle
                 ->end()
                 ->append($this->snapshot())
             ->end();
+    }
+
+    /**
+     * Makes the schedule `phil_status_page` stateful, with only the last missed run sent after a stop; the application's own
+     * `scheduler.schedules.phil_status_page` passes over these defaults.
+     */
+    #[Override]
+    public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
+    {
+        if ($builder->hasExtension('scheduler')) {
+            $builder->prependExtensionConfig('scheduler', ['schedules' => [StatusPageSchedule::NAME => ['stateful' => true, 'process_only_last_missed_run' => true]]]);
+        }
     }
 
     /**

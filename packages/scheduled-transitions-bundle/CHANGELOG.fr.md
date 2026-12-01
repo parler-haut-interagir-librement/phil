@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1f3ab7a2597b6a4417225e7500570143453a2ad38375ef631f9e7a789212829c -->
+<!-- phil-dev source-sha256=916e34e992387160e3702f24a5e6c7f45b7d37b87e679d318d518804d4d7490f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,11 @@ La prochaine version est la 0.2.1-alpha.
 
 - Exige la dernière mineure de chaque dépendance (`doctrine/orm` 3.8, `doctrine/dbal` 4.6), and of each development
   requirement (`doctrine/doctrine-bundle` 3.4, `doctrine/persistence` 4.2).
+- La planification `phil_transitions` a un état par défaut : le bundle ajoute en tête `stateful: true` et
+  `process_only_last_missed_run: true` à `scheduler.schedules.phil_transitions` de Symfony 8.2, pour qu'un *worker* qui
+  redémarre reprenne où le précédent s'est arrêté, envoie une seule fois une exécution manquée, et tourne sous le verrou
+  `scheduler_phil_transitions` de `lock.factory` quand ce service existe. Le `scheduler.schedules.phil_transitions` de
+  l'application passe par-dessus ces options ; la doc dit comment partager le pool et le verrou entre hôtes.
 
 ## 0.2.0-alpha - 2026-11-18
 

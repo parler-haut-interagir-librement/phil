@@ -9,8 +9,6 @@ use Phil\CommerceSubscriptionBundle\Application\Message\PurgeDeliveryAddresses;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Scheduler\DeliveryAddressSchedule;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Lock\LockFactory;
-use Symfony\Component\Lock\Store\InMemoryStore;
 use Symfony\Component\Scheduler\Generator\MessageContext;
 use Symfony\Component\Scheduler\Trigger\TriggerInterface;
 
@@ -30,18 +28,11 @@ final class DeliveryAddressScheduleTest extends TestCase
         self::assertNull($schedule->getLock());
     }
 
-    public function testItRunsUnderALockWhenGivenAFactory(): void
+    public function testItPurgesAtTheConfiguredFrequency(): void
     {
-        $store = new InMemoryStore();
-        $schedule = new DeliveryAddressSchedule('6 hours', new LockFactory($store))->getSchedule();
+        [$recurring] = new DeliveryAddressSchedule('6 hours')->getSchedule()->getRecurringMessages();
 
-        [$recurring] = $schedule->getRecurringMessages();
         self::assertInstanceOf(TriggerInterface::class, $recurring->getTrigger());
         self::assertSame('every 6 hours', (string) $recurring->getTrigger());
-        $lock = $schedule->getLock();
-        self::assertNotNull($lock);
-        self::assertTrue($lock->acquire());
-        self::assertFalse(new LockFactory($store)->createLock('scheduler_'.DeliveryAddressSchedule::NAME)->acquire());
-        $lock->release();
     }
 }

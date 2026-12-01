@@ -8,12 +8,21 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.2-alpha.
 
-Development only.
-
 ### Changed
 
 - The development requirements accept `phil/privacy-bundle` 0.4, the minor version of its main branch and no earlier
   one, so that the package installs on its own beside that bundle.
+- The schedule `phil_commerce_subscription_addresses` is stateful by default: the bundle prepends `stateful: true` and
+  `process_only_last_missed_run: true` to `scheduler.schedules.phil_commerce_subscription_addresses` of Symfony 8.2, so
+  that a worker that restarts resumes where the last one stopped, sends a missed run once, and runs under the lock
+  `scheduler_phil_commerce_subscription_addresses` of `lock.factory` when that service exists. The application's own
+  `scheduler.schedules.phil_commerce_subscription_addresses` passes over these options; the doc says how to share the
+  pool and the lock between hosts. `delivery_addresses.lock_factory` names the lock of the command alone.
+
+### Removed
+
+- The lock `DeliveryAddressSchedule` took from `delivery_addresses.lock_factory`, and its second argument: the schedule
+  takes its lock from `scheduler.schedules.phil_commerce_subscription_addresses`.
 
 ## 0.2.1-alpha - 2026-11-26
 

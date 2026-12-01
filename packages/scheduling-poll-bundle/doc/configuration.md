@@ -19,9 +19,6 @@ phil_scheduling_poll:
         batch: 100
     erasure:
         frequency: '1 hour'
-    schedule:
-        cache: cache.app
-        lock_factory: lock.factory
     mailer:
         from: 'Polls <polls@example.org>'
     respondent_addresses: ~
@@ -43,8 +40,6 @@ phil_scheduling_poll:
 | `closing.frequency` | `5 minutes` | How often the schedule closes the polls past their deadline. |
 | `closing.batch` | `100` | The polls closed at most each time, from 1 to 1000. |
 | `erasure.frequency` | `1 hour` | How often the schedule erases the names and addresses past their delay. |
-| `schedule.cache` | `cache.app` | The cache pool where the schedule keeps its state. |
-| `schedule.lock_factory` | `lock.factory` | The lock factory of the schedule's lock; without one, the schedule holds none. |
 | `mailer.from` | `null` | The sender of the mail, `Name <address>`; the Mailer's own headers when `null`. |
 | `respondent_addresses` | `null` | The service, a `RespondentAddresses`, that finds the address of a respondent who joined with an account. |
 | `privacy.account_kind` | `user` | The kind of the references of the accounts the data subjects of `phil/privacy-bundle` are. |

@@ -51,7 +51,6 @@
         "psr/log": "^3.0",
         "symfony/browser-kit": "^8.2",
         "symfony/cache": "^8.2",
-        "symfony/cache-contracts": "^3.6",
         "symfony/clock": "^8.2",
         "symfony/console": "^8.2",
         "symfony/css-selector": "^8.2",
@@ -59,7 +58,6 @@
         "symfony/event-dispatcher": "^8.2",
         "symfony/event-dispatcher-contracts": "^3.6",
         "symfony/framework-bundle": "^8.2",
-        "symfony/lock": "^8.2",
         "symfony/messenger": "^8.2",
         "symfony/process": "^8.2",
         "symfony/scheduler": "^8.2",
@@ -70,9 +68,8 @@
     "suggest": {
         "doctrine/orm": "To add the tables to the schema the ORM generates, for doctrine:migrations:diff",
         "phil/privacy-bundle": "For the responses that name a person, and their participations, in the export and the erasure of their data",
-        "symfony/cache-contracts": "To keep the last run of the schedule in a cache pool",
         "symfony/console": "For phil:survey:export, phil:survey:import and phil:survey:import-questions",
-        "symfony/lock": "To keep the schedule to one worker",
+        "symfony/lock": "For the lock that keeps the schedule to one worker at a time, through lock.factory",
         "symfony/messenger": "To run the purge of the schedule",
         "symfony/scheduler": "To purge the responses past their retention every day",
         "twig/extra-bundle": "To register the html_attr function of twig/html-extra the templates use"

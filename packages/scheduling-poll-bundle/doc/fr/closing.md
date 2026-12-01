@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a1beef5e8845be3f389200b68757539f22d0296bce9f5edda110717e3071c15c -->
+<!-- phil-dev source-sha256=3751f9fd35deaef4d819c273a213d19f492e2d0f09cd41a8a7e02381eeaf5c71 -->
 # Clôture et date choisie
 
 ## Par l'organisateur
@@ -41,9 +41,9 @@ clôt le sondage et l'autre apprend qu'elle ne l'a pas fait. La clôture gagnant
 - met en file `AnnounceChosenDate`, qui ne porte que l'identifiant du sondage ;
 - répartit l'événement `DateChosen` — sondage, date, qui l'a clôturé —, ou `ClosedWithoutDate`.
 
-Le planificateur a un état, dans le groupe de cache de `schedule.cache`, afin qu'un *worker* redémarré n'exécute pas
-deux fois les messages manqués, et il tient un verrou de `schedule.lock_factory` ; les *handlers* sont tout de même
-idempotents.
+Le planificateur a un état et tient un verrou, par les options que le bundle donne à
+`scheduler.schedules.phil_scheduling_poll` ([L'état de la planification](installation.md#létat-de-la-planification)) ;
+les *handlers* sont tout de même idempotents.
 
 ## Le courriel et son fichier iCalendar
 

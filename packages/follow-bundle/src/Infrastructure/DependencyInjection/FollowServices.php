@@ -73,7 +73,7 @@ use Symfony\Component\Scheduler\ScheduleProviderInterface;
  *     email: array{once_until_seen: bool, resend_after: int},
  *     notifications: array{declare_types: bool, activity: string, quiet: string, requested: string, accepted: string, followed: string},
  *     retention: array{activity_days: int},
- *     schedule: array{enabled: bool, at: string, timezone: string, lock_factory: ?string, state_pool: ?string},
+ *     schedule: array{enabled: bool, at: string, timezone: string},
  * }
  */
 final class FollowServices
@@ -300,8 +300,6 @@ final class FollowServices
                 ->setArguments([
                     $schedule['at'],
                     $schedule['timezone'],
-                    null === $schedule['lock_factory'] ? null : new Reference($schedule['lock_factory'], ContainerInterface::NULL_ON_INVALID_REFERENCE),
-                    null === $schedule['state_pool'] ? null : new Reference($schedule['state_pool'], ContainerInterface::NULL_ON_INVALID_REFERENCE),
                 ])
                 ->addTag('scheduler.schedule_provider', ['name' => FollowSchedule::NAME]);
         }

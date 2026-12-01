@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c541fa2f12e4893fc785e0d4329d54c5d75d8fe352307a2f856034b6d6218dc5 -->
+<!-- phil-dev source-sha256=20cd3507d3f123e2d6101f8e84048d289ba9171bfe6e326f6793d48533cb60d1 -->
 # Tâches planifiées
 
 Quatre tâches tournent une fois par jour, chacune quand son bloc est activé : la rétention des compteurs, les rapports
@@ -24,6 +24,33 @@ transport.
 partout où les compteurs sont écrits, assez tôt pour un rapport lu le matin. Avec `schedule.enabled: false`, ou sans
 `symfony/scheduler`, aucun horaire n'est enregistré ; les *handlers* restent, et l'application envoie les messages selon
 son propre horaire.
+
+## L'état de la planification
+
+Le bundle ajoute en tête `stateful: true` et `process_only_last_missed_run: true` à
+`scheduler.schedules.phil_analytics`. La planification garde sa dernière exécution dans le pool `cache.scheduler`, bâti
+sur `cache.app`, pour qu'un *worker* qui redémarre reprenne où le précédent s'est arrêté, et, quand le service
+`lock.factory` existe, elle tourne sous le verrou `scheduler_phil_analytics`, dans un seul *worker* à la fois. Après un
+arrêt, chaque tâche manquée entre-temps tourne une fois : chaque *handler* lit le jour UTC quand il tourne, et une autre
+exécution ne referait que le même travail.
+
+Les options de l'application passent par-dessus celles-ci, par exemple :
+
+```yaml
+# config/packages/scheduler.yaml
+scheduler:
+    schedules:
+        phil_analytics:
+            cache_pool: cache.shared        # a pool every host reads
+            lock_factory: app.lock_factory  # a lock store every host shares
+```
+
+`stateful: false`, sans `lock_factory`, retire l'état et le verrou. `cache.app` garde ses éléments sur le système de
+fichiers par défaut, et `lock.factory` prend le magasin que l'application donne au composant Lock, comme `LOCK_DSN` dans
+la recette de Symfony : quand les *workers* de la planification tournent sur plusieurs hôtes, donnez-leur un pool et un
+magasin de verrous partagés, comme Redis ou une base de données, sinon chaque hôte garde son propre état et son propre
+verrou. Un verrou empêche seulement deux *workers* d'envoyer la même exécution : un message que Messenger livre de
+nouveau après un échec atteint quand même le *handler* une deuxième fois.
 
 ## Rétention
 

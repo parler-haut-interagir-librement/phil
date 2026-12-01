@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=45d91d1e67402f2f1c5f9e566cd659620916d7eb9c5075fd36e7b1ca952bb2ba -->
+<!-- phil-dev source-sha256=f4600f8455d597a818fb823a2d7e02b17b5d45af74b3d2bbefc40c5ca1ebab3e -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_follow`. Chaque option a une valeur par défaut ; avec Symfony Security,
@@ -43,8 +43,6 @@ phil_follow:
         enabled: true                 # the schedule phil_follow, with Symfony Scheduler
         at: '04:15'
         timezone: UTC
-        lock_factory: lock.factory    # keeps the schedule to one worker; used when it exists
-        state_pool: cache.app         # keeps the last run; used when it exists
 ```
 
 | Option | Valeur par défaut | Effet |
@@ -71,8 +69,6 @@ phil_follow:
 | `retention.activity_days` | `30` | Combien de jours une activité et les revendications de ses livraisons sont conservées. |
 | `schedule.enabled` | `true` | Si le calendrier `phil_follow` purge chaque jour, quand Symfony Scheduler est installé. |
 | `schedule.at`, `schedule.timezone` | `04:15`, `UTC` | Quand la purge s'exécute. |
-| `schedule.lock_factory` | `lock.factory` | La fabrique de verrous qui limite le calendrier à un worker, utilisée quand le service existe ; nulle pour aucune. |
-| `schedule.state_pool` | `cache.app` | Le groupe de cache qui garde la dernière exécution du calendrier, utilisé quand il existe ; nul pour aucun. |
 
 ## Les types de notification
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=06514e52df1772b578adec675b535e277816a40828214b5a0ca449de0d923a07 -->
+<!-- phil-dev source-sha256=f85ea30a0961bd6f9aaec6415b99858d3780bf3912bc927aa28672afe3a15a62 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `phil/status-page-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+### Modifié
+
+- La planification `phil_status_page` a un état par défaut : le bundle ajoute en tête `stateful: true` et
+  `process_only_last_missed_run: true` à `scheduler.schedules.phil_status_page` de Symfony 8.2, pour qu'un *worker* qui
+  redémarre reprenne où le précédent s'est arrêté, envoie une seule fois une exécution manquée, et tourne sous le verrou
+  `scheduler_phil_status_page` de `lock.factory` quand ce service existe. Le `scheduler.schedules.phil_status_page` de
+  l'application passe par-dessus ces options ; la doc dit comment partager le pool et le verrou entre hôtes.
 
 ## 0.1.2-alpha - 2026-11-25
 

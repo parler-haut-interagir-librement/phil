@@ -16,9 +16,11 @@ use Symfony\Component\Scheduler\ScheduleProviderInterface;
  * The schedule `newsletter` of Symfony Scheduler: the scheduled campaigns started every minute, and, with a bounce
  * mailbox, the mailbox read every five minutes.
  */
-#[AsSchedule('newsletter')]
+#[AsSchedule(self::NAME)]
 final readonly class NewsletterSchedule implements ScheduleProviderInterface
 {
+    public const string NAME = 'newsletter';
+
     public function __construct(
         private bool $bounceMailbox = false,
         private string $campaignFrequency = '1 minute',

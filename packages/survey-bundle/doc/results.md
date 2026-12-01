@@ -29,9 +29,9 @@ A questionnaire's `retention_days` sets how long its responses are kept; without
 message `PurgeSurveyResponses`, which carries nothing, deletes the responses past their retention, with their addenda,
 in batches. Its handler is idempotent: run twice, it deletes nothing the second time.
 
-With Symfony Scheduler and Messenger, the schedule `phil_survey` sends it every day at `schedule.at`. With a lock
-factory, one worker runs it however many consume the schedule; with a cache pool, the schedule keeps its last run and
-catches up a missed one. Consume it with:
+With Symfony Scheduler and Messenger, the schedule `phil_survey` sends it every day at `schedule.at`. The schedule is
+stateful and, with a lock factory, one worker runs it however many consume the schedule
+([The state of the schedule](installation.md#the-state-of-the-schedule)). Consume it with:
 
 ```sh
 bin/console messenger:consume scheduler_phil_survey
