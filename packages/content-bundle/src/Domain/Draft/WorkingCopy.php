@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Phil\ContentBundle\Domain\Draft;
 
 use DateTimeImmutable;
-use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use JsonException;
 use Phil\ContentBundle\Domain\Exception\InvalidContent;
@@ -58,9 +57,9 @@ final class WorkingCopy
         private ?string $author,
         #[ORM\Column(name: 'name', length: 100, nullable: true)]
         private ?string $name,
-        #[ORM\Column(name: 'data', type: Types::JSON)]
+        #[ORM\Column(name: 'data', type: 'json')]
         private array $data,
-        #[ORM\Column(name: 'saved_at', type: Types::DATETIME_IMMUTABLE)]
+        #[ORM\Column(name: 'saved_at', type: 'datetime_immutable')]
         private DateTimeImmutable $savedAt,
     ) {
         $this->id = WorkingCopyId::generate();

@@ -7,7 +7,6 @@ namespace Phil\CalendarBundle\Domain\Model;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
-use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Exception;
 use Override;
@@ -54,7 +53,7 @@ final class Event implements Translatable
     /** The dates added to an event at most, as many as one `RDATE` line holds. */
     public const int ADDED_DATES = RecurrenceDates::MAX_DATES;
 
-    #[ORM\Column(name: 'description', type: Types::TEXT, nullable: true)]
+    #[ORM\Column(name: 'description', type: 'text', nullable: true)]
     private ?string $description = null;
 
     #[ORM\Column(name: 'location', length: 255, nullable: true)]
@@ -74,22 +73,22 @@ final class Event implements Translatable
     private ?RecurrenceRule $rule = null;
 
     /** @var list<string> occurrences taken away, by their start in UTC */
-    #[ORM\Column(name: 'exceptions', type: Types::JSON)]
+    #[ORM\Column(name: 'exceptions', type: 'json')]
     private array $exceptions = [];
 
     /** @var ?list<string> dates added to the occurrences, `RDATE`, by their start in UTC, in order; null for none */
-    #[ORM\Column(name: 'added_dates', type: Types::JSON, nullable: true)]
+    #[ORM\Column(name: 'added_dates', type: 'json', nullable: true)]
     private ?array $addedDates = null;
 
     /** @var list<string> */
-    #[ORM\Column(name: 'tags', type: Types::JSON)]
+    #[ORM\Column(name: 'tags', type: 'json')]
     private array $tags = [];
 
     #[ORM\Column(name: 'cancelled')]
     private bool $cancelled = false;
 
     /** @var array<string, string> a page of its own for an occurrence — its tickets —, by the occurrence's start in UTC */
-    #[ORM\Column(name: 'date_links', type: Types::JSON)]
+    #[ORM\Column(name: 'date_links', type: 'json')]
     private array $dateLinks = [];
 
     /** How many people can attend each occurrence; null for no limit. */
@@ -108,7 +107,7 @@ final class Event implements Translatable
     private ?DateTimeImmutable $seriesEndsAt = null;
 
     #[ORM\Version]
-    #[ORM\Column(name: 'version', type: Types::INTEGER)]
+    #[ORM\Column(name: 'version', type: 'integer')]
     private int $version = 1;
 
     /**

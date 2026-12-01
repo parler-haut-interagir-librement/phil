@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Phil\DirectoryBundle\Domain\Model;
 
-use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Override;
 use Phil\ContentBundle\Domain\Content\AbstractContentRoot;
@@ -41,7 +40,7 @@ final class Listing extends AbstractContentRoot implements HasIndexingConsent
     private ?string $author = null;
 
     /** @var list<string> */
-    #[ORM\Column(name: 'editors', type: Types::JSON)]
+    #[ORM\Column(name: 'editors', type: 'json')]
     private array $editors = [];
 
     #[ORM\Column(name: 'indexing', length: 16, enumType: Indexing::class, options: ['default' => 'listed'])]
