@@ -8,7 +8,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.4-alpha.
+The next version is 0.2.0-alpha.
+
+### Added
+
+- The contact page answers a Mailer transport past the limit of its own `rate_limiter` as it answers a refusal of the
+  transport, `503` with the form still filled, plus a `Retry-After` of the seconds until the limiter allows another
+  message; it logs a warning, never the message. See [The page](doc/page.md).
 
 ### Changed
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ContactFormBundle\Tests\Unit\Infrastructure;
 
+use DateTimeImmutable;
 use Override;
 use Phil\ContactFormBundle\Application\ConfiguredRecipients;
 use Phil\ContactFormBundle\Application\ContactMessage;
@@ -111,6 +112,21 @@ final class ContactFormControllerTest extends TestCase
         self::assertSame(503, $response->getStatusCode());
         self::assertSame('page:name,email,subject,message|sent:no|failed:yes', $response->getContent());
         self::assertSame(['error A contact message could not be sent: {reason} Connection refused.'], $this->logger->logged);
+        self::assertFalse($response->headers->has('Retry-After'));
+    }
+
+    public function testATransportPastItsRateLimitAnswersUnavailableWithTheLimitersDelay(): void
+    {
+        $post = Request::create('/contact', 'POST', ['contact_form' => ['name' => 'Ada', 'email' => 'ada@example.com', 'message' => 'A quote, please.']]);
+        $response = $this->controller(new RecordingMailer(limitedUntil: new DateTimeImmutable('+90 seconds')))($post);
+
+        self::assertSame(503, $response->getStatusCode());
+        self::assertSame('page:name,email,subject,message|sent:no|failed:yes', $response->getContent());
+        self::assertContains($response->headers->get('Retry-After'), ['89', '90']);
+        self::assertSame(['warning A contact message could not be sent: the rate limit of the mail transport is exceeded. '], $this->logger->logged);
+
+        $past = $this->controller(new RecordingMailer(limitedUntil: new DateTimeImmutable('-1 minute')))(Request::create('/contact', 'POST', ['contact_form' => ['name' => 'Ada', 'email' => 'ada@example.com', 'message' => 'A quote, please.']]));
+        self::assertSame('1', $past->headers->get('Retry-After'));
     }
 
     public function testTheFormIsProtectedAndLabelled(): void

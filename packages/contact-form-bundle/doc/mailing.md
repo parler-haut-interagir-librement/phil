@@ -27,4 +27,7 @@ until someone retries or removes it.
 
 What stays the application's: the mailer's own configuration — DSN, `X-Transport`, `envelope`, `headers` —, which the
 transports apply as they would to any email, and the emails it sends itself. A controller of the application that
-calls `ContactMailer::send()` catches `TransportExceptionInterface`, as the bundle's page does.
+calls `ContactMailer::send()` catches `TransportExceptionInterface`, as the bundle's page does, and the
+`RateLimitExceededException` of symfony/rate-limiter, which a Mailer transport given a `rate_limiter` throws past its
+limit before it sends anything. That limiter is the ceiling of the provider account, shared by every package that sends
+through the transport; the page answers it with `503` and a `Retry-After`.
