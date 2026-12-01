@@ -9,6 +9,7 @@ use Symfony\Component\Workflow\Definition;
 use Symfony\Component\Workflow\MarkingStore\MethodMarkingStore;
 use Symfony\Component\Workflow\StateMachine;
 use Symfony\Component\Workflow\Transition;
+use Symfony\Component\Workflow\WorkflowEvents;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
@@ -22,7 +23,8 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  *
  * With an event dispatcher, the events of `symfony/workflow` are dispatched under the name
  * `phil_privacy_account_deletion`: `workflow.phil_privacy_account_deletion.completed.export` is where an application
- * hands the export to the person, before the erasure.
+ * hands the export to the person, before the erasure. `workflow.announce` is dispatched only when asked, since it
+ * would ask every guard again after each transition.
  */
 final class DeletionWorkflow
 {
@@ -40,9 +42,12 @@ final class DeletionWorkflow
     {
     }
 
-    public static function create(?EventDispatcherInterface $dispatcher = null): StateMachine
+    /**
+     * @param bool $announce whether `workflow.announce` is dispatched after each transition
+     */
+    public static function create(?EventDispatcherInterface $dispatcher = null, bool $announce = false): StateMachine
     {
-        return new StateMachine(self::definition(), new MethodMarkingStore(true, 'place'), $dispatcher, self::NAME);
+        return new StateMachine(self::definition(), new MethodMarkingStore(true, 'place'), $dispatcher, self::NAME, $announce ? null : ['!'.WorkflowEvents::ANNOUNCE]);
     }
 
     public static function definition(): Definition

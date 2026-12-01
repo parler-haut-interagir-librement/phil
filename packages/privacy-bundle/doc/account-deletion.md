@@ -22,6 +22,9 @@ public function deliver(CompletedEvent $event): void
 }
 ```
 
+`workflow.announce` is the one event left out, unless `account_deletion.workflow_announce` is true: after each
+transition, it would ask every guard of the transitions then enabled.
+
 ## The person
 
 A request designates a person by the opaque identifier every module indexes its records on (`DataSubject`): a UUID, an

@@ -78,6 +78,10 @@ final class CloseAfterTheSurvey
 }
 ```
 
+`workflow.announce` is not dispatched unless `workflow_announce` is true
+([Configuration](configuration.md#workflow_announce)): after each transition, it would ask every guard of the
+transitions then enabled.
+
 ## Events
 
 `TicketOpened` follows each request opened, `TicketAssigned` each assignment, both by identifiers only; the messages

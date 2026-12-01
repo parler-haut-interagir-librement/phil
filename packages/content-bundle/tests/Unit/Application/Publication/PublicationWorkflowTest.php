@@ -17,6 +17,7 @@ use Phil\ContentBundle\Domain\ValueObject\ContentReference;
 use Phil\ContentBundle\Tests\Unit\Fixture\InMemoryContents;
 use Phil\LocaleDimensions\Locale;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 use Symfony\Component\EventDispatcher\EventDispatcher;
@@ -135,6 +136,31 @@ final class PublicationWorkflowTest extends TestCase
         $workflow = PublicationWorkflow::create(new PublicationMarkingStore($this->manager), $dispatcher);
 
         self::assertFalse($workflow->can(Publication::of($this->news, 'fr'), 'publish'));
+    }
+
+    /**
+     * Off by default, a publication asks the guard of `publish` alone; on, `workflow.announce` asks the guard of
+     * `unpublish` from the place reached as well.
+     *
+     * @param array{guards: int, announces: int} $expected
+     */
+    #[TestWith([false, ['guards' => 1, 'announces' => 0]])]
+    #[TestWith([true, ['guards' => 2, 'announces' => 1]])]
+    public function testTheAnnounceEventIsOffUnlessAsked(bool $announce, array $expected): void
+    {
+        $dispatcher = new EventDispatcher();
+        $counts = ['guards' => 0, 'announces' => 0];
+        $dispatcher->addListener('workflow.phil_content_publication.guard', static function () use (&$counts): void {
+            ++$counts['guards'];
+        });
+        $dispatcher->addListener('workflow.phil_content_publication.announce', static function () use (&$counts): void {
+            ++$counts['announces'];
+        });
+
+        PublicationWorkflow::create(new PublicationMarkingStore($this->manager), $dispatcher, $announce)->apply(Publication::of($this->news, 'fr'), 'publish');
+
+        self::assertSame(['published', 1], $this->place('fr'));
+        self::assertSame($expected, $counts);
     }
 
     public function testOnlyAPublicationIsMoved(): void

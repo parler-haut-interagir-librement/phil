@@ -22,7 +22,7 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  * The places are those of the `phil_content` workflow of the draft row, read and stored by
  * `PublicationMarkingStore`, and `no_draft`, the initial place, where a locale without a draft row stands: no
  * transition leaves it. With an event dispatcher, the events of `symfony/workflow` are dispatched under the name
- * `phil_content_publication`; the container's `workflow.registry`, when there is one, gets the workflow for
+ * `phil_content_publication`, `workflow.announce` only when asked; the container's `workflow.registry`, when there is one, gets the workflow for
  * `Publication` subjects.
  */
 final class PublicationWorkflow
@@ -37,9 +37,12 @@ final class PublicationWorkflow
     {
     }
 
-    public static function create(PublicationMarkingStore $places, ?EventDispatcherInterface $dispatcher = null): StateMachine
+    /**
+     * @param bool $announce whether `workflow.announce` is dispatched after each transition, as for `ContentWorkflow`
+     */
+    public static function create(PublicationMarkingStore $places, ?EventDispatcherInterface $dispatcher = null, bool $announce = false): StateMachine
     {
-        return new StateMachine(self::definition(), $places, $dispatcher, self::NAME);
+        return new StateMachine(self::definition(), $places, $dispatcher, self::NAME, ContentWorkflow::eventsToDispatch($announce));
     }
 
     public static function definition(): Definition

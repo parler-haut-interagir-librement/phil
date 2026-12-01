@@ -97,6 +97,10 @@ final class PhilHelpdeskBundle extends AbstractBundle
                         ->scalarNode('type')->info('The notification type, declared to the notifications bundle.')->cannotBeEmpty()->defaultValue(NotifyAssignee::TYPE)->end()
                     ->end()
                 ->end()
+                ->booleanNode('workflow_announce')
+                    ->info('Dispatches "workflow.announce" after each transition of the "phil_helpdesk_ticket" workflow. It asks every guard of the transitions then enabled again, so it stays off unless a listener needs it.')
+                    ->defaultFalse()
+                ->end()
             ->end();
     }
 

@@ -72,8 +72,10 @@ final class PhilCommerceBundleLifeTest extends TestCase
 
         $workflow = $container->getDefinition(OrderWorkflow::SERVICE);
         self::assertTrue($workflow->isPublic());
-        self::assertSame([OrderMarkingStore::class, 'event_dispatcher'], $this->references($workflow));
+        self::assertSame([OrderMarkingStore::class, 'event_dispatcher', ''], $this->references($workflow));
         self::assertSame(ContainerInterface::NULL_ON_INVALID_REFERENCE, $this->reference($workflow, 1)->getInvalidBehavior());
+        self::assertFalse($workflow->getArgument(2), 'workflow.announce is off by default');
+        self::assertTrue($this->load(['workflow_announce' => true])->getDefinition(OrderWorkflow::SERVICE)->getArgument(2));
         self::assertNotNull($workflow->getFactory());
     }
 

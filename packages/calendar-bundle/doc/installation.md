@@ -62,6 +62,7 @@ phil_calendar:
     privacy_member_kind: member         # the kind of member a data subject of phil/privacy-bundle is
     translations:
         locales: { fr_CA: [fr], fr: [], en: [] }   # the locales events are shown in; none by default
+    workflow_announce: false            # whether the proposals' workflow dispatches workflow.announce
 ```
 
 ## The tables

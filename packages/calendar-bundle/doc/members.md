@@ -142,3 +142,5 @@ The workflow's events go through the application's event dispatcher: a guard on
 `workflow.phil_calendar_proposal.guard.approve` holds an approval, a listener on
 `workflow.phil_calendar_proposal.completed.approve` tells the member. A transition that is not enabled is a
 `NotEnabledTransitionException`; `can($event, 'approve')` asks first. `Event::proposedBy()` names the member.
+`workflow.announce` is dispatched only with `phil_calendar.workflow_announce: true`: after each transition, it would
+ask every guard of the transitions then enabled, with no one listening.

@@ -26,6 +26,7 @@ use Phil\DddBundle\Domain\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 use Symfony\Component\EventDispatcher\EventDispatcher;
@@ -99,6 +100,31 @@ final class OrderLifecycleTest extends TestCase
                 self::assertSame($allowed, $described, $from->value.' '.$name);
             }
         }
+    }
+
+    /**
+     * `workflow.announce` asks every guard of the transitions enabled after a transition, with no one listening: it is
+     * off unless asked. A quote asks the guard of `quote`; announced, those of `place`, `reopen` and `cancel` too.
+     *
+     * @param array{guards: int, announces: int} $expected
+     */
+    #[TestWith([false, ['guards' => 1, 'announces' => 0]])]
+    #[TestWith([true, ['guards' => 4, 'announces' => 1]])]
+    public function testTheAnnounceEventIsOffUnlessAsked(bool $announce, array $expected): void
+    {
+        $counts = ['guards' => 0, 'announces' => 0];
+        $this->dispatcher->addListener('workflow.phil_commerce_order.guard', static function () use (&$counts): void {
+            ++$counts['guards'];
+        });
+        $this->dispatcher->addListener('workflow.phil_commerce_order.announce', static function () use (&$counts): void {
+            ++$counts['announces'];
+        });
+        $order = $this->orderIn(OrderState::Cart);
+
+        OrderWorkflow::create(new OrderMarkingStore(), $this->dispatcher, $announce)->apply($order, OrderWorkflow::QUOTE, ['at' => new DateTimeImmutable('2026-11-11T10:00:00Z')]);
+
+        self::assertSame(OrderState::Quoted, $order->state());
+        self::assertSame($expected, $counts);
     }
 
     public function testEachTransitionMovesTheOrderAndIsJournalled(): void

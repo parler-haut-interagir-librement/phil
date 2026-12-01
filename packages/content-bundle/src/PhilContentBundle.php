@@ -309,6 +309,10 @@ final class PhilContentBundle extends AbstractBundle
                     ->max(500)
                     ->defaultValue(20)
                 ->end()
+                ->booleanNode('workflow_announce')
+                    ->info('Dispatches "workflow.announce" after each transition of the "phil_content" and "phil_content_publication" workflows. It asks every guard of the transitions then enabled again, so it stays off unless a listener needs it.')
+                    ->defaultFalse()
+                ->end()
             ->end();
     }
 
@@ -482,7 +486,7 @@ final class PhilContentBundle extends AbstractBundle
 
         $services->set(ContentWorkflow::class)
             ->factory([ContentWorkflow::class, 'create'])
-            ->args([service('event_dispatcher')->nullOnInvalid()]);
+            ->args([service('event_dispatcher')->nullOnInvalid(), $config['workflow_announce']]);
 
         $services->set(DimensionContentCopier::class)
             ->args([tagged_iterator(self::MERGER_TAG)]);
@@ -509,7 +513,7 @@ final class PhilContentBundle extends AbstractBundle
         $services->set(PublicationMarkingStore::class)->autowire();
         $services->set(PublicationWorkflow::SERVICE, StateMachine::class)
             ->factory(PublicationWorkflow::create(...))
-            ->args([service(PublicationMarkingStore::class), service('event_dispatcher')->nullOnInvalid()])
+            ->args([service(PublicationMarkingStore::class), service('event_dispatcher')->nullOnInvalid(), $config['workflow_announce']])
             ->public();
 
         $services->set(TemplateResolver::class)

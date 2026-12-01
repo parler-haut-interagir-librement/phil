@@ -11,6 +11,7 @@ use Symfony\Component\Workflow\Definition;
 use Symfony\Component\Workflow\MarkingStore\MethodMarkingStore;
 use Symfony\Component\Workflow\StateMachine;
 use Symfony\Component\Workflow\Transition;
+use Symfony\Component\Workflow\WorkflowEvents;
 use Symfony\Component\Workflow\WorkflowInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
@@ -34,7 +35,7 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  * method marking store. The workflow only says what may happen; `ContentPublisher` and `ContentEditor` do the
  * copying. With an event dispatcher, the usual events of `symfony/workflow` are dispatched under the name
  * `phil_content` (`workflow.phil_content.guard.publish`, …), so the application guards a transition with a
- * listener.
+ * listener. `workflow.announce` is dispatched only when asked: it would ask every guard again after each transition.
  */
 final readonly class ContentWorkflow
 {
@@ -59,14 +60,30 @@ final readonly class ContentWorkflow
     ) {
     }
 
-    public static function create(?EventDispatcherInterface $dispatcher = null): self
+    /**
+     * @param bool $announce whether `workflow.announce` is dispatched after each transition; it asks every guard of
+     *                       the transitions then enabled, so it stays off unless a listener needs it
+     */
+    public static function create(?EventDispatcherInterface $dispatcher = null, bool $announce = false): self
     {
         return new self(new StateMachine(
             self::definition(),
             new MethodMarkingStore(true, 'workflowPlace'),
             $dispatcher,
             self::NAME,
+            self::eventsToDispatch($announce),
         ));
+    }
+
+    /**
+     * The events argument of the state machines of this bundle: every event of `symfony/workflow`, `workflow.announce`
+     * only when asked.
+     *
+     * @return list<string>|null
+     */
+    public static function eventsToDispatch(bool $announce): ?array
+    {
+        return $announce ? null : ['!'.WorkflowEvents::ANNOUNCE];
     }
 
     public static function definition(): Definition

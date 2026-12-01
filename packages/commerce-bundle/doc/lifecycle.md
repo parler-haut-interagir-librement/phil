@@ -36,8 +36,9 @@ $lifecycle->cancel($order, $now, 'employee-7');
 - **The order makes the move**: `OrderMarkingStore` stores a place by calling the order's method, with the moment the
   workflow's context holds under `at`; an invariant the order keeps — an empty cart is never placed — throws from
   there.
-- **The events follow**: `leave`, `transition`, `enter`, `entered`, `completed` and `announce`, under
-  `workflow.phil_commerce_order.*`, as Symfony names them.
+- **The events follow**: `leave`, `transition`, `enter`, `entered` and `completed`, under
+  `workflow.phil_commerce_order.*`, as Symfony names them. `announce` follows only with `workflow_announce: true`
+  ([configuration.md](configuration.md)): it asks every guard of the transitions then enabled.
 - **Each move is journalled**: one `OrderStateChange` per move, with the transition, who made it and when, through
   `OrderJournal` (`DoctrineOrderJournal` with DoctrineBundle, table `phil_commerce_order_state_change`). The line is
   stored with the application's next commit.

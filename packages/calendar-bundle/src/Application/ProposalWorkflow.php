@@ -13,7 +13,8 @@ use Symfony\Component\Workflow\Transition;
 /**
  * The state machine of a member's proposal, `phil_calendar_proposal`: proposed, then approved — published — or
  * refused; a refused proposal can be approved later. Its events are those of `symfony/workflow`, so a guard of the
- * application can hold an approval, and a listener follow it — a message to the member.
+ * application can hold an approval, and a listener follow it — a message to the member. `workflow.announce` is
+ * dispatched only when asked, since it would ask every guard again after each transition.
  */
 final class ProposalWorkflow
 {

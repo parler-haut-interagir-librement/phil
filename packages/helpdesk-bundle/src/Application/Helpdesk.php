@@ -25,6 +25,7 @@ use Psr\Clock\ClockInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Workflow\Exception\LogicException as WorkflowException;
 use Symfony\Component\Workflow\StateMachine;
+use Symfony\Component\Workflow\WorkflowEvents;
 use Symfony\Component\Workflow\WorkflowInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface as SymfonyDispatcher;
 
@@ -49,12 +50,14 @@ final readonly class Helpdesk
         private ClockInterface $clock,
         private CannedReplies $cannedReplies = new NoCannedReplies(),
         private ?EventDispatcherInterface $events = null,
+        bool $announce = false,
     ) {
         $this->workflow = new StateMachine(
             TicketWorkflow::definition(),
             TicketWorkflow::markingStore(),
             $events instanceof SymfonyDispatcher ? $events : null,
             TicketWorkflow::NAME,
+            $announce ? null : ['!'.WorkflowEvents::ANNOUNCE],
         );
     }
 

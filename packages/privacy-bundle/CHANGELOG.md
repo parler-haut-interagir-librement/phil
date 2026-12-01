@@ -10,6 +10,10 @@ The next version is 0.4.2-alpha.
 
 ### Changed
 
+- The workflow `phil_privacy_account_deletion` no longer dispatches `workflow.announce`, which asked every guard of the
+  transitions enabled after each transition, the application's included, with no one listening.
+  `phil_privacy.account_deletion.workflow_announce: true` dispatches it again; every other event of `symfony/workflow`
+  is dispatched as before. `DeletionWorkflow::create()` takes the flag after the dispatcher.
 - `guest_requests.from` is optional: without it, the link of a request without an account takes the Mailer's global
   `From` header, `framework.mailer.headers.From`, so that the site names its sender once. `GlobalSenderPass` fails the
   build when the mailer sender has neither. `MailerGuestLinkSender` takes a `?string` sender.

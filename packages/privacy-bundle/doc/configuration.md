@@ -37,6 +37,7 @@ to show each rule's store, period, mechanism and answer to erasure; without it, 
 | `export_archive` | `null` | Service id of an `ExportArchive`; `null`, encrypted files. |
 | `export_directory` | `%kernel.project_dir%/var/privacy-exports` | Where the encrypted files are written. |
 | `export_retention` | `P7D` | How long an export is kept. |
+| `workflow_announce` | `false` | Whether the workflow `phil_privacy_account_deletion` dispatches `workflow.announce` after each transition. The event asks every guard of the transitions then enabled, so it stays off unless a listener needs it. |
 
 See [account-deletion.md](account-deletion.md).
 

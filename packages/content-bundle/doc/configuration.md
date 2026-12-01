@@ -54,6 +54,9 @@ phil_content:
         role: ROLE_EDITOR
         layout: admin/content_layout.html.twig
         timezone: America/Toronto
+
+    # Whether the workflows dispatch workflow.announce after each transition (off by default).
+    workflow_announce: false
 ```
 
 ## Keys
@@ -258,6 +261,19 @@ The index the published contents are fed to ([search.md](search.md)).
 | Requires | DoctrineBundle, TwigBundle, SecurityBundle with the CSRF protection, `symfony/translation` for its labels |
 
 The administration of the contents ([administration.md](administration.md)).
+
+### `workflow_announce`
+
+| | |
+|---|---|
+| Type | boolean |
+| Default | `false` |
+| Wires | `Phil\ContentBundle\Application\Publication\ContentWorkflow`, the `phil_content.publication_workflow` service |
+
+Whether the `phil_content` and `phil_content_publication` workflows dispatch `workflow.announce` after each
+transition. The event asks every guard of the transitions then enabled, so it stays off unless a listener needs it
+([publication.md](publication.md#guarding-a-transition)). Every other event of `symfony/workflow` is dispatched
+either way.
 
 ## Services and conditions
 

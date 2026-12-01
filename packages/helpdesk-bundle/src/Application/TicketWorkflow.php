@@ -14,7 +14,8 @@ use Symfony\Component\Workflow\Transition;
  * The state machine of a request, `phil_helpdesk_ticket`: new until an agent takes it; open while the agents work;
  * waiting once an agent answered, until the requester does; resolved, which the requester's answer or an agent reopens;
  * closed, for good. Its events are those of `symfony/workflow`, so a guard of the application can hold a transition,
- * and a listener follow it.
+ * and a listener follow it; `workflow.announce` is dispatched only when asked, since it would ask every guard again
+ * after each transition.
  */
 final class TicketWorkflow
 {

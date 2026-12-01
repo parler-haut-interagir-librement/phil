@@ -98,7 +98,7 @@ use Symfony\Component\Workflow\StateMachine;
  * @phpstan-type Config array{
  *     retention_schedule_source: string|null,
  *     retention: array{frequency: string, rules: array<array-key, RuleConfig>},
- *     account_deletion: array{enabled: bool|null, delay: string, frequency: string, store: string|null, export_archive: string|null, export_directory: string, export_retention: string},
+ *     account_deletion: array{enabled: bool|null, delay: string, frequency: string, store: string|null, export_archive: string|null, export_directory: string, export_retention: string, workflow_announce: bool},
  *     consent: ConsentConfig,
  *     cookies: array{inventory: string|null, watch: bool|null},
  *     guest_requests: GuestConfig,
@@ -292,7 +292,7 @@ final class RightsServices
     }
 
     /**
-     * @param array{enabled: bool|null, delay: string, frequency: string, store: string|null, export_archive: string|null, export_directory: string, export_retention: string} $config
+     * @param array{enabled: bool|null, delay: string, frequency: string, store: string|null, export_archive: string|null, export_directory: string, export_retention: string, workflow_announce: bool} $config
      */
     private static function deletions(array $config, ServicesConfigurator $services, Reference $clock): void
     {
@@ -310,7 +310,7 @@ final class RightsServices
         $services->set(DeletionWorkflow::SERVICE)
             ->class(StateMachine::class)
             ->factory(DeletionWorkflow::create(...))
-            ->args([new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE)])
+            ->args([new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE), $config['workflow_announce']])
             ->tag('workflow', ['name' => DeletionWorkflow::NAME, 'supports' => [AccountDeletion::class]])
             ->public();
 

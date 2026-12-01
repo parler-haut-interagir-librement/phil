@@ -280,6 +280,7 @@ final class RightsWiringTest extends TestCase
         $workflow = $container->getDefinition(DeletionWorkflow::SERVICE);
         self::assertTrue($workflow->isPublic());
         self::assertSame([['name' => DeletionWorkflow::NAME, 'supports' => [AccountDeletion::class]]], $workflow->getTag('workflow'));
+        self::assertFalse($workflow->getArgument(1), 'workflow.announce is off by default');
         self::assertSame([['handles' => ProcessDueAccountDeletions::class]], $container->getDefinition(ProcessDueAccountDeletionsHandler::class)->getTag('messenger.message_handler'));
         self::assertTrue($container->getDefinition(ProcessDeletionsCommand::class)->hasTag('console.command'));
     }
@@ -287,11 +288,12 @@ final class RightsWiringTest extends TestCase
     public function testAStoreAnArchiveAndAClockCanBeNamed(): void
     {
         $container = $this->load([
-            'account_deletion' => ['store' => 'app.store', 'export_archive' => 'app.archive', 'delay' => 'P7D', 'export_retention' => 'P1D', 'export_directory' => '/x'],
+            'account_deletion' => ['store' => 'app.store', 'export_archive' => 'app.archive', 'delay' => 'P7D', 'export_retention' => 'P1D', 'export_directory' => '/x', 'workflow_announce' => true],
             'pages' => ['clock' => 'app.clock'],
         ]);
 
         self::assertSame('app.store', (string) $container->getAlias(AccountDeletionStore::class));
+        self::assertTrue($container->getDefinition(DeletionWorkflow::SERVICE)->getArgument(1), 'the application turns workflow.announce back on');
         self::assertSame('app.archive', (string) $container->getAlias(ExportArchive::class));
         self::assertFalse($container->hasDefinition(EncryptedExportArchive::class));
         self::assertSame('P7D', $container->getDefinition(AccountDeletions::class)->getArgument(7));
