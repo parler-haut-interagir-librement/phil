@@ -36,7 +36,10 @@ The addresses are the form's, never one the visitor typed. A subject is one line
 title by default; each `{field}` is replaced by the value of a text field on one line, and a subject may name
 neither a checkbox nor a sensitive field. A condition reads fields of the form as a field's condition does
 ([forms](forms.md#questions-asked-under-a-condition)); one that reads a field the entry did not ask does not hold.
-Every email is tried; when one fails, the first failure is reported once the others are sent.
+Every email is tried; when one fails, the first failure is reported once the others are sent. A Mailer transport past
+the limit of its own rate limiter — the `rate_limiter` of a Mailer transport, the ceiling of the provider account
+shared by every package that sends through it — is a failure as a refusal is: the other emails are still tried, and
+the entry is kept.
 
 ### Sending through Messenger
 
