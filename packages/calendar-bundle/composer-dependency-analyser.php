@@ -19,4 +19,7 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
     ->addPathToScan(__DIR__.'/tests', isDev: true)
+    // `symfony/translation` gives the `LocaleSwitcher` the container hands over by its service id: the production code
+    // never names its classes, only the tests build one.
+    ->ignoreErrorsOnPackage('symfony/translation', [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV])
     ->ignoreErrorsOnPackages(['phil/almanac', 'phil/paged-media', 'phil/privacy-bundle', 'phil/resource', 'phil/structured-data', 'phil/taxonomy-bundle', 'twig/twig', 'symfony/console', 'symfony/ux-live-component'], [ErrorType::DEV_DEPENDENCY_IN_PROD]);

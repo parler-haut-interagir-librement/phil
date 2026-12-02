@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f8adc04e5d0ff4475c0477e6668017fbb259129962af095479a63523ec538b7b -->
+<!-- phil-dev source-sha256=05fe60f77ab71cfc8d9d3e64d3af1fa408de4cc21dbeda0c4e194de726625f46 -->
 # Installation
 
 ## Prérequis
@@ -9,6 +9,7 @@
 | `phil/svg-chart` | `^0.1.1` | Les images SVG des graphiques, et leurs images PNG par son rasterizer. |
 | `symfony/config`, `symfony/dependency-injection` | `^8.2` | Le bundle et sa configuration. |
 | `symfony/service-contracts` | `^3.6` | Les localisateurs des sources, rapports, formats et livraisons. |
+| `symfony/translation` | `^8.2` | Les titres des rapports de formation dans la langue du lecteur ; le `LocaleSwitcher`, dont les composants `Metric` et `Chart` suivent la locale, et qui rend sa locale à la page après une sous-requête. |
 | `symfony/translation-contracts` | `^3.8` | La locale courante des composants `Metric` et `Chart`, lue à partir du `LocaleSwitcher`. |
 | `psr/clock`, `psr/event-dispatcher` | `^1.0` | Le moment à partir duquel les périodes sont comptées ; `ReportExported`. |
 
@@ -18,7 +19,6 @@ Chacun de ces paquets est utilisé quand il est installé :
 |---|---|
 | `symfony/ux-twig-component` | Les composants `Dashboard`, `Metric` et `Chart`. |
 | `symfony/ux-live-component` | Le composant `LiveDashboard`, dont la période change sans recharger la page ; 3.8.1 ou plus récent. |
-| `symfony/translation` | Les titres des rapports de formation dans la langue du lecteur ; le `LocaleSwitcher`, dont les composants `Metric` et `Chart` suivent la locale. |
 | `symfony/messenger` | `ReportQueue` et les *handlers* de `RunReport` et `RunScheduledReport`. |
 | `symfony/scheduler` | Le calendrier `phil_reporting`. |
 | `symfony/mailer`, `symfony/mime` | La livraison `mail`. |

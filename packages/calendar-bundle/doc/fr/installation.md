@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bd703c6fdf45b84f8de4d7af5ae060698b5cc3f04ab0b1842da25082c461dd04 -->
+<!-- phil-dev source-sha256=773e0c5245878f349b51ffcab9cca2606425a9cd7caf23ab514d968682f69192 -->
 # Installation
 
 | Prérequis | Version | Pourquoi |
@@ -22,7 +22,7 @@
 | `psr/log` | ^3.0 | L'avertissement d'une requête arrêtée à son budget ; le service `logger` du conteneur quand il y en a un |
 | `psr/clock` | ^1.0 | L'heure du fichier iCalendar et la date du jour dans les vues ; le service `clock` du conteneur, que FrameworkBundle enregistre dès que `symfony/clock` est installé |
 | `twig/twig` | facultatif | `calendar_occurrences`, `occurrence_when` et les filtres des vues |
-| `symfony/translation` | facultatif | Le `LocaleSwitcher`, dont les dates et les heures de l'extension Twig suivent la locale |
+| `symfony/translation` | ^8.2 | Le `LocaleSwitcher`, dont les dates et les heures de l'extension Twig suivent la locale, et qui rend sa locale à la page après une sous-requête |
 | `symfony/ux-live-component`, `symfony/ux-twig-component` | facultatif, 3.8.1 et 3.8 ou plus récent | Le calendrier dans une page, `<twig:PhilCalendar:Calendar>` |
 | `symfony/stimulus-bundle` | facultatif | Le clavier dans la grille du mois ; et le contrôleur propre au composant |
 | `symfony/asset-mapper` | facultatif | Avec AssetMapperBundle enregistré, le contrôleur servi sous `@phil/calendar-bundle/` et la feuille de style sous `phil-calendar/calendar.css` |

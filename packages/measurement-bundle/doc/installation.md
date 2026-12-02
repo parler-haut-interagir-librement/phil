@@ -17,5 +17,5 @@ Composer installs with it. Without a configuration, it registers the units the l
 
 The form type and the constraints need `symfony/form` and `symfony/validator`, which the bundle requires. The Twig
 filters are registered when `twig/twig` is installed, and the column type when `doctrine/dbal` is. The filters follow
-the locale of the `LocaleSwitcher` of `symfony/translation` when it is installed, through
-`symfony/translation-contracts`, which the bundle requires.
+the locale of the `LocaleSwitcher` of `symfony/translation`, through `symfony/translation-contracts`, both of which the
+bundle requires: the switcher gives the page its locale back after a sub-request.

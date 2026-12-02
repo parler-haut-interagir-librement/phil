@@ -40,6 +40,7 @@
         "symfony/http-foundation": "^8.2",
         "symfony/options-resolver": "^8.2",
         "symfony/string": "^8.2",
+        "symfony/translation": "^8.2",
         "symfony/translation-contracts": "^3.8",
         "symfony/uid": "^8.2",
         "symfony/validator": "^8.2",
@@ -68,7 +69,6 @@
         "symfony/routing": "^8.2",
         "symfony/service-contracts": "^3.8",
         "symfony/stimulus-bundle": "^3.8",
-        "symfony/translation": "^8.2",
         "symfony/twig-bridge": "^8.2",
         "symfony/twig-bundle": "^8.2",
         "symfony/ux-live-component": "^3.8.1",
@@ -88,7 +88,6 @@
         "phil/ux-kit": "For the Popover, Badge, Card, Button, ButtonGroup and Empty recipes the templates draw, and the tokens the stylesheet reads, through the Symfony UX Toolkit",
         "symfony/console": "For phil:calendar:import-almanac and phil:calendar:refresh-tags",
         "symfony/stimulus-bundle": "For the keyboard in the month's grid",
-        "symfony/translation": "For the dates in the locale of the request, through its LocaleSwitcher",
         "symfony/ux-live-component": "For the calendar on a page, <twig:PhilCalendar:Calendar>, with symfony/ux-twig-component",
         "twig/twig": "For calendar_occurrences and occurrence_when"
     },

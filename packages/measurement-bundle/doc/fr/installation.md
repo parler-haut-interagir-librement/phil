@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cd7332207f32e578058dd6d1d0ae6d734905d70b5658ef386cf3baed2649c800 -->
+<!-- phil-dev source-sha256=d8dda33c3a81849c3289130cb8419d4cde828df110e9990037b7c7d7b8d300e3 -->
 # Installation
 
 ```sh
@@ -19,5 +19,5 @@ bibliothèque et aucun canal.
 
 Le type de formulaire et les contraintes ont besoin de `symfony/form` et de `symfony/validator`, que le bundle exige.
 Les filtres Twig sont enregistrés quand `twig/twig` est installé, et le type de colonne quand `doctrine/dbal` l'est. Les
-filtres suivent la locale du `LocaleSwitcher` de `symfony/translation` quand il est installé, par
-`symfony/translation-contracts`, que le bundle exige.
+filtres suivent la locale du `LocaleSwitcher` de `symfony/translation`, par `symfony/translation-contracts`, que le
+bundle exige tous deux : le `LocaleSwitcher` rend sa locale à la page après une sous-requête.

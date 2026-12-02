@@ -8,16 +8,18 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
 /**
  * The bundle's declared dependencies, checked against the bundle installed on its own.
  *
- * Symfony UX, Messenger, Scheduler, Mailer, Mime, Notifier, Console, HttpFoundation, the security component, the
- * translation contracts and EasyAdmin are used by the production code but only required in development and
- * suggested: the bundle registers the components, the queue, the schedule, the deliveries, the command, the
- * downloads, the access check, the translated headings of the training reports and the EasyAdmin page only when their
- * packages are there. `symfony/rate-limiter` gives the exception a Mailer transport throws past its limiter, only when
+ * Symfony UX, Messenger, Scheduler, Mailer, Mime, Notifier, Console, HttpFoundation, the security component and
+ * EasyAdmin are used by the production code but only required in development and suggested: the bundle registers the
+ * components, the queue, the schedule, the deliveries, the command, the downloads, the access check and the EasyAdmin
+ * page only when their packages are there. `symfony/rate-limiter` gives the exception a Mailer transport throws past its limiter, only when
  * the application gave it one.
  */
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
     ->addPathToScan(__DIR__.'/tests', isDev: true)
+    // `symfony/translation` gives the `LocaleSwitcher` the container hands over by its service id: the production code
+    // never names its classes, only the tests build one.
+    ->ignoreErrorsOnPackage('symfony/translation', [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV])
     ->ignoreErrorsOnPackages([
         'easycorp/easyadmin-bundle',
         'symfony/console',

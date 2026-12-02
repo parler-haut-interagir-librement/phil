@@ -8,6 +8,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.1-alpha.
 
+### Changed
+
+- `symfony/translation` is required, no longer suggested: its `LocaleSwitcher`, whose locale `format_measurement` and
+  `preferred_units` follow when given none, is always there to give the page its locale back after a sub-request. PHP's
+  default locale serves only an application that turns the translator off.
+
 ### Fixed
 
 - `format_measurement` without a locale, and `preferred_units` without a region, follow the current locale of
