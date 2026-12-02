@@ -90,7 +90,7 @@ final readonly class DoctrineUserErasure implements UserErasure
         $this->entityManager->flush();
 
         foreach ($this->listingsAndVersions() as $entity) {
-            if (!isset($held[spl_object_id($entity)])) {
+            if (!($held[spl_object_id($entity)] ?? false)) {
                 $this->entityManager->detach($entity);
             }
         }
