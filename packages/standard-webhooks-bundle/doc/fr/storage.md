@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=735da0fb83f436186d25280697f4b4e490b6670031e529775d5d88c30b5108c3 -->
+<!-- phil-dev source-sha256=7e00135231bb09282d181bd9dc3ffa33640e80e8e7dd96c531730c4f45c01e6a -->
 # Stockage des identifiants traités
 
 Avec DoctrineBundle, `Phil\StandardWebhooks\ProcessedWebhookRepository` est `DbalProcessedWebhooks`, sur la connexion
@@ -33,7 +33,8 @@ est refusé par une `InvalidArgumentException`.
 
 ## La purge
 
-`purge($before)` oublie les identifiants traités avant un moment donné, ceux de chaque récepteur, et retourne leur nombre.
+`purge($before)` oublie les identifiants traités avant un moment donné, ceux de chaque récepteur, et retourne leur
+nombre.
 
 Avec `symfony/scheduler`, le bundle enregistre la planification `phil_standard_webhooks` : une fois par jour, elle
 envoie `PurgeProcessedWebhooks`, dont le handler oublie les identifiants traités depuis plus longtemps que
