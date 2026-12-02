@@ -10,6 +10,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.1-alpha.
 
+### Changed
+
+- `symfony/translation` is required, no longer suggested: its `LocaleSwitcher`, whose locale `format_money` follows when
+  given none, is always there to give the page its locale back after a sub-request. PHP's default locale serves only an
+  application that turns the translator off.
+
 ### Fixed
 
 - `format_money` without a locale formats in the current locale of Symfony's `LocaleSwitcher`, and in PHP's default

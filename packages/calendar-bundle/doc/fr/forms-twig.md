@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1a7848ad88e7f3b5b657600a94c110ea3af90791a4994b79b8ace967dc47f662 -->
+<!-- phil-dev source-sha256=b997a66fde427b0bf37a5dad69126e224b9cc785974b3a423630a4600aefcd68 -->
 # Formulaires et Twig
 
 ## `EventType`
@@ -30,8 +30,8 @@ horaire IANA, une page avec un domaine de premier niveau.
 
 Les dates et les heures de l'extension sans locale — `occurrence_when`, `calendar_days`, `calendar_title`,
 `calendar_format`, `calendar_time`, `calendar_hour` — s'écrivent dans la locale courante du `LocaleSwitcher` de
-Symfony — celle de la requête, ou celle que fixe `runWithLocale()` —, et dans la locale par défaut de PHP quand le
-traducteur n'est pas installé. Une sous-requête dans une autre langue laisse derrière elle la locale par défaut de PHP ;
+Symfony — celle de la requête, ou celle que fixe `runWithLocale()` —, et dans la locale par défaut de PHP seulement quand
+l'application désactive le traducteur. Une sous-requête dans une autre langue laisse derrière elle la locale par défaut de PHP ;
 le `LocaleSwitcher` revient à la locale de la page, de sorte que le reste de la page garde sa langue.
 
 ```twig

@@ -28,7 +28,7 @@ zone, a page with a top-level domain.
 | `occurrence\|occurrence_when(locale)` | filter | When an occurrence takes place, in the language given, else the current locale of Symfony's `LocaleSwitcher` |
 
 The dates and times of the extension without a locale — `occurrence_when`, `calendar_days`, `calendar_title`,
-`calendar_format`, `calendar_time`, `calendar_hour` — are written in the current locale of Symfony's `LocaleSwitcher` — the request's, or the one `runWithLocale()` sets —, and PHP's default locale when the translator is not installed.
+`calendar_format`, `calendar_time`, `calendar_hour` — are written in the current locale of Symfony's `LocaleSwitcher` — the request's, or the one `runWithLocale()` sets —, and PHP's default locale only when the application turns the translator off.
 A sub-request in another language leaves PHP's default locale behind it; the switcher is back to the page's locale, so
 the rest of the page keeps its language.
 

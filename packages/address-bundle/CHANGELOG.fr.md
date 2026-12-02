@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=afa6310481d41c8c729dc822a39cf04db19fd25be201fd0ebdbd531e165deb5a -->
+<!-- phil-dev source-sha256=833e9bf394193e1dd6bfdb095ccb7d3338364022ab1e61c0f964d1d16b556360 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.2.1-alpha.
+
+### Modifié
+
+- `symfony/translation` est exigé, et non plus suggéré : son `LocaleSwitcher`, dont les filtres d'adresse suivent la
+  locale quand on ne leur en donne aucune, est toujours là pour rendre sa locale à la page après une sous-requête. La
+  locale par défaut de PHP ne sert plus qu'à une application qui désactive le traducteur.
 
 ### Corrigé
 

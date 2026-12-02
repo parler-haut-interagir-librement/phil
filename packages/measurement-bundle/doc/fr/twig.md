@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b8c01909a4f2cb20d24baa0c2d0a81a0ac9aa42eb4364ececc1d588e9a57eedf -->
+<!-- phil-dev source-sha256=dea32f832e8b7caa28e4d866d436c0c639f8dd3417572144c8885afeb4706dce -->
 # Twig
 
 Ni Twig ni ses extensions supplémentaires n'écrivent une unité : `format_number` n'en connaît aucune. Le bundle ajoute
@@ -20,7 +20,7 @@ trois filtres.
 
 La région de `preferred_units` est celle de la locale courante quand elle en nomme une, le monde (`001`) sinon.
 La locale courante est celle du `LocaleSwitcher` de Symfony — celle de la requête, ou celle que fixe `runWithLocale()` —,
-et la locale par défaut de PHP quand le traducteur n'est pas installé. Une sous-requête dans une autre langue laisse
+et la locale par défaut de PHP seulement quand l'application désactive le traducteur. Une sous-requête dans une autre langue laisse
 derrière elle la locale par défaut de PHP ; le `LocaleSwitcher` revient à la locale de la page, de sorte que le reste de
 la page garde sa langue et ses unités.
 Les chiffres sont arrondis comme des chaînes décimales, jamais par un nombre à virgule flottante, comme l'explique le

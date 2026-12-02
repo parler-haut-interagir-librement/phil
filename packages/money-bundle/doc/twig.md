@@ -14,7 +14,7 @@ The `Money` counterpart of Twig's `format_currency`:
 |---|---|---|
 | `locale` | the current locale of Symfony's `LocaleSwitcher` | The locale of the symbol, the separators and the pattern |
 
-Without a locale, the filter uses the current locale of Symfony's `LocaleSwitcher` — the request's, or the one `runWithLocale()` sets —, and PHP's default locale when the translator is not installed. A sub-request in another language
+Without a locale, the filter uses the current locale of Symfony's `LocaleSwitcher` — the request's, or the one `runWithLocale()` sets —, and PHP's default locale only when the application turns the translator off. A sub-request in another language
 leaves PHP's default locale behind it; the switcher is back to the page's locale, so the rest of the page keeps its
 language.
 

@@ -9,7 +9,7 @@
 | `symfony/translation-contracts` | ^3.8 | The current locale of `format_distance`, read from the `LocaleSwitcher` |
 | `doctrine/orm` | optional | `Coordinates` as an embeddable |
 | `twig/twig` | optional | The Twig functions and filter |
-| `symfony/translation` | optional | The `LocaleSwitcher`, whose locale `format_distance` follows |
+| `symfony/translation` | ^8.2 | The `LocaleSwitcher`, whose locale `format_distance` follows, and which gives the page its locale back after a sub-request |
 | `@hotwired/stimulus` | ^3.0, the application's | The `distance-sort` controller |
 
 ```sh

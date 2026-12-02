@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=777e9a01d2140146b04e123556c080bacb9e62f1d947d813cba17e4d49ce60c9 -->
+<!-- phil-dev source-sha256=e80370823d814b504dbbe1b79ddcea1cf6bd8a9b25a8ed09208ccc3c2dbebc6c -->
 # Twig
 
 ## `format_money`
@@ -16,7 +16,7 @@ L'équivalent pour `Money` du `format_currency` de Twig :
 | `locale` | la locale courante du `LocaleSwitcher` de Symfony | La locale du symbole, des séparateurs et du motif |
 
 Sans locale, le filtre utilise la locale courante du `LocaleSwitcher` de Symfony — celle de la requête, ou celle que
-fixe `runWithLocale()` —, et la locale par défaut de PHP quand le traducteur n'est pas installé. Une sous-requête dans
+fixe `runWithLocale()` —, et la locale par défaut de PHP seulement quand l'application désactive le traducteur. Une sous-requête dans
 une autre langue laisse derrière elle la locale par défaut de PHP ; le `LocaleSwitcher` revient à la locale de la page,
 de sorte que le reste de la page garde sa langue.
 

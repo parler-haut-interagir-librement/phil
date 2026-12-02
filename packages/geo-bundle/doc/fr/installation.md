@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5294ff69efb02b0726733f004d8ef60f07b343b5b22cc8c867e43cd236524e1d -->
+<!-- phil-dev source-sha256=b29d69e5f9ebf46121afdfaace7ce840e9f1d275fcf72a94b164f5e2754328d7 -->
 # Installation
 
 | Prérequis | Version | Raison |
@@ -10,7 +10,7 @@
 | `symfony/translation-contracts` | ^3.8 | La locale courante de `format_distance`, lue à partir du `LocaleSwitcher` |
 | `doctrine/orm` | facultatif | `Coordinates` comme objet intégrable |
 | `twig/twig` | facultatif | Les fonctions et le filtre Twig |
-| `symfony/translation` | facultatif | Le `LocaleSwitcher`, dont `format_distance` suit la locale |
+| `symfony/translation` | ^8.2 | Le `LocaleSwitcher`, dont `format_distance` suit la locale, et qui rend sa locale à la page après une sous-requête |
 | `@hotwired/stimulus` | ^3.0, celui de l'application | Le contrôleur `distance-sort` |
 
 ```sh

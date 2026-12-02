@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9e782d4bd474d2480ed1860ac5fd4c45da07a4306c7ca6154c9defb776046715 -->
+<!-- phil-dev source-sha256=960ac19faf727106a96e720e16646b875db20640a1a4800a8367f23c50cd11db -->
 # Installation
 
 ## Prérequis
@@ -13,6 +13,7 @@
 | `symfony/intl` | ^8.2 | Les données des devises : les codes qui existent, et leurs noms dans un choix |
 | `symfony/options-resolver` | ^8.2 | Les options de `MoneyType` |
 | `symfony/config`, `symfony/dependency-injection` | ^8.2 | La classe du bundle est un `AbstractBundle` |
+| `symfony/translation` | ^8.2 | Le `LocaleSwitcher`, dont `format_money` suit la locale, et qui rend sa locale à la page après une sous-requête |
 | `symfony/translation-contracts` | ^3.8 | La locale courante de `format_money`, lue à partir du `LocaleSwitcher` |
 
 Facultatifs, chacun enregistré seulement lorsque son paquet est installé :
@@ -20,7 +21,6 @@ Facultatifs, chacun enregistré seulement lorsque son paquet est installé :
 | Paquet | Ce qu'il ajoute |
 |---|---|
 | `twig/twig` ^3.21 | Le filtre `format_money` |
-| `symfony/translation` ^8.2 | Le `LocaleSwitcher`, dont `format_money` suit la locale |
 | `doctrine/dbal` ^4.5 | Le type de colonne `phil_currency` |
 | `doctrine/orm` ^3.7 | L'association de `Money` comme objet intégrable |
 

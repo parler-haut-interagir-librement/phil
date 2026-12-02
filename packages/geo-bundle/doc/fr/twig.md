@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=06028dc212cbb23b1a4cf1c2b3dd09397cb16dbf74ab255372f36985e6fd46b6 -->
+<!-- phil-dev source-sha256=5b6d976aec4d6c7d9b94f3c9dfca1f5564ed07021b97a2c4486971b153b6fc88 -->
 # Twig
 
 | Nom | Genre | Donne |
@@ -13,7 +13,7 @@
 ```
 
 Sans locale, `format_distance` utilise la locale courante du `LocaleSwitcher` de Symfony — celle de la requête, ou celle
-que fixe `runWithLocale()` —, et la locale par défaut de PHP quand le traducteur n'est pas installé. Une sous-requête
+que fixe `runWithLocale()` —, et la locale par défaut de PHP seulement quand l'application désactive le traducteur. Une sous-requête
 dans une autre langue laisse derrière elle la locale par défaut de PHP ; le `LocaleSwitcher` revient à la locale de la
 page, de sorte que le reste de la page garde ses chiffres.
 
