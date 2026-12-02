@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5ab55ca5079a60827f5b869ac3f8df337a472f08489c96509dbf7ceed01bdc03 -->
+<!-- phil-dev source-sha256=c119ecc35941860f039406a6f8f034e0e087b59731ba6f3a831d57cd15451b79 -->
 # Twig
 
 | Nom | Nature | Donne |
@@ -8,8 +8,10 @@
 | `address_label(origin, locale = null)` | filtre | L'adresse pour une étiquette postale envoyée depuis un pays |
 | `country_name(code, locale = null)` | fonction | Le nom du pays |
 
-La langue est celle de la requête, sauf si une langue est donnée : en japonais, une adresse japonaise prend son propre
-format.
+La langue est celle qui est donnée, sinon la locale courante du `LocaleSwitcher` de Symfony — celle de la requête, ou
+celle que fixe `runWithLocale()` —, et la locale par défaut de PHP quand le traducteur n'est pas installé : en japonais,
+une adresse japonaise prend son propre format. Une sous-requête dans une autre langue laisse derrière elle la locale par
+défaut de PHP ; le `LocaleSwitcher` revient à la locale de la page, de sorte que le reste de la page garde sa langue.
 
 ## schema.org
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=925e5a96661da875849b576b7e0024b60db091892761fca3ee9428f8cca6dd9b -->
+<!-- phil-dev source-sha256=777e9a01d2140146b04e123556c080bacb9e62f1d947d813cba17e4d49ce60c9 -->
 # Twig
 
 ## `format_money`
@@ -13,7 +13,12 @@ L'équivalent pour `Money` du `format_currency` de Twig :
 
 | Argument | Valeur par défaut | Sens |
 |---|---|---|
-| `locale` | celle de la requête | La locale du symbole, des séparateurs et du motif |
+| `locale` | la locale courante du `LocaleSwitcher` de Symfony | La locale du symbole, des séparateurs et du motif |
+
+Sans locale, le filtre utilise la locale courante du `LocaleSwitcher` de Symfony — celle de la requête, ou celle que
+fixe `runWithLocale()` —, et la locale par défaut de PHP quand le traducteur n'est pas installé. Une sous-requête dans
+une autre langue laisse derrière elle la locale par défaut de PHP ; le `LocaleSwitcher` revient à la locale de la page,
+de sorte que le reste de la page garde sa langue.
 
 Le filtre met en forme avec le motif monétaire d'ICU pour la locale, à la précision propre à la devise. Ses chiffres
 parviennent à ICU sous forme de nombre à virgule flottante, exact jusqu'à 2^53 unités mineures, soit environ 90 billions

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6a0f1ee43c879b30eab3b95f720d344b2ebf5aa760106238a1c7862249bf99cd -->
+<!-- phil-dev source-sha256=aa3d27f7e53d434932111dab62dd0b228782a56d7d4b50566e63c8fcb8b12940 -->
 # Installation
 
 | Prérequis | Version | Pourquoi |
@@ -9,9 +9,10 @@
 | `symfony/form`, `symfony/options-resolver`, `symfony/intl` | ^8.2 | Le formulaire et son champ de pays |
 | `symfony/validator` | ^8.2 | `ValidAddress` |
 | `symfony/http-foundation` | ^8.2 | Le point de terminaison des formats |
-| `symfony/translation-contracts` | ^3.6 | Libellés et messages traduits, lorsqu'un traducteur est présent |
+| `symfony/translation-contracts` | ^3.8 | Libellés et messages traduits, lorsqu'un traducteur est présent ; la locale courante des filtres Twig, lue à partir du `LocaleSwitcher` |
 | `symfony/dependency-injection`, `symfony/config` | ^8.2 | La classe du bundle et sa configuration |
 | `doctrine/dbal`, `symfony/routing`, `twig/twig` | facultatif | Le type de colonne, la route du point de terminaison, les filtres |
+| `symfony/translation` | facultatif | Le `LocaleSwitcher`, dont les filtres suivent la locale |
 
 ```sh
 composer require phil/address-bundle

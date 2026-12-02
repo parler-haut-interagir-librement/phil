@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0a38b9b8d8b84ed37ccb55c3650827fbde199fb1b6fb773160bd9f6545a58947 -->
+<!-- phil-dev source-sha256=bd703c6fdf45b84f8de4d7af5ae060698b5cc3f04ab0b1842da25082c461dd04 -->
 # Installation
 
 | Prérequis | Version | Pourquoi |
@@ -12,7 +12,7 @@
 | `phil/doctrine-behaviours`, `phil/locale-dimensions` | ^0.1@dev | Les traductions des événements et des lieux, et leurs locales |
 | `doctrine/dbal` | ^4.5 | Les décomptes et les listes de participants |
 | `symfony/workflow`, `symfony/event-dispatcher-contracts` | ^8.2, ^3.6 | Le flux de travail des propositions, et ses événements |
-| `symfony/translation-contracts` | ^3.6 | La locale de la requête, lue à partir du traducteur |
+| `symfony/translation-contracts` | ^3.8 | La locale de la requête, lue à partir du traducteur et de son `LocaleSwitcher` |
 | `phil/url` | ^0.1@dev | La page et l'image d'un événement, lues comme un navigateur les lit |
 | `doctrine/orm` | ^3.7 | Les entités et le dépôt |
 | `symfony/dependency-injection`, `symfony/config` | ^8.2 | La classe du bundle et sa configuration |
@@ -22,6 +22,7 @@
 | `psr/log` | ^3.0 | L'avertissement d'une requête arrêtée à son budget ; le service `logger` du conteneur quand il y en a un |
 | `psr/clock` | ^1.0 | L'heure du fichier iCalendar et la date du jour dans les vues ; le service `clock` du conteneur, que FrameworkBundle enregistre dès que `symfony/clock` est installé |
 | `twig/twig` | facultatif | `calendar_occurrences`, `occurrence_when` et les filtres des vues |
+| `symfony/translation` | facultatif | Le `LocaleSwitcher`, dont les dates et les heures de l'extension Twig suivent la locale |
 | `symfony/ux-live-component`, `symfony/ux-twig-component` | facultatif, 3.8.1 et 3.8 ou plus récent | Le calendrier dans une page, `<twig:PhilCalendar:Calendar>` |
 | `symfony/stimulus-bundle` | facultatif | Le clavier dans la grille du mois ; et le contrôleur propre au composant |
 | `symfony/asset-mapper` | facultatif | Avec AssetMapperBundle enregistré, le contrôleur servi sous `@phil/calendar-bundle/` et la feuille de style sous `phil-calendar/calendar.css` |

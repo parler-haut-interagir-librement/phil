@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0bbec68fde23f04b641e9df45feb008facd7f7e2ce16ee6e0cde8d662d5257c8 -->
+<!-- phil-dev source-sha256=8905e5b91d6862958906a25e4c12f19c9df306c1358d381af5e96c1b7b720485 -->
 # Tableaux de bord
 
 ## Les composants
@@ -22,7 +22,9 @@ navigateur sans JavaScript affiche la même période. Une période venue de l'ad
 qu'offre le tableau de bord ; toute autre valeur affiche la période propre au tableau de bord.
 
 `Metric` et `Chart` reçoivent `title` (celui de la source s'il est vide), `period` (`last_30_days` par défaut) et
-`locale` (la locale courante si elle est vide). `Metric` reçoit `compare` ; `Chart` reçoit `chart` et `render`.
+`locale` (la locale courante du `LocaleSwitcher` de Symfony si elle est vide, la locale par défaut de PHP sans le
+traducteur ; une sous-requête dans une autre langue, qui laisse derrière elle la locale par défaut de PHP, ne la change
+pas). `Metric` reçoit `compare` ; `Chart` reçoit `chart` et `render`.
 
 ## Les rendus d'un graphique
 

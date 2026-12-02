@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8383083df93ae81549cf9a9549255794b5ed3f02671d8a5ff2142b81bb941330 -->
+<!-- phil-dev source-sha256=5294ff69efb02b0726733f004d8ef60f07b343b5b22cc8c867e43cd236524e1d -->
 # Installation
 
 | Prérequis | Version | Raison |
@@ -7,8 +7,10 @@
 | `phil/geo` | ^0.1@dev | Les types valeur |
 | `symfony/form`, `symfony/options-resolver` | ^8.2 | `CoordinatesType` |
 | `symfony/dependency-injection`, `symfony/config` | ^8.2 | La classe du bundle et son arbre de configuration |
+| `symfony/translation-contracts` | ^3.8 | La locale courante de `format_distance`, lue à partir du `LocaleSwitcher` |
 | `doctrine/orm` | facultatif | `Coordinates` comme objet intégrable |
 | `twig/twig` | facultatif | Les fonctions et le filtre Twig |
+| `symfony/translation` | facultatif | Le `LocaleSwitcher`, dont `format_distance` suit la locale |
 | `@hotwired/stimulus` | ^3.0, celui de l'application | Le contrôleur `distance-sort` |
 
 ```sh
