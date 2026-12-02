@@ -7,6 +7,6 @@ declare(strict_types=1);
  * the plural form and `#` prints it in the number format of the locale.
  */
 return [
-    'menu.count' => '{count, plural, =0 {nothing yet} =1 {one in all} other {# in all}}',
-    'menu.new' => '{count, plural, =1 {one new} other {# new}}',
+    'menu.count' => '{count, plural, =0 {nothing yet} =1 {one in all} one {# in all} other {# in all}}',
+    'menu.new' => '{count, plural, =1 {one new} one {# new} other {# new}}',
 ];

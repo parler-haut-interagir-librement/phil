@@ -6,6 +6,17 @@ All notable changes to `phil/recurrence-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha.
+
+### Fixed
+
+- The places of the French catalogue `phil_recurrence+intl-icu` (`recurrence.nth_day`, `recurrence.month_day`,
+  `recurrence.month_day_from_end`, `recurrence.set_position`) are `selectordinal` arguments, as in English, and name the
+  category `one` beside their exact `=1`, as the ordinal rules of French ask: the first day of the month reads “le 1er”
+  and a far place “le 21e”.
+
 ## 0.2.0-alpha - 2026-12-01
 
 ### Added

@@ -31,10 +31,10 @@ final class PluralMessagesTest extends TestCase
     {
         yield 'en, table.results' => ['en', 'phil_data_table', 'table.results', [], ['No results.', '1 result.', '2 results.', '1.5 results.', '1,000,000 results.']];
         yield 'en, table.confirm.question' => ['en', 'phil_data_table', 'table.confirm.question', ['action' => 'Delete'], ['Delete: go ahead with these 0 rows?', 'Delete: go ahead with this row?', 'Delete: go ahead with these 2 rows?', 'Delete: go ahead with these 1.5 rows?', 'Delete: go ahead with these 1,000,000 rows?']];
-        yield 'en, table.pagination.range' => ['en', 'phil_data_table', 'table.pagination.range', ['first' => 1, 'last' => 20], ['No rows', 'Rows 1 to 20 of 1', 'Rows 1 to 20 of 2', 'Rows 1 to 20 of 1.5', 'Rows 1 to 20 of 1,000,000']];
+        yield 'en, table.pagination.range' => ['en', 'phil_data_table', 'table.pagination.range', ['first' => 1, 'last' => 20], ['No rows', 'Row 1 of 1', 'Rows 1 to 20 of 2', 'Rows 1 to 20 of 1.5', 'Rows 1 to 20 of 1,000,000']];
         yield 'fr, table.results' => ['fr', 'phil_data_table', 'table.results', [], ['Aucun résultat.', '1 résultat.', '2 résultats.', '1,5 résultat.', "1\u{202F}000\u{202F}000 résultats."]];
         yield 'fr, table.confirm.question' => ['fr', 'phil_data_table', 'table.confirm.question', ['action' => 'Delete'], ['Delete : poursuivre pour 0 ligne ?', 'Delete : poursuivre pour cette ligne ?', 'Delete : poursuivre pour ces 2 lignes ?', 'Delete : poursuivre pour 1,5 ligne ?', "Delete : poursuivre pour ces 1\u{202F}000\u{202F}000 lignes ?"]];
-        yield 'fr, table.pagination.range' => ['fr', 'phil_data_table', 'table.pagination.range', ['first' => 1, 'last' => 20], ['Aucune ligne', 'Lignes 1 à 20 sur 1', 'Lignes 1 à 20 sur 2', 'Lignes 1 à 20 sur 1,5', "Lignes 1 à 20 sur 1\u{202F}000\u{202F}000"]];
+        yield 'fr, table.pagination.range' => ['fr', 'phil_data_table', 'table.pagination.range', ['first' => 1, 'last' => 20], ['Aucune ligne', 'Ligne 1 sur 1', 'Lignes 1 à 20 sur 2', 'Ligne 1 sur 1,5', "Lignes 1 à 20 sur 1\u{202F}000\u{202F}000"]];
     }
 
     /**
@@ -62,6 +62,24 @@ final class PluralMessagesTest extends TestCase
                 self::assertSame($keys, array_keys($icu), $domain.'+intl-icu.'.$locale);
                 self::assertSame([], array_intersect_key($plain, $icu), $domain.'.'.$locale);
                 self::assertSame([], array_filter($plain, static fn (string $message): bool => 1 === preg_match('/\\{\\d|[\\[\\]]-?\\d+,/', $message)), $domain.'.'.$locale);
+            }
+        }
+    }
+
+    /**
+     * Each plural names the category one, which English and French need for whole numbers: an exact =1 keeps its
+     * own text, and one gives the form the plural rules of the locale and a translation tool look for.
+     */
+    public function testEveryPluralNamesTheOneCategory(): void
+    {
+        foreach (self::KEYS as $domain => $keys) {
+            foreach (['en', 'fr'] as $locale) {
+                /** @var array<string, string> $icu */
+                $icu = require self::CATALOGUES.'/'.$domain.'+intl-icu.'.$locale.'.php';
+
+                foreach ($icu as $key => $message) {
+                    self::assertSame(substr_count($message, ', plural,'), preg_match_all('/(?<![\\w=])one \\{/', $message), $domain.'+intl-icu.'.$locale.': '.$key);
+                }
             }
         }
     }

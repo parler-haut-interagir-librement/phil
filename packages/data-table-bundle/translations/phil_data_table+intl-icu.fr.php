@@ -9,5 +9,5 @@ declare(strict_types=1);
 return [
     'table.results' => '{count, plural, =0 {Aucun résultat.} one {# résultat.} other {# résultats.}}',
     'table.confirm.question' => '{count, plural, =1 {{action} : poursuivre pour cette ligne ?} one {{action} : poursuivre pour # ligne ?} other {{action} : poursuivre pour ces # lignes ?}}',
-    'table.pagination.range' => '{count, plural, =0 {Aucune ligne} other {Lignes {first} à {last} sur #}}',
+    'table.pagination.range' => '{count, plural, =0 {Aucune ligne} one {Ligne {first} sur #} other {Lignes {first} à {last} sur #}}',
 ];

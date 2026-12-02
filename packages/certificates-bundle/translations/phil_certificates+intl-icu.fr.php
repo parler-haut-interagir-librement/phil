@@ -7,6 +7,6 @@ declare(strict_types=1);
  * the plural form and `#` prints it in the number format of the locale.
  */
 return [
-    'course.validity' => '{count, plural, =1 {Un certificat est valide un mois.} other {Un certificat est valide # mois.}}',
+    'course.validity' => '{count, plural, =1 {Un certificat est valide un mois.} one {Un certificat est valide # mois.} other {Un certificat est valide # mois.}}',
     'course.certificates' => '{count, plural, =0 {Aucun certificat n’est inscrit.} =1 {Un certificat est inscrit.} one {# certificat est inscrit.} other {# certificats sont inscrits.}}',
 ];

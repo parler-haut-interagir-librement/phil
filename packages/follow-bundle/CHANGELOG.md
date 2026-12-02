@@ -8,6 +8,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.1-alpha.
 
+### Fixed
+
+- Each plural of the catalogue `phil_notifications+intl-icu` (`follow.activity.body`, `follow.activity_quiet.body`)
+  names the category `one` beside its exact `=1`, as the plural rules of English and French ask for whole numbers and as
+  a translation tool looks for; the text of `=1` stays, and `one` takes the singular.
+
 ### Security
 
 - The erasure of `FollowPrivacy` also deletes the activities on the member's own subject and the marks the other
