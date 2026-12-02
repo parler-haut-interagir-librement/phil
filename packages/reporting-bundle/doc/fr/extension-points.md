@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=824b278b144f93fecb6cc33239da98d545bd843cd13f93fe29709af54061cffc -->
+<!-- phil-dev source-sha256=10937e9bf6e9c53e80e681344ebeb397a5e27793e746748207d2ce2d67525507 -->
 # Points d'extension
 
 Chaque port se trouve dans `Phil\ReportingBundle\Application\Contract`. Jusqu'à la première version, chacun peut encore
