@@ -272,6 +272,30 @@ final class RepositoriesTest extends TestCase
         self::assertSame([['a2', '["mx1","m_10"]'], ['a3', '["mx1"]']], $this->stage->connection->fetchAllNumeric('SELECT id, mentions FROM phil_follow_activities ORDER BY id'));
     }
 
+    public function testErasingAMemberDeletesTheActivitiesOnTheirMemberSubjectOnly(): void
+    {
+        $at = new DateTimeImmutable();
+        $this->stage->activities->record(new Activity('own', Stage::subject('member', 'm'), 'profile.updated', 'z', [], $at));
+        $this->stage->activities->record(new Activity('thread', Stage::subject('thread', 'm'), 'reply.created', 'z', [], $at));
+        $this->stage->activities->record(new Activity('other', Stage::subject('member', 'x'), 'profile.updated', 'z', [], $at));
+
+        $this->stage->activities->eraseMember('m', Stage::subject('member', 'm'));
+
+        self::assertSame(['other', 'thread'], $this->stage->connection->fetchFirstColumn('SELECT id FROM phil_follow_activities ORDER BY id'));
+    }
+
+    public function testErasingAMemberDeletesTheMarksOnTheirMemberSubjectOnly(): void
+    {
+        $at = new DateTimeImmutable('2026-11-21 10:00:00 UTC');
+        $this->stage->deliveries->markNotified(Stage::subject('member', 'm'), ['z'], $at);
+        $this->stage->deliveries->markNotified(Stage::subject('thread', 'm'), ['z'], $at);
+        $this->stage->deliveries->markNotified(Stage::subject('member', 'x'), ['z'], $at);
+
+        $this->stage->deliveries->eraseMember('m', Stage::subject('member', 'm'));
+
+        self::assertSame([['member', 'x'], ['thread', 'm']], $this->stage->connection->fetchAllNumeric('SELECT subject_type, subject_id FROM phil_follow_unseen ORDER BY subject_type'));
+    }
+
     public function testErasingAMemberMentionedInManyActivitiesGoesThroughEveryPage(): void
     {
         for ($i = 0; $i < 1100; ++$i) {
