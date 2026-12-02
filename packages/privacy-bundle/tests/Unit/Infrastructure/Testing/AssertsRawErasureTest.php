@@ -6,6 +6,7 @@ namespace Phil\PrivacyBundle\Tests\Unit\Infrastructure\Testing;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Doctrine\ORM\Configuration;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\Mapping\Driver\AttributeDriver;
@@ -19,12 +20,14 @@ use Phil\PrivacyBundle\Infrastructure\Testing\PersonalValues;
 use Phil\PrivacyBundle\Tests\Unit\Infrastructure\Doctrine\Fixture\Entity\Account;
 use Phil\PrivacyBundle\Tests\Unit\Infrastructure\Doctrine\Fixture\Entity\Partner;
 use Phil\PrivacyBundle\Tests\Unit\Infrastructure\Testing\Fixture\Entity\Guest;
+use Phil\PrivacyBundle\Tests\Unit\Infrastructure\Testing\Fixture\Entity\Lodge;
 use Phil\PrivacyBundle\Tests\Unit\Infrastructure\Testing\Fixture\Entity\Venue;
 use Phil\PrivacyBundle\Tests\Unit\Infrastructure\Testing\Fixture\SqlEraser;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\ExpectationFailedException;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 
 #[CoversTrait(AssertsRawErasure::class)]
 #[CoversClass(PersonalColumns::class)]
@@ -223,6 +226,97 @@ final class AssertsRawErasureTest extends TestCase
         $this->expectExceptionMessageIsOrContains(\sprintf('"%s" declares no mapped #[PersonalData] property.', Venue::class));
 
         PersonalColumns::declaredOn($this->entityManager([__DIR__.'/Fixture/Entity']), Venue::class);
+    }
+
+    public function testTheAssertionsAreCalledFromAnyTest(): void
+    {
+        foreach (['personalValuesBefore', 'assertNoPersonalValueSurvives', 'assertErasureLeavesNoPersonalValue'] as $method) {
+            $reflection = new ReflectionMethod(AssertsRawErasure::class, $method);
+
+            self::assertTrue($reflection->isPublic(), $method);
+            self::assertTrue($reflection->isStatic(), $method);
+        }
+    }
+
+    public function testEveryStoreIsReportedAndLookedAt(): void
+    {
+        $this->connection->executeStatement("INSERT INTO member VALUES (3, 'cy', NULL, '', NULL, NULL), (4, 'di', NULL, NULL, NULL, NULL)");
+        $values = PersonalValues::before($this->connection, $this->members('cy'), $this->members('di'));
+        self::assertSame(['members (member)', 'members (member)'], $values->empty());
+
+        $before = PersonalValues::before($this->connection, PersonalColumns::named('first', 'member', ['email'], ['subject' => 'ada']), PersonalColumns::named('second', 'member', ['name'], ['subject' => 'ada']), PersonalColumns::named('third', 'member', ['email'], ['subject' => 'bob']));
+        $effects = ['first' => ErasureEffect::Survives, 'second' => ErasureEffect::Deleted, 'third' => ErasureEffect::Deleted];
+        self::assertSame(
+            ['member.name still holds "Ada Lovelace", reported deleted.', 'member.email still holds "bob@example.com", reported deleted.'],
+            $before->survivorsAfter($this->connection, ErasureReport::of('members', $effects)),
+        );
+
+        self::assertSame(
+            ['The erasure report of "members" does not name the store "first".', 'member.email still holds "bob@example.com", reported deleted.'],
+            $before->survivorsAfter($this->connection, ErasureReport::of('members', ['second' => ErasureEffect::Survives, 'third' => ErasureEffect::Deleted])),
+        );
+    }
+
+    public function testASurvivorIsNamedOnceAndTheListIsIndexed(): void
+    {
+        $this->connection->executeStatement("INSERT INTO member VALUES (3, 'ada2', 'ada@example.com', 'Ada Lovelace', 1.65, NULL)");
+        $before = PersonalValues::before($this->connection, PersonalColumns::named('members', 'member', ['email', 'name']));
+
+        self::assertSame(
+            [
+                'member.email still holds "ada@example.com".',
+                'member.name still holds "Ada Lovelace".',
+                'member.email still holds "bob@example.com".',
+                'member.name still holds "Bob".',
+            ],
+            $before->survivorsAfter($this->connection),
+        );
+    }
+
+    public function testTheValuesOfTwoRowsAreKeptOnceEach(): void
+    {
+        $this->connection->executeStatement("INSERT INTO member VALUES (3, 'ada', 'ada@example.com', 'Ada Lovelace', 1.65, NULL)");
+        $before = PersonalValues::before($this->connection, $this->members());
+
+        self::assertSame(
+            ['member.email still holds "ada@example.com", reported deleted.', 'member.name still holds "Ada Lovelace", reported deleted.'],
+            $before->survivorsAfter($this->connection, $this->report(ErasureEffect::Deleted)),
+        );
+    }
+
+    public function testATableWithADotAfterItsSchemaAndAReservedColumnAreRead(): void
+    {
+        $this->connection->executeStatement('CREATE TABLE "we.ird" ("group" TEXT, "Mixed" TEXT)');
+        $this->connection->executeStatement("INSERT INTO \"we.ird\" VALUES ('red', 'Blue')");
+
+        $columns = PersonalColumns::named('weird', 'main.we.ird', ['group', 'Mixed']);
+        $before = PersonalValues::before($this->connection, $columns);
+        self::assertSame([], $before->empty());
+        self::assertSame(['main.we.ird.group still holds "red".', 'main.we.ird.Mixed still holds "Blue".'], $before->survivorsAfter($this->connection));
+
+        self::assertSame('main.we.', PersonalColumns::named('weird', 'main.we.', ['group'])->table);
+    }
+
+    public function testThePropertiesThatAreNotMappedAreSkippedNotTheOnesAfterThem(): void
+    {
+        $columns = PersonalColumns::declaredOn($this->entityManager([__DIR__.'/Fixture/Entity']), Lodge::class);
+
+        self::assertSame([['lodge', 'lodge', ['manager']]], array_map(static fn (PersonalColumns $columns): array => [$columns->store, $columns->table, $columns->columns], $columns));
+    }
+
+    public function testBooleansAndIntegersAreReadAsText(): void
+    {
+        $connection = self::createStub(Connection::class);
+        $connection->method('getDatabasePlatform')->willReturn(new SQLitePlatform());
+        $connection->method('quoteSingleIdentifier')->willReturnCallback(static fn (string $name): string => '"'.$name.'"');
+        $connection->method('fetchAllAssociative')->willReturn([['yes' => true, 'no' => false, 'count' => 42, 'ratio' => 1.5, 'nothing' => null]]);
+
+        $before = PersonalValues::before($connection, PersonalColumns::named('flags', 'flag', ['yes', 'no', 'count', 'ratio', 'nothing']));
+
+        self::assertSame(
+            ['flag.yes still holds "1".', 'flag.no still holds "0".', 'flag.count still holds "42".', 'flag.ratio still holds "1.5".'],
+            $before->survivorsAfter($connection),
+        );
     }
 
     private function members(string $subject = 'ada'): PersonalColumns

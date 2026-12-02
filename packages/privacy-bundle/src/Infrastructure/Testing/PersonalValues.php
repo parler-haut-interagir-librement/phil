@@ -33,7 +33,7 @@ final readonly class PersonalValues
     public const int CONTAINED_FROM = 4;
 
     /**
-     * @param list<array{columns: PersonalColumns, values: array<string, list<string>>}> $stores the values found, by column
+     * @param list<array{columns: PersonalColumns, values: array<string, array<int, string>>}> $stores the values found, by column
      */
     private function __construct(
         private array $stores,
@@ -61,10 +61,10 @@ final readonly class PersonalValues
             $values = [];
 
             foreach ($store->columns as $column) {
-                $values[$column] = array_values(array_unique(array_filter(
+                $values[$column] = array_filter(
                     array_map(static fn (array $row): ?string => self::text($row[$column] ?? null), $rows),
                     static fn (?string $value): bool => null !== $value && '' !== $value,
-                )));
+                );
             }
 
             $read[] = ['columns' => $store, 'values' => $values];
@@ -103,7 +103,7 @@ final readonly class PersonalValues
 
         foreach ($this->stores as $store) {
             $columns = $store['columns'];
-            $effect = $report?->effects[$columns->store] ?? null;
+            $effect = $report instanceof ErasureReport ? ($report->effects[$columns->store] ?? null) : null;
 
             if ($report instanceof ErasureReport && !$effect instanceof ErasureEffect) {
                 $survivors[] = \sprintf('The erasure report of "%s" does not name the store "%s".', $report->module->value, $columns->store);
@@ -122,7 +122,7 @@ final readonly class PersonalValues
     }
 
     /**
-     * @param array<string, list<string>> $values the values read before, by column
+     * @param array<string, array<int, string>> $values the values read before, by column
      *
      * @return list<string>
      */

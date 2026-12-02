@@ -102,8 +102,19 @@ return [
             ],
             // The reindexing of the steps' modules and the casts of the effects' store names, which only give PHPStan its
             // types: SQLite and PHP's array keys return the same strings and the same keys with or without them.
+            // And the check of the names read in a table of personal columns, which `PersonalColumns::named()` has already
+            // refused when empty: it only gives Doctrine DBAL the non-empty strings its names ask for.
             'UnwrapArrayMap' => [
                 'ignore' => [DbalErasureRequests::class.'::reopen'],
+                'ignoreSourceCodeByRegex' => [
+                    '\\$parts = array_map\\(self::name\\(\\.\\.\\.\\), explode\\(.*',
+                ],
+            ],
+            // The empty name of a table or a column: refused by `PersonalColumns::named()` before it gets there.
+            'Throw_' => [
+                'ignoreSourceCodeByRegex' => [
+                    '.*\'A table or a column of personal columns has an empty name\..*',
+                ],
             ],
             'CastString' => [
                 'ignore' => [DbalErasureRequests::class.'::readEffects'],

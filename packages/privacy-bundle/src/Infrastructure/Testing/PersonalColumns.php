@@ -54,20 +54,16 @@ final readonly class PersonalColumns
             throw InvalidPrivacyValue::because(\sprintf('The store "%s" names no personal column of the table "%s".', $store, $table));
         }
 
-        $named = [];
-
         foreach ([...$columns, ...array_keys($subjectRows)] as $column) {
             if ('' === trim($column)) {
                 throw InvalidPrivacyValue::because(\sprintf('The store "%s" names a column of the table "%s" with no name.', $store, $table));
             }
         }
 
-        foreach ($columns as $column) {
-            if (isset($named[$column])) {
+        foreach (array_count_values($columns) as $column => $count) {
+            if ($count > 1) {
                 throw InvalidPrivacyValue::because(\sprintf('The store "%s" names the column "%s" twice.', $store, $column));
             }
-
-            $named[$column] = true;
         }
 
         return new self($store, $table, $columns, $subjectRows);
