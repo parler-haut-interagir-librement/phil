@@ -1,0 +1,47 @@
+<!-- phil-dev source-sha256=49cf3fe4ee32106264d761b1009ef6072301d680cc1aada2b11eb7b920eb653c -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/qa-bundle` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.0-alpha - 2026-12-02
+
+### Ajouté
+
+- Des questions dans des sections que l'application nomme — un cours, un groupe, une catégorie —, avec un titre de 10 à
+  150 caractères et un corps d'au plus 30 000 dans le format que l'application affiche ; révisées par leur auteur ou un
+  modérateur, supprimées par leur auteur tant qu'elles n'ont pas de réponse, ou par un modérateur.
+- Des réponses aux questions ouvertes, une par membre par défaut (`one_answer_per_member`) et au plus 1 000 par
+  question ; révisées par leur auteur ou un modérateur, supprimées par leur auteur tant qu'elles ne sont pas acceptées,
+  ou par un modérateur.
+- Une seule réponse acceptée par question, par son auteur ou par un modérateur à sa place ; en accepter une autre
+  remplace la première.
+- La fermeture par un modérateur avec un motif — `duplicate`, `off_topic`, `needs_details`, `opinion_based` —, un
+  doublon qui pointe vers la question canonique de sa section, jamais vers une chaîne ; la réouverture.
+- Des votes pour les questions et les réponses, jamais contre et jamais pour son propre message, un par membre et par
+  message ; le compte relu à partir des votes après chaque changement.
+- `QaPolicyInterface`, qui décide qui pose des questions, répond, vote et modère dans une section ; `OpenQaPolicy` par
+  défaut, avec les `moderators` de la configuration.
+- Des reconnaissances de l'auteur d'un message plébiscité ou accepté par `RecognitionsInterface`, retirées exactement ;
+  aucune par défaut, ou la réputation de `phil/reputation` par `reputation.service` et `reputation.kinds`.
+- `QaPages` : les questions d'une section par Newest, Active, Unanswered, Top ou Hot, les égalités départagées par la
+  plus récente puis par l'identifiant ; la page d'une question avec sa réponse acceptée d'abord et les autres selon le
+  tri Best de `phil/ranking`, les plus récentes ou les plus anciennes ; les messages pour lesquels un membre a voté.
+- La clé Hot de `phil/ranking` stockée sur chaque question avec l'instant où elle tombe à zéro, et
+  `QaMaintenance::refreshKeys()`, qui rafraîchit par lots bornés les clés qui décroissent encore.
+- `QaMaintenance::remindAcceptance()` : un rappel, `AcceptanceReminderDue`, pour une question répondue sans réponse
+  acceptée après `reminder_days` ; jamais par défaut.
+- `QaMaintenance::forgetMember()` : les votes d'un membre effacé retirés avec ce qu'ils ont donné, ses messages, ses
+  acceptations et ses fermetures confiés au membre `stand_in`.
+- `QaPageJsonLd` : le `QAPage` de schema.org d'une page, et son encodage échappé pour un élément `<script>`.
+- Des magasins Doctrine et mémoire, avec le mapping par attributs de Doctrine ajouté à l'ORM : `phil_qa_question`,
+  `phil_qa_answer` et `phil_qa_vote`.
+- Des événements PSR-14 qui ne portent que des identifiants : `QuestionAsked`, `QuestionClosed`, `QuestionReopened`,
+  `QuestionDeleted`, `AnswerPosted`, `AnswerDeleted`, `AnswerAccepted`, `AnswerUnaccepted`, `AcceptanceReminderDue`.
+- La configuration du bundle `phil_qa` : magasin, gestionnaire d'entités, politique, modérateurs, classeur, réputation,
+  une réponse par membre, délai de rappel et remplaçant.
+- Un banc d'essai de la page la plus remplie d'une question et de la liste Hot.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.
