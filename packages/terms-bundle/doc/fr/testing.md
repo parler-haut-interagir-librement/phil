@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f6451227ff06e95ba6f698532e8f1d362c3de823632bf2c7b95a4ce14993f1ed -->
+<!-- phil-dev source-sha256=6f7df4dfc4f2efcd11ff740da20006313eef2893081866a38b0e70e6d4cfee52 -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -7,7 +7,7 @@
 | Le catalogue et le vérificateur | Les versions en vigueur, exigées et dernières importantes à un moment donné ; une lecture par requête ; le renouvellement |
 | `Terms` | La numérotation, les premières versions importantes, les moments passés, les formats, les événements et les avis ; l'acceptation de versions à venir et remplacées |
 | `Outstanding` et les rappels | Les lots de 500, la dernière version importante, les membres qui ne seront pas en règle |
-| Les stockages | SQLite en mémoire : les colonnes et les index, l'ordre, le refus d'un numéro déjà pris, les pages de membres, l'effacement, les lignes devenues illisibles, les moments écrits et relus en UTC sur un serveur d'un autre fuseau horaire |
+| Les stockages | SQLite en mémoire : les colonnes et les index, l'ordre, le refus d'un numéro déjà pris, les pages de membres, l'effacement, relu aussi dans les lignes brutes par `AssertsRawErasure` de phil/privacy-bundle, les lignes devenues illisibles, les moments écrits et relus en UTC sur un serveur d'un autre fuseau horaire |
 | La porte | Les pages, les API, les routes et chemins exemptés, les visiteurs et les sous-requêtes, le problème en deux langues |
 | Les pages | La page d'acceptation et son formulaire, les cibles, les pages publiques, les changements, les en-têtes de cache |
 | L'administration | La liste et ses moments dans le fuseau horaire de l'administration, le formulaire, chaque refus, le rôle et le jeton |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1d0eafa2e167823eb7758ec744d0f0a4ae6cbcd1a71bd5ed7d01b57543a8698d -->
+<!-- phil-dev source-sha256=c6667c72edb6b95388070577896f8233b80f3c77c4fa1239d85c30dccef1ce50 -->
 # Points d'extension
 
 Toute interface du bundle est un contrat, sous `Phil\PrivacyBundle\Application\Contract`, ou sous
@@ -445,6 +445,7 @@ travail en une seule transaction.
 | `Phil\PrivacyBundle\Application\EmailTracking\EmailTrackingConsents` | le bundle | Service public, quand `email_tracking.enabled` : ce que demande l'expéditeur d'un courriel avant de compter les ouvertures ou de suivre les clics d'un membre. |
 | `phil_privacy.guest_requests.per_client`, `phil_privacy.guest_requests.per_address` | le bundle | Les deux fabriques de limiteurs de débit des demandes sans compte (`GuestRequestServices::PER_CLIENT`, `PER_ADDRESS`). |
 | `Phil\PrivacyBundle\Infrastructure\Testing\AssertsDeclaredCookies` | le bundle | Le trait PHPUnit qui échoue sur un témoin non déclaré. |
+| `Phil\PrivacyBundle\Infrastructure\Testing\AssertsRawErasure`, `PersonalColumns`, `PersonalValues` | le bundle | Le trait PHPUnit qui échoue quand une valeur personnelle de la personne reste dans les lignes brutes après le `erase()` d'un effaceur ; voir [testing.md](testing.md#les-effaceurs-dans-les-lignes-brutes). |
 | `workflow.phil_privacy_account_deletion.*` | le bundle | Les événements de la suppression de compte ; voir [account-deletion.md](account-deletion.md). |
 | `phil_privacy` | le bundle | Le calendrier, `PrivacySchedule::NAME`. |
 | `@PhilPrivacy/` | le bundle | Les gabarits, remplacés dans `templates/bundles/PhilPrivacy/`. |

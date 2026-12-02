@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4d94dde31863a57add533d6f4a55910d244cdccd253b401272ad58c5d2ff3e7e -->
+<!-- phil-dev source-sha256=ee969e5e212e69d99dd1cf292aa494f3b1d5f638fb8ba91dabc82d65cc0eff16 -->
 # Tests
 
 ## Comment le bundle est testé
@@ -24,6 +24,7 @@ fichiers, dans un répertoire à eux sous le répertoire temporaire du système,
 | `Application\Anonymization` | l'exécution sur des tables en mémoire (fixture `MemoryTarget`) : une transaction, les nuls laissés, une amorce répétée, un sel tiré par exécution, chaque refus avant qu'une ligne soit lue, l'annulation sur une mauvaise option, les clés de plusieurs colonnes ; la garde |
 | `Infrastructure\Database` | l'identité de la connexion de chaque plateforme, sans se connecter ; la cible DBAL par pages, par clé, sur des noms entre guillemets ; les demandes sans compte, leur adresse scellée, et le registre des incidents sur SQLite en mémoire ; les clés en `utf8mb4_bin` sur MySQL et MariaDB seulement |
 | `Infrastructure\Doctrine` | le plan tiré d'un mappage ORM sur SQLite en mémoire : les attributs, les catégories, la configuration, l'héritage à table unique, une superclasse mappée, un objet intégré |
+| `Infrastructure\Testing` | la vérification de l'effacement dans les lignes brutes sur SQLite en mémoire (fixture `SqlEraser`) : un effaceur témoin qui ne fait qu'une suppression douce la fait échouer, une suppression passe et laisse les autres lignes, un caviardage qui oublie une colonne, une valeur gardée dans son remplacement ou déplacée dans une autre ligne, les nombres, `Survives` et `AwaitsExpiry` non relus, un stockage que le rapport oublie, des lignes sans valeur ; les colonnes déclarées sur une entité en héritage à table unique et joint |
 | `Infrastructure\Console` | la commande d'anonymisation sur un fichier SQLite : l'essai à blanc, la garde, `--confirm`, `--seed`, `--strict` ; le registre et ses lacunes ; l'inscription, le complément et la liste des incidents |
 | `Infrastructure\Twig`, `Infrastructure\Mailer`, `Infrastructure\Http` | ce que reçoit l'espace réservé d'un cadre bloqué et chaque option refusée ; chaque forme d'une adresse YouTube et Vimeo changée en son lecteur par `phil/url`, les adresses gardées telles quelles et celles refusées ; le lien envoyé tout de suite ; les témoins non déclarés d'une réponse et l'avertissement |
 | `PhilPrivacyBundle` | l'extension chargée sur un `ContainerBuilder` non compilé : l'étiquette, la fabrique, les arguments, chaque erreur à la construction ; un conteneur compilé avec un anonymiseur et un paquet de locale de l'application, et sans connexion |
@@ -106,6 +107,48 @@ public function testErasureIsIdempotent(): void
 
 Construisez ensuite `SubjectExport` et `SubjectErasure` depuis le conteneur une fois, pour qu'un nom de module en double
 fasse échouer un test plutôt qu'une requête.
+
+### Les effaceurs dans les lignes brutes
+
+Le rapport d'un effaceur dit `Deleted` ; la base peut dire autre chose. Une suppression douce cache la ligne aux entités
+et garde chaque colonne, un caviardage peut oublier une colonne, un remplacement peut garder l'adresse en lui.
+`AssertsRawErasure` lit les colonnes personnelles avec Doctrine DBAL, au-delà de tout filtre et de toute carte
+d'identité, avant et après `erase()`, et échoue sur toute valeur de la personne encore là :
+
+```php
+use Phil\PrivacyBundle\Infrastructure\Testing\AssertsRawErasure;
+use Phil\PrivacyBundle\Infrastructure\Testing\PersonalColumns;
+
+final class BillingEraserTest extends TestCase
+{
+    use AssertsRawErasure;
+
+    public function testTheErasureLeavesNothingOfTheCustomer(): void
+    {
+        // Rows of customer-1, and rows of someone else that must stay.
+        $report = self::assertErasureLeavesNoPersonalValue(
+            $this->connection,
+            new BillingEraser($this->connection),
+            DataSubject::fromString('customer-1'),
+            PersonalColumns::named('invoices', 'billing_invoice', ['name', 'address'], ['customer_id' => 'customer-1']),
+            ...PersonalColumns::declaredOn($this->entityManager, Customer::class, 'customers', ['id' => 'customer-1']),
+        );
+    }
+}
+```
+
+- `PersonalColumns::named()` prend le stockage du rapport, la table, ses colonnes personnelles et les lignes de la
+  personne ; `declaredOn()` lit les colonnes des propriétés `#[PersonalData]` mappées d'une entité, un
+  `PersonalColumns` par table. Sans lignes nommées, chaque ligne de la table est celle de la personne.
+- Les valeurs sont lues dans les lignes de la personne avant l'effacement, puis cherchées dans chaque ligne de la table
+  après lui : donnez à la personne des valeurs qu'aucune autre ligne ne porte. Une valeur survit quand une colonne la
+  porte encore, ou, à partir de quatre octets, une valeur qui la contient, sans égard à la casse ASCII.
+- Un stockage que le rapport donne `Survives` ou `AwaitsExpiry` n'est pas relu après : garder ses données est la
+  réponse. Tout autre effet, `Redacted` et `Pseudonymised` compris, ne doit laisser aucune des valeurs des colonnes
+  nommées ; un stockage que le rapport ne nomme pas échoue.
+- Des lignes qui ne portent aucune valeur échouent avant l'effacement : la vérification ne prouverait rien.
+- Pour un effacement qui ne rend pas d'`ErasureReport`, appelez `personalValuesBefore()`, effacez, puis
+  `assertNoPersonalValueSurvives()` sans rapport.
 
 ### Purgeurs et calendrier
 

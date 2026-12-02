@@ -285,6 +285,7 @@ Every type under `Phil\PrivacyBundle\`, by layer. "Implemented" means implemente
 | `Infrastructure\Twig\EmbedExtension` | `privacy_embed()`: the frame's HTTPS address checked, a YouTube or Vimeo video turned into its player without cookies by `CookielessVideo` of `phil/url`; `MAX_URL_LENGTH` | Implemented; wired |
 | `Infrastructure\Twig\TwigExportReadme` | The README of an archive from its template | Implemented; wired |
 | `Infrastructure\Testing\AssertsDeclaredCookies` | `assertResponseSetsDeclaredCookiesOnly()`, for a functional test | Implemented |
+| `Infrastructure\Testing\AssertsRawErasure`, `PersonalColumns`, `PersonalValues` | `assertErasureLeavesNoPersonalValue()`, `personalValuesBefore()`, `assertNoPersonalValueSurvives()`, for the test of an eraser on its database | Implemented |
 | `Infrastructure\Scheduler\PrivacySchedule` | The schedule `phil_privacy` | Implemented; wired with `symfony/scheduler` |
 
 ## Not in the bundle

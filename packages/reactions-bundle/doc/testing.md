@@ -7,7 +7,7 @@ cd packages/reactions-bundle && node --import ./tests/js/register.mjs --test tes
 
 | Suite | What it covers |
 |---|---|
-| `tests/Unit` | The domain, the catalogue, reacting and withdrawing, what a viewer sees, the stores against one contract on SQLite in memory, the guard, the controller, the component, the adapters and the configuration |
+| `tests/Unit` | The domain, the catalogue, reacting and withdrawing, what a viewer sees, the stores against one contract on SQLite in memory, the erasure read in the raw rows by `AssertsRawErasure` of phil/privacy-bundle, the guard, the controller, the component, the adapters and the configuration |
 | `tests/Functional` | A kernel with the recipes of each kit copied where the Toolkit would, in a subdirectory or not, and the Doctrine store on a SQLite file of its own: the page, the plain forms, the signature, the list of names and the Live Component; with AssetMapperBundle and StimulusBundle, the controllers map StimulusBundle compiles, both controllers fetched lazily |
 | `tests/js` | The Stimulus controllers under Node's test runner |
 | `tests/Benchmark` | A page of 20 contents read in one batch, and drawn by the whole component in a kernel reset between two requests |

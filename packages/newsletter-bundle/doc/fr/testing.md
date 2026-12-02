@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fbe59d2874846de3622c01be14c8773ca38a7ee20503eece463ed505f9711be1 -->
+<!-- phil-dev source-sha256=74cbbb4dc891ab34374a7f0205c649d67154906eb84cda9829f111cffdd506fd -->
 # Tests
 
 ## Les tests du bundle
@@ -11,7 +11,7 @@ une course pour l'état d'une exécution, les gabarits en bac à sable contre le
 les balises, les filtres, l'opérateur d'intervalle et les grandes sorties, la réécriture des liens, le suivi des clics,
 les rebonds à partir de vraies notifications d'état de livraison, le client IMAP sur une paire de sockets, le limiteur
 sur le limiteur de débit de Symfony, les événements du fournisseur, les déclencheurs et les actions des automatisations,
-le module de vie privée et les webhooks d'audience, le tout sur SQLite en mémoire, une horloge figée et un mailer qui
+le module de vie privée et son effacement relu dans les lignes brutes par `AssertsRawErasure`, les webhooks d'audience, le tout sur SQLite en mémoire, une horloge figée et un mailer qui
 garde ses messages ; le conteneur du bundle sous plusieurs configurations ; et la recette Flex, dont la configuration est
 acceptée par le bundle.
 

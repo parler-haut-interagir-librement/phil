@@ -431,6 +431,7 @@ asked columns keyed by the names as given, writes one row's values by its key, a
 | `Phil\PrivacyBundle\Application\EmailTracking\EmailTrackingConsents` | the bundle | Public service, when `email_tracking.enabled`: what the sender of an email asks before it counts the opens or follows the clicks of a member. |
 | `phil_privacy.guest_requests.per_client`, `phil_privacy.guest_requests.per_address` | the bundle | The two rate limiter factories of the requests without an account (`GuestRequestServices::PER_CLIENT`, `PER_ADDRESS`). |
 | `Phil\PrivacyBundle\Infrastructure\Testing\AssertsDeclaredCookies` | the bundle | The PHPUnit trait that fails on an undeclared cookie. |
+| `Phil\PrivacyBundle\Infrastructure\Testing\AssertsRawErasure`, `PersonalColumns`, `PersonalValues` | the bundle | The PHPUnit trait that fails when a personal value of the person is still in the raw rows after an eraser's `erase()`; see [testing.md](testing.md#erasers-in-the-raw-rows). |
 | `workflow.phil_privacy_account_deletion.*` | the bundle | The events of the account deletion; see [account-deletion.md](account-deletion.md). |
 | `phil_privacy` | the bundle | The schedule, `PrivacySchedule::NAME`. |
 | `@PhilPrivacy/` | the bundle | The templates, overridden in `templates/bundles/PhilPrivacy/`. |

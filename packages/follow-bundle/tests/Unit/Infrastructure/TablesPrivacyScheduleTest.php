@@ -26,6 +26,8 @@ use Phil\FollowBundle\Infrastructure\Scheduler\FollowSchedule;
 use Phil\FollowBundle\Tests\Fixtures\Stage;
 use Phil\PrivacyBundle\Domain\Retention\ErasureEffect;
 use Phil\PrivacyBundle\Domain\Subject\DataSubject;
+use Phil\PrivacyBundle\Infrastructure\Testing\AssertsRawErasure;
+use Phil\PrivacyBundle\Infrastructure\Testing\PersonalColumns;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Scheduler\Generator\MessageContext;
@@ -36,6 +38,8 @@ use Symfony\Component\Scheduler\Trigger\TriggerInterface;
 #[CoversClass(FollowSchedule::class)]
 final class TablesPrivacyScheduleTest extends TestCase
 {
+    use AssertsRawErasure;
+
     public function testTheInstantsAreUtcColumnsAndTheKeysAreUnique(): void
     {
         $schema = FollowTables::configure(Schema::editor()->create());
@@ -144,6 +148,54 @@ final class TablesPrivacyScheduleTest extends TestCase
         self::assertSame(['z'], $stage->connection->fetchFirstColumn('SELECT member FROM phil_follow_deliveries'));
         self::assertSame(0, $stage->number('SELECT COUNT(*) FROM phil_follow_unseen'));
         self::assertEquals($report, $privacy->erase(DataSubject::fromString('a')));
+    }
+
+    /**
+     * Read in the raw rows: the member's identifier is left in no table, the activities on their member subject and the
+     * marks the others keep of it included; the rows of the others stay.
+     */
+    public function testTheErasureLeavesTheMemberInNoRawRow(): void
+    {
+        $stage = new Stage();
+        $thread = Stage::subject('thread', '1');
+        $ada = Stage::subject('member', 'ada-member');
+        $stage->follows()->follow('ada-member', $thread);
+        $stage->follows()->follow('zed', $ada);
+        $stage->follows()->follow('zed', $thread);
+        $stage->mutuals->add(MemberPair::of('ada-member', 'dot'), $stage->clock->now());
+        $stage->requests->add(new FollowRequest('r1', 'ada-member', Stage::subject('member', 'bob'), RequestKind::Follow, 'bob', FollowLevel::Watching, new EventPreferences(), $stage->clock->now()));
+        $stage->requests->add(new FollowRequest('r2', 'eve', $ada, RequestKind::Follow, 'ada-member', FollowLevel::Watching, new EventPreferences(), $stage->clock->now()));
+        $stage->activities->record(new Activity('x', $thread, 'reply.created', 'ada-member', [], $stage->clock->now()));
+        $stage->activities->record(new Activity('y', $thread, 'reply.created', 'zed', ['ada-member'], $stage->clock->now()));
+        $stage->activities->record(new Activity('w', $ada, 'profile.updated', 'zed', [], $stage->clock->now()));
+        $stage->deliveries->claim('y', ['ada-member', 'zed'], $stage->clock->now());
+        $stage->deliveries->claim('w', ['zed'], $stage->clock->now());
+        $stage->deliveries->markNotified($thread, ['ada-member'], $stage->clock->now());
+        $stage->deliveries->markNotified($ada, ['zed'], $stage->clock->now());
+        $stage->visibility->choose('ada-member', true);
+
+        self::assertErasureLeavesNoPersonalValue(
+            $stage->connection,
+            $this->privacy($stage),
+            DataSubject::fromString('ada-member'),
+            PersonalColumns::named(FollowTables::FOLLOWS, FollowTables::FOLLOWS, ['member'], ['member' => 'ada-member']),
+            PersonalColumns::named(FollowTables::FOLLOWS, FollowTables::FOLLOWS, ['subject_id'], ['subject_id' => 'ada-member']),
+            PersonalColumns::named(FollowTables::REQUESTS, FollowTables::REQUESTS, ['requester'], ['requester' => 'ada-member']),
+            PersonalColumns::named(FollowTables::REQUESTS, FollowTables::REQUESTS, ['approver', 'subject_id'], ['approver' => 'ada-member']),
+            PersonalColumns::named(FollowTables::MUTUALS, FollowTables::MUTUALS, ['first_member'], ['first_member' => 'ada-member']),
+            PersonalColumns::named(FollowTables::ACTIVITIES, FollowTables::ACTIVITIES, ['actor'], ['actor' => 'ada-member']),
+            PersonalColumns::named(FollowTables::ACTIVITIES, FollowTables::ACTIVITIES, ['mentions'], ['id' => 'y']),
+            PersonalColumns::named(FollowTables::ACTIVITIES, FollowTables::ACTIVITIES, ['subject_id'], ['subject_id' => 'ada-member']),
+            PersonalColumns::named(FollowTables::DELIVERIES, FollowTables::DELIVERIES, ['member'], ['member' => 'ada-member']),
+            PersonalColumns::named(FollowTables::UNSEEN, FollowTables::UNSEEN, ['member'], ['member' => 'ada-member']),
+            PersonalColumns::named(FollowTables::UNSEEN, FollowTables::UNSEEN, ['subject_id'], ['subject_id' => 'ada-member']),
+            PersonalColumns::named(FollowTables::VISIBILITY, FollowTables::VISIBILITY, ['member'], ['member' => 'ada-member']),
+        );
+        self::assertSame([['zed', 'thread', '1']], $stage->connection->fetchAllNumeric('SELECT member, subject_type, subject_id FROM phil_follows'));
+        self::assertSame([['y', '[]']], $stage->connection->fetchAllNumeric('SELECT id, mentions FROM phil_follow_activities'));
+        // The claim of the other member on an activity deleted carries no one's data, and goes with the purge.
+        self::assertSame([['w', 'zed'], ['y', 'zed']], $stage->connection->fetchAllNumeric('SELECT activity_id, member FROM phil_follow_deliveries ORDER BY activity_id'));
+        self::assertSame(0, $stage->number('SELECT COUNT(*) FROM phil_follow_unseen'));
     }
 
     public function testTheSchedulePurgesEveryDayAtTheConfiguredTime(): void

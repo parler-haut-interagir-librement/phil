@@ -29,6 +29,8 @@ use Phil\NotificationsBundle\Application\NotificationType;
 use Phil\NotificationsBundle\Application\NotificationTypes;
 use Phil\PrivacyBundle\Domain\Retention\ErasureEffect;
 use Phil\PrivacyBundle\Domain\Subject\DataSubject;
+use Phil\PrivacyBundle\Infrastructure\Testing\AssertsRawErasure;
+use Phil\PrivacyBundle\Infrastructure\Testing\PersonalColumns;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -49,6 +51,8 @@ use Twig\Loader\ArrayLoader;
 #[CoversClass(HelpdeskTables::class)]
 final class IntegrationsTest extends TestCase
 {
+    use AssertsRawErasure;
+
     public function testAnAgentWorksTheQueuesOfAnyOfTheirRoles(): void
     {
         $queue = new Queue(Desk::queue('tech'), 'queue.tech', ['ROLE_TECH', 'ROLE_ADMIN']);
@@ -110,6 +114,27 @@ final class IntegrationsTest extends TestCase
         self::assertSame([], $privacy->export(DataSubject::fromString('ada')));
         self::assertNull($desk->tickets->find($asked)?->requester());
         self::assertSame('helpdesk', $privacy->erase(DataSubject::fromString('ada@example.org'))->module->value);
+    }
+
+    /**
+     * Read in the raw rows: the person is neither the requester nor the assignee of any request left.
+     */
+    public function testTheErasureLeavesTheRequestsWithoutThePersonInTheRawRows(): void
+    {
+        $desk = new Desk(['billing']);
+        $desk->open('ada');
+
+        $handled = $desk->open('bob');
+        $desk->helpdesk->assign($handled, Desk::id('ada'), Desk::id('lead'));
+
+        self::assertErasureLeavesNoPersonalValue(
+            $desk->connection,
+            new HelpdeskPrivacy($desk->tickets),
+            DataSubject::fromString('ada'),
+            PersonalColumns::named(HelpdeskTables::TICKET, HelpdeskTables::TICKET, ['requester'], ['requester' => 'ada']),
+            PersonalColumns::named(HelpdeskTables::TICKET, HelpdeskTables::TICKET, ['assignee'], ['assignee' => 'ada']),
+        );
+        self::assertSame(['bob'], $desk->connection->fetchFirstColumn('SELECT requester FROM '.HelpdeskTables::TICKET.' WHERE requester IS NOT NULL'));
     }
 
     public function testAnAgentIsNotifiedOfARequestAssignedToThemBySomeoneElse(): void

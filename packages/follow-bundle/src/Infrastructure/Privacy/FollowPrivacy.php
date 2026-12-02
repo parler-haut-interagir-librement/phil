@@ -26,8 +26,9 @@ use Phil\PrivacyBundle\Domain\Subject\ModuleName;
  * The follows' part of an access or erasure request, the data subject being the member: the export lists what they
  * follow and at which level, the requests they sent and those waiting for them, their mutual relationships and whether
  * they hide their followers — not who follows them, which belongs to each follower. The erasure deletes all of it, the
- * follows of their own member subject, the claims and marks of their deliveries and the activities they did, and takes
- * them out of the mentions of the others; run twice, it reports the same.
+ * follows of their own member subject, the claims and marks of their deliveries, the activities they did, and the
+ * activities on their member subject and the marks the others keep of it, and takes them out of the mentions of the
+ * others; run twice, it reports the same.
  */
 final readonly class FollowPrivacy implements PersonalDataExporter, PersonalDataEraser
 {
@@ -71,11 +72,12 @@ final readonly class FollowPrivacy implements PersonalDataExporter, PersonalData
     public function erase(DataSubject $subject): ErasureReport
     {
         $member = $subject->value;
-        $this->follows->eraseMember($member, new SubjectReference($this->memberType, $member));
+        $memberSubject = new SubjectReference($this->memberType, $member);
+        $this->follows->eraseMember($member, $memberSubject);
         $this->requests->eraseMember($member);
         $this->mutuals->eraseMember($member);
-        $this->activities->eraseMember($member);
-        $this->deliveries->eraseMember($member);
+        $this->activities->eraseMember($member, $memberSubject);
+        $this->deliveries->eraseMember($member, $memberSubject);
         $this->visibility->eraseMember($member);
 
         return ErasureReport::of(self::MODULE, [

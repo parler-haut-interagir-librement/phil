@@ -4,6 +4,18 @@ All notable changes to `phil/privacy-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.3-alpha.
+
+### Added
+
+- `Infrastructure\Testing\AssertsRawErasure`, with `PersonalColumns` and `PersonalValues`: the PHPUnit trait that reads
+  the personal columns of an eraser's tables with Doctrine DBAL before and after `erase()`, past every filter and
+  identity map, and fails on a value of the person still there, unless the report gives the store `Survives` or
+  `AwaitsExpiry`. An eraser that only soft deletes a row fails it. The columns are named by the test, or read from the
+  mapped `#[PersonalData]` properties of an entity. See [Testing](doc/testing.md#erasers-in-the-raw-rows).
+
 ## 0.4.2-alpha - 2026-12-01
 
 ### Changed

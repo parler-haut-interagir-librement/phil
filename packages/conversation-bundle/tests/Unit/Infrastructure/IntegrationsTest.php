@@ -37,6 +37,8 @@ use Phil\NotificationsBundle\Application\NotificationTypes;
 use Phil\NotificationsBundle\Domain\ValueObject\SubjectReference;
 use Phil\PrivacyBundle\Domain\Retention\ErasureEffect;
 use Phil\PrivacyBundle\Domain\Subject\DataSubject;
+use Phil\PrivacyBundle\Infrastructure\Testing\AssertsRawErasure;
+use Phil\PrivacyBundle\Infrastructure\Testing\PersonalColumns;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LogLevel;
@@ -60,6 +62,8 @@ use Symfony\Component\Security\Core\User\InMemoryUser;
 #[CoversClass(ConversationTables::class)]
 final class IntegrationsTest extends TestCase
 {
+    use AssertsRawErasure;
+
     public function testTheRecipientsAreNotifiedWithIdentifiersOnly(): void
     {
         $bus = new RecordingBus();
@@ -197,6 +201,7 @@ final class IntegrationsTest extends TestCase
 
         self::assertSame('conversations', $report->module->value);
         self::assertSame([
+            'phil_conversation' => ErasureEffect::Redacted,
             'phil_conversation_message' => ErasureEffect::Redacted,
             'phil_conversation_participant' => ErasureEffect::Deleted,
             'phil_conversation_reception' => ErasureEffect::Deleted,
@@ -206,6 +211,36 @@ final class IntegrationsTest extends TestCase
         self::assertSame([], $store->receptions->of(Store::id('bob'))->blocked());
         self::assertTrue($store->repository->messages($group->id, 5)[0]->isErased());
         self::assertSame('conversations', $privacy->erase(DataSubject::fromString('ada@example.org'))->module->value);
+    }
+
+    /**
+     * Read in the raw rows: the person's messages keep neither body nor author, their participations, settings and
+     * blocks are gone, and the key that pairs them with someone in a direct conversation is wiped from it.
+     */
+    public function testTheErasureLeavesNoValueOfTheMemberInTheRawRows(): void
+    {
+        $store = new Store();
+        $store->conversations->startGroup(Store::id('ada'), [Store::id('bob')], 'Club', 'From ada');
+
+        $direct = $store->conversations->startDirect(Store::id('ada'), Store::id('bob'), 'Hello bob');
+        $store->reception->allow(Store::id('ada'), WhoCanWrite::Contacts);
+        $store->reception->block(Store::id('ada'), Store::id('cy'));
+        $store->reception->block(Store::id('bob'), Store::id('ada'));
+
+        $report = self::assertErasureLeavesNoPersonalValue(
+            $store->connection,
+            new ConversationPrivacy($store->repository, $store->receptions),
+            DataSubject::fromString('ada'),
+            PersonalColumns::named(ConversationTables::MESSAGE, ConversationTables::MESSAGE, ['author', 'body', 'body_key'], ['author' => 'ada']),
+            PersonalColumns::named(ConversationTables::PARTICIPANT, ConversationTables::PARTICIPANT, ['participant'], ['participant' => 'ada']),
+            PersonalColumns::named(ConversationTables::RECEPTION, ConversationTables::RECEPTION, ['participant'], ['participant' => 'ada']),
+            PersonalColumns::named(ConversationTables::BLOCK, ConversationTables::BLOCK, ['participant'], ['participant' => 'ada']),
+            PersonalColumns::named(ConversationTables::BLOCK, ConversationTables::BLOCK, ['blocked'], ['blocked' => 'ada']),
+            PersonalColumns::named(ConversationTables::CONVERSATION, ConversationTables::CONVERSATION, ['direct_key'], ['id' => $direct->id->value]),
+        );
+
+        self::assertSame(ErasureEffect::Redacted, $report->effects[ConversationTables::CONVERSATION]);
+        self::assertSame(['bob', 'bob'], $store->connection->fetchFirstColumn('SELECT participant FROM '.ConversationTables::PARTICIPANT));
     }
 
     public function testTheCurrentParticipantIsTheSignedInUser(): void

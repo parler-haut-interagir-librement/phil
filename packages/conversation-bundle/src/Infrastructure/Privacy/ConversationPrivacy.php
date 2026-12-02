@@ -27,8 +27,8 @@ use Phil\PrivacyBundle\Domain\Subject\ModuleName;
  * The conversations' part of an access or erasure request, the data subject being the participant's identifier. The
  * export gives the conversations the person took part in, the messages they wrote, opened, and their reception
  * settings. The erasure wipes the body and author of their messages — the others keep the conversation, a message
- * shown as erased —, removes their participations and settings, their identifier from the blocks of others, and the
- * conversations left without anyone. A data subject that cannot be a participant holds nothing here.
+ * shown as erased —, removes their participations and settings, their identifier from the blocks of others, the hash of the pair
+ * of each direct conversation of theirs, and the conversations left without anyone. A data subject that cannot be a participant holds nothing here.
  */
 final readonly class ConversationPrivacy implements PersonalDataExporter, PersonalDataEraser
 {
@@ -84,6 +84,7 @@ final readonly class ConversationPrivacy implements PersonalDataExporter, Person
         }
 
         return ErasureReport::of(self::MODULE, [
+            ConversationTables::CONVERSATION => ErasureEffect::Redacted,
             ConversationTables::MESSAGE => ErasureEffect::Redacted,
             ConversationTables::PARTICIPANT => ErasureEffect::Deleted,
             ConversationTables::RECEPTION => ErasureEffect::Deleted,

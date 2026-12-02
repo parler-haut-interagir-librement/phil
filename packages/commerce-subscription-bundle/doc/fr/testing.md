@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ec4d1442d0b9e21123116ca9fd5baa9e643e89d4c7641d6e5f0938c0e841af31 -->
+<!-- phil-dev source-sha256=4b48fa1cc8fc27f88437a6b540fc037b6877bea057ab63e2437da5d018772304 -->
 # Tests
 
 ## Comment le module est testé
@@ -12,7 +12,7 @@
 | `Subscriptions`, `OfferSellables`, `FeatureAccess` | Les commandes passées par un vrai `OrderModifier`, rien de passé pour un abonnement qui n'est pas dû, le balayage, les tentatives configurées, les fonctionnalités des abonnements qui donnent accès |
 | Calcul au prorata | Par le `TaxOrderProcessor` du noyau : une montée de palier dans la période, un deuxième changement, un changement de période, le jour du renouvellement, un essai, les refus en souffrance et annulé, le yen, les descentes de palier au renouvellement et sur-le-champ avec leur crédit reporté, un changement échoué, une commande qui ne peut pas être passée, les promotions sur la ligne |
 | `Gifts`, `Seats`, organisations | Un cadeau commandé, payé, échangé et renouvelé ; chaque code refusé ; un bénéficiaire refusé pour une adresse courriel ; les membres d'organisations, les places attribuées, prises, libérées et en attente |
-| Adaptateurs Doctrine | Chaque requête des quatre dépôts sur SQLite en mémoire, relue depuis une unité de travail neuve : les ordres, les limites, les places comptées avant celle d'un membre |
+| Adaptateurs Doctrine | Chaque requête des quatre dépôts sur SQLite en mémoire, relue depuis une unité de travail neuve : les ordres, les limites, les places comptées avant celle d'un membre ; l'effacement de `DeliveryAddressPrivacy` relu dans les lignes brutes par `AssertsRawErasure` |
 | Correspondance | Chaque colonne des quatre tables, telle que la crée la migration d'une application |
 | `PhilCommerceSubscriptionBundle` | Les services, la configuration et ses bornes, les adaptateurs et la correspondance Doctrine, le refus sans le noyau |
 

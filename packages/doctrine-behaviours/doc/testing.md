@@ -3,7 +3,7 @@
 | Area | What is covered |
 |---|---|
 | Timestamps and blame | Entities stamped and blamed as they are persisted and updated, the clock's moment read back in UTC, nobody known, given values kept, entities without a behaviour left alone |
-| Soft delete | A removal kept as a date, the original data the unit of work keeps, the filter on and off, restoring, a second removal deleting for good, an entity with a `deletedAt` of its own left visible |
+| Soft delete | A removal kept as a date, the original data the unit of work keeps, the filter on and off, restoring, a second removal deleting for good, an entity with a `deletedAt` of its own left visible; a soft-deleted row that blocks a sign-up with the same address on its unique constraint until it is erased or purged, a partial unique index that leaves it out, and `find()` that serves it from the identity map past the filter |
 | Deactivation | Switching off and on, the date kept in step, given dates kept, the filter on and off, an entity with no column of its own left visible |
 | Owner | The identifiers refused and accepted, the owner given on persist, kept on update, transferred, nobody known, the eraser over tables and subclasses |
 | Publication | The state machine with its dates, a transition refused, a date given kept, other subjects and places left alone |

@@ -28,8 +28,9 @@ The export holds what belongs to the member:
 Who follows the member belongs to each follower, and is left out.
 
 The erasure deletes the member's follows and the follows of their member subject, the requests they sent or have to
-answer, their relationships, the activities they did, the claims and marks of their deliveries and their choice, and
-takes them out of the mentions of the other activities. Every store is reported `deleted`. Run twice, the erasure
+answer, their relationships, the activities they did and the activities on their member subject, the claims and marks
+of their deliveries, the marks the others keep of their member subject and their choice, and takes them out of the
+mentions of the other activities. Every store is reported `deleted`. Run twice, the erasure
 reports the same.
 
 ## What travels

@@ -6,7 +6,7 @@
 | The catalog and the checker | The versions in force, required and latest material at a moment; one read per request; renewal |
 | `Terms` | Numbering, material first versions, moments past, formats, events and notices; accepting upcoming and replaced versions |
 | `Outstanding` and the reminders | Batches of 500, the latest material version, the members who will not be in order |
-| The stores | SQLite in memory: the columns and indexes, the order, the refusal of a taken number, the pages of members, the erasure, the rows that no longer read, the moments written and read back in UTC on a server of another time zone |
+| The stores | SQLite in memory: the columns and indexes, the order, the refusal of a taken number, the pages of members, the erasure, read in the raw rows by `AssertsRawErasure` of phil/privacy-bundle too, the rows that no longer read, the moments written and read back in UTC on a server of another time zone |
 | The gate | Pages, APIs, exempt routes and paths, visitors and sub-requests, the problem in two languages |
 | The pages | The acceptance page and its form, the targets, the public pages, the changes, the cache headers |
 | The administration | The list and its moments in the time zone of the administration, the form, every refusal, the role and the token |

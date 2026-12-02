@@ -9,7 +9,7 @@ their circuit breaker on each of its thresholds and a worker that loses a race f
 templates against functions, methods, properties, tags, filters, the range operator and large outputs, the link
 rewriting, the click tracker, the bounces from real delivery status notifications, the IMAP client over a socket pair,
 the throttle on Symfony's rate limiter, the provider's events, the automations' triggers and actions, the privacy module
-and the audience webhooks, all on SQLite in memory, a frozen clock and a mailer that keeps its messages; the bundle's
+and its erasure read in the raw rows by `AssertsRawErasure`, the audience webhooks, all on SQLite in memory, a frozen clock and a mailer that keeps its messages; the bundle's
 container under several configurations; and the Flex recipe, whose configuration the bundle accepts.
 
 The suite `tests/Functional` boots an application with FrameworkBundle, TwigBundle, SecurityBundle and DoctrineBundle on

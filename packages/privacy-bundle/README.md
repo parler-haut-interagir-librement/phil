@@ -76,6 +76,7 @@ for what the application decides.
 | The erasure workflow: `ErasureRequests`, one outbox message per module, the progress page and JSON, `phil:privacy:erasure` | Implemented, tested and wired; off until enabled |
 | The consent to cookies: banner, page, Twig functions, Stimulus controller, proofs | Implemented, tested and wired |
 | The cookie inventory, the cookie policy, `AssertsDeclaredCookies` | Implemented, tested and wired |
+| `AssertsRawErasure`: an eraser tested on the raw rows of its database | Implemented and tested |
 | `privacy_embed()`: third-party frames held until consent | Implemented, tested and wired |
 | A member's export and erasure from their preferences, as a ZIP archive | Implemented, tested and on by default |
 | The requests of people without an account, by a verified link | Implemented, tested and wired; off until enabled |

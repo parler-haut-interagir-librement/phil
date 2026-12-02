@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8b2d8baf752bd1b3e3fec49682a517fd649b3da0a9fa5e3231a66eea6d8a80ca -->
+<!-- phil-dev source-sha256=9598f63d5a772b3b315a4a1c6e1f9b7eb36791cc80d8a815a7f3df1dcfed5dff -->
 # Suppression douce
 
 | Type | Genre | Rôle |
@@ -34,6 +34,30 @@ L'entité doit être gérée. Avec un `ManagerRegistry`, `purge()` prend le gest
 Tant qu'il est actif, le filtre cache les lignes supprimées de chaque requête — `find()`, DQL, les collections d'une
 relation chargées à la demande. Une clé étrangère `ON DELETE CASCADE` de la base ne s'exécute jamais, puisqu'aucune
 ligne n'est supprimée.
+
+## Contraintes d'unicité
+
+Une ligne supprimée en douceur occupe encore ses contraintes d'unicité : la base ne sait rien du filtre. Un membre qui a
+fermé son compte garde son adresse dans la table, et une inscription avec cette adresse échoue sur la contrainte, bien
+qu'aucune requête de l'application ne trouve la ligne. Choisissez l'une de ces voies :
+
+- **Un index unique partiel**, qui laisse de côté les lignes supprimées, sur PostgreSQL et SQLite :
+  `CREATE UNIQUE INDEX uniq_member_live_email ON member (email) WHERE deleted_at IS NULL`. Doctrine DBAL l'écrit à
+  partir de `#[ORM\UniqueConstraint(columns: ['email'], options: ['where' => 'deleted_at IS NULL'])]` sur PostgreSQL
+  seulement ; sur SQLite, écrivez-le dans la migration. MySQL et MariaDB n'ont pas d'index partiel.
+- **Une valeur de remplacement tirée de l'identifiant**, posée quand la ligne est supprimée en douceur ou effacée, comme
+  `erased-<id>@invalid` sous le domaine réservé `.invalid` : unique puisque l'identifiant l'est, et aucune inscription
+  ne peut la taper. Elle retire aussi l'adresse de la ligne, ce que la suppression douce seule ne fait pas.
+- **La purge**, `SoftDeletes::purge()`, qui supprime la ligne et libère la valeur avec elle.
+
+## `find()` et la carte d'identité
+
+`find()` lit la carte d'identité avant d'interroger la base. Une entité supprimée en douceur reste gérée après le
+`flush` : `find()` avec son identifiant la rend donc, supprimée, au-delà du filtre, jusqu'à ce que le gestionnaire
+d'entités soit vidé ; une requête DQL ou `findBy()` exécute du SQL et ne la rend pas. Le code qui charge par identifiant
+après une suppression dans la même unité de travail vérifie `isDeleted()`, ou vide d'abord le gestionnaire d'entités.
+Un worker de Messenger le vide après chaque message par
+`DoctrineClearEntityManagerWorkerSubscriber` de `symfony/doctrine-bridge` ; un worker maison le vide de la même façon.
 
 ## Cascades
 

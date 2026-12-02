@@ -12,6 +12,9 @@ use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
+use Phil\PrivacyBundle\Domain\Subject\DataSubject;
+use Phil\PrivacyBundle\Infrastructure\Testing\AssertsRawErasure;
+use Phil\PrivacyBundle\Infrastructure\Testing\PersonalColumns;
 use Phil\TermsBundle\Domain\AcceptanceChannel;
 use Phil\TermsBundle\Domain\Exception\InvalidTerms;
 use Phil\TermsBundle\Domain\TextFormat;
@@ -22,6 +25,7 @@ use Phil\TermsBundle\Infrastructure\Doctrine\DbalPolicyVersions;
 use Phil\TermsBundle\Infrastructure\Doctrine\RowReader;
 use Phil\TermsBundle\Infrastructure\Doctrine\TermsSchemaListener;
 use Phil\TermsBundle\Infrastructure\Doctrine\TermsTables;
+use Phil\TermsBundle\Infrastructure\Privacy\AcceptancesPrivacy;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -34,8 +38,11 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(TermsTables::class)]
 #[CoversClass(TermsSchemaListener::class)]
 #[CoversClass(RowReader::class)]
+#[CoversClass(AcceptancesPrivacy::class)]
 final class DbalStoresTest extends TestCase
 {
+    use AssertsRawErasure;
+
     private Connection $connection;
 
     protected function setUp(): void
@@ -193,6 +200,25 @@ final class DbalStoresTest extends TestCase
         self::assertSame(0, $acceptances->erase('42'));
         self::assertSame([], $acceptances->ofMember('42'));
         self::assertCount(1, $acceptances->ofMember('43'));
+    }
+
+    /**
+     * Read in the raw rows: neither the member nor the network, locale and text of their acceptances is left.
+     */
+    public function testTheErasureLeavesNothingOfTheMemberInTheRawRows(): void
+    {
+        $acceptances = new DbalAcceptances($this->connection);
+        $acceptances->append(new Acceptance('member-42', 'terms', 1, new DateTimeImmutable(), AcceptanceChannel::Signup, '192.0.2.0', 'fr', str_repeat('a', 64)));
+        $acceptances->append(new Acceptance('member-42', 'privacy', 1, new DateTimeImmutable(), AcceptanceChannel::Form, '192.0.2.0', 'fr', str_repeat('b', 64)));
+        $acceptances->append(new Acceptance('member-43', 'terms', 1, new DateTimeImmutable(), AcceptanceChannel::Form, '198.51.100.0', 'de', str_repeat('c', 64)));
+
+        self::assertErasureLeavesNoPersonalValue(
+            $this->connection,
+            new AcceptancesPrivacy($acceptances),
+            DataSubject::fromString('member-42'),
+            PersonalColumns::named(TermsTables::ACCEPTANCES, TermsTables::ACCEPTANCES, ['member', 'network', 'locale', 'text_sha256'], ['member' => 'member-42']),
+        );
+        self::assertCount(1, $acceptances->ofMember('member-43'));
     }
 
     public function testAnAcceptanceRowThatNoLongerReadsIsLeftOut(): void

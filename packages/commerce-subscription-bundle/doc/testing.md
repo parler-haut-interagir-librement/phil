@@ -11,7 +11,7 @@
 | `Subscriptions`, `OfferSellables`, `FeatureAccess` | Orders placed through a real `OrderModifier`, nothing placed for a subscription not due, the sweep, the configured attempts, features of the subscriptions granting access |
 | Proration | Through the core's `TaxOrderProcessor`: an upgrade within the period, a second change, a change of period, the day of the renewal, a trial, past due and cancelled refused, the yen, downgrades at renewal and at once with their credit carried over, a failed change, an order that cannot be placed, promotions on the line |
 | `Gifts`, `Seats`, organizations | A gift ordered, paid, redeemed and renewed; every refused code; a beneficiary refused for an email address; members of organizations, seats assigned, taken, released and waiting |
-| Doctrine adapters | Every query of the four repositories on SQLite in memory, read from a fresh unit of work: orders, limits, the seats counted before a member's |
+| Doctrine adapters | Every query of the four repositories on SQLite in memory, read from a fresh unit of work: orders, limits, the seats counted before a member's; the erasure of `DeliveryAddressPrivacy` read in the raw rows by `AssertsRawErasure` |
 | Mapping | Every column of the four tables, as an application's migration creates them |
 | `PhilCommerceSubscriptionBundle` | The services, the configuration and its bounds, the Doctrine adapters and mapping, the refusal without the core |
 

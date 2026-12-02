@@ -4,6 +4,16 @@ All notable changes to `phil/conversation-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Fixed
+
+- The erasure report of `ConversationPrivacy` names `phil_conversation`, `Redacted`: the erasure wipes there the hash of
+  the pair of each direct conversation of the person, a store the report left out. A test reads the erasure in the raw
+  rows with `AssertsRawErasure` of `phil/privacy-bundle`.
+
 ## 0.1.1-alpha - 2026-12-01
 
 ### Changed

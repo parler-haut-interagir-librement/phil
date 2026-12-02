@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bbf03aa3e7fb07a3904af3dd1e8a1c3d69762a4bcfd615643e7f51664b2641e2 -->
+<!-- phil-dev source-sha256=e5159986e91035c62855835cd80407b35e283455c513181f6db100aa9ceab721 -->
 # phil/privacy-bundle
 
 **Déclarer les champs personnels, caviarder les journaux, respecter les droits des membres et des personnes sans compte,
@@ -80,6 +80,7 @@ l'application décide.
 | Le workflow d'effacement : `ErasureRequests`, un message d'outbox par module, la page de progression et le JSON, `phil:privacy:erasure` | Implémentés, testés et branchés ; inactifs tant qu'ils ne sont pas activés |
 | Le consentement aux témoins : bannière, page, fonctions Twig, contrôleur Stimulus, preuves | Implémenté, testé et branché |
 | L'inventaire des témoins, la politique des témoins, `AssertsDeclaredCookies` | Implémentés, testés et branchés |
+| `AssertsRawErasure` : un effaceur testé sur les lignes brutes de sa base | Implémenté et testé |
 | `privacy_embed()` : les cadres tiers retenus jusqu'au consentement | Implémenté, testé et branché |
 | L'export et l'effacement d'un membre depuis ses préférences, en archive ZIP | Implémentés, testés et actifs par défaut |
 | Les demandes des personnes sans compte, par un lien vérifié | Implémentées, testées et branchées ; inactives tant qu'elles ne sont pas activées |
