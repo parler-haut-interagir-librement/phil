@@ -38,7 +38,7 @@ traitement : la déduplication et le travail qu'elle protège partagent ainsi un
 | [Configuration](doc/fr/configuration.md) | Chaque clé, la génération de clés, les services, les clés qui changent. |
 | [Réception](doc/fr/receiving.md) | L'argument de contrôleur, la taille d'un corps, les réponses, un point de terminaison complet, plusieurs expéditeurs. |
 | [Envoi](doc/fr/sending.md) | `WebhookSender`, les nouvelles tentatives, les échecs, la protection sur les URL des récepteurs, le composant Webhook, lequel utiliser. |
-| [Stockage](doc/fr/storage.md) | La table des identifiants traités, un récepteur à part des autres, la revendication, la purge, la mise à niveau depuis la 0.1. |
+| [Stockage](doc/fr/storage.md) | La table des identifiants traités, un récepteur à part des autres, la revendication, la purge quotidienne après `processed_retention`, la mise à niveau depuis la 0.1. |
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'une application implémente, configure, remplace ou utilise. |
 | [Tests](doc/fr/testing.md) | Comment le bundle est testé. |
 | [Référence](doc/fr/reference.md) | Chaque type du bundle. |

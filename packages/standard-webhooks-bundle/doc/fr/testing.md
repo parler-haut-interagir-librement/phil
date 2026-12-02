@@ -11,6 +11,8 @@
 | `StandardWebhooksRequestSigner` | Les signatures par chaque clé, l'identifiant de l'événement, les en-têtes de signature remplacés quelle que soit la casse, le secret propre d'un abonné refusé sans être répété, aucun corps, aucune clé |
 | `GuardedWebhookTransport` | L'URL canonique, chaque URL refusée avant toute requête, les bornes de `2xx`, aucune réponse sans le secret du récepteur ; une cible privée refusée par la protection du composant, que celle de l'application remplace |
 | `GenerateKeyCommand` | Les deux schémas, un autre refusé |
+| `ProcessedRetention` | Une semaine par défaut, deux fois la tolérance au plus court, chaque partie d'une durée, une durée qui n'en est pas une citée de façon bornée |
+| `PurgeProcessedWebhooksHandler`, `ProcessedWebhooksSchedule` | Un identifiant de 8 jours oublié et un d'une heure gardé, de tout récepteur ; la purge envoyée une fois par jour ; la planification avec état par défaut, les options de l'application par-dessus |
 
 Une suite fonctionnelle démarre un noyau avec FrameworkBundle, DoctrineBundle sur SQLite et le bundle, un point de
 terminaison dont le contrôleur prend un `VerifiedWebhook`, et un client HTTP qui remet chaque requête au même noyau.
