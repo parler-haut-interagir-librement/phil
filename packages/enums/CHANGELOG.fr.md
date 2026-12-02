@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8a144646f19d7853ac438e2cc676d655520d4b3d986d0c82f3ea191dfb6efa6f -->
+<!-- phil-dev source-sha256=31f4dbbf534d431ca154b988f8723a85ade7b69a914e651edbd7455c18ba34d5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,20 @@
 Tous les changements notables de `phil/enums` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.2-alpha.
+
+### Ajouté
+
+- La règle PHPStan `philEnums.foreignTransition`, chargée avec la règle de déclaration : un `#[TransitionsTo]` qui nomme
+  un cas d'une autre enum, directement, par une constante ou par un alias importé de l'autre enum, est signalé à
+  l'analyse sur la ligne de son argument, au lieu de la `LogicException` du premier appel à `AsStatefulEnumTrait`.
+
+### Modifié
+
+- Les dépendances de développement ajoutent `phpstan/phpstan` 2.3, pour le `RuleTestCase` des règles.
 
 ## 0.3.1 - 2026-11-17
 

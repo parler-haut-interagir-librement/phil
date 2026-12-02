@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=96a3b9dfd8fb229eddb5fcdfa54f54049735fb9ea0abf35ca86e87b24524f8aa -->
+<!-- phil-dev source-sha256=8af863c1123600d3d1571944d60ff9bc0782bf8413511a76f27e6d1ac64a4d44 -->
 # PHPStan
 
 Deux traits ajoutent des méthodes que PHPStan ne peut pas voir à lui seul : `AsInvocableEnumTrait` fait de
 `Status::DRAFT()` un appel statique, et `AsMetadatableEnumTrait` fait de `Status::DRAFT->label()` un accesseur. La
-bibliothèque fournit une extension pour chacun, et une règle pour `#[RequiredMeta]`, toutes chargées par
-`extension.neon` :
+bibliothèque fournit une extension pour chacun, et des règles qui signalent à l'analyse ce que l'exécution
+refuserait plus tard, toutes chargées par `extension.neon` :
 
 ```neon
 includes:
@@ -13,6 +13,23 @@ includes:
 
 Avec [`phpstan/extension-installer`](https://github.com/phpstan/extension-installer), l'entrée `extra.phpstan` du
 `composer.json` de la bibliothèque l'inclut automatiquement.
+
+Pour ne charger qu'une partie, incluez son propre fichier au lieu de `extension.neon` :
+
+| Fichier sous `vendor/phil/enums/src/PHPStan/` | Charge |
+|---|---|
+| `InvocableEnum/extension.neon` | Les appels statiques nommés d'après les cas. |
+| `MetadatableEnum/extension.neon` | Les accesseurs de métadonnées. |
+| `RequiredMeta/extension.neon` | `RequiredMeta\RequiredMetaRule`. |
+| `Declaration/extension.neon` | `Declaration\EnumDeclarationRule`, avec `philEnums.foreignTransition`, et `Ordinal\StoredOrdinalRule`. |
+
+```neon
+includes:
+    - vendor/phil/enums/src/PHPStan/Declaration/extension.neon
+```
+
+Un identifiant fait taire un signalement là où la déclaration est voulue, comme toute erreur de PHPStan :
+`// @phpstan-ignore philEnums.foreignTransition` sur la ligne, ou une entrée de `ignoreErrors`.
 
 ## Ce que typent les extensions
 
@@ -40,6 +57,7 @@ Avec [`phpstan/extension-installer`](https://github.com/phpstan/extension-instal
   | `philEnums.negativeWeight` | Un `#[Weight]` inférieur à 0. |
   | `philEnums.notBitFlags` | Un cas d'une enum `#[BitFlags]` dont la valeur n'est pas une puissance entière de deux. |
   | `philEnums.requiredMetaUndeclared` | Une propriété que demande `#[RequiredMeta]` et que `#[Meta]` ne déclare pas, sur une enum avec `AsMetadatableEnumTrait` : elle n'a pas d'accesseur. |
+  | `philEnums.foreignTransition` | Un `#[TransitionsTo]` qui nomme un cas d'une autre enum, directement, par une constante ou par un alias importé : `canTransitionTo()`, `nextStates()` et les autres méthodes de `AsStatefulEnumTrait` lèvent une `LogicException` à leur première lecture. Signalé sur la ligne de l'argument. |
 
 - **`Ordinal\StoredOrdinalRule`** (`philEnums.storedOrdinal`) : `ordinal()` appelé sur une enum avec
   `AsOrdinalEnumTrait` dans `jsonSerialize()`, `__serialize()`, `normalize()` ou `convertToDatabaseValue()` — là où une
