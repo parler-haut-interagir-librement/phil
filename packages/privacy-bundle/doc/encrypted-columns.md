@@ -55,7 +55,8 @@ class Member
 `#[Encrypted]` encrypts the column of a property by envelope encryption under a master key of the KMS: the column
 keeps the Doctrine type of its mapping, which converts the value first, and is stored as a binary column. The value
 is authenticated with the key and the type's name, so a value copied to a column of another key does not decrypt.
-Give each kind of data its own key: columns that share a key and a type read each other's values.
+Give each kind of data its own key: columns that share a key and a type read each other's values, and the rows of a
+column always do, as [the next section](#a-value-is-not-bound-to-its-row) says.
 
 With a data key store (`key_management.store`), the key may be omitted: each physical column then gets a data key
 scope of its own, derived from its schema, table and column names.
@@ -69,6 +70,34 @@ key_management:
     clients:
         local: 'sodium://?keys[member.email]=%env(MEMBER_EMAIL_KEY)%&keys[member.contact]=%env(MEMBER_CONTACT_KEY)%'
 ```
+
+## A value is not bound to its row
+
+`#[Encrypted]` authenticates a value with its key, or the scope of its column, and its type, never with the row that
+holds it. Whoever can write the table, without any key, can copy the value of one row into another row of the same
+column: the copy decrypts, and the application reads one person's phone number or health details as another's.
+Encryption at rest keeps the values secret; it does not keep them in place.
+
+For data that must not change owner — a secret, a credential, a medical or financial detail that someone gains by
+moving —, seal the value in the application with the row's identifier as additional authenticated data, instead of
+`#[Encrypted]`. A value moved to another row then fails to open, before its content is read. The `EnvelopeEncrypter` of
+KeyManagement takes that data on both sides:
+
+```php
+use Symfony\Component\KeyManagement\Envelope;
+
+// The table, the column and the row: a value sealed for one of them opens for no other.
+$aad = json_encode(['member', 'allergies', $member->id()], \JSON_THROW_ON_ERROR);
+
+$sealed = (string) $envelopes->encrypt('member.health', $allergies, $aad);  // stored in a binary column
+$allergies = $envelopes->decrypt(Envelope::fromBytes($sealed), $aad);      // DecryptionFailedException once moved
+```
+
+`$envelopes` is the `Symfony\Component\KeyManagement\EnvelopeEncrypter` of the KMS client. The row's identifier must
+exist before the value is sealed — a UUID chosen by the application, not an auto-increment the database assigns at
+the insert — and must never change. `phil/user-secrets-bundle` seals its secrets this way, with the owner and the name
+of each secret as additional authenticated data: see its
+[envelope encryption](https://github.com/parler-haut-interagir-librement/user-secrets-bundle/blob/main/doc/encryption.md#envelope-encryption-through-keymanagement).
 
 ## Blind indexes for searching
 
