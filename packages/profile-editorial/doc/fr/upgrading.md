@@ -1,13 +1,14 @@
-<!-- phil-dev source-sha256=18f4c33174a5a948bd61a3d449a308a4865df452c51c3e16c4cf667ec3fcb84d -->
+<!-- phil-dev source-sha256=51abb09e084168b409ac4d503794e851636530ec8cf41bf037242a45b113e294 -->
 # Mise à niveau
 
 ## Comment les contraintes évoluent
 
-Le profil exige chaque membre à sa dernière version mineure publiée, `^0.x`. Sous la 1.0, une contrainte avec
-circonflexe garde la version mineure : `^0.1` accepte `0.1.3-alpha`, jamais `0.2.0-alpha`. Ainsi `composer update`
-apporte les correctifs de chaque membre, et une nouvelle version mineure d'un membre — qui peut changer son API —
-n'arrive qu'avec une version du profil qui relève sa contrainte. Le CHANGELOG du profil énumère ces versions ; le
-CHANGELOG du membre dit ce que sa nouvelle version mineure change.
+Le profil exige chaque membre à sa dernière version mineure publiée, `^0.x`, ou `^0.x.y` à partir de la version dont il
+a besoin pour les correctifs de sécurité. Sous la 1.0, une contrainte avec circonflexe garde la version mineure : `^0.1`
+accepte `0.1.3-alpha`, jamais `0.2.0-alpha`. Ainsi `composer update` apporte les correctifs de chaque membre, et une
+nouvelle version mineure d'un membre — qui peut changer son API — n'arrive qu'avec une version du profil qui relève sa
+contrainte. Le CHANGELOG du profil énumère ces versions ; le CHANGELOG du membre dit ce que sa nouvelle version mineure
+change.
 
 ## Mettre à jour
 
@@ -24,7 +25,7 @@ que donne le profil, et retire le profil. Sans `phil/content-warnings-bundle`, p
 
 ```sh
 composer remove phil/profile-editorial
-composer require phil/markup-bundle:^0.1 phil/citations:^0.1 phil/footnotes-sidenotes:^0.1 phil/structured-data-bundle:^0.1
+composer require phil/markup-bundle:^0.1 phil/citations:^0.1 phil/footnotes-sidenotes:^0.1 phil/structured-data-bundle:^0.1.2
 ```
 
 Les bundles déjà enregistrés restent dans `config/bundles.php` ; retirez la ligne du membre écarté, et son fichier de

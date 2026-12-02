@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=928ccbf6c8c2ef4424303f12039339354436cc6e962ba4f4c0e3d18c3adbb404 -->
+<!-- phil-dev source-sha256=c9e4b293b6b8407dfd32b08cc3524a66542154d5923d5e4f690e72496b2a4857 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,8 +24,11 @@ La prochaine version est la 0.1.1-alpha.
 
 ### Sécurité
 
-- Exige `phil/safe-http` 0.2.4-alpha, qui refuse une redirection de HTTPS vers HTTP et garde les secrets d'une adresse
-  hors de ses messages d'erreur ; les versions antérieures ne sont plus acceptées.
+- Exige `phil/publishing` 0.1.1-alpha, qui n'accepte plus les versions vulnérables de ses propres dépendances ; les
+  versions antérieures ne sont plus acceptées.
+- Exige `phil/safe-http` 0.2.5-alpha, qui refuse une redirection de HTTPS vers HTTP et garde les secrets d'une adresse
+  hors de ses messages d'erreur, et n'accepte plus les versions vulnérables de ses propres dépendances ; les versions
+  antérieures ne sont plus acceptées.
 - Exige `phil/url` 0.1.2-alpha, qui lit un chemin comme l'ouvre un navigateur, pour que `..` et ses encodages ne passent
   plus un préfixe permis ; les versions antérieures ne sont plus acceptées.
 

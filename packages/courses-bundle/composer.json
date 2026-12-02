@@ -31,7 +31,7 @@
         "ext-mbstring": "*",
         "ext-sodium": "*",
         "doctrine/dbal": "^4.6",
-        "phil/elearning-packages": "^0.2@dev",
+        "phil/elearning-packages": "^0.2.2@dev",
         "phil/recurrence": "^0.1@dev",
         "phil/url": "^0.1.2@dev",
         "psr/clock": "^1.0",

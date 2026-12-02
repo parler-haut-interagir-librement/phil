@@ -24,12 +24,14 @@ The next version is 0.3.0-alpha.
 
 ### Security
 
+- Requires `phil/contact` 0.1.1-alpha, which no longer accepts the vulnerable versions of its own dependencies; earlier
+  versions are no longer accepted.
 - Requires `phil/content-bundle` 0.4, the minor version published on 2026-12-01: 0.3.0-alpha, which signed preview links
   under the secret itself and accepted a vulnerable `twig/twig` until 0.3.1-alpha, is no longer accepted.
 - Requires `phil/geo` 0.1.1-alpha, which puts a timeout on its HTTP adapters and no longer sends a private address to
   ipstack; earlier versions are no longer accepted.
-- Requires `phil/geo-bundle` 0.1.1-alpha, which puts the timeouts of `phil_geo.http` on its geocoders and on ipstack;
-  earlier versions are no longer accepted.
+- Requires `phil/geo-bundle` 0.1.3-alpha, which puts the timeouts of `phil_geo.http` on its geocoders and on ipstack,
+  and no longer accepts the vulnerable versions of its own dependencies; earlier versions are no longer accepted.
 - Requires `phil/sitemap` 0.1.1-alpha, which reads an address as a browser does, so that a user name no longer passes
   for the host; earlier versions are no longer accepted.
 

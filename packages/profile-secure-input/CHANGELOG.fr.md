@@ -17,10 +17,12 @@ La prochaine version est la 0.1.4-alpha.
 
 ### Sécurité
 
-- Exige `phil/safe-http` 0.2.4-alpha, qui refuse une redirection de HTTPS vers HTTP et garde les secrets d'une adresse
-  hors de ses messages d'erreur ; les versions antérieures ne sont plus acceptées.
-- Exige `phil/spam-protection-bundle` 0.3.1-alpha, qui garde le nonce d'un jeton hors de ses clés de verrou et de cache
-  et dérive par HKDF la clé des comptes par client ; les versions antérieures ne sont plus acceptées.
+- Exige `phil/safe-http` 0.2.5-alpha, qui refuse une redirection de HTTPS vers HTTP et garde les secrets d'une adresse
+  hors de ses messages d'erreur, et n'accepte plus les versions vulnérables de ses propres dépendances ; les versions
+  antérieures ne sont plus acceptées.
+- Exige `phil/spam-protection-bundle` 0.3.2-alpha, qui garde le nonce d'un jeton hors de ses clés de verrou et de cache
+  et dérive par HKDF la clé des comptes par client, et n'accepte plus les versions vulnérables de ses propres
+  dépendances ; les versions antérieures ne sont plus acceptées.
 - Exige `phil/upload-scan-bundle` 0.1.3-alpha, qui compare la quarantaine à `public/` une fois leurs liens suivis et
   entre en conflit avec un EasyAdmin exposé à GHSA-f7rw-7wx5-3c54 ; les versions antérieures ne sont plus acceptées.
 

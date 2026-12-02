@@ -10,6 +10,8 @@ The next version is 0.1.1-alpha.
 
 ### Security
 
+- Requires `phil/latex-mathml` 0.1.1-alpha, which no longer accepts the vulnerable versions of its own dependencies;
+  earlier versions are no longer accepted.
 - Requires `phil/svg-blocks` 0.1.1-alpha, which signs a drawing under a key HKDF derives from the secret, no longer
   under the secret itself; earlier versions are no longer accepted.
 

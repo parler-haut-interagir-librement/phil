@@ -20,7 +20,7 @@
         "phil/ddd-bundle": "^0.3@dev",
         "phil/locale-dimensions": "^0.1@dev",
         "phil/markup": "^0.3@dev",
-        "phil/publishing": "^0.1@dev",
+        "phil/publishing": "^0.1.1@dev",
         "phil/sitemap": "^0.1.1@dev",
         "phil/slug": "^0.1@dev",
         "phil/ujo": "^0.1.2@dev",

@@ -22,6 +22,10 @@ The next version is 0.2.0-alpha.
 
 ### Security
 
+- Requires `phil/instant-messenger-bundle` 0.1.1-alpha, which no longer accepts the vulnerable versions of its own
+  dependencies; earlier versions are no longer accepted.
+- Requires `phil/contact` 0.1.1-alpha, which no longer accepts the vulnerable versions of its own dependencies; earlier
+  versions are no longer accepted.
 - Requires `phil/phone-bundle` 0.2, the minor version published on 2026-12-01: 0.1.1-alpha and earlier, whose
   `PhoneNumberTransformer` wrote the number typed in its messages until 0.1.2-alpha, are no longer accepted.
 - Requires `phil/phone` 0.1.2-alpha, which no longer writes the number typed in the messages of its exceptions; earlier

@@ -6,6 +6,15 @@ All notable changes to `phil/transcription` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Security
+
+- Requires `phil/timed-text` 0.1.2-alpha, which no longer accepts the vulnerable versions of its own dependencies;
+  earlier versions are no longer accepted.
+
 ## 0.1.1-alpha - 2026-11-24
 
 ### Changed

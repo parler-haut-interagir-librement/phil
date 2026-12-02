@@ -14,6 +14,11 @@ The next version is 0.1.1-alpha.
 
 - It follows `phil/content-warnings-bundle` 0.2, the minor version published on 2026-12-01, instead of 0.1.
 
+### Security
+
+- Requires `phil/structured-data-bundle` 0.1.2-alpha, which no longer accepts the vulnerable versions of its own
+  dependencies; earlier versions are no longer accepted.
+
 ## 0.1.0-alpha - 2026-11-18
 
 ### Added

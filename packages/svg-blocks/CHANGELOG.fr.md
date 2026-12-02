@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=845ad01c29bb58141674dc0a5f71915a4ad3c5a282c2c86a46373ea4b03f23b2 -->
+<!-- phil-dev source-sha256=ba52c4045845d4447ad1839b7dd49acb15625beb87805c93f8d16bb3f577031e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,8 @@ La prochaine version est la 0.1.1-alpha.
 
 ### Sécurité
 
+- Exige `phil/latex-mathml` 0.1.1-alpha, qui n'accepte plus les versions vulnérables de ses propres dépendances ; les
+  versions antérieures ne sont plus acceptées.
 - `Signer` fait le HMAC d'un dessin sous une clé que HKDF-SHA256 dérive du secret avec l'étiquette
   `Signer::KEY_USAGE` (`phil_svg_blocks.drawing_key`), et non plus sous le secret lui-même, et ses clés commencent par
   `v2.` : un condensé fait pour un autre usage du secret de l'application ne passe jamais pour la clé d'un dessin. Un

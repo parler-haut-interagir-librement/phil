@@ -14,10 +14,12 @@ The next version is 0.1.4-alpha.
 
 ### Security
 
-- Requires `phil/commerce-bundle` 0.5.3-alpha, which bounds the body of a payment webhook it reads before the gateway
-  verifies it; earlier versions are no longer accepted.
-- Requires `phil/safe-http` 0.2.4-alpha, which refuses a redirect from HTTPS to HTTP and keeps the secrets of an address
-  out of its error messages; earlier versions are no longer accepted.
+- Requires `phil/commerce-bundle` 0.5.4-alpha, which bounds the body of a payment webhook it reads before the gateway
+  verifies it, and no longer accepts the vulnerable versions of its own dependencies; earlier versions are no longer
+  accepted.
+- Requires `phil/safe-http` 0.2.5-alpha, which refuses a redirect from HTTPS to HTTP and keeps the secrets of an address
+  out of its error messages, and no longer accepts the vulnerable versions of its own dependencies; earlier versions are
+  no longer accepted.
 - Requires `phil/url` 0.1.2-alpha, which reads a path as a browser opens it, so that `..` and its encodings no longer
   get past an allowed prefix; earlier versions are no longer accepted.
 - `HttpClientTransport` posted a partner's messages with the raw HTTP client, to any address its endpoint named, and a

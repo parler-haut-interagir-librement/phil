@@ -26,7 +26,7 @@
         "ext-filter": "*",
         "ext-mbstring": "*",
         "doctrine/dbal": "^4.6",
-        "phil/access-links": "^0.2@dev",
+        "phil/access-links": "^0.2.1@dev",
         "phil/slug": "^0.1@dev",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",

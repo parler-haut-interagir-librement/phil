@@ -10,12 +10,17 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.3-alpha.
 
-Development only.
-
 ### Changed
 
 - The development requirements accept `phil/media-bundle` 0.3, the minor version of its main branch and no earlier one,
   so that the package installs on its own beside that bundle.
+
+### Security
+
+- Requires `phil/audio` 0.1.1-alpha, which no longer accepts the vulnerable versions of its own dependencies; earlier
+  versions are no longer accepted.
+- Requires `phil/timed-text` 0.1.2-alpha, which no longer accepts the vulnerable versions of its own dependencies;
+  earlier versions are no longer accepted.
 
 ## 0.1.2-alpha - 2026-11-25
 

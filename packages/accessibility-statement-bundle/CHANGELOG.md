@@ -21,6 +21,11 @@ The next version is 0.1.2-alpha.
   overrides one of these keys moves it to its own `phil_accessibility_statement+intl-icu` catalogue, in ICU
   MessageFormat.
 
+### Security
+
+- Requires `phil/accessibility-statement` 0.1.1-alpha, which no longer accepts the vulnerable versions of its own
+  dependencies; earlier versions are no longer accepted.
+
 ## 0.1.1-alpha - 2026-11-25
 
 ### Changed

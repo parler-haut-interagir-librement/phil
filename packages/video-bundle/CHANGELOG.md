@@ -12,6 +12,8 @@ The next version is 0.1.3-alpha.
 
 ### Security
 
+- Requires `phil/timed-text` 0.1.2-alpha, which no longer accepts the vulnerable versions of its own dependencies;
+  earlier versions are no longer accepted.
 - Requires `phil/url` 0.1.2-alpha, which reads a path as a browser opens it, so that `..` and its encodings no longer
   get past an allowed prefix; earlier versions are no longer accepted.
 

@@ -22,8 +22,8 @@
     "homepage": "https://ph-il.ca",
     "require": {
         "php": ">=8.5",
-        "phil/contact": "^0.1@dev",
-        "phil/instant-messenger-bundle": "^0.1@dev",
+        "phil/contact": "^0.1.1@dev",
+        "phil/instant-messenger-bundle": "^0.1.1@dev",
         "phil/phone": "^0.1.2@dev",
         "phil/phone-bundle": "^0.2@dev",
         "phil/url-bundle": "^0.2@dev",

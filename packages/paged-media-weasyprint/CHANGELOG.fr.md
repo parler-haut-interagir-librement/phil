@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5337e6c524069e024cbcb77b48cb6599c663c69e3a03ab6121bc45865820546c -->
+<!-- phil-dev source-sha256=a97de8ce5406bbf2fa58b49b2c79f728ed1744f9e754a159cfc96088373f24e2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,8 +13,9 @@ La prochaine version est la 0.1.1-alpha.
 
 ### Sécurité
 
-- Exige `phil/paged-media-bundle` 0.1.1-alpha, qui écrit une tâche illisible des autres utilisateurs de la machine dès
-  son premier octet ; les versions antérieures ne sont plus acceptées.
+- Exige `phil/paged-media-bundle` 0.1.2-alpha, qui écrit une tâche illisible des autres utilisateurs de la machine dès
+  son premier octet, et n'accepte plus les versions vulnérables de ses propres dépendances ; les versions antérieures ne
+  sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-11-13
 

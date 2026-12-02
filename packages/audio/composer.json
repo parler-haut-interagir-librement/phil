@@ -22,7 +22,7 @@
     "require": {
         "php": ">=8.5",
         "ext-sodium": "*",
-        "phil/timed-text": "^0.1@dev",
+        "phil/timed-text": "^0.1.2@dev",
         "phil/url": "^0.1.2@dev",
         "symfony/process": "^8.2"
     },

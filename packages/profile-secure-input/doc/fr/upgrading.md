@@ -24,7 +24,7 @@ que donne le profil, et retire le profil. Sans `phil/upload-scan-bundle`, par ex
 
 ```sh
 composer remove phil/profile-secure-input
-composer require phil/url-bundle:^0.2 phil/safe-http:^0.2.4 phil/rate-limit-bundle:^0.2 phil/spam-protection-bundle:^0.3.1
+composer require phil/url-bundle:^0.2 phil/safe-http:^0.2.5 phil/rate-limit-bundle:^0.2 phil/spam-protection-bundle:^0.3.2
 ```
 
 Les bundles déjà enregistrés restent dans `config/bundles.php` ; retirez la ligne du membre écarté, et son fichier de

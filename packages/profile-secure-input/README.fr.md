@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2420d1a741a3779585492d7bbafa24872dffe8452727906e6ce740cf0b14e7b7 -->
+<!-- phil-dev source-sha256=86ce4078a533d9f4b4fea5cd331639579e7befa5aa9909bebbe832e81bf40000 -->
 # phil/profile-secure-input
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/profile-secure-input/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/profile-secure-input)
@@ -22,9 +22,9 @@ exige ce membre seul.
 | Membre | Contrainte | Apporte | Pourquoi il est ici |
 |---|---|---|---|
 | `phil/url-bundle` | `^0.2` | `phil/url`, `phil/enums` | Chaque adresse saisie par une personne est lue par l'analyseur WHATWG de PHP, normalisée et typée avant d'être stockée : un champ de formulaire de lien, une contrainte de validation, un type de colonne Doctrine. |
-| `phil/safe-http` | `^0.2.4` | `phil/url` | Quand l'application va chercher une adresse donnée par un utilisateur — un aperçu, un fil, un webhook —, le client refuse les réseaux privés, vérifie chaque redirection et borne le temps et la taille. |
+| `phil/safe-http` | `^0.2.5` | `phil/url` | Quand l'application va chercher une adresse donnée par un utilisateur — un aperçu, un fil, un webhook —, le client refuse les réseaux privés, vérifie chaque redirection et borne le temps et la taille. |
 | `phil/rate-limit-bundle` | `^0.2` | `phil/rate-limit` | Des limites déclarées sur les contrôleurs, les routes et les formulaires répondent 429 avec les en-têtes RateLimit standard, et le conteneur refuse un limiteur qui compte dans un stockage que chaque serveur garde pour lui. |
-| `phil/spam-protection-bundle` | `^0.3.1` | `phil/spam-protection`, `phil/bot-detection-bundle`, `phil/rate-limit` | Le pourriel reste hors des formulaires sans captcha, sans tiers et sans pistage : jetons signés, temps de remplissage, petite preuve de travail, règles de contenu. |
+| `phil/spam-protection-bundle` | `^0.3.2` | `phil/spam-protection`, `phil/bot-detection-bundle`, `phil/rate-limit` | Le pourriel reste hors des formulaires sans captcha, sans tiers et sans pistage : jetons signés, temps de remplissage, petite preuve de travail, règles de contenu. |
 | `phil/upload-scan-bundle` | `^0.1.3` | `phil/upload-scan` | Chaque fichier téléversé passe par un antivirus pendant la validation du formulaire ; un fichier infecté est mis en quarantaine, hors d'atteinte. |
 
 La page des [membres](doc/fr/members.md) donne le rôle de chacun, ce qu'il ajoute à l'application et ce dont il a
@@ -66,7 +66,7 @@ Pour se passer d'un membre — ici `phil/upload-scan-bundle` —, exigez directe
 
 ```sh
 composer remove phil/profile-secure-input
-composer require phil/url-bundle:^0.2 phil/safe-http:^0.2.4 phil/rate-limit-bundle:^0.2 phil/spam-protection-bundle:^0.3.1
+composer require phil/url-bundle:^0.2 phil/safe-http:^0.2.5 phil/rate-limit-bundle:^0.2 phil/spam-protection-bundle:^0.3.2
 ```
 
 ## Prérequis

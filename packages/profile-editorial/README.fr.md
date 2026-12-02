@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2c639e94adbfbae85d45642d6d6807e2a5a8edc3ec48d0bfa7b939ade4bccb55 -->
+<!-- phil-dev source-sha256=bf4a28a9aad4a6302b2ca1c4d491832398e0aafdde83417da6cb412d29fe0628 -->
 # phil/profile-editorial
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/profile-editorial/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/profile-editorial)
@@ -26,7 +26,7 @@ exige ce membre seul.
 | `phil/citations` | `^0.1` | rien de plus | Des références conservées en CSL-JSON, importées depuis BibTeX et RIS, et écrites selon les styles auteur-date, notes ou numérique, en anglais ou en français. |
 | `phil/footnotes-sidenotes` | `^0.1` | `phil/ujo` | Les notes de bas de page et les notes marginales des documents UJO, numérotées et vérifiées, affichées en notes de fin accessibles, en notes latérales ou au bas des pages imprimées. |
 | `phil/content-warnings-bundle` | `^0.2` | `phil/content-warnings` | Des avertissements tirés d'un catalogue de thèmes traduit, sur n'importe quel contenu, repliés ou masqués selon le choix de chaque lecteur. |
-| `phil/structured-data-bundle` | `^0.1` | `phil/structured-data`, `phil/indexing-consent`, `phil/url` | Un graphe schema.org par page, imprimé en JSON-LD de façon sûre, et omis des pages retirées des moteurs de recherche. |
+| `phil/structured-data-bundle` | `^0.1.2` | `phil/structured-data`, `phil/indexing-consent`, `phil/url` | Un graphe schema.org par page, imprimé en JSON-LD de façon sûre, et omis des pages retirées des moteurs de recherche. |
 
 La page des [membres](doc/fr/members.md) donne le rôle de chacun, ce qu'il ajoute à l'application et ce dont il a
 besoin.
@@ -66,7 +66,7 @@ Pour se passer d'un membre — ici `phil/content-warnings-bundle` —, exigez di
 
 ```sh
 composer remove phil/profile-editorial
-composer require phil/markup-bundle:^0.1 phil/citations:^0.1 phil/footnotes-sidenotes:^0.1 phil/structured-data-bundle:^0.1
+composer require phil/markup-bundle:^0.1 phil/citations:^0.1 phil/footnotes-sidenotes:^0.1 phil/structured-data-bundle:^0.1.2
 ```
 
 ## Prérequis

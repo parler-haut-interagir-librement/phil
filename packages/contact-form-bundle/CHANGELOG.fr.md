@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2dbe2e435b17fcfd37a3ee19b4f673fd563398587bf00f19b755020e1333b98d -->
+<!-- phil-dev source-sha256=565c79a0d8aa183371d4b0fe650aae85dc73ef0e88a46a21a8e74c0fce452a3e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,8 +26,9 @@ La prochaine version est la 0.2.0-alpha.
 
 ### Sécurité
 
-- Exige `phil/spam-protection-bundle` 0.3.1-alpha, qui garde le nonce d'un jeton hors de ses clés de verrou et de cache
-  et dérive par HKDF la clé des comptes par client ; les versions antérieures ne sont plus acceptées.
+- Exige `phil/spam-protection-bundle` 0.3.2-alpha, qui garde le nonce d'un jeton hors de ses clés de verrou et de cache
+  et dérive par HKDF la clé des comptes par client, et n'accepte plus les versions vulnérables de ses propres
+  dépendances ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.3-alpha - 2026-11-25
 

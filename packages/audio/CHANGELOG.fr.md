@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d69807a61ae5418803a37dbf960145cf563e4203a36ab0f8b0670f48915620ab -->
+<!-- phil-dev source-sha256=2a65594f04a940e96fb0ccf772876a01160c499274179339894f520cd2785132 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,8 @@ La prochaine version est la 0.1.1-alpha.
 
 ### Sécurité
 
+- Exige `phil/timed-text` 0.1.2-alpha, qui n'accepte plus les versions vulnérables de ses propres dépendances ; les
+  versions antérieures ne sont plus acceptées.
 - Exige `phil/url` 0.1.2-alpha, qui lit un chemin comme l'ouvre un navigateur, pour que `..` et ses encodages ne passent
   plus un préfixe permis ; les versions antérieures ne sont plus acceptées.
 

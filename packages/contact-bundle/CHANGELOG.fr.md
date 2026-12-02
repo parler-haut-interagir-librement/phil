@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b6b6992b8ad82f546570ebeec3a57687c2c15510236a47fc2371dfef75f080cd -->
+<!-- phil-dev source-sha256=0cf1fd8219be4a59fc4fcfc57b9ff66a085acc067f00518ac0e9515119b3570f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,10 @@ La prochaine version est la 0.2.0-alpha.
 
 ### Sécurité
 
+- Exige `phil/instant-messenger-bundle` 0.1.1-alpha, qui n'accepte plus les versions vulnérables de ses propres
+  dépendances ; les versions antérieures ne sont plus acceptées.
+- Exige `phil/contact` 0.1.1-alpha, qui n'accepte plus les versions vulnérables de ses propres dépendances ; les
+  versions antérieures ne sont plus acceptées.
 - Exige `phil/phone-bundle` 0.2, la mineure publiée le 2026-12-01 : la 0.1.1-alpha et les précédentes, dont le
   `PhoneNumberTransformer` écrivait le numéro saisi dans ses messages jusqu'à la 0.1.2-alpha, ne sont plus acceptées.
 - Exige `phil/phone` 0.1.2-alpha, qui n'écrit plus le numéro saisi dans les messages de ses exceptions ; les versions
