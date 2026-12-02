@@ -23,6 +23,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
@@ -58,6 +59,7 @@ final class PhilMoneyBundleTest extends TestCase
         self::assertEquals([new Reference(AcceptedCurrencies::class)], $container->getDefinition(AcceptedCurrencyValidator::class)->getArguments());
         self::assertTrue($container->getDefinition(AcceptedCurrencyValidator::class)->hasTag('validator.constraint_validator'));
         self::assertTrue($container->getDefinition(MoneyRangeValidator::class)->hasTag('validator.constraint_validator'));
+        self::assertEquals([new Reference(PhilMoneyBundle::LOCALE_SWITCHER, ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(MoneyExtension::class)->getArguments());
         self::assertTrue($container->getDefinition(MoneyExtension::class)->hasTag('twig.attribute_extension'));
         self::assertTrue($container->getDefinition(MoneyExtension::class)->hasTag('twig.runtime'));
     }
