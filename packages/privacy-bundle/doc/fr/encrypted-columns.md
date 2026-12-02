@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3ff65abe216d2a2a00a793585d92ce059c3c4cd9738de36da86b83600dc1fda6 -->
+<!-- phil-dev source-sha256=f7d465686624fde5e09940d877946d1402e3b67e7b839cddfeb241f0f7caba82 -->
 # Chiffrer les données personnelles au repos
 
 Le bundle déclare, exporte, efface et anonymise les données personnelles ; il ne les chiffre pas. Les colonnes de
@@ -57,7 +57,8 @@ class Member
 garde le type Doctrine de son mappage, qui convertit d'abord la valeur, et elle est enregistrée dans une colonne
 binaire. La valeur est authentifiée avec la clé et le nom du type : une valeur copiée dans une colonne d'une autre clé
 ne se déchiffre pas. Donnez à chaque sorte de données sa propre clé : des colonnes qui partagent une clé et un type
-lisent les valeurs les unes des autres.
+lisent les valeurs les unes des autres, et les lignes d'une colonne le font toujours, comme le dit
+[la section suivante](#une-valeur-nest-pas-liée-à-sa-ligne).
 
 Avec un magasin de clés de données (`key_management.store`), la clé peut être omise : chaque colonne physique reçoit
 alors sa propre portée de clé de données, dérivée des noms de son schéma, de sa table et de sa colonne.
@@ -72,6 +73,35 @@ key_management:
     clients:
         local: 'sodium://?keys[member.email]=%env(MEMBER_EMAIL_KEY)%&keys[member.contact]=%env(MEMBER_CONTACT_KEY)%'
 ```
+
+## Une valeur n'est pas liée à sa ligne
+
+`#[Encrypted]` authentifie une valeur avec sa clé, ou la portée de sa colonne, et son type, jamais avec la ligne qui la
+contient. Quiconque peut écrire dans la table, sans aucune clé, peut copier la valeur d'une ligne dans une autre ligne
+de la même colonne : la copie se déchiffre, et l'application lit le numéro de téléphone ou les renseignements de santé
+d'une personne comme ceux d'une autre. Le chiffrement au repos garde les valeurs secrètes ; il ne les garde pas en
+place.
+
+Pour les données qui ne doivent pas changer de propriétaire — un secret, un identifiant de connexion, un détail médical
+ou financier qu'on gagne à déplacer —, scellez la valeur dans l'application avec l'identifiant de la ligne comme
+données authentifiées supplémentaires, au lieu de `#[Encrypted]`. Une valeur déplacée dans une autre ligne ne s'ouvre
+alors pas, avant que son contenu soit lu. Le chiffreur d'enveloppe de KeyManagement prend ces données des deux côtés :
+
+```php
+use Symfony\Component\KeyManagement\Envelope;
+
+// The table, the column and the row: a value sealed for one of them opens for no other.
+$aad = json_encode(['member', 'allergies', $member->id()], \JSON_THROW_ON_ERROR);
+
+$sealed = (string) $envelopes->encrypt('member.health', $allergies, $aad);  // stored in a binary column
+$allergies = $envelopes->decrypt(Envelope::fromBytes($sealed), $aad);      // DecryptionFailedException once moved
+```
+
+`$envelopes` est le `Symfony\Component\KeyManagement\EnvelopeEncrypter` du client du KMS. L'identifiant de la ligne
+doit exister avant que la valeur soit scellée — un UUID choisi par l'application, non un auto-incrément que la base de
+données attribue à l'insertion — et ne doit jamais changer. `phil/user-secrets-bundle` scelle ainsi ses secrets, avec le
+propriétaire et le nom de chaque secret comme données authentifiées supplémentaires : voir son
+[chiffrement d'enveloppe](https://github.com/parler-haut-interagir-librement/user-secrets-bundle/blob/main/doc/encryption.md#envelope-encryption-through-keymanagement).
 
 ## Les index aveugles pour la recherche
 

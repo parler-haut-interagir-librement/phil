@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2708f8c4bfab44bcafe5cdfae8693567471ed1eab19b28135fab9885512a93de -->
+<!-- phil-dev source-sha256=1be3dc1f4c3c92ae7ea4f2c0f2ed489c8378317050edf5e3f1a077e792e9a3af -->
 # Choisir un contrôle
 
 Supprimer, conserver pour une durée, anonymiser, chiffrer et pseudonymiser sont des outils différents. Chacun répond à
@@ -27,7 +27,7 @@ propres contrôles, et garde ceux qui suivent pour ses propres tables.
 | Un enregistrement doit rester, mais pas la personne qu'il contient | Un effaceur qui caviarde ou pseudonymise sur place, rapporté comme `Redacted` ou `Pseudonymised` | L'enregistrement reste un renseignement personnel : les autres champs, un pseudonyme et son lien de retour désignent encore la personne. |
 | Un enregistrement doit rester, et rien dedans ne doit désigner la personne | Un effaceur qui le réduit à un squelette, rapporté comme `Anonymised` | Seulement quand quelqu'un a jugé et consigné par écrit que rien de ce qui reste ne distingue la personne, seul ou avec ce que le site ou quiconque peut raisonnablement utiliser. Une valeur rare, un champ de texte libre ou une date de naissance le font souvent. |
 | Une copie de la base pour le développement ou le soutien | `phil:privacy:anonymize` ([anonymisation](anonymization.md)) | Masque les colonnes qu'on lui indique ; une colonne qu'on ne lui indique pas est copiée telle quelle. |
-| Une copie volée de la base | Les colonnes chiffrées, `#[Encrypted]` ([colonnes chiffrées](encrypted-columns.md)) | Protège les colonnes au repos, pas l'application : quiconque exécute l'application, ou atteint ses clés, les lit. |
+| Une copie volée de la base | Les colonnes chiffrées, `#[Encrypted]` ([colonnes chiffrées](encrypted-columns.md)) | Protège les colonnes au repos, pas l'application : quiconque exécute l'application, ou atteint ses clés, les lit. Une valeur copiée dans une autre ligne de sa colonne s'y déchiffre ([non liée à sa ligne](encrypted-columns.md#une-valeur-nest-pas-liée-à-sa-ligne)). |
 | Retrouver une ligne par une valeur chiffrée | Un index aveugle, `#[BlindIndexed]` | Des valeurs égales donnent des index égaux : quiconque lit la table voit quelles lignes partagent une valeur, et un petit domaine, comme un code postal, peut être essayé en entier. |
 | Des journaux qui répètent ce que portent les requêtes | Le caviardage des journaux ([caviardage des journaux](log-redaction.md)) | Caviarde les clés et les motifs qu'on lui donne ; une valeur à l'intérieur d'un message de texte libre passe. |
 | Des événements et des messages qui survivent aux lignes | Des charges utiles de phil/outbox faites d'identifiants, des messages faits d'identifiants | Tient tant que chaque paquet s'y conforme ; une charge utile qui porte une valeur la garde jusqu'à ce que l'outbox purge l'enregistrement. |
