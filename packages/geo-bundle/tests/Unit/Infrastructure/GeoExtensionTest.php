@@ -12,6 +12,8 @@ use Phil\GeoBundle\Infrastructure\Twig\GeoExtension;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Translation\LocaleSwitcher;
 
 #[CoversClass(GeoExtension::class)]
 final class GeoExtensionTest extends TestCase
@@ -110,5 +112,21 @@ final class GeoExtensionTest extends TestCase
 
         self::assertSame('850 m', $extension->formatDistance($distance, 'en_65'));
         self::assertSame(['en_65'], array_keys((array) $formatters->getValue($extension)));
+    }
+
+    /**
+     * A page in `fr`, then a sub-request in `de`: the sub-request sets PHP's default locale and leaves it there, while
+     * the `LocaleSwitcher` is back to the page's locale.
+     */
+    public function testThePageKeepsItsLocaleAfterASubRequestInAnother(): void
+    {
+        $page = new LocaleSwitcher('fr', []);
+        Request::create('/fragment')->setLocale('de');
+        self::assertSame('de', Locale::getDefault());
+
+        $extension = new GeoExtension($page);
+
+        self::assertSame("1\u{202F}234,6 km", $extension->formatDistance(Distance::meters(1_234_567)));
+        self::assertSame('1,234.6 km', $extension->formatDistance(Distance::meters(1_234_567), 'en'));
     }
 }

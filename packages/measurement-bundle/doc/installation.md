@@ -16,4 +16,6 @@ The bundle needs PHP 8.5 or later with the `intl` extension, Symfony 8.2 or late
 Composer installs with it. Without a configuration, it registers the units the library declares and no channel.
 
 The form type and the constraints need `symfony/form` and `symfony/validator`, which the bundle requires. The Twig
-filters are registered when `twig/twig` is installed, and the column type when `doctrine/dbal` is.
+filters are registered when `twig/twig` is installed, and the column type when `doctrine/dbal` is. The filters follow
+the locale of the `LocaleSwitcher` of `symfony/translation` when it is installed, through
+`symfony/translation-contracts`, which the bundle requires.

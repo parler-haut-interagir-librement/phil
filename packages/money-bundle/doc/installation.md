@@ -12,12 +12,14 @@
 | `symfony/intl` | ^8.2 | The currency data: which codes exist, and their names in a choice |
 | `symfony/options-resolver` | ^8.2 | The options of `MoneyType` |
 | `symfony/config`, `symfony/dependency-injection` | ^8.2 | The bundle class is an `AbstractBundle` |
+| `symfony/translation-contracts` | ^3.8 | The current locale of `format_money`, read from the `LocaleSwitcher` |
 
 Optional, each registered only when its package is installed:
 
 | Package | What it adds |
 |---|---|
 | `twig/twig` ^3.21 | The `format_money` filter |
+| `symfony/translation` ^8.2 | The `LocaleSwitcher`, whose locale `format_money` follows |
 | `doctrine/dbal` ^4.5 | The `phil_currency` column type |
 | `doctrine/orm` ^3.7 | The mapping of `Money` as an embeddable |
 

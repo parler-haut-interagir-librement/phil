@@ -29,6 +29,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Bundle\FrameworkBundle\Test\MailerAssertionsTrait;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\EventDispatcher\EventDispatcher;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Mime\Email;
 use Twig\Environment;
@@ -140,6 +141,19 @@ final class ReportingBundleTest extends KernelTestCase
         self::assertStringContainsString('<h3 class="phil-reporting-metric__title">Renewed</h3>', $html);
         self::assertStringNotContainsString('phil-reporting-metric__change', $html);
         self::assertStringContainsString('<table class="phil-reporting-table">', $html);
+    }
+
+    /**
+     * The page in `en`, then a sub-request in `de`: the sub-request leaves PHP's default locale in `de`, the
+     * components keep to the locale of the `LocaleSwitcher`.
+     */
+    public function testThePageKeepsItsLocaleAfterASubRequestInAnother(): void
+    {
+        Request::create('/fragment')->setLocale('de');
+
+        $html = $this->twig()->createTemplate("{{ component('PhilReporting:Metric', {source: 'renewals', period: 'last_month'}) }}")->render();
+
+        self::assertMatchesRegularExpression('/>\s*[56]0%\s*</', $html);
     }
 
     public function testAScheduledReportIsExportedAndMailed(): void

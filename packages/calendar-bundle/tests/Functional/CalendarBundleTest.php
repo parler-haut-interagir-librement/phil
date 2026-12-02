@@ -140,6 +140,19 @@ final class CalendarBundleTest extends KernelTestCase
     }
 
     /**
+     * The page in `fr_CA`, then a sub-request in `de`: the sub-request leaves PHP's default locale in `de`, the
+     * filters keep to the locale of the `LocaleSwitcher`.
+     */
+    public function testThePageKeepsItsLocaleAfterASubRequestInAnother(): void
+    {
+        $twig = $this->service('twig');
+        self::assertInstanceOf(Environment::class, $twig);
+        Request::create('/fragment')->setLocale('de');
+
+        self::assertSame('19 h 00', $twig->createTemplate('{{ 19|calendar_hour }}')->render());
+    }
+
+    /**
      * @param list<string> $tags
      */
     private function draft(string $title, string $start, string $end, ?string $rule = null, array $tags = []): EventDraft

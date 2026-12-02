@@ -42,6 +42,9 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
  */
 final class PhilMoneyBundle extends AbstractBundle
 {
+    /** The `LocaleSwitcher` of Symfony's translator, whose current locale the Twig filters use when given none. */
+    public const string LOCALE_SWITCHER = 'translation.locale_switcher';
+
     /** The parameter that turns the mapping of `Money` on, set only when the ORM is configured. */
     public const string DOCTRINE_MAPPING = 'phil_money.doctrine_mapping';
 
@@ -154,6 +157,7 @@ final class PhilMoneyBundle extends AbstractBundle
 
         if (class_exists(AsTwigFilter::class)) {
             $services->set(MoneyExtension::class)
+                ->args([service(self::LOCALE_SWITCHER)->nullOnInvalid()])
                 ->tag('twig.attribute_extension')
                 ->tag('twig.runtime');
         }

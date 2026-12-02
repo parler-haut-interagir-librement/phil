@@ -9,6 +9,8 @@ use Phil\Address\Address;
 use Phil\AddressBundle\Infrastructure\Twig\AddressExtension;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Translation\LocaleSwitcher;
 
 #[CoversClass(AddressExtension::class)]
 final class AddressExtensionTest extends TestCase
@@ -40,5 +42,31 @@ final class AddressExtensionTest extends TestCase
     {
         self::assertSame(['@type' => 'PostalAddress', 'addressLocality' => 'Montréal', 'addressCountry' => 'CA'], new AddressExtension()->schema(Address::of('CA', ['locality' => 'Montréal'])));
         self::assertNull(new AddressExtension()->schema(null));
+    }
+
+    /**
+     * A page in `ja`, then a sub-request in `de`: the sub-request sets PHP's default locale and leaves it there, while
+     * the `LocaleSwitcher` is back to the page's locale.
+     */
+    public function testThePageKeepsItsLocaleAfterASubRequestInAnother(): void
+    {
+        $default = Locale::getDefault();
+        $page = new LocaleSwitcher('ja', []);
+        $tokyo = Address::of('JP', ['addressLine1' => '千代田1-1', 'locality' => '千代田区', 'administrativeArea' => 'Tokyo', 'postalCode' => '100-0001']);
+
+        try {
+            Request::create('/fragment')->setLocale('de');
+            self::assertSame('de', Locale::getDefault());
+
+            $extension = new AddressExtension($page);
+
+            self::assertSame("〒100-0001\n東京都千代田区\n千代田1-1", $extension->format($tokyo));
+            self::assertSame(['〒100-0001', '東京都千代田区', '千代田1-1'], $extension->lines($tokyo));
+            self::assertStringEndsWith('日本', $extension->label($tokyo, 'CA'));
+            self::assertSame('カナダ', $extension->country('CA'));
+            self::assertSame('Kanada', $extension->country('CA', 'de'));
+        } finally {
+            Locale::setDefault($default);
+        }
     }
 }

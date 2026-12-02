@@ -8,6 +8,7 @@
 | `phil/svg-chart` | `^0.1.1` | The SVG images of the charts, and their PNG images through its rasterizer. |
 | `symfony/config`, `symfony/dependency-injection` | `^8.2` | The bundle and its configuration. |
 | `symfony/service-contracts` | `^3.6` | The locators of the sources, reports, formats and deliveries. |
+| `symfony/translation-contracts` | `^3.8` | The current locale of the `Metric` and `Chart` components, read from the `LocaleSwitcher`. |
 | `psr/clock`, `psr/event-dispatcher` | `^1.0` | The moment the periods are counted from; `ReportExported`. |
 
 Each of these is used when it is installed:
@@ -16,6 +17,7 @@ Each of these is used when it is installed:
 |---|---|
 | `symfony/ux-twig-component` | The components `Dashboard`, `Metric` and `Chart`. |
 | `symfony/ux-live-component` | The component `LiveDashboard`, whose period changes without reloading the page; 3.8.1 or later. |
+| `symfony/translation` | The headings of the training reports in the reader's language; the `LocaleSwitcher`, whose locale the `Metric` and `Chart` components follow. |
 | `symfony/messenger` | `ReportQueue` and the handlers of `RunReport` and `RunScheduledReport`. |
 | `symfony/scheduler` | The `phil_reporting` schedule. |
 | `symfony/mailer`, `symfony/mime` | The `mail` delivery. |

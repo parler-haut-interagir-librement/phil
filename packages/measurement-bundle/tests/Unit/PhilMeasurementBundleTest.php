@@ -24,6 +24,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\Container;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
 
@@ -66,7 +67,7 @@ final class PhilMeasurementBundleTest extends TestCase
         self::assertEquals([new Reference(UnitRegistry::class)], $container->getDefinition(MeasurementRangeValidator::class)->getArguments());
         self::assertTrue($container->getDefinition(MeasurementRangeValidator::class)->hasTag('validator.constraint_validator'));
         self::assertTrue($container->getDefinition(MeasurementUnitValidator::class)->hasTag('validator.constraint_validator'));
-        self::assertEquals([new Reference(UnitFormatter::class), new Reference(ChannelConversions::class), new Reference(UnitPreferences::class)], $container->getDefinition(MeasurementExtension::class)->getArguments());
+        self::assertEquals([new Reference(UnitFormatter::class), new Reference(ChannelConversions::class), new Reference(UnitPreferences::class), new Reference(PhilMeasurementBundle::LOCALE_SWITCHER, ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(MeasurementExtension::class)->getArguments());
         self::assertTrue($container->getDefinition(MeasurementExtension::class)->hasTag('twig.attribute_extension'));
         self::assertTrue($container->getDefinition(MeasurementExtension::class)->hasTag('twig.runtime'));
         self::assertTrue($container->getParameter('phil_measurement.doctrine_type'));

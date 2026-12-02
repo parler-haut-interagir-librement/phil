@@ -48,6 +48,7 @@
     "suggest": {
         "doctrine/dbal": "For the phil_address column type",
         "symfony/routing": "For the format endpoint the Stimulus controller reads",
+        "symfony/translation": "For the address filters in the locale of the request, through its LocaleSwitcher",
         "twig/twig": "For the address filters and the country_name and address_schema functions"
     },
     "minimum-stability": "dev",

@@ -18,9 +18,11 @@ use Symfony\Component\Config\Definition\Configuration;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\Config\Definition\Processor;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Symfony\Component\DependencyInjection\Reference;
 use Twig\Attribute\AsTwigFilter;
 
 /**
@@ -30,6 +32,9 @@ use Twig\Attribute\AsTwigFilter;
  */
 final class PhilGeoBundle extends AbstractBundle
 {
+    /** The `LocaleSwitcher` of Symfony's translator, whose current locale the Twig filters use when given none. */
+    public const string LOCALE_SWITCHER = 'translation.locale_switcher';
+
     /** The parameter that turns the mapping of `Coordinates` on, set only when the ORM is configured. */
     public const string DOCTRINE_MAPPING = 'phil_geo.doctrine_mapping';
 
@@ -238,6 +243,7 @@ final class PhilGeoBundle extends AbstractBundle
 
         if (class_exists(AsTwigFilter::class)) {
             $services->set(GeoExtension::class)
+                ->args([new Reference(self::LOCALE_SWITCHER, ContainerInterface::NULL_ON_INVALID_REFERENCE)])
                 ->tag('twig.attribute_extension')
                 ->tag('twig.runtime');
         }

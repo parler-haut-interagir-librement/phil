@@ -12,6 +12,8 @@ use Phil\Measurement\UnitRegistry;
 use Phil\MeasurementBundle\Infrastructure\Twig\MeasurementExtension;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Translation\LocaleSwitcher;
 
 #[CoversClass(MeasurementExtension::class)]
 final class MeasurementExtensionTest extends TestCase
@@ -89,5 +91,26 @@ final class MeasurementExtensionTest extends TestCase
         self::assertSame('16 [oz_av]', (string) $this->extension->inChannel($this->registry->measurement('16', '[oz_av]'), 'storefront'));
         self::assertSame('1', $this->extension->inChannel($this->registry->measurement('16', '[oz_av]'), 'marketplace')?->toDecimal(2));
         self::assertNull($this->extension->inChannel(null, 'marketplace'));
+    }
+
+    /**
+     * A page in `fr`, then a sub-request in `de`: the sub-request sets PHP's default locale and leaves it there, while
+     * the `LocaleSwitcher` is back to the page's locale.
+     */
+    public function testThePageKeepsItsLocaleAfterASubRequestInAnother(): void
+    {
+        $page = new LocaleSwitcher('fr_FR', []);
+        Request::create('/fragment')->setLocale('de_CH');
+        self::assertSame('de_CH', Locale::getDefault());
+
+        $extension = new MeasurementExtension(UnitFormatter::cldr(), new ChannelConversions($this->registry, []), UnitPreferences::cldr($this->registry), $page);
+        $weight = $this->registry->measurement('12.345', 'kg');
+
+        self::assertSame("12,345\u{a0}kilogrammes", $extension->format($weight, 'long', 3));
+        self::assertSame('12.345 kilograms', $extension->format($weight, 'long', 3, 'en'));
+        self::assertSame(['1 m', '78 cm'], array_map(strval(...), $extension->preferred($this->registry->measurement('178', 'cm'), 'person-height', fractionDigits: 0)));
+
+        $page->setLocale('en_US');
+        self::assertSame(['5 [ft_i]', '10 [in_i]'], array_map(strval(...), $extension->preferred($this->registry->measurement('178', 'cm'), 'person-height', fractionDigits: 0)));
     }
 }

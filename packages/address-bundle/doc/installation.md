@@ -8,9 +8,10 @@
 | `symfony/form`, `symfony/options-resolver`, `symfony/intl` | ^8.2 | The form and its country field |
 | `symfony/validator` | ^8.2 | `ValidAddress` |
 | `symfony/http-foundation` | ^8.2 | The format endpoint |
-| `symfony/translation-contracts` | ^3.6 | Labels and messages translated, when a translator is there |
+| `symfony/translation-contracts` | ^3.8 | Labels and messages translated, when a translator is there; the current locale of the Twig filters, read from the `LocaleSwitcher` |
 | `symfony/dependency-injection`, `symfony/config` | ^8.2 | The bundle class and its configuration |
 | `doctrine/dbal`, `symfony/routing`, `twig/twig` | optional | The column type, the endpoint's route, the filters |
+| `symfony/translation` | optional | The `LocaleSwitcher`, whose locale the filters follow |
 
 ```sh
 composer require phil/address-bundle

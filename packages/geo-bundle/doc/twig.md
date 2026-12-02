@@ -11,6 +11,10 @@
 <li {{ geo_attributes(store.position, 3) }}>{{ store.name }}</li>
 ```
 
+Without a locale, `format_distance` uses the current locale of Symfony's `LocaleSwitcher` — the request's, or the one `runWithLocale()` sets —, and PHP's default locale when the translator is not installed. A sub-request in another
+language leaves PHP's default locale behind it; the switcher is back to the page's locale, so the rest of the page
+keeps its digits.
+
 `format_distance` builds one number formatter per locale and keeps those of 64 locales at most, so that locales taken
 from requests cannot grow the memory of a worker that lives across requests.
 

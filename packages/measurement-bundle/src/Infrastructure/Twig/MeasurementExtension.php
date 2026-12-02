@@ -10,6 +10,7 @@ use Phil\Measurement\Cldr\UnitFormatter;
 use Phil\Measurement\Cldr\UnitPreferences;
 use Phil\Measurement\Cldr\UnitWidth;
 use Phil\Measurement\Measurement;
+use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Twig\Attribute\AsTwigFilter;
 
 /**
@@ -22,15 +23,20 @@ use Twig\Attribute\AsTwigFilter;
  * {{ person.height|preferred_units('person-height')|format_measurement }}   {# 5 ft, 10 in in en_US #}
  * ```
  *
- * No measurement prints nothing. The locale is the request's unless given; the region of `preferred_units` is the
+ * No measurement prints nothing. The locale is the one given, else the current locale of Symfony's `LocaleSwitcher` —
+ * the request's, or the one `runWithLocale()` sets —, else PHP's default one; the region of `preferred_units` is the
  * locale's, or the world (`001`) when the locale names none.
  */
 final readonly class MeasurementExtension
 {
+    /**
+     * @param LocaleAwareInterface|null $current the current locale, Symfony's `LocaleSwitcher`; PHP's default one when null
+     */
     public function __construct(
         private UnitFormatter $formatter,
         private ChannelConversions $conversions,
         private UnitPreferences $preferences,
+        private ?LocaleAwareInterface $current = null,
     ) {
     }
 
@@ -44,7 +50,7 @@ final readonly class MeasurementExtension
             return '';
         }
 
-        $locale ??= Locale::getDefault();
+        $locale ??= $this->locale();
         $width = UnitWidth::from($width);
 
         return $measurement instanceof Measurement
@@ -68,8 +74,13 @@ final readonly class MeasurementExtension
             return [];
         }
 
-        $region ??= Locale::getRegion(Locale::getDefault());
+        $region ??= Locale::getRegion($this->locale());
 
         return $this->preferences->preferred($measurement, $usage, \is_string($region) && 1 === preg_match('/^[A-Z]{2}$/D', $region) ? $region : '001', $fractionDigits);
+    }
+
+    private function locale(): string
+    {
+        return $this->current?->getLocale() ?? Locale::getDefault();
     }
 }
