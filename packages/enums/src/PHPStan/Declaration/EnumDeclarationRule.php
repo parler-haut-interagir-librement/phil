@@ -97,15 +97,13 @@ final class EnumDeclarationRule implements Rule
 
             foreach ($this->transitionArguments($case) as $argument) {
                 foreach ($scope->getType($argument->value)->getEnumCases() as $target) {
-                    if ($target->getClassName() === $enum) {
-                        continue;
+                    if ($target->getClassName() !== $enum) {
+                        $errors[] = RuleErrorBuilder::message(\sprintf('%s::%s moves to %s::%s, a case of another enum.', $enum, $case->name->toString(), $target->getClassName(), $target->getEnumCaseName()))
+                            ->identifier('philEnums.foreignTransition')
+                            ->line($argument->getStartLine())
+                            ->tip('A case moves to a case of its own enum: the state machine throws a LogicException when it reads this transition.')
+                            ->build();
                     }
-
-                    $errors[] = RuleErrorBuilder::message(\sprintf('%s::%s moves to %s::%s, a case of another enum.', $enum, $case->name->toString(), $target->getClassName(), $target->getEnumCaseName()))
-                        ->identifier('philEnums.foreignTransition')
-                        ->line($argument->getStartLine())
-                        ->tip('A case moves to a case of its own enum: the state machine throws a LogicException when it reads this transition.')
-                        ->build();
                 }
             }
         }
@@ -125,7 +123,9 @@ final class EnumDeclarationRule implements Rule
         foreach ($case->attrGroups as $group) {
             foreach ($group->attrs as $attribute) {
                 if (0 === strcasecmp($attribute->name->toString(), TransitionsTo::class)) {
-                    $arguments = [...$arguments, ...$attribute->args];
+                    foreach ($attribute->args as $argument) {
+                        $arguments[] = $argument;
+                    }
                 }
             }
         }
@@ -140,10 +140,10 @@ final class EnumDeclarationRule implements Rule
      */
     private function defaultCases(string $enum, array $cases): array
     {
-        $marked = array_values(array_map(
+        $marked = array_map(
             static fn (ReflectionEnumBackedCase|ReflectionEnumUnitCase $case): string => $case->getName(),
             array_filter($cases, static fn (ReflectionEnumBackedCase|ReflectionEnumUnitCase $case): bool => [] !== $case->getAttributes(DefaultCase::class)),
-        ));
+        );
 
         return \count($marked) > 1
             ? [['defaultCase', \sprintf('Enum %s marks %s with #[DefaultCase]; it may mark one case only.', $enum, implode(', ', $marked))]]
@@ -163,7 +163,7 @@ final class EnumDeclarationRule implements Rule
             $spellings[$case->getName()] = $case->getName();
 
             if ($case instanceof ReflectionEnumBackedCase) {
-                $spellings[(string) $case->getBackingValue()] = $case->getName();
+                $spellings[$case->getBackingValue()] = $case->getName();
             }
         }
 
@@ -244,7 +244,7 @@ final class EnumDeclarationRule implements Rule
     {
         $declared = [];
 
-        foreach ([$enum, ...array_values($enum->getTraits())] as $source) {
+        foreach ([$enum, ...$enum->getTraits()] as $source) {
             foreach ($source->getAttributes(Meta::class) as $attribute) {
                 $meta = $attribute->newInstance();
                 $declared = $meta instanceof Meta ? [...$declared, ...$meta->metaProperties] : $declared;
