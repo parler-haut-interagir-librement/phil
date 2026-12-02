@@ -31,10 +31,11 @@ final class DoctrineUserErasureTest extends TestCase
         $this->version($manager, $listing, 1, 'ada');
         $manager->flush();
         $manager->clear();
+
         $flushes = new FlushCounter($manager);
 
         self::assertSame(2, new DoctrineUserErasure($manager)->erase('ada'), 'The version and the listing.');
-        self::assertSame(2, $flushes->count, 'Two entities walked: the final flush, and the transaction\'s own.');
+        self::assertSame(2, $flushes->count, "Two entities walked: the final flush, and the transaction's own.");
     }
 
     public function testTheBatchIsFlushedWhenItIsFullWhateverTheOrderOfTheWalk(): void
@@ -48,6 +49,7 @@ final class DoctrineUserErasureTest extends TestCase
 
         $manager->flush();
         $manager->clear();
+
         $flushes = new FlushCounter($manager);
 
         self::assertSame(DoctrineUserErasure::BATCH + 1, new DoctrineUserErasure($manager)->erase('ada'));
@@ -64,6 +66,7 @@ final class DoctrineUserErasureTest extends TestCase
 
         $manager->flush();
         $manager->clear();
+
         $flushes = new FlushCounter($manager);
 
         self::assertSame(DoctrineUserErasure::BATCH, new DoctrineUserErasure($manager)->erase('ada'));
@@ -112,6 +115,7 @@ final class DoctrineUserErasureTest extends TestCase
     {
         $listing = new Listing();
         $listing->assign('podcast', $author);
+
         $manager->persist($listing);
 
         return $listing;
@@ -121,6 +125,7 @@ final class DoctrineUserErasureTest extends TestCase
     {
         $version = new ListingDimension($listing, DimensionKey::unlocalized(Stage::Draft, Version::of($number)));
         $version->setEditedBy($editedBy);
+
         $manager->persist($version);
 
         return $version;
