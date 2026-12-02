@@ -26,6 +26,18 @@ return [
                 'path' => 'src/Meta/AbstractMetaProperty.php',
                 'count' => 1,
             ],
+            // The fixtures of the rule test, which carry no @phpstan-ignore since the test would not see an ignored
+            // error: the counts fail the analysis if the rule stops reporting one.
+            [
+                'identifier' => 'philEnums.foreignTransition',
+                'path' => 'tests/Fixture/StrayTransition.php',
+                'count' => 1,
+            ],
+            [
+                'identifier' => 'philEnums.foreignTransition',
+                'path' => 'tests/Fixture/PHPStan/StrayTransitions.php',
+                'count' => 3,
+            ],
         ],
     ],
     'infection' => [

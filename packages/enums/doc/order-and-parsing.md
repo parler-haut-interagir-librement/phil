@@ -134,7 +134,8 @@ OrderStatus::transitions();                                 // [[Pending, Paid],
 | `initialStates()` | The cases no case moves to, where a lifecycle starts. |
 | `transitions()` | Every move, as pairs of cases. |
 
-A transition to a case of another enum throws a `LogicException` when the case is first read. The trait answers
+A transition to a case of another enum throws a `LogicException` when the case is first read; the PHPStan rule
+`philEnums.foreignTransition` reports it at analysis time ([PHPStan](phpstan.md)). The trait answers
 what a template or a validator asks — may this order be cancelled? —; for guards, events, history or an audit trail,
 Symfony Workflow reads the same declaration through `phil/enums-bundle`, whose `#[Transition]` constraint refuses a
 change of state the declaration does not allow.
