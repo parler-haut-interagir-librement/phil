@@ -13,6 +13,7 @@ use Phil\TranslationMemory\LanguageTag;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 use ReflectionProperty;
 
 #[CoversClass(Plurals::class)]
@@ -170,5 +171,20 @@ final class PluralsTest extends TestCase
         self::assertCount(PluralRules::KNOWN_AT_MOST, $known);
         self::assertSame('fr', array_key_last($known));
         self::assertArrayNotHasKey('xab', $known, 'The language asked first is forgotten first.');
+    }
+
+    public function testProbesTheNumbersZeroTo199ThenThePowersOfTenFromThreeToFifteen(): void
+    {
+        $taken = new ReflectionMethod(PluralRules::class, 'taken')->invoke(null, 'fr');
+
+        self::assertIsArray($taken);
+        self::assertCount(200 + 13, $taken);
+        self::assertSame('one', $taken[0], '0 is singular in French.');
+        self::assertSame('one', $taken[1]);
+        self::assertSame('other', $taken[2]);
+        self::assertSame('other', $taken[199]);
+        self::assertSame('other', $taken[200], '10^3.');
+        self::assertSame('many', $taken[203], '10^6.');
+        self::assertSame('many', $taken[212], '10^15.');
     }
 }
