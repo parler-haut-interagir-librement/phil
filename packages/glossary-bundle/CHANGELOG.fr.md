@@ -1,0 +1,47 @@
+<!-- phil-dev source-sha256=af3f7733247ab3fbbbdbcc7af9ec2955875be8089a9a07a0a96ee687ff70c1cf -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/glossary-bundle` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.0-alpha - 2026-12-02
+
+### Ajouté
+
+- `PhilGlossaryBundle` et sa configuration `phil_glossary` : le stockage (Doctrine ou mémoire), le gestionnaire
+  d'entités, le préfixe de table, la source, le glossaire et la locale par défaut, la route de la page du glossaire,
+  les adresses, les limites et les éléments ignorés de la liaison et de la vérification des graphies, et le pool de
+  cache.
+- `GlossaryScope`, `GlossaryEntry`, `TermSlug` et `Spelling` : des glossaires par clé et par locale ; des termes avec
+  un slug donné ou tiré du libellé, une définition, jusqu'à 50 autres graphies et 50 graphies à corriger, un
+  développement, une casse qui compte ou non, et une liaison automatique ou non ; chaque règle vérifiée, sinon
+  `InvalidTerm`.
+- L'entité `Term` dans `phil_glossary_term`, un slug par glossaire et par locale ; `DoctrineTermRepository`,
+  `InMemoryTermRepository` et `TablePrefixListener`.
+- `Terms` : définit, révise — slug compris — et retire des termes, jusqu'à 10 000 par portée ; `ForgetChangedTerms`
+  entend les termes que Doctrine écrit.
+- `Glossary` : les entrées dans l'ordre alphabétique de la locale, l'adresse d'un terme, la liaison, les marques, les
+  propositions de graphie et les conflits ; une portée compilée une fois, gardée dans le pool de cache et pour la
+  requête, remise à zéro par le noyau.
+- `TermMatcher` : des graphies en mots entiers indexées par leur premier mot, la plus longue d'abord, l'ordre de
+  création ne changeant rien ; la casse seulement si le terme la demande ; espaces, espaces insécables, apostrophes,
+  traits d'union et entités du texte HTML.
+- `HtmlText` et `GlossaryLinker` : la première graphie de chaque terme liée à son ancre sur la page du glossaire,
+  jamais dans les titres, les liens, le code, les contrôles de formulaire, `abbr`, `dfn`, les éléments de texte brut ou
+  `data-glossary="off"` ; le texte gardé tel qu'écrit ; des exceptions de l'appelant ; des limites de liens et de
+  longueur ; la lecture arrêtée à une balise cassée.
+- `LinkTarget` : des chemins, des fragments et des adresses `http` ou `https` lues par `phil/url`, rien d'autre.
+- `SpellingCheck` et `SpellingSuggestion` : les graphies à corriger proposées avec leur position, jamais dans les
+  citations, et celles acceptées appliquées depuis la fin, les périmées ou chevauchantes laissées de côté.
+- `GlossaryAudit`, `Conflict`, `ConflictKind` et la commande `phil:glossary:audit`.
+- `DefinedTermSet` : le JSON-LD schema.org d'un glossaire, sûr dans un élément script.
+- Le filtre Twig `glossary_link`, qui échappe un texte non marqué sûr, les fonctions `glossary_term()`,
+  `glossary_entries()`, `glossary_url()`, `glossary_page()` et `glossary_json_ld()`, et le gabarit
+  `@PhilGlossary/glossary.html.twig`.
+- `RouteTermUrls` et `NoTermUrls`.
+- La cible de fuzzing `html-linking` et le banc `GlossaryBundleBench`.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.
