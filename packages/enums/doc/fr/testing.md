@@ -30,10 +30,10 @@ qu'à indiquer leur type à PHPStan.
 
 Les règles PHPStan sont vérifiées par l'analyse elle-même : les jeux de données d'essai `Incomplete`, `Misdeclared`,
 `OrdinalLeak`, `TwoDefaults` et `Level` portent des commentaires `@phpstan-ignore` qui nomment les identifiants qu'ils
-doivent déclencher, et un ignore qui ne correspond à rien fait échouer l'analyse. `philEnums.foreignTransition` est vérifiée par un
-`RuleTestCase` de PHPStan sur les jeux de données `StrayTransition` et `PHPStan\StrayTransitions`, qui ne portent donc
-aucun ignore : une erreur ignorée n'atteint jamais le test. L'analyse attend leurs erreurs par des entrées
-`ignoreErrors` comptées de `phil-dev.php`.
+doivent déclencher, et un ignore qui ne correspond à rien fait échouer l'analyse. `philEnums.foreignTransition` est
+vérifiée par un `RuleTestCase` de PHPStan sur les jeux de données `StrayTransition` et `PHPStan\StrayTransitions`, qui
+ne portent donc aucun ignore : une erreur ignorée n'atteint jamais le test. L'analyse attend leurs erreurs par des
+entrées `ignoreErrors` comptées de `phil-dev.php`.
 
 ## Tester vos enums
 

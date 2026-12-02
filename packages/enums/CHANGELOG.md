@@ -13,8 +13,8 @@ The next version is 0.3.2-alpha.
 ### Added
 
 - The PHPStan rule `philEnums.foreignTransition`, loaded with the declaration rule: a `#[TransitionsTo]` that names a
-  case of another enum, directly, through a constant or through an imported alias of the other enum, is reported at analysis time on
-  the line of its argument, instead of the `LogicException` of the first call to `AsStatefulEnumTrait`.
+  case of another enum, directly, through a constant or through an imported alias of the other enum, is reported at
+  analysis time on the line of its argument, instead of the `LogicException` of the first call to `AsStatefulEnumTrait`.
 
 ### Changed
 
