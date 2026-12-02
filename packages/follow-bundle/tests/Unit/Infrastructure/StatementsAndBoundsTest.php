@@ -106,7 +106,7 @@ final class StatementsAndBoundsTest extends TestCase
         $this->stage->deliveries->markNotified($subject, ['a', 'b'], $now);
         $this->stage->deliveries->claim('a1', ['a', 'b'], $now);
 
-        $this->stage->deliveries->eraseMember('a');
+        $this->stage->deliveries->eraseMember('a', Stage::subject('member', 'a'));
 
         self::assertSame(['b'], $this->stage->connection->fetchFirstColumn('SELECT member FROM phil_follow_unseen'));
         self::assertSame(['b'], $this->stage->connection->fetchFirstColumn('SELECT member FROM phil_follow_deliveries'));
@@ -196,9 +196,9 @@ final class StatementsAndBoundsTest extends TestCase
         $this->stage->activities->record(new Activity('x2', $thread, 'reply.created', null, ['a_b', 'c'], $now));
         $this->stage->log->statements = 0;
 
-        $this->stage->activities->eraseMember('a_b');
+        $this->stage->activities->eraseMember('a_b', Stage::subject('member', 'a_b'));
 
-        self::assertSame(3, $this->stage->log->statements, 'The actor rows, the read, the one update: the row of "axb" is not read.');
+        self::assertSame(4, $this->stage->log->statements, 'The actor rows, the rows of the member subject, the read, the one update: the row of "axb" is not read.');
         self::assertSame(['axb'], $this->stage->activities->find('x1')?->mentions);
         self::assertSame(['c'], $this->stage->activities->find('x2')?->mentions);
     }

@@ -6,6 +6,7 @@ namespace Phil\FollowBundle\Domain\Contract;
 
 use DateTimeImmutable;
 use Phil\FollowBundle\Domain\Model\Activity;
+use Phil\NotificationsBundle\Domain\ValueObject\SubjectReference;
 
 /**
  * The activities waiting to be sent, or sent and kept until their retention ends.
@@ -29,7 +30,8 @@ interface ActivityRepository
     public function purgeBefore(DateTimeImmutable $before, int $limit): int;
 
     /**
-     * Deletes the activities the member did and takes them out of the mentions of the others.
+     * Deletes the activities the member did and the activities on the member's own subject, and takes the member out of
+     * the mentions of the others.
      */
-    public function eraseMember(string $member): void;
+    public function eraseMember(string $member, SubjectReference $memberSubject): void;
 }

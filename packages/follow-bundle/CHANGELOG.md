@@ -4,6 +4,17 @@ All notable changes to `phil/follow-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha.
+
+### Security
+
+- The erasure of `FollowPrivacy` also deletes the activities on the member's own subject and the marks the other
+  members keep of it: their rows held the member's identifier after the erasure. `ActivityRepository::eraseMember()`
+  and `DeliveryRepository::eraseMember()` take the member's subject, as `FollowRepository::eraseMember()` does. A test
+  reads the erasure in the raw rows with `AssertsRawErasure` of `phil/privacy-bundle`.
+
 ## 0.2.0-alpha - 2026-12-01
 
 ### Changed

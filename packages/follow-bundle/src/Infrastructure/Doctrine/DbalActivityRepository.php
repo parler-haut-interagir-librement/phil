@@ -13,6 +13,7 @@ use Phil\FollowBundle\Domain\Contract\ActivityRepository;
 use Phil\FollowBundle\Domain\Exception\InvalidFollow;
 use Phil\FollowBundle\Domain\Identifier;
 use Phil\FollowBundle\Domain\Model\Activity;
+use Phil\NotificationsBundle\Domain\ValueObject\SubjectReference;
 
 /**
  * The activities in their table, through DBAL, the mentions a JSON list. An erased member's mentions are found with
@@ -77,9 +78,10 @@ final readonly class DbalActivityRepository implements ActivityRepository
     }
 
     #[Override]
-    public function eraseMember(string $member): void
+    public function eraseMember(string $member, SubjectReference $memberSubject): void
     {
         $this->connection->delete(self::TABLE, ['actor' => $member]);
+        $this->connection->delete(self::TABLE, ['subject_type' => $memberSubject->type, 'subject_id' => $memberSubject->id]);
         // An identifier holds letters, digits, "_", ".", ":" and "-": quoted, it is written as it is in the JSON list.
         $pattern = '%"'.str_replace(['!', '_', '%'], ['!!', '!_', '!%'], $member).'"%';
         $after = '';

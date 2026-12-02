@@ -121,10 +121,11 @@ final readonly class DbalDeliveryRepository implements DeliveryRepository
     }
 
     #[Override]
-    public function eraseMember(string $member): void
+    public function eraseMember(string $member, SubjectReference $memberSubject): void
     {
         $this->connection->delete(self::CLAIMS, ['member' => $member]);
         $this->connection->delete(self::MARKS, ['member' => $member]);
+        $this->connection->delete(self::MARKS, ['subject_type' => $memberSubject->type, 'subject_id' => $memberSubject->id]);
     }
 
     /**

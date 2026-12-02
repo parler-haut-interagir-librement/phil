@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6d3cce9fa568a1870cb2699214afc034f8a12bab670393571e63af8237441acd -->
+<!-- phil-dev source-sha256=cb4f691e9b6b4fc2a47b723448ca3978b773f1182fcf41f46a3375d7dd022fc5 -->
 # Vie privée
 
 ## Les abonnés cachés
@@ -29,8 +29,9 @@ L'export contient ce qui appartient au membre :
 Qui suit le membre appartient à chaque abonné, et est laissé de côté.
 
 L'effacement supprime les suivis du membre et les suivis de son sujet de type membre, les demandes qu'il a envoyées ou
-qu'il doit trancher, ses relations, les activités qu'il a faites, les revendications et les marques de ses livraisons
-et son choix, et le retire des mentions des autres activités. Chaque dépôt est déclaré `deleted`. Exécuté deux fois,
+qu'il doit trancher, ses relations, les activités qu'il a faites et les activités sur son sujet de type membre, les
+revendications et les marques de ses livraisons, les marques que les autres gardent de son sujet de type membre et son
+choix, et le retire des mentions des autres activités. Chaque dépôt est déclaré `deleted`. Exécuté deux fois,
 l'effacement déclare la même chose.
 
 ## Ce qui voyage

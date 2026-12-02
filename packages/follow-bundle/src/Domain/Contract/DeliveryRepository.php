@@ -61,5 +61,8 @@ interface DeliveryRepository
      */
     public function purgeMarksBefore(DateTimeImmutable $before, int $limit): int;
 
-    public function eraseMember(string $member): void;
+    /**
+     * Deletes the member's claims and marks, and the marks the others keep of the member's own subject.
+     */
+    public function eraseMember(string $member, SubjectReference $memberSubject): void;
 }
