@@ -10,8 +10,8 @@ The next version is 0.1.3-alpha.
 
 ### Security
 
-- Requires `phil/paged-media` 0.1.1-alpha, which puts a timeout on its calls to the vault; earlier versions are no
-  longer accepted.
+- Requires `phil/paged-media` 0.1.2-alpha, which puts a timeout on its calls to the vault, and no longer accepts the
+  vulnerable versions of its own dependencies; earlier versions are no longer accepted.
 
 ## 0.1.2-alpha - 2026-11-25
 

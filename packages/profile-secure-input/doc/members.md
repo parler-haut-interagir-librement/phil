@@ -14,7 +14,7 @@ latest published minor version, from the release whose fixes the profile relies 
 
 ## `phil/safe-http` — the addresses the application fetches
 
-- **Constraint:** `^0.2.4`, which refuses a redirect from HTTPS to HTTP. **Brings:** `phil/url`.
+- **Constraint:** `^0.2.5`, which refuses a redirect from HTTPS to HTTP. **Brings:** `phil/url`.
 - **Role:** an HTTP client over Symfony's that refuses private and reserved networks, checks every redirect again,
   and bounds the time and the size of a response.
 - **Adds:** `SafeHttpClient`, `AddressGuard`, `Limits`; a library, with no bundle.
@@ -34,7 +34,7 @@ latest published minor version, from the release whose fixes the profile relies 
 
 ## `phil/spam-protection-bundle` — the spam in forms
 
-- **Constraint:** `^0.3.1`. **Brings:** `phil/spam-protection`, `phil/bot-detection-bundle`, `phil/rate-limit`.
+- **Constraint:** `^0.3.2`. **Brings:** `phil/spam-protection`, `phil/bot-detection-bundle`, `phil/rate-limit`.
 - **Role:** form submissions checked without a captcha, a third party or tracking: a signed token, the filling time,
   a small proof of work and content rules; the browser detectors of `phil/bot-detection-bundle` give a verdict that
   decides how much friction a visitor meets.

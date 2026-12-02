@@ -23,7 +23,7 @@ alone.
 | `phil/citations` | `^0.1` | nothing more | References kept as CSL-JSON, imported from BibTeX and RIS, and written in author-date, notes or numeric styles, in English or French. |
 | `phil/footnotes-sidenotes` | `^0.1` | `phil/ujo` | Footnotes and margin notes of UJO documents, numbered and checked, shown as accessible endnotes, sidenotes or at the foot of printed pages. |
 | `phil/content-warnings-bundle` | `^0.2` | `phil/content-warnings` | Warnings from a translated catalogue of themes on any content, folded or hidden as each reader chooses. |
-| `phil/structured-data-bundle` | `^0.1` | `phil/structured-data`, `phil/indexing-consent`, `phil/url` | One schema.org graph per page, printed safely as JSON-LD, and left out of pages withdrawn from search engines. |
+| `phil/structured-data-bundle` | `^0.1.2` | `phil/structured-data`, `phil/indexing-consent`, `phil/url` | One schema.org graph per page, printed safely as JSON-LD, and left out of pages withdrawn from search engines. |
 
 The [members](doc/members.md) page gives each one's role, what it adds to the application and what it needs.
 
@@ -61,7 +61,7 @@ To leave out one member — here `phil/content-warnings-bundle` —, require the
 
 ```sh
 composer remove phil/profile-editorial
-composer require phil/markup-bundle:^0.1 phil/citations:^0.1 phil/footnotes-sidenotes:^0.1 phil/structured-data-bundle:^0.1
+composer require phil/markup-bundle:^0.1 phil/citations:^0.1 phil/footnotes-sidenotes:^0.1 phil/structured-data-bundle:^0.1.2
 ```
 
 ## Requirements

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eaffb5871e723c9538847d99a75f2a9edcdfa977724327b02f73bdafec143842 -->
+<!-- phil-dev source-sha256=1c6e66b1ba0884eb67320dbb7a3393ce398cf3b96540311319d8dc481443f336 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,11 @@ La prochaine version est la 0.1.1-alpha.
 ### Modifié
 
 - Il suit `phil/content-warnings-bundle` 0.2, la mineure publiée le 2026-12-01, au lieu de 0.1.
+
+### Sécurité
+
+- Exige `phil/structured-data-bundle` 0.1.2-alpha, qui n'accepte plus les versions vulnérables de ses propres
+  dépendances ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-11-18
 

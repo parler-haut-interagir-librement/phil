@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1f1ba784a44d330cac12ebb9c6863f5d4a3a134a39d0b5f60ff88837f9884dea -->
+<!-- phil-dev source-sha256=ed7d3c33525aa708fb3337c09e87e87396a062af6132dfb1c27ef4f40d9f931d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,13 +11,16 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.1.1-alpha.
 
-Développement seulement.
-
 ### Modifié
 
 - Les prérequis de développement demandent la dernière mineure de chaque dépendance (`twig/twig` 3.31).
 - Les prérequis de développement prennent `twig/twig` 3.31.1 ou plus récent, qui corrige les avis sur son bac à sable
   publiés le 2026-11-24.
+
+### Sécurité
+
+- Exige `phil/instant-messenger` 0.1.1-alpha, qui n'accepte plus les versions vulnérables de ses propres dépendances ;
+  les versions antérieures ne sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-11-11
 

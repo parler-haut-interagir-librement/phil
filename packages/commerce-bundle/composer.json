@@ -22,7 +22,7 @@
         "doctrine/orm": "^3.8",
         "phil/ddd-bundle": "^0.3@dev",
         "phil/money": "^0.1@dev",
-        "phil/paged-media": "^0.1.1@dev",
+        "phil/paged-media": "^0.1.2@dev",
         "phil/tax": "^0.1@dev",
         "psr/clock": "^1.0",
         "psr/log": "^3.0",

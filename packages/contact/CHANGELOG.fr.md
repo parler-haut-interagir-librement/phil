@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f5c3df11da31af98f405868c28859f80149acf16169b5f5cd8a05010a0a52093 -->
+<!-- phil-dev source-sha256=2082199a0dd057e9e75c77b2f09e518fd56d4204116866cbe8bfd39ac6cbfeb4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,8 @@ La prochaine version est la 0.1.1-alpha.
 
 ### Sécurité
 
+- Exige `phil/instant-messenger` 0.1.1-alpha, qui n'accepte plus les versions vulnérables de ses propres dépendances ;
+  les versions antérieures ne sont plus acceptées.
 - Exige `phil/phone` 0.1.2-alpha, qui n'écrit plus le numéro saisi dans les messages de ses exceptions ; les versions
   antérieures ne sont plus acceptées.
 - Exige `phil/url` 0.1.2-alpha, qui lit un chemin comme l'ouvre un navigateur, pour que `..` et ses encodages ne passent

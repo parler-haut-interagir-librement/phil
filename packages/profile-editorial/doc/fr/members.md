@@ -47,7 +47,7 @@ version mineure publiée.
 
 ## `phil/structured-data-bundle` — ce que lisent les moteurs de recherche
 
-- **Contrainte :** `^0.1`. **Apporte :** `phil/structured-data`, `phil/indexing-consent`, `phil/url`.
+- **Contrainte :** `^0.1.2`. **Apporte :** `phil/structured-data`, `phil/indexing-consent`, `phil/url`.
 - **Rôle :** un graphe schema.org par page, alimenté par la configuration, les paquets et les gabarits, fusionné par
   `@id`, vérifié et imprimé de façon sûre en JSON-LD ; une page retirée des moteurs de recherche n'en imprime aucun.
 - **Ajoute :** la configuration `phil_structured_data`, les fonctions Twig `structured_data()`, `structured_data_add()`

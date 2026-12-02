@@ -14,8 +14,11 @@ The next version is 0.1.3-alpha.
 
 ### Security
 
-- Requires `phil/commerce-bundle` 0.5.3-alpha, which bounds the body of a payment webhook it reads before the gateway
-  verifies it; earlier versions are no longer accepted.
+- Requires `phil/commerce-catalog-bundle` 0.1.3-alpha, which no longer accepts the vulnerable versions of its own
+  dependencies; earlier versions are no longer accepted.
+- Requires `phil/commerce-bundle` 0.5.4-alpha, which bounds the body of a payment webhook it reads before the gateway
+  verifies it, and no longer accepts the vulnerable versions of its own dependencies; earlier versions are no longer
+  accepted.
 
 ## 0.1.2-alpha - 2026-11-26
 

@@ -24,8 +24,9 @@ The next version is 0.2.0-alpha.
 
 ### Security
 
-- Requires `phil/spam-protection-bundle` 0.3.1-alpha, which keeps the nonce of a token out of its lock and cache keys
-  and derives the key of the counts per client by HKDF; earlier versions are no longer accepted.
+- Requires `phil/spam-protection-bundle` 0.3.2-alpha, which keeps the nonce of a token out of its lock and cache keys
+  and derives the key of the counts per client by HKDF, and no longer accepts the vulnerable versions of its own
+  dependencies; earlier versions are no longer accepted.
 
 ## 0.1.3-alpha - 2026-11-25
 

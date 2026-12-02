@@ -17,6 +17,8 @@ The next version is 0.1.1-alpha.
 
 ### Security
 
+- Requires `phil/instant-messenger` 0.1.1-alpha, which no longer accepts the vulnerable versions of its own
+  dependencies; earlier versions are no longer accepted.
 - Requires `phil/phone` 0.1.2-alpha, which no longer writes the number typed in the messages of its exceptions; earlier
   versions are no longer accepted.
 - Requires `phil/url` 0.1.2-alpha, which reads a path as a browser opens it, so that `..` and its encodings no longer

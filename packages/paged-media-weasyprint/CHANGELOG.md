@@ -12,8 +12,9 @@ The next version is 0.1.1-alpha.
 
 ### Security
 
-- Requires `phil/paged-media-bundle` 0.1.1-alpha, which writes a job unreadable by the other users of the machine from
-  its first byte; earlier versions are no longer accepted.
+- Requires `phil/paged-media-bundle` 0.1.2-alpha, which writes a job unreadable by the other users of the machine from
+  its first byte, and no longer accepts the vulnerable versions of its own dependencies; earlier versions are no longer
+  accepted.
 
 ## 0.1.0-alpha - 2026-11-13
 

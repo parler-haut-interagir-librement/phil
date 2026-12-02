@@ -10,8 +10,11 @@ The next version is 0.2.2-alpha.
 
 ### Security
 
-- Requires `phil/safe-http` 0.2.4-alpha, which refuses a redirect from HTTPS to HTTP and keeps the secrets of an address
-  out of its error messages; earlier versions are no longer accepted.
+- Requires `phil/lti` 0.2.2-alpha, which no longer accepts the vulnerable versions of its own dependencies; earlier
+  versions are no longer accepted.
+- Requires `phil/safe-http` 0.2.5-alpha, which refuses a redirect from HTTPS to HTTP and keeps the secrets of an address
+  out of its error messages, and no longer accepts the vulnerable versions of its own dependencies; earlier versions are
+  no longer accepted.
 
 ## 0.2.1-alpha - 2026-11-25
 

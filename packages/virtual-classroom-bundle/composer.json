@@ -28,7 +28,7 @@
         "ext-sodium": "*",
         "doctrine/dbal": "^4.6",
         "phil/url": "^0.1.3@dev",
-        "phil/virtual-classroom": "^0.1@dev",
+        "phil/virtual-classroom": "^0.1.2@dev",
         "psr/clock": "^1.0",
         "psr/container": "^2.0",
         "psr/event-dispatcher": "^1.0",

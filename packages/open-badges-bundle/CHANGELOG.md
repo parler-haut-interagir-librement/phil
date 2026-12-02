@@ -15,8 +15,11 @@ The next version is 0.1.6-alpha.
 
 ### Security
 
-- Requires `phil/safe-http` 0.2.4-alpha, which refuses a redirect from HTTPS to HTTP and keeps the secrets of an address
-  out of its error messages; earlier versions are no longer accepted.
+- Requires `phil/open-badges` 0.4.1-alpha, which no longer accepts the vulnerable versions of its own dependencies;
+  earlier versions are no longer accepted.
+- Requires `phil/safe-http` 0.2.5-alpha, which refuses a redirect from HTTPS to HTTP and keeps the secrets of an address
+  out of its error messages, and no longer accepts the vulnerable versions of its own dependencies; earlier versions are
+  no longer accepted.
 - Requires `phil/url` 0.1.2-alpha, which reads a path as a browser opens it, so that `..` and its encodings no longer
   get past an allowed prefix; earlier versions are no longer accepted.
 

@@ -12,6 +12,8 @@ The next version is 0.1.1-alpha.
 
 ### Security
 
+- Requires `phil/latex-mathml` 0.1.1-alpha, which no longer accepts the vulnerable versions of its own dependencies;
+  earlier versions are no longer accepted.
 - `Signer` makes the HMAC of a drawing under a key that HKDF-SHA256 derives from the secret with the label
   `Signer::KEY_USAGE` (`phil_svg_blocks.drawing_key`), no longer under the secret itself, and its keys start with
   `v2.`: a digest made for another use of the application's secret never passes for a drawing's key. A drawing kept

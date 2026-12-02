@@ -25,7 +25,7 @@
         "ext-libxml": "*",
         "ext-mbstring": "*",
         "ext-uri": "*",
-        "phil/safe-http": "^0.2.4@dev",
+        "phil/safe-http": "^0.2.5@dev",
         "phil/url": "^0.1.2@dev",
         "symfony/cache-contracts": "^3.6",
         "symfony/clock": "^8.2",

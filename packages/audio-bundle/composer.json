@@ -22,8 +22,8 @@
     "require": {
         "php": ">=8.5",
         "ext-sodium": "*",
-        "phil/audio": "^0.1@dev",
-        "phil/timed-text": "^0.1@dev",
+        "phil/audio": "^0.1.1@dev",
+        "phil/timed-text": "^0.1.2@dev",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
         "symfony/messenger": "^8.2"
