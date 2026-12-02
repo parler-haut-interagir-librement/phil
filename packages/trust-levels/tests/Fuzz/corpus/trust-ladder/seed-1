@@ -1,0 +1,1 @@
+{"levels":[{"name":"newcomer"},{"name":"basic","requires":{"member_for":"P1D","at_least":{"posts":1}},"keeps":{}},{"name":"leader","manual":true}],"privileges":{"post_links":"basic"}}
