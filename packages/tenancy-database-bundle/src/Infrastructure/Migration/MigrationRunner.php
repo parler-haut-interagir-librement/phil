@@ -27,7 +27,8 @@ use Symfony\Component\Process\Process;
  *   handler of SIGINT and SIGTERM — stops it: the running migrations are sent SIGTERM, given `gracePeriod` seconds,
  *   then killed, and waited for. Each gives an interrupted result and its database is suspended, as it may be
  *   half-migrated; each database not started yet gives a result that says so, and is left as it was. An exception
- *   stops the running migrations the same way before it goes on, and so does a fatal error, at shutdown.
+ *   stops the running migrations the same way before it goes on, and so does a fatal error, at shutdown. Nothing of a
+ *   run outlives it: a worker that runs migrations again and again keeps one shutdown function, not one per run.
  */
 final readonly class MigrationRunner
 {
@@ -93,7 +94,7 @@ final readonly class MigrationRunner
         $results = [];
         $stop ??= new MigrationStop();
         // A fatal error runs neither `finally` nor the destructors of the processes: the shutdown stops them.
-        register_shutdown_function(function () use (&$running): void {
+        $run = RunsInProgress::begin(function () use (&$running): void {
             $this->terminate($running, null);
         });
 
@@ -142,6 +143,7 @@ final readonly class MigrationRunner
                 }
             }
         } finally {
+            RunsInProgress::end($run);
             $this->terminate($running, null);
             $running = [];
         }

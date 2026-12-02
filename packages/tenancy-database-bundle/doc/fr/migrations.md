@@ -53,8 +53,9 @@ Stopped by signal 15; not migrated: tenant_retail, tenant_wholesale.
 
 Relancez-la, ou relancez-la avec `--only` pour les bases qu'elle liste, afin de les migrer. L'exécuteur arrête ses
 migrations de la même façon quand une exception le traverse, et à l'arrêt du processus après une erreur fatale. Un
-SIGKILL envoyé à la commande elle-même ne peut pas être intercepté : ses migrations continuent alors jusqu'à leur fin,
-et leurs bases gardent l'état de leur dernière migration.
+processus qui exécute des migrations à répétition, comme un worker, garde une seule fonction d'arrêt pour toutes, et
+rien d'une exécution une fois celle-ci terminée. Un SIGKILL envoyé à la commande elle-même ne peut pas être intercepté :
+ses migrations continuent alors jusqu'à leur fin, et leurs bases gardent l'état de leur dernière migration.
 
 `MigrationRunner::run()` accepte le `MigrationStop` à demander depuis du code qui l'exécute ailleurs, comme le
 gestionnaire de signaux d'un worker.

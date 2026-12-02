@@ -32,15 +32,21 @@ return [
             ],
             // Wiping the plain text of the credentials from memory leaves nothing a test, or any caller, can read back.
             // The runner sleeps between two looks at its processes: without the sleep, it looks at them in a tight loop
-            // and the results are the same, only sooner by microseconds. Its shutdown function only runs when a fatal
-            // error ends the process: the integration test MigrationStopTest ends a console that way and checks that no
-            // migration outlives it; the unit suite, which Infection replays, cannot.
+            // and the results are the same, only sooner by microseconds. The shutdown function of the runs only runs
+            // when a fatal error ends the process: the integration test MigrationStopTest ends a console that way and
+            // checks that no migration outlives it; the unit suite, which Infection replays, cannot.
             'FunctionCallRemoval' => [
                 'ignoreSourceCodeByRegex' => [
                     '.*sodium_memzero\\(\\$plain\\);.*',
                     '.*usleep\\(self::POLL_MICROSECONDS\\);.*',
-                    '.*register_shutdown_function\\(function \\(\\) use \\(&\\$running\\): void \\{.*',
+                    '.*register_shutdown_function\\(self::stopAll\\(\\.\\.\\.\\)\\);.*',
                 ],
+            ],
+            // The shutdown function registered once per process: registered at each run instead, the later ones find
+            // no run left to stop, and no test can count the shutdown functions of a process; never registered, only a
+            // fatal error tells, which MigrationStopTest, outside the unit suite, ends a console with.
+            'LogicalNot' => [
+                'ignoreSourceCodeByRegex' => ['.*if \\(!self::\\$guarded\\) \\{.*'],
             ],
             // The grace period ends on the clock, read between two looks 10 ms apart: it never lands on the deadline
             // itself, so waiting until it or just past it cannot be told apart.
@@ -66,8 +72,12 @@ return [
             ],
             // The set of tables a table references holds its keys alone: the ordering reads them with `array_diff_key()`
             // and `[] === $targets`, never their values.
+            // See `LogicalNot`.
             'TrueValue' => [
-                'ignoreSourceCodeByRegex' => ['.*\\$referenced\\[\\$target\\] = true;.*'],
+                'ignoreSourceCodeByRegex' => [
+                    '.*\\$referenced\\[\\$target\\] = true;.*',
+                    '.*self::\\$guarded = true;.*',
+                ],
             ],
             // Whether the console and the process components are installed: the development environment has both, so
             // that only one of them missing cannot be told from none.
@@ -93,6 +103,17 @@ return [
                 'identifier' => 'method.internal',
                 'path' => 'src/Infrastructure/Doctrine/PinnedConnection.php',
                 'count' => 1,
+            ],
+            // A fatal error runs neither `finally` nor destructors: without a shutdown function, the migrations of a
+            // console that ends that way go on alone, with no timeout and their databases neither suspended nor
+            // resumed. It is registered once per process, and each run takes its stop back in its `finally`, so that a
+            // worker keeps one shutdown function and nothing of the runs it served. Not reported by every version of
+            // the shared configuration.
+            [
+                'identifier' => 'phil.processState',
+                'path' => 'src/Infrastructure/Migration/RunsInProgress.php',
+                'count' => 1,
+                'reportUnmatched' => false,
             ],
         ],
     ],

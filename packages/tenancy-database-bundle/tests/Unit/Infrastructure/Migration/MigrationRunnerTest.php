@@ -12,17 +12,20 @@ use Phil\TenancyDatabaseBundle\Infrastructure\Migration\MigrationResult;
 use Phil\TenancyDatabaseBundle\Infrastructure\Migration\MigrationRunner;
 use Phil\TenancyDatabaseBundle\Infrastructure\Migration\MigrationStop;
 use Phil\TenancyDatabaseBundle\Infrastructure\Migration\MigrationTarget;
+use Phil\TenancyDatabaseBundle\Infrastructure\Migration\RunsInProgress;
 use Phil\TenancyDatabaseBundle\Tests\Unit\Fixture\MemoryAvailability;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Process\Process;
+use WeakReference;
 
 #[CoversClass(MigrationRunner::class)]
 #[CoversClass(MigrationResult::class)]
 #[CoversClass(MigrationTarget::class)]
 #[CoversClass(MigrationStop::class)]
+#[CoversClass(RunsInProgress::class)]
 final class MigrationRunnerTest extends TestCase
 {
     private string $log;
@@ -350,6 +353,42 @@ final class MigrationRunnerTest extends TestCase
         $this->expectExceptionMessageIsOrContains($message);
 
         new MigrationRunner($command, $this->availability, $concurrency, $timeout, null, $gracePeriod);
+    }
+
+    public function testNothingOfARunOutlivesItWhenRunsFollowOneAnotherInOneProcess(): void
+    {
+        $runner = $this->runner(1);
+        $during = [];
+
+        for ($i = 0; $i < 3; ++$i) {
+            $runner->run([MigrationTarget::shared()], finished: static function () use (&$during): void {
+                $during[] = RunsInProgress::count();
+            });
+
+            self::assertSame(0, RunsInProgress::count(), 'The run is no longer stopped at shutdown once it has ended.');
+        }
+
+        self::assertSame([1, 1, 1], $during, 'A run in progress is stopped at shutdown after a fatal error.');
+
+        $released = WeakReference::create($runner);
+        unset($runner);
+        gc_collect_cycles();
+
+        self::assertNull($released->get(), 'The process keeps nothing of the runner after its runs: a worker that migrates again and again does not pile up runners.');
+    }
+
+    public function testARunThatThrowsIsNoLongerInProgress(): void
+    {
+        try {
+            $this->runner(1)->run([MigrationTarget::shared()], finished: static function (): never {
+                throw new RuntimeException('The console went away.');
+            });
+            self::fail('The exception goes on.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame('The console went away.', $runtimeException->getMessage());
+        }
+
+        self::assertSame(0, RunsInProgress::count());
     }
 
     public function testTheLimitsOfTheConcurrencyAreAccepted(): void
