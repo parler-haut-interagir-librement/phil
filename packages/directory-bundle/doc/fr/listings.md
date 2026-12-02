@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ba109a42f7fd3293adbfe299f102b738aeb37cc8925ee18d0fe943c41aa020df -->
+<!-- phil-dev source-sha256=e74bed7575e6b7adfe01a8809ce4683675d38491e804bd067b2e7da45738a934 -->
 # Fiches
 
 Une fiche est une racine de contenu de `phil/content-bundle`, avec une ligne par version, par étape et par locale. Ses
