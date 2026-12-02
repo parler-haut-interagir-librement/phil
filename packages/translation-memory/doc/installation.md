@@ -7,6 +7,7 @@
 | PHP 8.5 or later | Readonly classes, typed constants, `new` without parentheses |
 | `ext-ctype` | The subtags of a language tag told apart, letters or digits |
 | `ext-dom` and `ext-libxml` | XLIFF, TMX and TBX written and read on PHP's DOM |
+| `ext-intl` | The plural categories of a language, from the plural rules of ICU |
 | `ext-mbstring` | Offsets, lengths and distances counted in code points |
 | `phil/ujo` | The documents cut into segments and put back together |
 | `phil/text-diff` | What changed in the source of a stale segment |

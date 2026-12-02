@@ -26,6 +26,7 @@
         "php": ">=8.5",
         "ext-ctype": "*",
         "ext-dom": "*",
+        "ext-intl": "*",
         "ext-libxml": "*",
         "ext-mbstring": "*",
         "phil/fonts": "^0.1@dev",
