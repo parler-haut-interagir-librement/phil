@@ -4,6 +4,17 @@ All notable changes to `phil/tenancy-database-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.7-alpha.
+
+### Fixed
+
+- `MigrationRunner` no longer registers a shutdown function at each run. A worker that ran migrations again and again
+  kept one per run, with the runner it held, until it stopped; the process now keeps one, registered by the first run,
+  and each run takes back the stop of its migrations when it ends. A fatal error still stops the migrations in
+  progress.
+
 ## 0.1.6-alpha - 2026-12-01
 
 ### Security

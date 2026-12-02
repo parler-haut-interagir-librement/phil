@@ -48,8 +48,10 @@ Stopped by signal 15; not migrated: tenant_retail, tenant_wholesale.
 ```
 
 Run it again, or with `--only` the databases it lists, to migrate them. The runner stops its migrations the same way
-when an exception goes through it, and at shutdown after a fatal error. A SIGKILL sent to the command itself cannot be
-caught: its migrations then run on until they end, and their databases keep the state of their last migration.
+when an exception goes through it, and at shutdown after a fatal error. A process that runs migrations again and again,
+such as a worker, keeps one shutdown function for them all, and nothing of a run once it has ended. A SIGKILL sent to
+the command itself cannot be caught: its migrations then run on until they end, and their databases keep the state of
+their last migration.
 
 `MigrationRunner::run()` takes the `MigrationStop` to request from code that runs it elsewhere, such as a worker's own
 signal handler.
