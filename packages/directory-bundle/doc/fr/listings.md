@@ -145,3 +145,8 @@ $directory->eraseUser('ada@example.com');   // how many listings and versions ch
 nomment leurs rédacteurs — et de celles qu'il modifie, et vide le `editedBy` de chaque version qu'il a écrite, brouillon
 ou publiée, en une seule transaction (`UserErasure`, dont l'adaptateur Doctrine est `DoctrineUserErasure`). Les fiches
 et leurs versions restent, avec ce qu'elles disent.
+
+`DoctrineUserErasure` appelle `flush()` toutes les 500 fiches et versions parcourues (`DoctrineUserErasure::BATCH`) et
+détache celles qu'il a chargées, pour que son unité de travail tienne dans un lot quelle que soit la taille du
+répertoire. Une fiche ou une version que l'appelant a chargée avant `eraseUser()` reste gérée et voit l'effacement ;
+toute entité d'une autre classe aussi, et une modification que l'appelant leur a faite part avec l'effacement.
