@@ -52,9 +52,10 @@ dashes or underscores, each text at most 200 characters.
 | `tsv` | `text/tab-separated-values`, `.tsv` | Tabs, quoted as CSV is. |
 | `json` | `application/json`, `.json` | An array of objects keyed by the headings, one row per line. |
 
-In CSV and TSV, a text cell starting with `=`, `+`, `-`, `@`, a tab or a carriage return is prefixed with an
-apostrophe, so that a value a user typed never runs as a formula when a spreadsheet opens the file. JSON keeps the
-values as they are, booleans and numbers typed.
+In CSV and TSV, a text cell starting with `=`, `+`, `-`, `@`, a tab or a carriage return is prefixed with an apostrophe,
+so that a value a user typed never runs as a formula when a spreadsheet opens the file. JSON keeps the values as they
+are, booleans and numbers typed, and hands its rows to the stream in pieces of 8 KiB: a file, the output or the body of
+a response is written a few times rather than once per row, and the memory stays bounded by one piece and one row.
 
 The file is named after the report and the first and last days of its period: `sales-20261001-20261031.csv`.
 

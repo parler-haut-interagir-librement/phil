@@ -8,6 +8,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.1-alpha.
 
+### Changed
+
+- The `json` format hands its rows to the stream in pieces of 8 KiB instead of one write per row: a report of 100 000
+  rows is written to a file three times as fast, with the same bytes, and the memory stays bounded by one piece and
+  one row. See [Reports](doc/reports.md#the-formats).
+
 ### Fixed
 
 - The `PhilReporting:Metric` and `PhilReporting:Chart` components without a `locale` write their figures in the
