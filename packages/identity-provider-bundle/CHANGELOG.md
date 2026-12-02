@@ -4,6 +4,24 @@ All notable changes to `phil/identity-provider-bundle` will be documented in thi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.4-alpha.
+
+### Added
+
+- Passkeys in the autofill of the sign-in form, through conditional mediation: beside an identifier field whose
+  `autocomplete` holds `webauthn`, as `autocomplete="username webauthn"`, the controller `passkey` of
+  `passkey/_sign_in.html.twig` calls `navigator.credentials.get()` with `mediation: 'conditional'` when
+  `PublicKeyCredential.isConditionalMediationAvailable()` exists and says yes. The button aborts the waiting request
+  and starts it again when its own ceremony fails; `{conditional: false}` keeps the button alone.
+- The Signal API of WebAuthn, through the new controller `passkey-signal` and `passkey/_signals.html.twig`:
+  `/account/passkeys` sends `PublicKeyCredential.signalAllAcceptedCredentials()` with the passkeys that remain and
+  `signalCurrentUserDetails()` with the account's names, and `/account` sends `signalCurrentUserDetails()` after a
+  change of the name or the address when the account has a passkey. Each signal is sent only when the browser has
+  its method. `Passkeys::signals()` gives the relying party, the user handle and the credential identifiers in
+  base64url, and the names, as a `PasskeySignals`; `AccountController` takes `Passkeys` as its last argument.
+
 ## 0.4.3-alpha - 2026-12-01
 
 ### Security

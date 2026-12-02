@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3ca79c66c12b6cec427564128c785bb4e156464f6f03666709cc1faeb2139308 -->
+<!-- phil-dev source-sha256=23b311d2e52f752609dddb44fc20545451025243f6c5994c89ae0005fa701ed7 -->
 # Clés d'accès
 
 Le module `passkeys` permet à un compte d'enregistrer des clés d'accès — des identifiants WebAuthn détectables — et de
@@ -103,9 +103,48 @@ moment où elles ont été ajoutées et utilisées pour la dernière fois. Une c
 retirer une exige une preuve récente, et la dernière façon de se connecter — la dernière clé d'accès d'un compte sans
 mot de passe — ne peut pas être retirée.
 
-## Le contrôleur Stimulus
+## Les contrôleurs Stimulus
 
 Les gabarits `passkey/passkeys.html.twig` et `passkey/_sign_in.html.twig` pilotent le contrôleur `passkey` de
 `@phil/identity-provider-bundle`, qui utilise `PublicKeyCredential.parseCreationOptionsFromJSON()`,
 `parseRequestOptionsFromJSON()` et `toJSON()` ; un navigateur qui ne les a pas affiche un message. Une page de
 l'application inclut `_sign_in.html.twig` à côté de son formulaire de connexion.
+
+## Les clés d'accès dans la saisie automatique
+
+Quand le champ d'identifiant du formulaire de connexion porte `webauthn` dans son `autocomplete`, le navigateur propose
+les clés d'accès du site dans la saisie automatique de ce champ, à côté des adresses enregistrées, par la médiation
+conditionnelle :
+
+```twig
+<input name="_username" type="email" autocomplete="username webauthn">
+{{ include('@PhilIdentityProvider/passkey/_sign_in.html.twig') }}
+```
+
+À sa connexion, le contrôleur `passkey` de `_sign_in.html.twig` interroge
+`PublicKeyCredential.isConditionalMediationAvailable()` ; quand le navigateur l'a et répond oui, il récupère les options
+de connexion et appelle `navigator.credentials.get()` avec `mediation: 'conditional'`. La requête attend, sans
+dialogue, qu'une clé d'accès soit choisie dans la saisie automatique, puis connecte comme le bouton. Un navigateur sans
+médiation conditionnelle ne reçoit aucune requête, et le bouton fonctionne toujours. Le bouton interrompt d'abord la
+requête en attente, puisqu'un navigateur ne tient qu'une requête WebAuthn à la fois, et la relance quand sa propre
+cérémonie échoue. `{{ include('@PhilIdentityProvider/passkey/_sign_in.html.twig', {conditional: false}) }}` garde le
+bouton seul.
+
+Les options de connexion d'un visiteur anonyme ne listent aucune clé : la saisie automatique propose les clés d'accès
+que le navigateur tient pour la partie de confiance, et aucune route ne dit si une adresse a une clé d'accès. Le mot de
+passe et le lien de connexion restent offerts dans le même formulaire.
+
+## Les signaux au gestionnaire de clés d'accès
+
+L'API Signal de WebAuthn dit au gestionnaire de clés d'accès du navigateur — le gestionnaire de mots de passe qui garde
+les clés — ce qui a changé sur le site, pour qu'il ne propose pas une clé que le site n'accepte plus ni un nom périmé.
+`passkey/_signals.html.twig` et le contrôleur `passkey-signal` envoient, à leur connexion :
+
+| Signal | Quand | Quoi |
+|---|---|---|
+| `PublicKeyCredential.signalAllAcceptedCredentials()` | Chaque affichage de `/account/passkeys`, qui suit un retrait | La partie de confiance, l'identifiant d'utilisateur et les identifiants des clés qui restent, tous en base64url. |
+| `PublicKeyCredential.signalCurrentUserDetails()` | Chaque affichage de `/account/passkeys`, et de `/account` après un changement du nom ou de l'adresse, quand le compte a une clé d'accès | La partie de confiance, l'identifiant d'utilisateur, l'adresse comme `name` et le nom affiché, ou l'adresse à défaut, comme à l'enregistrement. |
+
+`Passkeys::signals()` donne ces valeurs dans un `PasskeySignals`. Chaque signal n'est envoyé que si le navigateur a sa
+méthode : un navigateur sans l'API Signal ne reçoit aucun appel, et un signal que le gestionnaire refuse ne change rien
+à la page. Les valeurs sont celles du compte connecté, sur ses propres pages, jamais mises en cache.

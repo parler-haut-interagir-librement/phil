@@ -1,6 +1,6 @@
 {
     "name": "@phil/identity-provider-bundle",
-    "description": "The Stimulus controller of phil/identity-provider-bundle: the registration of a passkey and the sign-in with one",
+    "description": "The Stimulus controllers of phil/identity-provider-bundle: the registration of a passkey, the sign-in with one, in the autofill too, and the signals to the browser's passkey provider",
     "version": "0.1.0",
     "license": "MIT",
     "type": "module",
@@ -9,6 +9,12 @@
         "controllers": {
             "passkey": {
                 "main": "src/passkey_controller.js",
+                "webpackMode": "eager",
+                "fetch": "eager",
+                "enabled": true
+            },
+            "passkey-signal": {
+                "main": "src/passkey_signal_controller.js",
                 "webpackMode": "eager",
                 "fetch": "eager",
                 "enabled": true

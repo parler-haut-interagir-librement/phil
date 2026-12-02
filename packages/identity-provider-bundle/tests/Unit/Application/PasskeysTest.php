@@ -7,6 +7,7 @@ namespace Phil\IdentityProviderBundle\Tests\Unit\Application;
 use Phil\IdentityProviderBundle\Application\Event\IdentityEventType;
 use Phil\IdentityProviderBundle\Application\Exception\Refused;
 use Phil\IdentityProviderBundle\Application\Passkeys;
+use Phil\IdentityProviderBundle\Application\PasskeySignals;
 use Phil\IdentityProviderBundle\Domain\Encoding\Base64Url;
 use Phil\IdentityProviderBundle\Domain\Model\Account\Account;
 use Phil\IdentityProviderBundle\Domain\Model\Passkey\Passkey;
@@ -22,6 +23,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(Passkeys::class)]
+#[CoversClass(PasskeySignals::class)]
 final class PasskeysTest extends TestCase
 {
     private Services $services;
@@ -210,6 +212,42 @@ final class PasskeysTest extends TestCase
         $this->services->accounts->save($account);
         $this->passkeys->remove($account, $two->id());
         self::assertSame([], $this->passkeys->of($account));
+    }
+
+    public function testTheSignalsNameThePasskeysThatRemainAndTheCurrentNames(): void
+    {
+        $account = $this->services->account();
+        $first = new Authenticator();
+        $second = new Authenticator();
+
+        $signals = $this->passkeys->signals($account);
+        self::assertSame('example.com', $signals->rpId);
+        self::assertSame(Base64Url::encode($account->id()), $signals->userId);
+        self::assertSame([], $signals->credentialIds);
+        self::assertSame('ada@example.com', $signals->name);
+        self::assertSame('Ada', $signals->displayName);
+
+        foreach ([$first, $second] as $authenticator) {
+            $options = $this->passkeys->registrationOptions($account);
+            self::assertIsString($options['challenge']);
+            $this->passkeys->register($account, $authenticator->register($options['challenge']), 'Key');
+        }
+
+        $ids = $this->passkeys->signals($account)->credentialIds;
+        sort($ids);
+        $expected = [Base64Url::encode($first->credentialId), Base64Url::encode($second->credentialId)];
+        sort($expected);
+        self::assertSame($expected, $ids);
+        self::assertSame([], $this->passkeys->signals($this->services->account('bob@example.com'))->credentialIds, 'another account names none of them');
+
+        [$removed, $kept] = $this->passkeys->of($account);
+        $this->passkeys->remove($account, $removed->id());
+        self::assertSame([$kept->credentialId()], $this->passkeys->signals($account)->credentialIds);
+
+        $this->services->accounts()->rename($account, '');
+        self::assertSame('ada@example.com', $this->passkeys->signals($account)->displayName, 'without a display name, the address');
+        $this->services->accounts()->rename($account, 'Ada Lovelace');
+        self::assertSame('Ada Lovelace', $this->passkeys->signals($account)->displayName);
     }
 
     private function assertRefused(string $reason, callable $operation): void

@@ -1,0 +1,12 @@
+{#
+ # The signals of the Signal API of WebAuthn, sent by the Stimulus controller `passkey-signal` when the browser has
+ # them: the passkeys the site still accepts for the account, with `credentials`, and the account's current name and
+ # display name. Variables: signals (`Application\PasskeySignals`), credentials (false).
+ #}
+{% set c = 'phil--identity-provider-bundle--passkey-signal' %}
+<div hidden data-controller="{{ c }}"
+     data-{{ c }}-rp-id-value="{{ signals.rpId }}"
+     data-{{ c }}-user-id-value="{{ signals.userId }}"
+     data-{{ c }}-name-value="{{ signals.name }}"
+     data-{{ c }}-display-name-value="{{ signals.displayName }}"
+     {%- if credentials|default(false) %} data-{{ c }}-credential-ids-value="{{ signals.credentialIds|json_encode }}"{% endif %}></div>

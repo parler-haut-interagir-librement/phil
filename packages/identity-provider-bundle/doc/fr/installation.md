@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=245ba4dd82233e96421affef385ff15b0a3f8fe12537e794ace04a8537419b06 -->
+<!-- phil-dev source-sha256=59890f62ce42f4ed0b93f4279bd3ffe173bf0b989e531a955c14a912ae0ec6a9 -->
 # Installation
 
 ```sh
@@ -194,14 +194,19 @@ dans l'option `kit_subdirectory`. Tout gabarit se remplace par un gabarit de l'a
 `templates/bundles/PhilIdentityProviderBundle/`.
 
 Les boutons de clés d'accès sont pilotés par le contrôleur Stimulus `passkey` du paquet
-`@phil/identity-provider-bundle`, que le bundle ajoute aux chemins d'AssetMapper ; StimulusBundle l'active depuis
+`@phil/identity-provider-bundle`, et les signaux au gestionnaire de clés d'accès du navigateur par son contrôleur
+`passkey-signal` ; le bundle ajoute le paquet aux chemins d'AssetMapper, et StimulusBundle active les deux depuis
 `assets/package.json`.
 
 ## La page de connexion
 
-Le formulaire de connexion est celui de l'application. Une page qui offre les clés d'accès inclut le bouton du bundle :
+Le formulaire de connexion est celui de l'application. Une page qui offre les clés d'accès inclut le bouton du bundle,
+et donne à son champ d'identifiant `autocomplete="username webauthn"` pour que le navigateur propose aussi les clés
+d'accès dans sa saisie automatique (voir
+[Les clés d'accès dans la saisie automatique](passkeys.md#les-clés-daccès-dans-la-saisie-automatique)) :
 
 ```twig
+<input name="_username" type="email" autocomplete="username webauthn">
 {{ include('@PhilIdentityProvider/passkey/_sign_in.html.twig') }}
 <a href="{{ path('phil_identity_provider_login_link') }}">Sign in by email</a>
 <a href="{{ path('phil_identity_provider_external_start', {provider: 'google'}) }}">Sign in with Google</a>

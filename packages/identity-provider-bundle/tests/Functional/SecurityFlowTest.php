@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Phil\IdentityProviderBundle\Tests\Functional;
 
+use Phil\IdentityProviderBundle\Application\Accounts;
 use Phil\IdentityProviderBundle\Application\SecondFactors;
 use Phil\IdentityProviderBundle\Application\Sessions;
 use Phil\IdentityProviderBundle\Domain\Contract\AccountSessionRepository;
+use Phil\IdentityProviderBundle\Domain\Encoding\Base64Url;
 use Phil\IdentityProviderBundle\Domain\Model\Session\AccountSession;
 use Phil\IdentityProviderBundle\Domain\Totp\Totp;
+use Phil\IdentityProviderBundle\Infrastructure\Http\AccountController;
 use Phil\IdentityProviderBundle\Infrastructure\Http\PasskeyController;
 use Phil\IdentityProviderBundle\Infrastructure\Http\SessionController;
 use Phil\IdentityProviderBundle\Infrastructure\Http\StepUpController;
@@ -30,6 +33,7 @@ use Symfony\Component\DomCrawler\Crawler;
  * from another device.
  */
 #[CoversClass(TotpController::class)]
+#[CoversClass(AccountController::class)]
 #[CoversClass(StepUpController::class)]
 #[CoversClass(PasskeyController::class)]
 #[CoversClass(SessionController::class)]
@@ -148,7 +152,7 @@ final class SecurityFlowTest extends FunctionalTestCase
         $this->client->request('POST', '/account/passkeys/register', server: ['HTTP_X_CSRF_TOKEN' => $token, 'CONTENT_TYPE' => 'application/json'], content: $authenticator->register($options['challenge']));
         self::assertResponseRedirects('/reauthenticate');
         $this->client->followRedirect();
-        self::assertCount(1, $this->client->getCrawler()->filter('[data-phil--identity-provider-bundle--passkey-login-url-value="/passkey/login"]'));
+        self::assertCount(1, $this->client->getCrawler()->filter('[data-phil--identity-provider-bundle--passkey-login-url-value="/passkey/login"][data-phil--identity-provider-bundle--passkey-conditional-value="true"]'));
 
         $this->client->request('GET', '/logout');
         $this->client->request('POST', '/passkey/options');
@@ -175,6 +179,7 @@ final class SecurityFlowTest extends FunctionalTestCase
         self::assertCount(1, $crawler->filter('li[aria-current="true"]'));
 
         $crawler = $this->client->request('GET', '/account/passkeys');
+        self::assertSame([Base64Url::encode($authenticator->credentialId)], $this->signals($crawler)['credentialIds']);
         $passkeyId = (string) preg_replace('#.*/account/passkeys/([0-9a-f]{64})/rename#', '$1', (string) $crawler->filter('form[action$="/rename"]')->attr('action'));
         $this->client->submit($crawler->filter('form[action$="/rename"]')->form(['name' => 'Phone']));
         self::assertResponseRedirects('/account/passkeys', 303);
@@ -183,9 +188,70 @@ final class SecurityFlowTest extends FunctionalTestCase
 
         $this->client->submit($crawler->filter('form[action$="/remove"]')->form());
         self::assertResponseRedirects('/account/passkeys', 303);
-        $this->client->followRedirect();
+        $crawler = $this->client->followRedirect();
         self::assertSelectorTextContains('main', 'You have no passkey yet.');
         self::assertSame(64, \strlen($passkeyId));
+        self::assertSame(['rpId' => 'localhost', 'userId' => Base64Url::encode($account->id()), 'name' => 'ada@example.com', 'displayName' => 'Ada', 'credentialIds' => []], $this->signals($crawler), 'after a removal, the passkeys that remain: none');
+    }
+
+    public function testTheAccountPageSignalsTheNewNamesAfterAChangeWhenTheAccountHasAPasskey(): void
+    {
+        $account = $this->account();
+        $this->signIn();
+        $crawler = $this->client->request('GET', '/account');
+        $this->client->submit($crawler->selectButton('Save')->form(['name' => 'Ada Lovelace']));
+        $crawler = $this->client->followRedirect();
+        self::assertCount(0, $crawler->filter('[data-controller="phil--identity-provider-bundle--passkey-signal"]'), 'no passkey, no signal');
+
+        $crawler = $this->client->request('GET', '/account/passkeys');
+        $token = (string) $crawler->filter('[data-phil--identity-provider-bundle--passkey-token-value]')->attr('data-phil--identity-provider-bundle--passkey-token-value');
+        $this->client->request('POST', '/account/passkeys/options', server: ['HTTP_X_CSRF_TOKEN' => $token]);
+        $options = json_decode($this->content(), true);
+        self::assertIsArray($options);
+        self::assertIsString($options['challenge']);
+        $this->client->request('POST', '/account/passkeys/register?name=Laptop', server: ['HTTP_X_CSRF_TOKEN' => $token, 'CONTENT_TYPE' => 'application/json'], content: new Authenticator('localhost', 'http://localhost')->register($options['challenge']));
+        self::assertResponseStatusCodeSame(201);
+
+        $crawler = $this->client->request('GET', '/account');
+        self::assertCount(0, $crawler->filter('[data-controller="phil--identity-provider-bundle--passkey-signal"]'), 'nothing changed, no signal');
+
+        $this->client->submit($crawler->selectButton('Save')->form(['name' => 'Countess of Lovelace']));
+        self::assertResponseRedirects('/account?saved=1', 303);
+        $crawler = $this->client->followRedirect();
+        self::assertSame(['rpId' => 'localhost', 'userId' => Base64Url::encode($account->id()), 'name' => 'ada@example.com', 'displayName' => 'Countess of Lovelace'], $this->signals($crawler), 'the names, not the passkeys');
+
+        // The address changes after a proof by the passkey, the strongest method: the page it leads back to signals it.
+        $this->client->submit($crawler->selectButton('Change the address')->form(['email' => 'ada@lovelace.example']));
+        self::assertResponseRedirects('/reauthenticate');
+        $stored = $this->accounts()->findByEmail('ada@example.com');
+        self::assertNotNull($stored);
+        $this->service(Accounts::class)->changeEmail($stored, 'ada@lovelace.example');
+        $crawler = $this->client->request('GET', '/account?sent=1');
+        self::assertSame('ada@lovelace.example', $this->signals($crawler)['name']);
+    }
+
+    /**
+     * @return array<string, mixed> the values of the controller `passkey-signal`, by name
+     */
+    private function signals(Crawler $crawler): array
+    {
+        $prefix = 'data-phil--identity-provider-bundle--passkey-signal-';
+        $element = $crawler->filter('[data-controller="phil--identity-provider-bundle--passkey-signal"]');
+        self::assertCount(1, $element);
+        self::assertSame('', $element->attr('hidden'));
+        $values = [
+            'rpId' => $element->attr($prefix.'rp-id-value'),
+            'userId' => $element->attr($prefix.'user-id-value'),
+            'name' => $element->attr($prefix.'name-value'),
+            'displayName' => $element->attr($prefix.'display-name-value'),
+        ];
+        $ids = $element->attr($prefix.'credential-ids-value');
+
+        if (null !== $ids) {
+            $values['credentialIds'] = json_decode($ids, true, flags: \JSON_THROW_ON_ERROR);
+        }
+
+        return $values;
     }
 
     public function testAnOldSignInIsAskedAgainBeforeASensitiveAction(): void

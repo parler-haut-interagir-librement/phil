@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=41b01821d1a69559c29ab7fab7c91f1dfc534c19e3a1e80122b179d3bc449f90 -->
+<!-- phil-dev source-sha256=61ae2e84525e41de0cfad7da4ff84fddbecd77050220203e9dafcafeebbf9ff0 -->
 # phil/identity-provider-bundle
 
 **Une brique d'identité ouverte pour Symfony : des comptes, un module par façon de se connecter et un fournisseur OpenID Connect.**
@@ -42,7 +42,7 @@ le minimum sur les personnes — aucune adresse de leur connexion, aucun jeton d
 | Identités fédérées par le port `ExternalProvider`, liées sans fusion sur une adresse non vérifiée | Implémenté et testé |
 | Fournisseur OpenID Connect : découverte, JWKS avec rotation, clés de signature de la base de données, de fichiers ou d'un module de sécurité matériel, clés chargées une seule fois, flux du code avec PKCE, rotation de l'actualisation, userinfo, révocation, introspection, déconnexion, déconnexion par canal arrière, sujets opaques et par paire, consentement | Implémenté et testé |
 | Magasins Doctrine sur SQLite, MySQL 8.4 et PostgreSQL 17 ; magasins en mémoire pour les tests | Implémenté et testé |
-| Gabarits dessinés avec les recettes du kit, un contrôleur Stimulus pour les clés d'accès | Implémenté et testé |
+| Gabarits dessinés avec les recettes du kit, des contrôleurs Stimulus pour les clés d'accès, leur saisie automatique et leurs signaux | Implémenté et testé |
 | Piste d'audit par `phil/audit-bundle` quand il est installé ; secrets chiffrés par le composant KeyManagement, en clair seulement quand la configuration le dit | Implémenté et testé |
 | Suite de conformité de l'OpenID Foundation : plans Basic OP, Config OP et RP-Initiated Logout OP, dans Docker | Exécutée et réussie — voir [Conformité OpenID](doc/fr/openid-conformance.md) |
 | Certification par l'OpenID Foundation, revue de sécurité par quelqu'un d'autre | Avant l'utilisation en production — voir [Modèle de menaces](doc/fr/threat-model.md) et [Guide du réviseur](doc/fr/security-review.md) |
@@ -55,7 +55,7 @@ le minimum sur les personnes — aucune adresse de leur connexion, aucun jeton d
 | [Installation](doc/fr/installation.md) | Les prérequis, le bundle, le pare-feu, les routes, les tables et les recettes du kit. |
 | [Configuration](doc/fr/configuration.md) | Chaque option, module par module, avec un exemple. |
 | [Comptes et mots de passe](doc/fr/accounts.md) | Les identifiants, les états, les adresses selon leur usage, l'inscription, les adresses vérifiées, les liens conservés, la page du compte, les mots de passe, leur réinitialisation et le verrou. |
-| [Clés d'accès](doc/fr/passkeys.md) | WebAuthn : les cérémonies, ce qui est vérifié, l'attestation et sa politique, le contrôleur Stimulus. |
+| [Clés d'accès](doc/fr/passkeys.md) | WebAuthn : les cérémonies, ce qui est vérifié, l'attestation et sa politique, les contrôleurs Stimulus, la saisie automatique et les signaux. |
 | [Application d'authentification et codes de récupération](doc/fr/totp.md) | TOTP, codes de récupération et deuxième étape d'une connexion. |
 | [Liens de connexion et numéros de téléphone](doc/fr/links-and-sms.md) | L'authentificateur `login_link` et la vérification par message texte. |
 | [Réauthentification](doc/fr/step-up.md) | `PHIL_STEP_UP` sur le mode sudo de Symfony Security 8.2, et la page de réauthentification. |

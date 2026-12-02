@@ -14,7 +14,8 @@ use Symfony\Component\HttpFoundation\Response;
  * The passkeys of an account: their page, the options and the answer of a registration — JSON, for the Stimulus
  * controller `passkey` —, the options of a sign-in, a new name, and the removal. Adding or removing a passkey needs a
  * recent proof of the account's strongest method; the last way to sign in cannot be removed. The answer of a
- * registration is read to one byte past `Passkeys::MAX_RESPONSE` and no further.
+ * registration is read to one byte past `Passkeys::MAX_RESPONSE` and no further. The page carries the signals of
+ * `Passkeys::signals()`, so that the browser's passkey provider hides a passkey removed and shows the current names.
  */
 final readonly class PasskeyController
 {
@@ -30,7 +31,7 @@ final readonly class PasskeyController
     {
         $account = $this->pages->requireAccount();
 
-        return $this->pages->render('passkey/passkeys', ['passkeys' => $this->passkeys->of($account), 'added' => $request->query->has('added'), 'errors' => []]);
+        return $this->pages->render('passkey/passkeys', ['passkeys' => $this->passkeys->of($account), 'signals' => $this->passkeys->signals($account), 'added' => $request->query->has('added'), 'errors' => []]);
     }
 
     public function registrationOptions(Request $request): JsonResponse
@@ -75,7 +76,7 @@ final readonly class PasskeyController
         try {
             $this->passkeys->rename($account, $id, $request->request->getString('name'));
         } catch (Refused $refused) {
-            return $this->pages->render('passkey/passkeys', ['passkeys' => $this->passkeys->of($account), 'added' => false, 'errors' => $refused->reasons], Response::HTTP_UNPROCESSABLE_ENTITY);
+            return $this->pages->render('passkey/passkeys', ['passkeys' => $this->passkeys->of($account), 'signals' => $this->passkeys->signals($account), 'added' => false, 'errors' => $refused->reasons], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
         return $this->pages->redirect(self::PAGE);
@@ -89,7 +90,7 @@ final readonly class PasskeyController
         try {
             $this->passkeys->remove($account, $id);
         } catch (Refused $refused) {
-            return $this->pages->render('passkey/passkeys', ['passkeys' => $this->passkeys->of($account), 'added' => false, 'errors' => $refused->reasons], Response::HTTP_UNPROCESSABLE_ENTITY);
+            return $this->pages->render('passkey/passkeys', ['passkeys' => $this->passkeys->of($account), 'signals' => $this->passkeys->signals($account), 'added' => false, 'errors' => $refused->reasons], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
         return $this->pages->redirect(self::PAGE);

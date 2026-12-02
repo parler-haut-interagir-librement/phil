@@ -8,6 +8,8 @@ use Phil\IdentityProviderBundle\Application\AccountLinks;
 use Phil\IdentityProviderBundle\Application\Accounts;
 use Phil\IdentityProviderBundle\Application\Exception\Refused;
 use Phil\IdentityProviderBundle\Application\Modules;
+use Phil\IdentityProviderBundle\Application\Passkeys;
+use Phil\IdentityProviderBundle\Application\PasskeySignals;
 use Phil\IdentityProviderBundle\Application\SignedLinks;
 use Phil\IdentityProviderBundle\Domain\Model\Account\Account;
 use Phil\IdentityProviderBundle\Infrastructure\Security\RegistrationRateLimiter;
@@ -25,6 +27,10 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * With `RegistrationRateLimiter`, registration is counted per client and per address typed, a refusal answering
  * `429` with the form, and a verification email goes to an address once in each delay: one asked for again too soon is
  * not sent, and the page answers as if it were.
+ *
+ * With `Passkeys`, the account page shown after a change — `saved` or `sent` — carries the signals of
+ * `Passkeys::signals()` when the account has a passkey, so that the browser's passkey provider shows the new name or
+ * address.
  */
 final readonly class AccountController
 {
@@ -39,6 +45,7 @@ final readonly class AccountController
         private Modules $modules,
         private bool $registration = true,
         private ?RegistrationRateLimiter $limiter = null,
+        private ?Passkeys $passkeys = null,
     ) {
     }
 
@@ -160,12 +167,16 @@ final readonly class AccountController
 
     public function account(Request $request): Response
     {
-        $this->pages->requireAccount();
+        $account = $this->pages->requireAccount();
+        $sent = $request->query->has('sent');
+        $saved = $request->query->has('saved');
+        $signals = ($sent || $saved) ? $this->passkeys?->signals($account) : null;
 
         return $this->pages->render('account/account', [
             'modules' => $this->modules->enabled(),
-            'sent' => $request->query->has('sent'),
-            'saved' => $request->query->has('saved'),
+            'sent' => $sent,
+            'saved' => $saved,
+            'passkey_signals' => $signals instanceof PasskeySignals && [] !== $signals->credentialIds ? $signals : null,
             'errors' => [],
         ]);
     }

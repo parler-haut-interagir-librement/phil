@@ -184,13 +184,17 @@ option `kit_subdirectory`. Any template is replaced by one of the application at
 `templates/bundles/PhilIdentityProviderBundle/`.
 
 The passkey buttons are driven by the Stimulus controller `passkey` of the package `@phil/identity-provider-bundle`,
-which the bundle adds to AssetMapper's paths; StimulusBundle enables it from `assets/package.json`.
+and the signals to the browser's passkey provider by its controller `passkey-signal`; the bundle adds the package to
+AssetMapper's paths, and StimulusBundle enables both from `assets/package.json`.
 
 ## The sign-in page
 
-The sign-in form is the application's. A page offering passkeys includes the bundle's button:
+The sign-in form is the application's. A page offering passkeys includes the bundle's button, and gives its
+identifier field `autocomplete="username webauthn"` so that the browser also offers the passkeys in its autofill (see
+[Passkeys in the autofill](passkeys.md#passkeys-in-the-autofill)):
 
 ```twig
+<input name="_username" type="email" autocomplete="username webauthn">
 {{ include('@PhilIdentityProvider/passkey/_sign_in.html.twig') }}
 <a href="{{ path('phil_identity_provider_login_link') }}">Sign in by email</a>
 <a href="{{ path('phil_identity_provider_external_start', {provider: 'google'}) }}">Sign in with Google</a>

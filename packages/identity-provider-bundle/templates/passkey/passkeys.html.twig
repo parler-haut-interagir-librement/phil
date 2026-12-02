@@ -1,6 +1,7 @@
 {#
  # The passkeys of the account: each with its name, whether it is synced, when it was added and last used, a form to
- # rename it and one to remove it; and the button that adds one, driven by the Stimulus controller `passkey`.
+ # rename it and one to remove it; and the button that adds one, driven by the Stimulus controller `passkey`. The
+ # signals tell the browser's passkey provider which passkeys remain and the account's current names.
  #}
 {% extends layout %}
 {% set d = 'phil_identity_provider' %}
@@ -11,6 +12,7 @@
     <h1>{{ 'title.passkeys'|trans({}, d) }}</h1>
     {{ include('@PhilIdentityProvider/_errors.html.twig') }}
     <p>{{ 'passkey.intro'|trans({}, d) }}</p>
+    {{ include('@PhilIdentityProvider/passkey/_signals.html.twig', {signals: signals, credentials: true}) }}
 
     {% if passkeys is empty %}
         <p>{{ 'passkey.none'|trans({}, d) }}</p>
