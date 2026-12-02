@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=824b278b144f93fecb6cc33239da98d545bd843cd13f93fe29709af54061cffc -->
+<!-- phil-dev source-sha256=10937e9bf6e9c53e80e681344ebeb397a5e27793e746748207d2ce2d67525507 -->
 # Points d'extension
 
 Chaque port se trouve dans `Phil\ReportingBundle\Application\Contract`. Jusqu'à la première version, chacun peut encore
@@ -69,9 +69,11 @@ interface PayrollSource
 
 ## `ReportFormat`
 
-Un format de fichier en plus de CSV, TSV et JSON : sa clé, son type de média et son extension, et la façon dont il
-écrit les titres et les lignes dans un `ReportStream` à mesure qu'ils arrivent. Un format qui a besoin de toutes les
-lignes avant d'écrire — un tableur — tient compte de la borne de `max_rows`.
+Un format de fichier en plus de CSV, TSV et JSON : sa clé, son type de média et son extension, et la façon dont il écrit
+les titres et les lignes dans un `ReportStream` à mesure qu'ils arrivent. Un format qui a besoin de toutes les lignes
+avant d'écrire — un tableur — tient compte de la borne de `max_rows`. Un format qui écrit les lignes à mesure qu'elles
+viennent les rassemble dans une mémoire tampon de quelques kilooctets, comme le fait le format JSON : une écriture par
+ligne coûte un appel système par ligne sur un fichier, la sortie ou le corps d'une réponse.
 
 ```php
 final readonly class MarkdownFormat implements ReportFormat

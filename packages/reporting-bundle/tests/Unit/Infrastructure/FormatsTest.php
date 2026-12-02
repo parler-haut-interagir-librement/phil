@@ -10,6 +10,7 @@ use Phil\ReportingBundle\Infrastructure\Format\CsvFormat;
 use Phil\ReportingBundle\Infrastructure\Format\DelimitedWriter;
 use Phil\ReportingBundle\Infrastructure\Format\JsonFormat;
 use Phil\ReportingBundle\Infrastructure\Format\TsvFormat;
+use Phil\ReportingBundle\Tests\Unit\Fixture\CountingStream;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -71,6 +72,54 @@ final class FormatsTest extends TestCase
         );
         self::assertSame("[]\n", $this->write($format, []));
         self::assertSame("[\n{\"a/b\":\"c/d\"}\n]\n", $this->write($format, [['c/d']], ['a/b']));
+    }
+
+    public function testJsonGathersTheRowsInWritesOfEightKibibytes(): void
+    {
+        $rows = [];
+        $expected = [];
+
+        for ($i = 0; $i < 2_000; ++$i) {
+            $rows[] = ['row '.$i, $i];
+            $expected[] = \sprintf('{"Name":"row %d","Count":%d}', $i, $i);
+        }
+
+        $stream = ReportStream::of(CountingStream::open());
+        new JsonFormat()->write($stream, ['Name', 'Count'], (static fn (): iterable => yield from $rows)());
+        $stream->close();
+        $writes = CountingStream::$writes;
+
+        // The same bytes as one write per row would give.
+        self::assertSame("[\n".implode(",\n", $expected)."\n]\n", implode('', $writes));
+
+        // Every write but the last holds at least 8 KiB and at most 8 KiB and one row: memory stays bounded.
+        self::assertCount(9, $writes);
+        self::assertLessThan(8_192, \strlen($writes[8]));
+
+        foreach (\array_slice($writes, 0, -1) as $write) {
+            self::assertGreaterThanOrEqual(8_192, \strlen($write));
+            self::assertLessThan(8_192 + 32, \strlen($write));
+        }
+    }
+
+    public function testJsonHandsTheBufferOverAsSoonAsItHoldsEightKibibytes(): void
+    {
+        // Every row and the bytes before it take 64 bytes: 128 of them fill the buffer exactly.
+        $value = str_repeat('x', 54);
+        $stream = ReportStream::of(CountingStream::open());
+        new JsonFormat()->write($stream, ['a'], (static fn (): iterable => yield from array_fill(0, 256, [$value]))());
+        $stream->close();
+
+        self::assertSame([8_192, 8_192, 3], array_map(strlen(...), CountingStream::$writes));
+    }
+
+    public function testJsonWritesAShortReportInOneWrite(): void
+    {
+        $stream = ReportStream::of(CountingStream::open());
+        new JsonFormat()->write($stream, ['a'], (static fn (): iterable => yield from [['b'], ['c']])());
+        $stream->close();
+
+        self::assertSame(["[\n{\"a\":\"b\"},\n{\"a\":\"c\"}\n]\n"], CountingStream::$writes);
     }
 
     /**

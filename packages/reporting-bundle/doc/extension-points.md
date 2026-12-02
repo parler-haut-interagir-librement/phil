@@ -67,9 +67,10 @@ interface PayrollSource
 
 ## `ReportFormat`
 
-A file format beside CSV, TSV and JSON: its key, media type and extension, and how it writes the headings and the
-rows to a `ReportStream` as they come. A format that needs every row before it writes — a spreadsheet — keeps the
-bound of `max_rows` in mind.
+A file format beside CSV, TSV and JSON: its key, media type and extension, and how it writes the headings and the rows
+to a `ReportStream` as they come. A format that needs every row before it writes — a spreadsheet — keeps the bound of
+`max_rows` in mind. A format that writes as the rows come gathers them in a buffer of a few kilobytes, as the JSON
+format does: one write per row costs one system call per row on a file, the output or a response body.
 
 ```php
 final readonly class MarkdownFormat implements ReportFormat

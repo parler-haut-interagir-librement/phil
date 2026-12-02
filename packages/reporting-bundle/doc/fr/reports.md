@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1283fcf1ed3c4d9592519498ef0eb035aad38f28c93b957209475660399e2111 -->
+<!-- phil-dev source-sha256=592841ec4bd288da1735351221a715ab84c251a1fa69f9f333812ca3335617af -->
 # Rapports
 
 ## Une définition
@@ -54,9 +54,11 @@ points, tirets ou traits de soulignement, chaque texte comptant au plus 200 cara
 | `tsv` | `text/tab-separated-values`, `.tsv` | Tabulations, avec les guillemets du CSV. |
 | `json` | `application/json`, `.json` | Un tableau d'objets indexés par les titres, une ligne du rapport par ligne du fichier. |
 
-En CSV et en TSV, une cellule de texte qui commence par `=`, `+`, `-`, `@`, une tabulation ou un retour de chariot
-est précédée d'une apostrophe : une valeur qu'un utilisateur a tapée ne s'exécute ainsi jamais comme une formule quand
-un tableur ouvre le fichier. Le JSON garde les valeurs telles quelles, avec les booléens et les nombres typés.
+En CSV et en TSV, une cellule de texte qui commence par `=`, `+`, `-`, `@`, une tabulation ou un retour de chariot est
+précédée d'une apostrophe : une valeur qu'un utilisateur a tapée ne s'exécute ainsi jamais comme une formule quand un
+tableur ouvre le fichier. Le JSON garde les valeurs telles quelles, avec les booléens et les nombres typés, et remet ses
+lignes au flux par morceaux de 8 Kio : un fichier, la sortie ou le corps d'une réponse est écrit quelques fois plutôt
+qu'une fois par ligne, et la mémoire reste bornée par un morceau et une ligne.
 
 Le fichier porte le nom du rapport et les premier et dernier jours de sa période : `sales-20261001-20261031.csv`.
 
