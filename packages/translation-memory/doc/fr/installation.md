@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a6b64993802d6dc540476ca0a17a5c0a6a5619b395b812286692659ec3910433 -->
+<!-- phil-dev source-sha256=9b4c3a2962f89abf4cc6d296e54b292ed8be993741900e98ef9a5aed54874b34 -->
 # Installation
 
 ## Prérequis
@@ -8,6 +8,7 @@
 | PHP 8.5 ou plus récent | Classes en lecture seule, constantes typées, `new` sans parenthèses |
 | `ext-ctype` | Distinguer les sous-étiquettes d'une étiquette de langue, lettres ou chiffres |
 | `ext-dom` et `ext-libxml` | Le XLIFF, le TMX et le TBX écrits et lus sur le DOM de PHP |
+| `ext-intl` | Les catégories de pluriel d'une langue, d'après les règles de pluriel d'ICU |
 | `ext-mbstring` | Les positions, les longueurs et les distances comptées en points de code |
 | `phil/ujo` | Les documents découpés en segments et réassemblés |
 | `phil/text-diff` | Ce qui a changé dans la source d'un segment périmé |

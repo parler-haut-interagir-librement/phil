@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ae0a614d1c6101cbee3d36bc2781494e70e8140e7c621686180dba6e313a85a4 -->
+<!-- phil-dev source-sha256=533476da258e78e9143f442fd430aa16b5934697c89539ed0ba67475246d049f -->
 # Contrôles de qualité
 
 Les contrôles de l'espace de noms `Check` lisent un segment traduit et signalent ce qui semble anormal dans sa cible par
@@ -51,21 +51,32 @@ liste de contrôles, y compris ceux de l'application, dans l'ordre donné.
 
 ### Catégories de pluriel
 
-`Plurals::categories($language)` donne les catégories dont une langue a besoin pour les nombres entiers, d'après les
-règles cardinales du CLDR, par langue primaire :
+`Plurals::categories($language)` donne les catégories dont une langue a besoin pour les nombres entiers, et
+`Plurals::accepted($language)` celles qu'elle accepte. Les deux viennent des règles de pluriel d'ICU, sondées avec des
+nombres entiers, pour l'étiquette complète : `pt` et `pt-PT` peuvent différer.
 
-| Catégories | Langues |
-|---|---|
-| `one`, `other` | af, bg, ca, da, de, el, en, es, et, eu, fi, fr, gl, hu, it, nb, nl, nn, no, pt, sv, tr |
-| `one`, `few`, `other` | bs, cs, hr, lt, sk, sr |
-| `one`, `few`, `many`, `other` | be, pl, ru, uk |
-| `one`, `two`, `other` | he |
-| `one`, `two`, `few`, `many`, `other` | ga |
-| `zero`, `one`, `two`, `few`, `many`, `other` | ar, cy |
-| `other` | toute autre langue |
+- Une catégorie que prend un nombre de 0 à 199 est exigée : toutes les règles sur les deux derniers chiffres s'y
+  montrent.
+- Une catégorie que seule prend une puissance de dix jusqu'à 10^15 est acceptée et jamais exigée, comme `many` pour un
+  million en français, en espagnol, en italien, en portugais et en catalan.
+- `other` est toujours exigée, comme ICU le demande de tout pluriel, même en russe ou en polonais, où aucun nombre
+  entier ne la prend.
 
-Les cas explicites comme `=0` sont bienvenus et jamais exigés. Le texte entre apostrophes est littéral, comme ICU le
-lit, et les arguments s'imbriquent sur seize niveaux au plus.
+| Langue | Exigées | Aussi acceptée |
+|---|---|---|
+| en, de | `one`, `other` | |
+| fr, es, it, pt, ca | `one`, `other` | `many` |
+| cs, lt, ro | `one`, `few`, `other` | |
+| ru, pl, uk | `one`, `few`, `many`, `other` | |
+| he | `one`, `two`, `other` | |
+| sl | `one`, `two`, `few`, `other` | |
+| lv | `zero`, `one`, `other` | |
+| ar, cy | `zero`, `one`, `two`, `few`, `many`, `other` | |
+| zh, ja, une langue qu'ICU ne connaît pas | `other` | |
+
+Les catégories des 64 dernières langues demandées sont gardées. Les cas explicites comme `=0` sont bienvenus et jamais
+exigés. Le texte entre apostrophes est littéral, comme ICU le lit, et les arguments s'imbriquent sur seize niveaux au
+plus.
 
 ## Indicateurs
 
