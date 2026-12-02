@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4d94dde31863a57add533d6f4a55910d244cdccd253b401272ad58c5d2ff3e7e -->
+<!-- phil-dev source-sha256=ee969e5e212e69d99dd1cf292aa494f3b1d5f638fb8ba91dabc82d65cc0eff16 -->
 # Tests
 
 ## Comment le bundle est testé
@@ -125,7 +125,7 @@ final class BillingEraserTest extends TestCase
 
     public function testTheErasureLeavesNothingOfTheCustomer(): void
     {
-        // Des lignes de customer-1, et des lignes de quelqu'un d'autre qui doivent rester.
+        // Rows of customer-1, and rows of someone else that must stay.
         $report = self::assertErasureLeavesNoPersonalValue(
             $this->connection,
             new BillingEraser($this->connection),

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6ad3ea4f12fe73024b277c27be361244250a2cc60a8a56a767d6b0dbbef9a471 -->
+<!-- phil-dev source-sha256=9da3d0fc56eacd442de137841f6f89dd758f3d5891d633cd183ff1640a4824ea -->
 # Référence de l'API
 
 Chaque type sous `Phil\PrivacyBundle\`, par couche. « Implémenté » veut dire implémenté et couvert par des tests

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1d0eafa2e167823eb7758ec744d0f0a4ae6cbcd1a71bd5ed7d01b57543a8698d -->
+<!-- phil-dev source-sha256=c6667c72edb6b95388070577896f8233b80f3c77c4fa1239d85c30dccef1ce50 -->
 # Points d'extension
 
 Toute interface du bundle est un contrat, sous `Phil\PrivacyBundle\Application\Contract`, ou sous

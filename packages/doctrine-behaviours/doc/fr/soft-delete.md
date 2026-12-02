@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8b2d8baf752bd1b3e3fec49682a517fd649b3da0a9fa5e3231a66eea6d8a80ca -->
+<!-- phil-dev source-sha256=9598f63d5a772b3b315a4a1c6e1f9b7eb36791cc80d8a815a7f3df1dcfed5dff -->
 # Suppression douce
 
 | Type | Genre | Rôle |

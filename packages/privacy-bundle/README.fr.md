@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bbf03aa3e7fb07a3904af3dd1e8a1c3d69762a4bcfd615643e7f51664b2641e2 -->
+<!-- phil-dev source-sha256=e5159986e91035c62855835cd80407b35e283455c513181f6db100aa9ceab721 -->
 # phil/privacy-bundle
 
 **Déclarer les champs personnels, caviarder les journaux, respecter les droits des membres et des personnes sans compte,
