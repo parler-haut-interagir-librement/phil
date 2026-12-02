@@ -11,10 +11,14 @@ use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
+use Phil\PrivacyBundle\Domain\Subject\DataSubject;
+use Phil\PrivacyBundle\Infrastructure\Testing\AssertsRawErasure;
+use Phil\PrivacyBundle\Infrastructure\Testing\PersonalColumns;
 use Phil\ReactionsBundle\Domain\Exception\AlreadyReacted;
 use Phil\ReactionsBundle\Domain\Model\Reaction;
 use Phil\ReactionsBundle\Domain\Repository\ReactionRepository;
 use Phil\ReactionsBundle\Infrastructure\Doctrine\DoctrineReactionRepository;
+use Phil\ReactionsBundle\Infrastructure\Privacy\ReactionsPrivacy;
 use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -24,8 +28,11 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(DoctrineReactionRepository::class)]
 #[CoversClass(AlreadyReacted::class)]
 #[CoversClass(Reaction::class)]
+#[CoversClass(ReactionsPrivacy::class)]
 final class DoctrineRepositoryTest extends RepositoryTestCase
 {
+    use AssertsRawErasure;
+
     private ?EntityManager $entityManager = null;
 
     public function testTheMapping(): void
@@ -76,6 +83,27 @@ final class DoctrineRepositoryTest extends RepositoryTestCase
         } catch (AlreadyReacted) {
             self::assertTrue($this->entityManager?->isOpen());
         }
+    }
+
+    /**
+     * Read in the raw rows: no reaction of the member is left, the others stay.
+     */
+    public function testTheErasureLeavesNoReactionOfTheMemberInTheRawRows(): void
+    {
+        $this->assertInstanceOf(EntityManager::class, $this->entityManager);
+        $connection = $this->entityManager->getConnection();
+        $content = ResourceReference::of('article', '1');
+        $this->store->add(Reaction::of('r1', $content, 'ada-member', 'like', new DateTimeImmutable('2026-05-01 10:00:00+00:00')));
+        $this->store->add(Reaction::of('r2', ResourceReference::of('article', '2'), 'ada-member', 'love', new DateTimeImmutable('2026-05-01 10:00:00+00:00')));
+        $this->store->add(Reaction::of('r3', $content, 'linus', 'like', new DateTimeImmutable('2026-05-01 10:00:00+00:00')));
+
+        self::assertErasureLeavesNoPersonalValue(
+            $connection,
+            new ReactionsPrivacy($this->store),
+            DataSubject::fromString('ada-member'),
+            PersonalColumns::named(Reaction::TABLE, Reaction::TABLE, ['member_id'], ['member_id' => 'ada-member']),
+        );
+        self::assertSame(['r3'], $connection->fetchFirstColumn('SELECT id FROM '.Reaction::TABLE));
     }
 
     #[Override]
