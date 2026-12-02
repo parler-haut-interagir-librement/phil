@@ -19,8 +19,13 @@ return [
         'mutators' => [
             // A failure with no exit code that did not time out cannot be built: a process that is not running has
             // one, a signal gives 128 and more, and a timeout is told apart before. The fallback only tells PHPStan so.
+            // And the last wait of the processes, after the grace period: `stop()` signals and waits at least once, then
+            // kills, so that a timeout of 0 or of -1 is a deadline already past and gives the same kill.
             'DecrementInteger' => [
-                'ignoreSourceCodeByRegex' => ['.*\\$result->exitCode \\?\\? -1.*'],
+                'ignoreSourceCodeByRegex' => [
+                    '.*\\$result->exitCode \\?\\? -1.*',
+                    '.*\\$process->stop\\(0\\);.*',
+                ],
             ],
             // See `DecrementInteger`. And a JSON document of credentials is flat, with every value checked to be a
             // scalar: a deeper limit refuses the same values, a line later, with the same message.
