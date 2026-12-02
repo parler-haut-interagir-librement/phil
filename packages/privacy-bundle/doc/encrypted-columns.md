@@ -80,7 +80,7 @@ Encryption at rest keeps the values secret; it does not keep them in place.
 
 For data that must not change owner — a secret, a credential, a medical or financial detail that someone gains by
 moving —, seal the value in the application with the row's identifier as additional authenticated data, instead of
-`#[Encrypted]`. A value moved to another row then fails to open, before its content is read. The envelope encrypter of
+`#[Encrypted]`. A value moved to another row then fails to open, before its content is read. The `EnvelopeEncrypter` of
 KeyManagement takes that data on both sides:
 
 ```php
