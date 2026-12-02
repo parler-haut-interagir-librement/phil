@@ -13,6 +13,9 @@ The next version is 0.1.2-alpha.
 - The erasure report of `ConversationPrivacy` names `phil_conversation`, `Redacted`: the erasure wipes there the hash of
   the pair of each direct conversation of the person, a store the report left out. A test reads the erasure in the raw
   rows with `AssertsRawErasure` of `phil/privacy-bundle`.
+- Each plural of the catalogue `phil_conversation+intl-icu` (`inbox.unread`, `inbox.new`) names the category `one`
+  beside its exact `=1`, as the plural rules of English and French ask for whole numbers and as a translation tool looks
+  for; the text of `=1` stays, and `one` takes the singular.
 
 ## 0.1.1-alpha - 2026-12-01
 

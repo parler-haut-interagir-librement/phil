@@ -7,6 +7,6 @@ declare(strict_types=1);
  * the plural form and `#` prints it in the number format of the locale.
  */
 return [
-    'survey.errors' => '{count, plural, =1 {One answer needs your attention.} other {# answers need your attention.}}',
-    'survey.results.responses' => '{count, plural, =1 {One response.} other {# responses.}}',
+    'survey.errors' => '{count, plural, =1 {One answer needs your attention.} one {# answer needs your attention.} other {# answers need your attention.}}',
+    'survey.results.responses' => '{count, plural, =1 {One response.} one {# response.} other {# responses.}}',
 ];

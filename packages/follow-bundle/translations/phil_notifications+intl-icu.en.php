@@ -7,6 +7,6 @@ declare(strict_types=1);
  * the plural form and `#` prints it in the number format of the locale.
  */
 return [
-    'follow.activity.body' => '{count, plural, =1 {{actor} added something.} other {# new activities.}}',
-    'follow.activity_quiet.body' => '{count, plural, =1 {One more since your last notification.} other {# more since your last notification.}}',
+    'follow.activity.body' => '{count, plural, =1 {{actor} added something.} one {# new activity.} other {# new activities.}}',
+    'follow.activity_quiet.body' => '{count, plural, =1 {One more since your last notification.} one {# more since your last notification.} other {# more since your last notification.}}',
 ];

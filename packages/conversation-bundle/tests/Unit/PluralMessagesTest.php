@@ -64,6 +64,24 @@ final class PluralMessagesTest extends TestCase
         }
     }
 
+    /**
+     * Each plural names the category one, which English and French need for whole numbers: an exact =1 keeps its
+     * own text, and one gives the form the plural rules of the locale and a translation tool look for.
+     */
+    public function testEveryPluralNamesTheOneCategory(): void
+    {
+        foreach (self::KEYS as $domain => $keys) {
+            foreach (['en', 'fr'] as $locale) {
+                /** @var array<string, string> $icu */
+                $icu = require self::CATALOGUES.'/'.$domain.'+intl-icu.'.$locale.'.php';
+
+                foreach ($icu as $key => $message) {
+                    self::assertSame(substr_count($message, ', plural,'), preg_match_all('/(?<![\\w=])one \\{/', $message), $domain.'+intl-icu.'.$locale.': '.$key);
+                }
+            }
+        }
+    }
+
     private function translator(): Translator
     {
         $translator = new Translator('en');

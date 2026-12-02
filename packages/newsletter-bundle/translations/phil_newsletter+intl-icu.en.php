@@ -7,5 +7,5 @@ declare(strict_types=1);
  * the plural form and `#` prints it in the number format of the locale.
  */
 return [
-    'preferences.weeks' => '{count, plural, =1 {one week} other {# weeks}}',
+    'preferences.weeks' => '{count, plural, =1 {one week} one {# week} other {# weeks}}',
 ];
