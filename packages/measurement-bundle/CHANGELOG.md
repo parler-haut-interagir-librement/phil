@@ -4,6 +4,17 @@ All notable changes to `phil/measurement-bundle` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha.
+
+### Fixed
+
+- `format_measurement` without a locale, and `preferred_units` without a region, follow the current locale of
+  Symfony's `LocaleSwitcher`, and PHP's default locale only without one: a sub-request in another language, which
+  leaves PHP's default locale behind, no longer changes the language or the units of the rest of the page.
+  `symfony/translation-contracts` is required.
+
 ## 0.2.0-alpha - 2026-12-01
 
 ### Added

@@ -28,6 +28,9 @@ use Twig\Attribute\AsTwigFilter;
  */
 final class PhilAddressBundle extends AbstractBundle
 {
+    /** The `LocaleSwitcher` of Symfony's translator, whose current locale the Twig filters use when given none. */
+    public const string LOCALE_SWITCHER = 'translation.locale_switcher';
+
     #[Override]
     protected string $extensionAlias = 'phil_address';
 
@@ -81,6 +84,7 @@ final class PhilAddressBundle extends AbstractBundle
 
         if (class_exists(AsTwigFilter::class)) {
             $services->set(AddressExtension::class)
+                ->args([new Reference(self::LOCALE_SWITCHER, ContainerInterface::NULL_ON_INVALID_REFERENCE)])
                 ->tag('twig.attribute_extension')
                 ->tag('twig.runtime');
         }

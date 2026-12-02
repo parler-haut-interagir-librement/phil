@@ -94,6 +94,19 @@ final class AddressBundleTest extends KernelTestCase
         self::assertSame("1\nMontréal QC", $twig->createTemplate('{{ address|address }}')->render(['address' => Address::of('CA', ['addressLine1' => '1', 'locality' => 'Montréal', 'administrativeArea' => 'Québec'])]));
     }
 
+    /**
+     * The page in `fr_CA`, then a sub-request in `de`: the sub-request leaves PHP's default locale in `de`, the
+     * filters keep to the locale of the `LocaleSwitcher`.
+     */
+    public function testThePageKeepsItsLocaleAfterASubRequestInAnother(): void
+    {
+        $twig = self::getContainer()->get('twig');
+        self::assertInstanceOf(Environment::class, $twig);
+        Request::create('/fragment')->setLocale('de');
+
+        self::assertSame('Allemagne', $twig->createTemplate("{{ country_name('DE') }}")->render());
+    }
+
     public function testTheFormatEndpointAnswersInTheRequestsLanguage(): void
     {
         $kernel = self::$kernel;

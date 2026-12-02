@@ -25,12 +25,14 @@ use Phil\CalendarBundle\Domain\ValueObject\Member;
 use Phil\CalendarBundle\Domain\ValueObject\Occurrence;
 use Phil\StructuredData\Contract\NodeCollector;
 use Phil\StructuredData\Node;
+use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Twig\Attribute\AsTwigFilter;
 use Twig\Attribute\AsTwigFunction;
 
 /**
- * The calendar in templates: the occurrences of a period, and when one takes place, written by ICU in the request's
- * language unless one is given — *mardi 10 novembre 2026, 19 h 00 – 21 h 00*. A formatter is built once for each
+ * The calendar in templates: the occurrences of a period, and when one takes place, written by ICU in the language
+ * given, else the current locale of Symfony's `LocaleSwitcher`, else PHP's default one — *mardi 10 novembre 2026,
+ * 19 h 00 – 21 h 00*. A formatter is built once for each
  * language, style, time zone and pattern, then kept: a month of a calendar formats hundreds of moments with a few.
  * In a worker that lives across requests, 64 formatters are kept at most: past them, they are built again, so that
  * languages and time zones taken from requests cannot grow the memory without end.
@@ -46,6 +48,9 @@ final class CalendarExtension
     /** How many formatters are kept. */
     private int $kept = 0;
 
+    /**
+     * @param LocaleAwareInterface|null $current the current locale, Symfony's `LocaleSwitcher`; PHP's default one when null
+     */
     public function __construct(
         private readonly Calendar $calendar,
         private readonly ?NodeCollector $graph = null,
@@ -54,6 +59,7 @@ final class CalendarExtension
         private readonly ?PersonalCalendar $personal = null,
         private readonly KitComponents $kit = new KitComponents(),
         private readonly ?CalendarChoices $choices = null,
+        private readonly ?LocaleAwareInterface $current = null,
     ) {
     }
 
@@ -141,7 +147,7 @@ final class CalendarExtension
     #[AsTwigFilter(name: 'occurrence_when')]
     public function when(Occurrence $occurrence, ?string $locale = null): string
     {
-        $locale ??= Locale::getDefault();
+        $locale ??= $this->locale();
         $zone = $occurrence->start->getTimezone();
         $day = fn (DateTimeInterface $moment): string => $this->format($locale, IntlDateFormatter::FULL, IntlDateFormatter::NONE, $zone, null, $moment);
         $time = fn (DateTimeInterface $moment): string => $this->format($locale, IntlDateFormatter::NONE, IntlDateFormatter::SHORT, $zone, null, $moment);
@@ -161,7 +167,7 @@ final class CalendarExtension
     #[AsTwigFunction(name: 'calendar_days')]
     public function days(DateTimeImmutable $first, DateTimeImmutable $last, ?int $year = null, ?string $locale = null): string
     {
-        return DaySpan::label($first, $last, $locale ?? Locale::getDefault(), $year);
+        return DaySpan::label($first, $last, $locale ?? $this->locale(), $year);
     }
 
     /**
@@ -170,7 +176,7 @@ final class CalendarExtension
     #[AsTwigFilter(name: 'calendar_title')]
     public function title(Period $period, ?string $locale = null): string
     {
-        $locale ??= Locale::getDefault();
+        $locale ??= $this->locale();
 
         return match ($period->view) {
             CalendarView::Week => DaySpan::label($period->from, $period->until->modify('-1 day'), $locale),
@@ -185,7 +191,7 @@ final class CalendarExtension
     #[AsTwigFilter(name: 'calendar_format')]
     public function pattern(DateTimeInterface $moment, string $pattern, ?string $locale = null): string
     {
-        return $this->format($locale ?? Locale::getDefault(), IntlDateFormatter::NONE, IntlDateFormatter::NONE, $moment->getTimezone(), $pattern, $moment);
+        return $this->format($locale ?? $this->locale(), IntlDateFormatter::NONE, IntlDateFormatter::NONE, $moment->getTimezone(), $pattern, $moment);
     }
 
     /**
@@ -194,7 +200,7 @@ final class CalendarExtension
     #[AsTwigFilter(name: 'calendar_time')]
     public function time(DateTimeInterface $moment, ?string $locale = null): string
     {
-        return $this->format($locale ?? Locale::getDefault(), IntlDateFormatter::NONE, IntlDateFormatter::SHORT, $moment->getTimezone(), null, $moment);
+        return $this->format($locale ?? $this->locale(), IntlDateFormatter::NONE, IntlDateFormatter::SHORT, $moment->getTimezone(), null, $moment);
     }
 
     /**
@@ -264,5 +270,13 @@ final class CalendarExtension
         ++$this->kept;
 
         return $this->formatters[$locale][$dateType][$timeType][$zone->getName()][$pattern ?? ''] = new IntlDateFormatter($locale, $dateType, $timeType, $zone, null, $pattern);
+    }
+
+    /**
+     * The current locale of Symfony's `LocaleSwitcher`, else PHP's default one.
+     */
+    private function locale(): string
+    {
+        return $this->current?->getLocale() ?? Locale::getDefault();
     }
 }

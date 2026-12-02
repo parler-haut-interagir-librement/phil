@@ -9,6 +9,7 @@ use Doctrine\ORM\Tools\SchemaTool;
 use Locale;
 use Override;
 use Phil\Geo\Coordinates;
+use Phil\Geo\Distance;
 use Phil\Geo\Geocoding\Geocoder;
 use Phil\GeoBundle\Infrastructure\Form\CoordinatesType;
 use Phil\GeoBundle\PhilGeoBundle;
@@ -20,6 +21,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\HttpFoundation\Request;
 use Twig\Environment;
 
 #[CoversClass(PhilGeoBundle::class)]
@@ -81,6 +83,19 @@ final class GeoBundleTest extends KernelTestCase
         $html = $twig->createTemplate('<li {{ geo_attributes(store, 2) }}>{{ geo_distance(here, store)|format_distance }}</li>')->render(['store' => Coordinates::of(45.5225, -73.5841), 'here' => Coordinates::of(45.5017, -73.5673)]);
 
         self::assertSame('<li data-phil--geo-bundle--distance-sort-target="item" data-latitude="45.52" data-longitude="-73.58">2,7 km</li>', $html);
+    }
+
+    /**
+     * The page in `fr_CA`, then a sub-request in `de`: the sub-request leaves PHP's default locale in `de`, the
+     * filters keep to the locale of the `LocaleSwitcher`.
+     */
+    public function testThePageKeepsItsLocaleAfterASubRequestInAnother(): void
+    {
+        $twig = $this->service('twig');
+        self::assertInstanceOf(Environment::class, $twig);
+        Request::create('/fragment')->setLocale('de');
+
+        self::assertSame("1\u{A0}234,6 km", $twig->createTemplate('{{ distance|format_distance }}')->render(['distance' => Distance::meters(1_234_567)]));
     }
 
     private function service(string $id): object

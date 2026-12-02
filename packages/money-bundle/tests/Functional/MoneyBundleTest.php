@@ -24,6 +24,7 @@ use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormErrorIterator;
 use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Validator\ConstraintViolationInterface;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Twig\Environment;
@@ -109,6 +110,19 @@ final class MoneyBundleTest extends KernelTestCase
 
         self::assertSame("1\u{A0}234,50\u{A0}\$", $twig->createTemplate('{{ price|format_money }}')->render(['price' => Money::of(123_450, Currency::of('CAD'))]));
         self::assertSame('CA$1,234.50', $twig->createTemplate("{{ price|format_money('en') }}")->render(['price' => Money::of(123_450, Currency::of('CAD'))]));
+    }
+
+    /**
+     * The page in `fr_CA`, then a sub-request in `de`: the sub-request leaves PHP's default locale in `de`, the
+     * filters keep to the locale of the `LocaleSwitcher`.
+     */
+    public function testThePageKeepsItsLocaleAfterASubRequestInAnother(): void
+    {
+        $twig = self::getContainer()->get('twig');
+        self::assertInstanceOf(Environment::class, $twig);
+        Request::create('/fragment')->setLocale('de');
+
+        self::assertSame("1\u{A0}234,50\u{A0}\$", $twig->createTemplate('{{ price|format_money }}')->render(['price' => Money::of(123_450, Currency::of('CAD'))]));
     }
 
     public function testAPriceIsStoredInTwoColumnsAndReadBack(): void

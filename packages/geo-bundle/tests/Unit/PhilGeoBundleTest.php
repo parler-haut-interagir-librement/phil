@@ -15,9 +15,11 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
+use Symfony\Component\DependencyInjection\Reference;
 
 #[CoversClass(PhilGeoBundle::class)]
 final class PhilGeoBundleTest extends TestCase
@@ -33,6 +35,7 @@ final class PhilGeoBundleTest extends TestCase
 
         self::assertSame(['service_container', CoordinatesType::class, GeoExtension::class], array_keys($container->getDefinitions()));
         self::assertTrue($container->getDefinition(CoordinatesType::class)->hasTag('form.type'));
+        self::assertEquals([new Reference(PhilGeoBundle::LOCALE_SWITCHER, ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(GeoExtension::class)->getArguments());
         self::assertTrue($container->getDefinition(GeoExtension::class)->hasTag('twig.attribute_extension'));
         self::assertTrue($container->getDefinition(GeoExtension::class)->hasTag('twig.runtime'));
     }

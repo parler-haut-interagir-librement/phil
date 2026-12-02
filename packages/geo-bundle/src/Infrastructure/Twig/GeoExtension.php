@@ -9,6 +9,7 @@ use NumberFormatter;
 use Phil\Geo\Coordinates;
 use Phil\Geo\Distance;
 use Phil\Geo\SchemaOrg;
+use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Twig\Attribute\AsTwigFilter;
 use Twig\Attribute\AsTwigFunction;
 
@@ -26,6 +27,14 @@ final class GeoExtension
     /** @var array<string, NumberFormatter> by locale, built once each */
     private array $formatters = [];
 
+    /**
+     * @param LocaleAwareInterface|null $current the current locale, Symfony's `LocaleSwitcher`; PHP's default one when null
+     */
+    public function __construct(
+        private readonly ?LocaleAwareInterface $current = null,
+    ) {
+    }
+
     #[AsTwigFunction(name: 'geo_distance')]
     public function distance(?Coordinates $from, ?Coordinates $to): ?Distance
     {
@@ -33,7 +42,8 @@ final class GeoExtension
     }
 
     /**
-     * `850 m` and `12.4 km`, or `0.5 mi` with `imperial`, in the locale's digits.
+     * `850 m` and `12.4 km`, or `0.5 mi` with `imperial`, in the locale's digits: the one given, else the current
+     * locale of Symfony's `LocaleSwitcher`, else PHP's default one.
      */
     #[AsTwigFilter(name: 'format_distance')]
     public function formatDistance(?Distance $distance, ?string $locale = null, string $system = 'metric'): string
@@ -42,7 +52,7 @@ final class GeoExtension
             return '';
         }
 
-        $formatter = $this->formatter($locale ?? Locale::getDefault());
+        $formatter = $this->formatter($locale ?? $this->current?->getLocale() ?? Locale::getDefault());
 
         if ('imperial' === $system) {
             return $formatter->format($distance->inMiles()).' mi';

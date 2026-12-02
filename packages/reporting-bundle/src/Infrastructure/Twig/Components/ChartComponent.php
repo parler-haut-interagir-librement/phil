@@ -12,6 +12,7 @@ use Phil\ReportingBundle\Application\View\ChartDrawing;
 use Phil\ReportingBundle\Application\View\MetricReading;
 use Phil\ReportingBundle\Domain\ValueObject\SeriesSet;
 use Phil\SvgChart\ChartType;
+use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 
 /**
@@ -34,14 +35,18 @@ final class ChartComponent
     /** `svg`, `html` or `table`. */
     public string $render = 'svg';
 
-    /** The locale the values are written in; the current one when empty. */
+    /** The locale the values are written in; when empty, the current locale of Symfony's `LocaleSwitcher`, else PHP's default one. */
     public string $locale = '';
 
+    /**
+     * @param LocaleAwareInterface|null $current the current locale, Symfony's `LocaleSwitcher`; PHP's default one when null
+     */
     public function __construct(
         private readonly Sources $sources,
         private readonly Periods $periods,
         private readonly ChartDrawing $drawing,
         private readonly MetricReading $reading,
+        private readonly ?LocaleAwareInterface $current = null,
     ) {
     }
 
@@ -78,6 +83,6 @@ final class ChartComponent
      */
     public function number(?float $value): string
     {
-        return $this->reading->number($value, '' === $this->locale ? Locale::getDefault() : $this->locale);
+        return $this->reading->number($value, '' === $this->locale ? $this->current?->getLocale() ?? Locale::getDefault() : $this->locale);
     }
 }

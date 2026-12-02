@@ -22,6 +22,8 @@ use Phil\StructuredData\Node;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Translation\LocaleSwitcher;
 
 #[CoversClass(CalendarExtension::class)]
 #[CoversClass(EventSchema::class)]
@@ -193,5 +195,35 @@ final class CalendarExtensionTest extends TestCase
         self::assertCount(64, (array) $formatters->getValue($extension));
         $extension->pattern($moment, 'y', 'en_128');
         self::assertSame(['en_128'], array_keys((array) $formatters->getValue($extension)));
+    }
+
+    /**
+     * A page in `fr`, then a sub-request in `de`: the sub-request sets PHP's default locale and leaves it there, while
+     * the `LocaleSwitcher` is back to the page's locale.
+     */
+    public function testThePageKeepsItsLocaleAfterASubRequestInAnother(): void
+    {
+        $default = Locale::getDefault();
+        $page = new LocaleSwitcher('fr', []);
+        $zone = new DateTimeZone('America/Toronto');
+        $event = Event::schedule('x', new DateTimeImmutable('2026-07-10 19:00', $zone), new DateTimeImmutable('2026-07-10 21:00', $zone));
+        $july = new DateTimeImmutable('2026-07-10', $zone);
+
+        try {
+            Request::create('/fragment')->setLocale('de');
+            self::assertSame('de', Locale::getDefault());
+
+            $extension = new CalendarExtension(new Calendar(new InMemoryEvents()), current: $page);
+
+            self::assertSame('vendredi 10 juillet 2026, 19:00 – 21:00', $extension->when($event->occurrences($july, $july->modify('+1 day'))[0]));
+            self::assertSame('juillet', $extension->pattern($july, 'LLLL'));
+            self::assertSame('19:00', $extension->time($july->setTime(19, 0)));
+            self::assertSame('09:00', $extension->hour(9));
+            self::assertSame('juillet 2026', $extension->title(Period::of(CalendarView::Month, $july, $zone)));
+            self::assertStringContainsString('juil', $extension->days($july, $july->modify('+1 day')));
+            self::assertSame('Juli', $extension->pattern($july, 'LLLL', 'de'));
+        } finally {
+            Locale::setDefault($default);
+        }
     }
 }

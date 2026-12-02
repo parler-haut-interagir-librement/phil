@@ -146,7 +146,7 @@ final class PhilCalendarBundleTest extends TestCase
         self::assertEquals([new Reference('doctrine.orm.entity_manager')], $container->getDefinition(DoctrineEventRepository::class)->getArguments());
         self::assertSame(DoctrineEventRepository::class, (string) $container->getAlias(EventRepository::class));
         self::assertTrue($container->getAlias(EventRepository::class)->isPublic());
-        self::assertEquals([new Reference(Calendar::class), new Reference(NodeCollector::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(EventTexts::class), new Reference(Attendees::class), new Reference(PersonalCalendar::class), new Reference(KitComponents::class), new Reference(CalendarChoices::class)], $container->getDefinition(CalendarExtension::class)->getArguments());
+        self::assertEquals([new Reference(Calendar::class), new Reference(NodeCollector::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(EventTexts::class), new Reference(Attendees::class), new Reference(PersonalCalendar::class), new Reference(KitComponents::class), new Reference(CalendarChoices::class), new Reference(PhilCalendarBundle::LOCALE_SWITCHER, ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(CalendarExtension::class)->getArguments());
         self::assertTrue($container->getDefinition(CalendarExtension::class)->hasTag('twig.attribute_extension'));
         self::assertTrue($container->getDefinition(CalendarExtension::class)->hasTag('twig.runtime'));
         self::assertSame('UTC', $this->load([])->getDefinition(EventType::class)->getArgument(0));

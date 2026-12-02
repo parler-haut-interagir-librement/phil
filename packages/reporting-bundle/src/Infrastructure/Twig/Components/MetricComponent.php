@@ -9,6 +9,7 @@ use Phil\ReportingBundle\Application\Periods;
 use Phil\ReportingBundle\Application\Sources;
 use Phil\ReportingBundle\Application\View\MetricReading;
 use Phil\ReportingBundle\Domain\ValueObject\Metric;
+use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 
 /**
@@ -26,13 +27,17 @@ final class MetricComponent
 
     public bool $compare = false;
 
-    /** The locale the value is written in; the current one when empty. */
+    /** The locale the value is written in; when empty, the current locale of Symfony's `LocaleSwitcher`, else PHP's default one. */
     public string $locale = '';
 
+    /**
+     * @param LocaleAwareInterface|null $current the current locale, Symfony's `LocaleSwitcher`; PHP's default one when null
+     */
     public function __construct(
         private readonly Sources $sources,
         private readonly Periods $periods,
         private readonly MetricReading $reading,
+        private readonly ?LocaleAwareInterface $current = null,
     ) {
     }
 
@@ -67,6 +72,6 @@ final class MetricComponent
 
     private function locale(): string
     {
-        return '' === $this->locale ? Locale::getDefault() : $this->locale;
+        return '' === $this->locale ? $this->current?->getLocale() ?? Locale::getDefault() : $this->locale;
     }
 }

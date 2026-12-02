@@ -83,6 +83,9 @@ final class PhilCalendarBundle extends AbstractBundle
 
     public const string STYLES_DIR = __DIR__.'/../assets/styles';
 
+    /** The `LocaleSwitcher` of Symfony's translator, whose locale the filters use when given none. */
+    public const string LOCALE_SWITCHER = 'translation.locale_switcher';
+
     private const string EXPORTER_TAG = 'phil_privacy.exporter';
 
     private const string ERASER_TAG = 'phil_privacy.eraser';
@@ -345,7 +348,7 @@ final class PhilCalendarBundle extends AbstractBundle
             // The subdirectory of the Toolkit is read by KitSubdirectoryPass when the configuration names none.
             $services->set(KitComponents::class)->args([$config['kit_subdirectory']]);
             $services->set(CalendarExtension::class)
-                ->args([new Reference(Calendar::class), new Reference(NodeCollector::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(EventTexts::class), new Reference(Attendees::class), new Reference(PersonalCalendar::class), new Reference(KitComponents::class), new Reference(CalendarChoices::class)])
+                ->args([new Reference(Calendar::class), new Reference(NodeCollector::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(EventTexts::class), new Reference(Attendees::class), new Reference(PersonalCalendar::class), new Reference(KitComponents::class), new Reference(CalendarChoices::class), new Reference(self::LOCALE_SWITCHER, ContainerInterface::NULL_ON_INVALID_REFERENCE)])
                 ->tag('twig.attribute_extension')
                 ->tag('twig.runtime');
         }

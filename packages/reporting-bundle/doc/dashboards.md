@@ -21,7 +21,8 @@ JavaScript shows the same period. A period from the address is accepted only amo
 other value shows the dashboard's own.
 
 `Metric` and `Chart` take `title` (the source's when empty), `period` (`last_30_days` by default) and `locale` (the
-current one when empty). `Metric` takes `compare`; `Chart` takes `chart` and `render`.
+current locale of Symfony's `LocaleSwitcher` when empty, PHP's default locale without the translator; a sub-request in
+another language, which leaves PHP's default locale behind it, does not change it). `Metric` takes `compare`; `Chart` takes `chart` and `render`.
 
 ## The renderings of a chart
 

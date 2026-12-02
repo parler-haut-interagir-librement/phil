@@ -22,6 +22,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Validator\ConstraintViolationInterface;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Twig\Environment;
@@ -96,6 +97,19 @@ final class MeasurementBundleTest extends KernelTestCase
             "12,5\u{a0}kilogrammes | 27,56\u{a0}lb | 5 feet, 10 inches | ",
             $template->render(['weight' => $this->registry()->measurement('12.5', 'kg'), 'height' => $this->registry()->measurement('178', 'cm'), 'none' => null]),
         );
+    }
+
+    /**
+     * The page in `fr_CA`, then a sub-request in `de`: the sub-request leaves PHP's default locale in `de`, the
+     * filters keep to the locale of the `LocaleSwitcher`.
+     */
+    public function testThePageKeepsItsLocaleAfterASubRequestInAnother(): void
+    {
+        $twig = self::getContainer()->get('twig');
+        self::assertInstanceOf(Environment::class, $twig);
+        Request::create('/fragment')->setLocale('de');
+
+        self::assertSame("12,5\u{a0}kilogrammes", $twig->createTemplate("{{ weight|format_measurement('long') }}")->render(['weight' => $this->registry()->measurement('12.5', 'kg')]));
     }
 
     public function testAWeightIsStoredInOneColumnAndReadBack(): void

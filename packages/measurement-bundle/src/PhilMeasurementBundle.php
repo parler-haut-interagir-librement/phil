@@ -50,6 +50,9 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
  */
 final class PhilMeasurementBundle extends AbstractBundle
 {
+    /** The `LocaleSwitcher` of Symfony's translator, whose current locale the Twig filters use when given none. */
+    public const string LOCALE_SWITCHER = 'translation.locale_switcher';
+
     /** The public alias of the registry, which the column type is built with when the bundle boots. */
     public const string REGISTRY = 'phil_measurement.registry';
 
@@ -165,7 +168,7 @@ final class PhilMeasurementBundle extends AbstractBundle
 
         if (class_exists(AsTwigFilter::class)) {
             $services->set(MeasurementExtension::class)
-                ->args([service(UnitFormatter::class), service(ChannelConversions::class), service(UnitPreferences::class)])
+                ->args([service(UnitFormatter::class), service(ChannelConversions::class), service(UnitPreferences::class), service(self::LOCALE_SWITCHER)->nullOnInvalid()])
                 ->tag('twig.attribute_extension')
                 ->tag('twig.runtime');
         }

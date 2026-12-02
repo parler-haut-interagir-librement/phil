@@ -29,7 +29,6 @@ return new Configuration()
         'symfony/rate-limiter',
         'symfony/scheduler',
         'symfony/security-core',
-        'symfony/translation-contracts',
         'symfony/ux-live-component',
         'symfony/ux-twig-component',
     ], [ErrorType::DEV_DEPENDENCY_IN_PROD]);

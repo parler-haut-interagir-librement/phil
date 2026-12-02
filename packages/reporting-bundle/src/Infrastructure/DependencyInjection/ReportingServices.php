@@ -75,6 +75,9 @@ use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
  */
 final class ReportingServices
 {
+    /** The `LocaleSwitcher` of Symfony's translator, whose current locale the Metric and Chart components use when given none. */
+    public const string LOCALE_SWITCHER = 'translation.locale_switcher';
+
     public const string METRIC_SOURCE_TAG = 'phil_reporting.metric_source';
 
     public const string SERIES_SOURCE_TAG = 'phil_reporting.series_source';
@@ -255,10 +258,10 @@ final class ReportingServices
         $container->register(DashboardAccess::class, DashboardAccess::class)
             ->setArguments([new Reference(Dashboards::class), new Reference('security.authorization_checker', ContainerInterface::NULL_ON_INVALID_REFERENCE)]);
         $container->register(MetricComponent::class, MetricComponent::class)
-            ->setArguments([new Reference(Sources::class), new Reference(Periods::class), new Reference(MetricReading::class)])
+            ->setArguments([new Reference(Sources::class), new Reference(Periods::class), new Reference(MetricReading::class), new Reference(self::LOCALE_SWITCHER, ContainerInterface::NULL_ON_INVALID_REFERENCE)])
             ->setAutoconfigured(true);
         $container->register(ChartComponent::class, ChartComponent::class)
-            ->setArguments([new Reference(Sources::class), new Reference(Periods::class), new Reference(ChartDrawing::class), new Reference(MetricReading::class)])
+            ->setArguments([new Reference(Sources::class), new Reference(Periods::class), new Reference(ChartDrawing::class), new Reference(MetricReading::class), new Reference(self::LOCALE_SWITCHER, ContainerInterface::NULL_ON_INVALID_REFERENCE)])
             ->setAutoconfigured(true);
         $container->register(DashboardComponent::class, DashboardComponent::class)
             ->setArguments([new Reference(DashboardAccess::class), new Reference(Periods::class)])

@@ -22,8 +22,10 @@ use Phil\ReportingBundle\Tests\Unit\Fixture\OrdersSource;
 use Phil\ReportingBundle\Tests\Unit\Fixture\Reporting;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Core\Authorization\AccessDecision;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Component\Translation\LocaleSwitcher;
 
 #[CoversClass(MetricComponent::class)]
 #[CoversClass(ChartComponent::class)]
@@ -104,6 +106,32 @@ final class ComponentsTest extends TestCase
         $component->chart = 'radar';
         self::assertSame(ChartRendering::Svg, $component->getRendering());
         self::assertStringContainsString('<rect x=', explode('<g fill="#444444" text-anchor="middle">', $component->getSvg())[1] ?? '');
+    }
+
+    /**
+     * A page in `en`, then a sub-request in `de`: the sub-request sets PHP's default locale and leaves it there, while
+     * the `LocaleSwitcher` is back to the page's locale.
+     */
+    public function testThePageKeepsItsLocaleAfterASubRequestInAnother(): void
+    {
+        $page = new LocaleSwitcher('en', []);
+        Request::create('/fragment')->setLocale('de');
+        self::assertSame('de', Locale::getDefault());
+
+        $metric = new MetricComponent(Reporting::sources(new OrdersSource()), Reporting::periods(), new MetricReading(), $page);
+        $metric->source = 'orders';
+        $metric->period = 'this_month';
+        $metric->compare = true;
+
+        $chart = new ChartComponent(Reporting::sources(), Reporting::periods(), new ChartDrawing(), new MetricReading(), $page);
+
+        self::assertSame(['direction' => 'down', 'percent' => '3.2%'], $metric->getChange());
+        self::assertSame('1,234.5', $chart->number(1234.5));
+
+        $metric->locale = 'de';
+        $chart->locale = 'de';
+        self::assertSame(['direction' => 'down', 'percent' => '3,2 %'], $this->spaces($metric->getChange()));
+        self::assertSame('1.234,5', $chart->number(1234.5));
     }
 
     public function testADashboard(): void

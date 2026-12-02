@@ -36,6 +36,7 @@ final class PhilAddressBundleTest extends TestCase
         self::assertEquals([$translator], $container->getDefinition(AddressFormatController::class)->getArguments());
         self::assertTrue($container->getDefinition(AddressFormatController::class)->hasTag('controller.service_arguments'));
         self::assertTrue($container->getDefinition(AddressFormatController::class)->isPublic());
+        self::assertEquals([new Reference(PhilAddressBundle::LOCALE_SWITCHER, ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(AddressExtension::class)->getArguments());
         self::assertTrue($container->getDefinition(AddressExtension::class)->hasTag('twig.attribute_extension'));
         self::assertTrue($container->getDefinition(AddressExtension::class)->hasTag('twig.runtime'));
         self::assertEquals([null, null, $translator], $this->load([])->getDefinition(AddressType::class)->getArguments());

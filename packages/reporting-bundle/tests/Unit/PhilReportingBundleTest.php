@@ -140,8 +140,8 @@ final class PhilReportingBundleTest extends TestCase
             false,
         ], $container->getDefinition(ReportRunner::class)->getArguments());
         self::assertEquals([new Reference(Dashboards::class), new Reference('security.authorization_checker', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(DashboardAccess::class)->getArguments());
-        self::assertEquals([new Reference(Sources::class), new Reference(Periods::class), new Reference(MetricReading::class)], $container->getDefinition(MetricComponent::class)->getArguments());
-        self::assertEquals([new Reference(Sources::class), new Reference(Periods::class), new Reference(ChartDrawing::class), new Reference(MetricReading::class)], $container->getDefinition(ChartComponent::class)->getArguments());
+        self::assertEquals([new Reference(Sources::class), new Reference(Periods::class), new Reference(MetricReading::class), new Reference(ReportingServices::LOCALE_SWITCHER, ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(MetricComponent::class)->getArguments());
+        self::assertEquals([new Reference(Sources::class), new Reference(Periods::class), new Reference(ChartDrawing::class), new Reference(MetricReading::class), new Reference(ReportingServices::LOCALE_SWITCHER, ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(ChartComponent::class)->getArguments());
 
         foreach ([DashboardComponent::class, LiveDashboardComponent::class] as $component) {
             self::assertEquals([new Reference(DashboardAccess::class), new Reference(Periods::class)], $container->getDefinition($component)->getArguments());
