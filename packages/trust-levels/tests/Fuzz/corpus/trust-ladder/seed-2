@@ -1,0 +1,1 @@
+{"newcomer_period":"P3D","grace":"PT12H","levels":[{"name":"a"},{"name":"b","requires":{"at_most":{"reports":0}},"grace":"P2W"}]}

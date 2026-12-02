@@ -1,0 +1,60 @@
+{
+    "name": "phil/qa-bundle",
+    "description": "Let members answer each other's questions: votes without downvotes, one accepted answer, duplicates closed to a canonical question, Hot sort, reputation.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "symfony-bundle",
+        "questions",
+        "answers",
+        "community",
+        "q-and-a"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-mbstring": "*",
+        "doctrine/orm": "^3.8",
+        "phil/ranking": "^0.1@dev",
+        "psr/clock": "^1.0",
+        "psr/event-dispatcher": "^1.0",
+        "symfony/clock": "^8.2",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/uid": "^8.2"
+    },
+    "require-dev": {
+        "doctrine/dbal": "^4.6",
+        "phil/reputation": "^0.1@dev",
+        "phpunit/phpunit": "^13.4",
+        "symfony/cache": "^8.2"
+    },
+    "suggest": {
+        "phil/reputation": "Recognizes the authors of upvoted and accepted posts in a reputation, through phil_qa.reputation."
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\QaBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\QaBundle\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

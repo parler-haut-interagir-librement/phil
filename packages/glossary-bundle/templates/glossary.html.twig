@@ -1,0 +1,18 @@
+{#
+ # The glossary page: each term under its anchor, with its other spellings and its definition, the other terms linked
+ # in it. Variables: entries, glossary, locale, and title when the application gives one.
+ #}
+<section class="glossary" lang="{{ locale|replace({_: '-'}) }}">
+    {% if title is defined and title is not null %}<h1>{{ title }}</h1>{% endif %}
+    <dl class="glossary-entries">
+        {% for entry in entries %}
+            <dt id="{{ entry.slug.value }}">
+                <dfn>{% if entry.expansion is not null %}<abbr title="{{ entry.expansion.text }}">{{ entry.label.text }}</abbr>{% else %}{{ entry.label.text }}{% endif %}</dfn>
+                {% if entry.forms is not empty %}
+                    <span class="glossary-forms">({{ entry.forms|map(form => form.text)|join(', ') }})</span>
+                {% endif %}
+            </dt>
+            <dd>{{ entry.definition|e|nl2br|glossary_link(glossary, locale, [entry.slug.value]) }}</dd>
+        {% endfor %}
+    </dl>
+</section>

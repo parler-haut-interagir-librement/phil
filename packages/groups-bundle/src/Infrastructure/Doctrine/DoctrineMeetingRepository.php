@@ -1,0 +1,105 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Phil\GroupsBundle\Infrastructure\Doctrine;
+
+use Doctrine\ORM\EntityManagerInterface;
+use Override;
+use Phil\GroupsBundle\Domain\Contract\MeetingRepositoryInterface;
+use Phil\GroupsBundle\Domain\Model\Attendance;
+use Phil\GroupsBundle\Domain\Model\Meeting;
+
+/**
+ * The meetings and their attendance in Doctrine: each write is flushed before the method returns.
+ */
+final readonly class DoctrineMeetingRepository implements MeetingRepositoryInterface
+{
+    public function __construct(
+        private EntityManagerInterface $entityManager,
+    ) {
+    }
+
+    #[Override]
+    public function find(string $id): ?Meeting
+    {
+        return $this->entityManager->find(Meeting::class, $id);
+    }
+
+    #[Override]
+    public function save(Meeting $meeting): void
+    {
+        $this->entityManager->persist($meeting);
+        $this->entityManager->flush();
+    }
+
+    #[Override]
+    public function remove(Meeting $meeting): void
+    {
+        $this->entityManager->createQueryBuilder()
+            ->delete(Attendance::class, 'a')
+            ->where('a.meetingId = :meeting')
+            ->setParameter('meeting', $meeting->id())
+            ->getQuery()
+            ->execute();
+        $this->entityManager->remove($meeting);
+        $this->entityManager->flush();
+    }
+
+    #[Override]
+    public function ofGroup(string $groupId, int $limit): array
+    {
+        /** @var list<Meeting> */
+        return $this->entityManager->createQueryBuilder()
+            ->select('m')
+            ->from(Meeting::class, 'm')
+            ->where('m.groupId = :group')
+            ->setParameter('group', $groupId)
+            ->orderBy('m.id')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    #[Override]
+    public function attendanceOf(string $meetingId, string $occurrence, string $member): ?Attendance
+    {
+        return $this->entityManager->find(Attendance::class, ['meetingId' => $meetingId, 'occurrence' => $occurrence, 'member' => $member]);
+    }
+
+    #[Override]
+    public function attendance(string $meetingId, string $occurrence, int $limit, int $offset): array
+    {
+        /** @var list<Attendance> */
+        return $this->entityManager->createQueryBuilder()
+            ->select('a')
+            ->from(Attendance::class, 'a')
+            ->where('a.meetingId = :meeting')
+            ->andWhere('a.occurrence = :occurrence')
+            ->setParameter('meeting', $meetingId)
+            ->setParameter('occurrence', $occurrence)
+            ->orderBy('a.member')
+            ->setMaxResults($limit)
+            ->setFirstResult($offset)
+            ->getQuery()
+            ->getResult();
+    }
+
+    #[Override]
+    public function saveAttendance(Attendance $attendance): void
+    {
+        $this->entityManager->persist($attendance);
+        $this->entityManager->flush();
+    }
+
+    #[Override]
+    public function forgetMember(string $member): void
+    {
+        $this->entityManager->createQueryBuilder()
+            ->delete(Attendance::class, 'a')
+            ->where('a.member = :member')
+            ->setParameter('member', $member)
+            ->getQuery()
+            ->execute();
+    }
+}

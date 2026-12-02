@@ -1,0 +1,45 @@
+# Link verification
+
+A link is verified when the page it leads to links back to the profile's page by a `rel="me"` link, as Mastodon
+verifies the links of a profile. The application then marks the link `rel="me"` on its page, and `personJsonLd()`
+lists it in `sameAs` when it is public.
+
+```yaml
+phil_profiles:
+    link_verification: { enabled: true }
+```
+
+```php
+use Phil\ProfilesBundle\Application\LinkVerifier;
+use Phil\Url\Url;
+
+$verified = $verifier->verify('member-17', Url::fromString('https://example.org/members/member-17'));
+```
+
+`verify()` checks each link of the profile, then marks verified the links whose page links back, at the moment of the
+clock, and takes the mark off the others. It returns the links verified. Each page is fetched: run it in a message
+handler of the application, never during a request — a message that carries the member's identifier, the handler
+building the address of the profile's page.
+
+The profile is read again once every page is checked: a link the member removed meanwhile is not brought back, and a
+profile erased meanwhile stays erased.
+
+## What is read
+
+The bundle's `HttpLinkChecker` fetches each page with Symfony's HTTP client:
+
+- the client wrapped in `NoPrivateNetworkHttpClient`, so that neither a link nor a redirection reaches a private or
+  local address;
+- a `GET` asking for HTML, three redirections at most, five seconds to answer and ten in all;
+- a page that answers 200 with `text/html` or `application/xhtml+xml`, read up to 512 KiB; any other answer, or a
+  failure, does not link back.
+
+The HTML is parsed by the DOM extension of PHP as a browser parses it. The `<a>` and `<link>` elements whose `rel`
+holds the token `me`, without case, give their `href`, resolved against the page's address; an address that is not a
+web address on a public host is skipped, and 500 links at most are kept. The target is compared with `phil/url`, on the
+canonical form of both addresses.
+
+## Another checker
+
+An application that checks the links another way — through a proxy, from a cache — implements
+`LinkCheckerInterface::linksBack()` and names its service in `link_verification.checker`.

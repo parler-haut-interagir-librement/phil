@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d986b51c3797f05c1e64bdfa27187ab484d3df4d999ff3941422e4989388fc5a -->
+<!-- phil-dev source-sha256=7eefe43d524c51890f4d669b1930cf2b3f03e0541e72567b240e8d7de7e6c866 -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -109,6 +109,7 @@ règles que suit un changement.
 | [`phil/email-templates-bundle`](https://github.com/parler-haut-interagir-librement/email-templates-bundle) | Laissez les sites modifier leurs courriels sans risque : gabarits par site et par locale, avec versions, Twig en bac à sable, composants adaptés au courriel et aperçu. |
 | [`phil/email-preview`](https://github.com/parler-haut-interagir-librement/email-preview) | Repérez ce qui brise un courriel avant son envoi : partie texte absente, aucun désabonnement en un clic, pixels de suivi, styles oubliés, trop large ou trop long. |
 | [`phil/svg-blocks-bundle`](https://github.com/parler-haut-interagir-librement/svg-blocks-bundle) | Des blocs de mathématiques, Mermaid, graphiques et codes QR dans Symfony : dessinés une fois et signés, rendus dans les documents, avec un aperçu en direct et des diagrammes dessinés en arrière-plan. |
+| [`phil/glossary-bundle`](https://github.com/parler-haut-interagir-librement/glossary-bundle) | Expliquez votre jargon là où vos lecteurs le croisent : un glossaire par langue dont les termes mènent à leur définition dans vos textes Symfony, et des graphies à corriger. |
 
 ### Formulaires et protection
 
@@ -239,6 +240,13 @@ règles que suit un changement.
 | [`phil/waitlist-bundle`](https://github.com/parler-haut-interagir-librement/waitlist-bundle) | Les séances, ateliers et événements complets perdent les places libérées par les annulations : une liste d'attente les offre à tour de rôle, avec un délai, et passe les offres échues au suivant. |
 | [`phil/virtual-queue`](https://github.com/parler-haut-interagir-librement/virtual-queue) | Laissez les visiteurs faire la file d'un kiosque ou d'une activité depuis leur téléphone : appels à tour de rôle ou par groupe d'embarquement, fenêtre de retour, et attente estimée sur le rythme réel. |
 | [`phil/workshops-bundle`](https://github.com/parler-haut-interagir-librement/workshops-bundle) | Les séances d'atelier dans Symfony : places prises sans surréservation, inscriptions en double ignorées, listes d'attente qui offrent à tour de rôle les places libérées. |
+| [`phil/trust-levels`](https://github.com/parler-haut-interagir-librement/trust-levels) | Ouvrez des droits aux membres à mesure qu'ils gagnent la confiance, sans score affiché : niveaux gardés avec un délai de grâce, fixés à la main, accès aux groupes, masquage et pseudonymes modérés. |
+| [`phil/reputation`](https://github.com/parler-haut-interagir-librement/reputation) | Reconnaissez les membres qui aident les autres sans jeux de karma : des points venus des pairs seulement, un plafond quotidien, un retrait exact, le vote en série annulé et aucun vote contre. |
+| [`phil/spaces`](https://github.com/parler-haut-interagir-librement/spaces) | Laissez groupes, organisations et cours activer chacun leurs modules : un seul registre de ce qu'apportent les modules, avec réglages, onglets et rôles par espace. |
+| [`phil/groups-bundle`](https://github.com/parler-haut-interagir-librement/groups-bundle) | Donnez aux clubs et aux équipes un lieu à eux : groupes avec visibilité et règles d'adhésion, rôles, rencontres récurrentes, présences pour les organisateurs, modules par groupe. |
+| [`phil/user-blocks`](https://github.com/parler-haut-interagir-librement/user-blocks) | Gardez hors du chemin d'un membre les membres, groupes, domaines et mots indésirables : sourdine, ignorer ou bloquer, filtres de mots-clés qui expirent, une vérification que lit chaque fonction. |
+| [`phil/profiles-bundle`](https://github.com/parler-haut-interagir-librement/profiles-bundle) | Laissez les membres choisir qui voit chaque partie de leur profil : public, membres ou moi seul, champs déclarés, annuaire sur adhésion, liens vérifiés par rel="me". |
+| [`phil/qa-bundle`](https://github.com/parler-haut-interagir-librement/qa-bundle) | Laissez les membres répondre aux questions des autres : votes sans votes contre, une réponse acceptée, doublons fermés vers une question canonique, tri Hot, réputation. |
 
 ### Impression et produits
 

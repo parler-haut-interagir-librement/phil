@@ -1,0 +1,1 @@
+{"format":1,"space":{"kind":"group","id":"42"},"version":3,"modules":{"forum":{"enabled":true,"settings":{"slow_mode":true,"per_page":10,"welcome":"Hi"}},"polls":{"enabled":false,"settings":{}}},"tabs":["polls","forum"],"roles":{"forum.post":["member","organizer"],"forum.moderate":[]}}

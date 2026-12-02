@@ -107,6 +107,7 @@ rules a change follows.
 | [`phil/email-templates-bundle`](https://github.com/parler-haut-interagir-librement/email-templates-bundle) | Let sites edit their emails safely: templates per site and locale, with versions, sandboxed Twig, email-safe components and a preview. |
 | [`phil/email-preview`](https://github.com/parler-haut-interagir-librement/email-preview) | Catch what breaks an email before it is sent: a missing text part, no one-click unsubscribe, tracking pixels, leftover styles, too wide or long. |
 | [`phil/svg-blocks-bundle`](https://github.com/parler-haut-interagir-librement/svg-blocks-bundle) | Math, Mermaid, chart and QR code blocks in Symfony: drawn once and signed, rendered in documents, with a live preview and diagrams drawn in the background. |
+| [`phil/glossary-bundle`](https://github.com/parler-haut-interagir-librement/glossary-bundle) | Explain your jargon where readers meet it: a glossary per language whose terms link to their definitions in your Symfony texts, and spellings to correct. |
 
 ### Forms and protection
 
@@ -237,6 +238,13 @@ rules a change follows.
 | [`phil/waitlist-bundle`](https://github.com/parler-haut-interagir-librement/waitlist-bundle) | Full sessions, workshops and events lose the places freed by cancellations: a waiting list offers them in turn, with a deadline, and passes lapsed offers on. |
 | [`phil/virtual-queue`](https://github.com/parler-haut-interagir-librement/virtual-queue) | Let visitors queue for a booth or an activity from their phone: calls by turn or boarding group, a return window, and waits estimated on the real pace. |
 | [`phil/workshops-bundle`](https://github.com/parler-haut-interagir-librement/workshops-bundle) | Workshop sessions in Symfony: seats taken without overbooking, duplicate sign-ups ignored, waiting lists that offer freed seats in turn. |
+| [`phil/trust-levels`](https://github.com/parler-haut-interagir-librement/trust-levels) | Open rights to members as they earn trust, with no score shown: levels kept with grace, set by hand, gating groups, hiding and moderated pseudonyms. |
+| [`phil/reputation`](https://github.com/parler-haut-interagir-librement/reputation) | Recognize members who help others without karma games: points only from peers, a daily cap, exact withdrawal, serial votes annulled and no downvotes. |
+| [`phil/spaces`](https://github.com/parler-haut-interagir-librement/spaces) | Let groups, organizations and courses each turn modules on and off: one registry of what modules bring, with settings, tabs and roles per space. |
+| [`phil/groups-bundle`](https://github.com/parler-haut-interagir-librement/groups-bundle) | Give clubs and teams a home of their own: groups with visibility and join rules, roles, recurring meetings, attendance for organizers, modules per group. |
+| [`phil/user-blocks`](https://github.com/parler-haut-interagir-librement/user-blocks) | Keep unwanted members, groups, domains and words out of a member's way: mute, ignore or block, expiring keyword filters, one check every feature reads. |
+| [`phil/profiles-bundle`](https://github.com/parler-haut-interagir-librement/profiles-bundle) | Let members choose who sees each part of their profile: public, members or only me, declared fields, an opt-in directory, links verified by rel="me". |
+| [`phil/qa-bundle`](https://github.com/parler-haut-interagir-librement/qa-bundle) | Let members answer each other's questions: votes without downvotes, one accepted answer, duplicates closed to a canonical question, Hot sort, reputation. |
 
 ### Print and products
 
