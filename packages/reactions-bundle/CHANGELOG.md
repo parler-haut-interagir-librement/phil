@@ -8,8 +8,6 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.2-alpha.
 
-Development only.
-
 ### Changed
 
 - The development requirements accept `phil/media-bundle` 0.3, the minor version of its main branch and no earlier one,

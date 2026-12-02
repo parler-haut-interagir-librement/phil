@@ -8,8 +8,6 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.4.2-alpha.
 
-Tests only.
-
 ### Changed
 
 - The development requirements take `twig/twig` and `twig/html-extra` 3.31.1 or later, which fixes the advisories of its
