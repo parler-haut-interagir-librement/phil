@@ -1,0 +1,33 @@
+<!-- phil-dev source-sha256=30ea29e6d5688b29b540d69cbf660a2f3402dcdf13be81a57becbc3661d75b4f -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/groups-bundle` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.0-alpha - 2026-12-02
+
+### Ajouté
+
+- Des groupes avec un slug, un nom, une description, une visibilité — publique, non répertoriée, privée ou secrète — et
+  une façon d'adhérer — ouverte, sur demande ou sur invitation ; un groupe secret est signalé comme introuvable pour
+  qui n'est ni membre ni invité.
+- Des adhésions : adhérer, demander, inviter, approuver, quitter et retirer ; les rôles organisateur, coorganisateur et
+  membre ; le dernier organisateur gardé ; `forgetMember()`, qui retire les adhésions et les présences d'une personne
+  et nomme les groupes restés sans organisateur.
+- Une création derrière `GroupCreationPolicyInterface` : le privilège `create_group` de `phil/trust-levels` par défaut,
+  une politique ouverte, ou celle de l'application.
+- Chaque groupe est un espace de `phil/spaces` du genre `group` : modules par défaut activés à la création, permissions
+  lues des rôles de l'espace, et le module `meetings` avec `meetings.manage` et `meetings.attendance`.
+- Des rencontres uniques ou récurrentes par une règle RFC 5545 de `phil/recurrence`, gardées à l'heure locale d'un
+  fuseau horaire nommé ; des occurrences bornées par rencontre et par groupe ; des présences consignées une fois
+  l'occurrence commencée, pour les membres actifs, et lues par les organisateurs seulement par défaut.
+- `GroupPages` : la page d'un groupe telle qu'une personne la voit, ses membres, ses demandes et le répertoire.
+- Des dépôts Doctrine et en mémoire, avec le mapping par attributs Doctrine ajouté à l'ORM.
+- Des événements PSR-14 qui ne portent que des identifiants : `GroupCreated`, `GroupDeleted`, `GroupOrphaned`,
+  `MembershipChanged`, `MeetingScheduled`, `MeetingCancelled`, `AttendanceRecorded`.
+- La configuration du bundle `phil_groups` : dépôt, gestionnaire d'entités, service des espaces, politique de création
+  et modules par défaut.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.

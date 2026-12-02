@@ -1,0 +1,31 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `phil/groups-bundle` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.0-alpha - 2026-12-02
+
+### Added
+
+- Groups with a slug, a name, a description, a visibility — public, unlisted, private or secret — and a way of joining
+  — open, on request or on invitation; a secret group is reported as not found to whoever is neither a member nor
+  invited.
+- Memberships: joining, asking, inviting, approving, leaving and removing; the roles organizer, co-organizer and
+  member; the last organizer kept; `forgetMember()`, which removes a person's memberships and attendance and names the
+  groups left without an organizer.
+- Creation behind `GroupCreationPolicyInterface`: the privilege `create_group` of `phil/trust-levels` by default, an
+  open policy, or the application's own.
+- Each group a space of `phil/spaces` of kind `group`: default modules enabled at creation, permissions read from the
+  roles of the space, and the module `meetings` with `meetings.manage` and `meetings.attendance`.
+- Meetings once or recurring by an RFC 5545 rule of `phil/recurrence`, kept on the wall clock of a named time zone;
+  bounded occurrences per meeting and per group; attendance recorded once an occurrence started, for active members,
+  and read by organizers only by default.
+- `GroupPages`: the page of a group as a person sees it, its members, its requests and the directory.
+- Doctrine and memory stores, with the Doctrine attribute mapping added to the ORM.
+- PSR-14 events with identifiers only: `GroupCreated`, `GroupDeleted`, `GroupOrphaned`, `MembershipChanged`,
+  `MeetingScheduled`, `MeetingCancelled`, `AttendanceRecorded`.
+- The bundle configuration `phil_groups`: store, entity manager, spaces service, creation policy and default modules.
+- `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.
