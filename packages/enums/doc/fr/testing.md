@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fdd4a9080f3ad76bac0bab09e0ffba2fd3641fc46fb235e31748bdbe28a4c98e -->
+<!-- phil-dev source-sha256=73e36965c18d4e4fc51823b08e74aa0b1b6a1a9da54b127330e7ddfe49d56fd9 -->
 # Tests
 
 ## Les tests de la bibliothèque
@@ -30,7 +30,10 @@ qu'à indiquer leur type à PHPStan.
 
 Les règles PHPStan sont vérifiées par l'analyse elle-même : les jeux de données d'essai `Incomplete`, `Misdeclared`,
 `OrdinalLeak`, `TwoDefaults` et `Level` portent des commentaires `@phpstan-ignore` qui nomment les identifiants qu'ils
-doivent déclencher, et un ignore qui ne correspond à rien fait échouer l'analyse.
+doivent déclencher, et un ignore qui ne correspond à rien fait échouer l'analyse. `philEnums.foreignTransition` est
+vérifiée par un `RuleTestCase` de PHPStan sur les jeux de données `StrayTransition` et `PHPStan\StrayTransitions`, qui
+ne portent donc aucun ignore : une erreur ignorée n'atteint jamais le test. L'analyse attend leurs erreurs par des
+entrées `ignoreErrors` comptées de `phil-dev.php`.
 
 ## Tester vos enums
 

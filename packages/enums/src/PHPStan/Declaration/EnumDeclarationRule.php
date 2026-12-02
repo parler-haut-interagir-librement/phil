@@ -9,9 +9,12 @@ use Phil\Enums\Attribute\BitFlags;
 use Phil\Enums\Attribute\DefaultCase;
 use Phil\Enums\Attribute\Meta;
 use Phil\Enums\Attribute\RequiredMeta;
+use Phil\Enums\Attribute\TransitionsTo;
 use Phil\Enums\Attribute\Weight;
 use Phil\Enums\Traits\AsMetadatableEnumTrait;
 use PhpParser\Node;
+use PhpParser\Node\Arg;
+use PhpParser\Node\Stmt\EnumCase;
 use PHPStan\Analyser\Scope;
 use PHPStan\BetterReflection\Reflection\Adapter\ReflectionEnum;
 use PHPStan\BetterReflection\Reflection\Adapter\ReflectionEnumBackedCase;
@@ -30,7 +33,9 @@ use PHPStan\Rules\RuleErrorBuilder;
  * - `philEnums.negativeWeight`: a `#[Weight]` below 0;
  * - `philEnums.notBitFlags`: a case of a `#[BitFlags]` enum whose value is not a power of two;
  * - `philEnums.requiredMetaUndeclared`: a property `#[RequiredMeta]` asks for that the enum's `#[Meta]` does not
- *   declare, on an enum that reads its metadata through accessors.
+ *   declare, on an enum that reads its metadata through accessors;
+ * - `philEnums.foreignTransition`: a `#[TransitionsTo]` that names a case of another enum — the state machine
+ *   would throw a `LogicException` on its first reading.
  *
  * @implements Rule<InClassNode>
  */
@@ -65,10 +70,67 @@ final class EnumDeclarationRule implements Rule
             $messages = [...$messages, ...$this->undeclaredRequiredMeta($enum)];
         }
 
-        return array_map(
-            static fn (array $message): IdentifierRuleError => RuleErrorBuilder::message($message[1])->identifier('philEnums.'.$message[0])->build(),
-            $messages,
-        );
+        return [
+            ...array_map(
+                static fn (array $message): IdentifierRuleError => RuleErrorBuilder::message($message[1])->identifier('philEnums.'.$message[0])->build(),
+                $messages,
+            ),
+            ...$this->foreignTransitions($enum->getName(), $node, $scope),
+        ];
+    }
+
+    /**
+     * The targets of each `#[TransitionsTo]` that are cases of another enum, read from the types of the attribute's
+     * arguments, so that a constant standing for a case or a class imported under another name is followed too. Each
+     * error is reported on the line of its argument.
+     *
+     * @return list<IdentifierRuleError>
+     */
+    private function foreignTransitions(string $enum, InClassNode $node, Scope $scope): array
+    {
+        $errors = [];
+
+        foreach ($node->getOriginalNode()->stmts as $case) {
+            if (!$case instanceof EnumCase) {
+                continue;
+            }
+
+            foreach ($this->transitionArguments($case) as $argument) {
+                foreach ($scope->getType($argument->value)->getEnumCases() as $target) {
+                    if ($target->getClassName() !== $enum) {
+                        $errors[] = RuleErrorBuilder::message(\sprintf('%s::%s moves to %s::%s, a case of another enum.', $enum, $case->name->toString(), $target->getClassName(), $target->getEnumCaseName()))
+                            ->identifier('philEnums.foreignTransition')
+                            ->line($argument->getStartLine())
+                            ->tip('A case moves to a case of its own enum: the state machine throws a LogicException when it reads this transition.')
+                            ->build();
+                    }
+                }
+            }
+        }
+
+        return $errors;
+    }
+
+    /**
+     * The arguments of the `#[TransitionsTo]` attributes the case carries.
+     *
+     * @return list<Arg>
+     */
+    private function transitionArguments(EnumCase $case): array
+    {
+        $arguments = [];
+
+        foreach ($case->attrGroups as $group) {
+            foreach ($group->attrs as $attribute) {
+                if (0 === strcasecmp($attribute->name->toString(), TransitionsTo::class)) {
+                    foreach ($attribute->args as $argument) {
+                        $arguments[] = $argument;
+                    }
+                }
+            }
+        }
+
+        return $arguments;
     }
 
     /**
@@ -78,10 +140,10 @@ final class EnumDeclarationRule implements Rule
      */
     private function defaultCases(string $enum, array $cases): array
     {
-        $marked = array_values(array_map(
+        $marked = array_map(
             static fn (ReflectionEnumBackedCase|ReflectionEnumUnitCase $case): string => $case->getName(),
             array_filter($cases, static fn (ReflectionEnumBackedCase|ReflectionEnumUnitCase $case): bool => [] !== $case->getAttributes(DefaultCase::class)),
-        ));
+        );
 
         return \count($marked) > 1
             ? [['defaultCase', \sprintf('Enum %s marks %s with #[DefaultCase]; it may mark one case only.', $enum, implode(', ', $marked))]]
@@ -101,7 +163,7 @@ final class EnumDeclarationRule implements Rule
             $spellings[$case->getName()] = $case->getName();
 
             if ($case instanceof ReflectionEnumBackedCase) {
-                $spellings[(string) $case->getBackingValue()] = $case->getName();
+                $spellings[$case->getBackingValue()] = $case->getName();
             }
         }
 
@@ -182,7 +244,7 @@ final class EnumDeclarationRule implements Rule
     {
         $declared = [];
 
-        foreach ([$enum, ...array_values($enum->getTraits())] as $source) {
+        foreach ([$enum, ...$enum->getTraits()] as $source) {
             foreach ($source->getAttributes(Meta::class) as $attribute) {
                 $meta = $attribute->newInstance();
                 $declared = $meta instanceof Meta ? [...$declared, ...$meta->metaProperties] : $declared;

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=88f8c8e2dfd2fdf0ddbf5f54dc5e696031bb6173c1a36b505904c465bbbffa07 -->
+<!-- phil-dev source-sha256=8d2eee8c7740544eedcd910e6a3f84febddbdc9d74e8d209ce4cea6baae606d4 -->
 # Ordre, analyse, valeurs par défaut et transitions
 
 Quatre traits pour ce dont une enum a souvent besoin autour de ses cas : leur ordre, une lecture souple des entrées
@@ -136,7 +136,8 @@ OrderStatus::transitions();                                 // [[Pending, Paid],
 | `initialStates()` | Les cas vers lesquels aucun cas ne passe, là où commence un cycle de vie. |
 | `transitions()` | Chaque passage, sous forme de paires de cas. |
 
-Une transition vers un cas d'une autre enum lève une `LogicException` à la première lecture du cas. Le trait répond à ce
+Une transition vers un cas d'une autre enum lève une `LogicException` à la première lecture du cas ; la règle PHPStan
+`philEnums.foreignTransition` la signale à l'analyse ([PHPStan](phpstan.md)). Le trait répond à ce
 que demande un gabarit ou un validateur — cette commande peut-elle être annulée ? — ; pour les gardes, les événements,
 l'historique ou une piste d'audit, Symfony Workflow lit la même déclaration par `phil/enums-bundle`, dont la contrainte
 `#[Transition]` refuse un changement d'état que la déclaration ne permet pas.

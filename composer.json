@@ -53,6 +53,7 @@
         "phil/ux-css": "^0.6@dev",
         "phil/ux-kit": "^0.7@dev",
         "php-webdriver/webdriver": "^1.16",
+        "phpstan/phpstan": "^2.3",
         "phpunit/phpunit": "^13.4",
         "psr/cache": "^3.0",
         "psr/clock": "^1.0",

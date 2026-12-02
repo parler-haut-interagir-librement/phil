@@ -27,7 +27,9 @@ that reading again gives unchanged, and the filter of aliases to strings, which 
 
 The PHPStan rules are checked by the analysis itself: the fixtures `Incomplete`, `Misdeclared`, `OrdinalLeak`,
 `TwoDefaults` and `Level` carry `@phpstan-ignore` comments naming the identifiers they must raise, and an ignore
-that matches nothing fails the analysis.
+that matches nothing fails the analysis. `philEnums.foreignTransition` is checked by a PHPStan `RuleTestCase` on the
+fixtures `StrayTransition` and `PHPStan\StrayTransitions`, which therefore carry no ignore: an ignored error never
+reaches the test. The analysis expects their errors through counted `ignoreErrors` entries of `phil-dev.php`.
 
 ## Testing your enums
 

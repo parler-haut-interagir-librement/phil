@@ -14,17 +14,96 @@ return [
         // The PHPStan extensions the library ships, which every project that installs it loads the same way.
         'includes' => ['extension.neon'],
         'ignoreErrors' => [
-            // à corriger : type d’argument trop large relevé par bleedingEdge.
+            // à corriger : type d’argument trop large relevé par bleedingEdge, une fois par enum qui emploie le trait.
             [
                 'identifier' => 'argument.type',
                 'path' => 'src/Traits/AsMetadatableEnumTrait.php',
-                'count' => 14,
+                'count' => 17,
             ],
             // à corriger : new static() dans une classe abstraite, constructeur à rendre final ou fabrique à revoir.
             [
                 'identifier' => 'new.staticInAbstractClassStaticMethod',
                 'path' => 'src/Meta/AbstractMetaProperty.php',
                 'count' => 1,
+            ],
+            // The fixtures of the rule test, which carry no @phpstan-ignore since the test would not see an ignored
+            // error: the counts fail the analysis if the rule stops reporting one.
+            [
+                'identifier' => 'philEnums.foreignTransition',
+                'path' => 'tests/Fixture/StrayTransition.php',
+                'count' => 1,
+            ],
+            [
+                'identifier' => 'philEnums.foreignTransition',
+                'path' => 'tests/Fixture/PHPStan/StrayTransitions.php',
+                'count' => 3,
+            ],
+            // An alias that is no string and a weight that is no integer, which the declaration rule skips.
+            [
+                'identifier' => 'argument.type',
+                'path' => 'tests/Fixture/PHPStan/Declaration/Spelled.php',
+                'count' => 1,
+            ],
+            [
+                'identifier' => 'argument.type',
+                'path' => 'tests/Fixture/PHPStan/Declaration/Weighed.php',
+                'count' => 1,
+            ],
+            // The mistakes of the declaration rule, one enum for each file, that its test reads.
+            [
+                'identifier' => 'philEnums.defaultCase',
+                'path' => 'tests/Fixture/PHPStan/Declaration/Crowded.php',
+                'count' => 1,
+            ],
+            [
+                'identifier' => 'philEnums.negativeWeight',
+                'path' => 'tests/Fixture/PHPStan/Declaration/Crowded.php',
+                'count' => 1,
+            ],
+            [
+                'identifier' => 'philEnums.requiredMetaUndeclared',
+                'path' => 'tests/Fixture/PHPStan/Declaration/Crowded.php',
+                'count' => 2,
+            ],
+            [
+                'identifier' => 'philEnums.defaultCase',
+                'path' => 'tests/Fixture/PHPStan/Declaration/DoubleDefault.php',
+                'count' => 1,
+            ],
+            [
+                'identifier' => 'philEnums.notBitFlags',
+                'path' => 'tests/Fixture/PHPStan/Declaration/Flags.php',
+                'count' => 3,
+            ],
+            [
+                'identifier' => 'philEnums.ambiguousAlias',
+                'path' => 'tests/Fixture/PHPStan/Declaration/Numbered.php',
+                'count' => 1,
+            ],
+            [
+                'identifier' => 'philEnums.notBitFlags',
+                'path' => 'tests/Fixture/PHPStan/Declaration/PureFlags.php',
+                'count' => 1,
+            ],
+            [
+                'identifier' => 'philEnums.ambiguousAlias',
+                'path' => 'tests/Fixture/PHPStan/Declaration/Spelled.php',
+                'count' => 4,
+            ],
+            [
+                'identifier' => 'philEnums.notBitFlags',
+                'path' => 'tests/Fixture/PHPStan/Declaration/TextFlags.php',
+                'count' => 1,
+            ],
+            [
+                'identifier' => 'philEnums.requiredMetaUndeclared',
+                'path' => 'tests/Fixture/PHPStan/Declaration/Undeclared.php',
+                'count' => 1,
+            ],
+            [
+                'identifier' => 'philEnums.negativeWeight',
+                'path' => 'tests/Fixture/PHPStan/Declaration/Weighed.php',
+                'count' => 2,
             ],
         ],
     ],
