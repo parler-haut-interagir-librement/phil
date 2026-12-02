@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0e9ee33403b68c3bebeae888ffdf410bd922ade34c1c73de868d6563d67abcfd -->
+<!-- phil-dev source-sha256=456d37270a47207b77519a0196fa9bef01813be9e27ed83cd8502259872f000d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,16 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.0-alpha.
+La prochaine version est la 0.2.1-alpha.
+
+### Corrigé
+
+- Les places du catalogue français `phil_recurrence+intl-icu` (`recurrence.nth_day`, `recurrence.month_day`,
+  `recurrence.month_day_from_end`, `recurrence.set_position`) sont des arguments `selectordinal`, comme en anglais, et
+  nomment la catégorie `one` à côté de leur `=1` exact, comme le demandent les règles ordinales du français : le premier
+  jour du mois se lit « le 1er » et une place éloignée « le 21e ».
+
+## 0.2.0-alpha - 2026-12-01
 
 ### Ajouté
 
