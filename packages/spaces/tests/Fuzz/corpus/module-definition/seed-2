@@ -1,0 +1,1 @@
+[{"name":"a","label":"A","tab":{"route":"a","label":"A","before":["b"]}},{"name":"b","label":"B","tab":{"route":"b","label":"B"}},{"name":"c","label":"C","requires":["a"]}]
