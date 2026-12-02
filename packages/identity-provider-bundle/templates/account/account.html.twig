@@ -1,6 +1,7 @@
 {#
  # The account page: the name and the address, the password, and links to the pages of the modules turned on. The
- # address and the password change only after a recent proof of the account's strongest method.
+ # address and the password change only after a recent proof of the account's strongest method. After a change, the
+ # signals tell the browser's passkey provider the account's current names.
  #}
 {% extends layout %}
 {% set d = 'phil_identity_provider' %}
@@ -12,6 +13,7 @@
     {% if sent %}{{ include('@PhilIdentityProvider/_notice.html.twig', {message: 'account.sent'|trans({}, d)}) }}{% endif %}
     {% if saved %}{{ include('@PhilIdentityProvider/_notice.html.twig', {message: 'account.saved'|trans({}, d)}) }}{% endif %}
     {{ include('@PhilIdentityProvider/_errors.html.twig') }}
+    {% if passkey_signals|default(null) is not null %}{{ include('@PhilIdentityProvider/passkey/_signals.html.twig', {signals: passkey_signals}) }}{% endif %}
 
     <section aria-labelledby="phil-identity-profile">
         <h2 id="phil-identity-profile">{{ 'account.profile'|trans({}, d) }}</h2>

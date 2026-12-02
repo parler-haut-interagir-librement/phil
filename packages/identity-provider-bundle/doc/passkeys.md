@@ -95,9 +95,46 @@ are read when the container is built: clear the cache after replacing one.
 they were added and last used. A passkey is renamed at once; removing one needs a recent proof, and the last way to sign
 in — the last passkey of an account without a password — cannot be removed.
 
-## The Stimulus controller
+## The Stimulus controllers
 
 The templates `passkey/passkeys.html.twig` and `passkey/_sign_in.html.twig` drive the controller `passkey` of
 `@phil/identity-provider-bundle`, which uses `PublicKeyCredential.parseCreationOptionsFromJSON()`,
 `parseRequestOptionsFromJSON()` and `toJSON()`; a browser without them shows a message. A page of the application
 includes `_sign_in.html.twig` beside its sign-in form.
+
+## Passkeys in the autofill
+
+When the identifier field of the sign-in form holds `webauthn` in its `autocomplete`, the browser offers the site's
+passkeys in that field's autofill, beside the saved addresses, through conditional mediation:
+
+```twig
+<input name="_username" type="email" autocomplete="username webauthn">
+{{ include('@PhilIdentityProvider/passkey/_sign_in.html.twig') }}
+```
+
+On connection, the controller `passkey` of `_sign_in.html.twig` asks
+`PublicKeyCredential.isConditionalMediationAvailable()`; when the browser has it and says yes, it fetches the sign-in
+options and calls `navigator.credentials.get()` with `mediation: 'conditional'`. The request waits, without a dialog,
+until a passkey is picked in the autofill, then signs in like the button. A browser without conditional mediation gets
+no request, and the button still works. The button aborts the waiting request first, since a browser holds one WebAuthn
+request at a time, and starts it again when its own ceremony fails.
+`{{ include('@PhilIdentityProvider/passkey/_sign_in.html.twig', {conditional: false}) }}` keeps the button alone.
+
+The sign-in options of an anonymous visitor list no credential, so the autofill offers whatever passkeys the browser
+holds for the relying party, and no route tells whether an address has a passkey. The password and the sign-in link
+stay available in the same form.
+
+## Signals to the passkey provider
+
+The Signal API of WebAuthn tells the passkey provider of the browser — the password manager that keeps the passkeys —
+what changed on the site, so that it does not offer a passkey the site no longer accepts or an outdated name.
+`passkey/_signals.html.twig` and the controller `passkey-signal` send, on connection:
+
+| Signal | When | What |
+|---|---|---|
+| `PublicKeyCredential.signalAllAcceptedCredentials()` | Each display of `/account/passkeys`, which follows a removal | The relying party, the user handle and the identifiers of the passkeys that remain, all in base64url. |
+| `PublicKeyCredential.signalCurrentUserDetails()` | Each display of `/account/passkeys`, and of `/account` after a change of the name or the address, when the account has a passkey | The relying party, the user handle, the address as `name` and the display name, or the address without one, as at registration. |
+
+`Passkeys::signals()` gives these values as a `PasskeySignals`. Each signal is sent only when the browser has its method:
+a browser without the Signal API gets no call, and a signal the provider refuses changes nothing on the page. The values
+are those of the signed-in account, on its own pages, which are never cached.

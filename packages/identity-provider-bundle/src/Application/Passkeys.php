@@ -59,7 +59,7 @@ final readonly class Passkeys
             $account->id(),
             $account->email(),
             $account->displayName() ?? $account->email(),
-            array_map(static fn (Passkey $passkey): string => $passkey->credentialId(), $this->passkeys->forAccount($account->id())),
+            $this->credentialIds($account),
         );
     }
 
@@ -120,7 +120,7 @@ final readonly class Passkeys
 
         return $this->relyingParty->requestOptions(
             $challenge,
-            $account instanceof Account ? array_map(static fn (Passkey $passkey): string => $passkey->credentialId(), $this->passkeys->forAccount($account->id())) : [],
+            $account instanceof Account ? $this->credentialIds($account) : [],
         );
     }
 
@@ -184,6 +184,21 @@ final readonly class Passkeys
     }
 
     /**
+     * What the passkeys page and the account page tell the passkey provider of the browser through the Signal API: the
+     * passkeys of the account the site still accepts, and the name and display name its passkeys were registered with.
+     */
+    public function signals(Account $account): PasskeySignals
+    {
+        return new PasskeySignals(
+            $this->relyingParty->id,
+            Base64Url::encode($account->id()),
+            $this->credentialIds($account),
+            $account->email(),
+            $account->displayName() ?? $account->email(),
+        );
+    }
+
+    /**
      * @throws Refused when the name is empty or too long
      */
     public function rename(Account $account, string $passkeyId, string $name): void
@@ -212,6 +227,14 @@ final readonly class Passkeys
 
         $this->passkeys->remove($passkey);
         $this->journal->record(IdentityEventType::PasskeyRemoved, $account->id(), ['passkey' => $passkey->id()]);
+    }
+
+    /**
+     * @return list<string> base64url
+     */
+    private function credentialIds(Account $account): array
+    {
+        return array_map(static fn (Passkey $passkey): string => $passkey->credentialId(), $this->passkeys->forAccount($account->id()));
     }
 
     private function owned(Account $account, string $passkeyId): Passkey

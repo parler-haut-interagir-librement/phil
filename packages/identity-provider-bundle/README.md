@@ -39,7 +39,7 @@ people — no address of their connection, no token of a federated provider — 
 | Federated identities through the port `ExternalProvider`, linked without merging on an unverified address | Implemented and tested |
 | OpenID Connect provider: discovery, JWKS with rotation, signing keys from the database, files or a hardware security module, keys loaded once, code flow with PKCE, refresh rotation, userinfo, revocation, introspection, logout, back-channel logout, opaque and pairwise subjects, consent | Implemented and tested |
 | Doctrine stores on SQLite, MySQL 8.4 and PostgreSQL 17; memory stores for tests | Implemented and tested |
-| Templates drawn with the recipes of the kit, a Stimulus controller for passkeys | Implemented and tested |
+| Templates drawn with the recipes of the kit, Stimulus controllers for passkeys, their autofill and their signals | Implemented and tested |
 | Audit trail through `phil/audit-bundle` when installed; secrets encrypted by the KeyManagement component, in clear only when the configuration says so | Implemented and tested |
 | OpenID Foundation conformance suite: Basic OP, Config OP and RP-Initiated Logout OP plans, in Docker | Run and passed — see [OpenID conformance](doc/openid-conformance.md) |
 | Certification by the OpenID Foundation, security review by someone else | Before use in production — see [Threat model](doc/threat-model.md) and [Reviewer guide](doc/security-review.md) |
@@ -52,7 +52,7 @@ people — no address of their connection, no token of a federated provider — 
 | [Installation](doc/installation.md) | Requirements, the bundle, the firewall, the routes, the tables and the recipes of the kit. |
 | [Configuration](doc/configuration.md) | Every option, module by module, with an example. |
 | [Accounts and passwords](doc/accounts.md) | Identifiers, states, addresses by purpose, registration, verified addresses, stored links, the account page, passwords, their reset and the lock. |
-| [Passkeys](doc/passkeys.md) | WebAuthn: the ceremonies, what is checked, attestation and its policy, the Stimulus controller. |
+| [Passkeys](doc/passkeys.md) | WebAuthn: the ceremonies, what is checked, attestation and its policy, the Stimulus controllers, the autofill and the signals. |
 | [Authenticator application and recovery codes](doc/totp.md) | TOTP, recovery codes and the second step of a sign-in. |
 | [Sign-in links and phone numbers](doc/links-and-sms.md) | The `login_link` authenticator and the verification by text message. |
 | [Step-up](doc/step-up.md) | `PHIL_STEP_UP` on the sudo mode of Symfony Security 8.2, and the re-authentication page. |

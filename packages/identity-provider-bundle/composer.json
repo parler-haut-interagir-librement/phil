@@ -74,6 +74,7 @@
         "symfony/messenger": "^8.2",
         "symfony/mime": "^8.2",
         "symfony/notifier": "^8.2",
+        "symfony/panther": "^2.4",
         "symfony/translation": "^8.2",
         "symfony/translation-contracts": "^3.8",
         "symfony/twig-bridge": "^8.2",
