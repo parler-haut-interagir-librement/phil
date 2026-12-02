@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3ca79c66c12b6cec427564128c785bb4e156464f6f03666709cc1faeb2139308 -->
+<!-- phil-dev source-sha256=23b311d2e52f752609dddb44fc20545451025243f6c5994c89ae0005fa701ed7 -->
 # Clés d'accès
 
 Le module `passkeys` permet à un compte d'enregistrer des clés d'accès — des identifiants WebAuthn détectables — et de

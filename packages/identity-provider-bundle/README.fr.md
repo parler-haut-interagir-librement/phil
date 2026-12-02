@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=41b01821d1a69559c29ab7fab7c91f1dfc534c19e3a1e80122b179d3bc449f90 -->
+<!-- phil-dev source-sha256=61ae2e84525e41de0cfad7da4ff84fddbecd77050220203e9dafcafeebbf9ff0 -->
 # phil/identity-provider-bundle
 
 **Une brique d'identité ouverte pour Symfony : des comptes, un module par façon de se connecter et un fournisseur OpenID Connect.**

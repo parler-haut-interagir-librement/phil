@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=245ba4dd82233e96421affef385ff15b0a3f8fe12537e794ace04a8537419b06 -->
+<!-- phil-dev source-sha256=59890f62ce42f4ed0b93f4279bd3ffe173bf0b989e531a955c14a912ae0ec6a9 -->
 # Installation
 
 ```sh
