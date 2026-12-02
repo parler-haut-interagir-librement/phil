@@ -4,9 +4,7 @@ All notable changes to `phil/identity-provider-bundle` will be documented in thi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.4.3-alpha.
+## 0.4.3-alpha - 2026-12-01
 
 ### Security
 

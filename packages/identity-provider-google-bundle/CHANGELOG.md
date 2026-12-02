@@ -35,4 +35,3 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - The documentation in `doc/`: installation, configuration, linking accounts, Cross-Account Protection, extension
   points, testing and reference.
 - `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`.
-

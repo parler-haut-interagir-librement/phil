@@ -4,9 +4,7 @@ All notable changes to `phil/monitoring-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-01
 
 An alert without an admin recipient on the email or sms channel is logged. See
 [Heartbeats](doc/heartbeats.md#the-alerts).
