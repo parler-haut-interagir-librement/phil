@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1d8ec6244a9708293ca5e78ef20682bff2b5bed616bae550209f076fb951d6b8 -->
+<!-- phil-dev source-sha256=ff4a1542d76824f0863c262482cda2faf51997760ce0cc457d3eee880921911e -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -10,7 +10,7 @@
 | La configuration et les services | L'arbre, les valeurs par défaut, les services, ce qui est ajouté au préalable et quand |
 | `DirectoryRoutes` | Les routes de chaque genre, leurs noms, leurs méthodes et leurs contraintes |
 | `ListingVoter`, `Actors` | Chaque attribut pour l'auteur, un rédacteur, un inconnu, un administrateur et une personne non connectée |
-| Un répertoire dans une application | La rédaction, la modification en tant que rédacteur, le brouillon conservé, la publication, l'historique, un ancien *slug* redirigé, le plan du site, un *slug* déjà pris, les pages d'un genre, une fiche sans *slug* laissée de côté, les fiches liées des deux côtés et leurs vérifications, les fiches qui en nomment une recherchées parmi les lignes actives, un utilisateur effacé, et rien de lui resté dans les lignes brutes selon `AssertsRawErasure` de `phil/privacy-bundle`, une fiche gardée hors des moteurs de recherche puis non listée : le plan du site, la liste de son genre, les fiches liées, ses directives aux robots et qui peut décider |
+| Un répertoire dans une application | La rédaction, la modification en tant que rédacteur, le brouillon conservé, la publication, l'historique, un ancien *slug* redirigé, le plan du site, un *slug* déjà pris, les pages d'un genre, une fiche sans *slug* laissée de côté, les fiches liées des deux côtés et leurs vérifications, les fiches qui en nomment une recherchées parmi les lignes actives, un utilisateur effacé, et rien de lui resté dans les lignes brutes selon `AssertsRawErasure` de `phil/privacy-bundle`, un répertoire plus grand qu'un lot effacé avec les entités de l'appelant toujours gérées, une fiche gardée hors des moteurs de recherche puis non listée : le plan du site, la liste de son genre, les fiches liées, ses directives aux robots et qui peut décider |
 
 Une suite fonctionnelle démarre un noyau avec FrameworkBundle, DoctrineBundle sur un fichier SQLite, TwigBundle,
 content-bundle et le bundle, avec les services de sécurité construits à la main : `DirectoryBundleTest` se connecte en

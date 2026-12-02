@@ -140,3 +140,8 @@ $directory->eraseUser('ada@example.com');   // how many listings and versions ch
 editors — and off those it edits, and empties the `editedBy` of every version it wrote, draft and published, in one
 transaction (`UserErasure`, whose Doctrine adapter is `DoctrineUserErasure`). The listings and their versions stay,
 with what they say.
+
+`DoctrineUserErasure` flushes every 500 listings and versions it walks (`DoctrineUserErasure::BATCH`) and detaches
+those it loaded, so that its unit of work stays within one batch however large the directory is. A listing or a version
+the caller loaded before `eraseUser()` stays managed and reads the erasure; so does every entity of another class, and a
+change the caller made to them is flushed with the erasure.

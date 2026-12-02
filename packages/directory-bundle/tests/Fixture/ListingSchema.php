@@ -41,6 +41,16 @@ final class ListingSchema
 
     public static function of(Connection $connection, bool $listening): Schema
     {
+        $entityManager = self::manager($connection, $listening);
+
+        return new SchemaTool($entityManager)->getSchemaFromMetadata(array_map($entityManager->getClassMetadata(...), [Listing::class, ListingDimension::class]));
+    }
+
+    /**
+     * The entity manager of those tables on a connection, with no table created.
+     */
+    public static function manager(Connection $connection, bool $listening): EntityManager
+    {
         $types = [
             ListingId::class => new IdentifierType(ListingId::class),
             DimensionContentId::class => new IdentifierType(DimensionContentId::class),
@@ -78,6 +88,6 @@ final class ListingSchema
             $events->addEventListener(Events::loadClassMetadata, new BinaryKeysListener());
         }
 
-        return new SchemaTool($entityManager)->getSchemaFromMetadata(array_map($entityManager->getClassMetadata(...), [Listing::class, ListingDimension::class]));
+        return $entityManager;
     }
 }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ba109a42f7fd3293adbfe299f102b738aeb37cc8925ee18d0fe943c41aa020df -->
+<!-- phil-dev source-sha256=e74bed7575e6b7adfe01a8809ce4683675d38491e804bd067b2e7da45738a934 -->
 # Fiches
 
 Une fiche est une racine de contenu de `phil/content-bundle`, avec une ligne par version, par étape et par locale. Ses
@@ -145,3 +145,8 @@ $directory->eraseUser('ada@example.com');   // how many listings and versions ch
 nomment leurs rédacteurs — et de celles qu'il modifie, et vide le `editedBy` de chaque version qu'il a écrite, brouillon
 ou publiée, en une seule transaction (`UserErasure`, dont l'adaptateur Doctrine est `DoctrineUserErasure`). Les fiches
 et leurs versions restent, avec ce qu'elles disent.
+
+`DoctrineUserErasure` appelle `flush()` toutes les 500 fiches et versions parcourues (`DoctrineUserErasure::BATCH`) et
+détache celles qu'il a chargées, pour que son unité de travail tienne dans un lot quelle que soit la taille du
+répertoire. Une fiche ou une version que l'appelant a chargée avant `eraseUser()` reste gérée et voit l'effacement ;
+toute entité d'une autre classe aussi, et une modification que l'appelant leur a faite part avec l'effacement.
