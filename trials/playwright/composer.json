@@ -1,0 +1,23 @@
+{
+    "name": "phil/playwright-trial",
+    "description": "A trial of Playwright-PHP against the Panther suites of checkin-bundle and data-table-bundle, outside every gate.",
+    "license": "MIT",
+    "type": "project",
+    "require": {
+        "php": ">=8.5"
+    },
+    "require-dev": {
+        "playwright-php/playwright": "^1.6",
+        "playwright-php/playwright-symfony": "^0.12"
+    },
+    "minimum-stability": "stable",
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\PlaywrightTrial\\": "src/"
+        }
+    },
+    "config": {
+        "allow-plugins": false,
+        "sort-packages": true
+    }
+}
