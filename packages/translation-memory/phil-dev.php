@@ -56,6 +56,14 @@ return [
                     'if \\(\\(\\$(?:target|source)\\[\\$tag\\] \\?\\? 0\\) < \\$count\\) \\{',
                 ],
             ],
+            // The categories of a language always end with `other`, which `PluralRules::of()` adds to the categories it
+            // orders: the list ordered is never empty, and the fallback of `ordered()` is never read; it only keeps the
+            // list non-empty for the types.
+            'ArrayItemRemoval' => [
+                'ignoreSourceCodeByRegex' => [
+                    'return \\[\\] === \\$ordered \\? \\[\'other\'\\] : \\$ordered;',
+                ],
+            ],
             // The closing apostrophe of a quoted brace is searched from the character after the apostrophe: that character
             // is the brace, so a search from the one after it finds the same apostrophe.
             'IncrementInteger' => [

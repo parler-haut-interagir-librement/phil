@@ -4,6 +4,26 @@ All notable changes to `phil/translation-memory` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Added
+
+- `Plurals::accepted()`: the plural categories a language accepts for whole numbers, those it needs and those only
+  large numbers take, such as `many` for a million in French.
+
+### Changed
+
+- Requires `ext-intl`, whose plural rules give the categories of `Plurals`.
+
+### Fixed
+
+- `Plurals` probes the plural rules of ICU with whole numbers, for the full language tag, instead of a table of
+  languages: Latvian, Romanian, Slovenian, Maltese and every other language ICU knows get the categories they need
+  instead of `other` alone, and `many` for a million in French, Spanish, Italian, Portuguese and Catalan is accepted
+  without being required.
+
 ## 0.1.0-alpha - 2026-11-12
 
 ### Added

@@ -7,14 +7,18 @@ namespace Phil\TranslationMemory\Tests\Unit\Check;
 use Phil\TranslationMemory\Check\Checked;
 use Phil\TranslationMemory\Check\CheckIssue;
 use Phil\TranslationMemory\Check\IcuPlurals;
+use Phil\TranslationMemory\Check\PluralRules;
 use Phil\TranslationMemory\Check\Plurals;
 use Phil\TranslationMemory\LanguageTag;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
+use ReflectionProperty;
 
 #[CoversClass(Plurals::class)]
 #[CoversClass(IcuPlurals::class)]
+#[CoversClass(PluralRules::class)]
 final class PluralsTest extends TestCase
 {
     /**
@@ -98,6 +102,9 @@ final class PluralsTest extends TestCase
         yield 'no plural in the source' => ['Hello {name}', 'Bonjour', 'fr', []];
         yield 'no brace in the source' => ['Hello', '{', 'fr', []];
         yield 'entities decoded' => ['{n, plural, one {&lt;b&gt;} other {x}}', '{n, plural, one {a} other {b}}', 'fr', []];
+        yield 'French many for a million accepted' => [$source, '{count, plural, one {# point} many {# de points} other {# points}}', 'fr', []];
+        yield 'Latvian lacking zero' => [$source, '{count, plural, one {# punkts} other {# punkti}}', 'lv', ['The plural of “count” lacks the forms zero.']];
+        yield 'Russian lacking other' => [$source, '{count, plural, one {# очко} few {# очка} many {# очков}}', 'ru', ['The plural of “count” lacks the forms other.']];
     }
 
     /**
@@ -112,15 +119,72 @@ final class PluralsTest extends TestCase
         self::assertSame([] === $issues ? [] : ['plurals'], array_values(array_unique(array_map(static fn (CheckIssue $issue): string => $issue->check, $found))));
     }
 
-    public function testKnowsTheCategoriesOfWholeNumbers(): void
+    /**
+     * @return iterable<string, array{string, list<string>, list<string>}>
+     */
+    public static function languages(): iterable
+    {
+        yield 'Canadian French' => ['fr-CA', ['one', 'other'], ['one', 'many', 'other']];
+        yield 'French' => ['fr', ['one', 'other'], ['one', 'many', 'other']];
+        yield 'Spanish' => ['es', ['one', 'other'], ['one', 'many', 'other']];
+        yield 'Italian' => ['it', ['one', 'other'], ['one', 'many', 'other']];
+        yield 'Portuguese' => ['pt', ['one', 'other'], ['one', 'many', 'other']];
+        yield 'European Portuguese' => ['pt-PT', ['one', 'other'], ['one', 'many', 'other']];
+        yield 'Catalan' => ['ca', ['one', 'other'], ['one', 'many', 'other']];
+        yield 'English' => ['en', ['one', 'other'], ['one', 'other']];
+        yield 'Czech' => ['cs', ['one', 'few', 'other'], ['one', 'few', 'other']];
+        yield 'Romanian' => ['ro', ['one', 'few', 'other'], ['one', 'few', 'other']];
+        yield 'Russian' => ['ru', ['one', 'few', 'many', 'other'], ['one', 'few', 'many', 'other']];
+        yield 'Hebrew' => ['he', ['one', 'two', 'other'], ['one', 'two', 'other']];
+        yield 'Slovenian' => ['sl', ['one', 'two', 'few', 'other'], ['one', 'two', 'few', 'other']];
+        yield 'Latvian' => ['lv', ['zero', 'one', 'other'], ['zero', 'one', 'other']];
+        yield 'Irish' => ['ga', ['one', 'two', 'few', 'many', 'other'], ['one', 'two', 'few', 'many', 'other']];
+        yield 'Arabic' => ['ar', ['zero', 'one', 'two', 'few', 'many', 'other'], ['zero', 'one', 'two', 'few', 'many', 'other']];
+        yield 'Traditional Chinese' => ['zh-Hant', ['other'], ['other']];
+        yield 'unknown language' => ['tlh', ['other'], ['other']];
+    }
+
+    /**
+     * @param list<string> $needed
+     * @param list<string> $accepted
+     */
+    #[DataProvider('languages')]
+    public function testProbesTheCategoriesOfWholeNumbersInIcu(string $language, array $needed, array $accepted): void
     {
         self::assertSame('plurals', new Plurals()->name());
-        self::assertSame(['one', 'other'], Plurals::categories(LanguageTag::of('fr-CA')));
-        self::assertSame(['one', 'few', 'other'], Plurals::categories(LanguageTag::of('cs')));
-        self::assertSame(['one', 'few', 'many', 'other'], Plurals::categories(LanguageTag::of('ru')));
-        self::assertSame(['one', 'two', 'other'], Plurals::categories(LanguageTag::of('he')));
-        self::assertSame(['one', 'two', 'few', 'many', 'other'], Plurals::categories(LanguageTag::of('ga')));
-        self::assertSame(['zero', 'one', 'two', 'few', 'many', 'other'], Plurals::categories(LanguageTag::of('ar')));
-        self::assertSame(['other'], Plurals::categories(LanguageTag::of('zh-Hant')));
+        self::assertSame($needed, Plurals::categories(LanguageTag::of($language)));
+        self::assertSame($accepted, Plurals::accepted(LanguageTag::of($language)));
+        self::assertSame($needed, Plurals::categories(LanguageTag::of($language)), 'The categories kept are the same.');
+    }
+
+    public function testKeepsTheCategoriesOfTheLanguagesAskedLast(): void
+    {
+        foreach (range(1, PluralRules::KNOWN_AT_MOST + 6) as $index) {
+            self::assertSame(['other'], Plurals::categories(LanguageTag::of('x'.str_repeat('a', 1 + intdiv($index, 26)).\chr(97 + $index % 26))));
+        }
+
+        self::assertSame(['one', 'other'], Plurals::categories(LanguageTag::of('fr')));
+        self::assertSame(['one', 'many', 'other'], Plurals::accepted(LanguageTag::of('fr')));
+
+        $known = new ReflectionProperty(PluralRules::class, 'known')->getValue();
+        self::assertIsArray($known);
+        self::assertCount(PluralRules::KNOWN_AT_MOST, $known);
+        self::assertSame('fr', array_key_last($known));
+        self::assertArrayNotHasKey('xab', $known, 'The language asked first is forgotten first.');
+    }
+
+    public function testProbesTheNumbersZeroTo199ThenThePowersOfTenFromThreeToFifteen(): void
+    {
+        $taken = new ReflectionMethod(PluralRules::class, 'taken')->invoke(null, 'fr');
+
+        self::assertIsArray($taken);
+        self::assertCount(200 + 13, $taken);
+        self::assertSame('one', $taken[0], '0 is singular in French.');
+        self::assertSame('one', $taken[1]);
+        self::assertSame('other', $taken[2]);
+        self::assertSame('other', $taken[199]);
+        self::assertSame('other', $taken[200], '10^3.');
+        self::assertSame('many', $taken[203], '10^6.');
+        self::assertSame('many', $taken[212], '10^15.');
     }
 }

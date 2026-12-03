@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8f259e503070ee81ce0a487c5be7af2575119262b780538ef70720dd27a5689d -->
+<!-- phil-dev source-sha256=c49b8cde37aa52eedddc4f56948ca296b977272dd4d96c594199510bda8caf11 -->
 # Référence
 
 | Type | Sorte | Rôle |
@@ -43,6 +43,7 @@
 | `Phil\TranslationMemory\Check\Tags` | `final readonly class` | Les balises de la source |
 | `Phil\TranslationMemory\Check\Plurals` | `final readonly class` | Les formes des pluriels ICU |
 | `Phil\TranslationMemory\Check\IcuPlurals` | `final class`, interne | Les arguments de pluriel d'un message ICU |
+| `Phil\TranslationMemory\Check\PluralRules` | `final class`, interne | Les catégories de pluriel d'une langue, sondées dans ICU |
 | `Phil\TranslationMemory\Check\SameAsSource` | `final readonly class` | Une cible identique à sa source |
 | `Phil\TranslationMemory\Check\MaxSize` | `final readonly class` | La plus grande largeur à laquelle une cible peut être dessinée |
 | `Phil\TranslationMemory\Check\AdvanceWidths` | `final readonly class` | Une largeur calculée à partir des chasses d'une police |

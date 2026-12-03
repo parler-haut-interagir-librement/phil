@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4eb9632754d497489f5f9ff9e59de47b7622311c8e0611c31ec08a5f1faec087 -->
+<!-- phil-dev source-sha256=db84187f6dba39be1c4489df69b44263ba59f1a89ad2d777e2808f164d5efdef -->
 # phil/translation-memory
 
 **Traduire des documents segment par segment, réutiliser ce qui a déjà été traduit, et garder des termes cohérents.**
@@ -19,7 +19,7 @@ pages, règles, livres, aide. Les traducteurs travaillent segment par segment. L
 fois la même phrase, le glossaire garde le vocabulaire d'un jeu ou d'un produit, et quand un auteur modifie la source,
 seuls les segments qui ont changé demandent du travail de nouveau.
 
-C'est une bibliothèque PHP simple dont les prérequis sont `ext-ctype`, `ext-dom`, `ext-libxml`,
+C'est une bibliothèque PHP simple dont les prérequis sont `ext-ctype`, `ext-dom`, `ext-intl`, `ext-libxml`,
 `ext-mbstring`, `phil/ujo` (UJO (Universal JSON Output), le format de document à blocs), `phil/text-diff`, qui montre ce
 qui a changé dans la source d'un segment périmé, et `phil/fonts`, qui lit la table des caractères de la police d'un
 gabarit. La bibliothèque n'enregistre rien : l'application conserve les segments où elle veut et donne un stockage à la
@@ -101,7 +101,8 @@ $french = $segmenter->assemble($document, $segments);  // a UJO document, untran
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, `ext-ctype`, `ext-dom`, `ext-libxml`, `ext-mbstring`, `phil/ujo`, `phil/text-diff` et `phil/fonts`.
+PHP 8.5 ou plus récent, `ext-ctype`, `ext-dom`, `ext-intl`, `ext-libxml`, `ext-mbstring`, `phil/ujo`, `phil/text-diff`
+et `phil/fonts`.
 
 ## Contribuer
 

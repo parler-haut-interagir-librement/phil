@@ -42,6 +42,7 @@
 | `Phil\TranslationMemory\Check\Tags` | `final readonly class` | The tags of the source |
 | `Phil\TranslationMemory\Check\Plurals` | `final readonly class` | The forms of ICU plurals |
 | `Phil\TranslationMemory\Check\IcuPlurals` | `final class`, internal | The plural arguments of an ICU message |
+| `Phil\TranslationMemory\Check\PluralRules` | `final class`, internal | The plural categories of a language, probed in ICU |
 | `Phil\TranslationMemory\Check\SameAsSource` | `final readonly class` | A target identical to its source |
 | `Phil\TranslationMemory\Check\MaxSize` | `final readonly class` | The widest a target may be drawn |
 | `Phil\TranslationMemory\Check\AdvanceWidths` | `final readonly class` | A width from the advances of a font |

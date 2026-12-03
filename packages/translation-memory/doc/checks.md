@@ -49,21 +49,29 @@ application's own included, in the order given.
 
 ### Plural categories
 
-`Plurals::categories($language)` gives the categories a language needs for whole numbers, from the CLDR cardinal
-rules, by primary language:
+`Plurals::categories($language)` gives the categories a language needs for whole numbers, and
+`Plurals::accepted($language)` those it accepts. Both come from the plural rules of ICU, probed with whole numbers, for
+the full tag — `pt` and `pt-PT` may differ:
 
-| Categories | Languages |
-|---|---|
-| `one`, `other` | af, bg, ca, da, de, el, en, es, et, eu, fi, fr, gl, hu, it, nb, nl, nn, no, pt, sv, tr |
-| `one`, `few`, `other` | bs, cs, hr, lt, sk, sr |
-| `one`, `few`, `many`, `other` | be, pl, ru, uk |
-| `one`, `two`, `other` | he |
-| `one`, `two`, `few`, `many`, `other` | ga |
-| `zero`, `one`, `two`, `few`, `many`, `other` | ar, cy |
-| `other` | any other language |
+- a category that a number from 0 to 199 takes is needed — every rule on the last two digits shows there;
+- a category that only a power of ten up to 10^15 takes is accepted and never required, such as `many` for a million in
+  French, Spanish, Italian, Portuguese and Catalan;
+- `other` is always needed, as ICU asks of every plural, even in Russian or Polish, where no whole number takes it.
 
-Explicit cases such as `=0` are welcome and never required. Text between apostrophes is literal, as ICU reads it, and
-arguments nest sixteen deep at most.
+| Language | Needed | Also accepted |
+|---|---|---|
+| en, de | `one`, `other` | |
+| fr, es, it, pt, ca | `one`, `other` | `many` |
+| cs, lt, ro | `one`, `few`, `other` | |
+| ru, pl, uk | `one`, `few`, `many`, `other` | |
+| he | `one`, `two`, `other` | |
+| sl | `one`, `two`, `few`, `other` | |
+| lv | `zero`, `one`, `other` | |
+| ar, cy | `zero`, `one`, `two`, `few`, `many`, `other` | |
+| zh, ja, a language ICU does not know | `other` | |
+
+The categories of the 64 languages asked last are kept. Explicit cases such as `=0` are welcome and never required.
+Text between apostrophes is literal, as ICU reads it, and arguments nest sixteen deep at most.
 
 ## Flags
 
