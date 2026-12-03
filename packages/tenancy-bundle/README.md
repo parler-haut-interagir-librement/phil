@@ -21,9 +21,11 @@ command, and two Twig functions. Several sites can live in one application: each
 its tenant, shops by domain share one checkout and one customer account, a session signed in on one tenant is not
 signed in on another, a tenant can sign its members in with its own firewall and load them from its own user provider,
 and each tenant's mail leaves through its own transport and sender. Each tenant reads and writes its own part of
-`cache.app` and of the pools built on it, tags included. Messenger, the Console component, Twig, the Security
-component, the Mailer component and the Cache component are optional. The application supplies the
-reachable tenants through the `ReachableTenantsProvider` port, and the store of the choice is a port as well.
+`cache.app` and of the pools built on it, tags included. With a data key store of Symfony's KeyManagement, the
+encrypted columns of each tenant get data keys of their own, which are destroyed when the tenant leaves. Messenger,
+the Console component, Twig, the Security component, the Mailer component, the Cache component and KeyManagement are
+optional. The application supplies the reachable tenants through the `ReachableTenantsProvider` port, and the store of
+the choice is a port as well.
 
 ## Status
 
@@ -43,6 +45,7 @@ reachable tenants through the `ReachableTenantsProvider` port, and the store of 
 | `TenantRequestMatcher`, `TenantUserProviders` | Implemented and tested; registered with `authentication.tenant_firewalls` and `tenant_user_providers` |
 | `TenantMailSettings`, `ConfiguredTenantMailSettings`, `TenantMail`, `TenantTransports` | Implemented and tested; registered with `mailer` settings |
 | `TenantScopedPool`, `TenantScopedTagAwarePool`, `TenantCacheNamespace`, `TenantCachePass` | Implemented and tested; `cache.app` and the pools built on it scoped when `symfony/cache` is installed |
+| `TenantScopedEnvelopes`, `TenantEncryptedColumns`, `TenantKeyGuard`, `TenantDataKeys`, `TenantKeyScope`, `TenantKeyRefused` | Implemented and tested; registered with a KeyManagement data key store |
 | `ReachableTenantsProvider` | Port; the application implements it |
 | `TenantPlacement`, `Placement` | Port and value object; a database bundle or the application implements the port |
 | `PhilTenancyBundle` | Configuration `phil_tenancy` |
@@ -62,6 +65,8 @@ reachable tenants through the `ReachableTenantsProvider` port, and the store of 
 - [Mail per tenant](doc/mail.md): each tenant's transport, sender and reply address.
 - [Cache per tenant](doc/cache.md): `cache.app` and the pools built on it scoped to the active tenant, a
   sub-namespace and prefixed tags for each tenant, the pools every tenant shares, and the behaviour in a worker.
+- [Data keys per tenant](doc/tenant-keys.md): the encrypted columns of each tenant under data keys of their own, the
+  writes refused in another tenant, the destruction of the keys of a tenant that leaves, and what it does not reach.
 - [The active tenant](doc/active-tenant.md): why the active tenant belongs to the application, `TenantId` and its
   refusals, `ReachableTenants`, the `ActiveTenant` service and a request from end to end.
 - [Resolution and switching](doc/resolution.md): the resolution table, the switch rule, `Resolution`, `Outcome`

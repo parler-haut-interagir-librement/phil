@@ -9,13 +9,20 @@ use LogicException;
 /**
  * A tenant scope the filter cannot apply: a field it cannot turn into a single column, or an attribute on a
  * subclass of an inheritance hierarchy whose root does not carry it. This is a mapping error, raised rather
- * than ignored: an entity the filter skips would be visible across every tenant.
+ * than ignored: an entity the filter skips would be visible across every tenant. It also names an encryption key
+ * shared by a column of a tenant-scoped entity and a column of an entity every tenant shares, whose values would be
+ * encrypted under a key of each tenant.
  */
 final class MisconfiguredTenantScope extends LogicException
 {
     public static function forField(string $entity, string $field): self
     {
         return new self(\sprintf('The tenant-scoped entity "%s" names the field "%s", which is neither a mapped field nor a single-column association.', $entity, $field));
+    }
+
+    public static function sharedKey(string $key, string $scoped, string $shared): self
+    {
+        return new self(\sprintf('The encryption key "%s" is named by a column of the tenant-scoped entity "%s" and by a column of "%s", which is not tenant-scoped: give each of them a key of its own, since the first is encrypted under a key of each tenant.', $key, $scoped, $shared));
     }
 
     public static function onSubclass(string $root, string $subclass): self

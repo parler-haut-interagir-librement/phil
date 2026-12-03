@@ -33,6 +33,7 @@ use Phil\TenancyBundle\Infrastructure\Http\RedirectHostAlias;
 use Phil\TenancyBundle\Infrastructure\Http\ResolveActiveTenant;
 use Phil\TenancyBundle\Infrastructure\Http\ResolveHostTenant;
 use Phil\TenancyBundle\Infrastructure\Http\SwitchActiveTenant;
+use Phil\TenancyBundle\Infrastructure\KeyManagement\TenantKeysPass;
 use Phil\TenancyBundle\Infrastructure\Mailer\ConfiguredTenantMailSettings;
 use Phil\TenancyBundle\Infrastructure\Mailer\Contract\TenantMailSettings;
 use Phil\TenancyBundle\Infrastructure\Mailer\TenantTransports;
@@ -49,6 +50,7 @@ use Symfony\Component\Config\Definition\Configuration;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\Config\Definition\Processor;
 use Symfony\Component\Console\ConsoleEvents;
+use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
@@ -72,7 +74,8 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_it
  * sessions scoped to a tenant, the firewalls and user providers of each tenant, and the mail of each tenant.
  * `cache.app` and the pools built on it are scoped to the active tenant, except the pools every tenant shares. The
  * Doctrine filter is registered enabled on the default entity manager; the row-level security of PostgreSQL, a second
- * barrier behind it, is off until enabled.
+ * barrier behind it, is off until enabled. With a data key store of Symfony's KeyManagement, the encrypted columns of
+ * the tenant-scoped entities get a data key of each tenant.
  */
 final class PhilTenancyBundle extends AbstractBundle
 {
@@ -96,6 +99,9 @@ final class PhilTenancyBundle extends AbstractBundle
     {
         parent::build($container);
         $container->addCompilerPass(new TenantCachePass(self::ACTIVATION_TAG));
+        // Before the passes of DoctrineBundle that read the `doctrine.event_listener` tag, which the guard carries:
+        // compiler passes are ordered by their priority alone.
+        $container->addCompilerPass(new TenantKeysPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, 1);
     }
 
     #[Override]
@@ -248,6 +254,10 @@ final class PhilTenancyBundle extends AbstractBundle
                         ->end()
                     ->end()
                 ->end()
+                ->arrayNode('tenant_keys')
+                    ->info("With a data key store of Symfony's KeyManagement (key_management.store), encrypts the #[Encrypted] columns of the tenant-scoped entities under a data key of their tenant and of their column, so that destroying the keys of a tenant leaves its values unreadable.")
+                    ->canBeDisabled()
+                ->end()
                 ->arrayNode('row_level_security')
                     ->info('The row-level security of PostgreSQL, behind the Doctrine filter: the active tenant in a session variable of each connection, and the policies that compare each row to it.')
                     ->canBeEnabled()
@@ -299,7 +309,7 @@ final class PhilTenancyBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{store: string, reachable_tenants: ?string, doctrine_filter: bool, request: array{enabled: bool, selector_route: ?string, ignored_routes: list<string>}, console: bool, hosts: array<string, string>, host_aliases: array<string, string>, redirect_host_aliases: bool, shops: array<string, array{includes: list<string>}>, authentication: array{enabled: bool, user_providers: list<string>, account_sharing: ?string, shared_sessions: bool, shared_tenants: list<list<string>>, tenant_firewalls: array<string, list<string>>, tenant_user_providers: array<string, array{tenants: array<string, string>, default: ?string}>}, mailer: array{settings: ?string, platform_sender: ?string, tenants: array<string, array{transport: ?string, sender: ?string, name: ?string, reply_to: ?string}>}, cache: array{enabled: bool, global_pools: list<string>}, row_level_security: array{enabled: bool, connection: string, entity_manager: string, setting: string, policy: string}} $config */
+        /** @var array{store: string, reachable_tenants: ?string, doctrine_filter: bool, request: array{enabled: bool, selector_route: ?string, ignored_routes: list<string>}, console: bool, hosts: array<string, string>, host_aliases: array<string, string>, redirect_host_aliases: bool, shops: array<string, array{includes: list<string>}>, authentication: array{enabled: bool, user_providers: list<string>, account_sharing: ?string, shared_sessions: bool, shared_tenants: list<list<string>>, tenant_firewalls: array<string, list<string>>, tenant_user_providers: array<string, array{tenants: array<string, string>, default: ?string}>}, mailer: array{settings: ?string, platform_sender: ?string, tenants: array<string, array{transport: ?string, sender: ?string, name: ?string, reply_to: ?string}>}, cache: array{enabled: bool, global_pools: list<string>}, tenant_keys: array{enabled: bool}, row_level_security: array{enabled: bool, connection: string, entity_manager: string, setting: string, policy: string}} $config */
         $services = $container->services();
 
         $builder->registerForAutoconfiguration(TenantActivation::class)->addTag(self::ACTIVATION_TAG);
@@ -336,6 +346,9 @@ final class PhilTenancyBundle extends AbstractBundle
             // Read by TenantCachePass, once every pool is registered.
             $builder->setParameter(TenantCachePass::GLOBAL_POOLS_PARAMETER, $config['cache']['global_pools']);
         }
+
+        // Read by TenantKeysPass, once the data key store of KeyManagementBundle is registered.
+        $builder->setParameter(TenantKeysPass::ENABLED_PARAMETER, $config['tenant_keys']['enabled']);
 
         if ($config['row_level_security']['enabled']) {
             $this->loadRowLevelSecurity($config['row_level_security'], $container);

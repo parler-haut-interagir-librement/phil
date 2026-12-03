@@ -4,6 +4,24 @@ All notable changes to `phil/tenancy-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.5-alpha.
+
+### Added
+
+- Data keys per tenant: with a data key store of Symfony's KeyManagement (`key_management.store`) and its Doctrine ORM
+  bridge, the `#[Encrypted]` columns of a `#[TenantScoped]` entity are encrypted under a data key of their tenant and of
+  their column, `tenant:<SHA-256 of the tenant>:<scope of the column>`, while the entities every tenant shares keep the
+  data key of their column. `TenantScopedEnvelopes` decorates `key_management.stored_envelope_encrypter` and refuses
+  such a value in no tenant; `TenantKeyGuard` refuses a flush that would encrypt it under the key of another tenant than
+  its own, even with the filter disabled; a key named both by a tenant-scoped entity and by a shared one stops the first
+  encryption with `MisconfiguredTenantScope`. On by default, `phil_tenancy.tenant_keys: false` turns it off.
+- `TenantDataKeys::destroy()` and the `phil:tenancy:keys:destroy` command, confirmed or `--force`, delete the data keys
+  of a tenant that leaves and make the store of the process forget them: its encrypted values can no longer be read,
+  while the other tenants read theirs. The documentation says what the destruction does not reach: the backups taken
+  before, the blind indexes and the columns in the clear.
+
 ## 0.2.4-alpha - 2026-12-01
 
 ### Security

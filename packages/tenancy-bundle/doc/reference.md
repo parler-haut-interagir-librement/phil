@@ -39,7 +39,7 @@ Every public type of the bundle, by layer.
 | Type | Kind | Role | State |
 |---|---|---|---|
 | `Doctrine\ActiveTenantFilter` | `final class`, ORM `SQLFilter` | Restricts `#[TenantScoped]` entities to the active tenant; fails closed | Implemented and tested; registered enabled by the bundle |
-| `Exception\MisconfiguredTenantScope` | `final class`, `LogicException` | A scope the filter cannot apply | Implemented and tested |
+| `Exception\MisconfiguredTenantScope` | `final class`, `LogicException` | A scope the filter cannot apply, or an encryption key named by a tenant-scoped entity and a shared one | Implemented and tested |
 | `Doctrine\DoctrineTenantActivation` | `final readonly class`, `TenantActivation` | Sets the context's tenant on every enabled filter; detaches the tenant-scoped entities of the identity map when the tenant changes; a fresh filter on leaving | Implemented and tested |
 | `Doctrine\TenantColumn` | `final class` | `of()`: the tenant column of an entity, as the filter and the policies read it; `field()`: the field or association that holds it | Implemented and tested |
 | `Doctrine\EntityTenant` | `final class` | `of()`: the tenant reference an entity holds, through a field or the identifier of an associated tenant entity | Implemented and tested |
@@ -77,6 +77,14 @@ Every public type of the bundle, by layer.
 | `Cache\TenantPools` | `final class` | The pool of each tenant derived through `withSubNamespace()`, kept while in use | Implemented and tested |
 | `Cache\TenantTags` | `final class`, static functions | The tags of an item prefixed on saving, stripped on reading | Implemented and tested |
 | `Cache\TenantCachePass` | `final readonly class`, compiler pass | Decorates the pools built on `cache.app`, except the shared ones | Implemented and tested |
+| `KeyManagement\TenantKeyScope` | `final class`, static functions | The scope of the data key of a tenant and a column; the prefix every scope of a tenant shares | Implemented and tested |
+| `KeyManagement\TenantEncryptedColumns` | `final class` | The scopes and fields of the encrypted columns of the tenant-scoped entities, read once from the mapping | Implemented and tested |
+| `KeyManagement\TenantScopedEnvelopes` | `final readonly class`, `EnvelopeEncrypterInterface`, `EnvelopeDecrypterInterface` | Encrypts a value of a tenant-scoped entity under the data key of the active tenant and its column; refuses in no tenant | Implemented and tested; decorates `key_management.stored_envelope_encrypter` |
+| `KeyManagement\TenantKeyGuard` | `final readonly class`, Doctrine listener | Refuses a flush that would encrypt a value of an entity under the key of another tenant | Implemented and tested |
+| `KeyManagement\TenantDataKeys` | `final readonly class` | `destroy()`: deletes the data keys of a tenant and makes the store forget them | Implemented and tested |
+| `KeyManagement\TenantKeysPass` | `final readonly class`, compiler pass | Registers the above when `key_management.store` is configured | Implemented and tested |
+| `Exception\TenantKeyRefused` | `final class`, `RuntimeException` | The encryption or the flush refused in no tenant or in another tenant | Implemented and tested |
+| `Console\DestroyTenantKeysCommand` | console command | `phil:tenancy:keys:destroy`: the keys of a tenant, once confirmed | Implemented and tested |
 | `Twig\TenancyExtension` | `final readonly class`, Twig attribute extension | `active_tenant()`, `reachable_tenants()` | Implemented and tested |
 
 ## The bundle

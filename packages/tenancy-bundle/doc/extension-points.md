@@ -15,6 +15,7 @@ activations.
 | `Infrastructure\Mailer\Contract\TenantMailSettings` | port | the bundle (`ConfiguredTenantMailSettings`), or the application | `phil_tenancy.mailer.settings` |
 | `Application\Event\HostTenantResolved` | event | the bundle dispatches it | a listener of the application or of a commerce bundle |
 | `Domain\Attribute\TenantScoped` | class attribute | each tenant-owned root entity | none; read by `ActiveTenantFilter` |
+| `Symfony\Component\KeyManagement\Bridge\DoctrineOrm\Attribute\Encrypted` | property attribute | the encrypted columns of a tenant-scoped entity | none; read by `TenantEncryptedColumns`, which gives each tenant its data keys ([tenant-keys.md](tenant-keys.md)) |
 | `Infrastructure\Doctrine\ActiveTenantFilter` | ORM filter | the bundle | registered enabled by the bundle (`doctrine_filter`), or by the application under `ActiveTenantFilter::NAME` |
 
 `TenantActivation` is described in [integrations.md](integrations.md), `HostTenants` and the shop network in
