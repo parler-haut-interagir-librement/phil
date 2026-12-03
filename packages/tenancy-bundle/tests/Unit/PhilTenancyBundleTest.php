@@ -33,6 +33,7 @@ use Phil\TenancyBundle\Infrastructure\Http\RedirectHostAlias;
 use Phil\TenancyBundle\Infrastructure\Http\ResolveActiveTenant;
 use Phil\TenancyBundle\Infrastructure\Http\ResolveHostTenant;
 use Phil\TenancyBundle\Infrastructure\Http\SwitchActiveTenant;
+use Phil\TenancyBundle\Infrastructure\KeyManagement\TenantKeysPass;
 use Phil\TenancyBundle\Infrastructure\Mailer\ConfiguredTenantMailSettings;
 use Phil\TenancyBundle\Infrastructure\Mailer\Contract\TenantMailSettings;
 use Phil\TenancyBundle\Infrastructure\Mailer\TenantTransports;
@@ -189,6 +190,16 @@ final class PhilTenancyBundleTest extends TestCase
     public function testTheCacheCanBeLeftAlone(): void
     {
         self::assertFalse($this->load([['cache' => false]])->hasParameter(TenantCachePass::GLOBAL_POOLS_PARAMETER));
+    }
+
+    public function testTenantKeysAreOnByDefault(): void
+    {
+        self::assertTrue($this->load([])->getParameter(TenantKeysPass::ENABLED_PARAMETER));
+    }
+
+    public function testTenantKeysCanBeTurnedOff(): void
+    {
+        self::assertFalse($this->load([['tenant_keys' => false]])->getParameter(TenantKeysPass::ENABLED_PARAMETER));
     }
 
     public function testRowLevelSecurityIsOffByDefault(): void

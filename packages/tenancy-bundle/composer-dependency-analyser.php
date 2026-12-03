@@ -8,10 +8,12 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
 /**
  * The bundle's declared dependencies, checked against the bundle installed on its own.
  *
- * `symfony/cache`, `symfony/console`, `symfony/mailer`, `symfony/messenger`, `symfony/security-http` and `twig/twig`
- * are suggested, not required: the cache pools scoped to the tenant, the `--tenant` option, the mail of each tenant,
- * the Messenger middleware, the scoped sessions and the Twig functions are registered only when their component is
- * installed, and their classes are loaded only then; `psr/cache` and `symfony/cache-contracts` come with `symfony/cache`;
+ * `symfony/cache`, `symfony/console`, `symfony/doctrine-orm-key-management`, `symfony/mailer`, `symfony/messenger`,
+ * `symfony/security-http` and `twig/twig` are suggested, not required: the cache pools scoped to the tenant, the
+ * `--tenant` option, the data keys of each tenant, the mail of each tenant, the Messenger middleware, the scoped
+ * sessions and the Twig functions are registered only when their component is installed, and their classes are loaded
+ * only then; `symfony/key-management` and `symfony/doctrine-dbal-key-management` come with the Doctrine ORM bridge of
+ * KeyManagement; `psr/cache` and `symfony/cache-contracts` come with `symfony/cache`;
  * `symfony/mime` and `symfony/security-core` come with them — the token storage of the latter, which tells a visitor
  * from a signed-in account, is read only when SecurityBundle registers it. The configurator functions of `symfony/dependency-injection` are declared in a
  * file Composer does not autoload by name.
@@ -19,7 +21,7 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
     ->addPathToScan(__DIR__.'/tests', isDev: true)
-    ->ignoreErrorsOnPackages(['psr/cache', 'symfony/cache', 'symfony/cache-contracts', 'symfony/console', 'symfony/mailer', 'symfony/messenger', 'symfony/mime', 'symfony/security-core', 'symfony/security-http', 'twig/twig'], [ErrorType::DEV_DEPENDENCY_IN_PROD])
+    ->ignoreErrorsOnPackages(['psr/cache', 'symfony/cache', 'symfony/cache-contracts', 'symfony/console', 'symfony/doctrine-dbal-key-management', 'symfony/doctrine-orm-key-management', 'symfony/key-management', 'symfony/mailer', 'symfony/messenger', 'symfony/mime', 'symfony/security-core', 'symfony/security-http', 'twig/twig'], [ErrorType::DEV_DEPENDENCY_IN_PROD])
     ->ignoreUnknownFunctions([
         'Symfony\Component\DependencyInjection\Loader\Configurator\service',
         'Symfony\Component\DependencyInjection\Loader\Configurator\service_locator',

@@ -58,6 +58,9 @@ phil_tenancy:
     cache:
         enabled: true
         global_pools: [app.exchange_rates]
+    # A data key of each tenant behind the encrypted columns of its entities, with a KeyManagement data key store.
+    tenant_keys:
+        enabled: true
     # The row-level security of PostgreSQL, behind the Doctrine filter; off by default.
     row_level_security:
         enabled: false
@@ -92,6 +95,7 @@ phil_tenancy:
 | `mailer.tenants.<tenant>` | `{}` | `transport`, `sender`, `name`, `reply_to`; any of them registers `TenantTransports`, when `symfony/mailer` is installed |
 | `cache.enabled` | `true` | Scopes `cache.app`, and every pool built on it, to the active tenant, when `symfony/cache` is installed ([cache.md](cache.md)) |
 | `cache.global_pools` | `[]` | The pools built on `cache.app` that every tenant shares, besides Symfony's own; a name that is no cache pool stops the compilation |
+| `tenant_keys.enabled` | `true` | With `key_management.store` configured and `symfony/doctrine-orm-key-management` installed, encrypts the `#[Encrypted]` columns of the tenant-scoped entities under a data key of their tenant and column ([tenant-keys.md](tenant-keys.md)) |
 | `row_level_security.enabled` | `false` | Registers the session variable, its DBAL middleware, the policies and their commands ([row-level-security.md](row-level-security.md)) |
 | `row_level_security.connection` | `default` | The Doctrine connection whose sessions carry the active tenant |
 | `row_level_security.entity_manager` | `default` | The entity manager whose tenant-scoped entities get a policy |
@@ -123,6 +127,11 @@ phil_tenancy:
 | `Infrastructure\Http\SwitchActiveTenant` | `reachable_tenants` set | The controller of the `phil_tenancy_switch` route |
 | `Infrastructure\Http\ResolveActiveTenant` | `reachable_tenants` set, `request.enabled` | The request listener |
 | `Infrastructure\Twig\TenancyExtension` | `reachable_tenants` set, `twig/twig` installed | `active_tenant()`, `reachable_tenants()` |
+| `Infrastructure\KeyManagement\TenantEncryptedColumns` | `tenant_keys.enabled`, `key_management.store` configured, the Doctrine ORM bridge of KeyManagement installed | The encrypted columns of the tenant-scoped entities, read once from the mapping |
+| `Infrastructure\KeyManagement\TenantScopedEnvelopes` | the same | Decorates `key_management.stored_envelope_encrypter` |
+| `Infrastructure\KeyManagement\TenantKeyGuard` | the same | A listener of every flush, tagged `doctrine.event_listener` |
+| `Infrastructure\KeyManagement\TenantDataKeys` | the same; public | `destroy()`, on the connection and the table of `key_management.store` |
+| `Infrastructure\Console\DestroyTenantKeysCommand` | the same, `symfony/console` installed | `phil:tenancy:keys:destroy` |
 | `Infrastructure\Doctrine\RowLevelSecurity\TenantSession` | `row_level_security.enabled` | The activation that sets the session variable on each open connection |
 | `Infrastructure\Doctrine\RowLevelSecurity\TenantSessionMiddleware` | `row_level_security.enabled` | The DBAL middleware of the connection, tagged `doctrine.middleware` |
 | `Infrastructure\Doctrine\RowLevelSecurity\RowLevelSecurityPolicies` | `row_level_security.enabled` | The tenant-scoped tables and their statements |

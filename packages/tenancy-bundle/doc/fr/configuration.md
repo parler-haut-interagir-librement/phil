@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a42dba7c032f9f7260145d20ee4f049a265320dff776b292f91b0e97bbab5ef5 -->
+<!-- phil-dev source-sha256=cd9f8107c3f38b6c166360c01911f068692eefcad28b2b0b80a78905004cdfc3 -->
 # Référence de la configuration
 
 L'alias de l'extension est `phil_tenancy`. Chaque clé est facultative. Une clé inconnue arrête le noyau avec
@@ -59,6 +59,9 @@ phil_tenancy:
     cache:
         enabled: true
         global_pools: [app.exchange_rates]
+    # A data key of each tenant behind the encrypted columns of its entities, with a KeyManagement data key store.
+    tenant_keys:
+        enabled: true
     # The row-level security of PostgreSQL, behind the Doctrine filter; off by default.
     row_level_security:
         enabled: false
@@ -93,6 +96,7 @@ phil_tenancy:
 | `mailer.tenants.<tenant>` | `{}` | `transport`, `sender`, `name`, `reply_to` ; n'importe lequel enregistre `TenantTransports`, quand `symfony/mailer` est installé |
 | `cache.enabled` | `true` | Limite `cache.app`, et chaque pool construit dessus, au locataire actif, quand `symfony/cache` est installé ([cache.md](cache.md)) |
 | `cache.global_pools` | `[]` | Les pools construits sur `cache.app` que tous les locataires partagent, en plus de ceux de Symfony ; un nom qui n'est pas un pool de cache arrête la compilation |
+| `tenant_keys.enabled` | `true` | Avec `key_management.store` configuré et `symfony/doctrine-orm-key-management` installé, chiffre les colonnes `#[Encrypted]` des entités limitées au locataire sous une clé de données de leur locataire et de leur colonne ([tenant-keys.md](tenant-keys.md)) |
 | `row_level_security.enabled` | `false` | Enregistre la variable de session, son intergiciel DBAL, les politiques et leurs commandes ([row-level-security.md](row-level-security.md)) |
 | `row_level_security.connection` | `default` | La connexion Doctrine dont les sessions portent le locataire actif |
 | `row_level_security.entity_manager` | `default` | Le gestionnaire d'entités dont les entités par locataire reçoivent une politique |
@@ -124,6 +128,11 @@ phil_tenancy:
 | `Infrastructure\Http\SwitchActiveTenant` | `reachable_tenants` réglé | Le contrôleur de la route `phil_tenancy_switch` |
 | `Infrastructure\Http\ResolveActiveTenant` | `reachable_tenants` réglé, `request.enabled` | L'écouteur de requêtes |
 | `Infrastructure\Twig\TenancyExtension` | `reachable_tenants` réglé, `twig/twig` installé | `active_tenant()`, `reachable_tenants()` |
+| `Infrastructure\KeyManagement\TenantEncryptedColumns` | `tenant_keys.enabled`, `key_management.store` configuré, le pont Doctrine ORM de KeyManagement installé | Les colonnes chiffrées des entités limitées au locataire, lues une seule fois dans le mappage |
+| `Infrastructure\KeyManagement\TenantScopedEnvelopes` | les mêmes | Décore `key_management.stored_envelope_encrypter` |
+| `Infrastructure\KeyManagement\TenantKeyGuard` | les mêmes | Un écouteur de chaque `flush`, étiqueté `doctrine.event_listener` |
+| `Infrastructure\KeyManagement\TenantDataKeys` | les mêmes ; public | `destroy()`, sur la connexion et la table de `key_management.store` |
+| `Infrastructure\Console\DestroyTenantKeysCommand` | les mêmes, `symfony/console` installé | `phil:tenancy:keys:destroy` |
 | `Infrastructure\Doctrine\RowLevelSecurity\TenantSession` | `row_level_security.enabled` | L'activation qui pose la variable de session sur chaque connexion ouverte |
 | `Infrastructure\Doctrine\RowLevelSecurity\TenantSessionMiddleware` | `row_level_security.enabled` | L'intergiciel DBAL de la connexion, étiqueté `doctrine.middleware` |
 | `Infrastructure\Doctrine\RowLevelSecurity\RowLevelSecurityPolicies` | `row_level_security.enabled` | Les tables par locataire et leurs instructions |
