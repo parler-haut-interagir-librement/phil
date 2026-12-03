@@ -101,7 +101,8 @@ $french = $segmenter->assemble($document, $segments);  // a UJO document, untran
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, `ext-ctype`, `ext-dom`, `ext-intl`, `ext-libxml`, `ext-mbstring`, `phil/ujo`, `phil/text-diff` et `phil/fonts`.
+PHP 8.5 ou plus récent, `ext-ctype`, `ext-dom`, `ext-intl`, `ext-libxml`, `ext-mbstring`, `phil/ujo`, `phil/text-diff`
+et `phil/fonts`.
 
 ## Contribuer
 

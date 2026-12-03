@@ -70,8 +70,8 @@ the full tag — `pt` and `pt-PT` may differ:
 | ar, cy | `zero`, `one`, `two`, `few`, `many`, `other` | |
 | zh, ja, a language ICU does not know | `other` | |
 
-The categories of the 64 languages asked last are kept. Explicit cases such as `=0` are welcome and never required. Text between apostrophes is literal, as ICU reads it, and
-arguments nest sixteen deep at most.
+The categories of the 64 languages asked last are kept. Explicit cases such as `=0` are welcome and never required.
+Text between apostrophes is literal, as ICU reads it, and arguments nest sixteen deep at most.
 
 ## Flags
 
