@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e9e9c90ed8fd7794e85e562d8b2b04ebcab701143d42abf8c3370a38238ccbd8 -->
+<!-- phil-dev source-sha256=a6131a3fb4bbf48d8a0d169debc13a72464230bb3056f81042d44932182a51fd -->
 # Points d'extension
 
 L'application implémente les locataires atteignables et marque ses entités ; elle peut remplacer le stockage et
@@ -16,6 +16,7 @@ ajouter des activations.
 | `Infrastructure\Mailer\Contract\TenantMailSettings` | port | le bundle (`ConfiguredTenantMailSettings`), ou l'application | `phil_tenancy.mailer.settings` |
 | `Application\Event\HostTenantResolved` | événement | le bundle l'envoie | un écouteur de l'application ou d'un bundle de commerce |
 | `Domain\Attribute\TenantScoped` | attribut de classe | chaque entité racine appartenant à un locataire | aucun ; lu par `ActiveTenantFilter` |
+| `Symfony\Component\KeyManagement\Bridge\DoctrineOrm\Attribute\Encrypted` | attribut de propriété | les colonnes chiffrées d'une entité limitée au locataire | aucun ; lu par `TenantEncryptedColumns`, qui donne à chaque locataire ses clés de données ([tenant-keys.md](tenant-keys.md)) |
 | `Infrastructure\Doctrine\ActiveTenantFilter` | filtre de l'ORM | le bundle | enregistré activé par le bundle (`doctrine_filter`), ou par l'application sous `ActiveTenantFilter::NAME` |
 
 `TenantActivation` est décrit dans [integrations.md](integrations.md), `HostTenants` et le réseau de boutiques dans

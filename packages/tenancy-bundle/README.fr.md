@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a858cdababdc7f99b90ccc9a63d2b39f5114d3a657c3658940e1e7069da0b98a -->
+<!-- phil-dev source-sha256=61f3811f9ece69a52b0f1cfd2302f8b0e968cb63a2bea82957f85aef91cb4ffb -->
 # phil/tenancy-bundle
 
 **Le locataire dans lequel un compte agit en ce moment, changé instantanément et imposé dans chaque requête.**
@@ -25,10 +25,12 @@ Messenger, une option `--tenant` sur chaque commande, et deux fonctions Twig. Pl
 application : chaque hôte, et chacun de ses alias, sert son locataire, les boutiques par domaine partagent une caisse
 et un compte client, une session ouverte sur un locataire n'est pas ouverte sur un autre, un locataire peut connecter
 ses membres par son propre pare-feu et les charger depuis son propre fournisseur d'utilisateurs, et le courrier de
-chaque locataire part par son propre transport et son propre expéditeur. Chaque locataire lit et écrit sa propre part de `cache.app` et des pools construits
-dessus, étiquettes comprises. Messenger, le composant Console, Twig, le composant Security, le composant Mailer et le
-composant Cache sont facultatifs. L'application fournit les locataires atteignables par le port `ReachableTenantsProvider`, et le
-stockage du choix est lui aussi un port.
+chaque locataire part par son propre transport et son propre expéditeur. Chaque locataire lit et écrit sa propre part
+de `cache.app` et des pools construits dessus, étiquettes comprises. Avec un magasin de clés de données de
+KeyManagement de Symfony, les colonnes chiffrées de chaque locataire ont des clés de données qui leur sont propres, et
+elles sont détruites quand le locataire part. Messenger, le composant Console, Twig, le composant Security, le
+composant Mailer, le composant Cache et KeyManagement sont facultatifs. L'application fournit les locataires
+atteignables par le port `ReachableTenantsProvider`, et le stockage du choix est lui aussi un port.
 
 ## État
 
@@ -48,6 +50,7 @@ stockage du choix est lui aussi un port.
 | `TenantRequestMatcher`, `TenantUserProviders` | Implémenté et testé ; enregistrés avec `authentication.tenant_firewalls` et `tenant_user_providers` |
 | `TenantMailSettings`, `ConfiguredTenantMailSettings`, `TenantMail`, `TenantTransports` | Implémenté et testé ; enregistrés avec les réglages `mailer` |
 | `TenantScopedPool`, `TenantScopedTagAwarePool`, `TenantCacheNamespace`, `TenantCachePass` | Implémenté et testé ; `cache.app` et les pools construits dessus limités au locataire quand `symfony/cache` est installé |
+| `TenantScopedEnvelopes`, `TenantEncryptedColumns`, `TenantKeyGuard`, `TenantDataKeys`, `TenantKeyScope`, `TenantKeyRefused` | Implémenté et testé ; enregistrés avec un magasin de clés de données de KeyManagement |
 | `ReachableTenantsProvider` | Port ; l'application l'implémente |
 | `TenantPlacement`, `Placement` | Port et objet-valeur ; un bundle de base de données ou l'application implémente le port |
 | `PhilTenancyBundle` | Configuration `phil_tenancy` |
@@ -69,6 +72,9 @@ stockage du choix est lui aussi un port.
 - [Cache par locataire](doc/fr/cache.md) : `cache.app` et les pools construits dessus limités au locataire actif, un
   sous-espace de noms et des étiquettes préfixées pour chaque locataire, les pools que tous partagent, et le
   comportement dans un *worker*.
+- [Clés de données par locataire](doc/fr/tenant-keys.md) : les colonnes chiffrées de chaque locataire sous des clés de
+  données qui leur sont propres, les écritures refusées dans un autre locataire, la destruction des clés d'un locataire
+  qui part, et ce qu'elle n'atteint pas.
 - [Le locataire actif](doc/fr/active-tenant.md) : pourquoi le locataire actif appartient à l'application, `TenantId`
   et ses refus, `ReachableTenants`, le service `ActiveTenant` et une requête de bout en bout.
 - [Résolution et changement](doc/fr/resolution.md) : la table de résolution, la règle du changement, `Resolution`,

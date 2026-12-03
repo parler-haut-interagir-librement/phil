@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=40b41374c159401a4b7e5a1535d06c092cd05ef6f1e6a3720fca8481ccca0bd9 -->
+<!-- phil-dev source-sha256=a9aca9c770ed28613eeea74812c2ec79f27c4dd9c4370368027e1aafd9e41f64 -->
 # Référence
 
 Chaque type public du bundle, par couche.
@@ -40,7 +40,7 @@ Chaque type public du bundle, par couche.
 | Type | Sorte | Rôle | État |
 |---|---|---|---|
 | `Doctrine\ActiveTenantFilter` | `final class`, `SQLFilter` de l'ORM | Restreint les entités `#[TenantScoped]` au locataire actif ; échoue en mode fermé | Implémenté et testé ; enregistré activé par le bundle |
-| `Exception\MisconfiguredTenantScope` | `final class`, `LogicException` | Une portée que le filtre ne peut pas appliquer | Implémenté et testé |
+| `Exception\MisconfiguredTenantScope` | `final class`, `LogicException` | Une portée que le filtre ne peut pas appliquer, ou une clé de chiffrement nommée par une entité limitée au locataire et par une entité partagée | Implémenté et testé |
 | `Doctrine\DoctrineTenantActivation` | `final readonly class`, `TenantActivation` | Règle le locataire du contexte sur chaque filtre activé ; détache de la table d'identité les entités liées à un locataire quand le locataire change ; un filtre neuf à la sortie | Implémenté et testé |
 | `Doctrine\TenantColumn` | `final class` | `of()` : la colonne du locataire d'une entité, comme la lisent le filtre et les politiques ; `field()` : le champ ou l'association qui la contient | Implémenté et testé |
 | `Doctrine\EntityTenant` | `final class` | `of()` : la référence du locataire que détient une entité, par un champ ou par l'identifiant d'une entité locataire associée | Implémenté et testé |
@@ -78,6 +78,14 @@ Chaque type public du bundle, par couche.
 | `Cache\TenantPools` | `final class` | Le pool de chaque locataire dérivé par `withSubNamespace()`, gardé tant qu'il sert | Implémenté et testé |
 | `Cache\TenantTags` | `final class`, fonctions statiques | Les étiquettes d'un élément préfixées à l'enregistrement, retirées à la lecture | Implémenté et testé |
 | `Cache\TenantCachePass` | `final readonly class`, passe de compilation | Décore les pools construits sur `cache.app`, sauf ceux qui sont partagés | Implémenté et testé |
+| `KeyManagement\TenantKeyScope` | `final class`, fonctions statiques | La portée de la clé de données d'un locataire et d'une colonne ; le préfixe que partagent toutes les portées d'un locataire | Implémenté et testé |
+| `KeyManagement\TenantEncryptedColumns` | `final class` | Les portées et les champs des colonnes chiffrées des entités limitées au locataire, lus une seule fois dans le mappage | Implémenté et testé |
+| `KeyManagement\TenantScopedEnvelopes` | `final readonly class`, `EnvelopeEncrypterInterface`, `EnvelopeDecrypterInterface` | Chiffre une valeur d'une entité limitée au locataire sous la clé de données du locataire actif et de sa colonne ; refuse sans locataire | Implémenté et testé ; décore `key_management.stored_envelope_encrypter` |
+| `KeyManagement\TenantKeyGuard` | `final readonly class`, écouteur de Doctrine | Refuse un `flush` qui chiffrerait une valeur d'une entité sous la clé d'un autre locataire | Implémenté et testé |
+| `KeyManagement\TenantDataKeys` | `final readonly class` | `destroy()` : supprime les clés de données d'un locataire et fait oublier ces clés au magasin | Implémenté et testé |
+| `KeyManagement\TenantKeysPass` | `final readonly class`, passe de compilation | Enregistre ce qui précède quand `key_management.store` est configuré | Implémenté et testé |
+| `Exception\TenantKeyRefused` | `final class`, `RuntimeException` | Le chiffrement ou le `flush` refusé sans locataire ou dans un autre locataire | Implémenté et testé |
+| `Console\DestroyTenantKeysCommand` | commande de console | `phil:tenancy:keys:destroy` : les clés d'un locataire, une fois confirmé | Implémenté et testé |
 | `Twig\TenancyExtension` | `final readonly class`, extension Twig par attributs | `active_tenant()`, `reachable_tenants()` | Implémenté et testé |
 
 ## Le bundle
