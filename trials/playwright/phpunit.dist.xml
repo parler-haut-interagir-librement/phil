@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+    The trial of Playwright-PHP: the browser suites of checkin-bundle and data-table-bundle written again with
+    playwright-php/playwright-symfony, the requests of the browser routed through the kernel in the process of the test.
+    Outside every gate and outside `composer test:browser`; see README.md.
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="../../vendor/phpunit/phpunit/phpunit.xsd"
+         colors="true"
+         failOnDeprecation="true"
+         failOnNotice="true"
+         failOnRisky="true"
+         failOnWarning="true"
+         requireCoverageMetadata="true"
+         bootstrap="bootstrap.php"
+         cacheDirectory="../../var/phpunit-playwright"
+>
+    <php>
+        <ini name="display_errors" value="1" />
+        <ini name="error_reporting" value="-1" />
+        <server name="SHELL_VERBOSITY" value="-1" />
+        <!-- The Chrome of the system, as Panther's chromedriver drives it: no browser download. -->
+        <server name="PLAYWRIGHT_CHANNEL" value="chrome" />
+    </php>
+
+    <testsuites>
+        <testsuite name="Playwright">
+            <directory>tests</directory>
+        </testsuite>
+    </testsuites>
+</phpunit>
