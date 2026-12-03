@@ -4,9 +4,7 @@ All notable changes to `phil/certificates-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.3.3-alpha.
+## 0.3.3-alpha - 2026-12-02
 
 ### Fixed
 
