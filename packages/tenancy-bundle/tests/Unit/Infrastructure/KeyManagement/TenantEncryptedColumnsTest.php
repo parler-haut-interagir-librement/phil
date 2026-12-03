@@ -9,9 +9,11 @@ use Doctrine\Persistence\ManagerRegistry;
 use Doctrine\Persistence\ObjectManager;
 use Phil\TenancyBundle\Infrastructure\Exception\MisconfiguredTenantScope;
 use Phil\TenancyBundle\Infrastructure\KeyManagement\TenantEncryptedColumns;
+use Phil\TenancyBundle\Tests\Unit\Infrastructure\KeyManagement\Fixture\ConflictLate\SharedLate;
 use Phil\TenancyBundle\Tests\Unit\Infrastructure\KeyManagement\Fixture\Entity\JoinedChild;
 use Phil\TenancyBundle\Tests\Unit\Infrastructure\KeyManagement\Fixture\Entity\JoinedRoot;
 use Phil\TenancyBundle\Tests\Unit\Infrastructure\KeyManagement\Fixture\Entity\SharedNote;
+use Phil\TenancyBundle\Tests\Unit\Infrastructure\KeyManagement\Fixture\Entity\TenantCard;
 use Phil\TenancyBundle\Tests\Unit\Infrastructure\KeyManagement\Fixture\Entity\TenantNote;
 use Phil\TenancyBundle\Tests\Unit\Infrastructure\KeyManagement\Fixture\EntityManagers;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -27,6 +29,8 @@ final class TenantEncryptedColumnsTest extends TestCase
 
         self::assertTrue($columns->covers('note.title'));
         self::assertTrue($columns->covers('note.signature'), 'The column inherited from a mapped superclass.');
+        self::assertTrue($columns->covers('note.secret'), 'The private column of a mapped superclass.');
+        self::assertTrue($columns->covers('card.street'), 'The column of an embedded object.');
         self::assertFalse($columns->covers('shared.title'));
         self::assertFalse($columns->covers('unknown'));
     }
@@ -52,9 +56,10 @@ final class TenantEncryptedColumnsTest extends TestCase
     {
         $columns = $this->columns();
 
-        self::assertEqualsCanonicalizing(['signature', 'body', 'title'], $columns->fieldsOf(TenantNote::class));
-        self::assertSame(['code'], $columns->fieldsOf(JoinedRoot::class));
-        self::assertSame(['code'], $columns->fieldsOf(JoinedChild::class));
+        self::assertEqualsCanonicalizing(['signature', 'secret', 'body', 'title'], $columns->fieldsOf(TenantNote::class));
+        self::assertSame(['code', 'address.street'], $columns->fieldsOf(JoinedRoot::class));
+        self::assertSame(['code', 'address.street'], $columns->fieldsOf(JoinedChild::class), 'The embedded column of the root, seen from the child.');
+        self::assertSame(['address.street'], $columns->fieldsOf(TenantCard::class));
         self::assertSame([], $columns->fieldsOf(SharedNote::class));
     }
 
@@ -64,6 +69,15 @@ final class TenantEncryptedColumnsTest extends TestCase
 
         $this->expectException(MisconfiguredTenantScope::class);
         $this->expectExceptionMessageIsOrContains('The encryption key "note.title" is named by a column of the tenant-scoped entity "'.TenantNote::class.'" and by a column of "');
+        $columns->covers('note.title');
+    }
+
+    public function testAKeyNamedByALaterColumnOfASharedEntityIsRefusedToo(): void
+    {
+        $columns = $this->columns([__DIR__.'/Fixture/Entity', __DIR__.'/Fixture/ConflictLate']);
+
+        $this->expectException(MisconfiguredTenantScope::class);
+        $this->expectExceptionMessageIsOrContains('and by a column of "'.SharedLate::class.'"');
         $columns->covers('note.title');
     }
 

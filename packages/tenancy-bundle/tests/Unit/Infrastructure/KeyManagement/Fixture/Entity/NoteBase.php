@@ -17,4 +17,13 @@ abstract class NoteBase
     #[ORM\Column(length: 255)]
     #[Encrypted(key: 'note.signature')]
     public string $signature = '';
+
+    #[ORM\Column(length: 255)]
+    #[Encrypted(key: 'note.secret')]
+    private string $secret = '';
+
+    public function secret(): string
+    {
+        return $this->secret;
+    }
 }

@@ -9,7 +9,7 @@ use Phil\TenancyBundle\Domain\Attribute\TenantScoped;
 use Symfony\Component\KeyManagement\Bridge\DoctrineOrm\Attribute\Encrypted;
 
 /**
- * The tenant-scoped root of a joined hierarchy, whose encrypted column lives in its own table.
+ * The tenant-scoped root of a joined hierarchy, whose encrypted columns live in its own table, one of them in an embedded object.
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'joined_root')]
@@ -30,4 +30,12 @@ abstract class JoinedRoot
     #[ORM\Column(length: 255)]
     #[Encrypted]
     public string $code = '';
+
+    #[ORM\Embedded(class: CardAddress::class)]
+    public CardAddress $address;
+
+    public function __construct()
+    {
+        $this->address = new CardAddress();
+    }
 }
