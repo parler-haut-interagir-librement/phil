@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=344c47fb78777a19c51cd36e49ae460bf1edb314f6db3ab0038b10f9496f3c3d -->
+<!-- phil-dev source-sha256=ea653aa6ceb37df62282f0bbb13a21aeaa0db5cf758b420e3b4e830781c54936 -->
 # Tests
 
 ## Comment le module est testé
@@ -7,7 +7,7 @@
 |---|---|
 | `Promotion`, `PromotionCode`, `BundleGroup` | Chaque action et ses bornes, chaque condition et chaque refus, les lots et leurs groupes, la livraison gratuite et ses modes, les exclusions, les incompatibilités dans les deux sens, les utilisations réclamées jusqu'aux limites et libérées, les libellés et leurs traductions |
 | `PromotionRedemption`, `PromotionCustomerUse`, `PromotionRefused` | Leurs bornes, les utilisations d'un client jusqu'à la limite, chaque message |
-| `PromotionEvaluator`, `PromotionProcessor`, `PromotionOrder` | Chaque action par un vrai noyau avec ses taxes après les rabais ; les lots remplis à partir des lignes les moins chères, plusieurs lots, un lot après un pourcentage de rabais, les minimums ; l'ordre fixé par `after`, une boucle écartée ; l'exclusivité et l'incompatibilité ; les utilisations par client et les produits possédés ; les codes reconnus quelle que soit leur casse et consultés une seule fois ; les origines des rabais ; les produits seulement |
+| `PromotionEvaluator`, `PromotionProcessor`, `PromotionOrder` | Chaque action par un vrai noyau avec ses taxes après les rabais ; les lots remplis à partir des lignes les moins chères, plusieurs lots, un lot après un pourcentage de rabais, les minimums ; l'ordre fixé par `after`, une boucle écartée ; l'exclusivité, les promotions d'avant une exclusive écartées, et l'incompatibilité ; les utilisations par client et les produits possédés ; les codes reconnus quelle que soit leur casse et consultés une seule fois ; les origines des rabais ; les produits seulement |
 | `FreeShippingProcessor` | L'annulation des frais de livraison sous le libellé et l'origine de la promotion, par mode et par minimum, la première livraison gratuite seulement, les frais neutres laissés, un second passage qui ne change rien |
 | `Promotions` | Les lots de codes ; les utilisations comptées une seule fois par commande à partir de ce qu'elle a obtenu, pour le client aussi ; une utilisation prise entre-temps qui refuse le passage |
 | `PromotionTexts` | Les libellés lus le long d'une chaîne de repli à partir des traductions stockées, une traduction écrite dans sa propre locale, les rabais libellés dans la locale de l'acheteur, les libellés sans traduction |

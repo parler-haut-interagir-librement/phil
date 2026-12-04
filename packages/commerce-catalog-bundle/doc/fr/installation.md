@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5eb5f4ed2b8956eeadaf65a98c5b2892121dc8ab73ff7bbdbf837a7c8a7ee099 -->
+<!-- phil-dev source-sha256=75284931e11b8da65ca37819b08b23e3e47fa87a284401cfa93624e24f8d636b -->
 # Installation
 
 ## Prérequis
@@ -27,7 +27,8 @@ contrôleur de la route qui sert leurs fichiers ([Flux de produits](product-feed
 `phil/commerce-promotions-bundle` est le module des promotions sur ces produits.
 `phil/commerce-logistics-bundle` 0.1.1 ou plus récent est suggéré : avec lui enregistré, le coût d'un produit — celui
 d'un produit composé étant la somme de celui de ses parties — est lu dans son calcul des coûts
-([Variantes et produits composés](variants-and-composites.md#le-coût-dun-produit-composé)).
+([Variantes et produits composés](variants-and-composites.md#le-coût-dun-produit-composé)) ; à partir de 0.4, ses
+expéditions laissent de côté les produits numériques et les services.
 
 ## Installer
 

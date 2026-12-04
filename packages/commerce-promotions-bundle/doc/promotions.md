@@ -103,7 +103,9 @@ the delivery threshold reads the discounted lines. Each time the order changes:
 2. one applies when its code was entered and is still usable if it asks for one, the customer has uses left and owns
    what it asks for, no promotion it is incompatible with applied before it, and its eligible lines reach its minimum;
 3. **each discount comes off what the promotions before it left**, and never takes a line below zero;
-4. an exclusive promotion that gives something stops the ones after it.
+4. **an exclusive promotion that gives something is the only one the order gets**: the first such sets aside the
+   promotions tried before it as well as those after it, and is weighed alone, on the lines before any promotion — its
+   minimum reached and its discount taken on what they are worth, no promotion set aside clashing with it.
 
 A promotion that no longer applies — withdrawn, over, its code removed — drops off at the next change.
 
@@ -158,7 +160,7 @@ With DoctrineBundle:
 |---|---|---|
 | `code` | `VARCHAR(64)`, primary key | The promotion's code |
 | `label` | `VARCHAR(255)` | What the receipt shows, in the promotion's own text |
-| `exclusive` | `BOOLEAN` | Whether it stops the others |
+| `exclusive` | `BOOLEAN` | Whether, once it gives something, it is the only one |
 | `action` | `VARCHAR(16)` | `percent_off`, `amount_off`, `buy_n_pay_x`, `bundle_price` or `free_shipping` |
 | `parts_per_million`, `amount`, `buy_quantity`, `pay_quantity` | `INTEGER`, `BIGINT`, `SMALLINT` | What it gives; `amount` is a bundle's price; zero for what its action does not use |
 | `bundle_groups` | JSON | A bundle's groups: their products and units |

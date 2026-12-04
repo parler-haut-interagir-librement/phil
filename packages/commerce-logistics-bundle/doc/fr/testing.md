@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eef225dcf645646a21a6c073be9866816087daef32e1d3e43d965657288ccbd0 -->
+<!-- phil-dev source-sha256=2cf4e0548c59fc08ee05f70db0597ccd11a78b3f80c980a6f00e77bb54573d4f -->
 <!-- phil-dev source-sha256=0 -->
 # Tests
 
@@ -21,7 +21,7 @@
 | `ShippingDocuments`, `LogisticsDocumentTypes` | Les deux séries et leurs préfixes, les listes de prélèvement par emplacement avec les lignes non suivies en dernier, les bordereaux de livraison avec le message-cadeau et les prix cachés, un document numéroté une seule fois |
 | `ShippingWaves`, `ShippingWave` | Les commandes planifiées, déplacées et retirées, les vagues reportées et énumérées par jour, une vague libérée laissée telle quelle |
 | `DeliveryOptions`, `ShippingProcessor` | Les modes offerts par priorité, les frais par un vrai `OrderModifier`, la gratuité après les promotions, les modes qui ne desservent plus |
-| `Shipments`, `Shipment`, les réservations partielles | Plusieurs colis, ce qui reste, l'état d'exécution, les lignes non suivies, les refus, une partie sous un refusée avant toute recherche, la libération après une partie |
+| `Shipments`, `Shipment`, les réservations partielles | Plusieurs colis, ce qui reste, l'état d'exécution, les lignes non suivies, les lignes qui ne s'expédient pas et la commande qui ne demande aucune expédition, les refus, une partie sous un refusée avant toute recherche, la libération après une partie |
 | `PaidShipmentAuthorization`, `AnyShipmentAuthorization`, `DenyShipmentForcing`, `ShipmentForced` | Une commande impayée, avec un acompte seulement, un paiement non capturé, payée en une ou deux parties, payée en trop, remboursée sous son total ou jusqu'à lui, de rien ; la première autorisation qui dit oui qui met fin à la recherche ; personne qui force par défaut ; une expédition forcée gardée avec qui et pourquoi, ses unités sorties de la tablette, annoncée en UTC ; son auteur et sa raison vérifiés, une commande passée et ce qui reste toujours exigés |
 | `Parcel`, `ShippingAddress`, `LabelRequest`, `ShippingCost`, `ShippingMargin` | Chaque borne, les adresses incomplètes refusées pour une étiquette, les champs d'une ligne, une marge qui est une perte |
 | `ShippingLabels` | Chaque transporteur interrogé, ceux qui ne répondent pas laissés de côté, le moins cher d'abord, l'échec d'un transporteur montré, un coût noté une seule fois, la marge dans la devise de la commande |

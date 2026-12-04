@@ -30,7 +30,7 @@ Every public type of the module.
 | `Domain\Carrier\Parcel`, `ShippingAddress`, `RateRequest`, `LabelRequest` | `final readonly class` | What a carrier is asked to price or label |
 | `Domain\Carrier\RateQuote`, `Label` | `final readonly class` | A carrier's rate for a service; a label, its tracking number, cost and document |
 | `Domain\Carrier\ShippingMargin` | `final readonly class` | An order's delivery charged against its parcels' cost |
-| `Domain\Delivery\FulfilmentState` | string-backed enum | `Unshipped`, `Partial`, `Shipped` |
+| `Domain\Delivery\FulfilmentState` | string-backed enum | `Unshipped`, `Partial`, `Shipped`, `NotRequired` |
 | `Domain\Stock\MovementKind`, `Domain\Stock\ReservationState`, `Domain\Delivery\DeliveryKind` | string-backed enums | Why stock moved, `adjusted`, `backordered` and `returned` included; where a reservation stands; how an order is delivered |
 | `Domain\Purchasing\PurchaseState`, `Domain\Serial\SerialState`, `Domain\Document\ShippingDocumentKind` | string-backed enums | Where a purchase order stands; where a serialised unit is; a delivery note or a picking slip |
 | `Domain\Exception\StockRefused` | `final class`, `DomainError` | A movement, a serial number, a wave or a convention that cannot be as asked; a shipment not authorized, or forced by someone not allowed to |
@@ -46,6 +46,8 @@ Every public type of the module.
 | `Application\Stock` | `final readonly class` | Receiving, counts, adjustments with a reason, transfers, reservations, shipping them whole or in part, customer returns; announces `UnitsShipped` |
 | `Application\Shipments` | `final readonly class` | Shipping an order in parcels once authorized, forcing a shipment, what is left, its fulfilment |
 | `Application\Contract\ShipmentAuthorization` | interface | Whether a placed order may leave now |
+| `Application\Contract\LineShipping` | interface | Whether an order line leaves in a parcel; tagged `phil_commerce_logistics.line_shipping` |
+| `Application\EveryLineShipping` | `final readonly class` | Ships a line unless one of the tagged `LineShipping` says no |
 | `Application\Contract\ShipmentForcing` | interface | Who may force the shipment of an order no authorization lets leave |
 | `Application\PaidShipmentAuthorization` | `final readonly class` | Lets an order leave once its payments cover what it is due |
 | `Application\AnyShipmentAuthorization` | `final readonly class` | Lets an order leave when one of the tagged authorizations does |

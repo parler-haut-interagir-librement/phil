@@ -17,6 +17,21 @@ $shipments->ship($order, $clock->now());   // everything left
 - Shipping more of a SKU than its reservations still hold is refused; releasing the order afterwards gives back only
   what is still held.
 
+## Lines that do not ship
+
+A workshop, a download or a gift card sent by e-mail never leaves in a parcel. `Shipments` asks the `LineShipping`
+services, tagged `phil_commerce_logistics.line_shipping`, about each line, and a line ships unless one of them says
+no; with none, every line ships.
+
+- **Neither shipped nor counted**: a line that does not ship is not in `left()`, shipping it is refused with
+  `StockRefused`, and `state()` reads only the lines that ship. An order of two games and a workshop is partial once
+  one game left and shipped once both did.
+- **`FulfilmentState::NotRequired`** is the state of an order whose lines none ship: the workshop alone needs no
+  shipment.
+- **The catalogue says it for its products**: with `phil/commerce-catalog-bundle` registered, a digital product or a
+  service does not ship. Another module, or the application, adds its own by implementing the port
+  ([extension-points.md](extension-points.md#lineshipping)).
+
 ## Authorized to ship
 
 An order leaves once it is authorized. `Shipments::ship()` asks the `ShipmentAuthorization` services, tagged

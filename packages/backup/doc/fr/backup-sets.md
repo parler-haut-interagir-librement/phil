@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4a541664230c8b2867b37c782793d025007830d6f275fe07eb967f85336eedd7 -->
+<!-- phil-dev source-sha256=f42ec4750171d710b6bc8bcce32d945090c52a8f2a1f6b73f8dc5a9151628cd1 -->
 # Jeux de sauvegarde
 
 ## `Backups`
@@ -46,7 +46,10 @@ aléatoires, créé en `0600` par `tempnam()` : aucun autre utilisateur ne peut 
 moment. Le fichier temporaire d'un fichier du jeu reçoit ensuite son nom en une seule étape, par un lien physique, si
 bien que le fichier apparaît entier et ne remplace jamais un fichier existant : deux sauvegardes qui choisissent le même
 nom au même moment échouent au lieu de s'écraser, et celle qui échoue ne supprime que ses propres fichiers. Sur un
-système de fichiers sans liens physiques, le fichier temporaire est plutôt renommé. Une copie en clair n'existe que
+système de fichiers sans liens physiques, le nom est d'abord réservé par un fichier vide créé seulement quand aucun
+fichier ne le porte, `fopen()` en mode `x`, puis le fichier temporaire est renommé par-dessus cette réservation : de
+deux sauvegardes d'un même nom, la seconde échoue toujours au lieu d'écraser la première, et un échec ne laisse aucune
+réservation derrière lui. Une copie en clair n'existe que
 pendant qu'un fichier est chiffré, déchiffré ou testé, sous forme d'un autre fichier temporaire du répertoire. Chaque
 fichier temporaire est supprimé quoi qu'il arrive.
 

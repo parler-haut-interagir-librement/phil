@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\ValueObject\Sellable;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
+use Phil\CommerceLogisticsBundle\Application\EveryLineShipping;
 use Phil\CommerceLogisticsBundle\Application\Shipments;
 use Phil\CommerceLogisticsBundle\Application\Stock;
 use Phil\CommerceLogisticsBundle\Domain\Delivery\FulfilmentState;
@@ -21,6 +22,7 @@ use Phil\CommerceLogisticsBundle\Domain\Stock\MovementKind;
 use Phil\CommerceLogisticsBundle\Domain\Stock\ReservationState;
 use Phil\CommerceLogisticsBundle\Tests\Unit\Support\InMemoryLogistics;
 use Phil\CommerceLogisticsBundle\Tests\Unit\Support\SwitchableAuthorization;
+use Phil\CommerceLogisticsBundle\Tests\Unit\Support\TypedLineShipping;
 use Phil\DddBundle\Domain\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
@@ -33,6 +35,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(Stock::class)]
 #[CoversClass(Reservation::class)]
 #[CoversClass(StockRefused::class)]
+#[CoversClass(EveryLineShipping::class)]
 final class ShipmentsTest extends TestCase
 {
     private InMemoryLogistics $repository;
@@ -106,6 +109,61 @@ final class ShipmentsTest extends TestCase
 
         self::assertSame(['product:DICE' => 4], $rest->lines);
         self::assertSame(FulfilmentState::Shipped, $this->shipments->state($order));
+    }
+
+    /**
+     * Two games, a workshop and the delivery: the workshop never ships, so the order is partial once one game left
+     * and shipped once both did, the workshop still on the order.
+     */
+    public function testALineThatDoesNotShipIsNeitherShippedNorCounted(): void
+    {
+        $shipments = new Shipments($this->stock, $this->repository, new SwitchableAuthorization(), lineShipping: new EveryLineShipping([new TypedLineShipping(['workshop'])]));
+        $order = $this->order(['GAME' => 2], workshops: ['PAINTING' => 1]);
+
+        self::assertSame(['product:GAME' => 2], $shipments->left($order));
+        self::assertSame(FulfilmentState::Unshipped, $shipments->state($order));
+
+        try {
+            $shipments->ship($order, $this->at, ['workshop:PAINTING' => 1]);
+            self::fail('A workshop was shipped.');
+        } catch (StockRefused $stockRefused) {
+            self::assertSame('The line workshop:PAINTING of the order 1 does not ship: nothing of it leaves in a parcel.', $stockRefused->getMessage());
+        }
+
+        $shipments->ship($order, $this->at, ['product:GAME' => 1]);
+        self::assertSame(FulfilmentState::Partial, $shipments->state($order));
+
+        $rest = $shipments->ship($order, $this->at);
+
+        self::assertSame(['product:GAME' => 1], $rest->lines);
+        self::assertSame(FulfilmentState::Shipped, $shipments->state($order));
+        self::assertCount(2, $this->repository->shipments);
+    }
+
+    public function testAnOrderOfLinesThatDoNotShipNeedsNoShipment(): void
+    {
+        $shipments = new Shipments($this->stock, $this->repository, new SwitchableAuthorization(), lineShipping: new TypedLineShipping(['workshop']));
+        $order = $this->order([], workshops: ['PAINTING' => 1]);
+
+        self::assertSame(FulfilmentState::NotRequired, $shipments->state($order));
+        self::assertSame([], $shipments->left($order));
+        self::assertSame(FulfilmentState::Unshipped, $this->shipments->state($order));
+    }
+
+    /**
+     * A line ships unless one of them says no, the first no ending the search; with none, every line ships.
+     */
+    public function testEveryLineShippingAsksUntilANo(): void
+    {
+        $line = $this->order([], workshops: ['PAINTING' => 1])->lines()[0];
+        $first = new TypedLineShipping(['gift_card']);
+        $no = new TypedLineShipping(['workshop']);
+        $last = new TypedLineShipping([]);
+
+        self::assertTrue(new EveryLineShipping()->ships($line));
+        self::assertTrue(new EveryLineShipping([$first, $last])->ships($line));
+        self::assertFalse(new EveryLineShipping([$first, $no, $last])->ships($line));
+        self::assertSame([['workshop:PAINTING', 'workshop:PAINTING'], ['workshop:PAINTING'], ['workshop:PAINTING']], [$first->asked, $no->asked, $last->asked]);
     }
 
     public function testShippingTheRestReleasesNothingTwice(): void
@@ -275,19 +333,21 @@ final class ShipmentsTest extends TestCase
             'The order 1 is not placed: nothing of it ships.',
             'The order 1 has no line product:A.',
             '2 of product:A cannot ship: 1 are left to ship.',
-        ], [StockRefused::notShippable('1')->getMessage(), StockRefused::notInOrder('1', 'product:A')->getMessage(), StockRefused::overShipped('product:A', 2, 1)->getMessage()]);
+            'The line service:A of the order 1 does not ship: nothing of it leaves in a parcel.',
+        ], [StockRefused::notShippable('1')->getMessage(), StockRefused::notInOrder('1', 'product:A')->getMessage(), StockRefused::overShipped('product:A', 2, 1)->getMessage(), StockRefused::notShipping('1', 'service:A')->getMessage()]);
     }
 
     /**
-     * @param array<string, int> $products SKU → quantity
-     * @param array<string, int> $offers   code → quantity
+     * @param array<string, int> $products  SKU → quantity
+     * @param array<string, int> $offers    code → quantity
+     * @param array<string, int> $workshops code → quantity
      */
-    private function order(array $products, array $offers = []): Order
+    private function order(array $products, array $offers = [], array $workshops = []): Order
     {
         $cad = Money::of(1_000, Currency::of('CAD'));
         $order = Order::open('1', Currency::of('CAD'));
 
-        foreach ([['product', $products], ['offer', $offers]] as [$type, $lines]) {
+        foreach ([['product', $products], ['offer', $offers], ['workshop', $workshops]] as [$type, $lines]) {
             foreach ($lines as $id => $quantity) {
                 $order->add(Sellable::of(SellableReference::of($type, $id), $id, $cad, 'goods'), $quantity, $cad);
             }

@@ -4,6 +4,18 @@ All notable changes to `phil/commerce-promotions-bundle` will be documented in t
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.4-alpha.
+
+### Fixed
+
+- An exclusive promotion that gives something is now the only one the order gets: it stopped the promotions after it,
+  but kept those tried before it, and was weighed on what they left. A member discount of 10 % tried before an
+  exclusive 15.00 off from 100.00 gave an order of 110.00 its 11.00 alone, the exclusive one falling under its
+  minimum; the order now gets the 15.00 alone. The exclusive promotion is weighed on the lines before any promotion,
+  and none set aside clashes with it.
+
 ## 0.1.3-alpha - 2026-12-01
 
 ### Changed

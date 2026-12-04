@@ -11,8 +11,11 @@ use Phil\Backup\Exception\InvalidBackupValue;
 use Phil\Backup\Storage\BackupDirectory;
 use Phil\Backup\Storage\BackupSet;
 use Phil\Backup\Tests\Unit\Fixture\Files;
+use Phil\Backup\Tests\Unit\Fixture\HardLinks;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+
+require_once __DIR__.'/../Fixture/link.php';
 
 /**
  * Sets named, found, read from their names and removed.
@@ -30,6 +33,7 @@ final class BackupDirectoryTest extends TestCase
 
     protected function tearDown(): void
     {
+        HardLinks::reset();
         Files::remove($this->directory);
     }
 
@@ -210,6 +214,97 @@ final class BackupDirectoryTest extends TestCase
             self::fail('There is no temporary file.');
         } catch (BackupFailed $backupFailed) {
             self::assertSame(\sprintf('The backup %s/other.sql cannot be written.', $this->directory), $backupFailed->getMessage());
+        }
+    }
+
+    /**
+     * Without hard links, a name is claimed before the temporary file takes it: the file appears with its content and
+     * the temporary file's mode, and nothing is left behind.
+     */
+    public function testWithoutHardLinksATemporaryFileStillTakesAFreeName(): void
+    {
+        HardLinks::$refused = true;
+        $backups = new BackupDirectory($this->directory);
+        $file = $backups->temporary();
+        file_put_contents($file, 'dump');
+
+        $backups->publish($file, $this->directory.'/app.sql');
+
+        self::assertSame('dump', file_get_contents($this->directory.'/app.sql'));
+        self::assertSame(0o600, fileperms($this->directory.'/app.sql') & 0o777);
+        self::assertFileDoesNotExist($file);
+    }
+
+    /**
+     * Two writers of one name at once, without hard links: the other one publishes between this one's claim and its
+     * rename. The other one finds the name claimed and fails; this one's backup is the only one, never overwritten.
+     */
+    public function testWithoutHardLinksTwoWritersOfANameNeverOverwriteEachOther(): void
+    {
+        HardLinks::$refused = true;
+        $backups = new BackupDirectory($this->directory);
+        $first = $backups->temporary();
+        $second = $backups->temporary();
+        file_put_contents($first, 'first');
+        file_put_contents($second, 'second');
+        $refusal = null;
+        HardLinks::$beforeRename = static function (string $file) use ($backups, $second, &$refusal): void {
+            try {
+                $backups->publish($second, $file);
+            } catch (BackupFailed $backupFailed) {
+                $refusal = $backupFailed->getMessage();
+            }
+        };
+
+        $backups->publish($first, $this->directory.'/app.sql');
+
+        self::assertSame(\sprintf('The backup %s/app.sql already exists: it is never replaced.', $this->directory), $refusal);
+        self::assertSame('first', file_get_contents($this->directory.'/app.sql'));
+        self::assertSame('second', file_get_contents($second));
+    }
+
+    /**
+     * Without hard links, the other writer takes the name just as this one finds it cannot link: this one fails, and
+     * the other's backup is not overwritten.
+     */
+    public function testWithoutHardLinksTheSecondWriterOfANameFails(): void
+    {
+        HardLinks::$refused = true;
+        HardLinks::$beforeRefusal = static function (string $link): void {
+            file_put_contents($link, 'first');
+        };
+        $backups = new BackupDirectory($this->directory);
+        $second = $backups->temporary();
+        file_put_contents($second, 'second');
+
+        try {
+            $backups->publish($second, $this->directory.'/app.sql');
+            self::fail('The name is taken.');
+        } catch (BackupFailed $backupFailed) {
+            self::assertSame(\sprintf('The backup %s/app.sql already exists: it is never replaced.', $this->directory), $backupFailed->getMessage());
+        }
+
+        self::assertSame('first', file_get_contents($this->directory.'/app.sql'));
+        self::assertSame('second', file_get_contents($second), 'The caller removes a temporary file that cannot take its name.');
+    }
+
+    /**
+     * Without hard links, a temporary file that cannot take its name leaves no empty claim behind.
+     */
+    public function testWithoutHardLinksAFailedPublicationLeavesNoClaim(): void
+    {
+        HardLinks::$refused = true;
+        $backups = new BackupDirectory($this->directory);
+
+        foreach ([$this->directory.'/.phil-backup-missing' => $this->directory.'/app.sql', $backups->temporary() => $this->directory.'/absent/app.sql'] as $temporary => $file) {
+            try {
+                $backups->publish($temporary, $file);
+                self::fail('The backup was written.');
+            } catch (BackupFailed $backupFailed) {
+                self::assertSame(\sprintf('The backup %s cannot be written.', $file), $backupFailed->getMessage());
+            }
+
+            self::assertFileDoesNotExist($file);
         }
     }
 

@@ -24,8 +24,9 @@ use Phil\Money\Money;
  * Promotions are tried in the order `PromotionOrder` sets. One applies when its conditions hold for the order's
  * channel, customer group, currency and moment, its code was entered if it asks for one, the customer has uses left
  * and owns what it asks for, no promotion it is incompatible with applied before it, and its eligible lines reach its
- * minimum. **Discounts never take a line below zero**: each comes off what the promotions before it left. An
- * exclusive promotion that gives something stops the others.
+ * minimum. **Discounts never take a line below zero**: each comes off what the promotions before it left. **An
+ * exclusive promotion that gives something is the only one the order gets**: the first in order sets aside those tried
+ * before it as well as those after it, and gives what it gives on the lines as they are, before any promotion.
  *
  * Each discount stays on its own line, a bundle's included, and keeps its origin — `promotion:<code>`, and
  * `promotion:<code>:<promotion code>` when a code unlocked it —, so that what a placed order got is read from the
@@ -56,11 +57,13 @@ final readonly class PromotionEvaluator
         $customerGroup = $order->customerGroup();
         $customer = $order->customer();
         $currency = $order->currency;
-        $left = [];
+        $subtotals = [];
 
         foreach ($lines as $line) {
-            $left[$line->reference->value()] = $line->subtotal();
+            $subtotals[$line->reference->value()] = $line->subtotal();
         }
+
+        $left = $subtotals;
 
         $candidates = array_filter($this->promotions->active(), static fn (Promotion $promotion): bool => $promotion->appliesTo($channel, $customerGroup, $currency, $at));
         $labels = $this->texts?->of($candidates);
@@ -69,23 +72,31 @@ final readonly class PromotionEvaluator
         foreach (PromotionOrder::sort($candidates) as $promotion) {
             $code = $this->codeFor($promotion, $entered);
 
-            if (($promotion->requiresCode && !$code instanceof PromotionCode) || !$this->servesCustomer($promotion, $customer) || $this->clashes($promotion, $applied)) {
+            if (($promotion->requiresCode && !$code instanceof PromotionCode) || !$this->servesCustomer($promotion, $customer)) {
+                continue;
+            }
+
+            // An exclusive promotion is weighed alone, on the lines before any promotion: none applied before it stays
+            // to clash with it or to lower what it gives.
+            if (!$promotion->exclusive && $this->clashes($promotion, $applied)) {
                 continue;
             }
 
             $unlocking = $promotion->requiresCode ? $code : null;
             $origin = self::ORIGIN.$promotion->code.($unlocking instanceof PromotionCode ? ':'.$unlocking->code : '');
-            $adjustments = $this->give($promotion, $order, $lines, $left, $labels?->label($promotion) ?? $promotion->label(), $origin);
+            $worth = $promotion->exclusive ? $subtotals : $left;
+            $adjustments = $this->give($promotion, $order, $lines, $worth, $labels?->label($promotion) ?? $promotion->label(), $origin);
 
             if ([] === $adjustments) {
                 continue;
             }
 
-            $applied[] = ['promotion' => $promotion, 'code' => $unlocking, 'adjustments' => $adjustments];
-
             if ($promotion->exclusive) {
-                break;
+                return [['promotion' => $promotion, 'code' => $unlocking, 'adjustments' => $adjustments]];
             }
+
+            $left = $worth;
+            $applied[] = ['promotion' => $promotion, 'code' => $unlocking, 'adjustments' => $adjustments];
         }
 
         return $applied;

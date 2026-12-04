@@ -42,7 +42,10 @@ Every file is written as a temporary file of the directory, `.phil-backup-` foll
 `0600` by `tempnam()`: no other user can read a byte of it at any moment. The temporary file of a set's file is
 then given its name in one step, with a hard link, so the file appears whole and never replaces an existing file:
 two backups that pick the same name at the same moment fail rather than overwrite each other, and the one that fails
-removes only its own files. On a file system without hard links, the temporary file is renamed instead. A copy in
+removes only its own files. On a file system without hard links, the name is first claimed by an empty file created
+only when no file has it, `fopen()` in mode `x`, and the temporary file is then renamed over that claim: of two
+backups of one name, the second still fails instead of overwriting the first, and a failure leaves no claim behind.
+A copy in
 clear exists only while a file is encrypted, decrypted or tested, as another temporary file of the directory. Every
 temporary file is removed whatever happens.
 

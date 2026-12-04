@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3a60dd5b5d5ec5ff0fe57bdba5dbd274d88887962992c662fa4b3f27c0eb92b5 -->
+<!-- phil-dev source-sha256=e7aa378e57c649329acd9afb02825cd6196729ad72737e9465d042412f641353 -->
 <!-- phil-dev source-sha256=0 -->
 # Expéditions
 
@@ -18,6 +18,21 @@ $shipments->ship($order, $clock->now());   // everything left
   une ligne d'un autre type, ou un produit non suivi, part sans toucher au stock.
 - Expédier plus d'un *SKU* que n'en tiennent encore ses réservations est refusé ; libérer la commande ensuite ne rend
   que ce qui est encore réservé.
+
+## Lignes qui ne s'expédient pas
+
+Un atelier, un téléchargement ou une carte-cadeau envoyée par courriel ne part jamais dans un colis. `Shipments`
+interroge les services `LineShipping`, étiquetés `phil_commerce_logistics.line_shipping`, sur chaque ligne, et une
+ligne s'expédie sauf si l'un d'eux répond non ; sans aucun, toutes les lignes s'expédient.
+
+- **Ni expédiée ni comptée** : une ligne qui ne s'expédie pas n'est pas dans `left()`, l'expédier est refusé par
+  `StockRefused`, et `state()` ne lit que les lignes qui s'expédient. Une commande de deux jeux et d'un atelier est
+  partielle une fois un jeu parti, et expédiée une fois les deux partis.
+- **`FulfilmentState::NotRequired`** est l'état d'une commande dont aucune ligne ne s'expédie : l'atelier seul ne
+  demande aucune expédition.
+- **Le catalogue le dit pour ses produits** : avec `phil/commerce-catalog-bundle` enregistré, un produit numérique ou
+  un service ne s'expédie pas. Un autre module, ou l'application, ajoute le sien en implémentant le port
+  ([extension-points.md](extension-points.md#lineshipping)).
 
 ## Expédition autorisée
 

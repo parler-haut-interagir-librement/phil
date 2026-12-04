@@ -4,6 +4,17 @@ All notable changes to `phil/commerce-catalog-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.4-alpha.
+
+### Added
+
+- `Infrastructure\Logistics\LogisticsLineShipping`, the `LineShipping` of `phil/commerce-logistics-bundle` 0.4,
+  registered when its bundle is: a digital product or a service no longer ships, nor counts in the state of an
+  order's shipments, so an order of two games and a workshop is shipped once the games left. A line of another module,
+  or of a product no longer in the catalogue, ships.
+
 ## 0.1.3-alpha - 2026-12-01
 
 ### Changed
