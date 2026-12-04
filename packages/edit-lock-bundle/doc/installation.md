@@ -3,10 +3,10 @@
 ## Requirements
 
 PHP 8.5 or later, Symfony 8.2 with FrameworkBundle and its CSRF protection (`symfony/security-csrf`), DoctrineBundle
-with DBAL 4 and ORM 3, a `clock` service
-(`symfony/clock`), and `phil/ujo`. `phil/ujo-bundle` is recommended: saved blocks are then checked with the
-application's own block types. To push presence and saves, MercureBundle and a Mercure hub. In the browser, Stimulus 3
-served by `symfony/stimulus-bundle` and AssetMapper, and the block editor of `phil/block-editor-bundle`.
+with DBAL 4 and ORM 3, a `clock` service (`symfony/clock`), and `phil/ujo`. `phil/ujo-bundle` is recommended: saved
+blocks are then checked with the application's own block types. To push presence and saves, MercureBundle and a Mercure
+hub 1.1.7 or later ([The hub](mercure.md#the-hub)). In the browser, Stimulus 3 served by `symfony/stimulus-bundle` and
+AssetMapper, and the block editor of `phil/block-editor-bundle`.
 
 ## Enabling the bundle
 

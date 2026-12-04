@@ -23,6 +23,12 @@ Documentation and development only.
 - The development requirements accept `phil/media-bundle` 0.3, the minor version of its main branch and no earlier one,
   so that the package installs on its own beside that bundle.
 
+### Security
+
+- [FrankenPHP's worker mode](doc/messenger.md#frankenphps-worker-mode) asks for FrankenPHP 1.14.1 or later in worker
+  mode, a `worker` declared by its `file` without a `match` rule, a fixed `root` for `php_server`, and `random_int()` or
+  `Random\Randomizer` rather than `mt_rand()`, `rand()` or `shuffle()`, which a worker never seeds again.
+
 ## 0.1.1-alpha - 2026-11-18
 
 ### Changed

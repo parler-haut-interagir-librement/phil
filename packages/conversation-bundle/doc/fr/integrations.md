@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=99dd784028852e2850dd3d950fe009e7b79448e9dd2d26e135608e013b7b9dad -->
+<!-- phil-dev source-sha256=332dff09fddaaebe370986512f1a4f26e183826ab254441068085bda3b3134ef -->
 # Notifications, temps réel et vie privée
 
 ## Notifications
@@ -34,6 +34,11 @@ L'application autorise chaque participant à s'abonner à son seul sujet. Un hub
 FrankenPHP hors d'une requête qu'il sert, dans une commande ou un consommateur Messenger — est journalisé comme un
 avertissement et ne fait pas échouer le message : il est conservé, et la page le montre quand elle est rechargée. Un
 *worker* qui écrit des messages publie par un hub qui a sa propre URL.
+
+Le hub est un hub Mercure 1.1.7 ou plus récent, ou FrankenPHP 1.14.1 ou plus récent pour son hub intégré, la directive
+`mercure` de son Caddyfile : cette version corrige treize failles du hub, dont cinq hautes. Les failles sont dans le
+hub, donc aucune version de symfony/mercure ni de MercureBundle ne les ferme ; une image construite sur une étiquette
+flottante comme `dunglas/frankenphp:1` prend le hub corrigé lorsqu'elle est reconstruite avec `--pull`.
 
 ## Vie privée
 

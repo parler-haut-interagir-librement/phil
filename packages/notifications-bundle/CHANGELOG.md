@@ -4,6 +4,18 @@ All notable changes to `phil/notifications-bundle` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.2-alpha.
+
+Documentation only.
+
+### Security
+
+- [Mercure](doc/installation.md#mercure) in the installation asks for a Mercure hub 1.1.7 or later, or FrankenPHP 1.14.1
+  or later for its built-in hub: that release fixes thirteen flaws of the hub, five of them high, which no release of
+  the bundle or of its dependencies closes.
+
 ## 0.5.1-alpha - 2026-12-02
 
 ### Fixed

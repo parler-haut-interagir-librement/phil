@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=03c7c7f4432cd66678565ccb88a33f327e53e2977ffabd30c9f00ab423f62062 -->
+<!-- phil-dev source-sha256=54344d87918a58c00ff32b765e9e975dd2010e7b05e0cc54699657667afc3bae -->
 # Installation
 
 ## Prérequis
@@ -169,6 +169,11 @@ Le bouton va là où les membres choisissent leurs notifications : `<twig:PhilNo
 Avec MercureBundle enregistré, les messages éphémères sont poussés vers le sujet privé de chaque destinataire,
 `urn:phil:notifications:<id>`. L'application autorise chaque destinataire à s'abonner à son propre sujet, par le témoin
 d'autorisation de MercureBundle ; voir [Centre de notifications](centre.md).
+
+Le hub est un hub Mercure 1.1.7 ou plus récent, ou FrankenPHP 1.14.1 ou plus récent pour son hub intégré, la directive
+`mercure` de son Caddyfile : cette version corrige treize failles du hub, dont cinq hautes. Les failles sont dans le
+hub, donc aucune version de symfony/mercure ni de MercureBundle ne les ferme ; une image construite sur une étiquette
+flottante comme `dunglas/frankenphp:1` prend le hub corrigé lorsqu'elle est reconstruite avec `--pull`.
 
 ## Le contrôleur et la feuille de style
 

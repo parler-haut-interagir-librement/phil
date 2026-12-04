@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a8860cd89a469666c5287172ac4ec9f547b24ac239480cc867ffb8e94159bb93 -->
+<!-- phil-dev source-sha256=8063ff4f438b57ab6d54fde4727ad1e73783f65733f53aa787c832100430c5fa -->
 # Intégrations
 
 Ce que le bundle branche autour d'`ActiveTenant` : le contexte du locataire, l'écouteur de requêtes, le changement,
@@ -249,6 +249,20 @@ que le message lui parvient — `TenantContext::current()` —, le garde à côt
 la fois : chaque groupe de messages dans `TenantContext::within()` pour son locataire, vidé à part, ses messages
 accusés ensemble une fois qu'il réussit, ou rejetés chacun avec l'échec quand il échoue. Deux locataires ne sont jamais
 écrits dans un même vidage.
+
+## Le mode *worker* de FrankenPHP
+
+Une application servie par FrankenPHP en mode *worker*, qui garde le noyau et le contexte du locataire d'une requête à
+l'autre, emploie FrankenPHP 1.14.1 ou plus récent, une version de sécurité. Deux de ses avis dépendent de la
+configuration. Une règle `match` qui envoie des requêtes à un *worker*, dans une application qui route sur `PATH_INFO`,
+est exposée à GHSA-hg2f-3j3f-v3r3 : déclarez le *worker* par son `file`, sans règle `match`. Un `root` de `php_server`
+bâti d'une valeur du client, comme `{query.tenant}`, est exposé à GHSA-h69m-723r-5w86 : donnez à `root` un répertoire
+fixe. Le locataire est résolu par l'application, jamais par un `root` par locataire. Le troisième avis, dans `getenv()`,
+demande le JIT d'OPcache, coupé par défaut (GHSA-2v8j-j26h-cpx5).
+
+Un *worker* ne réensemence jamais `mt_rand()`, `rand()` ni `shuffle()` entre deux requêtes : une valeur qu'un tiers ne
+doit pas deviner se tire avec `random_int()` ou `Random\Randomizer`. Le bundle ne tire aucune de ses valeurs avec ces
+fonctions.
 
 ## La console
 

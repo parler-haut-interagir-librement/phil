@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=51b0d9ad5ec339dcf60c3153c618359f129024438cff2645287027625956941f -->
+<!-- phil-dev source-sha256=b17d66626227f1bf3f46ee0a6df8066583019c2cfecb8e2a6860a4a7714bca8f -->
 # Messenger
 
 ```php
@@ -69,3 +69,16 @@ dans la mémoire du parent, et chaque redémarrage l'apprend de nouveau, le prem
 - **`--memory-limit` pour les fuites.** Un enfant qui le dépasse est arrêté et remplacé sans réapprendre les groupes ;
   le parent vérifie la même limite sur sa propre mémoire et, au-delà, arrête tout le *worker*, qui réapprend chaque
   groupe quand le gestionnaire de processus le relance.
+
+## Le mode *worker* de FrankenPHP
+
+Une application qui demande des livres dans des requêtes servies par FrankenPHP en mode *worker*, qui garde le noyau
+d'une requête à l'autre, emploie FrankenPHP 1.14.1 ou plus récent, une version de sécurité. Deux de ses avis dépendent
+de la configuration. Une règle `match` qui envoie des requêtes à un *worker*, dans une application qui route sur
+`PATH_INFO`, est exposée à GHSA-hg2f-3j3f-v3r3 : déclarez le *worker* par son `file`, sans règle `match`. Un `root` de
+`php_server` bâti d'une valeur du client, comme `{query.tenant}`, est exposé à GHSA-h69m-723r-5w86 : donnez à `root` un
+répertoire fixe. Le troisième avis, dans `getenv()`, demande le JIT d'OPcache, coupé par défaut (GHSA-2v8j-j26h-cpx5).
+
+Un *worker* ne réensemence jamais `mt_rand()`, `rand()` ni `shuffle()` entre deux requêtes : une valeur qu'un tiers ne
+doit pas deviner se tire avec `random_int()` ou `Random\Randomizer`. Le bundle ne tire aucune de ses valeurs avec ces
+fonctions.

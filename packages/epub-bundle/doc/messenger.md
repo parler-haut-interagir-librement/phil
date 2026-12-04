@@ -67,3 +67,15 @@ it again, the first book alone. So:
 - **`--memory-limit` for leaks.** A child that grows past it is stopped and replaced without learning the groups
   again; the parent checks the same limit against its own memory and, past it, stops the whole worker, which learns
   every group again when the process manager starts it.
+
+## FrankenPHP's worker mode
+
+An application that asks for books in requests served by FrankenPHP in worker mode, which keeps the kernel from one
+request to the next, runs FrankenPHP 1.14.1 or later, a security release. Two of its advisories depend on the
+configuration. A `match` rule that sends requests to a worker, in an application that routes on `PATH_INFO`, is open to
+GHSA-hg2f-3j3f-v3r3: declare the worker by its `file`, without a `match` rule. A `root` of `php_server` built from a
+value of the client, such as `{query.tenant}`, is open to GHSA-h69m-723r-5w86: give `root` a fixed directory. The third
+advisory, in `getenv()`, needs OPcache's JIT, which is off by default (GHSA-2v8j-j26h-cpx5).
+
+A worker never seeds `mt_rand()`, `rand()` or `shuffle()` again between requests: a value an outsider must not guess is
+drawn with `random_int()` or `Random\Randomizer`. The bundle draws none of its values with those functions.

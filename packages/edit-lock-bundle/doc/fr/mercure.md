@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=84bb87a5cd5ab9adf39c13ed9ef0851b30c62003522ebaa25de559766bee1fda -->
+<!-- phil-dev source-sha256=29261ac58f5c6af5cab645b656a9ef331879f46f27d76e423dcaa284f9266296 -->
 # Mercure
 
 ## Sujets
@@ -43,6 +43,14 @@ le message a été créé, afin que chaque navigateur calcule la fin selon sa pr
 `TurboStreams::presenceTarget($resource)` donne l'identifiant de l'élément de présence : une page sans l'éditeur peut
 montrer la liste en laissant Turbo appliquer le flux de présence à un élément qui porte cet identifiant. Les flux de
 blocs sont destinés au contrôleur, qui les applique au document de l'éditeur plutôt qu'à la page.
+
+## Le hub
+
+Faites tourner un hub Mercure 1.1.7 ou plus récent : cette version corrige treize failles du hub, dont cinq hautes. Le
+hub intégré de FrankenPHP, la directive `mercure` de son Caddyfile, est à cette version depuis FrankenPHP 1.14.1 ; une
+image construite sur une étiquette flottante comme `dunglas/frankenphp:1` la prend lorsqu'elle est reconstruite avec
+`--pull`. Le bundle joint le hub par symfony/mercure et MercureBundle, qui n'ont rien à changer : les failles sont dans
+le hub, et seul un hub de cette version les ferme.
 
 ## Sans hub
 
