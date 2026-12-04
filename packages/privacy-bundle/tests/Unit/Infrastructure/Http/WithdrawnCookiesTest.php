@@ -48,6 +48,20 @@ final class WithdrawnCookiesTest extends TestCase
         self::assertSame([], $this->cleared($this->expire([], [])));
     }
 
+    public function testACookieOfANumericNameIsExpiredByItsName(): void
+    {
+        $policy = new ConsentPolicy('1', [new ConsentCategory('analytics', false, ['en' => 'Measurement'])]);
+        $withdrawn = new WithdrawnCookies(CookieInventory::fromArray([
+            'analytics' => ['1*' => ['purpose' => 'x', 'duration' => 'P1D']],
+        ], $policy), $policy);
+        $response = new Response();
+
+        // PHP turns the name `123` into an integer key of the cookies the browser sent.
+        $withdrawn->expire(new Request(cookies: ['123' => 'n', 'other' => 'o']), $response, [], $this->choice([]));
+
+        self::assertSame(['123 / - secure=0 httpOnly=0'], $this->cleared($response));
+    }
+
     public function testNothingGrantedIsExpired(): void
     {
         self::assertSame([], $this->cleared($this->expire(['analytics', 'videos'], ['analytics', 'videos'], ['_visit' => 'x', '_pk_id.1' => 'y'])));
