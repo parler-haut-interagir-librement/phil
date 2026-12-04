@@ -9,6 +9,7 @@ use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Mapping\Driver\AttributeDriver;
 use Doctrine\Persistence\Mapping\RuntimeReflectionService;
 use Phil\CommerceReturnsBundle\Domain\Model\ReturnCreditNote;
+use Phil\CommerceReturnsBundle\Domain\Model\ReturnOrderLock;
 use Phil\CommerceReturnsBundle\Domain\Model\ReturnRequest;
 use Phil\CommerceReturnsBundle\Domain\Rma\ReturnReason;
 use Phil\CommerceReturnsBundle\Domain\ValueObject\ReturnLine;
@@ -21,6 +22,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(ReturnRequest::class)]
 #[CoversClass(ReturnCreditNote::class)]
+#[CoversClass(ReturnOrderLock::class)]
 final class MappingTest extends TestCase
 {
     public function testTheTable(): void
@@ -48,6 +50,21 @@ final class MappingTest extends TestCase
         $return = ReturnRequest::request(str_repeat('o', 64), Currency::of('CAD'), [ReturnLine::of('product:A', 1, ReturnReason::Other, 1, 1)], 0, new DateTimeImmutable());
         self::assertSame($this->metadata(ReturnRequest::class)->fieldMappings['orderNumber']->length, \strlen($return->orderNumber));
         self::assertSame($this->metadata(ReturnRequest::class)->fieldMappings['id']->length, \strlen($return->id));
+    }
+
+    public function testTheLockTable(): void
+    {
+        self::assertSame(['phil_commerce_return_order_lock', ['orderNumber'], [
+            'requests' => ['requests', 'integer', null, false, null],
+            'version' => ['version', 'integer', null, false, null],
+            'orderNumber' => ['order_number', 'string', 64, false, null],
+        ]], $this->table(ReturnOrderLock::class));
+        self::assertSame('version', $this->metadata(ReturnOrderLock::class)->versionField);
+
+        $lock = ReturnOrderLock::take(str_repeat('o', 64));
+        self::assertSame([64, 1], [\strlen($lock->orderNumber), $lock->requests()]);
+        $lock->retake();
+        self::assertSame(2, $lock->requests());
     }
 
     public function testTheCreditNoteTable(): void

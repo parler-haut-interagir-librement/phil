@@ -11,6 +11,7 @@ use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Types\Types;
+use InvalidArgumentException;
 
 /**
  * The two tables of the durable stores, in the shared database: the placement of each tenant, and the suspended
@@ -71,12 +72,32 @@ final class StoreTables
      * Inserts a row, or, when its `id` is taken, replaces the `$update` columns of the row there with the new values and
      * sets `$touched` to the current time; with neither, leaves the row there as it is.
      *
+     * The table and the columns are written into the statement as they are, the values bound: each name is refused
+     * unless a lowercase letter or `_`, then lowercase letters, digits or `_`, and each column to replace unless the
+     * row gives it.
+     *
+     * @internal the stores of the bundle call it with their own constant names
+     *
      * @param non-empty-array<string, ?string> $row     the values of the row, by column
      * @param list<string>                     $update  the columns of `$row` that replace those of the row there
      * @param ?string                          $touched a column set to the current time on the row there
+     *
+     * @throws InvalidArgumentException when a name is not a plain identifier, or a column to replace is not in the row
      */
     public static function upsert(Connection $connection, string $table, array $row, array $update = [], ?string $touched = null): void
     {
+        foreach ([$table, ...array_keys($row), ...$update, ...(null === $touched ? [] : [$touched])] as $name) {
+            if (1 !== preg_match('/^[a-z_][a-z0-9_]*$/D', $name)) {
+                throw new InvalidArgumentException(\sprintf('"%s" is not a name of a table or column of the stores: a lowercase letter or "_", then lowercase letters, digits or "_".', $name));
+            }
+        }
+
+        foreach ($update as $column) {
+            if (!\array_key_exists($column, $row)) {
+                throw new InvalidArgumentException(\sprintf('The column "%s" to replace is not in the row.', $column));
+            }
+        }
+
         $mysql = $connection->getDatabasePlatform() instanceof AbstractMySQLPlatform;
         $parameters = array_values($row);
         $sets = [];

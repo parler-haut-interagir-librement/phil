@@ -180,6 +180,42 @@ final class TreeTest extends TestCase
         self::assertSame(['c'], array_map(static fn (Topic $topic): string => $topic->id, $this->tree->children($root)), 'an underscore is no wildcard');
     }
 
+    /**
+     * The wildcards of an identifier are escaped in the query itself: the other branch is never read, not only left
+     * out afterwards. A case-insensitive LIKE, as SQLite's, still matches another case, which is left out.
+     */
+    public function testAWildcardOfAnIdentifierReadsNoOtherBranch(): void
+    {
+        $root = new Topic('a_b');
+        $other = new Topic('a0b');
+        $wide = new Topic('w%');
+        $wider = new Topic('wx');
+        array_map($this->manager->persist(...), [$root, $other, $wide, $wider, new Topic('c', $root), new Topic('d', $other), new Topic('e', $wide), new Topic('f', $wider)]);
+        $this->manager->flush();
+
+        foreach ([['a_b', 'c'], ['w%', 'e']] as [$id, $child]) {
+            $this->manager->clear();
+            $node = $this->manager->find(Topic::class, $id);
+            self::assertInstanceOf(Topic::class, $node);
+
+            self::assertSame([$child], array_map(static fn (Topic $topic): string => $topic->id, $this->tree->children($node)));
+            self::assertSame([$child], array_map(static fn (Topic $topic): string => $topic->id, $this->tree->descendants($node)));
+            self::assertSame([$id, $child], array_keys($this->manager->getUnitOfWork()->getIdentityMap()[Topic::class] ?? []), 'the other branch is never loaded');
+        }
+
+        $upper = new Topic('A_B');
+        $under = new Topic('i', $upper);
+        array_map($this->manager->persist(...), [$upper, $under, new Topic('g', $upper), new Topic('h', $under)]);
+        $this->manager->flush();
+        $this->manager->clear();
+
+        $root = $this->manager->find(Topic::class, 'a_b');
+        self::assertInstanceOf(Topic::class, $root);
+
+        self::assertSame(['c'], array_map(static fn (Topic $topic): string => $topic->id, $this->tree->children($root)), 'another case is no child');
+        self::assertSame(['c'], array_map(static fn (Topic $topic): string => $topic->id, $this->tree->descendants($root)), 'another case is no descendant');
+    }
+
     public function testTheMovesOfAFailedFlushAreNeverApplied(): void
     {
         $games = new Folder('Jeux');

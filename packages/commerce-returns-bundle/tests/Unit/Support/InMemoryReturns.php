@@ -22,6 +22,9 @@ final class InMemoryReturns implements ReturnRepository
     /** @var array<string, ReturnCreditNote> */
     public array $creditNotes = [];
 
+    /** @var list<string> what was asked of the store, in order: `lock:` or `read:` and the order's number */
+    public array $calls = [];
+
     #[Override]
     public function findReturn(string $id): ?ReturnRequest
     {
@@ -35,8 +38,16 @@ final class InMemoryReturns implements ReturnRepository
     }
 
     #[Override]
+    public function lockOrder(string $orderNumber): void
+    {
+        $this->calls[] = 'lock:'.$orderNumber;
+    }
+
+    #[Override]
     public function returnsOf(string $orderNumber): array
     {
+        $this->calls[] = 'read:'.$orderNumber;
+
         return array_values(array_filter($this->returns, static fn (ReturnRequest $return): bool => $return->orderNumber === $orderNumber));
     }
 

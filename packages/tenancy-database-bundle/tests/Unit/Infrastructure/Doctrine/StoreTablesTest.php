@@ -9,6 +9,7 @@ use Doctrine\DBAL\Schema\Name\UnqualifiedName;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Types\Types;
+use InvalidArgumentException;
 use Phil\TenancyDatabaseBundle\Infrastructure\Doctrine\StoreTables;
 use Phil\TenancyDatabaseBundle\Tests\Unit\Fixture\RecordingConnection;
 use Phil\TenancyDatabaseBundle\Tests\Unit\Fixture\StoreDatabase;
@@ -134,6 +135,39 @@ final class StoreTablesTest extends TestCase
             ['INSERT INTO things (id, name) VALUES (?, ?) ON DUPLICATE KEY UPDATE name = ?', ['a', 'alpha', 'alpha']],
             ['INSERT INTO things (id) VALUES (?) ON DUPLICATE KEY UPDATE seen_at = CURRENT_TIMESTAMP', ['a']],
             ['INSERT INTO things (id, name) VALUES (?, ?) ON DUPLICATE KEY UPDATE id = id', ['a', 'alpha']],
+        ], $connection->statements);
+    }
+
+    /**
+     * Names are written into the statement: anything but a plain identifier is refused before a statement is sent.
+     */
+    public function testAnUpsertRefusesNamesThatAreNotPlainIdentifiers(): void
+    {
+        $connection = RecordingConnection::mysql();
+        StoreTables::upsert($connection, '_things_2', ['id' => 'a', '_name9' => 'alpha'], ['_name9'], 'seen_at');
+
+        foreach ([
+            ['things; DROP TABLE x', ['id' => 'a'], [], null, '"things; DROP TABLE x" is not a name'],
+            ['Things', ['id' => 'a'], [], null, '"Things" is not a name'],
+            ['2things', ['id' => 'a'], [], null, '"2things" is not a name'],
+            ['', ['id' => 'a'], [], null, '"" is not a name'],
+            ['things
+', ['id' => 'a'], [], null, "\"things\n\" is not a name"],
+            ['things', ['id' => 'a', 'name) VALUES (1); --' => 'x'], [], null, '"name) VALUES (1); --" is not a name'],
+            ['things', ['id' => 'a', 'name' => 'x'], ['name = name'], null, '"name = name" is not a name'],
+            ['things', ['id' => 'a'], [], 'seen_at = NULL', '"seen_at = NULL" is not a name'],
+            ['things', ['id' => 'a'], ['name'], null, 'The column "name" to replace is not in the row.'],
+        ] as [$table, $row, $update, $touched, $message]) {
+            try {
+                StoreTables::upsert($connection, $table, $row, $update, $touched);
+                self::fail(\sprintf('The upsert into "%s" was sent.', $table));
+            } catch (InvalidArgumentException $refused) {
+                self::assertStringStartsWith($message, $refused->getMessage());
+            }
+        }
+
+        self::assertSame([
+            ['INSERT INTO _things_2 (id, _name9) VALUES (?, ?) ON DUPLICATE KEY UPDATE _name9 = ?, seen_at = CURRENT_TIMESTAMP', ['a', 'alpha', 'alpha']],
         ], $connection->statements);
     }
 }

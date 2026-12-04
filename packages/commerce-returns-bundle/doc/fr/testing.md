@@ -6,7 +6,7 @@
 | Domaine | Ce qui est couvert |
 |---|---|
 | `ReturnRequest`, `ReturnLine`, `ReturnLabel`, les énumérations | Chaque règle, chaque étape et les étapes refusées, les questions, l'expiration, les étiquettes, les bordereaux numérotés une seule fois, l'anonymisation ; la valeur, les frais et leur arrondi, les unités manquantes, les imputations des promotions spéciales jamais sous zéro, la livraison ; chaque refus |
-| `Returns`, `Settlement`, `ReturnPolicy` | La valeur des lignes avec promotions et taxes, les quantités restantes et libérées, le délai depuis le passage et depuis la dernière expédition, la limite de débit par client, la remise en stock, les remboursements à plusieurs paiements, les manques, le crédit en magasin, les échanges pour moins et pour plus, les questions, l'expiration, les étiquettes, les événements de chaque étape |
+| `Returns`, `Settlement`, `ReturnPolicy` | La valeur des lignes avec promotions et taxes, les quantités restantes et libérées, le délai depuis le passage et depuis la dernière expédition, la limite de débit par client, la remise en stock, les remboursements à plusieurs paiements, les manques, le crédit en magasin, les échanges pour moins et pour plus, les questions, l'expiration, les étiquettes, les événements de chaque étape, la commande verrouillée avant que ses retours soient lus |
 | `ReturnValuation`, `DeliveryRefund` | Une promotion spéciale brisée par un produit, par les deux, paire par paire, la taxe qu'elle a épargnée, son imputation plafonnée ; un ensemble refusé en partie ; la livraison sous chaque politique, une fois par commande, libérée, exonérée |
 | `ReturnCreditNotes`, `ReturnCreditNote` | Les lignes partielles avec leur taxe, les frais, les promotions spéciales, la livraison, les unités manquantes ; une note par retour ; les lignes créditées en entier par le noyau, avant et sous le verrou ; les retours non reçus, les commandes sans reçu |
 | `ReturnSlips`, `ReturnDocumentTypes`, `PagedMediaReturnSlips` | Un bordereau numéroté une seule fois dans sa série, ses lignes et son étiquette ; seulement un retour autorisé ; un PDF dans la locale demandée, sur plus de pages pour beaucoup de lignes, en anglais sans traducteur |
@@ -15,6 +15,7 @@
 | `ReturnsGateway` | La méthode `exchange`, ses remboursements |
 | `StoredValueStoreCredit` | Le crédit par le module de valeur stockée |
 | Correspondance | Chaque colonne des tables |
+| `DoctrineReturnRepository`, `ReturnOrderLock` | Deux demandes d'une même commande faites en même temps dans deux gestionnaires d'entités sur un même fichier SQLite, les premières de la commande et des suivantes : la seconde refusée à son vidage puis, reprise, refusée au-delà de ce qui reste ; un verrou par commande |
 | `PhilCommerceReturnsBundle` | La configuration et ses bornes, la politique, les services avec DoctrineBundle, le crédit en magasin, les ensembles, les promotions spéciales et les dates d'expédition avec leurs modules, la remise en stock de la logistique désactivée par défaut, son emplacement borné et son refus sans la logistique, les bordereaux avec ou sans moteur de rendu, rien sans Doctrine, la correspondance, le refus sans le noyau |
 
 Une suite fonctionnelle démarre un noyau avec FrameworkBundle, DoctrineBundle sur une base SQLite en mémoire, le noyau

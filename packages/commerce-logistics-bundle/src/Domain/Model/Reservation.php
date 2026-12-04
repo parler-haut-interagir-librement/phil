@@ -11,7 +11,8 @@ use Symfony\Component\Uid\Uuid;
 
 /**
  * Units of a SKU set aside at one location for one order, until they are shipped or given back; of those shipped, how
- * many came back from the customer.
+ * many came back from the customer. A version column refuses two changes made over the same copy: two returns of one
+ * order taken back at once, each to its own location, cannot both count the same units.
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'phil_commerce_logistics_reservation')]
@@ -26,6 +27,10 @@ final class Reservation
 
     #[ORM\Column(name: 'returned', type: 'integer', options: ['default' => 0])]
     private int $returned = 0;
+
+    #[ORM\Version]
+    #[ORM\Column(name: 'version', type: 'integer', options: ['default' => 1])]
+    private int $version = 1;
 
     private function __construct(
         #[ORM\Id]

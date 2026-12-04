@@ -25,7 +25,8 @@ except a choice at its default, which writes nothing:
 
 Without an attribute, the stylesheet keeps to the system's media queries. `phil/ux-css` reads the four attributes as
 it reads the queries: see its documentation of the elements. Names and values are restricted to lowercase letters,
-digits, `_` and `-` by their declaration, so they are written without escaping.
+digits, `_` and `-` by their declaration; the function, whose output Twig does not escape again, still escapes each
+value and refuses a name no declaration could give.
 
 ## For visitors
 

@@ -47,9 +47,9 @@ final readonly class Tree
             return [];
         }
 
-        // One level, by its depth: the rest of the branch is never read. The prefix is checked again in PHP, since a
-        // `%` or `_` of an identifier is a wildcard to LIKE.
-        $found = $this->matching($node::class, Criteria::create()->where(Criteria::expr()->startsWith(TreeNode::PATH_FIELD, $path))->andWhere(Criteria::expr()->eq(TreeNode::DEPTH_FIELD, (int) $node->treeDepth() + 1)));
+        // One level, by its depth: the rest of the branch is never read. The parent is checked again in PHP, since a
+        // case-insensitive collation lets LIKE match another case.
+        $found = $this->branch($node::class, $path, '=', (int) $node->treeDepth() + 1);
 
         return array_values(array_filter($found, fn (TreeNode $child): bool => $this->parentPath($child) === $path));
     }
@@ -71,7 +71,7 @@ final readonly class Tree
             return [];
         }
 
-        $found = $this->matching($node::class, Criteria::create()->where(Criteria::expr()->startsWith(TreeNode::PATH_FIELD, $path))->andWhere(Criteria::expr()->gt(TreeNode::DEPTH_FIELD, (int) $node->treeDepth())));
+        $found = $this->branch($node::class, $path, '>', (int) $node->treeDepth());
 
         return array_values(array_filter($found, static fn (TreeNode $descendant): bool => str_starts_with((string) $descendant->treePath(), $path)));
     }
@@ -142,6 +142,32 @@ final readonly class Tree
     private function parentPath(TreeNode $node): string
     {
         return substr((string) $node->treePath(), 0, -\strlen($node->treeId()) - 1);
+    }
+
+    /**
+     * The nodes under a path at a depth, in the order of their paths: the path's wildcards escaped, so that an
+     * identifier holding `%` or `_` reads its own branch and no other.
+     *
+     * @template T of TreeNode
+     *
+     * @param class-string<T> $class
+     * @param '='|'>'         $operator
+     *
+     * @return list<T>
+     */
+    private function branch(string $class, string $path, string $operator, int $depth): array
+    {
+        /** @var list<T> */
+        return $this->manager->createQueryBuilder()
+            ->select('node')
+            ->from($class, 'node')
+            ->where(\sprintf("node.%s LIKE :branch ESCAPE '!'", TreeNode::PATH_FIELD))
+            ->andWhere(\sprintf('node.%s %s :depth', TreeNode::DEPTH_FIELD, $operator))
+            ->orderBy('node.'.TreeNode::PATH_FIELD, 'ASC')
+            ->setParameter('branch', TreePaths::like($path))
+            ->setParameter('depth', $depth)
+            ->getQuery()
+            ->getResult();
     }
 
     /**

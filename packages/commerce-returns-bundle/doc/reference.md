@@ -7,6 +7,7 @@ Every public type of the module.
 | `PhilCommerceReturnsBundle` | `final class`, `AbstractBundle` | Alias `phil_commerce_returns`; refuses to load without `PhilCommerceBundle` |
 | `Domain\Model\ReturnRequest` | `final class`, Doctrine entity | A return, its lines, its steps, the specials it breaks, the delivery it gives back, its label and slip number, its value |
 | `Domain\Model\ReturnCreditNote` | `final class`, Doctrine entity | The credit note of a return |
+| `Domain\Model\ReturnOrderLock` | `final class`, Doctrine entity | The lock of an order's returns, under a version |
 | `Domain\ValueObject\ReturnLine` | `final readonly class` | One line of a return |
 | `Domain\ValueObject\ReturnPolicy` | `final readonly class` | The window and where it counts from, the restocking fee, the delivery refund, the expiry |
 | `Domain\ValueObject\ReturnLabel` | `final readonly class` | A carrier's label: carrier, tracking number, file |
@@ -14,7 +15,7 @@ Every public type of the module.
 | `Domain\Event\ReturnStateChanged`, `ReturnSettled`, `ReturnCreditNoteIssued` | `final readonly class`, `DomainEvent` | A step, a settlement, a credit note |
 | `Domain\Rma\ReturnState`, `ReturnReason`, `ItemCondition`, `Resolution`, `DeliveryRefund` | enums | States, reasons, conditions, resolutions, when the delivery comes back |
 | `Domain\Exception\ReturnRefused` | `final class`, `DomainError` | A return refused, or a step it cannot take |
-| `Domain\Repository\ReturnRepository` | interface | Returns, the authorized ones waiting since a moment, credit notes |
+| `Domain\Repository\ReturnRepository` | interface | Returns, the authorized ones waiting since a moment, credit notes, the lock of an order's returns |
 | `Application\Returns` | `final readonly class` | Requesting, the steps, settling, expiry, labels, anonymization |
 | `Application\ReturnValuation` | `final readonly class` | What a request takes back and is worth: lines, sets, specials, delivery |
 | `Application\ReturnCreditNotes` | `final readonly class` | Issues the credit note of a return |

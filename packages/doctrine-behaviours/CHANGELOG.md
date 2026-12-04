@@ -4,6 +4,17 @@ All notable changes to `phil/doctrine-behaviours` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.2-alpha.
+
+### Security
+
+- `Tree::children()` and `Tree::descendants()` escape the wildcards of the path they read under, through the `LIKE …
+  ESCAPE '!'` the branch moves already use. A `%` or `_` of an identifier made the query read other branches, as many
+  rows as it matched, which were then left out in PHP: the lists were right, the reads were not bounded. Rows of the same
+  path in another case, which a case-insensitive collation matches, are still left out once read.
+
 ## 0.3.1-alpha - 2026-11-24
 
 ### Changed

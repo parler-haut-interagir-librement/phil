@@ -31,7 +31,7 @@ Chaque type public du paquet, par couche.
 | `Doctrine\TenantConnectionSwitch` | `final class`, `TenantActivation`, `ResetInterface` | Déplace la connexion avec le locataire ; refuse dans une transaction ; vide les gestionnaires d'entités |
 | `Doctrine\RollBackOpenTransactions` | `final readonly class`, écouteur d'événements | Annule les transactions restées ouvertes à la fin d'une requête ou d'une commande, puis quitte le locataire ; `rollBack()` seul pour un message |
 | `Doctrine\PinnedConnection` | `final class`, statique | `open()` et `shared()` : une connexion à elle, avec les paramètres et la configuration de la connexion gérée, fixée sur une base |
-| `Doctrine\StoreTables` | `final class`, statique | Les tables `phil_tenancy_placement` et `phil_tenancy_suspension` : `configure()`, et `upsert()` pour MySQL, MariaDB, PostgreSQL et SQLite |
+| `Doctrine\StoreTables` | `final class`, statique | Les tables `phil_tenancy_placement` et `phil_tenancy_suspension` : `configure()`, et `upsert()` pour MySQL, MariaDB, PostgreSQL et SQLite, interne aux magasins, qui refuse un nom de table ou de colonne qui n'est pas un identifiant simple |
 | `Doctrine\StoreSchemaListener` | `final readonly class`, écouteur de `postGenerateSchema` | Ajoute les tables des stockages `dbal` au schéma de leur connexion |
 | `Placement\ConfiguredPlacements` | `final readonly class`, `TenantPlacement`, `PlacedTenants` | Les locataires de `dedicated` |
 | `Placement\DbalPlacementStore` | `final readonly class`, `PlacementStore`, `PlacedTenants` | Les emplacements dans `phil_tenancy_placement` |

@@ -74,7 +74,9 @@ propre moteur de rendu pour produire son propre bordereau.
 ## Dépôts
 
 `ReturnRepository` est un alias public de `DoctrineReturnRepository` ; une application le fait pointer vers un service
-à elle qui respecte le même contrat.
+à elle qui respecte le même contrat. Son `lockOrder()` est pris avant que les retours d'une commande soient lus : de
+deux demandes d'une même commande faites en même temps, l'écriture de la seconde doit être refusée — un verrou, ou une
+version comparée puis remplacée, dans la même transaction que le retour qu'elle ajoute.
 
 ## Configuration
 

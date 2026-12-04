@@ -5,7 +5,7 @@
 | Area | What is covered |
 |---|---|
 | `ReturnRequest`, `ReturnLine`, `ReturnLabel`, the enums | Every rule, each step and the steps refused, questions, expiry, labels, slips numbered once, anonymization; the value, the fee and its rounding, missing units, the specials' charges never below zero, the delivery; every refusal |
-| `Returns`, `Settlement`, `ReturnPolicy` | Line values with promotions and taxes, quantities left and freed, the window from the placement and from the last shipment, the rate limit per customer, restocking, refunds to several payments, shortfalls, store credit, exchanges for less and for more, questions, expiry, labels, the events of each step |
+| `Returns`, `Settlement`, `ReturnPolicy` | Line values with promotions and taxes, quantities left and freed, the window from the placement and from the last shipment, the rate limit per customer, restocking, refunds to several payments, shortfalls, store credit, exchanges for less and for more, questions, expiry, labels, the events of each step, the order locked before its returns are read |
 | `ReturnValuation`, `DeliveryRefund` | A special broken by one product, by both, pair by pair, the tax it saved, its charge capped; a set refused in part; the delivery under each policy, once per order, freed, waived |
 | `ReturnCreditNotes`, `ReturnCreditNote` | Partial lines with their tax, fees, specials, delivery, missing units; one note per return; lines credited whole by the core, before and under the lock; returns not received, orders without a receipt |
 | `ReturnSlips`, `ReturnDocumentTypes`, `PagedMediaReturnSlips` | A slip numbered once in its series, its lines and label; only an authorized return; a PDF in the locale asked, on more pages for many lines, in English without a translator |
@@ -14,6 +14,7 @@
 | `ReturnsGateway` | The method `exchange`, its refunds |
 | `StoredValueStoreCredit` | Credit through the stored-value module |
 | Mapping | Every column of the tables |
+| `DoctrineReturnRepository`, `ReturnOrderLock` | Two requests of one order made at once in two entity managers on one SQLite file, the order's first and later ones: the second refused at its flush and, retried, refused beyond what is left; a lock per order |
 | `PhilCommerceReturnsBundle` | The configuration and its bounds, the policy, the services with DoctrineBundle, store credit, sets, specials and shipment dates with their modules, the logistics restocking off by default, its location bounded and its refusal without the logistics, slips with or without a renderer, nothing without Doctrine, the mapping, the refusal without the core |
 
 A functional suite boots a kernel with FrameworkBundle, DoctrineBundle on an in-memory SQLite database, the core, the

@@ -13,6 +13,13 @@ The next version is 0.2.1-alpha.
 - Requires the latest minor of each dependency (`doctrine/orm` 3.8, `doctrine/dbal` 4.6), and of each development
   requirement (`doctrine/doctrine-bundle` 3.4, `doctrine/persistence` 4.2, `symfony/translation-contracts` 3.8).
 
+### Security
+
+- `DoctrineTaxonomyRepository::branchIds()` names the escape character of its `LIKE`, `!`, and escapes it with the
+  wildcards: the backslashes it added meant nothing to SQLite, which has no escape character by default, so that a path
+  holding `_` or `%` found no branch there. The bundle's identifiers are UUIDs, which hold none of them; a path no
+  longer depends on it.
+
 ## 0.2.0-alpha - 2026-11-18
 
 The keys of the tags, categories and assignments compare byte by byte on MySQL and

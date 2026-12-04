@@ -44,3 +44,7 @@ $tree->hierarchy($games, fn ($a, $b) => $a->name <=> $b->name);
 
 Every list is in the order of the paths: a parent before its children, siblings in the order of their identifiers;
 `hierarchy()` orders siblings by the comparison given.
+
+`children()` and `descendants()` read the branch with a `LIKE` whose wildcards are escaped, `!` its escape character:
+an identifier holding `%` or `_` reads its own branch and no other. Under a case-insensitive collation, `LIKE` still
+matches the same path in another case; those rows are left out once read.

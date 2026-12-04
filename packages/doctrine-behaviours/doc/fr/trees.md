@@ -46,3 +46,8 @@ $tree->hierarchy($games, fn ($a, $b) => $a->name <=> $b->name);
 
 Chaque liste suit l'ordre des chemins : un parent avant ses enfants, les nœuds frères dans l'ordre de leurs
 identifiants ; `hierarchy()` ordonne les frères selon la comparaison donnée.
+
+`children()` et `descendants()` lisent la branche avec un `LIKE` dont les jokers sont échappés, `!` étant son
+caractère d'échappement : un identifiant qui contient `%` ou `_` lit sa propre branche et aucune autre. Sous une
+collation insensible à la casse, `LIKE` trouve encore le même chemin dans une autre casse ; ces lignes sont écartées
+une fois lues.

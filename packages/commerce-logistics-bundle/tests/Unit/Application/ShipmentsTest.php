@@ -160,6 +160,31 @@ final class ShipmentsTest extends TestCase
         self::assertSame(2, $this->stock->shipPart('1', 'DICE', 2, $this->at));
     }
 
+    /**
+     * A part of nothing, or less than nothing, is refused before any lookup, for a tracked SKU as for an untracked one:
+     * it never answered as if units had left.
+     */
+    public function testAPartBelowOneIsRefused(): void
+    {
+        $this->stock->receive('DICE', 'warehouse', 5, $this->at);
+        $this->stock->reserve($this->order(['DICE' => 2]), $this->at);
+
+        $movements = \count($this->repository->movements);
+
+        foreach ([['DICE', 0], ['DICE', -3], ['MAP', 0], ['MAP', -1]] as [$sku, $quantity]) {
+            try {
+                $this->stock->shipPart('1', $sku, $quantity, $this->at);
+                self::fail(\sprintf('A part of %d of %s was shipped.', $quantity, $sku));
+            } catch (StockRefused $refused) {
+                self::assertSame(StockRefused::quantity($quantity)->getMessage(), $refused->getMessage());
+            }
+        }
+
+        self::assertCount($movements, $this->repository->movements);
+        self::assertSame([2, 0], [$this->repository->reservationsOf('1')[0]->remaining(), $this->repository->reservationsOf('1')[0]->shipped()]);
+        self::assertSame(1, $this->stock->shipPart('1', 'DICE', 1, $this->at));
+    }
+
     public function testOnlyWhatIsLeftOfTheOrdersLinesShips(): void
     {
         $this->stock->receive('DICE', 'warehouse', 5, $this->at);

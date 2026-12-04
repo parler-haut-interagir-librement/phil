@@ -15,7 +15,7 @@
 | Identifiant daté | Un UUID v7 de l'heure de l'horloge, un identifiant donné gardé, tout le reste refusé, l'ordre de création, l'ordre des clés selon le temps à travers les années et les mois, une période trouvée entre les bornes de sa première milliseconde et de la première qui la suit |
 | Positions | La fin du groupe pour un enregistrement sans position, des positions données gardées, des groupes de colonnes, d'énumérations et de relations, les déplacements avant, après, en tête et à la fin, les lignes verrouillées avant chaque déplacement, les enregistrements chargés qui suivent, les groupes refusés |
 | Traduction | Des lignes créées vides, jamais recopiées, lues entières le long d'une chaîne, les lignes en attente et retirées, les locales d'un enregistrement, une liste en une requête par classe et par tranche, l'index unique, les slugs et les versions par locale, les mappages et les traductions refusés |
-| Arbres | Des chemins d'identifiants venus de la base et de l'appelant, les racines, les enfants, les descendants, les ancêtres, la hiérarchie et son ordre, des branches déplacées avec des descendants chargés ou non, des déplacements en un seul vidage, les jokers de LIKE dans les identifiants, des nœuds sans chemin, les places refusées |
+| Arbres | Des chemins d'identifiants venus de la base et de l'appelant, les racines, les enfants, les descendants, les ancêtres, la hiérarchie et son ordre, des branches déplacées avec des descendants chargés ou non, des déplacements en un seul vidage, les jokers de LIKE dans les identifiants, échappés dans la requête pour qu'une autre branche ne soit jamais chargée, des nœuds sans chemin, les places refusées |
 
 ```sh
 vendor/bin/phpunit packages/doctrine-behaviours/tests

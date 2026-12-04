@@ -19,7 +19,7 @@
 | `ShippingDocuments`, `LogisticsDocumentTypes` | The two series and their prefixes, picking slips by location with the untracked lines last, delivery notes with the gift message and hidden prices, a document numbered once |
 | `ShippingWaves`, `ShippingWave` | Orders planned, moved and withdrawn, waves rescheduled and listed by day, a released wave left as it is |
 | `DeliveryOptions`, `ShippingProcessor` | Methods offered by priority, the charge through a real `OrderModifier`, free after promotions, methods no longer serving |
-| `Shipments`, `Shipment`, partial reservations | Several parcels, what is left, the fulfilment state, untracked lines, refusals, releasing after a part |
+| `Shipments`, `Shipment`, partial reservations | Several parcels, what is left, the fulfilment state, untracked lines, refusals, a part below one refused before any lookup, releasing after a part |
 | `PaidShipmentAuthorization`, `AnyShipmentAuthorization`, `DenyShipmentForcing`, `ShipmentForced` | An order unpaid, with a deposit only, a payment not captured, paid in one or two parts, paid more, refunded below or down to its total, of nothing; the first authorization that says yes ending the search; nobody forcing by default; a forced shipment kept with who and why, its units off the shelf, announced in UTC; its actor and reason checked, a placed order and what is left still required |
 | `Parcel`, `ShippingAddress`, `LabelRequest`, `ShippingCost`, `ShippingMargin` | Every bound, incomplete addresses refused for a label, one-line fields, a margin that is a loss |
 | `ShippingLabels` | Every carrier asked, the silent ones left out, the cheapest first, one carrier's failure shown, a cost recorded once, the margin in the order's currency |
@@ -45,10 +45,12 @@ The Doctrine adapter runs on SQLite in the unit suite, `tests/Unit/Infrastructur
 filters and order, ties broken by its next key, purchase orders with numeric SKUs and the terms of their lines, serial numbers,
 conventions found by their days, documents with and without a shipment, shipments and waves read back; two
 adjustments of one level made at once in two entity managers, the second refused by the level's version and retried,
-both counted; cost layers and entries read within one unit of work before they are flushed and across units of work,
+both counted; two returns of one order made at once to two locations, the second refused by the reservation's version
+and, retried, refused beyond what is left to come back; two receipts of one purchase order made at once for two SKUs,
+the second refused by the order's version and retried, both received; cost layers and entries read within one unit of work before they are flushed and across units of work,
 the stock valued at a moment, the cost of sales of a period and the cost journal paged; a database of 0.1.0-alpha
-compared with the mapping, which adds `returned`, `line_terms`, `reason` and the two tables of costing and changes
-nothing else, its rows read back after the change. SQLite runs on a file of the temporary directory, or the one
+compared with the mapping, which adds `returned`, `line_terms`, `reason`, the two `version` columns and the two tables
+of costing and changes nothing else, its rows read back after the change and their version counting from 1. SQLite runs on a file of the temporary directory, or the one
 `PHIL_TEST_SQLITE_PATH` names, and needs no server; MySQL and PostgreSQL run when `PHIL_TEST_MYSQL_URL` and `PHIL_TEST_POSTGRESQL_URL` name a
 server, and are skipped otherwise:
 

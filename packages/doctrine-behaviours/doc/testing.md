@@ -14,7 +14,7 @@
 | Dated identifier | A UUID v7 of the clock's time, a given one kept, anything else refused, creation order, the key order of time across years and months, a period found between the boundaries of its first millisecond and of the first after it |
 | Positions | The end of the group for a record without position, given positions kept, groups of columns, enums and relations, moves before, after, first and last, the rows locked before each move, loaded records following, the groups refused |
 | Translation | Rows created empty, never copied, read along a chain whole, pending and removed rows, the locales of a record, a list in one query per class and per chunk, the unique index, slugs and versions per locale, the mappings and translations refused |
-| Trees | Paths of identifiers from the database and from the caller, roots, children, descendants, ancestors, the hierarchy and its order, branches moved with loaded and unloaded descendants, moves in one flush, LIKE wildcards in identifiers, nodes without a path, the places refused |
+| Trees | Paths of identifiers from the database and from the caller, roots, children, descendants, ancestors, the hierarchy and its order, branches moved with loaded and unloaded descendants, moves in one flush, LIKE wildcards in identifiers, escaped in the query so that another branch is never loaded, nodes without a path, the places refused |
 
 ```sh
 vendor/bin/phpunit packages/doctrine-behaviours/tests

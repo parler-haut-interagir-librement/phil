@@ -29,6 +29,7 @@ use Phil\CommerceLogisticsBundle\Domain\Cost\CostingMethod;
 use Phil\CommerceLogisticsBundle\Domain\Cost\VarianceReason;
 use Phil\CommerceLogisticsBundle\Domain\Delivery\DeliveryKind;
 use Phil\CommerceLogisticsBundle\Domain\Document\ShippingDocumentKind;
+use Phil\CommerceLogisticsBundle\Domain\Exception\StockRefused;
 use Phil\CommerceLogisticsBundle\Domain\Model\Convention;
 use Phil\CommerceLogisticsBundle\Domain\Model\ConventionQuantity;
 use Phil\CommerceLogisticsBundle\Domain\Model\CostEntry;
@@ -214,6 +215,102 @@ abstract class ServerTestCase extends TestCase
             [[MovementKind::Received, 10, null], [MovementKind::Adjusted, -3, 'COUNT-1'], [MovementKind::Adjusted, 5, 'COUNT-2']],
             array_map(static fn (StockMovement $movement): array => [$movement->kind, $movement->onHandChange, $movement->reference], $this->repository->journal('DICE', 'warehouse')),
         );
+    }
+
+    /**
+     * Two returns of one order taken back at once, each to its own location: the levels differ, so their versions say
+     * nothing, and both would count the same units. The reservation's version refuses the second flush; retried, the
+     * return finds what is left to come back.
+     */
+    public function testTwoReturnsOfOneOrderAtOnceCannotCountTheSameUnits(): void
+    {
+        $at = new DateTimeImmutable('2026-11-21 10:00:00');
+        $this->repository->addLocation(Location::of('warehouse', 'Entrepôt', 10));
+        $this->repository->addLocation(Location::of('returns', 'Retours', 0));
+
+        $stock = new Stock($this->repository, $this->repository);
+        $stock->receive('DICE', 'warehouse', 3, $at);
+
+        $this->entityManager->flush();
+        $stock->reserve($this->order('2026-0001', ['DICE' => 3]), $at);
+        $this->entityManager->flush();
+        $stock->ship('2026-0001', $at);
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+        // Held, then shipped: two versions.
+        self::assertSame([2], $this->entityManager->getConnection()->fetchFirstColumn('SELECT version FROM phil_commerce_logistics_reservation'));
+
+        $other = $this->newEntityManager();
+        $otherRepository = new DoctrineLogisticsRepository($other);
+        new Stock($this->repository, $this->repository)->returnFromCustomer('2026-0001', 'DICE', 'warehouse', 2, $at);
+        new Stock($otherRepository, $otherRepository)->returnFromCustomer('2026-0001', 'DICE', 'returns', 2, $at);
+        $this->entityManager->flush();
+
+        try {
+            $other->flush();
+            self::fail('Two returns made over the same copy of a reservation were both written.');
+        } catch (OptimisticLockException) {
+            $other->getConnection()->close();
+        }
+
+        $retry = $this->newEntityManager();
+        $retryRepository = new DoctrineLogisticsRepository($retry);
+
+        try {
+            new Stock($retryRepository, $retryRepository)->returnFromCustomer('2026-0001', 'DICE', 'returns', 2, $at);
+            self::fail('A retried return took back more than was left to come back.');
+        } catch (StockRefused $stockRefused) {
+            self::assertSame(StockRefused::overReturned('2026-0001', 'DICE', 2, 1)->getMessage(), $stockRefused->getMessage());
+        } finally {
+            $retry->getConnection()->close();
+        }
+
+        $this->entityManager->clear();
+
+        self::assertSame([2, 1], [$this->repository->reservationsOf('2026-0001')[0]->returned(), $this->repository->reservationsOf('2026-0001')[0]->returnable()]);
+        self::assertSame([2, 0], [$this->repository->level('DICE', 'warehouse')?->onHand(), $this->repository->level('DICE', 'returns')?->onHand() ?? 0]);
+        self::assertSame([3], $this->entityManager->getConnection()->fetchFirstColumn('SELECT version FROM phil_commerce_logistics_reservation'));
+    }
+
+    /**
+     * Two receipts of one purchase order at once, each of its own SKU: the levels differ, and the second would write the
+     * order's units received over the first's, which would then be received again. The order's version refuses the
+     * second flush; retried, both receipts count.
+     */
+    public function testTwoReceiptsOfOnePurchaseOrderAtOnceAreNotBothWritten(): void
+    {
+        $at = new DateTimeImmutable('2026-11-21 10:00:00');
+        $this->repository->addLocation(Location::of('warehouse', 'Entrepôt', 10));
+        $this->entityManager->flush();
+        new Purchasing($this->repository, $this->repository, new Stock($this->repository, $this->repository))->order('PO-1', 'Dice Works', 'warehouse', ['DICE' => 4, 'CUP' => 2], $at);
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+        self::assertSame([1], $this->entityManager->getConnection()->fetchFirstColumn('SELECT version FROM phil_commerce_logistics_purchase_order'));
+
+        $other = $this->newEntityManager();
+        $otherRepository = new DoctrineLogisticsRepository($other);
+        new Purchasing($this->repository, $this->repository, new Stock($this->repository, $this->repository))->receive('PO-1', ['DICE' => 4], $at);
+        new Purchasing($otherRepository, $otherRepository, new Stock($otherRepository, $otherRepository))->receive('PO-1', ['CUP' => 2], $at);
+        $this->entityManager->flush();
+
+        try {
+            $other->flush();
+            self::fail('Two receipts made over the same copy of a purchase order were both written.');
+        } catch (OptimisticLockException) {
+            $other->getConnection()->close();
+        }
+
+        $retry = $this->newEntityManager();
+        $retryRepository = new DoctrineLogisticsRepository($retry);
+        new Purchasing($retryRepository, $retryRepository, new Stock($retryRepository, $retryRepository))->receive('PO-1', ['CUP' => 2], $at);
+        $retry->flush();
+        $retry->getConnection()->close();
+        $this->entityManager->clear();
+
+        $order = $this->repository->findPurchaseOrder('PO-1');
+        self::assertSame([4, 2, 0, 0], [$order?->received('DICE'), $order?->received('CUP'), $order?->outstanding('DICE'), $order?->outstanding('CUP')]);
+        self::assertSame([4, 2], [$this->repository->level('DICE', 'warehouse')?->onHand(), $this->repository->level('CUP', 'warehouse')?->onHand()]);
+        self::assertSame([3], $this->entityManager->getConnection()->fetchFirstColumn('SELECT version FROM phil_commerce_logistics_purchase_order'));
     }
 
     public function testReturnsAndTheTermsOfPurchaseLinesAreReadBack(): void
@@ -607,7 +704,9 @@ abstract class ServerTestCase extends TestCase
     {
         $connection = $this->entityManager->getConnection();
         $connection->executeStatement('ALTER TABLE phil_commerce_logistics_reservation DROP COLUMN returned');
+        $connection->executeStatement('ALTER TABLE phil_commerce_logistics_reservation DROP COLUMN version');
         $connection->executeStatement('ALTER TABLE phil_commerce_logistics_purchase_order DROP COLUMN line_terms');
+        $connection->executeStatement('ALTER TABLE phil_commerce_logistics_purchase_order DROP COLUMN version');
         $connection->executeStatement('ALTER TABLE phil_commerce_logistics_stock_movement DROP COLUMN reason');
         $connection->executeStatement('DROP TABLE phil_commerce_logistics_cost_layer');
         $connection->executeStatement('DROP TABLE phil_commerce_logistics_cost_entry');
@@ -640,7 +739,7 @@ abstract class ServerTestCase extends TestCase
         sort($created);
         self::assertSame(['phil_commerce_logistics_cost_entry', 'phil_commerce_logistics_cost_layer'], $created);
         self::assertSame(
-            ['phil_commerce_logistics_purchase_order' => [['line_terms'], 0, 0, 0, 0], 'phil_commerce_logistics_reservation' => [['returned'], 0, 0, 0, 0], 'phil_commerce_logistics_stock_movement' => [['reason'], 0, 0, 0, 0]],
+            ['phil_commerce_logistics_purchase_order' => [['line_terms', 'version'], 0, 0, 0, 0], 'phil_commerce_logistics_reservation' => [['returned', 'version'], 0, 0, 0, 0], 'phil_commerce_logistics_stock_movement' => [['reason'], 0, 0, 0, 0]],
             $this->alterations($diffs),
         );
 
@@ -661,6 +760,11 @@ abstract class ServerTestCase extends TestCase
         $this->entityManager->clear();
 
         self::assertSame([2, 2], [$this->repository->reservationsOf('2026-0001')[0]->returned(), $this->repository->level('DICE', 'warehouse')?->onHand()]);
+        // The rows there take version 1, and count from it.
+        self::assertSame([[2], [1]], [
+            $connection->fetchFirstColumn('SELECT version FROM phil_commerce_logistics_reservation'),
+            $connection->fetchFirstColumn('SELECT version FROM phil_commerce_logistics_purchase_order'),
+        ]);
     }
 
     /**

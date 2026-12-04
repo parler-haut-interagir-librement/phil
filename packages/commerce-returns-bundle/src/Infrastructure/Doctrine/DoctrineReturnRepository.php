@@ -9,12 +9,14 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
 use Phil\CommerceReturnsBundle\Domain\Model\ReturnCreditNote;
+use Phil\CommerceReturnsBundle\Domain\Model\ReturnOrderLock;
 use Phil\CommerceReturnsBundle\Domain\Model\ReturnRequest;
 use Phil\CommerceReturnsBundle\Domain\Repository\ReturnRepository;
 use Phil\CommerceReturnsBundle\Domain\Rma\ReturnState;
 
 /**
- * Returns and their credit notes through Doctrine: the authorized returns waiting too long are read in one query.
+ * Returns and their credit notes through Doctrine: the authorized returns waiting too long are read in one query, and
+ * the lock of an order's returns is its row of `phil_commerce_return_order_lock`, under a version.
  */
 final readonly class DoctrineReturnRepository implements ReturnRepository
 {
@@ -33,6 +35,20 @@ final readonly class DoctrineReturnRepository implements ReturnRepository
     public function addReturn(ReturnRequest $return): void
     {
         $this->entityManager->persist($return);
+    }
+
+    #[Override]
+    public function lockOrder(string $orderNumber): void
+    {
+        $lock = $this->entityManager->find(ReturnOrderLock::class, $orderNumber);
+
+        if ($lock instanceof ReturnOrderLock) {
+            $lock->retake();
+
+            return;
+        }
+
+        $this->entityManager->persist(ReturnOrderLock::take($orderNumber));
     }
 
     #[Override]

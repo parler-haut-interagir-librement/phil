@@ -78,7 +78,9 @@ final readonly class Returns
     /**
      * Asks for a return of some lines of a placed order, within the window, counted from the order's last shipment
      * when the policy says so and one is known, from its placement otherwise. A requester — the customer's stable
-     * identifier — is held to the rate limiter, when one is given.
+     * identifier — is held to the rate limiter, when one is given. The order's returns are locked before they are read:
+     * of two requests of one order made at once, the second is refused when its unit of work is written, and the
+     * caller retries it — see `ReturnRepository::lockOrder()`.
      *
      * @param list<array{line: string, quantity: int, reason: ReturnReason}> $lines the order lines as `type:id`
      */
@@ -103,6 +105,8 @@ final readonly class Returns
             throw ReturnRefused::tooManyRequests();
         }
 
+        // The lock first, then the reads: a request made at the same time over the same reads is refused at its flush.
+        $this->returns->lockOrder($order->number);
         $holding = array_values(array_filter($this->returns->returnsOf($order->number), static fn (ReturnRequest $return): bool => $return->state()->holds()));
         $valued = $this->valuation->value($order, $lines, $holding, $this->policy->deliveryRefund);
         $return = ReturnRequest::request($order->number, $order->currency, $valued['lines'], $this->policy->restockingFee, $at, $valued['specialCharges'], $valued['deliveryRefund']);
