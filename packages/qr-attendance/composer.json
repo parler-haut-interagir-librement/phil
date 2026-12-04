@@ -1,0 +1,54 @@
+{
+    "name": "phil/qr-attendance",
+    "description": "Take attendance by QR code with no list on the devices: Ed25519-signed tickets checked offline, and a rotating code shown in the room that attendees scan.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "attendance",
+        "check-in",
+        "qr-code",
+        "ed25519",
+        "signed-tickets",
+        "offline",
+        "classroom"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-sodium": "*",
+        "phil/checkin": "^0.1@dev",
+        "psr/clock": "^1.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.4"
+    },
+    "suggest": {
+        "phil/checkin-bundle": "To check the signed tickets at the desk of a Symfony application",
+        "phil/qr-code": "To draw the room code and the ticket codes as QR codes"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\QrAttendance\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\QrAttendance\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}
