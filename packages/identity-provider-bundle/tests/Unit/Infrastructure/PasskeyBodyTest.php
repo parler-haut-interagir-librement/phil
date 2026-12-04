@@ -28,7 +28,8 @@ use Twig\Loader\ArrayLoader;
 
 /**
  * The answer of a passkey is read to one byte past `Passkeys::MAX_RESPONSE` and no further, with or without a
- * `Content-Length`, signed out at sign-in as signed in at registration.
+ * `Content-Length`, and refused unread when its `Content-Length` declares more, signed out at sign-in as signed in at
+ * registration.
  */
 #[CoversClass(PasskeyAuthenticator::class)]
 #[CoversClass(PasskeyController::class)]
@@ -80,6 +81,54 @@ final class PasskeyBodyTest extends TestCase
         self::assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $response->getStatusCode());
         self::assertSame('{"error":"passkey.refused"}', $response->getContent());
         self::assertSame(Passkeys::MAX_RESPONSE + 1, ftell($stream));
+    }
+
+    public function testAShortAnswerThatIsNoCredentialIsRefusedByPasskeysAtSignInAndAtRegistration(): void
+    {
+        $this->passkeys->signInOptions();
+        $request = Request::create('/passkey/login', 'POST', content: 'not a credential');
+
+        try {
+            new PasskeyAuthenticator($this->passkeys, new TokenStorage())->authenticate($request);
+            self::fail('An answer that is no credential signs nobody in.');
+        } catch (CustomUserMessageAuthenticationException $customUserMessageAuthenticationException) {
+            self::assertSame('passkey.refused', $customUserMessageAuthenticationException->getMessageKey());
+        }
+
+        $account = $this->services->account();
+        $tokens = new TokenStorage();
+        $tokens->setToken(new UsernamePasswordToken(new AccountUser($account), 'main'));
+
+        $authorization = self::createStub(AuthorizationCheckerInterface::class);
+        $authorization->method('isGranted')->willReturn(true);
+        $csrf = self::createStub(CsrfTokenManagerInterface::class);
+        $csrf->method('isTokenValid')->willReturn(true);
+        $pages = new Pages(new Environment(new ArrayLoader()), $tokens, $authorization, $csrf, self::createStub(UrlGeneratorInterface::class), 'layout', 'step_up');
+        $this->passkeys->registrationOptions($account);
+        $registration = Request::create('/passkey/register', 'POST', content: 'not a credential');
+        $registration->headers->set('X-CSRF-Token', 'token');
+
+        $response = new PasskeyController($pages, $this->passkeys)->register($registration);
+
+        self::assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $response->getStatusCode());
+        self::assertSame('{"error":"passkey.refused"}', $response->getContent());
+    }
+
+    public function testASignInDeclaredLongerThanAnAnswerIsRefusedUnread(): void
+    {
+        $this->passkeys->signInOptions();
+        [$request, $stream] = $this->request(16);
+        $request->headers->set('Content-Length', (string) (Passkeys::MAX_RESPONSE + 1));
+
+        try {
+            new PasskeyAuthenticator($this->passkeys, new TokenStorage())->authenticate($request);
+            self::fail('A length declared past the limit signs nobody in.');
+        } catch (CustomUserMessageAuthenticationException $customUserMessageAuthenticationException) {
+            self::assertSame('passkey.refused', $customUserMessageAuthenticationException->getMessageKey());
+            self::assertSame(0, $customUserMessageAuthenticationException->getCode());
+        }
+
+        self::assertSame(0, ftell($stream));
     }
 
     /**

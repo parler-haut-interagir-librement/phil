@@ -4,6 +4,16 @@ All notable changes to `phil/identity-provider-google-bundle` will be documented
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Security
+
+- `RiscController` reads the token with `RequestBody::read()` of phil/safe-http: a `Content-Length` past
+  `SecurityEventTokenReader::MAX_LENGTH` is read as text, so that a length too long for an integer is refused before a
+  byte is read as well, and the body is read to one byte past the limit and no further.
+
 ## 0.1.0-alpha - 2026-12-01
 
 ### Added

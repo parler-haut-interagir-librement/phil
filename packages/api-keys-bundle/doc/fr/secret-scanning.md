@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=22010e702ebbb2c3b19a3e65acb5f9a9c4821e82d15d000afb4ecd312705e81b -->
+<!-- phil-dev source-sha256=4dd2ed422d2d57b66c4c1b54bc9a51a7640c67aa1888ce689509ab370867e595 -->
 # Analyse de secrets
 
 Un jeton collé dans un dépôt public est trouvé en quelques minutes, par des personnes comme par des robots. Le programme
@@ -52,7 +52,7 @@ du point de terminaison.
 |---|---|
 | Signée par GitHub, une liste de correspondances | `200`, une étiquette par correspondance |
 | Pas de `Github-Public-Key-Identifier` ni de `Github-Public-Key-Signature`, une clé que GitHub ne publie pas, une signature qui ne se vérifie pas | `403`, le corps non lu |
-| Un corps de plus de 1 Mio | `413`, lu jusqu'à un octet au-delà de 1 Mio et pas plus loin |
+| Un corps de plus de 1 Mio | `413`, lu jusqu'à un octet au-delà de 1 Mio et pas plus loin, ou sans être lu quand son `Content-Length` annonce plus |
 | Signée, mais pas une liste de correspondances d'un jeton et d'un type | `400` |
 
 La signature est de l'ECDSA avec SHA-256 sur le corps brut, en base64, sous la clé que GitHub publie avec cet

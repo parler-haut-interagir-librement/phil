@@ -6,6 +6,8 @@ namespace Phil\IdentityProviderBundle\Infrastructure\Http;
 
 use Phil\IdentityProviderBundle\Application\Exception\Refused;
 use Phil\IdentityProviderBundle\Application\Passkeys;
+use Phil\SafeHttp\Exception\RequestBodyTooLarge;
+use Phil\SafeHttp\RequestBody;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -54,10 +56,12 @@ final readonly class PasskeyController
         }
 
         try {
-            // One byte past the longest answer is enough for Passkeys to refuse a longer one.
-            $passkey = $this->passkeys->register($account, (string) stream_get_contents($request->getContent(true), Passkeys::MAX_RESPONSE + 1), $request->query->getString('name', 'Passkey'));
+            // Read to one byte past the longest answer and no further: a longer one is refused as Passkeys refuses it.
+            $passkey = $this->passkeys->register($account, RequestBody::read($request, Passkeys::MAX_RESPONSE), $request->query->getString('name', 'Passkey'));
         } catch (Refused $refused) {
             return Pages::noStore(new JsonResponse(['error' => $refused->reasons[0] ?? 'passkey.refused'], Response::HTTP_UNPROCESSABLE_ENTITY));
+        } catch (RequestBodyTooLarge) {
+            return Pages::noStore(new JsonResponse(['error' => 'passkey.refused'], Response::HTTP_UNPROCESSABLE_ENTITY));
         }
 
         return Pages::noStore(new JsonResponse(['id' => $passkey->id(), 'name' => $passkey->name()], Response::HTTP_CREATED));

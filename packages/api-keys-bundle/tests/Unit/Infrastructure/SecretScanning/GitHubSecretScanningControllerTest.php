@@ -157,6 +157,22 @@ final class GitHubSecretScanningControllerTest extends TestCase
         self::assertSame(LeakReport::MAX_BYTES + 1, ftell($stream));
     }
 
+    public function testALengthDeclaredPastTheLimitIsRefusedUnread(): void
+    {
+        $stream = fopen('php://temp', 'r+');
+        self::assertIsResource($stream);
+        fwrite($stream, '[]');
+        rewind($stream);
+        $request = Request::create('/', 'POST', server: ['CONTENT_LENGTH' => (string) (LeakReport::MAX_BYTES + 1)], content: $stream);
+        $request->headers->set(GitHubSecretScanningController::IDENTIFIER_HEADER, $this->keys->identifier);
+        $request->headers->set(GitHubSecretScanningController::SIGNATURE_HEADER, $this->keys->sign('[]'));
+
+        $controller = new GitHubSecretScanningController($this->tokens, new GitHubPublicKeys(new MockHttpClient(), new ArrayAdapter(), new MockClock()));
+
+        self::assertSame(Response::HTTP_REQUEST_ENTITY_TOO_LARGE, $controller($request)->getStatusCode());
+        self::assertSame(0, ftell($stream));
+    }
+
     public function testASignedBodyThatIsNotAReportIsABadRequest(): void
     {
         $response = $this->post('{"token":"x"}', $this->keys->identifier, $this->keys->sign('{"token":"x"}'));

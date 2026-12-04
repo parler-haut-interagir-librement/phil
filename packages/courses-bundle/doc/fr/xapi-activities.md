@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d798f7dbb82fcedb72525304448a87de01aa98d7526cf4a3fcf56d1f2a88175e -->
+<!-- phil-dev source-sha256=e15f889ed2662e936cde876097ce61ae5b59c561937a23deb8805855b3b9e6d4 -->
 # Activités xAPI
 
 Un paquet xAPI — du contenu qui rapporte à un entrepôt de traces d'apprentissage au moyen d'énoncés, sans les règles de
@@ -50,7 +50,7 @@ est `phil_courses.cmi5.actor_home_page` : sans elle, le lancement est refusé.
 ## Les énoncés
 
 Le contenu envoie ses énoncés par POST ou PUT à `statements` du point de terminaison, un seul ou une liste d'au plus 50,
-1 Mio au plus. Chacun est vérifié avant que l'entrepôt de traces d'apprentissage le conserve :
+1 Mio au plus, lus jusqu'à un octet au-delà et pas plus loin. Chacun est vérifié avant que l'entrepôt de traces d'apprentissage le conserve :
 
 - l'acteur est l'apprenant de la session, nommé par le même compte — jamais un autre apprenant, un groupe ou une adresse
   de courriel ;

@@ -217,6 +217,20 @@ final class TrackingTest extends TestCase
         self::assertSame(ProgressController::MAX_BYTES + 1, ftell($stream));
     }
 
+    public function testALengthDeclaredPastTheLimitIsRefusedUnread(): void
+    {
+        [$tracker] = $this->tracker(true);
+        $stream = fopen('php://temp', 'r+');
+        self::assertIsResource($stream);
+        fwrite($stream, '{}');
+        rewind($stream);
+        $request = Request::create('https://example.com/_phil/video/progress', 'POST', server: ['CONTENT_LENGTH' => (string) (ProgressController::MAX_BYTES + 1)], content: $stream);
+        $request->headers->set('Sec-Fetch-Site', 'same-origin');
+
+        self::assertSame(413, new ProgressController($tracker)($request)->getStatusCode());
+        self::assertSame(0, ftell($stream));
+    }
+
     public function testABodyOfAKilobyteIsRead(): void
     {
         [$tracker] = $this->tracker(true);

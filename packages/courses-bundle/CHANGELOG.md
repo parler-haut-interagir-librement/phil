@@ -4,6 +4,21 @@ All notable changes to `phil/courses-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.6.1-alpha.
+
+### Security
+
+- The xAPI endpoints of `Cmi5Controller`, outside the application's firewall, read the whole body before its bound: the
+  statements before `StatementBatch::MAX_BYTES` (1 MiB), a state document before `STATE_BYTES` (64 KiB). Both are read
+  with `RequestBody::read()` of phil/safe-http, to one byte past the bound and no further, a `Content-Length` that
+  declares more refused before a byte is read; the answers are unchanged, a `403` for the statements and a `413` for a
+  state document.
+- `ScormController::commit()` reads the commit with `RequestBody::read()`: a `Content-Length` past `MAX_BYTES` is read
+  as text, so that a length too long for an integer is refused as well.
+- Requires `phil/safe-http`, a development requirement and a suggestion until now.
+
 ## 0.6.0-alpha - 2026-12-01
 
 ### Changed

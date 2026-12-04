@@ -4,6 +4,18 @@ All notable changes to `phil/identity-provider-bundle` will be documented in thi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.5-alpha.
+
+### Security
+
+- The sign-in with a passkey, which anyone signed out may post, and its registration read the answer with
+  `RequestBody::read()` of phil/safe-http: a `Content-Length` that declares more than `Passkeys::MAX_RESPONSE` is
+  refused with `passkey.refused` before a byte is read, where the body was read to one byte past the limit first; an
+  answer without a length, or longer than its length says, is still read to one byte past it and no further. Requires
+  `phil/safe-http`.
+
 ## 0.4.4-alpha - 2026-12-02
 
 ### Added

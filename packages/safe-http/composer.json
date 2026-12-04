@@ -1,13 +1,15 @@
 {
     "name": "phil/safe-http",
-    "description": "Fetch addresses given by users or other sites safely: an HTTP client that refuses private networks, checks each redirect, and bounds time and size.",
+    "description": "Fetch addresses given by users or other sites safely, and read the bodies they post within bounds: an HTTP client that refuses private networks, checks each redirect, and bounds time and size, and a request body reader that stops one byte past its ceiling.",
     "license": "MIT",
     "type": "library",
     "keywords": [
         "http-client",
         "ssrf",
         "security",
-        "link-preview"
+        "link-preview",
+        "webhook",
+        "request-body"
     ],
     "authors": [
         {

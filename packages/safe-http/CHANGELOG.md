@@ -6,6 +6,22 @@ All notable changes to `phil/safe-http` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Added
+
+- `RequestBody::read($request, $maxBytes)`: the body of a request another site sends — a webhook, a notification, a
+  pushed token —, read to a ceiling before anything verifies it. A `Content-Length` of digits that declares more than
+  the ceiling is refused before a byte is read, compared as text so that no length is too long; the stream is then read
+  to one byte past the ceiling and no further, whatever the header said, absent, false or replaced by a chunked
+  transfer. The ceiling lies between 1 byte and `Limits::MAX_BYTES`.
+- `RequestBodyTooLarge`, with the ceiling the body passed in `$maxBytes`; its message never holds a byte of the body.
+- The fuzz target `safe-http-request-body`: any ceiling, `Content-Length` and body give the body itself or
+  `RequestBodyTooLarge`, never another exception.
+- Reading the body of a request within bounds, in `doc/request-body.md`.
+
 ## 0.2.5-alpha - 2026-12-01
 
 ### Security

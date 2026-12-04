@@ -4,6 +4,17 @@ All notable changes to `phil/commerce-syndication-bundle` will be documented in 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.5-alpha.
+
+### Security
+
+- `SyndicationWebhookController` reads a partner's notification with `RequestBody::read()` of phil/safe-http: a
+  `Content-Length` that declares more than `MAX_BYTES` is answered `413` before a byte is read and before the signature
+  is checked, where the body was read to one byte past the limit first; a body without a length, or longer than its
+  length says, is still read to one byte past it and no further.
+
 ## 0.1.4-alpha - 2026-12-01
 
 ### Changed

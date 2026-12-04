@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=96f4306187fb7377b2860316d6528586e45c60b631a28733cca60553b5c2ce61 -->
+<!-- phil-dev source-sha256=057e1f10adc6fb09b2d606e6ba6627a8adf19eb7dd073a5aabce51e0eba8edc4 -->
 # Installation
 
 ```sh
@@ -178,9 +178,5 @@ sert les versions 0.1.
 
 ## L'entrepôt de traces d'apprentissage distant
 
-Pour envoyer les énoncés à un entrepôt xAPI distant, installez phil/safe-http et activez
-`phil_courses.cmi5.remote_lrs`, comme l'explique [cmi5](cmi5.md#un-entrepôt-xapi-distant) :
-
-```sh
-composer require phil/safe-http
-```
+Pour envoyer les énoncés à un entrepôt xAPI distant, activez `phil_courses.cmi5.remote_lrs`, comme l'explique
+[cmi5](cmi5.md#un-entrepôt-xapi-distant) : phil/safe-http, que le bundle exige, en est le client.

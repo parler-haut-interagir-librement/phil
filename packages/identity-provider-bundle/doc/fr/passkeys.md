@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=23b311d2e52f752609dddb44fc20545451025243f6c5994c89ae0005fa701ed7 -->
+<!-- phil-dev source-sha256=7b254b0138111b9cd5a0e90f0c4e695dc56a68c969a7f8381dfc45c14ba4ee2f -->
 # Clés d'accès
 
 Le module `passkeys` permet à un compte d'enregistrer des clés d'accès — des identifiants WebAuthn détectables — et de
@@ -31,7 +31,7 @@ biométrique.
 
 Les requêtes JSON portent le jeton CSRF dans l'en-tête `X-CSRF-Token`. La réponse d'un enregistrement ou d'une connexion est lue jusqu'à un octet au-delà de
 `Passkeys::MAX_RESPONSE`, 32 Kio, et pas plus loin, avec ou sans `Content-Length` : une réponse plus longue est refusée
-avec `passkey.refused`.
+avec `passkey.refused`, sans être lue quand son `Content-Length` annonce plus.
 
 ## Ce qui est vérifié
 

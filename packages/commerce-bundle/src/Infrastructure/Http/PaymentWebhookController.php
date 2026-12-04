@@ -9,6 +9,8 @@ use Phil\CommerceBundle\Application\NotificationOutcome;
 use Phil\CommerceBundle\Application\Payments;
 use Phil\CommerceBundle\Domain\Exception\InvalidNotification;
 use Phil\CommerceBundle\Domain\Exception\PaymentRefused;
+use Phil\SafeHttp\Exception\RequestBodyTooLarge;
+use Phil\SafeHttp\RequestBody;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -42,9 +44,9 @@ final readonly class PaymentWebhookController
     public function __invoke(Request $request, string $method): Response
     {
         // Anyone may post here: the body is read to one byte past the limit and no further, before any verification.
-        $payload = (string) stream_get_contents($request->getContent(true), self::MAX_BYTES + 1);
-
-        if (\strlen($payload) > self::MAX_BYTES) {
+        try {
+            $payload = RequestBody::read($request, self::MAX_BYTES);
+        } catch (RequestBodyTooLarge) {
             return new Response(null, Response::HTTP_REQUEST_ENTITY_TOO_LARGE);
         }
 

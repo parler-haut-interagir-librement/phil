@@ -9,12 +9,15 @@ use Phil\CoursesBundle\Application\Cmi5\Cmi5Statements;
 use Phil\CoursesBundle\Application\Cmi5\Cmi5Tokens;
 use Phil\CoursesBundle\Application\Cmi5\LaunchData;
 use Phil\CoursesBundle\Application\Contract\LearningRecordStore;
+use Phil\CoursesBundle\Application\Xapi\StatementBatch;
 use Phil\CoursesBundle\Application\Xapi\XapiStatements;
 use Phil\CoursesBundle\Domain\Cmi5\Cmi5Iri;
 use Phil\CoursesBundle\Domain\Exception\CoursesException;
 use Phil\CoursesBundle\Domain\Exception\RecordStoreUnavailable;
 use Phil\CoursesBundle\Domain\Exception\StatementRefused;
 use Phil\CoursesBundle\Domain\Model\LaunchSession;
+use Phil\SafeHttp\Exception\RequestBodyTooLarge;
+use Phil\SafeHttp\RequestBody;
 use stdClass;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -96,9 +99,16 @@ final readonly class Cmi5Controller
         $statementId = $request->isMethod('PUT') ? $request->query->getString('statementId') : null;
 
         try {
+            // Outside the firewall: read to one byte past the statements a request holds and no further.
+            $body = RequestBody::read($request, StatementBatch::MAX_BYTES);
+        } catch (RequestBodyTooLarge) {
+            return $this->error($request, Response::HTTP_FORBIDDEN, \sprintf('A request holds %d bytes of statements at most.', StatementBatch::MAX_BYTES));
+        }
+
+        try {
             $ids = $this->xapi instanceof XapiStatements && $this->xapi->handles($session)
-                ? $this->xapi->receive($session, $request->getContent(), $statementId)
-                : $this->statements->receive($session, $request->getContent(), $statementId);
+                ? $this->xapi->receive($session, $body, $statementId)
+                : $this->statements->receive($session, $body, $statementId);
         } catch (StatementRefused $statementRefused) {
             return $this->error($request, Response::HTTP_FORBIDDEN, $statementRefused->getMessage());
         } catch (RecordStoreUnavailable) {
@@ -178,9 +188,9 @@ final readonly class Cmi5Controller
             return $this->answer($request, new Response('', Response::HTTP_NO_CONTENT));
         }
 
-        $document = $request->getContent();
-
-        if (\strlen($document) > self::STATE_BYTES) {
+        try {
+            $document = RequestBody::read($request, self::STATE_BYTES);
+        } catch (RequestBodyTooLarge) {
             return $this->error($request, Response::HTTP_REQUEST_ENTITY_TOO_LARGE, \sprintf('A state document is %d bytes at most.', self::STATE_BYTES));
         }
 

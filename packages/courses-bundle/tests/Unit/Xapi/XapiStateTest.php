@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Phil\CoursesBundle\Tests\Unit\Xapi;
 
 use Phil\CoursesBundle\Application\ActivityType\XapiActivity;
+use Phil\CoursesBundle\Application\Contract\LearningRecordStore;
+use Phil\CoursesBundle\Application\Xapi\StatementBatch;
+use Phil\CoursesBundle\Application\Xapi\XapiStatements;
+use Phil\CoursesBundle\Domain\Exception\RecordStoreUnavailable;
 use Phil\CoursesBundle\Domain\Model\Enrollment;
 use Phil\CoursesBundle\Domain\Model\Module;
 use Phil\CoursesBundle\Domain\Progress\CompletionRequirement;
@@ -18,7 +22,8 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * The state documents of an xAPI activity, put whole or posted as JSON objects merged into the one kept.
+ * The state documents of an xAPI activity, put whole or posted as JSON objects merged into the one kept, and the
+ * bodies of the state and statements endpoints read to one byte past their bounds and no further.
  */
 #[CoversClass(Cmi5Controller::class)]
 final class XapiStateTest extends TestCase
@@ -111,6 +116,109 @@ final class XapiStateTest extends TestCase
         $exact = '{"b":"'.str_repeat('b', Cmi5Controller::STATE_BYTES - \strlen('{"a":'.$half.',"b":""}')).'"}';
         self::assertSame(204, $this->send('POST', $exact)->getStatusCode());
         self::assertSame(Cmi5Controller::STATE_BYTES, \strlen((string) $this->kept()));
+    }
+
+    public function testAStateDocumentPastTheBoundIsReadToOneBytePastItAndNoFurther(): void
+    {
+        $stream = $this->stream(Cmi5Controller::STATE_BYTES + 4096);
+        $request = $this->stateRequest('PUT', $stream);
+        $request->headers->remove('Content-Length');
+
+        $response = $this->controller->state($request);
+
+        self::assertSame(413, $response->getStatusCode());
+        self::assertSame('{"error":"A state document is 65536 bytes at most."}', $response->getContent());
+        self::assertSame(Cmi5Controller::STATE_BYTES + 1, ftell($stream));
+        self::assertNull($this->kept());
+    }
+
+    public function testAStateDocumentDeclaredPastTheBoundIsRefusedUnread(): void
+    {
+        $stream = $this->stream(2);
+        $request = $this->stateRequest('PUT', $stream);
+        $request->headers->set('Content-Length', (string) (Cmi5Controller::STATE_BYTES + 1));
+
+        self::assertSame(413, $this->controller->state($request)->getStatusCode());
+        self::assertSame(0, ftell($stream));
+    }
+
+    public function testStatementsWithinTheBoundArePostedForTheirIdsOrPutUnderTheirOwn(): void
+    {
+        $statement = (string) json_encode([
+            'actor' => ['objectType' => 'Agent', 'account' => ['homePage' => 'https://learn.example.org/', 'name' => 'ada']],
+            'verb' => ['id' => 'https://example.org/verbs/experienced'],
+            'object' => ['objectType' => 'Activity', 'id' => self::IRI],
+        ]);
+        $server = ['HTTP_AUTHORIZATION' => $this->token, 'HTTP_X_EXPERIENCE_API_VERSION' => '1.0.3', 'CONTENT_TYPE' => 'application/json'];
+
+        $posted = $this->controller->statements(Request::create('/cmi5/xapi/statements', 'POST', server: $server, content: $statement));
+
+        self::assertSame(200, $posted->getStatusCode());
+        self::assertCount(1, (array) json_decode((string) $posted->getContent(), true));
+
+        $put = $this->controller->statements(Request::create('/cmi5/xapi/statements?statementId=1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e', 'PUT', server: $server, content: $statement));
+
+        self::assertSame(204, $put->getStatusCode());
+    }
+
+    public function testAStatementRefusedIsAForbiddenAnswerWithItsReason(): void
+    {
+        $response = $this->controller->statements(Request::create('/cmi5/xapi/statements', 'POST', server: $this->server($this->token), content: '{}'));
+
+        self::assertSame(403, $response->getStatusCode());
+        self::assertStringStartsWith('{"error":', (string) $response->getContent());
+    }
+
+    public function testAStoreOutOfReachAsksForTheStatementsAgain(): void
+    {
+        $unavailable = new class implements LearningRecordStore {
+            public function store(string $statementId, string $statement, string $registration): void
+            {
+                throw RecordStoreUnavailable::status(503);
+            }
+
+            public function state(string $activityId, string $registration, string $stateId): ?string
+            {
+                return null;
+            }
+
+            public function saveState(string $activityId, string $registration, string $stateId, string $document): void
+            {
+            }
+
+            public function deleteState(string $activityId, string $registration, string $stateId): void
+            {
+            }
+        };
+        $xapi = new XapiStatements($unavailable, $this->store->enrollmentStore, $this->store->courseStore, $this->store->enrollments, $this->store->settings);
+        $controller = new Cmi5Controller($this->store->tokens, $this->store->statements, $unavailable, [], $xapi);
+
+        $response = $controller->statements(Request::create('/cmi5/xapi/statements', 'POST', server: $this->server($this->token), content: $this->statement()));
+
+        self::assertSame(503, $response->getStatusCode());
+        self::assertSame('{"error":"The statements could not be kept: send them again later."}', $response->getContent());
+    }
+
+    public function testWithoutTheXapiServiceTheStatementsGoToTheCmi5Rules(): void
+    {
+        $controller = new Cmi5Controller($this->store->tokens, $this->store->statements, $this->store->lrs);
+
+        $response = $controller->statements(Request::create('/cmi5/xapi/statements', 'POST', server: $this->server($this->token), content: $this->statement()));
+
+        self::assertSame(403, $response->getStatusCode());
+    }
+
+    public function testStatementsPastTheBoundAreReadToOneBytePastItAndNoFurther(): void
+    {
+        $stream = $this->stream(StatementBatch::MAX_BYTES + 4096);
+        $request = Request::create('/cmi5/xapi/statements', 'POST', server: ['HTTP_AUTHORIZATION' => $this->token, 'HTTP_X_EXPERIENCE_API_VERSION' => '1.0.3', 'CONTENT_TYPE' => 'application/json'], content: $stream);
+        $request->headers->remove('Content-Length');
+
+        $response = $this->controller->statements($request);
+
+        self::assertSame(403, $response->getStatusCode());
+        self::assertSame('{"error":"A request holds 1048576 bytes of statements at most."}', $response->getContent());
+        self::assertSame(StatementBatch::MAX_BYTES + 1, ftell($stream));
     }
 
     /**
@@ -245,6 +353,49 @@ final class XapiStateTest extends TestCase
         ]), $method, server: ['HTTP_AUTHORIZATION' => $this->token, 'HTTP_X_EXPERIENCE_API_VERSION' => '1.0.3', 'CONTENT_TYPE' => 'application/json'], content: $body);
 
         return $this->controller->state($request);
+    }
+
+    /**
+     * @param resource $content
+     */
+    private function stateRequest(string $method, mixed $content): Request
+    {
+        return Request::create('/cmi5/xapi/activities/state?'.http_build_query([
+            'activityId' => self::IRI,
+            'agent' => '{"objectType":"Agent","account":{"homePage":"https://learn.example.org/","name":"ada"}}',
+            'registration' => $this->enrollment->registration,
+            'stateId' => 'suspend',
+        ]), $method, server: ['HTTP_AUTHORIZATION' => $this->token, 'HTTP_X_EXPERIENCE_API_VERSION' => '1.0.3', 'CONTENT_TYPE' => 'application/json'], content: $content);
+    }
+
+    /**
+     * @return resource
+     */
+    private function stream(int $bytes): mixed
+    {
+        $stream = fopen('php://temp', 'r+');
+        self::assertIsResource($stream);
+        fwrite($stream, str_repeat(' ', $bytes));
+        rewind($stream);
+
+        return $stream;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function server(string $token): array
+    {
+        return ['HTTP_AUTHORIZATION' => $token, 'HTTP_X_EXPERIENCE_API_VERSION' => '1.0.3', 'CONTENT_TYPE' => 'application/json'];
+    }
+
+    private function statement(): string
+    {
+        return (string) json_encode([
+            'actor' => ['objectType' => 'Agent', 'account' => ['homePage' => 'https://learn.example.org/', 'name' => 'ada']],
+            'verb' => ['id' => 'https://example.org/verbs/experienced'],
+            'object' => ['objectType' => 'Activity', 'id' => self::IRI],
+        ]);
     }
 
     private function kept(): ?string

@@ -172,9 +172,5 @@ the versions 0.1.
 
 ## The remote learning record store
 
-To send the statements to a remote xAPI store, install phil/safe-http and enable `phil_courses.cmi5.remote_lrs`, as
-[cmi5](cmi5.md#a-remote-xapi-store) explains:
-
-```sh
-composer require phil/safe-http
-```
+To send the statements to a remote xAPI store, enable `phil_courses.cmi5.remote_lrs`, as
+[cmi5](cmi5.md#a-remote-xapi-store) explains: phil/safe-http, which the bundle requires, is its client.

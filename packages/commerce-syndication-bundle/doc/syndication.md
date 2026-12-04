@@ -161,7 +161,8 @@ applies the message. A message id is the sender's own: it is remembered per part
 same id is not mistaken for it. The controller answers `204` for a message applied or already received, `404` for an
 unknown partner, `400` for anything refused — badly signed, stale, addressed elsewhere, unreadable, an amount out
 of range, a cost never published —, and `413` for a body over 1 MiB (`SyndicationWebhookController::MAX_BYTES`), read
-to one byte past it and no further, before the signature is checked on the bytes received.
+to one byte past it and no further — or declared so by its `Content-Length` and refused unread —, before the signature
+is checked on the bytes received.
 
 The `Courier` delivers the outbox: each due message is signed with this application's key and posted.
 

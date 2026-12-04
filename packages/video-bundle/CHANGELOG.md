@@ -6,6 +6,17 @@ All notable changes to `phil/video-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.4-alpha.
+
+### Security
+
+- `ProgressController`, whose origin check is no sign-in, reads the viewing with `RequestBody::read()` of
+  phil/safe-http: a `Content-Length` that declares more than `MAX_BYTES` is answered `413` before a byte is read, where
+  the body was read to one byte past the kilobyte first; a body without a length, or longer than its length says, is
+  still read to one byte past it and no further. Requires `phil/safe-http`.
+
 ## 0.1.3-alpha - 2026-12-01
 
 ### Security

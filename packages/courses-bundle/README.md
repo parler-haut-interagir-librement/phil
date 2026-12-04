@@ -157,9 +157,9 @@ php bin/console phil:courses:import var/import/safety-course.zip
 ## Requirements
 
 PHP 8.5 or later with the `mbstring` and `sodium` extensions, and those phil/elearning-packages reads packages with —
-`dom`, `libxml` and `zip` —, Symfony 8.2 or later, and Doctrine DBAL 4.5. The remote learning record store needs
-phil/safe-http, the administration pages Symfony Security, the SCORM run time symfony/stimulus-bundle with
-AssetMapper, the reminders of the mandatory training phil/notifications-bundle, and their schedule symfony/scheduler
+`dom`, `libxml` and `zip` —, Symfony 8.2 or later, Doctrine DBAL 4.5, and phil/safe-http, which bounds the bodies the
+xAPI endpoints read and sends the statements to a remote learning record store. The administration pages need Symfony
+Security, the SCORM run time symfony/stimulus-bundle with AssetMapper, the reminders of the mandatory training phil/notifications-bundle, and their schedule symfony/scheduler
 with symfony/messenger.
 
 ## Contributing

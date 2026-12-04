@@ -94,8 +94,9 @@ A statement is accepted when it keeps these rules, and refused with `403` and th
   score at least, or below, that score;
 - a scaled score is a number from -1 to 1.
 
-A request holds 50 statements and 1 MiB at most. Its body — its size, its JSON, its number of statements, each an
-object — is checked whole first. Its statements are then checked, kept and applied one after the other, each against
+A request holds 50 statements and 1 MiB at most. Its body is read to one byte past 1 MiB and no further, refused
+unread when its `Content-Length` declares more; it — its size, its JSON, its number of statements, each an object — is
+then checked whole first. Its statements are then checked, kept and applied one after the other, each against
 the state the ones before it left: a statement refused stops the request with `403`, and the statements before it stay
 kept and applied.
 

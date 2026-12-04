@@ -7,6 +7,8 @@ namespace Phil\CommercePosBundle\Infrastructure\Http;
 use Doctrine\ORM\EntityManagerInterface;
 use Phil\CommerceBundle\Domain\Exception\InvalidNotification;
 use Phil\CommercePosBundle\Application\TerminalPayments;
+use Phil\SafeHttp\Exception\RequestBodyTooLarge;
+use Phil\SafeHttp\RequestBody;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -33,9 +35,9 @@ final readonly class TerminalNotificationController
     public function __invoke(Request $request): Response
     {
         // Anyone may post here: the body is read to one byte past the limit and no further, before any verification.
-        $payload = (string) stream_get_contents($request->getContent(true), self::MAX_BODY + 1);
-
-        if (\strlen($payload) > self::MAX_BODY) {
+        try {
+            $payload = RequestBody::read($request, self::MAX_BODY);
+        } catch (RequestBodyTooLarge) {
             return new Response('', Response::HTTP_REQUEST_ENTITY_TOO_LARGE);
         }
 
