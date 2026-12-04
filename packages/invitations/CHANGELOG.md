@@ -1,0 +1,29 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `phil/invitations` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.0-alpha - 2026-12-08
+
+### Added
+
+- `Invitations`: personal invitations to one email address, kept only as its keyed hash, one pending per address and
+  scope; shared links accepted by 1 to 10 000 people, from 1 to 16 allowed email domains when some are given; links of
+  `phil/access-links` tokens, hashed under its ordered keys; opening without side effect; accepting once per person with
+  the same verified address or an allowed domain, the grant handed back; declining, resending with a fresh link and
+  validity, revoking; `sentBy()`, `acceptances()`, `remainingFor()` and `purge()`.
+- `InvitationPolicy`: seven days of validity and ninety at the most, twenty pending invitations and fifty created per
+  day for each inviter, three sends again, fifty uses for a shared link, each limit configurable.
+- `Invitation`, `InvitationKind`, `InvitationStatus`, `Grant`, `IssuedInvitation`, hidden from dumps and never
+  serialized, `OpenedInvitation`, `Acceptor`, `Acceptance`, `AcceptedInvitation`, `AcceptOutcome` and `Refusal`.
+- `EmailAddress`, read strictly, internationalized domains in Punycode by `phil/url`; `AddressHasher` and `Identifier`.
+- `Contract\InvitationStoreInterface`, `InMemoryInvitationStore` and `Dbal\DbalInvitationStore`, two tables with
+  conditional writes, the acceptance and its use in one transaction.
+- `Exception\InvitationsExceptionInterface`, `InvalidInvitation`, `AlreadyInvited`, `QuotaExceeded`,
+  `AcceptanceRefused` and `UnknownInvitation`.
+- The fuzz target `email-address` and the benchmark `InvitationsBench`.
+- The documentation in `doc/`, one file per topic, indexed by the README.
+- `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.
