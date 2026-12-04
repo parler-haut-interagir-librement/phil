@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\NotificationsBundle\Infrastructure\Doctrine;
 
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Override;
 use Phil\NotificationsBundle\Application\Contract\DigestUnsubscriber;
 use Phil\NotificationsBundle\Application\Contract\NotificationPreferences;
@@ -17,7 +18,8 @@ use Phil\NotificationsBundle\Domain\Identifiers;
 /**
  * Each recipient's settings in one row, as a JSON object; a recipient without a row has the defaults of the
  * configuration. The application saves what a recipient chooses with `save()`, and forgets it with `forget()`; the
- * signed link of a digest stops it with `unsubscribe()`, the rest of the settings kept.
+ * signed link of a digest stops it with `unsubscribe()`, the rest of the settings kept. Two first saves of the same
+ * recipient at once both succeed, the primary key keeping one row: the later one is written over the other.
  */
 final readonly class DbalPreferences implements NotificationPreferences, DigestUnsubscriber
 {
@@ -72,14 +74,15 @@ final readonly class DbalPreferences implements NotificationPreferences, DigestU
             'locale' => $settings->locale,
         ], \JSON_THROW_ON_ERROR);
 
-        $this->connection->transactional(static function (Connection $connection) use ($recipient, $json): void {
-            // MySQL counts the rows an update changes, not those it finds: whether the row is there is asked first.
-            if (false === $connection->fetchOne(\sprintf('SELECT 1 FROM %s WHERE recipient = ?', self::TABLE), [$recipient])) {
-                $connection->insert(self::TABLE, ['recipient' => Identifiers::id($recipient, 'recipient'), 'settings' => $json]);
-            } else {
-                $connection->update(self::TABLE, ['settings' => $json], ['recipient' => $recipient]);
-            }
-        });
+        $recipient = Identifiers::id($recipient, 'recipient');
+
+        try {
+            $this->write($recipient, $json);
+        } catch (UniqueConstraintViolationException) {
+            // Another request wrote the first row of this recipient between the read and the insert: the key held, the
+            // transaction was rolled back, and the save is made again, which now finds the row and writes over it.
+            $this->write($recipient, $json);
+        }
     }
 
     /**
@@ -110,5 +113,17 @@ final readonly class DbalPreferences implements NotificationPreferences, DigestU
         }
 
         return QuietHours::of($quiet['start'], $quiet['end'], $quiet['timezone']);
+    }
+
+    private function write(string $recipient, string $json): void
+    {
+        $this->connection->transactional(static function (Connection $connection) use ($recipient, $json): void {
+            // MySQL counts the rows an update changes, not those it finds: whether the row is there is asked first.
+            if (false === $connection->fetchOne(\sprintf('SELECT 1 FROM %s WHERE recipient = ?', self::TABLE), [$recipient])) {
+                $connection->insert(self::TABLE, ['recipient' => $recipient, 'settings' => $json]);
+            } else {
+                $connection->update(self::TABLE, ['settings' => $json], ['recipient' => $recipient]);
+            }
+        });
     }
 }
