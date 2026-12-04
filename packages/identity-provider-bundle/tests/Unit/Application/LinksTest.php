@@ -146,6 +146,14 @@ final class LinksTest extends TestCase
 
         $links->sendEmailChanged($account, 'ada@example.com');
         self::assertSame(['changed', $account->id(), 'ada@example.com'], $mailer->message(1));
+
+        // Without a mailer, nothing is sent and nothing fails.
+        $silent = new AccountLinks($signed, $this->urls(), $services->accounts, $services->journal);
+        $account->requestEmailChange('countess@lovelace.example');
+        $silent->sendEmailChange($account);
+        $silent->sendEmailChanged($account, 'ada@example.com');
+
+        $account->cancelEmailChange();
         $links->sendEmailChange($account);
         self::assertSame(['', '', ''], $mailer->message(2), 'no change waits any more');
     }

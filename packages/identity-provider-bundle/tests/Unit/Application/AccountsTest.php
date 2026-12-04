@@ -183,6 +183,20 @@ final class AccountsTest extends TestCase
         self::assertSame([IdentityEventType::EmailChanged->value, $account->id(), []], $services->audit->last());
         self::assertNull($accounts->confirmEmailChange($account));
 
+        // An address another account took meanwhile is refused, and the change still waits.
+        self::assertTrue($accounts->changeEmail($account, 'carol@example.com'));
+        $services->account('carol@example.com');
+
+        try {
+            $accounts->confirmEmailChange($account);
+            self::fail('Confirmed.');
+        } catch (Refused $refused) {
+            self::assertSame(['email.taken'], $refused->reasons);
+        }
+
+        self::assertSame(['ada2@example.com', 'carol@example.com'], [$services->accounts->get($account->id())?->email(), $account->pendingEmail()]);
+        self::assertFalse($accounts->changeEmail($account, 'ada2@example.com'));
+
         foreach (['bob@example.com' => 'email.taken', 'nope' => 'email.invalid'] as $email => $reason) {
             try {
                 $accounts->changeEmail($account, $email);

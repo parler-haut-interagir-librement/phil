@@ -59,7 +59,9 @@ final readonly class DoctrineAccountSessionRepository implements AccountSessionR
             ->setParameter('account', $accountId)
             ->execute();
 
-        return \is_int($removed) ? $removed : 0;
+        \assert(\is_int($removed));
+
+        return $removed;
     }
 
     #[Override]
@@ -79,6 +81,8 @@ final readonly class DoctrineAccountSessionRepository implements AccountSessionR
             ->setParameter('before', $before, Types::DATETIME_UTC_IMMUTABLE)
             ->execute();
 
-        return \is_int($removed) ? $removed : 0;
+        \assert(\is_int($removed));
+
+        return $removed;
     }
 }

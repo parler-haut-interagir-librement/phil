@@ -162,20 +162,26 @@ final readonly class AccountErasure
             $this->forgetGrants($this->grants, $id, $now);
         }
 
-        foreach ($this->clients?->consentsOf($id) ?? [] as $consent) {
-            $this->clients?->removeConsent($consent);
+        if ($this->clients instanceof ClientRepository) {
+            foreach ($this->clients->consentsOf($id) as $consent) {
+                $this->clients->removeConsent($consent);
+            }
         }
 
-        foreach ($this->passkeys?->forAccount($id) ?? [] as $passkey) {
-            $this->passkeys?->remove($passkey);
+        if ($this->passkeys instanceof PasskeyRepository) {
+            foreach ($this->passkeys->forAccount($id) as $passkey) {
+                $this->passkeys->remove($passkey);
+            }
         }
 
         if ($this->secondFactors instanceof SecondFactorRepository) {
             $this->forgetSecondFactors($this->secondFactors, $id);
         }
 
-        foreach ($this->identities?->forAccount($id) ?? [] as $identity) {
-            $this->identities?->remove($identity);
+        if ($this->identities instanceof LinkedIdentityRepository) {
+            foreach ($this->identities->forAccount($id) as $identity) {
+                $this->identities->remove($identity);
+            }
         }
 
         foreach ($this->addresses->forAccount($id) as $address) {
@@ -217,20 +223,19 @@ final readonly class AccountErasure
     }
 
     /**
-     * Revokes the families of the tokens still active, so that a refresh under way meanwhile finds its family revoked,
-     * then deletes every code and token of the account.
+     * Revokes the families of the tokens still active, their marks kept until the last of those tokens expires, so that
+     * a refresh under way meanwhile finds its family revoked, then deletes every code and token of the account.
      */
     private function forgetGrants(GrantRepository $grants, string $accountId, DateTimeImmutable $now): void
     {
-        $families = [];
+        $tokens = $grants->activeFor($accountId);
 
-        foreach ($grants->activeFor($accountId) as $token) {
-            $family = $token->family();
-            $families[$family] = [$family, max($families[$family][1] ?? $token->expiresAt(), $token->expiresAt())];
-        }
+        if ([] !== $tokens) {
+            $keepUntil = max(array_map(static fn (IssuedToken $token): DateTimeImmutable => $token->expiresAt(), $tokens));
 
-        foreach ($families as [$family, $keepUntil]) {
-            $grants->revokeFamily($family, $now, $keepUntil);
+            foreach (array_unique(array_map(static fn (IssuedToken $token): string => $token->family(), $tokens)) as $family) {
+                $grants->revokeFamily($family, $now, $keepUntil);
+            }
         }
 
         $grants->forget($accountId);

@@ -108,6 +108,7 @@ final class AccountErasureTest extends TestCase
         self::assertSame([
             ['client' => 'app', 'kind' => 'access', 'scopes' => ['openid'], 'issued_at' => $now, 'expires_at' => $clock->modify('+10 minutes')->format(\DATE_ATOM)],
             ['client' => 'app', 'kind' => 'refresh', 'scopes' => ['openid', 'offline_access'], 'issued_at' => $clock->modify('+1 second')->format(\DATE_ATOM), 'expires_at' => $clock->modify('+30 days')->format(\DATE_ATOM)],
+            ['client' => 'app', 'kind' => 'access', 'scopes' => ['openid'], 'issued_at' => $clock->modify('+2 seconds')->format(\DATE_ATOM), 'expires_at' => $clock->modify('+10 minutes')->format(\DATE_ATOM)],
         ], $export['tokens']);
         self::assertStringNotContainsString('$argon2id', (string) json_encode($export), 'never the hash of the password');
         self::assertStringNotContainsString('secret', (string) json_encode($export));
@@ -136,7 +137,9 @@ final class AccountErasureTest extends TestCase
         self::assertNull($this->grants->token('jti-1'));
         self::assertNull($this->grants->token('jti-2'));
         self::assertNull($this->grants->code(AuthorizationCode::idOf('code')));
+        self::assertNull($this->grants->token('jti-3'));
         self::assertTrue($this->grants->isFamilyRevoked('FAMILY-OFFLINE'), 'a refresh under way finds its family revoked');
+        self::assertFalse($this->grants->isFamilyRevoked('FAMILY-SESSION'), 'closing the session revoked its tokens already');
         self::assertSame([], $this->clients->consentsOf($id));
         self::assertSame([], $this->passkeys->forAccount($id));
         self::assertNull($this->factors->totp($id));
@@ -150,6 +153,11 @@ final class AccountErasureTest extends TestCase
         self::assertFalse($this->services->accounts->get($bob->id())?->isErased());
         self::assertNotNull($this->grants->token('jti-bob'));
         self::assertCount(1, $this->passkeys->forAccount($bob->id()));
+
+        $this->grants->purge($this->services->clock->now()->modify('+1 day'));
+        self::assertTrue($this->grants->isFamilyRevoked('FAMILY-OFFLINE'), 'the mark lasts as long as the last token of the account');
+        $this->grants->purge($this->services->clock->now()->modify('+31 days'));
+        self::assertFalse($this->grants->isFamilyRevoked('FAMILY-OFFLINE'));
 
         // Running it again finds nothing more and writes nothing.
         $events = \count($this->services->audit->actions());
@@ -227,6 +235,7 @@ final class AccountErasureTest extends TestCase
         $this->grants->saveToken(
             IssuedToken::issue('jti-1', TokenKind::Access, 'FAMILY-SESSION', 'app', $id, ['openid'], $session->id(), $now, ['pwd'], $now, $now->modify('+10 minutes')),
             IssuedToken::issue('jti-2', TokenKind::Refresh, 'FAMILY-OFFLINE', 'app', $id, ['openid', 'offline_access'], null, $now, [], $now->modify('+1 second'), $now->modify('+30 days')),
+            IssuedToken::issue('jti-3', TokenKind::Access, 'FAMILY-OFFLINE', 'app', $id, ['openid'], null, $now, [], $now->modify('+2 seconds'), $now->modify('+10 minutes')),
             IssuedToken::issue('jti-bob', TokenKind::Access, 'FAMILY-BOB', 'app', $bob->id(), [], null, $now, [], $now, $now->modify('+10 minutes')),
         );
         $this->clients->saveConsent(Consent::grant($id, 'app', ['openid', 'email'], $now));

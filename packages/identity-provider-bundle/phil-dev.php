@@ -73,6 +73,11 @@ return [
                     'throw Refused::because\\(\'client\\.scope_unknown.*',
                 ],
             ],
+            // Revoking a family twice changes nothing: the mark is kept once and the tokens already revoked stay so. The
+            // erasure revokes each family once only to spare the second write.
+            'UnwrapArrayUnique' => [
+                'ignoreSourceCodeByRegex' => ['foreach \\(array_unique\\(array_map\\(static fn \\(IssuedToken \\$token\\): string => \\$token->family\\(\\), \\$tokens\\)\\) as \\$family\\) \\{'],
+            ],
             // `http_build_query()` leaves out the nulls, and the scope of an access token is never empty.
             'UnwrapArrayFilter' => [
                 'ignoreSourceCodeByRegex' => [
