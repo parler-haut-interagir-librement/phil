@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7b254b0138111b9cd5a0e90f0c4e695dc56a68c969a7f8381dfc45c14ba4ee2f -->
+<!-- phil-dev source-sha256=dba33a07af4b162a3eca52b5de1bafe83d54d945c89ef14ae4dc2b44b0d24f36 -->
 # Clés d'accès
 
 Le module `passkeys` permet à un compte d'enregistrer des clés d'accès — des identifiants WebAuthn détectables — et de
@@ -143,7 +143,7 @@ les clés — ce qui a changé sur le site, pour qu'il ne propose pas une clé q
 | Signal | Quand | Quoi |
 |---|---|---|
 | `PublicKeyCredential.signalAllAcceptedCredentials()` | Chaque affichage de `/account/passkeys`, qui suit un retrait | La partie de confiance, l'identifiant d'utilisateur et les identifiants des clés qui restent, tous en base64url. |
-| `PublicKeyCredential.signalCurrentUserDetails()` | Chaque affichage de `/account/passkeys`, et de `/account` après un changement du nom ou de l'adresse, quand le compte a une clé d'accès | La partie de confiance, l'identifiant d'utilisateur, l'adresse comme `name` et le nom affiché, ou l'adresse à défaut, comme à l'enregistrement. |
+| `PublicKeyCredential.signalCurrentUserDetails()` | Chaque affichage de `/account/passkeys` ; de `/account` après un changement du nom, ou après la demande d'une nouvelle adresse, l'adresse encore en usage étant envoyée jusqu'à la confirmation de la nouvelle ; et de la page qui confirme un changement d'adresse, suivie là où le compte est connecté ; quand le compte a une clé d'accès | La partie de confiance, l'identifiant d'utilisateur, l'adresse comme `name` et le nom affiché, ou l'adresse à défaut, comme à l'enregistrement. |
 
 `Passkeys::signals()` donne ces valeurs dans un `PasskeySignals`. Chaque signal n'est envoyé que si le navigateur a sa
 méthode : un navigateur sans l'API Signal ne reçoit aucun appel, et un signal que le gestionnaire refuse ne change rien

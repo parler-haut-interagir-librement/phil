@@ -28,7 +28,7 @@ people — no address of their connection, no token of a federated provider — 
 
 | Part | State |
 |---|---|
-| Accounts: registration without telling who has an account, limited per client and per address, identifiers from a generator (ULID or UUIDv7), canonical addresses, recovery and notice addresses, generic states, verified addresses by signed or stored links confirmed by a form, links of the emails on the canonical address of the site, the account page | Implemented and tested |
+| Accounts: registration without telling who has an account, limited per client and per address, identifiers from a generator (ULID or UUIDv7), canonical addresses, recovery and notice addresses, generic states, verified addresses by signed or stored links confirmed by a form, links of the emails on the canonical address of the site, a new address held until its link is followed and the former one told, the account page | Implemented and tested |
 | Passwords: Argon2id, strength and breach checks by `phil/passwords`, reset by a link signed over the password and used once, other sessions closed at each change, progressive lock that can be turned off, sign-in limiter per identifier for `login_throttling` | Implemented and tested |
 | Passkeys: registration, sign-in, rename, removal; the last way to sign in kept; AAGUID and backup flags recorded, `packed` attestation read against trusted roots, policy of makes and synced passkeys | Implemented and tested |
 | Authenticator application (TOTP), recovery codes, the second step of a sign-in | Implemented and tested |
@@ -40,6 +40,7 @@ people — no address of their connection, no token of a federated provider — 
 | OpenID Connect provider: discovery, JWKS with rotation, signing keys from the database, files or a hardware security module, keys loaded once, code flow with PKCE, refresh rotation, userinfo, revocation, introspection, logout, back-channel logout, opaque and pairwise subjects, consent | Implemented and tested |
 | Doctrine stores on SQLite, MySQL 8.4 and PostgreSQL 17; memory stores for tests | Implemented and tested |
 | Templates drawn with the recipes of the kit, Stimulus controllers for passkeys, their autofill and their signals | Implemented and tested |
+| Export and erasure of an account's data through `phil/privacy-bundle` when installed: sessions closed, tokens, passkeys, second factors and linked identities deleted, the account emptied but its identifier | Implemented and tested |
 | Audit trail through `phil/audit-bundle` when installed; secrets encrypted by the KeyManagement component, in clear only when the configuration says so | Implemented and tested |
 | OpenID Foundation conformance suite: Basic OP, Config OP and RP-Initiated Logout OP plans, in Docker | Run and passed — see [OpenID conformance](doc/openid-conformance.md) |
 | Certification by the OpenID Foundation, security review by someone else | Before use in production — see [Threat model](doc/threat-model.md) and [Reviewer guide](doc/security-review.md) |

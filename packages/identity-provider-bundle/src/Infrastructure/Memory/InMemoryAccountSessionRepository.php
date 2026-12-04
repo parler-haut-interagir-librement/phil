@@ -48,6 +48,24 @@ final class InMemoryAccountSessionRepository implements AccountSessionRepository
     }
 
     #[Override]
+    public function forAccount(string $accountId): array
+    {
+        $sessions = array_filter($this->sessions, static fn (AccountSession $session): bool => $session->accountId() === $accountId);
+        usort($sessions, static fn (AccountSession $a, AccountSession $b): int => [$a->createdAt(), $a->id()] <=> [$b->createdAt(), $b->id()]);
+
+        return self::copies($sessions);
+    }
+
+    #[Override]
+    public function forget(string $accountId): int
+    {
+        $count = \count($this->sessions);
+        $this->sessions = array_filter($this->sessions, static fn (AccountSession $session): bool => $session->accountId() !== $accountId);
+
+        return $count - \count($this->sessions);
+    }
+
+    #[Override]
     public function save(AccountSession ...$sessions): void
     {
         foreach ($sessions as $session) {

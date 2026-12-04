@@ -1,0 +1,20 @@
+{#
+ # The page of the link that confirms a change of address: it asks to confirm, and the form it posts makes the address
+ # that waits the sign-in address. Opening the link, as the scanners of mail services do, changes nothing.
+ #}
+{% extends layout %}
+{% set d = 'phil_identity_provider' %}
+
+{% block title %}{{ 'title.confirm_email'|trans({}, d) }}{% endblock %}
+
+{% block content %}
+    <h1>{{ 'title.confirm_email'|trans({}, d) }}</h1>
+    <p>{{ 'confirm_email.confirm'|trans({'%email%': email}, d) }}</p>
+    <form method="post" action="{{ path('phil_identity_provider_confirm_email') }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('phil_identity_provider') }}">
+        {% for name, value in link %}
+            <input type="hidden" name="{{ name }}" value="{{ value }}">
+        {% endfor %}
+        {{ include('@PhilIdentityProvider/_submit.html.twig', {label: 'action.confirm_email'|trans({}, d)}) }}
+    </form>
+{% endblock %}

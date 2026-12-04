@@ -120,10 +120,13 @@ final class AccountIdentityTest extends TestCase
             self::assertSame(['email.taken'], $refused->reasons);
         }
 
-        $accounts->changeEmail($ada, 'ada+play@example.com');
-        self::assertSame(['ada+play@example.com', 'ada@example.com'], [$ada->email(), $ada->emailCanonical()]);
+        self::assertTrue($accounts->changeEmail($ada, 'ada+play@example.com'));
+        self::assertSame(['ada+work@example.com', 'ada@example.com', 'ada+play@example.com'], [$ada->email(), $ada->emailCanonical(), $ada->pendingEmail()]);
+        self::assertSame('ada+work@example.com', $accounts->confirmEmailChange($ada));
         self::assertSame('ada+play@example.com', $services->accounts->get($ada->id())?->email());
+        self::assertSame(['ada+play@example.com', 'ada@example.com'], [$ada->email(), $ada->emailCanonical()]);
         $accounts->changeEmail($bob, 'robert+x@example.com');
+        $accounts->confirmEmailChange($bob);
         self::assertSame('robert@example.com', $services->accounts->get($bob->id())?->emailCanonical());
     }
 

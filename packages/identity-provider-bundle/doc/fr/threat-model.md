@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=426281e08af59d4c840e2ced42ffb95f1ca82ffc9de5d906d2151c19639d6867 -->
+<!-- phil-dev source-sha256=b8d4cfd89dbef35e08118b5cc572e34a2d8fc4f74602a376ec29dc9ba6e2b400 -->
 # Modèle de menaces
 
 Ce dont le bundle se défend, comment, et ce qu'il laisse à l'application. Une revue de sécurité par quelqu'un qui n'a pas
@@ -56,10 +56,11 @@ Ce dont le bundle se défend, comment, et ce qu'il laisse à l'application. Une 
 | Inscription en masse | Par défaut, l'inscription est comptée par adresse de client et par adresse saisie, et un seul courriel de vérification va à une adresse à chaque `resend_delay`. |
 | Deviner le code de la deuxième étape | Cinq codes erronés de suite ferment la session : les essais suivants exigent de nouveau le mot de passe, sous les limites du pare-feu et le verrou progressif. |
 | Liens réutilisés | Liens signés sur les propriétés qu'ils changent — l'adresse et sa vérification, l'empreinte du mot de passe et sa date —, de sorte que chacun ne fonctionne qu'une fois sans rien stocker ; un lien de réinitialisation pose son mot de passe sous un verrou de la ligne du compte, de sorte que deux requêtes au même moment ne peuvent pas toutes deux s'en servir. Avec `links.mode: stored`, chaque lien a aussi un jeton conservé sous forme d'empreinte à clé, servi une fois par une suppression comptée et révocable ; une copie de la table n'ouvre aucun compte. |
+| Une adresse de connexion que personne ne lit | Une nouvelle adresse attend dans `pending_email` jusqu'à ce que le lien qui lui est envoyé soit suivi : d'ici là, le compte se connecte, et reçoit ses liens de réinitialisation, à l'ancienne, et le gestionnaire de clés d'accès reçoit l'adresse en usage. Une fois le changement fait, l'ancienne adresse en est avertie. Le changement exige une preuve récente de la méthode la plus forte (`PHIL_STEP_UP`). |
 | Deux comptes pour une boîte de courriel | La forme canonique de l'adresse de connexion est unique ; avec `accounts.strip_subaddress`, `ana+x@` et `ana@` sont une seule boîte. |
 | Un authentificateur d'une marque que le site refuse | Avec une transmission d'attestation, une déclaration `packed` est vérifiée jusqu'aux racines de confiance ; la politique refuse des marques, des attestations sous `trusted`, ou des clés d'accès synchronisées. Sans `require_trusted`, un AAGUID est ce que l'authentificateur prétend. |
 | Un lien ou un code lu dans une file de messages | Les liens de vérification, de réinitialisation et de connexion et les codes envoyés par message texte sont remis aux transports de courriel et de SMS dans la requête, jamais à Messenger : aucune file, aucun transport des échecs, aucune sauvegarde ne les contient. Les courriels désactivent le suivi des ouvertures et des clics du fournisseur. Voir [Pourquoi les courriels de compte et les SMS ne passent jamais par Messenger](links-and-sms.md#pourquoi-les-courriels-de-compte-et-les-sms-ne-passent-jamais-par-messenger). |
-| Un lien ouvert par un analyseur de courriel | `/verify-email` affiche seulement une page qui demande de confirmer ; l'adresse est vérifiée par le formulaire qu'elle envoie, avec un jeton CSRF. Un lien de connexion n'est consommé que par POST : le bundle active `check_post_only` sur son authentificateur, et suivre le lien affiche une page dont le bouton l'envoie, de sorte qu'un analyseur qui le suit ne brûle pas son usage unique et ne reçoit pas la session. |
+| Un lien ouvert par un analyseur de courriel | `/verify-email` et `/confirm-email` affichent seulement une page qui demande de confirmer ; l'adresse est vérifiée, ou le changement fait, par le formulaire qu'elle envoie, avec un jeton CSRF. Un lien de connexion n'est consommé que par POST : le bundle active `check_post_only` sur son authentificateur, et suivre le lien affiche une page dont le bouton l'envoie, de sorte qu'un analyseur qui le suit ne brûle pas son usage unique et ne reçoit pas la session. |
 
 ## Attaques sur les sessions
 
@@ -127,11 +128,18 @@ même compte et ne peuvent pas rapprocher leurs personnes par lui ; avec `public
 le fournisseur. Ses événements et ses lignes d'audit portent des identifiants, jamais une adresse, un nom, un code ou un
 secret.
 
+`AccountErasure`, confié à `phil/privacy-bundle` quand il est installé, remet ce que le bundle garde d'un compte, jamais
+un secret, et l'efface : sessions fermées avec la déconnexion par canal arrière, jetons révoqués et supprimés, clés
+d'accès, seconds facteurs, identités liées, adresses et consentements supprimés, et le compte vidé — fermé, son adresse
+remplacée par une adresse sous `erased.invalid` —, sa ligne et son identifiant gardés pour le journal et les autres
+bundles (voir [Effacement et export](accounts.md#effacement-et-export)).
+
 ## Ce que l'application garde
 
 Les limites de débit du pare-feu, la sécurité du transport (HTTPS, HSTS, témoins sécurisés), les en-têtes de sécurité,
-le coffre à secrets qui détient `secret`, les contrôles d'accès de la base de données, la politique de sauvegarde et
-d'effacement, et la revue de ses propres gabarits quand elle remplace ceux du bundle.
+le coffre à secrets qui détient `secret`, les contrôles d'accès de la base de données, les sauvegardes et la durée
+pendant laquelle elles gardent un compte effacé, l'effacement de ce que la piste d'audit et ses propres tables gardent
+d'une personne, et la revue de ses propres gabarits quand elle remplace ceux du bundle.
 
 ## Risques ouverts
 
@@ -145,7 +153,7 @@ d'effacement, et la revue de ses propres gabarits quand elle remplace ceux du bu
 | Des jetons de rafraîchissement qui survivent à la session | Avec `oidc.refresh_token_bound_to_session: false`, ou sans le module `sessions`, un jeton de rafraîchissement dure `oidc.refresh_token_lifetime` quoi qu'il advienne de sa session ; un jeton émis sans session le fait toujours. | Activé par défaut : la fin de la session refuse ses jetons de rafraîchissement et révoque leur famille ; `sessions.max_age`, et `oidc.session_max_age` quand il est défini, les bornent après l'ouverture de la session, et une actualisation au-delà de `sessions.idle_timeout` ou de `sessions.max_age` ferme la session. |
 | La gagnante de deux échanges ou actualisations simultanés perd ses jetons | La seconde de deux requêtes qui présentent un même code ou un même jeton d'actualisation est refusée comme une réutilisation et révoque la famille ; les jetons de la gagnante sont révoqués avec elle et la gagnante est refusée aussi, quelle que soit celle des deux qui écrit la première : un client qui s'actualise deux fois à la fois déconnecte sa personne. Il n'y a aucun délai de grâce (RFC 9700, section 4.14.2). | Le côté sûr de la course : un jeton volé ne peut pas gagner en silence ; la réutilisation est journalisée comme `identity.oidc.token_reuse`. Un client s'actualise une fois à la fois. |
 | Des assertions de client sur plusieurs serveurs | Un magasin d'assertions utilisées local à chaque serveur accepterait une assertion une fois par serveur. | `phil_identity_assertion` vit dans la base de données du fournisseur, partagée comme les jetons. |
-| Une nouvelle adresse posée avant d'être prouvée | Un changement d'adresse depuis la page du compte prend effet aussitôt, non vérifiée, et l'ancienne adresse n'en est pas avertie. | Le changement exige une preuve récente de la méthode la plus forte (`PHIL_STEP_UP`) ; la nouvelle adresse reste non vérifiée jusqu'à l'usage de son lien. Un avis à l'ancienne adresse et un changement retenu jusqu'à la preuve de la nouvelle sont prévus. |
+| Un changement d'adresse fait par qui détient la session | Qui détient une session et passe la réauthentification peut confirmer une nouvelle adresse qu'il lit : une fois le changement fait, les liens de réinitialisation y vont. | L'ancienne adresse en est avertie aussitôt, avec l'adresse désormais en usage ; la réauthentification redemande la méthode la plus forte. Le bundle n'offre aucun lien d'annulation : la personne communique avec le site. |
 | Reconnaître une adresse connue au temps de l'inscription | Une inscription pour une adresse connue répond sans hacher de mot de passe, donc plus tôt. | Les limites d'inscription par client et par adresse bornent les essais ; la réponse et son statut sont les mêmes. |
 | La certification | La suite s'exécute en local ; la certification par l'OpenID Foundation exige un fournisseur à une adresse publique. | Faite avant l'utilisation du fournisseur en production ; voir [Conformité OpenID](openid-conformance.md). |
 

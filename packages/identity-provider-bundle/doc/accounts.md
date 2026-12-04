@@ -5,8 +5,9 @@
 An account, a row of `phil_identity_account`, holds its identifier, its sign-in address in lower case, the canonical
 form of that address and when it was verified, the name it shows, the Argon2id hash of its password — none for an
 account that signs in with passkeys or a federated provider only —, a phone number and when it was verified, its
-roles, the failed sign-ins in a row and the lock they lead to, and its state and when it last changed. A profile
-beyond that belongs to the application.
+roles, the failed sign-ins in a row and the lock they lead to, its state and when it last changed, and the address it
+asked to sign in with instead, which waits until its link is followed (see [A change of address](#a-change-of-address)).
+A profile beyond that belongs to the application.
 
 Symfony Security sees it as `AccountUser`, identified by the account's identifier — never its address, which may
 change and should not travel in links. `AccountUserProvider` loads it by that identifier or by the address typed in a
@@ -121,7 +122,52 @@ under a key derived from `secret` for this purpose only. Opening it shows a page
 verified by the form that page posts, with its CSRF token. The scanners of mail services that open the links of a
 message therefore verify nothing. The link stops working once used, once the address changes, or after
 `links.verify_lifetime` seconds, with nothing stored — or, in the [stored mode](#stored-links), once its token is
-consumed or revoked. A changed address is unverified until its own link is used.
+consumed or revoked.
+
+## A change of address
+
+A new sign-in address waits. `Accounts::changeEmail()` refuses an address out of shape (`email.invalid`) or another
+account's, in any spelling of the same canonical form (`email.taken`), keeps the new one in the column `pending_email`,
+journals `identity.account.email_change_requested` and returns true; the account page then sends a link to the new
+address, `AccountMailer::sendEmailChange()`, under the same `resend_delay` as a verification email. Until the link is
+followed, the account signs in with its former address, which keeps receiving the reset links, and the page shows the
+address that waits under it. Asking for the current address drops the change; asking for another one replaces it, and
+the link sent before stops working.
+
+The link of `/confirm-email` is signed like a verification link, over the address and the one that waits, and lasts
+`links.verify_lifetime` seconds. Opening it shows a page that asks to confirm; the form it posts runs
+`Accounts::confirmEmailChange()`: under a lock of the account's row, the address that waits becomes the sign-in
+address, verified, and `identity.account.email_changed` is journalled. The link is used up in the same transaction. An
+address another account took meanwhile is refused with `409` and `email.taken`. The former address then receives a
+notice, `AccountMailer::sendEmailChanged()`, and, when the account signed in on that browser is the one that changed and
+it has a passkey, the page sends the new address to the browser's passkey provider (see [Passkeys](passkeys.md)). A
+typo therefore never becomes the address of the account, never reaches the passkey provider, and never takes the reset
+links away from the owner.
+
+`Account::changeEmail()`, which changes the address at once and leaves it unverified, stays for an application that
+proved the new address otherwise.
+
+## Erasure and export
+
+`AccountErasure` gives out and erases what the bundle holds of an account, for an access or erasure request; with
+`phil/privacy-bundle` installed, `IdentityPrivacy` hands it to that bundle as the module `identity_provider`, the data
+subject being the account's identifier.
+
+- `export()` gives the account — address, the one that waits, name, phone, roles, state and their dates, whether it has
+  a password —, its addresses, its sessions, its passkeys, its second factors, its linked identities, its consents and
+  its tokens still active, each store of a module turned on. It never gives a secret: no password hash, no key, no TOTP
+  secret, no recovery code, no token.
+- `erase()` closes the sessions — the clients that hold tokens issued in them are told through the back-channel
+  logout —, revokes the families of the other tokens, deletes the codes and tokens, the consents, the passkeys, the
+  second factors, the linked identities, the addresses, the links still out and the sessions, then erases the account:
+  closed, its address replaced by `<identifier>@erased.invalid`, which nobody reads, signs in with or registers, and its
+  name, password, phone, roles and the address that waits removed. The row and the identifier stay: the journal, the
+  pairwise subjects given to the clients and the other bundles name only them. It journals `identity.account.erased`
+  once; run again, it finds nothing more.
+
+The report of `phil/privacy-bundle` says `pseudonymised` for `phil_identity_account`, since the identifier stays and
+other data may point to it, and `deleted` for every other table of a store turned on. The audit trail of
+`phil/audit-bundle`, when it records the events, is that bundle's to erase.
 
 ## Stored links
 
@@ -290,6 +336,6 @@ trusted hosts refuse forged requests to every page, the origin fixes where the e
 
 ## The account page
 
-`/account` shows the name, the address and whether it is verified, the forms that change them and the password, and
-links to the pages of the modules turned on. Changing the address or the password needs a recent proof of the
+`/account` shows the name, the address and whether it is verified, the address that waits for its link if any, the
+forms that change them and the password, and links to the pages of the modules turned on. Changing the address or the password needs a recent proof of the
 account's strongest method: see [Step-up](step-up.md).

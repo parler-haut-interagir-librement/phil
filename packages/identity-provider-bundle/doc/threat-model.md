@@ -53,10 +53,11 @@ write the code comes before the bundle is used in production, against this page 
 | Mass registration | Registration counted per client address and per address typed, and one verification email per address in each `resend_delay`, by default. |
 | Guessing the code of the second step | Five wrong codes in a row sign the session out: the next guesses need the password again, under the firewall's limits and the progressive lock. |
 | Reused links | Links signed over the properties they change — the address and its verification, the password hash and its date —, so each works once with nothing stored; a reset link sets its password under a lock of the account's row, so two requests at once cannot both use it. With `links.mode: stored`, each link also has a token stored as a keyed hash, consumed once by a counted delete and revocable; a copy of the table opens no account. |
+| A sign-in address nobody reads | A new address waits in `pending_email` until the link sent to it is followed: until then the account signs in, and receives its reset links, at the former one, and the passkey provider is sent the address in use. Once the change is made, the former address is told. The change needs a recent proof of the strongest method (`PHIL_STEP_UP`). |
 | Two accounts for one mailbox | The canonical form of the sign-in address is unique; with `accounts.strip_subaddress`, `ana+x@` and `ana@` are one mailbox. |
 | An authenticator of a make the site refuses | With an attestation conveyance, a `packed` statement is verified up to the trusted roots; the policy refuses makes, attestations below `trusted`, or synced passkeys. Without `require_trusted`, an AAGUID is what the authenticator claims. |
 | A link or a code read from a message queue | The links of verification, reset and sign-in and the codes sent by text message are handed to the mail and SMS transports in the request, never to Messenger: no queue, failure transport or backup holds them. The emails turn off the provider's tracking of opens and clicks. See [Why account emails and SMS never go through Messenger](links-and-sms.md#why-account-emails-and-sms-never-go-through-messenger). |
-| A link opened by a mail scanner | `/verify-email` only shows a page that asks to confirm; the address is verified by the form it posts, with a CSRF token. A sign-in link is consumed by POST only: the bundle sets `check_post_only` on its authenticator, and following the link shows a page whose button submits it, so a scanner that follows it neither burns its single use nor receives the session. |
+| A link opened by a mail scanner | `/verify-email` and `/confirm-email` only show a page that asks to confirm; the address is verified, or the change made, by the form it posts, with a CSRF token. A sign-in link is consumed by POST only: the bundle sets `check_post_only` on its authenticator, and following the link shows a page whose button submits it, so a scanner that follows it neither burns its single use nor receives the session. |
 
 ## Session attacks
 
@@ -122,10 +123,17 @@ The bundle keeps no address of a connection, a coarse device name only, no token
 their people by it; with `public`, the internal identifier never leaves the provider. Its events and
 audit rows carry identifiers, never an address, a name, a code or a secret.
 
+`AccountErasure`, handed to `phil/privacy-bundle` when it is installed, gives out what the bundle holds of an account,
+never a secret, and erases it: sessions closed with the back-channel logout, tokens revoked and deleted, passkeys,
+second factors, linked identities, addresses and consents deleted, and the account emptied — closed, its address
+replaced by one under `erased.invalid` — with its row and identifier kept for the journal and the other bundles (see
+[Erasure and export](accounts.md#erasure-and-export)).
+
 ## What the application keeps
 
 The firewall's rate limits, the transport security (HTTPS, HSTS, secure cookies), the security headers, the secrets
-vault holding `secret`, the database's access controls, the backup and erasure policy, and the review of its own
+vault holding `secret`, the database's access controls, the backups and how long they keep an erased account, the
+erasure of what the audit trail and its own tables hold of a person, and the review of its own
 templates when it replaces the bundle's.
 
 ## Open risks
@@ -140,7 +148,7 @@ templates when it replaces the bundle's.
 | Refresh tokens outlive the session | With `oidc.refresh_token_bound_to_session: false`, or without the module `sessions`, a refresh token lasts `oidc.refresh_token_lifetime` whatever happens to its session; a token issued without a session always does. | On by default: the end of the session refuses its refresh tokens and revokes their family; `sessions.max_age`, and `oidc.session_max_age` when set, bound them after the session opened, and a refresh past `sessions.idle_timeout` or `sessions.max_age` closes the session. |
 | The winner of two exchanges or refreshes at once loses its tokens | The second of two requests presenting one code or one refresh token is refused as a reuse and revokes the family; the winner's tokens are revoked with it and the winner is refused too, whichever of the two writes first: a client that refreshes twice at once signs its person out. There is no grace period (RFC 9700, section 4.14.2). | The safe side of the race: a stolen token cannot win silently; the reuse is journaled as `identity.oidc.token_reuse`. A client refreshes once at a time. |
 | Client assertions on several servers | A store of used assertions local to each server would accept one assertion once per server. | `phil_identity_assertion` lives in the provider's database, shared as the tokens are. |
-| A new address set before it is proven | A change of address from the account page takes effect at once, unverified, and the former address is not told. | The change needs a recent proof of the strongest method (`PHIL_STEP_UP`); the new address stays unverified until its link is used. A notice to the former address and a change held until the new one is proven are planned. |
+| A change of address made by someone holding the session | Someone who holds a session and passes the step-up can confirm a new address they read: once made, the reset links go there. | The former address is told at once, with the address now in use; the step-up asks for the strongest method again. The bundle offers no undo link: the owner contacts the site. |
 | Telling a known address by the time of registration | A registration for a known address answers without hashing a password, so it answers sooner. | The registration limits per client and per address bound the guesses; the answer and its status are the same. |
 | Certification | The suite runs locally; certification by the OpenID Foundation needs a provider at a public address. | Done before the provider is used in production; see [OpenID conformance](openid-conformance.md). |
 

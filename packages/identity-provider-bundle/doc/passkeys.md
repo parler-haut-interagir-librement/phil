@@ -133,7 +133,7 @@ what changed on the site, so that it does not offer a passkey the site no longer
 | Signal | When | What |
 |---|---|---|
 | `PublicKeyCredential.signalAllAcceptedCredentials()` | Each display of `/account/passkeys`, which follows a removal | The relying party, the user handle and the identifiers of the passkeys that remain, all in base64url. |
-| `PublicKeyCredential.signalCurrentUserDetails()` | Each display of `/account/passkeys`, and of `/account` after a change of the name or the address, when the account has a passkey | The relying party, the user handle, the address as `name` and the display name, or the address without one, as at registration. |
+| `PublicKeyCredential.signalCurrentUserDetails()` | Each display of `/account/passkeys`; of `/account` after a change of the name, or after a new address was asked for, the address still in use being sent until the new one is confirmed; and of the page that confirms a change of address, followed where the account is signed in; when the account has a passkey | The relying party, the user handle, the address as `name` and the display name, or the address without one, as at registration. |
 
 `Passkeys::signals()` gives these values as a `PasskeySignals`. Each signal is sent only when the browser has its method:
 a browser without the Signal API gets no call, and a signal the provider refuses changes nothing on the page. The values

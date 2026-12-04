@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6f0711aaf174cdbaddc353f744ce732d538640d1e9884672285642d78bdd5cbc -->
+<!-- phil-dev source-sha256=bea7844f9723c6bb50abf6229c9e97c6534ce9c106ee15b98deb2479fd777c48 -->
 # Comptes et mots de passe
 
 ## Comptes
@@ -7,8 +7,9 @@ Un compte, une ligne de `phil_identity_account`, contient son identifiant, son a
 forme canonique de cette adresse et le moment où elle a été vérifiée, le nom qu'il affiche, l'empreinte Argon2id de son
 mot de passe — aucune pour un compte qui se connecte seulement avec des clés d'accès ou un fournisseur fédéré —, un
 numéro de téléphone et le moment où il a été vérifié, ses rôles, les échecs de connexion de suite et le verrou auquel
-ils mènent, et son état et le moment où il a changé pour la dernière fois. Un profil plus étoffé relève de
-l'application.
+ils mènent, son état et le moment où il a changé pour la dernière fois, et l'adresse avec laquelle il a demandé à se
+connecter à la place, en attente jusqu'à ce que son lien soit suivi (voir [Un changement
+d'adresse](#un-changement-dadresse)). Un profil plus étoffé relève de l'application.
 
 Symfony Security le voit comme `AccountUser`, identifié par l'identifiant du compte — jamais par son adresse, qui peut
 changer et ne doit pas voyager dans des liens. `AccountUserProvider` le charge par cet identifiant ou par l'adresse
@@ -125,8 +126,53 @@ vérification, sous une clé dérivée de `secret` pour cet usage seulement. L'o
 confirmer ; l'adresse est vérifiée par le formulaire que cette page envoie, avec son jeton CSRF. Les analyseurs des
 services de courriel qui ouvrent les liens d'un message ne vérifient donc rien. Le lien cesse de fonctionner une fois
 servi, une fois l'adresse changée, ou après `links.verify_lifetime` secondes, sans rien stocker — ou, dans le [mode
-conservé](#liens-conservés), une fois son jeton servi ou révoqué. Une adresse changée n'est pas vérifiée tant que son
-propre lien n'a pas servi.
+conservé](#liens-conservés), une fois son jeton servi ou révoqué.
+
+## Un changement d'adresse
+
+Une nouvelle adresse de connexion attend. `Accounts::changeEmail()` refuse une adresse mal formée (`email.invalid`) ou
+celle d'un autre compte, sous toute graphie de la même forme canonique (`email.taken`), garde la nouvelle dans la
+colonne `pending_email`, journalise `identity.account.email_change_requested` et renvoie vrai ; la page du compte envoie
+alors un lien à la nouvelle adresse, `AccountMailer::sendEmailChange()`, sous le même `resend_delay` qu'un courriel de
+vérification. Tant que le lien n'est pas suivi, le compte se connecte avec son ancienne adresse, qui continue de recevoir
+les liens de réinitialisation, et la page montre l'adresse en attente sous celle-ci. Demander l'adresse actuelle abandonne
+le changement ; en demander une autre le remplace, et le lien envoyé avant cesse de fonctionner.
+
+Le lien de `/confirm-email` est signé comme un lien de vérification, sur l'adresse et celle qui attend, et dure
+`links.verify_lifetime` secondes. L'ouvrir affiche une page qui demande de confirmer ; le formulaire qu'elle envoie
+appelle `Accounts::confirmEmailChange()` : sous un verrou de la ligne du compte, l'adresse en attente devient l'adresse
+de connexion, vérifiée, et `identity.account.email_changed` est journalisé. Le lien est consommé dans la même
+transaction. Une adresse qu'un autre compte a prise entre-temps est refusée avec `409` et `email.taken`. L'ancienne
+adresse reçoit ensuite un avis, `AccountMailer::sendEmailChanged()`, et, quand le compte connecté dans ce navigateur est
+celui qui a changé et qu'il a une clé d'accès, la page envoie la nouvelle adresse au gestionnaire de clés d'accès du
+navigateur (voir [Clés d'accès](passkeys.md)). Une faute de frappe ne devient donc jamais l'adresse du compte, n'atteint
+jamais le gestionnaire de clés d'accès et n'enlève jamais les liens de réinitialisation à la personne.
+
+`Account::changeEmail()`, qui change l'adresse tout de suite et la laisse non vérifiée, reste pour une application qui a
+prouvé la nouvelle adresse autrement.
+
+## Effacement et export
+
+`AccountErasure` remet et efface ce que le bundle garde d'un compte, pour une demande d'accès ou d'effacement ; quand
+`phil/privacy-bundle` est installé, `IdentityPrivacy` le confie à ce bundle comme module `identity_provider`, la personne
+concernée étant l'identifiant du compte.
+
+- `export()` remet le compte — adresse, celle en attente, nom, téléphone, rôles, état et leurs dates, s'il a un mot de
+  passe —, ses adresses, ses sessions, ses clés d'accès, ses seconds facteurs, ses identités liées, ses consentements et
+  ses jetons encore actifs, pour chaque magasin d'un module activé. Il ne remet jamais un secret : ni empreinte de mot de
+  passe, ni clé, ni secret TOTP, ni code de récupération, ni jeton.
+- `erase()` ferme les sessions — les clients qui détiennent des jetons émis dans celles-ci sont avertis par la
+  déconnexion par canal arrière —, révoque les familles des autres jetons, supprime les codes et les jetons, les
+  consentements, les clés d'accès, les seconds facteurs, les identités liées, les adresses, les liens encore en
+  circulation et les sessions, puis efface le compte : fermé, son adresse remplacée par `<identifiant>@erased.invalid`,
+  que personne ne lit, n'utilise pour se connecter ni n'inscrit, et son nom, son mot de passe, son téléphone, ses rôles
+  et l'adresse en attente retirés. La ligne et l'identifiant restent : le journal, les sujets `pairwise` remis aux
+  clients et les autres bundles ne nomment qu'eux. Il journalise `identity.account.erased` une fois ; relancé, il ne
+  trouve plus rien.
+
+Le rapport de `phil/privacy-bundle` indique `pseudonymised` pour `phil_identity_account`, puisque l'identifiant reste et
+que d'autres données peuvent y renvoyer, et `deleted` pour chaque autre table d'un magasin activé. La piste d'audit de
+`phil/audit-bundle`, quand elle enregistre les événements, revient à ce bundle-là à effacer.
 
 ## Liens conservés
 
@@ -306,6 +352,6 @@ courriels.
 
 ## La page du compte
 
-`/account` montre le nom, l'adresse et si elle est vérifiée, les formulaires qui les changent ainsi que le mot de
-passe, et des liens vers les pages des modules activés. Changer l'adresse ou le mot de passe exige une preuve récente de
+`/account` montre le nom, l'adresse et si elle est vérifiée, l'adresse qui attend son lien s'il y en a une, les
+formulaires qui les changent ainsi que le mot de passe, et des liens vers les pages des modules activés. Changer l'adresse ou le mot de passe exige une preuve récente de
 la méthode la plus forte du compte : voir [Réauthentification](step-up.md).

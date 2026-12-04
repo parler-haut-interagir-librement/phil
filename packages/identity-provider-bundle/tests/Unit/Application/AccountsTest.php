@@ -156,13 +156,46 @@ final class AccountsTest extends TestCase
         self::assertTrue($services->accounts->get($account->id())?->isEmailVerified());
         self::assertCount(1, array_keys($services->audit->actions(), IdentityEventType::EmailVerified->value, true));
 
-        $accounts->changeEmail($account, 'ADA@example.com');
+        self::assertFalse($accounts->changeEmail($account, 'ADA@example.com'));
         self::assertTrue($account->isEmailVerified());
-        $accounts->changeEmail($account, 'ada2@example.com');
-        self::assertFalse($account->isEmailVerified());
+        self::assertNull($accounts->confirmEmailChange($account));
+        self::assertTrue($accounts->changeEmail($account, 'ada2@example.com'));
+        // The address waits: the account signs in, verified, at the former one until the link is followed.
+        self::assertTrue($account->isEmailVerified());
+        self::assertSame(['ada@example.com', 'ada2@example.com'], [$account->email(), $account->pendingEmail()]);
+        self::assertSame('ada2@example.com', $services->accounts->get($account->id())->pendingEmail());
+        self::assertNull($accounts->findByEmail('ada2@example.com'));
+        self::assertSame([IdentityEventType::EmailChangeRequested->value, $account->id(), []], $services->audit->last());
+        self::assertNotContains(IdentityEventType::EmailChanged->value, $services->audit->actions());
+
+        // Asking for the current address again drops the change; asking again for the new one brings it back.
+        self::assertFalse($accounts->changeEmail($account, 'ada@example.com'));
+        self::assertNull($account->pendingEmail());
+        self::assertNull($services->accounts->get($account->id())->pendingEmail());
+        self::assertTrue($accounts->changeEmail($account, 'ada2@example.com'));
+
+        $services->clock->modify('+1 minute');
+        self::assertSame('ada@example.com', $accounts->confirmEmailChange($account));
+        self::assertSame(['ada2@example.com', 'ada2@example.com', null], [$account->email(), $account->emailCanonical(), $account->pendingEmail()]);
+        self::assertEquals($services->clock->now(), $account->emailVerifiedAt());
         self::assertEquals($account, $accounts->findByEmail('ada2@example.com'));
         self::assertEquals($account, $accounts->get($account->id()));
-        self::assertContains(IdentityEventType::EmailChanged->value, $services->audit->actions());
+        self::assertSame([IdentityEventType::EmailChanged->value, $account->id(), []], $services->audit->last());
+        self::assertNull($accounts->confirmEmailChange($account));
+
+        // An address another account took meanwhile is refused, and the change still waits.
+        self::assertTrue($accounts->changeEmail($account, 'carol@example.com'));
+        $services->account('carol@example.com');
+
+        try {
+            $accounts->confirmEmailChange($account);
+            self::fail('Confirmed.');
+        } catch (Refused $refused) {
+            self::assertSame(['email.taken'], $refused->reasons);
+        }
+
+        self::assertSame(['ada2@example.com', 'carol@example.com'], [$services->accounts->get($account->id())?->email(), $account->pendingEmail()]);
+        self::assertFalse($accounts->changeEmail($account, 'ada2@example.com'));
 
         foreach (['bob@example.com' => 'email.taken', 'nope' => 'email.invalid'] as $email => $reason) {
             try {

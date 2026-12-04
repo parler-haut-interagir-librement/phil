@@ -18,7 +18,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 /**
  * The messages to an account through the transports of the Mailer component, each a `TemplatedEmail` of the bundle's
  * templates `@PhilIdentityProvider/email/<message>.html.twig` and `<message>.txt.twig` — the text part writes the link
- * in full —, its subject from the translation domain `phil_identity_provider`.
+ * in full —, its subject from the translation domain `phil_identity_provider`. Each goes to the sign-in address, but
+ * the link that confirms a change, which goes to the address that waits, and the notice of the change, which goes to
+ * the former address.
  *
  * Each message is rendered and handed to the transport in the request that asks for it. It never goes through
  * `MailerInterface`, which puts a `SendEmailMessage` on the bus when Messenger routes it, `async` in the recipe of
@@ -46,6 +48,22 @@ final readonly class MailerAccountMailer implements AccountMailer
     }
 
     #[Override]
+    public function sendEmailChange(Account $account, string $url): void
+    {
+        $pending = $account->pendingEmail();
+
+        if (null !== $pending) {
+            $this->send($account, 'confirm_email', ['url' => $url, 'address' => $pending], $pending);
+        }
+    }
+
+    #[Override]
+    public function sendEmailChanged(Account $account, string $previous): void
+    {
+        $this->send($account, 'email_changed', ['address' => $account->email()], $previous);
+    }
+
+    #[Override]
     public function sendPasswordReset(Account $account, string $url): void
     {
         $this->send($account, 'reset_password', ['url' => $url]);
@@ -66,11 +84,11 @@ final readonly class MailerAccountMailer implements AccountMailer
     /**
      * @param array<string, mixed> $context
      */
-    private function send(Account $account, string $message, array $context): void
+    private function send(Account $account, string $message, array $context, ?string $to = null): void
     {
         $email = new TemplatedEmail()
             ->from($this->from)
-            ->to(new Address($account->email()))
+            ->to(new Address($to ?? $account->email()))
             ->subject($this->translator->trans('email.'.$message.'.subject', ['%site%' => $this->siteName], 'phil_identity_provider'))
             ->htmlTemplate('@PhilIdentityProvider/email/'.$message.'.html.twig')
             ->textTemplate('@PhilIdentityProvider/email/'.$message.'.txt.twig')

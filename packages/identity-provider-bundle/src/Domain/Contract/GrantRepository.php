@@ -75,6 +75,14 @@ interface GrantRepository
     public function useAssertion(UsedAssertion $assertion): bool;
 
     /**
+     * Removes every code and token issued to the account, as its erasure asks once their families are revoked; the
+     * marks of revoked families, which name no account, stay until they expire.
+     *
+     * @return int the rows removed
+     */
+    public function forget(string $accountId): int;
+
+    /**
      * Removes the codes, tokens, assertions and marks of revoked families expired before the date.
      *
      * @return int the rows removed

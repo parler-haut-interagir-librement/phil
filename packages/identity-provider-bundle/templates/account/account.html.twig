@@ -1,7 +1,8 @@
 {#
  # The account page: the name and the address, the password, and links to the pages of the modules turned on. The
- # address and the password change only after a recent proof of the account's strongest method. After a change, the
- # signals tell the browser's passkey provider the account's current names.
+ # address and the password change only after a recent proof of the account's strongest method; a new address waits,
+ # shown under the current one, until the link sent to it is followed. After a change, the signals tell the browser's
+ # passkey provider the account's current names.
  #}
 {% extends layout %}
 {% set d = 'phil_identity_provider' %}
@@ -30,7 +31,10 @@
             {{ account.email }} —
             {{ (account.emailVerified ? 'account.email_verified' : 'account.email_unverified')|trans({}, d) }}
         </p>
-        {% if not account.emailVerified %}
+        {% if account.pendingEmail is not null %}
+            <p>{{ 'account.email_pending'|trans({'%email%': account.pendingEmail}, d) }}</p>
+        {% endif %}
+        {% if not account.emailVerified or account.pendingEmail is not null %}
             <form method="post" action="{{ path('phil_identity_provider_resend_verification') }}">
                 <input type="hidden" name="_token" value="{{ csrf_token('phil_identity_provider') }}">
                 {{ include('@PhilIdentityProvider/_submit.html.twig', {label: 'action.resend'|trans({}, d), variant: 'secondary'}) }}

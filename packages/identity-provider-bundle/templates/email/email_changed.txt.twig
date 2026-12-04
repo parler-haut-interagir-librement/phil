@@ -1,0 +1,7 @@
+{# The text part of the message email_changed: the greeting, what changed, what to do if it was not the owner. #}
+{% set d = 'phil_identity_provider' %}
+{{ name is not null ? 'email.greeting_name'|trans({'%name%': name}, d) : 'email.greeting'|trans({}, d) }}
+
+{{ 'email.email_changed.body'|trans({'%site%': site, '%email%': address}, d) }}
+
+{{ 'email.email_changed.action'|trans({}, d) }}

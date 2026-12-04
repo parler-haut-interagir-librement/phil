@@ -22,7 +22,9 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * The pages of accounts: registration, the link that verifies an address, the forgotten password and its reset, and
  * the account page with the name, the address and the password. Changing the address or the password needs a recent
- * proof of the account's strongest method.
+ * proof of the account's strongest method. A new address waits until the link sent to it is followed: only then does
+ * it become the sign-in address, a notice goes to the former one, and the page shown carries the signals of the
+ * passkeys when the account signed in on the browser is the one that changed.
  *
  * With `RegistrationRateLimiter`, registration is counted per client and per address typed, a refusal answering
  * `429` with the form, and a verification email goes to an address once in each delay: one asked for again too soon is
@@ -112,10 +114,57 @@ final readonly class AccountController
         return $this->pages->render('account/verified');
     }
 
+    /**
+     * The link that confirms a change of address shows a page that asks to confirm; the address that waits becomes the
+     * sign-in address by the form it posts, and the former address receives a notice. Opening the link changes nothing.
+     */
+    public function confirmEmail(Request $request): Response
+    {
+        $parameters = $request->isMethod('POST') ? $request->request : $request->query;
+        $id = $parameters->getString('account');
+        $expires = $parameters->getInt('expires');
+        $signature = $parameters->getString('signature');
+        $account = $this->links->account(SignedLinks::CHANGE, $id, $expires, $signature);
+        $pending = $account?->pendingEmail();
+
+        if (!$account instanceof Account || null === $pending) {
+            return $this->pages->render('account/link_invalid', [], Response::HTTP_GONE);
+        }
+
+        if (!$request->isMethod('POST')) {
+            return $this->pages->render('account/confirm_email', ['email' => $pending, 'link' => ['account' => $id, 'expires' => $expires, 'signature' => $signature]]);
+        }
+
+        $this->pages->checkCsrf($request);
+        $previous = null;
+
+        try {
+            // The link is used up and the address changed in one transaction: a failed write leaves the link working.
+            $consumed = $this->links->consume($signature, function () use ($account, &$previous): void {
+                $previous = $this->accounts->confirmEmailChange($account);
+            });
+        } catch (Refused $refused) {
+            return $this->pages->render('account/link_invalid', ['errors' => $refused->reasons], Response::HTTP_CONFLICT);
+        }
+
+        if (!$consumed || null === $previous) {
+            return $this->pages->render('account/link_invalid', [], Response::HTTP_GONE);
+        }
+
+        $this->links->sendEmailChanged($account, $previous);
+        $signals = $this->pages->account()?->id() === $account->id() ? $this->passkeys?->signals($account) : null;
+
+        return $this->pages->render('account/email_changed', [
+            'passkey_signals' => $signals instanceof PasskeySignals && [] !== $signals->credentialIds ? $signals : null,
+        ]);
+    }
+
     public function resendVerification(Request $request): RedirectResponse
     {
         $this->pages->checkCsrf($request);
-        $this->sendVerification($this->pages->requireAccount());
+        $account = $this->pages->requireAccount();
+        $this->sendVerification($account);
+        $this->sendEmailChange($account);
 
         return $this->pages->redirect(self::ACCOUNT, ['sent' => 1]);
     }
@@ -201,8 +250,9 @@ final readonly class AccountController
         $this->pages->checkCsrf($request);
 
         try {
-            $this->accounts->changeEmail($account, $request->request->getString('email'));
-            $this->sendVerification($account);
+            if ($this->accounts->changeEmail($account, $request->request->getString('email'))) {
+                $this->sendEmailChange($account);
+            }
         } catch (Refused $refused) {
             return $this->pages->render('account/account', ['modules' => $this->modules->enabled(), 'sent' => false, 'saved' => false, 'errors' => $refused->reasons], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
@@ -235,6 +285,19 @@ final readonly class AccountController
 
         if (!$this->limiter instanceof RegistrationRateLimiter || $this->limiter->allowsVerificationEmail($account->email())) {
             $this->links->sendVerification($account);
+        }
+    }
+
+    /**
+     * The link that confirms the change of address that waits, unless one went to that address less than
+     * `resend_delay` ago.
+     */
+    private function sendEmailChange(Account $account): void
+    {
+        $pending = $account->pendingEmail();
+
+        if (null !== $pending && (!$this->limiter instanceof RegistrationRateLimiter || $this->limiter->allowsVerificationEmail($pending))) {
+            $this->links->sendEmailChange($account);
         }
     }
 }

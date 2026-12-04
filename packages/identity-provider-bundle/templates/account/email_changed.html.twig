@@ -1,0 +1,14 @@
+{#
+ # The page shown once a change of address is confirmed. When the account signed in on this browser is the one that
+ # changed and it has a passkey, the signals tell the browser's passkey provider the new address.
+ #}
+{% extends layout %}
+{% set d = 'phil_identity_provider' %}
+
+{% block title %}{{ 'title.email_changed'|trans({}, d) }}{% endblock %}
+
+{% block content %}
+    <h1>{{ 'title.email_changed'|trans({}, d) }}</h1>
+    {% if passkey_signals|default(null) is not null %}{{ include('@PhilIdentityProvider/passkey/_signals.html.twig', {signals: passkey_signals}) }}{% endif %}
+    <p>{{ 'confirm_email.done'|trans({}, d) }}</p>
+{% endblock %}

@@ -75,6 +75,7 @@ final class MappingTest extends TestCase
                 'lockedUntil' => ['locked_until', 'datetime_utc_immutable', null, true, [], false],
                 'state' => ['state', 'string', 16, false, ['default' => 'active'], false],
                 'stateChangedAt' => ['state_changed_at', 'datetime_utc_immutable', null, true, [], false],
+                'pendingEmail' => ['pending_email', 'string', 180, true, [], false],
             ],
             'indexes' => [],
             'unique' => ['phil_identity_account_email' => ['email'], 'phil_identity_account_canonical' => ['email_canonical']],

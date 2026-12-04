@@ -15,9 +15,9 @@ use SensitiveParameter;
  * An account, as a row of `phil_identity_account`: its identifier, its sign-in address, the canonical form of that
  * address — unique, so that two spellings of one mailbox are one account — and when it was verified, the name it shows,
  * the Argon2id hash of its password — none for an account that signs in with passkeys only —, a phone number and when
- * it was verified, its roles, the failed sign-ins in a row and the lock they lead to, and its state and when it last
- * changed. Nothing else: a profile belongs to the application, and the addresses of other purposes are
- * `AccountAddress` rows.
+ * it was verified, its roles, the failed sign-ins in a row and the lock they lead to, its state and when it last
+ * changed, and the address it asked to sign in with instead, which waits until the link sent to it is followed.
+ * Nothing else: a profile belongs to the application, and the addresses of other purposes are `AccountAddress` rows.
  */
 #[ORM\Entity]
 #[ORM\Table(name: self::TABLE)]
@@ -38,6 +38,12 @@ final class Account
     public const int NAME_MAX_LENGTH = 100;
 
     public const int PHONE_MAX_LENGTH = 16;
+
+    /**
+     * The domain of the address an erased account keeps: `.invalid` is reserved (RFC 6761), so that no message reaches
+     * it and nobody can register it.
+     */
+    public const string ERASED_DOMAIN = 'erased.invalid';
 
     /** E.164: a plus sign and up to fifteen digits, the first not zero. */
     public const string PHONE_PATTERN = '/^\+[1-9]\d{6,14}$/D';
@@ -78,6 +84,8 @@ final class Account
         private AccountState $state = AccountState::Active,
         #[ORM\Column(name: 'state_changed_at', type: 'datetime_utc_immutable', nullable: true)]
         private ?DateTimeImmutable $stateChangedAt = null,
+        #[ORM\Column(name: 'pending_email', length: self::EMAIL_MAX_LENGTH, nullable: true)]
+        private ?string $pendingEmail = null,
     ) {
     }
 
@@ -164,7 +172,87 @@ final class Account
     }
 
     /**
-     * A new address, unverified until its own link is followed.
+     * The address the account asked to sign in with instead, until the link sent to it is followed; null when no change
+     * waits.
+     */
+    public function pendingEmail(): ?string
+    {
+        return $this->pendingEmail;
+    }
+
+    /**
+     * Asks to sign in with another address: the sign-in address stays until `confirmEmailChange()`. Asking for the
+     * current address drops the change that waited.
+     */
+    public function requestEmailChange(string $email): void
+    {
+        $email = self::normalizeEmail($email);
+        $this->pendingEmail = $email === $this->email ? null : $email;
+    }
+
+    public function cancelEmailChange(): void
+    {
+        $this->pendingEmail = null;
+    }
+
+    /**
+     * The address that waited becomes the sign-in address, verified now, since its link was followed.
+     *
+     * @param ?string $canonical the canonical form of the new address; the address when null
+     *
+     * @return string the former address
+     *
+     * @throws InvalidValue when no change waits
+     */
+    public function confirmEmailChange(DateTimeImmutable $now, ?string $canonical = null): string
+    {
+        if (null === $this->pendingEmail) {
+            throw InvalidValue::because('No change of address waits.');
+        }
+
+        $previous = $this->email;
+        $this->email = $this->pendingEmail;
+        $this->emailCanonical = $canonical ?? $this->pendingEmail;
+        $this->emailVerifiedAt = $now;
+        $this->pendingEmail = null;
+
+        return $previous;
+    }
+
+    /**
+     * Erases what the account says of its owner: closed, its address replaced by a unique one under `ERASED_DOMAIN`
+     * that nobody reads, signs in with or registers, and its name, password, phone, roles, lock and waiting address
+     * removed. The row and the identifier stay, since the journal and the other bundles name only them.
+     */
+    public function erase(DateTimeImmutable $now): void
+    {
+        $this->email = $this->id.'@'.self::ERASED_DOMAIN;
+        $this->emailCanonical = $this->id.'@'.self::ERASED_DOMAIN;
+        $this->emailVerifiedAt = null;
+        $this->pendingEmail = null;
+        $this->displayName = null;
+        $this->passwordHash = null;
+        $this->passwordChangedAt = null;
+        $this->phone = null;
+        $this->phoneVerifiedAt = null;
+        $this->roles = [];
+        $this->failedSignIns = 0;
+        $this->lockedUntil = null;
+        $this->changeState(AccountState::Closed, $now);
+    }
+
+    /**
+     * Whether the account was erased: its address is under `ERASED_DOMAIN`.
+     */
+    public function isErased(): bool
+    {
+        return $this->email === $this->id.'@'.self::ERASED_DOMAIN;
+    }
+
+    /**
+     * A new address, unverified until its own link is followed. The pages ask for `requestEmailChange()` instead, so
+     * that the sign-in address changes only once the new one is proven; this one is for an application that proved it
+     * otherwise.
      *
      * @param ?string $canonical the canonical form of the address; the address normalized when null
      */

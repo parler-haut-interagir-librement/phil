@@ -109,6 +109,70 @@ final class ModelsTest extends TestCase
         self::assertSame('a', Account::register('a', 'ada@example.com', $now)->id());
     }
 
+    public function testANewAddressWaitsUntilItIsConfirmed(): void
+    {
+        $now = new DateTimeImmutable('2026-11-14 10:00:00');
+        $account = Account::register(self::ID, 'ada@example.com', $now);
+        self::assertNull($account->pendingEmail());
+
+        $account->requestEmailChange(' ADA+New@Example.com ');
+        self::assertSame(['ada@example.com', 'ada+new@example.com', false], [$account->email(), $account->pendingEmail(), $account->isEmailVerified()]);
+        $account->requestEmailChange('ADA@example.com');
+        self::assertNull($account->pendingEmail(), 'asking for the current address drops the change');
+        $account->requestEmailChange('ada+new@example.com');
+        $account->cancelEmailChange();
+        self::assertNull($account->pendingEmail());
+
+        try {
+            $account->requestEmailChange('nope');
+            self::fail('Accepted.');
+        } catch (InvalidValue) {
+            self::assertNull($account->pendingEmail());
+        }
+
+        try {
+            $account->confirmEmailChange($now);
+            self::fail('Confirmed.');
+        } catch (InvalidValue $invalidValue) {
+            self::assertSame('No change of address waits.', $invalidValue->getMessage());
+        }
+
+        $account->requestEmailChange('ada+new@example.com');
+        self::assertSame('ada@example.com', $account->confirmEmailChange($now->modify('+1 hour'), 'ada@example.com'));
+        self::assertSame(['ada+new@example.com', 'ada@example.com', null], [$account->email(), $account->emailCanonical(), $account->pendingEmail()]);
+        self::assertEquals($now->modify('+1 hour'), $account->emailVerifiedAt());
+        $account->requestEmailChange('bob@example.com');
+        self::assertSame('ada+new@example.com', $account->confirmEmailChange($now));
+        self::assertSame('bob@example.com', $account->emailCanonical());
+    }
+
+    public function testAnErasedAccountKeepsOnlyItsIdentifier(): void
+    {
+        $now = new DateTimeImmutable('2026-11-14 10:00:00');
+        $account = Account::register(self::ID, 'ada@example.com', $now, 'Ada');
+        $account->changePassword('$argon2id$hash', $now);
+        $account->verifyEmail($now);
+        $account->verifyPhone('+15145550123', $now);
+        $account->grantRoles(['ROLE_ADMIN']);
+        $account->recordFailedSignIn($now, new LockoutPolicy(1));
+        $account->requestEmailChange('ada@lovelace.example');
+        self::assertFalse($account->isErased());
+
+        $account->erase($now->modify('+1 day'));
+        self::assertTrue($account->isErased());
+        self::assertSame(self::ID, $account->id());
+        self::assertSame([self::ID.'@erased.invalid', self::ID.'@erased.invalid'], [$account->email(), $account->emailCanonical()]);
+        self::assertSame([null, null, null, null, null, null, null], [$account->emailVerifiedAt(), $account->pendingEmail(), $account->displayName(), $account->passwordHash(), $account->passwordChangedAt(), $account->phone(), $account->phoneVerifiedAt()]);
+        self::assertSame(['ROLE_USER'], $account->roles());
+        self::assertSame([0, null], [$account->failedSignIns(), $account->lockedUntil()]);
+        self::assertSame(AccountState::Closed, $account->state());
+        self::assertEquals($now->modify('+1 day'), $account->stateChangedAt());
+        self::assertSame($now, $account->createdAt());
+
+        $account->erase($now->modify('+2 days'));
+        self::assertEquals($now->modify('+1 day'), $account->stateChangedAt(), 'erased again, nothing changes');
+    }
+
     public function testThePasswordAndTheLock(): void
     {
         $now = new DateTimeImmutable('2026-11-14 10:00:00');

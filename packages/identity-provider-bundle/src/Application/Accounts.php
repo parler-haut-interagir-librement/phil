@@ -28,6 +28,9 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
  * owner of the address, so that the form does not tell who has an account. The identifier of a new account comes from
  * the `AccountIdGenerator`.
  *
+ * A change of the sign-in address waits until the link sent to the new one is followed: the account signs in, and
+ * receives its links, at the former address until then, so that a typo never becomes the address of the account.
+ *
  * Only an active account signs in: a change of state away from `active` closes its sessions.
  *
  * A new password closes the account's other sessions and the tokens issued in them; a reset closes them all. A reset
@@ -115,9 +118,14 @@ final readonly class Accounts
     }
 
     /**
+     * Asks to sign in with another address: it waits, and the account keeps its address until `confirmEmailChange()`.
+     * Asking for the current address drops the change that waited.
+     *
+     * @return bool whether a change now waits for its link
+     *
      * @throws Refused when the address is out of shape or another account has it
      */
-    public function changeEmail(Account $account, string $email): void
+    public function changeEmail(Account $account, string $email): bool
     {
         try {
             $normalized = Account::normalizeEmail($email);
@@ -126,19 +134,64 @@ final readonly class Accounts
         }
 
         if ($normalized === $account->email()) {
-            return;
+            if (null !== $account->pendingEmail()) {
+                $account->cancelEmailChange();
+                $this->accounts->save($account);
+            }
+
+            return false;
         }
 
-        $canonical = $this->canonicalizer->canonical($normalized);
-        $holder = $this->accounts->findByEmail($normalized) ?? $this->accounts->findByCanonicalEmail($canonical);
-
-        if ($holder instanceof Account && $holder->id() !== $account->id()) {
-            throw Refused::because('email.taken');
-        }
-
-        $account->changeEmail($normalized, $canonical);
+        $this->assertFree($account, $normalized);
+        $account->requestEmailChange($normalized);
         $this->accounts->save($account);
+        $this->journal->record(IdentityEventType::EmailChangeRequested, $account->id());
+
+        return true;
+    }
+
+    /**
+     * Makes the address that waited the sign-in address, verified, once: only while the stored account still waits for
+     * the address the link was signed over — the one of the account given.
+     *
+     * @return ?string the former address, null when another use of the link, or another change, came first
+     *
+     * @throws Refused when another account took the address meanwhile
+     */
+    public function confirmEmailChange(Account $account): ?string
+    {
+        $pending = $account->pendingEmail();
+
+        if (null === $pending) {
+            return null;
+        }
+
+        $this->assertFree($account, $pending);
+        $canonical = $this->canonicalizer->canonical($pending);
+        $now = $this->clock->now();
+        $previous = null;
+        $this->accounts->apply($account, static function (Account $stored) use ($pending, $canonical, $now, &$previous): bool {
+            if ($stored->pendingEmail() !== $pending) {
+                return false;
+            }
+
+            $previous = $stored->confirmEmailChange($now, $canonical);
+
+            return true;
+        });
+
+        if (null === $previous) {
+            return null;
+        }
+
+        // The store may hand back the object given, changed already.
+        if (null !== $account->pendingEmail()) {
+            $account->confirmEmailChange($now, $canonical);
+        }
+
         $this->journal->record(IdentityEventType::EmailChanged, $account->id());
+
+        return $previous;
     }
 
     /**
@@ -297,5 +350,17 @@ final readonly class Accounts
     public function save(Account $account): void
     {
         $this->accounts->save($account);
+    }
+
+    /**
+     * @throws Refused when another account has the address, or another spelling of it
+     */
+    private function assertFree(Account $account, string $normalized): void
+    {
+        $holder = $this->accounts->findByEmail($normalized) ?? $this->accounts->findByCanonicalEmail($this->canonicalizer->canonical($normalized));
+
+        if ($holder instanceof Account && $holder->id() !== $account->id()) {
+            throw Refused::because('email.taken');
+        }
     }
 }

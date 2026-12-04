@@ -6,7 +6,38 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.4.5-alpha.
+The next version is 0.5.0-alpha: a change of address waits for its link, and an account's data goes to
+phil/privacy-bundle. See [Upgrading from 0.4](doc/installation.md#upgrading-from-04).
+
+### Added
+
+- `AccountErasure` gives out and erases what the bundle holds of an account. `export()` gives the account, its
+  addresses, sessions, passkeys, second factors, linked identities, consents and active tokens, never a secret;
+  `erase()` closes the sessions with the back-channel logout, revokes the families of the other tokens, deletes the
+  codes, tokens, consents, passkeys, second factors, linked identities, addresses, stored links and sessions, then
+  erases the account with `Account::erase()`: closed, its address replaced by `<identifier>@erased.invalid`, its name,
+  password, phone, roles and waiting address removed, its row and identifier kept. It journals
+  `identity.account.erased` once and finishes, run again, an erasure cut short.
+- With `phil/privacy-bundle` installed (suggested, required in development), `IdentityPrivacy` hands that export and
+  erasure to it as the module `identity_provider`, the data subject being the account's identifier; its report says
+  `pseudonymised` for `phil_identity_account` and `deleted` for the other tables of the stores turned on.
+- `AccountSessionRepository::forAccount()` and `forget()`, `GrantRepository::forget()`, `Account::isErased()` and
+  `Account::ERASED_DOMAIN`.
+
+### Changed
+
+- A change of the sign-in address waits until the link sent to the new address is followed. `Accounts::changeEmail()`
+  keeps the new address in `Account::pendingEmail()`, a new nullable column `pending_email`, journals
+  `identity.account.email_change_requested` and returns whether a change waits; asking for the current address drops
+  it. The account page sends the link of the new route `/confirm-email` (`AccountLinks::sendEmailChange()`,
+  `SignedLinks::CHANGE`, signed over the address and the one that waits) and shows the address that waits; following it
+  and confirming runs `Accounts::confirmEmailChange()`, which makes the change under a lock of the account's row,
+  verified, journals `identity.account.email_changed`, and refuses with `409` an address another account took meanwhile.
+  The former address then receives a notice (`AccountLinks::sendEmailChanged()`), and the page sends the new address to
+  the passkey provider when the account signed in there is the one that changed. Until then, the account signs in and
+  receives its reset links at the former address, and the passkey provider is sent that one.
+- `AccountMailer` gains `sendEmailChange()` and `sendEmailChanged()`, with the templates `email/confirm_email` and
+  `email/email_changed`; an implementation of its own adds them.
 
 ### Security
 

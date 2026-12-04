@@ -12,7 +12,8 @@ use Phil\IdentityProviderBundle\Domain\Contract\AccountSessionRepository;
 use Phil\IdentityProviderBundle\Domain\Model\Session\AccountSession;
 
 /**
- * The signed-in sessions in `phil_identity_session`; each save is flushed, the purge is one statement.
+ * The signed-in sessions in `phil_identity_session`; each save is flushed, the purge and the removal of an account's
+ * sessions are one statement each.
  */
 final readonly class DoctrineAccountSessionRepository implements AccountSessionRepository
 {
@@ -46,6 +47,24 @@ final readonly class DoctrineAccountSessionRepository implements AccountSessionR
     }
 
     #[Override]
+    public function forAccount(string $accountId): array
+    {
+        return $this->entityManager->getRepository(AccountSession::class)->findBy(['accountId' => $accountId], ['createdAt' => 'ASC', 'id' => 'ASC']);
+    }
+
+    #[Override]
+    public function forget(string $accountId): int
+    {
+        $removed = $this->entityManager->createQuery(\sprintf('DELETE FROM %s s WHERE s.accountId = :account', AccountSession::class))
+            ->setParameter('account', $accountId)
+            ->execute();
+
+        \assert(\is_int($removed));
+
+        return $removed;
+    }
+
+    #[Override]
     public function save(AccountSession ...$sessions): void
     {
         foreach ($sessions as $session) {
@@ -62,6 +81,8 @@ final readonly class DoctrineAccountSessionRepository implements AccountSessionR
             ->setParameter('before', $before, Types::DATETIME_UTC_IMMUTABLE)
             ->execute();
 
-        return \is_int($removed) ? $removed : 0;
+        \assert(\is_int($removed));
+
+        return $removed;
     }
 }

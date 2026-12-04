@@ -29,7 +29,19 @@ interface AccountSessionRepository
      */
     public function knowsDevice(string $accountId, string $device): bool;
 
+    /**
+     * @return list<AccountSession> every session of the account, closed or not, the first opened first
+     */
+    public function forAccount(string $accountId): array;
+
     public function save(AccountSession ...$sessions): void;
+
+    /**
+     * Removes every session of the account, as its erasure asks once they are closed.
+     *
+     * @return int the sessions removed
+     */
+    public function forget(string $accountId): int;
 
     /**
      * Removes the sessions closed or last seen before the date.
