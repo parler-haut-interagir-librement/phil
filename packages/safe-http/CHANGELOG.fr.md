@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7b90b3dee13b2f39ce8c19fd9a31d053a3183fe6fc5150e3a95b10f90264dc41 -->
+<!-- phil-dev source-sha256=522468951fd89492a6d459bfaead609f28f35418a1ae1e3a85e397aa47a0095b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,12 +9,43 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.3-alpha.
+La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- `RequestBody::read($request, $maxBytes)` : le corps d'une requête qu'un autre site envoie — un webhook, une
+  notification, un jeton poussé —, lu jusqu'à un plafond avant que rien ne le vérifie. Un `Content-Length` fait de
+  chiffres qui annonce plus que le plafond est refusé avant qu'un octet soit lu, comparé comme du texte pour qu'aucune
+  longueur ne soit trop longue ; le flux est ensuite lu jusqu'à un octet au-delà du plafond et pas plus loin, quoi qu'ait
+  dit l'en-tête, absent, faux ou remplacé par un transfert découpé. Le plafond va de 1 octet à `Limits::MAX_BYTES`.
+- `RequestBodyTooLarge`, avec le plafond que le corps a dépassé dans `$maxBytes` ; son message ne contient jamais un
+  octet du corps.
+- La cible de fuzzing `safe-http-request-body` : un plafond, un `Content-Length` et un corps quelconques donnent le corps
+  lui-même ou `RequestBodyTooLarge`, jamais une autre exception.
+- La lecture bornée du corps d'une requête, dans `doc/request-body.md`.
+
+## 0.2.5-alpha - 2026-12-01
 
 ### Sécurité
 
 - Exige `phil/url` 0.1.2-alpha, qui lit un chemin comme l'ouvre un navigateur, pour que `..` et ses encodages ne passent
   plus un préfixe permis ; les versions antérieures ne sont plus acceptées.
+
+## 0.2.4-alpha - 2026-11-29
+
+### Sécurité
+
+- Les messages de `FetchFailed`, `RefusedAddress`, `RefusedRedirect` et `TooManyRedirects` montrent une adresse sans ses
+  informations d'utilisateur (`…@`), sa requête ni son fragment (`?…`), là où un flux de calendrier, un lien signé ou un
+  webhook garde son secret. Le message d'une erreur du transport est ajouté avec ses adresses montrées de la même façon,
+  et cette erreur n'est plus l'exception précédente de `FetchFailed::transport()` et de
+  `RefusedAddress::privateNetwork()` : le client HTTP y écrit l'adresse entière, qu'un journal ou un message en échec
+  garderait.
+
+## 0.2.3-alpha - 2026-11-27
+
+### Sécurité
+
 - Une redirection d'une adresse HTTPS vers une adresse HTTP est refusée avec `RefusedAddress::downgrade()`, quels que
   soient son statut (`301`, `302`, `303`, `307`, `308`) et son hôte : les en-têtes, le corps qu'une `307` ou une `308`
   envoie de nouveau, et la réponse voyageraient en clair, là où on peut les lire ou les changer. Une redirection de HTTP

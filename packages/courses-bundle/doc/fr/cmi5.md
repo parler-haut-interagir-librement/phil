@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3d0ae1776db3cc9e738eb2e5db765366eb5a605d4b0193fae6c5686f3a8cb4b0 -->
+<!-- phil-dev source-sha256=203e56f25f45307edf857e2b9e60de391ffe1e135cce15ff2c43fb8171ab63e4 -->
 # cmi5
 
 Le bundle importe des cours cmi5, lance leurs unités assignables comme l'exige cmi5, et reçoit leurs énoncés par un point
@@ -97,8 +97,9 @@ Un énoncé est accepté quand il respecte ces règles, et refusé avec `403` et
   score normalisé au moins égal, ou inférieur, à ce score ;
 - un score normalisé est un nombre de -1 à 1.
 
-Une requête contient 50 énoncés et 1 Mio au plus. Son corps — sa taille, son JSON, son nombre d'énoncés, chacun un
-objet — est d'abord vérifié en entier. Ses énoncés sont ensuite vérifiés, conservés et appliqués l'un après l'autre,
+Une requête contient 50 énoncés et 1 Mio au plus. Son corps est lu jusqu'à un octet au-delà de 1 Mio et pas plus loin,
+refusé sans être lu quand son `Content-Length` annonce plus ; il — sa taille, son JSON, son nombre d'énoncés, chacun un
+objet — est ensuite vérifié en entier. Ses énoncés sont ensuite vérifiés, conservés et appliqués l'un après l'autre,
 chacun selon l'état que les précédents ont laissé : un énoncé refusé arrête la requête avec `403`, et les énoncés qui
 le précèdent restent conservés et appliqués.
 

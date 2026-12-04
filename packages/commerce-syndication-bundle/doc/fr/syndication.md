@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d5de62f9d6bd8b658b765bb8bdf8447f12a977a8396dfb7bbe65100b2d1fcff5 -->
+<!-- phil-dev source-sha256=37073f17998f329a68962f20b4270f9a5fefe9d1388e2fcf0043ec6b7b97dfbf -->
 <!-- phil-dev source-sha256=0 -->
 # Syndication
 
@@ -169,8 +169,8 @@ message. Un identifiant de message appartient à l'expéditeur : il est retenu p
 partenaire qui utilise le même identifiant ne soit pas confondu avec lui. Le contrôleur répond `204` pour un message
 appliqué ou déjà reçu, `404` pour un partenaire inconnu, `400` pour tout ce qui est refusé — mal signé, périmé,
 adressé ailleurs, illisible, un montant hors des bornes, un coût jamais publié — et `413` pour un corps de plus de
-1 Mio (`SyndicationWebhookController::MAX_BYTES`), lu jusqu'à un octet au-delà et pas plus loin, avant que la signature
-soit vérifiée sur les octets reçus.
+1 Mio (`SyndicationWebhookController::MAX_BYTES`), lu jusqu'à un octet au-delà et pas plus loin — ou annoncé tel par son
+`Content-Length` et refusé sans être lu —, avant que la signature soit vérifiée sur les octets reçus.
 
 Le `Courier` livre la boîte d'envoi : chaque message dû est signé avec la clé de cette application et publié.
 

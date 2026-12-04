@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=14d8ef6d1788158d34a6619a928cf14c57ba263c53d08663ed6ff01c00658238 -->
+<!-- phil-dev source-sha256=72c44094d1041cb4166a37aa40864d2a42a55e5910203b50db5306951932c3e3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,17 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.2-alpha.
+La prochaine version est la 0.1.4-alpha.
+
+### Sécurité
+
+- `ProgressController`, dont la vérification de l'origine n'est pas une connexion, lit le visionnement avec
+  `RequestBody::read()` de phil/safe-http : un `Content-Length` qui annonce plus que `MAX_BYTES` reçoit un `413` avant
+  qu'un octet soit lu, là où le corps était d'abord lu jusqu'à un octet au-delà du kilooctet ; un corps sans longueur, ou
+  plus long que ce qu'annonce sa longueur, est encore lu jusqu'à un octet au-delà et pas plus loin. Exige
+  `phil/safe-http`.
+
+## 0.1.3-alpha - 2026-12-01
 
 ### Sécurité
 
@@ -17,6 +27,11 @@ La prochaine version est la 0.1.2-alpha.
   versions antérieures ne sont plus acceptées.
 - Exige `phil/url` 0.1.2-alpha, qui lit un chemin comme l'ouvre un navigateur, pour que `..` et ses encodages ne passent
   plus un préfixe permis ; les versions antérieures ne sont plus acceptées.
+
+## 0.1.2-alpha - 2026-11-29
+
+### Sécurité
+
 - `ProgressController`, dont la vérification de l'origine n'est pas une connexion, comparait le corps à son kilooctet
   après l'avoir lu en entier. Il lit le flux jusqu'à un octet au-delà de `MAX_BYTES` et pas plus loin.
 
@@ -32,8 +47,8 @@ La prochaine version est la 0.1.2-alpha.
 - Les tests Node résolvent `@hotwired/stimulus` vers leur substitut par un hook synchrone donné à
   `module.registerHooks()`, sur le fil de chargement, au lieu de `module.register()`, que Node marque obsolète
   (DEP0205).
-- Exige la dernière mineure de chaque dépendance (`symfony/service-contracts` 3.8), and of each development requirement
-  (`twig/twig` 3.31, `symfony/ux-twig-component` 3.8, `twig/extra-bundle` 3.31, `twig/html-extra` 3.31).
+- Exige la dernière mineure de chaque dépendance (`symfony/service-contracts` 3.8), et de chaque prérequis de
+  développement (`twig/twig` 3.31, `symfony/ux-twig-component` 3.8, `twig/extra-bundle` 3.31, `twig/html-extra` 3.31).
 
 ## 0.1.0-alpha - 2026-11-15
 

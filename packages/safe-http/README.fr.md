@@ -1,7 +1,7 @@
-<!-- phil-dev source-sha256=3f5e48d9b4cbb8d20320a5772b4cf485dc56f0149637f2488b3b14e7cacf5f04 -->
+<!-- phil-dev source-sha256=66cc82514d0927777dcaa835dd76aa045de49500c238003e322fc9f4129000aa -->
 # phil/safe-http
 
-**Reading other sites safely: an HTTP client on Symfony HttpClient that refuses private networks, follows redirects it checks itself, and bounds the time, the size and the redirects of what it reads.**
+**Reading other sites safely: an HTTP client on Symfony HttpClient that refuses private networks, follows redirects it checks itself, and bounds the time, the size and the redirects of what it reads; and the bodies other sites post, read to a ceiling before they are verified.**
 
 Un site qui lit des adresses données par ses membres ou par d'autres sites — un aperçu de lien, une vérification de
 lien, un point de terminaison oEmbed, un flux, une mention envoyée par un autre site — ne doit pas les laisser
@@ -20,7 +20,10 @@ d'administration sur la boucle locale. phil/safe-http lit de telles adresses :
   d'arrêt, puis le transfert est annulé ; un morceau est coupé aux octets qui restent avant de rejoindre le corps ;
 - `send()` fait une requête de n'importe quelle méthode, avec des en-têtes et un corps, sous les mêmes gardes : les
   en-têtes qu'on lui donne ne quittent jamais le schéma, l'hôte et le port de la première adresse, et une requête avec
-  un corps, ou d'une méthode autre que `GET`, `HEAD` ou `OPTIONS`, ne suit aucune redirection.
+  un corps, ou d'une méthode autre que `GET`, `HEAD` ou `OPTIONS`, ne suit aucune redirection ;
+- `RequestBody::read()` lit, dans l'autre sens, le corps qu'un autre site envoie — un webhook, une notification —
+  jusqu'à un plafond avant que rien ne le vérifie : un `Content-Length` qui annonce plus est refusé sans être lu, et le
+  flux est lu jusqu'à un octet au-delà du plafond et pas plus loin.
 
 Une lecture donne une `SafeResponse` — l'adresse qui a répondu, les redirections, le statut, les en-têtes et le corps
 dans la mesure où il a été lu — ou une exception : l'adresse ou une redirection est refusée, les redirections sont
@@ -33,6 +36,7 @@ un `404` d'un délai dépassé.
 |---|---|
 | `SafeHttpClient` : `get()`, `head()`, `send()` ; `Limits`, `ReadRule`, `SafeResponse` | Implémentés et testés |
 | `AddressGuard` | Implémenté, testé et soumis au fuzzing |
+| `RequestBody` | Implémenté, testé et soumis au fuzzing |
 
 ## Documentation
 
@@ -41,8 +45,9 @@ un `404` d'un délai dépassé.
 | [Installation](doc/fr/installation.md) | Les prérequis et l'installation. |
 | [Lecture](doc/fr/reading.md) | Le client, ses limites, les règles d'une lecture, l'envoi d'une requête avec des en-têtes et un corps, la réponse et les exceptions. |
 | [La garde](doc/fr/guard.md) | Ce qu'une adresse doit être, les redirections, les réseaux privés, et ce que la garde ne couvre pas. |
+| [Lire le corps d'une requête](doc/fr/request-body.md) | Le corps qu'un autre site envoie, lu jusqu'à un plafond avant d'être vérifié, et ce que le serveur borne. |
 | [Points d'extension](doc/fr/extension-points.md) | Le transport, les adresses fixes, et ce qui reste fermé. |
-| [Tests](doc/fr/testing.md) | Les tests du paquet et sa cible de fuzzing. |
+| [Tests](doc/fr/testing.md) | Les tests du paquet et ses cibles de fuzzing. |
 | [Référence](doc/fr/reference.md) | Chaque type public, avec son rôle. |
 
 ## Démarrage rapide
@@ -50,6 +55,7 @@ un `404` d'un délai dépassé.
 ```php
 use Phil\SafeHttp\Limits;
 use Phil\SafeHttp\ReadRule;
+use Phil\SafeHttp\RequestBody;
 use Phil\SafeHttp\SafeHttpClient;
 use Phil\SafeHttp\Exception\SafeHttpException;
 
@@ -67,6 +73,9 @@ if (null !== $page && 200 === $page->status) {
 
 // A request of another platform's web service, its credentials kept on that host.
 $token = $client->send('POST', 'https://platform.example/oauth/token', ['Authorization' => 'Basic '.$credentials, 'Content-Type' => 'application/x-www-form-urlencoded'], 'grant_type=client_credentials', new ReadRule('application/json'));
+
+// The body a processor posts to a webhook, 1 MiB at most, read before its signature is checked.
+$payload = RequestBody::read($request, 1_048_576); // RequestBodyTooLarge past it: answer 413
 ```
 
 ## Prérequis
