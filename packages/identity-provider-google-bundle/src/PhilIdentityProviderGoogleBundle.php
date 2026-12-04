@@ -58,6 +58,7 @@ final class PhilIdentityProviderGoogleBundle extends AbstractBundle
                         ->integerNode('max_age')->info('The seconds a security event token may be old; its identifier is kept as long.')->min(60)->max(2_592_000)->defaultValue(604_800)->end()
                         ->booleanNode('hold_hijacked')->info('Whether a Google account disabled as hijacked may not sign in until Google enables it again.')->defaultTrue()->end()
                         ->scalarNode('holds_pool')->info('The PSR-6 pool of the held accounts, which must be durable; the cache pool by default.')->defaultNull()->end()
+                        ->scalarNode('lock_factory')->info('The lock factory, on a store shared by the servers, that makes the reservation of a token atomic.')->cannotBeEmpty()->defaultValue('lock.factory')->end()
                     ->end()
                 ->end()
             ->end();

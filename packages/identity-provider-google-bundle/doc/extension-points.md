@@ -34,7 +34,9 @@ services:
     Phil\IdentityProviderGoogleBundle\Application\Contract\SubjectHolds: '@App\Identity\DoctrineSubjectHolds'
 ```
 
-The store must be durable: a store that forgets lets a hijacked Google account sign in again.
+The store must be durable: a store that forgets lets a hijacked Google account sign in again. A hold or a release it
+cannot write throws `Application\Exception\StateNotKept`: the token is then answered `503` and given back, so that
+Google sends it again.
 
 ## The event
 
@@ -48,6 +50,11 @@ and held or released the subject. It carries identifiers only:
 | `accountId` | The identifier of the linked account; null when the subject is linked to none, or the event names no subject |
 | `reason` | The `reason` of the event, such as `hijacking` or `bulk-account`; null without one |
 | `sessionsClosed` | The sessions closed |
+| `tokenId` | The token's stable identifier, a SHA-256 of its issuer and identifier, the same on every delivery |
+
+A delivery that failed halfway — a hold not written, a listener that threw — is given back and acted on again when
+Google retries, so a listener may see an event twice. A listener that must act once tells deliveries apart by
+`tokenId` and `type`.
 
 ```php
 use Phil\IdentityProviderGoogleBundle\Application\Event\SecurityEventReceived;
@@ -73,3 +80,17 @@ final readonly class AskForReview
 - The rule of the trusted address is fixed: an application that trusts more addresses would let a Google account take
   over an account it does not own.
 - No token of Google is kept, and no refresh token is asked for.
+
+## When Google's keys are served stale
+
+`SigningKeysServedStale` is dispatched each time Google's keys could not be read again and the last copy was served
+in their place, at most once a minute per set of keys while Google stays unreachable:
+
+| Property | Holds |
+|---|---|
+| `keys` | `sign-in` for the keys of ID tokens, `risc` for those of security event tokens |
+| `staleSince` | When the freshness Google gave the keys ended |
+| `servedUntil` | The last moment the copy may be served, 24 hours later |
+
+A listener can alert whoever runs the application before the 24 hours run out. A warning is logged at the same time.
+

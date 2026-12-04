@@ -8,6 +8,7 @@ use Phil\IdentityProviderBundle\Application\Sessions;
 use Phil\IdentityProviderBundle\Domain\Contract\AccountRepository;
 use Phil\IdentityProviderBundle\Domain\Contract\LinkedIdentityRepository;
 use Phil\IdentityProviderGoogleBundle\Application\Contract\SubjectHolds;
+use Phil\IdentityProviderGoogleBundle\Application\Event\SigningKeysServedStale;
 use Phil\IdentityProviderGoogleBundle\Application\GoogleClaims;
 use Phil\IdentityProviderGoogleBundle\Application\GoogleSettings;
 use Phil\IdentityProviderGoogleBundle\Application\GoogleSignIn;
@@ -18,6 +19,7 @@ use Phil\IdentityProviderGoogleBundle\Application\SecurityEventTokenReader;
 use Phil\IdentityProviderGoogleBundle\Application\SignInAttempts;
 use Phil\IdentityProviderGoogleBundle\Application\TransmitterSettings;
 use Phil\IdentityProviderGoogleBundle\Infrastructure\Cache\CacheSubjectHolds;
+use Phil\IdentityProviderGoogleBundle\Infrastructure\Cache\StaleSigningKeys;
 use Phil\IdentityProviderGoogleBundle\Infrastructure\Federation\GoogleProvider;
 use Phil\IdentityProviderGoogleBundle\Infrastructure\Http\RiscController;
 use Phil\IdentityProviderGoogleBundle\Infrastructure\Http\SafeHttpTransport;
@@ -36,7 +38,7 @@ use Symfony\Component\Security\Http\Oidc\OidcDiscovery;
 /**
  * The services of the bundle, from its processed configuration.
  *
- * @phpstan-type Risc array{enabled: bool, audiences: list<string>, max_age: int, hold_hijacked: bool, holds_pool: ?string}
+ * @phpstan-type Risc array{enabled: bool, audiences: list<string>, max_age: int, hold_hijacked: bool, holds_pool: ?string, lock_factory: string}
  * @phpstan-type Config array{client_id: string, client_secret: string, hosted_domains: list<string>, profile: bool, prompt: string, clock_skew: int, attempt_lifetime: int, cache_pool: string, http_client: ?string, clock: string, risc: Risc}
  */
 final readonly class GoogleServices
@@ -81,7 +83,7 @@ final readonly class GoogleServices
             ->setArguments([$transport, $pool, GoogleSettings::DISCOVERY_URL, GoogleSettings::ISSUER, 86_400, self::ALIAS.'.discovery', ['authorization_endpoint', 'token_endpoint', 'jwks_uri']])
             ->addTag('kernel.reset', ['method' => 'reset']);
         $container->register(self::SIGNATURES, OidcSignatureVerifier::class)
-            ->setArguments([new Reference(self::DISCOVERY), $pool, $transport, ['RS256'], 3600, true, $clock]);
+            ->setArguments([new Reference(self::DISCOVERY), self::staleKeys($config, SigningKeysServedStale::SIGN_IN), $transport, ['RS256'], 3600, true, $clock]);
 
         $container->register(GoogleSettings::class, GoogleSettings::class)->setArguments([
             $config['client_id'],
@@ -119,6 +121,23 @@ final readonly class GoogleServices
     }
 
     /**
+     * The cache of a verifier's signing keys: the cache pool, with the last copy of the keys served for a day while
+     * Google cannot be read.
+     *
+     * @param Config $config
+     */
+    private static function staleKeys(array $config, string $keys): Definition
+    {
+        return new Definition(StaleSigningKeys::class, [
+            new Reference($config['cache_pool']),
+            $keys,
+            new Reference($config['clock']),
+            new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+            new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+        ]);
+    }
+
+    /**
      * @param Config $config
      */
     private static function holds(ContainerBuilder $container, array $config): ?Reference
@@ -149,11 +168,11 @@ final readonly class GoogleServices
             ->setArguments([new Reference(self::TRANSPORT), $pool, TransmitterSettings::GOOGLE_CONFIGURATION_URL, TransmitterSettings::GOOGLE_ISSUER, 86_400, self::ALIAS.'.risc_discovery', ['jwks_uri']])
             ->addTag('kernel.reset', ['method' => 'reset']);
         $container->register(self::RISC_SIGNATURES, OidcSignatureVerifier::class)
-            ->setArguments([new Reference(self::RISC_DISCOVERY), $pool, new Reference(self::TRANSPORT), ['RS256'], 3600, true, $clock]);
+            ->setArguments([new Reference(self::RISC_DISCOVERY), self::staleKeys($config, SigningKeysServedStale::RISC), new Reference(self::TRANSPORT), ['RS256'], 3600, true, $clock]);
 
         $container->register(SecurityEventReceiver::class, SecurityEventReceiver::class)->setArguments([
             new Definition(SecurityEventTokenReader::class, [new Reference(self::RISC_SIGNATURES), new Reference(TransmitterSettings::class), $clock]),
-            new Definition(ReplayGuard::class, [$pool, $config['risc']['max_age']]),
+            new Definition(ReplayGuard::class, [$pool, new Reference($config['risc']['lock_factory']), $config['risc']['max_age']]),
             new Definition(LinkedSessions::class, [
                 new Reference(LinkedIdentityRepository::class),
                 new Reference(AccountRepository::class),

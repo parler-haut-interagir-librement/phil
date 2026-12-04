@@ -21,6 +21,7 @@ phil_identity_provider_google:
         max_age: 604800
         hold_hijacked: true
         holds_pool: ~
+        lock_factory: lock.factory
 ```
 
 | Option | Default | What it does |
@@ -41,6 +42,7 @@ phil_identity_provider_google:
 | `risc.max_age` | `604800` | The seconds a security event token may be old, 60 to 30 days; its identifier is kept as long to refuse a replay. |
 | `risc.hold_hijacked` | `true` | Whether a Google account disabled as hijacked may not sign in until Google enables it again. |
 | `risc.holds_pool` | the cache pool | The PSR-6 pool of the held accounts. It must keep what it is given: see [Cross-Account Protection](risc.md#held-accounts). |
+| `risc.lock_factory` | `lock.factory` | The lock factory that makes the reservation of a token atomic. Its store, like the cache pool, must be shared by the application's servers: see [Cross-Account Protection](risc.md#what-the-endpoint-checks). |
 
 ## What is cached
 
@@ -49,5 +51,21 @@ phil_identity_provider_google:
 | Google's discovery document | 24 hours |
 | The configuration document of Cross-Account Protection | 24 hours |
 | Google's keys | As long as Google's `Cache-Control` says, 30 days at most, one hour when it says nothing; fetched again when a token names a key the cache does not hold, at most once a minute |
+| The last copy of Google's keys | 24 hours past the end of their freshness: served while Google cannot be read, see [below](#when-google-cannot-be-read) |
 | The identifier of a security event token received | `risc.max_age` |
 | A held account | Until Google enables it again |
+
+## When Google cannot be read
+
+Google's keys are kept twice: once for as long as Google says they are fresh, and once more as a last copy. When the
+keys must be read again and Google cannot be — an outage, a network cut, an answer that is not a set of keys —, the
+last copy is served in their place, for at most 24 hours after the end of their freshness, never beyond. A copy served
+is cached for a minute at most, so that Google is tried again once a minute, and the refetch for a key the copy does
+not hold waits that minute too. Each time, a warning is logged and `SigningKeysServedStale` dispatched (see
+[extension points](extension-points.md#when-googles-keys-are-served-stale)). This holds for the keys of the sign-in
+and for those of the security events alike, `StaleSigningKeys` wrapping the cache pool of both verifiers.
+
+A key Google rotated in during the outage is not in the copy: the tokens it signs are refused until Google answers
+again, as before. Past the 24 hours, a sign-in fails and the endpoint of security events answers `503`, as when no copy
+was kept.
+

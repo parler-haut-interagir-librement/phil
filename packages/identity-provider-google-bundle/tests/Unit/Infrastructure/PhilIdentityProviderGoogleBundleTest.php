@@ -11,9 +11,11 @@ use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemoryLinkedIdentityRepo
 use Phil\IdentityProviderGoogleBundle\Application\Contract\SubjectHolds;
 use Phil\IdentityProviderGoogleBundle\Application\GoogleSettings;
 use Phil\IdentityProviderGoogleBundle\Application\GoogleSignIn;
+use Phil\IdentityProviderGoogleBundle\Application\ReplayGuard;
 use Phil\IdentityProviderGoogleBundle\Application\SecurityEventReceiver;
 use Phil\IdentityProviderGoogleBundle\Application\TransmitterSettings;
 use Phil\IdentityProviderGoogleBundle\Infrastructure\Cache\CacheSubjectHolds;
+use Phil\IdentityProviderGoogleBundle\Infrastructure\Cache\StaleSigningKeys;
 use Phil\IdentityProviderGoogleBundle\Infrastructure\DependencyInjection\GoogleServices;
 use Phil\IdentityProviderGoogleBundle\Infrastructure\Federation\GoogleProvider;
 use Phil\IdentityProviderGoogleBundle\Infrastructure\Http\RiscController;
@@ -30,6 +32,8 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Reference;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\Store\InMemoryStore;
 use Symfony\Component\Routing\Loader\PhpFileLoader;
 
 #[CoversClass(PhilIdentityProviderGoogleBundle::class)]
@@ -78,12 +82,16 @@ final class PhilIdentityProviderGoogleBundleTest extends TestCase
 
     public function testTheReceiverOfSecurityEvents(): void
     {
-        $container = $this->container(['risc' => ['enabled' => true, 'max_age' => 3600, 'holds_pool' => 'holds_pool']]);
+        $container = $this->container(['risc' => ['enabled' => true, 'max_age' => 3600, 'holds_pool' => 'holds_pool', 'lock_factory' => 'app.locks']]);
 
         self::assertEquals(new Reference(SecurityEventReceiver::class), $container->getDefinition(RiscController::class)->getArgument(0));
         self::assertEquals(new Reference('holds_pool'), $container->getDefinition(CacheSubjectHolds::class)->getArgument(0));
         self::assertSame([['method' => 'reset']], $container->getDefinition(GoogleServices::RISC_DISCOVERY)->getTag('kernel.reset'));
         self::assertEquals(new Reference(SubjectHolds::class), $container->getDefinition(GoogleSignIn::class)->getArgument(8));
+        $replays = $container->getDefinition(SecurityEventReceiver::class)->getArgument(1);
+        self::assertInstanceOf(Definition::class, $replays);
+        self::assertSame(ReplayGuard::class, $replays->getClass());
+        self::assertEquals([new Reference('cache.app'), new Reference('app.locks'), 3600], $replays->getArguments());
 
         $container->compile(true);
         $transmitter = $container->get(TransmitterSettings::class);
@@ -97,6 +105,9 @@ final class PhilIdentityProviderGoogleBundleTest extends TestCase
     public function testTheAudiencesAndTheCachePoolOfTheHolds(): void
     {
         $container = $this->container(['risc' => ['enabled' => true, 'audiences' => ['a', 'b']]]);
+        $replays = $container->getDefinition(SecurityEventReceiver::class)->getArgument(1);
+        self::assertInstanceOf(Definition::class, $replays);
+        self::assertEquals(new Reference('lock.factory'), $replays->getArgument(1), 'The lock factory of the framework by default.');
 
         self::assertEquals(new Reference('cache.app'), $container->getDefinition(CacheSubjectHolds::class)->getArgument(0));
         $container->compile(true);
@@ -177,6 +188,14 @@ final class PhilIdentityProviderGoogleBundleTest extends TestCase
         yield 'the longest age' => [['risc' => ['max_age' => 2_592_000]]];
     }
 
+    public function testTheKeysOfBothVerifiersAreServedStaleFromTheCachePoolAndTheClockConfigured(): void
+    {
+        $container = $this->container(['cache_pool' => 'my_pool', 'clock' => 'my_clock', 'risc' => ['enabled' => true]]);
+
+        self::assertEquals($this->staleKeys('my_pool', 'sign-in', 'my_clock'), $container->getDefinition(GoogleServices::SIGNATURES)->getArgument(1));
+        self::assertEquals($this->staleKeys('my_pool', 'risc', 'my_clock'), $container->getDefinition(GoogleServices::RISC_SIGNATURES)->getArgument(1));
+    }
+
     /**
      * @param array<string, mixed> $config
      */
@@ -192,9 +211,9 @@ final class PhilIdentityProviderGoogleBundleTest extends TestCase
         $transport = new Reference(GoogleServices::TRANSPORT);
 
         self::assertEquals([$transport, new Reference('cache.app'), 'https://accounts.google.com/.well-known/openid-configuration', 'https://accounts.google.com', 86_400, 'phil_identity_provider_google.discovery', ['authorization_endpoint', 'token_endpoint', 'jwks_uri']], $container->getDefinition(GoogleServices::DISCOVERY)->getArguments());
-        self::assertEquals([new Reference(GoogleServices::DISCOVERY), new Reference('cache.app'), $transport, ['RS256'], 3600, true, new Reference('clock')], $container->getDefinition(GoogleServices::SIGNATURES)->getArguments());
+        self::assertEquals([new Reference(GoogleServices::DISCOVERY), $this->staleKeys('cache.app', 'sign-in'), $transport, ['RS256'], 3600, true, new Reference('clock')], $container->getDefinition(GoogleServices::SIGNATURES)->getArguments());
         self::assertEquals([$transport, new Reference('cache.app'), 'https://accounts.google.com/.well-known/risc-configuration', 'https://accounts.google.com/', 86_400, 'phil_identity_provider_google.risc_discovery', ['jwks_uri']], $container->getDefinition(GoogleServices::RISC_DISCOVERY)->getArguments());
-        self::assertEquals([new Reference(GoogleServices::RISC_DISCOVERY), new Reference('cache.app'), $transport, ['RS256'], 3600, true, new Reference('clock')], $container->getDefinition(GoogleServices::RISC_SIGNATURES)->getArguments());
+        self::assertEquals([new Reference(GoogleServices::RISC_DISCOVERY), $this->staleKeys('cache.app', 'risc'), $transport, ['RS256'], 3600, true, new Reference('clock')], $container->getDefinition(GoogleServices::RISC_SIGNATURES)->getArguments());
         self::assertTrue($container->getDefinition(GoogleServices::RISC_DISCOVERY)->hasTag('kernel.reset'));
 
         $signIn = $container->getDefinition(GoogleSignIn::class)->getArguments();
@@ -212,7 +231,7 @@ final class PhilIdentityProviderGoogleBundleTest extends TestCase
         $receiver = $container->getDefinition(SecurityEventReceiver::class)->getArguments();
         $replays = $receiver[1];
         self::assertInstanceOf(Definition::class, $replays);
-        self::assertEquals([new Reference('cache.app'), 604_800], $replays->getArguments());
+        self::assertEquals([new Reference('cache.app'), new Reference('lock.factory'), 604_800], $replays->getArguments());
         self::assertEquals(new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE), $receiver[5]);
     }
 
@@ -269,6 +288,8 @@ final class PhilIdentityProviderGoogleBundleTest extends TestCase
         $container->register('clock', MockClock::class);
         $container->register('cache.app', ArrayAdapter::class);
         $container->register('holds_pool', ArrayAdapter::class);
+        $container->register('lock.factory', LockFactory::class)->setArguments([new Definition(InMemoryStore::class)]);
+        $container->register('app.locks', LockFactory::class)->setArguments([new Definition(InMemoryStore::class)]);
         $container->register(LinkedIdentityRepository::class, InMemoryLinkedIdentityRepository::class);
         $container->register(AccountRepository::class, InMemoryAccountRepository::class);
 
@@ -279,5 +300,16 @@ final class PhilIdentityProviderGoogleBundleTest extends TestCase
         $extension->load([array_replace_recursive(['client_id' => FakeGoogle::CLIENT_ID, 'client_secret' => FakeGoogle::CLIENT_SECRET], $config)], $container);
 
         return $container;
+    }
+
+    private function staleKeys(string $pool, string $keys, string $clock = 'clock'): Definition
+    {
+        return new Definition(StaleSigningKeys::class, [
+            new Reference($pool),
+            $keys,
+            new Reference($clock),
+            new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+            new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+        ]);
     }
 }
