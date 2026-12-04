@@ -10,7 +10,9 @@ URL Standard, `Uri\WhatWg\Url`, then `Url` applies its own rules below.
 | A port from 1 to 65535, a path, a query, a fragment | Port 0, spaces, a user name or a password (`https://ada@…`, `https://@…`), a third slash or a backslash before the host (`https:///path`, `https://\example.com/`) |
 | 2048 characters at most, as written and once normalised | Longer: `<` written 1000 times becomes `%3C` 1000 times |
 
-Every refusal throws `InvalidUrl`, an `UrlException`. The address of a service the application runs beside it,
+Every refusal throws `InvalidUrl`, an `UrlException`. Its message, which may reach a log, shows an address refused
+without its user information, query and fragment, which often hold a token or an e-mail address — `…@` and `?…`
+stand for them —, and cut to 100 characters. The address of a service the application runs beside it,
 `http://whisper:8080`, is read by `ServiceUrl` for the hosts the application declares: see
 [Service addresses](service-addresses.md).
 

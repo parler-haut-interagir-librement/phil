@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=57519d3571bfa35acad523895c24c10a72e5b2fdf67f7d2983559a85c396bcf0 -->
+<!-- phil-dev source-sha256=c7bbc47451472ee9bb88dd0981f46acfdd7205db3797c45270bc904d82570966 -->
 # Adresses
 
 `Url::fromString()` lit une adresse Web absolue comme un navigateur la lit : l'extension URI de PHP l'analyse selon le
@@ -11,7 +11,9 @@ WHATWG URL Standard, `Uri\WhatWg\Url`, puis `Url` applique ses propres règles c
 | Un port de 1 à 65535, un chemin, une chaîne de requête, un fragment | Le port 0, des espaces, un nom d'utilisateur ou un mot de passe (`https://ada@…`, `https://@…`), une troisième barre oblique ou une barre oblique inverse avant l'hôte (`https:///path`, `https://\example.com/`) |
 | 2048 caractères au plus, tel qu'écrit et une fois normalisé | Plus long : `<` écrit 1000 fois devient `%3C` 1000 fois |
 
-Chaque refus lance `InvalidUrl`, une `UrlException`. L'adresse d'un service que l'application exécute à côté d'elle,
+Chaque refus lance `InvalidUrl`, une `UrlException`. Son message, qui peut aboutir dans un journal, montre une adresse
+refusée sans ses informations d'utilisateur, sa requête ni son fragment, qui portent souvent un jeton ou une adresse
+courriel — `…@` et `?…` en tiennent lieu —, et coupée à 100 caractères. L'adresse d'un service que l'application exécute à côté d'elle,
 `http://whisper:8080`, est lue par `ServiceUrl` pour les hôtes que l'application déclare : voir
 [Adresses de service](service-addresses.md).
 
