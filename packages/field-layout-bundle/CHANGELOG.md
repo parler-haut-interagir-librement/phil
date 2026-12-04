@@ -1,0 +1,34 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `phil/field-layout-bundle` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.0-alpha - 2026-12-08
+
+### Added
+
+- `PhilFieldLayoutBundle` and its configuration `phil_field_layout`: `layouts` of YAML or JSON files and of classes
+  declared by attributes, `permissions` granted by Symfony Security, the `cache` pool of the decoded files and
+  `max_definition_bytes`.
+- `Layouts`, every layout of every source by name, kept for a request and forgotten by `kernel.reset`; the sources
+  `FileLayoutSource`, with the cache of the decoded definitions under their path, size and modification time, and
+  `ClassLayoutSource`; `LayoutSourceInterface` for the application's own sources.
+- `FieldLayoutType`: one child per placement named by its handle, the label, instructions, tip and warning of its
+  placement, the layout judged on the server before any child reads the request — a hidden placement neither read,
+  validated nor written unless always saved, a read-only one keeping its stored value, a handle left out keeping its
+  value except a checkbox and a multiple choice — with the values read as the browser reads them.
+- The context variables of `LayoutContext`: the form's `context` option, then the permissions and the providers of
+  `ContextProviderInterface`, then `null`, each a scalar, `null` or a list of them.
+- `BrowserRules`: the conditions as the steps of the logic controller of `phil/form-logic`, editability as the computed
+  variables `@editable:<handle>`, the context written in.
+- The form theme: tabs as fieldsets, rows of quarters, tips and warnings described with the widget, read-only widgets
+  marked `readonly` and `aria-readonly`.
+- The lock controller `phil--field-layout-bundle--lock`: read-only placements locked with their stored value as the
+  form is filled.
+- `phil:field-layout:lint`, which checks every layout of every source.
+- A benchmark of the edit page's paths and the fuzz target `layout-file`.
+- The documentation in `doc/`, one file per topic, indexed by the README.
+- `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.

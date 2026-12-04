@@ -1,0 +1,14 @@
+context: [is_staff]
+tabs:
+  - name: general
+    label: General
+    fields:
+      - { field: title, label: Course title, tip: Shown in the catalogue. }
+      - { field: online, width: 2 }
+      - { field: room, width: 2, visible_when: { '!': [{ var: online }] }, warning: Booked by the office. }
+      - { field: price, width: 2, editable_when: { var: is_staff }, instructions: Before taxes. }
+      - { field: topics }
+  - name: notes
+    label: Notes
+    fields:
+      - { field: notes }

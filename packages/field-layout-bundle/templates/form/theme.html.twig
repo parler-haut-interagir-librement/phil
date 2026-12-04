@@ -1,0 +1,47 @@
+{#
+    The edit form of phil/field-layout-bundle: each tab a fieldset whose legend is its label, each row of quarters a
+    group, each placement a group that the controllers show, hide and lock, with its tip and its warning after its
+    widget. Its own errors come first when it is the root form; in another form, its row shows them.
+#}
+{% block phil_field_layout_widget -%}
+    <div {{ block('widget_container_attributes') }}>
+        {%- if form is rootform -%}{{ form_errors(form) }}{%- endif -%}
+        {%- for tab in tabs %}
+            <fieldset id="{{ id }}_{{ tab.name }}" data-field-layout-tab="{{ tab.name }}">
+                <legend>{{ translation_domain is same as(false) ? tab.label : tab.label|trans({}, translation_domain) }}</legend>
+                {%- for row in tab.rows %}
+                    <div data-field-layout-row>
+                        {%- for handle in row %}{{ form_row(form[handle]) }}{% endfor -%}
+                    </div>
+                {%- endfor %}
+            </fieldset>
+        {%- endfor %}
+    </div>
+{%- endblock %}
+
+{#
+    The row of one placement: its label, errors, widget and help, then its tip and its warning, all read by assistive
+    technology with the widget.
+#}
+{% block phil_field_layout_entry_row -%}
+    {%- set placement = field_layout -%}
+    {%- set describedby = [] -%}
+    {%- if help is not empty -%}{%- set describedby = describedby|merge([id ~ '_help']) -%}{%- endif -%}
+    {%- if errors|length > 0 -%}{%- set describedby = describedby|merge(errors|map((_, index) => id ~ '_error' ~ (index + 1))) -%}{%- endif -%}
+    {%- if placement.tip is not null -%}{%- set describedby = describedby|merge([id ~ '_tip']) -%}{%- endif -%}
+    {%- if placement.warning is not null -%}{%- set describedby = describedby|merge([id ~ '_warning']) -%}{%- endif -%}
+    {%- set widget_attr = describedby is empty ? {} : {'aria-describedby': describedby|join(' ')} -%}
+    {%- if errors|length > 0 -%}{%- set widget_attr = widget_attr|merge({'aria-invalid': 'true'}) -%}{%- endif -%}
+    <div data-field-layout-handle="{{ placement.handle }}" data-form-logic-field="{{ placement.handle }}" data-field-layout-width="{{ placement.width }}" data-field-layout-state="{{ placement.state }}"{% if placement.state == 'hidden' %} hidden{% endif %}>
+        {{- form_label(form) -}}
+        {{- form_errors(form) -}}
+        {{- form_widget(form, {attr: attr|merge(widget_attr)}) -}}
+        {{- form_help(form) -}}
+        {%- if placement.tip is not null %}
+            <p id="{{ id }}_tip" data-field-layout-tip>{{ translation_domain is same as(false) ? placement.tip : placement.tip|trans({}, translation_domain) }}</p>
+        {%- endif %}
+        {%- if placement.warning is not null %}
+            <p id="{{ id }}_warning" data-field-layout-warning>{{ translation_domain is same as(false) ? placement.warning : placement.warning|trans({}, translation_domain) }}</p>
+        {%- endif %}
+    </div>
+{%- endblock %}

@@ -1,0 +1,24 @@
+{
+    "name": "@phil/field-layout-bundle",
+    "description": "The lock controller: the read-only placements of a laid-out form locked as it is filled, from what the logic controller of phil/form-logic computes",
+    "version": "0.1.0",
+    "license": "MIT",
+    "type": "module",
+    "main": "src/lock_controller.js",
+    "symfony": {
+        "controllers": {
+            "lock": {
+                "main": "src/lock_controller.js",
+                "webpackMode": "eager",
+                "fetch": "eager",
+                "enabled": true
+            }
+        },
+        "importmap": {
+            "@hotwired/stimulus": "^3.0"
+        }
+    },
+    "peerDependencies": {
+        "@hotwired/stimulus": "^3.0"
+    }
+}
