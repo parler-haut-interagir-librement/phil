@@ -17,7 +17,7 @@ $products->add($dice); // ProductRepository; the application commits its unit of
 | Member | Rule |
 |---|---|
 | `sku` | Up to 64 letters, digits, `.`, `_` or `-`, starting with a letter or digit |
-| `kind` | `Physical` (shipped; the logistics module counts its stock), `Digital`, `Service` |
+| `kind` | `Physical` (shipped; the logistics module counts its stock), `Digital`, `Service` (neither shipped nor counted in the state of an order's shipments) |
 | `name()`, `rename()` | 1 to 255 characters, not blank: the description of the order line |
 | `price`, `reprice()` | Zero or more, in the product's currency: the base price |
 | `taxCategory()`, `classify()` | 1 to 64 characters: the category the core's tax rates read |

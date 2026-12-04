@@ -71,6 +71,31 @@ final readonly class InvoicedCustomers implements ShipmentAuthorization
 }
 ```
 
+## `LineShipping`
+
+`Application\Contract\LineShipping` says whether an order line leaves in a parcel. A service implementing it is tagged
+`phil_commerce_logistics.line_shipping` by autoconfiguration; `Shipments` asks them through `EveryLineShipping`, and a
+line ships unless one says no. The catalogue's `LogisticsLineShipping` says no for a digital product or a service — see
+[Shipments](shipments.md#lines-that-do-not-ship).
+
+| Method | Contract |
+|---|---|
+| `ships(OrderLine $line): bool` | Whether the line leaves in a parcel; `true` for every line the service does not know |
+
+```php
+use Phil\CommerceBundle\Domain\ValueObject\OrderLine;
+use Phil\CommerceLogisticsBundle\Application\Contract\LineShipping;
+
+/** Gift cards sent by e-mail: nothing of them leaves in a parcel. */
+final readonly class EmailedGiftCards implements LineShipping
+{
+    public function ships(OrderLine $line): bool
+    {
+        return 'gift_card' !== $line->reference->type;
+    }
+}
+```
+
 ## `ShipmentForcing`
 
 `Application\Contract\ShipmentForcing` says who may ship an order no authorization lets leave, through `Shipments::force()`.

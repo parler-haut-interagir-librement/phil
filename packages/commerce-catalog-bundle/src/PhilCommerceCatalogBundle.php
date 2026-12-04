@@ -28,6 +28,7 @@ use Phil\CommerceCatalogBundle\Infrastructure\Doctrine\DoctrineCommunityCopyLedg
 use Phil\CommerceCatalogBundle\Infrastructure\Doctrine\DoctrinePriceBookRepository;
 use Phil\CommerceCatalogBundle\Infrastructure\Doctrine\DoctrineProductRepository;
 use Phil\CommerceCatalogBundle\Infrastructure\Http\ProductFeedController;
+use Phil\CommerceCatalogBundle\Infrastructure\Logistics\LogisticsLineShipping;
 use Phil\CommerceCatalogBundle\Infrastructure\Logistics\LogisticsUnitCosts;
 use Phil\CommerceCatalogBundle\Infrastructure\ProductFeeds\FeedDefinition;
 use Phil\CommerceCatalogBundle\Infrastructure\ProductFeeds\ProductFeeds;
@@ -87,6 +88,9 @@ use Symfony\Component\Messenger\MessageBusInterface;
  */
 final class PhilCommerceCatalogBundle extends AbstractBundle
 {
+    /** The logistics module's tag, by its value: the catalogue names it without reading the module's bundle class. */
+    private const string LINE_SHIPPING_TAG = 'phil_commerce_logistics.line_shipping';
+
     #[Override]
     protected string $extensionAlias = 'phil_commerce_catalog';
 
@@ -257,6 +261,8 @@ final class PhilCommerceCatalogBundle extends AbstractBundle
         if ($this->hasBundle($builder, 'PhilCommerceLogisticsBundle')) {
             $services->set(LogisticsUnitCosts::class)->args([new Reference(InventoryValuation::class)]);
             $services->alias(UnitCosts::class, LogisticsUnitCosts::class);
+            // A digital product or a service never ships: the logistics module neither ships nor counts its lines.
+            $services->set(LogisticsLineShipping::class)->args([new Reference(ProductRepository::class)])->tag(self::LINE_SHIPPING_TAG);
         }
 
         // The ports by reflection: the bundle class wires adapters, and names no class of the domain.

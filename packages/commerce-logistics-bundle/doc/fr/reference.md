@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d68a2671f67f9d47d49f67f279b500fa15e812799e8a282567d66a941ebff6a4 -->
+<!-- phil-dev source-sha256=98903360006f62b4f0c211c12484c244949a0bfc3bd39b4e954ef9c4cabd8085 -->
 <!-- phil-dev source-sha256=0 -->
 # Référence
 
@@ -32,7 +32,7 @@ Chaque type public du module.
 | `Domain\Carrier\Parcel`, `ShippingAddress`, `RateRequest`, `LabelRequest` | `final readonly class` | Ce qu'on demande à un transporteur de tarifer ou d'étiqueter |
 | `Domain\Carrier\RateQuote`, `Label` | `final readonly class` | Le tarif d'un transporteur pour un service ; une étiquette, son numéro de suivi, son coût et son document |
 | `Domain\Carrier\ShippingMargin` | `final readonly class` | La livraison facturée d'une commande contre le coût de ses colis |
-| `Domain\Delivery\FulfilmentState` | énumération adossée à une chaîne | `Unshipped`, `Partial`, `Shipped` |
+| `Domain\Delivery\FulfilmentState` | énumération adossée à une chaîne | `Unshipped`, `Partial`, `Shipped`, `NotRequired` |
 | `Domain\Stock\MovementKind`, `Domain\Stock\ReservationState`, `Domain\Delivery\DeliveryKind` | énumérations adossées à une chaîne | Pourquoi le stock a bougé, `adjusted`, `backordered` et `returned` compris ; où en est une réservation ; comment une commande est livrée |
 | `Domain\Purchasing\PurchaseState`, `Domain\Serial\SerialState`, `Domain\Document\ShippingDocumentKind` | énumérations adossées à une chaîne | Où en est un bon de commande ; où est une unité sérialisée ; un bordereau de livraison ou une liste de prélèvement |
 | `Domain\Exception\StockRefused` | `final class`, `DomainError` | Un mouvement, un numéro de série, une vague ou une convention qui ne peut pas être comme demandé ; une expédition non autorisée, ou forcée par quelqu'un qui n'en a pas le droit |
@@ -48,6 +48,8 @@ Chaque type public du module.
 | `Application\Stock` | `final readonly class` | La réception, les comptages, les ajustements avec un motif, les transferts, les réservations, leur expédition en entier ou en partie, les retours de clients ; annonce `UnitsShipped` |
 | `Application\Shipments` | `final readonly class` | L'expédition d'une commande en colis une fois autorisée, le forçage d'une expédition, ce qui reste, son exécution |
 | `Application\Contract\ShipmentAuthorization` | interface | Si une commande passée peut partir maintenant |
+| `Application\Contract\LineShipping` | interface | Si une ligne de commande part dans un colis ; étiquetée `phil_commerce_logistics.line_shipping` |
+| `Application\EveryLineShipping` | `final readonly class` | Expédie une ligne sauf si un des `LineShipping` étiquetés répond non |
 | `Application\Contract\ShipmentForcing` | interface | Qui peut forcer l'expédition d'une commande qu'aucune autorisation ne laisse partir |
 | `Application\PaidShipmentAuthorization` | `final readonly class` | Laisse partir une commande dont les paiements couvrent ce qui est dû |
 | `Application\AnyShipmentAuthorization` | `final readonly class` | Laisse partir une commande quand une des autorisations étiquetées le fait |

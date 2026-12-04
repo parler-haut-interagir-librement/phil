@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0be62001179e7eccfd909ef9f5719794f09d752c4d7fa7ba28532c13686e898d -->
+<!-- phil-dev source-sha256=5d5d1b7b210170f462c19fbbcf11f8dccb4635d6405a0d5d720352a879bbd1f0 -->
 # Référence
 
 Chaque type public du module.
@@ -43,6 +43,7 @@ Chaque type public du module.
 | `Infrastructure\Doctrine\DoctrineCommunityCopyLedger` | `final readonly class` | Les copies communautaires par le gestionnaire d'entités, additionnées et comptées en SQL |
 | `Infrastructure\Doctrine\PriceBookOrderMigration` | `final class` | Fait passer une table de grilles classées par `priority` aux listes `after`, depuis une migration de l'application |
 | `Infrastructure\Doctrine\DbalProductListing` | `final readonly class` | `ProductListing` sur DBAL, par un curseur sur le *SKU* |
+| `Infrastructure\Logistics\LogisticsLineShipping` | `final readonly class`, `LineShipping` de `phil/commerce-logistics-bundle` | Seul un produit physique s'expédie ; une ligne d'un autre module, ou d'un produit retiré du catalogue, s'expédie |
 | `Infrastructure\Logistics\LogisticsUnitCosts` | `final readonly class`, `UnitCosts` | Les coûts unitaires du calcul des coûts de `phil/commerce-logistics-bundle` |
 | `Infrastructure\ProductFeeds\FeedDefinition` | `final readonly class` | Un flux de la configuration ; `address()` remplit un gabarit |
 | `Infrastructure\ProductFeeds\CatalogProductSource` | `final readonly class`, le `ProductSource` de `phil/product-feeds` | Les produits qu'un canal liste avec leur prix, comme les articles d'un flux |

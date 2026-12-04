@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Order\OrderState;
 use Phil\CommerceBundle\Domain\ValueObject\OrderLine;
+use Phil\CommerceLogisticsBundle\Application\Contract\LineShipping;
 use Phil\CommerceLogisticsBundle\Application\Contract\ShipmentAuthorization;
 use Phil\CommerceLogisticsBundle\Application\Contract\ShipmentForcing;
 use Phil\CommerceLogisticsBundle\Domain\Delivery\FulfilmentState;
@@ -26,6 +27,8 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  * - **A forced shipment needs a permission**: `force()` ships what no authorization lets leave, for whoever
  *   `ShipmentForcing` allows — nobody by default —, keeps who forced it and why on the shipment, and announces it by
  *   `ShipmentForced`.
+ * - **Only what leaves in a parcel counts**: a line that a `LineShipping` says does not ship — a workshop, a download —
+ *   is never shipped, left or counted in the order's state; an order of such lines alone needs no shipment.
  */
 final readonly class Shipments
 {
@@ -35,6 +38,7 @@ final readonly class Shipments
         private ShipmentAuthorization $authorization,
         private ShipmentForcing $forcing = new DenyShipmentForcing(),
         private ?EventDispatcherInterface $dispatcher = null,
+        private LineShipping $lineShipping = new EveryLineShipping(),
     ) {
     }
 
@@ -89,13 +93,13 @@ final readonly class Shipments
     }
 
     /**
-     * @return array<string, int> the units of each line not shipped yet
+     * @return array<string, int> the units of each line that ships, not shipped yet
      */
     public function left(Order $order): array
     {
         $left = [];
 
-        foreach ($order->lines() as $line) {
+        foreach ($this->shippingLines($order) as $line) {
             $left[$line->reference->value()] = $line->quantity;
         }
 
@@ -110,10 +114,19 @@ final readonly class Shipments
         return $left;
     }
 
+    /**
+     * How much of the order has left, of the lines that ship: `NotRequired` when none does.
+     */
     public function state(Order $order): FulfilmentState
     {
+        $shipping = $this->shippingLines($order);
+
+        if ([] === $shipping) {
+            return FulfilmentState::NotRequired;
+        }
+
         $left = array_sum($this->left($order));
-        $ordered = array_sum(array_map(static fn (OrderLine $line): int => $line->quantity, $order->lines()));
+        $ordered = array_sum(array_map(static fn (OrderLine $line): int => $line->quantity, $shipping));
 
         return match (true) {
             0 === $left => FulfilmentState::Shipped,
@@ -141,7 +154,7 @@ final readonly class Shipments
 
         foreach ($lines as $line => $quantity) {
             if (!\array_key_exists($line, $left)) {
-                throw StockRefused::notInOrder($order->number, $line);
+                throw $this->inOrder($order, $line) ? StockRefused::notShipping($order->number, $line) : StockRefused::notInOrder($order->number, $line);
             }
 
             if ($quantity > $left[$line]) {
@@ -150,6 +163,19 @@ final readonly class Shipments
         }
 
         return $lines;
+    }
+
+    /**
+     * @return list<OrderLine> the lines of the order that leave in a parcel
+     */
+    private function shippingLines(Order $order): array
+    {
+        return array_values(array_filter($order->lines(), $this->lineShipping->ships(...)));
+    }
+
+    private function inOrder(Order $order, string $line): bool
+    {
+        return array_find($order->lines(), static fn (OrderLine $orderLine): bool => $line === $orderLine->reference->value()) instanceof OrderLine;
     }
 
     /**

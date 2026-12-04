@@ -29,6 +29,7 @@ use Phil\CommerceCatalogBundle\Infrastructure\Doctrine\DoctrineCommunityCopyLedg
 use Phil\CommerceCatalogBundle\Infrastructure\Doctrine\DoctrinePriceBookRepository;
 use Phil\CommerceCatalogBundle\Infrastructure\Doctrine\DoctrineProductRepository;
 use Phil\CommerceCatalogBundle\Infrastructure\Http\ProductFeedController;
+use Phil\CommerceCatalogBundle\Infrastructure\Logistics\LogisticsLineShipping;
 use Phil\CommerceCatalogBundle\Infrastructure\Logistics\LogisticsUnitCosts;
 use Phil\CommerceCatalogBundle\Infrastructure\ProductFeeds\FeedDefinition;
 use Phil\CommerceCatalogBundle\Infrastructure\ProductFeeds\ProductFeeds;
@@ -117,6 +118,7 @@ final class PhilCommerceCatalogBundleTest extends TestCase
         self::assertSame([ProductRepository::class, UnitCosts::class, ContainerInterface::NULL_ON_INVALID_REFERENCE], [(string) $arguments[0], (string) $arguments[1], $arguments[1]->getInvalidBehavior()]);
         self::assertFalse($container->hasDefinition(LogisticsUnitCosts::class));
         self::assertFalse($container->hasAlias(UnitCosts::class));
+        self::assertFalse($container->hasDefinition(LogisticsLineShipping::class));
     }
 
     public function testTheCostOfProductsIsReadFromTheLogisticsWhenItIsRegistered(): void
@@ -127,6 +129,11 @@ final class PhilCommerceCatalogBundleTest extends TestCase
         self::assertSame(LogisticsUnitCosts::class, (string) $container->getAlias(UnitCosts::class));
         self::assertInstanceOf(Reference::class, $valuation);
         self::assertSame([InventoryValuation::class, ContainerInterface::EXCEPTION_ON_INVALID_REFERENCE], [(string) $valuation, $valuation->getInvalidBehavior()]);
+        $shipping = $container->getDefinition(LogisticsLineShipping::class);
+        $products = $shipping->getArgument(0);
+        self::assertInstanceOf(Reference::class, $products);
+        self::assertSame(ProductRepository::class, (string) $products);
+        self::assertTrue($shipping->hasTag(PhilCommerceLogisticsBundle::LINE_SHIPPING_TAG));
     }
 
     public function testTheSiteGivesTheDefaultMaximumOfAChosenPrice(): void

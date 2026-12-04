@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=30353058e2488297edcf1ad31e8eb235ec6ba89d62ce57789e4d84b7eb6eacf8 -->
+<!-- phil-dev source-sha256=c63b22df032c088b266691b1296cd7f3c2d821968aad31296cae5cbe39b8c0b4 -->
 <!-- phil-dev source-sha256=0 -->
 # Points d'extension
 
@@ -71,6 +71,31 @@ final readonly class InvoicedCustomers implements ShipmentAuthorization
     public function authorizes(Order $order): bool
     {
         return \in_array($order->customer(), $this->customers, true);
+    }
+}
+```
+
+## `LineShipping`
+
+`Application\Contract\LineShipping` dit si une ligne de commande part dans un colis. Un service qui l'implémente reçoit
+l'étiquette `phil_commerce_logistics.line_shipping` par autoconfiguration ; `Shipments` les interroge par
+`EveryLineShipping`, et une ligne s'expédie sauf si l'un d'eux répond non. `LogisticsLineShipping`, celui du catalogue,
+répond non pour un produit numérique ou un service — voyez [Expéditions](shipments.md#lignes-qui-ne-sexpédient-pas).
+
+| Méthode | Contrat |
+|---|---|
+| `ships(OrderLine $line): bool` | Si la ligne part dans un colis ; `true` pour toute ligne que le service ne connaît pas |
+
+```php
+use Phil\CommerceBundle\Domain\ValueObject\OrderLine;
+use Phil\CommerceLogisticsBundle\Application\Contract\LineShipping;
+
+/** Gift cards sent by e-mail: nothing of them leaves in a parcel. */
+final readonly class EmailedGiftCards implements LineShipping
+{
+    public function ships(OrderLine $line): bool
+    {
+        return 'gift_card' !== $line->reference->type;
     }
 }
 ```

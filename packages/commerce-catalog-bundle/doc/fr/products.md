@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6eef19e00aba37d41ae62a4e9254350dba665ecc598910d16c24f44a940f41a6 -->
+<!-- phil-dev source-sha256=a966cd86c8da2b4305774da198d18c711046cc938de91ca8853045d09bf2ef18 -->
 # Produits
 
 Un produit est nommé par son *SKU* (unité de gestion de stock, ou *UGS*) et vendu au noyau sous le type de référence
@@ -19,7 +19,7 @@ $products->add($dice); // ProductRepository; the application commits its unit of
 | Membre | Règle |
 |---|---|
 | `sku` | Jusqu'à 64 lettres, chiffres, `.`, `_` ou `-`, commençant par une lettre ou un chiffre |
-| `kind` | `Physical` (expédié ; le module de logistique compte son stock), `Digital`, `Service` |
+| `kind` | `Physical` (expédié ; le module de logistique compte son stock), `Digital`, `Service` (ni expédiés ni comptés dans l'état des expéditions d'une commande) |
 | `name()`, `rename()` | De 1 à 255 caractères, pas vide : la description de la ligne de commande |
 | `price`, `reprice()` | Zéro ou plus, dans la devise du produit : le prix de base |
 | `taxCategory()`, `classify()` | De 1 à 64 caractères : la catégorie que lisent les taux de taxe du noyau |

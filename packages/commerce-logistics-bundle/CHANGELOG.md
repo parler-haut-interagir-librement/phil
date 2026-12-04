@@ -16,11 +16,25 @@ ALTER TABLE phil_commerce_logistics_reservation ADD version INT DEFAULT 1 NOT NU
 ALTER TABLE phil_commerce_logistics_purchase_order ADD version INT DEFAULT 1 NOT NULL;
 ```
 
+### Added
+
+- `Application\Contract\LineShipping`, tagged `phil_commerce_logistics.line_shipping` by autoconfiguration, says
+  whether an order line leaves in a parcel; `EveryLineShipping` ships a line unless one of them says no, and every line
+  ships without any. `FulfilmentState::NotRequired` is the state of an order whose lines none ship.
+  `StockRefused::notShipping()` refuses to ship such a line.
+
 ### Changed
 
 - `Reservation` and `PurchaseOrder` carry a Doctrine version column, as `StockLevel` does: a flush that changes one over
   a copy another request changed since it was read throws Doctrine's `OptimisticLockException`, and the caller retries
   that unit of work in a new entity manager.
+
+### Fixed
+
+- The state of an order no longer counts the lines that do not ship: an order of two games, a workshop and the
+  delivery stayed partial once both games had left, never shipped, and a workshop alone stayed unshipped. `Shipments::state()`, `left()` and
+  `ship()` read only the lines every `LineShipping` says ship; the catalogue's says no for a digital product or a
+  service.
 
 ### Security
 

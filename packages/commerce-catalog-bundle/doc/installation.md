@@ -25,7 +25,8 @@ them by a message, `symfony/console` gives their command, and `symfony/http-foun
 that serves their files ([Product feeds](product-feeds.md#serving)).
 `phil/commerce-promotions-bundle` is the module of promotions on these products.
 `phil/commerce-logistics-bundle` 0.1.1 or later is suggested: with it registered, the cost of a product — a
-composite's the sum of its parts' — is read from its costing ([Variants and composites](variants-and-composites.md#the-cost-of-a-composite)).
+composite's the sum of its parts' — is read from its costing ([Variants and composites](variants-and-composites.md#the-cost-of-a-composite)); from 0.4,
+its shipments leave out the digital products and the services.
 
 ## Installing
 
