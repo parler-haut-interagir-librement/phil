@@ -1,0 +1,5 @@
+{# The consent controller where the person is no longer asked: hidden, it hears a decision made in another tab and reads the choice again when a frozen tab comes back. #}
+<div hidden class="phil-privacy-consent-sync"
+     data-controller="phil--privacy-bundle--consent"
+     data-phil--privacy-bundle--consent-granted-value="{{ state.granted|json_encode }}"
+     data-phil--privacy-bundle--consent-url-value="{{ path('phil_privacy_consent') }}"></div>

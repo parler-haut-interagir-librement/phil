@@ -1,6 +1,7 @@
 <aside class="phil-privacy-consent" aria-label="{{ 'consent.title'|trans({}, 'phil_privacy') }}"
        data-controller="phil--privacy-bundle--consent"
        data-phil--privacy-bundle--consent-granted-value="{{ state.granted|json_encode }}"
+       data-phil--privacy-bundle--consent-url-value="{{ path('phil_privacy_consent') }}"
        data-phil--privacy-bundle--consent-dismiss-value="true">
     <p>{{ 'consent.intro'|trans({}, 'phil_privacy') }}</p>
     {% if groups is defined and groups %}

@@ -15,7 +15,8 @@ use Twig\Environment;
 
 /**
  * `privacy_consent('analytics')` reads a consent, `privacy_consent_pending()` says whether the person still has to be
- * asked, `privacy_consent_banner()` renders `@PhilPrivacy/consent/banner.html.twig` when they do, and
+ * asked, `privacy_consent_banner()` renders `@PhilPrivacy/consent/banner.html.twig` when they do — otherwise
+ * `consent/sync.html.twig`, a hidden element that hears the decisions of the other tabs —, and
  * `privacy_cookie_policy()` renders the cookie inventory, by category, for the site's own privacy policy.
  */
 final readonly class ConsentExtension
@@ -46,11 +47,12 @@ final readonly class ConsentExtension
     {
         $state = $this->context->state();
 
-        if (!$state->isPending()) {
-            return '';
-        }
-
         $request = $this->requests->getMainRequest();
+
+        if (!$state->isPending()) {
+            // Not asked any more, the page still hears a decision made in another tab.
+            return $twig->render('@PhilPrivacy/consent/sync.html.twig', ['state' => $state]);
+        }
 
         return $twig->render('@PhilPrivacy/consent/banner.html.twig', [
             'state' => $state,

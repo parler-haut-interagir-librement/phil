@@ -35,6 +35,11 @@ videos:
 | `duration` | Required. `session`, until the browser closes, or an ISO 8601 duration such as `P13M`. |
 | `provider` | Who writes it, when it is not the site itself: the name of the service. |
 | `storage` | `cookie` (the default), `local_storage` or `session_storage`. |
+| `path` | A cookie only: the path it is set under, or a list of them; `/` by default. Each starts with `/`, without `;`, spaces nor control characters. |
+| `domain` | A cookie only: the domain it is set for, or a list of them, such as `.example.com`; none by default, a cookie of the host alone. |
+
+A cookie is expired, when its category is withdrawn, under each path and domain it names: see
+[Withdrawing a consent](consent.md#withdrawing-a-consent).
 
 Any other key stops the build, as does a cookie declared twice in the same storage. The file is parsed once, when the
 container is built, and is a resource of the container: change it, and the container is built again. A file that

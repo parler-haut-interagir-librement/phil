@@ -47,6 +47,73 @@ final class CookieInventoryTest extends TestCase
         self::assertSame(CookieStorage::LocalStorage, $inventory->cookies[2]->storage);
     }
 
+    public function testACookieNamesItsPathsAndDomains(): void
+    {
+        $inventory = CookieInventory::fromArray([
+            'analytics' => [
+                '_visit' => ['purpose' => 'x', 'duration' => 'P1D', 'path' => ['/shop', '/'], 'domain' => '.Example.com'],
+                '_plain' => ['purpose' => 'x', 'duration' => 'P1D', 'path' => '/blog'],
+                'player' => ['purpose' => 'x', 'duration' => 'P1D', 'storage' => 'local_storage'],
+            ],
+        ], $this->policy());
+
+        [$visit, $plain, $player] = $inventory->cookies;
+        self::assertSame([['/shop', '.Example.com']], [[$visit->paths[0], $visit->domains[0]]]);
+        self::assertSame([['/', null], ['/', 'example.com'], ['/shop', null], ['/shop', 'example.com']], $visit->variants());
+        self::assertSame([['/', null], ['/blog', null]], $plain->variants());
+        self::assertSame(['/'], $player->paths);
+        self::assertSame([], $player->variants());
+        self::assertSame([['/', null]], new DeclaredCookie('a', null, ['en' => 'x'], 'P1D')->variants());
+        self::assertSame([['/', null], ['/', 'a.b']], new DeclaredCookie('a', null, ['en' => 'x'], 'P1D', domains: ['a.b', '.A.B'])->variants());
+    }
+
+    /**
+     * @return iterable<string, array{CookieStorage, list<string>, list<string>, string}>
+     */
+    public static function badPlaces(): iterable
+    {
+        yield 'a path in local storage' => [CookieStorage::LocalStorage, ['/a'], [], '"a" is kept in local_storage: only a cookie has a path and a domain.'];
+        yield 'a domain in session storage' => [CookieStorage::SessionStorage, ['/'], ['a.b'], '"a" is kept in session_storage: only a cookie has a path and a domain.'];
+        yield 'no path' => [CookieStorage::Cookie, [], [], 'The cookie "a" names no path: "/" is the default.'];
+        yield 'a relative path' => [CookieStorage::Cookie, ['shop'], [], '"shop" is not a path of the cookie "a"'];
+        yield 'a semicolon' => [CookieStorage::Cookie, ['/a;b'], [], '"/a;b" is not a path of the cookie "a"'];
+        yield 'a space' => [CookieStorage::Cookie, ['/a b'], [], 'is not a path of the cookie "a"'];
+        yield 'a long path' => [CookieStorage::Cookie, ['/'.str_repeat('a', 1024)], [], 'is not a path of the cookie "a"'];
+        yield 'a domain with a slash' => [CookieStorage::Cookie, ['/'], ['a/b'], '"a/b" is not a domain of the cookie "a".'];
+        yield 'an empty domain' => [CookieStorage::Cookie, ['/'], [''], '"" is not a domain of the cookie "a".'];
+        yield 'a dot alone' => [CookieStorage::Cookie, ['/'], ['.'], 'is not a domain of the cookie "a".'];
+        yield 'a label ending with a hyphen' => [CookieStorage::Cookie, ['/'], ['a-.b'], 'is not a domain of the cookie "a".'];
+        yield 'a long label' => [CookieStorage::Cookie, ['/'], [str_repeat('a', 64).'.b'], 'is not a domain of the cookie "a".'];
+        yield 'a long domain' => [CookieStorage::Cookie, ['/'], [implode('.', array_fill(0, 51, 'abcd'))], 'is not a domain of the cookie "a".'];
+        yield 'a domain after a good one' => [CookieStorage::Cookie, ['/'], ['a.b', 'a b'], '"a b" is not a domain of the cookie "a".'];
+        yield 'a path after a good one' => [CookieStorage::Cookie, ['/', 'x'], [], '"x" is not a path of the cookie "a"'];
+    }
+
+    /**
+     * @param list<string> $paths
+     * @param list<string> $domains
+     */
+    #[DataProvider('badPlaces')]
+    public function testABadPlaceIsRefused(CookieStorage $storage, array $paths, array $domains, string $message): void
+    {
+        $this->expectException(InvalidPrivacyValue::class);
+        $this->expectExceptionMessageIsOrContains($message);
+
+        new DeclaredCookie('a', null, ['en' => 'x'], 'P1D', null, $storage, $paths, $domains);
+    }
+
+    public function testTheLimitsOfAPlaceAreInclusive(): void
+    {
+        $path = '/'.str_repeat('a', 1023);
+        $domain = implode('.', array_fill(0, 50, 'abcd')).'.abc';
+        $label = str_repeat('a', 63).'.b';
+        $cookie = new DeclaredCookie('a', null, ['en' => 'x'], 'P1D', null, CookieStorage::Cookie, [$path, '/!~:<'], [$domain, $label, '.a', 'a-b.c']);
+
+        self::assertSame(253, \strlen($domain));
+        self::assertCount(15, $cookie->variants());
+        self::assertSame([], new DeclaredCookie('a', null, ['en' => 'x'], 'P1D', null, CookieStorage::LocalStorage, ['/'], [])->variants());
+    }
+
     public function testAPurposeWithoutEnglishFallsBackOnTheFirst(): void
     {
         self::assertSame('Premier', new DeclaredCookie('a', null, ['fr' => 'Premier', 'es' => 'Segundo'], 'P1D')->purpose('de'));
@@ -137,7 +204,10 @@ final class CookieInventoryTest extends TestCase
         yield 'a category of text' => [['analytics' => 'x'], 'The cookie inventory maps each consent category to its cookies.'];
         yield 'an unknown category' => [['marketing' => ['a' => ['purpose' => 'x', 'duration' => 'P1D']]], 'The cookie "a" is declared under "marketing", which is not a consent category.'];
         yield 'a line of text' => [['analytics' => ['a' => 'x']], 'The cookie "a" is a map with "purpose" and "duration".'];
-        yield 'an unknown key' => [['analytics' => ['a' => ['purpose' => 'x', 'duration' => 'P1D', 'domain' => 'x']]], 'The cookie "a" has an unknown key "domain"'];
+        yield 'an unknown key' => [['analytics' => ['a' => ['purpose' => 'x', 'duration' => 'P1D', 'domains' => 'x']]], 'The cookie "a" has an unknown key "domains"'];
+        yield 'a path that is a number' => [['analytics' => ['a' => ['purpose' => 'x', 'duration' => 'P1D', 'path' => 1]]], 'The cookie "a" needs a "purpose"'];
+        yield 'paths by key' => [['analytics' => ['a' => ['purpose' => 'x', 'duration' => 'P1D', 'path' => ['a' => '/']]]], '"path" and "domain" are a text or a list of texts'];
+        yield 'a domain in a list of numbers' => [['analytics' => ['a' => ['purpose' => 'x', 'duration' => 'P1D', 'domain' => ['example.com', 2]]]], '"path" and "domain" are a text or a list of texts'];
         yield 'no purpose' => [['analytics' => ['a' => ['duration' => 'P1D']]], 'The cookie "a" needs a "purpose"'];
         yield 'no duration' => [['analytics' => ['a' => ['purpose' => 'x']]], 'The cookie "a" needs a "purpose"'];
         yield 'a provider that is not text' => [['analytics' => ['a' => ['purpose' => 'x', 'duration' => 'P1D', 'provider' => 3]]], 'The cookie "a" needs a "purpose"'];
