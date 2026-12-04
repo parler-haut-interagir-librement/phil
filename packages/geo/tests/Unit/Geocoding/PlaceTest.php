@@ -43,14 +43,6 @@ final class PlaceTest extends TestCase
         $failed = GeocodingFailed::because('nominatim', 'it is down.', $previous);
         self::assertSame(['The geocoding provider "nominatim" failed: it is down.', $previous], [$failed->getMessage(), $failed->getPrevious()]);
         self::assertInstanceOf(GeoException::class, $failed);
-        self::assertSame('"x" is not an IP address.', InvalidPlace::ip('x')->getMessage());
-    }
-
-    public function testARefusedAddressIsBoundedAndEscapedInTheMessage(): void
-    {
-        self::assertSame('"1.1.1.1\\r\\n[forged] \\u0000/é" is not an IP address.', InvalidPlace::ip("1.1.1.1\r\n[forged] \0/é")->getMessage());
-        self::assertSame(\sprintf('"%s" is not an IP address.', str_repeat('é', 32)), InvalidPlace::ip(str_repeat('é', 33))->getMessage());
-        self::assertSame(\sprintf("\"%s\u{FFFD}\" is not an IP address.", str_repeat('a', 63)), InvalidPlace::ip(str_repeat('a', 63).'é')->getMessage());
-        self::assertSame("\"\u{FFFD}\" is not an IP address.", InvalidPlace::ip("\xFF")->getMessage());
+        self::assertSame('The text is not an IP address.', InvalidPlace::ip()->getMessage());
     }
 }

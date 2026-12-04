@@ -67,7 +67,7 @@ final class Database
         $packed = false === filter_var($ip, \FILTER_VALIDATE_IP) ? false : inet_pton($ip);
 
         if (false === $packed) {
-            throw InvalidPlace::ip($ip);
+            throw InvalidPlace::ip();
         }
 
         $metadata = $this->metadata();
@@ -88,11 +88,11 @@ final class Database
         }
 
         if ($node < $metadata->nodeCount) {
-            throw InvalidDatabase::corrupt($this->bytes->path, \sprintf('its search tree does not end for %s.', $ip));
+            throw InvalidDatabase::corrupt($this->bytes->path, 'its search tree does not end for the address looked up.');
         }
 
         if ($node - $metadata->nodeCount < self::SEPARATOR) {
-            throw InvalidDatabase::corrupt($this->bytes->path, \sprintf('the search tree points before the data for %s.', $ip));
+            throw InvalidDatabase::corrupt($this->bytes->path, 'the search tree points before the data for the address looked up.');
         }
 
         return $this->data($metadata)->decode($node - $metadata->nodeCount - self::SEPARATOR)[0];

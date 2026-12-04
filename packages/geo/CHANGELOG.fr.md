@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c411f9f5f7f53969805bc1e303ce0b6cfab66f373cf9b3819c3e90054ad9275f -->
+<!-- phil-dev source-sha256=8be611a79b57b77c319d588ef7e3fea5fcd634e76fba92f6f718403c9993d085 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/geo` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Sécurité
+
+- `InvalidPlace::ip()` ne prend plus d'argument et son message laisse l'adresse de côté,
+  `The text is not an IP address.` : ce qu'un client envoie pour son adresse est le plus souvent son adresse, une
+  donnée personnelle qu'un journal garde. Le message d'`InvalidDatabase` pour un arbre de recherche sans fin ne nomme
+  plus l'adresse cherchée non plus.
 
 ## 0.1.1-alpha - 2026-11-25
 
