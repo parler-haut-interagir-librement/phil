@@ -1,0 +1,30 @@
+{#
+ # Where a goal stands: the counter toward the next published milestone, then each milestone shown — the published
+ # ones, and the hidden ones once unlocked. Variables: `goal` (GoalDefinition), `progress` (Progress), and, optional,
+ # `title` (the heading, the goal's identifier by default) and `texts` (the words shown, English by default).
+ #}
+{% set texts = {next: 'Next milestone', reached: 'Unlocked', complete: 'Every published milestone is reached'}|merge(texts|default({})) %}
+{% set heading_id = 'milestones-' ~ goal.id %}
+{% set next = progress.next %}
+<section class="milestones" aria-labelledby="{{ heading_id }}">
+    <h2 id="{{ heading_id }}" class="milestones-title">{{ title|default(goal.id) }}</h2>
+    {% if next is not null %}
+        <p class="milestones-next">
+            <label for="{{ heading_id }}-bar">{{ texts.next }}: {{ goal.label(next.id) }}</label>
+            <progress id="{{ heading_id }}-bar" max="{{ next.threshold }}" value="{{ progress.value }}">{{ progress.percentToNext }} %</progress>
+            <span class="milestones-count">{{ progress.value }} / {{ next.threshold }}</span>
+        </p>
+    {% else %}
+        <p class="milestones-complete">{{ texts.complete }}</p>
+    {% endif %}
+    <ol class="milestones-list">
+        {% for milestone in progress.visible %}
+            {% set unlocked = progress.unlocks.isUnlocked(milestone.id) %}
+            <li class="milestones-item"{% if unlocked %} data-unlocked{% endif %}>
+                <span class="milestones-label">{{ goal.label(milestone.id) }}</span>
+                <span class="milestones-threshold">{{ milestone.threshold }}</span>
+                {% if unlocked %}<span class="milestones-reached">{{ texts.reached }}</span>{% endif %}
+            </li>
+        {% endfor %}
+    </ol>
+</section>
