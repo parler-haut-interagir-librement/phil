@@ -9,6 +9,7 @@ use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
+use Override;
 use Phil\NotificationsBundle\Application\Preferences\DigestFrequency;
 use Phil\NotificationsBundle\Application\Preferences\QuietHours;
 use Phil\NotificationsBundle\Application\Preferences\RecipientSettings;
@@ -74,6 +75,19 @@ final class DbalPreferencesTest extends TestCase
         $preferences->forget('42');
         self::assertSame(DigestFrequency::Never, $preferences->settingsFor('42')->digest);
         self::assertSame(['43'], $connection->fetchFirstColumn('SELECT recipient FROM phil_notification_preferences'));
+    }
+
+    public function testAFirstSaveThatMeetsAnotherWritesOverItInsteadOfFailing(): void
+    {
+        $connection = $this->connection(wrapper: RowAppearsAfterTheRead::class);
+        self::assertInstanceOf(RowAppearsAfterTheRead::class, $connection);
+        $preferences = new DbalPreferences($connection);
+
+        $preferences->save('42', new RecipientSettings(DigestFrequency::Daily, locale: 'fr'));
+
+        self::assertSame(2, $connection->reads, 'the save is made again after the conflict');
+        self::assertSame(['{"digest":"daily","quiet_hours":null,"opt_outs":[],"locale":"fr"}'], $connection->fetchFirstColumn('SELECT settings FROM phil_notification_preferences WHERE recipient = ?', ['42']));
+        self::assertFalse($connection->isTransactionActive());
     }
 
     public function testASavedRecipientIsAnIdentifier(): void
@@ -162,9 +176,12 @@ final class DbalPreferencesTest extends TestCase
         self::assertTrue(NotificationTables::configure($event->getSchema())->hasTable(NotificationTables::PREFERENCES));
     }
 
-    private function connection(bool $withTables = true): Connection
+    /**
+     * @param class-string<Connection> $wrapper
+     */
+    private function connection(bool $withTables = true, string $wrapper = Connection::class): Connection
     {
-        $connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+        $connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true, 'wrapperClass' => $wrapper]);
 
         if ($withTables) {
             foreach ($connection->getDatabasePlatform()->getCreateTablesSQL(NotificationTables::configure(Schema::editor()->create())->getTables()) as $sql) {
@@ -181,5 +198,27 @@ final class DbalPreferencesTest extends TestCase
         $entityManager->method('getConnection')->willReturn($connection);
 
         return $entityManager;
+    }
+}
+
+/**
+ * A connection where another request writes the first row of the recipient just after this one first looked for it:
+ * the read finds nothing, and the insert that follows meets the primary key. Here the other row shares the transaction
+ * and goes with its rollback; the save made again inserts its own.
+ */
+final class RowAppearsAfterTheRead extends Connection
+{
+    public int $reads = 0;
+
+    #[Override]
+    public function fetchOne(string $query, array $params = [], array $types = []): mixed
+    {
+        if (str_starts_with($query, 'SELECT 1 FROM phil_notification_preferences') && 1 === ++$this->reads) {
+            $this->insert('phil_notification_preferences', ['recipient' => '42', 'settings' => '{"digest":"weekly","opt_outs":[]}']);
+
+            return false;
+        }
+
+        return parent::fetchOne($query, $params, $types);
     }
 }

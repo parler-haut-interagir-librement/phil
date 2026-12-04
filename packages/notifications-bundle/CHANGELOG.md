@@ -8,7 +8,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.5.2-alpha.
 
-Documentation only.
+### Fixed
+
+- `DbalPreferences::save()` no longer fails when two first saves of the same recipient meet, say a double submit of the
+  settings form: the second insert hits the primary key, its transaction is rolled back, and the save is made once more,
+  which finds the row the first one wrote and writes over it, instead of throwing `UniqueConstraintViolationException`.
+  The recipient is checked before the row is read, as it was before the insert.
 
 ### Security
 
