@@ -23,11 +23,13 @@ Every public type of the package, with its role.
 | `Application\SecurityEventTokenReader` | Checks a security event token's signature, issuer, audience and age. |
 | `Application\SecurityEventReceiver` | Acts on the events of a token: sessions closed, subjects held or released, events dispatched. |
 | `Application\Receipt` | What came of a token: received before, events, sessions closed. |
-| `Application\ReplayGuard` | The identifiers of the tokens acted on, in a PSR-6 pool. |
+| `Application\ReplayGuard` | The tokens received, reserved under a lock and marked once acted on, in a PSR-6 pool; the stable identifier of a token. |
 | `Application\LinkedSessions` | The account a subject is linked to, and the closing of its sessions through the bundle. |
 | `Application\Contract\SubjectHolds` | The port of the held subjects. |
 | `Application\Event\SecurityEventReceived` | The event dispatched once per security event acted on. |
+| `Application\Event\SigningKeysServedStale` | The event dispatched when Google's keys could not be read again and their last copy was served. |
 | `Application\Exception\TransmitterUnreachable` | The transmitter's keys could not be read: the endpoint answers 503. |
+| `Application\Exception\StateNotKept` | A hold, a release or the mark of a token not written: the endpoint answers 503. |
 
 ## Infrastructure
 
@@ -38,6 +40,7 @@ Every public type of the package, with its role.
 | `Infrastructure\Http\SafeHttpTransport` | Symfony's `HttpClientInterface` over phil/safe-http, for Symfony's OpenID Connect pieces. |
 | `Infrastructure\Http\SafeHttpResponse`, `Infrastructure\Http\ReadChunk` | An answer read by phil/safe-http, and its chunks, as Symfony's contract gives them. |
 | `Infrastructure\Cache\CacheSubjectHolds` | The held subjects in a PSR-6 pool. |
+| `Infrastructure\Cache\StaleSigningKeys` | The cache of Google's keys given to both verifiers, which serves their last copy for 24 hours while Google cannot be read. |
 | `Infrastructure\DependencyInjection\GoogleServices` | The services, from the configuration. |
 | `PhilIdentityProviderGoogleBundle` | The bundle and its configuration tree. |
 

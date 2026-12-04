@@ -23,21 +23,25 @@ stateless, and left to anonymous access by the firewall: the token's signature i
    further, a JWT in the compact form.
 2. Its signature: RS256 only, against the keys the configuration document
    `https://accounts.google.com/.well-known/risc-configuration` names, read through phil/safe-http and cached, by
-   Symfony's `OidcSignatureVerifier`.
+   Symfony's `OidcSignatureVerifier`; while Google cannot be read, the last copy of the keys is served for 24 hours
+   (see [configuration](configuration.md#when-google-cannot-be-read)).
 3. Its claims: the issuer `https://accounts.google.com/`, one of `risc.audiences` among its audiences, an identifier
    (`jti`), an issue time no older than `risc.max_age` and at most five minutes ahead, and an `events` object of 16
    events at most. A token without `events` — an ID token, for example — is refused.
-4. A token whose identifier was acted on before is acknowledged without being acted on again.
+4. The token is reserved by its issuer and identifier, under a lock of `risc.lock_factory`: a token acted on before,
+   or being acted on by another delivery at the same time, is acknowledged without being acted on again.
 
 | Answer | When |
 |---|---|
 | `202 Accepted` | The token was acted on, or was received before. |
 | `400` with `{"err": "…", "description": "…"}` | The token is refused: `invalid_request` (not a security event token, too long, too old), `authentication_failed` (the signature), `invalid_issuer`, `invalid_audience`. |
-| `503` with `Retry-After: 60` | Google's keys could not be read: Google sends the token again later. |
+| `503` with `Retry-After: 60` | Google's keys could not be read, and no copy of them is left to serve, or a store did not write what the token asked — a hold, a release, the mark of the token: Google sends the token again later. |
 | `404` | `risc.enabled` is off. |
 
-A token is remembered only once it was acted on, so that a failure halfway — the database down — lets Google's retry
-finish the work.
+A reservation lasts five minutes; once the token was acted on, it is marked for `risc.max_age`. A failure halfway —
+the database down, a hold not written, a listener that throws, a mark the pool refuses — gives the token back and is
+never answered `202`, so that Google's retry finishes the work. The cache pool and the lock store must be shared by
+the application's servers.
 
 ## What each event does
 
@@ -61,14 +65,15 @@ as RFC 8417 asks. An event whose subject is not an issuer and a subject identifi
 which this package never kept — names no account.
 
 After acting, the receiver dispatches one `SecurityEventReceived` per event, with the provider, the type, the account's
-identifier, the reason and the sessions closed: see [Extension points](extension-points.md#the-event).
+identifier, the reason, the sessions closed and the token's stable identifier: see [Extension points](extension-points.md#the-event).
 
 ## Held accounts
 
 A Google account disabled as hijacked is held: `GoogleSignIn` refuses it, with `external.failed`, until an
 `account-enabled` event releases it. The holds are kept by `CacheSubjectHolds` in a PSR-6 pool, without expiry, under a
 hash of the provider and the subject. The pool must keep what it is given — a Doctrine DBAL, PDO or Redis pool without
-eviction —, not a filesystem cache a deploy clears, or a held account is let in again:
+eviction —, not a filesystem cache a deploy clears, or a held account is let in again. A hold or a release the pool
+refuses to write is answered `503`, and Google sends the token again:
 
 ```yaml
 framework:

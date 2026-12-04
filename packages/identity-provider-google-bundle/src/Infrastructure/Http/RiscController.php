@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\IdentityProviderGoogleBundle\Infrastructure\Http;
 
+use Phil\IdentityProviderGoogleBundle\Application\Exception\StateNotKept;
 use Phil\IdentityProviderGoogleBundle\Application\Exception\TransmitterUnreachable;
 use Phil\IdentityProviderGoogleBundle\Application\SecurityEventReceiver;
 use Phil\IdentityProviderGoogleBundle\Application\SecurityEventTokenReader;
@@ -18,7 +19,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * The push endpoint of security events (RFC 8935), `phil_identity_provider_google_risc`: the transmitter posts one
  * token, `application/secevent+jwt`, and is answered `202 Accepted` once it was acted on, a `400` with the error code
- * and a description otherwise, or a `503` when the keys could not be read, so that it sends the token again. A body
+ * and a description otherwise, or a `503` when the keys could not be read or a store did not keep what the token
+ * asked, so that it sends the token again. A body
  * is read to one byte past `SecurityEventTokenReader::MAX_LENGTH` and no further. It is not found while the receiver
  * is off.
  */
@@ -55,7 +57,7 @@ final readonly class RiscController
             $this->receiver->receive(trim($body));
         } catch (InvalidSecurityEventToken $invalid) {
             return $this->error($invalid);
-        } catch (TransmitterUnreachable) {
+        } catch (TransmitterUnreachable|StateNotKept) {
             return new Response('', Response::HTTP_SERVICE_UNAVAILABLE, ['Retry-After' => '60', 'Cache-Control' => 'no-store']);
         }
 

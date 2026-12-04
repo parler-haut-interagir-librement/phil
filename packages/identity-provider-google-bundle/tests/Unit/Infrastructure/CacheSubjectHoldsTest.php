@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Phil\IdentityProviderGoogleBundle\Tests\Unit\Infrastructure;
 
+use Phil\IdentityProviderGoogleBundle\Application\Exception\StateNotKept;
 use Phil\IdentityProviderGoogleBundle\Infrastructure\Cache\CacheSubjectHolds;
+use Phil\IdentityProviderGoogleBundle\Tests\Fixture\RefusingPool;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 
@@ -23,6 +26,24 @@ final class CacheSubjectHoldsTest extends TestCase
         self::assertFalse($holds->isHeld('googles', ''));
         $holds->release('google', 's');
         self::assertFalse($holds->isHeld('google', 's'));
+    }
+
+    public function testAHoldThePoolDoesNotSaveThrows(): void
+    {
+        $this->expectExceptionObject(StateNotKept::hold());
+        new CacheSubjectHolds(new RefusingPool())->hold('google', 's');
+    }
+
+    public function testAReleaseThePoolDoesNotWriteThrows(): void
+    {
+        $this->expectExceptionObject(StateNotKept::release());
+        new CacheSubjectHolds(new RefusingPool(saves: 1))->release('google', 's');
+    }
+
+    #[DoesNotPerformAssertions]
+    public function testReleasingASubjectNotHeldIsNoFailure(): void
+    {
+        new CacheSubjectHolds(new ArrayAdapter())->release('google', 's');
     }
 
     public function testAHoldDoesNotExpire(): void

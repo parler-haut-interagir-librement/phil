@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e280572e0fcacb28a61e752864cc5328a70dddde3fcb3ba379e63306f6d2e828 -->
+<!-- phil-dev source-sha256=bf934f17f3fb228568ae942d006481ad58c97919d4d5049863a38e01fa19bdce -->
 # Cross-Account Protection
 
 La Cross-Account Protection (RISC) de Google avertit les applications auxquelles une personne se connecte avec Google
@@ -24,22 +24,26 @@ signature du jeton qui authentifie Google.
 1. Le corps est `application/secevent+jwt` — ou `application/jwt` —, de 16 Kio au plus, lu jusqu'à un octet au-delà et pas plus loin, un JWT en forme compacte.
 2. Sa signature : RS256 seulement, contre les clés que nomme le document de configuration
    `https://accounts.google.com/.well-known/risc-configuration`, lu par phil/safe-http et mis en cache, par
-   l'`OidcSignatureVerifier` de Symfony.
+   l'`OidcSignatureVerifier` de Symfony ; quand Google ne peut pas être lu, la dernière copie des clés est servie
+   pendant 24 heures (voir la [configuration](configuration.md#quand-google-ne-peut-pas-être-lu)).
 3. Ses revendications : l'émetteur `https://accounts.google.com/`, l'un des `risc.audiences` parmi ses audiences, un
    identifiant (`jti`), une heure d'émission qui n'est pas plus vieille que `risc.max_age` et au plus cinq minutes dans
    le futur, et un objet `events` de 16 événements au plus. Un jeton sans `events` — un jeton d'identité, par exemple —
    est refusé.
-4. Un jeton dont l'identifiant a déjà été traité est acquitté sans qu'on agisse de nouveau.
+4. Le jeton est réservé par son émetteur et son identifiant, sous un verrou de `risc.lock_factory` : un jeton déjà
+   traité, ou en cours de traitement par une autre livraison au même moment, est acquitté sans qu'on agisse de nouveau.
 
 | Réponse | Quand |
 |---|---|
 | `202 Accepted` | On a agi sur le jeton, ou il a été reçu auparavant. |
 | `400` avec `{"err": "…", "description": "…"}` | Le jeton est refusé : `invalid_request` (ce n'est pas un jeton d'événement de sécurité, trop long, trop vieux), `authentication_failed` (la signature), `invalid_issuer`, `invalid_audience`. |
-| `503` avec `Retry-After: 60` | Les clés de Google n'ont pas pu être lues : Google renverra le jeton plus tard. |
+| `503` avec `Retry-After: 60` | Les clés de Google n'ont pas pu être lues et aucune copie ne reste à servir, ou un magasin n'a pas écrit ce que le jeton demandait — une retenue, une levée, la marque du jeton : Google renverra le jeton plus tard. |
 | `404` | `risc.enabled` est désactivé. |
 
-Un jeton n'est mémorisé qu'une fois qu'on a agi sur lui, pour qu'un échec à mi-chemin — la base de données hors service
-— laisse la nouvelle tentative de Google terminer le travail.
+Une réservation dure cinq minutes ; une fois qu'on a agi sur le jeton, il est marqué pour `risc.max_age`. Un échec à
+mi-chemin — la base de données hors service, une retenue non écrite, un écouteur qui lève une exception, une marque que
+le bassin refuse — rend le jeton et ne reçoit jamais `202`, pour que la nouvelle tentative de Google termine le travail.
+Le bassin de cache et le magasin de verrous doivent être partagés par les serveurs de l'application.
 
 ## Ce que fait chaque événement
 

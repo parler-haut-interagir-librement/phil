@@ -6,9 +6,33 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.1-alpha.
+The next version is 0.2.0-alpha: the receiver of security events needs a lock factory, and `ReplayGuard` and
+`SecurityEventReceived` change.
+
+### Added
+
+- `StaleSigningKeys`, the cache of Google's keys given to both of Symfony's `OidcSignatureVerifier` — the sign-in's and
+  the security events' —: each set of keys read from Google is kept a second time as a last copy, served while Google
+  cannot be read for at most 24 hours past the end of the freshness Google gave it by `Cache-Control`, never beyond. A
+  copy served is cached for 60 seconds at most, so that Google is tried again once a minute, and the refetch for an
+  unknown `kid` waits that minute too. Each time, a warning is logged and `SigningKeysServedStale` dispatched.
+- The option `risc.lock_factory`, `lock.factory` by default: the lock factory under which a security event token is
+  reserved.
+- `SecurityEventReceived::$tokenId`, the token's stable identifier, a SHA-256 of its issuer and identifier, the same on
+  every delivery, by which a listener that must act once tells deliveries apart.
+- `StateNotKept`, thrown when a store did not write what a security event asked of it.
+- symfony/lock and symfony/cache-contracts are required.
 
 ### Security
+
+- `ReplayGuard` no longer reads then writes a token's mark apart from the work: it reserves the token's issuer and
+  identifier under a lock of the Symfony Lock component before the receiver acts on it, marks it once acted on, and
+  gives it back on any failure — a hold not written, a listener that throws, a mark the pool refuses —, so that two
+  deliveries of a token at the same time do not both act, and a token is never acknowledged when its effects were not
+  kept. `remember()` is replaced by `reserve()`, `complete()` and `release()`.
+- `CacheSubjectHolds` throws `StateNotKept` when the pool does not save a hold or delete a release, instead of ignoring
+  the answer of `save()` and `deleteItem()`; `RiscController` then answers `503` with `Retry-After: 60`, so that Google
+  sends the token again, where it answered `202` and the hijacked account was not held.
 
 - `RiscController` reads the token with `RequestBody::read()` of phil/safe-http: a `Content-Length` past
   `SecurityEventTokenReader::MAX_LENGTH` is read as text, so that a length too long for an integer is refused before a

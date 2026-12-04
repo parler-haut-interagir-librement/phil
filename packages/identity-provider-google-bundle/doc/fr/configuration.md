@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7dc0e176664953e741d5b2ad5300a8d58dc3b37ed122a1828b49c9d1159916a4 -->
+<!-- phil-dev source-sha256=85cb12e179ebc1215526291683961bd177bb961dbcf61a9d8a1b2bb8ef535847 -->
 # Configuration
 
 Chaque option de `phil_identity_provider_google`, avec sa valeur par défaut.
@@ -22,6 +22,7 @@ phil_identity_provider_google:
         max_age: 604800
         hold_hijacked: true
         holds_pool: ~
+        lock_factory: lock.factory
 ```
 
 | Option | Valeur par défaut | Ce qu'elle fait |
@@ -42,6 +43,7 @@ phil_identity_provider_google:
 | `risc.max_age` | `604800` | Les secondes que peut avoir un jeton d'événement de sécurité, de 60 à 30 jours ; son identifiant est gardé aussi longtemps pour refuser un rejeu. |
 | `risc.hold_hijacked` | `true` | Si un compte Google désactivé parce qu'il a été détourné ne peut pas se connecter tant que Google ne l'a pas réactivé. |
 | `risc.holds_pool` | le bassin de cache | Le bassin PSR-6 des comptes retenus. Il doit conserver ce qu'on lui confie : voir [Cross-Account Protection](risc.md#held-accounts). |
+| `risc.lock_factory` | `lock.factory` | La fabrique de verrous qui rend atomique la réservation d'un jeton. Son magasin, comme le bassin de cache, doit être partagé par les serveurs de l'application : voir [Cross-Account Protection](risc.md#ce-que-vérifie-le-point-de-terminaison). |
 
 ## Ce qui est mis en cache
 
@@ -50,5 +52,23 @@ phil_identity_provider_google:
 | Le document de découverte de Google | 24 heures |
 | Le document de configuration de la Cross-Account Protection | 24 heures |
 | Les clés de Google | Aussi longtemps que le `Cache-Control` de Google le dit, 30 jours au plus, une heure quand il ne dit rien ; relues quand un jeton nomme une clé que le cache ne contient pas, au plus une fois par minute |
+| La dernière copie des clés de Google | 24 heures après la fin de leur fraîcheur : servie quand Google ne peut pas être lu, voir [plus bas](#quand-google-ne-peut-pas-être-lu) |
 | L'identifiant d'un jeton d'événement de sécurité reçu | `risc.max_age` |
 | Un compte retenu | Jusqu'à ce que Google le réactive |
+
+## Quand Google ne peut pas être lu
+
+Les clés de Google sont gardées deux fois : une fois aussi longtemps que Google les dit fraîches, et une fois de plus
+comme dernière copie. Quand il faut relire les clés et que Google ne peut pas l'être — une panne, une coupure du
+réseau, une réponse qui n'est pas un jeu de clés —, la dernière copie est servie à leur place, pendant au plus
+24 heures après la fin de leur fraîcheur, jamais au-delà. Une copie servie est mise en cache une minute au plus, pour
+que Google soit réessayé une fois la minute, et la relecture pour une clé que la copie ne contient pas attend aussi
+cette minute. Chaque fois, un avertissement est journalisé et `SigningKeysServedStale` est envoyé (voir les
+[points d'extension](extension-points.md#quand-les-clés-de-google-sont-servies-périmées)). Cela vaut pour les
+clés de la connexion comme pour celles des événements de sécurité, `StaleSigningKeys` enveloppant le bassin de cache
+des deux vérificateurs.
+
+Une clé que Google a mise en service pendant la panne n'est pas dans la copie : les jetons qu'elle signe sont refusés
+jusqu'à ce que Google réponde de nouveau, comme avant. Passé les 24 heures, une connexion échoue et le point de
+terminaison des événements de sécurité répond `503`, comme quand aucune copie n'a été gardée.
+

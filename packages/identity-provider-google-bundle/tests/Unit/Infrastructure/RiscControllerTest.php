@@ -4,9 +4,15 @@ declare(strict_types=1);
 
 namespace Phil\IdentityProviderGoogleBundle\Tests\Unit\Infrastructure;
 
+use Phil\IdentityProviderGoogleBundle\Application\Event\SigningKeysServedStale;
+use Phil\IdentityProviderGoogleBundle\Application\LinkedSessions;
+use Phil\IdentityProviderGoogleBundle\Application\ReplayGuard;
+use Phil\IdentityProviderGoogleBundle\Application\SecurityEventReceiver;
 use Phil\IdentityProviderGoogleBundle\Application\SecurityEventTokenReader;
+use Phil\IdentityProviderGoogleBundle\Infrastructure\Cache\CacheSubjectHolds;
 use Phil\IdentityProviderGoogleBundle\Infrastructure\Http\RiscController;
 use Phil\IdentityProviderGoogleBundle\Tests\Fixture\FakeGoogle;
+use Phil\IdentityProviderGoogleBundle\Tests\Fixture\RefusingPool;
 use Phil\IdentityProviderGoogleBundle\Tests\Fixture\RiscHarness;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -107,6 +113,18 @@ final class RiscControllerTest extends TestCase
         self::assertSame(['err' => 'invalid_request', 'description' => 'The body is not a security event token in the compact form.'], json_decode((string) $response->getContent(), true));
     }
 
+    public function testAHoldThatCannotBeWrittenAsksForARetry(): void
+    {
+        $harness = new RiscHarness();
+        $receiver = new SecurityEventReceiver($harness->reader, new ReplayGuard($harness->cache, $harness->locks), new LinkedSessions($harness->identities, $harness->accounts), $harness->transmitter, new CacheSubjectHolds(new RefusingPool()));
+
+        $response = new RiscController($receiver)($this->post(RiscHarness::token('risc/event-type/account-disabled', ['reason' => 'hijacking']), 'application/secevent+jwt'));
+
+        self::assertSame(503, $response->getStatusCode());
+        self::assertSame('60', $response->headers->get('Retry-After'));
+        self::assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
+    }
+
     public function testKeysThatCannotBeReadAskForARetry(): void
     {
         $harness = new RiscHarness();
@@ -118,6 +136,32 @@ final class RiscControllerTest extends TestCase
         self::assertSame('60', $response->headers->get('Retry-After'));
         self::assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
         self::assertCount(2, $harness->openSessions());
+    }
+
+    public function testKeysKeptLetTokensInForADayWhileGoogleIsDown(): void
+    {
+        $harness = new RiscHarness();
+        /** @var list<SigningKeysServedStale> $served */
+        $served = [];
+        $harness->dispatcher->addListener(SigningKeysServedStale::class, static function (SigningKeysServedStale $event) use (&$served): void {
+            $served[] = $event;
+        });
+        self::assertSame(202, new RiscController($harness->receiver)($this->post(RiscHarness::token('risc/event-type/verification'), 'application/secevent+jwt'))->getStatusCode());
+
+        $harness->google->answers[FakeGoogle::JWKS] = new MockResponse('down', ['http_code' => 503]);
+        $harness->clock->sleep(3600);
+        $response = new RiscController($harness->receiver)($this->post(RiscHarness::token('risc/event-type/sessions-revoked'), 'application/secevent+jwt'));
+
+        self::assertSame(202, $response->getStatusCode());
+        self::assertSame([], $harness->openSessions());
+        self::assertCount(1, $served);
+        self::assertSame('risc', $served[0]->keys);
+        self::assertSame(FakeGoogle::NOW + 3600 + 86_400, $served[0]->servedUntil->getTimestamp());
+
+        $harness->clock->sleep(86_400);
+        $late = new RiscController($harness->receiver)($this->post(RiscHarness::token('risc/event-type/verification', claims: ['iat' => FakeGoogle::NOW + 3600 + 86_400]), 'application/secevent+jwt'));
+
+        self::assertSame(503, $late->getStatusCode());
     }
 
     public function testTheEndpointIsNotFoundWhileTheReceiverIsOff(): void

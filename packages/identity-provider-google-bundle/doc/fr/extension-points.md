@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=567a114c1c6ab497a80be4f7449b0798d90c58542195e34068f706908493fb95 -->
+<!-- phil-dev source-sha256=c73f81a4af34c2f2f3dd4ff5a298e96a56783f9592de4b98a3a44651814beaaa -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension ne sont stables qu'à partir de sa version 1.0. D'ici là, une version
@@ -36,7 +36,9 @@ services:
     Phil\IdentityProviderGoogleBundle\Application\Contract\SubjectHolds: '@App\Identity\DoctrineSubjectHolds'
 ```
 
-Le magasin doit être durable : un magasin qui oublie laisse un compte Google détourné se reconnecter.
+Le magasin doit être durable : un magasin qui oublie laisse un compte Google détourné se reconnecter. Une retenue ou
+une levée qu'il ne peut pas écrire lève `Application\Exception\StateNotKept` : le jeton reçoit alors `503` et est
+rendu, pour que Google le renvoie.
 
 ## L'événement
 
@@ -50,6 +52,11 @@ fermé les sessions et retenu ou libéré le sujet. Il ne porte que des identifi
 | `accountId` | L'identifiant du compte lié ; nul quand le sujet n'est lié à aucun compte, ou que l'événement ne nomme aucun sujet |
 | `reason` | Le `reason` de l'événement, tel que `hijacking` ou `bulk-account` ; nul s'il n'y en a pas |
 | `sessionsClosed` | Les sessions fermées |
+| `tokenId` | L'identifiant stable du jeton, un SHA-256 de son émetteur et de son identifiant, le même à chaque livraison |
+
+Une livraison qui a échoué à mi-chemin — une retenue non écrite, un écouteur qui a levé une exception — est rendue et
+traitée de nouveau quand Google réessaie : un écouteur peut donc voir un événement deux fois. Un écouteur qui doit agir
+une seule fois distingue les livraisons par `tokenId` et `type`.
 
 ```php
 use Phil\IdentityProviderGoogleBundle\Application\Event\SecurityEventReceived;
@@ -75,3 +82,18 @@ final readonly class AskForReview
 - La règle de l'adresse de confiance est fixe : une application qui ferait confiance à plus d'adresses laisserait un
   compte Google prendre le contrôle d'un compte qui n'est pas le sien.
 - Aucun jeton de Google n'est conservé, et aucun jeton de rafraîchissement n'est demandé.
+
+## Quand les clés de Google sont servies périmées
+
+`SigningKeysServedStale` est envoyé chaque fois que les clés de Google n'ont pas pu être relues et que la dernière
+copie a été servie à leur place, au plus une fois la minute par jeu de clés tant que Google reste injoignable :
+
+| Propriété | Contient |
+|---|---|
+| `keys` | `sign-in` pour les clés des jetons d'identité, `risc` pour celles des jetons d'événement de sécurité |
+| `staleSince` | Le moment où la fraîcheur que Google a donnée aux clés a pris fin |
+| `servedUntil` | Le dernier moment où la copie peut être servie, 24 heures plus tard |
+
+Un écouteur peut alerter qui exploite l'application avant la fin des 24 heures. Un avertissement est journalisé en même
+temps.
+
