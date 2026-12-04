@@ -1,0 +1,57 @@
+{
+    "name": "phil/barcode",
+    "description": "Print and read EAN, UPC, ISBN, Code 128 and GS1 barcodes, including discount labels from a scanner; QR codes have their own package.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "barcode",
+        "ean",
+        "upc",
+        "isbn",
+        "gtin",
+        "code128",
+        "gs1",
+        "gs1-128",
+        "digital-link",
+        "svg",
+        "scanner"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "phil/url": "^0.1@dev"
+    },
+    "require-dev": {
+        "ext-dom": "*",
+        "ext-gd": "*",
+        "phpunit/phpunit": "^13.4"
+    },
+    "suggest": {
+        "ext-gd": "For PngRenderer, the codes drawn as PNG images"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\Barcode\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\Barcode\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

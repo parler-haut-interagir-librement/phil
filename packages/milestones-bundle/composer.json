@@ -1,0 +1,68 @@
+{
+    "name": "phil/milestones-bundle",
+    "description": "Show supporters how close a goal is and unlock its milestones exactly once, counted from your Symfony events: Doctrine under a lock, Messenger, Twig bar.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "symfony-bundle",
+        "milestones",
+        "goals",
+        "progress",
+        "stretch-goals"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-mbstring": "*",
+        "doctrine/dbal": "^4.6",
+        "doctrine/orm": "^3.8",
+        "phil/milestones": "^0.1@dev",
+        "psr/clock": "^1.0",
+        "psr/event-dispatcher": "^1.0",
+        "symfony/config": "^8.2",
+        "symfony/console": "^8.2",
+        "symfony/dependency-injection": "^8.2"
+    },
+    "require-dev": {
+        "doctrine/doctrine-bundle": "^3.4",
+        "phpunit/phpunit": "^13.4",
+        "psr/log": "^3.0",
+        "symfony/clock": "^8.2",
+        "symfony/event-dispatcher": "^8.2",
+        "symfony/event-dispatcher-contracts": "^3.8",
+        "symfony/framework-bundle": "^8.2",
+        "symfony/http-kernel": "^8.2",
+        "symfony/messenger": "^8.2",
+        "symfony/twig-bundle": "^8.2",
+        "twig/twig": "^3.31.1"
+    },
+    "suggest": {
+        "symfony/messenger": "To count toward a goal from a worker, by a message that holds the goal's identifier and the count only",
+        "symfony/twig-bundle": "To show where a goal stands in Twig, with the progress bar template"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\MilestonesBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\MilestonesBundle\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

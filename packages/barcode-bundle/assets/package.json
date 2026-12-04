@@ -1,0 +1,24 @@
+{
+    "name": "@phil/barcode-bundle",
+    "description": "The Stimulus controller of phil/barcode-bundle, which reads a code from a handheld scanner or from the camera",
+    "version": "0.1.0",
+    "license": "MIT",
+    "type": "module",
+    "main": "src/scanner_controller.js",
+    "symfony": {
+        "controllers": {
+            "scanner": {
+                "main": "src/scanner_controller.js",
+                "webpackMode": "lazy",
+                "fetch": "lazy",
+                "enabled": true
+            }
+        },
+        "importmap": {
+            "@hotwired/stimulus": "^3.0"
+        }
+    },
+    "peerDependencies": {
+        "@hotwired/stimulus": "^3.0"
+    }
+}

@@ -1,0 +1,3 @@
+<div id="function">{{ barcode('4006381333931') }}</div>
+<div id="filter">{{ '(01)09506000134352(10)LOT7'|barcode('gs1-128', {title: 'Lot 7'}) }}</div>
+{{ barcode_scanner('code', {label: 'Article'}) }}

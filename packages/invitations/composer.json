@@ -1,0 +1,57 @@
+{
+    "name": "phil/invitations",
+    "description": "Let members invite new people without spam: personal invitations to one address or shared links with uses, quotas per inviter, grants applied on acceptance.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "invitations",
+        "invite",
+        "referral",
+        "onboarding",
+        "quota",
+        "shared-link",
+        "hmac"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-mbstring": "*",
+        "phil/access-links": "^0.2@dev",
+        "phil/url": "^0.1@dev",
+        "psr/clock": "^1.0"
+    },
+    "require-dev": {
+        "doctrine/dbal": "^4.6",
+        "phpunit/phpunit": "^13.4",
+        "psr/log": "^3.0",
+        "symfony/clock": "^8.2"
+    },
+    "suggest": {
+        "doctrine/dbal": "To keep the invitations and their acceptances in a database with DbalInvitationStore"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\Invitations\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\Invitations\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

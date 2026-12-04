@@ -1,0 +1,30 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `phil/barcode-bundle` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.0-alpha - 2026-12-08
+
+### Added
+
+- `PhilBarcodeBundle` and its configuration `phil_barcode`: the module width, bar height, quiet zones, legend, font
+  size and colours of every code; the prefix, suffix, stand-in for the group separator and suffix key of the handheld
+  scanners, and whether the camera is offered.
+- `Barcodes`, the service `phil_barcode.barcodes`: a code as SVG with the configured options, each overridable for one
+  code, and a scan read with the configured scanner.
+- `barcode()` in Twig, as a function and a filter, and `barcode_scanner()`, the scanner field with its label, its
+  camera button and its live region, in `templates/scanner.html.twig`.
+- The constraints `Gtin`, `Upc`, `Code128` and `Gs1`, with their validators, codes and French messages.
+- The Stimulus controller `phil--barcode-bundle--scanner`: a handheld scanner read as a keyboard, the camera through
+  the browser's Barcode Detection API where it exists, each code put in the field, announced and dispatched, the form
+  sent on demand, Escape and the button stopping the camera.
+- The Flex recipe, in `recipe/0.1`.
+- The browser suite, in `tests/Browser`: the codes and the scanner field at 375 pixels wide, checked by axe-core, and a
+  code typed as a scanner types it, read by the controller.
+- The documentation in `doc/`: installation, configuration, Twig, validation, scanner field, extension points, testing
+  and reference.
+- `composer.json`, `phil-dev.php` and `composer-dependency-analyser.php`; `CONTRIBUTING.md`, `SECURITY.md` and
+  `CODE_OF_CONDUCT.md`, each with its French twin beside it.

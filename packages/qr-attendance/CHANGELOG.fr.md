@@ -1,0 +1,31 @@
+<!-- phil-dev source-sha256=a97302fa283e577f6c6be1300d5e76242e98b42f84817d56f0042be2a17d1aeb -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/qr-attendance` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.0-alpha - 2026-12-08
+
+### Ajouté
+
+- `KeyId` : le nom d'une clé, écrit dans chaque code qu'elle signe, de 1 à 16 lettres minuscules ou chiffres.
+- Billets signés : `Ticket\SigningKey` et `Ticket\VerifyingKey`, clés Ed25519 tirées par libsodium et transportées en
+  base64 sûr pour les URL, le secret tenu hors des vidages ; `Ticket\SignedTicketIssuer`, le code
+  `T1~<clé>~<charge>~<signature>` de l'identifiant d'un titre d'accès, de ses points de contrôle, de son ouverture, de
+  sa fermeture et de ses entrées permises, jamais de son libellé, 512 octets au plus ; `Ticket\SignedTicketResolver`,
+  le `CredentialResolver` de phil/checkin qui ne lit un code que si sa signature tient sous l'une de 1 à 16 clés de
+  vérification, et rend un titre révoqué quand `Ticket\RevocationList` ou une autre `Ticket\RevocationListInterface`
+  le contient.
+- Codes de salle : `Room\RoomKey`, un secret de 32 à 64 octets dont la clé du MAC est dérivée par HKDF-SHA256 ;
+  `Room\RoomCodes`, le code `R1~<clé>~<point>~<fenêtre>~<mac>` d'un point de contrôle, qui change toutes les 5 à
+  300 secondes et reste lu de 0 à 4 fenêtres après la sienne, son MAC vérifié en temps constant avant sa fenêtre ;
+  `Room\RoomCode`, `Room\RoomCodeCheck` et `Room\RoomCodeStatus`.
+- `Room\RoomAttendance` et `Room\RoomScan` : la lecture d'un code de salle par un participant, consignée par le poste
+  de pointage au point de contrôle du code, sous la politique d'admission et dans le registre de phil/checkin.
+- `Exception\QrAttendanceExceptionInterface` et `Exception\InvalidQrAttendance`.
+- Les cibles de fuzz `ticket` et `room-code`, et le banc `QrAttendanceBench`.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.
