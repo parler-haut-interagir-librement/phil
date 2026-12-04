@@ -169,7 +169,9 @@ so, and for a missing width or height.
 `logo@2x.avif`, `logo.webp`, `logo.png`…, and gives the `src`, `srcset`, `sources`, `width` and `height` of a
 `Picture`; its options are `densities`, `widths`, `formats` and `fallbacks`. `image_filters('uploads/hall.jpg',
 ['hall_480', 'hall_960'])` gives the same props from the filter sets of LiipImagine, when it is installed, each set a
-candidate of its width, those of AVIF and WebP the sources. `picture_props(object)` asks them of the first service
+candidate of its width, those of AVIF and WebP the sources. `ux_image_props('uploads/hall.jpg', {width: 960, height:
+640})` gives them from the engine of Symfony UX Image, its provider, presets, quality and formats, without the `style`
+attribute of its own components. `picture_props(object)` asks them of the first service
 implementing `PicturePropsProvider` that supports the object, keeping only those that describe the image.
 
 `structured` describes the image as a schema.org `ImageObject` through `phil/structured-data`, when it is installed:

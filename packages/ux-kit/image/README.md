@@ -5,9 +5,9 @@ An image of the content, in two components under the prop names of Symfony UX Im
 small `image-preview` controller of an optional blurred preview: the sources are given whole, already produced. The
 Twig functions of the bundle of `phil/ux-kit` serve them: `image_origin()`, which keeps the images of other hosts off
 the page unless their host is listed, `image_sources()`, which reads the files of an image among the assets of
-AssetMapper, `image_filters()`, which reads the filter sets of LiipImagine, `picture_props()`, which asks a provider of
-the application, `image_json_ld()`, which describes an image to search engines, and `image_check()`, which warns in
-development of a text alternative or a size left wrong.
+AssetMapper, `image_filters()`, which reads the filter sets of LiipImagine, `ux_image_props()`, which reads the engine
+of Symfony UX Image, `picture_props()`, which asks a provider of the application, `image_json_ld()`, which describes an
+image to search engines, and `image_check()`, which warns in development of a text alternative or a size left wrong.
 
 ```twig {"preview":true}
 <twig:Picture
@@ -334,6 +334,44 @@ composer require liip/imagine-bundle
 
 The addresses are those of LiipImagine's resolver: those of another host than the page's, a bucket or a CDN, are
 refused unless `phil_ux_kit.image.hosts` lists it.
+
+### The engine of Symfony UX Image
+
+`ux_image_props()` gives the `src`, `srcset`, `sizes`, `sources`, `width`, `height`, `layout` and `fit` of a `Picture`,
+an `Image` or a `Hero` from Symfony UX Image: its provider, a CDN or the `phil-media` provider of `phil/media-bundle`,
+its presets, its quality, its formats and its widths. The recipe then writes them as its own markup made of classes,
+where `<twig:ux:picture>` would write a `style` attribute that a strict Content Security Policy drops.
+
+```yaml
+# config/packages/ux_image.yaml
+ux_image:
+    provider: '%env(UX_IMAGE_DSN)%'
+    quality: 75
+    presets:
+        banner: { width: 1600, height: 500 }
+```
+
+```twig
+<twig:Picture {{ ...ux_image_props('uploads/hall.jpg', {width: 960, height: 640}) }} alt="The main hall" />
+<twig:Image {{ ...ux_image_props('uploads/hall.jpg', {width: 480, height: 320, format: 'webp'}) }} alt="The main hall" />
+<twig:Hero {{ ...ux_image_props(media_source(page.cover, 'banner'), {preset: 'banner', layout: 'full-width', format: 'avif'}) }} alt="">
+    <h1>Welcome</h1>
+</twig:Hero>
+```
+
+The options are those of `ux_picture()`: `layout`, `width`, `height`, `fit`, `format`, `quality`, `priority`,
+`objectFit`, `breakpoints`, `operations` and `preset`. A `Picture` gets a source of each type of `ux_image.formats`
+that the provider writes, AVIF first; a pinned `format` gives a single type, for an `Image`, which has no sources.
+`priority: true` makes it the main image of the page, loaded at once, fetched first and preloaded. The width and the
+height are required, given or set by the preset, so that the space of the image is reserved before it loads; an unknown
+option is an error, and so is the function without Symfony UX Image, which stays optional and experimental:
+
+```sh
+composer require symfony/ux-image
+```
+
+The addresses are those of the provider: those of another host than the page's are refused unless
+`phil_ux_kit.image.hosts` lists it.
 
 ### From an object of the application
 

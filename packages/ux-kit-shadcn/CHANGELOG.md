@@ -4,6 +4,20 @@ All notable changes to `phil/ux-kit-shadcn` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.0-alpha.
+
+### Added
+
+- As in the PHIL UX kit, `ux_image_props()` of phil/ux-kit gives the `Image`, `Picture` and `Hero` recipes their
+  props from the engine of `symfony/ux-image` 3.8, experimental: its provider, its presets, its quality, its formats
+  and its widths, written with the utilities of the kit, never with a `style` attribute.
+
+### Changed
+
+- The development requirements include `symfony/ux-image` 3.8.
+
 ## 0.3.1-alpha - 2026-11-26
 
 ### Added

@@ -49,6 +49,8 @@ use Phil\MediaBundle\Infrastructure\Twig\Component\Img;
 use Phil\MediaBundle\Infrastructure\Twig\Component\Picture;
 use Phil\MediaBundle\Infrastructure\Twig\MediaExtension;
 use Phil\MediaBundle\Infrastructure\Twig\ResponsiveImages;
+use Phil\MediaBundle\Infrastructure\UxImage\MediaImageProvider;
+use Phil\MediaBundle\Infrastructure\UxImage\MediaImageProviderFactory;
 use Phil\MediaBundle\Infrastructure\Validator\MediaFileValidator;
 use Phil\SvgSanitizer\SvgSanitizer;
 use ReflectionClass;
@@ -63,6 +65,7 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurat
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Validator\ConstraintValidator;
+use Symfony\UX\Image\Provider\ProviderFactoryInterface;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 use Twig\Attribute\AsTwigFunction;
 
@@ -73,7 +76,8 @@ use Twig\Attribute\AsTwigFunction;
  * as an IPTC digital source type with phil/creation-disclosure, kept in the XMP of their renderings; tiny previews,
  * SVG images purified by phil/svg-sanitizer and served as images; the `Img` and `Picture` components, a file explorer
  * and its picker behind a role and a stateless CSRF token, the `phil_media` column type and its deletion behaviours, an
- * EasyAdmin field, and a profiler panel, each wired when what it needs is installed.
+ * EasyAdmin field, a profiler panel, and the `phil-media://default` provider of symfony/ux-image, each wired when what
+ * it needs is installed.
  */
 final class PhilMediaBundle extends AbstractBundle
 {
@@ -355,6 +359,13 @@ final class PhilMediaBundle extends AbstractBundle
                 ->tag('controller.service_arguments')
                 ->public();
             $services->set(ResponsiveImages::class)->args([new Reference(MediaLibrary::class), new Reference(MediaExtension::class), new Reference($port), new Reference('request_stack', ContainerInterface::NULL_ON_INVALID_REFERENCE)]);
+
+            // The library as a provider of symfony/ux-image, chosen by `ux_image.provider: 'phil-media://default'`.
+            if (interface_exists(ProviderFactoryInterface::class)) {
+                $services->set(MediaImageProviderFactory::class)
+                    ->args([new Reference(MediaLibrary::class), new Reference(MediaExtension::class)])
+                    ->tag('ux_image.provider_factory', ['provider' => MediaImageProvider::NAME]);
+            }
         }
 
         if (interface_exists(FieldConfiguratorInterface::class)) {

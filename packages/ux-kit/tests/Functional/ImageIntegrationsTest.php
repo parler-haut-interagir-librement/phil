@@ -12,7 +12,7 @@ use Twig\Error\RuntimeError;
 
 /**
  * The bridges of the image recipes: the `ImageObject` of an image in JSON-LD, the props of a picture from a provider,
- * and image_filters() without LiipImagine.
+ * and image_filters() and ux_image_props() without LiipImagine and Symfony UX Image.
  */
 #[CoversNothing]
 final class ImageIntegrationsTest extends KitTestCase
@@ -93,6 +93,16 @@ final class ImageIntegrationsTest extends KitTestCase
             self::fail('Nothing was refused.');
         } catch (RuntimeError $runtimeError) {
             self::assertStringContainsString('image_filters() reads the filter sets of LiipImagine: run "composer require liip/imagine-bundle".', $runtimeError->getMessage());
+        }
+    }
+
+    public function testUxImagePropsSaysWhenSymfonyUxImageIsMissing(): void
+    {
+        try {
+            $this->render("{{ ux_image_props('a.jpg', {width: 4, height: 4})|json_encode }}");
+            self::fail('Nothing was refused.');
+        } catch (RuntimeError $runtimeError) {
+            self::assertStringContainsString('ux_image_props() reads the engine of Symfony UX Image: run "composer require symfony/ux-image" and register its bundle.', $runtimeError->getMessage());
         }
     }
 }

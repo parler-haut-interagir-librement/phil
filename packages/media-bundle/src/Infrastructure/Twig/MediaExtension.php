@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Phil\MediaBundle\Infrastructure\Twig;
 
+use Phil\MediaBundle\Application\MediaLibrary;
 use Phil\MediaBundle\Application\MediaSchema;
 use Phil\MediaBundle\Application\UrlSigner;
+use Phil\MediaBundle\Domain\Exception\InvalidMedia;
 use Phil\MediaBundle\Domain\Model\Media;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -14,7 +16,9 @@ use Twig\Attribute\AsTwigFunction;
 /**
  * `media_url(media)`, `media_url(media, 'thumbnail', 'avif')`, `media_url(media, 'thumbnail', 'avif', 640)`,
  * `media_url(media, 'original', 'webp')`: the signed URL of a medium's file, of a format, or of one of its narrower
- * widths, valid for the configured time, or forever; `media_schema(media)`: the medium as schema.org data.
+ * widths, valid for the configured time, or forever; `media_schema(media)`: the medium as schema.org data;
+ * `media_source(media, 'card')`: the source of a raster image in a format, which the `phil-media` provider of
+ * symfony/ux-image turns into these URLs.
  *
  * With a time to live, the moment a URL expires is rounded up to a step — a tenth of the time to live, an hour at
  * most —, so that every page rendered during one step hands out the same URL, which a browser or a CDN can keep: a URL
@@ -22,6 +26,9 @@ use Twig\Attribute\AsTwigFunction;
  */
 final readonly class MediaExtension
 {
+    /** The name of a format, `original` included, as a source writes it. */
+    public const string FORMAT = '/^[a-z][a-z0-9_]{0,31}$/D';
+
     /**
      * @param int<1, max>|null $ttl how many seconds a URL stays valid at least; null, forever
      */
@@ -36,17 +43,47 @@ final readonly class MediaExtension
     #[AsTwigFunction(name: 'media_url')]
     public function url(Media $media, string $format = 'original', ?string $type = null, ?int $width = null): string
     {
-        $parameters = ['id' => $media->id, 'version' => $media->version(), 'format' => $format, 'type' => $type ?? 'webp'];
+        return $this->signed($media->id, $media->version(), $format, $type, $width);
+    }
+
+    /**
+     * The signed URL of a version of a medium known by its identifier, as `media_url()` gives it, without reading the
+     * medium.
+     */
+    public function signed(string $id, int $version, string $format = 'original', ?string $type = null, ?int $width = null): string
+    {
+        $parameters = ['id' => $id, 'version' => $version, 'format' => $format, 'type' => $type ?? 'webp'];
         $path = match (true) {
             null !== $width => $this->urls->generate('phil_media_format_width', [...$parameters, 'width' => $width]),
             'original' !== $format || null !== $type => $this->urls->generate('phil_media_format', $parameters),
-            default => $this->urls->generate('phil_media_original', ['id' => $media->id, 'version' => $media->version()]),
+            default => $this->urls->generate('phil_media_original', ['id' => $id, 'version' => $version]),
         };
         $expires = null === $this->ttl ? null : $this->expires($this->ttl);
         $base = $this->urls->getContext()->getBaseUrl();
         $signed = substr($path, \strlen($base));
 
         return $path.'?'.http_build_query(['expires' => $expires, 'signature' => $this->signer->signature($signed, $expires)]);
+    }
+
+    /**
+     * `{id}/{version}/{format}`: what symfony/ux-image takes as the `src` of a raster image, for its `phil-media`
+     * provider, which renders it in that format at the declared width nearest above the one asked for. The version
+     * is in the source, so that a new file gets new URLs.
+     *
+     * @throws InvalidMedia when the medium is not a raster image, or the name is not that of a format
+     */
+    #[AsTwigFunction(name: 'media_source')]
+    public function source(Media $media, string $format = 'original'): string
+    {
+        if (!\in_array($media->file()->mimeType, MediaLibrary::RASTER_TYPES, true)) {
+            throw InvalidMedia::because(\sprintf('Only a raster image has a source for symfony/ux-image; give media_url() of a %s.', $media->file()->mimeType));
+        }
+
+        if (1 !== preg_match(self::FORMAT, $format)) {
+            throw InvalidMedia::because(\sprintf('A format is 1 to 32 lower-case letters, digits or "_"; "%s" is not.', $format));
+        }
+
+        return $media->id.'/'.$media->version().'/'.$format;
     }
 
     /**

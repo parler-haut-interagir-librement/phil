@@ -42,6 +42,7 @@
         "symfony/panther": "^2.4",
         "symfony/process": "^8.2",
         "symfony/twig-bundle": "^8.2",
+        "symfony/ux-image": "^3.8",
         "symfony/ux-toolkit": "^3.8",
         "symfony/ux-twig-component": "^3.8",
         "symfony/web-link": "^8.2",

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=597e8d608c20397c9d320c16c181af5f472670d7243bfd8d956ebec2969d6e54 -->
+<!-- phil-dev source-sha256=4fce0bc674d76452aab744af687f4548d0e50a115a802a6e328a5178d66f695d -->
 # Référence
 
 | Fichier | Ce que c'est |
@@ -15,6 +15,7 @@
 | `src/Application/Contract/PicturePropsProvider.php` | `Phil\UxKit\Application\Contract\PicturePropsProvider` : ce qu'implémente un service, balisé `phil_ux_kit.picture_props` par l'autoconfiguration, pour donner les props d'une image pour les objets qu'il prend en charge |
 | `src/Infrastructure/Console/MigrateImagesCommand.php` | `phil:ux-kit:migrate-images` : les propositions d'`ImageMigration` pour les gabarits d'un projet, écrites avec `--write` ; enregistrée avec le composant Console |
 | `src/Infrastructure/LiipImagine/ImageFilters.php` | `Phil\UxKit\Infrastructure\LiipImagine\ImageFilters` : les props d'une `Picture` à partir des jeux de filtres de LiipImagine appliqués à une image |
+| `src/Infrastructure/UxImage/UxImageProps.php` | `Phil\UxKit\Infrastructure\UxImage\UxImageProps` : les props d'une `Image`, d'une `Picture` ou d'un `Hero` à partir du moteur de rendu de Symfony UX Image |
 | `src/Infrastructure/DependencyInjection/ImageFiltersPass.php` | Écarte `ImageFilters` quand les services de LiipImagine ne sont pas enregistrés |
 | `src/Infrastructure/StructuredData/ImageJsonLd.php` | `Phil\UxKit\Infrastructure\StructuredData\ImageJsonLd` : l'`ImageObject` d'une image, ajouté au graphe de la page ou écrit dans son propre script JSON-LD |
 | `src/Application/CelebrationStream.php` | `Phil\UxKit\Application\CelebrationStream` : le `<turbo-stream action="celebrate">` qui joue une célébration depuis le serveur, et la liste des effets, `EFFECTS` |
@@ -22,7 +23,7 @@
 | `src/Infrastructure/Twig/CelebrationExtension.php` | `celebrate()` et `celebration_messages()` |
 | `src/Application/Festivities.php`, `src/Application/Festivity.php` | `Phil\UxKit\Application\Festivities` : les fêtes du décor de saison, chacune une règle de phil/almanac, leurs décors, `DECORS`, les fêtes par défaut, `DEFAULTS`, et celle où tombe un moment, une fête sobre d'abord, puis la première de la liste, sous la forme d'une `Festivity` |
 | `src/Infrastructure/Twig/SeasonalDecorExtension.php` | `seasonal_decor()`, la fête d'un jour, null tant que le décor de saison est éteint |
-| `src/Infrastructure/Twig/ImageExtension.php` | `image_origin()`, `image_sources()`, `image_filters()`, `picture_props()`, `image_json_ld()` et `image_check()`, qui journalise les problèmes d'`ImageTextCheck` en avertissements quand `phil_ux_kit.image.check` est actif |
+| `src/Infrastructure/Twig/ImageExtension.php` | `image_origin()`, `image_sources()`, `image_filters()`, `ux_image_props()`, `picture_props()`, `image_json_ld()` et `image_check()`, qui journalise les problèmes d'`ImageTextCheck` en avertissements quand `phil_ux_kit.image.check` est actif |
 | `src/Test/BrowserTestCase.php` | `Phil\UxKit\Test\BrowserTestCase` : un Chrome sans interface sur la page des recettes d'un kit, ses modes tels quels et sous la politique stricte, qui fait échouer un test sur tout ce que le navigateur a refusé, et les aides d'un test en navigateur |
 | `src/Test/Screenshots.php` | `Phil\UxKit\Test\Screenshots` : la capture d'une partie d'une page comparée à sa référence, toutes deux à une échelle de sa largeur CSS, dans une tolérance, sur GD |
 | `src/Test/RecipesPage.php` | `Phil\UxKit\Test\RecipesPage` : la racine web de chaque recette d'un kit, dans chaque mode tel quel et sous une politique de sécurité du contenu stricte, avec sa feuille de style, celle de sa page, ses contrôleurs et les modules à côté, Stimulus et les fichiers de son dossier `media` |

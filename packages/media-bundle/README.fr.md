@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5206aaf7595c24acb8403989d6fcd95e6b98d69429408175149e3f37f524fed9 -->
+<!-- phil-dev source-sha256=e0cd2702f6f47bce76a1071e5becac52118e40639892264bcb5aea834bf5ee98 -->
 # phil/media-bundle
 
 **Des fichiers et des images téléversés, décrits, versionnés et servis à des URL signées dans les formats que vous
@@ -53,6 +53,7 @@ quand on l'ouvre directement.
 | `FilesystemStorage`, `FlysystemStorage`, `GdImageProcessor`, `BinaryEncoder`, `DoctrineMediaRepository` | Implémentés et testés |
 | URL signées : `UrlSigner`, `MediaController`, `media_url()`, `media_schema()` | Implémentées et testées |
 | Composants `Img` et `Picture`, `ResponsiveImages` ; `priority`, préchargé avec `symfony/web-link` | Implémentés et testés |
+| Le fournisseur `phil-media` de `symfony/ux-image` et `media_source()` | Implémentés et testés ; Symfony UX Image est expérimental |
 | Le type de colonne `phil_media`, `MediaFile`, les comportements à la suppression | Implémentés et testés |
 | L'explorateur de fichiers, `MediaPickerType`, les contrôleurs Stimulus | Implémentés et testés ; les contrôleurs vérifiés à la main |
 | Le champ EasyAdmin, `MediaField` ; le lien du menu vers l'explorateur, `MediaAdmin` | Implémentés et testés |
@@ -74,7 +75,7 @@ quand on l'ouvre directement.
 | [La médiathèque](doc/fr/library.md) | Téléverser, remplacer, décrire, attribuer une licence, les collections, lire l'original comme un flux, supprimer. |
 | [Formats et URL](doc/fr/formats.md) | Les formats et leurs transformations, le point focal, le rendu et les encodeurs, les métadonnées des rendus, les URL signées, le cache. |
 | [Stockage](doc/fr/storage.md) | Le répertoire, les systèmes de fichiers Flysystem (local, S3), la lecture en flux, un stockage propre à l'application. |
-| [Images adaptatives](doc/fr/images.md) | Les composants `Img` et `Picture` : tailles, `srcset`, types de fichiers, solutions de repli, priorité, aperçus. |
+| [Images adaptatives](doc/fr/images.md) | Les composants `Img` et `Picture` : tailles, `srcset`, types de fichiers, solutions de repli, priorité, aperçus ; le fournisseur de Symfony UX Image. |
 | [Enregistrements qui montrent des médias](doc/fr/doctrine.md) | Le type de colonne `phil_media`, la contrainte `MediaFile`, ce que fait une suppression. |
 | [L'explorateur de fichiers](doc/fr/admin.md) | Routes, liste, téléversements, les contrôleurs Stimulus, le sélecteur et son champ de formulaire. |
 | [EasyAdmin](doc/fr/easyadmin.md) | `MediaField` : un média dans un contrôleur CRUD, avec le sélecteur dans son formulaire ; l'explorateur dans le menu. |
@@ -104,8 +105,8 @@ $repository->save($media);
 
 PHP 8.5 ou plus récent avec `ext-fileinfo`, `ext-gd`, `ext-mbstring` et `ext-sodium` ; Doctrine ORM 3.7 ;
 Flysystem 3 ; la console, l'injection de dépendances, la configuration, HTTP Foundation et le noyau HTTP, Process, le
-routage, les contrats de services et UID de Symfony 8.2 ; l'horloge de PSR-20. Twig, les composants Twig, les
-composants de formulaire et de validation, AssetMapper, WebLink, EasyAdmin, `phil/browser-security-bundle`,
+routage, les contrats de services et UID de Symfony 8.2 ; l'horloge de PSR-20. Twig, les composants Twig, Symfony UX
+Image, les composants de formulaire et de validation, AssetMapper, WebLink, EasyAdmin, `phil/browser-security-bundle`,
 `phil/creation-disclosure`, `phil/svg-sanitizer` et libvips sont facultatifs.
 
 ## Contribuer

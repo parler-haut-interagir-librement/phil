@@ -43,6 +43,7 @@ use Phil\MediaBundle\Infrastructure\Twig\Component\Img;
 use Phil\MediaBundle\Infrastructure\Twig\Component\Picture;
 use Phil\MediaBundle\Infrastructure\Twig\MediaExtension;
 use Phil\MediaBundle\Infrastructure\Twig\ResponsiveImages;
+use Phil\MediaBundle\Infrastructure\UxImage\MediaImageProviderFactory;
 use Phil\MediaBundle\Infrastructure\Validator\MediaFileValidator;
 use Phil\MediaBundle\PhilMediaBundle;
 use Phil\SvgSanitizer\SvgSanitizer;
@@ -67,7 +68,9 @@ final class PhilMediaBundleTest extends TestCase
         $repository = new Reference(MediaRepository::class);
 
         self::assertSame('phil_media', $this->extension()->getAlias());
-        self::assertSame(['service_container', DoctrineMediaRepository::class, BinaryKeysListener::class, FilesystemStorage::class, GdImageProcessor::class, UrlSigner::class, DoctrineMediaReferences::class, SvgMinifier::class, SanitizingSvgPurifier::class, CreationDisclosureSourceType::class, MediaLibrary::class, MediaController::class, PlaceholdersCommand::class, MediaFileValidator::class, MediaPickerType::class, MediaExtension::class, ExplorerAccess::class, MediaAdminController::class, ResponsiveImages::class, MediaFieldConfigurator::class, Img::class, Picture::class], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', DoctrineMediaRepository::class, BinaryKeysListener::class, FilesystemStorage::class, GdImageProcessor::class, UrlSigner::class, DoctrineMediaReferences::class, SvgMinifier::class, SanitizingSvgPurifier::class, CreationDisclosureSourceType::class, MediaLibrary::class, MediaController::class, PlaceholdersCommand::class, MediaFileValidator::class, MediaPickerType::class, MediaExtension::class, ExplorerAccess::class, MediaAdminController::class, ResponsiveImages::class, MediaImageProviderFactory::class, MediaFieldConfigurator::class, Img::class, Picture::class], array_keys($container->getDefinitions()));
+        self::assertEquals([new Reference(MediaLibrary::class), new Reference(MediaExtension::class)], $container->getDefinition(MediaImageProviderFactory::class)->getArguments());
+        self::assertSame(['ux_image.provider_factory' => [['provider' => 'phil-media']]], $container->getDefinition(MediaImageProviderFactory::class)->getTags());
         self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
         self::assertEquals([new Reference('doctrine.orm.entity_manager')], $container->getDefinition(DoctrineMediaRepository::class)->getArguments());
         self::assertSame(DoctrineMediaRepository::class, (string) $container->getAlias(MediaRepository::class));

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=21e98c1120aeda8e84e74f8d518d1647eee09f3a89f876f48d47ba92c689c91a -->
+<!-- phil-dev source-sha256=36e09d3b13e51d74e29907931cf7125a8aced7f7592fb70ef85cf4558fb790e4 -->
 # Référence
 
 | Type | Nature | Rôle |
@@ -50,4 +50,5 @@
 | `Infrastructure\EasyAdmin\MediaAdmin` | `final class` | Le lien d'un menu EasyAdmin vers l'explorateur de fichiers |
 | `Infrastructure\Profiler\MediaDataCollector`, `MediaTrace`, `MediaReport`, `TraceableMediaStorage`, `TraceableImageProcessor` | profileur | Le panneau des médias, en mode débogage |
 | `Infrastructure\Http\MediaController` | contrôleur | Les URL signées ; `INLINE_TYPES`, les types qu'un navigateur peut afficher sans la politique « contenu d'usager » ; les images SVG purifiées en `image/svg+xml` |
-| `Infrastructure\Twig\MediaExtension` | fonctions Twig | `media_url()` (le fichier, un format, une largeur plus étroite), `media_schema()` |
+| `Infrastructure\Twig\MediaExtension` | fonctions Twig | `media_url()` (le fichier, un format, une largeur plus étroite), `media_schema()`, `media_source()` ; `signed()`, l'URL d'une version connue par son identifiant |
+| `Infrastructure\UxImage\MediaImageProvider`, `MediaImageProviderFactory` | fournisseur de Symfony UX Image | `phil-media://default` : les formats de la médiathèque à leurs URL signées, une largeur ramenée à une largeur déclarée |

@@ -6,6 +6,7 @@ namespace Phil\UxKit\Tests\Unit;
 
 use Phil\UxKit\Infrastructure\DependencyInjection\ImageFiltersPass;
 use Phil\UxKit\Infrastructure\LiipImagine\ImageFilters;
+use Phil\UxKit\Infrastructure\UxImage\UxImageProps;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -46,6 +47,17 @@ final class ImageFiltersPassTest extends TestCase
         self::assertFalse($container->hasDefinition(ImageFilters::class));
     }
 
+    public function testUxImagePropsStaysWithTheRendererOfSymfonyUxImageAlone(): void
+    {
+        $with = $this->container(['ux_image.renderer']);
+        $without = $this->container(['liip_imagine.cache.manager', 'liip_imagine.filter.configuration']);
+
+        new ImageFiltersPass()->process($with);
+        new ImageFiltersPass()->process($without);
+
+        self::assertSame([true, false, false, true], [$with->hasDefinition(UxImageProps::class), $with->hasDefinition(ImageFilters::class), $without->hasDefinition(UxImageProps::class), $without->hasDefinition(ImageFilters::class)]);
+    }
+
     /**
      * @param list<string> $services
      */
@@ -53,6 +65,7 @@ final class ImageFiltersPassTest extends TestCase
     {
         $container = new ContainerBuilder();
         $container->register(ImageFilters::class);
+        $container->register(UxImageProps::class);
 
         foreach ($services as $service) {
             $container->register($service);

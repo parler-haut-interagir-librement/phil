@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=11a57f6e62a617a07f800dd03ea4e55d211aa96ca658761ff07ade97febaca81 -->
+<!-- phil-dev source-sha256=985427dc6fe2a88b20d801188793d2398c664436420f85d9bd4afa2765595820 -->
 # Installation
 
 | Prérequis | Version | Pourquoi |
@@ -19,8 +19,9 @@
 | `symfony/uid` | ^8.2 | Les identifiants |
 | `symfony/service-contracts` | ^3.6 | La trace du profileur, réinitialisée entre les requêtes |
 | `psr/clock` | ^1.0 | Les dates de téléversement et l'expiration des URL signées ; le service `clock` du conteneur, qu'enregistre FrameworkBundle une fois `symfony/clock` installé |
-| `twig/twig` | facultatif | `media_url()`, `media_schema()`, l'explorateur de fichiers |
+| `twig/twig` | facultatif | `media_url()`, `media_schema()`, `media_source()`, l'explorateur de fichiers |
 | `symfony/ux-twig-component` | facultatif | Les composants `Img` et `Picture` |
+| `symfony/ux-image` | facultatif, ^3.8, expérimental | Le fournisseur `phil-media` de Symfony UX Image |
 | `symfony/form` | facultatif | `MediaPickerType` |
 | `symfony/validator` | facultatif | La contrainte `MediaFile` |
 | `symfony/asset-mapper` | facultatif | Les contrôleurs Stimulus, sans étape de construction |

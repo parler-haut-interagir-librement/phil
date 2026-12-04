@@ -26,6 +26,7 @@ use Phil\UxKit\Infrastructure\StructuredData\ImageJsonLd;
 use Phil\UxKit\Infrastructure\Twig\CelebrationExtension;
 use Phil\UxKit\Infrastructure\Twig\ImageExtension;
 use Phil\UxKit\Infrastructure\Twig\SeasonalDecorExtension;
+use Phil\UxKit\Infrastructure\UxImage\UxImageProps;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
@@ -33,13 +34,15 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ReferenceConfigurator;
+use Symfony\UX\Image\Renderer\ImageRendererInterface;
 
 /**
  * The PHP the recipes of the kit call from Twig: `image_origin()`, which keeps the images of other hosts off the page
  * unless their host is listed, `image_sources()`, which reads the files of an image among the assets, `image_check()`,
  * which warns in development of a text alternative or a size left wrong, and the bridges of the images:
- * `image_filters()` to the filter sets of LiipImagine, `picture_props()` to the services tagged
- * `phil_ux_kit.picture_props`, and `image_json_ld()` to phil/structured-data, each when it is installed; and
+ * `image_filters()` to the filter sets of LiipImagine, `ux_image_props()` to the engine of Symfony UX Image,
+ * `picture_props()` to the services tagged `phil_ux_kit.picture_props`, and `image_json_ld()` to phil/structured-data,
+ * each when it is installed; and
  * `celebrate()`, the Turbo Stream that plays a celebration from the server, with `celebration_messages()`, the words it
  * says in turn; and `seasonal_decor()`, the holiday of the day and its decor, from the rules of phil/almanac in the
  * configuration, when the seasonal decor is on. With the Console component, `phil:ux-kit:migrate-images` proposes the image recipes in place of the
@@ -148,6 +151,11 @@ final class PhilUxKitBundle extends AbstractBundle
                 ->args([new ReferenceConfigurator('liip_imagine.cache.manager'), new ReferenceConfigurator('liip_imagine.filter.configuration')]);
         }
 
+        if (interface_exists(ImageRendererInterface::class)) {
+            $services->set(UxImageProps::class)
+                ->args([new ReferenceConfigurator('ux_image.renderer')]);
+        }
+
         if (class_exists(ImageObject::class)) {
             $services->set(ImageJsonLd::class)
                 ->args([
@@ -167,6 +175,7 @@ final class PhilUxKitBundle extends AbstractBundle
                 new ReferenceConfigurator(ImageFilters::class)->nullOnInvalid(),
                 new ReferenceConfigurator(PictureProps::class),
                 new ReferenceConfigurator(ImageJsonLd::class)->nullOnInvalid(),
+                new ReferenceConfigurator(UxImageProps::class)->nullOnInvalid(),
             ])
             ->tag('twig.attribute_extension')
             ->tag('twig.runtime')

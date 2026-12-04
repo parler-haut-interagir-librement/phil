@@ -6,12 +6,14 @@ namespace Phil\UxKit\Infrastructure\DependencyInjection;
 
 use Override;
 use Phil\UxKit\Infrastructure\LiipImagine\ImageFilters;
+use Phil\UxKit\Infrastructure\UxImage\UxImageProps;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
 /**
  * Leaves `ImageFilters` out when the services of LiipImagine are not there, its classes installed but its bundle not
- * registered: `image_filters()` then says that LiipImagine is missing.
+ * registered: `image_filters()` then says that LiipImagine is missing. The same for `UxImageProps` and the renderer of
+ * Symfony UX Image, which `ux_image_props()` then says is missing.
  */
 final readonly class ImageFiltersPass implements CompilerPassInterface
 {
@@ -20,6 +22,10 @@ final readonly class ImageFiltersPass implements CompilerPassInterface
     {
         if (!$container->has('liip_imagine.cache.manager') || !$container->has('liip_imagine.filter.configuration')) {
             $container->removeDefinition(ImageFilters::class);
+        }
+
+        if (!$container->has('ux_image.renderer')) {
+            $container->removeDefinition(UxImageProps::class);
         }
     }
 }

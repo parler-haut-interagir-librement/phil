@@ -15,7 +15,8 @@ use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 /**
  * An application as small as the bundle needs: FrameworkBundle, DoctrineBundle on SQLite, Twig and its components, a
  * thumbnail format, the media routes under `/media` and the explorer under `/admin/media`. In the environment
- * `user_content`, phil/browser-security-bundle too, and the placeholders.
+ * `user_content`, phil/browser-security-bundle too, and the placeholders; in the environment `ux_image`,
+ * symfony/ux-image with the library as its provider.
  */
 final class TestKernel extends Kernel
 {
@@ -49,6 +50,10 @@ final class TestKernel extends Kernel
         if ('user_content' === $this->environment) {
             // The reports' rate limit needs symfony/rate-limiter, which the bundle installed alone does not have.
             $container->extension('phil_browser_security', ['reporting' => ['rate_limit' => ['enabled' => false]]]);
+        }
+
+        if ('ux_image' === $this->environment) {
+            $container->extension('ux_image', ['provider' => 'phil-media://default', 'presets' => ['thumb' => ['width' => 64, 'height' => 64]]]);
         }
 
         $container->services()->set('logger', NullLogger::class);

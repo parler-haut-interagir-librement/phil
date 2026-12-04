@@ -128,6 +128,16 @@ final class ShadcnKitTest extends KitTestCase
         );
     }
 
+    public function testAPictureFromTheEngineOfSymfonyUxImage(): void
+    {
+        $set = static fn (string $format): string => \sprintf('/img/hall.jpg?w=320&amp;h=240&amp;fit=cover&amp;fm=%1$s 320w, /img/hall.jpg?w=640&amp;h=480&amp;fit=cover&amp;fm=%1$s 640w', $format);
+
+        self::assertSame(
+            '<picture data-slot="picture"><source type="image/avif" srcset="'.$set('avif').'" sizes="auto, (min-width: 320px) 320px, 100vw"><source type="image/webp" srcset="'.$set('webp').'" sizes="auto, (min-width: 320px) 320px, 100vw"><source type="image/jpeg" srcset="'.$set('jpeg').'" sizes="auto, (min-width: 320px) 320px, 100vw"><img data-slot="image" class="block h-auto print:max-h-[85vh] max-w-full object-cover" src="/img/hall.jpg?w=320&amp;h=240&amp;fit=cover&amp;fm=jpeg" srcset="'.$set('jpeg').'" sizes="auto, (min-width: 320px) 320px, 100vw" alt="The hall" width="320" height="240" loading="lazy" decoding="async"></picture>',
+            $this->render('<twig:Picture {{ ...ux_image_props(\'hall.jpg\', {width: 320, height: 240}) }} alt="The hall" />'),
+        );
+    }
+
     public function testAnImageByWidthDecorativeOrRefused(): void
     {
         self::assertSame(

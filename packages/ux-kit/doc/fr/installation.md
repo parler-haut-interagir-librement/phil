@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a0bf5eb24d6a154295dfbdefddc74ee5d65495e862cf8b9b0d43e147b27ca4ee -->
+<!-- phil-dev source-sha256=a7baf1cb75ef82cb90930a50e2c05dde02801396f75da1d1704ab07b9083e5a2 -->
 # Installation
 
 ## La feuille de style
@@ -51,7 +51,8 @@ phil_ux_kit:
 de son fichier ou dit seulement que c'est une image, et pour une image sans largeur ou sans hauteur ; il suit le
 débogage du noyau à moins d'être posé.
 `image_sources()` lit les ressources d'AssetMapper, `symfony/asset-mapper`, quand il est installé ;
-`image_filters()` les jeux de filtres de LiipImagine, `liip/imagine-bundle` ; `image_json_ld()`, qu'appelle la prop
+`image_filters()` les jeux de filtres de LiipImagine, `liip/imagine-bundle` ; `ux_image_props()` le moteur de Symfony UX
+Image, `symfony/ux-image` avec son bundle inscrit ; `image_json_ld()`, qu'appelle la prop
 `structured` des recettes d'images, écrit par `phil/structured-data`. Chacun reste facultatif, et la fonction le dit
 quand son paquet manque.
 
