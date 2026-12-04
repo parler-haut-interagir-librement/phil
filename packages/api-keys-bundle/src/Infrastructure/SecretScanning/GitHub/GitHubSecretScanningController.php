@@ -8,6 +8,8 @@ use OpenSSLAsymmetricKey;
 use Phil\ApiKeysBundle\Application\ApiTokens;
 use Phil\ApiKeysBundle\Domain\Model\ApiToken;
 use Phil\ApiKeysBundle\Infrastructure\SecretScanning\Exception\UnreadableReport;
+use Phil\SafeHttp\Exception\RequestBodyTooLarge;
+use Phil\SafeHttp\RequestBody;
 use SodiumException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -60,9 +62,9 @@ final readonly class GitHubSecretScanningController
         }
 
         // One byte past the limit tells a body too long, without holding more of it than the limit allows.
-        $body = (string) stream_get_contents($request->getContent(true), LeakReport::MAX_BYTES + 1);
-
-        if (\strlen($body) > LeakReport::MAX_BYTES) {
+        try {
+            $body = RequestBody::read($request, LeakReport::MAX_BYTES);
+        } catch (RequestBodyTooLarge) {
             return new Response('', Response::HTTP_REQUEST_ENTITY_TOO_LARGE);
         }
 

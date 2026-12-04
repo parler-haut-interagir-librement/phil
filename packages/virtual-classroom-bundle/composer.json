@@ -27,6 +27,7 @@
         "ext-mbstring": "*",
         "ext-sodium": "*",
         "doctrine/dbal": "^4.6",
+        "phil/safe-http": "^0.2.5@dev",
         "phil/url": "^0.1.3@dev",
         "phil/virtual-classroom": "^0.1.2@dev",
         "psr/clock": "^1.0",

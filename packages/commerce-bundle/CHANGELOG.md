@@ -4,6 +4,17 @@ All notable changes to `phil/commerce-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.5-alpha.
+
+### Security
+
+- `PaymentWebhookController`, which anyone may post to, reads a notification with `RequestBody::read()` of
+  phil/safe-http: a `Content-Length` that declares more than `MAX_BYTES` is answered `413` before a byte is read, where
+  the body was read to one byte past the limit first; a body without a length, or longer than its length says, is still
+  read to one byte past it and no further. Requires `phil/safe-http`.
+
 ## 0.5.4-alpha - 2026-12-01
 
 ### Changed

@@ -106,6 +106,19 @@ final class PaymentWebhookControllerTest extends TestCase
         self::assertSame(PaymentWebhookController::MAX_BYTES + 1, ftell($stream));
     }
 
+    public function testALengthDeclaredPastTheLimitIsRefusedUnread(): void
+    {
+        [$controller] = $this->controller(0);
+        $stream = fopen('php://temp', 'r+');
+        self::assertIsResource($stream);
+        fwrite($stream, 'evt_1|succeeded|pi_1');
+        rewind($stream);
+        $request = Request::create('/webhooks/card', 'POST', server: ['HTTP_X_SIGNATURE' => 'ok', 'CONTENT_LENGTH' => (string) (PaymentWebhookController::MAX_BYTES + 1)], content: $stream);
+
+        self::assertSame(Response::HTTP_REQUEST_ENTITY_TOO_LARGE, $controller($request, 'card')->getStatusCode());
+        self::assertSame(0, ftell($stream));
+    }
+
     public function testABodyOfTheLongestLengthReachesTheGateway(): void
     {
         $gateway = new FakeGateway('card');

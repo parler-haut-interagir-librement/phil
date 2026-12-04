@@ -8,6 +8,8 @@ use Phil\IdentityProviderGoogleBundle\Application\Exception\TransmitterUnreachab
 use Phil\IdentityProviderGoogleBundle\Application\SecurityEventReceiver;
 use Phil\IdentityProviderGoogleBundle\Application\SecurityEventTokenReader;
 use Phil\IdentityProviderGoogleBundle\Domain\Exception\InvalidSecurityEventToken;
+use Phil\SafeHttp\Exception\RequestBodyTooLarge;
+use Phil\SafeHttp\RequestBody;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -41,16 +43,11 @@ final readonly class RiscController
             return $this->error(InvalidSecurityEventToken::malformed('The body is not application/secevent+jwt.'));
         }
 
-        $length = (int) $request->headers->get('Content-Length', '0');
-
-        if ($length > SecurityEventTokenReader::MAX_LENGTH) {
-            return $this->error(InvalidSecurityEventToken::malformed('The body is too long.'));
-        }
-
-        // Read before the token is verified: to one byte past the limit and no further, whatever the header says.
-        $body = (string) stream_get_contents($request->getContent(true), SecurityEventTokenReader::MAX_LENGTH + 1);
-
-        if (\strlen($body) > SecurityEventTokenReader::MAX_LENGTH) {
+        // Read before the token is verified: a declared length past the limit refused unread, the body read to one byte
+        // past the limit and no further, whatever the header says.
+        try {
+            $body = RequestBody::read($request, SecurityEventTokenReader::MAX_LENGTH);
+        } catch (RequestBodyTooLarge) {
             return $this->error(InvalidSecurityEventToken::malformed('The body is too long.'));
         }
 

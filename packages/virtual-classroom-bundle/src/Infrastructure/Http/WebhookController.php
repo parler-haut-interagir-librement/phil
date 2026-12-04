@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\VirtualClassroomBundle\Infrastructure\Http;
 
+use Phil\SafeHttp\Exception\RequestBodyTooLarge;
+use Phil\SafeHttp\RequestBody;
 use Phil\VirtualClassroom\Exception\InvalidValue;
 use Phil\VirtualClassroom\Exception\InvalidWebhook;
 use Phil\VirtualClassroom\Exception\Unsupported;
@@ -41,16 +43,11 @@ final readonly class WebhookController
             throw new NotFoundHttpException('No webhook has this address.');
         }
 
-        $length = $request->headers->get('Content-Length');
-
-        if (null !== $length && (int) $length > self::MAX_BYTES) {
-            return new Response('', Response::HTTP_REQUEST_ENTITY_TOO_LARGE);
-        }
-
-        // Read to one byte past the ceiling whatever the header says, absent or false.
-        $body = (string) stream_get_contents($request->getContent(true), self::MAX_BYTES + 1);
-
-        if (\strlen($body) > self::MAX_BYTES) {
+        // A declared length past the ceiling refused unread, the body read to one byte past it whatever the header says,
+        // absent or false.
+        try {
+            $body = RequestBody::read($request, self::MAX_BYTES);
+        } catch (RequestBodyTooLarge) {
             return new Response('', Response::HTTP_REQUEST_ENTITY_TOO_LARGE);
         }
 

@@ -46,8 +46,8 @@ fetched at its launch; the token opens that session only, while it is neither ab
 
 ## The statements
 
-The content posts or puts its statements to `statements` of the endpoint, one or a list of up to 50, 1 MiB at most.
-Each is checked before the learning record store keeps it:
+The content posts or puts its statements to `statements` of the endpoint, one or a list of up to 50, 1 MiB at most,
+read to one byte past it and no further. Each is checked before the learning record store keeps it:
 
 - the actor is the learner of the session, named by the same account — never another learner, a group or an e-mail
   address;

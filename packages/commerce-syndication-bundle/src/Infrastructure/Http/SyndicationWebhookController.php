@@ -8,6 +8,8 @@ use Doctrine\ORM\EntityManagerInterface;
 use Phil\CommerceSyndicationBundle\Application\Inbox;
 use Phil\CommerceSyndicationBundle\Domain\Exception\SyndicationRefused;
 use Phil\CommerceSyndicationBundle\Domain\Exception\UnknownPartner;
+use Phil\SafeHttp\Exception\RequestBodyTooLarge;
+use Phil\SafeHttp\RequestBody;
 use Phil\StandardWebhooks\Exception\WebhookException;
 use Phil\StandardWebhooks\WebhookHeaders;
 use Psr\Clock\ClockInterface;
@@ -35,9 +37,9 @@ final readonly class SyndicationWebhookController
     public function __invoke(Request $request, string $partner): Response
     {
         // The signature is checked on the bytes received: they are read to one byte past the limit and no further.
-        $body = (string) stream_get_contents($request->getContent(true), self::MAX_BYTES + 1);
-
-        if (\strlen($body) > self::MAX_BYTES) {
+        try {
+            $body = RequestBody::read($request, self::MAX_BYTES);
+        } catch (RequestBodyTooLarge) {
             return new Response(null, Response::HTTP_REQUEST_ENTITY_TOO_LARGE);
         }
 

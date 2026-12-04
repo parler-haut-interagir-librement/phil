@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Phil\VideoBundle\Infrastructure\Http;
 
 use JsonException;
+use Phil\SafeHttp\Exception\RequestBodyTooLarge;
+use Phil\SafeHttp\RequestBody;
 use Phil\VideoBundle\Application\Exception\InvalidVideo;
 use Phil\VideoBundle\Application\ViewingProgress;
 use Phil\VideoBundle\Application\ViewingTracker;
@@ -33,9 +35,9 @@ final readonly class ProgressController
         }
 
         // The origin is no sign-in: the body is read to one byte past the limit and no further.
-        $body = (string) stream_get_contents($request->getContent(true), self::MAX_BYTES + 1);
-
-        if (\strlen($body) > self::MAX_BYTES) {
+        try {
+            $body = RequestBody::read($request, self::MAX_BYTES);
+        } catch (RequestBodyTooLarge) {
             return $this->answer(Response::HTTP_REQUEST_ENTITY_TOO_LARGE);
         }
 

@@ -8,6 +8,8 @@ use Override;
 use Phil\IdentityProviderBundle\Application\AccountUser;
 use Phil\IdentityProviderBundle\Application\Exception\Refused;
 use Phil\IdentityProviderBundle\Application\Passkeys;
+use Phil\SafeHttp\Exception\RequestBodyTooLarge;
+use Phil\SafeHttp\RequestBody;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -58,10 +60,12 @@ final class PasskeyAuthenticator extends AbstractAuthenticator implements Intera
 
         try {
             // Signed out, anyone may post here: the body is read to one byte past the longest answer and no further.
-            $json = (string) stream_get_contents($request->getContent(true), Passkeys::MAX_RESPONSE + 1);
+            $json = RequestBody::read($request, Passkeys::MAX_RESPONSE);
             [$account, $verified] = $this->passkeys->signIn($json, $current instanceof AccountUser ? $current->account : null);
         } catch (Refused $refused) {
             throw new CustomUserMessageAuthenticationException($refused->reasons[0] ?? 'passkey.refused', [], 0, $refused);
+        } catch (RequestBodyTooLarge $tooLarge) {
+            throw new CustomUserMessageAuthenticationException('passkey.refused', [], 0, $tooLarge);
         }
 
         $user = new AccountUser($account);

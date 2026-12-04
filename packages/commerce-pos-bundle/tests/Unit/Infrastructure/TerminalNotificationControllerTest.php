@@ -76,6 +76,22 @@ final class TerminalNotificationControllerTest extends TestCase
         self::assertSame(TerminalNotificationController::MAX_BODY + 1, ftell($stream));
     }
 
+    public function testALengthDeclaredPastTheLimitIsRefusedUnread(): void
+    {
+        $till = new Till();
+        $entityManager = $this->createMock(EntityManagerInterface::class);
+        $entityManager->expects(self::never())->method('flush');
+        $controller = new TerminalNotificationController($till->terminalPayments, $entityManager, new MockClock());
+        $stream = fopen('php://temp', 'r+');
+        self::assertIsResource($stream);
+        fwrite($stream, '{}');
+        rewind($stream);
+        $request = Request::create('/', 'POST', server: ['CONTENT_LENGTH' => (string) (TerminalNotificationController::MAX_BODY + 1)], content: $stream);
+
+        self::assertSame(413, $controller($request)->getStatusCode());
+        self::assertSame(0, ftell($stream));
+    }
+
     public function testABodyOfTheLargestSizeIsRead(): void
     {
         $till = new Till();

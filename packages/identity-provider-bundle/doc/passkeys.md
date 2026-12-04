@@ -28,7 +28,7 @@ phil_identity_provider:
 
 The JSON requests carry the CSRF token in the header `X-CSRF-Token`. The answer of a registration or a sign-in is read
 to one byte past `Passkeys::MAX_RESPONSE`, 32 KiB, and no further, with or without a `Content-Length`: a longer one is
-refused with `passkey.refused`.
+refused with `passkey.refused`, unread when its `Content-Length` declares more.
 
 ## What is checked
 

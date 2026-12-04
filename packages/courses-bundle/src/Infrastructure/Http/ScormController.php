@@ -7,6 +7,8 @@ namespace Phil\CoursesBundle\Infrastructure\Http;
 use Phil\CoursesBundle\Application\Contract\CurrentLearner;
 use Phil\CoursesBundle\Application\Scorm\ScormRuntime;
 use Phil\CoursesBundle\Domain\Exception\AttemptRefused;
+use Phil\SafeHttp\Exception\RequestBodyTooLarge;
+use Phil\SafeHttp\RequestBody;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -37,16 +39,11 @@ final readonly class ScormController
 
     public function commit(Request $request): JsonResponse
     {
-        $length = $request->headers->get('Content-Length');
-
-        if (null !== $length && (int) $length > self::MAX_BYTES) {
-            return $this->error('The commit is too large.', Response::HTTP_REQUEST_ENTITY_TOO_LARGE);
-        }
-
-        // Read before the tokens are checked: to one byte past the limit and no further, whatever the header says.
-        $body = (string) stream_get_contents($request->getContent(true), self::MAX_BYTES + 1);
-
-        if (\strlen($body) > self::MAX_BYTES) {
+        // Read before the tokens are checked: a declared length past the limit refused unread, the body read to one byte
+        // past the limit and no further, whatever the header says.
+        try {
+            $body = RequestBody::read($request, self::MAX_BYTES);
+        } catch (RequestBodyTooLarge) {
             return $this->error('The commit is too large.', Response::HTTP_REQUEST_ENTITY_TOO_LARGE);
         }
 
