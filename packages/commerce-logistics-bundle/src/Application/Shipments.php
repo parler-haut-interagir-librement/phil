@@ -166,11 +166,11 @@ final readonly class Shipments
     }
 
     /**
-     * @return list<OrderLine> the lines of the order that leave in a parcel
+     * @return array<int, OrderLine> the lines of the order that leave in a parcel
      */
     private function shippingLines(Order $order): array
     {
-        return array_values(array_filter($order->lines(), $this->lineShipping->ships(...)));
+        return array_filter($order->lines(), $this->lineShipping->ships(...));
     }
 
     private function inOrder(Order $order, string $line): bool

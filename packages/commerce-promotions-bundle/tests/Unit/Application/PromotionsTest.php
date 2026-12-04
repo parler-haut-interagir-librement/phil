@@ -114,7 +114,10 @@ final class PromotionsTest extends TestCase
         $this->promotions->add(Promotion::amountOff('fifteen', 'Fifteen', Money::of(1_500, Currency::of('CAD')))->when(skus: ['DICE'], after: ['half'], exclusive: true));
         $this->promotions->add(Promotion::percentOff('late', 'Late', 100_000, Currency::of('CAD')));
 
-        self::assertSame([['product:DICE', 'Fifteen', -1_500]], $this->discounts($this->order(['DICE' => 1, 'PDF' => 1])));
+        $order = $this->order(['DICE' => 1, 'PDF' => 1]);
+
+        self::assertSame([['product:DICE', 'Fifteen', -1_500]], $this->discounts($order));
+        self::assertSame([['fifteen', null, 1]], array_map(static fn (array $applied): array => [$applied['promotion']->code, $applied['code'], \count($applied['adjustments'])], new PromotionEvaluator($this->promotions)->evaluate($order, $this->clock->now())));
     }
 
     /**

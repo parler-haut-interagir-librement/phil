@@ -86,6 +86,8 @@ return [
             'CastString' => [
                 'ignoreSourceCodeByRegex' => [
                     '\\$real = \\(string\\) realpath\\(\\$directory\\);',
+                    // The same for the backup directory, which `create()` has just made or found.
+                    '\\$directory = \\(string\\) realpath\\(\\$this->path\\);',
                 ],
             ],
             // The stream of the target is closed in a `finally` so that a failing writer does not keep it open one
