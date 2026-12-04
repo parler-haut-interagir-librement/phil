@@ -25,6 +25,7 @@ use Phil\Markup\Reader\Markdown\Layout;
 use Phil\Markup\Reader\Markdown\Resolver;
 use Phil\Markup\Reader\Markdown\Statblock;
 use Phil\Markup\Reader\Reading;
+use Phil\Markup\Reader\Tables;
 use Phil\Markup\Reader\Wiki\Containers;
 use Phil\Markup\Reader\Wiki\Dialect;
 use Phil\Markup\Reader\Wiki\Engine;
@@ -73,6 +74,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(Structures::class)]
 #[CoversClass(Pipeline::class)]
 #[CoversClass(WikiLinks::class)]
+#[CoversClass(Tables::class)]
 final class CreoleReaderTest extends TestCase
 {
     /**

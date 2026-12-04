@@ -71,6 +71,7 @@ return [
             ],
             'TrueValue' => [
                 'ignoreSourceCodeByRegex' => [
+                    '\\.\\.\\.array_diff_key\\(\\$cell, \\[\'text\' => true, \'header\' => true\\]\\),',
                     'public static function defaultPolicies\\(\\?array \\$mediaHosts = null, bool \\$extension = true, int \\$maxBytes = .*',
                 ],
             ],
@@ -81,24 +82,34 @@ return [
                     '\\$context = new Context\\(false\\);',
                 ],
             ],
-            // Limits declared as constants: mutating their declaration produces a mutant no reasonable test kills. The
+            // Limits declared as constants: mutating their declaration produces a mutant no reasonable test kills. In
+            // `Tables`, the width of a table without rows and the first key of the padding: see `DecrementInteger`. The
             // character after a check box, in `Structures::listing()`, is a space the content of the element loses
             // anyway; a UTF-8 character fits in four bytes at most, in `CreoleSyntax::escape()`, and a fifth is never
             // read.
             'IncrementInteger' => [
                 'ignoreSourceCodeByRegex' => [
                     'private const int MAX_.*',
+                    '\\$width = \\[\\] === \\$layout \\? 0 : max\\(array_column\\(\\$layout, 0\\)\\);',
+                    '\\$content\\[\\$index\\] = \\[\\.\\.\\.\\$cells, \\.\\.\\.array_fill\\(0, .*',
                     '.*substr\\(ltrim\\(\\$text\\), 3\\).*',
                     '\\$next = mb_substr\\(substr\\(\\$cursor\\->text, \\$cursor\\->position\\(\\) \\+ 1, 4\\), 0, 1\\);',
                 ],
             ],
-            // See `IncrementInteger`. The `|+` of a MediaWiki caption, in `MediaWikiSyntax::table()`: the attributes
+            // See `IncrementInteger`. In `Tables`: the width of a table without rows, which pads no row; the first key of
+            // the empty cells added to a row, which the spread renumbers; the room of zero or one column for a cell past the
+            // last column, both leaving it without `colspan` and every cell after it past the last column too; a rowspan of
+            // zero or one for a cell without one, both covering nothing below it. The `|+` of a MediaWiki caption, in `MediaWikiSyntax::table()`: the attributes
             // read before its bar are the same with or without the `+`. The space after the mark of a DokuWiki item or
             // definition, which the content loses anyway: keeping it or not gives the same text. The same for the space
             // after `:` that starts a definition of Markdown, which `ltrim()` removes from the text.
             'DecrementInteger' => [
                 'ignoreSourceCodeByRegex' => [
                     'private const int MAX_.*',
+                    '\\$width = \\[\\] === \\$layout \\? 0 : max\\(array_column\\(\\$layout, 0\\)\\);',
+                    '\\$content\\[\\$index\\] = \\[\\.\\.\\.\\$cells, \\.\\.\\.array_fill\\(0, .*',
+                    '\\$room = max\\(1, self::MAX_CELLS \\- \\$column\\);',
+                    '\\$rowspan = \\$cell\\[\'rowspan\'\\] \\?\\? 1;',
                     '.*str_starts_with\\(\\$text, \': \'\\) \\? ltrim\\(substr\\(\\$text, 2\\)\\).*',
                     '\\$entries\\[\\] = \\[\\$level, substr\\(ltrim\\(\\$line\\), 2\\)\\];',
                     '\\$text = substr\\(ltrim\\(\\$line\\), 2\\);',
@@ -166,11 +177,14 @@ return [
                     '.*\'value\' => Inline::join\\(array_map\\(Inline::of\\(\\.\\.\\.\\), self::list\\(.*',
                 ],
             ],
+            // The keys `Tables::data()` leaves out of a rich cell: `text` is written first and the spread writes the same
+            // value at the same place, and `array_diff_key()` reads the keys only, which `TrueValue` changes the values of.
             // The memo of unclosed links and images of a row, in `Structures::cells()`: a wrong memo searches again for
             // an absent delimiter, or cuts a cell that would have been kept whole; searching again gives the same text,
             // only the time changes, which the linearity tests check.
             'ArrayItemRemoval' => [
                 'ignoreSourceCodeByRegex' => [
+                    '\\.\\.\\.array_diff_key\\(\\$cell, \\[\'text\' => true, \'header\' => true\\]\\),',
                     '\\$missing = null === \\$inner \\&\\& null !== \\$close \\? \\[\\.\\.\\.\\$missing, \\$close\\] : \\$missing;',
                 ],
             ],
@@ -206,6 +220,13 @@ return [
             'SpreadRemoval' => [
                 'ignoreSourceCodeByRegex' => [
                     '\\$missing = null === \\$inner \\&\\& null !== \\$close \\? \\[\\.\\.\\.\\$missing, \\$close\\] : \\$missing;',
+                ],
+            ],
+            // The columns `Tables::narrowed()` carries to the next row: those the cells of the row cover are never carried
+            // ones, which the cells skip, so `??=` and `=` write the same.
+            'AssignCoalesce' => [
+                'ignoreSourceCodeByRegex' => [
+                    '\\$next\\[\\$covered\\] \\?\\?= \\$left \\- 1;',
                 ],
             ],
             // The BBCode reader closes the element or the cell left open above their parent: two open tags never hold

@@ -25,6 +25,7 @@ use Phil\Markup\Reader\Markdown\Layout;
 use Phil\Markup\Reader\Markdown\Resolver;
 use Phil\Markup\Reader\Markdown\Statblock;
 use Phil\Markup\Reader\Reading;
+use Phil\Markup\Reader\Tables;
 use Phil\Ujo\Block;
 use Phil\Ujo\Document;
 use Phil\Ujo\Exception\UnknownBlockType;
@@ -56,6 +57,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(Resolver::class)]
 #[CoversClass(Statblock::class)]
 #[CoversClass(Reading::class)]
+#[CoversClass(Tables::class)]
 final class HtmlReaderTest extends TestCase
 {
     /**

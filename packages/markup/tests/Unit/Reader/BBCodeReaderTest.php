@@ -18,6 +18,7 @@ use Phil\Markup\Reader\Markdown\FrontMatter;
 use Phil\Markup\Reader\Markdown\InlineParser;
 use Phil\Markup\Reader\Markdown\Resolver;
 use Phil\Markup\Reader\Reading;
+use Phil\Markup\Reader\Tables;
 use Phil\Ujo\Block;
 use Phil\Ujo\Exception\UnknownBlockType;
 use Phil\Ujo\Html\HtmlRenderer;
@@ -40,6 +41,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(FrontMatter::class)]
 #[CoversClass(InlineParser::class)]
 #[CoversClass(Resolver::class)]
+#[CoversClass(Tables::class)]
 final class BBCodeReaderTest extends TestCase
 {
     /**

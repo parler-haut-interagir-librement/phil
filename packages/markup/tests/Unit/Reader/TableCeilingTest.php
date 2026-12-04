@@ -154,12 +154,76 @@ final class TableCeilingTest extends TestCase
         self::assertSame(['text' => 'a', 'rowspan' => 2], $content[0][63]);
     }
 
+    /**
+     * A cell spanning rows covers its column in the rows below it, as many as it spans, and those rows are laid out
+     * after it: their spans are narrowed from the columns they really start at.
+     */
+    public function testACellSpanningRowsPushesTheRowsItCovers(): void
+    {
+        $row = '[tr]'.str_repeat('[td]x', 61).'[td colspan=5]p';
+        $content = $this->content(new BBCodeReader()->read('[table][tr][td rowspan=4]r'.str_repeat('[td]x', 63).str_repeat($row, 4).'[/table]'));
+
+        self::assertSame([['text' => 'r', 'rowspan' => 4], ['text' => 'x']], \array_slice($content[0], 0, 2));
+        self::assertSame([2, 2, 2, 3], array_map(static fn (array $cells): mixed => \is_array($cells[61]) ? $cells[61]['colspan'] ?? 1 : 1, \array_slice($content, 1)));
+    }
+
+    /**
+     * A row of cells that span no rows covers nothing below it, and a cell spanning rows covers no column past its
+     * own.
+     */
+    public function testOnlyTheColumnsOfACellSpanningRowsAreCovered(): void
+    {
+        $row = '[tr]'.str_repeat('[td]x', 61).'[td colspan=5]p';
+        $content = $this->content(new BBCodeReader()->read('[table][tr][td rowspan=2]r'.str_repeat('[td]x', 63).$row.'[/table]'));
+
+        self::assertSame(['text' => 'p', 'colspan' => 2], $content[1][61]);
+
+        $content = $this->content(new BBCodeReader()->read('[table][tr]'.str_repeat('[td]x', 63).'[td colspan=2]y'.$row.'[/table]'));
+
+        self::assertSame(['text' => 'p', 'colspan' => 3], $content[1][61]);
+    }
+
+    /**
+     * In the rich form, a header cell is marked as such outside the heading row only.
+     */
+    public function testAHeaderCellIsMarkedOutsideTheHeadingRowOnly(): void
+    {
+        $content = $this->content(new BBCodeReader()->read('[table][tr][th]a[th colspan=2]b[tr][td]c[th]d[td]e[/table]'));
+
+        self::assertSame([[['text' => 'a'], ['text' => 'b', 'colspan' => 2]], [['text' => 'c'], ['text' => 'd', 'header' => true], ['text' => 'e']]], $content);
+    }
+
+    /**
+     * @return iterable<string, array{?string, ?string, ?string, array<string, int|string>}>
+     */
+    public static function layouts(): iterable
+    {
+        yield 'nothing' => [null, null, null, []];
+        yield 'spans of one' => ['1', '1', null, []];
+        yield 'spans that are not numbers' => ['x', 'y', null, []];
+        yield 'spans of two' => ['2', '2', null, ['colspan' => 2, 'rowspan' => 2]];
+        yield 'spans past their maximum' => ['500', '5000', null, ['colspan' => 100, 'rowspan' => 1000]];
+        yield 'an alignment with spaces' => [null, null, ' Center ', ['align' => 'center']];
+        yield 'an alignment of no choice' => [null, null, 'justify', []];
+    }
+
+    /**
+     * @param array<string, int|string> $layout
+     */
+    #[DataProvider('layouts')]
+    public function testTheLayoutOfACellKeepsItsValidValues(?string $colspan, ?string $rowspan, ?string $align, array $layout): void
+    {
+        self::assertSame($layout, Tables::layout($colspan, $rowspan, $align));
+    }
+
     public function testCellsUnderTheLimitAreFoldedAsWritten(): void
     {
         $cells = array_map(static fn (int $cell): array => ['text' => Inline::markdown((string) $cell), 'header' => false], range(1, 64));
 
         self::assertSame($cells, Tables::folded($cells));
-        self::assertEquals(['text' => Inline::join([Inline::markdown('64'), Inline::markdown('65')], ' '), 'header' => false], Tables::folded([...$cells, ['text' => Inline::markdown('65'), 'header' => true]])[63]);
+        $cells[63] = ['text' => $cells[63]['text'], 'header' => true];
+
+        self::assertEquals(['text' => Inline::join([Inline::markdown('64'), Inline::markdown('65')], ' '), 'header' => true], Tables::folded([...$cells, ['text' => Inline::markdown('65'), 'header' => false]])[63], 'The last cell keeps its own kind.');
     }
 
     /**

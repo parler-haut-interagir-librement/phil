@@ -104,8 +104,10 @@ final class Tables
                     ++$column;
                 }
 
-                $span = min($cell['colspan'] ?? 1, max(1, self::MAX_CELLS - $column));
-                $down = $column < self::MAX_CELLS ? $cell['rowspan'] ?? 1 : 1;
+                $room = max(1, self::MAX_CELLS - $column);
+                $rowspan = $cell['rowspan'] ?? 1;
+                $span = min($cell['colspan'] ?? 1, $room);
+                $down = $column < self::MAX_CELLS ? $rowspan : 1;
 
                 if ($span > 1) {
                     $cell['colspan'] = $span;
