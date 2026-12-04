@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d273b06e80e995ade0ef1d10321fbd34b0f79f269b593231bf1062feb9afb5da -->
+<!-- phil-dev source-sha256=bce3f216d155cf80443c40ab780ba155fc8d3e980cee41b01cef9538cc6c72da -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,9 +11,15 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.1.2-alpha.
 
-Développement seulement.
+Documentation et développement seulement.
 
 ### Modifié
+
+- [Messenger](doc/fr/messenger.md) recommande `messenger:consume --concurrency` pour les livres, qui sont des
+  gestionnaires lents, maintenant que Symfony 8.2.0 ne fait plus vider par le parent un enfant qui est dans un
+  gestionnaire (symfony/symfony#68459) ; elle explique le premier message de chaque groupe après chaque redémarrage, les
+  connexions multipliées par la taille du bassin, des transports et des *workers* à part pour les messages lents et
+  urgents, `--time-limit`, et `--memory-limit`, qui arrête aussi le parent au-delà de la limite.
 
 - Les prérequis de développement acceptent `phil/media-bundle` 0.3, la version mineure de sa branche principale et
   aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.

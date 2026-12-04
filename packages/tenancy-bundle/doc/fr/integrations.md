@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0344b17758f8c18dfbef6fbe2f8c2fb1862e244b86fddf01546a241f77ba5dec -->
+<!-- phil-dev source-sha256=a8860cd89a469666c5287172ac4ec9f547b24ac239480cc867ffb8e94159bb93 -->
 # Intégrations
 
 Ce que le bundle branche autour d'`ActiveTenant` : le contexte du locataire, l'écouteur de requêtes, le changement,
@@ -232,7 +232,8 @@ est réparti sur tous les enfants. Ce qui a été appris vit dans la mémoire du
   de son plus long message, et assez long pour que le premier message de chaque groupe, seul après chaque redémarrage,
   soit une petite part du temps.
 - **`--memory-limit` pour les fuites.** Il arrête un enfant qui grossit, et le parent le remplace sans réapprendre les
-  groupes ; ce n'est pas un moyen de borner la durée du *worker*.
+  groupes. Le parent vérifie la même limite sur sa propre mémoire et, au-delà, arrête tout le *worker*, qui réapprend
+  chaque groupe à son redémarrage. Ce n'est pas un moyen de borner la durée du *worker*.
 - **`--concurrency` seulement pour les *handlers* lents.** Les *handlers* qui attendent le réseau ou un disque y gagnent ;
   les courts n'y gagnent rien. Avec des *handlers* par lots, chaque groupe reste sur un enfant, de sorte que le gain est
   plafonné par le nombre de groupes qui travaillent par lots : plusieurs *workers* conviennent mieux à une seule classe

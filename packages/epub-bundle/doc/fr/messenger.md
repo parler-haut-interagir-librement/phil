@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6da538d5de69146d30de76f2a11cb0cccc22b306480374fcf63331031591baad -->
+<!-- phil-dev source-sha256=51b0d9ad5ec339dcf60c3153c618359f129024438cff2645287027625956941f -->
 # Messenger
 
 ```php
@@ -45,8 +45,27 @@ php bin/console messenger:consume epub --time-limit=3600
 Un *worker* vérifie `--time-limit` entre les messages et n'arrête jamais un livre en cours : fixez-le plus long que le
 livre le plus lent, pour qu'un *worker* ne redémarre pas après presque chaque message.
 
-Pour écrire plus de livres à la fois, lancez plusieurs *workers* sur le transport plutôt que
-`messenger:consume --concurrency`. Tant que [symfony/symfony#68459](https://github.com/symfony/symfony/pull/68459)
-n'est pas fusionnée, un gestionnaire de plus de quinze secondes environ retient le processus parent de `--concurrency`
-jusqu'à sa fin, et aucun autre message ne démarre entre-temps : gardez `--concurrency` pour les transports dont les
-gestionnaires sont courts.
+Pour écrire plus de livres à la fois, lancez plusieurs *workers* sur le transport, ou un seul *worker* avec
+`messenger:consume --concurrency=N`. Les livres sont les gestionnaires qui conviennent à `--concurrency` : chacun prend
+des secondes ou des minutes, en bonne partie à lire des enregistrements et des fichiers. Depuis Symfony 8.2.0
+([symfony/symfony#68459](https://github.com/symfony/symfony/pull/68459)), le processus parent ne vide plus un enfant
+qui est dans un gestionnaire : un long livre ne retient donc plus le parent et les autres enfants jusqu'à sa fin ; seul
+un *worker* qui s'arrête vide chaque enfant, et attend celui qui écrit.
+
+`--concurrency=N` fait du *worker* un parent qui récupère les messages et confie chacun à l'un d'au plus N processus
+enfants, dont chacun démarre l'application entière et ouvre ses propres connexions : comptez jusqu'à N fois les
+connexions à la base de données d'un seul *worker*. Le parent regroupe les messages par bus, transport et classe, et
+exécute seul le premier message de chaque groupe, pour savoir si son gestionnaire travaille par lots ; `EpubHandler` ne
+le fait pas, de sorte que les messages `WriteEpub` sont ensuite répartis sur tous les enfants. Ce qui a été appris vit
+dans la mémoire du parent, et chaque redémarrage l'apprend de nouveau, le premier livre seul. Donc :
+
+- **Les livres sur un transport à part.** Un message qui attend derrière le premier livre après un redémarrage, ou
+  derrière un bassin occupé, n'attend rien dont il a besoin.
+- **Un second `messenger:consume` pour ce qui est urgent.** Son propre transport, son propre *worker*, sans
+  `--concurrency` quand ses gestionnaires sont courts : le parent d'un bassin devient le goulot d'étranglement des
+  messages courts.
+- **`--time-limit` à partir du livre le plus lent**, comme plus haut : le premier livre après chaque redémarrage, seul,
+  reste alors une petite part du temps.
+- **`--memory-limit` pour les fuites.** Un enfant qui le dépasse est arrêté et remplacé sans réapprendre les groupes ;
+  le parent vérifie la même limite sur sa propre mémoire et, au-delà, arrête tout le *worker*, qui réapprend chaque
+  groupe quand le gestionnaire de processus le relance.
