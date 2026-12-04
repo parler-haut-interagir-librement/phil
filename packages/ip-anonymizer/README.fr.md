@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d8987faaf7b4b556f6ac8dc853bccd85572e87412bc6d11039f3b6b502b9d0cb -->
+<!-- phil-dev source-sha256=bd5a39da3d784e239414d6a0f78f8857b19b23fd3900be24b677ce20aa8adbeb -->
 # phil/ip-anonymizer
 
 **Des adresses IP anonymisées avant d'être conservées : tronquées, réduites à une empreinte avec un sel ensuite oublié,
@@ -9,7 +9,8 @@ de débit peut conserver à sa place. Il lit strictement les adresses IPv4 et IP
 comme son adresse IPv4, et offre trois familles de stratégies :
 
 - la **troncature** efface les bits d'hôte au-delà d'un préfixe propre à chaque famille (/24 et /48 par défaut), et le
-  résultat se lit toujours comme une adresse ;
+  résultat se lit toujours comme une adresse ; une adresse IPv6 qui porte une adresse IPv4 (6to4, Teredo, NAT64) n'en
+  garde pas plus que le préfixe IPv4 ;
 - le **hachage à clé** calcule l'empreinte BLAKE2b de l'adresse avec un sel comme clé, par défaut un sel aléatoire
   oublié à la fin de chaque jour UTC : une adresse donne la même valeur toute la journée, et des valeurs que personne ne
   peut relier d'un jour à l'autre ;

@@ -27,6 +27,17 @@ $truncation->transform($address);                     // the truncated IpAddress
 A /24 leaves 256 possible IPv4 hosts. An IPv6 /48 is usually an organisation's whole allocation, a /56 or a /64 a
 single home: a /64 truncation of IPv6 is close to no anonymization at all for a residential client.
 
+An IPv6 address that carries an IPv4 address keeps no more of it than the IPv4 prefix, so that a client gets the
+same truncation whichever way it reached the server:
+
+| Address | Kept | With the defaults |
+|---|---|---|
+| 6to4, `2002::/16`, the IPv4 address in bits 16 to 47 | at most `16 + ipv4Prefix` bits | `2002:c000:27b::1` becomes `2002:c000:200::` |
+| Teredo, `2001::/32`, the server then the obfuscated client | at most the 64 bits up to the server | the /48 |
+| NAT64, `64:ff9b::/96`, the IPv4 address in the last 32 bits | at most `96 + ipv4Prefix` bits | the /48 |
+
+`NetworkGeneralisation` keeps the same prefixes: a 6to4 address gives a `/40` network by default.
+
 ## Keyed hashing
 
 `KeyedHash` takes the BLAKE2b digest (`sodium_crypto_generichash()`) of the address's bytes, keyed by the current salt
@@ -64,8 +75,8 @@ new NetworkGeneralisation(16, 32)->network($address);                       // t
 ### To a scope
 
 `ScopeGeneralisation` keeps only the `AddressScope` of the address, from the special-purpose address registries of
-IANA: `unspecified`, `loopback`, `private`, `shared`, `link-local`, `documentation`, `benchmarking`, `translation`,
-`multicast`, `reserved` or `public`.
+IANA as updated on 2025-10-09: `unspecified`, `loopback`, `private`, `shared`, `link-local`, `documentation`,
+`benchmarking`, `translation`, `amt`, `as112`, `multicast`, `reserved` or `public`.
 
 ```php
 use Phil\IpAnonymizer\ScopeClassifier;
@@ -76,7 +87,10 @@ new ScopeClassifier()->scopeOf($address);                              // Addres
 ```
 
 The unique local `fc00::/7` and the old site-local `fec0::/10` are `private`, like the private IPv4 ranges. IPv6
-outside the global unicast `2000::/3` and the listed ranges is `reserved`.
+outside the global unicast `2000::/3` and the listed ranges is `reserved`. `amt` is the anycast relays of Automatic
+Multicast Tunneling, `as112` the anycast sinks of AS112 for reverse lookups of private addresses. A 6to4 or Teredo
+address has the scope of the IPv4 address of its client: `2002:c0a8:101::1`, the 6to4 address of `192.168.1.1`, is
+`private`.
 
 ### To a label
 

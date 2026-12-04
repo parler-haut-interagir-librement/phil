@@ -7,7 +7,8 @@ place. It reads IPv4 and IPv6 addresses strictly, reads an IPv4-mapped IPv6 addr
 three families of strategies:
 
 - **truncation** clears the host bits past a prefix of each family — /24 and /48 by default — and still reads as an
-  address;
+  address; an IPv6 address that carries an IPv4 address — 6to4, Teredo, NAT64 — keeps no more of it than the IPv4
+  prefix;
 - **keyed hashing** takes the BLAKE2b digest of the address keyed by a salt, by default a random one forgotten at the
   end of each UTC day: one address gives the same value all day, and values that nobody can link from one day to the
   next;

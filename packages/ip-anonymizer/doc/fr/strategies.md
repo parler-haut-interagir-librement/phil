@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=43a8fb4760570550799ca59cd68a1c6376adc6367c38561c8c3adf55026a1e3f -->
+<!-- phil-dev source-sha256=127da5c29bc3737f552bb838308a70301234e474825f7071e98b33d21201d508 -->
 # Stratégies
 
 Chaque stratégie implémente `Phil\IpAnonymizer\Contract\IpAnonymizer` et retourne une chaîne :
@@ -27,6 +27,17 @@ $truncation->transform($address);                     // the truncated IpAddress
 
 Un /24 laisse 256 hôtes IPv4 possibles. Un /48 IPv6 est en général toute l'attribution d'une organisation, un /56 ou un
 /64 un seul foyer : une troncature IPv6 à /64 équivaut presque à aucune anonymisation pour un client résidentiel.
+
+Une adresse IPv6 qui porte une adresse IPv4 n'en garde pas plus que le préfixe IPv4, pour qu'un client reçoive la même
+troncature quel que soit le chemin par lequel il a joint le serveur :
+
+| Adresse | Gardé | Avec les valeurs par défaut |
+|---|---|---|
+| 6to4, `2002::/16`, l'adresse IPv4 dans les bits 16 à 47 | au plus `16 + ipv4Prefix` bits | `2002:c000:27b::1` devient `2002:c000:200::` |
+| Teredo, `2001::/32`, le serveur puis le client masqué | au plus les 64 bits jusqu'au serveur | le /48 |
+| NAT64, `64:ff9b::/96`, l'adresse IPv4 dans les 32 derniers bits | au plus `96 + ipv4Prefix` bits | le /48 |
+
+`NetworkGeneralisation` garde les mêmes préfixes : une adresse 6to4 donne un réseau `/40` par défaut.
 
 ## Hachage à clé
 
@@ -65,8 +76,8 @@ new NetworkGeneralisation(16, 32)->network($address);                       // t
 ### À une portée
 
 `ScopeGeneralisation` ne garde que l'`AddressScope` de l'adresse, tirée des registres d'adresses à usage particulier de
-l'IANA : `unspecified`, `loopback`, `private`, `shared`, `link-local`, `documentation`, `benchmarking`, `translation`,
-`multicast`, `reserved` ou `public`.
+l'IANA mis à jour le 2025-10-09 : `unspecified`, `loopback`, `private`, `shared`, `link-local`, `documentation`,
+`benchmarking`, `translation`, `amt`, `as112`, `multicast`, `reserved` ou `public`.
 
 ```php
 use Phil\IpAnonymizer\ScopeClassifier;
@@ -77,7 +88,10 @@ new ScopeClassifier()->scopeOf($address);                              // Addres
 ```
 
 Les adresses locales uniques `fc00::/7` et les anciennes adresses de site `fec0::/10` sont `private`, comme les plages
-IPv4 privées. Une adresse IPv6 hors de l'unicast global `2000::/3` et des plages listées est `reserved`.
+IPv4 privées. Une adresse IPv6 hors de l'unicast global `2000::/3` et des plages listées est `reserved`. `amt` désigne
+les relais anycast d'Automatic Multicast Tunneling, `as112` les puits anycast d'AS112 pour les recherches inverses
+d'adresses privées. Une adresse 6to4 ou Teredo a la portée de l'adresse IPv4 de son client : `2002:c0a8:101::1`,
+l'adresse 6to4 de `192.168.1.1`, est `private`.
 
 ### À un libellé
 
