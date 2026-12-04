@@ -24,10 +24,11 @@ return [
         ],
     ],
     'fuzz' => [
-        // The guard of the first address and of each redirect, on addresses nobody wrote, from the seeds of
-        // tests/Fuzz/corpus/<target>.
+        // The guard of the first address and of each redirect, on addresses nobody wrote, and the bounded reader of a
+        // request body, on ceilings, lengths and bodies nobody wrote, from the seeds of tests/Fuzz/corpus/<target>.
         'targets' => [
             'safe-http-addresses' => 'tests/Fuzz/safe-http-addresses.php',
+            'safe-http-request-body' => 'tests/Fuzz/safe-http-request-body.php',
         ],
     ],
     'infection' => [

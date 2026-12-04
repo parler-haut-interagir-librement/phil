@@ -1,7 +1,8 @@
 # phil/safe-http
 
 **Reading other sites safely: an HTTP client on Symfony HttpClient that refuses private networks, follows redirects it
-checks itself, and bounds the time, the size and the redirects of what it reads.**
+checks itself, and bounds the time, the size and the redirects of what it reads; and the bodies other sites post, read
+to a ceiling before they are verified.**
 
 A site that reads addresses given by its members or by other sites — a link preview, a link check, an oEmbed
 endpoint, a feed, a mention sent by another site — must not let them reach its own network: a cloud metadata endpoint,
@@ -18,7 +19,10 @@ a database, an administration page on the loopback. phil/safe-http reads such ad
   transfer is then cancelled; a chunk is cut to the bytes that remain before it joins the body;
 - `send()` makes a request of any method, with headers and a body, under the same guards: the headers it is given
   never leave the scheme, host and port of the first address, and a request with a body, or of a method other than
-  `GET`, `HEAD` or `OPTIONS`, follows no redirect.
+  `GET`, `HEAD` or `OPTIONS`, follows no redirect;
+- `RequestBody::read()` reads, in the other direction, the body another site posts — a webhook, a notification —
+  to a ceiling before anything verifies it: a `Content-Length` that declares more is refused unread, and the stream is
+  read to one byte past the ceiling and no further.
 
 A read gives a `SafeResponse` — the address that answered, the redirects, the status, the headers and the body as far
 as it was read — or an exception: the address or a redirect is refused, the redirects are too many, the request is
@@ -31,6 +35,7 @@ An error status is an answer, so that a link check can tell a `404` from a timeo
 |---|---|
 | `SafeHttpClient`: `get()`, `head()`, `send()`; `Limits`, `ReadRule`, `SafeResponse` | Implemented and tested |
 | `AddressGuard` | Implemented, tested and fuzzed |
+| `RequestBody` | Implemented, tested and fuzzed |
 
 ## Documentation
 
@@ -39,8 +44,9 @@ An error status is an answer, so that a link check can tell a `404` from a timeo
 | [Installation](doc/installation.md) | Requirements and installing. |
 | [Reading](doc/reading.md) | The client, its limits, the rules of a read, sending a request with headers and a body, the answer and the exceptions. |
 | [The guard](doc/guard.md) | What an address must be, redirects, private networks, and what the guard does not cover. |
+| [Reading a request body](doc/request-body.md) | The body another site posts, read to a ceiling before it is verified, and what the server bounds. |
 | [Extension points](doc/extension-points.md) | The transport, fixed addresses, and what stays closed. |
-| [Testing](doc/testing.md) | The package's tests and its fuzz target. |
+| [Testing](doc/testing.md) | The package's tests and its fuzz targets. |
 | [Reference](doc/reference.md) | Every public type, with its role. |
 
 ## Quick start
@@ -48,6 +54,7 @@ An error status is an answer, so that a link check can tell a `404` from a timeo
 ```php
 use Phil\SafeHttp\Limits;
 use Phil\SafeHttp\ReadRule;
+use Phil\SafeHttp\RequestBody;
 use Phil\SafeHttp\SafeHttpClient;
 use Phil\SafeHttp\Exception\SafeHttpException;
 
@@ -65,6 +72,9 @@ if (null !== $page && 200 === $page->status) {
 
 // A request of another platform's web service, its credentials kept on that host.
 $token = $client->send('POST', 'https://platform.example/oauth/token', ['Authorization' => 'Basic '.$credentials, 'Content-Type' => 'application/x-www-form-urlencoded'], 'grant_type=client_credentials', new ReadRule('application/json'));
+
+// The body a processor posts to a webhook, 1 MiB at most, read before its signature is checked.
+$payload = RequestBody::read($request, 1_048_576); // RequestBodyTooLarge past it: answer 413
 ```
 
 ## Requirements
