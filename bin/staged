@@ -9,6 +9,10 @@
  * shell : un nom de fichier avec des espaces, des guillemets, un point-virgule ou un tiret initial reste un seul
  * chemin. CaptainHook, avec `{$STAGED_FILES}`, les joignait sans guillemets dans une commande de shell.
  *
+ * PHP-CS-Fixer reçoit sa configuration (`--config=.php-cs-fixer.dist.php`), qu'il exige dès qu'on lui donne plusieurs
+ * chemins. PHPStan tourne avec `--memory-limit=1G`, ses processus parallèles aussi : sous les 128 Mo que fixe souvent
+ * un php.ini, un processus plante.
+ *
  * PHPStan qui ne reçoit que des fichiers exclus de son analyse (« No files found to analyse. ») sort en succès.
  *
  *     bin/staged php-cs-fixer
@@ -19,7 +23,7 @@ declare(strict_types=1);
 
 $tools = [
     'php-cs-fixer' => ['vendor-bin/php-cs-fixer/vendor/bin/php-cs-fixer', 'check', '--config=.php-cs-fixer.dist.php', '--diff', '--path-mode=intersection'],
-    'phpstan' => ['vendor-bin/phpstan/vendor/bin/phpstan', 'analyse', '--no-progress', '--no-ansi'],
+    'phpstan' => ['vendor-bin/phpstan/vendor/bin/phpstan', 'analyse', '--no-progress', '--memory-limit=1G', '--no-ansi'],
 ];
 
 $tool = $argv[1] ?? '';
