@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7eefe43d524c51890f4d669b1930cf2b3f03e0541e72567b240e8d7de7e6c866 -->
+<!-- phil-dev source-sha256=d3cc6379bbfa276f916e46dfe3672008a09d41e0ad8855d9e218550bb9acfc6a -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -85,6 +85,8 @@ règles que suit un changement.
 | [`phil/timed-text`](https://github.com/parler-haut-interagir-librement/timed-text) | Sous-titres, chapitres et transcriptions lus et écrits en WebVTT, en SRT et en Podcasting 2.0, en millisecondes entières, décalés, fusionnés et coupés. |
 | [`phil/svg-sanitizer`](https://github.com/parler-haut-interagir-librement/svg-sanitizer) | Laissez les gens téléverser et coller des images SVG sans leur permettre d'exécuter du code, de charger ce qu'ils ne devraient pas ou d'intégrer un autre document. |
 | [`phil/qr-code-bundle`](https://github.com/parler-haut-interagir-librement/qr-code-bundle) | Des codes QR dans une application Symfony : dans Twig, dans un composant accessible, à une adresse mise en cache, dans les documents UJO et dans les documents PDF. |
+| [`phil/barcode`](https://github.com/parler-haut-interagir-librement/barcode) | Imprimez et lisez les codes-barres EAN, UPC, ISBN, Code 128 et GS1, y compris les étiquettes de rabais lues par un lecteur ; les codes QR ont leur propre paquet. |
+| [`phil/barcode-bundle`](https://github.com/parler-haut-interagir-librement/barcode-bundle) | Des codes-barres dans Symfony : rendu dans Twig, contraintes de validation et saisie d'un lecteur, par-dessus phil/barcode. |
 | [`phil/block-editor-bundle`](https://github.com/parler-haut-interagir-librement/block-editor-bundle) | Un éditeur par blocs pour les formulaires Symfony, en contrôleurs Stimulus, qui écrit des documents UJO (Universal JSON Output) vérifiés sur le serveur. |
 | [`phil/edit-lock-bundle`](https://github.com/parler-haut-interagir-librement/edit-lock-bundle) | Un rédacteur par bloc : des baux d'édition, la présence et les enregistrements de blocs poussés par Mercure, pour les applications Symfony. |
 | [`phil/footnotes-sidenotes`](https://github.com/parler-haut-interagir-librement/footnotes-sidenotes) | Des notes de bas de page et des notes en marge pour les documents UJO (Universal JSON Output), à l'écran et à l'impression. |
@@ -124,6 +126,7 @@ règles que suit un changement.
 | [`phil/forms-autosave`](https://github.com/parler-haut-interagir-librement/forms-autosave) | La saisie d'un formulaire gardée pendant qu'on le remplit, rendue après un rechargement, oubliée une fois envoyée. |
 | [`phil/form-logic`](https://github.com/parler-haut-interagir-librement/form-logic) | Une logique conditionnelle typée pour les formulaires, évaluée pareil en PHP et dans un contrôleur Stimulus, le serveur ayant le dernier mot, en sous-ensemble strict de JsonLogic. |
 | [`phil/field-layout`](https://github.com/parler-haut-interagir-librement/field-layout) | Disposez les formulaires d'édition en onglets et en rangées de quarts de largeur, avec des textes par emplacement et des conditions d'affichage ou de verrouillage que le serveur impose à chaque soumission. |
+| [`phil/field-layout-bundle`](https://github.com/parler-haut-interagir-librement/field-layout-bundle) | Disposez les formulaires d'édition Symfony en onglets et en rangées depuis YAML, JSON ou des attributs, leurs champs montrés, verrouillés et jugés sur le serveur par les mêmes conditions. |
 | [`phil/forms-bundle`](https://github.com/parler-haut-interagir-librement/forms-bundle) | Des formulaires définis en base : une page pour chacun, protégée du pourriel, des questions posées sous condition, des réponses gardées le temps nécessaire, envoyées par courriel ou à un webhook signé. |
 | [`phil/custom-fields`](https://github.com/parler-haut-interagir-librement/custom-fields) | Laissez les administrateurs ajouter des champs aux enregistrements sans code : valeurs typées, trousses par catégorie, champs internes, protégés par permission ou secrets, et formules sûres. |
 | [`phil/custom-fields-bundle`](https://github.com/parler-haut-interagir-librement/custom-fields-bundle) | Donnez aux champs personnalisés un formulaire d'édition Symfony et un affichage Twig qui montrent chaque valeur seulement aux personnes autorisées à la voir, avec des schémas tirés de fichiers JSON ou de votre stockage. |
@@ -201,6 +204,7 @@ règles que suit un changement.
 | [`phil/open-badges`](https://github.com/parler-haut-interagir-librement/open-badges) | Des Open Badges 3.0 que tout le monde peut vérifier : émis, signés, intégrés à l'image, révoqués, appuyés et réunis dans un relevé d'apprentissage. |
 | [`phil/directory-bundle`](https://github.com/parler-haut-interagir-librement/directory-bundle) | Un répertoire de fiches avec leur historique, leurs éditeurs et leurs liens, chacune trouvée comme son auteur le décide. |
 | [`phil/checkin-bundle`](https://github.com/parler-haut-interagir-librement/checkin-bundle) | L'accueil dans Symfony : points de lecture, de manifeste et de synchronisation, et un poste qui continue hors ligne. |
+| [`phil/qr-attendance`](https://github.com/parler-haut-interagir-librement/qr-attendance) | Prenez les présences par code QR sans aucune liste sur les appareils : billets signés en Ed25519 vérifiés hors ligne, et code tournant affiché dans la salle que les participants lisent. |
 | [`phil/comments-bundle`](https://github.com/parler-haut-interagir-librement/comments-bundle) | Des commentaires sur une page entière ou sur un passage d'un texte, avec des ancres qui suivent les modifications et des remplacements proposés. |
 | [`phil/community-notes`](https://github.com/parler-haut-interagir-librement/community-notes) | Des notes communautaires écrites par des membres qualifiés et publiées par une règle d'accord croisé explicable. |
 | [`phil/poll-bundle`](https://github.com/parler-haut-interagir-librement/poll-bundle) | Scrutins et bulletins dans Symfony : bulletins anonymes modifiés par reçu, et vote unique transférable par la méthode de Meek avec ses tours. |
@@ -281,6 +285,7 @@ règles que suit un changement.
 | [`phil/local-pickup`](https://github.com/parler-haut-interagir-librement/local-pickup) | Laissez les clients récupérer leurs commandes en magasin ou au kiosque d'un congrès : créneaux avec capacité, avis de commande prête, codes de comptoir à usage unique avec QR, délais de garde et expiration. |
 | [`phil/product-bundles`](https://github.com/parler-haut-interagir-librement/product-bundles) | Vendez des produits en un seul lot : prix fixe ou réduit, stock fixé par la pièce la plus rare, coût composé de ses pièces, retours complets, lots partagés entre vendeurs. |
 | [`phil/milestones`](https://github.com/parler-haut-interagir-librement/milestones) | Débloquez les jalons d'un but à mesure que son compteur grandit (montant, personnes, jour, valeur saisie), et ne fabriquez un article que si assez de commandes arrivent avant une échéance. |
+| [`phil/milestones-bundle`](https://github.com/parler-haut-interagir-librement/milestones-bundle) | Montrez à vos soutiens où en est un objectif et débloquez ses paliers une seule fois, comptés à partir de vos événements Symfony : Doctrine sous verrou, Messenger, barre Twig. |
 
 ### Contenu et recherche
 
@@ -345,6 +350,7 @@ règles que suit un changement.
 | [`phil/organizations-bundle`](https://github.com/parler-haut-interagir-librement/organizations-bundle) | Les organisations dans Symfony : des membres désignés par un sujet opaque, des rôles et des équipes, des invitations limitées dans le temps et en usages, l'adhésion par un domaine de courriel vérifié, et l'action au nom d'une organisation avec l'auteur réel consigné. |
 | [`phil/access-codes`](https://github.com/parler-haut-interagir-librement/access-codes) | Codes à usage unique par lots nommés, remis une seule fois et gardés en empreintes à clé, rachetés de façon atomique, essais bornés par un limiteur. |
 | [`phil/access-links`](https://github.com/parler-haut-interagir-librement/access-links) | Invitations par lien personnel : jeton gardé en empreinte à clé, réponse modifiable jusqu'à la clôture, rappels aux seuls non-répondants. |
+| [`phil/invitations`](https://github.com/parler-haut-interagir-librement/invitations) | Laissez les membres inviter de nouvelles personnes sans pourriel : invitations personnelles à une adresse ou liens partagés à nombre d'usages, quotas par personne qui invite, droits appliqués à l'acceptation. |
 | [`phil/privacy-bundle`](https://github.com/parler-haut-interagir-librement/privacy-bundle) | Les lois sur la vie privée en code : champs personnels déclarés, journaux expurgés, export et effacement, purges de conservation, consentement aux témoins refusé par défaut, demandes par lien vérifié et copies de base anonymisées. |
 | [`phil/audit-bundle`](https://github.com/parler-haut-interagir-librement/audit-bundle) | Un journal d'audit en ajout seul : lignes chaînées par empreinte, indexées par acteur, action et enregistrement, engagements salés sur les champs personnels et ancrages externes. |
 | [`phil/audit-viewer`](https://github.com/parler-haut-interagir-librement/audit-viewer) | Le journal d'audit lu dans EasyAdmin : filtres, historique d'un enregistrement, état de chaque chaîne et export CSV journalisé. |

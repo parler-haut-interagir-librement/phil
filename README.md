@@ -83,6 +83,8 @@ rules a change follows.
 | [`phil/timed-text`](https://github.com/parler-haut-interagir-librement/timed-text) | Subtitles, captions, chapters and transcripts read and written as WebVTT, SRT and Podcasting 2.0, in integer milliseconds, shifted, merged and split. |
 | [`phil/svg-sanitizer`](https://github.com/parler-haut-interagir-librement/svg-sanitizer) | Let people upload and paste SVG images without letting them run code, load what they should not, or embed another document. |
 | [`phil/qr-code-bundle`](https://github.com/parler-haut-interagir-librement/qr-code-bundle) | QR codes in a Symfony application: in Twig, in an accessible component, at a cached address, in UJO documents and in PDF documents. |
+| [`phil/barcode`](https://github.com/parler-haut-interagir-librement/barcode) | Print and read EAN, UPC, ISBN, Code 128 and GS1 barcodes, including discount labels from a scanner; QR codes have their own package. |
+| [`phil/barcode-bundle`](https://github.com/parler-haut-interagir-librement/barcode-bundle) | Barcodes in Symfony: Twig rendering, validation constraints and scanner input, on top of phil/barcode. |
 | [`phil/block-editor-bundle`](https://github.com/parler-haut-interagir-librement/block-editor-bundle) | A block editor for Symfony forms, in Stimulus controllers, that writes UJO (Universal JSON Output) documents checked on the server. |
 | [`phil/edit-lock-bundle`](https://github.com/parler-haut-interagir-librement/edit-lock-bundle) | One writer per block: edit leases, presence and block saves pushed through Mercure, for Symfony applications. |
 | [`phil/footnotes-sidenotes`](https://github.com/parler-haut-interagir-librement/footnotes-sidenotes) | Footnotes and margin notes for UJO (Universal JSON Output) documents, on screen and in print. |
@@ -122,6 +124,7 @@ rules a change follows.
 | [`phil/forms-autosave`](https://github.com/parler-haut-interagir-librement/forms-autosave) | A form's input kept while it is filled, restored after a reload, and forgotten once it is sent. |
 | [`phil/form-logic`](https://github.com/parler-haut-interagir-librement/form-logic) | Typed conditional logic for forms, evaluated alike in PHP and in a Stimulus controller with the server as judge, as a strict JsonLogic subset. |
 | [`phil/field-layout`](https://github.com/parler-haut-interagir-librement/field-layout) | Lay out edit forms in tabs and quarter-width rows, with per-placement texts and show or lock conditions the server enforces on every submit. |
+| [`phil/field-layout-bundle`](https://github.com/parler-haut-interagir-librement/field-layout-bundle) | Lay out Symfony edit forms in tabs and rows from YAML, JSON or attributes, with fields shown, locked and judged on the server by the same conditions. |
 | [`phil/forms-bundle`](https://github.com/parler-haut-interagir-librement/forms-bundle) | Forms defined in the database: a page for each, protected against spam, questions asked under conditions, entries kept no longer than needed, sent by email or to a signed webhook. |
 | [`phil/custom-fields`](https://github.com/parler-haut-interagir-librement/custom-fields) | Let administrators add fields to records without code: typed values, kits per category, internal, permission-gated or secret fields, and safe formulas. |
 | [`phil/custom-fields-bundle`](https://github.com/parler-haut-interagir-librement/custom-fields-bundle) | Give custom fields a Symfony edit form and Twig display that show each value only to people allowed to see it, with schemas from JSON files or your store. |
@@ -199,6 +202,7 @@ rules a change follows.
 | [`phil/open-badges`](https://github.com/parler-haut-interagir-librement/open-badges) | Open Badges 3.0 that anyone can verify: issued, signed, baked into the image, revoked, endorsed and gathered in a learner record. |
 | [`phil/directory-bundle`](https://github.com/parler-haut-interagir-librement/directory-bundle) | A directory of listings with their history, editors and relations, each found as its author decides. |
 | [`phil/checkin-bundle`](https://github.com/parler-haut-interagir-librement/checkin-bundle) | The check-in desk in Symfony: scan, manifest and synchronisation endpoints, and a desk that keeps checking in offline. |
+| [`phil/qr-attendance`](https://github.com/parler-haut-interagir-librement/qr-attendance) | Take attendance by QR code with no list on the devices: Ed25519-signed tickets checked offline, and a rotating code shown in the room that attendees scan. |
 | [`phil/comments-bundle`](https://github.com/parler-haut-interagir-librement/comments-bundle) | Comments on a whole page or on a passage of a text, with anchors that follow edits and suggested replacements. |
 | [`phil/community-notes`](https://github.com/parler-haut-interagir-librement/community-notes) | Community notes written by qualified members and published by an explainable cross-agreement rule. |
 | [`phil/poll-bundle`](https://github.com/parler-haut-interagir-librement/poll-bundle) | Polls and ballots in Symfony: anonymous ballots changed by receipt, and the single transferable vote by Meek's method with its rounds. |
@@ -279,6 +283,7 @@ rules a change follows.
 | [`phil/local-pickup`](https://github.com/parler-haut-interagir-librement/local-pickup) | Let customers collect orders at a store or convention booth: slots with capacity, ready notices, one-time counter codes with QR, hold periods and expiry. |
 | [`phil/product-bundles`](https://github.com/parler-haut-interagir-librement/product-bundles) | Sell products as one bundle: fixed or discounted price, stock set by the scarcest part, cost composed from its parts, whole returns, bundles shared by sellers. |
 | [`phil/milestones`](https://github.com/parler-haut-interagir-librement/milestones) | Unlock a goal's milestones as its counter grows (amount, people, day, entered value), and make an item only on enough orders before a deadline. |
+| [`phil/milestones-bundle`](https://github.com/parler-haut-interagir-librement/milestones-bundle) | Show supporters how close a goal is and unlock its milestones exactly once, counted from your Symfony events: Doctrine under a lock, Messenger, Twig bar. |
 
 ### Content and search
 
@@ -343,6 +348,7 @@ rules a change follows.
 | [`phil/organizations-bundle`](https://github.com/parler-haut-interagir-librement/organizations-bundle) | Organizations in Symfony: members identified by an opaque subject, roles and teams, units in a tree whose roles hold below them, invitations limited in time and uses, joining by a verified email domain, and acting on behalf of an organization with the real author recorded. |
 | [`phil/access-codes`](https://github.com/parler-haut-interagir-librement/access-codes) | Single-use codes in named batches, given once and stored as keyed hashes, redeemed atomically with attempts bounded by a rate limiter. |
 | [`phil/access-links`](https://github.com/parler-haut-interagir-librement/access-links) | Invitations by personal link: a token stored as a keyed hash, an answer editable until closure, and reminders to non-respondents only. |
+| [`phil/invitations`](https://github.com/parler-haut-interagir-librement/invitations) | Let members invite new people without spam: personal invitations to one address or shared links with uses, quotas per inviter, grants applied on acceptance. |
 | [`phil/privacy-bundle`](https://github.com/parler-haut-interagir-librement/privacy-bundle) | Privacy law in code: personal fields declared, logs redacted, export and erasure, retention purges, cookie consent refused by default, requests by verified link and anonymized database copies. |
 | [`phil/audit-bundle`](https://github.com/parler-haut-interagir-librement/audit-bundle) | An append-only audit trail: hash-chained rows indexed by actor, action and record, salted commitments on personal fields, and external anchors. |
 | [`phil/audit-viewer`](https://github.com/parler-haut-interagir-librement/audit-viewer) | The audit trail read in EasyAdmin: filters, the history of a record, the state of each hash chain and an audited CSV export. |
