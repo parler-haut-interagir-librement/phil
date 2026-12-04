@@ -130,10 +130,73 @@ final class PdfAttachmentsTest extends TestCase
         self::assertFalse(PdfAttachments::of(str_replace('/Encrypt 9 0 R', '/Encrypt << /Filter /Standard >>', $pdf))->complete);
     }
 
+    public function testTwoNamesThatDifferByTheCaseOfAnAccentedLetterAreDuplicates(): void
+    {
+        $pdf = Pdfs::document([1 => '<< /UF <FEFF00C9002E006300730076> /EF << >> >>', 2 => '<< /UF <FEFF00E9002E006300730076> /EF << >> >>']);
+        $attachments = PdfAttachments::of($pdf);
+
+        self::assertEquals([new PdfAttachment("\u{c9}.csv", null, null, true), new PdfAttachment("\u{e9}.csv", null, null, true)], $attachments->files);
+        self::assertSame(["\u{c9}.csv"], $attachments->duplicates());
+    }
+
+    public function testTheDictionaryOfAnObjectStreamIsFoundWhateverEndsIt(): void
+    {
+        $stream = Pdfs::objectStream([3 => '<< /F (inside.txt) /EF << >> >>']);
+
+        foreach ([' /X (a<<)>>', ' /DecodeParms << /Columns 1 >>>>'] as $ending) {
+            $attachments = PdfAttachments::of(Pdfs::document([1 => '<< >>', 2 => str_replace(" >>\nstream", $ending."\nstream", $stream)]));
+
+            self::assertTrue($attachments->complete);
+            self::assertSame(['inside.txt'], array_map(static fn (PdfAttachment $file): string => $file->name, $attachments->files));
+        }
+    }
+
+    public function testEveryObjectStreamIsReadWhateverComesBeforeIt(): void
+    {
+        $stream = Pdfs::objectStream([3 => '<< /F (inside.txt) /EF << >> >>']);
+        $read = PdfAttachments::of(Pdfs::document([1 => Pdfs::embedded('x', 1), 2 => $stream]));
+        $after = PdfAttachments::of(Pdfs::document([1 => Pdfs::objectStream([4 => '<< >>'], '/LZWDecode'), 2 => $stream]));
+
+        self::assertTrue($read->complete);
+        self::assertSame(['inside.txt'], array_map(static fn (PdfAttachment $file): string => $file->name, $read->files));
+        self::assertFalse($after->complete);
+        self::assertSame(['inside.txt'], array_map(static fn (PdfAttachment $file): string => $file->name, $after->files));
+    }
+
+    public function testTheLengthOfAnObjectStreamIsItsDirectLengthOrTheBytesBeforeEndstream(): void
+    {
+        $data = (string) gzcompress("3 0 << /F (inside.txt) /EF << >> >>\n");
+        $direct = "%PDF-1.7\n2 0 obj << /Type /ObjStm /N 1 /First 4 /Filter /FlateDecode /Length ".\strlen($data)." >>\nstream\n".$data;
+        $reference = "%PDF-1.7\n2 0 obj << /Type /ObjStm /N 1 /First 4 /Filter /FlateDecode /Length 9 0 R >>\nstream\n".$data;
+
+        self::assertTrue(PdfAttachments::of($direct)->complete);
+        self::assertCount(1, PdfAttachments::of($direct)->files);
+        self::assertTrue(PdfAttachments::of($reference."\nendstream")->complete);
+        self::assertCount(1, PdfAttachments::of($reference."\nendstream")->files);
+        self::assertFalse(PdfAttachments::of($reference."\n")->complete);
+    }
+
+    public function testTheDecodedBytesOfEveryObjectStreamAreCountedTogether(): void
+    {
+        $third = (string) gzcompress(str_repeat(' ', intdiv(PdfAttachments::MAX_DECODED, 3) + 1));
+        $stream = '<< /Type /ObjStm /Filter /FlateDecode /Length '.\strlen($third)." >>\nstream\n".$third."\nendstream";
+
+        self::assertTrue(PdfAttachments::of(Pdfs::document([1 => $stream, 2 => $stream]))->complete);
+        self::assertFalse(PdfAttachments::of(Pdfs::document([1 => $stream, 2 => $stream, 3 => $stream]))->complete);
+    }
+
+    public function testASpecificationIsListedOnceAndTheOnesAfterItAreRead(): void
+    {
+        $names = static fn (string $pdf): array => array_map(static fn (PdfAttachment $file): string => $file->name, PdfAttachments::of($pdf)->files);
+
+        self::assertSame(['a', 'b'], $names('%PDF-1.7 << /F (a) /EF << >> /EF << >> >> << /F (b) /EF << >> >>'));
+        self::assertSame(['b'], $names('%PDF-1.7 /EF << >> << /F (b) /EF << >> >>'));
+    }
+
     public function testAFileThatIsNotAPdfCarriesNothing(): void
     {
-        self::assertEquals(new PdfAttachments([], true), PdfAttachments::of('GIF89a /EF << /F (a) >>'));
-        self::assertEquals(new PdfAttachments([], true), PdfAttachments::of(str_repeat(' ', 1020).'%PDF-1.7'));
+        self::assertEquals(new PdfAttachments([], true), PdfAttachments::of('GIF89a << /F (a) /EF << >> >>'));
+        self::assertEquals(new PdfAttachments([], true), PdfAttachments::of(str_repeat(' ', 1020).'%PDF-1.7 << /F (a) /EF << >> >>'));
         self::assertCount(1, PdfAttachments::of(str_repeat(' ', 1019).'%PDF-1.7 << /F (a) /EF << >> >>')->files);
     }
 

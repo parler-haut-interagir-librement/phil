@@ -97,6 +97,10 @@ final class PublicOriginalTest extends TestCase
 
         yield 'not a JPEG image' => ["\x89PNG"];
         yield 'nothing after the start' => ["\xFF\xD8"];
+        yield 'a marker byte alone' => ["\xFF\xD8\xFF"];
+        yield 'an end without a start' => ["\x00\x00\xFF\xD9"];
+        yield 'a scan header past the end' => ["\xFF\xD8\xFF\xDA\x00\x40"];
+        yield 'a scan header of size zero' => ["\xFF\xD8\xFF\xDA\x00\x00\xFF\xD9"];
         yield 'a segment past the end' => ["\xFF\xD8\xFF\xE1\x00\x40Exif"];
         yield 'a segment of size one' => ["\xFF\xD8\xFF\xE1\x00\x01".substr($jpeg, 2)];
         yield 'a byte where a marker starts' => ["\xFF\xD8\x00\xE1".substr($jpeg, 2)];
@@ -113,6 +117,19 @@ final class PublicOriginalTest extends TestCase
     {
         self::assertSame("\xFF\xD8\xFF\xD9", JpegXmp::strip("\xFF\xD8".Metadata::jpegSegment(0xFE, 'x')."\xFF\xD9rest"));
         self::assertSame("\xFF\xD8\xFF\xDA\x00\x02\xFF\xD9", JpegXmp::strip("\xFF\xD8\xFF\xDA\x00\x02\xFF\xD9rest"));
+        self::assertSame("\xFF\xD8\xFF\xD9", JpegXmp::strip("\xFF\xD8\xFF\xD9"));
+    }
+
+    public function testASegmentAfterTheTablesIsDroppedToo(): void
+    {
+        $jpeg = Images::jpeg(4, 4);
+        $quantisation = strpos($jpeg, "\xFF\xDB");
+        self::assertIsInt($quantisation);
+        $tables = $quantisation + 2 + (\ord($jpeg[$quantisation + 2]) << 8 | \ord($jpeg[$quantisation + 3]));
+        $tagged = substr($jpeg, 0, $tables).Metadata::jpegSegment(0xFE, 'COMMENT-SECRET').substr($jpeg, $tables);
+
+        self::assertIsString(JpegXmp::strip($jpeg));
+        self::assertSame(JpegXmp::strip($jpeg), JpegXmp::strip($tagged));
     }
 
     public function testAPngKeepsWhatDrawsItAndNothingElse(): void
@@ -164,6 +181,8 @@ final class PublicOriginalTest extends TestCase
         yield 'a chunk past the end' => [substr($png, 0, 40)];
         yield 'no end' => [substr($png, 0, -12)];
         yield 'a few bytes after the last chunk' => [substr($png, 0, -12).'abc'];
+        yield 'an end cut short' => [substr($png, 0, -2)];
+        yield 'another signature on a readable structure' => ["\x89PNG\r\n\x1A\x0B".substr($png, 8)];
     }
 
     #[DataProvider('unreadablePngs')]
@@ -256,6 +275,14 @@ final class PublicOriginalTest extends TestCase
         self::assertSame(Heif::read($avif)['types'], Heif::read($stripped)['types']);
     }
 
+    public function testAnAvifItemCountedFromABaseOffsetAndEndingTheFileIsOverwritten(): void
+    {
+        $avif = Heif::build(['base' => 4, 'items' => [['id' => 1, 'extents' => [['data' => 'primary image', 'where' => 'after']]], ['id' => 2, 'type' => 'Exif', 'extents' => [['data' => 'GPS-SECRET', 'where' => 'after']]]]]);
+
+        self::assertStringEndsWith('GPS-SECRET', $avif);
+        self::assertSame(substr($avif, 0, -10).str_repeat("\0", 10), AvifXmp::strip($avif));
+    }
+
     public function testAnAvifWithAVersionOneEntryHasNoTypeToRead(): void
     {
         $avif = Heif::build(['infe' => 1, 'items' => [['id' => 1, 'type' => 'Exif', 'extents' => [['data' => 'kept', 'where' => 'after']]]]]);
@@ -267,7 +294,10 @@ final class PublicOriginalTest extends TestCase
     {
         $avif = Heif::build(['infe' => 3, 'items' => [['id' => 1, 'extents' => [['data' => 'primary', 'where' => 'after']]], ['id' => 70000, 'type' => 'Exif', 'extents' => [['data' => 'GPS-SECRET', 'where' => 'after']]]], 'iloc' => 2]);
 
-        self::assertStringNotContainsString('GPS-SECRET', (string) AvifXmp::strip($avif));
+        $stripped = AvifXmp::strip($avif);
+
+        self::assertIsString($stripped);
+        self::assertStringNotContainsString('GPS-SECRET', $stripped);
     }
 
     /**
@@ -330,12 +360,24 @@ final class PublicOriginalTest extends TestCase
         self::assertSame($gif, GifMetadata::strip($gif));
     }
 
+    public function testTheGlobalColourTableOfAGifIsMeasuredFromItsFlags(): void
+    {
+        // Bytes of a table that would read as a trailer, after a header that announces none, two colours or 256.
+        self::assertSame("GIF89a\0\0\0\0\x01\0\0\x3B", GifMetadata::strip("GIF89a\0\0\0\0\x01\0\0\x3B\x3B"));
+
+        foreach (["\x80" => 6, "\x81" => 12, "\x8F" => 768] as $flags => $table) {
+            $gif = "GIF89a\0\0\0\0".$flags."\0\0".str_repeat(';', $table)."\x3B";
+            self::assertSame($gif, GifMetadata::strip($gif.'after'));
+        }
+    }
+
     /**
      * @return iterable<string, array{string}>
      */
     public static function unreadableGifs(): iterable
     {
         yield 'not a GIF image' => ['GIF88a'];
+        yield 'another signature on a readable structure' => ["GIF88a\0\0\0\0\0\0\0\x3B"];
         yield 'a header alone' => ["GIF89a\0\0\0\0\0\0\0"];
         yield 'an unknown block' => ["GIF89a\0\0\0\0\0\0\0\x00\x3B"];
         yield 'an extension past the end' => ["GIF89a\0\0\0\0\0\0\0\x21\xFE\x10abc"];

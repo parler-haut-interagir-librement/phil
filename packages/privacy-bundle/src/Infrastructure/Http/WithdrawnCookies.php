@@ -49,7 +49,7 @@ final readonly class WithdrawnCookies
 
             $withdrawn = \in_array($cookie->category, $before, true);
             $names = $cookie->isFamily() || !$withdrawn
-                ? array_values(array_filter($sent, $cookie->matches(...)))
+                ? array_filter($sent, $cookie->matches(...))
                 : [$cookie->name];
 
             foreach ($names as $name) {
@@ -80,13 +80,13 @@ final readonly class WithdrawnCookies
     }
 
     /**
-     * @return list<DeclaredCookie>
+     * @return array<int, DeclaredCookie>
      */
     private function refused(ConsentChoice $choice): array
     {
-        return array_values(array_filter(
+        return array_filter(
             $this->inventory->cookies,
             fn (DeclaredCookie $cookie): bool => null !== $cookie->category && !$this->policy->isNecessary($cookie->category) && !$choice->grants($cookie->category),
-        ));
+        );
     }
 }

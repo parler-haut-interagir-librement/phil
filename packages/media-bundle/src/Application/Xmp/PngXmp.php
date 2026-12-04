@@ -82,7 +82,8 @@ final class PngXmp
         $offset = 8;
         $total = \strlen($image);
 
-        while ($offset + 12 <= $total) {
+        // Each chunk is read until `IEND`: one that runs past the file, the end of the file among them, is refused.
+        while (true) {
             $length = 12 + Bytes::bigEndian($image, $offset, 4);
             $type = substr($image, $offset + 4, 4);
 
@@ -101,8 +102,6 @@ final class PngXmp
 
             $offset += $length;
         }
-
-        return null;
     }
 
     private static function chunk(string $type, string $data): string

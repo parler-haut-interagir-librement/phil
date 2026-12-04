@@ -53,6 +53,14 @@ final class MediaLibraryTest extends TestCase
         $this->library = new MediaLibrary($this->repository, $this->storage, new GdImageProcessor(), $clock, ['thumb' => ImageFormat::of('thumb', 100, 100)]);
     }
 
+    public function testAnOriginalIsServedStrippedWithoutSourceTypes(): void
+    {
+        $media = $this->library->upload(Images::file(Images::png(40, 20)), 'a.png');
+
+        self::assertSame(Images::png(40, 20), $this->library->publicOriginal($media));
+        self::assertFileExists($this->directory.'/formats/'.$media->id.'/1/original-public');
+    }
+
     public function testAnImageIsUploadedRenderedReplacedAndDeleted(): void
     {
         $collection = MediaCollection::create('events', 'Événements');

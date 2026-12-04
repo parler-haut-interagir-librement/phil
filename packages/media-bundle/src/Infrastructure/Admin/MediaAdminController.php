@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Phil\MediaBundle\Infrastructure\Admin;
 
 use Phil\MediaBundle\Application\MediaLibrary;
-use Phil\MediaBundle\Application\Pdf\PdfAttachment;
 use Phil\MediaBundle\Domain\Exception\InvalidMedia;
 use Phil\MediaBundle\Domain\Exception\MediaInUse;
 use Phil\MediaBundle\Domain\Model\Media;
@@ -192,7 +191,7 @@ final readonly class MediaAdminController
         if (\in_array('application/json', $request->getAcceptableContentTypes(), true)) {
             return new JsonResponse([
                 'complete' => $attachments->complete,
-                'files' => array_map(static fn (PdfAttachment $file): array => ['name' => $file->name, 'description' => $file->description, 'size' => $file->size, 'duplicate' => $file->duplicate], $attachments->files),
+                'files' => $attachments->files,
             ]);
         }
 

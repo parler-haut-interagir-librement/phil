@@ -93,16 +93,21 @@ final class AvifXmp
                 continue;
             }
 
-            [$from, $to] = match ($item['method']) {
+            // The bytes an item's offsets count from: the file, or the `idat` box; an item in another file is not read.
+            $range = match ($item['method']) {
                 0 => [0, \strlen($image)],
-                1 => isset($children['idat']) ? [$children['idat'][2], $children['idat'][3]] : [0, -1],
-                default => [0, -1],
+                1 => isset($children['idat']) ? [$children['idat'][2], $children['idat'][3]] : null,
+                default => null,
             };
 
-            foreach ($item['extents'] as [, $offset, $size]) {
-                $start = $from + $item['base'] + $offset;
+            if (null === $range) {
+                return null;
+            }
 
-                if (0 === $size || $start + $size > $to) {
+            foreach ($item['extents'] as [, $offset, $size]) {
+                $start = $range[0] + $item['base'] + $offset;
+
+                if (0 === $size || $start + $size > $range[1]) {
                     return null;
                 }
 
@@ -213,8 +218,8 @@ final class AvifXmp
             $ids[] = $id;
 
             // An entry of version 2 or 3 names its type after the identifier and the protection index.
-            if ($infe >= 2 && $content + 10 + $wide <= $stop) {
-                $types[$id] = substr($image, $content + 6 + $wide, 4);
+            if ($infe >= 2) {
+                $types[$id] = substr(substr($image, $content, $stop - $content), 6 + $wide, 4);
             }
         }
 
