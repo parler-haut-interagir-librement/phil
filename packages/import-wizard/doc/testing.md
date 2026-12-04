@@ -31,7 +31,8 @@ $result = new Importer()->commit($plan, $target);
 
 `tests/Fuzz/csv.php` reads text nobody wrote with `CsvRowSource` within small limits, then plans it with the three
 formats of `LmsProfiles`: each step returns or throws an `ImportWizardException`, every row keeps a line within the
-text, and every row of the file is planned or refused, never both. Its seeds are in `tests/Fuzz/corpus/csv`.
+text, the rows hold no more cells than the limit of the file, reading them again gives the same rows, and every row of
+the file is planned or refused, never both. Its seeds are in `tests/Fuzz/corpus/csv`.
 
 ```sh
 composer fuzz -- csv

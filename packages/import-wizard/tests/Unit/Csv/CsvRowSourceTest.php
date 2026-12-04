@@ -119,6 +119,41 @@ final class CsvRowSourceTest extends TestCase
         CsvRowSource::fromString("h\n1\n2", limits: new SourceLimits(maxRows: 1));
     }
 
+    public function testItRefusesTooManyCellsBeforeAnyRowIsRead(): void
+    {
+        $this->expectException(SourceRefused::class);
+        $this->expectExceptionMessageIsOrContains('The file has more than 4 cells.');
+
+        CsvRowSource::fromString("a,b\n1,2\n3", limits: new SourceLimits(maxCells: 4));
+    }
+
+    public function testItRefusesAQuoteLeftOpenAfterTheHeaderBeforeAnyRowIsRead(): void
+    {
+        $this->expectExceptionMessageIsOrContains('The quote opened on line 3 is never closed.');
+
+        CsvRowSource::fromString("h\n1\n\"2\n");
+    }
+
+    public function testTheRowsCanBeReadAgain(): void
+    {
+        $source = CsvRowSource::fromString("\nh\n1\n\n2\n");
+        $rows = [[3, ['1']], [4, ['']], [5, ['2']]];
+
+        self::assertSame($rows, $this->rows($source));
+        self::assertSame($rows, $this->rows($source));
+    }
+
+    public function testItKeepsTheTextButNotItsRecords(): void
+    {
+        $csv = 'h'.str_repeat(',h', 24)."\n".str_repeat('a'.str_repeat(',ab', 24)."\n", 19_990);
+        $before = memory_get_usage();
+        $source = CsvRowSource::fromString($csv);
+        $kept = memory_get_usage() - $before;
+
+        self::assertCount(25, $source->headers());
+        self::assertLessThan(\strlen($csv) + 64 * 1024, $kept, 'The source keeps more than its text: its records are kept too.');
+    }
+
     public function testItReadsAFile(): void
     {
         $path = tempnam(sys_get_temp_dir(), 'csv');
@@ -211,19 +246,19 @@ final class CsvRowSourceTest extends TestCase
 
     public function testItRefusesLimitsBelowOne(): void
     {
-        foreach ([[0, 1, 1], [1, 0, 1], [1, 1, 0]] as [$bytes, $rows, $columns]) {
+        foreach ([[0, 1, 1, 1], [1, 0, 1, 1], [1, 1, 0, 1], [1, 1, 1, 0]] as [$bytes, $rows, $columns, $cells]) {
             try {
-                new SourceLimits($bytes, $rows, $columns);
+                new SourceLimits($bytes, $rows, $columns, $cells);
                 self::fail('A limit below one was accepted.');
             } catch (InvalidProfile $exception) {
                 self::assertSame('The limits of a source must be positive.', $exception->getMessage());
             }
         }
 
-        $limits = new SourceLimits(1, 1, 1);
-        self::assertSame([1, 1, 1], [$limits->maxBytes, $limits->maxRows, $limits->maxColumns]);
+        $limits = new SourceLimits(1, 1, 1, 1);
+        self::assertSame([1, 1, 1, 1], [$limits->maxBytes, $limits->maxRows, $limits->maxColumns, $limits->maxCells]);
         $defaults = new SourceLimits();
-        self::assertSame([20_971_520, 100_000, 256], [$defaults->maxBytes, $defaults->maxRows, $defaults->maxColumns]);
+        self::assertSame([8_388_608, 20_000, 256, 500_000], [$defaults->maxBytes, $defaults->maxRows, $defaults->maxColumns, $defaults->maxCells]);
     }
 
     public function testTheDelimiterIsCountedOnTheWholeFirstLine(): void

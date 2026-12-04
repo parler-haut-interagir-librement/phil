@@ -103,5 +103,5 @@ its `CellError`s; `name()`, `toArray()` and `fromArray()` serialise it with the 
 - `Column`: type, required, header, aliases, length, choices, reference.
 - `ImportProfile`: type, columns, natural key, rules, mapping.
 - `CsvDialect`: delimiter, quote, encoding, byte order mark, formula guard.
-- `SourceLimits`: bytes, rows, cells a row.
+- `SourceLimits`: bytes, rows, cells a row, cells of the file.
 - `Importer`: the size of a batch.

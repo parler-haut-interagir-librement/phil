@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=647f064bd82ba590a6be305034c693804320bf8acbd56a2b1ca455719d5bb647 -->
+<!-- phil-dev source-sha256=7ee261167d06b2c4d12bbfc1ccf996f2571327470a6b192b7439153a75c59d16 -->
 # Formats
 
 ## Le CSV lu
@@ -22,9 +22,26 @@ la première ligne contient le plus, une virgule s'il n'y en a aucun, et l'encod
 marque d'ordre des octets est en UTF-8 quoi que dise le dialecte ; un fichier qui n'est pas de l'UTF-8 valide est
 refusé, avec le conseil de l'enregistrer en CSV UTF-8 ou de déclarer son encodage.
 
-`SourceLimits` borne ce qui est lu : par défaut 20 Mio, 100 000 lignes après l'en-tête et 256 cellules par ligne. Un
-fichier qui les dépasse, un guillemet resté ouvert ou un fichier sans en-tête est refusé en entier avec
-`SourceRefused`, avant qu'aucune ligne soit planifiée ; `fromFile()` ne lit jamais plus que la limite et un octet.
+`SourceLimits` borne ce qui est lu : par défaut 8 Mio, 20 000 lignes après l'en-tête, 256 cellules par ligne et
+500 000 cellules dans tout le fichier, l'en-tête et les lignes vides comptés. Un fichier qui les dépasse, un guillemet
+resté ouvert ou un fichier sans en-tête est refusé en entier avec `SourceRefused`, avant qu'aucune ligne soit
+planifiée ; `fromFile()` ne lit jamais plus que la limite et un octet.
+
+### La mémoire d'un import
+
+`CsvRowSource` lit tout le texte une fois à sa création, pour le refuser avant qu'aucune ligne soit planifiée, et garde
+le texte, pas ses enregistrements : `rows()` les relit, un à la fois. L'essai à blanc garde chaque ligne qu'il
+planifie, ses cellules et ses valeurs ; sa mémoire suit donc les lignes et les cellules du fichier plutôt que ses
+octets : un fichier de cellules courtes coûte bien plus que sa taille, environ 70 octets par cellule et 2 Kio par
+ligne valide sous PHP 8.5. La limite de cellules sert à cela : les lignes et la limite de cellules bornent ce que garde
+l'essai à blanc, la limite d'octets borne le texte.
+
+Mesuré sous PHP 8.5 pour des fichiers aux limites par défaut, l'essai à blanc de `LmsProfiles::people()` culmine vers
+80 Mio : 19 990 lignes de 25 cellules, 76 Mio pour 1,9 Mio de texte et 79 Mio pour 6,9 Mio ; 20 000 lignes de trois
+cellules, 50 Mio ; 8 Mio de Windows-1252 convertis en UTF-8, 55 Mio. Jusqu'à la 0.1.0-alpha, un texte de 4 Mio de cellules
+courtes atteignait 137 Mio, au-delà des 128 Mio qu'a souvent un processus PHP. Donnez au processus qui lit les imports
+au moins 128 Mio avec les limites par défaut, ou resserrez-les aux fichiers attendus, comme le font les profils
+des [fichiers de questions](question-files.md) : un questionnaire lit 1 Mio, 300 lignes et 32 cellules par ligne.
 
 ## Le CSV écrit
 

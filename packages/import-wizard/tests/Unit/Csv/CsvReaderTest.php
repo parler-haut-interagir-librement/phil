@@ -129,6 +129,49 @@ final class CsvReaderTest extends TestCase
         $this->read("h\n1\n2\n3", limits: new SourceLimits(maxRows: 2));
     }
 
+    public function testItRefusesTooManyCellsInTheWholeText(): void
+    {
+        self::assertCount(2, $this->read("a,b\nc,d", limits: new SourceLimits(maxCells: 4)));
+
+        $this->expectException(SourceRefused::class);
+        $this->expectExceptionMessageIsOrContains('The file has more than 4 cells.');
+
+        $this->read("a,b\nc,d\ne", limits: new SourceLimits(maxCells: 4));
+    }
+
+    public function testTheCellsOfTheWholeTextAreCountedCellByCell(): void
+    {
+        $this->expectExceptionMessageIsOrContains('The file has more than 3 cells.');
+
+        $this->read('a,b,c,d', limits: new SourceLimits(maxCells: 3));
+    }
+
+    public function testItGivesTheRecordsOneAtATime(): void
+    {
+        $records = CsvReader::read("a\nb\n\"open", new CsvDialect(), new SourceLimits());
+
+        self::assertSame(['a'], $records->current()->cells);
+        self::assertSame(0, $records->key());
+        $records->next();
+        self::assertSame(['b'], $records->current()->cells);
+        self::assertSame(1, $records->key());
+
+        $this->expectExceptionMessageIsOrContains('The quote opened on line 3 is never closed.');
+        $records->next();
+    }
+
+    public function testTheRowLimitStopsTheReadingBeforeTheRecordBeyondIt(): void
+    {
+        $records = CsvReader::read("h\n1\n2", new CsvDialect(), new SourceLimits(maxRows: 1));
+
+        self::assertSame(1, $records->current()->line);
+        $records->next();
+        self::assertSame(2, $records->current()->line);
+
+        $this->expectExceptionMessageIsOrContains('The file has more than 1 rows.');
+        $records->next();
+    }
+
     public function testABlankRecordIsSeen(): void
     {
         self::assertTrue(new SourceRow(1, ['', ' ', "\t"])->isBlank());

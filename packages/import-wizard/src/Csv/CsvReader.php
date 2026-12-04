@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ImportWizard\Csv;
 
+use Generator;
 use Phil\ImportWizard\Exception\SourceRefused;
 use Phil\ImportWizard\Source\SourceLimits;
 use Phil\ImportWizard\Source\SourceRow;
@@ -12,7 +13,8 @@ use Phil\ImportWizard\Source\SourceRow;
  * Reads the records of CSV text as RFC 4180 writes them: cells quoted or not, quotes doubled inside a quoted cell, line
  * breaks inside it, records ended by CRLF, LF or CR. Each record keeps the physical line it starts on. A quote left
  * open, too many cells or too many records refuse the whole text; text after a closing quote only marks its record as
- * malformed, kept as written.
+ * malformed, kept as written. Too many cells in the whole text refuse it too: the records are read one at a time, and
+ * the cells a dry run keeps stay bounded whatever the shape of the text.
  */
 final class CsvReader
 {
@@ -27,10 +29,21 @@ final class CsvReader
      */
     public static function parse(string $content, CsvDialect $dialect, SourceLimits $limits): array
     {
-        $rows = [];
+        return [...self::read($content, $dialect, $limits)];
+    }
+
+    /**
+     * Reads the records one at a time, without keeping them: a refusal comes when the reading reaches it.
+     *
+     * @return Generator<int, SourceRow> every record, the header first
+     */
+    public static function read(string $content, CsvDialect $dialect, SourceLimits $limits): Generator
+    {
         $length = \strlen($content);
         $position = 0;
         $line = 1;
+        $records = 0;
+        $total = 0;
 
         while ($position < $length) {
             $start = $line;
@@ -46,6 +59,10 @@ final class CsvReader
                     throw SourceRefused::because(\sprintf('The record on line %d has more than %d cells.', $start, $limits->maxColumns));
                 }
 
+                if (++$total > $limits->maxCells) {
+                    throw SourceRefused::because(\sprintf('The file has more than %d cells.', $limits->maxCells));
+                }
+
                 $next = $content[$position] ?? '';
                 ++$position;
             } while ($next === $dialect->delimiter);
@@ -55,14 +72,13 @@ final class CsvReader
             }
 
             ++$line;
-            $rows[] = new SourceRow($start, $cells, $malformed);
 
-            if (\count($rows) > $limits->maxRows + 1) {
+            if (++$records > $limits->maxRows + 1) {
                 throw SourceRefused::because(\sprintf('The file has more than %d rows.', $limits->maxRows));
             }
-        }
 
-        return $rows;
+            yield new SourceRow($start, $cells, $malformed);
+        }
     }
 
     /**

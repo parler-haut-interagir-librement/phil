@@ -18,9 +18,25 @@ line holds the most of, a comma when none, and the encoding UTF-8. A file with a
 dialect says; a file that is not valid UTF-8 is refused, with the advice to save it as CSV UTF-8 or to declare its
 encoding.
 
-`SourceLimits` bounds what is read: 20 MiB, 100,000 rows after the header and 256 cells a row by default. A file
-beyond them, a quote left open or a file without header is refused whole with `SourceRefused`, before any row is
-planned; `fromFile()` never reads more than the limit and one byte.
+`SourceLimits` bounds what is read: 8 MiB, 20,000 rows after the header, 256 cells a row and 500,000 cells in the
+whole file by default, the header and blank lines counted. A file beyond them, a quote left open or a file without
+header is refused whole with `SourceRefused`, before any row is planned; `fromFile()` never reads more than the limit
+and one byte.
+
+### The memory of an import
+
+`CsvRowSource` reads the whole text once when it is made, to refuse it before any row is planned, and keeps the text,
+not its records: `rows()` reads them again, one at a time. The dry run keeps every row it plans, its cells and its
+values, so its memory follows the rows and the cells of the file rather than its bytes: a file of short cells costs
+far more than its size, about 70 bytes a cell and 2 KiB a valid row on PHP 8.5. The cell limit is there for that: the
+rows and the cell limit bound what the dry run keeps, the byte limit bounds the text.
+
+Measured on PHP 8.5 for files at the default limits, the dry run of `LmsProfiles::people()` peaks at about 80 MiB:
+19,990 rows of 25 cells, 76 MiB for 1.9 MiB of text and 79 MiB for 6.9 MiB; 20,000 rows of three cells, 50 MiB; 8 MiB
+of Windows-1252 converted to UTF-8, 55 MiB. Up to 0.1.0-alpha, a text of 4 MiB of short cells reached 137 MiB, past the
+128 MiB a PHP worker often has. Give the worker that reads imports 128 MiB at least with the default limits, or
+tighten them to the files expected, as the profiles of [Question files](question-files.md) do: a survey reads 1 MiB,
+300 rows and 32 cells a row.
 
 ## The CSV written
 

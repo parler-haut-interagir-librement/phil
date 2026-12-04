@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ImportWizard\Csv;
 
+use Generator;
 use Phil\ImportWizard\Contract\RowSource;
 use Phil\ImportWizard\Exception\SourceRefused;
 use Phil\ImportWizard\Source\SourceLimits;
@@ -11,7 +12,9 @@ use Phil\ImportWizard\Source\SourceRow;
 
 /**
  * The rows of a CSV file, read within its limits: the byte order mark dropped, the text checked in its encoding and
- * converted to UTF-8, the first record that is not blank taken as the header.
+ * converted to UTF-8, the first record that is not blank taken as the header. The whole text is read once when the
+ * source is made, to refuse it before any row is planned, and kept; `rows()` reads its records again, one at a time,
+ * so that the source never holds them all.
  */
 final readonly class CsvRowSource implements RowSource
 {
@@ -20,10 +23,12 @@ final readonly class CsvRowSource implements RowSource
     /** @var list<string> */
     private array $headers;
 
-    /** @var list<SourceRow> */
-    private array $rows;
+    private string $content;
 
-    private function __construct(string $content, CsvDialect $dialect, SourceLimits $limits)
+    /** the records up to the header, the header included */
+    private int $skipped;
+
+    private function __construct(string $content, private CsvDialect $dialect, private SourceLimits $limits)
     {
         if (\strlen($content) > $limits->maxBytes) {
             throw SourceRefused::because(\sprintf('The file is larger than %d bytes.', $limits->maxBytes));
@@ -40,12 +45,14 @@ final readonly class CsvRowSource implements RowSource
             throw SourceRefused::because('The file is not UTF-8: save it as CSV UTF-8, or read it with the encoding it is written in.');
         }
 
-        $records = CsvReader::parse($content, $dialect, $limits);
         $header = null;
+        $skipped = 0;
 
-        while ([] !== $records && null === $header) {
-            $record = array_shift($records);
-            $header = $record->isBlank() ? null : $record;
+        foreach (CsvReader::read($content, $dialect, $limits) as $record) {
+            if (null === $header) {
+                ++$skipped;
+                $header = $record->isBlank() ? null : $record;
+            }
         }
 
         if (null === $header) {
@@ -53,7 +60,8 @@ final readonly class CsvRowSource implements RowSource
         }
 
         $this->headers = array_map(trim(...), $header->cells);
-        $this->rows = $records;
+        $this->content = $content;
+        $this->skipped = $skipped;
     }
 
     /**
@@ -83,8 +91,17 @@ final readonly class CsvRowSource implements RowSource
         return $this->headers;
     }
 
-    public function rows(): iterable
+    /**
+     * @return Generator<int, SourceRow>
+     */
+    public function rows(): Generator
     {
-        return $this->rows;
+        $records = CsvReader::read($this->content, $this->dialect, $this->limits);
+
+        foreach ($records as $index => $record) {
+            if ($index >= $this->skipped) {
+                yield $record;
+            }
+        }
     }
 }
