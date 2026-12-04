@@ -21,18 +21,22 @@ return [
             // one, a signal gives 128 and more, and a timeout is told apart before. The fallback only tells PHPStan so.
             // And the last wait of the processes, after the grace period: `stop()` signals and waits at least once, then
             // kills, so that a timeout of 0 or of -1 is a deadline already past and gives the same kill.
+            // The placeholders of an upsert are joined by `implode()`, which reads the values of the list, never its
+            // keys: a list that starts at 1 or at -1 gives the same statement.
             'DecrementInteger' => [
                 'ignoreSourceCodeByRegex' => [
                     '.*\\$result->exitCode \\?\\? -1.*',
                     '.*\\$process->stop\\(0\\);.*',
+                    '.*array_fill\\(0, \\\\count\\(\\$row\\), .\\?.\\).*',
                 ],
             ],
-            // See `DecrementInteger`. And a JSON document of credentials is flat, with every value checked to be a
+            // See `DecrementInteger`, the exit code and the placeholders. And a JSON document of credentials is flat, with every value checked to be a
             // scalar: a deeper limit refuses the same values, a line later, with the same message.
             'IncrementInteger' => [
                 'ignoreSourceCodeByRegex' => [
                     '.*\\$result->exitCode \\?\\? -1.*',
                     '.*json_decode\\(\\$plain, true, 2, .*',
+                    '.*array_fill\\(0, \\\\count\\(\\$row\\), .\\?.\\).*',
                 ],
             ],
             // Wiping the plain text of the credentials from memory leaves nothing a test, or any caller, can read back.

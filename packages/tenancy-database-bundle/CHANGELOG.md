@@ -4,6 +4,17 @@ All notable changes to `phil/tenancy-database-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.8-alpha.
+
+### Security
+
+- `StoreTables::upsert()`, now marked `@internal`, writes the names of its table and columns into the statement and
+  binds the values: it refuses, with an `InvalidArgumentException`, a name that is not a lowercase letter or `_` followed
+  by lowercase letters, digits or `_`, and a column to replace that the row does not give. The bundle's stores call it
+  with their own constant names, which pass; a key of a row taken from elsewhere can no longer reach the SQL.
+
 ## 0.1.7-alpha - 2026-12-02
 
 ### Fixed

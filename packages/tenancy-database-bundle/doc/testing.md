@@ -9,6 +9,7 @@ vendor/bin/phpunit --no-configuration tests
 
 The unit suite, under `tests/Unit`, runs without a kernel, a database or a network: the router, the switch, the copy
 plan and the `dbal` stores on an in-memory SQLite, the statements of MySQL recorded by a connection that never opens,
+the names of tables and columns an upsert refuses before any statement,
 the migration runner with a small PHP script standing in for the console, stopped while it runs. In the
 monorepo, Infection holds the package at 100 % of covered mutants.
 

@@ -4,7 +4,7 @@
 | Domaine | Ce qui est couvert |
 |---|---|
 | Les entités, `ResourceReference` | Chaque vérification et chaque borne ; les chemins, la profondeur, les déplacements et les cycles ; l'association des entités |
-| `Taxonomy` avec `DoctrineTaxonomyRepository` | Sur SQLite en mémoire : étiquettes trouvées, attribuées, renommées, fusionnées ; catégories créées, traduites, déplacées, fusionnées avec une seule lecture de l'arbre et un seul *flush* ; noms lus dans leurs seules langues ; branches ; tout ce qui est conservé |
+| `Taxonomy` avec `DoctrineTaxonomyRepository` | Sur SQLite en mémoire : étiquettes trouvées, attribuées, renommées, fusionnées ; catégories créées, traduites, déplacées, fusionnées avec une seule lecture de l'arbre et un seul *flush* ; noms lus dans leurs seules langues ; branches, un chemin qui contient les jokers de `LIKE` ou son caractère d'échappement ne trouvant que sa propre branche ; tout ce qui est conservé |
 | `TagsType`, `CategoryType` | Texte et listes ; l'arbre en retrait dans une langue, ses traductions lues une fois ; choix donnés ; choix multiples ; l'option de locale |
 | `PhilTaxonomyBundle` | Les services et l'association des entités |
 | `BinaryKeysListener` | Les clés en `utf8mb4_bin` dans le schéma généré pour MySQL et MariaDB, la collation par défaut sur SQLite, les options qu'un champ a déjà conservées |

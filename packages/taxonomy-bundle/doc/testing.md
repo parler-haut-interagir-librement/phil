@@ -3,7 +3,7 @@
 | Area | What is covered |
 |---|---|
 | The entities, `ResourceReference` | Every check and bound; paths, depth, moves and cycles; the mapping |
-| `Taxonomy` with `DoctrineTaxonomyRepository` | On SQLite in memory: tags found, given, renamed, merged; categories created, translated, moved, merged with one read of the tree and one flush; names read in their languages only; branches; everything stored |
+| `Taxonomy` with `DoctrineTaxonomyRepository` | On SQLite in memory: tags found, given, renamed, merged; categories created, translated, moved, merged with one read of the tree and one flush; names read in their languages only; branches, a path holding the wildcards of `LIKE` or its escape character finding its own branch only; everything stored |
 | `TagsType`, `CategoryType` | Text and lists; the tree indented in a language, its translations read once; choices given; several; the locale option |
 | `PhilTaxonomyBundle` | Services and the mapping |
 | `BinaryKeysListener` | The keys in `utf8mb4_bin` in the schema generated for MySQL and MariaDB, the default collation on SQLite, the options a field already has kept |

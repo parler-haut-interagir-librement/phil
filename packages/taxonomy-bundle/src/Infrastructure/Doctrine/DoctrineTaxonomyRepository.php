@@ -106,8 +106,9 @@ final readonly class DoctrineTaxonomyRepository implements TaxonomyRepository
         return $this->entityManager->createQueryBuilder()
             ->select('category.id')
             ->from(Category::class, 'category')
-            ->where('category.path LIKE :branch')
-            ->setParameter('branch', addcslashes($category->path(), '%_').'%')
+            // The escape character is named: SQLite has none by default, and would read `\_` as two characters.
+            ->where("category.path LIKE :branch ESCAPE '!'")
+            ->setParameter('branch', str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $category->path()).'%')
             ->getQuery()
             ->getSingleColumnResult();
     }

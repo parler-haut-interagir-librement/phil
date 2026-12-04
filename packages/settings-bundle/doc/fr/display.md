@@ -27,7 +27,8 @@ visiteur, sauf un choix à sa valeur par défaut, qui n'écrit rien :
 
 Sans attribut, la feuille de style s'en tient aux requêtes média du système. `phil/ux-css` lit les quatre attributs
 comme il lit les requêtes : voyez sa documentation des éléments. Leur déclaration limite les noms et les valeurs aux
-lettres minuscules, aux chiffres, à `_` et à `-`. Ils sont donc écrits sans échappement.
+lettres minuscules, aux chiffres, à `_` et à `-` ; la fonction, dont Twig n'échappe pas la sortie de nouveau, échappe
+quand même chaque valeur et refuse un nom qu'aucune déclaration ne pourrait donner.
 
 ## Pour les visiteurs
 

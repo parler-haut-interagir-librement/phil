@@ -8,14 +8,18 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.3-alpha.
 
-Development only.
-
 ### Changed
 
 - The development requirements accept `phil/notifications-bundle` 0.5, the minor version of its main branch and no
   earlier one, so that the package installs on its own beside that bundle.
 - The development requirements accept `phil/privacy-bundle` 0.4, the minor version of its main branch and no earlier
   one, so that the package installs on its own beside that bundle.
+
+### Security
+
+- `phil_document_attributes()`, whose output Twig does not escape, escapes each value it writes and refuses, with a
+  `LogicException`, a name that is not `data-` and a name a declaration could give. Declarations already restrict both
+  to lowercase letters, digits, `_` and `-`, so no page changes; the function no longer relies on them alone.
 
 ## 0.2.2-alpha - 2026-11-25
 

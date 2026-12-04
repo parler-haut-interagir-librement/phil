@@ -10,7 +10,7 @@ vendor/bin/phpunit --no-configuration tests
 
 La suite unitaire, sous `tests/Unit`, s'exécute sans noyau, sans base de données et sans réseau : le routeur, l'aiguillage,
 le plan de copie et les stockages `dbal` sur un SQLite en mémoire, les instructions de MySQL enregistrées par une
-connexion qui ne s'ouvre jamais, l'exécuteur de migrations avec un petit script PHP tenant lieu de console, arrêté pendant qu'il tourne. Dans le monodépôt, Infection maintient le paquet à 100 % des mutants couverts.
+connexion qui ne s'ouvre jamais, les noms de tables et de colonnes qu'un *upsert* refuse avant toute instruction, l'exécuteur de migrations avec un petit script PHP tenant lieu de console, arrêté pendant qu'il tourne. Dans le monodépôt, Infection maintient le paquet à 100 % des mutants couverts.
 
 ## La cible de fuzzing
 

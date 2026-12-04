@@ -63,7 +63,7 @@ return [
                     '.*\\$this->take\\(\\$connection, \\$place, \\(int\\) \\$position \\+ \\$offset, true\\);.*',
                     '.*\\$found\\[\\$table\\] = \\(\\$found\\[\\$table\\] \\?\\? 0\\) \\+ \\(int\\) \\$count;.*',
                     '.*\\$rows \\+= \\(int\\) \\$connection->executeStatement\\(.*',
-                    '.*Criteria::expr\\(\\)->eq\\(TreeNode::DEPTH_FIELD, \\(int\\) \\$node->treeDepth\\(\\) \\+ 1\\).*',
+                    '.*\\$this->branch\\(\\$node::class, \\$path, .=., \\(int\\) \\$node->treeDepth\\(\\) \\+ 1\\).*',
                     '.*\\$rows\\[\\(int\\) \\$id\\] = \\[.table. => \\$table.*',
                     '.*isset\\(\\$ids\\[\\(int\\) \\$entity->id\\(\\)\\]\\).*',
                 ],
