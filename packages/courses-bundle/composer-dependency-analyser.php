@@ -11,8 +11,8 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
  * The optional integrations are used by the production code but only required in development and suggested: the
  * bundle registers each only when it is installed — the ORM for the schema listener, the console for the commands,
  * Twig and CSRF for the pages, Symfony Security for the current learner and the administration page, phil/audit-bundle
- * for the trail of the second chances, phil/certificates-bundle for the adapter of its CourseCompletions port, and
- * phil/safe-http, with the PSR-3 logger it reports to, for the remote learning record store, phil/privacy-bundle for
+ * for the trail of the second chances, phil/certificates-bundle for the adapter of its CourseCompletions port, the
+ * PSR-3 logger the remote learning record store reports to, phil/privacy-bundle for
  * the SCORM attempts, the cmi5 and xAPI records and the training in the access and erasure requests,
  * phil/notifications-bundle for the reminders of the mandatory training, Symfony Messenger and Scheduler for their
  * schedule, phil/organizations-bundle for the units the catalogues are shown to, phil/commerce-bundle and phil/money
@@ -36,7 +36,6 @@ return new Configuration()
         'phil/organizations-bundle',
         'phil/privacy-bundle',
         'phil/reporting-bundle',
-        'phil/safe-http',
         'psr/log',
         'symfony/console',
         'symfony/intl',
