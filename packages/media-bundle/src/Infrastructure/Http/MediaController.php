@@ -25,6 +25,9 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * PDF —; any other file, an HTML page among them, is downloaded as `application/octet-stream`. Every response forbids
  * type sniffing, and every one but a PDF is sandboxed.
  *
+ * An original image is served stripped of its metadata — EXIF with its GPS position and its thumbnail, XMP, IPTC,
+ * comments —, its declared digital source type the only metadata it keeps: see `MediaLibrary::publicOriginal()`.
+ *
  * An SVG image is served as `image/svg+xml` when the library has an SVG purifier: purified again the first time it is
  * served, it shows in an `<img>`, where an SVG never runs a script, and stays an attachment, sandboxed, when it is
  * opened directly. Without a purifier, it is downloaded as `application/octet-stream` like any other file.
@@ -69,10 +72,16 @@ final readonly class MediaController
             return $this->response($request, $svg, MediaLibrary::SVG, ['Content-Disposition' => $disposition], $file->safeFilename());
         }
 
+        try {
+            $contents = $this->library->publicOriginal($media);
+        } catch (InvalidMedia $invalidMedia) {
+            throw new NotFoundHttpException($invalidMedia->getMessage(), $invalidMedia);
+        }
+
         $inline = $this->userContent?->isInline($file->mimeType) ?? \in_array($file->mimeType, self::INLINE_TYPES, true);
         $disposition = \sprintf('%s; filename="%s"', $inline ? 'inline' : 'attachment', addcslashes($file->safeFilename(), '"\\'));
 
-        return $this->response($request, $this->library->original($media), $inline ? $file->mimeType : 'application/octet-stream', ['Content-Disposition' => $disposition], $file->safeFilename());
+        return $this->response($request, $contents, $inline ? $file->mimeType : 'application/octet-stream', ['Content-Disposition' => $disposition], $file->safeFilename());
     }
 
     public function format(Request $request, string $id, int $version, string $format, string $type, ?int $width = null): Response

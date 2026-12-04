@@ -85,6 +85,27 @@ l'événement `phil--privacy-bundle--consent:changed` donne les catégories en v
 recharge la page, la seule façon d'arrêter ce qu'un script a commencé. Une requête qui échoue retombe sur le formulaire
 simple.
 
+## Retirer un consentement
+
+Un navigateur garde un témoin par nom, domaine et chemin : un témoin qu'un script a posé sous `/shop`, ou pour tout le
+domaine, survit à un `Set-Cookie` qui l'expire sous `/`. Une décision qui reprend une catégorie — accordée par le choix
+précédent, refusée par celui-ci — expire chacun de ses témoins sur la même réponse dans chaque variante que déclare
+l'inventaire : chaque `path`, `/` toujours compris, avec chaque `domain` et avec l'hôte seul (voir
+[L'inventaire des témoins](cookie-inventory.md)). Un témoin d'une catégorie refusée que le navigateur a envoyé quand
+même est expiré de la même façon, retiré ou non ; une famille (`_pk_id.*`) est connue par les noms que le navigateur a
+envoyés. Les témoins d'une catégorie nécessaire, celui de la session compris, ne sont jamais touchés.
+
+Le stockage local et le stockage de session sont hors de portée du serveur : la réponse JSON nomme ce que les
+catégories refusées y gardent, sous `forget`, et le contrôleur Stimulus le retire — un nom qui finit par `*` est un
+préfixe.
+
+Les autres onglets du site apprennent la décision par un `BroadcastChannel`, `phil-privacy-consent` : un consentement
+retiré les recharge et vide ce qu'ils gardent dans le stockage de session, une catégorie accordée s'y anime. Un onglet
+que le navigateur a gelé ou mis dans son cache de navigation manque le message ; à son retour (`pageshow` depuis ce
+cache, `resume`), il relit le choix depuis la page des choix, qui répond `{"granted": […]}` à
+`Accept: application/json`. Pour qu'une page où l'on ne demande plus rien écoute quand même, `privacy_consent_banner()`
+y rend `consent/sync.html.twig`, un élément caché qui porte le contrôleur.
+
 ## Votre propre balisage
 
 Remplacez `templates/bundles/PhilPrivacy/consent/banner.html.twig` et `consent/page.html.twig`, ou donnez aux pages

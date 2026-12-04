@@ -118,6 +118,33 @@ qui échoue est supprimée. Un fichier absent est une `InvalidMedia`, comme avec
 il est lu en entier d'abord, puis remis comme un flux, qui passe par un fichier temporaire au-delà de 2 MiB. Voir
 [Stockage](storage.md#lecture-en-flux).
 
+## L'original servi au public
+
+```php
+$bytes = $library->publicOriginal($media);              // what /{id}/{version}/original serves
+```
+
+`/{id}/{version}/original` ne sert pas le fichier tel qu'il a été téléversé : une photo porte dans son EXIF l'endroit
+où elle a été prise, le moment, l'appareil, et une miniature à elle qui peut montrer l'image d'avant le recadrage. Le
+contrôleur sert plutôt `MediaLibrary::publicOriginal()`, une image épurée de ses métadonnées sans être décodée de
+nouveau, si bien que pas un pixel ne change :
+
+| Type | Retiré | Gardé |
+|---|---|---|
+| JPEG | `APP1` (l'EXIF avec sa position GPS et la miniature de l'IFD1, le XMP), `APP13` (IPTC), les `APP2` FlashPix et multi-image, tout autre segment d'application, les commentaires, la miniature de l'en-tête `JFIF`, tout ce qui suit la fin de l'image (les images secondaires d'un fichier multi-image) | `JFIF` sans sa miniature, le profil ICC, le segment `Adobe`, l'image |
+| PNG | `eXIf`, `tEXt`, `zTXt`, `iTXt`, `tIME`, tout bloc auxiliaire privé ou inconnu, tout ce qui suit `IEND` | les blocs critiques, la transparence, l'espace et le profil de couleur, le gamma, le fond, la taille des pixels, les images d'une animation |
+| WebP | `EXIF`, `XMP `, tout bloc inconnu ; les drapeaux de `VP8X` suivent | l'image, son alpha, son animation, le profil ICC |
+| AVIF | les octets des éléments `Exif` et `mime`, XMP compris, remplacés par des zéros sur place | chaque boîte et chaque décalage, l'image |
+| GIF | les commentaires, toute extension d'application sauf la boucle d'une animation (`NETSCAPE2.0`, `ANIMEXTS1.0`), tout ce qui suit la fin | les images, la boucle, le texte simple |
+
+Un média qui déclare comment il a été fait garde cette seule propriété, son type de source numérique, réécrite comme
+dans ses rendus (voir [Images](images.md)). Le fichier épuré est gardé à côté des formats de sa version et relu ; il
+est supprimé avec eux. Une image que l'épurateur ne sait pas suivre est convertie en entier par le format `original`
+dans son propre type, qui ne garde rien non plus ; une image GIF qu'il ne sait pas suivre est refusée, et son adresse
+répond `404`. Tout autre fichier, un PDF compris, est servi tel quel : voyez ses pièces jointes dans
+l'[explorateur de fichiers](admin.md#les-pièces-jointes-dun-pdf). `MediaLibrary::original()`, `readOriginal()` et
+`copyOriginalTo()` donnent toujours le fichier tel qu'il a été téléversé, pour l'usage de l'application.
+
 ## Supprimer
 
 ```php

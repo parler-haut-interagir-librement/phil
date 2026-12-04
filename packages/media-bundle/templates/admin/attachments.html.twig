@@ -1,0 +1,35 @@
+{% extends layout %}
+
+{% block title %}Attachments · {{ medium.file.filename }}{% endblock %}
+
+{% block content %}
+<main class="phil-media-attachments">
+    <h1>Attachments · {{ medium.file.filename }}</h1>
+
+    {%- if not attachments.complete %}
+    <p class="phil-media-error" role="alert">This document could not be read whole — it is encrypted, or part of it is compressed in a way this reader does not decode: it may carry files not listed here.</p>
+    {%- endif %}
+
+    {%- if attachments.files is empty %}
+    <p>This document carries no file.</p>
+    {%- else %}
+    {%- if attachments.duplicates is not empty %}
+    <p class="phil-media-error" role="alert">Several files bear the same name: {{ attachments.duplicates|join(', ') }}.</p>
+    {%- endif %}
+    <table>
+        <thead><tr><th scope="col">Name</th><th scope="col">Description</th><th scope="col">Size</th></tr></thead>
+        <tbody>
+            {%- for file in attachments.files %}
+            <tr{% if file.duplicate %} class="phil-media-duplicate"{% endif %}>
+                <td>{{ file.name is same as('') ? '(no name)' : file.name }}{% if file.duplicate %} <strong>(same name as another)</strong>{% endif %}</td>
+                <td>{{ file.description ?? '' }}</td>
+                <td>{{ file.size is null ? '' : (file.size / 1024)|round(0, 'ceil') ~ ' KiB' }}</td>
+            </tr>
+            {%- endfor %}
+        </tbody>
+    </table>
+    {%- endif %}
+
+    <p><a href="{{ path('phil_media_admin', {collection: medium.collection.key ?? null}) }}">Back to the media</a></p>
+</main>
+{% endblock %}

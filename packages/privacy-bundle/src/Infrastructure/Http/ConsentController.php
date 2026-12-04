@@ -19,6 +19,9 @@ use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
  * the one form behind every button: refusing all, accepting all, saving a choice or granting one more category, as the
  * button of a blocked frame does, is one plain `POST`, which works without JavaScript. The Stimulus controller asks for
  * JSON and stays on the page.
+ *
+ * A decision that takes a category back expires its cookies in every variant on the same response, and the JSON names
+ * what the browser keeps of it in local and session storage, under `forget`, for the controller to remove.
  */
 final readonly class ConsentController
 {
@@ -29,11 +32,23 @@ final readonly class ConsentController
         private ConsentRecorder $recorder,
         private ConsentPolicy $policy,
         private CookieInventory $inventory,
+        private WithdrawnCookies $withdrawn,
     ) {
     }
 
+    /**
+     * The page of the choices; asked for JSON, the categories in effect, which a tab that was frozen reads on its return.
+     */
     public function page(Request $request): Response
     {
+        if (str_contains($request->headers->get('Accept', ''), 'application/json')) {
+            $response = new JsonResponse(['granted' => $this->context->state()->granted()]);
+            $response->headers->set('Cache-Control', 'no-store');
+            $response->setVary(['Accept', 'Cookie'], false);
+
+            return $response;
+        }
+
         return $this->pages->render('consent/page', ['state' => $this->context->state(), 'locale' => $request->getLocale()]);
     }
 
@@ -48,15 +63,17 @@ final readonly class ConsentController
     public function decide(Request $request): Response
     {
         $this->pages->guardForm($request);
+        $before = $this->context->state()->granted();
         $choice = $this->recorder->decide($this->requested($request), ConsentContext::sendsGlobalPrivacyControl($request));
 
         $response = str_contains($request->headers->get('Accept', ''), 'application/json')
-            ? new JsonResponse(['granted' => $choice->granted, 'version' => $choice->version])
+            ? new JsonResponse(['granted' => $choice->granted, 'version' => $choice->version, 'forget' => $this->withdrawn->storage($choice)])
             : $this->redirect($request);
 
         $response->headers->set('Cache-Control', 'no-store');
 
         $this->cookie->write($request, $response, $choice);
+        $this->withdrawn->expire($request, $response, $before, $choice);
 
         return $response;
     }

@@ -20,10 +20,26 @@ The next version is 0.4.0-alpha.
 - `MediaExtension::signed()`: the signed URL of a version of a medium known by its identifier, as `media_url()` gives
   it.
 
+- `MediaLibrary::publicOriginal()`: the current version's file as the public is served it, an image stripped of its
+  metadata, kept beside the formats of its version. See [The original the public is served](doc/library.md#the-original-the-public-is-served).
+- `MediaLibrary::pdfAttachments()` and `PdfAttachments`: the files a PDF document carries inside it, duplicates of a
+  name marked, and whether the list is complete; the route `phil_media_admin_attachments`, `GET /{id}/attachments`,
+  lists them in the file explorer, linked from each PDF, as a page or as JSON. See
+  [The attachments of a PDF](doc/admin.md#the-attachments-of-a-pdf).
+
 ### Changed
 
 - The development requirements include `symfony/ux-image` 3.8 and `twig/html-extra` 3.31.1; `symfony/ux-image` is
   suggested.
+
+### Security
+
+- `/{id}/{version}/original` served the file as it was uploaded, EXIF with its GPS position and its IFD1 thumbnail, XMP
+  and IPTC included. It serves an image stripped of them without decoding it again — JPEG, PNG, WebP, AVIF and GIF —,
+  its declared digital source type the only metadata it keeps; an image the stripper cannot follow is converted whole
+  by the format `original`, and a GIF image it cannot follow answers `404`.
+- A PDF document could be published without anyone seeing the files it carries: the file explorer lists them, a name
+  borne twice included, and says when an encrypted or undecodable document cannot be read whole.
 
 ## 0.3.0-alpha - 2026-12-01
 

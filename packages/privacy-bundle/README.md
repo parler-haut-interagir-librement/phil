@@ -28,7 +28,8 @@ JSON answer where the person follows it.
 Once turned on, a person without an account asks for the same through a link sent to their address, behind rate
 limits and with the same answer whether the address is known or not. Retention periods are applied by a command or a
 scheduled message. Consent to cookies is refused by default, as easy to refuse as to accept, can be withdrawn at any
-time, respects the Global Privacy Control, and leaves a dated proof of the version of the text. Every cookie is
+time — the cookies of a category withdrawn expire in every path and domain they were set under, and every other tab of
+the site hears of it —, respects the Global Privacy Control, and leaves a dated proof of the version of the text. Every cookie is
 declared in a YAML inventory from which the banner and the cookie policy are drawn, and a functional test fails on a
 cookie it does not declare. A video or a map of another site waits for its consent behind a preview the site serves
 itself. Once turned on, each member chooses on the same page whether the emails sent to them may count their opens or

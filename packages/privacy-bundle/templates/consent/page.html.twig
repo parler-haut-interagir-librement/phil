@@ -14,6 +14,7 @@
     <form method="post" action="{{ path('phil_privacy_consent_decide') }}"
           data-controller="phil--privacy-bundle--consent"
           data-phil--privacy-bundle--consent-granted-value="{{ state.granted|json_encode }}"
+          data-phil--privacy-bundle--consent-url-value="{{ path('phil_privacy_consent') }}"
           data-action="submit->phil--privacy-bundle--consent#submit">
         <input type="hidden" name="_token" value="{{ csrf_token }}">
 

@@ -158,10 +158,10 @@ final readonly class CookieInventory
             throw InvalidPrivacyValue::because(\sprintf('The cookie "%s" is a map with "purpose" and "duration".', $name));
         }
 
-        $unknown = array_diff(array_keys($line), ['purpose', 'duration', 'provider', 'storage']);
+        $unknown = array_diff(array_keys($line), ['purpose', 'duration', 'provider', 'storage', 'path', 'domain']);
 
         if ([] !== $unknown) {
-            throw InvalidPrivacyValue::because(\sprintf('The cookie "%s" has an unknown key "%s": purpose, duration, provider and storage are known.', $name, (string) reset($unknown)));
+            throw InvalidPrivacyValue::because(\sprintf('The cookie "%s" has an unknown key "%s": purpose, duration, provider, storage, path and domain are known.', $name, (string) reset($unknown)));
         }
 
         $purpose = $line['purpose'] ?? null;
@@ -170,9 +170,11 @@ final readonly class CookieInventory
         $provider = $line['provider'] ?? null;
         $place = $line['storage'] ?? 'cookie';
         $storage = \is_string($place) ? CookieStorage::tryFrom($place) : null;
+        $paths = self::texts($line['path'] ?? ['/']);
+        $domains = self::texts($line['domain'] ?? []);
 
-        if (!\is_array($purposes) || !\is_string($duration) || (null !== $provider && !\is_string($provider)) || !$storage instanceof CookieStorage) {
-            throw InvalidPrivacyValue::because(\sprintf('The cookie "%s" needs a "purpose", text or texts by locale, and a "duration"; "provider" is text, "storage" is cookie, local_storage or session_storage.', $name));
+        if (!\is_array($purposes) || !\is_string($duration) || (null !== $provider && !\is_string($provider)) || !$storage instanceof CookieStorage || null === $paths || null === $domains) {
+            throw InvalidPrivacyValue::because(\sprintf('The cookie "%s" needs a "purpose", text or texts by locale, and a "duration"; "provider" is text, "storage" is cookie, local_storage or session_storage, "path" and "domain" are a text or a list of texts.', $name));
         }
 
         $texts = [];
@@ -185,6 +187,30 @@ final readonly class CookieInventory
             $texts[$locale] = $text;
         }
 
-        return new DeclaredCookie($name, $category, $texts, $duration, $provider, $storage);
+        return new DeclaredCookie($name, $category, $texts, $duration, $provider, $storage, $paths, $domains);
+    }
+
+    /**
+     * @return list<string>|null a text, or a list of texts, as a list; `null` for anything else
+     */
+    private static function texts(mixed $value): ?array
+    {
+        $values = \is_string($value) ? [$value] : $value;
+
+        if (!\is_array($values) || !array_is_list($values)) {
+            return null;
+        }
+
+        $texts = [];
+
+        foreach ($values as $text) {
+            if (!\is_string($text)) {
+                return null;
+            }
+
+            $texts[] = $text;
+        }
+
+        return $texts;
     }
 }

@@ -4,6 +4,35 @@ All notable changes to `phil/privacy-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.4-alpha.
+
+### Added
+
+- `path` and `domain` in the cookie inventory: the paths, `/` by default, and the domains, none by default, a cookie is
+  set under; `DeclaredCookie::variants()` gives each place the browser may keep it.
+- The page of the choices answers `{"granted": […]}` to `Accept: application/json`, `no-store`, for a tab that reads
+  the choice again.
+- `@PhilPrivacy/consent/sync.html.twig`: what `privacy_consent_banner()` renders where the person is no longer asked, a
+  hidden element that carries the Stimulus controller, so that the page hears the other tabs.
+
+### Changed
+
+- The JSON answer to a decision adds `forget`, the names the refused categories keep in local and session storage.
+- `ConsentController` takes `WithdrawnCookies` after the cookie inventory.
+
+### Security
+
+- Withdrawing a consent expired no cookie already set (art. 7(3) GDPR, Quebec's Law 25): the decision that takes a
+  category back expires each of its cookies in every path and domain the inventory declares, and a cookie of a refused
+  category the browser sends is expired as well; the session's and the other necessary cookies are left alone. The
+  Stimulus controller removes what the refused categories keep in local and session storage. See
+  [Withdrawing a consent](doc/consent.md#withdrawing-a-consent).
+- A consent withdrawn in one tab left the others running what it refused: the decision is sent to every tab of the site
+  through a `BroadcastChannel`, which reloads those where it withdrew a category, and a tab frozen or restored from the
+  back-forward cache reads the choice again when it comes back.
+
 ## 0.4.3-alpha - 2026-12-02
 
 ### Added

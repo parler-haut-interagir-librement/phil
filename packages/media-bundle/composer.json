@@ -29,6 +29,7 @@
         "ext-gd": "*",
         "ext-mbstring": "*",
         "ext-sodium": "*",
+        "ext-zlib": "*",
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
         "league/flysystem": "^3.36",

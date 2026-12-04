@@ -67,6 +67,7 @@ use Phil\PrivacyBundle\Infrastructure\Http\ErasureProgressController;
 use Phil\PrivacyBundle\Infrastructure\Http\GuestRequestController;
 use Phil\PrivacyBundle\Infrastructure\Http\PreferencesController;
 use Phil\PrivacyBundle\Infrastructure\Http\PrivacyPages;
+use Phil\PrivacyBundle\Infrastructure\Http\WithdrawnCookies;
 use Phil\PrivacyBundle\Infrastructure\Log\LoggedConsentProofs;
 use Phil\PrivacyBundle\Infrastructure\Routing\MountingRouteLoader;
 use Phil\PrivacyBundle\Infrastructure\Scheduler\PrivacySchedule;
@@ -364,8 +365,9 @@ final class RightsServices
     {
         $clock = new Reference($config['clock']);
         $services->set(PrivacyPages::class)->args([new Reference('twig'), new Reference('security.csrf.token_manager'), new Reference('router'), $config['layout']]);
+        $services->set(WithdrawnCookies::class)->args([new Reference(CookieInventory::class), new Reference(ConsentPolicy::class)]);
         $services->set(ConsentController::class)
-            ->args([new Reference(PrivacyPages::class), new Reference(ConsentContext::class), new Reference(ConsentCookie::class), new Reference(ConsentRecorder::class), new Reference(ConsentPolicy::class), new Reference(CookieInventory::class)])
+            ->args([new Reference(PrivacyPages::class), new Reference(ConsentContext::class), new Reference(ConsentCookie::class), new Reference(ConsentRecorder::class), new Reference(ConsentPolicy::class), new Reference(CookieInventory::class), new Reference(WithdrawnCookies::class)])
             ->public()
             ->tag('controller.service_arguments');
         $services->set(ConsentExtension::class)

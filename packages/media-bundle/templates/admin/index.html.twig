@@ -48,6 +48,9 @@
         {%- for medium in media %}
         <li class="phil-media-item" id="media-{{ medium.id }}">
             {{ include('@PhilMedia/admin/_item.html.twig') }}
+            {%- if medium.file.mimeType == 'application/pdf' %}
+            <a class="phil-media-attachments-link" href="{{ path('phil_media_admin_attachments', {id: medium.id}) }}">Attachments</a>
+            {%- endif %}
             <form method="post" action="{{ path('phil_media_admin_rename', {id: medium.id}) }}">
                 <label>Name <input name="filename" value="{{ medium.file.filename }}" required maxlength="255"></label>
                 <input type="hidden" name="view" value="{{ view }}">

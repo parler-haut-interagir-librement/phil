@@ -23,8 +23,9 @@ use Twig\Environment;
 
 /**
  * The file explorer: the media of a collection as a grid or a list, a page at a time; collections created; files
- * uploaded, several at once; a medium renamed, moved to another collection, or deleted. The same listing, without the
- * layout, is the picker a form field opens in a dialog.
+ * uploaded, several at once; a medium renamed, moved to another collection, or deleted; the files a PDF document carries
+ * inside it, listed before it is published. The same listing, without the layout, is the picker a form field opens in a
+ * dialog.
  *
  * Every form works without JavaScript, then answers with a `303` back to the listing and what was done; the Stimulus
  * controllers send them in the background, asking for JSON. Each listing and change is refused to a user the
@@ -175,6 +176,30 @@ final readonly class MediaAdminController
         $this->media->save($media);
 
         return $this->answer($request, $from, 'moved', ['id' => $media->id, 'collection' => $to?->key]);
+    }
+
+    /**
+     * The files a PDF document carries inside it, duplicates of a name marked: as a page, or as JSON. A medium that is not
+     * a PDF document is a `404`.
+     */
+    public function attachments(Request $request, string $id): Response
+    {
+        $media = $this->found($id);
+        $this->access->assertGranted($media);
+        $attachments = $this->library->pdfAttachments($media) ?? throw new NotFoundHttpException(\sprintf('%s is not a PDF document.', $id));
+
+        if (\in_array('application/json', $request->getAcceptableContentTypes(), true)) {
+            return new JsonResponse([
+                'complete' => $attachments->complete,
+                'files' => $attachments->files,
+            ]);
+        }
+
+        return new Response($this->twig->render('@PhilMedia/admin/attachments.html.twig', [
+            'layout' => $this->layout,
+            'medium' => $media,
+            'attachments' => $attachments,
+        ]));
     }
 
     public function delete(Request $request, string $id): Response

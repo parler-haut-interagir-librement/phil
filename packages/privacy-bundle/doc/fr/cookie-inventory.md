@@ -36,6 +36,11 @@ videos:
 | `duration` | Obligatoire. `session`, jusqu'à la fermeture du navigateur, ou une durée ISO 8601 comme `P13M`. |
 | `provider` | Qui l'écrit, quand ce n'est pas le site lui-même : le nom du service. |
 | `storage` | `cookie` (par défaut), `local_storage` ou `session_storage`. |
+| `path` | Un témoin seulement : le chemin sous lequel il est posé, ou une liste ; `/` par défaut. Chacun commence par `/`, sans `;`, espaces ni caractères de contrôle. |
+| `domain` | Un témoin seulement : le domaine pour lequel il est posé, ou une liste, comme `.example.com` ; aucun par défaut, un témoin de l'hôte seul. |
+
+Un témoin est expiré, quand sa catégorie est retirée, sous chaque chemin et chaque domaine qu'il nomme : voir
+[Retirer un consentement](consent.md#retirer-un-consentement).
 
 Toute autre clé arrête la construction, comme un témoin déclaré deux fois dans le même stockage. Le fichier est lu une
 fois, à la construction du conteneur, et il est une ressource du conteneur : changez-le, et le conteneur est

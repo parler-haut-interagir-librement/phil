@@ -8,6 +8,7 @@ use Phil\CreationDisclosure\DigitalSourceType;
 use Phil\MediaBundle\Application\ImageFormat;
 use Phil\MediaBundle\Application\MediaLibrary;
 use Phil\MediaBundle\Application\Xmp\SourceTypeXmp;
+use Phil\MediaBundle\Domain\Exception\InvalidMedia;
 use Phil\MediaBundle\Domain\Model\Media;
 use Phil\MediaBundle\Infrastructure\CreationDisclosure\CreationDisclosureSourceType;
 use Phil\MediaBundle\Infrastructure\Doctrine\DoctrineMediaRepository;
@@ -84,6 +85,70 @@ final class SourceTypeRenderingTest extends TestCase
             self::assertStringNotContainsString('Exif', $rendered);
             self::assertStringNotContainsString(pack('nnN', 0x8825, 4, 1), $rendered);
         }
+    }
+
+    public function testThePublicOriginalHasNoGpsAndKeepsOnlyItsDeclaredSourceType(): void
+    {
+        $jpeg = Images::jpeg(60, 40);
+        $media = $this->upload("\xFF\xD8".Metadata::exifWithGps().substr($jpeg, 2), 'photo.jpg');
+        $plain = $this->library->publicOriginal($media);
+
+        self::assertStringNotContainsString('Exif', $plain);
+        self::assertSame([], Metadata::packets($plain));
+        self::assertStringContainsString('Exif', $this->library->original($media));
+        self::assertFileExists(\sprintf('%s/formats/%s/1/original-public', $this->directory, $media->id));
+        file_put_contents(\sprintf('%s/formats/%s/1/original-public', $this->directory, $media->id), 'kept');
+        self::assertSame('kept', $this->library->publicOriginal($media));
+
+        $media->disclose(DigitalSourceType::TrainedAlgorithmicMedia);
+        $marked = $this->library->publicOriginal($media);
+
+        self::assertStringNotContainsString('Exif', $marked);
+        self::assertSame([SourceTypeXmp::XMP_PROPERTY => Metadata::URI.'trainedAlgorithmicMedia'], Metadata::properties(Metadata::packets($marked)[0]));
+        self::assertFileExists(\sprintf('%s/formats/%s/1/original-public-%s', $this->directory, $media->id, hash('xxh3', Metadata::URI.'trainedAlgorithmicMedia')));
+        self::assertSame([60, 40], \array_slice((array) getimagesizefromstring($marked), 0, 2));
+    }
+
+    public function testAnImageTheStripperCannotReadIsConvertedWhole(): void
+    {
+        $jpeg = Images::jpeg(60, 40);
+        // A fill byte before the first marker: allowed, and read by libjpeg, but not by the stripper.
+        $media = $this->upload("\xFF\xD8\xFF".Metadata::exifWithGps().substr($jpeg, 2), 'photo.jpg');
+        $media->disclose(DigitalSourceType::TrainedAlgorithmicMedia);
+
+        $served = $this->library->publicOriginal($media);
+
+        self::assertStringNotContainsString('Exif', $served);
+        self::assertCount(1, Metadata::packets($served));
+        self::assertSame([60, 40], \array_slice((array) getimagesizefromstring($served), 0, 2));
+    }
+
+    public function testAGifTheStripperCannotReadIsRefused(): void
+    {
+        $gif = Images::gif(8, 4);
+        $media = $this->upload(substr($gif, 0, -1)."\x00", 'broken.gif');
+
+        $this->expectException(InvalidMedia::class);
+        $this->expectExceptionMessageIsOrContains(\sprintf('The file of %s cannot be served without its metadata.', $media->id));
+
+        $this->library->publicOriginal($media);
+    }
+
+    public function testAFileThatIsNotAnImageIsServedAsItIs(): void
+    {
+        $media = $this->upload('%PDF-1.4 Exif', 'report.pdf');
+
+        self::assertSame('%PDF-1.4 Exif', $this->library->publicOriginal($media));
+        self::assertDirectoryDoesNotExist(\sprintf('%s/formats/%s', $this->directory, $media->id));
+    }
+
+    public function testAGifIsStrippedAndNotMarked(): void
+    {
+        $gif = Images::gif(8, 4);
+        $media = $this->upload(substr($gif, 0, -1)."\x21\xFE\x06SECRET\0\x3B", 'still.gif');
+        $media->disclose(DigitalSourceType::TrainedAlgorithmicMedia);
+
+        self::assertSame($gif, $this->library->publicOriginal($media));
     }
 
     public function testDeclaringOrChangingTheSourceTypeRendersAnew(): void

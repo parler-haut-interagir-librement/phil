@@ -66,6 +66,59 @@ final class AvifXmp
     }
 
     /**
+     * The image with the bytes of its metadata items — `Exif`, and `mime` items such as XMP — overwritten with zeros, in
+     * place: no offset moves, the picture is untouched, and nothing of the metadata is left to read. `null` when the
+     * reader cannot follow the structure, or an item's bytes lie outside the file or are not stored in it.
+     */
+    public static function strip(string $image): ?string
+    {
+        $meta = self::meta($image);
+
+        if (null === $meta) {
+            return null;
+        }
+
+        $children = $meta[3];
+        $infos = self::infos($image, $children['iinf']);
+        $locations = ItemLocations::read($image, $children['iloc']);
+
+        if (null === $infos || null === $locations) {
+            return null;
+        }
+
+        $metadata = array_keys(array_filter($infos['types'], static fn (string $type): bool => 'Exif' === $type || 'mime' === $type));
+
+        foreach ($locations['items'] as $item) {
+            if (!\in_array($item['id'], $metadata, true)) {
+                continue;
+            }
+
+            // The bytes an item's offsets count from: the file, or the `idat` box; an item in another file is not read.
+            $range = match ($item['method']) {
+                0 => [0, \strlen($image)],
+                1 => isset($children['idat']) ? [$children['idat'][2], $children['idat'][3]] : null,
+                default => null,
+            };
+
+            if (null === $range) {
+                return null;
+            }
+
+            foreach ($item['extents'] as [, $offset, $size]) {
+                $start = $range[0] + $item['base'] + $offset;
+
+                if (0 === $size || $start + $size > $range[1]) {
+                    return null;
+                }
+
+                $image = substr_replace($image, str_repeat("\0", $size), $start, $size);
+            }
+        }
+
+        return $image;
+    }
+
+    /**
      * The single `meta` box of a picture after the file's `ftyp`: its start, payload start and end, and its boxes by
      * type, each type once, `hdlr`, `pitm`, `iinf` and `iloc` among them.
      *
@@ -135,7 +188,7 @@ final class AvifXmp
     /**
      * @param array{string, int, int, int} $iinf
      *
-     * @return array{version: int, head: string, entries: list<string>, ids: list<int>}|null
+     * @return array{version: int, head: string, entries: list<string>, ids: list<int>, types: array<int, string>}|null
      */
     private static function infos(string $image, array $iinf): ?array
     {
@@ -150,9 +203,12 @@ final class AvifXmp
 
         $raw = [];
         $ids = [];
+        $types = [];
 
         foreach ($entries as [$type, $start, $content, $stop]) {
-            $id = 'infe' === $type ? IsoBoxes::uint($image, $content + 4, Bytes::bigEndian($image, $content, 1) < 3 ? 2 : 4, $stop) : null;
+            $infe = Bytes::bigEndian($image, $content, 1);
+            $wide = $infe < 3 ? 2 : 4;
+            $id = 'infe' === $type ? IsoBoxes::uint($image, $content + 4, $wide, $stop) : null;
 
             if (null === $id) {
                 return null;
@@ -160,13 +216,18 @@ final class AvifXmp
 
             $raw[] = substr($image, $start, $stop - $start);
             $ids[] = $id;
+
+            // An entry of version 2 or 3 names its type after the identifier and the protection index.
+            if ($infe >= 2) {
+                $types[$id] = substr(substr($image, $content, $stop - $content), 6 + $wide, 4);
+            }
         }
 
-        return ['version' => $version, 'head' => substr($image, $payload, 4), 'entries' => $raw, 'ids' => $ids];
+        return ['version' => $version, 'head' => substr($image, $payload, 4), 'entries' => $raw, 'ids' => $ids, 'types' => $types];
     }
 
     /**
-     * @param array{version: int, head: string, entries: list<string>, ids: list<int>} $infos
+     * @param array{version: int, head: string, entries: list<string>, ids: list<int>, types: array<int, string>} $infos
      */
     private static function iinf(array $infos, int $id): string
     {

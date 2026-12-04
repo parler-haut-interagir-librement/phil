@@ -54,6 +54,7 @@ use Phil\PrivacyBundle\Infrastructure\Http\GuestRequestController;
 use Phil\PrivacyBundle\Infrastructure\Http\PreferencesController;
 use Phil\PrivacyBundle\Infrastructure\Http\PrivacyPages;
 use Phil\PrivacyBundle\Infrastructure\Http\UndeclaredCookieListener;
+use Phil\PrivacyBundle\Infrastructure\Http\WithdrawnCookies;
 use Phil\PrivacyBundle\Infrastructure\LegalNotices\SiteIdentityOrganisation;
 use Phil\PrivacyBundle\Infrastructure\Log\LoggedConsentProofs;
 use Phil\PrivacyBundle\Infrastructure\Mailer\MailerGuestLinkSender;
@@ -376,7 +377,7 @@ final class PrivacyServicesPass implements CompilerPassInterface
     private function pages(ContainerBuilder $container): void
     {
         if (!$container->has('clock') || !$container->has('twig') || !$container->has('security.csrf.token_manager') || !$container->has('router')) {
-            $this->remove($container, [ConsentRecorder::class, ConsentCookie::class, ConsentContext::class, ConsentVaryListener::class, ConsentController::class, ConsentExtension::class, EmbedExtension::class, PreferencesController::class, GuestRequestController::class, ErasureProgressController::class, PrivacyPages::class, MountingRouteLoader::class]);
+            $this->remove($container, [ConsentRecorder::class, ConsentCookie::class, WithdrawnCookies::class, ConsentContext::class, ConsentVaryListener::class, ConsentController::class, ConsentExtension::class, EmbedExtension::class, PreferencesController::class, GuestRequestController::class, ErasureProgressController::class, PrivacyPages::class, MountingRouteLoader::class]);
         } elseif (!$container->has('security.token_storage') || !$container->has('security.authorization_checker')) {
             $this->remove($container, [SecurityCurrentDataSubject::class, PreferencesController::class]);
             $container->removeAlias(CurrentDataSubject::class);

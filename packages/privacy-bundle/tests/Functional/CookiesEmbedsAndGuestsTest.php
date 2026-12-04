@@ -19,6 +19,7 @@ use PHPUnit\Framework\ExpectationFailedException;
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\BrowserKit\Cookie as BrowserCookie;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\KernelInterface;
@@ -113,6 +114,67 @@ final class CookiesEmbedsAndGuestsTest extends WebTestCase
         self::assertSame('lazy', $frame->attr('loading'));
         self::assertSame('strict-origin-when-cross-origin', $frame->attr('referrerpolicy'));
         self::assertSame('on', $this->client()->request('GET', '/page')->filter('#analytics')->text());
+    }
+
+    public function testAWithdrawnConsentExpiresEveryVariantOfItsCookies(): void
+    {
+        $this->boot();
+        $this->client()->request('POST', '/privacy-choices/consent', ['decision' => 'accept', '_token' => 'csrf-token'], [], self::SAME_ORIGIN);
+        self::assertSame([], $this->cleared());
+        $this->client()->getCookieJar()->set(new BrowserCookie('PHPSESSID', 'session'));
+
+        $this->client()->request('POST', '/privacy-choices/consent', ['decision' => 'refuse', '_token' => 'csrf-token'], [], self::SAME_ORIGIN + ['HTTP_ACCEPT' => 'application/json']);
+
+        self::assertSame(['_visit / -', '_visit / localhost', '_visit /shop -', '_visit /shop localhost'], $this->cleared());
+        self::assertSame(['granted' => [], 'version' => '2', 'forget' => []], json_decode((string) $this->client()->getResponse()->getContent(), true));
+        self::assertResponseSetsDeclaredCookiesOnly($this->client()->getResponse());
+    }
+
+    public function testARefusalExpiresACookieOfTheRefusedCategoryTheBrowserSent(): void
+    {
+        $this->boot();
+        $this->client()->getCookieJar()->set(new BrowserCookie('_visit', 'x'));
+        $this->client()->request('POST', '/privacy-choices/consent', ['decision' => 'refuse', '_token' => 'csrf-token'], [], self::SAME_ORIGIN);
+
+        self::assertCount(4, $this->cleared());
+    }
+
+    public function testAFrozenTabReadsTheChoiceAgainAsJson(): void
+    {
+        $this->boot();
+        $this->client()->request('GET', '/privacy-choices/consent', [], [], ['HTTP_ACCEPT' => 'application/json']);
+        self::assertSame(['granted' => []], json_decode((string) $this->client()->getResponse()->getContent(), true));
+        self::assertStringContainsString('no-store', (string) $this->client()->getResponse()->headers->get('Cache-Control'));
+        self::assertSame(['Accept', 'Cookie'], \array_slice($this->client()->getResponse()->getVary(), 0, 2));
+
+        $this->client()->request('POST', '/privacy-choices/consent', ['decision' => 'accept', '_token' => 'csrf-token'], [], self::SAME_ORIGIN);
+        $this->client()->request('GET', '/privacy-choices/consent', [], [], ['HTTP_ACCEPT' => 'application/json']);
+        self::assertSame(['granted' => ['analytics']], json_decode((string) $this->client()->getResponse()->getContent(), true));
+    }
+
+    public function testAPageNoLongerAskingStillHearsTheOtherTabs(): void
+    {
+        $this->boot();
+        $asking = $this->client()->request('GET', '/page');
+        self::assertCount(0, $asking->filter('.phil-privacy-consent-sync'));
+        self::assertSame('/privacy-choices/consent', $asking->filter('aside')->attr('data-phil--privacy-bundle--consent-url-value'));
+
+        $this->client()->request('POST', '/privacy-choices/consent', ['decision' => 'accept', '_token' => 'csrf-token'], [], self::SAME_ORIGIN);
+        $sync = $this->client()->request('GET', '/page')->filter('.phil-privacy-consent-sync');
+
+        self::assertCount(1, $sync);
+        self::assertSame('', $sync->attr('hidden'));
+        self::assertSame('phil--privacy-bundle--consent', $sync->attr('data-controller'));
+        self::assertSame('["analytics"]', $sync->attr('data-phil--privacy-bundle--consent-granted-value'));
+        self::assertSame('/privacy-choices/consent', $sync->attr('data-phil--privacy-bundle--consent-url-value'));
+    }
+
+    public function testAFirstRefusalExpiresNothing(): void
+    {
+        $this->boot();
+        $this->client()->request('POST', '/privacy-choices/consent', ['decision' => 'refuse', '_token' => 'csrf-token'], [], self::SAME_ORIGIN);
+
+        self::assertSame([], $this->cleared());
     }
 
     public function testGrantingOneCategoryKeepsTheOthersAsTheyWere(): void
@@ -254,6 +316,24 @@ final class CookiesEmbedsAndGuestsTest extends WebTestCase
         $cache = self::getContainer()->get('cache.app');
         self::assertInstanceOf(CacheItemPoolInterface::class, $cache);
         $cache->clear();
+    }
+
+    /**
+     * @return list<string> the name, path and domain of each cookie the last response expires, sorted
+     */
+    private function cleared(): array
+    {
+        $cleared = [];
+
+        foreach ($this->client()->getResponse()->headers->getCookies() as $cookie) {
+            if ($cookie->isCleared()) {
+                $cleared[] = \sprintf('%s %s %s', $cookie->getName(), $cookie->getPath(), $cookie->getDomain() ?? '-');
+            }
+        }
+
+        sort($cleared);
+
+        return $cleared;
     }
 
     private function client(): KernelBrowser

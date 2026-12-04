@@ -31,7 +31,8 @@ phil/outbox-bundle dans la transaction de la demande, réessayée et terminée s
 réception de la leur, avec une page et une réponse JSON où la personne le suit. Une fois activé, une personne sans compte demande la même chose par un lien envoyé à son adresse,
 derrière des limites de débit et avec la même réponse que l'adresse soit connue ou non. Les durées de conservation sont
 appliquées par une commande ou un message planifié. Le consentement aux témoins est refusé par défaut, aussi facile à
-refuser qu'à accepter, peut être retiré en tout temps, respecte le Global Privacy Control, et laisse une preuve datée de
+refuser qu'à accepter, peut être retiré en tout temps — les témoins d'une catégorie retirée expirent dans chaque chemin et domaine où ils ont été
+posés, et chaque autre onglet du site l'apprend —, respecte le Global Privacy Control, et laisse une preuve datée de
 la version du texte. Chaque témoin est déclaré dans un inventaire YAML dont sont tirés la bannière et la politique des
 témoins, et un test fonctionnel échoue sur un témoin qu'il ne déclare pas. Une vidéo ou une carte d'un autre site attend
 son consentement derrière un aperçu que sert le site lui-même. Une fois activé, chaque membre choisit sur la même page si

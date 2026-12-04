@@ -4,3 +4,5 @@ analytics:
         purpose: { en: Counts visits, fr: Compte les visites }
         duration: P13M
         provider: A measurement service
+        path: [/, /shop]
+        domain: .localhost

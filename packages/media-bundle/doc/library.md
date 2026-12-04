@@ -116,6 +116,33 @@ is an `InvalidMedia`, as with `original()`.
 storage of the application's own that implements only `MediaStorage` still works, read whole first then handed over as
 a stream, which goes to a temporary file above 2 MiB. See [Storage](storage.md#streaming).
 
+## The original the public is served
+
+```php
+$bytes = $library->publicOriginal($media);              // what /{id}/{version}/original serves
+```
+
+`/{id}/{version}/original` does not serve the file as it was uploaded: a photo carries in its EXIF where it was taken,
+when, with which device, and a thumbnail of its own that may show the picture before it was cropped. The controller
+serves `MediaLibrary::publicOriginal()` instead, an image stripped of its metadata without being decoded again, so that
+not one pixel changes:
+
+| Type | Dropped | Kept |
+|---|---|---|
+| JPEG | `APP1` (EXIF with its GPS position and its IFD1 thumbnail, XMP), `APP13` (IPTC), the FlashPix and multi-picture `APP2`, every other application segment, comments, the thumbnail of the `JFIF` header, anything after the end of the image (the secondary images of a multi-picture file) | `JFIF` without its thumbnail, the ICC profile, the `Adobe` segment, the image |
+| PNG | `eXIf`, `tEXt`, `zTXt`, `iTXt`, `tIME`, every private or unknown ancillary chunk, anything after `IEND` | the critical chunks, transparency, colour space and profile, gamma, background, pixel size, the frames of an animation |
+| WebP | `EXIF`, `XMP `, every unknown chunk; the flags of `VP8X` follow | the image, its alpha, its animation, the ICC profile |
+| AVIF | the bytes of the `Exif` and `mime` items, XMP among them, overwritten with zeros in place | every box and every offset, the picture |
+| GIF | comments, every application extension but the loop of an animation (`NETSCAPE2.0`, `ANIMEXTS1.0`), anything after the trailer | the frames, the loop, plain text |
+
+A medium that declares how it was made keeps that one property, its digital source type, written back as in its
+renderings (see [Images](images.md)). The stripped file is kept beside the formats of its version and read back; it is
+deleted with them. An image the stripper cannot follow is converted whole by the format `original` to its own type,
+which keeps nothing either; a GIF image it cannot follow is refused, and its URL answers `404`. Any other file, a PDF
+among them, is served as it is: see its attachments in the [file explorer](admin.md#the-attachments-of-a-pdf).
+`MediaLibrary::original()`, `readOriginal()` and `copyOriginalTo()` still give the file as it was uploaded, for the
+application's own use.
+
 ## Deleting
 
 ```php

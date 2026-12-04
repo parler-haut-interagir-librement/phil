@@ -172,7 +172,7 @@ final class RightsTest extends WebTestCase
         $this->client->request('POST', '/privacy-choices/consent', ['decision' => 'accept', '_token' => 'csrf-token'], [], [...self::SAME_ORIGIN, 'HTTP_ACCEPT' => 'application/json']);
 
         self::assertResponseIsSuccessful();
-        self::assertSame(['granted' => ['analytics'], 'version' => '2'], json_decode((string) $this->response()->getContent(), true, 512, \JSON_THROW_ON_ERROR));
+        self::assertSame(['granted' => ['analytics'], 'version' => '2', 'forget' => []], json_decode((string) $this->response()->getContent(), true, 512, \JSON_THROW_ON_ERROR));
         self::assertCount(1, $this->response()->headers->getCookies());
         self::assertTrue($this->response()->headers->hasCacheControlDirective('no-store'));
     }
@@ -216,7 +216,7 @@ final class RightsTest extends WebTestCase
         self::assertCount(1, $page->filter('[role=status]'));
 
         $this->client->request('POST', '/privacy-choices/consent', ['decision' => 'accept', '_token' => 'csrf-token'], [], [...self::SAME_ORIGIN, 'HTTP_SEC_GPC' => '1', 'HTTP_ACCEPT' => 'application/json']);
-        self::assertSame(['granted' => [], 'version' => '2'], json_decode((string) $this->response()->getContent(), true, 512, \JSON_THROW_ON_ERROR));
+        self::assertSame(['granted' => [], 'version' => '2', 'forget' => []], json_decode((string) $this->response()->getContent(), true, 512, \JSON_THROW_ON_ERROR));
     }
 
     public function testASignalOtherThanOneIsNoSignal(): void

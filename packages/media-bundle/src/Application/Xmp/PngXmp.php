@@ -19,6 +19,9 @@ final class PngXmp
 
     private const array DROPPED = ['eXIf', 'tIME', 'tEXt', 'zTXt', 'iTXt'];
 
+    /** The ancillary chunks a stripped image keeps: those that decide how it is drawn. */
+    private const array DRAWN = ['tRNS', 'gAMA', 'cHRM', 'sRGB', 'iCCP', 'cICP', 'mDCv', 'cLLi', 'sBIT', 'bKGD', 'hIST', 'pHYs', 'sPLT', 'acTL', 'fcTL', 'fdAT'];
+
     /**
      * The image with the packet, or `null` when it is not a PNG image the writer reads.
      */
@@ -61,6 +64,44 @@ final class PngXmp
         }
 
         return null;
+    }
+
+    /**
+     * The image with the critical chunks and the ancillary chunks that decide how it is drawn — transparency, colour
+     * space and profile, gamma, background, pixel size, the frames of an animation — and no other: `eXIf`, the text
+     * chunks, `tIME`, and any private or unknown ancillary chunk are dropped, and whatever follows `IEND` is cut off.
+     * `null` when it is not a PNG image the reader follows to its end.
+     */
+    public static function strip(string $image): ?string
+    {
+        if (!str_starts_with($image, self::SIGNATURE)) {
+            return null;
+        }
+
+        $kept = self::SIGNATURE;
+        $offset = 8;
+        $total = \strlen($image);
+
+        // Each chunk is read until `IEND`: one that runs past the file, the end of the file among them, is refused.
+        while (true) {
+            $length = 12 + Bytes::bigEndian($image, $offset, 4);
+            $type = substr($image, $offset + 4, 4);
+
+            if ($offset + $length > $total) {
+                return null;
+            }
+
+            // A critical chunk starts with an upper-case letter: a decoder cannot draw the image without it.
+            if (\in_array($type, self::DRAWN, true) || 1 === preg_match('/^[A-Z]/', $type)) {
+                $kept .= substr($image, $offset, $length);
+            }
+
+            if ('IEND' === $type) {
+                return $kept;
+            }
+
+            $offset += $length;
+        }
     }
 
     private static function chunk(string $type, string $data): string
