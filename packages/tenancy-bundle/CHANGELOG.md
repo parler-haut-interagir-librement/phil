@@ -27,6 +27,12 @@ The next version is 0.2.5-alpha.
 - The Messenger documentation says that `--memory-limit` also stops the parent of `messenger:consume --concurrency`
   once its own memory passes the limit, and that the whole worker then learns every group again.
 
+### Security
+
+- [FrankenPHP's worker mode](doc/integrations.md#frankenphps-worker-mode) asks for FrankenPHP 1.14.1 or later in worker
+  mode, a `worker` declared by its `file` without a `match` rule, a fixed `root` for `php_server`, and `random_int()` or
+  `Random\Randomizer` rather than `mt_rand()`, `rand()` or `shuffle()`, which a worker never seeds again.
+
 ## 0.2.4-alpha - 2026-12-01
 
 ### Security

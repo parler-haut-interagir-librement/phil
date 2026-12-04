@@ -25,6 +25,12 @@ Documentation and development only.
 - The development requirements take `twig/twig` 3.31.1 or later, which fixes the advisories of its sandbox published on
   2026-11-24.
 
+### Security
+
+- [FrankenPHP's worker mode](doc/worker.md#frankenphps-worker-mode) asks for FrankenPHP 1.14.1 or later in worker mode,
+  a `worker` declared by its `file` without a `match` rule, a fixed `root` for `php_server`, and `random_int()` or
+  `Random\Randomizer` rather than `mt_rand()`, `rand()` or `shuffle()`, which a worker never seeds again.
+
 ## 0.1.0-alpha - 2026-11-20
 
 ### Added

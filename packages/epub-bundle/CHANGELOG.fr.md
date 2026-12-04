@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bce3f216d155cf80443c40ab780ba155fc8d3e980cee41b01cef9538cc6c72da -->
+<!-- phil-dev source-sha256=d5664a94d22ee499bdf121f8697cd29bf1012a7545fc07c1a2ce0598ea61c2ba -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,13 @@ Documentation et développement seulement.
 
 - Les prérequis de développement acceptent `phil/media-bundle` 0.3, la version mineure de sa branche principale et
   aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+
+### Sécurité
+
+- [Le mode *worker* de FrankenPHP](doc/fr/messenger.md#le-mode-worker-de-frankenphp) demande FrankenPHP 1.14.1 ou plus
+  récent en mode *worker*, un `worker` déclaré par son `file` sans règle `match`, un `root` fixe pour `php_server`, et
+  `random_int()` ou `Random\Randomizer` plutôt que `mt_rand()`, `rand()` ou `shuffle()`, qu'un *worker* ne réensemence
+  jamais.
 
 ## 0.1.1-alpha - 2026-11-18
 
