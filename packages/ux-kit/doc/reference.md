@@ -14,6 +14,7 @@
 | `src/Application/Contract/PicturePropsProvider.php` | `Phil\UxKit\Application\Contract\PicturePropsProvider`: what a service implements, tagged `phil_ux_kit.picture_props` by autoconfiguration, to give the props of a picture for the objects it supports |
 | `src/Infrastructure/Console/MigrateImagesCommand.php` | `phil:ux-kit:migrate-images`: the proposals of `ImageMigration` for the templates of a project, written with `--write`; registered with the Console component |
 | `src/Infrastructure/LiipImagine/ImageFilters.php` | `Phil\UxKit\Infrastructure\LiipImagine\ImageFilters`: the props of a `Picture` from the filter sets of LiipImagine applied to one image |
+| `src/Infrastructure/UxImage/UxImageProps.php` | `Phil\UxKit\Infrastructure\UxImage\UxImageProps`: the props of an `Image`, a `Picture` or a `Hero` from the renderer of Symfony UX Image |
 | `src/Infrastructure/DependencyInjection/ImageFiltersPass.php` | Leaves `ImageFilters` out when the services of LiipImagine are not registered |
 | `src/Infrastructure/StructuredData/ImageJsonLd.php` | `Phil\UxKit\Infrastructure\StructuredData\ImageJsonLd`: the `ImageObject` of an image, added to the graph of the page or written in its own JSON-LD script |
 | `src/Application/CelebrationStream.php` | `Phil\UxKit\Application\CelebrationStream`: the `<turbo-stream action="celebrate">` that plays a celebration from the server, and the list of the effects, `EFFECTS` |
@@ -21,7 +22,7 @@
 | `src/Infrastructure/Twig/CelebrationExtension.php` | `celebrate()` and `celebration_messages()` |
 | `src/Application/Festivities.php`, `src/Application/Festivity.php` | `Phil\UxKit\Application\Festivities`: the holidays of the seasonal decor, each a rule of phil/almanac, their decors, `DECORS`, the default holidays, `DEFAULTS`, and the one a moment falls in, a sober one first, then the first of the list, as a `Festivity` |
 | `src/Infrastructure/Twig/SeasonalDecorExtension.php` | `seasonal_decor()`, the holiday of a day, null while the seasonal decor is off |
-| `src/Infrastructure/Twig/ImageExtension.php` | `image_origin()`, `image_sources()`, `image_filters()`, `picture_props()`, `image_json_ld()` and `image_check()`, which logs the problems of `ImageTextCheck` as warnings when `phil_ux_kit.image.check` is on |
+| `src/Infrastructure/Twig/ImageExtension.php` | `image_origin()`, `image_sources()`, `image_filters()`, `ux_image_props()`, `picture_props()`, `image_json_ld()` and `image_check()`, which logs the problems of `ImageTextCheck` as warnings when `phil_ux_kit.image.check` is on |
 | `src/Test/BrowserTestCase.php` | `Phil\UxKit\Test\BrowserTestCase`: one headless Chrome on the page of the recipes of a kit, its modes plain and under the strict policy, which fails a test on anything the browser refused, and the helpers of a browser test |
 | `src/Test/Screenshots.php` | `Phil\UxKit\Test\Screenshots`: the screenshot of a part of a page compared with its reference, both at a scale of its CSS width, within a tolerance, on GD |
 | `src/Test/RecipesPage.php` | `Phil\UxKit\Test\RecipesPage`: the web root of every recipe of a kit, in each mode plain and under a strict Content Security Policy, with its stylesheet, that of its page, its controllers and the modules beside them, Stimulus and the files of its `media` directory |

@@ -48,6 +48,7 @@
         "symfony/panther": "^2.4",
         "symfony/routing": "^8.2",
         "symfony/twig-bundle": "^8.2",
+        "symfony/ux-image": "^3.8",
         "symfony/ux-twig-component": "^3.8",
         "symfony/web-link": "^8.2",
         "symfony/yaml": "^8.2",
@@ -64,6 +65,7 @@
         "symfony/asset-mapper": "For image_sources(), the props of a picture from the files of an image among the assets",
         "symfony/console": "For phil:ux-kit:migrate-images, which proposes the image recipes in place of the img and picture elements of templates",
         "symfony/panther": "To extend the browser test case of src/Test/",
+        "symfony/ux-image": "For ux_image_props(), the props of the image recipes from the provider, the presets and the formats of Symfony UX Image",
         "symfony/web-link": "For the preload of the main image of a page, which the image recipe requires"
     },
     "minimum-stability": "dev",

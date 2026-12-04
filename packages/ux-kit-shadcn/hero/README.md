@@ -10,6 +10,15 @@ the page by default.
 </twig:Hero>
 ```
 
+With Symfony UX Image, `ux_image_props()` gives the image its candidates from the provider, a preset or the formats of
+the application, as for `Picture`:
+
+```twig
+<twig:Hero {{ ...ux_image_props('uploads/hall.jpg', {preset: 'banner', layout: 'full-width', format: 'avif'}) }} alt="">
+    <h1>Welcome to the hall</h1>
+</twig:Hero>
+```
+
 ## Installation
 
 ::: installation

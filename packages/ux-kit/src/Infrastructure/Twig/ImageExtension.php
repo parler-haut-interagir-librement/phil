@@ -12,6 +12,7 @@ use Phil\UxKit\Application\ImageTextCheck;
 use Phil\UxKit\Application\PictureProps;
 use Phil\UxKit\Infrastructure\LiipImagine\ImageFilters;
 use Phil\UxKit\Infrastructure\StructuredData\ImageJsonLd;
+use Phil\UxKit\Infrastructure\UxImage\UxImageProps;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -19,8 +20,9 @@ use Twig\Attribute\AsTwigFunction;
 
 /**
  * What the `image` recipe asks of PHP: where an image comes from, read by `phil/url`, the props of a picture from the
- * assets of AssetMapper, from the filter sets of LiipImagine or from an object a provider knows, the `ImageObject` of an
- * image in JSON-LD, and, while the site is developed, a warning for a text alternative or a size left wrong.
+ * assets of AssetMapper, from the filter sets of LiipImagine, from the engine of Symfony UX Image or from an object a
+ * provider knows, the `ImageObject` of an image in JSON-LD, and, while the site is developed, a warning for a text
+ * alternative or a size left wrong.
  */
 final readonly class ImageExtension
 {
@@ -33,6 +35,7 @@ final readonly class ImageExtension
         private ?ImageFilters $filters = null,
         private PictureProps $pictures = new PictureProps(),
         private ?ImageJsonLd $jsonLd = null,
+        private ?UxImageProps $uxImage = null,
     ) {
     }
 
@@ -108,6 +111,29 @@ final readonly class ImageExtension
         }
 
         return $this->filters->of($path, $filters);
+    }
+
+    /**
+     * The `src`, `srcset`, `sizes`, `sources`, `width`, `height`, `layout` and `fit` of a `Picture`, an `Image` or a
+     * `Hero`, from the provider, the presets, the formats and the widths of Symfony UX Image, to spread into it:
+     * `<twig:Picture {{ ...ux_image_props('uploads/hall.jpg', {width: 960, height: 640}) }} alt="…" />`. The options are
+     * those of `ux_picture()`; a pinned `format` gives an `Image` its one type, and `priority` the main image of a page.
+     *
+     * @param array<string, mixed> $options
+     *
+     * @return array<string, mixed>
+     *
+     * @throws LogicException           when Symfony UX Image is not installed
+     * @throws InvalidArgumentException when an option is unknown or wrong, or the image has no width or no height
+     */
+    #[AsTwigFunction(name: 'ux_image_props')]
+    public function uxImageProps(string $src, array $options = []): array
+    {
+        if (!$this->uxImage instanceof UxImageProps) {
+            throw new LogicException('ux_image_props() reads the engine of Symfony UX Image: run "composer require symfony/ux-image" and register its bundle.');
+        }
+
+        return $this->uxImage->of($src, $options);
     }
 
     /**
