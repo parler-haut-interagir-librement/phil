@@ -74,18 +74,21 @@ final class EmailTest extends TestCase
     }
 
     #[DataProvider('notEmails')]
-    public function testWhatIsNoAddressIsRefused(string $input): void
+    public function testWhatIsNoAddressIsRefusedWithoutTheInputInTheMessage(string $input): void
     {
-        $this->expectException(InvalidContact::class);
-        $this->expectExceptionMessageIsOrContains(\sprintf('"%s" is not an email address.', mb_substr($input, 0, 100)));
-
-        Email::of($input);
+        try {
+            Email::of($input);
+            self::fail($input);
+        } catch (InvalidContact $invalidContact) {
+            self::assertSame(['The text is not an email address.', mb_substr($input, 0, 100)], [$invalidContact->getMessage(), $invalidContact->input]);
+        }
     }
 
-    public function testALongInputIsCutInCharactersInTheMessage(): void
+    public function testALongInputIsCutInCharactersInItsProperty(): void
     {
-        $this->expectExceptionMessageIsOrContains('"'.str_repeat('é', 100).'" is not an email address.');
+        $invalidContact = InvalidContact::email(str_repeat('é', 150));
 
-        Email::of(str_repeat('é', 150));
+        self::assertSame(['The text is not an email address.', str_repeat('é', 100), 0, null], [$invalidContact->getMessage(), $invalidContact->input, $invalidContact->getCode(), $invalidContact->getPrevious()]);
+        self::assertSame('', InvalidContact::because('A reason.')->input);
     }
 }

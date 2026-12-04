@@ -6,6 +6,17 @@ All notable changes to `phil/contact` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Security
+
+- `InvalidContact::email()` no longer copies the input into its message, which may reach a log: an email address
+  mistyped is most often the real one. The message says `The text is not an email address.`, and the new property
+  `$input` keeps the first 100 characters of the input, for a form that shows it back to the person who typed it.
+  The other refusals keep their message, and their `$input` is empty.
+
 ## 0.1.1-alpha - 2026-12-01
 
 ### Fixed

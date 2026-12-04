@@ -202,7 +202,7 @@ final class JSContactReaderTest extends TestCase
         $read = $this->read(['emails' => ['e1' => ['address' => 'ada@example.com', 'contexts' => ['work' => true]], 'e2' => ['address' => 'ada']]]);
 
         self::assertSame(['ada@example.com'], array_map(strval(...), $read->card->emails));
-        self::assertSame(['/emails/e1/contexts' => 'the card does not keep this property', '/emails/e2/address' => '"ada" is not an email address.'], $this->notices($read));
+        self::assertSame(['/emails/e1/contexts' => 'the card does not keep this property', '/emails/e2/address' => 'The text is not an email address.'], $this->notices($read));
     }
 
     /**
@@ -251,7 +251,7 @@ final class JSContactReaderTest extends TestCase
         yield 'a URI alone' => [['uri' => 'https://facebook.com/ada'], [], ['Facebook:https://facebook.com/ada'], []];
         yield 'a service the card does not know, without URI' => [['service' => 'Gopher', 'user' => 'ada'], [], [], ['/onlineServices/s' => 'it is no accepted messaging service and has no URI']];
         yield 'a known service with nothing' => [['service' => 'Telegram'], [], [], ['/onlineServices/s' => 'it is no accepted messaging service and has no URI']];
-        yield 'a handle its service refuses' => [['service' => 'Telegram', 'user' => '!'], [], [], ['/onlineServices/s' => '"!" is not a Telegram handle.']];
+        yield 'a handle its service refuses' => [['service' => 'Telegram', 'user' => '!'], [], [], ['/onlineServices/s' => 'The text is not a Telegram handle.']];
         yield 'a URI that is none' => [['uri' => 'nope', 'vCardType' => 'X-AIM'], [], [], ['/onlineServices/s/vCardType' => 'the card does not keep this property', '/onlineServices/s' => '"nope" is not an http or https address.']];
     }
 

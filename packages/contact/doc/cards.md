@@ -32,6 +32,10 @@ its culture does; without a `name`, the card takes the display form of its struc
 `Email::of()` trims the address and lowers its domain; the local part is kept as written. A domain in another script
 is checked in its ASCII form and kept as written, `ada@exämple.com`. `link()` is the `mailto:` address.
 
+A text that is no address throws `InvalidContact`, whose message, which may reach a log, leaves the text out: an
+address mistyped is most often the real one. Its `$input` keeps the first 100 characters of the text, for a form that
+shows it back to the person who typed it.
+
 ## Phone lines
 
 A `PhoneLine` is a `PhoneNumber` with its `PhoneRole`: `Voice`, `Mobile`, `Fax`, `Text` for text messages only, or

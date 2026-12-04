@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ec18371e742b2cf4a153f310fe274c239d65f63c41581d20bf2388cc294034b3 -->
+<!-- phil-dev source-sha256=c97f530d5d0c4e22ffe0d261c74ac12342c43721b64f96ab0ff2167a30a72da7 -->
 # Fiches
 
 ```php
@@ -33,6 +33,10 @@ comme le fait sa culture ; sans `name`, la fiche prend la forme d'affichage de s
 `Email::of()` rogne l'adresse et met son domaine en minuscules ; la partie locale reste telle qu'écrite. Un domaine dans
 une autre écriture est vérifié sous sa forme ASCII et gardé tel qu'écrit, `ada@exämple.com`. `link()` est l'adresse
 `mailto:`.
+
+Un texte qui n'est pas une adresse lance `InvalidContact`, dont le message, qui peut aboutir dans un journal, laisse le
+texte de côté : une adresse mal tapée est le plus souvent la vraie. Sa propriété `$input` garde les 100 premiers
+caractères du texte, pour un formulaire qui le remontre à la personne qui l'a tapé.
 
 ## Lignes téléphoniques
 

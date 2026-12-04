@@ -6,6 +6,17 @@ All notable changes to `phil/instant-messenger` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Security
+
+- `InvalidHandle` no longer copies the input into its message, which may reach a log: a handle mistyped is most often
+  the real one, a user name or a phone number. The message names the service, `The text is not a WhatsApp handle.`,
+  and the new property `$input` keeps the first 100 characters of the input, for a form that shows it back to the
+  person who typed it.
+
 ## 0.1.1-alpha - 2026-12-01
 
 ### Security

@@ -104,7 +104,7 @@ final class HandleTypeTest extends TestCase
         self::assertNull($transformer->reverseTransform([]));
         self::assertNull($transformer->reverseTransform(['type' => KnownMessenger::Signal, 'handle' => null]));
 
-        foreach ([[['handle' => 'adalove'], 'A handle is given with its messaging service.'], [['type' => KnownMessenger::WhatsApp, 'handle' => 'ada'], '"ada" is not a WhatsApp handle.']] as [$value, $message]) {
+        foreach ([[['handle' => 'adalove'], 'A handle is given with its messaging service.'], [['type' => KnownMessenger::WhatsApp, 'handle' => 'ada'], 'The text is not a WhatsApp handle.']] as [$value, $message]) {
             try {
                 $transformer->reverseTransform($value);
                 self::fail($message);

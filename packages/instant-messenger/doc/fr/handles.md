@@ -1,8 +1,11 @@
-<!-- phil-dev source-sha256=2482b9e7d508d1ebe97dcc7d266203ff0cc8de0885f7f437c188d79eadda4b1d -->
+<!-- phil-dev source-sha256=8936a221d45e5171d1eed65c01d9f3f5c29b28d5a0f7929853459746cb2019f9 -->
 # Identifiants
 
 `Handle::of($service, $input)` lit un identifiant et le garde sous forme canonique ; il lance `InvalidHandle` pour une
-entrée que le service ne lit pas.
+entrée que le service ne lit pas. Un identifiant mal tapé est le plus souvent le vrai, un nom d'utilisateur ou un
+numéro de téléphone : le message d'`InvalidHandle`, qui peut aboutir dans un journal, nomme le service et laisse
+l'entrée de côté, et sa propriété `$input` garde les 100 premiers caractères de l'entrée, pour un formulaire qui la
+remontre à la personne qui l'a tapée.
 
 ```php
 $handle = Handle::of(KnownMessenger::WhatsApp, '+1 (514) 555-0123');
