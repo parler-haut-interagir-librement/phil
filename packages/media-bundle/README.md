@@ -46,6 +46,7 @@ downloaded rather than shown; a purified SVG image shows in an `<img>`, and is s
 | `FilesystemStorage`, `FlysystemStorage`, `GdImageProcessor`, `BinaryEncoder`, `DoctrineMediaRepository` | Implemented and tested |
 | Signed URLs: `UrlSigner`, `MediaController`, `media_url()`, `media_schema()` | Implemented and tested |
 | `Img` and `Picture` components, `ResponsiveImages`; `priority`, preloaded with `symfony/web-link` | Implemented and tested |
+| The `phil-media` provider of `symfony/ux-image` and `media_source()` | Implemented and tested; Symfony UX Image is experimental |
 | The `phil_media` column type, `MediaFile`, deletion behaviours | Implemented and tested |
 | The file explorer, `MediaPickerType`, the Stimulus controllers | Implemented and tested; the controllers checked by hand |
 | The EasyAdmin field, `MediaField`; the menu link to the explorer, `MediaAdmin` | Implemented and tested |
@@ -67,7 +68,7 @@ downloaded rather than shown; a purified SVG image shows in an `<img>`, and is s
 | [The library](doc/library.md) | Uploading, replacing, describing, licensing, collections, reading the original as a stream, deleting. |
 | [Formats and URLs](doc/formats.md) | Formats and their transformations, the focal point, rendering and encoders, the metadata of renderings, signed URLs, caching. |
 | [Storage](doc/storage.md) | The directory, Flysystem filesystems — local, S3 —, streaming, a storage of the application's own. |
-| [Responsive images](doc/images.md) | The `Img` and `Picture` components: sizes, `srcset`, file types, fallbacks, priority, placeholders. |
+| [Responsive images](doc/images.md) | The `Img` and `Picture` components: sizes, `srcset`, file types, fallbacks, priority, placeholders; the provider of Symfony UX Image. |
 | [Records that show media](doc/doctrine.md) | The `phil_media` column type, the `MediaFile` constraint, what a deletion does. |
 | [The file explorer](doc/admin.md) | Routes, listing, uploads, the Stimulus controllers, the picker and its form field. |
 | [EasyAdmin](doc/easyadmin.md) | `MediaField`: a medium in a CRUD controller, with the picker in its form; the explorer in the menu. |
@@ -97,8 +98,9 @@ $repository->save($media);
 
 PHP 8.5 or later with `ext-fileinfo`, `ext-gd`, `ext-mbstring` and `ext-sodium`; Doctrine ORM 3.7; Flysystem 3;
 Symfony 8.2's console, dependency injection, config, HTTP foundation and kernel, process, routing, service contracts
-and UID; PSR-20's clock. Twig, Twig components, the form and validator components, AssetMapper, WebLink, EasyAdmin,
-`phil/browser-security-bundle`, `phil/creation-disclosure`, `phil/svg-sanitizer` and libvips are optional.
+and UID; PSR-20's clock. Twig, Twig components, Symfony UX Image, the form and validator components, AssetMapper,
+WebLink, EasyAdmin, `phil/browser-security-bundle`, `phil/creation-disclosure`, `phil/svg-sanitizer` and libvips are
+optional.
 
 ## Contributing
 

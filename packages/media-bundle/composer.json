@@ -70,9 +70,11 @@
         "symfony/translation-contracts": "^3.8",
         "symfony/twig-bridge": "^8.2",
         "symfony/twig-bundle": "^8.2",
+        "symfony/ux-image": "^3.8",
         "symfony/ux-twig-component": "^3.8",
         "symfony/validator": "^8.2",
         "symfony/web-link": "^8.2",
+        "twig/html-extra": "^3.31.1",
         "twig/twig": "^3.31.1"
     },
     "conflict": {
@@ -86,6 +88,7 @@
         "phil/svg-sanitizer": "To purify and minify SVG images before they are kept",
         "symfony/asset-mapper": "To serve the explorer's Stimulus controllers without a build step",
         "symfony/form": "For MediaPickerType, the field that opens the picker",
+        "symfony/ux-image": "For the phil-media provider, which renders the formats of the library through Symfony UX Image",
         "symfony/ux-twig-component": "For the Img and Picture components",
         "symfony/validator": "For the MediaFile constraint",
         "symfony/web-link": "To preload the main image of a page, with priority",

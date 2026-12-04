@@ -49,4 +49,5 @@
 | `Infrastructure\EasyAdmin\MediaAdmin` | `final class` | The link of an EasyAdmin menu to the file explorer |
 | `Infrastructure\Profiler\MediaDataCollector`, `MediaTrace`, `MediaReport`, `TraceableMediaStorage`, `TraceableImageProcessor` | profiler | The media panel, in debug |
 | `Infrastructure\Http\MediaController` | controller | The signed URLs; `INLINE_TYPES`, the types a browser is let show without the policy of user content; purified SVG images as `image/svg+xml` |
-| `Infrastructure\Twig\MediaExtension` | Twig functions | `media_url()` — the file, a format, a narrower width —, `media_schema()` |
+| `Infrastructure\Twig\MediaExtension` | Twig functions | `media_url()` — the file, a format, a narrower width —, `media_schema()`, `media_source()`; `signed()`, the URL of a version known by its identifier |
+| `Infrastructure\UxImage\MediaImageProvider`, `MediaImageProviderFactory` | Symfony UX Image provider | `phil-media://default`: the formats of the library at their signed URLs, a width brought to a declared one |

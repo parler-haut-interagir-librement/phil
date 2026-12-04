@@ -4,6 +4,27 @@ All notable changes to `phil/media-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.0-alpha.
+
+### Added
+
+- The `phil-media://default` provider of `symfony/ux-image` 3.8, experimental, wired when the package is installed:
+  `ux_picture()`, `ux_image()`, `ux_image_url()` and the `<twig:ux:image>` and `<twig:ux:picture>` components render
+  the formats of the library at their signed URLs, which expire with `url_ttl`. A width asked for is brought to the
+  narrowest declared width at or above it, or to the format itself, never to a size the page chooses; the format alone
+  decides the height, the crop and the quality; each of WebP, AVIF, JPEG and PNG has its own URL. A source that is not
+  one of `media_source()`, or a format that is not declared, throws the `InvalidArgumentException` of Symfony UX Image.
+- `media_source(media, format)` in Twig: `{id}/{version}/{format}`, the source of a raster image for Symfony UX Image.
+- `MediaExtension::signed()`: the signed URL of a version of a medium known by its identifier, as `media_url()` gives
+  it.
+
+### Changed
+
+- The development requirements include `symfony/ux-image` 3.8 and `twig/html-extra` 3.31.1; `symfony/ux-image` is
+  suggested.
+
 ## 0.3.0-alpha - 2026-12-01
 
 ### Added

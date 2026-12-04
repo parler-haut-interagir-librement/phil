@@ -18,8 +18,9 @@
 | `symfony/uid` | ^8.2 | Identifiers |
 | `symfony/service-contracts` | ^3.6 | The profiler's trace, reset between requests |
 | `psr/clock` | ^1.0 | Upload dates and the expiry of signed URLs; the container's `clock` service, which FrameworkBundle registers once `symfony/clock` is installed |
-| `twig/twig` | optional | `media_url()`, `media_schema()`, the file explorer |
+| `twig/twig` | optional | `media_url()`, `media_schema()`, `media_source()`, the file explorer |
 | `symfony/ux-twig-component` | optional | The `Img` and `Picture` components |
+| `symfony/ux-image` | optional, ^3.8, experimental | The `phil-media` provider of Symfony UX Image |
 | `symfony/form` | optional | `MediaPickerType` |
 | `symfony/validator` | optional | The `MediaFile` constraint |
 | `symfony/asset-mapper` | optional | The Stimulus controllers, without a build step |

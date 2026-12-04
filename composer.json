@@ -128,6 +128,7 @@
         "symfony/twig-bundle": "^8.2",
         "symfony/type-info": "^8.2",
         "symfony/uid": "^8.2",
+        "symfony/ux-image": "^3.8",
         "symfony/ux-leaflet-map": "^3.8",
         "symfony/ux-live-component": "^3.8.1",
         "symfony/ux-map": "^3.8",
