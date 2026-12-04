@@ -6,6 +6,16 @@ All notable changes to `phil/url` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.6-alpha.
+
+### Security
+
+- `InvalidUrl` shows an address refused without its user information, query and fragment, which often hold a token
+  or an e-mail address: `…@` and `?…` stand for them, control characters are left out, and the address is cut to
+  100 characters, in `notOfType()` and `leavesService()` too, which showed it whole or with them.
+
 ## 0.1.5-alpha - 2026-11-27
 
 ### Changed

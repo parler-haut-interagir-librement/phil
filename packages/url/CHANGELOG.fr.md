@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=365380cec30251243410dfe9318c919eada71797df49456bf1c71012ebc54548 -->
+<!-- phil-dev source-sha256=379880d917f70a801c78d9a5d17038f41d83657598ac549f83230e0f6250ef46 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,16 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.5-alpha.
+La prochaine version est la 0.1.6-alpha.
+
+### Sécurité
+
+- `InvalidUrl` montre une adresse refusée sans ses informations d'utilisateur, sa requête ni son fragment, qui portent
+  souvent un jeton ou une adresse courriel : `…@` et `?…` en tiennent lieu, les caractères de contrôle sont retirés,
+  et l'adresse est coupée à 100 caractères, dans `notOfType()` et `leavesService()` aussi, qui la montraient entière
+  ou avec eux.
+
+## 0.1.5-alpha - 2026-11-27
 
 ### Modifié
 

@@ -171,6 +171,8 @@ final class FormLogicTest extends TestCase
         self::assertSame(['name', 'team', 'missing'], $notification->placeholders());
         self::assertSame('Ada Lovelace of , Ada Lovelace', $notification->subjectFor('Title', ['name' => "Ada\r\n  Lovelace", 'team' => true]));
         self::assertSame(255, mb_strlen($notification->subjectFor('Title', ['name' => str_repeat('é', 300)])));
+        // A value that is not UTF-8 is none: the subject goes on without it.
+        self::assertSame('of x,', $notification->subjectFor('Title', ['name' => "\xFF", 'team' => 'x']));
         self::assertSame('Title', Notification::to(['a@example.com'])->subjectFor('Title', ['name' => 'Ada']));
         self::assertSame([], Notification::to(['a@example.com'], 'No {Name} {1a}')->placeholders());
         self::assertSame(str_repeat('é', 255), Notification::to(['a@example.com'], str_repeat('é', 255))->subject);
@@ -183,7 +185,7 @@ final class FormLogicTest extends TestCase
         foreach ([
             [static fn (): Notification => Notification::to([]), 'A notification goes to 1 to 50 addresses.'],
             [static fn (): Notification => Notification::to(array_map(static fn (int $i): string => 'a'.$i.'@example.com', range(1, 51))), 'A notification goes to 1 to 50 addresses.'],
-            [static fn (): Notification => Notification::to(['nobody']), '"nobody" is not an email address.'],
+            [static fn (): Notification => Notification::to(['nobody']), 'The recipient 1 of the notification is not an email address.'],
             [static fn (): Notification => Notification::to(['a@example.com'], ' '), 'The subject of a notification is one line of 1 to 255 characters.'],
             [static fn (): Notification => Notification::to(['a@example.com'], str_repeat('é', 256)), 'The subject of a notification is one line of 1 to 255 characters.'],
             [static fn (): Notification => Notification::to(['a@example.com'], "A\nBcc: x@example.com"), 'The subject of a notification is one line of 1 to 255 characters.'],

@@ -163,7 +163,7 @@ final class MaxMindTest extends TestCase
                     $look();
                     self::fail($ip);
                 } catch (InvalidPlace $invalidPlace) {
-                    self::assertSame(\sprintf('"%s" is not an IP address.', $ip), $invalidPlace->getMessage());
+                    self::assertSame('The text is not an IP address.', $invalidPlace->getMessage());
                 }
             }
         }
@@ -201,8 +201,8 @@ final class MaxMindTest extends TestCase
         yield 'int32 of 5 bytes' => [$record(new MmdbRaw(MmdbWriter::control(8, 5).'abcde')), 'a 32-bit integer of 5 bytes.'];
         yield 'pointer to itself' => [$record(MmdbWriter::pointer(0, 0)), 'its values nest more than 64 deep.'];
         yield 'string past the end' => [$record(new MmdbRaw(MmdbWriter::control(2, 200_000).'short')), 'it ends before 200000 bytes from offset'];
-        yield 'tree without end' => [self::file(MmdbWriter::node(0, 0, 24).str_repeat("\0", 16).MmdbWriter::MARKER.MmdbWriter::encode(self::metadataOf(1, 24, 4))), 'its search tree does not end for 81.2.69.1.'];
-        yield 'leaf before the data' => [self::file(MmdbWriter::node(16, 16, 24).str_repeat("\0", 16).MmdbWriter::MARKER.MmdbWriter::encode(self::metadataOf(1, 24, 4))), 'the search tree points before the data for 81.2.69.1.'];
+        yield 'tree without end' => [self::file(MmdbWriter::node(0, 0, 24).str_repeat("\0", 16).MmdbWriter::MARKER.MmdbWriter::encode(self::metadataOf(1, 24, 4))), 'its search tree does not end for the address looked up.'];
+        yield 'leaf before the data' => [self::file(MmdbWriter::node(16, 16, 24).str_repeat("\0", 16).MmdbWriter::MARKER.MmdbWriter::encode(self::metadataOf(1, 24, 4))), 'the search tree points before the data for the address looked up.'];
         yield 'leaf on the data' => [self::file(MmdbWriter::node(17, 17, 24).str_repeat("\0", 16).MmdbWriter::encode(true).MmdbWriter::MARKER.MmdbWriter::encode(self::metadataOf(1, 24, 4))), 'none'];
     }
 

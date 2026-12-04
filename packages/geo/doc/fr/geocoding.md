@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f16ac334e6ccf7c5a686e47257f89da13e3450f09be490bab0f60f34d27646c2 -->
+<!-- phil-dev source-sha256=ed0265dee7aa117a053889bf7a6d80fffcc8593d540d8c6fc769a263228ca2b2 -->
 # Géocodage
 
 ## Les ports
@@ -144,8 +144,9 @@ $place?->countryCode;  // "GB"
   région et le nom du pays, dans la locale passée.
 - Un réseau que la base ne contient pas, ou une fiche sans position (toutes les fiches d'une base de pays), ne donne
   aucun lieu.
-- Une adresse invalide lance `InvalidPlace`, dont le message n'en montre que les 64 premiers octets, caractères de
-  contrôle échappés ; un fichier absent, illisible ou endommagé, `InvalidDatabase`.
+- Une adresse invalide lance `InvalidPlace`, dont le message la laisse de côté : ce qu'un client envoie pour son
+  adresse est le plus souvent son adresse ; un fichier absent, illisible ou endommagé, `InvalidDatabase`, dont le
+  message ne nomme aucune adresse non plus.
 
 `Database` lit tout fichier MaxMind DB, comme le décrit la spécification de son format (version 2.0) : `find($ip)` donne
 la fiche du réseau auquel appartient une adresse, telle que la base la contient, et `metadata()` ce que le fichier dit

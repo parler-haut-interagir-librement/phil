@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2082199a0dd057e9e75c77b2f09e518fd56d4204116866cbe8bfd39ac6cbfeb4 -->
+<!-- phil-dev source-sha256=5029c5543a07edbdf4e28ca31a1f93e5c00d7c37429046fd36f07745884eb4dc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,16 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.1-alpha.
+La prochaine version est la 0.1.2-alpha.
+
+### Sécurité
+
+- `InvalidContact::email()` ne copie plus l'entrée dans son message, qui peut aboutir dans un journal : une adresse
+  courriel mal tapée est le plus souvent la vraie. Le message dit `The text is not an email address.`, et la nouvelle
+  propriété `$input` garde les 100 premiers caractères de l'entrée, pour un formulaire qui la remontre à la personne
+  qui l'a tapée. Les autres refus gardent leur message, et leur `$input` est vide.
+
+## 0.1.1-alpha - 2026-12-01
 
 ### Corrigé
 

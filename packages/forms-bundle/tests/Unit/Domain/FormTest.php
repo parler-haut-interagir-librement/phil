@@ -97,7 +97,7 @@ final class FormTest extends TestCase
                 $form->notify(['info@example.com', 'info']);
 
                 return $form;
-            }, '"info" is not an email address.'],
+            }, 'The recipient 2 of the notifications is not an email address.'],
             [static function () use ($form): Form {
                 $form->notify([], 'ftp://example.com');
 

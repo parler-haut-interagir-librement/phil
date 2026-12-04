@@ -69,7 +69,7 @@ final class WebFingerDescriptorTest extends TestCase
 
     public function testADescriptorPropertyHasAKey(): void
     {
-        $this->expectExceptionMessageIsOrContains('The properties of the WebFinger descriptor of "acct:a@b" are keyed by a URI.');
+        $this->expectExceptionMessageIsOrContains('The properties of a WebFinger descriptor are keyed by a URI.');
 
         new WebFingerDescriptor('acct:a@b', properties: ['' => 'v']);
     }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d81acfbad2838718b77047ab15d05411aa964747fcae94c6bf5317a4bfc71d1e -->
+<!-- phil-dev source-sha256=c79a8a4cb536a683bdc075e304ee3b4901d13eb73ab8aa4d100825ba72d6e6dd -->
 # Contribuer
 
 [English](CONTRIBUTING.md)
@@ -91,9 +91,12 @@ Ouvrez un ticket avant un changement important, pour en convenir d'abord de la c
    la documentation de son README. Les miroirs français (`README.fr.md`, `doc/fr/`) suivent le principe 4 ; quand une
    personne qui contribue n'écrit pas le français, un mainteneur les complète avant la version.
 6. **Gardez-le sûr par défaut.** Trois règles valent dans chaque paquet :
-   - un objet-valeur de données personnelles — une adresse, un numéro de téléphone, un nom — ne copie jamais l'entrée
-     dans le message d'une exception, qui peut atteindre un journal : le message nomme la raison, et l'entrée, quand
-     un appelant en a besoin, reste dans une propriété ;
+   - un objet-valeur de données personnelles — une adresse, une adresse courriel, un numéro de téléphone, un
+     identifiant de messagerie, une adresse IP, un nom — ne copie jamais l'entrée dans le message d'une exception, qui
+     peut atteindre un journal : le message nomme la raison, et le champ ou la position, et l'entrée, quand un
+     appelant en a besoin, reste dans une propriété. Un message ne désigne une personne ou un enregistrement que par
+     son identifiant, et montre une adresse web sans ses informations d'utilisateur, sa requête ni son fragment, qui
+     portent souvent un jeton ;
    - un bundle qui appelle un service tiers accepte l'identifiant de son client HTTP comme option, et fixe des délais
      par défaut sur chaque appel (`timeout` et `max_duration`), que sa configuration peut changer ;
    - une clé qui signe ou qui hache est dérivée pour son usage du secret de l'application, par

@@ -189,7 +189,7 @@ final class ContactCardTypeTest extends TestCase
             $email->reverseTransform('ada');
             self::fail('A bad email was read.');
         } catch (TransformationFailedException $transformationFailedException) {
-            self::assertSame('"ada" is not an email address.', $transformationFailedException->getMessage());
+            self::assertSame('The text is not an email address.', $transformationFailedException->getMessage());
             self::assertNotNull($transformationFailedException->getPrevious());
         }
 

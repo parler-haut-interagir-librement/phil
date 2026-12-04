@@ -1,7 +1,9 @@
 # Handles
 
 `Handle::of($service, $input)` reads a handle and keeps it canonical; it throws `InvalidHandle` for an input the
-service does not read.
+service does not read. A handle mistyped is most often the real one, a user name or a phone number: the message of
+`InvalidHandle`, which may reach a log, names the service and leaves the input out, and its `$input` keeps the first
+100 characters of the input, for a form that shows it back to the person who typed it.
 
 ```php
 $handle = Handle::of(KnownMessenger::WhatsApp, '+1 (514) 555-0123');

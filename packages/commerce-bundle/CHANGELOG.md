@@ -14,6 +14,8 @@ The next version is 0.5.5-alpha.
   phil/safe-http: a `Content-Length` that declares more than `MAX_BYTES` is answered `413` before a byte is read, where
   the body was read to one byte past the limit first; a body without a length, or longer than its length says, is still
   read to one byte past it and no further. Requires `phil/safe-http`.
+- `PaymentAttemptKey::forClientIp()` refuses a text that is no IP address without copying it into the message, which
+  may reach a log: `The client address is not an IP address.`
 
 ## 0.5.4-alpha - 2026-12-01
 

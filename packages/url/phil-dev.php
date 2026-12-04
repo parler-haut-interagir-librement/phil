@@ -34,9 +34,15 @@ return [
             'ConcatOperandRemoval' => [
                 'ignoreSourceCodeByRegex' => ['\\$ascii = WhatWgUrl::parse\\(.http://.\\.\\$written\\..\\/.\\)\\?->getAsciiHost\\(\\);'],
             ],
-            // An address read by AddressReader is http or https with a host after the slashes: its ASCII host is never null.
             'CastString' => [
-                'ignoreSourceCodeByRegex' => ['\\$host = \\(string\\) \\$parsed->getAsciiHost\\(\\);'],
+                'ignoreSourceCodeByRegex' => [
+                    // An address read by AddressReader is http or https with a host after the slashes: its ASCII host
+                    // is never null.
+                    '\\$host = \\(string\\) \\$parsed->getAsciiHost\\(\\);',
+                    // The patterns that show an address in a message have no u modifier and only possessive
+                    // quantifiers: preg_replace() never fails on them nor gives null, so the cast changes nothing.
+                    '\\$shown = \\(string\\) preg_replace\\(.*',
+                ],
             ],
             // The fast path of a plain ASCII host only skips idn_to_ascii(): the pattern of a host name checks the name
             // after it either way, so a name the fast path lets through or leaves to IDNA comes out the same; only the

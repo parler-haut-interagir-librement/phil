@@ -55,12 +55,15 @@ final class HandleTest extends TestCase
             Handle::of(KnownMessenger::WhatsApp, '514 555-0123');
             self::fail('A national number was taken.');
         } catch (InvalidHandle $invalidHandle) {
-            self::assertSame('"514 555-0123" is not a WhatsApp handle.', $invalidHandle->getMessage());
+            self::assertSame(['The text is not a WhatsApp handle.', '514 555-0123'], [$invalidHandle->getMessage(), $invalidHandle->input]);
             self::assertInstanceOf(InstantMessengerException::class, $invalidHandle);
         }
 
-        self::assertSame(\sprintf('"%s" is not a Telegram handle.', str_repeat('é', 100)), InvalidHandle::notOfType(str_repeat('é', 150), 'Telegram')->getMessage());
-        self::assertSame(\sprintf('"%s" is a handle on none of the accepted services.', str_repeat('é', 100)), InvalidHandle::noType(str_repeat('é', 150))->getMessage());
+        $long = InvalidHandle::notOfType(str_repeat('é', 150), 'Telegram');
+        self::assertSame(['The text is not a Telegram handle.', str_repeat('é', 100), 0, null], [$long->getMessage(), $long->input, $long->getCode(), $long->getPrevious()]);
+        $none = InvalidHandle::noType(str_repeat('é', 150));
+        self::assertSame(['The text is a handle on none of the accepted services.', str_repeat('é', 100)], [$none->getMessage(), $none->input]);
+        self::assertSame(['ada', 'ada'], [InvalidHandle::noType('ada')->input, InvalidHandle::notOfType('ada', 'Signal')->input]);
     }
 
     public function testTheServiceIsDetectedFromALink(): void
@@ -84,7 +87,7 @@ final class HandleTest extends TestCase
         self::assertSame('https://forum.example/u/ada', Messengers::handle('forum:ada', $known, $forum)->link());
 
         $this->expectException(InvalidHandle::class);
-        $this->expectExceptionMessageIsOrContains('"forum:ada" is a handle on none of the accepted services.');
+        $this->expectExceptionMessageIsOrContains('The text is a handle on none of the accepted services.');
 
         Messengers::handle('forum:ada', EnumSet::of(KnownMessenger::class, KnownMessenger::WhatsApp));
     }

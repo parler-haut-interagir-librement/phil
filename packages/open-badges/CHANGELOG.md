@@ -4,6 +4,15 @@ All notable changes to `phil/open-badges` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.2-alpha.
+
+### Security
+
+- `Issuer` refuses a contact address that is none without copying it into the message, which may reach a log:
+  `The issuer's contact address is not an e-mail address.`
+
 ## 0.4.1-alpha - 2026-12-01
 
 ### Changed

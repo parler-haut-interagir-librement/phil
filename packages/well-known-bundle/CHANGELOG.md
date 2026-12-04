@@ -4,6 +4,15 @@ All notable changes to `phil/well-known-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Security
+
+- `WebFingerDescriptor` refuses properties not keyed by a URI without naming its subject, most often an account,
+  `acct:name@host`, in the message, which may reach a log.
+
 ## 0.1.1-alpha - 2026-11-24
 
 `/.well-known/gpc.json`, served while phil/privacy-bundle is registered. See

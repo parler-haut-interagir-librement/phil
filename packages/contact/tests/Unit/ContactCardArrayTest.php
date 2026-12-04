@@ -90,7 +90,7 @@ final class ContactCardArrayTest extends TestCase
         yield 'emails that are no list' => [['emails' => 'ada@example.com'], 'the emails are not a list'];
         yield 'emails with keys' => [['emails' => ['a' => 'ada@example.com']], 'the emails are not a list'];
         yield 'an email that is no text' => [['emails' => [42]], 'an entry of the emails is neither a text nor an object'];
-        yield 'an email that is none' => [['emails' => ['ada']], '"ada" is not an email address.'];
+        yield 'an email that is none' => [['emails' => ['ada']], 'The text is not an email address.'];
         yield 'a phone without number' => [['phones' => [['role' => 'voice']]], 'an entry has no text "number"'];
         yield 'a phone of no role' => [['phones' => [['role' => 'office', 'number' => '+15145550123']]], 'a phone line has no known role'];
         yield 'a phone without its country code' => [['phones' => [['role' => 'voice', 'number' => '5145550123']]], 'The number is written without its country code, and no region is given.'];
@@ -107,7 +107,7 @@ final class ContactCardArrayTest extends TestCase
         yield 'a structured name of no order' => [['structuredName' => ['given' => 'Ada', 'order' => 'sideways']], 'the structured name has no known order'];
         yield 'a structured name part that is no text' => [['structuredName' => ['given' => 7]], 'the given is not a text'];
         yield 'a structured name that is none' => [['structuredName' => ['honorific' => 'Dr.']], 'A person name has a given name or a family name.'];
-        yield 'a handle that is none' => [['handles' => [['type' => KnownMessenger::class.'::Telegram', 'handle' => '!']]], '"!" is not a Telegram handle.'];
+        yield 'a handle that is none' => [['handles' => [['type' => KnownMessenger::class.'::Telegram', 'handle' => '!']]], 'The text is not a Telegram handle.'];
     }
 
     public function testAReasonEndsWithOnePeriod(): void
@@ -116,7 +116,7 @@ final class ContactCardArrayTest extends TestCase
             ContactCardArray::to(['emails' => ['ada']]);
             self::fail('A bad email was read.');
         } catch (UnreadableContact $unreadableContact) {
-            self::assertSame('The stored contact card cannot be read: "ada" is not an email address.', $unreadableContact->getMessage());
+            self::assertSame('The stored contact card cannot be read: The text is not an email address.', $unreadableContact->getMessage());
         }
     }
 

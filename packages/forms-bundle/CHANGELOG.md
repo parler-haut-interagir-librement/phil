@@ -4,6 +4,16 @@ All notable changes to `phil/forms-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.1-alpha.
+
+### Security
+
+- `Notification::to()` and `Form::notify()` name a recipient that is no email address by its position,
+  `The recipient 2 of the notifications is not an email address.`, without copying the address into the message,
+  which may reach a log.
+
 ## 0.3.0-alpha - 2026-12-01
 
 ### Added

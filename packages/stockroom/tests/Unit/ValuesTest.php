@@ -69,7 +69,7 @@ final class ValuesTest extends TestCase
     public function testAnIdentifierHasItsShape(string $value): void
     {
         $this->expectException(InvalidStock::class);
-        $this->expectExceptionMessageIsOrContains('The member is 1 to 128 letters, digits, dots, underscores, colons or hyphens, never an e-mail address');
+        $this->expectExceptionMessageIs('The member is 1 to 128 letters, digits, dots, underscores, colons or hyphens, never an e-mail address.');
 
         Identifier::check($value, 'member');
     }
@@ -83,13 +83,16 @@ final class ValuesTest extends TestCase
         self::assertSame('9', Identifier::check('9', 'x'));
     }
 
-    public function testTheMessageCutsALongValue(): void
+    /**
+     * The value refused may be an e-mail address, which may reach a log with the message: the message names the field.
+     */
+    public function testTheMessageLeavesTheValueOut(): void
     {
         try {
-            Identifier::check(str_repeat('é', 60), 'x');
-            self::fail('A long value passed.');
+            Identifier::check('ada@example.org', 'member');
+            self::fail('An e-mail address passed.');
         } catch (InvalidStock $invalidStock) {
-            self::assertStringEndsWith('"'.str_repeat('é', 39).'…" is not.', $invalidStock->getMessage());
+            self::assertStringNotContainsString('ada', $invalidStock->getMessage());
         }
     }
 

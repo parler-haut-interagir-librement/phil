@@ -6,6 +6,15 @@ All notable changes to `phil/stockroom` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Security
+
+- An identifier refused, which may be an e-mail address, is no longer copied into the message of `InvalidStock`, which
+  may reach a log: the message names the field alone.
+
 ## 0.1.1-alpha - 2026-11-24
 
 ### Changed

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ee7b5ce36bbf3be5be523c467ffd18ed0bba6b285b9d1a3b1cdbeb718592807a -->
+<!-- phil-dev source-sha256=9dbac18ee25bdcfc3235cc6640923012183c807b1d20e2189b3c96f542a25d1f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/stockroom` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Sécurité
+
+- Un identifiant refusé, qui peut être une adresse courriel, n'est plus copié dans le message d'`InvalidStock`, qui
+  peut aboutir dans un journal : le message ne nomme que le champ.
 
 ## 0.1.1-alpha - 2026-11-24
 

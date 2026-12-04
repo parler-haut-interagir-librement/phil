@@ -33,7 +33,7 @@ final readonly class MaxMindLocator implements IpLocator
     public function locate(string $ip): ?Place
     {
         if (false === filter_var($ip, \FILTER_VALIDATE_IP)) {
-            throw InvalidPlace::ip($ip);
+            throw InvalidPlace::ip();
         }
 
         // A private or reserved address — a proxy's own, behind a proxy the application does not trust — locates no
