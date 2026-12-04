@@ -6,6 +6,21 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Security
+
+- `CsvRowSource` no longer keeps the records of a file: it reads the text once to refuse it before any row is planned,
+  then `rows()` reads the records again one at a time, through the new `CsvReader::read()`. A text of 4 MiB of short
+  cells no longer reaches 137 MiB.
+- `SourceLimits` bounds the cells of the whole file, `maxCells`, 500,000 by default, the header and blank lines
+  counted: a file beyond it is refused whole with `SourceRefused`.
+
+### Changed
+
+- The defaults of `SourceLimits` are 8 MiB, 20,000 rows after the header, 256 cells a row and 500,000 cells, instead
+  of 20 MiB, 100,000 rows and 256 cells a row, so that the dry run of a file at the defaults peaks at about 80 MiB on
+  PHP 8.5. `doc/formats.md` gives the memory measured and how to tighten or widen them; an application that reads
+  larger files passes its own limits.
+
 ### Added
 
 - `doc/question-files.md`: the conventions the CSV files of the questions of quizzes and surveys share — one row per

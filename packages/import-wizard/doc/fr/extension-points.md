@@ -105,5 +105,5 @@ retourne ses `CellError` ; `name()`, `toArray()` et `fromArray()` la sérialisen
 - `Column` : type, obligatoire, en-tête, alias, longueur, choix, référence.
 - `ImportProfile` : type, colonnes, clé naturelle, règles, correspondance.
 - `CsvDialect` : délimiteur, guillemet, encodage, marque d'ordre des octets, protection des formules.
-- `SourceLimits` : octets, lignes, cellules par ligne.
+- `SourceLimits` : octets, lignes, cellules par ligne, cellules du fichier.
 - `Importer` : la taille d'un lot.

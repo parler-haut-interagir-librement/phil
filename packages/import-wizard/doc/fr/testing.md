@@ -33,7 +33,8 @@ $result = new Importer()->commit($plan, $target);
 
 `tests/Fuzz/csv.php` lit un texte que personne n'a écrit avec `CsvRowSource`, dans de petites limites, puis le planifie
 avec les trois formats de `LmsProfiles` : chaque étape retourne ou lance une `ImportWizardException`, chaque ligne garde
-une ligne située dans le texte, et chaque ligne du fichier est planifiée ou refusée, jamais les deux. Ses germes sont
+une ligne située dans le texte, les lignes ne tiennent pas plus de cellules que la limite du fichier, les relire donne
+les mêmes lignes, et chaque ligne du fichier est planifiée ou refusée, jamais les deux. Ses germes sont
 dans `tests/Fuzz/corpus/csv`.
 
 ```sh
