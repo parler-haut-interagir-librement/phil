@@ -8,11 +8,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.1-alpha.
 
-Development only.
-
 ### Changed
 
 - The development requirements ask for the latest minor of each dependency (`symfony/http-client-contracts` 3.8).
+
+### Security
+
+- The message of `CircuitOpen` shows the URL of the request not sent by its origin alone, `/…` standing for its user
+  information, path, query and fragment, where it showed the URL whole; a URL relative to the client's `base_uri` is
+  `…`, the circuit naming the service.
 
 ## 0.2.0-alpha - 2026-11-20
 

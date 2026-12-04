@@ -12,6 +12,7 @@ use Phil\SafeHttp\Exception\SafeHttpException;
 use Phil\SafeHttp\Limits;
 use Phil\SafeHttp\ReadRule;
 use Phil\SafeHttp\SafeHttpClient;
+use Phil\Url\ShownAddress;
 use Phil\Url\Url;
 use Symfony\Contracts\Service\ResetInterface;
 
@@ -34,25 +35,25 @@ final readonly class SafeHttpFetcher implements DocumentFetcher, ResetInterface
     public function fetch(Url $url): string
     {
         if ('https' !== $url->scheme) {
-            throw InvalidCredential::because(\sprintf('A DID document is read over HTTPS; "%s" is not.', $url->toString()));
+            throw InvalidCredential::because(\sprintf('A DID document is read over HTTPS; "%s" is not.', ShownAddress::of($url->toString())));
         }
 
         try {
             $response = $this->client->get($url, new ReadRule(self::ACCEPT));
         } catch (SafeHttpException $safeHttpException) {
-            throw InvalidCredential::because(\sprintf('The DID document at "%s" cannot be read: %s', $url->toString(), $safeHttpException->getMessage()));
+            throw InvalidCredential::because(\sprintf('The DID document at "%s" cannot be read: %s', ShownAddress::of($url->toString()), $safeHttpException->getMessage()));
         }
 
         if (200 !== $response->status) {
-            throw InvalidCredential::because(\sprintf('The DID document at "%s" answered %d.', $url->toString(), $response->status));
+            throw InvalidCredential::because(\sprintf('The DID document at "%s" answered %d.', ShownAddress::of($url->toString()), $response->status));
         }
 
         if (!$response->complete) {
-            throw InvalidCredential::because(\sprintf('The DID document at "%s" is larger than the limits allow.', $url->toString()));
+            throw InvalidCredential::because(\sprintf('The DID document at "%s" is larger than the limits allow.', ShownAddress::of($url->toString())));
         }
 
         if ('https' !== $response->url->scheme) {
-            throw InvalidCredential::because(\sprintf('The DID document at "%s" was redirected away from HTTPS.', $url->toString()));
+            throw InvalidCredential::because(\sprintf('The DID document at "%s" was redirected away from HTTPS.', ShownAddress::of($url->toString())));
         }
 
         return $response->body;

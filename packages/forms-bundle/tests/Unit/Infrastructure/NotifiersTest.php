@@ -119,10 +119,11 @@ final class NotifiersTest extends TestCase
         foreach ([
             [new MockResponse('', ['http_code' => 200]), null],
             [new MockResponse('', ['http_code' => 299]), null],
-            [new MockResponse('', ['http_code' => 199]), 'The webhook notification failed: https://hooks.example.com/forms answered 199.'],
-            [new MockResponse('', ['http_code' => 300]), 'The webhook notification failed: https://hooks.example.com/forms answered 300.'],
-            [new MockResponse('', ['http_code' => 500]), 'The webhook notification failed: https://hooks.example.com/forms answered 500.'],
+            [new MockResponse('', ['http_code' => 199]), 'The webhook notification failed: https://hooks.example.com/… answered 199.'],
+            [new MockResponse('', ['http_code' => 300]), 'The webhook notification failed: https://hooks.example.com/… answered 300.'],
+            [new MockResponse('', ['http_code' => 500]), 'The webhook notification failed: https://hooks.example.com/… answered 500.'],
             [new MockResponse('', ['error' => 'Connection refused.']), 'The webhook notification failed: Connection refused.'],
+            [new MockResponse('', ['error' => "Could not resolve host for \"https://hooks.example.com/forms?key=k3y\".\nGave up."]), 'The webhook notification failed: Could not resolve host for "https://hooks.example.com/…". Gave up.'],
         ] as [$response, $message]) {
             try {
                 new WebhookNotifier(new MockHttpClient($response), self::SECRET, new NativeClock())->notify($form->submit(Forms::values(), new DateTimeImmutable()));

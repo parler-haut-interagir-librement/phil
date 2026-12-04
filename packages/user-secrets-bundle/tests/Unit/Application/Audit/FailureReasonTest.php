@@ -23,9 +23,13 @@ final class FailureReasonTest extends TestCase
     public static function diagnostics(): iterable
     {
         yield 'a plain message' => ['The revocation endpoint answered 503.', 'The revocation endpoint answered 503.'];
-        yield 'a URL query and fragment' => ['GET https://api.example.com/v1/revoke?token=abc&x=1#frag failed', 'GET https://api.example.com/v1/revoke?[redacted] failed'];
-        yield 'a URL fragment alone' => ['See https://example.com/cb#access_token=abc now', 'See https://example.com/cb?[redacted] now'];
-        yield 'the user information of a URL' => ['Cannot reach https://client:s3cret@auth.example.com/revoke', 'Cannot reach https://auth.example.com/revoke'];
+        yield 'a URL query and fragment' => ['GET https://api.example.com/v1/revoke?token=abc&x=1#frag failed', 'GET https://api.example.com/[redacted] failed'];
+        yield 'a URL fragment alone' => ['See https://example.com/cb#access_token=abc now', 'See https://example.com/[redacted] now'];
+        yield 'the user information of a URL' => ['Cannot reach https://client:s3cret@auth.example.com/revoke', 'Cannot reach https://auth.example.com/[redacted]'];
+        yield 'the path of a URL' => ['Feed https://calendar.example/ical/ada%40example.com/private-abc/basic.ics gone', 'Feed https://calendar.example/[redacted] gone'];
+        yield 'a backslash in a URL' => ['GET https://api.example.com\\revoke failed', 'GET https://api.example.com/[redacted] failed'];
+        yield 'the root of a URL stays' => ['GET https://api.example.com/ failed', 'GET https://api.example.com/ failed'];
+        yield 'an origin stays' => ['GET https://api.example.com:8443 failed', 'GET https://api.example.com:8443 failed'];
         yield 'a bearer token' => ['Header was Bearer abc.def', 'Header was Bearer [redacted]'];
         yield 'a basic credential' => ['sent basic dXNlcjpwYXNz, refused', 'sent basic [redacted], refused'];
         yield 'an access token field' => ['{"access_token":"abc","expires_in":3600}', '{"access_token":"[redacted]","expires_in":3600}'];

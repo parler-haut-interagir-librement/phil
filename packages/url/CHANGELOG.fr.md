@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=379880d917f70a801c78d9a5d17038f41d83657598ac549f83230e0f6250ef46 -->
+<!-- phil-dev source-sha256=6e0d01e08443af1e057c68602f1301a32870bd9ae353f9c117624522eb8792d5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,12 +11,22 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.1.6-alpha.
 
+### Ajouté
+
+- `ShownAddress` : une adresse telle qu'un message ou un journal la montre, par sa seule origine — le schéma, l'hôte
+  et le port —, `/…` tenant lieu de ses informations d'utilisateur, de son chemin, de sa requête et de son fragment,
+  où un flux d'agenda privé, un lien signé ou un webhook garde son secret ; un chemin racine seul reste, les
+  caractères de contrôle sont retirés, et le résultat est coupé à 100 caractères. `of()` montre une adresse, même une
+  que `Url` refuse ; `in()` montre chaque adresse d'un texte, comme le message d'une erreur de transport, sur une
+  seule ligne. La cible de fuzzing `url-shown-addresses` les y tient.
+
 ### Sécurité
 
-- `InvalidUrl` montre une adresse refusée sans ses informations d'utilisateur, sa requête ni son fragment, qui portent
-  souvent un jeton ou une adresse courriel : `…@` et `?…` en tiennent lieu, les caractères de contrôle sont retirés,
-  et l'adresse est coupée à 100 caractères, dans `notOfType()` et `leavesService()` aussi, qui la montraient entière
-  ou avec eux.
+- `InvalidUrl` montre une adresse refusée par sa seule origine, comme `ShownAddress` : `/…` tient lieu de ses
+  informations d'utilisateur, de son chemin, de sa requête et de son fragment, qui portent souvent un jeton ou une
+  adresse courriel — le chemin d'un flux privé de Google Agenda porte les deux —, les caractères de contrôle sont
+  retirés, et l'adresse est coupée à 100 caractères, dans `notOfType()` et `leavesService()` aussi, qui la montraient
+  entière.
 
 ## 0.1.5-alpha - 2026-11-27
 

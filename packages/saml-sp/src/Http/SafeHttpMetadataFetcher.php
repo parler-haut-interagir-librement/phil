@@ -11,6 +11,7 @@ use Phil\SafeHttp\ReadRule;
 use Phil\SafeHttp\SafeHttpClient;
 use Phil\SamlSp\Contract\MetadataFetcher;
 use Phil\SamlSp\Exception\MetadataUnavailable;
+use Phil\Url\ShownAddress;
 use Phil\Url\Url;
 use Symfony\Contracts\Service\ResetInterface;
 
@@ -38,17 +39,17 @@ final readonly class SafeHttpMetadataFetcher implements MetadataFetcher, ResetIn
     public function fetch(Url $url): string
     {
         if ('https' !== $url->scheme) {
-            throw MetadataUnavailable::because(\sprintf('Metadata is fetched over HTTPS; "%s" is not.', $url->toString()));
+            throw MetadataUnavailable::because(\sprintf('Metadata is fetched over HTTPS; "%s" is not.', ShownAddress::of($url->toString())));
         }
 
         try {
             $response = $this->client->get($url, new ReadRule('application/samlmetadata+xml, application/xml;q=0.9, text/xml;q=0.8'));
         } catch (SafeHttpException $safeHttpException) {
-            throw MetadataUnavailable::because(\sprintf('The metadata at "%s" cannot be fetched: %s', $url->toString(), $safeHttpException->getMessage()), $safeHttpException);
+            throw MetadataUnavailable::because(\sprintf('The metadata at "%s" cannot be fetched: %s', ShownAddress::of($url->toString()), $safeHttpException->getMessage()), $safeHttpException);
         }
 
         if (200 !== $response->status || !$response->complete || 'https' !== $response->url->scheme) {
-            throw MetadataUnavailable::because(\sprintf('The metadata at "%s" answered %d, was too large, or was redirected away from HTTPS.', $url->toString(), $response->status));
+            throw MetadataUnavailable::because(\sprintf('The metadata at "%s" answered %d, was too large, or was redirected away from HTTPS.', ShownAddress::of($url->toString()), $response->status));
         }
 
         return $response->body;

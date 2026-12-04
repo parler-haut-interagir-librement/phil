@@ -148,7 +148,7 @@ final class RevocationTest extends TestCase
         self::assertSame(['warning: User secret github of member-1 was not revoked at the service github.'], $this->logger->lines());
         self::assertArrayNotHasKey('exception', $context);
         self::assertSame(RuntimeException::class, $context['exception_class']);
-        self::assertSame('POST https://auth.example.com/oauth/revoke?[redacted] answered 400 for token [redacted] and refresh [redacted] with Authorization: [redacted] [redacted]', $context['reason']);
+        self::assertSame('POST https://auth.example.com/[redacted] answered 400 for token [redacted] and refresh [redacted] with Authorization: [redacted] [redacted]', $context['reason']);
         self::assertStringNotContainsString('gho_', serialize($context));
         self::assertStringNotContainsString('ghr_', serialize($context));
         self::assertStringNotContainsString('xyz', serialize($context));

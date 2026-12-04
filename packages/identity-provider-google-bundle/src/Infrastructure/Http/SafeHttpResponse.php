@@ -7,6 +7,7 @@ namespace Phil\IdentityProviderGoogleBundle\Infrastructure\Http;
 use JsonException as NativeJsonException;
 use Override;
 use Phil\SafeHttp\SafeResponse;
+use Phil\Url\ShownAddress;
 use Symfony\Component\HttpClient\Exception\ClientException;
 use Symfony\Component\HttpClient\Exception\JsonException;
 use Symfony\Component\HttpClient\Exception\RedirectionException;
@@ -61,11 +62,11 @@ final readonly class SafeHttpResponse implements ResponseInterface
         try {
             $decoded = json_decode($content, true, flags: \JSON_BIGINT_AS_STRING | \JSON_THROW_ON_ERROR);
         } catch (NativeJsonException $nativeJsonException) {
-            throw new JsonException(\sprintf('The answer of "%s" is not JSON: %s.', $this->response->url->toString(), $nativeJsonException->getMessage()), $nativeJsonException->getCode(), previous: $nativeJsonException);
+            throw new JsonException(\sprintf('The answer of "%s" is not JSON: %s.', ShownAddress::of($this->response->url->toString()), $nativeJsonException->getMessage()), $nativeJsonException->getCode(), previous: $nativeJsonException);
         }
 
         if (!\is_array($decoded)) {
-            throw new JsonException(\sprintf('The answer of "%s" is not a JSON object.', $this->response->url->toString()));
+            throw new JsonException(\sprintf('The answer of "%s" is not a JSON object.', ShownAddress::of($this->response->url->toString())));
         }
 
         return $decoded;

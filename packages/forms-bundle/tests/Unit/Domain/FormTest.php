@@ -49,20 +49,20 @@ final class FormTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{string}>
+     * @return iterable<string, array{string, string}>
      */
     public static function webhooksOnTheServersNetwork(): iterable
     {
-        foreach (['https://localhost:8080/hook', 'https://admin.localhost/', 'https://127.0.0.1/x', 'https://10.0.0.5/', 'https://192.168.1.1/', 'https://172.16.0.1/', 'https://169.254.169.254/latest/meta-data', 'https://0.0.0.0/', 'https://[::1]/', 'https://[fe80::1]/', 'https://[fc00::1]/', 'https://2130706433/', 'https://user@127.0.0.1/', 'https://LOCALHOST./'] as $url) {
-            yield $url => [$url];
+        foreach (['https://localhost:8080/hook' => 'https://localhost:8080/…', 'https://admin.localhost/' => null, 'https://127.0.0.1/x' => 'https://127.0.0.1/…', 'https://10.0.0.5/' => null, 'https://192.168.1.1/' => null, 'https://172.16.0.1/' => null, 'https://169.254.169.254/latest/meta-data' => 'https://169.254.169.254/…', 'https://0.0.0.0/' => null, 'https://[::1]/' => null, 'https://[fe80::1]/' => null, 'https://[fc00::1]/' => null, 'https://2130706433/' => null, 'https://user@127.0.0.1/' => 'https://127.0.0.1/…', 'https://LOCALHOST./' => null] as $url => $shown) {
+            yield $url => [$url, $shown ?? $url];
         }
     }
 
     #[DataProvider('webhooksOnTheServersNetwork')]
-    public function testAWebhookOnTheServersNetworkIsRefused(string $url): void
+    public function testAWebhookOnTheServersNetworkIsRefused(string $url, string $shown): void
     {
         $this->expectException(InvalidForm::class);
-        $this->expectExceptionMessageIsOrContains(\sprintf('"%s" points at the server\'s own network: a webhook goes to a public host.', $url));
+        $this->expectExceptionMessageIsOrContains(\sprintf('"%s" points at the server\'s own network: a webhook goes to a public host.', $shown));
 
         Forms::registration()->notify([], $url);
     }
@@ -112,22 +112,22 @@ final class FormTest extends TestCase
                 $form->notify([], "https://example.com\n");
 
                 return $form;
-            }, "\"https://example.com\n\" is not an https URL."],
+            }, '"https://example.com" is not an https URL.'],
             [static function () use ($form): Form {
                 $form->notify([], 'x https://example.com');
 
                 return $form;
-            }, '"x https://example.com" is not an https URL.'],
+            }, '"…" is not an https URL.'],
             [static function () use ($form): Form {
                 $form->notify([], 'https://'.str_repeat('a', 1993));
 
                 return $form;
-            }, '"https://'.str_repeat('a', 1993).'" is not an https URL.'],
+            }, '"https://'.str_repeat('a', 92).'" is not an https URL.'],
             [static function () use ($form): Form {
                 $form->notify([], 'http://hooks.example.com/forms');
 
                 return $form;
-            }, '"http://hooks.example.com/forms" is not an https URL.'],
+            }, '"http://hooks.example.com/…" is not an https URL.'],
         ] as [$call, $message]) {
             try {
                 $call();

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cd5f430385ab9c6746ef4328238e3478048c18f5ed243b605174b2eac9900c93 -->
+<!-- phil-dev source-sha256=0a35ebf9cf0ee541b5355ef275378a0fe7ba5290af01292f8906115c149e6817 -->
 # Clients HTTP
 
 ## Un client derrière son circuit
@@ -30,7 +30,10 @@ derrière son propre circuit, pour qu'un partenaire en échec ne déclenche jama
 ## Ce qui est refusé, ce qui est compté
 
 - Tant que le circuit est ouvert, ou forcé ouvert par un forçage, une requête est refusée avant de partir avec
-  `CircuitOpen`, une `TransportExceptionInterface` : le code qui gère déjà un hôte injoignable la gère aussi.
+  `CircuitOpen`, une `TransportExceptionInterface` : le code qui gère déjà un hôte injoignable la gère aussi. Son
+  message, qu'un journal peut garder, nomme le circuit, la méthode et l'URL par sa seule origine, `/…` tenant lieu de
+  ses informations d'utilisateur, de son chemin, de sa requête et de son fragment : `The circuit "http.payments" is
+  open: POST https://pay.example.com/… was not sent.` Une URL relative au `base_uri` du client est `…`.
 - Une réponse `5xx` ou une erreur de transport est un échec.
 - Toute autre réponse, `4xx` compris, est un succès : un `4xx` est l'erreur de l'appelant, pas celle du tiers.
 

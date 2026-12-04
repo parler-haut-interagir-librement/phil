@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\SafeHttp\Exception;
 
+use Phil\Url\ShownAddress;
 use RuntimeException;
 use Throwable;
 
@@ -12,7 +13,7 @@ use Throwable;
  * address, a redirect from an HTTPS address to an HTTP one, or a host that is or resolves to a loopback, private,
  * link-local or reserved network.
  *
- * The message shows each address without its user information, query and fragment. A host refused for its network
+ * The message shows each address by its origin alone, `/…` standing for the rest. A host refused for its network
  * does not keep the transport error that said so, which holds the whole address.
  */
 final class RefusedAddress extends RuntimeException implements SafeHttpException

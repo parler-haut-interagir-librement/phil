@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b1cd8540bebb72a47a244d4545154442005a5430a9e2b26596f897d09c09f3f7 -->
+<!-- phil-dev source-sha256=d34bda8a514af632cb9bba50f9ab9eecf51f677cd1a4c19b4299af9a86ebc5ea -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -29,6 +29,15 @@ sur le même service, ou lance `InvalidUrl`, jamais une autre exception. Depuis 
 
 ```sh
 composer fuzz -- url-service-addresses
+```
+
+La cible de fuzzing `url-shown-addresses` donne à `ShownAddress::of()` et à `in()` un texte quelconque, à partir des
+germes de `tests/Fuzz/corpus/url-shown-addresses` : l'adresse montrée tient en 100 caractères au plus sur une seule
+ligne, sans requête ni fragment, et une adresse absolue est sa seule origine, suivie de `/` ou de `/…` ; le texte
+tient sur une seule ligne. Ni l'une ni l'autre ne lance d'exception.
+
+```sh
+composer fuzz -- url-shown-addresses
 ```
 
 ## Bancs d'essai

@@ -40,14 +40,14 @@ final class SafeHttpMetadataFetcherTest extends TestCase
     public function testPlainHttpIsRefused(): void
     {
         $this->expectException(MetadataUnavailable::class);
-        $this->expectExceptionMessageIsOrContains('Metadata is fetched over HTTPS; "http://idp.example.org/metadata" is not.');
+        $this->expectExceptionMessageIsOrContains('Metadata is fetched over HTTPS; "http://idp.example.org/…" is not.');
 
         $this->fetcher(static fn (): MockResponse => new MockResponse(''))->fetch(Url::fromString('http://idp.example.org/metadata'));
     }
 
     public function testAnErrorStatusIsRefused(): void
     {
-        $this->expectExceptionMessageIsOrContains('The metadata at "https://idp.example.org/metadata" answered 404, was too large, or was redirected away from HTTPS.');
+        $this->expectExceptionMessageIsOrContains('The metadata at "https://idp.example.org/…" answered 404, was too large, or was redirected away from HTTPS.');
 
         $this->fetcher(static fn (): MockResponse => new MockResponse('', ['http_code' => 404]))->fetch(Url::fromString('https://idp.example.org/metadata'));
     }
@@ -63,7 +63,7 @@ final class SafeHttpMetadataFetcherTest extends TestCase
     {
         $responses = [new MockResponse('', ['http_code' => 302, 'response_headers' => ['location' => 'http://idp.example.org/plain']]), new MockResponse('<x/>')];
 
-        $this->expectExceptionMessageIsOrContains('The metadata at "https://idp.example.org/metadata" cannot be fetched: The redirect from "https://idp.example.org/metadata" to "http://idp.example.org/plain" leaves https for http');
+        $this->expectExceptionMessageIsOrContains('The metadata at "https://idp.example.org/…" cannot be fetched: The redirect from "https://idp.example.org/…" to "http://idp.example.org/…" leaves https for http');
 
         $this->fetcher(static function () use (&$responses): MockResponse {
             return array_shift($responses) ?? new MockResponse('');
@@ -72,7 +72,7 @@ final class SafeHttpMetadataFetcherTest extends TestCase
 
     public function testAPrivateAddressIsRefused(): void
     {
-        $this->expectExceptionMessageIsOrContains('The metadata at "https://idp.example.org/metadata" cannot be fetched:');
+        $this->expectExceptionMessageIsOrContains('The metadata at "https://idp.example.org/…" cannot be fetched:');
 
         new SafeHttpMetadataFetcher(new SafeHttpClient(new MockHttpClient(new MockResponse('')), SafeHttpMetadataFetcher::defaultLimits(), ['idp.example.org' => '10.0.0.1']))->fetch(Url::fromString('https://idp.example.org/metadata'));
     }

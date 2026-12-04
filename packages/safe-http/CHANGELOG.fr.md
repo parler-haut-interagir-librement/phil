@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=522468951fd89492a6d459bfaead609f28f35418a1ae1e3a85e397aa47a0095b -->
+<!-- phil-dev source-sha256=04661608b1726bea3866f2dba68f34c169a68455c5059d39eebfa6ccbdea7ae7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,14 @@ La prochaine version est la 0.3.0-alpha.
 - La cible de fuzzing `safe-http-request-body` : un plafond, un `Content-Length` et un corps quelconques donnent le corps
   lui-même ou `RequestBodyTooLarge`, jamais une autre exception.
 - La lecture bornée du corps d'une requête, dans `doc/request-body.md`.
+
+### Sécurité
+
+- Les messages de `FetchFailed`, `RefusedAddress`, `RefusedRedirect` et `TooManyRedirects`, et les adresses d'une
+  erreur de transport qui y est ajoutée, montrent une adresse par sa seule origine, `/…` tenant lieu de ses
+  informations d'utilisateur, de son chemin, de sa requête et de son fragment, là où ils gardaient son chemin : un
+  flux privé de Google Agenda y porte une adresse courriel et un jeton. Exige `phil/url` 0.1.6-alpha, dont
+  `ShownAddress` les montre ainsi ; les versions antérieures ne sont plus acceptées.
 
 ## 0.2.5-alpha - 2026-12-01
 

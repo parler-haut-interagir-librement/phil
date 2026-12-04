@@ -292,7 +292,7 @@ final class SafeHttpClientSendTest extends TestCase
                 $this->client([new MockResponse('', ['http_code' => $status, 'response_headers' => ['Location' => '/again']])])->send($method, 'https://example.com/start', [], $body);
                 self::fail('The redirect was followed.');
             } catch (RefusedRedirect $refusedRedirect) {
-                self::assertSame(\sprintf('"https://example.com/start" answered %s with the redirect %d, which a request with a body or a method other than GET, HEAD or OPTIONS does not follow.', $method, $status), $refusedRedirect->getMessage());
+                self::assertSame(\sprintf('"https://example.com/…" answered %s with the redirect %d, which a request with a body or a method other than GET, HEAD or OPTIONS does not follow.', $method, $status), $refusedRedirect->getMessage());
             }
 
             self::assertCount(1, $this->sent);

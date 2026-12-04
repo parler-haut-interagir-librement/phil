@@ -16,6 +16,7 @@ use Phil\FormsBundle\Domain\Logic\BasicConditions;
 use Phil\FormsBundle\Domain\Subject\EmailDigester;
 use Phil\FormsBundle\Domain\ValueObject\Field;
 use Phil\FormsBundle\Domain\ValueObject\Notification;
+use Phil\FormsBundle\Domain\ValueObject\ShownUrl;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -214,7 +215,7 @@ final class Form
     private function checkWebhook(string $url): void
     {
         if (mb_strlen($url) > 2000 || 1 !== preg_match('{^https://([^\s/?#@]+@)?(?<host>\[[0-9A-Fa-f:.]+\]|[^\s/?#:@\[\]]+)(:\d{1,5})?([/?#]\S*)?$}iD', $url, $match)) {
-            throw InvalidForm::because(\sprintf('"%s" is not an https URL.', $url));
+            throw InvalidForm::because(\sprintf('"%s" is not an https URL.', ShownUrl::of($url)));
         }
 
         $host = strtolower(rtrim(trim($match['host'], '[]'), '.'));
@@ -222,7 +223,7 @@ final class Form
         $public = false === $address || false !== filter_var($host, \FILTER_VALIDATE_IP, \FILTER_FLAG_NO_PRIV_RANGE | \FILTER_FLAG_NO_RES_RANGE);
 
         if ('localhost' === $host || str_ends_with($host, '.localhost') || !$public || (false === $address && 1 === preg_match('/^[0-9.]+$/', $host))) {
-            throw InvalidForm::because(\sprintf('"%s" points at the server\'s own network: a webhook goes to a public host.', $url));
+            throw InvalidForm::because(\sprintf('"%s" points at the server\'s own network: a webhook goes to a public host.', ShownUrl::of($url)));
         }
     }
 

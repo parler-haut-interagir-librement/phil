@@ -12,6 +12,8 @@ The next version is 0.4.2-alpha.
 
 - `Issuer` refuses a contact address that is none without copying it into the message, which may reach a log:
   `The issuer's contact address is not an e-mail address.`
+- `SafeHttpFetcher` names a DID document it could not read by the origin of its address alone, `/…` standing for its
+  path, query and fragment. Requires `phil/url` 0.1.6-alpha; earlier versions are no longer accepted.
 
 ## 0.4.1-alpha - 2026-12-01
 

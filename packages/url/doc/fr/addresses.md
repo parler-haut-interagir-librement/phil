@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c7bbc47451472ee9bb88dd0981f46acfdd7205db3797c45270bc904d82570966 -->
+<!-- phil-dev source-sha256=a351371f73390cddccd949e5986d5899ef54c145ff4b680cc21a5361b3199af0 -->
 # Adresses
 
 `Url::fromString()` lit une adresse Web absolue comme un navigateur la lit : l'extension URI de PHP l'analyse selon le
@@ -12,16 +12,41 @@ WHATWG URL Standard, `Uri\WhatWg\Url`, puis `Url` applique ses propres règles c
 | 2048 caractères au plus, tel qu'écrit et une fois normalisé | Plus long : `<` écrit 1000 fois devient `%3C` 1000 fois |
 
 Chaque refus lance `InvalidUrl`, une `UrlException`. Son message, qui peut aboutir dans un journal, montre une adresse
-refusée sans ses informations d'utilisateur, sa requête ni son fragment, qui portent souvent un jeton ou une adresse
-courriel — `…@` et `?…` en tiennent lieu —, et coupée à 100 caractères. L'adresse d'un service que l'application exécute à côté d'elle,
-`http://whisper:8080`, est lue par `ServiceUrl` pour les hôtes que l'application déclare : voir
-[Adresses de service](service-addresses.md).
+refusée par sa seule origine, `/…` tenant lieu de ses informations d'utilisateur, de son chemin, de sa requête et de
+son fragment, qui portent souvent un jeton ou une adresse courriel, et coupée à 100 caractères, comme
+`ShownAddress::of()` la montre. L'adresse d'un service que l'application exécute à côté d'elle, `http://whisper:8080`,
+est lue par `ServiceUrl` pour les hôtes que l'application déclare : voir [Adresses de service](service-addresses.md).
 
 Une adresse se lit de la même façon quelle que soit la locale du processus : les motifs nomment leurs octets, de sorte
 qu'un `LC_CTYPE` réglé à `C.UTF-8` ou à une autre locale UTF-8, qui donne à PCRE ses classes de caractères, ne change
 rien. Les espaces blancs sont des espaces blancs ASCII — une tabulation, un saut de ligne, une tabulation verticale, un
 saut de page, un retour chariot ou une espace ; une espace insécable est encodée en pourcentage comme toute lettre hors
 d'ASCII.
+
+## Montrer une adresse dans un message
+
+Un message ou un journal montre une adresse par `ShownAddress` : sa seule origine — le schéma, l'hôte et le port —,
+`/…` tenant lieu de tout ce qui suivait. Un flux d'agenda privé, un lien signé ou un webhook garde son secret dans son
+chemin, sa requête ou son fragment ; le chemin d'un flux privé de Google Agenda porte une adresse courriel et un jeton.
+L'origine dit encore quel service a échoué. Le texte est montré, jamais lu : une adresse que `Url` refuse est montrée
+ainsi aussi.
+
+```php
+use Phil\Url\ShownAddress;
+
+ShownAddress::of('https://calendar.google.com/calendar/ical/ada%40example.com/private-0123/basic.ics');
+// https://calendar.google.com/…
+ShownAddress::of('https://example.com/');                // https://example.com/
+ShownAddress::of('https://ada:secret@example.com:8443'); // https://example.com:8443/…
+ShownAddress::of('mailto:ada@example.com');              // mailto:…
+ShownAddress::of('/account/reset/t0k3n');                // /…
+ShownAddress::in('Timeout for "https://example.com/feed?key=k3y"');
+// Timeout for "https://example.com/…"
+```
+
+Un chemin racine seul, `/`, reste. Un texte sans `//` garde ce qui précède son premier `/`, `\`, `?` ou `#`, sans
+informations d'utilisateur. Les caractères de contrôle sont retirés, et le résultat est coupé à 100 caractères. `in()`
+montre chaque adresse d'un texte, comme le message d'une erreur de transport, et met le texte sur une seule ligne.
 
 ## Localhost en développement et en test
 

@@ -84,10 +84,10 @@ final class UrlTest extends TestCase
         yield 'no scheme' => ['example.com', '"example.com" is not an http or https address.'];
         yield 'another scheme' => ['ftp://example.com/', '"ftp://example.com/" is not an http or https address.'];
         yield 'a scheme with a prefix' => ['xhttps://example.com/', '"xhttps://example.com/" is not an http or https address.'];
-        yield 'a query and no host' => ['https://?q=1', '"https://?…" is not an http or https address.'];
-        yield 'a scheme inside' => ['see https://example.com/', '"see https://example.com/" is not an http or https address.'];
-        yield 'a space' => ['https://example.com/a b', '"https://example.com/a b" is not an http or https address.'];
-        yield 'no host' => ['https:///path', '"https:///path" is not an http or https address.'];
+        yield 'a query and no host' => ['https://?q=1', '"https:///…" is not an http or https address.'];
+        yield 'a scheme inside' => ['see https://example.com/', '"see https:/…" is not an http or https address.'];
+        yield 'a space' => ['https://example.com/a b', '"https://example.com/…" is not an http or https address.'];
+        yield 'no host' => ['https:///path', '"https:///…" is not an http or https address.'];
         yield 'a user' => ['https://ada@example.com/', 'A web address carries no user name nor password.'];
         yield 'a password' => ['https://:secret@example.com/', 'A web address carries no user name nor password.'];
         yield 'a bare name' => ['https://localhost/', '"localhost" is not a host name.'];
@@ -120,7 +120,7 @@ final class UrlTest extends TestCase
         yield 'a user, the scheme in capitals' => ['HTTPS://ada@example.com/', 'A web address carries no user name nor password.'];
         yield 'an empty user' => ['https://@example.com/', 'A web address carries no user name nor password.'];
         yield 'a user before a backslash' => ['https://ada@example.com\\a', 'A web address carries no user name nor password.'];
-        yield 'a backslash for host' => ['https://\\example.com/', '"https://\\example.com/" is not an http or https address.'];
+        yield 'a backslash for host' => ['https://\\example.com/', '"https:///…" is not an http or https address.'];
         yield 'a short IPv4 address in hexadecimal' => ['http://0x7f.1/', '"127.0.0.1" is not a host name.'];
         yield 'an encoded slash in the host' => ['https://ex%2Fample.com/', '"https://ex%2Fample.com/" is not an http or https address.'];
         yield 'a null byte in the host' => ["https://ex\0ample.com/", 'is not an http or https address.'];
@@ -194,18 +194,18 @@ final class UrlTest extends TestCase
     }
 
     /**
-     * A message may reach a log: the user information, the query and the fragment of an address refused, which often
-     * hold a token or an e-mail address, stay out of it.
+     * A message may reach a log: an address refused is shown by its origin alone, since its user information, its path,
+     * its query and its fragment often hold a token or an e-mail address.
      */
     public function testAMessageShowsAnAddressWithoutItsSecrets(): void
     {
-        self::assertSame('"ftp://…@example.com/a?…" is not an http or https address.', InvalidUrl::notAUrl('ftp://ada:s3cr3t@example.com/a?token=s3cr3t#x')->getMessage());
-        self::assertSame('"//…@example.com/" is not an http or https address.', InvalidUrl::notAUrl('//ada@example.com/')->getMessage());
-        self::assertSame('"see https://ada@example.com/?…" is not an http or https address.', InvalidUrl::notAUrl('see https://ada@example.com/#ada@example.com')->getMessage());
-        self::assertSame('"https://example.com/ab" is not an http or https address.', InvalidUrl::notAUrl("https://example.com/a\r\nb\x7F")->getMessage());
-        self::assertSame('"/a/b@c" is not an http or https address.', InvalidUrl::notAUrl('/a/b@c')->getMessage());
-        self::assertSame('https://example.com/p?… is not a Facebook address.', InvalidUrl::notOfType('https://example.com/p?u=ada@example.com', 'Facebook')->getMessage());
-        self::assertSame('"//whisper/a?…" leaves the service at http://whisper:8080.', InvalidUrl::leavesService('//whisper/a?key=s3cr3t', 'http://whisper:8080')->getMessage());
+        self::assertSame('"ftp://example.com/…" is not an http or https address.', InvalidUrl::notAUrl('ftp://ada:s3cr3t@example.com/a?token=s3cr3t#x')->getMessage());
+        self::assertSame('"//example.com/…" is not an http or https address.', InvalidUrl::notAUrl('//ada@example.com/')->getMessage());
+        self::assertSame('"see https:/…" is not an http or https address.', InvalidUrl::notAUrl('see https://ada@example.com/#ada@example.com')->getMessage());
+        self::assertSame('"https://example.com/…" is not an http or https address.', InvalidUrl::notAUrl("https://example.com/a\r\nb\x7F")->getMessage());
+        self::assertSame('"/…" is not an http or https address.', InvalidUrl::notAUrl('/a/b@c')->getMessage());
+        self::assertSame('https://example.com/… is not a Facebook address.', InvalidUrl::notOfType('https://example.com/p?u=ada@example.com', 'Facebook')->getMessage());
+        self::assertSame('"//whisper/…" leaves the service at http://whisper:8080.', InvalidUrl::leavesService('//whisper/a?key=s3cr3t', 'http://whisper:8080')->getMessage());
         self::assertSame(\sprintf('"%s" leaves the service at http://w.', str_repeat('é', 100)), InvalidUrl::leavesService(str_repeat('é', 150), 'http://w')->getMessage());
         self::assertSame(\sprintf('%s is not a X address.', str_repeat('é', 100)), InvalidUrl::notOfType(str_repeat('é', 150), 'X')->getMessage());
     }

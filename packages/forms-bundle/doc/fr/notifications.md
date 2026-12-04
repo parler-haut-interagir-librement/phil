@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a2f8b258fbfa14b71f2ac040d332f91304df8683bd5f7fc598a79bcb2e7c7a3c -->
+<!-- phil-dev source-sha256=ca34aaf6f8cae6902a29aa5176770f1672ca6ea9888f0a921d440a8b6e440f18 -->
 # Notifications
 
 `Submissions::submit()` conserve d'abord l'entrée, puis avertit chaque `EntryNotifier` à tour de rôle. Un notificateur
@@ -82,7 +82,11 @@ message Standard Webhooks, signé avec `phil/standard-webhooks`, sans suivre de 
 Les valeurs des champs sensibles sont omises ; leurs noms sont alors listés sous `data.withheld`.
 
 Le `webhook-id` est `msg_` suivi de l'id de l'entrée, pour que la déduplication d'un destinataire absorbe une deuxième
-livraison. Une réponse autre que `2xx` échoue. Un formulaire sans webhook ne publie rien.
+livraison. Une réponse autre que `2xx` échoue. Un formulaire sans webhook ne publie rien. Un message sur un webhook,
+refusé ou en échec, montre son URL par sa seule origine, `/…` tenant lieu de ses informations d'utilisateur, de son
+chemin, de sa requête et de son fragment, où un destinataire garde son secret : `The webhook notification failed:
+https://hooks.example.com/… answered 500.` Une erreur de transport est transmise avec ses URL montrées ainsi, jamais
+comme exception précédente, puisque le client HTTP y écrit l'URL entière.
 
 Les entrées portent des renseignements personnels : un webhook est donc une URL `https` sur un hôte public.
 `Form::notify()` refuse `http`, `localhost` et les adresses des réseaux privés, de bouclage, de lien local ou réservés.

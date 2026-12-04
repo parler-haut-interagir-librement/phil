@@ -81,11 +81,12 @@ Open an issue before a large change, so that its design can be agreed first. The
    its README. The French mirrors (`README.fr.md`, `doc/fr/`) follow principle 4; when a contributor does not write
    French, a maintainer completes them before the release.
 6. **Keep it secure by default.** Three rules hold in every package:
-   - a value object of personal data — an address, an e-mail address, a phone number, a handle, an IP address, a
-     name — never copies the input into the message of an exception, which may reach a log: the message names the
-     reason, and the field or the position, and the input, when a caller needs it, stays in a property. A message
-     names a person or a record by its identifier alone, and shows a web address without its user information, query
-     and fragment, which often hold a token;
+   - a value object of personal data — an address, an e-mail address, a phone number, a handle, an IP address, a name
+     — never copies the input into the message of an exception, which may reach a log: the message names the reason,
+     and the field or the position, and the input, when a caller needs it, stays in a property. A message names a
+     person or a record by its identifier alone, and shows a web address it follows by its origin alone, `/…` standing
+     for its user information, path, query and fragment, which often hold a token or an e-mail address —
+     `Phil\Url\ShownAddress` shows it so;
    - a bundle that calls a third-party service accepts the identifier of its HTTP client as an option, and sets
      default timeouts on every call (`timeout` and `max_duration`), which its configuration can change;
    - a key that signs or hashes is derived for its usage from the secret of the application, by

@@ -37,6 +37,8 @@ The next version is 0.2.0-alpha: the receiver of security events needs a lock fa
 - `RiscController` reads the token with `RequestBody::read()` of phil/safe-http: a `Content-Length` past
   `SecurityEventTokenReader::MAX_LENGTH` is read as text, so that a length too long for an integer is refused before a
   byte is read as well, and the body is read to one byte past the limit and no further.
+- The `JsonException` of an answer of Google that is not a JSON object names its address by its origin alone, `/…`
+  standing for its path, query and fragment. Requires `phil/url` 0.1.6-alpha; earlier versions are no longer accepted.
 
 ## 0.1.0-alpha - 2026-12-01
 

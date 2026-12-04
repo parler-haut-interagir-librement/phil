@@ -22,6 +22,13 @@ The next version is 0.3.0-alpha.
   `RequestBodyTooLarge`, never another exception.
 - Reading the body of a request within bounds, in `doc/request-body.md`.
 
+### Security
+
+- The messages of `FetchFailed`, `RefusedAddress`, `RefusedRedirect` and `TooManyRedirects`, and the addresses of a
+  transport error added to them, show an address by its origin alone, `/…` standing for its user information, path,
+  query and fragment, where they kept its path: a private Google Calendar feed holds an e-mail address and a token
+  there. Requires `phil/url` 0.1.6-alpha, whose `ShownAddress` shows them so; earlier versions are no longer accepted.
+
 ## 0.2.5-alpha - 2026-12-01
 
 ### Security

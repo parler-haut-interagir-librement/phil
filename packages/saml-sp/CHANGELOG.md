@@ -4,6 +4,16 @@ All notable changes to `phil/saml-sp` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Security
+
+- The messages of `SafeHttpMetadataFetcher`, and of the metadata reader for a service address it refuses, show the
+  address by its origin alone, `/…` standing for its path, query and fragment. Requires `phil/url` 0.1.6-alpha;
+  earlier versions are no longer accepted.
+
 ## 0.1.1-alpha - 2026-12-01
 
 ### Security

@@ -77,7 +77,10 @@ signed with `phil/standard-webhooks`, following no redirect:
 The values of sensitive fields are left out; their names are then listed under `data.withheld`.
 
 The `webhook-id` is `msg_` and the entry's id, so that a receiver's deduplication absorbs a second delivery. An
-answer other than `2xx` fails. A form without a webhook posts nothing.
+answer other than `2xx` fails. A form without a webhook posts nothing. A message about a webhook, refused or failed,
+shows its URL by its origin alone, `/…` standing for its user information, path, query and fragment, where a receiver
+keeps its secret: `The webhook notification failed: https://hooks.example.com/… answered 500.` A transport error is
+passed on with its URLs shown so, never as the previous exception, since the HTTP client writes the whole URL in it.
 
 Entries carry personal data, so a webhook is an `https` URL on a public host: `Form::notify()` refuses `http`,
 `localhost` and addresses of private, loopback, link-local or reserved networks, and with `symfony/http-client` the

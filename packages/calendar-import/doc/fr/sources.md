@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f525ad8af0e6ceb825ce7c81a8e46a4b7670d81eea4920f311ca05858525f9e9 -->
+<!-- phil-dev source-sha256=72fc99e016b47b9b0714b12d32905965e171a9a3a4c2c005927ae42793c3c7f4 -->
 # Sources
 
 Une source est l'endroit d'où viennent les événements. La bibliothèque la lit par un port, `EventSource`, et fournit
@@ -43,10 +43,10 @@ donne aucun calendrier cette fois-ci lance `SourceUnavailable`, dont le `kind` d
 | `TooLarge` | plus d'octets que permis |
 | `Invalid` | une réponse que le lecteur refuse en entier |
 
-Le message d'une `SourceUnavailable` de `IcsUrlSource`, que l'état garde comme message de l'échec, nomme le flux par son
-adresse sans sa requête ni son fragment — `"https://calendar.example/feed.ics?…" answered with the status 404.` —,
-puisqu'un flux privé garde souvent son secret à cet endroit ; les adresses d'une erreur de transport sont montrées de
-la même façon.
+Le message d'une `SourceUnavailable` de `IcsUrlSource`, que l'état garde comme message de l'échec, nomme le flux par
+la seule origine de son adresse, `/…` tenant lieu du reste — `"https://calendar.example/…" answered with the status
+404.` —, puisqu'un flux privé garde son secret à cet endroit : un flux privé de Google Agenda porte une adresse
+courriel et un jeton dans son chemin. Les adresses d'une erreur de transport sont montrées de la même façon.
 
 ## Le flux iCalendar
 

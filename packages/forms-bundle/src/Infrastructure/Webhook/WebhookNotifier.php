@@ -8,6 +8,7 @@ use Override;
 use Phil\FormsBundle\Application\EntryNotifier;
 use Phil\FormsBundle\Application\NotificationFailed;
 use Phil\FormsBundle\Domain\Model\Entry;
+use Phil\FormsBundle\Domain\ValueObject\ShownUrl;
 use Phil\StandardWebhooks\HmacSecret;
 use Phil\StandardWebhooks\Signer;
 use Phil\StandardWebhooks\WebhookId;
@@ -87,11 +88,13 @@ final readonly class WebhookNotifier implements EntryNotifier
                 'timeout' => $this->timeout,
             ])->getStatusCode();
         } catch (TransportExceptionInterface $transportException) {
-            throw NotificationFailed::because('webhook', $transportException);
+            // The HTTP client writes the whole URL into its error, which a log would keep: only its message goes on,
+            // with each URL shown by its origin.
+            throw NotificationFailed::because('webhook', new RuntimeException(ShownUrl::in($transportException->getMessage())));
         }
 
         if ($status < 200 || $status > 299) {
-            throw NotificationFailed::because('webhook', new RuntimeException(\sprintf('%s answered %d.', $url, $status)));
+            throw NotificationFailed::because('webhook', new RuntimeException(\sprintf('%s answered %d.', ShownUrl::of($url), $status)));
         }
     }
 }

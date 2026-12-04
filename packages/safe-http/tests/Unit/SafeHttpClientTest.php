@@ -139,7 +139,7 @@ final class SafeHttpClientTest extends TestCase
             $this->client([new MockResponse('ok', ['response_headers' => self::headerLines(101)])], $limits)->get('https://example.com/many');
             self::fail('Too many headers are refused.');
         } catch (FetchFailed $fetchFailed) {
-            self::assertSame('"https://example.com/many" sent headers past 65536 bytes or 100 headers.', $fetchFailed->getMessage());
+            self::assertSame('"https://example.com/…" sent headers past 65536 bytes or 100 headers.', $fetchFailed->getMessage());
         }
     }
 
@@ -155,7 +155,7 @@ final class SafeHttpClientTest extends TestCase
             $this->client([new MockResponse('ok', ['response_headers' => [$exact[0], $exact[1].'a']])], $limits)->head('https://example.com/big');
             self::fail('Headers past their bytes are refused.');
         } catch (FetchFailed $fetchFailed) {
-            self::assertSame('"https://example.com/big" sent headers past 1024 bytes or 100 headers.', $fetchFailed->getMessage());
+            self::assertSame('"https://example.com/…" sent headers past 1024 bytes or 100 headers.', $fetchFailed->getMessage());
         }
     }
 
@@ -447,7 +447,7 @@ final class SafeHttpClientTest extends TestCase
                     $client->get('https://example.com/');
                     self::fail(\sprintf('The %d downgrade to %s is refused.', $status, $location));
                 } catch (RefusedAddress $refusedAddress) {
-                    self::assertSame(\sprintf('The redirect from "https://example.com/" to "%s" leaves https for http: its headers, body and answer would travel in clear text.', $location), $refusedAddress->getMessage());
+                    self::assertSame(\sprintf('The redirect from "https://example.com/" to "%s" leaves https for http: its headers, body and answer would travel in clear text.', str_replace('/plain', '/…', $location)), $refusedAddress->getMessage());
                     self::assertSame(['https://example.com/'], $urls->getArrayCopy(), 'The http address is never requested.');
                 }
             }
@@ -492,7 +492,7 @@ final class SafeHttpClientTest extends TestCase
             $this->client($loop, new Limits(maxRedirects: 2))->get('https://example.com/start');
             self::fail('A third redirect is refused.');
         } catch (TooManyRedirects $tooManyRedirects) {
-            self::assertSame('"https://example.com/start" redirects more than 2 times.', $tooManyRedirects->getMessage());
+            self::assertSame('"https://example.com/…" redirects more than 2 times.', $tooManyRedirects->getMessage());
         }
 
         $this->expectException(TooManyRedirects::class);
@@ -552,7 +552,7 @@ final class SafeHttpClientTest extends TestCase
             $this->client([new MockResponse('secret')])->get($url);
             self::fail('The host is refused.');
         } catch (RefusedAddress $refusedAddress) {
-            self::assertSame(\sprintf('"%s" is or resolves to a private, loopback, link-local or reserved network.', $url), $refusedAddress->getMessage());
+            self::assertSame(\sprintf('"%s" is or resolves to a private, loopback, link-local or reserved network.', str_replace('/latest/meta-data/', '/…', $url)), $refusedAddress->getMessage());
             self::assertNull($refusedAddress->getPrevious());
         }
     }
@@ -563,7 +563,7 @@ final class SafeHttpClientTest extends TestCase
             $this->client([new MockResponse('', ['http_code' => 302, 'response_headers' => ['Location' => 'https://internal.example/admin']]), new MockResponse('secret')])->get('https://example.com/');
             self::fail('The redirect is refused.');
         } catch (RefusedAddress $refusedAddress) {
-            self::assertSame('"https://internal.example/admin" is or resolves to a private, loopback, link-local or reserved network.', $refusedAddress->getMessage());
+            self::assertSame('"https://internal.example/…" is or resolves to a private, loopback, link-local or reserved network.', $refusedAddress->getMessage());
         }
     }
 
@@ -594,7 +594,7 @@ final class SafeHttpClientTest extends TestCase
             $this->client([new MockResponse('', ['error' => 'Connection refused'])])->get('https://example.com/x');
             self::fail('The read fails.');
         } catch (FetchFailed $fetchFailed) {
-            self::assertSame('"https://example.com/x" could not be read: Connection refused', $fetchFailed->getMessage());
+            self::assertSame('"https://example.com/…" could not be read: Connection refused', $fetchFailed->getMessage());
             self::assertNull($fetchFailed->getPrevious());
         }
     }
@@ -623,7 +623,7 @@ final class SafeHttpClientTest extends TestCase
             $client->get('https://example.com/slow');
             self::fail('The read runs out of time.');
         } catch (FetchFailed $fetchFailed) {
-            self::assertSame('"https://example.com/next" took longer than the whole duration allowed.', $fetchFailed->getMessage());
+            self::assertSame('"https://example.com/…" took longer than the whole duration allowed.', $fetchFailed->getMessage());
         }
     }
 

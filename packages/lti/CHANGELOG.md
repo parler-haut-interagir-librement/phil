@@ -4,6 +4,17 @@ All notable changes to `phil/lti` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.3-alpha.
+
+### Security
+
+- The messages of `ServiceFailed` from `SafeHttpServiceClient`, `SafeHttpKeySetSource` and `ServiceCall` show the
+  address of a service or a key set of the platform by its origin alone, `/…` standing for its path, query and
+  fragment, where a platform may keep a tenant, a context or a token. Requires `phil/url` 0.1.6-alpha; earlier
+  versions are no longer accepted.
+
 ## 0.2.2-alpha - 2026-12-01
 
 ### Security

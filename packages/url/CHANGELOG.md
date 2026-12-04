@@ -10,11 +10,20 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.6-alpha.
 
+### Added
+
+- `ShownAddress`: an address as a message or a log shows it, by its origin alone — the scheme, the host and the port
+  —, `/…` standing for its user information, path, query and fragment, where a private calendar feed, a signed link or
+  a webhook keeps its secret; a root path alone stays, control characters are left out, and the result is cut to 100
+  characters. `of()` shows one address, even one `Url` refuses; `in()` shows each address in a text, such as the
+  message of a transport error, on one line. The fuzz target `url-shown-addresses` holds them to it.
+
 ### Security
 
-- `InvalidUrl` shows an address refused without its user information, query and fragment, which often hold a token
-  or an e-mail address: `…@` and `?…` stand for them, control characters are left out, and the address is cut to
-  100 characters, in `notOfType()` and `leavesService()` too, which showed it whole or with them.
+- `InvalidUrl` shows an address refused by its origin alone, as `ShownAddress` does: `/…` stands for its user
+  information, path, query and fragment, which often hold a token or an e-mail address — the path of a private Google
+  Calendar feed holds both —, control characters are left out, and the address is cut to 100 characters, in
+  `notOfType()` and `leavesService()` too, which showed it whole.
 
 ## 0.1.5-alpha - 2026-11-27
 

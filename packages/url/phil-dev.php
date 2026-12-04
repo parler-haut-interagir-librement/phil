@@ -18,6 +18,8 @@ return [
         // nobody wrote, from the seeds of tests/Fuzz/corpus/<target>.
         'targets' => [
             'url-service-addresses' => 'tests/Fuzz/url-service-addresses.php',
+            // The address a message shows, by its origin alone, on any text.
+            'url-shown-addresses' => 'tests/Fuzz/url-shown-addresses.php',
         ],
     ],
     'infection' => [

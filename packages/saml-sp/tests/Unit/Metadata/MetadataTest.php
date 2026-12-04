@@ -108,9 +108,9 @@ final class MetadataTest extends TestCase
         yield 'no certificate' => [str_replace('use="signing"', 'use="encryption"', self::okta()), 'An identity provider has an entity ID, a sign-on service on HTTP-Redirect or HTTP-POST and a signing certificate.'];
         yield 'bad certificate' => [preg_replace('{<ds:X509Certificate>[^<]+}', '<ds:X509Certificate>AAAA', self::okta()) ?? '', 'The certificate is not an X.509 certificate in PEM.'];
         yield 'no sign-on service' => [str_replace('HTTP-POST', 'SOAP', self::okta()), 'An identity provider has an entity ID'];
-        yield 'plain HTTP service' => [str_replace('https://example.okta.com', 'http://example.okta.com', self::okta()), 'The service address "http://example.okta.com/app/sso" is not HTTPS.'];
-        yield 'bad address' => [str_replace('https://example.okta.com/app/sso', 'javascript:alert(1)', self::okta()), 'The service address "javascript:alert(1)" is refused.'];
-        yield 'localhost' => [str_replace('https://example.okta.com/app/sso', 'https://localhost/sso', self::okta()), 'The service address "https://localhost/sso" is refused.'];
+        yield 'plain HTTP service' => [str_replace('https://example.okta.com', 'http://example.okta.com', self::okta()), 'The service address "http://example.okta.com/…" is not HTTPS.'];
+        yield 'bad address' => [str_replace('https://example.okta.com/app/sso', 'javascript:alert(1)', self::okta()), 'The service address "javascript:…" is refused.'];
+        yield 'localhost' => [str_replace('https://example.okta.com/app/sso', 'https://localhost/sso', self::okta()), 'The service address "https://localhost/…" is refused.'];
         yield 'another entity' => [self::okta(), 'The metadata describes another entity than "https://other.example.org".'];
         yield 'bad validity' => [str_replace('entityID=', 'validUntil="tomorrow" entityID=', self::okta()), 'The validUntil of the metadata is not an instant in UTC.'];
         yield 'no entity ID' => [str_replace('entityID="'.Stage::OKTA.'"', '', self::okta()), 'An identity provider has an entity ID'];

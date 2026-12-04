@@ -30,6 +30,15 @@ the same service, or throws `InvalidUrl`, never another exception. From the mono
 composer fuzz -- url-service-addresses
 ```
 
+The fuzz target `url-shown-addresses` feeds `ShownAddress::of()` and `in()` with any text, from the seeds of
+`tests/Fuzz/corpus/url-shown-addresses`: the address shown is at most 100 characters on one line, holds neither a
+query nor a fragment, and an absolute address is its origin alone, `/` or `/…` after it; the text is on one line.
+Neither throws.
+
+```sh
+composer fuzz -- url-shown-addresses
+```
+
 ## Benchmarks
 
 The phpbench benchmarks in `tests/Benchmark/` measure `Url::fromString()` and `display()` on short, typical, international and long addresses, and on a refused one. From the monorepo root:
