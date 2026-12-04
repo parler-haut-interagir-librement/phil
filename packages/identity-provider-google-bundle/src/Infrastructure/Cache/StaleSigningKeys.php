@@ -91,12 +91,13 @@ final readonly class StaleSigningKeys implements CacheInterface
         $copy = $this->pool->getItem($this->copyKey($key));
         $kept = $copy->get();
 
-        if (!$copy->isHit() || !\is_array($kept) || !\is_int($kept['fresh_until'] ?? null)) {
+        // A copy missing from the pool reads as null.
+        if (!\is_array($kept) || !\is_int($kept['fresh_until'] ?? null)) {
             throw $failure;
         }
 
         $staleSince = new DateTimeImmutable('@'.$kept['fresh_until']);
-        $servedUntil = $staleSince->modify('+'.self::GRACE.' seconds');
+        $servedUntil = new DateTimeImmutable('@'.($kept['fresh_until'] + self::GRACE));
         $left = $servedUntil->getTimestamp() - $now->getTimestamp();
 
         if ($left < 1) {

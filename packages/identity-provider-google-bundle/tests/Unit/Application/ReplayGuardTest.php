@@ -6,6 +6,7 @@ namespace Phil\IdentityProviderGoogleBundle\Tests\Unit\Application;
 
 use Phil\IdentityProviderGoogleBundle\Application\Exception\StateNotKept;
 use Phil\IdentityProviderGoogleBundle\Application\ReplayGuard;
+use Phil\IdentityProviderGoogleBundle\Tests\Fixture\KeptLocks;
 use Phil\IdentityProviderGoogleBundle\Tests\Fixture\RefusingPool;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -175,6 +176,6 @@ final class ReplayGuardTest extends TestCase
 
     private function guard(ArrayAdapter $cache, int $lifetime = 604_800, int $reservation = 300): ReplayGuard
     {
-        return new ReplayGuard($cache, new LockFactory($this->locks), $lifetime, $reservation);
+        return new ReplayGuard($cache, new KeptLocks($this->locks), $lifetime, $reservation);
     }
 }
