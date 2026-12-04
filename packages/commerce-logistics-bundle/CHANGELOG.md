@@ -4,6 +4,35 @@ All notable changes to `phil/commerce-logistics-bundle` will be documented in th
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.0-alpha.
+
+A change of schema in alpha, a minor bump: the tables of reservations and purchase orders each gain a `version`
+column, 1 for the rows already there. The migration on MySQL, which `doctrine:migrations:diff` writes:
+
+```sql
+ALTER TABLE phil_commerce_logistics_reservation ADD version INT DEFAULT 1 NOT NULL;
+ALTER TABLE phil_commerce_logistics_purchase_order ADD version INT DEFAULT 1 NOT NULL;
+```
+
+### Changed
+
+- `Reservation` and `PurchaseOrder` carry a Doctrine version column, as `StockLevel` does: a flush that changes one over
+  a copy another request changed since it was read throws Doctrine's `OptimisticLockException`, and the caller retries
+  that unit of work in a new entity manager.
+
+### Security
+
+- Two returns of one order taken back at once, each to its own location, no longer both count the same units: the
+  levels differ, so their versions let both through, and the units came back twice, stock that was never there. The
+  reservation's version refuses the second.
+- Two receipts of one purchase order at once, each of its own SKU, no longer write over one another: the second wrote
+  the units received over the first's, which were then expected and received again. The order's version refuses the
+  second.
+- `Stock::shipPart()` refuses a quantity below one with `StockRefused::quantity()`, before any lookup, as
+  `returnFromCustomer()` does; it answered a part of zero or less as if that many units had left.
+
 ## 0.3.2-alpha - 2026-12-01
 
 ### Changed

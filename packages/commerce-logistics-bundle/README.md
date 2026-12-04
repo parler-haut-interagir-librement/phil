@@ -27,8 +27,8 @@ It is a Symfony bundle and a module of `phil/commerce-bundle`: it refuses to loa
 services with DoctrineBundle, which stores all of it. It plugs into the core through its ports: `ShippingProcessor`
 is an order processor after the promotions and before the taxes, and adds the delivery charge to the order;
 `DeferredStock` holds and frees the stock of the core's sales paid later; the delivery note and the picking slip are
-numbered by the core's register of document types. Each stock level carries a version column, which refuses two
-movements made over the same copy.
+numbered by the core's register of document types. Each stock level, reservation and purchase order carries a version
+column, which refuses two changes made over the same copy.
 
 ## Status
 

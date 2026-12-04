@@ -23,6 +23,10 @@ $purchasing->close('PO-2026-014');                                      // the r
 - A SKU the order does not list, a quantity beyond what is still expected, or an order no longer open is refused with
   `PurchaseRefused`; a number used twice too.
 - `PurchaseOrder::expectOn()` moves the day the rest is expected.
+- **Two receipts of one order at once are never both written.** Each of its own SKU, they move two levels, and the
+  second would write the units received over the first's, which would then be expected and received again. The
+  order's version column refuses the second flush with Doctrine's `OptimisticLockException`; the caller retries that
+  unit of work in a new entity manager.
 
 ### Unit cost and owner
 
@@ -78,5 +82,5 @@ $serials->restock('CONSOLE', 'SN-0002', 'store');
 
 | Table | Holds |
 |---|---|
-| `phil_commerce_logistics_purchase_order` | `number` (primary key), `supplier`, `location`, `ordered` and `received` (JSON, units by SKU), `line_terms` (JSON, the unit cost in minor units, its currency and the owner of the SKUs whose line gives them; null when none does), `state` (indexed), `ordered_at`, `expected_on` |
+| `phil_commerce_logistics_purchase_order` | `number` (primary key), `supplier`, `location`, `ordered` and `received` (JSON, units by SKU), `line_terms` (JSON, the unit cost in minor units, its currency and the owner of the SKUs whose line gives them; null when none does), `state` (indexed), `ordered_at`, `expected_on`, `version` (1 by default) |
 | `phil_commerce_logistics_serial_number` | `sku` and `serial` (primary key), `location`, `state`, `order_number`, `received_at`, `shipped_at`; indexed by SKU, location and state, and by order |

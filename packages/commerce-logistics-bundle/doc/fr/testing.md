@@ -21,7 +21,7 @@
 | `ShippingDocuments`, `LogisticsDocumentTypes` | Les deux séries et leurs préfixes, les listes de prélèvement par emplacement avec les lignes non suivies en dernier, les bordereaux de livraison avec le message-cadeau et les prix cachés, un document numéroté une seule fois |
 | `ShippingWaves`, `ShippingWave` | Les commandes planifiées, déplacées et retirées, les vagues reportées et énumérées par jour, une vague libérée laissée telle quelle |
 | `DeliveryOptions`, `ShippingProcessor` | Les modes offerts par priorité, les frais par un vrai `OrderModifier`, la gratuité après les promotions, les modes qui ne desservent plus |
-| `Shipments`, `Shipment`, les réservations partielles | Plusieurs colis, ce qui reste, l'état d'exécution, les lignes non suivies, les refus, la libération après une partie |
+| `Shipments`, `Shipment`, les réservations partielles | Plusieurs colis, ce qui reste, l'état d'exécution, les lignes non suivies, les refus, une partie sous un refusée avant toute recherche, la libération après une partie |
 | `PaidShipmentAuthorization`, `AnyShipmentAuthorization`, `DenyShipmentForcing`, `ShipmentForced` | Une commande impayée, avec un acompte seulement, un paiement non capturé, payée en une ou deux parties, payée en trop, remboursée sous son total ou jusqu'à lui, de rien ; la première autorisation qui dit oui qui met fin à la recherche ; personne qui force par défaut ; une expédition forcée gardée avec qui et pourquoi, ses unités sorties de la tablette, annoncée en UTC ; son auteur et sa raison vérifiés, une commande passée et ce qui reste toujours exigés |
 | `Parcel`, `ShippingAddress`, `LabelRequest`, `ShippingCost`, `ShippingMargin` | Chaque borne, les adresses incomplètes refusées pour une étiquette, les champs d'une ligne, une marge qui est une perte |
 | `ShippingLabels` | Chaque transporteur interrogé, ceux qui ne répondent pas laissés de côté, le moins cher d'abord, l'échec d'un transporteur montré, un coût noté une seule fois, la marge dans la devise de la commande |
@@ -48,9 +48,13 @@ MySQL 8.4 et PostgreSQL 17 dans la suite d'intégration, `tests/Integration` —
 filtres et l'ordre de chaque requête, les égalités départagées par sa clé suivante, des bons de commande avec des *SKU* numériques et les
 conditions de leurs lignes, des numéros de série, des conventions trouvées par leurs jours, des documents avec et sans
 expédition, des expéditions et des vagues relues ; deux ajustements d'un même niveau faits en même temps dans deux
-gestionnaires d'entités, le second refusé par la version du niveau puis repris, les deux comptés ; une base de
-0.1.0-alpha comparée au mappage, qui ajoute `returned`, `line_terms`, `reason` et les deux tables du calcul des coûts et
-ne change rien d'autre, ses lignes relues après le changement ; des couches et des entrées de coût lues dans une même
+gestionnaires d'entités, le second refusé par la version du niveau puis repris, les deux comptés ; deux retours d'une
+même commande faits en même temps à deux emplacements, le second refusé par la version de la réservation puis, repris,
+refusé au-delà de ce qui reste à revenir ; deux réceptions d'un même bon faites en même temps pour deux *SKU*, la
+seconde refusée par la version du bon puis reprise, les deux reçues ; une base de
+0.1.0-alpha comparée au mappage, qui ajoute `returned`, `line_terms`, `reason`, les deux colonnes `version` et les deux
+tables du calcul des coûts et ne change rien d'autre, ses lignes relues après le changement et leur version comptée
+depuis 1 ; des couches et des entrées de coût lues dans une même
 unité de travail avant d'être vidées et d'une unité de travail à l'autre, le stock évalué à un moment, le coût des
 ventes d'une période et le journal des coûts paginé. SQLite roule sur un fichier du répertoire temporaire, ou sur celui
 que nomme `PHIL_TEST_SQLITE_PATH`, et n'a besoin d'aucun serveur ; MySQL et PostgreSQL roulent quand `PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL` nomment

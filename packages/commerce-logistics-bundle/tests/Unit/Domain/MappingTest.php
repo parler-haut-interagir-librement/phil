@@ -99,6 +99,7 @@ final class MappingTest extends TestCase
             'state' => ['state', 'string', 16, false, null],
             'shipped' => ['shipped', 'integer', null, false, null],
             'returned' => ['returned', 'integer', null, false, null],
+            'version' => ['version', 'integer', null, false, null],
             'id' => ['id', 'string', 36, false, true],
             'orderNumber' => ['order_number', 'string', 64, false, null],
             'sku' => ['sku', 'string', 64, false, null],
@@ -107,6 +108,8 @@ final class MappingTest extends TestCase
         ]], $this->table(Reservation::class));
         self::assertSame([['columns' => ['order_number']]], $this->indexes(Reservation::class));
         self::assertSame(['default' => 0], $this->metadata(Reservation::class)->fieldMappings['returned']->options);
+        self::assertSame('version', $this->metadata(Reservation::class)->versionField);
+        self::assertSame(['default' => 1], $this->metadata(Reservation::class)->fieldMappings['version']->options);
         self::assertSame(ReservationState::class, $this->metadata(Reservation::class)->fieldMappings['state']->enumType);
 
         self::assertSame(['phil_commerce_logistics_delivery_method', ['code'], [
@@ -229,6 +232,7 @@ final class MappingTest extends TestCase
             'state' => ['state', 'string', 16, false, null],
             'received' => ['received', 'json', null, false, null],
             'lineTerms' => ['line_terms', 'json', null, true, null],
+            'version' => ['version', 'integer', null, false, null],
             'number' => ['number', 'string', 64, false, null],
             'supplier' => ['supplier', 'string', 255, false, null],
             'location' => ['location', 'string', 64, false, null],
@@ -237,6 +241,8 @@ final class MappingTest extends TestCase
             'expectedOn' => ['expected_on', 'date_immutable', null, true, null],
         ]], $this->table(PurchaseOrder::class));
         self::assertSame([['columns' => ['state']]], $this->indexes(PurchaseOrder::class));
+        self::assertSame('version', $this->metadata(PurchaseOrder::class)->versionField);
+        self::assertSame(['default' => 1], $this->metadata(PurchaseOrder::class)->fieldMappings['version']->options);
         self::assertSame(PurchaseState::class, $this->metadata(PurchaseOrder::class)->fieldMappings['state']->enumType);
 
         $convention = Convention::of(str_repeat('c', 64), str_repeat('n', 255), new DateTimeImmutable('2026-12-20'), new DateTimeImmutable('2026-12-21'));

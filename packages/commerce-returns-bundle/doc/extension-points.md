@@ -73,7 +73,9 @@ renderer to draw its own slip.
 ## Repositories
 
 `ReturnRepository` is a public alias of `DoctrineReturnRepository`; an application points it at a service of its own
-under the same contract.
+under the same contract. Its `lockOrder()` is taken before the returns of an order are read: of two requests of one
+order made at once, the second's write must be refused — a lock, or a version compared and swapped, in the same
+transaction as the return it adds.
 
 ## Configuration
 

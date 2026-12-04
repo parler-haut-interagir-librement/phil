@@ -8,6 +8,7 @@ Chaque type public du module.
 | `PhilCommerceReturnsBundle` | `final class`, `AbstractBundle` | Alias `phil_commerce_returns` ; refuse de se charger sans `PhilCommerceBundle` |
 | `Domain\Model\ReturnRequest` | `final class`, entité Doctrine | Un retour, ses lignes, ses étapes, les promotions spéciales qu'il brise, la livraison qu'il rend, son étiquette et son numéro de bordereau, sa valeur |
 | `Domain\Model\ReturnCreditNote` | `final class`, entité Doctrine | La note de crédit d'un retour |
+| `Domain\Model\ReturnOrderLock` | `final class`, entité Doctrine | Le verrou des retours d'une commande, sous une version |
 | `Domain\ValueObject\ReturnLine` | `final readonly class` | Une ligne d'un retour |
 | `Domain\ValueObject\ReturnPolicy` | `final readonly class` | Le délai et d'où il compte, les frais de remise en stock, le remboursement de la livraison, l'expiration |
 | `Domain\ValueObject\ReturnLabel` | `final readonly class` | L'étiquette d'un transporteur : transporteur, numéro de suivi, fichier |
@@ -15,7 +16,7 @@ Chaque type public du module.
 | `Domain\Event\ReturnStateChanged`, `ReturnSettled`, `ReturnCreditNoteIssued` | `final readonly class`, `DomainEvent` | Une étape, un règlement, une note de crédit |
 | `Domain\Rma\ReturnState`, `ReturnReason`, `ItemCondition`, `Resolution`, `DeliveryRefund` | énumérations | Les états, les raisons, les conditions, les règlements, quand la livraison est rendue |
 | `Domain\Exception\ReturnRefused` | `final class`, `DomainError` | Un retour refusé, ou une étape qu'il ne peut pas franchir |
-| `Domain\Repository\ReturnRepository` | interface | Les retours, les retours autorisés qui attendent depuis un moment, les notes de crédit |
+| `Domain\Repository\ReturnRepository` | interface | Les retours, les retours autorisés qui attendent depuis un moment, les notes de crédit, le verrou des retours d'une commande |
 | `Application\Returns` | `final readonly class` | La demande, les étapes, le règlement, l'expiration, les étiquettes, l'anonymisation |
 | `Application\ReturnValuation` | `final readonly class` | Ce qu'une demande reprend et ce qu'elle vaut : lignes, ensembles, promotions spéciales, livraison |
 | `Application\ReturnCreditNotes` | `final readonly class` | Émet la note de crédit d'un retour |

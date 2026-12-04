@@ -80,6 +80,7 @@ final class ReturnsTest extends TestCase
         self::assertSame($return, $this->returns->findReturn($return->id));
         self::assertSame([['product:TEA', 2, 1_670, 3], ['product:MUG', 1, 1_380, 1]], array_map(static fn (ReturnLine $line): array => [$line->line, $line->quantity, $line->linePaid, $line->lineQuantity], $return->lines()));
         self::assertSame([100_000, 'CAD'], [$return->restockingFee, $return->currency()->code]);
+        self::assertSame(['lock:'.$order->number, 'read:'.$order->number], $this->returns->calls, 'the order is locked before its returns are read');
     }
 
     public function testWhatIsReturnedCannotBeReturnedAgainUntilFreed(): void

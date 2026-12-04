@@ -16,7 +16,8 @@ use Phil\Money\Money;
 /**
  * Goods ordered from a supplier, to be received at one location: how many of each SKU were ordered, how many came,
  * and when the rest is expected; for a SKU whose line gives them, what each unit costs and who owns the units. Each
- * receipt against it goes to the stock journal under its number.
+ * receipt against it goes to the stock journal under its number. A version column refuses two receipts made over the
+ * same copy: the second would write over what the first received, and its units would be received twice.
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'phil_commerce_logistics_purchase_order')]
@@ -40,6 +41,10 @@ final class PurchaseOrder
      */
     #[ORM\Column(name: 'line_terms', type: 'json', nullable: true)]
     private ?array $lineTerms = null;
+
+    #[ORM\Version]
+    #[ORM\Column(name: 'version', type: 'integer', options: ['default' => 1])]
+    private int $version = 1;
 
     /**
      * @param array<int|string, int> $ordered SKU → units ordered; a numeric SKU is an integer key, as PHP makes it

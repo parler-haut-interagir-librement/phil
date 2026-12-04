@@ -26,6 +26,10 @@ $purchasing->close('PO-2026-014');                                      // the r
 - Un *SKU* que le bon ne liste pas, une quantité au-delà de ce qui reste attendu, ou un bon qui n'est plus ouvert est
   refusé avec `PurchaseRefused` ; un numéro employé deux fois aussi.
 - `PurchaseOrder::expectOn()` déplace le jour où le reste est attendu.
+- **Deux réceptions d'un bon en même temps ne sont jamais écrites toutes les deux.** Chacune de son *SKU*, elles
+  déplacent deux niveaux, et la seconde écrirait les unités reçues par-dessus celles de la première, qui seraient alors
+  attendues et reçues de nouveau. La colonne de version du bon refuse le second vidage avec l'`OptimisticLockException`
+  de Doctrine ; l'appelant reprend cette unité de travail dans un nouveau gestionnaire d'entités.
 
 ### Coût unitaire et propriétaire
 
@@ -86,5 +90,5 @@ $serials->restock('CONSOLE', 'SN-0002', 'store');
 
 | Table | Contient |
 |---|---|
-| `phil_commerce_logistics_purchase_order` | `number` (clé primaire), `supplier`, `location`, `ordered` et `received` (JSON, unités par *SKU*), `line_terms` (JSON, le coût unitaire en unités mineures, sa devise et le propriétaire des *SKU* dont la ligne les donne ; null quand aucune ne les donne), `state` (indexé), `ordered_at`, `expected_on` |
+| `phil_commerce_logistics_purchase_order` | `number` (clé primaire), `supplier`, `location`, `ordered` et `received` (JSON, unités par *SKU*), `line_terms` (JSON, le coût unitaire en unités mineures, sa devise et le propriétaire des *SKU* dont la ligne les donne ; null quand aucune ne les donne), `state` (indexé), `ordered_at`, `expected_on`, `version` (1 par défaut) |
 | `phil_commerce_logistics_serial_number` | `sku` et `serial` (clé primaire), `location`, `state`, `order_number`, `received_at`, `shipped_at` ; indexés par *SKU*, emplacement et état, et par commande |

@@ -30,6 +30,13 @@ passée, au-delà de `window_days`, pour une ligne que la commande n'a pas, pour
 pour plus d'unités qu'il n'en reste une fois comptés les autres retours de la commande — sauf ceux qui sont refusés,
 annulés ou expirés.
 
+**Deux demandes d'une même commande faites en même temps ne retiennent jamais les mêmes unités.** Chacune prend le
+verrou des retours de la commande avant de les lire, par `ReturnRepository::lockOrder()` : avec Doctrine, la ligne de
+la commande dans `phil_commerce_return_order_lock`, sous une version. Le vidage de la seconde demande est refusé —
+l'`OptimisticLockException` de Doctrine, ou `UniqueConstraintViolationException` quand les deux étaient les premières
+de la commande —, et l'appelant reprend cette unité de travail dans un nouveau gestionnaire d'entités : la demande
+compte alors le retour de la première, et elle est refusée au-delà de ce qui reste.
+
 Au comptoir, les mêmes étapes se suivent d'un coup.
 
 | Étape | Ce qu'elle fait |

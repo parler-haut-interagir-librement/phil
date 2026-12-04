@@ -33,7 +33,7 @@ service of its `Restocking` port is asked to put the resellable units back. Each
 
 | Part | State |
 |---|---|
-| Requests, the return window from the placement or the last shipment, quantities left, a rate limit per customer | Implemented and tested |
+| Requests, the return window from the placement or the last shipment, quantities left, a rate limit per customer, two requests of one order at once never holding the same units | Implemented and tested |
 | Authorization, questions to the customer, rejection, cancellation, expiry, reception and inspection | Implemented and tested |
 | Sets returned whole, specials undone, the delivery given back once per order | Implemented and tested |
 | Restocking through the `Restocking` port | Implemented and tested |

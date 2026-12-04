@@ -29,7 +29,7 @@ $stock->available('DICE-D20');                                        // 117
 | `reserve(order, at)` | Sets aside the tracked lines of a placed order, once |
 | `release(orderNumber, at)` | Gives back what is still held for the order: it was cancelled |
 | `ship(orderNumber, at)` | Takes what is still held for the order off the shelf: it left |
-| `shipPart(orderNumber, sku, quantity, at)` | Takes part of what is held for one SKU off the shelf: a partial shipment, which `Shipments` makes |
+| `shipPart(orderNumber, sku, quantity, at)` | Takes part of what is held for one SKU off the shelf: a partial shipment, which `Shipments` makes; a quantity below one is refused |
 | `returnFromCustomer(orderNumber, sku, location, quantity, at)` | Puts units a customer sent back on a shelf, under the order's number; the journal keeps them as `returned` |
 | `allowBackorders(sku)`, `forbidBackorders(sku)`, `allowsBackorders(sku)` | Sells the SKU without stock, or no longer; whether it does |
 | `backordered(sku)` | The units reserved beyond what is on hand, over every location |
@@ -93,6 +93,10 @@ $stock->returnFromCustomer($order->number, 'DICE-D20', 'returns', 2, $clock->now
 - **Any location**: the units go back where the caller says — the warehouse, a returns area —, which need not be
   where they left from.
 - **The journal tells a return from a receipt**: the movement is `returned`, under the order's number.
+- **Two returns of one order at once count once.** Taken back to two locations, they move two levels whose versions
+  say nothing of each other; the reservation's version column refuses the second flush with Doctrine's
+  `OptimisticLockException`. The caller retries that unit of work in a new entity manager: the return then finds what
+  is left to come back, and is refused beyond it.
 - `Reservation::shipped()`, `returned()` and `returnable()` give, per reservation, what left, what came back and what
   may still come back. Whether a returned unit can be sold again is the application's to decide; it moves it with
   `transfer()` or `adjust()`.
@@ -137,10 +141,14 @@ With DoctrineBundle:
 | `phil_commerce_logistics_location` | `code` (primary key), `name`, `priority`, `active` |
 | `phil_commerce_logistics_stock_level` | `sku` and `location` (primary key), `on_hand`, `reserved`, `version` |
 | `phil_commerce_logistics_stock_movement` | `id` (UUID v7), `sku`, `location`, `kind`, `on_hand_change`, `reserved_change`, `reference`, `moved_at`, `reason` (null without one); indexed by SKU, location and moment, and by reference |
-| `phil_commerce_logistics_reservation` | `id` (UUID v7), `order_number` (indexed), `sku`, `location`, `quantity`, `shipped`, `returned` (0 by default), `state` |
+| `phil_commerce_logistics_reservation` | `id` (UUID v7), `order_number` (indexed), `sku`, `location`, `quantity`, `shipped`, `returned` (0 by default), `state`, `version` (1 by default) |
 | `phil_commerce_logistics_stock_policy` | `sku` (primary key), `backorders` |
 
-A stock level's version column refuses two movements made over the same copy.
+A stock level's version column refuses two movements made over the same copy, and a reservation's two changes made
+over the same copy.
+
+A database created for 0.3 gains a `version` column in `phil_commerce_logistics_reservation` and in
+`phil_commerce_logistics_purchase_order`, an integer that is 1 for the existing rows, and nothing else changes.
 
 A database created for 0.1.0-alpha gains one column per table that changed and the two tables of costing, and nothing
 else changes: `returned` in `phil_commerce_logistics_reservation`, an integer that is 0 for the existing rows,

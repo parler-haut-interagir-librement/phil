@@ -53,8 +53,8 @@ PhilCommerceReturnsBundle is a module of the core of commerce: register PhilComm
 ```
 
 The services read the module's storage and the core's orders and payments: with DoctrineBundle, the module registers
-them with its Doctrine adapter — generate a migration for its tables `phil_commerce_return` and
-`phil_commerce_return_credit_note` —; without it, nothing is registered.
+them with its Doctrine adapter — generate a migration for its tables `phil_commerce_return`,
+`phil_commerce_return_credit_note` and `phil_commerce_return_order_lock` —; without it, nothing is registered.
 
 ## Configuring
 

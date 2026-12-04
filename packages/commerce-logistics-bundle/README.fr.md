@@ -34,8 +34,8 @@ C'est un bundle Symfony et un module de `phil/commerce-bundle` : il refuse de se
 ses services avec DoctrineBundle, qui stocke le tout. Il se branche au noyau par ses ports : `ShippingProcessor` est
 un processeur de commande placé après les promotions et avant les taxes, qui ajoute les frais de livraison à la
 commande ; `DeferredStock` retient et libère le stock des ventes du noyau payées plus tard ; le bordereau de livraison
-et la liste de prélèvement sont numérotés par le registre des types de documents du noyau. Chaque niveau de stock porte
-une colonne de version, qui refuse deux mouvements faits sur la même copie.
+et la liste de prélèvement sont numérotés par le registre des types de documents du noyau. Chaque niveau de stock,
+réservation et bon de commande porte une colonne de version, qui refuse deux changements faits sur la même copie.
 
 ## État
 

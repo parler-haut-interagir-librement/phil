@@ -28,6 +28,13 @@ A line is named as the order names it, `type:id`. A request is refused for an or
 `window_days`, for a line the order lacks, for a part of one of its sets, or for more units than are left once the
 other returns of the order — rejected, cancelled and expired ones aside — are counted.
 
+**Two requests of one order made at once never hold the same units.** Each takes the lock of the order's returns
+before it reads them, through `ReturnRepository::lockOrder()`: with Doctrine, the order's row of
+`phil_commerce_return_order_lock`, under a version. The second request's flush is refused — Doctrine's
+`OptimisticLockException`, or `UniqueConstraintViolationException` when both were the order's first —, and the caller
+retries that unit of work in a new entity manager: the request then counts the first one's return, and is refused
+beyond what is left.
+
 At the counter, the same steps follow one another at once.
 
 | Step | What it does |

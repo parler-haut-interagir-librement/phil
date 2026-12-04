@@ -37,7 +37,7 @@ bordereaux. Un échange est un paiement du noyau de méthode `exchange`, pris en
 
 | Partie | État |
 |---|---|
-| Les demandes, le délai depuis le passage ou la dernière expédition, les quantités restantes, une limite de débit par client | Implémenté et testé |
+| Les demandes, le délai depuis le passage ou la dernière expédition, les quantités restantes, une limite de débit par client, deux demandes d'une même commande en même temps qui ne retiennent jamais les mêmes unités | Implémenté et testé |
 | L'autorisation, les questions au client, le refus, l'annulation, l'expiration, la réception et l'inspection | Implémenté et testé |
 | Les ensembles retournés en entier, les promotions spéciales défaites, la livraison rendue une fois par commande | Implémenté et testé |
 | La remise en stock par le port `Restocking` | Implémenté et testé |

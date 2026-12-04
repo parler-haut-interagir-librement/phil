@@ -54,8 +54,8 @@ PhilCommerceReturnsBundle is a module of the core of commerce: register PhilComm
 ```
 
 Les services lisent le stockage du module ainsi que les commandes et les paiements du noyau : avec DoctrineBundle, le
-module les enregistre avec son adaptateur Doctrine — générez une migration pour ses tables `phil_commerce_return` et
-`phil_commerce_return_credit_note` — ; sans lui, rien n'est enregistré.
+module les enregistre avec son adaptateur Doctrine — générez une migration pour ses tables `phil_commerce_return`,
+`phil_commerce_return_credit_note` et `phil_commerce_return_order_lock` — ; sans lui, rien n'est enregistré.
 
 ## Configurer
 

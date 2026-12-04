@@ -258,12 +258,16 @@ final readonly class Stock
 
     /**
      * Takes part of what is held for an order off the shelf: a partial shipment of one SKU, from its reservations
-     * in the order they were made.
+     * in the order they were made. A quantity below one is refused before any lookup.
      *
      * @return int the units taken from reservations; zero for a SKU the order holds none of — one not tracked
      */
     public function shipPart(string $orderNumber, string $sku, int $quantity, DateTimeImmutable $at): int
     {
+        if ($quantity < 1) {
+            throw StockRefused::quantity($quantity);
+        }
+
         $held = [];
 
         foreach ($this->held($orderNumber) as [$reservation, $level]) {
