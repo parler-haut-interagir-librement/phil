@@ -22,6 +22,11 @@ The next version is 0.2.5-alpha.
   while the other tenants read theirs. The documentation says what the destruction does not reach: the backups taken
   before, the blind indexes and the columns in the clear.
 
+### Changed
+
+- The Messenger documentation says that `--memory-limit` also stops the parent of `messenger:consume --concurrency`
+  once its own memory passes the limit, and that the whole worker then learns every group again.
+
 ## 0.2.4-alpha - 2026-12-01
 
 ### Security

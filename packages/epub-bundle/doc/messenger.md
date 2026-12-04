@@ -44,7 +44,26 @@ php bin/console messenger:consume epub --time-limit=3600
 A worker checks `--time-limit` between messages and never stops a book under way: set it longer than the slowest book,
 so that a worker does not restart after nearly every message.
 
-To write more books at once, run several workers on the transport rather than `messenger:consume --concurrency`. Until
-[symfony/symfony#68459](https://github.com/symfony/symfony/pull/68459) is merged, a handler longer than about fifteen
-seconds holds the parent process of `--concurrency` until it ends, and no other message starts meanwhile: keep
-`--concurrency` for transports whose handlers are short.
+To write more books at once, run several workers on the transport, or one worker with
+`messenger:consume --concurrency=N`. Books are the handlers `--concurrency` suits: each takes seconds or minutes, much
+of it reading records and files. Since Symfony 8.2.0
+([symfony/symfony#68459](https://github.com/symfony/symfony/pull/68459)), the parent process no longer flushes a child
+that is inside a handler, so a long book no longer holds the parent and the other children until it ends; only a worker
+that stops flushes every child, and waits for the one writing.
+
+`--concurrency=N` makes the worker a parent that fetches the messages and hands each to one of at most N child
+processes, each of which boots the whole application and opens its own connections: count up to N times the database
+connections of one worker. The parent groups the messages by bus, transport and class, and runs the first message of
+each group alone, to find out whether its handler works in batches; `EpubHandler` does not, so the messages of
+`WriteEpub` are then spread over every child. What was learned lives in the parent's memory, and every restart learns
+it again, the first book alone. So:
+
+- **Books on a transport of their own.** A message that waits behind the first book after a restart, or behind a busy
+  pool, waits for nothing it needs.
+- **A second `messenger:consume` for what is urgent.** Its own transport, its own worker, without `--concurrency` when
+  its handlers are short: the parent of a pool becomes the bottleneck for short messages.
+- **`--time-limit` from the slowest book**, as above: the first book after each restart, alone, then stays a small
+  share of the time.
+- **`--memory-limit` for leaks.** A child that grows past it is stopped and replaced without learning the groups
+  again; the parent checks the same limit against its own memory and, past it, stops the whole worker, which learns
+  every group again when the process manager starts it.

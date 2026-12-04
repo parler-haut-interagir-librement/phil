@@ -224,7 +224,8 @@ message of each group alone. So:
   longest message, and long enough that the first message of each group, alone after each restart, is a small share of
   the time.
 - **`--memory-limit` for leaks.** It stops a child that grows, and the parent replaces it without learning the groups
-  again; it is not a way to bound the duration of the worker.
+  again. The parent checks the same limit against its own memory and, past it, stops the whole worker, which learns
+  every group again when it starts. It is not a way to bound the duration of the worker.
 - **`--concurrency` only for slow handlers.** Handlers that wait on the network or a disk gain from it; short ones gain
   nothing. With batch handlers, each group stays on one child, so the gain is capped by the number of groups that batch:
   several workers suit a single batching class better.

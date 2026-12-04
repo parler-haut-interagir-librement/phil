@@ -10,9 +10,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.2-alpha.
 
-Development only.
+Documentation and development only.
 
 ### Changed
+
+- [Messenger](doc/messenger.md) recommends `messenger:consume --concurrency` for books, which are slow handlers, now
+  that Symfony 8.2.0 no longer has the parent flush a child inside a handler (symfony/symfony#68459); it explains the
+  first message of each group after every restart, the connections multiplied by the size of the pool, separate
+  transports and workers for slow and urgent messages, `--time-limit`, and `--memory-limit`, which also stops the parent
+  past the limit.
 
 - The development requirements accept `phil/media-bundle` 0.3, the minor version of its main branch and no earlier one,
   so that the package installs on its own beside that bundle.

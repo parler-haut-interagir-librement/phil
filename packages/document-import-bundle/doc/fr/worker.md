@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2d26cbdec605e6d84b6fc1ae85991b8910a099995eb72cb488941a18bc2287a7 -->
+<!-- phil-dev source-sha256=88924c04231b20a7252017a249402fd8849b08ac015e2de271865999d13a3ab4 -->
 # Importations sur un worker
 
 Une grande archive ou un grand PDF est lu en mémoire et ses images sont stockées une par une : importer un livre est une
@@ -122,8 +122,28 @@ Un *worker* vérifie `--time-limit` entre les messages et n'arrête jamais une i
 que l'importation la plus lente, pour qu'un *worker* ne redémarre pas après presque chaque message, et donnez au
 gestionnaire de processus un délai d'arrêt plus long que cette importation.
 
-Pour importer plus de documents à la fois, lancez plusieurs *workers* sur le transport plutôt que
-`messenger:consume --concurrency`. Tant que [symfony/symfony#68459](https://github.com/symfony/symfony/pull/68459)
-n'est pas fusionnée, un gestionnaire de plus de quinze secondes environ retient le processus parent de `--concurrency`
-jusqu'à sa fin, et aucun autre message ne démarre entre-temps : gardez `--concurrency` pour les transports dont les
-gestionnaires sont courts.
+Pour importer plus de documents à la fois, lancez plusieurs *workers* sur le transport, ou un seul *worker* avec
+`messenger:consume --concurrency=N`. Les importations sont les gestionnaires qui conviennent à `--concurrency` : elles
+attendent l'antivirus, le disque et la médiathèque. Depuis Symfony 8.2.0
+([symfony/symfony#68459](https://github.com/symfony/symfony/pull/68459)), le processus parent ne vide plus un enfant
+qui est dans un gestionnaire : une longue importation ne retient donc plus le parent et les autres enfants jusqu'à sa
+fin ; seul un *worker* qui s'arrête vide chaque enfant, et attend celui qui importe.
+
+`--concurrency=N` fait du *worker* un parent qui récupère les messages et confie chacun à l'un d'au plus N processus
+enfants, dont chacun démarre l'application entière et ouvre ses propres connexions : comptez jusqu'à N fois les
+connexions à la base de données d'un seul *worker*. Le parent regroupe les messages par bus, transport et classe, et
+exécute seul le premier message de chaque groupe, pour savoir si son gestionnaire travaille par lots ;
+`ImportDocumentHandler` ne le fait pas, de sorte que ses messages sont ensuite répartis sur tous les enfants. Ce qui a
+été appris vit dans la mémoire du parent, et chaque redémarrage l'apprend de nouveau, la première importation seule.
+Donc :
+
+- **Les importations sur un transport à part.** Un message qui attend derrière la première importation après un
+  redémarrage, ou derrière un bassin occupé, n'attend rien dont il a besoin.
+- **Un second `messenger:consume` pour ce qui est urgent.** Son propre transport, son propre *worker*, sans
+  `--concurrency` quand ses gestionnaires sont courts : le parent d'un bassin devient le goulot d'étranglement des
+  messages courts.
+- **`--time-limit` à partir de l'importation la plus lente**, comme plus haut : la première importation après chaque
+  redémarrage, seule, reste alors une petite part du temps.
+- **`--memory-limit` pour les fuites.** Un enfant qui le dépasse est arrêté et remplacé sans réapprendre les groupes ;
+  le parent vérifie la même limite sur sa propre mémoire et, au-delà, arrête tout le *worker*, qui réapprend chaque
+  groupe quand le gestionnaire de processus le relance.
