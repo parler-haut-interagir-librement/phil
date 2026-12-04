@@ -93,16 +93,52 @@ final class PromotionsTest extends TestCase
     }
 
     /**
-     * Promotions stack in the order their `after` lists set, each on what the ones before left, never below zero; an exclusive one that gives
-     * something stops the rest.
+     * Promotions stack in the order their `after` lists set, each on what the ones before left, never below zero.
      */
-    public function testPromotionsStackInTheirOrderUntilAnExclusiveOne(): void
+    public function testPromotionsStackInTheirOrder(): void
+    {
+        $this->promotions->add(Promotion::percentOff('half', 'Half', 500_000, Currency::of('CAD')));
+        $this->promotions->add(Promotion::amountOff('fifteen', 'Fifteen', Money::of(1_500, Currency::of('CAD')))->when(skus: ['DICE'], after: ['half']));
+        $this->promotions->add(Promotion::percentOff('late', 'Late', 100_000, Currency::of('CAD'))->when(after: ['fifteen']));
+
+        self::assertSame([['product:DICE', 'Half', -1_000], ['product:PDF', 'Half', -500], ['product:DICE', 'Fifteen', -1_000], ['product:PDF', 'Late', -50]], $this->discounts($this->order(['DICE' => 1, 'PDF' => 1])));
+    }
+
+    /**
+     * An exclusive promotion that gives something is the only one: those tried before it are set aside as well as
+     * those after it, and it gives its whole discount on the lines as they were before any promotion.
+     */
+    public function testAnExclusivePromotionSetsAsideTheOnesBeforeIt(): void
     {
         $this->promotions->add(Promotion::percentOff('half', 'Half', 500_000, Currency::of('CAD')));
         $this->promotions->add(Promotion::amountOff('fifteen', 'Fifteen', Money::of(1_500, Currency::of('CAD')))->when(skus: ['DICE'], after: ['half'], exclusive: true));
         $this->promotions->add(Promotion::percentOff('late', 'Late', 100_000, Currency::of('CAD')));
 
-        self::assertSame([['product:DICE', 'Half', -1_000], ['product:PDF', 'Half', -500], ['product:DICE', 'Fifteen', -1_000]], $this->discounts($this->order(['DICE' => 1, 'PDF' => 1])));
+        self::assertSame([['product:DICE', 'Fifteen', -1_500]], $this->discounts($this->order(['DICE' => 1, 'PDF' => 1])));
+    }
+
+    /**
+     * A member discount of 10 % tried before an exclusive 15.00 off from 100.00: at 110.00, the member discount would
+     * have taken the order below the minimum; the order gets the 15.00 alone.
+     */
+    public function testAnExclusivePromotionReachesItsMinimumBeforeAnyPromotion(): void
+    {
+        $this->promotions->add(Promotion::percentOff('member', 'Member', 100_000, Currency::of('CAD'))->when(customerGroups: ['member']));
+        $this->promotions->add(Promotion::amountOff('spring', 'Spring', Money::of(1_500, Currency::of('CAD')))->when(minimumSubtotal: Money::of(10_000, Currency::of('CAD')), after: ['member'], exclusive: true));
+
+        self::assertSame([['product:DICE', 'Spring', -1_364], ['product:PDF', 'Spring', -136]], $this->discounts($this->order(['DICE' => 5, 'PDF' => 1], group: 'member')));
+        self::assertSame([['product:DICE', 'Member', -200]], $this->discounts($this->order(['DICE' => 1], group: 'member')));
+    }
+
+    /**
+     * Weighed alone, an exclusive promotion clashes with none of those set aside, even one it names as incompatible.
+     */
+    public function testAnExclusivePromotionClashesWithNoneSetAside(): void
+    {
+        $this->promotions->add(Promotion::percentOff('a-sale', 'Sale', 100_000, Currency::of('CAD')));
+        $this->promotions->add(Promotion::amountOff('b-only', 'Only', Money::of(500, Currency::of('CAD')))->when(incompatibleWith: ['a-sale'], exclusive: true));
+
+        self::assertSame([['product:PDF', 'Only', -500]], $this->discounts($this->order(['PDF' => 1])));
     }
 
     /**

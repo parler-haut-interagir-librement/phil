@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d6e9eacf55ef70137146c8787d41671a7cd0d3c6cf27a73733fa5ff36eae9d0b -->
+<!-- phil-dev source-sha256=78d1d079182fb14952210cd36ad211efc63c39ba15b39001c53fb756644312e2 -->
 # Promotions
 
 Une promotion retranche quelque chose d'une commande : un pourcentage de chaque ligne admissible, un montant réparti
@@ -110,7 +110,10 @@ le rabais appliqué et que le seuil de livraison lise les lignes réduites. Chaq
    appliquée avant elle, et que ses lignes admissibles atteignent son minimum ;
 3. **chaque rabais se retranche de ce qu'ont laissé les promotions précédentes**, et ne fait jamais passer une ligne
    sous zéro ;
-4. une promotion exclusive qui donne quelque chose arrête celles qui la suivent.
+4. **une promotion exclusive qui donne quelque chose est la seule que reçoit la commande** : la première de ce genre
+   écarte les promotions essayées avant elle comme celles qui la suivent, et elle est pesée seule, sur les lignes
+   d'avant toute promotion — son minimum atteint et son rabais pris sur ce qu'elles valent, sans qu'une promotion
+   écartée entre en conflit avec elle.
 
 Une promotion qui ne s'applique plus — retirée, terminée, son code enlevé — tombe au changement suivant.
 
@@ -167,7 +170,7 @@ Avec DoctrineBundle :
 |---|---|---|
 | `code` | `VARCHAR(64)`, clé primaire | Le code de la promotion |
 | `label` | `VARCHAR(255)` | Ce que montre le reçu, dans le texte propre de la promotion |
-| `exclusive` | `BOOLEAN` | Si elle arrête les autres |
+| `exclusive` | `BOOLEAN` | Si, une fois qu'elle donne quelque chose, elle est la seule |
 | `action` | `VARCHAR(16)` | `percent_off`, `amount_off`, `buy_n_pay_x`, `bundle_price` ou `free_shipping` |
 | `parts_per_million`, `amount`, `buy_quantity`, `pay_quantity` | `INTEGER`, `BIGINT`, `SMALLINT` | Ce qu'elle donne ; `amount` est le prix d'un lot ; zéro pour ce que son action n'utilise pas |
 | `bundle_groups` | JSON | Les groupes d'un lot : leurs produits et leurs unités |
