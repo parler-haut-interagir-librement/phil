@@ -102,7 +102,9 @@ final readonly class BackupDirectory
 
     /**
      * Gives a temporary file of the directory the path of a file of the directory, in one step: the file appears
-     * whole, with the temporary file's mode, and an existing file is never replaced.
+     * whole, with the temporary file's mode, and an existing file is never replaced. On a file system without hard
+     * links, the name is first claimed by an empty file created only when the name is free, which the temporary file
+     * then replaces: two writers of one name at once never overwrite each other, the second fails.
      */
     public function publish(string $temporary, string $file): void
     {
@@ -112,12 +114,24 @@ final readonly class BackupDirectory
             return;
         }
 
-        if (file_exists($file)) {
-            throw BackupFailed::because(\sprintf('The backup %s already exists: it is never replaced.', $file));
+        // A file system without hard links: the name is claimed first, by a file created only when no file has it,
+        // so that of two writers of one name the second fails instead of replacing the first; the temporary file then
+        // takes the place of the empty claim in one step.
+        $claim = @fopen($file, 'x');
+
+        if (false === $claim) {
+            if (file_exists($file)) {
+                throw BackupFailed::because(\sprintf('The backup %s already exists: it is never replaced.', $file));
+            }
+
+            throw BackupFailed::because(\sprintf('The backup %s cannot be written.', $file));
         }
 
-        // A file system without hard links: the name was free a moment ago.
+        fclose($claim);
+
         if (!@rename($temporary, $file)) {
+            unlink($file);
+
             throw BackupFailed::because(\sprintf('The backup %s cannot be written.', $file));
         }
     }

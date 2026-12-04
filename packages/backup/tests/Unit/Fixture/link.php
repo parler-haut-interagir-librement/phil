@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Phil\Backup\Storage;
+
+use Closure;
+use Phil\Backup\Tests\Unit\Fixture\HardLinks;
+
+/*
+ * `link()` and `rename()` as `BackupDirectory` calls them, steered by `HardLinks`. PHP looks a function up in the
+ * namespace of the call before the global one, so this file is loaded before any test runs.
+ */
+function link(string $target, string $link): bool
+{
+    if (!HardLinks::$refused) {
+        // The global function, by its name: the namespace of this file would find this one again.
+        $global = 'link';
+
+        return $global($target, $link);
+    }
+
+    if (HardLinks::$beforeRefusal instanceof Closure) {
+        (HardLinks::$beforeRefusal)($link);
+    }
+
+    return false;
+}
+
+function rename(string $from, string $to): bool
+{
+    $before = HardLinks::$beforeRename;
+    HardLinks::$beforeRename = null;
+
+    if ($before instanceof Closure) {
+        $before($to);
+    }
+
+    $global = 'rename';
+
+    return $global($from, $to);
+}
