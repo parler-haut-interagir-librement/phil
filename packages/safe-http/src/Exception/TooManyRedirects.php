@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\SafeHttp\Exception;
 
+use Phil\Url\ShownAddress;
 use RuntimeException;
 
 /**

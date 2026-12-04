@@ -41,8 +41,9 @@ calendar this time throws `SourceUnavailable`, whose `kind` says why:
 | `Invalid` | an answer the reader refuses whole |
 
 The message of a `SourceUnavailable` from `IcsUrlSource`, which the state keeps as the failure's message, names the
-feed by its address without its query and fragment — `"https://calendar.example/feed.ics?…" answered with the status
-404.` —, since a private feed often keeps its secret there; the addresses in a transport error are shown the same way.
+feed by the origin of its address alone, `/…` standing for the rest — `"https://calendar.example/…" answered with the
+status 404.` —, since a private feed keeps its secret there: a private Google Calendar feed holds an e-mail address
+and a token in its path. The addresses in a transport error are shown the same way.
 
 ## The iCalendar feed
 

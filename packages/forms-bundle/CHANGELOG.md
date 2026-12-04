@@ -13,6 +13,10 @@ The next version is 0.3.1-alpha.
 - `Notification::to()` and `Form::notify()` name a recipient that is no email address by its position,
   `The recipient 2 of the notifications is not an email address.`, without copying the address into the message,
   which may reach a log.
+- A webhook URL refused by `Form::notify()`, or that `WebhookNotifier` could not deliver to, is shown by its origin
+  alone, `/…` standing for its user information, path, query and fragment, where a receiver keeps its secret, and is
+  cut to 100 characters. A transport error is passed on with each URL in its message shown so, and no longer as the
+  previous exception, since the HTTP client writes the whole URL in it.
 
 ## 0.3.0-alpha - 2026-12-01
 

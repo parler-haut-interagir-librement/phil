@@ -4,6 +4,17 @@ All notable changes to `phil/calendar-import` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.3-alpha.
+
+### Security
+
+- A failure of `IcsUrlSource` names the feed by the origin of its address alone, `/…` standing for its path, query and
+  fragment, where it kept the path: a private Google Calendar feed holds an e-mail address and a token there, which
+  the state of a source kept as the failure's message. Requires `phil/url` 0.1.6-alpha; earlier versions are no longer
+  accepted.
+
 ## 0.1.2-alpha - 2026-12-01
 
 ### Security

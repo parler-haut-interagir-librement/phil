@@ -113,13 +113,14 @@ same origin carries them; a redirect anywhere else — another host, a subdomain
 none of them, only the `Accept` of the rule and the `User-Agent` of the limits. An `Authorization`, a `Cookie` or an
 API key never reach a host the request did not name.
 
-The client writes no log, and none of its messages names a header's value: the exceptions name the address, the
-method and the status. An address in a message loses its user information, written `…@`, and its query and
-fragment, written `?…` — the places where a feed, a signed link or a webhook keeps its secret —, and is cut to 100
-characters: `"https://calendar.example/feed.ics?…" could not be read: Connection refused`. The message of a transport
-error is added with its addresses shown the same way, and that error is not kept as the previous exception of
-`FetchFailed` or of `RefusedAddress`, since it holds the whole address. A transport given to the client keeps its own
-logger, if it has one; Symfony HttpClient's logs name the method and the address of a request, never its headers.
+The client writes no log, and none of its messages names a header's value: the exceptions name the address, the method
+and the status. An address in a message is shown by its origin alone, its scheme, host and port, `/…` standing for its
+user information, path, query and fragment — the places where a feed, a signed link or a webhook keeps its secret: a
+private Google Calendar feed holds an e-mail address and a token in its path —, and is cut to 100 characters, as
+`Phil\Url\ShownAddress` shows it: `"https://calendar.example/…" could not be read: Connection refused`. The message of
+a transport error is added with its addresses shown the same way, and that error is not kept as the previous exception
+of `FetchFailed` or of `RefusedAddress`, since it holds the whole address. A transport given to the client keeps its
+own logger, if it has one; Symfony HttpClient's logs name the method and the address of a request, never its headers.
 
 ## The answer
 

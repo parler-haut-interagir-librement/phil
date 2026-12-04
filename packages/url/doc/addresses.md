@@ -10,16 +10,40 @@ URL Standard, `Uri\WhatWg\Url`, then `Url` applies its own rules below.
 | A port from 1 to 65535, a path, a query, a fragment | Port 0, spaces, a user name or a password (`https://ada@…`, `https://@…`), a third slash or a backslash before the host (`https:///path`, `https://\example.com/`) |
 | 2048 characters at most, as written and once normalised | Longer: `<` written 1000 times becomes `%3C` 1000 times |
 
-Every refusal throws `InvalidUrl`, an `UrlException`. Its message, which may reach a log, shows an address refused
-without its user information, query and fragment, which often hold a token or an e-mail address — `…@` and `?…`
-stand for them —, and cut to 100 characters. The address of a service the application runs beside it,
-`http://whisper:8080`, is read by `ServiceUrl` for the hosts the application declares: see
-[Service addresses](service-addresses.md).
+Every refusal throws `InvalidUrl`, an `UrlException`. Its message, which may reach a log, shows an address refused by
+its origin alone, `/…` standing for its user information, path, query and fragment, which often hold a token or an
+e-mail address, and cut to 100 characters, as `ShownAddress::of()` shows it. The address of a service the application
+runs beside it, `http://whisper:8080`, is read by `ServiceUrl` for the hosts the application declares: see [Service
+addresses](service-addresses.md).
 
 An address reads the same whatever the locale of the process: the patterns name their bytes, so a `LC_CTYPE` set to
 `C.UTF-8` or another UTF-8 locale, which gives PCRE its character classes, changes nothing. Whitespace is ASCII
 whitespace — a tab, a line feed, a vertical tab, a form feed, a carriage return or a space; a non-breaking space is
 percent-encoded like any letter outside ASCII.
+
+## Showing an address in a message
+
+A message or a log shows an address by `ShownAddress`: its origin alone — the scheme, the host and the port —, `/…`
+standing for whatever followed. A private calendar feed, a signed link or a webhook keeps its secret in its path, its
+query or its fragment; the path of a private Google Calendar feed holds an e-mail address and a token. The origin
+still tells which service failed. The text is shown, never read: an address `Url` refuses is shown so too.
+
+```php
+use Phil\Url\ShownAddress;
+
+ShownAddress::of('https://calendar.google.com/calendar/ical/ada%40example.com/private-0123/basic.ics');
+// https://calendar.google.com/…
+ShownAddress::of('https://example.com/');                // https://example.com/
+ShownAddress::of('https://ada:secret@example.com:8443'); // https://example.com:8443/…
+ShownAddress::of('mailto:ada@example.com');              // mailto:…
+ShownAddress::of('/account/reset/t0k3n');                // /…
+ShownAddress::in('Timeout for "https://example.com/feed?key=k3y"');
+// Timeout for "https://example.com/…"
+```
+
+A root path alone, `/`, stays. A text without `//` keeps what comes before its first `/`, `\`, `?` or `#`, without
+user information. Control characters are left out, and the result is cut to 100 characters. `in()` shows each address
+of a text, such as the message of a transport error, and puts the text on one line.
 
 ## Localhost in development and tests
 

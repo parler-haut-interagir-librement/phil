@@ -88,7 +88,7 @@ final class SafeHttpResponseTest extends TestCase
             self::fail('The body was decoded.');
         } catch (JsonException $jsonException) {
             // PHP 8.6 adds the location of the error to the message of json_decode().
-            self::assertStringStartsWith('The answer of "https://example.com/a" is not JSON: Syntax error', $jsonException->getMessage());
+            self::assertStringStartsWith('The answer of "https://example.com/…" is not JSON: Syntax error', $jsonException->getMessage());
             self::assertStringEndsWith('.', $jsonException->getMessage());
             self::assertNotNull($jsonException->getPrevious());
         }
@@ -96,7 +96,7 @@ final class SafeHttpResponseTest extends TestCase
 
     public function testJsonThatIsNotAnObject(): void
     {
-        $this->expectExceptionObject(new JsonException('The answer of "https://example.com/a" is not a JSON object.'));
+        $this->expectExceptionObject(new JsonException('The answer of "https://example.com/…" is not a JSON object.'));
 
         $this->response(200, '"text"')->toArray();
     }

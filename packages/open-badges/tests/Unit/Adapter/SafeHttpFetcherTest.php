@@ -48,7 +48,7 @@ final class SafeHttpFetcherTest extends TestCase
             $fetcher->fetch(Url::fromString('http://issuer.example.org/.well-known/did.json'));
             self::fail('An HTTP address was read.');
         } catch (InvalidCredential $invalidCredential) {
-            self::assertSame('A DID document is read over HTTPS; "http://issuer.example.org/.well-known/did.json" is not.', $invalidCredential->getMessage());
+            self::assertSame('A DID document is read over HTTPS; "http://issuer.example.org/…" is not.', $invalidCredential->getMessage());
         }
 
         self::assertSame([], $this->requests);
@@ -61,7 +61,7 @@ final class SafeHttpFetcherTest extends TestCase
                 $this->fetcher(new MockResponse('{}', ['http_code' => $status]))->fetch(Url::fromString('https://issuer.example.org/.well-known/did.json'));
                 self::fail((string) $status);
             } catch (InvalidCredential $invalidCredential) {
-                self::assertSame(\sprintf('The DID document at "https://issuer.example.org/.well-known/did.json" answered %d.', $status), $invalidCredential->getMessage());
+                self::assertSame(\sprintf('The DID document at "https://issuer.example.org/…" answered %d.', $status), $invalidCredential->getMessage());
             }
         }
     }
@@ -70,7 +70,7 @@ final class SafeHttpFetcherTest extends TestCase
     {
         $client = new SafeHttpClient($this->client(new MockResponse(str_repeat(' ', 2048))), new Limits(maxBytes: 1024), self::RESOLVE);
 
-        $this->expectExceptionObject(InvalidCredential::because('The DID document at "https://issuer.example.org/.well-known/did.json" is larger than the limits allow.'));
+        $this->expectExceptionObject(InvalidCredential::because('The DID document at "https://issuer.example.org/…" is larger than the limits allow.'));
         new SafeHttpFetcher($client)->fetch(Url::fromString('https://issuer.example.org/.well-known/did.json'));
     }
 
@@ -78,7 +78,7 @@ final class SafeHttpFetcherTest extends TestCase
     {
         $fetcher = $this->fetcher(new MockResponse('', ['http_code' => 302, 'response_headers' => ['Location' => 'http://other.example.org/did.json']]), new MockResponse('{}'));
 
-        $this->expectExceptionObject(InvalidCredential::because('The DID document at "https://issuer.example.org/.well-known/did.json" cannot be read: The redirect from "https://issuer.example.org/.well-known/did.json" to "http://other.example.org/did.json" leaves https for http: its headers, body and answer would travel in clear text.'));
+        $this->expectExceptionObject(InvalidCredential::because('The DID document at "https://issuer.example.org/…" cannot be read: The redirect from "https://issuer.example.org/…" to "http://other.example.org/…" leaves https for http: its headers, body and answer would travel in clear text.'));
         $fetcher->fetch(Url::fromString('https://issuer.example.org/.well-known/did.json'));
     }
 
@@ -95,7 +95,7 @@ final class SafeHttpFetcherTest extends TestCase
         $fetcher = new SafeHttpFetcher(new SafeHttpClient($this->client(new MockResponse('{}')), new Limits(), ['issuer.example.org' => '10.0.0.1']));
 
         $this->expectException(InvalidCredential::class);
-        $this->expectExceptionMessageMatches('/^The DID document at "https:\/\/issuer\.example\.org\/\.well-known\/did\.json" cannot be read: /');
+        $this->expectExceptionMessageMatches('/^The DID document at "https:\/\/issuer\.example\.org\/…" cannot be read: /');
         $fetcher->fetch(Url::fromString('https://issuer.example.org/.well-known/did.json'));
     }
 

@@ -18,6 +18,8 @@ return [
         // nobody wrote, from the seeds of tests/Fuzz/corpus/<target>.
         'targets' => [
             'url-service-addresses' => 'tests/Fuzz/url-service-addresses.php',
+            // The address a message shows, by its origin alone, on any text.
+            'url-shown-addresses' => 'tests/Fuzz/url-shown-addresses.php',
         ],
     ],
     'infection' => [
@@ -39,9 +41,9 @@ return [
                     // An address read by AddressReader is http or https with a host after the slashes: its ASCII host
                     // is never null.
                     '\\$host = \\(string\\) \\$parsed->getAsciiHost\\(\\);',
-                    // The patterns that show an address in a message have no u modifier and only possessive
-                    // quantifiers: preg_replace() never fails on them nor gives null, so the cast changes nothing.
-                    '\\$shown = \\(string\\) preg_replace\\(.*',
+                    // The pattern of the control characters ShownAddress leaves out has no u modifier and a possessive
+                    // quantifier: preg_replace() never fails on it nor gives null, so the cast changes nothing.
+                    '\\$address = \\(string\\) preg_replace\\(.*',
                 ],
             ],
             // The fast path of a plain ASCII host only skips idn_to_ascii(): the pattern of a host name checks the name

@@ -20,6 +20,7 @@ use Phil\SamlSp\Xml\Ns;
 use Phil\SamlSp\Xml\SafeXml;
 use Phil\SamlSp\Xml\XmlBudget;
 use Phil\Url\Exception\UrlException;
+use Phil\Url\ShownAddress;
 use Phil\Url\Url;
 
 /**
@@ -129,11 +130,11 @@ final readonly class MetadataReader
         try {
             $url = Url::fromString($location, $this->allowLocalhost);
         } catch (UrlException $urlException) {
-            throw InvalidMetadata::because(\sprintf('The service address "%s" is refused.', $location), $urlException);
+            throw InvalidMetadata::because(\sprintf('The service address "%s" is refused.', ShownAddress::of($location)), $urlException);
         }
 
         if ('https' !== $url->scheme && !$this->allowLocalhost) {
-            throw InvalidMetadata::because(\sprintf('The service address "%s" is not HTTPS.', $location));
+            throw InvalidMetadata::because(\sprintf('The service address "%s" is not HTTPS.', ShownAddress::of($location)));
         }
 
         return $url;

@@ -9,8 +9,8 @@ use Phil\SafeHttp\Exception\FetchFailed;
 use Phil\SafeHttp\Exception\InvalidRequest;
 use Phil\SafeHttp\Exception\RefusedAddress;
 use Phil\SafeHttp\Exception\RefusedRedirect;
-use Phil\SafeHttp\Exception\ShownAddress;
 use Phil\SafeHttp\Exception\TooManyRedirects;
+use Phil\Url\ShownAddress;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -76,12 +76,13 @@ final class ExceptionsTest extends TestCase
      */
     public static function addresses(): iterable
     {
-        yield 'a plain address' => ['https://example.com/feed.ics', 'https://example.com/feed.ics'];
-        yield 'a query' => ['https://example.com/feed.ics?token=t0k3n&x=1', 'https://example.com/feed.ics?…'];
-        yield 'a fragment' => ['https://example.com/cb#access_token=t0k3n', 'https://example.com/cb?…'];
-        yield 'user information' => ['https://user:pa55@example.com/x', 'https://…@example.com/x'];
-        yield 'an at sign in the path stays' => ['https://example.com/@ada/posts', 'https://example.com/@ada/posts'];
-        yield 'a line break' => ["https://example.com/a\r\nb", 'https://example.com/ab'];
+        yield 'the root' => ['https://example.com/', 'https://example.com/'];
+        yield 'a path' => ['https://example.com/feed.ics', 'https://example.com/…'];
+        yield 'a private feed' => ['https://calendar.google.com/calendar/ical/ada%40example.com/private-0123456789abcdef/basic.ics', 'https://calendar.google.com/…'];
+        yield 'a query' => ['https://example.com/feed.ics?token=t0k3n&x=1', 'https://example.com/…'];
+        yield 'a fragment' => ['https://example.com/cb#access_token=t0k3n', 'https://example.com/…'];
+        yield 'user information' => ['https://user:pa55@example.com/x', 'https://example.com/…'];
+        yield 'a line break' => ["https://exa\r\nmple.com/", 'https://example.com/'];
         yield 'not an address' => ['x', 'x'];
     }
 
@@ -96,6 +97,6 @@ final class ExceptionsTest extends TestCase
     {
         $failed = FetchFailed::transport('https://u:p@example.com/feed?key=k3y', new Exception("Timeout was reached for \"https://u:p@example.com/feed?key=k3y\".\nThen https://cdn.example/x#sig=s1g failed"));
 
-        self::assertSame('"https://…@example.com/feed?…" could not be read: Timeout was reached for "https://…@example.com/feed?…". Then https://cdn.example/x?… failed', $failed->getMessage());
+        self::assertSame('"https://example.com/…" could not be read: Timeout was reached for "https://example.com/…". Then https://cdn.example/… failed', $failed->getMessage());
     }
 }

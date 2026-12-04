@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=260a5a5ea7816097321777195b2a3acdb769da5d86c5f5f1a4ba3c1a21d27df8 -->
+<!-- phil-dev source-sha256=429fe6421dc7ef92fd1fe06a952faef9d03e0bd1e47af93121d5b9b053bcd91e -->
 # Stocker et lire les secrets
 
 `UserSecrets` est le service du bundle. Chaque méthode nomme le propriétaire — la personne, par l'identifiant opaque
@@ -87,11 +87,12 @@ même façon et effacée malgré tout.
 
 L'enregistrement du journal a un message fixe et un contexte d'identifiants : `owner`, `secret`, `service`,
 `exception_class`, et `reason`, le message de l'exception caviardé. L'exception elle-même reste hors de
-l'enregistrement, puisque son message et sa trace peuvent contenir le jeton que le révocateur envoyait. La raison tient
-sur une seule ligne d'au plus 240 caractères, sans les jetons d'accès et de rafraîchissement du secret, sans les
-informations d'utilisateur, la requête et le fragment d'une URL, sans la valeur d'un schéma d'authentification
-(`Bearer …`) ni d'un champ nommé comme un justificatif (`access_token=…`, `"client_secret": …`), et sans aucune suite
-de 20 lettres, chiffres, `-`, `_`, `+` ou `=` ou plus qui mêle lettres et chiffres.
+l'enregistrement, puisque son message et sa trace peuvent contenir le jeton que le révocateur envoyait. La raison
+tient sur une seule ligne d'au plus 240 caractères, sans les jetons d'accès et de rafraîchissement du secret, toute
+URL montrée par sa seule origine, sans ses informations d'utilisateur, son chemin, sa requête ni son fragment, sans la
+valeur d'un schéma d'authentification (`Bearer …`) ni d'un champ nommé comme un justificatif (`access_token=…`,
+`"client_secret": …`), et sans aucune suite de 20 lettres, chiffres, `-`, `_`, `+` ou `=` ou plus qui mêle lettres et
+chiffres.
 
 Les clés d'API ne sont pas révoquées auprès du service : peu de services offrent un point de terminaison pour cela, et
 le propriétaire révoque une clé là où il l'a créée. Un secret dont aucun révocateur ne dessert le service n'est pas

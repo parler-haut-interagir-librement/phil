@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c79a8a4cb536a683bdc075e304ee3b4901d13eb73ab8aa4d100825ba72d6e6dd -->
+<!-- phil-dev source-sha256=4b645a2bb2aefc1c5cb1359e3770639acd58c5043ca028ab1b9f24a5187473f4 -->
 # Contribuer
 
 [English](CONTRIBUTING.md)
@@ -95,8 +95,9 @@ Ouvrez un ticket avant un changement important, pour en convenir d'abord de la c
      identifiant de messagerie, une adresse IP, un nom — ne copie jamais l'entrée dans le message d'une exception, qui
      peut atteindre un journal : le message nomme la raison, et le champ ou la position, et l'entrée, quand un
      appelant en a besoin, reste dans une propriété. Un message ne désigne une personne ou un enregistrement que par
-     son identifiant, et montre une adresse web sans ses informations d'utilisateur, sa requête ni son fragment, qui
-     portent souvent un jeton ;
+     son identifiant, et montre une adresse web qu'il suit par sa seule origine, `/…` tenant lieu de ses informations
+     d'utilisateur, de son chemin, de sa requête et de son fragment, qui portent souvent un jeton ou une adresse
+     courriel — `Phil\Url\ShownAddress` la montre ainsi ;
    - un bundle qui appelle un service tiers accepte l'identifiant de son client HTTP comme option, et fixe des délais
      par défaut sur chaque appel (`timeout` et `max_duration`), que sa configuration peut changer ;
    - une clé qui signe ou qui hache est dérivée pour son usage du secret de l'application, par

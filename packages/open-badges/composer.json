@@ -30,7 +30,7 @@
         "ext-sodium": "*",
         "ext-zlib": "*",
         "phil/safe-http": "^0.2.5@dev",
-        "phil/url": "^0.1.2@dev",
+        "phil/url": "^0.1.6@dev",
         "symfony/service-contracts": "^3.8",
         "web-token/jwt-library": "^4.2.6"
     },

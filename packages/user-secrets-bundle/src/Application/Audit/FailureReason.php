@@ -10,13 +10,13 @@ use Throwable;
 /**
  * What a log may keep of a failure met around a secret: the message of the exception, redacted.
  *
- * A connector or a KMS client writes its diagnostic for a developer, and it may carry what the bundle keeps secret: the
- * token it was sending, a signed URL, a header. The reason keeps the message without the known secret values, without
- * the user information, query and fragment of any URL, without the value of a credential scheme (`Bearer …`) or of a
- * field named like a credential (`access_token=…`, `"client_secret": …`), and without any long opaque string — every
- * run of 20 letters, digits, `-`, `_`, `+` or `=` holding both a letter and a digit. Line breaks and control
- * characters become spaces, so that a reason is one line. The message is read on its first 1,024 bytes and the reason
- * holds at most 240 characters, so a long diagnostic costs bounded work.
+ * A connector or a KMS client writes its diagnostic for a developer, and it may carry what the bundle keeps secret:
+ * the token it was sending, a signed URL, a header. The reason keeps the message without the known secret values,
+ * any URL by its origin alone — without its user information, path, query and fragment —, without the value of a
+ * credential scheme (`Bearer …`) or of a field named like a credential (`access_token=…`, `"client_secret": …`), and
+ * without any long opaque string — every run of 20 letters, digits, `-`, `_`, `+` or `=` holding both a letter and a
+ * digit. Line breaks and control characters become spaces, so that a reason is one line. The message is read on its
+ * first 1,024 bytes and the reason holds at most 240 characters, so a long diagnostic costs bounded work.
  *
  * @internal
  */
@@ -53,14 +53,14 @@ final class FailureReason
                 '/[\x00-\x1F\x7F]++/u',
                 // The user information of a URL.
                 '~\b([a-z][a-z0-9+.\-]*+://)[^\s/?#@]*+@~i',
-                // The query and the fragment of a URL.
-                '~\b([a-z][a-z0-9+.\-]*+://[^\s?#]*+)[?#]\S*+~i',
+                // The path, the query and the fragment of a URL: its origin alone stays.
+                '~\b([a-z][a-z0-9+.\-]*+://[^\s/\\\\?#]*+)(?:/\S|[\\\\?#])\S*+~i',
                 // The value of a credential scheme.
                 '~\b(Bearer|Basic|Digest|Token|Bot|MAC|HOBA|Negotiate|NTLM)\s++(?!\[redacted\])[^\s,;]++~i',
                 // The value of a field named like a credential.
                 '~\b([\w\-]*?(?:token|secret|password|passwd|pwd|authorization|api[_\-]?key|apikey|signature|assertion|cookie|session|credential|private[_\-]?key|code[_\-]?verifier|auth[_\-]?code)[\w\-]*+)(["\']?\s*+[:=]\s*+["\']?)(?!\[redacted\])[^\s"\'&,;}\]]++~i',
             ],
-            [' ', '$1', '$1?'.self::REDACTED, '$1 '.self::REDACTED, '$1$2'.self::REDACTED],
+            [' ', '$1', '$1/'.self::REDACTED, '$1 '.self::REDACTED, '$1$2'.self::REDACTED],
             $message,
         );
 

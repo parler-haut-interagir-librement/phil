@@ -11,6 +11,7 @@ use Phil\SafeHttp\Exception\SafeHttpException;
 use Phil\SafeHttp\Limits;
 use Phil\SafeHttp\ReadRule;
 use Phil\SafeHttp\SafeHttpClient;
+use Phil\Url\ShownAddress;
 use Symfony\Contracts\Service\ResetInterface;
 
 /**
@@ -44,7 +45,7 @@ final readonly class SafeHttpServiceClient implements ServiceClient, ResetInterf
     #[Override]
     public function send(ServiceRequest $request): ServiceResponse
     {
-        $url = $request->url->toString();
+        $url = ShownAddress::of($request->url->toString());
 
         if ('https' !== $request->url->scheme) {
             throw ServiceFailed::because(\sprintf('A service of LTI is called over HTTPS; "%s" is not.', $url));

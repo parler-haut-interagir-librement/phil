@@ -31,13 +31,13 @@ final class AddressGuardTest extends TestCase
         yield 'decimal IPv4' => ['http://2130706433/'];
         yield 'hexadecimal IPv4' => ['http://0x7f000001/'];
         yield 'IPv6' => ['http://[::ffff:127.0.0.1]/'];
-        yield 'credentials' => ['https://a:b@example.com/', 'https://…@example.com/'];
-        yield 'empty credentials' => ['https://@example.com/', 'https://…@example.com/'];
+        yield 'credentials' => ['https://a:b@example.com/', 'https://example.com/…'];
+        yield 'empty credentials' => ['https://@example.com/', 'https://example.com/…'];
         yield 'port 0' => ['https://example.com:0/'];
         yield 'scheme' => ['ftp://example.com/'];
         yield 'single label' => ['http://localhost/'];
-        yield 'too long' => ['https://example.com/'.str_repeat('a', 2048)];
-        yield 'blank' => ['https://example.com/a b'];
+        yield 'too long' => ['https://example.com/'.str_repeat('a', 2048), 'https://example.com/…'];
+        yield 'blank' => ['https://example.com/a b', 'https://example.com/…'];
     }
 
     #[DataProvider('refused')]
@@ -47,7 +47,7 @@ final class AddressGuardTest extends TestCase
             AddressGuard::address($address);
             self::fail('The address is refused.');
         } catch (RefusedAddress $refusedAddress) {
-            self::assertSame(\sprintf('"%s" is not an http or https address of a host name.', $shown ?? mb_substr($address, 0, 100)), $refusedAddress->getMessage());
+            self::assertSame(\sprintf('"%s" is not an http or https address of a host name.', $shown ?? $address), $refusedAddress->getMessage());
             self::assertInstanceOf(InvalidUrl::class, $refusedAddress->getPrevious());
         }
     }
@@ -72,27 +72,27 @@ final class AddressGuardTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{string, bool}>
+     * @return iterable<string, array{string, bool, string}>
      */
     public static function refusedRedirects(): iterable
     {
-        yield 'IP address' => ['http://169.254.169.254/', true];
-        yield 'credentials' => ['//user:pw@example.org/', true];
-        yield 'javascript' => ['javascript:alert(1)', true];
-        yield 'data' => ['data:text/html,x', true];
-        yield 'not a URL' => ['http://exa mple.com/', false];
-        yield 'a location of the longest length, too long once resolved' => ['/'.str_repeat('a', 2047), true];
-        yield 'too long' => ['/'.str_repeat('a', 2048), false];
+        yield 'IP address' => ['http://169.254.169.254/', true, 'http://169.254.169.254/'];
+        yield 'credentials' => ['//user:pw@example.org/', true, '//example.org/…'];
+        yield 'javascript' => ['javascript:alert(1)', true, 'javascript:…'];
+        yield 'data' => ['data:text/html,x', true, 'data:…'];
+        yield 'not a URL' => ['http://exa mple.com/', false, 'http://exa mple.com/'];
+        yield 'a location of the longest length, too long once resolved' => ['/'.str_repeat('a', 2047), true, '/…'];
+        yield 'too long' => ['/'.str_repeat('a', 2048), false, '/…'];
     }
 
     #[DataProvider('refusedRedirects')]
-    public function testARedirectToAnAddressThatIsNotPublicIsRefused(string $location, bool $parsed): void
+    public function testARedirectToAnAddressThatIsNotPublicIsRefused(string $location, bool $parsed, string $shown): void
     {
         try {
             AddressGuard::redirect(Url::fromString('https://example.com/a/b'), $location);
             self::fail('The redirect is refused.');
         } catch (RefusedAddress $refusedAddress) {
-            self::assertSame(\sprintf('The redirect to "%s" is not an http or https address of a host name.', mb_substr($location, 0, 100)), $refusedAddress->getMessage());
+            self::assertSame(\sprintf('The redirect to "%s" is not an http or https address of a host name.', $shown), $refusedAddress->getMessage());
             self::assertSame($parsed, $refusedAddress->getPrevious() instanceof InvalidUrl);
         }
     }
@@ -102,8 +102,8 @@ final class AddressGuardTest extends TestCase
      */
     public static function downgrades(): iterable
     {
-        yield 'same host' => ['http://example.com/plain', 'http://example.com/plain'];
-        yield 'other host' => ['http://example.org/x?q=1', 'http://example.org/x?…'];
+        yield 'same host' => ['http://example.com/plain', 'http://example.com/…'];
+        yield 'other host' => ['http://example.org/x?q=1', 'http://example.org/…'];
         yield 'scheme in capitals' => ['HTTP://EXAMPLE.COM/', 'http://example.com/'];
         yield 'port of https' => ['http://example.com:443/', 'http://example.com:443/'];
     }
@@ -115,21 +115,21 @@ final class AddressGuardTest extends TestCase
             AddressGuard::redirect(Url::fromString('https://example.com/a/b'), $location);
             self::fail('The downgrade is refused.');
         } catch (RefusedAddress $refusedAddress) {
-            self::assertSame(\sprintf('The redirect from "https://example.com/a/b" to "%s" leaves https for http: its headers, body and answer would travel in clear text.', $resolved), $refusedAddress->getMessage());
+            self::assertSame(\sprintf('The redirect from "https://example.com/…" to "%s" leaves https for http: its headers, body and answer would travel in clear text.', $resolved), $refusedAddress->getMessage());
             self::assertNull($refusedAddress->getPrevious());
         }
     }
 
-    public function testTheAddressesOfADowngradeAreCutInItsMessage(): void
+    public function testTheAddressesOfADowngradeAreShownByTheirOrigin(): void
     {
         $from = 'https://example.com/'.str_repeat('f', 200);
-        $to = 'http://example.org/'.str_repeat('t', 200);
+        $to = 'http://example.org:8080/'.str_repeat('t', 200);
 
         try {
             AddressGuard::redirect(Url::fromString($from), $to);
             self::fail('The downgrade is refused.');
         } catch (RefusedAddress $refusedAddress) {
-            self::assertSame(\sprintf('The redirect from "%s" to "%s" leaves https for http: its headers, body and answer would travel in clear text.', substr($from, 0, 100), substr($to, 0, 100)), $refusedAddress->getMessage());
+            self::assertSame('The redirect from "https://example.com/…" to "http://example.org:8080/…" leaves https for http: its headers, body and answer would travel in clear text.', $refusedAddress->getMessage());
         }
     }
 

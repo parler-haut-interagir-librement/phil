@@ -29,7 +29,10 @@ so that one failing partner never trips the others.
 ## What is refused, what is counted
 
 - While the circuit is open, or forced open by an override, a request is refused before it leaves with
-  `CircuitOpen`, a `TransportExceptionInterface`: code that already handles an unreachable host handles it too.
+  `CircuitOpen`, a `TransportExceptionInterface`: code that already handles an unreachable host handles it too. Its
+  message, which a log may keep, names the circuit, the method and the URL by its origin alone, `/…` standing for its
+  user information, path, query and fragment: `The circuit "http.payments" is open: POST https://pay.example.com/…
+  was not sent.` A URL relative to the client's `base_uri` is `…`.
 - An answer of `5xx` or a transport error is a failure.
 - Any other answer, `4xx` included, is a success: a `4xx` is the caller's mistake, not the third party's.
 

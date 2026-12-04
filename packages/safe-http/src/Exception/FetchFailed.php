@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\SafeHttp\Exception;
 
+use Phil\Url\ShownAddress;
 use RuntimeException;
 use Throwable;
 
@@ -11,7 +12,7 @@ use Throwable;
  * A read that did not end: the host did not answer, stayed silent too long, took longer than the whole duration, sent
  * headers past their bytes or their count, or the connection broke.
  *
- * The message shows the address without its user information, query and fragment. After a transport error, it adds
+ * The message shows the address by its origin alone, `/…` standing for the rest. After a transport error, it adds
  * that error's message with each address in it shown the same way, and the error is not kept as the previous
  * exception: the HTTP client writes the whole address in it, which a log would keep.
  */

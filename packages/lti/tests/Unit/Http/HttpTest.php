@@ -75,10 +75,10 @@ final class HttpTest extends TestCase
     public function testTheBoundsOfASendAreKept(): void
     {
         $cases = [
-            'http' => ['http://lms.example.org/token', new MockResponse(''), 'A service of LTI is called over HTTPS; "http://lms.example.org/token" is not.'],
-            'large' => ['https://lms.example.org/token', new MockResponse([str_repeat('a', 1024), str_repeat('b', 1025)]), 'The answer of "https://lms.example.org/token" is larger than the limits of the client.'],
-            'transport' => ['https://lms.example.org/token', new MockResponse('', ['error' => 'down']), 'The service at "https://lms.example.org/token" cannot be reached: '],
-            'redirect' => ['https://lms.example.org/token', new MockResponse('', ['http_code' => 302, 'response_headers' => ['Location' => 'https://lms.example.org/other']]), 'The service at "https://lms.example.org/token" cannot be reached: '],
+            'http' => ['http://lms.example.org/token', new MockResponse(''), 'A service of LTI is called over HTTPS; "http://lms.example.org/…" is not.'],
+            'large' => ['https://lms.example.org/token', new MockResponse([str_repeat('a', 1024), str_repeat('b', 1025)]), 'The answer of "https://lms.example.org/…" is larger than the limits of the client.'],
+            'transport' => ['https://lms.example.org/token', new MockResponse('', ['error' => 'down']), 'The service at "https://lms.example.org/…" cannot be reached: '],
+            'redirect' => ['https://lms.example.org/token', new MockResponse('', ['http_code' => 302, 'response_headers' => ['Location' => 'https://lms.example.org/other']]), 'The service at "https://lms.example.org/…" cannot be reached: '],
         ];
 
         foreach ($cases as $name => [$url, $answer, $message]) {
@@ -108,7 +108,7 @@ final class HttpTest extends TestCase
     public function testARefusedHeaderIsAServiceFailure(): void
     {
         $this->expectException(ServiceFailed::class);
-        $this->expectExceptionMessageIsOrContains('The service at "https://lms.example.org/x" cannot be reached: ');
+        $this->expectExceptionMessageIsOrContains('The service at "https://lms.example.org/…" cannot be reached: ');
         $this->client(new MockHttpClient(new MockResponse('')))->send(new ServiceRequest('GET', Url::fromString('https://lms.example.org/x'), ['Accept' => "a\r\nb"]));
     }
 

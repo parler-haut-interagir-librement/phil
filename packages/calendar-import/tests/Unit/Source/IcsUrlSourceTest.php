@@ -76,10 +76,10 @@ final class IcsUrlSourceTest extends TestCase
         }
 
         self::assertSame([
-            '"https://example.org:8443/feed.ics?…" answered with the status 404.',
-            '"https://example.org:8443/feed.ics?…" answered with more bytes than allowed.',
-            '"https://example.org:8443/feed.ics?…" is not a calendar the reader accepts: A calendar starts with BEGIN:VCALENDAR.',
-            '"https://example.org:8443/feed.ics?…" could not be read: Connection refused',
+            '"https://example.org:8443/…" answered with the status 404.',
+            '"https://example.org:8443/…" answered with more bytes than allowed.',
+            '"https://example.org:8443/…" is not a calendar the reader accepts: A calendar starts with BEGIN:VCALENDAR.',
+            '"https://example.org:8443/…" could not be read: Connection refused',
         ], $messages);
     }
 
@@ -89,7 +89,27 @@ final class IcsUrlSourceTest extends TestCase
             $this->source([new MockResponse('gone', ['http_code' => 404])])->fetch($this->calendar('https://example.org/feed.ics#s3cr3t'));
             self::fail('The read fails.');
         } catch (SourceUnavailable $sourceUnavailable) {
-            self::assertSame('"https://example.org/feed.ics?…" answered with the status 404.', $sourceUnavailable->getMessage());
+            self::assertSame('"https://example.org/…" answered with the status 404.', $sourceUnavailable->getMessage());
+        }
+    }
+
+    public function testAFailureNamesAPrivateFeedWithoutItsPath(): void
+    {
+        try {
+            $this->source([new MockResponse('gone', ['http_code' => 404])])->fetch($this->calendar('https://calendar.google.com/calendar/ical/ada%40example.com/private-0123456789abcdef/basic.ics'));
+            self::fail('The read fails.');
+        } catch (SourceUnavailable $sourceUnavailable) {
+            self::assertSame('"https://calendar.google.com/…" answered with the status 404.', $sourceUnavailable->getMessage());
+        }
+    }
+
+    public function testAFailureNamesAFeedAtTheRootByItsWholeAddress(): void
+    {
+        try {
+            $this->source([new MockResponse('gone', ['http_code' => 404])])->fetch($this->calendar('https://example.org/'));
+            self::fail('The read fails.');
+        } catch (SourceUnavailable $sourceUnavailable) {
+            self::assertSame('"https://example.org/" answered with the status 404.', $sourceUnavailable->getMessage());
         }
     }
 
@@ -151,11 +171,11 @@ final class IcsUrlSourceTest extends TestCase
      */
     public static function failures(): iterable
     {
-        yield 'not found' => [[new MockResponse('gone', ['http_code' => 404])], FailureKind::Status, '"https://example.org/events.ics" answered with the status 404.', 404];
-        yield 'server error' => [[new MockResponse('', ['http_code' => 500])], FailureKind::Status, '"https://example.org/events.ics" answered with the status 500.', 500];
+        yield 'not found' => [[new MockResponse('gone', ['http_code' => 404])], FailureKind::Status, '"https://example.org/…" answered with the status 404.', 404];
+        yield 'server error' => [[new MockResponse('', ['http_code' => 500])], FailureKind::Status, '"https://example.org/…" answered with the status 500.', 500];
         yield 'a redirect not wanted' => [[new MockResponse('', ['http_code' => 301, 'response_headers' => ['Location' => 'https://mirror.example.org/events.ics']])], FailureKind::Refused, 'redirect', null];
-        yield 'too large for the client' => [[new MockResponse(self::CALENDAR.str_repeat("X-PAD:x\r\n", 200))], FailureKind::TooLarge, '"https://example.org/events.ics" answered with more bytes than allowed.', null];
-        yield 'not a calendar' => [[new MockResponse('<html></html>')], FailureKind::Invalid, '"https://example.org/events.ics" is not a calendar the reader accepts: A calendar starts with BEGIN:VCALENDAR.', null];
+        yield 'too large for the client' => [[new MockResponse(self::CALENDAR.str_repeat("X-PAD:x\r\n", 200))], FailureKind::TooLarge, '"https://example.org/…" answered with more bytes than allowed.', null];
+        yield 'not a calendar' => [[new MockResponse('<html></html>')], FailureKind::Invalid, '"https://example.org/…" is not a calendar the reader accepts: A calendar starts with BEGIN:VCALENDAR.', null];
         yield 'a transport error' => [[new MockResponse('', ['error' => 'connection reset'])], FailureKind::Unreachable, 'connection reset', null];
     }
 
@@ -188,7 +208,7 @@ final class IcsUrlSourceTest extends TestCase
 
     public function testARedirectToAPrivateNetworkIsRefusedEvenWhenRedirectsAreFollowed(): void
     {
-        $this->expectExceptionObject(SourceUnavailable::of(FailureKind::Refused, '"https://internal.example.org/events.ics" is or resolves to a private, loopback, link-local or reserved network.'));
+        $this->expectExceptionObject(SourceUnavailable::of(FailureKind::Refused, '"https://internal.example.org/…" is or resolves to a private, loopback, link-local or reserved network.'));
 
         $this->source([new MockResponse('', ['http_code' => 302, 'response_headers' => ['Location' => 'https://internal.example.org/events.ics']]), new MockResponse(self::CALENDAR)], redirects: 1)->fetch($this->calendar());
     }

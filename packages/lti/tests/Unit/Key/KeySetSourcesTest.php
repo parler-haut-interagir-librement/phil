@@ -109,10 +109,10 @@ final class KeySetSourcesTest extends TestCase
     public function testAFailedReadIsAServiceFailure(): void
     {
         $cases = [
-            'http' => [null, 'http://lms.example.org/jwks', 'A key set is read over HTTPS; "http://lms.example.org/jwks" is not.'],
-            'status' => [new MockResponse('', ['http_code' => 404]), self::JWKS, 'The key set at "https://lms.example.org/jwks" answered 404.'],
-            'large' => [new MockResponse(str_repeat(' ', KeySet::MAX_BYTES + 10)), self::JWKS, 'The key set at "https://lms.example.org/jwks" is too large, or was redirected away from HTTPS.'],
-            'transport' => [new MockResponse('', ['error' => 'boom']), self::JWKS, 'The key set at "https://lms.example.org/jwks" cannot be read: '],
+            'http' => [null, 'http://lms.example.org/jwks', 'A key set is read over HTTPS; "http://lms.example.org/…" is not.'],
+            'status' => [new MockResponse('', ['http_code' => 404]), self::JWKS, 'The key set at "https://lms.example.org/…" answered 404.'],
+            'large' => [new MockResponse(str_repeat(' ', KeySet::MAX_BYTES + 10)), self::JWKS, 'The key set at "https://lms.example.org/…" is too large, or was redirected away from HTTPS.'],
+            'transport' => [new MockResponse('', ['error' => 'boom']), self::JWKS, 'The key set at "https://lms.example.org/…" cannot be read: '],
         ];
 
         foreach ($cases as $name => [$response, $url, $message]) {
@@ -132,7 +132,7 @@ final class KeySetSourcesTest extends TestCase
     {
         $source = $this->source(static fn (string $method, string $url): MockResponse => str_starts_with($url, 'https') ? new MockResponse('', ['http_code' => 302, 'response_headers' => ['Location' => 'http://lms.example.org/other']]) : new MockResponse('{"keys":[]}'));
 
-        $this->expectExceptionMessageIsOrContains('The key set at "https://lms.example.org/jwks" cannot be read: The redirect from "https://lms.example.org/jwks" to "http://lms.example.org/other" leaves https for http');
+        $this->expectExceptionMessageIsOrContains('The key set at "https://lms.example.org/…" cannot be read: The redirect from "https://lms.example.org/…" to "http://lms.example.org/…" leaves https for http');
         $source->keySet(Url::fromString(self::JWKS));
     }
 

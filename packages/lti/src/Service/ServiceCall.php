@@ -10,6 +10,7 @@ use Phil\Lti\Exception\ServiceFailed;
 use Phil\Lti\Http\ServiceRequest;
 use Phil\Lti\Http\ServiceResponse;
 use Phil\Lti\Registration\PlatformRegistration;
+use Phil\Url\ShownAddress;
 use Phil\Url\Url;
 
 /**
@@ -42,7 +43,7 @@ final readonly class ServiceCall
         $response = $this->client->send(new ServiceRequest($method, $url, $headers, null === $body ? null : json_encode($body, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE)));
 
         if (!$response->isSuccessful()) {
-            throw ServiceFailed::because(\sprintf('The service at "%s" answered %d.', $url->toString(), $response->status), status: $response->status);
+            throw ServiceFailed::because(\sprintf('The service at "%s" answered %d.', ShownAddress::of($url->toString()), $response->status), status: $response->status);
         }
 
         return $response;

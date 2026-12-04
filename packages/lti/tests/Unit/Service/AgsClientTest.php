@@ -202,7 +202,7 @@ final class AgsClientTest extends TestCase
     public function testABadAnswerFails(): void
     {
         $cases = [
-            'status' => [new ServiceResponse(403, [], ''), ServiceFailed::class, 'The service at "'.self::ITEMS.'" answered 403.'],
+            'status' => [new ServiceResponse(403, [], ''), ServiceFailed::class, 'The service at "https://lms.example.org/…" answered 403.'],
             'not json' => [new ServiceResponse(200, [], '<html>'), ServiceFailed::class, 'The service answered something that is not JSON.'],
             'scalar' => [new ServiceResponse(200, [], '3'), ServiceFailed::class, 'The service answered JSON that is neither an object nor a list.'],
             'object' => [RecordingServiceClient::json(200, ['a' => 1]), InvalidData::class, 'The line items of a context are a list.'],

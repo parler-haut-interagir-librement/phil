@@ -8,12 +8,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.2-alpha.
 
-Development only.
-
 ### Changed
 
 - The development requirements accept `phil/privacy-bundle` 0.4, the minor version of its main branch and no earlier
   one, so that the package installs on its own beside that bundle.
+
+### Security
+
+- The reason a failed revocation logs keeps a URL by its origin alone, `[redacted]` standing for its path as for its
+  query and fragment: a revocation endpoint may carry an account or a token in its path.
 
 ## 0.2.1-alpha - 2026-11-29
 

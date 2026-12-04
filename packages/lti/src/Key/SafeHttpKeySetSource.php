@@ -12,6 +12,7 @@ use Phil\SafeHttp\Exception\SafeHttpException;
 use Phil\SafeHttp\Limits;
 use Phil\SafeHttp\ReadRule;
 use Phil\SafeHttp\SafeHttpClient;
+use Phil\Url\ShownAddress;
 use Phil\Url\Url;
 use Symfony\Contracts\Service\ResetInterface;
 
@@ -40,21 +41,21 @@ final readonly class SafeHttpKeySetSource implements KeySetSource, ResetInterfac
     public function keySet(Url $url, bool $refresh = false): KeySet
     {
         if ('https' !== $url->scheme) {
-            throw ServiceFailed::because(\sprintf('A key set is read over HTTPS; "%s" is not.', $url->toString()));
+            throw ServiceFailed::because(\sprintf('A key set is read over HTTPS; "%s" is not.', ShownAddress::of($url->toString())));
         }
 
         try {
             $response = $this->client->get($url, new ReadRule('application/jwk-set+json, application/json;q=0.9'));
         } catch (SafeHttpException $safeHttpException) {
-            throw ServiceFailed::because(\sprintf('The key set at "%s" cannot be read: %s', $url->toString(), $safeHttpException->getMessage()), $safeHttpException);
+            throw ServiceFailed::because(\sprintf('The key set at "%s" cannot be read: %s', ShownAddress::of($url->toString()), $safeHttpException->getMessage()), $safeHttpException);
         }
 
         if (200 !== $response->status) {
-            throw ServiceFailed::because(\sprintf('The key set at "%s" answered %d.', $url->toString(), $response->status), status: $response->status);
+            throw ServiceFailed::because(\sprintf('The key set at "%s" answered %d.', ShownAddress::of($url->toString()), $response->status), status: $response->status);
         }
 
         if (!$response->complete || 'https' !== $response->url->scheme) {
-            throw ServiceFailed::because(\sprintf('The key set at "%s" is too large, or was redirected away from HTTPS.', $url->toString()));
+            throw ServiceFailed::because(\sprintf('The key set at "%s" is too large, or was redirected away from HTTPS.', ShownAddress::of($url->toString())));
         }
 
         return KeySet::fromJson($response->body);

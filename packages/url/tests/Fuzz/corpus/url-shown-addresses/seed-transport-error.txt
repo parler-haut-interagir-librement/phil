@@ -1,0 +1,2 @@
+Timeout for "https://u:p@example.com:8443/feed?key=k3y#x".
+Then //cdn.example\x failed; mailto:ada@example.com
