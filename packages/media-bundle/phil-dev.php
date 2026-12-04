@@ -92,9 +92,20 @@ return [
                     // `AvifXmp::write()` measures the new `iloc` box before it knows where the data lies: only the length of
                     // the box matters there, and the length of a field does not depend on its value.
                     '\\$measured = ItemLocations::write\\(\\$locations, \\$metaEnd, 0, 0, \\$id, \\\\strlen\\(\\$packet\\)\\) \\?\\? \'\';',
+                    // `PdfAttachments::of()`: once the list is full, every specification left only marks it incomplete
+                    // again, so leaving the inner loop or going on through it gives the same list.
+                    'break 2;',
+                    // `PdfAttachments::decode()`: inflating one byte more than the bytes left only tells a stream of
+                    // exactly that size from a larger one; the length check after it refuses the larger one whatever
+                    // the bound.
+                    '\\$inflated = @zlib_decode\\(\\$data, \\$left \\+ 1\\);',
+                    // `PdfAttachments::specifications()`: the next `/EF` cannot start inside the three bytes of the one
+                    // just found, nor on the byte after them, a space, a `<` or a digit.
+                    '\\$offset = \\$at \\+ 3;',
                 ],
             ],
-            // See `DecrementInteger`: the working directory of `VipsImageProcessor`.
+            // See `DecrementInteger`: the working directory of `VipsImageProcessor`, and the bound and the offset of
+            // `PdfAttachments`.
             'IncrementInteger' => [
                 'ignoreSourceCodeByRegex' => [
                     '\\$directory = sys_get_temp_dir\\(\\)\\.\'/phil-media-vips-\'\\.sodium_bin2hex\\(random_bytes\\(8\\)\\);',
@@ -106,6 +117,26 @@ return [
                     '\\$bits = Bytes::littleEndian\\(\\$data, 1, 4\\);',
                     // `WebpXmp::lossy()`: the mask keeps 14 bits, so a third byte read with a width or a height never counts.
                     'return self::header\\(Bytes::littleEndian\\(\\$data, 6, 2\\) & 0x3FFF, Bytes::littleEndian\\(\\$data, 8, 2\\) & 0x3FFF, false\\);',
+                    '\\$inflated = @zlib_decode\\(\\$data, \\$left \\+ 1\\);',
+                    '\\$offset = \\$at \\+ 3;',
+                    // `PdfAttachments::bodies()`: the dictionary of a stream is found from the bytes before its own `>>`;
+                    // one byte later only adds the byte after it to the text the filters are read in. And an object
+                    // stream without `endstream` is read as one byte or as none: neither inflates.
+                    '\\$dictionary = PdfSyntax::dictionaryEndingAt\\(\\$pdf, \\$close \\+ 2\\);',
+                    '\\$data = substr\\(\\$pdf, \\$start, \\$length \\?\\? \\(false === \\$end \\? 0 : \\$end - \\$start\\)\\);',
+                ],
+            ],
+            // `PdfAttachments::of()`: see `DecrementInteger`, the full list.
+            'Break_' => [
+                'ignoreSourceCodeByRegex' => [
+                    'break 2;',
+                ],
+            ],
+            // `PdfAttachments::specifications()`: `isset()` holds for a start already seen, whether it is marked `true`
+            // or `false`.
+            'TrueValue' => [
+                'ignoreSourceCodeByRegex' => [
+                    '\\$seen\\[\\$start\\] = true;',
                 ],
             ],
             // `VipsImageProcessor`: Symfony Process writes each argument of the command as a string, an integer as its
@@ -123,6 +154,9 @@ return [
             'GreaterThan' => [
                 'ignoreSourceCodeByRegex' => [
                     'if \\(\\\\strlen\\(\\$placeholder\\) > self::PLACEHOLDER_MAX\\) \\{',
+                    // `JpegXmp::strip()`: a segment that ends the file leaves no end of image after it, nor after its
+                    // scan, so the image is refused whether the check stops at the segment or after it.
+                    'if \\(\\$size < 2 \\|\\| \\$end > \\$length\\) \\{',
                 ],
             ],
             // `SvgMinifier::minify()`: saving an element of a document just parsed does not fail, so the `false` that
@@ -132,10 +166,14 @@ return [
                     'return false === \\$minified \\? throw InvalidMedia::because\\(\'The SVG image cannot be written\\.\'\\) : \\$minified;',
                 ],
             ],
-            // See `DecrementInteger`: `+ 1` fills past the canvas, which GD clips.
+            // See `DecrementInteger`: `+ 1` fills past the canvas, which GD clips. And reading past `endstream` in
+            // `PdfAttachments::bodies()`, where zlib stops at the end of the compressed data; and past the end of an
+            // entry in `AvifXmp`, where the four bytes of its type lie inside the entry.
             'Minus' => [
                 'ignoreSourceCodeByRegex' => [
                     'imagefilledrectangle\\(\\$target, 0, 0, \\$step->canvasWidth - 1, \\$step->canvasHeight - 1, .*',
+                    '\\$data = substr\\(\\$pdf, \\$start, \\$length \\?\\? \\(false === \\$end \\? 0 : \\$end - \\$start\\)\\);',
+                    '\\$types\\[\\$id\\] = substr\\(substr\\(\\$image, \\$content, \\$stop - \\$content\\), 6 \\+ \\$wide, 4\\);',
                 ],
             ],
             // The `COUNT` of `DoctrineMediaReferences`: PDO already returns it as an integer on SQLite, where the tests
