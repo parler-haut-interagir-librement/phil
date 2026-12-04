@@ -37,6 +37,9 @@ final class ShownAddressTest extends TestCase
         yield 'no host' => ['https:///feed', 'https:///…'];
         yield 'a scheme without a host' => ['mailto:ada@example.com', 'mailto:…'];
         yield 'a scheme alone' => ['mailto:', 'mailto:'];
+        yield 'a scheme in capitals without a host' => ['MAILTO:ada@example.com', 'MAILTO:…'];
+        yield 'a long scheme without a host' => [str_repeat('a', 97).':x', str_repeat('a', 97).':…'];
+        yield 'a colon in a path of a site' => ['/a/b:c', '/…'];
         yield 'a host and a path' => ['example.com/feed?token=t0k3n', 'example.com/…'];
         yield 'an e-mail address' => ['ada@example.com', 'example.com/…'];
         yield 'a path of a site' => ['/account/reset/t0k3n', '/…'];

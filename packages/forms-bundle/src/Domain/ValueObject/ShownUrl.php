@@ -24,7 +24,7 @@ final readonly class ShownUrl
     {
         $url = (string) preg_replace('/[\x00-\x1F\x7F]++/', '', $url);
 
-        if (1 !== preg_match('~^([a-z][a-z0-9+.\-]*+://)(?:([^/\\\\?#]*)@)?([^/\\\\?#@]*+)(.*+)$~is', $url, $match)) {
+        if (1 !== preg_match('~^([a-z][a-z0-9+.\-]*+://)(?:([^/\\\\?#]*)@)?([^/\\\\?#@]*+)(.*+)~i', $url, $match)) {
             return '' === $url ? '' : '…';
         }
 

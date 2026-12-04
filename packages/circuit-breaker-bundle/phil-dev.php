@@ -9,6 +9,11 @@ return [
     'paths' => ['src', 'tests'],
     'infection' => [
         'mutators' => [
+            // The pattern of the control characters a URL loses has no u modifier and a possessive quantifier:
+            // preg_replace() never fails on it nor gives null, so the cast changes nothing.
+            'CastString' => [
+                'ignoreSourceCodeByRegex' => ['\\$url = \\(string\\) preg_replace\\(.*'],
+            ],
             // The tree always gives `single_server` its default `false`: the fallback of the null coalescing is never read.
             'FalseValue' => [
                 'ignoreSourceCodeByRegex' => ['.*\\$config\\[\'single_server\'\\] \\?\\? false.*'],

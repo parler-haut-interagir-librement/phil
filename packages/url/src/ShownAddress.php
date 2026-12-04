@@ -27,7 +27,7 @@ final class ShownAddress
     {
         $address = (string) preg_replace('/[\x00-\x1F\x7F]++/', '', $address);
 
-        if (1 === preg_match('~^((?:[a-z][a-z0-9+.\-]*+:)?//)([^/\\\\?#]*+)(.*+)$~is', $address, $match)) {
+        if (1 === preg_match('~^((?:[a-z][a-z0-9+.\-]*+:)?//)([^/\\\\?#]*+)(.*+)~i', $address, $match)) {
             return self::cut($match[1], $match[2], $match[3]);
         }
 
@@ -35,7 +35,7 @@ final class ShownAddress
             return mb_substr($match[0].'…', 0, self::MAX_LENGTH);
         }
 
-        preg_match('~^([^/\\\\?#]*+)(.*+)$~s', $address, $match);
+        preg_match('~^([^/\\\\?#]*+)(.*+)~', $address, $match);
 
         return self::cut('', $match[1] ?? '', $match[2] ?? '');
     }

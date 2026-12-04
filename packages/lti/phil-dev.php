@@ -51,7 +51,7 @@ return [
             // The constructor of the set refuses more keys with the same words: the early refusal only stops reading.
             'Throw_' => ['ignore' => [KeySet::class.'::fromJson::66']],
             // The key set sources take `$refresh` to answer the interface: this one has no copy to set aside.
-            'FalseValue' => ['ignore' => [SafeHttpKeySetSource::class.'::keySet::40']],
+            'FalseValue' => ['ignore' => [SafeHttpKeySetSource::class.'::keySet::41']],
             // Array keys that are numbers as text become integers on their own; the callback of `array_filter()` and the
             // return of a float for an integer are read in weak mode.
             'CastString' => [
