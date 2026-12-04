@@ -63,6 +63,7 @@ final class HandleTest extends TestCase
         self::assertSame(['The text is not a Telegram handle.', str_repeat('é', 100), 0, null], [$long->getMessage(), $long->input, $long->getCode(), $long->getPrevious()]);
         $none = InvalidHandle::noType(str_repeat('é', 150));
         self::assertSame(['The text is a handle on none of the accepted services.', str_repeat('é', 100)], [$none->getMessage(), $none->input]);
+        self::assertSame(['ada', 'ada'], [InvalidHandle::noType('ada')->input, InvalidHandle::notOfType('ada', 'Signal')->input]);
     }
 
     public function testTheServiceIsDetectedFromALink(): void

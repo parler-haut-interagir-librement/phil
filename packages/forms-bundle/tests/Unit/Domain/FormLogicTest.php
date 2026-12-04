@@ -171,6 +171,8 @@ final class FormLogicTest extends TestCase
         self::assertSame(['name', 'team', 'missing'], $notification->placeholders());
         self::assertSame('Ada Lovelace of , Ada Lovelace', $notification->subjectFor('Title', ['name' => "Ada\r\n  Lovelace", 'team' => true]));
         self::assertSame(255, mb_strlen($notification->subjectFor('Title', ['name' => str_repeat('é', 300)])));
+        // A value that is not UTF-8 is none: the subject goes on without it.
+        self::assertSame('of x,', $notification->subjectFor('Title', ['name' => "\xFF", 'team' => 'x']));
         self::assertSame('Title', Notification::to(['a@example.com'])->subjectFor('Title', ['name' => 'Ada']));
         self::assertSame([], Notification::to(['a@example.com'], 'No {Name} {1a}')->placeholders());
         self::assertSame(str_repeat('é', 255), Notification::to(['a@example.com'], str_repeat('é', 255))->subject);
