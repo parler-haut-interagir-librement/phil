@@ -59,6 +59,8 @@ downloaded rather than shown; a purified SVG image shows in an `<img>`, and is s
 | The original read as a stream or copied to a path: `readOriginal()`, `copyOriginalTo()`, `StreamingMediaStorage` | Implemented and tested |
 | How a medium was made, as an IPTC digital source type of `phil/creation-disclosure` | Implemented and tested |
 | That type in the XMP of every rendering, and no other metadata: JPEG, PNG, WebP, AVIF | Implemented and tested; read back by ImageMagick and libheif |
+| The original served stripped of its EXIF, GPS position, thumbnails, XMP and IPTC, without decoding it again: JPEG, PNG, WebP, AVIF, GIF | Implemented and tested |
+| The files a PDF carries inside it, listed before it is published, duplicates of a name marked | Implemented and tested |
 
 ## Documentation
 

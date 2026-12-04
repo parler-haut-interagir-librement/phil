@@ -61,4 +61,67 @@ final class JpegXmp
 
         return null;
     }
+
+    /**
+     * The image with every segment that may describe the picture or the person who took it dropped — EXIF and its
+     * thumbnail (IFD1), XMP, IPTC, the FlashPix and multi-picture extensions, comments, any other application segment —
+     * and everything after the end of the image cut off, the secondary images of a multi-picture file among it. The
+     * `JFIF` header loses its thumbnail; the ICC profile (`APP2`) and the `Adobe` segment (`APP14`), which decide the
+     * colours, are kept. `null` when it is not a JPEG image the reader follows to its end.
+     */
+    public static function strip(string $image): ?string
+    {
+        if (!str_starts_with($image, "\xFF\xD8")) {
+            return null;
+        }
+
+        $kept = "\xFF\xD8";
+        $offset = 2;
+        $length = \strlen($image);
+
+        while ($offset + 2 <= $length && "\xFF" === $image[$offset]) {
+            $marker = \ord($image[$offset + 1]);
+
+            if (0xD9 === $marker) {
+                return $kept."\xFF\xD9";
+            }
+
+            $size = Bytes::bigEndian($image, $offset + 2, 2);
+            $end = $offset + 2 + $size;
+
+            if ($size < 2 || $end > $length) {
+                return null;
+            }
+
+            $kept .= self::kept($marker, substr($image, $offset, $end - $offset));
+
+            if (0xDA === $marker) {
+                // The scan: entropy-coded bytes never hold 0xFF 0xD9, so the first one after it ends the image; the
+                // markers between the scans of a progressive image are tables, kept with the bytes.
+                $stop = strpos($image, "\xFF\xD9", $end);
+
+                return false === $stop ? null : $kept.substr($image, $end, $stop + 2 - $end);
+            }
+
+            $offset = $end;
+        }
+
+        return null;
+    }
+
+    /**
+     * A segment as the stripped image keeps it: whole, without its thumbnail, or not at all.
+     */
+    private static function kept(int $marker, string $segment): string
+    {
+        $data = substr($segment, 4);
+
+        return match (true) {
+            0xE0 === $marker => str_starts_with($data, "JFIF\0") && \strlen($data) >= 14 ? "\xFF\xE0\x00\x10".substr($data, 0, 12)."\0\0" : '',
+            0xE2 === $marker => str_starts_with($data, "ICC_PROFILE\0") ? $segment : '',
+            0xEE === $marker => str_starts_with($data, 'Adobe') ? $segment : '',
+            $marker >= 0xE1 && $marker <= 0xEF, 0xFE === $marker => '',
+            default => $segment,
+        };
+    }
 }

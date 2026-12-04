@@ -66,6 +66,8 @@ quand on l'ouvre directement.
 | L'original lu comme un flux ou copié vers un chemin : `readOriginal()`, `copyOriginalTo()`, `StreamingMediaStorage` | Implémenté et testé |
 | Comment un média a été fait, par un type de source numérique de l'IPTC de `phil/creation-disclosure` | Implémenté et testé |
 | Ce type dans le XMP de chaque rendu, et aucune autre métadonnée : JPEG, PNG, WebP, AVIF | Implémenté et testé ; relu par ImageMagick et libheif |
+| L'original servi épuré de son EXIF, de sa position GPS, de ses miniatures, de son XMP et de son IPTC, sans être décodé de nouveau : JPEG, PNG, WebP, AVIF, GIF | Implémenté et testé |
+| Les fichiers qu'un PDF porte en lui, listés avant sa publication, doublons de nom marqués | Implémenté et testé |
 
 ## Documentation
 

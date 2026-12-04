@@ -21,5 +21,6 @@ return static function (RoutingConfigurator $routes): void {
     $routes->add('phil_media_admin_collection', '/collections')->controller([MediaAdminController::class, 'createCollection'])->methods(['POST']);
     $routes->add('phil_media_admin_rename', '/{id}/rename')->controller([MediaAdminController::class, 'rename'])->requirements($id)->methods(['POST']);
     $routes->add('phil_media_admin_move', '/{id}/move')->controller([MediaAdminController::class, 'move'])->requirements($id)->methods(['POST']);
+    $routes->add('phil_media_admin_attachments', '/{id}/attachments')->controller([MediaAdminController::class, 'attachments'])->requirements($id)->methods(['GET']);
     $routes->add('phil_media_admin_delete', '/{id}/delete')->controller([MediaAdminController::class, 'delete'])->requirements($id)->methods(['POST']);
 };

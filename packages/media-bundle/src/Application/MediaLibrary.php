@@ -7,6 +7,8 @@ namespace Phil\MediaBundle\Application;
 use DateTimeImmutable;
 use Phil\MediaBundle\Application\Contract\DeclaredSourceType;
 use Phil\MediaBundle\Application\Contract\SvgPurifier;
+use Phil\MediaBundle\Application\Pdf\PdfAttachments;
+use Phil\MediaBundle\Application\Xmp\PublicOriginal;
 use Phil\MediaBundle\Application\Xmp\SourceTypeXmp;
 use Phil\MediaBundle\Domain\Exception\InvalidMedia;
 use Phil\MediaBundle\Domain\Exception\MediaInUse;
@@ -30,7 +32,7 @@ use Psr\Clock\ClockInterface;
  * With the declared source types, each image rendered from a medium that declares how it was made carries that
  * digital source type in its XMP, `Iptc4xmpExt:DigitalSourceType`, and no other metadata: the marking of generated or
  * edited media survives the stripping of EXIF, GPS and the original's XMP. A rendering of a medium that declares
- * nothing carries no metadata at all.
+ * nothing carries no metadata at all. The original the public is served, `publicOriginal()`, is stripped the same way.
  */
 final readonly class MediaLibrary
 {
@@ -217,6 +219,49 @@ final readonly class MediaLibrary
     }
 
     /**
+     * The current version's file as the public is served it: an image stripped of its metadata — EXIF with its GPS
+     * position and its thumbnail, XMP, IPTC, comments — without being decoded again, and marked with its declared
+     * digital source type when it has one, the only metadata it keeps. Stripped the first time it is asked for, then
+     * kept beside the formats of its version. An image the stripper cannot read is converted whole by the format
+     * `original` instead, which keeps nothing either; a GIF image it cannot read is refused. Any other file is the file.
+     *
+     * @throws InvalidMedia when the file is missing, or an image can be neither stripped nor converted
+     */
+    public function publicOriginal(Media $media): string
+    {
+        $mimeType = $media->file()->mimeType;
+
+        if (!\in_array($mimeType, PublicOriginal::TYPES, true)) {
+            return $this->original($media);
+        }
+
+        $sourceType = $this->sourceTypes?->uriOf($media);
+        $key = \sprintf('formats/%s/%d/original-public%s', $media->id, $media->version(), null === $sourceType ? '' : '-'.hash('xxh3', $sourceType));
+        $served = $this->storage->read($key);
+
+        if (null === $served) {
+            $original = $this->original($media);
+            $type = array_search($mimeType, self::TYPES, true);
+            $served = PublicOriginal::strip($original, $mimeType) ?? $this->converted($media, $original, $type);
+            $served = null === $sourceType || false === $type ? $served : SourceTypeXmp::write($served, $type, $sourceType);
+            $this->storage->write($key, $served);
+        }
+
+        return $served;
+    }
+
+    /**
+     * The files the medium's PDF document carries inside it, to be seen before it is published; `null` for a medium that
+     * is not a PDF document.
+     *
+     * @throws InvalidMedia when the file is missing
+     */
+    public function pdfAttachments(Media $media): ?PdfAttachments
+    {
+        return 'application/pdf' === $media->file()->mimeType ? PdfAttachments::of($this->original($media)) : null;
+    }
+
+    /**
      * The current version's file as a readable stream positioned at its start, which the caller closes. A storage that
      * implements `StreamingMediaStorage` streams it from where it is kept; another one reads it whole first.
      *
@@ -360,6 +405,20 @@ final readonly class MediaLibrary
         $dimensions = @getimagesize($path);
 
         return [FileInfo::of($filename, $mimeType, $size, false === $dimensions ? null : $dimensions[0], false === $dimensions ? null : $dimensions[1]), $contents];
+    }
+
+    /**
+     * An image the stripper cannot read, converted whole to its own type by the format `original`.
+     *
+     * @param string|false $type the file type of the image, `false` for one the processors do not write
+     */
+    private function converted(Media $media, string $original, string|false $type): string
+    {
+        if (false === $type) {
+            throw InvalidMedia::because(\sprintf('The file of %s cannot be served without its metadata.', $media->id));
+        }
+
+        return $this->images->render($original, $this->format('original'), $media->focalPoint(), $type);
     }
 
     private function missing(Media $media): InvalidMedia

@@ -9,11 +9,14 @@ return [
     'paths' => ['src', 'tests'],
     'docs' => ['public' => true, 'words' => ['configurator', 'CSSOM', 'embeddables', 'Flysystem', 'HMAC', 'importmap', 'IPTC', 'libheif', 'libvips']],
     'fuzz' => [
-        // The purifier of SVG images and the writer of the digital source type into renderings, from the seeds of
+        // The purifier of SVG images, the writer of the digital source type into renderings, the stripper of the
+        // originals served to the public and the reader of the attachments of a PDF, from the seeds of
         // tests/Fuzz/corpus/<target>.
         'targets' => [
             'svg-purifier' => 'tests/Fuzz/svg-purifier.php',
             'source-type-xmp' => 'tests/Fuzz/source-type-xmp.php',
+            'public-original' => 'tests/Fuzz/public-original.php',
+            'pdf-attachments' => 'tests/Fuzz/pdf-attachments.php',
         ],
     ],
     'phpstan' => [

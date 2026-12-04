@@ -20,6 +20,9 @@ final class WebpXmp
 
     private const int XMP = 0x04;
 
+    /** The chunks a stripped image keeps. */
+    private const array DRAWN = ['VP8X', 'VP8 ', 'VP8L', 'ALPH', 'ANIM', 'ANMF', 'ICCP'];
+
     /**
      * The image with the packet, or `null` when it is not a WebP image the writer reads.
      */
@@ -52,6 +55,42 @@ final class WebpXmp
         }
 
         $body .= self::chunk('XMP ', $packet);
+
+        return 'RIFF'.pack('V', 4 + \strlen($body)).'WEBP'.$body;
+    }
+
+    /**
+     * The image with the chunks that draw it — the image data, its alpha, the frames of an animation, the ICC profile —
+     * and no other: `EXIF`, `XMP ` and any unknown chunk are dropped, and the flags of `VP8X` say so. A simple image,
+     * without `VP8X`, holds no metadata and is returned as it is. `null` when it is not a WebP image the reader follows.
+     */
+    public static function strip(string $image): ?string
+    {
+        $chunks = self::chunks($image);
+
+        if (null === $chunks || [] === $chunks) {
+            return null;
+        }
+
+        if ('VP8X' !== $chunks[0][0]) {
+            return substr($image, 0, Bytes::littleEndian($image, 4, 4) + 8);
+        }
+
+        if (10 !== \strlen($chunks[0][1])) {
+            return null;
+        }
+
+        $body = '';
+
+        foreach ($chunks as $number => [$type, $bytes]) {
+            if (0 === $number) {
+                $bytes = \chr(\ord($bytes[0]) & ~(self::EXIF | self::XMP)).substr($bytes, 1);
+            }
+
+            if (\in_array($type, self::DRAWN, true)) {
+                $body .= self::chunk($type, $bytes);
+            }
+        }
 
         return 'RIFF'.pack('V', 4 + \strlen($body)).'WEBP'.$body;
     }

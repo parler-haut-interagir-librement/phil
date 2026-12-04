@@ -11,6 +11,8 @@ use Override;
 use Phil\MediaBundle\Application\MediaLibrary;
 use Phil\MediaBundle\PhilMediaBundle;
 use Phil\MediaBundle\Tests\Functional\App\TestKernel;
+use Phil\MediaBundle\Tests\Unit\Fixtures\Images;
+use Phil\MediaBundle\Tests\Unit\Fixtures\Metadata;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -66,6 +68,31 @@ final class MediaBundleTest extends KernelTestCase
         self::assertSame([64, 64], \array_slice((array) getimagesizefromstring((string) $thumb->getContent()), 0, 2));
 
         self::assertSame(404, $kernel->handle(Request::create(explode('?', $urls[0])[0]))->getStatusCode());
+    }
+
+    public function testAnOriginalIsServedWithoutItsGpsPositionOrThumbnail(): void
+    {
+        $jpeg = Images::jpeg(30, 20);
+        $tagged = "\xFF\xD8".Metadata::exifWithGps().Metadata::jpegSegment(0xE1, "Exif\0\0MM\0*IFD1\xFF\xD8thumbnail\xFF\xD9").substr($jpeg, 2);
+        $broken = Images::gif(8, 4);
+        $kernel = self::$kernel;
+        self::assertInstanceOf(HttpKernelInterface::class, $kernel);
+        $library = $this->service(MediaLibrary::class, MediaLibrary::class);
+        $twig = $this->service('twig', Environment::class);
+        $served = [];
+
+        foreach (['photo.jpg' => $tagged, 'broken.gif' => substr($broken, 0, -1)."\x00"] as $name => $contents) {
+            $path = (string) tempnam(sys_get_temp_dir(), 'phil-media-');
+            file_put_contents($path, $contents);
+            $url = html_entity_decode($twig->createTemplate('{{ media_url(media) }}')->render(['media' => $library->upload($path, $name)]));
+            $served[$name] = $kernel->handle(Request::create($url));
+        }
+
+        self::assertSame([200, 'image/jpeg'], [$served['photo.jpg']->getStatusCode(), $served['photo.jpg']->headers->get('Content-Type')]);
+        self::assertStringNotContainsString('Exif', (string) $served['photo.jpg']->getContent());
+        self::assertStringNotContainsString('thumbnail', (string) $served['photo.jpg']->getContent());
+        self::assertSame([30, 20], \array_slice((array) getimagesizefromstring((string) $served['photo.jpg']->getContent()), 0, 2));
+        self::assertSame(404, $served['broken.gif']->getStatusCode());
     }
 
     public function testTheComponentsTheExplorerAndThePicker(): void

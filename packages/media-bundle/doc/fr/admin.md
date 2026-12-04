@@ -30,6 +30,7 @@ phil_media:
 | `phil_media_admin_collection` | `POST /collections` | Une collection : `key` et `name` |
 | `phil_media_admin_rename` | `POST /{id}/rename` | `filename` |
 | `phil_media_admin_move` | `POST /{id}/move` | `collection`, ou `''` pour aucune |
+| `phil_media_admin_attachments` | `GET /{id}/attachments` | Les fichiers qu'un document PDF porte, en page ou en JSON |
 | `phil_media_admin_delete` | `POST /{id}/delete` | Le média, comme `MediaLibrary::delete()` |
 
 ## La liste
@@ -72,6 +73,23 @@ phil_media:
 La mise en page est celle de l'application : ses feuilles de style et l'application Stimulus y vont. Les gabarits du
 bundle sont du HTML simple avec des classes `phil-media-*`, et l'application peut redéfinir n'importe lequel sous
 `templates/bundles/PhilMediaBundle/`.
+
+## Les pièces jointes d'un PDF
+
+Un document PDF peut porter des fichiers en lui — un tableur de noms derrière une affiche, un brouillon resté joint —,
+qui partent avec chacune de ses copies. Chaque PDF de la liste mène à `phil_media_admin_attachments`, qui les liste
+avant que le document soit publié : leurs noms, leurs descriptions et leurs tailles déclarées, et les noms que plus
+d'un porte, chaque doublon marqué. Demandée en JSON, elle répond `{"complete": bool, "files": [{"name",
+"description", "size", "duplicate"}]}`. Un média qui n'est pas un PDF est un `404` ; l'attribut est demandé sur le
+média.
+
+`MediaLibrary::pdfAttachments()` donne la même liste, `PdfAttachments`, ou `null` pour un autre fichier. Elle lit
+chaque spécification de fichier qui en intègre un (`/EF`) — l'arbre `EmbeddedFiles`, les annotations
+`FileAttachment`, un portfolio — dans le fichier tel quel et dans ses flux d'objets compressés, si bien qu'un fichier
+qu'une mise à jour incrémentale a retiré, encore dans les octets, est listé lui aussi. La liste n'est pas `complete`
+quand le document est chiffré, ses noms alors illisibles, quand un flux d'objets n'est pas compressé par
+`FlateDecode` seul ou ne se décompresse pas, ou au-delà de ses limites (16 Mio de flux d'objets, 1 000 fichiers) : on
+ne peut pas dire d'un tel document qu'il ne porte rien, et la page le dit.
 
 ## Stimulus
 

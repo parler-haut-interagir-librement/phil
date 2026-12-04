@@ -28,6 +28,7 @@ phil_media:
 | `phil_media_admin_collection` | `POST /collections` | A collection: `key` and `name` |
 | `phil_media_admin_rename` | `POST /{id}/rename` | `filename` |
 | `phil_media_admin_move` | `POST /{id}/move` | `collection`, or `''` for none |
+| `phil_media_admin_attachments` | `GET /{id}/attachments` | The files a PDF document carries, as a page or as JSON |
 | `phil_media_admin_delete` | `POST /{id}/delete` | The medium, as `MediaLibrary::delete()` |
 
 ## The listing
@@ -68,6 +69,21 @@ phil_media:
 The layout is the application's: its stylesheets and the Stimulus application go there. The bundle's templates are
 plain HTML with `phil-media-*` classes, and the application may override any of them under
 `templates/bundles/PhilMediaBundle/`.
+
+## The attachments of a PDF
+
+A PDF document can carry files inside it — a spreadsheet of names behind a poster, a draft left attached —, which
+leave with every copy of it. Each PDF of the listing links to `phil_media_admin_attachments`, which lists them before
+the document is published: their names, descriptions and declared sizes, and the names more than one bears, each
+duplicate marked. Asked for JSON, it answers `{"complete": bool, "files": [{"name", "description", "size",
+"duplicate"}]}`. A medium that is not a PDF is a `404`; the attribute is asked on the medium.
+
+`MediaLibrary::pdfAttachments()` gives the same list, `PdfAttachments`, or `null` for another file. It reads every file
+specification that embeds a file (`/EF`) — the `EmbeddedFiles` tree, `FileAttachment` annotations, a portfolio — in the
+file as it is and in its compressed object streams, so that a file an incremental update removed, still in the bytes,
+is listed too. The list is not `complete` when the document is encrypted, its names then unreadable, when an object
+stream is not compressed with `FlateDecode` alone or does not inflate, or past its limits (16 MiB of object streams,
+1,000 files): such a document cannot be said to carry nothing, and the page says so.
 
 ## Stimulus
 

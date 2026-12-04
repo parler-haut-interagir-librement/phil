@@ -24,6 +24,7 @@ use Phil\MediaBundle\Tests\Unit\Fixtures\Database;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Entity\Post;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Grants;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Images;
+use Phil\MediaBundle\Tests\Unit\Fixtures\Pdfs;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Twig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -237,6 +238,71 @@ final class AdminTest extends TestCase
         $this->expectException(NotFoundHttpException::class);
         $this->expectExceptionMessageIsOrContains('There is no medium '.$media->id.'.');
         $this->controller->rename($this->post('/', ['filename' => 'd.txt']), $media->id);
+    }
+
+    public function testTheAttachmentsOfAPdfAreListedBeforeItIsPublished(): void
+    {
+        $events = MediaCollection::create('events', 'Événements');
+        $this->repository->save($events);
+        $pdf = $this->library->upload(Images::file(Pdfs::document([
+            1 => '<< /Type /Catalog /Names << /EmbeddedFiles << /Names [(a) 2 0 R (b) 3 0 R] >> >> >>',
+            2 => '<< /Type /Filespec /UF (horaire.csv) /Desc (Samedi) /EF << /F 4 0 R >> >>',
+            3 => '<< /Type /Filespec /UF (horaire.csv) /EF << /F 5 0 R >> >>',
+            4 => Pdfs::embedded('a,b', 2048),
+            5 => Pdfs::embedded('c,d'),
+            6 => '<< /Type /Filespec /EF << >> >>',
+        ])), 'programme.pdf', $events);
+
+        $listing = (string) $this->controller->index($this->current(Request::create('/admin/media/?collection=events')), new PageQuery())->getContent();
+        self::assertStringContainsString('<a class="phil-media-attachments-link" href="/admin/media/'.$pdf->id.'/attachments">Attachments</a>', $listing);
+
+        $page = (string) $this->controller->attachments(Request::create('/'), $pdf->id)->getContent();
+        self::assertStringContainsString('<title>Attachments · programme.pdf</title>', $page);
+        self::assertStringContainsString('Several files bear the same name: horaire.csv.', $page);
+        self::assertSame(2, substr_count($page, '<tr class="phil-media-duplicate">'));
+        self::assertSame(2, substr_count($page, 'horaire.csv <strong>(same name as another)</strong>'));
+        self::assertStringContainsString('<td>Samedi</td>', $page);
+        self::assertStringContainsString('<td>2 KiB</td>', $page);
+        self::assertStringContainsString('<td>(no name)</td>', $page);
+        self::assertStringContainsString('href="/admin/media/?collection=events">Back to the media</a>', $page);
+        self::assertStringNotContainsString('could not be read whole', $page);
+
+        $json = $this->controller->attachments(Request::create('/', server: ['HTTP_ACCEPT' => 'application/json']), $pdf->id);
+        self::assertSame(['complete' => true, 'files' => [
+            ['name' => 'horaire.csv', 'description' => 'Samedi', 'size' => 2048, 'duplicate' => true],
+            ['name' => 'horaire.csv', 'description' => null, 'size' => null, 'duplicate' => true],
+            ['name' => '', 'description' => null, 'size' => null, 'duplicate' => false],
+        ]], json_decode((string) $json->getContent(), true));
+        self::assertSame([['ROLE_ADMIN', $events], ['ROLE_ADMIN', $pdf], ['ROLE_ADMIN', $pdf]], $this->grants->asked);
+    }
+
+    public function testAPdfThatCarriesNothingOrCannotBeReadSaysSo(): void
+    {
+        $empty = $this->library->upload(Images::file(Pdfs::document([1 => '<< /Type /Catalog >>'])), 'empty.pdf');
+        $locked = $this->library->upload(Images::file(Pdfs::document([1 => '<< /Type /Catalog >>'], '/Encrypt 2 0 R')), 'locked.pdf');
+
+        $page = (string) $this->controller->attachments(Request::create('/'), $empty->id)->getContent();
+        self::assertStringContainsString('This document carries no file.', $page);
+        self::assertStringContainsString('href="/admin/media/">Back to the media</a>', $page);
+        self::assertStringNotContainsString('role="alert"', $page);
+        self::assertStringContainsString('could not be read whole', (string) $this->controller->attachments(Request::create('/'), $locked->id)->getContent());
+    }
+
+    public function testOnlyAPdfOpenToTheUserHasAttachments(): void
+    {
+        $image = $this->library->upload(Images::file(Images::png(4, 4)), 'a.png');
+        $pdf = $this->library->upload(Images::file(Pdfs::document([1 => '<< >>'])), 'a.pdf');
+
+        try {
+            $this->controller->attachments(Request::create('/'), $image->id);
+            self::fail('not a PDF');
+        } catch (NotFoundHttpException $notFoundHttpException) {
+            self::assertSame($image->id.' is not a PDF document.', $notFoundHttpException->getMessage());
+        }
+
+        $this->grants->refused = [$pdf];
+        $this->expectException(AccessDeniedHttpException::class);
+        $this->controller->attachments(Request::create('/'), $pdf->id);
     }
 
     public function testAMediumIsMovedOnlyToACollectionOpenToTheUser(): void
