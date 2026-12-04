@@ -1,0 +1,21 @@
+{#
+    The scanner field of `barcode_scanner()`: a text field a handheld scanner types into as a keyboard, the camera
+    button the Stimulus controller shows when the browser reads codes, and the live region that announces each code.
+#}
+<div class="phil-barcode-scanner"
+     data-controller="phil--barcode-bundle--scanner"
+     data-action="keydown->phil--barcode-bundle--scanner#escape"
+     data-phil--barcode-bundle--scanner-prefix-value="{{ prefix }}"
+     data-phil--barcode-bundle--scanner-group-separator-value="{{ group_separator }}"
+     data-phil--barcode-bundle--scanner-suffix-key-value="{{ suffix_key }}"
+     data-phil--barcode-bundle--scanner-camera-value="{{ camera ? 'true' : 'false' }}"
+     data-phil--barcode-bundle--scanner-submit-value="{{ submit ? 'true' : 'false' }}"
+     data-phil--barcode-bundle--scanner-announcement-value="{{ announcement }}"
+     data-phil--barcode-bundle--scanner-camera-error-value="{{ camera_error }}"
+     data-phil--barcode-bundle--scanner-start-label-value="{{ start_label }}"
+     data-phil--barcode-bundle--scanner-stop-label-value="{{ stop_label }}">
+    <label for="{{ id }}">{{ label }}</label>
+    <input type="text" id="{{ id }}" name="{{ name }}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="{{ id }}-status" data-phil--barcode-bundle--scanner-target="input" data-action="keydown->phil--barcode-bundle--scanner#key">
+    <button type="button" hidden aria-pressed="false" aria-controls="{{ id }}" data-phil--barcode-bundle--scanner-target="camera" data-action="phil--barcode-bundle--scanner#toggle">{{ start_label }}</button>
+    <p id="{{ id }}-status" role="status" aria-live="polite" data-phil--barcode-bundle--scanner-target="status"></p>
+</div>

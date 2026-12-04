@@ -1,0 +1,62 @@
+{
+    "name": "phil/barcode-bundle",
+    "description": "Barcodes in Symfony: Twig rendering, validation constraints and scanner input, on top of phil/barcode.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "barcode",
+        "ean",
+        "gtin",
+        "gs1",
+        "scanner",
+        "stimulus",
+        "twig",
+        "validator",
+        "symfony-bundle"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "phil/barcode": "^0.1@dev",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/validator": "^8.2",
+        "twig/twig": "^3.31.1"
+    },
+    "require-dev": {
+        "php-webdriver/webdriver": "^1.16",
+        "phpunit/phpunit": "^13.4",
+        "symfony/event-dispatcher": "^8.2",
+        "symfony/framework-bundle": "^8.2",
+        "symfony/http-foundation": "^8.2",
+        "symfony/http-kernel": "^8.2",
+        "symfony/panther": "^2.4",
+        "symfony/translation": "^8.2",
+        "symfony/twig-bundle": "^8.2"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\BarcodeBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\BarcodeBundle\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}
