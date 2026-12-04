@@ -7,11 +7,15 @@ namespace Phil\IpAnonymizer;
 use Override;
 use Phil\IpAnonymizer\Contract\IpAnonymizer;
 use Phil\IpAnonymizer\Exception\InvalidNetwork;
+use Phil\IpAnonymizer\Internal\EmbeddedIpv4;
 use Phil\IpAnonymizer\Internal\PrefixMask;
 
 /**
  * The network that holds an address, in CIDR notation: `192.0.2.123` becomes `192.0.2.0/24` with the default /24 and
  * /48. Unlike a truncated address, the text says how much was kept.
+ *
+ * As with `Truncation`, an IPv6 address that carries an IPv4 address keeps no more of it than the IPv4 prefix: a
+ * 6to4 address gives a `2002::/40` network, a Teredo address at most a /64.
  */
 final readonly class NetworkGeneralisation implements IpAnonymizer
 {
@@ -28,7 +32,7 @@ final readonly class NetworkGeneralisation implements IpAnonymizer
 
     public function network(IpAddress $address): IpNetwork
     {
-        return IpNetwork::containing($address, IpFamily::V4 === $address->family ? $this->ipv4Prefix : $this->ipv6Prefix);
+        return IpNetwork::containing($address, EmbeddedIpv4::prefixLength($address, $this->ipv4Prefix, $this->ipv6Prefix));
     }
 
     #[Override]

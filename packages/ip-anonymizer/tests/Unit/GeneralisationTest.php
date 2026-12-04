@@ -31,6 +31,12 @@ final class GeneralisationTest extends TestCase
         self::assertSame('2001:db8::/32', new NetworkGeneralisation(8, 32)->anonymize(IpAddress::parse('2001:db8:1::1')));
     }
 
+    public function testKeepsNoMoreOfAnEmbeddedIpv4AddressThanItsPrefix(): void
+    {
+        self::assertSame('2002:c000:200::/40', new NetworkGeneralisation()->anonymize(IpAddress::parse('2002:c000:27b::1')));
+        self::assertSame('2001:0:4136:e378::/64', new NetworkGeneralisation(24, 128)->anonymize(IpAddress::parse('2001:0:4136:e378:8000:63bf:3fff:fdd2')));
+    }
+
     public function testRefusesAnIpv4PrefixOutOfBounds(): void
     {
         $this->expectException(InvalidNetwork::class);
@@ -51,6 +57,7 @@ final class GeneralisationTest extends TestCase
 
         self::assertSame('private', $generalisation->anonymize(IpAddress::parse('10.1.2.3')));
         self::assertSame('public', $generalisation->anonymize(IpAddress::parse('8.8.8.8')));
+        self::assertSame('private', $generalisation->anonymize(IpAddress::parse('2002:c0a8:101::1')));
     }
 
     public function testGivesTheLabelOfANetworkElseTheFallback(): void

@@ -4,6 +4,29 @@ All notable changes to `phil/ip-anonymizer` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Added
+
+- `AddressScope::Amt`, the anycast relays of Automatic Multicast Tunneling (`192.52.193.0/24`, `2001:3::/32`), and
+  `AddressScope::As112`, the anycast sinks of AS112 (`192.31.196.0/24`, `192.175.48.0/24`, `2001:4:112::/48`,
+  `2620:4f:8000::/48`).
+
+### Changed
+
+- The deprecated 6to4 relay anycast `192.88.99.0/24` is `reserved`; a 6to4 (`2002::/16`) or Teredo (`2001::/32`)
+  address has the scope of the IPv4 address of its client. The scopes follow the special-purpose address registries
+  of IANA as updated on 2025-10-09.
+
+### Security
+
+- `Truncation` and `NetworkGeneralisation` no longer let the IPv4 address of the client through an IPv6 address that
+  carries it: a 6to4 address keeps at most `16 + ipv4Prefix` bits — its /48 held the whole IPv4 address, more than the
+  IPv4 /24 —, a Teredo address at most the 64 bits of its server, and an address of the NAT64 prefix `64:ff9b::/96` at
+  most `96 + ipv4Prefix` bits.
+
 ## 0.1.0-alpha - 2026-11-12
 
 ### Added
