@@ -34,12 +34,27 @@ enum AddressScope: string
     /** The IPv4/IPv6 translation prefixes `64:ff9b::/96` and `64:ff9b:1::/48`. */
     case Translation = 'translation';
 
+    /** The anycast relays of Automatic Multicast Tunneling (RFC 7450), `192.52.193.0/24` and `2001:3::/32`. */
+    case Amt = 'amt';
+
+    /**
+     * The anycast sinks of AS112 (RFC 7534, RFC 7535) for reverse lookups of private addresses: `192.31.196.0/24`,
+     * `192.175.48.0/24`, `2001:4:112::/48` and `2620:4f:8000::/48`.
+     */
+    case As112 = 'as112';
+
     /** `224.0.0.0/4`, `ff00::/8`. */
     case Multicast = 'multicast';
 
-    /** `192.0.0.0/24`, `240.0.0.0/4` with the broadcast address, and IPv6 outside `2000::/3` and the ranges above. */
+    /**
+     * `192.0.0.0/24`, the deprecated 6to4 relay anycast `192.88.99.0/24` (RFC 7526), `240.0.0.0/4` with the broadcast
+     * address, and IPv6 outside `2000::/3` and the ranges above.
+     */
     case Reserved = 'reserved';
 
-    /** Every other IPv4 address, and the global unicast IPv6 `2000::/3` outside the ranges above. */
+    /**
+     * Every other IPv4 address, and the global unicast IPv6 `2000::/3` outside the ranges above. A 6to4 or Teredo
+     * address has the scope of the IPv4 address of its client.
+     */
     case Public = 'public';
 }
