@@ -47,6 +47,18 @@ final class FailingSessions implements AccountSessionRepository
     }
 
     #[Override]
+    public function forAccount(string $accountId): array
+    {
+        return $this->inner->forAccount($accountId);
+    }
+
+    #[Override]
+    public function forget(string $accountId): int
+    {
+        return $this->inner->forget($accountId);
+    }
+
+    #[Override]
     public function save(AccountSession ...$sessions): void
     {
         if ($this->failNext) {

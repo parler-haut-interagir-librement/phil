@@ -19,8 +19,9 @@ use Symfony\Component\Security\Core\Signature\SignatureHasher;
 /**
  * The signatures of the links sent by email, through the `SignatureHasher` of Symfony Security, the one its login
  * links use: an HMAC over the account, the expiry and properties of the account, under a secret of its own for each
- * purpose. A link that verifies an address is signed over the address and when it was verified; a link that resets a
- * password over its hash and when it was last changed. Each one stops working once used.
+ * purpose. A link that verifies an address is signed over the address and when it was verified; a link that confirms a
+ * change of address over the address and the one that waits; a link that resets a password over its hash and when it
+ * was last changed. Each one stops working once used.
  *
  * In the signed mode, the default, nothing is stored: a link works until it expires or the properties it was signed
  * over change. In the stored mode — with a `LinkTokenRepository` — the link carries a random token instead, and the
@@ -34,9 +35,11 @@ final readonly class SignedLinks
 
     public const string RESET = 'reset';
 
+    public const string CHANGE = 'change';
+
     public const int TOKEN_BYTES = 32;
 
-    private const array PROPERTIES = [self::VERIFY => ['email', 'emailVerifiedAt'], self::RESET => ['password', 'passwordChangedAt']];
+    private const array PROPERTIES = [self::VERIFY => ['email', 'emailVerifiedAt'], self::RESET => ['password', 'passwordChangedAt'], self::CHANGE => ['email', 'pendingEmail']];
 
     public function __construct(
         #[SensitiveParameter]

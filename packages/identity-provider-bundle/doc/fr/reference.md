@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d1132c97ec0c73e247d51f8c1eb2c026dee12c4ca2f5016192e0f1a10f72d4ec -->
+<!-- phil-dev source-sha256=a297288bdc7f7435979a0bdec812c867a8ad3122bc788a7d2a943620debe624c -->
 # Référence
 
 ## Types publics
@@ -8,9 +8,11 @@
 | `PhilIdentityProviderBundle` | Le bundle : sa configuration `phil_identity_provider`, ses associations Doctrine et ses services. |
 | `Application\Accounts` | Inscription, adresses, noms, mots de passe, échecs de connexion, états. |
 | `Application\AccountAddresses` | Les adresses de récupération et d'avis d'un compte. |
+| `Application\AccountErasure` | L'export et l'effacement de ce que le bundle garde d'un compte. |
+| `Infrastructure\Privacy\IdentityPrivacy` | Cet export et cet effacement, confiés à `phil/privacy-bundle` quand il est installé. |
 | `Application\EmailCanonicalizer` | La forme canonique d'une adresse, son sous-adressage omis sur demande. |
 | `Application\Identifier\UlidAccountIdGenerator`, `UuidV7AccountIdGenerator` | Les identifiants des nouveaux comptes : ULID ou UUIDv7. |
-| `Application\AccountLinks`, `Application\SignedLinks` | Les liens qui vérifient une adresse et réinitialisent un mot de passe, signés ou conservés. |
+| `Application\AccountLinks`, `Application\SignedLinks` | Les liens qui vérifient une adresse, confirment un changement d'adresse et réinitialisent un mot de passe, signés ou conservés. |
 | `Application\PasswordRules` | Ce qu'un nouveau mot de passe doit être. |
 | `Application\Passkeys` | Les cérémonies WebAuthn et la liste des clés d'accès. |
 | `Application\SecondFactors` | L'application d'authentification et les codes de récupération. |
@@ -58,7 +60,7 @@
 
 | Module | Routes |
 |---|---|
-| `accounts` | `phil_identity_provider_register` `/register`, `_verify_email` `/verify-email`, `_resend_verification` `/account/verification`, `_account` `/account`, `_account_profile` `/account/profile`, `_account_email` `/account/email` |
+| `accounts` | `phil_identity_provider_register` `/register`, `_verify_email` `/verify-email`, `_confirm_email` `/confirm-email`, `_resend_verification` `/account/verification`, `_account` `/account`, `_account_profile` `/account/profile`, `_account_email` `/account/email` |
 | `password` | `_forgot_password` `/forgot-password`, `_reset_password` `/reset-password`, `_account_password` `/account/password` |
 | `passkeys` | `_passkeys` `/account/passkeys`, `_passkeys_options`, `_passkeys_register`, `_passkeys_rename`, `_passkeys_remove`, `_passkey_login_options` `/passkey/options`, `_passkey_login` `/passkey/login` |
 | `totp` | `_totp` `/account/two-factor`, `_totp_confirm`, `_totp_disable`, `_challenge` `/two-factor`, `_code_check` `/two-factor/check` |
@@ -79,6 +81,8 @@ Chaque nom commence par `phil_identity_provider`.
 `phil_identity_consent`, `phil_identity_code`, `phil_identity_token`, `phil_identity_revoked_family`,
 `phil_identity_assertion`, `phil_identity_signing_key`, et `phil_identity_link_token` avec `links.mode: stored`.
 Chaque colonne `account_id` contient 36 caractères, l'identifiant de `accounts.id_generator`.
+
+`phil_identity_account.pending_email` contient l'adresse qui attend son lien, nulle quand aucun changement n'attend.
 
 Chaque colonne d'instant est mappée en `datetime_utc_immutable` : écrite et lue en UTC, quel que soit le fuseau
 horaire du processus.

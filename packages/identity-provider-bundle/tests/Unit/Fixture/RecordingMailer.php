@@ -14,7 +14,7 @@ use Phil\IdentityProviderBundle\Domain\Model\Session\AccountSession;
  */
 final class RecordingMailer implements AccountMailer
 {
-    /** @var list<array{string, string, string}> the message, the account and the link or the device */
+    /** @var list<array{string, string, string}> the message, the account and the link, the device or the former address */
     public array $sent = [];
 
     /**
@@ -31,6 +31,18 @@ final class RecordingMailer implements AccountMailer
     public function sendVerification(Account $account, string $url): void
     {
         $this->sent[] = ['verify', $account->id(), $url];
+    }
+
+    #[Override]
+    public function sendEmailChange(Account $account, string $url): void
+    {
+        $this->sent[] = ['change', $account->id(), $url];
+    }
+
+    #[Override]
+    public function sendEmailChanged(Account $account, string $previous): void
+    {
+        $this->sent[] = ['changed', $account->id(), $previous];
     }
 
     #[Override]

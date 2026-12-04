@@ -1,0 +1,9 @@
+{# The text part of the message confirm_email: the greeting, what the link does and how long it lasts, then the link in full, on its own line, for the readers that show no HTML. #}
+{% set d = 'phil_identity_provider' %}
+{{ name is not null ? 'email.greeting_name'|trans({'%name%': name}, d) : 'email.greeting'|trans({}, d) }}
+
+{{ 'email.confirm_email.body'|trans({'%site%': site, '%email%': address}, d) }}
+
+{{ url }}
+
+{{ 'email.ignore'|trans({}, d) }}

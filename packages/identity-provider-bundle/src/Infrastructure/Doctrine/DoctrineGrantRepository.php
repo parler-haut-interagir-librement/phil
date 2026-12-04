@@ -20,7 +20,8 @@ use Phil\IdentityProviderBundle\Domain\Model\Oidc\UsedAssertion;
  * `phil_identity_revoked_family`; each save is flushed, the purge is one statement by table. A code is used, and a
  * refresh token rotated, by one conditional `UPDATE`, whose count of rows tells the one request that won; a client
  * assertion and the mark of a revoked family are recorded by one `INSERT` on the connection, outside the unit of work,
- * the key of the row refusing the second. Every instant is written and read in UTC.
+ * the key of the row refusing the second. The removal of an account's codes and tokens is one statement by table. Every
+ * instant is written and read in UTC.
  */
 final readonly class DoctrineGrantRepository implements GrantRepository
 {
@@ -149,6 +150,22 @@ final readonly class DoctrineGrantRepository implements GrantRepository
         }
 
         return true;
+    }
+
+    #[Override]
+    public function forget(string $accountId): int
+    {
+        $removed = 0;
+
+        foreach ([AuthorizationCode::class, IssuedToken::class] as $class) {
+            $count = $this->entityManager->createQuery(\sprintf('DELETE FROM %s g WHERE g.accountId = :account', $class))
+                ->setParameter('account', $accountId)
+                ->execute();
+            \assert(\is_int($count));
+            $removed += $count;
+        }
+
+        return $removed;
     }
 
     #[Override]

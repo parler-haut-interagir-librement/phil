@@ -8,7 +8,8 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
 /**
  * The bundle's declared dependencies, checked against the bundle installed on its own.
  *
- * The optional integrations — `phil/audit-bundle` for the audit trail, `symfony/console` for the commands,
+ * The optional integrations — `phil/audit-bundle` for the audit trail, `phil/privacy-bundle` for the export and the
+ * erasure of an account's data, `symfony/console` for the commands,
  * `symfony/key-management` for the encryption of secrets, `symfony/mailer`, `symfony/mime`, `symfony/twig-bridge` and
  * `symfony/translation-contracts` for the emails, `symfony/notifier` for the SMS codes, `symfony/messenger` and
  * `symfony/http-client-contracts` for the back-channel logout — are used by the production
@@ -20,6 +21,7 @@ return new Configuration()
     ->addPathToScan(__DIR__.'/tests', isDev: true)
     ->ignoreErrorsOnPackages([
         'phil/audit-bundle',
+        'phil/privacy-bundle',
         'symfony/console',
         'symfony/http-client-contracts',
         'symfony/key-management',

@@ -8,6 +8,7 @@ use DateMalformedStringException;
 use DateTimeImmutable;
 use Phil\AuditBundle\Application\AuditTrail;
 use Phil\IdentityProviderBundle\Application\AccountAddresses;
+use Phil\IdentityProviderBundle\Application\AccountErasure;
 use Phil\IdentityProviderBundle\Application\AccountLinks;
 use Phil\IdentityProviderBundle\Application\Accounts;
 use Phil\IdentityProviderBundle\Application\Contract\AccountIdGenerator;
@@ -110,6 +111,7 @@ use Phil\IdentityProviderBundle\Infrastructure\Messenger\MessengerLogoutNotifier
 use Phil\IdentityProviderBundle\Infrastructure\Messenger\SendLogoutToken;
 use Phil\IdentityProviderBundle\Infrastructure\Messenger\SendLogoutTokenHandler;
 use Phil\IdentityProviderBundle\Infrastructure\Notifier\NotifierSmsSender;
+use Phil\IdentityProviderBundle\Infrastructure\Privacy\IdentityPrivacy;
 use Phil\IdentityProviderBundle\Infrastructure\Routing\RouteLoader;
 use Phil\IdentityProviderBundle\Infrastructure\Routing\RouterLinkOrigin;
 use Phil\IdentityProviderBundle\Infrastructure\Secret\KeyManagementSecretCipher;
@@ -135,6 +137,7 @@ use Phil\Passwords\Breach\Adapter\PwnedPasswordsSource;
 use Phil\Passwords\Breach\BreachChecker;
 use Phil\Passwords\Strength\Score;
 use Phil\Passwords\Strength\StrengthEstimator;
+use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Phil\RateLimit\RateLimitGuard;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\Console\Command\Command;
@@ -248,6 +251,11 @@ final class IdentityProviderServices
     /** The SMS transports of the Notifier component, which the codes go through without the bus. */
     public const string TEXTER_TRANSPORTS = 'texter.transports';
 
+    /** The tags phil/privacy-bundle collects its exporters and erasers by. */
+    public const string PRIVACY_EXPORTER_TAG = 'phil_privacy.exporter';
+
+    public const string PRIVACY_ERASER_TAG = 'phil_privacy.eraser';
+
     /** The stores of each module, with their Doctrine and memory implementations. */
     private const array REPOSITORIES = [
         Modules::ACCOUNTS => [
@@ -301,7 +309,40 @@ final class IdentityProviderServices
             self::oidc($container, $config, $clock);
         }
 
+        self::erasure($container, $clock);
         self::pages($container, $config, $modules);
+    }
+
+    /**
+     * The export and the erasure of an account's data, given to phil/privacy-bundle when it is installed: each store
+     * of a module turned off is left out.
+     */
+    private static function erasure(ContainerBuilder $container, Reference $clock): void
+    {
+        $optional = static fn (string $id): Reference => new Reference($id, ContainerInterface::NULL_ON_INVALID_REFERENCE);
+        $container->register(AccountErasure::class, AccountErasure::class)
+            ->setArguments([
+                new Reference(AccountRepository::class),
+                new Reference(AccountAddressRepository::class),
+                new Reference(Journal::class),
+                $clock,
+                $optional(Sessions::class),
+                $optional(AccountSessionRepository::class),
+                $optional(GrantRepository::class),
+                $optional(ClientRepository::class),
+                $optional(PasskeyRepository::class),
+                $optional(SecondFactorRepository::class),
+                $optional(LinkedIdentityRepository::class),
+                new Reference(SignedLinks::class),
+            ])
+            ->setPublic(true);
+
+        if (interface_exists(PersonalDataEraser::class)) {
+            $container->register(IdentityPrivacy::class, IdentityPrivacy::class)
+                ->setArguments([new Reference(AccountErasure::class)])
+                ->addTag(self::PRIVACY_EXPORTER_TAG)
+                ->addTag(self::PRIVACY_ERASER_TAG);
+        }
     }
 
     /**

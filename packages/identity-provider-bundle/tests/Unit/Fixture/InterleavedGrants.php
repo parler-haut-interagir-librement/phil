@@ -107,6 +107,12 @@ final class InterleavedGrants implements GrantRepository
     }
 
     #[Override]
+    public function forget(string $accountId): int
+    {
+        return $this->inner->forget($accountId);
+    }
+
+    #[Override]
     public function purge(DateTimeImmutable $before): int
     {
         return $this->inner->purge($before);

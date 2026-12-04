@@ -74,6 +74,81 @@ final class AccountFlowTest extends FunctionalTestCase
         self::assertSelectorTextContains('h1', 'Check your email');
     }
 
+    public function testANewAddressWaitsForItsLinkThenTheFormerOneIsTold(): void
+    {
+        $this->account();
+        $this->account('bob@example.com');
+        $this->signIn();
+        $crawler = $this->client->request('GET', '/account');
+        $this->client->submit($crawler->selectButton('Change the address')->form(['email' => 'ada@lovelace.example']));
+        self::assertResponseRedirects('/account?sent=1', 303);
+        $crawler = $this->client->followRedirect();
+        self::assertSelectorTextContains('main', 'ada@lovelace.example waits');
+        self::assertCount(1, $crawler->selectButton('Send the link again'));
+
+        // The account still signs in, and receives its links, at the former address, verified.
+        $stored = $this->accounts()->findByEmail('ada@example.com');
+        self::assertNotNull($stored);
+        self::assertSame('ada@lovelace.example', $stored->pendingEmail());
+        self::assertTrue($stored->isEmailVerified());
+        self::assertNull($this->accounts()->findByEmail('ada@lovelace.example'));
+        self::assertEmailCount(1);
+        $email = self::getMailerMessage();
+        self::assertInstanceOf(Email::class, $email);
+        self::assertSame('ada@lovelace.example', $email->getTo()[0]->getAddress());
+        self::assertSame('Confirm your new email address for Example', $email->getSubject());
+        self::assertStringContainsString('with ada@lovelace.example from now on', (string) $email->getTextBody());
+        preg_match('#href="([^"]+)"#', (string) $email->getHtmlBody(), $link);
+        $url = html_entity_decode($link[1] ?? '');
+        self::assertStringStartsWith('http://localhost/confirm-email?account='.$stored->id().'&expires=', $url);
+
+        $crawler = $this->client->request('GET', $url);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('h1', 'Confirm your new address');
+        self::assertSelectorTextContains('main', 'Confirm that ada@lovelace.example is yours');
+        self::assertSame('ada@example.com', $this->accounts()->get($stored->id())?->email(), 'Opening the link, as a mail scanner does, changes nothing.');
+        $form = $crawler->selectButton('Confirm')->form();
+
+        $this->client->request('POST', '/confirm-email', ['_token' => 'forged'] + array_diff_key($form->getValues(), ['_token' => true]));
+        self::assertResponseStatusCodeSame(403);
+        $this->client->request('POST', '/confirm-email', ['signature' => 'forged'] + $form->getValues());
+        self::assertResponseStatusCodeSame(410);
+
+        $this->client->submit($form);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('h1', 'Address changed');
+        $changed = $this->accounts()->get($stored->id());
+        self::assertSame(['ada@lovelace.example', null, true], [$changed?->email(), $changed?->pendingEmail(), $changed?->isEmailVerified()]);
+        self::assertEmailCount(2);
+        $notice = self::getMailerMessage(1);
+        self::assertInstanceOf(Email::class, $notice);
+        self::assertSame('ada@example.com', $notice->getTo()[0]->getAddress());
+        self::assertSame('Your email address changed on Example', $notice->getSubject());
+        self::assertStringContainsString('now signs in with ada@lovelace.example', (string) $notice->getTextBody());
+
+        $this->client->request('GET', $url);
+        self::assertResponseStatusCodeSame(410);
+        $this->client->submit($form);
+        self::assertResponseStatusCodeSame(410);
+
+        // An address another account takes meanwhile is refused when the link is followed.
+        $crawler = $this->client->request('GET', '/account');
+        $this->client->submit($crawler->selectButton('Change the address')->form(['email' => 'carol@example.com']));
+        $message = self::getMailerMessage(2);
+        self::assertInstanceOf(Email::class, $message);
+        preg_match('#href="([^"]+)"#', (string) $message->getHtmlBody(), $link);
+        $this->account('carol@example.com');
+        $crawler = $this->client->request('GET', html_entity_decode($link[1] ?? ''));
+        $this->client->submit($crawler->selectButton('Confirm')->form());
+        self::assertResponseStatusCodeSame(409);
+        self::assertSelectorTextContains('[role="alert"]', 'Another account already has this address.');
+        self::assertSame('ada@lovelace.example', $this->accounts()->get($stored->id())?->email());
+
+        $crawler = $this->client->request('GET', '/account');
+        $this->client->submit($crawler->selectButton('Change the address')->form(['email' => 'bob@example.com']));
+        self::assertResponseStatusCodeSame(422);
+    }
+
     public function testARefusedRegistrationSaysWhy(): void
     {
         $crawler = $this->client->request('GET', '/register');

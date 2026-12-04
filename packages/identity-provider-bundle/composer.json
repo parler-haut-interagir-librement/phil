@@ -59,6 +59,7 @@
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
         "phil/audit-bundle": "^0.1@dev",
+        "phil/privacy-bundle": "^0.4@dev",
         "phil/ux-kit": ">=0.5.0-alpha <1.0",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
@@ -85,6 +86,7 @@
     },
     "suggest": {
         "phil/audit-bundle": "To write every event of the accounts to a hash-chained audit trail",
+        "phil/privacy-bundle": "For an account's data in the export and the erasure of a person's data: sessions closed, tokens, passkeys and second factors deleted, the account closed and emptied",
         "phil/ux-kit": "For the recipes the templates draw — Alert, Button, Card, Field, Input —, through the Symfony UX Toolkit",
         "symfony/console": "For the commands of the clients, the rotation of the keys and the purge",
         "symfony/http-client": "For the back-channel logout: the logout tokens posted to the clients",

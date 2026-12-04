@@ -137,6 +137,16 @@ final class InMemoryGrantRepository implements GrantRepository, ResetInterface
     }
 
     #[Override]
+    public function forget(string $accountId): int
+    {
+        $count = \count($this->codes) + \count($this->tokens);
+        $this->codes = array_filter($this->codes, static fn (AuthorizationCode $code): bool => $code->accountId() !== $accountId);
+        $this->tokens = array_filter($this->tokens, static fn (IssuedToken $token): bool => $token->accountId() !== $accountId);
+
+        return $count - \count($this->codes) - \count($this->tokens);
+    }
+
+    #[Override]
     public function purge(DateTimeImmutable $before): int
     {
         $count = \count($this->codes) + \count($this->tokens) + \count($this->assertions) + \count($this->revokedFamilies);

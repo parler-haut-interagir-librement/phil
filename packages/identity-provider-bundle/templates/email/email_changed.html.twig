@@ -1,0 +1,5 @@
+{# The notice of a change of the sign-in address, sent to the former address: what changed and what to do if it was not the owner. #}
+{% set d = 'phil_identity_provider' %}
+<p>{{ name is not null ? 'email.greeting_name'|trans({'%name%': name}, d) : 'email.greeting'|trans({}, d) }}</p>
+<p>{{ 'email.email_changed.body'|trans({'%site%': site, '%email%': address}, d) }}</p>
+<p>{{ 'email.email_changed.action'|trans({}, d) }}</p>

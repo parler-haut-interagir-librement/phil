@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\IdentityProviderBundle\Tests\Functional;
 
+use Phil\IdentityProviderBundle\Application\AccountLinks;
 use Phil\IdentityProviderBundle\Application\Accounts;
 use Phil\IdentityProviderBundle\Application\SecondFactors;
 use Phil\IdentityProviderBundle\Application\Sessions;
@@ -27,6 +28,7 @@ use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Authenticator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\Mime\Email;
 
 /**
  * The authenticator application as a second step, step-up before sensitive actions, passkeys, and sessions closed
@@ -220,14 +222,39 @@ final class SecurityFlowTest extends FunctionalTestCase
         $crawler = $this->client->followRedirect();
         self::assertSame(['rpId' => 'localhost', 'userId' => Base64Url::encode($account->id()), 'name' => 'ada@example.com', 'displayName' => 'Countess of Lovelace'], $this->signals($crawler), 'the names, not the passkeys');
 
-        // The address changes after a proof by the passkey, the strongest method: the page it leads back to signals it.
+        // The address changes after a proof by the passkey, the strongest method, and only once the link sent to the
+        // new address is followed: until then, the page signals the address the account still signs in with.
         $this->client->submit($crawler->selectButton('Change the address')->form(['email' => 'ada@lovelace.example']));
         self::assertResponseRedirects('/reauthenticate');
         $stored = $this->accounts()->findByEmail('ada@example.com');
         self::assertNotNull($stored);
         $this->service(Accounts::class)->changeEmail($stored, 'ada@lovelace.example');
         $crawler = $this->client->request('GET', '/account?sent=1');
-        self::assertSame('ada@lovelace.example', $this->signals($crawler)['name']);
+        self::assertSame('ada@example.com', $this->signals($crawler)['name'], 'a typo is never signalled');
+        self::assertSelectorTextContains('main', 'ada@lovelace.example waits');
+
+        $this->service(AccountLinks::class)->sendEmailChange($stored);
+        $email = self::getMailerMessage();
+        self::assertInstanceOf(Email::class, $email);
+        preg_match('#href="([^"]+)"#', (string) $email->getHtmlBody(), $link);
+        $crawler = $this->client->request('GET', html_entity_decode($link[1] ?? ''));
+        $crawler = $this->client->submit($crawler->selectButton('Confirm')->form());
+        self::assertSelectorTextContains('h1', 'Address changed');
+        self::assertSame('ada@lovelace.example', $this->signals($crawler)['name'], 'the change made is signalled');
+
+        // Followed from a browser where another account, or none, is signed in, the page signals nothing.
+        $stored = $this->accounts()->findByEmail('ada@lovelace.example');
+        self::assertNotNull($stored);
+        $this->service(Accounts::class)->changeEmail($stored, 'countess@lovelace.example');
+        $this->service(AccountLinks::class)->sendEmailChange($stored);
+        $email = self::getMailerMessage(2);
+        self::assertInstanceOf(Email::class, $email);
+        preg_match('#href="([^"]+)"#', (string) $email->getHtmlBody(), $link);
+        $this->client->request('GET', '/logout');
+        $crawler = $this->client->request('GET', html_entity_decode($link[1] ?? ''));
+        $crawler = $this->client->submit($crawler->selectButton('Confirm')->form());
+        self::assertSelectorTextContains('h1', 'Address changed');
+        self::assertCount(0, $crawler->filter('[data-controller="phil--identity-provider-bundle--passkey-signal"]'));
     }
 
     /**

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=61ae2e84525e41de0cfad7da4ff84fddbecd77050220203e9dafcafeebbf9ff0 -->
+<!-- phil-dev source-sha256=75ee18de68e47f73da85a9d4d80de7bbb8474856c13a4fe9101cf6c9da72a65c -->
 # phil/identity-provider-bundle
 
 **Une brique d'identité ouverte pour Symfony : des comptes, un module par façon de se connecter et un fournisseur OpenID Connect.**
@@ -31,7 +31,7 @@ le minimum sur les personnes — aucune adresse de leur connexion, aucun jeton d
 
 | Partie | État |
 |---|---|
-| Comptes : inscription sans révéler qui a un compte, limitée par client et par adresse, identifiants d'un générateur (ULID ou UUIDv7), adresses canoniques, adresses de récupération et d'avis, états génériques, adresses vérifiées par des liens signés ou conservés confirmés par un formulaire, liens des courriels sur l'adresse canonique du site, page du compte | Implémenté et testé |
+| Comptes : inscription sans révéler qui a un compte, limitée par client et par adresse, identifiants d'un générateur (ULID ou UUIDv7), adresses canoniques, adresses de récupération et d'avis, états génériques, adresses vérifiées par des liens signés ou conservés confirmés par un formulaire, liens des courriels sur l'adresse canonique du site, nouvelle adresse retenue jusqu'au lien suivi et ancienne avertie, page du compte | Implémenté et testé |
 | Mots de passe : Argon2id, force et fuites vérifiées par `phil/passwords`, réinitialisation par un lien signé sur le mot de passe et servi une fois, autres sessions fermées à chaque changement, verrou progressif qui peut être désactivé, limiteur de connexion par identifiant pour `login_throttling` | Implémenté et testé |
 | Clés d'accès : enregistrement, connexion, renommage, retrait ; la dernière façon de se connecter est conservée ; AAGUID et indicateurs de copie de secours enregistrés, attestation `packed` lue contre des racines de confiance, politique des marques et des clés d'accès synchronisées | Implémenté et testé |
 | Application d'authentification (TOTP), codes de récupération, deuxième étape d'une connexion | Implémenté et testé |
@@ -43,6 +43,7 @@ le minimum sur les personnes — aucune adresse de leur connexion, aucun jeton d
 | Fournisseur OpenID Connect : découverte, JWKS avec rotation, clés de signature de la base de données, de fichiers ou d'un module de sécurité matériel, clés chargées une seule fois, flux du code avec PKCE, rotation de l'actualisation, userinfo, révocation, introspection, déconnexion, déconnexion par canal arrière, sujets opaques et par paire, consentement | Implémenté et testé |
 | Magasins Doctrine sur SQLite, MySQL 8.4 et PostgreSQL 17 ; magasins en mémoire pour les tests | Implémenté et testé |
 | Gabarits dessinés avec les recettes du kit, des contrôleurs Stimulus pour les clés d'accès, leur saisie automatique et leurs signaux | Implémenté et testé |
+| Export et effacement des données d'un compte par `phil/privacy-bundle` quand il est installé : sessions fermées, jetons, clés d'accès, seconds facteurs et identités liées supprimés, compte vidé sauf son identifiant | Implémenté et testé |
 | Piste d'audit par `phil/audit-bundle` quand il est installé ; secrets chiffrés par le composant KeyManagement, en clair seulement quand la configuration le dit | Implémenté et testé |
 | Suite de conformité de l'OpenID Foundation : plans Basic OP, Config OP et RP-Initiated Logout OP, dans Docker | Exécutée et réussie — voir [Conformité OpenID](doc/fr/openid-conformance.md) |
 | Certification par l'OpenID Foundation, revue de sécurité par quelqu'un d'autre | Avant l'utilisation en production — voir [Modèle de menaces](doc/fr/threat-model.md) et [Guide du réviseur](doc/fr/security-review.md) |

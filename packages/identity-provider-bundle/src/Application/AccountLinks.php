@@ -15,8 +15,9 @@ use Phil\IdentityProviderBundle\Domain\Model\Account\Account;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
- * The links sent by email to verify an address and to reset a password: signed by `SignedLinks`, absolute, carrying
- * the account identifier, the expiry and the signature, never the address. A reset asked for an unknown address sends
+ * The links sent by email to verify an address, to confirm a change of address and to reset a password: signed by
+ * `SignedLinks`, absolute, carrying the account identifier, the expiry and the signature, never the address. The link
+ * that confirms a change goes to the address that waits; once it is followed, a notice goes to the former address. A reset asked for an unknown address sends
  * nothing and answers the same, so that the form tells nobody who has an account. Each link is put on the canonical
  * origin by `LinkOrigin`, never on the host the request named.
  *
@@ -28,6 +29,8 @@ final readonly class AccountLinks
     public const string VERIFY_ROUTE = 'phil_identity_provider_verify_email';
 
     public const string RESET_ROUTE = 'phil_identity_provider_reset_password';
+
+    public const string CHANGE_ROUTE = 'phil_identity_provider_confirm_email';
 
     public function __construct(
         private SignedLinks $links,
@@ -50,6 +53,25 @@ final readonly class AccountLinks
         if (!$account->isEmailVerified()) {
             $this->mailer?->sendVerification($account, $this->verificationUrl($account));
         }
+    }
+
+    /**
+     * The link that confirms the change of address that waits, sent to that address; nothing when no change waits.
+     */
+    public function sendEmailChange(Account $account): void
+    {
+        if (null !== $account->pendingEmail()) {
+            $url = $this->absolute(self::CHANGE_ROUTE, ['account' => $account->id()] + $this->links->sign(SignedLinks::CHANGE, $account));
+            $this->mailer?->sendEmailChange($account, $url);
+        }
+    }
+
+    /**
+     * The notice to the former address that the sign-in address changed.
+     */
+    public function sendEmailChanged(Account $account, string $previous): void
+    {
+        $this->mailer?->sendEmailChanged($account, $previous);
     }
 
     public function requestPasswordReset(string $email): void

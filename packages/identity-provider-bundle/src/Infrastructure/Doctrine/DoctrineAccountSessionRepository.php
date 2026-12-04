@@ -12,7 +12,8 @@ use Phil\IdentityProviderBundle\Domain\Contract\AccountSessionRepository;
 use Phil\IdentityProviderBundle\Domain\Model\Session\AccountSession;
 
 /**
- * The signed-in sessions in `phil_identity_session`; each save is flushed, the purge is one statement.
+ * The signed-in sessions in `phil_identity_session`; each save is flushed, the purge and the removal of an account's
+ * sessions are one statement each.
  */
 final readonly class DoctrineAccountSessionRepository implements AccountSessionRepository
 {
@@ -43,6 +44,22 @@ final readonly class DoctrineAccountSessionRepository implements AccountSessionR
     public function knowsDevice(string $accountId, string $device): bool
     {
         return null !== $this->entityManager->getRepository(AccountSession::class)->findOneBy(['accountId' => $accountId, 'device' => $device]);
+    }
+
+    #[Override]
+    public function forAccount(string $accountId): array
+    {
+        return $this->entityManager->getRepository(AccountSession::class)->findBy(['accountId' => $accountId], ['createdAt' => 'ASC', 'id' => 'ASC']);
+    }
+
+    #[Override]
+    public function forget(string $accountId): int
+    {
+        $removed = $this->entityManager->createQuery(\sprintf('DELETE FROM %s s WHERE s.accountId = :account', AccountSession::class))
+            ->setParameter('account', $accountId)
+            ->execute();
+
+        return \is_int($removed) ? $removed : 0;
     }
 
     #[Override]

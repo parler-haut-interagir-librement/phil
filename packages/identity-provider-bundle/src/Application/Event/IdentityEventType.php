@@ -12,7 +12,9 @@ enum IdentityEventType: string
     case AccountRegistered = 'identity.account.registered';
     case RegistrationForKnownEmail = 'identity.account.registration_for_known_email';
     case EmailVerified = 'identity.account.email_verified';
+    case EmailChangeRequested = 'identity.account.email_change_requested';
     case EmailChanged = 'identity.account.email_changed';
+    case AccountErased = 'identity.account.erased';
     case AccountStateChanged = 'identity.account.state_changed';
     case AddressSet = 'identity.address.set';
     case AddressVerified = 'identity.address.verified';

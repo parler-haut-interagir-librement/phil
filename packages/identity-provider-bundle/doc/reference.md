@@ -7,9 +7,11 @@
 | `PhilIdentityProviderBundle` | The bundle: its configuration `phil_identity_provider`, its Doctrine mappings and its services. |
 | `Application\Accounts` | Registration, addresses, names, passwords, failed sign-ins, states. |
 | `Application\AccountAddresses` | The recovery and notice addresses of an account. |
+| `Application\AccountErasure` | The export and the erasure of what the bundle holds of an account. |
+| `Infrastructure\Privacy\IdentityPrivacy` | That export and erasure, given to `phil/privacy-bundle` when it is installed. |
 | `Application\EmailCanonicalizer` | The canonical form of an address, its subaddress left out on demand. |
 | `Application\Identifier\UlidAccountIdGenerator`, `UuidV7AccountIdGenerator` | The identifiers of new accounts: ULID or UUIDv7. |
-| `Application\AccountLinks`, `Application\SignedLinks` | The links that verify an address and reset a password, signed or stored. |
+| `Application\AccountLinks`, `Application\SignedLinks` | The links that verify an address, confirm a change of address and reset a password, signed or stored. |
 | `Application\PasswordRules` | What a new password must be. |
 | `Application\Passkeys` | The WebAuthn ceremonies and the list of passkeys. |
 | `Application\SecondFactors` | The authenticator application and the recovery codes. |
@@ -57,7 +59,7 @@
 
 | Module | Routes |
 |---|---|
-| `accounts` | `phil_identity_provider_register` `/register`, `_verify_email` `/verify-email`, `_resend_verification` `/account/verification`, `_account` `/account`, `_account_profile` `/account/profile`, `_account_email` `/account/email` |
+| `accounts` | `phil_identity_provider_register` `/register`, `_verify_email` `/verify-email`, `_confirm_email` `/confirm-email`, `_resend_verification` `/account/verification`, `_account` `/account`, `_account_profile` `/account/profile`, `_account_email` `/account/email` |
 | `password` | `_forgot_password` `/forgot-password`, `_reset_password` `/reset-password`, `_account_password` `/account/password` |
 | `passkeys` | `_passkeys` `/account/passkeys`, `_passkeys_options`, `_passkeys_register`, `_passkeys_rename`, `_passkeys_remove`, `_passkey_login_options` `/passkey/options`, `_passkey_login` `/passkey/login` |
 | `totp` | `_totp` `/account/two-factor`, `_totp_confirm`, `_totp_disable`, `_challenge` `/two-factor`, `_code_check` `/two-factor/check` |
@@ -78,6 +80,8 @@ Every name starts with `phil_identity_provider`.
 `phil_identity_consent`, `phil_identity_code`, `phil_identity_token`, `phil_identity_revoked_family`,
 `phil_identity_assertion`, `phil_identity_signing_key`, and `phil_identity_link_token` with `links.mode: stored`. Every
 `account_id` column holds 36 characters, the identifier of `accounts.id_generator`.
+
+`phil_identity_account.pending_email` holds the address that waits for its link, null when no change waits.
 
 Every instant column is mapped as `datetime_utc_immutable`: written and read in UTC, whatever the time zone of the
 process.

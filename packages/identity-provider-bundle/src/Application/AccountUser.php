@@ -61,6 +61,15 @@ final readonly class AccountUser implements UserInterface, PasswordAuthenticated
     }
 
     /**
+     * What the links that confirm a change of address are signed over, with the address: they stop working once the
+     * change is made, dropped or replaced by another.
+     */
+    public function getPendingEmail(): ?string
+    {
+        return $this->account->pendingEmail();
+    }
+
+    /**
      * What the links that reset a password are signed over: they stop working once it changed.
      */
     public function getPasswordChangedAt(): ?DateTimeImmutable

@@ -31,6 +31,7 @@ use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\KeyManagement\KeyLoader\InMemoryKeyLoader;
 use Symfony\Component\KeyManagement\Local\SodiumKms;
 use Symfony\Component\Mailer\Header\TrackingHeader;
+use Symfony\Component\Mime\Address;
 use Symfony\Component\Notifier\Exception\TransportException;
 use Symfony\Component\Notifier\Message\MessageInterface;
 use Symfony\Component\Notifier\Message\SentMessage;
@@ -201,6 +202,37 @@ final class AdaptersTest extends TestCase
             foreach ($context as $key => $value) {
                 self::assertSame($value, $email->getContext()[$key] ?? null);
             }
+        }
+    }
+
+    public function testTheChangeOfAddressGoesToTheNewAddressAndItsNoticeToTheFormerOne(): void
+    {
+        $mailer = new RecordingTransport();
+        $now = new DateTimeImmutable('2026-11-14 10:00:00');
+        $account = Account::register(self::ID, 'ada@example.com', $now, 'Ada');
+        $accountMailer = new MailerAccountMailer($mailer, $mailer, new IdentityTranslator(), 'accounts@example.com', 'Example');
+        $accountMailer->sendEmailChange($account, 'https://x/confirm');
+        self::assertCount(0, $mailer->sent, 'no change waits, nothing is sent');
+
+        $account->requestEmailChange('ada@lovelace.example');
+        $accountMailer->sendEmailChange($account, 'https://x/confirm');
+        $account->confirmEmailChange($now);
+        $accountMailer->sendEmailChanged($account, 'ada@example.com');
+
+        $expected = [
+            ['email.confirm_email.subject', 'confirm_email', 'ada@lovelace.example', ['url' => 'https://x/confirm', 'address' => 'ada@lovelace.example']],
+            ['email.email_changed.subject', 'email_changed', 'ada@example.com', ['address' => 'ada@lovelace.example']],
+        ];
+        self::assertCount(2, $mailer->sent);
+
+        foreach ($expected as $position => [$subject, $template, $to, $context]) {
+            $email = $mailer->sent[$position];
+            self::assertInstanceOf(TemplatedEmail::class, $email);
+            self::assertSame($subject, $email->getSubject());
+            self::assertSame('@PhilIdentityProvider/email/'.$template.'.html.twig', $email->getHtmlTemplate());
+            self::assertSame('@PhilIdentityProvider/email/'.$template.'.txt.twig', $email->getTextTemplate());
+            self::assertSame([$to], array_map(static fn (Address $address): string => $address->getAddress(), $email->getTo()));
+            self::assertSame($context + ['site' => 'Example', 'name' => 'Ada'], $email->getContext());
         }
     }
 
