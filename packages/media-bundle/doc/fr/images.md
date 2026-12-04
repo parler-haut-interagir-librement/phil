@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=01ad7ce0f63b1085223eeda88ca1b3f1f1628d42459d7b3d3dd429a02cdbe310 -->
+<!-- phil-dev source-sha256=114ef6b1e3b810ce1883058ec15c7549c1864d629bdcf92bed8b257c4c8af742 -->
 # Images adaptatives
 
 Avec `symfony/ux-twig-component`, le bundle enregistre deux composants Twig qui affichent un média dans un format,
@@ -127,3 +127,52 @@ et le retire une fois l'image chargée ou en échec ; une image déjà dans le c
 permet, là où un attribut `style` serait retiré. Le contrôleur ne peint qu'une image WebP, AVIF, JPEG ou PNG en ligne
 en base 64, de 4 096 caractères au plus, à une position en pourcentages entiers ; toute autre valeur est ignorée. Sans
 JavaScript, la page montre les images à mesure qu'elles arrivent. `:placeholder="false"` laisse l'aperçu de côté.
+
+## Symfony UX Image
+
+Quand `symfony/ux-image` est installé et son bundle inscrit, la médiathèque est l'un de ses fournisseurs. Choisissez-la
+dans la configuration :
+
+```yaml
+# config/packages/ux_image.yaml
+ux_image:
+    provider: 'phil-media://default'
+    formats: [avif, webp, jpeg]
+```
+
+Donnez ensuite `media_source()` comme source d'une image : le média et le format où il est rendu.
+
+```twig
+{{ ux_picture(media_source(post.cover, 'card'), post.cover.alt, {width: 640, height: 427}) }}
+{{ ux_image_url(media_source(post.cover, 'card'), {width: 320, format: 'avif'}) }}
+```
+
+`media_source(media, format)` vaut `{id}/{version}/{format}`, `original` par défaut. Elle n'est donnée que pour une
+image JPEG, PNG, GIF, WebP ou AVIF, et lève `InvalidMedia` pour tout autre média ou pour un nom qui n'est pas un nom de
+format. La version en fait partie : un nouveau fichier reçoit de nouvelles URL.
+
+Le fournisseur `phil-media` change chaque URL que Symfony UX Image demande en une URL signée de `media_url()`, qui expire
+avec `url_ttl` comme les autres :
+
+- **Largeur :** la largeur demandée est ramenée à la plus étroite des `widths` du format qui soit au moins aussi large.
+  Quand aucune ne l'est assez, c'est le format lui-même qui est servi. Une page ne choisit jamais une taille que
+  l'application n'a pas déclarée : personne ne fait rendre au serveur une image à mille tailles.
+- **Hauteur, recadrage, qualité :** le format seul en décide. La hauteur, le `fit` et la `quality` que donne un gabarit
+  sont ignorés, et le fournisseur n'accepte aucune `operations`.
+- **Type :** celui qui est demandé, WebP, AVIF, JPEG ou PNG, chacun à son URL. Le fournisseur ne choisit jamais un type
+  d'après la requête : `ux_picture()` écrit donc une `<source>` par type de `ux_image.formats`.
+- **Erreurs :** une source qui n'est pas celle de `media_source()`, ou un format qui n'est pas déclaré, lève
+  l'`InvalidArgumentException` de Symfony UX Image au rendu de la page. Une URL non signée, ou expirée, répond toujours
+  `404`, ce qui ne dit pas si le média existe.
+
+Les candidats d'un `srcset` portent les largeurs que demande Symfony UX Image, alors que le fichier servi est la largeur
+déclarée égale ou supérieure à chacune. Quand un format ne déclare aucune largeur assez grande, plusieurs candidats
+pointent vers le même fichier : déclarez des `widths` qui suivent les mises en page.
+
+Les composants `<twig:ux:image>` et `<twig:ux:picture>` et les fonctions `ux_image()` et `ux_picture()` écrivent
+toujours un attribut `style`, qu'une `Content-Security-Policy` dont `style-src` refuse les styles en ligne retire. Les
+recettes d'images de `phil/ux-kit` lisent le même moteur par `ux_image_props()` et gardent leur balisage fait de
+classes ; employer directement les composants de Symfony demande `style-src-attr 'unsafe-inline'`. Les composants
+`Img` et `Picture` du bundle n'ont besoin de rien de cela.
+
+`symfony/ux-image` est expérimental : son API peut changer d'une version mineure à l'autre.

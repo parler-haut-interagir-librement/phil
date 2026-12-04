@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8cb2d8263a03727293fa5dc01cfa01298bc22cb1e5250dedbf35323c7d754a97 -->
+<!-- phil-dev source-sha256=74663081dd028918538688f10526b6f9e08f224303cd76f82d914a03a4641bee -->
 # Recettes
 
 Chaque recette a son propre README, avec des exemples, dans son dossier ; cette page rassemble leurs props. Chaque
@@ -175,8 +175,10 @@ absente.
 `logo@2x.avif`, `logo.webp`, `logo.png`…, et donne le `src`, le `srcset`, les `sources`, le `width` et le `height`
 d'une `Picture` ; ses options sont `densities`, `widths`, `formats` et `fallbacks`. `image_filters('uploads/hall.jpg',
 ['hall_480', 'hall_960'])` donne les mêmes props à partir des jeux de filtres de LiipImagine, quand il est installé,
-chaque jeu un candidat de sa largeur, ceux d'AVIF et de WebP les sources. `picture_props(objet)` les demande au premier
-service qui implémente `PicturePropsProvider` et prend l'objet en charge, et ne garde que celles qui décrivent l'image.
+chaque jeu un candidat de sa largeur, ceux d'AVIF et de WebP les sources. `ux_image_props('uploads/hall.jpg', {width:
+960, height: 640})` les donne à partir du moteur de Symfony UX Image, son fournisseur, ses préréglages, sa qualité et
+ses formats, sans l'attribut `style` de ses propres composants. `picture_props(objet)` les demande au premier service
+qui implémente `PicturePropsProvider` et prend l'objet en charge, et ne garde que celles qui décrivent l'image.
 
 `structured` décrit l'image comme un `ImageObject` de schema.org par `phil/structured-data`, quand il est installé :
 son adresse absolue, sa taille, sa légende, son crédit, l'adresse de sa licence et sa création, dans le graphe de la
