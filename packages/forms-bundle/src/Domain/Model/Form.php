@@ -162,9 +162,10 @@ final class Form
      */
     public function notify(array $recipients, ?string $webhookUrl = null): void
     {
-        foreach ($recipients as $recipient) {
+        // An address is personal data: the message names the recipient by its position, never by its address.
+        foreach ($recipients as $position => $recipient) {
             if (false === filter_var($recipient, \FILTER_VALIDATE_EMAIL)) {
-                throw InvalidForm::because(\sprintf('"%s" is not an email address.', $recipient));
+                throw InvalidForm::because(\sprintf('The recipient %d of the notifications is not an email address.', $position + 1));
             }
         }
 

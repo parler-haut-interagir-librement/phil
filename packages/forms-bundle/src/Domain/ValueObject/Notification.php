@@ -44,9 +44,10 @@ final readonly class Notification
             throw InvalidForm::because(\sprintf('A notification goes to 1 to %d addresses.', self::MAX_RECIPIENTS));
         }
 
-        foreach ($recipients as $recipient) {
+        // An address is personal data: the message names the recipient by its position, never by its address.
+        foreach ($recipients as $position => $recipient) {
             if (false === filter_var($recipient, \FILTER_VALIDATE_EMAIL)) {
-                throw InvalidForm::because(\sprintf('"%s" is not an email address.', $recipient));
+                throw InvalidForm::because(\sprintf('The recipient %d of the notification is not an email address.', $position + 1));
             }
         }
 

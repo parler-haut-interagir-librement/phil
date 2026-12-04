@@ -62,7 +62,7 @@ final class ModelTest extends TestCase
                 new Issuer('https://example.org/issuer', 'Example', email: $email);
                 self::fail(\sprintf('"%s" was expected to be refused.', $email));
             } catch (InvalidBadge $refused) {
-                self::assertSame(\sprintf('"%s" is not an e-mail address.', $email), $refused->getMessage());
+                self::assertSame("The issuer's contact address is not an e-mail address.", $refused->getMessage());
             }
         }
     }

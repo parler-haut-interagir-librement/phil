@@ -136,6 +136,8 @@ final class PaymentAttemptKeyTest extends TestCase
     public function testSomethingThatIsNotAnIpIsRefused(string $ip): void
     {
         $this->expectException(InvalidValue::class);
+        // An IP address is personal data: the message never holds the value refused.
+        $this->expectExceptionMessageIs('The client address is not an IP address.');
 
         PaymentAttemptKey::forClientIp($ip);
     }

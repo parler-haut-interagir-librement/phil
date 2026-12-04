@@ -183,7 +183,7 @@ final class FormLogicTest extends TestCase
         foreach ([
             [static fn (): Notification => Notification::to([]), 'A notification goes to 1 to 50 addresses.'],
             [static fn (): Notification => Notification::to(array_map(static fn (int $i): string => 'a'.$i.'@example.com', range(1, 51))), 'A notification goes to 1 to 50 addresses.'],
-            [static fn (): Notification => Notification::to(['nobody']), '"nobody" is not an email address.'],
+            [static fn (): Notification => Notification::to(['nobody']), 'The recipient 1 of the notification is not an email address.'],
             [static fn (): Notification => Notification::to(['a@example.com'], ' '), 'The subject of a notification is one line of 1 to 255 characters.'],
             [static fn (): Notification => Notification::to(['a@example.com'], str_repeat('é', 256)), 'The subject of a notification is one line of 1 to 255 characters.'],
             [static fn (): Notification => Notification::to(['a@example.com'], "A\nBcc: x@example.com"), 'The subject of a notification is one line of 1 to 255 characters.'],

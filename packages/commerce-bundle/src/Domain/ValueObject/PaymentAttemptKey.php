@@ -73,7 +73,8 @@ final readonly class PaymentAttemptKey
         $normalised = false === $binary ? false : inet_ntop($binary);
 
         if (false === $normalised) {
-            throw InvalidValue::because(\sprintf('"%s" is not an IP address.', $ip));
+            // An IP address is personal data: the message leaves out the value, which may reach a log.
+            throw InvalidValue::because('The client address is not an IP address.');
         }
 
         return new self(self::CLIENT_IP.':'.$normalised.$suffix);

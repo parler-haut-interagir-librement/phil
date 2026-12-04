@@ -36,7 +36,8 @@ final readonly class Issuer
         }
 
         if (null !== $email && 1 !== preg_match('/^[^\s@<>"]+@[^\s@<>"]+$/D', $email)) {
-            throw InvalidBadge::because(\sprintf('"%s" is not an e-mail address.', $email));
+            // The address may be a person's: the message names the field, never the value, which may reach a log.
+            throw InvalidBadge::because("The issuer's contact address is not an e-mail address.");
         }
 
         if ('' === trim($name)) {

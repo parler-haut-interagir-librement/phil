@@ -27,7 +27,8 @@ final class Identifier
     public static function check(string $value, string $what): string
     {
         if (1 !== preg_match(self::PATTERN, $value)) {
-            throw InvalidStock::because(\sprintf('The %s is 1 to %d letters, digits, dots, underscores, colons or hyphens, never an e-mail address: "%s" is not.', $what, self::MAX_LENGTH, mb_strimwidth($value, 0, 40, '…')));
+            // The value refused may be an e-mail address: the message names the field, never the value, which may reach a log.
+            throw InvalidStock::because(\sprintf('The %s is 1 to %d letters, digits, dots, underscores, colons or hyphens, never an e-mail address.', $what, self::MAX_LENGTH));
         }
 
         return $value;

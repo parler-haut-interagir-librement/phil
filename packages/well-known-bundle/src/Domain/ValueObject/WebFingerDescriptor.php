@@ -34,7 +34,8 @@ final readonly class WebFingerDescriptor
         }
 
         if (\array_key_exists('', $properties)) {
-            throw InvalidValue::because(\sprintf('The properties of the WebFinger descriptor of "%s" are keyed by a URI.', $subject));
+            // The subject is most often an account, `acct:name@host`: the message leaves it out, as it may reach a log.
+            throw InvalidValue::because('The properties of a WebFinger descriptor are keyed by a URI.');
         }
     }
 
