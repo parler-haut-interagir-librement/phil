@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3d4baa9376a38304494a465ce237925688eaa7843226922a02796ac6bb2921cf -->
+<!-- phil-dev source-sha256=40e4fff47530055b66d5a9864279e1bc8e41136511777ce97afa49f3aff52a82 -->
 # HTML
 
 `Reader\Html\HtmlReader` lit du HTML et en fait un document UJO : le HTML que produit un éditeur par blocs (celui de
@@ -35,7 +35,7 @@ plafond d'une source. Une source plus longue que son plafond (`maxBytes`, 1 Mio 
 | `<figure>` qui contient `<blockquote>` et `<figcaption>` | `quote`, la légende comme attribution |
 | `<pre>`, son `<code class="language-php">` | `code`, son langage |
 | `<hr>` | `delimiter` |
-| `<table>`, ses `<thead>`, `<tbody>`, `<tfoot>`, `<tr>`, `<th>`, `<td>` | `table`, ses lignes allongées jusqu'à la plus longue, fusions comprises ; une première ligne faite seulement de `<th>` donne ses en-têtes ; `<caption>`, `colspan`, `rowspan`, un `<th>` ailleurs et un alignement (`align`, `text-align`, `ujo-align-…`) en font la forme riche ; une liste dans une cellule devient des lignes, chaque élément après sa puce ou son numéro |
+| `<table>`, ses `<thead>`, `<tbody>`, `<tfoot>`, `<tr>`, `<th>`, `<td>` | `table`, ses lignes allongées jusqu'à la plus longue, fusions comprises, 64 cellules au plus, le texte des autres joint à la dernière, aucune fusion au-delà de la soixante-quatrième colonne ; une première ligne faite seulement de `<th>` donne ses en-têtes ; `<caption>`, `colspan`, `rowspan`, un `<th>` ailleurs et un alignement (`align`, `text-align`, `ujo-align-…`) en font la forme riche ; une liste dans une cellule devient des lignes, chaque élément après sa puce ou son numéro |
 | `<iframe>` sur un hôte d'un service de `EmbedServices` | `embed`, ses `title`, `width` et `height` gardés ; tout autre cadre est un lien vers sa source |
 | `<video>`, `<audio>` | `video`, `audio` : leur `src` et leurs `<source>` dans l'ordre, `<track>` avec `kind`, `srclang`, `label` et `default`, `poster`, `controls`, `loop`, `muted`, la taille et `title` ; rien sans source |
 | `<math display="block">` | `math`, son MathML, et le LaTeX de son annotation `application/x-tex` |

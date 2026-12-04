@@ -174,5 +174,6 @@ never closed holds the rest of the text.
 Each line is read once, the tags of containers set on lines of their own by one pass first. A delimiter missing from
 a position is missing from every position after it, which the inline reader remembers; content is read eight levels
 deep at most, deeper as text; a link, an image or a template is searched within 4 KB. The open containers are counted
-by name, and a row keeps sixty-four cells, the text of the others joined to the last. Sources of 100 KB written to be
+by name, and a row keeps sixty-four cells, the text of the others joined to the last; no span reaches past the
+sixty-fourth column. Sources of 100 KB written to be
 slow are each read in a fraction of a second.

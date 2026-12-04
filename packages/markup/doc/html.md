@@ -33,7 +33,7 @@ matched against, the `ExtractedElementStore` inline drawings are stored by, the 
 | `<figure>` holding `<blockquote>` and `<figcaption>` | `quote`, the caption as its attribution |
 | `<pre>`, its `<code class="language-php">` | `code`, its language |
 | `<hr>` | `delimiter` |
-| `<table>`, its `<thead>`, `<tbody>`, `<tfoot>`, `<tr>`, `<th>`, `<td>` | `table`, its rows made as long as the longest, spans counted; a first row of `<th>` only is its headings; `<caption>`, `colspan`, `rowspan`, a `<th>` elsewhere and an alignment — `align`, `text-align`, `ujo-align-…` — make it the rich form; a list in a cell becomes lines, each item after its bullet or number |
+| `<table>`, its `<thead>`, `<tbody>`, `<tfoot>`, `<tr>`, `<th>`, `<td>` | `table`, its rows made as long as the longest, spans counted, 64 cells at most, the text of the others joined to the last, no span past the sixty-fourth column; a first row of `<th>` only is its headings; `<caption>`, `colspan`, `rowspan`, a `<th>` elsewhere and an alignment — `align`, `text-align`, `ujo-align-…` — make it the rich form; a list in a cell becomes lines, each item after its bullet or number |
 | `<iframe>` on a host of a service of `EmbedServices` | `embed`, its `title`, `width` and `height` kept; any other frame is a link to its source |
 | `<video>`, `<audio>` | `video`, `audio`: their `src` and `<source>` in order, `<track>` with `kind`, `srclang`, `label` and `default`, `poster`, `controls`, `loop`, `muted`, size and `title`; nothing without a source |
 | `<math display="block">` | `math`, its MathML, and the LaTeX of its `application/x-tex` annotation |

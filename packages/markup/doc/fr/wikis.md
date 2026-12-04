@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e8f464565fe93ddb2fd8b32e409d5fcf853cc117811e5c37fdaec3cc3e1765d9 -->
+<!-- phil-dev source-sha256=916ac197156b3a166a9166b8bf2fb872f0661bd6027a75731be57d0ee2ea1917 -->
 # Les wikis
 
 `Reader\MediaWiki\MediaWikiReader`, `Reader\DokuWiki\DokuWikiReader` et `Reader\Creole\CreoleReader` lisent la syntaxe
@@ -181,5 +181,6 @@ Chaque ligne est lue une seule fois, les balises des conteneurs ayant d'abord é
 une passe. Un délimiteur absent à partir d'une position est absent à partir de toutes les positions suivantes, ce dont
 se souvient le lecteur en ligne ; le contenu est lu sur huit niveaux au plus, plus profond comme du texte ; un lien,
 une image ou un modèle est cherché dans les 4 Ko. Les conteneurs ouverts sont comptés par nom, et une ligne de tableau
-garde soixante-quatre cellules, le texte des autres joint à la dernière. Des sources de 100 Ko écrites pour être lentes
+garde soixante-quatre cellules, le texte des autres joint à la dernière ; aucune fusion ne dépasse la
+soixante-quatrième colonne. Des sources de 100 Ko écrites pour être lentes
 se lisent chacune en une fraction de seconde.

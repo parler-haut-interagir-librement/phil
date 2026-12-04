@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e46284b09af8e473f6453408adff9914dadabe5b5c799400f8d5ddba25da818f -->
+<!-- phil-dev source-sha256=efb1dd847f00e61b7ceb58f5bcca467d4fbb8846f115b3e81de8ef62abbaf84c -->
 # BBCode
 
 `Reader\BBCode\BBCodeReader` lit du BBCode et en fait un document UJO, dont `phil/ujo` produit le rendu HTML. Il lit
@@ -58,7 +58,7 @@ passer : `basic` et `forum` gardent leur texte.
 | `[list]`, `[*]` | `list`, non ordonnée ; les blocs d'un élément se replient dans son contenu, une liste qu'il contient devient ses éléments imbriqués |
 | `[list=1]`, `[list=3]`, `[list=a]`, `[list=A]`, `[list=i]`, `[list=I]` | `list`, ordonnée, à partir du nombre donné, ou comptée en lettres ou en chiffres romains |
 | `[list=check]`, `[*=x]` | `list`, style `checklist`, les éléments `[*=x]` cochés |
-| `[table]`, `[tr]`, `[td]`, `[th]` | `table`, ses lignes allongées jusqu'à la plus longue, 64 cellules au plus ; une première ligne faite seulement de `[th]` donne ses en-têtes, un `[th]` ailleurs une cellule d'en-tête ; `[td colspan=2 rowspan=2 align=center]` gardé dans la forme riche |
+| `[table]`, `[tr]`, `[td]`, `[th]` | `table`, ses lignes allongées jusqu'à la plus longue, 64 cellules au plus, aucune fusion au-delà de la soixante-quatrième colonne ; une première ligne faite seulement de `[th]` donne ses en-têtes, un `[th]` ailleurs une cellule d'en-tête ; `[td colspan=2 rowspan=2 align=center]` gardé dans la forme riche |
 | `[dl]`, `[dt]`, `[dd]` | `definitionList` |
 | `[img]https://…[/img]`, `[img=text]`, `[img alt="…"]` | `image`, le texte comme texte de remplacement, sans légende : le BBCode n'en a pas ; un paragraphe est coupé autour ; une adresse qui n'est pas celle d'une image garde la balise telle qu'écrite ; dans un lien, son texte |
 | `[center]`, `[left]`, `[right]`, `[justify]`, `[align=center]` | l'ajustement `alignment` sur chaque bloc à l'intérieur |

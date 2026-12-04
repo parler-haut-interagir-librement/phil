@@ -74,6 +74,13 @@ lists takes a time that grows with their number; the definition lists that follo
 The HTML reader counts the children of an element once, the first time the path of one of them is written in a loss,
 so that the losses of many siblings take a time that grows with their number too.
 
+A row of a table keeps sixty-four cells in every format, the text of the others joined to the last, and no span
+reaches past the sixty-fourth column: a cell that starts at or past it spans one column, and one pushed past it by the
+cells above that span rows spans one row. A table is then 128 columns wide at most, so that the empty cells added to
+even out its rows grow with their number. Before, a Markdown header of a thousand cells over a thousand rows of one
+gave a million cells, 9 MB of HTML from 6 KB of source. The cells of a Markdown row are split in one pass, escaped
+pipes included.
+
 ## The ceiling of a source
 
 Each reader, and `Adapter\DefaultCompiler`, refuses a source longer than its ceiling before it reads it: it throws

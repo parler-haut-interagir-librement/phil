@@ -6,6 +6,7 @@ namespace Phil\Markup\Reader\Markdown;
 
 use Phil\Markup\Lexer\Cursor;
 use Phil\Markup\Reader\Markdown\Contract\BlockRule;
+use Phil\Markup\Reader\Tables;
 use Phil\Ujo\Block;
 
 /**
@@ -777,7 +778,9 @@ final readonly class BlockParser
 
     /**
      * A table of GitHub: a header row, a delimiter row of as many cells, and the rows up to a blank line, a block or
-     * the attributes of the table.
+     * the attributes of the table. A row keeps as many cells as the header, sixty-four at most, the text of the others
+     * joined to the last, and a shorter one is made as long: its empty cells grow with the number of rows, not with
+     * their product by the width of a header of thousands of cells.
      *
      * @param list<string> $lines
      *
@@ -792,17 +795,34 @@ final readonly class BlockParser
             return null;
         }
 
-        $rows = [$header];
+        $columns = min($width, Tables::MAX_CELLS);
+        $rows = [$this->folded($header, $columns)];
         $count = \count($lines);
         $next = $at + 2;
 
         for (; $next < $count && !$this->blank($lines[$next]) && !$this->isInjection($lines[$next]) && !$this->interrupts($lines[$next], $depth); ++$next) {
-            $rows[] = \array_slice(array_pad($this->cells($lines[$next]), $width, ''), 0, $width);
+            $rows[] = $this->folded(\array_slice($this->cells($lines[$next]), 0, $width), $columns);
         }
 
         $content = array_map(static fn (array $row): array => array_map(Inline::markdown(...), $row), $rows);
 
         return [[$this->context->block('table', ['withHeadings' => true, 'content' => $content])], $next];
+    }
+
+    /**
+     * The cells of a row made `$columns` long: those past the last joined to it, a space between each, or empty ones
+     * added.
+     *
+     * @param list<string> $cells
+     *
+     * @return list<string>
+     */
+    private function folded(array $cells, int $columns): array
+    {
+        $kept = \array_slice($cells, 0, $columns - 1);
+        $rest = \array_slice($cells, $columns - 1);
+
+        return array_pad([] === $rest ? $kept : [...$kept, implode(' ', $rest)], $columns, '');
     }
 
     /**

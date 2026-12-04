@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a0697590cdae42b2fcf1b06def08a3bf7e7ea3a1a75848245c3eff6e566d6975 -->
+<!-- phil-dev source-sha256=1efd42074c38c24d76ea167ecde3137400566631f69b70bbd98a6e66a382db34 -->
 # L'analyseur
 
 Les lecteurs sont écrits sur un seul analyseur, à la manière d'un analyseur lexical écrit à la main : un curseur qui
@@ -81,6 +81,14 @@ ou listes prenne un temps qui croît avec leur nombre ; les listes de définitio
 seule passe. Le lecteur HTML compte une seule fois les enfants d'un élément, la première fois que le chemin de l'un
 d'eux est écrit dans une perte, pour que les pertes de nombreux frères prennent aussi un temps qui croît avec leur
 nombre.
+
+Une ligne de tableau garde soixante-quatre cellules dans chaque format, le texte des autres joint à la dernière, et
+aucune fusion ne dépasse la soixante-quatrième colonne : une cellule qui commence à cette colonne ou après s'étend sur
+une colonne, et une cellule repoussée au-delà par les cellules du dessus qui s'étendent sur plusieurs lignes s'étend
+sur une ligne. Un tableau a alors au plus 128 colonnes, pour que les cellules vides ajoutées pour égaliser ses lignes
+croissent avec leur nombre. Auparavant, un en-tête Markdown de mille cellules au-dessus de mille lignes d'une cellule
+donnait un million de cellules, 9 Mo de HTML pour 6 Ko de source. Les cellules d'une ligne Markdown sont découpées en
+une seule passe, barres verticales échappées comprises.
 
 ## Le plafond d'une source
 

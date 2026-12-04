@@ -10,11 +10,36 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.2-alpha.
 
-Development only.
+A row of a Markdown or HTML table keeps sixty-four cells, as in BBCode and the wikis, and no span of a table reaches
+past the sixty-fourth column. A patch version and not a minor one: only a table of more than sixty-four columns reads
+differently.
+
+### Added
+
+- `EscapedHtmlTest`: raw HTML brought past the filter by an escaped `<` or by a code span, the shape of the bypasses
+  fixed in league/commonmark 2.10.8 and 2.10.9, through the compiler then the purifier, at each level and in each
+  format; none passes.
+- `TableCeilingTest`, and linearity tests on tables full of pipes, escaped or not (the quadratic case comrak 1.0 to 1.2
+  fixed, GHSA-7f8r-4rh5-vr5h), on a wide header over short rows and on rows of cells spanning rows.
+- The seeds `table-pipes.md` and `escaped-html.md` of the fuzz target `markup-markdown`.
 
 ### Changed
 
 - The development requirements ask for the latest minor of each dependency (`doctrine/orm` 3.8, `doctrine/dbal` 4.6).
+- A row of a Markdown table keeps as many cells as its header, sixty-four at most, the text of the others joined to the
+  last; so does a row of a table read by `HtmlReader`.
+- A cell of a table spans no column past the sixty-fourth: one that starts at or past it spans one column, and one
+  pushed past it by the cells above that span rows spans one row.
+- `WikiLinearityTest` gives back the memory of each shape before the next: the tests of the package, run in one PHPUnit
+  process, take 62 MB at most instead of 126 MB, under the 128 MB limit of PHP.
+
+### Security
+
+- The empty cells added to even out the rows of a table grew with the product of its width by its number of rows: a
+  Markdown header of a thousand cells over a thousand rows of one gave a million cells, 9 MB of HTML and 6 seconds from
+  6 KB of source, and 12 KB exhausted 2 GB of memory. Cells spanning a hundred columns did the same in BBCode and the
+  wikis, and rows of cells spanning rows, each pushing the next to the right, in BBCode, the wikis and HTML. A table is
+  now 128 columns wide at most, and the time and memory grow with the source.
 
 ## 0.3.1-alpha - 2026-11-20
 

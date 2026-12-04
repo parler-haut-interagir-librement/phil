@@ -37,9 +37,6 @@ final readonly class Builder
 
     private const array ALIGNMENTS = ['left', 'center', 'right', 'justify'];
 
-    /** The cells a row keeps; the content of those after the last is joined to it. */
-    private const int MAX_CELLS = 64;
-
     private Pages $pages;
 
     /**
@@ -308,7 +305,7 @@ final readonly class Builder
                 $header = 'th' === $cell->name && '' !== $cell->written;
                 $heading = $heading && $header;
                 $content = ['text' => $this->flat($cell), 'header' => $header, ...Tables::layout($cell->attribute('colspan'), $cell->attribute('rowspan'), $cell->attribute('align'))];
-                $cells = \count($cells) < self::MAX_CELLS ? [...$cells, $content] : [...\array_slice($cells, 0, -1), [...$cells[self::MAX_CELLS - 1], 'text' => Inline::join([$cells[self::MAX_CELLS - 1]['text'], $content['text']], ' ')]];
+                $cells = \count($cells) < Tables::MAX_CELLS ? [...$cells, $content] : [...\array_slice($cells, 0, -1), [...$cells[Tables::MAX_CELLS - 1], 'text' => Inline::join([$cells[Tables::MAX_CELLS - 1]['text'], $content['text']], ' ')]];
             }
 
             $rows[] = $cells;
