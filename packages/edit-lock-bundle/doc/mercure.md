@@ -42,6 +42,14 @@ identifier of the presence element: a page without the editor can show the list 
 stream to an element of that identifier. The block streams are meant for the controller, which applies them to the
 editor's document rather than to the page.
 
+## The hub
+
+Run a Mercure hub 1.1.7 or later: that release fixes thirteen flaws of the hub, five of them high. FrankenPHP's built-in
+hub, the `mercure` directive of its Caddyfile, is that release from FrankenPHP 1.14.1; an image built on a floating tag
+such as `dunglas/frankenphp:1` takes it when it is built again with `--pull`. The bundle reaches the hub through
+symfony/mercure and MercureBundle, which need no change: the flaws are in the hub, and only a hub of that release closes
+them.
+
 ## Without a hub
 
 When MercureBundle is not registered, or `mercure.enabled` is `false`, the `NullBroadcaster` tells nobody.
