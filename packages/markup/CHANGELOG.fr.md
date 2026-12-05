@@ -12,8 +12,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 La prochaine version est la 0.3.2-alpha.
 
 Une ligne de tableau Markdown ou HTML garde soixante-quatre cellules, comme en BBCode et dans les wikis, et aucune
-fusion d'un tableau ne dépasse la soixante-quatrième colonne. Une version corrective et non mineure : seul un tableau
-de plus de soixante-quatre colonnes se lit autrement.
+fusion d'un tableau ne dépasse la soixante-quatrième colonne ; une source dont les tableaux comptent plus de 16 384
+cellules, lue auparavant, est refusée par défaut. Une version corrective et non mineure : seul un tableau de plus de
+soixante-quatre colonnes se lit autrement, et seule une source de tableaux plus grands que mille lignes de seize
+colonnes est refusée.
 
 ### Ajouté
 
@@ -24,6 +26,16 @@ de plus de soixante-quatre colonnes se lit autrement.
   quadratique corrigé dans comrak 1.0 à 1.2, GHSA-7f8r-4rh5-vr5h), sur un en-tête large au-dessus de lignes courtes
   et sur des lignes de cellules qui s'étendent sur plusieurs lignes.
 - Les graines `table-pipes.md` et `escaped-html.md` de la cible de fuzz `markup-markdown`.
+- `maxTableCells` sur `MarkdownReader`, `BBCodeReader`, `MediaWikiReader`, `DokuWikiReader`, `CreoleReader`,
+  `HtmlReader` et `DefaultCompiler`, qui le donne aux lecteurs qu'il construit : le plus de cellules que comptent
+  ensemble les tableaux d'une source, cellules vides ajoutées pour égaliser leurs lignes comprises ;
+  `MarkupReader::DEFAULT_MAX_TABLE_CELLS`, 16 384. Une source qui en compte plus est refusée par `InputTooComplex`,
+  dont `$budget` est `cells`.
+- `InputTooComplex::cells()`, et la section
+  [Le budget de cellules de tableau](doc/fr/analyser.md#le-budget-de-cellules-de-tableau).
+- `TableCellBudgetTest` ; les cibles de fuzz des lecteurs à tableaux lisent sous un budget de 256 cellules et
+  vérifient que les tableaux d'une source lue n'en comptent jamais plus (`tests/Fuzz/table-cells.php`), à partir des
+  nouvelles graines `table-cells`.
 
 ### Modifié
 
@@ -35,7 +47,8 @@ de plus de soixante-quatre colonnes se lit autrement.
   cette colonne ou après s'étend sur une colonne, et une cellule repoussée au-delà par les cellules du dessus qui
   s'étendent sur plusieurs lignes s'étend sur une ligne.
 - `WikiLinearityTest` rend la mémoire de chaque forme avant la suivante : les tests du paquet, lancés dans un seul
-  processus PHPUnit, prennent au plus 62 Mo au lieu de 126 Mo, sous la limite de 128 Mo de PHP.
+  processus PHPUnit, prennent au plus 62 Mo au lieu de 126 Mo, sous la limite de 128 Mo de PHP. Ses lecteurs n'ont
+  pas de budget de cellules de tableau, pour que le temps de lecture de 100 Ko de cellules soit encore mesuré.
 
 ### Sécurité
 
@@ -45,6 +58,13 @@ de plus de soixante-quatre colonnes se lit autrement.
   fusionnées sur cent colonnes faisaient de même en BBCode et dans les wikis, et des lignes de cellules qui s'étendent
   sur plusieurs lignes, chacune repoussant la suivante vers la droite, en BBCode, dans les wikis et en HTML. Un tableau
   a désormais au plus 128 colonnes, et le temps et la mémoire croissent avec la source.
+- Une cellule de tableau prenait un à deux kilooctets de mémoire une fois lue, quel que soit l'octet ou les deux qui
+  l'ont écrite, si bien que la mémoire d'une lecture croissait encore jusqu'à des centaines de fois la source : un
+  mégaoctet de cellules DokuWiki prenait environ un gigaoctet, et 125 Ko de lignes Markdown d'un octet sous un en-tête
+  de soixante-quatre cellules, chacune portée à soixante-quatre cellules, 2 Go. Les cellules des tableaux d'une source,
+  écrites ou ajoutées, sont désormais comptées à mesure qu'elles sont faites, contre un budget de 16 384 par défaut,
+  comme cmark-gfm borne les cellules qu'il ajoute (`MAX_AUTOCOMPLETED_CELLS`) : une lecture prend moins de 40 Mo de
+  cellules dans tous les formats.
 
 ## 0.3.1-alpha - 2026-11-20
 

@@ -23,17 +23,20 @@ use Phil\Ujo\Normalizer;
  * metadata and raw HTML, kept as `raw` blocks or escaped as text.
  *
  * Any text is a document, read in linear time: the reader never throws, except `InputTooLarge` for a source longer than
- * its `maxBytes`, refused before it is parsed. The document is normalized by `phil/ujo` before it is returned.
+ * its `maxBytes`, refused before it is parsed, and `InputTooComplex` for one whose tables hold more than
+ * `maxTableCells` cells, refused as they are read. The document is normalized by `phil/ujo` before it is returned.
  */
 final readonly class BBCodeReader implements MarkupReader
 {
     /**
-     * @param int<1, max> $maxBytes the longest source read, in bytes; a longer one is refused
+     * @param int<1, max> $maxBytes      the longest source read, in bytes; a longer one is refused
+     * @param int<1, max> $maxTableCells the most cells its tables hold, together; one with more is refused
      */
     public function __construct(
         private bool $rawHtml = false,
         private ?Normalizer $normalizer = null,
         private int $maxBytes = self::DEFAULT_MAX_BYTES,
+        private int $maxTableCells = self::DEFAULT_MAX_TABLE_CELLS,
     ) {
     }
 
@@ -43,7 +46,7 @@ final readonly class BBCodeReader implements MarkupReader
         InputTooLarge::check($source, $this->maxBytes);
         $parser = new Parser();
         $root = $parser->parse(str_replace(["\r\n", "\r", "\0"], ["\n", "\n", "\u{FFFD}"], $source));
-        $context = new Context($this->rawHtml);
+        $context = new Context($this->rawHtml, maxTableCells: $this->maxTableCells);
         $inline = new InlineParser($context);
         $blocks = new Resolver($context, $inline)->document(new Builder($context, $inline, $parser->variables)->blocks($root, 0));
         $normalizer = $this->normalizer ?? RawNormalizer::get();

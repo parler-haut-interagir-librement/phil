@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\Markup\Reader;
 
+use Phil\Markup\Exception\InputTooComplex;
+use Phil\Markup\Reader\Markdown\Context;
 use Phil\Markup\Reader\Markdown\Inline;
 use Phil\Ujo\Type\TableGrid;
 
@@ -14,7 +16,8 @@ use Phil\Ujo\Type\TableGrid;
  *
  * A row keeps `MAX_CELLS` cells, the text of the others joined to the last, and no cell reaches past the column
  * `MAX_CELLS`: a table is at most twice as wide, whatever its spans, so that the empty cells added to even out its rows
- * grow with the number of rows, not with its square.
+ * grow with the number of rows, not with its square. Those empty cells count against the budget of the document's
+ * tables, the `maxTableCells` of the reader, as the cells written count when the reader makes them.
  *
  * @internal
  */
@@ -33,8 +36,10 @@ final class Tables
      * @param list<list<array{text: Inline, header: bool, colspan?: int, rowspan?: int, align?: string}>> $rows
      *
      * @return array{withHeadings: bool, caption?: Inline, content: list<list<Inline|array<string, mixed>>>}
+     *
+     * @throws InputTooComplex when the empty cells added take the tables of the document past their budget of cells
      */
-    public static function data(array $rows, bool $headed, ?Inline $caption = null): array
+    public static function data(Context $context, array $rows, bool $headed, ?Inline $caption = null): array
     {
         $rows = self::narrowed($rows);
         $rich = $caption instanceof Inline || array_any($rows, static fn (array $cells, int $index): bool => array_any($cells, static fn (array $cell): bool => \count($cell) > 2 || ($cell['header'] && (!$headed || 0 !== $index))));
@@ -50,6 +55,7 @@ final class Tables
 
         $layout = TableGrid::layout($content);
         $width = [] === $layout ? 0 : max(array_column($layout, 0));
+        $context->cells(array_sum(array_map(static fn (array $row): int => $width - $row[0], $layout)));
 
         foreach ($content as $index => $cells) {
             $content[$index] = [...$cells, ...array_fill(0, $width - $layout[$index][0], Inline::html(''))];

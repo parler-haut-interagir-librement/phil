@@ -14,7 +14,8 @@
 | `Reader\Html\HtmlReader` | Chaque élément et les classes de `phil/ujo`, les styles d'un collage, les éléments laissés de côté, une imbrication plus profonde que ce que permet UJO et que ce qui est lu, les métadonnées d'une page |
 | `EscapedHtmlTest` | Du HTML brut passé par un `<` échappé ou par un segment de code (la forme des contournements corrigés dans league/commonmark 2.10.8 et 2.10.9), en Markdown et dans le code et le nowiki des autres formats, par le compilateur puis l'assainisseur à chaque niveau : aucune image ni aucun script sous `all`, le texte gardé échappé, rien qui s'exécute à aucun niveau |
 | `TableCeilingTest` | Soixante-quatre cellules dans une ligne Markdown et HTML, les fusions réduites à la soixante-quatrième colonne, les cellules qui s'étendent sur plusieurs lignes ne repoussant pas les suivantes plus loin, les barres verticales échappées |
-| `WikiLinearityTest` | Des sources de 100 Ko écrites pour être lentes, pour le Markdown, le BBCode, chaque wiki et le HTML (dont des tableaux pleins de barres verticales, échappées ou non, et des en-têtes larges au-dessus de lignes courtes), chacune lue au huitième et à la moitié de sa taille, le temps processeur maintenu sous la croissance qu'atteindrait une lecture quadratique ; ces tests n'attribuent aucune couverture, pour que les tests de mutation ne les rejouent pas pour chaque mutant |
+| `TableCellBudgetTest` | Le budget de cellules de tableau dans chaque format à tableaux : un tableau d'exactement le budget lu, une cellule de plus refusée, les cellules vides ajoutées comptées, les cellules de tous les tableaux additionnées, les cellules jointes à la dernière non comptées, des lignes courtes sous un en-tête large refusées au budget par défaut, le budget de `DefaultCompiler` donné à chaque lecteur |
+| `WikiLinearityTest` | Des sources de 100 Ko écrites pour être lentes, pour le Markdown, le BBCode, chaque wiki et le HTML (dont des tableaux pleins de barres verticales, échappées ou non, et des en-têtes larges au-dessus de lignes courtes), chacune lue au huitième et à la moitié de sa taille sans budget de cellules de tableau, le temps processeur maintenu sous la croissance qu'atteindrait une lecture quadratique ; ces tests n'attribuent aucune couverture, pour que les tests de mutation ne les rejouent pas pour chaque mutant |
 | `Adapter\Autolink` | Adresses changées en liens, échappement |
 | `Adapter\DefaultCompiler`, `Adapter\PlainText` | Chaque format, le HTML brut selon le niveau, les lecteurs qu'il donne, les paragraphes et les sauts de ligne |
 | `Reader\Text\TextReader` | Paragraphes, sauts de ligne, échappement et liens comme blocs UJO, le même texte que `PlainText` une fois rendu |
@@ -64,8 +65,10 @@ composer bench:worker phil/markup
 
 Les cibles de fuzzing `markup-markdown`, `markup-bbcode`, `markup-creole`, `markup-dokuwiki`, `markup-mediawiki` et
 `markup-html` donnent à chaque lecteur des entrées que personne n'a écrites, à partir des germes de
-`tests/Fuzz/corpus/` : le lecteur d'un format écrit ne lance jamais d'exception, quoi qu'il lise. Depuis la racine du
-monodépôt :
+`tests/Fuzz/corpus/` : le lecteur d'un format écrit ne lance jamais d'exception, quoi qu'il lise, sauf pour ses
+budgets. Chacune lit sous un budget de 256 cellules de tableau, `tests/Fuzz/table-cells.php` vérifiant que les tableaux
+d'une source lue n'en comptent jamais plus et qu'une source refusée pour ses cellules est lue sans budget. Depuis la
+racine du monodépôt :
 
 ```sh
 composer fuzz -- markup-markdown markup-html

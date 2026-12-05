@@ -21,8 +21,9 @@ use Phil\Ujo\Normalizer;
  * elements for the sanitizer, or escaped as text. A `MarkdownDialect` adds its syntax to it, or reads some differently.
  *
  * Any text is a document: the reader never throws, except `InputTooLarge` for a source longer than its `maxBytes`, and
- * `InputTooComplex` for one holding more lines than its `maxLines`, both refused before it is parsed. The document is
- * normalized by `phil/ujo` before it is returned.
+ * `InputTooComplex` for one holding more lines than its `maxLines`, both refused before it is parsed, or whose tables
+ * hold more than `maxTableCells` cells, refused as they are read. The document is normalized by `phil/ujo` before it
+ * is returned.
  */
 final readonly class MarkdownReader implements MarkupReader
 {
@@ -32,8 +33,9 @@ final readonly class MarkdownReader implements MarkupReader
     public const int DEFAULT_MAX_LINES = 100_000;
 
     /**
-     * @param int<1, max> $maxBytes the longest source read, in bytes; a longer one is refused
-     * @param int<1, max> $maxLines the most lines a source holds, whatever ends them; one with more is refused
+     * @param int<1, max> $maxBytes      the longest source read, in bytes; a longer one is refused
+     * @param int<1, max> $maxLines      the most lines a source holds, whatever ends them; one with more is refused
+     * @param int<1, max> $maxTableCells the most cells its tables hold, together; one with more is refused
      */
     public function __construct(
         private bool $rawHtml = false,
@@ -41,12 +43,14 @@ final readonly class MarkdownReader implements MarkupReader
         private ?MarkdownDialect $dialect = null,
         private int $maxBytes = self::DEFAULT_MAX_BYTES,
         private int $maxLines = self::DEFAULT_MAX_LINES,
+        private int $maxTableCells = self::DEFAULT_MAX_TABLE_CELLS,
     ) {
     }
 
     /**
      * @throws InputTooLarge   when the source is longer than `maxBytes`
-     * @throws InputTooComplex when the source holds more lines than `maxLines`
+     * @throws InputTooComplex when the source holds more lines than `maxLines`, or its tables more than `maxTableCells`
+     *                         cells
      */
     #[Override]
     public function read(string $source): Reading
@@ -61,7 +65,7 @@ final readonly class MarkdownReader implements MarkupReader
         $source = str_replace(["\r\n", "\r", "\0"], ["\n", "\n", "\u{FFFD}"], $source);
         $lines = array_map($this->tabs(...), explode("\n", $source));
         [$metadata, $lines] = $this->dialect?->frontMatter($lines) ?? FrontMatter::split($lines);
-        $context = new Context($this->rawHtml, $this->dialect);
+        $context = new Context($this->rawHtml, $this->dialect, $this->maxTableCells);
         $inline = new InlineParser($context);
         $blocks = new Resolver($context, $inline)->document(new BlockParser($context, $inline)->parse($lines));
         $normalizer = $this->normalizer ?? RawNormalizer::get();

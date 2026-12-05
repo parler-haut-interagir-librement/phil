@@ -305,7 +305,13 @@ final readonly class Builder
                 $header = 'th' === $cell->name && '' !== $cell->written;
                 $heading = $heading && $header;
                 $content = ['text' => $this->flat($cell), 'header' => $header, ...Tables::layout($cell->attribute('colspan'), $cell->attribute('rowspan'), $cell->attribute('align'))];
-                $cells = \count($cells) < Tables::MAX_CELLS ? [...$cells, $content] : [...\array_slice($cells, 0, -1), [...$cells[Tables::MAX_CELLS - 1], 'text' => Inline::join([$cells[Tables::MAX_CELLS - 1]['text'], $content['text']], ' ')]];
+
+                if (\count($cells) < Tables::MAX_CELLS) {
+                    $this->context->cells(1);
+                    $cells[] = $content;
+                } else {
+                    $cells = [...\array_slice($cells, 0, -1), [...$cells[Tables::MAX_CELLS - 1], 'text' => Inline::join([$cells[Tables::MAX_CELLS - 1]['text'], $content['text']], ' ')]];
+                }
             }
 
             $rows[] = $cells;
@@ -316,7 +322,7 @@ final readonly class Builder
             return [];
         }
 
-        return [$this->context->block('table', Tables::data($rows, $headings[0]))];
+        return [$this->context->block('table', Tables::data($this->context, $rows, $headings[0]))];
     }
 
     /**

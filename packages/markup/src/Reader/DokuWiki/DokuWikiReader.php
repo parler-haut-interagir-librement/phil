@@ -21,18 +21,21 @@ use Phil\Ujo\Normalizer;
  * Raw HTML, `<html>`, is kept as a `raw` block or escaped as text.
  *
  * Any text is a document, read in linear time: the reader never throws, except `InputTooLarge` for a source longer than
- * its `maxBytes`, refused before it is parsed. The document is normalized by `phil/ujo` before it is returned.
+ * its `maxBytes`, refused before it is parsed, and `InputTooComplex` for one whose tables hold more than
+ * `maxTableCells` cells, refused as they are read. The document is normalized by `phil/ujo` before it is returned.
  */
 final readonly class DokuWikiReader implements MarkupReader
 {
     /**
-     * @param int<1, max> $maxBytes the longest source read, in bytes; a longer one is refused
+     * @param int<1, max> $maxBytes      the longest source read, in bytes; a longer one is refused
+     * @param int<1, max> $maxTableCells the most cells its tables hold, together; one with more is refused
      */
     public function __construct(
         private bool $rawHtml = false,
         private ?Normalizer $normalizer = null,
         private WikiLinks $links = new WikiLinks(),
         private int $maxBytes = self::DEFAULT_MAX_BYTES,
+        private int $maxTableCells = self::DEFAULT_MAX_TABLE_CELLS,
     ) {
     }
 
@@ -41,6 +44,6 @@ final readonly class DokuWikiReader implements MarkupReader
     {
         InputTooLarge::check($source, $this->maxBytes);
 
-        return Pipeline::read(new DokuWikiSyntax(), $source, $this->rawHtml, $this->normalizer, $this->links);
+        return Pipeline::read(new DokuWikiSyntax(), $source, $this->rawHtml, $this->normalizer, $this->links, $this->maxTableCells);
     }
 }
