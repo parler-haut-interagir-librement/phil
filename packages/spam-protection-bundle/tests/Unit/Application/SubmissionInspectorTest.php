@@ -84,8 +84,14 @@ final class SubmissionInspectorTest extends TestCase
     {
         $inspector = $this->inspector(proof: 8, content: new ContentRules(0, ['casino']), limit: 0);
         $protection = $inspector->protect('contact');
+        // The challenge is random: one answer in 256 solves it, so the answer is one that does not.
+        $solution = 0;
 
-        $inspection = $inspector->inspect(new Submission('contact', 'https://spam.example', $protection->token, '0', ['casino www.a.example', 'qwrtzpsdfghjkl'], 'client'));
+        while (new ProofOfWork(8)->verify($protection->challenge, (string) $solution)) {
+            ++$solution;
+        }
+
+        $inspection = $inspector->inspect(new Submission('contact', 'https://spam.example', $protection->token, (string) $solution, ['casino www.a.example', 'qwrtzpsdfghjkl'], 'client'));
 
         self::assertSame([
             Signal::HoneypotFilled,
