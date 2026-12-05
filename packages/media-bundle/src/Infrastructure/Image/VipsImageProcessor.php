@@ -10,6 +10,7 @@ use Phil\MediaBundle\Application\ImageProcessor;
 use Phil\MediaBundle\Application\Transform\Geometry;
 use Phil\MediaBundle\Application\Transform\Step;
 use Phil\MediaBundle\Domain\Exception\InvalidMedia;
+use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Process\Process;
 
 /**
@@ -129,13 +130,7 @@ final readonly class VipsImageProcessor implements ImageProcessor
 
             return $rendered;
         } finally {
-            $leftovers = glob($directory.'/*');
-
-            foreach (false === $leftovers ? [] : $leftovers as $leftover) {
-                unlink($leftover);
-            }
-
-            rmdir($directory);
+            new Filesystem()->remove($directory);
         }
     }
 

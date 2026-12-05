@@ -6,7 +6,10 @@ Files are kept by key: an original under `originals/{id}/{version}/{safe name}`,
 ## A directory
 
 By default, `FilesystemStorage` keeps files in `storage_dir`, `%kernel.project_dir%/var/media`. A key with `..`, or
-one that starts with a slash, is refused before it reaches the disk.
+one that starts with a slash, is refused before it reaches the disk. A file is written to a temporary file then
+renamed, so a reader sees the old file or the new one, never half of it. A deleted key that is a symbolic link is
+removed alone, without the files it points to. A file that cannot be written, or a key that cannot be deleted, is an
+`InvalidMedia` that carries the `IOException` of `symfony/filesystem` as its previous one.
 
 ## Flysystem
 

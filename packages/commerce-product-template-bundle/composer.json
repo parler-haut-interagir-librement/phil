@@ -32,7 +32,8 @@
         "phil/money": "^0.1@dev",
         "phil/print-compositor": "^0.1@dev",
         "symfony/config": "^8.2",
-        "symfony/dependency-injection": "^8.2"
+        "symfony/dependency-injection": "^8.2",
+        "symfony/filesystem": "^8.2"
     },
     "require-dev": {
         "ext-gd": "*",

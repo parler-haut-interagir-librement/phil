@@ -30,8 +30,9 @@ shading and the quality — under `mockups.prefix`: `mockups/3f9c….webp`. So:
 
 `ImageStore` reads photos and artworks and writes mockups by paths relative to the store. With `images_directory`
 configured, `DirectoryImageStore` keeps them in that directory: a path that could leave it is refused, and a mockup is
-written to a temporary file then renamed, so a reader never sees half of it. An application keeping its images
-elsewhere implements `ImageStore` and aliases it ([Extension points](extension-points.md)).
+written to a temporary file then renamed, so a reader never sees half of it. The temporary file is readable by its owner
+only until it takes its mode, and a symbolic link in the place of the image is replaced, not followed. An application
+keeping its images elsewhere implements `ImageStore` and aliases it ([Extension points](extension-points.md)).
 
 ## What is refused
 

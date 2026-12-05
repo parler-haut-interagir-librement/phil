@@ -22,6 +22,7 @@ use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use RuntimeException;
 use SplFileInfo;
+use Symfony\Component\Filesystem\Exception\IOException;
 
 #[CoversClass(LoupeIndex::class)]
 final class LoupeIndexTest extends TestCase
@@ -244,6 +245,51 @@ final class LoupeIndexTest extends TestCase
 
         $index->rebuild('pages', []);
         self::assertSame([[], 0], $this->found($index, 'pages', SearchQuery::of('')));
+    }
+
+    public function testAnOldDirectoryThatCannotBeDeletedLeavesTheRebuildDone(): void
+    {
+        $index = new LoupeIndex(new LoupeFactory(), $this->directory);
+        $index->index(Document::of('articles', 'old', ['title' => 'Ancien']));
+        chmod($this->directory.'/articles/loupe', 0o500);
+
+        try {
+            $index->rebuild('articles', [[Document::of('articles', 'a', ['title' => 'Jeux'])]]);
+        } finally {
+            chmod($this->directory.'/articles/loupe', 0o700);
+        }
+
+        $data = $this->kept('articles')['data'] ?? null;
+        self::assertIsString($data);
+        self::assertSame(['loupe' => true, $data => true, 'phil_search.json' => false, 'phil_search.lock' => false], $this->entries('articles'));
+        self::assertSame([['a'], 1], $this->found(new LoupeIndex(new LoupeFactory(), $this->directory), 'articles', SearchQuery::of('')));
+    }
+
+    public function testADeletedDirectoryThatIsALinkLeavesWhatItPointsTo(): void
+    {
+        $index = new LoupeIndex(new LoupeFactory(), $this->directory);
+        $index->index(Document::of('articles', 'old', ['title' => 'Ancien']));
+        rename($this->directory.'/articles/loupe', $this->directory.'/elsewhere');
+        symlink($this->directory.'/elsewhere', $this->directory.'/articles/loupe');
+        $files = scandir($this->directory.'/elsewhere');
+
+        new LoupeIndex(new LoupeFactory(), $this->directory)->rebuild('articles', [[Document::of('articles', 'a', ['title' => 'Jeux'])]]);
+
+        self::assertFalse(is_link($this->directory.'/articles/loupe'));
+        self::assertSame($files, scandir($this->directory.'/elsewhere'));
+    }
+
+    public function testFieldsThatCannotBeWrittenAreReported(): void
+    {
+        mkdir($this->directory.'/articles/phil_search.json', recursive: true);
+
+        try {
+            new LoupeIndex(new LoupeFactory(), $this->directory)->index(Document::of('articles', 'a', ['title' => 'Jeux']));
+            self::fail('The fields were written.');
+        } catch (InvalidSearch $invalidSearch) {
+            self::assertSame('The fields of the index "articles" cannot be written.', $invalidSearch->getMessage());
+            self::assertInstanceOf(IOException::class, $invalidSearch->getPrevious());
+        }
     }
 
     public function testARebuildFillsAnIndexNeverWritten(): void

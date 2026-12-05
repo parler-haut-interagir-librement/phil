@@ -32,6 +32,8 @@ a new field.
   shared: writes run side by side, and wait while a process widens the fields or switches to a rebuilt directory.
 - **A rebuild keeps the index searchable.** `rebuild()` fills a new directory of Loupe's files beside the live one,
   then names it in `phil_search.json` and deletes the old one; a rebuild that fails deletes its own directory and
-  leaves the index as it was. In memory, the index is replaced once every document is read.
+  leaves the index as it was. An old directory that cannot be deleted stays behind, never read again, and one that
+  is a symbolic link is deleted alone, without the files it points to. In memory, the index is replaced once every
+  document is read.
 - An index name that is not one — 1 to 64 lower-case letters, digits or `_` — is refused before any path is built.
 - A page is `limit` and `offset`, at most 1000 documents, and the total is Loupe's count of the documents found.

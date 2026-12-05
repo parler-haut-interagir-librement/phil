@@ -31,6 +31,15 @@ The next version is 0.4.0-alpha.
 
 - The development requirements include `symfony/ux-image` 3.8 and `twig/html-extra` 3.31.1; `symfony/ux-image` is
   suggested.
+- `FilesystemStorage` writes and deletes through `symfony/filesystem`, now required: a file is written to a temporary
+  file then renamed, so a reader sees the old file or the new one and never half of it, and a file that cannot be
+  written, or a prefix that cannot be deleted, is an `InvalidMedia` carrying Symfony's `IOException`. The working
+  directories of `BinaryEncoder` and `VipsImageProcessor` are removed the same way.
+
+### Fixed
+
+- `FilesystemStorage::deletePrefix()` on a symbolic link to a directory deleted the files of the directory it points
+  to, then failed on the link: it removes the link alone.
 
 ### Security
 

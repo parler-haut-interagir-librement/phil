@@ -8,11 +8,14 @@ use Override;
 use Phil\CommerceProductTemplateBundle\Application\Port\ImageStore;
 use Phil\DddBundle\Domain\Exception\InvalidValue;
 use RuntimeException;
+use Symfony\Component\Filesystem\Exception\IOException;
+use Symfony\Component\Filesystem\Filesystem;
 
 /**
  * `ImageStore` in a directory: each path is a file under it. A path that could leave the directory is refused before
  * any file is touched, and an image is written to a temporary file then renamed, so a reader never sees half of it.
- * The directories it creates take `$directoryMode`, and each file `$fileMode` when one is given, before it is renamed.
+ * The directories it creates take `$directoryMode`, and each file `$fileMode` when one is given, before it is renamed;
+ * an image written over a symbolic link replaces the link, not the file it points to.
  */
 final readonly class DirectoryImageStore implements ImageStore
 {
@@ -42,23 +45,29 @@ final readonly class DirectoryImageStore implements ImageStore
     public function write(string $path, string $bytes): void
     {
         $file = $this->file($path);
-        $directory = \dirname($file);
+        $filesystem = new Filesystem();
 
-        if (!is_dir($directory)) {
+        try {
             // Another writer may create it at the same moment: whether it exists afterwards is what counts.
-            @mkdir($directory, $this->directoryMode, true);
+            $filesystem->mkdir(\dirname($file), $this->directoryMode);
+        } catch (IOException $ioException) {
+            throw new RuntimeException(\sprintf('The directory of the image %s cannot be created.', $path), previous: $ioException);
         }
 
-        if (!is_dir($directory)) {
-            throw new RuntimeException(\sprintf('The directory of the image %s cannot be created.', $path));
-        }
+        $temporary = null;
 
-        $temporary = \sprintf('%s.%s.tmp', $file, sodium_bin2hex(random_bytes(8)));
-
-        if (false === @file_put_contents($temporary, $bytes) || (null !== $this->fileMode && !@chmod($temporary, $this->fileMode)) || !@rename($temporary, $file)) {
-            @unlink($temporary);
-
-            throw new RuntimeException(\sprintf('The image %s cannot be written.', $path));
+        try {
+            // Created empty and readable by its owner only, so no one reads the bytes before they take their mode.
+            $temporary = $filesystem->tempnam(\dirname($file), basename($file), '.tmp');
+            $filesystem->appendToFile($temporary, $bytes);
+            $filesystem->chmod($temporary, $this->fileMode ?? 0o666 & ~umask());
+            $filesystem->rename($temporary, $file, true);
+        } catch (IOException $ioException) {
+            throw new RuntimeException(\sprintf('The image %s cannot be written.', $path), previous: $ioException);
+        } finally {
+            if (null !== $temporary) {
+                $filesystem->remove($temporary);
+            }
         }
     }
 

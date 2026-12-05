@@ -15,6 +15,7 @@ use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use RuntimeException;
 use SplFileInfo;
+use Symfony\Component\Filesystem\Exception\IOException;
 
 #[CoversClass(DirectoryImageStore::class)]
 final class DirectoryImageStoreTest extends TestCase
@@ -68,6 +69,19 @@ final class DirectoryImageStoreTest extends TestCase
         self::assertSame(0o600, fileperms($this->directory.'/private/a/b.png') & 0o777);
     }
 
+    public function testAnImageWrittenOverALinkReplacesTheLink(): void
+    {
+        file_put_contents($this->directory.'/elsewhere.png', 'kept');
+        symlink($this->directory.'/elsewhere.png', $this->directory.'/a.png');
+
+        new DirectoryImageStore($this->directory)->write('a.png', 'bytes');
+
+        self::assertFalse(is_link($this->directory.'/a.png'));
+        self::assertSame(['bytes', 'kept'], [file_get_contents($this->directory.'/a.png'), file_get_contents($this->directory.'/elsewhere.png')]);
+        self::assertSame(['a.png', 'elsewhere.png'], $this->entries($this->directory));
+        self::assertSame(0o666 & ~umask(), fileperms($this->directory.'/a.png') & 0o777);
+    }
+
     public function testADirectoryIsNotAnImage(): void
     {
         mkdir($this->directory.'/blanks');
@@ -81,22 +95,28 @@ final class DirectoryImageStoreTest extends TestCase
     {
         file_put_contents($this->directory.'/blanks', 'a file');
 
-        $this->expectExceptionObject(new RuntimeException('The directory of the image blanks/a.png cannot be created.'));
-
-        new DirectoryImageStore($this->directory)->write('blanks/a.png', 'x');
+        try {
+            new DirectoryImageStore($this->directory)->write('blanks/a.png', 'x');
+            self::fail('The directory was created.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame('The directory of the image blanks/a.png cannot be created.', $runtimeException->getMessage());
+            self::assertInstanceOf(IOException::class, $runtimeException->getPrevious());
+        }
     }
 
     public function testAFileInThePlaceOfTheImageIsReported(): void
     {
         mkdir($this->directory.'/taken.png');
 
-        $this->expectExceptionObject(new RuntimeException('The image taken.png cannot be written.'));
-
         try {
             new DirectoryImageStore($this->directory)->write('taken.png', 'x');
-        } finally {
-            self::assertSame(['taken.png'], $this->entries($this->directory));
+            self::fail('The directory was written over.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame('The image taken.png cannot be written.', $runtimeException->getMessage());
+            self::assertInstanceOf(IOException::class, $runtimeException->getPrevious());
         }
+
+        self::assertSame(['taken.png'], $this->entries($this->directory));
     }
 
     /**

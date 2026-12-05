@@ -6,6 +6,20 @@ All notable changes to `phil/search-loupe` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.4-alpha.
+
+### Changed
+
+- Writes `phil_search.json` and deletes the directories of Loupe's files through `symfony/filesystem`, now required.
+  A file of fields that cannot be written is an `InvalidSearch` carrying Symfony's `IOException`; an old directory that
+  cannot be deleted stays behind, unread, rather than undo a rebuild already switched to its new directory.
+
+### Fixed
+
+- A directory of Loupe's files that is a symbolic link is deleted alone, without the files it points to.
+
 ## 0.1.3-alpha - 2026-12-01
 
 ### Security

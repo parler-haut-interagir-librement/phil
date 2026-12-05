@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace Phil\Address\Data;
 
-use FilesystemIterator;
 use JsonException;
 use Phil\Address\AddressField;
 use Phil\Address\Exception\InvalidData;
-use SplFileInfo;
+use Symfony\Component\Filesystem\Filesystem;
 use Throwable;
 
 /**
@@ -44,24 +43,23 @@ final class DataImporter
     {
         $staging = \sprintf('%s/.import-%d', $directory, random_int(\PHP_INT_MIN, \PHP_INT_MAX));
 
-        foreach (self::FOLDERS as $folder) {
-            mkdir($staging.'/'.$folder, recursive: true);
-        }
+        $filesystem = new Filesystem();
+        $filesystem->mkdir(array_map(static fn (string $folder): string => $staging.'/'.$folder, self::FOLDERS));
 
         try {
             $count = $this->writeAll($definitions, $generic, $subdivisions, $staging);
         } catch (Throwable $throwable) {
-            $this->remove($staging);
+            $filesystem->remove($staging);
 
             throw $throwable;
         }
 
         foreach (self::FOLDERS as $folder) {
-            $this->remove($directory.'/'.$folder);
-            rename($staging.'/'.$folder, $directory.'/'.$folder);
+            $filesystem->remove($directory.'/'.$folder);
+            $filesystem->rename($staging.'/'.$folder, $directory.'/'.$folder);
         }
 
-        rmdir($staging);
+        $filesystem->remove($staging);
 
         return $count;
     }
@@ -87,25 +85,6 @@ final class DataImporter
         }
 
         return $count;
-    }
-
-    /**
-     * Removes a folder the importer writes, which holds files only, or one of its own folders of such folders.
-     */
-    private function remove(string $folder): void
-    {
-        if (!is_dir($folder)) {
-            return;
-        }
-
-        /** @var iterable<SplFileInfo> $entries */
-        $entries = new FilesystemIterator($folder);
-
-        foreach ($entries as $entry) {
-            $entry->isDir() ? $this->remove($entry->getPathname()) : unlink($entry->getPathname());
-        }
-
-        rmdir($folder);
     }
 
     /**

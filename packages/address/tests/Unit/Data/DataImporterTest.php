@@ -148,6 +148,26 @@ final class DataImporterTest extends TestCase
         self::assertSame(['formats', 'subdivisions'], $this->names(''));
     }
 
+    public function testAFolderThatIsALinkIsReplacedWithoutWhatItPointsTo(): void
+    {
+        $elsewhere = $this->directory.'-elsewhere';
+        mkdir($elsewhere);
+        file_put_contents($elsewhere.'/XX.php', 'kept');
+        rmdir($this->directory.'/formats');
+        symlink($elsewhere, $this->directory.'/formats');
+
+        try {
+            self::assertSame(1, new DataImporter()->import([], self::GENERIC, [], $this->directory));
+
+            self::assertFalse(is_link($this->directory.'/formats'));
+            self::assertSame(['ZZ.php'], $this->names('formats'));
+            self::assertSame('kept', file_get_contents($elsewhere.'/XX.php'));
+        } finally {
+            @unlink($elsewhere.'/XX.php');
+            @rmdir($elsewhere);
+        }
+    }
+
     public function testDataRefusedHalfwayLeaveTheFoldersAsTheyWere(): void
     {
         file_put_contents($this->directory.'/formats/CA.php', 'kept');

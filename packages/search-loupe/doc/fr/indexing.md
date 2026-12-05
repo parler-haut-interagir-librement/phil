@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=be8f84295deae8fa50079b6bcfa57d3465f4474174f1e59f408ba59c23d58247 -->
+<!-- phil-dev source-sha256=73623324cc7e8676eed217fcbd15c49d62b1fbed52903efbe66bae0a02c0b401 -->
 # Comment il indexe
 
 Chaque index de `phil/search-bundle` est un index Loupe à lui, dans un répertoire à son nom sous le répertoire
@@ -38,8 +38,9 @@ hexadécimaux après une reconstruction ou un nouveau champ.
   processus élargit les champs ou bascule vers un répertoire reconstruit.
 - **Une reconstruction garde l'index interrogeable.** `rebuild()` remplit un nouveau répertoire de fichiers de Loupe à
   côté de celui en service, puis le nomme dans `phil_search.json` et supprime l'ancien ; une reconstruction qui échoue
-  supprime son propre répertoire et laisse l'index tel qu'il était. En mémoire, l'index est remplacé une fois chaque
-  document lu.
+  supprime son propre répertoire et laisse l'index tel qu'il était. Un ancien répertoire qui ne peut être supprimé
+  reste en place, jamais relu, et un répertoire qui est un lien symbolique est supprimé seul, sans les fichiers vers
+  lesquels il pointe. En mémoire, l'index est remplacé une fois chaque document lu.
 - Un nom d'index invalide — autre que 1 à 64 lettres minuscules, chiffres ou `_` — est refusé avant qu'aucun chemin ne
   soit construit.
 - Une page, c'est `limit` et `offset`, au plus 1000 documents, et le total est le compte que fait Loupe des documents

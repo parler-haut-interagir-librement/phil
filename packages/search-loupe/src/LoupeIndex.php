@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Phil\SearchLoupe;
 
-use FilesystemIterator;
 use Loupe\Loupe\BrowseParameters;
 use Loupe\Loupe\Configuration;
 use Loupe\Loupe\Loupe;
@@ -17,9 +16,8 @@ use Phil\SearchBundle\Domain\ValueObject\Document;
 use Phil\SearchBundle\Domain\ValueObject\Index;
 use Phil\SearchBundle\Domain\ValueObject\SearchQuery;
 use Phil\SearchBundle\Domain\ValueObject\SearchResult;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
-use SplFileInfo;
+use Symfony\Component\Filesystem\Exception\IOException;
+use Symfony\Component\Filesystem\Filesystem;
 use Throwable;
 
 /**
@@ -470,9 +468,11 @@ final class LoupeIndex implements SearchIndex
             return;
         }
 
-        $file = $this->directory.'/'.$index.'/'.self::FIELDS_FILE;
-        file_put_contents($file.'.tmp', json_encode($fields, \JSON_THROW_ON_ERROR));
-        rename($file.'.tmp', $file);
+        try {
+            new Filesystem()->dumpFile($this->directory.'/'.$index.'/'.self::FIELDS_FILE, json_encode($fields, \JSON_THROW_ON_ERROR));
+        } catch (IOException $ioException) {
+            throw new InvalidSearch(\sprintf('The fields of the index "%s" cannot be written.', $index), previous: $ioException);
+        }
     }
 
     /**
@@ -502,7 +502,8 @@ final class LoupeIndex implements SearchIndex
     }
 
     /**
-     * Deletes a directory of Loupe's files; another process that still has it open reads it until it opens the new one.
+     * Deletes a directory of Loupe's files, a symbolic link without what it points to; another process that still has
+     * it open reads it until it opens the new one.
      */
     private function delete(string $index, string $data): void
     {
@@ -512,14 +513,12 @@ final class LoupeIndex implements SearchIndex
             return;
         }
 
-        /** @var iterable<SplFileInfo> $entries */
-        $entries = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
-
-        foreach ($entries as $entry) {
-            $entry->isDir() ? rmdir($entry->getPathname()) : unlink($entry->getPathname());
+        try {
+            new Filesystem()->remove($directory);
+        } catch (IOException) {
+            // A directory left behind is never read again: `phil_search.json` names the one in use. Failing here would
+            // undo a rebuild already switched to its new directory.
         }
-
-        rmdir($directory);
     }
 
     /**

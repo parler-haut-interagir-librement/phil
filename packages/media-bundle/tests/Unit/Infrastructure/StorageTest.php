@@ -9,6 +9,7 @@ use Phil\MediaBundle\Infrastructure\Storage\FilesystemStorage;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Images;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Filesystem\Exception\IOException;
 
 #[CoversClass(FilesystemStorage::class)]
 final class StorageTest extends TestCase
@@ -73,9 +74,79 @@ final class StorageTest extends TestCase
         $file = Images::file('x');
         $storage = new FilesystemStorage($file);
 
-        $this->expectException(InvalidMedia::class);
-        $this->expectExceptionMessageIsOrContains('The directory of "a/b" cannot be created.');
+        try {
+            $storage->write('a/b', 'x');
+            self::fail('The directory was created.');
+        } catch (InvalidMedia $invalidMedia) {
+            self::assertSame('The directory of "a/b" cannot be created.', $invalidMedia->getMessage());
+            self::assertInstanceOf(IOException::class, $invalidMedia->getPrevious());
+        }
+    }
 
-        @$storage->write('a/b', 'x');
+    public function testAFileIsReplacedWholeWithoutATemporaryFileLeftBehind(): void
+    {
+        $directory = Images::directory();
+        $storage = new FilesystemStorage($directory);
+
+        $storage->write('originals/a/1/photo.png', 'one');
+        $storage->write('originals/a/1/photo.png', 'two');
+
+        self::assertSame('two', $storage->read('originals/a/1/photo.png'));
+        self::assertSame(['photo.png'], array_values(array_diff((array) scandir($directory.'/originals/a/1'), ['.', '..'])));
+        self::assertSame(0o666 & ~umask(), fileperms($directory.'/originals/a/1/photo.png') & 0o777);
+    }
+
+    public function testAFileThatCannotBeWrittenIsAnError(): void
+    {
+        $directory = Images::directory();
+        mkdir($directory.'/a/b', recursive: true);
+
+        try {
+            new FilesystemStorage($directory)->write('a/b', 'x');
+            self::fail('The directory was written over.');
+        } catch (InvalidMedia $invalidMedia) {
+            self::assertSame('"a/b" cannot be written.', $invalidMedia->getMessage());
+            self::assertInstanceOf(IOException::class, $invalidMedia->getPrevious());
+        }
+
+        self::assertSame(['b'], array_values(array_diff((array) scandir($directory.'/a'), ['.', '..'])));
+    }
+
+    public function testADeletedLinkLeavesWhatItPointsTo(): void
+    {
+        $directory = Images::directory();
+        $outside = Images::directory();
+        file_put_contents($outside.'/kept.png', 'kept');
+        mkdir($directory.'/originals');
+        symlink($outside, $directory.'/originals/a');
+        symlink($outside.'/kept.png', $directory.'/originals/b.png');
+        $storage = new FilesystemStorage($directory);
+
+        $storage->deletePrefix('originals/a/');
+        $storage->deletePrefix('originals/b.png');
+
+        self::assertFalse(is_link($directory.'/originals/a'));
+        self::assertFalse(is_link($directory.'/originals/b.png'));
+        self::assertSame('kept', file_get_contents($outside.'/kept.png'));
+    }
+
+    public function testAPrefixThatCannotBeDeletedIsAnError(): void
+    {
+        $directory = Images::directory();
+        $storage = new FilesystemStorage($directory);
+        $storage->write('originals/a/1/photo.png', 'one');
+        chmod($directory.'/originals/a/1', 0o500);
+
+        try {
+            $storage->deletePrefix('originals/a/');
+            self::fail('The prefix was deleted.');
+        } catch (InvalidMedia $invalidMedia) {
+            self::assertSame('"originals/a/" cannot be deleted.', $invalidMedia->getMessage());
+            self::assertInstanceOf(IOException::class, $invalidMedia->getPrevious());
+        } finally {
+            chmod($directory.'/originals/a/1', 0o700);
+        }
+
+        self::assertSame('one', $storage->read('originals/a/1/photo.png'));
     }
 }

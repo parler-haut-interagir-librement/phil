@@ -6,7 +6,7 @@
 | `ImageFormat`, `RenderBox`, `UrlSigner` | Every rule; crops and fits, rounding, never enlarging; signatures and expiry |
 | The transformations, `Transformers` | Each step, the focal point carried through, rounding, `upscale`, positions and backgrounds, every definition refused |
 | `MediaLibrary`, `DoctrineMediaRepository` | Uploads, replacements, deletions that leave other media alone, renderings kept, collections a page at a time |
-| `FilesystemStorage`, `FlysystemStorage` | Keys that stay in the directory or the filesystem; Flysystem's failures |
+| `FilesystemStorage`, `FlysystemStorage` | Keys that stay in the directory or the filesystem; a file replaced whole, a symbolic link deleted without what it points to, a file or a key that cannot be written or deleted; Flysystem's failures |
 | `GdImageProcessor`, `BinaryEncoder` | The focal point in view, transparency, each file type, transformations in a row; the encoders' arguments, private directory and clean-up, through a stand-in binary, and `cwebp` and `avifenc` themselves when they are installed |
 | `MediaController`, `MediaExtension` | URLs signed and verified, narrower widths, expiry, `404`s, cache headers |
 | `MediaId`, `MediaType`, `DoctrineMediaReferences` | Identifiers refused; the column read and written; every column found, embeddables and mapped superclasses included, counted, emptied; each behaviour of a deletion |
