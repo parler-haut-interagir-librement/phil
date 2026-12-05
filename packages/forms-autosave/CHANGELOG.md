@@ -4,6 +4,17 @@ All notable changes to `phil/forms-autosave` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.2-alpha.
+
+### Security
+
+- `DraftController::save()` reads the body of a `PUT` with `RequestBody::read()` of phil/safe-http, to twice
+  `server.max_bytes`: a longer body is answered `413` before a byte is read when its `Content-Length` says so, else once
+  one byte past the ceiling is read. The whole body was read into memory first, however long, and only then compared
+  with the bound. Requires `phil/safe-http`.
+
 ## 0.3.1-alpha - 2026-11-25
 
 ### Changed

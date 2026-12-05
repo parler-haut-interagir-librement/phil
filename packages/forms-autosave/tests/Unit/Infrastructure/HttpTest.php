@@ -99,6 +99,64 @@ final class HttpTest extends TestCase
         self::assertSame([400, ['error' => 'A draft key is 16 to 64 letters, digits, "-" or "_".']], $this->call('GET', key: 'short'));
     }
 
+    public function testABodyWithoutLengthIsReadToOneBytePastTwiceTheBoundAndNoFurther(): void
+    {
+        $stream = $this->stream('{"version":"v","fields":{}}'.str_repeat(' ', 4096));
+        $request = $this->streamed($stream);
+        $request->headers->remove('Content-Length');
+
+        $response = $this->controller->save($request, self::KEY);
+
+        self::assertSame([413, '{"error":"A draft is at most 200 bytes."}'], [$response->getStatusCode(), $response->getContent()]);
+        self::assertSame(2 * 200 + 1, ftell($stream));
+        self::assertSame([204, ''], $this->call('GET'));
+    }
+
+    public function testALengthDeclaredPastTwiceTheBoundIsRefusedUnread(): void
+    {
+        $stream = $this->stream('{"version":"v","fields":{}}');
+        $request = $this->streamed($stream);
+        $request->headers->set('Content-Length', '401');
+
+        self::assertSame(413, $this->controller->save($request, self::KEY)->getStatusCode());
+        self::assertSame(0, ftell($stream));
+    }
+
+    public function testABodyOfTwiceTheBoundIsRead(): void
+    {
+        $body = '{"version":"v","fields":{}}';
+        $request = $this->streamed($this->stream($body.str_repeat(' ', 400 - \strlen($body))));
+        $request->headers->remove('Content-Length');
+
+        self::assertSame(200, $this->controller->save($request, self::KEY)->getStatusCode());
+    }
+
+    /**
+     * @return resource
+     */
+    private function stream(string $content): mixed
+    {
+        $stream = fopen('php://temp', 'r+');
+        self::assertIsResource($stream);
+        fwrite($stream, $content);
+        rewind($stream);
+
+        return $stream;
+    }
+
+    /**
+     * @param resource $stream
+     */
+    private function streamed(mixed $stream): Request
+    {
+        $request = new Request([], [], [], ['csrf-token_'.self::TOKEN => 'csrf-token'], [], ['REQUEST_METHOD' => 'PUT'], $stream);
+        $this->requests->push($request);
+        $request->headers->set(DraftRequest::HEADER, '1');
+        $request->headers->set('csrf-token', self::TOKEN);
+
+        return $request;
+    }
+
     public function testADraftTooLargeIsRefused(): void
     {
         $fits = ['version' => 'v', 'fields' => ['a' => [str_repeat('x', 200 - 35)]]];

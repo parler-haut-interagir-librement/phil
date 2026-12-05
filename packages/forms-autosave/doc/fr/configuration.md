@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c54f82abe3f697f1cd14ef93b99e51a3e9d5460f00210fb5bf100ff41d94e415 -->
+<!-- phil-dev source-sha256=f302f84b19a880c3ea296e41be751673b0bcfbdef1a37dce078db1c5a4c258b3 -->
 # Configuration
 
 ```yaml
@@ -31,7 +31,7 @@ phil_forms_autosave:
 | `server.encrypt` | | Avec `true`, `symfony/key-management` et une clé maîtresse sont requis ; `false` garde en clair dans la table ce que les utilisateurs ont tapé |
 | `server.key` | non vide | La clé maîtresse du KMS qui scelle les brouillons : une clé d'un DSN `sodium://`, un alias, un ARN |
 | `server.kms` | non vide | Le service d'un client du composant KeyManagement, comme `key_management.<client>` ; sans lui, le client par défaut |
-| `server.max_bytes` | 1 024 à 4 194 304 | Un brouillon plus gros est refusé avec `413` ; un corps plus de deux fois plus gros n'est pas lu |
+| `server.max_bytes` | 1 024 à 4 194 304 | Un brouillon plus gros est refusé avec `413` ; un corps plus de deux fois plus gros est lu jusqu'à un octet au-delà du double de la borne, pas plus loin, et pas du tout quand son `Content-Length` le dit |
 | `server.owner` | | Un service qui implémente `DraftOwner` ; sans lui, l'utilisateur de Symfony Security quand SecurityBundle est installé |
 
 Le stockage serveur arrête le conteneur avec un message quand la protection CSRF de FrameworkBundle est désactivée,

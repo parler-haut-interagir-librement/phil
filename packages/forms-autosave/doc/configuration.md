@@ -30,7 +30,7 @@ phil_forms_autosave:
 | `server.encrypt` | | With `true`, `symfony/key-management` and a master key are required; `false` keeps what users typed in clear in the table |
 | `server.key` | not empty | The master key of the KMS that seals drafts — a key of a `sodium://` DSN, an alias, an ARN |
 | `server.kms` | not empty | The service of a client of the KeyManagement component, such as `key_management.<client>`; without it, the default client |
-| `server.max_bytes` | 1,024 to 4,194,304 | A larger draft is refused with `413`; a body more than twice as large is not read |
+| `server.max_bytes` | 1,024 to 4,194,304 | A larger draft is refused with `413`; a body more than twice as large is read to one byte past twice the bound and no further, and not at all when its `Content-Length` says so |
 | `server.owner` | | A service implementing `DraftOwner`; without it, the user of Symfony Security when SecurityBundle is installed |
 
 The server store stops the container with a message when the CSRF protection of FrameworkBundle is turned off, when
