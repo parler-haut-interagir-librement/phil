@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8fe163754a11705447e711a1b4c92eb2d96913d2121d28cf5d2db7ee7184c9de -->
+<!-- phil-dev source-sha256=7cb33ea0d2840baa511b3519faea2e0f51d73be47eeaa2e746ffe014f7d3bfd9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -56,6 +56,10 @@ La prochaine version est la 0.5.0-alpha : un changement d'adresse attend son lie
   refusé avec `passkey.refused` avant qu'un octet soit lu, là où le corps était d'abord lu jusqu'à un octet au-delà de
   la limite ; une réponse sans longueur, ou plus longue que sa longueur ne le dit, est toujours lue jusqu'à un octet
   au-delà, pas plus loin. Requiert `phil/safe-http`.
+- Le modèle de menaces nomme un nouveau risque ouvert : un jeton de rafraîchissement tourne avant l'émission des
+  nouveaux jetons, si bien qu'une émission qui échoue entre les deux (une clé de signature hors d'atteinte, la base de
+  données en panne) le dépense et déconnecte la personne, sans rien accorder. L'ordre est gardé exprès, et un test
+  joue cet échec.
 
 ## 0.4.4-alpha - 2026-12-02
 

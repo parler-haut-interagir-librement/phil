@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3b218975a8d351bb600d55c964dc47dd32ecd1065bfefd6f516d83a0529dd0a0 -->
+<!-- phil-dev source-sha256=79676ae35a181093c5fba4926b77a38aaa5de8d73129866200e1187475b02078 -->
 # Configuration
 
 ```yaml
@@ -71,6 +71,14 @@ une recherche sans réponse conserve ses mots normalisés, sa langue, un total e
 identifiant, aucun agent utilisateur et aucun témoin n'est lu ni écrit, ce qui explique que le bundle ne déclare aucun
 module à un bundle de vie privée. L'administration ne nomme personne non plus : ce qu'un éditeur change est à auditer
 par l'application.
+
+## Un vote perdu sur une panne
+
+`HelpfulVotes::vote()` dépense d'abord le jeton pour la question, puis compte le vote, en deux écritures sans
+transaction commune. Quand le compte échoue (la base de données tombe entre les deux), le jeton reste dépensé et le vote
+est perdu : le lecteur qui vote de nouveau depuis la même page apprend que cette page a déjà voté. Un double vote reste
+impossible dans tous les cas, et un vote perdu, rare et anonyme, ne fausse aucun total qui compte : le bundle garde donc
+les deux écritures séparées plutôt que d'ajouter un magasin qui les tienne dans une même transaction.
 
 ## Les services
 

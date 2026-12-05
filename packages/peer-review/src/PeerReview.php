@@ -118,7 +118,8 @@ final readonly class PeerReview
 
     /**
      * Gives a work to a reviewer by hand, after the submission phase and before grading: a late author, a replacement,
-     * a work the random allocation could not place.
+     * a work the random allocation could not place. The constructor of `Allocation` checks the identifiers, before
+     * anything is written.
      *
      * @throws InvalidInput
      * @throws NotFound
@@ -152,7 +153,8 @@ final readonly class PeerReview
 
     /**
      * Assesses a calibration example during the calibration phase. The attempt tells how far the scores were from the
-     * reference and whether they agree with it; an example agreed or out of attempts is not attempted again.
+     * reference and whether they agree with it; an example agreed or out of attempts is not attempted again. The
+     * constructor of `CalibrationAttempt` checks the identifiers, before anything is written.
      *
      * @param list<Score> $scores
      *

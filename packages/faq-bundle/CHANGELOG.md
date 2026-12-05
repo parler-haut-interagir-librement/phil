@@ -4,6 +4,13 @@ All notable changes to `phil/faq-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The configuration page tells what a failure between the two writes of a vote does: the token stays spent and the
+  vote is lost, a double vote stays impossible. A test plays that failure.
+
 ## 0.1.2-alpha - 2026-12-01
 
 ### Security
