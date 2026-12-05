@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f228c86a619e39bb8e76f07f9a55ea9be8d5f2634956826e500063470545366f -->
+<!-- phil-dev source-sha256=db87d4e1b12c6fd684a2b0abcc4c1e5d7f4a7f8da21dc52e5b019c6581fa38d8 -->
 # phil/identity-provider-google-bundle
 
 **Permettre de se connecter avec Google à une application qui exécute phil/identity-provider-bundle, et lier le compte
@@ -28,8 +28,9 @@ Google, en cache, et de ses revendications. Le paquet ajoute ce dont une connexi
   Framework, pour d'autres fournisseurs.
 
 Chaque requête vers Google passe par phil/safe-http : adresses vérifiées, réseaux privés refusés, aucune redirection,
-durée et taille bornées. Quand Google ne peut pas être lu, la dernière copie de ses clés est servie pendant 24 heures
-après leur fraîcheur, pour qu'une panne n'arrête pas toutes les connexions d'un coup.
+durée et taille bornées. Quand Google ne peut pas être lu, la dernière copie de ses clés et de ses documents de
+découverte est servie pendant 24 heures après leur fraîcheur, pour qu'une panne n'arrête pas toutes les connexions d'un
+coup.
 
 ## État
 
@@ -40,6 +41,7 @@ après leur fraîcheur, pour qu'une panne n'arrête pas toutes les connexions d'
 | `SafeHttpTransport` : le contrat du client HTTP de Symfony sur phil/safe-http | Implémenté et testé |
 | `SecurityEventReceiver` et le point de terminaison RISC : jetons signés, garde contre le rejeu sous verrou, sessions fermées, comptes détournés retenus | Implémenté, testé et soumis au fuzzing |
 | `StaleSigningKeys` : la dernière copie des clés de Google servie pendant 24 heures quand Google ne peut pas être lu | Implémenté et testé |
+| `StaleDiscoveryDocument` : la dernière copie des documents de découverte de Google servie pendant 24 heures quand Google ne peut pas être lu | Implémenté et testé |
 | Configuration et recette Flex | Implémenté et testé |
 | Enregistrer le flux RISC chez Google depuis une commande | Non écrit : voir [Cross-Account Protection](doc/fr/risc.md) |
 

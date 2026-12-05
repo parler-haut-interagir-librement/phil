@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bf934f17f3fb228568ae942d006481ad58c97919d4d5049863a38e01fa19bdce -->
+<!-- phil-dev source-sha256=b667a0c370aca3751b450e395aa68a83048e39b22cec9e2f5b2df5b072f24d28 -->
 # Cross-Account Protection
 
 La Cross-Account Protection (RISC) de Google avertit les applications auxquelles une personne se connecte avec Google
@@ -24,8 +24,8 @@ signature du jeton qui authentifie Google.
 1. Le corps est `application/secevent+jwt` — ou `application/jwt` —, de 16 Kio au plus, lu jusqu'à un octet au-delà et pas plus loin, un JWT en forme compacte.
 2. Sa signature : RS256 seulement, contre les clés que nomme le document de configuration
    `https://accounts.google.com/.well-known/risc-configuration`, lu par phil/safe-http et mis en cache, par
-   l'`OidcSignatureVerifier` de Symfony ; quand Google ne peut pas être lu, la dernière copie des clés est servie
-   pendant 24 heures (voir la [configuration](configuration.md#quand-google-ne-peut-pas-être-lu)).
+   l'`OidcSignatureVerifier` de Symfony ; quand Google ne peut pas être lu, la dernière copie des clés, et du document
+   de configuration, est servie pendant 24 heures (voir la [configuration](configuration.md#quand-google-ne-peut-pas-être-lu)).
 3. Ses revendications : l'émetteur `https://accounts.google.com/`, l'un des `risc.audiences` parmi ses audiences, un
    identifiant (`jti`), une heure d'émission qui n'est pas plus vieille que `risc.max_age` et au plus cinq minutes dans
    le futur, et un objet `events` de 16 événements au plus. Un jeton sans `events` — un jeton d'identité, par exemple —
