@@ -71,7 +71,8 @@ final class InvitationsTest extends TestCase
         self::assertMatchesRegularExpression('/^[0-9a-f]{32}$/D', $invitation->id);
         self::assertSame('https://club.example/join?token='.$issued->token, $issued->url->toString());
         self::assertEquals($invitation, $this->store->get($invitation->id));
-        self::assertStringNotContainsString('ada', serialize($this->store->get($invitation->id)));
+        // The address, in any case, never its letters alone: a hexadecimal id or hash may hold "ada".
+        self::assertStringNotContainsStringIgnoringCase('ada@example.org', serialize($this->store->get($invitation->id)));
     }
 
     public function testTheValidityIsChosenPerInvitation(): void
