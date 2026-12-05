@@ -1,0 +1,3 @@
+phil_identity_provider_apple:
+    resource: '@PhilIdentityProviderAppleBundle/config/routes.php'
+    prefix: /identity/apple

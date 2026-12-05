@@ -1,0 +1,38 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `phil/identity-provider-apple-bundle` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.0-alpha - 2026-12-08
+
+### Added
+
+- Sign in with Apple as a federated provider of phil/identity-provider-bundle's module `external`: `AppleProvider` and
+  `AppleSignIn`, the authorization code flow on Symfony's `OidcDiscovery`, `OidcClient` and `OidcIdToken`, with a state
+  and a nonce of 256 bits, the answer by `POST` (`form_post`), and no token kept.
+- The attempt kept in a cache pool under the SHA-256 of its state, bound to the browser by the cookie
+  `__Host-phil_idp_apple` (`Secure`, `HttpOnly`, `SameSite=None`) whose SHA-256 it keeps, and taken once.
+- `ClientSecret`: the client secret, a JWT the team signs ES256 at each request, valid five minutes, sent
+  `client_secret_post`; `TeamKeyInterface`, `PemTeamKey`, which reads the `.p8` from Symfony secrets at each signature,
+  and `Es256Signature`, which turns a DER signature into JWS's R and S. A `team_key` holding `PRIVATE KEY` is refused
+  when the container compiles; `team_key_service` names a key kept in a KMS or an HSM.
+- `AppleKeys` and `AppleTokenVerifier`: Apple's keys read from `https://appleid.apple.com/auth/keys`, kept an hour in a
+  PSR-6 pool, read again at most once a minute for an unknown key, served up to a day while Apple cannot be read, with
+  a warning in the log, then refused, the read tried again a minute later; tokens checked `RS256` only, a `kid`
+  required, 16 KiB and 16 levels of JSON at most.
+- `AppleClaims`: the address read from the ID token only, verified when `email_verified` and Apple is its authority —
+  the private relay, `icloud.com`, `me.com`, `mac.com` —; the name of the first answer's `user` field, read once the
+  token is checked, 4 KiB at most, cleaned and cut to 200 characters.
+- The receiver of Apple's server-to-server notifications: `NotificationReader`, `NotificationReceiver`, `ReplayGuard`,
+  `LinkedSessions` and `NotificationController` (`200`, `400`, `503`, `404` while off); `consent-revoked` closes the
+  sessions of the linked account, the link removed on option, `account-delete` closes them and removes the link unless
+  configured otherwise, `email-disabled` and `email-enabled` are dispatched only; `AppleNotificationReceived` carries
+  identifiers only. The body is read by phil/safe-http's `RequestBody::read()`: a `Content-Length` past 20 KiB is
+  refused before a byte is read, and the stream is read to one byte past 20 KiB and no further.
+- `SafeHttpTransport`, `SafeHttpResponse` and `ReadChunk`: Symfony's HTTP client contract over phil/safe-http.
+- The configuration `phil_identity_provider_apple`, the route of the notifications, the Flex recipe, the fuzz target
+  `apple-claims` and the documentation in `doc/`.
+- `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.

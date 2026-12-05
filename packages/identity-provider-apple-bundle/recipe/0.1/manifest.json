@@ -1,0 +1,13 @@
+{
+    "bundles": {
+        "Phil\\IdentityProviderAppleBundle\\PhilIdentityProviderAppleBundle": ["all"]
+    },
+    "copy-from-recipe": {
+        "config/": "%CONFIG_DIR%/"
+    },
+    "env": {
+        "APPLE_SERVICES_ID": "",
+        "APPLE_TEAM_ID": "",
+        "APPLE_KEY_ID": ""
+    }
+}
