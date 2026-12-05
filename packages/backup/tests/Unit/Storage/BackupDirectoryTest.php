@@ -13,12 +13,17 @@ use Phil\Backup\Storage\BackupSet;
 use Phil\Backup\Tests\Unit\Fixture\Files;
 use Phil\Backup\Tests\Unit\Fixture\HardLinks;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__.'/../Fixture/link.php';
 
 /**
  * Sets named, found, read from their names and removed.
+ *
+ * The tests without hard links run in a process of their own: PHP keeps the first function it finds for `link()` and
+ * `rename()` in the namespace of `BackupDirectory`, and a process that published a backup before this file was loaded,
+ * as a ParaTest worker running another test first does, keeps the global ones and never reaches `HardLinks`.
  */
 #[CoversClass(BackupDirectory::class)]
 #[CoversClass(BackupSet::class)]
@@ -221,6 +226,7 @@ final class BackupDirectoryTest extends TestCase
      * Without hard links, a name is claimed before the temporary file takes it: the file appears with its content and
      * the temporary file's mode, and nothing is left behind.
      */
+    #[RunInSeparateProcess]
     public function testWithoutHardLinksATemporaryFileStillTakesAFreeName(): void
     {
         HardLinks::$refused = true;
@@ -239,6 +245,7 @@ final class BackupDirectoryTest extends TestCase
      * Two writers of one name at once, without hard links: the other one publishes between this one's claim and its
      * rename. The other one finds the name claimed and fails; this one's backup is the only one, never overwritten.
      */
+    #[RunInSeparateProcess]
     public function testWithoutHardLinksTwoWritersOfANameNeverOverwriteEachOther(): void
     {
         HardLinks::$refused = true;
@@ -267,6 +274,7 @@ final class BackupDirectoryTest extends TestCase
      * Without hard links, the other writer takes the name just as this one finds it cannot link: this one fails, and
      * the other's backup is not overwritten.
      */
+    #[RunInSeparateProcess]
     public function testWithoutHardLinksTheSecondWriterOfANameFails(): void
     {
         HardLinks::$refused = true;
@@ -291,6 +299,7 @@ final class BackupDirectoryTest extends TestCase
     /**
      * Without hard links, a temporary file that cannot take its name leaves no empty claim behind.
      */
+    #[RunInSeparateProcess]
     public function testWithoutHardLinksAFailedPublicationLeavesNoClaim(): void
     {
         HardLinks::$refused = true;

@@ -9,7 +9,8 @@ use Phil\Backup\Tests\Unit\Fixture\HardLinks;
 
 /*
  * `link()` and `rename()` as `BackupDirectory` calls them, steered by `HardLinks`. PHP looks a function up in the
- * namespace of the call before the global one, so this file is loaded before any test runs.
+ * namespace of the call before the global one, and keeps what it found for every later call: this file is loaded
+ * before `BackupDirectory` publishes anything, so the tests that steer `HardLinks` run in a process of their own.
  */
 function link(string $target, string $link): bool
 {
