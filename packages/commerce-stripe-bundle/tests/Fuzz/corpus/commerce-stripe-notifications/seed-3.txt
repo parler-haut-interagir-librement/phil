@@ -1,0 +1,2 @@
+t=1795176000,v0=cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+{"id":"evt_1QFuzz","object":"event","type":"charge.dispute.closed","livemode":false,"data":{"object":{"id":"dp_1QTestDispute001","object":"dispute","amount":1500,"charge":"ch_3QTestCharge0001","created":1795176200,"currency":"cad","livemode":false,"metadata":{},"payment_intent":"pi_3QTestOnline0001","reason":"fraudulent","status":"lost"}}}

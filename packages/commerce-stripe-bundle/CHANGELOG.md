@@ -1,0 +1,48 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `phil/commerce-stripe-bundle` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.0-alpha - 2026-12-08
+
+### Added
+
+- The package `phil/commerce-stripe-bundle`, under the namespace `Phil\CommerceStripeBundle\`, as its class
+  `PhilCommerceStripeBundle` and its type `symfony-bundle` say; it was first written as `phil/commerce-stripe`, under
+  which no version was published.
+- The configuration `phil_commerce_stripe`: the secret key, the pinned API version, the webhook tolerance, the HTTP
+  client, the clock, the online gateway — its methods, its signing secrets and the pages of a hosted Checkout — and the
+  terminal adapter — its name, its card-present types and its signing secrets —; the Flex recipe.
+- `StripeApi`: Stripe's REST API over phil/safe-http, form-encoded, authenticated by the secret key, at the pinned
+  `Stripe-Version`, with the `Idempotency-Key` header, no redirect, 30 seconds of silence and a minute in all, answers
+  read up to 1 MiB; the paths checked; its mode taken from the key; refusals and failures logged on the channel
+  `payment` as fixed templates with scalars only, never the key nor a parameter; `StripeRequestFailed`,
+  `StripeUnreachable` and `StripeException`.
+- `StripeObject`, `StripeIds` and `StripeAmount`: the API's objects read field by field, the ids checked before a path
+  or a notification trusts them, and amounts in the currency's minor units, the Icelandic króna and the Ugandan
+  shilling refused.
+- `WebhookSignature`: the `Stripe-Signature` header verified on the raw body — HMAC-SHA256 under one to four signing
+  secrets, compared in constant time, a timestamp within the tolerance either way, eight signatures, a 4 KiB header and
+  a 1 MiB body at most.
+- `StripeEvent`, `StripeNotifications` and `StripeReading`: the events of a webhook read, the other mode refused, only
+  the types a side asks for — PaymentIntents, Checkout Sessions, succeeded refunds under their own id, disputes —
+  interpreted as phil/commerce-bundle's payment events; a forged signature, a timestamp out of the tolerance or an event
+  of the other mode refused by `InvalidNotification`, while any other verified event — of a type outside the side's
+  table, a refund not yet succeeded — is read as ignored (`StripeReading::ignored()`, `isIgnored()`); the fuzz target
+  `commerce-stripe-notifications`.
+- `StripePaymentGateway`, the `PaymentGateway` of phil/commerce-bundle: Stripe's payment method types as the methods,
+  a PaymentIntent for the Payment Element or a hosted Checkout Session (`CheckoutPages`) for the payment's own amount,
+  with its id and order number in the metadata and the idempotency key `phil-payment-<id>`; refunds under the key it is
+  given; notifications named by the PaymentIntent or the session, a refund or a dispute made elsewhere traced back to
+  its session; a payment of the till, or a PaymentIntent no session of the gateway holds, read as
+  `PaymentNotification::ignored()`, which phil/commerce-bundle's webhook acknowledges with `204` instead of a `400` that
+  Stripe retries for three days.
+- `StripeTerminal`, the `PaymentTerminal` of phil/commerce-pos-bundle for server-driven Stripe Terminal readers: a
+  card-present PaymentIntent handed to the reader under `phil-terminal-<payment>`, the reader's action cancelled,
+  refunds of the till's PaymentIntents under the key it is given, notifications named by the payment the PaymentIntent
+  carries, an event about no payment of a till read as `PaymentNotification::ignored()`, Stripe's signature recognised.
+- The documentation: installation, configuration, online payments, webhooks, Stripe Terminal, security, extension
+  points, testing and reference; the test against Stripe's test mode, skipped without a test key.

@@ -1,0 +1,51 @@
+<!-- phil-dev source-sha256=107278803dee9305514bae060075e14977d5f82eb7751f60f21b8ef6eb01af8b -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/commerce-stripe-bundle` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.0-alpha - 2026-12-08
+
+### Ajouté
+
+- Le paquet `phil/commerce-stripe-bundle`, sous l'espace de noms `Phil\CommerceStripeBundle\`, comme le disent sa classe
+  `PhilCommerceStripeBundle` et son type `symfony-bundle` ; il a d'abord été écrit sous le nom `phil/commerce-stripe`,
+  sous lequel aucune version n'a été publiée.
+- La configuration `phil_commerce_stripe` : la clé secrète, la version d'API épinglée, la tolérance des webhooks, le
+  client HTTP, l'horloge, la passerelle en ligne — ses méthodes, ses secrets de signature et les pages d'un Checkout
+  hébergé — et l'adaptateur de terminal — son nom, ses types de carte présente et ses secrets de signature — ; la
+  recette Flex.
+- `StripeApi` : l'API REST de Stripe par phil/safe-http, encodée en formulaire, authentifiée par la clé secrète, à la
+  `Stripe-Version` épinglée, avec l'en-tête `Idempotency-Key`, aucune redirection, 30 secondes de silence et une minute
+  en tout, les réponses lues jusqu'à 1 Mio ; les chemins vérifiés ; son mode tiré de la clé ; les refus et les échecs
+  journalisés sur le canal `payment` comme des gabarits fixes avec des scalaires seulement, jamais la clé ni un
+  paramètre ; `StripeRequestFailed`, `StripeUnreachable` et `StripeException`.
+- `StripeObject`, `StripeIds` et `StripeAmount` : les objets de l'API lus champ par champ, les identifiants vérifiés
+  avant qu'un chemin ou une notification s'y fie, et les montants dans les unités mineures de la devise, la couronne
+  islandaise et le shilling ougandais refusés.
+- `WebhookSignature` : l'en-tête `Stripe-Signature` vérifié sur le corps brut — HMAC-SHA256 sous un à quatre secrets de
+  signature, comparé en temps constant, un horodatage dans la tolérance dans un sens comme dans l'autre, huit
+  signatures, un en-tête de 4 Kio et un corps de 1 Mio au plus.
+- `StripeEvent`, `StripeNotifications` et `StripeReading` : les événements d'un webhook lus, l'autre mode refusé, seuls
+  les types qu'un côté demande — PaymentIntents, Checkout Sessions, remboursements réussis sous leur propre identifiant,
+  litiges — interprétés comme les événements de paiement de phil/commerce-bundle ; une signature forgée, un horodatage
+  hors de la tolérance ou un événement de l'autre mode refusés par `InvalidNotification`, tandis que tout autre
+  événement vérifié — d'un type hors du tableau du côté, un remboursement pas encore réussi — est lu comme ignoré
+  (`StripeReading::ignored()`, `isIgnored()`) ; la cible de fuzzing `commerce-stripe-notifications`.
+- `StripePaymentGateway`, la `PaymentGateway` de phil/commerce-bundle : les types de moyens de paiement de Stripe comme
+  méthodes, un PaymentIntent pour le Payment Element ou une Checkout Session hébergée (`CheckoutPages`) pour le montant
+  propre du paiement, avec son identifiant et le numéro de commande dans les métadonnées et la clé d'idempotence
+  `phil-payment-<id>` ; les remboursements sous la clé qui lui est donnée ; les notifications nommées par le
+  PaymentIntent ou la session, un remboursement ou un litige fait ailleurs ramené à sa session ; un paiement de la
+  caisse, ou un PaymentIntent qu'aucune session de la passerelle ne contient, lu comme `PaymentNotification::ignored()`,
+  que le webhook de phil/commerce-bundle accuse en `204` au lieu d'un `400` que Stripe réessaie pendant trois jours.
+- `StripeTerminal`, le `PaymentTerminal` de phil/commerce-pos-bundle pour les lecteurs Stripe Terminal pilotés par le
+  serveur : un PaymentIntent de carte présente remis au lecteur sous `phil-terminal-<payment>`, l'action du lecteur
+  annulée, les remboursements des PaymentIntents de la caisse sous la clé qui lui est donnée, les notifications nommées
+  par le paiement que porte le PaymentIntent, un événement qui ne concerne aucun paiement d'une caisse lu comme
+  `PaymentNotification::ignored()`, la signature de Stripe reconnue.
+- La documentation : installation, configuration, paiements en ligne, webhooks, Stripe Terminal, sécurité, points
+  d'extension, tests et référence ; le test contre le mode test de Stripe, sauté sans clé de test.

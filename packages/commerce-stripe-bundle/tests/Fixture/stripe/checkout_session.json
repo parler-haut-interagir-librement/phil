@@ -1,0 +1,18 @@
+{
+  "id": "cs_test_a1TestSession0001",
+  "object": "checkout.session",
+  "amount_total": 1500,
+  "client_reference_id": "0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
+  "currency": "cad",
+  "livemode": false,
+  "metadata": {
+    "phil_channel": "online",
+    "phil_order": "1001",
+    "phil_payment": "0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
+  },
+  "mode": "payment",
+  "payment_intent": null,
+  "payment_status": "unpaid",
+  "status": "open",
+  "url": "https://checkout.stripe.com/c/pay/cs_test_a1TestSession0001"
+}

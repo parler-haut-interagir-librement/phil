@@ -1,0 +1,20 @@
+{
+  "id": "pi_3QTestOnline0001",
+  "object": "payment_intent",
+  "amount": 1500,
+  "amount_capturable": 0,
+  "amount_received": 0,
+  "capture_method": "automatic",
+  "client_secret": "pi_3QTestOnline0001_secret_TestSecret0001",
+  "confirmation_method": "automatic",
+  "created": 1795176000,
+  "currency": "cad",
+  "livemode": false,
+  "metadata": {
+    "phil_channel": "online",
+    "phil_order": "1001",
+    "phil_payment": "0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
+  },
+  "payment_method_types": ["card"],
+  "status": "requires_payment_method"
+}

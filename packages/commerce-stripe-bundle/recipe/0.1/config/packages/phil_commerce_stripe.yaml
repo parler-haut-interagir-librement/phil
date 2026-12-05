@@ -1,0 +1,16 @@
+# Stripe for phil/commerce-bundle, and for phil/commerce-pos-bundle when its terminals are on. The keys go in Symfony
+# secrets, never in a file:
+#   php bin/console secrets:set STRIPE_SECRET_KEY
+#   php bin/console secrets:set STRIPE_WEBHOOK_SECRET
+phil_commerce_stripe:
+    secret_key: '%env(STRIPE_SECRET_KEY)%'
+    online:
+        methods: ['card']
+        webhook_secrets: ['%env(STRIPE_WEBHOOK_SECRET)%']
+        # checkout:
+        #     success_url: 'https://shop.example/orders/{order}/paid'
+        #     cancel_url: 'https://shop.example/orders/{order}'
+    # terminal:
+    #     enabled: true
+    #     payment_method_types: ['card_present', 'interac_present']
+    #     webhook_secrets: ['%env(STRIPE_TERMINAL_WEBHOOK_SECRET)%']

@@ -1,0 +1,14 @@
+{
+  "object": "list",
+  "data": [
+    {
+      "id": "cs_test_a1TestSession0001",
+      "object": "checkout.session",
+      "payment_intent": "pi_3QTestOnline0001",
+      "payment_status": "paid",
+      "status": "complete"
+    }
+  ],
+  "has_more": false,
+  "url": "/v1/checkout/sessions"
+}
