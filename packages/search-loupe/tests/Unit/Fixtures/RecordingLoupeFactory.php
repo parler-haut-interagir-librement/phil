@@ -9,6 +9,9 @@ use Loupe\Loupe\Loupe;
 use Loupe\Loupe\LoupeFactory;
 use Loupe\Loupe\LoupeFactoryInterface;
 use Override;
+use Phil\SearchLoupe\LoupeIndex;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\Store\FlockStore;
 
 /**
  * Loupe's factory, recording each Loupe it opens and whether the index's lock was held while it did.
@@ -30,7 +33,7 @@ final class RecordingLoupeFactory implements LoupeFactoryInterface
     #[Override]
     public function create(string $dataDir, Configuration $configuration): Loupe
     {
-        $this->opened[] = $this->locked(\dirname($dataDir).'/phil_search.lock');
+        $this->opened[] = $this->locked(\dirname($dataDir));
 
         return $this->factory->create($dataDir, $configuration);
     }
@@ -51,20 +54,15 @@ final class RecordingLoupeFactory implements LoupeFactoryInterface
         return $this->opened;
     }
 
-    private function locked(string $file): bool
+    /**
+     * Whether the lock of the index in this directory is held: taken at once, without waiting, through a flock store
+     * of its own — a lock file handle of its own —, then freed.
+     */
+    private function locked(string $directory): bool
     {
-        if (!is_file($file)) {
-            return false;
-        }
-
-        $handle = fopen($file, 'r');
-
-        if (false === $handle) {
-            return false;
-        }
-
-        $free = flock($handle, \LOCK_EX | \LOCK_NB);
-        fclose($handle);
+        $lock = new LockFactory(new FlockStore($directory))->createLock(LoupeIndex::LOCK_PREFIX.hash('sha256', $directory));
+        $free = $lock->acquire();
+        $lock->release();
 
         return !$free;
     }

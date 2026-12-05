@@ -5,6 +5,7 @@
 | PHP | 8.5 or later | The floor the package declares |
 | `pdo_sqlite`, `mbstring` | SQLite 3.35 or later | What Loupe requires |
 | `loupe/loupe` | ^1.1 | The indexes |
+| `symfony/filesystem`, `symfony/lock` | ^8.2 | The fields file written and old directories deleted; the lock of each index |
 | `phil/search-bundle` | ^0.1 or ^0.2 | The `SearchIndex` port, and the bundle that registers the adapter |
 
 ```sh
@@ -36,3 +37,6 @@ use Phil\SearchLoupe\LoupeIndex;
 
 $index = new LoupeIndex(new LoupeFactory(), '/srv/search');   // or no directory: in memory
 ```
+
+The lock of each index is a flock file in its directory. Processes that write to one directory from several hosts give
+a `LockFactory` whose store they share, as the third argument; `phil/search-bundle` gives none.

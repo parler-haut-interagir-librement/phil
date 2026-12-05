@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=55b32ca126a38d5263ed3729f030bdd9b4711787ac44d87b0b4ab9183aebb6fc -->
+<!-- phil-dev source-sha256=a473566b4b1213574a5a3f0ba47b61e4599896de7309528c94b4352cca581df3 -->
 # Installation
 
 | Prérequis | Version | Pourquoi |
@@ -6,6 +6,7 @@
 | PHP | 8.5 ou plus récent | Le plancher que déclare le paquet |
 | `pdo_sqlite`, `mbstring` | SQLite 3.35 ou plus récent | Ce que Loupe requiert |
 | `loupe/loupe` | ^1.1 | Les index |
+| `symfony/filesystem`, `symfony/lock` | ^8.2 | Le fichier des champs écrit et les anciens répertoires supprimés ; le verrou de chaque index |
 | `phil/search-bundle` | ^0.1 ou ^0.2 | Le port `SearchIndex`, et le bundle qui enregistre l'adaptateur |
 
 ```sh
@@ -38,3 +39,7 @@ use Phil\SearchLoupe\LoupeIndex;
 
 $index = new LoupeIndex(new LoupeFactory(), '/srv/search');   // or no directory: in memory
 ```
+
+Le verrou de chaque index est un fichier flock dans son répertoire. Des processus qui écrivent dans un même répertoire
+depuis plusieurs hôtes donnent une `LockFactory` dont ils partagent le magasin, en troisième argument ;
+`phil/search-bundle` n'en donne aucune.

@@ -8,6 +8,9 @@ use Phil\Geo\Exception\GeoException;
 use Phil\Geo\Geocoding\MaxMind\Database;
 use Phil\Geo\Geocoding\MaxMind\Metadata;
 use SensitiveParameter;
+use Symfony\Component\Lock\Exception\ExceptionInterface as LockException;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\Store\FlockStore;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\HttpClient\ResponseInterface;
@@ -20,9 +23,11 @@ use Symfony\Contracts\HttpClient\ResponseInterface;
  * one in a single step: a lookup reads the old file or the new one, never half of either. The checksum is kept beside
  * the database, and an archive with the same checksum is not downloaded again.
  *
- * One update runs at a time for a database: it holds a lock on `<database>.lock`, left beside the database, and an
- * update that finds the lock taken fails at once. The archive and the extracted file take names of their own in the
- * directory of the database, so that nothing another run wrote is ever read or removed.
+ * One update runs at a time for a database: it holds a Symfony Lock named after the path of the database, and an
+ * update that finds the lock taken fails at once. Without a factory of its own, the lock is a flock file left beside
+ * the database; a factory whose store is shared — Redis, a database — keeps hosts on shared storage apart, where
+ * flock may not. The archive and the extracted file take names of their own in the directory of the database, so that
+ * nothing another run wrote is ever read or removed.
  */
 final readonly class DatabaseUpdater
 {
@@ -37,6 +42,9 @@ final readonly class DatabaseUpdater
 
     private const int CHUNK = 1_048_576;
 
+    /** The start of the name of the lock, followed by the SHA-256 of the database's path. */
+    public const string LOCK_PREFIX = 'phil_geo.maxmind:';
+
     public function __construct(
         private HttpClientInterface $client,
         private string $database,
@@ -45,6 +53,7 @@ final readonly class DatabaseUpdater
         private ?string $licenseKey,
         private string $edition = self::EDITION,
         private string $baseUrl = self::BASE_URL,
+        private ?LockFactory $locks = null,
     ) {
     }
 
@@ -65,20 +74,21 @@ final readonly class DatabaseUpdater
             throw UpdateFailed::because(\sprintf('the directory "%s" does not exist or cannot be written.', $directory));
         }
 
-        $lock = is_dir($this->database.'.lock') ? false : fopen($this->database.'.lock', 'c');
+        try {
+            $lock = ($this->locks ?? new LockFactory(new FlockStore($directory)))->createLock(self::LOCK_PREFIX.hash('sha256', $this->database), null, false);
+            $acquired = $lock->acquire();
+        } catch (LockException $lockException) {
+            throw UpdateFailed::because(\sprintf('the lock of "%s" cannot be taken: %s', $this->database, $lockException->getMessage()), $lockException);
+        }
 
-        if (false === $lock) {
-            throw UpdateFailed::because(\sprintf('the file "%s.lock" cannot be written.', $this->database));
+        if (!$acquired) {
+            throw UpdateFailed::because('another update of this database is running.');
         }
 
         try {
-            if (!flock($lock, \LOCK_EX | \LOCK_NB)) {
-                throw UpdateFailed::because('another update of this database is running.');
-            }
-
             return $this->replace([$this->accountId, $this->licenseKey], $force, $directory);
         } finally {
-            fclose($lock);
+            $lock->release();
         }
     }
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=73623324cc7e8676eed217fcbd15c49d62b1fbed52903efbe66bae0a02c0b401 -->
+<!-- phil-dev source-sha256=4d4cc8bc9ff2e75add3e1001282b2fa1efd64a764a42b58bd74afee974079eb5 -->
 # Comment il indexe
 
 Chaque index de `phil/search-bundle` est un index Loupe à lui, dans un répertoire à son nom sous le répertoire
@@ -36,6 +36,11 @@ hexadécimaux après une reconstruction ou un nouveau champ.
 - **Une écriture n'aboutit jamais dans un répertoire en cours de copie.** L'ajout, le retrait et le vidage de
   documents tiennent le même verrou, partagé : les écritures s'exécutent côte à côte, et attendent pendant qu'un
   processus élargit les champs ou bascule vers un répertoire reconstruit.
+- **Le verrou est un verrou de Symfony Lock**, nommé d'après le répertoire de l'index. Sans fabrique, c'est un fichier
+  flock dans ce répertoire, `sf.phil_search_loupe-` suivi d'un hachage. Une `LockFactory` donnée à `LoupeIndex` prend sa
+  place, son magasin partagé par tous les processus qui écrivent dans le répertoire ; un magasin sans verrous partagés,
+  comme Memcached ou une table de base de données, prend le verrou exclusif pour les écritures aussi, qui s'exécutent
+  alors une à la fois.
 - **Une reconstruction garde l'index interrogeable.** `rebuild()` remplit un nouveau répertoire de fichiers de Loupe à
   côté de celui en service, puis le nomme dans `phil_search.json` et supprime l'ancien ; une reconstruction qui échoue
   supprime son propre répertoire et laisse l'index tel qu'il était. Un ancien répertoire qui ne peut être supprimé

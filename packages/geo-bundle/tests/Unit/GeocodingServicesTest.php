@@ -219,14 +219,16 @@ final class GeocodingServicesTest extends TestCase
         self::assertFalse($this->load([])->hasDefinition('phil_geo.maxmind.updater'));
 
         $account = $this->load(['ip_locator' => ['maxmind' => ['database' => '/var/geoip/GeoLite2-City.mmdb', 'account_id' => '12345', 'license_key' => 'secret']]]);
-        self::assertEquals([new Reference('http_client'), '/var/geoip/GeoLite2-City.mmdb', '12345', 'secret', 'GeoLite2-City', 'https://download.maxmind.com/geoip/databases'], $account->getDefinition('phil_geo.maxmind.updater')->getArguments());
+        self::assertEquals([new Reference('http_client'), '/var/geoip/GeoLite2-City.mmdb', '12345', 'secret', 'GeoLite2-City', 'https://download.maxmind.com/geoip/databases', null], $account->getDefinition('phil_geo.maxmind.updater')->getArguments());
         self::assertSame(DatabaseUpdater::class, $account->getDefinition('phil_geo.maxmind.updater')->getClass());
         self::assertSame(UpdateMaxMindDatabaseCommand::class, $account->getDefinition('phil_geo.maxmind.update_command')->getClass());
         self::assertEquals([new Reference('phil_geo.maxmind.updater')], $account->getDefinition('phil_geo.maxmind.update_command')->getArguments());
         self::assertTrue($account->getDefinition('phil_geo.maxmind.update_command')->hasTag('console.command'));
 
         $mirror = $this->load(['ip_locator' => ['maxmind' => ['database' => 'city.mmdb', 'account_id' => '12345', 'license_key' => 'secret', 'edition' => 'GeoIP2-City', 'download_url' => 'https://mirror.example.com']]]);
-        self::assertSame(['12345', 'secret', 'GeoIP2-City', 'https://mirror.example.com'], \array_slice($mirror->getDefinition('phil_geo.maxmind.updater')->getArguments(), 2));
+        self::assertSame(['12345', 'secret', 'GeoIP2-City', 'https://mirror.example.com', null], \array_slice($mirror->getDefinition('phil_geo.maxmind.updater')->getArguments(), 2));
+        $shared = $this->load(['ip_locator' => ['maxmind' => ['database' => 'city.mmdb', 'account_id' => '12345', 'license_key' => 'secret', 'lock_factory' => 'lock.factory']]]);
+        self::assertEquals(new Reference('lock.factory'), $shared->getDefinition('phil_geo.maxmind.updater')->getArgument(6));
         self::assertSame([GeocodingServices::MAXMIND_EDITION, GeocodingServices::MAXMIND_DOWNLOAD_URL], [DatabaseUpdater::EDITION, DatabaseUpdater::BASE_URL]);
         self::assertSame(['phil_geo.geocoder.', ['nominatim', 'google_maps', 'nrcan', 'photon', 'opencage', 'here', 'mapbox', 'azure_maps', 'adresses_quebec']], [GeocodingServices::ID_PREFIX, GeocodingServices::PROVIDERS]);
     }

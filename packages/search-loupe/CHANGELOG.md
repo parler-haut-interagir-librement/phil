@@ -16,6 +16,13 @@ The next version is 0.1.4-alpha.
   A file of fields that cannot be written is an `InvalidSearch` carrying Symfony's `IOException`; an old directory that
   cannot be deleted stays behind, unread, rather than undo a rebuild already switched to its new directory.
 
+- Takes the lock of each index through `symfony/lock`, now required, named `LoupeIndex::LOCK_PREFIX` and the SHA-256
+  of the index's directory: a flock file in that directory, `sf.phil_search_loupe-` and a hash, in place of
+  `phil_search.lock`, which can be deleted once no process of the previous version writes. A `LockFactory` given as
+  the third argument of `LoupeIndex` takes its place, its store shared by the processes that write to the directory;
+  a store without shared locks takes the exclusive lock for writes too. A lock that cannot be taken is an
+  `InvalidSearch` carrying Symfony's exception.
+
 ### Fixed
 
 - A directory of Loupe's files that is a symbolic link is deleted alone, without the files it points to.
