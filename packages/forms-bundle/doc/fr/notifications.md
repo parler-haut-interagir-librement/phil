@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ca34aaf6f8cae6902a29aa5176770f1672ca6ea9888f0a921d440a8b6e440f18 -->
+<!-- phil-dev source-sha256=df140fe80c72da676f4e83f8e281375dd412b402ceac5e6444140f776cf4d607 -->
 # Notifications
 
 `Submissions::submit()` conserve d'abord l'entrée, puis avertit chaque `EntryNotifier` à tour de rôle. Un notificateur
