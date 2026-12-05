@@ -4,6 +4,16 @@ All notable changes to `phil/commerce-product-template-bundle` will be documente
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.4-alpha.
+
+### Changed
+
+- `DirectoryImageStore`, and with it `DirectoryProductionStore`, writes through `symfony/filesystem`, now required: the
+  temporary file is created readable by its owner only, takes its mode, then replaces the image, a symbolic link in its
+  place included. A failure is the same `RuntimeException`, carrying Symfony's `IOException`.
+
 ## 0.1.3-alpha - 2026-12-01
 
 ### Changed

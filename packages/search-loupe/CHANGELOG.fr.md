@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2926f14307a408da7fe6c6080e6e3b5af0055810971a7c25b0bfb198d3622342 -->
+<!-- phil-dev source-sha256=934ce3e4d26b92de34719e6d198a9d0c351cce3b0a794a85569d536726a7d2b3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,21 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.3-alpha.
+La prochaine version est la 0.1.4-alpha.
+
+### Modifié
+
+- Écrit `phil_search.json` et efface les répertoires de fichiers de Loupe par `symfony/filesystem`, désormais requis.
+  Un fichier de champs qui ne peut être écrit est une `InvalidSearch` qui porte l'`IOException` de Symfony ; un ancien
+  répertoire qui ne peut être effacé reste en place, jamais relu, plutôt que de défaire une reconstruction déjà passée
+  à son nouveau répertoire.
+
+### Corrigé
+
+- Un répertoire de fichiers de Loupe qui est un lien symbolique est effacé seul, sans les fichiers vers lesquels il
+  pointe.
+
+## 0.1.3-alpha - 2026-12-01
 
 ### Sécurité
 

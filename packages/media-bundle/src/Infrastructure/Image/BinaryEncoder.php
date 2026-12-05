@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\MediaBundle\Infrastructure\Image;
 
 use Phil\MediaBundle\Domain\Exception\InvalidMedia;
+use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Process\Process;
 
 /**
@@ -80,13 +81,7 @@ final readonly class BinaryEncoder
 
             return $encoded;
         } finally {
-            foreach ([$input, $output] as $file) {
-                if (is_file($file)) {
-                    unlink($file);
-                }
-            }
-
-            rmdir($directory);
+            new Filesystem()->remove($directory);
         }
     }
 

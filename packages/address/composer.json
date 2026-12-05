@@ -22,6 +22,7 @@
     "require": {
         "php": ">=8.5",
         "ext-mbstring": "*",
+        "symfony/filesystem": "^8.2",
         "symfony/intl": "^8.2"
     },
     "require-dev": {

@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Phil\MediaBundle\Infrastructure\Storage;
 
-use FilesystemIterator;
 use Override;
 use Phil\MediaBundle\Application\Contract\StreamingMediaStorage;
 use Phil\MediaBundle\Domain\Exception\InvalidMedia;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
-use SplFileInfo;
+use Symfony\Component\Filesystem\Exception\IOException;
+use Symfony\Component\Filesystem\Filesystem;
 
 /**
- * Files in a directory of the server, by key: a key with `..`, or that starts with a slash, is refused.
+ * Files in a directory of the server, by key: a key with `..`, or that starts with a slash, is refused. A file is
+ * written to a temporary file then renamed, so a reader sees the old file or the new one, never half of it; a deleted
+ * symbolic link is removed, not the files it points to.
  */
 final readonly class FilesystemStorage implements StreamingMediaStorage
 {
@@ -26,12 +26,19 @@ final readonly class FilesystemStorage implements StreamingMediaStorage
     public function write(string $key, string $contents): void
     {
         $path = $this->path($key);
+        $filesystem = new Filesystem();
 
-        if (!is_dir(\dirname($path)) && !mkdir(\dirname($path), recursive: true)) {
-            throw InvalidMedia::because(\sprintf('The directory of "%s" cannot be created.', $key));
+        try {
+            $filesystem->mkdir(\dirname($path));
+        } catch (IOException $ioException) {
+            throw InvalidMedia::because(\sprintf('The directory of "%s" cannot be created.', $key), $ioException);
         }
 
-        file_put_contents($path, $contents, \LOCK_EX);
+        try {
+            $filesystem->dumpFile($path, $contents);
+        } catch (IOException $ioException) {
+            throw InvalidMedia::because(\sprintf('"%s" cannot be written.', $key), $ioException);
+        }
     }
 
     #[Override]
@@ -68,25 +75,14 @@ final readonly class FilesystemStorage implements StreamingMediaStorage
     #[Override]
     public function deletePrefix(string $prefix): void
     {
-        $path = $this->path($prefix);
+        // Without its last slash, a prefix that names a symbolic link is the link, not the directory it points to.
+        $path = rtrim($this->path($prefix), '/');
 
-        if (is_file($path)) {
-            unlink($path);
-        } elseif (is_dir($path)) {
-            $this->removeDirectory($path);
+        try {
+            new Filesystem()->remove($path);
+        } catch (IOException $ioException) {
+            throw InvalidMedia::because(\sprintf('"%s" cannot be deleted.', $prefix), $ioException);
         }
-    }
-
-    private function removeDirectory(string $path): void
-    {
-        /** @var iterable<SplFileInfo> $entries */
-        $entries = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
-
-        foreach ($entries as $entry) {
-            $entry->isDir() ? rmdir($entry->getPathname()) : unlink($entry->getPathname());
-        }
-
-        rmdir($path);
     }
 
     private function path(string $key): string

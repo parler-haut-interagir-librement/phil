@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2e47e47da61e8200c91bcf7cefa12c20d2f42c96d9fb91cf92e2e58f267901e2 -->
+<!-- phil-dev source-sha256=7061de90aa2817727a857c46b6838026815a0f88b1d631b530cf2a1e993d9c7c -->
 # Maquettes
 
 `Mockups::render('NAQ001', 'unisex')` compose les maquettes d'un groupe avec `phil/print-compositor`, une fois le groupe
@@ -34,8 +34,9 @@ les boîtes, l'ombrage et la qualité —, sous `mockups.prefix` : `mockups/3f9c
 `ImageStore` lit les photos et les illustrations et écrit les maquettes par chemins relatifs au magasin. Avec
 `images_directory` configuré, `DirectoryImageStore` les garde dans ce répertoire : un chemin qui pourrait en sortir est
 refusé, et une maquette est écrite dans un fichier temporaire puis renommée, pour qu'un lecteur n'en voie jamais la
-moitié. Une application qui garde ses images ailleurs implémente `ImageStore` et y fait pointer un alias
-([Points d'extension](extension-points.md)).
+moitié. Le fichier temporaire n'est lisible que par son propriétaire jusqu'à ce qu'il prenne son mode, et un lien
+symbolique à la place de l'image est remplacé, pas suivi. Une application qui garde ses images ailleurs implémente
+`ImageStore` et y fait pointer un alias ([Points d'extension](extension-points.md)).
 
 ## Ce qui est refusé
 

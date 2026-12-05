@@ -14,6 +14,7 @@ Country names are not imported: symfony/intl gives them, in every language it ha
 1. Check out commerceguys/addressing at a release tag.
 2. `php bin/import-data.php path/to/addressing`: its formats are read through its own repository class, loaded from
    that checkout only. `DataImporter` writes every file in a staging folder first and only then puts it in place of
-   `data/formats/` and `data/subdivisions/`: data it refuses halfway leave the data already there untouched.
+   `data/formats/` and `data/subdivisions/`: data it refuses halfway leave the data already there untouched. A folder
+   that is a symbolic link is replaced, and the folder it points to is left alone.
 3. Write the tag in `data/VERSION`, and in the CHANGELOG.
 4. Run the tests: a format that changed may change a test, which then follows the data.

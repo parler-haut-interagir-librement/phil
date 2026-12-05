@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=80d6eda2c65b2999d61be6acd37484e54d15e26e85bf5c40553e82ef3546a7cd -->
+<!-- phil-dev source-sha256=db3b7ce5d20eb33034af6717a103f7d1d44c1e5fc84bc5f7c247a5ec94c6dc4e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,19 @@
 Tous les changements notables de `phil/address` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Modifié
+
+- `Data\DataImporter` crée, remplace et efface ses dossiers par `symfony/filesystem`, désormais requis.
+
+### Corrigé
+
+- `Data\DataImporter`, en remplaçant un dossier `formats/` ou `subdivisions/` qui est un lien symbolique, effaçait les
+  fichiers du dossier vers lequel il pointe : il efface le lien seul.
 
 ## 0.1.0-alpha - 2026-11-11
 

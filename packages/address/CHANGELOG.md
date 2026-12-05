@@ -6,6 +6,19 @@ All notable changes to `phil/address` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Changed
+
+- `Data\DataImporter` creates, replaces and removes its folders through `symfony/filesystem`, now required.
+
+### Fixed
+
+- `Data\DataImporter` replacing a `formats/` or `subdivisions/` folder that is a symbolic link deleted the files of the
+  folder it points to: it removes the link alone.
+
 ## 0.1.0-alpha - 2026-11-11
 
 ### Added

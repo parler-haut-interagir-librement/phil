@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c6c6bec3d396aafafb53518ea236a9aef9d89fcb8565b70fc4d2222a12129515 -->
+<!-- phil-dev source-sha256=f0c867e0729c802a009aafa23bcfd2db21c0578434e9539561e6497d08e5c3d2 -->
 # Stockage
 
 Les fichiers sont gardés par clé : un original sous `originals/{id}/{version}/{safe name}`, un rendu sous
@@ -7,7 +7,11 @@ Les fichiers sont gardés par clé : un original sous `originals/{id}/{version}/
 ## Un répertoire
 
 Par défaut, `FilesystemStorage` garde les fichiers dans `storage_dir`, `%kernel.project_dir%/var/media`. Une clé qui
-contient `..`, ou qui commence par une barre oblique, est refusée avant d'atteindre le disque.
+contient `..`, ou qui commence par une barre oblique, est refusée avant d'atteindre le disque. Un fichier est écrit
+dans un fichier temporaire puis renommé : un lecteur voit l'ancien fichier ou le nouveau, jamais la moitié. Une clé
+effacée qui est un lien symbolique est retirée seule, sans les fichiers vers lesquels elle pointe. Un fichier qui ne
+peut être écrit, ou une clé qui ne peut être effacée, est une `InvalidMedia` qui porte l'`IOException` de
+`symfony/filesystem` comme exception précédente.
 
 ## Flysystem
 

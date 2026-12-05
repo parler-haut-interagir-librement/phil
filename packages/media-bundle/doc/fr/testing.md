@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b7f3b67abe523ae5505d821f62209619a34295abe6ed664507ddc4211b846300 -->
+<!-- phil-dev source-sha256=4df7f0f4abff5874b4faa52b6b63272c61142d84d5ff3fd593b12e1ab1d454b4 -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -7,7 +7,7 @@
 | `ImageFormat`, `RenderBox`, `UrlSigner` | Chaque règle ; recadrages et ajustements, arrondis, jamais d'agrandissement ; signatures et expiration |
 | Les transformations, `Transformers` | Chaque étape, le point focal qui suit, les arrondis, `upscale`, les positions et les arrière-plans, chaque définition refusée |
 | `MediaLibrary`, `DoctrineMediaRepository` | Téléversements, remplacements, suppressions qui laissent les autres médias intacts, rendus gardés, collections une page à la fois |
-| `FilesystemStorage`, `FlysystemStorage` | Des clés qui restent dans le répertoire ou le système de fichiers ; les échecs de Flysystem |
+| `FilesystemStorage`, `FlysystemStorage` | Des clés qui restent dans le répertoire ou le système de fichiers ; un fichier remplacé en entier, un lien symbolique effacé sans ce vers quoi il pointe, un fichier ou une clé qui ne peut être écrit ou effacé ; les échecs de Flysystem |
 | `GdImageProcessor`, `BinaryEncoder` | Le point focal dans le cadre, la transparence, chaque type de fichier, les transformations en chaîne ; les arguments des encodeurs, le répertoire privé et le nettoyage, par un binaire de remplacement, et `cwebp` et `avifenc` eux-mêmes quand ils sont installés |
 | `MediaController`, `MediaExtension` | URL signées et vérifiées, largeurs plus étroites, expiration, `404`, en-têtes de cache |
 | `MediaId`, `MediaType`, `DoctrineMediaReferences` | Identifiants refusés ; la colonne lue et écrite ; chaque colonne trouvée, objets intégrables et superclasses mappées compris, comptée, vidée ; chaque comportement d'une suppression |
