@@ -14,6 +14,9 @@ The next version is 0.1.5-alpha.
   phil/safe-http: a `Content-Length` that declares more than `MAX_BODY` is answered `413` before a byte is read, where
   the body was read to one byte past the limit first; a body without a length, or longer than its length says, is still
   read to one byte past it and no further. Requires `phil/safe-http`.
+- `OfflineSaleController` reads a sale with `RequestBody::read()` too, to `MAX_BODY`, 1 MiB, the default ceiling of
+  phil/safe-http: a longer body is answered `413` — before a byte is read when its `Content-Length` says so, else once
+  one byte past the ceiling is read —, where the whole body was read into memory first.
 
 ## 0.1.4-alpha - 2026-12-01
 

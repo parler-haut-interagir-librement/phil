@@ -14,6 +14,7 @@ use Phil\CommercePosBundle\Infrastructure\Http\OfflineSaleController;
 use Phil\CommercePosBundle\Tests\Unit\Support\Till;
 use Phil\Money\Currency;
 use Phil\Money\Money;
+use Phil\SafeHttp\Limits;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
@@ -65,6 +66,57 @@ final class OfflineSaleControllerTest extends TestCase
         }
 
         self::assertSame(201, $controller($this->post($this->body($session), 'application/json; charset=utf-8'))->getStatusCode());
+    }
+
+    public function testTheCeilingIsTheDefaultOfSafeHttp(): void
+    {
+        self::assertSame(new Limits()->maxBytes, OfflineSaleController::MAX_BODY);
+    }
+
+    public function testABodyPastTheCeilingIsTooLargeAndChangesNothing(): void
+    {
+        [$controller, $session] = $this->controller(0);
+        $padded = $this->body($session).str_repeat(' ', OfflineSaleController::MAX_BODY - \strlen($this->body($session)));
+
+        $tooLarge = $controller($this->post($padded.' '));
+
+        self::assertSame([413, '{"error":"An offline sale is 1048576 bytes at most."}'], [$tooLarge->getStatusCode(), $tooLarge->getContent()]);
+    }
+
+    public function testABodyAtTheCeilingIsRead(): void
+    {
+        [$controller, $session] = $this->controller(1);
+        $padded = $this->body($session).str_repeat(' ', OfflineSaleController::MAX_BODY - \strlen($this->body($session)));
+
+        self::assertSame(201, $controller($this->post($padded))->getStatusCode());
+    }
+
+    public function testABodyWithoutLengthIsReadToOneBytePastTheCeilingAndNoFurther(): void
+    {
+        [$controller] = $this->controller(0);
+        $stream = fopen('php://temp', 'r+');
+        self::assertIsResource($stream);
+        fwrite($stream, str_repeat(' ', OfflineSaleController::MAX_BODY + 4096));
+        rewind($stream);
+        $request = Request::create('/', 'POST', server: ['CONTENT_TYPE' => 'application/json'], content: $stream);
+        $request->headers->remove('Content-Length');
+
+        self::assertSame(413, $controller($request)->getStatusCode());
+        self::assertSame(OfflineSaleController::MAX_BODY + 1, ftell($stream));
+    }
+
+    public function testALengthDeclaredPastTheCeilingIsRefusedUnread(): void
+    {
+        [$controller] = $this->controller(0);
+        $stream = fopen('php://temp', 'r+');
+        self::assertIsResource($stream);
+        fwrite($stream, '{}');
+        rewind($stream);
+        $request = Request::create('/', 'POST', server: ['CONTENT_TYPE' => 'application/json'], content: $stream);
+        $request->headers->set('Content-Length', (string) (OfflineSaleController::MAX_BODY + 1));
+
+        self::assertSame(413, $controller($request)->getStatusCode());
+        self::assertSame(0, ftell($stream));
     }
 
     /**

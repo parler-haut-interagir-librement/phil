@@ -12,6 +12,8 @@ use Phil\CommercePosBundle\Domain\Exception\OfflineSaleForbidden;
 use Phil\CommercePosBundle\Domain\Exception\PosRefused;
 use Phil\DddBundle\Domain\Exception\DomainError;
 use Phil\Money\Exception\MoneyException;
+use Phil\SafeHttp\Exception\RequestBodyTooLarge;
+use Phil\SafeHttp\RequestBody;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -24,11 +26,18 @@ use Symfony\Component\HttpFoundation\Response;
  * the browser asking first.
  *
  * It answers `201` for a sale imported now, `200` for one already imported, `403` when the gate refuses it, `409` when
- * the session is closed or unknown, `415` for a body not sent as JSON, and `422` for a sale it cannot import —
- * unreadable, out of bounds, paid by a method the register does not take, or selling what is no longer sold.
+ * the session is closed or unknown, `413` for a body longer than `MAX_BODY`, read to one byte past it and no further,
+ * `415` for a body not sent as JSON, and `422` for a sale it cannot import — unreadable, out of bounds, paid by a method
+ * the register does not take, or selling what is no longer sold.
  */
 final readonly class OfflineSaleController
 {
+    /**
+     * The largest body read: the default ceiling of phil/safe-http, `Limits::$maxBytes`. A sale has at most a few
+     * hundred lines and payments, a few dozen kilobytes.
+     */
+    public const int MAX_BODY = 1_048_576;
+
     public function __construct(
         private OfflineSales $sales,
         private EntityManagerInterface $entityManager,
@@ -43,7 +52,13 @@ final readonly class OfflineSaleController
         }
 
         try {
-            $data = json_decode($request->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+            $body = RequestBody::read($request, self::MAX_BODY);
+        } catch (RequestBodyTooLarge) {
+            return new JsonResponse(['error' => \sprintf('An offline sale is %d bytes at most.', self::MAX_BODY)], Response::HTTP_REQUEST_ENTITY_TOO_LARGE);
+        }
+
+        try {
+            $data = json_decode($body, true, flags: \JSON_THROW_ON_ERROR);
             [$imported, $now] = $this->sales->import(OfflineSale::fromArray(\is_array($data) ? $data : []), $this->clock->now());
         } catch (OfflineSaleForbidden $forbidden) {
             return new JsonResponse(['error' => $forbidden->getMessage()], Response::HTTP_FORBIDDEN);

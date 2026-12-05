@@ -63,6 +63,7 @@ not rolled over. `total`, `tip` and each payment's `amount` are 0 to 10^12 minor
 | `200` | Already imported: the same answer, nothing done |
 | `403` | The application's `OfflineSaleGate` refused the sale |
 | `409` | The session is unknown or closed — sync before closing the session —, its register is mobile, or the sale's id is an order's number already |
+| `413` | The body is longer than `OfflineSaleController::MAX_BODY`, 1 MiB, the default ceiling of `phil/safe-http`: a `Content-Length` past it is refused before a byte is read, and a body without one is read to one byte past it and no further |
 | `415` | The body was not sent as `application/json` |
 | `422` | The sale cannot be read, is out of bounds or overflows once re-priced, is paid by a method the register does not take, or sells what is no longer sold |
 
