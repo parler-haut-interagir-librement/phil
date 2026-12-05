@@ -54,7 +54,7 @@ Colors, spoilers and icons reach the page as far as the level purifies them: `ba
 | `[list]`, `[*]` | `list`, unordered; the blocks of an item fold into its content, a list in it becomes its nested items |
 | `[list=1]`, `[list=3]`, `[list=a]`, `[list=A]`, `[list=i]`, `[list=I]` | `list`, ordered, from the number given, or counted by letters or roman numerals |
 | `[list=check]`, `[*=x]` | `list`, style `checklist`, the items of `[*=x]` checked |
-| `[table]`, `[tr]`, `[td]`, `[th]` | `table`, its rows made as long as the longest, 64 cells at most; a first row of `[th]` only is its headings, a `[th]` elsewhere a header cell; `[td colspan=2 rowspan=2 align=center]` kept in the rich form |
+| `[table]`, `[tr]`, `[td]`, `[th]` | `table`, its rows made as long as the longest, 64 cells at most, no span past the sixty-fourth column; a first row of `[th]` only is its headings, a `[th]` elsewhere a header cell; `[td colspan=2 rowspan=2 align=center]` kept in the rich form |
 | `[dl]`, `[dt]`, `[dd]` | `definitionList` |
 | `[img]https://…[/img]`, `[img=text]`, `[img alt="…"]` | `image`, the text as its alternative text, with no caption: BBCode has none; a paragraph is split around it; an address that is not that of an image keeps the tag as written; inside a link, its text |
 | `[center]`, `[left]`, `[right]`, `[justify]`, `[align=center]` | the `alignment` tune on each block inside |

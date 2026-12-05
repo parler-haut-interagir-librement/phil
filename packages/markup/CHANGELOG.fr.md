@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=825106d67d276e33335256d82b7666ebc77d39cff3fbfe1b532d53379f3d800c -->
+<!-- phil-dev source-sha256=1c1169db09c44f018d15973eb2e054af6ae25478de8684569093d808dc427575 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,12 +11,40 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.3.2-alpha.
 
-Développement seulement.
+Une ligne de tableau Markdown ou HTML garde soixante-quatre cellules, comme en BBCode et dans les wikis, et aucune
+fusion d'un tableau ne dépasse la soixante-quatrième colonne. Une version corrective et non mineure : seul un tableau
+de plus de soixante-quatre colonnes se lit autrement.
+
+### Ajouté
+
+- `EscapedHtmlTest` : du HTML brut passé par un `<` échappé ou par un segment de code, la forme des contournements
+  corrigés dans league/commonmark 2.10.8 et 2.10.9, par le compilateur puis l'assainisseur, à chaque niveau et dans
+  chaque format ; aucun ne passe.
+- `TableCeilingTest`, et des tests de linéarité sur des tableaux pleins de barres verticales, échappées ou non (le cas
+  quadratique corrigé dans comrak 1.0 à 1.2, GHSA-7f8r-4rh5-vr5h), sur un en-tête large au-dessus de lignes courtes
+  et sur des lignes de cellules qui s'étendent sur plusieurs lignes.
+- Les graines `table-pipes.md` et `escaped-html.md` de la cible de fuzz `markup-markdown`.
 
 ### Modifié
 
 - Les prérequis de développement demandent la dernière mineure de chaque dépendance (`doctrine/orm` 3.8, `doctrine/dbal`
   4.6).
+- Une ligne de tableau Markdown garde autant de cellules que son en-tête, soixante-quatre au plus, le texte des autres
+  joint à la dernière ; de même pour une ligne d'un tableau lu par `HtmlReader`.
+- Une cellule de tableau ne s'étend sur aucune colonne au-delà de la soixante-quatrième : une cellule qui commence à
+  cette colonne ou après s'étend sur une colonne, et une cellule repoussée au-delà par les cellules du dessus qui
+  s'étendent sur plusieurs lignes s'étend sur une ligne.
+- `WikiLinearityTest` rend la mémoire de chaque forme avant la suivante : les tests du paquet, lancés dans un seul
+  processus PHPUnit, prennent au plus 62 Mo au lieu de 126 Mo, sous la limite de 128 Mo de PHP.
+
+### Sécurité
+
+- Les cellules vides ajoutées pour égaliser les lignes d'un tableau croissaient avec le produit de sa largeur par son
+  nombre de lignes : un en-tête Markdown de mille cellules au-dessus de mille lignes d'une cellule donnait un million de
+  cellules, 9 Mo de HTML et 6 secondes pour 6 Ko de source, et 12 Ko épuisaient 2 Go de mémoire. Des cellules
+  fusionnées sur cent colonnes faisaient de même en BBCode et dans les wikis, et des lignes de cellules qui s'étendent
+  sur plusieurs lignes, chacune repoussant la suivante vers la droite, en BBCode, dans les wikis et en HTML. Un tableau
+  a désormais au plus 128 colonnes, et le temps et la mémoire croissent avec la source.
 
 ## 0.3.1-alpha - 2026-11-20
 

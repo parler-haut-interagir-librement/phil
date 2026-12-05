@@ -20,6 +20,7 @@ use Phil\Markup\Reader\Markdown\InlineParser;
 use Phil\Markup\Reader\Markdown\Layout;
 use Phil\Markup\Reader\Markdown\Resolver;
 use Phil\Markup\Reader\Reading;
+use Phil\Markup\Reader\Tables;
 use Phil\Ujo\Block;
 use Phil\Ujo\Type\EmbedServices;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -39,6 +40,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(InlineParser::class)]
 #[CoversClass(Layout::class)]
 #[CoversClass(Resolver::class)]
+#[CoversClass(Tables::class)]
 final class HtmlReaderEdgesTest extends TestCase
 {
     public function testACommentNotesTheFirstBlockAfterItAndABlankOneNothing(): void

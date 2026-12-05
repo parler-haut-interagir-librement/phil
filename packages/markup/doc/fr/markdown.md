@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8dfaacdb41dede5abbdc5016b4e94120adf209dee84d6462c8926c0430c573c6 -->
+<!-- phil-dev source-sha256=7478b957d6cd8eedf817c547852390814b0aeb6f5fc00d873af9a77773b6444a -->
 # Markdown
 
 `Reader\Markdown\MarkdownReader` lit du Markdown et en fait un document UJO. Il ne lance jamais d'exception à cause de ce
@@ -31,7 +31,7 @@ troisième donne un `MarkdownDialect`, la syntaxe qu'un dialecte ajoute ou lit a
 | `> quote` | `quote`, ses blocs repliés dans son texte |
 | Clôture ```` ``` ```` ou `~~~`, indentation de quatre espaces | `code`, le premier mot de la clôture comme `language` |
 | `***`, `---`, `___` | `delimiter` |
-| Un tableau de GitHub | `table`, `withHeadings` ; l'alignement des colonnes n'est pas gardé |
+| Un tableau de GitHub | `table`, `withHeadings` ; une ligne a autant de cellules que l'en-tête, soixante-quatre au plus, le texte des autres joint à la dernière ; l'alignement des colonnes n'est pas gardé |
 | `Term` puis `: Definition` | `definitionList` ; des listes consécutives n'en font qu'une |
 | `[^label]: text` | un `footnote` à la fin du document, numéroté selon la première référence |
 | `[label]: address "title"` | une référence pour les liens et les images, son titre servant de légende à une image ; aucun bloc |

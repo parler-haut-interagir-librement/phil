@@ -18,9 +18,6 @@ use Phil\Ujo\Block;
  */
 final class Structures
 {
-    /** The cells a row keeps; the content of those after the last is joined to it. */
-    private const int MAX_CELLS = 64;
-
     /** The deepest indentation of a paragraph. */
     private const int MAX_INDENT = 8;
 
@@ -93,8 +90,8 @@ final class Structures
         $content = [];
 
         foreach ($rows as $row) {
-            $kept = \array_slice($row, 0, self::MAX_CELLS - 1);
-            $joined = \array_slice($row, self::MAX_CELLS - 1);
+            $kept = \array_slice($row, 0, Tables::MAX_CELLS - 1);
+            $joined = \array_slice($row, Tables::MAX_CELLS - 1);
             $cells = [] === $joined ? $kept : [...$kept, [$joined[0][0], implode(' ', array_column($joined, 1)), $joined[0][2] ?? []]];
             $content[] = array_map(static fn (array $cell): array => ['text' => $engine->inline($cell[1]), 'header' => $cell[0], ...$cell[2] ?? []], $cells);
         }

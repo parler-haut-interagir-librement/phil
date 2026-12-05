@@ -151,8 +151,8 @@ final class WikiLinearityTest extends TestCase
     }
 
     /**
-     * Sources written to be slow — elements nested deep, footnotes and images by the thousand — take a time that grows
-     * with their length, not with its square. The HTML5 parser of PHP looks through the open elements at each tag, as
+     * Sources written to be slow — elements nested deep, footnotes and images by the thousand, a row of thousands of
+     * cells over rows of one — take a time that grows with their length, not with its square. The HTML5 parser of PHP looks through the open elements at each tag, as
      * the standard says, and so takes a time that grows with the square of the depth: the reader may grow as much as
      * the parser beneath it does on the same source, never more.
      */
@@ -165,6 +165,7 @@ final class WikiLinearityTest extends TestCase
             'images' => [$this->repeat('<p>a<img src="/a.png">b</p>'), 4_000],
             'lists' => [$this->repeat('<ul><li>a'), 11_000],
             'cells' => [$this->repeat('<tr>'.str_repeat('<td>x</td>', 50), '<table>', '</table>'), 220],
+            'a wide row over short rows' => [static fn (int $units): string => '<table><tr>'.str_repeat('<td>a', $units).str_repeat('<tr><td>b', intdiv($units, 16)), 17_000],
             'lost siblings' => [$this->repeat('<object></object>', '<p>'), 6_000],
             'siblings with data' => [$this->repeat('<span data-x="1">a</span>', '<p>'), 4_000],
         ], static fn (string $source): mixed => HTMLDocument::createFromString($source, \LIBXML_NOERROR, 'UTF-8'));
@@ -172,7 +173,9 @@ final class WikiLinearityTest extends TestCase
 
     /**
      * Paragraphs, headings, definition lists, the lists of one item, the blocks of a stat block and the comments that
-     * are notes, by the thousand, take a time that grows with their length: each block is appended in place.
+     * are notes, by the thousand, take a time that grows with their length: each block is appended in place. So do
+     * tables full of pipes, escaped or not — the quadratic case comrak 1.0 to 1.2 fixed — and a header of thousands of
+     * cells over rows of one, whose rows keep sixty-four cells.
      */
     public function testMarkdownIsReadInLinearTime(): void
     {
@@ -183,12 +186,17 @@ final class WikiLinearityTest extends TestCase
             'lists of one item' => [$this->repeat("  - b\n  * c\n", "- a\n"), 8_000],
             'a stat block' => [$this->repeat("a\n\n", "{{monster\n# N\n\n", '}}'), 33_000],
             'comments' => [$this->repeat("<!-- n -->\na\n\n"), 7_000],
+            'a row of escaped pipes' => [$this->repeat('\\|', "a|b\n-|-\n"), 50_000],
+            'a row of pipes' => [$this->repeat('|', "a|b\n-|-\n"), 100_000],
+            'rows of pipes' => [$this->repeat("|\\|a|\\||\n", "a|b\n-|-\n"), 10_000],
+            'a wide header over short rows' => [static fn (int $units): string => str_repeat('a|', $units)."\n".str_repeat('-|', $units)."\n".str_repeat("a\n", intdiv($units, 32)), 22_500],
         ]);
     }
 
     /**
      * Tags nested deep, left open or closed without being opened, lists, tables, headings, footnotes, images, paragraphs
-     * and containers by the thousand, and long attributes and options take a time that grows with their length.
+     * and containers by the thousand, and long attributes and options take a time that grows with their length. So do
+     * rows of cells spanning rows, each pushing the next to the right: no span reaches past the sixty-fourth column.
      */
     public function testBBCodeIsReadInLinearTime(): void
     {
@@ -210,6 +218,7 @@ final class WikiLinearityTest extends TestCase
             'attributes' => [$this->repeat('a=b ', '[img ', ']'), 25_000],
             'option' => [$this->repeat('a ', '[quote=', ']x[/quote]'), 50_000],
             'closing tags' => [$this->repeat('[/x', '', '[code]'), 33_000],
+            'rows spanning rows' => [$this->repeat('[tr]'.str_repeat('[td rowspan=1000]a', 8), '[table]'), 620],
         ]);
     }
 
@@ -225,6 +234,9 @@ final class WikiLinearityTest extends TestCase
     private function assertGrowsLinearly(Closure $read, array $sources, ?Closure $beneath = null): void
     {
         foreach ($sources as $shape => $case) {
+            // The memory of the shape before, given back, so that the whole suite stays under the memory limit of PHP.
+            gc_collect_cycles();
+            gc_mem_caches();
             [$source, $units] = $case;
             self::assertGreaterThan(90_000, \strlen($source($units)), $shape);
 

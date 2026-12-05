@@ -28,7 +28,7 @@ gives a `MarkdownDialect`, the syntax a dialect adds or reads differently: see
 | `> quote` | `quote`, its blocks folded into its text |
 | ```` ``` ```` or `~~~` fence, four spaces of indentation | `code`, the first word of the fence its `language` |
 | `***`, `---`, `___` | `delimiter` |
-| A table of GitHub | `table`, `withHeadings`; the alignment of columns is not kept |
+| A table of GitHub | `table`, `withHeadings`; a row has as many cells as the header, sixty-four at most, the text of the others joined to the last; the alignment of columns is not kept |
 | `Term` then `: Definition` | `definitionList`; consecutive lists are one |
 | `[^label]: text` | a `footnote` at the end of the document, numbered by first reference |
 | `[label]: address "title"` | a reference for links and images, its title the caption of an image; no block |
