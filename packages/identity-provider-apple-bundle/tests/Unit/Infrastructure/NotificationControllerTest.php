@@ -86,7 +86,7 @@ final class NotificationControllerTest extends TestCase
         $harness = new NotificationHarness();
         $harness->apple->answers[FakeApple::KEYS] = FakeApple::json('{}', 500);
 
-        $this->assertRetried(new NotificationController($harness->receiver)($this->request(NotificationHarness::body('account-delete'), 'application/json')));
+        $this->assertRetried(new NotificationController($harness->receiver)($this->request(NotificationHarness::body('account-deleted'), 'application/json')));
     }
 
     public function testAMarkNotSavedIsAnswered503(): void
@@ -94,7 +94,7 @@ final class NotificationControllerTest extends TestCase
         $harness = new NotificationHarness();
         $receiver = new NotificationReceiver($harness->reader, new ReplayGuard(new RefusingPool(), new LockFactory(new InMemoryStore())), new LinkedSessions($harness->identities, $harness->accounts), new NotificationSettings([FakeApple::SERVICES_ID]));
 
-        $this->assertRetried(new NotificationController($receiver)($this->request(NotificationHarness::body('account-delete'), 'application/json')));
+        $this->assertRetried(new NotificationController($receiver)($this->request(NotificationHarness::body('account-deleted'), 'application/json')));
     }
 
     public function testTheEndpointIsNotFoundWhileTheReceiverIsOff(): void

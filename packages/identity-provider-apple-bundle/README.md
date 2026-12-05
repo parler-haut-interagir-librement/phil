@@ -26,7 +26,7 @@ endpoint and its check of the ID token's claims. The package adds what Apple doe
   never links an Apple ID to an existing account on any other address; the name, which Apple gives on the first sign-in
   only, is read once the token is checked, bounded and cleaned;
 - a **receiver of Apple's server-to-server notifications**: `consent-revoked` closes the sessions of the linked
-  account, `account-delete` closes them and unlinks the Apple ID, `email-disabled` and `email-enabled` are dispatched
+  account, `account-deleted` closes them and unlinks the Apple ID, `email-disabled` and `email-enabled` are dispatched
   for the application's mail.
 
 Every request to Apple goes through phil/safe-http: addresses checked, private networks refused, no redirect, time and
@@ -42,7 +42,7 @@ size bounded.
 | `AppleClaims`: subject, address trusted on Apple's authority, name of the first sign-in | Implemented, tested and fuzzed |
 | `NotificationReceiver` and its endpoint: signed notifications, replay guard under a lock, sessions closed, Apple IDs unlinked | Implemented and tested |
 | Configuration and Flex recipe | Implemented and tested |
-| Revoking Apple's tokens (`/auth/revoke`) and the team transfer (`transfer_sub`) | Not written: no token is kept |
+| Revoking Apple's tokens (`/auth/revoke`) and the team transfer (`transfer_sub`) | Left out by design: no token is kept, and `transfer_sub` is never linked on; see [Notifications](doc/notifications.md#what-is-not-done) |
 
 ## Documentation
 

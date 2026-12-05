@@ -48,16 +48,16 @@ final class NotificationReaderTest extends TestCase
 
     public function testANotificationWithoutIdentifierIsKnownByTheHashOfItsToken(): void
     {
-        $token = NotificationHarness::token('account-delete', claims: ['jti' => null]);
+        $token = NotificationHarness::token('account-deleted', claims: ['jti' => null]);
 
         self::assertSame(hash('sha256', $token), new NotificationHarness()->reader->read((string) json_encode(['payload' => $token]))->id);
 
         foreach ([7, '', 'a b', "a\n", str_repeat('a', 256)] as $id) {
-            $token = NotificationHarness::token('account-delete', claims: ['jti' => $id]);
+            $token = NotificationHarness::token('account-deleted', claims: ['jti' => $id]);
             self::assertSame(hash('sha256', $token), new NotificationHarness()->reader->read((string) json_encode(['payload' => $token]))->id);
         }
 
-        self::assertSame(str_repeat('a', 255), new NotificationHarness()->reader->read(NotificationHarness::body('account-delete', claims: ['jti' => str_repeat('a', 255)]))->id);
+        self::assertSame(str_repeat('a', 255), new NotificationHarness()->reader->read(NotificationHarness::body('account-deleted', claims: ['jti' => str_repeat('a', 255)]))->id);
     }
 
     #[DataProvider('eventTimes')]
@@ -72,6 +72,7 @@ final class NotificationReaderTest extends TestCase
     public static function eventTimes(): iterable
     {
         yield 'milliseconds' => [1_508_184_845_000, 1_508_184_845];
+        yield 'milliseconds as Apple sent them in 2021' => [1_611_765_847_700, 1_611_765_847];
         yield 'seconds' => [1_508_184_845, 1_508_184_845];
         yield 'the last second' => [99_999_999_999, 99_999_999_999];
         yield 'the first millisecond' => [100_000_000_000, 100_000_000];
@@ -90,23 +91,23 @@ final class NotificationReaderTest extends TestCase
     {
         $reader = new NotificationHarness(new NotificationSettings(['com.example.app', FakeApple::SERVICES_ID]))->reader;
 
-        self::assertSame(FakeApple::SUBJECT, $reader->read(NotificationHarness::body('account-delete', claims: ['aud' => ['other', FakeApple::SERVICES_ID]]))->subject);
-        self::assertSame(FakeApple::SUBJECT, $reader->read(NotificationHarness::body('account-delete', claims: ['aud' => 'com.example.app']))->subject);
+        self::assertSame(FakeApple::SUBJECT, $reader->read(NotificationHarness::body('account-deleted', claims: ['aud' => ['other', FakeApple::SERVICES_ID]]))->subject);
+        self::assertSame(FakeApple::SUBJECT, $reader->read(NotificationHarness::body('account-deleted', claims: ['aud' => 'com.example.app']))->subject);
     }
 
     public function testAnAudienceThatIsNotAStringIsNotOurs(): void
     {
         $this->expectExceptionObject(InvalidNotification::because('The notification is meant for another application.'));
 
-        new NotificationHarness(new NotificationSettings(['7']))->reader->read(NotificationHarness::body('account-delete', claims: ['aud' => [7]]));
+        new NotificationHarness(new NotificationSettings(['7']))->reader->read(NotificationHarness::body('account-deleted', claims: ['aud' => [7]]));
     }
 
     public function testANotificationMayBeAsOldAsAcceptedAndComeFromWithinTheSkew(): void
     {
         $reader = new NotificationHarness()->reader;
 
-        self::assertSame(FakeApple::SUBJECT, $reader->read(NotificationHarness::body('account-delete', claims: ['iat' => FakeApple::NOW - 86_400]))->subject);
-        self::assertSame(FakeApple::SUBJECT, $reader->read(NotificationHarness::body('account-delete', claims: ['iat' => FakeApple::NOW + 60]))->subject);
+        self::assertSame(FakeApple::SUBJECT, $reader->read(NotificationHarness::body('account-deleted', claims: ['iat' => FakeApple::NOW - 86_400]))->subject);
+        self::assertSame(FakeApple::SUBJECT, $reader->read(NotificationHarness::body('account-deleted', claims: ['iat' => FakeApple::NOW + 60]))->subject);
     }
 
     #[DataProvider('refused')]
@@ -122,7 +123,7 @@ final class NotificationReaderTest extends TestCase
      */
     public static function refused(): iterable
     {
-        $type = 'account-delete';
+        $type = 'account-deleted';
 
         yield 'not JSON' => ['payload', 'The body is not a JSON object.'];
         yield 'a list' => ['["a"]', 'The body is not a JSON object.'];
@@ -156,7 +157,7 @@ final class NotificationReaderTest extends TestCase
 
     public function testAJsonOf16LevelsIsRead(): void
     {
-        $body = (string) json_encode(['payload' => NotificationHarness::token('account-delete'), 'deep' => json_decode(str_repeat('{"a":', 14).'1'.str_repeat('}', 14))]);
+        $body = (string) json_encode(['payload' => NotificationHarness::token('account-deleted'), 'deep' => json_decode(str_repeat('{"a":', 14).'1'.str_repeat('}', 14))]);
 
         self::assertSame(FakeApple::SUBJECT, new NotificationHarness()->reader->read($body)->subject);
     }
@@ -167,6 +168,6 @@ final class NotificationReaderTest extends TestCase
         $harness->apple->answers[FakeApple::KEYS] = FakeApple::json('{}', 503);
 
         $this->expectException(KeysUnavailable::class);
-        $harness->reader->read(NotificationHarness::body('account-delete'));
+        $harness->reader->read(NotificationHarness::body('account-deleted'));
     }
 }

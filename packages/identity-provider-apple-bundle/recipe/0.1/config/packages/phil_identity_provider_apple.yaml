@@ -6,5 +6,7 @@ phil_identity_provider_apple:
     team_id: '%env(APPLE_TEAM_ID)%'
     key_id: '%env(APPLE_KEY_ID)%'
     team_key: '%env(APPLE_TEAM_KEY)%'
+    # The endpoint of the notifications is registered at Apple on the primary App ID, which they are meant for:
     # notifications:
     #     enabled: true
+    #     audiences: ['%env(APPLE_APP_ID)%']

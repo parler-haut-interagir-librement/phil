@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0814f5c7df739145c8ce27fc643944c070ea1d6c4f182bfc4a592d59e2e4e76e -->
+<!-- phil-dev source-sha256=40222d27e61e43960a3369e4e69396a46854f32bfc92eea9a611781469b5b29b -->
 # Configuration
 
 Chaque option de `phil_identity_provider_apple`, avec sa valeur par défaut.
@@ -33,14 +33,15 @@ phil_identity_provider_apple:
     notifications:
         # Whether the endpoint receives Apple's server-to-server notifications.
         enabled: false
-        # The identifiers a notification may be meant for; the Services ID by default.
+        # The identifiers a notification may be meant for, required when the receiver is on: the primary App ID the
+        # Services ID is grouped under.
         audiences: []
         # The seconds a notification may be old, 60 to 2592000; its identifier is kept as long.
         max_age: 86400
         # Whether "consent-revoked" also unlinks the Apple ID from its account.
         unlink_on_consent_revoked: false
-        # Whether "account-delete" also unlinks the Apple ID from its account.
-        unlink_on_account_delete: true
+        # Whether "account-deleted" also unlinks the Apple ID from its account.
+        unlink_on_account_deleted: true
         # The lock factory, on a store shared by the servers, that makes the reservation of a notification atomic.
         lock_factory: lock.factory
 ```
@@ -67,6 +68,9 @@ données suffit ; un pool propre à chaque serveur, comme APCu, casse la connexi
 
 ## Les audiences des notifications
 
-Une notification nomme dans son `aud` l'identifiant auquel elle est destinée. C'est le Services ID pour la connexion
-web ; une application qui se connecte aussi depuis son application iOS peut recevoir des notifications destinées à son
-App ID, et nomme les deux.
+Une notification nomme dans son `aud` l'identifiant auquel elle est destinée. Apple n'inscrit le point d'entrée des
+notifications que sur l'App ID principal, et sa documentation montre un identifiant de bundle dans l'`aud`
+(`com.mytest.app`), jamais un Services ID : nommez l'App ID principal sous lequel le Services ID est groupé, et le
+Services ID à côté si vous le voulez — Apple n'en dit rien, et il ne nuit pas. La liste est exigée quand le récepteur
+est activé : une supposition qui tomberait à côté refuserait toutes les notifications, effacements de compte compris,
+et laisserait les sessions ouvertes.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=07eea15cf129760a50242cc6f4cb8992b60c0df44758ea69a5d9e114cc1de2cb -->
+<!-- phil-dev source-sha256=fbfd1345e324ca3e1bedfac4526cd5b07a61b6cca96b84ec757bcf0edee7e184 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -29,9 +29,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   une fois le jeton vérifié, 4 Kio au plus, nettoyé et coupé à 200 caractères.
 - La réception des notifications de serveur à serveur d'Apple : `NotificationReader`, `NotificationReceiver`,
   `ReplayGuard`, `LinkedSessions` et `NotificationController` (`200`, `400`, `503`, `404` tant que désactivé) ;
-  `consent-revoked` ferme les sessions du compte lié, la liaison retirée sur option, `account-delete` les ferme et
-  retire la liaison sauf configuration contraire, `email-disabled` et `email-enabled` sont seulement diffusés ;
-  `AppleNotificationReceived` ne porte que des identifiants. Le corps est lu par `RequestBody::read()` de
+  `consent-revoked` ferme les sessions du compte lié, la liaison retirée sur option, `account-deleted` — ou `account-delete`,
+  l'orthographe de la documentation d'Apple avant sa correction — les ferme et retire la liaison sauf configuration
+  contraire, `email-disabled` et `email-enabled` sont seulement diffusés ; `AppleNotificationReceived` ne porte que des
+  identifiants. `notifications.audiences`, l'App ID principal sur lequel le point d'entrée est inscrit, est exigé quand
+  le récepteur est activé ; `event_time` est lu en secondes, ou en millisecondes au-delà de l'an 5138, Apple ayant
+  envoyé les deux. Le corps est lu par `RequestBody::read()` de
   phil/safe-http : un `Content-Length` au-delà de 20 Kio est refusé avant qu'un octet soit lu, et le flux est lu jusqu'à
   un octet au-delà de 20 Kio et pas plus loin.
 - `SafeHttpTransport`, `SafeHttpResponse` et `ReadChunk` : le contrat du client HTTP de Symfony sur phil/safe-http.

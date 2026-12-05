@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4f1ca1d02e3db723b7f36a4d6459a136724c0024890947c488a9824b58c78b02 -->
+<!-- phil-dev source-sha256=2060bcf297398834651ae68cee27286a91ba8d3ba239441dc9a1e77dab1671d3 -->
 # Liaison des comptes
 
 Le paquet lit celui dont Apple répond ; phil/identity-provider-bundle décide quoi en faire. Cette page dit ce que le
@@ -18,9 +18,11 @@ paquet remet, et comment les règles du bundle s'appliquent ensuite.
    refuse une réponse qui a attendu plus que `attempt_lifetime`, qui est venue avec un autre cookie ou sans cookie, une
    erreur d'Apple (dont `user_cancelled_authorize`), et une réponse sans code.
 3. Le code est échangé au point de terminaison des jetons d'Apple avec un secret client signé pour l'occasion. Aucun
-   vérificateur PKCE n'est envoyé : Apple n'en documente aucun pour le web. La signature du jeton d'identité est
-   vérifiée contre les clés d'Apple — `RS256` seulement, un `kid` que le jeu d'Apple contient —, puis son émetteur
-   `https://appleid.apple.com`, son audience, le Services ID, son `azp` s'il est donné, ses heures et son *nonce*.
+   vérificateur PKCE n'est envoyé : Apple n'en documente aucun pour le web — son document de découverte n'annonce aucun
+   `code_challenge_methods_supported`, et les paramètres de son point d'autorisation n'ont aucun `code_challenge`
+   (vérifié le 2026-12-05). La signature du jeton d'identité est vérifiée contre les clés d'Apple — `RS256` seulement,
+   un `kid` que le jeu d'Apple contient —, puis son émetteur `https://appleid.apple.com`, son audience, le Services ID,
+   son `azp` s'il est donné, ses heures et son *nonce*.
 4. Les revendications sont transposées en l'identité que le bundle lie (voir plus bas).
 
 Le jeton d'accès, le jeton de rafraîchissement et le jeton d'identité sont lus puis abandonnés : rien n'en est

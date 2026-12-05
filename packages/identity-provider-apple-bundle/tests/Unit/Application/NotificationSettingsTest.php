@@ -20,7 +20,7 @@ final class NotificationSettingsTest extends TestCase
 
         self::assertSame(86_400, $settings->maxAge);
         self::assertFalse($settings->unlinkOnConsentRevoked);
-        self::assertTrue($settings->unlinkOnAccountDelete);
+        self::assertTrue($settings->unlinkOnAccountDeleted);
         self::assertSame(60, $settings->clockSkew);
     }
 
@@ -28,12 +28,12 @@ final class NotificationSettingsTest extends TestCase
     {
         $default = new NotificationSettings(['a']);
         $all = new NotificationSettings(['a'], unlinkOnConsentRevoked: true);
-        $none = new NotificationSettings(['a'], unlinkOnAccountDelete: false);
+        $none = new NotificationSettings(['a'], unlinkOnAccountDeleted: false);
 
         self::assertFalse($default->unlinks(NotificationType::ConsentRevoked));
-        self::assertTrue($default->unlinks(NotificationType::AccountDelete));
+        self::assertTrue($default->unlinks(NotificationType::AccountDeleted));
         self::assertTrue($all->unlinks(NotificationType::ConsentRevoked));
-        self::assertFalse($none->unlinks(NotificationType::AccountDelete));
+        self::assertFalse($none->unlinks(NotificationType::AccountDeleted));
 
         foreach ([$all, $default] as $settings) {
             self::assertFalse($settings->unlinks(NotificationType::EmailDisabled));

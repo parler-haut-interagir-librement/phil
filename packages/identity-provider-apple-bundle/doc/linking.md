@@ -17,9 +17,10 @@ what the package hands over, and how the bundle's rules then apply.
    it —, refuses an answer that waited past `attempt_lifetime`, that came with another cookie or none, an error of
    Apple's (`user_cancelled_authorize` among them), and an answer without a code.
 3. The code is exchanged at Apple's token endpoint with a client secret signed for the occasion. No PKCE verifier is
-   sent: Apple documents none for the web. The ID token's signature is checked against Apple's keys — `RS256` only, a
-   `kid` Apple's set holds —, then its issuer `https://appleid.apple.com`, its audience, the Services ID, its `azp`
-   when given, its times and its nonce.
+   sent: Apple documents none for the web — its discovery document announces no `code_challenge_methods_supported`,
+   and the parameters of its authorization endpoint hold no `code_challenge` (checked on 2026-12-05). The ID token's
+   signature is checked against Apple's keys — `RS256` only, a `kid` Apple's set holds —, then its issuer
+   `https://appleid.apple.com`, its audience, the Services ID, its `azp` when given, its times and its nonce.
 4. The claims are mapped to the identity the bundle links (see below).
 
 The access token, the refresh token and the ID token are read and dropped: nothing of them is kept. Every refusal is

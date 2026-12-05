@@ -16,8 +16,8 @@ use Psr\Clock\ClockInterface;
  * A server-to-server notification of Apple's read from the body Apple posts — `{"payload": "<JWT>"}` —: the token's
  * signature checked against Apple's keys, its issuer Apple, its audience one of those accepted, its `iat` neither in
  * the future nor older than accepted, and its `events` — a JSON object, given as a string — holding a type, a subject
- * and the time of the event. `event_time` is read as seconds; a value too large for seconds — past the year
- * 5138 — as milliseconds.
+ * and the time of the event. `event_time` is read as seconds, as Apple's documentation shows it; a value too large for
+ * seconds — past the year 5138 — as milliseconds, as Apple sent it in 2021.
  */
 final readonly class NotificationReader
 {
@@ -77,7 +77,7 @@ final readonly class NotificationReader
 
         return new AppleNotification(
             \is_string($id) && 1 === preg_match('/^[\x21-\x7e]{1,255}$/D', $id) ? $id : hash('sha256', $payload),
-            NotificationType::tryFrom($type),
+            NotificationType::fromApple($type),
             $subject,
             $this->eventTime($event['event_time'] ?? null),
         );
