@@ -295,7 +295,7 @@ final class PhilSamlSpBundleTest extends TestCase
         self::assertTrue($container->hasDefinition(SamlUserProvider::class));
         self::assertEquals([new Reference(SamlLogout::class), $providers, $events], $arguments(SingleLogoutListener::class));
         self::assertEquals(
-            [$providers, new Reference(SamlLogin::class), new Reference(SamlLogout::class), $events, new Reference(SecurityPolicy::class), new Reference('security.token_storage', ContainerInterface::NULL_ON_INVALID_REFERENCE), false, false, 123],
+            [$providers, new Reference(SamlLogin::class), new Reference(SamlLogout::class), $events, new Reference(SecurityPolicy::class), new Reference('security.token_storage', ContainerInterface::NULL_ON_INVALID_REFERENCE), false, false, 123, $clock],
             $arguments(SamlController::class),
         );
         self::assertEquals([$providers, $clock], $arguments(CheckCommand::class));

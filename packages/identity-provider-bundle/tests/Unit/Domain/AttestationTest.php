@@ -21,6 +21,7 @@ use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Authenticator;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Cbor;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 
 /**
  * The attestation of a new passkey: what a statement proves, the certificates it is checked against, and the policy
@@ -33,6 +34,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(RegisteredCredential::class)]
 final class AttestationTest extends TestCase
 {
+    use ClockSensitiveTrait;
+
     private const string AAGUID = "\x01\x23\x45\x67\x89\xab\xcd\xef\x01\x23\x45\x67\x89\xab\xcd\xef";
 
     private const array LEAF = ['countryName' => 'CA', 'organizationName' => 'Maker', 'organizationalUnitName' => 'Authenticator Attestation', 'commonName' => 'Maker Key'];
@@ -119,6 +122,19 @@ final class AttestationTest extends TestCase
 
         self::assertSame(AttestationType::None, $direct->verifyRegistration(...$this->register($authenticator, static fn (): array => [], 'none'))->attestationType);
         self::assertSame(AttestationType::Unverified, $direct->verifyRegistration(...$this->register($authenticator, static fn (): array => ['ver' => '2.0'], 'tpm'))->attestationType);
+    }
+
+    public function testWithoutAMomentTheCertificatesAreCheckedAtTheTimeOfTheClock(): void
+    {
+        $leaf = AttestationCertificates::issue(self::LEAF, self::$intermediate, false, self::AAGUID);
+        $statement = $this->signedBy($leaf['key'], [AttestationCertificates::der($leaf['cert']), AttestationCertificates::der(self::$intermediate['cert'])]);
+        $trusted = $this->party(new AttestationPolicy('direct', [self::$root['cert']]));
+
+        self::mockTime('+40 days');
+        self::assertSame(AttestationType::Unverified, $trusted->verifyRegistration(...$this->register(new Authenticator(), $statement))->attestationType, 'Expired by the clock.');
+
+        self::mockTime('-1 day');
+        self::assertSame(AttestationType::Unverified, $trusted->verifyRegistration(...$this->register(new Authenticator(), $statement))->attestationType, 'Not yet valid by the clock.');
     }
 
     public function testACertificateChainReachingATrustedRootIsTrusted(): void

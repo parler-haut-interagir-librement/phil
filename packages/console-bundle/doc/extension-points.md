@@ -38,7 +38,7 @@ services:
 
 | Service | Role |
 |---|---|
-| `phil_console.clock` | The `Psr\Clock\ClockInterface` of the timestamps and the summary; replace it with the application's clock |
+| `phil_console.clock` | The `Psr\Clock\ClockInterface` of the timestamps and the summary, Symfony's `NativeClock` by default; replace it with the application's clock |
 | `Phil\ConsoleBundle\Infrastructure\Console\CommandGuardReader` | The guards of a command, for a tool of the application |
 | `Phil\ConsoleBundle\Application\EnvironmentGuard` | Holds a command to its guards in the kernel's environment |
 

@@ -13,6 +13,8 @@ use Phil\Almanac\ComputedDate;
 use Phil\Almanac\Definition;
 use Phil\Almanac\Exception\InvalidRule;
 use Phil\Almanac\Rule\RuleParser;
+use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\Clock;
 
 /**
  * The holidays of the seasonal decor, each a rule of phil/almanac, and the one a day falls in: a sober holiday first,
@@ -49,12 +51,14 @@ final readonly class Festivities
 
     /**
      * @param array<string, array{title: string, rule: string, until?: ?string, days?: int, decor: string, sober?: ?bool}> $holidays by key
+     * @param ?ClockInterface                                                                                              $clock    the time of `at()` without a moment; Symfony's `Clock::get()` without one
      *
      * @throws InvalidArgumentException for a decor that is not one of `DECORS`, or a rule phil/almanac cannot read
      */
     public function __construct(
         array $holidays,
         private DateTimeZone $zone,
+        private ?ClockInterface $clock = null,
     ) {
         $definitions = [];
         $decors = [];
@@ -85,7 +89,7 @@ final readonly class Festivities
      */
     public function at(?DateTimeInterface $moment = null): ?Festivity
     {
-        $from = $moment instanceof DateTimeInterface ? DateTimeImmutable::createFromInterface($moment) : new DateTimeImmutable('now', $this->zone);
+        $from = $moment instanceof DateTimeInterface ? DateTimeImmutable::createFromInterface($moment) : ($this->clock ?? Clock::get())->now()->setTimezone($this->zone);
         $found = [];
 
         foreach ($this->almanac->between($from, $from->modify('+1 second')) as $date) {

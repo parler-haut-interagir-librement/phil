@@ -1435,7 +1435,7 @@ and `phil-seasonal-decor:eggs:<holiday>`.
 
 | Twig function | |
 |---|---|
-| `seasonal_decor(at)` | The holiday a moment falls in, now without one, a date or a text read in the time zone of `phil_ux_kit.seasonal.time_zone`: its `key`, `title`, `decor`, `sober`, `start` and `id`, the key and the first day; a sober holiday first, then the first of the list; null on a day of none, or while `phil_ux_kit.seasonal.enabled` is false, which it is by default |
+| `seasonal_decor(at)` | The holiday a moment falls in, the time of the `clock` service without one (Symfony's `Clock::get()` without that service), a date or a text read in the time zone of `phil_ux_kit.seasonal.time_zone`: its `key`, `title`, `decor`, `sober`, `start` and `id`, the key and the first day; a sober holiday first, then the first of the list; null on a day of none, or while `phil_ux_kit.seasonal.enabled` is false, which it is by default |
 
 ## Podium
 

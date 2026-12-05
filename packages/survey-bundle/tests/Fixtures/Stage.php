@@ -59,7 +59,7 @@ final class Stage
 
         $this->clock = new MockClock('2026-11-21 19:30:00 UTC');
         $this->questionnaireRepository = new DbalQuestionnaireRepository($this->connection, $this->clock);
-        $this->responses = new DbalResponseRepository($this->connection);
+        $this->responses = new DbalResponseRepository($this->connection, $this->clock);
         $this->participations = new Participations(self::SECRET);
         $this->redirects = new RedirectPolicy(['https://example.org']);
         $this->questionnaires = new Questionnaires($this->questionnaireRepository, $this->redirects);

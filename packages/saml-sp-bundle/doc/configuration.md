@@ -102,7 +102,7 @@ phil_saml_sp:
   cache pool local to each server — the APCu, array, filesystem or system adapter, as `cache.app` is by default —; set
   it to `true` when the application runs on a single server. See [Security](security.md#replay).
 - `metadata_lifetime`, `request_lifetime`: how long fetched metadata and a pending request are kept.
-- `clock`: the PSR-20 clock.
+- `clock`: the PSR-20 clock of every time check, and of the expiry of the cookie that binds a sign-in to its browser.
 - `http_client`: the client metadata is fetched with, wrapped by phil/safe-http.
 - `accounts`: the service implementing `SamlAccounts`.
 

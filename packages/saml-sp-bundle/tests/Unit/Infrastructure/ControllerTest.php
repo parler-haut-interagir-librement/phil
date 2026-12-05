@@ -29,6 +29,7 @@ use Phil\Url\Url;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
@@ -40,6 +41,8 @@ use Symfony\Component\Security\Http\Authenticator\Token\PostAuthenticationToken;
 #[CoversClass(SamlController::class)]
 final class ControllerTest extends TestCase
 {
+    use ClockSensitiveTrait;
+
     private MockClock $clock;
 
     private InMemoryPendingRequests $requests;
@@ -91,6 +94,7 @@ final class ControllerTest extends TestCase
 
     public function testASignInStarts(): void
     {
+        $this->clock->modify('+1 hour');
         $response = $this->controller()->login('acme', Request::create('/saml/acme/login', 'GET', ['target' => '/courses']));
         $location = (string) $response->headers->get('Location');
         $id = (string) Saml::query($location, 'RelayState');
@@ -105,7 +109,7 @@ final class ControllerTest extends TestCase
         self::assertFalse($cookie->isRaw());
         self::assertSame('none', $cookie->getSameSite());
         self::assertSame('/', $cookie->getPath());
-        self::assertEqualsWithDelta(time() + 300, $cookie->getExpiresTime(), 5);
+        self::assertSame($this->clock->now()->getTimestamp() + 300, $cookie->getExpiresTime());
     }
 
     public function testASignInWithoutBindingOrOverPlainHttp(): void
@@ -131,14 +135,12 @@ final class ControllerTest extends TestCase
             new SecurityPolicy(),
         );
 
-        $before = time();
+        self::mockTime($this->clock->now()->modify('+2 hours'));
         $cookie = $controller->login('acme', new Request())->headers->getCookies()[0];
-        $after = time();
 
         self::assertTrue($cookie->isSecure());
         self::assertSame('none', $cookie->getSameSite());
-        self::assertGreaterThanOrEqual($before + 600, $cookie->getExpiresTime());
-        self::assertLessThanOrEqual($after + 600, $cookie->getExpiresTime());
+        self::assertSame($this->clock->now()->getTimestamp() + 7_200 + 600, $cookie->getExpiresTime());
     }
 
     public function testASignInThatCannotStart(): void
@@ -258,6 +260,7 @@ final class ControllerTest extends TestCase
             $bind,
             $secure,
             300,
+            $this->clock,
         );
     }
 }

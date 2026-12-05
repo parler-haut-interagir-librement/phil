@@ -41,8 +41,9 @@ return [
                     '.*\\$least \\?\\?= 0;.*',
                     // A refused ballot of valid, distinct choices holds more than one, and never as many as the lowest.
                     '.*return \\\\count\\(\\$choices\\) < \\(\\$this->question->min \\?\\? 1\\).*',
-                    // The bounds of the random wait before a retry: nothing tells 1 ms more or less from the others.
-                    '.*usleep\\(random_int\\(1_000, 10_000\\) \\* \\$attempt\\);.*',
+                    // The bounds of the random wait before a retry, and the microseconds of a second it is counted
+                    // in: nothing tells 1 µs more or less from the others.
+                    '.*->sleep\\(random_int\\(1_000, 10_000\\) \\* \\$attempt / 1_000_000\\);.*',
                     // The placeholders are written from their number, not from the keys of the array that lists them.
                     '.*array_fill\\(0, \\\\count\\(\\$row\\), \'\\?\'\\).*',
                 ],
@@ -51,7 +52,7 @@ return [
                 'ignoreSourceCodeByRegex' => [
                     '.*\\$least \\?\\?= 0;.*',
                     '.*return \\\\count\\(\\$choices\\) < \\(\\$this->question->min \\?\\? 1\\).*',
-                    '.*usleep\\(random_int\\(1_000, 10_000\\) \\* \\$attempt\\);.*',
+                    '.*->sleep\\(random_int\\(1_000, 10_000\\) \\* \\$attempt / 1_000_000\\);.*',
                     '.*array_fill\\(0, \\\\count\\(\\$row\\), \'\\?\'\\).*',
                 ],
             ],

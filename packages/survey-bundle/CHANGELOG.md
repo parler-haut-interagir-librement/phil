@@ -11,6 +11,8 @@ The next version is 0.3.2-alpha.
 ### Changed
 
 - Requires `phil/url` 0.1.6-alpha, released beside this version; earlier versions are no longer accepted.
+- `DbalResponseRepository` waits before it retries a deadlock on the `clock` service, `ClockInterface::sleep()`, no
+  longer by `usleep()`: it takes Symfony's clock last, optional, `Clock::get()` without one. `symfony/clock` is required.
 
 ## 0.3.1-alpha - 2026-12-02
 

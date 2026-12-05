@@ -13,12 +13,14 @@ use Phil\OpenBadges\DataIntegrity\EddsaRdfc2022;
 use Phil\OpenBadges\Exception\InvalidCredential;
 use Phil\OpenBadges\Jwt\JwtSigner;
 use Phil\OpenBadges\Jwt\JwtVerifier;
+use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\Clock;
 
 /**
  * Verifies a credential however it is secured: a compact JSON Web Token, through the key its `kid` names — or the
  * default method when it names none —, or the JSON of a document with an `eddsa-rdfc-2022` proof, through its
- * verification method. Then that the key is one of the credential's issuer, and, at the moment given — the current
- * time when none is —, that the credential is valid already and not expired.
+ * verification method. Then that the key is one of the credential's issuer, and, at the moment given — the time of
+ * the clock when none is —, that the credential is valid already and not expired.
  *
  * Both forms follow one rule of validity: the credential's `validFrom` and `validUntil`, strict moments of RFC 3339.
  * A token's registered claims are typed and agree with the fields they mirror: `iss` is the issuer, and, when present,
@@ -35,12 +37,15 @@ final readonly class CredentialVerifier
     /**
      * @param array<string, list<string>> $controllers the verification methods of each issuer, by issuer identifier,
      *                                                 beyond its identifier and the fragments of it
+     * @param ?ClockInterface             $clock       the time a credential is verified at when `verify()` is given
+     *                                                 none; Symfony's `Clock::get()` without one
      */
     public function __construct(
         private VerificationMethods $methods,
         private ?string $defaultMethod = null,
         private EddsaRdfc2022 $dataIntegrity = new EddsaRdfc2022(),
         private array $controllers = [],
+        private ?ClockInterface $clock = null,
     ) {
     }
 
@@ -54,7 +59,7 @@ final readonly class CredentialVerifier
         }
 
         $credential = trim($credential);
-        $at ??= new DateTimeImmutable();
+        $at ??= ($this->clock ?? Clock::get())->now();
 
         if (Baked::isJwt($credential)) {
             [$header, $unverified] = JwtVerifier::peek($credential);

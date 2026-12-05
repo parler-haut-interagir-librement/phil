@@ -31,6 +31,8 @@
         "ext-zlib": "*",
         "phil/safe-http": "^0.3.0@dev",
         "phil/url": "^0.1.6@dev",
+        "psr/clock": "^1.0",
+        "symfony/clock": "^8.2",
         "symfony/service-contracts": "^3.8",
         "web-token/jwt-library": "~4.2.10 || ^4.3.1"
     },

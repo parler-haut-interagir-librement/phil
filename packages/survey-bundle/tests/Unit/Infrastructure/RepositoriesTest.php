@@ -18,6 +18,7 @@ use Phil\SurveyBundle\Infrastructure\Doctrine\DbalResponseRepository;
 use Phil\SurveyBundle\Infrastructure\Doctrine\Sql;
 use Phil\SurveyBundle\Infrastructure\Doctrine\SurveyTables;
 use Phil\SurveyBundle\Tests\Fixtures\Samples;
+use Phil\SurveyBundle\Tests\Fixtures\SleepingClock;
 use Phil\SurveyBundle\Tests\Fixtures\Stage;
 use Phil\SurveyBundle\Tests\Fixtures\WatchedConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -177,14 +178,20 @@ final class RepositoriesTest extends TestCase
         $connection->begun = 0;
         $connection->deadlocks = 99;
 
-        $started = hrtime(true);
+        $clock = new SleepingClock();
 
         try {
-            $stage->responses->record($this->response('r2'), null, []);
+            new DbalResponseRepository($connection, $clock)->record($this->response('r2'), null, []);
             self::fail('The deadlock was not thrown.');
         } catch (DeadlockException) {
             self::assertSame(5, $connection->begun);
-            self::assertGreaterThanOrEqual(10_000_000, hrtime(true) - $started, 'A retry waits 1 ms, then 2, 3 and 4 times at least that.');
+            self::assertCount(4, $clock->sleeps, 'A wait before each of the four retries, none after the last try.');
+
+            foreach ($clock->sleeps as $index => $seconds) {
+                $attempt = $index + 1;
+                self::assertGreaterThanOrEqual(0.001 * $attempt, $seconds, \sprintf('The wait after try %d is %d ms at least.', $attempt, $attempt));
+                self::assertLessThanOrEqual(0.010 * $attempt, $seconds, \sprintf('The wait after try %d is %d ms at most.', $attempt, 10 * $attempt));
+            }
         }
 
         self::assertNull($stage->responses->find('r2'));

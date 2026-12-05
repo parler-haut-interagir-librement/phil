@@ -11,6 +11,8 @@ The next version is 0.4.2-alpha.
 ### Changed
 
 - Requires `phil/safe-http` 0.3.0-alpha, released beside this version; earlier versions are no longer accepted.
+- `CredentialVerifier` takes a PSR-20 clock, `clock:`, last and optional: `verify()` given no moment reads it, or
+  Symfony's `Clock::get()` without one, no longer the system's time. `psr/clock` and `symfony/clock` are required.
 
 ### Security
 

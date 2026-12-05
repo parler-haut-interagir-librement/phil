@@ -48,6 +48,8 @@ phil/privacy-bundle. See [Upgrading from 0.4](doc/installation.md#upgrading-from
   `password.busy` are unchanged. The locks are renamed `phil_identity_provider.password_check_0` and on, from
   `phil_identity_provider.password_check.0`: while two versions of the bundle run side by side on a server during a
   deployment, each caps its own processes.
+- `RelyingParty::verifyRegistration()` given no moment checks the certificates of an attestation at the time of
+  Symfony's `Clock::get()`, no longer at the system's: a test that freezes the clock freezes it too.
 
 ### Security
 

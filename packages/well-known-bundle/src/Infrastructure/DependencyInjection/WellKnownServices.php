@@ -30,6 +30,7 @@ use Phil\WellKnownBundle\Infrastructure\Http\Document\WebFingerDocument;
 use Phil\WellKnownBundle\Infrastructure\Http\WellKnownController;
 use Phil\WellKnownBundle\Infrastructure\Monitoring\SecurityTxtExpiryCheck;
 use Phil\WellKnownBundle\Infrastructure\Routing\WellKnownRouteLoader;
+use Symfony\Component\Clock\Clock;
 use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\ChildDefinition;
@@ -170,7 +171,7 @@ final class WellKnownServices
 
         $expires = SecurityTxt::expiresAt($config['expires']);
 
-        if ($expires->getTimestamp() <= new DateTimeImmutable()->getTimestamp()) {
+        if ($expires->getTimestamp() <= Clock::get()->now()->getTimestamp()) {
             throw InvalidValue::because(\sprintf('The security.txt expired on %s: give it a date in the future.', $config['expires']));
         }
 

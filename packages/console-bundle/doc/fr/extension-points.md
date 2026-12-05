@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1d4ebb8eaac22e38da1df3d4b684b781163ee45fc33ca14af197a616348da4c8 -->
+<!-- phil-dev source-sha256=4d3c849b15a6df59745ffce20dd2ea7ce120d578cf0ec433b33af992dadaf7b0 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension ne sont stables qu'à partir de sa version 1.0. D'ici là, une version
@@ -39,7 +39,7 @@ services:
 
 | Service | Rôle |
 |---|---|
-| `phil_console.clock` | Le `Psr\Clock\ClockInterface` des horodatages et du sommaire ; remplacez-le par l'horloge de l'application |
+| `phil_console.clock` | Le `Psr\Clock\ClockInterface` des horodatages et du sommaire, `NativeClock` de Symfony par défaut ; remplacez-le par l'horloge de l'application |
 | `Phil\ConsoleBundle\Infrastructure\Console\CommandGuardReader` | Les gardes d'une commande, pour un outil de l'application |
 | `Phil\ConsoleBundle\Application\EnvironmentGuard` | Soumet une commande à ses gardes dans l'environnement du noyau |
 

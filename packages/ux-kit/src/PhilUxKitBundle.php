@@ -213,7 +213,7 @@ final class PhilUxKitBundle extends AbstractBundle
             }
 
             $services->set(Festivities::class)
-                ->args([$seasonal['holidays'] ?? Festivities::DEFAULTS, new ReferenceConfigurator('phil_ux_kit.seasonal.time_zone')]);
+                ->args([$seasonal['holidays'] ?? Festivities::DEFAULTS, new ReferenceConfigurator('phil_ux_kit.seasonal.time_zone'), new ReferenceConfigurator('clock')->nullOnInvalid()]);
         }
 
         $services->set(SeasonalDecorExtension::class)

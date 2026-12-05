@@ -8,6 +8,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.2-alpha.
 
+### Changed
+
+- The `security.txt` given an `expires` date already past is refused at the time of Symfony's `Clock::get()`, no longer
+  of the system's: a test that freezes the clock freezes the check too. `symfony/clock` is required.
+
 ### Security
 
 - `WebFingerDescriptor` refuses properties not keyed by a URI without naming its subject, most often an account,

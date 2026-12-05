@@ -38,7 +38,7 @@ return [
             'GreaterThanOrEqualTo' => ['ignoreSourceCodeByRegex' => ["return '' !== \\\$chosen.*"]],
             'GreaterThanOrEqualToNegotiation' => ['ignoreSourceCodeByRegex' => ["return '' !== \\\$chosen.*"]],
             'GreaterThan' => ['ignoreSourceCodeByRegex' => ["return '' !== \\\$chosen.*"]],
-            'LogicalAndAllSubExprNegation' => ['ignoreSourceCodeByRegex' => ["return '' !== \\\$chosen.*"]],
+            'LogicalAndAllSubExprNegation' => ['ignoreSourceCodeByRegex' => ["return '' !== \\\$chosen.*", '.*!\\\\is_int\\(\\$value\\) && !\\\\is_float\\(\\$value\\).*']],
             // - Two permutations that build the same path label blank nodes nothing tells apart: keeping the first or the
             //   last gives the same canonical form, and since a worse path never reaches the choice, keeping the last
             //   one that reaches it keeps the least.
@@ -54,6 +54,8 @@ return [
             //   parser reads as no port: the same address as without the colon.
             // - OpenSSL reads a PEM whatever the width of its lines (63, 64 or 65 characters give the same key); 64 is
             //   the width the standard asks for.
+            // The claims of a token are compared with its credential once JwtVerifier has refused an `nbf` or an `exp`
+            // that is not a number: the check of their type there keeps PHPStan's types, and its negation changes nothing.
             // The status list's bound on inflation only stops a bomb early: the length checked after it gives the same
             // refusal whatever the bound. (The gzdecode regex of DecrementInteger above.)
         ],

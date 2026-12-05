@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=369a1b978344f90e416798880e588a5fbb84a507eee2732cd59384efec5d4ee6 -->
+<!-- phil-dev source-sha256=1786a66027e414a2bf5e99f0772a40cdb1a4b27d4e177c01042d582a1e914f0c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -50,6 +50,8 @@ La prochaine version est la 0.5.0-alpha : un changement d'adresse attend son lie
   et le refus avec `password.busy` ne changent pas. Les verrous sont renommés `phil_identity_provider.password_check_0`
   et suivants, au lieu de `phil_identity_provider.password_check.0` : tant que deux versions du bundle tournent côte à
   côte sur un serveur pendant un déploiement, chacune plafonne ses propres processus.
+- `RelyingParty::verifyRegistration()` sans moment vérifie les certificats d'une attestation à l'heure de
+  `Clock::get()` de Symfony, et non plus à celle du système : un test qui fige l'horloge la fige aussi.
 
 ### Sécurité
 

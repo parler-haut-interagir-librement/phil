@@ -9,6 +9,7 @@ use Phil\IdentityProviderBundle\Domain\Exception\InvalidValue;
 use Phil\IdentityProviderBundle\Domain\Exception\MalformedInput;
 use Phil\IdentityProviderBundle\Domain\Exception\VerificationFailed;
 use Phil\IdentityProviderBundle\Domain\Jose\SigningAlgorithm;
+use Symfony\Component\Clock\Clock;
 
 /**
  * The relying party of WebAuthn (Web Authentication, Level 3): the options of the two ceremonies, and the
@@ -91,8 +92,8 @@ final readonly class RelyingParty
     }
 
     /**
-     * @param ?int $now the time the certificates of an attestation are checked at, as a Unix timestamp; the current one
-     *                  when null
+     * @param ?int $now the time the certificates of an attestation are checked at, as a Unix timestamp; the time of
+     *                  `Clock::get()` when null
      *
      * @throws MalformedInput     when a part of the response cannot be read
      * @throws VerificationFailed when it does not answer the challenge of this relying party, or its attestation does
@@ -122,7 +123,7 @@ final readonly class RelyingParty
         CoseKey::decode($data->coseKey);
         $type = 'none' === $this->attestation->conveyance
             ? ('none' === $attestation['fmt'] ? AttestationType::None : AttestationType::Unverified)
-            : AttestationStatement::verify($attestation['fmt'], $attestation['attStmt'] ?? [], $attestation['authData'], hash('sha256', $clientDataJson, true), $data, $this->attestation->trustedRoots, $now ?? time());
+            : AttestationStatement::verify($attestation['fmt'], $attestation['attStmt'] ?? [], $attestation['authData'], hash('sha256', $clientDataJson, true), $data, $this->attestation->trustedRoots, $now ?? Clock::get()->now()->getTimestamp());
 
         return new RegisteredCredential(
             $data->credentialId,

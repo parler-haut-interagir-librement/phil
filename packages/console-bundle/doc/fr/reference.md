@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=68607819ae3a1726f7470076dc0b404663f395e7e533610e9ad0f2d599fcd813 -->
+<!-- phil-dev source-sha256=ada76c356c1c51ad5249d43e2059be27ab9a96a37c4cfeb5798c85d6c3853b9c -->
 # Référence
 
 ## Domaine
@@ -39,7 +39,6 @@
 | `Infrastructure\Monolog\ChannelDebugSwitch` | L'interrupteur de débogage des canaux Monolog |
 | `Infrastructure\Monolog\OutputHandler` | Le gestionnaire qui écrit les enregistrements dans une sortie de console |
 | `Infrastructure\Runtime\PhpMemoryGauge` | La mémoire de PHP |
-| `Infrastructure\Runtime\SystemClock` | L'heure du système |
 | `Infrastructure\DependencyInjection\ConsoleServices` | Les services de la configuration |
 | `Infrastructure\DependencyInjection\LoggerChannelsPass` | Les canaux Monolog donnés à l'interrupteur |
 | `PhilConsoleBundle` | Le bundle et sa configuration |

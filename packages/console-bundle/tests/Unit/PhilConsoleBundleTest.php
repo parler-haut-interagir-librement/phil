@@ -17,11 +17,11 @@ use Phil\ConsoleBundle\Infrastructure\DependencyInjection\LoggerChannelsPass;
 use Phil\ConsoleBundle\Infrastructure\EventListener\ConsoleListener;
 use Phil\ConsoleBundle\Infrastructure\Monolog\ChannelDebugSwitch;
 use Phil\ConsoleBundle\Infrastructure\Runtime\PhpMemoryGauge;
-use Phil\ConsoleBundle\Infrastructure\Runtime\SystemClock;
 use Phil\ConsoleBundle\PhilConsoleBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\Argument\ServiceLocatorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -43,7 +43,7 @@ final class PhilConsoleBundleTest extends TestCase
             ['service_container', ConsoleServices::CLOCK, ConsoleServices::MEMORY_GAUGE, CommandGuardReader::class, ConsoleOptions::class, EnvironmentGuard::class, StreamStamps::class, ConsoleListener::class, LintGuardsCommand::class, ConsoleServices::DEBUG_SWITCH],
             array_keys($container->getDefinitions()),
         );
-        self::assertSame(SystemClock::class, $container->getDefinition(ConsoleServices::CLOCK)->getClass());
+        self::assertSame(NativeClock::class, $container->getDefinition(ConsoleServices::CLOCK)->getClass());
         self::assertSame(PhpMemoryGauge::class, $container->getDefinition(ConsoleServices::MEMORY_GAUGE)->getClass());
         self::assertSame(CommandGuardReader::class, $container->getDefinition(CommandGuardReader::class)->getClass());
         self::assertSame(ConsoleOptions::class, $container->getDefinition(ConsoleOptions::class)->getClass());

@@ -13,11 +13,15 @@ use Phil\UxKit\Application\Festivity;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 
 #[CoversClass(Festivities::class)]
 #[CoversClass(Festivity::class)]
 final class FestivitiesTest extends TestCase
 {
+    use ClockSensitiveTrait;
+
     private DateTimeZone $zone;
 
     protected function setUp(): void
@@ -79,6 +83,26 @@ final class FestivitiesTest extends TestCase
         $festivities = new Festivities(['always' => ['title' => 'Always', 'rule' => '01-01', 'days' => 366, 'decor' => 'snow']], $this->zone);
 
         self::assertSame('always', $festivities->at()?->key);
+    }
+
+    public function testWithoutAMomentTheClockIsReadInTheTimeZoneOfTheConfiguration(): void
+    {
+        $at = fn (string $moment): ?Festivity => new Festivities(Festivities::DEFAULTS, $this->zone, new MockClock($moment, 'UTC'))->at();
+
+        self::assertNull($at('2026-11-11 04:30'), 'still November 10 in Toronto');
+        self::assertSame('remembrance-day', $at('2026-11-12 04:30')?->key, 'still November 11 in Toronto');
+        self::assertSame('halloween', $at('2026-10-31 12:00')?->key);
+    }
+
+    public function testWithoutAClockTheGlobalClockIsRead(): void
+    {
+        $festivities = new Festivities(Festivities::DEFAULTS, $this->zone);
+
+        self::mockTime(new DateTimeImmutable('2026-11-12 04:30', new DateTimeZone('UTC')));
+        self::assertSame('remembrance-day', $festivities->at()?->key);
+
+        self::mockTime(new DateTimeImmutable('2026-11-13 12:00', new DateTimeZone('UTC')));
+        self::assertNull($festivities->at());
     }
 
     public function testASoberHolidayComesFirstThenTheOrderOfTheConfiguration(): void

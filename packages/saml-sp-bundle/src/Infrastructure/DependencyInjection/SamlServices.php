@@ -113,7 +113,7 @@ final readonly class SamlServices
             ->setArguments([new Reference(SamlLogout::class), $providers, $events])
             ->addTag('kernel.event_listener', ['event' => LogoutEvent::class, 'method' => 'onLogout', 'priority' => 32]);
         $container->register(SamlController::class, SamlController::class)
-            ->setArguments([$providers, new Reference(SamlLogin::class), new Reference(SamlLogout::class), $events, new Reference(SecurityPolicy::class), new Reference('security.token_storage', ContainerInterface::NULL_ON_INVALID_REFERENCE), $config['bind_to_browser'], $config['secure_cookie'], $config['request_lifetime']])
+            ->setArguments([$providers, new Reference(SamlLogin::class), new Reference(SamlLogout::class), $events, new Reference(SecurityPolicy::class), new Reference('security.token_storage', ContainerInterface::NULL_ON_INVALID_REFERENCE), $config['bind_to_browser'], $config['secure_cookie'], $config['request_lifetime'], $clock])
             ->addTag('controller.service_arguments')
             ->setPublic(true);
 
