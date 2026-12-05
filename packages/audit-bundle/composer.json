@@ -24,7 +24,7 @@
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
         "phil/tenancy-bundle": "^0.2@dev",
-        "phil/url": "^0.1@dev",
+        "phil/url": "^0.1.6@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "symfony/clock": "^8.2",

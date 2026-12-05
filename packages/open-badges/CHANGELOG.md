@@ -8,6 +8,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.4.2-alpha.
 
+### Changed
+
+- Requires `phil/safe-http` 0.3.0-alpha, released beside this version; earlier versions are no longer accepted.
+
 ### Security
 
 - `Issuer` refuses a contact address that is none without copying it into the message, which may reach a log:

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9dbfd242409b84ef442e279d6e8035193e88b7473ac76e6dc0ecfcbfd835dc70 -->
+<!-- phil-dev source-sha256=bd977021eab1ccd6687b56d27c333ec34fb0c6eb7456b0586cf46aa36af84942 -->
 <!-- phil-dev source-sha256=0 -->
 # Installation
 
@@ -10,7 +10,7 @@
 | `phil/commerce-bundle` | ^0.4@dev | Le noyau auquel le module se branche : ses commandes, `OrderProcessor`, `StockCommitments` et son registre des types de documents |
 | `phil/ddd-bundle` | ^0.1@dev | `InvalidValue` et `DomainError` |
 | `phil/money` | ^0.1@dev | Les prix des modes de livraison, les coûts des expéditions et la valeur du stock, répartie par `Money::allocate()` |
-| `phil/url` | ^0.1@dev | Les liens des réponses d'un transporteur, lus comme le fait un navigateur |
+| `phil/url` | ^0.1.6@dev | Les liens des réponses d'un transporteur, lus comme le fait un navigateur |
 | `ext-mbstring` | toute | La longueur des champs d'une adresse, en caractères |
 | `doctrine/orm` | ^3.7 | Les attributs de mappage des entités de logistique, et l'adaptateur des dépôts |
 | `symfony/uid` | ^8.2 | Les UUID ordonnés dans le temps des mouvements et des réservations |

@@ -6,6 +6,15 @@ All notable changes to `phil/feed-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Changed
+
+- Requires `phil/safe-http` 0.3.0-alpha and `phil/url` 0.1.6-alpha, released beside this version; earlier versions are
+  no longer accepted.
+
 ## 0.1.1-alpha - 2026-12-01
 
 ### Changed

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7fe848cdde3bbc2ca9420553606ab0c41965a3f24a61bd988bcb9a7bc15b6204 -->
+<!-- phil-dev source-sha256=82fa89bfea8d31892755a882077b53a7da55eeb2f5672c0504815d8b931ddcd7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,14 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.4-alpha.
+La prochaine version est la 0.1.5-alpha.
+
+### Modifié
+
+- Exige `phil/safe-http` 0.3.0-alpha, publiée en même temps que cette version ; les versions antérieures ne sont plus
+  acceptées.
+
+## 0.1.4-alpha - 2026-12-01
 
 ### Modifié
 
@@ -25,6 +32,12 @@ La prochaine version est la 0.1.4-alpha.
   dépendances ; les versions antérieures ne sont plus acceptées.
 - Exige `phil/upload-scan-bundle` 0.1.3-alpha, qui compare la quarantaine à `public/` une fois leurs liens suivis et
   entre en conflit avec un EasyAdmin exposé à GHSA-f7rw-7wx5-3c54 ; les versions antérieures ne sont plus acceptées.
+
+## 0.1.3-alpha - 2026-11-29
+
+### Modifié
+
+- Il suit `phil/rate-limit-bundle` 0.2, dont les contrôleurs portent le `#[RateLimit]` de Symfony lui-même.
 
 ## 0.1.2-alpha - 2026-11-24
 

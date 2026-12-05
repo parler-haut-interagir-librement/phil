@@ -27,7 +27,7 @@
         "ext-mbstring": "*",
         "ext-uri": "*",
         "doctrine/orm": "^3.8",
-        "phil/url": "^0.1.2@dev",
+        "phil/url": "^0.1.6@dev",
         "phil/user-blocks": "^0.1@dev",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",

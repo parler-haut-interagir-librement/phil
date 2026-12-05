@@ -7,7 +7,7 @@
 | PHP | 8.5 or later | |
 | `phil/error-tracking` | `^0.1` | The events, fingerprints, scrubber, groups and tracker. |
 | `phil/ip-anonymizer` | `^0.1` | The client's address is truncated before anything keeps it. |
-| `phil/url` | `^0.1` | The addresses of the browsers' pages and the configured origins. |
+| `phil/url` | `^0.1.6` | The addresses of the browsers' pages and the configured origins. |
 | `phil/rate-limit` | `^0.1` | The guard that refuses a rate limit without its component, or on a pool local to each server in `prod`. |
 | `doctrine/dbal` | `^4.5` | The groups and events are kept through DBAL. |
 | `symfony/config`, `symfony/dependency-injection`, `symfony/http-kernel`, `symfony/http-foundation` | `^8.2` | The configuration, the services and the capture of requests. |

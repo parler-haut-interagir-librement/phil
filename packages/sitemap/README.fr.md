@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b7a19e522bff640b12a438ea1871354976700b47be5953c9563bddbecb2f598d -->
+<!-- phil-dev source-sha256=eef5e0177c258cb183f1cbd26709d702b9e7b2808eed9f0003bfef9d23cc8bcf -->
 # phil/sitemap
 
 **Le plan de site XML des moteurs de recherche, construit à partir de pages vérifiées et coupé aux limites du
@@ -62,7 +62,7 @@ rassemble les fournisseurs, sert le plan de site et l'écrit dans des fichiers.
 
 ## Prérequis
 
-PHP 8.5 ou plus récent ; `phil/url` 0.1.3, qui requiert les extensions intl, mbstring et URI.
+PHP 8.5 ou plus récent ; `phil/url` 0.1.6, qui requiert les extensions intl, mbstring et URI.
 
 ## Contribuer
 

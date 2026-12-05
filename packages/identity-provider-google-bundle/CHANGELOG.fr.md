@@ -27,6 +27,11 @@ La prochaine version est la 0.2.0-alpha : le récepteur des événements de séc
 - `StateNotKept`, levée quand un magasin n'a pas écrit ce qu'un événement de sécurité lui demandait.
 - symfony/lock et symfony/cache-contracts sont requis.
 
+### Modifié
+
+- Exige `phil/safe-http` 0.3.0-alpha, publiée en même temps que cette version ; les versions antérieures ne sont plus
+  acceptées.
+
 ### Sécurité
 
 - `ReplayGuard` ne lit plus puis n'écrit plus la marque d'un jeton à part du travail : il réserve l'émetteur et

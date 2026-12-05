@@ -17,7 +17,7 @@
 | `symfony/console` | `^8.2` | The `phil:content:*` commands. |
 | `symfony/yaml` | `^8.2` | The `--file` option of the commands reads YAML. |
 | `phil/slug` | `^0.1` | `Slug`, the address of a localized row, shared with the other bundles that keep slugs. |
-| `phil/url` | `^0.1` | `Url`, a link to another site, a canonical URL, and the address the page events carry. |
+| `phil/url` | `^0.1.6` | `Url`, a link to another site, a canonical URL, and the address the page events carry. |
 | `phil/publishing` | `^0.1@dev` | `PagePublished` and `PageRetired`, the events `ContentManager` dispatches when a page goes online or offline. |
 | `phil/sitemap` | `^0.1@dev` | `UrlProvider`, through which the published contents give the sitemap their pages. |
 | `symfony/string` | `^8.2` | The default resource key of a root is its short class name in snake case. |

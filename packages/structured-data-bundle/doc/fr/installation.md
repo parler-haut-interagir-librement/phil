@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c8ad0d955600b9489111b1311b258ad434e289bc477497c4c06c148b02ad6e03 -->
+<!-- phil-dev source-sha256=cfe0a7dac262adc3042fb451cc5fa327975de5d16bedda6077e0dd29b4caaf59 -->
 # Installation
 
 ## Prérequis
@@ -8,7 +8,7 @@
 | PHP | 8.5 ou plus récent | |
 | `phil/structured-data` | ^0.1 | Les nœuds, le graphe, le JSON-LD, le validateur |
 | `phil/indexing-consent` | ^0.1 | Aucun JSON-LD pour une fiche retirée des moteurs de recherche |
-| `phil/url` | ^0.1 | Les adresses de la configuration, lues comme le fait un navigateur |
+| `phil/url` | ^0.1.6 | Les adresses de la configuration, lues comme le fait un navigateur |
 | `symfony/config`, `symfony/dependency-injection` | ^8.2 | La configuration et les services |
 | `symfony/http-foundation` | ^8.2 | La requête de chaque page |
 | `symfony/console` | ^8.2 | `phil:structured-data:check` |

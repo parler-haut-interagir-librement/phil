@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=665ef386fcac5c3543f58900fb5053ee20c5caf10855fa38c07e6d3ed6f8e28f -->
+<!-- phil-dev source-sha256=4472768ab146924987913adab0852dbdab613e4bf29e829c4ca420f76d8cfa93 -->
 # Installation
 
 ## Prérequis
@@ -14,7 +14,7 @@
 | `symfony/http-kernel`, `symfony/http-foundation`, `symfony/routing`, `twig/twig` | `^8.2`, `^3.21` | Les pages et la bannière. |
 | `symfony/security-core`, `symfony/security-http`, `symfony/security-csrf` | `^8.2` | Le membre, le mode sudo et les jetons de formulaire sans état. |
 | `ext-sodium`, `symfony/filesystem` | `*`, `^8.2` | Les exports chiffrés. |
-| `phil/url` | `^0.1@dev` | `CookielessVideo`, les lecteurs sans témoins de YouTube et de Vimeo dans les cadres tiers. |
+| `phil/url` | `^0.1.6@dev` | `CookielessVideo`, les lecteurs sans témoins de YouTube et de Vimeo dans les cadres tiers. |
 
 Le bundle n'exige **pas** `symfony/monolog-bundle`, mais le processeur n'atteint vos journaux que par l'étiquette
 `monolog.processor`, que lit MonologBundle. Sans MonologBundle, le service est défini et jamais utilisé ; vous pouvez

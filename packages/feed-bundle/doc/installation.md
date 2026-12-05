@@ -5,9 +5,9 @@
 | Package | Version | Used for |
 |---|---|---|
 | PHP | 8.5 or later, with mbstring and XMLWriter | The checks of the entries, the Atom and RSS writers |
-| `phil/url` | ^0.1 | Every address: the pages, the entries, the hubs |
+| `phil/url` | ^0.1.6 | Every address: the pages, the entries, the hubs |
 | `phil/publishing` | ^0.1 | `PagePublished` and `PageRetired`, which announce a feed |
-| `phil/safe-http` | ^0.2 | The requests to the hubs |
+| `phil/safe-http` | ^0.3 | The requests to the hubs |
 | `symfony/http-foundation`, `symfony/http-kernel`, `symfony/routing` | ^8.2 | The served feeds |
 | `symfony/messenger` | ^8.2 | The announcements to the hubs |
 | `twig/twig` | ^3.21 | `phil_feed_links()` |

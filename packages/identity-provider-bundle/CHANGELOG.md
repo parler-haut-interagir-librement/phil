@@ -40,6 +40,8 @@ phil/privacy-bundle. See [Upgrading from 0.4](doc/installation.md#upgrading-from
   receives its reset links at the former address, and the passkey provider is sent that one.
 - `AccountMailer` gains `sendEmailChange()` and `sendEmailChanged()`, with the templates `email/confirm_email` and
   `email/email_changed`; an implementation of its own adds them.
+- Requires `phil/safe-http` 0.3.0-alpha and `phil/url` 0.1.6-alpha, released beside this version; earlier versions are
+  no longer accepted.
 
 ### Security
 

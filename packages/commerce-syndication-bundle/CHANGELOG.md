@@ -8,6 +8,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.5-alpha.
 
+### Changed
+
+- Requires `phil/safe-http` 0.3.0-alpha and `phil/url` 0.1.6-alpha, released beside this version; earlier versions are
+  no longer accepted.
+
 ### Security
 
 - `SyndicationWebhookController` reads a partner's notification with `RequestBody::read()` of phil/safe-http: a

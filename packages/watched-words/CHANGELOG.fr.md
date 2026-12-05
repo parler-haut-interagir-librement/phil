@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=253a4886928cd0fe2ae1f7b9e7028a0a4b7a8366a0365c514c35c31a067381ea -->
+<!-- phil-dev source-sha256=69a5e3c7eb810b2fd75d14f73c11421828965e66c159be0844cc90ce7fc33584 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,14 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.1.1-alpha.
+La prochaine version est la 0.1.2-alpha.
+
+### Modifié
+
+- Exige `phil/url` 0.1.6-alpha, publiée en même temps que cette version ; les versions antérieures ne sont plus
+  acceptées.
+
+## 0.1.1-alpha - 2026-12-01
 
 ### Sécurité
 

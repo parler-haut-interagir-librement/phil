@@ -10,11 +10,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.4-alpha.
 
+### Changed
+
+- Requires `phil/url` 0.1.6-alpha, released beside this version; earlier versions are no longer accepted.
+
 ### Security
 
 - `WebhookController` reads a notification with `RequestBody::read()` of phil/safe-http: a `Content-Length` past
   `MAX_BYTES` is read as text, so that a length too long for an integer is refused before a byte is read as well, and
-  the body is read to one byte past the ceiling and no further. Requires `phil/safe-http`.
+  the body is read to one byte past the ceiling and no further. Requires `phil/safe-http` 0.3.0-alpha.
 
 ## 0.1.3-alpha - 2026-12-01
 

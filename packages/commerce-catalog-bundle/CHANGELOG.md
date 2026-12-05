@@ -15,6 +15,11 @@ The next version is 0.1.4-alpha.
   order's shipments, so an order of two games and a workshop is shipped once the games left. A line of another module,
   or of a product no longer in the catalogue, ships.
 
+### Changed
+
+- The development requirements take `phil/url` 0.1.6-alpha, released beside this version; earlier versions are no longer
+  accepted.
+
 ## 0.1.3-alpha - 2026-12-01
 
 ### Changed

@@ -8,6 +8,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.2-alpha.
 
+### Changed
+
+- Requires `phil/safe-http` 0.3.0-alpha, released beside this version; earlier versions are no longer accepted.
+
 ### Security
 
 - The messages of `SafeHttpMetadataFetcher`, and of the metadata reader for a service address it refuses, show the

@@ -30,7 +30,7 @@
         "doctrine/collections": "^3.1",
         "doctrine/orm": "^3.8",
         "phil/creation-disclosure": "^0.1@dev",
-        "phil/url": "^0.1.2@dev",
+        "phil/url": "^0.1.6@dev",
         "phil/usage-meter": "^0.1@dev",
         "psr/clock": "^1.0",
         "symfony/ai-platform": "^0.15",

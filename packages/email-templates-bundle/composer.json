@@ -35,7 +35,7 @@
         "phil/email-address": "^0.1@dev",
         "phil/locale-dimensions": "^0.1@dev",
         "phil/markup": "^0.3@dev",
-        "phil/url": "^0.1.2@dev",
+        "phil/url": "^0.1.6@dev",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",
         "symfony/clock": "^8.2",

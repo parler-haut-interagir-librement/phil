@@ -8,7 +8,7 @@
 | `phil/commerce-bundle` | ^0.4@dev | The core the module plugs into: its orders, `OrderProcessor`, `StockCommitments` and register of document types |
 | `phil/ddd-bundle` | ^0.1@dev | `InvalidValue` and `DomainError` |
 | `phil/money` | ^0.1@dev | The prices of delivery methods, the costs of shipments and the value of the stock, shared by `Money::allocate()` |
-| `phil/url` | ^0.1@dev | The links of a carrier's answers, read as a browser reads them |
+| `phil/url` | ^0.1.6@dev | The links of a carrier's answers, read as a browser reads them |
 | `ext-mbstring` | any | The length of an address's fields, in characters |
 | `doctrine/orm` | ^3.7 | The mapping attributes of the logistics entities, and the repository adapter |
 | `symfony/uid` | ^8.2 | The time-ordered UUIDs of movements and reservations |

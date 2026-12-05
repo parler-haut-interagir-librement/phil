@@ -11,7 +11,7 @@
 | `symfony/dependency-injection` | ^8.2 | The bundle class is an `AbstractBundle` |
 | `symfony/config` | ^8.2 | The bundle's configuration tree |
 | `symfony/http-foundation`, `symfony/http-kernel`, `symfony/routing` | ^8.2 | The session store, the request listeners, the switch and the `#[CurrentTenant]` argument |
-| `phil/url` | ^0.1@dev | The hosts of `phil_tenancy.hosts`, read as the host of a web address |
+| `phil/url` | ^0.1.6@dev | The hosts of `phil_tenancy.hosts`, read as the host of a web address |
 | `psr/event-dispatcher` | ^1.0 | The `HostTenantResolved` event |
 
 | Suggested | For |

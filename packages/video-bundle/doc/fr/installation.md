@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1dfa247547cbfcffe1b7510c56c02ba7e1cb3cf8c64582fa8af80dbdec79bf2f -->
+<!-- phil-dev source-sha256=aa3cedb524c4fcb1cab2907a90d7cd9ef5e346dbd42dc45174bdf55b0fe13799 -->
 # Installation
 
 ## Prérequis
@@ -7,7 +7,7 @@
 |---|---|---|
 | PHP | 8.5 ou plus récente | Classes en lecture seule |
 | `phil/timed-text` | `^0.1` | Les transcriptions et les chapitres, et le WebVTT servi |
-| `phil/url` | `^0.1` | Les adresses des fichiers, des affiches et des pistes ; les lecteurs de YouTube et de Vimeo sans témoin |
+| `phil/url` | `^0.1.6` | Les adresses des fichiers, des affiches et des pistes ; les lecteurs de YouTube et de Vimeo sans témoin |
 | `symfony/config`, `symfony/dependency-injection`, `symfony/http-foundation` | `^8.2` | Le bundle, sa configuration, la route des visionnements |
 | `symfony/service-contracts`, `psr/event-dispatcher`, `psr/cache` | | La réinitialisation du stockage en mémoire, `VideoProgressed`, le stockage en cache |
 | `symfony/ux-twig-component` | `^3.7`, facultatif | Le composant du lecteur |

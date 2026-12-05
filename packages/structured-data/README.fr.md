@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fcbe44baefbfa942d8a51007a1aaf8f33bd5e14fdacd956376ebca2da577b02e -->
+<!-- phil-dev source-sha256=0e34de70984710b016c64b13bc8d9255eb2b006c3fd46148e2737ca2a2ed6c87 -->
 # phil/structured-data
 
 **Le graphe schema.org d'une page sous forme de valeurs : des nœuds venus de toutes les parties d'un site, fusionnés
@@ -66,7 +66,7 @@ echo JsonLd::script($graph);
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, avec les extensions DOM, JSON et libxml ; `phil/url` 0.1.3, qui requiert les extensions intl,
+PHP 8.5 ou plus récent, avec les extensions DOM, JSON et libxml ; `phil/url` 0.1.6, qui requiert les extensions intl,
 mbstring et URI.
 
 ## Contribuer

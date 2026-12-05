@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=04661608b1726bea3866f2dba68f34c169a68455c5059d39eebfa6ccbdea7ae7 -->
+<!-- phil-dev source-sha256=57033cc0d968f1cfb6b39c0aa5cb90111aab69f19e9d2386988e12296e9c136b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,11 @@ La prochaine version est la 0.3.0-alpha.
 - La cible de fuzzing `safe-http-request-body` : un plafond, un `Content-Length` et un corps quelconques donnent le corps
   lui-même ou `RequestBodyTooLarge`, jamais une autre exception.
 - La lecture bornée du corps d'une requête, dans `doc/request-body.md`.
+
+### Modifié
+
+- L'alias de la branche `main` est `0.3.x-dev`, la version mineure qu'ouvre `RequestBody`, pour que les paquets qui
+  exigent la 0.3 s'installent à côté de la branche principale.
 
 ### Sécurité
 

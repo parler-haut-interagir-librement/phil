@@ -7,7 +7,7 @@
 | PHP | 8.5 or later | |
 | `phil/structured-data` | ^0.1 | The nodes, the graph, the JSON-LD, the validator |
 | `phil/indexing-consent` | ^0.1 | No JSON-LD for a record withdrawn from search engines |
-| `phil/url` | ^0.1 | The addresses of the configuration, read as a browser reads them |
+| `phil/url` | ^0.1.6 | The addresses of the configuration, read as a browser reads them |
 | `symfony/config`, `symfony/dependency-injection` | ^8.2 | The configuration and the services |
 | `symfony/http-foundation` | ^8.2 | The request of each page |
 | `symfony/console` | ^8.2 | `phil:structured-data:check` |

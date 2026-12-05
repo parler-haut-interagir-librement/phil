@@ -30,7 +30,7 @@
         "phil/forms-bundle": "^0.3@dev",
         "phil/import-wizard": "^0.1@dev",
         "phil/poll": "^0.1@dev",
-        "phil/url": "^0.1.2@dev",
+        "phil/url": "^0.1.6@dev",
         "psr/clock": "^1.0",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",

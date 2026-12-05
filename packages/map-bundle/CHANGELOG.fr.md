@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7aa91ae8a9360e9cc46ba7d6128517bcf39fb10d295162e71b0a9fc9004c1133 -->
+<!-- phil-dev source-sha256=620fd146476d01f4430eb4565c61007791bc69488b9b44b82ee46aaa8776dcae -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,14 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.2-alpha.
+La prochaine version est la 0.2.2-alpha.
+
+### Modifié
+
+- Exige `phil/url` 0.1.6-alpha, publiée en même temps que cette version ; les versions antérieures ne sont plus
+  acceptées.
+
+## 0.2.1-alpha - 2026-12-01
 
 ### Sécurité
 
@@ -18,6 +25,16 @@ La prochaine version est la 0.1.2-alpha.
 - Exige `phil/url` 0.1.2-alpha, qui lit un chemin comme l'ouvre un navigateur, pour que `..` et ses encodages ne passent
   plus un préfixe permis ; les versions antérieures ne sont plus acceptées.
 
+## 0.2.0-alpha - 2026-11-29
+
+### Ajouté
+
+- `tiles.proxy.http_client`, le client HTTP avec lequel le mandataire de tuiles va les chercher, et `tiles.proxy.path`,
+  un modèle relatif à l'adresse de base de ce client, lu par `TilePath` : un client restreint avec
+  `retry_failed.base_uris` interroge alors tour à tour les miroirs du serveur de tuiles. L'adresse qui répond est lue
+  par `phil/url` avant la tuile ; `tiles.url` reste le modèle des tuiles directes.
+- La cible de fuzz `map-bundle-tile-paths`.
+
 ## 0.1.1-alpha - 2026-11-25
 
 ### Modifié
@@ -25,7 +42,7 @@ La prochaine version est la 0.1.2-alpha.
 - Les prérequis de développement acceptent `phil/ux-kit` 0.6, la version mineure de sa branche principale et aucune plus
   ancienne, pour que le paquet s'installe seul à côté de ce paquet.
 - Exige la dernière mineure de chaque dépendance (`twig/twig` 3.31, `symfony/cache-contracts` 3.8,
-  `symfony/http-client-contracts` 3.8, `symfony/translation-contracts` 3.8, …), and of each development requirement
+  `symfony/http-client-contracts` 3.8, `symfony/translation-contracts` 3.8, …), et de chaque prérequis de développement
   (`symfony/ux-twig-component` 3.8, `symfony/stimulus-bundle` 3.8).
 
 ### Sécurité

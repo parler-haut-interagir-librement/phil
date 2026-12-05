@@ -80,7 +80,7 @@ phil_commerce_syndication:
 ## Requirements
 
 PHP 8.5 or later; `phil/commerce-bundle`, `phil/standard-webhooks`, `phil/ddd-bundle`,
-`phil/money` and `phil/url` 0.1, `phil/safe-http` 0.2; Doctrine ORM 3.7 and DBAL 4.5; `psr/clock` 1.0; `symfony/config`, `symfony/dependency-injection`,
+`phil/money` and `phil/url` 0.1, `phil/safe-http` 0.3; Doctrine ORM 3.7 and DBAL 4.5; `psr/clock` 1.0; `symfony/config`, `symfony/dependency-injection`,
 `symfony/http-foundation` and `symfony/uid` 8.2 or later; `symfony/service-contracts` 3.8; `symfony/polyfill-php86`
 1.37. `ext-sodium` comes with `phil/standard-webhooks`, Symfony's HTTP client with `phil/safe-http`;
 `symfony/console` is suggested.

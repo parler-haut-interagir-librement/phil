@@ -13,7 +13,7 @@
 | `symfony/http-kernel`, `symfony/http-foundation`, `symfony/routing`, `twig/twig` | `^8.2`, `^3.21` | The pages and the banner. |
 | `symfony/security-core`, `symfony/security-http`, `symfony/security-csrf` | `^8.2` | The member, the sudo mode and the stateless form tokens. |
 | `ext-sodium`, `symfony/filesystem` | `*`, `^8.2` | The encrypted exports. |
-| `phil/url` | `^0.1@dev` | `CookielessVideo`, the players without cookies of YouTube and Vimeo in third-party frames. |
+| `phil/url` | `^0.1.6@dev` | `CookielessVideo`, the players without cookies of YouTube and Vimeo in third-party frames. |
 
 The bundle does **not** require `symfony/monolog-bundle`, but the processor reaches your loggers only through
 the `monolog.processor` tag, which MonologBundle reads. Without MonologBundle the service is defined and never

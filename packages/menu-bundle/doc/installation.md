@@ -4,7 +4,7 @@
 |---|---|---|
 | PHP | 8.5 or later | The floor the bundle declares |
 | `ext-mbstring` | any | Messages cut in characters |
-| `phil/url` | ^0.1.3 | Addresses of the web read as a browser reads them |
+| `phil/url` | ^0.1.6 | Addresses of the web read as a browser reads them |
 | `symfony/config` | ^8.2 | The configuration key |
 | `symfony/dependency-injection` | ^8.2 | The bundle class and autoconfiguration |
 | `symfony/http-foundation` | ^8.2 | The request the current item is read from |

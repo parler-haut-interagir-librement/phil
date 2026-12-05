@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=11b1d26bbf0fa777b809023d94de80c1913b26da65603db7666bf7b43ac44f1f -->
+<!-- phil-dev source-sha256=4a88181e821bbcc81bf12c2487a23c5389cf0a2424ed0022f8c81c6d9dc9b736 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/sitemap` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Modifié
+
+- Exige `phil/url` 0.1.6-alpha, publiée en même temps que cette version ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.1-alpha - 2026-11-11
 

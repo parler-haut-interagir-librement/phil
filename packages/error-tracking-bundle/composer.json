@@ -27,7 +27,7 @@
         "phil/error-tracking": "^0.1.1@dev",
         "phil/ip-anonymizer": "^0.1@dev",
         "phil/rate-limit": "^0.1.1@dev",
-        "phil/url": "^0.1.4@dev",
+        "phil/url": "^0.1.6@dev",
         "psr/clock": "^1.0",
         "psr/log": "^3.0",
         "symfony/config": "^8.2",

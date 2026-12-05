@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ff466ce6c16de0a7b89012cbe4ded20ba35482ce8d2dfcc0fb652b99277e11a7 -->
+<!-- phil-dev source-sha256=209af3542a0088c425a498847ffcc35def95b19b3ea08493755ac0a1e76e607b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/profiles-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Modifié
+
+- Exige `phil/url` 0.1.6-alpha, publiée en même temps que cette version ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.0-alpha - 2026-12-02
 

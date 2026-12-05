@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=7b24c6da882dd33eec027d7e4ade068d104fabe8dcf34360a38849dc08b7e224 -->
+<!-- phil-dev source-sha256=f5130224b9096373867f8f1eb09834c3b1790bc21050a5252bcb8c853a745985 -->
 # Installation
 
 | Prérequis | Version | Pourquoi |
 |---|---|---|
 | PHP | 8.5 ou plus récent | Le plancher que la bibliothèque déclare et sur lequel elle est testée ; le contrat déclare ses champs comme propriétés d'interface |
-| `phil/url` | ^0.1@dev | `Url`, l'adresse canonique d'une page, absolue et normalisée |
+| `phil/url` | ^0.1.6@dev | `Url`, l'adresse canonique d'une page, absolue et normalisée |
 
 ```sh
 composer require phil/publishing

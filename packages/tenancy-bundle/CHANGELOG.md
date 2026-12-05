@@ -26,6 +26,7 @@ The next version is 0.2.5-alpha.
 
 - The Messenger documentation says that `--memory-limit` also stops the parent of `messenger:consume --concurrency`
   once its own memory passes the limit, and that the whole worker then learns every group again.
+- Requires `phil/url` 0.1.6-alpha, released beside this version; earlier versions are no longer accepted.
 
 ### Security
 

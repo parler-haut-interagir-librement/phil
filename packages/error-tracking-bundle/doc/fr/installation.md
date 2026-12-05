@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dd255371ae70c8b3563c83c8b570795dcfe7a9ce85a0c16c081f9ef9893a0dc9 -->
+<!-- phil-dev source-sha256=170377329dc33055905647afb6f102a55861c45142a6db2925493c7494801cd4 -->
 # Installation
 
 ## Prérequis
@@ -8,7 +8,7 @@
 | PHP | 8.5 ou plus récent | |
 | `phil/error-tracking` | `^0.1` | Les événements, les empreintes, l'assainisseur, les groupes et le traqueur. |
 | `phil/ip-anonymizer` | `^0.1` | L'adresse du client est tronquée avant que quoi que ce soit ne la garde. |
-| `phil/url` | `^0.1` | Les adresses des pages des navigateurs et les origines configurées. |
+| `phil/url` | `^0.1.6` | Les adresses des pages des navigateurs et les origines configurées. |
 | `phil/rate-limit` | `^0.1` | La garde qui refuse une limite de débit sans son composant, ou sur un pool propre à chaque serveur en `prod`. |
 | `doctrine/dbal` | `^4.5` | Les groupes et les événements sont gardés par DBAL. |
 | `symfony/config`, `symfony/dependency-injection`, `symfony/http-kernel`, `symfony/http-foundation` | `^8.2` | La configuration, les services et la capture des requêtes. |

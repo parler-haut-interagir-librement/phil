@@ -6,7 +6,7 @@
 |---|---|---|
 | PHP | 8.5 or later | Readonly classes |
 | `phil/timed-text` | `^0.1` | Transcripts and chapters, and WebVTT served |
-| `phil/url` | `^0.1` | The addresses of files, posters and tracks; the players of YouTube and Vimeo without cookies |
+| `phil/url` | `^0.1.6` | The addresses of files, posters and tracks; the players of YouTube and Vimeo without cookies |
 | `symfony/config`, `symfony/dependency-injection`, `symfony/http-foundation` | `^8.2` | The bundle, its configuration, the route of the viewings |
 | `symfony/service-contracts`, `psr/event-dispatcher`, `psr/cache` | | The reset of the memory store, `VideoProgressed`, the cache store |
 | `symfony/ux-twig-component` | `^3.7`, optional | The player component |

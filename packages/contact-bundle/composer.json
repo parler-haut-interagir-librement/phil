@@ -39,7 +39,7 @@
         "doctrine/orm": "^3.8",
         "phil/instant-messenger": "^0.1@dev",
         "phil/structured-data": "^0.1@dev",
-        "phil/url": "^0.1@dev",
+        "phil/url": "^0.1.6@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "symfony/event-dispatcher": "^8.2",
