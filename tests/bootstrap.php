@@ -28,7 +28,7 @@ if (!is_dir($temporary) && !mkdir($temporary, recursive: true) && !is_dir($tempo
 }
 
 putenv('TMPDIR='.$temporary); // @phpstan-ignore phil.processState (overwriting TMPDIR is the purpose of this file)
-$_ENV['TMPDIR'] = $_SERVER['TMPDIR'] = $temporary;
+$_ENV['TMPDIR'] = $_SERVER['TMPDIR'] = $temporary; // @phpstan-ignore phil.processState, phil.processState (the bootstrap of the test runs, not a worker: the suites read the directory from the environment)
 
 require $root.'/vendor/autoload.php';
 
@@ -71,5 +71,5 @@ foreach (['PHIL_TEST_MYSQL_URL', 'PHIL_TEST_POSTGRESQL_URL'] as $variable) {
 
     $url = $parts[1].$database.$parts[3];
     putenv($variable.'='.$url); // @phpstan-ignore phil.processState (the tests read the URL from the environment)
-    $_ENV[$variable] = $_SERVER[$variable] = $url;
+    $_ENV[$variable] = $_SERVER[$variable] = $url; // @phpstan-ignore phil.processState, phil.processState (the bootstrap of the test runs, not a worker)
 }

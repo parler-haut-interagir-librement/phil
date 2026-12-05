@@ -21,6 +21,22 @@ return [
         'ignore' => ['php'],
     ],
 
+    'quiet' => [
+        // The locked packages without a release for more than 24 months that phil keeps, each with its reason. None
+        // is a runtime requirement of a package of the monorepo: each comes with a tool or an optional integration,
+        // and leaves the lock with it. nyholm/psr7 and php-http/discovery, quiet in December 2026, have released since
+        // (1.8.3 and 1.21.0) and are locked at those versions.
+        'ignore' => [
+            'phar-io/manifest' => 'Development only: PHPUnit requires it to read the manifest of a PHAR; maintained with PHPUnit, which releases it when its format changes.',
+            'phar-io/version' => 'Development only: PHPUnit and phar-io/manifest require it to compare versions; finished, maintained with PHPUnit.',
+            'staabm/side-effects-detector' => 'Development only: PHPUnit requires it to tell a test file without side effects; small and finished, released when PHPUnit needs it.',
+            'php-http/httplug' => 'Interfaces of HTTPlug, finished as the PSR interfaces are; minishlink/web-push, the optional Web Push sender of phil/notifications-bundle, requires them.',
+            'php-http/promise' => 'The promise interface of HTTPlug, finished; php-http/httplug requires it for minishlink/web-push.',
+            'spomky-labs/base64url' => 'A finished encoder of RFC 4648, section 5, which no longer changes; minishlink/web-push, the optional Web Push sender of phil/notifications-bundle, requires it.',
+            'willdurand/negotiation' => 'Content negotiation of RFC 9110, finished; api-platform/symfony, the optional JSON Schema integration of phil/enums-bundle, requires it.',
+        ],
+    ],
+
     'deptrac' => [
         // What every library and every domain may use: the default of phil/dev-tools — the Symfony components and
         // contracts, the polyfills and the PSR interfaces —, the Doctrine mapping attributes, which the domain models
