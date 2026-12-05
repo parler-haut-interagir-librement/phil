@@ -61,7 +61,7 @@ $strings = static function (mixed $values): array {
 $root = dirname(__DIR__);
 $version = \PHP_MAJOR_VERSION.'.'.\PHP_MINOR_VERSION;
 $base = $root.'/var/profile-install/'.$version;
-$arguments = $_SERVER['argv'] ?? [];
+$arguments = $_SERVER['argv'] ?? []; // @phpstan-ignore phil.processState (a console script reads its own arguments)
 $wanted = array_values(array_filter(array_slice(is_array($arguments) ? $arguments : [], 1), is_string(...)));
 $filesystem = new Filesystem();
 $failures = [];
@@ -170,7 +170,7 @@ foreach (false === $manifests ? [] : $manifests as $manifest) {
 if ([] !== $failures) {
     fwrite(\STDERR, implode("\n", $failures)."\n");
 
-    exit(1);
+    exit(1); // @phpstan-ignore phil.processState (a console script exits with its status)
 }
 
 echo "Every profile installs alone from Packagist and boots on PHP {$version}.\n";
