@@ -1,0 +1,17 @@
+{
+  "id": "pi_3QTestTerminal01",
+  "object": "payment_intent",
+  "amount": 2500,
+  "capture_method": "automatic",
+  "client_secret": "pi_3QTestTerminal01_secret_TestSecret0002",
+  "created": 1795176000,
+  "currency": "cad",
+  "livemode": false,
+  "metadata": {
+    "phil_channel": "terminal",
+    "phil_order": "2002",
+    "phil_payment": "0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a6c"
+  },
+  "payment_method_types": ["card_present"],
+  "status": "requires_payment_method"
+}

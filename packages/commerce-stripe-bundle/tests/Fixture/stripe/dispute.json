@@ -1,0 +1,13 @@
+{
+  "id": "dp_1QTestDispute001",
+  "object": "dispute",
+  "amount": 1500,
+  "charge": "ch_3QTestCharge0001",
+  "created": 1795176200,
+  "currency": "cad",
+  "livemode": false,
+  "metadata": {},
+  "payment_intent": "pi_3QTestOnline0001",
+  "reason": "fraudulent",
+  "status": "needs_response"
+}

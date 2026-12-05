@@ -1,0 +1,28 @@
+{
+    "format": 1,
+    "secret": "mailer.dsn",
+    "revision": 2,
+    "nextVersion": 3,
+    "keys": [
+        {
+            "version": 1,
+            "state": "current",
+            "material": "bWF0ZXJpYWwtMS4uLi4uLg==",
+            "createdAt": "2026-12-04T10:00:00.000000+00:00",
+            "stagedAt": "2026-12-04T10:00:00.000000+00:00",
+            "promotedAt": "2026-12-04T10:00:00.000000+00:00",
+            "demotedAt": null,
+            "compromisedAt": null
+        },
+        {
+            "version": 2,
+            "state": "pending",
+            "material": "bWF0ZXJpYWwtMi4uLi4uLg==",
+            "createdAt": "2026-12-04T10:00:00.000000+00:00",
+            "stagedAt": null,
+            "promotedAt": null,
+            "demotedAt": null,
+            "compromisedAt": null
+        }
+    ]
+}

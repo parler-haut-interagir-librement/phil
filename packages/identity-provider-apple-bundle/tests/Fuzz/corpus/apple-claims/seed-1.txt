@@ -1,0 +1,1 @@
+{"iss":"https://appleid.apple.com","aud":"com.example.web","exp":1795176600,"iat":1795176000,"sub":"001234.0123456789abcdef0123456789abcdef.0123","nonce":"n","email":"x7k2q9@privaterelay.appleid.com","email_verified":"true","is_private_email":"true","name":{"firstName":"Ada","lastName":"Lovelace"}}

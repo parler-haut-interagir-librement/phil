@@ -1,0 +1,17 @@
+{
+  "id": "tmr_TestReader0001",
+  "object": "terminal.reader",
+  "action": {
+    "failure_code": null,
+    "failure_message": null,
+    "process_payment_intent": {
+      "payment_intent": "pi_3QTestTerminal01"
+    },
+    "status": "in_progress",
+    "type": "process_payment_intent"
+  },
+  "device_type": "bbpos_wisepos_e",
+  "label": "Front counter",
+  "livemode": false,
+  "status": "online"
+}

@@ -1,0 +1,70 @@
+{
+    "name": "phil/commerce-stripe-bundle",
+    "description": "Take card payments online and on Stripe Terminal readers, with verified webhooks: the Stripe adapter of phil/commerce-bundle and phil/commerce-pos-bundle.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "stripe",
+        "stripe-terminal",
+        "payments",
+        "payment-gateway",
+        "webhooks",
+        "commerce",
+        "point-of-sale",
+        "symfony-bundle"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "phil/commerce-bundle": "^0.5@dev",
+        "phil/ddd-bundle": "^0.3@dev",
+        "phil/money": "^0.1.1@dev",
+        "phil/safe-http": "^0.2.1@dev",
+        "phil/url": "^0.1.4@dev",
+        "psr/clock": "^1.0",
+        "psr/log": "^3.0",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2"
+    },
+    "require-dev": {
+        "phil/commerce-pos-bundle": "^0.1@dev",
+        "phpunit/phpunit": "^13.4",
+        "symfony/clock": "^8.2",
+        "symfony/http-client": "^8.2"
+    },
+    "suggest": {
+        "phil/commerce-pos-bundle": "To take payments on Stripe Terminal readers driven from the server."
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\CommerceStripeBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\CommerceStripeBundle\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "policy": {
+            "advisories": {
+                "block": true
+            }
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

@@ -1,0 +1,32 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `phil/duplicate-detector` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.0-alpha - 2026-12-08
+
+### Added
+
+- `DuplicateDetector`: `compare()` of two records by rules weighed in bits, the Fellegi-Sunter way, into a score and a
+  verdict; `candidatesFor()` one record among others; `scan()` of a set by blocking keys, each pair once, within the
+  bounds on records, block size and pairs, the oversized blocks named and a truncated scan said; dismissed pairs left
+  out; sensitive fields read only when the caller allows it; values longer than the bound refused before any
+  comparison. It never merges.
+- `Rule` (2 to 8 levels, the last weighing a disagreement; `Rule::agreement()` for a yes or no), `Level` (m, u and
+  log2(m / u)), `Thresholds` (10 and 4 bits by default), `Verdict` (`Duplicate`, `Review`, `Distinct`), `Record`,
+  `Limits`.
+- `Comparison` with each field's `FieldScore` and `FieldOutcome` (`Compared`, `Missing`, `Sensitive`), the agreements
+  and the contradictions the strongest first, and the probability from a prior; `ScanResult`.
+- Five similarities: `Exact`, `Levenshtein`, `JaroWinkler`, `Trigram`, `TokenSet`, in characters, symmetric.
+- Three normalizers: `Casefold`, `StripAccents`, `DigitsOnly`.
+- Blocking keys `FieldValue` and `FieldPrefix`; `Contract\DismissedPairsInterface` and `InMemoryDismissedPairs`.
+- `Merge\MergePlanner`, `MergePlan` and `FieldDecision`: values shared or held by one record kept, conflicts proposed
+  with the survivor's value until a person chooses, choices checked, the original records kept whole.
+- `Exception\DuplicateDetectorExceptionInterface`, `InvalidConfiguration`, `InvalidRecord`, `InvalidMerge` and
+  `LimitReached`.
+- The fuzz target `compare` and the benchmark `DuplicateDetectorBench`.
+- The documentation in `doc/`, one file per topic, indexed by the README.
+- `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.

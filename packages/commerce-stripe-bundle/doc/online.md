@@ -1,0 +1,73 @@
+# Online payments
+
+`StripePaymentGateway` is the `PaymentGateway` of phil/commerce-bundle for Stripe. `Payments::start()` creates the
+payment and hands it to the gateway; the gateway asks Stripe for the payment's amount and answers how the buyer goes
+on.
+
+## The methods
+
+The method names of phil/commerce-bundle are Stripe's payment method types. The gateway answers for those of
+`online.methods`, and asks Stripe for the payment's method only:
+
+```yaml
+phil_commerce_stripe:
+    online:
+        methods: ['card', 'link']
+```
+
+A payment of the method `link` then asks Stripe for a Link payment, and phil/commerce-bundle reads its notifications
+at `/commerce/webhooks/link`. One method is usually enough: `card` takes the card wallets, Apple Pay and Google Pay,
+too. With several, see [webhooks.md](webhooks.md#several-methods).
+
+## A PaymentIntent
+
+By default `start()` creates a PaymentIntent:
+
+| Field sent | Value |
+|---|---|
+| `amount`, `currency` | The payment's amount, in the currency's smallest unit, and its currency in lowercase |
+| `payment_method_types[]` | The payment's method |
+| `metadata` | `phil_payment` (the payment's id), `phil_order` (the order number) and `phil_channel` (`online`) |
+| `Idempotency-Key` header | `phil-payment-<payment id>`: a second start of the same payment gives the same PaymentIntent |
+
+It answers a `PaymentStart` named by the PaymentIntent's id, with its client secret, which the page hands to Stripe's
+Payment Element to confirm the payment. The page never sends an amount: what is charged is the payment's.
+
+## A Checkout Session
+
+With `online.checkout.enabled`, `start()` creates a hosted Checkout Session in `payment` mode instead: one line of the
+payment's amount, named by `product_name`, the same metadata on the session and on its PaymentIntent, the payment's id
+as `client_reference_id`, and the pages to come back to. It answers a `PaymentStart` named by the session's id, with
+the page to send the buyer to.
+
+```yaml
+phil_commerce_stripe:
+    online:
+        checkout:
+            enabled: true
+            success_url: 'https://shop.example/orders/{order}/paid?session={CHECKOUT_SESSION_ID}'
+            cancel_url: 'https://shop.example/orders/{order}'
+```
+
+## Amounts
+
+Stripe counts most currencies in the minor units of ISO 4217, which is how phil/money counts them. The Icelandic króna
+(`ISK`) and the Ugandan shilling (`UGX`) are counted otherwise by Stripe: a payment in either is refused before any
+request, rather than charged a hundred times too little or too much.
+
+## Refunds
+
+`Payments::refund()` hands the gateway the payment, the amount and a key that stays the same for every try of one
+refund. The gateway creates a Stripe refund of the payment's PaymentIntent — found from the session for a Checkout
+payment — with that key in the `Idempotency-Key` header: a refund asked again after a timeout, a crash or by a second
+worker is made once. The refund carries `phil_payment`, `phil_reference` and `phil_channel` in its metadata. It is
+recorded when Stripe's `refund.created` or `refund.updated` notification says it succeeded, not when it is asked.
+
+## Errors
+
+| Exception | When |
+|---|---|
+| `InvalidArgumentException` | A payment in `ISK` or `UGX`, a refund in another currency, a reference of the other mode |
+| `LogicException` | A refund of a payment Stripe never took |
+| `Stripe\Exception\StripeRequestFailed` | Stripe refused the request — a card declined, an idempotency key reused with other parameters — or answered with something else; its status, type, code and request id |
+| `Stripe\Exception\StripeUnreachable` | Stripe did not answer within 30 seconds of silence or a minute in all; whether the request was applied is unknown, and asking again with the same key is safe |
