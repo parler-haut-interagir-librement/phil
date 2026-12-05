@@ -146,7 +146,7 @@
         "twig/intl-extra": "^3.31",
         "twig/string-extra": "^3.24",
         "twig/twig": "^3.31.1",
-        "web-token/jwt-library": "^4.2",
+        "web-token/jwt-library": "~4.2.10",
         "zircote/swagger-php": "^7.9"
     },
     "replace": {

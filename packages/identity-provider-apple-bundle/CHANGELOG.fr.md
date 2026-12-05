@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=470e4c625c69560b7966c8d2ab7ca9d2b9849328c3855f8d905dd5d88463851f -->
+<!-- phil-dev source-sha256=fbfd1345e324ca3e1bedfac4526cd5b07a61b6cca96b84ec757bcf0edee7e184 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -41,3 +41,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - La configuration `phil_identity_provider_apple`, la route des notifications, la recette Flex, la cible de fuzz
   `apple-claims` et la documentation dans `doc/`.
 - `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.
+
+### Sécurité
+
+- Requiert `web-token/jwt-library` 4.2.10 ou plus récente en 4.2, ou 4.3.1 ou plus récente, qui corrigent trois avis :
+  ECDH-SS ne lit plus une clé privée RSA d'un jeu de clés comme un scalaire de courbe elliptique, PS256, PS384, PS512,
+  RSA-OAEP et RSA1_5 ne coûtent plus des secondes sans GMP, et les en-têtes partagés d'un JWE JSON ne sont plus traités
+  à nouveau pour chaque destinataire ; les versions antérieures, et la 4.3.0, ne sont plus acceptées.

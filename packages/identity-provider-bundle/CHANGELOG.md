@@ -43,6 +43,10 @@ phil/privacy-bundle. See [Upgrading from 0.4](doc/installation.md#upgrading-from
 
 ### Security
 
+- Requires `web-token/jwt-library` 4.2.10 or later in 4.2, or 4.3.1 or later, which fix three advisories: ECDH-SS no
+  longer reads an RSA private key of a key set as an elliptic curve scalar, PS256, PS384, PS512, RSA-OAEP and RSA1_5 no
+  longer cost seconds without GMP, and the shared headers of a JSON JWE are no longer processed again for each
+  recipient; earlier versions, and 4.3.0, are no longer accepted.
 - The sign-in with a passkey, which anyone signed out may post, and its registration read the answer with
   `RequestBody::read()` of phil/safe-http: a `Content-Length` that declares more than `Passkeys::MAX_RESPONSE` is
   refused with `passkey.refused` before a byte is read, where the body was read to one byte past the limit first; an

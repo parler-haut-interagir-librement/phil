@@ -137,7 +137,6 @@ final class FakeOidcProvider
         $key = self::key();
         $signature = 'RS256' === $algorithm ? new RS256() : new RS512();
         $jws = new JWSBuilder(new AlgorithmManager([$signature]))
-            ->create()
             ->withPayload(json_encode($claims, \JSON_THROW_ON_ERROR))
             ->addSignature($key, ['alg' => $algorithm, 'kid' => $key->get('kid')])
             ->build();
