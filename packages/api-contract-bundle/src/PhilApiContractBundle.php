@@ -27,6 +27,7 @@ use Phil\ApiContractBundle\Infrastructure\Messenger\TenantIdempotencyScopeMiddle
 use Phil\ApiContractBundle\Infrastructure\OpenApi\ContractVerifierFactory;
 use Phil\Idempotency\Store\CacheIdempotencyStore;
 use Phil\Idempotency\Store\DbalIdempotencyStore;
+use Phil\SafeHttp\Limits;
 use Phil\TenancyBundle\Application\TenantContext;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
@@ -93,6 +94,12 @@ final class PhilApiContractBundle extends AbstractBundle
                             ->info('How many seconds a key stays reserved before its answer: the wait after a crash. Longer than the slowest request.')
                             ->min(1)
                             ->defaultValue(300)
+                        ->end()
+                        ->integerNode('max_body_bytes')
+                            ->info('The largest body of an #[Idempotent] request, in bytes, read and fingerprinted before the controller: a longer one is a 413 problem.')
+                            ->min(1)
+                            ->max(Limits::MAX_BYTES)
+                            ->defaultValue(IdempotencyListener::MAX_BODY_BYTES)
                         ->end()
                         ->enumNode('anonymous')
                             ->info('What an #[Idempotent] endpoint does with a caller that is neither a user nor a client: "refuse" answers a 403; "ip" scopes it by its address, shared by everyone behind that address.')
@@ -180,7 +187,7 @@ final class PhilApiContractBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{problem_details: array{paths: list<string>}, idempotency: array{ttl: int, reservation_ttl: int, anonymous: string, client_attribute: ?string, replayed_headers: list<string>, connection: ?string, cache_pool: ?string, lock_factory: string, messenger: array{tenant_scope: bool, buses: list<string>}}, verification: array{document: ?string, level: string, fail_on: string, skip: list<string>}} $config */
+        /** @var array{problem_details: array{paths: list<string>}, idempotency: array{ttl: int, reservation_ttl: int, max_body_bytes: int, anonymous: string, client_attribute: ?string, replayed_headers: list<string>, connection: ?string, cache_pool: ?string, lock_factory: string, messenger: array{tenant_scope: bool, buses: list<string>}}, verification: array{document: ?string, level: string, fail_on: string, skip: list<string>}} $config */
         $services = $container->services();
         $clock = new Reference('clock');
 
@@ -199,7 +206,7 @@ final class PhilApiContractBundle extends AbstractBundle
             ->args([$tokens, new Reference(IdempotencyTenantResolver::class), new Reference(IdempotencyClientResolver::class), AnonymousCallers::from($config['idempotency']['anonymous'])]);
         $services->alias(IdempotencyScopeResolver::class, CallerScopeResolver::class);
         $services->set(IdempotencyListener::class)
-            ->args([new Reference(Library::IDEMPOTENCY_STORE, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(IdempotencyScopeResolver::class), $config['idempotency']['ttl'], $clock, $config['idempotency']['replayed_headers'], $config['idempotency']['reservation_ttl']])
+            ->args([new Reference(Library::IDEMPOTENCY_STORE, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(IdempotencyScopeResolver::class), $config['idempotency']['ttl'], $clock, $config['idempotency']['replayed_headers'], $config['idempotency']['reservation_ttl'], $config['idempotency']['max_body_bytes']])
             ->tag('kernel.event_listener', ['event' => 'kernel.controller_arguments', 'method' => 'onControllerArguments', 'priority' => IdempotencyListener::PRIORITY])
             ->tag('kernel.event_listener', ['event' => 'kernel.response', 'method' => 'onResponse']);
 

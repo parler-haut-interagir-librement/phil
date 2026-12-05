@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f54fc16eeb4475c7b93ea9b8afaa94254aaa2f8b9ddfe5f74d93f59df7e16c26 -->
+<!-- phil-dev source-sha256=dd871d4e000b63e0cf78f7f9bc9f4b9ecf0c2d8a6eabd56ee98a7deacb170d26 -->
 # Points d'extension
 
 Ce qu'une application implémente, remplace, configure ou utilise. Le port `IdempotencyStore` est celui de
@@ -63,6 +63,7 @@ traite API Platform garde ses propres erreurs sous les chemins, et ses contrôle
 | `problem_details.paths` | Où chaque exception reçoit une réponse sous forme de problème |
 | `idempotency.ttl`, `reservation_ttl` | Combien de temps une clé est retenue, et réservée |
 | `idempotency.replayed_headers` | Les en-têtes rejoués avec un corps |
+| `idempotency.max_body_bytes` | Le plus gros corps lu et soumis à l'empreinte avant le contrôleur |
 | `idempotency.anonymous` | Les appelants anonymes refusés, ou rattachés à leur adresse ; `#[Idempotent(anonymous: …)]` en décide pour un point de terminaison |
 | `idempotency.messenger.tenant_scope`, `idempotency.messenger.buses` | Les clés des messages rattachées à leur locataire, par `TenantIdempotencyScopeMiddleware`, qui va sur chaque bus par son `#[AsMessageMiddleware]` ou sur ceux qui sont nommés |
 | `idempotency.client_attribute` | L'attribut du jeton qui nomme le client d'API |

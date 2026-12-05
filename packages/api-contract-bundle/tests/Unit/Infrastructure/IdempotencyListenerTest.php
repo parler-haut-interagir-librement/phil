@@ -25,6 +25,7 @@ use Phil\Idempotency\IdempotencyScope;
 use Phil\Idempotency\IdempotencyState;
 use Phil\Idempotency\PayloadFingerprint;
 use Phil\Idempotency\StoredResponse;
+use Phil\SafeHttp\Exception\RequestBodyTooLarge;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Clock\ClockInterface;
@@ -231,6 +232,40 @@ final class IdempotencyListenerTest extends TestCase
             self::assertSame('An idempotency key is 1 to 255 printable ASCII characters, without quotes, backslashes or surrounding spaces.', IdempotencyListener::KEY_FORMAT);
             self::assertInstanceOf(InvalidIdempotencyValue::class, $problemException->getPrevious(), 'The exception stays the previous one, for the log, never the detail.');
         }
+    }
+
+    public function testABodyPastTheCeilingIsTooLargeAndReservesNothing(): void
+    {
+        $store = new InMemoryIdempotencyStore();
+        $listener = new IdempotencyListener($store, new FixedScopeResolver(), 100, new NativeClock(), maxBodyBytes: 11);
+
+        try {
+            $listener->onControllerArguments(self::controller(self::request('k1'), new Idempotent()));
+            self::fail('A body past the ceiling was fingerprinted.');
+        } catch (ProblemException $problemException) {
+            self::assertSame([413, IdempotencyListener::BODY_TOO_LARGE, 'The body is 11 bytes at most.'], [$problemException->problem->status, $problemException->problem->title, $problemException->problem->detail]);
+            self::assertSame('The request body is too large to be checked against its Idempotency-Key.', IdempotencyListener::BODY_TOO_LARGE);
+            self::assertInstanceOf(RequestBodyTooLarge::class, $problemException->getPrevious());
+        }
+
+        $atTheCeiling = new IdempotencyListener($store, new FixedScopeResolver(), 100, new NativeClock(), maxBodyBytes: 12);
+        $request = self::request('k1');
+        $atTheCeiling->onControllerArguments(self::controller($request, new Idempotent()));
+        self::assertInstanceOf(IdempotencyReservation::class, $request->attributes->get(IdempotencyListener::RESERVED));
+    }
+
+    public function testABodyWithoutLengthIsReadToOneBytePastTheCeilingAndNoFurther(): void
+    {
+        $stream = fopen('php://temp', 'r+');
+        self::assertIsResource($stream);
+        fwrite($stream, str_repeat('x', 4096));
+        rewind($stream);
+        $request = Request::create('/orders', 'POST', content: $stream);
+        $request->headers->remove('Content-Length');
+        $request->headers->set('Idempotency-Key', 'k1');
+
+        $this->assertProblem(413, IdempotencyListener::BODY_TOO_LARGE, static fn () => new IdempotencyListener(new InMemoryIdempotencyStore(), new FixedScopeResolver(), 100, new NativeClock(), maxBodyBytes: 100)->onControllerArguments(self::controller($request, new Idempotent())));
+        self::assertSame(101, ftell($stream));
     }
 
     public function testAFailureOrAStreamIsForgotten(): void
