@@ -85,7 +85,7 @@ final class PhilIdentityProviderAppleBundleTest extends TestCase
 
     public function testTheUpperBoundsAreAccepted(): void
     {
-        $container = $this->container(['clock_skew' => 300, 'attempt_lifetime' => 3600, 'notifications' => ['enabled' => true, 'max_age' => 2_592_000]]);
+        $container = $this->container(['clock_skew' => 300, 'attempt_lifetime' => 3600, 'notifications' => ['enabled' => true, 'audiences' => [FakeApple::SERVICES_ID], 'max_age' => 2_592_000]]);
         $container->compile(true);
 
         $settings = $container->get(AppleSettings::class);
@@ -99,7 +99,7 @@ final class PhilIdentityProviderAppleBundleTest extends TestCase
 
     public function testTheShortestAgeIsAccepted(): void
     {
-        $container = $this->container(['notifications' => ['enabled' => true, 'max_age' => 60]]);
+        $container = $this->container(['notifications' => ['enabled' => true, 'audiences' => [FakeApple::SERVICES_ID], 'max_age' => 60]]);
         $container->compile(true);
 
         $notifications = $container->get(NotificationSettings::class);
@@ -155,7 +155,7 @@ final class PhilIdentityProviderAppleBundleTest extends TestCase
 
     public function testTheReceiverOfNotifications(): void
     {
-        $container = $this->container(['notifications' => ['enabled' => true, 'max_age' => 3600, 'unlink_on_consent_revoked' => true, 'unlink_on_account_delete' => false, 'lock_factory' => 'app.locks']]);
+        $container = $this->container(['notifications' => ['enabled' => true, 'audiences' => ['com.example.app', FakeApple::SERVICES_ID], 'max_age' => 3600, 'unlink_on_consent_revoked' => true, 'unlink_on_account_deleted' => false, 'lock_factory' => 'app.locks']]);
 
         self::assertEquals(new Reference(NotificationReceiver::class), $container->getDefinition(NotificationController::class)->getArgument(0));
         $receiver = $container->getDefinition(NotificationReceiver::class)->getArguments();
@@ -170,10 +170,10 @@ final class PhilIdentityProviderAppleBundleTest extends TestCase
         $container->compile(true);
         $settings = $container->get(NotificationSettings::class);
         self::assertInstanceOf(NotificationSettings::class, $settings);
-        self::assertSame([FakeApple::SERVICES_ID], $settings->audiences);
+        self::assertSame(['com.example.app', FakeApple::SERVICES_ID], $settings->audiences);
         self::assertSame(3600, $settings->maxAge);
         self::assertTrue($settings->unlinkOnConsentRevoked);
-        self::assertFalse($settings->unlinkOnAccountDelete);
+        self::assertFalse($settings->unlinkOnAccountDeleted);
         self::assertSame(60, $settings->clockSkew);
         self::assertInstanceOf(NotificationController::class, $container->get(NotificationController::class));
     }
@@ -190,7 +190,7 @@ final class PhilIdentityProviderAppleBundleTest extends TestCase
         self::assertInstanceOf(NotificationSettings::class, $settings);
         self::assertSame(['a', 'b'], $settings->audiences);
         self::assertFalse($settings->unlinkOnConsentRevoked);
-        self::assertTrue($settings->unlinkOnAccountDelete);
+        self::assertTrue($settings->unlinkOnAccountDeleted);
         self::assertSame(10, $settings->clockSkew);
     }
 
@@ -246,6 +246,7 @@ final class PhilIdentityProviderAppleBundleTest extends TestCase
         yield 'an age too short' => [['notifications' => ['max_age' => 59]], 'max_age'];
         yield 'an age too long' => [['notifications' => ['max_age' => 2_592_001]], 'max_age'];
         yield 'an empty audience' => [['notifications' => ['audiences' => ['']]], 'audiences'];
+        yield 'a receiver without audiences' => [['notifications' => ['enabled' => true]], 'List in "notifications.audiences" the identifiers Apple\'s notifications are meant for: the primary App ID the Services ID is grouped under.'];
     }
 
     public function testATeamKeyThatIsNotAStringIsLeftToTheTree(): void

@@ -54,17 +54,25 @@ final class NotificationReceiverTest extends TestCase
         $harness = new NotificationHarness();
         $events = $this->listen($harness);
 
-        self::assertEquals(new NotificationReceipt(false, 2, true), $harness->receiver->receive(NotificationHarness::body('account-delete', claims: ['jti' => 'n-2'])));
+        self::assertEquals(new NotificationReceipt(false, 2, true), $harness->receiver->receive(NotificationHarness::body('account-deleted', claims: ['jti' => 'n-2'])));
         self::assertNull($harness->identities->find('apple', FakeApple::SUBJECT));
         self::assertNotNull($harness->accounts->get($harness->account->id()));
-        self::assertEquals([new AppleNotificationReceived(NotificationType::AccountDelete, $harness->account->id(), 2, true, ReplayGuard::notificationId('n-2'))], $events->getArrayCopy());
+        self::assertEquals([new AppleNotificationReceived(NotificationType::AccountDeleted, $harness->account->id(), 2, true, ReplayGuard::notificationId('n-2'))], $events->getArrayCopy());
+    }
+
+    public function testADeletedAccountSpelledAsTheOldDocumentationClosesTheSessionsToo(): void
+    {
+        $harness = new NotificationHarness();
+
+        self::assertEquals(new NotificationReceipt(false, 2, true), $harness->receiver->receive(NotificationHarness::body('account-delete')));
+        self::assertNull($harness->identities->find('apple', FakeApple::SUBJECT));
     }
 
     public function testADeletedAccountMayKeepTheLink(): void
     {
-        $harness = new NotificationHarness(new NotificationSettings([FakeApple::SERVICES_ID], unlinkOnAccountDelete: false));
+        $harness = new NotificationHarness(new NotificationSettings([FakeApple::SERVICES_ID], unlinkOnAccountDeleted: false));
 
-        self::assertEquals(new NotificationReceipt(false, 2, false), $harness->receiver->receive(NotificationHarness::body('account-delete')));
+        self::assertEquals(new NotificationReceipt(false, 2, false), $harness->receiver->receive(NotificationHarness::body('account-deleted')));
         self::assertNotNull($harness->identities->find('apple', FakeApple::SUBJECT));
     }
 
@@ -88,10 +96,10 @@ final class NotificationReceiverTest extends TestCase
         $harness = new NotificationHarness();
         $events = $this->listen($harness);
 
-        self::assertEquals(new NotificationReceipt(false), $harness->receiver->receive(NotificationHarness::body('account-delete', claims: ['jti' => 'c'], subject: 'another')));
+        self::assertEquals(new NotificationReceipt(false), $harness->receiver->receive(NotificationHarness::body('account-deleted', claims: ['jti' => 'c'], subject: 'another')));
         self::assertCount(2, $harness->openSessions());
         self::assertNotNull($harness->identities->find('apple', FakeApple::SUBJECT));
-        self::assertEquals([new AppleNotificationReceived(NotificationType::AccountDelete, null, 0, false, ReplayGuard::notificationId('c'))], $events->getArrayCopy());
+        self::assertEquals([new AppleNotificationReceived(NotificationType::AccountDeleted, null, 0, false, ReplayGuard::notificationId('c'))], $events->getArrayCopy());
     }
 
     public function testAnUnknownTypeIsAcknowledgedAndLeftAlone(): void
@@ -172,7 +180,7 @@ final class NotificationReceiverTest extends TestCase
         $harness = new NotificationHarness();
         $receiver = new NotificationReceiver($harness->reader, new ReplayGuard($harness->cache, $harness->locks), new LinkedSessions($harness->identities, $harness->accounts), new NotificationSettings([FakeApple::SERVICES_ID]));
 
-        self::assertEquals(new NotificationReceipt(false, 0, true), $receiver->receive(NotificationHarness::body('account-delete')));
+        self::assertEquals(new NotificationReceipt(false, 0, true), $receiver->receive(NotificationHarness::body('account-deleted')));
     }
 
     /**

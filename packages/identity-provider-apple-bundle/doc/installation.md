@@ -22,8 +22,9 @@ In the Apple Developer account, under **Certificates, Identifiers & Profiles**:
 3. a **key** with **Sign in with Apple** enabled for the App ID: Apple gives its key ID, ten characters, and lets the
    `.p8` file be downloaded once.
 
-The team ID, ten characters too, is shown at the top of the account. On the same Services ID, the **Server-to-Server
-Notification Endpoint** is the address of the [notifications](notifications.md) receiver, when it is on.
+The team ID, ten characters too, is shown at the top of the account. On the primary App ID — Apple registers it there
+only, one per group of apps and key —, the **Server-to-Server Notification Endpoint** is the address of the
+[notifications](notifications.md) receiver, when it is on; that App ID goes in `notifications.audiences`.
 
 Keep the identifiers in the environment and the key in Symfony secrets:
 

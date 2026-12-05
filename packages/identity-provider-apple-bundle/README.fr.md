@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=69d00d565ebec20e931a83ff205abc361ef18de01d9fc95c2a70e1ee57e24560 -->
+<!-- phil-dev source-sha256=466975b05a3c73e0fe139e1d58ccc739b34b35fd314f9cda621af7bb351f8874 -->
 # PHIL Identity Provider Apple Bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/identity-provider-apple-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/identity-provider-apple-bundle)
@@ -29,7 +29,7 @@ qu'Apple fait autrement :
   bien que le bundle ne lie jamais un identifiant Apple à un compte existant sur une autre adresse ; le nom, qu'Apple
   ne donne qu'à la première connexion, est lu une fois le jeton vérifié, borné et nettoyé ;
 - un **récepteur des notifications serveur à serveur d'Apple** : `consent-revoked` ferme les sessions du compte lié,
-  `account-delete` les ferme et dissocie l'identifiant Apple, `email-disabled` et `email-enabled` sont diffusés pour le
+  `account-deleted` les ferme et dissocie l'identifiant Apple, `email-disabled` et `email-enabled` sont diffusés pour le
   courriel de l'application.
 
 Chaque requête vers Apple passe par phil/safe-http : adresses vérifiées, réseaux privés refusés, aucune redirection,
@@ -45,7 +45,7 @@ durée et taille bornées.
 | `AppleClaims` : sujet, adresse fiable sur l'autorité d'Apple, nom de la première connexion | Implémenté, testé et soumis au fuzzing |
 | `NotificationReceiver` et son point d'entrée : notifications signées, garde contre le rejeu sous verrou, sessions fermées, identifiants Apple dissociés | Implémenté et testé |
 | Configuration et recette Flex | Implémenté et testé |
-| Révocation des jetons d'Apple (`/auth/revoke`) et transfert d'équipe (`transfer_sub`) | Non écrit : aucun jeton n'est gardé |
+| Révocation des jetons d'Apple (`/auth/revoke`) et transfert d'équipe (`transfer_sub`) | Écartés à dessein : aucun jeton n'est gardé, et aucune liaison ne se fait sur `transfer_sub` ; voir [Notifications](doc/fr/notifications.md#ce-qui-nest-pas-fait) |
 
 ## Documentation
 

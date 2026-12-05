@@ -37,7 +37,7 @@ use Symfony\Component\Security\Http\Oidc\OidcDiscovery;
 /**
  * The services of the bundle, from its processed configuration.
  *
- * @phpstan-type Notifications array{enabled: bool, audiences: list<string>, max_age: int, unlink_on_consent_revoked: bool, unlink_on_account_delete: bool, lock_factory: string}
+ * @phpstan-type Notifications array{enabled: bool, audiences: list<string>, max_age: int, unlink_on_consent_revoked: bool, unlink_on_account_deleted: bool, lock_factory: string}
  * @phpstan-type Config array{services_id: string, team_id: string, key_id: string, team_key: ?string, team_key_service: ?string, scopes: list<string>, clock_skew: int, attempt_lifetime: int, cache_pool: string, http_client: ?string, clock: string, notifications: Notifications}
  */
 final readonly class AppleServices
@@ -125,10 +125,10 @@ final readonly class AppleServices
         $pool = new Reference($config['cache_pool']);
 
         $container->register(NotificationSettings::class, NotificationSettings::class)->setArguments([
-            [] === $notifications['audiences'] ? [$config['services_id']] : $notifications['audiences'],
+            $notifications['audiences'],
             $notifications['max_age'],
             $notifications['unlink_on_consent_revoked'],
-            $notifications['unlink_on_account_delete'],
+            $notifications['unlink_on_account_deleted'],
             $config['clock_skew'],
         ]);
         $settings = new Reference(NotificationSettings::class);

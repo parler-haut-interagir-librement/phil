@@ -26,9 +26,10 @@ use Symfony\Component\Security\Http\Oidc\OidcDiscovery;
  * `start()` gives the address of Apple's authorization endpoint with a state and a nonce, and the answer by `POST`
  * (`form_post`), which Apple requires once a scope is asked for. The attempt is kept in a pool under the SHA-256 of the
  * state, bound to the browser by a cookie of its own whose SHA-256 the attempt keeps. No PKCE challenge is sent: Apple
- * documents none for the web. `finish()` takes the attempt of the state Apple posts back, checks the cookie, exchanges
- * the code, checks the ID token — signature, issuer, audience, times, `azp`, nonce — and maps its claims. The tokens
- * Apple answers with are read and dropped: none is kept.
+ * documents none for the web, and its discovery document announces no `code_challenge_methods_supported`. `finish()`
+ * takes the attempt of the state Apple posts back, checks the cookie, exchanges the code, checks the ID token —
+ * signature, issuer, audience, times, `azp`, nonce — and maps its claims. The tokens Apple answers with are read and
+ * dropped: none is kept.
  *
  * Every refusal is `external.failed`; its cause goes to the log, without the token or the person's data.
  */

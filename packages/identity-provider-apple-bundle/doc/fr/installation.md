@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4b3d9e4a068cfc681d2e6ba1ea7828f17bad8cd7cd2bfad0e5488cb6c9407b5e -->
+<!-- phil-dev source-sha256=1feb317c94394f45433d77deb2cc81f1bd63fba781912378816d2b818add230a -->
 # Installation
 
 ## Prérequis
@@ -23,9 +23,9 @@ Dans le compte Apple Developer, sous **Certificates, Identifiers & Profiles** :
 3. une **clé** avec **Sign in with Apple** activé pour l'App ID : Apple donne son identifiant de clé, dix caractères,
    et laisse télécharger le fichier `.p8` une seule fois.
 
-L'identifiant d'équipe, dix caractères lui aussi, s'affiche en haut du compte. Sur le même Services ID, le
-**Server-to-Server Notification Endpoint** est l'adresse du récepteur des [notifications](notifications.md), quand il
-est activé.
+L'identifiant d'équipe, dix caractères lui aussi, s'affiche en haut du compte. Sur l'App ID principal — Apple ne
+l'inscrit que là, un par groupe d'applications et clé —, le **Server-to-Server Notification Endpoint** est l'adresse du
+récepteur des [notifications](notifications.md), quand il est activé ; cet App ID va dans `notifications.audiences`.
 
 Gardez les identifiants dans l'environnement et la clé dans les secrets de Symfony :
 
