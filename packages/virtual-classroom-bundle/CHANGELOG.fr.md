@@ -1,0 +1,105 @@
+<!-- phil-dev source-sha256=0748afce32f9ccb7cb8c8cf4e548c8ffdc4079c407a0569e3bd448342a32b241 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/virtual-classroom-bundle` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.4-alpha.
+
+### Sécurité
+
+- `WebhookController` lit une notification avec `RequestBody::read()` de phil/safe-http : un `Content-Length` au-delà
+  de `MAX_BYTES` est lu comme du texte, pour qu'une longueur trop grande pour un entier soit elle aussi refusée avant
+  qu'un octet soit lu, et le corps est lu jusqu'à un octet au-delà du plafond, pas plus loin. Requiert
+  `phil/safe-http`.
+
+## 0.1.3-alpha - 2026-12-01
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/courses-bundle` 0.6 et `phil/privacy-bundle` 0.4, les versions
+  mineures de leurs branches principales et aucune plus ancienne, pour que le paquet s'installe seul à côté de ces
+  bundles.
+
+### Sécurité
+
+- Requiert `phil/virtual-classroom` 0.1.2-alpha, qui n'accepte plus les versions vulnérables de ses propres
+  dépendances ; les versions antérieures ne sont plus acceptées.
+
+## 0.1.2-alpha - 2026-11-29
+
+### Sécurité
+
+- `WebhookController` vérifiait son plafond de 1 Mio après avoir lu tout le corps quand aucun `Content-Length` n'était
+  envoyé. Il lit le flux jusqu'à un octet au-delà du plafond, pas plus loin, et répond `413` au-delà.
+
+## 0.1.1-alpha - 2026-11-24
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/courses-bundle` 0.3 et `phil/privacy-bundle` 0.3, les versions
+  mineures de leurs branches principales et aucune plus ancienne, pour que le paquet s'installe seul à côté de ces
+  bundles.
+- Requiert la dernière version mineure de chaque dépendance (`doctrine/dbal` 4.6, `symfony/service-contracts` 3.8), et
+  de chaque dépendance de développement (`doctrine/orm` 3.8, `doctrine/doctrine-bundle` 3.4).
+
+### Sécurité
+
+- La recette Flex écrivait dans `.env` une valeur d'exemple de `BBB_SECRET`. La recette écrit la variable vide, avec
+  un commentaire sur l'endroit où trouver le secret du serveur, et le service d'un serveur BigBlueButton ou Jitsi
+  auto-hébergé refuse à sa construction un secret qui commence par `change-me` ou `changeme`
+  (`Infrastructure\DependencyInjection\ServerSecret`).
+- Les preuves des adresses du webhook étaient le HMAC sous `webhook_secret` lui-même, `%kernel.secret%` par défaut,
+  dont d'autres bundles tiraient leurs propres condensés. `WebhookSigner` dérive sa clé par HKDF-SHA256 sous
+  `phil_virtual_classroom.webhook_address` (`WebhookSigner::USAGE`). Une adresse donnée à un serveur avant la mise à
+  jour est refusée comme inconnue.
+
+## 0.1.0-alpha - 2026-11-20
+
+### Ajouté
+
+- `Domain\Model\Room` — identifiant, fournisseur, titre, enregistrement, plus longue durée, propriétaire, statut, clé
+  de session, et quand elle a été planifiée, ouverte et terminée — et `Domain\Status\RoomStatus` (planifiée, ouverte,
+  terminée) ; les exceptions `UnknownRoom`, `RoomClosed`, `UnknownProvider` et `InvalidRoom`, toutes
+  `ClassroomException` ; les événements `ClassroomOpened`, `ClassroomEnded`, `ParticipantArrived`,
+  `ParticipantDeparted`, `RecordingAvailable` et `AttendanceUpdated`, identifiants seulement.
+- `Application\Classrooms` : `schedule()` sur un fournisseur, celui par défaut sinon, avec un propriétaire ;
+  `joinUrl()`, la salle ouverte sur son serveur à la première entrée avec ses rappels ; `end()`, sur le serveur quand il
+  le peut, la salle restant fermée ; `sync()`, les arrivées et les départs notés d'après les présences du serveur, une
+  salle que le serveur ne connaît plus terminée, les enregistrements d'une salle enregistrée listés ; `receive()`, les
+  événements d'une notification appliqués, ceux d'une autre salle que son adresse refusés, ceux de salles inconnues ou
+  d'un autre fournisseur ignorés, un séjour signalé après la fin fermé avec la salle ; `attendance()`, un
+  `AttendeeReport` par participant, de l'ouverture de la salle — ou de la première arrivée — à sa fin ; `recordings()`.
+- `Application\Providers`, les serveurs de la configuration construits à la première demande ;
+  `Application\WebhookSigner`, la preuve HMAC-SHA-256 de chaque adresse du webhook, par fournisseur, salle et canal ;
+  les ports `Application\Contract\ClassroomStore`, `CurrentParticipant` et `CallbackUrls`.
+- `Infrastructure\Dbal\DbalClassroomStore` et `ClassroomTables` : trois tables sous un préfixe configurable, les
+  identifiants en `utf8mb4_bin` sur MySQL et MariaDB et dans la collation `C` sur PostgreSQL, les moments en
+  horodatages Unix, une arrivée dans un séjour connu n'en commençant aucun ; `ClassroomSchemaListener` pour le schéma
+  que génère l'ORM ; `InMemoryClassroomStore`, vidé entre les requêtes.
+- `Infrastructure\Http\JoinController` : une redirection 303 vers le lien du participant, jamais mise en cache, sans
+  référent ; 403, 404, 410 et 503 avec `Retry-After`. `WebhookController` : la preuve vérifiée, 1 Mio au plus, 401 pour
+  une notification que le fournisseur refuse, 204 sinon. Les routes dans `config/routes.php`.
+- `Infrastructure\Routing\RoutedCallbackUrls`, les adresses absolues de la fin et des événements signés d'une salle,
+  aucune sur `localhost` à moins de la permettre ; `Infrastructure\Security\SecurityCurrentParticipant`, l'utilisateur
+  authentifié par son identifiant, un modérateur par un rôle configurable, une adresse courriel ne nommant personne.
+- `Infrastructure\Courses\VirtualClassroomActivity`, le type d'activité `virtual_classroom` de phil/courses-bundle,
+  étiqueté `phil_courses.activity_type` — réglages `provider`, `record`, `duration`, `threshold` ; la salle de
+  l'activité planifiée à son premier lancement et ouverte dans une fenêtre à elle —, et `CoursesCompletion`, l'activité
+  terminée pour chaque apprenant inscrit dont la part d'une session terminée atteint son seuil, 75 % par défaut.
+- `Infrastructure\Privacy\ClassroomPrivacy`, les séjours d'une personne dans les demandes d'accès et d'effacement de
+  phil/privacy-bundle.
+- Les commandes `phil:virtual-classroom:sync` et `phil:virtual-classroom:webhook-url` ; le message `SyncRoom`,
+  identifiants seulement, et son gestionnaire.
+- La configuration : des fournisseurs de type `bigbluebutton`, `jitsi`, `jaas` ou `service`, le magasin, la connexion,
+  le préfixe des tables, l'horloge, le client HTTP, le secret du webhook, le rôle de modérateur, le service du
+  participant, les modules de cours et de vie privée.
+- Le banc d'essai `AttendanceBench` : une notification de 600 événements, le rapport de 300 participants.
+- La recette Flex dans `recipe/0.1` : le bundle, sa configuration et ses routes sous `/virtual-classroom`.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README ; `CONTRIBUTING.md`, `SECURITY.md` et
+  `CODE_OF_CONDUCT.md`.

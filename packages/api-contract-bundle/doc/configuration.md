@@ -15,6 +15,9 @@ phil_api_contract:
         # How many seconds a key stays reserved while its first request runs: the longest a retry is answered 409
         # after a process died before its response. Longer than the slowest request. 300 by default.
         reservation_ttl: 300
+        # The largest body of an #[Idempotent] request, in bytes, read and fingerprinted before the controller, to one
+        # byte past it and no further: a longer one is a 413 problem. 1 to 67108864; 1048576 by default.
+        max_body_bytes: 1048576
         # What an #[Idempotent] endpoint does with a caller that is neither a user nor a client: "refuse" answers a
         # 403 problem; "ip" scopes it by its address, shared by every caller behind that address. "refuse" by default;
         # a controller's #[Idempotent(anonymous: …)] replaces it.

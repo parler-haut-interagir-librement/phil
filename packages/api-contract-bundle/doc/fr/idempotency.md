@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0831bc4ebfc4da5e64e2b2ef6554a2d419fa5877597571e04339b7b4860845d6 -->
+<!-- phil-dev source-sha256=5c1707fb6ebe3546db62d8bfc356ef6a46338b160a176855c91d960e2b03b487 -->
 # Idempotence
 
 Un contrôleur marqué `#[Idempotent]` exige un en-tête `Idempotency-Key` et s'exécute une fois par clé : une nouvelle
@@ -40,6 +40,11 @@ d'écrire — et son client reçoit un problème `409` intitulé `IdempotencyLis
 nouvelle tentative lise l'issue de la requête qui tient la clé.
 
 Seuls le statut, le corps et `idempotency.replayed_headers` sont conservés.
+
+Le corps reçoit son empreinte une fois lu par `RequestBody::read()` de `phil/safe-http`, jusqu'à
+`idempotency.max_body_bytes` (1 Mio par défaut) et pas plus loin : un corps plus long est un problème `413` intitulé
+`IdempotencyListener::BODY_TOO_LARGE`, avant qu'un octet soit lu quand son `Content-Length` le dit, et aucune clé
+n'est réservée.
 
 Une requête que traite API Platform — celle qui porte l'attribut `_api_resource_class` ou `_api_operation` — est laissée
 telle quelle, même si son contrôleur porte `#[Idempotent]` : aucune clé n'est lue, réservée ni rejouée pour elle. La

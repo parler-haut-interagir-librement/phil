@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f38d3f0870ae3f5ee352730148cd9b38613e4b0af27f9ebec774222593eec2cf -->
+<!-- phil-dev source-sha256=ff4621964d1a32ae94b0e8ff9c6c1042b7d03745890d24ef863c103961dcde8f -->
 # Ventes hors ligne
 
 La caisse principale — la tablette au comptoir — continue de vendre quand elle perd sa connexion ; une caisse mobile
@@ -68,6 +68,7 @@ caisse enregistre (`recorded_methods`).
 | `200` | Déjà importée : la même réponse, rien de fait |
 | `403` | Le `OfflineSaleGate` de l'application a refusé la vente |
 | `409` | La session est inconnue ou fermée — synchronisez avant de fermer la session —, sa caisse est mobile, ou l'identifiant de la vente est déjà le numéro d'une commande |
+| `413` | Le corps dépasse `OfflineSaleController::MAX_BODY`, 1 Mio, le plafond par défaut de `phil/safe-http` : un `Content-Length` au-delà est refusé avant qu'un octet soit lu, et un corps sans lui est lu jusqu'à un octet au-delà, pas plus loin |
 | `415` | Le corps n'a pas été envoyé en `application/json` |
 | `422` | La vente ne peut pas être lue, sort des bornes ou déborde une fois les prix recalculés, est payée par une méthode que la caisse ne prend pas, ou vend ce qui n'est plus vendu |
 

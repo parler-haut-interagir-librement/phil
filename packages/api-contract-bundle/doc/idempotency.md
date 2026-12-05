@@ -37,6 +37,10 @@ of its own, which `phil/idempotency` checks before it writes — and its client 
 
 Only the status, the body and `idempotency.replayed_headers` are kept.
 
+The body is fingerprinted once read with `RequestBody::read()` of `phil/safe-http`, to `idempotency.max_body_bytes`
+(1 MiB by default) and no further: a longer one is a `413` problem titled `IdempotencyListener::BODY_TOO_LARGE`,
+before a byte is read when its `Content-Length` says so, and no key is reserved.
+
 A request API Platform handles — one that carries the attribute `_api_resource_class` or `_api_operation` — is left
 alone, even when its controller carries `#[Idempotent]`: no key is read, reserved or replayed for it. The guard covers
 the application's own controllers, under `/api` or anywhere else.

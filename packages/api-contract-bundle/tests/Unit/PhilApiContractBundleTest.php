@@ -31,8 +31,10 @@ use Phil\ApiContractBundle\PhilApiContractBundle;
 use Phil\Idempotency\Contract\IdempotencyStore;
 use Phil\Idempotency\Store\CacheIdempotencyStore;
 use Phil\Idempotency\Store\DbalIdempotencyStore;
+use Phil\SafeHttp\Limits;
 use Phil\TenancyBundle\Application\TenantContext;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
@@ -51,7 +53,7 @@ final class PhilApiContractBundleTest extends TestCase
 {
     public function testTheServicesFollowTheConfiguration(): void
     {
-        $container = $this->load([['problem_details' => ['paths' => ['^/api/']], 'idempotency' => ['ttl' => 60, 'reservation_ttl' => 20, 'anonymous' => 'ip', 'client_attribute' => 'azp', 'replayed_headers' => ['Location'], 'connection' => 'api']]]);
+        $container = $this->load([['problem_details' => ['paths' => ['^/api/']], 'idempotency' => ['ttl' => 60, 'reservation_ttl' => 20, 'max_body_bytes' => 4096, 'anonymous' => 'ip', 'client_attribute' => 'azp', 'replayed_headers' => ['Location'], 'connection' => 'api']]]);
         $clock = new Reference('clock');
 
         self::assertSame('phil_api_contract', $this->extension()->getAlias());
@@ -65,7 +67,7 @@ final class PhilApiContractBundleTest extends TestCase
         self::assertSame(TokenAttributeClientResolver::class, (string) $container->getAlias(IdempotencyClientResolver::class));
         self::assertEquals([$tokens, new Reference(IdempotencyTenantResolver::class), new Reference(IdempotencyClientResolver::class), AnonymousCallers::ByIp], $container->getDefinition(CallerScopeResolver::class)->getArguments());
         self::assertSame(CallerScopeResolver::class, (string) $container->getAlias(IdempotencyScopeResolver::class));
-        self::assertEquals([new Reference(IdempotencyStore::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(IdempotencyScopeResolver::class), 60, $clock, ['Location'], 20], $container->getDefinition(IdempotencyListener::class)->getArguments());
+        self::assertEquals([new Reference(IdempotencyStore::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(IdempotencyScopeResolver::class), 60, $clock, ['Location'], 20, 4096], $container->getDefinition(IdempotencyListener::class)->getArguments());
         self::assertSame([['event' => 'kernel.controller_arguments', 'method' => 'onControllerArguments', 'priority' => -10_100], ['event' => 'kernel.response', 'method' => 'onResponse']], $container->getDefinition(IdempotencyListener::class)->getTag('kernel.event_listener'));
         self::assertSame([['event' => 'kernel.controller', 'method' => 'onController'], ['event' => 'kernel.response', 'method' => 'onResponse']], $container->getDefinition(DeprecationListener::class)->getTag('kernel.event_listener'));
         self::assertEquals([new Reference('cache.app', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(CacheObservedDeprecations::class)->getArguments());
@@ -247,6 +249,38 @@ final class PhilApiContractBundleTest extends TestCase
         $this->expectExceptionMessageIsOrContains('Should be greater than or equal to 1');
 
         $this->load([['idempotency' => ['ttl' => 0]]]);
+    }
+
+    public function testTheBodyCeilingIsTheDefaultOfSafeHttp(): void
+    {
+        $arguments = $this->load([[]])->getDefinition(IdempotencyListener::class)->getArguments();
+
+        self::assertSame(1_048_576, $arguments[6]);
+        self::assertSame(new Limits()->maxBytes, IdempotencyListener::MAX_BODY_BYTES);
+    }
+
+    /**
+     * @return iterable<string, array{int, string}>
+     */
+    public static function bodyCeilingsOutOfRange(): iterable
+    {
+        yield 'zero' => [0, 'Should be greater than or equal to 1'];
+        yield 'past the reach of safe-http' => [Limits::MAX_BYTES + 1, 'Should be less than or equal to 67108864'];
+    }
+
+    #[DataProvider('bodyCeilingsOutOfRange')]
+    public function testABodyCeilingOutOfRangeIsRefused(int $bytes, string $message): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains($message);
+
+        $this->load([['idempotency' => ['max_body_bytes' => $bytes]]]);
+    }
+
+    public function testABodyCeilingAtTheReachOfSafeHttpIsAccepted(): void
+    {
+        self::assertSame(Limits::MAX_BYTES, $this->load([['idempotency' => ['max_body_bytes' => Limits::MAX_BYTES]]])->getDefinition(IdempotencyListener::class)->getArguments()[6]);
+        self::assertSame(1, $this->load([['idempotency' => ['max_body_bytes' => 1]]])->getDefinition(IdempotencyListener::class)->getArguments()[6]);
     }
 
     public function testAReservationWithoutLifetimeIsRefused(): void

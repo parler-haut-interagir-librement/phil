@@ -16,6 +16,8 @@ use Phil\Idempotency\IdempotencyOutcome;
 use Phil\Idempotency\IdempotencyReservation as Reservation;
 use Phil\Idempotency\PayloadFingerprint;
 use Phil\Idempotency\StoredResponse;
+use Phil\SafeHttp\Exception\RequestBodyTooLarge;
+use Phil\SafeHttp\RequestBody;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ControllerArgumentsEvent;
@@ -37,6 +39,9 @@ use Symfony\Component\HttpKernel\Event\ResponseEvent;
  * A controller that outlived its reservation, after which another request reserved the key, never overwrites that
  * request's outcome: its answer is replaced by a `409` problem, since the key now answers for the other request, and a
  * `5xx` of its own is left as it is.
+ *
+ * The body is fingerprinted once read to `$maxBodyBytes` and no further: a longer one is a `413` problem, before a byte
+ * is read when its `Content-Length` says so, and no key is reserved.
  *
  * The reservation expires after `$reservationTtl` seconds (or the key's own retention, if shorter): a process that
  * dies before its response blocks retries for that long only. The answered key is then kept for its retention, `$ttl`
@@ -62,6 +67,12 @@ final readonly class IdempotencyListener
      */
     public const int PRIORITY = -10_100;
 
+    /** The largest body fingerprinted by default: the default ceiling of phil/safe-http, `Limits::$maxBytes`. */
+    public const int MAX_BODY_BYTES = 1_048_576;
+
+    /** The title of the `413` of a body past the ceiling. */
+    public const string BODY_TOO_LARGE = 'The request body is too large to be checked against its Idempotency-Key.';
+
     /** The title of the `409` of a request that ended after another request took its key. */
     public const string RESERVATION_LOST = 'Another request with this Idempotency-Key took over: this response was not kept.';
 
@@ -80,6 +91,7 @@ final readonly class IdempotencyListener
         ClockInterface $clock,
         private array $replayedHeaders = ['Content-Type', 'Location'],
         int $reservationTtl = 300,
+        private int $maxBodyBytes = self::MAX_BODY_BYTES,
     ) {
         $this->guard = $store instanceof IdempotencyStore ? new IdempotencyGuard($store, $clock, $ttl, $reservationTtl) : null;
     }
@@ -114,9 +126,15 @@ final readonly class IdempotencyListener
             $request->attributes->set(self::ANONYMOUS_CALLERS, $attributes[0]->anonymous);
         }
 
+        try {
+            $body = RequestBody::read($request, $this->maxBodyBytes);
+        } catch (RequestBodyTooLarge $requestBodyTooLarge) {
+            throw ProblemException::of(Response::HTTP_REQUEST_ENTITY_TOO_LARGE, self::BODY_TOO_LARGE, \sprintf('The body is %d bytes at most.', $this->maxBodyBytes), $requestBodyTooLarge);
+        }
+
         $scope = $this->scopes->scope($request);
         $ttl = $attributes[0]->ttl ?? $this->ttl;
-        $fingerprint = PayloadFingerprint::ofRequest($request->getMethod(), $request->getRequestUri(), $request->getContent());
+        $fingerprint = PayloadFingerprint::ofRequest($request->getMethod(), $request->getRequestUri(), $body);
         $decision = $this->guard->begin($scope, $key, $fingerprint, $ttl);
 
         if (IdempotencyOutcome::Reused === $decision->outcome) {

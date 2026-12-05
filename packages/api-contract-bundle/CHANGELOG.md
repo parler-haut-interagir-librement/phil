@@ -8,10 +8,21 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.4-alpha.
 
+### Added
+
+- `idempotency.max_body_bytes`, 1 to 67108864, 1048576 by default: the largest body of an `#[Idempotent]` request.
+
 ### Changed
 
 - The development requirements add `symfony/browser-kit` 8.2, for the test client the functional suite signs a user in
   with on the stateless firewall.
+
+### Security
+
+- `IdempotencyListener` reads the body it fingerprints with `RequestBody::read()` of phil/safe-http, to
+  `idempotency.max_body_bytes` and no further: a longer body is a `413` problem, `BODY_TOO_LARGE`, before a byte is
+  read when its `Content-Length` says so, and no key is reserved. The whole body was read into memory first, however
+  long, before the controller ran. Requires `phil/safe-http`.
 
 ## 0.3.3-alpha - 2026-11-27
 

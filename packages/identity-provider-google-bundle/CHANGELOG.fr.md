@@ -1,0 +1,83 @@
+<!-- phil-dev source-sha256=7b488120b2b5af049c0941f9ce56c3990fe6a388890122dd2c48aae115738cab -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/identity-provider-google-bundle` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha : le récepteur des événements de sécurité demande une fabrique de verrous, et
+`ReplayGuard` et `SecurityEventReceived` changent.
+
+### Ajouté
+
+- `StaleSigningKeys`, le cache des clés de Google donné aux deux `OidcSignatureVerifier` de Symfony — celui de la
+  connexion et celui des événements de sécurité — : chaque jeu de clés lu chez Google est gardé une seconde fois comme
+  dernière copie, servie tant que Google ne peut être lu, au plus 24 heures après la fin de la fraîcheur que Google lui
+  a donnée par `Cache-Control`, jamais au-delà. Une copie servie est mise en cache 60 secondes au plus, pour que Google
+  soit essayé de nouveau une fois par minute, et la relecture pour un `kid` inconnu attend aussi cette minute. Chaque
+  fois, un avertissement est journalisé et `SigningKeysServedStale` est distribué.
+- L'option `risc.lock_factory`, `lock.factory` par défaut : la fabrique de verrous sous laquelle un jeton d'événement de
+  sécurité est réservé.
+- `SecurityEventReceived::$tokenId`, l'identifiant stable du jeton, un SHA-256 de son émetteur et de son identifiant,
+  le même à chaque livraison, par lequel un écouteur qui doit agir une seule fois distingue les livraisons.
+- `StateNotKept`, levée quand un magasin n'a pas écrit ce qu'un événement de sécurité lui demandait.
+- symfony/lock et symfony/cache-contracts sont requis.
+
+### Sécurité
+
+- `ReplayGuard` ne lit plus puis n'écrit plus la marque d'un jeton à part du travail : il réserve l'émetteur et
+  l'identifiant du jeton sous un verrou du composant Lock de Symfony avant que le récepteur n'agisse, le marque une fois
+  l'action faite, et le rend à tout échec — une mise en attente non écrite, un écouteur qui lève une exception, une
+  marque que le pool refuse —, pour que deux livraisons simultanées d'un jeton n'agissent pas toutes deux, et qu'un
+  jeton ne soit jamais acquitté quand ses effets n'ont pas été gardés. `remember()` est remplacé par `reserve()`,
+  `complete()` et `release()`.
+- `CacheSubjectHolds` lève `StateNotKept` quand le pool n'enregistre pas une mise en attente ou ne supprime pas une
+  levée, au lieu d'ignorer la réponse de `save()` et de `deleteItem()` ; `RiscController` répond alors `503` avec
+  `Retry-After: 60`, pour que Google renvoie le jeton, là où il répondait `202` sans que le compte détourné soit mis en
+  attente.
+
+- `RiscController` lit le jeton avec `RequestBody::read()` de phil/safe-http : un `Content-Length` au-delà de
+  `SecurityEventTokenReader::MAX_LENGTH` est lu comme du texte, pour qu'une longueur trop grande pour un entier soit
+  elle aussi refusée avant qu'un octet soit lu, et le corps est lu jusqu'à un octet au-delà de la limite, pas plus loin.
+- La `JsonException` d'une réponse de Google qui n'est pas un objet JSON nomme son adresse par son origine seule, `/…`
+  tenant lieu de son chemin, de sa requête et de son fragment. Requiert `phil/url` 0.1.6-alpha ; les versions
+  antérieures ne sont plus acceptées.
+
+## 0.1.0-alpha - 2026-12-01
+
+### Ajouté
+
+- La configuration `phil_identity_provider_google` : l'identifiant et le secret du client, les domaines Google
+  Workspace acceptés, le profil, l'invite, la tolérance d'horloge, la durée de vie d'une connexion, le pool de cache, le
+  client HTTP, l'horloge, et le récepteur des événements de sécurité — ses audiences, l'âge d'un jeton, les mises en
+  attente et leur pool.
+- `GoogleProvider`, le `ExternalProvider` de phil/identity-provider-bundle pour Google, et `GoogleSignIn` : le flux par
+  code d'autorisation sur la découverte, le client de jetons, le vérificateur de signature et les vérifications de
+  claims de Symfony Security, avec un état, un nonce et un défi PKCE (S256) gardés en session par `SignInAttempts` —
+  cinq au plus, chacun pris une fois —, le paramètre `iss` vérifié, les portées `openid` et `email` seulement, aucun
+  jeton de rafraîchissement ni aucun jeton gardé ; chaque refus est `external.failed`, sa cause journalisée sans jeton
+  ni donnée de la personne.
+- `GoogleClaims` : le sujet, l'adresse transmise comme vérifiée seulement quand Google en est l'autorité — une adresse
+  `gmail.com`, ou un compte Workspace sur son propre domaine —, les domaines acceptés vérifiés sur `hd`, et le nom
+  seulement avec `profile`.
+- `SafeHttpTransport`, `SafeHttpResponse` et `ReadChunk` : le contrat du client HTTP de Symfony sur phil/safe-http,
+  sans redirection, 1 Mio et 10 secondes au plus par réponse, et seulement les options qu'emploient les pièces OpenID
+  Connect de Symfony.
+- Le récepteur de la protection entre comptes (Cross-Account Protection) de Google et du Shared Signals Framework :
+  `SecurityEventToken` et ses événements, lus dans des bornes ; `SecurityEventTokenReader`, qui vérifie la signature
+  par les clés de l'émetteur, son émetteur, son audience et son âge ; `SecurityEventReceiver`, qui ferme les sessions
+  du compte lié par les `Sessions` du bundle, met en attente comme détourné un compte Google désactivé jusqu'à ce qu'il
+  soit réactivé, acquitte par `ReplayGuard` un jeton déjà reçu, et distribue `SecurityEventReceived` ;
+  `TransmitterSettings`, avec `google()` ; `SubjectHolds` et `CacheSubjectHolds`.
+- `RiscController` et sa route `phil_identity_provider_google_risc` : `202` une fois l'action faite, `400` avec le code
+  d'erreur de la RFC 8935, `503` quand les clés ne peuvent être lues, `404` tant que le récepteur est éteint ; le corps
+  est lu jusqu'à un octet au-delà de 16 Kio, pas plus loin, qu'un `Content-Length` ait été envoyé ou non.
+- La recette Flex : le bundle, sa configuration et sa route, et `GOOGLE_CLIENT_ID`.
+- La cible de fuzzing `google-claims`.
+- La documentation dans `doc/` : installation, configuration, liaison des comptes, protection entre comptes, points
+  d'extension, tests et référence.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.

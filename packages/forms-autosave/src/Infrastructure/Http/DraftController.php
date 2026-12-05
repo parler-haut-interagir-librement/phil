@@ -14,6 +14,8 @@ use Phil\FormsAutosave\Application\Exception\RevisionConflict;
 use Phil\FormsAutosave\Domain\Exception\InvalidDraft;
 use Phil\FormsAutosave\Domain\ValueObject\DraftContent;
 use Phil\FormsAutosave\Domain\ValueObject\DraftKey;
+use Phil\SafeHttp\Exception\RequestBodyTooLarge;
+use Phil\SafeHttp\RequestBody;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -22,7 +24,9 @@ use Symfony\Component\HttpFoundation\Response;
  * The endpoints of the server's drafts, one path per key: `GET` answers `{"revision", "savedAt", "version", "fields"}`
  * or `204` when none is kept; `PUT` takes `{"revision", "version", "fields"}`, the revision the browser read or null,
  * and answers `{"revision"}`, or `409` with the revision kept when another was saved meanwhile; `DELETE` answers `204`.
- * Each answers only a request of the controller, from a signed-in user — `403` otherwise —, and never caches.
+ * Each answers only a request of the controller, from a signed-in user — `403` otherwise —, and never caches. The body
+ * of a `PUT` is read to twice the largest draft and no further: a longer one is `413`, unread when its `Content-Length`
+ * says so.
  */
 final readonly class DraftController
 {
@@ -51,9 +55,10 @@ final readonly class DraftController
     public function save(Request $request, string $key): Response
     {
         return $this->handle($request, $key, function (string $user, DraftKey $draft) use ($request): Response {
-            $body = $request->getContent();
-
-            if (\strlen($body) > 2 * $this->maxBytes) {
+            // The JSON of a draft can escape its fields: twice the bound leaves room for it, never more.
+            try {
+                $body = RequestBody::read($request, 2 * $this->maxBytes);
+            } catch (RequestBodyTooLarge) {
                 throw DraftTooLarge::above($this->maxBytes);
             }
 
