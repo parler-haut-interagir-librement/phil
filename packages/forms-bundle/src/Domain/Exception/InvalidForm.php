@@ -18,6 +18,6 @@ final class InvalidForm extends InvalidArgumentException implements FormsExcepti
      */
     public static function because(string $reason, ?Throwable $previous = null): self
     {
-        return new self($reason, 0, $previous);
+        return new self($reason, previous: $previous);
     }
 }
