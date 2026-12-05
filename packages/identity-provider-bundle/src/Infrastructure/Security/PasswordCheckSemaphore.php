@@ -8,13 +8,15 @@ use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\Clock\MonotonicClock;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationException;
+use Symfony\Component\Semaphore\SemaphoreFactory;
+use Symfony\Component\Semaphore\Store\LockStore;
 
 /**
  * A cap on the password hashes computed at once. Argon2id takes tens of mebibytes for each try: a burst of failed
  * sign-ins spread over many accounts passes under the limiters by address and by account, yet a server that hashed
- * them all at once would run out of memory. Each hash takes one of `$slots` locks of the Lock component, waits up to
- * `$wait` seconds for one to free, and is refused with `password.busy` past that wait — a refusal that never counts
- * as a wrong password.
+ * them all at once would run out of memory. Each hash takes one of `$slots` places of a semaphore of the Semaphore
+ * component, whose `LockStore` keeps each place as a lock of the Lock component; it waits up to `$wait` seconds for one
+ * to free, and is refused with `password.busy` past that wait — a refusal that never counts as a wrong password.
  *
  * The locks belong to the server that hashes, so a store local to it — the default, `FlockStore` — caps each server;
  * a lock dies with the process that held it.
@@ -23,22 +25,30 @@ final readonly class PasswordCheckSemaphore
 {
     public const string MESSAGE_KEY = 'password.busy';
 
-    private const string KEY = 'phil_identity_provider.password_check.';
+    /** The semaphore's resource: its places are the locks `phil_identity_provider.password_check_0` and on. */
+    private const string RESOURCE = 'phil_identity_provider.password_check';
+
+    /** How long a place outlives a process that never gives it back, in seconds, on a store whose locks expire. */
+    private const float TTL = 300.0;
 
     /** The longest pause between two rounds over the slots, in microseconds. */
     private const int PAUSE = 5_000;
 
+    private SemaphoreFactory $semaphores;
+
     /**
+     * @param LockFactory    $locks the locks that hold the places, on a store local to the server
      * @param positive-int   $slots how many hashes run at once
      * @param float          $wait  how long a hash waits for a slot, in seconds
      * @param ClockInterface $clock the clock of the wait, which is monotonic unless a test gives another
      */
     public function __construct(
-        private LockFactory $locks,
+        LockFactory $locks,
         private int $slots,
         private float $wait,
         private ClockInterface $clock = new MonotonicClock(),
     ) {
+        $this->semaphores = new SemaphoreFactory(new LockStore($locks));
     }
 
     /**
@@ -53,21 +63,15 @@ final readonly class PasswordCheckSemaphore
     public function run(callable $hash): mixed
     {
         $deadline = $this->microseconds() + round($this->wait * 1_000_000);
-        // Where the round over the slots starts: the load spreads over the slots; the remainder of a negative draw is made positive, which keeps the draw even.
-        $first = abs(random_int(\PHP_INT_MIN, \PHP_INT_MAX) % $this->slots);
+        // Each round over the slots starts at a place drawn by the store, which spreads the load over the slots.
+        $semaphore = $this->semaphores->createSemaphore(self::RESOURCE, $this->slots, ttlInSecond: self::TTL, autoRelease: false);
 
         do {
-            for ($i = 0; $i < $this->slots; ++$i) {
-                $lock = $this->locks->createLock(self::KEY.(($first + $i) % $this->slots));
-
-                if (!$lock->acquire()) {
-                    continue;
-                }
-
+            if ($semaphore->acquire()) {
                 try {
                     return $hash();
                 } finally {
-                    $lock->release();
+                    $semaphore->release();
                 }
             }
 
