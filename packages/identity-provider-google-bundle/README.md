@@ -26,8 +26,8 @@ what a sign-in with Google needs around them:
   The receiver also reads the session revocation of the Shared Signals Framework, for other providers.
 
 Every request to Google goes through phil/safe-http: addresses checked, private networks refused, no redirect, time and
-size bounded. When Google cannot be read, the last copy of its keys is served for 24 hours past their freshness, so
-that an outage does not stop every sign-in at once.
+size bounded. When Google cannot be read, the last copy of its keys and of its discovery documents is served for 24
+hours past their freshness, so that an outage does not stop every sign-in at once.
 
 ## Status
 
@@ -38,6 +38,7 @@ that an outage does not stop every sign-in at once.
 | `SafeHttpTransport`: Symfony's HTTP client contract over phil/safe-http | Implemented and tested |
 | `SecurityEventReceiver` and the RISC endpoint: signed tokens, replay guard under a lock, sessions closed, hijacked accounts held | Implemented, tested and fuzzed |
 | `StaleSigningKeys`: the last copy of Google's keys served for 24 hours while Google cannot be read | Implemented and tested |
+| `StaleDiscoveryDocument`: the last copy of Google's discovery documents served for 24 hours while Google cannot be read | Implemented and tested |
 | Configuration and Flex recipe | Implemented and tested |
 | Registering the RISC stream at Google from a command | Not written: see [Cross-Account Protection](doc/risc.md) |
 

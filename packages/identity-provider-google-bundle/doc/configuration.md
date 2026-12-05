@@ -52,6 +52,7 @@ phil_identity_provider_google:
 | The configuration document of Cross-Account Protection | 24 hours |
 | Google's keys | As long as Google's `Cache-Control` says, 30 days at most, one hour when it says nothing; fetched again when a token names a key the cache does not hold, at most once a minute |
 | The last copy of Google's keys | 24 hours past the end of their freshness: served while Google cannot be read, see [below](#when-google-cannot-be-read) |
+| The last copy of each discovery document | 24 hours past the end of its freshness: served while Google cannot be read, see [below](#when-google-cannot-be-read) |
 | The identifier of a security event token received | `risc.max_age` |
 | A held account | Until Google enables it again |
 
@@ -68,4 +69,13 @@ and for those of the security events alike, `StaleSigningKeys` wrapping the cach
 A key Google rotated in during the outage is not in the copy: the tokens it signs are refused until Google answers
 again, as before. Past the 24 hours, a sign-in fails and the endpoint of security events answers `503`, as when no copy
 was kept.
+
+Google's discovery document, and the configuration document of Cross-Account Protection, are kept the same way by
+`StaleDiscoveryDocument`, which wraps the cache pool of both of Symfony's `OidcDiscovery`: without it, the keys' copy
+would be of no use once the document that names their address could not be read again. A document is kept once
+`OidcDiscovery` has checked it — its issuer, its endpoints over HTTPS — and saved it; when it must be read again and
+Google cannot be — an outage, a network cut, a document `OidcDiscovery` refuses —, the last copy is served for at most
+24 hours after the end of its day of freshness, cached a minute at a time, and `OidcDiscovery` checks its issuer again
+as it reads it. Each time, a warning is logged and `DiscoveryDocumentServedStale` dispatched (see
+[extension points](extension-points.md#when-a-discovery-document-is-served-stale)).
 

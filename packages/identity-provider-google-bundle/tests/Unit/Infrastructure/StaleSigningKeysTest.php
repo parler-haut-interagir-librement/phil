@@ -7,6 +7,7 @@ namespace Phil\IdentityProviderGoogleBundle\Tests\Unit\Infrastructure;
 use DateInterval;
 use DateTimeImmutable;
 use Phil\IdentityProviderGoogleBundle\Application\Event\SigningKeysServedStale;
+use Phil\IdentityProviderGoogleBundle\Infrastructure\Cache\KeptCopies;
 use Phil\IdentityProviderGoogleBundle\Infrastructure\Cache\ObservedLifetime;
 use Phil\IdentityProviderGoogleBundle\Infrastructure\Cache\StaleSigningKeys;
 use Phil\IdentityProviderGoogleBundle\Tests\Fixture\RecordingLogger;
@@ -22,6 +23,7 @@ use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Contracts\Cache\ItemInterface;
 
 #[CoversClass(StaleSigningKeys::class)]
+#[CoversClass(KeptCopies::class)]
 #[CoversClass(ObservedLifetime::class)]
 #[CoversClass(SigningKeysServedStale::class)]
 final class StaleSigningKeysTest extends TestCase
@@ -310,6 +312,37 @@ final class StaleSigningKeysTest extends TestCase
         self::assertSame(2, $this->calls);
     }
 
+    public function testAValueNotSavedIsNotKeptAsACopy(): void
+    {
+        $this->read($this->google(1));
+        $this->clock->sleep(3600);
+        $this->keys->get('oidc_jwks.test', function (ItemInterface $item, bool &$save): array {
+            $save = false;
+            $item->expiresAfter(3600);
+
+            return $this->jwks(2);
+        });
+
+        self::assertSame($this->jwks(1, self::NOW + 3600), $this->read($this->down()));
+        self::assertSame(self::NOW + 3600, $this->served[0]->staleSince->getTimestamp());
+    }
+
+    public function testACopyServedIsCachedEvenWhenTheComputationAskedOtherwiseBeforeItFailed(): void
+    {
+        $this->read($this->google(1));
+        $this->clock->sleep(3600);
+        $this->read($this->downAskingNotToSave());
+
+        self::assertSame($this->jwks(1, self::NOW + 3600), $this->read($this->google(2)));
+        self::assertSame(1, $this->calls);
+    }
+
+    public function testTheConstantsAreThoseOfTheCopiesKept(): void
+    {
+        self::assertSame(86_400, StaleSigningKeys::GRACE);
+        self::assertSame(60, StaleSigningKeys::RETRY);
+    }
+
     public function testWithoutALoggerNorADispatcherTheCopyIsStillServed(): void
     {
         $keys = new StaleSigningKeys($this->pool, SigningKeysServedStale::RISC, $this->clock);
@@ -351,6 +384,20 @@ final class StaleSigningKeysTest extends TestCase
     private function down(): callable
     {
         return static function (): never {
+            throw new AuthenticationException('Google is down');
+        };
+    }
+
+    /**
+     * Google failing to answer, the computation having asked first that nothing be saved.
+     *
+     * @return callable(ItemInterface, bool): mixed
+     */
+    private function downAskingNotToSave(): callable
+    {
+        return static function (ItemInterface $item, bool &$save): never {
+            $save = false;
+
             throw new AuthenticationException('Google is down');
         };
     }

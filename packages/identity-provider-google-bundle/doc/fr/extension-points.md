@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c73f81a4af34c2f2f3dd4ff5a298e96a56783f9592de4b98a3a44651814beaaa -->
+<!-- phil-dev source-sha256=bd05389a47e6bf73da86904f889244a017ec7b1eca12b78c524cec22dfffdc76 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension ne sont stables qu'à partir de sa version 1.0. D'ici là, une version
@@ -96,4 +96,17 @@ copie a été servie à leur place, au plus une fois la minute par jeu de clés 
 
 Un écouteur peut alerter qui exploite l'application avant la fin des 24 heures. Un avertissement est journalisé en même
 temps.
+
+## Quand un document de découverte est servi périmé
+
+`DiscoveryDocumentServedStale` est envoyé chaque fois qu'un document de découverte de Google n'a pas pu être relu et que
+la dernière copie a été servie à sa place, au plus une fois la minute par document tant que Google reste injoignable :
+
+| Propriété | Contient |
+|---|---|
+| `document` | `sign-in` pour le document de découverte OpenID Connect de Google, `risc` pour le document de configuration de la Cross-Account Protection |
+| `staleSince` | Le moment où ses 24 heures de fraîcheur ont pris fin |
+| `servedUntil` | Le dernier moment où la copie peut être servie, 24 heures plus tard |
+
+Un avertissement est journalisé en même temps.
 
