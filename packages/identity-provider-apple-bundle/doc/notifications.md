@@ -60,7 +60,7 @@ nor the address. An application stops mailing a relay address on `email-disabled
 ## What is not done
 
 - **Revoking at Apple (`/auth/revoke`).** The package keeps no Apple token: a refresh token is a lasting credential,
-  and keeping one to revoke it later would put it at rest for the life of the account. Apple's technote TN3194 gives
+  and keeping one to revoke it later would put it at rest for the life of the account. Apple's tech note TN3194 gives
   the way without a token: delete the account's data, point the person to the settings of their Apple ID to stop using
   it with the application, and act on the `consent-revoked` that follows, as this receiver does. An app on the App
   Store, which must let people delete their account, follows the same steps.
