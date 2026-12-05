@@ -18,7 +18,9 @@ troisième donne un `MarkdownDialect`, la syntaxe qu'un dialecte ajoute ou lit a
 1 Mio par défaut) est refusée par `InputTooLarge` avant d'être lue : voir
 [Le plafond d'une source](analyser.md#le-plafond-dune-source). Une source qui compte plus de lignes que son budget
 (`maxLines`, 100 000 par défaut) est refusée par `InputTooComplex` avant que ses lignes soient construites : voir
-[Le budget de lignes de Markdown](analyser.md#le-budget-de-lignes-de-markdown).
+[Le budget de lignes de Markdown](analyser.md#le-budget-de-lignes-de-markdown). Une source dont les tableaux comptent
+plus de cellules que leur budget (`maxTableCells`, 16 384 par défaut) est aussi refusée par `InputTooComplex` : voir
+[Le budget de cellules de tableau](analyser.md#le-budget-de-cellules-de-tableau).
 
 ## Blocs
 

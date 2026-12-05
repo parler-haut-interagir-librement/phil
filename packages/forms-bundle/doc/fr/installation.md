@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7ec5690f9055b833ed3afc38dee862329e874cc65e5d8087640ba02fc0dd3350 -->
+<!-- phil-dev source-sha256=1c9d56e2ce67adf583a91f1d20d583155719ea73e92de4cdd5a2da6bb442b7d4 -->
 # Installation
 
 | Prérequis | Version | Raison |
@@ -8,6 +8,7 @@
 | `doctrine/orm` | ^3.7 | Les formulaires et les entrées |
 | `phil/spam-protection-bundle` | ^0.1 | La protection de chaque formulaire |
 | `phil/standard-webhooks` | ^0.1 | La signature des webhooks |
+| `phil/url` | ^0.1.6 | La lecture de l'URL du webhook |
 | `symfony/form`, `symfony/http-foundation`, `symfony/http-kernel` | ^8.2 | La page d'un formulaire |
 | `symfony/dependency-injection`, `symfony/config`, `symfony/uid` | ^8.2 | Le bundle ; les identifiants |
 | `psr/clock` | ^1.0 | La réception et l'expiration d'une entrée, et l'horodatage du webhook ; le service `clock` du conteneur, que FrameworkBundle enregistre une fois `symfony/clock` installé |

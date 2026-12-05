@@ -79,7 +79,8 @@ reaches past the sixty-fourth column: a cell that starts at or past it spans one
 cells above that span rows spans one row. A table is then 128 columns wide at most, so that the empty cells added to
 even out its rows grow with their number. Before, a Markdown header of a thousand cells over a thousand rows of one
 gave a million cells, 9 MB of HTML from 6 KB of source. The cells of a Markdown row are split in one pass, escaped
-pipes included.
+pipes included. The cells of all the tables of a source are held to a budget: see
+[The budget of table cells](#the-budget-of-table-cells).
 
 ## The ceiling of a source
 
@@ -112,6 +113,23 @@ a megabyte of prose holds a few tens of thousands of lines. The readers `Default
 
 ```php
 $reader = new MarkdownReader(maxBytes: 4 * 1_048_576, maxLines: 400_000); // 4 MiB, 400,000 lines
+```
+
+## The budget of table cells
+
+A cell takes one to two kilobytes of memory once read, whatever the byte or two that wrote it: a pipe in Markdown or
+DokuWiki, `||` in MediaWiki. A megabyte full of cells, or of rows of one byte under a header of sixty-four cells,
+each made sixty-four cells long, took hundreds of megabytes, and 125 KB of Markdown took 2 GB. The readers of
+Markdown, BBCode, MediaWiki, DokuWiki, Creole and HTML count the cells of the tables of a source as they make them —
+the cells written, sixty-four at most in a row, and the empty ones added to even out the rows, as cmark-gfm counts
+the cells it adds — and refuse the source whole by `Exception\InputTooComplex`, whose `$budget` is `cells` and
+`$limit` the budget, once all its tables together hold more. The budget is the `maxTableCells` argument of each
+constructor, and of `DefaultCompiler`, which gives it to the readers it builds: `MarkupReader::DEFAULT_MAX_TABLE_CELLS`
+— 16,384 — by default, a table of sixteen columns over a thousand rows, under 40 MB of memory.
+
+```php
+$reader = new BBCodeReader(maxTableCells: 65_536);   // larger tables, up to 140 MB
+$compiler = new DefaultCompiler(maxTableCells: 4_096); // comments: small tables only
 ```
 A UJO source is refused by the ceiling of `UjoReader` before the decoder of `phil/ujo` sees it.
 

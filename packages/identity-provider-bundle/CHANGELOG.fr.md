@@ -47,6 +47,10 @@ La prochaine version est la 0.5.0-alpha : un changement d'adresse attend son lie
 
 ### Sécurité
 
+- Requiert `web-token/jwt-library` 4.2.10 ou plus récente en 4.2, ou 4.3.1 ou plus récente, qui corrigent trois avis :
+  ECDH-SS ne lit plus une clé privée RSA d'un jeu de clés comme un scalaire de courbe elliptique, PS256, PS384, PS512,
+  RSA-OAEP et RSA1_5 ne coûtent plus des secondes sans GMP, et les en-têtes partagés d'un JWE JSON ne sont plus traités
+  à nouveau pour chaque destinataire ; les versions antérieures, et la 4.3.0, ne sont plus acceptées.
 - La connexion par clé d'accès, que toute personne déconnectée peut poster, et son enregistrement lisent la réponse
   avec `RequestBody::read()` de phil/safe-http : un `Content-Length` qui déclare plus que `Passkeys::MAX_RESPONSE` est
   refusé avec `passkey.refused` avant qu'un octet soit lu, là où le corps était d'abord lu jusqu'à un octet au-delà de

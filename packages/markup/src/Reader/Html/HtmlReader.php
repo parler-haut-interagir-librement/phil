@@ -37,13 +37,15 @@ use Phil\Ujo\Type\EmbedServices;
  * an anchor the page lacks, a drawing without a store — is listed in the reading's losses.
  *
  * The source is parsed by the HTML5 parser of PHP, as a browser parses it, so that any text is a document: the reader
- * never throws, except `InputTooLarge` for a source longer than its `maxBytes`, refused before it is parsed. The
+ * never throws, except `InputTooLarge` for a source longer than its `maxBytes`, refused before it is parsed, and
+ * `InputTooComplex` for one whose tables hold more than `maxTableCells` cells, refused as they are read. The
  * document is normalized by `phil/ujo` before it is returned.
  */
 final readonly class HtmlReader implements MarkupReader
 {
     /**
-     * @param int<1, max> $maxBytes the longest source read, in bytes; a longer one is refused
+     * @param int<1, max> $maxBytes      the longest source read, in bytes; a longer one is refused
+     * @param int<1, max> $maxTableCells the most cells its tables hold, together; one with more is refused
      */
     public function __construct(
         private ?Normalizer $normalizer = null,
@@ -51,6 +53,7 @@ final readonly class HtmlReader implements MarkupReader
         private ?ExtractedElementStore $store = null,
         private SvgSanitizer $sanitizer = new SvgSanitizer(),
         private int $maxBytes = self::DEFAULT_MAX_BYTES,
+        private int $maxTableCells = self::DEFAULT_MAX_TABLE_CELLS,
     ) {
     }
 
@@ -59,7 +62,7 @@ final readonly class HtmlReader implements MarkupReader
     {
         InputTooLarge::check($source, $this->maxBytes);
         $document = HTMLDocument::createFromString(str_replace("\0", "\u{FFFD}", $source), \LIBXML_NOERROR, 'UTF-8');
-        $context = new Context(false);
+        $context = new Context(false, maxTableCells: $this->maxTableCells);
         $inline = new InlineParser($context);
         $body = $document->body;
         $blocks = $body instanceof HTMLElement ? new Walker($context, $document, $this->services, $this->store, $this->sanitizer)->blocks($body, 0) : [];

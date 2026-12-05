@@ -54,7 +54,7 @@ final readonly class JwtSigner
         $payload = json_encode([...$credential, ...$this->claims($credential)], \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);
 
         try {
-            $token = new JWSBuilder(new AlgorithmManager([$algorithm]))->create()->withPayload($payload)->addSignature($this->signer->jwk(), $header)->build();
+            $token = new JWSBuilder(new AlgorithmManager([$algorithm]))->withPayload($payload)->addSignature($this->signer->jwk(), $header)->build();
         } catch (Throwable $throwable) {
             throw InvalidBadge::because(\sprintf('The signer cannot sign the token: %s', $throwable->getMessage()));
         }

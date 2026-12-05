@@ -34,6 +34,10 @@ La prochaine version est la 0.2.0-alpha : le récepteur des événements de séc
 
 ### Sécurité
 
+- Requiert `web-token/jwt-library` 4.2.10 ou plus récente en 4.2, ou 4.3.1 ou plus récente, qui corrigent trois avis :
+  ECDH-SS ne lit plus une clé privée RSA d'un jeu de clés comme un scalaire de courbe elliptique, PS256, PS384, PS512,
+  RSA-OAEP et RSA1_5 ne coûtent plus des secondes sans GMP, et les en-têtes partagés d'un JWE JSON ne sont plus traités
+  à nouveau pour chaque destinataire ; les versions antérieures, et la 4.3.0, ne sont plus acceptées.
 - `ReplayGuard` ne lit plus puis n'écrit plus la marque d'un jeton à part du travail : il réserve l'émetteur et
   l'identifiant du jeton sous un verrou du composant Lock de Symfony avant que le récepteur n'agisse, le marque une fois
   l'action faite, et le rend à tout échec — une mise en attente non écrite, un écouteur qui lève une exception, une

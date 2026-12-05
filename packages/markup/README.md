@@ -57,6 +57,7 @@ two: source, reader, UJO, renderer, HTML, purifier.
 | `Adapter\AmmoniaPurifier`, `Adapter\Purifiers`: the same policies on the `ammonia` extension, where it is loaded | Implemented and tested |
 | A ceiling on every source, `maxBytes`, refused by `InputTooLarge` before it is read | Implemented and tested |
 | A budget of lines on every Markdown source, `maxLines`, refused by `InputTooComplex` before its lines are built | Implemented and tested |
+| A budget of table cells on every source, `maxTableCells`, the empty cells added included, refused by `InputTooComplex` | Implemented and tested |
 | A ceiling on every HTML purified, `maxBytes`, refused by `InputTooLarge` before it is purified | Implemented and tested |
 | Mentions, embeds, external links, smart punctuation, in every format | Not started |
 

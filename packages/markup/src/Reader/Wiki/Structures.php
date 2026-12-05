@@ -93,10 +93,11 @@ final class Structures
             $kept = \array_slice($row, 0, Tables::MAX_CELLS - 1);
             $joined = \array_slice($row, Tables::MAX_CELLS - 1);
             $cells = [] === $joined ? $kept : [...$kept, [$joined[0][0], implode(' ', array_column($joined, 1)), $joined[0][2] ?? []]];
+            $engine->context()->cells(\count($cells));
             $content[] = array_map(static fn (array $cell): array => ['text' => $engine->inline($cell[1]), 'header' => $cell[0], ...$cell[2] ?? []], $cells);
         }
 
-        return $engine->block('table', Tables::data($content, array_all($rows[0], static fn (array $cell): bool => $cell[0]), '' === trim($caption) ? null : $engine->inline(trim($caption))));
+        return $engine->block('table', Tables::data($engine->context(), $content, array_all($rows[0], static fn (array $cell): bool => $cell[0]), '' === trim($caption) ? null : $engine->inline(trim($caption))));
     }
 
     /**

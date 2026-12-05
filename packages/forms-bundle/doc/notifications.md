@@ -82,10 +82,13 @@ shows its URL by its origin alone, `/…` standing for its user information, pat
 keeps its secret: `The webhook notification failed: https://hooks.example.com/… answered 500.` A transport error is
 passed on with its URLs shown so, never as the previous exception, since the HTTP client writes the whole URL in it.
 
-Entries carry personal data, so a webhook is an `https` URL on a public host: `Form::notify()` refuses `http`,
-`localhost` and addresses of private, loopback, link-local or reserved networks, and with `symfony/http-client` the
-notifier posts through `NoPrivateNetworkHttpClient`, the service `phil_forms.webhook_client`, which refuses a name
-that resolves to such an address when the request is made.
+Entries carry personal data, so a webhook is an `https` URL on a public host name. `Form::notify()` reads it with
+`phil/url`, as a browser would, and keeps its canonical form, `https://xn--bcher-kva.example/hook` for
+`HTTPS://Bücher.Example:443/a/../hook`; it refuses `http`, an IP address, public or not, a single name such as
+`intranet`, a user name or a password, `localhost` and the names under `.localhost`, and a URL longer than 2000
+characters once written in full. With `symfony/http-client` the notifier posts through `NoPrivateNetworkHttpClient`,
+the service `phil_forms.webhook_client`, which refuses a name that resolves to an address of a private, loopback,
+link-local or reserved network when the request is made.
 
 ## The application's own
 

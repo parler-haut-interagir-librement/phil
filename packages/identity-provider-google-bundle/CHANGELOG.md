@@ -31,6 +31,10 @@ The next version is 0.2.0-alpha: the receiver of security events needs a lock fa
 
 ### Security
 
+- Requires `web-token/jwt-library` 4.2.10 or later in 4.2, or 4.3.1 or later, which fix three advisories: ECDH-SS no
+  longer reads an RSA private key of a key set as an elliptic curve scalar, PS256, PS384, PS512, RSA-OAEP and RSA1_5 no
+  longer cost seconds without GMP, and the shared headers of a JSON JWE are no longer processed again for each
+  recipient; earlier versions, and 4.3.0, are no longer accepted.
 - `ReplayGuard` no longer reads then writes a token's mark apart from the work: it reserves the token's issuer and
   identifier under a lock of the Symfony Lock component before the receiver acts on it, marks it once acted on, and
   gives it back on any failure — a hold not written, a listener that throws, a mark the pool refuses —, so that two

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ca34aaf6f8cae6902a29aa5176770f1672ca6ea9888f0a921d440a8b6e440f18 -->
+<!-- phil-dev source-sha256=df140fe80c72da676f4e83f8e281375dd412b402ceac5e6444140f776cf4d607 -->
 # Notifications
 
 `Submissions::submit()` conserve d'abord l'entrée, puis avertit chaque `EntryNotifier` à tour de rôle. Un notificateur
@@ -88,10 +88,13 @@ chemin, de sa requête et de son fragment, où un destinataire garde son secret 
 https://hooks.example.com/… answered 500.` Une erreur de transport est transmise avec ses URL montrées ainsi, jamais
 comme exception précédente, puisque le client HTTP y écrit l'URL entière.
 
-Les entrées portent des renseignements personnels : un webhook est donc une URL `https` sur un hôte public.
-`Form::notify()` refuse `http`, `localhost` et les adresses des réseaux privés, de bouclage, de lien local ou réservés.
-Avec `symfony/http-client`, le notificateur publie par `NoPrivateNetworkHttpClient`, le service
-`phil_forms.webhook_client`, qui refuse au moment de la requête un nom qui se résout en une telle adresse.
+Les entrées portent des renseignements personnels : un webhook est donc une URL `https` sur un nom d'hôte public.
+`Form::notify()` la lit avec `phil/url`, comme un navigateur, et en garde la forme canonique,
+`https://xn--bcher-kva.example/hook` pour `HTTPS://Bücher.Example:443/a/../hook` ; il refuse `http`, une adresse IP,
+publique ou non, un nom seul comme `intranet`, un nom d'utilisateur ou un mot de passe, `localhost` et les noms sous
+`.localhost`, et une URL de plus de 2000 caractères une fois écrite en entier. Avec `symfony/http-client`, le
+notificateur publie par `NoPrivateNetworkHttpClient`, le service `phil_forms.webhook_client`, qui refuse au moment de
+la requête un nom qui se résout en une adresse d'un réseau privé, de bouclage, de lien local ou réservé.
 
 ## Les notificateurs de l'application
 

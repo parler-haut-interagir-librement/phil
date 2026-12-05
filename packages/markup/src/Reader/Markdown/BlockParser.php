@@ -780,7 +780,8 @@ final readonly class BlockParser
      * A table of GitHub: a header row, a delimiter row of as many cells, and the rows up to a blank line, a block or
      * the attributes of the table. A row keeps as many cells as the header, sixty-four at most, the text of the others
      * joined to the last, and a shorter one is made as long: its empty cells grow with the number of rows, not with
-     * their product by the width of a header of thousands of cells.
+     * their product by the width of a header of thousands of cells. Each row counts its cells against the budget of the
+     * document's tables before it is made.
      *
      * @param list<string> $lines
      *
@@ -796,11 +797,13 @@ final readonly class BlockParser
         }
 
         $columns = min($width, Tables::MAX_CELLS);
+        $this->context->cells($columns);
         $rows = [$this->folded($header, $columns)];
         $count = \count($lines);
         $next = $at + 2;
 
         for (; $next < $count && !$this->blank($lines[$next]) && !$this->isInjection($lines[$next]) && !$this->interrupts($lines[$next], $depth); ++$next) {
+            $this->context->cells($columns);
             $rows[] = $this->folded(\array_slice($this->cells($lines[$next]), 0, $width), $columns);
         }
 

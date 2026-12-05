@@ -47,7 +47,7 @@ et `Adapter\Purifiers` la choisit là où l'extension est chargée : voir [Accé
 
 | Méthode | Contrat |
 |---|---|
-| `read(string $source): Reading` | Le `Document` et les métadonnées que déclare la source ; `InvalidSource` seulement pour un format dont une source peut enfreindre les règles, comme le JSON UJO ; le lecteur d'un format écrit ne lance jamais d'exception à cause de ce que dit une source, et lit ce qu'il peut en temps linéaire ; `InputTooLarge` pour une source plus longue que le plafond du lecteur ; `InputTooComplex` pour une source qui dépasse un budget du lecteur, comme les lignes de Markdown |
+| `read(string $source): Reading` | Le `Document` et les métadonnées que déclare la source ; `InvalidSource` seulement pour un format dont une source peut enfreindre les règles, comme le JSON UJO ; le lecteur d'un format écrit ne lance jamais d'exception à cause de ce que dit une source, et lit ce qu'il peut en temps linéaire ; `InputTooLarge` pour une source plus longue que le plafond du lecteur ; `InputTooComplex` pour une source qui dépasse un budget du lecteur, comme les lignes de Markdown ou les cellules des tableaux |
 
 Chaque lecteur de la bibliothèque prend `maxBytes`, le plafond d'une source, `MarkupReader::DEFAULT_MAX_BYTES` (1 Mio)
 par défaut ; `DefaultCompiler` prend le sien, qu'il donne aux lecteurs qu'il construit. Voir

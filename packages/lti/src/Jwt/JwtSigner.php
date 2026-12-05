@@ -22,7 +22,6 @@ final class JwtSigner
     public static function sign(array $claims, RsaPrivateKey $key): string
     {
         $jws = new JWSBuilder(new AlgorithmManager([new RS256()]))
-            ->create()
             ->withPayload(json_encode((object) $claims, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE))
             ->addSignature($key->jwk(), ['typ' => 'JWT', 'alg' => 'RS256', 'kid' => $key->keyId()])
             ->build();

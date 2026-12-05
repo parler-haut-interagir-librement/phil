@@ -21,10 +21,13 @@ use Phil\Ujo\Normalizer;
  */
 final class Pipeline
 {
-    public static function read(Syntax $syntax, string $source, bool $rawHtml, ?Normalizer $normalizer, WikiLinks $links): Reading
+    /**
+     * @param int<1, max> $maxTableCells the most cells the tables of the source hold, together
+     */
+    public static function read(Syntax $syntax, string $source, bool $rawHtml, ?Normalizer $normalizer, WikiLinks $links, int $maxTableCells): Reading
     {
         $source = $syntax->prepare(str_replace(["\r\n", "\r", "\0"], ["\n", "\n", "\u{FFFD}"], $source));
-        $context = new Context($rawHtml);
+        $context = new Context($rawHtml, maxTableCells: $maxTableCells);
         $inline = new InlineParser($context);
         $engine = new Engine(new Spans($context, $syntax, $links), $syntax, $inline, explode("\n", $source));
         $blocks = new Resolver($context, $inline)->document($engine->document());

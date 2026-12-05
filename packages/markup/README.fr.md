@@ -63,6 +63,7 @@ assainisseur.
 | `Adapter\AmmoniaPurifier`, `Adapter\Purifiers` : les mêmes politiques sur l'extension `ammonia`, là où elle est chargée | Implémentés et testés |
 | Un plafond sur chaque source, `maxBytes`, refusé par `InputTooLarge` avant qu'elle soit lue | Implémenté et testé |
 | Un budget de lignes sur chaque source Markdown, `maxLines`, refusé par `InputTooComplex` avant que ses lignes soient construites | Implémenté et testé |
+| Un budget de cellules de tableau sur chaque source, `maxTableCells`, cellules vides ajoutées comprises, refusé par `InputTooComplex` | Implémenté et testé |
 | Un plafond sur chaque HTML purifié, `maxBytes`, refusé par `InputTooLarge` avant qu'il soit purifié | Implémenté et testé |
 | Mentions, contenus intégrés, liens externes, ponctuation typographique, dans chaque format | Pas commencé |
 
