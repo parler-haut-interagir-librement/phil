@@ -88,10 +88,13 @@ chemin, de sa requête et de son fragment, où un destinataire garde son secret 
 https://hooks.example.com/… answered 500.` Une erreur de transport est transmise avec ses URL montrées ainsi, jamais
 comme exception précédente, puisque le client HTTP y écrit l'URL entière.
 
-Les entrées portent des renseignements personnels : un webhook est donc une URL `https` sur un hôte public.
-`Form::notify()` refuse `http`, `localhost` et les adresses des réseaux privés, de bouclage, de lien local ou réservés.
-Avec `symfony/http-client`, le notificateur publie par `NoPrivateNetworkHttpClient`, le service
-`phil_forms.webhook_client`, qui refuse au moment de la requête un nom qui se résout en une telle adresse.
+Les entrées portent des renseignements personnels : un webhook est donc une URL `https` sur un nom d'hôte public.
+`Form::notify()` la lit avec `phil/url`, comme un navigateur, et en garde la forme canonique,
+`https://xn--bcher-kva.example/hook` pour `HTTPS://Bücher.Example:443/a/../hook` ; il refuse `http`, une adresse IP,
+publique ou non, un nom seul comme `intranet`, un nom d'utilisateur ou un mot de passe, `localhost` et les noms sous
+`.localhost`, et une URL de plus de 2000 caractères une fois écrite en entier. Avec `symfony/http-client`, le
+notificateur publie par `NoPrivateNetworkHttpClient`, le service `phil_forms.webhook_client`, qui refuse au moment de
+la requête un nom qui se résout en une adresse d'un réseau privé, de bouclage, de lien local ou réservé.
 
 ## Les notificateurs de l'application
 

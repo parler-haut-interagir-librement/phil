@@ -13,6 +13,7 @@ use Phil\FormsBundle\Domain\Model\Entry;
 use Phil\FormsBundle\Domain\Model\Form;
 use Phil\FormsBundle\Domain\ValueObject\Field;
 use Phil\FormsBundle\Tests\Unit\Fixtures\Forms;
+use Phil\Url\Exception\InvalidUrl;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -42,10 +43,11 @@ final class FormTest extends TestCase
         $form->keepFor(1);
         $form->notify([]);
         self::assertSame([true, 1, [], null], [$form->isOpen(), $form->retentionDays(), $form->recipients(), $form->webhookUrl()]);
-        $form->notify([], 'https://'.str_repeat('a', 1992));
-        self::assertSame(2000, \strlen((string) $form->webhookUrl()));
-        $form->notify([], 'https://'.str_repeat('é', 1992));
-        self::assertSame(2000, mb_strlen((string) $form->webhookUrl()));
+        $form->notify([], 'https://hooks.example.com/'.str_repeat('a', 1974));
+        self::assertSame(Form::MAX_WEBHOOK_LENGTH, \strlen((string) $form->webhookUrl()));
+        // A letter outside ASCII is written percent-encoded, six characters, before the length is counted.
+        $form->notify([], 'https://hooks.example.com/'.str_repeat('é', 329));
+        self::assertSame('https://hooks.example.com/'.str_repeat('%C3%A9', 329), $form->webhookUrl());
     }
 
     /**
@@ -53,7 +55,7 @@ final class FormTest extends TestCase
      */
     public static function webhooksOnTheServersNetwork(): iterable
     {
-        foreach (['https://localhost:8080/hook' => 'https://localhost:8080/…', 'https://admin.localhost/' => null, 'https://127.0.0.1/x' => 'https://127.0.0.1/…', 'https://10.0.0.5/' => null, 'https://192.168.1.1/' => null, 'https://172.16.0.1/' => null, 'https://169.254.169.254/latest/meta-data' => 'https://169.254.169.254/…', 'https://0.0.0.0/' => null, 'https://[::1]/' => null, 'https://[fe80::1]/' => null, 'https://[fc00::1]/' => null, 'https://2130706433/' => null, 'https://user@127.0.0.1/' => 'https://127.0.0.1/…', 'https://LOCALHOST./' => null] as $url => $shown) {
+        foreach (['https://localhost:8080/hook' => 'https://localhost:8080/…', 'https://admin.localhost/' => null, 'https://LOCALHOST./' => null, 'https://Admin.LocalHost./x' => 'https://Admin.LocalHost./…'] as $url => $shown) {
             yield $url => [$url, $shown ?? $url];
         }
     }
@@ -67,13 +69,60 @@ final class FormTest extends TestCase
         Forms::registration()->notify([], $url);
     }
 
-    public function testAWebhookOnAPublicHostIsKept(): void
+    /**
+     * Read by `phil/url`, a webhook names its host: an IP address, public or not, a single name, a user name or a
+     * password are refused, so that no address of the server's own network can be written.
+     *
+     * @return iterable<string, array{string, string}>
+     */
+    public static function webhooksWithoutAHostName(): iterable
+    {
+        foreach ([
+            'https://127.0.0.1/x' => 'https://127.0.0.1/…', 'https://10.0.0.5/' => null, 'https://192.168.1.1/' => null,
+            'https://172.16.0.1/' => null, 'https://169.254.169.254/latest/meta-data' => 'https://169.254.169.254/…',
+            'https://0.0.0.0/' => null, 'https://[::1]/' => null, 'https://[fe80::1]/' => null, 'https://[fc00::1]/' => null,
+            'https://[::ffff:127.0.0.1]/' => null, 'https://2130706433/' => null, 'https://0x7f000001/' => null,
+            'https://127.1/' => null, 'https://8.8.8.8/x' => 'https://8.8.8.8/…', 'https://[2001:4860::8888]/' => null,
+            'https://intranet/hook' => 'https://intranet/…', 'https://hooks.example.123/' => null,
+            'https://user@127.0.0.1/' => 'https://127.0.0.1/…', 'https://user:secret@hooks.example.com/' => 'https://hooks.example.com/…',
+            'https://@hooks.example.com/' => 'https://hooks.example.com/', 'https://hooks.example.com:0/' => null,
+            'https://hooks..example.com/' => null, 'https://-hooks.example.com/' => null,
+        ] as $url => $shown) {
+            yield $url => [$url, $shown ?? $url];
+        }
+    }
+
+    #[DataProvider('webhooksWithoutAHostName')]
+    public function testAWebhookWithoutAHostNameIsRefused(string $url, string $shown): void
+    {
+        try {
+            Forms::registration()->notify([], $url);
+            self::fail($url);
+        } catch (InvalidForm $invalidForm) {
+            self::assertSame(\sprintf('"%s" is not an https URL on a host name.', $shown), $invalidForm->getMessage());
+            // The reason of phil/url, whose message shows the address by its origin at most.
+            self::assertInstanceOf(InvalidUrl::class, $invalidForm->getPrevious());
+        }
+    }
+
+    public function testAWebhookOnAPublicHostIsKeptInItsCanonicalForm(): void
     {
         $form = Forms::registration();
 
-        foreach (['https://hooks.example.com/forms', 'https://8.8.8.8/x', 'https://[2001:4860::8888]/', 'https://example.com:8443/x?y=1#z', 'https://user:secret@hooks.example.com/', 'https://1password.example/hook', 'https://hooks.example1/', 'https://4.example/'] as $url) {
+        foreach ([
+            'https://hooks.example.com/forms' => null,
+            'https://example.com:8443/x?y=1#z' => null,
+            'https://1password.example/hook' => null,
+            'https://hooks.example1/' => null,
+            'https://4.example/' => null,
+            'https://hooks.example.com' => 'https://hooks.example.com/',
+            'HTTPS://Hooks.Example.COM:443/a/../forms' => 'https://hooks.example.com/forms',
+            'https://hooks.example.com./forms?' => 'https://hooks.example.com/forms',
+            'https://bücher.example/hook' => 'https://xn--bcher-kva.example/hook',
+            " https://hooks.example.com/forms\n" => 'https://hooks.example.com/forms',
+        ] as $url => $kept) {
             $form->notify([], $url);
-            self::assertSame($url, $form->webhookUrl());
+            self::assertSame($kept ?? $url, $form->webhookUrl(), $url);
         }
     }
 
@@ -102,32 +151,52 @@ final class FormTest extends TestCase
                 $form->notify([], 'ftp://example.com');
 
                 return $form;
-            }, '"ftp://example.com" is not an https URL.'],
+            }, '"ftp://example.com" is not an https URL on a host name.'],
             [static function () use ($form): Form {
                 $form->notify([], 'https://');
 
                 return $form;
-            }, '"https://" is not an https URL.'],
+            }, '"https://" is not an https URL on a host name.'],
             [static function () use ($form): Form {
-                $form->notify([], "https://example.com\n");
+                $form->notify([], "https://exam\nple.com");
 
                 return $form;
-            }, '"https://example.com" is not an https URL.'],
+            }, '"https://example.com" is not an https URL on a host name.'],
+            [static function () use ($form): Form {
+                $form->notify([], 'https://hooks.example.com/a b');
+
+                return $form;
+            }, '"https://hooks.example.com/…" is not an https URL on a host name.'],
             [static function () use ($form): Form {
                 $form->notify([], 'x https://example.com');
 
                 return $form;
-            }, '"…" is not an https URL.'],
+            }, '"…" is not an https URL on a host name.'],
             [static function () use ($form): Form {
-                $form->notify([], 'https://'.str_repeat('a', 1993));
+                $form->notify([], 'https://'.str_repeat('a', 64).'.example/');
 
                 return $form;
-            }, '"https://'.str_repeat('a', 92).'" is not an https URL.'],
+            }, '"https://'.str_repeat('a', 64).'.example/" is not an https URL on a host name.'],
+            [static function () use ($form): Form {
+                $form->notify([], 'https://hooks.example.com/'.str_repeat('a', 1975));
+
+                return $form;
+            }, 'A webhook URL is 2000 characters at most once written in full; "https://hooks.example.com/…" is 2001.'],
+            [static function () use ($form): Form {
+                $form->notify([], 'https://hooks.example.com/'.str_repeat('é', 330));
+
+                return $form;
+            }, 'A webhook URL is 2000 characters at most once written in full; "https://hooks.example.com/…" is 2006.'],
+            [static function () use ($form): Form {
+                $form->notify([], 'https://hooks.example.com/'.str_repeat('a', 2100));
+
+                return $form;
+            }, '"https://hooks.example.com/…" is not an https URL on a host name.'],
             [static function () use ($form): Form {
                 $form->notify([], 'http://hooks.example.com/forms');
 
                 return $form;
-            }, '"http://hooks.example.com/…" is not an https URL.'],
+            }, '"http://hooks.example.com/…" is not an https URL on a host name.'],
         ] as [$call, $message]) {
             try {
                 $call();

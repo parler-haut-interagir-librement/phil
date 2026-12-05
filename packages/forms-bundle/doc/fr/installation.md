@@ -8,6 +8,7 @@
 | `doctrine/orm` | ^3.7 | Les formulaires et les entrées |
 | `phil/spam-protection-bundle` | ^0.1 | La protection de chaque formulaire |
 | `phil/standard-webhooks` | ^0.1 | La signature des webhooks |
+| `phil/url` | ^0.1.6 | La lecture de l'URL du webhook |
 | `symfony/form`, `symfony/http-foundation`, `symfony/http-kernel` | ^8.2 | La page d'un formulaire |
 | `symfony/dependency-injection`, `symfony/config`, `symfony/uid` | ^8.2 | Le bundle ; les identifiants |
 | `psr/clock` | ^1.0 | La réception et l'expiration d'une entrée, et l'horodatage du webhook ; le service `clock` du conteneur, que FrameworkBundle enregistre une fois `symfony/clock` installé |

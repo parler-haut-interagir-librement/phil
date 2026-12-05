@@ -80,8 +80,8 @@ $repository->save($form);
 
 ## Prérequis
 
-PHP 8.5 ou plus récent avec `ext-filter` et `ext-mbstring` ; Doctrine ORM 3.7 ; `phil/spam-protection-bundle` 0.1 et
-`phil/standard-webhooks` 0.1 ; les composants Form, HttpFoundation et HttpKernel, Uid et DependencyInjection de Symfony
+PHP 8.5 ou plus récent avec `ext-filter` et `ext-mbstring` ; Doctrine ORM 3.7 ; `phil/spam-protection-bundle` 0.1,
+`phil/standard-webhooks` 0.1 et `phil/url` 0.1.6 ; les composants Form, HttpFoundation et HttpKernel, Uid et DependencyInjection de Symfony
 8.2 ; l'horloge de PSR-20 ; Twig 3. Symfony Mailer, le client HTTP, Console et Routing sont facultatifs, tout comme
 `phil/privacy-bundle` et le cœur de Symfony Security ; `symfony/key-management` scelle les valeurs des champs sensibles,
 et un formulaire qui en a un est refusé sans scelleur ; `phil/form-logic` applique les conditions dans le navigateur
