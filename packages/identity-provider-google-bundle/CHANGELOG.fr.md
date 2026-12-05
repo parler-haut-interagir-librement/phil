@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7b488120b2b5af049c0941f9ce56c3990fe6a388890122dd2c48aae115738cab -->
+<!-- phil-dev source-sha256=e618673df1b9dbfb96126956cc4b863a472c7548db638d3239c5d35a72956144 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -55,6 +55,16 @@ La prochaine version est la 0.2.0-alpha : le récepteur des événements de séc
 - La `JsonException` d'une réponse de Google qui n'est pas un objet JSON nomme son adresse par son origine seule, `/…`
   tenant lieu de son chemin, de sa requête et de son fragment. Requiert `phil/url` 0.1.6-alpha ; les versions
   antérieures ne sont plus acceptées.
+- `StaleDiscoveryDocument` enveloppe le pool de cache des deux `OidcDiscovery` de Symfony — le document de découverte
+  de Google et le document de configuration de la protection entre comptes — avec le même repli que
+  `StaleSigningKeys` : une fois sa journée de fraîcheur finie, un document que Google ne peut plus servir — une panne,
+  une coupure du réseau, un document que `OidcDiscovery` refuse — est remplacé par la dernière copie vérifiée et
+  enregistrée, pour au plus 24 heures, mise en cache 60 secondes à la fois, son émetteur vérifié de nouveau à la
+  lecture. Sans lui, la copie des clés ne servait à rien une fois illisible le document qui nomme leur adresse : chaque
+  connexion échouait, et le point d'entrée des événements de sécurité répondait `503`. Chaque fois, un avertissement
+  est journalisé et `DiscoveryDocumentServedStale` est distribué. `StaleSigningKeys` et `StaleDiscoveryDocument`
+  partagent `KeptCopies`, qui ne garde plus une valeur que le calcul a demandé de ne pas enregistrer, et met en cache la
+  copie qu'il sert même quand le calcul a demandé autre chose avant d'échouer.
 
 ## 0.1.0-alpha - 2026-12-01
 
