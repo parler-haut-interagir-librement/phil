@@ -30,7 +30,7 @@
         "ext-sodium": "*",
         "doctrine/dbal": "^4.6",
         "phil/rate-limit": "^0.1@dev",
-        "phil/url": "^0.1.2@dev",
+        "phil/url": "^0.1.6@dev",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",
         "psr/log": "^3.0",

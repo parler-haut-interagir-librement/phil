@@ -25,6 +25,10 @@ The next version is 0.2.0-alpha: the receiver of security events needs a lock fa
 - `StateNotKept`, thrown when a store did not write what a security event asked of it.
 - symfony/lock and symfony/cache-contracts are required.
 
+### Changed
+
+- Requires `phil/safe-http` 0.3.0-alpha, released beside this version; earlier versions are no longer accepted.
+
 ### Security
 
 - Requires `web-token/jwt-library` 4.2.10 or later in 4.2, or 4.3.1 or later, which fix three advisories: ECDH-SS no

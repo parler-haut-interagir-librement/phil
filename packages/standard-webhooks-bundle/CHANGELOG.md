@@ -4,6 +4,14 @@ All notable changes to `phil/standard-webhooks-bundle` will be documented in thi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.2-alpha.
+
+### Changed
+
+- Requires `phil/url` 0.1.6-alpha, released beside this version; earlier versions are no longer accepted.
+
 ## 0.4.1-alpha - 2026-12-02
 
 ### Added

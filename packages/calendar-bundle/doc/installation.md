@@ -12,7 +12,7 @@
 | `doctrine/dbal` | ^4.5 | The counts and lists of attendees |
 | `symfony/workflow`, `symfony/event-dispatcher-contracts` | ^8.2, ^3.6 | The workflow of proposals, and its events |
 | `symfony/translation-contracts` | ^3.8 | The request's locale, read from the translator and its `LocaleSwitcher` |
-| `phil/url` | ^0.1@dev | The page and the image of an event, read as a browser reads them |
+| `phil/url` | ^0.1.6@dev | The page and the image of an event, read as a browser reads them |
 | `doctrine/orm` | ^3.7 | The entities and the repository |
 | `symfony/dependency-injection`, `symfony/config` | ^8.2 | The bundle class and its configuration |
 | `symfony/form`, `symfony/options-resolver`, `symfony/validator` | ^8.2 | The event form and its draft |

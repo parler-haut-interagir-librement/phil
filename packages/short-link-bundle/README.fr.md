@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4c9769fe11754dfb54eed6ed01e2180a7bb54c5c408af988b7817ee1f95da908 -->
+<!-- phil-dev source-sha256=bdaadec40ef3bb54ebb2b99b64a39d58f4876449a8d7c171f692385dbd9ed662 -->
 # phil/short-link-bundle
 
 **Liens courts pour Symfony sur des domaines dédiés : des codes au format Sqids, des dates de validité, un nombre
@@ -86,7 +86,7 @@ $shortLinks->url($link); // https://go.example.com/Xk3mQp
 ## Prérequis
 
 PHP 8.5 ou une version plus récente, Symfony 8.2 ou une version plus récente, Doctrine ORM 3.7 et DBAL 4.5 ou une
-version plus récente, et `phil/url` 0.1.3, qui exige les extensions intl, mbstring et URI. L'administration a besoin de
+version plus récente, et `phil/url` 0.1.6, qui exige les extensions intl, mbstring et URI. L'administration a besoin de
 Twig, des formulaires, du traducteur, de la sécurité et de ses jetons CSRF ; la vérification d'une cible a besoin de
 phil/safe-http ; l'enregistreur de la mesure d'audience a besoin de phil/analytics-bundle.
 

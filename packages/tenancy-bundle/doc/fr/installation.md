@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ba4628de5695a1e61af06227426ff15401396f9e0eb4265c688808a555e921ed -->
+<!-- phil-dev source-sha256=c3f46537e036f4a5add4c729dcc0ff3bd7c845d1983e7f81dd7ba35cd07e0c67 -->
 # Installation
 
 ## Prérequis
@@ -12,7 +12,7 @@
 | `symfony/dependency-injection` | ^8.2 | La classe du bundle est un `AbstractBundle` |
 | `symfony/config` | ^8.2 | L'arbre de configuration du bundle |
 | `symfony/http-foundation`, `symfony/http-kernel`, `symfony/routing` | ^8.2 | Le stockage en session, les écouteurs de requêtes, le changement et l'argument `#[CurrentTenant]` |
-| `phil/url` | ^0.1@dev | Les hôtes de `phil_tenancy.hosts`, lus comme l'hôte d'une adresse web |
+| `phil/url` | ^0.1.6@dev | Les hôtes de `phil_tenancy.hosts`, lus comme l'hôte d'une adresse web |
 | `psr/event-dispatcher` | ^1.0 | L'événement `HostTenantResolved` |
 
 | Suggéré | Pour |

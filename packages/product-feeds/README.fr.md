@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a04c63a1866c4056fa86de1ab6fb53bb7aea763e02b9448868f90d65c1295a81 -->
+<!-- phil-dev source-sha256=d7b14b02a178b77758b551f94a25ccc56877fb720171f7cfcacb36abecb82908 -->
 # phil/product-feeds
 
 **Flux de produits pour les comparateurs et les places de marché, écrit dans un fichier en mémoire constante puis mis
@@ -81,7 +81,7 @@ echo $feed->items; // 1
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente avec `ext-mbstring` ; `phil/money` 0.1 et `phil/url` 0.1.4, qui exige les
+PHP 8.5 ou une version plus récente avec `ext-mbstring` ; `phil/money` 0.1 et `phil/url` 0.1.6, qui exige les
 extensions intl et URI.
 
 ## Contribuer

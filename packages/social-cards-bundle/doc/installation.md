@@ -11,7 +11,7 @@ composer require phil/social-cards-bundle
 | PHP | 8.5 or later, with GD and FreeType | The cards |
 | `phil/social-cards` | ^0.1.1 | The metadata, the tags, the cards, the reader |
 | `symfony/http-kernel`, `symfony/http-foundation`, `symfony/routing` | ^8.2 | The page's request, the card's route |
-| `phil/safe-http` | ^0.1 or ^0.2 | The guarded client of the previews |
+| `phil/safe-http` | ^0.3 | The guarded client of the previews |
 | `symfony/cache-contracts` | ^3.6 | The cache of the previews |
 | `twig/twig` | ^3.21 | `social_meta()` and `social_page()` |
 | `symfony/config`, `symfony/dependency-injection` | ^8.2 | The configuration and the services |

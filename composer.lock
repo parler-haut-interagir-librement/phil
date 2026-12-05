@@ -4792,11 +4792,11 @@
             "dist": {
                 "type": "path",
                 "url": "packages/ux-kit",
-                "reference": "9be1c4b4f0903e6c1547d2c57a97338d35b5c17a"
+                "reference": "feb798ad75755244ef6cad21584e53a508da54fd"
             },
             "require": {
                 "ext-mbstring": "*",
-                "phil/url": "^0.1.3@dev",
+                "phil/url": "^0.1.6@dev",
                 "php": ">=8.5",
                 "psr/log": "^3.0",
                 "symfony/config": "^8.2",

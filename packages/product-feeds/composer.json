@@ -23,7 +23,7 @@
         "php": ">=8.5",
         "ext-mbstring": "*",
         "phil/money": "^0.1@dev",
-        "phil/url": "^0.1.4@dev"
+        "phil/url": "^0.1.6@dev"
     },
     "require-dev": {
         "ext-dom": "*",

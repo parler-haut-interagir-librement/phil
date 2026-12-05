@@ -11,6 +11,8 @@ The next version is 0.1.3-alpha.
 ### Changed
 
 - Requires `phil/ddd-bundle` 0.3, the minor version published on 2026-12-01, and no earlier one.
+- The development requirements take `phil/url` 0.1.6-alpha, released beside this version; earlier versions are no longer
+  accepted.
 
 ## 0.1.2-alpha - 2026-11-26
 

@@ -27,7 +27,7 @@
     },
     "require-dev": {
         "phil/publishing": "^0.1@dev",
-        "phil/url": "^0.1@dev",
+        "phil/url": "^0.1.6@dev",
         "phpunit/phpunit": "^13.4"
     },
     "suggest": {

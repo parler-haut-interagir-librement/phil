@@ -8,6 +8,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.6.1-alpha.
 
+### Changed
+
+- Requires `phil/url` 0.1.6-alpha, released beside this version; earlier versions are no longer accepted.
+
 ### Security
 
 - The xAPI endpoints of `Cmi5Controller`, outside the application's firewall, read the whole body before its bound: the
@@ -17,7 +21,7 @@ The next version is 0.6.1-alpha.
   state document.
 - `ScormController::commit()` reads the commit with `RequestBody::read()`: a `Content-Length` past `MAX_BYTES` is read
   as text, so that a length too long for an integer is refused as well.
-- Requires `phil/safe-http`, a development requirement and a suggestion until now.
+- Requires `phil/safe-http` 0.3.0-alpha, a development requirement and a suggestion until now.
 
 ## 0.6.0-alpha - 2026-12-01
 

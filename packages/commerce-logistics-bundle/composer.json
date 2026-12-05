@@ -30,7 +30,7 @@
         "phil/commerce-bundle": "^0.5.4@dev",
         "phil/ddd-bundle": "^0.3@dev",
         "phil/money": "^0.1@dev",
-        "phil/url": "^0.1.2@dev",
+        "phil/url": "^0.1.6@dev",
         "psr/clock": "^1.0",
         "symfony/clock": "^8.2",
         "symfony/config": "^8.2",

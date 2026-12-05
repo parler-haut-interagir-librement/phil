@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=72c44094d1041cb4166a37aa40864d2a42a55e5910203b50db5306951932c3e3 -->
+<!-- phil-dev source-sha256=c6eb5160101ce61c412cddd2560a09a1606cab3f37190ff0ce38fe71f6436bc5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,13 +11,18 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.1.4-alpha.
 
+### Modifié
+
+- Exige `phil/url` 0.1.6-alpha, publiée en même temps que cette version ; les versions antérieures ne sont plus
+  acceptées.
+
 ### Sécurité
 
 - `ProgressController`, dont la vérification de l'origine n'est pas une connexion, lit le visionnement avec
   `RequestBody::read()` de phil/safe-http : un `Content-Length` qui annonce plus que `MAX_BYTES` reçoit un `413` avant
   qu'un octet soit lu, là où le corps était d'abord lu jusqu'à un octet au-delà du kilooctet ; un corps sans longueur, ou
   plus long que ce qu'annonce sa longueur, est encore lu jusqu'à un octet au-delà et pas plus loin. Exige
-  `phil/safe-http`.
+  `phil/safe-http` 0.3.0-alpha.
 
 ## 0.1.3-alpha - 2026-12-01
 

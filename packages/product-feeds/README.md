@@ -78,7 +78,7 @@ echo $feed->items; // 1
 
 ## Requirements
 
-PHP 8.5 or later with `ext-mbstring`; `phil/money` 0.1 and `phil/url` 0.1.4, which requires the intl and URI
+PHP 8.5 or later with `ext-mbstring`; `phil/money` 0.1 and `phil/url` 0.1.6, which requires the intl and URI
 extensions.
 
 ## Contributing

@@ -28,6 +28,7 @@ ALTER TABLE phil_commerce_logistics_purchase_order ADD version INT DEFAULT 1 NOT
 - `Reservation` and `PurchaseOrder` carry a Doctrine version column, as `StockLevel` does: a flush that changes one over
   a copy another request changed since it was read throws Doctrine's `OptimisticLockException`, and the caller retries
   that unit of work in a new entity manager.
+- Requires `phil/url` 0.1.6-alpha, released beside this version; earlier versions are no longer accepted.
 
 ### Fixed
 

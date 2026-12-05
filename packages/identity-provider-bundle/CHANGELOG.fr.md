@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8311223f99d7b5dc69579da133707714ddade4252b0aec4c1a226d324254496f -->
+<!-- phil-dev source-sha256=8fe163754a11705447e711a1b4c92eb2d96913d2121d28cf5d2db7ee7184c9de -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -42,6 +42,8 @@ La prochaine version est la 0.5.0-alpha : un changement d'adresse attend son lie
   celle-là qu'on envoie au fournisseur de clés d'accès.
 - `AccountMailer` gagne `sendEmailChange()` et `sendEmailChanged()`, avec les gabarits `email/confirm_email` et
   `email/email_changed` ; une implémentation à soi les ajoute.
+- Exige `phil/safe-http` 0.3.0-alpha et `phil/url` 0.1.6-alpha, publiées en même temps que cette version ; les versions
+  antérieures ne sont plus acceptées.
 
 ### Sécurité
 

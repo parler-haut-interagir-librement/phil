@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=773e0c5245878f349b51ffcab9cca2606425a9cd7caf23ab514d968682f69192 -->
+<!-- phil-dev source-sha256=ac2f0b803753ad07ce17563ff1b7706ab5123c5ea24dfe0ccbef6699201349f6 -->
 # Installation
 
 | Prérequis | Version | Pourquoi |
@@ -13,7 +13,7 @@
 | `doctrine/dbal` | ^4.5 | Les décomptes et les listes de participants |
 | `symfony/workflow`, `symfony/event-dispatcher-contracts` | ^8.2, ^3.6 | Le flux de travail des propositions, et ses événements |
 | `symfony/translation-contracts` | ^3.8 | La locale de la requête, lue à partir du traducteur et de son `LocaleSwitcher` |
-| `phil/url` | ^0.1@dev | La page et l'image d'un événement, lues comme un navigateur les lit |
+| `phil/url` | ^0.1.6@dev | La page et l'image d'un événement, lues comme un navigateur les lit |
 | `doctrine/orm` | ^3.7 | Les entités et le dépôt |
 | `symfony/dependency-injection`, `symfony/config` | ^8.2 | La classe du bundle et sa configuration |
 | `symfony/form`, `symfony/options-resolver`, `symfony/validator` | ^8.2 | Le formulaire d'événement et son brouillon |

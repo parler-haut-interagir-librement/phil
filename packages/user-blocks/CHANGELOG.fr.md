@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=be63ac0a3f90c8ad03afb0553349f7b88b014bdec538db90e1174714ab557711 -->
+<!-- phil-dev source-sha256=01de05db2253c11904854d853b7769b66eff14245585678e97c6d590e418c80a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/user-blocks` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Modifié
+
+- Exige `phil/url` 0.1.6-alpha, publiée en même temps que cette version ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.0-alpha - 2026-12-02
 

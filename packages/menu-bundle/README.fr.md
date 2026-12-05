@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=34b518839fb96d994a0e49efa5bdc0bc56cddbb82f3a2452ac6c7f972e670d03 -->
+<!-- phil-dev source-sha256=ed4ce0c5c79e470616cee8a61cca539e4fb74bad4beb0a5686fc0d2af6ddf631 -->
 # phil/menu-bundle
 
 **Des menus de navigation et des fils d'Ariane pour Symfony, avec la page courante du visiteur marquée.**
@@ -72,7 +72,7 @@ final class MainMenu implements MenuBuilder
 
 ## Prérequis
 
-PHP 8.5 ou plus récent avec `ext-mbstring` ; `phil/url` 0.1.3, qui requiert les extensions intl, mbstring et URI ;
+PHP 8.5 ou plus récent avec `ext-mbstring` ; `phil/url` 0.1.6, qui requiert les extensions intl, mbstring et URI ;
 `symfony/config`, `symfony/dependency-injection` et `symfony/http-foundation` 8.2 ou plus récent. Twig est facultatif ;
 les gabarits utilisent le `path()` du routeur.
 

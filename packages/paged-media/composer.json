@@ -28,7 +28,7 @@
         "ext-mbstring": "*",
         "ext-uri": "*",
         "ext-zlib": "*",
-        "phil/url": "^0.1.2@dev"
+        "phil/url": "^0.1.6@dev"
     },
     "require-dev": {
         "ext-openssl": "*",

@@ -23,7 +23,7 @@
         "php": ">=8.5",
         "ext-ctype": "*",
         "ext-mbstring": "*",
-        "phil/url": "^0.1.2@dev"
+        "phil/url": "^0.1.6@dev"
     },
     "require-dev": {
         "ext-dom": "*",

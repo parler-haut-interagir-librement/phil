@@ -28,7 +28,7 @@
         "ext-openssl": "*",
         "ext-sodium": "*",
         "phil/identity-provider-bundle": "^0.4.3@dev",
-        "phil/safe-http": "^0.2.5@dev",
+        "phil/safe-http": "^0.3.0@dev",
         "phil/url": "^0.1.6@dev",
         "psr/cache": "^3.0",
         "psr/clock": "^1.0",

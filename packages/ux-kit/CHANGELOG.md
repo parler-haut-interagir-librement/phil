@@ -21,6 +21,7 @@ The next version is 0.8.0-alpha.
 ### Changed
 
 - The development requirements include `symfony/ux-image` 3.8, which is suggested.
+- Requires `phil/url` 0.1.6-alpha, released beside this version; earlier versions are no longer accepted.
 
 ## 0.7.1-alpha - 2026-11-26
 

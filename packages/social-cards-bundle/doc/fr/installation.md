@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d93e40ddc9d6d0f635aafa658191a5246381f711e93ad293a2e46b654253f91c -->
+<!-- phil-dev source-sha256=123e024270e2cf738fede37ee044396cc06fa9486d4de1551f2100fd56f59271 -->
 # Installation
 
 ```sh
@@ -12,7 +12,7 @@ composer require phil/social-cards-bundle
 | PHP | 8.5 ou plus récent, avec GD et FreeType | Les cartes |
 | `phil/social-cards` | ^0.1.1 | Les métadonnées, les balises, les cartes, le lecteur |
 | `symfony/http-kernel`, `symfony/http-foundation`, `symfony/routing` | ^8.2 | La requête de la page, la route de la carte |
-| `phil/safe-http` | ^0.1 ou ^0.2 | Le client protégé des aperçus |
+| `phil/safe-http` | ^0.3 | Le client protégé des aperçus |
 | `symfony/cache-contracts` | ^3.6 | Le cache des aperçus |
 | `twig/twig` | ^3.21 | `social_meta()` et `social_page()` |
 | `symfony/config`, `symfony/dependency-injection` | ^8.2 | La configuration et les services |

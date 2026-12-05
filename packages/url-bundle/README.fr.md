@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=298d6968ca507967724f07bd2b8124c9601f462c676235654238ef7ab0eea2c2 -->
+<!-- phil-dev source-sha256=16edd6f2d82e3599c057b03c454940fa921c224761491aa7cda249febc275540 -->
 # phil/url-bundle
 
 **Des champs de lien qui détectent leur genre, une contrainte de validation, un type de colonne et des filtres Twig.**
@@ -58,7 +58,7 @@ public ?string $social = null;
 
 ## Prérequis
 
-PHP 8.5 ou plus récent ; `phil/url` 0.1.3 et `phil/enums` 0.3 ; `symfony/config`, `symfony/dependency-injection`,
+PHP 8.5 ou plus récent ; `phil/url` 0.1.6 et `phil/enums` 0.3 ; `symfony/config`, `symfony/dependency-injection`,
 `symfony/form`, `symfony/options-resolver` et `symfony/validator` 8.2 ou plus récent. Doctrine DBAL et Twig sont
 facultatifs : sans DBAL, le bundle démarre et laisse de côté le type de colonne, sa seule fonctionnalité qui a besoin d'une
 base de données.

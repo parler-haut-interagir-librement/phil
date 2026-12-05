@@ -21,6 +21,7 @@ The next version is 0.4.4-alpha.
 
 - The JSON answer to a decision adds `forget`, the names the refused categories keep in local and session storage.
 - `ConsentController` takes `WithdrawnCookies` after the cookie inventory.
+- Requires `phil/url` 0.1.6-alpha, released beside this version; earlier versions are no longer accepted.
 
 ### Security
 

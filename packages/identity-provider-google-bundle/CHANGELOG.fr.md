@@ -27,6 +27,11 @@ La prochaine version est la 0.2.0-alpha : le récepteur des événements de séc
 - `StateNotKept`, levée quand un magasin n'a pas écrit ce qu'un événement de sécurité lui demandait.
 - symfony/lock et symfony/cache-contracts sont requis.
 
+### Modifié
+
+- Exige `phil/safe-http` 0.3.0-alpha, publiée en même temps que cette version ; les versions antérieures ne sont plus
+  acceptées.
+
 ### Sécurité
 
 - Requiert `web-token/jwt-library` 4.2.10 ou plus récente en 4.2, ou 4.3.1 ou plus récente, qui corrigent trois avis :

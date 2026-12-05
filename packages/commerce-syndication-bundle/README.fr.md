@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a3b83fbd648f36cdedf15efb1247b46f120153cf20db53b4e2f1f5b2a9ab2c74 -->
+<!-- phil-dev source-sha256=cc8821c3dc5edb3d02827401d60f19776789f645ec7a3b1a6e3a61bb4c2723f3 -->
 <!-- phil-dev source-sha256=0 -->
 # phil/commerce-syndication-bundle
 
@@ -87,7 +87,7 @@ phil_commerce_syndication:
 ## Prérequis
 
 PHP 8.5 ou plus récent ; `phil/commerce-bundle`, `phil/standard-webhooks`, `phil/ddd-bundle`, `phil/money` et
-`phil/url` 0.1, `phil/safe-http` 0.2 ;
+`phil/url` 0.1, `phil/safe-http` 0.3 ;
 Doctrine ORM 3.7 et DBAL 4.5 ; `psr/clock` 1.0 ; `symfony/config`, `symfony/dependency-injection`,
 `symfony/http-foundation` et `symfony/uid` 8.2 ou plus récent ; `symfony/service-contracts` 3.8 ;
 `symfony/polyfill-php86` 1.37. `ext-sodium` vient avec `phil/standard-webhooks`, le client HTTP de Symfony avec

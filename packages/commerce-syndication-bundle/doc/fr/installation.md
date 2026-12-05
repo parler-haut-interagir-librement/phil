@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2f6f37657b68e300b036759e82372179d7053e2bdad0dcea4a7ebd09df23b563 -->
+<!-- phil-dev source-sha256=e6c87dd1295dcdddf998725588e26c9b7bb4568c1824b40cd6ec52ca6ea7c6d0 -->
 <!-- phil-dev source-sha256=0 -->
 # Installation
 
@@ -18,8 +18,8 @@
 | `symfony/http-foundation` | ^8.2 | Le contrôleur auquel publient les partenaires |
 | `symfony/uid` | ^8.2 | Les identifiants des messages et du registre |
 | `symfony/dependency-injection`, `symfony/config` | ^8.2 | La classe du bundle et son arbre de configuration |
-| `phil/url` | ^0.1@dev | La lecture du point de terminaison d'un partenaire : une adresse https d'un nom d'hôte public |
-| `phil/safe-http` | ^0.2.1@dev | `HttpClientTransport`, qui livre les messages par le client HTTP de Symfony et refuse les réseaux privés |
+| `phil/url` | ^0.1.6@dev | La lecture du point de terminaison d'un partenaire : une adresse https d'un nom d'hôte public |
+| `phil/safe-http` | ^0.3.0@dev | `HttpClientTransport`, qui livre les messages par le client HTTP de Symfony et refuse les réseaux privés |
 | `symfony/service-contracts` | ^3.8 | La remise à zéro du client du transport entre les messages d'un worker |
 | `symfony/console` | suggéré | La commande `phil:commerce-syndication:deliver` |
 

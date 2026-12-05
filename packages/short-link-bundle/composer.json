@@ -28,7 +28,7 @@
         "phil/qr-code": "^0.1.1@dev",
         "phil/rate-limit": "^0.1.1@dev",
         "phil/redirects-bundle": "^0.1.2@dev",
-        "phil/url": "^0.1.4@dev",
+        "phil/url": "^0.1.6@dev",
         "psr/clock": "^1.0",
         "psr/log": "^3.0",
         "symfony/config": "^8.2",
@@ -44,7 +44,7 @@
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
         "phil/analytics-bundle": "^0.2@dev",
-        "phil/safe-http": "^0.2@dev",
+        "phil/safe-http": "^0.3.0@dev",
         "phpunit/phpunit": "^13.4",
         "psr/cache": "^3.0",
         "roave/security-advisories": "dev-latest",

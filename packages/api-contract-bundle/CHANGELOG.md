@@ -20,9 +20,9 @@ The next version is 0.3.4-alpha.
 ### Security
 
 - `IdempotencyListener` reads the body it fingerprints with `RequestBody::read()` of phil/safe-http, to
-  `idempotency.max_body_bytes` and no further: a longer body is a `413` problem, `BODY_TOO_LARGE`, before a byte is
-  read when its `Content-Length` says so, and no key is reserved. The whole body was read into memory first, however
-  long, before the controller ran. Requires `phil/safe-http`.
+  `idempotency.max_body_bytes` and no further: a longer body is a `413` problem, `BODY_TOO_LARGE`, before a byte is read
+  when its `Content-Length` says so, and no key is reserved. The whole body was read into memory first, however long,
+  before the controller ran. Requires `phil/safe-http` 0.3.0-alpha.
 
 ## 0.3.3-alpha - 2026-11-27
 

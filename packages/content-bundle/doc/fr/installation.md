@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ee281f8ac7fd78f1198cf38d73b525699e9c76160f574a5bace26c7481c4e4ae -->
+<!-- phil-dev source-sha256=1d5b092e89df4c055ff22d8272bab50b79bb5ea38d402fd0f65b9e0942bade8e -->
 # Installation
 
 ## Prérequis
@@ -18,7 +18,7 @@
 | `symfony/console` | `^8.2` | Les commandes `phil:content:*`. |
 | `symfony/yaml` | `^8.2` | L'option `--file` des commandes lit du YAML. |
 | `phil/slug` | `^0.1` | `Slug`, l'adresse d'une ligne localisée, partagée avec les autres bundles qui gardent des slugs. |
-| `phil/url` | `^0.1` | `Url`, un lien vers un autre site, une URL canonique, et l'adresse que portent les événements de page. |
+| `phil/url` | `^0.1.6` | `Url`, un lien vers un autre site, une URL canonique, et l'adresse que portent les événements de page. |
 | `phil/publishing` | `^0.1@dev` | `PagePublished` et `PageRetired`, les événements que `ContentManager` répartit quand une page passe en ligne ou hors ligne. |
 | `phil/sitemap` | `^0.1@dev` | `UrlProvider`, par lequel les contenus publiés donnent leurs pages au plan du site. |
 | `symfony/string` | `^8.2` | La clé de ressource par défaut d'une racine est le nom court de sa classe en snake case. |

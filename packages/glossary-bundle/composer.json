@@ -25,7 +25,7 @@
         "ext-intl": "*",
         "ext-mbstring": "*",
         "doctrine/orm": "^3.8",
-        "phil/url": "^0.1.2@dev",
+        "phil/url": "^0.1.6@dev",
         "psr/clock": "^1.0",
         "symfony/cache-contracts": "^3.8",
         "symfony/clock": "^8.2",

@@ -82,7 +82,7 @@ $shortLinks->url($link); // https://go.example.com/Xk3mQp
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2 or later, Doctrine ORM 3.7 and DBAL 4.5 or later, and `phil/url` 0.1.3, which requires
+PHP 8.5 or later, Symfony 8.2 or later, Doctrine ORM 3.7 and DBAL 4.5 or later, and `phil/url` 0.1.6, which requires
 the intl, mbstring and URI extensions. The administration needs Twig, the forms, the translator, the security and its
 CSRF tokens; the check of a target needs phil/safe-http; the analytics recorder needs phil/analytics-bundle.
 

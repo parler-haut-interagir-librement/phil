@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c7f5e8b122bb59282b5279e0b1dde034131409d774e36cae6f4f2947b2e00777 -->
+<!-- phil-dev source-sha256=37be06a2d2e1036ea16b29d66ee4e735307283da6880ef10c0117441f599cf47 -->
 # Installation
 
 ## Prérequis
@@ -6,9 +6,9 @@
 | Paquet | Version | Sert à |
 |---|---|---|
 | PHP | 8.5 ou plus récent, avec mbstring et XMLWriter | Les vérifications des entrées, les écrivains Atom et RSS |
-| `phil/url` | ^0.1 | Chaque adresse : les pages, les entrées, les concentrateurs |
+| `phil/url` | ^0.1.6 | Chaque adresse : les pages, les entrées, les concentrateurs |
 | `phil/publishing` | ^0.1 | `PagePublished` et `PageRetired`, qui annoncent un flux |
-| `phil/safe-http` | ^0.2 | Les requêtes aux concentrateurs |
+| `phil/safe-http` | ^0.3 | Les requêtes aux concentrateurs |
 | `symfony/http-foundation`, `symfony/http-kernel`, `symfony/routing` | ^8.2 | Les flux servis |
 | `symfony/messenger` | ^8.2 | Les annonces aux concentrateurs |
 | `twig/twig` | ^3.21 | `phil_feed_links()` |

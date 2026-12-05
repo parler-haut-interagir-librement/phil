@@ -29,7 +29,7 @@
         "ext-openssl": "*",
         "ext-sodium": "*",
         "ext-zlib": "*",
-        "phil/safe-http": "^0.2.5@dev",
+        "phil/safe-http": "^0.3.0@dev",
         "phil/url": "^0.1.6@dev",
         "symfony/service-contracts": "^3.8",
         "web-token/jwt-library": "~4.2.10 || ^4.3.1"

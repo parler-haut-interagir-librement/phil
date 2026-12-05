@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0748afce32f9ccb7cb8c8cf4e548c8ffdc4079c407a0569e3bd448342a32b241 -->
+<!-- phil-dev source-sha256=4f140b5f93f7a56532d94f0fe8695bcfff35c5861c814b4995e6b313d23a74a0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,12 +11,17 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 La prochaine version est la 0.1.4-alpha.
 
+### Modifié
+
+- Exige `phil/url` 0.1.6-alpha, publiée en même temps que cette version ; les versions antérieures ne sont plus
+  acceptées.
+
 ### Sécurité
 
 - `WebhookController` lit une notification avec `RequestBody::read()` de phil/safe-http : un `Content-Length` au-delà
   de `MAX_BYTES` est lu comme du texte, pour qu'une longueur trop grande pour un entier soit elle aussi refusée avant
   qu'un octet soit lu, et le corps est lu jusqu'à un octet au-delà du plafond, pas plus loin. Requiert
-  `phil/safe-http`.
+  `phil/safe-http` 0.3.0-alpha.
 
 ## 0.1.3-alpha - 2026-12-01
 

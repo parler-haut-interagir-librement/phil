@@ -13,7 +13,7 @@ The next version is 0.5.5-alpha.
 - `PaymentWebhookController`, which anyone may post to, reads a notification with `RequestBody::read()` of
   phil/safe-http: a `Content-Length` that declares more than `MAX_BYTES` is answered `413` before a byte is read, where
   the body was read to one byte past the limit first; a body without a length, or longer than its length says, is still
-  read to one byte past it and no further. Requires `phil/safe-http`.
+  read to one byte past it and no further. Requires `phil/safe-http` 0.3.0-alpha.
 - `PaymentAttemptKey::forClientIp()` refuses a text that is no IP address without copying it into the message, which
   may reach a log: `The client address is not an IP address.`
 

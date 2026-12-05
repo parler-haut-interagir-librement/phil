@@ -22,6 +22,11 @@ The next version is 0.3.0-alpha.
   `RequestBodyTooLarge`, never another exception.
 - Reading the body of a request within bounds, in `doc/request-body.md`.
 
+### Changed
+
+- The branch alias of `main` is `0.3.x-dev`, the minor version `RequestBody` opens, so that the packages that require
+  0.3 install beside the main branch.
+
 ### Security
 
 - The messages of `FetchFailed`, `RefusedAddress`, `RefusedRedirect` and `TooManyRedirects`, and the addresses of a

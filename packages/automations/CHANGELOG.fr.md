@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8f4e2771d3687d7e74eab732a07d125858f788c4459f21b35f24b537d3a7cb32 -->
+<!-- phil-dev source-sha256=32bcc8aafb4f23ab49154d34a4a4fe1e4dae371e3b92e539c3e3028e86161daa -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est la 0.1.2-alpha.
 
 - Exige la dernière mineure de chaque dépendance (`symfony/http-client-contracts` 3.8, `symfony/service-contracts` 3.8),
   and of each development requirement (`doctrine/dbal` 4.6).
+- Exige `phil/url` 0.1.6-alpha, publiée en même temps que cette version ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.1-alpha - 2026-11-14
 

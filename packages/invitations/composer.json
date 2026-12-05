@@ -25,7 +25,7 @@
         "php": ">=8.5",
         "ext-mbstring": "*",
         "phil/access-links": "^0.2@dev",
-        "phil/url": "^0.1@dev",
+        "phil/url": "^0.1.6@dev",
         "psr/clock": "^1.0"
     },
     "require-dev": {

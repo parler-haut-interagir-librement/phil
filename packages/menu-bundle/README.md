@@ -70,7 +70,7 @@ final class MainMenu implements MenuBuilder
 
 ## Requirements
 
-PHP 8.5 or later with `ext-mbstring`; `phil/url` 0.1.3, which requires the intl, mbstring and URI extensions;
+PHP 8.5 or later with `ext-mbstring`; `phil/url` 0.1.6, which requires the intl, mbstring and URI extensions;
 `symfony/config`, `symfony/dependency-injection` and `symfony/http-foundation` 8.2 or later. Twig is optional; the
 templates use the router's `path()`.
 
