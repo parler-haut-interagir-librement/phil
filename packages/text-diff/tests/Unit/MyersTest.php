@@ -79,6 +79,16 @@ final class MyersTest extends TestCase
         self::assertSame(['=a', '-b', '+c', '=d'], Operations::describe(new Myers(0)->diff($this->split('abd'), $this->split('acd'))));
         self::assertSame(['=a|b'], Operations::describe(new Myers(0)->diff($this->split('ab'), $this->split('ab'))));
         self::assertSame(['=a', '+b'], Operations::describe(new Myers(1)->diff($this->split('a'), $this->split('ab'))));
+        self::assertSame(['=a', '+b|c', '=d'], Operations::describe(new Myers(0)->diff($this->split('ad'), $this->split('abcd'))));
+        self::assertSame(['=a', '-b|c', '=d'], Operations::describe(new Myers(0)->diff($this->split('abcd'), $this->split('ad'))));
+    }
+
+    public function testTwoLongIdenticalListsAreOneKeptRun(): void
+    {
+        $tokens = array_map(strval(...), range(1, 5000));
+
+        self::assertSame([OperationKind::Equal], array_map(static fn (Operation $operation): OperationKind => $operation->kind, new Myers(0)->diff($tokens, $tokens)));
+        self::assertSame($tokens, new Myers(0)->diff($tokens, $tokens)[0]->tokens);
     }
 
     public function testEveryScriptIsShortestAndGivesBothListsBack(): void

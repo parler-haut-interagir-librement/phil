@@ -4,6 +4,17 @@ All notable changes to `phil/text-diff` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Changed
+
+- Comparing two texts that are alike no longer costs as much as their length in work on single tokens: the common start
+  and end, and every run of the difference, stay whole runs while the operations are gathered. Two identical texts of
+  60 KB are compared in 2.1 ms instead of 22.5 ms, a text of 50 KB with a few edits in 29 ms instead of 36 ms; the
+  operations given are the same.
+
 ## 0.1.1-alpha - 2026-11-17
 
 Documentation only.

@@ -11,7 +11,7 @@ use Phil\Ujo\Document;
 
 /**
  * Two versions are compared each time an editor opens the history of a page. Texts of 1, 10 and 50 KB with a few edits
- * cost time in proportion to their length; texts rewritten through stop at the bound of edits; a Chinese text, written
+ * cost time in proportion to their length, two identical texts of 60 KB little more than cutting them into words; texts rewritten through stop at the bound of edits; a Chinese text, written
  * without spaces, is compared character by character; documents of 100 and 1 000 blocks are compared block by block.
  *
  * @BeforeMethods("setUp")
@@ -53,7 +53,7 @@ final class TextDiffBench
 
         $new = $old;
 
-        for ($i = 0; $i < $words; $i += 'rewritten' === $params['shape'] ? 1 : 50) {
+        for ($i = 0; 'identical' !== $params['shape'] && $i < $words; $i += 'rewritten' === $params['shape'] ? 1 : 50) {
             $new[$i] = $han ? '他' : 'other';
         }
 
@@ -96,6 +96,7 @@ final class TextDiffBench
             yield \sprintf('a few edits, %d KB', intdiv($bytes, 1000)) => ['shape' => 'edited', 'size' => $bytes];
         }
 
+        yield 'identical, 60 KB' => ['shape' => 'identical', 'size' => 60_000];
         yield 'Chinese, a few edits, 10 KB' => ['shape' => 'han', 'size' => 10_000];
         yield 'rewritten, 10 KB' => ['shape' => 'rewritten', 'size' => 10_000];
         yield 'rewritten, 50 KB' => ['shape' => 'rewritten', 'size' => 50_000];
