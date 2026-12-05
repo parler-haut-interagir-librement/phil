@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7cb33ea0d2840baa511b3519faea2e0f51d73be47eeaa2e746ffe014f7d3bfd9 -->
+<!-- phil-dev source-sha256=369a1b978344f90e416798880e588a5fbb84a507eee2732cd59384efec5d4ee6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -44,6 +44,12 @@ La prochaine version est la 0.5.0-alpha : un changement d'adresse attend son lie
   `email/email_changed` ; une implémentation à soi les ajoute.
 - Exige `phil/safe-http` 0.3.0-alpha et `phil/url` 0.1.6-alpha, publiées en même temps que cette version ; les versions
   antérieures ne sont plus acceptées.
+- `PasswordCheckSemaphore` prend ses places par un sémaphore de `symfony/semaphore`, qui rejoint `require` : son
+  `LockStore` tient chaque place comme un verrou de la `LockFactory` donnée, à partir d'une place de départ tirée au
+  hasard, au lieu de la ronde sur les verrous que le bundle codait lui-même. Le constructeur, la configuration, l'attente
+  et le refus avec `password.busy` ne changent pas. Les verrous sont renommés `phil_identity_provider.password_check_0`
+  et suivants, au lieu de `phil_identity_provider.password_check.0` : tant que deux versions du bundle tournent côte à
+  côte sur un serveur pendant un déploiement, chacune plafonne ses propres processus.
 
 ### Sécurité
 

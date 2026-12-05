@@ -208,8 +208,9 @@ Passwords are hashed by the password hasher of Symfony Security: the bundle prep
 Each Argon2id hash takes tens of mebibytes. A burst of failed sign-ins spread over many accounts and many addresses
 passes under the limiters by address and by account, yet a server that hashed every one at once would run out of
 memory. The bundle decorates the password hasher factory of Symfony Security: every hash and every check of an
-account's password — sign-in, change, reset, registration — takes one of `password.semaphore.slots` locks of the Lock
-component first, and waits up to `password.semaphore.wait` seconds for one to free. Past that wait the sign-in is
+account's password — sign-in, change, reset, registration — takes one of the `password.semaphore.slots` places of a
+semaphore of the Semaphore component first, each place a lock of the Lock component, and waits up to
+`password.semaphore.wait` seconds for one to free. Past that wait the sign-in is
 refused with `password.busy`, which never counts towards the lock of the account. Whether a hash needs computing
 again takes no slot. The hashers of other user classes are left as they are.
 

@@ -45,7 +45,7 @@ final class PasswordSemaphoreTest extends TestCase
         self::assertSame('first', $semaphore->run(static fn (): string => 'first'));
         self::assertSame('second', $semaphore->run(static fn (): string => 'second'));
         self::assertCount(2, $locks->locks());
-        self::assertTrue($locks->createLock('phil_identity_provider.password_check.0')->acquire());
+        self::assertTrue($locks->createLock('phil_identity_provider.password_check_0')->acquire());
     }
 
     public function testASlotIsGivenBackWhenTheHashFails(): void
@@ -60,13 +60,13 @@ final class PasswordSemaphoreTest extends TestCase
             self::assertSame('failed', $runtimeException->getMessage());
         }
 
-        self::assertTrue($locks->createLock('phil_identity_provider.password_check.0')->acquire());
+        self::assertTrue($locks->createLock('phil_identity_provider.password_check_0')->acquire());
     }
 
     public function testEverySlotTakenRefusesWithoutCountingAsAWrongPassword(): void
     {
         $locks = new LockFactory(new InMemoryStore());
-        $held = [$locks->createLock('phil_identity_provider.password_check.0'), $locks->createLock('phil_identity_provider.password_check.1')];
+        $held = [$locks->createLock('phil_identity_provider.password_check_0'), $locks->createLock('phil_identity_provider.password_check_1')];
         $held[0]->acquire();
         $held[1]->acquire();
         $semaphore = new PasswordCheckSemaphore($locks, 2, 0.02);
@@ -95,7 +95,7 @@ final class PasswordSemaphoreTest extends TestCase
         $held = [];
 
         for ($i = 0; $i < 7; ++$i) {
-            $held[$i] = $locks->createLock('phil_identity_provider.password_check.'.$i);
+            $held[$i] = $locks->createLock('phil_identity_provider.password_check_'.$i);
             self::assertTrue($held[$i]->acquire());
         }
 
@@ -109,7 +109,7 @@ final class PasswordSemaphoreTest extends TestCase
     public function testTheWaitIsCountedToTheMicrosecondAndPausesAreShort(): void
     {
         $locks = new SpyLockFactory(new InMemoryStore());
-        $held = $locks->createLock('phil_identity_provider.password_check.0');
+        $held = $locks->createLock('phil_identity_provider.password_check_0');
         $held->acquire();
 
         $clock = new StepClock();
@@ -129,7 +129,7 @@ final class PasswordSemaphoreTest extends TestCase
     public function testAWaitOfOneSecondLastsOneSecond(): void
     {
         $locks = new SpyLockFactory(new InMemoryStore());
-        $held = $locks->createLock('phil_identity_provider.password_check.0');
+        $held = $locks->createLock('phil_identity_provider.password_check_0');
         $held->acquire();
 
         $clock = new StepClock();
@@ -157,7 +157,7 @@ final class PasswordSemaphoreTest extends TestCase
     public function testTheWaitIsRoundedToTheNearestMicrosecond(float $wait, float $slept): void
     {
         $locks = new SpyLockFactory(new InMemoryStore());
-        $held = $locks->createLock('phil_identity_provider.password_check.0');
+        $held = $locks->createLock('phil_identity_provider.password_check_0');
         $held->acquire();
 
         $clock = new StepClock();
@@ -177,7 +177,7 @@ final class PasswordSemaphoreTest extends TestCase
         $held = [];
 
         foreach ([0, 1, 2] as $slot) {
-            $held[$slot] = $locks->createLock('phil_identity_provider.password_check.'.$slot);
+            $held[$slot] = $locks->createLock('phil_identity_provider.password_check_'.$slot);
             $held[$slot]->acquire();
         }
 
@@ -202,7 +202,7 @@ final class PasswordSemaphoreTest extends TestCase
         }
 
         self::assertGreaterThan(1, \count($starts), 'The round over the slots does not always start at the same one.');
-        self::assertSame(['phil_identity_provider.password_check.0', 'phil_identity_provider.password_check.1', 'phil_identity_provider.password_check.2'], $this->sorted($locks->names()));
+        self::assertSame(['phil_identity_provider.password_check_0', 'phil_identity_provider.password_check_1', 'phil_identity_provider.password_check_2'], $this->sorted($locks->names()));
     }
 
     public function testTheHasherTakesASlotToHashAndToVerifyOnly(): void
@@ -218,7 +218,7 @@ final class PasswordSemaphoreTest extends TestCase
         self::assertTrue($hasher->verify($hash, 'secret', 'ignored'));
         self::assertFalse($hasher->needsRehash($hash));
 
-        $held = $locks->createLock('phil_identity_provider.password_check.0');
+        $held = $locks->createLock('phil_identity_provider.password_check_0');
         $held->acquire();
         self::assertFalse($hasher->needsRehash($hash));
         $this->expectException(CustomUserMessageAuthenticationException::class);

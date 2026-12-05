@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bea7844f9723c6bb50abf6229c9e97c6534ce9c106ee15b98deb2479fd777c48 -->
+<!-- phil-dev source-sha256=2cb00b1603aa60ba1212b47f92993e631bc767fbadf3f3ccf60d3be048d6087a -->
 # Comptes et mots de passe
 
 ## Comptes
@@ -217,8 +217,9 @@ Chaque empreinte Argon2id prend des dizaines de mébioctets. Une rafale de conne
 comptes et beaucoup d'adresses passe sous les limiteurs par adresse et par compte, mais un serveur qui calculerait
 chaque empreinte en même temps manquerait de mémoire. Le bundle décore la fabrique de hacheurs de mots de passe de
 Symfony Security : chaque empreinte et chaque vérification du mot de passe d'un compte — connexion, changement,
-réinitialisation, inscription — prend d'abord l'un des `password.semaphore.slots` verrous du composant Lock, et attend
-jusqu'à `password.semaphore.wait` secondes qu'un se libère. Passé cette attente, la connexion est refusée avec
+réinitialisation, inscription — prend d'abord l'une des `password.semaphore.slots` places d'un sémaphore du composant
+Semaphore, chaque place étant un verrou du composant Lock, et attend jusqu'à `password.semaphore.wait` secondes qu'une
+se libère. Passé cette attente, la connexion est refusée avec
 `password.busy`, qui ne compte jamais vers le verrou du compte. Savoir si une empreinte doit être recalculée ne prend
 aucune place. Les hacheurs des autres classes d'utilisateurs sont laissés tels quels.
 

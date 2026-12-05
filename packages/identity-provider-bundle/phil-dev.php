@@ -51,6 +51,8 @@ return [
             'FalseValue' => [
                 'ignoreSourceCodeByRegex' => [
                     '\\$lock = \\$this->locks->createLock\\(self::LOCK, autoRelease: false\\);',
+                    // So is the semaphore of the password checks.
+                    '\\$semaphore = \\$this->semaphores->createSemaphore\\(self::RESOURCE, \\$this->slots, ttlInSecond: self::TTL, autoRelease: false\\);',
                     // A file that cannot be read gives false, and `true` is refused by the `is_string()` that follows, with
                     // the same message.
                     '\\$material = is_file\\(\\$path\\) && is_readable.*',
