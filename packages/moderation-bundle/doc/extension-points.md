@@ -10,7 +10,7 @@ change them, and its CHANGELOG says how.
 | Find the current member another way | Alias `Application\Contract\CurrentMember` to your service |
 | Decide who moderates another way | Alias `Application\Contract\CurrentModerator` to your service |
 | Plug in the watched words | Alias `Application\Contract\WordScreen` to the adapter |
-| Trust members to hide | Alias `Application\Contract\TrustedHiders` to the adapter of the trust levels |
+| Trust members to hide | Alias `Application\Contract\TrustedHiders` to the adapter of `phil/trust-levels-bundle` |
 | Offer the incident mode in the queue | Register `phil/incident-mode-bundle` with its administration on ([Incident mode](incident-mode.md)) |
 | Hold content by another rule | Alias `Application\Contract\SandboxPolicy` to your service |
 | React to the moderation | Listen to `ReportFiled`, `DecisionTaken`, `ContentHeld`, `ContentHiddenByMember` and `StatementIssued` |

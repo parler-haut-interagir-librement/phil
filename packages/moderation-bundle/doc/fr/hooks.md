@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1f2b077c3b60848261cc087824d13b7cd227385d72ade6c148290e15d4c1f4db -->
+<!-- phil-dev source-sha256=4d7c6b51de81b603682c4e0fe9db1790166fb1f63041bb50fa8baa310ee470ed -->
 # Crochets
 
 ## La soumission d'un contenu
@@ -44,8 +44,8 @@ correspondu, que le signalement garde comme commentaire. La valeur par défaut, 
 `TemporaryHides::hide($target, $comment)` permet à un membre d'un niveau de confiance élevé de masquer un contenu
 sur-le-champ : le paquet de la cible le masque, et un signalement attend (source `trusted_hide`, raison
 `hidden-by-member`), où un modérateur le rétablit ou le confirme. Qui est de confiance est un port, `TrustedHiders` ; la
-valeur par défaut ne fait confiance à personne, et `phil/trust-levels` apporte l'adaptateur. `mayHide()` dit si le
-membre courant le peut.
+valeur par défaut ne fait confiance à personne, et `phil/trust-levels-bundle` apporte l'adaptateur. `mayHide()` dit
+si le membre courant le peut.
 
 ## Les profils
 
