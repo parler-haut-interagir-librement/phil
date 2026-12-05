@@ -1,0 +1,48 @@
+{
+    "format": 1,
+    "secret": "app",
+    "revision": 5,
+    "nextVersion": 6,
+    "keys": [
+        {
+            "version": 3,
+            "state": "current",
+            "material": "bWF0ZXJpYWwtMy4uLi4uLg==",
+            "createdAt": "2026-12-04T10:00:00.000000+00:00",
+            "stagedAt": "2026-12-04T10:00:00.000000+00:00",
+            "promotedAt": "2026-12-04T10:00:00.000000+00:00",
+            "demotedAt": null,
+            "compromisedAt": null
+        },
+        {
+            "version": 4,
+            "state": "staged",
+            "material": "bWF0ZXJpYWwtNC4uLi4uLg==",
+            "createdAt": "2026-12-04T10:00:00.000000+00:00",
+            "stagedAt": "2026-12-04T10:00:00.000000+00:00",
+            "promotedAt": null,
+            "demotedAt": null,
+            "compromisedAt": null
+        },
+        {
+            "version": 2,
+            "state": "previous",
+            "material": "bWF0ZXJpYWwtMi4uLi4uLg==",
+            "createdAt": "2026-12-04T10:00:00.000000+00:00",
+            "stagedAt": "2026-12-04T10:00:00.000000+00:00",
+            "promotedAt": "2026-12-04T10:00:00.000000+00:00",
+            "demotedAt": "2026-12-04T10:00:00.000000+00:00",
+            "compromisedAt": "2026-12-04T10:00:00.000000+00:00"
+        },
+        {
+            "version": 1,
+            "state": "previous",
+            "material": "bWF0ZXJpYWwtMS4uLi4uLg==",
+            "createdAt": "2026-12-04T10:00:00.000000+00:00",
+            "stagedAt": "2026-12-04T10:00:00.000000+00:00",
+            "promotedAt": "2026-12-04T10:00:00.000000+00:00",
+            "demotedAt": "2026-12-04T10:00:00.000000+00:00",
+            "compromisedAt": null
+        }
+    ]
+}

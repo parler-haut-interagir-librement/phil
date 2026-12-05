@@ -1,0 +1,34 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `phil/secrets-rotation` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.0-alpha - 2026-12-08
+
+### Added
+
+- `Inventory` of 256 secrets at most and `SecretDefinition`: retirement policy, maximal age, propagation delay,
+  generator, impact, placement, testers and rewrap progress.
+- `KeyRing` and `Key`: the current key, the staged one, the previous ones from the newest and the pending one; one
+  current key, one rotation in flight, 32 keys at most, versions never given twice; `materials()` for a framework's
+  secret and its fallbacks, `lookupKeys()` for a keyed lookup.
+- `Rotator`: `create()`, `stage()`, `test()` and `promote()` after AWS Secrets Manager, then `retire()`, each saved at the
+  revision it read and replayable; `advance()` for a daily task; `compromise()` of one key or of a whole ring and
+  `compromiseAll()`; `status()` and `report()` with age, due, overdue, rotation in flight, next retirement and compromised
+  keys.
+- `RetirementPolicy`: `immediately()`, `after()`, `afterRewrap()` and `forever()`; compromised keys never retire.
+- `KeyRingHmac`: signature under the current key, constant-time verification under every verifying key, lookup hashes,
+  an observer of signatures under a previous key; MD5 and SHA-1 refused.
+- `Store\InMemoryKeyRingStore`, `Store\FileKeyRingStore` (mode 0600, lock, atomic rename) and `KeyRingDocument`, a JSON
+  document of 256 KiB at most read strictly.
+- `Generator\RandomBytes` and `Generator\RandomText`; the events `KeyCreated`, `KeyStaged`, `KeyPromoted`, `KeyRetired`
+  and `SecretCompromised`, by identifier only.
+- The ports `KeyRingStoreInterface`, `KeyTesterInterface`, `RewrapProgressInterface` and
+  `VerificationObserverInterface`; the exceptions under `Exception\`.
+- Materials hidden from dumps, keys and rings refusing PHP serialization.
+- The fuzz target `key-ring-document` and the benchmark `KeyRingBench`.
+- The documentation in `doc/`, one file per topic, indexed by the README.
+- `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.
