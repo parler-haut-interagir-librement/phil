@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\IdentityProviderGoogleBundle\Tests\Unit\Infrastructure;
 
+use Phil\IdentityProviderGoogleBundle\Application\Event\DiscoveryDocumentServedStale;
 use Phil\IdentityProviderGoogleBundle\Application\Event\SigningKeysServedStale;
 use Phil\IdentityProviderGoogleBundle\Application\LinkedSessions;
 use Phil\IdentityProviderGoogleBundle\Application\ReplayGuard;
@@ -162,6 +163,30 @@ final class RiscControllerTest extends TestCase
         $late = new RiscController($harness->receiver)($this->post(RiscHarness::token('risc/event-type/verification', claims: ['iat' => FakeGoogle::NOW + 3600 + 86_400]), 'application/secevent+jwt'));
 
         self::assertSame(503, $late->getStatusCode());
+    }
+
+    public function testTheConfigurationDocumentKeptLetsTokensInPastItsDayWhileGoogleIsDown(): void
+    {
+        $harness = new RiscHarness();
+        /** @var list<DiscoveryDocumentServedStale> $served */
+        $served = [];
+        $harness->dispatcher->addListener(DiscoveryDocumentServedStale::class, static function (DiscoveryDocumentServedStale $event) use (&$served): void {
+            $served[] = $event;
+        });
+        self::assertSame(202, new RiscController($harness->receiver)($this->post(RiscHarness::token('risc/event-type/verification'), 'application/secevent+jwt'))->getStatusCode());
+
+        $harness->google->answers[FakeGoogle::RISC_CONFIGURATION] = new MockResponse('down', ['http_code' => 503]);
+        $harness->google->answers[FakeGoogle::JWKS] = new MockResponse('down', ['http_code' => 503]);
+        $harness->clock->sleep(86_400 + 10);
+        $harness->discovery->reset();
+
+        $response = new RiscController($harness->receiver)($this->post(RiscHarness::token('risc/event-type/sessions-revoked', claims: ['iat' => FakeGoogle::NOW + 86_410]), 'application/secevent+jwt'));
+
+        self::assertSame(202, $response->getStatusCode());
+        self::assertSame([], $harness->openSessions());
+        self::assertCount(1, $served);
+        self::assertSame('risc', $served[0]->document);
+        self::assertSame(FakeGoogle::NOW + 172_800, $served[0]->servedUntil->getTimestamp());
     }
 
     public function testTheEndpointIsNotFoundWhileTheReceiverIsOff(): void

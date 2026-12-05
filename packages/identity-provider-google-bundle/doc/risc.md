@@ -23,8 +23,8 @@ stateless, and left to anonymous access by the firewall: the token's signature i
    further, a JWT in the compact form.
 2. Its signature: RS256 only, against the keys the configuration document
    `https://accounts.google.com/.well-known/risc-configuration` names, read through phil/safe-http and cached, by
-   Symfony's `OidcSignatureVerifier`; while Google cannot be read, the last copy of the keys is served for 24 hours
-   (see [configuration](configuration.md#when-google-cannot-be-read)).
+   Symfony's `OidcSignatureVerifier`; while Google cannot be read, the last copy of the keys, and of the configuration
+   document, is served for 24 hours (see [configuration](configuration.md#when-google-cannot-be-read)).
 3. Its claims: the issuer `https://accounts.google.com/`, one of `risc.audiences` among its audiences, an identifier
    (`jti`), an issue time no older than `risc.max_age` and at most five minutes ahead, and an `events` object of 16
    events at most. A token without `events` — an ID token, for example — is refused.

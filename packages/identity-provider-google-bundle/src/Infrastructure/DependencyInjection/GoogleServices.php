@@ -8,6 +8,7 @@ use Phil\IdentityProviderBundle\Application\Sessions;
 use Phil\IdentityProviderBundle\Domain\Contract\AccountRepository;
 use Phil\IdentityProviderBundle\Domain\Contract\LinkedIdentityRepository;
 use Phil\IdentityProviderGoogleBundle\Application\Contract\SubjectHolds;
+use Phil\IdentityProviderGoogleBundle\Application\Event\DiscoveryDocumentServedStale;
 use Phil\IdentityProviderGoogleBundle\Application\Event\SigningKeysServedStale;
 use Phil\IdentityProviderGoogleBundle\Application\GoogleClaims;
 use Phil\IdentityProviderGoogleBundle\Application\GoogleSettings;
@@ -19,6 +20,7 @@ use Phil\IdentityProviderGoogleBundle\Application\SecurityEventTokenReader;
 use Phil\IdentityProviderGoogleBundle\Application\SignInAttempts;
 use Phil\IdentityProviderGoogleBundle\Application\TransmitterSettings;
 use Phil\IdentityProviderGoogleBundle\Infrastructure\Cache\CacheSubjectHolds;
+use Phil\IdentityProviderGoogleBundle\Infrastructure\Cache\StaleDiscoveryDocument;
 use Phil\IdentityProviderGoogleBundle\Infrastructure\Cache\StaleSigningKeys;
 use Phil\IdentityProviderGoogleBundle\Infrastructure\Federation\GoogleProvider;
 use Phil\IdentityProviderGoogleBundle\Infrastructure\Http\RiscController;
@@ -69,7 +71,6 @@ final readonly class GoogleServices
     public static function register(ContainerBuilder $container, array $config): void
     {
         $clock = new Reference($config['clock']);
-        $pool = new Reference($config['cache_pool']);
         $logger = new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE);
 
         $client = new Definition(SafeHttpClient::class, [
@@ -80,10 +81,10 @@ final readonly class GoogleServices
         $transport = new Reference(self::TRANSPORT);
 
         $container->register(self::DISCOVERY, OidcDiscovery::class)
-            ->setArguments([$transport, $pool, GoogleSettings::DISCOVERY_URL, GoogleSettings::ISSUER, 86_400, self::ALIAS.'.discovery', ['authorization_endpoint', 'token_endpoint', 'jwks_uri']])
+            ->setArguments([$transport, self::stale(StaleDiscoveryDocument::class, $config, DiscoveryDocumentServedStale::SIGN_IN), GoogleSettings::DISCOVERY_URL, GoogleSettings::ISSUER, 86_400, self::ALIAS.'.discovery', ['authorization_endpoint', 'token_endpoint', 'jwks_uri']])
             ->addTag('kernel.reset', ['method' => 'reset']);
         $container->register(self::SIGNATURES, OidcSignatureVerifier::class)
-            ->setArguments([new Reference(self::DISCOVERY), self::staleKeys($config, SigningKeysServedStale::SIGN_IN), $transport, ['RS256'], 3600, true, $clock]);
+            ->setArguments([new Reference(self::DISCOVERY), self::stale(StaleSigningKeys::class, $config, SigningKeysServedStale::SIGN_IN), $transport, ['RS256'], 3600, true, $clock]);
 
         $container->register(GoogleSettings::class, GoogleSettings::class)->setArguments([
             $config['client_id'],
@@ -121,16 +122,17 @@ final readonly class GoogleServices
     }
 
     /**
-     * The cache of a verifier's signing keys: the cache pool, with the last copy of the keys served for a day while
-     * Google cannot be read.
+     * The cache of a discovery document or of a verifier's signing keys: the cache pool, with the last copy served for
+     * a day while Google cannot be read.
      *
-     * @param Config $config
+     * @param class-string<StaleDiscoveryDocument|StaleSigningKeys> $class
+     * @param Config                                                $config
      */
-    private static function staleKeys(array $config, string $keys): Definition
+    private static function stale(string $class, array $config, string $name): Definition
     {
-        return new Definition(StaleSigningKeys::class, [
+        return new Definition($class, [
             new Reference($config['cache_pool']),
-            $keys,
+            $name,
             new Reference($config['clock']),
             new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE),
@@ -165,10 +167,10 @@ final readonly class GoogleServices
         $container->setDefinition(TransmitterSettings::class, $transmitter);
 
         $container->register(self::RISC_DISCOVERY, OidcDiscovery::class)
-            ->setArguments([new Reference(self::TRANSPORT), $pool, TransmitterSettings::GOOGLE_CONFIGURATION_URL, TransmitterSettings::GOOGLE_ISSUER, 86_400, self::ALIAS.'.risc_discovery', ['jwks_uri']])
+            ->setArguments([new Reference(self::TRANSPORT), self::stale(StaleDiscoveryDocument::class, $config, DiscoveryDocumentServedStale::RISC), TransmitterSettings::GOOGLE_CONFIGURATION_URL, TransmitterSettings::GOOGLE_ISSUER, 86_400, self::ALIAS.'.risc_discovery', ['jwks_uri']])
             ->addTag('kernel.reset', ['method' => 'reset']);
         $container->register(self::RISC_SIGNATURES, OidcSignatureVerifier::class)
-            ->setArguments([new Reference(self::RISC_DISCOVERY), self::staleKeys($config, SigningKeysServedStale::RISC), new Reference(self::TRANSPORT), ['RS256'], 3600, true, $clock]);
+            ->setArguments([new Reference(self::RISC_DISCOVERY), self::stale(StaleSigningKeys::class, $config, SigningKeysServedStale::RISC), new Reference(self::TRANSPORT), ['RS256'], 3600, true, $clock]);
 
         $container->register(SecurityEventReceiver::class, SecurityEventReceiver::class)->setArguments([
             new Definition(SecurityEventTokenReader::class, [new Reference(self::RISC_SIGNATURES), new Reference(TransmitterSettings::class), $clock]),

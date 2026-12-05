@@ -94,3 +94,16 @@ in their place, at most once a minute per set of keys while Google stays unreach
 
 A listener can alert whoever runs the application before the 24 hours run out. A warning is logged at the same time.
 
+## When a discovery document is served stale
+
+`DiscoveryDocumentServedStale` is dispatched each time a discovery document of Google could not be read again and the
+last copy was served in its place, at most once a minute per document while Google stays unreachable:
+
+| Property | Holds |
+|---|---|
+| `document` | `sign-in` for Google's OpenID Connect discovery document, `risc` for the configuration document of Cross-Account Protection |
+| `staleSince` | When its 24 hours of freshness ended |
+| `servedUntil` | The last moment the copy may be served, 24 hours later |
+
+A warning is logged at the same time.
+

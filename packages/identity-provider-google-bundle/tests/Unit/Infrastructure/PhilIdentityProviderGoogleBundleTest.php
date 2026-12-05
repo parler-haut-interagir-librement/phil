@@ -15,6 +15,7 @@ use Phil\IdentityProviderGoogleBundle\Application\ReplayGuard;
 use Phil\IdentityProviderGoogleBundle\Application\SecurityEventReceiver;
 use Phil\IdentityProviderGoogleBundle\Application\TransmitterSettings;
 use Phil\IdentityProviderGoogleBundle\Infrastructure\Cache\CacheSubjectHolds;
+use Phil\IdentityProviderGoogleBundle\Infrastructure\Cache\StaleDiscoveryDocument;
 use Phil\IdentityProviderGoogleBundle\Infrastructure\Cache\StaleSigningKeys;
 use Phil\IdentityProviderGoogleBundle\Infrastructure\DependencyInjection\GoogleServices;
 use Phil\IdentityProviderGoogleBundle\Infrastructure\Federation\GoogleProvider;
@@ -196,6 +197,14 @@ final class PhilIdentityProviderGoogleBundleTest extends TestCase
         self::assertEquals($this->staleKeys('my_pool', 'risc', 'my_clock'), $container->getDefinition(GoogleServices::RISC_SIGNATURES)->getArgument(1));
     }
 
+    public function testBothDiscoveryDocumentsAreServedStaleFromTheCachePoolAndTheClockConfigured(): void
+    {
+        $container = $this->container(['cache_pool' => 'my_pool', 'clock' => 'my_clock', 'risc' => ['enabled' => true]]);
+
+        self::assertEquals($this->stale(StaleDiscoveryDocument::class, 'my_pool', 'sign-in', 'my_clock'), $container->getDefinition(GoogleServices::DISCOVERY)->getArgument(1));
+        self::assertEquals($this->stale(StaleDiscoveryDocument::class, 'my_pool', 'risc', 'my_clock'), $container->getDefinition(GoogleServices::RISC_DISCOVERY)->getArgument(1));
+    }
+
     /**
      * @param array<string, mixed> $config
      */
@@ -210,9 +219,9 @@ final class PhilIdentityProviderGoogleBundleTest extends TestCase
         $container = $this->container(['clock_skew' => 30, 'risc' => ['enabled' => true]]);
         $transport = new Reference(GoogleServices::TRANSPORT);
 
-        self::assertEquals([$transport, new Reference('cache.app'), 'https://accounts.google.com/.well-known/openid-configuration', 'https://accounts.google.com', 86_400, 'phil_identity_provider_google.discovery', ['authorization_endpoint', 'token_endpoint', 'jwks_uri']], $container->getDefinition(GoogleServices::DISCOVERY)->getArguments());
+        self::assertEquals([$transport, $this->stale(StaleDiscoveryDocument::class, 'cache.app', 'sign-in'), 'https://accounts.google.com/.well-known/openid-configuration', 'https://accounts.google.com', 86_400, 'phil_identity_provider_google.discovery', ['authorization_endpoint', 'token_endpoint', 'jwks_uri']], $container->getDefinition(GoogleServices::DISCOVERY)->getArguments());
         self::assertEquals([new Reference(GoogleServices::DISCOVERY), $this->staleKeys('cache.app', 'sign-in'), $transport, ['RS256'], 3600, true, new Reference('clock')], $container->getDefinition(GoogleServices::SIGNATURES)->getArguments());
-        self::assertEquals([$transport, new Reference('cache.app'), 'https://accounts.google.com/.well-known/risc-configuration', 'https://accounts.google.com/', 86_400, 'phil_identity_provider_google.risc_discovery', ['jwks_uri']], $container->getDefinition(GoogleServices::RISC_DISCOVERY)->getArguments());
+        self::assertEquals([$transport, $this->stale(StaleDiscoveryDocument::class, 'cache.app', 'risc'), 'https://accounts.google.com/.well-known/risc-configuration', 'https://accounts.google.com/', 86_400, 'phil_identity_provider_google.risc_discovery', ['jwks_uri']], $container->getDefinition(GoogleServices::RISC_DISCOVERY)->getArguments());
         self::assertEquals([new Reference(GoogleServices::RISC_DISCOVERY), $this->staleKeys('cache.app', 'risc'), $transport, ['RS256'], 3600, true, new Reference('clock')], $container->getDefinition(GoogleServices::RISC_SIGNATURES)->getArguments());
         self::assertTrue($container->getDefinition(GoogleServices::RISC_DISCOVERY)->hasTag('kernel.reset'));
 
@@ -304,9 +313,17 @@ final class PhilIdentityProviderGoogleBundleTest extends TestCase
 
     private function staleKeys(string $pool, string $keys, string $clock = 'clock'): Definition
     {
-        return new Definition(StaleSigningKeys::class, [
+        return $this->stale(StaleSigningKeys::class, $pool, $keys, $clock);
+    }
+
+    /**
+     * @param class-string $class
+     */
+    private function stale(string $class, string $pool, string $name, string $clock = 'clock'): Definition
+    {
+        return new Definition($class, [
             new Reference($pool),
-            $keys,
+            $name,
             new Reference($clock),
             new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE),

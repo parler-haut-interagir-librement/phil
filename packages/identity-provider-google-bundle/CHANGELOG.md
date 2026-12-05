@@ -39,6 +39,15 @@ The next version is 0.2.0-alpha: the receiver of security events needs a lock fa
   byte is read as well, and the body is read to one byte past the limit and no further.
 - The `JsonException` of an answer of Google that is not a JSON object names its address by its origin alone, `/…`
   standing for its path, query and fragment. Requires `phil/url` 0.1.6-alpha; earlier versions are no longer accepted.
+- `StaleDiscoveryDocument` wraps the cache pool of both of Symfony's `OidcDiscovery` — Google's discovery document and
+  the configuration document of Cross-Account Protection — with the same fallback as `StaleSigningKeys`: once its day
+  of freshness ends, a document Google cannot serve again — an outage, a network cut, a document `OidcDiscovery`
+  refuses — is replaced by the last copy checked and saved, for at most 24 hours, cached 60 seconds at a time, its
+  issuer checked again as it is read. Without it, the keys' copy was of no use once the document naming their address
+  could not be read: every sign-in failed, and the endpoint of security events answered `503`. Each time, a warning is
+  logged and `DiscoveryDocumentServedStale` dispatched. `StaleSigningKeys` and `StaleDiscoveryDocument` share
+  `KeptCopies`, which no longer keeps a value the computation asked not to save, and caches the copy it serves even when
+  the computation asked otherwise before it failed.
 
 ## 0.1.0-alpha - 2026-12-01
 

@@ -28,6 +28,7 @@ Every public type of the package, with its role.
 | `Application\Contract\SubjectHolds` | The port of the held subjects. |
 | `Application\Event\SecurityEventReceived` | The event dispatched once per security event acted on. |
 | `Application\Event\SigningKeysServedStale` | The event dispatched when Google's keys could not be read again and their last copy was served. |
+| `Application\Event\DiscoveryDocumentServedStale` | The event dispatched when a discovery document of Google could not be read again and its last copy was served. |
 | `Application\Exception\TransmitterUnreachable` | The transmitter's keys could not be read: the endpoint answers 503. |
 | `Application\Exception\StateNotKept` | A hold, a release or the mark of a token not written: the endpoint answers 503. |
 
@@ -41,6 +42,7 @@ Every public type of the package, with its role.
 | `Infrastructure\Http\SafeHttpResponse`, `Infrastructure\Http\ReadChunk` | An answer read by phil/safe-http, and its chunks, as Symfony's contract gives them. |
 | `Infrastructure\Cache\CacheSubjectHolds` | The held subjects in a PSR-6 pool. |
 | `Infrastructure\Cache\StaleSigningKeys` | The cache of Google's keys given to both verifiers, which serves their last copy for 24 hours while Google cannot be read. |
+| `Infrastructure\Cache\StaleDiscoveryDocument` | The cache of Google's discovery documents given to both `OidcDiscovery`, which serves their last copy for 24 hours while Google cannot be read. |
 | `Infrastructure\DependencyInjection\GoogleServices` | The services, from the configuration. |
 | `PhilIdentityProviderGoogleBundle` | The bundle and its configuration tree. |
 

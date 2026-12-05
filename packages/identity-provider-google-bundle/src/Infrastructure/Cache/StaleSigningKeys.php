@@ -13,7 +13,6 @@ use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Contracts\Cache\CacheInterface;
-use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpException;
 
 /**
@@ -35,20 +34,23 @@ use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpException;
 final readonly class StaleSigningKeys implements CacheInterface
 {
     /** How long after the end of its freshness a copy may still be served, in seconds. */
-    public const int GRACE = 86_400;
+    public const int GRACE = KeptCopies::GRACE;
 
     /** The longest a copy served is cached before Google is tried again, in seconds. */
-    public const int RETRY = 60;
+    public const int RETRY = KeptCopies::RETRY;
 
     private const string KEY_PREFIX = 'phil_idp_google.stale_keys.';
+
+    private KeptCopies $copies;
 
     public function __construct(
         private CacheInterface&CacheItemPoolInterface $pool,
         private string $keys,
-        private ClockInterface $clock,
+        ClockInterface $clock,
         private ?LoggerInterface $logger = null,
         private ?EventDispatcherInterface $dispatcher = null,
     ) {
+        $this->copies = new KeptCopies($pool, self::KEY_PREFIX, $clock);
     }
 
     /**
@@ -57,20 +59,7 @@ final readonly class StaleSigningKeys implements CacheInterface
     #[Override]
     public function get(string $key, callable $callback, ?float $beta = null, ?array &$metadata = null): mixed
     {
-        return $this->pool->get($key, function (ItemInterface $item, bool &$save) use ($key, $callback): mixed {
-            $now = $this->clock->now();
-            $observed = new ObservedLifetime($item, $now);
-
-            try {
-                $value = $callback($observed, $save);
-            } catch (AuthenticationException|HttpException $failure) {
-                return $this->stale($key, $item, $now, $failure);
-            }
-
-            $this->keep($key, $value, $observed->expiry ?? $now->getTimestamp());
-
-            return $value;
-        }, $beta, $metadata);
+        return $this->copies->get($key, $callback, $beta, $metadata, $this->served(...));
     }
 
     #[Override]
@@ -79,33 +68,8 @@ final readonly class StaleSigningKeys implements CacheInterface
         return $this->pool->delete($key);
     }
 
-    private function keep(string $key, mixed $value, int $freshUntil): void
+    private function served(mixed $value, DateTimeImmutable $staleSince, DateTimeImmutable $servedUntil, AuthenticationException|HttpException $failure, DateTimeImmutable $now): mixed
     {
-        $copy = $this->pool->getItem($this->copyKey($key));
-
-        $this->pool->save($copy->set(['value' => $value, 'fresh_until' => $freshUntil])->expiresAt(new DateTimeImmutable('@'.($freshUntil + self::GRACE))));
-    }
-
-    private function stale(string $key, ItemInterface $item, DateTimeImmutable $now, AuthenticationException|HttpException $failure): mixed
-    {
-        $copy = $this->pool->getItem($this->copyKey($key));
-        $kept = $copy->get();
-
-        // A copy missing from the pool reads as null.
-        if (!\is_array($kept) || !\is_int($kept['fresh_until'] ?? null)) {
-            throw $failure;
-        }
-
-        $staleSince = new DateTimeImmutable('@'.$kept['fresh_until']);
-        $servedUntil = new DateTimeImmutable('@'.($kept['fresh_until'] + self::GRACE));
-        $left = $servedUntil->getTimestamp() - $now->getTimestamp();
-
-        if ($left < 1) {
-            throw $failure;
-        }
-
-        $item->expiresAfter(min(self::RETRY, $left));
-
         $this->logger?->warning("Google's {keys} signing keys, stale since {stale_since}, could not be read again; the copy kept is served until {served_until}: {failure}", [
             'keys' => $this->keys,
             'stale_since' => $staleSince->format(\DATE_ATOM),
@@ -114,17 +78,10 @@ final readonly class StaleSigningKeys implements CacheInterface
         ]);
         $this->dispatcher?->dispatch(new SigningKeysServedStale($this->keys, $staleSince, $servedUntil));
 
-        $value = $kept['value'] ?? null;
-
         if (\is_array($value) && \array_key_exists('fetched_at', $value)) {
             $value['fetched_at'] = $now->getTimestamp();
         }
 
         return $value;
-    }
-
-    private function copyKey(string $key): string
-    {
-        return self::KEY_PREFIX.hash('xxh128', $key);
     }
 }
