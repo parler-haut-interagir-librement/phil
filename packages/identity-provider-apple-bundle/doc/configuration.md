@@ -32,14 +32,15 @@ phil_identity_provider_apple:
     notifications:
         # Whether the endpoint receives Apple's server-to-server notifications.
         enabled: false
-        # The identifiers a notification may be meant for; the Services ID by default.
+        # The identifiers a notification may be meant for, required when the receiver is on: the primary App ID the
+        # Services ID is grouped under.
         audiences: []
         # The seconds a notification may be old, 60 to 2592000; its identifier is kept as long.
         max_age: 86400
         # Whether "consent-revoked" also unlinks the Apple ID from its account.
         unlink_on_consent_revoked: false
-        # Whether "account-delete" also unlinks the Apple ID from its account.
-        unlink_on_account_delete: true
+        # Whether "account-deleted" also unlinks the Apple ID from its account.
+        unlink_on_account_deleted: true
         # The lock factory, on a store shared by the servers, that makes the reservation of a notification atomic.
         lock_factory: lock.factory
 ```
@@ -66,5 +67,8 @@ server, such as APCu, breaks the sign-in behind a load balancer.
 
 ## The audiences of the notifications
 
-A notification names the identifier it is meant for in its `aud`. It is the Services ID for the web sign-in; an
-application that also signs in from its iOS app may receive notifications meant for its App ID, and lists both.
+A notification names the identifier it is meant for in its `aud`. Apple registers the endpoint of the notifications
+on the primary App ID only, and its documentation shows a bundle identifier in the `aud` (`com.mytest.app`), never a
+Services ID: list the primary App ID the Services ID is grouped under, and the Services ID beside it if you will — Apple
+says nothing of it, and it does no harm. The list is required when the receiver is on: a guess that missed would
+refuse every notification, account deletions included, and leave the sessions open.

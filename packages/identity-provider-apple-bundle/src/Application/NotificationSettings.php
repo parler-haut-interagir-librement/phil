@@ -9,8 +9,8 @@ use Phil\IdentityProviderAppleBundle\Domain\Notification\NotificationType;
 
 /**
  * What the receiver of Apple's notifications accepts and does: the audiences a notification may be meant for — the
- * Services ID by default —, how old it may be, and whether the Apple ID is unlinked from its account when the person
- * revokes their consent, or deletes their Apple ID.
+ * primary App ID the endpoint is registered on, as Apple's documentation shows it —, how old it may be, and whether
+ * the Apple ID is unlinked from its account when the person revokes their consent, or deletes their Apple ID.
  */
 final readonly class NotificationSettings
 {
@@ -21,7 +21,7 @@ final readonly class NotificationSettings
         public array $audiences,
         public int $maxAge = 86_400,
         public bool $unlinkOnConsentRevoked = false,
-        public bool $unlinkOnAccountDelete = true,
+        public bool $unlinkOnAccountDeleted = true,
         public int $clockSkew = 60,
     ) {
         foreach ($audiences as $audience) {
@@ -46,7 +46,7 @@ final readonly class NotificationSettings
     {
         return match ($type) {
             NotificationType::ConsentRevoked => $this->unlinkOnConsentRevoked,
-            NotificationType::AccountDelete => $this->unlinkOnAccountDelete,
+            NotificationType::AccountDeleted => $this->unlinkOnAccountDeleted,
             default => false,
         };
     }

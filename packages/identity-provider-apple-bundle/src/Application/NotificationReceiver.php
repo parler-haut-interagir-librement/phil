@@ -17,7 +17,7 @@ use Throwable;
  *
  * - `consent-revoked`: the sessions of the account the Apple ID is linked to are closed, and the link removed when
  *   configured so (off by default);
- * - `account-delete`: the sessions are closed, and the link removed (on by default): the Apple ID will never sign in
+ * - `account-deleted`: the sessions are closed, and the link removed (on by default): the Apple ID will never sign in
  *   again;
  * - `email-disabled`, `email-enabled`: nothing but the event, for the application to stop or resume its mail;
  * - a type this package does not know, or an Apple ID linked to no account: nothing more than the acknowledgement.

@@ -28,10 +28,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   token is checked, 4 KiB at most, cleaned and cut to 200 characters.
 - The receiver of Apple's server-to-server notifications: `NotificationReader`, `NotificationReceiver`, `ReplayGuard`,
   `LinkedSessions` and `NotificationController` (`200`, `400`, `503`, `404` while off); `consent-revoked` closes the
-  sessions of the linked account, the link removed on option, `account-delete` closes them and removes the link unless
-  configured otherwise, `email-disabled` and `email-enabled` are dispatched only; `AppleNotificationReceived` carries
-  identifiers only. The body is read by phil/safe-http's `RequestBody::read()`: a `Content-Length` past 20 KiB is
-  refused before a byte is read, and the stream is read to one byte past 20 KiB and no further.
+  sessions of the linked account, the link removed on option, `account-deleted` — or `account-delete`, as Apple's
+  documentation spelled it until it was corrected — closes them and removes the link unless configured otherwise,
+  `email-disabled` and `email-enabled` are dispatched only; `AppleNotificationReceived` carries identifiers only.
+  `notifications.audiences`, the primary App ID the endpoint is registered on, is required when the receiver is on;
+  `event_time` is read as seconds, or as milliseconds past the year 5138, Apple having sent both. The body is read by
+  phil/safe-http's `RequestBody::read()`: a `Content-Length` past 20 KiB is refused before a byte is read, and the
+  stream is read to one byte past 20 KiB and no further.
 - `SafeHttpTransport`, `SafeHttpResponse` and `ReadChunk`: Symfony's HTTP client contract over phil/safe-http.
 - The configuration `phil_identity_provider_apple`, the route of the notifications, the Flex recipe, the fuzz target
   `apple-claims` and the documentation in `doc/`.
