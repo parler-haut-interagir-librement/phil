@@ -44,7 +44,7 @@ the PHIL UX kit.
 | Export and erasure through `phil/privacy-bundle` | Implemented and tested |
 | DBAL tables on PostgreSQL, MySQL and SQLite, moments in UTC, ORM schema listener | Implemented and tested |
 | Watched words from `phil/watched-words` | Port only: `WordScreen`; the adapter comes with that package |
-| Trust levels from `phil/trust-levels` | Port only: `TrustedHiders`; the adapter comes with that package |
+| Trust levels from `phil/trust-levels-bundle` | Port only: `TrustedHiders`; the adapter comes with that package |
 | Reports on Fediverse content and the `Flag` activity | Not started |
 | The appeal of a decision, reviewed inside the bundle by another role than the one that decided | Not started: the statement of reasons links to the complaint page the site configures |
 

@@ -41,8 +41,8 @@ adapter that blocks, censors, holds, flags, replaces, links and tags.
 
 `TemporaryHides::hide($target, $comment)` lets a member of a high trust level hide a content at once: the target's
 package hides it, and a report waits (source `trusted_hide`, reason `hidden-by-member`), where a moderator restores it
-or confirms it. Who is trusted is a port, `TrustedHiders`; the default trusts nobody, and `phil/trust-levels` brings
-the adapter. `mayHide()` says whether the current member may.
+or confirms it. Who is trusted is a port, `TrustedHiders`; the default trusts nobody, and
+`phil/trust-levels-bundle` brings the adapter. `mayHide()` says whether the current member may.
 
 ## Profiles
 

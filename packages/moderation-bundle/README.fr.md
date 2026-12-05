@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=370e14b47d415ec8b1fd7c6891d2dafd68accfdeb41de0e15e25f84dcf4db077 -->
+<!-- phil-dev source-sha256=a189e33e4d9c371ebb6d68477a27fbfa67c3f2e2f227fbf3f48bfc0b919804ca -->
 # phil/moderation-bundle
 
 **Une seule file pour tous les signalements d'un site — messages de forum, commentaires, réactions, annonces,
@@ -47,7 +47,7 @@ bord ; elles dessinent leurs éléments avec les recettes du kit PHIL UX.
 | L'export et l'effacement par `phil/privacy-bundle` | Implémenté et testé |
 | Les tables DBAL sur PostgreSQL, MySQL et SQLite, moments en UTC, écouteur de schéma de l'ORM | Implémenté et testé |
 | Les mots surveillés de `phil/watched-words` | Port seulement : `WordScreen` ; l'adaptateur vient avec ce paquet |
-| Les niveaux de confiance de `phil/trust-levels` | Port seulement : `TrustedHiders` ; l'adaptateur vient avec ce paquet |
+| Les niveaux de confiance de `phil/trust-levels-bundle` | Port seulement : `TrustedHiders` ; l'adaptateur vient avec ce paquet |
 | Les signalements sur du contenu du fédivers et l'activité `Flag` | Pas commencé |
 | L'appel d'une décision, examiné dans le bundle par un autre rôle que celui qui a décidé | Pas commencé : l'exposé des motifs renvoie à la page de plainte que le site configure |
 

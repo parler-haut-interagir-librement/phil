@@ -4,6 +4,15 @@ All notable changes to `phil/moderation-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.3-alpha.
+
+### Fixed
+
+- The documentation names `phil/trust-levels-bundle`, not `phil/trust-levels`, as the package that brings the adapter
+  of `TrustedHiders`: the README, [Hooks](doc/hooks.md) and [Extension points](doc/extension-points.md).
+
 ## 0.3.2-alpha - 2026-12-01
 
 ### Changed
