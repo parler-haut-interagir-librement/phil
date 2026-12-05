@@ -37,3 +37,7 @@ find a dependency of a package with a known advisory (`composer audit` reports t
 The monorepo lock is audited every day by `composer audit` and `osv-scanner`
 ([`dependency-audit.yml`](.github/workflows/dependency-audit.yml)); each new advisory opens one issue labelled
 `dependency-audit`.
+
+A dependency nobody maintains any more is a risk no advisory shows: `composer deps:quiet` reports each locked package
+without a release for more than 24 months. A package kept on purpose is named, with the reason it is kept, in the
+`quiet.ignore` of [`phil-dev.php`](phil-dev.php); the others are raised to a newer release or replaced.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1848c6267d32c2d5207a78d6db74c527f7a3c4de602e02f2cf84c7089bf05883 -->
+<!-- phil-dev source-sha256=48628b5603d488e9933652595dcccae96d0045ca8488fff399987c83f9994fc7 -->
 # Politique de sécurité
 
 [English](SECURITY.md)
@@ -39,3 +39,8 @@ la signaler de la même façon.
 Le fichier de verrou du monodépôt est audité chaque jour par `composer audit` et `osv-scanner`
 ([`dependency-audit.yml`](.github/workflows/dependency-audit.yml)) ; chaque nouvel avis ouvre un ticket portant
 l'étiquette `dependency-audit`.
+
+Une dépendance que plus personne n'entretient est un risque qu'aucun avis ne signale : `composer deps:quiet` relève
+chaque paquet du verrou sans sortie depuis plus de 24 mois. Un paquet gardé exprès est nommé, avec la raison pour
+laquelle il est gardé, dans le `quiet.ignore` de [`phil-dev.php`](phil-dev.php) ; les autres sont relevés à une version
+plus récente ou remplacés.
