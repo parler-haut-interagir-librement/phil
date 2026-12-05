@@ -2,7 +2,8 @@
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/identity-provider-apple-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/identity-provider-apple-bundle)
 
-**Let people sign in with Apple, private relay included, and link it to their account safely; their sessions end when they revoke access or delete their Apple ID.**
+**Let people sign in with Apple, private relay included, and link it to their account safely; their sessions end when
+they revoke access or delete their Apple ID.**
 
 phil/identity-provider-apple-bundle is Sign in with Apple as a federated provider of phil/identity-provider-bundle. It
 plugs into the bundle's module `external`: `/login/with/apple` sends the person to Apple, Apple posts them back to the

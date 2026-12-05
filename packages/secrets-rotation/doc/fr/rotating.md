@@ -96,6 +96,6 @@ est refusé dès lors.
 ## État
 
 `status($secret)` donne un `SecretStatus` : si l'anneau est initialisé, la version courante et depuis quand, son âge en
-secondes, quand une rotation est due et si elle est **due**, si elle est **en retard** — sept jours après son moment dû et
-son délai de propagation —, la rotation en vol et depuis quand, le prochain retrait, et les clés compromises gardées.
+secondes, quand une rotation est due et si elle est **due**, si elle est **en retard** — sept jours après son moment dû
+et son délai de propagation —, la rotation en vol et depuis quand, le prochain retrait, et les clés compromises gardées.
 `report()` donne l'état de chaque secret de l'inventaire, pour une alerte sur un secret trop vieux.

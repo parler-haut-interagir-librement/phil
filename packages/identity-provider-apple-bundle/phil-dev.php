@@ -17,7 +17,7 @@ return [
         // layer takes it out of: the sign-in logs why it refused, and Apple's keys when they are served stale.
         'allow' => ['^Jose\\\\.*', '^Psr\\\\Log\\\\LoggerInterface$'],
     ],
-    'docs' => ['public' => true, 'translations' => 'blocking'],
+    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['PKCE', 'authentificateurs', 'intersite']],
     'phpstan' => [
         // The fuzz targets run inside nikic/php-fuzzer, which gives them `$config`; PHPStan knows neither.
         'excludePaths' => ['tests/Fuzz/*'],

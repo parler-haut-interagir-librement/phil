@@ -12,7 +12,7 @@ return [
         'public' => true,
         'translations' => 'blocking',
         // The MAC of Stripe's signatures, and the Canadian debit network its readers take.
-        'words' => ['HMAC', 'Interac'],
+        'words' => ['HMAC', 'Interac', 'rétrofacturation'],
     ],
     'deptrac' => [
         // The PSR logger is of the default; another package lists it as a layer of its own, which takes it out of the

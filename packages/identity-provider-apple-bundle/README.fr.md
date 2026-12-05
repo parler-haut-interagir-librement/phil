@@ -1,9 +1,10 @@
-<!-- phil-dev source-sha256=dc94d2e72f4df6dddc1f60eb7d69f6ad1a34367662db1410871fe4dd242a5786 -->
+<!-- phil-dev source-sha256=69d00d565ebec20e931a83ff205abc361ef18de01d9fc95c2a70e1ee57e24560 -->
 # PHIL Identity Provider Apple Bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/identity-provider-apple-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/identity-provider-apple-bundle)
 
-**Permettez la connexion avec Apple, relais privé compris, et liez-la au compte en toute sûreté ; les sessions prennent fin quand la personne retire son accès ou efface son identifiant Apple.**
+**Permettez la connexion avec Apple, relais privé compris, et liez-la au compte en toute sûreté ; les sessions prennent
+fin quand la personne retire son accès ou efface son identifiant Apple.**
 
 phil/identity-provider-apple-bundle est la connexion avec Apple (*Sign in with Apple*) comme fournisseur fédéré de
 phil/identity-provider-bundle. Il se branche sur le module `external` du bundle : `/login/with/apple` envoie la

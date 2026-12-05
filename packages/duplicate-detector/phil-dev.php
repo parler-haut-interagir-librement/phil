@@ -33,5 +33,10 @@ return [
         'targets' => ['compare' => 'tests/Fuzz/compare.php'],
         'corpus' => 'tests/Fuzz/corpus',
     ],
-    'docs' => ['public' => true, 'translations' => 'blocking'],
+    'docs' => [
+        'public' => true,
+        'translations' => 'blocking',
+        // The record-linkage authors and measures the documentation names, and the French name of the normalizers.
+        'words' => ['Fellegi', 'Sunter', 'Jaro', 'Jaccard', 'Hélène', 'alikes', 'normaliseur', 'normaliseurs', 'Normaliseur', 'Normaliseurs'],
+    ],
 ];

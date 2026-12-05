@@ -26,5 +26,10 @@ return [
         'targets' => ['key-ring-document' => 'tests/Fuzz/key-ring-document.php'],
         'corpus' => 'tests/Fuzz/corpus',
     ],
-    'docs' => ['public' => true, 'translations' => 'blocking'],
+    'docs' => [
+        'public' => true,
+        'translations' => 'blocking',
+        // The MAC class name, and the English and French words of replayable steps and re-encryption.
+        'words' => ['Hmac', 'replayable', 'rejouable', 'rejouables', 'rechiffrement', 'rechiffrées', 'cryptographiquement'],
+    ],
 ];
