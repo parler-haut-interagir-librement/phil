@@ -17,6 +17,14 @@ The next version is 0.3.1-alpha.
   alone, `/…` standing for its user information, path, query and fragment, where a receiver keeps its secret, and is
   cut to 100 characters. A transport error is passed on with each URL in its message shown so, and no longer as the
   previous exception, since the HTTP client writes the whole URL in it.
+- `Form::notify()` reads the webhook URL with `phil/url`, now required, where a regular expression cut it, and keeps
+  its canonical form: `HTTPS://Bücher.Example:443/a/../hook` is kept as `https://xn--bcher-kva.example/hook`. A host
+  that is an IP address, public ones included, a single name such as `intranet`, a numeric last label, a user name or
+  a password are refused, as are `http`, `localhost` and the names under `.localhost`, with
+  `"https://8.8.8.8/…" is not an https URL on a host name.` and the refusal of `phil/url` as the previous exception; a
+  URL longer than 2000 characters once percent-encoded is refused too, where its column would have cut it. A webhook
+  already stored is not read again: it is still posted through `NoPrivateNetworkHttpClient`, and kept until the form
+  is notified again.
 
 ## 0.3.0-alpha - 2026-12-01
 
