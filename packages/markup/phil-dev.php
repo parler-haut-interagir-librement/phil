@@ -79,7 +79,7 @@ return [
             // the inline parser being written already.
             'FalseValue' => [
                 'ignoreSourceCodeByRegex' => [
-                    '\\$context = new Context\\(false\\);',
+                    '\\$context = new Context\\(false, maxTableCells: \\$this->maxTableCells\\);',
                 ],
             ],
             // Limits declared as constants: mutating their declaration produces a mutant no reasonable test kills. In

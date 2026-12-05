@@ -88,7 +88,8 @@ une colonne, et une cellule repoussée au-delà par les cellules du dessus qui s
 sur une ligne. Un tableau a alors au plus 128 colonnes, pour que les cellules vides ajoutées pour égaliser ses lignes
 croissent avec leur nombre. Auparavant, un en-tête Markdown de mille cellules au-dessus de mille lignes d'une cellule
 donnait un million de cellules, 9 Mo de HTML pour 6 Ko de source. Les cellules d'une ligne Markdown sont découpées en
-une seule passe, barres verticales échappées comprises.
+une seule passe, barres verticales échappées comprises. Les cellules de tous les tableaux d'une source sont tenues à un
+budget : voir [Le budget de cellules de tableau](#le-budget-de-cellules-de-tableau).
 
 ## Le plafond d'une source
 
@@ -123,6 +124,25 @@ pour qu'elle y tienne. Le budget est l'argument `maxLines` de son constructeur, 
 
 ```php
 $reader = new MarkdownReader(maxBytes: 4 * 1_048_576, maxLines: 400_000); // 4 MiB, 400,000 lines
+```
+
+## Le budget de cellules de tableau
+
+Une cellule prend un à deux kilooctets de mémoire une fois lue, quel que soit l'octet ou les deux qui l'ont écrite :
+une barre verticale en Markdown ou en DokuWiki, `||` en MediaWiki. Un mégaoctet plein de cellules, ou de lignes d'un
+octet sous un en-tête de soixante-quatre cellules, chacune portée à soixante-quatre cellules, prenait des centaines de
+mégaoctets, et 125 Ko de Markdown prenaient 2 Go. Les lecteurs de Markdown, de BBCode, de MediaWiki, de DokuWiki, de
+Creole et de HTML comptent les cellules des tableaux d'une source à mesure qu'ils les font (les cellules écrites,
+soixante-quatre au plus par ligne, et les cellules vides ajoutées pour égaliser les lignes, comme cmark-gfm compte
+celles qu'il ajoute) et refusent la source entière par `Exception\InputTooComplex`, dont `$budget` est `cells` et
+`$limit` le budget, dès que tous ses tableaux ensemble en comptent plus. Le budget est l'argument `maxTableCells` de
+chaque constructeur, et de `DefaultCompiler`, qui le donne aux lecteurs qu'il construit :
+`MarkupReader::DEFAULT_MAX_TABLE_CELLS` (16 384) par défaut, un tableau de seize colonnes sur mille lignes, moins de
+40 Mo de mémoire.
+
+```php
+$reader = new BBCodeReader(maxTableCells: 65_536);   // larger tables, up to 140 MB
+$compiler = new DefaultCompiler(maxTableCells: 4_096); // comments: small tables only
 ```
 Une source UJO est refusée par le plafond de `UjoReader` avant que le décodeur de
 `phil/ujo` la voie.

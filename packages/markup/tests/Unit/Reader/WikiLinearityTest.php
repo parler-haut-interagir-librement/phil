@@ -49,7 +49,8 @@ final class WikiLinearityTest extends TestCase
 
     /**
      * The normalizer of the readers, without the limits on blocks and HTML a stored document is held to: the sources
-     * are long on purpose, and their reading is what is measured.
+     * are long on purpose, and their reading is what is measured. For the same reason, the readers have no budget of
+     * table cells.
      */
     private static function normalizer(): Normalizer
     {
@@ -63,7 +64,7 @@ final class WikiLinearityTest extends TestCase
      */
     public function testMediaWikiIsReadInLinearTime(): void
     {
-        $this->assertGrowsLinearly(static fn (string $source): mixed => new MediaWikiReader(normalizer: self::normalizer())->read($source), [
+        $this->assertGrowsLinearly(static fn (string $source): mixed => new MediaWikiReader(normalizer: self::normalizer(), maxTableCells: \PHP_INT_MAX)->read($source), [
             'containers left open' => [$this->repeat("<note>\n"), 15_000],
             'containers on one line' => [$this->repeat('<note>a</note>'), 7_000],
             'columns' => [$this->repeat("<columns><column>a<column>b</columns>\n"), 2_500],
@@ -95,7 +96,7 @@ final class WikiLinearityTest extends TestCase
      */
     public function testDokuWikiIsReadInLinearTime(): void
     {
-        $this->assertGrowsLinearly(static fn (string $source): mixed => new DokuWikiReader(normalizer: self::normalizer())->read($source), [
+        $this->assertGrowsLinearly(static fn (string $source): mixed => new DokuWikiReader(normalizer: self::normalizer(), maxTableCells: \PHP_INT_MAX)->read($source), [
             'containers left open' => [$this->repeat("<note>\n"), 15_000],
             'containers on one line' => [$this->repeat('<note>a</note>'), 7_000],
             'columns' => [$this->repeat("<columns><column>a<column>b</columns>\n"), 2_500],
@@ -128,7 +129,7 @@ final class WikiLinearityTest extends TestCase
      */
     public function testCreoleIsReadInLinearTime(): void
     {
-        $this->assertGrowsLinearly(static fn (string $source): mixed => new CreoleReader(normalizer: self::normalizer())->read($source), [
+        $this->assertGrowsLinearly(static fn (string $source): mixed => new CreoleReader(normalizer: self::normalizer(), maxTableCells: \PHP_INT_MAX)->read($source), [
             'containers left open' => [$this->repeat("<<note>>\n"), 15_000],
             'containers on one line' => [$this->repeat('<<note>>a<</note>>'), 7_000],
             'columns' => [$this->repeat("<<columns>><<column>>a<<column>>b<</columns>>\n"), 2_500],
@@ -158,7 +159,7 @@ final class WikiLinearityTest extends TestCase
      */
     public function testHtmlIsReadInLinearTime(): void
     {
-        $this->assertGrowsLinearly(static fn (string $source): mixed => new HtmlReader()->read($source), [
+        $this->assertGrowsLinearly(static fn (string $source): mixed => new HtmlReader(maxTableCells: \PHP_INT_MAX)->read($source), [
             'nested' => [$this->repeat('<div class="ujo-wide">'), 5_000],
             'inline nested' => [$this->repeat('<b><i>', '', 'x'), 16_000],
             'footnotes' => [$this->repeat('<sup data-footnote="fn-1">1</sup>', '', '<aside id="footnote-fn-1">a</aside>'), 3_000],
@@ -179,7 +180,7 @@ final class WikiLinearityTest extends TestCase
      */
     public function testMarkdownIsReadInLinearTime(): void
     {
-        $this->assertGrowsLinearly(static fn (string $source): mixed => new MarkdownReader(normalizer: self::normalizer())->read($source), [
+        $this->assertGrowsLinearly(static fn (string $source): mixed => new MarkdownReader(normalizer: self::normalizer(), maxTableCells: \PHP_INT_MAX)->read($source), [
             'paragraphs' => [$this->repeat("a\n\n"), 33_000],
             'headings' => [$this->repeat("# a\n"), 25_000],
             'definition lists' => [$this->repeat("t\n: d\n\n"), 15_000],
@@ -200,7 +201,7 @@ final class WikiLinearityTest extends TestCase
      */
     public function testBBCodeIsReadInLinearTime(): void
     {
-        $this->assertGrowsLinearly(static fn (string $source): mixed => new BBCodeReader(normalizer: self::normalizer())->read($source), [
+        $this->assertGrowsLinearly(static fn (string $source): mixed => new BBCodeReader(normalizer: self::normalizer(), maxTableCells: \PHP_INT_MAX)->read($source), [
             'nested' => [$this->repeat('[b][i]', '', 'x'), 16_000],
             'unmatched' => [static fn (int $units): string => str_repeat('[quote]', $units).str_repeat('[/s]', intdiv(12 * $units, 7)), 7_000],
             'brackets' => [$this->repeat('['), 100_000],

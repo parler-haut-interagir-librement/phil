@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\Markup\Adapter;
 
 use Override;
+use Phil\Markup\Exception\InputTooComplex;
 use Phil\Markup\Exception\InputTooLarge;
 use Phil\Markup\Exception\InvalidSource;
 use Phil\Markup\Exception\UnknownFormat;
@@ -37,7 +38,8 @@ use Phil\Ujo\Ujo;
  *
  * A source longer than `maxBytes` is refused before it is read, whatever its format, HTML and plain text included: the
  * readers the compiler gives have the same ceiling, those of the add-ons behind it. A UJO source has its own ceiling,
- * `ujoMaxBytes`, which its reader and the decoder of `phil/ujo` behind it share.
+ * `ujoMaxBytes`, which its reader and the decoder of `phil/ujo` behind it share. A source whose tables hold more cells
+ * than `maxTableCells`, in a format of this library, is refused while it is read.
  */
 final readonly class DefaultCompiler implements LevelAwareCompiler
 {
@@ -55,11 +57,13 @@ final readonly class DefaultCompiler implements LevelAwareCompiler
     private array $readers;
 
     /**
-     * @param iterable<string, ReaderProvider> $readers     the readers of the add-ons' formats, by format name
-     * @param int<1, max>                      $maxBytes    the longest source compiled or read, in bytes, but in UJO; a longer
-     *                                                      one is refused
-     * @param int<1, max>                      $ujoMaxBytes the longest UJO source compiled or read, in bytes; a longer one is
-     *                                                      refused
+     * @param iterable<string, ReaderProvider> $readers       the readers of the add-ons' formats, by format name
+     * @param int<1, max>                      $maxBytes      the longest source compiled or read, in bytes, but in UJO; a
+     *                                                        longer one is refused
+     * @param int<1, max>                      $ujoMaxBytes   the longest UJO source compiled or read, in bytes; a longer one
+     *                                                        is refused
+     * @param int<1, max>                      $maxTableCells the most cells the tables of a source hold, together, in a format
+     *                                                        of this library; one with more is refused
      *
      * @throws UnknownFormat when a name is already a format, or not a name
      */
@@ -68,6 +72,7 @@ final readonly class DefaultCompiler implements LevelAwareCompiler
         iterable $readers = [],
         private int $maxBytes = MarkupReader::DEFAULT_MAX_BYTES,
         private int $ujoMaxBytes = UjoReader::DEFAULT_MAX_BYTES,
+        private int $maxTableCells = MarkupReader::DEFAULT_MAX_TABLE_CELLS,
     ) {
         $this->renderer = $renderer ?? HtmlRenderer::default();
         $this->textRenderer = $this->renderer->withFilter(new CheckboxText());
@@ -94,9 +99,11 @@ final readonly class DefaultCompiler implements LevelAwareCompiler
     /**
      * The HTML of a source whose level is not known: raw HTML in the written formats is escaped, as below `all`.
      *
-     * @throws InputTooLarge when the source is longer than the compiler's ceiling
-     * @throws InvalidSource when a UJO source is not valid
-     * @throws UnknownFormat when no format has that name
+     * @throws InputTooLarge   when the source is longer than the compiler's ceiling
+     * @throws InputTooComplex when the source holds more than a budget of its reader allows, such as the cells of its
+     *                         tables
+     * @throws InvalidSource   when a UJO source is not valid
+     * @throws UnknownFormat   when no format has that name
      */
     #[Override]
     public function compile(string $source, MarkupFormat|string $format): string
@@ -105,9 +112,11 @@ final readonly class DefaultCompiler implements LevelAwareCompiler
     }
 
     /**
-     * @throws InputTooLarge when the source is longer than the compiler's ceiling
-     * @throws InvalidSource when a UJO source is not valid
-     * @throws UnknownFormat when no format has that name
+     * @throws InputTooLarge   when the source is longer than the compiler's ceiling
+     * @throws InputTooComplex when the source holds more than a budget of its reader allows, such as the cells of its
+     *                         tables
+     * @throws InvalidSource   when a UJO source is not valid
+     * @throws UnknownFormat   when no format has that name
      */
     #[Override]
     public function compileFor(string $source, MarkupFormat|string $format, Level $level): string
@@ -134,12 +143,12 @@ final readonly class DefaultCompiler implements LevelAwareCompiler
         $name = MarkupFormat::nameOf($format);
 
         return match (MarkupFormat::tryFrom($name)) {
-            MarkupFormat::Markdown => new MarkdownReader(Level::All === $level, $this->normalizer, maxBytes: $this->maxBytes),
-            MarkupFormat::BBCode => new BBCodeReader(Level::All === $level, $this->normalizer, $this->maxBytes),
-            MarkupFormat::MediaWiki => new MediaWikiReader(Level::All === $level, $this->normalizer, maxBytes: $this->maxBytes),
-            MarkupFormat::DokuWiki => new DokuWikiReader(Level::All === $level, $this->normalizer, maxBytes: $this->maxBytes),
-            MarkupFormat::Creole => new CreoleReader(Level::All === $level, $this->normalizer, maxBytes: $this->maxBytes),
-            MarkupFormat::Html => new HtmlReader($this->normalizer, maxBytes: $this->maxBytes),
+            MarkupFormat::Markdown => new MarkdownReader(Level::All === $level, $this->normalizer, maxBytes: $this->maxBytes, maxTableCells: $this->maxTableCells),
+            MarkupFormat::BBCode => new BBCodeReader(Level::All === $level, $this->normalizer, $this->maxBytes, $this->maxTableCells),
+            MarkupFormat::MediaWiki => new MediaWikiReader(Level::All === $level, $this->normalizer, maxBytes: $this->maxBytes, maxTableCells: $this->maxTableCells),
+            MarkupFormat::DokuWiki => new DokuWikiReader(Level::All === $level, $this->normalizer, maxBytes: $this->maxBytes, maxTableCells: $this->maxTableCells),
+            MarkupFormat::Creole => new CreoleReader(Level::All === $level, $this->normalizer, maxBytes: $this->maxBytes, maxTableCells: $this->maxTableCells),
+            MarkupFormat::Html => new HtmlReader($this->normalizer, maxBytes: $this->maxBytes, maxTableCells: $this->maxTableCells),
             MarkupFormat::Ujo => new UjoReader(new Ujo($this->normalizer, decoder: new JsonDecoder($this->ujoMaxBytes)), $this->ujoMaxBytes),
             MarkupFormat::Text => new TextReader($this->normalizer, $this->maxBytes),
             null => new BoundedReader(($this->readers[$name] ?? throw UnknownFormat::named($name, $this->formats()))->reader($level, $this->normalizer), $this->maxBytes),

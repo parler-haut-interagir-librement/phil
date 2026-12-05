@@ -11,8 +11,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 The next version is 0.3.2-alpha.
 
 A row of a Markdown or HTML table keeps sixty-four cells, as in BBCode and the wikis, and no span of a table reaches
-past the sixty-fourth column. A patch version and not a minor one: only a table of more than sixty-four columns reads
-differently.
+past the sixty-fourth column; a source whose tables hold more than 16,384 cells, read before, is refused by default. A
+patch version and not a minor one: only a table of more than sixty-four columns reads differently, and only a source
+of tables larger than a thousand rows of sixteen columns is refused.
 
 ### Added
 
@@ -22,6 +23,13 @@ differently.
 - `TableCeilingTest`, and linearity tests on tables full of pipes, escaped or not (the quadratic case comrak 1.0 to 1.2
   fixed, GHSA-7f8r-4rh5-vr5h), on a wide header over short rows and on rows of cells spanning rows.
 - The seeds `table-pipes.md` and `escaped-html.md` of the fuzz target `markup-markdown`.
+- `maxTableCells` on `MarkdownReader`, `BBCodeReader`, `MediaWikiReader`, `DokuWikiReader`, `CreoleReader`,
+  `HtmlReader` and `DefaultCompiler`, which gives it to the readers it builds: the most cells the tables of a source
+  hold together, the empty cells added to even out their rows included; `MarkupReader::DEFAULT_MAX_TABLE_CELLS`,
+  16,384. A source with more is refused by `InputTooComplex`, whose `$budget` is `cells`.
+- `InputTooComplex::cells()`, and the section [The budget of table cells](doc/analyser.md#the-budget-of-table-cells).
+- `TableCellBudgetTest`; the fuzz targets of the readers with tables read under a budget of 256 cells and check that
+  the tables of a source read never hold more (`tests/Fuzz/table-cells.php`), from the new seeds `table-cells`.
 
 ### Changed
 
@@ -31,7 +39,8 @@ differently.
 - A cell of a table spans no column past the sixty-fourth: one that starts at or past it spans one column, and one
   pushed past it by the cells above that span rows spans one row.
 - `WikiLinearityTest` gives back the memory of each shape before the next: the tests of the package, run in one PHPUnit
-  process, take 62 MB at most instead of 126 MB, under the 128 MB limit of PHP.
+  process, take 62 MB at most instead of 126 MB, under the 128 MB limit of PHP. Its readers have no budget of table
+  cells, so that the time of a reading of 100 KB of cells is still measured.
 
 ### Security
 
@@ -40,6 +49,11 @@ differently.
   6 KB of source, and 12 KB exhausted 2 GB of memory. Cells spanning a hundred columns did the same in BBCode and the
   wikis, and rows of cells spanning rows, each pushing the next to the right, in BBCode, the wikis and HTML. A table is
   now 128 columns wide at most, and the time and memory grow with the source.
+- A cell of a table took one to two kilobytes of memory once read, whatever the byte or two that wrote it, so that the
+  memory of a reading still grew to hundreds of times the source: a megabyte of DokuWiki cells took about a gigabyte,
+  and 125 KB of Markdown rows of one byte under a header of sixty-four cells, each made sixty-four cells long, 2 GB. The cells of the
+  tables of a source, written or added, are now counted as they are made, against a budget of 16,384 by default, as
+  cmark-gfm bounds the cells it adds (`MAX_AUTOCOMPLETED_CELLS`): a reading takes under 40 MB of cells in any format.
 
 ## 0.3.1-alpha - 2026-11-20
 

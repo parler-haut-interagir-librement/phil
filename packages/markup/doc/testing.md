@@ -13,7 +13,8 @@
 | `Reader\Html\HtmlReader` | Every element and the classes of `phil/ujo`, the styles of a paste, elements left out, nesting deeper than UJO allows and deeper than is read, the metadata of a page |
 | `EscapedHtmlTest` | Raw HTML brought past the filter by an escaped `<` or by a code span — the shape of the bypasses fixed in league/commonmark 2.10.8 and 2.10.9 —, in Markdown and the code and nowiki of the other formats, through the compiler then the purifier at each level: no image or script below `all`, the text kept escaped, nothing that runs at any level |
 | `TableCeilingTest` | Sixty-four cells in a row of Markdown and of HTML, spans narrowed to the sixty-fourth column, cells spanning rows pushing the next ones no further, escaped pipes |
-| `WikiLinearityTest` | Sources of 100 KB written to be slow, for Markdown, BBCode, each wiki and HTML — tables full of pipes, escaped or not, and wide headers over short rows among them —, each read at an eighth and at half of its size, the processor time held under the growth a quadratic reading would reach; these tests attribute no coverage, so that mutation testing does not replay them for every mutant |
+| `TableCellBudgetTest` | The budget of table cells in each format with tables: a table of exactly the budget read, one cell more refused, the empty cells added counted, the cells of every table added up, the cells joined to the last not counted, short rows under a wide header refused at the default budget, the budget of `DefaultCompiler` given to each reader |
+| `WikiLinearityTest` | Sources of 100 KB written to be slow, for Markdown, BBCode, each wiki and HTML — tables full of pipes, escaped or not, and wide headers over short rows among them —, each read at an eighth and at half of its size without a budget of table cells, the processor time held under the growth a quadratic reading would reach; these tests attribute no coverage, so that mutation testing does not replay them for every mutant |
 | `Adapter\Autolink` | Addresses made links, escaping |
 | `Adapter\DefaultCompiler`, `Adapter\PlainText` | Every format, raw HTML by level, the readers it gives, paragraphs and line breaks |
 | `Reader\Text\TextReader` | Paragraphs, line breaks, escaping and links as UJO blocks, the same text as `PlainText` once rendered |
@@ -61,7 +62,9 @@ composer bench:worker phil/markup
 
 The fuzz targets `markup-markdown`, `markup-bbcode`, `markup-creole`, `markup-dokuwiki`,
 `markup-mediawiki` and `markup-html` give each reader inputs nobody wrote, from the seeds of `tests/Fuzz/corpus/`:
-a reader of a written format never throws, whatever it reads. From the monorepo root:
+a reader of a written format never throws, whatever it reads, but for its budgets. Each reads under a budget of 256
+table cells, `tests/Fuzz/table-cells.php` checking that the tables of a source read never hold more and that a source
+refused for its cells is read without a budget. From the monorepo root:
 
 ```sh
 composer fuzz -- markup-markdown markup-html

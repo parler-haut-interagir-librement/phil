@@ -13,7 +13,8 @@ use Phil\Markup\Exception\InvalidSource;
  * before it is rendered as HTML by `phil/ujo`.
  *
  * Each reader of the library refuses a source longer than its `maxBytes`, before it parses it; the Markdown reader also
- * refuses one holding more lines than its `maxLines`.
+ * refuses one holding more lines than its `maxLines`. Each reader of a written format, and the HTML reader, refuses a
+ * source whose tables hold more cells than its `maxTableCells`, the empty ones added to even out their rows included.
  */
 interface MarkupReader
 {
@@ -24,8 +25,17 @@ interface MarkupReader
     public const int DEFAULT_MAX_BYTES = 1_048_576;
 
     /**
+     * The most cells the tables of one source hold by default, together, the empty cells added to even out their rows
+     * included, as cmark-gfm bounds the cells it adds: 16,384. A cell takes one to two kilobytes of memory once read,
+     * whatever the few bytes that wrote it, so that a source of a megabyte full of cells would take hundreds of
+     * megabytes; 16,384 cells take under 40 MB.
+     */
+    public const int DEFAULT_MAX_TABLE_CELLS = 16_384;
+
+    /**
      * @throws InputTooLarge   when the source is longer than the reader's ceiling
-     * @throws InputTooComplex when the source holds more than a budget of the reader allows, such as its lines
+     * @throws InputTooComplex when the source holds more than a budget of the reader allows, such as its lines or the cells
+     *                         of its tables
      * @throws InvalidSource   when the format has rules a source can break; the readers of written formats never throw it
      */
     public function read(string $source): Reading;

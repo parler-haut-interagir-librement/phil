@@ -1,0 +1,2 @@
+[table][tr][td]a[td]a[td]a[td]a[td]a[td]a[td]a[td]a[td]a[td]a[td]a[td]a[td]a[td]a[td]a[td]a[tr][td colspan=3]b[tr][td]c[tr][td]c[tr][td]c[tr][td]c[tr][td]c[tr][td]c[tr][td]c[tr][td]c[tr][td]c[tr][td]c[tr][td]c[tr][td]c[tr][td]c[tr][td]c[tr][td]c[tr][td]c[tr][td]c[tr][td]c[tr][td]c[tr][td]c[/table]
+[table][tr][th]h[th]i[tr][td rowspan=2]d[/table]

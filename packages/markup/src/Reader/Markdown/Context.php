@@ -4,17 +4,19 @@ declare(strict_types=1);
 
 namespace Phil\Markup\Reader\Markdown;
 
+use Phil\Markup\Exception\InputTooComplex;
 use Phil\Markup\Lexer\Slugger;
 use Phil\Markup\Reader\Loss;
 use Phil\Markup\Reader\LossReason;
 use Phil\Markup\Reader\Markdown\Contract\MarkdownDialect;
+use Phil\Markup\Reader\MarkupReader;
 use Phil\Ujo\Block;
 
 /**
  * What one reading of a source knows besides the line it is at: the dialect, whether raw HTML is kept, the link
  * references and footnotes defined anywhere in the source, what the dialect keeps, the images met in the text, the
- * anchors taken, the identifiers given to blocks and what the reading did not keep. A rule of a dialect makes its
- * blocks by `block()`, and keeps what it remembers of the source in `$extra`.
+ * anchors taken, the identifiers given to blocks, the cells of its tables and what the reading did not keep. A rule of
+ * a dialect makes its blocks by `block()`, and keeps what it remembers of the source in `$extra`.
  */
 final class Context
 {
@@ -46,9 +48,15 @@ final class Context
 
     private int $identifiers = 0;
 
+    private int $cells = 0;
+
+    /**
+     * @param int<1, max> $maxTableCells the most cells the tables of the document hold, together
+     */
     public function __construct(
         public readonly bool $rawHtml,
         public readonly ?MarkdownDialect $dialect = null,
+        public readonly int $maxTableCells = MarkupReader::DEFAULT_MAX_TABLE_CELLS,
     ) {
         $this->anchors = new Slugger();
     }
@@ -72,6 +80,21 @@ final class Context
     public function block(string $type, array $data, array $tunes = []): Block
     {
         return new Block('b'.++$this->identifiers, $type, $data, $tunes);
+    }
+
+    /**
+     * Counts cells of a table of the document, before they are made, the empty ones added to even out its rows
+     * included.
+     *
+     * @throws InputTooComplex when the tables of the document hold more than `maxTableCells` cells
+     */
+    public function cells(int $count): void
+    {
+        $this->cells += $count;
+
+        if ($this->cells > $this->maxTableCells) {
+            throw InputTooComplex::cells($this->maxTableCells);
+        }
     }
 
     /**
