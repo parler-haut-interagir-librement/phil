@@ -42,6 +42,8 @@ phil/privacy-bundle. See [Upgrading from 0.4](doc/installation.md#upgrading-from
   `email/email_changed`; an implementation of its own adds them.
 - Requires `phil/safe-http` 0.3.0-alpha and `phil/url` 0.1.6-alpha, released beside this version; earlier versions are
   no longer accepted.
+- `RelyingParty::verifyRegistration()` given no moment checks the certificates of an attestation at the time of
+  Symfony's `Clock::get()`, no longer at the system's: a test that freezes the clock freezes it too.
 
 ### Security
 

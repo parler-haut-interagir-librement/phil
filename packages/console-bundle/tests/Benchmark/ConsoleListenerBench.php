@@ -13,8 +13,8 @@ use Phil\ConsoleBundle\Infrastructure\Console\LineStamper;
 use Phil\ConsoleBundle\Infrastructure\Console\StreamStamps;
 use Phil\ConsoleBundle\Infrastructure\EventListener\ConsoleListener;
 use Phil\ConsoleBundle\Infrastructure\Runtime\PhpMemoryGauge;
-use Phil\ConsoleBundle\Infrastructure\Runtime\SystemClock;
 use Phil\ConsoleBundle\Tests\Unit\Fixture\ForbiddenCommand;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Event\ConsoleCommandEvent;
 use Symfony\Component\Console\Event\ConsoleTerminateEvent;
@@ -44,7 +44,7 @@ final class ConsoleListenerBench
 
     public function setUp(): void
     {
-        $clock = new SystemClock();
+        $clock = new MockClock();
         $this->listener = new ConsoleListener(new ConsoleOptions(), new CommandGuardReader(), new EnvironmentGuard('dev'), new StreamStamps($clock), new PhpMemoryGauge(), $clock, new ConsoleSettings());
         $this->stamper = new LineStamper(TimestampFormat::Iso, $clock, $clock->now(), false);
         $this->lines = str_repeat("A line of output, as a command writes it.\n", 100);

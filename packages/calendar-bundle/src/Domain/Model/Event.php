@@ -149,7 +149,7 @@ final class Event implements Translatable
     public static function schedule(string $title, DateTimeInterface $start, DateTimeInterface $end, bool $allDay = false, ?string $timezone = null): self
     {
         $zone = self::zone($timezone ?? $start->getTimezone()->getName());
-        $event = new self(Uuid::v7()->toRfc4122(), self::checkedTitle($title), new DateTimeImmutable(), new DateTimeImmutable(), $allDay, $zone->getName());
+        $event = new self(Uuid::v7()->toRfc4122(), self::checkedTitle($title), DateTimeImmutable::createFromInterface($start), DateTimeImmutable::createFromInterface($end), $allDay, $zone->getName());
         $event->reschedule($start, $end, $allDay, $zone->getName());
 
         return $event;

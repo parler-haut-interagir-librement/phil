@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=74663081dd028918538688f10526b6f9e08f224303cd76f82d914a03a4641bee -->
+<!-- phil-dev source-sha256=9994d50017b924000a6dfc571e1eb4149f00211ab5823530fc72723716383ea3 -->
 # Recettes
 
 Chaque recette a son propre README, avec des exemples, dans son dossier ; cette page rassemble leurs props. Chaque
@@ -1450,7 +1450,7 @@ sauf un décor sobre. La fermeture et les œufs trouvés sont retenus dans le st
 
 | Fonction Twig | |
 |---|---|
-| `seasonal_decor(at)` | La fête où tombe un moment, maintenant sans argument, une date ou un texte lu dans le fuseau horaire de `phil_ux_kit.seasonal.time_zone` : ses `key`, `title`, `decor`, `sober`, `start` et `id`, la clé et le premier jour ; une fête sobre d'abord, puis la première de la liste ; null un jour sans fête, ou tant que `phil_ux_kit.seasonal.enabled` est false, ce qu'il est par défaut |
+| `seasonal_decor(at)` | La fête où tombe un moment, l'heure du service `clock` sans argument (`Clock::get()` de Symfony sans ce service), une date ou un texte lu dans le fuseau horaire de `phil_ux_kit.seasonal.time_zone` : ses `key`, `title`, `decor`, `sober`, `start` et `id`, la clé et le premier jour ; une fête sobre d'abord, puis la première de la liste ; null un jour sans fête, ou tant que `phil_ux_kit.seasonal.enabled` est false, ce qu'il est par défaut |
 
 ## Podium
 

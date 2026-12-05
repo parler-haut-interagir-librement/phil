@@ -38,7 +38,6 @@
 | `Infrastructure\Monolog\ChannelDebugSwitch` | The debug switch of Monolog channels |
 | `Infrastructure\Monolog\OutputHandler` | The handler that writes records to a console output |
 | `Infrastructure\Runtime\PhpMemoryGauge` | PHP's memory |
-| `Infrastructure\Runtime\SystemClock` | The system's time |
 | `Infrastructure\DependencyInjection\ConsoleServices` | The services of the configuration |
 | `Infrastructure\DependencyInjection\LoggerChannelsPass` | The Monolog channels given to the switch |
 | `PhilConsoleBundle` | The bundle and its configuration |

@@ -22,6 +22,8 @@ The next version is 0.8.0-alpha.
 
 - The development requirements include `symfony/ux-image` 3.8, which is suggested.
 - Requires `phil/url` 0.1.6-alpha, released beside this version; earlier versions are no longer accepted.
+- `seasonal_decor()` without a moment reads the `clock` service, no longer the system's time: `Festivities` takes a
+  PSR-20 clock last, optional, Symfony's `Clock::get()` without one. `psr/clock` and `symfony/clock` are required.
 
 ## 0.7.1-alpha - 2026-11-26
 

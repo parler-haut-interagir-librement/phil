@@ -205,7 +205,7 @@ final class PhilSurveyBundleTest extends TestCase
         $dbal = 'doctrine.dbal.default_connection';
 
         self::assertSame([$dbal, 'clock'], $this->ids($container->getDefinition(DbalQuestionnaireRepository::class)));
-        self::assertSame([$dbal], $this->ids($container->getDefinition(DbalResponseRepository::class)));
+        self::assertSame([$dbal, 'clock'], $this->ids($container->getDefinition(DbalResponseRepository::class)));
         self::assertSame([$dbal], $this->ids($container->getDefinition(SurveySchemaListener::class)));
         self::assertSame(DbalQuestionnaireRepository::class, (string) $container->getAlias(QuestionnaireRepository::class));
         self::assertSame(DbalResponseRepository::class, (string) $container->getAlias(ResponseRepository::class));

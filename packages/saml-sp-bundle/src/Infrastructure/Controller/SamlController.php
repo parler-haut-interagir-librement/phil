@@ -19,7 +19,9 @@ use Phil\SamlSpBundle\Application\SamlLogout;
 use Phil\SamlSpBundle\Infrastructure\Http\OutboundResponder;
 use Phil\SamlSpBundle\Infrastructure\Security\SamlAttributes;
 use Phil\SamlSpBundle\Infrastructure\Security\SamlAuthenticator;
+use Psr\Clock\ClockInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\Clock\Clock;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -44,6 +46,7 @@ final readonly class SamlController
         private bool $bindToBrowser = true,
         private bool $secureCookie = true,
         private int $requestLifetime = 600,
+        private ?ClockInterface $clock = null,
     ) {
     }
 
@@ -70,7 +73,7 @@ final readonly class SamlController
         $response = OutboundResponder::respond($start->outbound);
 
         if (null !== $start->browserToken) {
-            $response->headers->setCookie(Cookie::create(SamlAuthenticator::COOKIE, $start->browserToken, time() + $this->requestLifetime, '/', null, $this->secureCookie, true, false, $this->secureCookie ? Cookie::SAMESITE_NONE : Cookie::SAMESITE_LAX));
+            $response->headers->setCookie(Cookie::create(SamlAuthenticator::COOKIE, $start->browserToken, ($this->clock ?? Clock::get())->now()->getTimestamp() + $this->requestLifetime, '/', null, $this->secureCookie, true, false, $this->secureCookie ? Cookie::SAMESITE_NONE : Cookie::SAMESITE_LAX));
         }
 
         return $response;

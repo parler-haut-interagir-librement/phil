@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4f17d2022d6094549551271c63a64dd03a31f5b80a40716eb8bb6deedb0de242 -->
+<!-- phil-dev source-sha256=281d0458a951b29b9c811d702d518edcdd5712567f4829c1ad9949131993f1cf -->
 # Configuration
 
 ```yaml
@@ -107,7 +107,8 @@ phil_saml_sp:
   Voir [Sécurité](security.md#rejeu).
 - `metadata_lifetime`, `request_lifetime` : combien de temps les métadonnées récupérées et une requête en attente sont
   gardées.
-- `clock` : l'horloge PSR-20.
+- `clock` : l'horloge PSR-20 de chaque contrôle de temps, et de l'expiration du témoin qui lie une connexion à son
+  navigateur.
 - `http_client` : le client avec lequel les métadonnées sont récupérées, enveloppé par phil/safe-http.
 - `accounts` : le service qui implémente `SamlAccounts`.
 

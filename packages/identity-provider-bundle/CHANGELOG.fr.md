@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7cb33ea0d2840baa511b3519faea2e0f51d73be47eeaa2e746ffe014f7d3bfd9 -->
+<!-- phil-dev source-sha256=ea8b8f5b2bb5c160f10a110c2363df67e9f1e23d3ee84fc21cec623f83af7261 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -44,6 +44,8 @@ La prochaine version est la 0.5.0-alpha : un changement d'adresse attend son lie
   `email/email_changed` ; une implémentation à soi les ajoute.
 - Exige `phil/safe-http` 0.3.0-alpha et `phil/url` 0.1.6-alpha, publiées en même temps que cette version ; les versions
   antérieures ne sont plus acceptées.
+- `RelyingParty::verifyRegistration()` sans moment vérifie les certificats d'une attestation à l'heure de
+  `Clock::get()` de Symfony, et non plus à celle du système : un test qui fige l'horloge la fige aussi.
 
 ### Sécurité
 

@@ -23,12 +23,16 @@ use Phil\OpenBadges\Verification\VerifiedCredential;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 
 #[CoversClass(CredentialVerifier::class)]
 #[CoversClass(VerifiedCredential::class)]
 #[CoversClass(IssuerMethods::class)]
 final class CredentialVerifierTest extends TestCase
 {
+    use ClockSensitiveTrait;
+
     private const string METHOD = 'https://example.org/issuer#key-1';
 
     private const string ID = 'urn:uuid:3f6f2c1e-8a4b-4c1d-9e2f-5a6b7c8d9e0f';
@@ -245,6 +249,37 @@ final class CredentialVerifierTest extends TestCase
                 self::assertSame('The credential is not valid yet.', $refused->getMessage());
             }
         }
+    }
+
+    public function testWithoutAMomentTheClockGivenIsRead(): void
+    {
+        $token = $this->issuer()->issue($this->achievement(), Recipient::did('did:example:ada'), self::ID, new DateTimeImmutable('2026-11-07 UTC'), new DateTimeImmutable('2027-11-07 UTC'));
+        $methods = $this->methods();
+        $at = static fn (string $moment): CredentialVerifier => new CredentialVerifier($methods, clock: new MockClock($moment));
+
+        self::assertSame(self::ID, $at('2026-11-07 UTC')->verify($token)->credential['id']);
+        self::assertSame(self::ID, $at('2027-11-06 23:59:59 UTC')->verify($token)->credential['id']);
+
+        foreach (['2026-11-06 23:59:59 UTC' => 'The credential is not valid yet.', '2027-11-07 UTC' => 'The credential has expired.'] as $moment => $reason) {
+            try {
+                $at($moment)->verify($token);
+                self::fail($moment);
+            } catch (InvalidCredential $refused) {
+                self::assertSame($reason, $refused->getMessage(), $moment);
+            }
+        }
+    }
+
+    public function testWithoutAClockTheGlobalClockIsRead(): void
+    {
+        $token = $this->issuer()->issue($this->achievement(), Recipient::did('did:example:ada'), self::ID, new DateTimeImmutable('2026-11-07 UTC'), new DateTimeImmutable('2027-11-07 UTC'));
+
+        self::mockTime(new DateTimeImmutable('2027-01-01 UTC'));
+        self::assertSame(self::ID, $this->verifier()->verify($token)->credential['id']);
+
+        self::mockTime(new DateTimeImmutable('2028-01-01 UTC'));
+        $this->expectExceptionObject(InvalidCredential::because('The credential has expired.'));
+        $this->verifier()->verify($token);
     }
 
     public function testADidKeyCannotSignForAnotherIssuer(): void

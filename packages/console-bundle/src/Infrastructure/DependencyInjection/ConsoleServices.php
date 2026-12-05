@@ -16,7 +16,7 @@ use Phil\ConsoleBundle\Infrastructure\Console\StreamStamps;
 use Phil\ConsoleBundle\Infrastructure\EventListener\ConsoleListener;
 use Phil\ConsoleBundle\Infrastructure\Monolog\ChannelDebugSwitch;
 use Phil\ConsoleBundle\Infrastructure\Runtime\PhpMemoryGauge;
-use Phil\ConsoleBundle\Infrastructure\Runtime\SystemClock;
+use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\Console\ConsoleEvents;
 use Symfony\Component\DependencyInjection\Argument\ServiceLocatorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -42,7 +42,7 @@ final class ConsoleServices
      */
     public static function register(ContainerBuilder $container, array $config): void
     {
-        $container->register(self::CLOCK, SystemClock::class);
+        $container->register(self::CLOCK, NativeClock::class);
         $container->register(self::MEMORY_GAUGE, PhpMemoryGauge::class);
         $container->register(CommandGuardReader::class, CommandGuardReader::class);
         $container->register(ConsoleOptions::class, ConsoleOptions::class);

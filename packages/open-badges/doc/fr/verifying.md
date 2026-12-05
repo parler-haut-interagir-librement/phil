@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=90f8244e2dcf52b9643d29241858f02ab61fefcd50b20e480f0a6b7f49dd678d -->
+<!-- phil-dev source-sha256=b5cd2d3fd9e9e1dbac13fcaf0332caba00b30e8c387b764e68f36fa65bb4b1f6 -->
 # Vérifier
 
 ## Un titre
@@ -45,8 +45,10 @@ RFC 3339 telle que l'écrit un `dateTimeStamp` de XML Schema — `2026-11-07T10:
 chaque partie dans sa plage. Une date que PHP reporterait à une autre (le 30 février, l'heure 24, une seconde
 intercalaire, un décalage au-delà de 23:59) est refusée, tout comme un `t` ou un `z` minuscule.
 
-Sans moment, la période est vérifiée à l'heure actuelle. Un titre qui ne se vérifie pas lance `InvalidCredential`,
-avec la raison. Quoi qu'elle contienne, une entrée de plus de 1 Mio est refusée avant que rien la rogne ou l'analyse.
+Sans moment, la période est vérifiée à l'heure de l'horloge PSR-20 donnée au vérificateur (`clock:`), ou de
+`Clock::get()` de Symfony sans elle : un test fige l'une ou l'autre par `MockClock` ou
+`ClockSensitiveTrait::mockTime()`. Un titre qui ne se vérifie pas lance `InvalidCredential`, avec la raison. Quoi
+qu'elle contienne, une entrée de plus de 1 Mio est refusée avant que rien la rogne ou l'analyse.
 
 `JwtVerifier` et `EddsaRdfc2022::verify()` sont publics, pour une application qui sait comment ses titres sont
 sécurisés.

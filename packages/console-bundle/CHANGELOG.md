@@ -7,12 +7,18 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.1-alpha.
+The next version is 0.2.0-alpha: a class is removed.
 
 ### Changed
 
 - Requires the latest minor of each dependency (`symfony/service-contracts` 3.8), and of each development requirement
   (`monolog/monolog` 3.13).
+- The `phil_console.clock` service is Symfony's `NativeClock`: `symfony/clock` moves from the development requirements
+  to the requirements.
+
+### Removed
+
+- `Infrastructure\Runtime\SystemClock`, the bundle's own clock of the system: Symfony's `NativeClock` replaces it.
 
 ## 0.1.0-alpha - 2026-11-11
 

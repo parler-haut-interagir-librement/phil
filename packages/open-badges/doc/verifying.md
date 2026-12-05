@@ -41,9 +41,10 @@ XML Schema `dateTimeStamp` writes it — `2026-11-07T10:00:00Z`, `2026-11-07T10:
 range. A date PHP would carry over to another one (30 February, hour 24, a leap second, an offset beyond 23:59) is
 refused, as is a lower-case `t` or `z`.
 
-Without a moment, the period is checked at the current time. A credential that does not verify raises
-`InvalidCredential`, with the reason. Whatever it holds, an input longer than 1 MiB is refused before anything trims
-or parses it.
+Without a moment, the period is checked at the time of the PSR-20 clock given to the verifier (`clock:`), or of
+Symfony's `Clock::get()` without one: a test freezes either with `MockClock` or `ClockSensitiveTrait::mockTime()`. A
+credential that does not verify raises `InvalidCredential`, with the reason. Whatever it holds, an input longer than
+1 MiB is refused before anything trims or parses it.
 
 `JwtVerifier` and `EddsaRdfc2022::verify()` are public for an application that knows how its credentials are secured.
 

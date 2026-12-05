@@ -16,6 +16,8 @@ use Phil\SurveyBundle\Domain\ValueObject\Addendum;
 use Phil\SurveyBundle\Domain\ValueObject\Quota;
 use Phil\SurveyBundle\Domain\ValueObject\RecordOutcome;
 use Phil\SurveyBundle\Domain\ValueObject\Response;
+use Symfony\Component\Clock\Clock;
+use Symfony\Component\Clock\ClockInterface;
 use Throwable;
 
 /**
@@ -25,7 +27,8 @@ use Throwable;
  * update — `taken = taken + 1 … WHERE taken < limit`, which the database runs atomically on the row it locks —, then
  * the response inserted; a mark taken or a counter at its limit rolls everything back. Concurrent respondents
  * therefore never take more places than a quota holds, on SQLite, MySQL, MariaDB and PostgreSQL alike; a deadlock the
- * database breaks is retried, four times at most, after a short random wait.
+ * database breaks is retried, four times at most, after a short random wait on the clock given — Symfony's `Clock::get()`
+ * without one —, which a test freezes.
  */
 final readonly class DbalResponseRepository implements ResponseRepository
 {
@@ -33,6 +36,7 @@ final readonly class DbalResponseRepository implements ResponseRepository
 
     public function __construct(
         private Connection $connection,
+        private ?ClockInterface $clock = null,
     ) {
     }
 
@@ -53,7 +57,7 @@ final readonly class DbalResponseRepository implements ResponseRepository
                     throw $deadlockException;
                 }
 
-                usleep(random_int(1_000, 10_000) * $attempt);
+                ($this->clock ?? Clock::get())->sleep(random_int(1_000, 10_000) * $attempt / 1_000_000);
             }
         }
     }

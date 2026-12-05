@@ -72,7 +72,7 @@ final class SurveyServices
 
         $container->register(DbalQuestionnaireRepository::class, DbalQuestionnaireRepository::class)->setArguments([$dbal, $clock]);
         $container->setAlias(QuestionnaireRepository::class, DbalQuestionnaireRepository::class);
-        $container->register(DbalResponseRepository::class, DbalResponseRepository::class)->setArguments([$dbal]);
+        $container->register(DbalResponseRepository::class, DbalResponseRepository::class)->setArguments([$dbal, $clock]);
         $container->setAlias(ResponseRepository::class, DbalResponseRepository::class);
 
         if (class_exists(GenerateSchemaEventArgs::class)) {

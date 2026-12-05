@@ -177,14 +177,16 @@ final class RepositoriesTest extends TestCase
         $connection->begun = 0;
         $connection->deadlocks = 99;
 
-        $started = hrtime(true);
+        $started = (float) $stage->clock->now()->format('U.u');
 
         try {
             $stage->responses->record($this->response('r2'), null, []);
             self::fail('The deadlock was not thrown.');
         } catch (DeadlockException) {
             self::assertSame(5, $connection->begun);
-            self::assertGreaterThanOrEqual(10_000_000, hrtime(true) - $started, 'A retry waits 1 ms, then 2, 3 and 4 times at least that.');
+            $waited = (float) $stage->clock->now()->format('U.u') - $started;
+            self::assertGreaterThanOrEqual(0.0099, $waited, 'A retry waits 1 ms, then 2, 3 and 4 times at least that, on the clock.');
+            self::assertLessThanOrEqual(0.1001, $waited, 'A retry waits 10 ms, then 2, 3 and 4 times at most that, on the clock.');
         }
 
         self::assertNull($stage->responses->find('r2'));

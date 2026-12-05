@@ -12,6 +12,9 @@ The next version is 0.1.2-alpha.
 
 - Requires `phil/safe-http` 0.3.0-alpha and `phil/url` 0.1.6-alpha, released beside this version; earlier versions are
   no longer accepted.
+- The cookie that binds a sign-in to its browser expires at the time of the bundle's clock (`clock`), no longer of the
+  system's: `SamlController` takes the clock last, optional, Symfony's `Clock::get()` without one. `symfony/clock` is
+  required.
 
 ## 0.1.1-alpha - 2026-12-01
 

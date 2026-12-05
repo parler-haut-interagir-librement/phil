@@ -30,6 +30,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use stdClass;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\DependencyInjection\Argument\ServiceClosureArgument;
@@ -46,6 +47,8 @@ use Symfony\Component\DependencyInjection\Reference;
 #[CoversClass(WellKnownPass::class)]
 final class PhilWellKnownBundleTest extends TestCase
 {
+    use ClockSensitiveTrait;
+
     private const string FINGERPRINT = 'AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89';
 
     private string $directory = '';
@@ -341,11 +344,15 @@ final class PhilWellKnownBundleTest extends TestCase
         self::assertFalse($this->load(['security_txt' => ['enabled' => false]])->hasDefinition(SecurityTxtExpiryCheck::class));
     }
 
-    public function testASecurityTxtThatExpiresNowIsRefused(): void
+    public function testASecurityTxtThatExpiresNowByTheClockIsRefused(): void
     {
-        $this->expectExceptionMessageIsOrContains('The security.txt expired on');
+        self::mockTime(new DateTimeImmutable('2098-12-31T23:59:59Z'));
+        self::assertSame([SecurityTxtDocument::class, ["Contact: mailto:a@b\nExpires: 2099-01-01T00:00:00Z\n", null]], $this->document($this->load(['security_txt' => ['contact' => ['mailto:a@b'], 'expires' => '2099-01-01T00:00:00Z']]), 'security.txt'));
 
-        $this->load(['security_txt' => ['contact' => ['mailto:a@b'], 'expires' => gmdate('Y-m-d\TH:i:s\Z')]]);
+        self::mockTime(new DateTimeImmutable('2099-01-01T00:00:00Z'));
+        $this->expectExceptionMessageIsOrContains('The security.txt expired on 2099-01-01T00:00:00Z');
+
+        $this->load(['security_txt' => ['contact' => ['mailto:a@b'], 'expires' => '2099-01-01T00:00:00Z']]);
     }
 
     public function testAValueOfADocumentTurnedOffIsAccepted(): void
