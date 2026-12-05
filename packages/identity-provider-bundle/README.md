@@ -97,7 +97,7 @@ The firewall names the bundle's user provider, user checker and authenticators: 
 ## Requirements
 
 PHP 8.5 or later with the `mbstring`, `openssl` and `sodium` extensions, Symfony 8.2 or later, Doctrine ORM 3.7 or
-later, `web-token/jwt-library` 4.2 or later, `phil/passwords`, `phil/rate-limit` and `phil/url`. In production, set
+later, `web-token/jwt-library` 4.2.10 or later, `phil/passwords`, `phil/rate-limit` and `phil/url`. In production, set
 `public_origin` or `framework.trusted_hosts`: the bundle refuses to boot without either (see
 [Where the links point](doc/accounts.md#where-the-links-point)).
 
