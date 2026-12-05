@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Phil\FaqBundle\Tests\Unit\Application;
 
 use DateTimeImmutable;
+use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Exception as DbalException;
 use Override;
 use Phil\FaqBundle\Application\Contract\Throttle;
 use Phil\FaqBundle\Application\Exception\AlreadyVoted;
@@ -36,6 +38,8 @@ final class HelpfulVotesTest extends TestCase
 
     private DbalSpentVoteTokens $spent;
 
+    private Connection $connection;
+
     private VoteTokens $tokens;
 
     private Question $pay;
@@ -48,7 +52,8 @@ final class HelpfulVotesTest extends TestCase
         $entityManager = Database::entityManager();
         $this->clock = new MockClock('2026-11-21 10:00:00 UTC');
         $this->repository = new DoctrineFaqRepository($entityManager);
-        $this->spent = new DbalSpentVoteTokens($entityManager->getConnection());
+        $this->connection = $entityManager->getConnection();
+        $this->spent = new DbalSpentVoteTokens($this->connection);
         $this->tokens = new VoteTokens('secret of the test', $this->clock, 3_600);
         $editor = Faq::editor($entityManager, $this->clock);
         $section = $editor->addSection(Locale::fromString('en'), 'Orders');
@@ -146,5 +151,42 @@ final class HelpfulVotesTest extends TestCase
         $this->expectExceptionObject(UnknownQuestion::named('how-do-i-pay'));
 
         $votes->vote('how-do-i-pay', true, $this->tokens->issue());
+    }
+
+    /**
+     * The token is spent, then the vote is counted, in two writes without a common transaction: when the second fails,
+     * the vote is lost and the token stays spent, so a double vote is still impossible.
+     */
+    public function testAVoteLostToAFailingCountKeepsItsTokenSpent(): void
+    {
+        $connection = $this->connection;
+        $throttle = new readonly class($connection) implements Throttle {
+            public function __construct(private Connection $connection)
+            {
+            }
+
+            #[Override]
+            public function consume(string $key): void
+            {
+                $this->connection->executeStatement(\sprintf('ALTER TABLE %s RENAME TO phil_faq_question_away', Question::TABLE));
+            }
+        };
+        $token = $this->tokens->issue();
+
+        try {
+            new HelpfulVotes($this->repository, $this->spent, $this->tokens, $throttle, $this->clock)->vote('how-do-i-pay', true, $token);
+            self::fail('The count failed with its table away.');
+        } catch (DbalException) {
+        }
+
+        $connection->executeStatement(\sprintf('ALTER TABLE phil_faq_question_away RENAME TO %s', Question::TABLE));
+
+        try {
+            $this->votes()->vote('how-do-i-pay', true, $token);
+            self::fail('The spent token voted again.');
+        } catch (AlreadyVoted) {
+        }
+
+        self::assertEquals(new VoteCount(1, 0), $this->repository->countVote($this->pay->id, true), 'The vote is lost, never counted twice.');
     }
 }

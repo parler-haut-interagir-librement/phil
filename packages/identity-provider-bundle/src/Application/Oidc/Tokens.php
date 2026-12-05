@@ -138,6 +138,9 @@ final readonly class Tokens
     }
 
     /**
+     * The presented token is rotated before the new tokens are issued, on purpose: an issuance that fails afterwards
+     * leaves it spent and grants nothing, and the client signs in again (an open risk of the threat model).
+     *
      * @return array<string, int|string>
      *
      * @throws OAuthError

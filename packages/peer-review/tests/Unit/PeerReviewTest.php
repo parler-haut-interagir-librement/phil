@@ -215,6 +215,9 @@ final class PeerReviewTest extends TestCase
             self::assertStringStartsWith('Reviewer identifiers', $invalidInput->getMessage());
         }
 
+        self::assertEquals([$allocation], $this->store->allocations('essay-1'), 'The constructor of the allocation refuses the identifier before any write.');
+        self::assertEquals([new ReviewersAllocated('essay-1', ['late-bob'], 1)], $this->events->events);
+
         try {
             $this->peerReview->allocateTo($activity, 'work-zed', 'bob');
             self::fail('A missing work was allocated.');
@@ -449,6 +452,8 @@ final class PeerReviewTest extends TestCase
         } catch (InvalidInput $invalidInput) {
             self::assertStringStartsWith('Reviewer identifiers', $invalidInput->getMessage());
         }
+
+        self::assertSame([], $this->events->events, 'The constructor of the attempt refuses the identifier before any write.');
 
         try {
             $this->peerReview->attemptCalibration($activity, 'example-a', 'ada', Activities::scores(8, 9));

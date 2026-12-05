@@ -30,6 +30,9 @@ final readonly class HelpfulVotes
     }
 
     /**
+     * The token is spent before the vote is counted, in two writes without a common transaction: a count that fails
+     * leaves the token spent and the vote lost, never counted twice.
+     *
      * @throws UnknownQuestion when no question has this anchor
      * @throws VoteRefused     when the token is not valid
      * @throws TooManyRequests when the question received too many votes lately

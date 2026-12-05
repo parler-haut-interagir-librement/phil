@@ -70,6 +70,14 @@ without answer keeps its normalized words, its language, a total and a day. No a
 and no cookie are read or written, which is why the bundle declares no module to a privacy bundle. The administration
 names no one either: what an editor changes is the application's to audit.
 
+## A vote lost to a failure
+
+`HelpfulVotes::vote()` spends the token for the question first, then counts the vote, in two writes without a common
+transaction. When the count fails (the database goes down between the two), the token stays spent and the vote is lost:
+the reader who votes again from the same page is told that the page already voted. A double vote stays impossible either
+way, and a lost vote, rare and anonymous, distorts no total that matters, so the bundle keeps the two writes apart
+rather than adding a store that holds both in one transaction.
+
 ## The services
 
 | Service | Class | Public |

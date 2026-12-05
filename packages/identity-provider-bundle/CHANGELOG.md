@@ -54,6 +54,9 @@ phil/privacy-bundle. See [Upgrading from 0.4](doc/installation.md#upgrading-from
   refused with `passkey.refused` before a byte is read, where the body was read to one byte past the limit first; an
   answer without a length, or longer than its length says, is still read to one byte past it and no further. Requires
   `phil/safe-http`.
+- The threat model names a new open risk: a refresh token is rotated before the new tokens are issued, so an
+  issuance that fails in between (a signing key out of reach, the database down) spends it and signs the person out,
+  without granting anything. The order is kept on purpose, and a test plays that failure.
 
 ## 0.4.4-alpha - 2026-12-02
 
