@@ -1,0 +1,52 @@
+{
+    "name": "phil/page-protection",
+    "description": "Keep vandals off a page: protect editing, moving, deleting or creating, each at its own level, with a reason, an end, a journal and a cascade to included pages.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "page-protection",
+        "wiki",
+        "protection",
+        "semi-protection",
+        "cascade",
+        "moderation"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-mbstring": "*",
+        "phil/content-access": "^0.1@dev",
+        "phil/rules": "^0.1@dev",
+        "psr/clock": "^1.0",
+        "psr/event-dispatcher": "^1.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.4",
+        "symfony/clock": "^8.2"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\PageProtection\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\PageProtection\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}
