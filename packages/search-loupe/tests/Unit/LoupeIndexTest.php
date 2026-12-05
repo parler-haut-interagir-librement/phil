@@ -14,6 +14,7 @@ use Phil\SearchBundle\Domain\ValueObject\SearchQuery;
 use Phil\SearchBundle\Domain\ValueObject\SearchResult;
 use Phil\SearchLoupe\LoupeIndex;
 use Phil\SearchLoupe\Tests\Unit\Fixtures\FailingLoupeFactory;
+use Phil\SearchLoupe\Tests\Unit\Fixtures\RecordingLockStore;
 use Phil\SearchLoupe\Tests\Unit\Fixtures\RecordingLoupeFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
@@ -23,6 +24,9 @@ use RecursiveIteratorIterator;
 use RuntimeException;
 use SplFileInfo;
 use Symfony\Component\Filesystem\Exception\IOException;
+use Symfony\Component\Lock\Exception\LockAcquiringException;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\Store\FlockStore;
 
 #[CoversClass(LoupeIndex::class)]
 final class LoupeIndexTest extends TestCase
@@ -97,7 +101,7 @@ final class LoupeIndexTest extends TestCase
         self::assertSame([['title', 'body', 'summary'], ['genre', 'locale', 'online', 'tags', 'year']], [$kept['searchable'], $kept['filterable']]);
         self::assertIsString($kept['data']);
         self::assertMatchesRegularExpression('/^loupe-[0-9a-f]{12}$/D', $kept['data'], 'a new field moves the index to a new directory');
-        self::assertSame([$kept['data'] => true, 'phil_search.json' => false, 'phil_search.lock' => false], $this->entries('articles'));
+        self::assertSame([$kept['data'] => true, 'phil_search.json' => false, 'sf.lock' => false], $this->entries('articles'));
 
         $index->index(Document::of('articles', 'b', ['title' => 'Échecs'], ['locale' => 'en']));
         self::assertSame([['b'], 1], $this->found($index, 'articles', SearchQuery::of('échecs')), 'replaced');
@@ -241,7 +245,7 @@ final class LoupeIndexTest extends TestCase
         }
 
         self::assertSame([['a', 'b'], 2], $this->found($index, 'articles', SearchQuery::of('')));
-        self::assertSame([$data => true, 'phil_search.json' => false, 'phil_search.lock' => false], $this->entries('articles'));
+        self::assertSame([$data => true, 'phil_search.json' => false, 'sf.lock' => false], $this->entries('articles'));
 
         $index->rebuild('pages', []);
         self::assertSame([[], 0], $this->found($index, 'pages', SearchQuery::of('')));
@@ -261,7 +265,7 @@ final class LoupeIndexTest extends TestCase
 
         $data = $this->kept('articles')['data'] ?? null;
         self::assertIsString($data);
-        self::assertSame(['loupe' => true, $data => true, 'phil_search.json' => false, 'phil_search.lock' => false], $this->entries('articles'));
+        self::assertSame(['loupe' => true, $data => true, 'phil_search.json' => false, 'sf.lock' => false], $this->entries('articles'));
         self::assertSame([['a'], 1], $this->found(new LoupeIndex(new LoupeFactory(), $this->directory), 'articles', SearchQuery::of('')));
     }
 
@@ -369,7 +373,7 @@ final class LoupeIndexTest extends TestCase
         self::assertSame([['title', 'summary'], ['genre', 'locale']], [$kept['searchable'], $kept['filterable']]);
         self::assertIsString($kept['data']);
         self::assertMatchesRegularExpression('/^loupe-[0-9a-f]{12}$/D', $kept['data']);
-        self::assertSame([$kept['data'] => true, 'phil_search.json' => false, 'phil_search.lock' => false], $this->entries('articles'), 'the old directory deleted');
+        self::assertSame([$kept['data'] => true, 'phil_search.json' => false, 'sf.lock' => false], $this->entries('articles'), 'the old directory deleted');
 
         foreach ([$index, $reader, new LoupeIndex(new LoupeFactory(), $this->directory)] as $each) {
             self::assertSame(151, $each->search('articles', SearchQuery::of(''))->total, 'every document copied');
@@ -416,7 +420,7 @@ final class LoupeIndexTest extends TestCase
         }
 
         self::assertSame($kept, $this->kept('articles'));
-        self::assertSame(['loupe' => true, 'phil_search.json' => false, 'phil_search.lock' => false], $this->entries('articles'), 'the new directory deleted');
+        self::assertSame(['loupe' => true, 'phil_search.json' => false, 'sf.lock' => false], $this->entries('articles'), 'the new directory deleted');
         self::assertSame([['a'], 1], $this->found(new LoupeIndex(new LoupeFactory(), $this->directory), 'articles', SearchQuery::of('jeux', ['locale' => 'fr'])));
     }
 
@@ -478,9 +482,8 @@ final class LoupeIndexTest extends TestCase
         $pid = pcntl_fork();
 
         if (0 === $pid) {
-            $lock = fopen($this->directory.'/articles/phil_search.lock', 'c');
-            \assert(false !== $lock);
-            flock($lock, \LOCK_EX);
+            $lock = new LockFactory(new FlockStore($this->directory.'/articles'))->createLock(LoupeIndex::LOCK_PREFIX.hash('sha256', $this->directory.'/articles'));
+            $lock->acquire(true);
             touch($ready);
             // The child ends on the alarm a second later, running nothing of the test's, and its lock goes with it.
             pcntl_signal(\SIGALRM, \SIG_DFL);
@@ -503,6 +506,87 @@ final class LoupeIndexTest extends TestCase
 
         self::assertGreaterThan(500_000_000, $waited, 'the write waited for the exclusive lock');
         self::assertSame([['b'], 1], $this->found($index, 'articles', SearchQuery::of('')));
+    }
+
+    /**
+     * With a factory of the application's, the index takes its lock there and leaves no file: shared for the writes,
+     * exclusive to widen the fields or switch to a rebuilt directory, freed each time, a failed rebuild included.
+     */
+    public function testTheLockOfAFactoryGiven(): void
+    {
+        $store = new RecordingLockStore();
+        $index = new LoupeIndex(new LoupeFactory(), $this->directory, new LockFactory($store));
+        $key = LoupeIndex::LOCK_PREFIX.hash('sha256', $this->directory.'/articles');
+
+        $index->index(Document::of('articles', 'a', ['title' => 'Jeux']));
+        self::assertSame([['exclusive', $key], ['free', $key], ['shared', $key], ['free', $key]], $store->calls);
+
+        $store->calls = [];
+        $index->index(Document::of('articles', 'b', ['title' => 'Dés']));
+        $index->remove('articles', ['b']);
+        $index->clear('articles');
+        self::assertSame([['shared', $key], ['free', $key], ['shared', $key], ['free', $key], ['shared', $key], ['free', $key]], $store->calls);
+
+        $store->calls = [];
+        $index->rebuild('articles', [[Document::of('articles', 'c', ['title' => 'Cartes'])]]);
+        self::assertSame([['exclusive', $key], ['free', $key]], $store->calls);
+
+        $store->calls = [];
+
+        try {
+            $index->rebuild('articles', (static function (): iterable {
+                yield [Document::of('articles', 'd', ['title' => 'Dés'])];
+
+                throw new RuntimeException('The provider failed.');
+            })());
+        } catch (RuntimeException) {
+        }
+
+        self::assertSame([], $store->calls, 'a rebuild that fails before its switch takes no lock');
+        $store->failing = true;
+
+        try {
+            $index->index(Document::of('articles', 'e', ['title' => 'Échecs']));
+            self::fail('The index was written without its lock.');
+        } catch (InvalidSearch $invalidSearch) {
+            self::assertSame('The index "articles" cannot be locked.', $invalidSearch->getMessage());
+            self::assertInstanceOf(LockAcquiringException::class, $invalidSearch->getPrevious());
+        }
+
+        self::assertSame(['loupe-', 'phil_search.json'], array_map(static fn (string $name): string => str_starts_with($name, 'loupe-') ? 'loupe-' : $name, array_keys($this->entries('articles'))));
+    }
+
+    /**
+     * A store without shared locks takes the exclusive lock for the writes too.
+     */
+    public function testAStoreWithoutSharedLocksTakesTheExclusiveOne(): void
+    {
+        $store = new RecordingLockStore();
+        $index = new LoupeIndex(new LoupeFactory(), $this->directory, new LockFactory($store->exclusiveOnly()));
+        $index->index(Document::of('articles', 'a', ['title' => 'Jeux']));
+
+        self::assertSame([['a'], 1], $this->found($index, 'articles', SearchQuery::of('jeux')));
+    }
+
+    public function testACriticalSectionThatFailsFreesTheLock(): void
+    {
+        $store = new RecordingLockStore();
+        $factory = new FailingLoupeFactory();
+        $index = new LoupeIndex($factory, $this->directory, new LockFactory($store));
+        $index->index(Document::of('articles', 'a', ['title' => 'Jeux'], ['locale' => 'fr']));
+
+        $factory->failing = true;
+        $store->calls = [];
+
+        try {
+            $index->index(Document::of('articles', 'b', ['title' => 'Dés'], ['genre' => 'chance']));
+            self::fail('The copy went on.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame('The new directory failed.', $runtimeException->getMessage());
+        }
+
+        $key = LoupeIndex::LOCK_PREFIX.hash('sha256', $this->directory.'/articles');
+        self::assertSame([['exclusive', $key], ['free', $key]], $store->calls);
     }
 
     public function testAnIndexIsOpenedOnceWhileNothingChanges(): void
@@ -634,7 +718,9 @@ final class LoupeIndexTest extends TestCase
 
         foreach (new FilesystemIterator($this->directory.'/'.$index) as $entry) {
             self::assertInstanceOf(SplFileInfo::class, $entry);
-            $entries[$entry->getFilename()] = $entry->isDir();
+            // The flock file of the index's lock, named by Symfony's FlockStore after the lock, is `sf.lock` here.
+            $name = (string) preg_replace('/^sf\.phil_search_loupe-[0-9a-f]+\.[A-Za-z0-9+_]{7}\.lock$/', 'sf.lock', $entry->getFilename());
+            $entries[$name] = $entry->isDir();
         }
 
         ksort($entries);

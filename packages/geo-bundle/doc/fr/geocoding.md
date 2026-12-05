@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4adb1e36d81334e34dd4f4a3c7e203179927932df811796122a14d325639586c -->
+<!-- phil-dev source-sha256=5d3d79c9582cd35bf9bf0598e91e3037ac39c76fd9ef819a222e299ba93f1e42 -->
 # Géocodage
 
 ```yaml
@@ -77,6 +77,7 @@ phil_geo:
 | `ip_locator.maxmind.account_id`, `license_key` | aucune | Le compte MaxMind avec lequel `phil:geo:maxmind:update` télécharge : les deux ou aucun, et seulement avec une `database` ; ensemble, ils enregistrent la commande |
 | `ip_locator.maxmind.edition` | `GeoLite2-City` | L'édition téléchargée : `GeoIP2-City` sur un compte payant |
 | `ip_locator.maxmind.download_url` | celle de MaxMind | |
+| `ip_locator.maxmind.lock_factory` | aucune | L'identifiant du service de la fabrique de Symfony Lock sous laquelle s'exécute `phil:geo:maxmind:update`, comme `lock.factory` ; sans elle, un fichier flock à côté de la base |
 | `ip_locator.ipstack.access_key` | aucune | Enregistre le localisateur ipstack |
 | `ip_locator.ipstack.base_url` | `https://api.ipstack.com` | `http://api.ipstack.com` pour un forfait qui ne répond qu'en HTTP simple, ce qui envoie en clair l'adresse IP du visiteur et la clé d'accès |
 
@@ -170,9 +171,11 @@ compte et la clé de licence ; quand c'est la somme de contrôle conservée à c
 
 Tout échec (un compte refusé, une archive qui ne correspond pas, un fichier qui n'est pas de l'édition demandée) laisse
 la base en place et retire ses fichiers temporaires, et la commande échoue en donnant la raison. Une seule mise à jour
-s'exécute à la fois : elle tient un verrou sur `GeoLite2-City.mmdb.lock`, laissé à côté de la base, et une deuxième
-exécution (un cron et une mise à jour forcée, deux hôtes sur un stockage partagé) échoue aussitôt sans toucher aux
-fichiers de la première. Exécutez-la chaque jour, puisque MaxMind publie GeoLite2 deux fois par semaine :
+s'exécute à la fois : elle tient un verrou de Symfony Lock nommé d'après le chemin de la base, et une deuxième exécution
+(un cron et une mise à jour forcée) échoue aussitôt sans toucher aux fichiers de la première. Sans `lock_factory`, le
+verrou est un fichier flock à côté de la base, `sf.phil_geo.maxmind-` suivi d'un hachage ; des hôtes qui mettent à jour
+une même base sur un stockage partagé, où flock peut ne pas tenir, nomment une fabrique dont ils partagent le magasin,
+comme `lock.factory` sur Redis ou la base de données. Exécutez-la chaque jour, puisque MaxMind publie GeoLite2 deux fois par semaine :
 
 ```text
 0 4 * * * cd /var/www/site && bin/console phil:geo:maxmind:update --no-interaction

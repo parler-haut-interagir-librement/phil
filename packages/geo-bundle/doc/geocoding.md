@@ -76,6 +76,7 @@ phil_geo:
 | `ip_locator.maxmind.account_id`, `license_key` | none | The MaxMind account `phil:geo:maxmind:update` downloads with: both or neither, and only with a `database`; together they register the command |
 | `ip_locator.maxmind.edition` | `GeoLite2-City` | The edition downloaded: `GeoIP2-City` on a paid account |
 | `ip_locator.maxmind.download_url` | MaxMind's | |
+| `ip_locator.maxmind.lock_factory` | none | The service id of the Symfony Lock factory `phil:geo:maxmind:update` runs under, such as `lock.factory`; none, a flock file beside the database |
 | `ip_locator.ipstack.access_key` | none | Registers the ipstack locator |
 | `ip_locator.ipstack.base_url` | `https://api.ipstack.com` | `http://api.ipstack.com` on a plan that answers over plain HTTP only, which sends the visitor's IP address and the access key in clear |
 
@@ -166,8 +167,10 @@ database, in `GeoLite2-City.mmdb.sha256`, nothing is downloaded. Otherwise it:
 
 Any failure — an account refused, an archive that does not match, a file that is not the edition — leaves the
 database in place and its temporary files removed, and the command fails with the reason. One update runs at a time:
-it holds a lock on `GeoLite2-City.mmdb.lock`, left beside the database, and a second run — a cron and a forced
-update, two hosts on shared storage — fails at once without touching the first one's files. Run it daily, as MaxMind
+it holds a Symfony Lock named after the path of the database, and a second run — a cron and a forced update — fails
+at once without touching the first one's files. Without `lock_factory`, the lock is a flock file beside the database,
+`sf.phil_geo.maxmind-` and a hash; hosts that update one database on shared storage, where flock may not hold, name a
+factory whose store they share, such as `lock.factory` on Redis or the database. Run it daily, as MaxMind
 publishes GeoLite2 twice a week:
 
 ```text

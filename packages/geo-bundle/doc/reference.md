@@ -10,7 +10,7 @@
 | `Infrastructure\Form\CoordinatesTransformer` | data transformer | Between `Coordinates` and the two fields |
 | `Infrastructure\Twig\GeoExtension` | Twig extension | `geo_distance()`, `format_distance`, `geo_attributes()`, `geo_schema()` |
 | `Infrastructure\DependencyInjection\GeocodingServices` | `final class` | Registers the geocoders, the chain, the cache and the IP locator of the configuration |
-| `Infrastructure\MaxMind\DatabaseUpdater` | `final readonly class` | Downloads the latest MaxMind database, checks it, puts it in place; one run at a time, under `<database>.lock` |
+| `Infrastructure\MaxMind\DatabaseUpdater` | `final readonly class` | Downloads the latest MaxMind database, checks it, puts it in place; one run at a time, under a Symfony Lock named after the database (`LOCK_PREFIX`), a flock file beside it without a factory of its own |
 | `Infrastructure\MaxMind\UpdateFailed` | `final class`, `RuntimeException` | An update that failed; the database in place is kept |
 | `Infrastructure\Console\UpdateMaxMindDatabaseCommand` | console command | `phil:geo:maxmind:update`, `--force` |
 | `assets/src/distance.js` | JavaScript module | `distance()`, `sortByDistance()`, `formatDistance()`, `positionOf()` |

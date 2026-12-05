@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ff865a1b89ed0cd25b21498ca791cbe30070854f9b856a67aebb51802ca7429e -->
+<!-- phil-dev source-sha256=ad58c37b6573ef9278ad17424dba89733f23c123665afb225b8e45e6bfe07e1b -->
 # phil/geo-bundle
 
 **Des coordonnées stockées, des distances dans Twig, des géocodeurs configurés et des listes triées du plus proche au
@@ -70,7 +70,8 @@ return [
 ## Prérequis
 
 PHP 8.5 ou plus récent avec `ext-intl`, et `ext-zlib` pour `phil:geo:maxmind:update` ; `phil/geo` 0.1 ;
-`symfony/config`, `symfony/dependency-injection`, `symfony/form` et `symfony/options-resolver` 8.2 ou plus récent.
+`symfony/config`, `symfony/dependency-injection`, `symfony/form`, `symfony/lock` et `symfony/options-resolver` 8.2 ou
+plus récent.
 Doctrine ORM et Twig sont facultatifs ; le contrôleur a besoin de `@hotwired/stimulus` 3, que fournit l'application.
 
 ## Contribuer

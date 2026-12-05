@@ -16,6 +16,14 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
+use Symfony\Component\Lock\Exception\LockAcquiringException;
+use Symfony\Component\Lock\Exception\LockStorageException;
+use Symfony\Component\Lock\Key;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\SharedLockInterface;
+use Symfony\Component\Lock\Store\FlockStore;
+use Symfony\Component\Lock\Store\InMemoryStore;
+use Symfony\Component\Lock\Store\NullStore;
 
 #[CoversClass(DatabaseUpdater::class)]
 #[CoversClass(UpdateFailed::class)]
@@ -50,7 +58,7 @@ final class MaxMindUpdateTest extends TestCase
 
     /**
      * The archive is written next to the database, under a name of its own, while it arrives; only the database, its
-     * checksum and the lock are left.
+     * checksum and the flock file of the lock are left.
      */
     public function testTheLatestDatabaseIsPutInPlace(): void
     {
@@ -76,7 +84,7 @@ final class MaxMindUpdateTest extends TestCase
 
         self::assertNotNull($metadata);
         self::assertSame(['GeoLite2-City', '2026-11-04'], [$metadata->databaseType, $metadata->builtAt->format('Y-m-d')]);
-        $temporary = array_values(array_diff($seen, [$this->database, $this->database.'.lock']));
+        $temporary = array_values(array_diff($seen, [$this->database, $this->lockFile()]));
         self::assertCount(4, $seen);
         self::assertCount(2, $temporary);
         self::assertMatchesRegularExpression('~/GeoLite2-City\.mmdb\.[^/]+$~', $temporary[0]);
@@ -84,7 +92,7 @@ final class MaxMindUpdateTest extends TestCase
         self::assertSame($mmdb, file_get_contents($this->database));
         self::assertSame(0o666 & ~umask(), fileperms($this->database) & 0o777);
         self::assertSame($this->checksum."\n", file_get_contents($this->database.'.sha256'));
-        self::assertSame([$this->database, $this->database.'.lock', $this->database.'.sha256'], $this->files());
+        self::assertSame([$this->database, $this->database.'.sha256', $this->lockFile()], $this->files());
         self::assertSame([
             ['GET', 'https://download.example.com/databases/GeoLite2-City/download?suffix=tar.gz.sha256'],
             ['GET', 'https://download.example.com/databases/GeoLite2-City/download?suffix=tar.gz'],
@@ -162,7 +170,6 @@ final class MaxMindUpdateTest extends TestCase
         yield 'cut off' => [['archive' => new MockResponse(['abc', new RuntimeException('cut')])], 'cut'];
         yield 'no directory' => [['database' => '/none/GeoLite2-City.mmdb'], 'the directory "/none" does not exist or cannot be written.'];
         yield 'a directory read only' => [['read only' => true], 'locked" does not exist or cannot be written.'];
-        yield 'the lock in the way' => [['in the way' => '.lock'], 'GeoLite2-City.mmdb.lock" cannot be written.'];
     }
 
     /**
@@ -204,10 +211,6 @@ final class MaxMindUpdateTest extends TestCase
             $database = $this->directory.'/locked/GeoLite2-City.mmdb';
         }
 
-        if (\is_string($case['in the way'] ?? null)) {
-            mkdir($this->database.$case['in the way']);
-        }
-
         file_put_contents($this->database, 'old');
         $account = \array_key_exists('account', $case) ? null : '1';
         $key = \array_key_exists('key', $case) ? null : 'k';
@@ -221,7 +224,7 @@ final class MaxMindUpdateTest extends TestCase
         }
 
         self::assertSame('old', file_get_contents($this->database));
-        self::assertSame([$this->database], array_values(array_diff($this->files(), [$this->database.'.lock'])));
+        self::assertSame([$this->database], array_values(array_filter($this->files(), static fn (string $file): bool => !str_starts_with(basename($file), 'sf.'))));
     }
 
     /**
@@ -232,9 +235,8 @@ final class MaxMindUpdateTest extends TestCase
     {
         $this->serve($this->archive(['GeoLite2-City.mmdb' => self::mmdb('GeoLite2-City')]));
         file_put_contents($this->database, 'old');
-        $running = fopen($this->database.'.lock', 'c');
-        self::assertNotFalse($running);
-        self::assertTrue(flock($running, \LOCK_EX));
+        $running = $this->lock(new LockFactory(new FlockStore($this->directory)));
+        self::assertTrue($running->acquire());
 
         try {
             $this->updater()->update();
@@ -245,7 +247,7 @@ final class MaxMindUpdateTest extends TestCase
 
         self::assertSame([], $this->requests);
         self::assertSame('old', file_get_contents($this->database));
-        fclose($running);
+        $running->release();
 
         self::assertNotNull($this->updater()->update());
         self::assertNotNull($this->updater()->update(true));
@@ -263,7 +265,57 @@ final class MaxMindUpdateTest extends TestCase
         self::assertNotNull($this->updater()->update());
         self::assertSame('another run', file_get_contents($this->database.'.tar.gz'));
         self::assertDirectoryExists($this->database.'.new');
-        self::assertSame([$this->database, $this->database.'.lock', $this->database.'.sha256', $this->database.'.tar.gz'], $this->files());
+        self::assertSame([$this->database, $this->database.'.sha256', $this->database.'.tar.gz', $this->lockFile()], $this->files());
+    }
+
+    /**
+     * A factory of the application's — a store shared by the hosts — takes the place of the flock file: the lock is
+     * named after the database, freed once the update is done, and no file is left beside the database.
+     */
+    public function testTheLockOfAFactoryGiven(): void
+    {
+        $this->serve($this->archive(['GeoLite2-City.mmdb' => self::mmdb('GeoLite2-City')]));
+        file_put_contents($this->database, 'old');
+        $locks = new LockFactory(new InMemoryStore());
+        $running = $this->lock($locks);
+        self::assertTrue($running->acquire());
+
+        try {
+            $this->updater($locks)->update();
+            self::fail('The update ran beside another.');
+        } catch (UpdateFailed $updateFailed) {
+            self::assertSame('The MaxMind database was not updated: another update of this database is running.', $updateFailed->getMessage());
+        }
+
+        self::assertNotNull($this->updater(new LockFactory(new InMemoryStore()))->update(), 'the lock of another store');
+        $running->release();
+        self::assertNotNull($this->updater($locks)->update(true));
+        self::assertTrue($this->lock($locks)->acquire(), 'the lock freed');
+        self::assertSame([$this->database, $this->database.'.sha256'], $this->files());
+    }
+
+    public function testALockThatCannotBeTakenFailsTheUpdate(): void
+    {
+        $this->serve($this->archive(['GeoLite2-City.mmdb' => self::mmdb('GeoLite2-City')]));
+        file_put_contents($this->database, 'old');
+        $store = new class extends NullStore {
+            #[Override]
+            public function save(Key $key): void
+            {
+                throw new LockStorageException('the store is down');
+            }
+        };
+
+        try {
+            $this->updater(new LockFactory($store))->update();
+            self::fail('The update ran without its lock.');
+        } catch (UpdateFailed $updateFailed) {
+            self::assertSame(\sprintf('The MaxMind database was not updated: the lock of "%s" cannot be taken: Failed to acquire the "%s" lock.', $this->database, DatabaseUpdater::LOCK_PREFIX.hash('sha256', $this->database)), $updateFailed->getMessage());
+            self::assertInstanceOf(LockAcquiringException::class, $updateFailed->getPrevious());
+        }
+
+        self::assertSame([], $this->requests);
+        self::assertSame('old', file_get_contents($this->database));
     }
 
     public function testTheCommandSaysWhatItDid(): void
@@ -293,9 +345,29 @@ final class MaxMindUpdateTest extends TestCase
         return [$tester->execute($input, ['decorated' => $decorated]), $tester->getDisplay()];
     }
 
-    private function updater(): DatabaseUpdater
+    private function updater(?LockFactory $locks = null): DatabaseUpdater
     {
-        return new DatabaseUpdater($this->client(), $this->database, '1', 'k', 'GeoLite2-City', 'https://download.example.com/databases/');
+        return new DatabaseUpdater($this->client(), $this->database, '1', 'k', 'GeoLite2-City', 'https://download.example.com/databases/', $locks);
+    }
+
+    /**
+     * The lock an update of the database takes, as another run would hold it.
+     */
+    private function lock(LockFactory $locks): SharedLockInterface
+    {
+        return $locks->createLock(DatabaseUpdater::LOCK_PREFIX.hash('sha256', $this->database));
+    }
+
+    /**
+     * The flock file of the lock, beside the database.
+     */
+    private function lockFile(): string
+    {
+        $files = glob($this->directory.'/sf.*.lock');
+        self::assertIsArray($files);
+        self::assertCount(1, $files);
+
+        return $files[0];
     }
 
     private function client(): MockHttpClient

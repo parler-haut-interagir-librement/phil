@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9007540344776208451287f94aea803759489b14e0d9ee7612bb7376ce80b1b4 -->
+<!-- phil-dev source-sha256=b1e8cb18db9402e5bc12704290fe47e7e4324560d721f9ad082f2eeb0c64a77f -->
 # Référence
 
 | Type | Genre | Rôle |
@@ -11,7 +11,7 @@
 | `Infrastructure\Form\CoordinatesTransformer` | transformateur de données | Entre `Coordinates` et les deux champs |
 | `Infrastructure\Twig\GeoExtension` | extension Twig | `geo_distance()`, `format_distance`, `geo_attributes()`, `geo_schema()` |
 | `Infrastructure\DependencyInjection\GeocodingServices` | `final class` | Enregistre les géocodeurs, la chaîne, le cache et le localisateur IP de la configuration |
-| `Infrastructure\MaxMind\DatabaseUpdater` | `final readonly class` | Télécharge la plus récente base MaxMind, la vérifie, la met en place ; une exécution à la fois, sous `<database>.lock` |
+| `Infrastructure\MaxMind\DatabaseUpdater` | `final readonly class` | Télécharge la plus récente base MaxMind, la vérifie, la met en place ; une exécution à la fois, sous un verrou de Symfony Lock nommé d'après la base (`LOCK_PREFIX`), un fichier flock à côté d'elle sans fabrique propre |
 | `Infrastructure\MaxMind\UpdateFailed` | `final class`, `RuntimeException` | Une mise à jour qui a échoué ; la base en place est gardée |
 | `Infrastructure\Console\UpdateMaxMindDatabaseCommand` | commande de console | `phil:geo:maxmind:update`, `--force` |
 | `assets/src/distance.js` | module JavaScript | `distance()`, `sortByDistance()`, `formatDistance()`, `positionOf()` |

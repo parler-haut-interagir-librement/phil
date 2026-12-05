@@ -36,11 +36,12 @@ use Symfony\Component\DependencyInjection\Reference;
  * The IP locator is the MaxMind database on this server when one is named — an address looked up never leaves it —,
  * and ipstack otherwise. Reading the database needs no HTTP client: only with a MaxMind account, its identifier and
  * licence key both set, are the updater and `phil:geo:maxmind:update` registered, on the HTTP client of the
- * application, to download the latest database.
+ * application, to download the latest database, under the lock factory named by `lock_factory` or a flock file
+ * beside the database.
  *
  * @phpstan-type GeocodingConfig array{providers: list<string>, nominatim: array{user_agent: ?string, base_url: string, limit: int}, google_maps: array{api_key: ?string, base_url: string}, nrcan: array{base_url: string, limit: int}, photon: array{base_url: string, limit: int, languages: list<string>}, opencage: array{api_key: ?string, base_url: string, limit: int}, here: array{api_key: ?string, geocode_url: string, reverse_url: string, limit: int}, mapbox: array{access_token: ?string, base_url: string, limit: int, permanent: bool}, azure_maps: array{subscription_key: ?string, base_url: string, limit: int, api_version: string}, adresses_quebec: array{base_url: string, limit: int}, cache: array{pool: ?string, lifetime: int}}
  * @phpstan-type HttpConfig array{client: string, timeout: float, max_duration: float}
- * @phpstan-type IpConfig array{maxmind: array{database: ?string, locale: string, account_id: ?string, license_key: ?string, edition: string, download_url: string}, ipstack: array{access_key: ?string, base_url: string}}
+ * @phpstan-type IpConfig array{maxmind: array{database: ?string, locale: string, account_id: ?string, license_key: ?string, edition: string, download_url: string, lock_factory: ?string}, ipstack: array{access_key: ?string, base_url: string}}
  */
 final class GeocodingServices
 {
@@ -144,6 +145,7 @@ final class GeocodingServices
                 $ip['maxmind']['license_key'],
                 $ip['maxmind']['edition'],
                 $ip['maxmind']['download_url'],
+                null === $ip['maxmind']['lock_factory'] ? null : new Reference($ip['maxmind']['lock_factory']),
             ]);
 
             if (class_exists(Command::class)) {

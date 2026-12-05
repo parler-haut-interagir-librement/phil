@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b29d69e5f9ebf46121afdfaace7ce840e9f1d275fcf72a94b164f5e2754328d7 -->
+<!-- phil-dev source-sha256=81e387605325dc75018d9664d0947154098001cc1b3800754652cdb8b30f5d61 -->
 # Installation
 
 | Prérequis | Version | Raison |
@@ -7,6 +7,7 @@
 | `phil/geo` | ^0.1@dev | Les types valeur |
 | `symfony/form`, `symfony/options-resolver` | ^8.2 | `CoordinatesType` |
 | `symfony/dependency-injection`, `symfony/config` | ^8.2 | La classe du bundle et son arbre de configuration |
+| `symfony/lock` | ^8.2 | Le verrou sous lequel s'exécute `phil:geo:maxmind:update` |
 | `symfony/translation-contracts` | ^3.8 | La locale courante de `format_distance`, lue à partir du `LocaleSwitcher` |
 | `doctrine/orm` | facultatif | `Coordinates` comme objet intégrable |
 | `twig/twig` | facultatif | Les fonctions et le filtre Twig |

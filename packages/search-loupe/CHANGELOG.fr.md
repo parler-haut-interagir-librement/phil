@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=934ce3e4d26b92de34719e6d198a9d0c351cce3b0a794a85569d536726a7d2b3 -->
+<!-- phil-dev source-sha256=081260714890333ccb0e830b6c54fcdff8d33970681616a59a8a8598fb32bf6d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,12 @@ La prochaine version est la 0.1.4-alpha.
   Un fichier de champs qui ne peut être écrit est une `InvalidSearch` qui porte l'`IOException` de Symfony ; un ancien
   répertoire qui ne peut être effacé reste en place, jamais relu, plutôt que de défaire une reconstruction déjà passée
   à son nouveau répertoire.
+- Prend le verrou de chaque index par `symfony/lock`, désormais requis, nommé `LoupeIndex::LOCK_PREFIX` suivi du
+  SHA-256 du répertoire de l'index : un fichier flock dans ce répertoire, `sf.phil_search_loupe-` suivi d'un hachage,
+  au lieu de `phil_search.lock`, qui peut être supprimé une fois qu'aucun processus de la version précédente n'écrit
+  plus. Une `LockFactory` donnée en troisième argument de `LoupeIndex` prend sa place, son magasin partagé par les
+  processus qui écrivent dans le répertoire ; un magasin sans verrous partagés prend le verrou exclusif pour les
+  écritures aussi. Un verrou qui ne peut être pris est une `InvalidSearch` qui porte l'exception de Symfony.
 
 ### Corrigé
 
