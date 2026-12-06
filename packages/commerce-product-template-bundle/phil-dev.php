@@ -132,4 +132,14 @@ return [
             ],
         ],
     ],
+    // Passe taint de Psalm (ronde 104) : les chemins relus, faux positifs nommés un à un.
+    'psalm' => [
+        'suppress' => [
+            // file() refuse tout chemin hors de l'alphabet [A-Za-z0-9._-] ou qui a un segment . ou .. ; le chemin passe
+            // par la base, où Psalm confond les tables de tous les paquets.
+            'TaintedFile' => ['src/Infrastructure/Filesystem/DirectoryImageStore.php'],
+            // idem : un chemin du répertoire, jamais une adresse.
+            'TaintedSSRF' => ['src/Infrastructure/Filesystem/DirectoryImageStore.php'],
+        ],
+    ],
 ];

@@ -54,7 +54,7 @@ final class JournalEntryTest extends TestCase
     {
         $at = '2026-11-11T08:00:00Z';
 
-        yield 'identifier' => ['ABC', 0, JournalKind::OfficerConsultation, 'Officer', 'Asked', null, $at, 'An incident identifier is 32 lowercase hexadecimal characters.'];
+        yield 'identifier' => ['ABC', 0, JournalKind::OfficerConsultation, 'Officer', 'Asked', null, $at, 'An incident identifier is a lowercase UUID, or 32 lowercase hexadecimal characters.'];
         yield 'negative number' => [self::ID, -1, JournalKind::OfficerConsultation, 'Officer', 'Asked', null, $at, 'The number of an entry of the journal cannot be negative.'];
         yield 'blank party' => [self::ID, 0, JournalKind::OfficerConsultation, ' ', 'Asked', null, $at, 'An entry of the journal names who received the information, who investigates or who was consulted, in at most 255 characters.'];
         yield 'long party' => [self::ID, 0, JournalKind::OfficerConsultation, str_repeat('a', 256), 'Asked', null, $at, 'An entry of the journal names who received the information, who investigates or who was consulted, in at most 255 characters.'];

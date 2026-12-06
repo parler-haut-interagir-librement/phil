@@ -32,7 +32,7 @@ final readonly class UnsubscribeTokens
      */
     public function verify(string $token): ?string
     {
-        if (1 !== preg_match('/^([0-9a-f]{32})\.([A-Za-z0-9_-]{43})$/D', $token, $parts)) {
+        if (1 !== preg_match('/^('.Subscription::ID.')\.([A-Za-z0-9_-]{43})$/D', $token, $parts)) {
             return null;
         }
 

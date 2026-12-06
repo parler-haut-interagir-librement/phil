@@ -2,7 +2,7 @@
 
 ## Requirements
 
-PHP 8.5 or later with `ext-sodium`, Symfony 8.2 or later, Doctrine DBAL 4.5, Twig 3.21 and Symfony UX Twig Component
+PHP 8.5 or later, Symfony 8.2 or later, Doctrine DBAL 4.5, Twig 3.21 and Symfony UX Twig Component
 3.7. FrameworkBundle's CSRF protection has to be on. The pages of the moderation need SecurityBundle; without it, the
 report form and the journal still answer, and nobody is a moderator. The incident mode comes with
 `phil/incident-mode-bundle` 0.1.1 or later ([Incident mode](incident-mode.md)).

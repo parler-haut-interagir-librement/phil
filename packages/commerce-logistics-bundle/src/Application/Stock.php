@@ -235,6 +235,35 @@ final readonly class Stock
     }
 
     /**
+     * Gives back part of what is held for an order: the rest of a line no longer delivered, from its newest
+     * reservations first, so the oldest — the ones a partial shipment takes from — stay. A quantity below one is
+     * refused before any lookup.
+     *
+     * @return int the units given back; never more than held, zero for a SKU the order holds none of — one not tracked
+     */
+    public function releasePart(string $orderNumber, string $sku, int $quantity, DateTimeImmutable $at): int
+    {
+        if ($quantity < 1) {
+            throw StockRefused::quantity($quantity);
+        }
+
+        $left = $quantity;
+
+        foreach (array_reverse($this->held($orderNumber)) as [$reservation, $level]) {
+            if ($reservation->sku !== $sku || 0 === $left) {
+                continue;
+            }
+
+            $part = min($left, $reservation->remaining());
+            $reservation->releasePart($level, $part);
+            $this->stock->record(StockMovement::of($level, MovementKind::Released, 0, -$part, $orderNumber, $at));
+            $left -= $part;
+        }
+
+        return $quantity - $left;
+    }
+
+    /**
      * Takes what is held for an order off the shelf: it left.
      */
     public function ship(string $orderNumber, DateTimeImmutable $at): void

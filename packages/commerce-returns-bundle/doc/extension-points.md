@@ -60,6 +60,15 @@ without one.
 |---|---|
 | `labelFor(ReturnRequest $return, DateTimeImmutable $at): ReturnLabel` | The carrier, the tracking number, and the adapter's own reference to the label's file |
 
+### `GuestContacts`
+
+`Phil\CommerceReturnsBundle\Application\Contract\GuestContacts` — the email address a guest gave for an order. The
+core keeps no address: the application's checkout implements it and aliases the port when it enables `guest_returns`.
+
+| Method | Contract |
+|---|---|
+| `emailOf(string $orderNumber): ?string` | The address given at checkout; `null` when the order is unknown or none was given |
+
 ### `ReturnSlipRenderer`
 
 `Phil\CommerceReturnsBundle\Application\Contract\ReturnSlipRenderer` — draws a slip as a PDF.
@@ -90,6 +99,10 @@ transaction as the return it adds.
 | `logistics_restocking.enabled` | Puts resellable units back in the stock of `phil/commerce-logistics-bundle`, which must be registered; off by default |
 | `logistics_restocking.location` | The code of the location every return goes to, 1 to 64 characters; `null`, the default, for the one each SKU left from |
 | `slips.prefix`, `slips.digits` | The prefix and the digits of the slips' numbers; `RS-` and 8 by default |
+| `guest_returns.enabled` | Returns without an account through `GuestReturns`, the application implementing `GuestContacts`; off by default |
+| `guest_returns.secret` | The secret the links are signed with, 32 bytes or more; required when enabled — an environment variable, say |
+| `guest_returns.link_minutes` | How long a link opens the order's returns; 1440, a day, by default |
+| `guest_returns.rate_limiter` | The service of a `symfony/rate-limiter` factory that bounds the links asked for each order; `null`, the default, for none |
 
 A rate limit counts in the store its factory names: behind a load balancer, a store shared by every server, so that a
 customer cannot spend the limit once per server.
@@ -113,3 +126,4 @@ overrides them in its own translations.
 | `Returns` | Requests, steps, settling, expiry, labels, anonymization; public — see [Returns](returns.md) |
 | `ReturnCreditNotes` | Issues the credit note of a return; public — see [Credit notes and slips](credit-notes-and-slips.md) |
 | `ReturnSlips` | The slip of an authorized return, and its PDF; public, registered when a renderer is |
+| `GuestReturns` | Returns without an account, through a signed link; public, registered with `guest_returns` — see [Returns](returns.md) |

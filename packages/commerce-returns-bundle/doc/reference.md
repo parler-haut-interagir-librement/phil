@@ -23,10 +23,13 @@ Every public type of the module.
 | `Application\ReturnDocumentTypes` | `final readonly class`, the core's `DocumentTypes` | The series `return_slip` |
 | `Application\Settlement` | `final readonly class` | How a return was settled |
 | `Application\ReturnsGateway` | `final readonly class`, the core's `PaymentGateway` | The method `exchange` |
+| `Application\GuestReturns` | `final readonly class` | Returns without an account: the link opened by the number and the address, the order, its returns, a request |
+| `Application\GuestReturnLinks` | `final readonly class` | The signed tokens of the links of guest returns |
 | `Application\Port\Restocking` | interface | Puts units back on the shelf; autoconfigured |
 | `Application\Port\StoreCreditGranter` | interface | Grants store credit |
 | `Application\Contract\SetParts`, `SpecialDiscounts`, `ShipmentDates` | interfaces | The parts of a set, the specials, an order's last shipment |
 | `Application\Contract\ReturnLabels`, `ReturnSlipRenderer` | interfaces | A carrier's label, a slip as a PDF |
+| `Application\Contract\GuestContacts` | interface | The email address a guest gave for an order |
 | `Infrastructure\Doctrine\DoctrineReturnRepository` | `final readonly class` | The repository on the entity manager |
 | `Infrastructure\StoredValue\StoredValueStoreCredit` | `final readonly class` | Store credit through `phil/commerce-stored-value-bundle` |
 | `Infrastructure\Catalog\CatalogSetParts` | `final readonly class` | Sets through `phil/commerce-catalog-bundle` |

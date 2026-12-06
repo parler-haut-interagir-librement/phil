@@ -18,7 +18,7 @@ use SensitiveParameter;
  */
 final readonly class DownloadLinks
 {
-    private const string TOKEN = '/^([0-9a-f]{32})\.([1-9][0-9]{0,11})\.([A-Za-z0-9_-]{43})$/D';
+    private const string TOKEN = '/^('.ExportRecord::ID.')\.([1-9][0-9]{0,11})\.([A-Za-z0-9_-]{43})$/D';
 
     /** The HKDF label of the key of the signatures. */
     public const string KEY_LABEL = 'phil_benefit_deliverables.download_link';

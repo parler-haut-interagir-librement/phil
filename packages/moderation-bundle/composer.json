@@ -21,7 +21,6 @@
     "require": {
         "php": ">=8.5",
         "ext-mbstring": "*",
-        "ext-sodium": "*",
         "doctrine/dbal": "^4.6",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",
@@ -37,6 +36,7 @@
         "symfony/serializer": "^8.2",
         "symfony/translation": "^8.2",
         "symfony/translation-contracts": "^3.8",
+        "symfony/uid": "^8.2",
         "symfony/ux-twig-component": "^3.8",
         "twig/twig": "^3.31.1"
     },

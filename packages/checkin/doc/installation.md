@@ -5,8 +5,9 @@
 | Package | Version | Why |
 |---|---|---|
 | PHP | 8.5 or later | Readonly classes, `array_any()`, `new` without parentheses. |
-| `ext-sodium` | any | The manifest keys in URL-safe base64 and the scan identifiers in hexadecimal, in constant time. |
+| `ext-sodium` | any | The manifest keys in URL-safe base64, in constant time. |
 | `psr/clock` | `^1.0` | Scans are timed, credentials open and close, manifests expire, on a PSR-20 clock. |
+| `symfony/uid` | `^8.2` | A scan without an identifier receives a UUID v7. |
 
 ## Installing
 

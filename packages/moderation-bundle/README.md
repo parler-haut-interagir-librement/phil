@@ -86,7 +86,7 @@ phil_moderation:
 
 ## Requirements
 
-PHP 8.5 or later with `ext-sodium`, Symfony 8.2 or later, Doctrine DBAL 4.5, Twig and Symfony UX Twig Component 3.7.
+PHP 8.5 or later, Symfony 8.2 or later, Doctrine DBAL 4.5, Twig and Symfony UX Twig Component 3.7.
 SecurityBundle for the pages of the moderation.
 
 ## Contributing

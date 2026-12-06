@@ -13,6 +13,7 @@ Returns for the core of commerce.
 | Partial credit notes | A credit note for exactly what a return gives back, numbered in the core's series | Implemented and tested ([credit-notes-and-slips.md](credit-notes-and-slips.md)) |
 | Return slips | A slip numbered in its own series, drawn as a PDF | Implemented and tested ([credit-notes-and-slips.md](credit-notes-and-slips.md)) |
 | Return labels | A carrier's label through the `ReturnLabels` port | Implemented and tested |
+| Returns without an account | The order number and the email address open a signed link; a wrong address refused like an unknown order | Implemented and tested ([returns.md](returns.md)) |
 | Events | Each step, each settlement, each credit note | Implemented and tested |
 | Labels from the logistics module's carriers | An adapter of `ReturnLabels` on the carriers of `phil/commerce-logistics-bundle`, which needs the customer's address as the origin of a parcel | Not started: an application's adapter serves the port meanwhile |
 
@@ -31,4 +32,5 @@ Returns for the core of commerce.
 - `SpecialDiscounts`: which discounts are specials; `PromotionSpecials` on `phil/commerce-promotions-bundle`.
 - `ShipmentDates`: an order's last shipment; `LogisticsShipmentDates` on `phil/commerce-logistics-bundle`.
 - `ReturnLabels`: a carrier's label; the application's adapter.
+- `GuestContacts`: the email address a guest gave for an order; the application's checkout.
 - `ReturnSlipRenderer`: a slip as a PDF; `PagedMediaReturnSlips` on `phil/paged-media`.

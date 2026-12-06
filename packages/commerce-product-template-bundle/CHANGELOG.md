@@ -11,8 +11,13 @@ The next version is 0.1.4-alpha.
 ### Changed
 
 - `DirectoryImageStore`, and with it `DirectoryProductionStore`, writes through `symfony/filesystem`, now required: the
-  temporary file is created readable by its owner only, takes its mode, then replaces the image, a symbolic link in its
-  place included. A failure is the same `RuntimeException`, carrying Symfony's `IOException`.
+  temporary file takes its mode, then replaces the image, a symbolic link in its place included. A failure is the same
+  `RuntimeException`, carrying Symfony's `IOException`.
+
+### Security
+
+- The temporary file of an image was created with the process's default mode, so another account could read its bytes
+  before they took the configured mode: it is created readable by its owner only.
 
 ## 0.1.3-alpha - 2026-12-01
 

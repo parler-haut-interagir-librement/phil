@@ -76,4 +76,11 @@ return [
     ],
     // The package is released from its own repository: its CHANGELOG uses every section.
     'docs' => ['public' => true],
+    // Passe taint de Psalm (ronde 104) : les chemins relus, faux positifs nommés un à un.
+    'psalm' => [
+        'suppress' => [
+            // request_host : le chemin passe par la base, où Psalm confond les tables de tous les paquets.
+            'TaintedCustom' => ['src/Infrastructure/Delivery/MailDelivery.php'],
+        ],
+    ],
 ];

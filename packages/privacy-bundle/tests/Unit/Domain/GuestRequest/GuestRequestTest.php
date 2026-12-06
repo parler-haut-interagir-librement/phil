@@ -57,7 +57,7 @@ final class GuestRequestTest extends TestCase
         $hash = hash('sha256', 'x');
 
         foreach ([
-            'A request identifier is 32 lowercase hexadecimal characters.' => static fn (): GuestRequest => new GuestRequest(str_repeat('A', 32), GuestRequestKind::Access, 'a@b.c', $hash, $now, $now->modify('+1 hour')),
+            'A request identifier is a lowercase UUID, or 32 lowercase hexadecimal characters.' => static fn (): GuestRequest => new GuestRequest(str_repeat('A', 32), GuestRequestKind::Access, 'a@b.c', $hash, $now, $now->modify('+1 hour')),
             'A request keeps the SHA-256 of its secret, in hexadecimal.' => static fn (): GuestRequest => new GuestRequest(str_repeat('a', 32), GuestRequestKind::Access, 'a@b.c', 'x', $now, $now->modify('+1 hour')),
             'A request expires after it is made.' => static fn (): GuestRequest => new GuestRequest(str_repeat('a', 32), GuestRequestKind::Access, 'a@b.c', $hash, $now, $now),
         ] as $message => $build) {

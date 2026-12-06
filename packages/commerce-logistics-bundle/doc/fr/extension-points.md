@@ -100,6 +100,34 @@ final readonly class EmailedGiftCards implements LineShipping
 }
 ```
 
+## `DeliveryEligibility`
+
+`Application\Contract\DeliveryEligibility` dit si une ligne de commande écarte un mode de livraison. Un service qui
+l'implémente est étiqueté `phil_commerce_logistics.delivery_eligibility` par l'autoconfiguration ; `DeliveryOptions`
+les interroge par `AnyDeliveryEligibility`, et un mode est retiré de la commande dès que l'un d'eux dit qu'une ligne
+qui s'expédie l'écarte — voyez [Livraison](delivery.md).
+
+| Méthode | Contrat |
+|---|---|
+| `excludes(DeliveryMethod $method, OrderLine $line): bool` | Si la ligne écarte le mode ; `false` pour toute ligne ou tout mode que le service ne connaît pas |
+
+```php
+use Phil\CommerceBundle\Domain\ValueObject\OrderLine;
+use Phil\CommerceLogisticsBundle\Application\Contract\DeliveryEligibility;
+use Phil\CommerceLogisticsBundle\Domain\Model\DeliveryMethod;
+
+/** The envelope carries flat items only. */
+final readonly class FlatItemsInEnvelopes implements DeliveryEligibility
+{
+    public function __construct(private BoxedProducts $boxed) {}
+
+    public function excludes(DeliveryMethod $method, OrderLine $line): bool
+    {
+        return 'envelope' === $method->code && $this->boxed->needsABox($line->reference->id);
+    }
+}
+```
+
 ## `ShipmentForcing`
 
 `Application\Contract\ShipmentForcing` dit qui peut expédier, par `Shipments::force()`, une commande qu'aucune
@@ -154,6 +182,7 @@ Voyez [Coûts](costing.md).
 |---|---|---|
 | `Domain\Event\UnitsShipped` | `Stock`, par le service `event_dispatcher` quand il y en a un | Des unités ont quitté la tablette : une fois par `ship()` ou `shipPart()` qui a déplacé des unités, une ligne par *SKU* et par emplacement |
 | `Domain\Event\ShipmentForced` | `Shipments`, par le service `event_dispatcher` quand il y en a un | Quelqu'un a forcé une expédition qu'aucune autorisation ne laissait partir, une fois qu'elle est gardée |
+| `Domain\Event\ShipmentTracked` | `Shipments`, par le service `event_dispatcher` quand il y en a un | Une expédition partie sans son numéro l'a reçu, d'après le reçu du comptoir |
 
 Les événements ne portent que des identifiants et des quantités — voyez [Expéditions](shipments.md#les-unités-expédiées).
 
@@ -168,6 +197,7 @@ de ses propres services sous le même contrat. `DoctrineLogisticsRepository` les
 | `LocationRepository` | Les emplacements, et ceux qui sont ouverts |
 | `DeliveryMethodRepository` | Les modes de livraison, et ceux qui sont actifs |
 | `ShipmentRepository` | Les expéditions d'une commande |
+| `Domain\Contract\LineCancellationRepository` | Le reste annulé des lignes d'une commande, du plus ancien au plus récent |
 | `ShippingCostRepository` | Un coût par expédition, et les coûts d'une commande |
 | `StockPolicyRepository` | Si chaque *SKU* se vend sans stock |
 | `ConventionRepository` | Les conventions, les quantités préparées pour elles, `conventionsMeeting()` et `conventionSkus()` en une requête chacune, et les unités envoyées à l'impression |
@@ -182,8 +212,8 @@ de ses propres services sous le même contrat. `DoctrineLogisticsRepository` les
 | Service | Comment une application l'utilise |
 |---|---|
 | `Stock` | Reçoit, compte, ajuste, transfère, réserve, expédie et reprend les retours de clients ; public — voyez [Stock](stock.md) |
-| `Shipments` | Expédie en un colis ou en plusieurs, avec le transporteur et le suivi ; public — voyez [Expéditions](shipments.md) |
-| `DeliveryOptions` | Les modes de livraison d'une zone, leurs prix et leurs jours estimés ; public — voyez [Livraison](delivery.md) |
+| `Shipments` | Expédie en un colis ou en plusieurs, avec le transporteur et le suivi, annule le reste d'une ligne, saisit un numéro de suivi plus tard ; public — voyez [Expéditions](shipments.md) |
+| `DeliveryOptions` | Les modes de livraison d'une zone qu'aucun article n'écarte, leurs prix et leurs jours estimés, et ceux qu'un article écarte ; public — voyez [Livraison](delivery.md) |
 | `ShippingLabels` | Les tarifs et les étiquettes des transporteurs, le coût de chaque expédition, la marge d'une commande ; public — voyez [Transporteurs](carriers.md) |
 | `ConventionStock` | Les quantités préparées par convention, ce qui reste à imprimer, le chemin d'une commande passée en ligne ; public — voyez [Conventions](conventions.md) |
 | `Purchasing` | Les bons de commande, le coût unitaire et le propriétaire de leurs lignes, et leurs réceptions ; public — voyez [Achats](purchasing.md) |

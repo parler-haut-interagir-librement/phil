@@ -47,9 +47,9 @@ package keeps none.
 
 ## The journal
 
-Each export is recorded through `Contract\ExportJournal` as an `ExportRecord`: its identifier, the period and the
-benefit, **who asked for it and when**, **how many rows**, how many members had no address, until when its file is
-kept, and when the file was erased. The record outlives its file, as the trace of what left for a shipper.
+Each export is recorded through `Contract\ExportJournal` as an `ExportRecord`: its identifier (a UUID v7), the period
+and the benefit, **who asked for it and when**, **how many rows**, how many members had no address, until when its file
+is kept, and when the file was erased. The record outlives its file, as the trace of what left for a shipper.
 
 ## The signed link and the expiry
 

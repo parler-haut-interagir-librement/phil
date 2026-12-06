@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\Checkin;
 
 use Phil\Checkin\Exception\InvalidCheckin;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * The identifier of one scan, drawn by the device that makes it: a scan sent twice — a retry after a lost answer, an
@@ -28,11 +29,11 @@ final readonly class ScanId
     }
 
     /**
-     * A new identifier of 128 random bits, as 32 hexadecimal digits.
+     * A new identifier: a UUID v7 in lowercase RFC 9562 form, 36 characters ordered by creation time.
      */
     public static function generate(): self
     {
-        return new self(sodium_bin2hex(random_bytes(16)));
+        return new self(Uuid::v7()->toRfc4122());
     }
 
     public function equals(self $other): bool

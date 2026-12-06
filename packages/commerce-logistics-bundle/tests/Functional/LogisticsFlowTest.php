@@ -30,9 +30,11 @@ use Phil\CommerceLogisticsBundle\Application\ShippingLabels;
 use Phil\CommerceLogisticsBundle\Application\ShippingProcessor;
 use Phil\CommerceLogisticsBundle\Application\ShippingWaves;
 use Phil\CommerceLogisticsBundle\Application\Stock;
+use Phil\CommerceLogisticsBundle\Domain\Contract\LineCancellationRepository;
 use Phil\CommerceLogisticsBundle\Domain\Delivery\DeliveryKind;
 use Phil\CommerceLogisticsBundle\Domain\Model\Convention;
 use Phil\CommerceLogisticsBundle\Domain\Model\DeliveryMethod;
+use Phil\CommerceLogisticsBundle\Domain\Model\LineCancellation;
 use Phil\CommerceLogisticsBundle\Domain\Model\Location;
 use Phil\CommerceLogisticsBundle\Domain\Model\PrintJob;
 use Phil\CommerceLogisticsBundle\Domain\Model\PurchaseOrder;
@@ -221,6 +223,33 @@ final class LogisticsFlowTest extends KernelTestCase
         $order->replaceAdjustments(AdjustmentType::Shipping, [Adjustment::of(AdjustmentType::Shipping, 'Regular', Money::of(1_500, $cad))]);
         self::assertSame(-666, $labels->margin($order)->margin()->minorUnits);
         self::assertInstanceOf(Shipments::class, $this->service(Shipments::class, Shipments::class));
+    }
+
+    /**
+     * The shipments of the container keep their cancellations in Doctrine: the rest of a line, cancelled, gives its
+     * reservation back.
+     */
+    public function testTheRestOfALineIsCancelledThroughTheContainer(): void
+    {
+        $stock = $this->service(Stock::class, Stock::class);
+        $at = new DateTimeImmutable('2026-12-06T10:00:00+00:00');
+        $stock->receive('DICE', 'warehouse', 4, $at);
+        $this->entityManager()->flush();
+        $order = Order::open('2026-0002', Currency::of('CAD'));
+        $price = Money::of(1_000, Currency::of('CAD'));
+        $order->add(Sellable::of(SellableReference::of('product', 'DICE'), 'Dice', $price, 'goods'), 4, $price);
+        $order->place($at);
+
+        $stock->reserve($order, $at);
+        $this->entityManager()->flush();
+
+        $this->service(Shipments::class, Shipments::class)->cancelLeft($order, 'product:DICE', $at, 3);
+        $this->entityManager()->flush();
+        $this->entityManager()->clear();
+
+        self::assertSame([3], array_map(static fn (LineCancellation $cancellation): int => $cancellation->quantity, $this->service(LineCancellationRepository::class, LineCancellationRepository::class)->cancellationsOf('2026-0002')));
+        self::assertSame(3, $stock->available('DICE'));
+        self::assertSame(['product:DICE' => 1], $this->service(Shipments::class, Shipments::class)->left($order));
     }
 
     /**

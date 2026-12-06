@@ -27,7 +27,7 @@ final readonly class LiftIncidentCommand
 
     public function __invoke(
         SymfonyStyle $io,
-        #[Argument('The identifier of the incident, 32 hexadecimal characters.')]
+        #[Argument('The identifier of the incident, a UUID.')]
         ?string $id = null,
         #[Option('The stable identifier of who lifts it, never an e-mail address.')]
         ?string $actor = null,

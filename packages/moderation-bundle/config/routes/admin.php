@@ -16,6 +16,6 @@ return static function (RoutingConfigurator $routes): void {
     $routes->add(AdminController::NOTE_ROUTE, '/member/notes')->controller([AdminController::class, 'note'])->methods(['POST']);
     $routes->add(AdminController::NOTE_REMOVE_ROUTE, '/member/notes/{id}/remove')
         ->controller([AdminController::class, 'removeNote'])
-        ->requirements(['id' => AdminController::HEX])
+        ->requirements(['id' => AdminController::ID])
         ->methods(['POST']);
 };

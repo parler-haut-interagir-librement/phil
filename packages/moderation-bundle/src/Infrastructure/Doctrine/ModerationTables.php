@@ -165,7 +165,7 @@ final class ModerationTables
      */
     private static function id(string $name, bool $binary, bool $required = true): Column
     {
-        return self::column($name, Types::STRING, Identifiers::LENGTH, $required, $binary)->edit()->setFixed(true)->create();
+        return self::column($name, Types::STRING, Identifiers::LENGTH, $required, $binary);
     }
 
     /**

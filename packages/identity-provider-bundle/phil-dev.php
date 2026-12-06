@@ -178,4 +178,12 @@ return [
             'attestation' => 'tests/Fuzz/attestation.php',
         ],
     ],
+    // Passe taint de Psalm (ronde 104) : les chemins relus, faux positifs nommés un à un.
+    'psalm' => [
+        'suppress' => [
+            // request_host : le lien prend public_origin (RouterLinkOrigin), et le paquet refuse de démarrer en prod
+            // sans public_origin ni framework.trusted_hosts.
+            'TaintedCustom' => ['src/Infrastructure/Mailer/MailerAccountMailer.php'],
+        ],
+    ],
 ];

@@ -37,8 +37,9 @@ final class SqliteRepositoriesTest extends RepositoriesTestCase
 
         self::assertSame($schema->getTable(ModerationTables::REPORTS), ModerationTables::configure($schema)->getTable(ModerationTables::REPORTS));
         $reports = $schema->getTable(ModerationTables::REPORTS);
-        self::assertTrue($reports->getColumn('id')->getFixed());
-        self::assertSame(32, $reports->getColumn('decision_id')->getLength());
+        self::assertFalse($reports->getColumn('id')->getFixed());
+        self::assertSame(36, $reports->getColumn('id')->getLength());
+        self::assertSame(36, $reports->getColumn('decision_id')->getLength());
         self::assertFalse($reports->getColumn('decision_id')->getNotnull());
         self::assertSame(190, $reports->getColumn('target_id')->getLength());
         self::assertSame(190, $reports->getColumn('reporter')->getLength());
@@ -60,20 +61,20 @@ final class SqliteRepositoriesTest extends RepositoriesTestCase
         // Every column: its length (null when it has none) and whether it must be given.
         $columns = [
             ModerationTables::REPORTS => [
-                'id' => [32, true], 'target_type' => [64, true], 'target_id' => [190, true], 'source' => [16, true], 'reason' => [64, true],
-                'reporter' => [190, false], 'comment' => [null, false], 'reported_at' => [null, true], 'decision_id' => [32, false],
+                'id' => [36, true], 'target_type' => [64, true], 'target_id' => [190, true], 'source' => [16, true], 'reason' => [64, true],
+                'reporter' => [190, false], 'comment' => [null, false], 'reported_at' => [null, true], 'decision_id' => [36, false],
             ],
             ModerationTables::DECISIONS => [
-                'id' => [32, true], 'target_type' => [64, true], 'target_id' => [190, true], 'action' => [16, true], 'moderator' => [190, false],
+                'id' => [36, true], 'target_type' => [64, true], 'target_id' => [190, true], 'action' => [16, true], 'moderator' => [190, false],
                 'role' => [64, true], 'public_reason' => [null, false], 'note' => [null, false], 'author' => [190, false],
                 'decided_at' => [null, true], 'is_public' => [null, true],
             ],
             ModerationTables::NOTES => [
-                'id' => [32, true], 'member' => [190, true], 'author' => [190, false], 'body' => [null, true], 'written_at' => [null, true],
+                'id' => [36, true], 'member' => [190, true], 'author' => [190, false], 'body' => [null, true], 'written_at' => [null, true],
             ],
             ModerationTables::SANDBOX => ['member' => [190, true], 'cleared_at' => [null, true]],
             ModerationTables::STATEMENTS => [
-                'id' => [32, true], 'decision_id' => [32, true], 'recipient' => [190, true], 'target_type' => [64, true], 'target_id' => [190, true],
+                'id' => [36, true], 'decision_id' => [36, true], 'recipient' => [190, true], 'target_type' => [64, true], 'target_id' => [190, true],
                 'action' => [16, true], 'reason' => [64, true], 'ground' => [16, true], 'reference' => [255, false], 'explanation' => [null, true],
                 'prompted' => [null, true], 'automated_detection' => [null, true], 'issued_at' => [null, true],
             ],
@@ -89,11 +90,11 @@ final class SqliteRepositoriesTest extends RepositoriesTestCase
             }
         }
 
-        self::assertTrue($schema->getTable(ModerationTables::DECISIONS)->getColumn('id')->getFixed());
-        self::assertTrue($schema->getTable(ModerationTables::NOTES)->getColumn('id')->getFixed());
+        self::assertFalse($schema->getTable(ModerationTables::DECISIONS)->getColumn('id')->getFixed());
+        self::assertFalse($schema->getTable(ModerationTables::NOTES)->getColumn('id')->getFixed());
         $statements = $schema->getTable(ModerationTables::STATEMENTS);
-        self::assertTrue($statements->getColumn('id')->getFixed());
-        self::assertTrue($statements->getColumn('decision_id')->getFixed());
+        self::assertFalse($statements->getColumn('id')->getFixed());
+        self::assertFalse($statements->getColumn('decision_id')->getFixed());
         self::assertTrue($statements->hasIndex('idx_phil_moderation_statement_recipient'));
         self::assertSame(['decision_id'], array_map(static fn (UnqualifiedName $name): string => $name->toString(), $statements->getUniqueConstraint('uniq_phil_moderation_statement_decision')->getColumnNames()));
     }

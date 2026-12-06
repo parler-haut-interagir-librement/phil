@@ -8,6 +8,7 @@ use Phil\PrivacyBundle\Infrastructure\Http\ConsentController;
 use Phil\PrivacyBundle\Infrastructure\Http\ErasureProgressController;
 use Phil\PrivacyBundle\Infrastructure\Http\GuestRequestController;
 use Phil\PrivacyBundle\Infrastructure\Http\PreferencesController;
+use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
 
@@ -17,6 +18,9 @@ use Symfony\Component\Routing\RouteCollection;
  */
 final class PrivacyRoutes
 {
+    /** An identifier in a path: a UUID, or the 32 hexadecimal characters of a request made before 0.5.0. */
+    public const string ID = Requirement::UUID.'|[0-9a-f]{32}';
+
     public const string PREFERENCES = 'phil_privacy_preferences';
 
     public const string EXPORT = 'phil_privacy_export';
@@ -52,11 +56,11 @@ final class PrivacyRoutes
 
         // Answered with a 404 while `guest_requests.enabled` is false.
         $routes->add(self::GUEST_REQUEST, self::route('/request', GuestRequestController::class, 'request', ['GET', 'POST']));
-        $routes->add(self::GUEST_CONFIRM, self::route('/request/{id}', GuestRequestController::class, 'confirm', ['GET', 'POST'])->setRequirement('id', '[0-9a-f]{32}'));
+        $routes->add(self::GUEST_CONFIRM, self::route('/request/{id}', GuestRequestController::class, 'confirm', ['GET', 'POST'])->setRequirement('id', self::ID));
 
         // Answered with a 404 while `erasure_workflow.enabled` is false, and to anyone the request is not about.
         $routes->add(self::ERASURE_PROGRESS, self::route('/erasure/requests/{id}.{_format}', ErasureProgressController::class, 'progress', ['GET'])
-            ->setRequirement('id', '[0-9a-f]{32}')
+            ->setRequirement('id', self::ID)
             ->setRequirement('_format', 'html|json')
             ->setDefault('_format', 'html'));
 

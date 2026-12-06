@@ -4,6 +4,17 @@ All notable changes to `phil/outbox` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.0-alpha.
+
+### Changed
+
+- `RecordId::generate()` gives a UUID v7 from `symfony/uid`, now required, in lowercase RFC 9562 form (36 characters,
+  ordered by creation time) instead of 32 random hexadecimal digits; an `OutboxStore` keeps up to
+  `RecordId::MAX_LENGTH`, 36, bytes. `RecordId::PATTERN` and `fromString()` still accept the 32 digits of a record
+  written before. Claim tokens stay 128 random bits.
+
 ## 0.3.0-alpha - 2026-12-01
 
 ### Changed

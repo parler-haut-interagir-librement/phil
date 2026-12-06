@@ -6,6 +6,7 @@ namespace Phil\PrivacyBundle\Domain\Incident;
 
 use DateTimeImmutable;
 use Phil\PrivacyBundle\Domain\Exception\InvalidPrivacyValue;
+use Phil\PrivacyBundle\Domain\Identifier;
 use Phil\PrivacyBundle\Domain\Subject\DataCategory;
 
 /**
@@ -31,7 +32,7 @@ use Phil\PrivacyBundle\Domain\Subject\DataCategory;
  */
 final readonly class Incident
 {
-    public const string ID_PATTERN = '/^[0-9a-f]{32}$/D';
+    public const string ID_PATTERN = Identifier::PATTERN;
 
     public const int MAX_TEXT = 4000;
 
@@ -82,7 +83,7 @@ final readonly class Incident
         public ?PublicNoticeReason $publicNoticeReason = null,
     ) {
         if (1 !== preg_match(self::ID_PATTERN, $id)) {
-            throw InvalidPrivacyValue::because('An incident identifier is 32 lowercase hexadecimal characters.');
+            throw InvalidPrivacyValue::because('An incident identifier is a lowercase UUID, or 32 lowercase hexadecimal characters.');
         }
 
         if ('' === trim($summary)) {
@@ -147,7 +148,7 @@ final readonly class Incident
      */
     public static function record(string $summary, DateTimeImmutable $discoveredAt, ?DateTimeImmutable $occurredAt, array $categories, ?int $affected, bool $seriousRisk, string $measures = ''): self
     {
-        return new self(sodium_bin2hex(random_bytes(16)), $summary, $discoveredAt, $occurredAt, $categories, $affected, $seriousRisk, $measures);
+        return new self(Identifier::generate(), $summary, $discoveredAt, $occurredAt, $categories, $affected, $seriousRisk, $measures);
     }
 
     /**

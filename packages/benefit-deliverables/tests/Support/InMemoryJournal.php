@@ -14,6 +14,9 @@ final class InMemoryJournal implements ExportJournal
     /** @var array<string, ExportRecord> */
     public array $records = [];
 
+    /** @var list<int> the limit of each read of the expired exports */
+    public array $limits = [];
+
     #[Override]
     public function record(ExportRecord $record): void
     {
@@ -29,6 +32,7 @@ final class InMemoryJournal implements ExportJournal
     #[Override]
     public function expired(DateTimeImmutable $at, int $limit): array
     {
+        $this->limits[] = $limit;
         $expired = array_filter($this->records, static fn (ExportRecord $record): bool => !$record->fileErasedAt instanceof DateTimeImmutable && $record->expiresAt < $at);
 
         return \array_slice(array_values($expired), 0, $limit);

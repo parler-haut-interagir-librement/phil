@@ -39,6 +39,10 @@ final class DomainTest extends TestCase
 
     private const string ID = '0123456789abcdef0123456789abcdef';
 
+    private const string UUID = '01890a5d-ac96-774b-bcce-b302099a8057';
+
+    private const string UUID_V7 = '/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/D';
+
     public function testAMemberIsAStableIdentifier(): void
     {
         self::assertSame('m-1', MemberId::of('m-1')->value);
@@ -104,15 +108,19 @@ final class DomainTest extends TestCase
 
     public function testTheIdentifiersAndCodes(): void
     {
-        self::assertMatchesRegularExpression('/^[0-9a-f]{32}$/D', Identifiers::generate());
+        self::assertMatchesRegularExpression(self::UUID_V7, Identifiers::generate());
+        self::assertSame(self::UUID, Identifiers::check(self::UUID, 'A thing'));
+        self::assertRefused(InvalidModeration::class, 'A thing is identified by a lowercase UUID, or 32 lowercase hexadecimal characters.', static fn (): string => Identifiers::check(strtoupper(self::UUID), 'A thing'));
+        self::assertRefused(InvalidModeration::class, 'A thing is identified by a lowercase UUID, or 32 lowercase hexadecimal characters.', static fn (): string => Identifiers::check('g'.self::UUID, 'A thing'));
+        self::assertRefused(InvalidModeration::class, 'A thing is identified by a lowercase UUID, or 32 lowercase hexadecimal characters.', static fn (): string => Identifiers::check(self::UUID."\n", 'A thing'));
         self::assertNotSame(Identifiers::generate(), Identifiers::generate());
         self::assertSame(self::ID, Identifiers::check(self::ID, 'A thing'));
-        self::assertRefused(InvalidModeration::class, 'A thing is identified by 32 lowercase hexadecimal characters.', static fn (): string => Identifiers::check('g'.self::ID, 'A thing'));
+        self::assertRefused(InvalidModeration::class, 'A thing is identified by a lowercase UUID, or 32 lowercase hexadecimal characters.', static fn (): string => Identifiers::check('g'.self::ID, 'A thing'));
         self::assertSame('a_b-1', Identifiers::code('a_b-1', 'a code'));
         self::assertNull(Identifiers::text('   ', 10, 'A text'));
         self::assertNull(Identifiers::text(null, 10, 'A text'));
         self::assertSame('éééééééééé', Identifiers::text(' éééééééééé ', 10, 'A text'));
-        self::assertRefused(InvalidModeration::class, 'A thing is identified by 32 lowercase hexadecimal characters.', static fn (): string => Identifiers::check(self::ID."\n", 'A thing'));
+        self::assertRefused(InvalidModeration::class, 'A thing is identified by a lowercase UUID, or 32 lowercase hexadecimal characters.', static fn (): string => Identifiers::check(self::ID."\n", 'A thing'));
         self::assertRefused(InvalidModeration::class, '"A" is not a code', static fn (): string => Identifiers::code('A', 'a code'));
         self::assertRefused(InvalidModeration::class, 'A text has at most 10 characters.', static fn (): ?string => Identifiers::text(str_repeat('é', 11), 10, 'A text'));
     }
@@ -122,7 +130,7 @@ final class DomainTest extends TestCase
         $at = new DateTimeImmutable('2026-11-13 10:00:00 UTC');
         $report = Report::file(TargetReference::of('comment', '7'), ReportSource::Member, 'spam', MemberId::of('m-1'), '  Buy now  ', $at);
 
-        self::assertMatchesRegularExpression('/^[0-9a-f]{32}$/D', $report->id);
+        self::assertMatchesRegularExpression(self::UUID_V7, $report->id);
         self::assertSame('Buy now', $report->comment);
         self::assertSame($at, $report->reportedAt);
         self::assertSame('spam', $report->reason);

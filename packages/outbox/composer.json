@@ -26,7 +26,8 @@
         "ext-sodium": "*",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",
-        "symfony/clock": "^8.2"
+        "symfony/clock": "^8.2",
+        "symfony/uid": "^8.2"
     },
     "require-dev": {
         "phpunit/phpunit": "^13.4",

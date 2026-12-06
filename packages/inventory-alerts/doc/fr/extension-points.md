@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2f0757cab6f3f8b6a8570b1ab8f690c0d91476b5ce77f4d4174378fe2a6ce0c3 -->
+<!-- phil-dev source-sha256=f9fb292b72648b9f0dce0bed9c85c3112e00271bd379d5879ad7948fd5027ed4 -->
 # Points d'extension
 
 La bibliothèque en est à ses versions `0.x` : les ports, les objets-valeurs et les exceptions peuvent changer dans une
@@ -73,7 +73,8 @@ en-têtes `List-Unsubscribe` et `List-Unsubscribe-Post`. Il n'ajoute rien d'autr
 ## Le magasin d'abonnements
 
 `SubscriptionStore` garde ce que contient un `Subscription` et rien de plus : identifiant, type, UGS, adresse
-(`EmailAddress::toString()`), date d'abonnement, montant et devise du seuil, date de notification.
+(`EmailAddress::toString()`), date d'abonnement, montant et devise du seuil, date de notification. L'identifiant est un
+UUID v7 de 36 caractères, ou 32 caractères hexadécimaux pour un abonnement pris avant la 0.2.0.
 
 - `save()` insère ou remplace selon l'identifiant ; `find()` et `findActive()` en lisent un.
 - `active()` renvoie les abonnements actifs d'un type et d'une UGS **ordonnés par date d'abonnement puis par

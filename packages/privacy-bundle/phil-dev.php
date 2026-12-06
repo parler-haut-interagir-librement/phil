@@ -177,6 +177,9 @@ return [
             // default: the `?? false` that types it for PHPStan is never reached.
             'FalseValue' => [
                 'ignoreSourceCodeByRegex' => [
+                    // The lock of an account deletion released by its destructor as well: each stage releases it in its
+                    // `finally` before the lock object goes out of scope, so no test sees the difference.
+                    '.*createLock\\(\'phil_privacy\.account_deletion\.\'.*, self::LOCK_TTL, false\\);',
                     '\\$builder->setParameter\\(self::MAILED_LINKS, true === \\(\\$guest\\[\'enabled\'\\] \\?\\? false\\).*',
                 ],
             ],
@@ -188,6 +191,14 @@ return [
                     '.*\\x27sequence\\x27\\)->setTypeName\\(Types::INTEGER\\)->setNotNull\\(true\\).*',
                 ],
             ],
+        ],
+    ],
+    // Passe taint de Psalm (ronde 104) : les chemins relus, faux positifs nommés un à un.
+    'psalm' => [
+        'suppress' => [
+            // request_host : le lien prend public_origin (GuestLinkOrigin), et le paquet refuse de démarrer en prod
+            // sans public_origin ni framework.trusted_hosts.
+            'TaintedCustom' => ['src/Infrastructure/Mailer/MailerGuestLinkSender.php'],
         ],
     ],
 ];

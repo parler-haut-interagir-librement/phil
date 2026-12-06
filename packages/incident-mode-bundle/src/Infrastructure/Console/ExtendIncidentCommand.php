@@ -27,7 +27,7 @@ final readonly class ExtendIncidentCommand
 
     public function __invoke(
         SymfonyStyle $io,
-        #[Argument('The identifier of the incident, 32 hexadecimal characters.')]
+        #[Argument('The identifier of the incident, a UUID.')]
         string $id,
         #[Option('How much longer it lasts, such as 30m or 2h; required.')]
         ?string $by = null,

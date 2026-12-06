@@ -127,4 +127,19 @@ return [
         // The fuzz target runs inside the fuzzer, which gives it what PHPStan does not know.
         'excludePaths' => ['tests/Fuzz/*'],
     ],
+    // Passe taint de Psalm (ronde 104) : les chemins relus, faux positifs nommés un à un.
+    'psalm' => [
+        'suppress' => [
+            // request_host : aucun hôte de requête n'entre dans le courriel ; le chemin passe par la base, où Psalm
+            // confond les tables de tous les paquets, et ResponseHeaderBag hérite de la source request_host de
+            // HeaderBag.
+            'TaintedCustom' => ['src/Application/EmailComposer.php'],
+            // realpath() puis le préfixe du répertoire des images : ni .. ni lien symbolique ne sortent.
+            'TaintedFile' => ['src/Infrastructure/Filesystem/DirectoryEmbedLoader.php'],
+            // idem.
+            'TaintedUrlComponent' => ['src/Infrastructure/Filesystem/DirectoryEmbedLoader.php'],
+            // link() lit l’adresse par phil/url et ne garde que http, https et mailto.
+            'TaintedUrlScheme' => ['src/Infrastructure/Twig/EmailComponents.php'],
+        ],
+    ],
 ];

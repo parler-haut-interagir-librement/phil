@@ -6,6 +6,7 @@ namespace Phil\IncidentMode;
 
 use DateTimeImmutable;
 use Phil\IncidentMode\Exception\InvalidIncident;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * One incident: the preset it was started from, what it suspends, when it started and when it ends, who started it
@@ -18,8 +19,14 @@ final readonly class Activation
 {
     public const int MAX_REASON_LENGTH = 500;
 
-    /** The length of an identifier: 32 hexadecimal characters. */
-    public const int ID_LENGTH = 32;
+    /** The longest identifier: a UUID in RFC 9562 form, 36 characters. */
+    public const int ID_LENGTH = 36;
+
+    /**
+     * An identifier: a lowercase UUID in RFC 9562 form, or the 32 lowercase hexadecimal characters of an activation
+     * started before 0.3.0.
+     */
+    public const string ID_PATTERN = '/^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{32})$/D';
 
     /**
      * @param list<Restriction> $restrictions at least one
@@ -36,8 +43,8 @@ final readonly class Activation
         public ?Actor $liftedBy = null,
         public ?LiftReason $liftReason = null,
     ) {
-        if (1 !== preg_match('/^[0-9a-f]{32}$/D', $id)) {
-            throw InvalidIncident::because('An activation is identified by 32 lowercase hexadecimal characters.');
+        if (1 !== preg_match(self::ID_PATTERN, $id)) {
+            throw InvalidIncident::because('An activation is identified by a lowercase UUID, or 32 lowercase hexadecimal characters.');
         }
 
         if (1 !== preg_match(Restriction::PATTERN, $preset)) {
@@ -62,13 +69,13 @@ final readonly class Activation
     }
 
     /**
-     * A new activation of the preset, starting at the moment given, with a random identifier.
+     * A new activation of the preset, starting at the moment given, identified by a UUID v7.
      */
     public static function start(Preset $preset, Duration $duration, DateTimeImmutable $at, ?Actor $by, ?string $reason = null): self
     {
         $reason = null === $reason ? null : trim($reason);
 
-        return new self(sodium_bin2hex(random_bytes(16)), $preset->name, $preset->restrictions, $at, $duration->after($at), $by, '' === $reason ? null : $reason);
+        return new self(Uuid::v7()->toRfc4122(), $preset->name, $preset->restrictions, $at, $duration->after($at), $by, '' === $reason ? null : $reason);
     }
 
     public function isInForceAt(DateTimeImmutable $now): bool

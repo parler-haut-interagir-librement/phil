@@ -22,8 +22,8 @@ The bundle mounts its pages itself, in front of the application's routes, under 
 | `phil_privacy_guest_confirm` | `/request/{id}` | `GET`, `POST` |
 
 To mount them elsewhere, set `pages.auto_mount: false` and import `@PhilPrivacyBundle/config/routes.php`. No address
-carries anything about a person: the link of a request made without an account carries a random identifier and a
-single-use secret.
+carries anything about a person: the link of a request made without an account carries its identifier (a UUID v7) and
+a single-use secret.
 
 The preferences must be behind a firewall, for the bundle to know who is asking. The consent, the cookie policy and the
 requests without an account ([requests-without-an-account.md](requests-without-an-account.md)) are open to everyone.

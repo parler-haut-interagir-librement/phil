@@ -98,7 +98,7 @@ final class ScorePublisherTest extends TestCase
 
         $id = $this->publisher(events: $events)->publish($this->launch(), $this->score());
 
-        self::assertSame(32, \strlen($id));
+        self::assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/D', $id);
         self::assertNull($this->pending->find($id));
         self::assertSame(self::ITEM.'/scores', $this->scoreRequests()[0]->url->toString());
         self::assertCount(1, $published);
@@ -291,7 +291,7 @@ final class ScorePublisherTest extends TestCase
         $bus->failures = 1;
         $id = $publisher->publish($this->launch(), $this->score());
 
-        self::assertSame(32, \strlen($id), 'A transport that refuses the message still gives the identifier of the score.');
+        self::assertSame(36, \strlen($id), 'A transport that refuses the message still gives the identifier of the score.');
         self::assertNull($this->pending->find($id)?->dispatchedAt);
         self::assertSame([], $bus->messages);
 

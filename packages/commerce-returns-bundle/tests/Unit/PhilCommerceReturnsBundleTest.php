@@ -9,11 +9,14 @@ use LogicException;
 use Phil\CommerceCatalogBundle\PhilCommerceCatalogBundle;
 use Phil\CommerceLogisticsBundle\PhilCommerceLogisticsBundle;
 use Phil\CommercePromotionsBundle\PhilCommercePromotionsBundle;
+use Phil\CommerceReturnsBundle\Application\Contract\GuestContacts;
 use Phil\CommerceReturnsBundle\Application\Contract\ReturnLabels;
 use Phil\CommerceReturnsBundle\Application\Contract\ReturnSlipRenderer;
 use Phil\CommerceReturnsBundle\Application\Contract\SetParts;
 use Phil\CommerceReturnsBundle\Application\Contract\ShipmentDates;
 use Phil\CommerceReturnsBundle\Application\Contract\SpecialDiscounts;
+use Phil\CommerceReturnsBundle\Application\GuestReturnLinks;
+use Phil\CommerceReturnsBundle\Application\GuestReturns;
 use Phil\CommerceReturnsBundle\Application\Port\Restocking;
 use Phil\CommerceReturnsBundle\Application\Port\StoreCreditGranter;
 use Phil\CommerceReturnsBundle\Application\ReturnCreditNotes;
@@ -122,6 +125,9 @@ final class PhilCommerceReturnsBundleTest extends TestCase
         yield 'an expiry of no day' => [['expiry_days' => 0]];
         yield 'no digit' => [['slips' => ['digits' => 0]]];
         yield 'too many digits' => [['slips' => ['digits' => 19]]];
+        yield 'guest returns without a secret' => [['guest_returns' => ['enabled' => true]]];
+        yield 'guest returns with an empty secret' => [['guest_returns' => ['secret' => '']]];
+        yield 'a link of no minute' => [['guest_returns' => ['secret' => str_repeat('s', 32), 'link_minutes' => 0]]];
     }
 
     /**
@@ -133,6 +139,34 @@ final class PhilCommerceReturnsBundleTest extends TestCase
         $this->expectException(InvalidConfigurationException::class);
 
         $this->load($config);
+    }
+
+    public function testGuestReturnsAreOffByDefault(): void
+    {
+        $container = $this->load([]);
+
+        self::assertFalse($container->hasDefinition(GuestReturns::class));
+        self::assertFalse($container->hasDefinition(GuestReturnLinks::class));
+    }
+
+    public function testGuestReturnsSignTheirLinksWithTheSecret(): void
+    {
+        $secret = str_repeat('s', 32);
+        $container = $this->load(['guest_returns' => ['secret' => $secret]]);
+
+        self::assertSame([$secret], $container->getDefinition(GuestReturnLinks::class)->getArguments());
+        $guest = $container->getDefinition(GuestReturns::class);
+        self::assertTrue($guest->isPublic());
+        self::assertTrue($guest->isAutowired());
+        $contacts = $guest->getArgument('$contacts');
+        self::assertInstanceOf(Reference::class, $contacts);
+        self::assertSame([GuestContacts::class, ContainerInterface::EXCEPTION_ON_INVALID_REFERENCE], [(string) $contacts, $contacts->getInvalidBehavior()]);
+        self::assertSame(1_440, $guest->getArgument('$linkMinutes'));
+        self::assertNull($guest->getArgument('$limiter'));
+
+        $container = $this->load(['guest_returns' => ['secret' => $secret, 'link_minutes' => 1, 'rate_limiter' => 'limiter.guest_returns']]);
+        self::assertSame(1, $container->getDefinition(GuestReturns::class)->getArgument('$linkMinutes'));
+        self::assertSame('limiter.guest_returns', $this->referenced($container->getDefinition(GuestReturns::class)->getArgument('$limiter')));
     }
 
     public function testWithTheStoredValueModuleStoreCreditIsWired(): void

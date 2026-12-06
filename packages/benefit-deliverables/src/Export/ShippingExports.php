@@ -23,6 +23,7 @@ use Phil\Spreadsheet\Headings;
 use Phil\Spreadsheet\Workbook;
 use Phil\Spreadsheet\WriteOptions;
 use SensitiveParameter;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * The shipping export of a benefit that ships an object: a CSV file of the deliverables still to be served, with only
@@ -73,7 +74,7 @@ final readonly class ShippingExports
      */
     public function export(Period $period, string $benefit, string $requestedBy, DateTimeImmutable $at): ExportResult
     {
-        $id = sodium_bin2hex(random_bytes(16));
+        $id = Uuid::v7()->toRfc4122();
         $expiresAt = $at->modify(\sprintf('+%d seconds', $this->ttlSeconds));
         // Checked before anything is written.
         new ExportRecord($id, $period, $benefit, $requestedBy, $at, $expiresAt, 0, 0);
