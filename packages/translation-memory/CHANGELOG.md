@@ -4,6 +4,22 @@ All notable changes to `phil/translation-memory` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Changed
+
+- `RegularPlurals` makes its plurals with the English and French inflectors of `symfony/string`, now required, in place
+  of its own rules. English terms get the irregular plurals the inflector knows — `mice`, `children`, `people` — and
+  every plural it gives for a word: `dwarf` gives `dwarfs` and `dwarves`, `person` gives `persons` and `people`.
+  French terms get `travaux`, `vitraux` and the other nouns in `-ail` that take `-aux`, `landaus` and `messieurs`.
+  `quiz` gives `quizzes`, a word in capitals whose plural does not end it, such as `CITY`, is pluralized in capitals,
+  `CITIES`, and the long s `ſ` is no longer read as an `s`. The plural in `-ves` the inflector offers for every word
+  in `-f` is kept only for the nouns that take it — `beliefs` and not `believes` —, and the plurals it gets wrong are
+  written in the class: `humans`, `shamans`, `talismans` and other words in `-man`, `viruses`, `bonuses` and other
+  words in `-us`, `mongooses`, `régals`; a word it does not know that ends in `s`, `x`, `z`, `ch` or `sh` takes `-es`.
+
 ## 0.1.1-alpha - 2026-12-02
 
 ### Added

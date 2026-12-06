@@ -30,7 +30,7 @@
 | `Phil\TranslationMemory\Glossary\TermIssue` | `final readonly class` | An issue of a target against a term |
 | `Phil\TranslationMemory\Glossary\TermIssueKind` | enum | Missing or forbidden |
 | `Phil\TranslationMemory\Glossary\Contract\Inflector` | interface | The inflected forms of a phrase |
-| `Phil\TranslationMemory\Glossary\RegularPlurals` | `final readonly class` | The regular plurals of English and French |
+| `Phil\TranslationMemory\Glossary\RegularPlurals` | `final readonly class` | The plurals of English and French, by the inflectors of `symfony/string` |
 | `Phil\TranslationMemory\Check\Contract\Check` | interface | One quality check of a translated segment |
 | `Phil\TranslationMemory\Check\Contract\TextWidth` | interface | How wide a line is drawn, in pixels |
 | `Phil\TranslationMemory\Check\Checker` | `final readonly class` | The checks run in turn, those the flags dismiss left out |

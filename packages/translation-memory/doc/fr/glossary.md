@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8fa90efb5a4d4c878304cd74dcf90e6f94834e51dc881949378be3a02ec8477a -->
+<!-- phil-dev source-sha256=1891791e34d8c3e40b29833378f5c707b833b3a6c4a4657821a247ebf0fd8a42 -->
 # Glossaire
 
 Un `Glossary\Glossary` contient les `Term` d'une paire de langues.
@@ -56,15 +56,24 @@ Les formes égales au terme ou à une traduction sont omises, et les doublons ga
 Un `Inflector` produit les formes à leur place : quand on lui en donne un, le glossaire ajoute les formes qu'il donne
 pour chaque terme, dans la langue source, et pour chaque traduction, dans la langue cible ;
 `$term->inflected($inflector, $source, $target)` fait de même pour un seul terme. `RegularPlurals` donne le pluriel
-régulier en anglais et en français, variantes régionales comprises :
+en anglais et en français, variantes régionales comprises, par les fléchisseurs de `symfony/string` :
 
 | Langue | Règle | Exemples |
 |---|---|---|
-| Anglais | Le dernier mot : `-es` après `s`, `x`, `z`, `ch`, `sh` ; `-ies` après une consonne et `y` ; `-s` sinon | `hit point`, `hit points` ; `box`, `boxes` ; `city`, `cities` |
-| Français | Chaque mot avant la première préposition : inchangé après `s`, `x`, `z` ; `-aux` pour `-al` ; `-x` après `au`, `eu` et sept noms en `-ou` ; `-s` sinon, et pour `bal`, `bleu`, `festival`, `pneu` et semblables | `point de vie`, `points de vie` ; `épée longue`, `épées longues` ; `cheval`, `chevaux` |
+| Anglais | Le dernier mot, tous les pluriels que donne le fléchisseur, irréguliers compris | `hit point`, `hit points` ; `box`, `boxes` ; `mouse`, `mice` ; `dwarf`, `dwarfs` et `dwarves` |
+| Français | Chaque mot avant la première préposition : inchangé après `s`, `x`, `z` ; `-aux` pour `-al` et neuf noms en `-ail` ; `-x` après `au`, `eu` et sept noms en `-ou` ; `-s` sinon, et pour `bal`, `bleu`, `festival`, `landau`, `pneu` et semblables | `point de vie`, `points de vie` ; `épée longue`, `épées longues` ; `cheval`, `chevaux` ; `travail`, `travaux` |
+
+Les fléchisseurs se trompent sur quelques pluriels, que la classe écrit elle-même : le fléchisseur anglais propose
+`-ves` à côté de `-fs` pour tout mot en `-f`, gardé seulement pour les noms qui le prennent (`dwarves`, `wolves`, mais
+`beliefs` seul) ; il donne `-men` aux mots en `-man` qui ne sont pas des hommes, et `-i` aux mots en `-us` qui ne sont
+pas latins (`humans`, `talismans`, `viruses`, `bonuses` sont écrits dans la classe) ; et un mot qu'il ne connaît pas qui
+finit par `s`, `x`, `z`, `ch` ou `sh` prend `-es` : `lens`, `lenses`. En français, `régal` donne `régals`. Un mot en
+minuscules donne son pluriel en minuscules ; un mot écrit autrement garde sa casse quand son pluriel ne fait qu'ajouter
+une fin (`NPC`, `NPCs` ; `Box`, `Boxes`), et s'écrit en capitales, ou avec une capitale initiale, quand le pluriel le
+change : `MAN`, `MEN` ; `Mouse`, `Mice`.
 
 Les mots qui contiennent un chiffre ou une apostrophe sont laissés tels quels, et les autres langues ne reçoivent
-aucune forme. Les pluriels irréguliers (`mouse`, `œil`) et les autres flexions (genres, cas, conjugaisons) vont dans les
+aucune forme. Les autres pluriels irréguliers (`œil`) et les autres flexions (genres, cas, conjugaisons) vont dans les
 formes du terme, ou dans un fléchisseur de l'application.
 
 ```php

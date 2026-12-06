@@ -8,7 +8,7 @@ of documents by field and by sentence, nested blocks, keys that cannot be named 
 back of segments in accepted states and on the same source only; synchronization — kept, moved, stale, added, removed;
 the Levenshtein distance against every bound, trigrams, the window of lengths, the shortlist, the order and the limit
 of matches, and the units of a parent language read for a variant; regional variants and their inherited targets; the
-glossary's finding and checking, inflected forms and regular plurals; each quality check on what it accepts and what it
+glossary's finding and checking, inflected forms and plurals; each quality check on what it accepts and what it
 reports, flags, the ICU plural reader on balanced and broken messages, widths and glyphs; XLIFF written exactly, read
 in 2.x and 1.2 with every inline code and state, refused, and merged; TMX and TBX written exactly, read back, read
 from other tools, and refused.

@@ -40,7 +40,7 @@ only the candidates it is given.
 ## `Inflector`
 
 `Phil\TranslationMemory\Glossary\Contract\Inflector` — the inflected forms of a phrase of a glossary. `RegularPlurals`
-gives the regular plurals of English and French. See [Glossary](glossary.md#inflected-forms).
+gives the plurals of English and French by the inflectors of `symfony/string`. See [Glossary](glossary.md#inflected-forms).
 
 | Method | Contract |
 |---|---|

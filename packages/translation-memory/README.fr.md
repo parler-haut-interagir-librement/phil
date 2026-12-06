@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=db84187f6dba39be1c4489df69b44263ba59f1a89ad2d777e2808f164d5efdef -->
+<!-- phil-dev source-sha256=3be183b78365bc22733e1d6000e79e5c1ffd82532e368fc73c2d3d309daf6141 -->
 # phil/translation-memory
 
 **Traduire des documents segment par segment, réutiliser ce qui a déjà été traduit, et garder des termes cohérents.**
@@ -47,7 +47,7 @@ exécute les `Check` de l'espace de noms `Check`. `XliffWriter`, `XliffReader` e
 | Mémoire de traduction : correspondances exactes, correspondances approximatives par distance de Levenshtein et trigrammes, un stockage en mémoire | Implémenté et testé |
 | Variantes régionales héritant de leur parent, `fr-CA` et `en-CA` par défaut, dans les segments et la mémoire | Implémenté et testé |
 | Glossaire : termes trouvés en mots entiers, traductions permises, conservées et refusées, vérifiées par décompte | Implémenté et testé |
-| Formes fléchies des termes du glossaire, écrites ou produites par un fléchisseur ; pluriels réguliers de l'anglais et du français | Implémenté et testé |
+| Formes fléchies des termes du glossaire, écrites ou produites par un fléchisseur ; pluriels de l'anglais et du français par les fléchisseurs de `symfony/string` | Implémenté et testé |
 | Contrôles de qualité : ponctuation, espaces, balises, pluriels ICU, identique à la source, chacun écarté par un indicateur | Implémenté et testé |
 | Taille rendue en pixels à partir des chasses d'une police ; les caractères que dessine une face de `phil/fonts` | Implémenté et testé |
 | XLIFF 2.1 écrit, avec les balises en codes en ligne ; XLIFF 2.0, 2.1, 2.2 et 1.2 lus ; fichiers fusionnés dans les segments | Implémenté et testé |

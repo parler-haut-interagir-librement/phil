@@ -45,7 +45,7 @@ inherit from its parent; `TranslationMemory` looks up a `MemoryStore` and scores
 | Translation memory: exact matches, fuzzy matches by Levenshtein distance and trigrams, a store in memory | Implemented and tested |
 | Regional variants inheriting from their parent, `fr-CA` and `en-CA` by default, in segments and memory | Implemented and tested |
 | Glossary: terms found as whole words, translations allowed, kept and refused, checked by count | Implemented and tested |
-| Inflected forms of glossary terms, written or made by an inflector; regular plurals of English and French | Implemented and tested |
+| Inflected forms of glossary terms, written or made by an inflector; plurals of English and French by the inflectors of `symfony/string` | Implemented and tested |
 | Quality checks: punctuation, spaces, tags, ICU plurals, identical to the source, each dismissed by a flag | Implemented and tested |
 | Rendered size in pixels from the advances of a font; the characters a `phil/fonts` face draws | Implemented and tested |
 | XLIFF 2.1 written, with tags as inline codes; XLIFF 2.0, 2.1, 2.2 and 1.2 read; files merged into segments | Implemented and tested |

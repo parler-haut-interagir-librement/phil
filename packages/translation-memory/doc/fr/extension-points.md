@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b01511045f99d5197369b5d3366c99ed47727e764960f9f9803c06de6f21a930 -->
+<!-- phil-dev source-sha256=1aeadfe3643d9b5ece9eaab90ee6e0169ba610d76713ac4ceb101587e54b1efb -->
 # Points d'extension
 
 La bibliothèque est en PHP simple et ne déclare aucun service. Ses ports sont l'endroit où la mémoire de traduction
@@ -43,7 +43,7 @@ moteur de PDF, un navigateur) convient aussi ici.
 ## `Inflector`
 
 `Phil\TranslationMemory\Glossary\Contract\Inflector` : les formes fléchies d'une expression d'un glossaire.
-`RegularPlurals` donne les pluriels réguliers de l'anglais et du français. Voir
+`RegularPlurals` donne les pluriels de l'anglais et du français par les fléchisseurs de `symfony/string`. Voir
 [Glossaire](glossary.md#formes-fléchies).
 
 | Méthode | Contrat |
