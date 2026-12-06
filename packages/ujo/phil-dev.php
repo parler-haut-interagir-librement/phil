@@ -66,6 +66,7 @@ return [
         'targets' => [
             'ujo' => 'tests/Fuzz/ujo.php',
             'ujo-inline' => 'tests/Fuzz/ujo-inline.php',
+            'ujo-inline-browser' => 'tests/Fuzz/ujo-inline-browser.php',
         ],
     ],
     // The package is released from its own repository: its CHANGELOG uses every section.
