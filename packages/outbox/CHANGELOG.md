@@ -6,7 +6,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.4.0-alpha.
+The next version is 0.3.1-alpha.
+
+To update: update `phil/outbox-bundle` to 0.2.2-alpha as well and run its migration, which widens the `id` column of
+the outbox table to 36 bytes; a store of the application keeps up to `RecordId::MAX_LENGTH` bytes.
 
 ### Changed
 
@@ -14,6 +17,7 @@ The next version is 0.4.0-alpha.
   ordered by creation time) instead of 32 random hexadecimal digits; an `OutboxStore` keeps up to
   `RecordId::MAX_LENGTH`, 36, bytes. `RecordId::PATTERN` and `fromString()` still accept the 32 digits of a record
   written before. Claim tokens stay 128 random bits.
+- Conflicts with `phil/outbox-bundle` below 0.2.2-alpha, whose table holds 32 bytes.
 
 ## 0.3.0-alpha - 2026-12-01
 

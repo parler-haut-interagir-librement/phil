@@ -18,7 +18,7 @@ use Symfony\Component\Routing\RouteCollection;
  */
 final class PrivacyRoutes
 {
-    /** An identifier in a path: a UUID, or the 32 hexadecimal characters of a request made before 0.5.0. */
+    /** An identifier in a path: a UUID, or the 32 hexadecimal characters of a request made before 0.4.4. */
     public const string ID = Requirement::UUID.'|[0-9a-f]{32}';
 
     public const string PREFERENCES = 'phil_privacy_preferences';

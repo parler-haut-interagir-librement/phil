@@ -32,6 +32,9 @@
         "symfony/clock": "^8.2",
         "symfony/messenger": "^8.2"
     },
+    "conflict": {
+        "phil/incident-mode-bundle": "<0.1.4"
+    },
     "suggest": {
         "doctrine/dbal": "To keep the activations in a database with DbalActivationStore",
         "doctrine/orm": "To add the table of the activations to the schema the ORM generates, with IncidentSchemaListener",

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e7aa378e57c649329acd9afb02825cd6196729ad72737e9465d042412f641353 -->
+<!-- phil-dev source-sha256=4844203aaeb99b6399270592e5fd612af6bf79706d0ad8818f927fd93ad32271 -->
 <!-- phil-dev source-sha256=0 -->
 # Expéditions
 
@@ -77,6 +77,23 @@ $shipment->trackedAt;       // when the number was entered
 - **Annoncé** : `track()` émet `ShipmentTracked` — l'expédition et la commande — par le répartiteur d'événements, pour
   l'écouteur qui envoie le lien au client.
 - Une expédition qui part avec son numéro est suivie dès son départ : son `trackedAt` est son `shippedAt`.
+
+### Un numéro erroné corrigé
+
+Un numéro mal recopié du reçu, ou l'étiquette d'un autre colis, est remplacé par `correctTracking()`, avec qui le
+remplace et pourquoi :
+
+```php
+$shipments->correctTracking($shipment, '7023210039414604', $clock->now(), $staff->id, 'Deux chiffres inversés');
+$shipment->trackingCorrections();   // [TrackingCorrection : previous, corrected, at, actor, reason]
+```
+
+- **Gardé** : l'expédition garde chaque correction, de la plus ancienne à la plus récente, dans sa colonne
+  `tracking_corrections` : le numéro remplacé, le bon, le moment en UTC à la seconde, l'identifiant stable de l'acteur
+  et la raison, de 1 à 255 caractères sur une ligne. `trackedAt` devient le moment de la correction.
+- **Refusé** : une expédition encore sans numéro, que `track()` reçoit, et le numéro qu'elle a déjà.
+- **Annoncé** : `ShipmentTrackingCorrected` — l'expédition et la commande — pour l'écouteur qui envoie au client le bon
+  lien.
 
 ## Expédition autorisée
 
@@ -209,7 +226,7 @@ $orders = $waves->release('january', $clock->now());   // the numbers of its ord
 
 | Table | Contient |
 |---|---|
-| `phil_commerce_logistics_shipment` | `id` (UUID v7), `order_number`, `line_items` (JSON, unités par ligne), `shipped_at`, `carrier`, `tracking`, `tracked_at` ; indexée par commande |
+| `phil_commerce_logistics_shipment` | `id` (UUID v7), `order_number`, `line_items` (JSON, unités par ligne), `shipped_at`, `carrier`, `tracking`, `tracked_at`, `tracking_corrections` (JSON, nulle jusqu'à la première) ; indexée par commande |
 | `phil_commerce_logistics_line_cancellation` | `id` (UUID v7), `order_number`, `line`, `quantity`, `cancelled_at` ; indexée par commande |
 | `phil_commerce_logistics_document` | `number` (clé primaire), `kind` (`delivery_note`, `picking_slip`), `order_number` (indexé), `shipment` (vide pour une liste de prélèvement), `issued_at` ; unique par type, commande et expédition |
 | `phil_commerce_logistics_wave` | `code` (clé primaire), `name`, `estimated_on` (date), `released_at` ; indexée par libération et jour |

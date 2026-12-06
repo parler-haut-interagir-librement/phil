@@ -13,7 +13,7 @@
 
 | Column | Type | Holds |
 |---|---|---|
-| `id` | `VARCHAR(36)`, primary key | The identifier, a UUID v7; 32 hexadecimal characters for an activation started before 0.3.0 |
+| `id` | `VARCHAR(36)`, primary key | The identifier, a UUID v7; 32 hexadecimal characters for an activation started before 0.2.1 |
 | `preset` | `VARCHAR(64)` | The name of the preset |
 | `restrictions` | `TEXT` | The names of the restrictions, joined by commas |
 | `started_at`, `ends_at` | `datetime_utc_immutable` | The start and the end |

@@ -6,7 +6,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.4.0-alpha.
+The next version is 0.3.3-alpha.
+
+To update: run the migration `doctrine:migrations:diff` writes, which widens the identifier columns of the moderation
+tables to 36 characters; the rows already there keep their 32.
 
 ### Changed
 
@@ -14,9 +17,14 @@ The next version is 0.4.0-alpha.
   required, in lowercase RFC 9562 form (36 characters, ordered by creation time) instead of 32 random hexadecimal
   characters. `Identifiers::LENGTH` becomes 36 and the identifier columns of the moderation tables `VARCHAR(36)`; the
   32 characters of a row written before are still read, `Identifiers::PATTERN` accepting both.
-- `AdminController::HEX` is renamed `AdminController::ID`: `Requirement::UUID` of the Routing component, or 32
-  hexadecimal characters, for the pages of a statement of reasons and of a note to remove.
+- The pages of a statement of reasons and of a note to remove take `AdminController::ID`: `Requirement::UUID` of the
+  Routing component, or 32 hexadecimal characters.
 - `ext-sodium` is no longer required.
+
+### Deprecated
+
+- `AdminController::HEX`, which matches only the 32 hexadecimal characters of an identifier made before this version:
+  use `AdminController::ID`.
 
 ### Fixed
 

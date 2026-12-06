@@ -30,6 +30,7 @@ use Phil\CommerceLogisticsBundle\Domain\Cost\CostEntryKind;
 use Phil\CommerceLogisticsBundle\Domain\Cost\CostingMethod;
 use Phil\CommerceLogisticsBundle\Domain\Cost\VarianceReason;
 use Phil\CommerceLogisticsBundle\Domain\Delivery\DeliveryKind;
+use Phil\CommerceLogisticsBundle\Domain\Delivery\TrackingCorrection;
 use Phil\CommerceLogisticsBundle\Domain\Document\ShippingDocumentKind;
 use Phil\CommerceLogisticsBundle\Domain\Exception\StockRefused;
 use Phil\CommerceLogisticsBundle\Domain\Model\Convention;
@@ -736,7 +737,8 @@ abstract class ServerTestCase extends TestCase
 
         $shipments->cancelLeft($order, 'product:GAME', $at->modify('+2 days'), 3);
         $shipments->cancelLeft($order, 'product:GAME', $at->modify('+1 day'), 1);
-        $shipments->track($shipment, '7023210039414604', $at->modify('+3 hours'));
+        $shipments->track($shipment, '7023210039414640', $at->modify('+3 hours'));
+        $shipments->correctTracking($shipment, '7023210039414604', $at->modify('+4 hours'), 'staff-1', 'Chiffres inversés');
 
         $this->entityManager->flush();
         $this->entityManager->clear();
@@ -747,7 +749,8 @@ abstract class ServerTestCase extends TestCase
         self::assertSame([6, 4, 0, ReservationState::Shipped], [$reservation->shipped(), $reservation->released(), $reservation->remaining(), $reservation->state()]);
         self::assertSame([4, 0], [$this->repository->level('GAME', 'warehouse')?->onHand(), $this->repository->level('GAME', 'warehouse')?->reserved()]);
         $tracked = $this->repository->shipmentsOf('2026-0042')[0];
-        self::assertSame(['7023210039414604', '2026-12-06 13:00:00', true], [$tracked->tracking, $tracked->trackedAt?->format('Y-m-d H:i:s'), $tracked->isTracked()]);
+        self::assertSame(['7023210039414604', '2026-12-06 14:00:00', true], [$tracked->tracking, $tracked->trackedAt?->format('Y-m-d H:i:s'), $tracked->isTracked()]);
+        self::assertEquals([new TrackingCorrection('7023210039414640', '7023210039414604', new DateTimeImmutable('2026-12-06T14:00:00+00:00'), 'staff-1', 'Chiffres inversés')], $tracked->trackingCorrections());
         self::assertSame(['product:GAME' => 0], $shipments->left($order));
     }
 
@@ -757,6 +760,7 @@ abstract class ServerTestCase extends TestCase
         $connection->executeStatement('ALTER TABLE phil_commerce_logistics_reservation DROP COLUMN returned');
         $connection->executeStatement('ALTER TABLE phil_commerce_logistics_reservation DROP COLUMN released');
         $connection->executeStatement('ALTER TABLE phil_commerce_logistics_shipment DROP COLUMN tracked_at');
+        $connection->executeStatement('ALTER TABLE phil_commerce_logistics_shipment DROP COLUMN tracking_corrections');
         $connection->executeStatement('DROP TABLE phil_commerce_logistics_line_cancellation');
         $connection->executeStatement('ALTER TABLE phil_commerce_logistics_reservation DROP COLUMN version');
         $connection->executeStatement('ALTER TABLE phil_commerce_logistics_purchase_order DROP COLUMN line_terms');
@@ -793,7 +797,7 @@ abstract class ServerTestCase extends TestCase
         sort($created);
         self::assertSame(['phil_commerce_logistics_cost_entry', 'phil_commerce_logistics_cost_layer', 'phil_commerce_logistics_line_cancellation'], $created);
         self::assertSame(
-            ['phil_commerce_logistics_purchase_order' => [['line_terms', 'version'], 0, 0, 0, 0], 'phil_commerce_logistics_reservation' => [['returned', 'released', 'version'], 0, 0, 0, 0], 'phil_commerce_logistics_shipment' => [['tracked_at'], 0, 0, 0, 0], 'phil_commerce_logistics_stock_movement' => [['reason'], 0, 0, 0, 0]],
+            ['phil_commerce_logistics_purchase_order' => [['line_terms', 'version'], 0, 0, 0, 0], 'phil_commerce_logistics_reservation' => [['returned', 'released', 'version'], 0, 0, 0, 0], 'phil_commerce_logistics_shipment' => [['tracking_corrections', 'tracked_at'], 0, 0, 0, 0], 'phil_commerce_logistics_stock_movement' => [['reason'], 0, 0, 0, 0]],
             $this->alterations($diffs),
         );
 

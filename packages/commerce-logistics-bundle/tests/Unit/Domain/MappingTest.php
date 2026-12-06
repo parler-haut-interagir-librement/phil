@@ -159,6 +159,7 @@ final class MappingTest extends TestCase
     public function testTheShipments(): void
     {
         self::assertSame(['phil_commerce_logistics_shipment', ['id'], [
+            'trackingCorrections' => ['tracking_corrections', 'json', null, true, null],
             'id' => ['id', 'string', 36, false, true],
             'orderNumber' => ['order_number', 'string', 64, false, null],
             'lines' => ['line_items', 'json', null, false, null],

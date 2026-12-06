@@ -6,7 +6,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.3.0-alpha.
+The next version is 0.2.1-alpha.
+
+To update: widen the `id` column of `phil_incident_activation` to a `VARCHAR(36)`, with the migration
+`doctrine:migrations:diff` writes; the rows already there keep their 32 characters. Update `phil/incident-mode-bundle`
+to 0.1.4-alpha as well, whose pages route the new identifiers.
 
 ### Changed
 
@@ -14,7 +18,7 @@ The next version is 0.3.0-alpha.
   form (36 characters, ordered by start time) instead of 32 random hexadecimal characters. `Activation::ID_LENGTH`
   becomes 36 and the `id` column of `phil_incident_activation` a `VARCHAR(36)`; the 32 characters of an activation
   started before are still read, `Activation::ID_PATTERN` accepting both.
-
+- Conflicts with `phil/incident-mode-bundle` below 0.1.4-alpha, whose pages route only the 32 characters.
 - The development requirements ask for the latest minor of each dependency (`doctrine/orm` 3.8, `doctrine/dbal` 4.6).
 
 ## 0.2.0-alpha - 2026-11-15

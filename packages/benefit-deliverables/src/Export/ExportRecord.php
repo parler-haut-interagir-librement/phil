@@ -14,7 +14,7 @@ use Phil\BenefitDeliverables\Period;
  */
 final readonly class ExportRecord
 {
-    /** An identifier: a lower-case UUID, or the 32 lower-case hexadecimal digits of an export made before 0.2.0. */
+    /** An identifier: a lower-case UUID, or the 32 lower-case hexadecimal digits of an export made before 0.1.1. */
     public const string ID = '(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{32})';
 
     /**

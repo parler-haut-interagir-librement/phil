@@ -24,7 +24,7 @@ final readonly class Activation
 
     /**
      * An identifier: a lowercase UUID in RFC 9562 form, or the 32 lowercase hexadecimal characters of an activation
-     * started before 0.3.0.
+     * started before 0.2.1.
      */
     public const string ID_PATTERN = '/^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{32})$/D';
 

@@ -6,7 +6,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.5.0-alpha.
+The next version is 0.4.4-alpha.
+
+To update: run the migration `doctrine:migrations:diff` writes, which widens the identifier columns of the tables to
+36 characters; the rows already there keep their 32, and the links already sent stay valid.
 
 ### Added
 

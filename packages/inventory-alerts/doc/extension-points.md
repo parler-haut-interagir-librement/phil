@@ -71,7 +71,7 @@ and the unsubscription link from `Subscriptions::unsubscribeToken()`, in the bod
 
 `SubscriptionStore` keeps what a `Subscription` holds and nothing more: identifier, kind, SKU, address
 (`EmailAddress::toString()`), subscription date, threshold amount and currency, notification date. The identifier is a
-UUID v7 of 36 characters, or 32 hexadecimal characters for a subscription made before 0.2.0.
+UUID v7 of 36 characters, or 32 hexadecimal characters for a subscription made before 0.1.2.
 
 - `save()` inserts or replaces by identifier; `find()` and `findActive()` read one.
 - `active()` returns the active subscriptions of a kind and SKU **ordered by subscription date then identifier**, at

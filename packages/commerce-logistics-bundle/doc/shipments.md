@@ -74,6 +74,23 @@ $shipment->trackedAt;       // when the number was entered
   the listener that sends the customer the link.
 - A shipment that leaves with its number is tracked when it leaves: its `trackedAt` is its `shippedAt`.
 
+### A wrong number corrected
+
+A number mistyped from the receipt, or the label of another parcel, is replaced by `correctTracking()`, with who
+replaces it and why:
+
+```php
+$shipments->correctTracking($shipment, '7023210039414604', $clock->now(), $staff->id, 'Two digits swapped');
+$shipment->trackingCorrections();   // [TrackingCorrection: previous, corrected, at, actor, reason]
+```
+
+- **Kept**: the shipment keeps every correction, oldest first, in its `tracking_corrections` column: the number
+  replaced, the right one, the moment in UTC to the second, the actor's stable identifier and the reason, 1 to 255
+  characters on one line. `trackedAt` becomes the moment of the correction.
+- **Refused**: a shipment without a number yet, which `track()` takes, and the number it already has.
+- **Announced**: `ShipmentTrackingCorrected` — the shipment and the order — for the listener that sends the customer
+  the right link.
+
 ## Authorized to ship
 
 An order leaves once it is authorized. `Shipments::ship()` asks the `ShipmentAuthorization` services, tagged
@@ -199,7 +216,7 @@ $orders = $waves->release('january', $clock->now());   // the numbers of its ord
 
 | Table | Holds |
 |---|---|
-| `phil_commerce_logistics_shipment` | `id` (UUID v7), `order_number`, `line_items` (JSON, units by line), `shipped_at`, `carrier`, `tracking`, `tracked_at`; indexed by order |
+| `phil_commerce_logistics_shipment` | `id` (UUID v7), `order_number`, `line_items` (JSON, units by line), `shipped_at`, `carrier`, `tracking`, `tracked_at`, `tracking_corrections` (JSON, null until the first); indexed by order |
 | `phil_commerce_logistics_line_cancellation` | `id` (UUID v7), `order_number`, `line`, `quantity`, `cancelled_at`; indexed by order |
 | `phil_commerce_logistics_document` | `number` (primary key), `kind` (`delivery_note`, `picking_slip`), `order_number` (indexed), `shipment` (empty for a picking slip), `issued_at`; unique by kind, order and shipment |
 | `phil_commerce_logistics_wave` | `code` (primary key), `name`, `estimated_on` (date), `released_at`; indexed by release and day |
