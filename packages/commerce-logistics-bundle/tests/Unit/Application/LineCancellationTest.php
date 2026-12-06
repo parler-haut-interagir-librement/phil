@@ -119,6 +119,24 @@ final class LineCancellationTest extends TestCase
         self::assertSame([0, 2, 1, ReservationState::Shipped], [$this->repository->reservations[0]->remaining(), $this->repository->reservations[0]->shipped(), $this->repository->reservations[0]->released(), $this->repository->reservations[0]->state()]);
     }
 
+    /**
+     * Once the units asked are given back, the older reservations keep theirs; a reservation of another SKU, newer,
+     * does not stop the search.
+     */
+    public function testOnlyTheUnitsAskedAreGivenBack(): void
+    {
+        $this->stock->receive('GAME', 'warehouse', 3, $this->at);
+        $this->stock->receive('GAME', 'store', 5, $this->at);
+        $this->stock->receive('MAP', 'warehouse', 1, $this->at);
+
+        $order = $this->order(['GAME' => 8, 'MAP' => 1]);
+        $this->stock->reserve($order, $this->at);
+
+        self::assertSame(['GAME', 'GAME', 'MAP'], array_map(static fn (Reservation $reservation): string => $reservation->sku, $this->repository->reservations));
+        self::assertSame(2, $this->stock->releasePart('1', 'GAME', 2, $this->at));
+        self::assertSame([[3, 0], [3, 2], [1, 0]], array_map(static fn (Reservation $reservation): array => [$reservation->remaining(), $reservation->released()], $this->repository->reservations));
+    }
+
     public function testAnOrderWhoseEveryUnitIsCancelledNeedsNoShipment(): void
     {
         $this->stock->receive('GAME', 'warehouse', 2, $this->at);
@@ -157,15 +175,16 @@ final class LineCancellationTest extends TestCase
     }
 
     /**
-     * A configured line keeps its fingerprint in its reference; its stock is still its product's.
+     * A part release gives back what is held of its SKU, never more; a SKU the order holds none of gives back nothing.
      */
-    public function testAConfiguredLineReleasesItsProduct(): void
+    public function testAPartReleaseGivesBackNoMoreThanIsHeld(): void
     {
         $this->stock->receive('GAME', 'warehouse', 2, $this->at);
         $order = $this->order(['GAME' => 2]);
         $this->stock->reserve($order, $this->at);
 
         self::assertSame(1, $this->stock->releasePart('1', 'GAME', 1, $this->at));
+        self::assertSame([1, 1], [$this->repository->reservations[0]->remaining(), $this->repository->reservations[0]->released()]);
         self::assertSame(0, $this->stock->releasePart('1', 'MAP', 1, $this->at));
         self::assertSame(1, $this->stock->releasePart('1', 'GAME', 5, $this->at));
         self::assertSame(ReservationState::Released, $this->repository->reservations[0]->state());

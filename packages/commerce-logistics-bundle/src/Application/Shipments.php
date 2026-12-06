@@ -121,9 +121,10 @@ final readonly class Shipments
 
         $this->checkPlaced($order);
         $left = $this->left($order);
+        $orderLine = $this->lineOf($order, $line) ?? throw StockRefused::notInOrder($order->number, $line);
 
         if (!\array_key_exists($line, $left)) {
-            throw $this->inOrder($order, $line) ? StockRefused::notShipping($order->number, $line) : StockRefused::notInOrder($order->number, $line);
+            throw StockRefused::notShipping($order->number, $line);
         }
 
         $quantity ??= $left[$line];
@@ -133,10 +134,8 @@ final readonly class Shipments
         }
 
         $cancellation = LineCancellation::of($order->number, $line, $quantity, $at);
-        $reference = array_find($order->lines(), static fn (OrderLine $orderLine): bool => $line === $orderLine->reference->value())?->reference;
-
-        if ('product' === $reference?->type) {
-            $this->stock->releasePart($order->number, $reference->id, $quantity, $at);
+        if ('product' === $orderLine->reference->type) {
+            $this->stock->releasePart($order->number, $orderLine->reference->id, $quantity, $at);
         }
 
         $this->cancellations->addCancellation($cancellation);
@@ -240,7 +239,7 @@ final readonly class Shipments
 
         foreach ($lines as $line => $quantity) {
             if (!\array_key_exists($line, $left)) {
-                throw $this->inOrder($order, $line) ? StockRefused::notShipping($order->number, $line) : StockRefused::notInOrder($order->number, $line);
+                throw $this->lineOf($order, $line) instanceof OrderLine ? StockRefused::notShipping($order->number, $line) : StockRefused::notInOrder($order->number, $line);
             }
 
             if ($quantity > $left[$line]) {
@@ -259,9 +258,9 @@ final readonly class Shipments
         return array_filter($order->lines(), $this->lineShipping->ships(...));
     }
 
-    private function inOrder(Order $order, string $line): bool
+    private function lineOf(Order $order, string $line): ?OrderLine
     {
-        return array_find($order->lines(), static fn (OrderLine $orderLine): bool => $line === $orderLine->reference->value()) instanceof OrderLine;
+        return array_find($order->lines(), static fn (OrderLine $orderLine): bool => $line === $orderLine->reference->value());
     }
 
     /**

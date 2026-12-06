@@ -80,23 +80,23 @@ final readonly class DeliveryOptions
     }
 
     /**
-     * @return list<DeliveryMethod>
+     * @return array<int, DeliveryMethod> by priority, keyed as the repository gave them
      */
     private function serving(Order $order): array
     {
-        return array_values(array_filter($this->methods->activeMethods(), static fn (DeliveryMethod $method): bool => $method->serves($order->taxZone(), $order->currency)));
+        return array_filter($this->methods->activeMethods(), static fn (DeliveryMethod $method): bool => $method->serves($order->taxZone(), $order->currency));
     }
 
     /**
-     * @return list<OrderLine>
+     * @return array<int, OrderLine> keyed as the order gave them
      */
     private function shippingLines(Order $order): array
     {
-        return array_values(array_filter($order->lines(), $this->lineShipping->ships(...)));
+        return array_filter($order->lines(), $this->lineShipping->ships(...));
     }
 
     /**
-     * @param list<OrderLine> $lines
+     * @param array<int, OrderLine> $lines
      *
      * @return list<OrderLine> the lines that rule the method out
      */

@@ -58,6 +58,11 @@ final class DeliveryEligibilityTest extends TestCase
         self::assertCount(1, $exclusions);
         self::assertSame(['envelope', ['product:FIGURINE', 'product:TOWER'], ['FIGURINE', 'TOWER']], [$exclusions[0]->method->code, $this->references($exclusions[0]->lines), array_map(static fn (OrderLine $line): string => $line->description, $exclusions[0]->lines)]);
 
+        // A fragile tower also rules out the cheapest parcel: two methods withdrawn, each with its own lines.
+        $fragile = new DeliveryOptions($this->methods, new AnyDeliveryEligibility([$this->boxes(['FIGURINE', 'TOWER']), $this->fragile('TOWER')]));
+        self::assertSame(['pickup'], $this->codes($fragile->for($order)));
+        self::assertSame([['envelope', ['product:FIGURINE', 'product:TOWER']], ['parcel', ['product:TOWER']]], array_map(fn (DeliveryExclusion $exclusion): array => [$exclusion->method->code, $this->references($exclusion->lines)], $fragile->exclusions($order)));
+
         $order->remove(SellableReference::of('product', 'FIGURINE'));
         self::assertSame([['envelope', ['product:TOWER']]], array_map(fn (DeliveryExclusion $exclusion): array => [$exclusion->method->code, $this->references($exclusion->lines)], $options->exclusions($order)));
 
@@ -140,6 +145,24 @@ final class DeliveryEligibilityTest extends TestCase
             public function excludes(DeliveryMethod $method, OrderLine $line): bool
             {
                 return 'envelope' === $method->code && \in_array($line->reference->id, $this->boxed, true);
+            }
+        };
+    }
+
+    /**
+     * An eligibility that withdraws the parcel from a fragile product.
+     */
+    private function fragile(string $sku): DeliveryEligibility
+    {
+        return new readonly class($sku) implements DeliveryEligibility {
+            public function __construct(private string $sku)
+            {
+            }
+
+            #[Override]
+            public function excludes(DeliveryMethod $method, OrderLine $line): bool
+            {
+                return 'parcel' === $method->code && $this->sku === $line->reference->id;
             }
         };
     }

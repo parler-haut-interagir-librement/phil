@@ -77,7 +77,9 @@ final class ShipmentTrackingTest extends TestCase
 
         self::assertSame([true, $this->at, true, $this->at, 'CP124', false, null], [$shipment->isTracked(), $shipment->trackedAt, $forced->isTracked(), $forced->trackedAt, $forced->tracking, $untracked->isTracked(), $untracked->trackedAt]);
 
-        $untracked->track('CP125', $this->at->modify('+1 hour'));
+        // Without an event dispatcher, the number is entered all the same.
+        $repository = new InMemoryLogistics();
+        new Shipments(new Stock($repository, $repository), $repository, new SwitchableAuthorization())->track($untracked, 'CP125', $this->at->modify('+1 hour'));
         self::assertSame(['CP125', 'staff-1'], [$untracked->tracking, $untracked->forcedBy]);
     }
 
