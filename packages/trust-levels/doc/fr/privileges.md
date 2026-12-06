@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eb39848287ab82351aa8c802c0b312eb518c16c64f2539f1600a49618dfc01ce -->
+<!-- phil-dev source-sha256=e638c475bacdd3bc33040061b2179b23d5e54d29b733c5c1c64c52d0dcb6b167 -->
 # Privilèges
 
 Un privilège est un nom que l'échelle associe au plus bas niveau qui l'ouvre ; chaque niveau au-dessus l'ouvre aussi.
@@ -41,25 +41,7 @@ $trust->require($member, Privilege::CREATE_GROUP);
 ## Masquer un contenu jusqu'à ce que la modération l'examine
 
 La file de modération de `phil/moderation-bundle` laisse les membres de confiance masquer un contenu sur-le-champ, par
-son port `TrustedHiders`. L'application l'implémente sur cette bibliothèque :
-
-```php
-use Phil\ModerationBundle\Application\Contract\TrustedHiders;
-use Phil\ModerationBundle\Domain\ValueObject\MemberId;
-use Phil\TrustLevels\Privilege;
-use Phil\TrustLevels\TrustLevels;
-
-final readonly class TrustLevelHiders implements TrustedHiders
-{
-    public function __construct(private TrustLevels $trust)
-    {
-    }
-
-    public function canHide(MemberId $member): bool
-    {
-        return $this->trust->allows($member->value, Privilege::HIDE_CONTENT);
-    }
-}
-```
-
-et lui associe l'alias `TrustedHiders` dans ses services.
+son port `TrustedHiders`, qui ne fait confiance à personne par défaut. `phil/trust-levels-bundle` apporte
+l'adaptateur : avec les deux bundles installés, un membre peut masquer dès que son niveau ouvre `hide_content`, et
+l'application n'écrit aucun code. La documentation de `phil/trust-levels-bundle` dit comment choisir un autre
+privilège ou laisser le port tel quel.

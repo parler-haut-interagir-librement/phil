@@ -25,8 +25,8 @@ a reason, each time dispatched for the audit journal.
 
 It is a plain PHP library on `psr/clock` and `psr/event-dispatcher`. The levels and the pseudonyms live in stores
 behind two interfaces, in memory for tests and scripts. It reads acts only, never what a member reads, holds no state
-between calls and runs in a worker. The pages, the database tables and the scheduled evaluations belong to the
-application or to a bundle.
+between calls and runs in a worker. The pages belong to the application; in Symfony, `phil/trust-levels-bundle` brings
+the ladder from configuration, the database tables, the scheduled evaluations and the trusted hiders of the moderation.
 
 ## Status
 
@@ -39,7 +39,7 @@ application or to a bundle.
 | Changes with the privileges opened and closed, dispatched as events; newcomers | Implemented and tested |
 | Pseudonyms per context for trusted members, recorded, unmasked with a reason and journaled | Implemented and tested |
 | In-memory stores | Implemented and tested |
-| A Symfony bundle: services from configuration, Doctrine stores, scheduled evaluations, the moderation adapter | Not written |
+| A Symfony bundle: services from configuration, Doctrine stores, scheduled evaluations, the moderation adapter | In `phil/trust-levels-bundle` |
 
 ## Documentation
 

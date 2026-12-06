@@ -39,25 +39,6 @@ $trust->require($member, Privilege::CREATE_GROUP);
 ## Hiding a content until the moderation reviews it
 
 The moderation queue of `phil/moderation-bundle` lets trusted members hide a content at once, through its port
-`TrustedHiders`. The application implements it on this library:
-
-```php
-use Phil\ModerationBundle\Application\Contract\TrustedHiders;
-use Phil\ModerationBundle\Domain\ValueObject\MemberId;
-use Phil\TrustLevels\Privilege;
-use Phil\TrustLevels\TrustLevels;
-
-final readonly class TrustLevelHiders implements TrustedHiders
-{
-    public function __construct(private TrustLevels $trust)
-    {
-    }
-
-    public function canHide(MemberId $member): bool
-    {
-        return $this->trust->allows($member->value, Privilege::HIDE_CONTENT);
-    }
-}
-```
-
-and aliases `TrustedHiders` to it in its services.
+`TrustedHiders`, which trusts nobody by default. `phil/trust-levels-bundle` brings the adapter: with both bundles
+installed, a member may hide once their level opens `hide_content`, and the application writes no code. The
+documentation of `phil/trust-levels-bundle` says how to choose another privilege or leave the port alone.

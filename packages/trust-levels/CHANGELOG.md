@@ -6,6 +6,16 @@ All notable changes to `phil/trust-levels` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Fixed
+
+- The documentation sends to `phil/trust-levels-bundle` for the adapter of `TrustedHiders` and for the Symfony bundle,
+  instead of showing how to write the adapter and announcing the bundle as not written: the README,
+  [Privileges](doc/privileges.md) and [Extension points](doc/extension-points.md).
+
 ## 0.1.0-alpha - 2026-12-02
 
 ### Added
