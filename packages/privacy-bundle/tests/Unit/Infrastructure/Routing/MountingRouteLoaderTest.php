@@ -78,12 +78,12 @@ final class MountingRouteLoaderTest extends TestCase
         self::assertSame([GuestRequestController::class, 'request'], $routes->get(PrivacyRoutes::GUEST_REQUEST)->getDefault('_controller'));
         self::assertSame(['GET', 'POST'], $routes->get(PrivacyRoutes::GUEST_CONFIRM)?->getMethods());
         self::assertSame('/request/{id}', $routes->get(PrivacyRoutes::GUEST_CONFIRM)->getPath());
-        self::assertSame('[0-9a-f]{32}', $routes->get(PrivacyRoutes::GUEST_CONFIRM)->getRequirement('id'));
+        self::assertSame(PrivacyRoutes::ID, $routes->get(PrivacyRoutes::GUEST_CONFIRM)->getRequirement('id'));
         self::assertSame([GuestRequestController::class, 'confirm'], $routes->get(PrivacyRoutes::GUEST_CONFIRM)->getDefault('_controller'));
         $progress = $routes->get(PrivacyRoutes::ERASURE_PROGRESS);
         self::assertSame(['GET'], $progress?->getMethods());
         self::assertSame('/erasure/requests/{id}.{_format}', $progress->getPath());
-        self::assertSame('[0-9a-f]{32}', $progress->getRequirement('id'));
+        self::assertSame(PrivacyRoutes::ID, $progress->getRequirement('id'));
         self::assertSame('html|json', $progress->getRequirement('_format'));
         self::assertSame('html', $progress->getDefault('_format'));
         self::assertSame([ErasureProgressController::class, 'progress'], $progress->getDefault('_controller'));

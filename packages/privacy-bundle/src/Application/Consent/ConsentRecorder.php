@@ -7,6 +7,7 @@ namespace Phil\PrivacyBundle\Application\Consent;
 use Phil\PrivacyBundle\Application\Contract\ConsentProofs;
 use Phil\PrivacyBundle\Domain\Consent\ConsentChoice;
 use Phil\PrivacyBundle\Domain\Consent\ConsentPolicy;
+use Phil\PrivacyBundle\Domain\Identifier;
 use Psr\Clock\ClockInterface;
 
 /**
@@ -30,7 +31,7 @@ final readonly class ConsentRecorder
     public function decide(array $categories, bool $globalPrivacyControl): ConsentChoice
     {
         $choice = new ConsentChoice(
-            sodium_bin2hex(random_bytes(16)),
+            Identifier::generate(),
             $this->policy->version,
             $globalPrivacyControl ? [] : $this->policy->retain($categories),
             $this->clock->now(),

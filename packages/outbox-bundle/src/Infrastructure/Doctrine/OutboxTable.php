@@ -65,7 +65,7 @@ final readonly class OutboxTable
             ->setUnquotedName($this->name)
             ->setColumns(
                 Column::editor()->setUnquotedName('position')->setTypeName(Types::BIGINT)->setAutoincrement(true)->create(),
-                $this->bytes($platform, 'id', 32, false),
+                $this->bytes($platform, 'id', 36, false),
                 $this->bytes($platform, 'type', 120, false),
                 Column::editor()->setUnquotedName('payload')->setTypeName(Types::TEXT)->create(),
                 $this->bytes($platform, 'ordering_key', 190, true),

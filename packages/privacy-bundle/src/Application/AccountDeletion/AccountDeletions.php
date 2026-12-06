@@ -19,6 +19,7 @@ use Phil\PrivacyBundle\Application\SubjectExport;
 use Phil\PrivacyBundle\Domain\AccountDeletion\AccountDeletion;
 use Phil\PrivacyBundle\Domain\AccountDeletion\DeletionPlace;
 use Phil\PrivacyBundle\Domain\Erasure\RequestState;
+use Phil\PrivacyBundle\Domain\Identifier;
 use Phil\PrivacyBundle\Domain\Subject\DataSubject;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
@@ -99,7 +100,7 @@ final readonly class AccountDeletions
             }
 
             $now = $this->clock->now();
-            $deletion = new AccountDeletion(sodium_bin2hex(random_bytes(16)), $subject, DeletionPlace::Requested, $now, $now->add($this->delay));
+            $deletion = new AccountDeletion(Identifier::generate(), $subject, DeletionPlace::Requested, $now, $now->add($this->delay));
             $this->store->save($deletion);
             $this->logger->info('Account deletion {id} requested.', ['id' => $deletion->id]);
 

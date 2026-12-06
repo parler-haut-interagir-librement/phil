@@ -130,12 +130,12 @@ final class ErasureDomainTest extends TestCase
     {
         $subject = DataSubject::fromString('member-7');
 
-        yield 'an identifier of another shape' => ['ABC', $subject, null, self::VERSION, null, 'An erasure request identifier is 32 lowercase hexadecimal characters.'];
-        yield 'an identifier with a new line' => [str_repeat('a', 32)."\n", $subject, null, self::VERSION, null, 'An erasure request identifier is 32 lowercase hexadecimal characters.'];
+        yield 'an identifier of another shape' => ['ABC', $subject, null, self::VERSION, null, 'An erasure request identifier is a lowercase UUID, or 32 lowercase hexadecimal characters.'];
+        yield 'an identifier with a new line' => [str_repeat('a', 32)."\n", $subject, null, self::VERSION, null, 'An erasure request identifier is a lowercase UUID, or 32 lowercase hexadecimal characters.'];
         yield 'nobody' => [str_repeat('a', 32), null, null, self::VERSION, null, 'An erasure request names either a person or the request made without an account it came from.'];
         yield 'both' => [str_repeat('a', 32), $subject, str_repeat('b', 32), self::VERSION, null, 'An erasure request names either a person or the request made without an account it came from.'];
-        yield 'a guest request of another shape' => [str_repeat('a', 32), null, 'ada@example.org', self::VERSION, null, 'A request made without an account is named by 32 lowercase hexadecimal characters.'];
-        yield 'a guest request with a new line' => [str_repeat('a', 32), null, str_repeat('b', 32)."\n", self::VERSION, null, 'A request made without an account is named by 32 lowercase hexadecimal characters.'];
+        yield 'a guest request of another shape' => [str_repeat('a', 32), null, 'ada@example.org', self::VERSION, null, 'A request made without an account is named by a lowercase UUID, or 32 lowercase hexadecimal characters.'];
+        yield 'a guest request with a new line' => [str_repeat('a', 32), null, str_repeat('b', 32)."\n", self::VERSION, null, 'A request made without an account is named by a lowercase UUID, or 32 lowercase hexadecimal characters.'];
         yield 'a version of another shape' => [str_repeat('a', 32), $subject, null, 'v1', null, 'The version of an erasure inventory is 16 lowercase hexadecimal characters.'];
         yield 'an access hash of another shape' => [str_repeat('a', 32), null, str_repeat('b', 32), self::VERSION, 'secret', 'An erasure request keeps the SHA-256 of the secret of its progress link, in hexadecimal.'];
         yield 'an access hash with a prefix' => [str_repeat('a', 32), null, str_repeat('b', 32), self::VERSION, 'z'.str_repeat('c', 64), 'An erasure request keeps the SHA-256 of the secret of its progress link, in hexadecimal.'];

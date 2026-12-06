@@ -38,7 +38,7 @@ final readonly class JournalEntry
         public DateTimeImmutable $recordedAt,
     ) {
         if (1 !== preg_match(Incident::ID_PATTERN, $incidentId)) {
-            throw InvalidPrivacyValue::because('An incident identifier is 32 lowercase hexadecimal characters.');
+            throw InvalidPrivacyValue::because('An incident identifier is a lowercase UUID, or 32 lowercase hexadecimal characters.');
         }
 
         if ($sequence < 0) {

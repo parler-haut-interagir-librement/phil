@@ -6,7 +6,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.4.4-alpha.
+The next version is 0.5.0-alpha.
 
 ### Added
 
@@ -19,6 +19,13 @@ The next version is 0.4.4-alpha.
 
 ### Changed
 
+- Account deletions, consent proofs, requests made without an account, erasure requests and incidents are identified
+  by a UUID v7 from `symfony/uid`, now required, in lowercase RFC 9562 form (36 characters, ordered by creation time)
+  instead of 32 random hexadecimal characters: `Domain\Identifier` draws it and gives the pattern, which the
+  `ID_PATTERN` constants of the five records now point to. The identifier columns of the tables hold 36 characters;
+  a record written before keeps its 32 characters, still read, and so do the links already sent and the consent
+  cookies already set. The two pages of a request take `Requirement::UUID` of the Routing component, or 32
+  hexadecimal characters (`PrivacyRoutes::ID`).
 - The JSON answer to a decision adds `forget`, the names the refused categories keep in local and session storage.
 - `ConsentController` takes `WithdrawnCookies` after the cookie inventory.
 - Requires `phil/url` 0.1.6-alpha, released beside this version; earlier versions are no longer accepted.

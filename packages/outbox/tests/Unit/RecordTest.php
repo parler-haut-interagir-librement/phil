@@ -24,11 +24,12 @@ use RuntimeException;
 #[CoversClass(InvalidRecord::class)]
 final class RecordTest extends TestCase
 {
-    public function testAnIdentifierIs32HexadecimalDigits(): void
+    public function testAnIdentifierIsAUuidVersion7(): void
     {
         $id = RecordId::generate();
 
-        self::assertMatchesRegularExpression('/^[0-9a-f]{32}$/D', $id->value);
+        self::assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/D', $id->value);
+        self::assertSame(RecordId::MAX_LENGTH, \strlen($id->value));
         self::assertSame($id->value, (string) $id);
         self::assertNotSame($id->value, RecordId::generate()->value);
         self::assertTrue($id->equals(RecordId::fromString($id->value)));
@@ -44,13 +45,22 @@ final class RecordTest extends TestCase
         yield 'too long' => [str_repeat('a', 33)];
         yield 'uppercase' => [str_repeat('A', 32)];
         yield 'a newline' => [str_repeat('a', 32)."\n"];
+        yield 'an uppercase UUID' => ['01890A5D-AC96-774B-BCCE-B302099A8057'];
+        yield 'a UUID and a newline' => ["01890a5d-ac96-774b-bcce-b302099a8057\n"];
+        yield 'a space and a UUID' => [' 01890a5d-ac96-774b-bcce-b302099a8057'];
+    }
+
+    public function testAnIdentifierOfBefore040IsStillRead(): void
+    {
+        self::assertSame('0123456789abcdef0123456789abcdef', RecordId::fromString('0123456789abcdef0123456789abcdef')->value);
+        self::assertSame('01890a5d-ac96-774b-bcce-b302099a8057', RecordId::fromString('01890a5d-ac96-774b-bcce-b302099a8057')->value);
     }
 
     #[DataProvider('refusedIdentifiers')]
     public function testAnIdentifierOfAnotherShapeIsRefused(string $value): void
     {
         $this->expectException(InvalidRecord::class);
-        $this->expectExceptionMessageIsOrContains(\sprintf('"%s" is not a record identifier: 32 lowercase hexadecimal digits.', $value));
+        $this->expectExceptionMessageIsOrContains(\sprintf('"%s" is not a record identifier: a lowercase UUID, or 32 lowercase hexadecimal digits.', $value));
 
         RecordId::fromString($value);
     }

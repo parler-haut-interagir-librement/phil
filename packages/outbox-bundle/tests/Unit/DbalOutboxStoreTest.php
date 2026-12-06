@@ -96,7 +96,7 @@ final class DbalOutboxStoreTest extends OutboxStoreTestCase
     {
         yield 'an unknown state' => [['state' => 'lost'], 'A record of the outbox table has no known state.'];
         yield 'a moment that is not one' => [['occurred_at' => 'yesterday'], 'A column of the outbox table holds no integer.'];
-        yield 'an identifier that is not one' => [['id' => 'x'], '"x" is not a record identifier: 32 lowercase hexadecimal digits.'];
+        yield 'an identifier that is not one' => [['id' => 'x'], '"x" is not a record identifier: a lowercase UUID, or 32 lowercase hexadecimal digits.'];
     }
 
     /**

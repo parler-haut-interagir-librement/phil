@@ -6,6 +6,7 @@ namespace Phil\PrivacyBundle\Domain\AccountDeletion;
 
 use DateTimeImmutable;
 use Phil\PrivacyBundle\Domain\Exception\InvalidPrivacyValue;
+use Phil\PrivacyBundle\Domain\Identifier;
 use Phil\PrivacyBundle\Domain\Subject\DataSubject;
 
 /**
@@ -13,13 +14,13 @@ use Phil\PrivacyBundle\Domain\Subject\DataSubject;
  *
  * **The person is an opaque, stable identifier, never an e-mail address**: this record outlives the account, so that
  * an erasure can be replayed after a backup restore, and an address kept here would be the very data it erased. The
- * identifier of the request is drawn at random, and it is what messages and log lines carry.
+ * identifier of the request is a UUID v7, and it is what messages and log lines carry.
  *
  * The place is changed by the workflow, through `getPlace()` and `setPlace()`, and only under the lock of the person.
  */
 final class AccountDeletion
 {
-    public const string ID_PATTERN = '/^[0-9a-f]{32}$/D';
+    public const string ID_PATTERN = Identifier::PATTERN;
 
     public function __construct(
         public readonly string $id,
@@ -31,7 +32,7 @@ final class AccountDeletion
         private ?string $exportReference = null,
     ) {
         if (1 !== preg_match(self::ID_PATTERN, $id)) {
-            throw InvalidPrivacyValue::because('An account deletion identifier is 32 lowercase hexadecimal characters.');
+            throw InvalidPrivacyValue::because('An account deletion identifier is a lowercase UUID, or 32 lowercase hexadecimal characters.');
         }
     }
 

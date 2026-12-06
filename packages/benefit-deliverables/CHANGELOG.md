@@ -4,6 +4,17 @@ All notable changes to `phil/benefit-deliverables` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Changed
+
+- `Export\ShippingExports::export()` identifies an export by a UUID v7 from `symfony/uid`, now required, in lower-case
+  RFC 9562 form (36 characters, ordered by creation time) instead of 32 random hexadecimal digits; an `ExportJournal`
+  and an `ExportFileStore` keep 36 characters. `ExportRecord::isId()` and the download links still accept the 32
+  digits of an export made before, `ExportRecord::ID` giving the pattern of both.
+
 ## 0.1.0-alpha - 2026-11-27
 
 ### Added

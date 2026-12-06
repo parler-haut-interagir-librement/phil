@@ -25,7 +25,8 @@
         "ext-mbstring": "*",
         "ext-sodium": "*",
         "phil/address": "^0.1@dev",
-        "phil/spreadsheet": "^0.1@dev"
+        "phil/spreadsheet": "^0.1@dev",
+        "symfony/uid": "^8.2"
     },
     "require-dev": {
         "phpunit/phpunit": "^13.4"

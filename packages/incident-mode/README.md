@@ -78,7 +78,7 @@ if ($incidents->isSuspended('signups')) {
 
 ## Requirements
 
-PHP 8.5 or later with `ext-sodium`; `psr/clock` and `psr/event-dispatcher`. `doctrine/dbal` for the database store,
+PHP 8.5 or later; `psr/clock`, `psr/event-dispatcher` and `symfony/uid`. `doctrine/dbal` for the database store,
 `doctrine/orm` for the schema listener and `symfony/messenger` for the delayed lifting, when they are used.
 
 ## Contributing

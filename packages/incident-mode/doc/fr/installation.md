@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=33a0d06a1c9572589abd9cacb07801f856dfa18e02ed6df80895fd7048b674c2 -->
+<!-- phil-dev source-sha256=c092507f58c2622eaf0a484987b5369be21914a081a2cb86dd75d437a343022b -->
 # Installation
 
 ```sh
 composer require phil/incident-mode
 ```
 
-La bibliothèque exige PHP 8.5 ou une version plus récente avec `ext-sodium`, `psr/clock` et `psr/event-dispatcher`. Les
+La bibliothèque exige PHP 8.5 ou une version plus récente, `psr/clock`, `psr/event-dispatcher` et `symfony/uid`. Les
 adaptateurs ont besoin de leur propre paquet, installé par l'application qui les utilise :
 
 | Adaptateur | Paquet |

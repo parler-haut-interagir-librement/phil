@@ -91,7 +91,7 @@ final readonly class LocalExportFileStore implements ExportFileStore
     private function path(string $id): string
     {
         if (!ExportRecord::isId($id)) {
-            throw InvalidDeliverable::because('An export is identified by 32 lower-case hexadecimal digits.');
+            throw InvalidDeliverable::because('An export is identified by a lower-case UUID, or 32 lower-case hexadecimal digits.');
         }
 
         return rtrim($this->directory, '/').'/'.$id.'.csv';

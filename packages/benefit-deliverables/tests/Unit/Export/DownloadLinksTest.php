@@ -40,6 +40,16 @@ final class DownloadLinksTest extends TestCase
         self::assertSame(self::ID.'.1800000000.'.$expected, $this->links->sign(self::ID, new DateTimeImmutable('@1800000000')));
     }
 
+    public function testATokenNamesAnExportByItsUuid(): void
+    {
+        $uuid = '01890a5d-ac96-774b-bcce-b302099a8057';
+        $token = $this->links->sign($uuid, new DateTimeImmutable('@1800000000'));
+
+        self::assertSame($uuid, $this->links->verify($token, new DateTimeImmutable('@1799999999')));
+        self::assertNull($this->links->verify(strtoupper($uuid).substr($token, 36), new DateTimeImmutable('@1799999999')));
+        self::assertNull($this->links->verify(' '.$token, new DateTimeImmutable('@1799999999')));
+    }
+
     public function testAnotherSecretRefusesTheToken(): void
     {
         $token = new DownloadLinks(str_repeat('o', 32))->sign(self::ID, new DateTimeImmutable('@1800000000'));

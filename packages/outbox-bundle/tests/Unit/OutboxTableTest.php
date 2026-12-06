@@ -32,7 +32,7 @@ final class OutboxTableTest extends TestCase
         );
         self::assertTrue($table->getColumn('position')->getAutoincrement());
         self::assertSame(['position'], array_map(static fn (UnqualifiedName $name): string => $name->toString(), $table->getPrimaryKeyConstraint()?->getColumnNames() ?? []));
-        self::assertSame(32, $table->getColumn('id')->getLength());
+        self::assertSame(36, $table->getColumn('id')->getLength());
         self::assertSame(120, $table->getColumn('type')->getLength());
         self::assertSame(190, $table->getColumn('ordering_key')->getLength());
         self::assertSame(190, $table->getColumn('idempotency_key')->getLength());

@@ -6,6 +6,7 @@ namespace Phil\PrivacyBundle\Domain\Erasure;
 
 use DateTimeImmutable;
 use Phil\PrivacyBundle\Domain\Exception\InvalidPrivacyValue;
+use Phil\PrivacyBundle\Domain\Identifier;
 use Phil\PrivacyBundle\Domain\Subject\DataSubject;
 
 /**
@@ -22,7 +23,7 @@ use Phil\PrivacyBundle\Domain\Subject\DataSubject;
  */
 final readonly class ErasureRequest
 {
-    public const string ID_PATTERN = '/^[0-9a-f]{32}$/D';
+    public const string ID_PATTERN = Identifier::PATTERN;
 
     public const string TOKEN_PATTERN = '/^[A-Za-z0-9_-]{43}$/D';
 
@@ -37,7 +38,7 @@ final readonly class ErasureRequest
         public ?string $accessHash = null,
     ) {
         if (1 !== preg_match(self::ID_PATTERN, $id)) {
-            throw InvalidPrivacyValue::because('An erasure request identifier is 32 lowercase hexadecimal characters.');
+            throw InvalidPrivacyValue::because('An erasure request identifier is a lowercase UUID, or 32 lowercase hexadecimal characters.');
         }
 
         if ($subject instanceof DataSubject === (null !== $guestRequestId)) {
@@ -45,7 +46,7 @@ final readonly class ErasureRequest
         }
 
         if (null !== $guestRequestId && 1 !== preg_match(self::ID_PATTERN, $guestRequestId)) {
-            throw InvalidPrivacyValue::because('A request made without an account is named by 32 lowercase hexadecimal characters.');
+            throw InvalidPrivacyValue::because('A request made without an account is named by a lowercase UUID, or 32 lowercase hexadecimal characters.');
         }
 
         if (1 !== preg_match(ErasureInventory::VERSION_PATTERN, $inventoryVersion)) {
@@ -60,7 +61,7 @@ final readonly class ErasureRequest
     /**
      * A new member's request, running.
      *
-     * @param string|null $id the identifier, such as the one of the account deletion it belongs to; drawn at random when null
+     * @param string|null $id the identifier, such as the one of the account deletion it belongs to; a new UUID v7 when null
      */
     public static function forSubject(DataSubject $subject, string $inventoryVersion, DateTimeImmutable $now, ?string $id = null): self
     {
@@ -97,6 +98,6 @@ final readonly class ErasureRequest
 
     private static function newId(): string
     {
-        return sodium_bin2hex(random_bytes(16));
+        return Identifier::generate();
     }
 }

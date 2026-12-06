@@ -16,6 +16,7 @@ use Doctrine\DBAL\Schema\SchemaEditor;
 use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Schema\TableEditor;
 use Doctrine\DBAL\Types\Types;
+use Phil\PrivacyBundle\Domain\Identifier;
 use Phil\PrivacyBundle\Domain\Subject\DataSubject;
 
 /**
@@ -100,7 +101,7 @@ final class PrivacyTables
         if (\in_array(self::DELETIONS, $tables, true) && !$schema->hasTable(self::DELETIONS)) {
             $editor->addTable(Table::editor()
                 ->setUnquotedName(self::DELETIONS)
-                ->addColumn(self::string('id', 32, $binary))
+                ->addColumn(self::string('id', Identifier::MAX_LENGTH, $binary))
                 ->addColumn(self::string('subject', DataSubject::MAX_LENGTH, $binary))
                 ->addColumn(self::string('place', 16))
                 ->addColumn(self::moment('requested_at'))
@@ -116,7 +117,7 @@ final class PrivacyTables
         if (\in_array(self::PROOFS, $tables, true) && !$schema->hasTable(self::PROOFS)) {
             $editor->addTable(Table::editor()
                 ->setUnquotedName(self::PROOFS)
-                ->addColumn(self::string('id', 32, $binary))
+                ->addColumn(self::string('id', Identifier::MAX_LENGTH, $binary))
                 ->addColumn(self::string('version', 32))
                 ->addColumn(Column::editor()->setUnquotedName('granted')->setTypeName(Types::TEXT)->setNotNull(true)->create())
                 ->addColumn(Column::editor()->setUnquotedName('global_privacy_control')->setTypeName(Types::BOOLEAN)->setNotNull(true)->create())
@@ -129,7 +130,7 @@ final class PrivacyTables
         if (\in_array(self::GUEST_REQUESTS, $tables, true) && !$schema->hasTable(self::GUEST_REQUESTS)) {
             $editor->addTable(Table::editor()
                 ->setUnquotedName(self::GUEST_REQUESTS)
-                ->addColumn(self::string('id', 32, $binary))
+                ->addColumn(self::string('id', Identifier::MAX_LENGTH, $binary))
                 ->addColumn(self::string('kind', 16))
                 ->addColumn(self::text('email'))
                 ->addColumn(self::string('token_hash', 64, $binary))
@@ -147,7 +148,7 @@ final class PrivacyTables
         if (\in_array(self::INCIDENT_REVISIONS, $tables, true) && !$schema->hasTable(self::INCIDENT_REVISIONS)) {
             $editor->addTable(Table::editor()
                 ->setUnquotedName(self::INCIDENT_REVISIONS)
-                ->addColumn(self::string('incident_id', 32, $binary))
+                ->addColumn(self::string('incident_id', Identifier::MAX_LENGTH, $binary))
                 ->addColumn(Column::editor()->setUnquotedName('sequence')->setTypeName(Types::INTEGER)->setNotNull(true)->create())
                 ->addColumn(self::string('field', 32, $binary))
                 ->addColumn(self::maybeText('previous'))
@@ -159,7 +160,7 @@ final class PrivacyTables
         if (\in_array(self::INCIDENT_JOURNAL, $tables, true) && !$schema->hasTable(self::INCIDENT_JOURNAL)) {
             $editor->addTable(Table::editor()
                 ->setUnquotedName(self::INCIDENT_JOURNAL)
-                ->addColumn(self::string('incident_id', 32, $binary))
+                ->addColumn(self::string('incident_id', Identifier::MAX_LENGTH, $binary))
                 ->addColumn(Column::editor()->setUnquotedName('sequence')->setTypeName(Types::INTEGER)->setNotNull(true)->create())
                 ->addColumn(self::string('kind', 32))
                 ->addColumn(self::moment('done_at'))
@@ -186,9 +187,9 @@ final class PrivacyTables
         if (\in_array(self::ERASURE_REQUESTS, $tables, true) && !$schema->hasTable(self::ERASURE_REQUESTS)) {
             $editor->addTable(Table::editor()
                 ->setUnquotedName(self::ERASURE_REQUESTS)
-                ->addColumn(self::string('id', 32, $binary))
+                ->addColumn(self::string('id', Identifier::MAX_LENGTH, $binary))
                 ->addColumn(self::nullableString('subject', DataSubject::MAX_LENGTH, $binary))
-                ->addColumn(self::nullableString('guest_request', 32, $binary))
+                ->addColumn(self::nullableString('guest_request', Identifier::MAX_LENGTH, $binary))
                 ->addColumn(self::string('inventory_version', 16, $binary))
                 ->addColumn(self::string('state', 16))
                 ->addColumn(self::moment('requested_at'))
@@ -203,7 +204,7 @@ final class PrivacyTables
         if (\in_array(self::ERASURE_STEPS, $tables, true) && !$schema->hasTable(self::ERASURE_STEPS)) {
             $editor->addTable(Table::editor()
                 ->setUnquotedName(self::ERASURE_STEPS)
-                ->addColumn(self::string('request_id', 32, $binary))
+                ->addColumn(self::string('request_id', Identifier::MAX_LENGTH, $binary))
                 ->addColumn(self::string('module', 64, $binary))
                 ->addColumn(self::string('state', 16))
                 ->addColumn(Column::editor()->setUnquotedName('attempts')->setTypeName(Types::INTEGER)->setNotNull(true)->setDefaultValue(0)->create())
@@ -232,7 +233,7 @@ final class PrivacyTables
         if (!$schema->hasTable(self::INCIDENTS)) {
             $incidents = Table::editor()
                 ->setUnquotedName(self::INCIDENTS)
-                ->addColumn(self::string('id', 32, $binary))
+                ->addColumn(self::string('id', Identifier::MAX_LENGTH, $binary))
                 ->addColumn(self::text('summary'))
                 ->addColumn(self::moment('discovered_at'))
                 ->addColumn(self::maybeMoment('occurred_at'))

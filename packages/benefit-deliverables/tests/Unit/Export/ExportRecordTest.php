@@ -16,6 +16,8 @@ final class ExportRecordTest extends TestCase
 {
     private const string ID = '0123456789abcdef0123456789abcdef';
 
+    private const string UUID = '01890a5d-ac96-774b-bcce-b302099a8057';
+
     public function testItIsAvailableUntilItExpiresOrItsFileIsErased(): void
     {
         $record = $this->record();
@@ -32,11 +34,12 @@ final class ExportRecordTest extends TestCase
         self::assertEquals($record->createdAt, $erased->createdAt);
     }
 
-    public function testItsIdentifierIsHexadecimal(): void
+    public function testItsIdentifierIsAUuidOrHexadecimal(): void
     {
         self::assertTrue(ExportRecord::isId(self::ID));
+        self::assertTrue(ExportRecord::isId(self::UUID));
 
-        foreach (['', strtoupper(self::ID), self::ID.'0', substr(self::ID, 1), self::ID."\n", '../'.substr(self::ID, 3)] as $id) {
+        foreach (['', strtoupper(self::ID), self::ID.'0', substr(self::ID, 1), self::ID."\n", '../'.substr(self::ID, 3), strtoupper(self::UUID), self::UUID.'0', 'x'.self::UUID, self::UUID."\n"] as $id) {
             self::assertFalse(ExportRecord::isId($id), $id);
         }
     }

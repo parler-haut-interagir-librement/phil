@@ -13,7 +13,6 @@ use Phil\BenefitDeliverables\Exception\ExportRefused;
 use Phil\BenefitDeliverables\Exception\InvalidDeliverable;
 use Phil\BenefitDeliverables\Export\DownloadLinks;
 use Phil\BenefitDeliverables\Export\ExportCounts;
-use Phil\BenefitDeliverables\Export\ExportRecord;
 use Phil\BenefitDeliverables\Export\ExportResult;
 use Phil\BenefitDeliverables\Export\ShippingExports;
 use Phil\BenefitDeliverables\Period;
@@ -90,7 +89,7 @@ final class ShippingExportsTest extends TestCase
         $record = $result->record;
 
         self::assertSame([$record->id => $record], $this->journal->records);
-        self::assertTrue(ExportRecord::isId($record->id));
+        self::assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/D', $record->id);
         self::assertSame(['2026-11', 'postcard', 'staff-1', 2, 1], [$record->period->name, $record->benefit, $record->requestedBy, $record->rows, $record->withoutAddress]);
         self::assertEquals($this->at, $record->createdAt);
         self::assertEquals(new DateTimeImmutable('2026-11-20T11:00:00+00:00'), $record->expiresAt);

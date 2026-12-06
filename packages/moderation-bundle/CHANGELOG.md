@@ -6,7 +6,17 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.3.3-alpha.
+The next version is 0.4.0-alpha.
+
+### Changed
+
+- Reports, decisions, statements of reasons and member notes are identified by a UUID v7 from `symfony/uid`, now
+  required, in lowercase RFC 9562 form (36 characters, ordered by creation time) instead of 32 random hexadecimal
+  characters. `Identifiers::LENGTH` becomes 36 and the identifier columns of the moderation tables `VARCHAR(36)`; the
+  32 characters of a row written before are still read, `Identifiers::PATTERN` accepting both.
+- `AdminController::HEX` is renamed `AdminController::ID`: `Requirement::UUID` of the Routing component, or 32
+  hexadecimal characters, for the pages of a statement of reasons and of a note to remove.
+- `ext-sodium` is no longer required.
 
 ### Fixed
 

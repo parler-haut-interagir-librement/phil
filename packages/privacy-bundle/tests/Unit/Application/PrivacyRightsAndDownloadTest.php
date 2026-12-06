@@ -121,7 +121,7 @@ final class PrivacyRightsAndDownloadTest extends TestCase
         self::assertSame('3', $choice->version);
         self::assertFalse($choice->globalPrivacyControl);
         self::assertEquals(new DateTimeImmutable('2026-01-01T00:00:00Z'), $choice->decidedAt);
-        self::assertMatchesRegularExpression('/^[0-9a-f]{32}$/D', $choice->id);
+        self::assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/D', $choice->id);
         self::assertSame([$choice], $proofs->recorded);
     }
 

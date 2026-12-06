@@ -4,7 +4,7 @@
 composer require phil/incident-mode
 ```
 
-The library needs PHP 8.5 or later with `ext-sodium`, `psr/clock` and `psr/event-dispatcher`. The adapters need their
+The library needs PHP 8.5 or later, `psr/clock`, `psr/event-dispatcher` and `symfony/uid`. The adapters need their
 own package, installed by the application that uses them:
 
 | Adapter | Package |

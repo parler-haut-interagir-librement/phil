@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=969bb845d84871cd47b6228d8b720133bfeaf6498cfc7b7272ac418b9b55eb9d -->
+<!-- phil-dev source-sha256=9fa56e7f3d127405c1386295931df614f243ec329455227ab7c78fd19f87ea18 -->
 # Référence
 
 ## Enregistrement
@@ -8,7 +8,7 @@
 | `Contract\Outbox` | Le port par lequel une bibliothèque enregistre : `record(string $type, array $payload = [], ?string $orderingKey = null, ?string $idempotencyKey = null): RecordId` |
 | `StoreOutbox` | L'outbox sur un entrepôt : vérifie la liste d'autorisation et les bornes, date l'enregistrement, l'ajoute |
 | `Payload` | Les identifiants d'un enregistrement par nom, bornés ; `of()`, qui refuse une chaîne contenant `@` ou une espace, `withText()`, `fromJson()`, `toJson()`, `get()`, `has()`, `string()`, `int()` ; `TEXT_PATTERN` |
-| `RecordId` | L'identifiant stable d'un enregistrement, 32 chiffres hexadécimaux minuscules ; `generate()`, `fromString()`, `equals()` |
+| `RecordId` | L'identifiant stable d'un enregistrement, un UUID v7 de 36 caractères (32 chiffres hexadécimaux minuscules avant la 0.4.0, toujours lus) ; `generate()`, `fromString()`, `equals()` |
 
 ## Enregistrements et entrepôts
 

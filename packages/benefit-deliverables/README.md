@@ -60,7 +60,7 @@ $checklist->markDone(Period::of('2026-11'), 'postcard', ['member-1', 'member-2']
 
 ## Requirements
 
-PHP 8.5 or later with `mbstring` and `sodium`; `phil/address` and `phil/spreadsheet` 0.1.
+PHP 8.5 or later with `mbstring` and `sodium`; `phil/address` and `phil/spreadsheet` 0.1; `symfony/uid` 8.2.
 
 ## Contributing
 

@@ -32,8 +32,8 @@ final class DbalActivationStoreTest extends ActivationStoreTestCase
         $table = IncidentTables::table();
 
         self::assertSame(IncidentTables::ACTIVATIONS, $table->getObjectName()->toString());
-        self::assertTrue($table->getColumn('id')->getFixed());
-        self::assertSame(32, $table->getColumn('id')->getLength());
+        self::assertFalse($table->getColumn('id')->getFixed());
+        self::assertSame(36, $table->getColumn('id')->getLength());
         self::assertSame(64, $table->getColumn('preset')->getLength());
         self::assertSame(190, $table->getColumn('started_by')->getLength());
         self::assertSame(190, $table->getColumn('lifted_by')->getLength());

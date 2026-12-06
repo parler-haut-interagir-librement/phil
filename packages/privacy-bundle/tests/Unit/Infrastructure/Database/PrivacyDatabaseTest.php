@@ -148,7 +148,7 @@ final class PrivacyDatabaseTest extends TestCase
         $schema = PrivacyTables::configure(Schema::editor()->create());
         $expected = [
             PrivacyTables::DELETIONS => [
-                'id' => [32, true],
+                'id' => [36, true],
                 'subject' => [DataSubject::MAX_LENGTH, true],
                 'place' => [16, true],
                 'requested_at' => [null, true],
@@ -157,14 +157,14 @@ final class PrivacyDatabaseTest extends TestCase
                 'export_reference' => [32, false],
             ],
             PrivacyTables::PROOFS => [
-                'id' => [32, true],
+                'id' => [36, true],
                 'version' => [32, true],
                 'granted' => [null, true],
                 'global_privacy_control' => [null, true],
                 'decided_at' => [null, true],
             ],
             PrivacyTables::GUEST_REQUESTS => [
-                'id' => [32, true],
+                'id' => [36, true],
                 'kind' => [16, true],
                 'email' => [null, true],
                 'token_hash' => [64, true],
@@ -172,7 +172,7 @@ final class PrivacyDatabaseTest extends TestCase
                 'expires_at' => [null, true],
             ],
             PrivacyTables::INCIDENTS => [
-                'id' => [32, true],
+                'id' => [36, true],
                 'summary' => [null, true],
                 'discovered_at' => [null, true],
                 'occurred_at' => [null, false],
@@ -194,14 +194,14 @@ final class PrivacyDatabaseTest extends TestCase
                 'public_notice_reason' => [32, false],
             ],
             PrivacyTables::INCIDENT_REVISIONS => [
-                'incident_id' => [32, true],
+                'incident_id' => [36, true],
                 'sequence' => [null, true],
                 'field' => [32, true],
                 'previous' => [null, false],
                 'revised_at' => [null, true],
             ],
             PrivacyTables::INCIDENT_JOURNAL => [
-                'incident_id' => [32, true],
+                'incident_id' => [36, true],
                 'sequence' => [null, true],
                 'kind' => [32, true],
                 'done_at' => [null, true],
@@ -211,9 +211,9 @@ final class PrivacyDatabaseTest extends TestCase
                 'recorded_at' => [null, true],
             ],
             PrivacyTables::ERASURE_REQUESTS => [
-                'id' => [32, true],
+                'id' => [36, true],
                 'subject' => [DataSubject::MAX_LENGTH, false],
-                'guest_request' => [32, false],
+                'guest_request' => [36, false],
                 'inventory_version' => [16, true],
                 'state' => [16, true],
                 'requested_at' => [null, true],
@@ -221,7 +221,7 @@ final class PrivacyDatabaseTest extends TestCase
                 'access_hash' => [64, false],
             ],
             PrivacyTables::ERASURE_STEPS => [
-                'request_id' => [32, true],
+                'request_id' => [36, true],
                 'module' => [64, true],
                 'state' => [16, true],
                 'attempts' => [null, true],

@@ -92,7 +92,7 @@ final class LocalExportFileStoreTest extends TestCase
                 $call();
                 self::fail('A name that is not an export was taken.');
             } catch (InvalidDeliverable $invalidDeliverable) {
-                self::assertSame('An export is identified by 32 lower-case hexadecimal digits.', $invalidDeliverable->getMessage());
+                self::assertSame('An export is identified by a lower-case UUID, or 32 lower-case hexadecimal digits.', $invalidDeliverable->getMessage());
             }
         }
     }

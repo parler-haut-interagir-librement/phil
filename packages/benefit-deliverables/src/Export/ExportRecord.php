@@ -14,8 +14,11 @@ use Phil\BenefitDeliverables\Period;
  */
 final readonly class ExportRecord
 {
+    /** An identifier: a lower-case UUID, or the 32 lower-case hexadecimal digits of an export made before 0.2.0. */
+    public const string ID = '(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{32})';
+
     /**
-     * @param string $id          32 lower-case hexadecimal digits
+     * @param string $id          a lower-case UUID, or 32 lower-case hexadecimal digits
      * @param string $requestedBy the identifier of the person on the team who asked for it
      */
     public function __construct(
@@ -30,7 +33,7 @@ final readonly class ExportRecord
         public ?DateTimeImmutable $fileErasedAt = null,
     ) {
         if (!self::isId($id)) {
-            throw InvalidDeliverable::because('An export is identified by 32 lower-case hexadecimal digits.');
+            throw InvalidDeliverable::because('An export is identified by a lower-case UUID, or 32 lower-case hexadecimal digits.');
         }
 
         if ('' === trim($requestedBy) || \strlen($requestedBy) > 255) {
@@ -48,7 +51,7 @@ final readonly class ExportRecord
 
     public static function isId(string $id): bool
     {
-        return 1 === preg_match('/^[0-9a-f]{32}$/D', $id);
+        return 1 === preg_match('/^'.self::ID.'$/D', $id);
     }
 
     public function isAvailable(DateTimeImmutable $at): bool
