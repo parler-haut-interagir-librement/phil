@@ -177,6 +177,9 @@ return [
             // default: the `?? false` that types it for PHPStan is never reached.
             'FalseValue' => [
                 'ignoreSourceCodeByRegex' => [
+                    // The lock of an account deletion released by its destructor as well: each stage releases it in its
+                    // `finally` before the lock object goes out of scope, so no test sees the difference.
+                    '.*createLock\\(\'phil_privacy\.account_deletion\.\'.*, self::LOCK_TTL, false\\);',
                     '\\$builder->setParameter\\(self::MAILED_LINKS, true === \\(\\$guest\\[\'enabled\'\\] \\?\\? false\\).*',
                 ],
             ],

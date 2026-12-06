@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7e7822ea81419e3447abc8c7006d912b066834a40c3341945578fa836e85ad93 -->
+<!-- phil-dev source-sha256=a42406cc33d2486e0b56134e84fc9e4ad33454b0d1718ca4f44eaa9caeee475b -->
 # phil/incident-mode
 
 **Un interrupteur pour les mauvais jours : suspendre les inscriptions, les invitations, les nouveaux messages ou tout
@@ -83,7 +83,7 @@ if ($incidents->isSuspended('signups')) {
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente avec `ext-sodium` ; `psr/clock` et `psr/event-dispatcher`. `doctrine/dbal` pour le
+PHP 8.5 ou une version plus récente ; `psr/clock`, `psr/event-dispatcher` et `symfony/uid`. `doctrine/dbal` pour le
 magasin en base de données, `doctrine/orm` pour l'écouteur de schéma et `symfony/messenger` pour la levée différée,
 quand ils sont utilisés.
 

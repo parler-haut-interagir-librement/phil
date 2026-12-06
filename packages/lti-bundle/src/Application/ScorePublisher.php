@@ -28,6 +28,7 @@ use Psr\Clock\ClockInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Messenger\Exception\TransportException;
 use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * Sends the scores of the tool to the platforms: a score is kept as pending, then sent by a message of the bus that
@@ -67,7 +68,7 @@ final readonly class ScorePublisher
         }
 
         $target = $lineItem ?? $endpoint->lineItem ?? throw InvalidRequest::because('The launch names no line item to score, and none is given.');
-        $pending = new PendingScore(sodium_bin2hex(random_bytes(16)), $launch->issuer, $launch->clientId, $target, $score, $this->clock->now());
+        $pending = new PendingScore(Uuid::v7()->toRfc4122(), $launch->issuer, $launch->clientId, $target, $score, $this->clock->now());
         $this->pending->save($pending);
 
         if ($this->bus instanceof MessageBusInterface) {

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0e623e870ae5532f40379702b47aa2fb2beb7e04d27be88fc6fbb594fbbca3cb -->
+<!-- phil-dev source-sha256=fbd149451b2df06dc74040d428412748f09966f66d4064a1479b5d275130029c -->
 # phil/benefit-deliverables
 
 **Les avantages dus aux membres à chaque période, en liste de contrôle, avec des exports de livraison minimaux qui
@@ -62,7 +62,8 @@ $checklist->markDone(Period::of('2026-11'), 'postcard', ['member-1', 'member-2']
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente avec `mbstring` et `sodium` ; `phil/address` et `phil/spreadsheet` 0.1.
+PHP 8.5 ou une version plus récente avec `mbstring` et `sodium` ; `phil/address` et `phil/spreadsheet` 0.1 ;
+`symfony/uid` 8.2.
 
 ## Contribuer
 

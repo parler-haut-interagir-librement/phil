@@ -73,11 +73,12 @@ final class IdentifiersTest extends TestCase
         self::assertFalse(ScanId::of('a')->equals(ScanId::of('b')));
     }
 
-    public function testAGeneratedScanIdentifierIs128RandomBits(): void
+    public function testAGeneratedScanIdentifierIsAUuidVersion7(): void
     {
         $id = ScanId::generate();
 
-        self::assertMatchesRegularExpression('/^[0-9a-f]{32}$/D', $id->value);
+        self::assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/D', $id->value);
+        self::assertSame($id->value, ScanId::of($id->value)->value);
         self::assertNotSame($id->value, ScanId::generate()->value);
     }
 }

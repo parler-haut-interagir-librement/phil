@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2a234d88471ed0213ad63b981bdd97f0d297fc44c3a03eb69ef8effbca2574a0 -->
+<!-- phil-dev source-sha256=71120840f978ba553502c8837485aa8eb16e4a7bb509637de37b8cc339178763 -->
 # Installation
 
 ```sh
@@ -6,7 +6,8 @@ composer require phil/benefit-deliverables
 ```
 
 Le paquet exige PHP 8.5 ou une version plus récente avec les extensions `mbstring` et `sodium`, `phil/address` 0.1 pour
-les adresses postales et `phil/spreadsheet` 0.1 pour le fichier CSV.
+les adresses postales, `phil/spreadsheet` 0.1 pour le fichier CSV et `symfony/uid` 8.2 pour les identifiants des
+exports.
 
 Il n'enregistre rien : une application construit `Checklist` et `ShippingExports` avec ses propres implémentations des
 ports, par exemple comme services de son conteneur. Voir [Points d'extension](extension-points.md).

@@ -24,12 +24,15 @@ final class ActivationTest extends TestCase
 
     private const string ID = '0123456789abcdef0123456789abcdef';
 
+    private const string UUID = '01890a5d-ac96-774b-bcce-b302099a8057';
+
     public function testAnActivationStartsFromAPreset(): void
     {
         $at = new DateTimeImmutable('2026-11-13 10:00:00 UTC');
         $activation = Activation::start(Presets::defaults()->get(Presets::SUSPEND_SIGNUPS), Duration::ofHours(2), $at, Actor::of('m-1'), '  Spam wave  ');
 
-        self::assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $activation->id);
+        self::assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/D', $activation->id);
+        self::assertSame(Activation::ID_LENGTH, \strlen($activation->id));
         self::assertSame('suspend-signups', $activation->preset);
         self::assertSame(['signups'], $activation->restrictionNames());
         self::assertSame($at, $activation->startedAt);
@@ -96,9 +99,12 @@ final class ActivationTest extends TestCase
      */
     public static function badActivations(): iterable
     {
-        yield 'a bad identifier' => [['id' => 'ABC'], '32 lowercase hexadecimal characters'];
-        yield 'an identifier with a newline' => [['id' => self::ID."\n"], '32 lowercase hexadecimal characters'];
-        yield 'an identifier with a prefix' => [['id' => 'g'.self::ID], '32 lowercase hexadecimal characters'];
+        yield 'a bad identifier' => [['id' => 'ABC'], 'a lowercase UUID, or 32 lowercase hexadecimal characters'];
+        yield 'an identifier with a newline' => [['id' => self::ID."\n"], 'a lowercase UUID, or 32 lowercase hexadecimal characters'];
+        yield 'an identifier with a prefix' => [['id' => 'g'.self::ID], 'a lowercase UUID, or 32 lowercase hexadecimal characters'];
+        yield 'a capital UUID' => [['id' => strtoupper(self::UUID)], 'a lowercase UUID, or 32 lowercase hexadecimal characters'];
+        yield 'a UUID with a newline' => [['id' => self::UUID."\n"], 'a lowercase UUID, or 32 lowercase hexadecimal characters'];
+        yield 'a UUID with a prefix' => [['id' => 'g'.self::UUID], 'a lowercase UUID, or 32 lowercase hexadecimal characters'];
         yield 'a bad preset' => [['preset' => 'Bad'], 'is not a preset name'];
         yield 'nothing suspended' => [['restrictions' => []], 'suspends at least one thing'];
         yield 'an end at the start' => [['endsAt' => new DateTimeImmutable('2026-11-13 10:00:00 UTC')], 'ends after it starts'];

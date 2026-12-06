@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=3103ae1a803cc1a7fcc0fd5a3adeefbd5e5684ab9285401a565391c6d25a309f -->
+<!-- phil-dev source-sha256=82cf65d5e32de41729ee18cb2d9ba1750d57332c904fce9b1037546318a0fc96 -->
 # Installation
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente avec `ext-sodium`, Symfony 8.2 ou une version plus récente, Doctrine DBAL 4.5, Twig
+PHP 8.5 ou une version plus récente, Symfony 8.2 ou une version plus récente, Doctrine DBAL 4.5, Twig
 3.21 et Symfony UX Twig Component 3.7. La protection CSRF de FrameworkBundle doit être activée. Les pages de la
 modération ont besoin de SecurityBundle ; sans lui, le formulaire de signalement et le journal répondent toujours, et
 personne n'est modérateur. Le mode d'incident vient avec

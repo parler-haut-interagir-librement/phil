@@ -8,9 +8,10 @@ composer require phil/outbox
 |---|---|
 | PHP | 8.5 or later |
 | `ext-mbstring` | to cut the errors kept on a character boundary |
-| `ext-sodium` | to write the random identifiers and claim tokens |
+| `ext-sodium` | to write the claim tokens |
 | `psr/clock` | 1.0, the clock the records are dated by |
 | `psr/event-dispatcher` | 1.0, the dispatcher the relay tells the listeners through |
+| `symfony/uid` | 8.2, to write the identifiers of the records |
 
 The library declares no service. A Symfony application installs
 [phil/outbox-bundle](https://github.com/parler-haut-interagir-librement/outbox-bundle), which keeps the records in a

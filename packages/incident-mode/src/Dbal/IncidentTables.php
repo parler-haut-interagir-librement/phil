@@ -44,7 +44,7 @@ final class IncidentTables
     {
         return Table::editor()
             ->setUnquotedName(self::ACTIVATIONS)
-            ->addColumn(self::column('id', Types::STRING, Activation::ID_LENGTH, true)->edit()->setFixed(true)->create())
+            ->addColumn(self::column('id', Types::STRING, Activation::ID_LENGTH, true))
             ->addColumn(self::column('preset', Types::STRING, 64, true))
             ->addColumn(self::column('restrictions', Types::TEXT, null, true))
             ->addColumn(self::column('started_at', Types::DATETIME_UTC_IMMUTABLE, null, true))

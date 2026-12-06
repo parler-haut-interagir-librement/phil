@@ -78,7 +78,7 @@ final class AccountDeletionsTest extends TestCase
         self::assertSame(DeletionPlace::Requested, $deletion->getPlace());
         self::assertSame('2026-01-01', $deletion->requestedAt->format('Y-m-d'));
         self::assertSame('2026-01-31', $deletion->effectiveAt->format('Y-m-d'));
-        self::assertMatchesRegularExpression('/^[0-9a-f]{32}$/D', $deletion->id);
+        self::assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/D', $deletion->id);
         self::assertTrue($this->store->rows[$deletion->id]->isOpen());
         self::assertSame(0, $this->eraser->calls);
         self::assertSame([], $this->archive->files);

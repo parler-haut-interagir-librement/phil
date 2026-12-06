@@ -13,7 +13,6 @@ use Phil\BenefitDeliverables\Exception\ExportRefused;
 use Phil\BenefitDeliverables\Exception\InvalidDeliverable;
 use Phil\BenefitDeliverables\Export\DownloadLinks;
 use Phil\BenefitDeliverables\Export\ExportCounts;
-use Phil\BenefitDeliverables\Export\ExportRecord;
 use Phil\BenefitDeliverables\Export\ExportResult;
 use Phil\BenefitDeliverables\Export\ShippingExports;
 use Phil\BenefitDeliverables\Period;
@@ -90,7 +89,7 @@ final class ShippingExportsTest extends TestCase
         $record = $result->record;
 
         self::assertSame([$record->id => $record], $this->journal->records);
-        self::assertTrue(ExportRecord::isId($record->id));
+        self::assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/D', $record->id);
         self::assertSame(['2026-11', 'postcard', 'staff-1', 2, 1], [$record->period->name, $record->benefit, $record->requestedBy, $record->rows, $record->withoutAddress]);
         self::assertEquals($this->at, $record->createdAt);
         self::assertEquals(new DateTimeImmutable('2026-11-20T11:00:00+00:00'), $record->expiresAt);
@@ -231,6 +230,17 @@ final class ShippingExportsTest extends TestCase
         self::assertSame(2, $this->journal->records[$old->record->id]->rows);
     }
 
+    public function testAMemberWithoutAddressDoesNotStopThePage(): void
+    {
+        $postcard = Benefit::of('postcard', 'Postcard', true);
+        $entitlements = new InMemoryEntitlements()->owe($this->period, new Entitlement('m-0', [$postcard]), new Entitlement('m-1', [$postcard]));
+        $exports = new ShippingExports(new Checklist($entitlements, $this->deliveries), $this->addresses, $this->journal, $this->files, $this->links);
+
+        $record = $exports->export($this->period, 'postcard', 'staff-1', $this->at)->record;
+
+        self::assertSame([1, 1], [$record->rows, $record->withoutAddress]);
+    }
+
     public function testThePurgeReadsItsLimit(): void
     {
         $exports = $this->exports();
@@ -239,6 +249,8 @@ final class ShippingExportsTest extends TestCase
 
         self::assertSame(1, $exports->purge($this->at->modify('+1 day'), 1));
         self::assertSame(1, $exports->purge($this->at->modify('+1 day'), 1));
+        self::assertSame(0, $exports->purge($this->at->modify('+1 day')));
+        self::assertSame([1, 1, 500], $this->journal->limits);
 
         $this->expectException(InvalidDeliverable::class);
         $this->expectExceptionMessageIsOrContains('A purge reads one export or more.');

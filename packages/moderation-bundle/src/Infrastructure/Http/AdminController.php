@@ -26,6 +26,7 @@ use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
@@ -62,7 +63,8 @@ final readonly class AdminController
 
     public const string CSRF_TOKEN_ID = 'phil_moderation_admin';
 
-    public const string HEX = '[0-9a-f]{32}';
+    /** An identifier in a path: a UUID, or the 32 hexadecimal characters of one made before 0.4.0. */
+    public const string ID = Requirement::UUID.'|[0-9a-f]{32}';
 
     /**
      * @param positive-int $pageSize
@@ -188,7 +190,7 @@ final readonly class AdminController
         return $this->redirect($request, 'member', ['member' => $member->value]);
     }
 
-    #[AdminRoute(path: '/member/notes/{id}/remove', name: 'note_remove', options: ['requirements' => ['id' => self::HEX], 'methods' => ['POST']])]
+    #[AdminRoute(path: '/member/notes/{id}/remove', name: 'note_remove', options: ['requirements' => ['id' => self::ID], 'methods' => ['POST']])]
     public function removeNote(Request $request, string $id): RedirectResponse
     {
         $this->moderator();

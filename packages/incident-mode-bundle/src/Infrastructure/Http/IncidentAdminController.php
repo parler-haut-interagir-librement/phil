@@ -19,6 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
@@ -43,7 +44,8 @@ final readonly class IncidentAdminController
 
     public const string LIFT_ROUTE = 'phil_incident_mode_admin_lift';
 
-    public const string ID = '[0-9a-f]{32}';
+    /** The identifier in a path: a UUID, or the 32 hexadecimal characters of an activation started before. */
+    public const string ID = Requirement::UUID.'|[0-9a-f]{32}';
 
     public const int DEFAULT_PAGE_SIZE = 20;
 

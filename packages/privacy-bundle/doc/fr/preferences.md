@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9087ddd441727a27f72abc3832d7742fedf700349ef6cad4db683d255bb1f67e -->
+<!-- phil-dev source-sha256=8344bfe8a816d948001ce5787aab2155a9805e3cc2c393a016226c409b75e87c -->
 # Export et effacement depuis les préférences
 
 Un membre exerce ses droits depuis la page `phil_privacy_preferences` : télécharger tout ce que le site détient à son
@@ -23,8 +23,8 @@ Le bundle monte lui-même ses pages, devant les routes de l'application, sous `p
 | `phil_privacy_guest_confirm` | `/request/{id}` | `GET`, `POST` |
 
 Pour les monter ailleurs, mettez `pages.auto_mount: false` et importez `@PhilPrivacyBundle/config/routes.php`. Aucune
-adresse ne porte quoi que ce soit sur une personne : le lien d'une demande faite sans compte porte un identifiant
-aléatoire et un secret à usage unique.
+adresse ne porte quoi que ce soit sur une personne : le lien d'une demande faite sans compte porte son identifiant
+(un UUID v7) et un secret à usage unique.
 
 Les préférences doivent être derrière un pare-feu, pour que le bundle sache qui demande. Le consentement, la politique
 des témoins et les demandes sans compte ([requests-without-an-account.md](requests-without-an-account.md)) sont ouverts

@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Phil\EmailAddress\EmailAddress;
 use Phil\InventoryAlerts\Exception\InvalidInput;
 use Phil\InventoryAlerts\Internal\Check;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * A customer's explicit request to be told once about a SKU. The address serves this alert only; the subscription
@@ -15,6 +16,12 @@ use Phil\InventoryAlerts\Internal\Check;
  */
 final readonly class Subscription
 {
+    /**
+     * An identifier: a lowercase UUID in RFC 9562 form, or the 32 lowercase hexadecimal characters of a subscription
+     * made before 0.2.0.
+     */
+    public const string ID = '(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{32})';
+
     public function __construct(
         public string $id,
         public SubscriptionKind $kind,
@@ -24,8 +31,8 @@ final readonly class Subscription
         public ?Price $threshold = null,
         public ?DateTimeImmutable $notifiedAt = null,
     ) {
-        if (1 !== preg_match('/^[0-9a-f]{32}$/D', $id)) {
-            throw InvalidInput::because('subscription identifier', 'must be 32 lowercase hexadecimal characters');
+        if (1 !== preg_match('/^'.self::ID.'$/D', $id)) {
+            throw InvalidInput::because('subscription identifier', 'must be a lowercase UUID, or 32 lowercase hexadecimal characters');
         }
 
         Check::code('SKU', $sku);
@@ -35,9 +42,12 @@ final readonly class Subscription
         }
     }
 
+    /**
+     * A new identifier: a UUID v7, 36 characters ordered by subscription time.
+     */
     public static function newId(): string
     {
-        return sodium_bin2hex(random_bytes(16));
+        return Uuid::v7()->toRfc4122();
     }
 
     public function isActive(): bool

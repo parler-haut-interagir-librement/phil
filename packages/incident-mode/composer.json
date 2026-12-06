@@ -21,9 +21,9 @@
     "require": {
         "php": ">=8.5",
         "ext-mbstring": "*",
-        "ext-sodium": "*",
         "psr/clock": "^1.0",
-        "psr/event-dispatcher": "^1.0"
+        "psr/event-dispatcher": "^1.0",
+        "symfony/uid": "^8.2"
     },
     "require-dev": {
         "doctrine/dbal": "^4.6",

@@ -6,6 +6,7 @@ namespace Phil\PrivacyBundle\Domain\GuestRequest;
 
 use DateTimeImmutable;
 use Phil\PrivacyBundle\Domain\Exception\InvalidPrivacyValue;
+use Phil\PrivacyBundle\Domain\Identifier;
 
 /**
  * A request made without an account, waiting for its link to be opened.
@@ -16,7 +17,7 @@ use Phil\PrivacyBundle\Domain\Exception\InvalidPrivacyValue;
  */
 final readonly class GuestRequest
 {
-    public const string ID_PATTERN = '/^[0-9a-f]{32}$/D';
+    public const string ID_PATTERN = Identifier::PATTERN;
 
     public const string TOKEN_PATTERN = '/^[A-Za-z0-9_-]{43}$/D';
 
@@ -29,7 +30,7 @@ final readonly class GuestRequest
         public DateTimeImmutable $expiresAt,
     ) {
         if (1 !== preg_match(self::ID_PATTERN, $id)) {
-            throw InvalidPrivacyValue::because('A request identifier is 32 lowercase hexadecimal characters.');
+            throw InvalidPrivacyValue::because('A request identifier is a lowercase UUID, or 32 lowercase hexadecimal characters.');
         }
 
         if (1 !== preg_match('/^[0-9a-f]{64}$/D', $tokenHash)) {
@@ -50,7 +51,7 @@ final readonly class GuestRequest
     {
         $token = sodium_bin2base64(random_bytes(32), \SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING);
 
-        return [new self(sodium_bin2hex(random_bytes(16)), $kind, $email, self::hash($token), $now, $expiresAt), $token];
+        return [new self(Identifier::generate(), $kind, $email, self::hash($token), $now, $expiresAt), $token];
     }
 
     public static function hash(string $token): string

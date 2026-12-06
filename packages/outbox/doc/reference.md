@@ -7,7 +7,7 @@
 | `Contract\Outbox` | The port a library records through: `record(string $type, array $payload = [], ?string $orderingKey = null, ?string $idempotencyKey = null): RecordId` |
 | `StoreOutbox` | The outbox on a store: checks the allowlist and the bounds, dates the record, adds it |
 | `Payload` | The identifiers of a record by name, bounded; `of()`, which refuses a string with `@` or whitespace, `withText()`, `fromJson()`, `toJson()`, `get()`, `has()`, `string()`, `int()`; `TEXT_PATTERN` |
-| `RecordId` | The stable identifier of a record, 32 lowercase hexadecimal digits; `generate()`, `fromString()`, `equals()` |
+| `RecordId` | The stable identifier of a record, a UUID v7 of 36 characters (32 lowercase hexadecimal digits before 0.4.0, still read); `generate()`, `fromString()`, `equals()` |
 
 ## Records and stores
 

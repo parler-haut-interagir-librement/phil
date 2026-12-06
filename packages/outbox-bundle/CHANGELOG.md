@@ -4,6 +4,16 @@ All notable changes to `phil/outbox-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Changed
+
+- The `id` column of the outbox table holds 36 bytes instead of 32: `phil/outbox` 0.4
+  identifies a record by a UUID v7. A migration widens the column of an existing table; the rows already there keep
+  their 32 hexadecimal digits, which `phil/outbox` still reads.
+
 ## 0.2.1-alpha - 2026-12-01
 
 ### Changed

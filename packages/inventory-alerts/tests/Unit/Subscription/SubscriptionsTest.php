@@ -123,10 +123,19 @@ final class SubscriptionsTest extends TestCase
         self::assertSame([$recent->id, $active->id], array_keys($this->store->rows));
     }
 
-    public function testATokenIsTheIdentifierAndItsSignature(): void
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function identifiers(): iterable
+    {
+        yield 'a UUID' => ['01890a5d-ac96-774b-bcce-b302099a8057'];
+        yield '32 hexadecimal characters of before 0.2.0' => [str_repeat('ab', 16)];
+    }
+
+    #[DataProvider('identifiers')]
+    public function testATokenIsTheIdentifierAndItsSignature(string $id): void
     {
         $tokens = new UnsubscribeTokens(self::SECRET);
-        $id = str_repeat('ab', 16);
         $token = $tokens->issue($id);
         $expected = sodium_bin2base64(hash_hmac('sha256', 'phil/inventory-alerts unsubscribe '.$id, self::SECRET, true), \SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING);
 
@@ -150,6 +159,13 @@ final class SubscriptionsTest extends TestCase
         yield 'a line feed after' => [$good."\n"];
         yield 'upper case identifier' => [strtoupper(substr($good, 0, 32)).substr($good, 32)];
         yield 'no dot' => [str_replace('.', '', $good)];
+
+        $uuid = '01890a5d-ac96-774b-bcce-b302099a8057';
+        $signed = new UnsubscribeTokens(self::SECRET)->issue($uuid);
+
+        yield 'upper case UUID' => [strtoupper($uuid).substr($signed, 36)];
+        yield 'a prefix to a UUID' => [' '.$signed];
+        yield 'a UUID without a hyphen' => [str_replace('-', '', $uuid).'0000'.substr($signed, 36)];
     }
 
     #[DataProvider('refusedTokens')]
@@ -166,9 +182,9 @@ final class SubscriptionsTest extends TestCase
         new UnsubscribeTokens(str_repeat('x', 31));
     }
 
-    public function testANewIdentifierIs32HexadecimalCharacters(): void
+    public function testANewIdentifierIsAUuidVersion7(): void
     {
-        self::assertMatchesRegularExpression('/^[0-9a-f]{32}$/D', Subscription::newId());
+        self::assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/D', Subscription::newId());
         self::assertNotSame(Subscription::newId(), Subscription::newId());
     }
 
@@ -191,9 +207,12 @@ final class SubscriptionsTest extends TestCase
         $email = EmailAddress::parse('ana@example.org');
         $at = new DateTimeImmutable();
 
-        yield 'a short identifier' => [static fn (): Subscription => new Subscription(str_repeat('a', 31), SubscriptionKind::BackInStock, 'MUG', $email, $at), 'The subscription identifier must be 32 lowercase hexadecimal characters.'];
-        yield 'an identifier with a prefix' => [static fn (): Subscription => new Subscription('x'.str_repeat('a', 32), SubscriptionKind::BackInStock, 'MUG', $email, $at), 'The subscription identifier must be 32 lowercase hexadecimal characters.'];
-        yield 'an identifier with a line feed' => [static fn (): Subscription => new Subscription(str_repeat('a', 32)."\n", SubscriptionKind::BackInStock, 'MUG', $email, $at), 'The subscription identifier must be 32 lowercase hexadecimal characters.'];
+        yield 'a short identifier' => [static fn (): Subscription => new Subscription(str_repeat('a', 31), SubscriptionKind::BackInStock, 'MUG', $email, $at), 'The subscription identifier must be a lowercase UUID, or 32 lowercase hexadecimal characters.'];
+        yield 'an identifier with a prefix' => [static fn (): Subscription => new Subscription('x'.str_repeat('a', 32), SubscriptionKind::BackInStock, 'MUG', $email, $at), 'The subscription identifier must be a lowercase UUID, or 32 lowercase hexadecimal characters.'];
+        yield 'an identifier with a line feed' => [static fn (): Subscription => new Subscription(str_repeat('a', 32)."\n", SubscriptionKind::BackInStock, 'MUG', $email, $at), 'The subscription identifier must be a lowercase UUID, or 32 lowercase hexadecimal characters.'];
+        yield 'an upper case UUID' => [static fn (): Subscription => new Subscription('01890A5D-AC96-774B-BCCE-B302099A8057', SubscriptionKind::BackInStock, 'MUG', $email, $at), 'The subscription identifier must be a lowercase UUID, or 32 lowercase hexadecimal characters.'];
+        yield 'a UUID with a line feed' => [static fn (): Subscription => new Subscription("01890a5d-ac96-774b-bcce-b302099a8057\n", SubscriptionKind::BackInStock, 'MUG', $email, $at), 'The subscription identifier must be a lowercase UUID, or 32 lowercase hexadecimal characters.'];
+        yield 'a UUID with a prefix' => [static fn (): Subscription => new Subscription('x01890a5d-ac96-774b-bcce-b302099a8057', SubscriptionKind::BackInStock, 'MUG', $email, $at), 'The subscription identifier must be a lowercase UUID, or 32 lowercase hexadecimal characters.'];
         yield 'an empty SKU' => [static fn (): Subscription => new Subscription(str_repeat('a', 32), SubscriptionKind::BackInStock, '', $email, $at), 'The SKU must have 1 to 128 bytes and no control character.'];
         yield 'a price drop without threshold' => [static fn (): Subscription => new Subscription(str_repeat('a', 32), SubscriptionKind::PriceDrop, 'MUG', $email, $at), 'The price threshold must be given for a price-drop alert, and only for one.'];
         yield 'a back-in-stock alert with a threshold' => [static fn (): Subscription => new Subscription(str_repeat('a', 32), SubscriptionKind::BackInStock, 'MUG', $email, $at, new Price(1, 'CAD')), 'The price threshold must be given for a price-drop alert, and only for one.'];

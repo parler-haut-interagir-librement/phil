@@ -41,7 +41,7 @@ return [
             ],
             // The column of the primary key is not null whatever it is declared.
             'TrueValue' => [
-                'ignoreSourceCodeByRegex' => ['->addColumn\\(self::column\\(.id., Types::STRING, Activation::ID_LENGTH, true\\)->edit.*'],
+                'ignoreSourceCodeByRegex' => ['->addColumn\\(self::column\\(.id., Types::STRING, Activation::ID_LENGTH, true\\)\\)'],
             ],
         ],
     ],

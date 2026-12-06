@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=707a330c6441c12932e1fe7bb317335c4fee8bded1f759501358b422a8cc900a -->
+<!-- phil-dev source-sha256=0dabb5621b4394bc62cc05025fc3ddf12c7b8950449e125f6b37336bd20c6704 -->
 # Installation
 
 ```sh
@@ -9,9 +9,10 @@ composer require phil/outbox
 |---|---|
 | PHP | 8.5 ou plus récent |
 | `ext-mbstring` | pour couper les erreurs conservées à une limite de caractère |
-| `ext-sodium` | pour écrire les identifiants aléatoires et les jetons de réservation |
+| `ext-sodium` | pour écrire les jetons de réservation |
 | `psr/clock` | 1.0, l'horloge qui date les enregistrements |
 | `psr/event-dispatcher` | 1.0, le répartiteur par lequel le relais informe les écouteurs |
+| `symfony/uid` | 8.2, pour écrire les identifiants des enregistrements |
 
 La bibliothèque ne déclare aucun service. Une application Symfony installe
 [phil/outbox-bundle](https://github.com/parler-haut-interagir-librement/outbox-bundle), qui conserve les

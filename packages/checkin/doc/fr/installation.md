@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bfff861bcf1146139d77a6f7ab81764e677081a361ccfaffb9bb1a53bee87e99 -->
+<!-- phil-dev source-sha256=d9d3162eb2d172f229a2a67d39ee89dafb0efa0e02f335b78ba5eab4cfeca081 -->
 # Installation
 
 ## Prérequis
@@ -6,8 +6,9 @@
 | Paquet | Version | Raison |
 |---|---|---|
 | PHP | 8.5 ou plus récent | Les classes en lecture seule, `array_any()`, `new` sans parenthèses. |
-| `ext-sodium` | toute | Les clés de manifeste en base64 adapté aux URL et les identifiants de lecture en hexadécimal, en temps constant. |
+| `ext-sodium` | toute | Les clés de manifeste en base64 adapté aux URL, en temps constant. |
 | `psr/clock` | `^1.0` | Les lectures sont horodatées, les titres ouvrent et ferment, les manifestes expirent, sur une horloge PSR-20. |
+| `symfony/uid` | `^8.2` | Une lecture sans identifiant reçoit un UUID v7. |
 
 ## Installer
 

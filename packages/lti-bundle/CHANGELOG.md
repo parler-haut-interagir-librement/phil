@@ -10,6 +10,10 @@ The next version is 0.2.3-alpha.
 
 ### Changed
 
+- `ScorePublisher::publish()` identifies a pending score by a UUID v7 from `symfony/uid`, now required, in lowercase
+  RFC 9562 form (36 characters, ordered by creation time) instead of 32 random hexadecimal digits; the `id` column of
+  the pending scores already holds 64.
+
 - Requires `phil/safe-http` 0.3.0-alpha and `phil/url` 0.1.6-alpha, released beside this version; earlier versions are
   no longer accepted.
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e79cbf6b5315d1484078a0ddf420a46ca69a07e282a084e36d9169a51eacadd6 -->
+<!-- phil-dev source-sha256=973398c248c6d7ac2717ba865fb2381a73cfa1cf8c258f213623d5925e75a0ae -->
 # Exports de livraison
 
 `ShippingExports` écrit, pour un avantage qui expédie un objet, le fichier dont un livreur a besoin pour envoyer les
@@ -49,10 +49,10 @@ formulaire ; le paquet n'en garde aucune.
 
 ## Le journal
 
-Chaque export est consigné par `Contract\ExportJournal` sous la forme d'un `ExportRecord` : son identifiant, la période
-et l'avantage, **qui l'a demandé et quand**, **combien de lignes**, combien de membres n'avaient pas d'adresse, jusqu'à
-quand son fichier est gardé, et quand le fichier a été effacé. L'enregistrement survit à son fichier, comme la trace de
-ce qui est parti chez un livreur.
+Chaque export est consigné par `Contract\ExportJournal` sous la forme d'un `ExportRecord` : son identifiant (un UUID
+v7), la période et l'avantage, **qui l'a demandé et quand**, **combien de lignes**, combien de membres n'avaient pas
+d'adresse, jusqu'à quand son fichier est gardé, et quand le fichier a été effacé. L'enregistrement survit à son fichier,
+comme la trace de ce qui est parti chez un livreur.
 
 ## Le lien signé et l'expiration
 

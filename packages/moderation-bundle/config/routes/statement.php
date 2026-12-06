@@ -14,6 +14,6 @@ return static function (RoutingConfigurator $routes): void {
     $routes->add(StatementController::LIST_ROUTE, '/')->controller([StatementController::class, 'list'])->methods(['GET']);
     $routes->add(StatementController::SHOW_ROUTE, '/{id}')
         ->controller([StatementController::class, 'show'])
-        ->requirements(['id' => AdminController::HEX])
+        ->requirements(['id' => AdminController::ID])
         ->methods(['GET']);
 };

@@ -16,13 +16,19 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(InvalidInput::class)]
 final class RunIdTest extends TestCase
 {
-    public function testARunIdIsSixteenRandomBytesInHexadecimal(): void
+    public function testARunIdIsAUuidVersion7(): void
     {
         $id = RunId::generate();
 
-        self::assertMatchesRegularExpression('/^[0-9a-f]{32}$/D', $id->value);
+        self::assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/D', $id->value);
         self::assertNotSame($id->value, RunId::generate()->value);
         self::assertSame($id->value, RunId::fromString($id->value)->value);
+    }
+
+    public function testARunIdOfBefore020IsStillRead(): void
+    {
+        self::assertSame('0123456789abcdef0123456789abcdef', RunId::fromString('0123456789abcdef0123456789abcdef')->value);
+        self::assertSame('01890a5d-ac96-774b-bcce-b302099a8057', RunId::fromString('01890a5d-ac96-774b-bcce-b302099a8057')->value);
     }
 
     /**
@@ -36,12 +42,17 @@ final class RunIdTest extends TestCase
         yield '33 digits' => [str_repeat('a', 33)];
         yield 'a final line feed' => [str_repeat('a', 32)."\n"];
         yield 'a g' => [str_repeat('a', 31).'g'];
+        yield 'a capital UUID' => ['01890A5D-AC96-774B-BCCE-B302099A8057'];
+        yield 'a UUID without its last digit' => ['01890a5d-ac96-774b-bcce-b302099a805'];
+        yield 'a UUID with a leading space' => [' 01890a5d-ac96-774b-bcce-b302099a8057'];
+        yield 'a UUID with a final line feed' => ["01890a5d-ac96-774b-bcce-b302099a8057\n"];
+        yield 'a UUID in braces' => ['{01890a5d-ac96-774b-bcce-b302099a8057}'];
     }
 
     #[DataProvider('notIds')]
     public function testWhatIsNotARunIdIsRefused(string $value): void
     {
-        $this->expectExceptionObject(InvalidInput::because('run identifier', 'must be 32 lowercase hexadecimal digits'));
+        $this->expectExceptionObject(InvalidInput::because('run identifier', 'must be a lowercase UUID, or 32 lowercase hexadecimal digits'));
 
         RunId::fromString($value);
     }

@@ -27,6 +27,7 @@ final class LocalExportFileStoreTest extends TestCase
 
     protected function tearDown(): void
     {
+        chmod($this->directory, 0o700);
         $files = glob($this->directory.'/*');
 
         foreach (false === $files ? [] : $files as $file) {
@@ -83,6 +84,76 @@ final class LocalExportFileStoreTest extends TestCase
         new LocalExportFileStore($this->directory.'/missing')->write(self::ID, static function (): void {});
     }
 
+    public function testADirectoryNotWritableIsRefused(): void
+    {
+        chmod($this->directory, 0o500);
+
+        $this->expectException(ExportRefused::class);
+        $this->expectExceptionMessageIsOrContains('is not a writable directory.');
+
+        new LocalExportFileStore($this->directory)->write(self::ID, static function (): void {});
+    }
+
+    public function testTheTemporaryFileIsClosedWhenTheWriterFails(): void
+    {
+        $opened = null;
+
+        try {
+            new LocalExportFileStore($this->directory)->write(self::ID, static function (mixed $stream) use (&$opened): never {
+                $opened = $stream;
+
+                throw new RuntimeException('The writer failed.');
+            });
+            self::fail('The write succeeded.');
+        } catch (RuntimeException) {
+        }
+
+        self::assertNotNull($opened);
+        self::assertFalse(\is_resource($opened));
+    }
+
+    public function testAFileThatCannotBePutInPlaceIsRefused(): void
+    {
+        // A directory in the place of the file: the rename fails.
+        mkdir($this->directory.'/'.self::ID.'.csv');
+        set_error_handler(static fn (): bool => true);
+
+        try {
+            new LocalExportFileStore($this->directory)->write(self::ID, static function (mixed $stream): void {
+                fwrite($stream, 'rows');
+            });
+            self::fail('The write succeeded.');
+        } catch (ExportRefused $exportRefused) {
+            self::assertStringContainsString('the file could not be put in place.', $exportRefused->getMessage());
+        } finally {
+            restore_error_handler();
+            rmdir($this->directory.'/'.self::ID.'.csv');
+        }
+
+        self::assertSame([], glob($this->directory.'/*'));
+    }
+
+    public function testAFileThatCannotBeErasedIsRefused(): void
+    {
+        $store = new LocalExportFileStore($this->directory);
+        $store->write(self::ID, static function (mixed $stream): void {
+            fwrite($stream, 'rows');
+        });
+        chmod($this->directory, 0o500);
+        set_error_handler(static fn (): bool => true);
+
+        try {
+            $store->delete(self::ID);
+            self::fail('The erasure succeeded.');
+        } catch (ExportRefused $exportRefused) {
+            self::assertStringContainsString('the file could not be erased.', $exportRefused->getMessage());
+        } finally {
+            restore_error_handler();
+        }
+
+        self::assertFileExists($this->directory.'/'.self::ID.'.csv');
+    }
+
     public function testOnlyAnExportIsNamed(): void
     {
         $store = new LocalExportFileStore($this->directory);
@@ -92,7 +163,7 @@ final class LocalExportFileStoreTest extends TestCase
                 $call();
                 self::fail('A name that is not an export was taken.');
             } catch (InvalidDeliverable $invalidDeliverable) {
-                self::assertSame('An export is identified by 32 lower-case hexadecimal digits.', $invalidDeliverable->getMessage());
+                self::assertSame('An export is identified by a lower-case UUID, or 32 lower-case hexadecimal digits.', $invalidDeliverable->getMessage());
             }
         }
     }

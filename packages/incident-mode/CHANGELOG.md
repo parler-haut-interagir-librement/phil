@@ -6,11 +6,14 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.1-alpha.
-
-Development only.
+The next version is 0.3.0-alpha.
 
 ### Changed
+
+- `Activation::start()` identifies an activation by a UUID v7 from `symfony/uid`, now required, in lowercase RFC 9562
+  form (36 characters, ordered by start time) instead of 32 random hexadecimal characters. `Activation::ID_LENGTH`
+  becomes 36 and the `id` column of `phil_incident_activation` a `VARCHAR(36)`; the 32 characters of an activation
+  started before are still read, `Activation::ID_PATTERN` accepting both.
 
 - The development requirements ask for the latest minor of each dependency (`doctrine/orm` 3.8, `doctrine/dbal` 4.6).
 

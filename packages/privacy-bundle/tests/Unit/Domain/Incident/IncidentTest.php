@@ -87,7 +87,7 @@ final class IncidentTest extends TestCase
         $before = $at->modify('-1 second');
         $id = str_repeat('a', 32);
 
-        yield 'identifier' => [static fn (): Incident => new Incident('x', 'x', $at, null, [], null, false), 'An incident identifier is 32 lowercase hexadecimal characters.'];
+        yield 'identifier' => [static fn (): Incident => new Incident('x', 'x', $at, null, [], null, false), 'An incident identifier is a lowercase UUID, or 32 lowercase hexadecimal characters.'];
         yield 'no summary' => [static fn (): Incident => new Incident($id, ' ', $at, null, [], null, false), 'An incident has a summary'];
         yield 'long summary' => [static fn (): Incident => new Incident($id, str_repeat('a', 4001), $at, null, [], null, false), 'An incident has a summary'];
         yield 'long measures' => [static fn (): Incident => new Incident($id, 'x', $at, null, [], null, false, str_repeat('a', 4001)), 'An incident has a summary'];
