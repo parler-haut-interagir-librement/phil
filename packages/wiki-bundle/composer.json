@@ -1,0 +1,64 @@
+{
+    "name": "phil/wiki-bundle",
+    "description": "Let a community write together: pages with full revisions compared word by word, [[ ]] links, backlinks, categories, a free tree, block locks.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "symfony-bundle",
+        "wiki",
+        "revisions",
+        "backlinks",
+        "collaboration"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-mbstring": "*",
+        "doctrine/orm": "^3.8",
+        "phil/text-diff": "^0.1@dev",
+        "phil/ujo": "^0.1@dev",
+        "psr/clock": "^1.0",
+        "psr/event-dispatcher": "^1.0",
+        "symfony/clock": "^8.2",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/routing": "^8.2",
+        "symfony/string": "^8.2",
+        "symfony/translation-contracts": "^3.8",
+        "symfony/uid": "^8.2"
+    },
+    "require-dev": {
+        "doctrine/dbal": "^4.6",
+        "phil/edit-lock-bundle": "^0.2@dev",
+        "phpunit/phpunit": "^13.4",
+        "symfony/cache": "^8.2"
+    },
+    "suggest": {
+        "phil/edit-lock-bundle": "Writes the blocks saved under a lease into the pages, through phil_wiki.edit_lock."
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\WikiBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\WikiBundle\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}
