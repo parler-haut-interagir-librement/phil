@@ -243,6 +243,7 @@ rules a change follows.
 | [`phil/virtual-queue`](https://github.com/parler-haut-interagir-librement/virtual-queue) | Let visitors queue for a booth or an activity from their phone: calls by turn or boarding group, a return window, and waits estimated on the real pace. |
 | [`phil/workshops-bundle`](https://github.com/parler-haut-interagir-librement/workshops-bundle) | Workshop sessions in Symfony: seats taken without overbooking, duplicate sign-ups ignored, waiting lists that offer freed seats in turn. |
 | [`phil/trust-levels`](https://github.com/parler-haut-interagir-librement/trust-levels) | Open rights to members as they earn trust, with no score shown: levels kept with grace, set by hand, gating groups, hiding and moderated pseudonyms. |
+| [`phil/trust-levels-bundle`](https://github.com/parler-haut-interagir-librement/trust-levels-bundle) | Let members earn rights as they show trust, in Symfony: a ladder from configuration, levels kept in Doctrine, scheduled evaluations, trusted members who hide. |
 | [`phil/reputation`](https://github.com/parler-haut-interagir-librement/reputation) | Recognize members who help others without karma games: points only from peers, a daily cap, exact withdrawal, serial votes annulled and no downvotes. |
 | [`phil/spaces`](https://github.com/parler-haut-interagir-librement/spaces) | Let groups, organizations and courses each turn modules on and off: one registry of what modules bring, with settings, tabs and roles per space. |
 | [`phil/groups-bundle`](https://github.com/parler-haut-interagir-librement/groups-bundle) | Give clubs and teams a home of their own: groups with visibility and join rules, roles, recurring meetings, attendance for organizers, modules per group. |
@@ -250,6 +251,10 @@ rules a change follows.
 | [`phil/profiles-bundle`](https://github.com/parler-haut-interagir-librement/profiles-bundle) | Let members choose who sees each part of their profile: public, members or only me, declared fields, an opt-in directory, links verified by rel="me". |
 | [`phil/qa-bundle`](https://github.com/parler-haut-interagir-librement/qa-bundle) | Let members answer each other's questions: votes without downvotes, one accepted answer, duplicates closed to a canonical question, Hot sort, reputation. |
 | [`phil/suggested-edits`](https://github.com/parler-haut-interagir-librement/suggested-edits) | Let members propose an edit to a message or a page that a reviewer accepts whole or change by change, even after the content moved on. |
+| [`phil/forum-bundle`](https://github.com/parler-haut-interagir-librement/forum-bundle) | Run community forums where threads stay findable: nested sections, link or text threads, Hot sort, slow mode, timers, newcomer limits, merges and splits. |
+| [`phil/wiki-bundle`](https://github.com/parler-haut-interagir-librement/wiki-bundle) | Let a community write together: pages with full revisions compared word by word, [[ ]] links, backlinks, categories, a free tree, block locks. |
+| [`phil/ideas-bundle`](https://github.com/parler-haut-interagir-librement/ideas-bundle) | Collect a community's ideas and say what becomes of each: supports with a budget, public statuses with a reason, merged duplicates, Hot sort, polls. |
+| [`phil/bookmarks-bundle`](https://github.com/parler-haut-interagir-librement/bookmarks-bundle) | Let members save what they want to come back to, in Symfony: private bookmarks on any content, lists shared by secret link, notes, dated reminders. |
 
 ### Print and products
 
@@ -314,6 +319,7 @@ rules a change follows.
 | [`phil/page-protection`](https://github.com/parler-haut-interagir-librement/page-protection) | Keep vandals off a page: protect editing, moving, deleting or creating, each at its own level, with a reason, an end, a journal and a cascade to included pages. |
 | [`phil/related-content`](https://github.com/parler-haut-interagir-librement/related-content) | Show related pages and products without profiling readers: weighted shared terms, manual pins and accessories, bought-together counts by pair, never by person. |
 | [`phil/reading-progress`](https://github.com/parler-haut-interagir-librement/reading-progress) | Resume a long text where the reader stopped, even after it is edited, and keep the furthest percent read, with one event at the start and one at completion. |
+| [`phil/series-bundle`](https://github.com/parler-haut-interagir-librement/series-bundle) | Publish articles, tutorials or lessons as a series: ordered entries and seasons, previous and next, reader progress, entries opened by date, in turn or by drip. |
 
 ### Privacy, security and accessibility
 
