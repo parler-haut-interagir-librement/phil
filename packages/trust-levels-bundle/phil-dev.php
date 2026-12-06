@@ -8,30 +8,11 @@ declare(strict_types=1);
  */
 return [
     'paths' => ['src', 'tests'],
-    'deptrac' => [
-        // The directories that use a package the bundle only suggests, or Doctrine DBAL: the Doctrine stores, the
-        // trusted hiders of the moderation, the compiler pass that points the moderation at them, the export and the
-        // erasure of the privacy requests, and the notices of a change.
-        'integrations' => ['Infrastructure/Doctrine', 'Infrastructure/Moderation', 'Infrastructure/DependencyInjection', 'Infrastructure/Privacy', 'Infrastructure/Notifications'],
-        // The rules of the integrations are the default ones, plus Doctrine DBAL: other packages of the monorepo allow
-        // it, so it is a layer of its own rather than a suggested package.
-        'ruleset' => [
-            'PhilTrustLevelsBundleIntegration' => [
-                'PhilTrustLevelsBundleDomain',
-                'PhilTrustLevelsBundleApplication',
-                'PhilTrustLevelsBundleInfrastructure',
-                'DefaultAllowed',
-                'Forbidden',
-                'PhilTrustLevels',
-                'PhilModerationBundleDomain',
-                'PhilModerationBundleApplication',
-                'PhilModerationBundleInfrastructure',
-                'PhilModerationBundle',
-                'SuggestedDoctrineORM',
-                'AllowedDoctrineDBAL',
-            ],
-        ],
-    ],
+    // No `Integration` layer: in the monorepo, an integrating bundle that suggests doctrine/orm makes phil/dev-tools
+    // generate `SuggestedDoctrineORM` for all of `Doctrine\ORM`, mapping attributes included, and every domain of the
+    // monorepo that maps an entity then breaks the rule. The Doctrine stores stay in the infrastructure, with the use
+    // of Doctrine DBAL the other bundles of the monorepo make there, until the generated layer leaves out what the
+    // default covers.
     'docs' => [
         'public' => true,
         'translations' => 'blocking',
