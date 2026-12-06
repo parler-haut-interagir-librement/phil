@@ -1,0 +1,95 @@
+<!-- phil-dev source-sha256=e1249a45d3e8245a6b09c7de659114a1db8645357f8145e28b5a1dbcb9d3fe49 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/faq-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- La page de configuration dit ce que fait une panne entre les deux écritures d'un vote : le jeton reste dépensé et le
+  vote est perdu, un double vote reste impossible. Un test joue cette panne.
+
+## 0.1.2-alpha - 2026-12-01
+
+### Sécurité
+
+- Exige `phil/structured-data` 0.1.1-alpha, qui lit une propriété d'adresse comme le fait un navigateur, de sorte qu'un
+  nom d'utilisateur ne passe plus pour l'hôte ; les versions antérieures ne sont plus acceptées.
+
+## 0.1.1-alpha - 2026-11-25
+
+### Modifié
+
+- Les prérequis de développement prennent `easycorp/easyadmin-bundle` 5.10.4 ou plus récent, la version qui corrige
+  GHSA-f7rw-7wx5-3c54 : un lien vers une route, comme les liens de menu de ce bundle, passait ses `routeParams` au
+  contrôleur de cette route comme arguments.
+
+### Sécurité
+
+- Les jetons de vote étaient signés par le HMAC sous `%kernel.secret%` lui-même, avec lequel d'autres bundles
+  calculaient leurs propres empreintes. `VoteTokens` dérive sa clé par HKDF-SHA256 sous `phil_faq.vote_token`
+  (`VoteTokens::USAGE`). Une page servie avant la mise à jour ne vote plus : elle est servie de nouveau avec un nouveau
+  jeton.
+- Entre en conflit avec `easycorp/easyadmin-bundle` sous 5.10.4, la version qui corrige GHSA-f7rw-7wx5-3c54 : une
+  application ne peut pas installer ce bundle à côté d'un EasyAdmin vulnérable, qui reste facultatif.
+
+## 0.1.0-alpha - 2026-11-24
+
+### Ajouté
+
+- `Domain\Model\Section` et `SectionTranslation` : une section, sa clé — son ancre — conservée quand son titre change,
+  sa place et son titre par langue ; `Question` et `QuestionTranslation` : une question, son ancre faite une seule fois
+  et conservée, sa place dans sa section, ses totaux de réponses utiles et non utiles, et par langue sa formulation, sa
+  réponse telle qu'écrite et en HTML purifié, sa publication et le moment de son changement, en UTC ;
+  `UnansweredSearch`, un total par langue et par recherche normalisée avec son jour le plus récent ; `SpentVoteToken`,
+  l'empreinte d'un jeton utilisé pour une question. Les tables sont préfixées `phil_faq_`.
+- `Domain\ValueObject\Locale` — `fr-CA` lu comme `fr_CA`, sa langue comme repli, son étiquette BCP 47 — et
+  `VoteCount` ; les ports `FaqRepository`, `UnansweredSearchRepository` et `SpentVoteTokenRepository` ; `InvalidFaq`,
+  et `FaqException` pour tout ce que le bundle lance.
+- `Application\FaqEditor` : sections et questions ajoutées, titrées, écrites dans chaque langue, publiées, placées
+  avant une autre ou à la fin, retirées ; clés et ancres faites à partir du premier titre ou de la première formulation
+  et numérotées quand elles sont prises ; réponses en Markdown, en HTML ou en texte lues par `phil/markup` et purifiées
+  à son niveau `forum`.
+- `Application\FaqPages` : la page d'une langue, chaque question dans sa locale ou sa langue, publiées seulement, les
+  sections sans question laissées de côté, au plus `max_questions` ; la recherche limitée aux questions qui contiennent
+  chaque mot, sans égard aux accents ni à la casse, par `QueryNormalizer`, avec les vues `FaqPage`, `SectionView` et
+  `QuestionView`.
+- `Application\HelpfulVotes` et `VoteTokens` : un jeton de vote par page, 16 octets aléatoires et une expiration signés
+  par HMAC-SHA-256 sous le secret de l'application, qui vote une fois par question ; les votes freinés par question par
+  le port `Throttle` ; `AlreadyVoted`, `VoteRefused`, `TooManyRequests`, `UnknownQuestion` et `UnknownSection`.
+- `Application\UnansweredSearches` : une recherche qui ne trouve rien comptée, normalisée, par langue et par jour en
+  UTC, à partir de trois caractères, freinée par langue.
+- `Application\FaqStructuredData` : le JSON-LD `FAQPage` des questions affichées, dans la langue de la page, par
+  `phil/structured-data` ; `FaqMarkdown` : les mêmes questions en Markdown pour un fichier `llms.txt`.
+- `Application\FaqTransfer` : chaque section et chaque question en données simples, et retour, appariées par clé et par
+  ancre, la forme vérifiée d'abord et les changements faits en une seule transaction.
+- `Infrastructure\Doctrine\DoctrineFaqRepository`, `DbalUnansweredSearches` et `DbalSpentVoteTokens` : le stockage dans
+  l'ORM de Doctrine, un vote compté par un seul `UPDATE`, un total commencé ou augmenté quoi qu'il arrive au même moment,
+  un jeton dépensé une seule fois par sa clé primaire, les jetons expirés oubliés.
+- `Infrastructure\Twig\Components\FaqComponent`, le composant Twig `PhilFaq` : le formulaire de recherche, les
+  sections, chaque question un élément `details` dont l'`id` est son ancre avec son lien de partage et son bouton de
+  copie, le formulaire de vote, le lien vers le formulaire de contact après une recherche sans réponse, et le JSON-LD ;
+  dessiné avec les recettes `Button`, `Input` et `CopyButton` du kit UX PHIL, sous le sous-dossier du Toolkit.
+- `Infrastructure\Http\FaqController`, `FaqGuard` et `config/routes.php` : la page, filtrée par son `q` et qui compte
+  une recherche sans réponse ; le vote, depuis un simple formulaire qui revient à un chemin du site ou depuis le
+  contrôleur en JSON ; le compte d'une recherche sans réponse ; la vérification CSRF sans état de Symfony du jeton
+  `phil_faq`.
+- `assets/src/faq_controller.js`, avec `lib/search.js` et `lib/voted.js` : la recherche à mesure que l'on tape, repliée
+  comme le serveur la replie, une recherche encore sans réponse après une pause comptée une fois, la question de
+  l'adresse ouverte, les votes envoyés sans quitter la page et retenus dans le stockage propre au navigateur ;
+  `assets/package.json` pour Symfony Flex et StimulusBundle.
+- `Infrastructure\Http\FaqAdminController`, `AdminGuard` et `config/admin_routes.php` : l'administration derrière un
+  rôle, dans les langues configurées — sections et questions, leur état et leurs votes, les formulaires, les boutons qui
+  déplacent, publient et suppriment, les totaux des votes et des recherches sans réponse — ;
+  `Infrastructure\EasyAdmin\FaqAdmin`, les liens d'un tableau de bord EasyAdmin.
+- `Infrastructure\Console\ExportCommand` et `ImportCommand` : `phil:faq:export` et `phil:faq:import`, en YAML.
+- `PhilFaqBundle`, sa configuration `phil_faq`, le jeton `phil_faq` parmi les jetons sans état, les limiteurs
+  `phil_faq_votes` et `phil_faq_searches`, le mapping Doctrine et le chemin AssetMapper ; `CsrfProtectionPass` et
+  `KitSubdirectoryPass` ; les gabarits et leurs textes anglais et français ; la recette Flex.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README ; `CONTRIBUTING.md`, `SECURITY.md` et
+  `CODE_OF_CONDUCT.md`.

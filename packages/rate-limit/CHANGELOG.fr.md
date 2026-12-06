@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f24735b8405b860d18bd123988dae2ca2c394c8bfb4aaf140fbebc308b303c08 -->
+<!-- phil-dev source-sha256=7a0387dc6c0df109a0ce209fdbbf0cb59faa142a6af07a54d35e653092a92b9e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/rate-limit` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.2-alpha - 2026-11-29
+
+### Ajouté
+
+- `StoreLocality` lit un `RateLimiterBuilder` : le `limiter_builder` du framework, ou un constructeur défini à la main,
+  son stockage donné par position ou par nom, est aussi local que ce stockage, que partage chaque fabrique qu'il crée à
+  l'exécution. Un bundle qui construit ses limiteurs avec le constructeur remet `limiter_builder` à
+  `RateLimitGuard::watch()`.
+- `StoreLocality::BUILDER`, le constructeur du framework.
+- La documentation des limiteurs construits à l'exécution : ce que la garde en voit, et ce qu'elle ne peut pas voir.
 
 ## 0.1.1-alpha - 2026-11-17
 

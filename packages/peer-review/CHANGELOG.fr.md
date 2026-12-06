@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a628371b9995f5538acfa0f54077b07c07547db14cf98224b50c523aa4483796 -->
+<!-- phil-dev source-sha256=ff8304cf31dbf90d5137e53cffeb9ce5262c4aae19d7d2d446926fcbeffa26fe -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/peer-review` seront consignés dans ce fi
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## 0.1.0-alpha - 2026-11-28
+## 0.1.0-alpha - 2026-11-29
 
 ### Ajouté
 

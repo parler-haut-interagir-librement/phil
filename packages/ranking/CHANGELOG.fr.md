@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3e4201781efa768a05f717c8a545faaf235648fbeabf53dc459d6d707ebedb8f -->
+<!-- phil-dev source-sha256=7bc25518207b8e07c8d8e1dc58e6d725d01a0d287a1933e64a487b0144275fb6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/ranking` seront consignés dans ce fichie
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## 0.1.0-alpha - 2026-11-28
+## 0.1.0-alpha - 2026-11-29
 
 ### Ajouté
 

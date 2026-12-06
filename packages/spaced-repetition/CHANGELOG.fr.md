@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=566a3b45059712e773873a1a430e27b8fbd1c2b421e30d2b0f9b6e7186a38f10 -->
+<!-- phil-dev source-sha256=1b34f79017ef6b6ce833161a2848ec508c27b98b7efa5299b6b0542ed26f6071 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/spaced-repetition` seront consignés dans
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## 0.1.0-alpha - 2026-11-28
+## 0.1.0-alpha - 2026-11-29
 
 ### Ajouté
 

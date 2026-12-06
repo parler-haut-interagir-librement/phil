@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a3f6396667a0ca86cd0ab3d7f3c27df114dcdda9aa4c3c68785399cb44a5673b -->
+<!-- phil-dev source-sha256=a18dd020524d1a20de9a64a493e237b445c32aededfbd4a4fae107493e5baafc -->
 # Notifications
 
 Apple prévient l'application, de serveur à serveur, quand quelque chose change pour un identifiant Apple qui s'y est
