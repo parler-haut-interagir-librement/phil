@@ -14,8 +14,10 @@ use Phil\CommerceLogisticsBundle\Application\Contract\ShipmentForcing;
 use Phil\CommerceLogisticsBundle\Domain\Contract\LineCancellationRepository;
 use Phil\CommerceLogisticsBundle\Domain\Delivery\FulfilmentState;
 use Phil\CommerceLogisticsBundle\Domain\Delivery\LineProgress;
+use Phil\CommerceLogisticsBundle\Domain\Delivery\TrackingCorrection;
 use Phil\CommerceLogisticsBundle\Domain\Event\ShipmentForced;
 use Phil\CommerceLogisticsBundle\Domain\Event\ShipmentTracked;
+use Phil\CommerceLogisticsBundle\Domain\Event\ShipmentTrackingCorrected;
 use Phil\CommerceLogisticsBundle\Domain\Exception\StockRefused;
 use Phil\CommerceLogisticsBundle\Domain\Model\LineCancellation;
 use Phil\CommerceLogisticsBundle\Domain\Model\Shipment;
@@ -38,7 +40,8 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  *   their reservations, and the line reads « 10 ordered · 6 shipped · 4 cancelled · 0 left » by `progress()`; an
  *   order whose every unit left or was cancelled is shipped, or needs no shipment when nothing of it left.
  * - **A tracking number may come after the parcel**: `track()` enters the receipt's number of a parcel dropped off at
- *   the counter, once, and announces it by `ShipmentTracked`.
+ *   the counter, once, and announces it by `ShipmentTracked`; `correctTracking()` replaces a wrong one, kept on the
+ *   shipment with who and why, and announces it by `ShipmentTrackingCorrected`.
  */
 final readonly class Shipments
 {
@@ -155,6 +158,21 @@ final readonly class Shipments
         $this->dispatcher?->dispatch(new ShipmentTracked($shipment->id, $shipment->orderNumber, $at));
 
         return $shipment;
+    }
+
+    /**
+     * Replaces a shipment's wrong tracking number, keeps the correction on the shipment and announces it: the customer
+     * is sent the right link.
+     *
+     * @throws InvalidValue when the shipment has no number yet, the number is the same or not valid, or the actor or
+     *                      the reason is not valid
+     */
+    public function correctTracking(Shipment $shipment, string $tracking, DateTimeImmutable $at, string $actor, string $reason): TrackingCorrection
+    {
+        $correction = $shipment->correctTracking($tracking, $at, $actor, $reason);
+        $this->dispatcher?->dispatch(new ShipmentTrackingCorrected($shipment->id, $shipment->orderNumber, $at));
+
+        return $correction;
     }
 
     /**

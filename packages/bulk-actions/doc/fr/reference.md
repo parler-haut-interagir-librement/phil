@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c05d043f2a6a6765152b9618ca7ad0f46b5ed1d5c68757a75f89436f4c44ba99 -->
+<!-- phil-dev source-sha256=631a5c18b75e5d6c32597bb4cc5bbb6a2984f20d373a9e6268a9f028d028140c -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -48,7 +48,7 @@ Chaque type public du paquet, avec son rôle.
 | Type | Rôle |
 |---|---|
 | `Run\BulkRun` | Une action confirmée et le résultat de chaque élément, conservés entre les lots par `toArray()` et `fromArray()`. |
-| `Run\RunId` | Un UUID v7 en minuscules, forme de la RFC 9562 ; 32 chiffres hexadécimaux pour une exécution d'avant la 0.2.0, toujours lue. |
+| `Run\RunId` | Un UUID v7 en minuscules, forme de la RFC 9562 ; 32 chiffres hexadécimaux pour une exécution d'avant la 0.1.2, toujours lue. |
 | `Run\RunStatus` | `Pending`, `Running`, `Finished` ou `Stopped`. |
 | `Run\ItemOutcome` | `Pending`, `Succeeded`, `Denied`, `Conflict`, `Refused`, `Failed` ou `Missing`, avec sa clé de traduction. |
 | `Run\ItemResult` | Un élément, son résultat et la clé de traduction de sa raison. |

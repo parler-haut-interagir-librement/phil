@@ -10,7 +10,7 @@ The next version is 0.4.0-alpha.
 
 A change of schema in alpha, a minor bump: the tables of reservations and purchase orders each gain a `version`
 column, 1 for the rows already there; reservations gain a `released` column, 0 for the rows already there, shipments a
-nullable `tracked_at`, and the cancelled rest of order lines a table of its own. The migration on MySQL, which
+nullable `tracked_at` and a nullable `tracking_corrections`, and the cancelled rest of order lines a table of its own. The migration on MySQL, which
 `doctrine:migrations:diff` writes:
 
 ```sql
@@ -18,6 +18,7 @@ ALTER TABLE phil_commerce_logistics_reservation ADD version INT DEFAULT 1 NOT NU
 ALTER TABLE phil_commerce_logistics_purchase_order ADD version INT DEFAULT 1 NOT NULL;
 ALTER TABLE phil_commerce_logistics_reservation ADD released INT DEFAULT 0 NOT NULL;
 ALTER TABLE phil_commerce_logistics_shipment ADD tracked_at DATETIME DEFAULT NULL;
+ALTER TABLE phil_commerce_logistics_shipment ADD tracking_corrections JSON DEFAULT NULL;
 CREATE TABLE phil_commerce_logistics_line_cancellation (id CHAR(36) NOT NULL, order_number VARCHAR(64) NOT NULL, line VARCHAR(255) NOT NULL, quantity INT NOT NULL, cancelled_at DATETIME NOT NULL, INDEX IDX_F7036E1C551F0F81 (order_number), PRIMARY KEY (id));
 ```
 
@@ -41,6 +42,11 @@ A shipment tracked before this version keeps an empty `tracked_at`; a reservatio
 - `Shipments::track()` and `Shipment::track()` enter, once, the tracking number of a parcel that left without one —
   dropped off at the post office counter (VA03) —, keep when in `Shipment::$trackedAt`, and dispatch the new event
   `Domain\Event\ShipmentTracked`; `Shipment::isTracked()` says whether the customer has a tracking link yet.
+- `Shipments::correctTracking()` and `Shipment::correctTracking()` replace a wrong tracking number — a digit mistyped
+  from the counter's receipt —, never silently: the shipment keeps each correction, oldest first, as a
+  `Domain\Delivery\TrackingCorrection` — the number replaced, the right one, when, who and why —, which
+  `Shipment::trackingCorrections()` gives, and the new event `Domain\Event\ShipmentTrackingCorrected` sends the
+  customer the right link. A number not yet entered, or the same one, is refused.
 - `Application\Contract\DeliveryEligibility`, tagged `phil_commerce_logistics.delivery_eligibility` by
   autoconfiguration, says whether an order line rules a delivery method out (VA05). `DeliveryOptions::for()` offers a
   method only when no line that ships rules it out, through `AnyDeliveryEligibility`, and
@@ -49,8 +55,10 @@ A shipment tracked before this version keeps an empty `tracked_at`; a reservatio
 
 ### Changed
 
-- `Shipment::$tracking` is no longer `readonly`, only privately set: `track()` fills it once. `DeliveryOptions` takes a
+- `Shipment::$tracking` is no longer `readonly`, only privately set: `track()` fills it once, `correctTracking()`
+  replaces it. `DeliveryOptions` takes a
   `DeliveryEligibility` and a `LineShipping`, and `Shipments` a `LineCancellationRepository`, each optional.
+- `FulfilmentState` gains the case `NotRequired`: a `match` over its cases without a default arm needs one more.
 - `Reservation` and `PurchaseOrder` carry a Doctrine version column, as `StockLevel` does: a flush that changes one over
   a copy another request changed since it was read throws Doctrine's `OptimisticLockException`, and the caller retries
   that unit of work in a new entity manager.

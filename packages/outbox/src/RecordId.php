@@ -12,11 +12,11 @@ use Symfony\Component\Uid\Uuid;
 /**
  * The stable identifier of a record: a UUID v7 in lowercase RFC 9562 form, 36 characters ordered by creation time. A
  * listener reads it to tell a record delivered again from a new one, since the relay delivers each record at least
- * once. A record written before 0.4.0 keeps its 32 lowercase hexadecimal digits, still read.
+ * once. A record written before 0.3.1 keeps its 32 lowercase hexadecimal digits, still read.
  */
 final readonly class RecordId implements Stringable
 {
-    /** The shape of an identifier: a lowercase UUID, or the 32 lowercase hexadecimal digits of before 0.4.0. */
+    /** The shape of an identifier: a lowercase UUID, or the 32 lowercase hexadecimal digits of before 0.3.1. */
     public const string PATTERN = '/^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{32})$/D';
 
     /** The longest identifier, in bytes. */

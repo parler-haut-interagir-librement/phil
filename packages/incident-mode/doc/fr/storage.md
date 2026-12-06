@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=64cea12528b6e785361c87c3a7522a336173748985f57b2a94fd5d81747274ae -->
+<!-- phil-dev source-sha256=fa8c5d101559efd1be1d2f477b8a37c65fc0221e804827b04be66f9a80a90028 -->
 # Stockage
 
 `Contract\ActivationStore` conserve les activations. Deux magasins sont fournis avec la bibliothèque.
@@ -14,7 +14,7 @@
 
 | Colonne | Type | Contient |
 |---|---|---|
-| `id` | `VARCHAR(36)`, clé primaire | L'identifiant, un UUID v7 ; 32 caractères hexadécimaux pour une activation commencée avant la 0.3.0 |
+| `id` | `VARCHAR(36)`, clé primaire | L'identifiant, un UUID v7 ; 32 caractères hexadécimaux pour une activation commencée avant la 0.2.1 |
 | `preset` | `VARCHAR(64)` | Le nom du préréglage |
 | `restrictions` | `TEXT` | Les noms des restrictions, joints par des virgules |
 | `started_at`, `ends_at` | `datetime_utc_immutable` | Le début et la fin |

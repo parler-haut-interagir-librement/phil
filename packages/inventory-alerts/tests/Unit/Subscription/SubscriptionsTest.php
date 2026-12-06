@@ -129,7 +129,7 @@ final class SubscriptionsTest extends TestCase
     public static function identifiers(): iterable
     {
         yield 'a UUID' => ['01890a5d-ac96-774b-bcce-b302099a8057'];
-        yield '32 hexadecimal characters of before 0.2.0' => [str_repeat('ab', 16)];
+        yield '32 hexadecimal characters of before 0.1.2' => [str_repeat('ab', 16)];
     }
 
     #[DataProvider('identifiers')]

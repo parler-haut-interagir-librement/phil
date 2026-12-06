@@ -10,7 +10,7 @@ use Symfony\Component\Uid\Uuid;
 /**
  * The identifier of a run: a UUID v7 in lowercase RFC 9562 form, the only thing its messages carry.
  *
- * A run confirmed before 0.2.0 keeps its 32 lowercase hexadecimal digits, still read.
+ * A run confirmed before 0.1.2 keeps its 32 lowercase hexadecimal digits, still read.
  */
 final readonly class RunId
 {

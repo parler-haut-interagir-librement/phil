@@ -10,7 +10,7 @@ The next version is 0.1.4-alpha.
 
 ### Changed
 
-- The pages that extend and lift an incident take its identifier as `phil/incident-mode` 0.3 gives it, a UUID
+- The pages that extend and lift an incident take its identifier as `phil/incident-mode` 0.2.1 gives it, a UUID
   (`Requirement::UUID` of the Routing component), as well as the 32 hexadecimal characters of an incident started
   before; `phil:incident:extend` and `phil:incident:lift` describe their argument as a UUID.
 

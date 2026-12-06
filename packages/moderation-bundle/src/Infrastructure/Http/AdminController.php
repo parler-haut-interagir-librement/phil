@@ -63,8 +63,15 @@ final readonly class AdminController
 
     public const string CSRF_TOKEN_ID = 'phil_moderation_admin';
 
-    /** An identifier in a path: a UUID, or the 32 hexadecimal characters of one made before 0.4.0. */
+    /** An identifier in a path: a UUID, or the 32 hexadecimal characters of one made before 0.3.3. */
     public const string ID = Requirement::UUID.'|[0-9a-f]{32}';
+
+    /**
+     * The 32 hexadecimal characters of an identifier made before 0.3.3.
+     *
+     * @deprecated since 0.3.3, use ID, which also accepts the UUIDs the bundle now gives
+     */
+    public const string HEX = '[0-9a-f]{32}';
 
     /**
      * @param positive-int $pageSize

@@ -30,7 +30,7 @@ final class IdentifierTest extends TestCase
     public static function identifiers(): iterable
     {
         yield 'a UUID v7' => ['01890a5d-ac96-774b-bcce-b302099a8057', true];
-        yield '32 hexadecimal characters of before 0.5.0' => ['0123456789abcdef0123456789abcdef', true];
+        yield '32 hexadecimal characters of before 0.4.4' => ['0123456789abcdef0123456789abcdef', true];
         yield 'a capital UUID' => ['01890A5D-AC96-774B-BCCE-B302099A8057', false];
         yield '31 hexadecimal characters' => ['0123456789abcdef0123456789abcde', false];
         yield '33 hexadecimal characters' => ['0123456789abcdef0123456789abcdef0', false];

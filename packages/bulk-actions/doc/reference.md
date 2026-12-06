@@ -47,7 +47,7 @@ Every public type of the package, with its role.
 | Type | Role |
 |---|---|
 | `Run\BulkRun` | A confirmed action and the outcome of each item, stored between chunks through `toArray()` and `fromArray()`. |
-| `Run\RunId` | A UUID v7 in lowercase RFC 9562 form; 32 hexadecimal digits for a run of before 0.2.0, still read. |
+| `Run\RunId` | A UUID v7 in lowercase RFC 9562 form; 32 hexadecimal digits for a run of before 0.1.2, still read. |
 | `Run\RunStatus` | `Pending`, `Running`, `Finished` or `Stopped`. |
 | `Run\ItemOutcome` | `Pending`, `Succeeded`, `Denied`, `Conflict`, `Refused`, `Failed` or `Missing`, with its translation key. |
 | `Run\ItemResult` | An item, its outcome and the translation key of its reason. |

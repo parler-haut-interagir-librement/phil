@@ -18,7 +18,7 @@ final readonly class Subscription
 {
     /**
      * An identifier: a lowercase UUID in RFC 9562 form, or the 32 lowercase hexadecimal characters of a subscription
-     * made before 0.2.0.
+     * made before 0.1.2.
      */
     public const string ID = '(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{32})';
 
