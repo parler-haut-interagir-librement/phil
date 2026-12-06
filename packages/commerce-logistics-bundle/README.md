@@ -39,10 +39,10 @@ column, which refuses two changes made over the same copy.
 | Convention stock, print on demand for orders placed online | Implemented and tested |
 | Purchase orders, the unit cost and owner of their lines, their receipts; serial numbers | Implemented and tested |
 | Costing: weighted average or first in, first out, landed costs, variances by reason, returns at their cost, consigned units kept out, `InventoryValuation` | Implemented and tested |
-| Shipments: an order in one parcel or several, carrier and tracking; `UnitsShipped` | Implemented and tested |
+| Shipments: an order in one parcel or several, carrier and tracking, a tracking number entered after the counter drop-off, the rest of a line cancelled; `UnitsShipped`, `ShipmentTracked` | Implemented and tested |
 | A shipment authorized once the payments cover the order, other authorizations by a port, a forced shipment by permission, kept with who and why, `ShipmentForced` | Implemented and tested |
 | Delivery notes, picking slips, shipping waves | Implemented and tested |
-| Delivery methods per zone, free threshold, delivery charges | Implemented and tested |
+| Delivery methods per zone, free threshold, delivery charges, methods an item rules out with the item named | Implemented and tested |
 | Carriers' rates and labels, the cost of each shipment, Canada Post | Implemented and tested; Canada Post's field names not yet compared with its OpenAPI document |
 
 ## Documentation
@@ -54,8 +54,8 @@ column, which refuses two changes made over the same copy.
 | [Conventions](doc/conventions.md) | The stock prepared per convention, what is left to print, orders placed online sent to print. |
 | [Purchasing](doc/purchasing.md) | Purchase orders and their receipts; the serial number of each unit. |
 | [Costing](doc/costing.md) | The value of the stock at cost: methods, landed costs, variances, returns, owners, reading the value, storage. |
-| [Delivery](doc/delivery.md) | Delivery methods, what an order pays, storage. |
-| [Shipments](doc/shipments.md) | Shipping an order in one parcel or several once authorized, forcing a shipment, what is left, delivery notes, picking slips, waves, storage. |
+| [Delivery](doc/delivery.md) | Delivery methods, the methods an item rules out, what an order pays, storage. |
+| [Shipments](doc/shipments.md) | Shipping an order in one parcel or several once authorized, cancelling the rest of a line, a tracking number after the drop-off, forcing a shipment, what is left, delivery notes, picking slips, waves, storage. |
 | [Carriers](doc/carriers.md) | Rates and labels, the cost of each shipment against the delivery charged, Canada Post. |
 | [Scope](doc/scope.md) | What the module holds, what lies outside it, and the ports of the core it implements. |
 | [Extension points](doc/extension-points.md) | What an application implements, configures, replaces or relies on. |

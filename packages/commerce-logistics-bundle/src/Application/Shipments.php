@@ -11,11 +11,16 @@ use Phil\CommerceBundle\Domain\ValueObject\OrderLine;
 use Phil\CommerceLogisticsBundle\Application\Contract\LineShipping;
 use Phil\CommerceLogisticsBundle\Application\Contract\ShipmentAuthorization;
 use Phil\CommerceLogisticsBundle\Application\Contract\ShipmentForcing;
+use Phil\CommerceLogisticsBundle\Domain\Contract\LineCancellationRepository;
 use Phil\CommerceLogisticsBundle\Domain\Delivery\FulfilmentState;
+use Phil\CommerceLogisticsBundle\Domain\Delivery\LineProgress;
 use Phil\CommerceLogisticsBundle\Domain\Event\ShipmentForced;
+use Phil\CommerceLogisticsBundle\Domain\Event\ShipmentTracked;
 use Phil\CommerceLogisticsBundle\Domain\Exception\StockRefused;
+use Phil\CommerceLogisticsBundle\Domain\Model\LineCancellation;
 use Phil\CommerceLogisticsBundle\Domain\Model\Shipment;
 use Phil\CommerceLogisticsBundle\Domain\Repository\ShipmentRepository;
+use Phil\DddBundle\Domain\Exception\InvalidValue;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
@@ -29,6 +34,11 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  *   `ShipmentForced`.
  * - **Only what leaves in a parcel counts**: a line that a `LineShipping` says does not ship — a workshop, a download —
  *   is never shipped, left or counted in the order's state; an order of such lines alone needs no shipment.
+ * - **The rest of a line may be cancelled**: `cancelLeft()` keeps the units that will no longer leave, gives back
+ *   their reservations, and the line reads « 10 ordered · 6 shipped · 4 cancelled · 0 left » by `progress()`; an
+ *   order whose every unit left or was cancelled is shipped, or needs no shipment when nothing of it left.
+ * - **A tracking number may come after the parcel**: `track()` enters the receipt's number of a parcel dropped off at
+ *   the counter, once, and announces it by `ShipmentTracked`.
  */
 final readonly class Shipments
 {
@@ -39,6 +49,7 @@ final readonly class Shipments
         private ShipmentForcing $forcing = new DenyShipmentForcing(),
         private ?EventDispatcherInterface $dispatcher = null,
         private LineShipping $lineShipping = new EveryLineShipping(),
+        private ?LineCancellationRepository $cancellations = null,
     ) {
     }
 
@@ -93,44 +104,119 @@ final readonly class Shipments
     }
 
     /**
-     * @return array<string, int> the units of each line that ships, not shipped yet
+     * Cancels units of a line not shipped yet: the rest to deliver, every unit left by default. Its reservations give
+     * the units back, newest first; what was ordered and what left stay as they were.
+     *
+     * @param string   $line     the order line, as `type:id`
+     * @param int|null $quantity the units cancelled, within what is left to deliver; all of them by default
+     *
+     * @throws StockRefused when no repository keeps the cancellations, the order is not placed, the line does not ship
+     *                      or nothing that much of it is left
+     */
+    public function cancelLeft(Order $order, string $line, DateTimeImmutable $at, ?int $quantity = null): LineCancellation
+    {
+        if (!$this->cancellations instanceof LineCancellationRepository) {
+            throw StockRefused::cancellationsNotKept();
+        }
+
+        $this->checkPlaced($order);
+        $left = $this->left($order);
+
+        if (!\array_key_exists($line, $left)) {
+            throw $this->inOrder($order, $line) ? StockRefused::notShipping($order->number, $line) : StockRefused::notInOrder($order->number, $line);
+        }
+
+        $quantity ??= $left[$line];
+
+        if ($quantity < 1 || $quantity > $left[$line]) {
+            throw StockRefused::overCancelled($line, $quantity, $left[$line]);
+        }
+
+        $cancellation = LineCancellation::of($order->number, $line, $quantity, $at);
+        $reference = array_find($order->lines(), static fn (OrderLine $orderLine): bool => $line === $orderLine->reference->value())?->reference;
+
+        if ('product' === $reference?->type) {
+            $this->stock->releasePart($order->number, $reference->id, $quantity, $at);
+        }
+
+        $this->cancellations->addCancellation($cancellation);
+
+        return $cancellation;
+    }
+
+    /**
+     * Enters the tracking number of a parcel that left without one, from the receipt of the post office counter, and
+     * announces it: the customer's tracking link exists from now on.
+     *
+     * @throws InvalidValue when the shipment already has a number, or this one is not valid
+     */
+    public function track(Shipment $shipment, string $tracking, DateTimeImmutable $at): Shipment
+    {
+        $shipment->track($tracking, $at);
+        $this->dispatcher?->dispatch(new ShipmentTracked($shipment->id, $shipment->orderNumber, $at));
+
+        return $shipment;
+    }
+
+    /**
+     * @return array<string, int> the units of each line that ships, neither shipped nor cancelled yet
      */
     public function left(Order $order): array
     {
-        $left = [];
+        return array_map(static fn (LineProgress $progress): int => $progress->left, $this->progress($order));
+    }
+
+    /**
+     * @return array<string, LineProgress> each line that ships: ordered, shipped, cancelled and left to deliver
+     */
+    public function progress(Order $order): array
+    {
+        $ordered = [];
 
         foreach ($this->shippingLines($order) as $line) {
-            $left[$line->reference->value()] = $line->quantity;
+            $ordered[$line->reference->value()] = $line->quantity;
         }
+
+        $shipped = array_fill_keys(array_keys($ordered), 0);
+        $cancelled = $shipped;
 
         foreach ($this->shipments->shipmentsOf($order->number) as $shipment) {
             foreach ($shipment->lines as $line => $quantity) {
-                if (isset($left[$line])) {
-                    $left[$line] -= $quantity;
+                if (isset($shipped[$line])) {
+                    $shipped[$line] += $quantity;
                 }
             }
         }
 
-        return $left;
+        foreach ($this->cancellations?->cancellationsOf($order->number) ?? [] as $cancellation) {
+            if (isset($cancelled[$cancellation->line])) {
+                $cancelled[$cancellation->line] += $cancellation->quantity;
+            }
+        }
+
+        $progress = [];
+
+        foreach ($ordered as $line => $quantity) {
+            $progress[$line] = new LineProgress($line, $quantity, $shipped[$line], $cancelled[$line]);
+        }
+
+        return $progress;
     }
 
     /**
-     * How much of the order has left, of the lines that ship: `NotRequired` when none does.
+     * How much of the order has left, of the lines that ship: `NotRequired` when none does, or when every unit was
+     * cancelled before any left.
      */
     public function state(Order $order): FulfilmentState
     {
-        $shipping = $this->shippingLines($order);
-
-        if ([] === $shipping) {
-            return FulfilmentState::NotRequired;
-        }
-
-        $left = array_sum($this->left($order));
-        $ordered = array_sum(array_map(static fn (OrderLine $line): int => $line->quantity, $shipping));
+        $progress = $this->progress($order);
+        $left = array_sum(array_map(static fn (LineProgress $line): int => $line->left, $progress));
+        $shipped = array_sum(array_map(static fn (LineProgress $line): int => $line->shipped, $progress));
 
         return match (true) {
+            0 === $left && 0 === $shipped => FulfilmentState::NotRequired,
             0 === $left => FulfilmentState::Shipped,
-            $left === $ordered => FulfilmentState::Unshipped,
+            0 === $shipped => FulfilmentState::Unshipped,
             default => FulfilmentState::Partial,
         };
     }

@@ -28,6 +28,28 @@ $modifier->chooseDeliveryMethod($order, 'post');    // the core's OrderModifier;
 | `pickupLocation` | Exigé pour un ramassage, refusé sinon |
 | `priority` | L'ordre dans lequel les modes sont offerts |
 
+## Les modes qu'un article écarte
+
+Une figurine qui exige une boîte retire l'enveloppe. `DeliveryOptions` demande aux services `DeliveryEligibility`,
+étiquetés `phil_commerce_logistics.delivery_eligibility`, si une ligne écarte un mode, et n'offre un mode que si aucune
+des lignes de la commande qui s'expédient ne l'écarte ; sans aucun, tous les modes qui desservent la commande sont
+offerts.
+
+```php
+$options->for($order);          // ['parcel', 'pickup']: the envelope is gone
+$exclusions = $options->exclusions($order);
+$exclusions[0]->method->code;   // 'envelope'
+$exclusions[0]->lines;          // the OrderLine of the figurine: what the cart names
+```
+
+- **Nommé au panier** : `exclusions()` donne, par priorité, chaque mode qui dessert la commande mais que des lignes
+  écartent, avec ces lignes, pour que le panier explique quel article impose le colis.
+- **De retour quand l'article part** : rien n'est stocké ; une fois la dernière ligne qui l'écarte retirée de la
+  commande, le mode est offert de nouveau.
+- **Seul ce qui s'expédie compte** : une ligne qui ne s'expédie pas — un atelier, un téléchargement — n'écarte rien.
+- **Le mode choisi suit** : `chosen()` lit les modes offerts, donc un mode qu'un article écarte n'ajoute plus ses
+  frais. Le port est décrit dans [extension-points.md](extension-points.md#deliveryeligibility).
+
 ## Ce que paie une commande
 
 `ShippingProcessor` est un processeur de commande du noyau, étiqueté après le `PromotionProcessor` du catalogue et

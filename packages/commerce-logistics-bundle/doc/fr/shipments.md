@@ -34,6 +34,50 @@ ligne s'expédie sauf si l'un d'eux répond non ; sans aucun, toutes les lignes 
   un service ne s'expédie pas. Un autre module, ou l'application, ajoute le sien en implémentant le port
   ([extension-points.md](extension-points.md#lineshipping)).
 
+## Annuler le reste d'une ligne
+
+Un club commande dix jeux, en reçoit six et renonce aux quatre qui restent à venir. `cancelLeft()` garde les unités
+qui ne partiront plus, rend leurs réservations, et laisse tels quels ce qui a été commandé et ce qui est parti : le
+soutien retrouve encore la demande initiale et le premier colis.
+
+```php
+$shipments->cancelLeft($order, 'product:GAME', $clock->now());       // the four left; or a quantity: 2
+$progress = $shipments->progress($order)['product:GAME'];
+// $progress->ordered 10 · $progress->shipped 6 · $progress->cancelled 4 · $progress->left 0
+$shipments->state($order);    // FulfilmentState::Shipped
+```
+
+- **Dans ce qui reste** : seule une ligne qui s'expédie d'une commande passée s'annule, d'une unité ou plus et jamais
+  plus que ce qui reste à livrer ; le reste est refusé par `StockRefused`.
+- **Le stock revient** : les réservations d'une ligne `product` rendent leurs unités, les plus récentes d'abord,
+  chacune par un mouvement `released` du journal ; les plus anciennes — celles où puise une expédition partielle —
+  gardent les leurs. Une réservation qui ne tient plus rien est expédiée si une part en est partie, libérée sinon. La
+  liste de prélèvement suivante ne porte plus les unités annulées, et une commande en souffrance annulée n'attend plus
+  de marchandise.
+- **L'état suit** : `left()` et `state()` comptent les unités annulées comme sorties. Une commande dont chaque unité
+  est partie ou annulée est expédiée, ou ne demande aucune expédition (`NotRequired`) quand rien n'en est parti.
+- **Un journal à part** : chaque annulation est une `LineCancellation` — commande, ligne, unités, moment — gardée par
+  le `LineCancellationRepository` ; sans lui, `cancelLeft()` est refusé et rien n'est compté comme annulé.
+
+## Un numéro de suivi après le dépôt
+
+Un colis déposé au comptoir postal part avant que son numéro n'existe : il s'expédie sans numéro, et celui du reçu du
+comptoir est saisi ensuite.
+
+```php
+$shipment = $shipments->ship($order, $clock->now(), carrier: 'Canada Post');   // no number yet
+$shipment->isTracked();     // false: no tracking link to show
+$shipments->track($shipment, '7023210039414604', $clock->now());
+$shipment->trackedAt;       // when the number was entered
+```
+
+- **Une fois** : un numéro déjà saisi n'est jamais remplacé, et il est vérifié comme à l'expédition, de 1 à 128
+  caractères ASCII visibles. Une référence interne n'est pas un numéro de suivi : tant que `isTracked()` est faux, le
+  client ne voit aucun lien.
+- **Annoncé** : `track()` émet `ShipmentTracked` — l'expédition et la commande — par le répartiteur d'événements, pour
+  l'écouteur qui envoie le lien au client.
+- Une expédition qui part avec son numéro est suivie dès son départ : son `trackedAt` est son `shippedAt`.
+
 ## Expédition autorisée
 
 Une commande part une fois autorisée. `Shipments::ship()` interroge les services `ShipmentAuthorization`, étiquetés
@@ -165,9 +209,11 @@ $orders = $waves->release('january', $clock->now());   // the numbers of its ord
 
 | Table | Contient |
 |---|---|
-| `phil_commerce_logistics_shipment` | `id` (UUID v7), `order_number`, `line_items` (JSON, unités par ligne), `shipped_at`, `carrier`, `tracking` ; indexée par commande |
+| `phil_commerce_logistics_shipment` | `id` (UUID v7), `order_number`, `line_items` (JSON, unités par ligne), `shipped_at`, `carrier`, `tracking`, `tracked_at` ; indexée par commande |
+| `phil_commerce_logistics_line_cancellation` | `id` (UUID v7), `order_number`, `line`, `quantity`, `cancelled_at` ; indexée par commande |
 | `phil_commerce_logistics_document` | `number` (clé primaire), `kind` (`delivery_note`, `picking_slip`), `order_number` (indexé), `shipment` (vide pour une liste de prélèvement), `issued_at` ; unique par type, commande et expédition |
 | `phil_commerce_logistics_wave` | `code` (clé primaire), `name`, `estimated_on` (date), `released_at` ; indexée par libération et jour |
 | `phil_commerce_logistics_wave_order` | `order_number` (clé primaire), `wave` (indexé) |
 
-Une réservation garde aussi combien de ses unités sont déjà parties, dans sa colonne `shipped`.
+Une réservation garde aussi combien de ses unités sont déjà parties, dans sa colonne `shipped`, et combien elle en a
+rendu avant leur départ, dans sa colonne `released`.

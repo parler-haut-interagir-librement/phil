@@ -26,6 +26,27 @@ $modifier->chooseDeliveryMethod($order, 'post');    // the core's OrderModifier;
 | `pickupLocation` | Required for a pickup, refused otherwise |
 | `priority` | The order the methods are offered in |
 
+## Methods an item rules out
+
+A figurine that needs a box takes the envelope away. `DeliveryOptions` asks the `DeliveryEligibility` services, tagged
+`phil_commerce_logistics.delivery_eligibility`, whether a line rules a method out, and offers a method only when none
+of the order's lines that ship does; with none, every method serving the order is offered.
+
+```php
+$options->for($order);          // ['parcel', 'pickup']: the envelope is gone
+$exclusions = $options->exclusions($order);
+$exclusions[0]->method->code;   // 'envelope'
+$exclusions[0]->lines;          // the OrderLine of the figurine: what the cart names
+```
+
+- **Named in the cart**: `exclusions()` lists, by priority, each method that serves the order but that some lines rule
+  out, with those lines, so the cart explains which item imposes the parcel.
+- **Back once the item leaves**: nothing is stored; once the last excluding line leaves the order, the method is
+  offered again.
+- **Only what ships counts**: a line that does not ship — a workshop, a download — excludes nothing.
+- **The chosen method follows**: `chosen()` reads the offered methods, so a method an item rules out no longer adds
+  its charge. The port is described in [extension-points.md](extension-points.md#deliveryeligibility).
+
 ## What an order pays
 
 `ShippingProcessor` is an order processor of the core, tagged after the catalogue's `PromotionProcessor` and before the

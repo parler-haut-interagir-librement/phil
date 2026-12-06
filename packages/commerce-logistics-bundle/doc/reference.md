@@ -8,9 +8,12 @@ Every public type of the module.
 | `Domain\Model\Location` | `final class`, Doctrine entity | A place stock is kept, by priority |
 | `Domain\Model\StockLevel` | `final class`, Doctrine entity | On hand and reserved of a SKU at a location |
 | `Domain\Model\StockMovement` | `final class`, Doctrine entity | A line of the stock journal |
-| `Domain\Model\Reservation` | `final class`, Doctrine entity | Units set aside for an order; of those shipped, how many came back |
+| `Domain\Model\Reservation` | `final class`, Doctrine entity | Units set aside for an order; how many left, how many were given back before, of those shipped how many came back |
 | `Domain\Model\DeliveryMethod` | `final class`, Doctrine entity | A way an order reaches its buyer |
-| `Domain\Model\Shipment` | `final class`, Doctrine entity | A parcel that left: lines, carrier, tracking; who forced it and why, for a forced shipment |
+| `Domain\Model\Shipment` | `final class`, Doctrine entity | A parcel that left: lines, carrier, tracking and when it was entered; who forced it and why, for a forced shipment |
+| `Domain\Model\LineCancellation` | `final class`, Doctrine entity | Units of an order line that will no longer leave |
+| `Domain\Delivery\LineProgress` | `final readonly class` | A line that ships: ordered, shipped, cancelled, left to deliver |
+| `Domain\Delivery\DeliveryExclusion` | `final readonly class` | A method serving the order that some lines rule out, with those lines |
 | `Domain\Model\ShippingCost` | `final class`, Doctrine entity | What a shipment really cost: carrier, service, tracking, amount |
 | `Domain\Model\StockPolicy` | `final class`, Doctrine entity | Whether a SKU sells without stock |
 | `Domain\Model\Convention`, `ConventionQuantity` | `final class`, Doctrine entities | A convention and its days; the units of a SKU prepared for it |
@@ -24,6 +27,7 @@ Every public type of the module.
 | `Domain\ValueObject\ValuedStock`, `SaleCost` | `final readonly class` | The shop's costed units of a SKU at a location and their value; the cost of one sale's units of a SKU |
 | `Domain\Event\UnitsShipped`, `ShippedLine` | `final readonly class`, the first a `DomainEvent` | Units of an order that left the shelf, per SKU and location |
 | `Domain\Event\ShipmentForced` | `final readonly class`, a `DomainEvent` | A shipment forced past the authorizations: the shipment, the order and who forced it |
+| `Domain\Event\ShipmentTracked` | `final readonly class`, a `DomainEvent` | A shipment that received its tracking number after it left: the shipment and the order |
 | `Domain\Model\SerialNumber` | `final class`, Doctrine entity | A unit known by its serial number, where it is, the order it left with |
 | `Domain\Model\ShippingDocument` | `final class`, Doctrine entity | The number a delivery note or a picking slip was issued under |
 | `Domain\Model\ShippingWave`, `WaveAssignment` | `final class`, Doctrine entities | Orders planned to ship on an estimated day; an order in a wave |
@@ -39,20 +43,23 @@ Every public type of the module.
 | `Domain\Exception\CostRefused` | `final class`, `DomainError` | A cost, a layer, a landed cost or an owners' share that cannot be recorded |
 | `Domain\Repository\LocationRepository`, `StockRepository`, `StockPolicyRepository`, `DeliveryMethodRepository`, `ShipmentRepository`, `ShippingCostRepository`, `ConventionRepository`, `PurchaseOrderRepository`, `SerialNumberRepository`, `ShippingDocumentRepository`, `ShippingWaveRepository` | interfaces | The module's storage |
 | `Domain\Contract\CostRepository` | interface | Cost layers and the cost journal |
+| `Domain\Contract\LineCancellationRepository` | interface | The cancelled rest of order lines |
 | `Application\Contract\InventoryValuation` | interface | The value of the stock, read without writing |
 | `Application\Contract\StockOwnership` | interface | Whose units leave a level the shop and owners share |
 | `Application\Port\CarrierGateway` | interface | A carrier's rates and labels; tagged `phil_commerce_logistics.carrier` |
 | `Application\Port\PrintOnDemand` | interface | Units sent to print; tagged `phil_commerce_logistics.print_on_demand` |
 | `Application\Stock` | `final readonly class` | Receiving, counts, adjustments with a reason, transfers, reservations, shipping them whole or in part, customer returns; announces `UnitsShipped` |
-| `Application\Shipments` | `final readonly class` | Shipping an order in parcels once authorized, forcing a shipment, what is left, its fulfilment |
+| `Application\Shipments` | `final readonly class` | Shipping an order in parcels once authorized, forcing a shipment, cancelling the rest of a line, entering a tracking number later, what is left of each line, its fulfilment; announces `ShipmentForced` and `ShipmentTracked` |
 | `Application\Contract\ShipmentAuthorization` | interface | Whether a placed order may leave now |
 | `Application\Contract\LineShipping` | interface | Whether an order line leaves in a parcel; tagged `phil_commerce_logistics.line_shipping` |
 | `Application\EveryLineShipping` | `final readonly class` | Ships a line unless one of the tagged `LineShipping` says no |
+| `Application\Contract\DeliveryEligibility` | interface | Whether an order line rules a delivery method out; tagged `phil_commerce_logistics.delivery_eligibility` |
+| `Application\AnyDeliveryEligibility` | `final readonly class` | Excludes a method from a line once one of the tagged `DeliveryEligibility` does |
 | `Application\Contract\ShipmentForcing` | interface | Who may force the shipment of an order no authorization lets leave |
 | `Application\PaidShipmentAuthorization` | `final readonly class` | Lets an order leave once its payments cover what it is due |
 | `Application\AnyShipmentAuthorization` | `final readonly class` | Lets an order leave when one of the tagged authorizations does |
 | `Application\DenyShipmentForcing` | `final readonly class` | Nobody forces a shipment: the default alias of `ShipmentForcing` |
-| `Application\DeliveryOptions` | `final readonly class` | The methods serving an order, the chosen one, its cost |
+| `Application\DeliveryOptions` | `final readonly class` | The methods serving an order that no line rules out, those a line rules out and why, the chosen one, its cost |
 | `Application\ShippingProcessor` | `final readonly class`, the core's `OrderProcessor` | The delivery charge, after the promotions and before the taxes |
 | `Application\ShippingLabels` | `final readonly class` | Rates of the carriers, labels, the cost of each shipment, an order's margin |
 | `Application\ConventionStock` | `final readonly class` | Quantities per convention, what is left to print, the route of an order placed online |
@@ -66,7 +73,7 @@ Every public type of the module.
 | `Application\LogisticsDocumentTypes` | `final readonly class`, the core's `DocumentTypes` | The series of the two documents |
 | `Application\ShippingWaves` | `final readonly class` | Shipping waves: planned, assigned, rescheduled, released |
 | `Application\DeferredStock` | `final readonly class`, the core's `StockCommitments` | The stock of a sale paid later, reserved and released |
-| `Infrastructure\Doctrine\DoctrineLogisticsRepository` | `final readonly class` | The twelve repositories on the entity manager |
+| `Infrastructure\Doctrine\DoctrineLogisticsRepository` | `final readonly class` | The thirteen repositories on the entity manager |
 | `Infrastructure\CanadaPost\CanadaPostCarrier` | `final class`, `CarrierGateway`, `ResetInterface` | Canada Post's REST API in JSON |
 | `Infrastructure\CanadaPost\CanadaPostCredentials` | `final readonly class` | The shop's key, secret, customer number, contract and addresses |
 | `Infrastructure\CanadaPost\CanadaPostPayloads` | `final class` | The JSON bodies sent to Canada Post and read back |
