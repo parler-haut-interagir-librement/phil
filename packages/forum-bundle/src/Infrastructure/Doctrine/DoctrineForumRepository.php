@@ -1,0 +1,534 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Phil\ForumBundle\Infrastructure\Doctrine;
+
+use DateTimeImmutable;
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\QueryBuilder;
+use Override;
+use Phil\ForumBundle\Domain\Contract\ForumRepositoryInterface;
+use Phil\ForumBundle\Domain\Enum\ThreadSort;
+use Phil\ForumBundle\Domain\Enum\Visibility;
+use Phil\ForumBundle\Domain\Model\Forum;
+use Phil\ForumBundle\Domain\Model\Post;
+use Phil\ForumBundle\Domain\Model\ReadMark;
+use Phil\ForumBundle\Domain\Model\Thread;
+use Phil\ForumBundle\Domain\Model\Vote;
+
+/**
+ * The forums in Doctrine: each write is flushed before the method returns, the listings sort in SQL on the indexed
+ * columns, and the moves of a merge or a split are bulk updates.
+ */
+final readonly class DoctrineForumRepository implements ForumRepositoryInterface
+{
+    public function __construct(
+        private EntityManagerInterface $entityManager,
+    ) {
+    }
+
+    #[Override]
+    public function findForum(string $key): ?Forum
+    {
+        return $this->entityManager->find(Forum::class, $key);
+    }
+
+    #[Override]
+    public function saveForum(Forum $forum): void
+    {
+        $this->entityManager->persist($forum);
+        $this->entityManager->flush();
+    }
+
+    #[Override]
+    public function removeForum(Forum $forum): void
+    {
+        $this->entityManager->remove($forum);
+        $this->entityManager->flush();
+    }
+
+    #[Override]
+    public function childrenOf(?string $parent, int $limit): array
+    {
+        $query = $this->entityManager->createQueryBuilder()->select('f')->from(Forum::class, 'f');
+
+        if (null === $parent) {
+            $query->where('f.parent IS NULL');
+        } else {
+            $query->where('f.parent = :parent')->setParameter('parent', $parent);
+        }
+
+        /** @var list<Forum> */
+        return $query->orderBy('f.title')->addOrderBy('f.key')->setMaxResults($limit)->getQuery()->getResult();
+    }
+
+    #[Override]
+    public function archivingForums(?string $afterKey, int $limit): array
+    {
+        $query = $this->entityManager->createQueryBuilder()->select('f')->from(Forum::class, 'f')->where('f.archiveAfterDays IS NOT NULL');
+
+        if (null !== $afterKey) {
+            $query->andWhere('f.key > :after')->setParameter('after', $afterKey);
+        }
+
+        /** @var list<Forum> */
+        return $query->orderBy('f.key')->setMaxResults($limit)->getQuery()->getResult();
+    }
+
+    #[Override]
+    public function countThreadsIn(string $forum): int
+    {
+        return $this->count(Thread::class, 't.id', 't.forum = :forum', ['forum' => $forum]);
+    }
+
+    #[Override]
+    public function find(string $id): ?Thread
+    {
+        return $this->entityManager->find(Thread::class, $id);
+    }
+
+    #[Override]
+    public function save(Thread $thread): void
+    {
+        $this->entityManager->persist($thread);
+        $this->entityManager->flush();
+    }
+
+    #[Override]
+    public function remove(Thread $thread): void
+    {
+        $this->entityManager->wrapInTransaction(function () use ($thread): void {
+            $this->deleteWhere(Vote::class, 'threadId', $thread->id());
+            $this->deleteWhere(Post::class, 'threadId', $thread->id());
+            $this->deleteWhere(ReadMark::class, 'threadId', $thread->id());
+            $this->entityManager->remove($thread);
+        });
+    }
+
+    #[Override]
+    public function list(string $forum, ThreadSort $sort, bool $withHidden, bool $withArchived, int $limit, int $offset): array
+    {
+        $query = $this->threads()
+            ->where('t.forum = :forum')
+            ->andWhere('t.mergedInto IS NULL')
+            ->setParameter('forum', $forum);
+
+        if (!$withHidden) {
+            $query->andWhere('t.visibility = :visible')->setParameter('visible', Visibility::Visible->value);
+        }
+
+        if (!$withArchived) {
+            $query->andWhere('t.archivedAt IS NULL');
+        }
+
+        $query->orderBy('t.pinned', 'DESC');
+        $column = match ($sort) {
+            ThreadSort::Latest => 't.lastActivityAt',
+            ThreadSort::New => null,
+            ThreadSort::Top => 't.upvotes',
+            ThreadSort::Hot => 't.hotKey',
+        };
+
+        if (null !== $column) {
+            $query->addOrderBy($column, 'DESC');
+        }
+
+        /** @var list<Thread> */
+        return $query
+            ->addOrderBy('t.createdAt', 'DESC')
+            ->addOrderBy('t.id', 'DESC')
+            ->setMaxResults($limit)
+            ->setFirstResult($offset)
+            ->getQuery()
+            ->getResult();
+    }
+
+    #[Override]
+    public function dueTimers(DateTimeImmutable $now, int $limit): array
+    {
+        /** @var list<Thread> */
+        return $this->threads()
+            ->where('t.timerAt <= :now')
+            ->setParameter('now', $now, 'datetime_utc_immutable')
+            ->orderBy('t.timerAt')
+            ->addOrderBy('t.id')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    #[Override]
+    public function inactive(string $forum, DateTimeImmutable $before, int $limit): array
+    {
+        /** @var list<Thread> */
+        return $this->threads()
+            ->where('t.forum = :forum')
+            ->andWhere('t.archivedAt IS NULL')
+            ->andWhere('t.mergedInto IS NULL')
+            ->andWhere('t.lastActivityAt < :before')
+            ->setParameter('forum', $forum)
+            ->setParameter('before', $before, 'datetime_utc_immutable')
+            ->orderBy('t.lastActivityAt')
+            ->addOrderBy('t.id')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    #[Override]
+    public function staleKeys(int $limit): array
+    {
+        /** @var list<Thread> */
+        return $this->threads()
+            ->where('t.keyRefreshedAt < t.keyRefreshUntil')
+            ->orderBy('t.keyRefreshedAt')
+            ->addOrderBy('t.id')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    #[Override]
+    public function countThreadsSince(string $author, DateTimeImmutable $since): int
+    {
+        return $this->count(Thread::class, 't.id', 't.author = :author AND t.createdAt >= :since', ['author' => $author, 'since' => $since]);
+    }
+
+    #[Override]
+    public function retarget(string $fromThreadId, string $toThreadId): int
+    {
+        return $this->update(Thread::class, 'mergedInto', $fromThreadId, $toThreadId);
+    }
+
+    #[Override]
+    public function findPost(string $id): ?Post
+    {
+        return $this->entityManager->find(Post::class, $id);
+    }
+
+    #[Override]
+    public function savePost(Post $post): void
+    {
+        $this->entityManager->persist($post);
+        $this->entityManager->flush();
+    }
+
+    #[Override]
+    public function removePost(Post $post, bool $keepVotes = false): void
+    {
+        $this->entityManager->wrapInTransaction(function () use ($post, $keepVotes): void {
+            if (!$keepVotes) {
+                $this->deleteWhere(Vote::class, 'subjectId', $post->id());
+            }
+
+            $this->entityManager->remove($post);
+        });
+    }
+
+    #[Override]
+    public function postsIn(string $threadId, bool $withHidden, int $limit, int $offset, bool $newestFirst = false): array
+    {
+        $direction = $newestFirst ? 'DESC' : 'ASC';
+
+        /** @var list<Post> */
+        return $this->replies($threadId, $withHidden)
+            ->orderBy('p.createdAt', $direction)
+            ->addOrderBy('p.id', $direction)
+            ->setMaxResults($limit)
+            ->setFirstResult($offset)
+            ->getQuery()
+            ->getResult();
+    }
+
+    #[Override]
+    public function countReplies(string $threadId): int
+    {
+        return (int) $this->replies($threadId, false)->select('COUNT(p.id)')->getQuery()->getSingleScalarResult();
+    }
+
+    #[Override]
+    public function latestReplyAt(string $threadId): ?DateTimeImmutable
+    {
+        return $this->latest($this->replies($threadId, false));
+    }
+
+    #[Override]
+    public function lastReplyBy(string $threadId, string $author): ?DateTimeImmutable
+    {
+        return $this->latest($this->replies($threadId, true)->andWhere('p.author = :author')->setParameter('author', $author));
+    }
+
+    #[Override]
+    public function countRepliesSince(string $author, DateTimeImmutable $since): int
+    {
+        return $this->count(Post::class, 't.id', 't.author = :author AND t.createdAt >= :since', ['author' => $author, 'since' => $since]);
+    }
+
+    #[Override]
+    public function countRepliesAfter(string $threadId, DateTimeImmutable $after): int
+    {
+        return (int) $this->replies($threadId, false)
+            ->select('COUNT(p.id)')
+            ->andWhere('p.createdAt > :after')
+            ->setParameter('after', $after, 'datetime_utc_immutable')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    #[Override]
+    public function firstReplyAfter(string $threadId, DateTimeImmutable $after): ?Post
+    {
+        /** @var ?Post */
+        return $this->replies($threadId, false)
+            ->andWhere('p.createdAt > :after')
+            ->setParameter('after', $after, 'datetime_utc_immutable')
+            ->orderBy('p.createdAt')
+            ->addOrderBy('p.id')
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
+    #[Override]
+    public function moveAll(string $fromThreadId, string $toThreadId): void
+    {
+        $this->entityManager->wrapInTransaction(function () use ($fromThreadId, $toThreadId): void {
+            $this->entityManager->flush();
+            $this->update(Post::class, 'threadId', $fromThreadId, $toThreadId);
+            $this->update(Vote::class, 'threadId', $fromThreadId, $toThreadId);
+            $this->refreshLoaded(Post::class);
+            $this->refreshLoaded(Vote::class);
+        });
+    }
+
+    #[Override]
+    public function vote(string $subjectId, string $voter): ?Vote
+    {
+        return $this->entityManager->find(Vote::class, ['subjectId' => $subjectId, 'voter' => $voter]);
+    }
+
+    #[Override]
+    public function saveVote(Vote $vote): void
+    {
+        $this->entityManager->persist($vote);
+        $this->entityManager->flush();
+    }
+
+    #[Override]
+    public function removeVotes(array $votes): void
+    {
+        foreach ($votes as $vote) {
+            $this->entityManager->remove($vote);
+        }
+
+        $this->entityManager->flush();
+    }
+
+    #[Override]
+    public function countVotes(string $subjectId): int
+    {
+        return $this->count(Vote::class, 't.voter', 't.subjectId = :subject', ['subject' => $subjectId]);
+    }
+
+    #[Override]
+    public function moveVotes(array $subjectIds, string $toThreadId): void
+    {
+        if ([] === $subjectIds) {
+            return;
+        }
+
+        $this->entityManager->flush();
+        $this->entityManager->createQueryBuilder()
+            ->update(Vote::class, 'v')
+            ->set('v.threadId', ':to')
+            ->where('v.subjectId IN (:subjects)')
+            ->setParameter('to', $toThreadId)
+            ->setParameter('subjects', $subjectIds)
+            ->getQuery()
+            ->execute();
+        $this->refreshLoaded(Vote::class);
+    }
+
+    #[Override]
+    public function votesBy(string $voter, int $limit): array
+    {
+        /** @var list<Vote> */
+        return $this->entityManager->createQueryBuilder()
+            ->select('v')
+            ->from(Vote::class, 'v')
+            ->where('v.voter = :voter')
+            ->setParameter('voter', $voter)
+            ->orderBy('v.createdAt')
+            ->addOrderBy('v.subjectId')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    #[Override]
+    public function votedAmong(string $voter, array $subjectIds): array
+    {
+        if ([] === $subjectIds) {
+            return [];
+        }
+
+        /** @var list<string> $voted */
+        $voted = $this->entityManager->createQueryBuilder()
+            ->select('v.subjectId')
+            ->from(Vote::class, 'v')
+            ->where('v.voter = :voter')
+            ->andWhere('v.subjectId IN (:subjects)')
+            ->setParameter('voter', $voter)
+            ->setParameter('subjects', $subjectIds)
+            ->getQuery()
+            ->getSingleColumnResult();
+
+        return array_values(array_intersect($subjectIds, $voted));
+    }
+
+    #[Override]
+    public function readMark(string $threadId, string $member): ?ReadMark
+    {
+        return $this->entityManager->find(ReadMark::class, ['threadId' => $threadId, 'member' => $member]);
+    }
+
+    #[Override]
+    public function saveReadMark(ReadMark $mark): void
+    {
+        $this->entityManager->persist($mark);
+        $this->entityManager->flush();
+    }
+
+    #[Override]
+    public function readMarksAmong(string $member, array $threadIds): array
+    {
+        if ([] === $threadIds) {
+            return [];
+        }
+
+        /** @var list<ReadMark> $found */
+        $found = $this->entityManager->createQueryBuilder()
+            ->select('m')
+            ->from(ReadMark::class, 'm')
+            ->where('m.member = :member')
+            ->andWhere('m.threadId IN (:threads)')
+            ->setParameter('member', $member)
+            ->setParameter('threads', $threadIds)
+            ->getQuery()
+            ->getResult();
+        $marks = [];
+
+        foreach ($found as $mark) {
+            $marks[$mark->threadId()] = $mark->readAt();
+        }
+
+        return $marks;
+    }
+
+    #[Override]
+    public function removeReadMarksOf(string $member): int
+    {
+        return $this->deleteWhere(ReadMark::class, 'member', $member);
+    }
+
+    #[Override]
+    public function reassign(string $author, string $replacement): int
+    {
+        return $this->entityManager->wrapInTransaction(function () use ($author, $replacement): int {
+            $this->entityManager->flush();
+            $changed = $this->update(Thread::class, 'author', $author, $replacement)
+                + $this->update(Post::class, 'author', $author, $replacement);
+            $this->entityManager->clear();
+
+            return $changed;
+        });
+    }
+
+    private function threads(): QueryBuilder
+    {
+        return $this->entityManager->createQueryBuilder()->select('t')->from(Thread::class, 't');
+    }
+
+    private function replies(string $threadId, bool $withHidden): QueryBuilder
+    {
+        $query = $this->entityManager->createQueryBuilder()
+            ->select('p')
+            ->from(Post::class, 'p')
+            ->where('p.threadId = :thread')
+            ->setParameter('thread', $threadId);
+
+        if (!$withHidden) {
+            $query->andWhere('p.visibility = :visible')->setParameter('visible', Visibility::Visible->value);
+        }
+
+        return $query;
+    }
+
+    private function latest(QueryBuilder $query): ?DateTimeImmutable
+    {
+        /** @var list<Post> $posts */
+        $posts = $query->orderBy('p.createdAt', 'DESC')->addOrderBy('p.id', 'DESC')->setMaxResults(1)->getQuery()->getResult();
+
+        return [] === $posts ? null : $posts[0]->createdAt();
+    }
+
+    /**
+     * @param class-string         $class
+     * @param array<string, mixed> $parameters
+     */
+    private function count(string $class, string $column, string $where, array $parameters): int
+    {
+        $query = $this->entityManager->createQueryBuilder()->select(\sprintf('COUNT(%s)', $column))->from($class, 't')->where($where);
+
+        foreach ($parameters as $name => $value) {
+            $query->setParameter($name, $value, $value instanceof DateTimeImmutable ? 'datetime_utc_immutable' : null);
+        }
+
+        return (int) $query->getQuery()->getSingleScalarResult();
+    }
+
+    /**
+     * Reloads the rows of a class the unit of work holds, after a bulk update changed them behind it.
+     *
+     * @param class-string $class
+     */
+    private function refreshLoaded(string $class): void
+    {
+        foreach ($this->entityManager->getUnitOfWork()->getIdentityMap()[$class] ?? [] as $entity) {
+            $this->entityManager->refresh($entity);
+        }
+    }
+
+    /**
+     * @param class-string $class
+     */
+    private function deleteWhere(string $class, string $field, string $value): int
+    {
+        $deleted = $this->entityManager->createQueryBuilder()
+            ->delete($class, 'x')
+            ->where(\sprintf('x.%s = :value', $field))
+            ->setParameter('value', $value)
+            ->getQuery()
+            ->execute();
+
+        return \is_int($deleted) ? $deleted : 0;
+    }
+
+    /**
+     * @param class-string $class
+     */
+    private function update(string $class, string $field, string $from, string $to): int
+    {
+        $changed = $this->entityManager->createQueryBuilder()
+            ->update($class, 'x')
+            ->set(\sprintf('x.%s', $field), ':to')
+            ->where(\sprintf('x.%s = :from', $field))
+            ->setParameter('to', $to)
+            ->setParameter('from', $from)
+            ->getQuery()
+            ->execute();
+
+        return \is_int($changed) ? $changed : 0;
+    }
+}

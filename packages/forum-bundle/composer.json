@@ -1,0 +1,67 @@
+{
+    "name": "phil/forum-bundle",
+    "description": "Run community forums where threads stay findable: nested sections, link or text threads, Hot sort, slow mode, timers, newcomer limits, merges and splits.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "symfony-bundle",
+        "forum",
+        "community",
+        "discussion",
+        "threads"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-mbstring": "*",
+        "doctrine/orm": "^3.8",
+        "phil/ranking": "^0.1@dev",
+        "phil/url": "^0.1.6@dev",
+        "psr/clock": "^1.0",
+        "psr/event-dispatcher": "^1.0",
+        "symfony/clock": "^8.2",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/uid": "^8.2"
+    },
+    "require-dev": {
+        "doctrine/dbal": "^4.6",
+        "phil/moderation-bundle": "^0.3@dev",
+        "phil/trust-levels": "^0.1@dev",
+        "phil/user-blocks": "^0.1@dev",
+        "phpunit/phpunit": "^13.4",
+        "symfony/cache": "^8.2",
+        "symfony/console": "^8.2"
+    },
+    "suggest": {
+        "phil/moderation-bundle": "Sends the reports on threads and replies to one moderation queue, through phil_forum.moderation.",
+        "phil/trust-levels": "Names the new accounts by their trust level, through phil_forum.newcomers.trust_levels.",
+        "phil/user-blocks": "Refuses replies between members who block each other, through phil_forum.user_blocks.",
+        "symfony/console": "Runs the timers, the archiving and the refresh of the Hot keys with the command phil:forum:maintain."
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\ForumBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\ForumBundle\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

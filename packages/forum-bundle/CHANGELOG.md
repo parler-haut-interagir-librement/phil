@@ -1,0 +1,45 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `phil/forum-bundle` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.0-alpha - 2026-12-08
+
+### Added
+
+- `PhilForumBundle` and its configuration `phil_forum`: the store and its entity manager, the policy or the moderators
+  of every forum and of each forum, the ranker, the new accounts by service or by trust level with their daily limits
+  and links, the blocks, the moderation queue and the stand-in of erased members.
+- `Forums`: a tree of forums up to eight levels deep and 500 forums under a parent, with a description, tags offered or
+  required, a slow mode and an archiving delay; moves that refuse cycles; deletion of empty forums.
+- `Threads`: threads holding a link normalised by `phil/url`, a text or both, with up to five tags; revisions and
+  deletions by the author or a moderator; pins, closings, openings, archiving, moves, hiding, slow mode and one timer
+  per thread for moderators.
+- `Replies`: replies keeping the post they answer, up to 10,000 per thread; revisions, deletions, hiding.
+- `Votes`: one vote per member and post, never against, never for one's own, a hidden or an archived post.
+- `ForumPages` and `ThreadPage`: listings by Latest, New, Top and Hot — the Hot key of `phil/ranking` — with the pinned
+  threads first, pages of a thread by date or by the Best sort of the votes, merges followed, hidden posts for the
+  moderators only, and where a reply lives now.
+- `Splits`: merges and splits that keep every post's identifier, votes and parent.
+- `ReadMarks`: one mark per member and thread, the unread threads, the unread count and the first unread reply.
+- `PostingRules`: the daily limits and the links of new accounts, the slow mode with its wait in `retryAfter`, and the
+  blocks between members.
+- `ForumMaintenance`: timers fallen due, archiving after inactivity, refresh of the Hot keys still decaying, each in a
+  bounded batch, and the forgetting of an erased member.
+- The command `phil:forum:maintain`, with symfony/console.
+- `ForumPolicyInterface` with `OpenForumPolicy`, `NewcomersInterface` with `NoNewcomers` and `TrustLevelsNewcomers`,
+  `InteractionsInterface` with `AllInteractions` and `UserBlocksInteractions`.
+- `ForumThreadTarget` and `ForumPostTarget`: the types `forum.thread` and `forum.post` of phil/moderation-bundle.
+- `ForumRepositoryInterface`, with `DoctrineForumRepository` — five tables mapped by attributes, indexed for the
+  listings, the timers and the limits — and `InMemoryForumRepository` for tests, both held to the same contract tests.
+- The events `ThreadStarted`, `ReplyPosted`, `ThreadDeleted`, `PostDeleted`, `ThreadClosed`, `ThreadOpened`,
+  `ThreadArchived`, `ThreadMoved`, `VisibilityChanged`, `ThreadsMerged` and `ThreadSplit`, carrying identifiers only.
+- The documentation in `doc/`: installation, configuration, using the forums, extension points, testing and reference.
+- `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.
+- A benchmark of the Hot listing of 1,000 threads, of a thread of 200 replies sorted by votes and of a reply posted,
+  on SQLite.
+- Instants kept in UTC: every date column is mapped as `datetime_utc_immutable` and the queries that compare instants
+  pass the same type, whatever the time zone of the PHP process.
