@@ -10,8 +10,8 @@ use Phil\CommerceLogisticsBundle\Domain\Stock\ReservationState;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Units of a SKU set aside at one location for one order, until they are shipped or given back; of those shipped, how
- * many came back from the customer. A version column refuses two changes made over the same copy: two returns of one
+ * Units of a SKU set aside at one location for one order, until they are shipped or given back, in whole or in part;
+ * of those shipped, how many came back from the customer. A version column refuses two changes made over the same copy: two returns of one
  * order taken back at once, each to its own location, cannot both count the same units.
  */
 #[ORM\Entity]
@@ -27,6 +27,10 @@ final class Reservation
 
     #[ORM\Column(name: 'returned', type: 'integer', options: ['default' => 0])]
     private int $returned = 0;
+
+    /** The units given back before they left: the rest of a line cancelled, or the whole reservation released. */
+    #[ORM\Column(name: 'released', type: 'integer', options: ['default' => 0])]
+    private int $released = 0;
 
     #[ORM\Version]
     #[ORM\Column(name: 'version', type: 'integer', options: ['default' => 1])]
@@ -70,11 +74,19 @@ final class Reservation
     }
 
     /**
-     * What is still held: the reservation less what already left.
+     * What is still held: the reservation less what already left and what was given back.
      */
     public function remaining(): int
     {
-        return $this->quantity - $this->shipped;
+        return $this->quantity - $this->shipped - $this->released;
+    }
+
+    /**
+     * The units given back before they left.
+     */
+    public function released(): int
+    {
+        return $this->released;
     }
 
     /**
@@ -125,7 +137,28 @@ final class Reservation
     {
         $this->checkHeld();
         $level->release($this->remaining());
+        $this->released += $this->remaining();
         $this->state = ReservationState::Released;
+    }
+
+    /**
+     * Gives back part of what is held: the rest of a line no longer delivered. Once nothing is held, the reservation
+     * is shipped if some of it left, released otherwise.
+     */
+    public function releasePart(StockLevel $level, int $quantity): void
+    {
+        $this->checkHeld();
+
+        if ($quantity < 1 || $quantity > $this->remaining()) {
+            throw StockRefused::quantity($quantity);
+        }
+
+        $level->release($quantity);
+        $this->released += $quantity;
+
+        if (0 === $this->remaining()) {
+            $this->state = 0 === $this->shipped ? ReservationState::Released : ReservationState::Shipped;
+        }
     }
 
     /**

@@ -10,9 +10,12 @@ Chaque type public du module.
 | `Domain\Model\Location` | `final class`, entité Doctrine | Un lieu où le stock est tenu, par priorité |
 | `Domain\Model\StockLevel` | `final class`, entité Doctrine | Le stock en main et réservé d'un *SKU* à un emplacement |
 | `Domain\Model\StockMovement` | `final class`, entité Doctrine | Une ligne du journal du stock |
-| `Domain\Model\Reservation` | `final class`, entité Doctrine | Des unités mises de côté pour une commande ; de celles qui sont parties, combien sont revenues |
+| `Domain\Model\Reservation` | `final class`, entité Doctrine | Des unités mises de côté pour une commande ; combien sont parties, combien ont été rendues avant, et de celles qui sont parties, combien sont revenues |
 | `Domain\Model\DeliveryMethod` | `final class`, entité Doctrine | Une façon dont une commande parvient à son acheteur |
-| `Domain\Model\Shipment` | `final class`, entité Doctrine | Un colis parti : les lignes, le transporteur, le suivi ; qui l'a forcé et pourquoi, pour une expédition forcée |
+| `Domain\Model\Shipment` | `final class`, entité Doctrine | Un colis parti : les lignes, le transporteur, le suivi et le moment de sa saisie ; qui l'a forcé et pourquoi, pour une expédition forcée |
+| `Domain\Model\LineCancellation` | `final class`, entité Doctrine | Des unités d'une ligne de commande qui ne partiront plus |
+| `Domain\Delivery\LineProgress` | `final readonly class` | Une ligne qui s'expédie : commandé, expédié, annulé, reste à livrer |
+| `Domain\Delivery\DeliveryExclusion` | `final readonly class` | Un mode qui dessert la commande mais que des lignes écartent, avec ces lignes |
 | `Domain\Model\ShippingCost` | `final class`, entité Doctrine | Ce qu'une expédition a vraiment coûté : le transporteur, le service, le suivi, le montant |
 | `Domain\Model\StockPolicy` | `final class`, entité Doctrine | Si un *SKU* se vend sans stock |
 | `Domain\Model\Convention`, `ConventionQuantity` | `final class`, entités Doctrine | Une convention et ses jours ; les unités d'un *SKU* préparées pour elle |
@@ -25,6 +28,7 @@ Chaque type public du module.
 | `Domain\Cost\CostShare` | `final class` | Une part d'une valeur à son taux unitaire, arrondie à la hausse à la moitié ; un coût d'approche réparti sur des lignes par `Money::allocate()` |
 | `Domain\ValueObject\ValuedStock`, `SaleCost` | `final readonly class` | Les unités avec coût de la boutique pour un *SKU* à un emplacement et leur valeur ; le coût des unités d'une vente pour un *SKU* |
 | `Domain\Event\ShipmentForced` | `final readonly class`, un `DomainEvent` | Une expédition forcée malgré les autorisations : l'expédition, la commande et qui l'a forcée |
+| `Domain\Event\ShipmentTracked` | `final readonly class`, un `DomainEvent` | Une expédition qui a reçu son numéro de suivi après son départ : l'expédition et la commande |
 | `Domain\Event\UnitsShipped`, `ShippedLine` | `final readonly class`, la première un `DomainEvent` | Les unités d'une commande qui ont quitté la tablette, par UGS et par emplacement |
 | `Domain\Model\SerialNumber` | `final class`, entité Doctrine | Une unité connue par son numéro de série, où elle est, la commande avec laquelle elle est partie |
 | `Domain\Model\ShippingDocument` | `final class`, entité Doctrine | Le numéro sous lequel un bordereau de livraison ou une liste de prélèvement a été émis |
@@ -41,20 +45,23 @@ Chaque type public du module.
 | `Domain\Exception\CostRefused` | `final class`, `DomainError` | Un coût, une couche, un coût d'approche ou une part de propriétaires qui ne peut pas être enregistré |
 | `Domain\Repository\LocationRepository`, `StockRepository`, `StockPolicyRepository`, `DeliveryMethodRepository`, `ShipmentRepository`, `ShippingCostRepository`, `ConventionRepository`, `PurchaseOrderRepository`, `SerialNumberRepository`, `ShippingDocumentRepository`, `ShippingWaveRepository` | interfaces | Le stockage du module |
 | `Domain\Contract\CostRepository` | interface | Les couches de coût et le journal des coûts |
+| `Domain\Contract\LineCancellationRepository` | interface | Le reste annulé des lignes de commande |
 | `Application\Contract\InventoryValuation` | interface | La valeur du stock, lue sans rien écrire |
 | `Application\Contract\StockOwnership` | interface | À qui appartiennent les unités qui partent d'un niveau que la boutique et des propriétaires se partagent |
 | `Application\Port\CarrierGateway` | interface | Les tarifs et les étiquettes d'un transporteur ; étiquette `phil_commerce_logistics.carrier` |
 | `Application\Port\PrintOnDemand` | interface | Les unités envoyées à l'impression ; étiquette `phil_commerce_logistics.print_on_demand` |
 | `Application\Stock` | `final readonly class` | La réception, les comptages, les ajustements avec un motif, les transferts, les réservations, leur expédition en entier ou en partie, les retours de clients ; annonce `UnitsShipped` |
-| `Application\Shipments` | `final readonly class` | L'expédition d'une commande en colis une fois autorisée, le forçage d'une expédition, ce qui reste, son exécution |
+| `Application\Shipments` | `final readonly class` | L'expédition d'une commande en colis une fois autorisée, le forçage d'une expédition, l'annulation du reste d'une ligne, la saisie tardive d'un numéro de suivi, ce qui reste de chaque ligne, son exécution ; annonce `ShipmentForced` et `ShipmentTracked` |
 | `Application\Contract\ShipmentAuthorization` | interface | Si une commande passée peut partir maintenant |
 | `Application\Contract\LineShipping` | interface | Si une ligne de commande part dans un colis ; étiquetée `phil_commerce_logistics.line_shipping` |
 | `Application\EveryLineShipping` | `final readonly class` | Expédie une ligne sauf si un des `LineShipping` étiquetés répond non |
+| `Application\Contract\DeliveryEligibility` | interface | Si une ligne de commande écarte un mode de livraison ; étiquetée `phil_commerce_logistics.delivery_eligibility` |
+| `Application\AnyDeliveryEligibility` | `final readonly class` | Écarte un mode pour une ligne dès qu'un des `DeliveryEligibility` étiquetés le fait |
 | `Application\Contract\ShipmentForcing` | interface | Qui peut forcer l'expédition d'une commande qu'aucune autorisation ne laisse partir |
 | `Application\PaidShipmentAuthorization` | `final readonly class` | Laisse partir une commande dont les paiements couvrent ce qui est dû |
 | `Application\AnyShipmentAuthorization` | `final readonly class` | Laisse partir une commande quand une des autorisations étiquetées le fait |
 | `Application\DenyShipmentForcing` | `final readonly class` | Personne ne force une expédition : l'alias par défaut de `ShipmentForcing` |
-| `Application\DeliveryOptions` | `final readonly class` | Les modes qui desservent une commande, celui qui est choisi, son coût |
+| `Application\DeliveryOptions` | `final readonly class` | Les modes qui desservent une commande qu'aucune ligne n'écarte, ceux qu'une ligne écarte et pourquoi, celui qui est choisi, son coût |
 | `Application\ShippingProcessor` | `final readonly class`, l'`OrderProcessor` du noyau | Les frais de livraison, après les promotions et avant les taxes |
 | `Application\ShippingLabels` | `final readonly class` | Les tarifs des transporteurs, les étiquettes, le coût de chaque expédition, la marge d'une commande |
 | `Application\ConventionStock` | `final readonly class` | Les quantités par convention, ce qui reste à imprimer, le chemin d'une commande passée en ligne |
@@ -68,7 +75,7 @@ Chaque type public du module.
 | `Application\LogisticsDocumentTypes` | `final readonly class`, les `DocumentTypes` du noyau | Les séries des deux documents |
 | `Application\ShippingWaves` | `final readonly class` | Les vagues d'expédition : planifiées, assignées, reportées, libérées |
 | `Application\DeferredStock` | `final readonly class`, les `StockCommitments` du noyau | Le stock d'une vente payée plus tard, réservé et libéré |
-| `Infrastructure\Doctrine\DoctrineLogisticsRepository` | `final readonly class` | Les douze dépôts sur le gestionnaire d'entités |
+| `Infrastructure\Doctrine\DoctrineLogisticsRepository` | `final readonly class` | Les treize dépôts sur le gestionnaire d'entités |
 | `Infrastructure\CanadaPost\CanadaPostCarrier` | `final class`, `CarrierGateway`, `ResetInterface` | L'API REST de Postes Canada en JSON |
 | `Infrastructure\CanadaPost\CanadaPostCredentials` | `final readonly class` | La clé, le secret, le numéro de client, le contrat et les adresses de la boutique |
 | `Infrastructure\CanadaPost\CanadaPostPayloads` | `final class` | Les corps JSON envoyés à Postes Canada et relus |

@@ -18,10 +18,12 @@ use Override;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\ValueObject\Sellable;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
+use Phil\CommerceLogisticsBundle\Application\Contract\ShipmentAuthorization;
 use Phil\CommerceLogisticsBundle\Application\Costing;
 use Phil\CommerceLogisticsBundle\Application\InventoryValue;
 use Phil\CommerceLogisticsBundle\Application\Purchasing;
 use Phil\CommerceLogisticsBundle\Application\SerialNumbers;
+use Phil\CommerceLogisticsBundle\Application\Shipments;
 use Phil\CommerceLogisticsBundle\Application\ShippingWaves;
 use Phil\CommerceLogisticsBundle\Application\Stock;
 use Phil\CommerceLogisticsBundle\Domain\Cost\CostEntryKind;
@@ -35,6 +37,7 @@ use Phil\CommerceLogisticsBundle\Domain\Model\ConventionQuantity;
 use Phil\CommerceLogisticsBundle\Domain\Model\CostEntry;
 use Phil\CommerceLogisticsBundle\Domain\Model\CostLayer;
 use Phil\CommerceLogisticsBundle\Domain\Model\DeliveryMethod;
+use Phil\CommerceLogisticsBundle\Domain\Model\LineCancellation;
 use Phil\CommerceLogisticsBundle\Domain\Model\Location;
 use Phil\CommerceLogisticsBundle\Domain\Model\PrintJob;
 use Phil\CommerceLogisticsBundle\Domain\Model\PurchaseOrder;
@@ -49,6 +52,7 @@ use Phil\CommerceLogisticsBundle\Domain\Model\StockMovement;
 use Phil\CommerceLogisticsBundle\Domain\Model\StockPolicy;
 use Phil\CommerceLogisticsBundle\Domain\Purchasing\PurchaseLine;
 use Phil\CommerceLogisticsBundle\Domain\Stock\MovementKind;
+use Phil\CommerceLogisticsBundle\Domain\Stock\ReservationState;
 use Phil\CommerceLogisticsBundle\Domain\ValueObject\SaleCost;
 use Phil\CommerceLogisticsBundle\Domain\ValueObject\ValuedStock;
 use Phil\CommerceLogisticsBundle\Infrastructure\Doctrine\DoctrineLogisticsRepository;
@@ -700,10 +704,60 @@ abstract class ServerTestCase extends TestCase
         );
     }
 
+    /**
+     * VA02 and VA03: the rest of a line cancelled, its reservation partly given back, and a tracking number entered
+     * after the parcel left, each read back in a new unit of work.
+     */
+    public function testCancellationsPartReleasesAndLateTrackingAreReadBack(): void
+    {
+        $at = new DateTimeImmutable('2026-12-06 10:00:00');
+        $this->repository->addLocation(Location::of('warehouse', 'Entrepôt', 10));
+        $this->entityManager->flush();
+        $stock = new Stock($this->repository, $this->repository);
+        $authorization = new class implements ShipmentAuthorization {
+            #[Override]
+            public function authorizes(Order $order): bool
+            {
+                return true;
+            }
+        };
+        $shipments = new Shipments($stock, $this->repository, $authorization, cancellations: $this->repository);
+        $stock->receive('GAME', 'warehouse', 10, $at);
+        $this->entityManager->flush();
+        $cad = Money::of(1_000, Currency::of('CAD'));
+        $order = Order::open('2026-0042', Currency::of('CAD'));
+        $order->add(Sellable::of(SellableReference::of('product', 'GAME'), 'Jeu', $cad, 'goods'), 10, $cad);
+        $order->place($at);
+
+        $stock->reserve($order, $at);
+        $this->entityManager->flush();
+        $shipment = $shipments->ship($order, $at, ['product:GAME' => 6], 'Canada Post');
+        $this->entityManager->flush();
+
+        $shipments->cancelLeft($order, 'product:GAME', $at->modify('+2 days'), 3);
+        $shipments->cancelLeft($order, 'product:GAME', $at->modify('+1 day'), 1);
+        $shipments->track($shipment, '7023210039414604', $at->modify('+3 hours'));
+
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        self::assertSame([[1, '2026-12-07 10:00:00'], [3, '2026-12-08 10:00:00']], array_map(static fn (LineCancellation $cancellation): array => [$cancellation->quantity, $cancellation->cancelledAt->format('Y-m-d H:i:s')], $this->repository->cancellationsOf('2026-0042')));
+        self::assertSame([], $this->repository->cancellationsOf('2026-0043'));
+        $reservation = $this->repository->reservationsOf('2026-0042')[0];
+        self::assertSame([6, 4, 0, ReservationState::Shipped], [$reservation->shipped(), $reservation->released(), $reservation->remaining(), $reservation->state()]);
+        self::assertSame([4, 0], [$this->repository->level('GAME', 'warehouse')?->onHand(), $this->repository->level('GAME', 'warehouse')?->reserved()]);
+        $tracked = $this->repository->shipmentsOf('2026-0042')[0];
+        self::assertSame(['7023210039414604', '2026-12-06 13:00:00', true], [$tracked->tracking, $tracked->trackedAt?->format('Y-m-d H:i:s'), $tracked->isTracked()]);
+        self::assertSame(['product:GAME' => 0], $shipments->left($order));
+    }
+
     public function testADatabaseOfTheFirstVersionGainsItsNewColumnsAndKeepsItsRows(): void
     {
         $connection = $this->entityManager->getConnection();
         $connection->executeStatement('ALTER TABLE phil_commerce_logistics_reservation DROP COLUMN returned');
+        $connection->executeStatement('ALTER TABLE phil_commerce_logistics_reservation DROP COLUMN released');
+        $connection->executeStatement('ALTER TABLE phil_commerce_logistics_shipment DROP COLUMN tracked_at');
+        $connection->executeStatement('DROP TABLE phil_commerce_logistics_line_cancellation');
         $connection->executeStatement('ALTER TABLE phil_commerce_logistics_reservation DROP COLUMN version');
         $connection->executeStatement('ALTER TABLE phil_commerce_logistics_purchase_order DROP COLUMN line_terms');
         $connection->executeStatement('ALTER TABLE phil_commerce_logistics_purchase_order DROP COLUMN version');
@@ -737,9 +791,9 @@ abstract class ServerTestCase extends TestCase
         }
 
         sort($created);
-        self::assertSame(['phil_commerce_logistics_cost_entry', 'phil_commerce_logistics_cost_layer'], $created);
+        self::assertSame(['phil_commerce_logistics_cost_entry', 'phil_commerce_logistics_cost_layer', 'phil_commerce_logistics_line_cancellation'], $created);
         self::assertSame(
-            ['phil_commerce_logistics_purchase_order' => [['line_terms', 'version'], 0, 0, 0, 0], 'phil_commerce_logistics_reservation' => [['returned', 'version'], 0, 0, 0, 0], 'phil_commerce_logistics_stock_movement' => [['reason'], 0, 0, 0, 0]],
+            ['phil_commerce_logistics_purchase_order' => [['line_terms', 'version'], 0, 0, 0, 0], 'phil_commerce_logistics_reservation' => [['returned', 'released', 'version'], 0, 0, 0, 0], 'phil_commerce_logistics_shipment' => [['tracked_at'], 0, 0, 0, 0], 'phil_commerce_logistics_stock_movement' => [['reason'], 0, 0, 0, 0]],
             $this->alterations($diffs),
         );
 
@@ -751,7 +805,7 @@ abstract class ServerTestCase extends TestCase
 
         $reservation = $this->repository->reservationsOf('2026-0001')[0] ?? null;
         self::assertInstanceOf(Reservation::class, $reservation);
-        self::assertSame([3, 0, 3], [$reservation->shipped(), $reservation->returned(), $reservation->returnable()]);
+        self::assertSame([3, 0, 3, 0, 0], [$reservation->shipped(), $reservation->returned(), $reservation->returnable(), $reservation->released(), $reservation->remaining()]);
         $line = $this->repository->findPurchaseOrder('PO-1')?->line('DICE');
         self::assertSame([4, null, null], [$line?->units, $line?->unitCost, $line?->owner]);
 

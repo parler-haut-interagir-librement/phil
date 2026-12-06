@@ -96,6 +96,34 @@ final readonly class EmailedGiftCards implements LineShipping
 }
 ```
 
+## `DeliveryEligibility`
+
+`Application\Contract\DeliveryEligibility` says whether an order line rules a delivery method out. A service
+implementing it is tagged `phil_commerce_logistics.delivery_eligibility` by autoconfiguration; `DeliveryOptions` asks
+them through `AnyDeliveryEligibility`, and a method is withdrawn from the order once one says a line that ships
+excludes it — see [Delivery](delivery.md#methods-an-item-rules-out).
+
+| Method | Contract |
+|---|---|
+| `excludes(DeliveryMethod $method, OrderLine $line): bool` | Whether the line rules the method out; `false` for every line or method the service does not know |
+
+```php
+use Phil\CommerceBundle\Domain\ValueObject\OrderLine;
+use Phil\CommerceLogisticsBundle\Application\Contract\DeliveryEligibility;
+use Phil\CommerceLogisticsBundle\Domain\Model\DeliveryMethod;
+
+/** The envelope carries flat items only. */
+final readonly class FlatItemsInEnvelopes implements DeliveryEligibility
+{
+    public function __construct(private BoxedProducts $boxed) {}
+
+    public function excludes(DeliveryMethod $method, OrderLine $line): bool
+    {
+        return 'envelope' === $method->code && $this->boxed->needsABox($line->reference->id);
+    }
+}
+```
+
 ## `ShipmentForcing`
 
 `Application\Contract\ShipmentForcing` says who may ship an order no authorization lets leave, through `Shipments::force()`.
@@ -148,6 +176,7 @@ with or without costing. See [Costing](costing.md).
 |---|---|---|
 | `Domain\Event\UnitsShipped` | `Stock`, through the service `event_dispatcher` when there is one | Units left the shelf: once per `ship()` or `shipPart()` that moved units, a line per SKU and location |
 | `Domain\Event\ShipmentForced` | `Shipments`, through the service `event_dispatcher` when there is one | Someone forced a shipment no authorization let leave, once it is kept |
+| `Domain\Event\ShipmentTracked` | `Shipments`, through the service `event_dispatcher` when there is one | A shipment that left without its number received it, from the counter's receipt |
 
 The events carry identifiers and counts only — see [Shipments](shipments.md#units-shipped).
 
@@ -162,6 +191,7 @@ its own under the same contract. `DoctrineLogisticsRepository` implements them a
 | `LocationRepository` | The locations, and those open |
 | `DeliveryMethodRepository` | The delivery methods, and those active |
 | `ShipmentRepository` | The shipments of an order |
+| `Domain\Contract\LineCancellationRepository` | The cancelled rest of an order's lines, oldest first |
 | `ShippingCostRepository` | One cost per shipment, and the costs of an order |
 | `StockPolicyRepository` | Whether each SKU sells without stock |
 | `ConventionRepository` | Conventions, the quantities prepared for them, `conventionsMeeting()` and `conventionSkus()` in one query each, and the units sent to print |
@@ -176,8 +206,8 @@ its own under the same contract. `DoctrineLogisticsRepository` implements them a
 | Service | How an application relies on it |
 |---|---|
 | `Stock` | Receives, counts, adjusts, transfers, reserves, ships and takes customer returns back; public — see [Stock](stock.md) |
-| `Shipments` | Ships in one parcel or several, with carrier and tracking; public — see [Shipments](shipments.md) |
-| `DeliveryOptions` | The delivery methods of a zone, their prices and estimated days; public — see [Delivery](delivery.md) |
+| `Shipments` | Ships in one parcel or several, with carrier and tracking, cancels the rest of a line, enters a tracking number later; public — see [Shipments](shipments.md) |
+| `DeliveryOptions` | The delivery methods of a zone that no item rules out, their prices and estimated days, and those an item rules out; public — see [Delivery](delivery.md) |
 | `ShippingLabels` | The carriers' rates and labels, the cost of each shipment, an order's margin; public — see [Carriers](carriers.md) |
 | `ConventionStock` | The quantities prepared per convention, what is left to print, the route of an order placed online; public — see [Conventions](conventions.md) |
 | `Purchasing` | Purchase orders, the unit cost and owner of their lines, and their receipts; public — see [Purchasing](purchasing.md) |

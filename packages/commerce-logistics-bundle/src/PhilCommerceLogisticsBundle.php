@@ -7,7 +7,9 @@ namespace Phil\CommerceLogisticsBundle;
 use LogicException;
 use Override;
 use Phil\CommerceBundle\Application\TaxOrderProcessor;
+use Phil\CommerceLogisticsBundle\Application\AnyDeliveryEligibility;
 use Phil\CommerceLogisticsBundle\Application\AnyShipmentAuthorization;
+use Phil\CommerceLogisticsBundle\Application\Contract\DeliveryEligibility;
 use Phil\CommerceLogisticsBundle\Application\Contract\InventoryValuation;
 use Phil\CommerceLogisticsBundle\Application\Contract\LineShipping;
 use Phil\CommerceLogisticsBundle\Application\Contract\ShipmentAuthorization;
@@ -75,6 +77,9 @@ final class PhilCommerceLogisticsBundle extends AbstractBundle
 
     /** What says whether a line leaves in a parcel; a line ships unless one of them says no. */
     public const string LINE_SHIPPING_TAG = 'phil_commerce_logistics.line_shipping';
+
+    /** What says whether an order line rules a delivery method out; a method is offered unless one of them says so. */
+    public const string DELIVERY_ELIGIBILITY_TAG = 'phil_commerce_logistics.delivery_eligibility';
 
     /** The core's tags, by their values: a module names them without reading the core's bundle class. */
     private const string DOCUMENT_TYPES_TAG = 'phil_commerce.document_types';
@@ -185,6 +190,7 @@ final class PhilCommerceLogisticsBundle extends AbstractBundle
         $builder->registerForAutoconfiguration(PrintOnDemand::class)->addTag(self::PRINT_ON_DEMAND_TAG);
         $builder->registerForAutoconfiguration(ShipmentAuthorization::class)->addTag(self::SHIPMENT_AUTHORIZATION_TAG);
         $builder->registerForAutoconfiguration(LineShipping::class)->addTag(self::LINE_SHIPPING_TAG);
+        $builder->registerForAutoconfiguration(DeliveryEligibility::class)->addTag(self::DELIVERY_ELIGIBILITY_TAG);
         $this->loadCarriers($config, $container);
 
         /** @var array{delivery_note_prefix: string, picking_slip_prefix: string, digits: int} $documents */
@@ -199,7 +205,12 @@ final class PhilCommerceLogisticsBundle extends AbstractBundle
             return;
         }
 
-        $services->set(DeliveryOptions::class)->autowire()->public();
+        // A method serving the order is offered unless a module's DeliveryEligibility rules it out for one of the lines
+        // that ship.
+        $services->set(DeliveryOptions::class)->autowire()
+            ->arg('$eligibility', inline_service(AnyDeliveryEligibility::class)->args([tagged_iterator(self::DELIVERY_ELIGIBILITY_TAG)]))
+            ->arg('$lineShipping', inline_service(EveryLineShipping::class)->args([tagged_iterator(self::LINE_SHIPPING_TAG)]))
+            ->public();
         // An order processor after the promotions, whose discounts reach the free-delivery threshold, and before the
         // core's taxes. The catalogue's processor is named by its class, without depending on the catalogue: the
         // constraint is ignored when the catalogue is not installed.
