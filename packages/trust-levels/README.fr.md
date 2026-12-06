@@ -1,7 +1,10 @@
-<!-- phil-dev source-sha256=37dd10d099e7012bb77b3f6af26d587d01bb00bcedb8f954c7eb2db75d93099b -->
+<!-- phil-dev source-sha256=f0c8abc6370402f840ecd6c18bcfa0ac51bfa85a27ec950260c78b284edbdb8f -->
 # phil/trust-levels
 
-**Les membres gagnent des droits à mesure qu'ils montrent leur fiabilité, sans jamais voir de score : des niveaux atteints par leur activité, gardés avec une marge et un délai de grâce, fixés à la main au besoin, et qui ouvrent des privilèges comme publier des liens, créer un groupe, masquer un contenu jusqu'à ce que la modération l'examine, ou parler sous un pseudonyme que la modération peut toujours lever.**
+**Les membres gagnent des droits à mesure qu'ils montrent leur fiabilité, sans jamais voir de score : des niveaux
+atteints par leur activité, gardés avec une marge et un délai de grâce, fixés à la main au besoin, et qui ouvrent des
+privilèges comme publier des liens, créer un groupe, masquer un contenu jusqu'à ce que la modération l'examine, ou
+parler sous un pseudonyme que la modération peut toujours lever.**
 
 phil/trust-levels donne à une application — une communauté, une plateforme de cours, un club — les niveaux de
 confiance d'un forum, sans le karma. Une **échelle** liste les niveaux du niveau d'entrée vers le haut, ce qui mène à
@@ -26,8 +29,9 @@ chacun est porté, et en lève un avec une raison, chaque fois distribuée pour 
 
 C'est une bibliothèque PHP simple, fondée sur `psr/clock` et `psr/event-dispatcher`. Les niveaux et les pseudonymes
 vivent dans des dépôts de données derrière deux interfaces, en mémoire pour les tests et les scripts. Elle ne lit que
-les actes, jamais ce qu'un membre lit, ne garde aucun état entre les appels et s'exécute dans un *worker*. Les pages,
-les tables de base de données et les évaluations planifiées relèvent de l'application ou d'un bundle.
+les actes, jamais ce qu'un membre lit, ne garde aucun état entre les appels et s'exécute dans un *worker*. Les pages
+relèvent de l'application ; dans Symfony, `phil/trust-levels-bundle` apporte l'échelle depuis la configuration, les
+tables de base de données, les évaluations planifiées et les membres de confiance qui masquent pour la modération.
 
 ## État
 
@@ -40,7 +44,7 @@ les tables de base de données et les évaluations planifiées relèvent de l'ap
 | Changements avec les privilèges ouverts et fermés, distribués comme événements ; nouveaux venus | Implémenté et testé |
 | Pseudonymes par contexte pour les membres de confiance, consignés, levés avec une raison et journalisés | Implémenté et testé |
 | Dépôts de données en mémoire | Implémenté et testé |
-| Un bundle Symfony : services depuis la configuration, dépôts Doctrine, évaluations planifiées, adaptateur de modération | Non écrit |
+| Un bundle Symfony : services depuis la configuration, dépôts Doctrine, évaluations planifiées, adaptateur de modération | Dans `phil/trust-levels-bundle` |
 
 ## Documentation
 

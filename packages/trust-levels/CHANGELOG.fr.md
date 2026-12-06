@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5554c6a14819e7ade846584f91391dbdd60d61b228e79e7c7c53e2a662c1e758 -->
+<!-- phil-dev source-sha256=be900482b02f7ff8995419d53929e3937f7501d19765b0080f91b5814e6abaee -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/trust-levels` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Corrigé
+
+- La documentation renvoie à `phil/trust-levels-bundle` pour l'adaptateur de `TrustedHiders` et pour le bundle
+  Symfony, au lieu de montrer comment écrire l'adaptateur et d'annoncer le bundle comme non écrit : le README,
+  [Privilèges](doc/fr/privileges.md) et [Points d'extension](doc/fr/extension-points.md).
 
 ## 0.1.0-alpha - 2026-12-02
 
