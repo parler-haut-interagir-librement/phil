@@ -426,7 +426,7 @@ final readonly class Builder
         $inner = $this->content($node, true);
         $address = $node->option ?? trim($node->text());
 
-        return !self::isEmailAddress($address) || $inLink ? $inner : '<a href="mailto:'.self::escape($address).'">'.$inner.'</a>';
+        return !$this->isEmailAddress($address) || $inLink ? $inner : '<a href="mailto:'.self::escape($address).'">'.$inner.'</a>';
     }
 
     /**
@@ -500,7 +500,7 @@ final readonly class Builder
     /**
      * An address `phil/email-address` reads, a domain in any script; the address is already trimmed.
      */
-    private static function isEmailAddress(string $value): bool
+    private function isEmailAddress(string $value): bool
     {
         try {
             EmailAddress::parse($value);

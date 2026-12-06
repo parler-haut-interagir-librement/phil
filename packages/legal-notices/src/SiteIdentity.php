@@ -94,7 +94,7 @@ final readonly class SiteIdentity
             throw InvalidLegalNotice::because('invalid_field', \sprintf('The field "%s" is UTF-8 text of 1000 bytes at most, without control characters%s.', $field->value, $field->isMultiline() ? '' : ', on one line'));
         }
 
-        if (Field::ContactEmail === $field && !self::isEmailAddress($value)) {
+        if (Field::ContactEmail === $field && !$this->isEmailAddress($value)) {
             throw InvalidLegalNotice::because('invalid_email', \sprintf('The field "contact_email" is an e-mail address: %s is not.', InvalidLegalNotice::quote($value)));
         }
 
@@ -104,7 +104,7 @@ final readonly class SiteIdentity
     /**
      * An address `phil/email-address` reads, a domain in any script; the value is already trimmed.
      */
-    private static function isEmailAddress(string $value): bool
+    private function isEmailAddress(string $value): bool
     {
         try {
             EmailAddress::parse($value);

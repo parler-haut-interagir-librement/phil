@@ -173,7 +173,7 @@ final class Form
     {
         // An address is personal data: the message names the recipient by its position, never by its address.
         foreach ($recipients as $position => $recipient) {
-            if (!self::isEmailAddress($recipient)) {
+            if (!$this->isEmailAddress($recipient)) {
                 throw InvalidForm::because(\sprintf('The recipient %d of the notifications is not an email address.', $position + 1));
             }
         }
@@ -486,7 +486,7 @@ final class Form
     /**
      * An address `phil/email-address` reads as written: no space around it, a domain in any script.
      */
-    private static function isEmailAddress(string $value): bool
+    private function isEmailAddress(string $value): bool
     {
         if ($value !== trim($value, " \t\r\n")) {
             return false;

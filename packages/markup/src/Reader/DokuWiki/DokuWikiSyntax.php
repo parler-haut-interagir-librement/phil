@@ -151,7 +151,7 @@ final readonly class DokuWikiSyntax implements Syntax
         $cursor->advance();
         $address = $spans->through($cursor, '>');
 
-        if (null === $address || !self::isEmailAddress($address)) {
+        if (null === $address || !$this->isEmailAddress($address)) {
             $cursor->moveTo($start);
 
             return null;
@@ -180,7 +180,7 @@ final readonly class DokuWikiSyntax implements Syntax
         $html = $spans->parse($parts[1] ?? $target, true);
 
         return match (true) {
-            self::isEmailAddress($target) => $spans->link('mailto:'.$target, $html),
+            $this->isEmailAddress($target) => $spans->link('mailto:'.$target, $html),
             WikiLinks::isAddress($target) => $spans->link($target, $html),
             str_contains($target, '>') => $html,
             default => $spans->link($spans->links->page(strtolower($target)), $html),
@@ -461,7 +461,7 @@ final readonly class DokuWikiSyntax implements Syntax
     /**
      * An address `phil/email-address` reads as written: no space around it, a domain in any script.
      */
-    private static function isEmailAddress(string $value): bool
+    private function isEmailAddress(string $value): bool
     {
         if ($value !== trim($value, " \t\r\n")) {
             return false;

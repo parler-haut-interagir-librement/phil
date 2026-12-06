@@ -74,7 +74,7 @@ final readonly class Email implements Content
     private function addresses(array $addresses, string $field): array
     {
         foreach ($addresses as $address) {
-            if (!self::isEmailAddress($address)) {
+            if (!$this->isEmailAddress($address)) {
                 throw InvalidContent::of($field, 'an e-mail address');
             }
         }
@@ -90,7 +90,7 @@ final readonly class Email implements Content
     /**
      * An address `phil/email-address` reads as written: no space around it, a domain in any script.
      */
-    private static function isEmailAddress(string $value): bool
+    private function isEmailAddress(string $value): bool
     {
         if ($value !== trim($value, " \t\r\n")) {
             return false;

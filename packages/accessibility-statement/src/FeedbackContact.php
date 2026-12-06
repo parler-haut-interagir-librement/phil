@@ -26,7 +26,7 @@ final readonly class FeedbackContact
             throw InvalidStatement::because('feedback_channel', 'The feedback contact gives an email, a telephone, a page or a postal address.');
         }
 
-        if (null !== $email && !self::isEmailAddress($email)) {
+        if (null !== $email && !$this->isEmailAddress($email)) {
             throw InvalidStatement::because('feedback_email', 'The feedback email is not an email address.');
         }
 
@@ -54,7 +54,7 @@ final readonly class FeedbackContact
     /**
      * An address `phil/email-address` reads as written: no space around it, a domain in any script.
      */
-    private static function isEmailAddress(string $value): bool
+    private function isEmailAddress(string $value): bool
     {
         if ($value !== trim($value, " \t\r\n")) {
             return false;

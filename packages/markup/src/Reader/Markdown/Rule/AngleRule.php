@@ -40,7 +40,7 @@ final readonly class AngleRule implements InlineRule
                 return InlineParser::link($address, InlineParser::escape($address));
             }
 
-            if (self::isEmailAddress($address)) {
+            if ($this->isEmailAddress($address)) {
                 return InlineParser::link('mailto:'.$address, InlineParser::escape($address));
             }
         }
@@ -79,7 +79,7 @@ final readonly class AngleRule implements InlineRule
     /**
      * An address `phil/email-address` reads, a domain in any script; the address holds no space nor line break.
      */
-    private static function isEmailAddress(string $value): bool
+    private function isEmailAddress(string $value): bool
     {
         try {
             EmailAddress::parse($value);

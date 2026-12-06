@@ -38,7 +38,7 @@ final readonly class TokenMemberResolver implements MemberResolver
 
         $identifier = $user->getUserIdentifier();
 
-        if (self::isEmailAddress($identifier)) {
+        if ($this->isEmailAddress($identifier)) {
             throw new LogicException('The user identifier of the security token is an email address, although phil_terms.stable_identifiers declares it never is: name a resolver that gives a stable identifier in phil_terms.member_resolver.');
         }
 
@@ -49,7 +49,7 @@ final readonly class TokenMemberResolver implements MemberResolver
      * Any form an email address can take, so that none passes for a stable identifier: letters of any script, a quoted
      * part before the @, an IP address for a domain.
      */
-    private static function isEmailAddress(string $identifier): bool
+    private function isEmailAddress(string $identifier): bool
     {
         try {
             EmailAddress::parse($identifier, new SyntaxPolicy(internationalLocalPart: true, quotedLocalPart: true, ipLiteral: true));

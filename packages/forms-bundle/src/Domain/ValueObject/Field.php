@@ -284,7 +284,7 @@ final readonly class Field
     {
         return match (true) {
             null !== $this->maxLength && mb_strlen($value) > $this->maxLength => 'too_long',
-            FieldType::Email === $this->type && !self::isEmailAddress($value) => 'email',
+            FieldType::Email === $this->type && !$this->isEmailAddress($value) => 'email',
             FieldType::Url === $this->type && 1 !== preg_match('{^https?://[^\s/]+\S*$}iD', $value) => 'url',
             (FieldType::Date === $this->type || FieldType::BirthDate === $this->type) && !self::isDate($value) => 'date',
             FieldType::BirthDate === $this->type && !$this->isBirthDate($value, $today) => 'birth_date',
@@ -440,7 +440,7 @@ final readonly class Field
     /**
      * An address `phil/email-address` reads, a domain in any script; the value is already trimmed.
      */
-    private static function isEmailAddress(string $value): bool
+    private function isEmailAddress(string $value): bool
     {
         try {
             EmailAddress::parse($value);
