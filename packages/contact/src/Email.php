@@ -29,12 +29,9 @@ final readonly class Email implements Stringable
         $domain = false === $at ? '' : mb_strtolower(substr($text, $at + 1));
         $local = false === $at ? '' : substr($text, 0, $at);
 
-        // At most 254 bytes as written, the at sign included, whatever the length of the domain's ASCII form.
-        if ('' === $domain || \strlen($local) + \strlen($domain) >= 254) {
-            throw InvalidContact::email($input);
-        }
-
-        // A quoted part before the @ stays an address, as a card may carry one: `"a,da"@example.com`.
+        // At most 254 bytes as written, the at sign included, whatever the length of the domain's ASCII form: the
+        // limit `phil/email-address` reads. A quoted part before the @ stays an address, as a card may carry one:
+        // `"a,da"@example.com`.
         try {
             EmailAddress::parse($local.'@'.$domain, new SyntaxPolicy(quotedLocalPart: true));
         } catch (InvalidEmailAddress) {
