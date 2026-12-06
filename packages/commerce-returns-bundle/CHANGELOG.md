@@ -21,6 +21,15 @@ CREATE TABLE phil_commerce_return_order_lock (requests INT NOT NULL, version INT
   `phil_commerce_return_order_lock`, under a version; `DoctrineReturnRepository::lockOrder()` inserts it at the order's
   first request and changes it at each later one.
 
+- Returns without an account (VA08): `GuestReturns`, enabled by `guest_returns`, opens a guest order's returns with
+  its number and the email address given at checkout, which the application tells through the new contract
+  `GuestContacts`. `open()` gives the token of a signed link for the application to send to that address;
+  `order()`, `returns()` and `request()` then read the order, list its returns and ask for one. `GuestReturnLinks`
+  signs the tokens with an HMAC-SHA256 under a key derived from `guest_returns.secret`; `guest_returns.link_minutes`
+  bounds them, a day by default, and `guest_returns.rate_limiter` the links asked for each order.
+- `ReturnRefused::guestNotFound()` and `ReturnRefused::guestLinkInvalid()`.
+- `ext-sodium` is required, for the base64url of the links.
+
 ### Changed
 
 - `ReturnRepository` declares `lockOrder(string $orderNumber)`, which `Returns::request()` calls before it reads the
@@ -29,6 +38,9 @@ CREATE TABLE phil_commerce_return_order_lock (requests INT NOT NULL, version INT
 
 ### Security
 
+- An unknown order, an order bought with an account, one with no address on file and an address that does not match
+  get the same refusal of a guest return, after the same work — the addresses compared as SHA-256 digests in constant
+  time —, so that the refusal tells nothing of which it was.
 - Two requests of one order made at once no longer hold the same units: each read the returns already holding units,
   found the same ones and wrote its own, so that more units than the order had were returned and refunded. The second
   request's flush is now refused — Doctrine's `OptimisticLockException`, or `UniqueConstraintViolationException` when

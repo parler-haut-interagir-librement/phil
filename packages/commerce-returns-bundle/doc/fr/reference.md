@@ -24,10 +24,13 @@ Chaque type public du module.
 | `Application\ReturnDocumentTypes` | `final readonly class`, le `DocumentTypes` du noyau | La série `return_slip` |
 | `Application\Settlement` | `final readonly class` | La façon dont un retour a été réglé |
 | `Application\ReturnsGateway` | `final readonly class`, le `PaymentGateway` du noyau | La méthode `exchange` |
+| `Application\GuestReturns` | `final readonly class` | Les retours sans compte : le lien ouvert par le numéro et le courriel, la commande, ses retours, une demande |
+| `Application\GuestReturnLinks` | `final readonly class` | Les jetons signés des liens des retours sans compte |
 | `Application\Port\Restocking` | interface | Remet des unités sur la tablette ; autoconfigurée |
 | `Application\Port\StoreCreditGranter` | interface | Accorde un crédit en magasin |
 | `Application\Contract\SetParts`, `SpecialDiscounts`, `ShipmentDates` | interfaces | Les parties d'un ensemble, les promotions spéciales, la dernière expédition d'une commande |
 | `Application\Contract\ReturnLabels`, `ReturnSlipRenderer` | interfaces | L'étiquette d'un transporteur, un bordereau en PDF |
+| `Application\Contract\GuestContacts` | interface | Le courriel qu'une cliente sans compte a donné pour une commande |
 | `Infrastructure\Doctrine\DoctrineReturnRepository` | `final readonly class` | Le dépôt sur le gestionnaire d'entités |
 | `Infrastructure\StoredValue\StoredValueStoreCredit` | `final readonly class` | Le crédit en magasin par `phil/commerce-stored-value-bundle` |
 | `Infrastructure\Catalog\CatalogSetParts` | `final readonly class` | Les ensembles par `phil/commerce-catalog-bundle` |

@@ -61,6 +61,16 @@ autorisé. L'application l'implémente — un adaptateur par transporteur — et
 |---|---|
 | `labelFor(ReturnRequest $return, DateTimeImmutable $at): ReturnLabel` | Le transporteur, le numéro de suivi, et la référence propre à l'adaptateur vers le fichier de l'étiquette |
 
+### `GuestContacts`
+
+`Phil\CommerceReturnsBundle\Application\Contract\GuestContacts` — le courriel qu'une cliente sans compte a donné pour
+une commande. Le noyau ne garde aucun courriel : le paiement de l'application l'implémente et fait pointer le port vers
+son service quand elle active `guest_returns`.
+
+| Méthode | Contrat |
+|---|---|
+| `emailOf(string $orderNumber): ?string` | Le courriel donné au paiement ; `null` quand la commande est inconnue ou qu'aucun n'a été donné |
+
 ### `ReturnSlipRenderer`
 
 `Phil\CommerceReturnsBundle\Application\Contract\ReturnSlipRenderer` — produit un bordereau en PDF.
@@ -91,6 +101,10 @@ version comparée puis remplacée, dans la même transaction que le retour qu'el
 | `logistics_restocking.enabled` | Remet les unités revendables dans le stock de `phil/commerce-logistics-bundle`, qui doit être enregistré ; désactivé par défaut |
 | `logistics_restocking.location` | Le code de l'emplacement où va chaque retour, de 1 à 64 caractères ; `null`, la valeur par défaut, pour celui d'où chaque *SKU* est parti |
 | `slips.prefix`, `slips.digits` | Le préfixe et les chiffres des numéros de bordereau ; `RS-` et 8 par défaut |
+| `guest_returns.enabled` | Les retours sans compte par `GuestReturns`, l'application implémentant `GuestContacts` ; désactivé par défaut |
+| `guest_returns.secret` | Le secret qui signe les liens, 32 octets ou plus ; requis quand c'est activé — une variable d'environnement, par exemple |
+| `guest_returns.link_minutes` | Combien de temps un lien ouvre les retours de la commande ; 1440, un jour, par défaut |
+| `guest_returns.rate_limiter` | Le service d'une fabrique de `symfony/rate-limiter` qui borne les liens demandés pour chaque commande ; `null`, la valeur par défaut, pour aucune |
 
 Une limite de débit compte dans le stockage que nomme sa fabrique : derrière un répartiteur de charge, un stockage
 partagé par tous les serveurs, pour qu'un client ne puisse pas dépenser la limite une fois par serveur.
@@ -114,3 +128,4 @@ remplace dans ses propres traductions.
 | `Returns` | Les demandes, les étapes, le règlement, l'expiration, les étiquettes, l'anonymisation ; public — voyez [Retours](returns.md) |
 | `ReturnCreditNotes` | Émet la note de crédit d'un retour ; public — voyez [Notes de crédit et bordereaux](credit-notes-and-slips.md) |
 | `ReturnSlips` | Le bordereau d'un retour autorisé, et son PDF ; public, enregistré quand un moteur de rendu l'est |
+| `GuestReturns` | Les retours sans compte, par un lien signé ; public, enregistré avec `guest_returns` — voyez [Retours](returns.md) |
