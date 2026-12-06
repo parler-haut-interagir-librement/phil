@@ -102,4 +102,17 @@ final class ReturnRefused extends DomainException implements DomainError
     {
         return new self(\sprintf('The return %s is %s: a credit note waits until its goods were received.', $id, $state->value));
     }
+
+    /**
+     * The one refusal of a return asked without an account, whatever was wrong: the order, or the address.
+     */
+    public static function guestNotFound(): self
+    {
+        return new self('No order bought without an account matches this number and this email address.');
+    }
+
+    public static function guestLinkInvalid(): self
+    {
+        return new self('This return link is wrong or expired: ask for a new one with the order number and the email address.');
+    }
 }

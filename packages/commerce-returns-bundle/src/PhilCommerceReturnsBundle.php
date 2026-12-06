@@ -6,11 +6,14 @@ namespace Phil\CommerceReturnsBundle;
 
 use LogicException;
 use Override;
+use Phil\CommerceReturnsBundle\Application\Contract\GuestContacts;
 use Phil\CommerceReturnsBundle\Application\Contract\ReturnLabels;
 use Phil\CommerceReturnsBundle\Application\Contract\ReturnSlipRenderer;
 use Phil\CommerceReturnsBundle\Application\Contract\SetParts;
 use Phil\CommerceReturnsBundle\Application\Contract\ShipmentDates;
 use Phil\CommerceReturnsBundle\Application\Contract\SpecialDiscounts;
+use Phil\CommerceReturnsBundle\Application\GuestReturnLinks;
+use Phil\CommerceReturnsBundle\Application\GuestReturns;
 use Phil\CommerceReturnsBundle\Application\Port\Restocking;
 use Phil\CommerceReturnsBundle\Application\Port\StoreCreditGranter;
 use Phil\CommerceReturnsBundle\Application\ReturnCreditNotes;
@@ -48,7 +51,8 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_it
  * module plugs an adapter in when the application registers it: store credit on `phil/commerce-stored-value-bundle`,
  * sets on `phil/commerce-catalog-bundle`, specials on `phil/commerce-promotions-bundle`, shipment dates on
  * `phil/commerce-logistics-bundle`, whose stock also takes the resellable units back when `logistics_restocking` is
- * enabled; slips are drawn with `phil/paged-media` when it is installed.
+ * enabled; slips are drawn with `phil/paged-media` when it is installed. Returns asked without an account open with
+ * `guest_returns`, the application implementing `GuestContacts`.
  *
  * ```yaml
  * phil_commerce_returns:
@@ -60,6 +64,7 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_it
  *     rate_limiter: limiter.returns
  *     logistics_restocking: { location: returns }
  *     slips: { prefix: 'RS-', digits: 8 }
+ *     guest_returns: { secret: '%env(RETURN_LINK_SECRET)%', link_minutes: 1440, rate_limiter: limiter.guest_returns }
  * ```
  */
 final class PhilCommerceReturnsBundle extends AbstractBundle
@@ -139,6 +144,22 @@ final class PhilCommerceReturnsBundle extends AbstractBundle
                         ->integerNode('digits')->info('The digits each slip number is padded to.')->defaultValue(8)->min(1)->max(18)->end()
                     ->end()
                 ->end()
+                ->arrayNode('guest_returns')
+                    ->info('Returns asked without an account: the order number and the email address open a signed link; the application implements GuestContacts.')
+                    ->canBeEnabled()
+                    ->children()
+                        ->scalarNode('secret')
+                            ->info('The secret the links are signed with, 32 bytes or more; an environment variable, say.')
+                            ->isRequired()
+                            ->cannotBeEmpty()
+                        ->end()
+                        ->integerNode('link_minutes')->info("How long a link opens the order's returns.")->defaultValue(1_440)->min(1)->end()
+                        ->scalarNode('rate_limiter')
+                            ->info('The service of a rate limiter factory of symfony/rate-limiter that bounds the links asked for each order; null for none.')
+                            ->defaultNull()
+                        ->end()
+                    ->end()
+                ->end()
             ->end();
     }
 
@@ -177,7 +198,7 @@ final class PhilCommerceReturnsBundle extends AbstractBundle
             return;
         }
 
-        /** @var array{window_days: int, window_from: string, restocking_fee: int, delivery_refund: string, expiry_days: ?int, rate_limiter: ?string, logistics_restocking: array{enabled: bool, location: ?string}, slips: array{prefix: string, digits: int}} $config */
+        /** @var array{window_days: int, window_from: string, restocking_fee: int, delivery_refund: string, expiry_days: ?int, rate_limiter: ?string, logistics_restocking: array{enabled: bool, location: ?string}, slips: array{prefix: string, digits: int}, guest_returns: array{enabled: bool, secret?: string, link_minutes: int, rate_limiter: ?string}} $config */
         $services = $container->services();
         $services->set(ReturnsGateway::class)->tag('phil_commerce.payment_gateway');
         $services->set(ReturnDocumentTypes::class)->args([$config['slips']['prefix'], $config['slips']['digits']])->autoconfigure();
@@ -193,6 +214,16 @@ final class PhilCommerceReturnsBundle extends AbstractBundle
         $services->set(ReturnCreditNotes::class)->autowire()->public()
             ->arg('$dispatcher', service('event_dispatcher')->nullOnInvalid());
         $services->set(ReturnSlips::class)->autowire()->public();
+
+        // Returns asked without an account, when the application asks for them and tells the addresses.
+        if ($config['guest_returns']['enabled']) {
+            $guest = $config['guest_returns'];
+            $services->set(GuestReturnLinks::class)->args([$guest['secret'] ?? '']);
+            $services->set(GuestReturns::class)->autowire()->public()
+                ->arg('$contacts', service(GuestContacts::class))
+                ->arg('$linkMinutes', $guest['link_minutes'])
+                ->arg('$limiter', null === $guest['rate_limiter'] ? null : service($guest['rate_limiter']));
+        }
 
         if (class_exists(Document::class)) {
             $services->set(PagedMediaReturnSlips::class)->args([service('translator')->nullOnInvalid()]);

@@ -7,7 +7,8 @@ and a reason for each, within the shop's return window, counted from the order's
 is authorized, sent back to the customer for information, rejected, cancelled, or expired when its goods never come,
 then received with the condition of each line. The resellable units go back on the shelf, and the value is refunded to
 the order's payments, given as store credit, or used to pay for an exchange. At the counter, the same steps follow one
-another at once.
+another at once. A guest — who bought without an account — opens her order's returns with its number and her email
+address, through a signed link sent to that address.
 
 Each unit returned is worth its share of what its order line came to, promotions and taxes on the line included. A set
 — a box sold as one product — comes back whole, never a part of it. A product of a special — a price for products
@@ -34,6 +35,7 @@ service of its `Restocking` port is asked to put the resellable units back. Each
 | Part | State |
 |---|---|
 | Requests, the return window from the placement or the last shipment, quantities left, a rate limit per customer, two requests of one order at once never holding the same units | Implemented and tested |
+| Returns without an account: the order number and the email address open a signed link, a wrong address refused like an unknown order | Implemented and tested |
 | Authorization, questions to the customer, rejection, cancellation, expiry, reception and inspection | Implemented and tested |
 | Sets returned whole, specials undone, the delivery given back once per order | Implemented and tested |
 | Restocking through the `Restocking` port | Implemented and tested |
@@ -71,7 +73,7 @@ return [
 
 ## Requirements
 
-PHP 8.5 or later with `ext-mbstring`; `phil/commerce-bundle`, `phil/ddd-bundle` and `phil/money` 0.1; Doctrine ORM
+PHP 8.5 or later with `ext-mbstring` and `ext-sodium`; `phil/commerce-bundle`, `phil/ddd-bundle` and `phil/money` 0.1; Doctrine ORM
 3.7 and DBAL 4.5; `symfony/config`, `symfony/dependency-injection` and `symfony/uid` 8.2 or later;
 `symfony/event-dispatcher-contracts` and `symfony/translation-contracts` 3.6 or later. Store credit needs
 `phil/commerce-stored-value-bundle`; sets, specials and shipment dates need the catalogue, promotions and logistics
