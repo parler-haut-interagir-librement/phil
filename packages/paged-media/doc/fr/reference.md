@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6a189664b7c004c3ff70bf514c1ac391f51f571429e5f283f6d52f62f2d9d732 -->
+<!-- phil-dev source-sha256=c496d75b7f5547a27eb412bbfe2030ad02b0b2b69dbfc6e1606d917ce37c1aad -->
 # Référence
 
 | Type | Nature | Rôle | État |
@@ -70,7 +70,7 @@
 | `Gotenberg\Read\PdfInfo`, `DocumentInformation`, `Attachment`, `FormField`, `FormFieldType` | `final readonly class`, `enum` | Ce que répondent les routes de lecture | Implémenté et testé |
 | `Gotenberg\Read\ValidationReport`, `Violation`, `Severity` | `final readonly class`, `enum` | Ce qu'une validation a trouvé | Implémenté et testé |
 | `Gotenberg\Read\JsonValue` | `final readonly class`, `@internal` | Du JSON lu avec ses types attendus | Implémenté et testé |
-| `Gotenberg\Internal\Multipart`, `Check`, `Url` | `final class`, `@internal` | Le corps multipart, les vérifications des étapes, les adresses de service et publiques et les en-têtes | Implémenté et testé |
+| `Gotenberg\Internal\Check`, `Url` | `final class`, `@internal` | Les vérifications des étapes, les adresses de service et publiques et les en-têtes | Implémenté et testé |
 | `Gotenberg\Exception\GotenbergException` | `interface` | Implémentée par chaque exception du client | Implémenté et testé |
 | `Gotenberg\Exception\InvalidStage`, `InvalidPipeline`, `InvalidRequest` | `final class` | Une requête refusée avant d'être envoyée | Implémenté et testé |
 | `Gotenberg\Exception\GotenbergFailure` | `abstract class` | Une réponse qui n'est pas un succès, avec son statut et sa trace | Implémenté et testé |

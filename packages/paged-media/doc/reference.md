@@ -69,7 +69,7 @@
 | `Gotenberg\Read\PdfInfo`, `DocumentInformation`, `Attachment`, `FormField`, `FormFieldType` | `final readonly class`, `enum` | What the read routes answer | Implemented and tested |
 | `Gotenberg\Read\ValidationReport`, `Violation`, `Severity` | `final readonly class`, `enum` | What a validation found | Implemented and tested |
 | `Gotenberg\Read\JsonValue` | `final readonly class`, `@internal` | JSON read with its expected types | Implemented and tested |
-| `Gotenberg\Internal\Multipart`, `Check`, `Url` | `final class`, `@internal` | The multipart body, the checks of the stages, the service and public addresses and the headers | Implemented and tested |
+| `Gotenberg\Internal\Check`, `Url` | `final class`, `@internal` | The checks of the stages, the service and public addresses and the headers | Implemented and tested |
 | `Gotenberg\Exception\GotenbergException` | `interface` | Implemented by every exception of the client | Implemented and tested |
 | `Gotenberg\Exception\InvalidStage`, `InvalidPipeline`, `InvalidRequest` | `final class` | A request refused before it is sent | Implemented and tested |
 | `Gotenberg\Exception\GotenbergFailure` | `abstract class` | An answer that is not a success, with its status and trace | Implemented and tested |

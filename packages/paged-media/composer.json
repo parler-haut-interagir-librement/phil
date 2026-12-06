@@ -28,7 +28,8 @@
         "ext-mbstring": "*",
         "ext-uri": "*",
         "ext-zlib": "*",
-        "phil/url": "^0.1.6@dev"
+        "phil/url": "^0.1.6@dev",
+        "symfony/mime": "^8.2"
     },
     "require-dev": {
         "ext-openssl": "*",

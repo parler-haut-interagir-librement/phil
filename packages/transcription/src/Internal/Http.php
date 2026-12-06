@@ -9,6 +9,8 @@ use Phil\Transcription\Exception\InvalidTranscription;
 use Phil\Transcription\Exception\LimitExceeded;
 use Phil\Transcription\Exception\TranscriptionFailed;
 use Phil\Transcription\TranscriptionLimits;
+use Symfony\Component\Mime\Part\DataPart;
+use Symfony\Component\Mime\Part\Multipart\FormDataPart;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
@@ -86,6 +88,26 @@ final readonly class Http
 
             yield $chunk;
         }
+    }
+
+    /**
+     * The `Content-Type` header and the body of a `multipart/form-data` request, written by symfony/mime: the fields,
+     * then the file under `file`, read chunk by chunk as the request is sent.
+     *
+     * @param array<string, string> $fields the fields before the file, by name
+     * @param resource              $file
+     * @param string                $path   the path of the file, whose name is sent reduced to letters, digits, `.`,
+     *                                      `_` and `-`
+     *
+     * @return array{headers: array<mixed>, body: iterable<mixed>} the header lines and the chunks of the body, as
+     *                                                             symfony/mime types them
+     */
+    public static function form(array $fields, mixed $file, string $path): array
+    {
+        $filename = (string) preg_replace('/[^A-Za-z0-9._-]/', '_', basename($path));
+        $form = new FormDataPart([...$fields, 'file' => new DataPart($file, $filename, 'application/octet-stream')]);
+
+        return ['headers' => $form->getPreparedHeaders()->toArray(), 'body' => $form->bodyToIterable()];
     }
 
     /**

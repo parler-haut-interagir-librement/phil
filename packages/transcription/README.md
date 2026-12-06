@@ -13,8 +13,9 @@ runs on its own machines: nothing leaves the site. `OpenAi\OpenAiTranscriber` an
 to another company, so a request without the consent of the people heard in it is refused before the file is opened,
 as Quebec's Law 25 asks of personal information sent outside. No model runs in PHP.
 
-It is a plain PHP library whose requirements are `ext-sodium`, `phil/timed-text` and
-`symfony/http-client-contracts`: any HTTP client of the contracts sends the requests, and no SDK is needed.
+It is a plain PHP library whose requirements are `phil/timed-text`, `symfony/http-client-contracts` and
+`symfony/mime`: any HTTP client of the contracts sends the requests, Symfony Mime writes their multipart bodies, and no
+SDK is needed.
 
 ## Status
 
@@ -63,7 +64,7 @@ $vtt = $transcript->reviewed()->publish(TranscriptFormat::WebVtt);
 
 ## Requirements
 
-PHP 8.5 or later, with `ext-sodium`; an HTTP client of `symfony/http-client-contracts`.
+PHP 8.5 or later, with `symfony/mime`; an HTTP client of `symfony/http-client-contracts`.
 
 ## Contributing
 
