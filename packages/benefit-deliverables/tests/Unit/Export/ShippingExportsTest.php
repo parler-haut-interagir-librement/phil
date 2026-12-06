@@ -230,6 +230,17 @@ final class ShippingExportsTest extends TestCase
         self::assertSame(2, $this->journal->records[$old->record->id]->rows);
     }
 
+    public function testAMemberWithoutAddressDoesNotStopThePage(): void
+    {
+        $postcard = Benefit::of('postcard', 'Postcard', true);
+        $entitlements = new InMemoryEntitlements()->owe($this->period, new Entitlement('m-0', [$postcard]), new Entitlement('m-1', [$postcard]));
+        $exports = new ShippingExports(new Checklist($entitlements, $this->deliveries), $this->addresses, $this->journal, $this->files, $this->links);
+
+        $record = $exports->export($this->period, 'postcard', 'staff-1', $this->at)->record;
+
+        self::assertSame([1, 1], [$record->rows, $record->withoutAddress]);
+    }
+
     public function testThePurgeReadsItsLimit(): void
     {
         $exports = $this->exports();
@@ -238,6 +249,8 @@ final class ShippingExportsTest extends TestCase
 
         self::assertSame(1, $exports->purge($this->at->modify('+1 day'), 1));
         self::assertSame(1, $exports->purge($this->at->modify('+1 day'), 1));
+        self::assertSame(0, $exports->purge($this->at->modify('+1 day')));
+        self::assertSame([1, 1, 500], $this->journal->limits);
 
         $this->expectException(InvalidDeliverable::class);
         $this->expectExceptionMessageIsOrContains('A purge reads one export or more.');

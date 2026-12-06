@@ -83,7 +83,12 @@ final readonly class LocalExportFileStore implements ExportFileStore
     {
         $path = $this->path($id);
 
-        if (is_file($path) && !unlink($path) && is_file($path)) {
+        if (!is_file($path) || unlink($path)) {
+            return;
+        }
+
+        // Erased meanwhile by another process: the file is gone all the same.
+        if (is_file($path)) {
             throw ExportRefused::storage('the file could not be erased.');
         }
     }
@@ -94,6 +99,7 @@ final readonly class LocalExportFileStore implements ExportFileStore
             throw InvalidDeliverable::because('An export is identified by a lower-case UUID, or 32 lower-case hexadecimal digits.');
         }
 
-        return rtrim($this->directory, '/').'/'.$id.'.csv';
+        // A directory given with its trailing slash makes a double slash, which names the same file.
+        return $this->directory.'/'.$id.'.csv';
     }
 }

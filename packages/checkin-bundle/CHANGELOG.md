@@ -12,6 +12,8 @@ The next version is 0.2.1-alpha.
 
 - Requires the latest minor of each dependency (`doctrine/dbal` 4.6), and of each development requirement
   (`doctrine/orm` 3.8, `doctrine/doctrine-bundle` 3.4, `symfony/event-dispatcher-contracts` 3.8).
+- A scan sent without `id` is recorded under a UUID v7 drawn by `phil/checkin` (36 characters in lowercase) instead
+  of 32 hexadecimal digits; identifiers drawn by the devices are unchanged.
 
 ## 0.2.0-alpha - 2026-11-18
 

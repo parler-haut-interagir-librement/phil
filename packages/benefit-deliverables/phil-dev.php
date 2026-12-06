@@ -15,6 +15,19 @@ return [
             'CastInt' => [
                 'ignoreSourceCodeByRegex' => ['.*\\(int\\) \\$expiry <= \\$at->getTimestamp\\(\\).*'],
             ],
+            // The default bound of an export, 50000 rows: reaching it takes 50001 deliverables, a minute and a half on the
+            // in-memory fakes, for a value the tests of the bound already check given explicitly.
+            'DecrementInteger' => [
+                'ignoreSourceCodeByRegex' => ['private int \\$maxRows = 50_000,'],
+            ],
+            // The bound of an export, as for `DecrementInteger`. And the counts of the record built before anything is
+            // written, only to check the request: any count of zero or more passes the same checks.
+            'IncrementInteger' => [
+                'ignoreSourceCodeByRegex' => [
+                    'private int \\$maxRows = 50_000,',
+                    'new ExportRecord\\(\\$id, \\$period, \\$benefit, \\$requestedBy, \\$at, \\$expiresAt, 0, 0\\);',
+                ],
+            ],
         ],
     ],
     'phpstan' => [

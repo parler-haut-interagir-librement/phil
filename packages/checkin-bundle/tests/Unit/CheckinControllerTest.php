@@ -69,7 +69,7 @@ final class CheckinControllerTest extends TestCase
 
         self::assertSame('checked_out', $out['outcome']);
         self::assertSame(['entries' => 1, 'inside' => false, 'lastEntryAt' => $this->clock->now()->getTimestamp()], $out['attendance']);
-        self::assertMatchesRegularExpression('/^[0-9a-f]{32}$/', \is_string($out['id']) ? $out['id'] : '');
+        self::assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/D', \is_string($out['id']) ? $out['id'] : '');
     }
 
     public function testAnUnknownCodeIsAnsweredWithoutCredential(): void
