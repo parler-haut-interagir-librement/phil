@@ -31,7 +31,8 @@
         "ext-mbstring": "*",
         "phil/fonts": "^0.1@dev",
         "phil/text-diff": "^0.1@dev",
-        "phil/ujo": "^0.1@dev"
+        "phil/ujo": "^0.1@dev",
+        "symfony/string": "^8.2"
     },
     "require-dev": {
         "phpunit/phpunit": "^13.4"

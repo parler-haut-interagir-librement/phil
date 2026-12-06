@@ -12,6 +12,7 @@
 | `phil/ujo` | The documents cut into segments and put back together |
 | `phil/text-diff` | What changed in the source of a stale segment |
 | `phil/fonts` | The character map of a template's font, for the check of the characters it draws |
+| `symfony/string` | The plurals of glossary terms in English and in French, by its inflectors |
 
 ## Installing
 

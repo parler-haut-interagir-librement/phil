@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9b4c3a2962f89abf4cc6d296e54b292ed8be993741900e98ef9a5aed54874b34 -->
+<!-- phil-dev source-sha256=696cef5294783e70e8acb85127870192ad424013f3db29054eb720f9dc9a077b -->
 # Installation
 
 ## Prérequis
@@ -13,6 +13,7 @@
 | `phil/ujo` | Les documents découpés en segments et réassemblés |
 | `phil/text-diff` | Ce qui a changé dans la source d'un segment périmé |
 | `phil/fonts` | La table des caractères de la police d'un gabarit, pour le contrôle des caractères qu'elle dessine |
+| `symfony/string` | Les pluriels des termes du glossaire en anglais et en français, par ses fléchisseurs |
 
 ## Installer
 

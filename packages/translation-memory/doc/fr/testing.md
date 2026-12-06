@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ef7b74fa99ae01902d6ed2f3b94600c491f15eb488f57ebbae4080cca09517df -->
+<!-- phil-dev source-sha256=7ee7c737d18a8c9f52668bd198a4a5db29092bb845c5bc64aa182fc21c91a08d -->
 # Tests
 
 ## Les tests de la bibliothèque
@@ -10,7 +10,7 @@ clés qui ne peuvent pas être nommées et les valeurs trop profondes, et la rem
 acceptés et sur la même source seulement ; la synchronisation (conservés, déplacés, périmés, ajoutés, retirés) ; la
 distance de Levenshtein contre chaque borne, les trigrammes, la fenêtre de longueurs, la présélection, l'ordre et la
 limite des correspondances, et les unités d'une langue parente lues pour une variante ; les variantes régionales et
-leurs cibles héritées ; la recherche et la vérification du glossaire, les formes fléchies et les pluriels réguliers ;
+leurs cibles héritées ; la recherche et la vérification du glossaire, les formes fléchies et les pluriels ;
 chaque contrôle de qualité sur ce qu'il accepte et ce qu'il signale, les indicateurs, le lecteur de pluriels ICU sur
 des messages équilibrés et brisés, les largeurs et les glyphes ; le XLIFF écrit exactement, lu en 2.x et en 1.2 avec
 chaque code en ligne et chaque état, refusé, et fusionné ; le TMX et le TBX écrits exactement, relus, lus à partir

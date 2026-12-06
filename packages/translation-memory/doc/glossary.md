@@ -53,15 +53,25 @@ Forms equal to the term or to a translation are left out, and duplicates kept on
 
 An `Inflector` makes the forms instead: given one, the glossary adds the forms it gives for each term, in the source
 language, and for each translation, in the target language; `$term->inflected($inflector, $source, $target)` does the
-same for one term. `RegularPlurals` gives the regular plural in English and in French, regional variants included:
+same for one term. `RegularPlurals` gives the plural in English and in French, regional variants included, by the
+inflectors of `symfony/string`:
 
 | Language | Rule | Examples |
 |---|---|---|
-| English | The last word: `-es` after `s`, `x`, `z`, `ch`, `sh`; `-ies` after a consonant and `y`; `-s` otherwise | `hit point`, `hit points`; `box`, `boxes`; `city`, `cities` |
-| French | Every word before the first preposition: unchanged after `s`, `x`, `z`; `-aux` for `-al`; `-x` after `au`, `eu` and seven nouns in `-ou`; `-s` otherwise, and for `bal`, `bleu`, `festival`, `pneu` and the like | `point de vie`, `points de vie`; `épée longue`, `épées longues`; `cheval`, `chevaux` |
+| English | The last word, every plural the inflector gives, irregular ones included | `hit point`, `hit points`; `box`, `boxes`; `mouse`, `mice`; `dwarf`, `dwarfs` and `dwarves` |
+| French | Every word before the first preposition: unchanged after `s`, `x`, `z`; `-aux` for `-al` and nine nouns in `-ail`; `-x` after `au`, `eu` and seven nouns in `-ou`; `-s` otherwise, and for `bal`, `bleu`, `festival`, `landau`, `pneu` and the like | `point de vie`, `points de vie`; `épée longue`, `épées longues`; `cheval`, `chevaux`; `travail`, `travaux` |
 
-Words with a digit or an apostrophe are left alone, and other languages get no form. Irregular plurals — `mouse`,
-`œil` — and other inflections — genders, cases, conjugations — go into the term's forms, or into an inflector of the
+The inflectors get a few plurals wrong, which the class writes itself: the English inflector offers `-ves` beside
+`-fs` for every word in `-f`, kept only for the nouns that take it — `dwarves`, `wolves`, but `beliefs` alone —; it
+gives `-men` for words in `-man` that are not men, and `-i` for words in `-us` that are not Latin — `humans`,
+`talismans`, `viruses`, `bonuses` are written in the class —; and a word it does not know that ends in `s`, `x`, `z`,
+`ch` or `sh` takes `-es`: `lens`, `lenses`. In French, `régal` gives `régals`. A word in lower case gives its plural in
+lower case; a word otherwise written keeps its case when its plural only adds an ending — `NPC`, `NPCs`; `Box`,
+`Boxes` —, and is written in capitals, or with a capital first letter, when the plural changes it: `MAN`, `MEN`;
+`Mouse`, `Mice`.
+
+Words with a digit or an apostrophe are left alone, and other languages get no form. Other irregular plurals — `œil`
+— and other inflections — genders, cases, conjugations — go into the term's forms, or into an inflector of the
 application.
 
 ```php

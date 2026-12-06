@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c49b8cde37aa52eedddc4f56948ca296b977272dd4d96c594199510bda8caf11 -->
+<!-- phil-dev source-sha256=f8966b81bda12257e79d344ca67515712b067ed3873a0e0df477e91334c0a764 -->
 # Référence
 
 | Type | Sorte | Rôle |
@@ -31,7 +31,7 @@
 | `Phil\TranslationMemory\Glossary\TermIssue` | `final readonly class` | Un problème d'une cible par rapport à un terme |
 | `Phil\TranslationMemory\Glossary\TermIssueKind` | enum | Manquant ou interdit |
 | `Phil\TranslationMemory\Glossary\Contract\Inflector` | interface | Les formes fléchies d'une expression |
-| `Phil\TranslationMemory\Glossary\RegularPlurals` | `final readonly class` | Les pluriels réguliers de l'anglais et du français |
+| `Phil\TranslationMemory\Glossary\RegularPlurals` | `final readonly class` | Les pluriels de l'anglais et du français, par les fléchisseurs de `symfony/string` |
 | `Phil\TranslationMemory\Check\Contract\Check` | interface | Un contrôle de qualité d'un segment traduit |
 | `Phil\TranslationMemory\Check\Contract\TextWidth` | interface | La largeur à laquelle une ligne est dessinée, en pixels |
 | `Phil\TranslationMemory\Check\Checker` | `final readonly class` | Les contrôles exécutés tour à tour, ceux que les indicateurs écartent omis |

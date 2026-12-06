@@ -32,8 +32,9 @@ return [
     'docs' => [
         // The package is released from its own repository: its CHANGELOG uses every section.
         'public' => true,
-        // The Unicode Common Locale Data Repository, by its initials, and the parts of a language tag.
-        'words' => ['CLDR', 'subtag', 'subtags'],
+        // The Unicode Common Locale Data Repository, by its initials, the parts of a language tag, and the inflectors of
+        // symfony/string, by their name.
+        'words' => ['CLDR', 'inflectors', 'subtag', 'subtags'],
     ],
     'infection' => [
         'mutators' => [
