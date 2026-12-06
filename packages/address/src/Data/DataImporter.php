@@ -7,6 +7,7 @@ namespace Phil\Address\Data;
 use JsonException;
 use Phil\Address\AddressField;
 use Phil\Address\Exception\InvalidData;
+use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\Filesystem\Filesystem;
 use Throwable;
 
@@ -31,13 +32,17 @@ final class DataImporter
 
     /**
      * Writes the files in a staging folder inside `$directory`, then puts its `formats/` and `subdivisions/` in place of
-     * those already there. Data refused halfway leave the folders already there as they were.
+     * those already there. Data refused halfway, or a file that cannot be written, leave the folders already there as
+     * they were.
      *
      * @param array<string, array<string, mixed>> $definitions  the formats by country code, each completed by the generic one
      * @param array<string, mixed>                $generic      the format of the other countries
      * @param iterable<string, string>            $subdivisions the JSON of each list, by its file name without extension
      *
      * @return int the files written
+     *
+     * @throws InvalidData when the data are not commerceguys/addressing's
+     * @throws IOException when a file or a folder cannot be written
      */
     public function import(array $definitions, array $generic, iterable $subdivisions, string $directory): int
     {
@@ -182,7 +187,7 @@ final class DataImporter
 
     private function write(string $file, mixed $data): void
     {
-        file_put_contents($file, "<?php\n\ndeclare(strict_types=1);\n\n// Generated from commerceguys/addressing's data (MIT License) by Phil\\Address\\Data\\DataImporter.\nreturn ".$this->export($data).";\n");
+        new Filesystem()->dumpFile($file, "<?php\n\ndeclare(strict_types=1);\n\n// Generated from commerceguys/addressing's data (MIT License) by Phil\\Address\\Data\\DataImporter.\nreturn ".$this->export($data).";\n");
     }
 
     private function export(mixed $value): string

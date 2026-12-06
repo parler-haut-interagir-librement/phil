@@ -12,9 +12,11 @@ The next version is 0.1.1-alpha.
 
 ### Changed
 
-- `Data\DataImporter` creates, replaces and removes its folders through `symfony/filesystem`, now required.
+- `Data\DataImporter` creates, replaces and removes its folders through `symfony/filesystem`, now required, and writes
+  its files through it: a file that cannot be written is Symfony's `IOException`, the folders already there left as
+  they were, where it went unnoticed before.
 
-### Fixed
+### Security
 
 - `Data\DataImporter` replacing a `formats/` or `subdivisions/` folder that is a symbolic link deleted the files of the
   folder it points to: it removes the link alone.

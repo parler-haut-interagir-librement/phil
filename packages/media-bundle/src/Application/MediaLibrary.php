@@ -18,6 +18,8 @@ use Phil\MediaBundle\Domain\Repository\MediaRepository;
 use Phil\MediaBundle\Domain\ValueObject\FileInfo;
 use Phil\MediaBundle\Domain\ValueObject\MediaId;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\Filesystem\Exception\IOException;
+use Symfony\Component\Filesystem\Filesystem;
 
 /**
  * The media library: files uploaded and replaced, their versions kept, deleted with everything rendered from them;
@@ -304,7 +306,11 @@ final readonly class MediaLibrary
                 fclose($target);
 
                 if (false === $copied) {
-                    unlink($path);
+                    try {
+                        new Filesystem()->remove($path);
+                    } catch (IOException) {
+                        // The copy's failure is what the caller is told, not the removal's.
+                    }
                 }
             }
 

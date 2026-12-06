@@ -13,9 +13,11 @@ La prochaine version est la 0.1.1-alpha.
 
 ### Modifié
 
-- `Data\DataImporter` crée, remplace et efface ses dossiers par `symfony/filesystem`, désormais requis.
+- `Data\DataImporter` crée, remplace et efface ses dossiers par `symfony/filesystem`, désormais requis, et écrit ses
+  fichiers par lui : un fichier qui ne peut être écrit est l'`IOException` de Symfony, les dossiers déjà là laissés tels
+  quels, là où l'échec passait inaperçu.
 
-### Corrigé
+### Sécurité
 
 - `Data\DataImporter`, en remplaçant un dossier `formats/` ou `subdivisions/` qui est un lien symbolique, effaçait les
   fichiers du dossier vers lequel il pointe : il efface le lien seul.

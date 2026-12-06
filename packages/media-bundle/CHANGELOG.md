@@ -34,12 +34,8 @@ The next version is 0.4.0-alpha.
 - `FilesystemStorage` writes and deletes through `symfony/filesystem`, now required: a file is written to a temporary
   file then renamed, so a reader sees the old file or the new one and never half of it, and a file that cannot be
   written, or a prefix that cannot be deleted, is an `InvalidMedia` carrying Symfony's `IOException`. The working
-  directories of `BinaryEncoder` and `VipsImageProcessor` are removed the same way.
-
-### Fixed
-
-- `FilesystemStorage::deletePrefix()` on a symbolic link to a directory deleted the files of the directory it points
-  to, then failed on the link: it removes the link alone.
+  directories of `BinaryEncoder` and `VipsImageProcessor` are removed the same way, and so is the file of a failed
+  `MediaLibrary::copyOriginalTo()`.
 
 ### Security
 
@@ -49,6 +45,8 @@ The next version is 0.4.0-alpha.
   by the format `original`, and a GIF image it cannot follow answers `404`.
 - A PDF document could be published without anyone seeing the files it carries: the file explorer lists them, a name
   borne twice included, and says when an encrypted or undecodable document cannot be read whole.
+- `FilesystemStorage::deletePrefix()` on a symbolic link to a directory deleted the files of the directory it points
+  to, then failed on the link: it removes the link alone.
 
 ## 0.3.0-alpha - 2026-12-01
 
