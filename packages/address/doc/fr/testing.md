@@ -7,7 +7,7 @@
 | Formats et subdivisions | Formats, formats locaux, format générique, trois niveaux, noms dans leurs langues |
 | `AddressValidator` | Champs obligatoires et inutilisés, codes postaux des pays et des régions, subdivisions par niveau |
 | `AddressFormatter` | Canada, États-Unis, France, Japon dans ses deux formats, Brésil, Ukraine, Chine, Pérou, étiquettes postales |
-| `DataImporter` | Un jeu de données d'essai tiré des données de commerceguys/addressing transformé en données, un dossier qui est un lien symbolique remplacé, et les refus |
+| `DataImporter` | Un jeu de données d'essai tiré des données de commerceguys/addressing transformé en données, un dossier qui est un lien symbolique remplacé, un fichier qui ne peut être écrit, et les refus |
 
 Infection tient la bibliothèque à 100 % de mutants tués.
 
