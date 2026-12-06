@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b6170c644f306b8bc75aa92eb5f741eebcdfd77c37217df21267256c2ea75f05 -->
+<!-- phil-dev source-sha256=49e203d329939fbf66cf4bef02b596b369cc3a83fa0ae94963ebcb843ac354c8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `phil/ujo` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+Tests seulement : aucune classe de la bibliothèque ne change, et aucune version n'est demandée.
+
+### Ajouté
+
+- La cible de fuzzing `ujo-inline-browser` : la sortie de chaque profil, lue par l'analyseur HTML5 de PHP, ne contient
+  que les éléments, attributs et valeurs que le profil écrit.
+- `tests/Fuzz/differential/inline-symfony.php`, l'essai différentiel du nettoyeur en ligne face à
+  symfony/html-sanitizer, lancé à la main ; voir [Face à symfony/html-sanitizer](doc/fr/testing.md#face-à-symfonyhtml-sanitizer).
+- `ext-dom` et `symfony/html-sanitizer` dans `require-dev`, pour ces deux tests seulement.
 
 ## 0.1.4-alpha - 2026-11-20
 

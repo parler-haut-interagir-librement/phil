@@ -1,0 +1,1 @@
+<p><table><td>x<a href="/a">y</table></p> <ruby>a<rp>(</rp><rt>b</rt></ruby> <math><b>x</b><mi dir="rtl">y</mi></math> <noscript><p title="</noscript><img src=x onerror=alert(1)>"></noscript> <select><b>x</b></select> <xmp><b>x</b></xmp> <b<p>y &amp &#0;
