@@ -1,0 +1,78 @@
+{
+    "name": "phil/trust-levels-bundle",
+    "description": "Let members earn rights as they show trust, in Symfony: a ladder from configuration, levels kept in Doctrine, scheduled evaluations, trusted members who hide.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "symfony-bundle",
+        "trust-levels",
+        "community",
+        "moderation",
+        "privileges"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "doctrine/dbal": "^4.6",
+        "phil/trust-levels": "^0.1@dev",
+        "symfony/clock": "^8.2",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2"
+    },
+    "require-dev": {
+        "doctrine/orm": "^3.8",
+        "phil/moderation-bundle": "^0.3@dev",
+        "phil/notifications-bundle": "^0.5@dev",
+        "phil/privacy-bundle": "^0.4@dev",
+        "phpunit/phpunit": "^13.4",
+        "symfony/cache": "^8.2",
+        "symfony/console": "^8.2",
+        "symfony/event-dispatcher": "^8.2",
+        "symfony/lock": "^8.2",
+        "symfony/messenger": "^8.2",
+        "symfony/scheduler": "^8.2",
+        "symfony/yaml": "^8.2"
+    },
+    "suggest": {
+        "doctrine/orm": "To add the trust tables to the schema the ORM generates, so that a migration creates them",
+        "phil/moderation-bundle": "For its members trusted to hide a content until the moderation reviews it, given by their trust level",
+        "phil/notifications-bundle": "To tell a member that their level rose, with the privileges it opened, or fell",
+        "phil/privacy-bundle": "For the member's level, pins and pseudonyms in the export and the erasure of their data",
+        "symfony/console": "For the command phil:trust-levels:evaluate",
+        "symfony/lock": "To run the changes of a member one at a time across processes",
+        "symfony/messenger": "To evaluate members by message, one message per member",
+        "symfony/scheduler": "To evaluate every member on a schedule"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\TrustLevelsBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\TrustLevelsBundle\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "policy": {
+            "advisories": {
+                "block": true
+            }
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

@@ -1,0 +1,12 @@
+{
+    "bundles": {
+        "Phil\\TrustLevelsBundle\\PhilTrustLevelsBundle": ["all"]
+    },
+    "copy-from-recipe": {
+        "config/": "%CONFIG_DIR%/"
+    },
+    "env": {
+        "#1": "The key of the pseudonyms, at least 32 random bytes, in .env.local or the secrets vault: php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'",
+        "TRUST_PSEUDONYMS_KEY": ""
+    }
+}
