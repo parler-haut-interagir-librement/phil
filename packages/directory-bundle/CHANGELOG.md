@@ -4,6 +4,17 @@ All notable changes to `phil/directory-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.2-alpha.
+
+### Changed
+
+- `DirectoryRoutes` takes the identifier of a listing with `Requirement::UUID` of symfony/routing instead of its own
+  expression, now removed: the pages that write a listing are routed only under a UUID of version 1 or 3 to 8 with its
+  RFC 9562 variant, in lowercase, as `ListingId::generate()` draws it; any other value of the same shape, the nil UUID
+  among them, is a 404 of the router rather than of the controller.
+
 ## 0.3.1-alpha - 2026-12-02
 
 ### Fixed
