@@ -1,0 +1,54 @@
+<!-- phil-dev source-sha256=fe296d3557c9bbb6161b1dda060dfd8b712b784dfaccecca097ff670e951d918 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/forum-bundle` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.0-alpha - 2026-12-08
+
+### Ajouté
+
+- `PhilForumBundle` et sa configuration `phil_forum` : le magasin et son gestionnaire d'entités, la politique ou les
+  modérateurs de tous les forums et de chaque forum, le classeur, les nouveaux comptes par service ou par niveau de
+  confiance avec leurs limites quotidiennes et leurs liens, les blocages, la file de modération et le remplaçant des
+  membres effacés.
+- `Forums` : un arbre de forums d'au plus huit niveaux et de 500 forums sous un parent, avec une description, des
+  étiquettes offertes ou exigées, un mode lent et un délai d'archivage ; des déplacements qui refusent les cycles ; la
+  suppression des forums vides.
+- `Threads` : des fils portant un lien normalisé par `phil/url`, un texte ou les deux, avec au plus cinq étiquettes ;
+  des révisions et des suppressions par l'auteur ou un modérateur ; pour les modérateurs, des épinglages, des
+  fermetures, des ouvertures, de l'archivage, des déplacements, du masquage, un mode lent et une minuterie par fil.
+- `Replies` : des réponses qui gardent le message auquel elles répondent, jusqu'à 10 000 par fil ; des révisions, des
+  suppressions, du masquage.
+- `Votes` : un vote par membre et par message, jamais contre, jamais pour le sien, ni pour un message masqué ou
+  archivé.
+- `ForumPages` et `ThreadPage` : des listes par Latest, New, Top et Hot — la clé Hot de `phil/ranking` — avec les fils
+  épinglés en premier, des pages d'un fil par date ou par le tri Best des votes, les fusions suivies, les messages
+  masqués pour les modérateurs seulement, et l'endroit où vit maintenant une réponse.
+- `Splits` : des fusions et des scissions qui gardent l'identifiant, les votes et le parent de chaque message.
+- `ReadMarks` : une marque par membre et par fil, les fils non lus, le nombre de non-lus et la première réponse non
+  lue.
+- `PostingRules` : les limites quotidiennes et les liens des nouveaux comptes, le mode lent avec son attente dans
+  `retryAfter`, et les blocages entre membres.
+- `ForumMaintenance` : les minuteries échues, l'archivage après inactivité, le rafraîchissement des clés Hot encore en
+  atténuation, chacun par lot borné, et l'oubli d'un membre effacé.
+- La commande `phil:forum:maintain`, avec symfony/console.
+- `ForumPolicyInterface` avec `OpenForumPolicy`, `NewcomersInterface` avec `NoNewcomers` et `TrustLevelsNewcomers`,
+  `InteractionsInterface` avec `AllInteractions` et `UserBlocksInteractions`.
+- `ForumThreadTarget` et `ForumPostTarget` : les types `forum.thread` et `forum.post` de phil/moderation-bundle.
+- `ForumRepositoryInterface`, avec `DoctrineForumRepository` — cinq tables mappées par attributs, indexées pour les
+  listes, les minuteries et les limites — et `InMemoryForumRepository` pour les tests, tous deux tenus aux mêmes tests
+  de contrat.
+- Les événements `ThreadStarted`, `ReplyPosted`, `ThreadDeleted`, `PostDeleted`, `ThreadClosed`, `ThreadOpened`,
+  `ThreadArchived`, `ThreadMoved`, `VisibilityChanged`, `ThreadsMerged` et `ThreadSplit`, qui ne portent que des
+  identifiants.
+- La documentation dans `doc/` : installation, configuration, utilisation des forums, points d'extension, tests et
+  référence.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.
+- Un banc d'essai de la liste Hot de 1 000 fils, d'un fil de 200 réponses triées par votes et d'une réponse publiée,
+  sur SQLite.
+- Instants gardés en UTC : chaque colonne de date est associée au type `datetime_utc_immutable` et les requêtes qui
+  comparent des instants passent le même type, quel que soit le fuseau du processus PHP.

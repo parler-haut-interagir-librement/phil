@@ -1,0 +1,42 @@
+<!-- phil-dev source-sha256=9a296b241d6ffb10ef0f77049eeb075701282a290aabfe6022628e63eafc31f7 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/series-bundle` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.0-alpha - 2026-12-08
+
+### Ajouté
+
+- Des séries de cibles que l'application nomme par un type et un identifiant, jamais lues par le bundle ; la dépendance
+  du squelette à phil/content-bundle est retirée. `target_types` borne les types mis en série.
+- Une cible une fois par série, dans autant de séries que voulu, chacune avec sa place ; le titre d'une entrée gardé
+  pour la table des matières.
+- L'ordre dit par avant et après, jamais par un numéro : des places de 1 sans trou, renumérotées à chaque déplacement et
+  retrait ; 10 000 entrées par série au plus.
+- Des saisons facultatives : une série n'en a aucune, ou chaque entrée est dans l'une d'elles ; la première saison prend
+  les entrées déjà là, seule une saison vide se retire, 100 saisons au plus.
+- Le statut d'une série, en cours, en pause ou terminée, et son rythme, une durée ISO 8601 d'une heure à 366 jours,
+  d'où la date de la prochaine entrée attendue.
+- La table des matières, avec le numéro d'une entrée dans sa saison, précédent et suivant, et les séries d'une cible.
+- Les lectures d'un membre, une par cible, comptées dans chaque série qui la tient et refusées pour une cible d'aucune
+  série ; l'état de chaque entrée — lue, ouverte, verrouillée —, la prochaine à lire et la part lue, arrondie vers le
+  bas.
+- Trois façons d'ouvrir les entrées, en plus de la date de chaque entrée : `Open`, `Sequential` après la lecture de la
+  précédente, et `Drip`, n − 1 intervalles après le début du membre ; des intervalles d'une heure à 366 jours, ajoutés
+  au calendrier.
+- `SeriesFinished` quand un membre lit la dernière entrée d'une série qu'il n'avait pas lue.
+- Les données structurées de schema.org : `CreativeWorkSeries` avec `hasPart` et l'`isPartOf` d'une entrée, à partir
+  d'adresses données en `Uri\WhatWg\Url`.
+- L'export des débuts et des lectures d'un membre, et leur effacement en une transaction.
+- Des événements PSR-14 qui ne portent que des identifiants : `EntryAdded`, `SeriesStatusChanged`, `SeriesFinished`.
+- `DoctrineSeriesRepository`, associé par attributs sur cinq tables, dont les transactions sont annulées par la
+  connexion pour qu'un refus laisse le gestionnaire d'entités ouvert, et `InMemorySeriesRepository`, sous un même
+  contrat de tests.
+- La configuration `phil_series`, la documentation dans `doc/` et un banc d'essai.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.
+- Instants gardés en UTC : chaque colonne de date est associée au type `datetime_utc_immutable` et les requêtes qui
+  comparent des instants passent le même type, quel que soit le fuseau du processus PHP.

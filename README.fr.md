@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=739124e9b18c4271a23f3fc4f4516cc08d6999b282343db3b56f19f74310caf6 -->
+<!-- phil-dev source-sha256=f7e72282a1a18aa46cde5bb32e69caea75a6c1ea6decfd45758aaf0f742b6c1b -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -245,6 +245,7 @@ règles que suit un changement.
 | [`phil/virtual-queue`](https://github.com/parler-haut-interagir-librement/virtual-queue) | Laissez les visiteurs faire la file d'un kiosque ou d'une activité depuis leur téléphone : appels à tour de rôle ou par groupe d'embarquement, fenêtre de retour, et attente estimée sur le rythme réel. |
 | [`phil/workshops-bundle`](https://github.com/parler-haut-interagir-librement/workshops-bundle) | Les séances d'atelier dans Symfony : places prises sans surréservation, inscriptions en double ignorées, listes d'attente qui offrent à tour de rôle les places libérées. |
 | [`phil/trust-levels`](https://github.com/parler-haut-interagir-librement/trust-levels) | Ouvrez des droits aux membres à mesure qu'ils gagnent la confiance, sans score affiché : niveaux gardés avec un délai de grâce, fixés à la main, accès aux groupes, masquage et pseudonymes modérés. |
+| [`phil/trust-levels-bundle`](https://github.com/parler-haut-interagir-librement/trust-levels-bundle) | Laissez les membres gagner des droits à mesure qu'ils montrent qu'on peut leur faire confiance, dans Symfony : une échelle en configuration, des niveaux gardés dans Doctrine, des évaluations planifiées, des membres de confiance qui masquent. |
 | [`phil/reputation`](https://github.com/parler-haut-interagir-librement/reputation) | Reconnaissez les membres qui aident les autres sans jeux de karma : des points venus des pairs seulement, un plafond quotidien, un retrait exact, le vote en série annulé et aucun vote contre. |
 | [`phil/spaces`](https://github.com/parler-haut-interagir-librement/spaces) | Laissez groupes, organisations et cours activer chacun leurs modules : un seul registre de ce qu'apportent les modules, avec réglages, onglets et rôles par espace. |
 | [`phil/groups-bundle`](https://github.com/parler-haut-interagir-librement/groups-bundle) | Donnez aux clubs et aux équipes un lieu à eux : groupes avec visibilité et règles d'adhésion, rôles, rencontres récurrentes, présences pour les organisateurs, modules par groupe. |
@@ -252,6 +253,10 @@ règles que suit un changement.
 | [`phil/profiles-bundle`](https://github.com/parler-haut-interagir-librement/profiles-bundle) | Laissez les membres choisir qui voit chaque partie de leur profil : public, membres ou moi seul, champs déclarés, annuaire sur adhésion, liens vérifiés par rel="me". |
 | [`phil/qa-bundle`](https://github.com/parler-haut-interagir-librement/qa-bundle) | Laissez les membres répondre aux questions des autres : votes sans votes contre, une réponse acceptée, doublons fermés vers une question canonique, tri Hot, réputation. |
 | [`phil/suggested-edits`](https://github.com/parler-haut-interagir-librement/suggested-edits) | Laisser les membres proposer une modification d'un message ou d'une page, qu'une personne qui relit accepte en entier ou changement par changement, même après que le contenu a changé. |
+| [`phil/forum-bundle`](https://github.com/parler-haut-interagir-librement/forum-bundle) | Tenez des forums communautaires où les fils restent faciles à retrouver : sections imbriquées, fils à lien ou à texte, tri Hot, mode lent, minuteries, limites des nouveaux comptes, fusions et scissions. |
+| [`phil/wiki-bundle`](https://github.com/parler-haut-interagir-librement/wiki-bundle) | Faire écrire une communauté ensemble : pages aux révisions complètes comparées mot à mot, liens [[ ]], rétroliens, catégories, arbre libre, verrous par bloc. |
+| [`phil/ideas-bundle`](https://github.com/parler-haut-interagir-librement/ideas-bundle) | Recueillez les idées d'une communauté et dites ce que devient chacune : appuis avec un budget, statuts publics avec une raison, doublons fusionnés, tri Hot, sondages. |
+| [`phil/bookmarks-bundle`](https://github.com/parler-haut-interagir-librement/bookmarks-bundle) | Laissez vos membres garder ce à quoi ils veulent revenir, dans Symfony : signets privés sur tout contenu, listes partagées par lien secret, notes, rappels datés. |
 
 ### Impression et produits
 
@@ -316,6 +321,7 @@ règles que suit un changement.
 | [`phil/page-protection`](https://github.com/parler-haut-interagir-librement/page-protection) | Tenir les vandales loin d'une page : protéger la modification, le déplacement, la suppression ou la création, chacun à son niveau, avec une raison, une fin, un journal et une cascade vers les pages incluses. |
 | [`phil/related-content`](https://github.com/parler-haut-interagir-librement/related-content) | Montrez les pages et produits apparentés sans profiler les lecteurs : termes communs pondérés, épingles manuelles et accessoires, achats conjoints comptés par paire, jamais par personne. |
 | [`phil/reading-progress`](https://github.com/parler-haut-interagir-librement/reading-progress) | Reprenez un texte long là où le lecteur s'est arrêté, même après une modification, et gardez le pourcentage lu le plus loin, avec un événement au début et un autre à la fin. |
+| [`phil/series-bundle`](https://github.com/parler-haut-interagir-librement/series-bundle) | Publiez articles, tutoriels ou leçons en série : entrées et saisons ordonnées, précédent et suivant, progression du lecteur, entrées ouvertes par date, à tour de rôle ou au compte-gouttes. |
 
 ### Vie privée, sécurité et accessibilité
 

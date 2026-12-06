@@ -1,0 +1,13 @@
+# The trust levels of phil/trust-levels-bundle: see vendor/phil/trust-levels-bundle/doc/installation.md for the tables
+# and vendor/phil/trust-levels-bundle/doc/configuration.md for every option.
+phil_trust_levels:
+    # The default ladder until you write your own levels and privileges, in the format of TrustLadder::fromArray(),
+    # under "ladder". Name under "evaluation.activity_source" the service, an ActivitySourceInterface, that measures
+    # your members: evaluations change nothing until it is set.
+    evaluation:
+        # Every member evaluated each day at 03:00 UTC, by Symfony Scheduler.
+        schedule:
+            enabled: true
+    pseudonyms:
+        # The key the pseudonyms are drawn with; keep it in .env.local or the secrets vault, never in the repository.
+        key: '%env(TRUST_PSEUDONYMS_KEY)%'
