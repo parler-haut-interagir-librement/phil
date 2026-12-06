@@ -74,12 +74,12 @@ $repository->save($form);
 
 ## Requirements
 
-PHP 8.5 or later with `ext-filter` and `ext-mbstring`; Doctrine ORM 3.7; `phil/spam-protection-bundle` 0.1,
-`phil/standard-webhooks` 0.1 and `phil/url` 0.1.6; Symfony 8.2's form, HTTP foundation and kernel, UID and dependency injection;
-PSR-20's clock; Twig 3. Symfony Mailer, HTTP client, Console and Routing are optional, as are
-`phil/privacy-bundle` and Symfony Security's core; `symfony/key-management` seals the values of sensitive fields,
-and a form with one is refused without a sealer; `phil/form-logic` applies the conditions in the browser and reads
-richer ones.
+PHP 8.5 or later with `ext-mbstring`; Doctrine ORM 3.7; `phil/email-address` 0.1, `phil/spam-protection-bundle` 0.1,
+`phil/standard-webhooks` 0.1 and `phil/url` 0.1.6; Symfony 8.2's form, HTTP foundation and kernel, UID and dependency
+injection; PSR-20's clock; Twig 3. Symfony Mailer, HTTP client, Console and Routing are optional, as are
+`phil/privacy-bundle` and Symfony Security's core; `symfony/key-management` seals the values of sensitive fields, and a
+form with one is refused without a sealer; `phil/form-logic` applies the conditions in the browser and reads richer
+ones.
 
 ## Contributing
 

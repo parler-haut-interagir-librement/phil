@@ -79,7 +79,7 @@ VCard::of($card);                     // "BEGIN:VCARD\r\nVERSION:4.0\r\nKIND:ind
 
 ## Requirements
 
-PHP 8.5 or later with `ext-filter`, `ext-intl` and `ext-mbstring`; `phil/phone`, `phil/url`,
+PHP 8.5 or later with `ext-intl` and `ext-mbstring`; `phil/email-address`, `phil/phone`, `phil/url`,
 `phil/instant-messenger` and `phil/address` 0.1, `phil/enums` 0.3, and `symfony/string` 8.2.
 
 ## Contributing

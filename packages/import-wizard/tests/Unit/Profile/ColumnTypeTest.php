@@ -49,6 +49,9 @@ final class ColumnTypeTest extends TestCase
         yield 'maybe' => [ColumnType::Boolean, 'maybe', Reason::NotABoolean];
         yield 'email lowered' => [ColumnType::Email, 'Ana.Lee@Example.ORG', 'ana.lee@example.org'];
         yield 'not an email' => [ColumnType::Email, 'ana.example.org', Reason::NotAnEmail];
+        yield 'email with a space around it' => [ColumnType::Email, ' ana@example.org', Reason::NotAnEmail];
+        yield 'email with a quoted name' => [ColumnType::Email, '"ana lee"@example.org', Reason::NotAnEmail];
+        yield 'email at an IP address' => [ColumnType::Email, 'ana@[192.0.2.1]', Reason::NotAnEmail];
         yield 'email too long' => [ColumnType::Email, str_repeat('a', 64).'@'.str_repeat('b', 63).'.'.str_repeat('c', 63).'.'.str_repeat('d', 61).'.org', Reason::NotAnEmail];
         yield 'not a date' => [ColumnType::Date, '19/11/2026', Reason::NotADate];
         yield 'date with text after' => [ColumnType::Date, '2026-11-19x', Reason::NotADate];
@@ -75,6 +78,7 @@ final class ColumnTypeTest extends TestCase
     public function testAnInternationalEmailIsRead(): void
     {
         self::assertSame('élise@exemple.ca', ColumnType::Email->parse('Élise@exemple.ca'));
+        self::assertSame('andré@exemple.québec', ColumnType::Email->parse('André@Exemple.Québec'));
     }
 
     public function testADateIsReadAtMidnightUtc(): void

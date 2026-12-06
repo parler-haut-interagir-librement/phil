@@ -22,9 +22,9 @@
     "homepage": "https://ph-il.ca",
     "require": {
         "php": ">=8.5",
-        "ext-filter": "*",
         "ext-mbstring": "*",
         "phil/accessibility-check": "^0.1@dev",
+        "phil/email-address": "^0.1@dev",
         "phil/url": "^0.1.6@dev"
     },
     "require-dev": {

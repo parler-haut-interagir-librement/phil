@@ -67,7 +67,8 @@ $svg = new SvgWriter()->write(QrCode::encode($wifi), $wifi->label());
 
 ## Requirements
 
-PHP 8.5 or later, with `ext-mbstring`, `ext-sodium` and `ext-zlib`; `ext-gd` to draw a logo over a PNG.
+PHP 8.5 or later, with `ext-mbstring`, `ext-sodium` and `ext-zlib`, and `phil/email-address` 0.1; `ext-gd` to draw a
+logo over a PNG.
 
 ## Contributing
 

@@ -23,8 +23,8 @@ every value filled into a body is filled into its text only, escaped for HTML, n
 documents at `/legal` and `/privacy`, writes their versions in the configuration and reads the retention periods of
 phil/privacy-bundle.
 
-It is a plain PHP library with no dependency beyond the filter and mbstring extensions. Its ports are in `Contract`:
-`DocumentSource`, `BodyRenderer`, `RetentionDurations` and `ConsentCategories`.
+It is a plain PHP library with no dependency beyond the mbstring extension and `phil/email-address`. Its ports are in
+`Contract`: `DocumentSource`, `BodyRenderer`, `RetentionDurations` and `ConsentCategories`.
 
 ## Status
 
@@ -69,7 +69,7 @@ foreach ($notices->check() as $problem) {
 
 ## Requirements
 
-PHP 8.5 or later, with the filter and mbstring extensions.
+PHP 8.5 or later, with the mbstring extension; `phil/email-address` 0.1.
 
 ## Contributing
 

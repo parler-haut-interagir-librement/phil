@@ -12,6 +12,8 @@ use Phil\ContactFormBundle\Infrastructure\DependencyInjection\GlobalSenderPass;
 use Phil\ContactFormBundle\Infrastructure\Form\ContactFormType;
 use Phil\ContactFormBundle\Infrastructure\Http\ContactFormController;
 use Phil\ContactFormBundle\Infrastructure\Mailer\ContactMailer;
+use Phil\EmailAddress\EmailAddress;
+use Phil\EmailAddress\Exception\InvalidEmailAddress;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
@@ -40,7 +42,7 @@ final class PhilContactFormBundle extends AbstractBundle
     #[Override]
     public function configure(DefinitionConfigurator $definition): void
     {
-        $email = static fn (mixed $address): bool => !\is_string($address) || false === filter_var($address, \FILTER_VALIDATE_EMAIL);
+        $email = static fn (mixed $address): bool => !\is_string($address) || !self::isEmailAddress($address);
 
         $definition->rootNode()
             ->children()
@@ -95,5 +97,23 @@ final class PhilContactFormBundle extends AbstractBundle
             ->args([new Reference('form.factory'), new Reference(ContactMailer::class), new Reference('twig'), new Reference('logger'), $config['template']])
             ->tag('controller.service_arguments')
             ->public();
+    }
+
+    /**
+     * An address `phil/email-address` reads as written: no space around it, a domain in any script.
+     */
+    private static function isEmailAddress(string $value): bool
+    {
+        if ($value !== trim($value, " \t\r\n")) {
+            return false;
+        }
+
+        try {
+            EmailAddress::parse($value);
+        } catch (InvalidEmailAddress) {
+            return false;
+        }
+
+        return true;
     }
 }

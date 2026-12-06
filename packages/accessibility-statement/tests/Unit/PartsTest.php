@@ -108,6 +108,7 @@ final class PartsTest extends TestCase
         self::assertSame(365, new FeedbackContact(email: 'a@example.com', responseDays: 365)->responseDays);
         $long = 'a@'.str_repeat('a', 63).'.'.str_repeat('b', 63).'.'.str_repeat('c', 63).'.'.str_repeat('d', 57).'.ca';
         self::assertSame($long, new FeedbackContact(email: $long)->email);
+        self::assertSame('andre@exemple.québec', new FeedbackContact(email: 'andre@exemple.québec')->email);
     }
 
     /**
@@ -131,6 +132,8 @@ final class PartsTest extends TestCase
     {
         yield 'nothing' => [[], 'feedback_channel'];
         yield 'not an email' => [['email' => 'nobody'], 'feedback_email'];
+        yield 'an email with a space around it' => [['email' => 'a11y@example.com '], 'feedback_email'];
+        yield 'a quoted email' => [['email' => '"a b"@example.com'], 'feedback_email'];
         yield 'too long an email' => [['email' => 'a@'.str_repeat('a', 63).'.'.str_repeat('b', 63).'.'.str_repeat('c', 63).'.'.str_repeat('d', 58).'.ca'], 'feedback_email'];
         yield 'not a phone' => [['phone' => 'call us'], 'feedback_phone'];
         yield 'a short phone' => [['phone' => '55'], 'feedback_phone'];

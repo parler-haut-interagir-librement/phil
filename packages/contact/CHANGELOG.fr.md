@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3265c94eacdcd3271bcc61d56ec00d1b127bf4619bec4f6023f9f2872f15e7fe -->
+<!-- phil-dev source-sha256=43078d651f83088650798dfcbbd5d9488902708d323c7931bdddf64e959bfc4b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,11 @@ La prochaine version est la 0.1.2-alpha.
   courriel mal tapée est le plus souvent la vraie. Le message dit `The text is not an email address.`, et la nouvelle
   propriété `$input` garde les 100 premiers caractères de l'entrée, pour un formulaire qui la remontre à la personne
   qui l'a tapée. Les autres refus gardent leur message, et leur `$input` est vide.
+- `Email::of()` vérifie une adresse par `phil/email-address` plutôt que par le `FILTER_VALIDATE_EMAIL` de PHP sur la
+  forme ASCII que donnait `idn_to_ascii()`, comme dans les autres paquets PHIL : le domaine est vérifié par IDNA avec
+  les règles STD3 et les contrôles bidi et de liants, et un domaine de premier niveau d'une seule lettre ou fait de
+  chiffres seulement est refusé. Une partie entre guillemets avant le @ reste acceptée, car une carte peut en porter
+  une. Exige `phil/email-address` 0.1.
 
 ## 0.1.1-alpha - 2026-12-01
 

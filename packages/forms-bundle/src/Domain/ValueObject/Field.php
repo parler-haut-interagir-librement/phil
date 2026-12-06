@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Phil\FormsBundle\Domain\ValueObject;
 
 use DateTimeImmutable;
+use Phil\EmailAddress\EmailAddress;
+use Phil\EmailAddress\Exception\InvalidEmailAddress;
 use Phil\FormsBundle\Domain\Exception\InvalidForm;
 use Phil\FormsBundle\Domain\Field\FieldType;
 
@@ -282,7 +284,7 @@ final readonly class Field
     {
         return match (true) {
             null !== $this->maxLength && mb_strlen($value) > $this->maxLength => 'too_long',
-            FieldType::Email === $this->type && false === filter_var($value, \FILTER_VALIDATE_EMAIL) => 'email',
+            FieldType::Email === $this->type && !$this->isEmailAddress($value) => 'email',
             FieldType::Url === $this->type && 1 !== preg_match('{^https?://[^\s/]+\S*$}iD', $value) => 'url',
             (FieldType::Date === $this->type || FieldType::BirthDate === $this->type) && !self::isDate($value) => 'date',
             FieldType::BirthDate === $this->type && !$this->isBirthDate($value, $today) => 'birth_date',
@@ -433,5 +435,19 @@ final readonly class Field
                 throw InvalidForm::because(\sprintf('A choice of "%s" holds 1 to %d places.', $name, self::MAX_CAPACITY));
             }
         }
+    }
+
+    /**
+     * An address `phil/email-address` reads, a domain in any script; the value is already trimmed.
+     */
+    private function isEmailAddress(string $value): bool
+    {
+        try {
+            EmailAddress::parse($value);
+        } catch (InvalidEmailAddress) {
+            return false;
+        }
+
+        return true;
     }
 }

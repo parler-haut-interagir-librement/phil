@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6adbab5578804f57b27525c9896a9c4c8c1dffc59db963e64e05cecd3f1ed795 -->
+<!-- phil-dev source-sha256=be1f784335d71ca829e120fad1402426885b9913e9a395e5e778b2b52dd2f92f -->
 # phil/terms-bundle
 
 **Des conditions d'utilisation versionnées pour Symfony : chaque version publiée une seule fois, chaque acceptation
@@ -94,11 +94,11 @@ $terms->accept($member->id, 'terms', 1, AcceptanceChannel::Api);
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2 ou plus récent, Doctrine DBAL 4.5 ou plus récent, Twig 3.21 ou plus récent et
-Symfony UX Twig Component 3.7 ou plus récent, avec les recettes du kit PHIL UX — ou du kit Shadcn — installées par le
-Symfony UX Toolkit. Doctrine ORM, la console, le composant de formulaires, le planificateur, le traducteur, EasyAdmin,
-`phil/ip-anonymizer`, `phil/legal-notices-bundle`, `phil/notifications-bundle`, `phil/privacy-bundle`,
-`phil/text-diff` et `phil/ujo` sont facultatifs.
+PHP 8.5 ou plus récent, `phil/email-address` 0.1, Symfony 8.2 ou plus récent, Doctrine DBAL 4.5 ou plus récent, Twig
+3.21 ou plus récent et Symfony UX Twig Component 3.7 ou plus récent, avec les recettes du kit PHIL UX — ou du kit Shadcn
+— installées par le Symfony UX Toolkit. Doctrine ORM, la console, le composant de formulaires, le planificateur, le
+traducteur, EasyAdmin, `phil/ip-anonymizer`, `phil/legal-notices-bundle`, `phil/notifications-bundle`,
+`phil/privacy-bundle`, `phil/text-diff` et `phil/ujo` sont facultatifs.
 
 ## Contribuer
 

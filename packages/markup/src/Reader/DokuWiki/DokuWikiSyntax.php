@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Phil\Markup\Reader\DokuWiki;
 
 use Override;
+use Phil\EmailAddress\EmailAddress;
+use Phil\EmailAddress\Exception\InvalidEmailAddress;
 use Phil\Markup\Lexer\Cursor;
 use Phil\Markup\Reader\Markdown\InlineParser;
 use Phil\Markup\Reader\Tables;
@@ -149,7 +151,7 @@ final readonly class DokuWikiSyntax implements Syntax
         $cursor->advance();
         $address = $spans->through($cursor, '>');
 
-        if (null === $address || false === filter_var($address, \FILTER_VALIDATE_EMAIL)) {
+        if (null === $address || !$this->isEmailAddress($address)) {
             $cursor->moveTo($start);
 
             return null;
@@ -178,7 +180,7 @@ final readonly class DokuWikiSyntax implements Syntax
         $html = $spans->parse($parts[1] ?? $target, true);
 
         return match (true) {
-            false !== filter_var($target, \FILTER_VALIDATE_EMAIL) => $spans->link('mailto:'.$target, $html),
+            $this->isEmailAddress($target) => $spans->link('mailto:'.$target, $html),
             WikiLinks::isAddress($target) => $spans->link($target, $html),
             str_contains($target, '>') => $html,
             default => $spans->link($spans->links->page(strtolower($target)), $html),
@@ -454,5 +456,23 @@ final readonly class DokuWikiSyntax implements Syntax
         $indent = strspn($line, " \t");
 
         return $indent + substr_count(substr($line, 0, $indent), "\t");
+    }
+
+    /**
+     * An address `phil/email-address` reads as written: no space around it, a domain in any script.
+     */
+    private function isEmailAddress(string $value): bool
+    {
+        if ($value !== trim($value, " \t\r\n")) {
+            return false;
+        }
+
+        try {
+            EmailAddress::parse($value);
+        } catch (InvalidEmailAddress) {
+            return false;
+        }
+
+        return true;
     }
 }

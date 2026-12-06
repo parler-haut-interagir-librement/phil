@@ -33,6 +33,7 @@ final class SiteIdentityTest extends TestCase
         self::assertNull($identity->get(Field::DpoName));
         self::assertSame(['publisher_name' => 'Example Inc.', 'publisher_address' => "1 Main Street\nMontréal\nCanada", 'contact_email' => 'privacy@example.com'], $identity->values());
         self::assertSame([], new SiteIdentity()->values());
+        self::assertSame('vie-privee@exemple.québec', new SiteIdentity(['contact_email' => ' vie-privee@exemple.québec '])->get(Field::ContactEmail));
         self::assertSame(str_repeat('a', 1000), new SiteIdentity(['site_name' => str_repeat('a', 1000)])->get(Field::SiteName));
     }
 
@@ -73,6 +74,7 @@ final class SiteIdentityTest extends TestCase
         yield 'a delete in an address' => [['host_address' => "a\x7Fb"], 'invalid_field', 'The field "host_address" is UTF-8 text of 1000 bytes at most, without control characters.'];
         yield 'an address of the publisher too long' => [['publisher_address' => str_repeat('a', 1001)], 'invalid_field', 'The field "publisher_address" is UTF-8 text of 1000 bytes at most, without control characters.'];
         yield 'not an e-mail address' => [['contact_email' => 'privacy'], 'invalid_email', 'The field "contact_email" is an e-mail address: "privacy" is not.'];
+        yield 'a quoted e-mail address' => [['contact_email' => '"a b"@example.com'], 'invalid_email', 'The field "contact_email" is an e-mail address: ""a b"@example.com" is not.'];
     }
 
     /**

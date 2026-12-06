@@ -30,6 +30,7 @@ use Phil\TermsBundle\Tests\Unit\Fixture\InMemoryAcceptances;
 use Phil\TermsBundle\Tests\Unit\Fixture\Kit;
 use Phil\TermsBundle\Tests\Unit\Fixture\RecordingBus;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use Symfony\Component\Scheduler\Generator\MessageContext;
@@ -62,10 +63,23 @@ final class AdaptersTest extends TestCase
         self::assertSame('42', $resolver->current());
     }
 
-    public function testAnEmailAddressIsNotAMember(): void
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function emailIdentifiers(): iterable
+    {
+        yield 'plain' => ['jo@example.com'];
+        yield 'a domain in another script' => ['jo@exemple.québec'];
+        yield 'letters of another script' => ['joé@example.com'];
+        yield 'quoted' => ['"jo b"@example.com'];
+        yield 'an IP address' => ['jo@[192.0.2.1]'];
+    }
+
+    #[DataProvider('emailIdentifiers')]
+    public function testAnEmailAddressIsNotAMember(string $identifier): void
     {
         $tokens = new TokenStorage();
-        $tokens->setToken(new UsernamePasswordToken(new InMemoryUser('jo@example.com', null), 'main'));
+        $tokens->setToken(new UsernamePasswordToken(new InMemoryUser($identifier, null), 'main'));
 
         $this->expectExceptionObject(new LogicException('The user identifier of the security token is an email address, although phil_terms.stable_identifiers declares it never is: name a resolver that gives a stable identifier in phil_terms.member_resolver.'));
 

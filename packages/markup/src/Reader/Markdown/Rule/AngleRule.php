@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Phil\Markup\Reader\Markdown\Rule;
 
 use Override;
+use Phil\EmailAddress\EmailAddress;
+use Phil\EmailAddress\Exception\InvalidEmailAddress;
 use Phil\Markup\Lexer\Cursor;
 use Phil\Markup\Reader\Markdown\InlineParser;
 
@@ -38,7 +40,7 @@ final readonly class AngleRule implements InlineRule
                 return InlineParser::link($address, InlineParser::escape($address));
             }
 
-            if (false !== filter_var($address, \FILTER_VALIDATE_EMAIL)) {
+            if ($this->isEmailAddress($address)) {
                 return InlineParser::link('mailto:'.$address, InlineParser::escape($address));
             }
         }
@@ -72,5 +74,19 @@ final readonly class AngleRule implements InlineRule
         $cursor->moveTo($start);
 
         return null;
+    }
+
+    /**
+     * An address `phil/email-address` reads, a domain in any script; the address holds no space nor line break.
+     */
+    private function isEmailAddress(string $value): bool
+    {
+        try {
+            EmailAddress::parse($value);
+        } catch (InvalidEmailAddress) {
+            return false;
+        }
+
+        return true;
     }
 }

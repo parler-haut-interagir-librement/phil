@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=723c9ee9b43c62770e291f003973d171ae218ce7fd7c5d422bc4879e4cefa3da -->
+<!-- phil-dev source-sha256=ec0c9bd5502d9933250987aef26af439ac9ef995cdca40a2d59cd57fed544921 -->
 # phil/import-wizard
 
 **Importez des fichiers CSV sans surprise : un essai à blanc donne pour chaque ligne l'aperçu d'une création, d'une mise à jour ou d'un refus, les correspondances se rejouent et les lignes refusées reviennent à corriger.**
@@ -82,7 +82,7 @@ $profileJson = $profile->withMapping($plan->mapping)->toJson(); // replayed on t
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, avec `ext-filter` et `ext-mbstring`.
+PHP 8.5 ou une version plus récente, avec `ext-mbstring` ; `phil/email-address` 0.1.
 
 ## Contribuer
 

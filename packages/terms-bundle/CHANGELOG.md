@@ -4,6 +4,17 @@ All notable changes to `phil/terms-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.3-alpha.
+
+### Security
+
+- `TokenMemberResolver` recognizes an email address by `phil/email-address` instead of PHP's `FILTER_VALIDATE_EMAIL`, in
+  every form an address can take: a domain or letters of another script, a quoted part before the @, an IP address for a
+  domain. A user identifier in one of these forms no longer passes for a stable identifier under
+  `phil_terms.stable_identifiers`. Requires `phil/email-address` 0.1.
+
 ## 0.3.2-alpha - 2026-12-01
 
 ### Changed

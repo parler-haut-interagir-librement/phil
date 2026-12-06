@@ -65,8 +65,8 @@ phil_contact_form:
 
 ## Requirements
 
-PHP 8.5 or later with `ext-filter`; `phil/spam-protection-bundle` 0.1; Symfony 8.2's form, HTTP foundation, mailer, MIME, validator,
-Twig bridge and dependency injection; Twig 3; a PSR-3 logger.
+PHP 8.5 or later; `phil/email-address` 0.1 and `phil/spam-protection-bundle` 0.1; Symfony 8.2's form, HTTP foundation,
+mailer, MIME, validator, Twig bridge and dependency injection; Twig 3; a PSR-3 logger.
 
 ## Contributing
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ce63efee4330e4cc847e1eeb4ad1c8c230a54f74a245d6a8b07a1969fee9d707 -->
+<!-- phil-dev source-sha256=e6b9195172e06262eafafe67f61ec249467de050746cbf4b72b0a0102be90956 -->
 # Déclarations
 
 Un `Statement` est une version d'une déclaration d'accessibilité. Il ne change jamais une fois publié : la version
@@ -95,8 +95,8 @@ Le constructeur refuse, avec une `InvalidStatement` dont la `reason` dit pourquo
 - un nom d'organisation vide ou trop long (`entity`).
 
 Ses parties refusent de la même façon leurs propres mauvaises valeurs : un texte dans aucune langue ou sous une
-étiquette qui n'en est pas une, un contact pour la rétroaction sans aucun moyen de joindre, un courriel que refuse le
-filtre de PHP, un téléphone qui n'en est pas un, une adresse qui n'est ni `https://` ni un chemin du site.
+étiquette qui n'en est pas une, un contact pour la rétroaction sans aucun moyen de joindre, un courriel que refuse
+`phil/email-address`, un téléphone qui n'en est pas un, une adresse qui n'est ni `https://` ni un chemin du site.
 
 ## L'état que justifient les non-conformités
 

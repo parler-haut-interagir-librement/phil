@@ -65,6 +65,11 @@ colonnes est refusée.
   écrites ou ajoutées, sont désormais comptées à mesure qu'elles sont faites, contre un budget de 16 384 par défaut,
   comme cmark-gfm borne les cellules qu'il ajoute (`MAX_AUTOCOMPLETED_CELLS`) : une lecture prend moins de 40 Mo de
   cellules dans tous les formats.
+- Une adresse entre chevrons en Markdown et en DokuWiki, un lien DokuWiki `[[…]]` et un `[email]` de BBCode deviennent
+  un lien `mailto:` quand `phil/email-address` les lit, plutôt que le `FILTER_VALIDATE_EMAIL` de PHP, comme dans les
+  autres paquets PHIL : une adresse dont le domaine est dans une autre écriture, `andre@exemple.québec`, devient un
+  lien ; une partie entre guillemets avant le @ ou une adresse IP pour domaine n'en devient plus un, ni, en DokuWiki,
+  une adresse avec une espace entre ses chevrons. Exige `phil/email-address` 0.1.
 
 ## 0.3.1-alpha - 2026-11-20
 

@@ -79,7 +79,7 @@ echo json_encode($next->toArray());     // the data to keep
 
 ## Requirements
 
-PHP 8.5 or later, with the `mbstring` extension; `phil/accessibility-check` and `phil/url`.
+PHP 8.5 or later, with the `mbstring` extension; `phil/accessibility-check`, `phil/email-address` and `phil/url`.
 
 ## Contributing
 

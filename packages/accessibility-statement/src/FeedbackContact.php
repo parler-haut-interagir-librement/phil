@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Phil\AccessibilityStatement;
 
 use Phil\AccessibilityStatement\Exception\InvalidStatement;
+use Phil\EmailAddress\EmailAddress;
+use Phil\EmailAddress\Exception\InvalidEmailAddress;
 
 /**
  * How a reader reports a barrier or asks for the content in another format: an email, a telephone, a page such as a
- * contact form, a postal address — at least one —, and the days within which an answer comes. An email is checked as
- * PHP's filter checks it, at most 254 bytes.
+ * contact form, a postal address — at least one —, and the days within which an answer comes. An email is read by
+ * `phil/email-address`, its domain in any script, at most 254 bytes.
  */
 final readonly class FeedbackContact
 {
@@ -24,7 +26,7 @@ final readonly class FeedbackContact
             throw InvalidStatement::because('feedback_channel', 'The feedback contact gives an email, a telephone, a page or a postal address.');
         }
 
-        if (null !== $email && false === filter_var($email, \FILTER_VALIDATE_EMAIL)) {
+        if (null !== $email && !$this->isEmailAddress($email)) {
             throw InvalidStatement::because('feedback_email', 'The feedback email is not an email address.');
         }
 
@@ -47,5 +49,23 @@ final readonly class FeedbackContact
     public function phoneUri(): ?string
     {
         return null === $this->phone ? null : 'tel:'.preg_replace('/[^0-9+]/', '', $this->phone);
+    }
+
+    /**
+     * An address `phil/email-address` reads as written: no space around it, a domain in any script.
+     */
+    private function isEmailAddress(string $value): bool
+    {
+        if ($value !== trim($value, " \t\r\n")) {
+            return false;
+        }
+
+        try {
+            EmailAddress::parse($value);
+        } catch (InvalidEmailAddress) {
+            return false;
+        }
+
+        return true;
     }
 }

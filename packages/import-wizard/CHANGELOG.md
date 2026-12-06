@@ -13,6 +13,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   cells no longer reaches 137 MiB.
 - `SourceLimits` bounds the cells of the whole file, `maxCells`, 500,000 by default, the header and blank lines
   counted: a file beyond it is refused whole with `SourceRefused`.
+- An `email` cell is read by `phil/email-address` instead of PHP's `FILTER_VALIDATE_EMAIL`, as in the other PHIL
+  packages: letters of any script before the @ are still read, and a domain in another script, `andré@exemple.québec`,
+  is now read too; a quoted part before the @ and an IP address for a domain, which the filter let through, are refused.
+  Requires `phil/email-address` 0.1.
 
 ### Changed
 

@@ -5,6 +5,17 @@ All notable changes to `phil/qr-code` will be documented in this file.
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles, and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Security
+
+- The addresses of `Content\Email`, its recipients, copies and blind copies, are checked by `phil/email-address` instead
+  of PHP's `FILTER_VALIDATE_EMAIL`, as in the other PHIL packages: an address whose domain is in another script,
+  `andre@exemple.québec`, is accepted and percent-encoded in the `mailto:` address; a quoted part before the @, an IP
+  address for a domain and a space around the address are refused. Requires `phil/email-address` 0.1.
+
 ## 0.1.1-alpha - 2026-11-17
 
 Documentation only.

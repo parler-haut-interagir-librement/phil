@@ -6,6 +6,8 @@ namespace Phil\FormsBundle\Domain\Model;
 
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
+use Phil\EmailAddress\EmailAddress;
+use Phil\EmailAddress\Exception\InvalidEmailAddress;
 use Phil\FormsBundle\Domain\Contract\ConditionEvaluator;
 use Phil\FormsBundle\Domain\Contract\FieldSealer;
 use Phil\FormsBundle\Domain\Exception\InvalidEntry;
@@ -171,7 +173,7 @@ final class Form
     {
         // An address is personal data: the message names the recipient by its position, never by its address.
         foreach ($recipients as $position => $recipient) {
-            if (false === filter_var($recipient, \FILTER_VALIDATE_EMAIL)) {
+            if (!$this->isEmailAddress($recipient)) {
                 throw InvalidForm::because(\sprintf('The recipient %d of the notifications is not an email address.', $position + 1));
             }
         }
@@ -479,5 +481,23 @@ final class Form
         }
 
         return $days;
+    }
+
+    /**
+     * An address `phil/email-address` reads as written: no space around it, a domain in any script.
+     */
+    private function isEmailAddress(string $value): bool
+    {
+        if ($value !== trim($value, " \t\r\n")) {
+            return false;
+        }
+
+        try {
+            EmailAddress::parse($value);
+        } catch (InvalidEmailAddress) {
+            return false;
+        }
+
+        return true;
     }
 }

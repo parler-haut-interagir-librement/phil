@@ -24,10 +24,10 @@
     "require": {
         "php": ">=8.5",
         "ext-ctype": "*",
-        "ext-filter": "*",
         "ext-mbstring": "*",
         "ext-sodium": "*",
-        "ext-zlib": "*"
+        "ext-zlib": "*",
+        "phil/email-address": "^0.1@dev"
     },
     "require-dev": {
         "ext-gd": "*",

@@ -91,11 +91,12 @@ final class ContentTest extends TestCase
         $longest = str_repeat('a', 64).'@'.str_repeat('b', 63).'.'.str_repeat('c', 63).'.'.str_repeat('d', 61);
         self::assertSame(254, \strlen($longest));
         self::assertSame([$longest], new Email($longest)->to);
+        self::assertSame('mailto:andre@exemple.qu%C3%A9bec', new Email('andre@exemple.québec')->payload());
     }
 
     public function testRefusesAnEmailAddressThatIsNotOne(): void
     {
-        foreach ([['not an address', 'recipient'], [str_repeat('a', 250).'@example.com', 'recipient']] as [$address, $field]) {
+        foreach ([['not an address', 'recipient'], [str_repeat('a', 250).'@example.com', 'recipient'], ['"a b"@example.com', 'recipient'], ['a@example.com ', 'recipient']] as [$address, $field]) {
             try {
                 new Email($address);
                 self::fail($address);
