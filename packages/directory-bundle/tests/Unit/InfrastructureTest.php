@@ -58,6 +58,7 @@ use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
+use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Core\Authentication\Token\NullToken;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
@@ -220,7 +221,7 @@ final class InfrastructureTest extends TestCase
             }
         }
 
-        $uuid = ['id' => '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'];
+        $uuid = ['id' => Requirement::UUID];
         self::assertSame([
             'index' => ['/balados', ['GET'], [DirectoryController::class, 'index'], 'podcast', []],
             'new' => ['/balados/ajouter', ['GET', 'POST'], [DirectoryController::class, 'new'], 'podcast', []],
@@ -230,6 +231,11 @@ final class InfrastructureTest extends TestCase
             'history' => ['/balados/{id}/historique', ['GET'], [DirectoryController::class, 'history'], 'podcast', $uuid],
             'publish' => ['/balados/{id}/publier', ['POST'], [DirectoryController::class, 'publish'], 'podcast', $uuid],
         ], $paths);
+        $edit = (string) $collection->get('phil_directory_podcast_edit')?->compile()->getRegex();
+        self::assertSame(
+            [true, true, false, false, false],
+            array_map(static fn (string $id): bool => 1 === preg_match($edit, '/balados/'.$id.'/modifier'), ['0192f0c1-5c5e-7a3b-9e1d-0123456789ab', '0192f0c1-5c5e-4a3b-8e1d-0123456789ab', '00000000-0000-0000-0000-000000000000', '0192f0c1-5c5e-7a3b-ce1d-0123456789ab', '0192F0C1-5C5E-7A3B-9E1D-0123456789AB']),
+        );
         self::assertSame(['phil_directory_artist_show', 'phil_directory'], [DirectoryRoutes::name('artist', 'show'), DirectoryRoutes::TYPE]);
         self::assertSame(array_keys($collection->all())[0], 'phil_directory_podcast_index');
         self::assertSame($routes, $routes->getResolver()->resolve('.', 'phil_directory'));

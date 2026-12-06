@@ -45,6 +45,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\Routing\Exception\ResourceNotFoundException;
+use Symfony\Component\Routing\RouterInterface;
 use Throwable;
 
 /**
@@ -154,6 +156,24 @@ final class LibraryBundleTest extends WebTestCase
 
         $this->client->request('GET', '/library/titles/01a1d417-7260-75f5-8070-9337bfaf98af');
         self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testAnIdentifierOtherThanAVersionedUuidIsNotRouted(): void
+    {
+        $router = self::getContainer()->get('router');
+        self::assertInstanceOf(RouterInterface::class, $router);
+
+        foreach (['/library/titles/%s', '/library/admin/titles/%s', '/library/admin/titles/%s/copies/new'] as $path) {
+            foreach (['00000000-0000-0000-0000-000000000000', '01a1d417-7260-75f5-c070-9337bfaf98af', '01A1D417-7260-75F5-8070-9337BFAF98AF'] as $id) {
+                try {
+                    $router->match(\sprintf($path, $id));
+                    self::fail('The identifier is routed: '.\sprintf($path, $id));
+                } catch (ResourceNotFoundException) {
+                }
+            }
+
+            self::assertArrayHasKey('_route', $router->match(\sprintf($path, '01a1d417-7260-75f5-8070-9337bfaf98af')));
+        }
     }
 
     public function testTheDeskLendsAndTakesBack(): void

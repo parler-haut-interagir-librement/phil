@@ -203,6 +203,10 @@ final class ContentControllerTest extends TestCase
     {
         $this->refused($this->urls->url(CourseId::of(self::COURSE), self::LAUNCH, 'tools/none.html'));
 
+        foreach (['00000000-0000-0000-0000-000000000000', '01a22254-3c30-786c-c162-dcd410db0fc2', '01A22254-3C30-786C-B162-DCD410DB0FC2'] as $course) {
+            $this->refused($this->urls->url(CourseId::of($course), self::LAUNCH, 'index.html'), false);
+        }
+
         $launch = $this->urls->url(CourseId::of(self::COURSE), self::LAUNCH, 'tools/index.html');
         $path = substr($launch, \strlen('https://content.example.org/files/'));
         [$prefix, $file] = explode('/', $path, 2);

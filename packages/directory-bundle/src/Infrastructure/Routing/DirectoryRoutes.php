@@ -11,6 +11,7 @@ use Phil\DirectoryBundle\Infrastructure\Http\DirectoryController;
 use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\Config\Loader\LoaderResolver;
 use Symfony\Component\Config\Loader\LoaderResolverInterface;
+use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
 
@@ -22,8 +23,6 @@ use Symfony\Component\Routing\RouteCollection;
 final class DirectoryRoutes implements LoaderInterface
 {
     public const string TYPE = 'phil_directory';
-
-    private const string UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 
     private ?LoaderResolverInterface $resolver = null;
 
@@ -53,7 +52,7 @@ final class DirectoryRoutes implements LoaderInterface
             $this->add($routes, $genre, 'show', $path.'/{slug}', ['GET'], ['slug' => '[a-z0-9]+(?:-[a-z0-9]+)*']);
 
             foreach (['edit' => ['GET', 'POST'], 'editors' => ['GET', 'POST'], 'history' => ['GET'], 'publish' => ['POST']] as $action => $methods) {
-                $this->add($routes, $genre, $action, $path.'/{id}/'.$this->words[$action], $methods, ['id' => self::UUID]);
+                $this->add($routes, $genre, $action, $path.'/{id}/'.$this->words[$action], $methods, ['id' => Requirement::UUID]);
             }
         }
 
