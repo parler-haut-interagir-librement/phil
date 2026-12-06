@@ -151,4 +151,16 @@ return [
         'excludePaths' => ['tests/Fuzz/*'],
     ],
     'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['HMAC', 'VERP', 'IMAP', 'DBAL', 'preheader', 'Preheader', 'RemoteEvent']],
+    // Passe taint de Psalm (ronde 104) : les chemins relus, faux positifs nommés un à un.
+    'psalm' => [
+        'suppress' => [
+            // request_host : NewsletterUrls prend le base_url exigé de chaque site ; le chemin passe par la base, où
+            // Psalm confond les tables de tous les paquets.
+            'TaintedCustom' => ['src/Application/Sending/MessageComposer.php'],
+            // la table est une constante de NewsletterSchema et les colonnes des clés littérales de chaque dépôt ; les
+            // valeurs sont liées. Psalm prête aux clés de $row la souillure de ses valeurs ; le chemin passe par la
+            // base, où Psalm confond les tables de tous les paquets.
+            'TaintedSql' => ['src/Infrastructure/Dbal/Sql.php'],
+        ],
+    ],
 ];

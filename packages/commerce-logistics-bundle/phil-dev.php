@@ -110,4 +110,11 @@ return [
             'canada-post-answers' => 'tests/Fuzz/canada-post-answers.php',
         ],
     ],
+    // Passe taint de Psalm (ronde 104) : les chemins relus, faux positifs nommés un à un.
+    'psalm' => [
+        'suppress' => [
+            // un lien de la réponse n'est suivi que sur le schéma https, l'hôte et le port de l'API (uri()).
+            'TaintedSSRF' => ['src/Infrastructure/CanadaPost/CanadaPostCarrier.php'],
+        ],
+    ],
 ];

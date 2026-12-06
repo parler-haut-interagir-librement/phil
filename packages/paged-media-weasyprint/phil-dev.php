@@ -39,4 +39,14 @@ return [
         'budget' => 60,
         'corpus' => 'tests/Fuzz/corpus',
     ],
+    // Passe taint de Psalm (ronde 104) : les chemins relus, faux positifs nommés un à un.
+    'psalm' => [
+        'suppress' => [
+            // resolve() refuse schéma, racine, requête et octet nul, puis exige que le realpath() reste sous le
+            // répertoire ; seules les extensions d'images, de polices et de profils sont lues.
+            'TaintedFile' => ['src/Internal/AssetInlining.php'],
+            // idem.
+            'TaintedUrlComponent' => ['src/Internal/AssetInlining.php'],
+        ],
+    ],
 ];
