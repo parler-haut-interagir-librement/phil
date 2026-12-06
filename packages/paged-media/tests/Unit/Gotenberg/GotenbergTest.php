@@ -18,7 +18,6 @@ use Phil\PagedMedia\Gotenberg\Exception\UnexpectedResponse;
 use Phil\PagedMedia\Gotenberg\Files;
 use Phil\PagedMedia\Gotenberg\Gotenberg;
 use Phil\PagedMedia\Gotenberg\InputFile;
-use Phil\PagedMedia\Gotenberg\Internal\Multipart;
 use Phil\PagedMedia\Gotenberg\LibreOffice\LibreOfficeOptions;
 use Phil\PagedMedia\Gotenberg\LibreOffice\PaperSize;
 use Phil\PagedMedia\Gotenberg\Pages;
@@ -52,7 +51,6 @@ use RuntimeException;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
 #[CoversClass(Gotenberg::class)]
-#[CoversClass(Multipart::class)]
 #[CoversClass(Result::class)]
 #[CoversClass(JsonValue::class)]
 #[CoversClass(PdfInfo::class)]
@@ -115,22 +113,29 @@ final class GotenbergTest extends TestCase
 
     public function testTheBodyIsWrittenAsMultipartFormData(): void
     {
-        $this->server->answer();
+        $path = tempnam(sys_get_temp_dir(), 'phil-gotenberg-');
+        self::assertIsString($path);
+        file_put_contents($path, 'B');
+        $this->server->answer()->answer();
 
-        $this->gotenberg->run(Files::of(InputFile::fromContents('a.pdf', 'A')), Split::every(2));
+        try {
+            $this->gotenberg->run(Files::of(InputFile::fromContents('a.pdf', 'A'), InputFile::fromPath($path, 'b é.pdf')), Split::every(2));
+            $first = $this->server->last();
+            $this->gotenberg->run(Files::of(InputFile::fromContents('a.pdf', 'A')), Split::every(2));
+        } finally {
+            unlink($path);
+        }
 
-        $request = $this->server->last();
-        self::assertMatchesRegularExpression('/^multipart\/form-data; boundary=phil-[0-9a-f]{32}$/', $request['headers']['content-type'][0]);
-        $boundary = substr($request['headers']['content-type'][0], 30);
-        $multipart = new Multipart($boundary);
-        $multipart->field('every', '2');
-        $multipart->file('files', InputFile::fromContents('a.pdf', 'A'));
+        self::assertSame(1, preg_match('/^multipart\/form-data; boundary=([A-Za-z0-9_-]{8})$/D', $first['headers']['content-type'][0], $match));
+        self::assertCount(1, $first['headers']['content-type']);
+        $boundary = $match[1];
+        $file = static fn (string $name, string $contents): string => "--{$boundary}\r\nContent-Type: application/octet-stream\r\nContent-Transfer-Encoding: 8bit\r\nContent-Disposition: form-data; name=\"files\"; filename=\"{$name}\"\r\n\r\n{$contents}\r\n";
         self::assertSame(
-            "--{$boundary}\r\nContent-Disposition: form-data; name=\"every\"\r\n\r\n2\r\n--{$boundary}\r\nContent-Disposition: form-data; name=\"files\"; filename=\"a.pdf\"\r\nContent-Type: application/octet-stream\r\n\r\nA\r\n--{$boundary}--\r\n",
-            implode('', iterator_to_array($multipart->body(), false)),
+            "--{$boundary}\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: 8bit\r\nContent-Disposition: form-data; name=\"every\"\r\n\r\n2\r\n".$file('a.pdf', 'A').$file('b é.pdf', 'B')."--{$boundary}--\r\n",
+            $first['body'],
         );
-        self::assertSame('multipart/form-data; boundary=b', new Multipart('b')->contentType());
-        self::assertNotSame(new Multipart()->boundary, new Multipart()->boundary);
+        self::assertSame([['a.pdf', 'A'], ['b é.pdf', 'B']], $first['files']['files']);
+        self::assertNotSame($first['headers']['content-type'], $this->server->last()['headers']['content-type']);
     }
 
     public function testOneStageIsPostedToItsRouteWithItsOptionsAsFormFields(): void

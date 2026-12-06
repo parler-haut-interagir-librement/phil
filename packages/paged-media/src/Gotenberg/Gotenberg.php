@@ -7,7 +7,6 @@ namespace Phil\PagedMedia\Gotenberg;
 use Phil\PagedMedia\Gotenberg\Exception\GotenbergFailure;
 use Phil\PagedMedia\Gotenberg\Exception\InvalidRequest;
 use Phil\PagedMedia\Gotenberg\Exception\ServiceUnavailable;
-use Phil\PagedMedia\Gotenberg\Internal\Multipart;
 use Phil\PagedMedia\Gotenberg\Internal\Url;
 use Phil\PagedMedia\Gotenberg\LibreOffice\LibreOfficeOptions;
 use Phil\PagedMedia\Gotenberg\Read\Attachment;
@@ -19,6 +18,9 @@ use Phil\PagedMedia\Gotenberg\Read\ValidationReport;
 use Phil\PagedMedia\Gotenberg\Stage\Bookmark;
 use Phil\PagedMedia\Gotenberg\Stage\Stage;
 use SensitiveParameter;
+use Symfony\Component\Mime\Part\DataPart;
+use Symfony\Component\Mime\Part\File;
+use Symfony\Component\Mime\Part\Multipart\FormDataPart;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\HttpClient\ResponseInterface;
@@ -175,20 +177,20 @@ final readonly class Gotenberg
      * @param array<string, string> $fields
      * @param list<InputFile>       $stageFiles
      */
-    private function body(Files $files, array $fields, array $stageFiles): Multipart
+    private function body(Files $files, array $fields, array $stageFiles): FormDataPart
     {
         if ($files->isEmpty()) {
             throw InvalidRequest::because('A request works on one file at least: uploaded, in an archive, or downloaded.');
         }
 
-        $multipart = new Multipart();
+        $parts = [];
 
         foreach ($fields as $name => $value) {
-            $multipart->field($name, $value);
+            $parts[] = [$name => $value];
         }
 
         if ([] !== $files->downloads) {
-            $multipart->field('downloadFrom', json_encode(array_map(static fn (Download $download): array => $download->toArray(), $files->downloads), \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES));
+            $parts[] = ['downloadFrom' => json_encode(array_map(static fn (Download $download): array => $download->toArray(), $files->downloads), \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES)];
         }
 
         $sent = [];
@@ -203,30 +205,41 @@ final readonly class Gotenberg
             }
 
             $sent[$file->name] = $file;
-            $multipart->file('files', $file);
+            $parts[] = ['files' => $this->part($file)];
         }
 
         foreach ($files->archives as $archive) {
-            $multipart->file('archives', $archive);
+            $parts[] = ['archives' => $this->part($archive)];
         }
 
-        return $multipart;
+        return new FormDataPart($parts);
+    }
+
+    /**
+     * A file as a part of the body: one on disk is read in chunks as the request is sent, never whole in memory; one held
+     * in memory is its only chunk.
+     */
+    private function part(InputFile $file): DataPart
+    {
+        $path = $file->path();
+        $body = null === $path ? $file->chunks()->current() : new File($path);
+
+        return new DataPart($body, $file->name, 'application/octet-stream');
     }
 
     /**
      * @param array<string, string> $headers
      */
-    private function send(string $method, string $route, ?Multipart $body, array $headers): ResponseInterface
+    private function send(string $method, string $route, ?FormDataPart $body, array $headers): ResponseInterface
     {
-        $options = ['headers' => $headers];
+        $options = ['headers' => $body instanceof FormDataPart ? $headers + $body->getPreparedHeaders()->toArray() : $headers];
 
         if ($this->auth instanceof BasicAuth) {
             $options['auth_basic'] = $this->auth->credentials();
         }
 
-        if ($body instanceof Multipart) {
-            $options['headers']['Content-Type'] = $body->contentType();
-            $options['body'] = $body->body();
+        if ($body instanceof FormDataPart) {
+            $options['body'] = $body->bodyToIterable();
         }
 
         if (null !== $this->timeout) {

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e6500bacb9867b1facb5d72a4e4c8e548318a9db6c596f81d61549a158ab1f6c -->
+<!-- phil-dev source-sha256=6f9d7e33884d847bf32696cd8d968736e0eb7d4980e53c11ae26f3c3ed10c1d7 -->
 # Installation
 
 ## Prérequis
@@ -11,6 +11,7 @@
 | `ext-zlib` | Les flux sont compressés, et les images PNG transparentes décompressées |
 | `ext-uri` | Les adresses de service de Gotenberg sont lues par l'analyseur d'URL WHATWG |
 | `phil/url` | Les adresses publiques que Gotenberg va chercher, téléchargements et autorités d'horodatage, sont lues et vérifiées |
+| `symfony/mime` | Le client Gotenberg écrit avec lui ses requêtes `multipart/form-data` |
 
 Le moteur d'écriture natif n'a aucune autre dépendance : aucun binaire, aucun service, aucun fichier de police à lui.
 

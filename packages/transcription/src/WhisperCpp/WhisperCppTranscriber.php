@@ -8,7 +8,6 @@ use Override;
 use Phil\Transcription\Contract\Transcriber;
 use Phil\Transcription\Exception\InvalidTranscription;
 use Phil\Transcription\Internal\Http;
-use Phil\Transcription\Internal\Multipart;
 use Phil\Transcription\Processing;
 use Phil\Transcription\Reader\VerboseJsonReader;
 use Phil\Transcription\Transcript;
@@ -60,10 +59,8 @@ final readonly class WhisperCppTranscriber implements Transcriber
                 $fields['prompt'] = $request->prompt;
             }
 
-            $body = new Multipart($fields, $file, $request->path);
             $json = $this->http->send('POST', $this->server.'/inference', [
-                'headers' => ['Content-Type' => $body->contentType()],
-                'body' => $body->body(),
+                ...Http::form($fields, $file, $request->path),
             ]);
         } finally {
             fclose($file);

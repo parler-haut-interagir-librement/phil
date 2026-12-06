@@ -11,11 +11,11 @@ use Symfony\Contracts\HttpClient\ResponseInterface;
 
 /**
  * A Gotenberg played by `MockHttpClient`: it answers each request with the next response queued, and keeps what was
- * sent — the method, the URL, the headers, the options, and the multipart body read back into fields and files.
+ * sent — the method, the URL, the headers, the options, the body as it was sent, and that multipart body read back into fields and files.
  */
 final class GotenbergServer
 {
-    /** @var list<array{method: string, url: string, headers: array<string, list<string>>, options: array<array-key, mixed>, fields: array<string, list<string>>, files: array<string, list<array{string, string}>>}> */
+    /** @var list<array{method: string, url: string, headers: array<string, list<string>>, options: array<array-key, mixed>, body: string, fields: array<string, list<string>>, files: array<string, list<array{string, string}>>}> */
     public array $requests = [];
 
     /** @var list<ResponseInterface> */
@@ -27,8 +27,9 @@ final class GotenbergServer
     {
         $this->client = new MockHttpClient(function (string $method, string $url, array $options): ResponseInterface {
             $headers = $this->headers($options['normalized_headers'] ?? null);
-            [$fields, $files] = $this->multipart($headers['content-type'][0] ?? '', $this->drain($options['body'] ?? null));
-            $this->requests[] = ['method' => $method, 'url' => $url, 'headers' => $headers, 'options' => $options, 'fields' => $fields, 'files' => $files];
+            $body = $this->drain($options['body'] ?? null);
+            [$fields, $files] = $this->multipart($headers['content-type'][0] ?? '', $body);
+            $this->requests[] = ['method' => $method, 'url' => $url, 'headers' => $headers, 'options' => $options, 'body' => $body, 'fields' => $fields, 'files' => $files];
 
             return array_shift($this->responses) ?? new MockResponse('', ['http_code' => 500]);
         });
@@ -60,7 +61,7 @@ final class GotenbergServer
     }
 
     /**
-     * @return array{method: string, url: string, headers: array<string, list<string>>, options: array<array-key, mixed>, fields: array<string, list<string>>, files: array<string, list<array{string, string}>>}
+     * @return array{method: string, url: string, headers: array<string, list<string>>, options: array<array-key, mixed>, body: string, fields: array<string, list<string>>, files: array<string, list<array{string, string}>>}
      */
     public function last(): array
     {

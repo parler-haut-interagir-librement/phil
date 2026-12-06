@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ff0c651314ac221b22ee631bf7af0067016bdffc1f67642843e00939375d56ca -->
+<!-- phil-dev source-sha256=cdb5384678323bf7dae5d1d02d1afbf70e4711e1f786bdd4e206499ffbd648b6 -->
 # phil/transcription
 
 **La transcription d'enregistrements derrière un seul port : un serveur whisper.cpp qu'exploite le site, ou un service
@@ -16,9 +16,9 @@ que le site exploite sur ses propres machines : rien ne quitte le site. `OpenAi\
 entend est donc refusée avant l'ouverture du fichier, comme la Loi 25 du Québec l'exige des renseignements personnels
 envoyés à l'extérieur. Aucun modèle ne s'exécute en PHP.
 
-C'est une bibliothèque PHP simple dont les prérequis sont `ext-sodium`, `phil/timed-text` et
-`symfony/http-client-contracts` : n'importe quel client HTTP des contrats envoie les requêtes, et aucun SDK n'est
-nécessaire.
+C'est une bibliothèque PHP simple dont les prérequis sont `phil/timed-text`, `symfony/http-client-contracts` et
+`symfony/mime` : n'importe quel client HTTP des contrats envoie les requêtes, Symfony Mime écrit leurs corps multipart,
+et aucun SDK n'est nécessaire.
 
 ## État
 
@@ -67,7 +67,7 @@ $vtt = $transcript->reviewed()->publish(TranscriptFormat::WebVtt);
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, avec `ext-sodium` ; un client HTTP de `symfony/http-client-contracts`.
+PHP 8.5 ou une version plus récente, avec `symfony/mime` ; un client HTTP de `symfony/http-client-contracts`.
 
 ## Contribuer
 

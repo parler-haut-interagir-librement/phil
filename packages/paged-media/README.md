@@ -18,7 +18,8 @@ documents written in an office suite, through Gotenberg. `phil/commerce-bundle` 
 
 It is a plain PHP library. The native writer requires only `ext-ctype`, `ext-mbstring` and
 `ext-zlib`, and its output is deterministic: the same calls give the same bytes, which makes documents comparable and
-testable. The Gotenberg client speaks through Symfony HttpClient, a suggested dependency, and checks every request
+testable. The Gotenberg client speaks through Symfony HttpClient, a suggested dependency, writes its multipart requests with
+Symfony Mime, and checks every request
 before it is sent — a stage's options, the order of a list of stages, the addresses Gotenberg fetches, read by
 `phil/url` — so a request Gotenberg would refuse is never sent.
 
@@ -114,8 +115,8 @@ $result->saveTo('ticket.pdf');   // $result->residual === 0: it conforms
 
 ## Requirements
 
-PHP 8.5 or later with `ext-ctype`, `ext-mbstring`, `ext-uri` and `ext-zlib`, and `phil/url`; Symfony HttpClient and a
-Gotenberg 9 service for the Gotenberg client. See [Installation](doc/installation.md).
+PHP 8.5 or later with `ext-ctype`, `ext-mbstring`, `ext-uri` and `ext-zlib`, `phil/url` and `symfony/mime`; Symfony
+HttpClient and a Gotenberg 9 service for the Gotenberg client. See [Installation](doc/installation.md).
 
 ## Contributing
 

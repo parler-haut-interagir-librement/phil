@@ -6,6 +6,18 @@ All notable changes to `phil/transcription` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.3-alpha.
+
+### Changed
+
+- `WhisperCppTranscriber` and `OpenAiTranscriber` write their `multipart/form-data` requests with `symfony/mime`, now
+  required, in place of their own encoder: each field now carries `Content-Type: text/plain; charset=utf-8` and every
+  part `Content-Transfer-Encoding: 8bit`, which form parsers ignore, and the boundary is the one Symfony Mime
+  draws. The recording is still read in chunks as the request is sent, never whole in memory, under the same reduced
+  name. `ext-sodium` is no longer required.
+
 ## 0.1.2-alpha - 2026-12-01
 
 ### Security

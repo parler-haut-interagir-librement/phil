@@ -25,22 +25,19 @@ return [
     'infection' => [
         'mutators' => [
             // The Gotenberg client: the size of the chunks of a file sent (1 MiB) only changes the memory, not the
-            // bytes sent; the multipart boundary is the hash of 16 random bytes, as unpredictable with 15 or 17. The
-            // bound of a group of format 12 of `TrueTypeFont`: U+110000 is not a code point, `mb_str_split()` never
-            // produces it, and the extra entry is never read.
+            // bytes sent. The bound of a group of format 12 of `TrueTypeFont`: U+110000 is not a code point,
+            // `mb_str_split()` never produces it, and the extra entry is never read.
             'IncrementInteger' => [
                 'ignoreSourceCodeByRegex' => [
                     'public function chunks\\(int \\$size = 1_048_576\\): Generator',
-                    '\\$this->boundary = \\$boundary \\?\\? \'phil-\'\\.hash\\(\'xxh128\', random_bytes\\(16\\)\\);',
                     'for \\(\\$codePoint = \\$first, \\$last = min\\(\\$this->uint32\\(\\$at \\+ 4\\), 0x10FFFF\\); \\$codePoint <= \\$last; \\+\\+\\$codePoint\\) \\{',
                 ],
             ],
-            // See `IncrementInteger`: the chunks and the boundary of the Gotenberg client. The smallest length of a stream
+            // See `IncrementInteger`: the chunks of the Gotenberg client. The smallest length of a stream
             // `Document` compresses: a length is never negative, so -1 compresses as much as the default 0.
             'DecrementInteger' => [
                 'ignoreSourceCodeByRegex' => [
                     'public function chunks\\(int \\$size = 1_048_576\\): Generator',
-                    '\\$this->boundary = \\$boundary \\?\\? \'phil-\'\\.hash\\(\'xxh128\', random_bytes\\(16\\)\\);',
                     'private function stream\\(string \$entries, string \$data, int \$smallest = 0\\): string',
                 ],
             ],

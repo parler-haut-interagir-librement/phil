@@ -12,7 +12,6 @@ use Phil\Transcription\Exception\InvalidTranscription;
 use Phil\Transcription\Exception\LimitExceeded;
 use Phil\Transcription\Exception\TranscriptionFailed;
 use Phil\Transcription\Internal\Http;
-use Phil\Transcription\Internal\Multipart;
 use Phil\Transcription\Language;
 use Phil\Transcription\OpenAi\OpenAiTranscriber;
 use Phil\Transcription\Processing;
@@ -39,7 +38,6 @@ use Symfony\Component\HttpClient\Response\MockResponse;
 #[CoversClass(DeepgramTranscriber::class)]
 #[CoversClass(Transcription::class)]
 #[CoversClass(Http::class)]
-#[CoversClass(Multipart::class)]
 final class TranscriberTest extends TestCase
 {
     private const string WHISPER = '{"segments":[{"start":0.5,"end":1.25,"text":" Bonjour."}]}';
@@ -69,7 +67,7 @@ final class TranscriberTest extends TestCase
      */
     private function fields(string $body, string $contentType): array
     {
-        self::assertSame(1, preg_match('/^Content-Type: multipart\/form-data; boundary=(phil-[0-9a-f]{32})$/D', $contentType, $match));
+        self::assertSame(1, preg_match('/^Content-Type: multipart\/form-data; boundary=([A-Za-z0-9_-]{8})$/D', $contentType, $match));
         self::assertStringEndsWith("\r\n--".$match[1]."--\r\n", $body);
         $fields = [];
 
@@ -80,6 +78,8 @@ final class TranscriberTest extends TestCase
 
             if ('file' === $name[1]) {
                 $fields['file:head'] = $head;
+            } else {
+                self::assertSame("\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: 8bit\r\nContent-Disposition: form-data; name=\"".$name[1].'"', $head);
             }
         }
 
@@ -98,7 +98,7 @@ final class TranscriberTest extends TestCase
         self::assertSame('POST', $sent['method']);
         self::assertSame('http://whisper:8080/inference', $sent['url']);
         self::assertSame(['response_format' => 'verbose_json', 'language' => 'fr', 'temperature' => '0', 'prompt' => 'Gnome, Tilt', 'file' => 'RIFF-audio'], array_diff_key($fields, ['file:head' => 1]));
-        self::assertSame("\r\nContent-Disposition: form-data; name=\"file\"; filename=\"".basename(str_replace(' é', '___', $this->recording))."\"\r\nContent-Type: application/octet-stream", $fields['file:head']);
+        self::assertSame("\r\nContent-Type: application/octet-stream\r\nContent-Transfer-Encoding: 8bit\r\nContent-Disposition: form-data; name=\"file\"; filename=\"".basename(str_replace(' é', '___', $this->recording)).'"', $fields['file:head']);
         self::assertSame('whisper.cpp', $transcript->engine);
         self::assertSame([500, 1_250, 'Bonjour.'], [$transcript->segments[0]->start, $transcript->segments[0]->end, $transcript->segments[0]->text]);
         self::assertSame('fr-CA', $transcript->language->tag);
