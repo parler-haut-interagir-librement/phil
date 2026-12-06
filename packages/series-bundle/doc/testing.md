@@ -1,0 +1,25 @@
+# Testing
+
+## The package's tests
+
+```sh
+composer install
+vendor/bin/phpunit --no-configuration tests
+```
+
+The unit suite, under `tests/Unit`, runs without a kernel or a network: the editing of series and the reading are
+played over the memory store, over a store that keeps copies, and over the Doctrine store on SQLite in memory, each
+check reading again from the tables; the stores pass one contract; the container is built from the configuration and
+compiled. In the monorepo, Infection holds the package at 100 % of covered mutants.
+
+In the tests of an application, `store: memory` keeps the series in memory, without tables.
+
+## The benchmark
+
+`tests/Benchmark/SeriesBundleBench.php` measures, over the Doctrine store on SQLite in memory, a series opened by drip
+of 1,000 entries in 10 seasons, of which a member read 500: its table of contents, the previous and next entries of one
+of them, and the member's progress.
+
+```sh
+composer bench -- --group=series-bundle
+```
