@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3732f0ec0b9878b84960d05621df9d73410d3a6cf5d86aa554bdaa02855bbde4 -->
+<!-- phil-dev source-sha256=5a71e629b61e518b5202168ea29fceb5945445f7b99296b8f470b551d835a007 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/secret-santa` seront consignés dans ce f
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## 0.1.0-alpha - 2026-11-28
+## 0.1.0-alpha - 2026-11-29
 
 ### Ajouté
 

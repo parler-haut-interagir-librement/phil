@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8b75ed783270a2c4ec33c54dfaa3d01c714b7cc8c645728bc78261ea3f3490c1 -->
+<!-- phil-dev source-sha256=37bc17c6ccb50d02328642353cdc21162fd98b4ac34ddba16761e5b7352185a9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/story-graph` seront consignés dans ce fi
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## 0.1.0-alpha - 2026-11-28
+## 0.1.0-alpha - 2026-11-29
 
 ### Ajouté
 

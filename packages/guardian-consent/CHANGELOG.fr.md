@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dda7c0a38f4acee859c24278801f527d02bdbf3f248f620b4387636dca46b0ad -->
+<!-- phil-dev source-sha256=71f96ca13cde9bf739c8bef52b48a79987b36149db92a266197ac6dd3ff14b80 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,19 @@
 Tous les changements notables de `phil/guardian-consent` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.2-alpha - 2026-11-29
+
+La réponse d'un tuteur est écrite en entier : une écriture qui échoue n'use plus le lien pour une réponse à moitié
+enregistrée.
+
+### Sécurité
+
+- `GuardianConsent::decide()` retire la demande et enregistre la preuve de chaque fonctionnalité en un seul appel au
+  nouveau `Contract\Transactions::run()` : quand une écriture échoue, la transaction est annulée et le lien de
+  confirmation répond de nouveau. `handOver()` écrit les preuves du membre, retire ses demandes et enregistre la
+  passation de la même façon. `NoTransactions`, par défaut, exécute le travail tel qu'il vient, pour les stockages en
+  mémoire ; les stockages en base de données reçoivent un adaptateur sur leur connexion.
 
 ## 0.1.1-alpha - 2026-11-24
 
