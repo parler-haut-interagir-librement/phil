@@ -301,4 +301,13 @@ return [
     ],
     // The package is released from its own repository: its CHANGELOG uses every section.
     'docs' => ['public' => true],
+    // Passe taint de Psalm (ronde 104) : les chemins relus, faux positifs nommés un à un.
+    'psalm' => [
+        'suppress' => [
+            // les lecteurs HTML et BBCode passent l'adresse à SafeUrl, Autolink ne prend que http(s):// et www.,
+            // Markdown et wiki laissent le tri au normaliseur de phil/ujo, et Markup::toHtml() passe tout au
+            // purificateur (tests javascript: de MarkupTest et des lecteurs).
+            'TaintedUrlScheme' => ['src/Adapter/Autolink.php', 'src/Reader/BBCode/Builder.php', 'src/Reader/Html/Walker.php', 'src/Reader/Markdown/InlineParser.php', 'src/Reader/Wiki/Spans.php'],
+        ],
+    ],
 ];

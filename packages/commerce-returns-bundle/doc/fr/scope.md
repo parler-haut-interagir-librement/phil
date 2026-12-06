@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d8ac664cbf7b18f040d3d24605a255379c00db83b1974cb7b39c92619cdf9d77 -->
+<!-- phil-dev source-sha256=352cb3370f36c8c63c86ada209b3befbf847f39d1553f95b556a66dff6aa2119 -->
 # Portée
 
 Les retours pour le noyau du commerce.
@@ -14,6 +14,7 @@ Les retours pour le noyau du commerce.
 | Notes de crédit partielles | Une note de crédit pour exactement ce qu'un retour rend, numérotée dans la série du noyau | Implémenté et testé ([credit-notes-and-slips.md](credit-notes-and-slips.md)) |
 | Bordereaux de retour | Un bordereau numéroté dans sa propre série, produit en PDF | Implémenté et testé ([credit-notes-and-slips.md](credit-notes-and-slips.md)) |
 | Étiquettes de retour | L'étiquette d'un transporteur par le port `ReturnLabels` | Implémenté et testé |
+| Retours sans compte | Le numéro de commande et le courriel ouvrent un lien signé ; un mauvais courriel refusé comme une commande inconnue | Implémenté et testé ([returns.md](returns.md)) |
 | Événements | Chaque étape, chaque règlement, chaque note de crédit | Implémenté et testé |
 | Étiquettes des transporteurs du module de logistique | Un adaptateur de `ReturnLabels` sur les transporteurs de `phil/commerce-logistics-bundle`, qui a besoin de l'adresse du client comme origine d'un colis | Pas commencé : l'adaptateur d'une application sert le port en attendant |
 
@@ -34,4 +35,5 @@ Les retours pour le noyau du commerce.
 - `ShipmentDates` : la dernière expédition d'une commande ; `LogisticsShipmentDates` sur
   `phil/commerce-logistics-bundle`.
 - `ReturnLabels` : l'étiquette d'un transporteur ; l'adaptateur de l'application.
+- `GuestContacts` : le courriel qu'une cliente sans compte a donné pour une commande ; le paiement de l'application.
 - `ReturnSlipRenderer` : un bordereau en PDF ; `PagedMediaReturnSlips` sur `phil/paged-media`.

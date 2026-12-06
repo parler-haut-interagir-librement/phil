@@ -6,6 +6,18 @@ All notable changes to `phil/ujo` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+Tests only: no class of the library changes, and no version is needed.
+
+### Added
+
+- The fuzz target `ujo-inline-browser`: each profile's output, read by the HTML5 parser of PHP, holds only the
+  elements, attributes and values the profile writes.
+- `tests/Fuzz/differential/inline-symfony.php`, the differential trial of the inline sanitizer against
+  symfony/html-sanitizer, run by hand; see [Against symfony/html-sanitizer](doc/testing.md#against-symfonyhtml-sanitizer).
+- `ext-dom` and `symfony/html-sanitizer` in `require-dev`, for these two tests alone.
+
 ## 0.1.4-alpha - 2026-11-20
 
 An inline HTML fragment that holds too many tags, or nests them too deep, is refused

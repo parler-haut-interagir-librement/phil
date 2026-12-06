@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=099bdbd8190e513e8d848433fb19c77148860c14207f90bfc38d9fd30d4972e3 -->
+<!-- phil-dev source-sha256=2c2594b5fc883f527abc6ca07a3635eba47dd8630b552c3353a9035510a40790 -->
 # phil/paged-media
 
 **Des documents PDF en PHP, avec de vraies polices, et rien d'autre à installer.**
@@ -22,7 +22,8 @@ ses reçus avec lui.
 
 C'est une bibliothèque PHP simple. Le moteur d'écriture natif n'exige que `ext-ctype`, `ext-mbstring`
 et `ext-zlib`, et sa sortie est déterministe : les mêmes appels donnent les mêmes octets, ce qui rend les documents
-comparables et testables. Le client Gotenberg passe par Symfony HttpClient, une dépendance suggérée, et vérifie chaque
+comparables et testables. Le client Gotenberg passe par Symfony HttpClient, une dépendance suggérée, écrit ses requêtes multipart avec
+Symfony Mime, et vérifie chaque
 requête avant de l'envoyer — les options d'une étape, l'ordre d'une liste d'étapes, les adresses que Gotenberg va
 chercher, lues par `phil/url` — : une requête que Gotenberg refuserait n'est donc jamais envoyée.
 
@@ -118,8 +119,8 @@ $result->saveTo('ticket.pdf');   // $result->residual === 0: it conforms
 
 ## Prérequis
 
-PHP 8.5 ou plus récent avec `ext-ctype`, `ext-mbstring`, `ext-uri` et `ext-zlib`, et `phil/url` ; Symfony HttpClient et
-un service Gotenberg 9 pour le client Gotenberg. Voyez [Installation](doc/fr/installation.md).
+PHP 8.5 ou plus récent avec `ext-ctype`, `ext-mbstring`, `ext-uri` et `ext-zlib`, `phil/url` et `symfony/mime` ;
+Symfony HttpClient et un service Gotenberg 9 pour le client Gotenberg. Voyez [Installation](doc/fr/installation.md).
 
 ## Contribuer
 

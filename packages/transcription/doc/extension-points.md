@@ -26,4 +26,4 @@ A service the library does not speak — an asynchronous one that is polled, a l
 ## Stability
 
 The contract, the model and the adapters are the public API, at 0.1: they may change in a minor version until 1.0. The
-`Internal\` namespace — `Http`, `Multipart`, `Segments` — is not.
+`Internal\` namespace — `Http`, `Segments` — is not.

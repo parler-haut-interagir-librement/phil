@@ -85,4 +85,11 @@ return [
             EventSubscriberToAttributeRector::class => ['tests/Functional/App/SentMessages.php'],
         ],
     ],
+    // Passe taint de Psalm (ronde 104) : les chemins relus, faux positifs nommés un à un.
+    'psalm' => [
+        'suppress' => [
+            // request_host : le chemin passe par la base, où Psalm confond les tables de tous les paquets.
+            'TaintedCustom' => ['src/Infrastructure/Mailer/EmailNotifier.php'],
+        ],
+    ],
 ];

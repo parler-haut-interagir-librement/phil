@@ -85,4 +85,12 @@ return [
         // The search engine, the primary part of a language tag, and the driver Panther runs Chrome with.
         'words' => ['Meilisearch', "Meilisearch's", 'subtag', 'chromedriver'],
     ],
+    // Passe taint de Psalm (ronde 104) : les chemins relus, faux positifs nommés un à un.
+    'psalm' => [
+        'suppress' => [
+            // l'hôte vient de la configuration, et chaque nom d'index du chemin passe par Index::check()
+            // ([a-z][a-z0-9_]{0,63}).
+            'TaintedSSRF' => ['src/Infrastructure/Meilisearch/MeilisearchIndex.php'],
+        ],
+    ],
 ];

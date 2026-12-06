@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Phil\FaqBundle\Infrastructure\Http\FaqAdminController;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
+use Symfony\Component\Routing\Requirement\Requirement;
 
 /*
  * The administration of the questions, mounted by the application under a prefix of its choice, behind its firewall:
@@ -14,7 +15,7 @@ use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
  *         prefix: /admin/faq
  */
 return static function (RoutingConfigurator $routes): void {
-    $id = ['id' => '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'];
+    $id = ['id' => Requirement::UUID];
     $controller = FaqAdminController::class;
 
     $routes->add(FaqAdminController::INDEX_ROUTE, '/')->controller([$controller, 'index'])->methods(['GET']);

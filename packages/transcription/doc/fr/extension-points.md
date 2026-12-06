@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=52c6ef8099d9298e328a705ff0061a0ef6e5467cae8efad8cbacafa04a60b6d0 -->
+<!-- phil-dev source-sha256=a226deb2ee132938c77b766c3c98421b3226898a9ba4832e81e043fc55502c13 -->
 # Points d'extension
 
 La bibliothèque est du PHP simple et ne déclare aucun service. Ce qu'une application ajoute passe par un contrat et par
@@ -28,4 +28,4 @@ la relecture exigée.
 ## Stabilité
 
 Le contrat, le modèle et les adaptateurs sont l'API publique, en 0.1 : ils peuvent changer dans une version mineure
-jusqu'à la 1.0. L'espace de noms `Internal\` — `Http`, `Multipart`, `Segments` — ne l'est pas.
+jusqu'à la 1.0. L'espace de noms `Internal\` — `Http`, `Segments` — ne l'est pas.

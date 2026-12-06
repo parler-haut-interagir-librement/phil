@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e1249a45d3e8245a6b09c7de659114a1db8645357f8145e28b5a1dbcb9d3fe49 -->
+<!-- phil-dev source-sha256=8735a615ce1b2282b603596e36d1f64e0aea2b971b3cc574d89db1c39a0755b0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - La page de configuration dit ce que fait une panne entre les deux écritures d'un vote : le jeton reste dépensé et le
   vote est perdu, un double vote reste impossible. Un test joue cette panne.
+- Les routes de l'administration prennent leurs identifiants avec `Requirement::UUID` de symfony/routing au lieu de leur
+  propre expression : une section ou une question n'est plus routée que sous un UUID de version 1 ou 3 à 8 avec sa
+  variante RFC 9562, en minuscules, comme le tire `Uuid::v7()` ; toute autre valeur de la même forme, l'UUID nul compris,
+  est un 404 du routeur plutôt que du contrôleur.
 
 ## 0.1.2-alpha - 2026-12-01
 

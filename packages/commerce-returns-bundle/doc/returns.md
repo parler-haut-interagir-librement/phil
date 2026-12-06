@@ -164,6 +164,33 @@ is recorded when its notification comes.
 The credit note of a return, part of a line included, is `ReturnCreditNotes::issue()` — see
 [Credit notes and slips](credit-notes-and-slips.md).
 
+## Returns without an account
+
+A guest — who bought without an account — has no account to open her order's returns: `GuestReturns`, registered with
+`guest_returns`, opens them with the order number and the email address given at checkout, which the application
+tells through its `GuestContacts`.
+
+1. `open($number, $email, $at)` compares the address, trimmed and in lower case, with the one on file, and gives the
+   token of a signed link that opens the order's returns for `link_minutes`, a day by default. The application sends
+   the link to the address on file and shows only that a link was sent, if the order matches: whoever knows a number
+   and an address does not hold the mailbox.
+2. `order($token, $at)`, `returns($token, $at)` and `request($token, $lines, $at)` then read the order, list its returns
+   — to take one back up from the receipt — and ask for one, as `Returns::request()` does, the window and the
+   quantities left included.
+
+An unknown order, an order bought with an account, an order with no address on file and an address that does not
+match all get the same refusal, `ReturnRefused::guestNotFound()`, after the same work: the refusal does not tell a
+wrong address from a wrong number. An order bought with an account goes through the account; its link is refused too.
+
+With `guest_returns.rate_limiter`, each order number is held to the limiter before anything is read, so that guessing
+addresses for one order stops there; a factory shared with `rate_limiter` counts the links and the requests of a guest
+order in one budget, the requester of `Returns::request()` being `guest:` and the number.
+
+The token is `<number>.<expiry>.<signature>`: the number in unpadded base64url, a Unix time, and an HMAC-SHA256 of
+both under a key derived from `guest_returns.secret` with HKDF and the label `phil_commerce_returns.guest_link`. A link
+of another shape, of another secret or past its expiry gets `ReturnRefused::guestLinkInvalid()`. Changing the secret
+closes every link given.
+
 ## Labels
 
 `label()` asks the application's `ReturnLabels` adapter — a carrier's, which knows the shop's account and the

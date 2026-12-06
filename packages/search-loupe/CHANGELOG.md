@@ -23,7 +23,7 @@ The next version is 0.1.4-alpha.
   a store without shared locks takes the exclusive lock for writes too. A lock that cannot be taken is an
   `InvalidSearch` carrying Symfony's exception.
 
-### Fixed
+### Security
 
 - A directory of Loupe's files that is a symbolic link is deleted alone, without the files it points to.
 

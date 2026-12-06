@@ -11,6 +11,9 @@ The next version is 0.6.1-alpha.
 ### Changed
 
 - Requires `phil/url` 0.1.6-alpha, released beside this version; earlier versions are no longer accepted.
+- The route of the content origin takes the course at the head of a file's path with `Requirement::UUID` of
+  symfony/routing instead of its own expression: a file is now routed only under a course identifier that is a UUID of
+  version 1 or 3 to 8 with its RFC 9562 variant, in lowercase, as `CourseId::generate()` draws it.
 
 ### Security
 

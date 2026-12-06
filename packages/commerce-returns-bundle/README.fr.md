@@ -9,7 +9,9 @@ lignes d'une commande passée et une raison pour chacune, dans le délai de reto
 passage de la commande ou sa dernière expédition. Elle est autorisée, renvoyée au client pour information, refusée,
 annulée, ou expirée quand sa marchandise ne vient jamais, puis reçue avec l'état de chaque ligne. Les unités
 revendables retournent sur la tablette, et la valeur est remboursée aux paiements de la commande, donnée en crédit en
-magasin, ou utilisée pour payer un échange. Au comptoir, les mêmes étapes se suivent d'un coup.
+magasin, ou utilisée pour payer un échange. Au comptoir, les mêmes étapes se suivent d'un coup. Une cliente qui a
+acheté sans compte ouvre les retours de sa commande avec son numéro et son courriel, par un lien signé envoyé à ce
+courriel.
 
 Chaque unité retournée vaut sa part de ce qu'a coûté sa ligne de commande, promotions et taxes de la ligne comprises.
 Un ensemble — une boîte vendue comme un seul produit — revient en entier, jamais en partie. Un produit d'une promotion
@@ -38,6 +40,7 @@ bordereaux. Un échange est un paiement du noyau de méthode `exchange`, pris en
 | Partie | État |
 |---|---|
 | Les demandes, le délai depuis le passage ou la dernière expédition, les quantités restantes, une limite de débit par client, deux demandes d'une même commande en même temps qui ne retiennent jamais les mêmes unités | Implémenté et testé |
+| Les retours sans compte : le numéro de commande et le courriel ouvrent un lien signé, un mauvais courriel refusé comme une commande inconnue | Implémenté et testé |
 | L'autorisation, les questions au client, le refus, l'annulation, l'expiration, la réception et l'inspection | Implémenté et testé |
 | Les ensembles retournés en entier, les promotions spéciales défaites, la livraison rendue une fois par commande | Implémenté et testé |
 | La remise en stock par le port `Restocking` | Implémenté et testé |
@@ -75,7 +78,7 @@ return [
 
 ## Prérequis
 
-PHP 8.5 ou plus récent avec `ext-mbstring` ; `phil/commerce-bundle`, `phil/ddd-bundle` et `phil/money` 0.1 ; Doctrine
+PHP 8.5 ou plus récent avec `ext-mbstring` et `ext-sodium` ; `phil/commerce-bundle`, `phil/ddd-bundle` et `phil/money` 0.1 ; Doctrine
 ORM 3.7 et DBAL 4.5 ; `symfony/config`, `symfony/dependency-injection` et `symfony/uid` 8.2 ou plus récent ;
 `symfony/event-dispatcher-contracts` et `symfony/translation-contracts` 3.6 ou plus récent. Le crédit en magasin exige
 `phil/commerce-stored-value-bundle` ; les ensembles, les promotions spéciales et les dates d'expédition exigent les

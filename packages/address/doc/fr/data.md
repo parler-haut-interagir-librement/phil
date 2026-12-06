@@ -16,7 +16,8 @@ Les noms de pays ne sont pas importés : symfony/intl les donne, dans toutes les
 2. `php bin/import-data.php path/to/addressing` : ses formats sont lus par sa propre classe de dépôt, chargée depuis
    cette copie de travail seulement. `DataImporter` écrit d'abord chaque fichier dans un dossier de préparation, et
    seulement ensuite le met à la place de `data/formats/` et de `data/subdivisions/` : des données refusées en cours de
-   route laissent intactes les données déjà en place. Un dossier qui est un lien symbolique est remplacé, et le dossier
+   route, ou un fichier qu'il ne peut écrire — l'`IOException` de Symfony —, laissent intactes les données déjà en
+   place. Un dossier qui est un lien symbolique est remplacé, et le dossier
    vers lequel il pointe n'est pas touché.
 3. Inscrivez l'étiquette dans `data/VERSION` et dans le CHANGELOG.
 4. Lancez les tests : un format modifié peut changer un test, qui suit alors les données.

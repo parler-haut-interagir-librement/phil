@@ -24,7 +24,7 @@ La prochaine version est la 0.1.4-alpha.
   processus qui écrivent dans le répertoire ; un magasin sans verrous partagés prend le verrou exclusif pour les
   écritures aussi. Un verrou qui ne peut être pris est une `InvalidSearch` qui porte l'exception de Symfony.
 
-### Corrigé
+### Sécurité
 
 - Un répertoire de fichiers de Loupe qui est un lien symbolique est effacé seul, sans les fichiers vers lesquels il
   pointe.

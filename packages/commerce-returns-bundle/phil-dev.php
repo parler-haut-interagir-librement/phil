@@ -9,6 +9,8 @@ return [
     'paths' => ['src', 'tests'],
     'docs' => ['public' => true],
     'phpstan' => [
+        // The fuzz target runs inside nikic/php-fuzzer, which gives it `$config`; PHPStan knows neither.
+        'excludePaths' => ['tests/Fuzz/*'],
         // La dette de phil/dev-tools v2 : ce que ses règles relèvent et qui reste à corriger.
         'ignoreErrors' => [
             // à corriger : forme de tableau assignée différente du type de la propriété.
@@ -59,6 +61,17 @@ return [
                     'if \\(\\$y - \\\\count\\(\\$wrapped\\) \\* self::LEADING < self::MARGIN \\+ 2 \\* self::LEADING\\) \\{',
                 ],
             ],
+            // An expiry the token's pattern read is digits from 1 to 9 first: compared to the time as a string, PHP
+            // compares it as the number it is, so the cast changes nothing.
+            'CastInt' => [
+                'ignoreSourceCodeByRegex' => ['.*\\(int\\) \\$expiry <= \\$at->getTimestamp\\(\\).*'],
+            ],
+        ],
+    ],
+    'fuzz' => [
+        // Guest return links nobody signed, from the seeds of tests/Fuzz/corpus/<target>.
+        'targets' => [
+            'commerce-returns-guest-link' => 'tests/Fuzz/commerce-returns-guest-link.php',
         ],
     ],
 ];

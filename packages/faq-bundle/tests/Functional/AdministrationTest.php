@@ -22,6 +22,8 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpKernel\KernelInterface;
+use Symfony\Component\Routing\Exception\ResourceNotFoundException;
+use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Translation\TranslatableMessage;
 
@@ -197,7 +199,7 @@ final class AdministrationTest extends WebTestCase
 
     public function testAMissingSectionOrQuestionIsNotFound(): void
     {
-        $missing = '00000000-0000-0000-0000-000000000000';
+        $missing = '00000000-0000-7000-8000-000000000000';
         $token = $this->token();
 
         foreach (['/admin/faq/sections/%s/edit', '/admin/faq/questions/%s/edit', '/admin/faq/sections/%s/questions/new'] as $path) {
@@ -212,6 +214,22 @@ final class AdministrationTest extends WebTestCase
 
         $this->client->request('POST', '/admin/faq/statistics/forget', ['_token' => $token, 'locale' => 'xx_yy', 'query' => 'a'], server: self::EDITOR);
         self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testAnIdentifierOtherThanAVersionedUuidIsNotRouted(): void
+    {
+        $router = self::getContainer()->get('router');
+        self::assertInstanceOf(RouterInterface::class, $router);
+
+        foreach (['00000000-0000-0000-0000-000000000000', '0192f0c1-5c5e-7a3b-ce1d-0123456789ab', '0192F0C1-5C5E-7A3B-9E1D-0123456789AB', '0192f0c15c5e7a3b9e1d0123456789ab'] as $id) {
+            try {
+                $router->match('/admin/faq/sections/'.$id.'/edit');
+                self::fail('The identifier is routed: '.$id);
+            } catch (ResourceNotFoundException) {
+            }
+        }
+
+        self::assertSame('phil_faq_admin_section_edit', $router->match('/admin/faq/sections/0192f0c1-5c5e-7a3b-9e1d-0123456789ab/edit')['_route']);
     }
 
     public function testTheTotalsOfVotesAndSearchesAreShownAndASearchForgotten(): void

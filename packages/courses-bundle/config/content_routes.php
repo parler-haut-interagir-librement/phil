@@ -6,6 +6,7 @@ use Phil\CoursesBundle\Application\ContentSignatures;
 use Phil\CoursesBundle\Infrastructure\Http\ContentController;
 use Phil\CoursesBundle\Infrastructure\Http\ScormFrameController;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
+use Symfony\Component\Routing\Requirement\Requirement;
 
 /*
  * The files of the imported packages, served on the content origin only, outside the application's firewall, under the
@@ -23,6 +24,6 @@ return static function (RoutingConfigurator $routes): void {
         ->methods(['GET', 'HEAD']);
     $routes->add(ContentController::ROUTE, '/{prefix}/{path}')
         ->controller([ContentController::class, 'serve'])
-        ->requirements(['prefix' => ContentSignatures::PATTERN, 'path' => '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/.+'])
+        ->requirements(['prefix' => ContentSignatures::PATTERN, 'path' => Requirement::UUID.'/.+'])
         ->methods(['GET', 'HEAD']);
 };

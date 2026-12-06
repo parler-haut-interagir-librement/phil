@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=288aad88b9b7f19027bc0f316f9fcf01f5e36ea63006e49b3b0c112926a56407 -->
+<!-- phil-dev source-sha256=aa8a026dec010c1d8610fcc8bcff3c4e8ad28a4306ed2147f01a73b9532bc8e9 -->
 # Routes et pages
 
 ```yaml
@@ -20,9 +20,9 @@ Le chargeur ajoute sept routes pour chaque genre, nommées `phil_directory_{genr
 | `history` | `podcasts/{id}/history` | GET |
 | `publish` | `podcasts/{id}/publish` | POST |
 
-`{id}` est l'UUID de la fiche ; les mots viennent de `words`. La page des rédacteurs porte aussi qui trouve la fiche
-([Fiches](listings.md)) ; la page d'une fiche qui n'est pas listée répond avec `X-Robots-Tag: noindex, noarchive`. La
-locale est celle de la requête. Une page que personne n'a le droit de voir répond 403, une fiche inconnue 404, un
+`{id}` est l'UUID de la fiche, en minuscules, tel que l'accepte `Requirement::UUID` de symfony/routing ; les mots
+viennent de `words`. La page des rédacteurs porte aussi qui trouve la fiche ([Fiches](listings.md)) ; la page d'une
+fiche qui n'est pas listée répond avec `X-Robots-Tag: noindex, noarchive`. La locale est celle de la requête. Une page que personne n'a le droit de voir répond 403, une fiche inconnue 404, un
 formulaire refusé 422.
 
 La liste d'un genre montre `page_size` fiches par page, par *slug*, avec des liens vers la page précédente et la

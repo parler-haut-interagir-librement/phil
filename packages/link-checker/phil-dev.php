@@ -48,4 +48,12 @@ return [
             'extract' => 'tests/Fuzz/extract.php',
         ],
     ],
+    // Passe taint de Psalm (ronde 104) : les chemins relus, faux positifs nommés un à un.
+    'psalm' => [
+        'suppress' => [
+            // vérifier une adresse donnée est le rôle du paquet : la requête passe par phil/safe-http, qui refuse les
+            // réseaux privés et borne les redirections.
+            'TaintedSSRF' => ['src/Probe/HopRecorder.php'],
+        ],
+    ],
 ];

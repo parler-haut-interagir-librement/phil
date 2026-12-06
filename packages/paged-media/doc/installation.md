@@ -10,6 +10,7 @@
 | `ext-zlib` | Streams are compressed, and transparent PNG images decompressed |
 | `ext-uri` | Gotenberg's service addresses are read by the WHATWG URL parser |
 | `phil/url` | The public addresses Gotenberg fetches, downloads and timestamp authorities, are read and checked |
+| `symfony/mime` | The Gotenberg client writes its `multipart/form-data` requests with it |
 
 The native writer has no other dependency: no binary, no service, no font file of its own.
 

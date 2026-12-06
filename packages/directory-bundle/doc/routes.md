@@ -19,9 +19,9 @@ The loader adds seven routes for each genre, named `phil_directory_{genre}_{acti
 | `history` | `podcasts/{id}/history` | GET |
 | `publish` | `podcasts/{id}/publish` | POST |
 
-`{id}` is the UUID of the listing; the words come from `words`. The page of the editors also holds who finds the
-listing ([Listings](listings.md)); the page of a listing that is not listed answers with `X-Robots-Tag: noindex,
-noarchive`. The locale is the request's. A page nobody may see
+`{id}` is the UUID of the listing, in lowercase, as `Requirement::UUID` of symfony/routing accepts it; the words come
+from `words`. The page of the editors also holds who finds the listing ([Listings](listings.md)); the page of a listing
+that is not listed answers with `X-Robots-Tag: noindex, noarchive`. The locale is the request's. A page nobody may see
 answers 403, an unknown listing 404, a refused form 422.
 
 The list of a genre shows `page_size` listings a page, by slug, with links to the previous and the next page

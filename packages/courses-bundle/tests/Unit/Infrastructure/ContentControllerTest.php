@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CoursesBundle\Tests\Unit\Infrastructure;
 
+use Iterator;
 use Phil\CoursesBundle\Application\ContentSignatures;
 use Phil\CoursesBundle\Application\ContentUrls;
 use Phil\CoursesBundle\Domain\Exception\InvalidCourse;
@@ -12,6 +13,7 @@ use Phil\CoursesBundle\Infrastructure\Http\ContentController;
 use Phil\CoursesBundle\Tests\Unit\Fixture\MemoryStorage;
 use Phil\CoursesBundle\Tests\Unit\Fixture\Store;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Config\FileLocator;
@@ -94,6 +96,57 @@ final class ContentControllerTest extends TestCase
         self::assertNull($response->headers->get('Content-Disposition'));
     }
 
+    /**
+     * The types are pinned here rather than taken from the table of symfony/mime: its first type for an extension is
+     * often not the one a browser plays or loads, such as `application/mp4` for `.mp4`, `application/font-woff` for
+     * `.woff` or an OpenDocument formula template for `.otf`.
+     */
+    public static function types(): Iterator
+    {
+        yield 'html' => ['html', 'text/html; charset=UTF-8'];
+        yield 'htm' => ['htm', 'text/html; charset=UTF-8'];
+        yield 'xhtml' => ['xhtml', 'application/xhtml+xml'];
+        yield 'js' => ['js', 'text/javascript; charset=UTF-8'];
+        yield 'mjs' => ['mjs', 'text/javascript; charset=UTF-8'];
+        yield 'css' => ['css', 'text/css; charset=UTF-8'];
+        yield 'json' => ['json', 'application/json'];
+        yield 'xml' => ['xml', 'application/xml'];
+        yield 'txt' => ['txt', 'text/plain; charset=UTF-8'];
+        yield 'vtt' => ['vtt', 'text/vtt'];
+        yield 'png' => ['png', 'image/png'];
+        yield 'jpg' => ['jpg', 'image/jpeg'];
+        yield 'jpeg' => ['jpeg', 'image/jpeg'];
+        yield 'gif' => ['gif', 'image/gif'];
+        yield 'webp' => ['webp', 'image/webp'];
+        yield 'svg' => ['svg', 'image/svg+xml'];
+        yield 'ico' => ['ico', 'image/x-icon'];
+        yield 'avif' => ['avif', 'image/avif'];
+        yield 'mp4' => ['mp4', 'video/mp4'];
+        yield 'webm' => ['webm', 'video/webm'];
+        yield 'mp3' => ['mp3', 'audio/mpeg'];
+        yield 'ogg' => ['ogg', 'audio/ogg'];
+        yield 'wav' => ['wav', 'audio/wav'];
+        yield 'm4a' => ['m4a', 'audio/mp4'];
+        yield 'woff' => ['woff', 'font/woff'];
+        yield 'woff2' => ['woff2', 'font/woff2'];
+        yield 'ttf' => ['ttf', 'font/ttf'];
+        yield 'otf' => ['otf', 'font/otf'];
+        yield 'pdf' => ['pdf', 'application/pdf'];
+    }
+
+    #[DataProvider('types')]
+    public function testEachKnownExtensionIsServedInlineWithItsPinnedType(string $extension, string $type): void
+    {
+        $storage = new MemoryStorage();
+        $storage->files = [self::COURSE.'/file.'.$extension => 'x'];
+
+        $this->controller = new ContentController($storage, $this->urls, 'https://learn.example.org', 'https://learn.example.org');
+        $response = $this->get($this->urls->url(CourseId::of(self::COURSE), self::LAUNCH, 'file.'.$extension));
+
+        self::assertSame($type, $response->headers->get('Content-Type'));
+        self::assertNull($response->headers->get('Content-Disposition'));
+    }
+
     public function testTheRelativeAddressesOfThePackageInheritTheSignedPrefix(): void
     {
         $launch = $this->urls->url(CourseId::of(self::COURSE), self::LAUNCH, 'tools/index.html');
@@ -149,6 +202,10 @@ final class ContentControllerTest extends TestCase
     public function testAMissingFileAndAnotherHostAreNotFound(): void
     {
         $this->refused($this->urls->url(CourseId::of(self::COURSE), self::LAUNCH, 'tools/none.html'));
+
+        foreach (['00000000-0000-0000-0000-000000000000', '01a22254-3c30-786c-c162-dcd410db0fc2', '01A22254-3C30-786C-B162-DCD410DB0FC2'] as $course) {
+            $this->refused($this->urls->url(CourseId::of($course), self::LAUNCH, 'index.html'), false);
+        }
 
         $launch = $this->urls->url(CourseId::of(self::COURSE), self::LAUNCH, 'tools/index.html');
         $path = substr($launch, \strlen('https://content.example.org/files/'));

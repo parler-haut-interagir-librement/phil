@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=190fcfd3d6e720300380d580d1e565b23eba075aa4bd1353d978a2f19d55ea73 -->
+<!-- phil-dev source-sha256=02c6165c1e3519a683d2cddc4e2936759a9ff8aec0a0271bc65e588aa9dccdbf -->
 # Tests
 
 ## Les tests de la bibliothèque
@@ -25,6 +25,28 @@ bibliothèque. Depuis la racine du monodépôt :
 
 ```sh
 composer fuzz -- ujo
+```
+
+La cible de fuzzing `ujo-inline` tient le nettoyeur en ligne à ses budgets, et sa sortie inchangée par un second
+passage. La cible `ujo-inline-browser` lit la sortie de chaque profil avec l'analyseur HTML5 de PHP,
+`Dom\HTMLDocument`, celui que suivent les navigateurs : elle n'y trouve que les éléments qu'un outil du profil écrit,
+chaque attribut un de ceux que l'outil garde, avec une valeur que son type garde telle quelle. Ce que le nettoyeur lit
+par expressions rationnelles est ainsi vérifié contre ce qu'un navigateur construit de ce qu'il écrit.
+
+```sh
+composer fuzz -- ujo-inline ujo-inline-browser
+```
+
+### Face à symfony/html-sanitizer
+
+`tests/Fuzz/differential/inline-symfony.php` donne les mêmes entrées au nettoyeur en ligne et à
+symfony/html-sanitizer, configuré aussi près des profils `rich` et `raw` qu'il le permet, lit les deux sorties comme
+un navigateur et compte ce qui diffère : le texte que voit un lecteur, les éléments, et ce qu'un navigateur
+exécuterait. Les premières divergences de chaque sorte sont réduites à l'entrée la plus courte qui diverge encore. Il
+ne change rien et se lance à la main, depuis la racine du monodépôt, avec un nombre d'entrées et une graine :
+
+```sh
+php packages/ujo/tests/Fuzz/differential/inline-symfony.php 100000 109
 ```
 
 ## Bancs d'essai
