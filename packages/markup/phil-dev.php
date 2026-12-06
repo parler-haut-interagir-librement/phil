@@ -272,15 +272,15 @@ return [
     'deptrac' => [
         // The formats, levels, ports and exceptions are the core, which a domain may use; the adapters, the lexer, the
         // readers, the facade and the embeddable see phil/ujo, phil/svg-sanitizer — which purifies the drawings the
-        // HTML reader extracts — and the rest of the world: the DOM extension, symfony/html-sanitizer, symfony/yaml
-        // and Doctrine DBAL.
+        // HTML reader extracts —, phil/email-address — which reads the addresses that become mailto: links — and the
+        // rest of the world: the DOM extension, symfony/html-sanitizer, symfony/yaml and Doctrine DBAL.
         'layers' => [
             'PhilMarkup' => '^Phil\\\\Markup\\\\(?!Adapter\\\\|Lexer\\\\|Reader\\\\|MarkedUpText$|Markup$).*',
             'PhilMarkupAdapter' => '^Phil\\\\Markup\\\\(Adapter\\\\.*|Lexer\\\\.*|Reader\\\\.*|MarkedUpText|Markup)$',
         ],
         'ruleset' => [
             'PhilMarkup' => ['DefaultAllowed'],
-            'PhilMarkupAdapter' => ['PhilMarkup', 'DefaultAllowed', 'PhilUjo', 'PhilSvgSanitizer', 'Forbidden'],
+            'PhilMarkupAdapter' => ['PhilMarkup', 'DefaultAllowed', 'PhilUjo', 'PhilSvgSanitizer', 'PhilEmailAddress', 'Forbidden'],
         ],
     ],
     'fuzz' => [

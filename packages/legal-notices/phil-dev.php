@@ -13,9 +13,9 @@ return [
     ],
     'deptrac' => [
         // The core of PHP outside the default: the HTML5 parser of the DOM extension reads the rendered body, so that a
-        // value is filled into its text only.
+        // value is filled into its text only; phil/email-address reads the contact's email address.
         'ruleset' => [
-            'PhilLegalNotices' => ['DefaultAllowed', 'Forbidden'],
+            'PhilLegalNotices' => ['DefaultAllowed', 'Forbidden', 'PhilEmailAddress'],
         ],
     ],
     'docs' => [
