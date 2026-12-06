@@ -1,0 +1,54 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `phil/ideas-bundle` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.0-alpha - 2026-12-08
+
+### Added
+
+- `PhilIdeasBundle` and its configuration `phil_ideas`: the store and its entity manager, the policy or the moderators
+  of every board and of each board, the ranker, the budget of supports and the response threshold of every board and
+  of each board, or a service that gives them, the consultations and the stand-in of erased members.
+- `Ideas`: ideas submitted to a board, with a title of 10 to 150 characters and a text of up to 20,000; revisions and
+  deletions by the author while the idea is open, by a moderator after; an idea that duplicates point to, or that an
+  open consultation offers, is kept; `show()` follows a merge to the idea to show.
+- `Supports`: one support per member and idea, never against, never for one's own idea, never for an idea done,
+  declined or merged, even when two requests support at once; the count read again after each change; an optional
+  budget of active supports per member and board, counted again once the support is added so that two requests at
+  once never spend one more; `supportedAmong()` in one query for up to 200 ideas; `remaining()`.
+- `Statuses`: the public statuses open, under review, planned, in progress, done and declined; the same status twice and
+  the merged status refused; a reason required to decline; the reason of a status kept as the official response;
+  responses that leave the status as it was; the history of an idea; the ideas awaiting a response.
+- Supports that change sides when an idea stops being considered, or is considered again, in one update: those of a
+  done or declined idea no longer count against the budgets, and count again, even past a budget spent meanwhile, when
+  it is reconsidered.
+- The response threshold: marked once, `ResponseThresholdReached` dispatched once, the idea listed until it is answered.
+- `Merges`: a duplicate merged into an idea of its board; its supports moved once per member, the author of the idea
+  gaining none of their own, active only while the idea is considered; the duplicates of the duplicate pointed to the
+  idea, always one step away; neither an idea already merged nor an idea of an open consultation merged.
+- `IdeaPages`: lists by Hot — the Hot key of `phil/ranking`, stored and refreshed by batches —, Top, New and Active,
+  filtered by status; the roadmap, the ideas planned and in progress.
+- `Consultations`: a choice among 2 to 20 considered ideas of a board, by a single, multiple or ranked poll, opened and
+  closed by a moderator or closed when it falls due; the result kept once by a conditional update, the other closing
+  reading it, and `ConsultationClosed` dispatched once.
+- `ConsultationPollsInterface` and `PollBundleConsultations`, its adapter for phil/poll-bundle: named ballots, results
+  after the closing, the subject `phil_ideas.consultation:<id>`, the poll created and closed in the name of the member
+  who opened the consultation.
+- `IdeasMaintenance`: refresh of the Hot keys still decaying, in bounded batches, and the forgetting of an erased
+  member, whose supports go by batches of 500 and whose ideas, updates, responses and consultations go to the
+  stand-in.
+- The command `phil:ideas:maintain`, with symfony/console.
+- `IdeasPolicyInterface` with `OpenIdeasPolicy`, `BoardRulesInterface` with `ConfiguredBoardRules`.
+- `IdeaRepositoryInterface`, with `DoctrineIdeaRepository` — four tables mapped by attributes, indexed for the lists,
+  the budgets and the consultations — and `InMemoryIdeaRepository` for tests, both held to the same contract tests.
+- The events `IdeaSubmitted`, `IdeaRevised`, `IdeaDeleted`, `IdeaSupported`, `SupportWithdrawn`, `IdeaStatusChanged`,
+  `IdeaResponded`, `ResponseThresholdReached`, `IdeaMerged`, `ConsultationOpened` and `ConsultationClosed`, carrying
+  identifiers only.
+- The package skeleton, the documentation in `doc/`, `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each
+  with its French twin beside it.
+- Instants kept in UTC: every date column is mapped as `datetime_utc_immutable` and the queries that compare instants
+  pass the same type, whatever the time zone of the PHP process.

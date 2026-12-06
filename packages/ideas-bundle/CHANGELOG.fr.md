@@ -1,0 +1,61 @@
+<!-- phil-dev source-sha256=cfab81e6e4d34f5d367ee2a7f4855403e3610590085c5cffe17b69aa35380470 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/ideas-bundle` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.0-alpha - 2026-12-08
+
+### Ajouté
+
+- `PhilIdeasBundle` et sa configuration `phil_ideas` : le magasin et son gestionnaire d'entités, la politique ou les
+  modérateurs de tous les tableaux et de chaque tableau, le classeur, le budget d'appuis et le seuil de réponse de tous
+  les tableaux et de chaque tableau, ou un service qui les donne, les consultations et le remplaçant des membres
+  effacés.
+- `Ideas` : des idées soumises à un tableau, avec un titre de 10 à 150 caractères et un texte d'au plus 20 000 ;
+  révisions et suppressions par l'auteur tant que l'idée est ouverte, par un modérateur ensuite ; une idée vers
+  laquelle pointent des doublons, ou qu'une consultation ouverte offre, est gardée ; `show()` suit une fusion jusqu'à
+  l'idée à montrer.
+- `Supports` : un appui par membre et par idée, jamais contre, jamais pour sa propre idée, jamais pour une idée faite,
+  refusée ou fusionnée, même quand deux requêtes appuient en même temps ; le compte relu après chaque changement ; un
+  budget facultatif d'appuis actifs par membre et par tableau, recompté une fois l'appui ajouté pour que deux requêtes
+  simultanées n'en dépensent jamais un de plus ; `supportedAmong()` en une requête pour au plus 200 idées ;
+  `remaining()`.
+- `Statuses` : les statuts publics ouverte, à l'étude, prévue, en cours, faite et refusée ; le même statut deux fois et
+  le statut fusionné refusés ; une raison exigée pour refuser ; la raison d'un statut gardée comme réponse officielle ;
+  des réponses qui laissent le statut tel quel ; l'historique d'une idée ; les idées qui attendent une réponse.
+- Des appuis qui changent de côté quand une idée cesse d'être considérée, ou l'est de nouveau, en une seule mise à
+  jour : ceux d'une idée faite ou refusée ne comptent plus dans les budgets, et comptent de nouveau, même au-delà d'un
+  budget dépensé entre-temps, quand elle est reconsidérée.
+- Le seuil de réponse : marqué une fois, `ResponseThresholdReached` envoyé une fois, l'idée listée jusqu'à ce qu'on y
+  réponde.
+- `Merges` : un doublon fusionné dans une idée de son tableau ; ses appuis déplacés une fois par membre, l'auteur de
+  l'idée n'en gagnant aucun pour lui-même, actifs seulement tant que l'idée est considérée ; les doublons du doublon
+  repointés vers l'idée, toujours à un pas ; ni une idée déjà fusionnée ni une idée d'une consultation ouverte
+  fusionnées.
+- `IdeaPages` : des listes par Hot — la clé Hot de `phil/ranking`, gardée et rafraîchie par lots —, Top, New et Active,
+  filtrées par statut ; la feuille de route, les idées prévues et en cours.
+- `Consultations` : un choix parmi 2 à 20 idées considérées d'un tableau, par un sondage à bulletin unique, multiple ou
+  classé, ouvert et fermé par un modérateur ou fermé à son échéance ; le résultat gardé une fois par une mise à jour
+  conditionnelle, l'autre fermeture le relisant, et `ConsultationClosed` envoyé une fois.
+- `ConsultationPollsInterface` et `PollBundleConsultations`, son adaptateur pour phil/poll-bundle : bulletins
+  nominatifs, résultats après la clôture, le sujet `phil_ideas.consultation:<id>`, le sondage créé et fermé au nom du
+  membre qui a ouvert la consultation.
+- `IdeasMaintenance` : le rafraîchissement des clés Hot qui décroissent encore, par lots bornés, et l'oubli d'un membre
+  effacé, dont les appuis partent par lots de 500 et dont les idées, mises à jour, réponses et consultations vont au
+  remplaçant.
+- La commande `phil:ideas:maintain`, avec symfony/console.
+- `IdeasPolicyInterface` avec `OpenIdeasPolicy`, `BoardRulesInterface` avec `ConfiguredBoardRules`.
+- `IdeaRepositoryInterface`, avec `DoctrineIdeaRepository` — quatre tables mappées par attributs, indexées pour les
+  listes, les budgets et les consultations — et `InMemoryIdeaRepository` pour les tests, tous deux tenus aux mêmes
+  tests de contrat.
+- Les événements `IdeaSubmitted`, `IdeaRevised`, `IdeaDeleted`, `IdeaSupported`, `SupportWithdrawn`,
+  `IdeaStatusChanged`, `IdeaResponded`, `ResponseThresholdReached`, `IdeaMerged`, `ConsultationOpened` et
+  `ConsultationClosed`, qui ne portent que des identifiants.
+- Le squelette du paquet, la documentation dans `doc/`, `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`,
+  chacun avec son jumeau français à côté.
+- Instants gardés en UTC : chaque colonne de date est associée au type `datetime_utc_immutable` et les requêtes qui
+  comparent des instants passent le même type, quel que soit le fuseau du processus PHP.

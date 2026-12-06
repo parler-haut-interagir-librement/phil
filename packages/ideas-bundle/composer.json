@@ -1,0 +1,65 @@
+{
+    "name": "phil/ideas-bundle",
+    "description": "Collect a community's ideas and say what becomes of each: supports with a budget, public statuses with a reason, merged duplicates, Hot sort, polls.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "symfony-bundle",
+        "ideas",
+        "feedback",
+        "feature-requests",
+        "roadmap",
+        "community"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-mbstring": "*",
+        "doctrine/dbal": "^4.6",
+        "doctrine/orm": "^3.8",
+        "phil/ranking": "^0.1@dev",
+        "psr/clock": "^1.0",
+        "psr/event-dispatcher": "^1.0",
+        "symfony/clock": "^8.2",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/uid": "^8.2"
+    },
+    "require-dev": {
+        "phil/poll": "^0.1.1@dev",
+        "phil/poll-bundle": "^0.4@dev",
+        "phil/resource": "^0.1@dev",
+        "phpunit/phpunit": "^13.4",
+        "symfony/cache": "^8.2",
+        "symfony/console": "^8.2"
+    },
+    "suggest": {
+        "phil/poll-bundle": "Runs the consultations, a choice among ideas by a poll, through phil_ideas.consultations.",
+        "symfony/console": "Refreshes the Hot keys and closes the consultations fallen due with the command phil:ideas:maintain."
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\IdeasBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\IdeasBundle\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}
