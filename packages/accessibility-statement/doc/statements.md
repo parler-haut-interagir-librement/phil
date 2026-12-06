@@ -94,8 +94,8 @@ The constructor refuses, with an `InvalidStatement` whose `reason` says why:
 - a blank or too long organisation name (`entity`).
 
 Its parts refuse their own bad values the same way: a text in no language or in a tag that is not one, a feedback
-contact without any channel, an email PHP's filter refuses, a telephone that is not one, an address that is neither
-`https://` nor a path of the site.
+contact without any channel, an email `phil/email-address` refuses, a telephone that is not one, an address that is
+neither `https://` nor a path of the site.
 
 ## The status the non-conformities support
 

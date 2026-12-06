@@ -12,6 +12,13 @@ The next version is 0.1.2-alpha.
 
 - Requires `phil/url` 0.1.6-alpha, released beside this version; earlier versions are no longer accepted.
 
+### Security
+
+- The email of a `FeedbackContact` is checked by `phil/email-address` instead of PHP's `FILTER_VALIDATE_EMAIL`, as in
+  the other PHIL packages: an address whose domain is in another script, `andre@exemple.québec`, is accepted; a quoted
+  part before the @, an IP address for a domain and a space around the address are refused. Requires
+  `phil/email-address` 0.1.
+
 ## 0.1.1-alpha - 2026-12-01
 
 ### Security

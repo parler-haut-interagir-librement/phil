@@ -4,6 +4,16 @@ All notable changes to `phil/legal-notices` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Security
+
+- The `contact_email` of a `SiteIdentity` is checked by `phil/email-address` instead of PHP's `FILTER_VALIDATE_EMAIL`,
+  as in the other PHIL packages: an address whose domain is in another script, `vie-privee@exemple.québec`, is accepted;
+  a quoted part before the @ and an IP address for a domain are refused. Requires `phil/email-address` 0.1.
+
 ## 0.1.0-alpha - 2026-11-12
 
 ### Added

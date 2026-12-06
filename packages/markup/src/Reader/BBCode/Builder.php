@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\Markup\Reader\BBCode;
 
+use Phil\EmailAddress\EmailAddress;
+use Phil\EmailAddress\Exception\InvalidEmailAddress;
 use Phil\Markup\Adapter\Autolink;
 use Phil\Markup\Lexer\Cursor;
 use Phil\Markup\Reader\Markdown\Attributes;
@@ -424,7 +426,7 @@ final readonly class Builder
         $inner = $this->content($node, true);
         $address = $node->option ?? trim($node->text());
 
-        return false === filter_var($address, \FILTER_VALIDATE_EMAIL) || $inLink ? $inner : '<a href="mailto:'.self::escape($address).'">'.$inner.'</a>';
+        return !self::isEmailAddress($address) || $inLink ? $inner : '<a href="mailto:'.self::escape($address).'">'.$inner.'</a>';
     }
 
     /**
@@ -493,5 +495,19 @@ final readonly class Builder
         $icon = str_contains($icon, ':') || false === $underscore ? $icon : substr_replace($icon, ':', $underscore, 1);
 
         return null === AttributeValue::Reference->clean($icon) ? self::escape($node->written) : '<i data-icon="'.$icon.'"></i>';
+    }
+
+    /**
+     * An address `phil/email-address` reads, a domain in any script; the address is already trimmed.
+     */
+    private static function isEmailAddress(string $value): bool
+    {
+        try {
+            EmailAddress::parse($value);
+        } catch (InvalidEmailAddress) {
+            return false;
+        }
+
+        return true;
     }
 }

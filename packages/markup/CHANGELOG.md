@@ -54,6 +54,11 @@ of tables larger than a thousand rows of sixteen columns is refused.
   and 125 KB of Markdown rows of one byte under a header of sixty-four cells, each made sixty-four cells long, 2 GB. The cells of the
   tables of a source, written or added, are now counted as they are made, against a budget of 16,384 by default, as
   cmark-gfm bounds the cells it adds (`MAX_AUTOCOMPLETED_CELLS`): a reading takes under 40 MB of cells in any format.
+- An address between angle brackets in Markdown and DokuWiki, a DokuWiki link `[[…]]` and a BBCode `[email]` become a
+  `mailto:` link when `phil/email-address` reads them, instead of PHP's `FILTER_VALIDATE_EMAIL`, as in the other PHIL
+  packages: an address whose domain is in another script, `andre@exemple.québec`, becomes a link; a quoted part before
+  the @ or an IP address for a domain no longer does, nor, in DokuWiki, an address with a space inside its angle
+  brackets. Requires `phil/email-address` 0.1.
 
 ## 0.3.1-alpha - 2026-11-20
 

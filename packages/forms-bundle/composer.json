@@ -21,11 +21,11 @@
     "homepage": "https://ph-il.ca",
     "require": {
         "php": ">=8.5",
-        "ext-filter": "*",
         "ext-mbstring": "*",
         "ext-sodium": "*",
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
+        "phil/email-address": "^0.1@dev",
         "phil/spam-protection-bundle": "^0.3.2@dev",
         "phil/standard-webhooks": "^0.1@dev",
         "phil/url": "^0.1.6@dev",

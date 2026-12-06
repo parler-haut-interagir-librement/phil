@@ -6,6 +6,17 @@ All notable changes to `phil/contact-form-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha.
+
+### Security
+
+- The `sender` and each of the `recipients` of the configuration are checked by `phil/email-address` instead of PHP's
+  `FILTER_VALIDATE_EMAIL`, as in the other PHIL packages: an address whose domain is in another script,
+  `contact@exemple.québec`, is accepted; a quoted part before the @, an IP address for a domain and a space around the
+  address are refused. Requires `phil/email-address` 0.1.
+
 ## 0.2.0-alpha - 2026-12-01
 
 ### Added

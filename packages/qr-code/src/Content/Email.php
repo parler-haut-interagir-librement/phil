@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Phil\QrCode\Content;
 
 use Override;
+use Phil\EmailAddress\EmailAddress;
+use Phil\EmailAddress\Exception\InvalidEmailAddress;
 use Phil\QrCode\Contract\Content;
 use Phil\QrCode\Exception\InvalidContent;
 use Phil\QrCode\Internal\Text;
@@ -72,7 +74,7 @@ final readonly class Email implements Content
     private function addresses(array $addresses, string $field): array
     {
         foreach ($addresses as $address) {
-            if (\strlen($address) > 254 || false === filter_var($address, \FILTER_VALIDATE_EMAIL)) {
+            if (!self::isEmailAddress($address)) {
                 throw InvalidContent::of($field, 'an e-mail address');
             }
         }
@@ -83,5 +85,23 @@ final readonly class Email implements Content
     private function address(string $address): string
     {
         return Text::percent($address, "!$'()*+;=:@");
+    }
+
+    /**
+     * An address `phil/email-address` reads as written: no space around it, a domain in any script.
+     */
+    private static function isEmailAddress(string $value): bool
+    {
+        if ($value !== trim($value, " \t\r\n")) {
+            return false;
+        }
+
+        try {
+            EmailAddress::parse($value);
+        } catch (InvalidEmailAddress) {
+            return false;
+        }
+
+        return true;
     }
 }

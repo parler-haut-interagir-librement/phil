@@ -20,6 +20,10 @@ The next version is 0.1.2-alpha.
   mistyped is most often the real one. The message says `The text is not an email address.`, and the new property
   `$input` keeps the first 100 characters of the input, for a form that shows it back to the person who typed it.
   The other refusals keep their message, and their `$input` is empty.
+- `Email::of()` checks an address by `phil/email-address` instead of PHP's `FILTER_VALIDATE_EMAIL` on the ASCII form
+  `idn_to_ascii()` gave, as in the other PHIL packages: the domain is checked by IDNA with the STD3 rules and the bidi
+  and joiner checks, and a top-level label that is a single letter or only digits is refused. A quoted part before the
+  @ is still accepted, as a card may carry one. Requires `phil/email-address` 0.1.
 
 ## 0.1.1-alpha - 2026-12-01
 

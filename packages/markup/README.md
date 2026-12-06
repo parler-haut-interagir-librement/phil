@@ -105,11 +105,11 @@ In a Symfony application, `phil/markup-bundle` registers the services and the Tw
 
 ## Requirements
 
-PHP 8.5 or later with `ext-ctype`, `ext-dom`, `ext-filter`, `ext-libxml` and `ext-mbstring`, `phil/ujo`, `symfony/html-sanitizer` 8.2 and
-`symfony/yaml` 8.2. Doctrine ORM 3.7 and DBAL 4.5 are optional: only an application that stores a `MarkedUpText` as
-an embeddable needs them, and it requires them itself; the readers, the compiler, the purifier and `Markup::text()`
-work without. The `ammonia` extension, for PHP 8.2 to 8.5, is optional as well: `Purifiers::defaultPolicies()` purifies
-with it where it is loaded, `SanitizerPurifier` everywhere else.
+PHP 8.5 or later with `ext-ctype`, `ext-dom`, `ext-filter`, `ext-libxml` and `ext-mbstring`, `phil/email-address`,
+`phil/ujo`, `symfony/html-sanitizer` 8.2 and `symfony/yaml` 8.2. Doctrine ORM 3.7 and DBAL 4.5 are optional: only an
+application that stores a `MarkedUpText` as an embeddable needs them, and it requires them itself; the readers, the
+compiler, the purifier and `Markup::text()` work without. The `ammonia` extension, for PHP 8.2 to 8.5, is optional as
+well: `Purifiers::defaultPolicies()` purifies with it where it is loaded, `SanitizerPurifier` everywhere else.
 
 ## Contributing
 

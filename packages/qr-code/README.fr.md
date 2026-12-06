@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4283faf73e3d071fbee8c9c1849563e5ee7ac1d9f63e11d57fca2fd8a8472e72 -->
+<!-- phil-dev source-sha256=453f6002c2beb6120a3d76f967ea9c561b8c5936522aa323e3a7a8f65d10442d -->
 # phil/qr-code
 
 **Des codes QR dessinés en SVG ou en PNG par PHP seul, sans service et sans bibliothèque d'images.**
@@ -71,7 +71,8 @@ $svg = new SvgWriter()->write(QrCode::encode($wifi), $wifi->label());
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, avec `ext-mbstring`, `ext-sodium` et `ext-zlib` ; `ext-gd` pour dessiner un logo sur un PNG.
+PHP 8.5 ou plus récent, avec `ext-mbstring`, `ext-sodium` et `ext-zlib`, et `phil/email-address` 0.1 ; `ext-gd` pour
+dessiner un logo sur un PNG.
 
 ## Contribuer
 

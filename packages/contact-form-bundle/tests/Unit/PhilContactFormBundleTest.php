@@ -63,6 +63,7 @@ final class PhilContactFormBundleTest extends TestCase
     {
         self::assertNull($this->load([['recipients' => ['info@example.com']]])->getDefinition(ContactMailer::class)->getArgument(2));
         self::assertNull($this->load([['sender' => null, 'recipients' => ['info@example.com']]])->getDefinition(ContactMailer::class)->getArgument(2));
+        self::assertSame('contact@exemple.québec', $this->load([['sender' => 'contact@exemple.québec', 'recipients' => ['info@exemple.québec']]])->getDefinition(ContactMailer::class)->getArgument(2));
     }
 
     public function testTheBundleChecksTheGlobalSender(): void
@@ -83,6 +84,8 @@ final class PhilContactFormBundleTest extends TestCase
         yield 'no recipients' => [['sender' => 'contact@example.com'], 'The child config "recipients" under "phil_contact_form" must be configured'];
         yield 'empty recipients' => [['sender' => 'contact@example.com', 'recipients' => []], 'should have at least 1 element'];
         yield 'a recipient that is no address' => [['sender' => 'contact@example.com', 'recipients' => ['info']], 'A recipient is an email address: "info".'];
+        yield 'a quoted recipient' => [['sender' => 'contact@example.com', 'recipients' => ['"in fo"@example.com']], 'A recipient is an email address: "\\"in fo\\"@example.com".'];
+        yield 'a sender with a space around it' => [['sender' => 'contact@example.com ', 'recipients' => ['info@example.com']], 'The sender is an email address: "contact@example.com ".'];
         yield 'an empty template' => [[...self::CONFIG, 'template' => ''], 'cannot contain an empty value'];
     }
 

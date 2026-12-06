@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9f4bffd73604f7504200a3c0dcb080bca6d4d42d02189e93ae749c8cdd45b7dc -->
+<!-- phil-dev source-sha256=0917b7ba77edafce1bede7539ae3696307278d39aa6ebcdc9992bc23b976ecc5 -->
 # phil/legal-notices
 
 **Les mentions légales et la politique de confidentialité d'un site, sous forme de documents versionnés dans chaque
@@ -26,8 +26,8 @@ durée, un nom de témoin, l'ordre des dates d'une version. Chaque valeur insér
 Dans une application Symfony, phil/legal-notices-bundle sert les documents à `/legal` et `/privacy`, écrit leurs
 versions dans la configuration et lit les durées de conservation de phil/privacy-bundle.
 
-C'est une simple bibliothèque PHP, sans autre dépendance que les extensions filter et mbstring. Ses ports sont dans
-`Contract` : `DocumentSource`, `BodyRenderer`, `RetentionDurations` et `ConsentCategories`.
+C'est une simple bibliothèque PHP, sans autre dépendance que l'extension mbstring et `phil/email-address`. Ses ports
+sont dans `Contract` : `DocumentSource`, `BodyRenderer`, `RetentionDurations` et `ConsentCategories`.
 
 ## État
 
@@ -72,7 +72,7 @@ foreach ($notices->check() as $problem) {
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, avec les extensions filter et mbstring.
+PHP 8.5 ou plus récent, avec l'extension mbstring ; `phil/email-address` 0.1.
 
 ## Contribuer
 

@@ -79,6 +79,8 @@ final class FieldTest extends TestCase
             'too long' => [Field::of('a', 'A', FieldType::Text, maxLength: 3), 'éééé', 'éééé', 'too_long'],
             'email' => [Field::of('a', 'A', FieldType::Email), 'ada@example.com', 'ada@example.com', null],
             'not an email' => [Field::of('a', 'A', FieldType::Email), 'ada', 'ada', 'email'],
+            'email, domain in another script' => [Field::of('a', 'A', FieldType::Email), ' andre@exemple.québec ', 'andre@exemple.québec', null],
+            'email, quoted' => [Field::of('a', 'A', FieldType::Email), '"ada lovelace"@example.com', '"ada lovelace"@example.com', 'email'],
             'url' => [Field::of('a', 'A', FieldType::Url), 'HTTPS://example.com/a?b', 'HTTPS://example.com/a?b', null],
             'http' => [Field::of('a', 'A', FieldType::Url), 'http://example.com', 'http://example.com', null],
             'not a url' => [Field::of('a', 'A', FieldType::Url), 'ftp://example.com', 'ftp://example.com', 'url'],

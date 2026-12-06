@@ -91,11 +91,11 @@ $terms->accept($member->id, 'terms', 1, AcceptanceChannel::Api);
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2 or later, Doctrine DBAL 4.5 or later, Twig 3.21 or later and Symfony UX Twig Component
-3.7 or later, with the recipes of the PHIL UX kit — or of the Shadcn kit — installed by the Symfony UX Toolkit.
-Doctrine ORM, the console, the form component, the scheduler, the translator, EasyAdmin, `phil/ip-anonymizer`,
-`phil/legal-notices-bundle`, `phil/notifications-bundle`, `phil/privacy-bundle`, `phil/text-diff` and `phil/ujo` are
-optional.
+PHP 8.5 or later, `phil/email-address` 0.1, Symfony 8.2 or later, Doctrine DBAL 4.5 or later, Twig 3.21 or later and
+Symfony UX Twig Component 3.7 or later, with the recipes of the PHIL UX kit — or of the Shadcn kit — installed by the
+Symfony UX Toolkit. Doctrine ORM, the console, the form component, the scheduler, the translator, EasyAdmin,
+`phil/ip-anonymizer`, `phil/legal-notices-bundle`, `phil/notifications-bundle`, `phil/privacy-bundle`, `phil/text-diff`
+and `phil/ujo` are optional.
 
 ## Contributing
 

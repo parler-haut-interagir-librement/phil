@@ -23,10 +23,10 @@
     "homepage": "https://ph-il.ca",
     "require": {
         "php": ">=8.5",
-        "ext-filter": "*",
         "ext-intl": "*",
         "ext-mbstring": "*",
         "phil/address": "^0.1@dev",
+        "phil/email-address": "^0.1@dev",
         "phil/enums": "^0.3@dev",
         "phil/instant-messenger": "^0.1.1@dev",
         "phil/phone": "^0.1.2@dev",

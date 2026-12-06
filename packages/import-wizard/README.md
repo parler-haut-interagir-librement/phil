@@ -79,7 +79,7 @@ $profileJson = $profile->withMapping($plan->mapping)->toJson(); // replayed on t
 
 ## Requirements
 
-PHP 8.5 or later, with `ext-filter` and `ext-mbstring`.
+PHP 8.5 or later, with `ext-mbstring`; `phil/email-address` 0.1.
 
 ## Contributing
 

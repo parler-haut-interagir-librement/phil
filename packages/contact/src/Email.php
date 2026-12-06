@@ -6,6 +6,9 @@ namespace Phil\Contact;
 
 use Override;
 use Phil\Contact\Exception\InvalidContact;
+use Phil\EmailAddress\EmailAddress;
+use Phil\EmailAddress\Exception\InvalidEmailAddress;
+use Phil\EmailAddress\SyntaxPolicy;
 use Stringable;
 
 /**
@@ -31,9 +34,10 @@ final readonly class Email implements Stringable
             throw InvalidContact::email($input);
         }
 
-        $ascii = idn_to_ascii($domain);
-
-        if (false === $ascii || false === filter_var($local.'@'.$ascii, \FILTER_VALIDATE_EMAIL)) {
+        // A quoted part before the @ stays an address, as a card may carry one: `"a,da"@example.com`.
+        try {
+            EmailAddress::parse($local.'@'.$domain, new SyntaxPolicy(quotedLocalPart: true));
+        } catch (InvalidEmailAddress) {
             throw InvalidContact::email($input);
         }
 

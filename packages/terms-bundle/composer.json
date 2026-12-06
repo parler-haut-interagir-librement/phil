@@ -21,9 +21,9 @@
     "homepage": "https://ph-il.ca",
     "require": {
         "php": ">=8.5",
-        "ext-filter": "*",
         "ext-mbstring": "*",
         "doctrine/dbal": "^4.6",
+        "phil/email-address": "^0.1@dev",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",
         "symfony/config": "^8.2",

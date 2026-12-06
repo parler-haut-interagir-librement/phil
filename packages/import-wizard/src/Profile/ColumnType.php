@@ -6,6 +6,9 @@ namespace Phil\ImportWizard\Profile;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Phil\EmailAddress\EmailAddress;
+use Phil\EmailAddress\Exception\InvalidEmailAddress;
+use Phil\EmailAddress\SyntaxPolicy;
 use Phil\ImportWizard\Plan\Reason;
 
 /**
@@ -72,6 +75,17 @@ enum ColumnType: string
 
     private static function email(string $cell): string|Reason
     {
-        return \strlen($cell) <= 254 && false !== filter_var($cell, \FILTER_VALIDATE_EMAIL, \FILTER_FLAG_EMAIL_UNICODE) ? $cell : Reason::NotAnEmail;
+        if ($cell !== trim($cell, " \t\r\n")) {
+            return Reason::NotAnEmail;
+        }
+
+        // Letters of any script before the @, as people write their names, and a domain in any script.
+        try {
+            EmailAddress::parse($cell, new SyntaxPolicy(internationalLocalPart: true));
+        } catch (InvalidEmailAddress) {
+            return Reason::NotAnEmail;
+        }
+
+        return $cell;
     }
 }

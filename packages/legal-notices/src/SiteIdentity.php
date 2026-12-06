@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\LegalNotices;
 
+use Phil\EmailAddress\EmailAddress;
+use Phil\EmailAddress\Exception\InvalidEmailAddress;
 use Phil\LegalNotices\Exception\InvalidLegalNotice;
 
 /**
@@ -92,10 +94,24 @@ final readonly class SiteIdentity
             throw InvalidLegalNotice::because('invalid_field', \sprintf('The field "%s" is UTF-8 text of 1000 bytes at most, without control characters%s.', $field->value, $field->isMultiline() ? '' : ', on one line'));
         }
 
-        if (Field::ContactEmail === $field && false === filter_var($value, \FILTER_VALIDATE_EMAIL)) {
+        if (Field::ContactEmail === $field && !self::isEmailAddress($value)) {
             throw InvalidLegalNotice::because('invalid_email', \sprintf('The field "contact_email" is an e-mail address: %s is not.', InvalidLegalNotice::quote($value)));
         }
 
         return $value;
+    }
+
+    /**
+     * An address `phil/email-address` reads, a domain in any script; the value is already trimmed.
+     */
+    private static function isEmailAddress(string $value): bool
+    {
+        try {
+            EmailAddress::parse($value);
+        } catch (InvalidEmailAddress) {
+            return false;
+        }
+
+        return true;
     }
 }

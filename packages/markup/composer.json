@@ -30,6 +30,7 @@
         "ext-filter": "*",
         "ext-libxml": "*",
         "ext-mbstring": "*",
+        "phil/email-address": "^0.1@dev",
         "phil/svg-sanitizer": "^0.1@dev",
         "phil/ujo": "^0.1.2@dev",
         "symfony/html-sanitizer": "^8.2",

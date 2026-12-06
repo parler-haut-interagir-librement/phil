@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ef9ceef5f863b1a562321ad32be32a39769c91d0d0fb8dc26b7b57f6446fb2c1 -->
+<!-- phil-dev source-sha256=266117d70925f3e2f37d7d599f016229f5f352ccf7d7ea58a16efd0b17833f8c -->
 # phil/accessibility-statement
 
 **Dites à quel point un site est accessible, ce qui écarte encore des lecteurs et comment vous joindre, une version
@@ -81,7 +81,7 @@ echo json_encode($next->toArray());     // the data to keep
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, avec l'extension `mbstring` ; `phil/accessibility-check` et `phil/url`.
+PHP 8.5 ou plus récent, avec l'extension `mbstring` ; `phil/accessibility-check`, `phil/email-address` et `phil/url`.
 
 ## Contribuer
 

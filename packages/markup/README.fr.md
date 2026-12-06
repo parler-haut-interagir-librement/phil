@@ -111,9 +111,9 @@ Dans une application Symfony, `phil/markup-bundle` enregistre les services et le
 
 ## Prérequis
 
-PHP 8.5 ou plus récent avec `ext-ctype`, `ext-dom`, `ext-filter`, `ext-libxml` et `ext-mbstring`, `phil/ujo`,
-`symfony/html-sanitizer` 8.2 et `symfony/yaml` 8.2. Doctrine ORM 3.7 et DBAL 4.5 sont facultatifs : seule une
-application qui stocke un `MarkedUpText` comme objet intégrable en a besoin, et elle les exige elle-même ; les
+PHP 8.5 ou plus récent avec `ext-ctype`, `ext-dom`, `ext-filter`, `ext-libxml` et `ext-mbstring`, `phil/email-address`,
+`phil/ujo`, `symfony/html-sanitizer` 8.2 et `symfony/yaml` 8.2. Doctrine ORM 3.7 et DBAL 4.5 sont facultatifs : seule
+une application qui stocke un `MarkedUpText` comme objet intégrable en a besoin, et elle les exige elle-même ; les
 lecteurs, le compilateur, l'assainisseur et `Markup::text()` fonctionnent sans eux. L'extension `ammonia`, pour PHP 8.2
 à 8.5, est facultative elle aussi : `Purifiers::defaultPolicies()` assainit avec elle là où elle est chargée,
 `SanitizerPurifier` partout ailleurs.

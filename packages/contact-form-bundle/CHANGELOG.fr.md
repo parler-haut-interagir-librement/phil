@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=565c79a0d8aa183371d4b0fe650aae85dc73ef0e88a46a21a8e74c0fce452a3e -->
+<!-- phil-dev source-sha256=b1e40a746de4ff58c987eb28dc12b722130d3f2fa80dca1be3c1acaa0c1bc99e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,17 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.0-alpha.
+La prochaine version est la 0.2.1-alpha.
+
+### Sécurité
+
+- L'expéditeur `sender` et chacun des destinataires `recipients` de la configuration sont vérifiés par
+  `phil/email-address` plutôt que par le `FILTER_VALIDATE_EMAIL` de PHP, comme dans les autres paquets PHIL : une
+  adresse dont le domaine est dans une autre écriture, `contact@exemple.québec`, est acceptée ; une partie entre
+  guillemets avant le @, une adresse IP pour domaine et une espace autour de l'adresse sont refusées. Exige
+  `phil/email-address` 0.1.
+
+## 0.2.0-alpha - 2026-12-01
 
 ### Ajouté
 
