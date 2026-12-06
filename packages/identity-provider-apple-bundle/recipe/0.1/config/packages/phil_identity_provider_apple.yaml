@@ -10,3 +10,7 @@ phil_identity_provider_apple:
     # notifications:
     #     enabled: true
     #     audiences: ['%env(APPLE_APP_ID)%']
+    #     # Whether "consent-revoked" also unlinks the Apple ID from its account.
+    #     unlink_on_consent_revoked: false
+    #     # Whether "account-deleted" also unlinks the Apple ID from its account.
+    #     unlink_on_account_deleted: true
