@@ -12,8 +12,9 @@ use Symfony\Component\Uid\Uuid;
 
 /**
  * A parcel that left for an order: how many units of which lines, the carrier and its tracking number. An order may
- * leave in several. A shipment forced past the authorizations keeps who forced it and why: the shipments are their own
- * journal.
+ * leave in several. A parcel dropped off at the post office counter leaves without its number, entered once from the
+ * receipt: until then the customer has no tracking link, and an internal reference is never shown as one. A shipment
+ * forced past the authorizations keeps who forced it and why: the shipments are their own journal.
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'phil_commerce_logistics_shipment')]
@@ -37,13 +38,16 @@ final class Shipment
         #[ORM\Column(name: 'carrier', length: 64, nullable: true)]
         public readonly ?string $carrier,
         #[ORM\Column(name: 'tracking', length: 128, nullable: true)]
-        public readonly ?string $tracking,
+        public private(set) ?string $tracking,
         /** The stable identifier of who forced the shipment; `null` for a shipment an authorization let leave. */
         #[ORM\Column(name: 'forced_by', length: 255, nullable: true)]
         public readonly ?string $forcedBy = null,
         /** Why it was forced, on one line. */
         #[ORM\Column(name: 'force_reason', length: 255, nullable: true)]
         public readonly ?string $forceReason = null,
+        /** When the tracking number was entered: when it left with one, or later, from the counter's receipt. */
+        #[ORM\Column(name: 'tracked_at', nullable: true)]
+        public private(set) ?DateTimeImmutable $trackedAt = null,
     ) {
     }
 
@@ -66,11 +70,7 @@ final class Shipment
             throw InvalidValue::because('A carrier is named in 1 to 64 printable ASCII characters.');
         }
 
-        if (null !== $tracking && 1 !== preg_match('/^[\x21-\x7E]{1,128}$/D', $tracking)) {
-            throw InvalidValue::because('A tracking number is 1 to 128 visible ASCII characters.');
-        }
-
-        return new self(Uuid::v7()->toRfc4122(), $orderNumber, $lines, $at, $carrier, $tracking);
+        return new self(Uuid::v7()->toRfc4122(), $orderNumber, $lines, $at, $carrier, null === $tracking ? null : self::checkedTracking($tracking), trackedAt: null === $tracking ? null : $at);
     }
 
     /**
@@ -86,7 +86,31 @@ final class Shipment
 
         $shipment = self::of($orderNumber, $lines, $at, $carrier, $tracking);
 
-        return new self($shipment->id, $orderNumber, $shipment->lines, $at, $carrier, $tracking, Identifier::check($actor, 'actor'), $reason);
+        return new self($shipment->id, $orderNumber, $shipment->lines, $at, $carrier, $tracking, Identifier::check($actor, 'actor'), $reason, $shipment->trackedAt);
+    }
+
+    /**
+     * Enters the tracking number of a parcel that left without one — from the receipt of the post office counter. A
+     * number already entered is never replaced.
+     *
+     * @throws InvalidValue when the shipment already has a number, or this one is not 1 to 128 visible ASCII characters
+     */
+    public function track(string $tracking, DateTimeImmutable $at): void
+    {
+        if (null !== $this->tracking) {
+            throw InvalidValue::because(\sprintf('The shipment %s already has its tracking number.', $this->id));
+        }
+
+        $this->tracking = self::checkedTracking($tracking);
+        $this->trackedAt = $at;
+    }
+
+    /**
+     * Whether the customer may follow the parcel: it has its tracking number.
+     */
+    public function isTracked(): bool
+    {
+        return null !== $this->tracking;
     }
 
     public function wasForced(): bool
@@ -97,5 +121,14 @@ final class Shipment
     public function quantityOf(string $line): int
     {
         return $this->lines[$line] ?? 0;
+    }
+
+    private static function checkedTracking(string $tracking): string
+    {
+        if (1 !== preg_match('/^[\x21-\x7E]{1,128}$/D', $tracking)) {
+            throw InvalidValue::because('A tracking number is 1 to 128 visible ASCII characters.');
+        }
+
+        return $tracking;
     }
 }

@@ -9,6 +9,7 @@ use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
 use Phil\CommerceLogisticsBundle\Domain\Contract\CostRepository;
+use Phil\CommerceLogisticsBundle\Domain\Contract\LineCancellationRepository;
 use Phil\CommerceLogisticsBundle\Domain\Cost\CostEntryKind;
 use Phil\CommerceLogisticsBundle\Domain\Document\ShippingDocumentKind;
 use Phil\CommerceLogisticsBundle\Domain\Model\Convention;
@@ -16,6 +17,7 @@ use Phil\CommerceLogisticsBundle\Domain\Model\ConventionQuantity;
 use Phil\CommerceLogisticsBundle\Domain\Model\CostEntry;
 use Phil\CommerceLogisticsBundle\Domain\Model\CostLayer;
 use Phil\CommerceLogisticsBundle\Domain\Model\DeliveryMethod;
+use Phil\CommerceLogisticsBundle\Domain\Model\LineCancellation;
 use Phil\CommerceLogisticsBundle\Domain\Model\Location;
 use Phil\CommerceLogisticsBundle\Domain\Model\PrintJob;
 use Phil\CommerceLogisticsBundle\Domain\Model\PurchaseOrder;
@@ -46,14 +48,14 @@ use SortDirection;
 
 /**
  * The logistics repositories on the Doctrine ORM: locations, stock levels keyed by SKU and location, the stock
- * journal, reservations, stock policies, delivery methods, shipments and their costs, conventions and print jobs,
- * purchase orders, serial numbers, shipping documents and waves, cost layers and the cost journal, each in a table of
- * its own.
+ * journal, reservations, stock policies, delivery methods, shipments, their costs and the cancelled rest of their
+ * lines, conventions and print jobs, purchase orders, serial numbers, shipping documents and waves, cost layers and
+ * the cost journal, each in a table of its own.
  *
  * Cost layers and entries given to it and not flushed yet are found as if they were stored, and a layer removed and not
  * flushed yet is no longer found: the costing reads, within one unit of work, what it wrote earlier in it.
  */
-final readonly class DoctrineLogisticsRepository implements CostRepository, LocationRepository, StockRepository, StockPolicyRepository, DeliveryMethodRepository, ShipmentRepository, ShippingCostRepository, ConventionRepository, PurchaseOrderRepository, SerialNumberRepository, ShippingDocumentRepository, ShippingWaveRepository
+final readonly class DoctrineLogisticsRepository implements CostRepository, LocationRepository, StockRepository, StockPolicyRepository, DeliveryMethodRepository, ShipmentRepository, LineCancellationRepository, ShippingCostRepository, ConventionRepository, PurchaseOrderRepository, SerialNumberRepository, ShippingDocumentRepository, ShippingWaveRepository
 {
     public function __construct(
         private EntityManagerInterface $entityManager,
@@ -154,6 +156,18 @@ final readonly class DoctrineLogisticsRepository implements CostRepository, Loca
     public function shipmentsOf(string $orderNumber): array
     {
         return $this->entityManager->getRepository(Shipment::class)->findBy(['orderNumber' => $orderNumber], ['shippedAt' => 'ASC', 'id' => 'ASC']);
+    }
+
+    #[Override]
+    public function addCancellation(LineCancellation $cancellation): void
+    {
+        $this->entityManager->persist($cancellation);
+    }
+
+    #[Override]
+    public function cancellationsOf(string $orderNumber): array
+    {
+        return $this->entityManager->getRepository(LineCancellation::class)->findBy(['orderNumber' => $orderNumber], ['cancelledAt' => 'ASC', 'id' => 'ASC']);
     }
 
     #[Override]

@@ -9,12 +9,20 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 The next version is 0.4.0-alpha.
 
 A change of schema in alpha, a minor bump: the tables of reservations and purchase orders each gain a `version`
-column, 1 for the rows already there. The migration on MySQL, which `doctrine:migrations:diff` writes:
+column, 1 for the rows already there; reservations gain a `released` column, 0 for the rows already there, shipments a
+nullable `tracked_at`, and the cancelled rest of order lines a table of its own. The migration on MySQL, which
+`doctrine:migrations:diff` writes:
 
 ```sql
 ALTER TABLE phil_commerce_logistics_reservation ADD version INT DEFAULT 1 NOT NULL;
 ALTER TABLE phil_commerce_logistics_purchase_order ADD version INT DEFAULT 1 NOT NULL;
+ALTER TABLE phil_commerce_logistics_reservation ADD released INT DEFAULT 0 NOT NULL;
+ALTER TABLE phil_commerce_logistics_shipment ADD tracked_at DATETIME DEFAULT NULL;
+CREATE TABLE phil_commerce_logistics_line_cancellation (id CHAR(36) NOT NULL, order_number VARCHAR(64) NOT NULL, line VARCHAR(255) NOT NULL, quantity INT NOT NULL, cancelled_at DATETIME NOT NULL, INDEX IDX_F7036E1C551F0F81 (order_number), PRIMARY KEY (id));
 ```
+
+A shipment tracked before this version keeps an empty `tracked_at`; a reservation released before it keeps 0 in
+`released`, which only a held reservation reads.
 
 ### Added
 
@@ -22,9 +30,27 @@ ALTER TABLE phil_commerce_logistics_purchase_order ADD version INT DEFAULT 1 NOT
   whether an order line leaves in a parcel; `EveryLineShipping` ships a line unless one of them says no, and every line
   ships without any. `FulfilmentState::NotRequired` is the state of an order whose lines none ship.
   `StockRefused::notShipping()` refuses to ship such a line.
+- `Shipments::cancelLeft()` cancels the rest of an order line — every unit left, or some — after a first parcel or
+  before any (VA02): a `Domain\Model\LineCancellation` keeps the units, order and moment, stored by the new port
+  `Domain\Contract\LineCancellationRepository`, which `DoctrineLogisticsRepository` implements; the line's
+  reservations give the units back, newest first, through `Stock::releasePart()` and `Reservation::releasePart()`,
+  each in a `released` movement. `Shipments::progress()` gives each line that ships as a
+  `Domain\Delivery\LineProgress` — ordered, shipped, cancelled, left —, and `left()` and `state()` count the
+  cancelled units: an order whose every unit left or was cancelled is shipped, or `NotRequired` when nothing of it
+  left. `StockRefused::overCancelled()` and `cancellationsNotKept()` say why a cancellation is refused.
+- `Shipments::track()` and `Shipment::track()` enter, once, the tracking number of a parcel that left without one —
+  dropped off at the post office counter (VA03) —, keep when in `Shipment::$trackedAt`, and dispatch the new event
+  `Domain\Event\ShipmentTracked`; `Shipment::isTracked()` says whether the customer has a tracking link yet.
+- `Application\Contract\DeliveryEligibility`, tagged `phil_commerce_logistics.delivery_eligibility` by
+  autoconfiguration, says whether an order line rules a delivery method out (VA05). `DeliveryOptions::for()` offers a
+  method only when no line that ships rules it out, through `AnyDeliveryEligibility`, and
+  `DeliveryOptions::exclusions()` lists the methods withdrawn, each a `Domain\Delivery\DeliveryExclusion` with the
+  lines that exclude it, for the cart to name the item; the method comes back once the item leaves the order.
 
 ### Changed
 
+- `Shipment::$tracking` is no longer `readonly`, only privately set: `track()` fills it once. `DeliveryOptions` takes a
+  `DeliveryEligibility` and a `LineShipping`, and `Shipments` a `LineCancellationRepository`, each optional.
 - `Reservation` and `PurchaseOrder` carry a Doctrine version column, as `StockLevel` does: a flush that changes one over
   a copy another request changed since it was read throws Doctrine's `OptimisticLockException`, and the caller retries
   that unit of work in a new entity manager.

@@ -7,6 +7,7 @@ namespace Phil\CommerceLogisticsBundle\Tests\Unit\Support;
 use DateTimeImmutable;
 use Override;
 use Phil\CommerceLogisticsBundle\Domain\Contract\CostRepository;
+use Phil\CommerceLogisticsBundle\Domain\Contract\LineCancellationRepository;
 use Phil\CommerceLogisticsBundle\Domain\Cost\CostEntryKind;
 use Phil\CommerceLogisticsBundle\Domain\Document\ShippingDocumentKind;
 use Phil\CommerceLogisticsBundle\Domain\Model\Convention;
@@ -14,6 +15,7 @@ use Phil\CommerceLogisticsBundle\Domain\Model\ConventionQuantity;
 use Phil\CommerceLogisticsBundle\Domain\Model\CostEntry;
 use Phil\CommerceLogisticsBundle\Domain\Model\CostLayer;
 use Phil\CommerceLogisticsBundle\Domain\Model\DeliveryMethod;
+use Phil\CommerceLogisticsBundle\Domain\Model\LineCancellation;
 use Phil\CommerceLogisticsBundle\Domain\Model\Location;
 use Phil\CommerceLogisticsBundle\Domain\Model\PrintJob;
 use Phil\CommerceLogisticsBundle\Domain\Model\PurchaseOrder;
@@ -41,7 +43,7 @@ use Phil\CommerceLogisticsBundle\Domain\Repository\StockPolicyRepository;
 use Phil\CommerceLogisticsBundle\Domain\Repository\StockRepository;
 use Phil\CommerceLogisticsBundle\Domain\Serial\SerialState;
 
-final class InMemoryLogistics implements CostRepository, LocationRepository, StockRepository, StockPolicyRepository, DeliveryMethodRepository, ShipmentRepository, ShippingCostRepository, ConventionRepository, PurchaseOrderRepository, SerialNumberRepository, ShippingDocumentRepository, ShippingWaveRepository
+final class InMemoryLogistics implements CostRepository, LocationRepository, StockRepository, StockPolicyRepository, DeliveryMethodRepository, ShipmentRepository, LineCancellationRepository, ShippingCostRepository, ConventionRepository, PurchaseOrderRepository, SerialNumberRepository, ShippingDocumentRepository, ShippingWaveRepository
 {
     /** @var array<string, Location> */
     private array $locations = [];
@@ -57,6 +59,9 @@ final class InMemoryLogistics implements CostRepository, LocationRepository, Sto
 
     /** @var list<Shipment> */
     public array $shipments = [];
+
+    /** @var list<LineCancellation> */
+    public array $cancellations = [];
 
     /** @var array<string, ShippingCost> */
     public array $costs = [];
@@ -157,6 +162,18 @@ final class InMemoryLogistics implements CostRepository, LocationRepository, Sto
     public function addMethod(DeliveryMethod $method): void
     {
         $this->methods[$method->code] = $method;
+    }
+
+    #[Override]
+    public function addCancellation(LineCancellation $cancellation): void
+    {
+        $this->cancellations[] = $cancellation;
+    }
+
+    #[Override]
+    public function cancellationsOf(string $orderNumber): array
+    {
+        return array_values(array_filter($this->cancellations, static fn (LineCancellation $cancellation): bool => $cancellation->orderNumber === $orderNumber));
     }
 
     #[Override]
