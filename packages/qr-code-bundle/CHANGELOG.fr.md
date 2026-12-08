@@ -1,0 +1,54 @@
+<!-- phil-dev source-sha256=8c6a9436cd62022c00fb422a7b2adacb10325d13934f57cd1eee376d10c8582b -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/qr-code-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/), et les versions suivent le
+[versionnage sémantique](https://semver.org/).
+
+## 0.1.1-alpha - 2026-11-25
+
+### Modifié
+
+- Exige la dernière version mineure de chaque dépendance (`twig/twig` 3.31) et de chaque dépendance de développement
+  (`symfony/ux-twig-component` 3.8).
+
+### Sécurité
+
+- Exige `twig/twig` 3.31.1 ou plus récent, qui corrige les avis sur son bac à sable publiés le 2026-11-24.
+- Les adresses des images étaient signées par un `UriSigner` sous le secret lui-même, comme le `uri_signer` de
+  FrameworkBundle signe les fragments : une signature faite pour l'un pouvait passer pour l'autre. `QrCodeUriSigner`
+  construit le signataire sous une clé dérivée par HKDF-SHA256 sous `phil_qr_code.image_url`. Une adresse d'image
+  signée avant la mise à jour cesse de fonctionner : produisez de nouveau la page.
+
+## 0.1.0-alpha - 2026-11-11
+
+### Ajouté
+
+- `PhilQrCodeBundle` et la configuration `phil_qr_code` : `error_correction`, `quiet_zone`, `dark`, `light`, `size`,
+  `png_scale`, `eci`, `kanji`, `max_bytes`, `logos` (`path`, `zone`) et `route` (`enabled`, `cache_max_age`), chacune
+  vérifiée à la construction du conteneur.
+- `QrCodes` : un texte, un contenu typé ou son tableau encodé avec les valeurs par défaut et dessiné en SVG, en PNG ou
+  en URI `data:`, chaque appel redéfinissant `level`, `quiet_zone`, `dark`, `light`, `size`, `scale`, `logo` et
+  `title` ; la charge utile bornée par `max_bytes` ; `QrCodeDefaults` et `Logos`, les logos nommés par la
+  configuration, lus une fois.
+- `ContentFactory` : les contenus typés à partir de tableaux — `url`, `email`, `phone`, `sms`, `geo`, `wifi`,
+  `mecard`, `vcard`, `event` —, leurs clés et les types de leurs valeurs vérifiés.
+- `qr_code()` comme fonction et comme filtre, SVG en ligne ou URI `data:` de SVG ou de PNG ; `qr_code_label()` ;
+  `qr_code_url()`.
+- `<twig:PhilQrCode:QrCode>` : le code dans une `<figure>`, ce qu'il contient dans sa `<figcaption>`, un lien pour une
+  adresse web, l'image nommée par `alt` ou cachée derrière la légende.
+- `QrCodeController` et `QrCodeUrls` : `/qr-code.svg` et `/qr-code.png` dans `config/routes.php`, à des adresses
+  signées avec le secret de l'application, `public` et `immutable` pour `cache_max_age`, un `ETag` et un `304`,
+  `nosniff` et une politique qui n'exécute rien ; une adresse non signée est introuvable.
+- `QrCodeBlockRenderer` et `SvgBlocksPass` : les blocs `qrCode` des documents UJO (Universal JSON Output) dessinés avec
+  les valeurs par défaut du bundle pour phil/svg-blocks-bundle ; une intégration facultative, enregistrée seulement
+  quand phil/svg-blocks est installé, et seulement suggérée.
+- `PdfQrCodes` : des codes dessinés dans les documents PDF de phil/paged-media, un rectangle par suite de modules
+  foncés, un logo PNG ou JPEG ajusté dans sa zone ; une intégration facultative, enregistrée seulement quand
+  phil/paged-media est installé, et seulement suggérée.
+- Des tests unitaires et fonctionnels, ceux des intégrations facultatives sautés avec leur raison quand leur paquet est
+  absent ; la documentation dans `doc/`, un fichier par sujet, indexée par le README ;
+  `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.
