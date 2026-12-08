@@ -61,6 +61,7 @@ phil/privacy-bundle. See [Upgrading from 0.4](doc/installation.md#upgrading-from
   0.4](doc/installation.md#upgrading-from-04).
 - `PrivateKey` builds its keys through an instance of `JWKFactory`, no longer its static methods, deprecated in
   `web-token/jwt-library` 4.3.0.
+- Requires `phil/passwords` 0.3.0-alpha, released beside this version; earlier versions are no longer accepted.
 
 ### Security
 

@@ -14,6 +14,7 @@ The next version is 0.2.0-alpha.
 
 - `--strict` also fails on an `access_control` without a default deny, which phil/route-access-check reports among
   the warnings.
+- Requires `phil/route-access-check` 0.2.0-alpha, released beside this version; earlier versions are no longer accepted.
 
 ## 0.1.0-alpha - 2026-11-11
 

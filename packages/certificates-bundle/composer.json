@@ -28,7 +28,7 @@
         "doctrine/orm": "^3.8",
         "doctrine/persistence": "^4.2",
         "phil/open-badges": "^0.5@dev",
-        "phil/open-badges-bundle": "^0.1.6@dev",
+        "phil/open-badges-bundle": "^0.1.7@dev",
         "phil/paged-media": "^0.1.2@dev",
         "phil/paged-media-bundle": "^0.1.2@dev",
         "phil/qr-code": "^0.1.2@dev",

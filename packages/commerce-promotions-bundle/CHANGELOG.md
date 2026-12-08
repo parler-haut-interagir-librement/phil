@@ -16,6 +16,8 @@ The next version is 0.1.4-alpha.
   and whose messages no longer copy a client address; earlier versions are no longer accepted.
 - Requires `phil/doctrine-behaviours` 0.3.2-alpha, whose `Tree::children()` and `Tree::descendants()` escape the
   wildcards of the path they read under; earlier versions are no longer accepted.
+- Requires `phil/commerce-catalog-bundle` 0.1.4-alpha, which no longer accepts the versions of `phil/commerce-bundle`
+  before its security fix; earlier versions are no longer accepted.
 
 ### Fixed
 

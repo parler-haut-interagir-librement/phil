@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4e90fb16e2e9b8fa57461ffddab7fac98b04122eae865a7e06f6c9e9d5c26716 -->
+<!-- phil-dev source-sha256=d94c673cc007b583197e607d6fcf09db53652b20d546d741c2b74f454d85b42c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est la 0.2.1-alpha.
 
 - Exige `phil/markup` 0.3.2-alpha, qui borne la taille des tableaux qu'il rend ; les versions antérieures ne sont plus
   acceptées.
+- Exige `phil/content-bundle` 0.4.1-alpha, qui n'accepte plus les versions de `phil/markup` antérieures à son correctif
+  de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ### Modifié
 

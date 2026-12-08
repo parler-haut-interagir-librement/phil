@@ -14,6 +14,8 @@ The next version is 0.2.1-alpha.
 
 - Requires `phil/contact` 0.1.2-alpha, which no longer copies a refused email address into its messages, and checks it
   with `phil/email-address`; earlier versions are no longer accepted.
+- Requires `phil/instant-messenger-bundle` 0.1.2-alpha, which no longer accepts the versions of `phil/instant-messenger`
+  before its security fix; earlier versions are no longer accepted.
 
 ### Changed
 

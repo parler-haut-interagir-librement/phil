@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1864a23c1c58287fef774743bc4224cebb40ded81744a672330e7a1e8cb724ab -->
+<!-- phil-dev source-sha256=c00c0f239eef10a737e6503130ceb5a000d48c140bf7d0687478b9f06db12cb2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,14 @@ La prochaine version est la 0.3.2-alpha.
   avec `phil/email-address` ; les versions antérieures ne sont plus acceptées.
 - Exige `phil/geo` 0.1.2-alpha, dont les messages ne nomment plus l'adresse IP cherchée ; les versions antérieures ne
   sont plus acceptées.
+- Exige `phil/address-bundle` 0.2.2-alpha, qui n'accepte plus les versions de `phil/address` antérieures à son correctif
+  de sécurité ; les versions antérieures ne sont plus acceptées.
+- Exige `phil/contact-bundle` 0.2.1-alpha, qui n'accepte plus les versions de `phil/contact` antérieures à son correctif
+  de sécurité ; les versions antérieures ne sont plus acceptées.
+- Exige `phil/content-bundle` 0.4.1-alpha, qui n'accepte plus les versions de `phil/markup` antérieures à son correctif
+  de sécurité ; les versions antérieures ne sont plus acceptées.
+- Exige `phil/geo-bundle` 0.1.5-alpha, qui n'accepte plus les versions de `phil/geo` antérieures à son correctif de
+  sécurité ; les versions antérieures ne sont plus acceptées.
 
 ### Modifié
 

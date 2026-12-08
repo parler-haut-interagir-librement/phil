@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5f729924d06d863ab372fb7aa322b325bd57326094356099d63a532e4d23ed90 -->
+<!-- phil-dev source-sha256=8572abe515e784341bdafd3b75074413f46c470ee1ccbb43a67371e73314fc58 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est la 0.2.0-alpha.
 
 - `--strict` échoue aussi sur un `access_control` sans refus par défaut, que phil/route-access-check signale parmi les
   avertissements.
+- Exige `phil/route-access-check` 0.2.0-alpha, publiée en même temps que cette version ; les versions antérieures ne
+  sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-11-11
 

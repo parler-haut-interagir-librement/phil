@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b2c80412c76b4ba59ca0f314db5c9198519365116e3858993fcec9ef608578e9 -->
+<!-- phil-dev source-sha256=01e6ad82bcff3f2ab2093d6cac0449921e0ee9184b4766d3f50cb8c13ed71c07 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,8 @@ La prochaine version est la 0.1.4-alpha.
   lire ses octets avant qu'ils prennent le mode configuré : il est créé lisible par son propriétaire seulement.
 - Exige `phil/commerce-bundle` 0.5.5-alpha, dont le webhook de paiement refuse un corps annoncé trop long avant de le
   lire, et dont les messages ne copient plus l'adresse d'un client ; les versions antérieures ne sont plus acceptées.
+- Exige `phil/commerce-catalog-bundle` 0.1.4-alpha, qui n'accepte plus les versions de `phil/commerce-bundle`
+  antérieures à son correctif de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.3-alpha - 2026-12-01
 

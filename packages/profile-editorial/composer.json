@@ -28,7 +28,7 @@
         "phil/citations": "^0.1",
         "phil/content-warnings-bundle": "^0.2",
         "phil/footnotes-sidenotes": "^0.1",
-        "phil/markup-bundle": "^0.1",
+        "phil/markup-bundle": "^0.1.4",
         "phil/structured-data-bundle": "^0.1.2"
     },
     "require-dev": {

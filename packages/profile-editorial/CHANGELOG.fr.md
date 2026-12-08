@@ -19,6 +19,8 @@ La prochaine version est la 0.1.1-alpha.
 
 - Exige `phil/structured-data-bundle` 0.1.2-alpha, qui n'accepte plus les versions vulnérables de ses propres
   dépendances ; les versions antérieures ne sont plus acceptées.
+- Exige `phil/markup-bundle` 0.1.4-alpha, qui n'accepte plus les versions de `phil/markup` antérieures à son correctif
+  de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-11-18
 

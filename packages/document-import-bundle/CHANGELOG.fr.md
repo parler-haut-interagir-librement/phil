@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aec0f6fcbd798cf492c60e9a890f2347e496535fb7397ee3a5797bf662e3e31c -->
+<!-- phil-dev source-sha256=30112f02b773513a8e32333c8bde2363dad6842ed0c23c1e638e0a4601f6ec7b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -34,6 +34,8 @@ Documentation et développement seulement.
   récent en mode *worker*, un `worker` déclaré par son `file` sans règle `match`, une `root` fixe pour `php_server`, et
   `random_int()` ou `Random\Randomizer` plutôt que `mt_rand()`, `rand()` ou `shuffle()`, qu'un *worker* ne réensemence
   jamais.
+- Exige `phil/document-import` 0.1.2-alpha, qui n'accepte plus les versions de `phil/markup` antérieures à son correctif
+  de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-11-20
 

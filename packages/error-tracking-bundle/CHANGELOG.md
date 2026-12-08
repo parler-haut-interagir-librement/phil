@@ -14,6 +14,8 @@ The next version is 0.1.4-alpha.
 
 - Requires `phil/ip-anonymizer` 0.1.1-alpha, which no longer lets the IPv4 address of a client through a 6to4, Teredo or
   NAT64 address; earlier versions are no longer accepted.
+- Requires `phil/error-tracking` 0.1.2-alpha, which no longer accepts the versions of `phil/ip-anonymizer` before its
+  security fix; earlier versions are no longer accepted.
 
 ### Changed
 

@@ -14,6 +14,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   three advisories; earlier versions are no longer accepted.
 - Requires `phil/qr-code` 0.1.2-alpha, which checks the addresses of an email content with `phil/email-address`; earlier
   versions are no longer accepted.
+- Requires `phil/open-badges-bundle` 0.1.7-alpha, which no longer accepts the versions of `phil/open-badges` before its
+  security fix; earlier versions are no longer accepted.
 
 ## 0.3.3-alpha - 2026-12-02
 

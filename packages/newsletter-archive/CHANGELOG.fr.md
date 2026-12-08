@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5eb7be171876869b65d0cd50250e54997deead3d0249f61071ba05e650b487ae -->
+<!-- phil-dev source-sha256=179fb087b9d3d0d74cef5b24659bd359d18fe0b9bc02b06f6d394c55ae0e8d3d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Exige `phil/markup` 0.3.2-alpha, qui borne la taille des tableaux qu'il rend ; les versions antérieures ne sont plus
   acceptées.
+- Exige `phil/newsletter-bundle` 0.5.2-alpha, qui n'accepte plus les versions de `phil/markup` antérieures à son
+  correctif de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.1-alpha - 2026-12-01
 

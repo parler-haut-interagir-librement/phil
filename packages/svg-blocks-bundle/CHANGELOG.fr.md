@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2d96bb7a09cad4d5660efa3e87416f4307619d59e1c810b9ced313c706ddaac3 -->
+<!-- phil-dev source-sha256=ff9658319f91286e9bd6984e047f6d4c6e6be94222b5d4d5bf8899c7a138ea3a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Exige `phil/qr-code` 0.1.2-alpha, qui vérifie les adresses d'un contenu courriel avec `phil/email-address` ; les
   versions antérieures ne sont plus acceptées.
+- Exige `phil/svg-blocks` 0.1.2-alpha, qui n'accepte plus les versions de `phil/qr-code` antérieures à son correctif de
+  sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.1-alpha - 2026-12-01
 

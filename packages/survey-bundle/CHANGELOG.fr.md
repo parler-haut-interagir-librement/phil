@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=58881d2c29984f0c70bc2ceeb184e51750d2763cdd97ec05febe1f171176b30e -->
+<!-- phil-dev source-sha256=deb69d512f9707bb94cc46d65524cc52d57a30e1d3a5a53bb10d0229a0eb4f2b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est la 0.3.2-alpha.
 
 - Exige `phil/forms-bundle` 0.3.1-alpha, dont les messages ne copient plus l'adresse d'un destinataire, et montrent
   l'URL d'un webhook par sa seule origine ; les versions antérieures ne sont plus acceptées.
+- Exige `phil/import-wizard` 0.2.0-alpha, qui borne les cellules d'un fichier entier et en lit les lignes une à la fois
+  ; les versions antérieures ne sont plus acceptées.
 
 ### Modifié
 

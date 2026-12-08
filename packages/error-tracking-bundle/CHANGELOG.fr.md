@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ecdd53bb695e71292c801be2343fcbe1d4b88ab07ec6af5053e30a4098e5a947 -->
+<!-- phil-dev source-sha256=1e330ffa0498b8d55d00cd3631bfeaea3c19ff3dd65c5090111d5a1ac61e4a3e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est la 0.1.4-alpha.
 
 - Exige `phil/ip-anonymizer` 0.1.1-alpha, qui ne laisse plus passer l'adresse IPv4 d'un client par une adresse 6to4,
   Teredo ou NAT64 ; les versions antérieures ne sont plus acceptées.
+- Exige `phil/error-tracking` 0.1.2-alpha, qui n'accepte plus les versions de `phil/ip-anonymizer` antérieures à son
+  correctif de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ### Modifié
 

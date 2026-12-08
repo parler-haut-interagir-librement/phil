@@ -64,6 +64,8 @@ La prochaine version est la 0.5.0-alpha : un changement d'adresse attend son lie
   niveau depuis 0.4](doc/fr/installation.md#mise-à-niveau-depuis-04).
 - `PrivateKey` construit ses clés par une instance de `JWKFactory`, et non plus par ses méthodes statiques, dépréciées
   dans `web-token/jwt-library` 4.3.0.
+- Exige `phil/passwords` 0.3.0-alpha, publiée en même temps que cette version ; les versions antérieures ne sont plus
+  acceptées.
 
 ### Sécurité
 

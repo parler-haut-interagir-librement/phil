@@ -32,6 +32,8 @@ Documentation and development only.
 - [FrankenPHP's worker mode](doc/worker.md#frankenphps-worker-mode) asks for FrankenPHP 1.14.1 or later in worker mode,
   a `worker` declared by its `file` without a `match` rule, a fixed `root` for `php_server`, and `random_int()` or
   `Random\Randomizer` rather than `mt_rand()`, `rand()` or `shuffle()`, which a worker never seeds again.
+- Requires `phil/document-import` 0.1.2-alpha, which no longer accepts the versions of `phil/markup` before its security
+  fix; earlier versions are no longer accepted.
 
 ## 0.1.0-alpha - 2026-11-20
 

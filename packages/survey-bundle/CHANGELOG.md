@@ -14,6 +14,8 @@ The next version is 0.3.2-alpha.
 
 - Requires `phil/forms-bundle` 0.3.1-alpha, whose messages no longer copy a recipient's address, and show a webhook URL
   by its origin alone; earlier versions are no longer accepted.
+- Requires `phil/import-wizard` 0.2.0-alpha, which bounds the cells of a whole file and reads its rows one at a time;
+  earlier versions are no longer accepted.
 
 ### Changed
 

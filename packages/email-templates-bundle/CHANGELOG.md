@@ -14,6 +14,8 @@ The next version is 0.2.1-alpha.
 
 - Requires `phil/markup` 0.3.2-alpha, which bounds the size of the tables it renders; earlier versions are no longer
   accepted.
+- Requires `phil/content-bundle` 0.4.1-alpha, which no longer accepts the versions of `phil/markup` before its security
+  fix; earlier versions are no longer accepted.
 
 ### Changed
 

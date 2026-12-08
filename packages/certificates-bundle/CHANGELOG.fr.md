@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=59e8640518914f1118959aa200f8f78c0c1c1ced18e1c20ffdfbd13fc1fb30fe -->
+<!-- phil-dev source-sha256=1a3362ac353e7a92ebb21422b5fe43d8940970cc106c38f9565a2ed8a3d8ef40 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   trois avis ; les versions antérieures ne sont plus acceptées.
 - Exige `phil/qr-code` 0.1.2-alpha, qui vérifie les adresses d'un contenu courriel avec `phil/email-address` ; les
   versions antérieures ne sont plus acceptées.
+- Exige `phil/open-badges-bundle` 0.1.7-alpha, qui n'accepte plus les versions de `phil/open-badges` antérieures à son
+  correctif de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.3.3-alpha - 2026-12-02
 

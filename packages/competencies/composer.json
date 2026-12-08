@@ -23,7 +23,7 @@
     "require": {
         "php": ">=8.5",
         "ext-mbstring": "*",
-        "phil/import-wizard": "^0.1@dev",
+        "phil/import-wizard": "^0.2@dev",
         "phil/url": "^0.1.6@dev"
     },
     "require-dev": {

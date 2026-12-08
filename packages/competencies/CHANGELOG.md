@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.2-alpha.
 
+### Security
+
+- Requires `phil/import-wizard` 0.2.0-alpha, which bounds the cells of a whole file and reads its rows one at a time;
+  earlier versions are no longer accepted.
+
 ### Changed
 
 - Requires `phil/url` 0.1.6-alpha, released beside this version; earlier versions are no longer accepted.

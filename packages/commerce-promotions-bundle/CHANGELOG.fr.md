@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bdc6c5901d4825f7ba415fc962e940925ce91337c5aa60debd23a8b4ef4161e7 -->
+<!-- phil-dev source-sha256=5112436a3abb4492267802eddb0bbc25dbe0d2412dbc03d63374e1ce8924db30 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,8 @@ La prochaine version est la 0.1.4-alpha.
   lire, et dont les messages ne copient plus l'adresse d'un client ; les versions antérieures ne sont plus acceptées.
 - Exige `phil/doctrine-behaviours` 0.3.2-alpha, dont `Tree::children()` et `Tree::descendants()` échappent les jokers du
   chemin sous lequel ils lisent ; les versions antérieures ne sont plus acceptées.
+- Exige `phil/commerce-catalog-bundle` 0.1.4-alpha, qui n'accepte plus les versions de `phil/commerce-bundle`
+  antérieures à son correctif de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ### Corrigé
 

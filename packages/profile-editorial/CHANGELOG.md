@@ -6,6 +6,13 @@ All notable changes to `phil/profile-editorial` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- Requires `phil/markup-bundle` 0.1.4-alpha, which no longer accepts the versions of `phil/markup` before its security
+  fix; earlier versions are no longer accepted.
+
 ## 0.1.1-alpha - 2026-12-01
 
 ### Changed

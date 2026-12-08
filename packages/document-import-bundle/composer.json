@@ -27,7 +27,7 @@
         "php": ">=8.5",
         "ext-mbstring": "*",
         "ext-sodium": "*",
-        "phil/document-import": "^0.1@dev",
+        "phil/document-import": "^0.1.2@dev",
         "phil/svg-sanitizer": "^0.1@dev",
         "phil/ujo": "^0.1@dev",
         "psr/event-dispatcher": "^1.0",

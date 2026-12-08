@@ -18,6 +18,14 @@ The next version is 0.3.2-alpha.
   with `phil/email-address`; earlier versions are no longer accepted.
 - Requires `phil/geo` 0.1.2-alpha, whose messages no longer name the IP address looked up; earlier versions are no
   longer accepted.
+- Requires `phil/address-bundle` 0.2.2-alpha, which no longer accepts the versions of `phil/address` before its security
+  fix; earlier versions are no longer accepted.
+- Requires `phil/contact-bundle` 0.2.1-alpha, which no longer accepts the versions of `phil/contact` before its security
+  fix; earlier versions are no longer accepted.
+- Requires `phil/content-bundle` 0.4.1-alpha, which no longer accepts the versions of `phil/markup` before its security
+  fix; earlier versions are no longer accepted.
+- Requires `phil/geo-bundle` 0.1.5-alpha, which no longer accepts the versions of `phil/geo` before its security fix;
+  earlier versions are no longer accepted.
 
 ### Changed
 

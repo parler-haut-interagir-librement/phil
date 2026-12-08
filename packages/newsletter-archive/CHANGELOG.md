@@ -12,6 +12,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 - Requires `phil/markup` 0.3.2-alpha, which bounds the size of the tables it renders; earlier versions are no longer
   accepted.
+- Requires `phil/newsletter-bundle` 0.5.2-alpha, which no longer accepts the versions of `phil/markup` before its
+  security fix; earlier versions are no longer accepted.
 
 ## 0.1.1-alpha - 2026-12-01
 

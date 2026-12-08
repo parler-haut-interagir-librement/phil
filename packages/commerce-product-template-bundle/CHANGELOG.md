@@ -22,6 +22,8 @@ The next version is 0.1.4-alpha.
   before they took the configured mode: it is created readable by its owner only.
 - Requires `phil/commerce-bundle` 0.5.5-alpha, whose payment webhook refuses a body declared too long before reading it,
   and whose messages no longer copy a client address; earlier versions are no longer accepted.
+- Requires `phil/commerce-catalog-bundle` 0.1.4-alpha, which no longer accepts the versions of `phil/commerce-bundle`
+  before its security fix; earlier versions are no longer accepted.
 
 ## 0.1.3-alpha - 2026-12-01
 
