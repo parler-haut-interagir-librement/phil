@@ -7,6 +7,7 @@ namespace Phil\ImportWizard\Tests\Unit\Plan;
 use DateTimeImmutable;
 use Phil\ImportWizard\Lms\LmsProfiles;
 use Phil\ImportWizard\Plan\CellError;
+use Phil\ImportWizard\Plan\FieldChange;
 use Phil\ImportWizard\Plan\ImportPlan;
 use Phil\ImportWizard\Plan\NaturalKey;
 use Phil\ImportWizard\Plan\PlannedRow;
@@ -24,14 +25,16 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(RowRejection::class)]
 #[CoversClass(NaturalKey::class)]
 #[CoversClass(CellError::class)]
+#[CoversClass(FieldChange::class)]
 final class ImportPlanTest extends TestCase
 {
     /**
      * @param array<string, string|int|bool|DateTimeImmutable|null> $values
+     * @param list<FieldChange>|null                                $changes
      */
-    private function row(int $line, RowAction $action, string $key, array $values = []): PlannedRow
+    private function row(int $line, RowAction $action, string $key, array $values = [], ?array $changes = null): PlannedRow
     {
-        return new PlannedRow($line, $action, new NaturalKey([$key]), $values, [], [$key]);
+        return new PlannedRow($line, $action, new NaturalKey([$key]), $values, [], [$key], $changes);
     }
 
     /**
@@ -67,6 +70,30 @@ final class ImportPlanTest extends TestCase
             new PreviewLine(5, RowAction::Create),
         ], $plan->preview());
         self::assertSame([], new PreviewLine(1, RowAction::Create)->errors);
+        self::assertNull(new PreviewLine(1, RowAction::Create)->changes);
+    }
+
+    public function testThePreviewAndTheCountsShowTheFieldsAnUpdateChanges(): void
+    {
+        $change = new FieldChange('given_name', 'Ana', 'Anna');
+        $plan = self::plan([
+            $this->row(2, RowAction::Update, 'a', [], [$change]),
+            $this->row(3, RowAction::Update, 'b', [], []),
+            $this->row(4, RowAction::Update, 'c'),
+            $this->row(5, RowAction::Create, 'd'),
+        ]);
+
+        self::assertEquals([
+            new PreviewLine(2, RowAction::Update, [], [$change]),
+            new PreviewLine(3, RowAction::Update, [], []),
+            new PreviewLine(4, RowAction::Update),
+            new PreviewLine(5, RowAction::Create),
+        ], $plan->preview());
+        self::assertSame(1, $plan->unchanged());
+        self::assertSame(0, self::plan([$this->row(2, RowAction::Update, 'a')])->unchanged());
+        self::assertSame([$change], $plan->rows[0]->changes);
+        self::assertSame([], $plan->newColumns);
+        self::assertSame([], $plan->goneHeaders);
     }
 
     public function testItDescribesAnErrorWithTheHeaderOfTheFile(): void
@@ -97,7 +124,17 @@ final class ImportPlanTest extends TestCase
             self::plan([$this->row(2, RowAction::Create, 'a', ['email' => 'a', 'on' => $date, 'x' => null])], [new RowRejection(3, [], [new CellError('email', Reason::Required)])]),
             self::plan([$this->row(2, RowAction::Create, 'a', ['email' => 'a', 'on' => $date, 'x' => null])], mapping: new ColumnMapping([['header' => 'Mail', 'column' => 'email']])),
             self::plan([$this->row(2, RowAction::Create, 'a', ['email' => 'a', 'on' => $date, 'x' => null])], headers: ['Email', 'Notes']),
+            self::plan([$this->row(2, RowAction::Create, 'a', ['email' => 'a', 'on' => $date, 'x' => null], [])]),
+            self::plan([$this->row(2, RowAction::Create, 'a', ['email' => 'a', 'on' => $date, 'x' => null], [new FieldChange('x', null, 'y')])]),
         ];
+
+        $changed = static fn (FieldChange $change): string => self::plan([new PlannedRow(2, RowAction::Update, new NaturalKey(['a']), [], [], [], [$change])])->fingerprint;
+        $reference = $changed(new FieldChange('x', 'a', 'b'));
+
+        self::assertSame($reference, $changed(new FieldChange('x', 'a', 'b')));
+        self::assertNotSame($reference, $changed(new FieldChange('y', 'a', 'b')));
+        self::assertNotSame($reference, $changed(new FieldChange('x', 'c', 'b')));
+        self::assertNotSame($reference, $changed(new FieldChange('x', 'a', 'c')));
 
         foreach ($others as $other) {
             self::assertNotSame($base->fingerprint, $other->fingerprint);
@@ -137,7 +174,7 @@ final class ImportPlanTest extends TestCase
     {
         $mapping = new ColumnMapping([['header' => 'Email', 'column' => 'email']]);
         $plan = self::plan(
-            [$this->row(2, RowAction::Create, 'a', ['n' => 12, 'ok' => true, 'on' => new DateTimeImmutable('2026-11-19'), 'none' => null, 'name' => 'x'])],
+            [$this->row(2, RowAction::Create, 'a', ['n' => 12, 'ok' => true, 'on' => new DateTimeImmutable('2026-11-19'), 'none' => null, 'name' => 'x']), $this->row(4, RowAction::Update, 'c', [], [new FieldChange('name', 'y', null)])],
             [new RowRejection(3, ['b'], [new CellError('email', Reason::NotAnEmail, 'detail', 2)])],
             $mapping,
         );
@@ -145,7 +182,7 @@ final class ImportPlanTest extends TestCase
         $expected = hash('sha256', json_encode([
             LmsProfiles::people()->withMapping($mapping)->toArray(),
             ['Email'],
-            [[2, 'create', ['n' => '12', 'ok' => '1', 'on' => '2026-11-19', 'none' => null, 'name' => 'x']]],
+            [[2, 'create', ['n' => '12', 'ok' => '1', 'on' => '2026-11-19', 'none' => null, 'name' => 'x'], null], [4, 'update', [], [['name', 'y', null]]]],
             [[3, [['email', 'not-an-email', 2]]]],
         ], \JSON_THROW_ON_ERROR));
 

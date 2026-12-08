@@ -9,6 +9,7 @@ said in the changelog. They are meant to be stable from `1.0`.
 |---|---|---|
 | `Contract\ImportTarget` | the application or the bundle that owns the records | writes the batches of one type, answers the lookups |
 | `Contract\KeyLookup` | the same, through `ImportTarget` | says which natural keys of a type exist |
+| `Contract\CurrentValues` | the same, optionally | gives the values of the records the file updates, to show their changes |
 | `Contract\RowSource` | `CsvRowSource`, or an adapter | gives the header and the rows of a file, with their lines |
 | `Contract\RowRule` | `DateOrder`, or the application | checks the cells of a row together |
 
@@ -65,6 +66,23 @@ final readonly class UnitTarget implements ImportTarget
 
         return $errors;
     }
+}
+```
+
+A target that also implements `CurrentValues` lets the dry run show the fields each update changes. `current()`
+receives keys of its own type, those of the records the file updates, and returns their values by the text of the key,
+then by column; a column it leaves out is not compared, a record it leaves out shows no changes.
+
+```php
+public function current(string $type, array $keys): array
+{
+    $values = [];
+
+    foreach ($this->units->byCodes(array_map(static fn (NaturalKey $key): string => $key->parts[0], $keys)) as $unit) {
+        $values[new NaturalKey([$unit->code])->toString()] = ['name' => $unit->name, 'parent_code' => $unit->parentCode];
+    }
+
+    return $values;
 }
 ```
 

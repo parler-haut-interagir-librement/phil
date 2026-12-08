@@ -20,6 +20,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ### Changed
 
+- The fingerprint of a plan covers the changes of its updates, so that a record edited since the preview makes the
+  plan differ: a plan previewed with an earlier version is refused once with `PlanChanged`, then previewed again.
 - The defaults of `SourceLimits` are 8 MiB, 20,000 rows after the header, 256 cells a row and 500,000 cells, instead
   of 20 MiB, 100,000 rows and 256 cells a row, so that the dry run of a file at the defaults peaks at about 80 MiB on
   PHP 8.5. `doc/formats.md` gives the memory measured and how to tighten or widen them; an application that reads
@@ -27,6 +29,14 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ### Added
 
+- The dry run shows what changed since the last file. `ImportPlan::$newColumns` lists, as `NewColumn`s, the headers the
+  mapping replayed does not name — a column the supplier added —, each with the column guessed for it or null when it
+  is ignored, and its first three distinct cells that are not blank; `ImportPlan::$goneHeaders` lists the headers the
+  mapping replayed names that the file lacks, read by the new `ColumnMapping::absentFrom()`.
+- `Contract\CurrentValues`, an optional port of the lookup: a target that implements it gives the values of the records
+  the file updates, asked in chunks of 500 keys, and each update carries its `FieldChange`s — the column, the value
+  before and after, as text — in `PlannedRow::$changes` and `PreviewLine::$changes`; `ImportPlan::unchanged()` counts
+  the updates that change nothing.
 - `doc/question-files.md`: the conventions the CSV files of the questions of quizzes and surveys share — one row per
   question by `question_id`, its type, lists separated by `|`, choices by position or `value = label`, the check of each
   row in the dry run, the bounds of each profile —, and the profiles of the packages that own them.

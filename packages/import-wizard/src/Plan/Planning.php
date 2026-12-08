@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\ImportWizard\Plan;
 
 use DateTimeImmutable;
+use Phil\ImportWizard\Contract\CurrentValues;
 use Phil\ImportWizard\Contract\KeyLookup;
 use Phil\ImportWizard\Profile\Column;
 use Phil\ImportWizard\Profile\ColumnType;
@@ -49,11 +50,19 @@ final class Planning
     /** @var array<int, array<string, int>> the references of a row that close a cycle */
     private array $cycles = [];
 
+    /** @var array<int, list<string>> the first distinct cells of each watched header, by position */
+    private array $samples = [];
+
     /**
      * @param array<int, string> $resolved the column of each header, by position
+     * @param list<int>          $watched  the positions of the headers whose first cells are kept for the preview
      */
-    public function __construct(private readonly ImportProfile $profile, array $resolved, private readonly int $headerCount)
-    {
+    public function __construct(
+        private readonly ImportProfile $profile,
+        array $resolved,
+        private readonly int $headerCount,
+        private readonly array $watched = [],
+    ) {
         $columns = [];
 
         foreach ($resolved as $index => $name) {
@@ -72,6 +81,7 @@ final class Planning
             return;
         }
 
+        $this->sample($row);
         $errors = [];
 
         if ($row->malformed) {
@@ -157,7 +167,7 @@ final class Planning
             }
         }
 
-        $rows = [];
+        $writable = [];
 
         foreach ($this->order() as $line) {
             foreach ($this->cycles[$line] ?? [] as $column => $target) {
@@ -171,10 +181,20 @@ final class Planning
             }
 
             if (!isset($this->errors[$line])) {
-                $candidate = $this->candidates[$line];
-                $action = isset($existing[$this->profile->type][$candidate['key']->toString()]) ? RowAction::Update : RowAction::Create;
-                $rows[] = new PlannedRow($line, $action, $candidate['key'], $candidate['values'], $this->dependencies[$line] ?? [], $this->cells[$line]);
+                $writable[] = $line;
             }
+        }
+
+        $updated = $existing[$this->profile->type] ?? [];
+        $current = $lookup instanceof CurrentValues ? $this->current($lookup, $writable, $updated) : [];
+        $rows = [];
+
+        foreach ($writable as $line) {
+            $candidate = $this->candidates[$line];
+            $key = $candidate['key']->toString();
+            $action = isset($updated[$key]) ? RowAction::Update : RowAction::Create;
+            $changes = RowAction::Update === $action && isset($current[$key]) ? $this->changes($candidate['values'], $current[$key]) : null;
+            $rows[] = new PlannedRow($line, $action, $candidate['key'], $candidate['values'], $this->dependencies[$line] ?? [], $this->cells[$line], $changes);
         }
 
         ksort($this->errors);
@@ -185,6 +205,90 @@ final class Planning
         }
 
         return [$rows, $rejections];
+    }
+
+    /**
+     * @return array<int, list<string>> the first distinct cells that are not blank of each watched header, by position
+     */
+    public function samples(): array
+    {
+        return $this->samples;
+    }
+
+    private function sample(SourceRow $row): void
+    {
+        foreach ($this->watched as $position) {
+            $cell = trim($row->cells[$position] ?? '');
+            $kept = $this->samples[$position] ?? [];
+
+            if ('' !== $cell && \count($kept) < NewColumn::SAMPLES && !\in_array($cell, $kept, true)) {
+                $this->samples[$position] = [...$kept, $cell];
+            }
+        }
+    }
+
+    /**
+     * The values the records of the rows that update hold, asked in chunks.
+     *
+     * @param list<int>                 $lines
+     * @param array<string, NaturalKey> $updated the keys of the records of the profile's type that exist
+     *
+     * @return array<string, array<string, string|int|bool|DateTimeImmutable|null>>
+     */
+    private function current(CurrentValues $lookup, array $lines, array $updated): array
+    {
+        $keys = [];
+
+        foreach ($lines as $line) {
+            $key = $this->candidates[$line]['key'];
+
+            if (isset($updated[$key->toString()])) {
+                $keys[] = $key;
+            }
+        }
+
+        $current = [];
+
+        foreach (array_chunk($keys, self::LOOKUP_CHUNK) as $chunk) {
+            $current = [...$current, ...$lookup->current($this->profile->type, $chunk)];
+        }
+
+        return $current;
+    }
+
+    /**
+     * The fields whose value differs from the record's, compared as text, an empty text as an empty field.
+     *
+     * @param array<string, string|int|bool|DateTimeImmutable|null> $values
+     * @param array<string, string|int|bool|DateTimeImmutable|null> $record
+     *
+     * @return list<FieldChange>
+     */
+    private function changes(array $values, array $record): array
+    {
+        $changes = [];
+
+        foreach ($values as $column => $value) {
+            if (!\array_key_exists($column, $record)) {
+                continue;
+            }
+
+            $before = $this->text($record[$column]);
+            $after = $this->text($value);
+
+            if ($before !== $after) {
+                $changes[] = new FieldChange($column, $before, $after);
+            }
+        }
+
+        return $changes;
+    }
+
+    private function text(string|int|bool|DateTimeImmutable|null $value): ?string
+    {
+        $text = null === $value ? '' : ColumnType::text($value);
+
+        return '' === $text ? null : $text;
     }
 
     /**

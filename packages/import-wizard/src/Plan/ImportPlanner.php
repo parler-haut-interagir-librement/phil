@@ -19,7 +19,7 @@ final readonly class ImportPlanner
 {
     /**
      * Plans the file with the profile's mapping, completed by a guess for the columns it leaves unmapped, or with the
-     * mapping given.
+     * mapping given. When the lookup also implements `CurrentValues`, each update carries the fields it changes.
      *
      * @throws SourceRefused     when the file has no header
      * @throws MappingIncomplete when a required column has no header
@@ -27,8 +27,10 @@ final readonly class ImportPlanner
     public function plan(RowSource $source, ImportProfile $profile, KeyLookup $lookup, ?ColumnMapping $mapping = null): ImportPlan
     {
         $headers = $source->headers();
-        $mapping = ($mapping ?? $profile->mapping ?? new ColumnMapping())->completedFor($headers, $profile);
+        $replayed = $mapping ?? $profile->mapping ?? new ColumnMapping();
+        $mapping = $replayed->completedFor($headers, $profile);
         $resolved = $mapping->resolve($headers);
+        $unexpected = array_diff_key($headers, $replayed->resolve($headers));
         $missing = [];
 
         foreach ($profile->columns as $column) {
@@ -41,14 +43,20 @@ final readonly class ImportPlanner
             throw MappingIncomplete::missing($missing);
         }
 
-        $planning = new Planning($profile, $resolved, \count($headers));
+        $planning = new Planning($profile, $resolved, \count($headers), array_keys($unexpected));
 
         foreach ($source->rows() as $row) {
             $planning->read($row);
         }
 
         [$rows, $rejections] = $planning->decide($lookup);
+        $samples = $planning->samples();
+        $newColumns = [];
 
-        return new ImportPlan($profile, $headers, $mapping, $rows, $rejections);
+        foreach ($unexpected as $position => $header) {
+            $newColumns[] = new NewColumn($header, $position, $resolved[$position] ?? null, $samples[$position] ?? []);
+        }
+
+        return new ImportPlan($profile, $headers, $mapping, $rows, $rejections, $newColumns, $replayed->absentFrom($headers));
     }
 }

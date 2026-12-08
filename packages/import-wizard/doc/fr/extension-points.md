@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c8ffe1055d4b4d83c45b6c7ac502b99a7ca3fa3304402deb8f340fa579e371ab -->
+<!-- phil-dev source-sha256=380b23800cb388b7021a0842e9b9f24c490f82e3ef60a27b4f6eac59b96b5afb -->
 # Points d'extension
 
 La bibliothèque en est à ses versions `0.x` : les ports, les objets-valeurs et les exceptions peuvent changer dans une
@@ -10,6 +10,7 @@ version mineure, ce que dit le journal des changements. Ils sont destinés à ê
 |---|---|---|
 | `Contract\ImportTarget` | l'application ou le bundle qui possède les enregistrements | écrit les lots d'un type, répond aux recherches |
 | `Contract\KeyLookup` | les mêmes, à travers `ImportTarget` | dit quelles clés naturelles d'un type existent |
+| `Contract\CurrentValues` | les mêmes, au besoin | donne les valeurs des enregistrements que le fichier met à jour, pour montrer leurs changements |
 | `Contract\RowSource` | `CsvRowSource`, ou un adaptateur | donne l'en-tête et les lignes d'un fichier, avec leurs lignes physiques |
 | `Contract\RowRule` | `DateOrder`, ou l'application | vérifie ensemble les cellules d'une ligne |
 
@@ -66,6 +67,24 @@ final readonly class UnitTarget implements ImportTarget
 
         return $errors;
     }
+}
+```
+
+Une cible qui implémente aussi `CurrentValues` permet à l'essai à blanc de montrer les champs que change chaque mise
+à jour. `current()` reçoit des clés de son propre type, celles des enregistrements que le fichier met à jour, et
+retourne leurs valeurs par le texte de la clé, puis par colonne ; une colonne qu'elle omet n'est pas comparée, un
+enregistrement qu'elle omet ne montre aucun changement.
+
+```php
+public function current(string $type, array $keys): array
+{
+    $values = [];
+
+    foreach ($this->units->byCodes(array_map(static fn (NaturalKey $key): string => $key->parts[0], $keys)) as $unit) {
+        $values[new NaturalKey([$unit->code])->toString()] = ['name' => $unit->name, 'parent_code' => $unit->parentCode];
+    }
+
+    return $values;
 }
 ```
 

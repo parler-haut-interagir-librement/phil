@@ -14,8 +14,10 @@ cells over several lines — and keeps the **physical line** of every row, the l
 guessed from the headers, in English or French, with or without accents, and completed by what the person who imports
 adjusts. **`ImportPlanner`** then makes the **dry run**: row by row, create, update or refuse, with the reason of each
 refused cell, the duplicates of a key refused, and the references resolved to a record already known or to a row of
-the same file, even further down — a tree of units is written parents first, whatever the order of the file. Nothing
-is written before the person has seen that preview.
+the same file, even further down — a tree of units is written parents first, whatever the order of the file. The
+preview also shows the columns a supplier added, with their first values, the headers it dropped, and, when the target
+gives the values of its records, the fields each update changes. Nothing is written before the person has seen that
+preview.
 
 **`Importer`** writes the plan through an **`ImportTarget`**, the port the application or the bundle that owns the
 records implements: the library never writes to a database. Batches never hold a row and the row it refers to, a row

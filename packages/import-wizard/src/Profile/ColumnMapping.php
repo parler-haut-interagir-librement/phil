@@ -131,6 +131,18 @@ final readonly class ColumnMapping
     }
 
     /**
+     * The headers of this mapping that a file lacks, even folded: the columns its supplier removed or renamed.
+     *
+     * @param list<string> $headers
+     *
+     * @return list<string>
+     */
+    public function absentFrom(array $headers): array
+    {
+        return array_values(array_filter(array_column($this->pairs, 'header'), fn (string $header): bool => null === $this->find($header, $headers)));
+    }
+
+    /**
      * The header mapped to the column, or null.
      */
     public function headerOf(string $column): ?string

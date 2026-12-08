@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cf8109ddeb9ab2dc15c550ddc95402c6f6f79c010c85290495ece1605836e7f3 -->
+<!-- phil-dev source-sha256=f394daf3905953bd948d96e1de7d40231a50f17b3eb4075da284092d6195064f -->
 # Référence
 
 ## `Phil\ImportWizard\Profile`
@@ -34,13 +34,15 @@
 | Type | Rôle |
 |---|---|
 | `ImportPlanner` | L'essai à blanc : planifie une source avec un profil et une recherche. |
-| `ImportPlan` | Les lignes à écrire dans l'ordre, les refus, la correspondance, l'empreinte ; `preview()`, `describe()`. |
-| `PlannedRow` | Une ligne à écrire : ligne, action, clé, valeurs, `dependsOn`, cellules ; `has()`, `value()`. |
+| `ImportPlan` | Les lignes à écrire dans l'ordre, les refus, la correspondance, les en-têtes nouveaux et disparus, l'empreinte ; `preview()`, `unchanged()`, `describe()`. |
+| `PlannedRow` | Une ligne à écrire : ligne, action, clé, valeurs, `dependsOn`, cellules, changements ; `has()`, `value()`. |
+| `FieldChange` | Un champ que change une mise à jour : colonne, avant, après, en texte. |
+| `NewColumn` | Un en-tête que la correspondance rejouée ne nomme pas : en-tête, position, colonne devinée, premières valeurs. |
 | `RowRejection` | Une ligne refusée : ligne, cellules, erreurs. |
 | `CellError` | Pourquoi une cellule ou une ligne est refusée : colonne, raison, détail, ligne liée ; `message()`. |
 | `Reason` | Les codes des refus ; `message()`. |
 | `RowAction` | `Create`, `Update`, `Refuse`. |
-| `PreviewLine` | Une ligne de l'aperçu : ligne, action, erreurs. |
+| `PreviewLine` | Une ligne de l'aperçu : ligne, action, erreurs, changements. |
 | `NaturalKey` | Les valeurs qui identifient un enregistrement, en texte ; `toString()`, `equals()`. |
 | `Planning` | Interne : l'état de travail d'un essai à blanc. |
 
@@ -77,6 +79,7 @@
 |---|---|
 | `ImportTarget` | L'écrivain d'un type : `type()`, `write()`, et la recherche. |
 | `KeyLookup` | Quelles clés naturelles d'un type existent. |
+| `CurrentValues` | Facultatif, sur la recherche : les valeurs que tiennent les enregistrements, pour montrer les champs que change chaque mise à jour. |
 | `RowSource` | L'en-tête et les lignes d'un fichier. |
 | `RowRule` | Une vérification portant sur les cellules d'une ligne, sérialisée avec son profil. |
 
