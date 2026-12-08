@@ -61,11 +61,11 @@ final class SafetyInfoVaultTest extends TestCase
         $this->store = new InMemorySafetyInfoStore();
         $this->journal = new InMemoryAccessJournal();
         $this->events = new RecordingDispatcher();
-        $this->clock = new MockClock('2026-12-02 10:00:00');
+        $this->clock = new MockClock('2026-12-02 10:00:00 UTC');
         $this->windows = new FixedWindows([
-            'con' => new AccessWindow(new DateTimeImmutable('2026-11-29 00:00:00'), new DateTimeImmutable('2026-12-06 00:00:00')),
-            'later' => new AccessWindow(new DateTimeImmutable('2027-01-10 00:00:00'), new DateTimeImmutable('2027-01-20 00:00:00')),
-            'past' => new AccessWindow(new DateTimeImmutable('2026-10-01 00:00:00'), new DateTimeImmutable('2026-10-05 00:00:00')),
+            'con' => new AccessWindow(new DateTimeImmutable('2026-11-29 00:00:00 UTC'), new DateTimeImmutable('2026-12-06 00:00:00 UTC')),
+            'later' => new AccessWindow(new DateTimeImmutable('2027-01-10 00:00:00 UTC'), new DateTimeImmutable('2027-01-20 00:00:00 UTC')),
+            'past' => new AccessWindow(new DateTimeImmutable('2026-10-01 00:00:00 UTC'), new DateTimeImmutable('2026-10-05 00:00:00 UTC')),
         ]);
         $this->kms = new InMemoryKms('kms');
         $this->vault = $this->vault();
@@ -104,8 +104,8 @@ final class SafetyInfoVaultTest extends TestCase
         $bytes = base64_decode($record->sealed, true);
         self::assertIsString($bytes);
         self::assertStringNotContainsString('Peanuts', $bytes);
-        self::assertEquals(new DateTimeImmutable('2026-12-02 10:00:00'), $record->sealedAt);
-        self::assertEquals(new DateTimeImmutable('2026-12-06 00:00:00'), $record->retainUntil);
+        self::assertEquals(new DateTimeImmutable('2026-12-02 10:00:00 UTC'), $record->sealedAt);
+        self::assertEquals(new DateTimeImmutable('2026-12-06 00:00:00 UTC'), $record->retainUntil);
     }
 
     public function testASubmissionBeforeTheWindowOpensIsKept(): void
@@ -162,7 +162,7 @@ final class SafetyInfoVaultTest extends TestCase
 
         self::assertEquals(Info::sample(), $this->vault->read('con', 'sam', 'lead'));
         self::assertEquals(
-            [new AccessRecord('con', 'sam', 'lead', AccessReason::Responsible, new DateTimeImmutable('2026-12-02 10:00:00'))],
+            [new AccessRecord('con', 'sam', 'lead', AccessReason::Responsible, new DateTimeImmutable('2026-12-02 10:00:00 UTC'))],
             $this->journal->recordsOf('con', 'sam', 10),
         );
         self::assertEquals([new SafetyInfoRead('con', 'sam', 'lead', AccessReason::Responsible)], $this->events->events);
@@ -215,7 +215,7 @@ final class SafetyInfoVaultTest extends TestCase
 
         self::assertEquals(Info::sample(), $this->vault->breakGlass('con', 'sam', 'volunteer', '  Fainted near hall B.  '));
         self::assertEquals(
-            [new AccessRecord('con', 'sam', 'volunteer', AccessReason::BreakGlass, new DateTimeImmutable('2026-12-02 10:00:00'), 'Fainted near hall B.')],
+            [new AccessRecord('con', 'sam', 'volunteer', AccessReason::BreakGlass, new DateTimeImmutable('2026-12-02 10:00:00 UTC'), 'Fainted near hall B.')],
             $this->journal->recordsOf('con', 'sam', 10),
         );
         self::assertEquals([new SafetyInfoRead('con', 'sam', 'volunteer', AccessReason::BreakGlass)], $this->events->events);
@@ -309,7 +309,7 @@ final class SafetyInfoVaultTest extends TestCase
 
         self::assertTrue($this->vault->copy('con', 'later', 'sam'));
         self::assertEquals(Info::sample(), $this->vault->readOwn('later', 'sam'));
-        self::assertEquals(new DateTimeImmutable('2027-01-20 00:00:00'), $this->store->get('later', 'sam')?->retainUntil);
+        self::assertEquals(new DateTimeImmutable('2027-01-20 00:00:00 UTC'), $this->store->get('later', 'sam')?->retainUntil);
         self::assertEquals([new SafetyInfoSubmitted('later', 'sam')], $this->events->events);
         self::assertFalse($this->vault->copy('con', 'later', 'alex'));
         self::assertNull($this->vault->readOwn('later', 'alex'));
@@ -345,7 +345,7 @@ final class SafetyInfoVaultTest extends TestCase
     public function testAPageOfTheJournalReads100RecordsByDefault(): void
     {
         for ($i = 0; $i < 101; ++$i) {
-            $this->journal->record(new AccessRecord('con', 'sam', 'lead', AccessReason::Responsible, new DateTimeImmutable('2026-12-02 10:00:00')));
+            $this->journal->record(new AccessRecord('con', 'sam', 'lead', AccessReason::Responsible, new DateTimeImmutable('2026-12-02 10:00:00 UTC')));
         }
 
         self::assertCount(100, $this->vault->readingsOf('con', 'sam'));
@@ -385,7 +385,7 @@ final class SafetyInfoVaultTest extends TestCase
 
     public function testThePurgeDeletes1000RecordsByDefault(): void
     {
-        $closed = new DateTimeImmutable('2026-10-05 00:00:00');
+        $closed = new DateTimeImmutable('2026-10-05 00:00:00 UTC');
 
         for ($i = 0; $i < 1_001; ++$i) {
             $this->store->save(new SealedSafetyInfo('past', 'p'.$i, 'sealed', $closed, $closed));

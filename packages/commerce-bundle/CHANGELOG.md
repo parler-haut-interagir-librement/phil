@@ -8,6 +8,14 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.5.5-alpha.
 
+### Fixed
+
+- The moments of the orders, payments, refunds, receipts, quotes, wish lists, payment links and layaways, and the
+  moments their queries compare, are stored in UTC (`datetime_utc_immutable`) and read back as the same instant: with
+  `datetime_immutable` the wall time was kept and reread in the default timezone of PHP, so a moment taken in UTC came
+  back hours off wherever that timezone is not UTC. The column stays a `DATETIME`; rows written before, by an
+  application whose timezone is not UTC, hold its local time and are now read as UTC.
+
 ### Security
 
 - `PaymentWebhookController`, which anyone may post to, reads a notification with `RequestBody::read()` of

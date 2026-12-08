@@ -68,7 +68,7 @@ final class ReportsTest extends TestCase
         $this->versions = new InMemoryCodeVersionStore();
         $this->responsible = new FixedResponsible(['club' => ['lead', 'second'], 'fest' => ['fest-lead']]);
         $this->events = new RecordingDispatcher();
-        $this->clock = new MockClock('2026-12-01 10:00:00');
+        $this->clock = new MockClock('2026-12-01 10:00:00 UTC');
         $this->reports = new Reports($this->store, $this->versions, $this->responsible, new KeyManagementTextSealer(new InMemoryKms('kms'), 'reports'), $this->clock, $this->events);
     }
 
@@ -81,7 +81,7 @@ final class ReportsTest extends TestCase
 
         self::assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/', $report->id);
         self::assertSame(['club', 'sam', ['alex'], 2, ReportStatus::Received], [$report->scope, $report->reporter, $report->named, $report->codeVersion, $report->status]);
-        self::assertEquals(new DateTimeImmutable('2026-12-01 10:00:00'), $report->filedAt);
+        self::assertEquals(new DateTimeImmutable('2026-12-01 10:00:00 UTC'), $report->filedAt);
         self::assertSame($report, $this->store->get($report->id));
         self::assertStringNotContainsString('shouted', $this->decoded($report->sealedText));
         self::assertSame('Alex shouted at me.', $this->reports->read($report->id, 'lead')->text);
@@ -166,8 +166,8 @@ final class ReportsTest extends TestCase
         $receipt = $this->reports->receipt($report->id, 'sam');
 
         self::assertSame([$report->id, ReportStatus::InReview], [$receipt->id, $receipt->status]);
-        self::assertEquals(new DateTimeImmutable('2026-12-01 10:00:00'), $receipt->filedAt);
-        self::assertEquals(new DateTimeImmutable('2026-12-01 10:01:00'), $receipt->updatedAt);
+        self::assertEquals(new DateTimeImmutable('2026-12-01 10:00:00 UTC'), $receipt->filedAt);
+        self::assertEquals(new DateTimeImmutable('2026-12-01 10:01:00 UTC'), $receipt->updatedAt);
     }
 
     public function testNobodyElseReadsTheReceipt(): void
@@ -195,7 +195,7 @@ final class ReportsTest extends TestCase
         self::assertSame('Something happened.', $view->text);
         self::assertSame(['Spoke with Sam.', 'Spoke with Alex.'], array_map(static fn (NoteView $view): string => $view->text, $view->notes));
         self::assertSame([$note->id, 'lead'], [$view->notes[0]->id, $view->notes[0]->author]);
-        self::assertEquals(new DateTimeImmutable('2026-12-01 10:00:00'), $view->notes[0]->writtenAt);
+        self::assertEquals(new DateTimeImmutable('2026-12-01 10:00:00 UTC'), $view->notes[0]->writtenAt);
         self::assertEquals([new ReportViewed($report->id, 'second')], $this->events->events);
     }
 
@@ -258,7 +258,7 @@ final class ReportsTest extends TestCase
 
         self::assertSame(ReportStatus::InReview, $inReview->status);
         self::assertSame([ReportStatus::Resolved, Outcome::Warning], [$resolved->status, $resolved->outcome]);
-        self::assertEquals(new DateTimeImmutable('2026-12-01 10:01:00'), $resolved->updatedAt);
+        self::assertEquals(new DateTimeImmutable('2026-12-01 10:01:00 UTC'), $resolved->updatedAt);
         self::assertSame($resolved, $this->store->get($report->id));
         self::assertEquals([
             new ReportStatusChanged($report->id, 'lead', ReportStatus::InReview, null),
@@ -327,7 +327,7 @@ final class ReportsTest extends TestCase
         $recused = $this->reports->recuse($report->id, 'lead');
 
         self::assertSame(['lead'], $recused->recused);
-        self::assertEquals(new DateTimeImmutable('2026-12-01 10:01:00'), $recused->updatedAt);
+        self::assertEquals(new DateTimeImmutable('2026-12-01 10:01:00 UTC'), $recused->updatedAt);
         self::assertEquals([new ReportRecused($report->id, 'lead')], $this->events->events);
         $this->assertUnavailable(fn (): ReportView => $this->reports->read($report->id, 'lead'));
         $this->assertUnavailable(fn (): Report => $this->reports->recuse($report->id, 'lead'));

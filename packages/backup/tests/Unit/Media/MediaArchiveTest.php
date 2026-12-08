@@ -47,7 +47,6 @@ final class MediaArchiveTest extends TestCase
         file_put_contents($this->directory.'/outside.txt', 'outside');
         symlink($this->directory.'/outside.txt', $uploads.'/link.txt');
         symlink($this->directory, $uploads.'/linked-dir');
-        $socket = stream_socket_server('unix://'.$uploads.'/s');
 
         $archive = new MediaArchive(['uploads' => $uploads.'/', 'documents' => $this->directory.'/not-yet']);
         self::assertFalse($archive->isEmpty());
@@ -73,8 +72,26 @@ final class MediaArchiveTest extends TestCase
         self::assertSame(1_700_000_000, filemtime($this->directory.'/restored/uploads/b.txt'));
         self::assertSame('kept', file_get_contents($this->directory.'/restored/uploads/kept.txt'), 'A file the archive does not hold is left.');
         self::assertDirectoryExists($this->directory.'/restored/documents');
-        self::assertNotFalse($socket, 'A socket is neither a directory nor a regular file.');
-        fclose($socket);
+    }
+
+    public function testASocketIsLeftOut(): void
+    {
+        $uploads = $this->directory.'/u';
+        mkdir($uploads);
+        file_put_contents($uploads.'/a.txt', 'a');
+        $socket = Files::listen('unix://'.$uploads.'/s');
+
+        try {
+            new MediaArchive(['uploads' => $uploads])->write($this->directory.'/media.tar');
+        } finally {
+            fclose($socket);
+        }
+
+        $names = [];
+        new TarReader($this->directory.'/media.tar')->read(static function (TarEntry $entry) use (&$names): void {
+            $names[] = $entry->name;
+        });
+        self::assertSame(['uploads/', 'uploads/a.txt'], $names, 'A socket is neither a directory nor a regular file.');
     }
 
     public function testPruningRemovesWhatTheArchiveDoesNotHold(): void

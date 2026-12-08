@@ -34,7 +34,7 @@ final class Refund
     #[ORM\Column(name: 'executed_by', length: 255, nullable: true)]
     private ?string $executedBy = null;
 
-    #[ORM\Column(name: 'settled_at', nullable: true)]
+    #[ORM\Column(name: 'settled_at', type: 'datetime_utc_immutable', nullable: true)]
     private ?DateTimeImmutable $settledAt = null;
 
     #[ORM\Version]
@@ -57,7 +57,7 @@ final class Refund
         public readonly string $reason,
         #[ORM\Column(name: 'granted_by', length: 255)]
         public readonly string $grantedBy,
-        #[ORM\Column(name: 'granted_at')]
+        #[ORM\Column(name: 'granted_at', type: 'datetime_utc_immutable')]
         public readonly DateTimeImmutable $grantedAt,
     ) {
     }

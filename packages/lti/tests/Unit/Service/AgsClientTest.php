@@ -229,7 +229,7 @@ final class AgsClientTest extends TestCase
 
     public function testTheModelsCheckTheirValues(): void
     {
-        $at = new DateTimeImmutable('2026-11-14');
+        $at = new DateTimeImmutable('2026-11-14 UTC');
         $cases = [
             static fn (): LineItem => new LineItem(0.0, 'x'),
             static fn (): LineItem => new LineItem(\INF, 'x'),
@@ -303,7 +303,7 @@ final class AgsClientTest extends TestCase
         self::assertSame('https://lms.localhost/i', LineItem::fromArray($item, true)->id?->toString());
         self::assertSame([], array_diff_key(new LineItem(10.0, 'Quiz')->toArray(), ['scoreMaximum' => 1, 'label' => 1]));
         self::assertSame(str_repeat('l', 4096), new LineItem(10.0, str_repeat('l', 4096))->label);
-        self::assertSame(str_repeat('u', 255), new Score(str_repeat('u', 255), ActivityProgress::Started, GradingProgress::Pending, new DateTimeImmutable('2026-11-14'), comment: str_repeat('c', 4096))->userId);
+        self::assertSame(str_repeat('u', 255), new Score(str_repeat('u', 255), ActivityProgress::Started, GradingProgress::Pending, new DateTimeImmutable('2026-11-14 UTC'), comment: str_repeat('c', 4096))->userId);
 
         $result = ['id' => 'https://lms.localhost/r', 'userId' => 'u', 'resultScore' => 1, 'resultMaximum' => 2];
         self::assertSame('https://lms.localhost/r', Result::fromArray($result, true)->id?->toString());
@@ -343,6 +343,6 @@ final class AgsClientTest extends TestCase
 
     private function score(): Score
     {
-        return new Score('user-7', ActivityProgress::Submitted, GradingProgress::Pending, new DateTimeImmutable('2026-11-14'));
+        return new Score('user-7', ActivityProgress::Submitted, GradingProgress::Pending, new DateTimeImmutable('2026-11-14 UTC'));
     }
 }

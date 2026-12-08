@@ -28,13 +28,13 @@ final class Progress
     #[ORM\Column(name: 'steps', type: 'json')]
     private array $steps = [];
 
-    #[ORM\Column(name: 'updated_at', type: 'datetime_immutable')]
+    #[ORM\Column(name: 'updated_at', type: 'datetime_utc_immutable')]
     private DateTimeImmutable $updatedAt;
 
-    #[ORM\Column(name: 'finished_at', type: 'datetime_immutable', nullable: true)]
+    #[ORM\Column(name: 'finished_at', type: 'datetime_utc_immutable', nullable: true)]
     private ?DateTimeImmutable $finishedAt = null;
 
-    #[ORM\Column(name: 'dismissed_at', type: 'datetime_immutable', nullable: true)]
+    #[ORM\Column(name: 'dismissed_at', type: 'datetime_utc_immutable', nullable: true)]
     private ?DateTimeImmutable $dismissedAt = null;
 
     private function __construct(
@@ -44,7 +44,7 @@ final class Progress
         #[ORM\Id]
         #[ORM\Column(name: 'flow', length: 64)]
         public readonly string $flow,
-        #[ORM\Column(name: 'started_at', type: 'datetime_immutable')]
+        #[ORM\Column(name: 'started_at', type: 'datetime_utc_immutable')]
         private DateTimeImmutable $startedAt,
     ) {
         $this->updatedAt = $startedAt;

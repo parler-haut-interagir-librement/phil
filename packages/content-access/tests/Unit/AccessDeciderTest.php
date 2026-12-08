@@ -42,7 +42,7 @@ final class AccessDeciderTest extends TestCase
     private function decider(?Entitlements $entitlements = null): AccessDecider
     {
         return new AccessDecider(
-            $entitlements ?? new InMemoryEntitlements()->with('gold', new Grant('tier:gold', new DateTimeImmutable('2026-01-01'))),
+            $entitlements ?? new InMemoryEntitlements()->with('gold', new Grant('tier:gold', new DateTimeImmutable('2026-01-01 UTC'))),
             new MockClock(new DateTimeImmutable(self::NOW)),
         );
     }
@@ -191,7 +191,7 @@ final class AccessDeciderTest extends TestCase
     public function testTheFactsHoldTheViewerAndTheInstant(): void
     {
         $now = new DateTimeImmutable(self::NOW);
-        $grant = new Grant('a', new DateTimeImmutable('2026-01-01'));
+        $grant = new Grant('a', new DateTimeImmutable('2026-01-01 UTC'));
         $facts = AccessFacts::for(Viewer::member('m', ['staff'], 'example.org', '192.0.2.1'), new InMemoryEntitlements(['m' => [$grant]]), $now, ['extra' => 1]);
 
         self::assertSame('m', $facts->get('viewer.id'));

@@ -69,7 +69,7 @@ final class ReplayFloorTest extends FunctionalTestCase
 
     public function testAConfiguredFloorEndsTheSessionsBegunBeforeIt(): void
     {
-        $this->boot(['back_channel_logout' => ['cold_start_floor' => ['not_before' => new DateTimeImmutable('2026-11-09 12:00:30')->getTimestamp()]]]);
+        $this->boot(['back_channel_logout' => ['cold_start_floor' => ['not_before' => new DateTimeImmutable('2026-11-09 12:00:30 UTC')->getTimestamp()]]]);
         $this->signIn();
 
         self::assertSame(Response::HTTP_OK, $this->get('/private')->getStatusCode());

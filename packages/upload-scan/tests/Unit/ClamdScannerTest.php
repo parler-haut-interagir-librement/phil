@@ -342,8 +342,7 @@ final class ClamdScannerTest extends TestCase
     public function testTheScannerAtAnAddressConnectsThere(): void
     {
         $path = Files::socketPath();
-        $server = stream_socket_server('unix://'.$path);
-        self::assertIsResource($server);
+        $server = Files::listen('unix://'.$path);
 
         try {
             self::assertEquals(ScanResult::error('clamd did not answer within 0.1 seconds.'), ClamdScanner::at('unix://'.$path, 0.1)->scanStream(Files::stream('x')));

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\SitesConsoleBundle\Tests\Unit\Support;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Phil\SitesConsoleBundle\Domain\Model\Site;
 use Phil\SitesConsoleBundle\Domain\Status\HealthState;
 use Phil\SitesConsoleBundle\Domain\ValueObject\AgentUrl;
@@ -21,7 +22,7 @@ final class Fixtures
 
     public static function now(): DateTimeImmutable
     {
-        return new DateTimeImmutable(self::NOW);
+        return new DateTimeImmutable(self::NOW, new DateTimeZone('UTC'));
     }
 
     /**

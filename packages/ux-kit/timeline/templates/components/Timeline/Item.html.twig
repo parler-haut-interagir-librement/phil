@@ -12,7 +12,7 @@
     allDay = true
 -%}
 <li{{ attributes.defaults({class: 'isTimelineItem'}) }}>
-    <time class="isTimelineDate" datetime="{{ datetime|date(allDay ? 'Y-m-d' : 'c') }}">{{ dateLabel ?? datetime|date(format) }}</time>
+    <time class="isTimelineDate" datetime="{{ datetime|date(allDay ? 'Y-m-d' : 'c', allDay ? false : null) }}">{{ dateLabel ?? datetime|date(format, allDay ? false : null) }}</time>
     <div class="isTimelineContent">
     {##- What happened then. -#}
     {%- block content %}{% endblock -%}

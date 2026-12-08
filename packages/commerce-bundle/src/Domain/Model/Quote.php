@@ -21,7 +21,7 @@ final class Quote
     #[ORM\Column(name: 'state', length: 16, enumType: QuoteState::class)]
     private QuoteState $state = QuoteState::Pending;
 
-    #[ORM\Column(name: 'answered_at', nullable: true)]
+    #[ORM\Column(name: 'answered_at', type: 'datetime_utc_immutable', nullable: true)]
     private ?DateTimeImmutable $answeredAt = null;
 
     private function __construct(
@@ -30,9 +30,9 @@ final class Quote
         public readonly string $orderNumber,
         #[ORM\Column(name: 'customer', length: 255)]
         public readonly string $customer,
-        #[ORM\Column(name: 'issued_at')]
+        #[ORM\Column(name: 'issued_at', type: 'datetime_utc_immutable')]
         public readonly DateTimeImmutable $issuedAt,
-        #[ORM\Column(name: 'valid_until')]
+        #[ORM\Column(name: 'valid_until', type: 'datetime_utc_immutable')]
         public readonly DateTimeImmutable $validUntil,
     ) {
     }

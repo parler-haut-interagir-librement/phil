@@ -102,7 +102,7 @@ final class DeliveryAddressesTest extends TestCase
     {
         $subscription = $this->subscribe();
         $this->addresses->change($subscription, $this->address(), 'post');
-        $this->subscriptions->order($subscription, '2026-0001', 'QC', new DateTimeImmutable('2026-01-01'));
+        $this->subscriptions->order($subscription, '2026-0001', 'QC', new DateTimeImmutable('2026-01-01 UTC'));
 
         $moved = Address::of('CA', ['givenName' => 'Ada', 'locality' => 'Québec']);
         $this->addresses->change($subscription, $moved, 'post');
@@ -116,20 +116,20 @@ final class DeliveryAddressesTest extends TestCase
     {
         $subscription = $this->subscribe();
 
-        $this->subscriptions->order($subscription, '2026-0001', 'QC', new DateTimeImmutable('2026-01-01'));
+        $this->subscriptions->order($subscription, '2026-0001', 'QC', new DateTimeImmutable('2026-01-01 UTC'));
 
         self::assertSame([], $this->copies->copies);
-        self::assertNull($this->addresses->freeze($subscription, '2026-0001', new DateTimeImmutable('2026-01-01')));
+        self::assertNull($this->addresses->freeze($subscription, '2026-0001', new DateTimeImmutable('2026-01-01 UTC')));
     }
 
     public function testFreezingTwiceKeepsTheFirstCopy(): void
     {
         $subscription = $this->subscribe();
         $this->addresses->change($subscription, $this->address(), 'post');
-        $first = $this->addresses->freeze($subscription, '2026-0001', new DateTimeImmutable('2026-01-01'));
+        $first = $this->addresses->freeze($subscription, '2026-0001', new DateTimeImmutable('2026-01-01 UTC'));
         $this->addresses->change($subscription, Address::of('FR', ['locality' => 'Paris']), 'post');
 
-        self::assertSame($first, $this->addresses->freeze($subscription, '2026-0001', new DateTimeImmutable('2026-01-02')));
+        self::assertSame($first, $this->addresses->freeze($subscription, '2026-0001', new DateTimeImmutable('2026-01-02 UTC')));
         self::assertCount(1, $this->copies->copies);
     }
 
@@ -137,13 +137,13 @@ final class DeliveryAddressesTest extends TestCase
     {
         $subscription = $this->subscribe();
         $this->addresses->change($subscription, $this->address(), 'post');
-        $this->addresses->freeze($subscription, '2026-0001', new DateTimeImmutable('2026-01-01'));
+        $this->addresses->freeze($subscription, '2026-0001', new DateTimeImmutable('2026-01-01 UTC'));
 
-        $this->addresses->shipped('2026-0001', new DateTimeImmutable('2026-01-03'));
-        $this->addresses->shipped('2026-0404', new DateTimeImmutable('2026-01-04'));
+        $this->addresses->shipped('2026-0001', new DateTimeImmutable('2026-01-03 UTC'));
+        $this->addresses->shipped('2026-0404', new DateTimeImmutable('2026-01-04 UTC'));
 
-        self::assertEquals(new DateTimeImmutable('2026-01-03'), $this->copies->copies['2026-0001']->shippedAt());
-        self::assertEquals(new DateTimeImmutable('2026-01-03'), $subscription->lastShippedAt());
+        self::assertEquals(new DateTimeImmutable('2026-01-03 UTC'), $this->copies->copies['2026-0001']->shippedAt());
+        self::assertEquals(new DateTimeImmutable('2026-01-03 UTC'), $subscription->lastShippedAt());
     }
 
     public function testASubscribersAddressesAreListedAndErased(): void
@@ -152,9 +152,9 @@ final class DeliveryAddressesTest extends TestCase
         $other = $this->subscribe('account-2');
         $this->addresses->change($subscription, $this->address(), 'post');
         $this->addresses->change($other, $this->address(), 'post');
-        $this->addresses->freeze($subscription, '2026-0001', new DateTimeImmutable('2026-01-01'));
-        $this->addresses->freeze($subscription, '2026-0002', new DateTimeImmutable('2026-02-01'));
-        $this->addresses->freeze($other, '2026-0003', new DateTimeImmutable('2026-02-01'));
+        $this->addresses->freeze($subscription, '2026-0001', new DateTimeImmutable('2026-01-01 UTC'));
+        $this->addresses->freeze($subscription, '2026-0002', new DateTimeImmutable('2026-02-01 UTC'));
+        $this->addresses->freeze($other, '2026-0003', new DateTimeImmutable('2026-02-01 UTC'));
 
         self::assertSame(['2026-0001', '2026-0002'], array_map(static fn (OrderAddress $copy): string => $copy->orderNumber, $this->addresses->copiesOf('account-1')));
         self::assertCount(1, $this->addresses->copiesOf('account-1', 1));
@@ -175,22 +175,22 @@ final class DeliveryAddressesTest extends TestCase
         foreach (['a', 'b', 'c'] as $number) {
             $subscription = $this->subscribe('account-'.$number);
             $this->addresses->change($subscription, $this->address(), 'post');
-            $this->addresses->freeze($subscription, $number, new DateTimeImmutable('2026-01-01'));
+            $this->addresses->freeze($subscription, $number, new DateTimeImmutable('2026-01-01 UTC'));
         }
 
-        self::assertSame(['addresses' => 0, 'copies' => 3], $this->addresses->purge(new DateTimeImmutable('2026-04-02'), 2));
-        self::assertEquals([[new DateTimeImmutable('2026-01-02'), 2], [new DateTimeImmutable('2026-01-02'), 2]], $this->copies->purges);
-        self::assertSame(['addresses' => 0, 'copies' => 0], $this->addresses->purge(new DateTimeImmutable('2026-04-02'), 2));
+        self::assertSame(['addresses' => 0, 'copies' => 3], $this->addresses->purge(new DateTimeImmutable('2026-04-02 UTC'), 2));
+        self::assertEquals([[new DateTimeImmutable('2026-01-02 UTC'), 2], [new DateTimeImmutable('2026-01-02 UTC'), 2]], $this->copies->purges);
+        self::assertSame(['addresses' => 0, 'copies' => 0], $this->addresses->purge(new DateTimeImmutable('2026-04-02 UTC'), 2));
     }
 
     public function testThePurgeKeepsWhatIsWithinItsRetention(): void
     {
         $subscription = $this->subscribe();
         $this->addresses->change($subscription, $this->address(), 'post');
-        $this->addresses->freeze($subscription, '2026-0001', new DateTimeImmutable('2026-01-01'));
+        $this->addresses->freeze($subscription, '2026-0001', new DateTimeImmutable('2026-01-01 UTC'));
 
-        self::assertSame(['addresses' => 0, 'copies' => 0], $this->addresses->purge(new DateTimeImmutable('2026-04-01')));
-        self::assertEquals([[new DateTimeImmutable('2026-01-01'), 500]], $this->copies->purges);
+        self::assertSame(['addresses' => 0, 'copies' => 0], $this->addresses->purge(new DateTimeImmutable('2026-04-01 UTC')));
+        self::assertEquals([[new DateTimeImmutable('2026-01-01 UTC'), 500]], $this->copies->purges);
     }
 
     public function testThePurgeEndsAfterItsLastBatch(): void
@@ -230,12 +230,12 @@ final class DeliveryAddressesTest extends TestCase
     {
         $subscription = $this->subscribe();
         $this->addresses->change($subscription, $this->address(), 'post');
-        $this->addresses->freeze($subscription, '2026-0001', new DateTimeImmutable('2026-01-01'));
+        $this->addresses->freeze($subscription, '2026-0001', new DateTimeImmutable('2026-01-01 UTC'));
 
-        $handler = new PurgeDeliveryAddressesHandler($this->addresses, new MockClock('2026-06-01'), 7);
+        $handler = new PurgeDeliveryAddressesHandler($this->addresses, new MockClock('2026-06-01 UTC'), 7);
 
         self::assertSame(['addresses' => 0, 'copies' => 1], $handler(new PurgeDeliveryAddresses()));
-        self::assertEquals([[new DateTimeImmutable('2026-03-03'), 7]], $this->copies->purges);
+        self::assertEquals([[new DateTimeImmutable('2026-03-03 UTC'), 7]], $this->copies->purges);
     }
 
     public function testTheHandlerPurgesAtTheGlobalClocksTimeWithoutAClock(): void
@@ -284,7 +284,7 @@ final class DeliveryAddressesTest extends TestCase
 
     private function subscribe(string $subscriber = 'account-1'): Subscription
     {
-        return $this->subscriptions->subscribe($subscriber, 'team', new DateTimeImmutable('2026-01-01'));
+        return $this->subscriptions->subscribe($subscriber, 'team', new DateTimeImmutable('2026-01-01 UTC'));
     }
 
     private function address(): Address

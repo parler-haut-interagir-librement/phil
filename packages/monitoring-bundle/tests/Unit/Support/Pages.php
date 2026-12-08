@@ -10,6 +10,7 @@ use Symfony\Component\Routing\Generator\UrlGenerator;
 use Symfony\Component\Routing\Loader\PhpFileLoader;
 use Symfony\Component\Routing\RequestContext;
 use Twig\Environment;
+use Twig\Extension\CoreExtension;
 use Twig\Loader\FilesystemLoader;
 
 /**
@@ -43,6 +44,7 @@ final class Pages
 
         $twig = new Environment($loader, ['strict_variables' => true]);
         $twig->addExtension(new RoutingExtension(self::urlGenerator()));
+        $twig->getExtension(CoreExtension::class)->setTimezone('UTC');
 
         return $twig;
     }

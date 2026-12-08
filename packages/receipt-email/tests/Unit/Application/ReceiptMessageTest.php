@@ -92,7 +92,7 @@ final class ReceiptMessageTest extends TestCase
             'recipient' => ['name' => 'Ada'],
             'receipt' => [
                 'serial_number' => 'D-2026-000017',
-                'issued_at' => new DateTimeImmutable('2026-11-20 10:00:00'),
+                'issued_at' => new DateTimeImmutable('2026-11-20 10:00:00 UTC'),
                 'issued_in' => 'Montréal',
                 'received_on' => new DateTimeImmutable('2026-11-18'),
                 'received_year' => 2026,

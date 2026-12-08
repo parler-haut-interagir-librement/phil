@@ -8,7 +8,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.2-alpha.
 
-Development only.
+### Fixed
+
+- The start, update, end and dismissal moments of a progress are stored in UTC (`datetime_utc_immutable`) and read back
+  as the same instant: with `datetime_immutable` the wall time was kept and reread in the default timezone of PHP, so a
+  moment taken in UTC came back hours off wherever that timezone is not UTC. The column stays a `DATETIME`; rows written
+  before, by an application whose timezone is not UTC, hold its local time and are now read as UTC.
 
 ### Changed
 

@@ -4,6 +4,18 @@ All notable changes to `phil/commerce-subscription-bundle` will be documented in
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.1-alpha.
+
+### Fixed
+
+- The moments of the subscriptions, seats, gifts and delivery addresses, and the moments the purge compares, are stored
+  in UTC (`datetime_utc_immutable`) and read back as the same instant: with `datetime_immutable` the wall time was kept
+  and reread in the default timezone of PHP, so a moment taken in UTC came back hours off wherever that timezone is not
+  UTC. The column stays a `DATETIME`; rows written before, by an application whose timezone is not UTC, hold its local
+  time and are now read as UTC.
+
 ## 0.3.0-alpha - 2026-12-01
 
 ### Changed

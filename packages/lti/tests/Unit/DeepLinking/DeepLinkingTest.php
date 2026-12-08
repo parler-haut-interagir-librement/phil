@@ -305,8 +305,8 @@ final class DeepLinkingTest extends TestCase
     {
         $cases = [
             static fn (): LineItemRequest => new LineItemRequest(0.0),
-            static fn (): ResourceLinkItem => new ResourceLinkItem(availableFrom: new DateTimeImmutable('2026-11-15'), availableUntil: new DateTimeImmutable('2026-11-14')),
-            static fn (): ResourceLinkItem => new ResourceLinkItem(submissionFrom: new DateTimeImmutable('2026-11-15'), submissionUntil: new DateTimeImmutable('2026-11-14')),
+            static fn (): ResourceLinkItem => new ResourceLinkItem(availableFrom: new DateTimeImmutable('2026-11-15 UTC'), availableUntil: new DateTimeImmutable('2026-11-14 UTC')),
+            static fn (): ResourceLinkItem => new ResourceLinkItem(submissionFrom: new DateTimeImmutable('2026-11-15 UTC'), submissionUntil: new DateTimeImmutable('2026-11-14 UTC')),
         ];
 
         foreach ($cases as $case) {
@@ -318,7 +318,7 @@ final class DeepLinkingTest extends TestCase
             }
         }
 
-        $same = new DateTimeImmutable('2026-11-14');
+        $same = new DateTimeImmutable('2026-11-14 UTC');
         self::assertSame(['startDateTime' => '2026-11-14T00:00:00+00:00', 'endDateTime' => '2026-11-14T00:00:00+00:00'], new ResourceLinkItem(availableFrom: $same, availableUntil: $same, submissionFrom: $same, submissionUntil: $same)->toArray()['available']);
         self::assertSame(['type' => 'ltiResourceLink'], new ResourceLinkItem()->toArray());
         self::assertSame(['endDateTime' => '2026-11-14T00:00:00+00:00'], new ResourceLinkItem(submissionUntil: $same)->toArray()['submission']);

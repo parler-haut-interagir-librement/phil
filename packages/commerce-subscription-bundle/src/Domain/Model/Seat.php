@@ -26,7 +26,7 @@ final class Seat
         #[ORM\Id]
         #[ORM\Column(name: 'member', length: 255)]
         public readonly string $member,
-        #[ORM\Column(name: 'assigned_at')]
+        #[ORM\Column(name: 'assigned_at', type: 'datetime_utc_immutable')]
         public readonly DateTimeImmutable $assignedAt,
     ) {
     }

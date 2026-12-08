@@ -142,7 +142,7 @@ final class PagedMediaDonationReceiptPdfTest extends TestCase
         $address = array_fill(0, 10, 'A line of an address');
         $cad = Currency::of('CAD');
 
-        return Donation::of(Party::of('Charity', $address), '123456789 RR 0001', 'Montréal', Party::of('Donor', $address), new DateTimeImmutable('2026-11-18'), GiftKind::NonCash, Money::of(10_000, $cad), Money::of(100, $cad), str_repeat('An advantage described at length. ', 14), str_repeat('A gift described at length. ', 17), Party::of('Appraiser', $address), 'Signatory');
+        return Donation::of(Party::of('Charity', $address), '123456789 RR 0001', 'Montréal', Party::of('Donor', $address), new DateTimeImmutable('2026-11-18 UTC'), GiftKind::NonCash, Money::of(10_000, $cad), Money::of(100, $cad), str_repeat('An advantage described at length. ', 14), str_repeat('A gift described at length. ', 17), Party::of('Appraiser', $address), 'Signatory');
     }
 
     public static function signature(): string

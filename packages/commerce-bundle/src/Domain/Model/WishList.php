@@ -47,7 +47,7 @@ final class WishList
         public readonly string $owner,
         #[ORM\Column(name: 'name', length: 255)]
         private string $name,
-        #[ORM\Column(name: 'created_at')]
+        #[ORM\Column(name: 'created_at', type: 'datetime_utc_immutable')]
         public readonly DateTimeImmutable $createdAt,
     ) {
     }

@@ -37,19 +37,19 @@ final class PurgeDeliveryAddressesCommandTest extends TestCase
         $subscriptions = new InMemorySubscriptions();
         $this->copies = new InMemoryDeliveryAddresses($subscriptions);
         $this->addresses = new DeliveryAddresses($subscriptions, $this->copies, new ConfiguredPhoneRequirement(), 30);
-        $subscription = Subscription::start(Offers::team(), 'account-1', new DateTimeImmutable('2026-01-01'));
+        $subscription = Subscription::start(Offers::team(), 'account-1', new DateTimeImmutable('2026-01-01 UTC'));
         $subscriptions->subscriptions[] = $subscription;
         $this->addresses->change($subscription, Address::of('CA', ['locality' => 'Montréal']), 'post');
-        $this->addresses->freeze($subscription, '2026-0001', new DateTimeImmutable('2026-01-01'));
+        $this->addresses->freeze($subscription, '2026-0001', new DateTimeImmutable('2026-01-01 UTC'));
     }
 
     public function testItPurgesAtTheClocksTime(): void
     {
-        $tester = $this->tester(new PurgeDeliveryAddressesCommand($this->addresses, new LockFactory(new InMemoryStore()), new MockClock('2026-03-01')));
+        $tester = $this->tester(new PurgeDeliveryAddressesCommand($this->addresses, new LockFactory(new InMemoryStore()), new MockClock('2026-03-01 UTC')));
 
         self::assertSame(Command::SUCCESS, $tester->execute(['--limit' => '7']));
         self::assertStringContainsString('0 addresses of subscriptions and 1 copies in orders erased, kept 30 days after their last shipment.', $this->display($tester));
-        self::assertEquals([[new DateTimeImmutable('2026-01-30'), 7]], $this->copies->purges);
+        self::assertEquals([[new DateTimeImmutable('2026-01-30 UTC'), 7]], $this->copies->purges);
     }
 
     public function testItPurgesAtTheGlobalClocksTimeWithoutClockNorLock(): void
@@ -79,7 +79,7 @@ final class PurgeDeliveryAddressesCommandTest extends TestCase
     public function testTheLockIsReleasedAfterThePurge(): void
     {
         $store = new InMemoryStore();
-        $tester = $this->tester(new PurgeDeliveryAddressesCommand($this->addresses, new LockFactory($store), new MockClock('2026-03-01')));
+        $tester = $this->tester(new PurgeDeliveryAddressesCommand($this->addresses, new LockFactory($store), new MockClock('2026-03-01 UTC')));
         $tester->execute([]);
 
         self::assertTrue(new LockFactory($store)->createLock(PurgeDeliveryAddressesCommand::LOCK)->acquire());
@@ -89,7 +89,7 @@ final class PurgeDeliveryAddressesCommandTest extends TestCase
     {
         $store = new InMemoryStore();
         $this->copies->purgeFailure = new RuntimeException('The database is gone.');
-        $tester = $this->tester(new PurgeDeliveryAddressesCommand($this->addresses, new LockFactory($store), new MockClock('2026-03-01')));
+        $tester = $this->tester(new PurgeDeliveryAddressesCommand($this->addresses, new LockFactory($store), new MockClock('2026-03-01 UTC')));
 
         try {
             $tester->execute([]);

@@ -40,9 +40,9 @@ final class ReceiptPdfTest extends TestCase
         $cad = Currency::of('CAD');
         $order = Order::open('A-5', $cad);
         $order->add(Sellable::of(SellableReference::of('product', 'SET'), 'A complete set of seven polyhedral dice with a velvet bag and a printed guide to every roll', Money::of(500, $cad), 'standard'), 2, Money::of(500, $cad));
-        $order->place(new DateTimeImmutable('2026-11-05'));
+        $order->place(new DateTimeImmutable('2026-11-05 UTC'));
 
-        $output = $this->readable(new ReceiptPdf()->render(Receipt::issue('R-5', $order, Issuer::of('Shop'), new DateTimeImmutable('2026-11-05'))));
+        $output = $this->readable(new ReceiptPdf()->render(Receipt::issue('R-5', $order, Issuer::of('Shop'), new DateTimeImmutable('2026-11-05 UTC'))));
 
         self::assertSame(1, preg_match('/BT \/F2 10 Tf 54 (\S+) Td \((A complete set[^)]*)\) Tj ET\nBT \/F2 10 Tf (\S+) \1 Td \(2\) Tj ET/', $output, $first));
         self::assertSame('A complete set of seven polyhedral dice with a velvet bag', $first[2], 'The first line is as long as the column allows at the size it is printed in.');
@@ -69,9 +69,9 @@ final class ReceiptPdfTest extends TestCase
         $order->add($shirt, 1, Money::of(2_500, $cad), LineConfiguration::of(['name' => OptionValue::chosen('Bob'), 'stone' => OptionValue::chosen('marble')]));
         $order->add($shirt, 1, Money::of(2_500, $cad), LineConfiguration::of(['name' => OptionValue::chosen(trim(str_repeat('ab ', 40)))]));
         $order->add(Sellable::of(SellableReference::of('product', 'MUG'), 'Mug', Money::of(1_000, $cad), 'standard'), 1, Money::of(1_000, $cad));
-        $order->place(new DateTimeImmutable('2026-11-07'));
+        $order->place(new DateTimeImmutable('2026-11-07 UTC'));
 
-        $receipt = Receipt::issue('R-6', $order, Issuer::of('Shop'), new DateTimeImmutable('2026-11-07'));
+        $receipt = Receipt::issue('R-6', $order, Issuer::of('Shop'), new DateTimeImmutable('2026-11-07 UTC'));
 
         $output = $this->readable(new ReceiptPdf()->render($receipt));
         preg_match_all('/BT \/F2 10 Tf (\S+) \S+ Td \(([^)]*)\) Tj ET/', $output, $texts);
@@ -120,15 +120,15 @@ final class ReceiptPdfTest extends TestCase
         $book = SellableReference::of('product', 'BOOK');
         $order->add(Sellable::of($book, 'Book', Money::of(1_000, $cad), 'standard'), 1, Money::of(1_000, $cad));
         $order->replaceAdjustments(AdjustmentType::Tax, [Adjustment::of(AdjustmentType::Tax, 'GST', Money::of(44, $cad), $book, true), Adjustment::of(AdjustmentType::Tax, 'QST', Money::of(87, $cad), $book, true)]);
-        $order->place(new DateTimeImmutable('2026-11-04'));
+        $order->place(new DateTimeImmutable('2026-11-04 UTC'));
 
-        $receipt = Receipt::issue('R-3', $order, Issuer::of('Shop'), new DateTimeImmutable('2026-11-04'));
+        $receipt = Receipt::issue('R-3', $order, Issuer::of('Shop'), new DateTimeImmutable('2026-11-04 UTC'));
 
         $output = $this->readable(new ReceiptPdf(['included' => '%s incluse', 'taxes_included' => 'Taxes incluses'])->render($receipt));
         $total = strpos($output, '(Total) Tj');
 
         self::assertSame(['GST' => 44, 'QST' => 87], array_map(static fn (Money $tax): int => $tax->minorUnits, $receipt->includedTaxes()));
-        self::assertSame(['GST' => -44, 'QST' => -87], array_map(static fn (Money $tax): int => $tax->minorUnits, Receipt::credit('N-3', $receipt, [], new DateTimeImmutable('2026-11-05'))->includedTaxes()));
+        self::assertSame(['GST' => -44, 'QST' => -87], array_map(static fn (Money $tax): int => $tax->minorUnits, Receipt::credit('N-3', $receipt, [], new DateTimeImmutable('2026-11-05 UTC'))->includedTaxes()));
         self::assertNotFalse($total);
         self::assertSame(4, substr_count($output, '(10.00) Tj'));
         self::assertStringNotContainsString('(GST) Tj', $output);
@@ -145,7 +145,7 @@ final class ReceiptPdfTest extends TestCase
     public function testACreditNoteIsNegativeAndTranslated(): void
     {
         $receipt = $this->receipt();
-        $note = Receipt::credit('N-000001', $receipt, [], new DateTimeImmutable('2026-11-04'));
+        $note = Receipt::credit('N-000001', $receipt, [], new DateTimeImmutable('2026-11-04 UTC'));
 
         $raw = new ReceiptPdf(['credit_note' => 'Note de crédit', 'credits' => 'Crédite', 'unknown' => 'x'], PageSize::a4())->render($note);
         $output = $this->readable($raw);
@@ -167,8 +167,8 @@ final class ReceiptPdfTest extends TestCase
             $order->add(Sellable::of(SellableReference::of('product', 'P'.$i), 'Product '.$i, Money::of(100, Currency::of('CAD')), 'standard'), 1, Money::of(100, Currency::of('CAD')));
         }
 
-        $order->place(new DateTimeImmutable('2026-11-03'));
-        $raw = new ReceiptPdf()->render(Receipt::issue('R-2', $order, Issuer::of('Shop'), new DateTimeImmutable('2026-11-03')));
+        $order->place(new DateTimeImmutable('2026-11-03 UTC'));
+        $raw = new ReceiptPdf()->render(Receipt::issue('R-2', $order, Issuer::of('Shop'), new DateTimeImmutable('2026-11-03 UTC')));
         $output = $this->readable($raw);
 
         self::assertStringContainsString('/Count 2', $output);
@@ -210,7 +210,7 @@ final class ReceiptPdfTest extends TestCase
 
     public function testTheDocumentCarriesTheReceiptsTitleIssuerAndDate(): void
     {
-        $output = new ReceiptPdf(['credit_note' => 'Note de crédit'])->render(Receipt::credit('N-000001', $this->receipt(), [], new DateTimeImmutable('2026-11-04 08:00:00')));
+        $output = new ReceiptPdf(['credit_note' => 'Note de crédit'])->render(Receipt::credit('N-000001', $this->receipt(), [], new DateTimeImmutable('2026-11-04 08:00:00 UTC')));
 
         self::assertStringContainsString('<< /Title <FEFF004E006F0074006500200064006500200063007200E90064006900740020004E002D003000300030003000300031> /Author (La boutique) /Producer (phil/paged-media) /CreationDate (D:20261104080000Z) >>', $output);
     }
@@ -219,9 +219,9 @@ final class ReceiptPdfTest extends TestCase
     {
         $order = Order::open('A-3', Currency::of('CAD'));
         $order->add(Sellable::of(SellableReference::of('product', 'P'), 'Product 1', Money::of(100, Currency::of('CAD')), 'standard'), 1, Money::of(100, Currency::of('CAD')));
-        $order->place(new DateTimeImmutable('2026-11-03'));
+        $order->place(new DateTimeImmutable('2026-11-03 UTC'));
 
-        $output = $this->readable(new ReceiptPdf([], PageSize::of(612, 220))->render(Receipt::issue('R-3', $order, Issuer::of('Shop'), new DateTimeImmutable('2026-11-03'))));
+        $output = $this->readable(new ReceiptPdf([], PageSize::of(612, 220))->render(Receipt::issue('R-3', $order, Issuer::of('Shop'), new DateTimeImmutable('2026-11-03 UTC'))));
 
         self::assertStringContainsString('BT /F2 10 Tf 54 54 Td (Product 1) Tj ET', $output);
     }
@@ -234,9 +234,9 @@ final class ReceiptPdfTest extends TestCase
         $order->add(Sellable::of($tea, 'Tea', Money::of(500, $cad), 'standard'), 1, Money::of(500, $cad));
         $order->replaceAdjustments(AdjustmentType::Tax, [Adjustment::of(AdjustmentType::Tax, 'GST', Money::of(25, $cad), $tea)]);
         $order->replaceAdjustments(AdjustmentType::Shipping, [Adjustment::of(AdjustmentType::Shipping, 'Included', Money::of(5, $cad), null, true)]);
-        $order->place(new DateTimeImmutable('2026-11-04'));
+        $order->place(new DateTimeImmutable('2026-11-04 UTC'));
 
-        return Receipt::issue('R-4', $order, Issuer::of('Shop'), new DateTimeImmutable('2026-11-04'));
+        return Receipt::issue('R-4', $order, Issuer::of('Shop'), new DateTimeImmutable('2026-11-04 UTC'));
     }
 
     private function receipt(): Receipt
@@ -247,9 +247,9 @@ final class ReceiptPdfTest extends TestCase
         $order->add(Sellable::of($tea, 'Tea', Money::of(500, $cad), 'standard'), 3, Money::of(500, $cad));
         $order->replaceAdjustments(AdjustmentType::Tax, [Adjustment::of(AdjustmentType::Tax, 'GST', Money::of(75, $cad), $tea), Adjustment::of(AdjustmentType::Tax, 'Included', Money::of(10, $cad), $tea, true)]);
         $order->replaceAdjustments(AdjustmentType::Shipping, [Adjustment::of(AdjustmentType::Shipping, 'Delivery', Money::of(1_000, $cad)), Adjustment::of(AdjustmentType::Shipping, 'Included', Money::of(5, $cad), null, true)]);
-        $order->place(new DateTimeImmutable('2026-11-03 10:00:00'));
+        $order->place(new DateTimeImmutable('2026-11-03 10:00:00 UTC'));
 
-        return Receipt::issue('R-000001', $order, Issuer::of('La boutique', ['12 rue Principale'], ['GST' => '123456789RT0001']), new DateTimeImmutable('2026-11-03 10:00:00'));
+        return Receipt::issue('R-000001', $order, Issuer::of('La boutique', ['12 rue Principale'], ['GST' => '123456789RT0001']), new DateTimeImmutable('2026-11-03 10:00:00 UTC'));
     }
 
     /**

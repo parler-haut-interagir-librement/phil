@@ -22,11 +22,11 @@ use Phil\DddBundle\Domain\Exception\InvalidValue;
 #[ORM\Index(columns: ['kept_since'])]
 final class OrderAddress
 {
-    #[ORM\Column(name: 'shipped_at', nullable: true)]
+    #[ORM\Column(name: 'shipped_at', type: 'datetime_utc_immutable', nullable: true)]
     private ?DateTimeImmutable $shippedAt = null;
 
     /** When it was frozen, then when its shipment left: what its erasure counts from. */
-    #[ORM\Column(name: 'kept_since')]
+    #[ORM\Column(name: 'kept_since', type: 'datetime_utc_immutable')]
     private DateTimeImmutable $keptSince;
 
     /**
@@ -42,7 +42,7 @@ final class OrderAddress
         public readonly string $subscriber,
         #[ORM\Column(name: 'address', type: 'json')]
         private readonly array $address,
-        #[ORM\Column(name: 'frozen_at')]
+        #[ORM\Column(name: 'frozen_at', type: 'datetime_utc_immutable')]
         public readonly DateTimeImmutable $frozenAt,
     ) {
         $this->keptSince = $frozenAt;

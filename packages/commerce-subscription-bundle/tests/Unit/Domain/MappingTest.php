@@ -71,35 +71,35 @@ final class MappingTest extends TestCase
         self::assertSame([
             'state' => ['state', 'string', 16, false, null],
             'nextOfferCode' => ['next_offer', 'string', 64, true, null],
-            'anchor' => ['anchor', 'datetime_immutable', null, true, null],
+            'anchor' => ['anchor', 'datetime_utc_immutable', null, true, null],
             'periodsPaid' => ['periods_paid', 'integer', null, false, null],
             'periodsSinceAnchor' => ['periods_since_anchor', 'integer', null, false, null],
             'periodUnit' => ['period_unit', 'string', 8, true, null],
             'periodCount' => ['period_count', 'smallint', null, false, null],
-            'periodEnd' => ['period_end', 'datetime_immutable', null, true, null],
+            'periodEnd' => ['period_end', 'datetime_utc_immutable', null, true, null],
             'cancelAtPeriodEnd' => ['cancel_at_period_end', 'boolean', null, false, null],
             'awaitedOrder' => ['awaited_order', 'string', 64, true, null],
             'failedPayments' => ['failed_payments', 'smallint', null, false, null],
-            'pastDueSince' => ['past_due_since', 'datetime_immutable', null, true, null],
-            'endedAt' => ['ended_at', 'datetime_immutable', null, true, null],
+            'pastDueSince' => ['past_due_since', 'datetime_utc_immutable', null, true, null],
+            'endedAt' => ['ended_at', 'datetime_utc_immutable', null, true, null],
             'payer' => ['payer', 'string', 255, true, null],
             'periodAmount' => ['period_amount', 'bigint', null, false, null],
             'carriedCredit' => ['carried_credit', 'bigint', null, false, null],
             'awaitedAmount' => ['awaited_amount', 'bigint', null, false, null],
             'awaitedCredit' => ['awaited_credit', 'bigint', null, false, null],
             'changeOfferCode' => ['change_offer', 'string', 64, true, null],
-            'changeAt' => ['change_at', 'datetime_immutable', null, true, null],
+            'changeAt' => ['change_at', 'datetime_utc_immutable', null, true, null],
             'changeSecondsLeft' => ['change_seconds_left', 'integer', null, false, null],
             'changePeriodSeconds' => ['change_period_seconds', 'integer', null, true, null],
             'changeCredit' => ['change_credit', 'bigint', null, false, null],
             'deliveryAddress' => ['delivery_address', 'json', null, true, null],
-            'lastShippedAt' => ['last_shipped_at', 'datetime_immutable', null, true, null],
+            'lastShippedAt' => ['last_shipped_at', 'datetime_utc_immutable', null, true, null],
             'version' => ['version', 'integer', null, false, null],
             'id' => ['id', 'string', 36, false, true],
             'subscriber' => ['subscriber', 'string', 255, false, null],
             'family' => ['family', 'string', 64, false, null],
             'offerCode' => ['offer', 'string', 64, false, null],
-            'createdAt' => ['created_at', 'datetime_immutable', null, false, null],
+            'createdAt' => ['created_at', 'datetime_utc_immutable', null, false, null],
             'currencyCode' => ['currency', 'string', 3, false, true],
         ], $this->columns($metadata));
         self::assertSame(SubscriptionState::class, $metadata->fieldMappings['state']->enumType);
@@ -120,10 +120,10 @@ final class MappingTest extends TestCase
             'codeHash' => ['code_hash', 'string', 64, true, true],
             'awaitedOrder' => ['awaited_order', 'string', 64, true, null],
             'periodAmount' => ['period_amount', 'bigint', null, false, null],
-            'redeemableUntil' => ['redeemable_until', 'datetime_immutable', null, true, null],
+            'redeemableUntil' => ['redeemable_until', 'datetime_utc_immutable', null, true, null],
             'beneficiary' => ['beneficiary', 'string', 255, true, null],
             'subscriptionId' => ['subscription', 'string', 36, true, true],
-            'closedAt' => ['closed_at', 'datetime_immutable', null, true, null],
+            'closedAt' => ['closed_at', 'datetime_utc_immutable', null, true, null],
             'version' => ['version', 'integer', null, false, null],
             'id' => ['id', 'string', 36, false, true],
             'buyer' => ['buyer', 'string', 255, false, null],
@@ -131,7 +131,7 @@ final class MappingTest extends TestCase
             'periods' => ['periods', 'smallint', null, false, null],
             'renewal' => ['renewal', 'string', 16, false, null],
             'currencyCode' => ['currency', 'string', 3, false, true],
-            'createdAt' => ['created_at', 'datetime_immutable', null, false, null],
+            'createdAt' => ['created_at', 'datetime_utc_immutable', null, false, null],
         ], $this->columns($metadata));
         self::assertSame(GiftState::class, $metadata->fieldMappings['state']->enumType);
         self::assertSame(GiftRenewal::class, $metadata->fieldMappings['renewal']->enumType);
@@ -147,7 +147,7 @@ final class MappingTest extends TestCase
         self::assertSame([
             'subscriptionId' => ['subscription', 'string', 36, false, true],
             'member' => ['member', 'string', 255, false, null],
-            'assignedAt' => ['assigned_at', 'datetime_immutable', null, false, null],
+            'assignedAt' => ['assigned_at', 'datetime_utc_immutable', null, false, null],
         ], $this->columns($metadata));
     }
 
@@ -159,13 +159,13 @@ final class MappingTest extends TestCase
         self::assertSame(['orderNumber'], $metadata->getIdentifierFieldNames());
         self::assertSame([['subscriber'], ['kept_since']], $this->columnsOf($metadata->table['indexes'] ?? []));
         self::assertSame([
-            'shippedAt' => ['shipped_at', 'datetime_immutable', null, true, null],
-            'keptSince' => ['kept_since', 'datetime_immutable', null, false, null],
+            'shippedAt' => ['shipped_at', 'datetime_utc_immutable', null, true, null],
+            'keptSince' => ['kept_since', 'datetime_utc_immutable', null, false, null],
             'orderNumber' => ['order_number', 'string', 64, false, null],
             'subscriptionId' => ['subscription_id', 'string', 36, false, true],
             'subscriber' => ['subscriber', 'string', 255, false, null],
             'address' => ['address', 'json', null, false, null],
-            'frozenAt' => ['frozen_at', 'datetime_immutable', null, false, null],
+            'frozenAt' => ['frozen_at', 'datetime_utc_immutable', null, false, null],
         ], $this->columns($metadata));
     }
 

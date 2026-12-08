@@ -57,8 +57,8 @@ final class DbalStoresTest extends TestCase
     public function testAVersionIsKeptAndReadBackTheNewestFirst(): void
     {
         $versions = new DbalPolicyVersions($this->connection);
-        $first = new PolicyVersion('terms', 1, ['en' => 'Hello / world', 'fr' => 'Événement'], TextFormat::Text, new DateTimeImmutable('2026-05-01 10:00'), new DateTimeImmutable('2026-05-01 10:00'), true);
-        $second = new PolicyVersion('terms', 2, ['en' => '{"blocks":[]}'], TextFormat::Ujo, new DateTimeImmutable('2026-05-02 10:00'), new DateTimeImmutable('2026-06-01 00:00'), false, 'CC-BY-SA-4.0');
+        $first = new PolicyVersion('terms', 1, ['en' => 'Hello / world', 'fr' => 'Événement'], TextFormat::Text, new DateTimeImmutable('2026-05-01 10:00 UTC'), new DateTimeImmutable('2026-05-01 10:00 UTC'), true);
+        $second = new PolicyVersion('terms', 2, ['en' => '{"blocks":[]}'], TextFormat::Ujo, new DateTimeImmutable('2026-05-02 10:00 UTC'), new DateTimeImmutable('2026-06-01 00:00 UTC'), false, 'CC-BY-SA-4.0');
         $versions->add($first);
         $versions->add($second);
         $versions->add(new PolicyVersion('privacy', 1, ['en' => 'x'], TextFormat::Text, new DateTimeImmutable(), new DateTimeImmutable(), true));
@@ -114,8 +114,8 @@ final class DbalStoresTest extends TestCase
     public function testAnAcceptanceIsAddedAndReadBackInItsOrder(): void
     {
         $acceptances = new DbalAcceptances($this->connection);
-        $first = new Acceptance('42', 'terms', 1, new DateTimeImmutable('2026-05-01 10:00'), AcceptanceChannel::Signup, '192.0.2.0', 'fr-CA', 'a3f1000000000000000000000000000000000000000000000000000000000000');
-        $second = new Acceptance('42', 'privacy', 2, new DateTimeImmutable('2026-05-02 10:00'), AcceptanceChannel::Form);
+        $first = new Acceptance('42', 'terms', 1, new DateTimeImmutable('2026-05-01 10:00 UTC'), AcceptanceChannel::Signup, '192.0.2.0', 'fr-CA', 'a3f1000000000000000000000000000000000000000000000000000000000000');
+        $second = new Acceptance('42', 'privacy', 2, new DateTimeImmutable('2026-05-02 10:00 UTC'), AcceptanceChannel::Form);
         $acceptances->append($first);
         $acceptances->append(new Acceptance('43', 'terms', 1, new DateTimeImmutable(), AcceptanceChannel::Api));
         $acceptances->append($second);
@@ -150,15 +150,15 @@ final class DbalStoresTest extends TestCase
     public function testTheMembersInOrderWithAPolicy(): void
     {
         $acceptances = new DbalAcceptances($this->connection);
-        $acceptances->append(new Acceptance('a', 'terms', 1, new DateTimeImmutable('2026-05-01 10:00'), AcceptanceChannel::Form));
-        $acceptances->append(new Acceptance('a', 'terms', 2, new DateTimeImmutable('2026-05-01 10:00'), AcceptanceChannel::Form));
-        $acceptances->append(new Acceptance('b', 'terms', 3, new DateTimeImmutable('2026-04-01 10:00'), AcceptanceChannel::Form));
-        $acceptances->append(new Acceptance('c', 'privacy', 3, new DateTimeImmutable('2026-05-01 10:00'), AcceptanceChannel::Form));
+        $acceptances->append(new Acceptance('a', 'terms', 1, new DateTimeImmutable('2026-05-01 10:00 UTC'), AcceptanceChannel::Form));
+        $acceptances->append(new Acceptance('a', 'terms', 2, new DateTimeImmutable('2026-05-01 10:00 UTC'), AcceptanceChannel::Form));
+        $acceptances->append(new Acceptance('b', 'terms', 3, new DateTimeImmutable('2026-04-01 10:00 UTC'), AcceptanceChannel::Form));
+        $acceptances->append(new Acceptance('c', 'privacy', 3, new DateTimeImmutable('2026-05-01 10:00 UTC'), AcceptanceChannel::Form));
 
         self::assertSame(['a', 'b'], $this->sorted($acceptances->compliant('terms', ['a', 'b', 'c'], 2)));
         self::assertSame(['b'], $acceptances->compliant('terms', ['a', 'b', 'c'], 3));
-        self::assertSame(['a'], $acceptances->compliant('terms', ['a', 'b', 'c'], 2, new DateTimeImmutable('2026-05-01 10:00')));
-        self::assertSame([], $acceptances->compliant('terms', ['a', 'b'], 2, new DateTimeImmutable('2026-05-01 10:00:01')));
+        self::assertSame(['a'], $acceptances->compliant('terms', ['a', 'b', 'c'], 2, new DateTimeImmutable('2026-05-01 10:00 UTC')));
+        self::assertSame([], $acceptances->compliant('terms', ['a', 'b'], 2, new DateTimeImmutable('2026-05-01 10:00:01 UTC')));
         self::assertSame(['a'], $acceptances->compliant('terms', ['a'], 1));
         self::assertSame([], $acceptances->compliant('terms', [], 1));
     }
@@ -321,7 +321,7 @@ final class DbalStoresTest extends TestCase
         self::assertNull($read->number($row, 'word'));
         self::assertNull($read->number($row, 'float'));
         self::assertNull($read->number($row, 'missing'));
-        self::assertEquals(new DateTimeImmutable('2026-05-01 10:00:00'), $read->moment($row, 'moment'));
+        self::assertEquals(new DateTimeImmutable('2026-05-01 10:00:00 UTC'), $read->moment($row, 'moment'));
         self::assertNull($read->moment($row, 'bad'));
         self::assertNull($read->moment($row, 'none'));
         self::assertNull($read->moment($row, 'missing'));

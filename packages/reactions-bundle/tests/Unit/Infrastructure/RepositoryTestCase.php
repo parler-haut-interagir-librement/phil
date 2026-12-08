@@ -94,7 +94,7 @@ abstract class RepositoryTestCase extends TestCase
         $reaction = $this->first($this->one, 'ada');
         self::assertInstanceOf(Reaction::class, $reaction);
 
-        $reaction->changeTo('thanks', new DateTimeImmutable('2026-06-01 09:00:00'));
+        $reaction->changeTo('thanks', new DateTimeImmutable('2026-06-01 09:00:00 UTC'));
         $this->store->save($reaction);
 
         self::assertSame(['thanks', '2026-06-01 09:00:00'], [$this->first($this->one, 'ada')?->code(), $this->first($this->one, 'ada')?->reactedAt()->format('Y-m-d H:i:s')]);
@@ -211,6 +211,6 @@ abstract class RepositoryTestCase extends TestCase
 
     private function add(string $id, ResourceReference $content, string $member, string $code): void
     {
-        $this->store->add(Reaction::of($id, $content, $member, $code, new DateTimeImmutable('2026-05-01 10:00:00')));
+        $this->store->add(Reaction::of($id, $content, $member, $code, new DateTimeImmutable('2026-05-01 10:00:00 UTC')));
     }
 }
