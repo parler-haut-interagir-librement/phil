@@ -20,13 +20,13 @@ final class ConventionTest extends TestCase
 {
     public function testAConventionKeepsItsDaysWithoutTheirTime(): void
     {
-        $convention = Convention::of('fall-con', 'Fall Con', new DateTimeImmutable('2026-12-20 09:00'), new DateTimeImmutable('2026-12-20 18:00'));
+        $convention = Convention::of('fall-con', 'Fall Con', new DateTimeImmutable('2026-12-20 09:00 UTC'), new DateTimeImmutable('2026-12-20 18:00 UTC'));
 
         self::assertSame(['2026-12-20 00:00', '2026-12-20 00:00'], [$convention->startsOn()->format('Y-m-d H:i'), $convention->endsOn()->format('Y-m-d H:i')]);
-        self::assertTrue($convention->meets(new DateTimeImmutable('2026-12-20 23:59'), new DateTimeImmutable('2026-12-30')));
-        self::assertTrue($convention->meets(new DateTimeImmutable('2026-12-01'), new DateTimeImmutable('2026-12-20 00:01')));
-        self::assertFalse($convention->meets(new DateTimeImmutable('2026-12-21'), new DateTimeImmutable('2026-12-30')));
-        self::assertFalse($convention->meets(new DateTimeImmutable('2026-12-01'), new DateTimeImmutable('2026-12-19 23:59')));
+        self::assertTrue($convention->meets(new DateTimeImmutable('2026-12-20 23:59 UTC'), new DateTimeImmutable('2026-12-30 UTC')));
+        self::assertTrue($convention->meets(new DateTimeImmutable('2026-12-01 UTC'), new DateTimeImmutable('2026-12-20 00:01 UTC')));
+        self::assertFalse($convention->meets(new DateTimeImmutable('2026-12-21 UTC'), new DateTimeImmutable('2026-12-30 UTC')));
+        self::assertFalse($convention->meets(new DateTimeImmutable('2026-12-01 UTC'), new DateTimeImmutable('2026-12-19 23:59 UTC')));
     }
 
     /**
@@ -51,7 +51,7 @@ final class ConventionTest extends TestCase
 
     public function testAQuantityIsZeroOrMoreOfAValidSku(): void
     {
-        $convention = Convention::of('fall', 'Fall Con', new DateTimeImmutable('2026-12-20'), new DateTimeImmutable('2026-12-21'));
+        $convention = Convention::of('fall', 'Fall Con', new DateTimeImmutable('2026-12-20 UTC'), new DateTimeImmutable('2026-12-21 UTC'));
         $quantity = ConventionQuantity::of($convention, 'SHIRT-M', 0);
         $quantity->change(4);
 

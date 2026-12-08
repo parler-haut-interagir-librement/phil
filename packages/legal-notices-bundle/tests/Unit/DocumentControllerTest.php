@@ -54,7 +54,7 @@ final class DocumentControllerTest extends TestCase
             new ScheduleRetentionDurations(new FixedSchedule()),
             new ListedConsent([new ConsentCategory('necessary', true, ['en' => 'Necessary']), new ConsentCategory('analytics', false, ['en' => 'Audience'])]),
         );
-        $controller = new DocumentController($notices, $this->twig(), new MockClock(new DateTimeImmutable('2026-12-15')), 'layout.html.twig');
+        $controller = new DocumentController($notices, $this->twig(), new MockClock(new DateTimeImmutable('2026-12-15 UTC')), 'layout.html.twig');
 
         self::assertSame('privacy_policy|2|<p>Policy</p>||[{"label":"users","period":"2 years"},{"label":"orders","period":"the end of the warranty"},{"label":"logs","period":"not set yet"}]|[{"label":"Necessary","description":null,"necessary":true,"cookies":[]},{"label":"Audience","description":null,"necessary":false,"cookies":[]}]|2|-|2026-12-15|layout.html.twig', $controller->current($this->request('en'), 'privacy_policy')->getContent());
     }
@@ -85,7 +85,7 @@ final class DocumentControllerTest extends TestCase
 
     public function testWhatIsNotThereIsNotFound(): void
     {
-        $empty = new DocumentController(Kit::notices(), $this->twig(), new MockClock(new DateTimeImmutable('2026-10-01')), 'layout.html.twig');
+        $empty = new DocumentController(Kit::notices(), $this->twig(), new MockClock(new DateTimeImmutable('2026-10-01 UTC')), 'layout.html.twig');
         $cases = [
             'an unknown document' => fn (): Response => $this->controller()->current($this->request('en'), 'terms'),
             'nothing in force' => static fn (): Response => $empty->current(new Request(), 'legal_notice'),
@@ -115,14 +115,14 @@ final class DocumentControllerTest extends TestCase
             new ListedConsent([new ConsentCategory('analytics', false, ['en' => 'Audience', 'fr' => 'Mesure'], ['fr' => 'Pages'], ['_pk'])]),
         );
 
-        return new DocumentController($notices, $this->twig(), new MockClock(new DateTimeImmutable('2026-12-15')), 'layout.html.twig', $retention, $consent);
+        return new DocumentController($notices, $this->twig(), new MockClock(new DateTimeImmutable('2026-12-15 UTC')), 'layout.html.twig', $retention, $consent);
     }
 
     private function twig(): Environment
     {
         return new Environment(new ArrayLoader([
-            '@PhilLegalNotices/document.html.twig' => '{{ type.value }}|{{ version.number }}|{{ html|raw }}|{{ summary }}|{{ retention|json_encode|raw }}|{{ consent|json_encode|raw }}|{{ in_force.number|default("-") }}|{{ upcoming.number|default("-") }}|{{ now|date("Y-m-d") }}|{{ layout }}',
-            '@PhilLegalNotices/history.html.twig' => '{{ type.value }}|{% for version in versions %}{{ version.number }},{% endfor %}|{{ in_force.number|default("-") }}|{{ upcoming.number|default("-") }}|{{ now|date("Y-m-d") }}|{{ layout }}',
+            '@PhilLegalNotices/document.html.twig' => '{{ type.value }}|{{ version.number }}|{{ html|raw }}|{{ summary }}|{{ retention|json_encode|raw }}|{{ consent|json_encode|raw }}|{{ in_force.number|default("-") }}|{{ upcoming.number|default("-") }}|{{ now|date("Y-m-d", false) }}|{{ layout }}',
+            '@PhilLegalNotices/history.html.twig' => '{{ type.value }}|{% for version in versions %}{{ version.number }},{% endfor %}|{{ in_force.number|default("-") }}|{{ upcoming.number|default("-") }}|{{ now|date("Y-m-d", false) }}|{{ layout }}',
         ]), ['strict_variables' => true]);
     }
 

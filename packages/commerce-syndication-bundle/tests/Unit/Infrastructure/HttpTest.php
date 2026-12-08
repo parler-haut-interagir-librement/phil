@@ -207,7 +207,7 @@ final class HttpTest extends TestCase
 
     private function request(string $id, string $body): Request
     {
-        $headers = new Signer()->sign(WebhookId::fromString($id), WebhookTimestamp::fromDateTime(new DateTimeImmutable('2026-11-03 10:00:00')), $body, Partners::supplierKey())->toArray();
+        $headers = new Signer()->sign(WebhookId::fromString($id), WebhookTimestamp::fromDateTime(new DateTimeImmutable('2026-11-03 10:00:00 UTC')), $body, Partners::supplierKey())->toArray();
         $server = [];
 
         foreach ($headers as $name => $value) {

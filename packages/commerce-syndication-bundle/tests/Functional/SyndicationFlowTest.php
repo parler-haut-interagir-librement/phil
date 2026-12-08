@@ -80,7 +80,7 @@ final class SyndicationFlowTest extends KernelTestCase
         self::assertSame(['TEA-1'], $repository->findPartner('reseller')?->skus());
         self::assertSame(['reseller'], array_map(static fn (Partner $partner): string => $partner->code, $repository->resellersFed('TEA-1')), 'the index is kept by the listener the bundle registers');
 
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $this->service(Publisher::class, Publisher::class)->publish('TEA-1', 'Green tea', Money::of(1_000, Currency::of('CAD')), 'food', 4, true, $at);
         $this->entityManager->flush();
         $this->entityManager->clear();
@@ -102,7 +102,7 @@ final class SyndicationFlowTest extends KernelTestCase
      */
     public function testAMessageIsClaimedByOneRunOnly(): void
     {
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $this->service(Publisher::class, Publisher::class)->publish('TEA-1', 'Green tea', Money::of(1_000, Currency::of('CAD')), 'food', 4, true, $at);
         $this->entityManager->flush();
         $this->entityManager->clear();
@@ -120,7 +120,7 @@ final class SyndicationFlowTest extends KernelTestCase
      */
     public function testThePricesInEffectAreReadBack(): void
     {
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $publisher = $this->service(Publisher::class, Publisher::class);
 
         foreach ([[1_000, '-20 days'], [1_100, '-10 days'], [1_200, '-2 days'], [1_300, '-1 day']] as [$retail, $when]) {
@@ -141,7 +141,7 @@ final class SyndicationFlowTest extends KernelTestCase
      */
     public function testTheRetentionPurgesOldMessages(): void
     {
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $repository = $this->service(PartnerRepository::class, PartnerRepository::class);
         $reseller = $repository->findPartner('reseller');
         $supplier = $repository->findPartner('supplier');
@@ -197,7 +197,7 @@ final class SyndicationFlowTest extends KernelTestCase
         $ledger = $this->service(LedgerRepository::class, LedgerRepository::class);
         $partner = $this->service(PartnerRepository::class, PartnerRepository::class)->findPartner('supplier');
         self::assertNotNull($partner);
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $ledger->record(LedgerEntry::of($partner, 'A-1', Money::of(-700, Currency::of('CAD')), $at));
         $ledger->record(LedgerEntry::of($partner, 'A-2', Money::of(-300, Currency::of('CAD')), $at->modify('+1 hour')));
 
@@ -227,7 +227,7 @@ final class SyndicationFlowTest extends KernelTestCase
             $ledger = $this->service(LedgerRepository::class, LedgerRepository::class);
             $reseller = $this->service(PartnerRepository::class, PartnerRepository::class)->findPartner('reseller');
             self::assertNotNull($reseller);
-            $at = new DateTimeImmutable('2026-11-12 22:30:00');
+            $at = new DateTimeImmutable('2026-11-12 22:30:00 America/Toronto');
             $ledger->record(LedgerEntry::of($reseller, 'R-77', Money::of(2_100, Currency::of('CAD')), $at, [['sku' => 'TEA-1', 'quantity' => 3, 'unit_cost' => 700]]));
             $this->entityManager->flush();
 

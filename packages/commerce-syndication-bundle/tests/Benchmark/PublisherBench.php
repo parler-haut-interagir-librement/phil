@@ -38,7 +38,7 @@ final readonly class PublisherBench
 
     public function __construct()
     {
-        $this->at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $this->at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $this->retail = Money::of(2_000, Currency::of('CAD'));
         $this->entityManager = Database::entityManager();
         $this->repository = new DoctrineSyndicationRepository($this->entityManager);

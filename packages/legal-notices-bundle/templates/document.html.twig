@@ -15,10 +15,10 @@
         {% set standing = 'page.withdrawn'|trans({}, domain) %}
         {% set variant = 'destructive' %}
     {% elseif in_force is not null and in_force.number == version.number %}
-        {% set standing = 'page.in_force'|trans({'%date%': version.effectiveAt|date('Y-m-d')}, domain) %}
+        {% set standing = 'page.in_force'|trans({'%date%': version.effectiveAt|date('Y-m-d', false)}, domain) %}
         {% set variant = 'default' %}
     {% elseif version.effectiveAt > now %}
-        {% set standing = 'page.upcoming'|trans({'%date%': version.effectiveAt|date('Y-m-d')}, domain) %}
+        {% set standing = 'page.upcoming'|trans({'%date%': version.effectiveAt|date('Y-m-d', false)}, domain) %}
         {% set variant = 'outline' %}
     {% else %}
         {% set standing = 'page.superseded'|trans({}, domain) %}
@@ -36,7 +36,7 @@
                 <p>{{ 'page.summary'|trans({'%summary%': summary}, domain) }}</p>
             {% endif %}
             {% if upcoming is not null and upcoming.number != version.number %}
-                <p><a href="{{ path('phil_legal_notices_' ~ type.value ~ '_version', {number: upcoming.number}) }}">{{ 'page.next'|trans({'%version%': upcoming.number, '%date%': upcoming.effectiveAt|date('Y-m-d')}, domain) }}</a></p>
+                <p><a href="{{ path('phil_legal_notices_' ~ type.value ~ '_version', {number: upcoming.number}) }}">{{ 'page.next'|trans({'%version%': upcoming.number, '%date%': upcoming.effectiveAt|date('Y-m-d', false)}, domain) }}</a></p>
             {% endif %}
         </header>
 

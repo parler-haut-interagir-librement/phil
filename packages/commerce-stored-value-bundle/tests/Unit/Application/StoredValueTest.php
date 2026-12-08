@@ -59,7 +59,7 @@ final class StoredValueTest extends TestCase
     {
         $this->instruments = new InMemoryInstruments();
         $this->payments = new InMemoryPayments();
-        $this->at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $this->at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
     }
 
     public function testAGivenCardMayExpireAndAPaidOneMayNot(): void

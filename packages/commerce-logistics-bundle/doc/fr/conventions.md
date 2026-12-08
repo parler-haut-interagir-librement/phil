@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f104a6a8358af9e79f2c7e60a47f199f5a10f501c9d34f0dcc48805b3c9d3ded -->
+<!-- phil-dev source-sha256=73a125b252b2903c89e7e0e5bdb1f6b749434df0863410a6dcde279fb37a9bb6 -->
 <!-- phil-dev source-sha256=0 -->
 # Conventions
 
@@ -38,6 +38,10 @@ une quantité est saisie pour une convention quelconque :
 Les autres lignes sont réservées comme d'habitude, et un manque sur elles refuse quand même la commande avant que
 quoi que ce soit n'aille à l'impression. Dès que des unités sont allées à l'impression, le chemin de la commande est
 décidé : la réserver de nouveau ne change rien.
+
+Les jours d'une convention sont des jours du calendrier, de minuit à minuit. Les colonnes `date` ne gardent que le
+jour, relu à minuit dans le fuseau par défaut de PHP : planifiez une convention avec des dates dans ce fuseau, pour
+qu'elle soit proche aux mêmes moments avant et après la base de données.
 
 Une commande compte comme passée en ligne quand elle n'a aucun canal, ou quand son canal est l'un des `online_channels`.
 Une commande d'un autre canal — la caisse de la convention elle-même — prend dans le stock comme toute commande.

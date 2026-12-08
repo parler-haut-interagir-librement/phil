@@ -97,8 +97,8 @@ final class ShippingLabelsTest extends TestCase
     {
         $labels = new ShippingLabels([$this->carrier('courier', []), $this->carrier('post', [])], $this->costs);
         $label = $labels->label('post', $this->labelRequest());
-        $shipment = Shipment::of('ORDER-1', ['product:A' => 1], new DateTimeImmutable('2026-11-11'), 'post', $label->tracking);
-        $at = new DateTimeImmutable('2026-11-11 12:00');
+        $shipment = Shipment::of('ORDER-1', ['product:A' => 1], new DateTimeImmutable('2026-11-11 UTC'), 'post', $label->tracking);
+        $at = new DateTimeImmutable('2026-11-11 12:00 UTC');
 
         $cost = $labels->recordLabel($shipment, $label, $at);
 
@@ -129,7 +129,7 @@ final class ShippingLabelsTest extends TestCase
 
         self::assertSame([1_500, 0, 1_500], $this->margin($labels->margin($order)));
 
-        $at = new DateTimeImmutable('2026-11-11');
+        $at = new DateTimeImmutable('2026-11-11 UTC');
         $labels->record(Shipment::of('ORDER-1', ['product:A' => 1], $at), 'post', 'RP', Money::of(1_266, $cad), $at);
         $labels->record(Shipment::of('ORDER-1', ['product:B' => 1], $at), 'post', 'RP', Money::of(900, $cad), $at, 'T-2');
         $labels->record(Shipment::of('ORDER-2', ['product:A' => 1], $at), 'post', 'RP', Money::of(5_000, $cad), $at);

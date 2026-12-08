@@ -25,7 +25,7 @@ final class MessageRetentionTest extends TestCase
     public function testWhatEndedBeforeTheRetentionIsDeleted(): void
     {
         $store = new InMemorySyndication();
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $delivered = $this->message($store, $at->modify('-91 days'));
         $delivered->delivered($at->modify('-91 days'));
 
@@ -48,7 +48,7 @@ final class MessageRetentionTest extends TestCase
     public function testTheCommandPurgesAndSaysHowMuch(): void
     {
         $store = new InMemorySyndication();
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $this->message($store, $at->modify('-10 days'))->delivered($at->modify('-10 days'));
         $tester = new CommandTester(new PurgeMessagesCommand(new MessageRetention($store, 7), new MockClock($at)));
 

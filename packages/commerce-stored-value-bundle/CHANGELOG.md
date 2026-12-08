@@ -4,6 +4,13 @@ All notable changes to `phil/commerce-stored-value-bundle` will be documented in
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- The tests give their instants in UTC, as the mock clocks do: run outside UTC, a card that had expired was still
+  usable, and a refund to it seemed to go nowhere.
+
 ## 0.2.2-alpha - 2026-12-01
 
 ### Changed

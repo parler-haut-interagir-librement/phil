@@ -34,7 +34,7 @@ final class LinksTest extends TestCase
 
     public function testALinkVerifiesItsAddressOnce(): void
     {
-        $services = new Services(date('Y-m-d H:i:s'));
+        $services = new Services($this->systemNow());
         $links = new SignedLinks(self::SECRET, $services->clock);
         $account = $services->account();
         $link = $links->sign(SignedLinks::VERIFY, $account);
@@ -52,7 +52,7 @@ final class LinksTest extends TestCase
 
     public function testAResetLinkStopsWorkingOnceThePasswordChangedOrItExpired(): void
     {
-        $services = new Services(date('Y-m-d H:i:s'));
+        $services = new Services($this->systemNow());
         $links = new SignedLinks(self::SECRET, $services->clock, 100, 60);
         $account = $services->account();
         $link = $links->sign(SignedLinks::RESET, $account);
@@ -73,7 +73,7 @@ final class LinksTest extends TestCase
 
     public function testTheLinksSentByEmail(): void
     {
-        $services = new Services(date('Y-m-d H:i:s'));
+        $services = new Services($this->systemNow());
         $mailer = new RecordingMailer();
         $links = new AccountLinks(new SignedLinks(self::SECRET, $services->clock), $this->urls(), $services->accounts, $services->journal, $mailer);
         $account = $services->account();
@@ -115,7 +115,7 @@ final class LinksTest extends TestCase
 
     public function testALinkConfirmsTheAddressThatWaitsOnceAndTheFormerOneIsTold(): void
     {
-        $services = new Services(date('Y-m-d H:i:s'));
+        $services = new Services($this->systemNow());
         $mailer = new RecordingMailer();
         $signed = new SignedLinks(self::SECRET, $services->clock, 100, 60);
         $links = new AccountLinks($signed, $this->urls(), $services->accounts, $services->journal, $mailer);
@@ -160,7 +160,7 @@ final class LinksTest extends TestCase
 
     public function testAStoredLinkWorksOnceAndCanBeRevoked(): void
     {
-        $services = new Services(date('Y-m-d H:i:s'));
+        $services = new Services($this->systemNow());
         $tokens = new InMemoryLinkTokenRepository();
         $links = new SignedLinks(self::SECRET, $services->clock, 100, 60, $tokens);
         $account = $services->account();
@@ -213,7 +213,7 @@ final class LinksTest extends TestCase
 
     public function testTheLinksOfAnAccountAreRevokedAndJournaled(): void
     {
-        $services = new Services(date('Y-m-d H:i:s'));
+        $services = new Services($this->systemNow());
         $stored = new SignedLinks(self::SECRET, $services->clock, tokens: new InMemoryLinkTokenRepository());
         $links = new AccountLinks($stored, $this->urls(), $services->accounts, $services->journal);
         $account = $services->account();
@@ -237,7 +237,7 @@ final class LinksTest extends TestCase
 
     public function testAChangeThatFailsLeavesTheLinkWorking(): void
     {
-        $services = new Services(date('Y-m-d H:i:s'));
+        $services = new Services($this->systemNow());
         $tokens = new InMemoryLinkTokenRepository();
         $transactions = new class($tokens) implements Transactions {
             public int $rollbacks = 0;
@@ -290,7 +290,7 @@ final class LinksTest extends TestCase
 
     public function testWithoutMailerNothingIsSent(): void
     {
-        $services = new Services(date('Y-m-d H:i:s'));
+        $services = new Services($this->systemNow());
         $links = new AccountLinks(new SignedLinks(self::SECRET, $services->clock), $this->urls(), $services->accounts, $services->journal);
         $links->sendVerification($services->account());
         $links->requestPasswordReset('ada@example.com');
@@ -300,7 +300,7 @@ final class LinksTest extends TestCase
 
     public function testALinkIsGeneratedOnTheOriginWhenThereIsOne(): void
     {
-        $services = new Services(date('Y-m-d H:i:s'));
+        $services = new Services($this->systemNow());
         $origin = new class implements LinkOrigin {
             public int $generated = 0;
 
@@ -317,6 +317,15 @@ final class LinksTest extends TestCase
 
         self::assertSame('https://canonical.example/verify-email', $links->verificationUrl($services->account()));
         self::assertSame(1, $origin->generated);
+    }
+
+    /**
+     * The links are also checked against the system clock (SignatureHasher), and the MockClock of the fixture reads
+     * its time in UTC: the wall time of the default time zone would put it hours away from the system clock.
+     */
+    private function systemNow(): string
+    {
+        return gmdate('Y-m-d H:i:s');
     }
 
     private function urls(): UrlGenerator

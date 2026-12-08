@@ -11,6 +11,10 @@ use Phil\DddBundle\Domain\Exception\InvalidValue;
 /**
  * A convention the shop sells at, from its first day to its last: the stock prepared for it is entered per SKU — one
  * per size of a printed shirt — with `ConventionQuantity`.
+ *
+ * Its days are calendar days: they start at midnight in the time zone of the dates given, and the `date` columns read
+ * them back at midnight in the default time zone of PHP. Give them in that zone, so that `meets()` draws the same
+ * bounds before and after the database.
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'phil_commerce_logistics_convention')]

@@ -861,6 +861,27 @@ abstract class RepositoryTestCase extends TestCase
         self::assertNull($this->linkTokens()->get($id('d')));
     }
 
+    /**
+     * SignedLinks compares the expiry read back with the timestamp of the link: an application in a time zone other
+     * than UTC still finds the instant it stored (audit T1).
+     */
+    public function testALinkTokenKeepsItsInstantOutsideUtc(): void
+    {
+        $default = date_default_timezone_get();
+        date_default_timezone_set('America/Toronto');
+
+        try {
+            $now = new DateTimeImmutable('@1794650400');
+            $this->linkTokens()->save(LinkToken::issue(str_repeat('e', 64), self::ADA, 'reset', 'fingerprint-e', $now->modify('+1 hour'), $now));
+            $this->clear();
+
+            $token = $this->linkTokens()->get(str_repeat('e', 64));
+            self::assertSame([1794654000, 1794650400], [$token?->expiresAt()->getTimestamp(), $token?->createdAt()->getTimestamp()]);
+        } finally {
+            date_default_timezone_set($default);
+        }
+    }
+
     public function testAnAddressIsFoldedAsText(): void
     {
         $now = new DateTimeImmutable('2026-11-14 10:00:00');

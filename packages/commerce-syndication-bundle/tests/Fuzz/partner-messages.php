@@ -27,7 +27,7 @@ if (!is_string($autoload)) {
 require $autoload;
 
 $partner = Partner::of('supplier', 'The supplier', PartnerRole::Supplier, 'https://supplier.example/in', 'whpk_iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w=');
-$at = new DateTimeImmutable('2026-11-12 10:00:00');
+$at = new DateTimeImmutable('2026-11-12 10:00:00 UTC');
 
 /** @var PhpFuzzer\Config $config */
 $config->setTarget(static function (string $input) use ($partner, $at): void {

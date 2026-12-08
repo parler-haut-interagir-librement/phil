@@ -199,7 +199,7 @@ final class LogisticsFlowTest extends KernelTestCase
     {
         $entityManager = $this->service('doctrine.orm.entity_manager', EntityManagerInterface::class);
         $cad = Currency::of('CAD');
-        $at = new DateTimeImmutable('2026-11-11 12:00');
+        $at = new DateTimeImmutable('2026-11-11 12:00 UTC');
         $first = Shipment::of('ORDER-9', ['product:A' => 1], $at, 'canada_post', '1234567890123456');
         $second = Shipment::of('ORDER-9', ['product:B' => 1], $at->modify('+1 hour'));
         $shipments = $this->service(ShipmentRepository::class, ShipmentRepository::class);
@@ -281,14 +281,14 @@ final class LogisticsFlowTest extends KernelTestCase
         $purchasing->receive('PO-1', ['DICE' => 3, 'CONSOLE' => 1], $at);
 
         $stock->allowBackorders('DICE');
-        $conventions->schedule('fall-con', 'Fall Con', new DateTimeImmutable('2026-12-20'), new DateTimeImmutable('2026-12-21'));
-        $conventions->schedule('spring-con', 'Spring Con', new DateTimeImmutable('2027-04-20'), new DateTimeImmutable('2027-04-21'));
+        $conventions->schedule('fall-con', 'Fall Con', new DateTimeImmutable('2026-12-20 UTC'), new DateTimeImmutable('2026-12-21 UTC'));
+        $conventions->schedule('spring-con', 'Spring Con', new DateTimeImmutable('2027-04-20 UTC'), new DateTimeImmutable('2027-04-21 UTC'));
         $conventions->enter('fall-con', 'SHIRT-M', 20);
         $this->entityManager()->flush();
         $this->service(SerialNumbers::class, SerialNumbers::class)->register('CONSOLE', 'warehouse', ['SN-1'], $at);
         $waves = $this->service(ShippingWaves::class, ShippingWaves::class);
-        $waves->plan('december', 'December run', new DateTimeImmutable('2026-12-10'));
-        $waves->plan('released', 'Already gone', new DateTimeImmutable('2026-11-10'));
+        $waves->plan('december', 'December run', new DateTimeImmutable('2026-12-10 UTC'));
+        $waves->plan('released', 'Already gone', new DateTimeImmutable('2026-11-10 UTC'));
         $waves->release('released', $at);
         $waves->assign('2026-0001', 'december');
         $this->entityManager()->flush();
@@ -311,7 +311,7 @@ final class LogisticsFlowTest extends KernelTestCase
         self::assertSame(['DICE'], array_map(static fn (StockPolicy $policy): string => $policy->sku, $this->service(StockPolicyRepository::class, StockPolicyRepository::class)->policiesOf(['DICE', 'MAP'])));
         $conventionRepository = $this->service(ConventionRepository::class, ConventionRepository::class);
         self::assertSame(['fall-con'], array_map(static fn (Convention $convention): string => $convention->code, $conventionRepository->conventionsMeeting($at, $at->modify('+30 days'))));
-        self::assertSame([], $conventionRepository->conventionsMeeting(new DateTimeImmutable('2026-12-22'), new DateTimeImmutable('2027-04-19')));
+        self::assertSame([], $conventionRepository->conventionsMeeting(new DateTimeImmutable('2026-12-22 UTC'), new DateTimeImmutable('2027-04-19 UTC')));
         self::assertSame(['SHIRT-M'], $conventionRepository->conventionSkus(['DICE', 'SHIRT-M']));
         self::assertSame([], $conventionRepository->conventionSkus([]));
         self::assertSame([['SHIRT-M', 1]], array_map(static fn (PrintJob $job): array => [$job->sku, $job->quantity], $conventionRepository->printJobsOf('2026-0001')));

@@ -16,7 +16,7 @@
             {% set current = in_force is not null and in_force.number == version.number %}
             <li>
                 <a href="{{ path('phil_legal_notices_' ~ type.value ~ '_version', {number: version.number}) }}"{% if current %} aria-current="page"{% endif %}>{{ 'page.version'|trans({'%version%': version.number}, domain) }}</a>
-                {{ 'history.effective_on'|trans({'%date%': version.effectiveAt|date('Y-m-d')}, domain) }}
+                {{ 'history.effective_on'|trans({'%date%': version.effectiveAt|date('Y-m-d', false)}, domain) }}
                 {% if version.state.value == 'withdrawn' %}
                     {% component (phil_legal_notices_kit('Badge')) with {variant: 'destructive'} %}{% block content %}{{ 'page.withdrawn'|trans({}, domain) }}{% endblock %}{% endcomponent %}
                 {% elseif current %}

@@ -28,7 +28,7 @@ final class DeliverMessagesCommandTest extends TestCase
         $store->addPartner(Partners::reseller());
 
         for ($queued = 0; $queued < 3; ++$queued) {
-            $store->queue(OutgoingMessage::to(Partners::reseller(), 'product.updated', [], new DateTimeImmutable('2026-11-03 09:00:00')));
+            $store->queue(OutgoingMessage::to(Partners::reseller(), 'product.updated', [], new DateTimeImmutable('2026-11-03 09:00:00 UTC')));
         }
 
         $entityManager = $this->createMock(EntityManagerInterface::class);

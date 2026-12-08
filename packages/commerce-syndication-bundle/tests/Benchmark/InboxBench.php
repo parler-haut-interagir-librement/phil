@@ -46,7 +46,7 @@ final class InboxBench
 
     public function __construct()
     {
-        $this->at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $this->at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $this->entityManager = Database::entityManager();
         $this->repository = new DoctrineSyndicationRepository($this->entityManager);
         $this->inbox = new Inbox($this->repository, $this->repository, $this->repository, $this->repository, $this->repository, 'shop', 300);

@@ -34,6 +34,6 @@ if ($wait > 0) {
     usleep((int) ($wait * 1_000_000));
 }
 
-$issuance = $cards->issueFor($order, new DateTimeImmutable('2026-11-20 10:05:00'));
+$issuance = $cards->issueFor($order, new DateTimeImmutable('2026-11-20 10:05:00 UTC'));
 
 echo count($issuance->issued).'/'.count($issuance->cards);

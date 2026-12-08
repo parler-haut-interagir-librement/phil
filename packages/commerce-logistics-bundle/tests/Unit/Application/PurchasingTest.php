@@ -42,7 +42,7 @@ final class PurchasingTest extends TestCase
 
     public function testGoodsAreReceivedAgainstTheirPurchaseOrderIntoTheJournal(): void
     {
-        $order = $this->purchasing->order('PO-1', 'Dice Works', 'warehouse', ['DICE' => 10, '1234' => 4], $this->at, new DateTimeImmutable('2026-11-20 15:00'));
+        $order = $this->purchasing->order('PO-1', 'Dice Works', 'warehouse', ['DICE' => 10, '1234' => 4], $this->at, new DateTimeImmutable('2026-11-20 15:00 UTC'));
 
         self::assertSame([PurchaseState::Open, '2026-11-20 00:00'], [$order->state(), $order->expectedOn()?->format('Y-m-d H:i')]);
         self::assertSame(14, $this->purchasing->onOrder('DICE') + $this->purchasing->onOrder('1234'));
@@ -177,7 +177,7 @@ final class PurchasingTest extends TestCase
     public function testTheExpectedDayMoves(): void
     {
         $order = $this->purchasing->order('PO-1', 'Dice Works', 'warehouse', ['DICE' => 2], $this->at);
-        $order->expectOn(new DateTimeImmutable('2026-12-01 13:00'));
+        $order->expectOn(new DateTimeImmutable('2026-12-01 13:00 UTC'));
         self::assertSame('2026-12-01 00:00', $order->expectedOn()?->format('Y-m-d H:i'));
 
         $order->expectOn(null);

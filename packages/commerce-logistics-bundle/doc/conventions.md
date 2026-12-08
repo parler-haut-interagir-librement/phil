@@ -36,6 +36,10 @@ for any convention:
 The other lines are reserved as usual, and a shortage on them still refuses the order before anything goes to print.
 Once some units went to print, the order's route is decided: reserving it again changes nothing.
 
+The days of a convention are calendar days, from midnight to midnight. The `date` columns keep only the day, read back
+at midnight in the default time zone of PHP: schedule a convention with dates in that zone, so that it is near at the
+same moments before and after the database.
+
 An order counts as placed online when it has no channel, or when its channel is one of `online_channels`. An order of
 another channel — the till at the convention itself — takes from stock as any order does.
 

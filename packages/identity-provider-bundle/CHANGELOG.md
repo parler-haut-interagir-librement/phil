@@ -13,6 +13,8 @@ phil/privacy-bundle. See [Upgrading from 0.4](doc/installation.md#upgrading-from
 
 ### Added
 
+- A test of each store reads a link token back in America/Toronto at the instant it was stored (audit T1, fixed by
+  the `datetime_utc_immutable` columns); the tests of the links start their mock clock at the system time in UTC.
 - `AccountErasure` gives out and erases what the bundle holds of an account. `export()` gives the account, its
   addresses, sessions, passkeys, second factors, linked identities, consents and active tokens, never a secret;
   `erase()` closes the sessions with the back-channel logout, revokes the families of the other tokens, deletes the

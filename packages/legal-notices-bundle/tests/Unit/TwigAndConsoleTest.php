@@ -45,7 +45,7 @@ final class TwigAndConsoleTest extends TestCase
 {
     public function testTheFooterLinks(): void
     {
-        $links = new FooterLinks(Kit::notices(), $this->urls(), new MockClock(new DateTimeImmutable('2026-11-15')), ['terms', 'code_of_conduct']);
+        $links = new FooterLinks(Kit::notices(), $this->urls(), new MockClock(new DateTimeImmutable('2026-11-15 UTC')), ['terms', 'code_of_conduct']);
 
         self::assertSame([
             ['url' => '/legal', 'label' => 'link.legal_notice', 'domain' => 'phil_legal_notices'],
@@ -55,7 +55,7 @@ final class TwigAndConsoleTest extends TestCase
         self::assertSame([
             ['url' => '/legal', 'label' => 'link.legal_notice', 'domain' => 'phil_legal_notices'],
             ['url' => '/privacy', 'label' => 'link.privacy_policy', 'domain' => 'phil_legal_notices'],
-        ], new FooterLinks(Kit::notices(), $this->urls(), new MockClock(new DateTimeImmutable('2026-12-01')))->links());
+        ], new FooterLinks(Kit::notices(), $this->urls(), new MockClock(new DateTimeImmutable('2026-12-01 UTC')))->links());
 
         self::assertSame($links->links(), new LegalNoticesExtension($links)->links());
         self::assertSame('/legal /terms/terms /terms/code_of_conduct · Table:Row', $this->render(new LegalNoticesExtension($links), "{% for link in phil_legal_notices_links() %}{{ link.url }}{{ loop.last ? '' : ' ' }}{% endfor %} · {{ phil_legal_notices_kit('Table:Row') }}"));
@@ -105,7 +105,7 @@ final class TwigAndConsoleTest extends TestCase
         $events = new EventDispatcher();
         $announced = new Announcements();
         $events->addListener(DocumentPublished::class, $announced->record(...));
-        $command = new AnnounceCommand(Kit::notices(), $events, new MockClock(new DateTimeImmutable('2026-12-02 00:00')));
+        $command = new AnnounceCommand(Kit::notices(), $events, new MockClock(new DateTimeImmutable('2026-12-02 00:00 UTC')));
         $tester = new CommandTester($command);
 
         self::assertSame(Command::SUCCESS, $tester->execute([]));
@@ -144,7 +144,7 @@ final class TwigAndConsoleTest extends TestCase
             }
         };
 
-        $links = new FooterLinks(Kit::notices(), $this->urls(), new MockClock(new DateTimeImmutable('2026-11-15')), ['terms'], [$provider])->links();
+        $links = new FooterLinks(Kit::notices(), $this->urls(), new MockClock(new DateTimeImmutable('2026-11-15 UTC')), ['terms'], [$provider])->links();
 
         self::assertCount(4, $links);
         self::assertSame([$link, $link], \array_slice($links, 2));
@@ -167,7 +167,7 @@ final class TwigAndConsoleTest extends TestCase
                 ];
             }
         };
-        $extension = new LegalNoticesExtension(new FooterLinks(Kit::notices(), $this->urls(), new MockClock(new DateTimeImmutable('2026-12-01')), [], [$provider]));
+        $extension = new LegalNoticesExtension(new FooterLinks(Kit::notices(), $this->urls(), new MockClock(new DateTimeImmutable('2026-12-01 UTC')), [], [$provider]));
         $loader = new FilesystemLoader();
         $loader->addPath(\dirname(__DIR__, 2).'/templates', 'PhilLegalNotices');
 

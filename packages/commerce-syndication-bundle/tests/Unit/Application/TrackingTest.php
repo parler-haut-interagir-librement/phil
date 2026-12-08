@@ -56,7 +56,7 @@ final class TrackingTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->at = new DateTimeImmutable('2026-11-12 10:00:00');
+        $this->at = new DateTimeImmutable('2026-11-12 10:00:00 UTC');
         $this->supplierSide = new InMemorySyndication();
         $this->resellerSide = new InMemorySyndication();
         $this->supplierHandler = new RecordingTrackingHandler();

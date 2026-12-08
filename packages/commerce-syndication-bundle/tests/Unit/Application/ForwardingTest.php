@@ -35,7 +35,7 @@ final class ForwardingTest extends TestCase
     protected function setUp(): void
     {
         $this->store = new InMemorySyndication();
-        $this->at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $this->at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $this->store->addPartner(Partners::supplier());
         $this->store->addPartner(Partners::supplier('other'));
         $this->stock('supplier', 'TEA-1', 700, 3);
