@@ -1,15 +1,24 @@
-<!-- phil-dev source-sha256=55581468f6eb69d43609d7a9da974cc49d56a1acb3dd2518b8952406e4b41ccd -->
+<!-- phil-dev source-sha256=13d6406e4a9b6ac20a9b3aed8d7fd4dcc52afeb02dea3059bcd52ec57b656c92 -->
 # Tests
 
 ## Les tests de la bibliothèque
 
 La suite `tests/Unit` teste chaque découpeur sur des jetons exacts et sur sa capacité à redonner son texte ;
 l'algorithme sur des scripts exacts — dont l'exemple de l'article de Myers —, sur la borne de modifications et sur la
-jonction des espaces. Pour chaque paire de listes de jetons jusqu'à cinq jetons de deux lettres et trois jetons de
-trois lettres, elle vérifie que le script redonne les deux listes, qu'il est normalisé et qu'il est le plus court, par
+jonction des espaces. Pour chaque paire de listes de jetons jusqu'à cinq jetons de deux lettres et trois jetons de trois
+lettres, elle vérifie que le script redonne les deux listes, qu'il est normalisé et qu'il est le plus court, par
 comparaison avec une plus longue sous-suite commune calculée à part. Elle teste aussi la liste de changements et ses
-positions en points de code ; le HTML du texte brut et du balisage ; l'appariement des documents — conservés,
-modifiés, déplacés, ajoutés, retirés, imbriqués, au-delà de la borne — et leur HTML.
+positions en points de code ; le HTML du texte brut et du balisage ; l'appariement des documents — conservés, modifiés,
+déplacés, ajoutés, retirés, imbriqués, au-delà de la borne — et leur HTML ; la fusion à trois versions sur des morceaux
+exacts et, pour chaque triplet de listes jusqu'à trois jetons de deux lettres, que ses morceaux redonnent la base et les
+deux côtés et qu'un côté laissé tel quel se fusionne sans conflit dans l'autre.
+
+Les cibles de fuzz `tokenizer` et `three-way-merge` passent les découpeurs et la fusion sur des entrées que personne
+n'a écrites, à partir des graines de `tests/Fuzz/corpus/` :
+
+```sh
+vendor/bin/phil-dev fuzz tokenizer three-way-merge
+```
 
 Depuis la racine du monodépôt :
 

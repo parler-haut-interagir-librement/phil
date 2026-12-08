@@ -16,6 +16,7 @@ return [
         // Each parser on inputs nobody wrote, from the seeds of tests/Fuzz/corpus/<target>.
         'targets' => [
             'tokenizer' => 'tests/Fuzz/tokenizer.php',
+            'three-way-merge' => 'tests/Fuzz/three-way-merge.php',
         ],
     ],
     // The page `composer bench:worker phil/text-diff` measures, served by FrankenPHP in worker mode.
