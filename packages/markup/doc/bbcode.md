@@ -111,6 +111,9 @@ is refused before it is read: see [The ceiling of a source](analyser.md#the-ceil
 - An inline tag holding a block is left out, its content kept; a `[spoiler]` holding blocks becomes a `toggle`.
 - A heading, a quote, a list item, a cell, a term, a definition and a footnote fold the blocks they hold into their
   inline content; a block with no inline content — a box, columns — is left out there, its paragraphs kept.
+- The rows `[tr]` of a source, the cells `[td]` and `[th]` its rows keep and the cells they fold into their sixty-fourth
+  are each bounded by the budget of table cells, `maxTableCells`, as the tags are read: one more refuses the source by
+  `InputTooComplex` before a table is made. See [The budget of table cells](analyser.md#the-budget-of-table-cells).
 - Tags nested deeper than 32 stay as written. Boxes and other containers of blocks nest as deep as UJO allows; one
   deeper is left out, its blocks kept.
 - The content of `[code]`, `[icode]`, `[img]`, `[html]`, `[var]`, `[metadata]` and `[style]` runs up to its closing

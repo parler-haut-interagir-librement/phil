@@ -54,6 +54,13 @@ of tables larger than a thousand rows of sixteen columns is refused.
   and 125 KB of Markdown rows of one byte under a header of sixty-four cells, each made sixty-four cells long, 2 GB. The cells of the
   tables of a source, written or added, are now counted as they are made, against a budget of 16,384 by default, as
   cmark-gfm bounds the cells it adds (`MAX_AUTOCOMPLETED_CELLS`): a reading takes under 40 MB of cells in any format.
+- BBCode kept every `[tr]`, `[td]` and `[th]` it lexed, some 400 bytes each, before the builder counted the cells:
+  half a megabyte of `[tr][td]x` took 80 MB before it was refused, and as much of rows left empty, never refused,
+  100 MB. The rows opened, the cells a row keeps and the cells it folds into its last are now each bounded by
+  `maxTableCells` as the tags are lexed: the same source is refused in about 15 MB. A row of cells past the sixty-fourth
+  joined each to the last as it came, in time growing with the square of their number (4,000 cells, half a second);
+  they are now joined once. `BBCode::close()`, quadratic on a source of tags left open, is gone: the parser of the
+  reader keeps the positions of the open tags of each name, and `BBCodeBench` reads a wide row too.
 - An address between angle brackets in Markdown and DokuWiki, a DokuWiki link `[[…]]` and a BBCode `[email]` become a
   `mailto:` link when `phil/email-address` reads them, instead of PHP's `FILTER_VALIDATE_EMAIL`, as in the other PHIL
   packages: an address whose domain is in another script, `andre@exemple.québec`, becomes a link; a quoted part before

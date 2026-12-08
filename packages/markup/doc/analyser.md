@@ -127,6 +127,12 @@ the cells it adds — and refuse the source whole by `Exception\InputTooComplex`
 constructor, and of `DefaultCompiler`, which gives it to the readers it builds: `MarkupReader::DEFAULT_MAX_TABLE_CELLS`
 — 16,384 — by default, a table of sixteen columns over a thousand rows, under 40 MB of memory.
 
+The BBCode reader bounds its tags as well, before it makes a table: a tag takes some 400 bytes once lexed, and half a
+megabyte of `[tr][td]x` took 80 MB before its cells were counted. The rows `[tr]` opened, the cells a row keeps — its
+first sixty-four — and the cells it folds into its last are each counted against the budget as the tags are lexed,
+and one more refuses the source the same way; more rows than the budget would add more cells than it to even out,
+unless every row is empty.
+
 ```php
 $reader = new BBCodeReader(maxTableCells: 65_536);   // larger tables, up to 140 MB
 $compiler = new DefaultCompiler(maxTableCells: 4_096); // comments: small tables only

@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Phil\Markup\Reader\BBCode;
 
+use Phil\Markup\Exception\InputTooComplex;
 use Phil\Markup\Lexer\Cursor;
 use Phil\Markup\Reader\Markdown\FrontMatter;
+use Phil\Markup\Reader\MarkupReader;
+use Phil\Markup\Reader\Tables;
 
 /**
  * The first pass of a BBCode reading: the source lexed by the shared cursor into a tree of tags, in one pass and in
@@ -19,6 +22,11 @@ use Phil\Markup\Reader\Markdown\FrontMatter;
  * outside a parent. Tags nested deeper than 32 stay as written. The content of `[code]`, `[icode]`, `[img]`, `[html]`
  * and `[var]` is kept as written up to their closing tag; `[metadata]` and `[style]` are the metadata of the source,
  * `[var=name]` defines a variable.
+ *
+ * A tag takes some 400 bytes once read, so the rows and cells of tables are bounded here, before the builder counts the
+ * cells of the document: the rows `[tr]` opened, the cells `[td]` and `[th]` a row keeps, its first `Tables::MAX_CELLS`,
+ * and the cells it folds into its last, each at most `maxTableCells`, or the source is refused. More rows than that
+ * would add more cells than the budget to even out, unless every row is empty.
  *
  * @internal
  */
@@ -68,11 +76,27 @@ final class Parser
     /** @var array<string, list<int>> the positions in the stack of the open tags of each name */
     private array $open = [];
 
-    public function __construct()
-    {
+    /** @var array<int, int> the cells opened in each open row, the outermost first */
+    private array $rowCells = [];
+
+    private int $rows = 0;
+
+    private int $keptCells = 0;
+
+    private int $foldedCells = 0;
+
+    /**
+     * @param int<1, max> $maxTableCells the most rows, cells kept and cells folded the tables of the source hold, each
+     */
+    public function __construct(
+        private readonly int $maxTableCells = MarkupReader::DEFAULT_MAX_TABLE_CELLS,
+    ) {
         $this->root = new Node('');
     }
 
+    /**
+     * @throws InputTooComplex when the tables of the source open more rows, keep or fold more cells than `maxTableCells`
+     */
     public function parse(string $source): Node
     {
         $cursor = new Cursor($source);
@@ -142,6 +166,7 @@ final class Parser
             return;
         }
 
+        $this->countTableTag($name);
         $node = new Node($name, $option, $attributes, $flags, $written);
         $this->leaf($node);
         $this->open[$name][] = \count($this->stack);
@@ -176,6 +201,32 @@ final class Parser
         return true;
     }
 
+    /**
+     * Counts a row or a cell about to open; a cell's row is open, `siblings()` made sure of it.
+     */
+    private function countTableTag(string $name): void
+    {
+        if ('tr' === $name) {
+            $this->rowCells[] = 0;
+            $this->spend($this->rows);
+        } elseif ('td' === $name || 'th' === $name) {
+            $row = \count($this->rowCells) - 1;
+
+            if (++$this->rowCells[$row] <= Tables::MAX_CELLS) {
+                $this->spend($this->keptCells);
+            } else {
+                $this->spend($this->foldedCells);
+            }
+        }
+    }
+
+    private function spend(int &$count): void
+    {
+        if (++$count > $this->maxTableCells) {
+            throw InputTooComplex::cells($this->maxTableCells);
+        }
+    }
+
     private function close(string $name, string $written): void
     {
         $at = $this->last($name);
@@ -194,6 +245,10 @@ final class Parser
     {
         foreach (array_splice($this->stack, $position) as $node) {
             array_pop($this->open[$node->name]);
+
+            if ('tr' === $node->name) {
+                array_pop($this->rowCells);
+            }
         }
     }
 
