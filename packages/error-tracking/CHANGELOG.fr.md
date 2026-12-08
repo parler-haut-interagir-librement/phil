@@ -1,0 +1,48 @@
+<!-- phil-dev source-sha256=1ee22f5ff55297426849aeae9526ab904ba1cadd8f7f2e381a8ca84442500f05 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/error-tracking` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.1-alpha - 2026-11-20
+
+### Corrigé
+
+- `RequestSummary` écarte les en-têtes par lesquels les mandataires transmettent l'adresse brute du client —
+  `Forwarded`, `X-Forwarded-For`, `X-Real-IP`, `CF-Connecting-IP`, `True-Client-IP`, `X-Client-IP` et les autres de
+  `CLIENT_ADDRESS_HEADERS` —, qui gardaient l'adresse que tronque `anonymized()`.
+- `Scrubber` filtre les en-têtes `Referer` et `Origin` comme des adresses, chaque valeur de leur requête filtrée et
+  leur fragment écarté, là où il ne filtrait que leurs paires sensibles.
+- `Scrubber` prend des préfixes de chemin à jeton, comme `/reset-password/reset/`, et filtre le segment qui suit chacun
+  dans l'adresse de la requête, dans `Referer` et dans `Origin` ; un jeton dans le chemin survivait au filtrage de la
+  requête. Un préfixe mal formé lance `InvalidOption`.
+
+## 0.1.0-alpha - 2026-11-13
+
+### Ajouté
+
+- `ErrorEvent` : un identifiant, un instant, une `Source`, une `Severity`, une chaîne d'`ExceptionRecord` avec leurs
+  `Frame`, une version, un environnement, un `RequestSummary` et des étiquettes, chaque texte borné ; `title()`,
+  `culprit()`, `with()`, `toArray()` et `fromArray()`.
+- `Frame` : un fichier relatif au projet, une ligne, une fonction dont les chemins et les lignes des fermetures et des
+  classes anonymes sont retirés, si elle appartient à l'application ; les arguments d'un appel ne sont jamais gardés.
+- `RequestSummary` : la méthode, l'adresse, la route et les en-têtes par nom en minuscules, bornés ; `anonymized()` ne
+  garde l'adresse du client que telle que la laisse une stratégie de `phil/ip-anonymizer`.
+- `EventFactory` : des événements tirés d'un *throwable* et de ses précédents, ou d'un message et de cadres de pile,
+  datés par une horloge PSR-20, marqués de la version et de l'environnement, les chaînes et les traces bornées.
+- `MessageNormalizer` et `Fingerprinter` : le SHA-256 du type de chaque exception, de son message sans ses valeurs
+  variables, et du fichier et de la fonction de ses dix premiers cadres de l'application.
+- `Scrubber` : les en-têtes et les étiquettes sensibles, chaque valeur de la requête, les adresses courriel, les
+  identifiants d'une adresse, les jetons `Bearer` et `Basic` et les paires `name=value` sensibles filtrés ; des champs
+  de l'application ajoutés par nom.
+- `Sampler`, une part des événements tirée au hasard ; `CaptureThrottle`, le port qui borne les événements d'une clé.
+- `GroupStatus`, `Occurrence` et `ErrorGroup` : ouvert, résolu sur la dernière version vue, ignoré, en régression quand
+  il est vu sur une autre version ; les premiers événements et les régressions déclenchent une alerte.
+- `ErrorStore` et `GroupAlerter`, les ports des groupes et des alertes ; `ErrorTracker` et sa `Capture`.
+- `ErrorTrackingException`, implémentée par `InvalidEvent` et `InvalidOption`.
+- Les bancs d'essai de l'empreinte, du normalisateur et du filtre.
+- La documentation dans `doc/`, un fichier par sujet, indexé par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.

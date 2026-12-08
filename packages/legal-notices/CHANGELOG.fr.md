@@ -1,0 +1,56 @@
+<!-- phil-dev source-sha256=68ea729131b4c93a02418c29fa0f22b98289dae6e8fa3f4bc84c0f7206908500 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/legal-notices` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Sécurité
+
+- Le `contact_email` d'un `SiteIdentity` est vérifié par `phil/email-address` au lieu du `FILTER_VALIDATE_EMAIL` de
+  PHP, comme dans les autres paquets PHIL : une adresse dont le domaine est dans une autre écriture,
+  `vie-privee@exemple.québec`, est acceptée ; une partie entre guillemets avant le @ et une adresse IP pour un domaine
+  sont refusées. Exige `phil/email-address` 0.1.
+
+## 0.1.0-alpha - 2026-11-12
+
+### Ajouté
+
+- `DocumentType` — les mentions légales et la politique de confidentialité — avec les champs de l'identité que chacun
+  exige, et `Field`, les champs que donne un site : l'éditeur, la forme, l'adresse et l'immatriculation, le directeur de
+  la publication, le contact, l'hébergeur et le responsable de la protection des renseignements personnels.
+- `SiteIdentity` : les champs d'un site, rognés, vérifiés — une ligne sauf pour les adresses, 1 000 octets au plus, une
+  adresse courriel pour le contact — et les champs qui manquent à un document.
+- `LegalDocumentVersion` : une version avec son numéro, son corps dans chaque locale et son format, sa date d'entrée en
+  vigueur, son `PublicationState` — brouillon, publiée, retirée — et sa date de publication, un résumé des
+  changements ; publiée et retirée sous forme de nouvelles valeurs ; un corps trouvé pour une locale, sa langue, une
+  solution de repli.
+- `DocumentHistory` : les versions d'un document par numéro, celle en vigueur à un moment, la prochaine à entrer en
+  vigueur, les versions que voit le public et une version publique par numéro.
+- `RetentionDuration` et `RetentionKind` : une durée de conservation — fixe comme une durée ISO 8601, jusqu'à un
+  événement, sans fin déterminée, pas encore déterminée — et ce qu'elle garde, dans chaque locale ; `DurationWords`,
+  les durées en toutes lettres en anglais et en français.
+- `ConsentCategory` : une catégorie de témoins, nécessaire ou non, son nom et sa description dans chaque locale, ses
+  témoins.
+- `Placeholders` : `${field}`, `${version}`, `${effective_date}`, `${retention.<id>}` et `${consent.<key>}` remplis dans
+  le HTML d'un corps, échappés, et les marqueurs sans valeur ; `${…}` traverse chaque format de phil/markup, les formats
+  wiki compris.
+- `Placeholders::fill()` ne remplit une valeur que dans les nœuds de texte du HTML, lu par l'analyseur HTML5 de
+  l'extension DOM : un marqueur dans une balise — un `href`, un `src` —, un commentaire, un modèle ou un `<script>` ou
+  un `<style>` est laissé tel qu'écrit, pour qu'aucune valeur ne fasse un lien `javascript:` ; `misplaced()` les
+  énumère et `LegalNotices::check()` signale chacun comme `misplaced_placeholder`.
+- `PlainTextBody`, le moteur de rendu du format `text`.
+- `LegalNotices` : l'historique et la version en vigueur d'un document, son corps rendu avec ses marqueurs, les durées
+  de conservation et les catégories de consentement, les versions publiées dans un intervalle de temps, et `check()`,
+  les `Problem` des documents publics.
+- Les ports `DocumentSource`, `BodyRenderer`, `RetentionDurations` et `ConsentCategories` ; l'événement
+  `DocumentPublished` ; `InvalidLegalNotice`.
+- Les cibles de fuzz des marqueurs et des durées.
+- La documentation dans `doc/`, indexée par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.

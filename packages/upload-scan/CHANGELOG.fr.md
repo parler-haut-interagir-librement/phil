@@ -1,0 +1,59 @@
+<!-- phil-dev source-sha256=179d0ffb2abe9a625505217d5516e89c6019d7513710f62d999230e515f6bfb7 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/upload-scan` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.1-alpha - 2026-11-20
+
+Une analyse qui n'a pas pu lire le fichier entier, ou la réponse entière de clamd, est un résultat
+d'erreur, jamais un fichier sain.
+
+### Ajouté
+
+- La documentation de clamd sur un socket Unix local : `LocalSocket`, son groupe et son mode, l'utilisateur sous lequel
+  PHP s'exécute, systemd et les conteneurs.
+- La documentation des archives et des limites de clamd — `MaxScanSize`, `MaxFileSize`, `MaxFiles`, `MaxRecursion` et
+  `AlertExceedsMax`, sans lequel une archive au-delà d'une limite revient saine — et des versions avec lesquelles
+  analyser, ClamAV 1.5.4 ou plus récent, ou 1.4.6 sur la branche 1.4.
+- La [correspondance avec l'ASVS 5.0](doc/fr/asvs.md).
+- Des tests d'intégration avec un vrai clamd : le fichier de test trois archives plus bas, et une archive au-delà de
+  `MaxFiles`, avec et sans `AlertExceedsMax`.
+
+### Sécurité
+
+- Une réponse de clamd sans son octet nul, comme `stream: OK` suivi d'une connexion fermée, était lue comme saine :
+  c'est un résultat d'erreur, `clamd closed the connection before the end of its answer.` ; une réponse de 4 096 octets
+  sans octet nul est aussi une erreur. `ping()` répond `false` et `version()` `null` pour une réponse tronquée.
+- Un flux source qui expirait, ou ne donnait plus rien sans être terminé, était pris pour la fin du fichier, et le
+  début du fichier était analysé et trouvé sain : `ClamdScanner` et `FakeScanner` répondent un résultat d'erreur et
+  n'envoient aucun dernier morceau.
+
+## 0.1.0-alpha - 2026-11-11
+
+### Ajouté
+
+- `Scanner`, le port d'un antivirus : `scanStream()`, le flux entier, un flux repositionnable rembobiné d'abord et un
+  flux qui ne peut être rembobiné refusé une fois lu, et `scanPath()`, un résultat d'erreur plutôt qu'une exception pour
+  un fichier qui n'a pas pu être analysé ; `ScannerProbe`, `ping()` et `version()` pour une vérification de santé.
+- `ScanResult` et `ScanStatus` : sain, infecté avec sa signature, ou une erreur avec sa raison, chaque texte de 1 à 255
+  octets d'ASCII imprimable.
+- `ScanPolicy`, `OnScanError` et `Decision` : un fichier sain accepté, un fichier infecté rejeté, un fichier qui n'a
+  pas pu être analysé rejeté ou accepté et signalé.
+- `ClamdScanner` : le protocole de clamd parlé par la bibliothèque, `zINSTREAM` en morceaux de 64 Kio par défaut, une
+  limite de taille de 25 Mio par défaut, un délai sur chaque lecture et écriture, une connexion par commande, `PING` et
+  `VERSION` ; `ClamdScanner::at()` pour une adresse `unix://` ou `tcp://`.
+- `ClamdConnector`, le port de la connexion à clamd, et `SocketConnector`, un socket Unix ou TCP avec un délai de
+  connexion.
+- `ClamdResponse`, le lecteur des réponses de clamd : un résultat quels que soient les octets, `FOUND` toujours une
+  infection ; sa cible de fuzz `clamd-response`.
+- `NullScanner`, qui trouve chaque fichier sain, et `FakeScanner`, qui trouve la chaîne de test EICAR et les aiguilles
+  données, répond une erreur donnée, ou est injoignable.
+- `UploadScanException`, implémentée par `InvalidArgument` et `ScannerUnavailable`.
+- Le banc d'essai d'un fichier de 1 Mio mis en trames pour clamd, du faux analyseur sur ce fichier, et d'une réponse
+  lue.
+- La documentation dans `doc/`, un fichier par sujet, indexé par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.
