@@ -49,7 +49,7 @@ final class Gift
     #[ORM\Column(name: 'period_amount', type: 'bigint')]
     private int $periodAmount = 0;
 
-    #[ORM\Column(name: 'redeemable_until', nullable: true)]
+    #[ORM\Column(name: 'redeemable_until', type: 'datetime_utc_immutable', nullable: true)]
     private ?DateTimeImmutable $redeemableUntil = null;
 
     #[ORM\Column(name: 'beneficiary', length: 255, nullable: true)]
@@ -58,7 +58,7 @@ final class Gift
     #[ORM\Column(name: 'subscription', length: 36, nullable: true, options: ['fixed' => true])]
     private ?string $subscriptionId = null;
 
-    #[ORM\Column(name: 'closed_at', nullable: true)]
+    #[ORM\Column(name: 'closed_at', type: 'datetime_utc_immutable', nullable: true)]
     private ?DateTimeImmutable $closedAt = null;
 
     #[ORM\Version]
@@ -79,7 +79,7 @@ final class Gift
         public readonly GiftRenewal $renewal,
         #[ORM\Column(name: 'currency', length: 3, options: ['fixed' => true])]
         private string $currencyCode,
-        #[ORM\Column(name: 'created_at')]
+        #[ORM\Column(name: 'created_at', type: 'datetime_utc_immutable')]
         public readonly DateTimeImmutable $createdAt,
     ) {
     }

@@ -35,7 +35,7 @@ final class CodeOfConductTest extends TestCase
     protected function setUp(): void
     {
         $this->events = new RecordingDispatcher();
-        $this->clock = new MockClock('2026-12-01 10:00:00');
+        $this->clock = new MockClock('2026-12-01 10:00:00 UTC');
         $this->code = new CodeOfConduct(new InMemoryCodeVersionStore(), new InMemoryAcceptanceStore(), $this->clock, $this->events);
     }
 
@@ -48,7 +48,7 @@ final class CodeOfConductTest extends TestCase
         self::assertSame([1, 2, 1], [$first->number, $second->number, $other->number]);
         self::assertSame(ChangeKind::Major, $first->kind);
         self::assertSame(ChangeKind::Minor, $second->kind);
-        self::assertEquals(new DateTimeImmutable('2026-12-01 10:00:00'), $first->publishedAt);
+        self::assertEquals(new DateTimeImmutable('2026-12-01 10:00:00 UTC'), $first->publishedAt);
         self::assertSame($second, $this->code->current('club'));
         self::assertSame($first, $this->code->version('club', 1));
         self::assertNull($this->code->version('club', 3));
@@ -64,7 +64,7 @@ final class CodeOfConductTest extends TestCase
 
         self::assertSame($version->hash, $acceptance->hash);
         self::assertSame(1, $acceptance->version);
-        self::assertEquals(new DateTimeImmutable('2026-12-01 10:00:00'), $acceptance->acceptedAt);
+        self::assertEquals(new DateTimeImmutable('2026-12-01 10:00:00 UTC'), $acceptance->acceptedAt);
         self::assertSame(AcceptanceStatus::Accepted, $this->code->status('club', 'sam'));
         self::assertEquals([new CodeAccepted('club', 'sam', 1)], $this->events->events);
     }

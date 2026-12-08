@@ -27,14 +27,14 @@ final class ConsoleAndProfilerTest extends TestCase
     public function testThePurgeUsesTheRetentionByDefault(): void
     {
         $reports = new MemoryReports();
-        $tester = new CommandTester(new PurgeReportsCommand($reports, new MockClock('2026-11-08 12:00:00'), 30));
+        $tester = new CommandTester(new PurgeReportsCommand($reports, new MockClock('2026-11-08 12:00:00 UTC'), 30));
 
         self::assertSame(Command::SUCCESS, $tester->execute([]));
-        self::assertEquals(new DateTimeImmutable('2026-10-09 12:00:00'), $reports->purgedBefore);
+        self::assertEquals(new DateTimeImmutable('2026-10-09 12:00:00 UTC'), $reports->purgedBefore);
         self::assertSame("4 violation(s) removed.\n", $tester->getDisplay());
 
         self::assertSame(Command::SUCCESS, $tester->execute(['--older-than' => '0']));
-        self::assertEquals(new DateTimeImmutable('2026-11-08 12:00:00'), $reports->purgedBefore);
+        self::assertEquals(new DateTimeImmutable('2026-11-08 12:00:00 UTC'), $reports->purgedBefore);
         self::assertSame(Command::SUCCESS, $tester->execute(['--older-than' => '99999']));
     }
 

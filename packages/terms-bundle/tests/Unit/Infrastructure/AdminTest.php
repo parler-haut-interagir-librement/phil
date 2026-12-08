@@ -27,7 +27,7 @@ final class AdminTest extends TestCase
         $kit = new Kit();
         $kit->terms->publish('terms', ['en' => 'x', 'fr' => 'y']);
         $kit->later('+1 hour');
-        $kit->terms->publish('terms', ['en' => 'x'], effectiveAt: new DateTimeImmutable('2026-06-01 08:30'), material: false);
+        $kit->terms->publish('terms', ['en' => 'x'], effectiveAt: new DateTimeImmutable('2026-06-01 08:30 UTC'), material: false);
 
         $response = $this->controller($kit)->list(Request::create('/admin/terms/'));
         $html = (string) $response->getContent();

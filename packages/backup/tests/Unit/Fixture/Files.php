@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\Backup\Tests\Unit\Fixture;
 
+use PHPUnit\Framework\Assert;
+
 /**
  * A directory of its own in the system's temporary directory, removed with everything in it.
  */
@@ -15,6 +17,22 @@ final class Files
         mkdir($directory);
 
         return (string) realpath($directory);
+    }
+
+    /**
+     * A listening socket, or the test skipped where a sandbox forbids listening.
+     *
+     * @return resource
+     */
+    public static function listen(string $address): mixed
+    {
+        $server = @stream_socket_server($address, $code, $message);
+
+        if (false === $server) {
+            Assert::markTestSkipped(\sprintf('No socket can listen at %s here (%s).', $address, $message));
+        }
+
+        return $server;
     }
 
     /**

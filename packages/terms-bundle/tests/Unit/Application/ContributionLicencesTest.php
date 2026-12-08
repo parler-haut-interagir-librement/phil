@@ -52,7 +52,7 @@ final class ContributionLicencesTest extends TestCase
     {
         $this->versions = new InMemoryVersions();
         $this->acceptances = new InMemoryAcceptances();
-        $this->clock = new MockClock('2026-05-01 10:00:00');
+        $this->clock = new MockClock('2026-05-01 10:00:00 UTC');
         $this->policies = new Policies(new Policy('terms'), new Policy('contributions', contributionLicence: true));
         $this->catalog = new VersionCatalog($this->versions);
         $this->terms = new Terms($this->policies, $this->catalog, $this->versions, new PolicyTextRenderer(), $this->acceptances, $this->clock);
@@ -108,7 +108,7 @@ final class ContributionLicencesTest extends TestCase
 
     public function testAVersionKeepsItsLicenceAndRefusesABadOne(): void
     {
-        $at = new DateTimeImmutable('2026-05-01');
+        $at = new DateTimeImmutable('2026-05-01 UTC');
 
         self::assertNull(new PolicyVersion('terms', 1, ['en' => 'x'], TextFormat::Text, $at, $at, true)->licence);
         self::assertSame('CC-BY-4.0', new PolicyVersion('terms', 1, ['en' => 'x'], TextFormat::Text, $at, $at, true, 'CC-BY-4.0')->licence);
@@ -156,7 +156,7 @@ final class ContributionLicencesTest extends TestCase
         $this->terms->publish('terms', ['en' => 'terms']);
         $this->terms->accept('m', 'terms', 1, AcceptanceChannel::Form);
 
-        $before = new DateTimeImmutable('2026-05-01 09:59:59');
+        $before = new DateTimeImmutable('2026-05-01 09:59:59 UTC');
 
         self::assertNull($this->licences->at('m', $this->clock->now()));
 
@@ -180,11 +180,11 @@ final class ContributionLicencesTest extends TestCase
     {
         $this->terms->publish('contributions', ['en' => 'v1'], licence: 'CC-BY-4.0');
         $this->terms->accept('m', 'contributions', 1, AcceptanceChannel::Form);
-        $this->terms->publish('contributions', ['en' => 'v2'], effectiveAt: new DateTimeImmutable('2026-06-01'), licence: 'CC0-1.0');
+        $this->terms->publish('contributions', ['en' => 'v2'], effectiveAt: new DateTimeImmutable('2026-06-01 UTC'), licence: 'CC0-1.0');
         $this->terms->accept('m', 'contributions', 2, AcceptanceChannel::Form);
 
-        self::assertSame('CC-BY-4.0', $this->licences->at('m', new DateTimeImmutable('2026-05-31 23:59:59'))?->licence);
-        self::assertSame('CC0-1.0', $this->licences->at('m', new DateTimeImmutable('2026-06-01'))?->licence);
+        self::assertSame('CC-BY-4.0', $this->licences->at('m', new DateTimeImmutable('2026-05-31 23:59:59 UTC'))?->licence);
+        self::assertSame('CC0-1.0', $this->licences->at('m', new DateTimeImmutable('2026-06-01 UTC'))?->licence);
     }
 
     public function testTheSameVersionAcceptedAgainIsDatedByTheLatestAcceptance(): void
@@ -200,7 +200,7 @@ final class ContributionLicencesTest extends TestCase
 
     public function testAnEarlierVersionAcceptedLaterNeverReplacesAHigherOne(): void
     {
-        $at = new DateTimeImmutable('2026-05-01 10:00');
+        $at = new DateTimeImmutable('2026-05-01 10:00 UTC');
         $this->versions->add(new PolicyVersion('contributions', 1, ['en' => 'v1'], TextFormat::Text, $at, $at, true, 'CC-BY-4.0'));
         $this->versions->add(new PolicyVersion('contributions', 2, ['en' => 'v2'], TextFormat::Text, $at, $at, true, 'CC0-1.0'));
 
@@ -212,7 +212,7 @@ final class ContributionLicencesTest extends TestCase
 
     public function testAVersionWithoutLicenceOrOfAnotherPolicyLicensesNothing(): void
     {
-        $at = new DateTimeImmutable('2026-05-01 10:00');
+        $at = new DateTimeImmutable('2026-05-01 10:00 UTC');
         $this->versions->add(new PolicyVersion('contributions', 1, ['en' => 'v1'], TextFormat::Text, $at, $at, true));
         $this->versions->add(new PolicyVersion('terms', 1, ['en' => 'v1'], TextFormat::Text, $at, $at, true, 'MIT'));
 
@@ -226,7 +226,7 @@ final class ContributionLicencesTest extends TestCase
     public function testNothingIsLicensedWithoutALicensingPolicy(): void
     {
         $policies = new Policies(new Policy('terms'));
-        $at = new DateTimeImmutable('2026-05-01 10:00');
+        $at = new DateTimeImmutable('2026-05-01 10:00 UTC');
         $this->versions->add(new PolicyVersion('contributions', 1, ['en' => 'v1'], TextFormat::Text, $at, $at, true, 'MIT'));
         $this->acceptances->append(new Acceptance('m', 'contributions', 1, $at, AcceptanceChannel::Import));
 

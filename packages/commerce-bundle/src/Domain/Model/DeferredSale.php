@@ -47,13 +47,13 @@ final class DeferredSale
     #[ORM\Column(name: 'stock_committed')]
     private bool $stockCommitted = false;
 
-    #[ORM\Column(name: 'deposit_paid_at', nullable: true)]
+    #[ORM\Column(name: 'deposit_paid_at', type: 'datetime_utc_immutable', nullable: true)]
     private ?DateTimeImmutable $depositPaidAt = null;
 
-    #[ORM\Column(name: 'balance_called_at', nullable: true)]
+    #[ORM\Column(name: 'balance_called_at', type: 'datetime_utc_immutable', nullable: true)]
     private ?DateTimeImmutable $balanceCalledAt = null;
 
-    #[ORM\Column(name: 'closed_at', nullable: true)]
+    #[ORM\Column(name: 'closed_at', type: 'datetime_utc_immutable', nullable: true)]
     private ?DateTimeImmutable $closedAt = null;
 
     #[ORM\Version]
@@ -74,9 +74,9 @@ final class DeferredSale
         private readonly int $depositMinorUnits,
         #[ORM\Column(name: 'currency', length: 3, options: ['fixed' => true])]
         private readonly string $currencyCode,
-        #[ORM\Column(name: 'opened_at')]
+        #[ORM\Column(name: 'opened_at', type: 'datetime_utc_immutable')]
         public readonly DateTimeImmutable $openedAt,
-        #[ORM\Column(name: 'due_at', nullable: true)]
+        #[ORM\Column(name: 'due_at', type: 'datetime_utc_immutable', nullable: true)]
         public readonly ?DateTimeImmutable $dueAt,
     ) {
     }

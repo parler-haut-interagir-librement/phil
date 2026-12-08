@@ -48,14 +48,14 @@ final class PseudonymsTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->clock = new MockClock('2026-12-01 10:00:00');
+        $this->clock = new MockClock('2026-12-01 10:00:00 UTC');
         $this->trust = new TrustLevels(
             new TrustLadder([new Level('newcomer'), new Level('trusted', [Requirement::atLeast('posts', 5)])], ['pseudonym' => 'trusted', 'anonymous' => 'trusted']),
             new InMemoryTrustStore(),
             $this->clock,
         );
-        $this->trust->evaluate('member-1', new Activity(new DateTimeImmutable('2026-01-01'), ['posts' => 5]));
-        $this->trust->evaluate('member-2', new Activity(new DateTimeImmutable('2026-01-01'), ['posts' => 5]));
+        $this->trust->evaluate('member-1', new Activity(new DateTimeImmutable('2026-01-01 UTC'), ['posts' => 5]));
+        $this->trust->evaluate('member-2', new Activity(new DateTimeImmutable('2026-01-01 UTC'), ['posts' => 5]));
 
         $this->store = new InMemoryPseudonymStore();
         $this->events = new RecordingDispatcher();
@@ -80,7 +80,7 @@ final class PseudonymsTest extends TestCase
         $this->clock->modify('+1 day');
         $this->pseudonyms->mask('member-1', 'course:intro');
 
-        self::assertEquals([new PseudonymAssumed($pseudonym->handle, 'course:intro', 'member-1', new DateTimeImmutable('2026-12-01 10:00:00'))], $this->events->events);
+        self::assertEquals([new PseudonymAssumed($pseudonym->handle, 'course:intro', 'member-1', new DateTimeImmutable('2026-12-01 10:00:00 UTC'))], $this->events->events);
 
         $record = $this->store->find('course:intro', $pseudonym->handle);
         self::assertNotNull($record);
@@ -97,7 +97,7 @@ final class PseudonymsTest extends TestCase
         $this->clock->modify('+1 hour');
 
         self::assertSame('member-1', $this->pseudonyms->unmask($pseudonym->handle, 'course:intro', 'moderator-1', 'Threats in a reply'));
-        self::assertEquals([new PseudonymUnmasked($pseudonym->handle, 'course:intro', 'member-1', 'moderator-1', 'Threats in a reply', new DateTimeImmutable('2026-12-01 11:00:00'))], $this->events->events);
+        self::assertEquals([new PseudonymUnmasked($pseudonym->handle, 'course:intro', 'member-1', 'moderator-1', 'Threats in a reply', new DateTimeImmutable('2026-12-01 11:00:00 UTC'))], $this->events->events);
     }
 
     public function testUnmaskingWithoutEventsStillGivesTheMember(): void
@@ -181,9 +181,9 @@ final class PseudonymsTest extends TestCase
 
     public function testTheFirstRecordStays(): void
     {
-        $first = new PseudonymRecord('p-0000000000000000000a', 'forum', 'member-1', new DateTimeImmutable('2026-12-01'));
+        $first = new PseudonymRecord('p-0000000000000000000a', 'forum', 'member-1', new DateTimeImmutable('2026-12-01 UTC'));
         $this->store->add($first);
-        $this->store->add(new PseudonymRecord('p-0000000000000000000a', 'forum', 'member-2', new DateTimeImmutable('2026-12-02')));
+        $this->store->add(new PseudonymRecord('p-0000000000000000000a', 'forum', 'member-2', new DateTimeImmutable('2026-12-02 UTC')));
 
         self::assertSame($first, $this->store->find('forum', 'p-0000000000000000000a'));
         self::assertNull($this->store->find('forum2', 'p-0000000000000000000a'));

@@ -37,12 +37,12 @@ final class TermsTest extends TestCase
         self::assertSame(TextFormat::Text, $first->format);
 
         $kit->later('+1 hour');
-        $minor = $kit->terms->publish('terms', ['en' => 'Second'], effectiveAt: new DateTimeImmutable('2026-06-01'), material: false);
+        $minor = $kit->terms->publish('terms', ['en' => 'Second'], effectiveAt: new DateTimeImmutable('2026-06-01 UTC'), material: false);
         $material = $kit->terms->publish('terms', ['en' => 'Third']);
 
         self::assertSame(2, $minor->number);
         self::assertFalse($minor->material);
-        self::assertEquals(new DateTimeImmutable('2026-06-01'), $minor->effectiveAt);
+        self::assertEquals(new DateTimeImmutable('2026-06-01 UTC'), $minor->effectiveAt);
         self::assertSame(3, $material->number);
         self::assertTrue($material->material);
         self::assertSame(['terms 1', 'terms 3'], $kit->notifier->published);
@@ -53,7 +53,7 @@ final class TermsTest extends TestCase
     public function testAMomentAlreadyPastIsTheMomentOfPublication(): void
     {
         $kit = new Kit();
-        $version = $kit->terms->publish('terms', ['en' => 'x'], effectiveAt: new DateTimeImmutable('2026-04-30'));
+        $version = $kit->terms->publish('terms', ['en' => 'x'], effectiveAt: new DateTimeImmutable('2026-04-30 UTC'));
 
         self::assertEquals($kit->clock->now(), $version->effectiveAt);
     }
@@ -172,7 +172,7 @@ final class TermsTest extends TestCase
         $kit = new Kit();
         $kit->terms->publish('terms', ['en' => 'one']);
         $kit->terms->publish('terms', ['en' => 'two']);
-        $kit->terms->publish('terms', ['en' => 'three'], effectiveAt: new DateTimeImmutable('2026-06-01'));
+        $kit->terms->publish('terms', ['en' => 'three'], effectiveAt: new DateTimeImmutable('2026-06-01 UTC'));
 
         self::assertSame(2, $kit->terms->accept('42', 'terms', 2, AcceptanceChannel::Form)->version);
         self::assertSame(3, $kit->terms->accept('42', 'terms', 3, AcceptanceChannel::Form)->version);
@@ -197,7 +197,7 @@ final class TermsTest extends TestCase
     public function testAVersionNotYetInForceMayBeAcceptedBeforeAnyIs(): void
     {
         $kit = new Kit();
-        $kit->terms->publish('terms', ['en' => 'one'], effectiveAt: new DateTimeImmutable('2026-06-01'));
+        $kit->terms->publish('terms', ['en' => 'one'], effectiveAt: new DateTimeImmutable('2026-06-01 UTC'));
 
         self::assertSame(1, $kit->terms->accept('42', 'terms', 1, AcceptanceChannel::Signup)->version);
     }
@@ -255,13 +255,13 @@ final class TermsTest extends TestCase
         $kit->terms->accept('42', 'terms', 1, AcceptanceChannel::Form);
         $kit->terms->accept('42', 'privacy', 1, AcceptanceChannel::Form);
 
-        $two = $kit->terms->publish('terms', ['en' => 'two'], effectiveAt: new DateTimeImmutable('2026-05-10'));
+        $two = $kit->terms->publish('terms', ['en' => 'two'], effectiveAt: new DateTimeImmutable('2026-05-10 UTC'));
 
         self::assertSame([], $kit->checker->pending('42', $kit->clock->now()));
-        self::assertSame([$two], $kit->checker->pending('42', new DateTimeImmutable('2026-05-10')));
+        self::assertSame([$two], $kit->checker->pending('42', new DateTimeImmutable('2026-05-10 UTC')));
 
         $kit->terms->accept('42', 'terms', 2, AcceptanceChannel::Form);
-        self::assertSame([], $kit->checker->pending('42', new DateTimeImmutable('2026-05-10')));
+        self::assertSame([], $kit->checker->pending('42', new DateTimeImmutable('2026-05-10 UTC')));
     }
 
     public function testARenewalAsksTheVersionAgainOnceTheDaysHavePassed(): void
@@ -273,8 +273,8 @@ final class TermsTest extends TestCase
         $kit->terms->accept('42', 'terms', 1, AcceptanceChannel::Form);
         $kit->terms->accept('42', 'privacy', 1, AcceptanceChannel::Form);
 
-        self::assertSame([], $kit->checker->pending('42', new DateTimeImmutable('2026-05-31 10:00')));
-        self::assertSame([$privacy], $kit->checker->pending('42', new DateTimeImmutable('2026-05-31 10:00:01')));
+        self::assertSame([], $kit->checker->pending('42', new DateTimeImmutable('2026-05-31 10:00 UTC')));
+        self::assertSame([$privacy], $kit->checker->pending('42', new DateTimeImmutable('2026-05-31 10:00:01 UTC')));
     }
 
     public function testAPolicyWithoutVersionAsksNothing(): void

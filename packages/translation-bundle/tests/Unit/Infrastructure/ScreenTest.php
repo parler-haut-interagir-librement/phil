@@ -24,6 +24,7 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Security\Csrf\SameOriginCsrfTokenManager;
 use Twig\Environment;
+use Twig\Extension\CoreExtension;
 use Twig\Loader\FilesystemLoader;
 
 #[CoversClass(TranslationController::class)]
@@ -251,7 +252,10 @@ final class ScreenTest extends TestCase
         $loader = new FilesystemLoader();
         $loader->addPath(\dirname(__DIR__, 3).'/templates', 'PhilTranslation');
 
-        return new TranslationController($stores->translations, $stores->comments, new Environment($loader, ['strict_variables' => true]), new Router(), $this->guard, PhilTranslationBundle::DEFAULT_LAYOUT, new Sources(), $this->policy);
+        $twig = new Environment($loader, ['strict_variables' => true]);
+        $twig->getExtension(CoreExtension::class)->setTimezone('UTC');
+
+        return new TranslationController($stores->translations, $stores->comments, $twig, new Router(), $this->guard, PhilTranslationBundle::DEFAULT_LAYOUT, new Sources(), $this->policy);
     }
 
     /**

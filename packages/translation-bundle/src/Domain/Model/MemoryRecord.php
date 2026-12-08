@@ -38,7 +38,7 @@ final class MemoryRecord
         private string $target,
         #[ORM\Column(name: 'origin', length: 255, nullable: true)]
         private ?string $origin,
-        #[ORM\Column(name: 'updated_at')]
+        #[ORM\Column(name: 'updated_at', type: 'datetime_utc_immutable')]
         private DateTimeImmutable $updatedAt,
     ) {
     }

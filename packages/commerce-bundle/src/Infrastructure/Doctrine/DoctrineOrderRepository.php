@@ -62,7 +62,7 @@ final readonly class DoctrineOrderRepository implements OrderRepository, Expirin
             ->addOrderBy('o.number')
             ->setMaxResults(max(1, $limit))
             ->setParameter('placed', OrderState::Placed->value)
-            ->setParameter('before', $before, Types::DATETIME_IMMUTABLE);
+            ->setParameter('before', $before, Types::DATETIME_UTC_IMMUTABLE);
 
         $orders = [];
         $result = $query->getQuery()->getResult();
@@ -85,7 +85,7 @@ final readonly class DoctrineOrderRepository implements OrderRepository, Expirin
             ->orderBy('o.expiredAt')
             ->addOrderBy('o.number')
             ->setMaxResults(max(1, $limit))
-            ->setParameter('before', $before, Types::DATETIME_IMMUTABLE)
+            ->setParameter('before', $before, Types::DATETIME_UTC_IMMUTABLE)
             ->getQuery()
             ->getSingleColumnResult();
 

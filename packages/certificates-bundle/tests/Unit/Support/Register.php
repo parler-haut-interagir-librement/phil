@@ -20,6 +20,7 @@ use Symfony\Component\Routing\Loader\PhpFileLoader;
 use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Routing\Route;
 use Twig\Environment;
+use Twig\Extension\CoreExtension;
 use Twig\Loader\FilesystemLoader;
 
 /**
@@ -54,6 +55,7 @@ final class Register
         $loader->addPath(\dirname(__DIR__, 3).'/templates', 'PhilCertificates');
 
         $twig = new Environment($loader, ['strict_variables' => true]);
+        $twig->getExtension(CoreExtension::class)->setTimezone('UTC');
         $twig->addExtension(new TranslationExtension(Translations::translator()));
         $twig->addExtension(new RoutingExtension(self::urlGenerator()));
         $twig->addGlobal('app', ['request' => ['locale' => 'en']]);

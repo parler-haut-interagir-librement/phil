@@ -22,7 +22,7 @@ use Symfony\Component\Uid\Uuid;
 #[ORM\UniqueConstraint(columns: ['token_hash'])]
 final class PaymentLink
 {
-    #[ORM\Column(name: 'revoked_at', nullable: true)]
+    #[ORM\Column(name: 'revoked_at', type: 'datetime_utc_immutable', nullable: true)]
     private ?DateTimeImmutable $revokedAt = null;
 
     private function __construct(
@@ -33,9 +33,9 @@ final class PaymentLink
         public readonly string $orderNumber,
         #[ORM\Column(name: 'token_hash', length: 64, options: ['fixed' => true])]
         private readonly string $tokenHash,
-        #[ORM\Column(name: 'created_at')]
+        #[ORM\Column(name: 'created_at', type: 'datetime_utc_immutable')]
         public readonly DateTimeImmutable $createdAt,
-        #[ORM\Column(name: 'expires_at')]
+        #[ORM\Column(name: 'expires_at', type: 'datetime_utc_immutable')]
         public readonly DateTimeImmutable $expiresAt,
     ) {
     }

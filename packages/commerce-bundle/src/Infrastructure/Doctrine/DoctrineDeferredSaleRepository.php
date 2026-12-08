@@ -48,7 +48,7 @@ final readonly class DoctrineDeferredSaleRepository implements DeferredSaleRepos
             ->setMaxResults($limit)
             ->setParameter('state', DeferredSaleState::AwaitingBalance->value)
             ->setParameter('trigger', BalanceTrigger::Date->value)
-            ->setParameter('at', $at, Types::DATETIME_IMMUTABLE)
+            ->setParameter('at', $at, Types::DATETIME_UTC_IMMUTABLE)
             ->executeQuery()
             ->fetchFirstColumn();
 

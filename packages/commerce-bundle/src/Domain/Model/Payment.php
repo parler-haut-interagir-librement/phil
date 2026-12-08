@@ -78,7 +78,7 @@ final class Payment
         #[ORM\Column(name: 'method', length: 32)]
         public readonly string $method,
         Money $amount,
-        #[ORM\Column(name: 'created_at')]
+        #[ORM\Column(name: 'created_at', type: 'datetime_utc_immutable')]
         public readonly DateTimeImmutable $createdAt,
     ) {
         $this->amountMinorUnits = $amount->minorUnits;

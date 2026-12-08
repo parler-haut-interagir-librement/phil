@@ -62,7 +62,7 @@ final class Receipt
         public readonly string $orderNumber,
         #[ORM\Column(name: 'credited_receipt', length: 32, nullable: true)]
         public readonly ?string $creditedReceipt,
-        #[ORM\Column(name: 'issued_at')]
+        #[ORM\Column(name: 'issued_at', type: 'datetime_utc_immutable')]
         public readonly DateTimeImmutable $issuedAt,
         Currency $currency,
         Issuer $issuer,

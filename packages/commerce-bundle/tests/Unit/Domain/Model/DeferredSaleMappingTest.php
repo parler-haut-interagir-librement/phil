@@ -56,9 +56,9 @@ final class DeferredSaleMappingTest extends TestCase
         self::assertSame([
             'state' => ['state', 'string', 16, false, DeferredSaleState::class],
             'stockCommitted' => ['stock_committed', 'boolean', null, false, null],
-            'depositPaidAt' => ['deposit_paid_at', 'datetime_immutable', null, true, null],
-            'balanceCalledAt' => ['balance_called_at', 'datetime_immutable', null, true, null],
-            'closedAt' => ['closed_at', 'datetime_immutable', null, true, null],
+            'depositPaidAt' => ['deposit_paid_at', 'datetime_utc_immutable', null, true, null],
+            'balanceCalledAt' => ['balance_called_at', 'datetime_utc_immutable', null, true, null],
+            'closedAt' => ['closed_at', 'datetime_utc_immutable', null, true, null],
             'version' => ['version', 'integer', null, false, null],
             'orderNumber' => ['order_number', 'string', 64, false, null],
             'trigger' => ['balance_trigger', 'string', 16, false, BalanceTrigger::class],
@@ -66,8 +66,8 @@ final class DeferredSaleMappingTest extends TestCase
             'fulfilment' => ['fulfilment', 'string', 16, false, Fulfilment::class],
             'depositMinorUnits' => ['deposit', 'bigint', null, false, null],
             'currencyCode' => ['currency', 'string', 3, false, null],
-            'openedAt' => ['opened_at', 'datetime_immutable', null, false, null],
-            'dueAt' => ['due_at', 'datetime_immutable', null, true, null],
+            'openedAt' => ['opened_at', 'datetime_utc_immutable', null, false, null],
+            'dueAt' => ['due_at', 'datetime_utc_immutable', null, true, null],
         ], $columns);
         self::assertTrue($metadata->fieldMappings['currencyCode']->options['fixed'] ?? false);
         self::assertSame($metadata->fieldMappings['orderNumber']->length, \strlen($sale->orderNumber));

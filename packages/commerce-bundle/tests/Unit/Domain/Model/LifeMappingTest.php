@@ -45,7 +45,7 @@ final class LifeMappingTest extends TestCase
             'state' => ['state', 'string', 16, false, null],
             'revision' => ['revision', 'integer', null, true, null],
             'confirmedBy' => ['confirmed_by', 'string', 255, true, null],
-            'settledAt' => ['settled_at', 'datetime_immutable', null, true, null],
+            'settledAt' => ['settled_at', 'datetime_utc_immutable', null, true, null],
             'version' => ['version', 'integer', null, false, null],
             'id' => ['id', 'string', 36, false, true],
             'orderNumber' => ['order_number', 'string', 64, false, null],
@@ -53,7 +53,7 @@ final class LifeMappingTest extends TestCase
             'lines' => ['lines', 'json', null, false, null],
             'reason' => ['reason', 'string', 255, false, null],
             'preparedBy' => ['prepared_by', 'string', 255, false, null],
-            'preparedAt' => ['prepared_at', 'datetime_immutable', null, false, null],
+            'preparedAt' => ['prepared_at', 'datetime_utc_immutable', null, false, null],
             'currencyCode' => ['currency', 'string', 3, false, true],
             'totalBeforeMinorUnits' => ['total_before', 'bigint', null, false, null],
             'totalAfterMinorUnits' => ['total_after', 'bigint', null, false, null],
@@ -66,20 +66,20 @@ final class LifeMappingTest extends TestCase
             'transition' => ['transition', 'string', 32, true, null],
             'actor' => ['actor', 'string', 255, true, null],
             'reason' => ['reason', 'string', 255, true, null],
-            'occurredAt' => ['occurred_at', 'datetime_immutable', null, false, null],
+            'occurredAt' => ['occurred_at', 'datetime_utc_immutable', null, false, null],
         ]];
         yield 'PaymentLink' => [PaymentLink::class, static fn (): object => PaymentLink::create('2026-0001', str_repeat('a', 64), new DateTimeImmutable('2026-11-11'), new DateTimeImmutable('2026-11-12')), 'phil_commerce_payment_link', [
-            'revokedAt' => ['revoked_at', 'datetime_immutable', null, true, null],
+            'revokedAt' => ['revoked_at', 'datetime_utc_immutable', null, true, null],
             'id' => ['id', 'string', 36, false, true],
             'orderNumber' => ['order_number', 'string', 64, false, null],
             'tokenHash' => ['token_hash', 'string', 64, false, true],
-            'createdAt' => ['created_at', 'datetime_immutable', null, false, null],
-            'expiresAt' => ['expires_at', 'datetime_immutable', null, false, null],
+            'createdAt' => ['created_at', 'datetime_utc_immutable', null, false, null],
+            'expiresAt' => ['expires_at', 'datetime_utc_immutable', null, false, null],
         ]];
         yield 'Refund' => [Refund::class, static fn (): object => Refund::grant(Payment::create(self::order(), 'card', self::cad(1_000), new DateTimeImmutable()), self::cad(100), 'Broken die', 'clerk-1', new DateTimeImmutable()), 'phil_commerce_refund', [
             'state' => ['state', 'string', 16, false, null],
             'executedBy' => ['executed_by', 'string', 255, true, null],
-            'settledAt' => ['settled_at', 'datetime_immutable', null, true, null],
+            'settledAt' => ['settled_at', 'datetime_utc_immutable', null, true, null],
             'version' => ['version', 'integer', null, false, null],
             'id' => ['id', 'string', 36, false, true],
             'paymentId' => ['payment_id', 'string', 36, false, true],
@@ -88,7 +88,7 @@ final class LifeMappingTest extends TestCase
             'currencyCode' => ['currency', 'string', 3, false, true],
             'reason' => ['reason', 'string', 255, false, null],
             'grantedBy' => ['granted_by', 'string', 255, false, null],
-            'grantedAt' => ['granted_at', 'datetime_immutable', null, false, null],
+            'grantedAt' => ['granted_at', 'datetime_utc_immutable', null, false, null],
         ]];
         yield 'WishList' => [WishList::class, static fn (): object => WishList::create('member-1', 'Birthday', new DateTimeImmutable()), 'phil_commerce_wish_list', [
             'items' => ['items', 'json', null, false, null],
@@ -97,7 +97,7 @@ final class LifeMappingTest extends TestCase
             'id' => ['id', 'string', 36, false, true],
             'owner' => ['owner', 'string', 255, false, null],
             'name' => ['name', 'string', 255, false, null],
-            'createdAt' => ['created_at', 'datetime_immutable', null, false, null],
+            'createdAt' => ['created_at', 'datetime_utc_immutable', null, false, null],
         ]];
     }
 

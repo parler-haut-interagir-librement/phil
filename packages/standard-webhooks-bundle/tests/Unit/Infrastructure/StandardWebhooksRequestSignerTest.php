@@ -26,7 +26,7 @@ final class StandardWebhooksRequestSignerTest extends TestCase
 {
     private const string BODY = '{"timestamp":"2026-10-31T12:00:00Z","data":{},"type":"invoice.paid"}';
 
-    private const string NOW = '2026-11-03 12:00';
+    private const string NOW = '2026-11-03 12:00 UTC';
 
     public function testTheBodyIsSignedWithTheConfiguredKeysAndTheEventsId(): void
     {

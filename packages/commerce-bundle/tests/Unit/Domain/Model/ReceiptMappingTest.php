@@ -47,7 +47,7 @@ final class ReceiptMappingTest extends TestCase
             'kind' => ['kind', 'string', 16, false, null],
             'orderNumber' => ['order_number', 'string', 64, false, null],
             'creditedReceipt' => ['credited_receipt', 'string', 32, true, null],
-            'issuedAt' => ['issued_at', 'datetime_immutable', null, false, null],
+            'issuedAt' => ['issued_at', 'datetime_utc_immutable', null, false, null],
             'lines' => ['lines', 'phil_commerce_order_lines', null, false, null],
             'adjustments' => ['adjustments', 'phil_commerce_adjustments', null, false, null],
         ], $columns);

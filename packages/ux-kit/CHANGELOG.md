@@ -25,6 +25,12 @@ The next version is 0.8.0-alpha.
 - `seasonal_decor()` without a moment reads the `clock` service, no longer the system's time: `Festivities` takes a
   PSR-20 clock last, optional, Symfony's `Clock::get()` without one. `psr/clock` and `symfony/clock` are required.
 
+### Fixed
+
+- An all-day `Timeline:Item` writes the day of its date in the timezone of that date, not converted to the timezone
+  of Twig: `2026-03-01` stayed the 1st of March in `datetime` and in its text, where a Twig timezone east of the one
+  of PHP showed the 28th of February.
+
 ## 0.7.1-alpha - 2026-11-26
 
 ### Added

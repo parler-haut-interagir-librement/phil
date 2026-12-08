@@ -38,6 +38,7 @@ use Symfony\Component\Security\Core\User\InMemoryUser;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Component\Validator\Validation;
 use Twig\Environment;
+use Twig\Extension\CoreExtension;
 use Twig\Loader\ArrayLoader;
 
 #[CoversClass(TokenPageController::class)]
@@ -307,7 +308,7 @@ final class TokenPageTest extends TestCase
             $this->tokens,
             Tokens::scopes(),
             $this->forms(),
-            new Environment(new ArrayLoader(['page' => self::TEMPLATE]), ['strict_variables' => true]),
+            $this->twig(),
             $storage,
             new FixedCsrf(),
             new QueryUrls(),
@@ -346,5 +347,13 @@ final class TokenPageTest extends TestCase
             ->addExtension(new CsrfExtension(new FixedCsrf()))
             ->addType(new CreateTokenType(Tokens::scopes(), $lifetimes, $default, 'scopes'))
             ->getFormFactory();
+    }
+
+    private function twig(): Environment
+    {
+        $twig = new Environment(new ArrayLoader(['page' => self::TEMPLATE]), ['strict_variables' => true]);
+        $twig->getExtension(CoreExtension::class)->setTimezone('UTC');
+
+        return $twig;
     }
 }

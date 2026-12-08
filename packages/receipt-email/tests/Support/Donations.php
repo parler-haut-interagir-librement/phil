@@ -72,6 +72,6 @@ final class Donations
 
     public static function receipt(?Donation $donation = null): DonationReceipt
     {
-        return DonationReceipt::of('D-2026-000017', new DateTimeImmutable('2026-11-20 10:00:00'), $donation ?? self::cash());
+        return DonationReceipt::of('D-2026-000017', new DateTimeImmutable('2026-11-20 10:00:00 UTC'), $donation ?? self::cash());
     }
 }

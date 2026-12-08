@@ -33,7 +33,7 @@ final class ReportReceiverTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->clock = new MockClock('2026-11-08 12:00:00');
+        $this->clock = new MockClock('2026-11-08 12:00:00 UTC');
         $this->reports = new MemoryReports();
         $this->dispatcher = new RecordingDispatcher();
     }
@@ -54,7 +54,7 @@ final class ReportReceiverTest extends TestCase
         $b = new ViolationReport('https://example.com/b', 'inline', 'script-src-elem');
         StrictReports::assertSame([$a, $b], array_map(static fn (array $recorded): ViolationReport => $recorded[0], $this->reports->recorded));
         self::assertSame(['anon:192.0.2.10', 'anon:192.0.2.10'], array_column($this->reports->recorded, 1));
-        self::assertEquals([new DateTimeImmutable('2026-11-08 12:00:00'), new DateTimeImmutable('2026-11-08 12:00:00')], array_column($this->reports->recorded, 2));
+        self::assertEquals([new DateTimeImmutable('2026-11-08 12:00:00 UTC'), new DateTimeImmutable('2026-11-08 12:00:00 UTC')], array_column($this->reports->recorded, 2));
         self::assertEquals([new ViolationReported($a, 'anon:192.0.2.10'), new ViolationReported($b, 'anon:192.0.2.10')], $this->dispatcher->events);
         self::assertSame([$a->fingerprint(), $b->fingerprint()], $throttle->fingerprints);
         self::assertSame([hash_hmac('sha256', '192.0.2.10', hash_hkdf('sha256', 'secret', 32, 'phil_browser_security.report_throttle'))], $throttle->clients);

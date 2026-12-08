@@ -31,12 +31,12 @@ final class MappingTest extends TestCase
         self::assertSame(['user', 'flow'], $metadata->getIdentifierFieldNames());
         self::assertSame([
             'steps' => ['steps', 'json', null, false],
-            'updatedAt' => ['updated_at', 'datetime_immutable', null, false],
-            'finishedAt' => ['finished_at', 'datetime_immutable', null, true],
-            'dismissedAt' => ['dismissed_at', 'datetime_immutable', null, true],
+            'updatedAt' => ['updated_at', 'datetime_utc_immutable', null, false],
+            'finishedAt' => ['finished_at', 'datetime_utc_immutable', null, true],
+            'dismissedAt' => ['dismissed_at', 'datetime_utc_immutable', null, true],
             'user' => ['user_identifier', 'string', 320, false],
             'flow' => ['flow', 'string', 64, false],
-            'startedAt' => ['started_at', 'datetime_immutable', null, false],
+            'startedAt' => ['started_at', 'datetime_utc_immutable', null, false],
         ], $columns);
     }
 }

@@ -39,7 +39,7 @@ final class DeferredSaleStorageTest extends FunctionalTestCase
         parent::setUp();
         $this->entityManager = $this->service('doctrine.orm.entity_manager', EntityManagerInterface::class);
         $this->createSchema($this->entityManager);
-        $this->at = new DateTimeImmutable('2026-11-11 10:00:00');
+        $this->at = new DateTimeImmutable('2026-11-11 10:00:00 UTC');
     }
 
     public function testALayawayIsStoredAndItsBalanceCalledWhenDue(): void

@@ -135,7 +135,7 @@ final class TestKernel extends Kernel
         // The agent's pool reads the fixed clock, as the idempotency keys and the nonces do.
         $services->set('test.agent_cache', ArrayAdapter::class)->args([0, true, 0, 0, new Reference('clock')]);
 
-        $container->extension('twig', ['strict_variables' => true, 'default_path' => __DIR__.'/templates', 'paths' => [$this->installRecipes()]]);
+        $container->extension('twig', ['strict_variables' => true, 'date' => ['timezone' => 'UTC'], 'default_path' => __DIR__.'/templates', 'paths' => [$this->installRecipes()]]);
         $container->extension('twig_component', ['anonymous_template_directory' => 'components/', 'defaults' => []]);
 
         $container->extension('phil_sites_console', [

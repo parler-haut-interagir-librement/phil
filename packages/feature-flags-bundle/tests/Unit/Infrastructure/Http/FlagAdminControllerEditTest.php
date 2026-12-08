@@ -25,6 +25,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Twig\Environment;
+use Twig\Extension\CoreExtension;
 use Twig\Loader\ArrayLoader;
 
 /**
@@ -211,6 +212,7 @@ final class FlagAdminControllerEditTest extends TestCase
             '@PhilFeatureFlags/admin/form.html.twig' => '{{ {form: form, revision: revision, error: error, layout: layout, now: now|date("c")}|json_encode|raw }}',
             '@PhilFeatureFlags/admin/list.html.twig' => 'list',
         ]));
+        $twig->getExtension(CoreExtension::class)->setTimezone('UTC');
 
         return new FlagAdminController(
             new FlagCatalog([]),

@@ -198,11 +198,11 @@ final class QuoteTest extends TestCase
         self::assertSame(['phil_commerce_quote', ['orderNumber']], [$metadata->getTableName(), $metadata->getIdentifierFieldNames()]);
         self::assertSame([
             'state' => ['state', 'string', 16, false],
-            'answeredAt' => ['answered_at', 'datetime_immutable', null, true],
+            'answeredAt' => ['answered_at', 'datetime_utc_immutable', null, true],
             'orderNumber' => ['order_number', 'string', 64, false],
             'customer' => ['customer', 'string', 255, false],
-            'issuedAt' => ['issued_at', 'datetime_immutable', null, false],
-            'validUntil' => ['valid_until', 'datetime_immutable', null, false],
+            'issuedAt' => ['issued_at', 'datetime_utc_immutable', null, false],
+            'validUntil' => ['valid_until', 'datetime_utc_immutable', null, false],
         ], $columns);
 
         $quote = Quote::of($this->cart(str_repeat('o', 64)), str_repeat('c', 255), $this->at, $this->at->modify('+1 day'));

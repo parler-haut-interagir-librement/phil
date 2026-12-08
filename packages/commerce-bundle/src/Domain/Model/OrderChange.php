@@ -45,7 +45,7 @@ final class OrderChange
     #[ORM\Column(name: 'confirmed_by', length: 255, nullable: true)]
     private ?string $confirmedBy = null;
 
-    #[ORM\Column(name: 'settled_at', nullable: true)]
+    #[ORM\Column(name: 'settled_at', type: 'datetime_utc_immutable', nullable: true)]
     private ?DateTimeImmutable $settledAt = null;
 
     #[ORM\Version]
@@ -70,7 +70,7 @@ final class OrderChange
         public readonly string $reason,
         #[ORM\Column(name: 'prepared_by', length: 255)]
         public readonly string $preparedBy,
-        #[ORM\Column(name: 'prepared_at')]
+        #[ORM\Column(name: 'prepared_at', type: 'datetime_utc_immutable')]
         public readonly DateTimeImmutable $preparedAt,
         #[ORM\Column(name: 'currency', length: 3, options: ['fixed' => true])]
         private readonly string $currencyCode,

@@ -86,10 +86,10 @@ final class Order
     #[ORM\Column(name: 'state', length: 16, enumType: OrderState::class)]
     private OrderState $state = OrderState::Cart;
 
-    #[ORM\Column(name: 'placed_at', nullable: true)]
+    #[ORM\Column(name: 'placed_at', type: 'datetime_utc_immutable', nullable: true)]
     private ?DateTimeImmutable $placedAt = null;
 
-    #[ORM\Column(name: 'cancelled_at', nullable: true)]
+    #[ORM\Column(name: 'cancelled_at', type: 'datetime_utc_immutable', nullable: true)]
     private ?DateTimeImmutable $cancelledAt = null;
 
     #[ORM\Column(name: 'customer', length: 255, nullable: true)]
@@ -112,7 +112,7 @@ final class Order
     #[ORM\Column(name: 'revision', type: 'integer', options: ['default' => 1])]
     private int $revision = 1;
 
-    #[ORM\Column(name: 'expired_at', nullable: true)]
+    #[ORM\Column(name: 'expired_at', type: 'datetime_utc_immutable', nullable: true)]
     private ?DateTimeImmutable $expiredAt = null;
 
     /** How many payments were started for the order: each start moves the version on. */

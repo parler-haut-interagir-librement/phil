@@ -75,7 +75,7 @@ final class ConsoleTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->clock = new MockClock(Fixtures::NOW);
+        $this->clock = new MockClock(Fixtures::NOW, 'UTC');
         $this->snapshots = new InMemorySnapshotRepository();
         $entries = new InMemoryJournalRepository();
         $this->journal = new Journal($entries, $this->clock);

@@ -69,7 +69,7 @@ final class KeyRotationsTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->clock = new MockClock(Fixtures::NOW);
+        $this->clock = new MockClock(Fixtures::NOW, 'UTC');
         $this->sites = new InMemorySiteRepository();
         $this->rotations = new InMemoryKeyRotationRepository();
         $this->journal = new InMemoryJournalRepository();
@@ -150,7 +150,7 @@ final class KeyRotationsTest extends TestCase
         self::assertSame($stopped->id(), $resumed->id());
         self::assertSame(RotationPhase::Finished, $resumed->phase());
         self::assertSame('ada', $resumed->startedBy());
-        self::assertEquals(new DateTimeImmutable('2026-11-20 10:01:00'), $resumed->updatedAt());
+        self::assertEquals(new DateTimeImmutable('2026-11-20 10:01:00 UTC'), $resumed->updatedAt());
         self::assertEquals(Fixtures::now(), $resumed->startedAt());
         self::assertSame('keys:blog:'.$stopped->id().':stage:blog', $this->client->calls[1], 'The step carries the same idempotency key again.');
         self::assertCount(1, array_filter($this->lines(), static fn (array $line): bool => JournalAction::KeyRotationStarted === $line[0]));

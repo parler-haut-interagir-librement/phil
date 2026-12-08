@@ -84,7 +84,7 @@ final class AgentsTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->clock = new MockClock(Fixtures::NOW);
+        $this->clock = new MockClock(Fixtures::NOW, 'UTC');
         $this->logger = new RecordingLogger();
         $this->memory = new Memory(['phil/url' => '0.1.4']);
         $this->guard = new IdempotencyGuard(new CacheIdempotencyStore(new ArrayAdapter(clock: $this->clock), new LockFactory(new InMemoryStore()), $this->clock), $this->clock);

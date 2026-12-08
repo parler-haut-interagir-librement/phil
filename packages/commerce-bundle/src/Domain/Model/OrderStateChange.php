@@ -38,7 +38,7 @@ final class OrderStateChange
         /** Why the move was forced; `null` for a transition. */
         #[ORM\Column(name: 'reason', length: 255, nullable: true)]
         public readonly ?string $reason,
-        #[ORM\Column(name: 'occurred_at')]
+        #[ORM\Column(name: 'occurred_at', type: 'datetime_utc_immutable')]
         public readonly DateTimeImmutable $occurredAt,
     ) {
     }

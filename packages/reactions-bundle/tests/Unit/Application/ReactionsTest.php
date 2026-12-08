@@ -152,7 +152,7 @@ final class ReactionsTest extends TestCase
 
     public function testTwoRequestsRacingToTheOnlyReactionKeepTheOldest(): void
     {
-        $older = Reaction::of('00000000-0000-7000-8000-000000000000', $this->article, 'ada', 'thanks', new DateTimeImmutable('2026-01-01'));
+        $older = Reaction::of('00000000-0000-7000-8000-000000000000', $this->article, 'ada', 'thanks', new DateTimeImmutable('2026-01-01 UTC'));
         $store = $this->racing([[], [$older, $this->added()]]);
 
         self::assertFalse($this->reactionsOn($store)->react($this->article, 'ada', 'like'));
@@ -162,7 +162,7 @@ final class ReactionsTest extends TestCase
 
     public function testTheOldestReactionOfARaceIsKept(): void
     {
-        $newer = Reaction::of('ffffffff-ffff-7fff-bfff-ffffffffffff', $this->article, 'ada', 'thanks', new DateTimeImmutable('2026-01-01'));
+        $newer = Reaction::of('ffffffff-ffff-7fff-bfff-ffffffffffff', $this->article, 'ada', 'thanks', new DateTimeImmutable('2026-01-01 UTC'));
         $store = $this->racing([[], [$this->added(), $newer]]);
 
         self::assertTrue($this->reactionsOn($store)->react($this->article, 'ada', 'like'));
@@ -172,8 +172,8 @@ final class ReactionsTest extends TestCase
 
     public function testTwoRequestsRacingPastTheCap(): void
     {
-        $first = Reaction::of('00000000-0000-7000-8000-000000000001', $this->article, 'ada', 'thanks', new DateTimeImmutable('2026-01-01'));
-        $second = Reaction::of('00000000-0000-7000-8000-000000000002', $this->article, 'ada', 'spark', new DateTimeImmutable('2026-01-01'));
+        $first = Reaction::of('00000000-0000-7000-8000-000000000001', $this->article, 'ada', 'thanks', new DateTimeImmutable('2026-01-01 UTC'));
+        $second = Reaction::of('00000000-0000-7000-8000-000000000002', $this->article, 'ada', 'spark', new DateTimeImmutable('2026-01-01 UTC'));
         $store = $this->racing([[$first], [$first, $second, $this->added()]]);
 
         self::assertFalse($this->reactionsOn($store, 2)->react($this->article, 'ada', 'like'));
@@ -190,7 +190,7 @@ final class ReactionsTest extends TestCase
         self::assertTrue($stage->reactions->react($this->article, 'ada', 'thanks'));
         self::assertFalse($stage->reactions->react($this->article, 'ada', 'like'));
         self::assertSame(0, $stage->repository->saved);
-        self::assertEquals([new ReactionAdded('article:1', 'ada', 'like', new DateTimeImmutable('2026-05-01 10:00:00')), new ReactionAdded('article:1', 'ada', 'thanks', $stage->clock->now())], $stage->dispatched);
+        self::assertEquals([new ReactionAdded('article:1', 'ada', 'like', new DateTimeImmutable('2026-05-01 10:00:00 UTC')), new ReactionAdded('article:1', 'ada', 'thanks', $stage->clock->now())], $stage->dispatched);
 
         try {
             $stage->reactions->react($this->article, 'ada', 'spark');
@@ -285,7 +285,7 @@ final class ReactionsTest extends TestCase
      */
     private function added(): Reaction
     {
-        return Reaction::of('added', ResourceReference::of('article', '1'), 'ada', 'like', new DateTimeImmutable('2026-01-01'));
+        return Reaction::of('added', ResourceReference::of('article', '1'), 'ada', 'like', new DateTimeImmutable('2026-01-01 UTC'));
     }
 
     private function reactionsOn(ReactionRepository $store, int $perMember = 1): Reactions

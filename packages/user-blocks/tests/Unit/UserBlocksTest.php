@@ -57,7 +57,7 @@ final class UserBlocksTest extends TestCase
 
     public function testEachGestureTakesItsLevel(): void
     {
-        $until = new DateTimeImmutable('2026-12-03');
+        $until = new DateTimeImmutable('2026-12-03 UTC');
         $muted = $this->blocks->mute('ada', 'bob', $until);
         $ignored = $this->blocks->ignore('ada', 'cyd');
         $blocked = $this->blocks->block('ada', 'dan');
@@ -221,7 +221,7 @@ final class UserBlocksTest extends TestCase
         self::assertSame('ada', $filter->owner);
         self::assertSame($definition, $filter->definition);
         self::assertEquals($this->clock->now(), $filter->since);
-        self::assertEquals(new DateTimeImmutable('2026-12-02 11:00:00'), $filter->until);
+        self::assertEquals(new DateTimeImmutable('2026-12-02 11:00:00 UTC'), $filter->until);
         self::assertSame($filter, $this->store->findFilter('ada', $filter->id));
         self::assertNull($this->blocks->addFilter('ada', new FilterDefinition('T', [new Keyword('x')], [Context::Feed]))->until);
         self::assertSame([], $this->events->events);
@@ -256,8 +256,8 @@ final class UserBlocksTest extends TestCase
         self::assertSame($filter->id, $updated->id);
         self::assertSame('ada', $updated->owner);
         self::assertSame($definition, $updated->definition);
-        self::assertEquals(new DateTimeImmutable('2026-12-02 10:00:00'), $updated->since);
-        self::assertEquals(new DateTimeImmutable('2026-12-02 10:40:00'), $updated->until);
+        self::assertEquals(new DateTimeImmutable('2026-12-02 10:00:00 UTC'), $updated->since);
+        self::assertEquals(new DateTimeImmutable('2026-12-02 10:40:00 UTC'), $updated->until);
         self::assertSame([$updated], $this->store->filtersOf('ada'));
         self::assertNull($this->blocks->updateFilter('ada', $filter->id, new FilterDefinition('V', [new Keyword('z')], [Context::Feed]))->until);
     }

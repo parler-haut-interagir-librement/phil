@@ -16,7 +16,7 @@ final class FlagMetadataTest extends TestCase
 {
     public function testTheMetadataIsKeptTrimmed(): void
     {
-        $metadata = FlagMetadata::of('  The one-page checkout. ', ' checkout-team ', FlagKind::Release, new DateTimeImmutable('2027-03-31'));
+        $metadata = FlagMetadata::of('  The one-page checkout. ', ' checkout-team ', FlagKind::Release, new DateTimeImmutable('2027-03-31 UTC'));
 
         self::assertSame('The one-page checkout.', $metadata->description);
         self::assertSame('checkout-team', $metadata->owner);
@@ -55,7 +55,7 @@ final class FlagMetadataTest extends TestCase
 
     public function testAFlagIsExpiredFromItsExpiryDay(): void
     {
-        $metadata = FlagMetadata::of(expiresOn: new DateTimeImmutable('2027-03-31'));
+        $metadata = FlagMetadata::of(expiresOn: new DateTimeImmutable('2027-03-31 UTC'));
 
         self::assertFalse($metadata->isExpiredAt(new DateTimeImmutable('2027-03-30T23:59:59+00:00')));
         self::assertTrue($metadata->isExpiredAt(new DateTimeImmutable('2027-03-31T00:00:00+00:00')));
@@ -64,7 +64,7 @@ final class FlagMetadataTest extends TestCase
 
     public function testAFlagWithoutExpiryNeverExpires(): void
     {
-        self::assertFalse(FlagMetadata::none()->isExpiredAt(new DateTimeImmutable('2999-01-01')));
+        self::assertFalse(FlagMetadata::none()->isExpiredAt(new DateTimeImmutable('2999-01-01 UTC')));
     }
 
     public function testTheLengthsAreBounded(): void

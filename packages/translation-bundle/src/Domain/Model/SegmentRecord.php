@@ -54,7 +54,7 @@ final class SegmentRecord
         private ?string $target,
         #[ORM\Column(name: 'translated_source', type: 'text', nullable: true)]
         private ?string $translatedSource,
-        #[ORM\Column(name: 'updated_at')]
+        #[ORM\Column(name: 'updated_at', type: 'datetime_utc_immutable')]
         private DateTimeImmutable $updatedAt,
         #[ORM\Column(name: 'translated_by', length: self::MAX_PERSON, nullable: true)]
         private ?string $translatedBy = null,

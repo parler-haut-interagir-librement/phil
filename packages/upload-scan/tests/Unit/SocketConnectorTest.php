@@ -21,8 +21,7 @@ final class SocketConnectorTest extends TestCase
     public function testItConnectsToAUnixSocket(): void
     {
         $path = Files::socketPath();
-        $server = stream_socket_server('unix://'.$path);
-        self::assertIsResource($server);
+        $server = Files::listen('unix://'.$path);
 
         try {
             $connector = new SocketConnector('unix://'.$path);
@@ -40,8 +39,7 @@ final class SocketConnectorTest extends TestCase
 
     public function testItConnectsToATcpPort(): void
     {
-        $server = stream_socket_server('tcp://127.0.0.1:0');
-        self::assertIsResource($server);
+        $server = Files::listen('tcp://127.0.0.1:0');
         $name = (string) stream_socket_get_name($server, false);
 
         try {

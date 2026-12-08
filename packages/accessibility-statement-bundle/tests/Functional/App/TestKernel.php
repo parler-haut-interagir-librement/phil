@@ -164,7 +164,7 @@ final class TestKernel extends Kernel
             'orm' => [],
         ]);
 
-        $container->extension('twig', ['strict_variables' => true, 'default_path' => __DIR__.'/templates', 'paths' => [$this->installRecipes()]]);
+        $container->extension('twig', ['strict_variables' => true, 'date' => ['timezone' => 'UTC'], 'default_path' => __DIR__.'/templates', 'paths' => [$this->installRecipes()]]);
         $container->extension('twig_component', ['anonymous_template_directory' => 'components/', 'defaults' => []]);
 
         $container->extension('security', [

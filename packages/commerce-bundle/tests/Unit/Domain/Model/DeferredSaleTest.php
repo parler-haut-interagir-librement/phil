@@ -39,7 +39,7 @@ final class DeferredSaleTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->at = new DateTimeImmutable('2026-11-11 10:00:00');
+        $this->at = new DateTimeImmutable('2026-11-11 10:00:00 UTC');
     }
 
     public function testALayawayHoldsTheStockFromTheOrderAndLetsTheGoodsGoOncePaid(): void

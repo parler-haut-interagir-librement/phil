@@ -53,7 +53,7 @@ final class DoctrineDeferredSaleRepositoryTest extends TestCase
             ->with(
                 'SELECT order_number FROM phil_commerce_deferred_sale WHERE (state = :state) AND (balance_trigger = :trigger) AND (due_at <= :at) ORDER BY due_at, order_number LIMIT 2',
                 ['state' => 'awaiting_balance', 'trigger' => 'date', 'at' => $at],
-                ['state' => ParameterType::STRING, 'trigger' => ParameterType::STRING, 'at' => Types::DATETIME_IMMUTABLE],
+                ['state' => ParameterType::STRING, 'trigger' => ParameterType::STRING, 'at' => Types::DATETIME_UTC_IMMUTABLE],
             )
             ->willReturn($result);
 

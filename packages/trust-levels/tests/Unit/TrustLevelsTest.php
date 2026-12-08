@@ -45,7 +45,7 @@ final class TrustLevelsTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->clock = new MockClock('2026-12-01 10:00:00');
+        $this->clock = new MockClock('2026-12-01 10:00:00 UTC');
         $this->store = new InMemoryTrustStore();
         $this->events = new RecordingDispatcher();
         $this->ladder = new TrustLadder(
@@ -307,7 +307,7 @@ final class TrustLevelsTest extends TestCase
 
     public function testAManualLevelWithoutItsGrantFallsAtOnce(): void
     {
-        $at = new DateTimeImmutable('2026-11-01');
+        $at = new DateTimeImmutable('2026-11-01 UTC');
         $this->store->save(new TrustState('member-1', 'leader', $at, null, new Pin(PinKind::Granted, 'elder', 'moderator-1', 'Old', $at)));
 
         $state = $this->trust->stateOf('member-1');
@@ -320,7 +320,7 @@ final class TrustLevelsTest extends TestCase
 
     public function testALevelTheLadderNoLongerHasIsTheEntryLevel(): void
     {
-        $at = new DateTimeImmutable('2026-11-01');
+        $at = new DateTimeImmutable('2026-11-01 UTC');
         $this->store->save(new TrustState('member-1', 'elder', $at, $at));
 
         $state = $this->trust->stateOf('member-1');
@@ -349,9 +349,9 @@ final class TrustLevelsTest extends TestCase
 
     public function testANewcomerIsShownAsNewForThePeriod(): void
     {
-        self::assertTrue($this->trust->isNewcomer(new DateTimeImmutable('2026-11-28 10:00:01')));
-        self::assertFalse($this->trust->isNewcomer(new DateTimeImmutable('2026-11-28 10:00:00')));
-        self::assertFalse($this->trust->isNewcomer(new DateTimeImmutable('2026-11-01')));
+        self::assertTrue($this->trust->isNewcomer(new DateTimeImmutable('2026-11-28 10:00:01 UTC')));
+        self::assertFalse($this->trust->isNewcomer(new DateTimeImmutable('2026-11-28 10:00:00 UTC')));
+        self::assertFalse($this->trust->isNewcomer(new DateTimeImmutable('2026-11-01 UTC')));
     }
 
     public function testTheHandsAreChecked(): void
@@ -429,6 +429,6 @@ final class TrustLevelsTest extends TestCase
 
     private function activity(int $posts = 0, int $reports = 0, int $recent = 0): Activity
     {
-        return new Activity(new DateTimeImmutable('2026-10-01'), ['posts' => $posts, 'reports' => $reports, 'recent' => $recent]);
+        return new Activity(new DateTimeImmutable('2026-10-01 UTC'), ['posts' => $posts, 'reports' => $reports, 'recent' => $recent]);
     }
 }

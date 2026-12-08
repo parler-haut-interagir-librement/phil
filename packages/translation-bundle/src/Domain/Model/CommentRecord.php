@@ -40,7 +40,7 @@ final class CommentRecord
         private readonly ?string $author,
         #[ORM\Column(name: 'body', type: 'text')]
         private readonly string $body,
-        #[ORM\Column(name: 'created_at')]
+        #[ORM\Column(name: 'created_at', type: 'datetime_utc_immutable')]
         private readonly DateTimeImmutable $createdAt,
     ) {
     }

@@ -56,7 +56,7 @@ final class PaymentMappingTest extends TestCase
             'id' => ['id', 'string', 36, false, true],
             'orderNumber' => ['order_number', 'string', 64, false, null],
             'method' => ['method', 'string', 32, false, null],
-            'createdAt' => ['created_at', 'datetime_immutable', null, false, null],
+            'createdAt' => ['created_at', 'datetime_utc_immutable', null, false, null],
         ], $columns);
         self::assertSame(PaymentState::class, $metadata->fieldMappings['state']->enumType);
     }

@@ -44,7 +44,7 @@ final class Subscription
     private ?string $nextOfferCode = null;
 
     /** The start of the first paid period; every period end is counted from it. */
-    #[ORM\Column(name: 'anchor', nullable: true)]
+    #[ORM\Column(name: 'anchor', type: 'datetime_utc_immutable', nullable: true)]
     private ?DateTimeImmutable $anchor = null;
 
     #[ORM\Column(name: 'periods_paid', type: 'integer')]
@@ -61,7 +61,7 @@ final class Subscription
     private int $periodCount = 0;
 
     /** The end of the trial, or of the last period paid; `null` while pending. */
-    #[ORM\Column(name: 'period_end', nullable: true)]
+    #[ORM\Column(name: 'period_end', type: 'datetime_utc_immutable', nullable: true)]
     private ?DateTimeImmutable $periodEnd = null;
 
     #[ORM\Column(name: 'cancel_at_period_end')]
@@ -74,10 +74,10 @@ final class Subscription
     private int $failedPayments = 0;
 
     /** When its renewal first failed, while past due: what the offer's dunning stages count from. */
-    #[ORM\Column(name: 'past_due_since', nullable: true)]
+    #[ORM\Column(name: 'past_due_since', type: 'datetime_utc_immutable', nullable: true)]
     private ?DateTimeImmutable $pastDueSince = null;
 
-    #[ORM\Column(name: 'ended_at', nullable: true)]
+    #[ORM\Column(name: 'ended_at', type: 'datetime_utc_immutable', nullable: true)]
     private ?DateTimeImmutable $endedAt = null;
 
     /** Who pays the renewals when it is not the subscriber: the buyer of a gift. */
@@ -103,7 +103,7 @@ final class Subscription
     #[ORM\Column(name: 'change_offer', length: 64, nullable: true)]
     private ?string $changeOfferCode = null;
 
-    #[ORM\Column(name: 'change_at', nullable: true)]
+    #[ORM\Column(name: 'change_at', type: 'datetime_utc_immutable', nullable: true)]
     private ?DateTimeImmutable $changeAt = null;
 
     #[ORM\Column(name: 'change_seconds_left', type: 'integer')]
@@ -125,7 +125,7 @@ final class Subscription
     private ?array $deliveryAddress = null;
 
     /** When its last shipment left: what the erasure of its delivery address counts from once it ended. */
-    #[ORM\Column(name: 'last_shipped_at', nullable: true)]
+    #[ORM\Column(name: 'last_shipped_at', type: 'datetime_utc_immutable', nullable: true)]
     private ?DateTimeImmutable $lastShippedAt = null;
 
     #[ORM\Version]
@@ -142,7 +142,7 @@ final class Subscription
         public readonly string $family,
         #[ORM\Column(name: 'offer', length: 64)]
         private string $offerCode,
-        #[ORM\Column(name: 'created_at')]
+        #[ORM\Column(name: 'created_at', type: 'datetime_utc_immutable')]
         public readonly DateTimeImmutable $createdAt,
         /** The currency of the family's prices: every amount the subscription keeps is in it. */
         #[ORM\Column(name: 'currency', length: 3, options: ['fixed' => true])]
