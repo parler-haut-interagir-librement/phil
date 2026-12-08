@@ -1,0 +1,72 @@
+{#
+    The page of a group as GroupPages::page() gives it to one person. The application renders it from its own controller:
+      page            the GroupPage
+      members         the active members from GroupPages::members(), when the content shows; none by default
+      requests        the requests from GroupPages::requests(), for whoever manages the members; none by default
+      names           the names shown for member identifiers; the identifier when absent
+      tab_parameters  the route parameters of the module tabs; the slug of the group by default
+      layout          a layout defining the "title" and "content" blocks; the bundle's own by default
+    The "actions" block is where the application puts its forms to join, ask, accept an invitation or leave, with
+    their CSRF tokens: the bundle has no route of its own.
+#}
+{% extends layout|default('@PhilGroups/layout.html.twig') %}
+
+{% trans_default_domain 'phil_groups' %}
+
+{% set group = page.group %}
+{% set names = names|default({}) %}
+
+{% block title %}{{ group.name }}{% endblock %}
+
+{% block content %}
+    <h1>{{ group.name }}</h1>
+    <p>{{ ('visibility.' ~ group.visibility.value)|trans }} · {{ ('join_policy.' ~ group.joinPolicy.value)|trans }} · {{ 'group.members'|trans({count: page.memberCount}) }}</p>
+
+    {% if page.role is not null %}
+        <p class="notice">{{ ('role.' ~ page.role.value)|trans }}</p>
+    {% elseif page.membership is not null %}
+        <p class="notice">{{ ('status.' ~ page.membership.status.value)|trans }}</p>
+    {% endif %}
+
+    {% block actions %}{% endblock %}
+
+    {% if page.contentVisible %}
+        <p>{{ group.description }}</p>
+
+        {% if page.tabs is not empty %}
+            <nav aria-label="{{ 'group.modules'|trans }}">
+                <ul>
+                    {% for tab in page.tabs %}
+                        <li><a href="{{ path(tab.route, tab_parameters|default({slug: group.slug})) }}">{{ tab.label|trans }}</a></li>
+                    {% endfor %}
+                </ul>
+            </nav>
+        {% endif %}
+
+        {% if members|default([]) is not empty %}
+            <h2>{{ 'group.member_list'|trans }}</h2>
+            <ul>
+                {% for membership in members %}
+                    <li>
+                        {{ names[membership.member]|default(membership.member) }}
+                        {% if membership.role.value != 'member' %}({{ ('role.' ~ membership.role.value)|trans }}){% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {% if page.managesMembers and requests|default([]) is not empty %}
+            <h2>{{ 'group.requests'|trans({count: requests|length}) }}</h2>
+            <ul>
+                {% for request in requests %}
+                    <li>
+                        {{ names[request.member]|default(request.member) }},
+                        <time datetime="{{ request.changedAt|date('Y-m-d') }}">{{ request.changedAt|date('Y-m-d') }}</time>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    {% else %}
+        <p>{{ 'group.content_hidden'|trans }}</p>
+    {% endif %}
+{% endblock %}

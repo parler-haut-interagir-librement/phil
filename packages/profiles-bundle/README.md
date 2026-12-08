@@ -40,7 +40,8 @@ page shows a viewer only what admits them.
 | Link verification by `rel="me"`, schema.org `Person` | Implemented and tested |
 | History of names for the moderators, erasure | Implemented and tested |
 | Doctrine and memory stores, PSR-14 events | Implemented and tested |
-| Twig templates of the page and the directory, avatars, a profile card on hover | Not written |
+| Twig templates of the page and the directory, in English and French | Implemented and tested |
+| Avatars, a profile card on hover | Not written |
 
 ## Documentation
 
@@ -50,6 +51,7 @@ page shows a viewer only what admits them.
 | [Configuration](doc/configuration.md) | Every option, with an example. |
 | [Profiles](doc/profiles.md) | Audiences, the parts, the fields, the page, the directory, the history of names, erasure. |
 | [Link verification](doc/link-verification.md) | How a link is verified by `rel="me"`, its bounds and where to run it. |
+| [Templates](doc/templates.md) | The Twig templates of the page and the directory, their variables and blocks. |
 | [Extension points](doc/extension-points.md) | The services to replace and the events. |
 | [Testing](doc/testing.md) | The bundle's tests, and how to test code that uses profiles. |
 | [Reference](doc/reference.md) | Every public type, with its role. |

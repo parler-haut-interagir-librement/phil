@@ -34,6 +34,7 @@ questions that repeat another, and the page shows the accepted answer first, the
 | The schema.org `QAPage` | Implemented and tested |
 | Forgetting an erased member | Implemented and tested |
 | `phil/reputation` integration | Implemented and tested |
+| Twig templates of the listing and the page, in English and French | Implemented and tested |
 | Doctrine and memory stores; the bundle configuration `phil_qa` | Implemented and tested |
 
 ## Documentation
@@ -44,6 +45,7 @@ questions that repeat another, and the page shows the accepted answer first, the
 | [Configuration](doc/configuration.md) | Every option, with an example. |
 | [Questions and answers](doc/questions-and-answers.md) | Who does what, answers, the accepted answer, closing and duplicates, the pages, structured data, the policy, events, the scheduled work, erasure. |
 | [Votes and reputation](doc/votes-and-reputation.md) | Votes, the recognitions they give, and `phil/reputation`. |
+| [Templates](doc/templates.md) | The Twig templates of the listing and the page, their variables and blocks. |
 | [Extension points](doc/extension-points.md) | The services to replace, the events to listen to, and when they are stable. |
 | [Testing](doc/testing.md) | The bundle's tests and benchmark, and testing code that uses it. |
 | [Reference](doc/reference.md) | Every class and service of the bundle. |

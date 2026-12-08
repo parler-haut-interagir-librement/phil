@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="{{ app.request.locale|default('en') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %}</title>
+    <style>
+        .phil-groups { font-family: system-ui, sans-serif; max-width: 48rem; margin: 0 auto; padding: 1rem; }
+        .phil-groups nav ul { display: flex; flex-wrap: wrap; gap: 1rem; list-style: none; padding: 0; }
+        .phil-groups .notice { border-left: .4rem solid #1565c0; padding: .5rem 1rem; }
+    </style>
+</head>
+<body>
+    <main class="phil-groups">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

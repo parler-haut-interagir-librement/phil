@@ -1,0 +1,68 @@
+{#
+    The questions of a section, from QaPages::questions(). The application renders it from its own controller:
+      questions       the questions of the page
+      section_title   the title of the section; "Questions" by default
+      sort            the QuestionSort of the listing
+      sort_urls       the address of each other order, by the value of its QuestionSort; no choice by default
+      question_route  the route of a question's page, given its id; phil_qa_question by default
+      names           the names shown for member identifiers; the identifier when absent
+      previous_url    the address of the previous page, when there is one
+      next_url        the address of the next page, when there is one
+      layout          a layout defining the "head", "title" and "content" blocks; the bundle's own by default
+    The "ask" block is where the application puts its link or form to ask a question.
+#}
+{% extends layout|default('@PhilQa/layout.html.twig') %}
+
+{% trans_default_domain 'phil_qa' %}
+
+{% set names = names|default({}) %}
+{% set heading = section_title|default('questions.title'|trans) %}
+
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    <h1>{{ heading }}</h1>
+
+    {% block ask %}{% endblock %}
+
+    {% if sort_urls|default({}) is not empty %}
+        <nav aria-label="{{ 'questions.sorts'|trans }}">
+            <ul>
+                {% for value, url in sort_urls %}
+                    <li>
+                        {% if value == sort.value %}
+                            <strong aria-current="page">{{ ('sort.' ~ value)|trans }}</strong>
+                        {% else %}
+                            <a href="{{ url }}">{{ ('sort.' ~ value)|trans }}</a>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </nav>
+    {% endif %}
+
+    {% if questions is empty %}
+        <p>{{ 'questions.empty'|trans }}</p>
+    {% else %}
+        <ul>
+            {% for question in questions %}
+                <li>
+                    <a href="{{ path(question_route|default('phil_qa_question'), {id: question.id}) }}">{{ question.title }}</a>
+                    · {{ 'post.votes'|trans({count: question.upvotes}) }}
+                    · {{ 'question.answers'|trans({count: question.answerCount}) }}
+                    {% if question.acceptedAnswerId is not null %}· {{ 'question.solved'|trans }}{% endif %}
+                    {% if question.closed %}· {{ 'question.closed'|trans }}{% endif %}
+                    · {{ names[question.author]|default(question.author) }},
+                    <time datetime="{{ question.createdAt|date('Y-m-d\\TH:i:sP') }}">{{ question.createdAt|date('Y-m-d') }}</time>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    {% if previous_url|default(null) is not null or next_url|default(null) is not null %}
+        <nav aria-label="{{ 'questions.pages'|trans }}">
+            {% if previous_url|default(null) is not null %}<a href="{{ previous_url }}" rel="prev">{{ 'questions.previous'|trans }}</a>{% endif %}
+            {% if next_url|default(null) is not null %}<a href="{{ next_url }}" rel="next">{{ 'questions.next'|trans }}</a>{% endif %}
+        </nav>
+    {% endif %}
+{% endblock %}

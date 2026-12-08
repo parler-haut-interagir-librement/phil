@@ -1,0 +1,91 @@
+{#
+    The page of a question, from QaPages::page(). The application renders it from its own controller:
+      page            the QuestionPage
+      voted           the posts the reader voted for, from QaPages::votedBy(); none by default
+      sort            the AnswerSort of the answers
+      sort_urls       the address of each other order, by the value of its AnswerSort; no choice by default
+      question_route  the route of a question's page, given its id, for the canonical question of a duplicate;
+                      phil_qa_question by default
+      names           the names shown for member identifiers; the identifier when absent
+      json_ld         the QAPage from QaPageJsonLd::encode(), which escapes what would close the script element
+      layout          a layout defining the "head", "title" and "content" blocks; the bundle's own by default
+    The application overrides "post_body" to render a body in its own format, from the "post" variable: by default the
+    body shows as plain text. It puts its vote, accept and moderation forms, with their CSRF tokens, in "post_actions",
+    and its answer form in "answer_form": the bundle has no route of its own.
+#}
+{% extends layout|default('@PhilQa/layout.html.twig') %}
+
+{% trans_default_domain 'phil_qa' %}
+
+{% set question = page.question %}
+{% set names = names|default({}) %}
+{% set voted = voted|default([]) %}
+
+{% block title %}{{ question.title }}{% endblock %}
+
+{% block head %}
+    {% if json_ld is defined %}<script type="application/ld+json">{{ json_ld|raw }}</script>{% endif %}
+{% endblock %}
+
+{% block content %}
+    <article id="question-{{ question.id }}">
+        <h1>{{ question.title }}</h1>
+
+        {% if question.closed %}
+            <p class="closed">
+                {{ ('close.' ~ question.closeReason.value)|trans }}
+                {% if question.duplicateOf is not null %}
+                    <a href="{{ path(question_route|default('phil_qa_question'), {id: question.duplicateOf}) }}">{{ 'close.see_original'|trans }}</a>
+                {% endif %}
+            </p>
+        {% endif %}
+
+        {% set post = question %}
+        <div>{% block post_body %}{{ post.body|nl2br }}{% endblock %}</div>
+        <p>
+            {{ 'post.votes'|trans({count: question.upvotes}) }}{% if question.id in voted %} · {{ 'post.voted'|trans }}{% endif %}
+            · {{ names[question.author]|default(question.author) }},
+            <time datetime="{{ question.createdAt|date('Y-m-d\\TH:i:sP') }}">{{ question.createdAt|date('Y-m-d') }}</time>
+            {% if question.editedAt is not null %}· {{ 'post.edited'|trans }}{% endif %}
+        </p>
+        {% block post_actions %}{% endblock %}
+    </article>
+
+    <section aria-labelledby="answers">
+        <h2 id="answers">{{ 'question.answers'|trans({count: page.all|length}) }}</h2>
+
+        {% if sort_urls|default({}) is not empty %}
+            <nav aria-label="{{ 'answers.sorts'|trans }}">
+                <ul>
+                    {% for value, url in sort_urls %}
+                        <li>
+                            {% if value == sort.value %}
+                                <strong aria-current="page">{{ ('answer_sort.' ~ value)|trans }}</strong>
+                            {% else %}
+                                <a href="{{ url }}">{{ ('answer_sort.' ~ value)|trans }}</a>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            </nav>
+        {% endif %}
+
+        {% for post in page.all %}
+            <article id="answer-{{ post.id }}"{% if post.id == question.acceptedAnswerId %} class="accepted"{% endif %}>
+                {% if post.id == question.acceptedAnswerId %}<p><strong>{{ 'answer.accepted'|trans }}</strong></p>{% endif %}
+                <div>{{ block('post_body') }}</div>
+                <p>
+                    {{ 'post.votes'|trans({count: post.upvotes}) }}{% if post.id in voted %} · {{ 'post.voted'|trans }}{% endif %}
+                    · {{ names[post.author]|default(post.author) }},
+                    <time datetime="{{ post.createdAt|date('Y-m-d\\TH:i:sP') }}">{{ post.createdAt|date('Y-m-d') }}</time>
+                    {% if post.editedAt is not null %}· {{ 'post.edited'|trans }}{% endif %}
+                </p>
+                {{ block('post_actions') }}
+            </article>
+        {% endfor %}
+    </section>
+
+    {% if not question.closed %}
+        {% block answer_form %}{% endblock %}
+    {% endif %}
+{% endblock %}
