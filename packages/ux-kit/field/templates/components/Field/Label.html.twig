@@ -1,4 +1,5 @@
-<label data-slot="field-label"{{ attributes.defaults({class: 'isFieldLabel'}) }}>
+{%- set _for = inject('field.for') -%}
+<label data-slot="field-label"{{ attributes.defaults(_for is null ? {class: 'isFieldLabel'} : {class: 'isFieldLabel', for: _for}) }}>
 {##- The name of the control, which `for` points at, or the control itself inside the label. -#}
 {%- block content %}{% endblock -%}
 </label>

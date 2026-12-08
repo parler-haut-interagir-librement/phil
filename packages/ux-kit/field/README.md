@@ -3,11 +3,11 @@
 A form field: its label, its control, its help and its errors, together; and sets of fields under a legend.
 
 ```twig {"preview":true}
-<twig:Field :invalid="true">
-    <twig:Field:Label for="email">Email address</twig:Field:Label>
-    <twig:Input id="email" type="email" name="email" aria-describedby="email-help email-error" aria-invalid="true" />
-    <twig:Field:Description id="email-help">The address we write to.</twig:Field:Description>
-    <twig:Field:Error id="email-error" :errors="['This address is already taken.']" />
+<twig:Field for="email" :described="true" :invalid="true">
+    <twig:Field:Label>Email address</twig:Field:Label>
+    <twig:Input type="email" name="email" />
+    <twig:Field:Description>The address we write to.</twig:Field:Description>
+    <twig:Field:Error :errors="['This address is already taken.']" />
 </twig:Field>
 ```
 
@@ -18,14 +18,20 @@ A form field: its label, its control, its help and its errors, together; and set
 ## Usage
 
 ```twig
-<twig:Field :invalid="true">
-    <twig:Field:Label for="email">Email address</twig:Field:Label>
-    <twig:Input id="email" type="email" name="email" aria-describedby="email-help email-error" aria-invalid="true" />
-    <twig:Field:Description id="email-help">The address we write to.</twig:Field:Description>
-    <twig:Field:Error id="email-error" :errors="['This address is already taken.']" />
+<twig:Field for="email" :described="true" :invalid="true">
+    <twig:Field:Label>Email address</twig:Field:Label>
+    <twig:Input type="email" name="email" />
+    <twig:Field:Description>The address we write to.</twig:Field:Description>
+    <twig:Field:Error :errors="['This address is already taken.']" />
 </twig:Field>
 ```
 
 ## Accessibility
 
-The label names the control through `for`; the description and the error are tied to it by `aria-describedby` and `aria-invalid`, which the application writes on the control. The error is a live alert, written only when there is one. A `Field:Set` is a `fieldset`, its `Field:Legend` the name of the group.
+With `for`, the field ties its parts to its control: the label points at it, the description and the error take the
+identifiers `<for>-description` and `<for>-error`, and an `Input`, a `Textarea`, a `NativeSelect`, a `Checkbox` or a
+`Switch` inside takes the identifier, `aria-describedby` naming the description when `described` says one follows and
+the error while the field is invalid, and `aria-invalid`. What the application writes on the control or the parts wins.
+Without `for`, the application writes these attributes itself. A field links one control: for a group of radios, put a
+field around each, in a `Field:Set`. The error is a live alert, written only when there is one. A `Field:Set` is a
+`fieldset`, its `Field:Legend` the name of the group. An `ErrorSummary` above the form gathers the errors of its fields.

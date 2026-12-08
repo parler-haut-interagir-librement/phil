@@ -1,4 +1,5 @@
-<p data-slot="field-description"{{ attributes.defaults({class: 'isFieldDescription'}) }}>
+{%- set _for = inject('field.for') -%}
+<p data-slot="field-description"{{ attributes.defaults(_for is null ? {class: 'isFieldDescription'} : {class: 'isFieldDescription', id: _for ~ '-description'}) }}>
 {##- A help text, which the control names with `aria-describedby`. -#}
 {%- block content %}{% endblock -%}
 </p>

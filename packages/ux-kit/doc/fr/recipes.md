@@ -1158,6 +1158,14 @@ Composants : `<twig:Field>`, `<twig:Field:Content>`, `<twig:Field:Description>`,
 |---|---|---|
 | `orientation` | `'vertical'` | `vertical`, `horizontal`, ou `responsive`, horizontal sur un conteneur de 40rem ou plus |
 | `invalid` | `false` | Si le champ contient une valeur invalide : il prend `isDanger` et `data-invalid` |
+| `for` | `null` | L'identifiant du contrôle, qui lui relie les parties |
+| `described` | `false` | Si un `Field:Description` suit, que le contrôle nomme alors |
+
+Avec `for`, un `Field:Label` pointe vers le contrôle, un `Field:Description` et un `Field:Error` prennent les
+identifiants `<for>-description` et `<for>-error`, et un `Input`, un `Textarea`, un `NativeSelect`, un `Checkbox` ou un
+`Switch` à l'intérieur prend l'identifiant, `aria-describedby` nommant la description quand `described` est vrai et
+l'erreur tant que `invalid`, et `aria-invalid="true"` tant que `invalid` (WCAG 1.3.1, 3.3.1). Ce que l'application y
+écrit l'emporte. Un champ relie un contrôle ; un champ dans un autre ne relie rien de celui qui l'entoure.
 
 `<twig:Field:Error>` : une alerte active, écrite seulement quand il y a une erreur : un paragraphe pour une, une liste
 pour plusieurs, son bloc à la place de `errors`.
@@ -1171,6 +1179,22 @@ pour plusieurs, son bloc à la place de `errors`.
 | Prop | Par défaut | |
 |---|---|---|
 | `variant` | `'legend'` | `legend`, ou `label` pour la taille d'un libellé |
+
+## ErrorSummary
+
+Les erreurs d'un formulaire réunies au-dessus de lui, chacune un lien vers son contrôle, écrites seulement quand il y en
+a une ; son bloc est un texte entre le titre et la liste. Il prend le focus une fois affiché, et son alerte est
+annoncée. Un lien met le focus sur son contrôle et fait défiler jusqu'à la légende de son ensemble, sinon son libellé.
+
+Composant : `<twig:ErrorSummary>`. Contrôleur : `error-summary`.
+
+| Prop | Par défaut | |
+|---|---|---|
+| `title` | | Le titre, comme « Il y a un problème » |
+| `errors` | `{}` | Les messages, un ou une liste, par identifiant du contrôle ; pour un groupe de boutons radio, le premier |
+| `id` | `'error-summary'` | L'identifiant du résumé ; celui de son titre est `<id>-title` |
+| `level` | `2` | Le niveau du titre, de 2 à 6 |
+| `focus` | `true` | Si le résumé prend le focus une fois affiché |
 
 ## Item
 

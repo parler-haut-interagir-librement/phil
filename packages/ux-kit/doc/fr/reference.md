@@ -186,6 +186,9 @@
 | `collapsible/templates/components/` | Le composant `Collapsible` et ses parties |
 | `field/manifest.json`, `field/README.md` | La recette `Field` |
 | `field/templates/components/` | Le composant `Field` et ses parties |
+| `error-summary/manifest.json`, `error-summary/README.md` | La recette `ErrorSummary` |
+| `error-summary/templates/components/` | Le composant `ErrorSummary` |
+| `error-summary/assets/controllers/` | Le contrôleur Stimulus de la recette |
 | `item/manifest.json`, `item/README.md` | La recette `Item` |
 | `item/templates/components/` | Le composant `Item` et ses parties |
 | `kbd/manifest.json`, `kbd/README.md` | La recette `Kbd` |

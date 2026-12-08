@@ -1,1 +1,1 @@
-<input data-slot="{{ attributes.render('data-slot')|default('input') }}"{{ attributes }}>
+<input data-slot="{{ attributes.render('data-slot')|default('input') }}"{{ attributes.defaults(inject('field.control', {})) }}>

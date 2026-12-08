@@ -10,6 +10,13 @@ The next version is 0.8.0-alpha.
 
 ### Added
 
+- `Field` ties its parts to its control with `for`: `Field:Label` points at it, `Field:Description` and `Field:Error`
+  take the identifiers `<for>-description` and `<for>-error`, and an `Input`, a `Textarea`, a `NativeSelect`, a
+  `Checkbox` or a `Switch` inside takes the identifier, `aria-describedby` naming the description when `described` is
+  set and the error while `invalid`, and `aria-invalid` (WCAG 1.3.1, 3.3.1). What the application writes wins.
+- The `ErrorSummary` recipe: the errors of a form gathered above it, each a link to its control, focused once shown;
+  its `error-summary` controller focuses the control of a link and scrolls the legend of its set, or else its label,
+  into view.
 - `ux_image_props(src, options)` in Twig: the `src`, `srcset`, `sizes`, `sources`, `width`, `height`, `layout` and `fit`
   of the `Image`, `Picture` and `Hero` recipes from the engine of `symfony/ux-image` 3.8, experimental: its provider,
   its presets, its quality, its formats and its widths, a source of each type for a `Picture`, a pinned `format` for an

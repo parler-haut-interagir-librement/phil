@@ -1,10 +1,23 @@
+{#-
+ # With `for`, the field ties its parts to its control: the label points at it, the description and the error take
+ # identifiers derived from it, and the control names them in `aria-describedby`, the error only while the field is
+ # invalid (WCAG 1.3.1, 3.3.1). Every field provides, even without `for`, so that a field inside another never links
+ # the outer one's parts.
+ #}
 {%- props
     ## 'vertical'|'horizontal'|'responsive' How the label and the control are laid out; responsive goes horizontal on a wide container.
     orientation = 'vertical',
     ## bool Whether the field holds an invalid value: its error shows and its colours say so.
-    invalid = false
+    invalid = false,
+    ## string|null The identifier of the control, which ties the label, the description and the error to it.
+    for = null,
+    ## bool Whether a `Field:Description` follows, which the control then names.
+    described = false
 -%}
 {%- set _orientation = orientation in ['vertical', 'horizontal', 'responsive'] ? orientation : 'vertical' -%}
+{%- set _describedBy = for is null ? [] : (described ? [for ~ '-description'] : [])|merge(invalid ? [for ~ '-error'] : []) -%}
+{%- do provide('field.for', for) -%}
+{%- do provide('field.control', for is null ? {} : {id: for}|merge(_describedBy is empty ? {} : {'aria-describedby': _describedBy|join(' ')})|merge(invalid ? {'aria-invalid': 'true'} : {})) -%}
 <div role="group" data-slot="field" data-orientation="{{ _orientation }}"{% if invalid %} data-invalid="true"{% endif %}{{ attributes.defaults({class: 'isField' ~ ({horizontal: ' isHorizontal', responsive: ' isResponsive'}[_orientation] ?? '') ~ (invalid ? ' isDanger' : '')}) }}>
 {##- A `Field:Label`, the control, and optionally a `Field:Description` and a `Field:Error`. -#}
 {%- block content %}{% endblock -%}

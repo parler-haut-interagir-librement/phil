@@ -70,6 +70,7 @@ final class KitTest extends TestCase
         'dialog' => ['component', 'Dialog'],
         'dropdown-menu' => ['component', 'DropdownMenu'],
         'empty' => ['component', 'Empty'],
+        'error-summary' => ['component', 'ErrorSummary'],
         'field' => ['component', 'Field'],
         'figure' => ['component', 'Figure'],
         'file-input' => ['component', 'FileInput'],
