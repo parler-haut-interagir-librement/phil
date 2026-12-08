@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1d3c9aeb704e2678e9d87b3e4145c161245d068ed7e80cad29a8ff18df8a2f7d -->
+<!-- phil-dev source-sha256=de853c86db299459619033a8f6f5d9fcc72aedd77694554bdf960219fcd27001 -->
 # Prix barrés
 
 Une page qui montre un prix réduit peut barrer le prix qu'il remplace — mais seulement un prix que la boutique a
@@ -48,12 +48,14 @@ tient ; sinon la page montre son prix seul.
 |---|---|
 | Plus haut que le prix montré, dans sa devise | Un prix barré qui n'est pas au-dessus ne dit rien de vrai |
 | Demandé jusqu'à `$at` au plus tard | Un prix encore à venir n'a jamais été demandé |
-| Demandé pendant `minimum_days` au moins, 30 par défaut | Un prix demandé une journée ne fait que gonfler l'économie |
-| Cessé depuis `recent_days` au plus, 90 par défaut | Une réduction qui ne finit jamais est le prix lui-même |
+| Demandé pendant `minimum_days` au moins, 180 par défaut, dans les `window_days` avant `$at`, 365 par défaut | Un prix demandé une journée ne fait que gonfler l'économie, et un prix quitté depuis longtemps n'est plus le prix ordinaire |
 
 `of(Product, Money $shown, DateTimeImmutable $at, ?DateTimeImmutable $reducedSince)` essaie le prix de base jusqu'au
 début de la réduction, quand la page donne ce début, puis le prix de référence gardé : le premier que `strike()` garde.
-Les jours viennent de la configuration ([configuration.md](configuration.md)), et valent 1 ou plus.
+Les jours viennent de la configuration ([configuration.md](configuration.md)) : 1 ou plus, et la fenêtre au moins aussi
+longue que le minimum. Les défauts sont le critère de temps des lignes directrices du Bureau de la concurrence sur les
+prix de vente ordinaires : un prix demandé de bonne foi pendant six mois dans les douze qui précèdent le prix montré.
+Une boutique qui suit une règle plus stricte règle ses propres jours.
 
 ## schema.org
 

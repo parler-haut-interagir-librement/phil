@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4ec2daf1d6a6c7062a263d4fa96d532860b466547aebb241a46f8d01543b67c5 -->
+<!-- phil-dev source-sha256=65abb2ca212915a91ccaba74b1dcf7381d63b51bf6e7c126516e9f8eea611e1a -->
 # Configuration
 
 La configuration du module se trouve sous `phil_commerce_catalog`. Sans configuration, chaque produit est affiché sous
@@ -10,8 +10,8 @@ phil_commerce_catalog:
     pay_what_you_want:
         default_maximum: 50000      # 500.00 in the product's currency
     struck_prices:
-        minimum_days: 30
-        recent_days: 90
+        minimum_days: 180
+        window_days: 365
     translations:
         locales:
             fr_CA: [fr]
@@ -22,8 +22,8 @@ phil_commerce_catalog:
 | Option | Valeur par défaut | Ce qu'elle fait |
 |---|---|---|
 | `pay_what_you_want.default_maximum` | `null` | Le prix le plus haut qu'un acheteur peut choisir pour un produit sans maximum propre, en unités mineures de la devise du produit, 1 ou plus. Sans lui, un tel produit n'est pas vendu à un prix choisi — voyez [Règles de prix](price-rules.md). |
-| `struck_prices.minimum_days` | `30` | Combien de temps la boutique a demandé un prix de référence, au moins, pour qu'une page le barre ; 1 ou plus — voyez [Prix barrés](struck-prices.md) |
-| `struck_prices.recent_days` | `90` | Il y a combien de temps la boutique a cessé de le demander, au plus ; 1 ou plus |
+| `struck_prices.minimum_days` | `180` | Combien de temps la boutique a demandé un prix de référence, au moins, dans la fenêtre, pour qu'une page le barre ; 1 ou plus — voyez [Prix barrés](struck-prices.md) |
+| `struck_prices.window_days` | `365` | Combien de jours avant le prix montré comptent pour les jours minimaux ; `minimum_days` ou plus. Les défauts suivent le Bureau de la concurrence : six mois dans les douze qui précèdent |
 | `translations.locales` | `{}` | Les locales dans lesquelles les noms des produits sont affichés, chacune avec les locales essayées après elle. Une locale que `phil/locale-dimensions` ne sait pas lire fait échouer la construction du conteneur. |
 
 Quand des locales sont déclarées, `ProductTexts` lit chaque nom dans la locale de la requête — celle du traducteur,

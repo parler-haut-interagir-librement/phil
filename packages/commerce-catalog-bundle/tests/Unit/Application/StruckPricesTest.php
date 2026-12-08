@@ -21,7 +21,7 @@ final class StruckPricesTest extends TestCase
 {
     public function testAPriceChargedLongEnoughAndRecentlyIsStruckThrough(): void
     {
-        $reference = $this->reference(4_999, '2026-01-01', '2026-03-01');
+        $reference = $this->reference(4_999, '2025-06-01', '2026-03-01');
 
         self::assertSame($reference, new StruckPrices()->strike($this->cad(3_999), $reference, new DateTimeImmutable('2026-03-15')));
     }
@@ -35,12 +35,14 @@ final class StruckPricesTest extends TestCase
         $reference = static fn (int $price, string $from, string $until): ReferencePrice => ReferencePrice::of($cad($price), new DateTimeImmutable($from), new DateTimeImmutable($until));
 
         yield 'no reference' => [$cad(3_999), null, '2026-03-15'];
-        yield 'another currency' => [Money::of(3_999, Currency::of('USD')), $reference(4_999, '2026-01-01', '2026-03-01'), '2026-03-15'];
-        yield 'the same price' => [$cad(4_999), $reference(4_999, '2026-01-01', '2026-03-01'), '2026-03-15'];
-        yield 'a lower price' => [$cad(5_999), $reference(4_999, '2026-01-01', '2026-03-01'), '2026-03-15'];
-        yield 'still to come' => [$cad(3_999), $reference(4_999, '2026-01-01', '2026-03-01'), '2026-02-28'];
-        yield 'charged too briefly' => [$cad(3_999), $reference(4_999, '2026-02-01', '2026-03-01'), '2026-03-15'];
-        yield 'stopped too long ago' => [$cad(3_999), $reference(4_999, '2026-01-01', '2026-03-01'), '2026-05-31'];
+        yield 'another currency' => [Money::of(3_999, Currency::of('USD')), $reference(4_999, '2025-06-01', '2026-03-01'), '2026-03-15'];
+        yield 'the same price' => [$cad(4_999), $reference(4_999, '2025-06-01', '2026-03-01'), '2026-03-15'];
+        yield 'a lower price' => [$cad(5_999), $reference(4_999, '2025-06-01', '2026-03-01'), '2026-03-15'];
+        yield 'still to come' => [$cad(3_999), $reference(4_999, '2025-06-01', '2026-03-01'), '2026-02-28'];
+        yield 'charged too briefly' => [$cad(3_999), $reference(4_999, '2025-09-15', '2026-03-01'), '2026-03-15'];
+        yield 'stopped too long ago' => [$cad(3_999), $reference(4_999, '2024-01-01', '2025-03-01'), '2026-03-15'];
+        // Charged for 17 months, but 92 days of them only in the twelve months before the price shown.
+        yield 'charged mostly before the window' => [$cad(3_999), $reference(4_999, '2024-01-01', '2025-06-01'), '2026-03-01'];
     }
 
     #[DataProvider('refusedReferences')]
@@ -51,23 +53,23 @@ final class StruckPricesTest extends TestCase
 
     public function testTheBoundsAreIncluded(): void
     {
-        $struck = new StruckPrices(minimumDays: 28, recentDays: 14);
+        $struck = new StruckPrices(minimumDays: 28, windowDays: 42);
         $reference = $this->reference(4_999, '2026-02-01', '2026-03-01');
 
         self::assertSame($reference, $struck->strike($this->cad(3_999), $reference, new DateTimeImmutable('2026-03-01')));
         self::assertSame($reference, $struck->strike($this->cad(3_999), $reference, new DateTimeImmutable('2026-03-15')));
         self::assertNull($struck->strike($this->cad(3_999), $reference, new DateTimeImmutable('2026-03-15 00:00:01')));
-        self::assertNull(new StruckPrices(minimumDays: 29)->strike($this->cad(3_999), $reference, new DateTimeImmutable('2026-03-01')));
+        self::assertNull(new StruckPrices(minimumDays: 29, windowDays: 42)->strike($this->cad(3_999), $reference, new DateTimeImmutable('2026-03-01')));
         self::assertSame($reference, $struck->strike($this->cad(4_998), $reference, new DateTimeImmutable('2026-03-01')));
     }
 
     public function testOneDayIsEnoughForEachBound(): void
     {
-        $struck = new StruckPrices(minimumDays: 1, recentDays: 1);
+        $struck = new StruckPrices(minimumDays: 1, windowDays: 1);
         $reference = $this->reference(4_999, '2026-02-28', '2026-03-01');
 
-        self::assertSame($reference, $struck->strike($this->cad(3_999), $reference, new DateTimeImmutable('2026-03-02')));
-        self::assertNull($struck->strike($this->cad(3_999), $reference, new DateTimeImmutable('2026-03-02 00:00:01')));
+        self::assertSame($reference, $struck->strike($this->cad(3_999), $reference, new DateTimeImmutable('2026-03-01')));
+        self::assertNull($struck->strike($this->cad(3_999), $reference, new DateTimeImmutable('2026-03-01 00:00:01')));
     }
 
     /**
@@ -75,17 +77,18 @@ final class StruckPricesTest extends TestCase
      */
     public static function invalidDays(): iterable
     {
-        yield 'no minimum' => [0, 90];
-        yield 'nothing recent' => [30, 0];
+        yield 'no minimum' => [0, 365];
+        yield 'no window' => [180, 0];
+        yield 'a window shorter than the minimum' => [180, 179];
     }
 
     #[DataProvider('invalidDays')]
-    public function testDaysBelowOneAreRefused(int $minimumDays, int $recentDays): void
+    public function testTheDaysMustLeaveRoomForAReference(int $minimumDays, int $windowDays): void
     {
         $this->expectException(InvalidValue::class);
-        $this->expectExceptionMessageIs('A reference price is charged for 1 day at least, and stops 1 day ago at least.');
+        $this->expectExceptionMessageIs('A reference price is charged for 1 day at least, within a window as long at least.');
 
-        new StruckPrices($minimumDays, $recentDays);
+        new StruckPrices($minimumDays, $windowDays);
     }
 
     public function testAProductStrikesItsBasePriceUntilTheReductionStarted(): void
@@ -99,12 +102,12 @@ final class StruckPricesTest extends TestCase
 
     public function testAProductStrikesThePriceItRecordedBeforeItsBasePrice(): void
     {
-        $product = Product::create('DICE-D20', ProductKind::Physical, 'Dé à 20 faces', $this->cad(4_999), 'goods', new DateTimeImmutable('2026-01-01'));
-        $product->reprice($this->cad(3_999), new DateTimeImmutable('2026-03-01'));
+        $product = Product::create('DICE-D20', ProductKind::Physical, 'Dé à 20 faces', $this->cad(4_999), 'goods', new DateTimeImmutable('2025-01-01'));
+        $product->reprice($this->cad(3_999), new DateTimeImmutable('2025-09-01'));
 
-        self::assertEquals($this->reference(4_999, '2026-01-01', '2026-03-01'), new StruckPrices()->of($product, $this->cad(3_999), new DateTimeImmutable('2026-03-02')));
+        self::assertEquals($this->reference(4_999, '2025-01-01', '2025-09-01'), new StruckPrices()->of($product, $this->cad(3_999), new DateTimeImmutable('2025-09-02')));
         // The base price was charged a single day before the reduction: the reference recorded before it is struck.
-        self::assertEquals($this->reference(4_999, '2026-01-01', '2026-03-01'), new StruckPrices()->of($product, $this->cad(2_999), new DateTimeImmutable('2026-03-03'), new DateTimeImmutable('2026-03-02')));
+        self::assertEquals($this->reference(4_999, '2025-01-01', '2025-09-01'), new StruckPrices()->of($product, $this->cad(2_999), new DateTimeImmutable('2025-09-03'), new DateTimeImmutable('2025-09-02')));
     }
 
     /**
@@ -112,11 +115,11 @@ final class StruckPricesTest extends TestCase
      */
     public function testTheBasePriceUntilTheReductionWinsOverTheReferenceBeforeIt(): void
     {
-        $product = Product::create('DICE-D20', ProductKind::Physical, 'Dé à 20 faces', $this->cad(5_999), 'goods', new DateTimeImmutable('2026-01-01'));
-        $product->reprice($this->cad(4_999), new DateTimeImmutable('2026-03-01'));
+        $product = Product::create('DICE-D20', ProductKind::Physical, 'Dé à 20 faces', $this->cad(5_999), 'goods', new DateTimeImmutable('2025-01-01'));
+        $product->reprice($this->cad(4_999), new DateTimeImmutable('2025-07-01'));
 
-        self::assertEquals($this->reference(4_999, '2026-03-01', '2026-05-01'), new StruckPrices()->of($product, $this->cad(3_999), new DateTimeImmutable('2026-05-02'), new DateTimeImmutable('2026-05-01')));
-        self::assertEquals($this->reference(5_999, '2026-01-01', '2026-03-01'), new StruckPrices()->of($product, $this->cad(3_999), new DateTimeImmutable('2026-05-02')));
+        self::assertEquals($this->reference(4_999, '2025-07-01', '2025-12-29'), new StruckPrices()->of($product, $this->cad(3_999), new DateTimeImmutable('2025-12-30'), new DateTimeImmutable('2025-12-29')));
+        self::assertEquals($this->reference(5_999, '2025-01-01', '2025-07-01'), new StruckPrices()->of($product, $this->cad(3_999), new DateTimeImmutable('2025-12-30')));
     }
 
     public function testASuggestedRetailPriceIsNeverStruckThrough(): void

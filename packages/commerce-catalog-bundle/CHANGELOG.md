@@ -19,10 +19,11 @@ The next version is 0.1.4-alpha.
 
 ### Added
 
-- Struck prices that hold to the Consumer Protection Act and the Competition Act: `StruckPrices` strikes a price
-  through beside the price a page shows only when the shop actually charged it — higher, in the same currency,
-  charged until now, for `struck_prices.minimum_days` at least (30) and stopped within `struck_prices.recent_days`
-  (90) —, never a suggested retail price. `ReferencePrice` is such a price with the period it was charged.
+- Struck prices that hold to the Consumer Protection Act and the Competition Act: `StruckPrices` strikes a price through
+  beside the price a page shows only when the shop actually charged it — higher, in the same currency, charged until
+  now, and for `struck_prices.minimum_days` at least (180) within the `struck_prices.window_days` before (365), the time
+  test of the Competition Bureau's guidelines on ordinary selling prices: six months within the twelve before —, never a
+  suggested retail price. `ReferencePrice` is such a price with the period it was charged.
 - `Product::reprice()` takes the moment of the new price: dated, it records the price it replaces as the product's
   reference price, from `pricedSince()` until that moment. `Product::create()` takes since when the price is charged;
   `referencePrice()`, `recordReferencePrice()` and `basePriceUntil()` read and keep the reference.

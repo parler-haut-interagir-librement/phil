@@ -156,9 +156,9 @@ final class PhilCommerceCatalogBundleTest extends TestCase
     {
         $default = $this->load([], [])->getDefinition(StruckPrices::class);
 
-        self::assertSame([30, 90], $default->getArguments());
+        self::assertSame([180, 365], $default->getArguments());
         self::assertTrue($default->isPublic());
-        self::assertSame([1, 1], $this->load(['struck_prices' => ['minimum_days' => 1, 'recent_days' => 1]])->getDefinition(StruckPrices::class)->getArguments());
+        self::assertSame([1, 1], $this->load(['struck_prices' => ['minimum_days' => 1, 'window_days' => 1]])->getDefinition(StruckPrices::class)->getArguments());
     }
 
     /**
@@ -167,7 +167,7 @@ final class PhilCommerceCatalogBundleTest extends TestCase
     public static function struckPriceDays(): iterable
     {
         yield 'minimum' => ['minimum_days'];
-        yield 'recent' => ['recent_days'];
+        yield 'window' => ['window_days'];
     }
 
     #[DataProvider('struckPriceDays')]
@@ -177,6 +177,14 @@ final class PhilCommerceCatalogBundleTest extends TestCase
         $this->expectExceptionMessageIsOrContains($days);
 
         $this->load(['struck_prices' => [$days => 0]]);
+    }
+
+    public function testTheWindowHoldsTheMinimumDays(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains('window_days is shorter than minimum_days');
+
+        $this->load(['struck_prices' => ['minimum_days' => 180, 'window_days' => 179]]);
     }
 
     public function testWithoutLocalesProductsKeepTheirOwnNames(): void

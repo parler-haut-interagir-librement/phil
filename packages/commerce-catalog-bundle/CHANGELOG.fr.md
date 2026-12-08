@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f7b785a702344f2bde65c17fb00fa6c7cdeb18554daaeaf6942a2feaf1343127 -->
+<!-- phil-dev source-sha256=fef9d0a6e078c45cf9f0d591cd08a952aec87a73d8ddfc088806f35dc22844ff -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,9 +22,10 @@ La prochaine version est la 0.1.4-alpha.
 
 - Des prix barrés qui tiennent à la Loi sur la protection du consommateur et à la Loi sur la concurrence :
   `StruckPrices` ne barre un prix à côté de celui qu'une page montre que si la boutique l'a vraiment demandé — plus
-  haut, dans la même devise, demandé jusqu'à maintenant, pendant `struck_prices.minimum_days` au moins (30) et cessé
-  depuis `struck_prices.recent_days` au plus (90) —, jamais un prix de détail suggéré. `ReferencePrice` est un tel prix
-  avec la période où il a été demandé.
+  haut, dans la même devise, demandé jusqu'à maintenant, et pendant `struck_prices.minimum_days` au moins (180) dans les
+  `struck_prices.window_days` qui précèdent (365), le critère de temps des lignes directrices du Bureau de la
+  concurrence sur les prix de vente ordinaires : six mois dans les douze qui précèdent —, jamais un prix de détail
+  suggéré. `ReferencePrice` est un tel prix avec la période où il a été demandé.
 - `Product::reprice()` prend le moment du nouveau prix : daté, il garde le prix qu'il remplace comme prix de référence
   du produit, depuis `pricedSince()` jusqu'à ce moment. `Product::create()` prend depuis quand le prix est demandé ;
   `referencePrice()`, `recordReferencePrice()` et `basePriceUntil()` lisent et gardent la référence.

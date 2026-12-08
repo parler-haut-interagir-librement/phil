@@ -9,8 +9,8 @@ phil_commerce_catalog:
     pay_what_you_want:
         default_maximum: 50000      # 500.00 in the product's currency
     struck_prices:
-        minimum_days: 30
-        recent_days: 90
+        minimum_days: 180
+        window_days: 365
     translations:
         locales:
             fr_CA: [fr]
@@ -21,8 +21,8 @@ phil_commerce_catalog:
 | Option | Default | What it does |
 |---|---|---|
 | `pay_what_you_want.default_maximum` | `null` | The highest price a buyer may choose for a product without a maximum of its own, in minor units of the product's currency, 1 or more. Without it, such a product is not sold at a chosen price — see [Price rules](price-rules.md). |
-| `struck_prices.minimum_days` | `30` | How long the shop charged a reference price, at least, for a page to strike it through; 1 or more — see [Struck prices](struck-prices.md) |
-| `struck_prices.recent_days` | `90` | How long ago the shop stopped charging it, at most; 1 or more |
+| `struck_prices.minimum_days` | `180` | How long the shop charged a reference price, at least, within the window, for a page to strike it through; 1 or more — see [Struck prices](struck-prices.md) |
+| `struck_prices.window_days` | `365` | How many days before the price shown the minimum days are counted in; `minimum_days` or more. The defaults follow the Competition Bureau: six months within the twelve before |
 | `translations.locales` | `{}` | The locales product names are shown in, each with the locales tried after it. A locale `phil/locale-dimensions` cannot read fails the container build. |
 
 With locales declared, `ProductTexts` reads each name in the request's locale — the translator's, read at each call,

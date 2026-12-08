@@ -45,12 +45,14 @@ rule holds; otherwise the page shows its price alone.
 |---|---|
 | Higher than the price shown, in its currency | A struck price that is not above says nothing true |
 | Charged until `$at` at the latest | A price still to come was never charged |
-| Charged for `minimum_days` at least, 30 by default | A price charged for a day only inflates the saving |
-| Stopped within `recent_days`, 90 by default | A reduction that never ends is the price itself |
+| Charged for `minimum_days` at least, 180 by default, within the `window_days` before `$at`, 365 by default | A price charged for a day only inflates the saving, and a price left long ago is not the ordinary price any more |
 
 `of(Product, Money $shown, DateTimeImmutable $at, ?DateTimeImmutable $reducedSince)` tries the base price until the
 reduction started, when the page gives that start, then the reference price recorded: the first one `strike()` keeps.
-The days come from the configuration ([configuration.md](configuration.md)), and are 1 or more.
+The days come from the configuration ([configuration.md](configuration.md)): 1 or more, and the window as long as the
+minimum at least. The defaults are the time test of the Competition Bureau's guidelines on ordinary selling prices: a
+price charged in good faith for six months within the twelve before the price shown. A shop that holds to a stricter
+rule sets its own days.
 
 ## schema.org
 
