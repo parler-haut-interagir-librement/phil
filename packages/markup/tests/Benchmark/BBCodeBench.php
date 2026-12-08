@@ -36,10 +36,12 @@ final class BBCodeBench
             'structures' => '[list][*]a[table][tr][td]b',
             // Headings of the same text and footnotes, each a search a naive reader repeats.
             'references' => '[h2]a[/h2]x[footnote]y[/footnote]',
+            // Cells of one row, all past the sixty-fourth folded into it.
+            'wide' => '[td]x',
             default => ' ',
         };
 
-        $this->source = str_repeat($unit, intdiv($params['bytes'], \strlen($unit)));
+        $this->source = ('wide' === $params['shape'] ? '[table][tr]' : '').str_repeat($unit, intdiv($params['bytes'], \strlen($unit)));
     }
 
     /**
@@ -79,7 +81,7 @@ final class BBCodeBench
      */
     public function hostile(): Generator
     {
-        foreach (['nested', 'unmatched', 'brackets', 'structures', 'references'] as $shape) {
+        foreach (['nested', 'unmatched', 'brackets', 'structures', 'references', 'wide'] as $shape) {
             yield from $this->sizes($shape);
         }
     }

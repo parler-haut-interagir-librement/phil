@@ -59,6 +59,13 @@ return [
     ],
     'infection' => [
         'mutators' => [
+            // The cells a BBCode row keeps and those it folds are bounded by the same budget: counting the first
+            // sixty-four as folded and the others as kept refuses the same sources.
+            'LessThanOrEqualToNegotiation' => [
+                'ignoreSourceCodeByRegex' => [
+                    'if \\(\\+\\+\\$this->rowCells\\[\\$row\\] <= Tables::MAX_CELLS\\) \\{',
+                ],
+            ],
             // The choice of `Purifiers` and `AmmoniaPurifier::isAvailable()` is only seen where the `ammonia` extension is
             // loaded: Infection runs where it is not, so negating a condition on it, or its default, gives the sanitizer
             // either way. The tests under `RequiresPhpExtension('ammonia')` and `testTheChoiceFollowsTheExtension()`

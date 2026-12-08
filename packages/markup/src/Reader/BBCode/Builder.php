@@ -306,16 +306,12 @@ final readonly class Builder
             foreach ($this->groups($row, 'td', 'th') as $cell) {
                 $header = 'th' === $cell->name && '' !== $cell->written;
                 $heading = $heading && $header;
-                $content = ['text' => $this->flat($cell), 'header' => $header, ...Tables::layout($cell->attribute('colspan'), $cell->attribute('rowspan'), $cell->attribute('align'))];
-
-                if (\count($cells) < Tables::MAX_CELLS) {
-                    $this->context->cells(1);
-                    $cells[] = $content;
-                } else {
-                    $cells = [...\array_slice($cells, 0, -1), [...$cells[Tables::MAX_CELLS - 1], 'text' => Inline::join([$cells[Tables::MAX_CELLS - 1]['text'], $content['text']], ' ')]];
-                }
+                $cells[] = ['text' => $this->flat($cell), 'header' => $header, ...Tables::layout($cell->attribute('colspan'), $cell->attribute('rowspan'), $cell->attribute('align'))];
             }
 
+            // Folded once per row: joining each cell past the last to it as it came made a wide row quadratic.
+            $cells = Tables::folded($cells);
+            $this->context->cells(\count($cells));
             $rows[] = $cells;
             $headings[] = $heading && [] !== $cells;
         }

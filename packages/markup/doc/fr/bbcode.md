@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=efb1dd847f00e61b7ceb58f5bcca467d4fbb8846f115b3e81de8ef62abbaf84c -->
+<!-- phil-dev source-sha256=e9497dfd25518d9c0d14e0098e258e49b0014ad3351d115d7993973f8240db7f -->
 # BBCode
 
 `Reader\BBCode\BBCodeReader` lit du BBCode et en fait un document UJO, dont `phil/ujo` produit le rendu HTML. Il lit
@@ -120,6 +120,10 @@ longue que son plafond, `maxBytes`, est refusée avant d'être lue : voir
 - Un titre, une citation, un élément de liste, une cellule, un terme, une définition et une note de bas de page
   replient les blocs qu'ils contiennent dans leur contenu en ligne ; un bloc sans contenu en ligne (un encadré, des
   colonnes) y est laissé de côté, ses paragraphes gardés.
+- Les lignes `[tr]` d'une source, les cellules `[td]` et `[th]` que ses lignes gardent et celles qu'elles replient dans
+  leur soixante-quatrième sont bornées chacune par le budget de cellules de tableau, `maxTableCells`, à mesure que les
+  balises sont lues : une de plus refuse la source par `InputTooComplex` avant qu'un tableau soit fait. Voir
+  [Le budget de cellules de tableau](analyser.md#le-budget-de-cellules-de-tableau).
 - Les balises imbriquées sur plus de 32 niveaux restent telles qu'écrites. Les encadrés et les autres conteneurs de
   blocs s'imbriquent aussi profondément que le permet UJO ; un conteneur plus profond est laissé de côté, ses blocs
   gardés.

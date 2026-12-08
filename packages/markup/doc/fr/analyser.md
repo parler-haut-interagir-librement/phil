@@ -140,6 +140,13 @@ chaque constructeur, et de `DefaultCompiler`, qui le donne aux lecteurs qu'il co
 `MarkupReader::DEFAULT_MAX_TABLE_CELLS` (16 384) par défaut, un tableau de seize colonnes sur mille lignes, moins de
 40 Mo de mémoire.
 
+Le lecteur de BBCode borne aussi ses balises, avant de faire un tableau : une balise prend quelque 400 octets une fois
+lue, et un demi-mégaoctet de `[tr][td]x` prenait 80 Mo avant que ses cellules soient comptées. Les lignes `[tr]`
+ouvertes, les cellules qu'une ligne garde (ses soixante-quatre premières) et celles qu'elle replie dans sa dernière
+sont comptées chacune contre le budget à mesure que les balises sont lues, et une de plus refuse la source de la même
+façon ; plus de lignes que le budget ajouteraient plus de cellules que lui pour les égaliser, sauf si toutes les lignes
+sont vides.
+
 ```php
 $reader = new BBCodeReader(maxTableCells: 65_536);   // larger tables, up to 140 MB
 $compiler = new DefaultCompiler(maxTableCells: 4_096); // comments: small tables only

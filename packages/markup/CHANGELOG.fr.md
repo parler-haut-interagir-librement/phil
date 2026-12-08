@@ -65,6 +65,15 @@ colonnes est refusée.
   écrites ou ajoutées, sont désormais comptées à mesure qu'elles sont faites, contre un budget de 16 384 par défaut,
   comme cmark-gfm borne les cellules qu'il ajoute (`MAX_AUTOCOMPLETED_CELLS`) : une lecture prend moins de 40 Mo de
   cellules dans tous les formats.
+- Le BBCode gardait chaque `[tr]`, `[td]` et `[th]` lu, quelque 400 octets chacun, avant que le constructeur en compte
+  les cellules : un demi-mégaoctet de `[tr][td]x` prenait 80 Mo avant d'être refusé, et autant de lignes laissées
+  vides, jamais refusé, 100 Mo. Les lignes ouvertes, les cellules qu'une ligne garde et celles qu'elle replie dans sa
+  dernière sont désormais bornées chacune par `maxTableCells` à mesure que les balises sont lues : la même source est
+  refusée en quelque 15 Mo. Les cellules d'une ligne au-delà de la soixante-quatrième étaient jointes une à une à la
+  dernière, en un temps qui croissait avec le carré de leur nombre (4 000 cellules, une demi-seconde) ; elles sont
+  désormais jointes en une fois. `BBCode::close()`, quadratique sur une source de balises laissées ouvertes, n'existe
+  plus : l'analyseur du lecteur garde les positions des balises ouvertes de chaque nom, et `BBCodeBench` lit aussi une
+  rangée large.
 - Une adresse entre chevrons en Markdown et en DokuWiki, un lien DokuWiki `[[…]]` et un `[email]` de BBCode deviennent
   un lien `mailto:` quand `phil/email-address` les lit, plutôt que le `FILTER_VALIDATE_EMAIL` de PHP, comme dans les
   autres paquets PHIL : une adresse dont le domaine est dans une autre écriture, `andre@exemple.québec`, devient un
