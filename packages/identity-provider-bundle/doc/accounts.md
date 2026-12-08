@@ -241,12 +241,14 @@ in.
 ## The lock
 
 `PasswordSignInListener` watches the password sign-ins of every authenticator of the firewall — `form_login`,
-`json_login`, `http_basic`. Before the password is checked, a locked account is refused with `account.locked`, so that
-guessing goes on against nothing; a wrong password counts towards the lock; a success clears the count. After
-`lockout.threshold` failures in a row, each further failure locks the account for twice as long as the one before,
-from `lockout.base` seconds up to `lockout.max`. The lock refuses the password only: a passkey, which a guessing
-attacker cannot replay, still signs in. Each failure is counted on the account read again under a lock of its row, so
-that failures at the same moment all count.
+`json_login`, `http_basic`. An unknown address has the password hashed by the hasher of `AccountUser` before it is
+refused, so that it takes as long as a wrong password; a registration with a known address hashes its password too.
+Before the password is checked, a locked account is refused with `account.locked`, so that guessing goes on against
+nothing; a wrong password counts towards the lock; a success clears the count. After `lockout.threshold` failures in
+a row, each further failure locks the account for twice as long as the one before, from `lockout.base` seconds up to
+`lockout.max`. The lock refuses the password only: a passkey, which a guessing attacker cannot replay, still signs in.
+Each failure is counted on the account read again under a lock of its row, so that failures at the same moment all
+count.
 
 The lock lets anyone who knows an address lock its owner out by failing on purpose. `lockout: false` turns it off: the
 failures are still counted and journaled as `identity.sign_in.failed`, and nothing is locked. Guessing is then left to

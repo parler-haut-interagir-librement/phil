@@ -73,6 +73,11 @@ final readonly class Accounts
         $known = $this->accounts->findByEmail($normalized) ?? $this->accounts->findByCanonicalEmail($canonical);
 
         if ($known instanceof Account) {
+            if (null !== $password) {
+                // Hashed and thrown away, so that a known address takes as long to answer as a new account.
+                $this->hasher->hashPassword(new AccountUser($known), $password);
+            }
+
             $this->journal->record(IdentityEventType::RegistrationForKnownEmail, $known->id());
 
             return null;

@@ -80,6 +80,13 @@ La prochaine version est la 0.5.0-alpha : un changement d'adresse attend son lie
   nouveaux jetons, si bien qu'une émission qui échoue entre les deux (une clé de signature hors d'atteinte, la base de
   données en panne) le dépense et déconnecte la personne, sans rien accorder. L'ordre est gardé exprès, et un test
   joue cet échec.
+- Une connexion par mot de passe avec une adresse inconnue hache le mot de passe avec le hacheur d'`AccountUser` avant
+  d'être refusée, de sorte qu'elle prend autant de temps qu'un mauvais mot de passe
+  (`PasswordSignInListener::onUnknownAccount()`, à la priorité 258 de `CheckPassportEvent` ; l'écouteur prend la
+  fabrique des hacheurs de mots de passe). L'écouteur de Symfony ne faisait rien pour le fournisseur du paquet : nommé
+  par `id`, il laisse la classe d'utilisateur à `PasswordAuthenticatedUserInterface`, pour laquelle aucun hacheur n'est
+  configuré. Une inscription avec une adresse connue hache aussi son mot de passe, et jette le hachage, comme celui
+  d'un nouveau compte est haché.
 
 ## 0.4.4-alpha - 2026-12-02
 

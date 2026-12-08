@@ -17,9 +17,11 @@ use Phil\IdentityProviderBundle\Domain\Account\AccountState;
 use Phil\IdentityProviderBundle\Domain\Security\LockoutPolicy;
 use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemoryAccountSessionRepository;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\CountingAccounts;
+use Phil\IdentityProviderBundle\Tests\Unit\Fixture\CountingHasher;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Services;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasher;
 use Symfony\Component\Security\Core\User\InMemoryUser;
 
 #[CoversClass(Accounts::class)]
@@ -61,6 +63,22 @@ final class AccountsTest extends TestCase
         self::assertNull($services->accounts()->register('ADA@example.com', Services::STRONG));
         self::assertSame([IdentityEventType::AccountRegistered->value, IdentityEventType::RegistrationForKnownEmail->value], $services->audit->actions());
         self::assertSame($account->id(), $services->audit->records[1][1]);
+    }
+
+    public function testAKnownAddressHashesThePasswordAsANewAccountWould(): void
+    {
+        $services = new Services();
+        $services->account();
+
+        $hasher = new CountingHasher();
+        $accounts = new Accounts($services->accounts, new UserPasswordHasher($hasher->factory(AccountUser::class)), $services->rules, $services->journal, $services->clock);
+
+        self::assertNull($accounts->register('ada@example.com', Services::STRONG));
+        self::assertSame([Services::STRONG], $hasher->hashed);
+        self::assertSame(Services::STRONG, $services->accounts->findByEmail('ada@example.com')?->passwordHash());
+
+        self::assertNull($accounts->register('ada@example.com', null));
+        self::assertSame([Services::STRONG], $hasher->hashed);
     }
 
     public function testTheExactAddressIsLookedUpBeforeTheCanonicalOne(): void

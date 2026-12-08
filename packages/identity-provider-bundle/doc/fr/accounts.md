@@ -251,13 +251,15 @@ Un mot de passe changé depuis la page du compte ferme les autres sessions du co
 ## Le verrou
 
 `PasswordSignInListener` surveille les connexions par mot de passe de chaque authentificateur du pare-feu —
-`form_login`, `json_login`, `http_basic`. Avant que le mot de passe soit vérifié, un compte verrouillé est refusé avec
-`account.locked`, de sorte que les tentatives de devinette se poursuivent contre rien ; un mauvais mot de passe compte
-vers le verrou ; une réussite remet le compte à zéro. Après `lockout.threshold` échecs de suite, chaque échec de plus
-verrouille le compte deux fois plus longtemps que le précédent, de `lockout.base` secondes jusqu'à `lockout.max`. Le
-verrou refuse seulement le mot de passe : une clé d'accès, qu'un attaquant qui devine ne peut pas rejouer, connecte
-quand même. Chaque échec est compté sur le compte relu sous un verrou de sa ligne, de sorte que des échecs au même
-moment comptent tous.
+`form_login`, `json_login`, `http_basic`. Une adresse inconnue fait hacher le mot de passe par le hacheur
+d'`AccountUser` avant d'être refusée, de sorte qu'elle prend autant de temps qu'un mauvais mot de passe ; une
+inscription avec une adresse connue hache aussi son mot de passe. Avant que le mot de passe soit vérifié, un compte
+verrouillé est refusé avec `account.locked`, de sorte que les tentatives de devinette se poursuivent contre rien ; un
+mauvais mot de passe compte vers le verrou ; une réussite remet le compte à zéro. Après `lockout.threshold` échecs de
+suite, chaque échec de plus verrouille le compte deux fois plus longtemps que le précédent, de `lockout.base` secondes
+jusqu'à `lockout.max`. Le verrou refuse seulement le mot de passe : une clé d'accès, qu'un attaquant qui devine ne peut
+pas rejouer, connecte quand même. Chaque échec est compté sur le compte relu sous un verrou de sa ligne, de sorte que
+des échecs au même moment comptent tous.
 
 Le verrou laisse quiconque connaît une adresse en verrouiller le propriétaire en échouant exprès. `lockout: false` le
 désactive : les échecs sont toujours comptés et journalisés comme `identity.sign_in.failed`, et rien n'est verrouillé.

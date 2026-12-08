@@ -76,6 +76,12 @@ phil/privacy-bundle. See [Upgrading from 0.4](doc/installation.md#upgrading-from
 - The threat model names a new open risk: a refresh token is rotated before the new tokens are issued, so an
   issuance that fails in between (a signing key out of reach, the database down) spends it and signs the person out,
   without granting anything. The order is kept on purpose, and a test plays that failure.
+- A password sign-in with an unknown address hashes the password with the hasher of `AccountUser` before it is
+  refused, so that it takes as long as a wrong password (`PasswordSignInListener::onUnknownAccount()`, at priority 258
+  of `CheckPassportEvent`; the listener takes the password hasher factory). Symfony's own listener did nothing for the
+  bundle's provider: named by `id`, it leaves the user class at `PasswordAuthenticatedUserInterface`, which no hasher
+  is configured for. A registration with a known address hashes its password too, and throws the hash away, as a new
+  account's is hashed.
 
 ## 0.4.4-alpha - 2026-12-02
 
