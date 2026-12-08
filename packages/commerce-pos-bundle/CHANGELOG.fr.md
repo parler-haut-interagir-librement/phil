@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=69759044c6a36db66bc89f9d7fe91eb411ebfe7d28b97a8e0aae542278b470f9 -->
+<!-- phil-dev source-sha256=3b0547d0bc2ab3332a7a8c3a453a8c5fe810701014a42a436395c224ec560210 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,8 @@ La prochaine version est la 0.1.5-alpha.
   défaut de phil/safe-http : un corps plus long reçoit la réponse `413` — avant qu'un octet soit lu quand son
   `Content-Length` l'indique, sinon dès qu'un octet au-delà du plafond est lu —, là où le corps entier était d'abord lu
   en mémoire.
+- Exige `phil/commerce-bundle` 0.5.5-alpha, dont le webhook de paiement refuse un corps annoncé trop long avant de le
+  lire, et dont les messages ne copient plus l'adresse d'un client ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.4-alpha - 2026-12-01
 

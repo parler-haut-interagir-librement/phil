@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=43078d651f83088650798dfcbbd5d9488902708d323c7931bdddf64e959bfc4b -->
+<!-- phil-dev source-sha256=798b5ad26cb4520e3fdd8714f778d612b043bc8a0b0c981a2343a7c1f251f439 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -27,6 +27,10 @@ La prochaine version est la 0.1.2-alpha.
   les règles STD3 et les contrôles bidi et de liants, et un domaine de premier niveau d'une seule lettre ou fait de
   chiffres seulement est refusé. Une partie entre guillemets avant le @ reste acceptée, car une carte peut en porter
   une. Exige `phil/email-address` 0.1.
+- Exige `phil/address` 0.1.1-alpha, dont `DataImporter` n'efface plus les fichiers vers lesquels pointe un lien
+  symbolique ; les versions antérieures ne sont plus acceptées.
+- Exige `phil/instant-messenger` 0.1.2-alpha, qui ne copie plus un identifiant refusé dans ses messages ; les versions
+  antérieures ne sont plus acceptées.
 
 ## 0.1.1-alpha - 2026-12-01
 

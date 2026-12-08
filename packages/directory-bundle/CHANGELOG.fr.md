@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2e467ccd784521e65f0262bb0d771c84effad2f3a54df316d9a8e93f7aee4d51 -->
+<!-- phil-dev source-sha256=1864a23c1c58287fef774743bc4224cebb40ded81744a672330e7a1e8cb724ab -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,15 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.3.2-alpha.
+
+### Sécurité
+
+- Exige `phil/address` 0.1.1-alpha, dont `DataImporter` n'efface plus les fichiers vers lesquels pointe un lien
+  symbolique ; les versions antérieures ne sont plus acceptées.
+- Exige `phil/contact` 0.1.2-alpha, qui ne copie plus une adresse électronique refusée dans ses messages, et la vérifie
+  avec `phil/email-address` ; les versions antérieures ne sont plus acceptées.
+- Exige `phil/geo` 0.1.2-alpha, dont les messages ne nomment plus l'adresse IP cherchée ; les versions antérieures ne
+  sont plus acceptées.
 
 ### Modifié
 

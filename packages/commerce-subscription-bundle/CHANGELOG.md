@@ -10,6 +10,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.1-alpha.
 
+### Security
+
+- Requires `phil/address` 0.1.1-alpha, whose `DataImporter` no longer deletes the files a symbolic link points to;
+  earlier versions are no longer accepted.
+- Requires `phil/commerce-bundle` 0.5.5-alpha, whose payment webhook refuses a body declared too long before reading it,
+  and whose messages no longer copy a client address; earlier versions are no longer accepted.
+
 ### Fixed
 
 - The moments of the subscriptions, seats, gifts and delivery addresses, and the moments the purge compares, are stored

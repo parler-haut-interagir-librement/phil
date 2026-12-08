@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8dccdc6b98d878dd0aabff9c24880e0ad5536a99b3337ec8db23a97836ed7a72 -->
+<!-- phil-dev source-sha256=628eaa4177f3e77df28aa6b39152689a75ab31593cfc8913f3b872222588f4b5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.3.1-alpha.
+
+### Sécurité
+
+- Exige `phil/address` 0.1.1-alpha, dont `DataImporter` n'efface plus les fichiers vers lesquels pointe un lien
+  symbolique ; les versions antérieures ne sont plus acceptées.
+- Exige `phil/commerce-bundle` 0.5.5-alpha, dont le webhook de paiement refuse un corps annoncé trop long avant de le
+  lire, et dont les messages ne copient plus l'adresse d'un client ; les versions antérieures ne sont plus acceptées.
 
 ### Corrigé
 

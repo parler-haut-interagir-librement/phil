@@ -6,6 +6,13 @@ All notable changes to `phil/commerce-reports-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- Requires `phil/commerce-bundle` 0.5.5-alpha, whose payment webhook refuses a body declared too long before reading it,
+  and whose messages no longer copy a client address; earlier versions are no longer accepted.
+
 ## 0.1.1-alpha - 2026-12-01
 
 ### Security

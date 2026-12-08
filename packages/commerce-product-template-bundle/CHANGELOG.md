@@ -20,6 +20,8 @@ The next version is 0.1.4-alpha.
 
 - The temporary file of an image was created with the process's default mode, so another account could read its bytes
   before they took the configured mode: it is created readable by its owner only.
+- Requires `phil/commerce-bundle` 0.5.5-alpha, whose payment webhook refuses a body declared too long before reading it,
+  and whose messages no longer copy a client address; earlier versions are no longer accepted.
 
 ## 0.1.3-alpha - 2026-12-01
 

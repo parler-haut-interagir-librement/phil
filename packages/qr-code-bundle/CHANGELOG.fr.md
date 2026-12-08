@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8c6a9436cd62022c00fb422a7b2adacb10325d13934f57cd1eee376d10c8582b -->
+<!-- phil-dev source-sha256=f5a025ef7849b83c83f62b067da6bc6038c36617d3935ebef2844468329cf0e2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,6 +7,13 @@ Tous les changements notables de `phil/qr-code-bundle` sont consignés dans ce f
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/), et les versions suivent le
 [versionnage sémantique](https://semver.org/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `phil/qr-code` 0.1.2-alpha, qui vérifie les adresses d'un contenu courriel avec `phil/email-address` ; les
+  versions antérieures ne sont plus acceptées.
 
 ## 0.1.1-alpha - 2026-11-25
 

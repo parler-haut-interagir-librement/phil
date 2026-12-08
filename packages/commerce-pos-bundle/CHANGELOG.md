@@ -19,6 +19,8 @@ The next version is 0.1.5-alpha.
 - `OfflineSaleController` reads a sale with `RequestBody::read()` too, to `MAX_BODY`, 1 MiB, the default ceiling of
   phil/safe-http: a longer body is answered `413` — before a byte is read when its `Content-Length` says so, else once
   one byte past the ceiling is read —, where the whole body was read into memory first.
+- Requires `phil/commerce-bundle` 0.5.5-alpha, whose payment webhook refuses a body declared too long before reading it,
+  and whose messages no longer copy a client address; earlier versions are no longer accepted.
 
 ## 0.1.4-alpha - 2026-12-01
 

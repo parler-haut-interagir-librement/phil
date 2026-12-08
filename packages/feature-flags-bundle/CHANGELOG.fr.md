@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=da645be842b3dab77ad242eae2ee60e792feac00cb93c6ffac4ab66fd6ca4312 -->
+<!-- phil-dev source-sha256=99d25b603c3aaf47db71593c3ad2ec1eedc1ef0f3f23833c02a8ca91ca4ff0e7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.1.4-alpha.
+
+### Sécurité
+
+- Exige `phil/circuit-breaker-bundle` 0.2.1-alpha, dont `CircuitOpen` montre une URL par sa seule origine ; les versions
+  antérieures ne sont plus acceptées.
 
 ### Modifié
 

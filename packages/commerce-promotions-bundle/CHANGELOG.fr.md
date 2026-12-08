@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=107b3b4820db8d58d69817913606936d581d012a39908b93a6bcaf54b882717e -->
+<!-- phil-dev source-sha256=bdc6c5901d4825f7ba415fc962e940925ce91337c5aa60debd23a8b4ef4161e7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.1.4-alpha.
+
+### Sécurité
+
+- Exige `phil/commerce-bundle` 0.5.5-alpha, dont le webhook de paiement refuse un corps annoncé trop long avant de le
+  lire, et dont les messages ne copient plus l'adresse d'un client ; les versions antérieures ne sont plus acceptées.
+- Exige `phil/doctrine-behaviours` 0.3.2-alpha, dont `Tree::children()` et `Tree::descendants()` échappent les jokers du
+  chemin sous lequel ils lisent ; les versions antérieures ne sont plus acceptées.
 
 ### Corrigé
 

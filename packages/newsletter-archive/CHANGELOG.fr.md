@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7618dc0e7ab51d9e5f2ab60a26f2aa99b4025d72c748682c05031efdecbf5fc5 -->
+<!-- phil-dev source-sha256=5eb7be171876869b65d0cd50250e54997deead3d0249f61071ba05e650b487ae -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/newsletter-archive` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `phil/markup` 0.3.2-alpha, qui borne la taille des tableaux qu'il rend ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.1-alpha - 2026-12-01
 

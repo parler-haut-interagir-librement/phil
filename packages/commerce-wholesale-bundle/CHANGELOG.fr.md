@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9657fc1210f13b42c972af37f03643bbbb47ce75efddcaebb79d00f2db85dc69 -->
+<!-- phil-dev source-sha256=7685883b5dab2a33d8204716577a118dfd319c8cdf4e11fa9f437a53f393c3d3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/commerce-wholesale-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `phil/commerce-bundle` 0.5.5-alpha, dont le webhook de paiement refuse un corps annoncé trop long avant de le
+  lire, et dont les messages ne copient plus l'adresse d'un client ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.4-alpha - 2026-12-01
 

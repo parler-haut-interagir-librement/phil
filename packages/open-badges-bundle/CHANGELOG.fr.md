@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e1a786cfcbcf119b5b04907dcb9da1a9f99d03fdf97cabf2b7464ac5dad68bfd -->
+<!-- phil-dev source-sha256=01febfdb1005f96e8c7850e8e13f9c3fee6f17159e3f304ccc17921a0af9ae9a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.1.7-alpha.
+
+### Sécurité
+
+- Exige `phil/open-badges` 0.5.0-alpha, qui exige `web-token/jwt-library` 4.3.1 ou plus récent, la version qui corrige
+  trois avis ; les versions antérieures ne sont plus acceptées.
 
 ### Modifié
 

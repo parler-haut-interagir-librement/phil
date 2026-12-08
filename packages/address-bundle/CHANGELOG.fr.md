@@ -11,6 +11,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.2.1-alpha.
 
+### Sécurité
+
+- Exige `phil/address` 0.1.1-alpha, dont `DataImporter` n'efface plus les fichiers vers lesquels pointe un lien
+  symbolique ; les versions antérieures ne sont plus acceptées.
+
 ### Modifié
 
 - `symfony/translation` est exigé, et non plus suggéré : son `LocaleSwitcher`, dont les filtres d'adresse suivent la

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9d0114ef941c48df81ea6e0d5d31461a3848bd290c237e1f200d9470fd0483ea -->
+<!-- phil-dev source-sha256=da63a0eb6197e7156db8bc168407318c7a2936d82ff400b41d8b6744a6b36c00 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/backup-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `phil/backup` 0.1.6-alpha, dont `BackupDirectory::publish()` ne laisse plus deux sauvegardes du même nom
+  s'écraser ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.3-alpha - 2026-12-01
 

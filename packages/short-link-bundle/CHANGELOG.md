@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.2-alpha.
 
+### Security
+
+- Requires `phil/qr-code` 0.1.2-alpha, which checks the addresses of an email content with `phil/email-address`; earlier
+  versions are no longer accepted.
+
 ### Changed
 
 - Requires `phil/url` 0.1.6-alpha, released beside this version; earlier versions are no longer accepted.

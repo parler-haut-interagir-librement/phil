@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d84e3f535d53c5f550eb300437b5b856e73536be8376193ea5eb2ac05549c0c1 -->
+<!-- phil-dev source-sha256=2d96bb7a09cad4d5660efa3e87416f4307619d59e1c810b9ced313c706ddaac3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/svg-blocks-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `phil/qr-code` 0.1.2-alpha, qui vérifie les adresses d'un contenu courriel avec `phil/email-address` ; les
+  versions antérieures ne sont plus acceptées.
 
 ## 0.1.1-alpha - 2026-12-01
 

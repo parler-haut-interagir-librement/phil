@@ -85,6 +85,8 @@ A shipment tracked before this version keeps an empty `tracked_at`; a reservatio
   second.
 - `Stock::shipPart()` refuses a quantity below one with `StockRefused::quantity()`, before any lookup, as
   `returnFromCustomer()` does; it answered a part of zero or less as if that many units had left.
+- Requires `phil/commerce-bundle` 0.5.5-alpha, whose payment webhook refuses a body declared too long before reading it,
+  and whose messages no longer copy a client address; earlier versions are no longer accepted.
 
 ## 0.3.2-alpha - 2026-12-01
 

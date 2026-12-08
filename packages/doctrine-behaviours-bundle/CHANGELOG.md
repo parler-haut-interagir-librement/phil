@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.1-alpha.
 
+### Security
+
+- Requires `phil/doctrine-behaviours` 0.3.2-alpha, whose `Tree::children()` and `Tree::descendants()` escape the
+  wildcards of the path they read under; earlier versions are no longer accepted.
+
 ### Changed
 
 - The development requirements accept `phil/privacy-bundle` 0.4, `phil/search-bundle` 0.3 and `phil/slug-bundle` 0.2,

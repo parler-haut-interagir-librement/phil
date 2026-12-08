@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3741ec44bb93aec92be5ef83724c4873dc7a9d378640337929a6aeb30c9d496e -->
+<!-- phil-dev source-sha256=620dd6fee3a35e26d601b068f2b0ee384953312207ea2b58a8c4234f121a11be -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -90,6 +90,8 @@ Une expédition suivie avant cette version garde un `tracked_at` vide ; une rés
   nouveau. La version du bon refuse la seconde.
 - `Stock::shipPart()` refuse une quantité sous un avec `StockRefused::quantity()`, avant toute recherche, comme le
   fait `returnFromCustomer()` ; il répondait à une partie de zéro ou moins comme si autant d'unités étaient parties.
+- Exige `phil/commerce-bundle` 0.5.5-alpha, dont le webhook de paiement refuse un corps annoncé trop long avant de le
+  lire, et dont les messages ne copient plus l'adresse d'un client ; les versions antérieures ne sont plus acceptées.
 
 ## 0.3.2-alpha - 2026-12-01
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3e9b42e2434f41d81b79631088153470529c2d14025ffdb34d2473d1eec80faa -->
+<!-- phil-dev source-sha256=92a288ca4f00989c1f637505bef2cd1627cc56ef91c4dcd32f731dbc2a598b17 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/follow-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `phil/notifications-bundle` 0.5.2-alpha, dont l'installation demande un hub Mercure 1.1.7 ou plus récent ; les
+  versions antérieures ne sont plus acceptées.
 
 ## 0.2.1-alpha - 2026-12-02
 

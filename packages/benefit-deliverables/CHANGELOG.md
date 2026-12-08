@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.1-alpha.
 
+### Security
+
+- Requires `phil/address` 0.1.1-alpha, whose `DataImporter` no longer deletes the files a symbolic link points to;
+  earlier versions are no longer accepted.
+
 ### Changed
 
 - `Export\ShippingExports::export()` identifies an export by a UUID v7 from `symfony/uid`, now required, in lower-case

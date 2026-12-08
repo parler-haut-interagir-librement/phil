@@ -6,6 +6,13 @@ All notable changes to `phil/instant-messenger-bundle` will be documented in thi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- Requires `phil/instant-messenger` 0.1.2-alpha, which no longer copies a refused handle into its messages; earlier
+  versions are no longer accepted.
+
 ## 0.1.1-alpha - 2026-12-01
 
 ### Changed

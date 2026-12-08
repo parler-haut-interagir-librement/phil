@@ -23,6 +23,8 @@ The next version is 0.1.5-alpha.
   `Content-Length` that declares more than `MAX_BYTES` is answered `413` before a byte is read and before the signature
   is checked, where the body was read to one byte past the limit first; a body without a length, or longer than its
   length says, is still read to one byte past it and no further.
+- Requires `phil/commerce-bundle` 0.5.5-alpha, whose payment webhook refuses a body declared too long before reading it,
+  and whose messages no longer copy a client address; earlier versions are no longer accepted.
 
 ## 0.1.4-alpha - 2026-12-01
 

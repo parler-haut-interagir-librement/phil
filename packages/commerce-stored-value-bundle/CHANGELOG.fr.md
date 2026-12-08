@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=26309e055ac6ad83bd799eddf4bb84deb942c3f37367b79ad8b6ab2b4f740eae -->
+<!-- phil-dev source-sha256=575008de69cc8090d926365ccf7e2c0be361b329a763693afb94d697c8997ea6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,11 @@ Tous les changements notables de `phil/commerce-stored-value-bundle` sont consig
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Sécurité
+
+- Exige `phil/commerce-bundle` 0.5.5-alpha, dont le webhook de paiement refuse un corps annoncé trop long avant de le
+  lire, et dont les messages ne copient plus l'adresse d'un client ; les versions antérieures ne sont plus acceptées.
 
 ### Ajouté
 

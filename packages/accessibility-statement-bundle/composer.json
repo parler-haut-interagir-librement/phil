@@ -23,7 +23,7 @@
     "require": {
         "php": ">=8.5",
         "phil/accessibility-check": "^0.1@dev",
-        "phil/accessibility-statement": "^0.1.1@dev",
+        "phil/accessibility-statement": "^0.1.2@dev",
         "psr/clock": "^1.0",
         "psr/log": "^3.0",
         "symfony/config": "^8.2",

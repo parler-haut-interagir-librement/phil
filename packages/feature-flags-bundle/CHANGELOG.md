@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.4-alpha.
 
+### Security
+
+- Requires `phil/circuit-breaker-bundle` 0.2.1-alpha, whose `CircuitOpen` shows a URL by its origin alone; earlier
+  versions are no longer accepted.
+
 ### Changed
 
 - Requires `phil/ddd-bundle` 0.3, the minor version published on 2026-12-01, and no earlier one.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c5ef24286f77010a499ea33e2c7ebbe27771ffa7a330e14a2ad09063e4f69af7 -->
+<!-- phil-dev source-sha256=c02961881be860c1df694fa582d5d9e1e537ada97d5501ad12d476a30432b450 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,6 +26,8 @@ La prochaine version est la 0.2.3-alpha.
   ECDH-SS ne lit plus une clé privée RSA d'un jeu de clés comme un scalaire de courbe elliptique, PS256, PS384, PS512,
   RSA-OAEP et RSA1_5 ne coûtent plus des secondes sans GMP, et les en-têtes partagés d'un JWE JSON ne sont plus traités
   de nouveau pour chaque destinataire ; les versions antérieures, et la 4.3.0, ne sont plus acceptées.
+- Exige `phil/lti` 0.2.3-alpha, qui exige `web-token/jwt-library` 4.3.1 ou plus récent, la version qui corrige trois
+  avis ; les versions antérieures ne sont plus acceptées.
 
 ## 0.2.2-alpha - 2026-12-01
 

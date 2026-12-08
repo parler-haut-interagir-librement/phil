@@ -6,6 +6,13 @@ All notable changes to `phil/svg-blocks` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- Requires `phil/qr-code` 0.1.2-alpha, which checks the addresses of an email content with `phil/email-address`; earlier
+  versions are no longer accepted.
+
 ## 0.1.1-alpha - 2026-12-01
 
 ### Security

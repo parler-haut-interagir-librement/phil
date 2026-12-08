@@ -30,7 +30,7 @@
         "ext-libxml": "*",
         "ext-mbstring": "*",
         "phil/fonts": "^0.1@dev",
-        "phil/text-diff": "^0.1@dev",
+        "phil/text-diff": "^0.2@dev",
         "phil/ujo": "^0.1@dev",
         "symfony/string": "^8.2"
     },

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f71cb26463e481dcc8b3afc37cb453d5a2b8baf15f5b682a6b1b0926a0841284 -->
+<!-- phil-dev source-sha256=cb58c78610e38d48b2c3efe60938f83a5f989cd6a203dd563913af1ab504be18 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -49,6 +49,8 @@ CREATE TABLE phil_commerce_return_order_lock (requests INT NOT NULL, version INT
   comptait la commande étaient retournées et remboursées. Le *flush* de la seconde demande est maintenant refusé —
   l'`OptimisticLockException` de Doctrine, ou `UniqueConstraintViolationException` quand les deux étaient les premières
   de la commande —, et, réessayée, elle compte le retour de la première.
+- Exige `phil/commerce-bundle` 0.5.5-alpha, dont le webhook de paiement refuse un corps annoncé trop long avant de le
+  lire, et dont les messages ne copient plus l'adresse d'un client ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.2-alpha - 2026-12-01
 

@@ -6,6 +6,13 @@ All notable changes to `phil/newsletter-archive` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- Requires `phil/markup` 0.3.2-alpha, which bounds the size of the tables it renders; earlier versions are no longer
+  accepted.
+
 ## 0.1.1-alpha - 2026-12-01
 
 ### Changed

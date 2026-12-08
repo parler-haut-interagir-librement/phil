@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7d7c8bd2dd7225ccafbccc2b05082721a149e7326e9541bce4280b7fb442f4ee -->
+<!-- phil-dev source-sha256=fc3d4b1f34404d4df053be4c2862fe8c4c4a35a0a891e93dba51a5ad75d3e89d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/accessibility-statement-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `phil/accessibility-statement` 0.1.2-alpha, qui vérifie l'adresse d'un contact de rétroaction avec
+  `phil/email-address` ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.3-alpha - 2026-12-02
 

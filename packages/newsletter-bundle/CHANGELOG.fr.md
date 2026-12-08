@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fc04d44b28035ccef62785d7e9f617912e7bae6555ba4ad4f9a532203ee660fe -->
+<!-- phil-dev source-sha256=44a0954382e2c21067a38babb6f7a17635d74b2042a7ab7d9ed46ccae1debcc4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.5.2-alpha.
+
+### Sécurité
+
+- Exige `phil/markup` 0.3.2-alpha, qui borne la taille des tableaux qu'il rend ; les versions antérieures ne sont plus
+  acceptées.
 
 ### Modifié
 

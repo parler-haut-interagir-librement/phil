@@ -19,6 +19,8 @@ La prochaine version est la 0.1.1-alpha.
 - Exige `phil/commerce-bundle` 0.5.4-alpha, qui borne le corps d'un webhook de paiement lu avant que la passerelle le
   vérifie, et n'accepte plus les versions vulnérables de ses propres dépendances ; les versions antérieures ne sont plus
   acceptées.
+- Exige `phil/commerce-bundle` 0.5.5-alpha, dont le webhook de paiement refuse un corps annoncé trop long avant de le
+  lire, et dont les messages ne copient plus l'adresse d'un client ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-11-24
 

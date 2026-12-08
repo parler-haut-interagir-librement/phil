@@ -25,7 +25,7 @@
         "ext-mbstring": "*",
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
-        "phil/qr-code": "^0.1.1@dev",
+        "phil/qr-code": "^0.1.2@dev",
         "phil/rate-limit": "^0.1.1@dev",
         "phil/redirects-bundle": "^0.1.2@dev",
         "phil/url": "^0.1.6@dev",

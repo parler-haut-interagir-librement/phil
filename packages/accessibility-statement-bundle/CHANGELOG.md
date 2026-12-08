@@ -6,6 +6,13 @@ All notable changes to `phil/accessibility-statement-bundle` will be documented 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- Requires `phil/accessibility-statement` 0.1.2-alpha, which checks the email of a feedback contact with
+  `phil/email-address`; earlier versions are no longer accepted.
+
 ## 0.1.3-alpha - 2026-12-02
 
 ### Fixed

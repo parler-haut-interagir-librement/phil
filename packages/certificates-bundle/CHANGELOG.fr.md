@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e10d0f05f2664cfa540b05b8373aeb6da6decd9747e2d0f48533f030bd2759f4 -->
+<!-- phil-dev source-sha256=59e8640518914f1118959aa200f8f78c0c1c1ced18e1c20ffdfbd13fc1fb30fe -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/certificates-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `phil/open-badges` 0.5.0-alpha, qui exige `web-token/jwt-library` 4.3.1 ou plus récent, la version qui corrige
+  trois avis ; les versions antérieures ne sont plus acceptées.
+- Exige `phil/qr-code` 0.1.2-alpha, qui vérifie les adresses d'un contenu courriel avec `phil/email-address` ; les
+  versions antérieures ne sont plus acceptées.
 
 ## 0.3.3-alpha - 2026-12-02
 

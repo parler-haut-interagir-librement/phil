@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.4-alpha.
 
+### Security
+
+- Requires `phil/markup` 0.3.2-alpha, which bounds the size of the tables it renders; earlier versions are no longer
+  accepted.
+
 ### Changed
 
 - Requires the latest minor of each dependency (`symfony/translation-contracts` 3.8), and of each development

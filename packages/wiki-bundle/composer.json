@@ -23,7 +23,7 @@
         "php": ">=8.5",
         "ext-mbstring": "*",
         "doctrine/orm": "^3.8",
-        "phil/text-diff": "^0.1@dev",
+        "phil/text-diff": "^0.2@dev",
         "phil/ujo": "^0.1@dev",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",

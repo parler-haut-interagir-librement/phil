@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0b156de6baae7cbae42ef62fba71069671d55362a0111a1ed4ab76b755924839 -->
+<!-- phil-dev source-sha256=b2c80412c76b4ba59ca0f314db5c9198519365116e3858993fcec9ef608578e9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,8 @@ La prochaine version est la 0.1.4-alpha.
 
 - Le fichier temporaire d'une image était créé avec le mode par défaut du processus, si bien qu'un autre compte pouvait
   lire ses octets avant qu'ils prennent le mode configuré : il est créé lisible par son propriétaire seulement.
+- Exige `phil/commerce-bundle` 0.5.5-alpha, dont le webhook de paiement refuse un corps annoncé trop long avant de le
+  lire, et dont les messages ne copient plus l'adresse d'un client ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.3-alpha - 2026-12-01
 

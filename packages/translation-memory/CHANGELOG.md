@@ -21,6 +21,7 @@ The next version is 0.1.2-alpha.
   in `-f` is kept only for the nouns that take it — `beliefs` and not `believes` —, and the plurals it gets wrong are
   written in the class: `humans`, `shamans`, `talismans` and other words in `-man`, `viruses`, `bonuses` and other
   words in `-us`, `mongooses`, `régals`; a word it does not know that ends in `s`, `x`, `z`, `ch` or `sh` takes `-es`.
+- Requires `phil/text-diff` 0.2.0-alpha, released beside this version; earlier versions are no longer accepted.
 
 ## 0.1.1-alpha - 2026-12-02
 

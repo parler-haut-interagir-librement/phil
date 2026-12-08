@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e618673df1b9dbfb96126956cc4b863a472c7548db638d3239c5d35a72956144 -->
+<!-- phil-dev source-sha256=04c66d9fcd9521a23ca5768c5ba676cf073bb470cfa54415762f7ef156975255 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -65,6 +65,8 @@ La prochaine version est la 0.2.0-alpha : le récepteur des événements de séc
   est journalisé et `DiscoveryDocumentServedStale` est distribué. `StaleSigningKeys` et `StaleDiscoveryDocument`
   partagent `KeptCopies`, qui ne garde plus une valeur que le calcul a demandé de ne pas enregistrer, et met en cache la
   copie qu'il sert même quand le calcul a demandé autre chose avant d'échouer.
+- Exige `phil/identity-provider-bundle` 0.5.0-alpha, qui exige `web-token/jwt-library` 4.3.1 ou plus récent et lit les
+  réponses des clés d'accès dans une limite de taille ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-12-01
 

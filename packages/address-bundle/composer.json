@@ -20,7 +20,7 @@
     "require": {
         "php": ">=8.5",
         "ext-intl": "*",
-        "phil/address": "^0.1@dev",
+        "phil/address": "^0.1.1@dev",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
         "symfony/form": "^8.2",

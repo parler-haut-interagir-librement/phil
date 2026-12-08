@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=655d7d638408dfb5512fee32ca1090d961c634dc53c3ef672149ec2cfe6a3da9 -->
+<!-- phil-dev source-sha256=c4a3dd05e03f11341c9f2b230b51f9e263f1bbd81b1791e8032408b45a914d49 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,6 +24,8 @@ La prochaine version est la 0.1.5-alpha.
   `Content-Length` qui déclare plus que `MAX_BYTES` reçoit `413` avant qu'un octet soit lu et avant que la signature
   soit vérifiée, là où le corps était d'abord lu jusqu'à un octet au-delà de la limite ; un corps sans longueur, ou
   plus long que ce que dit sa longueur, est encore lu jusqu'à un octet au-delà, et pas plus loin.
+- Exige `phil/commerce-bundle` 0.5.5-alpha, dont le webhook de paiement refuse un corps annoncé trop long avant de le
+  lire, et dont les messages ne copient plus l'adresse d'un client ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.4-alpha - 2026-12-01
 

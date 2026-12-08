@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=245c274031614fe819ccbe4d6e675cc9f0c427def02b3851a5c8ba7e9aa67beb -->
+<!-- phil-dev source-sha256=072283fcca786cfa745acb9ff728bdbfcac768b1d7b40a4212fee84b4ae147ca -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.3.1-alpha.
+
+### Sécurité
+
+- Exige `phil/doctrine-behaviours` 0.3.2-alpha, dont `Tree::children()` et `Tree::descendants()` échappent les jokers du
+  chemin sous lequel ils lisent ; les versions antérieures ne sont plus acceptées.
 
 ### Modifié
 

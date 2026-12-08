@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.2-alpha.
 
+### Security
+
+- Requires `phil/forms-bundle` 0.3.1-alpha, whose messages no longer copy a recipient's address, and show a webhook URL
+  by its origin alone; earlier versions are no longer accepted.
+
 ### Changed
 
 - Requires `phil/url` 0.1.6-alpha, released beside this version; earlier versions are no longer accepted.

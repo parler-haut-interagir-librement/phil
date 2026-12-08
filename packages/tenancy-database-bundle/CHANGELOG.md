@@ -16,6 +16,8 @@ The next version is 0.1.8-alpha.
   binds the values: it refuses, with an `InvalidArgumentException`, a name that is not a lowercase letter or `_` followed
   by lowercase letters, digits or `_`, and a column to replace that the row does not give. The bundle's stores call it
   with their own constant names, which pass; a key of a row taken from elsewhere can no longer reach the SQL.
+- Requires `phil/tenancy-bundle` 0.2.5-alpha, whose documentation asks for FrankenPHP 1.14.1 or later in worker mode;
+  earlier versions are no longer accepted.
 
 ## 0.1.7-alpha - 2026-12-02
 

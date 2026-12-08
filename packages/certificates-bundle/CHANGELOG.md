@@ -6,6 +6,15 @@ All notable changes to `phil/certificates-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- Requires `phil/open-badges` 0.5.0-alpha, which requires `web-token/jwt-library` 4.3.1 or later, the release that fixes
+  three advisories; earlier versions are no longer accepted.
+- Requires `phil/qr-code` 0.1.2-alpha, which checks the addresses of an email content with `phil/email-address`; earlier
+  versions are no longer accepted.
+
 ## 0.3.3-alpha - 2026-12-02
 
 ### Fixed

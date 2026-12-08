@@ -6,6 +6,13 @@ All notable changes to `phil/helpdesk-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- Requires `phil/conversation-bundle` 0.1.3-alpha, whose real-time documentation asks for a Mercure hub 1.1.7 or later;
+  earlier versions are no longer accepted.
+
 ## 0.1.2-alpha - 2026-12-01
 
 ### Changed

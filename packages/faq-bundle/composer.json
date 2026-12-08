@@ -27,7 +27,7 @@
         "ext-sodium": "*",
         "doctrine/dbal": "^4.5",
         "doctrine/orm": "^3.7",
-        "phil/markup": "^0.3@dev",
+        "phil/markup": "^0.3.2@dev",
         "phil/slug": "^0.1@dev",
         "phil/structured-data": "^0.1.1@dev",
         "psr/clock": "^1.0",

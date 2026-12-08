@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9602b7f28d699dddfbb5002df602cc724df546b7abdf7b433b87983702e1d99c -->
+<!-- phil-dev source-sha256=58881d2c29984f0c70bc2ceeb184e51750d2763cdd97ec05febe1f171176b30e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.3.2-alpha.
+
+### Sécurité
+
+- Exige `phil/forms-bundle` 0.3.1-alpha, dont les messages ne copient plus l'adresse d'un destinataire, et montrent
+  l'URL d'un webhook par sa seule origine ; les versions antérieures ne sont plus acceptées.
 
 ### Modifié
 

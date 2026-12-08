@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.5-alpha.
 
+### Security
+
+- Requires `phil/geo` 0.1.2-alpha, whose messages no longer name the IP address looked up; earlier versions are no
+  longer accepted.
+
 ### Added
 
 - `ip_locator.maxmind.lock_factory`, the service id of the Symfony Lock factory `phil:geo:maxmind:update` runs under,

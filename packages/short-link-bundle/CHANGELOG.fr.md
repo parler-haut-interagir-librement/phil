@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1c65c034df496fffc0ac60c345faa0f41909acae1d6304697ccd7c9551c3e377 -->
+<!-- phil-dev source-sha256=7f4aa7f99b7a1ea5d9548fccc786cf17c3b237b2b6b419032b7183dafd76a81a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.1.2-alpha.
+
+### Sécurité
+
+- Exige `phil/qr-code` 0.1.2-alpha, qui vérifie les adresses d'un contenu courriel avec `phil/email-address` ; les
+  versions antérieures ne sont plus acceptées.
 
 ### Modifié
 

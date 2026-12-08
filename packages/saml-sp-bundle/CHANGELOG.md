@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.2-alpha.
 
+### Security
+
+- Requires `phil/saml-sp` 0.1.2-alpha, whose messages show a metadata address by its origin alone; earlier versions are
+  no longer accepted.
+
 ### Changed
 
 - Requires `phil/safe-http` 0.3.0-alpha and `phil/url` 0.1.6-alpha, released beside this version; earlier versions are

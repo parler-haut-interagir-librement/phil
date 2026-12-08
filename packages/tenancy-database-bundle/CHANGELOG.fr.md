@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=89e35d572cc0dfb5d50a56a6120e598c4b3e6e0ea436bbf23422f68c73b748d8 -->
+<!-- phil-dev source-sha256=4d4794d993c3c7c8af5613138f225d2ee35ebf59a5a5e776bac53117fbff1c0e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,8 @@ La prochaine version est la 0.1.8-alpha.
   minuscule ou `_` suivi de lettres minuscules, de chiffres ou de `_`, et une colonne à remplacer que la ligne ne donne
   pas. Les magasins du bundle l'appellent avec leurs propres noms constants, qui passent ; une clé d'une ligne venue
   d'ailleurs ne peut plus atteindre le SQL.
+- Exige `phil/tenancy-bundle` 0.2.5-alpha, dont la documentation demande FrankenPHP 1.14.1 ou plus récent en mode worker
+  ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.7-alpha - 2026-12-02
 

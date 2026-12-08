@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.7-alpha.
 
+### Security
+
+- Requires `phil/open-badges` 0.5.0-alpha, which requires `web-token/jwt-library` 4.3.1 or later, the release that fixes
+  three advisories; earlier versions are no longer accepted.
+
 ### Changed
 
 - `key.algorithm` takes `Ed25519`, its new default, or `RS256`; `EdDSA`, the name RFC 9864 deprecates, is still read as

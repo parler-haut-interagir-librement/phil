@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=edd537e02c0785ac0da406112e8f7f054d99c696f64e29dddf34e9e18c27ac4a -->
+<!-- phil-dev source-sha256=3a65fde8db7ca99d83b78a84d1ddaca3d8fdf078aa2656d739b9ed27914d0b3d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/helpdesk-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `phil/conversation-bundle` 0.1.3-alpha, dont la documentation du temps réel demande un hub Mercure 1.1.7 ou plus
+  récent ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.2-alpha - 2026-12-01
 

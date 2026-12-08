@@ -10,6 +10,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.2-alpha.
 
+### Security
+
+- Requires `phil/address` 0.1.1-alpha, whose `DataImporter` no longer deletes the files a symbolic link points to;
+  earlier versions are no longer accepted.
+- Requires `phil/contact` 0.1.2-alpha, which no longer copies a refused email address into its messages, and checks it
+  with `phil/email-address`; earlier versions are no longer accepted.
+- Requires `phil/geo` 0.1.2-alpha, whose messages no longer name the IP address looked up; earlier versions are no
+  longer accepted.
+
 ### Changed
 
 - `DirectoryRoutes` takes the identifier of a listing with `Requirement::UUID` of symfony/routing instead of its own

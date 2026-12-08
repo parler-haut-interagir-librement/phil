@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cc91a1ac0bbc8b73b00c05568b9085bd11ee2b409cd0c36fc2d9289a10cfb018 -->
+<!-- phil-dev source-sha256=cb908878d47174f910262e156aac3898b7dbaee039d7c6d754c17e87498f4b63 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/analytics-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `phil/ip-anonymizer` 0.1.1-alpha, qui ne laisse plus passer l'adresse IPv4 d'un client par une adresse 6to4,
+  Teredo ou NAT64 ; les versions antérieures ne sont plus acceptées.
 
 ## 0.2.3-alpha - 2026-12-01
 

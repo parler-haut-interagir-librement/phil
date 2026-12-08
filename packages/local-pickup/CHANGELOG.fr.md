@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3fd5734a5169597d7c1d3b04149a1942915fdae84d8aaf48d1497fcaae7bda4a -->
+<!-- phil-dev source-sha256=7a8087d5ee1b4ec279af2b1211e48d57c8f20076eb06f9f3c966984cd883a940 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/local-pickup` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `phil/qr-code` 0.1.2-alpha, qui vérifie les adresses d'un contenu courriel avec `phil/email-address` ; les
+  versions antérieures ne sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-11-27
 

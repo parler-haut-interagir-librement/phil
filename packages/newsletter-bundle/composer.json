@@ -30,7 +30,7 @@
         "doctrine/dbal": "^4.6",
         "phil/bounce-parser": "^0.1@dev",
         "phil/email-address": "^0.1@dev",
-        "phil/markup": "^0.3@dev",
+        "phil/markup": "^0.3.2@dev",
         "phil/standard-webhooks": "^0.1@dev",
         "phil/url": "^0.1.6@dev",
         "psr/clock": "^1.0",

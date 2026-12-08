@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5175b20f04f4e2491ecd1b090c1223d1749022c85995fa7c774ba03c194a8f89 -->
+<!-- phil-dev source-sha256=c3542526190bb08a914d8b35ab071f42a1acd670362a3e3e7cf8584540c456a2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.1.5-alpha.
+
+### Sécurité
+
+- Exige `phil/geo` 0.1.2-alpha, dont les messages ne nomment plus l'adresse IP cherchée ; les versions antérieures ne
+  sont plus acceptées.
 
 ### Ajouté
 

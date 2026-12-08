@@ -6,6 +6,13 @@ All notable changes to `phil/address-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- Requires `phil/address` 0.1.1-alpha, whose `DataImporter` no longer deletes the files a symbolic link points to;
+  earlier versions are no longer accepted.
+
 ## 0.2.1-alpha - 2026-12-02
 
 ### Changed

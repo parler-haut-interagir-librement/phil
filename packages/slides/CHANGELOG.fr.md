@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8fa5d3486c721857486769fff88309a7cdf7eccdfa14d5370d652b549ad1073e -->
+<!-- phil-dev source-sha256=983a201e16101a413035487e79d9094c99a75d13cea523169151e7341778ecb0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/slides` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `phil/markup` 0.3.2-alpha, qui borne la taille des tableaux qu'il rend ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.3-alpha - 2026-12-01
 

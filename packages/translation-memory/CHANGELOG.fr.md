@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=40cab51c9e92bfbc6ebffbb83c4d900c59a1ce38bfe9536149a1f3c1f5e75092 -->
+<!-- phil-dev source-sha256=f8123f8e3ef2c4043ed58b659240ef93b606307bc8b10e207787af706f8632c7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,8 @@ La prochaine version est la 0.1.2-alpha.
   `beliefs` et non `believes` —, et les pluriels qu'il donne mal sont écrits dans la classe : `humans`, `shamans`,
   `talismans` et d'autres mots en `-man`, `viruses`, `bonuses` et d'autres mots en `-us`, `mongooses`, `régals` ; un
   mot qu'il ne connaît pas et qui se termine par `s`, `x`, `z`, `ch` ou `sh` prend `-es`.
+- Exige `phil/text-diff` 0.2.0-alpha, publiée en même temps que cette version ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.1-alpha - 2026-12-02
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9d2ad280f8e1cd368ac12ab557f6e9770e8074e1fc936d58931d0c2f2ae9b066 -->
+<!-- phil-dev source-sha256=deed842a11536ebe2ed5738266ead7cf2758ce3c3f02a7e1228761a49f1bcb59 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.1.1-alpha.
+
+### Sécurité
+
+- Exige `phil/address` 0.1.1-alpha, dont `DataImporter` n'efface plus les fichiers vers lesquels pointe un lien
+  symbolique ; les versions antérieures ne sont plus acceptées.
 
 ### Modifié
 

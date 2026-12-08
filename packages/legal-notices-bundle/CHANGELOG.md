@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.3-alpha.
 
+### Security
+
+- Requires `phil/legal-notices` 0.1.1-alpha, which checks the contact email of a site with `phil/email-address`; earlier
+  versions are no longer accepted.
+
 ### Fixed
 
 - The pages show the date a version takes effect as the day of the configuration, a UTC day: Twig drew it in the

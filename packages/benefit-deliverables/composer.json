@@ -24,7 +24,7 @@
         "php": ">=8.5",
         "ext-mbstring": "*",
         "ext-sodium": "*",
-        "phil/address": "^0.1@dev",
+        "phil/address": "^0.1.1@dev",
         "phil/spreadsheet": "^0.1@dev",
         "symfony/uid": "^8.2"
     },

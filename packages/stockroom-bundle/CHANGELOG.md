@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.1-alpha.
 
+### Security
+
+- Requires `phil/stockroom` 0.1.2-alpha, which no longer copies a refused identifier into its messages; earlier versions
+  are no longer accepted.
+
 ### Changed
 
 - Requires the latest minor of each dependency (`doctrine/dbal` 4.6), and of each development requirement

@@ -58,6 +58,8 @@ The next version is 0.2.0-alpha: the receiver of security events needs a lock fa
   logged and `DiscoveryDocumentServedStale` dispatched. `StaleSigningKeys` and `StaleDiscoveryDocument` share
   `KeptCopies`, which no longer keeps a value the computation asked not to save, and caches the copy it serves even when
   the computation asked otherwise before it failed.
+- Requires `phil/identity-provider-bundle` 0.5.0-alpha, which requires `web-token/jwt-library` 4.3.1 or later and reads
+  the passkey answers within a size limit; earlier versions are no longer accepted.
 
 ## 0.1.0-alpha - 2026-12-01
 

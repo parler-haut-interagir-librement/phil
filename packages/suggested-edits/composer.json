@@ -24,7 +24,7 @@
     "require": {
         "php": ">=8.5",
         "ext-mbstring": "*",
-        "phil/text-diff": "^0.1@dev",
+        "phil/text-diff": "^0.2@dev",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",
         "symfony/uid": "^8.2"

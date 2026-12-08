@@ -23,7 +23,7 @@
     "require": {
         "php": ">=8.5",
         "ext-sodium": "*",
-        "phil/qr-code": "^0.1@dev",
+        "phil/qr-code": "^0.1.2@dev",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
         "symfony/http-foundation": "^8.2",

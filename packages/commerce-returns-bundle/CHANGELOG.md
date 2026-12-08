@@ -47,6 +47,8 @@ CREATE TABLE phil_commerce_return_order_lock (requests INT NOT NULL, version INT
   found the same ones and wrote its own, so that more units than the order had were returned and refunded. The second
   request's flush is now refused — Doctrine's `OptimisticLockException`, or `UniqueConstraintViolationException` when
   both were the order's first —, and retried, it counts the first one's return.
+- Requires `phil/commerce-bundle` 0.5.5-alpha, whose payment webhook refuses a body declared too long before reading it,
+  and whose messages no longer copy a client address; earlier versions are no longer accepted.
 
 ## 0.1.2-alpha - 2026-12-01
 

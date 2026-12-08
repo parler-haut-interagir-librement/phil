@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1cac24a3b6d2052d09edcc5df3582288fc1f2f388e6584d693902aaa529f7441 -->
+<!-- phil-dev source-sha256=11ef865603f73e6342aef1a0818bd6ddb51fcb16976634f9651f81d860b05bd1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.1.1-alpha.
+
+### Sécurité
+
+- Exige `phil/stockroom` 0.1.2-alpha, qui ne copie plus un identifiant refusé dans ses messages ; les versions
+  antérieures ne sont plus acceptées.
 
 ### Modifié
 

@@ -6,6 +6,13 @@ All notable changes to `phil/error-tracking` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- Requires `phil/ip-anonymizer` 0.1.1-alpha, which no longer lets the IPv4 address of a client through a 6to4, Teredo or
+  NAT64 address; earlier versions are no longer accepted.
+
 ## 0.1.1-alpha - 2026-11-20
 
 ### Fixed

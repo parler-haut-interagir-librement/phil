@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.1-alpha.
 
+### Security
+
+- Requires `phil/contact` 0.1.2-alpha, which no longer copies a refused email address into its messages, and checks it
+  with `phil/email-address`; earlier versions are no longer accepted.
+
 ### Changed
 
 - The development requirements take `phil/url` 0.1.6-alpha, released beside this version; earlier versions are no longer

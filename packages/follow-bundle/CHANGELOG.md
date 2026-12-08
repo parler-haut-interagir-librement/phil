@@ -6,6 +6,13 @@ All notable changes to `phil/follow-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- Requires `phil/notifications-bundle` 0.5.2-alpha, whose installation asks for a Mercure hub 1.1.7 or later; earlier
+  versions are no longer accepted.
+
 ## 0.2.1-alpha - 2026-12-02
 
 ### Fixed

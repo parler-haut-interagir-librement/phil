@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1ce2a5560d1f88f1add283735beebd4848471455f2406a053cff6ef42da4fef0 -->
+<!-- phil-dev source-sha256=9023743c0622c9d59faa109b1580de007105e2e32ab21531be434a8506744972 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/commerce-consignment-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `phil/commerce-bundle` 0.5.5-alpha, dont le webhook de paiement refuse un corps annoncé trop long avant de le
+  lire, et dont les messages ne copient plus l'adresse d'un client ; les versions antérieures ne sont plus acceptées.
+- Exige `phil/commerce-logistics-bundle` 0.4.0-alpha, qui ne compte plus deux fois les unités de deux retours, ou de
+  deux réceptions, faits en même temps ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.2-alpha - 2026-12-01
 

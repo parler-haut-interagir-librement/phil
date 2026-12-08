@@ -23,7 +23,7 @@
     "homepage": "https://ph-il.ca",
     "require": {
         "php": ">=8.5",
-        "phil/qr-code": "^0.1@dev",
+        "phil/qr-code": "^0.1.2@dev",
         "phil/reservation": "^0.1@dev"
     },
     "require-dev": {

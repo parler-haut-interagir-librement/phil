@@ -22,7 +22,7 @@
     "require": {
         "php": ">=8.5",
         "phil/enums": "^0.3@dev",
-        "phil/instant-messenger": "^0.1.1@dev",
+        "phil/instant-messenger": "^0.1.2@dev",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
         "symfony/form": "^8.2",

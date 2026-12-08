@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=74d8f1dc4da01fa04424700c80e0cabf826f1f06c7be7280424b5e467f5fcd7d -->
+<!-- phil-dev source-sha256=89fb02b2a7251a2a6e5e1de2b6ff09db30db1001d98cb578d012633f969400db -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.1.2-alpha.
+
+### Sécurité
+
+- Exige `phil/saml-sp` 0.1.2-alpha, dont les messages montrent une adresse de métadonnées par sa seule origine ; les
+  versions antérieures ne sont plus acceptées.
 
 ### Modifié
 

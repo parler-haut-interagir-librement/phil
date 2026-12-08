@@ -25,7 +25,7 @@
         "php": ">=8.5",
         "ext-mbstring": "*",
         "ext-sodium": "*",
-        "phil/ip-anonymizer": "^0.1@dev",
+        "phil/ip-anonymizer": "^0.1.1@dev",
         "psr/clock": "^1.0"
     },
     "require-dev": {

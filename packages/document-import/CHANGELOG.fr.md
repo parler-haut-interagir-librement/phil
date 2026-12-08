@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=347ec6409254cd596d1e291cd99d5412ced772b68331822d1cdce523d65a1060 -->
+<!-- phil-dev source-sha256=929355ae03cc1f28bc0c5e052138185d18f91de3664082304ae8ae6f75623602 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/document-import` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige `phil/markup` 0.3.2-alpha, qui borne la taille des tableaux qu'il rend ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.1.1-alpha - 2026-11-24
 

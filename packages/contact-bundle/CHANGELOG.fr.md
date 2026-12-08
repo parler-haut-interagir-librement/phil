@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f9e7f75b10bc55361ba6d2923d70bdbd3414d3bf4aed2015396d309740e55235 -->
+<!-- phil-dev source-sha256=f048feb5d115588cd670317609754352ae193ad1e5bf853287439a1f214d07fb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.2.1-alpha.
+
+### Sécurité
+
+- Exige `phil/contact` 0.1.2-alpha, qui ne copie plus une adresse électronique refusée dans ses messages, et la vérifie
+  avec `phil/email-address` ; les versions antérieures ne sont plus acceptées.
 
 ### Modifié
 

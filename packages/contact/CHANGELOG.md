@@ -24,6 +24,10 @@ The next version is 0.1.2-alpha.
   `idn_to_ascii()` gave, as in the other PHIL packages: the domain is checked by IDNA with the STD3 rules and the bidi
   and joiner checks, and a top-level label that is a single letter or only digits is refused. A quoted part before the
   @ is still accepted, as a card may carry one. Requires `phil/email-address` 0.1.
+- Requires `phil/address` 0.1.1-alpha, whose `DataImporter` no longer deletes the files a symbolic link points to;
+  earlier versions are no longer accepted.
+- Requires `phil/instant-messenger` 0.1.2-alpha, which no longer copies a refused handle into its messages; earlier
+  versions are no longer accepted.
 
 ## 0.1.1-alpha - 2026-12-01
 

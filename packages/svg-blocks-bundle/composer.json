@@ -26,7 +26,7 @@
         "php": ">=8.5",
         "ext-mbstring": "*",
         "phil/latex-mathml": "^0.1.1@dev",
-        "phil/qr-code": "^0.1@dev",
+        "phil/qr-code": "^0.1.2@dev",
         "phil/svg-blocks": "^0.1.1@dev",
         "phil/svg-chart": "^0.1@dev",
         "phil/svg-sanitizer": "^0.1@dev",

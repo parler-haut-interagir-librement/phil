@@ -20,6 +20,8 @@ La prochaine version est la 0.1.1-alpha.
   `v2.` : un condensé fait pour un autre usage du secret de l'application ne passe jamais pour la clé d'un dessin. Un
   dessin conservé avec une clé `v1.` n'est pas digne de confiance : son bloc est affiché avec son rendu propre jusqu'à
   ce que le document soit enregistré de nouveau ou dessiné de nouveau.
+- Exige `phil/qr-code` 0.1.2-alpha, qui vérifie les adresses d'un contenu courriel avec `phil/email-address` ; les
+  versions antérieures ne sont plus acceptées.
 
 ### Modifié
 
