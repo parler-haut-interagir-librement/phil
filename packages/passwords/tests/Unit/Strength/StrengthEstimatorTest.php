@@ -21,6 +21,17 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(Analyser::class)]
 final class StrengthEstimatorTest extends TestCase
 {
+    public function testEveryCommonPasswordScoresWeakAtMost(): void
+    {
+        $estimator = new StrengthEstimator();
+        /** @var list<string> $common */
+        $common = require \dirname(__DIR__, 3).'/data/dictionaries/passwords.php';
+        $accepted = array_filter($common, static fn (string $password): bool => $estimator->estimate($password)->score->isAtLeast(Score::Fair));
+
+        self::assertCount(3000, $common);
+        self::assertSame([], $accepted);
+    }
+
     public function testAnEmptyPassword(): void
     {
         $strength = new StrengthEstimator(referenceYear: 2026)->estimate('');

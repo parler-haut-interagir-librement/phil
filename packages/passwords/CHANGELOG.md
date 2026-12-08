@@ -6,6 +6,15 @@ All notable changes to `phil/passwords` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The dictionary of common passwords holds 3 000 entries, up from 314, as ASVS 5.0 6.2.4 asks offline: after the 314
+  ranked one by one come the forms people build from common words and names — digits, years and `!` after them —,
+  runs of digits and keys, and letters written as digits or symbols, as in `p@ssw0rd`. Each scores `Weak` at most.
+  A password the estimator found as a word and a suffix now costs its rank in the list, often fewer guesses.
+
 ## 0.2.1-alpha - 2026-11-24
 
 Documentation and development only.

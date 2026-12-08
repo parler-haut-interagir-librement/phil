@@ -69,6 +69,12 @@ final class DictionaryTest extends TestCase
         }
     }
 
+    public function testTheCommonPasswordsAreTheThreeThousandAsvsAsksFor(): void
+    {
+        // ASVS 5.0 6.2.4 refuses the 3 000 most common passwords.
+        self::assertSame(3000, Dictionary::named(Dictionary::PASSWORDS)->count());
+    }
+
     public function testAnUnknownBundledDictionary(): void
     {
         $this->expectExceptionObject(new InvalidDictionary('No dictionary named "user_inputs" is bundled.'));
