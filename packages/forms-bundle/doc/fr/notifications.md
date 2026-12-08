@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=df140fe80c72da676f4e83f8e281375dd412b402ceac5e6444140f776cf4d607 -->
+<!-- phil-dev source-sha256=21b513748ca5d5b4dc67ff7cc3e0f4c4c0c4b7ec9a613785e85423f6cfccc812 -->
 # Notifications
 
 `Submissions::submit()` conserve d'abord l'entrée, puis avertit chaque `EntryNotifier` à tour de rôle. Un notificateur
@@ -95,6 +95,17 @@ publique ou non, un nom seul comme `intranet`, un nom d'utilisateur ou un mot de
 `.localhost`, et une URL de plus de 2000 caractères une fois écrite en entier. Avec `symfony/http-client`, le
 notificateur publie par `NoPrivateNetworkHttpClient`, le service `phil_forms.webhook_client`, qui refuse au moment de
 la requête un nom qui se résout en une adresse d'un réseau privé, de bouclage, de lien local ou réservé.
+
+Un webhook enregistré avant ces règles est relu par `phil:forms:reread-webhooks`, une fois après la mise à jour. Sans
+`--write`, elle n'enregistre rien et nomme les formulaires qu'elle changerait. Une URL que les règles acceptent est
+gardée sous sa forme canonique ; une URL qu'elles refusent reste en place, toujours publiée par
+`NoPrivateNetworkHttpClient`, et est nommée avec la raison, pour que le formulaire soit averti de nouveau à la main. La
+commande échoue tant qu'une URL est refusée, pour qu'un script de déploiement s'y arrête :
+
+```bash
+bin/console phil:forms:reread-webhooks
+bin/console phil:forms:reread-webhooks --write
+```
 
 ## Les notificateurs de l'application
 

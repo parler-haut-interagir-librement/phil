@@ -29,5 +29,6 @@
 | `Infrastructure\Mailer\EmailNotifier` | notifier | Email |
 | `Infrastructure\Webhook\WebhookNotifier` | notifier | A signed webhook |
 | `Infrastructure\Console\PurgeEntriesCommand` | console command | `phil:forms:purge` |
+| `Infrastructure\Console\RereadWebhooksCommand` | console command | `phil:forms:reread-webhooks` |
 | `Infrastructure\Security\TokenCurrentSubject` | adapter | The user signed in through Symfony Security |
 | `Infrastructure\Privacy\FormEntriesPrivacy` | `phil/privacy-bundle` module | Exports and erases the entries about a person |

@@ -17,6 +17,7 @@ use Phil\FormsBundle\Domain\Contract\FieldSealer;
 use Phil\FormsBundle\Domain\Logic\BasicConditions;
 use Phil\FormsBundle\Domain\Repository\FormRepository;
 use Phil\FormsBundle\Infrastructure\Console\PurgeEntriesCommand;
+use Phil\FormsBundle\Infrastructure\Console\RereadWebhooksCommand;
 use Phil\FormsBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\FormsBundle\Infrastructure\Doctrine\DoctrineFormRepository;
 use Phil\FormsBundle\Infrastructure\Form\EntryType;
@@ -37,7 +38,7 @@ use Symfony\Component\HttpClient\NoPrivateNetworkHttpClient;
  * The services of the configuration: the store, which is also the count of places, the conditions — the bundle's
  * `BasicConditions` unless the application aliases `ConditionEvaluator` to its own —, the digests, the submissions,
  * the page — its conditions applied in the browser too when `phil/form-logic` is installed —, the notifiers that are
- * configured, the privacy module when `phil/privacy-bundle` is installed, and the command when the console is. The
+ * configured, the privacy module when `phil/privacy-bundle` is installed, and the commands when the console is. The
  * sealer of sensitive values is wired by `FieldSealerPass`, from the parameters of `sealing`.
  *
  * @phpstan-type Config array{sender: ?string, subject_prefix: string, webhook_secret: ?string, template: string, digest_key: string, allow_unsealed_sensitive: bool, sealing: array{key: ?string, kms: ?string}}
@@ -142,6 +143,7 @@ final class FormsServices
 
         if (class_exists(Command::class)) {
             $container->register(PurgeEntriesCommand::class, PurgeEntriesCommand::class)->setArguments([new Reference(Retention::class)])->addTag('console.command');
+            $container->register(RereadWebhooksCommand::class, RereadWebhooksCommand::class)->setArguments([new Reference(FormRepository::class)])->addTag('console.command');
         }
     }
 }

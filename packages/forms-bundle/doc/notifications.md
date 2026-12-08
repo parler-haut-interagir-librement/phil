@@ -90,6 +90,16 @@ characters once written in full. With `symfony/http-client` the notifier posts t
 the service `phil_forms.webhook_client`, which refuses a name that resolves to an address of a private, loopback,
 link-local or reserved network when the request is made.
 
+A webhook stored before these rules is read again by `phil:forms:reread-webhooks`, once after the upgrade. Without
+`--write` it saves nothing and names the forms it would change. A URL the rules accept is kept in its canonical form;
+a URL they refuse is left in place, still posted through `NoPrivateNetworkHttpClient`, and named with the reason, so
+that the form is notified again by hand. The command fails while one is refused, for a deployment script to stop on it:
+
+```bash
+bin/console phil:forms:reread-webhooks
+bin/console phil:forms:reread-webhooks --write
+```
+
 ## The application's own
 
 A service implementing `EntryNotifier` is tagged `phil_forms.notifier` by autoconfiguration and told of every entry:

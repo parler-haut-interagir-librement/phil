@@ -18,8 +18,8 @@ use Phil\FormsBundle\Domain\Logic\BasicConditions;
 use Phil\FormsBundle\Domain\Subject\EmailDigester;
 use Phil\FormsBundle\Domain\ValueObject\Field;
 use Phil\FormsBundle\Domain\ValueObject\Notification;
-use Phil\FormsBundle\Domain\ValueObject\ShownUrl;
 use Phil\Url\Exception\InvalidUrl;
+use Phil\Url\ShownAddress;
 use Phil\Url\Url;
 use Symfony\Component\Uid\Uuid;
 
@@ -185,6 +185,27 @@ final class Form
     }
 
     /**
+     * The stored webhook URL read again by the rules of `notify()`, for a URL stored before them: kept in its
+     * canonical form when they accept it, left as it is when they refuse it.
+     *
+     * @return bool whether the stored URL changed
+     *
+     * @throws InvalidForm when the rules refuse the stored URL
+     */
+    public function rereadWebhook(): bool
+    {
+        if (null === $this->webhookUrl) {
+            return false;
+        }
+
+        $webhook = $this->webhook($this->webhookUrl);
+        $changed = $webhook !== $this->webhookUrl;
+        $this->webhookUrl = $webhook;
+
+        return $changed;
+    }
+
+    /**
      * The emails sent of each entry beside the one to the recipients, replaced: at most 20, their conditions and
      * subjects reading fields of the form, the subjects text fields only.
      *
@@ -227,21 +248,21 @@ final class Form
             // `localhost` is read so as to be refused with its own reason, below.
             $webhook = Url::fromString($url, allowLocalhost: true);
         } catch (InvalidUrl $invalidUrl) {
-            throw InvalidForm::because(\sprintf('"%s" is not an https URL on a host name.', ShownUrl::of($url)), $invalidUrl);
+            throw InvalidForm::because(\sprintf('"%s" is not an https URL on a host name.', ShownAddress::of($url)), $invalidUrl);
         }
 
         if ('https' !== $webhook->scheme) {
-            throw InvalidForm::because(\sprintf('"%s" is not an https URL on a host name.', ShownUrl::of($url)));
+            throw InvalidForm::because(\sprintf('"%s" is not an https URL on a host name.', ShownAddress::of($url)));
         }
 
         if ('localhost' === $webhook->host || str_ends_with($webhook->host, '.localhost')) {
-            throw InvalidForm::because(\sprintf('"%s" points at the server\'s own network: a webhook goes to a public host.', ShownUrl::of($url)));
+            throw InvalidForm::because(\sprintf('"%s" points at the server\'s own network: a webhook goes to a public host.', ShownAddress::of($url)));
         }
 
         $canonical = $webhook->toString();
 
         if (\strlen($canonical) > self::MAX_WEBHOOK_LENGTH) {
-            throw InvalidForm::because(\sprintf('A webhook URL is %d characters at most once written in full; "%s" is %d.', self::MAX_WEBHOOK_LENGTH, ShownUrl::of($url), \strlen($canonical)));
+            throw InvalidForm::because(\sprintf('A webhook URL is %d characters at most once written in full; "%s" is %d.', self::MAX_WEBHOOK_LENGTH, ShownAddress::of($url), \strlen($canonical)));
         }
 
         return $canonical;

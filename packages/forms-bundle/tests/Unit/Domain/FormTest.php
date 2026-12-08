@@ -17,6 +17,7 @@ use Phil\Url\Exception\InvalidUrl;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use ReflectionProperty;
 
 #[CoversClass(Form::class)]
 #[CoversClass(Entry::class)]
@@ -85,7 +86,7 @@ final class FormTest extends TestCase
             'https://127.1/' => null, 'https://8.8.8.8/x' => 'https://8.8.8.8/…', 'https://[2001:4860::8888]/' => null,
             'https://intranet/hook' => 'https://intranet/…', 'https://hooks.example.123/' => null,
             'https://user@127.0.0.1/' => 'https://127.0.0.1/…', 'https://user:secret@hooks.example.com/' => 'https://hooks.example.com/…',
-            'https://@hooks.example.com/' => 'https://hooks.example.com/', 'https://hooks.example.com:0/' => null,
+            'https://@hooks.example.com/' => 'https://hooks.example.com/…', 'https://hooks.example.com:0/' => null,
             'https://hooks..example.com/' => null, 'https://-hooks.example.com/' => null,
         ] as $url => $shown) {
             yield $url => [$url, $shown ?? $url];
@@ -123,6 +124,33 @@ final class FormTest extends TestCase
         ] as $url => $kept) {
             $form->notify([], $url);
             self::assertSame($kept ?? $url, $form->webhookUrl(), $url);
+        }
+    }
+
+    public function testAStoredWebhookIsReadAgainByTheRulesOfNotify(): void
+    {
+        $form = Forms::registration();
+        self::assertFalse($form->rereadWebhook());
+        self::assertNull($form->webhookUrl());
+
+        $form->notify([], 'https://hooks.example.com/forms');
+        self::assertFalse($form->rereadWebhook());
+        self::assertSame('https://hooks.example.com/forms', $form->webhookUrl());
+
+        // As Doctrine loads a URL stored before the rules.
+        $stored = new ReflectionProperty(Form::class, 'webhookUrl');
+        $stored->setValue($form, 'HTTPS://Hooks.Example.COM:443/a/../forms');
+        self::assertTrue($form->rereadWebhook());
+        self::assertSame('https://hooks.example.com/forms', $form->webhookUrl());
+
+        $stored->setValue($form, 'https://user:p4ss@hooks.example.com/forms');
+
+        try {
+            $form->rereadWebhook();
+            self::fail('A user name is refused.');
+        } catch (InvalidForm $invalidForm) {
+            self::assertSame('"https://hooks.example.com/…" is not an https URL on a host name.', $invalidForm->getMessage());
+            self::assertSame('https://user:p4ss@hooks.example.com/forms', $form->webhookUrl());
         }
     }
 
@@ -176,7 +204,7 @@ final class FormTest extends TestCase
                 $form->notify([], 'x https://example.com');
 
                 return $form;
-            }, '"…" is not an https URL on a host name.'],
+            }, '"x https:/…" is not an https URL on a host name.'],
             [static function () use ($form): Form {
                 $form->notify([], 'https://'.str_repeat('a', 64).'.example/');
 

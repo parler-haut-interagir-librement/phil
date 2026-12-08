@@ -12,7 +12,7 @@
 | `symfony/dependency-injection`, `symfony/config`, `symfony/uid` | ^8.2 | The bundle; identifiers |
 | `psr/clock` | ^1.0 | When an entry is received and expires, and the webhook's timestamp; the container's `clock` service, which FrameworkBundle registers once `symfony/clock` is installed |
 | `twig/twig` | ^3.21 | The page and the email |
-| `symfony/mailer`, `symfony/http-client`, `symfony/console` | optional | Email; the webhook; `phil:forms:purge` |
+| `symfony/mailer`, `symfony/http-client`, `symfony/console` | optional | Email; the webhook; `phil:forms:purge` and `phil:forms:reread-webhooks` |
 | `symfony/routing` | optional | Importing `config/routes.php` |
 | `phil/privacy-bundle` | optional | Access and erasure requests find the entries about a person |
 | `symfony/security-core` | optional | The person signed in is kept with their entries |
