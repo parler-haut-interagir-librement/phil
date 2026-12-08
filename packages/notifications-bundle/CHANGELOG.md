@@ -11,6 +11,9 @@ The next version is 0.5.2-alpha.
 ### Changed
 
 - Requires `phil/url` 0.1.6-alpha, released beside this version; earlier versions are no longer accepted.
+- The Web Push sender asks for `minishlink/web-push` 11.0.1 or later: it builds its VAPID keys with the `JWKFactory`
+  instance of `web-token/jwt-library` 4.3, whose static methods 11.0.0 called are deprecated since 4.3.0 and go away in
+  5.0.
 
 ### Fixed
 

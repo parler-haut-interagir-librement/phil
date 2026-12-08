@@ -45,7 +45,7 @@
         "league/flysystem-memory": "^3.31",
         "liip/imagine-bundle": "^2.19",
         "loupe/loupe": "^1.1",
-        "minishlink/web-push": "^11.0",
+        "minishlink/web-push": "^11.0.1",
         "monolog/monolog": "^3.13",
         "nelmio/api-doc-bundle": "^5.14",
         "nyholm/psr7": "^1.8",
