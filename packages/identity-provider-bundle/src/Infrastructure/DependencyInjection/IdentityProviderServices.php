@@ -626,7 +626,8 @@ final class IdentityProviderServices
         $container->register(self::USER_CHECKER, AccountUserChecker::class)->setArguments([$config['require_verified_email']]);
         $container->setAlias(AccountUserChecker::class, self::USER_CHECKER);
         $container->register(PasswordSignInListener::class, PasswordSignInListener::class)
-            ->setArguments([new Reference(Accounts::class), $clock])
+            ->setArguments([new Reference(Accounts::class), $clock, new Reference('security.password_hasher_factory')])
+            ->addTag('kernel.event_listener', ['event' => CheckPassportEvent::class, 'method' => 'onUnknownAccount', 'priority' => 258])
             ->addTag('kernel.event_listener', ['event' => CheckPassportEvent::class, 'method' => 'onCheckPassport', 'priority' => 32])
             ->addTag('kernel.event_listener', ['event' => LoginFailureEvent::class, 'method' => 'onLoginFailure'])
             ->addTag('kernel.event_listener', ['event' => LoginSuccessEvent::class, 'method' => 'onLoginSuccess']);
