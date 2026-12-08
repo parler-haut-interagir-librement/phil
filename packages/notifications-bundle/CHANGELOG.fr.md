@@ -1,0 +1,279 @@
+<!-- phil-dev source-sha256=12a62f1a9041fdce8d01443e06aa9fffbc3c303f071a978772b7c1b704eece7a -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/notifications-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.2-alpha.
+
+### Modifié
+
+- Exige `phil/url` 0.1.6-alpha, publiée à côté de cette version ; les versions antérieures ne sont plus acceptées.
+- L'expéditeur Web Push demande `minishlink/web-push` 11.0.1 ou plus récent : il construit ses clés VAPID avec
+  l'instance `JWKFactory` de `web-token/jwt-library` 4.3, dont les méthodes statiques qu'appelait 11.0.0 sont dépréciées
+  depuis 4.3.0 et disparaissent en 5.0.
+
+### Corrigé
+
+- `DbalPreferences::save()` n'échoue plus quand deux premiers enregistrements du même destinataire se rencontrent, par
+  exemple une double soumission du formulaire de réglages : la seconde insertion heurte la clé primaire, sa transaction
+  est annulée, et l'enregistrement est refait une fois, ce qui trouve la ligne qu'a écrite le premier et l'écrase, au
+  lieu de lever `UniqueConstraintViolationException`. Le destinataire est vérifié avant que la ligne soit lue, comme il
+  l'était avant l'insertion.
+
+### Sécurité
+
+- [Mercure](doc/fr/installation.md#mercure) dans l'installation demande un hub Mercure 1.1.7 ou plus récent, ou
+  FrankenPHP 1.14.1 ou plus récent pour son hub intégré : cette version corrige treize failles du hub, dont cinq
+  élevées, qu'aucune version du bundle ou de ses dépendances ne ferme.
+
+## 0.5.1-alpha - 2026-12-02
+
+### Corrigé
+
+- Chaque pluriel du catalogue `phil_notifications+intl-icu` (`centre.unread`, `digest.subject.daily`,
+  `digest.subject.weekly`) nomme la catégorie `one` à côté de son `=1` exact, comme le demandent les règles du pluriel
+  de l'anglais et du français pour les nombres entiers et comme le cherche un outil de traduction ; le texte de `=1`
+  reste, et `one` prend le singulier.
+
+## 0.5.0-alpha - 2026-12-01
+
+### Ajouté
+
+- Un transport Mailer qui dépasse la limite de son propre `rate_limiter`, le plafond du compte chez le fournisseur
+  partagé par chaque paquet qui envoie par lui, est pris en charge : `MailerChannelSender` le rapporte comme `Refused`,
+  pour que le mode `first_success` passe au canal suivant, et `DigestHandler` lève une
+  `RecoverableMessageHandlingException` dont le délai est celui du limiteur, pour que Messenger envoie le résumé de
+  nouveau une fois que le limiteur le permet. Voir
+  [Livraison](doc/fr/delivery.md#ce-qui-passe-au-canal-suivant).
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/standard-webhooks-bundle` 0.4, la version mineure de sa branche
+  principale et aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+- L'horaire `phil_notifications` est avec état par défaut : le bundle ajoute en tête `stateful: true` et
+  `process_only_last_missed_run: true` à `scheduler.schedules.phil_notifications` de Symfony 8.2, pour qu'un processus
+  qui redémarre reprenne là où le dernier s'est arrêté, envoie une fois une exécution manquée, et s'exécute sous le
+  verrou `scheduler_phil_notifications` de `lock.factory` quand ce service existe. Le propre
+  `scheduler.schedules.phil_notifications` de l'application l'emporte sur ces options ; la doc dit comment partager le
+  pool et le verrou entre les hôtes.
+- Suggère `ext-intl`, avec lequel le traducteur formate les messages ICU des libellés qui suivent un compte.
+
+### Corrigé
+
+- Les libellés qui suivent un compte (`centre.unread`, `digest.subject.daily`, `digest.subject.weekly`) sont des
+  messages ICU du catalogue `phil_notifications+intl-icu`, qui reçoivent `{count}` : un compte de 0 ne fait plus lever
+  au traducteur une `InvalidArgumentException`, qui répondait 500, et le français met 0 et une fraction au singulier,
+  comme le demandent ses règles du pluriel. Un nombre est imprimé dans le format de la locale (`1,000,000`,
+  `1 000 000`). Une application qui remplace une de ces clés la déplace dans son propre catalogue
+  `phil_notifications+intl-icu`, en ICU MessageFormat.
+
+### Sécurité
+
+- Exige `phil/url` 0.1.2-alpha, qui lit un chemin comme un navigateur l'ouvre, pour que `..` et ses encodages ne
+  passent plus un préfixe permis ; les versions antérieures ne sont plus acceptées.
+
+## 0.4.1-alpha - 2026-11-25
+
+### Modifié
+
+- Les dépendances de développement prennent `twig/twig` 3.31.1 ou plus récent, qui corrige les avis sur son bac à sable
+  publiés le 2026-11-24.
+
+### Corrigé
+
+- La passe de compilation qui retire des gestionnaires Messenger s'exécute avant celle de
+  `symfony/messenger`, que Symfony 8.2 enregistre dans son propre bundle à la priorité par défaut : le conteneur ne
+  manque plus de se construire avec un localisateur de gestionnaires qui nomme un service retiré.
+
+## 0.4.0-alpha - 2026-11-24
+
+Chaque résumé porte un lien signé qui l'arrête, dont l'application importe la route,
+et les préférences `config` avec un résumé pour tous ont besoin d'un moyen de l'enregistrer. Voir
+[Mise à niveau depuis 0.3](doc/fr/installation.md#mise-à-niveau-depuis-03).
+
+### Ajouté
+
+- La partie texte du résumé, `@PhilNotifications/email/digest.txt.twig` (`digest.text_template`), chaque notification
+  avec l'adresse de son sujet.
+- Les liens d'un résumé, `DigestLinks` : la page des préférences de notification de l'application
+  (`digest.preferences_route`) et un lien signé qui arrête le résumé, valide un an, dans le pied, dans la partie texte
+  et dans `List-Unsubscribe` avec `List-Unsubscribe-Post: List-Unsubscribe=One-Click` (RFC 8058) ; les gabarits lisent
+  `preferences_url` et `unsubscribe_url`.
+- `DigestUnsubscriber` (`digest.unsubscriber`), implémenté par `DbalPreferences`, qui met le résumé d'un destinataire
+  à `never` et garde le reste de ses réglages ; `digest.unsubscribe`, actif par défaut.
+- `DigestUnsubscribeController` et `config/digest_routes.php`, importés hors du pare-feu de connexion : un `POST`
+  signé arrête le résumé sans jeton CSRF ni confirmation, un `GET` ne change rien et montre
+  `@PhilNotifications/digest/unsubscribe.html.twig` avec un bouton, un lien non signé, modifié ou expiré reçoit un
+  `403`.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/standard-webhooks-bundle` 0.2, la version mineure de sa branche
+  principale et aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+- `NotifierChannelSender` envoie `sms`, `push` et `chat` par les transports du texter et du chatter de Notifier, les
+  services `texter.transports` et `chatter.transports`, au lieu du texter et du chatter.
+- `MailerDigestSender` reçoit un `DigestLinks` et le gabarit texte comme ses deux derniers arguments, facultatifs, et
+  donne au résumé une partie texte.
+- Avec les préférences `config` et un `defaults.digest` autre que `never`, le conteneur refuse de se construire à
+  moins que `digest.unsubscriber` nomme un service ou que `digest.unsubscribe` soit faux.
+- Exige la dernière version mineure de chaque dépendance (`doctrine/dbal` 4.6, `symfony/service-contracts` 3.8,
+  `symfony/translation-contracts` 3.8) et de chaque dépendance de développement (`doctrine/orm` 3.8,
+  `doctrine/doctrine-bundle` 3.4, `twig/twig` 3.31, `symfony/ux-twig-component` 3.8, …).
+
+### Sécurité
+
+- Les canaux du mode `first_success` ne passent jamais par `MailerInterface`, le texter ou le chatter, qui mettaient
+  sur le bus un message contenant l'adresse ou le numéro de téléphone et le texte quand `framework.notifier.message_bus`
+  est fixé ou que le message est routé : ils envoient par les transports de Mailer et de Notifier, et le refus d'un
+  fournisseur est connu tout de suite.
+- Le résumé n'avait pas de partie texte, si bien que Mime en tirait une du HTML sans les adresses de ses liens, aucun
+  lien vers les préférences que nommait son pied, et aucun moyen de l'arrêter depuis le courriel : un courriel
+  récurrent sans `List-Unsubscribe` ni désabonnement en un clic, ce que les grands fournisseurs de courriel demandent à
+  leurs expéditeurs.
+
+## 0.3.0-alpha - 2026-11-20
+
+Un type peut essayer ses canaux l'un après l'autre jusqu'à ce qu'un fournisseur accepte la notification, et chaque
+livraison peut retenir les doublons et compter contre une limite par destinataire. `WebPushSender::send()`,
+`NotificationDispatcher::deliver()` et le constructeur de `MailerDigestSender` changent. Voir
+[Mise à niveau depuis 0.2](doc/fr/installation.md#mise-à-niveau-depuis-02).
+
+### Ajouté
+
+- L'option `delivery` d'un type, `fan_out` par défaut ou `first_success`, et `DeliveryMode`. En `first_success`, les
+  canaux hors du centre sont essayés dans l'ordre du type, tout de suite, dans le message `SendNotification` du
+  destinataire, jusqu'à ce que l'un soit accepté par son fournisseur ; le centre, son toast et les canaux de diffusion
+  restent hors du repli.
+- `ChannelSender`, le port d'un canal envoyé tout de suite, autoconfiguré et interrogé avant les expéditeurs du
+  bundle : `NotifierChannelSender` pour `sms`, `push` et `chat` par le texter et le chatter de Notifier, et
+  `MailerChannelSender` pour `email`, un courriel en texte brut par les transports de Symfony Mailer, depuis
+  `delivery.from`. Seule une `TransportExceptionInterface` de Notifier ou de Mailer, ou un refus des services de
+  notification poussée, passe au canal suivant ; toute autre exception remonte.
+- `ChannelOutcome` : `Accepted`, `Unreachable` ou `Refused`, la réponse d'une tentative.
+- `SkipReason` : un canal sauté comme `opted_out`, `quiet_hours`, `no_contact` — vérifié canal par canal contre les
+  `EmailRecipientInterface` et `SmsRecipientInterface` du répertoire, et les abonnements Web Push —, `circuit_open`,
+  `unavailable` ou `refused`. Un courriel laissé au résumé compte comme accepté.
+- `ChannelCircuits` et son adaptateur `ChannelBreakers` : avec phil/circuit-breaker-bundle, le circuit
+  `notifications.<channel>.<transport>` ou `notifications.<channel>` garde son canal, sauté tant qu'il est ouvert, un
+  refus enregistré comme un échec et une acceptation comme un succès.
+- `DeliveryDedupe`, `DedupeTicket` et l'adaptateur `NotificationDedupe`, avec `delivery.dedupe` : la même notification
+  est livrée à un destinataire une fois par fenêtre, 300 secondes par défaut ou le `dedupe_ttl` du type, réservée de
+  façon atomique avec phil/idempotency avant la limite de débit, libérée après un refus de la limite, un échec total ou
+  une exception ; le centre la garde une fois par fenêtre. La clé est le `dedupeKey` du message, ou son sujet, ses
+  données, son acteur et son origine, avec le type et le destinataire.
+- `SendNotification::$dedupeKey`, et l'argument `dedupeKey` de `Notifications::send()` et de `sendToAudience()`.
+- `RecipientRateLimit` et `delivery.rate_limiter` : un limiteur de symfony/rate-limiter, nommé dans la configuration,
+  dépensé une fois par destinataire et par livraison avec un canal hors du centre ; un type `urgent` passe, et un refus
+  laisse la notification dans le centre.
+- `delivery.single_server`. Dans l'environnement prod, un pool de cache de la fenêtre ou un stockage de limiteur local
+  à chaque serveur est refusé, avec `StoreLocality` et `RateLimitGuard` de phil/rate-limit, à moins qu'il soit `true`.
+- `DeliveryResult` — `sent`, `duplicate`, `rate_limited` ou `failed`, les canaux qui ont pris la notification, le
+  canal qu'a choisi `first_success` et la raison de chaque canal sauté —, levé comme `NotificationDelivered` et
+  journalisé sans le destinataire.
+- `DeliveryFailed`, levée en dernier quand aucun canal n'a pris la notification et que l'un a été refusé ou retenu par
+  son circuit, pour que Messenger réessaie. Sans bus, un message pour plusieurs destinataires livre d'abord à chacun
+  d'eux, et la diffusion attend la nouvelle tentative.
+- `Channels::reaches()` et `Channels::base()`.
+- `DeliveryPolicy`, qui contient les expéditeurs de canal, la fenêtre, la limite et les disjoncteurs de
+  `NotificationDispatcher`.
+- La documentation de la livraison : les modes, pourquoi `framework.notifier.message_bus` reste désactivé, accepté
+  voulant dire accepté par le fournisseur, la fenêtre, la limite, les disjoncteurs et le résultat.
+
+### Modifié
+
+- `WebPushSender::send()` renvoie un `ChannelOutcome`. `MinishlinkWebPushSender` répond `Accepted` quand un service de
+  notification poussée a pris le message, `Unreachable` sans abonnement ou quand chacun a été oublié après un `404` ou
+  un `410`, et `Refused` sinon.
+- `NotificationDispatcher::deliver()` renvoie un `DeliveryResult`. Les lignes qu'il journalisait pour un canal sans
+  adresse, sans Notifier ou sans expéditeur Web Push sont remplacées par l'unique ligne du résultat.
+- `MailerDigestSender` envoie par un `TransportInterface` de Mailer, le service `mailer.transports`, rendu d'abord par
+  le `BodyRendererInterface` facultatif, au lieu de `MailerInterface`. Le résumé est retiré sans `mailer.transports`,
+  comme il l'était sans `mailer`.
+- Le test WebPush ignore l'avis que journalise la bibliothèque quand ni GMP ni BCMath n'est chargé, ce qui dépend de
+  la compilation de PHP.
+
+### Sécurité
+
+- Un résumé ne passe plus par `MailerInterface`, qui mettait sur le bus un `SendEmailMessage` contenant l'adresse et
+  chaque ligne du résumé quand l'application le routait. La documentation dit de ne pas router `SendEmailMessage`,
+  `SmsMessage` et `ChatMessage`, qui contiennent des adresses et du texte, et un test montre ce qu'ils portent.
+- `InvalidNotification` nomme un identifiant, une clé ou une valeur refusés par leur longueur, jamais par leurs premiers
+  caractères, qui pouvaient être une adresse dans les journaux ou dans un message échoué.
+- La ligne de journal d'une livraison omet le destinataire.
+
+## 0.2.0-alpha - 2026-11-18
+
+Les destinataires, les identifiants et les clés des trois tables se comparent octet par octet sur MySQL
+et MariaDB. Voir [Mise à niveau depuis 0.1](doc/fr/installation.md#mise-à-niveau-depuis-01).
+
+### Modifié
+
+- `NotificationTables::configure()` reçoit la plateforme de la connexion comme quatrième argument, et l'écouteur de
+  schéma la lui donne : sur MySQL et MariaDB, `id`, `recipient`, `type`, `actor`, `subject_type`, `subject_id` et
+  `group_key` de `phil_notifications`, `recipient` de `phil_notification_preferences` et `id` et `recipient` de
+  `phil_notification_push_subscriptions` prennent le jeu de caractères `utf8mb4` et la collation `utf8mb4_bin`.
+  PostgreSQL et SQLite gardent leur valeur par défaut, qui compare déjà les octets.
+
+### Sécurité
+
+- Sous la collation par défaut insensible à la casse de MySQL et MariaDB, le destinataire `member:ann` lisait,
+  marquait comme lues et effaçait les notifications de `member:Ann`, partageait ses préférences et recevait ce qui
+  allait à ses abonnements de notification poussée : le magasin sélectionne par destinataire en SQL.
+
+## 0.1.0-alpha - 2026-11-14
+
+### Ajouté
+
+- `Notification`, faite de références seulement — un type, un destinataire, un acteur, une `SubjectReference` et
+  jusqu'à seize identifiants dans `NotificationData` —, non lue, lue ou archivée, qui regroupe une semblable venue plus
+  tard dans son compte ; `Identifiers` vérifie chaque clé et chaque identifiant, et refuse les espaces et `@`.
+- `NotificationType` et `NotificationTypes`, déclarés sous `phil_notifications.types` : les canaux de chaque
+  destinataire, les canaux de diffusion où l'on publie une fois, le regroupement, le résumé, le toast, l'importance et
+  les clés de traduction ; `Channels`.
+- `Notifications::send()` et `sendToAudience()`, qui vérifient tout à l'appel ; `SendNotification`, un message
+  Messenger d'identifiants séparé en un message par destinataire par `SendNotificationHandler` ; `AudienceProvider`.
+- `NotificationDispatcher` : le centre avec des toasts, le courriel laissé au résumé, des heures de silence qui
+  retiennent ce qui interrompt, des canaux désactivés par type, Web Push par `WebPushSender`, les autres canaux par
+  Symfony Notifier à l'adresse de `RecipientDirectory`, et les canaux de diffusion ; `OutgoingNotification`, dont le
+  message de clavardage porte le titre et le corps.
+- `WebPushMessage`, ce qu'envoie un `WebPushSender` : la charge utile, gardée dans un enregistrement chiffré,
+  l'urgence tirée de l'importance du type, le sujet d'un type qui regroupe et la durée de vie.
+- Web Push sous `phil_notifications.web_push` : `PushSubscription`, un point de terminaison sur un hôte HTTPS public et
+  deux clés ; `PushSubscriber`, qui vérifie le service de notification poussée contre `push_services` ;
+  `PushSubscriptions`, avec `DbalPushSubscriptions` et `InMemoryPushSubscriptions`, un nombre borné de navigateurs par
+  destinataire ; `MinishlinkWebPushSender` sur minishlink/web-push, par Symfony HttpClient avec les réseaux privés
+  refusés, qui oublie les abonnements qu'un service de notification poussée ne connaît plus ; `VapidKeys` et
+  `phil:notifications:vapid-keys` ; `PushSubscriptionController` et `config/push_routes.php` ; le composant
+  `PhilNotifications:WebPush`, le contrôleur Stimulus `web-push` et le service worker `push-worker.js`.
+- `NotificationRenderer`, qui écrit une notification quand elle est montrée à partir des gabarits de son type dans le
+  domaine `phil_notifications`, le sujet étant résolu par des services `SubjectResolver`.
+- `NotificationPreferences` et `RecipientSettings` — résumé, `QuietHours`, refus, locale —, avec
+  `ConfiguredPreferences` et `DbalPreferences`.
+- `NotificationRepository`, avec `DbalNotificationRepository` — un compte indexé pour la cloche, une mise à jour pour
+  regrouper — et `InMemoryNotificationRepository` ; `NotificationTables`, ses instants dans des colonnes
+  `datetime_utc_immutable`, et `NotificationSchemaListener`.
+- `Digests`, `SendDigests`, `SendDigest` et `MailerDigestSender`, pour les résumés quotidiens et hebdomadaires, dont le
+  `TrackingHeader` ne suit ni ouvertures ni clics à moins que le destinataire y ait consenti par
+  `EmailTrackingConsent` ; `Retention`, `PurgeNotifications` et `phil:notifications:purge` ; `NotificationSchedule`
+  pour Symfony Scheduler.
+- `CurrentRecipient`, sans valeur par défaut : l'application nomme ses membres par un identifiant stable, et
+  `CheckedCurrentRecipient` refuse celui qui ressemble à une adresse courriel ; `NoCurrentRecipient` faute
+  d'identifiant, et le conteneur s'arrête quand Symfony Security est installé et que le centre n'en a aucun.
+- Le centre : `CentreController` et ses routes, `CentreRequest` et son jeton CSRF sans état, `CentreView` et les
+  composants `PhilNotifications:Bell`, `PhilNotifications:List` et `PhilNotifications:Toasts`, avec leurs gabarits,
+  leurs traductions en anglais et en français et une feuille de style sur les jetons de PHIL UX.
+- `MercureToasts`, qui journalise un hub qui ne peut publier et ne fait pas échouer la livraison, et `FlashToasts`, et
+  le contrôleur Stimulus `notifications`, qui respecte `prefers-reduced-motion`.
+- `RemoteNotificationReceiver`, `ForwardingRemoteReceiver`, `RemoteNotification` et `RemoteNotificationController`,
+  qui reçoivent les notifications d'un réseau signées selon Standard Webhooks.
+- `PhilNotificationsBundle`, sa configuration et `NotificationsPass` ; avec AssetMapperBundle, les contrôleurs, la
+  feuille de style et le service worker associés dans son extension `asset_mapper`.
+- Les bancs d'essai du compte des non-lues et de la livraison.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README ; `CONTRIBUTING.md`, `SECURITY.md` et
+  `CODE_OF_CONDUCT.md`.
