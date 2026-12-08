@@ -41,7 +41,10 @@ final class RemoteSigningKeysTest extends FunctionalTestCase
         $first = $sender->send('http://localhost/webhooks', self::BODY);
         $second = $sender->send('http://localhost/webhooks', self::BODY);
 
-        self::assertSame([$first->value, $second->value], $this->service('doctrine.dbal.default_connection', Connection::class)->fetchFirstColumn(\sprintf('SELECT id FROM %s ORDER BY id', ProcessedWebhookTable::NAME)));
+        // The ids are random: sorted like the query, not in the order of sending.
+        $expected = [$first->value, $second->value];
+        sort($expected);
+        self::assertSame($expected, $this->service('doctrine.dbal.default_connection', Connection::class)->fetchFirstColumn(\sprintf('SELECT id FROM %s ORDER BY id', ProcessedWebhookTable::NAME)));
         self::assertSame(0, $this->service(RotatingKeyProvider::class, RotatingKeyProvider::class)->refreshes, 'Signed with the shared secret, the deliveries verify without a reload.');
         self::assertSame(1, $this->service(VaultSigningKeys::class, VaultSigningKeys::class)->calls, 'Within its lifetime, the keys of the store are kept in memory.');
     }
