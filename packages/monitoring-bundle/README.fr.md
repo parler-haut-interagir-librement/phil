@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=62ad3f617ef5150c19af72b5860bbe867595d229cfbbcc77f29dcd6fd21fac99 -->
+<!-- phil-dev source-sha256=cc7508509af83f05236d895b2a1013f348a6da08a0f24d6b80ae9bbb126e5d59 -->
 # phil/monitoring-bundle
 
 **La surveillance d'un site Symfony : sa santé, un mode maintenance, les battements de cœur de ses tâches planifiées et
@@ -33,6 +33,7 @@ les a.
 | Mode maintenance : fichier indicateur ou clé de cache, `503` avec `Retry-After`, listes d'autorisation, commande de console | Implémenté et testé |
 | Battements depuis Symfony Scheduler et depuis cron, interrupteur d'homme mort par Symfony Notifier | Implémenté et testé |
 | La page des files d'attente Messenger : nombres, messages en échec, relance et retrait derrière un rôle | Implémenté et testé |
+| L'attente d'un transport Doctrine : âge du plus ancien message, retard depuis `available_at`, avec sa vérification | Implémenté et testé |
 | `MonitoringStatus`, le modèle de lecture pour un autre bundle | Implémenté et testé |
 | Composants de `phil/ux-bundle` dans les pages | Pas commencé : les pages étendent la mise en page de l'application |
 

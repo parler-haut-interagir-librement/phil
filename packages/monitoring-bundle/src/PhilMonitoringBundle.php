@@ -8,6 +8,7 @@ use Override;
 use Phil\MonitoringBundle\Infrastructure\DependencyInjection\AdminRecipientsPass;
 use Phil\MonitoringBundle\Infrastructure\DependencyInjection\MonitoringPass;
 use Phil\MonitoringBundle\Infrastructure\DependencyInjection\MonitoringServices;
+use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
 use Symfony\Component\Config\Definition\Builder\NodeBuilder;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\Compiler\PassConfig;
@@ -26,6 +27,8 @@ use Symfony\Component\Notifier\Notification\Notification;
  *         database: [default]
  *         cache_pools: [cache.app]
  *         messenger: { async: 100, failed: 0 }
+ *     queue_wait:
+ *         async: { connection: default, max_delay: 600 }
  *     heartbeats:
  *         tasks:
  *             backup: { every: 86400, grace: 3600 }
@@ -64,6 +67,7 @@ final class PhilMonitoringBundle extends AbstractBundle
                 ->integerNode('failed_limit')->info('The failed messages listed per failure transport.')->min(1)->max(1000)->defaultValue(50)->end()
                 ->scalarNode('layout')->info('The Twig layout the page extends; it defines the "title" and "content" blocks.')->defaultValue('@PhilMonitoring/layout.html.twig')->cannotBeEmpty()->end()
             ->end();
+        $this->queueWait($root->arrayNode('queue_wait'));
     }
 
     /**
@@ -72,7 +76,7 @@ final class PhilMonitoringBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{clock: string, cache_pool: string, health: array{token: ?string, database: list<string>, cache_pools: list<string>, messenger: array<string, ?int>, filesystems: array<string, array{path: string, min_free_megabytes: ?int}>, flysystem: array<string, string>}, maintenance: array{store: string, file: string, retry_after: int, allowed_ips: list<string>, allowed_roles: list<string>, allowed_routes: list<string>, template: string}, heartbeats: array{store: ?string, tasks: array<array-key, array{every: int, grace: int}>, lock: array{factory: string, ttl: int}, alerts: array{channels: list<string>, importance: string}}, queues: array{enabled: bool, role: string, failed_limit: int, layout: string}} $config */
+        /** @var array{clock: string, cache_pool: string, health: array{token: ?string, database: list<string>, cache_pools: list<string>, messenger: array<string, ?int>, filesystems: array<string, array{path: string, min_free_megabytes: ?int}>, flysystem: array<string, string>}, maintenance: array{store: string, file: string, retry_after: int, allowed_ips: list<string>, allowed_roles: list<string>, allowed_routes: list<string>, template: string}, heartbeats: array{store: ?string, tasks: array<array-key, array{every: int, grace: int}>, lock: array{factory: string, ttl: int}, alerts: array{channels: list<string>, importance: string}}, queues: array{enabled: bool, role: string, failed_limit: int, layout: string}, queue_wait: array<string, array{connection: string, table: string, queue_name: string, max_delay: ?int}>} $config */
         MonitoringServices::register($builder, $config);
     }
 
@@ -117,6 +121,30 @@ final class PhilMonitoringBundle extends AbstractBundle
                 ->useAttributeAsKey('name')
                 ->normalizeKeys(false)
                 ->scalarPrototype()->end()
+            ->end();
+    }
+
+    private function queueWait(ArrayNodeDefinition $queueWait): void
+    {
+        $queueWait
+            ->info('The transports of Doctrine whose wait is measured, by name: the page of the queues shows it, and the check "messenger_wait.<transport>" is degraded when a due message is late by more than max_delay seconds.')
+            ->useAttributeAsKey('transport')
+            ->normalizeKeys(false)
+            ->arrayPrototype()
+                ->children()
+                    ->scalarNode('connection')->info('The DBAL connection of the transport, by name.')->defaultValue('default')->cannotBeEmpty()->end()
+                    ->scalarNode('table')
+                        ->info('The table of the transport, its "table_name" option.')
+                        ->defaultValue('messenger_messages')
+                        ->validate()
+                            // The name goes into the query as it is: only an identifier is accepted.
+                            ->ifTrue(static fn (mixed $table): bool => !\is_string($table) || 1 !== preg_match('/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)?$/D', $table))
+                            ->thenInvalid('A table is a name of letters, digits and underscores, with its schema or not; %s is not.')
+                        ->end()
+                    ->end()
+                    ->scalarNode('queue_name')->info('The queue of the transport, its "queue_name" option.')->defaultValue('default')->cannotBeEmpty()->end()
+                    ->integerNode('max_delay')->info('The seconds a due message may wait before the check is degraded; null never degrades it.')->min(0)->defaultNull()->end()
+                ->end()
             ->end();
     }
 

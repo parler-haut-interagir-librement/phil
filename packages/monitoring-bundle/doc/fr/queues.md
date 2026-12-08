@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ef0b77e8517648a71b64857eb9c5b5b09e8a6eb18295274ee4e4e5f454a8c33c -->
+<!-- phil-dev source-sha256=30ed98fcf10037f8e953ef17e849bbe42e466444b52193559ba477401f850056 -->
 # Files d'attente Messenger
 
 ## La page
@@ -6,7 +6,8 @@
 Importez `config/routes/queues.php` derrière le pare-feu de l'application. La page montre :
 
 - chaque transport que Messenger connaît, avec les messages qu'il contient — `not counted` pour un transport qui ne sait
-  pas compter —, les transports d'échec étant marqués ;
+  pas compter —, les transports d'échec étant marqués, et depuis combien de temps ses messages dus attendent quand il est
+  sous `queue_wait` ;
 - pour chaque transport d'échec, ses premiers messages en échec, jusqu'à `queues.failed_limit` : l'identifiant, la
   classe du message, la classe de la dernière erreur, le transport sur lequel il a échoué, ses nouvelles tentatives, et
   le moment de son dernier échec.
@@ -14,6 +15,37 @@ Importez `config/routes/queues.php` derrière le pare-feu de l'application. La p
 Ni le contenu d'un message ni le texte de son erreur ne sont lus : l'un comme l'autre peut contenir des renseignements
 personnels. Utilisez `bin/console messenger:failed:show <id>` pour examiner un message, là où s'appliquent les accès de
 la console.
+
+## L'attente
+
+Un nombre laisse passer un seul message qui attend depuis une heure. Pour un transport Doctrine sous `queue_wait`, la
+page montre aussi, parmi les messages dus — ceux qu'aucun *worker* n'a pris et dont l'`available_at` est passé —, deux
+durées :
+
+- l'**âge** du plus ancien, depuis son envoi : `oldest sent 18 min ago` ;
+- le **retard** du plus en retard, depuis son `available_at` : `most overdue late by 4 min`.
+
+Un message envoyé avec un `DelayStamp` pour 18 h n'est pas dû avant : il attend sans être en retard, et compte à partir
+de 18 h. Son âge compte le délai que son expéditeur a demandé, son retard non : le retard signale des *workers* qui
+prennent du retard. Un transport sans message dû affiche `no message due` ; un transport hors de `queue_wait`,
+`not measured`.
+
+```yaml
+phil_monitoring:
+    queue_wait:
+        async: { max_delay: 600 }
+        mails: { connection: queues, table: messenger_messages, queue_name: mails }
+```
+
+`connection`, `table` et `queue_name` sont ceux du DSN ou des options du transport, `default`, `messenger_messages` et
+`default` s'ils ne sont pas fixés. Chaque transport enregistre la vérification `messenger_wait.<transport>`, dégradée
+quand son message le plus en retard l'est de plus de `max_delay` secondes, en bonne santé quelle que soit l'attente sans
+seuil. Les dates de la table sont écrites en UTC, et lues en UTC quel que soit le fuseau horaire de PHP ou de
+l'horloge ; une date hors du format de la plateforme lance `InvalidValue`, pour que la vérification soit en panne plutôt
+qu'en bonne santé avec des messages cachés.
+
+Messenger ne donne aucune date pour les messages d'un récepteur : pour un autre transport — Redis, AMQP —, implémentez
+`QueueWaitReader` et enregistrez une `QueueWaitCheck` avec lui ; la page ne mesure que les transports de `queue_wait`.
 
 ## Ses actions
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1cfb09392867fb6272c7911542e44bb65f26c61e97585b903f1ae0b93ea42b92 -->
+<!-- phil-dev source-sha256=8218a11b04cba75b5e2796dabb4ba5cf0e92310e0c73d68bdedd9cba75f7b71e -->
 # Référence
 
 ## Classes
@@ -21,6 +21,7 @@
 | `…\Domain\Exception\MonitoringException`, `InvalidValue` | Toute exception du bundle ; une valeur refusée |
 | `…\Application\Contract\MonitoringStatus` | Le modèle de lecture pour un autre bundle |
 | `…\Application\Contract\HeartbeatTask` | Un message planifié qui émet le battement d'une tâche |
+| `…\Application\Contract\QueueWaitReader` | Lit l'attente d'un transport : `wait()` |
 | `…\Application\HealthChecker` | Exécute et chronomètre les vérifications : `report()` |
 | `…\Application\Heartbeats` | `beat()`, `statuses()` |
 | `…\Application\DeadManSwitch` | `watch()` : les tâches signalées par une ronde ; `LOCK_PREFIX`, le préfixe du nom du verrou d'une tâche |
@@ -28,8 +29,10 @@
 | `…\Application\Monitoring` | L'implémentation de `MonitoringStatus` |
 | `…\Application\Message\WatchHeartbeats` | Le message d'une ronde de l'interrupteur |
 | `…\Application\Check\HeartbeatsCheck` | Les tâches sous forme de vérification ; `NAME` |
+| `…\Application\Check\QueueWaitCheck` | L'attente d'un transport sous forme de vérification |
 | `…\Application\Queue\Queues` | `overview()`, `failureTransports()`, `isFailureTransport()`, `failed()`, `retry()`, `remove()` |
 | `…\Application\Queue\QueueSummary`, `FailedMessage` | Un transport, un message en échec, tels que la page les montre |
+| `…\Application\Queue\QueueWait` | L'attente d'un transport : `oldestAge`, `longestDelay`, en secondes |
 | `…\Infrastructure\Check\DatabaseCheck`, `CachePoolCheck`, `MessengerTransportCheck`, `FilesystemCheck`, `FlysystemCheck` | Les vérifications de la configuration |
 | `…\Infrastructure\Store\CacheHeartbeatStore` | Les battements dans un pool PSR-6, sous `KEY_PREFIX` |
 | `…\Infrastructure\Store\FileMaintenanceStore`, `CacheMaintenanceStore`, `MaintenanceRecord` | La maintenance sous forme de fichier indicateur ou de clé, et leur enregistrement commun |
@@ -39,6 +42,7 @@
 | `…\Infrastructure\Console\HealthCommand`, `HeartbeatCommand`, `WatchCommand`, `MaintenanceCommand` | Les commandes |
 | `…\Infrastructure\Scheduler\HeartbeatOnScheduledRun` | Le battement d'un message planifié |
 | `…\Infrastructure\Messenger\WatchHeartbeatsHandler` | Le *handler* de `WatchHeartbeats` |
+| `…\Infrastructure\Messenger\DoctrineQueueWaitReader` | L'attente d'une file du transport Doctrine, lue dans sa table |
 | `…\Infrastructure\DependencyInjection\MonitoringServices`, `MonitoringPass` | Les services de la configuration ; les transports des files d'attente |
 
 ## Services et étiquette
@@ -50,6 +54,7 @@
 | `…\Domain\Contract\HeartbeatStore` | toujours | Alias de `CacheHeartbeatStore`, ou de `heartbeats.store` |
 | `…\Domain\Contract\MaintenanceStore` | toujours | Alias du stockage que choisit `maintenance.store` |
 | `phil_monitoring.check.<name>` | une vérification est configurée | Une vérification de la configuration |
+| `phil_monitoring.queue_wait.<transport>` | le transport est sous `queue_wait` | Son `DoctrineQueueWaitReader` |
 | `…\Application\Check\HeartbeatsCheck` | une tâche est déclarée | Les tâches sous forme de vérification |
 | `…\Infrastructure\Http\MaintenanceListener` | toujours | Sur `kernel.request`, après le routeur et le pare-feu |
 | `…\Infrastructure\Scheduler\HeartbeatOnScheduledRun` | Scheduler est installé | Sur `PostRunEvent` |

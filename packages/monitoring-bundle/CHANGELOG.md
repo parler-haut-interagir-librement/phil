@@ -4,6 +4,18 @@ All notable changes to `phil/monitoring-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The wait of the messages due in a Doctrine transport is measured. See [Messenger queues](doc/queues.md#the-wait).
+
+### Added
+
+- `queue_wait` measures, for each transport of Doctrine it names, the age of its oldest due message and the delay of
+  its most overdue since `available_at`: the page of the queues shows both, and the check `messenger_wait.<transport>`
+  is degraded past `max_delay` seconds. A single message waiting is enough, which a count lets pass.
+- `QueueWaitReader`, `QueueWait`, `QueueWaitCheck` and `DoctrineQueueWaitReader`; `Queues` takes the readers by
+  transport, and `QueueSummary` carries `waitMeasured` and `wait`.
+
 ## 0.1.2-alpha - 2026-12-01
 
 An alert without an admin recipient on the email or sms channel is logged. See

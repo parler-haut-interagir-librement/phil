@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\MonitoringBundle\Tests\Unit\Infrastructure;
 
 use Phil\MonitoringBundle\Application\Check\HeartbeatsCheck;
+use Phil\MonitoringBundle\Application\Check\QueueWaitCheck;
 use Phil\MonitoringBundle\Application\Contract\MonitoringStatus;
 use Phil\MonitoringBundle\Application\DeadManSwitch;
 use Phil\MonitoringBundle\Application\HealthChecker;
@@ -33,6 +34,7 @@ use Phil\MonitoringBundle\Infrastructure\DependencyInjection\MonitoringServices;
 use Phil\MonitoringBundle\Infrastructure\Http\HealthController;
 use Phil\MonitoringBundle\Infrastructure\Http\MaintenanceListener;
 use Phil\MonitoringBundle\Infrastructure\Http\QueuesController;
+use Phil\MonitoringBundle\Infrastructure\Messenger\DoctrineQueueWaitReader;
 use Phil\MonitoringBundle\Infrastructure\Messenger\WatchHeartbeatsHandler;
 use Phil\MonitoringBundle\Infrastructure\Scheduler\HeartbeatOnScheduledRun;
 use Phil\MonitoringBundle\Infrastructure\Store\CacheHeartbeatStore;
@@ -46,6 +48,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\Argument\ServiceClosureArgument;
+use Symfony\Component\DependencyInjection\Argument\ServiceLocatorArgument;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -114,7 +117,7 @@ final class WiringTest extends TestCase
             self::assertTrue($container->getDefinition($command)->hasTag('console.command'));
         }
 
-        self::assertEquals([null, [], [], new Reference('messenger.default_bus')], $container->getDefinition(Queues::class)->getArguments());
+        self::assertEquals([null, [], [], new Reference('messenger.default_bus'), new ServiceLocatorArgument([])], $container->getDefinition(Queues::class)->getArguments());
         self::assertEquals([
             new Reference(Queues::class),
             new Reference('security.authorization_checker'),
@@ -244,6 +247,30 @@ final class WiringTest extends TestCase
         self::assertFalse($disabled->hasDefinition(QueuesController::class));
     }
 
+    public function testTheQueueWaitOfTheConfiguration(): void
+    {
+        $container = $this->load(['queue_wait' => [
+            'async' => ['max_delay' => 600],
+            'mails' => ['connection' => 'queues', 'table' => 'ops.messages', 'queue_name' => 'mails', 'max_delay' => 0],
+        ]]);
+
+        $readers = ['async' => [new Reference('doctrine.dbal.default_connection'), new Reference('clock'), 'messenger_messages', 'default'], 'mails' => [new Reference('doctrine.dbal.queues_connection'), new Reference('clock'), 'ops.messages', 'mails']];
+
+        foreach ($readers as $transport => $arguments) {
+            $reader = $container->getDefinition('phil_monitoring.queue_wait.'.$transport);
+            self::assertSame(DoctrineQueueWaitReader::class, $reader->getClass());
+            self::assertEquals($arguments, $reader->getArguments());
+        }
+
+        self::assertSame(['phil_monitoring.check.messenger_wait.async', 'phil_monitoring.check.messenger_wait.mails'], array_keys($container->findTaggedServiceIds('phil_monitoring.health_check')));
+        self::assertSame(QueueWaitCheck::class, $container->getDefinition('phil_monitoring.check.messenger_wait.async')->getClass());
+        self::assertEquals([new Reference('phil_monitoring.queue_wait.async'), 'messenger_wait.async', 600], $container->getDefinition('phil_monitoring.check.messenger_wait.async')->getArguments());
+        self::assertEquals([new Reference('phil_monitoring.queue_wait.mails'), 'messenger_wait.mails', 0], $container->getDefinition('phil_monitoring.check.messenger_wait.mails')->getArguments());
+        self::assertEquals(new ServiceLocatorArgument(['async' => new Reference('phil_monitoring.queue_wait.async'), 'mails' => new Reference('phil_monitoring.queue_wait.mails')]), $container->getDefinition(Queues::class)->getArgument(4));
+        self::assertNull($this->load(['queue_wait' => ['async' => []]])->getDefinition('phil_monitoring.check.messenger_wait.async')->getArgument(2));
+        self::assertTrue($this->load(['queue_wait' => ['high-priority' => [], 'Q_2' => ['table' => '_t9']]])->hasDefinition('phil_monitoring.queue_wait.high-priority'));
+    }
+
     public function testABadConfigurationIsRefused(): void
     {
         foreach ([
@@ -268,6 +295,15 @@ final class WiringTest extends TestCase
             ['maintenance' => ['template' => '']],
             ['queues' => ['role' => '']],
             ['queues' => ['layout' => '']],
+            ['queue_wait' => ['async' => ['max_delay' => -1]]],
+            ['queue_wait' => ['async' => ['connection' => '']]],
+            ['queue_wait' => ['async' => ['queue_name' => '']]],
+            ['queue_wait' => ['async' => ['table' => 'messages; DROP TABLE users']]],
+            ['queue_wait' => ['async' => ['table' => '9messages']]],
+            ['queue_wait' => ['async' => ['table' => 'a.b.c']]],
+            ['queue_wait' => ['async' => ['table' => 'messages.']]],
+            ['queue_wait' => ['async' => ['table' => "messages\n"]]],
+            ['queue_wait' => ['async' => ['table' => 5]]],
         ] as $config) {
             $refusal = null;
 

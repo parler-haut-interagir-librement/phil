@@ -9,6 +9,7 @@
 | `MessengerTransportCheck` | The transport holds its threshold of messages or fewer, or cannot count them. | It holds more than its threshold. | The count throws. |
 | `FilesystemCheck` | The directory exists and is writable, with its free space when a threshold is set. | Its disk has less free space than the threshold. | The directory is missing or not writable. |
 | `FlysystemCheck` | A probe file of its own, `.phil-monitoring-probe-` and 16 random hexadecimal digits, is written, read back and deleted at the root of the storage, deleted even when it cannot be read back, so that checks run at the same time never disturb one another. | | The storage loses the file, or throws. |
+| `QueueWaitCheck` | No message is due, or the most overdue is late by its `max_delay` or less, or no `max_delay` is set. | The most overdue message is late by more than its `max_delay`. | The reading throws. |
 | `HeartbeatsCheck` | No declared task is late. | A task is late; the summary names it. | |
 
 A check that throws counts as down: its exception is logged at the error level, with the name of the check, and the

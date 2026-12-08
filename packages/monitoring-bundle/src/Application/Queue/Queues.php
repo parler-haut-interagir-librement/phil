@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\MonitoringBundle\Application\Queue;
 
+use Phil\MonitoringBundle\Application\Contract\QueueWaitReader;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
@@ -14,22 +15,24 @@ use Symfony\Component\Messenger\Transport\Receiver\MessageCountAwareInterface;
 use Symfony\Component\Messenger\Transport\Receiver\ReceiverInterface;
 
 /**
- * The Messenger transports of the application: how many messages each holds, the failed messages of the failure
- * transports, and their retry or removal. A retried message is dispatched again to the transport it failed on, then
+ * The Messenger transports of the application: how many messages each holds and, given a reader, how long its due
+ * messages have waited, the failed messages of the failure transports, and their retry or removal. A retried message is dispatched again to the transport it failed on, then
  * removed from the failure transport; only a failure transport is read or changed message by message.
  */
 final readonly class Queues
 {
     /**
-     * @param ContainerInterface $receivers         the receivers by transport name
-     * @param list<string>       $transports        every transport, in the order of the configuration
-     * @param list<string>       $failureTransports the transports failed messages land in
+     * @param ContainerInterface      $receivers         the receivers by transport name
+     * @param list<string>            $transports        every transport, in the order of the configuration
+     * @param list<string>            $failureTransports the transports failed messages land in
+     * @param ContainerInterface|null $waitReaders       the readers of the wait, by transport name
      */
     public function __construct(
         private ContainerInterface $receivers,
         private array $transports,
         private array $failureTransports,
         private MessageBusInterface $bus,
+        private ?ContainerInterface $waitReaders = null,
     ) {
     }
 
@@ -42,7 +45,16 @@ final readonly class Queues
 
         foreach ($this->transports as $transport) {
             $receiver = $this->receiver($transport);
-            $summaries[] = new QueueSummary($transport, $this->isFailureTransport($transport), $receiver instanceof MessageCountAwareInterface ? $receiver->getMessageCount() : null);
+            $reader = $this->waitReaders instanceof ContainerInterface && $this->waitReaders->has($transport) ? $this->waitReaders->get($transport) : null;
+            $measured = $reader instanceof QueueWaitReader;
+
+            $summaries[] = new QueueSummary(
+                $transport,
+                $this->isFailureTransport($transport),
+                $receiver instanceof MessageCountAwareInterface ? $receiver->getMessageCount() : null,
+                $measured,
+                $measured ? $reader->wait() : null,
+            );
         }
 
         return $summaries;

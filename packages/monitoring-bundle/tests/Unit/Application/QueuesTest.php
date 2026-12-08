@@ -6,10 +6,13 @@ namespace Phil\MonitoringBundle\Tests\Unit\Application;
 
 use DateTimeImmutable;
 use LogicException;
+use Phil\MonitoringBundle\Application\Contract\QueueWaitReader;
 use Phil\MonitoringBundle\Application\Queue\FailedMessage;
 use Phil\MonitoringBundle\Application\Queue\Queues;
 use Phil\MonitoringBundle\Application\Queue\QueueSummary;
+use Phil\MonitoringBundle\Application\Queue\QueueWait;
 use Phil\MonitoringBundle\Tests\Unit\Support\FakeReceiver;
+use Phil\MonitoringBundle\Tests\Unit\Support\FixedQueueWait;
 use Phil\MonitoringBundle\Tests\Unit\Support\PlainReceiver;
 use Phil\MonitoringBundle\Tests\Unit\Support\RecordingBus;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -27,6 +30,7 @@ use Symfony\Component\Messenger\Transport\Receiver\ReceiverInterface;
 #[CoversClass(Queues::class)]
 #[CoversClass(FailedMessage::class)]
 #[CoversClass(QueueSummary::class)]
+#[CoversClass(QueueWait::class)]
 final class QueuesTest extends TestCase
 {
     private FakeReceiver $failed;
@@ -70,6 +74,23 @@ final class QueuesTest extends TestCase
             new QueueSummary('missing', false, null),
         ], $this->queues->overview());
         self::assertSame(['failed', 'odd'], $this->queues->failureTransports());
+    }
+
+    public function testTheOverviewMeasuresTheWaitOfTheTransportsGivenAReader(): void
+    {
+        $readers = new ServiceLocator([
+            'async' => static fn (): QueueWaitReader => new FixedQueueWait(new QueueWait(1080, 240)),
+            'failed' => static fn (): QueueWaitReader => new FixedQueueWait(null),
+            'odd' => static fn (): object => new stdClass(),
+        ]);
+        $queues = new Queues(new ServiceLocator(['async' => fn (): ReceiverInterface => $this->async]), ['async', 'failed', 'odd', 'missing'], ['failed'], $this->bus, $readers);
+
+        self::assertEquals([
+            new QueueSummary('async', false, 1, true, new QueueWait(1080, 240)),
+            new QueueSummary('failed', true, null, true),
+            new QueueSummary('odd', false, null),
+            new QueueSummary('missing', false, null),
+        ], $queues->overview());
     }
 
     public function testTheFailedMessagesOfAFailureTransportWithoutTheirContent(): void

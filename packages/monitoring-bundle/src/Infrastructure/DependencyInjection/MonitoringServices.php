@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\MonitoringBundle\Infrastructure\DependencyInjection;
 
 use Phil\MonitoringBundle\Application\Check\HeartbeatsCheck;
+use Phil\MonitoringBundle\Application\Check\QueueWaitCheck;
 use Phil\MonitoringBundle\Application\Contract\MonitoringStatus;
 use Phil\MonitoringBundle\Application\DeadManSwitch;
 use Phil\MonitoringBundle\Application\HealthChecker;
@@ -29,11 +30,13 @@ use Phil\MonitoringBundle\Infrastructure\Console\WatchCommand;
 use Phil\MonitoringBundle\Infrastructure\Http\HealthController;
 use Phil\MonitoringBundle\Infrastructure\Http\MaintenanceListener;
 use Phil\MonitoringBundle\Infrastructure\Http\QueuesController;
+use Phil\MonitoringBundle\Infrastructure\Messenger\DoctrineQueueWaitReader;
 use Phil\MonitoringBundle\Infrastructure\Messenger\WatchHeartbeatsHandler;
 use Phil\MonitoringBundle\Infrastructure\Scheduler\HeartbeatOnScheduledRun;
 use Phil\MonitoringBundle\Infrastructure\Store\CacheHeartbeatStore;
 use Phil\MonitoringBundle\Infrastructure\Store\CacheMaintenanceStore;
 use Phil\MonitoringBundle\Infrastructure\Store\FileMaintenanceStore;
+use Symfony\Component\DependencyInjection\Argument\ServiceLocatorArgument;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -63,7 +66,7 @@ final class MonitoringServices
     }
 
     /**
-     * @param array{clock: string, cache_pool: string, health: array{token: ?string, database: list<string>, cache_pools: list<string>, messenger: array<string, ?int>, filesystems: array<string, array{path: string, min_free_megabytes: ?int}>, flysystem: array<string, string>}, maintenance: array{store: string, file: string, retry_after: int, allowed_ips: list<string>, allowed_roles: list<string>, allowed_routes: list<string>, template: string}, heartbeats: array{store: ?string, tasks: array<array-key, array{every: int, grace: int}>, lock: array{factory: string, ttl: int}, alerts: array{channels: list<string>, importance: string}}, queues: array{enabled: bool, role: string, failed_limit: int, layout: string}} $config
+     * @param array{clock: string, cache_pool: string, health: array{token: ?string, database: list<string>, cache_pools: list<string>, messenger: array<string, ?int>, filesystems: array<string, array{path: string, min_free_megabytes: ?int}>, flysystem: array<string, string>}, maintenance: array{store: string, file: string, retry_after: int, allowed_ips: list<string>, allowed_roles: list<string>, allowed_routes: list<string>, template: string}, heartbeats: array{store: ?string, tasks: array<array-key, array{every: int, grace: int}>, lock: array{factory: string, ttl: int}, alerts: array{channels: list<string>, importance: string}}, queues: array{enabled: bool, role: string, failed_limit: int, layout: string}, queue_wait: array<string, array{connection: string, table: string, queue_name: string, max_delay: ?int}>} $config
      */
     public static function register(ContainerBuilder $container, array $config): void
     {
@@ -75,6 +78,7 @@ final class MonitoringServices
         self::heartbeats($container, $config['heartbeats'], $pool, $clock, $logger);
         self::checks($container, $config['health']);
         self::maintenance($container, $config['maintenance'], $pool, $clock);
+        $waitReaders = self::queueWait($container, $config['queue_wait'], $clock);
 
         $container->register(HealthChecker::class, HealthChecker::class)
             ->setArguments([new TaggedIteratorArgument(self::HEALTH_CHECK_TAG), $clock, $logger]);
@@ -95,7 +99,7 @@ final class MonitoringServices
             // The receivers and transport names are filled by MonitoringPass, which removes both services when the
             // application has no Messenger, Twig or security to serve them.
             $container->register(Queues::class, Queues::class)
-                ->setArguments([null, [], [], new Reference('messenger.default_bus')]);
+                ->setArguments([null, [], [], new Reference('messenger.default_bus'), new ServiceLocatorArgument($waitReaders)]);
             $container->register(QueuesController::class, QueuesController::class)
                 ->setArguments([
                     new Reference(Queues::class),
@@ -159,6 +163,28 @@ final class MonitoringServices
                 ->setArguments([new Reference(Heartbeats::class)])
                 ->addTag(self::HEALTH_CHECK_TAG);
         }
+    }
+
+    /**
+     * Registers a reader and a check per transport whose wait is measured.
+     *
+     * @param array<string, array{connection: string, table: string, queue_name: string, max_delay: ?int}> $config
+     *
+     * @return array<string, Reference> the readers, by transport name
+     */
+    private static function queueWait(ContainerBuilder $container, array $config, Reference $clock): array
+    {
+        $readers = [];
+
+        foreach ($config as $transport => $queue) {
+            $id = 'phil_monitoring.queue_wait.'.$transport;
+            $container->register($id, DoctrineQueueWaitReader::class)
+                ->setArguments([new Reference(\sprintf('doctrine.dbal.%s_connection', $queue['connection'])), $clock, $queue['table'], $queue['queue_name']]);
+            $readers[$transport] = new Reference($id);
+            self::check($container, QueueWaitCheck::class, [$readers[$transport], 'messenger_wait.'.$transport, $queue['max_delay']]);
+        }
+
+        return $readers;
     }
 
     /**

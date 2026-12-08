@@ -1,9 +1,16 @@
 {#
-    The Messenger queues: every transport with the messages it holds, then the failed messages of each failure
+    The Messenger queues: every transport with the messages it holds and, when measured, how long its due messages
+    have waited, then the failed messages of each failure
     transport with the forms that retry or remove one. An application gives its own layout through
     phil_monitoring.queues.layout; the layout defines the "title" and "content" blocks.
 #}
 {% extends layout %}
+
+{% macro duration(seconds) %}
+    {%- if seconds >= 3600 %}{{ (seconds / 3600)|round(0, 'floor') }} h {{ (seconds % 3600 / 60)|round(0, 'floor') }} min
+    {%- elseif seconds >= 60 %}{{ (seconds / 60)|round(0, 'floor') }} min
+    {%- else %}{{ seconds }} s{% endif -%}
+{% endmacro %}
 
 {% block title %}Messenger queues{% endblock %}
 
@@ -12,16 +19,21 @@
 
     <table>
         <thead>
-            <tr><th scope="col">Transport</th><th scope="col">Messages</th></tr>
+            <tr><th scope="col">Transport</th><th scope="col">Messages</th><th scope="col">Wait</th></tr>
         </thead>
         <tbody>
             {% for queue in queues %}
                 <tr>
                     <td>{{ queue.transport }}{% if queue.failure %} (failure){% endif %}</td>
                     <td>{{ queue.messages ?? 'not counted' }}</td>
+                    <td>
+                        {%- if not queue.waitMeasured %}not measured
+                        {%- elseif queue.wait is null %}no message due
+                        {%- else %}oldest sent {{ _self.duration(queue.wait.oldestAge) }} ago, most overdue late by {{ _self.duration(queue.wait.longestDelay) }}{% endif -%}
+                    </td>
                 </tr>
             {% else %}
-                <tr><td colspan="2">No transport.</td></tr>
+                <tr><td colspan="3">No transport.</td></tr>
             {% endfor %}
         </tbody>
     </table>
