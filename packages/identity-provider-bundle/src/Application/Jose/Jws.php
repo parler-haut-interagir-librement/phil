@@ -128,8 +128,11 @@ final class Jws
      */
     private static function verifies(string $token, JWK $key, string $name): bool
     {
+        $members = $key->all();
+        unset($members['alg']);
+
         try {
-            return new JWSVerifier(new AlgorithmManager([self::algorithm($name)]))->verifyWithKey(new CompactSerializer()->unserialize($token), new JWK(array_diff_key($key->all(), ['alg' => true])), 0);
+            return new JWSVerifier(new AlgorithmManager([self::algorithm($name)]))->verifyWithKey(new CompactSerializer()->unserialize($token), new JWK($members), 0);
         } catch (Throwable) {
             return false;
         }

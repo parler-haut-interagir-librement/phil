@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\OpenBadges\Tests\Unit\Jwt;
 
 use DateTimeImmutable;
+use Jose\Component\Core\JWK;
 use Phil\OpenBadges\Contract\VerificationKey;
 use Phil\OpenBadges\DataIntegrity\DidKeyMethods;
 use Phil\OpenBadges\Encoding\Base64Url;
@@ -106,6 +107,33 @@ final class RefusedTokensTest extends TestCase
 
         $this->assertRefused('The signature of the credential does not verify.', $this->rsa()->verificationKey(), $rsa);
         $this->assertRefused('The signature of the credential does not verify.', $this->ed25519()->verificationKey(), $ed25519);
+    }
+
+    public function testAKeyOfItsOwnStillNamedEdDsaVerifiesAnEd25519Token(): void
+    {
+        $signer = $this->ed25519();
+        $public = $signer->publicJwk();
+        $key = new class($public) implements VerificationKey {
+            /**
+             * @param array<string, string> $public
+             */
+            public function __construct(private array $public)
+            {
+            }
+
+            public function algorithm(): string
+            {
+                return 'EdDSA';
+            }
+
+            public function jwk(): JWK
+            {
+                return new JWK(['alg' => 'EdDSA'] + $this->public);
+            }
+        };
+        $token = new JwtSigner($signer, self::METHOD)->sign(['issuer' => self::ISSUER]);
+
+        self::assertSame(self::ISSUER, new JwtVerifier($key)->verify($token)['iss'] ?? null);
     }
 
     public function testAnRsaTokenVerifies(): void

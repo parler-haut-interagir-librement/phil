@@ -63,7 +63,9 @@ final readonly class JwtVerifier
 
         $algorithm = Algorithms::of($signed);
         // The library refuses a key whose `alg` is the other name of Ed25519; the names were matched above.
-        $jwk = new JWK(array_diff_key($this->key->jwk()->all(), ['alg' => true]));
+        $members = $this->key->jwk()->all();
+        unset($members['alg']);
+        $jwk = new JWK($members);
 
         try {
             $verified = new JWSVerifier(new AlgorithmManager([$algorithm]))->verifyWithKey(new CompactSerializer()->unserialize($token), $jwk, 0);

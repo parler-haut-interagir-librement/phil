@@ -45,7 +45,7 @@ final class Algorithms
         return $key === $signed || self::isEd25519($key) && \is_string($signed) && self::isEd25519($signed);
     }
 
-    public static function isEd25519(string $name): bool
+    private static function isEd25519(string $name): bool
     {
         return self::ED25519 === $name || self::LEGACY_EDDSA === $name;
     }

@@ -96,14 +96,17 @@ final readonly class EddsaRdfc2022
         $signature = Base58Btc::decode(substr($proof['proofValue'], 1));
         unset($document['proof'], $proof['proofValue']);
 
-        if (!Algorithms::isEd25519($key->algorithm()) || self::SIGNATURE_BYTES !== \strlen($signature)) {
+        if (!Algorithms::matches(Algorithms::ED25519, $key->algorithm()) || self::SIGNATURE_BYTES !== \strlen($signature)) {
             throw InvalidCredential::because('The signature of the credential does not verify.');
         }
 
         $data = $this->hashData($document, $proof);
+        // The library refuses a key whose `alg` is `EdDSA`, the former name of Ed25519.
+        $members = $key->jwk()->all();
+        unset($members['alg']);
 
         try {
-            $verified = Algorithms::of(Algorithms::ED25519)->verify(new JWK(array_diff_key($key->jwk()->all(), ['alg' => true])), $data, $signature);
+            $verified = Algorithms::of(Algorithms::ED25519)->verify(new JWK($members), $data, $signature);
         } catch (Throwable) {
             $verified = false;
         }

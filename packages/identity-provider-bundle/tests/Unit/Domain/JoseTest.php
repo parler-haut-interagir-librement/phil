@@ -193,6 +193,16 @@ final class JoseTest extends TestCase
         yield 'curve on rsa' => [SigningAlgorithm::RS256, $json(['kty' => 'RSA', 'crv' => 'P-256', 'n' => 'bg', 'e' => 'ZQ', 'd' => 'ZA', 'p' => 'cA', 'q' => 'cQ']), 'The material is not a private key of RS256.'];
     }
 
+    public function testAnRsaKeyWithoutItsChineseRemainderMembersSigns(): void
+    {
+        $key = $this->key(SigningAlgorithm::RS256);
+        $material = json_decode($key->material(), true);
+        self::assertIsArray($material);
+        $restored = PrivateKey::fromMaterial(SigningAlgorithm::RS256, $key->kid, (string) json_encode(array_diff_key($material, ['dp' => true, 'dq' => true, 'qi' => true])));
+
+        self::assertSame(['a' => 1], Jws::decode(Jws::encode(['a' => 1], $restored), static fn (): JWK => new JWK($key->publicJwk())));
+    }
+
     public function testAKeyHasAnIdentifier(): void
     {
         $this->expectException(InvalidValue::class);
