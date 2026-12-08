@@ -6,7 +6,7 @@ library's.
 
 | Point | How |
 |---|---|
-| The secret of the tokens | The secret given to `TokenCodec`, at least 16 bytes, from the application's secrets |
+| The secret of the tokens | The secrets given to `TokenCodec`, at least 16 bytes each, from the application's secrets: the first signs, the ones it replaced still read ([rotating the secret](signals.md#rotating-the-secret)) |
 | How long a form may take | `new TimingPolicy(minimum: …, maximum: …)` |
 | The cost of the proof | `new ProofOfWork(difficulty: …)`, from 0 to `ProofOfWork::MAXIMUM_DIFFICULTY` |
 | The content rules | `new ContentRules(maximumLinks: …, forbiddenTerms: […], detectGibberish: …, maximumLength: …)`: the terms are the application's list |

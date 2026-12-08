@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e416f4989d792afc800002a51be72e893c0b72bf9ed0c0331a5a10eb8fbe9165 -->
+<!-- phil-dev source-sha256=ed1fb9beabec02d55e87e0f6a46929c8b5981356dd60bd7007e2d2cb87131687 -->
 # Signaux
 
 | Vérification | Type | Signaux |
@@ -22,6 +22,14 @@ signé avec HMAC-SHA256 sous une clé que HKDF-SHA256 dérive d'un secret d'au m
 `TokenCodec::KEY_USAGE`, et le relit en temps constant : tout ce qu'il ne peut pas vérifier donne `null`. `decode()` ne
 sait pas quel formulaire est envoyé : l'appelant compare donc `$token->scope` avec la portée du formulaire et lève
 `TokenForged` quand elles diffèrent. Un jeton émis pour un formulaire n'est pas accepté pour un autre.
+
+### Changer de secret
+
+`new TokenCodec($secret, ...$previous)` prend une liste ordonnée de secrets, huit au plus, chacun d'au moins
+16 octets et donné une seule fois : le premier signe les nouveaux jetons, et chacun les relit. Pour changer de
+secret, mettez le nouveau en tête et gardez l'ancien après lui tant qu'un formulaire rendu sous lui peut revenir — le
+maximum de la `TimingPolicy` —, puis retirez-le : ses jetons sont alors refusés comme des jetons forgés. `decode()`
+essaie chaque secret, quel que soit celui qui a signé le jeton : sa durée ne dit pas lequel l'a fait.
 
 ## Durée
 

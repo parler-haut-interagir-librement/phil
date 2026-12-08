@@ -48,6 +48,64 @@ final class TokenTest extends TestCase
         self::assertNull(new TokenCodec('another secret, sixteen bytes')->decode($encoded));
     }
 
+    public function testTheFirstSecretSignsAndEverySecretReads(): void
+    {
+        $token = new SubmissionToken('contact', 1_700_000_000, self::NONCE);
+        $previous = 'the secret before the rotation';
+        $older = 'the secret before that one, too';
+        $signedBefore = new TokenCodec($previous)->encode($token);
+        $signedLongBefore = new TokenCodec($older)->encode($token);
+        $rotated = new TokenCodec(self::SECRET, $previous, $older);
+
+        self::assertSame(new TokenCodec(self::SECRET)->encode($token), $rotated->encode($token));
+        self::assertEquals($token, $rotated->decode($signedBefore));
+        self::assertEquals($token, $rotated->decode($signedLongBefore));
+        self::assertEquals($token, $rotated->decode($rotated->encode($token)));
+    }
+
+    public function testATokenIsRefusedOnceItsSecretIsDropped(): void
+    {
+        $token = new SubmissionToken('contact', 1_700_000_000, self::NONCE);
+        $previous = 'the secret before the rotation';
+        $signedBefore = new TokenCodec($previous)->encode($token);
+
+        self::assertEquals($token, new TokenCodec(self::SECRET, $previous)->decode($signedBefore));
+        self::assertNull(new TokenCodec(self::SECRET)->decode($signedBefore));
+        self::assertNull(new TokenCodec($previous)->decode(new TokenCodec(self::SECRET, $previous)->encode($token)));
+    }
+
+    public function testEightSecretsAtMost(): void
+    {
+        $secrets = array_map(static fn (int $i): string => 'secret number '.$i.' of the list', range(1, 8));
+        $token = new SubmissionToken('contact', 1, self::NONCE);
+        $codec = new TokenCodec(...$secrets);
+
+        self::assertEquals($token, $codec->decode(new TokenCodec($secrets[7])->encode($token)));
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIsOrContains('At most 8 secrets read the tokens: drop the oldest.');
+
+        new TokenCodec(...[...$secrets, 'secret number 9 of the list']);
+    }
+
+    public function testASecretIsGivenOnce(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIsOrContains('A secret of the tokens is given twice.');
+
+        new TokenCodec(self::SECRET, 'the secret before the rotation', self::SECRET);
+    }
+
+    public function testAPreviousSecretIsAtLeastSixteenBytesToo(): void
+    {
+        new TokenCodec(self::SECRET, str_repeat('s', 16));
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIsOrContains('The secret that signs the tokens is at least 16 bytes.');
+
+        new TokenCodec(self::SECRET, str_repeat('s', 15));
+    }
+
     /**
      * @return iterable<string, array{string}>
      */

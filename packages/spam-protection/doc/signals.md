@@ -22,6 +22,14 @@ constant time: anything it cannot verify is `null`. `decode()` does not know
 which form is being submitted, so the caller compares `$token->scope` with the form's scope and raises
 `TokenForged` when they differ: a token issued for one form is not accepted for another.
 
+### Rotating the secret
+
+`new TokenCodec($secret, ...$previous)` takes an ordered list of secrets, eight at most, each of at least 16 bytes
+and each given once: the first signs the new tokens, and every one reads them. To rotate, put the new secret first and
+keep the old one after it for as long as a form rendered under it may come back — the maximum of the `TimingPolicy`
+— then drop it: its tokens are then refused as forged ones are. `decode()` tries every secret, whichever signed the
+token, so its time does not tell which one did.
+
 ## Timing
 
 `new TimingPolicy(minimum: 3, maximum: 3600)`: a submission sooner than the minimum is `TooFast`, later than the
