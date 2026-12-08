@@ -1,0 +1,121 @@
+<!-- phil-dev source-sha256=26309e055ac6ad83bd799eddf4bb84deb942c3f37367b79ad8b6ab2b4f740eae -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/commerce-stored-value-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- Les tests donnent leurs instants en UTC, comme le font les horloges simulées : exécutés hors de l'UTC, une carte
+  expirée restait utilisable, et un remboursement sur celle-ci semblait n'aller nulle part.
+
+## 0.2.2-alpha - 2026-12-01
+
+### Modifié
+
+- Exige `phil/ddd-bundle` 0.3, la version mineure publiée le 2026-12-01, et aucune plus ancienne.
+
+### Sécurité
+
+- Exige `phil/commerce-bundle` 0.5.4-alpha, qui borne le corps d'un webhook de paiement qu'il lit avant que la
+  passerelle le vérifie, et n'accepte plus les versions vulnérables de ses propres dépendances ; les versions
+  antérieures ne sont plus acceptées.
+- Exige `phil/paged-media` 0.1.2-alpha, qui met un délai d'expiration sur ses appels au coffre et n'accepte plus les
+  versions vulnérables de ses propres dépendances ; les versions antérieures ne sont plus acceptées.
+
+## 0.2.1-alpha - 2026-11-26
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.2 aussi bien que 0.1 (`^0.1@dev || ^0.2@dev`), pour qu'il s'installe à côté des
+  identifiants typés dans les contrôleurs et le Serializer.
+
+## 0.2.0-alpha - 2026-11-24
+
+La table des mouvements gagne deux colonnes et deux contraintes d'unicité, et
+`GiftCards::issueFor()` retourne un `GiftCardIssuance`. Voir [Passer de la version 0.1](doc/fr/installation.md#passer-de-la-version-01).
+
+### Ajouté
+
+- L'argument facultatif `idempotencyKey` de `GiftCards::load()` et `StoreCredits::grant()`, le dernier de chacun :
+  redemandée avec la même clé sur le même instrument, l'opération n'ajoute rien et retourne la carte, ou le mouvement
+  consigné en premier ; une clé rejouée avec un autre montant est refusée avec `InvalidValue`.
+  `Movement::$idempotencyKey`, colonne `idempotency_key`, unique avec `instrument` ; `Instrument::credit()` reçoit la
+  clé, et `Instrument::checkIdempotencyKey()` en refuse une qui est vide, entourée d'espaces ou de plus de
+  128 caractères.
+- `Movement::$issuedUnit`, colonne `issued_unit` : le rang d'une carte parmi les cartes qu'a émises sa commande, unique
+  avec `order_number` et `kind` ; l'argument `issuedUnit` d'`Instrument::giftCard()`.
+- `GiftCardIssuance`, que retourne `issueFor()` : itérable sur les cartes émises maintenant, avec leurs codes, et
+  chaque carte de la commande dans `cards`.
+- `InstrumentRepository::addIssuedCards()`, qui stocke les cartes d'une commande d'un coup, toutes ou aucune, et
+  retourne `false` quand une autre requête les a stockées en premier, et `InstrumentRepository::movementUnderKey()`.
+- Des tests d'intégration sur SQLite, MySQL et PostgreSQL qui émettent les cartes d'une même commande à partir de six
+  processus en même temps.
+- La documentation de la valeur créée une seule fois, de la relecture d'un message Messenger et de la migration depuis
+  la 0.1.
+
+### Modifié
+
+- Il exige `phil/commerce-bundle` 0.5, la version mineure publiée le même soir.
+- `GiftCards::issueFor()` stocke d'un coup les cartes qu'il émet, par `addIssuedCards()`, et retourne un
+  `GiftCardIssuance` au lieu d'une liste : un `foreach` sur celui-ci parcourt les mêmes cartes qu'auparavant.
+- `DoctrineStoredValueRepository` stocke les cartes d'une commande avec un gestionnaire d'entités qui leur est propre
+  sur la même connexion, pour qu'un refus laisse ouvert le gestionnaire d'entités de l'application, et que les
+  écouteurs de l'application les voient stockées ; `doctrine/dbal` et `doctrine/event-manager` sont exigés.
+- Exige la dernière version mineure de chaque dépendance (`doctrine/orm` 3.8, `doctrine/dbal` 4.6) et de chaque
+  dépendance de développement (`doctrine/doctrine-bundle` 3.4, `doctrine/persistence` 4.2).
+
+### Corrigé
+
+- Il exige `phil/commerce-bundle` 0.4, la version publiée le 2026-11-20, à côté de laquelle son exigence de 0.2 ou 0.3
+  l'empêchait de s'installer.
+
+### Sécurité
+
+- Deux requêtes qui émettaient les cartes-cadeaux d'une même commande au même moment comptaient chacune les cartes
+  déjà émises avant que l'autre ait stocké les siennes, et les émettaient ensemble deux fois : chaque carte est
+  maintenant émise sous son rang parmi les cartes de la commande, qu'une contrainte d'unicité garde unique, et la
+  requête qui arrive en second n'en émet aucune et retourne les cartes de la première.
+- Un chargement ou un octroi rejoué — un message Messenger retenté ou livré deux fois — ajoutait de nouveau sa valeur :
+  sous une clé d'idempotence, il est maintenant consigné une seule fois par instrument, par une contrainte d'unicité.
+
+## 0.1.0-alpha - 2026-11-20
+
+### Ajouté
+
+- `Instrument`, `Movement`, `InstrumentKind`, `MovementKind`, `GiftCardCode`, `StoredValueRefused`.
+  `Instrument::assertRedeemable()` et `canTakeValue()` : un instrument vérifie qu'il est actif et non expiré avant de
+  vérifier le montant.
+- `GiftCards`, qui reçoit les `Payments` du noyau : `issueFor()` refuse une commande dont il reste quelque chose à payer
+  (`StoredValueRefused::notPaid()`), et `voidFor()` annule les cartes d'une commande annulée. `IssuedGiftCard`,
+  `StoreCredits`.
+- `GiftCardOrigin` (`Given`, `Paid`), `Instrument::$origin` et `Instrument::$specificService`, colonnes `origin` et
+  `specific_service` : une carte donnée peut expirer, une carte payée seulement quand elle vise un service précis, et
+  `Instrument::giftCard()` refuse toute autre expiration ; `GiftCards::give()`, et les arguments `origin` et
+  `specificService` de `GiftCards::issue()` ; les cartes qu'émet `issueFor()` sont payées, sans expiration. La
+  documentation précise que chaque boutique vérifie la loi qui s'applique.
+- `Infrastructure\Pdf\GiftCardPdf` : une carte tout juste émise imprimée sur une page de la taille d'une carte de
+  paiement, avec le rédacteur PDF natif de `phil/paged-media`, que le bundle exige ; les libellés et les polices donnés
+  par l'application.
+- `StoredValuePayments`, qui refuse un instrument annulé, expiré ou vide avant que le paiement du noyau soit créé.
+- `GiftCardSellables`, le `SellableResolver` du noyau pour le type `gift_card` ; `StoredValueGateway`, la
+  `PaymentGateway` du noyau pour les méthodes `gift_card` et `store_credit`. Un remboursement sur une carte-cadeau
+  annulée ou expirée depuis le paiement devient le crédit en magasin du client de la commande, ou est refusé avec un
+  message clair ; le port `Application\Port\StoreCreditHolders` nomme ce client pour un remboursement qu'une
+  carte-cadeau ne peut pas recevoir.
+- `InstrumentRepository`, avec `cardsIssuedFor()`, et `DoctrineStoredValueRepository`.
+- `PhilCommerceStoredValueBundle`, alias d'extension `phil_commerce_stored_value` (`gift_card.label`,
+  `gift_card.tax_category`, `gift_card.max_value`), qui refuse de se charger sans `PhilCommerceBundle`.
+- La recette Flex dans `recipe/0.1` : le bundle enregistré, ses valeurs par défaut n'exigeant aucun fichier de
+  configuration.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README ; le guide d'installation liste
+  `ext-mbstring` parmi les prérequis.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.
+- Les remboursements sous une clé d'idempotence, celle de `PaymentGateway::refund()` du noyau : `StoredValueGateway`
+  consigne le remboursement sur le paiement sous sa clé avant de rendre la valeur, pour qu'un remboursement redemandé
+  ne rende rien de plus.
