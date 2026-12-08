@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=82b4746f7d31dafa7c31aeb059ef53f01ccbd7b08a5085a82bf3c57d9228872e -->
+<!-- phil-dev source-sha256=33de6e96c4fc2c5a800f5b941f528e81b0aa8eeced15092f12d8fce787fb6625 -->
 # phil/profiles-bundle
 
 **Les pages de profil des membres dans Symfony : chaque partie montrée à l'audience que choisit son membre, des champs
@@ -43,7 +43,8 @@ qui voit chaque partie ; la page ne montre à un lecteur que ce qui l'admet.
 | Vérification des liens par `rel="me"`, schema.org `Person` | Implémenté et testé |
 | Historique des noms pour les modérateurs, effacement | Implémenté et testé |
 | Dépôts Doctrine et en mémoire, événements PSR-14 | Implémenté et testé |
-| Gabarits Twig de la page et de l'annuaire, avatars, carte de profil au survol | Non écrit |
+| Gabarits Twig de la page et de l'annuaire, en anglais et en français | Implémenté et testé |
+| Avatars, carte de profil au survol | Non écrit |
 
 ## Documentation
 
@@ -53,6 +54,7 @@ qui voit chaque partie ; la page ne montre à un lecteur que ce qui l'admet.
 | [Configuration](doc/fr/configuration.md) | Chaque option, avec un exemple. |
 | [Profils](doc/fr/profiles.md) | Les audiences, les parties, les champs, la page, l'annuaire, l'historique des noms, l'effacement. |
 | [Vérification des liens](doc/fr/link-verification.md) | Comment un lien est vérifié par `rel="me"`, ses bornes et où l'exécuter. |
+| [Gabarits](doc/fr/templates.md) | Les gabarits Twig de la page et de l'annuaire, leurs variables et leurs blocs. |
 | [Points d'extension](doc/fr/extension-points.md) | Les services à remplacer et les événements. |
 | [Tests](doc/fr/testing.md) | Les tests du bundle, et comment tester le code qui utilise des profils. |
 | [Référence](doc/fr/reference.md) | Chaque type public, avec son rôle. |

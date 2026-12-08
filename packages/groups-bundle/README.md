@@ -39,7 +39,8 @@ page, its members and their roles, its meetings, and the modules it chooses from
 | Meetings once or recurring, occurrences, attendance | Implemented and tested |
 | The page and directory read models | Implemented and tested |
 | Doctrine and memory stores, PSR-14 events | Implemented and tested |
-| Twig templates of the page and the directory, joining by rule, waiting lists for meetings | Not written |
+| Twig templates of the page and the directory, in English and French | Implemented and tested |
+| Joining by rule, waiting lists for meetings | Not written |
 
 ## Documentation
 
@@ -49,6 +50,7 @@ page, its members and their roles, its meetings, and the modules it chooses from
 | [Configuration](doc/configuration.md) | Every option, with an example. |
 | [Groups](doc/groups.md) | Visibilities, ways of joining, roles, memberships, forgetting a person, the page and the directory. |
 | [Meetings](doc/meetings.md) | Scheduling, occurrences, time zones, attendance and its permissions. |
+| [Templates](doc/templates.md) | The Twig templates of the page and the directory, their variables and blocks. |
 | [Extension points](doc/extension-points.md) | The services to replace, the events, the module to register. |
 | [Testing](doc/testing.md) | The bundle's tests, and how to test code that uses groups. |
 | [Reference](doc/reference.md) | Every public type, with its role. |

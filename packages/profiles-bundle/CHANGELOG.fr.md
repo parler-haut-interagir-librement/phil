@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=209af3542a0088c425a498847ffcc35def95b19b3ea08493755ac0a1e76e607b -->
+<!-- phil-dev source-sha256=342cb854ef936a1dc430313d1f4632ce15efad093715284ba04b7ee256c63c7f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,14 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 ## Non publié
 
 La prochaine version est la 0.1.1-alpha.
+
+### Ajouté
+
+- Les gabarits Twig `@PhilProfiles/profile.html.twig` et `directory.html.twig`, avec leur propre mise en page et
+  leurs messages anglais et français dans le domaine `phil_profiles` : seuls les liens vérifiés sont marqués
+  `rel="me"`, le propriétaire voit à qui chaque champ se montre, les étiquettes des champs viennent du domaine
+  `phil_profiles_fields` de l'application, et la `Person` de schema.org est encodée pour qu'aucun texte d'un membre
+  ne ferme son élément script.
 
 ### Modifié
 

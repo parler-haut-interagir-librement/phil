@@ -6,6 +6,15 @@ All notable changes to `phil/qa-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- The Twig templates `@PhilQa/questions.html.twig` and `question.html.twig`, with a layout of their own and their
+  English and French messages in the `phil_qa` domain: the listing with its orders and pages, and the page with the
+  accepted answer first, the reader's votes, the reason of a closing and the original of a duplicate. Bodies show as
+  plain text until the application overrides the `post_body` block; its forms go in `post_actions` and `answer_form`.
+
 ## 0.1.0-alpha - 2026-12-02
 
 ### Added

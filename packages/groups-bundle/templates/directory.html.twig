@@ -1,0 +1,36 @@
+{#
+    The directory of the groups, from GroupPages::directory(). The application renders it from its own controller:
+      groups        the listed groups
+      group_route   the route of a group's page, given its slug; phil_groups_group by default
+      previous_url  the address of the previous page, when there is one
+      next_url      the address of the next page, when there is one
+      layout        a layout defining the "title" and "content" blocks; the bundle's own by default
+#}
+{% extends layout|default('@PhilGroups/layout.html.twig') %}
+
+{% trans_default_domain 'phil_groups' %}
+
+{% block title %}{{ 'directory.title'|trans }}{% endblock %}
+
+{% block content %}
+    <h1>{{ 'directory.title'|trans }}</h1>
+    {% if groups is empty %}
+        <p>{{ 'directory.empty'|trans }}</p>
+    {% else %}
+        <ul>
+            {% for group in groups %}
+                <li>
+                    <a href="{{ path(group_route|default('phil_groups_group'), {slug: group.slug}) }}">{{ group.name }}</a>
+                    · {{ ('visibility.' ~ group.visibility.value)|trans }}
+                    · {{ ('join_policy.' ~ group.joinPolicy.value)|trans }}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    {% if previous_url|default(null) is not null or next_url|default(null) is not null %}
+        <nav aria-label="{{ 'directory.pages'|trans }}">
+            {% if previous_url|default(null) is not null %}<a href="{{ previous_url }}" rel="prev">{{ 'directory.previous'|trans }}</a>{% endif %}
+            {% if next_url|default(null) is not null %}<a href="{{ next_url }}" rel="next">{{ 'directory.next'|trans }}</a>{% endif %}
+        </nav>
+    {% endif %}
+{% endblock %}

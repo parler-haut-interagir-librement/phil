@@ -10,6 +10,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.1-alpha.
 
+### Added
+
+- The Twig templates `@PhilProfiles/profile.html.twig` and `directory.html.twig`, with a layout of their own and
+  their English and French messages in the `phil_profiles` domain: only verified links are marked `rel="me"`, the owner
+  sees who each field shows to, field labels come from the application's `phil_profiles_fields` domain, and the
+  schema.org `Person` is encoded so that no member's text closes its script element.
+
 ### Changed
 
 - Requires `phil/url` 0.1.6-alpha, released beside this version; earlier versions are no longer accepted.

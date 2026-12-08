@@ -1,0 +1,41 @@
+{#
+    The directory of the members who chose to be listed, from ProfilePages::directory(). The application renders it
+    from its own controller:
+      entries        the DirectoryEntry list of the page
+      profile_route  the route of a profile's page, given the member; phil_profiles_profile by default
+      previous_url   the address of the previous page, when there is one
+      next_url       the address of the next page, when there is one
+      layout         a layout defining the "head", "title" and "content" blocks; the bundle's own by default
+    The "filters" block is where the application puts its form on the filterable fields.
+#}
+{% extends layout|default('@PhilProfiles/layout.html.twig') %}
+
+{% trans_default_domain 'phil_profiles' %}
+
+{% block title %}{{ 'directory.title'|trans }}{% endblock %}
+
+{% block content %}
+    <h1>{{ 'directory.title'|trans }}</h1>
+
+    {% block filters %}{% endblock %}
+
+    {% if entries is empty %}
+        <p>{{ 'directory.empty'|trans }}</p>
+    {% else %}
+        <ul>
+            {% for entry in entries %}
+                <li>
+                    <a href="{{ path(profile_route|default('phil_profiles_profile'), {member: entry.member}) }}">{{ entry.displayName }}</a>
+                    {% if entry.pronouns is not null %}({{ entry.pronouns }}){% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    {% if previous_url|default(null) is not null or next_url|default(null) is not null %}
+        <nav aria-label="{{ 'directory.pages'|trans }}">
+            {% if previous_url|default(null) is not null %}<a href="{{ previous_url }}" rel="prev">{{ 'directory.previous'|trans }}</a>{% endif %}
+            {% if next_url|default(null) is not null %}<a href="{{ next_url }}" rel="next">{{ 'directory.next'|trans }}</a>{% endif %}
+        </nav>
+    {% endif %}
+{% endblock %}

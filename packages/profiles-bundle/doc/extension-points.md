@@ -10,6 +10,6 @@ change them, and its CHANGELOG says how.
 | Check the links another way | Implement `Phil\ProfilesBundle\Application\Contract\LinkCheckerInterface` and name the service in `link_verification.checker`. |
 | Keep profiles elsewhere than Doctrine | Alias `Phil\ProfilesBundle\Domain\Contract\ProfileRepositoryInterface` to your own service. |
 | React to a change | Listen to `ProfileCreated`, `ProfileUpdated`, `DisplayNameChanged` or `ProfileErased`; each carries the member's identifier only, so a listener reads the rest from the services. |
-| Render the page and the directory | Read `ProfilePages::view()`, `directory()` and `personJsonLd()` in your own templates. |
+| Render the page and the directory | Render `@PhilProfiles/profile.html.twig` and `directory.html.twig` from your controllers, see [Templates](templates.md), or read `ProfilePages::view()`, `directory()` and `personJsonLd()` in your own templates. |
 
 The names of the audiences and of the field types are part of the behaviour the CHANGELOG reports.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3ee8508ca16abc88c6a37c8d560792473d30c496f061cb09f0755419164a32d2 -->
+<!-- phil-dev source-sha256=92864f859a87961f1c9a63af8e90fc141a093fefb7cce21c89dade922868d031 -->
 # phil/qa-bundle
 
 **Questions et réponses dans une application Symfony : des votes sans votes contre, une seule réponse acceptée, des
@@ -42,6 +42,7 @@ acceptée, puis les autres par votes.
 | Le `QAPage` de schema.org | Implémenté et testé |
 | Oublier un membre effacé | Implémenté et testé |
 | Intégration de `phil/reputation` | Implémenté et testé |
+| Gabarits Twig de la liste et de la page, en anglais et en français | Implémenté et testé |
 | Magasins Doctrine et mémoire ; la configuration du bundle `phil_qa` | Implémenté et testé |
 
 ## Documentation
@@ -52,6 +53,7 @@ acceptée, puis les autres par votes.
 | [Configuration](doc/fr/configuration.md) | Chaque option, avec un exemple. |
 | [Questions et réponses](doc/fr/questions-and-answers.md) | Qui fait quoi, les réponses, la réponse acceptée, la fermeture et les doublons, les pages, les données structurées, la politique, les événements, les tâches planifiées, l'effacement. |
 | [Votes et réputation](doc/fr/votes-and-reputation.md) | Les votes, les reconnaissances qu'ils donnent, et `phil/reputation`. |
+| [Gabarits](doc/fr/templates.md) | Les gabarits Twig de la liste et de la page, leurs variables et leurs blocs. |
 | [Points d'extension](doc/fr/extension-points.md) | Les services à remplacer, les événements à écouter, et quand c'est stable. |
 | [Tests](doc/fr/testing.md) | Les tests et le banc d'essai du bundle, et le test du code qui l'utilise. |
 | [Référence](doc/fr/reference.md) | Chaque classe et chaque service du bundle. |

@@ -11,7 +11,7 @@ change them, and its CHANGELOG says how.
 | Add modules to groups | Declare `Phil\Spaces\ModuleDefinition`s with the kind `group` in the application's registry; their permissions name the roles `organizer`, `co_organizer` and `member`. |
 | Give the meetings a tab | Pass a `Phil\Spaces\Tab` to `GroupModules::meetings()`. |
 | React to a change | Listen to `GroupCreated`, `GroupDeleted`, `GroupOrphaned`, `MembershipChanged`, `MeetingScheduled`, `MeetingCancelled` or `AttendanceRecorded`; each carries identifiers only, so a listener reads the rest from the services. |
-| Render the page | Read `GroupPages::page()`, `members()`, `requests()` and `directory()` in your own templates. |
+| Render the page | Render `@PhilGroups/group.html.twig` and `directory.html.twig` from your controllers, or read `GroupPages::page()`, `members()`, `requests()` and `directory()` in your own templates; see [Templates](templates.md). |
 
 The names of the kind `group`, of the module `meetings`, of its permissions and of the roles are part of the
 behaviour the CHANGELOG reports.

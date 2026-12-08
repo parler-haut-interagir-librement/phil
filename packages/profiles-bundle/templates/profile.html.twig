@@ -1,0 +1,63 @@
+{#
+    The page of a profile, from ProfilePages::view(), which leaves out every part the reader may not see. The
+    application renders it from its own controller:
+      profile  the ProfileView
+      person   the schema.org Person from ProfilePages::personJsonLd(), for a public page only
+      layout   a layout defining the "head", "title" and "content" blocks; the bundle's own by default
+    A field's label is its name translated in the phil_profiles_fields domain, which the application fills; the name
+    itself otherwise. The owner sees who each part shows to. The "actions" block is where the application puts its
+    links to edit the profile or to block the member: the bundle has no route of its own.
+#}
+{% extends layout|default('@PhilProfiles/layout.html.twig') %}
+
+{% trans_default_domain 'phil_profiles' %}
+
+{% block title %}{{ profile.displayName }}{% endblock %}
+
+{% block head %}
+    {# The flags escape what would close the script element: a name or a bio is written by the member. #}
+    {% if person|default(null) is not null %}<script type="application/ld+json">{{ person|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP') b-or constant('JSON_HEX_APOS') b-or constant('JSON_HEX_QUOT') b-or constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_UNESCAPED_UNICODE'))|raw }}</script>{% endif %}
+{% endblock %}
+
+{% block content %}
+    <h1>{{ profile.displayName }}</h1>
+    {% if profile.pronouns is not null %}<p>{{ 'profile.pronouns'|trans({pronouns: profile.pronouns}) }}</p>{% endif %}
+
+    {% block actions %}{% endblock %}
+
+    {% if profile.bio is not null %}<p>{{ profile.bio|nl2br }}</p>{% endif %}
+
+    {% if profile.fields is not empty %}
+        <dl>
+            {% for field in profile.fields %}
+                <dt>{{ field.name|trans({}, 'phil_profiles_fields') }}</dt>
+                <dd>
+                    {% if field.type.value == 'url' %}
+                        <a href="{{ field.value }}" rel="nofollow ugc noopener">{{ field.value }}</a>
+                    {% elseif field.type.value == 'text' %}
+                        {{ field.value|nl2br }}
+                    {% else %}
+                        {{ field.value }}
+                    {% endif %}
+                    {% if profile.own %}<span class="audience">{{ ('audience.' ~ field.audience.value)|trans }}</span>{% endif %}
+                </dd>
+            {% endfor %}
+        </dl>
+    {% endif %}
+
+    {% if profile.links is not empty %}
+        <h2>{{ 'profile.links'|trans }}</h2>
+        <ul>
+            {% for link in profile.links %}
+                <li>
+                    {# Only a page found to link back earns rel="me", which Mastodon reads as proof of the same owner. #}
+                    {% if link.verified %}
+                        <a href="{{ link.url }}" rel="me noopener">{{ link.url }}</a> ({{ 'profile.verified'|trans }})
+                    {% else %}
+                        <a href="{{ link.url }}" rel="nofollow ugc noopener">{{ link.url }}</a>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}

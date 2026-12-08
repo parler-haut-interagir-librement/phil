@@ -6,6 +6,15 @@ All notable changes to `phil/groups-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- The Twig templates `@PhilGroups/group.html.twig` and `directory.html.twig`, with a layout of their own and their
+  English and French messages in the `phil_groups` domain: the page shows the role or pending status, the modules, the
+  members and, to whoever manages them, the requests; the application renders them from its own controllers and puts
+  its forms in the `actions` block.
+
 ## 0.1.0-alpha - 2026-12-02
 
 ### Added
