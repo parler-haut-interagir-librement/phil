@@ -40,6 +40,11 @@ Argon2id (`sodium`). Generate the migration of the tables with `bin/console doct
   implementation of its own adds them.
 - With `phil/privacy-bundle` installed, an erasure request erases the account (see [Erasure and
   export](accounts.md#erasure-and-export)).
+- With Ed25519 signing keys in the Doctrine store, rename their algorithm before deploying, since a row still saying
+  `EdDSA` no longer loads: `UPDATE phil_identity_signing_key SET algorithm = 'Ed25519' WHERE algorithm = 'EdDSA'`. The
+  key set then publishes them with `"alg": "Ed25519"`, the name their new tokens carry; a relying party whose library
+  pins the `alg` of a key no longer verifies with them the tokens signed before with `EdDSA`, which expire within
+  `oidc.id_token_lifetime` and `oidc.access_token_lifetime`. `oidc.algorithm: EdDSA` keeps working.
 
 ## Upgrading from 0.2
 

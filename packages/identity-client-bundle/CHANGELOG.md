@@ -10,10 +10,10 @@ The next version is 0.3.3-alpha.
 
 ### Security
 
-- Requires `web-token/jwt-library` 4.2.10 or later in 4.2, or 4.3.1 or later, which fix three advisories: ECDH-SS no
-  longer reads an RSA private key of a key set as an elliptic curve scalar, PS256, PS384, PS512, RSA-OAEP and RSA1_5 no
-  longer cost seconds without GMP, and the shared headers of a JSON JWE are no longer processed again for each
-  recipient; earlier versions, and 4.3.0, are no longer accepted.
+- Requires `web-token/jwt-library` 4.3.1 or later, which fixes three advisories: ECDH-SS no longer reads an RSA private
+  key of a key set as an elliptic curve scalar, PS256, PS384, PS512, RSA-OAEP and RSA1_5 no longer cost seconds without
+  GMP, and the shared headers of a JSON JWE are no longer processed again for each recipient; earlier versions, 4.2
+  included, are no longer accepted.
 
 ## 0.3.2-alpha - 2026-12-01
 

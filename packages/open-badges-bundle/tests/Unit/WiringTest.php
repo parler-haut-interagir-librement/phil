@@ -71,7 +71,7 @@ final class WiringTest extends TestCase
 
         self::assertSame([Kit::ISSUER, 'Example', null, null, null], $container->getDefinition(Issuer::class)->getArguments());
         self::assertSame([Keys::class, 'signer'], $container->getDefinition(Signer::class)->getFactory());
-        self::assertSame(['EdDSA', 'seed', null], $container->getDefinition(Signer::class)->getArguments());
+        self::assertSame(['Ed25519', 'seed', null], $container->getDefinition(Signer::class)->getArguments());
         self::assertEquals([$issuer, $signer, $method], $container->getDefinition(CredentialIssuer::class)->getArguments());
         self::assertEquals([$issuer], $container->getDefinition(EndorsementIssuer::class)->getArguments());
         self::assertEquals([$issuer], $container->getDefinition(ClrIssuer::class)->getArguments());
@@ -318,7 +318,8 @@ final class WiringTest extends TestCase
         yield 'a user agent on two lines' => [['remote_issuers' => ['user_agent' => "a\nb"]], false];
         yield 'a user agent not a string' => [['remote_issuers' => ['user_agent' => 12]], false];
         yield 'an empty cache' => [['remote_issuers' => ['cache' => '']], false];
-        yield 'an EdDSA key' => [['key' => ['algorithm' => 'EdDSA', 'secret' => 's']], true];
+        yield 'an Ed25519 key' => [['key' => ['algorithm' => 'Ed25519', 'secret' => 's']], true];
+        yield 'an EdDSA key, the deprecated name of Ed25519' => [['key' => ['algorithm' => 'EdDSA', 'secret' => 's'], 'securing' => 'data_integrity'], true];
         yield 'an RS256 key' => [['key' => ['algorithm' => 'RS256', 'secret' => 's']], true];
         yield 'another algorithm' => [['key' => ['algorithm' => 'ES256', 'secret' => 's']], false];
         yield 'tokens' => [['securing' => 'jwt'], true];
@@ -391,13 +392,13 @@ final class WiringTest extends TestCase
     {
         self::assertSame('data_integrity', $this->load(['securing' => 'data_integrity'] + self::CONFIG)->getDefinition(Securing::class)->getArgument(2));
 
-        $this->expectExceptionObject(new InvalidConfigurationException('phil_open_badges.securing: Data Integrity proofs are signed with an EdDSA key.'));
+        $this->expectExceptionObject(new InvalidConfigurationException('phil_open_badges.securing: Data Integrity proofs are signed with an Ed25519 key.'));
         $this->load(['securing' => 'data_integrity', 'key' => ['algorithm' => 'RS256', 'secret' => 'pem']] + self::CONFIG);
     }
 
     public function testTheKeys(): void
     {
-        self::assertInstanceOf(Ed25519Signer::class, Keys::signer('EdDSA', str_repeat("\1", 32)));
+        self::assertInstanceOf(Ed25519Signer::class, Keys::signer('Ed25519', str_repeat("\1", 32)));
         $pem = $this->rsaPem();
         self::assertInstanceOf(RsaSigner::class, Keys::signer('RS256', $pem));
 
@@ -412,7 +413,7 @@ final class WiringTest extends TestCase
 
         self::assertSame(Kit::issuer()->profileDocument([Kit::METHOD => Kit::signer()->verificationKey()]), Keys::profile(Kit::issuer(), Kit::signer(), Kit::METHOD));
         self::assertSame(Kit::issuer()->profileDocument(), Keys::profile(Kit::issuer(), RsaSigner::fromPem($pem), Kit::METHOD));
-        self::assertSame(['keys' => [[...Kit::signer()->publicJwk(), 'kid' => Kit::METHOD, 'alg' => 'EdDSA', 'use' => 'sig']]], Keys::jwks(Kit::signer(), Kit::METHOD));
+        self::assertSame(['keys' => [[...Kit::signer()->publicJwk(), 'kid' => Kit::METHOD, 'alg' => 'Ed25519', 'use' => 'sig']]], Keys::jwks(Kit::signer(), Kit::METHOD));
     }
 
     public function testTheUrlsOfTheStatusLists(): void

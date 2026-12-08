@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9c38c3cf73f3b75a8bf2556672ad1190e48fdca1d77ef5ca070d39f8afae778e -->
+<!-- phil-dev source-sha256=009c57c0c1b45897387f99c9fcdf9cda101865a855796434c27b72e220dfe0ea -->
 # Points d'extension
 
 La bibliothèque a cinq ports, les interfaces de `Phil\OpenBadges\Contract`. Chacun a une implémentation dans la
@@ -14,7 +14,7 @@ use Jose\Component\Signature\Algorithm\SignatureAlgorithm;
 
 interface Signer
 {
-    public function algorithm(): string;               // the JSON Web Algorithm: EdDSA, RS256
+    public function algorithm(): string;               // the JSON Web Algorithm: Ed25519, RS256
     public function signatureAlgorithm(): SignatureAlgorithm;   // the web-token/jwt-library algorithm of that name
     public function jwk(): JWK;                        // the key that algorithm signs with
     public function publicJwk(): array;                // the public key as a JSON Web Key
@@ -32,7 +32,8 @@ son propre `SignatureAlgorithm`, qui signe par le service, et la JSON Web Key pu
 
 Une clé publique : `algorithm()`, l'unique JSON Web Algorithm qu'elle vérifie, et `jwk()`, la JSON Web Key publique de
 `web-token/jwt-library`. `Ed25519Key` et `RsaKey` l'implémentent. Le vérificateur prend l'algorithme de la clé, jamais
-du jeton, et ne connaît que `EdDSA` et `RS256` : une clé qui nomme un autre algorithme ne vérifie rien.
+du jeton, et ne connaît que `Ed25519` et `RS256`, `EdDSA`, le nom que la RFC 9864 déprécie, étant pris pour
+`Ed25519` d'un côté comme de l'autre : une clé qui nomme un autre algorithme ne vérifie rien.
 `Ed25519Key::fromJwk()`, `Ed25519Key::fromMultibase()`, `RsaKey::fromJwk()` et `RsaKey::fromPem()` lisent les clés
 qu'un émetteur publie.
 

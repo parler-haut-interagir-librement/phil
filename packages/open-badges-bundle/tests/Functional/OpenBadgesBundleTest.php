@@ -73,7 +73,7 @@ final class OpenBadgesBundleTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertResponseHeaderSame('Content-Type', 'application/jwk-set+json');
-        self::assertSame(['keys' => [[...$this->signer()->publicJwk(), 'kid' => self::ISSUER.'#key-1', 'alg' => 'EdDSA', 'use' => 'sig']]], $this->json($client));
+        self::assertSame(['keys' => [[...$this->signer()->publicJwk(), 'kid' => self::ISSUER.'#key-1', 'alg' => 'Ed25519', 'use' => 'sig']]], $this->json($client));
     }
 
     public function testAStatusListIsServedSecured(): void

@@ -77,8 +77,8 @@ final class Ob3Shape
     {
         $problems = [];
 
-        if (!\in_array($header['alg'] ?? null, ['EdDSA', 'RS256'], true)) {
-            $problems[] = 'alg: EdDSA or RS256';
+        if (!\in_array($header['alg'] ?? null, ['Ed25519', 'RS256'], true)) {
+            $problems[] = 'alg: Ed25519 or RS256';
         }
 
         if (!self::isNonEmptyString($header['kid'] ?? null) && !\is_array($header['jwk'] ?? null)) {

@@ -12,7 +12,7 @@ use Jose\Component\Core\JWK;
 interface VerificationKey
 {
     /**
-     * The JSON Web Algorithm name the key verifies: `EdDSA`, `RS256`.
+     * The JSON Web Algorithm name the key verifies: `Ed25519`, `RS256`; `EdDSA` still verifies Ed25519.
      */
     public function algorithm(): string;
 

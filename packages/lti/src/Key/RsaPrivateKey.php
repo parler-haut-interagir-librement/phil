@@ -45,7 +45,7 @@ final readonly class RsaPrivateKey
     public static function fromPem(#[SensitiveParameter] string $pem, ?string $keyId = null, #[SensitiveParameter] ?string $passphrase = null): self
     {
         try {
-            $values = JWKFactory::createFromKey($pem, $passphrase)->all();
+            $values = new JWKFactory()->fromKey($pem, $passphrase)->all();
         } catch (Throwable $throwable) {
             throw InvalidToken::because('The private key is not a key in PEM, or its passphrase is wrong.', $throwable);
         }
@@ -97,7 +97,7 @@ final readonly class RsaPrivateKey
      */
     public static function generate(int $bits = self::DEFAULT_BITS, ?string $keyId = null): self
     {
-        return self::of(JWKFactory::createRSAKey(max(RsaPublicKey::MIN_BITS, min(RsaPublicKey::MAX_BITS, $bits)))->all(), $keyId);
+        return self::of(new JWKFactory()->rsa(max(RsaPublicKey::MIN_BITS, min(RsaPublicKey::MAX_BITS, $bits)))->all(), $keyId);
     }
 
     public function keyId(): string

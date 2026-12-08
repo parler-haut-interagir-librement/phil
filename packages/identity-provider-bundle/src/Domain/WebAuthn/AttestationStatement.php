@@ -84,7 +84,7 @@ final readonly class AttestationStatement
 
         $chain = self::chain($statement['x5c']);
 
-        if (SigningAlgorithm::EdDSA === $algorithm) {
+        if (SigningAlgorithm::Ed25519 === $algorithm) {
             return AttestationType::Unverified;
         }
 

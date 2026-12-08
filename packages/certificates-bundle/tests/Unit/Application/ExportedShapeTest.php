@@ -80,7 +80,7 @@ final class ExportedShapeTest extends TestCase
         ]]), -4));
         self::assertContains('credentialSubject.achievement: an Achievement with its id, name and description', Ob3Shape::problems(['credentialSubject' => ['type' => 'AchievementSubject', 'id' => 'did:example:a', 'achievement' => ['id' => 'nope']]]));
 
-        self::assertSame(['alg: EdDSA or RS256', 'kid or jwk: the key that verifies it', 'iss: the issuer of the credential', 'jti: the id of the credential', 'nbf: the validFrom of the credential', 'exp: the validUntil of the credential'], Ob3Shape::tokenProblems(['alg' => 'none'], ['iss' => 'x', 'validUntil' => '2027-01-01T00:00:00Z']));
+        self::assertSame(['alg: Ed25519 or RS256', 'kid or jwk: the key that verifies it', 'iss: the issuer of the credential', 'jti: the id of the credential', 'nbf: the validFrom of the credential', 'exp: the validUntil of the credential'], Ob3Shape::tokenProblems(['alg' => 'none'], ['iss' => 'x', 'validUntil' => '2027-01-01T00:00:00Z']));
         self::assertSame(['proof: a DataIntegrityProof of an EdDSA cryptosuite'], Ob3Shape::proofProblems(['proof' => ['type' => 'DataIntegrityProof', 'cryptosuite' => 'ecdsa-rdfc-2019']]));
         self::assertSame(['proof.proofPurpose: assertionMethod', 'proof.verificationMethod: a key of the issuer', 'proof.created: a date and time with its offset', 'proof.proofValue: base 58, starting with "z"'], Ob3Shape::proofProblems(['issuer' => ['id' => 'https://example.com/i'], 'proof' => ['type' => 'DataIntegrityProof', 'cryptosuite' => 'eddsa-rdfc-2022', 'proofPurpose' => 'authentication', 'verificationMethod' => 'https://other.example/i#key-1', 'proofValue' => 'u0O']]));
     }

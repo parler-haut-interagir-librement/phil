@@ -43,7 +43,7 @@ final readonly class RsaKey implements VerificationKey
     public static function fromPem(string $pem): self
     {
         try {
-            $jwk = JWKFactory::createFromKey($pem)->toPublic();
+            $jwk = new JWKFactory()->fromKey($pem)->toPublic();
         } catch (Throwable) {
             throw InvalidBadge::because('The public key is not a key in PEM.');
         }

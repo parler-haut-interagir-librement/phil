@@ -13,7 +13,7 @@ use Jose\Component\Signature\Algorithm\SignatureAlgorithm;
 
 interface Signer
 {
-    public function algorithm(): string;               // the JSON Web Algorithm: EdDSA, RS256
+    public function algorithm(): string;               // the JSON Web Algorithm: Ed25519, RS256
     public function signatureAlgorithm(): SignatureAlgorithm;   // the web-token/jwt-library algorithm of that name
     public function jwk(): JWK;                        // the key that algorithm signs with
     public function publicJwk(): array;                // the public key as a JSON Web Key
@@ -31,7 +31,8 @@ proofs take an `Ed25519Signer`.
 
 A public key: `algorithm()`, the one JSON Web Algorithm it verifies, and `jwk()`, the public JSON Web Key of
 `web-token/jwt-library`. `Ed25519Key` and `RsaKey` implement it. The verifier takes the algorithm from the key, never
-from the token, and knows `EdDSA` and `RS256` only: a key naming another algorithm verifies nothing.
+from the token, and knows `Ed25519` and `RS256` only, with `EdDSA`, the name RFC 9864 deprecates, taken for
+`Ed25519` on either side: a key naming another algorithm verifies nothing.
 `Ed25519Key::fromJwk()`, `Ed25519Key::fromMultibase()`, `RsaKey::fromJwk()` and `RsaKey::fromPem()` read the keys an
 issuer publishes.
 

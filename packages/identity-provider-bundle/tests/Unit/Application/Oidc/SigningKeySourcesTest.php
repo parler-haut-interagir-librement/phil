@@ -93,7 +93,7 @@ final class SigningKeySourcesTest extends TestCase
             return static function () use ($name, &$calls): PrivateKey {
                 $calls[] = $name;
 
-                return PrivateKey::generate(SigningAlgorithm::EdDSA, $name);
+                return PrivateKey::generate(SigningAlgorithm::Ed25519, $name);
             };
         };
 
@@ -115,7 +115,7 @@ final class SigningKeySourcesTest extends TestCase
 
     public function testEachAlgorithmSignsWithItsLoadedKey(): void
     {
-        foreach ([SigningAlgorithm::ES256, SigningAlgorithm::EdDSA] as $algorithm) {
+        foreach ([SigningAlgorithm::ES256, SigningAlgorithm::Ed25519] as $algorithm) {
             $key = PrivateKey::generate($algorithm, 'k');
             $public = new JWK($key->publicJwk());
 
@@ -145,8 +145,8 @@ final class SigningKeySourcesTest extends TestCase
 
     public function testAnEd25519KeyWhosePublicHalfIsNotItsOwnIsRefused(): void
     {
-        $key = PrivateKey::generate(SigningAlgorithm::EdDSA, 'k');
-        $other = PrivateKey::generate(SigningAlgorithm::EdDSA, 'other');
+        $key = PrivateKey::generate(SigningAlgorithm::Ed25519, 'k');
+        $other = PrivateKey::generate(SigningAlgorithm::Ed25519, 'other');
         /** @var array<string, string> $members */
         $members = json_decode($key->material(), true);
 
@@ -155,7 +155,7 @@ final class SigningKeySourcesTest extends TestCase
             ['d' => Base64Url::encode(str_repeat("\1", 31))] + $members,
         ] as $material) {
             try {
-                PrivateKey::fromMaterial(SigningAlgorithm::EdDSA, 'k', json_encode($material, \JSON_THROW_ON_ERROR));
+                PrivateKey::fromMaterial(SigningAlgorithm::Ed25519, 'k', json_encode($material, \JSON_THROW_ON_ERROR));
                 self::fail('Accepted.');
             } catch (InvalidValue $invalid) {
                 self::assertStringContainsString('Ed25519', $invalid->getMessage());
@@ -192,12 +192,12 @@ final class SigningKeySourcesTest extends TestCase
 
     public function testSealedFilesAreOpenedWithTheirContext(): void
     {
-        $key = PrivateKey::generate(SigningAlgorithm::EdDSA, 'k');
+        $key = PrivateKey::generate(SigningAlgorithm::Ed25519, 'k');
         $cipher = new RecordingCipher();
         file_put_contents($this->directory.'/key.sealed', $cipher->seal($key->material(), FileSigningKeys::SEAL_CONTEXT));
         $cipher->contexts = [];
 
-        $keys = new FileSigningKeys([['path' => $this->directory.'/key.sealed', 'kid' => 'sealed']], SigningAlgorithm::EdDSA, $cipher);
+        $keys = new FileSigningKeys([['path' => $this->directory.'/key.sealed', 'kid' => 'sealed']], SigningAlgorithm::Ed25519, $cipher);
         self::assertSame('sealed', $keys->active()->kid);
         self::assertSame([FileSigningKeys::SEAL_CONTEXT], $cipher->contexts);
         self::assertSame($key->publicJwk()['x'], $keys->jwks()['keys'][0]['x']);
@@ -205,7 +205,7 @@ final class SigningKeySourcesTest extends TestCase
 
     public function testAFileSourceRefusesWhatItCannotRead(): void
     {
-        $key = PrivateKey::generate(SigningAlgorithm::EdDSA, 'k');
+        $key = PrivateKey::generate(SigningAlgorithm::Ed25519, 'k');
         file_put_contents($this->directory.'/key.json', $key->material());
         file_put_contents($this->directory.'/empty', " \n");
         file_put_contents($this->directory.'/large', str_repeat('a', FileSigningKeys::MAX_FILE_SIZE + 1));
@@ -223,7 +223,7 @@ final class SigningKeySourcesTest extends TestCase
             [[], 'at least one file'],
         ] as [$files, $message]) {
             try {
-                new FileSigningKeys($files, SigningAlgorithm::EdDSA)->jwks();
+                new FileSigningKeys($files, SigningAlgorithm::Ed25519)->jwks();
                 self::fail('Accepted: '.$message);
             } catch (InvalidValue $invalid) {
                 self::assertStringContainsString($message, $invalid->getMessage());
@@ -244,7 +244,7 @@ final class SigningKeySourcesTest extends TestCase
     {
         $services = new Services();
         $store = new InMemorySigningKeyRepository();
-        $keys = new SigningKeys($store, new RecordingCipher(), new ProviderSettings('https://id.example', SigningAlgorithm::EdDSA), $services->clock, new LockFactory(new InMemoryStore()));
+        $keys = new SigningKeys($store, new RecordingCipher(), new ProviderSettings('https://id.example', SigningAlgorithm::Ed25519), $services->clock, new LockFactory(new InMemoryStore()));
         $application = new Application();
         $application->addCommand(new RotateKeysCommand($keys, false));
 
@@ -283,7 +283,7 @@ final class SigningKeySourcesTest extends TestCase
     {
         $key = PrivateKey::generate(SigningAlgorithm::ES256, 'k');
         file_put_contents($this->directory.'/key.json', $key->material());
-        file_put_contents($this->directory.'/other.json', PrivateKey::generate(SigningAlgorithm::EdDSA, 'k')->material());
+        file_put_contents($this->directory.'/other.json', PrivateKey::generate(SigningAlgorithm::Ed25519, 'k')->material());
         $cipher = new RecordingCipher();
         $application = new Application();
         $application->addCommand(new SealKeyCommand($cipher, SigningAlgorithm::ES256));

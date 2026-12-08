@@ -23,7 +23,7 @@ final class JwtTest extends TestCase
         $signer = Ed25519Signer::fromSeed(str_repeat("\1", 32));
         [$header] = JwtVerifier::peek(new JwtSigner($signer, 'https://example.org/issuer#key-1')->sign(['id' => 'urn:x']));
 
-        self::assertSame(['alg' => 'EdDSA', 'typ' => 'vc+jwt', 'kid' => 'https://example.org/issuer#key-1', 'jwk' => $signer->publicJwk()], $header);
+        self::assertSame(['alg' => 'Ed25519', 'typ' => 'vc+jwt', 'kid' => 'https://example.org/issuer#key-1', 'jwk' => $signer->publicJwk()], $header);
     }
 
     public function testTheClaimsMirrorTheCredential(): void

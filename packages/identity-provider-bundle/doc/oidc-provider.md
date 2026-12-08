@@ -255,12 +255,12 @@ names; `none` and the HMAC algorithms are never registered.
 `typ` —, the claims, and the signature the signer gives over both. `Application\Jose\PrivateKey`, the signer of the
 database and of key files, holds a key as a JSON Web Key of the library — an RSA key of 3072 bits, created by
 `JWKFactory`, a P-256 key or an Ed25519 key — and loads it once, when it is made: an OpenSSL key for RS256 and ES256,
-the libsodium secret key for EdDSA. Each signature then costs the signature only.
+the libsodium secret key for Ed25519. Each signature then costs the signature only.
 
 `tests/Benchmark/JwsBench.php` measures each algorithm. On a recent laptop, an RS256 signature takes about 2.2 ms with
 the loaded key, against 3.6 ms when the library rebuilt the PEM of the key at each signature, and ES256 about 33 µs
-against 90 µs; EdDSA takes about 24 µs. An RSA signature of 3072 bits stays the slowest by far: choose `ES256` or
-`EdDSA` when the clients support them.
+against 90 µs; Ed25519 takes about 24 µs. An RSA signature of 3072 bits stays the slowest by far: choose `ES256` or
+`Ed25519` when the clients support them.
 
 ## Scopes and claims
 

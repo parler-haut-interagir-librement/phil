@@ -64,7 +64,7 @@ final readonly class RelyingParty
             'challenge' => $challenge,
             'rp' => ['id' => $this->id, 'name' => $this->name],
             'user' => ['id' => Base64Url::encode($userHandle), 'name' => $userName, 'displayName' => $displayName],
-            'pubKeyCredParams' => array_map(static fn (SigningAlgorithm $algorithm): array => ['type' => 'public-key', 'alg' => $algorithm->cose()], [SigningAlgorithm::EdDSA, SigningAlgorithm::ES256, SigningAlgorithm::RS256]),
+            'pubKeyCredParams' => array_map(static fn (SigningAlgorithm $algorithm): array => ['type' => 'public-key', 'alg' => $algorithm->cose()], [SigningAlgorithm::Ed25519, SigningAlgorithm::ES256, SigningAlgorithm::RS256]),
             'timeout' => $this->timeout,
             'excludeCredentials' => array_map(static fn (string $id): array => ['type' => 'public-key', 'id' => $id], $excludeCredentialIds),
             'authenticatorSelection' => ['residentKey' => 'required', 'requireResidentKey' => true, 'userVerification' => $this->userVerification()],

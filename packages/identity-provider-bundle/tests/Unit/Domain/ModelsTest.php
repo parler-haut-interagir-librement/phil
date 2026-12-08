@@ -443,8 +443,8 @@ final class ModelsTest extends TestCase
         self::assertSame(hash('sha256', 'value'), IssuedToken::idOfRefresh('value'));
         self::assertSame($now->getTimestamp() + 86_400, $other->expiresAt()->getTimestamp());
 
-        $key = SigningKey::create('kid', SigningAlgorithm::ES256, 'sealed', ['kid' => 'kid'], $now);
-        self::assertSame(['kid', SigningAlgorithm::ES256, 'sealed', ['kid' => 'kid'], $now, null, null, true, false], [$key->kid(), $key->algorithm(), $key->privateMaterial(), $key->publicJwk(), $key->createdAt(), $key->activatedAt(), $key->retiredAt(), $key->isPending(), $key->isActive()]);
+        $key = SigningKey::create('kid', SigningAlgorithm::Ed25519, 'sealed', ['kid' => 'kid', 'alg' => 'EdDSA'], $now);
+        self::assertSame(['kid', SigningAlgorithm::Ed25519, 'sealed', ['kid' => 'kid', 'alg' => 'Ed25519'], $now, null, null, true, false], [$key->kid(), $key->algorithm(), $key->privateMaterial(), $key->publicJwk(), $key->createdAt(), $key->activatedAt(), $key->retiredAt(), $key->isPending(), $key->isActive()]);
         $key->activate($now);
         $key->activate($now->modify('+1 day'));
         self::assertSame([$now, false, true], [$key->activatedAt(), $key->isPending(), $key->isActive()]);

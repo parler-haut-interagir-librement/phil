@@ -45,17 +45,19 @@ final class RefusedTokensTest extends TestCase
         yield 'none' => ['none'];
         yield 'an HMAC' => ['HS256'];
         yield 'another asymmetric algorithm' => ['ES256'];
-        yield 'a case variant' => ['eddsa'];
+        yield 'a case variant' => ['ed25519'];
+        yield 'a case variant of the deprecated name' => ['eddsa'];
+        yield 'Ed448' => ['Ed448'];
         yield 'RSA-PSS' => ['PS256'];
     }
 
     #[DataProvider('foreignAlgorithms')]
-    public function testAnEd25519KeyPinsEdDsa(string $algorithm): void
+    public function testAnEd25519KeyPinsItsAlgorithm(string $algorithm): void
     {
         $signer = $this->ed25519();
         $signed = $this->part(['alg' => $algorithm]).'.'.$this->part(['iss' => self::ISSUER]);
 
-        $this->assertRefused('The credential is not signed with EdDSA.', $signer->verificationKey(), $signed.'.'.Base64Url::encode(Signatures::sign($signer, $signed)));
+        $this->assertRefused('The credential is not signed with Ed25519.', $signer->verificationKey(), $signed.'.'.Base64Url::encode(Signatures::sign($signer, $signed)));
     }
 
     public function testATokenWithoutAlgorithmIsRefused(): void
@@ -63,7 +65,7 @@ final class RefusedTokensTest extends TestCase
         $signer = $this->ed25519();
         $signed = $this->part(['typ' => 'vc+jwt']).'.'.$this->part(['iss' => self::ISSUER]);
 
-        $this->assertRefused('The credential is not signed with EdDSA.', $signer->verificationKey(), $signed.'.'.Base64Url::encode(Signatures::sign($signer, $signed)));
+        $this->assertRefused('The credential is not signed with Ed25519.', $signer->verificationKey(), $signed.'.'.Base64Url::encode(Signatures::sign($signer, $signed)));
     }
 
     public function testAnUnsignedTokenIsRefused(): void
@@ -71,7 +73,7 @@ final class RefusedTokensTest extends TestCase
         $signed = $this->part(['alg' => 'none']).'.'.$this->part(['iss' => self::ISSUER]);
 
         $this->assertRefused('The credential is not signed with RS256.', $this->rsa()->verificationKey(), $signed.'.');
-        $this->assertRefused('The credential is not signed with EdDSA.', $this->ed25519()->verificationKey(), $signed.'.');
+        $this->assertRefused('The credential is not signed with Ed25519.', $this->ed25519()->verificationKey(), $signed.'.');
     }
 
     public function testAnRsaPublicKeyIsNeverAnHmacSecret(): void
@@ -94,7 +96,7 @@ final class RefusedTokensTest extends TestCase
     {
         $token = new JwtSigner($this->rsa())->sign(['issuer' => self::ISSUER]);
 
-        $this->assertRefused('The credential is not signed with EdDSA.', $this->ed25519()->verificationKey(), $token);
+        $this->assertRefused('The credential is not signed with Ed25519.', $this->ed25519()->verificationKey(), $token);
     }
 
     public function testATokenSignedByAnotherKeyOfTheSameAlgorithmIsRefused(): void

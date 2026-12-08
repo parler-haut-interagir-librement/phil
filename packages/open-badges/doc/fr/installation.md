@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=2e2f537b419f452e4c48a868aecb9ba5d4d9102ab2da1f865bc9a96070538e98 -->
+<!-- phil-dev source-sha256=add25ce6044d7ed3ccfac404431ecf2b5e3444ac60b5282e3dc7f4b3f1f3c896 -->
 # Installation
 
 ## Prérequis
 
 PHP 8.5 ou plus récent avec les extensions `dom`, `json`, `libxml`, `mbstring`, `openssl`, `sodium` et `zlib` ;
-`web-token/jwt-library`, qui signe et vérifie les jetons et les preuves — `RS256` par `openssl`, `EdDSA` par
+`web-token/jwt-library`, qui signe et vérifie les jetons et les preuves — `RS256` par `openssl`, `Ed25519` par
 `sodium` ; `phil/url`, `phil/safe-http` et `symfony/service-contracts`, qui résolvent un émetteur `did:web` quand
 l'application le demande.
 
@@ -19,7 +19,7 @@ base de données :
 
 | Clé | Signataire | Sécurise |
 |---|---|---|
-| Ed25519, un germe de 32 octets | `Ed25519Signer::fromSeed($seed)` | Les JSON Web Tokens (`EdDSA`) et les preuves Data Integrity (`eddsa-rdfc-2022`) |
+| Ed25519, un germe de 32 octets | `Ed25519Signer::fromSeed($seed)` | Les JSON Web Tokens (`Ed25519`) et les preuves Data Integrity (`eddsa-rdfc-2022`) |
 | RSA de 2048 à 8192 bits, en PEM | `RsaSigner::fromPem($pem, $passphrase)` | Les JSON Web Tokens (`RS256`), l'algorithme que tous les vérificateurs acceptent |
 
 Un germe se tire une seule fois, par exemple avec `php -r 'echo base64_encode(random_bytes(32));'`, et se stocke

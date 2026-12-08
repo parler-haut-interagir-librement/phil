@@ -91,8 +91,8 @@ final class WebAuthnTest extends TestCase
         $authenticator = new Authenticator();
         self::assertSame('ES256', CoseKey::decode($authenticator->coseKey())->algorithm->value);
 
-        $ed = PrivateKey::generate(SigningAlgorithm::EdDSA)->publicJwk();
-        self::assertSame('EdDSA', CoseKey::decode(Cbor::encode([1 => 1, 3 => -8, -1 => 6, -2 => Cbor::bytes(Base64Url::decode($ed['x']))]))->algorithm->value);
+        $ed = PrivateKey::generate(SigningAlgorithm::Ed25519)->publicJwk();
+        self::assertSame('Ed25519', CoseKey::decode(Cbor::encode([1 => 1, 3 => -8, -1 => 6, -2 => Cbor::bytes(Base64Url::decode($ed['x']))]))->algorithm->value);
 
         $rsa = PrivateKey::generate(SigningAlgorithm::RS256)->publicJwk();
         self::assertSame('RS256', CoseKey::decode(Cbor::encode([1 => 3, 3 => -257, -1 => Cbor::bytes(Base64Url::decode($rsa['n'])), -2 => Cbor::bytes(Base64Url::decode($rsa['e']))]))->algorithm->value);

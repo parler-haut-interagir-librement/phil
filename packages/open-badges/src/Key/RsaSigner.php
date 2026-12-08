@@ -38,7 +38,7 @@ final readonly class RsaSigner implements Signer
     public static function fromPem(#[SensitiveParameter] string $pem, #[SensitiveParameter] ?string $passphrase = null): self
     {
         try {
-            $jwk = JWKFactory::createFromKey($pem, $passphrase);
+            $jwk = new JWKFactory()->fromKey($pem, $passphrase);
         } catch (Throwable) {
             throw InvalidBadge::because('The private key is not a key in PEM, or its passphrase is wrong.');
         }

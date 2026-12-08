@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=21d5798a8d23b853f7a9e1b590e5d5b4214a7805a6752e060c1c1a8490dd3116 -->
+<!-- phil-dev source-sha256=10d7cd2aee81ef7cc1e44a70c0a77830cb8b1b2453114a45e736b6859522ee17 -->
 # Installation
 
 ```sh
@@ -45,6 +45,12 @@ utilisateurs : Argon2id (`sodium`). Générez la migration des tables avec `bin/
   implémentation à vous les ajoute.
 - Quand `phil/privacy-bundle` est installé, une demande d'effacement efface le compte (voir [Effacement et
   export](accounts.md#effacement-et-export)).
+- Avec des clés de signature Ed25519 dans le magasin Doctrine, renommez leur algorithme avant de déployer, puisqu'une
+  ligne qui dit encore `EdDSA` ne se charge plus : `UPDATE phil_identity_signing_key SET algorithm = 'Ed25519' WHERE
+  algorithm = 'EdDSA'`. Le jeu de clés les publie alors avec `"alg": "Ed25519"`, le nom que portent leurs nouveaux
+  jetons ; une partie de confiance dont la bibliothèque fixe l'`alg` d'une clé n'y vérifie plus les jetons signés avant
+  avec `EdDSA`, qui expirent dans `oidc.id_token_lifetime` et `oidc.access_token_lifetime`. `oidc.algorithm: EdDSA`
+  fonctionne encore.
 
 ## Mise à niveau depuis 0.2
 

@@ -1,5 +1,16 @@
 # Upgrading
 
+## From 0.4 to 0.5
+
+Ed25519 keys sign with the `alg` `Ed25519` of RFC 9864, no longer `EdDSA`, which it deprecates. The signature bytes
+are the same, and so are the `eddsa-rdfc-2022` proofs; only the header of a new token differs.
+
+- `Ed25519Signer::algorithm()` and `Ed25519Key::algorithm()` return `Ed25519`; `Ed25519Signer::signatureAlgorithm()`
+  is the library's `Ed25519`. Code that compares them with `EdDSA` compares them with `Ed25519`.
+- The tokens issued before, and those of other issuers still signed with `EdDSA`, keep verifying with an Ed25519 key,
+  and a verification key of the application's own whose `algorithm()` is `EdDSA` keeps verifying both.
+- `web-token/jwt-library` 4.3.1 or later is required.
+
 ## From 0.2 to 0.3
 
 The API is the same; what the library accepts is stricter. A credential the library issued with 0.2 verifies with 0.3.
@@ -38,7 +49,7 @@ a `SignatureAlgorithm` that signs through the service, and the public JSON Web K
 
 `verify(string $data, string $signature): bool` is replaced by `jwk(): JWK`, the public key the verifier hands to the
 library with the algorithm `algorithm()` names. A verification key of the application's own returns its public JSON
-Web Key; its `algorithm()` is `EdDSA` or `RS256`, any other verifying nothing.
+Web Key; its `algorithm()` is `Ed25519` (or `EdDSA`, its former name) or `RS256`, any other verifying nothing.
 
 ### Keys
 

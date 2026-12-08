@@ -302,12 +302,15 @@ final class ConfigurationTest extends TestCase
         self::assertSame('doctrine', $this->process(['store' => 'doctrine'])['store']);
         $this->assertRefused(['store' => 'redis']);
 
-        foreach (['RS256', 'ES256', 'EdDSA'] as $algorithm) {
+        foreach (['RS256', 'ES256', 'Ed25519'] as $algorithm) {
             $oidc = $this->process(['oidc' => ['algorithm' => $algorithm]])['oidc'];
             self::assertIsArray($oidc);
             self::assertSame($algorithm, $oidc['algorithm']);
         }
 
+        $legacy = $this->process(['oidc' => ['algorithm' => 'EdDSA']])['oidc'];
+        self::assertIsArray($legacy);
+        self::assertSame('Ed25519', $legacy['algorithm']);
         $this->assertRefused(['oidc' => ['algorithm' => 'HS256']]);
 
         foreach (['signed', 'stored'] as $mode) {

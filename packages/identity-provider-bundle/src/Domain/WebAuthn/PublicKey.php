@@ -54,7 +54,7 @@ final readonly class PublicKey
             throw MalformedInput::because('An Ed25519 key holds 32 bytes.');
         }
 
-        return new self(SigningAlgorithm::EdDSA, $x);
+        return new self(SigningAlgorithm::Ed25519, $x);
     }
 
     /**
@@ -62,7 +62,7 @@ final readonly class PublicKey
      */
     public function verify(string $input, string $signature): bool
     {
-        if (SigningAlgorithm::EdDSA === $this->algorithm) {
+        if (SigningAlgorithm::Ed25519 === $this->algorithm) {
             return \SODIUM_CRYPTO_SIGN_BYTES === \strlen($signature) && sodium_crypto_sign_verify_detached($signature, $input, $this->material);
         }
 

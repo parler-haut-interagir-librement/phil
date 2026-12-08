@@ -19,8 +19,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Tokens issued by version 0.1 of the library, kept in `tests/Fixtures`: an `EdDSA` token signed with the key pair of
- * the Data Integrity EdDSA test vectors, and an `RS256` token with its public key. They verify, and the `EdDSA` one is
- * signed again byte for byte, since Ed25519 signatures are deterministic.
+ * the Data Integrity EdDSA test vectors, and an `RS256` token with its public key. They verify; the `EdDSA` one, signed
+ * again, differs only by the `alg` of its header, `Ed25519` since RFC 9864.
  */
 #[CoversClass(JwtSigner::class)]
 #[CoversClass(JwtVerifier::class)]
@@ -38,11 +38,16 @@ final class PublishedTokensTest extends TestCase
         self::assertSame(['https://example.org/issuer', 'urn:uuid:3f6b0a52-6a1e-4d55-9a7e-0c2f0f6c1a11', 'did:example:ada', 1793491200, 2109110400], [$claims['iss'], $claims['jti'], $claims['sub'], $claims['nbf'], $claims['exp']]);
     }
 
-    public function testAnEdDsaTokenIsSignedAsVersion01SignedIt(): void
+    public function testAnEdDsaTokenIsSignedAgainWithEd25519(): void
     {
         $signer = Ed25519Signer::fromSeed(substr(Multibase::decode(Ed25519KeyTest::SECRET), 2));
+        $token = new JwtSigner($signer, 'https://example.org/issuer#key-1')->sign($this->credential());
+        [$header, $claims] = JwtVerifier::peek($this->fixture('ed25519-0.1.jwt'));
 
-        self::assertSame($this->fixture('ed25519-0.1.jwt'), new JwtSigner($signer, 'https://example.org/issuer#key-1')->sign($this->credential()));
+        self::assertSame('EdDSA', $header['alg'] ?? null);
+        self::assertSame([['alg' => 'Ed25519'] + $header, $claims], JwtVerifier::peek($token));
+        self::assertSame(explode('.', $this->fixture('ed25519-0.1.jwt'))[1], explode('.', $token)[1]);
+        self::assertSame($claims, new JwtVerifier($signer->verificationKey())->verify($token));
     }
 
     public function testAnRs256TokenOfVersion01Verifies(): void
@@ -57,7 +62,7 @@ final class PublishedTokensTest extends TestCase
 
     public function testATokenOfVersion01DoesNotVerifyWithTheOtherKey(): void
     {
-        $this->expectExceptionObject(InvalidCredential::because('The credential is not signed with EdDSA.'));
+        $this->expectExceptionObject(InvalidCredential::because('The credential is not signed with Ed25519.'));
         new JwtVerifier(Ed25519Key::fromMultibase(Ed25519KeyTest::PUBLIC))->verify($this->fixture('rs256-0.1.jwt'));
     }
 

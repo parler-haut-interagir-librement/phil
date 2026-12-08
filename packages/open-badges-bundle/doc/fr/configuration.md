@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=be1cabe69830383c4db152a41f804036d9baac7a5db5c92a39cfadbcfaf773aa -->
+<!-- phil-dev source-sha256=adf989806bc4eac48012957c524ef47375e4b83cb1a5c5a18633057434daae5b -->
 # Configuration
 
 ```yaml
@@ -10,7 +10,7 @@ phil_open_badges:
         email: badges@example.org
         image: https://example.org/logo.png
     key:
-        algorithm: EdDSA                               # EdDSA (a seed of 32 bytes) or RS256 (an RSA key in PEM)
+        algorithm: Ed25519                             # Ed25519 (a seed of 32 bytes) or RS256 (an RSA key in PEM)
         secret: '%env(base64:OPEN_BADGES_SEED)%'       # required
         passphrase: null
     securing: jwt                                      # jwt or data_integrity
@@ -47,7 +47,7 @@ phil_open_badges:
 | `issuer`, `key` | `issuer.id`, `issuer.name` et `key.secret` sont réglés; sans eux, la construction s'arrête et nomme ceux qui manquent. |
 | `issuer` | L'identifiant, le site Web et l'image sont lus par `phil/url` comme les lit un navigateur : `http` ou `https`, sans nom d'utilisateur ni mot de passe, sans adresse IP, sans port 0, et sans `localhost` à moins que `allow_localhost` soit vrai; le nom n'est pas vide, l'adresse de courriel en est une. |
 | `verification.rate_limit` | Un nom de 1 à 64 lettres, chiffres, `_`, `.` et `-`; PhilRateLimitBundle est enregistré; ce bundle déclare le limiteur. |
-| `securing: data_integrity` | La clé est une clé EdDSA. |
+| `securing: data_integrity` | La clé est une clé Ed25519. |
 | `status_lists.size`, `max_age`, `verification.max_upload` | Leurs minimums. |
 | `remote_issuers.trusted` | Chacun une adresse HTTPS sans fragment, lue par `phil/url`, ou un `did:web` que lit `DidWeb` de `phil/open-badges`; `localhost` refusé pour une adresse à moins que `allow_localhost` soit vrai, et toujours pour un `did:web`. |
 | `remote_issuers.ttl`, `failure_ttl`, `timeout`, `max_duration`, `max_bytes`, `user_agent` | Leurs bornes; le User-Agent tient sur une ligne, sans caractère de contrôle. |

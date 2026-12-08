@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=60f436ef2e32638b8aa6c147da454f54354f15ab8f19299ca4967f5a7aa1d753 -->
+<!-- phil-dev source-sha256=5f96b96f5b3a9dd3755d343df49b75ad7b3d27d10c92ce0571ffd69df04a3e94 -->
 # phil/open-badges
 
 **Des Open Badges 3.0 que tout le monde peut vérifier : émis, signés, intégrés à l'image, révoqués, appuyés et
@@ -16,7 +16,7 @@ ne lit aucun compte et ne stocke rien : l'application dit qui est le destinatair
 qu'elle a émis.
 
 C'est une simple bibliothèque PHP, qui repose sur les extensions de PHP, `phil/url` et `phil/safe-http`. Un titre est
-sécurisé de l'une des deux façons que reconnaît Open Badges 3.0 : comme un JSON Web Token (`EdDSA` ou `RS256`), ou avec
+sécurisé de l'une des deux façons que reconnaît Open Badges 3.0 : comme un JSON Web Token (`Ed25519` ou `RS256`), ou avec
 une preuve Data Integrity intégrée de la suite cryptographique `eddsa-rdfc-2022`. Pour celle-ci, la bibliothèque a son
 propre processeur JSON-LD et sa propre canonicalisation RDF. La vérification ne télécharge rien tant que l'application
 ne le demande pas : les contextes JSON-LD sont inclus, et les clés sont celles que donne l'application, ou celles
@@ -27,7 +27,7 @@ qu'un émetteur `did:web` publie dans son document DID, lu dans des limites.
 | Partie | État |
 |---|---|
 | Émetteurs, réalisations, destinataires (DID, adresse courriel sous forme d'empreinte ou URL), `OpenBadgeCredential` | Implémenté et testé |
-| VC-JWT avec `EdDSA` (Ed25519) et `RS256` (RSA de 2048 bits ou plus), clés lues en PEM, en JSON Web Keys et en Multikeys | Implémenté et testé |
+| VC-JWT avec `Ed25519` (`EdDSA` encore vérifié) et `RS256` (RSA de 2048 bits ou plus), clés lues en PEM, en JSON Web Keys et en Multikeys | Implémenté et testé |
 | Émetteurs identifiés par `did:web` : leur document DID lu par `phil/safe-http`, ses clés vérifiées | Implémenté, testé et soumis au fuzzing |
 | Data Integrity `eddsa-rdfc-2022`, JSON-LD en mode sûr, canonicalisation RDFC-1.0 | Implémenté et testé selon les vecteurs du W3C |
 | Intégration dans une image PNG (`iTXt`) et SVG, relecture | Implémenté, testé et soumis au fuzzing |

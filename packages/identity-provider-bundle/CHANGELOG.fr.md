@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1786a66027e414a2bf5e99f0772a40cdb1a4b27d4e177c01042d582a1e914f0c -->
+<!-- phil-dev source-sha256=cb7ecea969a8843d47d2be565a7a4f952f34bc7a4bbad3470ef4f8cb2e3d4470 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -52,13 +52,22 @@ La prochaine version est la 0.5.0-alpha : un changement d'adresse attend son lie
   côte sur un serveur pendant un déploiement, chacune plafonne ses propres processus.
 - `RelyingParty::verifyRegistration()` sans moment vérifie les certificats d'une attestation à l'heure de
   `Clock::get()` de Symfony, et non plus à celle du système : un test qui fige l'horloge la fige aussi.
+- Les clés Ed25519 signent avec l'`alg` `Ed25519` de la RFC 9864, et non plus `EdDSA`, qu'elle déprécie : l'en-tête
+  des jetons, le jeu de clés et le document de découverte disent `Ed25519` ; les octets de la signature ne changent pas.
+  `SigningAlgorithm::EdDSA` est renommé `SigningAlgorithm::Ed25519`, enregistré comme `Ed25519`. `EdDSA` est encore lu,
+  comme `Ed25519` : dans `oidc.algorithm`, dans l'`alg` de la clé d'un client, et dans l'en-tête et la clé d'un jeton à
+  vérifier, pour que les jetons émis avant et les assertions de client signées ainsi se vérifient encore
+  (`SigningAlgorithm::fromJose()`). Une clé de signature enregistrée est publiée avec l'`alg` de sa ligne. Voir [Mise à
+  niveau depuis 0.4](doc/fr/installation.md#mise-à-niveau-depuis-04).
+- `PrivateKey` construit ses clés par une instance de `JWKFactory`, et non plus par ses méthodes statiques, dépréciées
+  dans `web-token/jwt-library` 4.3.0.
 
 ### Sécurité
 
-- Requiert `web-token/jwt-library` 4.2.10 ou plus récente en 4.2, ou 4.3.1 ou plus récente, qui corrigent trois avis :
-  ECDH-SS ne lit plus une clé privée RSA d'un jeu de clés comme un scalaire de courbe elliptique, PS256, PS384, PS512,
-  RSA-OAEP et RSA1_5 ne coûtent plus des secondes sans GMP, et les en-têtes partagés d'un JWE JSON ne sont plus traités
-  à nouveau pour chaque destinataire ; les versions antérieures, et la 4.3.0, ne sont plus acceptées.
+- Requiert `web-token/jwt-library` 4.3.1 ou plus récente, qui corrige trois avis : ECDH-SS ne lit plus une clé privée
+  RSA d'un jeu de clés comme un scalaire de courbe elliptique, PS256, PS384, PS512, RSA-OAEP et RSA1_5 ne coûtent plus
+  des secondes sans GMP, et les en-têtes partagés d'un JWE JSON ne sont plus traités à nouveau pour chaque
+  destinataire ; les versions antérieures, la 4.2 comprise, ne sont plus acceptées.
 - La connexion par clé d'accès, que toute personne déconnectée peut poster, et son enregistrement lisent la réponse
   avec `RequestBody::read()` de phil/safe-http : un `Content-Length` qui déclare plus que `Passkeys::MAX_RESPONSE` est
   refusé avec `passkey.refused` avant qu'un octet soit lu, là où le corps était d'abord lu jusqu'à un octet au-delà de

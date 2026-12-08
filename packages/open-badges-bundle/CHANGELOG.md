@@ -10,6 +10,10 @@ The next version is 0.1.7-alpha.
 
 ### Changed
 
+- `key.algorithm` takes `Ed25519`, its new default, or `RS256`; `EdDSA`, the name RFC 9864 deprecates, is still read as
+  `Ed25519`, so existing configurations keep working. With `phil/open-badges` 0.5.0-alpha, the issuer's Ed25519 key
+  signs its tokens with the `alg` `Ed25519`, and the key set publishes it with that `alg`. Data Integrity proofs ask
+  for an Ed25519 key.
 - Requires `phil/safe-http` 0.3.0-alpha and `phil/url` 0.1.6-alpha, released beside this version; earlier versions are
   no longer accepted.
 
