@@ -1,0 +1,266 @@
+<!-- phil-dev source-sha256=d01e8c895120eb04db3b466b226aa1f21a5b1423da989c5f20b5dfe3b682208b -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/content-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.1-alpha.
+
+### Modifié
+
+- Exige `phil/url` 0.1.6-alpha, publiée à côté de cette version ; les versions antérieures ne sont plus acceptées.
+
+## 0.4.0-alpha - 2026-12-01
+
+### Modifié
+
+- Exige `phil/ddd-bundle` 0.3, la version mineure publiée le 2026-12-01, et aucune plus ancienne.
+- Les identifiants `DimensionContentId`, `RouteId` et `WorkingCopyId` utilisent l'`IdentifierType` concret de
+  `phil/ddd-bundle`, enregistré sous le nom de leur classe : `DimensionContentIdType`, `RouteIdType` et
+  `WorkingCopyIdType` disparaissent, avec les noms de type `phil_content_dimension_content_id`,
+  `phil_content_route_id` et `phil_content_working_copy_id`. Le bundle étiquette ses identifiants et exécute la passe
+  qui les enregistre, avec ou sans `PhilDddBundle`.
+- Les colonnes des identifiants, des locales et des versions ne nomment aucun type : une propriété `Locale` ou
+  `Version` est associée à `phil_content_locale` ou `phil_content_version` par le mappeur de champs typés partagé.
+  L'étape, une énumération adossée que l'ORM associe en premier, garde `phil_content_stage`.
+- Les flux de travail `phil_content` et `phil_content_publication` ne lèvent plus `workflow.announce`, qui interrogeait
+  après chaque transition chaque garde des transitions permises, celles de l'application comprises, sans que personne
+  n'écoute. `phil_content.workflow_announce: true` le lève de nouveau ; chaque autre événement de `symfony/workflow`
+  est levé comme avant. `ContentWorkflow::create()` et `PublicationWorkflow::create()` reçoivent l'indicateur après le
+  répartiteur, et `ContentWorkflow::eventsToDispatch()` donne l'argument des événements des deux.
+- Les dépendances de développement acceptent `phil/search-bundle` 0.3, la version mineure de sa branche principale et
+  aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+
+### Sécurité
+
+- Exige `phil/publishing` 0.1.1-alpha, qui n'accepte plus les versions vulnérables de ses propres dépendances ; les
+  versions antérieures ne sont plus acceptées.
+- Exige `phil/sitemap` 0.1.1-alpha, qui lit une adresse comme le fait un navigateur, pour qu'un nom d'utilisateur ne
+  passe plus pour l'hôte ; les versions antérieures ne sont plus acceptées.
+- Exige `phil/url` 0.1.2-alpha, qui lit un chemin comme un navigateur l'ouvre, pour que `..` et ses encodages ne
+  passent plus un préfixe permis ; les versions antérieures ne sont plus acceptées.
+
+## 0.3.2-alpha - 2026-11-26
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.2 aussi bien que 0.1 (`^0.1@dev || ^0.2@dev`), pour qu'il s'installe à côté des
+  identifiants typés dans les contrôleurs et le Serializer.
+
+## 0.3.1-alpha - 2026-11-25
+
+### Modifié
+
+- Exige la dernière version mineure de chaque dépendance (`doctrine/orm` 3.8, `doctrine/dbal` 4.6, `twig/twig` 3.31,
+  `phil/markup` 0.3, …) et de chaque dépendance de développement (`doctrine/doctrine-bundle` 3.4,
+  `easycorp/easyadmin-bundle` 5.10). Les identifiants des racines sont convertis par le fournisseur de types de la
+  connexion, comme le demande DBAL 4.6, au lieu du `Type::getType()` statique. La contrainte unique que cherche
+  l'écouteur est lue selon la forme d'index de `doctrine/orm` 3.8.
+- Les dépendances de développement prennent `easycorp/easyadmin-bundle` 5.10.4 ou plus récent, la version qui corrige
+  GHSA-f7rw-7wx5-3c54 : un lien vers une route, comme les liens de menu de ce bundle, passait ses `routeParams` au
+  contrôleur de cette route comme arguments.
+
+### Sécurité
+
+- Exige `twig/twig` 3.31.1 ou plus récent, qui corrige les avis sur son bac à sable publiés le 2026-11-24.
+- Les signatures des liens d'aperçu étaient le HMAC sous le secret lui-même, `%kernel.secret%` par défaut, avec lequel
+  d'autres bundles calculaient leurs propres empreintes. `PreviewLinks` dérive sa clé par HKDF-SHA256 sous
+  `phil_content.preview_link` (`PreviewLinks::USAGE`). Un lien d'aperçu envoyé avant la mise à jour cesse de
+  fonctionner : envoyez-le de nouveau.
+- Entre en conflit avec `easycorp/easyadmin-bundle` avant 5.10.4, la version qui corrige GHSA-f7rw-7wx5-3c54 : une
+  application ne peut installer ce bundle à côté d'un EasyAdmin vulnérable, qui reste facultatif.
+
+## 0.3.0-alpha - 2026-11-18
+
+Les clés des routes, des racines uniques, des copies de travail et des lignes se comparent octet par octet sur
+MySQL et MariaDB. Voir [Mise à niveau depuis 0.2](doc/fr/storage.md#mise-à-niveau-depuis-02).
+
+### Ajouté
+
+- `Infrastructure\Doctrine\BinaryKeysListener`, sur l'événement `loadClassMetadata` de l'ORM, ses `FIELDS`, les champs
+  des entités du bundle, et ses `DIMENSION_FIELDS`, les champs de chaque sous-classe d'`AbstractDimensionContent`, qui
+  se comparent octet par octet sur MySQL et MariaDB.
+
+### Modifié
+
+- `phil/markup` 0.3 est accepté à côté de 0.2.1.
+- Sur MySQL et MariaDB, `resource_key`, `resource_id`, `slug` et `locale` de `phil_content_route`, `resource_key` et
+  `resource_id` de `phil_content_single_root`, `resource_key`, `resource_id`, `locale` et `author` de
+  `phil_content_working_copy`, et `locale`, `locale_key` et `stage` de la table de chaque classe de ligne prennent le
+  jeu de caractères `utf8mb4` et la collation `utf8mb4_bin` dans le schéma que génère l'ORM, par
+  `Infrastructure\Doctrine\BinaryKeysListener`. PostgreSQL et SQLite gardent leur valeur par défaut, qui compare déjà
+  les octets.
+- `phil/scheduled-transitions-bundle` 0.2 est accepté à côté de 0.1.
+
+### Sécurité
+
+- Sous la collation par défaut insensible à la casse de MySQL et MariaDB, les routes du contenu `news:Doc-A` étaient
+  trouvées pour `news:doc-a`, libérer la racine unique d'un identifiant libérait le genre tenu sous une autre casse, et
+  l'enregistrement automatique de l'auteur `Ann` était donné à `ann`.
+
+## 0.2.0-alpha - 2026-11-17
+
+Une nouvelle table, `phil_content_single_root`, à migrer, et des liens d'aperçu signés sur
+leur locataire ou leur hôte, ce qui refuse les liens créés avant. Voir [Mise à niveau depuis la version 0.1](doc/fr/storage.md#mise-à-niveau-depuis-la-version-01)
+et les [liens d'aperçu](doc/fr/sitemap-feeds-previews.md#mise-à-niveau-depuis-la-version-01).
+
+### Ajouté
+
+- `SingleRoot`, l'entité de `phil_content_single_root`, dont la clé primaire sur la clé de ressource refuse une
+  seconde racine d'un genre unique ; le port `Domain\Contract\SingleRootRepository` et son adaptateur
+  `DoctrineSingleRootRepository` ; `InvalidContent::singleKindTaken()`.
+- `Application\Exception\WriteConflict`, levée par `ContentTransaction::flush()` quand une clé unique qu'elle écrit a
+  été prise entre-temps par une autre transaction, et `SlugTaken::meanwhile()`.
+- `PreviewLinks::VERSION`, la version écrite avant chaque signature.
+
+### Modifié
+
+- `ContentManager::create()` enregistre la racine d'un genre unique dans la transaction qui la crée, et
+  `ContentManager::delete()` libère le genre avec sa racine ; `ContentManager` reçoit le `SingleRootRepository` comme
+  dernier argument, facultatif.
+- Un lien d'aperçu est aussi signé sur sa portée — le locataire actif de `phil/tenancy-bundle` quand il y en a un, son
+  hôte sinon — et sa signature commence par `v2.` : un lien ouvert chez un autre locataire ou sur un autre hôte est un
+  `404`, tout comme les liens créés par 0.1. `PreviewLinks` reçoit le `TenantContext` comme dernier argument,
+  facultatif, et `PreviewLinks::verify()` l'hôte sur lequel le lien a été ouvert comme dernier argument.
+  `phil/tenancy-bundle` est suggéré.
+- `ContentPublisher` vide la route d'une publication à part de ses lignes.
+- `phil/markup` 0.2.1 et `phil/ujo` 0.1.2 sont exigés : le gras et l'italique écrits en Markdown et dans les wikis
+  atteignent le HTML publié comme `<strong>` et `<em>`, et les éléments d'une liste de contrôle comme des cases à
+  cocher désactivées dans leurs libellés.
+
+### Corrigé
+
+- Deux créations d'un même genre unique en même temps ne créent plus toutes deux une racine : la seconde est refusée
+  avec `InvalidContent`, comme une création qui trouve la racine déjà là.
+- Deux publications qui prennent un même slug dans une même locale en même temps finissent en `SlugTaken` pour la
+  seconde, au lieu d'une exception de la base de données ; l'administration la montre comme elle montre un slug trouvé
+  déjà pris.
+- Un lien d'aperçu rejoué sur l'hôte d'un autre locataire, avec un secret partagé, ne montre plus le brouillon de ce
+  locataire pour le contenu du même nom.
+
+## 0.1.1-alpha - 2026-11-14
+
+### Corrigé
+
+- Publier un corps HTML garde `<strong>` et `<em>` dans son UJO et dans le HTML compilé à partir de lui, à part de
+  `<b>` et de `<i>`, au lieu de les changer en `<b>` et `<i>` ; publier de nouveau cet UJO ou ce HTML donne le même
+  document. Apporté par `phil/ujo` et `phil/markup`.
+
+### Modifié
+
+- Exige `phil/ujo` `^0.1.1` et `phil/markup` `^0.2`, les versions qui gardent `<strong>` et `<em>`.
+
+## 0.1.0-alpha - 2026-11-12
+
+### Ajouté
+
+- Les dimensions : une racine de contenu et ses lignes par locale, étape et version, la ligne partagée, les chaînes de
+  repli et l'agrégation ; la locale, la version et les chaînes sont celles de `phil/locale-dimensions`, et
+  `DimensionLocales` lève leurs refus comme `InvalidDimension`.
+- Les capacités : gabarit, flux de travail, SEO, extrait, lien, slug et corps purifié, chacune avec son mappeur de
+  données (aucun pour le flux de travail), son fusionneur, son normaliseur et son association. Un lien vers un autre
+  site et une URL canonique sont des `Phil\Url\Url`, de `phil/url`, normalisées ; un slug est un `Phil\Slug\Slug`, de
+  `phil/slug` ; une valeur soumise qui n'est ni l'un ni l'autre est une `InvalidContent`.
+- Le balisage du corps est celui de `phil/markup` : le nom d'un format, une valeur de `MarkupFormat` — `markdown`,
+  `html`, `bbcode`, `mediawiki`, `dokuwiki`, `creole`, `text` et `ujo` — ou un format qu'apporte un module, les ports
+  `MarkupCompiler` et `HtmlPurifier` (qui purifie à `Level::All`), et leurs adaptateurs `DefaultCompiler` et
+  `SanitizerPurifier`. Un brouillon garde le format dans lequel écrit son auteur ; un format que le compilateur ne
+  connaît pas, et une source UJO qui n'est pas un document valide, sont refusés avec `InvalidContent`.
+- Une interface PHP pour les migrations (`ContentManager`), la suppression d'une racine.
+- Les versions : le gel à la publication, la bifurcation vers la version suivante, la dernière version.
+- La publication brouillon → en ligne sur `symfony/workflow`, le flux de travail `phil_content_publication` :
+  `Publication`, un contenu dans une locale ; `PublicationWorkflow` ; `PublicationMarkingStore`, qui lit la place de
+  la ligne brouillon et publie ou retire par `ContentManager` ; le service `phil_content.publication_workflow`, ajouté
+  à `workflow.registry` par `PublicationWorkflowPass` quand le conteneur l'a. La date de publication vient de la
+  `ClockInterface` obligatoire, le service `clock` du conteneur. Testé sur des ports en mémoire avec plusieurs
+  locales, et dans un noyau sur SQLite, MySQL 8 et PostgreSQL.
+- Le cycle de vie du corps : publier enregistre sur la ligne en ligne le corps du brouillon converti en UJO — l'UJO
+  comme source, le format `ujo`, le HTML compilé à partir de lui et purifié —, par le port
+  `Application\Publication\BodyConverter` et son adaptateur `UjoBodyConverter` (les lecteurs de `phil/markup` à
+  `Level::Forum`, l'encodeur de `phil/ujo`). Ce que la conversion ne garde pas, par le port
+  `Application\Contract\ConversionLosses` et ses valeurs `ConversionLoss`, qu'implémente `UjoBodyConverter` pour un
+  format de `phil/markup` ou le nom d'un format qu'apporte un module, refuse la publication avec
+  `Application\Exception\PublicationLosesContent`, qui liste les pertes, jusqu'à ce que l'éditeur les accepte :
+  `ContentManager::publish(..., acceptLosses: true)`, `phil:content:publish --accept-losses` ou un oui à sa question
+  dans un terminal, le contexte `accept_losses` du flux de travail `phil_content_publication`, ou la case de
+  l'administration. Le `time` de l'UJO est le moment de la
+  publication, en millisecondes, venant de l'horloge. Le HTML brut est publié comme texte, un bloc `raw` d'UJO compris,
+  à moins que `raw_html_role` nomme un rôle de confiance (désactivé par défaut), vérifié par le vérificateur
+  d'autorisation de Symfony (`RawHtmlRole`, avec le facultatif `symfony/security-core`, derrière le port
+  `Application\Contract\RawHtmlPermission`) **sur l'auteur de chaque révision, jamais sur celui qui publie** : le corps
+  enregistre si l'éditeur qui a écrit sa source avait le rôle (`Body::$rawHtml`, la colonne `body_raw_html`,
+  `bodyRawHtml` dans la forme normalisée), un enregistrement qui laisse la source et le format inchangés garde cet
+  auteur, et une copie de travail garde le rôle de l'éditeur qui l'a enregistrée, quel que soit celui qui l'applique
+  (`Editing\AuthorRawHtml`, câblé par `Infrastructure\Markup\RawHtmlAuthorPass`, la colonne `raw_html` de
+  `phil_content_working_copy`). Le HTML brut d'un auteur qui avait le rôle est publié comme blocs `raw`, gardés comme
+  le permet le profil `raw` de `phil/ujo`, par n'importe quel éditeur, et le brouillon, que montre son aperçu, le rend
+  de la même façon (`BodyDataMapper` le compile pour `Level::All`) ; le HTML brut de tout autre auteur est publié comme
+  texte, même par quelqu'un qui publie avec le rôle. La conversion s'exécute avant que la
+  publication change quoi que ce soit ; les colonnes sont inchangées. Retirer un brouillon remet les lignes brouillon
+  gelées de la version publiée, localisées et partagée, si bien que le texte de l'auteur revient dans son propre
+  format ; une ligne gelée qui n'existe plus est remplacée par sa jumelle en ligne.
+- Les événements de `phil/publishing` : `ContentManager` lève `PagePublished` après une publication, et `PageRetired`
+  après le retrait d'une locale ou pour chaque locale en ligne d'une racine supprimée, par
+  `Application\Publication\PageEvents` — l'URL canonique SEO ou sinon l'URL absolue de la route courante, l'étiquette
+  BCP 47 de la locale, « indexable » à moins de `noindex`, la référence du contenu comme identifiant du propriétaire —,
+  lus de la ligne en ligne et envoyés une fois la transaction terminée ; le port
+  `Application\Contract\CanonicalAddresses` et son adaptateur `ContentCanonicalAddresses` sur le routeur, `localhost`
+  accepté dans le mode débogage du noyau seulement.
+- La publication planifiée : le port `Application\Contract\PublicationSchedule` (`schedule`, `cancel`, `pending`) et
+  `ScheduledPublication` ; avec `phil/scheduled-transitions-bundle`, son adaptateur
+  `ScheduledTransitionsPublicationSchedule` sur le `Scheduler` de ce bundle, `PublicationReferences` (`news:42@fr`) et
+  `PublicationSubjects`, le résolveur par lequel son gestionnaire de flux de travail trouve les publications.
+- L'archive datée des genres sous `phil_content.archives` — une page « en ce moment » — : `ContentArchive`
+  (`history()`, `read()`) et `ArchivedVersion`, lues des lignes brouillon gelées ; `ArchiveController`, qui sert une
+  version avec le gabarit du contenu ; la fonction Twig `content_archive`.
+- Les genres uniques, `phil_content.singles` et `SingleKinds` : une seconde racine refusée,
+  `ContentManager::single()` et la fonction Twig `content_single`.
+- Les copies de travail : `Domain\Draft\WorkingCopy` (table `phil_content_working_copy`, type DBAL
+  `phil_content_working_copy_id`), l'enregistrement automatique privé de chaque auteur et les brouillons nommés d'un
+  contenu, 256 Kio de JSON au plus ; le port `Domain\Contract\WorkingCopyRepository` et son adaptateur
+  `DoctrineWorkingCopyRepository` ; `Application\Editing\WorkingCopies`, qui les applique par
+  `ContentManager::edit()` ; `ContentManager::delete()` les retire.
+- L'administration (`phil_content.admin`) : `ContentAdminController` — la liste des contenus par genre, la création,
+  la page d'édition qui enregistre, publie, retire, abandonne, planifie, garde et applique des brouillons nommés et
+  restaure l'enregistrement automatique de l'auteur, chaque formulaire avec son jeton CSRF —, ses routes dans
+  `config/routes_admin.php`, ses gabarits et ses libellés dans le domaine `phil_content` en anglais et en français ;
+  `ContentAdmin::menuItems()` pour un tableau de bord EasyAdmin ; le contrôleur Stimulus
+  `phil--content-bundle--autosave`.
+- Le flux de recherche de `phil/search-bundle` : `ContentDocumentProvider`, un document par ligne localisée en ligne
+  — le titre, le passage UJO de la langue de la ligne comme `body` et les autres comme `body_<language>`, les filtres
+  `kind`, `locale` et `reference` —, `noindex` omis ; la clé `phil_content.search_index`, `content` par défaut
+  (`PhilContentBundle::SEARCH_INDEX`), lue sans charger le fournisseur quand le bundle de recherche n'est pas installé.
+- `ContentManager::servedLocale()` et `exists()`.
+- `PublishedContents` et `PublishedContent` : ce que publie une locale, le plus récent d'abord, lu une page à la fois
+  en quelques requêtes quel que soit leur nombre (`find(PublishedRowQuery)`, `chunks()`, `latest(..., $withSlug)`), et
+  le brouillon d'un contenu.
+- Le port `PublishedRowRepository`, avec `PublishedRowQuery` (des filtres sur les champs et les identifiants de la
+  racine, les lignes ayant un slug, le décalage et la limite), `PublishedOrder` (`Root`, `LatestPublished`, `Slug`) et
+  `PublishedRow` ; son adaptateur Doctrine `DoctrinePublishedRowRepository`, deux requêtes par page ;
+  `RootIdentifiers`, partagé avec `DoctrineContentRootRepository` ; `ContentAggregator::mergeRows()`, qui fusionne
+  des lignes déjà chargées ; `DimensionContentRepository::findVersions()`, les lignes d'une locale dans une étape, la
+  plus récente d'abord.
+- Le stockage Doctrine : classes de base, écouteur d'association, types DBAL, dépôts et transaction, testés sur
+  SQLite, MySQL 8 et PostgreSQL.
+- La table des routes, l'historique des slugs et les redirections 301, le résolveur, testés sur SQLite, MySQL 8 et
+  PostgreSQL ; `RouteRepository::findCurrentAmong()`, les routes courantes de nombreux contenus d'un genre en une
+  recherche.
+- Le contrôleur et le rendu Twig (gabarit par clé, contenu, balises SEO, URL), testés dans un noyau ;
+  `ContentUrlGenerator::generateAll()`, les URL de nombreux contenus en une recherche de routes.
+- `ContentSchema` et la fonction Twig `content_schema` : un contenu normalisé comme `WebPage` schema.org, `Article` ou
+  le type que demande un gabarit.
+- Le plan du site par `phil/sitemap-bundle` : `ContentUrlProvider`, un `Phil\Sitemap\UrlProvider` étiqueté
+  `phil_sitemap.url_provider` après le `RouteUrlProvider` du plan du site, donne les contenus publiés, une section par
+  genre, chaque locale parcourue par morceaux ; un genre dont la clé finit par un trait de soulignement et des
+  chiffres, comme `news_2026`, est la section `news-2026`.
+- `FeedController` (le flux Atom d'un genre, ses `feed_limit` entrées ayant un slug lues en une page),
+  `PreviewLinks`, `PreviewController` et `phil:content:preview-link` (des liens signés vers un brouillon) ; leurs
+  routes dans `config/routes.php` ; les clés `preview` et `feed_limit` ; `ResourceRoutes::resourceKeys()`.
+- Les commandes de console : création, édition, publication, retrait, liste, testées dans un noyau.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.

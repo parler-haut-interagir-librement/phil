@@ -1,0 +1,77 @@
+<!-- phil-dev source-sha256=d4b6e9c8e26ad9ef765a49e93d7028dbe5deeb5ce474ff1a5d7337beca2a0870 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/audit-viewer` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.4-alpha.
+
+### Modifié
+
+- Exige `phil/ddd-bundle` 0.3, la version mineure publiée le 2026-12-01, et aucune plus ancienne.
+
+## 0.1.3-alpha - 2026-11-26
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.2 aussi bien que 0.1 (`^0.1@dev || ^0.2@dev`), pour s'installer à côté des identifiants
+  typés dans les contrôleurs et le Serializer.
+
+## 0.1.2-alpha - 2026-11-25
+
+### Sécurité
+
+- Exige `twig/twig` 3.31.1 ou plus récent, qui corrige les avis sur son bac à sable publiés le 2026-11-24.
+- Exige `easycorp/easyadmin-bundle` 5.10.4 ou plus récent, la version qui corrige GHSA-f7rw-7wx5-3c54 : un lien vers
+  une route, comme les liens de menu du journal et de la chaîne, passait ses `routeParams` au contrôleur de cette route
+  comme arguments.
+
+## 0.1.1-alpha - 2026-11-24
+
+### Modifié
+
+- Un test prouve qu'un jeton anonyme se voit refuser `PHIL_AUDIT_VIEW` et `PHIL_AUDIT_HISTORY`, avec ou sans un rôle
+  de l'historique, avec les rôles que détient tout utilisateur connecté, sous une politique qui permet tout et n'est
+  alors jamais interrogée, et sous chaque stratégie du gestionnaire de décision d'accès.
+- Exige la dernière mineure de chaque dépendance (`twig/twig` 3.31, `easycorp/easyadmin-bundle` 5.10), et de chaque
+  dépendance de développement (`doctrine/orm` 3.8, `doctrine/dbal` 4.6, `doctrine/doctrine-bundle` 3.4,
+  `symfony/ux-twig-component` 3.8, …).
+
+## 0.1.0-alpha - 2026-11-14
+
+### Ajouté
+
+- `AuditViewerController`, les pages du journal d'audit sous chaque tableau de bord EasyAdmin : le journal avec ses
+  filtres et ses pages à curseur, une ligne avec son contenu — ses champs quand un `PayloadReader` lit sa version — et
+  si elle correspond à son hachage, l'historique d'un enregistrement, l'état de la chaîne de hachage groupé par site et
+  la vérification d'un segment ; chaque réponse privée et non stockée. Chaque ligne qu'énumère une page du journal est
+  soumise à `PHIL_AUDIT_VIEW` avec son `AuditRow`, et chaque segment de la page de la chaîne avec son nom, pour qu'une
+  `AuditAccessPolicy` qui restreint par enregistrement ou par site tienne aussi sur les listes ; une ligne refusée est
+  écartée.
+- L'export CSV des filtres du journal, au plus `export_limit` lignes lues, chacune soumise à `PHIL_AUDIT_EXPORT` avec
+  son `AuditRow` et écartée quand elle est refusée, derrière un jeton CSRF, inscrit dans la piste —
+  `audit.export`, l'acteur, les filtres et la limite — avant sa première ligne ; une cellule qu'un tableur lirait
+  comme une formule — elle commence par `=`, `+`, `-`, `@`, une tabulation, un retour de chariot ou un saut de ligne —
+  est écrite après un `'`.
+- `AuditFilters`, les filtres de la page lus d'une chaîne de requête ou d'un formulaire — le locataire parmi eux —, la
+  période dans le fuseau horaire du lecteur, une date-heure de mauvaise forme refusée avant d'être analysée.
+- `AuditHistoryActions`, une extension des actions d'EasyAdmin : une action « Historique » sur la page de détail et
+  l'index de chaque contrôleur CRUD dont l'entité implémente `Auditable`, montrée à qui se voit accorder
+  `PHIL_AUDIT_HISTORY` sur l'enregistrement.
+- `AuditViewerVoter`, qui accorde `PHIL_AUDIT_VIEW`, `PHIL_AUDIT_HISTORY` et `PHIL_AUDIT_EXPORT` à leurs rôles,
+  interrogé avec la ligne, l'enregistrement ou le segment, et dit pourquoi ; il n'accorde qu'une fois que
+  l'`AuditAccessPolicy` de l'application, quand il y en a une, permet l'attribut sur son sujet, pour qu'il n'élargisse
+  jamais l'accès sous la stratégie `affirmative` ; `AuditViewerAdmin::menuItems()`, les liens du menu d'un tableau de
+  bord.
+- Les clés `role`, `export_role`, `history_role`, `access_policy`, `history_action`, `export_segment`, `export_limit`,
+  `page_size` et `timezone` ; le port `AuditAccessPolicy`.
+- La cible de fuzz `log-filters`.
+- Les gabarits, qui étendent la page de contenu d'EasyAdmin, et les traductions du domaine `phil_audit_viewer` en
+  anglais et en français.
+- La documentation dans `doc/`, un fichier par sujet, indexé par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.

@@ -1,0 +1,99 @@
+<!-- phil-dev source-sha256=9e8474ff25108e9c8bc87cf4ef81552bd14a9cae38a4d116a3b974d3e33f6b2a -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/checkin-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Modifié
+
+- Exige la dernière version mineure de chaque dépendance (`doctrine/dbal` 4.6) et de chaque dépendance de
+  développement (`doctrine/orm` 3.8, `doctrine/doctrine-bundle` 3.4, `symfony/event-dispatcher-contracts` 3.8).
+- Un passage envoyé sans `id` est consigné sous un UUID v7 tiré par `phil/checkin` (36 caractères en minuscules) au lieu
+  de 32 chiffres hexadécimaux ; les identifiants tirés par les appareils ne changent pas.
+
+## 0.2.0-alpha - 2026-11-18
+
+Les identifiants de la table des enregistrements d'arrivée se comparent octet par octet sur MySQL et MariaDB. Voir
+[Mise à niveau depuis 0.1](doc/fr/installation.md#mise-à-niveau-depuis-01).
+
+### Modifié
+
+- Sur MySQL et MariaDB, `DoctrineCheckInLedger::configureSchema()` donne à `id`, `credential_id`, `checkpoint` et
+  `device` de `phil_checkin_scan` le jeu de caractères `utf8mb4` et la collation `utf8mb4_bin`, selon la plateforme de
+  la connexion. PostgreSQL et SQLite gardent leur valeur par défaut, qui compare déjà les octets.
+
+### Sécurité
+
+- Sous la collation par défaut insensible à la casse de MySQL et MariaDB, la présence d'un titre d'accès était
+  confondue avec les lignes d'un titre qui n'en différait que par la casse : les entrées et la dernière direction d'un
+  détenteur décidaient de l'admission de l'autre, et la clé unique du titre et de la séquence refusait le premier
+  passage de l'autre.
+
+## 0.1.1-alpha - 2026-11-14
+
+### Ajouté
+
+- Les règles de `rules.checkpoints` sont listées au collecteur d'expressions de Symfony par le service
+  `phil_checkin.expression_language`, étiqueté `expression_language.compiled` avec les quatre variables que lit une
+  règle : `bin/console lint:expressions` les vérifie, et hors du mode débogage le préchauffeur de cache les compile.
+- `CheckpointRules::check()` : une règle gardée par l'application, vérifiée à son enregistrement avec le langage
+  d'expressions avec lequel les règles sont évaluées.
+
+## 0.1.0-alpha - 2026-11-13
+
+### Ajouté
+
+- `PhilCheckinBundle` et la configuration `phil_checkin` : les points de terminaison activés, l'horloge, le stockage
+  des enregistrements d'arrivée, la connexion Doctrine, le catalogue, la politique, les règles d'admission et les bornes
+  des appareils hors ligne, parmi lesquelles la force qu'un code doit avoir pour être porté par un manifeste, 64 bits
+  par défaut.
+- `CheckinServices` : les services étiquetés `phil_checkin.credential_resolver` interrogés ensemble, un
+  `CredentialResolver` de l'application étiqueté par autoconfiguration ; la politique ; les règles, chacune vérifiée à
+  la compilation du conteneur ; les postes des points de contrôle ; la synchronisation sur le catalogue nommé, ou sur
+  les services étiquetés `phil_checkin.credential_catalog`, que l'autoconfiguration étiquette ; le registre aliasé en
+  `CheckInLedger`.
+- `CredentialCatalogs`, les catalogues étiquetés interrogés ensemble dans leur ordre, et `CredentialCatalogPass`, qui
+  désactive les services hors ligne quand aucun catalogue n'est nommé ni étiqueté : un module branche son admission —
+  billets, inscriptions, adhésions — avec un seul service qui est à la fois un résolveur et un catalogue, configuré par
+  personne.
+- Des règles d'admission dans l'ExpressionLanguage de Symfony : `AdmissionRules` et `CredentialAttributes`, les
+  contrats des règles et de ce qu'elles lisent ; `ConfiguredAdmissionRules`, `NoCredentialAttributes` ;
+  `CheckpointRules`, qui évalue une règle sur `credential`, `attributes`, `checkpoint` et `now`, en refusant à la
+  moindre erreur ; `RuledCredentials`, qui ferme le point de contrôle à un titre que sa règle refuse et l'exclut du
+  manifeste ; `CheckpointDesks`, le poste et l'émetteur de manifeste d'un point de contrôle, la règle appliquée aux
+  entrées seulement.
+- `CheckInRecorded` : chaque passage que consignent les points de terminaison, en ligne ou depuis un journal,
+  distribué au répartiteur d'événements de l'application avec ses identifiants, sa direction, son résultat et son
+  conflit.
+- `DoctrineCheckInLedger` : les enregistrements d'arrivée dans la table `phil_checkin_scan`, clés par passage et
+  uniques par titre et séquence, la présence calculée par deux requêtes pour n'importe quel nombre de titres ;
+  `CheckInSchemaListener` ajoute la table au schéma que génère l'ORM.
+- `CheckinController` et `config/routes.php` : les points de terminaison de passage, de manifeste et de
+  synchronisation sur les postes des points de contrôle, qui ne répondent que lorsqu'ils sont activés, au contrôleur de
+  poste du site, sur un point de contrôle auquel la sécurité de l'application accorde `PHIL_CHECKIN_SCAN`, jamais mis
+  en cache, avec leurs erreurs sous la forme `{"error"}`, `weak_codes` pour un manifeste de codes trop faibles pour
+  voyager avec sa clé.
+- `CheckinRequest` et `CsrfProtectionPass` : l'en-tête du contrôleur, les métadonnées de récupération et le jeton CSRF
+  sans état `phil_checkin`, listé parmi ceux de FrameworkBundle ; un conteneur sans protection CSRF s'arrête en disant
+  quoi changer.
+- `DeskConfig` et `Routes` : la configuration du contrôleur de poste pour un point de contrôle.
+- Le contrôleur Stimulus `checkin-desk` : les codes d'un champ ou de `phil-checkin:code`, le résultat annoncé et
+  distribué comme `checked`, chaque appareil hors ligne de son côté sans relais sur le site, les décisions d'un
+  manifeste trouvées par le HMAC-SHA256 du code avec WebCrypto, les codes qu'il ne détient pas proposés à la page par
+  `phil-checkin:lookup`, la présence répondue en ligne gardée pour le hors-ligne, un journal envoyé une fois en ligne et
+  appliqué de nouveau à un manifeste frais, les libellés en anglais et en français, chargé sur les pages qui
+  l'utilisent (`"fetch": "lazy"`) ; sa feuille de style, les deux servis par AssetMapper par sa propre extension.
+- Le stockage de l'appareil : IndexedDB, puis `localStorage`, puis la mémoire de la page ; le manifeste écrit une fois
+  et chaque passage dans une transaction ; une écriture refusée signalée au personnel ; ce que `localStorage` gardait
+  déplacé dans IndexedDB dès son ouverture, un journal fusionné passage par passage ; ses limites documentées.
+- Le test du poste dans Chrome avec Panther : en ligne, hors ligne depuis IndexedDB, synchronisé une fois de retour ; le
+  test DOM du contrôleur sous l'exécuteur de tests de Node.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.

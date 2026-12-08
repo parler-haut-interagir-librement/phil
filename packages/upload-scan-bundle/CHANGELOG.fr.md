@@ -1,0 +1,133 @@
+<!-- phil-dev source-sha256=797266e5341e050c20da5b3d9ecb1b8218756fd7640672131c1aa14bb48df08a -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/upload-scan-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.3-alpha - 2026-12-01
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/media-bundle` 0.3, la version mineure de sa branche principale et
+  aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+- Les dépendances de développement demandent la dernière version mineure de chaque dépendance (`twig/twig` 3.31,
+  `easycorp/easyadmin-bundle` 5.10, `symfony/event-dispatcher-contracts` 3.8, `symfony/translation-contracts` 3.8).
+- Les dépendances de développement exigent `twig/twig` 3.31.1 ou plus récent, qui corrige les avis sur son bac à sable
+  publiés le 2026-11-24.
+- Les dépendances de développement exigent `easycorp/easyadmin-bundle` 5.10.4 ou plus récent, la version qui corrige
+  GHSA-f7rw-7wx5-3c54 : un lien vers une route, comme les liens de menu de ce bundle, passait ses `routeParams` au
+  contrôleur de cette route comme arguments.
+- Exige `symfony/serializer`, `symfony/property-access` et `symfony/property-info` 8.2 : les pages lisent leur chaîne de
+  requête avec `#[MapQueryString]`, et ont besoin du Serializer de FrameworkBundle, actif dès que `symfony/serializer`
+  est installé.
+- `QuarantinePurger` et `FilesystemQuarantine`, quand on ne leur donne aucune horloge, lisent l'horloge globale de
+  `symfony/clock`, `Clock::get()`, que `ClockSensitiveTrait::mockTime()` fige dans un test. Exige `symfony/clock` 8.2.
+
+### Corrigé
+
+- La liste de la quarantaine lit `?page=` dans `PageQuery` avec `#[MapQueryString]` et `skip_invalid_attributes` : une
+  valeur qui n'est pas un nombre entier (`?page=abc`, `?page[]=2`) montre la première page au lieu de répondre 400, une
+  page inférieure à 1 la première, et une page au-delà de 100 000 la cent millième, pour que le décalage de la requête
+  reste borné.
+
+### Sécurité
+
+- Exige `phil/upload-scan` 0.1.1-alpha, qui lit une réponse de clamd tronquée, ou un flux source bloqué, comme une
+  erreur et non plus comme un fichier sain ; les versions antérieures ne sont plus acceptées.
+- Entre en conflit avec `easycorp/easyadmin-bundle` sous la 5.10.4, la version qui corrige GHSA-f7rw-7wx5-3c54 : une
+  application ne peut pas installer ce bundle à côté d'un EasyAdmin vulnérable, qui reste facultatif.
+
+## 0.1.2-alpha - 2026-11-20
+
+Une quarantaine qui atteint `public/` par un lien symbolique est refusée comme celle
+qui est écrite dessous.
+
+### Ajouté
+
+- La [correspondance avec l'ASVS 5.0](doc/fr/asvs.md), et l'ordre de la validation et du vote pour
+  `#[MapUploadedFile]` dans [la validation](doc/fr/validation.md#vérifier-laccès-avant-lanalyse).
+
+### Sécurité
+
+- Le répertoire de quarantaine était comparé à `public/` tel qu'écrit : un `var/quarantine` lié dans `public/`, ou un
+  `public/` lié au parent du répertoire, passait, et le serveur web aurait servi les fichiers infectés. Les deux chemins
+  sont aussi comparés une fois leurs liens symboliques suivis.
+
+## 0.1.1-alpha - 2026-11-18
+
+Un fichier en quarantaine et son registre sont lisibles par leur seul propriétaire dès
+qu'ils existent, et un répertoire de quarantaine ouvert est restreint à son propriétaire. Voir
+[La quarantaine et les événements](doc/fr/quarantine-and-events.md).
+
+### Ajouté
+
+- L'argument `tightenOpenDirectory` de `FilesystemQuarantine`, et l'option `quarantine.tighten_open_directory`, vraie
+  par défaut : faux refuse un répertoire ouvert à son groupe ou aux autres utilisateurs au lieu de le restreindre.
+- L'option `admin.enabled`, vraie par défaut : faux laisse de côté la page d'administration de la quarantaine, son
+  contrôleur et sa vérification CSRF, pour une application qui a installé `symfony/security-csrf` pour ses propres
+  formulaires.
+- `CsrfProtectionPass` : avec la page d'administration enregistrée et `framework.csrf_protection` désactivé, la
+  construction du conteneur s'arrête avec un message qui nomme les deux issues.
+- La page de documentation [CSRF](doc/fr/csrf.md) : ce qui porte un jeton, pourquoi il est exigé par défaut, son envoi
+  depuis un formulaire ou avec `fetch`, et une application qui a installé le composant pour une autre raison.
+
+### Modifié
+
+- `phil/media-bundle` 0.2 est accepté à côté de 0.1.
+- Le bundle ajoute le jeton CSRF `phil_upload_scan_quarantine` aux jetons sans état de FrameworkBundle : les
+  suppressions de la page d'administration sont vérifiées par l'origine de la requête, sans session.
+- `FilesystemQuarantine::isolate()` restreint à `0700` un répertoire existant ouvert à son groupe ou aux autres
+  utilisateurs avant d'y garder un fichier, et échoue avec `QuarantineFailed`, en nommant le répertoire et son mode,
+  quand il ne peut pas.
+- La copie et le registre sont écrits comme fichiers temporaires du répertoire créés en `0600`, puis reçoivent leur nom
+  en une seule étape, le registre en dernier ; un échec ne laisse ni l'un ni l'autre, ni fichier temporaire. Un
+  répertoire atteint par un lien symbolique est utilisé là où pointe le lien.
+
+### Sécurité
+
+- Le registre d'un fichier en quarantaine, qui contient le nom sous lequel il a été envoyé et la signature trouvée,
+  était créé avec le mode par défaut, et la copie n'était restreinte à `0600` qu'après sa création : dans un répertoire
+  qui leur était ouvert, d'autres utilisateurs de la machine pouvaient lire les deux. Ni l'un ni l'autre n'est lisible
+  par un autre utilisateur à aucun moment.
+
+## 0.1.0-alpha - 2026-11-14
+
+### Ajouté
+
+- `PhilUploadScanBundle` et la configuration `phil_upload_scan` : l'analyseur (`clamd`, `fake`, `null` ou un
+  identifiant de service), l'adresse, les délais et les blocs de clamd, la limite de taille, `on_error`, la
+  quarantaine, son administration (`admin.role`, `admin.layout`, `admin.page_size`), sa période de conservation
+  (`quarantine.retention_days`), le transport des nouvelles analyses (`rescan.transport`, ajouté à l'acheminement de
+  Messenger) et les intégrations ; une mauvaise adresse de clamd, ou une quarantaine sous `public/`, fait échouer la
+  construction du conteneur.
+- `UploadScanner` et `Inspection` : un chemin, un contenu ou un flux analysé, tranché par la politique, un fichier
+  infecté mis en quarantaine depuis le début de son flux, lu en entier quoi qu'on en ait lu auparavant, `FileInfected`
+  et `FileFlagged` distribués.
+- La contrainte `#[CleanFile]` et `CleanFileValidator`, pour un `UploadedFile`, un `File` ou un chemin, avec les codes
+  `INFECTED_ERROR` et `NOT_SCANNED_ERROR` et les messages que choisit l'application.
+- `Quarantine`, son port, et `FilesystemQuarantine` : chaque fichier infecté gardé sous un identifiant aléatoire, lu et
+  écrit par son propriétaire seulement, à côté d'un registre de son nom, de sa signature et de sa date ; une mise en
+  quarantaine qui échoue est journalisée et le fichier quand même refusé.
+- `QuarantineInventory` et `QuarantinedFile`, implémentés par `FilesystemQuarantine` : les registres listés du plus
+  récent au plus ancien, lus par identifiant, supprimés avec leur fichier. `QuarantineAdminController`,
+  `config/admin_routes.php` et ses gabarits : la quarantaine une page à la fois, un fichier supprimé définitivement
+  derrière un jeton CSRF et journalisé, chaque page derrière `admin.role`, le contenu d'un fichier jamais affiché ;
+  `QuarantineInventoryPass`, qui donne l'inventaire à la quarantaine quand elle peut être listée et retire la page
+  sinon ; `QuarantineAdmin::menuItem()`, le lien d'un menu EasyAdmin vers la page.
+- `QuarantinePurger` et la commande `phil:upload-scan:purge-quarantine` : les fichiers en quarantaine gardés plus
+  longtemps que la période de conservation supprimés définitivement avec leurs registres, une page de l'inventaire à la
+  fois, au plus `--max` par exécution, chaque suppression journalisée ; `--days` pour une autre période de
+  conservation, `--dry-run` pour seulement compter.
+- `RescanFile`, un message de deux identifiants, `RescanTarget`, autoconfiguré avec l'étiquette
+  `phil_upload_scan.rescan_target`, et `RescanFileHandler`, enregistré quand Messenger est installé ; `FileRescanned`,
+  distribué une fois que la cible a résolu la nouvelle inspection, pour les paquets qui gardent des fichiers.
+- `ScanningMediaStorage` : les originaux de `phil/media-bundle` analysés avant d'être stockés, refusés avec
+  `InvalidMedia`.
+- `ScannerHealthCheck` : l'antivirus en service avec sa version, ou dégradé, pour `phil/monitoring-bundle`.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README, avec un service clamd pour Docker Compose.
+- Une suite fonctionnelle qui suit un téléversement jusqu'à la quarantaine et sa page dans une application démarrée,
+  sur l'analyseur factice ou un vrai clamd, et la cible de fuzz `quarantine-record`.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.

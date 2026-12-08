@@ -1,0 +1,69 @@
+<!-- phil-dev source-sha256=a3658820bdc8eb31973b88b2f5dd32ddbc08cf4e75716e6ab0ff10431504e874 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/route-access-check` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- Un avertissement quand une configuration de sécurité est donnée et que `access_control` ne se termine pas par un
+  refus par défaut : une entrée à laquelle correspond chaque requête, sur `^/`, qui exige un rôle ou une expression.
+  `SecurityConfigDetector::NO_DEFAULT_DENY`, `SecurityMap::deniesByDefault()`,
+  `RequestConstraints::matchesEveryRequest()`, et le contrat `ConfigurationReview`, dont `Report::$configurationWarnings`
+  contient les avertissements et que chaque format écrit ; le rapport JSON les écrit sous `configurationWarnings`. Les
+  [règles d'accès](doc/fr/access-rules.md#le-refus-par-défaut) recommandent l'entrée.
+
+## 0.1.1-alpha - 2026-11-20
+
+Un vote sur un argument que Symfony 8.2 valide avant le vote exige une vérification avant lui.
+
+### Ajouté
+
+- `AccessRule::$validatedSubject` : l'argument de l'action sur lequel vote un `#[IsGranted]`, quand
+  `#[MapRequestPayload]`, `#[MapQueryString]` ou `#[MapUploadedFile]` le tire de la requête ;
+  `SecurityAttributeDetector::MAPPED_ARGUMENTS`. Le rapport JSON l'écrit à côté de `ruleId`.
+- Une route dont la vérification vote sur un tel argument, sans vérification de la configuration ni attribut sans sujet
+  validé avant lui, est un conflit : depuis Symfony 8.2, l'argument est validé avant le vote, et un visiteur non
+  connecté lirait les erreurs de validation.
+
+## 0.1.0-alpha - 2026-11-11
+
+### Ajouté
+
+- `#[PublicRoute(reason: …)]` : un contrôleur ou une action publics à dessein, leur raison rognée, requise et d'au plus
+  500 caractères.
+- `RouteReader`, `AnalysedRoute`, `RouteSample` et `ControllerLocator` : chaque route lue avec ses libellés de méthode
+  — `HEAD` à côté de `GET`, les méthodes usuelles et `*` pour une route sans méthodes —, son contrôleur et les attributs
+  de sa classe et de son action lus par nom, et des exemples de chemins et d'hôtes qu'acceptent ses exigences : chaque
+  littéral d'une alternative, la valeur par défaut et une autre valeur, au plus seize combinaisons, inexact quand une
+  valeur peut être manquée.
+- `AccessRule`, `AccessEffect` et `RuleScope` : la source d'une règle, son effet — protégée, publique, non sécurisée,
+  non vérifiée ou conditionnelle —, sa portée, sa description, ses méthodes et son identifiant déclaré.
+- `AccessRuleDetector` et trois détecteurs : `SecurityAttributeDetector` (`#[IsGranted]` et les attributs avec ses
+  arguments, ses `methods`, `PUBLIC_ACCESS`), `PublicRouteDetector` (l'attribut et l'option de route `public`),
+  `SecurityConfigDetector` (les pare-feu et les entrées `access_control` d'une `SecurityMap`, comparés avec les
+  *request matchers* de symfony/http-foundation, la première correspondance par libellé de méthode sur chaque exemple,
+  l'exemple le moins gardé décidant, les adresses des clients,
+  les ports et les services de correspondance conditionnels).
+- `SecurityMap`, `Firewall`, `AccessControlEntry` et `RequestConstraints` : la configuration de sécurité lue de
+  tableaux simples, validée, au plus 10 000 règles, chaque expression régulière vérifiée.
+- `RuleInventory` : les règles déclarées qu'aucune route n'atteint, signalées comme `UnusedRule`.
+- `IgnoreList` : les routes laissées de côté par nom ou par préfixe de chemin, le profileur, la barre d'outils et les
+  aperçus d'erreur par défaut.
+- `RouteAccessChecker`, `Report`, `RouteVerdict` et `RouteStatus` : un verdict par route — protégée, publique, mixte,
+  non couverte, en conflit ou ignorée —, les méthodes non couvertes et les conflits ; les exemples inexacts signalés
+  comme des avertissements.
+- `Baseline` : les échecs tolérés par nom de route, sous forme d'un document JSON versionné d'au plus 5 Mo, trié, ses
+  entrées périmées signalées.
+- `ReportFormatter` et quatre formats : `TextFormatter`, `JsonFormatter`, `GitHubFormatter` (des commandes de workflow
+  sur le fichier et la ligne du contrôleur) et `JunitFormatter`.
+- `RouteAccessCheckException`, implémentée par `InvalidBaseline`, `InvalidSecurityMap` et `InvalidConfiguration`.
+- La cible de fuzz du lecteur de référence, et le banc d'essai d'une vérification de 2 000 routes et de son rapport
+  JSON.
+- La documentation dans `doc/`, un fichier par sujet, indexé par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.

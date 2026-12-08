@@ -1,0 +1,75 @@
+<!-- phil-dev source-sha256=fe206cdad11f41cf8036b49f5a1147c0cc9e1ece18f23e2ca4fa07eb43261adb -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/sites-console-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Modifié
+
+- Exige `phil/url` 0.1.6-alpha, publiée en même temps que cette version ; les versions antérieures ne sont plus
+  acceptées.
+
+## 0.1.1-alpha - 2026-12-01
+
+### Sécurité
+
+- Exige `phil/url` 0.1.2-alpha, qui lit un chemin comme un navigateur l'ouvre, pour que `..` et ses encodages ne
+  franchissent plus un préfixe permis ; les versions antérieures ne sont plus acceptées.
+
+## 0.1.0-alpha - 2026-11-27
+
+### Ajouté
+
+- `PhilSitesConsoleBundle` et sa configuration `phil_sites_console` : l'horloge, la console — la clé, le magasin, le
+  gestionnaire d'entités, le client HTTP, les limites de temps, les paquets surveillés, les versions attendues, la
+  conservation, les rôles, la mise en page, le sous-répertoire de la trousse, la clé suivante — et l'agent — le site,
+  les clés, la clé de console suivante, le fichier de verrouillage, les paquets rapportés, les clés de réglage permises,
+  l'applicateur, l'exécuteur, la santé, le pool de cache, le pool des clés, la fabrique de verrous, la dérive
+  d'horloge.
+- Le protocole signé : `SigningKey` et `VerifyingKey` sur Ed25519, `Protocol` avec ses en-têtes, ses actions, ses
+  messages de requête et de réponse signés et ses nonces, et `Base64Url`.
+- La rotation de la clé de console sans couper aucun site : `ConsoleKeys`, les clés de console courante et suivante
+  qu'accepte un agent ; `ConsoleKeyRing` sur le port `ConsoleKeyStore`, avec `CacheConsoleKeyStore` et
+  `InMemoryConsoleKeyStore`, où les clés configurées l'emportent une fois qu'elles changent et où un changement que le
+  magasin n'a pas gardé fait échouer la rotation avec `StateNotKept`, relu après chaque écriture, pour qu'une clé
+  retirée ne soit jamais déclarée retirée tant qu'on lui fait encore confiance ; l'action `keys` avec `KeyRequest`,
+  qui met une clé en attente par la clé courante et en retire une par la clé qui reste, une fois par identifiant ; et,
+  sur la console, `KeyRotation` avec ses magasins Doctrine et en mémoire, `ConsoleSigning`, qui passe à la clé suivante
+  une fois que chaque site la détient, et `KeyRotations`, qui s'arrête au premier échec, journalise chaque étape et
+  reprend, avec la cible de fuzz `key-request`.
+- Les documents du protocole lus avec des bornes par `Json` et `Fields` : `StatusDocument` avec `HealthSummary` et
+  `CheckState`, `Settings` et `ConfigurationRequest`, `UpdateRequest`, `Outcome`, avec la cible de fuzz
+  `status-document`.
+- L'agent : `RequestVerifier` — le site, la fenêtre de date, le nonce, la signature par l'une ou l'autre clé de console
+  acceptée, le rejeu — et `AgentEndpoints` — l'état, les réglages poussés par `ConfigurationApplier` avec une liste de
+  clés permises, les mises à jour par `UpdateRunner`, les clés de console, chacun une fois par identifiant par
+  `phil/idempotency` —, servis par `AgentController` et les routes de `config/routes/agent.php`, qui lisent le corps
+  jusqu'à un octet au-delà de 64 Kio et pas plus loin avant la signature, quoi que dise `Content-Length`, et répondent
+  `503` quand un nonce ne peut pas être gardé.
+- `LockFilePackages`, les versions de `composer.lock`, avec la cible de fuzz `composer-lock` ; `MonitoringSiteHealth`,
+  la santé tirée de `phil/monitoring-bundle`, choisie par `MonitoringPass`, et `UnknownSiteHealth` ; `CacheNonceStore`,
+  qui vérifie et écrit chaque nonce sous un verrou du composant Lock de Symfony, pour qu'un nonce ne passe qu'une fois,
+  même sur deux serveurs en même temps, et échoue quand le pool ne l'enregistre pas.
+- La console : les modèles `Site`, `Snapshot`, `ConfigurationPush`, `UpdatePlan` et `JournalEntry`, leurs magasins
+  Doctrine et en mémoire, `AgentUrl` lue par `phil/url`, `Packages` pour les noms, les versions et les motifs.
+- `SiteRegistry`, `Puller`, `Fleet` avec `SiteOverview` et `VersionMatrix`, `AlertRules` et l'événement
+  `SiteAlertRaised`, `ConfigurationPushes`, `UpdatePlans` par lots qui s'arrêtent au premier échec, et `Journal`.
+- `HttpAgentClient`, qui signe chaque requête, ne suit aucune redirection, borne le temps et la taille de la réponse et
+  en vérifie la signature.
+- Les écrans de `ConsoleController` et de `config/routes/console.php` — le tableau de bord, le site, les versions, le
+  journal, les poussées, les plans de mise à jour —, dessinés avec les recettes `badge`, `button`, `card` et `table` de
+  la trousse, en anglais et en français, avec les rôles tirés du jeton de l'utilisateur et un jeton CSRF sur chaque
+  action.
+- Les commandes `phil:sites-console:keys`, `keys:rotate`, `site:add`, `site:remove`, `pull`, `push`, `update:plan`,
+  `update:run` et `purge`, et les messages `PullSite`, `DeliverConfigurationPush` et `RunUpdatePlan` avec leurs
+  *handlers*.
+- La recette Flex, qui écrit les deux moitiés en commentaire.
+- La documentation dans `doc/`, un fichier par sujet, indexé par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.

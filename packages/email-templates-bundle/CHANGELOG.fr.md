@@ -1,0 +1,118 @@
+<!-- phil-dev source-sha256=d1e3f3622f924981f52a18d10773ff157cd5f5878eaec8799716d076a7a368b9 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/email-templates-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Modifié
+
+- Exige `phil/url` 0.1.6-alpha, publiée en même temps que cette version ; les versions antérieures ne sont plus
+  acceptées.
+
+## 0.2.0-alpha - 2026-12-01
+
+### Ajouté
+
+- `SendTemplatedEmailHandler` gère un transport Mailer qui dépasse la limite de son propre `rate_limiter` : il lève une
+  `RecoverableMessageHandlingException` dont le délai est celui du limiteur, aussi quand le propre *handler* de Mailer
+  pour `SendEmailMessage`, laissé sans routage, l'a enveloppée, pour que Messenger envoie de nouveau le courriel une
+  fois que le limiteur le permet.
+  Voir [Envoyer depuis un message](doc/fr/rendering.md#envoyer-depuis-un-message).
+
+### Modifié
+
+- `InMemoryTemplateStore` sans horloge date une publication par l'horloge globale de `symfony/clock`, `Clock::get()`, en
+  UTC, que `ClockSensitiveTrait::mockTime()` fige dans un test. Exige `symfony/clock` 8.2.
+
+### Sécurité
+
+- Exige `phil/content-bundle` 0.4, la version mineure publiée le 2026-12-01 : 0.3.0-alpha, qui signait les liens
+  d'aperçu sous le secret lui-même et acceptait un `twig/twig` vulnérable jusqu'à 0.3.1-alpha, n'est plus acceptée.
+- Exige `phil/url` 0.1.2-alpha, qui lit un chemin comme un navigateur l'ouvre, pour que `..` et ses encodages ne
+  franchissent plus un préfixe permis ; les versions antérieures ne sont plus acceptées.
+
+## 0.1.0-alpha - 2026-11-27
+
+### Ajouté
+
+- `Domain\ValueObject\TemplateKey`, `Site` — un site ou la portée partagée —, `Locale` — `fr-CA` lu comme `fr_CA`, sa
+  langue —, `TemplateDefinition` — objet, préentête, corps HTML ou Markdown, partie en texte brut, schéma des variables,
+  segments, images intégrées, chaque limite vérifiée et chaque raison énumérée —, `TemplateDraft` — version, révision,
+  état, version envoyée — et `TemplateVersion`, une version publiée ; `BodyFormat`, `TemplateOrigin`,
+  `PublicationState` ; les exceptions `InvalidTemplate`, `InvalidVariables`, `UnknownTemplate`, `VersionConflict` et
+  `RenderingFailed`, toutes des `EmailTemplatesException` ; les événements `TemplateSaved`, `TemplatePublished`,
+  `TemplateDraftDiscarded` et `TemplateReset`, identifiants seulement.
+- `Domain\Schema\VariableSchema`, `Variable` et `VariableType` : des emplacements nommés de neuf types — texte, entier,
+  nombre, booléen, date, adresse `http(s)` lue par `phil/url`, adresse courriel lue par `phil/email-address`, liste,
+  objet —, obligatoires ou non, avec des valeurs par défaut et des valeurs d'exemple vérifiées selon leur type, une
+  description et des limites ; au plus 100 variables, imbriquées sur 3 niveaux ; les valeurs vérifiées et normalisées,
+  chaque violation nommée par son chemin et jamais par sa valeur.
+- `Application\TemplateResolver` : locale par locale — celle demandée, sa langue, la locale par défaut —, la version que
+  le site a publiée, la version partagée, puis le fichier par défaut, jamais un brouillon envoyé ; le brouillon d'un
+  aperçu ; une version publiée par son numéro.
+- `Infrastructure\Twig\SandboxedEngine` : chaque source dans le `Sandbox` de Twig, strict, dans un environnement à lui,
+  avec la liste d'autorisation de `SandboxRules` et les filtres Intl quand ils sont installés ; variables strictes ; un
+  corps échappé comme HTML, l'objet, le préentête et le texte brut comme texte ; un corps Markdown lu par `phil/markup`
+  et purifié, ses composants gardés entiers ; `check()` — syntaxe, politique, boucles imbriquées sur deux niveaux au
+  plus, variables que le schéma ne déclare pas — ; un plafond de sortie ; les gabarits compilés mis en cache selon le
+  hachage de leur source ; `reset()` entre les requêtes. Les filtres et fonctions des extensions de l'application
+  étiquetées `phil_email_templates.sandbox_extension` une fois énumérés ; avec `twig/html-extra` 3.31.1 ou plus récent,
+  dont `html_cva()` s'en tient à la liste d'autorisation des propriétés du bac à sable.
+- `Infrastructure\Twig\EmailComponents` : `button()`, `table()`, `image()`, `panel`, `footer` et `segment()`, dessinés
+  avec des tableaux et des styles en ligne, qui écrivent du texte dans l'objet, le préentête et la partie en texte brut ;
+  adresses vérifiées, chaque texte échappé.
+- `Application\Rendering\EmailRenderer` : produire le rendu sans envoyer, les valeurs vérifiées selon le schéma, la mise
+  en page de la maison, les styles mis en ligne, la partie en texte brut écrite par `HtmlToText` à moins que le gabarit
+  écrive la sienne, les images intégrées ; `RenderedEmail` avec `isClippedByGmail()` et `htmlForBrowser()` ;
+  `RenderOptions`, `RenderContext`, `RenderedParts`, `EmbeddedImage` et `Theme`, les couleurs claires et sombres et la
+  police, vérifiées.
+- `templates/email/layout.html.twig`, la mise en page de la maison dans le Twig de l'application : préentête caché,
+  marque, une colonne de 600 pixels, `color-scheme` et un thème sombre par `prefers-color-scheme` ; `TwigLayout` ;
+  `CssInlinerStyles` sur `twig/cssinliner-extra`, `NoStyleInliner` sans lui ; `DirectoryEmbedLoader` pour les images
+  PNG, JPEG et GIF d'un répertoire ; `MarkupMarkdown`.
+- `Application\EmailComposer` : un `Email` de Symfony Mailer prêt à envoyer, ses images jointes en ligne, l'expéditeur
+  configuré quand il n'en a pas. `Infrastructure\Messenger\SendTemplatedEmail`, identifiants seulement, et son *handler*
+  par le `DeliveryResolver` de l'application et Mailer ; `Application\Delivery`.
+- `Application\EmailTemplates` et `TemplateValidator` : enregistrer le brouillon après les vérifications — compilation,
+  politique, variables déclarées, chaque variante rendue avec les valeurs d'exemple —, un enregistrement sur une
+  révision périmée refusé ; publier après les vérifications de nouveau ; revenir en arrière en copiant une version
+  publiée dans le brouillon ; abandonner les changements pour revenir à la version publiée ; réinitialiser en mettant la
+  locale hors ligne, brouillon et versions gardés ; la version courante, le brouillon, l'historique des versions publiées
+  et le catalogue d'un site — origine de ce qui est envoyé, version envoyée, état du brouillon du site — ; seulement les
+  clés qu'un fichier par défaut déclare ; l'auteur un identifiant ou personne ; les événements distribués par PSR-14.
+- `Infrastructure\Yaml\YamlDefaultTemplates` : un fichier YAML par clé et locale, les répertoires de l'application avant
+  ceux du bundle ; les gabarits par défaut `confirmation`, `ticket` et `cancellation` en anglais et en français.
+- `Infrastructure\Content\ContentTemplateStore`, le magasin par défaut : les gabarits comme contenus de
+  `phil/content-bundle`, une racine par gabarit, portée et locale (`EmailTemplateContent`, son site, sa clé et sa locale
+  uniques et en `utf8mb4_bin` sur MySQL et MariaDB par `TemplateKeysCollation`) et ses lignes par étape et version
+  (`EmailTemplateDimension`, `TemplateCapable` et `WorkflowCapable`, le gabarit dans ses valeurs de champs par
+  `TemplatePayload`) ; les écritures par `ContentManager` et son flux de travail, un enregistrement verrouillant la
+  racine ; le mappage et la racine ajoutés en tête de `doctrine` et de `phil_content` quand DoctrineBundle et
+  PhilContentBundle sont activés ; les locales celles de `phil_content.locales`. `InMemoryTemplateStore`, avec les mêmes
+  règles, ses publications datées par l'horloge.
+- `Application\Contract\SiteScope`, `FixedSiteScope` et `TenancySiteScope`, le locataire actif de
+  `phil/tenancy-bundle` ; `AuditTemplateChanges`, chaque changement dans la piste de `phil/audit-bundle`.
+- `Application\Contract\PreviewRenderer`, `SamplePreviews` et `PreviewVariant` : chaque variante — aucun segment,
+  chaque segment, tous — avec ses valeurs d'exemple.
+- `Infrastructure\Http\AdminController` et `config/routes_admin.php` : la liste des gabarits d'un site ou de la portée
+  partagée avec l'état de chaque brouillon, la page d'un gabarit — formulaire du brouillon, enregistrer, publier,
+  revenir en arrière, abandonner, mettre hors ligne, versions publiées, aperçu du brouillon —, le cadre d'une variante,
+  telle qu'envoyée, comme brouillon ou à une version, dans un `<iframe sandbox>` servi avec une politique qui n'exécute
+  aucun script ; un rôle configurable, le jeton CSRF sans état `phil_email_templates_admin` ; des pages dessinées par les
+  recettes de la trousse PHIL UX ou de la trousse Shadcn, en anglais et en français ; `KitComponents`,
+  `AdminExtension`, `KitSubdirectoryPass`, `CsrfProtectionPass`.
+- `phil:email-templates:list`, avec l'état de chaque brouillon, `phil:email-templates:check` et
+  `phil:email-templates:render`, avec `--draft` et `--template-version`.
+- `PhilEmailTemplatesBundle` et sa configuration `phil_email_templates`, `store: content` et `entity_manager` ; la
+  recette Flex.
+- La cible de fuzz `render` et ses germes nommés ; le banc d'essai `RenderBench`.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README, avec la copie des gabarits gardés dans une
+  table de versions vers les contenus ; `CONTRIBUTING.md`, `SECURITY.md` et
+  `CODE_OF_CONDUCT.md`.

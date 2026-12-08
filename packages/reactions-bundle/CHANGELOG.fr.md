@@ -1,0 +1,111 @@
+<!-- phil-dev source-sha256=ef7cfce2845c4ac9a0005818f219067770eb10fda672aef3fbb038e8a01af4a2 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/reactions-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.2-alpha - 2026-12-02
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/media-bundle` 0.3, la version mineure de sa branche principale et
+  aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.4, la version mineure de sa branche principale et
+  aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+
+### Corrigé
+
+- Les libellés qui suivent un compte (`reactions.count`, `reactions.names.others`) sont des messages ICU du catalogue
+  `phil_reactions+intl-icu`, qui reçoivent `{count}` : un compte de 0 ne fait plus lever au traducteur une
+  `InvalidArgumentException`, qui répondait 500, et le français met 0 et une fraction au singulier, comme le demandent
+  ses règles de pluriel. Un nombre s'imprime dans le format de la langue (`1,000,000`, `1 000 000`). Une application
+  qui redéfinit l'une de ces clés la déplace dans son propre catalogue `phil_reactions+intl-icu`, en ICU MessageFormat.
+
+## 0.1.1-alpha - 2026-11-25
+
+### Ajouté
+
+- `LiveRequestsTest` : le composant à travers les requêtes de LiveComponent 3.8.1, qui ne le sert que sous son nom,
+  n'en rend rien sur un 422 levé avant son action, et répond par une redirection sans `X-Live-Url`.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.3 et `phil/settings-bundle` 0.2, les versions
+  mineures de leurs branches principales et aucune plus ancienne, pour que le paquet s'installe seul à côté de ces
+  bundles.
+- Exige la dernière version mineure de chaque dépendance (`symfony/ux-live-component` 3.8.1, `doctrine/orm` 3.8,
+  `doctrine/dbal` 4.6, `twig/twig` 3.31, …) et de chaque dépendance de développement (`doctrine/doctrine-bundle` 3.4,
+  `symfony/dom-crawler` 8.2, `symfony/stimulus-bundle` 3.8, `twig/extra-bundle` 3.31) : `symfony/ux-live-component`
+  3.8.1 corrige CVE-2026-133774 et CVE-2026-133778.
+
+### Sécurité
+
+- Exige `symfony/ux-live-component` 3.8.1 ou plus récent, qui corrige les avis du 2026-11-24 : une requête groupée sans
+  action qui rendait un composant au-delà de son `#[IsGranted]`, et un composant ayant sa propre route encore atteint
+  par `/_components` ; `symfony/ux-twig-component` 3.8 ou plus récent à côté.
+- Exige `twig/twig` 3.31.1 ou plus récent, qui corrige les avis sur son bac à sable publiés le 2026-11-24.
+
+## 0.1.0-alpha - 2026-11-20
+
+### Ajouté
+
+- `Reaction` : une réaction d'un membre, nommé par un identifiant stable, à un contenu, nommé par une
+  `ResourceReference`, associée à la table `phil_reaction` avec une ligne par membre, contenu et code, son moment
+  `reacted_at` une colonne `datetime_utc_immutable` ; changer la seule réaction garde la ligne ;
+  `Reaction::member()` refuse un identifiant qui contient `@`, sans l'écrire dans le message ;
+  `ReactionsException`, `InvalidReaction` et `AlreadyReacted`.
+- `ReactionRepository`, dont `of()` donne les réactions d'un membre à un contenu, la plus ancienne d'abord ;
+  `DoctrineReactionRepository`, en simples requêtes sur la connexion, dont le doublon refusé ne ferme aucun gestionnaire
+  d'entités, ses moments écrits et relus en UTC ; `InMemoryReactionRepository`, pour les tests, étiqueté `kernel.reset`
+  et vidé entre deux requêtes. Les compteurs, les codes qu'un membre a choisis et les premiers membres à réagir sont
+  lus pour plusieurs contenus à la fois.
+- `ReactionDefinition` et `ReactionGroup` : un code, la clé de traduction d'un libellé, un émoji Unicode ou une image
+  avec son texte de remplacement, privée ou non, dans la barre ou dans le sélecteur. Le port `ReactionSource`,
+  `DeclaredReactionSource` pour les deux sources de la configuration, et `ReactionCatalog`, lu une fois par requête,
+  les sources dans l'ordre que liste le site, au plus 128 réactions.
+- `Audience` et `ReactionVisibility` : qui voit les réactions, les compteurs et les noms ; le port `VisibilityPolicy`,
+  `ConfiguredVisibility`, et `SettingsVisibility` quand phil/settings-bundle est présent.
+- Une réaction privée n'a ni compteur public ni noms : seul le membre qui l'a choisie la voit enfoncée.
+- `Reactions` : `react()`, `withdraw()`, d'un code ou de tous, et `eraseContent()`, qui énoncent l'état voulu plutôt
+  que de basculer ; l'attribut `phil_reactions.react` interrogé au sujet d'un `ReactionSubject` ; les ports
+  `ReactionAccess`, refusé par `DenyingReactionAccess` sans Security, `CurrentMember` et `ReactionThrottle` ;
+  `ReactionRefused`, `UnknownReaction` et `TooManyReactions`.
+- `ReactionsPerMember` et l'option `per_member` : une réaction par membre et par contenu, qu'une nouvelle remplace, ou
+  plusieurs jusqu'à un plafond de 1 à 20, chaque code une seule fois ; `ReactionLimitReached` au-delà, annoncée dans la
+  région active et avec la réponse `409` par le formulaire simple ; une course au-delà du plafond garde les réactions
+  les plus anciennes ; `ReactionPanel::$full` et une phrase après la barre une fois le plafond atteint.
+- `ReactionBoard`, `ReactionPanel`, `ReactionItem`, `PickerGroup` et `ReactorsLine` : ce qu'un lecteur voit d'un
+  contenu, avec `preload()` et la fonction Twig `reactions_preload` qui lisent une page de contenus en une requête pour
+  chaque chose à savoir, gardée pour une requête et réinitialisée entre deux requêtes d'un *worker* ; le port
+  `MemberNames`, et `NoMemberNames` ; les noms de ceux qui ont réagi écrits en une seule liste dans la langue de la page
+  par `format_list` de twig/intl-extra, dont le bundle enregistre l'extension quand TwigExtraBundle ne le fait pas.
+- `ReactionsComponent`, le Live Component `PhilReactions`, dont les boutons sont ceux d'un formulaire simple ; ses
+  propriétés signées, sa région active, son événement de navigateur qui garde synchronisés deux composants d'un même
+  contenu.
+- `ReactionController` et `ReactionGuard`, avec `config/routes.php` : les mêmes réactions sans JavaScript, par un POST
+  dont l'adresse est signée et dont le jeton CSRF sans état est vérifié ; une page qui dit ce qui a arrêté la réaction,
+  avec `Retry-After` quand le membre doit attendre.
+- `SymfonyThrottle` et le limiteur `phil_reactions` de symfony/rate-limiter, 30 changements par minute par membre par
+  défaut.
+- Les contrôleurs Stimulus `reactions`, qui garde le focus de ses propres contrôles d'un rendu à l'autre, ne le prend
+  jamais à un autre composant du même contenu, et rafraîchit les autres composants d'un contenu, et `picker`, avec sa
+  recherche par libellé sans égard à la casse ni aux accents, les touches fléchées, Début, Fin, Échap et un clic
+  ailleurs, tous deux chargés à la demande ; `assets/styles/reactions.css` ; leurs chemins écrits dans l'extension
+  `asset_mapper` quand AssetMapperBundle est enregistré.
+- `KitComponents` et `KitSubdirectoryPass` : les recettes `ReactionButton` et `ReactionPicker` de phil/ux-kit ou de
+  phil/ux-kit-shadcn, appelées là où l'application les a installées, d'après le sous-répertoire des composants du
+  Symfony UX Toolkit ou l'option `kit_subdirectory`.
+- Les événements `ReactionAdded` et `ReactionRemoved`, des identifiants seulement, aussi envoyés sur le bus de messages
+  avec `messenger: true`.
+- `ReactionsPrivacy` : les réactions d'un membre dans l'exportation et l'effacement de phil/privacy-bundle.
+- L'option `current_member`, exigée avec Symfony Security, dont le conteneur ne se construit pas sans elle ;
+  `TokenCurrentMember`, nommé là par un site dont les identifiants d'utilisateur sont stables, refuse un identifiant
+  contenant `@`.
+- `MediaEmojiImages`, `PlainEmojiImages` et le port `EmojiImages` : les images des émojis du site, par adresse ou comme
+  médias de phil/media-bundle, toutes demandées à la fois et lues avec `MediaRepository::getMany()` en une seule
+  requête.
+- `PhilReactionsBundle`, configuré sous `phil_reactions` ; les traductions en anglais et en français ; le banc d'essai
+  d'une page de 20 contenus, lue et dessinée comme le fait un *worker*.

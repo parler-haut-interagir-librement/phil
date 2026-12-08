@@ -1,0 +1,148 @@
+<!-- phil-dev source-sha256=e4079197b8f69dbdf7737945398af673855f58a632ba3db7c19fbd778a6a2b74 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/error-tracking-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.4-alpha.
+
+### Modifié
+
+- Exige `phil/url` 0.1.6-alpha, publiée en même temps que cette version ; les versions antérieures ne sont plus
+  acceptées.
+
+## 0.1.3-alpha - 2026-12-01
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/notifications-bundle` 0.5, la version mineure de sa branche
+  principale et aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.4, la version mineure de sa branche principale et
+  aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+- Les dépendances de développement exigent `phil/rate-limit-bundle` 0.2.
+- Exige `symfony/serializer`, `symfony/property-access` et `symfony/property-info` 8.2 : les pages lisent leur chaîne
+  de requête avec `#[MapQueryString]`, et ont besoin du Serializer de FrameworkBundle, actif dès que
+  `symfony/serializer` est installé.
+
+### Corrigé
+
+- La liste des groupes d'erreurs lit `?page=` dans `PageQuery` avec `#[MapQueryString]` et `skip_invalid_attributes` :
+  une valeur qui n'est pas un nombre entier (`?page=abc`, `?page[]=2`) montre la première page au lieu de répondre 400,
+  une page sous 1 la première, et une page au-delà de 100 000 la 100 000e, pour que le décalage de la requête reste
+  borné.
+
+## 0.1.2-alpha - 2026-11-27
+
+### Modifié
+
+- `WorkerFailureListener` écoute aussi le `HandlerFailureEvent` de Messenger : l'événement d'un message en échec porte
+  le *handler* qui a échoué sous `handler`, et chaque *handler* qui a échoué est capturé comme son propre événement.
+  Les noms sont gardés faiblement, pour le message en cours de traitement, et oubliés à `kernel.reset`.
+
+## 0.1.1-alpha - 2026-11-25
+
+### Modifié
+
+- La page d'un groupe lit chaque chaîne de haut en bas, l'exception levée en premier, chaque exception précédente
+  marquée « Caused by » et la cause première en dernier, marquée « Root cause » ; chaque suite de cadres sous `vendor/`
+  est repliée dans un élément `<details>` qui dit combien il en contient et s'ouvre sans script.
+- Les dépendances de développement acceptent `phil/notifications-bundle` 0.4 et `phil/privacy-bundle` 0.3, les
+  versions mineures de leurs branches principales et aucune plus ancienne, pour que le paquet s'installe seul à côté de
+  ces bundles.
+- Exige la dernière version mineure de chaque dépendance (`doctrine/dbal` 4.6, `symfony/service-contracts` 3.8) et de
+  chaque dépendance de développement (`doctrine/orm` 3.8, `doctrine/doctrine-bundle` 3.4, `twig/twig` 3.31,
+  `symfony/ux-twig-component` 3.8, …).
+- Les dépendances de développement exigent `twig/twig` 3.31.1 ou plus récent, qui corrige les avis sur son bac à sable
+  publiés le 2026-11-24.
+- Les dépendances de développement exigent `easycorp/easyadmin-bundle` 5.10.4 ou plus récent, la version qui corrige
+  GHSA-f7rw-7wx5-3c54 : un lien vers une route, comme les liens de menu de ce bundle, passait ses `routeParams` au
+  contrôleur de cette route comme arguments.
+
+### Corrigé
+
+- Le bundle s'installe et se compile sans `phil/monitoring-bundle` : la configuration ne lit plus le seuil le plus
+  élevé de nouveaux groupes dans `ErrorStoreCheck`, dont l'interface vient de ce bundle, mais dans
+  `NewGroupsThreshold::MAX` ; la vérification de santé n'est enregistrée que quand ce bundle est installé et activé.
+- Le *handler* des alertes mises en file est lié au bus par défaut, celui sur lequel elles sont distribuées : une
+  application qui a un bus de requêtes à côté n'y trouve plus le *handler*, et son conteneur se compile.
+- La passe de compilation qui retire les *handlers* Messenger s'exécute avant celle de `symfony/messenger`, que
+  Symfony 8.2 enregistre dans son propre bundle à la priorité par défaut : le conteneur n'échoue plus à se construire
+  avec un localisateur de *handlers* qui nomme un service retiré.
+
+### Sécurité
+
+- L'étranglement des erreurs de navigateur comptait chaque client par le HMAC de son adresse sous le secret lui-même,
+  `%kernel.secret%` par défaut, le même hachage que d'autres bundles gardaient pour la même adresse.
+  `BrowserErrorReceiver` dérive sa clé par HKDF-SHA256 sous `phil_error_tracking.browser_throttle`
+  (`BrowserErrorReceiver::USAGE`).
+- Entre en conflit avec `easycorp/easyadmin-bundle` sous 5.10.4, la version qui corrige GHSA-f7rw-7wx5-3c54 : une
+  application ne peut installer ce bundle à côté d'un EasyAdmin vulnérable, qui reste facultatif.
+
+## 0.1.0-alpha - 2026-11-20
+
+### Ajouté
+
+- `PhilErrorTrackingBundle` et la configuration `phil_error_tracking` : version, environnement, répertoire du projet,
+  taux d'échantillonnage, bornes, champs nettoyés, préfixes de chemins à jetons filtrés dans l'adresse, le `Referer` et
+  l'`Origin`, exceptions ignorées, adresse du client tronquée, étranglement par groupe, points
+  de capture, stockage, alertes, vérification de santé, pages d'administration désactivées à moins d'être activées,
+  point d'accès des navigateurs et horloge.
+- `SafeCapture` : la garde par laquelle passe chaque point de capture, qui ne lève jamais d'exception, refuse une
+  capture pendant qu'une autre s'exécute, journalise une capture en échec une fois par sa classe, et prend un
+  *throwable* une fois jusqu'à ce que les services soient réinitialisés, l'enregistrement de journal de sa classe, de
+  son fichier et de sa ligne compris.
+- `ExceptionListener` et `RequestSummaries` : l'exception d'une requête capturée avec sa requête réduite, avant que le
+  noyau la journalise, les erreurs du client laissées de côté à moins d'être demandées ; les en-têtes qui portent
+  l'adresse brute du client à travers les mandataires jamais gardés.
+- `WorkerFailureListener` : un message en échec capturé une fois qu'il ne sera plus réessayé, déballé de l'enveloppe
+  de Messenger, étiqueté avec sa classe et son transport ; les alertes propres au bundle jamais capturées.
+- `ConsoleErrorListener` : l'erreur d'une commande, étiquetée avec son nom et son code de sortie.
+- `ErrorTrackingHandler` : un *handler* Monolog pour les enregistrements d'un niveau et plus, par leur exception ou
+  leur message ; une exception qu'un processeur de caviardage comme celui de phil/privacy-bundle a changée en tableau
+  garde sa classe, son fichier et sa ligne, et son groupe.
+- `DbalErrorStore`, `ErrorTables` et `SchemaListener` : les groupes et les événements plafonnés dans
+  `phil_error_group` et `phil_error_event`, leurs instants en `datetime_utc_immutable` ; `ErrorGroupReader`, les
+  lectures des pages et la purge.
+- `PurgeCommand`, `phil:error-tracking:purge`, par rétention.
+- `StatusCommand`, `phil:error-tracking:status` : les points de capture activés, si le magasin répond et combien de
+  groupes il garde, et où vont les alertes ; un magasin qui ne répond pas la fait échouer, des alertes sans
+  destination donnent un avertissement.
+- `AdminController` et ses gabarits : les groupes par statut et par page, un groupe avec ses derniers événements et
+  ses traces, et les formulaires qui le résolvent, l'ignorent ou le rouvrent, pour un rôle, avec un jeton CSRF, et
+  l'avis des alertes sans destination sur les deux pages ; la mise en page définit les blocs `title` et `main`.
+- `ErrorTrackingAdmin` et `@PhilErrorTracking/easyadmin/layout.html.twig` : avec EasyAdminBundle enregistré, les mêmes
+  pages greffées sur chaque tableau de bord par `#[AdminRoute]`, rendues dans la page de contenu d'EasyAdmin, leurs
+  liens et redirections sur les routes du tableau de bord, et le lien du menu du tableau de bord.
+- `ChatterAlerter`, `MessengerAlerter`, `AlertErrorGroup` et `AlertErrorGroupHandler` : un message de clavardage pour
+  un premier événement ou une régression, mis en file avec des identifiants seulement ou envoyé tout de suite ; activé
+  par défaut.
+- `AlertDestination`, `UndeliveredAlerter` et `AlertsPass` : l'état dégradé des alertes activées sans destination —
+  aucun destinataire, aucune audience, aucun chatter —, qui ne fait rien échouer et est signalé par un avertissement
+  par alerte nommant l'empreinte du groupe, les pages d'administration et la commande de statut.
+- `NotificationAlerter` et `ErrorGroupSubjects` : l'alerte comme type de notification
+  `phil_error_tracking.group_alert` de phil/notifications-bundle, à des destinataires ou à une audience, avec ses
+  traductions.
+- `ErrorStoreCheck` : la vérification de santé de phil/monitoring-bundle, sur le magasin et sur une rafale de nouveaux
+  groupes.
+- `RateLimiterThrottle` : les étranglements des groupes et des navigateurs sur `symfony/rate-limiter` ;
+  `LimiterCaptureThrottle`, les navigateurs comptés par le limiteur `phil_error_tracking.browser` de
+  phil/rate-limit-bundle ; le `RateLimitGuard` de phil/rate-limit, exigé, qui refuse une limite de débit sans son
+  composant ou, à moins que `single_server` soit fixé, sur un bassin local à chaque serveur en `prod`, chaque chemin de
+  configuration signalé.
+- `BrowserErrorParser`, `BrowserError`, `BrowserErrorReceiver`, `Receipt` et `BrowserErrorController` : le point
+  d'accès des erreurs des navigateurs, vérifié par type de média, taille, origine, jeton et étranglement, son analyseur
+  soumis au fuzz ; la page et les origines configurées lues par `phil/url`, la page gardée normalisée et sans sa
+  requête ni son fragment.
+- Le contrôleur Stimulus `capture`, qui signale les erreurs et rejets non interceptés de la fenêtre, bornés par page,
+  chargé d'emblée et mappé pour AssetMapper sous `@phil/error-tracking-bundle` ; ses tests sous l'exécuteur de tests de
+  Node, exécutés avec les suites du paquet.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README, avec un guide de sentry-symfony vers les
+  points de capture.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.
+- La recette Flex dans `recipe/0.1` : le bundle, `config/packages/phil_error_tracking.yaml`, avec la version lue dans
+  `APP_RELEASE` et les pages d'administration activées, et leurs routes sous `/admin/errors`.

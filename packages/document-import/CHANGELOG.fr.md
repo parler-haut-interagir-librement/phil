@@ -1,0 +1,90 @@
+<!-- phil-dev source-sha256=347ec6409254cd596d1e291cd99d5412ced772b68331822d1cdce523d65a1060 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/document-import` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.1-alpha - 2026-11-24
+
+### Modifié
+
+- Exige la dernière version mineure de chaque dépendance (`phil/markup` 0.3).
+
+## 0.1.0-alpha - 2026-11-20
+
+### Ajouté
+
+- `Format` : DOCX et ses modèles, ODT et ses modèles, ODT plat, RTF, PDF, Markdown et HTML, reconnus d'après un nom de
+  fichier ou détectés d'après les octets — un texte OpenDocument par son entrée `mimetype`, une autre archive ZIP comme
+  Office Open XML, `%PDF-`, `{\rtf`, un `office:document` XML d'un texte, un texte qui commence par `<` comme HTML ; les
+  documents Word 97–2003 et les fichiers Office protégés par mot de passe, nommés `.doc` ou `.dot` ou reconnus par la
+  signature d'un fichier composé, refusés.
+- `DocumentImporter` : un fichier ou son contenu importé dans un document UJO vérifié par `phil/ujo`, avec ses
+  métadonnées, ses images et son rapport ; les lecteurs Markdown et HTML, le normaliseur, le stockage des médias, les
+  limites, le nettoyeur SVG et la table des styles donnés ou laissés à leurs valeurs par défaut.
+- `Limits` : la plus grande entrée, le plus grand fichier et le plus grand flux décodé, la plus grande archive ou le plus
+  grand fichier — Markdown et HTML compris — et tous ses flux, l'imbrication la plus profonde, le plus grand nombre
+  d'objets PDF et le plus grand nombre d'opérations de lecture des pages d'un PDF — les formulaires comptés chaque fois
+  qu'ils sont dessinés, les liens une fois par segment qu'ils couvrent — ; les tailles déclarées vérifiées avant la
+  lecture ; le XML sans accès réseau ni type de document, une entrée vide et un type de document refusés avant
+  l'analyse ; une entrée corrompue refusée.
+- Le DOCX lu par la bibliothèque elle-même : la partie principale par les relations du paquet ; les paragraphes, les
+  titres de section et les titres par nom de style ou niveau hiérarchique, les citations, les blocs de code,
+  l'alignement ; gras, italique, souligné, barré, surlignage, exposants et code en ligne, d'après les propriétés de
+  segment et les styles de caractère ; les hyperliens et les champs `HYPERLINK`, le plus intérieur l'emportant ; les
+  instructions de champ masquées, les champs `TOC` et les contrôles de table des matières de Word comme blocs `toc` ;
+  les sauts de ligne et de page ; les listes d'après la numérotation, imbriquées, ordonnées ou non, avec leur compteur
+  et leur premier numéro ; les tableaux avec leur rangée d'en-tête, les cellules fusionnées et prolongées ; les notes de
+  bas de page et de fin numérotées dans leurs propres suites ; les images DrawingML et VML, intégrées ou liées ; les
+  insertions suivies gardées ; les propriétés principales comme métadonnées ; l'Office Open XML strict lu par ses
+  espaces de noms transitionnels ; le début d'une liste d'après son instance de numérotation ; le titre du contrôle de
+  table des matières de Word.
+- L'ODT lu par la bibliothèque elle-même : les paragraphes, les titres de section, les titres, les citations, le code,
+  l'alignement et les sauts de page par style ; la mise en forme des caractères par style de texte et ses parents ; les
+  liens ; les listes et leurs styles, imbriquées, les paragraphes d'un élément réunis ; les tableaux avec leurs rangées
+  d'en-tête, les rangées et cellules répétées, les cellules couvertes ; les notes de bas de page et de fin ; les
+  sections et les tables des matières ; les images de l'archive, intégrées en Base64 ou liées ; les métadonnées ; l'ODT
+  plat (`.fodt`) par le même lecteur, ses scripts signalés.
+- Le RTF lu par la bibliothèque elle-même : les groupes et leur mise en forme des caractères ; les paragraphes, les
+  titres, les citations et le code d'après les noms de la feuille de styles et le niveau hiérarchique, l'alignement ;
+  les listes par `\ls` et `\ilvl`, ordonnées selon leur marqueur ; les tableaux avec leur rangée d'en-tête ; les notes de
+  bas de page et de fin ; les champs `HYPERLINK` et `TOC` ; les images PNG et JPEG avec leur description ; l'Unicode
+  avec ses caractères de repli et les pages de code Windows, DOS et Mac ; les informations du document comme
+  métadonnées ; les en-têtes et pieds de page, les commentaires, les objets, les formes, le texte masqué et les
+  couleurs signalés.
+- Le PDF lu par la bibliothèque elle-même, sans programme externe : les tables et flux de références croisées, les flux
+  d'objets, un fichier endommagé parcouru ; Flate avec ses prédicteurs, LZW, hexadécimal ASCII et base 85, codage par
+  plages ; l'état du texte et les matrices du contenu, les XObjects de formulaire ; les CMaps `ToUnicode`, les encodages
+  et leurs différences, les largeurs ; les lignes réunies en titres selon la taille, les paragraphes d'une page à
+  l'autre, les listes imbriquées, les mots coupés par un trait d'union réunis, gras, italique, exposants et liens ; les
+  en-têtes courants et les artefacts omis ; les images JPEG et 8 bits extraites ; les annotations et les formulaires
+  signalés ; les fichiers chiffrés refusés ; les informations du document comme métadonnées.
+- La description d'une image DOCX ou ODT, sinon son titre, est l'`alt` de son bloc `image`, tel qu'écrit et coupé à
+  1000 caractères ; la légende reste vide. Une image dans une cellule de tableau, un élément de liste ou une note
+  devient un bloc image après le tableau, la liste ou le paragraphe de la note.
+- `StyleMap` et `StyleRole` : les styles de paragraphe de l'application, par nom ou identifiant, associés à un
+  paragraphe, un titre, une citation, du code ou rien, avant les règles intégrées, en DOCX, ODT, ODT plat et RTF.
+- Markdown et HTML par les lecteurs de `phil/markup` ; les images d'un collage HTML écrites dans des adresses `data:`
+  extraites comme médias.
+- `Media`, `MediaStore` et `MediaFolder` : les images extraites, leur type de média lu dans leurs octets, et l'adresse
+  qu'affiche chaque bloc image, sous un préfixe par défaut ; un nom de fichier qui se termine toujours par une
+  extension du type que montrent les octets ; chaque image SVG nettoyée par `phil/svg-sanitizer` avant
+  d'être stockée, où que le document la contienne — corps, tableau, note —, une image refusée en entier omise ; deux
+  images différentes d'un même nom distinguées par un numéro.
+- `Report`, `Omission` et `Omitted` : ce qui a été omis — commentaires, suppressions suivies, en-têtes et pieds de page,
+  zones de texte, formes et graphiques, équations, objets intégrés, images qui ne peuvent pas être affichées, tableaux
+  imbriqués, cellules fusionnées, liens internes, texte masqué, couleurs, polices et tailles, macros, éléments HTML, les
+  parties des images SVG que le nettoyeur a retirées, les styles omis par la table, les annotations et formulaires
+  PDF — par sorte et par détail, comptés et décrits ; sous forme de phrases, et comme bloc `warning` rendu avec le
+  document par `Imported::documentWithReport()`.
+- `DocumentExporter`, `Exported`, `Contract\MediaSource` et `MediaMap` : un document UJO écrit en DOCX ou en ODT —
+  paragraphes, titres, listes, citations, code, tableaux, images, notes de bas de page, liens, sauts de page, tables des
+  matières, avertissements et liens — dans les styles que connaît un traitement de texte, relu comme les mêmes blocs ;
+  les images de l'application, le SVG nettoyé pour l'ODT ; les blocs et les images sans place signalés ; le même
+  document donnant les mêmes octets.
+- Les archives ouvertes et écrites en mémoire avec `ZipArchive::openString()` et `ZipArchive::closeString()` sur un PHP
+  qui les a, sinon par un fichier temporaire retiré sur-le-champ, les mêmes octets dans les deux cas.
+- `DocumentImportException`, `InvalidDocument`, `UnsupportedFormat`, `LimitExceeded` et `ExportFailed`.

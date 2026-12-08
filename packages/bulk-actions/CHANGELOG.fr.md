@@ -1,0 +1,65 @@
+<!-- phil-dev source-sha256=c5236f5e2bdc6d9228fac6187550a94ed0e38376762b4842d94f8c782dc4ab3d -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/bulk-actions` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Modifié
+
+- `Run\RunId::generate()` donne un UUID v7 de `symfony/uid`, désormais requis, sous la forme RFC 9562 en minuscules
+  (36 caractères, ordonnés par moment de création) au lieu de 32 chiffres hexadécimaux aléatoires ; un `RunStore`
+  garde 36 caractères. `RunId::fromString()` lit toujours les 32 chiffres d'une exécution confirmée avant.
+
+## 0.1.1-alpha - 2026-12-01
+
+### Modifié
+
+- `ExecuteBulkRunHandler` prend une horloge PSR-20 comme troisième argument, que passe l'autowiring, et date chaque
+  tranche avec elle, ou avec l'horloge globale de `symfony/clock`, `Clock::get()`, en son absence, que
+  `ClockSensitiveTrait::mockTime()` fige dans un test. Exige `psr/clock` 1 et `symfony/clock` 8.2.
+
+## 0.1.0-alpha - 2026-11-27
+
+### Ajouté
+
+- `Selection`, `SelectionKind` et `FilterCriteria` : une liste bornée d'identifiants avec la version qu'avait chaque
+  élément sur la page, ou chaque élément d'un filtre que déclare le dépôt, moins les éléments décochés, relue à
+  l'exécution.
+- `SelectionToken` et `PendingSelection` : une sélection classée sur le serveur sous l'empreinte SHA-256 d'un jeton de
+  32 octets aléatoires, pour une seule personne, une seule fois, jusqu'à son échéance ; chaque échec est la même
+  `SelectionUnavailable`.
+- `ChangeSet` : les champs que règle une modification en lot, lus d'une case par champ, pour distinguer un champ vidé
+  d'un champ laissé tel quel.
+- `Target`, `Targets` et `Limits` : les cibles déclarées par la configuration, dont la classe n'est jamais lue d'une
+  requête, et les bornes des identifiants, des éléments, des tranches, des échantillons et des durées de vie.
+- `BulkSelector`, `BulkPreviewer` et `BulkConfirmer` : la sélection, un aperçu avec le compte, un échantillon des
+  anciennes et des nouvelles valeurs, les éléments que refuse le *voter* et l'avertissement destructif, puis une
+  confirmation qui consomme le jeton de façon atomique et interroge de nouveau les règles d'accès ;
+  `BulkConfirmer::start()` pour un appelant qui a montré sa propre confirmation.
+- `BulkExecutor`, `ExecuteBulkRun` et `ExecuteBulkRunHandler` : des tranches sur un bus dont les messages ne portent que
+  l'identifiant de l'exécution, le droit vérifié de nouveau, la classe, le *voter* et la version de chaque élément
+  vérifiés, une transaction par tranche avec l'exécution enregistrée à l'intérieur, et chaque élément appliqué dans une
+  transaction qui lui est propre quand la tranche échoue.
+- `BulkRun`, `RunId`, `RunStatus`, `ItemOutcome`, `ItemResult` et `Report` : le résultat et la raison de chaque élément
+  — réussi, refusé par le droit, en conflit, refusé, échoué, manquant — stockés entre les tranches sous forme de
+  tableaux prêts pour JSON, et une exécution arrêtée quand la personne perd le droit ou que l'action quitte la
+  configuration.
+- `ItemContext` : la clé d'idempotence de l'élément, la même à chaque tentative, pour les effets inscrits dans une
+  outbox.
+- `BulkRetrier` : les éléments échoués d'une exécution terminée exécutés de nouveau, et les conflits sur demande, par la
+  personne qui réessaie.
+- `ExternalSelection` : des sélections tirées des lignes d'un tableau de données, avec leurs versions, et de l'action
+  en lot d'une administration, dont la classe est comparée à celle de la cible.
+- Les ports `BulkAction`, `ItemRepository`, `Authorizer`, `SelectionStore`, `RunStore`, `Transactions`,
+  `RunDispatcher` et `AuditTrail`, et les magasins en mémoire `InMemorySelectionStore` et `InMemoryRunStore`.
+- La documentation dans `doc/` : l'installation, la configuration, la sélection, l'aperçu et la confirmation,
+  l'exécution avec Messenger, la sécurité, les ponts, les points d'extension, les tests et la référence.
+- Les tests unitaires, un test fonctionnel du parcours entier sur 1 200 éléments, et un banc d'essai de l'exécuteur.
+- Le squelette du paquet, `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.

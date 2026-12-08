@@ -1,0 +1,333 @@
+<!-- phil-dev source-sha256=f6d6659dbc72d125d491f4ed07ca9ed0a0f188afcddbe7664aac9a9beec87a3e -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/commerce-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.5-alpha.
+
+### Corrigé
+
+- Les moments des commandes, des paiements, des remboursements, des reçus, des soumissions, des listes de souhaits,
+  des liens de paiement et des mises de côté, et les moments que comparent leurs requêtes, sont enregistrés en UTC
+  (`datetime_utc_immutable`) et relus comme le même instant : avec `datetime_immutable`, l'heure murale était gardée et
+  relue dans le fuseau horaire par défaut de PHP, si bien qu'un moment pris en UTC revenait décalé de plusieurs heures
+  partout où ce fuseau n'est pas UTC. La colonne reste un `DATETIME` ; les lignes écrites avant, par une application
+  dont le fuseau horaire n'est pas UTC, contiennent son heure locale et sont désormais lues comme UTC.
+
+### Sécurité
+
+- `PaymentWebhookController`, auquel n'importe qui peut envoyer, lit une notification avec `RequestBody::read()` de
+  phil/safe-http : un `Content-Length` qui déclare plus que `MAX_BYTES` reçoit la réponse `413` avant qu'un octet soit
+  lu, là où le corps était d'abord lu jusqu'à un octet au-delà de la limite ; un corps sans longueur, ou plus long que
+  ce que dit sa longueur, est encore lu jusqu'à un octet au-delà et pas plus loin. Exige `phil/safe-http` 0.3.0-alpha.
+- `PaymentAttemptKey::forClientIp()` refuse un texte qui n'est pas une adresse IP sans le copier dans le message, qui
+  peut atteindre un journal : `The client address is not an IP address.`
+
+## 0.5.4-alpha - 2026-12-01
+
+### Modifié
+
+- Exige `phil/ddd-bundle` 0.3, la version mineure publiée le 2026-12-01, et aucune plus ancienne.
+- Le flux de travail `phil_commerce_order` ne lève plus `workflow.announce`, qui interrogeait après chaque transition
+  chaque garde des transitions permises, celles de l'application comprises, sans que personne n'écoute.
+  `phil_commerce.workflow_announce: true` le lève de nouveau ; chaque autre événement de `symfony/workflow` est levé
+  comme avant. `OrderWorkflow::create()` reçoit l'indicateur après le répartiteur.
+- `Payments` sans horloge annonce un achat au moment de l'horloge globale de `symfony/clock`, `Clock::get()`, que
+  `ClockSensitiveTrait::mockTime()` fige dans un test. Exige `symfony/clock` 8.2.
+
+### Sécurité
+
+- Exige `phil/paged-media` 0.1.2-alpha, qui met un délai d'expiration sur ses appels au coffre, et n'accepte plus les
+  versions vulnérables de ses propres dépendances ; les versions antérieures ne sont plus acceptées.
+
+## 0.5.3-alpha - 2026-11-29
+
+### Sécurité
+
+- `PaymentWebhookController`, auquel n'importe qui peut envoyer, lisait le corps entier avant que la passerelle le
+  vérifie, sans limite. Il lit le flux jusqu'à un octet au-delà de `PaymentWebhookController::MAX_BYTES`, 1 Mio, et pas
+  plus loin, et répond `413` au-delà.
+
+## 0.5.2-alpha - 2026-11-26
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.2 aussi bien que 0.1 (`^0.1@dev || ^0.2@dev`), pour qu'il s'installe à côté des
+  identifiants typés dans les contrôleurs et le Serializer.
+
+## 0.5.1-alpha - 2026-11-25
+
+### Modifié
+
+- `Order::force()` est interne, hors de l'API publique : `OrderLifecycle::force()` est son seul appelant, qui demande
+  à `TransitionForcing`, journalise le passage avec sa raison et l'annonce ; un test garde tout autre appelant hors du
+  bundle.
+
+## 0.5.0-alpha - 2026-11-24
+
+Une passerelle accuse réception d'un événement vérifié sur lequel la boutique n'agit pas au lieu de le refuser, pour
+que le processeur cesse de l'envoyer. Une passerelle qui associe chaque cas de `PaymentEvent` avec un `match` exhaustif
+ajoute `Ignored`.
+
+### Ajouté
+
+- `PaymentEvent::Ignored` et `PaymentNotification::ignored(string $id, string $type)` : une notification vérifiée d'un
+  événement sur lequel la boutique n'agit pas, qui porte le type d'événement du processeur dans `ignoredType`, et
+  `PaymentNotification::isIgnored()`. `PaymentNotification::of()` refuse `Ignored`, et `Payment::apply()` refuse une
+  notification ignorée.
+- `NotificationOutcome::Ignored` : `Payments::notify()` ne cherche aucun paiement pour une notification ignorée et ne
+  change rien.
+- `PaymentWebhookController` répond 204 à une notification ignorée sans validation, et journalise son identifiant, son
+  type et le mode au niveau `info` du service `logger`, quand il y en a un, reçu comme troisième argument.
+
+### Modifié
+
+- `PaymentNotification::$externalReference` est nul pour une notification ignorée, et seulement pour elle.
+- `Payments::notify()` renvoie la notification telle que la passerelle l'a lue comme troisième élément.
+- `psr/log` est exigé.
+
+## 0.4.0-alpha - 2026-11-20
+
+Deux remboursements accordés en même temps sur le même paiement ne peuvent plus dépasser ensemble son montant ;
+`Refunds::grant()` s'exécute dans une transaction. Voir [Mise à niveau depuis 0.3](doc/fr/refunds.md#mise-à-niveau-depuis-03).
+
+### Ajouté
+
+- `Application\Contract\PaymentLock`, qui retient un paiement pour un remboursement à la fois, et son adaptateur
+  Doctrine `Infrastructure\Doctrine\DoctrinePaymentLock`, désigné par alias avec DoctrineBundle : la ligne du paiement
+  verrouillée avec `SELECT …
+  FOR UPDATE` jusqu'à la fin de la transaction, sur MySQL, MariaDB et PostgreSQL, sa version vérifiée contre la copie
+  en mémoire, et ses remboursements lus par une lecture verrouillante.
+- `Refunds` reçoit un `PaymentLock` comme dernier argument.
+- Des tests d'intégration sur MySQL et PostgreSQL qui accordent deux remboursements d'un même paiement à partir de deux
+  processus en même temps.
+
+### Modifié
+
+- `Refunds::grant()` prend le verrou du paiement avant de vérifier l'état du paiement et de compter ce qui reste : avec
+  `DoctrinePaymentLock`, il lève une `LogicException` hors d'une transaction, et l'`OptimisticLockException` de
+  Doctrine quand le paiement a changé depuis que le gestionnaire d'entités l'a lu.
+
+### Sécurité
+
+- Deux remboursements accordés au même moment sur le même paiement comptaient chacun ce qui restait avant que l'autre
+  soit enregistré, et pouvaient ensemble dépasser le paiement : le second attend désormais la transaction du premier
+  et compte son remboursement.
+
+## 0.3.0-alpha - 2026-11-18
+
+Les modes et les références de fournisseur des paiements et les propriétaires des listes de souhaits
+se comparent octet par octet sur MySQL et MariaDB. Voir [Mise à niveau depuis 0.2](doc/fr/payments.md#mise-à-niveau-depuis-02).
+
+### Ajouté
+
+- `Infrastructure\Doctrine\BinaryKeysListener`, sur l'événement `loadClassMetadata` de l'ORM, et ses `FIELDS` : les
+  champs des entités du bundle qui se comparent octet par octet sur MySQL et MariaDB.
+
+### Modifié
+
+- Sur MySQL et MariaDB, `method` et `external_reference` de `phil_commerce_payment` et `id` et `owner` de
+  `phil_commerce_wish_list` prennent le jeu de caractères `utf8mb4` et la collation `utf8mb4_bin` dans le schéma que
+  génère l'ORM, par `Infrastructure\Doctrine\BinaryKeysListener`. PostgreSQL et SQLite gardent leur valeur par défaut,
+  qui compare déjà les octets.
+
+### Sécurité
+
+- Sous la collation par défaut insensible à la casse de MySQL et MariaDB, une notification d'un fournisseur sur un
+  paiement était appliquée à un autre paiement du même mode dont la référence ne différait que par la casse, et la clé
+  unique du mode et de la référence refusait le second ; les listes de souhaits du propriétaire `Ann` étaient listées
+  pour `ann`.
+
+## 0.2.0-alpha - 2026-11-17
+
+Un remboursement déjà accordé est refusé, et `PaymentGateway::refund()` et
+`Payments::refund()` reçoivent une clé d'idempotence.
+
+### Ajouté
+
+- `Payment::hasApplied()` : si une notification de cet identifiant, ou un remboursement sous cette clé d'idempotence, a
+  été appliqué.
+
+### Modifié
+
+- `PaymentGateway::refund()` reçoit un troisième argument, `string $idempotencyKey`, qu'un adaptateur remet à son
+  processeur ; `Payments::refund()` le reçoit aussi et le transmet.
+- `Payments::refund()` ne fait rien quand le paiement a déjà appliqué la clé : une passerelle qui est son propre
+  processeur enregistre un remboursement tout de suite sous sa clé, et le lui redemander — tout le paiement ou une
+  partie — était refusé une fois que ce qui restait ne le couvrait plus.
+
+### Sécurité
+
+- `Refunds::grant()` compte les remboursements exécutés et pas encore confirmés : une fois un remboursement demandé au
+  processeur, il ne comptait plus jusqu'à la notification du processeur, si bien que 70 et 70 pouvaient être accordés
+  sur un paiement de 100. Ce qui reste est désormais le montant du paiement, moins les remboursements accordés, et
+  moins le plus grand de ce que le processeur a confirmé et de ce qui lui a été demandé.
+- `Refunds::execute()` remet l'identifiant du remboursement à la passerelle comme clé d'idempotence : un remboursement
+  redemandé, après un délai dépassé ou une panne, pouvait être fait deux fois par le processeur.
+
+## 0.1.0-alpha - 2026-11-15
+
+### Ajouté
+
+- `Order`, `OrderLine`, `Adjustment`, `AdjustmentType` (`Option`, `Promotion`, `Proration`, `Tax`, `Shipping`, `Fee`,
+  `Tip`),
+  `SellableReference`, `Sellable`, `PricingContext`, `LineNotInOrder`, `UnknownSellable`.
+  `Adjustment::$origin`, ce qui a donné un ajustement tel que le nomme son processeur, gardé dans la colonne JSON
+  `adjustments` sous `origin` ; une ligne sans la clé se lit comme un ajustement sans origine.
+  `Order::adjustmentsByLine()` : les ajustements sur les lignes regroupés par ligne en un passage.
+- Les options et les lignes configurées : `OptionSet`, `OptionDefinition` (texte, choix, encre, tirage, montant),
+  `OptionKind`, `AmountRange`, un montant que l'acheteur choisit dans l'intervalle — payez ce que vous voulez, un don,
+  un pourboire — facturé comme supplément de l'option, `TextConstraints`, `TextSource`, `PrintZone`, `OptionChoice`,
+  `LineConfiguration`, `OptionValue`, `InvalidConfiguration`, `DrawRefused`, `OrderLocked::notPlaced()` ;
+  `Sellable::$options` et `withOptions()` ; `OrderLine::$configuration`, `OrderLine::stored()` et `withDraws()` ;
+  `SellableReference::$configuration`, l'empreinte des valeurs d'une ligne configurée, `configuredBy()`,
+  `unconfigured()` et `fromValue()`, pour que deux configurations d'un même article vendable soient deux lignes ;
+  `Order::add()` et `OrderModifier::add()` reçoivent une configuration et renvoient la ligne ; `Order::recordDraws()`.
+- Les montants comptés avec `phil/money` et les taxes avec `phil/tax`, qu'exige le bundle : `TaxRateResolver`, sous
+  `Application\Port`, renvoie son `TaxRate`.
+- Les états de commande (`OrderState` : panier, soumise, passée, annulée), `Order::place()`, `Order::cancel()`,
+  `OrderLocked`, `OrderModifier::place()`, qui passe la commande par le flux de travail des commandes quand il est
+  câblé et reçoit qui la passe. Les soumissions : `Order::quote()` et `reopen()`, `Quote`, `QuoteState`,
+  `QuoteRefused`, `QuoteRepository`, `DoctrineQuoteRepository`, `Quotes`.
+- Le canal, le groupe de clients, le mode de livraison et les codes promotionnels d'une commande, lus par les
+  résolveurs de prix et les processeurs de commande ; `OrderModifier::changeAudience()`, `chooseDeliveryMethod()`,
+  `enterCode()` et `removeCode()`.
+- `OrderModifier`, sur les ports `SellableResolver`, `UnitPriceResolver` et `OrderProcessor`, que l'autoconfiguration
+  étiquette `phil_commerce.sellable_resolver`, `phil_commerce.unit_price_resolver` et `phil_commerce.order_processor`.
+- Le port `SellableOptions`, étiqueté `phil_commerce.sellable_options`, lu par `LineOptions` pour `OrderModifier` et
+  `OptionSupplementProcessor`, qui facture ce qu'ajoutent les options comme ajustements `Option` avant les taxes ; le
+  port `OptionDrawer`, étiqueté `phil_commerce.option_drawer`, lu par `OptionDraws`, qui tire les options d'une
+  commande payée une fois par unité.
+- Les canaux : `Channel`, avec `expireUnpaidOrders()`, `unpaidExpiryHours()` (24 par défaut) et
+  `expiredRetentionDays()` (30 par défaut), colonnes `unpaid_expiry_hours` et `expired_retention_days` ;
+  `ChannelRepository` et `DoctrineChannelRepository` sur `phil_commerce_channel`, `Channels`, `UnknownChannel` ; le
+  port `SellableAvailability`, étiqueté `phil_commerce.sellable_availability`, dont `offerThrough()` répond une
+  `Offer` — une `Visibility`, `Listed`, `Unlisted` pour le lien direct seulement, ou `Hidden`, puis si une commande
+  peut le contenir et si son prix est montré —, la plus stricte de chaque sélection donnée par `SellableOffers` aux
+  pages et lue par `OrderModifier`, qui refuse avec `NotSoldThere` une ligne qu'aucune commande de son canal ne peut
+  contenir.
+- `TaxOrderProcessor` et `ConfiguredTaxRates`, sur la configuration `phil_commerce.tax_rates`, dont les catégories de
+  taxe, les zones et les codes de taux avec trait d'union (`CA-QC`) sont gardés tels qu'écrits. `TaxOrderProcessor` lit
+  les promotions de chaque ligne par `Order::adjustmentsByLine()`, si bien qu'un recalcul est linéaire en lignes et en
+  ajustements, et taxe chaque ligne avec ses ajustements `Option` et `Proration`.
+- Les prix taxes comprises : `Order::taxIncluded()`, `changeTaxIncluded()` et `includedTax()`, colonne
+  `tax_included` ; `OrderModifier::changeTaxIncluded()` ; `TaxOrderProcessor` retire les taxes de chaque ligne et les
+  marque neutres ; `Receipt::includedTaxes()` ; `ReceiptPdf` les imprime après le total, libellés `included` et
+  `taxes_included`.
+- Les commandes enregistrées en une ligne de `phil_commerce_order` avec DoctrineBundle, indexées sur l'état et le
+  moment où elles sont passées : l'association par attributs, les types de colonne `phil_commerce_order_lines` et
+  `phil_commerce_adjustments`, une colonne de version, `OrderRepository` et `DoctrineOrderRepository`. Une ligne
+  configurée garde sa configuration dans la colonne `lines`, sous `configuration`, avec sa `version`
+  (`LineConfiguration::VERSION`) ; un ajustement sur elle garde l'empreinte de la ligne. L'association fonctionne sur
+  SQLite, MySQL 8.4 et PostgreSQL 17 : chaque colonne `lines` est entre guillemets, et aucune colonne JSON ne déclare
+  de valeur par défaut.
+- Les paiements : `Payment` et ses états, `PaymentEvent`, `PaymentNotification`, `PaymentStart`, `OrderPayments`
+  et `OrderPaymentState`, `PaymentRefused`, `InvalidNotification` ; le service `Payments` et ses issues ; le port
+  `PaymentGateway`, étiqueté `phil_commerce.payment_gateway` ; `PaymentRepository` et `DoctrinePaymentRepository` sur
+  `phil_commerce_payment` ; `PaymentWebhookController`. Une notification de remboursement dans une autre devise que
+  celle du paiement est refusée (`NotificationOutcome::Refused`, 204). `Payments` reçoit l'`OrderRepository`, le
+  répartiteur d'événements, les modes hors ligne et une horloge PSR-20, tous facultatifs.
+- `Order::countPaymentStart()` et `paymentsStarted()`, colonne `payments_started` : chaque paiement commencé fait
+  avancer la version de la commande, si bien que de deux paiements commencés en même temps sur la même copie d'une
+  commande, la seconde validation échoue comme périmée.
+- Les paiements abandonnés : `PaymentState::Abandoned`, `Payment::abandon()`, `Payments::abandon()` et
+  `Payments::abandonStale()` ; un passage en caisse que l'acheteur a quitté peut être abandonné, un paiement abandonné
+  libère sa part, et une notification tardive s'applique encore à lui.
+- La modification d'une commande passée : `OrderAmendments`, `OrderPayments::overpaid()`.
+- Les ventes différées, une par commande : `DeferredSalePolicy` (acompte, déclencheur du solde, engagement du stock,
+  exécution, jours jusqu'à l'échéance) avec `preorder()`, `installments()` et `layaway()`, `Deposit`,
+  `BalanceTrigger`, `StockCommitment`, `Fulfilment`, `DeferredSaleState`, `DeferredSale` sur
+  `phil_commerce_deferred_sale`, `DeferredSaleRefused` ; les événements de domaine `DeferredSaleOpened`,
+  `DepositReceived`, `BalanceCalled`, `DeferredSaleSettled`, `DeferredSaleCancelled`, `StockCommitted` et
+  `StockReleased`, levés par leurs classes ; le port `Application\Contract\StockCommitments`, étiqueté
+  `phil_commerce.stock_commitments` ; `DeferredSales`, qui suit les paiements d'une commande, appelle un solde par son
+  déclencheur et les soldes dus par lots d'au plus 1 000, et dit ce qui est dû et si la marchandise peut partir ;
+  `Domain\Contract\DeferredSaleRepository` et `DoctrineDeferredSaleRepository`, qui liste les soldes dus par DBAL. Le
+  bundle exige `symfony/event-dispatcher-contracts`.
+- `PaymentAttemptKey`, `PaymentAttemptPolicy`, `PaymentAttemptState`, `PaymentAttemptDecision`,
+  `PaymentAttemptLimiter` ; le port `PaymentAttemptStateStore`, sous `Application\Port`.
+- Les reçus et les notes de crédit : `Receipt`, `DocumentKind`, `Issuer`, `ReceiptRefused` ; le service `Receipts` et
+  la configuration `phil_commerce.receipts`, dont `receipt_prefix` et `credit_note_prefix` sont refusés quand un
+  préfixe et `number_digits` dépassent les 32 caractères d'un numéro de document
+  (`PhilCommerceBundle::DOCUMENT_NUMBER_LENGTH`), ou quand les deux préfixes sont égaux, et dont les codes
+  `issuer.tax_numbers` sont gardés tels qu'écrits ; le port `DocumentNumbering` et `DoctrineDocumentNumbering` sur
+  `phil_commerce_document_sequence` ; `ReceiptRepository` et `DoctrineReceiptRepository` sur `phil_commerce_receipt`.
+  `Receipts::issue()` et `credit()` vérifient de nouveau une fois le numéro pris, sous le verrou de la série, si bien
+  que deux émissions concurrentes pour une commande donnent un reçu et qu'une ligne n'est jamais créditée deux fois.
+  `DoctrineDocumentNumbering` relit la ligne de la série une fois verrouillée, et crée la première ligne d'une série
+  dans un point de sauvegarde.
+- La facture PDF : `ReceiptPdf`, écrite par le `Document` natif de `phil/paged-media`, qu'exige le bundle ; Helvetica
+  par défaut, ou une police TrueType et son gras donnés par l'application ; PDF/A-2u pour un reçu archivé ; le titre,
+  l'auteur et la date de création du document sont ceux du reçu. Le signe moins, l'espace insécable étroite et les
+  espaces fines s'impriment comme leurs équivalents Windows-1252, et une longue description passe à la ligne sous sa
+  ligne. Les options d'une ligne configurée s'impriment sous elle, libellés `option` et `to_draw`.
+- Le cycle de vie de la commande comme la machine à états `phil_commerce_order` de `symfony/workflow`, qu'exige le
+  bundle : `OrderWorkflow`, `OrderMarkingStore`, le service `phil_commerce.order_workflow`, `OrderWorkflowPass`, qui
+  l'ajoute à `workflow.registry` ; `OrderLifecycle` (`quote()`, `place()`, `reopen()`, `cancel()`, `expire()`,
+  `apply()`, `force()`, `changeStatus()`) ; le journal `OrderStateChange`, `Domain\Contract\OrderJournal` et
+  `DoctrineOrderJournal` sur `phil_commerce_order_state_change` ; les passages forcés par le port
+  `Application\Contract\TransitionForcing`, refusés par `DenyForcing` par défaut, journalisés avec leur raison et
+  annoncés par `OrderStateForced` ; `OrderCancelled`, levé par `OrderLifecycle` chaque fois qu'une commande finit
+  annulée — annulée, expirée ou forcée —, avec son numéro, l'état qu'elle a quitté, son canal, son client, si elle a
+  expiré et qui l'a annulée ; `Order::force()`, `OrderLocked::forcingRefused()` et `blocked()` ; les statuts de
+  l'application, `phil_commerce.order_statuses`, `Order::status()` et `changeStatus()`, effacés par chaque passage,
+  `OrderLocked::status()`.
+- Le client d'une commande, `Order::customer()` et `assignCustomer()`, colonne `customer`, un identifiant stable
+  vérifié par `Identifier`, qui refuse une adresse courriel.
+- Les options cadeau : `GiftOptions`, `Order::giftOptions()` et `offerAsGift()`, colonne `gift` ;
+  `OrderModifier::offerAsGift()` ; `GiftWrapping`, le processeur de commande de `phil_commerce.gift_wrapping`, qui
+  facture un ajustement `Fee` d'origine `gift_wrap` ou `gift_wrap:recycled` par commande emballée et refuse les
+  options que la boutique n'offre pas.
+- Les listes de souhaits partagées par un lien où d'autres achètent : `WishList`, `WishListItem`,
+  `Domain\Contract\WishListRepository`, `DoctrineWishListRepository` sur `phil_commerce_wish_list`, `WishLists`
+  (`create()`, `share()`, `shared()`, `buyFrom()`, `recordPurchase()`, à l'écoute d'`OrderPurchased`),
+  `Order::wishList()` et `buyFromWishList()`, colonne `wish_list` ; `SecretToken`, 192 bits aléatoires montrés une
+  fois et enregistrés comme leur SHA-256, pour lequel le bundle exige `ext-sodium`.
+- `OrderPurchased`, levé par `Payments` une fois par commande quand le paiement qui la complète est appliqué : le
+  numéro, le canal, le client et le total de la commande.
+- Les rabais manuels : `ManualDiscount` (`amount()`, `share()`), `Order::manualDiscounts()`, `grantManualDiscount()`
+  et `withdrawManualDiscount()`, colonne `manual_discounts` ; `OrderModifier::grantManualDiscount()` et
+  `withdrawManualDiscount()` ; `ManualDiscountProcessor`, étiqueté après les options et les promotions du catalogue et
+  avant les taxes, dont les ajustements `Promotion` d'origine `manual:<key>` répartissent un rabais sur toute la
+  commande entre ses lignes.
+- Les paiements hors ligne : `phil_commerce.offline_payments`, `Payment::declareOffline()`, `isOffline()`,
+  `confirmReceived()`, `cancelOffline()` et `recordOfflineRefund()`, colonne `offline` ; `Payments::declareOffline()`,
+  `confirmOffline()`, `cancelOffline()` et `offlineMethods()` ; `Payments::refund()` enregistre tout de suite un
+  remboursement hors ligne et `abandonStale()` laisse les paiements hors ligne tranquilles ;
+  `PaymentRefused::offline()` et `notOfflineMethod()`.
+- Les liens de paiement qui expirent : `PaymentLink`, `Domain\Contract\PaymentLinkRepository`,
+  `DoctrinePaymentLinkRepository` sur `phil_commerce_payment_link`, `PaymentLinks` (`create()`, `open()`,
+  `revokeAll()`), `phil_commerce.payment_links` (72 heures par défaut, 720 au plus).
+- Les changements des commandes passées, préparés, confirmés et versionnés : `OrderChange`, `OrderChangeState`,
+  `OrderChangeLine`, `OrderChangeRefused`, `Domain\Contract\OrderChangeRepository`, `DoctrineOrderChangeRepository`
+  sur `phil_commerce_order_change`, `OrderChanges` (`prepare()`, `confirm()`, `abandon()`) ; `Order::revision()` et
+  `recordRevision()`, colonne `revision`.
+- L'expiration des commandes impayées : `Order::expire()` et `expiredAt()`, colonne `expired_at` ;
+  `OrderExpiry::sweep()` et `ExpirySweep` ; `Domain\Contract\ExpiringOrders`, implémenté par
+  `DoctrineOrderRepository`, qui efface une commande expirée avec ses paiements qui n'ont rien capturé, ses liens de
+  paiement, ses changements et son journal ; `phil_commerce.order_expiry` pour les commandes d'aucun canal que connaît
+  la boutique.
+- Les remboursements en deux étapes : `Refund`, `RefundState`, `Domain\Contract\RefundRepository`,
+  `DoctrineRefundRepository` sur `phil_commerce_refund`, `Refunds` (`grant()`, `execute()`, `withdraw()`),
+  `phil_commerce.refunds.single_step` ; `PaymentRefused::refundSettled()` ; `OrderRefunded`, levé par `Refunds` une
+  fois par remboursement exécuté, avec le numéro de la commande, les identifiants du remboursement et du paiement, le
+  canal et le client de la commande, et le montant.
+- `Application\Contract\OrderShipments`, quand une commande ou une de ses lignes a quitté la boutique, désigné par
+  alias sur `UnknownShipments`, qui n'en connaît aucune, pour qu'un module de logistique ou l'application le remplace.
+- Le registre des documents : `DocumentType`, les ports `Application\Contract\DocumentTypes`, étiqueté
+  `phil_commerce.document_types`, et `Application\Contract\DocumentSeries`, qu'implémente
+  `DoctrineDocumentNumbering` ; `CoreDocumentTypes`, `DocumentRegister`, `phil_commerce.document_types` ; deux types ne
+  partagent jamais un code ou un préfixe. Chaque type a une `Visibility` — listé parmi les documents de l'acheteur, par
+  lien direct seulement, ou gardé pour la boutique, la valeur par défaut —, les reçus et les notes de crédit étant
+  listés ; `DocumentRegister::listed()`, la clé `visibility` de `phil_commerce.document_types`. Le bundle exige
+  `psr/clock`.
+- La recette Flex sous `recipe/` : le bundle enregistré, `config/packages/phil_commerce.yaml` et la route du point de
+  terminaison du webhook.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.

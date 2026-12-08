@@ -1,0 +1,47 @@
+<!-- phil-dev source-sha256=8dcb25eafb9694cb784f4b834c9ba27085571279bec004239f497b2974f6ac56 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/waitlist-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+Développement seulement.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/notifications-bundle` 0.5, la version mineure de sa branche
+  principale et aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+
+## 0.1.0-alpha - 2026-11-27
+
+### Ajouté
+
+- `Waitlist` et `Entry`, mappés dans Doctrine par des attributs de façon autonome, leurs moments en UTC ; une liste par
+  sujet, une sorte et un identifiant ; chaque valeur bornée, un participant étant un identifiant et jamais une adresse
+  courriel.
+- `Waitlists` : ouvre la liste d'un sujet ; inscrit sous le verrou de la liste, s'inscrire deux fois rendant la même
+  entrée ; donne la position d'une entrée avec `Standing` et les places d'une liste avec `ListCount` ; énumère les
+  entrées par rang.
+- Les places libérées par l'application et offertes aux entrées suivantes, chacune gardant son offre jusqu'à une
+  échéance tirée de la fenêtre d'offre de la liste ; les places qui ne conviennent à personne retenues jusqu'à ce que
+  quelqu'un convienne, ou reprises.
+- Les offres acceptées avant leur échéance, déclinées, rendues par une entrée qui part, ou échues par
+  `Waitlists::lapseExpired()` et la commande `phil:waitlist:lapse`, liste par liste ; les places rendues vont aussitôt
+  aux entrées suivantes.
+- Le port `OfferPolicy`, `FirstInLine` par défaut et `FirstThatFits` ; le choix de la politique est vérifié.
+- Le mode tirage : rien n'est offert avant le tirage, puis les entrées sont classées par le SHA-256 d'un germe publié et
+  de leur identifiant, celles qui s'inscrivent ensuite derrière elles.
+- Les refus, `WaitlistRefused` avec sa `RefusalReason`, et `NotFound`.
+- Les événements `EntryJoined`, `PlaceOffered`, `OfferAccepted`, `OfferDeclined`, `OfferLapsed`, `EntryLeft` et
+  `WaitlistDrawn`, avec des identifiants seulement.
+- Les notifications des participants par phil/notifications-bundle, une intégration facultative : un type par
+  événement, envoyé seulement quand il est déclaré à ce bundle.
+- Les options `offer_window`, `max_places`, `policy`, `batch` et `notifications`, et la recette Flex.
+- La documentation dans `doc/`, un fichier par sujet, indexé par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.

@@ -1,0 +1,81 @@
+<!-- phil-dev source-sha256=1ce2a5560d1f88f1add283735beebd4848471455f2406a053cff6ef42da4fef0 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/commerce-consignment-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.2-alpha - 2026-12-01
+
+### Sécurité
+
+- Exige `phil/commerce-bundle` 0.5.4-alpha, qui borne le corps d'un webhook de paiement qu'il lit avant que la
+  passerelle le vérifie, et n'accepte plus les versions vulnérables de ses propres dépendances ; les versions
+  antérieures ne sont plus acceptées.
+- Exige `phil/commerce-logistics-bundle` 0.3.2-alpha, qui n'expédie une commande qu'une fois payée ou autrement
+  autorisée, et n'accepte plus les versions vulnérables de ses propres dépendances ; les versions antérieures ne sont
+  plus acceptées.
+
+## 0.1.1-alpha - 2026-11-29
+
+### Corrigé
+
+- Accepte `phil/commerce-logistics-bundle` 0.3 à côté de 0.2 : la contrainte `^0.2@dev` refusait sa branche actuelle.
+
+## 0.1.0-alpha - 2026-11-24
+
+### Ajouté
+
+- `Owner`, la boutique ou un consignateur ; `ConsignmentTerms`, une part par unité en `Money` ou une commission en
+  parties par million ; `ReceiptLine`, achetée à un coût unitaire ou consignée selon des modalités, et `Receipt`,
+  jusqu'à 500 lignes à un emplacement, facultativement contre un bon de commande.
+- `StockLayer`, des unités d'une UGS à un emplacement d'un propriétaire selon les mêmes modalités, versionnée, avec sa
+  réception d'origine ; `LedgerEntry`, chaque mouvement — reçu, adopté, vendu, retourné, transféré, compté —, avec le
+  prix unitaire, le revenu et le coût d'une vente ou d'un retour, les instants en UTC.
+- `IssueOrder` : la propriété d'abord, la consignation d'abord ou le plus ancien d'abord, la réception la plus ancienne
+  d'abord dans chaque groupe.
+- `Ledger` : les réceptions, la répartition par propriétaire, les ventes dans l'ordre de sortie, les retours aux couches
+  qu'ils ont quittées au prix auquel ils ont été vendus, les transferts qui gardent le propriétaire, les modalités et
+  l'instant, les dénombrements de tous les propriétaires ou d'un seul ; chaque opération vérifiée avant qu'une unité
+  bouge.
+- `Margin` et le port `MarginCalculator`, avec `StandardMargins` : le prix moins le coût pour les unités de la
+  boutique, la commission pour les unités consignées, un taux réparti avec `Money::allocate()` ; `Sale`, avec ce qui
+  est dû à chaque consignateur.
+- `ConsignmentStock`, qui écrit le grand livre puis déplace le stock par le port `StockMovements`, adopte le stock déjà
+  en main sans le dépasser, et `ConfiguredIssueOrder` derrière le port `IssueOrderPolicy`.
+- `ConsignmentAgreement` et `ConsignorAgreements` : les versions de l'entente de chaque consignateur — durée,
+  `UnsoldPolicy` (`ReturnToConsignor`, `Extend` avec ses prolongations, `BuyOut`) et `StatementFrequency` —, la
+  première à partir de n'importe quel instant, chaque suivante jamais avant son écriture, pour qu'un changement ne
+  réécrive jamais les unités reçues avant lui.
+- `ConsignorStatement` et `ConsignorStatements` : les relevés d'un consignateur sur une `StatementPeriod` en UTC,
+  semi-ouverte, dans une seule devise, lus dans les écritures du grand livre — unités vendues, retournées par les
+  clients, rachetées et rendues, avec le revenu, la part et la commission additionnés et vérifiés, et les unités
+  détenues avec leur âge —, numérotés par le port `StatementNumbering` et figés une fois émis ; `StatementLine` et
+  `HeldUnits` ; `StatementFrequency::lastClosedPeriod()`.
+- `StatementCsv`, un relevé en CSV avec les formules rendues en texte brut, et `StatementView`, ses données pour le
+  gabarit `@PhilCommerceConsignment/statement.html.twig`, qu'une application redéfinit.
+- `ConsignorPayout` et `ConsignorPayouts` : des versements écrits, jamais effectués, partiels ou complets et au plus
+  le solde, refusés en double par une clé d'idempotence de l'appelant et une contrainte d'unicité, annulés une seule
+  fois par une contrepassation ; `ConsignorBalance` avec son `PayoutState` : dû, payé en partie, payé.
+- `UnsoldStock` : les unités échues selon l'entente en vigueur à leur réception (`DueUnits`) ; des bordereaux de retour
+  qui rendent des unités, la réception la plus ancienne d'abord, hors du grand livre et hors des tablettes, refusés en
+  entier avant qu'une unité bouge ; des rachats au coût convenu ou à la part du consignateur, qui changent le
+  propriétaire des unités sans les déplacer (`ReturnSlip`, `SlipLine`) ; les sortes d'écritures `given_back`,
+  `bought_out` et `bought_in` ; `StockMovements::giveBack()`.
+- `ShippedOrders`, qui écrit au grand livre ce qu'une commande de `phil/commerce-bundle` a expédié, une seule fois, au
+  prix de ses lignes, par le port `ShippedUnits` ; `UnitsShippedListener`, qui les écrit quand le module de logistique
+  annonce `UnitsShipped`, dans la transaction de l'expédition ; `RecordShipment` et son *handler* pour un *worker*.
+- Les adaptateurs de `phil/commerce-logistics-bundle` 0.1.1 : `LogisticsStockMovements` sur `Stock` et `Purchasing` —
+  les écarts de dénombrement et les unités rendues comme ajustements, jamais sous zéro, les retours de commandes
+  expédiées comme retours de clients, les réceptions refusées quand une ligne contredit le propriétaire ou le coût
+  unitaire de sa ligne de bon de commande —, et `LogisticsShippedUnits` sur ses réservations.
+- `DoctrineLedgerRepository` sur deux tables, qui lit ce qui n'est pas encore vidé, avec les écritures d'un
+  consignateur, les unités détenues et ce qui lui est dû ; `DoctrineConsignorRepository` sur les tables des ententes,
+  des relevés et des versements, et `DoctrineStatementNumbering` ; `BinaryKeysListener` pour les clés sur MySQL et
+  MariaDB ; `InMemoryLedgerRepository`, `InMemoryConsignorRepository` et `InMemoryStatementNumbering`.
+- `PhilCommerceConsignmentBundle` et sa configuration `phil_commerce_consignment` : `issue_order`,
+  `issue_order_by_sku`, `statement_number_prefix` et `record_shipments` ; le mappage Doctrine ; la recette Flex.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README ; `CONTRIBUTING.md`, `SECURITY.md` et
+  `CODE_OF_CONDUCT.md`.

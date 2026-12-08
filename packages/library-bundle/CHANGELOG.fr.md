@@ -1,0 +1,103 @@
+<!-- phil-dev source-sha256=a477e44373795c40472560c0ca36a3660f8bd00e4fac623daa6dbeb3595ece1e -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/library-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+### Modifié
+
+- Les pages d'un titre reçoivent son identifiant avec `Requirement::UUID` de symfony/routing au lieu de leur propre
+  expression : un titre n'est maintenant acheminé que sous un UUID de version 1 ou 3 à 8 avec sa variante RFC 9562, en
+  minuscules, comme le tire `Uuid::v7()` ; toute autre valeur de même forme, l'UUID nul parmi elles, est un 404 du
+  routeur.
+
+## 0.1.2-alpha - 2026-12-01
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.4, la version mineure de sa branche principale et
+  aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+- Exige `symfony/serializer`, `symfony/property-access` et `symfony/property-info` 8.2 : les pages lisent leur chaîne de
+  requête avec `#[MapQueryString]`, et ont besoin du Serializer de FrameworkBundle, actif dès que `symfony/serializer`
+  est installé.
+- Le catalogue lit `?page=` dans `PageQuery` avec `#[MapQueryString]` et `skip_invalid_attributes` au lieu de son propre
+  motif : une valeur qui n'est pas un nombre entier montre toujours la première page, et une page au-delà de 1 000
+  montre maintenant la millième au lieu de la première.
+
+## 0.1.1-alpha - 2026-11-25
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.3, la version mineure de sa branche principale et
+  aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+- Exige la dernière version mineure de chaque dépendance (`doctrine/orm` 3.8, `doctrine/dbal` 4.6, `twig/twig` 3.31,
+  `symfony/ux-twig-component` 3.8, …) et de chaque dépendance de développement (`doctrine/doctrine-bundle` 3.4,
+  `easycorp/easyadmin-bundle` 5.10, `doctrine/persistence` 4.2).
+- Les dépendances de développement exigent `easycorp/easyadmin-bundle` 5.10.4 ou plus récent, la version qui corrige
+  GHSA-f7rw-7wx5-3c54 : un lien vers une route, comme les liens de menu de ce bundle, passait ses `routeParams` au
+  contrôleur de cette route comme arguments.
+
+### Sécurité
+
+- Exige `twig/twig` 3.31.1 ou plus récent, qui corrige les avis sur son bac à sable publiés le 2026-11-24.
+- Entre en conflit avec `easycorp/easyadmin-bundle` sous la 5.10.4, la version qui corrige GHSA-f7rw-7wx5-3c54 : une
+  application ne peut pas installer ce bundle à côté d'un EasyAdmin vulnérable, qui reste facultatif.
+
+## 0.1.0-alpha - 2026-11-20
+
+### Ajouté
+
+- `Title`, `Copy` et `Loan`, associés à `phil_library_title`, `phil_library_copy` et `phil_library_loan`, les moments
+  dans des colonnes `datetime_utc_immutable`, chacun avec une version ; le code-barres d'un exemplaire unique, son état
+  (`CopyCondition`), sa note et l'article `phil/stockroom` qu'il est ; le membre d'un prêt un identifiant stable, une
+  adresse courriel refusée (`Member`), ses états (`LoanStatus`), ses renouvellements, son dernier rappel et ses avis ;
+  `InvalidLibraryData`.
+- `Record`, la description d'un titre (`TitleKind`) : nom, ISBN vérifié par son chiffre de contrôle et gardé en
+  ISBN-13, créateurs, éditeur, année, joueurs, durée d'une partie, âge minimal, langue et résumé, chacun borné.
+- Les ports `TitleRepository`, `CopyRepository` et `LoanRepository` et leurs adaptateurs Doctrine : l'ORM pour une
+  entité et les listes courtes, DBAL pour les comptes et les changements en lot de l'historique.
+- `Catalogue` : des titres ajoutés et décrits, des exemplaires ajoutés avec des codes-barres uniques, évalués et liés à
+  un article de la réserve.
+- `Loans` sur `phil/reservation`, chaque exemplaire une ressource d'une unité : `lend()`, dû à la fin de son dernier
+  jour selon l'horloge de la bibliothèque, `reserve()`, `checkOut()`, `renew()` à partir de la date d'échéance,
+  `giveBack()` avec l'état de l'exemplaire, `cancel()`, `lose()`, `isFree()`, `holding()`, `ofMember()` et
+  `forgetHistory()` ; la limite de prêts ouverts du membre et le blocage d'un exemplaire en retard ; chaque prêt
+  réclamant son exemplaire, pour que deux prêts d'un même exemplaire faits en même temps ne soient pas gardés tous les
+  deux ; `LoanRefused` avec un motif stable et ses paramètres, `NotFound` ; les événements `CopyLent` et
+  `CopyReturned`, avec des identifiants seulement ; `LoanPolicy`.
+- Le port `StockLink`, `StockroomLink`, qui fait sortir l'article `phil/stockroom` d'un exemplaire lié vers le prêt, le
+  ramène ou le déclare perdu, le prêt comme détenteur, et `NoStockLink` ; avec `phil/stockroom-bundle`, sa réserve prise
+  par défaut et chaque mouvement exécuté dans ses transactions, son article verrouillé.
+- Le port `LoanTransaction` et `DbalLoanTransaction` : un prêt qui déplace du stock — prêté, sorti, rendu, perdu —
+  gardé avec son mouvement dans une seule transaction quand les tables de la réserve sont sur la connexion de la
+  bibliothèque.
+- `TitleSearch` et `DbalTitleSearch` : des mots dans le nom ou les créateurs, `%` et `_` pris littéralement, un ISBN
+  sous l'une ou l'autre forme, une sorte, un groupe de joueurs, une durée, un âge, une langue et les titres présents
+  sur les tablettes, par page, avec les exemplaires et ceux sur les tablettes comptés (`SearchCriteria`,
+  `SearchResult`, `TitleRow`).
+- `Reminders` avec le port `ReminderSender` : des rappels avant la date d'échéance, des avis de prêt en retard tous les
+  tant de jours jusqu'à un nombre, chacun envoyé une seule fois, aucune amende comptée ; `MessengerReminderSender` et le
+  message `SendLoanReminder`, des identifiants seulement.
+- `phil:library:send-reminders` et `phil:library:forget-history`.
+- `LoanHistoryPrivacy`, le module `library` de `phil/privacy-bundle` : les prêts d'un membre exportés, et oubliés à
+  l'effacement.
+- Les pages, dessinées par les recettes `Alert`, `Badge`, `Button`, `Card` et `Table` de la trousse PHIL UX : le
+  catalogue cherché par un formulaire envoyé en GET et paginé par des liens, sans JavaScript ; un titre et
+  l'emplacement de chaque exemplaire ; les prêts du membre par le `MemberResolver` de l'application ; le comptoir ;
+  l'administration des titres et des exemplaires ; les prêts en retard ; les pages du personnel derrière un rôle,
+  refusées sans sécurité ; `SearchType`, `LendType`, `ReturnType`, `TitleType` et `CopyType` ; les textes dans le
+  domaine `phil_library` et les messages des contraintes dans `validators`, en anglais et en français ;
+  `phil_library_kit()` et `phil_library_timezone()`.
+- `LibraryAdmin`, les liens d'une administration EasyAdmin vers les pages.
+- La configuration `phil_library` : fuseau horaire, prêts, rappels, historique, lot, taille de page, résolveur de
+  membres, réserve, rôles, mise en page et sous-répertoire de la trousse.
+- La recette Flex dans `recipe/`, prête pour le dépôt des recettes.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.

@@ -1,0 +1,133 @@
+<!-- phil-dev source-sha256=69759044c6a36db66bc89f9d7fe91eb411ebfe7d28b97a8e0aae542278b470f9 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/commerce-pos-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.5-alpha.
+
+### Sécurité
+
+- `TerminalNotificationController`, hors de toute connexion, lit une notification avec `RequestBody::read()` de
+  phil/safe-http : un `Content-Length` qui déclare plus que `MAX_BODY` reçoit la réponse `413` avant qu'un octet soit
+  lu, là où le corps était d'abord lu jusqu'à un octet au-delà de la limite ; un corps sans longueur, ou plus long que
+  sa longueur ne l'indique, est toujours lu jusqu'à un octet au-delà et pas plus loin. Exige `phil/safe-http`
+  0.3.0-alpha.
+- `OfflineSaleController` lit lui aussi une vente avec `RequestBody::read()`, jusqu'à `MAX_BODY`, 1 Mio, le plafond par
+  défaut de phil/safe-http : un corps plus long reçoit la réponse `413` — avant qu'un octet soit lu quand son
+  `Content-Length` l'indique, sinon dès qu'un octet au-delà du plafond est lu —, là où le corps entier était d'abord lu
+  en mémoire.
+
+## 0.1.4-alpha - 2026-12-01
+
+### Modifié
+
+- Exige `phil/ddd-bundle` 0.3, la version mineure publiée le 2026-12-01, et aucune plus ancienne.
+
+### Sécurité
+
+- Exige `phil/commerce-bundle` 0.5.4-alpha, qui borne le corps d'un webhook de paiement qu'il lit avant que la
+  passerelle le vérifie, et n'accepte plus les versions vulnérables de ses propres dépendances ; les versions
+  antérieures ne sont plus acceptées.
+
+## 0.1.3-alpha - 2026-11-29
+
+### Sécurité
+
+- `TerminalNotificationController`, auquel n'importe qui peut envoyer, vérifiait sa limite de 64 Kio après avoir lu le
+  corps entier. Il lit le flux jusqu'à un octet au-delà de `MAX_BODY` et pas plus loin, avant qu'un adaptateur vérifie
+  la signature.
+
+## 0.1.2-alpha - 2026-11-26
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.2 aussi bien que 0.1 (`^0.1@dev || ^0.2@dev`), pour qu'il s'installe à côté des
+  identifiants typés dans les contrôleurs et le Serializer.
+
+## 0.1.1-alpha - 2026-11-24
+
+### Modifié
+
+- Exige la dernière version mineure de chaque dépendance (`doctrine/orm` 3.8, `symfony/polyfill-php86` 1.43) et de
+  chaque dépendance de développement (`doctrine/dbal` 4.6, `doctrine/doctrine-bundle` 3.4, `doctrine/persistence` 4.2,
+  `symfony/password-hasher` 8.2, …).
+- Il exige `phil/commerce-bundle` 0.5, la version mineure publiée le même soir.
+
+### Corrigé
+
+- Il exige `phil/commerce-bundle` 0.4, la version publiée le 2026-11-20, à côté de laquelle son exigence de 0.2 ou 0.3
+  l'empêchait de s'installer.
+
+### Sécurité
+
+- Le terminal factice signait ses notifications avec le HMAC sous `%kernel.secret%` lui-même, avec lequel d'autres
+  bundles calculaient leurs propres empreintes. `FakePaymentTerminal` dérive sa clé par HKDF-SHA256 sous
+  `phil_commerce_pos.fake_terminal` (`FakePaymentTerminal::USAGE`) ; un test qui signe une notification à la main
+  dérive la même clé.
+
+## 0.1.0-alpha - 2026-11-20
+
+### Ajouté
+
+- `Register` (avec son `RegisterRole`, principale ou mobile, colonne `role`), `CashSession`, `CashMovement`,
+  `RegisterSale` (avec `tip()`, les colonnes `tip` et `currency` de `phil_commerce_pos_sale`, et le `preset` sous
+  lequel elle a été vendue), `SessionPayment`, `HeldSale`, `Layaway`, `ImportedSale`, `Terminal`, `TerminalPayment`,
+  `SalePreset`, `CashierPin` ; `SessionState`, `CashMovementKind`, `LayawayState` ; `CashRounding` ; `PosRefused`,
+  `CashierPinRefused`. Chaque moment est une colonne `datetime_utc_immutable`, gardée en UTC.
+- `Registers`, avec une seule caisse principale par emplacement et des terminaux qui ne prennent les paiements par NIP
+  qu'à une caisse principale ; `CashSessions`, `SessionReport`, `RegisterCheckout`, `RegisterPayments`, `CashTender`,
+  `Layaways`, `OfflineSale`, `OfflineSales` ; `RegisterGateway`, la `PaymentGateway` du noyau pour `cash` et les
+  méthodes consignées. `RegisterCheckout::resume()` reprend une vente mise en attente à la caisse qui l'a mise en
+  attente ou à la caisse principale de son emplacement, et `ring()` reçoit un `SalePreset`, en refusant un panier sans
+  client sous un préréglage qui en identifie un. `CashSessions::report()` lit les pourboires dans les ventes.
+  `Layaways::open()` refuse une commande qui n'est pas passée, ou déjà mise de côté, avec `PosRefused`.
+- Les séances à prix taxes comprises : `CashSessions::open(..., taxIncluded: true)`, colonne `tax_included` ;
+  `RegisterCheckout::start()` établit le prix d'un panier comme sa séance vend, `ring()` refuse un panier dont le prix
+  est établi autrement, les ventes hors ligne suivent leur séance, et une part de pourboire laisse de côté les taxes
+  comprises.
+- Les ventes hors ligne : `OfflineSale` borne `total`, `tip` et les paiements de 0 à 10^12 et une ligne à 100000 unités,
+  et lit `rung_at` en RFC 3339 avec une fraction facultative — `toISOString()` compris —, en refusant une date ou une
+  heure qui n'existe pas. Le port `Application\Contract\OfflineSaleGate` lie le caissier et la séance d'une vente hors
+  ligne à celui qui l'envoie, et `OfflineSaleForbidden`.
+- Des terminaux connectés pilotés par le serveur : le port `Application\Contract\PaymentTerminal`, un adaptateur par
+  processeur, étiqueté `phil_commerce_pos.payment_terminal` ; `TerminalPayments` (débiter, annuler, notifier),
+  `TerminalGateway`, la `PaymentGateway` du noyau pour la méthode des terminaux, `TerminalAdapters`,
+  `TerminalCharge` ; `TerminalNotificationController`, qui répond `200`, `400` ou `413` ; et `FakePaymentTerminal`,
+  l'adaptateur `fake`, réinitialisé par le noyau entre les requêtes.
+- `SalePresets` ; `CustomerDisplay` et `DisplayedCart`, qui ne montrent rien au sujet de la personne ; `TillDraws`,
+  `PendingDraw` et le port `Application\Contract\TillDrawForm`, étiqueté `phil_commerce_pos.till_draw_form`, pour les
+  tirages saisis au comptoir une fois la commande payée ; `CashDifferences` et `CashDifferenceReport` ;
+  `CashierSwitch`, le changement de caissier par NIP — désactivé par défaut, les NIP hachés par Symfony
+  PasswordHasher, les NIP faibles refusés, les tentatives bornées par un limiteur de débit clé par caisse et par
+  utilisateur.
+- `RegisterRepository`, `CashSessionRepository`, `RegisterSaleRepository`, et `DoctrinePosRepository`, dont les
+  requêtes trient avec la `SortDirection` de PHP.
+- `PhilCommercePosBundle`, alias d'extension `phil_commerce_pos` (`recorded_methods`, `tip_label`, `layaway_deposit`,
+  `cash_difference_threshold`, `terminals.method`, `terminals.fake`, `cashier_pin.enabled`, `cashier_pin.limiter`),
+  qui refuse de se charger sans `PhilCommerceBundle` et ajoute `assets/src` aux chemins d'AssetMapper sous
+  `@phil/commerce-pos-bundle`.
+- `OfflineSaleController` ne lit qu'un corps envoyé en `application/json` (`415` sinon), répond `403` pour
+  `OfflineSaleForbidden`, et répond `422` pour une vente mal formée, une vente dont les montants débordent une fois le
+  prix recalculé ou une vente payée par une méthode que la caisse ne prend pas, sans bloquer la file derrière elle.
+- Le contrôleur Stimulus `offline-queue`, chargé à la demande, avec sa file et `IndexedDbStore`, dans `assets/` : les
+  ventes de la caisse principale attendent dans une base IndexedDB. La file ne suit jamais une redirection, pour
+  qu'une séance expirée garde la vente ; elle attend en l'absence de réponse et sur 401, 408, 429 et 5xx, ne compte un
+  2xx comme fait que lorsque son corps nomme la vente, et retire une vente par son identifiant, pour que deux onglets
+  qui vident la même base n'abandonnent rien de non envoyé. `OfflineSales` n'importe que dans la séance d'une caisse
+  principale, et jamais par-dessus une commande existante.
+- La recette Flex dans `recipe/0.1` : le bundle enregistré, ses valeurs par défaut n'exigeant aucun fichier de
+  configuration.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README ; le guide d'installation liste
+  `ext-mbstring` parmi les prérequis.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.
+- Les remboursements sous une clé d'idempotence, celle de `PaymentGateway::refund()` du noyau : `RegisterGateway`
+  consigne un remboursement sous sa clé, pour qu'un remboursement redemandé ne soit consigné qu'une fois ;
+  `TerminalGateway` remet la clé à l'adaptateur, et `PaymentTerminal::refund()` la reçoit, pour le processeur ;
+  `FakePaymentTerminal::refunded()` la liste. `RegisterPayments::refundCash()` et `refundRecorded()` reçoivent la clé :
+  un remboursement en espèces redemandé sous sa clé ne rend rien de plus et ne déplace aucun argent.

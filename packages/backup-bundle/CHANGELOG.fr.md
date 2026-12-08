@@ -1,0 +1,90 @@
+<!-- phil-dev source-sha256=9d0114ef941c48df81ea6e0d5d31461a3848bd290c237e1f200d9470fd0483ea -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/backup-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.3-alpha - 2026-12-01
+
+### Modifié
+
+- `phil:backup:create` et `phil:backup:restore` datent le nouvel ensemble par le service `clock` quand il existe, et
+  par l'horloge globale de `symfony/clock`, `Clock::get()`, autrement, comme le fait `phil:backup:monitor` :
+  `CreateBackupCommand` et `RestoreBackupCommand` prennent l'horloge comme dernier argument, et
+  `ClockSensitiveTrait::mockTime()` fige les trois dans un test. Exige `symfony/clock` 8.2.
+
+### Sécurité
+
+- Exige `phil/backup` 0.1.5-alpha, qui écrit une sauvegarde illisible par les autres utilisateurs de la machine dès son
+  premier octet et ne restaure aucun fichier qu'ils peuvent réécrire ; les versions antérieures ne sont plus acceptées.
+
+## 0.1.2-alpha - 2026-11-24
+
+### Ajouté
+
+- `BackupLock`, un verrou exclusif par répertoire de sauvegarde sur Symfony Lock, détenu par `phil:backup:create` (la
+  sauvegarde et la rotation qui la suit), `phil:backup:restore` (la copie prise d'abord, la restauration et le retrait
+  des copies plus anciennes) et `phil:backup:verify` : une commande qui le trouve pris échoue aussitôt et ne change
+  rien, de sorte qu'une rotation ne retire jamais un ensemble qu'une autre commande écrit ou teste. Configuré sous
+  `lock` — `enabled`, `factory` (un magasin flock dans le répertoire temporaire du système par défaut), `ttl` — ; le
+  bundle exige `symfony/lock`.
+- `phil:backup:monitor` : si la plus récente sauvegarde sans étiquette a été prise il y a moins de
+  `monitor.max_age_hours` heures, 26 par défaut, ou de `--max-age` ; elle sort avec `1` quand ce n'est pas le cas, pour
+  que la surveillance le lise.
+- Le [guide des commandes](doc/fr/commands.md#combien-de-temps-garder-une-copie-étiquetée-anonymized) dit qu'une copie
+  étiquetée `anonymized` contient encore des renseignements personnels, et comment lui donner une durée de
+  conservation.
+
+### Modifié
+
+- Les tests vérifient qu'un processus arrêté est terminé avec `kill -0`, sans `ps`, que certains conteneurs
+  n'installent pas.
+- Exige la dernière mineure de chaque dépendance (`doctrine/dbal` 4.6, `symfony/event-dispatcher-contracts` 3.8).
+
+## 0.1.1-alpha - 2026-11-14
+
+### Ajouté
+
+- `warn_after` (3600 secondes par défaut, nul ou 0 pour jamais) : un outil client encore en cours après ce délai est
+  journalisé comme un avertissement sur le canal `backup`, une seule fois, et annoncé par l'événement
+  `BackupToolRunningLong` — le nom de son outil, l'identifiant de son processus et le seuil, des identifiants seulement
+  — pour que la surveillance puisse distinguer une sauvegarde lente d'une sauvegarde bloquée.
+- `grace_period` (10 secondes par défaut) : le temps donné à un outil client au-delà de son `timeout` pour s'arrêter
+  après SIGTERM avant de recevoir SIGKILL.
+- `ProcessCommandRunner` prend le seuil d'avertissement, le délai de grâce, un journal PSR-3 facultatif et un
+  répartiteur d'événements facultatif après ses arguments existants.
+
+### Modifié
+
+- Un outil client au-delà de son `timeout` reçoit SIGTERM, puis SIGKILL après le délai de grâce, et la sauvegarde
+  échoue avec un `BackupFailed` qui nomme l'outil et la limite, au lieu de la `ProcessTimedOutException` de Symfony
+  Process après un SIGKILL immédiat. `timeout: 0` signifie toujours aucune limite ; un `timeout`, un `warn_after` ou un
+  `grace_period` négatif fait échouer la construction du conteneur.
+
+## 0.1.0-alpha - 2026-11-11
+
+### Ajouté
+
+- `DatabaseClients` : le client `phil/backup` d'une connexion Doctrine DBAL — SQLite, MySQL, MariaDB ou PostgreSQL —
+  selon ses paramètres, sans se connecter ; une base SQLite en mémoire ou une autre plateforme refusées.
+- `ProcessCommandRunner` : les outils clients trouvés dans le `PATH` ou là où le dit la configuration, exécutés avec
+  Symfony Process sans interpréteur de commandes, avec une limite de temps facultative, leur sortie rendue.
+- `PhilBackupBundle` : les clés `connection`, `directory`, `binaries`, `timeout`, `key`, `allow_unencrypted`, `media`,
+  `rotation`, `restore` et `verify` ; une configuration sans clé refusée sauf si `allow_unencrypted` est vrai ;
+  `Backups` sur le client, le répertoire, le chiffrement quand une clé est donnée, l'archive
+  des médias et la rotation quand elle est réglée, et le `RestoreGuard` ; avec une clé, les sauvegardes en clair
+  refusées à la restauration et à la vérification sauf si `allow_unencrypted` est vrai ; un mauvais nom de média fait
+  échouer la construction.
+- `phil:backup:create` (`--label`, `--no-media`, `--no-rotate`) : un nouvel ensemble, puis les ensembles échus retirés.
+- `phil:backup:restore` (`--confirm`, `--database`, `--no-media`, `--prune`) : refusée en production sauf si
+  `PHIL_BACKUP_ALLOW_PRODUCTION_RESTORE` nomme la base de données, sans `--confirm`, ou sans le nom de la base retapé,
+  demandé sur une console interactive ; le contenu actuel sauvegardé d'abord comme `before-restore`, les
+  `restore.keep_before_restore` plus récentes de ces copies gardées une fois la restauration réussie ; les fichiers
+  médias que l'ensemble ne contient pas retirés avec `--prune`.
+- `phil:backup:verify` : le test de restauration, dans un fichier SQLite temporaire ou dans la base de travail de
+  `verify.database`, avec l'archive des médias lue en entier.
+- La documentation dans `doc/`, un fichier par sujet, indexé par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.

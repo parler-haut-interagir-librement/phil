@@ -1,0 +1,92 @@
+<!-- phil-dev source-sha256=7f285ea7d6bb560fbafde405ef24884b394ae65201f29c0a0aa6d3554e4524fc -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/legal-notices-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Corrigé
+
+- Les pages affichent la date d'entrée en vigueur d'une version comme le jour de la configuration, un jour UTC : Twig la
+  dessinait dans le fuseau horaire par défaut de PHP, où une version en vigueur depuis le 1er janvier se lisait « depuis
+  le 31 décembre » à l'ouest de Greenwich.
+
+## 0.1.2-alpha - 2026-12-01
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.4, la version mineure de sa branche principale et
+  aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+- `TwigExtraExtensionPass`, qui reçoit le service et la classe de l'extension du bundle, prend la place
+  d'`IntlExtensionPass` et garde dans Twig une seule extension de twig/intl-extra et une seule de twig/string-extra.
+
+### Corrigé
+
+- Les liens du pied de page gardent les majuscules avec lesquelles leurs libellés sont écrits : le filtre `u.title` de
+  `twig/string-extra`, désormais exigé, met une majuscule à la première lettre là où `capitalize` mettait les autres en
+  minuscules, `WCAG statement` plutôt que `Wcag statement`. Le bundle enregistre cette extension, retirée quand
+  l'application enregistre la sienne.
+
+## 0.1.1-alpha - 2026-11-25
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/markup` 0.3 et `phil/privacy-bundle` 0.3, les versions mineures de
+  leurs branches principales et aucune plus ancienne, pour que le paquet s'installe seul à côté de ces paquets.
+- Exige la dernière version mineure de chaque dépendance (`twig/twig` 3.31, `symfony/ux-twig-component` 3.8,
+  `symfony/translation-contracts` 3.8, `twig/intl-extra` 3.31) et de chaque dépendance de développement
+  (`symfony/ux-toolkit` 3.8, `twig/extra-bundle` 3.31, `twig/html-extra` 3.31).
+- Les dépendances de développement exigent `twig/html-extra` 3.31.1 ou plus récent, qui corrige les avis sur son bac à
+  sable publiés le 2026-11-24.
+
+### Corrigé
+
+- Une application où TwigExtraBundle et sa partie intl sont activés n'échoue plus avec « Unable to register extension
+  IntlExtension as it is already registered » : le bundle enregistre son extension de twig/intl-extra, et la passe de
+  compilation `IntlExtensionPass` la retire quand une autre extension Twig de cette classe est enregistrée, avant que
+  TwigBundle ajoute les extensions à Twig. La vérification de `twig_extra` parmi les extensions, qui ne le voyait jamais
+  pendant le chargement du bundle, a disparu.
+
+### Sécurité
+
+- Exige `twig/twig` 3.31.1 ou plus récent, qui corrige les avis sur son bac à sable publiés le 2026-11-24.
+
+## 0.1.0-alpha - 2026-11-15
+
+### Ajouté
+
+- `PhilLegalNoticesBundle` et sa configuration `phil_legal_notices` : l'identité du site, les versions des mentions
+  légales et de la politique de confidentialité avec leurs corps en ligne ou dans des fichiers, une source de
+  l'application à la place, les durées de conservation, les catégories de consentement, le moteur de rendu, les pages,
+  le pied de page et la section du plan du site.
+- Les vérifications de la construction du conteneur : l'identité, chaque version, les catégories de consentement, les
+  fichiers des corps, et les champs qu'exige chaque document publié ou retiré.
+- `ConfigDocumentSource`, les versions de la configuration, construites une fois.
+- `MarkupBody`, les corps rendus et purifiés par phil/markup ; le moteur de rendu en texte brut sans lui.
+- `ScheduleRetentionDurations`, les durées de conservation du calendrier de phil/privacy-bundle, avec leurs libellés
+  par langue ; `ConfiguredConsentCategories`, les catégories de consentement de la configuration.
+- `DocumentController` et les routes de `config/routes.php` : `/legal` et `/privacy`, leur `/history` et chaque version
+  à `/v{number}`, mises en cache, avec leur `Content-Language` ; les gabarits en anglais et en français, chaque mot et
+  signe de ponctuation tiré du domaine de traduction `phil_legal_notices`, les durées de conservation et les catégories
+  de consentement sous la politique de confidentialité, leurs témoins en liste dans la langue de la page par le filtre
+  `format_list` de twig/intl-extra, dont le bundle enregistre l'extension quand TwigExtraBundle ne le fait pas.
+- Les pages dessinées par les recettes `badge` et `table` de la trousse PHIL UX, ou de la trousse Shadcn du Toolkit sur
+  Tailwind, installées par le Symfony UX Toolkit et listées dans `PhilLegalNoticesBundle::RECIPES` ; `KitComponents`,
+  `KitSubdirectoryPass` et l'option `pages.kit_subdirectory`, qui les nomment d'après le sous-répertoire des composants
+  du Toolkit.
+- `FooterLinks` et les fonctions Twig `phil_legal_notices_links()` et `phil_legal_notices_kit()`, déclarées par
+  attributs sur le *runtime* `LegalNoticesExtension`, avec les politiques de phil/terms-bundle et les liens des services
+  étiquetés `phil_legal_notices.footer_link`, par `FooterLinkProvider` ; le gabarit `_links.html.twig`.
+- `phil:legal-notices:check`, ce qui manque aux documents publics ; `phil:legal-notices:announce`, un
+  `DocumentPublished` pour chaque version publiée dans les derniers jours.
+- `LegalUrlProvider`, les pages des documents en vigueur pour phil/sitemap-bundle.
+- `LegalPagesStructuredData`, les pages des documents comme nœuds `WebPage` pour phil/structured-data-bundle.
+- La recette Flex dans `recipe/0.1` : le bundle enregistré, les routes en anglais et en français, une configuration
+  dont les mentions légales et la politique de confidentialité sont des brouillons, et leurs corps dans `legal/`, en
+  anglais et en français.
+- La documentation dans `doc/`, indexée par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.

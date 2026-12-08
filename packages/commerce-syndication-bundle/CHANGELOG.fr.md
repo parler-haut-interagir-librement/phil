@@ -1,0 +1,143 @@
+<!-- phil-dev source-sha256=655d7d638408dfb5512fee32ca1090d961c634dc53c3ef672149ec2cfe6a3da9 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/commerce-syndication-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.5-alpha.
+
+### Modifié
+
+- Exige `phil/safe-http` 0.3.0-alpha et `phil/url` 0.1.6-alpha, publiées en même temps que cette version ; les
+  versions antérieures ne sont plus acceptées.
+- Les tests donnent leurs instants en UTC, comme les horloges simulées : exécuté hors UTC, un message signé semblait
+  vieux de plusieurs heures et était refusé avec un 400.
+
+### Sécurité
+
+- `SyndicationWebhookController` lit la notification d'un partenaire avec `RequestBody::read()` de phil/safe-http : un
+  `Content-Length` qui déclare plus que `MAX_BYTES` reçoit `413` avant qu'un octet soit lu et avant que la signature
+  soit vérifiée, là où le corps était d'abord lu jusqu'à un octet au-delà de la limite ; un corps sans longueur, ou
+  plus long que ce que dit sa longueur, est encore lu jusqu'à un octet au-delà, et pas plus loin.
+
+## 0.1.4-alpha - 2026-12-01
+
+### Modifié
+
+- Exige `phil/ddd-bundle` 0.3, la version mineure publiée le 2026-12-01, et aucune plus ancienne.
+
+### Sécurité
+
+- Exige `phil/commerce-bundle` 0.5.4-alpha, qui borne le corps d'un webhook de paiement qu'il lit avant que la
+  passerelle le vérifie, et n'accepte plus les versions vulnérables de ses propres dépendances ; les versions
+  antérieures ne sont plus acceptées.
+- Exige `phil/safe-http` 0.2.5-alpha, qui refuse une redirection de HTTPS vers HTTP et garde les secrets d'une adresse
+  hors de ses messages d'erreur, et n'accepte plus les versions vulnérables de ses propres dépendances ; les versions
+  antérieures ne sont plus acceptées.
+- Exige `phil/url` 0.1.2-alpha, qui lit un chemin comme un navigateur l'ouvre, pour que `..` et ses encodages ne
+  franchissent plus un préfixe permis ; les versions antérieures ne sont plus acceptées.
+- `HttpClientTransport` envoyait les messages d'un partenaire avec le client HTTP brut, à n'importe quelle adresse que
+  nommait son point d'accès, et le point d'accès d'un partenaire était seulement vérifié pour commencer par
+  `https://` : un point d'accès sur la boucle locale, un réseau privé ou une adresse de métadonnées infonuagiques était
+  atteint par le messager. Le point d'accès est maintenant lu par `phil/url` et gardé sous sa forme canonique, une
+  adresse https d'un nom d'hôte public, jamais une adresse IP, `localhost`, un nom simple, ni un nom d'utilisateur ou
+  un mot de passe ; le refus nomme le partenaire, jamais l'adresse. Le transport envoie par `phil/safe-http`, dont le
+  `SafeHttpClient` enveloppe le client dans le `NoPrivateNetworkHttpClient` de Symfony : un hôte qui est ou se résout
+  en une adresse de boucle locale, privée, lien-local ou réservée est refusé, aucune redirection n'est suivie, et l'un
+  comme l'autre donnent le statut `0`, réessayé comme une absence de réponse. `HttpClientTransport` reçoit un
+  `SafeHttpClient`, `HttpClientTransport::limits()` donne les limites d'une livraison, et le bundle enregistre le
+  client comme `phil_commerce_syndication.http_client`, réinitialisé entre les messages d'un *worker*. Il exige
+  `phil/url`, `phil/safe-http` et `symfony/service-contracts`.
+
+## 0.1.3-alpha - 2026-11-29
+
+### Sécurité
+
+- `SyndicationWebhookController` lisait le corps entier avant que l'`Inbox` vérifie sa signature, sans limite. Il lit
+  le flux jusqu'à un octet au-delà de `SyndicationWebhookController::MAX_BYTES`, 1 Mio, et pas plus loin, répond
+  `413` au-delà, et la signature est vérifiée sur les octets reçus.
+
+## 0.1.2-alpha - 2026-11-26
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.2 aussi bien que 0.1 (`^0.1@dev || ^0.2@dev`), pour qu'il s'installe à côté des
+  identifiants typés dans les contrôleurs et le Serializer.
+
+## 0.1.1-alpha - 2026-11-24
+
+### Modifié
+
+- Exige la dernière version mineure de chaque dépendance (`doctrine/orm` 3.8, `doctrine/dbal` 4.6,
+  `symfony/polyfill-php86` 1.43) et de chaque dépendance de développement (`doctrine/doctrine-bundle` 3.4,
+  `doctrine/persistence` 4.2, `symfony/http-client-contracts` 3.8).
+
+### Corrigé
+
+- Il exige `phil/commerce-bundle` 0.4, la version publiée le 2026-11-20, à côté de laquelle son exigence de 0.2 ou 0.3
+  l'empêchait de s'installer.
+
+### Modifié
+
+- Il exige `phil/commerce-bundle` 0.5, la version mineure publiée le soir même.
+
+## 0.1.0-alpha - 2026-11-20
+
+### Ajouté
+
+- `Partner`, `PartnerRole`, `OutgoingMessage`, `ReceivedMessage`, `SyndicatedProduct`, `FeedItem`, `LedgerEntry`, dont
+  l'écriture d'une commande garde ses lignes (`lines`, `unitCostOf()`, `quantityOf()`) et dont `credit()` consigne un
+  retour sous son `return_number`, unique par partenaire, commande et retour ;
+  `SyndicationRefused` et `UnknownPartner`. `ReceivedMessage` a pour clé le partenaire et l'identifiant.
+  `OutgoingMessage::refused()`, `givenUpAt()`, `claim()` et `claimedUntil()`, colonnes `given_up_at` et
+  `claimed_until`.
+- `PublishedPrice` et `PublishedPriceRepository`, table `phil_commerce_syndication_published_price` : les prix qu'un
+  fournisseur a publiés à chaque revendeur, une fois par changement. `pricesInEffectSince()` reçoit une liste d'UGS et
+  rend les prix en vigueur indexés par UGS, si bien qu'`Inbox` lit ceux de chaque ligne d'une commande transmise en
+  deux requêtes, après avoir vérifié chaque ligne ; `latestPrices()` donne le dernier prix d'une UGS envoyé à plusieurs
+  revendeurs, en une requête.
+- `FedSku`, table `phil_commerce_syndication_fed_sku`, une ligne par revendeur et UGS alimentée, tenue par l'écouteur
+  `onFlush` `FedSkuIndex` ; `PartnerRepository::resellersFed()`, par lequel `Publisher` trouve les revendeurs que
+  concerne la mise à jour d'un produit sans lire la liste de chaque revendeur.
+- `Partners`, `Publisher`, `Forwarder`, `Inbox`, `Courier`, `Ledger`, `PartnerKey`, `ForwardedOrder` ;
+  `SyndicatedSellables`, le `SellableResolver` et la `SellableAvailability` du cœur pour le type `syndicated`.
+  `Publisher` et `Inbox` reçoivent un `PublishedPriceRepository`, et `Inbox` les `cost_grace_days`. Le `Courier`
+  réclame chaque message avant de l'envoyer, abandonne un message tout de suite sur un 4xx autre que 404, 408, 425 et
+  429, et retient les autres messages d'un partenaire pour l'exécution dès que l'un échoue.
+- `order.forwarded` : une ligne doit porter un coût publié à ce revendeur dans la fenêtre de grâce, et le grand livre
+  consigne le chiffre propre au fournisseur ; un numéro de commande de plus de 64 caractères, ou des montants qui
+  débordent, sont refusés comme illisibles (`400`).
+- Les ports `MessageTransport` et `ForwardedOrderHandler`, ce dernier étiqueté
+  `phil_commerce_syndication.forwarded_order_handler` par l'autoconfiguration.
+- Le suivi des expéditions : `shipment.sent`, `ShipmentTracking` (`notify()` chez le fournisseur, une fois par colis),
+  `PartnerShipment` et `PartnerShipmentRepository`, table `phil_commerce_syndication_shipment` ; le port
+  `PartnerShipmentHandler`, étiqueté `phil_commerce_syndication.shipment_handler`. Seule une commande inscrite au grand
+  livre avec le partenaire est suivie, dans les limites de ses UGS et de ses unités.
+- Les retours : `return.requested` et `return.received`, `PartnerReturns` (`request()` chez le revendeur, `receive()`
+  chez le fournisseur), `PartnerReturn`, `ReturnState` et `PartnerReturnRepository`, table
+  `phil_commerce_syndication_return` ; le port `PartnerReturnHandler`, étiqueté
+  `phil_commerce_syndication.return_handler`. Rien de plus n'est retourné que ce que contient la commande moins les
+  retours antérieurs, le crédit est calculé par chaque partie à partir de son propre grand livre et un crédit
+  différent est refusé ; `LedgerRepository::entriesOf()`, et `findEntry()` lit l'écriture propre à la commande.
+- `MessageData`, qui lit les données d'un message reçu champ par champ ; la cible de fuzz `partner-messages`.
+- `PartnerRepository`, `MessageRepository` (avec `wasReceived()`, qui reçoit le partenaire, `claim()`,
+  `purgeOutgoing()` et `purgeReceived()`), `SyndicatedProductRepository`, `LedgerRepository`, et
+  `DoctrineSyndicationRepository`, ses requêtes triées par le `\SortDirection` de PHP grâce à
+  `symfony/polyfill-php86` ; chaque colonne d'instant un `datetime_utc_immutable`, écrite et lue en UTC, le bundle
+  exigeant `doctrine/dbal`.
+- `PhilCommerceSyndicationBundle`, alias d'extension `phil_commerce_syndication` (`identity`, `signing_key`,
+  `tolerance`, `max_attempts`, `cost_grace_days`, `retention_days`), qui refuse de se charger sans
+  `PhilCommerceBundle`.
+- `SyndicationWebhookController`, `HttpClientTransport` et la commande `phil:commerce-syndication:deliver`.
+- Loi 25 : `ship_to` est vidé d'un message sortant une fois qu'il est livré ou abandonné, et `MessageRetention` avec la
+  commande `phil:commerce-syndication:purge` supprime les messages après `retention_days`.
+- La recette Flex dans `recipe/0.1` : le bundle enregistré, `config/packages/phil_commerce_syndication.yaml` sur les
+  variables d'environnement `SYNDICATION_IDENTITY` et `SYNDICATION_SIGNING_KEY`, et la route des partenaires dans
+  `config/routes/phil_commerce_syndication.yaml`.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.

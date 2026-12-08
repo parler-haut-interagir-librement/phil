@@ -1,0 +1,80 @@
+<!-- phil-dev source-sha256=4f3fd10af1815ee247584c9c09946ea610076374e3e75d9b0b370881ea11e6aa -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/saml-sp` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Modifié
+
+- Exige `phil/safe-http` 0.3.0-alpha, publiée en même temps que cette version ; les versions antérieures ne sont plus
+  acceptées.
+
+### Sécurité
+
+- Les messages de `SafeHttpMetadataFetcher`, et du lecteur de métadonnées pour une adresse de service qu'il refuse,
+  montrent l'adresse par sa seule origine, `/…` tenant lieu de son chemin, de sa requête et de son fragment. Exige
+  `phil/url` 0.1.6-alpha ; les versions antérieures ne sont plus acceptées.
+
+## 0.1.1-alpha - 2026-12-01
+
+### Sécurité
+
+- Exige `phil/safe-http` 0.2.5-alpha, qui refuse une redirection de HTTPS vers HTTP et garde les secrets d'une adresse
+  hors de ses messages d'erreur, et n'accepte plus les versions vulnérables de ses propres dépendances ; les versions
+  antérieures ne sont plus acceptées.
+
+## 0.1.0-alpha - 2026-11-24
+
+### Ajouté
+
+- `SafeXml` et `XmlBudget` : les documents venus de l'extérieur lus en UTF-8, sans DOCTYPE, entité ni instruction de
+  traitement, sans jamais atteindre le réseau, dans un budget d'octets, de profondeur et de nœuds (256 Kio, 32 niveaux,
+  10 000 nœuds pour un message ; 4 Mio, 48 niveaux, 200 000 nœuds pour des métadonnées).
+- `Certificate`, `PrivateKey` et `KeyPair` : les certificats X.509 tirés de PEM ou de DER en base64, avec leur échéance
+  et leur empreinte ; les clés privées RSA cachées des *dumps* ; les paires vérifiées pour qu'elles correspondent.
+- `SignatureVerifier` : les signatures XML enveloppées sur un élément — une signature, une référence à l'identifiant
+  unique propre à l'élément, la C14N exclusive avec sa liste de préfixes, les seules transformations enveloppée et
+  C14N exclusive, RSA avec SHA-256 et plus, SHA-1 seulement quand `SignaturePolicy` le permet, des clés RSA de 2048
+  bits ou plus, les seuls certificats de confiance, jamais `KeyInfo` ; `Signer` : les mêmes signatures écrites après
+  l'`Issuer`.
+- `Decrypter` : les assertions chiffrées avec RSA-OAEP (`rsa-oaep-mgf1p`, `xmlenc11#rsa-oaep`) et AES-GCM ou AES-CBC,
+  la clé chiffrée dans les données ou à côté, chaque échec se lisant de la même façon.
+- `MessageFactory` : `AuthnRequest` (authentification forcée ou passive, format de l'identifiant de nom),
+  `LogoutRequest` et `LogoutResponse`, avec des identifiants de 160 bits aléatoires ; `MessageSender`, `HttpRedirect`
+  et `HttpPost` : la liaison HTTP-Redirect avec sa requête signée, vérifiée sur la requête telle que reçue et
+  décompressée dans le budget, et la liaison HTTP-POST signée à l'intérieur.
+- `ResponseProcessor` : le profil Web Browser SSO sur HTTP-POST — exactement une assertion, enfant direct de la
+  réponse, des identifiants uniques, les signatures vérifiées sur les éléments lus, l'assertion signée sauf
+  configuration contraire, le statut, l'émetteur, la destination, le destinataire, l'audience, `InResponseTo`, les
+  moments dans une dérive d'horloge, les assertions chiffrées, les réponses non sollicitées seulement quand elles sont
+  permises, le rejeu refusé — qui retourne une `SamlIdentity` ; `SecurityPolicy` avec la dérive d'horloge, l'âge d'une
+  réponse, la politique de signature et le budget.
+- `LogoutProcessor` : les requêtes et les réponses de déconnexion du fournisseur d'identité, signées dans la requête
+  ou à l'intérieur, vérifiées pour l'émetteur, la destination, les moments et la requête à laquelle elles répondent.
+- `MetadataReader` : les métadonnées d'un fournisseur d'identité tirées d'un `EntityDescriptor` ou d'un
+  `EntitiesDescriptor`, leur signature vérifiée quand des certificats sont de confiance, les services HTTPS lus par
+  phil/url, les certificats de signature pour un renouvellement ; `MetadataLoader` : à partir de XML ou de son adresse,
+  en cache, les métadonnées échues refusées ; `SafeHttpMetadataFetcher` par phil/safe-http ;
+  `ServiceProviderMetadata` : les métadonnées du fournisseur de services.
+- `AttributeMap` : les attributs de chaque `UserField`, avec des préréglages pour Microsoft Entra ID, Okta et les noms
+  LDAP et eduPerson ; `SamlIdentity` : l'identifiant de nom, la session, les attributs et les champs mappés,
+  `subject()`.
+- `ReplayGuard` et `PendingRequests` : les ports des assertions acceptées et des requêtes qui attendent leur réponse,
+  sur un pool PSR-6 (`CacheReplayGuard`, `CachePendingRequests`) ou en mémoire.
+- `DbalReplayGuard` : les assertions acceptées dans une table d'une connexion Doctrine DBAL
+  (`phil_saml_used_assertion` par défaut), indexées par le SHA-256 de l'émetteur et de l'identifiant, comparées octet
+  par octet, l'échéance en UTC ; la première utilisation est une seule insertion atomique sur la clé primaire, refusée
+  par la base de données pour un deuxième serveur, sans lecture avant elle ; `purge()` supprime les lignes échues,
+  `configureSchema()` ajoute la table au schéma d'une migration ; `doctrine/dbal` suggéré.
+- Des jeux de réponses ayant la forme de celles qu'envoient Microsoft Entra ID et Okta, signés et chiffrés avec des
+  clés de test, et les attaques par enveloppement de signature, par modification, par commentaire, par clé étrangère,
+  sans signature et par SHA-1 ; la cible de fuzz `saml-xml` ; le banc d'essai `ResponseBench`.
+- La documentation dans `doc/`, un fichier par sujet, indexé par le README ; `CONTRIBUTING.md`, `SECURITY.md` et
+  `CODE_OF_CONDUCT.md`.

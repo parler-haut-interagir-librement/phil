@@ -1,0 +1,131 @@
+<!-- phil-dev source-sha256=de19523bcb9f5ac95a9f5a9242d01e69b29148e9f6104fe0493ee3239051e137 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/forms-autosave` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.2-alpha.
+
+### Sécurité
+
+- `DraftController::save()` lit le corps d'un `PUT` avec `RequestBody::read()` de phil/safe-http, jusqu'à deux fois
+  `server.max_bytes` : un corps plus long reçoit la réponse `413` avant qu'un octet soit lu quand son `Content-Length`
+  l'indique, sinon dès qu'un octet au-delà du plafond est lu. Le corps entier était d'abord lu en mémoire, quelle que
+  soit sa longueur, et seulement ensuite comparé à la borne. Exige `phil/safe-http` 0.3.0-alpha.
+
+## 0.3.1-alpha - 2026-11-25
+
+### Modifié
+
+- Exige la dernière version mineure de chaque dépendance (`symfony/service-contracts` 3.8,
+  `symfony/translation-contracts` 3.8) et de chaque dépendance de développement (`doctrine/orm` 3.8,
+  `doctrine/dbal` 4.6, `doctrine/doctrine-bundle` 3.4, `twig/twig` 3.31, …).
+- Les dépendances de développement exigent `twig/twig` 3.31.1 ou plus récent, qui corrige les avis sur son bac à sable
+  publiés le 2026-11-24.
+
+### Sécurité
+
+- Les noms des brouillons et de leurs propriétaires étaient le HMAC sous le secret lui-même, `%kernel.secret%` par
+  défaut, la même empreinte que d'autres bundles gardaient pour le même utilisateur. `DraftKeys` dérive sa clé par
+  HKDF-SHA256 sous `phil_forms_autosave.draft_key` (`DraftKeys::USAGE`). Un brouillon enregistré avant la mise à jour
+  n'est plus trouvé : il est enregistré de nouveau au prochain changement.
+
+## 0.3.0-alpha - 2026-11-20
+
+La clé d'un brouillon gardé sur le serveur se compare octet par octet sur MySQL et MariaDB. Voir
+[Mise à niveau depuis 0.2](doc/fr/server-store.md#mise-à-niveau-depuis-02).
+
+### Ajouté
+
+- `Infrastructure\Doctrine\BinaryKeysListener`, sur l'événement `loadClassMetadata` de l'ORM et enregistré avec le
+  stockage Doctrine, et ses `FIELDS` : les champs qui se comparent octet par octet sur MySQL et MariaDB.
+
+### Modifié
+
+- Sur MySQL et MariaDB, `owner` et `draft_key` de `phil_form_draft` prennent le jeu de caractères `utf8mb4` et la
+  collation `utf8mb4_bin` dans le schéma que génère l'ORM, par `Infrastructure\Doctrine\BinaryKeysListener`.
+  PostgreSQL et SQLite gardent leur valeur par défaut, qui compare déjà les octets. La migration, qu'écrit
+  `doctrine:migrations:diff` :
+
+  ```sql
+  -- MySQL and MariaDB
+  ALTER TABLE phil_form_draft
+      MODIFY owner VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+      MODIFY draft_key VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL;
+  -- PostgreSQL and SQLite: nothing to run.
+  ```
+
+  Appliquez-la avec `doctrine:migrations:migrate`, ou exécutez l'instruction à la main sur MySQL et MariaDB ; voir le
+  [guide de mise à niveau](doc/fr/server-store.md#mise-à-niveau-depuis-02).
+
+### Corrigé
+
+- Sous la collation par défaut insensible à la casse de MySQL et MariaDB, le brouillon `AbcdefghijklmnoP` était lu,
+  remplacé et supprimé pour `abcdefghijklmnop`, et un premier enregistrement de l'un échouait avec `409` tant que
+  l'autre existait.
+
+## 0.2.0-alpha - 2026-11-14
+
+### Modifié
+
+- `DraftStore::remove(Draft $read)` : un brouillon n'est supprimé que tant que le brouillon stocké est encore celui qui
+  a été lu, avec la même révision et la même expiration ; `DoctrineDraftStore` supprime par
+  `DELETE … WHERE revision = ? AND expires_at = ?`, `InMemoryDraftStore` compare les mêmes. Un stockage de
+  l'application l'implémente.
+
+### Corrigé
+
+- Deux enregistrements sur le même brouillon expiré ne suppriment plus le brouillon l'un de l'autre : le second est un
+  `RevisionConflict`, avec la réponse `409`, au lieu de retirer la révision que le premier a enregistrée.
+- Un brouillon lu alors qu'il ne s'ouvre plus n'est plus supprimé quand une autre révision a été enregistrée entre-temps.
+
+## 0.1.0-alpha - 2026-11-12
+
+### Ajouté
+
+- `DraftKey` : le nom opaque d'un brouillon, de 16 à 64 caractères sûrs pour une URL ; `DraftContent` : la version de
+  la structure d'un formulaire et les valeurs de ses champs par nom, bornées, lues et écrites en JSON ; `InvalidDraft`,
+  et `AutosaveException` pour chaque exception du bundle.
+- `Draft` : un brouillon gardé sur le serveur sous l'empreinte à clé de son propriétaire et sa clé, versionné par une
+  révision pour qu'un enregistrement ne remplace que la révision lue, son contenu scellé, gardé jusqu'à son expiration,
+  associé pour Doctrine à la table `phil_form_draft`.
+- `DraftKeys` : les clés des brouillons et les empreintes de leurs propriétaires, dérivées avec un secret de
+  l'application.
+- `Drafts` : lire, enregistrer par révision, abandonner et purger les brouillons d'un utilisateur ; un brouillon expiré
+  compte pour aucun, celui qui ne s'ouvre plus est supprimé ; `DraftCopy`, `RevisionConflict` et `DraftTooLarge`.
+- Les ports `DraftStore`, `DraftOwner` et `DraftSealer` ; `DoctrineDraftStore`, par de simples requêtes et par
+  comparaison et échange ; `InMemoryDraftStore`, pour les tests ; `TokenDraftOwner`, l'utilisateur de Symfony
+  Security ; `KeyManagementSealer`, par le chiffrement d'enveloppe du composant KeyManagement de Symfony sous
+  `server.key`, par le client que nomme `server.kms` (`symfony/key-management` suggéré) ; `PlainSealer`, quand le
+  chiffrement est désactivé.
+- `AutosaveTypeExtension` : l'option `autosave` de chaque formulaire — sur un formulaire racine, le contrôleur, la clé
+  dérivée du formulaire, de son sujet et de son utilisateur, la version de structure tirée de `FormStructure`, les
+  réglages et les libellés d'`AutosaveLabels` sur sa balise, et avec le stockage serveur l'URL du brouillon et son
+  témoin CSRF ; sur un champ, `false` l'exclut et `true` l'inclut ; le champ de `phil/block-editor-bundle` inclus, son
+  éditeur monté de nouveau à la restauration.
+- `SubmittedDraft` et `DoneCookie` : un formulaire soumis gardé dans la requête et, s'il est encore valide quand la
+  réponse part, son brouillon supprimé sur le serveur et sa clé placée dans le témoin `phil_forms_autosave_done` pour
+  le navigateur.
+- `DraftController`, `DraftRequest` et `Routes` : les points de terminaison des brouillons du serveur, `GET`, `PUT` et
+  `DELETE` sur un chemin par clé, chacun derrière l'en-tête du contrôleur et le jeton CSRF sans état de Symfony,
+  jamais mis en cache.
+- `PurgeCommand` : `phil:forms-autosave:purge`, les brouillons expirés du serveur supprimés.
+- `PhilFormsAutosaveBundle`, configuré sous `phil_forms_autosave` : `secret`, `ttl`, `debounce`, `max_bytes`, et
+  `server` avec `enabled`, `store`, `connection`, `encrypt`, `key`, `kms`, `max_bytes` et `owner` ; la table des
+  brouillons associée quand le stockage serveur est activé, le jeton CSRF listé parmi les jetons sans état, le
+  contrôleur et sa feuille de style donnés à AssetMapper ; `ServerStorePass`, qui complète le propriétaire et le
+  scelleur et dit ce qui manque au stockage serveur.
+- Le contrôleur Stimulus `autosave` : les brouillons enregistrés dans le stockage local dès que la saisie s'arrête et
+  quand le formulaire est envoyé ou la page quittée, restaurés avec un avis qui permet de les abandonner, gardés tels
+  que soumis après une soumission invalide, oubliés quand le serveur dit que le formulaire a été envoyé ; avec le
+  stockage serveur, enregistrés par révision et un brouillon plus récent signalé par un avis qui permet de l'utiliser
+  ou de garder celui-ci ; une région active polie ; ses modules `fields`, `storage`, `debounce`, `csrf`, `server` et
+  `ui`.
+- `templates/status.html.twig`, la feuille de style `forms-autosave.css`, et les traductions des libellés en anglais et
+  en français, domaine `phil_forms_autosave`.
+- Une cible de fuzz sur le lecteur des brouillons stockés.

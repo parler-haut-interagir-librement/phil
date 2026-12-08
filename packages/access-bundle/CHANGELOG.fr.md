@@ -1,0 +1,114 @@
+<!-- phil-dev source-sha256=169694c1ee09ea27e20b1c6afefb2d0bcc804d2d5de900235a5d896b8826994d -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/access-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.2.2-alpha - 2026-11-25
+
+### Modifié
+
+- Exige la dernière version mineure de chaque dépendance (`doctrine/dbal` 4.6, `twig/twig` 3.31,
+  `symfony/ux-twig-component` 3.8) et de chaque dépendance de développement (`doctrine/orm` 3.8,
+  `easycorp/easyadmin-bundle` 5.10, `phil/ux-kit` 0.5, `symfony/dom-crawler` 8.2).
+- Les dépendances de développement exigent `easycorp/easyadmin-bundle` 5.10.4 ou plus récent, la version qui corrige
+  GHSA-rrpv-c5fp-ppxr, une autocomplétion qui utilisait des champs et des pages que l'utilisateur n'a pas le droit de
+  voir, et GHSA-jqfc-9phg-ghr7, des liens fabriqués qui changeaient la cible des boutons de suppression et des bascules
+  booléennes. EasyAdmin vérifie alors la permission d'entité d'une autocomplétion avec un sujet `null` sur la page
+  `new`, ce qu'`AccessVoter` n'accorde pas : [EasyAdmin](doc/fr/easyadmin.md) montre l'expression qui garde ces champs.
+
+### Sécurité
+
+- Exige `twig/twig` 3.31.1 ou plus récent, qui corrige les avis sur son bac à sable publiés le 2026-11-24.
+- Entre en conflit avec `easycorp/easyadmin-bundle` sous la 5.10.4, la version qui corrige GHSA-rrpv-c5fp-ppxr et
+  GHSA-jqfc-9phg-ghr7 : une application ne peut pas installer ce bundle à côté d'un EasyAdmin vulnérable, qui reste
+  facultatif.
+
+## 0.2.1-alpha - 2026-11-18
+
+Tous les locataires peuvent être purgés en une seule exécution.
+
+### Ajouté
+
+- `phil:access:purge --all-tenants` : chaque locataire dont la partition contient des tuples, entré tour à tour par le
+  contexte de locataire, purgé puis quitté, même quand sa purge échoue ; un rapport par locataire, et la sortie `1`
+  quand l'une a échoué. Refusé quand les tuples ne sont pas partitionnés par locataire, avec `--tenant`, ou sans liste
+  de partitions. `Application\Contract\TuplePartitions`, les partitions qui contiennent des tuples, et
+  `Infrastructure\Dbal\DbalTuplePartitions`, sa valeur par défaut avec le stockage DBAL.
+- La documentation de la purge de tous les locataires.
+
+### Modifié
+
+- Le README précise que les organisations et leurs rôles viennent de `phil/organizations-bundle`, désormais publié.
+
+## 0.2.0-alpha - 2026-11-17
+
+« Voir en tant que ce membre » reste dans l'espace de l'administrateur et est en lecture seule pour toute
+l'application, et les tuples sont partitionnés par locataire. Voir [Mise à niveau depuis 0.1](doc/fr/tenants.md#mise-à-niveau-depuis-01).
+
+### Ajouté
+
+- L'option `partition` — `auto`, `tenant` ou `single` — et `Infrastructure\Tenancy\TenancyTupleScope`, le locataire
+  actif de `phil/tenancy-bundle` comme partition des tuples, en échec fermé hors d'un locataire.
+- `Infrastructure\Http\ViewAsGuard`, sur `kernel.controller` : pendant une vue, une requête dont la méthode n'est pas
+  sûre reçoit une réponse 403 et est journalisée ; les attributs `#[AllowedDuringViewAs]` et `#[RefusedDuringViewAs]` ;
+  l'option `view_as.read_only`, vraie par défaut.
+- `ViewAs::refuseWhileViewing()`, pour un changement hors d'un contrôleur.
+- `ViewAsRefused::notAMemberOfTheSpace()` et `ViewAsRefused::readOnly()`.
+- `Domain\Status\ViewAsEnd`, et `ViewAsStopped::$reason`.
+- La documentation des locataires, de la limite de « voir en tant que ce membre » et de la mise à niveau depuis 0.1.
+
+### Modifié
+
+- `ViewAs::start()` refuse un membre qui n'est pas membre de l'espace que l'administrateur administre, et journalise
+  le refus par identifiants.
+- `ViewAs::member()` met fin à une vue dont l'administrateur n'est plus administrateur de l'espace ou n'est plus
+  connecté, ou dont le membre a quitté l'espace : il retire le membre de la session, journalise la fin et distribue
+  `ViewAsStopped` avec son motif.
+- `phil:access:purge` purge les tuples du locataire de la commande, et échoue sans lui quand les tuples sont
+  partitionnés.
+- Le bundle exige `phil/resource-permissions` `^0.2@dev`.
+
+### Sécurité
+
+- Un administrateur d'un espace, ou d'un locataire, ne peut plus voir le site en tant que membre d'un autre.
+- Une vue masquée après que l'administrateur a perdu le droit n'est plus rétablie quand le droit revient.
+- Pendant une vue, les propres rôles de l'administrateur et les voters de l'application ne laissent plus passer un
+  changement inaperçu : la garde le refuse.
+
+## 0.1.0-alpha - 2026-11-13
+
+### Ajouté
+
+- Le modèle d'accès sur `phil/resource-permissions` : des espaces avec des administrateurs et des membres, des groupes
+  d'accès, et par sorte d'élément un propriétaire, un espace, un marqueur de visibilité et une relation par niveau de
+  partage, chacun comprenant le suivant ; étendu par les services étiquetés `phil_access.model_contributor`.
+- `MemberId` : un membre par un identifiant stable, qui refuse une adresse courriel ; `TokenCurrentMember` le lit dans
+  le jeton de sécurité, `NoCurrentMember` sans SecurityBundle, `CurrentMember` pour celui de l'application.
+- `Items` : propriétaire, espace et visibilité — tout le monde, les membres, les administrateurs, le propriétaire,
+  privé par défaut —, transfert et oubli ; `Visibility::linking()` pour la plus étroite des deux.
+- `Sharing` : des partages avec des membres et des groupes d'accès à un niveau de partage, qui prennent fin d'eux-mêmes
+  à une seconde donnée ; la liste des partages d'un élément.
+- `AccessGroups` : des groupes déclarés, leurs points d'entrée — achat, invitation, en lot, automatisation, par
+  défaut —, des adhésions qui prennent fin d'elles-mêmes après la durée du groupe, `MemberJoinedGroup` et
+  `MemberLeftGroup`.
+- `Spaces` : les membres et les administrateurs de l'espace du site ou d'un autre, membres ou groupes.
+- `ViewAs` : « voir en tant que ce membre » pour les administrateurs, en lecture seule, gardé dans la session,
+  journalisé et distribué comme `ViewAsStarted` et `ViewAsStopped` ; `ViewAsController` et ses routes, derrière un jeton
+  CSRF sans état, qui retournent à un chemin configuré.
+- `ItemAccess` : les vérifications, les explications et les listes pour le sujet de la requête, qui refusent et
+  journalisent au-delà du budget.
+- `AccessVoter` pour `access.<level>` et `access.view_as` ; `EasyAdminAccessVoter` pour `EA_ACCESS_ENTITY` et
+  `EA_EXECUTE_ACTION`, avec les niveaux des actions d'EasyAdmin configurables.
+- Les fonctions Twig `access_can`, `access_visibility` et `access_viewing_as` ; les composants
+  `PhilAccess:ViewAsBanner` et `PhilAccess:AccessSummary`, dessinés avec les recettes de la trousse PHIL UX, en anglais
+  et en français.
+- La configuration `phil_access` : stockage, connexion, table, espace, sortes d'éléments, niveaux de partage,
+  visibilité par défaut, groupes, budget, membre courant, redirection de « voir en tant que », actions EasyAdmin,
+  sous-répertoire de la trousse.
+- La commande `phil:access:purge`.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.

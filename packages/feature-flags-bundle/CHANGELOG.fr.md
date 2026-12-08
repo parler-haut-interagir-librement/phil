@@ -1,0 +1,81 @@
+<!-- phil-dev source-sha256=da645be842b3dab77ad242eae2ee60e792feac00cb93c6ffac4ab66fd6ca4312 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/feature-flags-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.4-alpha.
+
+### Modifié
+
+- Exige `phil/ddd-bundle` 0.3, la version mineure publiée le 2026-12-01, et aucune plus ancienne.
+
+## 0.1.3-alpha - 2026-11-26
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.2 aussi bien que 0.1 (`^0.1@dev || ^0.2@dev`), pour s'installer à côté des identifiants
+  typés dans les contrôleurs et le Serializer.
+
+## 0.1.2-alpha - 2026-11-25
+
+### Sécurité
+
+- Exige `twig/twig` 3.31.1 ou plus récent, qui corrige les avis sur son bac à sable publiés le 2026-11-24.
+
+## 0.1.1-alpha - 2026-11-24
+
+### Modifié
+
+- Exige la dernière mineure de chaque dépendance (`doctrine/orm` 3.8, `doctrine/dbal` 4.6, `twig/twig` 3.31,
+  `phil/circuit-breaker-bundle` 0.2), et de chaque dépendance de développement (`doctrine/doctrine-bundle` 3.4). Les
+  états des drapeaux sont lus par le fournisseur de types de la connexion, comme le demande DBAL 4.6, au lieu du
+  `Type::getType()` statique.
+
+### Corrigé
+
+- `phil/circuit-breaker-bundle` 0.2 est accepté à côté de 0.1 : le paquet ne s'installait pas à côté de la version
+  publiée le 2026-11-20.
+
+## 0.1.0-alpha - 2026-11-11
+
+### Ajouté
+
+- Les drapeaux, les fournisseurs, le magasin d'états, l'évaluation une fois par requête, les raisons et les codes
+  d'erreur nommés d'après la spécification OpenFeature (`STATIC`, `TARGETING_MATCH`, `SPLIT`, `DEFAULT`, `DISABLED`,
+  `ERROR` ; `FLAG_NOT_FOUND`, `PARSE_ERROR`, `GENERAL`), sans dépendance à OpenFeature. Une évaluation ne lance jamais
+  d'exception : un fournisseur ou une source d'états qui échoue donne une évaluation `ERROR`, désactivée, journalisée
+  sur le canal `feature_flags` et mémorisée pour la requête ; `Evaluation::failed()`. `FlagEvaluator` résout le contexte
+  à chaque évaluation et mémorise par contexte, sous une clé de mémoire construite une fois par instance de contexte et
+  gardée dans une `WeakMap`, pour qu'un drapeau lu avant que le pare-feu ne charge l'utilisateur ne réponde jamais pour
+  cet utilisateur. `FlagEvaluator::definition()`, `FlagDefinition::readsAnyOf()` et `Rule::reads()`, l'attribut que lit
+  une règle. `FlagCatalog` distingue un drapeau absent d'un drapeau illisible : `unreadable()`, `lookup()` et
+  `UnreadableEntry`.
+- Le ciblage (appartenance, déploiements progressifs stables par pourcentage).
+- Les expériences A/B et le comptage des expositions.
+- Les métadonnées et l'échéance.
+- La bascule et l'éditeur audités, les révisions, les conflits.
+- Un drapeau par circuit de `phil/circuit-breaker-bundle`, `circuit-open.<key>`, inactif et de sorte `ops`, déclaré
+  par `ForceOpenFlagsPass` ; `FlagCircuitOverride`, étiqueté `phil_circuit_breaker.override`, force l'ouverture du
+  circuit tant que son drapeau est actif.
+- Le magasin en base de données (Doctrine DBAL, écouteur du schéma), testé sur SQLite, MySQL 8 et PostgreSQL. Une
+  ligne stockée qui ne se lit plus est illisible, et non absente : son drapeau s'évalue comme `PARSE_ERROR`, et
+  `DiagnosableFlagProvider` l'énumère comme un `UnreadableFlag` avec sa raison.
+- L'attribut de contrôleur, la condition de route, les fonctions Twig, testés dans un noyau. Une condition de route
+  refuse, avec `FlagNotRoutable`, un drapeau avec une règle ou une expérience sur le sujet ou le locataire, qu'elle
+  évaluerait avant l'authentification ; un tel drapeau garde son contrôleur avec `#[IsFeatureEnabled]`.
+- La commande d'énumération avec `--fail-on-expired`, testée dans un noyau ; elle nomme chaque drapeau illisible avec
+  sa raison.
+- Les écrans d'administration, la garde de même origine, testés dans un noyau. La liste et une page qui lui est propre
+  montrent un drapeau illisible avec sa raison ; il n'est ni basculé, ni modifié, ni recréé sous son nom. La page du
+  drapeau ne rapporte que les résultats `toggled`, `created`
+  et `edited` de `done`, jamais un autre texte de la chaîne de requête.
+- `FeatureFlagsDataCollector`, qui garde ce qu'une requête a évalué sous forme de `FlagsReport`, et son gabarit du
+  profileur.
+- La documentation dans `doc/`, un fichier par sujet, indexé par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.

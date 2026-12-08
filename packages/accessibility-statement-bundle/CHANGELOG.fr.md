@@ -1,0 +1,107 @@
+<!-- phil-dev source-sha256=7d7c8bd2dd7225ccafbccc2b05082721a149e7326e9541bce4280b7fb442f4ee -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/accessibility-statement-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.3-alpha - 2026-12-02
+
+### Corrigé
+
+- Chaque pluriel du catalogue `phil_accessibility_statement+intl-icu` (`content.occurrences`,
+  `feedback.response_days`, `preparation.pages`) nomme la catégorie `one` à côté de son `=1` exact, comme le demandent
+  les règles de pluriel de l'anglais et du français pour les nombres entiers et comme le cherche un outil de
+  traduction ; le texte de `=1` reste, et `one` prend le singulier.
+
+## 0.1.2-alpha - 2026-12-01
+
+### Modifié
+
+- Suggère `ext-intl`, avec laquelle le traducteur met en forme les messages ICU des libellés qui suivent un compte.
+
+### Corrigé
+
+- Les libellés qui suivent un compte (`content.occurrences`, `feedback.response_days`, `preparation.pages`) sont des
+  messages ICU du catalogue `phil_accessibility_statement+intl-icu`, qui reçoivent `{count}` : un compte de 0 ne fait
+  plus lever au traducteur une `InvalidArgumentException`, qui répondait 500, et le français met 0 et une fraction au
+  singulier, comme le demandent ses règles de pluriel. Un nombre s'imprime dans le format de la langue (`1,000,000`,
+  `1 000 000`). Une application qui redéfinit l'une de ces clés la déplace dans son propre catalogue
+  `phil_accessibility_statement+intl-icu`, en ICU MessageFormat.
+
+### Sécurité
+
+- Exige `phil/accessibility-statement` 0.1.1-alpha, qui n'accepte plus les versions vulnérables de ses propres
+  dépendances ; les versions antérieures ne sont plus acceptées.
+
+## 0.1.1-alpha - 2026-11-25
+
+### Modifié
+
+- Exige la dernière version mineure de chaque dépendance (`twig/twig` 3.31, `symfony/ux-twig-component` 3.8,
+  `symfony/translation-contracts` 3.8) et de chaque dépendance de développement (`doctrine/orm` 3.8,
+  `doctrine/dbal` 4.6, `doctrine/doctrine-bundle` 3.4, `symfony/service-contracts` 3.8, …). Les dates de publication
+  sont lues par le fournisseur de types de la connexion, comme le demande DBAL 4.6, au lieu du `Type::getType()`
+  statique.
+- Les dépendances de développement exigent `twig/html-extra` 3.31.1 ou plus récent, qui corrige les avis sur son bac à
+  sable publiés le 2026-11-24.
+
+### Sécurité
+
+- Exige `twig/twig` 3.31.1 ou plus récent, qui corrige les avis sur son bac à sable publiés le 2026-11-24.
+
+## 0.1.0-alpha - 2026-11-15
+
+### Ajouté
+
+- `PhilAccessibilityStatementBundle` et sa configuration `phil_accessibility_statement` : la source des versions, la
+  connexion, l'horloge, la langue par défaut, le libellé, la mise en page, l'âge du cache, la route de rétroaction, le
+  formulaire de rétroaction de `phil/forms-bundle`, le sous-répertoire des recettes de la trousse, la page
+  d'administration, la déclaration lue et vérifiée à la construction du conteneur — les dates YAML sans guillemets
+  relues comme des moments —, et l'audit.
+- `Domain\Contract\StatementRepository` — `latest()`, `find()`, `publications()`, `writable()`, `add()` — et
+  `StatementNotStored` ; `Infrastructure\Config\ConfiguredStatements`, la déclaration de la configuration, en lecture
+  seule, aucune publiée tant que la configuration n'en contient aucune ;
+  `Infrastructure\Doctrine\DbalStatements`, les versions dans la table `phil_accessibility_statement`, insérées une
+  seule fois, listées par numéro et par moment sans lire les documents, la configuration une version tant que la table
+  n'en contient aucune de son numéro, une ligne la plus récente qui ne se lit plus ne laissant aucune version en vigueur
+  et un avertissement avec son numéro dans le journal, le moment de chaque publication écrit et relu en UTC ;
+  `StatementTables` et `StatementSchemaListener`, la table ajoutée au schéma de l'ORM.
+- `Infrastructure\Http\StatementController` et `config/routes.php` : la version en vigueur à `/accessibility` et
+  `/accessibilite`, chaque version à `/accessibility/v{n}` et `/accessibilite/v{n}`, 404 quand il n'y en a aucune,
+  `Cache-Control` tiré de `cache_max_age`.
+- Les gabarits `layout.html.twig`, `statement.html.twig`, `_versions.html.twig` et les libellés `wcag`, `en-301-549` et
+  `aca`, dessinés avec les recettes `Card`, `Badge`, `Table` et `Button` de la trousse PHIL UX ou de la trousse Shadcn
+  installée par le Symfony UX Toolkit, ne passant que les propriétés que partagent les deux trousses et n'écrivant aucun
+  mot qui leur soit propre, nommés par `KitComponents` d'après le sous-répertoire du Toolkit (`KitSubdirectoryPass`) ou
+  `kit_subdirectory` : l'engagement,
+  l'état et la recommandation du W3C, le contenu non accessible par motif avec ses occurrences, ses solutions de rechange
+  et ses dates de correction, les solutions de rechange, les canaux de rétroaction avec la route d'un formulaire, la
+  procédure d'application, la préparation et les versions dans un tableau ; un bouton vers le formulaire de
+  `feedback_form` ou vers `feedback_route` ; les traductions en anglais et en français, les titres des critères de
+  succès compris,
+  les titres français étant ceux de la traduction autorisée du W3C lue dans `phil/accessibility-statement`.
+- `Infrastructure\Twig\StatementExtension` : `phil_accessibility_statement_link()`, un lien de pied de page traduit et
+  échappé avec des attributs simples seulement, `phil_accessibility_statement_path()`, `phil_accessibility_kit()` et le
+  filtre `phil_accessibility_text`.
+- `Infrastructure\LegalNotices\StatementFooterLink` : la déclaration parmi les liens légaux de
+  `phil/legal-notices-bundle`.
+- `Infrastructure\Audit\ReportDirectory` : le dernier audit comme répertoire de rapports JSON de
+  `phil/accessibility-check`, daté par le plus récent, au plus 1 000 rapports de 5 Mio vérifiés avant d'être lus ;
+  `audit.source` pour une `AuditSource` de l'application.
+- `Application\StatementRegenerator` et `NothingToRegenerate` : la version suivante tirée de la version en vigueur et du
+  dernier audit, affichée ou publiée.
+- `Application\StatementPublisher` et `PublicationRefused` : le brouillon de la version suivante — tiré du dernier
+  audit, ou la version en vigueur renumérotée et datée de maintenant, en UTC — et sa publication à partir d'un
+  document, refusée à moins qu'il se lise et porte le numéro suivant.
+- `Infrastructure\Http\StatementAdminController`, `config/admin_routes.php` et `admin.html.twig` : la page
+  d'administration, derrière le rôle `admin.role` et un jeton CSRF, dessinée avec les recettes `Alert`, `Field`,
+  `Textarea`, `Button`, `Table` et `Badge` ; les versions, le brouillon, le motif d'un refus ; avec la source `config`,
+  la version suivante à y écrire.
+- `Infrastructure\Console\RegenerateCommand`, `phil:accessibility-statement:generate` : publie la version suivante, ou
+  l'affiche avec `--dry-run` et avec la source `config`, sous forme de résumé ou en JSON.
+- La recette Flex dans `recipe/0.1` : le bundle enregistré, `config/packages/phil_accessibility_statement.yaml` avec la
+  première version en commentaire, pour que rien ne soit publié tant que l'application ne l'écrit pas, et
+  `config/routes/phil_accessibility_statement.yaml` avec la page.

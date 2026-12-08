@@ -1,0 +1,67 @@
+<!-- phil-dev source-sha256=9f8313a5dd711c692076d7c3798b280a469207b18009da072c1fefa3726ebf53 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/shifts-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.1-alpha - 2026-12-02
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.4, la version mineure de sa branche principale et
+  aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+- Suggère `ext-intl`, avec laquelle le traducteur formate les messages ICU des libellés qui suivent un compte.
+
+### Corrigé
+
+- Les libellés qui suivent un compte (`shift.minutes`, `shift.places_left`, `mine.served`, `manage.interested`) sont
+  des messages ICU du catalogue `phil_shifts+intl-icu`, qui reçoivent `{count}` : un compte de 0 ne fait plus lancer au
+  traducteur une `InvalidArgumentException`, qui répondait 500, et le français met 0 et une fraction au singulier, comme
+  le demandent ses règles de pluriel. Un nombre est affiché dans le format de la locale (`1,000,000`, `1 000 000`). Une
+  application qui redéfinit l'une de ces clés la déplace dans son propre catalogue `phil_shifts+intl-icu`, en ICU
+  MessageFormat. Chaque pluriel nomme la catégorie `one` à côté de son `=1` exact, comme le demandent les règles de
+  pluriel de l'anglais et du français pour les nombres entiers.
+
+## 0.1.0-alpha - 2026-11-27
+
+### Ajouté
+
+- `PhilShiftsBundle` et sa configuration `phil_shifts` : la connexion, la personne connectée, le répartiteur, les
+  pages, le fuseau horaire des pages et du formulaire, le repos entre deux quarts fixes, les rôles des bénévoles et des
+  coordonnateurs, la source des dates de naissance avec l'âge de la majorité, et le seuil et la fenêtre des absences ;
+  une passe de compilation qui refuse les pages sans protection CSRF, sans Security ou sans Forms.
+- `ShiftsTables`, `ShiftsSchemaListener`, `DbalRosterRepository`, `DbalSwapRepository`, `DbalGuardianRepository`,
+  `DbalAbsenceRepository` et `DbalTransaction` : les quarts avec leurs listes, les lignes de leurs places, les offres
+  du tableau des échanges, les coordonnées des tuteurs et les absences par Doctrine DBAL, leurs instants en UTC, chaque
+  écriture faite sur la révision lue, un échange conclu écrit avec sa liste en une seule transaction.
+- `Rosters` : les quarts planifiés, corrigés et retirés ; l'inscription, l'intérêt, l'affectation, le retrait et la
+  répartition, un quart fixe qui chevauche un quart que détient le bénévole refusé, un mineur sans le consentement d'un
+  tuteur et un bénévole au-delà du seuil d'absences refusés, une écriture refaite à partir d'une nouvelle lecture
+  jusqu'à trois fois, et les événements répartis une fois stockés.
+- `Minors`, `BirthDates` et `GuardianContact` : un bénévole mineur le jour d'un quart, selon la date de naissance que
+  donne l'application, s'y joint une fois que les coordonnées d'un tuteur — un nom, un numéro de téléphone ou une
+  adresse courriel — sont inscrites avec son consentement.
+- `Absences` et `Absence` : les absences non annoncées inscrites par un coordonnateur une fois un quart commencé,
+  comptées sur une fenêtre, un seuil au-delà duquel un bénévole ne se joint plus à un quart de lui-même, et la levée du
+  blocage par un organisateur.
+- `SwapBoard` : les offres faites, prises, approuvées, refusées et annulées, le tableau des offres encore valides, et
+  une place qui chevaucherait un quart du bénévole qui la prend, ou que prendrait un mineur sans consentement ou un
+  bénévole bloqué, refusée.
+- Les pages des bénévoles — les quarts à venir, un quart, ses propres quarts et heures, le tableau des échanges — et
+  les pages des coordonnateurs — chaque quart, le formulaire d'un quart, une liste avec ses absences et ses blocages,
+  les échanges à approuver —, de simples formulaires Twig avec des jetons
+  CSRF qui fonctionnent sans JavaScript, la raison d'un refus annoncée aux lecteurs d'écran.
+- `ShiftType` : le formulaire d'un quart dans le fuseau horaire configuré, le refus de la bibliothèque ajouté au
+  formulaire.
+- Les composants `PhilShifts:ShiftCard` et `PhilShifts:MyShifts`, avec Symfony UX Twig Component.
+- `AllocateInterest` et son *handler* : la répartition par Messenger, qui ne porte que l'identifiant du quart.
+- `ShiftsVoter`, `TokenCurrentPerson` et `CurrentPerson` : qui est bénévole, qui coordonne, et les rôles qu'exige un
+  quart lus du jeton.
+- `phil:shifts:import` : un plan au format `phil-shifts/1` importé, les quarts qui existent gardés ou corrigés.
+- `ShiftsPrivacy` : les quarts, les offres, les coordonnées du tuteur et les absences d'un bénévole dans l'export et
+  l'effacement de phil/privacy-bundle.
+- Les traductions en anglais et en français, la recette Flex dans `recipe/0.1`, et la documentation dans `doc/`.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.

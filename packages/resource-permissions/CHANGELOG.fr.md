@@ -1,0 +1,81 @@
+<!-- phil-dev source-sha256=2918ce37897c1638001ca2228dc0a31e52f1669638e2eb1712d6f92b14762e4d -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/resource-permissions` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+Développement seulement.
+
+### Modifié
+
+- Les dépendances de développement demandent la dernière mineure de chaque dépendance (`doctrine/orm` 3.8,
+  `doctrine/dbal` 4.6).
+
+## 0.2.0-alpha - 2026-11-17
+
+Les tuples sont partitionnés, et la table change. Voir
+[Mise à niveau depuis 0.1](doc/fr/partitions.md#mise-à-niveau-depuis-01).
+
+### Ajouté
+
+- `Contract\TupleScope`, la partition que lit et écrit l'unité de travail courante ; `SinglePartition`, chaque tuple
+  dans la partition par défaut, et `FixedPartition`, chaque tuple dans une partition nommée ; `Partition`, la règle d'un
+  nom — vide pour la partition par défaut, ou de 1 à 128 octets d'UTF-8 sans caractères de contrôle.
+- `Exception\UnscopedTuples` : une portée sans partition alors qu'une partition est requise fait échouer l'appel avant
+  toute lecture ou écriture.
+- `DbalTupleStore::schemaUpdate()` : les instructions qui créent la table, mettent une table plus ancienne à cette
+  version, ou rien quand elle est à jour.
+- La documentation des partitions, de l'échec en mode fermé et de la mise à niveau depuis 0.1 ; des tests de deux
+  locataires avec les mêmes identifiants, et de la mise à niveau, sur SQLite, MySQL 8.4 et PostgreSQL 17.
+
+### Modifié
+
+- `DbalTupleStore` et `InMemoryTupleStore` prennent un `TupleScope`, `SinglePartition` par défaut, et chaque appel lit,
+  écrit, oublie et purge dans sa seule partition. `purgeExpired()` purge la partition de l'appel.
+- La table de `DbalTupleStore` a une colonne `scope`, `VARCHAR(128)` dont la valeur par défaut est la partition par
+  défaut, première dans la clé primaire et dans les index `<table>_subject` et `<table>_expires_at` ; sur MySQL et
+  MariaDB, les noms des sortes et des relations prennent le jeu de caractères `ascii` et `ascii_bin`, pour que la clé
+  reste en deçà de 3 072 octets.
+
+### Sécurité
+
+- Un tuple n'autorise plus la ressource d'un autre locataire du même nom : avec des identifiants propres à un
+  locataire, les tuples de chaque locataire partageaient une table et une clé, et une vérification d'un locataire
+  lisait les tuples de tous.
+
+## 0.1.0-alpha - 2026-11-13
+
+### Ajouté
+
+- `Subject` : un objet, chaque objet d'une sorte (`member:*`) ou un ensemble de sujets (`group:staff#member`), relu à
+  partir de son texte.
+- `RelationTuple` : un sujet détient une relation sur un objet, avec une échéance facultative à la seconde ;
+  `RelationName`, la règle du nom d'une relation.
+- Le modèle : `Model`, `TypeDefinition` et `Rewrite` — les relations directes avec leurs types de sujets acceptés, les
+  relations calculées, les relations lues sur des objets liés, l'union, l'intersection et l'exclusion —, vérifié à la
+  construction.
+- `RelationChecker`, derrière `Contract\RelationCheck` : `check()`, `explain()` avec la chaîne de tuples, et
+  `objects()` qui énumère les objets d'une sorte pour un sujet, recueillis à rebours puis vérifiés, ordonnés et limités.
+- `Budget` : la profondeur, les lectures, l'éventail et les candidats d'un parcours ; `TraversalBudgetExceeded`
+  au-delà. Les cycles sont coupés, un non trouvé sous une coupure n'est jamais réutilisé, une exclusion dont le côté
+  soustrait a rencontré un cycle refuse.
+- `RelationWriter` : des tuples vérifiés selon le modèle, écrits ou supprimés d'un coup, au plus 1 000 par mise à
+  jour ; `forget()`.
+- `Tree\TreePermissions` : des entrées par nœud et par action pour un rôle ou pour tous les autres, héritées le long
+  d'un arbre de tuples `parent`, le nœud le plus proche puis les rôles puis un refus l'emportant ; `move()`, `allow()`,
+  `deny()`, `clear()`, `entries()`, `decide()`, et `InvalidTree` pour deux parents ou un cycle.
+- `Contract\TupleStore`, `InMemoryTupleStore`, et `Dbal\DbalTupleStore` sur une table indexée par objet et par sujet,
+  une collation octet par octet sur MySQL et PostgreSQL, l'échéance lue par l'horloge, `purgeExpired()`, avec
+  `Dbal\TupleSchemaListener` ; testé sur MySQL 8.4 et PostgreSQL 17.
+- Les exceptions `InvalidRelation`, `UnknownRelation`, `TraversalBudgetExceeded` et `InvalidTree`, sous
+  `ResourcePermissionsException`.
+- Une cible de fuzz du vérificateur, `relation-checker`, et un banc d'essai d'une vérification et d'une énumération.
+- La documentation dans `doc/`, un fichier par sujet, indexé par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.

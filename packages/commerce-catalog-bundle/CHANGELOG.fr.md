@@ -1,0 +1,141 @@
+<!-- phil-dev source-sha256=ff743fa90ef6d7e616ce318d25b71e404b1ee98d18a717bf72be21e4522a0c91 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/commerce-catalog-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.4-alpha.
+
+### Ajouté
+
+- `Infrastructure\Logistics\LogisticsLineShipping`, le `LineShipping` de `phil/commerce-logistics-bundle` 0.4,
+  enregistré quand son bundle l'est : un produit numérique ou un service n'est plus expédié, ni compté dans l'état des
+  expéditions d'une commande, si bien qu'une commande de deux jeux et d'un atelier est expédiée une fois les jeux
+  partis. Une ligne d'un autre module, ou d'un produit qui n'est plus au catalogue, est expédiée.
+
+### Modifié
+
+- Les dépendances de développement exigent `phil/url` 0.1.6-alpha, publiée en même temps que cette version ; les
+  versions antérieures ne sont plus acceptées.
+
+## 0.1.3-alpha - 2026-12-01
+
+### Modifié
+
+- Exige `phil/ddd-bundle` 0.3, la version mineure publiée le 2026-12-01, et aucune plus ancienne.
+- `ProductFeeds` sans horloge établit le prix d'un flux au moment de l'horloge globale de `symfony/clock`,
+  `Clock::get()`, que `ClockSensitiveTrait::mockTime()` fige dans un test. Exige `symfony/clock` 8.2.
+
+### Sécurité
+
+- Exige `phil/commerce-bundle` 0.5.4-alpha, qui borne le corps d'un webhook de paiement qu'il lit avant que la
+  passerelle le vérifie, et n'accepte plus les versions vulnérables de ses propres dépendances ; les versions
+  antérieures ne sont plus acceptées.
+
+## 0.1.2-alpha - 2026-11-26
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.2 aussi bien que 0.1 (`^0.1@dev || ^0.2@dev`), pour qu'il s'installe à côté des
+  identifiants typés dans les contrôleurs et le Serializer.
+
+## 0.1.1-alpha - 2026-11-24
+
+### Ajouté
+
+- Le prix de détail suggéré d'un produit : `Product::suggestRetailPrice()` et `suggestedRetailPrice()`, plus grand que
+  zéro et dans la devise du produit, gardé à côté du prix de base et ne fixant jamais le prix d'une ligne ; la colonne
+  `suggested_retail_price`, nulle par défaut. Une table de 0.1.0-alpha gagne cette colonne et rien d'autre ne change.
+- Le coût d'un produit : `ProductCosts`, un alias public de `CompositeCosts`, qui donne à un produit composé la somme
+  des coûts unitaires de ses parties multipliés par leurs unités, et à tout autre produit le coût unitaire de
+  `UnitCosts` ; `LogisticsUnitCosts`, le `UnitCosts` de `phil/commerce-logistics-bundle` 0.2 ou plus récent,
+  enregistré quand son bundle l'est, que le paquet suggère et avec lequel il entre en conflit sous 0.1.1.
+
+### Corrigé
+
+- Il exige `phil/commerce-bundle` 0.4, la version publiée le 2026-11-20, à côté de laquelle son exigence de 0.2 ou 0.3
+  l'empêchait de s'installer.
+
+### Modifié
+
+- Il exige `phil/commerce-bundle` 0.5, la version mineure publiée le soir même.
+- Exige la dernière version mineure de chaque dépendance (`doctrine/orm` 3.8, `doctrine/dbal` 4.6,
+  `phil/doctrine-behaviours` 0.3, `symfony/polyfill-php86` 1.43, …) et de chaque dépendance de développement
+  (`doctrine/doctrine-bundle` 3.4, `doctrine/persistence` 4.2, `symfony/event-dispatcher-contracts` 3.8).
+
+## 0.1.0-alpha - 2026-11-20
+
+### Ajouté
+
+- `Product` et `ProductKind`, avec des attributs et des numéros de série sur les produits physiques ;
+  `ProductSellables`, le `SellableResolver` du cœur pour le type `product`, qui décrit une ligne dans la locale de
+  l'acheteur et ne vend jamais une famille ; `ProductSchema` : un produit comme `Product` de schema.org avec son
+  `Offer`, une variante avec sa famille et ses options.
+- Les familles et les variantes : `Product::defineAxes()` et `Product::variant()` ; `ProductVariants`, qui crée les
+  variantes d'une famille, en trouve une par ses valeurs, liste les choix de celles encore vendues, montre les attributs
+  d'une variante par-dessus ceux de sa famille, transmet à ses variantes la catégorie de taxe, les canaux et les
+  numéros de série d'une famille (`cascade()`), et donne l'étendue de leurs prix (`priceRange()`) ; `ProductFamilies`,
+  qui liste les variantes d'une famille. `ProductSchema` reçoit les attributs à montrer.
+- Les produits composés, vendus en une ligne et taxés en entier : `ProductComponent`, `Product::composeOf()` ;
+  `CompositeProducts`, qui vérifie les parties selon le catalogue, sur un niveau, et les lit à partir d'une ligne de
+  commande.
+- `ProductTranslation`, le nom dans une locale, sur les traductions de `phil/doctrine-behaviours` ; `ProductTexts` et
+  `ProductTextSet`, qui lisent une liste de noms en une requête le long d'une chaîne de repli, et la configuration
+  `phil_commerce_catalog.translations.locales`.
+- `ProductClassification`, les produits classés dans des catégories et des étiquettes, et
+  `TaxonomyProductClassification`, son adaptateur sur `phil/taxonomy-bundle`, enregistré quand sa taxonomie l'est.
+- Les canaux qui vendent un produit, et son offre dans ceux-ci — `Product::offer()`, `changeOffer()`,
+  `offerThrough()`, les colonnes `visibility`, `orderable` et `price_shown`, une variante commençant à celle de sa
+  famille — ; `ProductAvailability`, la `SellableAvailability` du cœur, qui répond la plus stricte des `Offer` d'un
+  produit et de sa famille dans le canal, pour un produit à son prix, à un prix choisi et comme exemplaire
+  communautaire, et `of()` pour un produit que contient une page.
+- `ProductListing`, `ListedProduct` et `ProductPage` : les produits qu'un canal liste, jamais un produit laissé à son
+  lien direct, page par page par un curseur sur l'UGS, croissant ou décroissant, avec leurs noms dans une locale ;
+  `DbalProductListing`, son adaptateur sur DBAL, qui lit dix lots par page au plus, testé sur SQLite, MySQL et
+  PostgreSQL.
+- Les flux de produits par `phil/product-feeds`, suggéré : la configuration `phil_commerce_catalog.product_feeds` ;
+  `FeedDefinition` ; `CatalogProductSource`, qui lit les produits qu'un canal liste, laisse de côté celui dont le prix
+  est caché, écrit en rupture de stock celui qu'aucune commande ne peut contenir, et donne le prix le plus bas des
+  carnets de prix comme prix soldé, un article que le flux ne peut porter étant laissé de côté et journalisé ;
+  `ProductFeeds`, qui publie un flux par son nom ; la commande `phil:commerce-catalog:publish-feeds` ; le message
+  `PublishProductFeed` et son *handler* pour Symfony Messenger, qu'envoie un horaire de Symfony Scheduler ;
+  `ProductFeedController` et la route `/product-feeds/{feed}` de `config/routes.php`, qui servent le fichier d'un flux
+  avec son type de média, `Last-Modified`, une étiquette d'entité de son moment et de sa taille, `304 Not Modified`, et
+  le `max_age` du flux.
+- `PriceBook` et `PriceTier`, par groupe de clients, canal, période et quantité ; `PriceBook::setPrice()` trouve la
+  place du palier par recherche binaire dans les paliers, triés par UGS dans l'ordre des octets, puis par quantité. Un
+  carnet est essayé après les carnets que nomme sa liste `after` (`after()`, `placeAfter()`, la colonne
+  `after_books`) ; `PriceBookOrder` les trie avec le `BeforeAfterSorter` de Symfony, par code sinon.
+  `PriceBookPrices`, le `UnitPriceResolver` du cœur, qui lit et ordonne les carnets actifs une fois, avec leurs paliers
+  indexés par UGS, jusqu'à `reset()` ; l'étiquette `kernel.reset` sur le service. `PriceBookOrderMigration`, qui fait
+  passer une table de carnets ordonnés par une `priority` numérique à des listes `after`, en gardant leur ordre, testée
+  sur SQLite, MySQL et PostgreSQL. `starts_at` et `ends_at` ont le type DBAL `datetime_utc_immutable` : une période
+  donnée dans n'importe quel fuseau horaire est écrite et relue en UTC ; le SQL est celui d'un `DATETIME`, si bien
+  qu'une table créée auparavant n'a besoin d'aucune migration, mais les périodes écrites dans un autre fuseau qu'UTC
+  sont converties une fois en UTC.
+- Les règles de prix : `Product::payWhatYouWant()`, `fixPrice()`, `chosenPrices()`, et `PriceRuleSellables`, le
+  `SellableResolver` du cœur pour `pay_what_you_want:<sku>` et `community_copy:<sku>`, et ses `SellableOptions` pour
+  `pay_what_you_want` : une option de montant obligatoire, `price`, du prix de base jusqu'au maximum du produit ou au
+  `pay_what_you_want.default_maximum` de la configuration, la ligne au prix de zéro et le prix choisi facturé comme
+  supplément de l'option ; `reference()`, `configuration()` et `chosenPriceOf()` ; un produit sans maximum, ou dont
+  l'acheteur ne choisit plus le prix, refusé avec `CatalogRefused` ; la cible de fuzz `chosen-price`, sur la valeur de
+  l'option ; les exemplaires communautaires
+  (`Product::offerCommunityCopies()`, `CommunityCopies`, `CommunityCopyFunding`, `CommunityCopyClaim`,
+  `CommunityCopyLedger` et `DoctrineCommunityCopyLedger`), financés une fois par commande par l'`OrderPurchased` du
+  cœur et réclamés un par personne sous le verrou du produit ; les traductions du domaine `phil_commerce_catalog` en
+  anglais et en français. `funded_at` et `claimed_at` ont le type DBAL `datetime_utc_immutable`, écrits et relus en
+  UTC.
+- `CatalogRefused`.
+- `ProductRepository`, `PriceBookRepository` et leurs adaptateurs Doctrine, triés par `\SortDirection` ;
+  `DoctrineProductRepository` implémente aussi `ProductFamilies`.
+- `PhilCommerceCatalogBundle`, alias d'extension `phil_commerce_catalog`, qui refuse de se charger sans
+  `PhilCommerceBundle`.
+- La recette Flex dans `recipe/0.1` : le bundle enregistré et `config/routes/phil_commerce_catalog.yaml`, les routes
+  des flux de produits.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.

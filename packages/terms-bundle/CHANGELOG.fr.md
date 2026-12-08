@@ -1,0 +1,162 @@
+<!-- phil-dev source-sha256=7b2fd4aba5912e4fe0c27ffea2b01f4b289074ab800d336d652f9c1561351053 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/terms-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.3-alpha.
+
+### Sécurité
+
+- `TokenMemberResolver` reconnaît une adresse courriel par `phil/email-address` au lieu du `FILTER_VALIDATE_EMAIL` de
+  PHP, sous chaque forme que peut prendre une adresse : un domaine ou des lettres d'une autre écriture, une partie entre
+  guillemets avant le @, une adresse IP en guise de domaine. Un identifiant d'utilisateur sous l'une de ces formes ne
+  passe plus pour un identifiant stable sous `phil_terms.stable_identifiers`. Exige `phil/email-address` 0.1.
+
+## 0.3.2-alpha - 2026-12-01
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/notifications-bundle` 0.5, la version mineure de sa branche
+  principale et aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.4, la version mineure de sa branche principale et
+  aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+- L'horaire `phil_terms` garde son état par défaut : le bundle ajoute en tête `stateful: true` et
+  `process_only_last_missed_run: true` à `scheduler.schedules.phil_terms` de Symfony 8.2, pour qu'un *worker* qui
+  redémarre reprenne là où le précédent s'est arrêté, envoie une seule fois une exécution manquée, et s'exécute sous le
+  verrou `scheduler_phil_terms` de `lock.factory` quand ce service existe. Le `scheduler.schedules.phil_terms` propre à
+  l'application passe par-dessus ces options ; la doc dit comment partager le bassin et le verrou entre les hôtes.
+
+## 0.3.1-alpha - 2026-11-25
+
+### Modifié
+
+- Les dépendances de développement exigent `twig/html-extra` 3.31.1 ou plus récent, qui corrige les avis sur son bac
+  à sable publiés le 2026-11-24.
+- Les dépendances de développement acceptent `phil/notifications-bundle` 0.4, la version mineure de sa branche
+  principale et aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+- Les dépendances de développement exigent `easycorp/easyadmin-bundle` 5.10.4 ou plus récent, la version qui corrige
+  GHSA-f7rw-7wx5-3c54 : un lien vers une route, comme les liens de menu de ce bundle, passait ses `routeParams` au
+  contrôleur de cette route comme arguments.
+
+### Sécurité
+
+- Exige `twig/twig` 3.31.1 ou plus récent, qui corrige les avis sur son bac à sable publiés le 2026-11-24.
+- Entre en conflit avec `easycorp/easyadmin-bundle` sous 5.10.4, la version qui corrige GHSA-f7rw-7wx5-3c54 : une
+  application ne peut installer ce bundle à côté d'un EasyAdmin vulnérable, qui reste facultatif.
+
+## 0.3.0-alpha - 2026-11-24
+
+Chaque acceptation prouve le texte accepté, avec deux colonnes nullables de `phil_terms_acceptance`. Voir [Mise à
+niveau depuis 0.2](doc/fr/installation.md#mise-à-niveau-depuis-02).
+
+### Ajouté
+
+- `Acceptance` garde `locale`, la locale dont le texte a été montré au membre, et `textSha256`, le SHA-256 du HTML
+  que `PolicyTexts::toHtml()` produit à partir de ce texte ; `phil_terms_acceptance` les garde dans `locale` et
+  `text_sha256`, tous deux nullables pour les acceptations consignées avant eux. `Terms::accept()` reçoit la locale
+  montrée comme dernier argument — la page d'acceptation et `SignupAcceptances::record()` donnent celle de la
+  requête —, se replie sur `default_locale`, puis sur la première locale de la version, et `Terms::textMatches()`
+  vérifie la preuve selon la version gardée. `PolicyVersion::textLocale()` nomme la locale dont `text()` donne le
+  texte. L'exportation de `phil/privacy-bundle` liste les deux. Le
+  [guide d'acceptation](doc/fr/acceptance.md#prouver-le-texte-accepté) dit comment prouver le texte accepté.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/notifications-bundle` 0.3 et `phil/privacy-bundle` 0.3, les
+  versions mineures de leurs branches principales et aucune plus ancienne, pour que le paquet s'installe seul à côté de
+  ces bundles.
+- Exige la dernière version mineure de chaque dépendance (`doctrine/dbal` 4.6, `twig/twig` 3.31,
+  `symfony/ux-twig-component` 3.8, `symfony/service-contracts` 3.8, …) et de chaque dépendance de développement
+  (`doctrine/orm` 3.8, `doctrine/doctrine-bundle` 3.4, `easycorp/easyadmin-bundle` 5.10, `symfony/ux-toolkit` 3.8,
+  …). Les dates et les booléens d'une ligne sont lus par les types DBAL eux-mêmes au lieu du `Type::getType()`
+  statique, que DBAL 4.6 rend obsolète.
+
+## 0.2.0-alpha - 2026-11-18
+
+Les membres et les politiques se comparent octet par octet sur MySQL et MariaDB. Voir [Mise à niveau depuis
+0.1](doc/fr/installation.md#mise-à-niveau-depuis-01).
+
+### Modifié
+
+- `TermsTables::configure()` reçoit la plateforme de la connexion comme deuxième argument, et l'écouteur de schéma la
+  donne : sur MySQL et MariaDB, `policy` de `phil_terms_version` et `member` et `policy` de `phil_terms_acceptance`
+  prennent le jeu de caractères `utf8mb4` et la collation `utf8mb4_bin`. PostgreSQL et SQLite gardent leur valeur par
+  défaut, qui compare déjà les octets.
+
+### Sécurité
+
+- Sous la collation par défaut insensible à la casse de MySQL et MariaDB, une acceptation par le membre `Ann` laissait
+  passer `ann` par la barrière d'acceptation sans qu'il ait accepté la politique, et l'exportation des données d'un
+  membre contenait les acceptations d'un membre dont l'identifiant ne différait que par la casse.
+
+## 0.1.0-alpha - 2026-11-15
+
+### Ajouté
+
+- `Policy` : une clé, si sa version en vigueur doit être acceptée pour continuer, le nombre de jours après lequel une
+  acceptation est redemandée, et si ses versions nomment la licence des contributions ; `Policies`, dans l'ordre de la
+  configuration.
+- `PolicyVersion` : un numéro, le texte de jusqu'à 32 locales de 256 Kio chacune, un `TextFormat` (texte brut ou UJO
+  (Universal JSON Output)), les moments de publication et d'entrée en vigueur, et l'indicateur de changement
+  substantiel, la première version étant toujours substantielle, et l'identifiant SPDX de la licence des contributions
+  quand sa politique en nomme une ; jamais modifiée une fois construite.
+- `Acceptance` : un membre, une version, un moment, un `AcceptanceChannel` (inscription, formulaire, API, importation)
+  et, facultativement, un réseau ; `Identifiers`, les formes des clés de politique, des identifiants de membre, des
+  locales et des licences ; `InvalidTerms`, dont la raison est une clé de traduction.
+- Les ports `PolicyVersionRepository` et `AcceptanceRepository` et leurs adaptateurs DBAL sur `phil_terms_version` et
+  `phil_terms_acceptance`, ajoutés au schéma que génère l'ORM par `TermsSchemaListener` quand l'ORM est installé ;
+  `TermsTables` et `RowReader`. Chaque lecture et chaque écriture passent par DBAL ; les moments sont écrits et relus en
+  UTC (`datetime_utc_immutable`), quel que soit le fuseau horaire du serveur.
+- `VersionCatalog` : les versions de chaque politique lues une fois par requête et abandonnées à `kernel.reset`, avec
+  la version en vigueur, la version exigée et la dernière version substantielle à un moment donné.
+- `Terms` : `publish()`, numérotée après la dernière version et vérifiée dans son format, et `accept()`, de la version
+  en vigueur ou d'une version ultérieure ; les événements `VersionPublished` et `TermsAccepted`.
+- `ContributionLicences`, la licence sous laquelle la contribution d'un membre a été publiée à un moment donné : la
+  plus haute version de la politique de licence que le membre avait acceptée et qui était en vigueur, comme
+  `ContributionLicence` ; le champ de licence de l'administration et la licence montrée sur les pages publiques et
+  d'acceptation.
+- `AcceptanceChecker`, ce qu'un membre doit accepter à un moment donné, renouvellement compris ; `Outstanding`, les
+  membres qui ne sont pas en règle avec une politique, lus 500 à la fois depuis le port `MemberSource` que nomme
+  l'application.
+- Le port `MemberResolver` et `TokenMemberResolver`, l'identifiant d'utilisateur du jeton de sécurité, construit
+  seulement quand `stable_identifiers` déclare qu'il n'est jamais une adresse courriel, et refusé quand il en a la
+  forme.
+- `AcceptanceGate` sur `kernel.request` : une page envoyée vers la page d'acceptation, une API qui reçoit `403` avec un
+  problème en `application/problem+json`, les routes du bundle et les routes et chemins exemptés laissés passer.
+- `AcceptanceController`, la page d'acceptation avec une case à cocher par version, jamais cochée d'avance ; `Pages`,
+  les gabarits, le jeton CSRF et l'adresse locale où revenir.
+- `PolicyController` : la version en vigueur, chaque version à sa propre adresse, et les changements d'une version à
+  l'autre ; le port `PolicyTexts` et `PolicyTextRenderer`, le texte brut échappé en paragraphes, l'UJO par `phil/ujo`,
+  les changements par `phil/text-diff`.
+- `TermsAdminController`, les politiques avec leurs versions, leurs moments montrés dans le fuseau horaire de
+  l'administration, et le formulaire qui en publie une ; `TermsAdmin`, le lien d'un menu EasyAdmin.
+- `TermsAcceptanceTypeExtension`, l'option `terms_acceptance` d'un formulaire, et `SignupAcceptances`, qui garde les
+  acceptations d'un formulaire d'inscription valide.
+- Le port `TermsNotifier`, `NotificationsNotifier` et `OutstandingAudience` sur `phil/notifications-bundle` ; le
+  message `SendTermsReminders`, son *handler* et `TermsSchedule`.
+- Les types `phil_terms.published` et `phil_terms.reminder` déclarés à `phil/notifications-bundle` par le bundle, avec
+  leur titre et leur corps en anglais et en français.
+- Le port `AddressMasker` et `NetworkMasker` sur `phil/ip-anonymizer` ; `AcceptancesPrivacy`, l'exportation et
+  l'effacement de `phil/privacy-bundle`.
+- `phil:terms:outstanding` ; `phil:terms:check-legal-links`, la vérification que les liens de pied de page de
+  `phil/legal-notices-bundle` existent et que la mise en page des pages de conditions les montre.
+- Les routes des pages et de l'administration, leurs gabarits Twig, et les messages du domaine `phil_terms` en anglais
+  et en français. Les gabarits dessinent leurs parties avec les recettes de la trousse PHIL UX ou de la trousse Shadcn
+  du Symfony UX Toolkit (`PhilTermsBundle::RECIPES`), appelées par les noms de `phil_terms_kit()` : `TermsTwig`,
+  `KitComponents` et `KitSubdirectoryPass`, qui lit le sous-répertoire des composants du Toolkit. Ils ne passent que
+  les propriétés que partagent les deux trousses et n'écrivent aucun mot à eux.
+- La configuration `phil_terms` : `connection`, `clock`, `default_locale`, `locales`, `timezone`, `kit_subdirectory`,
+  `policies`, `member_resolver`, `stable_identifiers`, `member_source` (obligatoire), `notifier`, `gate`, `network`,
+  `pages`, `admin`, `notifications` et `reminders` ; `policies.<key>.contribution_licence`.
+- Le banc d'essai de la barrière.
+- La recette Flex dans `recipe/0.1` : le bundle enregistré, `config/packages/phil_terms.yaml` avec deux politiques et
+  `config/routes/phil_terms.yaml` avec les pages publiques, et `App\Terms\Members` et `App\Terms\CurrentMember`, qui ne
+  nomment personne jusqu'à ce que l'application les complète.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.

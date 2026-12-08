@@ -1,0 +1,247 @@
+<!-- phil-dev source-sha256=abd9c315dba1dda2029d152ef7a91cc27d59fb42461187a81463494eafa5813a -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/ux-css` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.6.1-alpha - 2026-11-26
+
+### Ajouté
+
+- `css/layers/components.css` : le décor saisonnier, `isSeasonalDecor`, qui ne prend aucune place, son canevas posé
+  sur la page sans prendre de clic, `isSeasonalDecorCanvas`, son coquelicot fixé dans un coin du bas,
+  `isSeasonalDecorPoppy`, le bouton qui le ferme dans l'autre, `isSeasonalDecorClose`, les œufs d'une chasse,
+  `isSeasonalEgg`, des cibles de 2.75rem, et leur compte, `isSeasonalDecorCounter`, caché tant qu'il est vide ; le
+  canevas, le bouton et les œufs omis sur papier.
+- `css/layers/components.css` : le podium, `isPodium`, le deuxième, le premier et le troisième côte à côte dans
+  `isPodiumPlaces`, chaque `isPodiumPlace` par son `data-place`, son nom, son pointage et sa marche, `isPodiumStep`,
+  dont la hauteur dit la place ; `data-state="waiting"` retient les marches et les noms en bas et `rising` les monte,
+  le troisième d'abord, en 1,2 seconde, seulement sans `prefers-reduced-motion: reduce` ; une bordure sur les marches
+  sous les couleurs forcées.
+- `css/layers/components.css` : la carte à gratter, `isScratchCard`, son prix, `isScratchCardPrize`, sous sa couche,
+  `isScratchCardCover`, grattée du doigt sans défilement, son bouton, `isScratchCardButton`, et son message,
+  `isScratchCardMessage`, caché tant qu'il est vide.
+- La documentation des éléments donne la forme d'un tableau de données que supposent les styles : une rangée
+  d'en-têtes de colonne avec `scope="col"`, des en-têtes de rangée avec `scope="row"`, aucune cellule d'en-tête sur
+  plusieurs colonnes ou rangées et aucun attribut `headers`, un groupe de colonnes comme un tableau à lui avec sa
+  `caption`, une rangée de totaux avec son en-tête dans sa première colonne.
+- `css/layers/components.css` : le bouton des sons d'une célébration, `isCelebrationSound`, en petits caractères, omis
+  sur papier.
+
+## 0.6.0-alpha - 2026-11-24
+
+### Ajouté
+
+- `css/layers/components.css` : la plage du sélecteur de date, `isDatePicker.hasRange`, ses deux champs dans des
+  libellés `isDatePickerPart` et ses deux mois dans `isDatePickerMonths`, chacun un `isDatePickerCalendar`, côte à
+  côte là où le panneau contient les deux et empilés là où il ne le peut pas ; les jours de la plage, marqués par
+  `data-range`, remplis et soulignés, son début et sa fin remplis en ton vif et en gras, dans les couleurs de la
+  sélection du système sous les couleurs forcées, le remplissage apparaissant en fondu seulement sans
+  `prefers-reduced-motion: reduce`.
+- `css/tokens/palette.css` : `--phil-neutral-15`, `oklch(0.15 0.012 265)`, `#090B10`.
+- `css/layers/components.css` : `isThemeSwitcher`, le groupe du choix du jeu de couleurs, sans le cadre d'un
+  `fieldset` ; `isStickyHeader`, un en-tête gardé en haut de l'écran, la marge de défilement de la racine gardée
+  sous lui par `--phil-sticky-header-size`, et `hasHideOnScroll`, qui le fait glisser hors de vue tant que
+  `data-hidden` est posé, d'un coup sous `prefers-reduced-motion: reduce` ; `isTimeline`, `isTimelineItem`,
+  `isTimelineDate` et `isTimelineContent`, des entrées datées le long d'une ligne avec leurs marqueurs, dans la couleur
+  du texte sous les couleurs forcées ; `hasFloatingLabel`, un libellé dans son contrôle vide qui monte au-dessus de lui
+  une fois que le contrôle a une valeur ou le focus, sans mouvement sous `prefers-reduced-motion: reduce`.
+
+### Modifié
+
+- La surface sombre, `--phil-color-surface` dans le jeu sombre, est `--phil-neutral-15` : le texte y atteint 17:1 et
+  le texte atténué 7,3:1, tous deux au-dessus du 7:1 du critère de succès 1.4.6.
+- Les hauteurs de l'écran sont en `svh`, qui reste en place pendant que les barres du navigateur d'un téléphone vont et
+  viennent : `isFullHeight` à `100svh`, `isBleed` à `40svh` sous 48rem, et la liste d'`isSelectViewport` dans l'écran.
+  Les dialogues, les panneaux et la visionneuse gardent `dvh`, qu'ils remplissent.
+- `doc/themes.md` écrit le choix de jeu de couleurs du lecteur sur la racine, ou rien pour celui du système.
+
+## 0.5.0-alpha - 2026-11-12
+
+### Ajouté
+
+- `css/tokens/colors.css` : `--phil-color-veil`, noir à 72 % dans les deux jeux, et `--phil-color-on-veil`, le texte
+  clair dessus, qui atteint 9:1 sur une image blanche.
+- `css/layers/components.css` : `hasOverlayCaption`, une figure dont la légende est posée sur le pied de son image,
+  sur le voile ; `isGallery.hasLayoutCarousel`, ses figures en une rangée qui défile et s'aimante, un marqueur par
+  figure par `::scroll-marker` nommé par `attr(data-marker)`, et un bouton de chaque côté par `::scroll-button()`,
+  nommés par `attr(data-previous)` et `attr(data-next)`, là où le navigateur les dessine, de droite à gauche le bouton
+  du début se tenant à droite et pointant vers elle, celui de la fin vers la gauche ; `isHotspots`, `isHotspotsList` et
+  `isHotspot`, les points sur une image, placés par `hasHotspotX0` à `hasHotspotX100` et `hasHotspotY0` à
+  `hasHotspotY100` par pas de cinq, ou par un `attr()` typé de leurs `data-x` et `data-y`, une liste sous l'image sous
+  36rem ; `isHero`, `hasHeroScreen`, `hasHeroLarge`, `hasHeroStart`, `hasHeroCenter`, `isHeroMedia` et
+  `isHeroContent` ; `isVideo`, gardée au rapport de ses `width` et `height` ; `isFigureGroup` avec `hasTwoColumns`,
+  `hasThreeColumns` et `hasFourColumns`.
+- `css/layers/components.css` : les cadres d'une image tirés des jetons, `hasRounded` (`--phil-image-radius`),
+  `hasFramed` (`--phil-image-frame-width`, `--phil-image-frame-color`) et `hasRaised` (`--phil-image-shadow`) ;
+  `hasToken`, une boîte carrée que l'image couvre, recadrée en disque dans un anneau (`--phil-image-token-width`,
+  `--phil-image-token-color`) ; `hasPixelated`, `image-rendering: pixelated`.
+- `hasTransition`, le nom d'une image dans une transition de vue : `--phil-image-transition`, fixé par une classe du
+  site, ou le `data-transition` de l'image par un `attr()` typé là où le navigateur en lit un, Chromium 133 et plus
+  récent.
+- Les images sur papier : une figure, un élément d'une galerie, une visionneuse, une image à points et une bannière
+  jamais coupées entre deux pages, une légende gardée avec son image, une image jamais plus haute que
+  `--phil-image-print-height` (85% de la page) et montrée entière à moins qu'elle couvre sa boîte, une légende, le
+  contenu d'une bannière ou un point posé sur une image imprimé avec son voile, un carrousel imprimé comme la grille
+  d'une galerie sans marqueurs ni boutons, une galerie différée rendue entière, le bouton de fermeture et
+  l'arrière-plan d'une visionneuse et le canevas d'une célébration omis.
+- `css/layers/components.css` : `isCelebration`, `isCelebrationMessage` et `isCelebrationCanvas`, le canevas d'une
+  célébration fixé sur toute la page au-dessus de son contenu, laissant passer chaque clic, et jamais montré sous le
+  mouvement réduit, que le système le demande ou qu'un ancêtre porte `data-motion="reduce"`.
+- `isAspectRatio` lit le rapport de sa classe, `hasRatio16x9`, `hasRatio4x3`, `hasRatio3x2`, `hasRatio1x1`,
+  `hasRatio21x9`, `hasRatio3x4`, `hasRatio2x3` et `hasRatio9x16`, comme le fait une image, ou de ses
+  `data-ratio-width` et `data-ratio-height` par un `attr()` typé là où le navigateur en lit un, Chromium 133 et plus
+  récent ; sinon `--phil-aspect-ratio`, sinon un carré.
+- `isBadge` lit la couleur de son `data-color` par un `attr()` typé là où le navigateur en lit un, dans
+  `--phil-badge-color`.
+
+### Modifié
+
+- Un rapport d'aspect et la couleur d'un badge n'ont plus besoin d'un attribut `style`, et tiennent sous une
+  politique de sécurité du contenu stricte. `--phil-aspect-ratio` et `--phil-badge-color`, fixés par une classe,
+  fonctionnent encore partout ; un rapport ou une couleur donnés seulement dans un attribut de données s'appliquent là
+  où le navigateur type `attr()`.
+- L'alias de branche de `dev-main` est `0.5.x-dev` ; `package.json` est à `0.5.0`.
+
+### Corrigé
+
+- Les dates de 0.3.0-alpha et de 0.4.0-alpha, toutes deux publiées le 2026-11-11.
+
+## 0.4.0-alpha - 2026-11-11
+
+### Ajouté
+
+- `css/tokens/colors.css` : `--phil-color-placeholder-brand`, `-red`, `-green`, `-amber`, `-blue` et `-violet`, des
+  tons discrets en clair et en sombre pour la boîte d'une image pendant son chargement.
+- `css/layers/components.css` : avec `isImage`, `hasPlaceholderNeutral`, `hasPlaceholderBrand`, `hasPlaceholderRed`,
+  `hasPlaceholderGreen`, `hasPlaceholderAmber`, `hasPlaceholderBlue`, `hasPlaceholderViolet`, et `hasPlaceholder`, qui
+  lit `--phil-image-placeholder` fixé par une classe du site ; `hasPreview`, l'aperçu flou que peint le kit disposé
+  comme l'image, couvrant ou contenu ; `isDescription`, le dévoilement d'une longue description sous une image ;
+  `isGallery.isDeferred`, ses cellules rendues avec `content-visibility: auto`, gardées hors écran au rapport de leurs
+  `data-width` et `data-height` lus par un `attr()` typé, ou dans une cellule carrée haute de `--phil-gallery-column`
+  là où le navigateur ne le type pas, leur taille retenue une fois rendues, et débordant dans l'espacement de la
+  largeur de l'anneau du focus, que leur confinement de peinture couperait ; là où les couleurs sont forcées,
+  `isLightboxTrigger` garde le cadre d'un bouton système.
+
+### Modifié
+
+- L'alias de branche de `dev-main` est `0.4.x-dev` ; `package.json` est à `0.4.0`.
+
+## 0.3.0-alpha - 2026-11-11
+
+### Ajouté
+
+- `css/layers/components.css` : `isCredit`, `isLicense` et `isCreation`, une ligne chacun sous la légende d'une
+  image ; `isGallery`, un conteneur dont la liste dispose ses figures dans une grille de colonnes larges d'au moins
+  `--phil-gallery-column`, lue par une requête de conteneur, son espacement `--phil-gallery-gap` grandissant à partir
+  de 48rem ; `isLightbox`, `isLightboxTrigger`, un bouton sans remplissage qui garde l'anneau du focus,
+  `isLightboxDialog`, un dialogue aussi large que l'écran dont l'image est montrée entière, et `isLightboxClose`, dans
+  son coin de fin.
+
+### Modifié
+
+- L'alias de branche de `dev-main` est `0.3.x-dev` ; `package.json` est à `0.3.0`.
+
+## 0.2.0-alpha - 2026-11-11
+
+### Ajouté
+
+- `css/layers/components.css` : `isImage`, une image du contenu comme bloc, jamais plus large que son conteneur, sa
+  hauteur suivant sa largeur, pour les composants `Image` et `Picture` du kit UX PHIL.
+- Avec `isImage` : les dispositions `hasLayoutFixed` et `hasLayoutFullWidth` ; les rapports `hasRatio16x9`,
+  `hasRatio4x3`, `hasRatio3x2`, `hasRatio1x1`, `hasRatio21x9`, `hasRatio3x4`, `hasRatio2x3`, `hasRatio9x16`, et
+  `hasRatio`, qui lit `--phil-image-ratio` fixé par une classe du site, jamais par un style en ligne ; les ajustements
+  `hasFitCover` et `hasFitContain` ; les recadrages `hasPositionCenter`, `hasPositionTop`, `hasPositionBottom`,
+  `hasPositionLeft` et `hasPositionRight`.
+
+### Modifié
+
+- L'alias de branche de `dev-main` est `0.2.x-dev` ; `package.json` est à `0.2.0`.
+
+## 0.1.1-alpha - 2026-11-11
+
+Publiée par erreur avec le contenu de 0.1.0-alpha ; utilisez 0.2.0-alpha.
+
+## 0.1.0-alpha - 2026-11-11
+
+### Ajouté
+
+- `css/tokens/dimensions.css` : des échelles d'espacement, de texte, de rayon et d'ombre en tailles de t-shirt
+  (`--phil-space-3xs` à `--phil-space-4xl`, `--phil-text-xs` à `--phil-text-4xl` sur un rapport modulaire), les
+  multiplicateurs globaux `--phil-scale`, `--phil-scale-space`, `--phil-scale-text` et `--phil-scale-radius`, des piles
+  de polices système, des interlignes et des mesures, des graisses, des épaisseurs de trait, les hauteurs des contrôles
+  avec une cible tactile de 2.75rem, la taille d'une case à cocher, des largeurs de panneau, l'empilement, l'opacité
+  désactivée et les mélanges d'un survol et d'un appui, l'anneau du focus, des durées et des accélérations.
+- `css/tokens/palette.css` : sept teintes OKLCH — neutre, marque, rouge, vert, ambre, bleu, violet — de onze tons
+  numérotés par leur luminosité, 05 à 95, et le neutre 99 ; chaque ton dans sRGB.
+- `css/tokens/colors.css` : les rôles de couleur en un thème, chacun un `light-dark()` de deux tons : la surface, la
+  surface surélevée, le texte, le texte atténué, le lien, l'anneau du focus, la bordure, l'ombre, l'arrière-plan et les
+  cinq niveaux d'un calendrier d'activité ; la grille remplissage/bordure/dessus ×
+  discret/vif des rôles marque, neutre, danger, succès, avertissement et info. La page suit le système ;
+  `data-theme="light"`, `"default"` ou `"dark"` choisit, sur la racine ou sur n'importe quel élément.
+- `css/layers/base.css` : la base sans classes — le dimensionnement des boîtes, la page, les titres, les paragraphes,
+  les listes, `hgroup`, les liens, l'anneau du focus, les médias, les figures, `small`, `hr`, le code, les citations,
+  `mark`, `kbd`, `abbr`, `dt`, `dd`, `hidden` ; les formulaires — `fieldset`, `legend`, `label`, chaque type
+  d'`input`, `select`, `textarea`, `:disabled`, `:user-valid`, `:user-invalid`, `aria-invalid` — avec le balisage du
+  `form_row` de Symfony habillé tel qu'il vient ; `button` et ses équivalents, qui lisent six couleurs
+  `--phil-tone-*` ; les tableaux avec leur débordement dans une `figure` ; `dialog`, modal ou non, avec son
+  `::backdrop`, un popover n'en ayant aucun, et apparaissant en fondu dans la couche supérieure ; `details` animé
+  jusqu'à `height: auto` là où le navigateur le permet ;
+  `nav` et `aria-current` ; `progress`, `meter` ; `[popover]` — et les préférences d'affichage du lecteur : la fin
+  de chaque animation sous `prefers-reduced-motion` ou `data-motion="reduce"`, le texte atténué et les bordures en
+  plein contraste sous `prefers-contrast: more` ou `data-contrast="more"`, et la racine à 112,5 % ou 125 % sous
+  `data-text-size="large"` ou `"larger"`.
+- `css/layers/layout.css` : `isStack`, `isCluster`, `isCenter`, `isNarrow`, `isSplit` (deux colonnes à partir de
+  48rem), `isGrid`, `isFullHeight`, `isCover` avec `isCoverBody`, `isBleed` et son `hasEntrance` en biais, chaque
+  espacement une propriété personnalisée
+  à lui.
+- `css/layers/components.css` : `isEyebrow`, `isHeadline`, le dévoilement par découpe `isReveal` avec ses états
+  `isRevealing`, `isPulsing` et `isCurrent` et les propriétés personnalisées `--phil-reveal-size`,
+  `--phil-reveal-duration` et `--phil-reveal-caret`, le bouton pause/lecture `isRevealToggle`, `isLogo`, `isProse`, la
+  réaction `isReaction` avec une cible tactile de 2.75rem et le sélecteur `isReactionPicker` et
+  `isReactionPickerPanel` ; les tons `isPrimary`, `isNeutral`, `isDanger`, `isSuccess`, `isWarning` et `isInfo` sur
+  n'importe quel composant ; les tailles `isSmall` et `isLarge`, héritées ; les allures de bouton `isButton`,
+  `isSecondary`, `isGhost`, `isLink`, `isOutline`, `isLoading`, `hasIcon`, `isIconOnly` et
+  `isButtonGroup` ; `isBadge` et `isAlert` avec `isLoud` ; `isCard` avec `isCardMedia`, `isCardBody`, `isCardTitle` et
+  `isCardLink` ; `isEmptyState` ; `isTabs` ; `isSheet` avec `isStart`, `isTop` et `isBottom` ; `isSwitch` ;
+  `isTooltip` avec `hasTooltip` ; `isDropdown` avec `isDropdownMenu` ; `isAccordion` ; `isBreadcrumb` ;
+  `isPagination` ; `isStepper` avec `isDone` ; `isCarousel` ; `isSpinner` ; `isSkeleton` ; `isAvatar` ; `isSeparator`
+  avec `isVertical` ; `isActivityCalendar` ; une classe à elle pour chaque partie des recettes du kit, de
+  `isCardHeader`, `isDialogClose`, `isSelectItem` ou `isTabPanel` à `isTableRow`, listées dans `doc/components.md`, les
+  règles ne lisant aucun des attributs de données des recettes ; `isStriped`, `hasHover` et `isScrollable` pour les
+  tableaux ; `isQrCode` avec `isQrCodeCaption` ; les classes `hl-*` du code surligné dans des rôles de couleur ;
+  `.ujo-print-fallback`, le repli des médias UJO (Universal JSON Output) montré seulement sur papier.
+- `css/layers/utilities.css` : `isVisuallyHidden`, `isSkipLink`, `isMuted`, `isGrow`.
+- `css/phil-ux.css`, l'entrée qui ordonne les sept couches et importe chaque fichier dans la sienne ;
+  `dist/phil-ux.css`, la même en un fichier ; `dist/tokens.json`, les jetons au format du Design Tokens Community Group
+  (2025.10), générés à partir du CSS, qui reste la source ; `bin/build.php`, qui écrit les deux, les tests échouant
+  tant que l'un ou l'autre est périmé ; `package.json` pour npm, qui exporte `tokens.json`.
+- `Color\Oklch` : une couleur OKLCH lue du CSS, convertie en sRGB linéaire, sa gamme, sa luminance relative WCAG et le
+  rapport de contraste entre deux couleurs.
+- `Token\TokenSheet`, `Token\Tone` et `Token\Scheme` : les propriétés personnalisées d'une ou de plusieurs feuilles de
+  style, la dernière l'emportant ; les tons de la palette, les rôles de la grille, et une propriété résolue dans un jeu
+  de couleurs par `var()`, leurs replis et `light-dark()`.
+- `Contrast\ContrastRule`, `Contrast\Pair` et `Contrast\Violation` : la règle de contraste sur une feuille de jetons —
+  des tons à 50 d'écart à 4,5:1 et à 40 d'écart à 3:1, chaque ton dans sRGB, les paires de la page, du calendrier
+  d'activité et de la grille sur les deux surfaces et dans les deux jeux, et les paires qu'ajoute un site.
+- `Stylesheet\StylesheetBundler` : les importations en couches d'une entrée incorporées comme blocs `@layer` ; une
+  importation hors du répertoire de l'entrée, absolue ou remontant au-dessus de lui, refusée.
+- `Token\DesignTokens`, `Token\Calc` et `Token\Quantity` : les propriétés personnalisées d'une feuille comme jetons
+  DTCG — des groupes à partir des noms, des alias à partir de `var()`, des couleurs, des dimensions, des durées, des
+  nombres, des graisses et des familles de polices, des courbes de Bézier cubiques et des ombres, `calc()` calculé dans
+  des bornes, la valeur sombre de `light-dark()` et le CSS tel qu'écrit dans une extension, ce qui n'a pas de type omis
+  et nommé ; les cibles de fuzzing `calc` et `design-tokens`.
+- `Exception\UxCssException`, `Exception\InvalidColor`, `Exception\UnreadableSheet`.
+- `css/layers/components.css` : les classes des recettes `ColorPicker`, `DatePicker`, `CopyButton`, `AnimatedButton`,
+  `Tree`, `Rating`, `NumberInput`, `FileInput`, `Tag`, `RelativeTime`, `ProgressRing`, `Sparkline` et `BeforeAfter` ;
+  `isStepperItem`, `isStepperLabel`, `hasActivityCalendar`, `isActivityCalendarDay`, `isActivityCalendarBlank`,
+  `isActivityLegend` ; la flèche
+  d'`isTooltip`, sur le bord nommé par `isTop`, `isBottom`, `isStart` ou `isEnd`, en propriétés logiques.
+- `css/layers/components.css` : les classes des recettes `AspectRatio`, `Collapsible`, `Kbd`, `Field`, `Item`,
+  `ScrollArea`, `Toggle`, `ToggleGroup` et `RadioGroup` du kit UX PHIL, des blocs `LoginForm` et `SignupForm`, et des
+  graphiques : `isChart` et ses parties, chaque série dans un ton, la ligne de chaque ton sauf `isPrimary` avec son
+  propre tiret ; `isHorizontal` et `isResponsive` sur un champ, `isHorizontal` et `isVertical` sur une zone de
+  défilement et un groupe de boutons radio.

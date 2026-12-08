@@ -1,0 +1,91 @@
+<!-- phil-dev source-sha256=b69c23a94e3489926c9aa140a33b085199b401ad7d92b441719e3943ec7bcc63 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/reviews-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.2-alpha - 2026-12-02
+
+### Corrigé
+
+- Chaque pluriel du catalogue `phil_reviews+intl-icu` (`page.reviews`, `summary.average`, `summary.too_few`,
+  `summary.criterion`, `summary.times`, `form.superlatives`) nomme la catégorie `one` à côté de son `=1` exact, comme le
+  demandent les règles de pluriel de l'anglais et du français pour les nombres entiers et comme le cherche un outil de
+  traduction ; le texte de `=1` reste, et `one` prend le singulier.
+
+## 0.1.1-alpha - 2026-12-01
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.4 et `phil/ux-kit` 0.6, les versions mineures de
+  leurs branches principales et aucune plus ancienne, pour que le paquet s'installe seul à côté de ces paquets.
+- Exige `symfony/serializer`, `symfony/property-access` et `symfony/property-info` 8.2 : les pages lisent leur chaîne de
+  requête avec `#[MapQueryString]`, et ont besoin du Serializer de FrameworkBundle, actif dès que `symfony/serializer`
+  est installé.
+- Suggère `ext-intl`, avec laquelle le traducteur met en forme les messages ICU des libellés qui suivent un compte.
+
+### Corrigé
+
+- La page des avis d'un sujet lit `?order=` et `?page=` dans `ReviewsQuery` avec `#[MapQueryString]` et
+  `skip_invalid_attributes` : un ordre ou une page du mauvais type (`?page=abc`, `?order[]=lowest`) se lit comme sa
+  valeur par défaut au lieu de répondre 400, une page inférieure à 1 comme la première, et une page au-delà de la
+  dernière montre toujours la dernière.
+- Les libellés qui suivent un compte (`page.reviews`, `summary.average`, `summary.too_few`, `summary.criterion`,
+  `summary.times`, `form.superlatives`) sont des messages ICU du catalogue `phil_reviews+intl-icu`, qui reçoivent
+  `{count}` : un compte de 0 ne fait plus lever au traducteur une `InvalidArgumentException`, qui répondait 500, et le
+  français met 0 et une fraction au singulier, comme le demandent ses règles de pluriel. Un nombre s'imprime dans le
+  format de la langue (`1,000,000`, `1 000 000`). Une application qui redéfinit l'une de ces clés la déplace dans son
+  propre catalogue `phil_reviews+intl-icu`, en ICU MessageFormat.
+
+## 0.1.0-alpha - 2026-11-24
+
+### Ajouté
+
+- `PhilReviewsBundle` et sa configuration `phil_reviews` : la connexion, les ports, la mise en page, la taille d'une
+  page, l'effacement, les critères de retrait, la protection contre le pourriel, les limites de débit, et les types de
+  sujet avec leur échelle, leurs critères, leurs superlatifs, leurs participants, leur fenêtre, leur a priori et la
+  longueur du texte.
+- Les avis (`Domain\Model\Review`) : une note globale et les notes des critères du type, un titre, un texte, jusqu'à
+  trois superlatifs, la compensation reçue, la marque d'un achat ou d'une présence vérifiés, l'origine, l'état de
+  modération, la réponse publique et la contestation d'un retrait ; leurs valeurs (`SubjectRef`, `MemberId`,
+  `ReviewId`, `ReviewContent`, `Compensation`, `Response`, `Contest`, `Participation`).
+- `Application\Reviews` : un avis par membre et par sujet, sa modification, les votes d'utilité — un par membre,
+  changé ou repris —, les réponses des membres qu'admet `ResponderPolicy`, le retrait selon un critère publié, l'avis
+  retenu pendant que la modération l'examine, sa nouvelle publication, la contestation d'un retrait et son issue, les
+  avis réservés aux participants dans la fenêtre de leur type, et les raisons pour lesquelles un membre ne peut pas
+  évaluer un sujet.
+- `Application\Ratings` et `Domain\ValueObject\RatingSummary` : le compte, la somme, la moyenne pondérée selon l'a
+  priori publié du type (`BayesianPrior`), la moyenne de chaque critère, les superlatifs donnés le plus souvent, les
+  avis non recueillis sur le site et la suspension d'un sujet ; recalculés après chaque changement, idempotents et
+  sérialisés sur le sujet ; le classement d'un type par moyenne pondérée.
+- `Application\RemovalCriteria` : les critères publiés selon lesquels un avis est retiré, et le critère que nomme un
+  motif public de la modération.
+- Les ports `CurrentReviewer`, `Participations`, `ResponderPolicy`, `SubjectDirectory` et `ReviewerDirectory`, avec
+  leurs valeurs par défaut : l'utilisateur de Symfony Security, aucune participation, l'attribut de Symfony Security, et
+  les identifiants.
+- Les événements `ReviewWritten`, `ReviewWithdrawn`, `ReviewPublished` et `ContestFiled`, qui ne portent que des
+  identifiants.
+- Les stockages DBAL `DbalReviewRepository` et `DbalRatingRepository`, leurs tables (`ReviewTables`), les moments en
+  `datetime_utc_immutable`, et `SchemaListener`, qui les ajoute au schéma que génère l'ORM.
+- `ReviewTarget` et `ModerationDecisionListener` : les avis signalés dans la file de `phil/moderation-bundle`, une
+  décision qui en masque ou en supprime un le retirant selon le critère que nomme son motif public, ou le publiant de
+  nouveau.
+- `ReviewPrivacy` : les avis, les votes et les réponses d'un membre dans l'exportation de `phil/privacy-bundle`, et leur
+  effacement — les avis anonymisés ou supprimés, selon la configuration, et les évaluations recalculées.
+- `AggregateRatings` et la fonction Twig `phil_reviews_aggregate_rating()` : l'`AggregateRating` schema.org d'un sujet
+  par `phil/structured-data`, seulement quand chaque avis publié a été recueilli sur le site.
+- Les pages (`ReviewsController`, `config/routes.php`) : le résumé des évaluations, les avis dans quatre ordres et par
+  page, les formulaires de l'avis, des votes, des réponses et des contestations, sans JavaScript, sous la vérification
+  CSRF sans état ; `SpamGuard`, le formulaire d'avis soumis à `phil/spam-protection-bundle` ; `RateLimitRoutes`, les
+  règles de `phil/rate-limit-bundle` données aux formulaires.
+- Les gabarits, dessinés avec les recettes `Rating`, `Button`, `Badge`, `Input`, `Checkbox` et `Textarea` de la
+  trousse, les fonctions Twig `phil_reviews_kit()`, `phil_reviews_name()`, `phil_reviews_summary()` et
+  `phil_reviews_type()`, et les traductions en anglais et en français.
+- Le contrôleur Stimulus `helpful`, qui envoie un vote en arrière-plan et réécrit les comptes.
+- La commande `phil:reviews:recompute`.
+- La recette Flex dans `recipe/0.1`.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.

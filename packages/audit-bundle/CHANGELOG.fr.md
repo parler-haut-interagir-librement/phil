@@ -1,0 +1,107 @@
+<!-- phil-dev source-sha256=cb5c562817445224d2f4ad2bf883d557fe43421cff766a847b834a0e356fc3d1 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/audit-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+### Modifié
+
+- Exige `phil/ddd-bundle` 0.3, la version mineure publiée le 2026-12-01, et aucune plus ancienne.
+- Les dépendances de développement exigent `phil/url` 0.1.6-alpha, publiée en même temps que cette version ; les
+  versions antérieures ne sont plus acceptées.
+
+## 0.1.2-alpha - 2026-11-26
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.2 aussi bien que 0.1 (`^0.1@dev || ^0.2@dev`), pour qu'il s'installe à côté des
+  identifiants typés dans les contrôleurs et le Serializer.
+
+## 0.1.1-alpha - 2026-11-24
+
+### Ajouté
+
+- Les lectures de données sensibles : `Facts::read($what, $subject, $actor, $tenant)` construit les faits d'une
+  lecture, l'action `read.` suivie de ce qui a été lu, en nommant toujours l'enregistrement lu ; `Facts::READ_PREFIX` et
+  `Facts::isRead()` ; `AuditTrail::recordRead()` en consigne une ; `AuditQuery::reads()` ne garde que les lectures. Le
+  [guide de lecture](doc/fr/reading.md#lectures-de-données-sensibles) dit quand consigner une lecture et quel volume
+  attendre.
+- La [correspondance avec l'ASVS 5.0](doc/fr/asvs.md).
+- Des tests d'une horloge dans un autre fuseau horaire, à travers le stockage et la vérification, et de la fin de
+  l'heure avancée ; de faits contenant un retour de chariot, un octet NUL, une séquence d'échappement de terminal ou un
+  autre caractère de contrôle, refusés à l'écriture et non intacts une fois stockés.
+
+### Modifié
+
+- Les dépendances de développement demandent la dernière version mineure de chaque dépendance (`doctrine/orm` 3.8,
+  `doctrine/dbal` 4.6, `symfony/http-client-contracts` 3.8).
+
+## 0.1.0-alpha - 2026-11-14
+
+### Ajouté
+
+- La chaîne d'empreintes : `AuditRow`, `RowKind`, `Anchor`, `Domain\Contract\AuditRowRepository` (avec
+  `first($segment)` et `rowsAfter($segment, $sequence, $limit)`), `Domain\Exception\ChainConflict`, `ChainVerifier`,
+  `ChainBreak` ; les faits par lesquels chaque ligne est indexée et que couvre son empreinte, `Facts` et `Subject`
+  (action, acteur, sujet, locataire : des identifiants, un acteur jamais une adresse courriel), et une ligne dont le
+  segment, la version ou les faits contiennent un saut de ligne n'est pas intacte ; les ports
+  `Domain\Contract\CanonicalSerializer` (port seulement ; aucune implémentation fournie, volontairement (une porte à
+  sens unique)), `Domain\Contract\AnchorWriter` (port seulement) et `Domain\Contract\AnchorReader`. La vérification
+  calcule l'empreinte de la charge utile telle que stockée. `ChainVerifier` lit les lignes une seule fois et ne garde
+  que les têtes ancrées qu'il trouve, la première empreinte et les lignes de discontinuité : la mémoire ne croît pas
+  avec le segment, et chaque ancre est une recherche. Les ancres qui tiennent sont triées par période une seule fois,
+  la suivante après une ancre perdue est trouvée par une recherche dichotomique, et la dernière tête trouvée répond de
+  chaque discontinuité. Une tête ancrée perdue n'est acceptée que lorsqu'une ligne de discontinuité consignée après la
+  période de cette ancre, et pas plus tard que l'ancre suivante qui tient encore, est couverte par cette ancre ; dès
+  qu'un segment a des ancres, une ligne de discontinuité qu'aucune ancre ne couvre est une rupture. Une rupture qu'une
+  discontinuité explique est quand même retournée, marquée `explained` (`ChainBreak::isAlarm()`).
+- Une chaîne par site : `SiteSegment`, le segment d'un locataire (le segment nommé, `.t-` et 32 chiffres
+  hexadécimaux, 128 bits, du SHA-256 du locataire, avec des vecteurs de test ; un nom de segment d'au plus
+  29 caractères) ; avec `site_segments`, `AuditTrail` consigne les lignes de chaque locataire, et la discontinuité d'un
+  site, dans son propre segment ; `ChainVerifier` refuse dans un segment de site une ligne d'un autre locataire, ou
+  d'aucun, en calculant le condensé de chaque locataire une seule fois par segment ; `ChainStatus` ne montre à un
+  locataire que ses propres segments ; `TrailVerification` et `phil:audit:verify --tenant` vérifient un seul site ;
+  `SegmentStatus::site()` et `base()`.
+- L'alimentation des tableaux de bord : `DashboardFeed`, qui envoie les faits consignés depuis sa position dans chaque
+  segment, lus sur la clé un lot à la fois, au moins une fois, bornés par exécution, avec `lag()` ; `ExportedFact`, des
+  identifiants seulement et jamais une charge utile ; les ports `FactExporter` et `FeedCheckpoints` ;
+  `JsonLinesFactExporter`, `OtlpLogExporter` (des journaux OpenTelemetry par OTLP/HTTP et JSON, les redirections jamais
+  suivies, le point de terminaison lu par `phil/url` à la compilation du conteneur), `DbalFeedCheckpoints` et la table
+  `phil_audit_feed`, dont les positions ne font qu'avancer ; `ExportFailed` ; `phil:audit:feed`, et `FeedOnRecorded`,
+  qui alimente après chaque message `AuditRecorded`.
+- `Domain\Commitment\Salt`, `Domain\Commitment\Commitment`.
+- `AuditTrail`, qui marque une ligne du locataire courant et avertit l'`AuditNotifier` une fois qu'elle est consignée,
+  `Anchoring`, qui lit la première ligne et la ligne de tête de chaque segment, et `TrailVerification`.
+- Le côté lecture : `AuditQuery` (acteur, action ou préfixe d'action, sujet ou type de sujet, segment, locataire,
+  période semi-ouverte, ordre, taille de page), `Cursor`, `AuditPage`, le port `AuditLogReader` ; `AuditLog` (`page()`,
+  `history()`, `row()`, `each()`), limité au locataire courant, qui vérifie chaque ligne qu'un lecteur répond à la
+  requête avec `===` (`AuditQuery::matches()`) ; `ChainStatus`, `SegmentStatus` et `ChainState` pour un visualiseur.
+- Les ports `TenantScope`, `ActorResolver`, `AuditNotifier` et `PayloadReader`, les interfaces `AuditActor` et
+  `Auditable`, et le message `AuditRecorded`, qui ne porte que le segment et la séquence d'une ligne.
+- `DbalAuditRowRepository`, sa table — les faits dans des colonnes qui leur sont propres, un index pour chaque façon de
+  lire ; le locataire, l'acteur et l'identifiant de l'enregistrement dans la collation binaire de MySQL et MariaDB
+  (`utf8mb4_bin`) ou la collation `C` de PostgreSQL, pour qu'un locataire ne lise jamais les lignes d'un autre — et son
+  écouteur de schéma (`AuditTable::configure($schema, $platform)`, `AuditTable::binaryCollation()`) ;
+  `DbalAuditLogReader`, qui pagine sur la clé et ne garde que les lignes qui passent la requête avec `===`, et
+  `ScanningAuditLogReader` ; `JsonLinesAnchorStore`.
+- `WorkflowAuditListener`, `MessengerAuditNotifier`, `TenancyTenantScope` et `SecurityActorResolver`, chacun
+  enregistré quand son composant l'est, et `ContextPass`, qui retire un adaptateur dont le service manque.
+- Les clés `connection`, `serializer`, `anchor_writer`, `anchor_reader`, `anchor_file`, `dispatch_bus`,
+  `workflow_segment`, `site_segments` et `feed` (`name`, `batch`, `exporter`, `json_lines`, `otlp`, `checkpoints`).
+  L'horloge est exigée : `AuditTrail` et `AnchorCommand` reçoivent une `ClockInterface` avant leurs arguments
+  facultatifs, et le bundle câble le service `clock` du conteneur, sans se rabattre sur l'heure du système.
+- `phil:audit:anchor` et `phil:audit:verify`, qui affiche les ruptures qu'une discontinuité explique, marquées
+  `explained` ; un tel segment se lit `holds, with N explained break(s) to review`, et la commande échoue sur elles
+  comme sur des alarmes tant que `--accept-explained` n'est pas donné, une fois qu'elles ont été examinées ; une alarme
+  la fait échouer avec ou sans l'option.
+- Les bancs d'essai du vérificateur, du lecteur et de l'alimentation, et les cibles de fuzz `cursor-token` et
+  `site-segment`.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.

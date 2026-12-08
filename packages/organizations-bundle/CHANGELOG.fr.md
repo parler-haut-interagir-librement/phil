@@ -1,0 +1,162 @@
+<!-- phil-dev source-sha256=b12eb92c3f46e7854b95872aafaa6fbb38864caa5fc88c87dc42beabd7bfffe7 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/organizations-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.3.1-alpha - 2026-12-01
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/reporting-bundle` 0.3, la version mineure de sa branche principale
+  et aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.4, la version mineure de sa branche principale et
+  aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+
+### Sécurité
+
+- Exige `phil/access-links` 0.2.1-alpha, qui n'accepte plus les versions vulnérables de ses propres dépendances ; les
+  versions antérieures ne sont plus acceptées.
+
+## 0.3.0-alpha - 2026-11-26
+
+Les unités dans le modèle d'accès de `phil/access-bundle`, leurs rôles valant sous elles comme dans `UnitAccess`. Une
+version mineure et non un correctif : avec ce bundle, un genre `unit` rejoint le modèle, et un modèle qui en contient
+déjà un nomme les unités autrement. Voir [Mise à niveau](doc/fr/upgrading.md#de-la-02-à-la-03).
+
+### Ajouté
+
+- Le genre `unit` dans le modèle d'accès d'`OrganizationRelations` — les relations `organization` et `parent`, une
+  relation par rôle d'unité donné à des membres ou détenu par le parent —, et les tuples qu'écrit `MembershipTuples`
+  quand une unité est créée ou déplacée et quand ses membres s'y joignent, changent de rôles ou la quittent.
+- La configuration `access.unit_kind`, `unit` par défaut, `null` pour laisser les unités hors du modèle d'accès, comme
+  le fait un magasin qui ne garde pas d'unités.
+- `ReportingUnitDirectory`, le `UnitDirectory` de phil/reporting-bundle quand il est installé : ses rapports de
+  formation nomment chaque unité et la placent sous son parent, unités archivées comprises ; laissé de côté avec les
+  unités d'un magasin qui n'en garde pas.
+
+### Modifié
+
+- `OrganizationRelations` reçoit les rôles d'unité et le genre des unités après le genre des équipes ; un rôle d'unité
+  nommé `organization` ou `parent` arrête le conteneur quand les unités sont dans le modèle d'accès.
+
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.3, la version mineure de sa branche principale et
+  aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+- Exige la dernière version mineure de chaque dépendance (`doctrine/dbal` 4.6, `phil/access-links` 0.2,
+  `symfony/service-contracts` 3.8) et de chaque dépendance de développement (`doctrine/orm` 3.8,
+  `doctrine/doctrine-bundle` 3.4, `twig/twig` 3.31, `symfony/ux-twig-component` 3.8, …).
+- Les dépendances de développement exigent `twig/twig` 3.31.1 ou plus récent, qui corrige les avis sur son bac à sable
+  publiés le 2026-11-24.
+
+## 0.2.0-alpha - 2026-11-20
+
+Les unités d'une organisation, dans un arbre dont les rôles valent sous elles. Une version mineure et
+non un correctif : deux tables rejoignent les six de 0.1, `units.manage` rejoint les permissions intégrées des
+propriétaires et des administrateurs, et un magasin propre à l'application implémente `UnitStore` pour garder des
+unités. Exécutez la migration que copie la recette, ou une migration qui appelle `OrganizationTables::upgrade()`. Voir
+[Mise à niveau](doc/fr/upgrading.md#de-la-01-à-la-02).
+
+### Ajouté
+
+- `Domain\Model\Unit`, `UnitMembership`, `Domain\ValueObject\UnitId` et `UnitPath` : les unités d'une organisation dans
+  un arbre, de seize niveaux de profondeur au plus, dix mille par organisation au plus, leur chemin étant les
+  identifiants de leurs ancêtres et le leur, la borne de leurs descendants une plage d'un index ; leurs membres avec
+  des rôles d'unité.
+- `Application\Units` : créer, renommer, déplacer avec chaque unité en dessous — un déplacement sous l'unité elle-même
+  ou en dessous d'elle refusé par `UnitCycle` —, archiver et rétablir avec les unités en dessous — `UnitArchived` pour
+  une unité archivée — ; ajouter des membres, changer leurs rôles d'unité, les retirer, un membre qui part ; une unité
+  par membre d'une organisation avec `units.single_membership` ; chaque changement verrouillant son organisation.
+  `UnknownUnit`, et `AlreadyMember::ofUnit()`, `ofAnotherUnit()` et `NotAMember::ofUnit()`.
+- `RoleCatalog::unit()`, les rôles d'unité — `manager` et `member` intégrés, les autres venant de `unit_roles` — ;
+  `Permission::UNITS` (`units.manage`, détenue par les propriétaires et les administrateurs) et
+  `Permission::UNIT_MANAGE` (`unit.manage`).
+- `Application\UnitAccess` : les permissions et les rôles d'un membre dans une unité, ceux accordés au-dessus d'elle
+  compris, chaque permission d'unité pour `units.manage`, rien dans une unité ou une organisation archivée.
+- `Application\UnitTree` : les questions des autres modules — une unité, les racines, les enfants, les ancêtres et les
+  descendants, si une unité est sous une autre, ses membres et les membres en dessous d'elle, les unités d'un membre et
+  celles au-dessus d'elles.
+- `Application\Contract\UnitStore`, implémenté par `DbalOrganizationStore` et `InMemoryOrganizationStore` ; les tables
+  `phil_organization_unit` et `phil_organization_unit_member` ; `OrganizationTables::upgrade()` et `downgrade()` pour
+  une migration ; un membre qui quitte une organisation quitte ses unités.
+- Les événements `UnitCreated`, `UnitRenamed`, `UnitMoved`, `UnitArchived`, `UnitRestored`, `UnitMemberAdded`,
+  `UnitMemberRolesChanged` et `UnitMemberRemoved`, identifiants et noms de rôles seulement ; `UnitMemberRemoved` quand
+  un membre quitte l'organisation ou est effacé.
+- `unit:<permission>` et `unit_role:<role>` dans `OrganizationVoter`.
+- `Infrastructure\Http\UnitAdminController`, ses routes `config/routes/units.php` et ses gabarits : l'arbre d'une
+  organisation et la page d'une unité, sur les recettes `Badge`, `Button`, `Input`, `NativeSelect`, `Table` et `Tree`
+  de la trousse PHIL UX, avec le jeton CSRF sans état `phil_organizations_units` ; le domaine de traduction
+  `phil_organizations` en anglais et en français ; `KitComponents`, `OrganizationsExtension` et
+  `KitSubdirectoryPass` ; `UnitServicesPass`, qui laisse les unités hors d'un magasin qui n'en garde pas et les pages
+  hors d'une application sans Twig.
+- La configuration `unit_roles` et `units` — `single_membership`, `layout`, `kit_subdirectory`.
+- Les appartenances aux unités dans l'exportation et l'effacement d'`OrganizationsPrivacy`.
+- La recette Flex `recipe/0.2`, avec les routes des pages et la migration des tables des unités.
+- Le banc d'essai de l'arbre des unités, et la comparaison des chemins matérialisés avec une table de fermeture sur
+  MySQL et PostgreSQL dans `doc/units.md` ; `doc/role-inheritance.md` et `doc/upgrading.md`.
+
+## 0.1.0-alpha - 2026-11-18
+
+### Ajouté
+
+- `Domain\ValueObject\Identifier`, `OrganizationId`, `TeamId`, `InvitationId` et `MemberId` : des identifiants de 1 à
+  128 lettres ASCII, chiffres, `_`, `.` ou `-`, jamais une adresse courriel, des UUID version 7 quand le bundle les
+  crée ; un membre nommé par l'identifiant de sujet opaque de n'importe quel fournisseur d'utilisateurs. `Roles`, de
+  un à seize noms de rôles triés sans répétition ; `OrganizationName` ; `EmailDomain`, un domaine vérifié en ASCII
+  minuscule ; `Moment`, à la seconde en UTC ; `InvalidOrganization` et `OrganizationsException`.
+- `Domain\Model\Organization` — nom, slug, active ou archivée, domaine vérifié —, `Membership`, `Team`,
+  `TeamMembership` et `Invitation` — rôles, utilisations permises et faites, expiration, créateur, révocation, son état
+  à un moment donné — ; les statuts `OrganizationStatus`, `JoinMethod`, `LeaveReason` et `InvitationState`.
+- Les événements de `Domain\Event`, identifiants et noms de rôles seulement : organisations créées, renommées,
+  archivées, rétablies, leur domaine changé, laissées sans propriétaire ; membres arrivés, leurs rôles changés, partis ;
+  équipes créées et supprimées, leurs membres ajoutés, changés et retirés ; invitations créées, acceptées et
+  révoquées ; `ActedOnBehalf`.
+- `Application\RoleCatalog` : `owner`, `admin` et `member` intégrés, `maintainer` et `member` pour les équipes, les
+  autres rôles et permissions venant de la configuration, le propriétaire détenant chaque permission ; `covers()`, la
+  borne de ce qu'un membre accorde. `Application\Permission`, les permissions intégrées.
+  `Application\OrganizationAccess` : `can()`, `hasRole()`, `permissions()`, une organisation archivée en lecture
+  seule.
+- `Application\UnitOfWork` et `EventRecorder` : chaque changement dans une transaction du magasin, ses événements
+  distribués par PSR-14 une fois validés et jamais après une annulation.
+- `Application\Organizations` : créer — son créateur étant le premier propriétaire, le slug créé par `phil/slug` et
+  numéroté quand il est pris, ou donné et vérifié —, trouver par identifiant ou par slug, lister, renommer, archiver,
+  rétablir, consigner un domaine vérifié ; `SlugText`.
+- `Application\Members` : ajouter, changer les rôles, retirer, partir, dans les limites des propres permissions de
+  l'acteur ; le dernier propriétaire ne part jamais, n'est jamais retiré et ne perd jamais le rôle de propriétaire,
+  chaque changement verrouillant son organisation. `Application\OwnershipCheck`, la recommandation d'au moins deux
+  propriétaires.
+- `Application\Teams` : des équipes avec leurs propres rôles, gérées par les gestionnaires d'équipes de l'organisation
+  ou par les mainteneurs de l'équipe dans les limites de leurs rôles d'équipe ; des membres de l'organisation
+  seulement.
+- `Application\Invitations`, `IssuedInvitation` et `InvitationPolicy` : des invitations limitées dans le temps et en
+  utilisations qui portent des rôles, leurs jetons étant ceux de `phil/access-links` gardés seulement sous forme de
+  HMAC-SHA-256 sous des clés en rotation, prévisualisées, acceptées à raison d'un `UPDATE` conditionnel par
+  utilisation dont le nombre de lignes est vérifié, refusées avec un seul message et une `reason` quand elles sont
+  inconnues, expirées, révoquées, épuisées, d'une organisation archivée ou quand leur créateur ne peut plus accorder
+  leurs rôles ; révoquées, listées, purgées.
+- `Application\DomainJoin` : se joindre par le domaine de courriel vérifié d'une organisation, désactivé par défaut,
+  avec les rôles configurés et jamais `owner` ; l'adresse lue pour son domaine seulement.
+- `Application\OnBehalf` et `OnBehalfContext` : agir au nom d'une organisation, le véritable auteur consigné par
+  `ActedOnBehalf`, le contexte lisible pendant l'appel et réinitialisé entre les requêtes.
+- `Application\MemberErasure` : un membre effacé de chaque organisation, le dernier propriétaire aussi avec
+  `OrganizationLeftWithoutOwner`, ses invitations en attente révoquées et son nom oublié sur les autres.
+- `Application\Contract\OrganizationStore` et `MemberOfUser` ; les exceptions d'`Application\Exception`.
+- `Infrastructure\Dbal\DbalOrganizationStore`, `OrganizationTables` et `DbalRows` : six tables sur SQLite, MySQL,
+  MariaDB et PostgreSQL, chaque colonne d'identifiant et de clé en `ascii_bin` ou en collation `C`, l'organisation lue
+  `FOR UPDATE` pendant un changement, testées sur MySQL 8.4 et PostgreSQL 17 ;
+  `Infrastructure\Doctrine\OrganizationSchemaListener` pour le schéma de l'ORM ;
+  `Infrastructure\Memory\InMemoryOrganizationStore`.
+- `Infrastructure\Security\OrganizationVoter` — `organization:<permission>`, `organization_role:<role>` — et
+  `UserIdentifierMember`.
+- Les commandes `phil:organizations:list`, `show`, `check-owners` et `purge-invitations`.
+- `Infrastructure\Privacy\OrganizationsPrivacy`, l'exportateur et l'effaceur de `phil/privacy-bundle` quand il est
+  installé.
+- `Infrastructure\Access\OrganizationRelations` et `MembershipTuples` : les genres `organization` et `team` dans le
+  modèle d'accès de `phil/access-bundle`, les appartenances et les rôles publiés comme tuples dans la partition de sa
+  portée.
+- `PhilOrganizationsBundle` et sa configuration `phil_organizations` ; une recette Flex.
+- Le banc d'essai d'une vérification de permission.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README ; `CONTRIBUTING.md`, `SECURITY.md` et
+  `CODE_OF_CONDUCT.md`.

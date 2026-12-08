@@ -1,0 +1,115 @@
+<!-- phil-dev source-sha256=9d45e73f42d323b90e4020f909cccb23fc3a67ddf9318202c222e33cb7b285d9 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/ai-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+### Modifié
+
+- Exige `phil/url` 0.1.6-alpha, publiée en même temps que cette version ; les versions antérieures ne sont plus
+  acceptées.
+
+## 0.1.2-alpha - 2026-12-01
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.4 et `phil/user-secrets-bundle` 0.2, les versions
+  mineures de leurs branches principales et aucune plus ancienne, pour que le paquet s'installe seul à côté de ces
+  bundles.
+
+### Sécurité
+
+- Exige `phil/url` 0.1.2-alpha, qui lit un chemin comme un navigateur l'ouvre, pour que `..` et ses encodages ne
+  franchissent plus un préfixe permis ; les versions antérieures ne sont plus acceptées.
+
+## 0.1.1-alpha - 2026-11-24
+
+### Ajouté
+
+- `Application\TaskDefinition::maxOutputTokens()`, l'option `max_tokens` de la tâche, ou sa réserve ; la borne de
+  coût d'une tâche, le prix du modèle pour sa réserve lue et pour sa plus longue réponse écrite, plus le prix par
+  appel, réservée sur le budget et sur le plafond.
+- L'option `phil_ai.quota.concurrency` : combien de tâches d'un même sujet s'exécutent en même temps, par un sémaphore
+  de `symfony/semaphore` — suggéré, désactivé par défaut — dont `phil_ai.quota.semaphore_factory` nomme la fabrique ;
+  `Application\Quota::enter()` et `Application\Exception\TooManyTasks`.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.3, la version mineure de sa branche principale et
+  aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+- Exige la dernière version mineure de chaque dépendance (`doctrine/orm` 3.8, `doctrine/collections` 3.1,
+  `symfony/http-client-contracts` 3.8, `symfony/translation-contracts` 3.8) et de chaque dépendance de développement
+  (`doctrine/dbal` 4.6, `doctrine/doctrine-bundle` 3.4).
+
+### Sécurité
+
+- Le quota réserve chaque tâche de façon atomique avant l'appel, par le `consume()` de `phil/usage-meter` : ses jetons
+  sur le compteur de jetons, sa borne de coût sur le budget du sujet et sur le plafond de l'application, et une tâche,
+  tout ou rien. Des tâches commencées au même moment ne passent plus toutes une vérification de la marge restante pour
+  dépasser ensemble le quota, le budget ou le plafond. Après l'appel, la réservation est réglée avec ce qui a été
+  dépensé — le surplus rendu, l'excédent consigné sous la clé `<id>:adjust` —, et un appel échoué ou un flux quitté tôt
+  rend le tout. Le code qui appelle `Quota` lui-même, plutôt que par `AiTasks`, passe la borne de coût à `admit()` et ce
+  qu'il a réservé à `charge()` : `charge()` sans eux consigne tout ce qui a été dépensé en plus de la réservation.
+
+## 0.1.0-alpha - 2026-11-20
+
+### Ajouté
+
+- `Domain\ValueObject\TaskKind`, `Subject`, `Tokens`, `Cost` — des millionièmes d'une devise ISO 4217 — et `Price` —
+  des millionièmes par million de jetons lus et écrits, arrondis au millionième supérieur, et par appel — ;
+  `InvalidAiValue` pour une valeur mal formée, derrière
+  `AiException`.
+- `Domain\Model\JournalEntry`, la ligne de la table `phil_ai_journal` : sorte, `Output`, sujet, plateforme, modèle,
+  `KeySource`, `Outcome`, jetons, coût, début, durée et `Decision`, jamais une invite ni une réponse ; une suggestion
+  tranchée une seule fois, `AlreadyDecided` sinon. `Domain\Repository\JournalRepository`, le port du journal : lire,
+  enregistrer, lister par sujet et par intervalle, additionner l'intervalle d'un sujet, effacer un sujet.
+- `Domain\Journal\JournalTotals` : ce qu'ont totalisé les tâches d'un sujet — tâches, échecs, jetons, coûts par
+  devise, décisions —, à partir des entrées ou des lignes d'une requête groupée.
+- `Application\TaskDefinition` et `TaskCatalog` : la plateforme, le modèle, les options et la réserve de jetons de
+  chaque sorte, ce qu'elle demande — du texte, des données structurées d'une classe, une image, de la parole —, les
+  `ToolDefinition` que le modèle peut proposer d'appeler, et sa finalité ; `UnknownTask`.
+- `Application\PromptTemplates` : les messages `<kind>.system` et `<kind>.user` d'un domaine de traduction, remplis
+  avec les `{placeholders}` de la tâche dans un catalogue simple ou ICU ; `MissingPrompt`.
+- `Application\PriceList` : le coût de chaque tâche par modèle.
+- `Application\KeyPolicy` et le port `UserKeys`, avec `NoUserKeys` : la clé de l'application, la propre clé de la
+  personne quand elle en a une, ou seulement la sienne ; `NoUserKey`.
+- `Application\Quota` : un compteur de jetons de `phil/usage-meter` vérifié contre la réserve de la tâche et débité des
+  jetons dépensés, un compteur de tâches consommé avant chacune et rendu quand l'appel échoue, un budget de coût par
+  sujet et un plafond pour toute l'application, la propre clé de la personne exclue sauf configuration contraire.
+- `Application\AiTasks` : une `TaskRequest` exécutée en une `Suggestion` par le port `Completions`, ou diffusée en un
+  `SuggestionStream` lu une seule fois, journalisée en cas de succès comme d'échec — `TaskFailed`, sans le message du
+  fournisseur — ; `accept()`, `acceptEdited()`, `reject()` par l'identifiant de la suggestion, `UnknownSuggestion` ;
+  `totals()` et `erase()` d'un sujet.
+- `Application\Suggestion` : le texte, les données structurées, les `ProposedToolCall` jamais exécutés, ou les `Media`
+  générés, et `disclosure()`, la façon dont l'œuvre qui la reprend a été faite, sous forme de `CreationDisclosure` de
+  `phil/creation-disclosure`.
+- `Application\AiNotice` : les avis qu'une personne parle à une IA et que ce qu'elle voit a été généré, dans le domaine
+  de traduction `phil_ai_notice`, fournis en anglais et en français.
+- `Application\AiUsageRegister` et `AiUse` : les utilisations de l'IA par l'application, lues dans ses tâches.
+- Des journaux Doctrine et en mémoire, les totaux Doctrine additionnés par une seule requête groupée.
+- La configuration `phil_ai` : plateformes, devise, prix par jeton et par appel, tâches avec leur sortie, leur
+  structure, leurs outils et leur finalité, politique de clés, compteur d'utilisation, quota, compteurs de budget et de
+  plafond, domaine de traduction, stockage, gestionnaire d'entités ; le mappage Doctrine ajouté au début ; l'adaptateur
+  des secrets câblé quand
+  `phil/user-secrets-bundle` est enregistré.
+- `Infrastructure\SymfonyAi\SymfonyAiCompletions` : l'invite comme messages système et utilisateur vers une plateforme
+  Symfony AI, ou l'invite utilisateur seule pour une image ou de la parole, entière ou diffusée, la sortie structurée
+  par `response_format`, les outils comme outils Symfony AI, les jetons tirés de ses métadonnées `token_usage` ;
+  `UserKeyPlatformFactory` construit une plateforme sur la clé de la personne ; `UnknownPlatform`.
+- `Infrastructure\Replicate\ReplicatePlatformFactory`, `ReplicateImageClient` et `ReplicateImageConverter` : une
+  plateforme Symfony AI de modèles d'images de Replicate, l'image récupérée seulement depuis le réseau de diffusion de
+  Replicate, dans une borne de taille.
+- `Infrastructure\Privacy\AiJournalPrivacy` : le module du journal pour `phil/privacy-bundle`, l'exportation et
+  l'effacement des lignes d'un sujet.
+- `Infrastructure\UserSecrets\UserSecretsKeys` : la clé de la personne lue dans `phil/user-secrets-bundle` par une de
+  ses tâches, un secret manquant ou révoqué ne valant aucune clé.
+- La recette Flex dans `recipe/0.1` : le bundle enregistré et `config/packages/phil_ai.yaml` avec la devise des coûts,
+  les plateformes et les tâches laissées à l'application à déclarer.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README.

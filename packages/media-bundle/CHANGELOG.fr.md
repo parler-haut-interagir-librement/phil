@@ -1,0 +1,249 @@
+<!-- phil-dev source-sha256=7e1d6abfcf122aee97b0d333065cd351079eeca678fac585cb9f0090f93ccdd1 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/media-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.0-alpha.
+
+### Ajouté
+
+- Le fournisseur `phil-media://default` de `symfony/ux-image` 3.8, expérimental, câblé quand le paquet est installé :
+  `ux_picture()`, `ux_image()`, `ux_image_url()` et les composants `<twig:ux:image>` et `<twig:ux:picture>` rendent les
+  formats de la bibliothèque à leurs URL signées, qui expirent avec `url_ttl`. Une largeur demandée est ramenée à la
+  plus étroite largeur déclarée qui l'égale ou la dépasse, ou au format lui-même, jamais à une taille que choisit la
+  page ; le format seul décide de la hauteur, du recadrage et de la qualité ; WebP, AVIF, JPEG et PNG ont chacun leur
+  URL. Une source qui n'est pas une de `media_source()`, ou un format qui n'est pas déclaré, lève
+  l'`InvalidArgumentException` de Symfony UX Image.
+- `media_source(media, format)` dans Twig : `{id}/{version}/{format}`, la source d'une image matricielle pour
+  Symfony UX Image.
+- `MediaExtension::signed()` : l'URL signée d'une version d'un média connu par son identifiant, comme la donne
+  `media_url()`.
+
+- `MediaLibrary::publicOriginal()` : le fichier de la version courante tel qu'il est servi au public, une image
+  dépouillée de ses métadonnées, gardé à côté des formats de sa version. Voir [L'original servi au public](doc/fr/library.md#loriginal-servi-au-public).
+- `MediaLibrary::pdfAttachments()` et `PdfAttachments` : les fichiers qu'un document PDF porte en lui, les doublons
+  d'un nom marqués, et si la liste est complète ; la route `phil_media_admin_attachments`, `GET /{id}/attachments`, les
+  liste dans l'explorateur de fichiers, avec un lien depuis chaque PDF, comme page ou comme JSON. Voir
+  [Les pièces jointes d'un PDF](doc/fr/admin.md#les-pièces-jointes-dun-pdf).
+
+### Modifié
+
+- Les dépendances de développement comprennent `symfony/ux-image` 3.8 et `twig/html-extra` 3.31.1 ;
+  `symfony/ux-image` est suggéré.
+- `FilesystemStorage` écrit et efface par `symfony/filesystem`, désormais exigé : un fichier est écrit dans un fichier
+  temporaire puis renommé, si bien qu'un lecteur voit l'ancien fichier ou le nouveau et jamais la moitié de l'un, et un
+  fichier qui ne peut être écrit, ou un préfixe qui ne peut être effacé, est une `InvalidMedia` portant l'`IOException`
+  de Symfony. Les répertoires de travail de `BinaryEncoder` et de `VipsImageProcessor` sont retirés de la même façon,
+  tout comme le fichier d'un `MediaLibrary::copyOriginalTo()` raté.
+
+### Sécurité
+
+- `/{id}/{version}/original` servait le fichier tel qu'il avait été téléversé, EXIF avec sa position GPS et sa
+  vignette IFD1, XMP et IPTC compris. Il sert une image qui en est dépouillée sans la décoder de nouveau — JPEG, PNG,
+  WebP, AVIF et GIF —, son type de source numérique déclaré étant la seule métadonnée qu'elle garde ; une image que le
+  dépouilleur ne peut suivre est convertie en entier par le format `original`, et une image GIF qu'il ne peut suivre
+  répond `404`.
+- Un document PDF pouvait être publié sans que personne voie les fichiers qu'il porte : l'explorateur de fichiers les
+  liste, un nom porté deux fois compris, et dit quand un document chiffré ou indécodable ne peut être lu en entier.
+- `FilesystemStorage::deletePrefix()` sur un lien symbolique vers un répertoire effaçait les fichiers du répertoire vers
+  lequel il pointe, puis échouait sur le lien : il ne retire que le lien.
+
+## 0.3.0-alpha - 2026-12-01
+
+### Ajouté
+
+- Une propriété typée `MediaId` est associée à `phil_media`, pour que son `#[ORM\Column]` ne nomme aucun type : le
+  bundle ajoute sa classe au mappeur de champs typés partagé `phil.doctrine.typed_field_mapper`, chaîné après celui de
+  l'application, une fois le type enregistré. Une colonne qui nomme son `type` le garde.
+
+### Modifié
+
+- Exige `symfony/serializer`, `symfony/property-access` et `symfony/property-info` 8.2 : les pages lisent leur chaîne
+  de requête avec `#[MapQueryString]`, et ont besoin du Serializer de FrameworkBundle, actif dès que
+  `symfony/serializer` est installé.
+
+### Corrigé
+
+- L'explorateur et le sélecteur des médias lisent `?page=` dans `PageQuery` avec `#[MapQueryString]` et
+  `skip_invalid_attributes` : une valeur qui n'est pas un nombre entier (`?page=abc`, `?page[]=2`) montre la première
+  page au lieu de répondre 400, une page sous 1 la première, et une page au-delà de 100 000 la 100 000e, pour que le
+  décalage de la requête reste borné.
+
+## 0.2.2-alpha - 2026-11-25
+
+### Ajouté
+
+- Un test différentiel HTML5 du purificateur SVG : chaque image gardée, assainie puis réduite, est analysée de nouveau
+  par `Dom\HTMLDocument` dans un `div` et après un paragraphe, et ne contient aucun script, aucun élément HTML, aucun
+  gestionnaire d'événement et aucune adresse `javascript:`.
+
+### Modifié
+
+- Les dépendances de développement prennent `twig/twig` 3.31.1 ou plus récent, qui corrige les avis sur son bac à sable
+  publiés le 2026-11-24.
+- Les dépendances de développement comprennent `ergebnis/phpunit-slow-test-detector`, dont un test de l'écrivain AVIF
+  porte l'attribut `MaximumDuration`, pour que la vérification des dépendances passe une fois le paquet installé seul.
+- Les dépendances de développement prennent `easycorp/easyadmin-bundle` 5.10.4 ou plus récent, la version qui corrige
+  GHSA-f7rw-7wx5-3c54 : un lien vers une route, comme le lien de menu de l'explorateur, passait ses `routeParams` au
+  contrôleur de cette route comme arguments.
+
+### Corrigé
+
+- `MediaAdmin::menuItem()` nommé avec une collection ouvre l'explorateur sur cette collection : la liste lit la
+  `collection` des `routeParams` que transmet EasyAdmin quand la chaîne de requête n'en nomme aucune, puisque EasyAdmin
+  ne la remet ni comme paramètre de requête ni, depuis 5.10.4, comme argument.
+
+### Sécurité
+
+- Entre en conflit avec `easycorp/easyadmin-bundle` avant 5.10.4, la version qui corrige GHSA-f7rw-7wx5-3c54 : une
+  application ne peut installer ce bundle à côté d'un EasyAdmin vulnérable, qui reste facultatif.
+
+## 0.2.1-alpha - 2026-11-24
+
+### Ajouté
+
+- Les rendus d'un média qui déclare comment il a été fait portent ce type de source numérique dans leur XMP,
+  `Iptc4xmpExt:DigitalSourceType`, et aucune autre métadonnée, pour que le marquage des médias générés et retouchés
+  survive au retrait d'EXIF, du GPS et du XMP de l'original : un segment `APP1` en JPEG, un bloc `iTXt` en PNG, un bloc
+  `XMP` en WebP et un élément de métadonnées en AVIF, écrits par `Application\Xmp\SourceTypeXmp` après l'encodage, quel
+  que soit le processeur. Un média qui ne déclare rien garde des rendus sans métadonnées.
+- `Application\Contract\DeclaredSourceType`, le port des types déclarés, et son adaptateur
+  `Infrastructure\CreationDisclosure\CreationDisclosureSourceType`, câblé quand `phil/creation-disclosure` est
+  installé ; l'argument facultatif `$sourceTypes` de `MediaLibrary`. Un rendu marqué est gardé sous une clé à lui, si
+  bien que déclarer un type rend les formats de nouveau.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/browser-security-bundle` 0.2, la version mineure de sa branche
+  principale et aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+- Exige la dernière version mineure de chaque dépendance (`doctrine/orm` 3.8, `doctrine/dbal` 4.6,
+  `league/flysystem` 3.36, `symfony/service-contracts` 3.8) et de chaque dépendance de développement
+  (`doctrine/doctrine-bundle` 3.4, `twig/twig` 3.31, `symfony/ux-twig-component` 3.8, `easycorp/easyadmin-bundle` 5.10,
+  …).
+
+### Sécurité
+
+- Les signatures des adresses des médias étaient le HMAC sous le secret lui-même, `%kernel.secret%` par défaut, avec
+  lequel d'autres bundles calculaient leurs propres empreintes. `UrlSigner` dérive sa clé par HKDF-SHA256 sous
+  `phil_media.url_signature` (`UrlSigner::USAGE`). Une adresse signée avant la mise à jour cesse de fonctionner :
+  signez-la de nouveau.
+
+## 0.2.0-alpha - 2026-11-18
+
+Les clés des médias, des versions et des collections se comparent octet par octet sur MySQL et
+MariaDB. Voir [Mise à niveau depuis 0.1](doc/fr/installation.md#mise-à-niveau-depuis-01).
+
+### Ajouté
+
+- `Infrastructure\Doctrine\BinaryKeysListener`, sur l'événement `loadClassMetadata` de l'ORM, et ses `FIELDS` : les
+  champs des entités du bundle qui se comparent octet par octet sur MySQL et MariaDB.
+
+### Modifié
+
+- Sur MySQL et MariaDB, `id`, `collection` et `storage_key` de `phil_media`, `id`, `media` et `storage_key` de
+  `phil_media_version`, et `id` et `collection_key` de `phil_media_collection` prennent le jeu de caractères `utf8mb4`
+  et la collation `utf8mb4_bin` dans le schéma que génère l'ORM, par `Infrastructure\Doctrine\BinaryKeysListener`.
+  PostgreSQL et SQLite gardent leur valeur par défaut, qui compare déjà les octets.
+
+### Sécurité
+
+- Sous la collation par défaut insensible à la casse de MySQL et MariaDB, la collection `Press` était trouvée pour
+  `press`.
+
+## 0.1.1-alpha - 2026-11-15
+
+### Ajouté
+
+- `MediaLibrary::readOriginal()`, le fichier de la version courante comme flux lisible que l'appelant ferme, et
+  `MediaLibrary::copyOriginalTo()`, qui le copie vers un chemin local par morceaux de taille bornée, refuse un chemin
+  avec un enveloppeur de flux et retire une copie qui échoue : un gros fichier, une vidéo, n'est jamais tenu en entier
+  en mémoire.
+- `StreamingMediaStorage`, une interface facultative à côté de `MediaStorage` dont `readStream()` lit un fichier comme
+  flux, implémentée par `FilesystemStorage`, `FlysystemStorage` et `TraceableMediaStorage` ; un stockage qui
+  n'implémente que `MediaStorage` est lu en entier, puis remis comme flux. Le panneau du profileur liste chaque flux
+  avec la taille qu'il rapporte.
+
+## 0.1.0-alpha - 2026-11-12
+
+### Ajouté
+
+- `Media`, `MediaVersion`, `MediaCollection`, `FileInfo`, `MediaId`, `AiDisclosure`, `MediaException`, `InvalidMedia`,
+  qui porte l'échec sous-jacent, et `MediaInUse` ; `Media::rename()` renomme le fichier courant.
+- `Media::disclose()` et `Media::digitalSourceType()` : comment un média a été fait, comme type de source numérique
+  IPTC de `phil/creation-disclosure`, dont découle sa divulgation d'IA ; `Media::preview()` et `Media::placeholder()`,
+  le minuscule aperçu de la version courante, vidé par une nouvelle version ; les colonnes `digital_source_type` et
+  `placeholder`.
+- `MediaLibrary`, `ImageFormat`, `RenderBox`, `UrlSigner`, `MediaStorage`, `ImageProcessor` et `MediaRepository`, avec
+  `collections()` et `getMany()`, plusieurs médias en une requête, 500 identifiants au plus par requête ;
+  `MediaLibrary` reçoit une `ClockInterface` obligatoire, `MediaLibrary::replace()` efface les rendus de la version
+  précédente, `MediaLibrary::focus()` enregistre un nouveau point focal et efface les rendus autour du précédent, et
+  `MediaLibrary::rendered()` rend un format, une de ses largeurs plus étroites, ou le fichier lui-même converti, à la
+  première demande ; `MediaLibrary::placeholder()` calcule une fois le minuscule aperçu WebP de chaque version d'une
+  image matricielle, au téléversement et au remplacement, quand un format d'aperçu est donné, et
+  `MediaLibrary::hasPlaceholders()` dit si c'est le cas ; une image SVG est purifiée par `SvgPurifier` avant d'être
+  gardée, quand on en donne un, et `MediaLibrary::purifiedSvg()` la purifie de nouveau la première fois qu'elle est
+  servie, et garde le résultat à côté des formats de sa version.
+- Les transformations `Thumbnail`, `Crop`, `Resize`, `Widen`, `Heighten` et `Expand` derrière `Transformer`, lues de
+  leur configuration par `Transformers`, chacune portant le point focal par `Geometry` et `Step` ;
+  `ImageFormat::transforming()`, `ImageFormat::original()`, `atWidth()` et `apply()`.
+- `MediaReferences`, `MediaReference` et `DeleteBehaviour` : `MediaLibrary::delete()` refuse avec `MediaInUse`, vide ou
+  laisse les enregistrements qui montrent le média, et `MediaLibrary::usages()` les liste.
+- `MediaSchema` : le média comme `ImageObject` ou `MediaObject` schema.org, son type de source numérique déclaré, ou sa
+  divulgation d'IA comme le type le plus proche.
+- `FilesystemStorage` ; `FlysystemStorage`, sur n'importe quel système de fichiers Flysystem ; `GdImageProcessor`, qui
+  refuse une image plus grande que `max_pixels` avant de la décoder et tire chaque rendu de l'original ;
+  `BinaryEncoder`, qui confie WebP et AVIF à `cwebp` et `avifenc` ; `VipsImageProcessor`, qui rend avec libvips par
+  `vips` et `vipsheader`, selon les mêmes étapes, seules les images matricielles sous la limite de pixels lui étant
+  confiées, et `ImageProcessors`, qui choisit GD ou libvips ; `SanitizingSvgPurifier`, sur `phil/svg-sanitizer`, et
+  `SvgMinifier`, qui retire les commentaires, `metadata` et les blancs et arrondit les coordonnées ;
+  `DoctrineMediaRepository`.
+- `MediaType`, le type de colonne Doctrine `phil_media`, et `DoctrineMediaReferences`, qui trouve les colonnes
+  `phil_media` des entités associées et applique le comportement de suppression de chacune.
+- `PhilMediaBundle`, alias d'extension `phil_media`, clés `storage_dir`, `filesystem`, `secret`, `url_ttl`,
+  `max_pixels`, `formats` (une boîte, ou `transformers`, avec `quality` et `widths`), `original`, `encoders`,
+  `processor`, `vips_binary`, `placeholder`, `svg`, `delete_behaviour` et `admin` (avec `attribute`, le rôle ou
+  l'attribut de voteur qui ouvre l'explorateur) ; il câble le service `clock` du conteneur, déclare le format
+  `admin_thumbnail`, et ajoute en tête le type de colonne, le thème de formulaire, le jeton CSRF de l'explorateur parmi
+  les jetons sans état de FrameworkBundle et le chemin AssetMapper quand leurs composants sont installés ;
+  `CsrfProtectionPass`, qui arrête le conteneur avec un message quand `framework.csrf_protection` est faux.
+- `MediaFile` et `MediaFileValidator` : un média qui existe, dans les collections permises, des types de média
+  permis.
+- `MediaController` et ses routes, avec une `ClockInterface` obligatoire, qui ne montrent dans le navigateur que les
+  types listés dans `MediaController::INLINE_TYPES`, envoient tout autre fichier comme pièce jointe
+  `application/octet-stream`, interdisent la détection du type, mettent en bac à sable chaque réponse sauf un PDF,
+  gardent une URL qui n'expire pas plus tard qu'elle ne dure, et servent les largeurs plus étroites d'un format à
+  `{format}@{width}.{type}` ; une image SVG purifiée de nouveau la première fois qu'elle est servie, comme pièce jointe
+  `image/svg+xml`, quand la bibliothèque a un purificateur SVG ; avec `phil/browser-security-bundle`, chaque réponse
+  sous sa politique de contenu des utilisateurs, qui décide de ce qui est montré en ligne.
+- `MediaExtension`, avec une `ClockInterface` obligatoire, `media_url()`, dont l'expiration est arrondie vers le haut
+  à un pas pour que les pages partagent une URL, et `media_schema()`.
+- `ResponsiveImages`, `ImageCandidates` et les composants Twig `PhilMedia:Img` et `PhilMedia:Picture` : largeur et
+  hauteur, `loading="lazy"`, `decoding="async"`, un `srcset` sur les largeurs plus étroites du format, des sources AVIF
+  et WebP et un repli PNG ou JPEG ; `priority`, qui charge tout de suite avec `fetchpriority="high"`, laisse le décodage
+  au navigateur et, avec `symfony/web-link`, précharge l'image ou la première source ; et le minuscule aperçu du média
+  avec son point focal dans des valeurs `data-` pour le contrôleur Stimulus `placeholder`, qui le peint par le CSSOM,
+  sans attribut `style`, à moins que `placeholder` soit faux.
+- `PlaceholdersCommand`, `phil:media:placeholders` : un minuscule aperçu pour chaque image matricielle gardée sans
+  aperçu, collection par collection, une page à la fois, avec `--limit` et `--dry-run`.
+- `MediaAdminController` et `config/admin_routes.php` : l'explorateur de fichiers, en grille ou en liste, une page à la
+  fois, avec le téléversement de plusieurs fichiers, les collections, le renommage, le déplacement et la suppression ;
+  la même liste comme sélecteur. `ExplorerAccess` : chaque liste et chaque changement accordés par la sécurité de
+  l'application sur la collection ou le média, et un déplacement sur sa destination aussi,
+  chaque formulaire vérifié pour l'origine de ce site et le jeton CSRF sans état de Symfony `phil_media_explorer`.
+  `MediaPickerType` et son thème de formulaire. Les contrôleurs Stimulus `explorer`, `upload`, `picker` et
+  `placeholder` dans `assets/`, associés pour AssetMapper, les deux premiers envoyant un nouveau jeton CSRF avec chaque
+  formulaire ; les modules du jeton soumis en double et de l'aperçu, et leurs tests sous l'exécuteur de tests de Node.
+- `MediaField` et `MediaFieldConfigurator` : un média dans un contrôleur CRUD EasyAdmin, le sélecteur dans son
+  formulaire ; câblés seulement avec EasyAdmin. `MediaAdmin::menuItem()`, le lien d'un menu EasyAdmin vers
+  l'explorateur de fichiers, et `MediaAdminController::INDEX_ROUTE`.
+- `MediaDataCollector`, `MediaTrace`, `MediaReport`, `TraceableMediaStorage` et `TraceableImageProcessor` : le panneau
+  des médias du profileur, en débogage.
+- La cible de fuzzing du purificateur SVG ; les bancs d'essai `BatchReadBench` et `VipsRenderBench`.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.
