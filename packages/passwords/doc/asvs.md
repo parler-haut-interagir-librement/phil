@@ -13,7 +13,7 @@ with the test that shows each one, and those it leaves to the application. The g
 | 6.2.9 Passwords of at least 64 characters | 2 | Any length is accepted; the estimator analyses the first 128 characters, so a long password costs bounded time | `MinimumStrengthValidatorTest::testAPasswordOf200CharactersIsAccepted` |
 | 6.2.11 Context-specific words refused | 2 | `PasswordUserInputs` and the user inputs of `estimate()` — name, e-mail address, site name — are looked up first | `StrengthEstimatorTest`, `MinimumStrengthValidatorTest` |
 | 6.2.12 Breached passwords refused | 2 | `NotCompromised` and `BreachChecker`, by k-anonymity: only five characters of the SHA-1 leave the server | `NotCompromisedValidatorTest`, `PwnedPasswordsSourceTest` |
-| 6.2.4 The 3 000 most common passwords refused | 1 | Met with `NotCompromised`, whose source holds them; the offline dictionary of the estimator holds 314 | `NotCompromisedValidatorTest` |
+| 6.2.4 The 3 000 most common passwords refused | 1 | Offline, the estimator's dictionary holds 3 000 common passwords, each scored `Weak` at most, so below `MinimumStrength`'s default; the list is written for the library, a judgement rather than the count of a breach, and `NotCompromised` checks the whole corpus of its source | `StrengthEstimatorTest::testEveryCommonPasswordScoresWeakAtMost`, `DictionaryTest::testTheCommonPasswordsAreTheThreeThousandAsvsAsksFor`, `NotCompromisedValidatorTest` |
 
 ## Left to the application
 

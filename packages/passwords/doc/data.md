@@ -4,7 +4,7 @@ Every list the library ships was written for it and is under its MIT licence.
 
 | File | What it holds |
 |---|---|
-| `data/dictionaries/passwords.php` | 314 common passwords, the most common first |
+| `data/dictionaries/passwords.php` | 3 000 common passwords, the most common first: 314 ranked one by one, then the forms people build from common words and names — digits, years and `!` after them —, runs of digits and keys, and letters written as digits or symbols, as in `p@ssw0rd` |
 | `data/dictionaries/names.php`, `surnames.php` | 307 first names and 135 surnames common in English, French, Spanish and German |
 | `data/dictionaries/english.php`, `french.php`, `spanish.php`, `german.php` | About 700 to 1 070 common words each |
 | `data/wordlists/en.php`, `fr.php`, `es.php`, `de.php` | The words of the passphrases: lowercase ASCII letters, 3 to 10 of them, each once |

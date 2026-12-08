@@ -6,6 +6,15 @@ All notable changes to `phil/spam-protection` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- `TokenCodec` takes an ordered list of secrets, `new TokenCodec($secret, ...$previous)`: the first signs, every one
+  reads, so that a rotation keeps the forms already rendered. Eight secrets at most (`TokenCodec::MAX_SECRETS`), each
+  of at least 16 bytes (`TokenCodec::MIN_SECRET_LENGTH`) and given once; `decode()` tries every one, in a time that
+  does not tell which signed the token.
+
 ## 0.1.2-alpha - 2026-12-01
 
 ### Security

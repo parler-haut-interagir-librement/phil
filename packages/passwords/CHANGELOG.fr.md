@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7ab8f5de3b93649cc19159cac1d7c888293274b344061fdaf33030768b916b64 -->
+<!-- phil-dev source-sha256=05c8b5d044fdc6771aaf78bc70f9a5ac13112963da60dbd1f67ff3878a0da49f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/passwords` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Le dictionnaire des mots de passe courants contient 3 000 entrées, contre 314, comme ASVS 5.0 6.2.4 le demande hors
+  ligne : après les 314 classés un à un viennent les formes que l'on bâtit à partir des mots et des prénoms courants —
+  chiffres, années et `!` à leur suite —, les suites de chiffres et de touches, et les lettres écrites en chiffres ou en
+  symboles, comme dans `p@ssw0rd`. Chacune est notée `Weak` au plus. Un mot de passe que l'estimateur trouvait comme un
+  mot suivi d'un suffixe coûte désormais son rang dans la liste, souvent moins de devinettes.
 
 ## 0.2.1-alpha - 2026-11-24
 
