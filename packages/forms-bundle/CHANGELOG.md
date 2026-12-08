@@ -13,9 +13,10 @@ The next version is 0.3.1-alpha.
 - `Notification::to()` and `Form::notify()` name a recipient that is no email address by its position,
   `The recipient 2 of the notifications is not an email address.`, without copying the address into the message,
   which may reach a log.
-- A webhook URL refused by `Form::notify()`, or that `WebhookNotifier` could not deliver to, is shown by its origin
-  alone, `/…` standing for its user information, path, query and fragment, where a receiver keeps its secret, and is
-  cut to 100 characters. A transport error is passed on with each URL in its message shown so, and no longer as the
+- A webhook URL refused by `Form::notify()`, or that `WebhookNotifier` could not deliver to, is shown by
+  `Phil\Url\ShownAddress`, by its origin alone, `/…` standing for its user information, path, query and fragment,
+  where a receiver keeps its secret, and is cut to 100 characters; an empty user information is hidden too,
+  `https://hooks.example.com/…`. A transport error is passed on with each URL in its message shown so, and no longer as the
   previous exception, since the HTTP client writes the whole URL in it.
 - `Form::notify()` reads the webhook URL with `phil/url`, now required, where a regular expression cut it, and keeps
   its canonical form: `HTTPS://Bücher.Example:443/a/../hook` is kept as `https://xn--bcher-kva.example/hook`. A host
@@ -23,8 +24,11 @@ The next version is 0.3.1-alpha.
   a password are refused, as are `http`, `localhost` and the names under `.localhost`, with
   `"https://8.8.8.8/…" is not an https URL on a host name.` and the refusal of `phil/url` as the previous exception; a
   URL longer than 2000 characters once percent-encoded is refused too, where its column would have cut it. A webhook
-  already stored is not read again: it is still posted through `NoPrivateNetworkHttpClient`, and kept until the form
-  is notified again.
+  already stored is not read again by itself: it is still posted through `NoPrivateNetworkHttpClient`.
+- `phil:forms:reread-webhooks`, `RereadWebhooksCommand`, reads the webhooks stored before these rules again, with
+  `Form::rereadWebhook()`: without `--write` it saves nothing and names the forms it would change; a URL the rules
+  accept is kept in its canonical form, a URL they refuse is left in place and named with the reason, and the command
+  fails while one is.
 - An `email` field, the recipients of `Notification::to()` and those of `Form::notify()` are checked by
   `phil/email-address` instead of PHP's `FILTER_VALIDATE_EMAIL`, as in the other PHIL packages: an address whose domain
   is in another script, `andre@exemple.québec`, is accepted; a quoted part before the @, an IP address for a domain and,

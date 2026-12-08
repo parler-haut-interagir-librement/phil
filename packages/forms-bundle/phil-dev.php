@@ -38,11 +38,6 @@ return [
     ],
     'infection' => [
         'mutators' => [
-            // The pattern of the control characters a URL loses has no u modifier and a possessive quantifier:
-            // preg_replace() never fails on it nor gives null, so the cast changes nothing.
-            'CastString' => [
-                'ignoreSourceCodeByRegex' => ['\\$url = \\(string\\) preg_replace\\(.*'],
-            ],
             // The places are given back only once taken, and none is taken without the places: with none, the list is empty.
             'NullSafeMethodCall' => [
                 'ignoreSourceCodeByRegex' => [

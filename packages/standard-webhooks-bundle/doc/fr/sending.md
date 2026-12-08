@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=77536f2deef6b6450d34c5b707e34c181331bbcd6e8f4e15b5a5d504b3990ac2 -->
+<!-- phil-dev source-sha256=e2f7c7359de9d877bff0dda777094a2e2fb8af6ba3ba8dc078a21a5ca14dc5a6 -->
 # Envoi
 
 `WebhookSender::send()` fait une tentative d'une livraison : le corps, signé avec les clés de signature configurées à
@@ -30,10 +30,11 @@ nouvelle tentative, avec le même identifiant, selon le calendrier de l'applicat
 tentatives de Messenger, une boîte d'envoi et un planificateur —, dans la fenêtre de déduplication du récepteur.
 
 L'URL d'un récepteur contient souvent le secret du récepteur, dans son chemin ou sa requête, et le client HTTP écrit
-l'URL dans ses erreurs de transport. Le message d'une `DeliveryFailed` garde donc chaque URL réduite à son origine —
-`https://hooks.example.com`, avec le port quand il y en a un —, sur une seule ligne d'au plus 500 caractères, et
-l'erreur de transport n'est pas son exception précédente : `DeliveryFailed::$cause` en nomme la classe. Un journal ou
-un message Messenger en échec garde l'échec sans le secret du récepteur.
+l'URL dans ses erreurs de transport. Le message d'une `DeliveryFailed` montre donc chaque URL comme
+`Phil\Url\ShownAddress`, par sa seule origine — `https://hooks.example.com/…`, avec le port quand il y en a un, `/…`
+tenant lieu de ce qui suivait —, sur une seule ligne d'au plus 500 octets, et l'erreur de transport n'est pas son
+exception précédente : `DeliveryFailed::$cause` en nomme la classe. Un journal ou un message Messenger en échec garde
+l'échec sans le secret du récepteur.
 
 ## Des URL de récepteurs données par d'autres
 

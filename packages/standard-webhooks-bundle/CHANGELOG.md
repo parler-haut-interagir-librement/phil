@@ -12,6 +12,13 @@ The next version is 0.4.2-alpha.
 
 - Requires `phil/url` 0.1.6-alpha, released beside this version; earlier versions are no longer accepted.
 
+### Security
+
+- The message of a `DeliveryFailed` for a delivery that was not answered shows each URL of the transport error with
+  `Phil\Url\ShownAddress::in()`, as the other PHIL packages do: `/…` now stands for the path, query, fragment or user
+  information that followed the origin, `https://hooks.example.com/…`, and the message is cut to 500 bytes between two
+  characters, never inside one.
+
 ## 0.4.1-alpha - 2026-12-02
 
 ### Added

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=93d03ca3387449dcf9b1192e8b0f41f1fc58cc8924b75c82aef958db9bd1850d -->
+<!-- phil-dev source-sha256=8de9217e3eede6457914dede49ccbb9a4ba88b7219c65db61021a92aaef85954 -->
 # phil/forms-bundle
 
 **Des formulaires de contact et d'inscription définis dans la base de données, avec des entrées conservées seulement le
@@ -46,7 +46,7 @@ notificateur qui échoue ne fait rien perdre.
 | `Submissions`, `Retention`, `EntryNotifier` | Implémenté et testé |
 | `EntryType`, `FormController` et `config/routes.php` | Implémenté et testé |
 | `EmailNotifier`, `WebhookNotifier` | Implémenté et testé |
-| `DoctrineFormRepository`, `phil:forms:purge` | Implémenté et testé |
+| `DoctrineFormRepository`, `phil:forms:purge`, `phil:forms:reread-webhooks` | Implémenté et testé |
 | Recette Flex : le bundle, sa configuration, ses routes | Implémenté et testé |
 | Gabarits et traductions, en anglais et en français | Implémenté et testé |
 

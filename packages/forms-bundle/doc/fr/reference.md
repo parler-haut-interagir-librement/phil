@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=da1f5d3478a745414be80f886e9e03ecc83b8d9040a5fce72617b374f5b4ff44 -->
+<!-- phil-dev source-sha256=783d68ddb250fb1e98f1d315b083ad9087ec301b37127e5d681647559735b08f -->
 # Référence
 
 | Type | Genre | Rôle |
@@ -30,5 +30,6 @@
 | `Infrastructure\Mailer\EmailNotifier` | notificateur | Le courriel |
 | `Infrastructure\Webhook\WebhookNotifier` | notificateur | Un webhook signé |
 | `Infrastructure\Console\PurgeEntriesCommand` | commande de console | `phil:forms:purge` |
+| `Infrastructure\Console\RereadWebhooksCommand` | commande de console | `phil:forms:reread-webhooks` |
 | `Infrastructure\Security\TokenCurrentSubject` | adaptateur | L'utilisateur connecté par Symfony Security |
 | `Infrastructure\Privacy\FormEntriesPrivacy` | module de `phil/privacy-bundle` | Exporte et efface les entrées qui concernent une personne |

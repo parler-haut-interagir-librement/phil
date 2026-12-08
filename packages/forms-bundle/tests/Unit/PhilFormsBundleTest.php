@@ -17,6 +17,7 @@ use Phil\FormsBundle\Domain\Contract\FieldSealer;
 use Phil\FormsBundle\Domain\Logic\BasicConditions;
 use Phil\FormsBundle\Domain\Repository\FormRepository;
 use Phil\FormsBundle\Infrastructure\Console\PurgeEntriesCommand;
+use Phil\FormsBundle\Infrastructure\Console\RereadWebhooksCommand;
 use Phil\FormsBundle\Infrastructure\DependencyInjection\FieldSealerPass;
 use Phil\FormsBundle\Infrastructure\DependencyInjection\FormsServices;
 use Phil\FormsBundle\Infrastructure\Doctrine\BinaryKeysListener;
@@ -56,7 +57,7 @@ final class PhilFormsBundleTest extends TestCase
         $repository = new Reference(FormRepository::class);
 
         self::assertSame('phil_forms', $this->extension()->getAlias());
-        self::assertSame(['service_container', DoctrineFormRepository::class, BinaryKeysListener::class, BasicConditions::class, HmacEmailDigester::class, SealedValues::class, Submissions::class, Retention::class, EntryType::class, FormController::class, EmailNotifier::class, PhilFormsBundle::WEBHOOK_CLIENT, WebhookNotifier::class, FormEntriesPrivacy::class, PurgeEntriesCommand::class], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', DoctrineFormRepository::class, BinaryKeysListener::class, BasicConditions::class, HmacEmailDigester::class, SealedValues::class, Submissions::class, Retention::class, EntryType::class, FormController::class, EmailNotifier::class, PhilFormsBundle::WEBHOOK_CLIENT, WebhookNotifier::class, FormEntriesPrivacy::class, PurgeEntriesCommand::class, RereadWebhooksCommand::class], array_keys($container->getDefinitions()));
         self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
         self::assertSame(['%kernel.secret%'], $container->getDefinition(HmacEmailDigester::class)->getArguments());
         $digester = new Reference(HmacEmailDigester::class);
@@ -89,6 +90,8 @@ final class PhilFormsBundleTest extends TestCase
         self::assertSame([true, true], [$privacy->hasTag('phil_privacy.exporter'), $privacy->hasTag('phil_privacy.eraser')]);
         self::assertEquals([new Reference(Retention::class)], $container->getDefinition(PurgeEntriesCommand::class)->getArguments());
         self::assertTrue($container->getDefinition(PurgeEntriesCommand::class)->hasTag('console.command'));
+        self::assertEquals([new Reference(FormRepository::class)], $container->getDefinition(RereadWebhooksCommand::class)->getArguments());
+        self::assertTrue($container->getDefinition(RereadWebhooksCommand::class)->hasTag('console.command'));
         self::assertTrue($container->getAutoconfiguredInstanceof()[EntryNotifier::class]->hasTag(PhilFormsBundle::NOTIFIER_TAG));
         self::assertSame(['phil_forms.notifier', 'phil_forms.webhook_client'], [PhilFormsBundle::NOTIFIER_TAG, PhilFormsBundle::WEBHOOK_CLIENT]);
         self::assertSame([false, false], [$container->getDefinition(BasicConditions::class)->isPublic(), $container->getDefinition(HmacEmailDigester::class)->isPublic()]);
