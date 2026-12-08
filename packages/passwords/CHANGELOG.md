@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.0-alpha.
+
 ### Changed
 
 - The dictionary of common passwords holds 3 000 entries, up from 314, as ASVS 5.0 6.2.4 asks offline: after the 314

@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.0-alpha.
+
 ### Changed
 
 - The configuration page tells what a failure between the two writes of a vote does: the token stays spent and the

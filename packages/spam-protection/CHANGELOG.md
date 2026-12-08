@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.0-alpha.
+
 ### Added
 
 - `TokenCodec` takes an ordered list of secrets, `new TokenCodec($secret, ...$previous)`: the first signs, every one

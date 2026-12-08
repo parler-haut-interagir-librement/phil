@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.0-alpha.
+
 ### Added
 
 - The comparison of the sunrises and sunsets with `date_sun_info()` asks PHP for the day in the place's own time zone:

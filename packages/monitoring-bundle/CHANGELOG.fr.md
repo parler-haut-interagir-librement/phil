@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e4a0776969bbeebca211042c94068053b45404df88d52e76745f7d5fb3912915 -->
+<!-- phil-dev source-sha256=fc0948beef62a275b37a102042a6020e5fd34daa546c3eb02db8d20c6071408a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/monitoring-bundle` sont consignés dans c
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.0-alpha.
 
 L'attente des messages échus dans un transport Doctrine est mesurée. Voir [Les files de Messenger](doc/fr/queues.md#lattente).
 

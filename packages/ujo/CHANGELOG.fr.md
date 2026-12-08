@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=49e203d329939fbf66cf4bef02b596b369cc3a83fa0ae94963ebcb843ac354c8 -->
+<!-- phil-dev source-sha256=15a225782f8fe5de6f9d342e2b0fd87e8d894ee16183e623a972c49376295006 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-Tests seulement : aucune classe de la bibliothèque ne change, et aucune version n'est demandée.
+Tests seulement.
 
 ### Ajouté
 

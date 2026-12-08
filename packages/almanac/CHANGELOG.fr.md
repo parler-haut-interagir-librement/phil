@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a6e02702f1f4d412fd81fc6fe0fdc89126085a59a6cc8543e2a7543f2f1863d5 -->
+<!-- phil-dev source-sha256=dc0d2184d00a52c7a3fae320f1d259fc1f965c848e2f2899beab959130adea1c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/almanac` sont consignés dans ce fichier.
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.0-alpha.
 
 ### Ajouté
 

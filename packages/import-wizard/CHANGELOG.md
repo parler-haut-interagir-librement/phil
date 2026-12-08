@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.0-alpha.
+
 ### Security
 
 - `CsvRowSource` no longer keeps the records of a file: it reads the text once to refuse it before any row is planned,

@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.1.3-alpha.
+
 ### Fixed
 
 - The pages show the date a version takes effect as the day of the configuration, a UTC day: Twig drew it in the

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b6c6adb1f15b6c956707069030038fd8b6294fa1d1e3c17ebc78fe8196cb7ad5 -->
+<!-- phil-dev source-sha256=5f729924d06d863ab372fb7aa322b325bd57326094356099d63a532e4d23ed90 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/route-access-check-bundle` sont consigné
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.0-alpha.
 
 ### Modifié
 

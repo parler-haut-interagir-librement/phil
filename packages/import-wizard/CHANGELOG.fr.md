@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=25d0dd3f77551e359d3a74baa7f939fe1da8fc958f1ce9363dcef3ebbaac0f54 -->
+<!-- phil-dev source-sha256=fd1645d973b08c8d676bc83ca150f3070ee8f7180ffa0c044729f0c27512b49d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/import-wizard` sont consignés dans ce fi
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.0-alpha.
 
 ### Sécurité
 

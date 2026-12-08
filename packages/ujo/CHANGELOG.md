@@ -8,7 +8,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-Tests only: no class of the library changes, and no version is needed.
+Tests only.
 
 ### Added
 
