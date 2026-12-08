@@ -1,0 +1,126 @@
+<!-- phil-dev source-sha256=81eda772a6445fe660c6e59b7bcfd468bfbb5389c086b8072c3e9a7185ebb8ff -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/translation-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.2-alpha.
+
+### Corrigé
+
+- Les moments des segments, des commentaires et de la mémoire de traduction sont stockés en UTC
+  (`datetime_utc_immutable`) et relus comme le même instant : avec `datetime_immutable`, l'heure murale était gardée et
+  relue dans le fuseau horaire par défaut de PHP, si bien qu'un moment pris en UTC revenait décalé de plusieurs heures
+  partout où ce fuseau n'est pas l'UTC. La colonne reste un `DATETIME` ; les lignes écrites auparavant, par une
+  application dont le fuseau n'est pas l'UTC, contiennent son heure locale et sont maintenant lues comme de l'UTC.
+
+## 0.2.1-alpha - 2026-11-25
+
+### Modifié
+
+- Exige la dernière version mineure de chaque dépendance (`doctrine/orm` 3.8, `doctrine/dbal` 4.6, `twig/twig` 3.31)
+  et de chaque dépendance de développement (`doctrine/doctrine-bundle` 3.4, `easycorp/easyadmin-bundle` 5.10).
+- Les dépendances de développement exigent `easycorp/easyadmin-bundle` 5.10.4 ou plus récent, la version qui corrige
+  GHSA-f7rw-7wx5-3c54 : un lien vers une route, comme les liens de menu de ce bundle, passait ses `routeParams` au
+  contrôleur de cette route comme arguments.
+
+### Sécurité
+
+- Exige `twig/twig` 3.31.1 ou plus récent, qui corrige les avis sur son bac à sable publiés le 2026-11-24.
+- Entre en conflit avec `easycorp/easyadmin-bundle` sous la 5.10.4, la version qui corrige GHSA-f7rw-7wx5-3c54 : une
+  application ne peut pas installer ce bundle à côté d'un EasyAdmin vulnérable, qui reste facultatif.
+
+## 0.2.0-alpha - 2026-11-18
+
+Les clés des segments, de la mémoire, des termes et des commentaires se comparent octet par octet sur MySQL et
+MariaDB. Voir [Mise à niveau depuis 0.1](doc/fr/storage.md#mise-à-niveau-depuis-01).
+
+### Ajouté
+
+- `Infrastructure\Doctrine\BinaryKeysListener`, sur l'événement `loadClassMetadata` de l'ORM, et ses `FIELDS` : les
+  champs des entités du bundle qui se comparent octet par octet sur MySQL et MariaDB.
+
+### Modifié
+
+- Sur MySQL et MariaDB, les clés de `phil_translation_segment`, `phil_translation_memory`, `phil_translation_term` et
+  `phil_translation_comment` — documents, langues, clés de segment, empreintes, termes et identifiants des traducteurs,
+  des réviseurs et des auteurs — prennent le jeu de caractères `utf8mb4` et la collation `utf8mb4_bin` dans le schéma
+  que génère l'ORM, par `Infrastructure\Doctrine\BinaryKeysListener`. PostgreSQL et SQLite gardent leur valeur par
+  défaut, qui compare déjà les octets.
+- `doctrine/dbal` est exigé, déjà exigé par `doctrine/orm` : `BinaryKeysListener` lit la plateforme de la connexion.
+
+### Sécurité
+
+- Sous la collation par défaut insensible à la casse de MySQL et MariaDB, le segment `Title` d'un document était le
+  segment `title`, le glossaire ne pouvait pas contenir `Apple` et `apple` comme deux termes, enregistrer l'un remplaçait
+  l'autre, et le travail de la traductrice `Ann` était listé pour `ann`.
+
+## 0.1.0-alpha - 2026-11-12
+
+### Ajouté
+
+- `Domain\Model\SegmentRecord`, `MemoryRecord` et `TermRecord` : les lignes des tables `phil_translation_segment`,
+  `phil_translation_memory` et `phil_translation_term`, clés par document, langue cible et clé de segment ; par langues
+  et empreinte de la source ; par langues et terme. Une ligne de segment garde qui a écrit et révisé sa cible, si une
+  machine l'a proposée, et les drapeaux de ses contrôles de qualité ; une ligne de terme garde les formes fléchies du
+  terme et de ses traductions. `InvalidRecord` pour une référence de document, un terme, une personne ou des drapeaux
+  hors limites, ou pour une ligne à laquelle on donne un autre segment ou un autre terme.
+- `Domain\Model\CommentRecord` : les commentaires sur les segments, dans la table `phil_translation_comment`, de 1 à
+  4000 caractères, signés par un identifiant.
+- `Domain\Repository\SegmentRepository`, `TermRepository` et `Contract\CommentRepository`, les ports des stockages.
+- `Application\SourceDocuments`, `SourceDocument` et `TranslationPolicy` — qui peut traduire, réviser et modifier les
+  glossaires —, les ports de l'application derrière l'écran ; `NotFound` pour un segment, un document, un terme ou un
+  commentaire que les stockages ne contiennent pas.
+- `Application\Contract\Translators` : l'identifiant de l'utilisateur courant et la mention publique de chaque
+  traducteur.
+- `Application\Contract\MachineTranslator` et `MachineTranslationFailed` : la traduction automatique derrière des
+  adaptateurs nommés d'après leur service, désactivée par défaut.
+- `Application\Translations` : un document préparé — coupé, synchronisé, les correspondances exactes de la mémoire
+  proposées aux nouveaux segments —, ou sa préparation prévisualisée et exportée en XLIFF sans rien stocker ; un segment
+  traduit, proposé, révisé, confirmé ou vidé, chacun signé par l'utilisateur courant, les cibles utilisables apprises
+  par la mémoire ; les correspondances, les termes du glossaire et les problèmes d'un segment ; les contrôles de qualité
+  d'un segment, écartés par des drapeaux gardés avec sa ligne ; la progression ; l'exportation et l'importation XLIFF ;
+  les traductions automatiques proposées par lots de 50 et marquées comme sortie machine ; la mention publique des
+  traducteurs d'un document ; le document traduit, lu par la chaîne d'une variante régionale — `fr-CA`, `fr`, la
+  source —, et sa lecture brute à partir des segments propres à la langue.
+- `Translations::import()` fusionne une unité marquée `final` ou `signed-off` comme révisée seulement avec
+  `canReview: true`, que l'écran passe à partir de `TranslationPolicy::canReview()` ; par défaut, il la fusionne comme
+  traduite.
+- Avec une `TranslationPolicy`, la mémoire ne propose et ne préremplit que les unités apprises d'un document que
+  l'utilisateur courant peut traduire, ou d'aucun document.
+- L'écran répond à un échec du traducteur automatique par un message qui lui est propre, jamais par ce que le service a
+  répondu.
+- `Application\Glossaries` : des termes ajoutés et retirés, le glossaire d'une paire de langues avec les formes d'un
+  infléchisseur, l'exportation et l'importation TBX.
+- `Application\Comments` et `Credit` : des commentaires ajoutés, listés par segment et retirés ; une personne
+  remerciée et ses comptes.
+- `Application\Progress` : les segments d'un document comptés par état, la part utilisable.
+- Des stockages Doctrine des segments, des termes et de la mémoire — la mémoire cherchée par empreinte et par
+  longueur —, et des stockages en mémoire.
+- La configuration `phil_translation` : stockage, gestionnaire d'entités, granularité, préremplissage, score minimal,
+  nombre de suggestions, les services de l'application, la mise en page, les variantes régionales, les traducteurs,
+  l'infléchisseur et la traduction automatique ; le mappage Doctrine des lignes, le jeton CSRF de l'écran
+  parmi les jetons sans état de FrameworkBundle et son contrôleur Stimulus pour AssetMapper ajoutés au début ;
+  `CsrfProtectionPass`, qui arrête le conteneur avec un message quand `framework.csrf_protection` est faux.
+- `Infrastructure\Http\TranslationController` et ses routes : la page d'un document dans une langue cible, un
+  formulaire par segment, l'exportation et l'importation XLIFF avec un rapport ; la page et l'exportation, des requêtes
+  `GET`, ne stockent rien ; les formulaires d'un autre site refusés par `SameOriginGuard`, selon l'origine de la requête
+  et la vérification CSRF sans état de Symfony du jeton `phil_translation` ; les gabarits Twig
+  `@PhilTranslation/translate.html.twig` et une mise en page qui leur est propre. La page montre les contrôles de
+  qualité avec un bouton qui écarte chacun, la cible dont hérite une variante régionale, la marque de sortie machine et
+  les commentaires de chaque segment ; des routes pour commenter et pour demander des traductions automatiques.
+- `Infrastructure\Http\GlossaryController` et ses routes : le glossaire d'une paire de langues modifié à l'écran par
+  `Glossaries`, exporté et importé en TBX ; `@PhilTranslation/glossary.html.twig`.
+- `Infrastructure\Twig\CreditsExtension` et `@PhilTranslation/credits.html.twig` : la fonction Twig
+  `phil_translation_credits()` et la mention publique des traducteurs d'un document.
+- `Infrastructure\EasyAdmin\TranslationAdmin` : les liens de menu d'une administration EasyAdmin vers les pages du
+  glossaire.
+- Le contrôleur Stimulus `csrf` : un nouveau jeton CSRF dans chaque formulaire de l'écran au moment de l'envoi, dans son
+  champ et dans un témoin ; le module du jeton à double soumission et ses tests sous l'exécuteur de tests de Node.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.
