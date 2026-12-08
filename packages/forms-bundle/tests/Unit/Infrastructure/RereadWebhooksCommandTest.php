@@ -47,7 +47,7 @@ final class RereadWebhooksCommandTest extends TestCase
 
         $this->entityManager->flush();
         self::assertSame(
-            ['a-kept' => 'https://hooks.example.com/forms', 'b-ip' => 'https://10.0.0.5/s3cr3t', 'c-old' => 'HTTPS://Hooks.Example.COM:443/a/../forms', 'd-plain' => 'http://hooks.example.com/k3y', 'e-none' => null],
+            ['a-kept' => 'https://hooks.example.com/forms', 'aa-none' => null, 'b-ip' => 'https://10.0.0.5/s3cr3t', 'c-old' => 'HTTPS://Hooks.Example.COM:443/a/../forms', 'd-plain' => 'http://hooks.example.com/k3y'],
             $this->stored(),
         );
     }
@@ -61,7 +61,7 @@ final class RereadWebhooksCommandTest extends TestCase
         self::assertStringContainsString("c-old: rewritten in its canonical form.\n", $tester->getDisplay());
         self::assertStringEndsWith("4 webhook(s) read, 1 rewritten, 2 refused.\n", $tester->getDisplay());
         self::assertSame(
-            ['a-kept' => 'https://hooks.example.com/forms', 'b-ip' => 'https://10.0.0.5/s3cr3t', 'c-old' => 'https://hooks.example.com/forms', 'd-plain' => 'http://hooks.example.com/k3y', 'e-none' => null],
+            ['a-kept' => 'https://hooks.example.com/forms', 'aa-none' => null, 'b-ip' => 'https://10.0.0.5/s3cr3t', 'c-old' => 'https://hooks.example.com/forms', 'd-plain' => 'http://hooks.example.com/k3y'],
             $this->stored(),
         );
     }
@@ -86,7 +86,7 @@ final class RereadWebhooksCommandTest extends TestCase
         $kept = Forms::registration('a-kept');
         $kept->notify([], 'https://hooks.example.com/forms');
 
-        $this->repository->save($kept, Forms::registration('b-ip'), Forms::registration('c-old'), Forms::registration('d-plain'), Forms::registration('e-none'));
+        $this->repository->save($kept, Forms::registration('b-ip'), Forms::registration('c-old'), Forms::registration('d-plain'), Forms::registration('aa-none'));
 
         $connection = $this->entityManager->getConnection();
 

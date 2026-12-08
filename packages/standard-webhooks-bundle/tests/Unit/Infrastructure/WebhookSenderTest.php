@@ -183,14 +183,14 @@ final class WebhookSenderTest extends TestCase
 
     public function testABoundedTransportErrorIsCutBetweenTwoCharacters(): void
     {
-        // `/…` would end at byte 501: the three bytes of the ellipsis are left out together.
-        $client = new MockHttpClient(static fn (): MockResponse => throw new TransportException(str_repeat('e', 477).' https://hooks.example/s3cr3t'));
+        // `/…` would take bytes 499 to 501: its three bytes are left out together.
+        $client = new MockHttpClient(static fn (): MockResponse => throw new TransportException(str_repeat('e', 476).' https://hooks.example/s3cr3t'));
 
         try {
             new WebhookSender($client, new Signer(), new SigningKeys(HmacSecret::generate()), new NativeClock(), allowPrivateNetworks: true)->send('https://hooks.example/hook', self::BODY, WebhookId::fromString('msg_1'));
             self::fail('An unanswered delivery succeeded.');
         } catch (DeliveryFailed $deliveryFailed) {
-            self::assertSame('The webhook msg_1 was not answered: '.str_repeat('e', 477).' https://hooks.example/', $deliveryFailed->getMessage());
+            self::assertSame('The webhook msg_1 was not answered: '.str_repeat('e', 476).' https://hooks.example/', $deliveryFailed->getMessage());
         }
     }
 
