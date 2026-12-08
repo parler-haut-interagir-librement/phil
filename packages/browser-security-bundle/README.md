@@ -13,8 +13,9 @@ run beside the enforced one as `Content-Security-Policy-Report-Only`.
 Beside it come the headers a site wants on every response: `Permissions-Policy`, the three `Cross-Origin-*-Policy`
 headers and the report-only forms of two of them, `Referrer-Policy`, `X-Frame-Options` by path, `nosniff`,
 `X-Permitted-Cross-Domain-Policies`, `Origin-Agent-Cluster` and `Integrity-Policy`, offered off. It also redirects plain
-requests to HTTPS and sends HSTS, signs the cookies it is told to, refuses a redirect to a host not allowed, and has
-Symfony's listener clear the site data at logout on every firewall. A file someone uploaded is served with a policy of
+requests to HTTPS and sends HSTS, signs the cookies it is told to, refuses a redirect to a host not allowed, reads the
+Fetch Metadata of each request to refuse what another site sends outside a navigation, and has Symfony's listener clear
+the site data at logout on every firewall. A file someone uploaded is served with a policy of
 its own, applied by route, by controller or by response: a sandboxed policy that loads nothing, `nosniff`, and an
 attachment unless its type cannot run.
 
@@ -43,6 +44,7 @@ of each response.
 | Neighbouring security headers, by path and by page, profiler panel | Implemented and tested |
 | Overrides of every protection by route default, controller attribute and service | Implemented and tested |
 | HTTPS redirect and HSTS, signed cookies, external redirects, `Clear-Site-Data` at logout | Implemented and tested |
+| Fetch Metadata: cross-site requests refused outside a navigation, observed first | Implemented and tested |
 | The policy of user content: strict headers for uploaded files, by route, attribute or response | Implemented and tested |
 | Building the headers of a response | Benchmarked |
 
@@ -61,6 +63,7 @@ of each response.
 | [HTTPS](doc/https.md) | The redirect, HSTS, a proxy, and what Symfony does already. |
 | [Signed cookies](doc/cookies.md) | Signing, rotating the secret, one page. |
 | [External redirects](doc/redirects.md) | The allowed hosts, the three actions, one page. |
+| [Fetch Metadata](doc/fetch-metadata.md) | The cross-site requests refused before the firewall, observe then enforce, one route. |
 | [User content](doc/user-content.md) | The strict headers of an uploaded file, by route, by controller or by response. |
 | [Worker mode and profiler](doc/runtime.md) | What lives where during a request, `kernel.reset`, the profiler panel. |
 | [Extension points](doc/extension-points.md) | The ports, services and events an application uses or replaces. |

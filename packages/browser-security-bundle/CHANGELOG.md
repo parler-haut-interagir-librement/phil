@@ -8,6 +8,17 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.4-alpha.
 
+### Added
+
+- `fetch_metadata`: the resource isolation policy of Fetch Metadata, read from `Sec-Fetch-Site`, `Sec-Fetch-Mode` and
+  `Sec-Fetch-Dest` before the firewall. A request another site sends passes only as a navigation by `GET` or `HEAD`
+  outside `<object>` and `<embed>`; a form posted, a fetch or a resource loaded from another site is refused, a client
+  without these headers is left alone. `mode: observe`, the default, logs each request it would refuse and serves it;
+  `mode: enforce` answers `403`. `same_site` trusts the other subdomains, `exclude_paths` leaves some paths open, and
+  the `fetch-metadata` override removes it or changes its mode for one route. `FetchMetadataPolicy`,
+  `FetchMetadataMode`, `FetchMetadataListener`, `Protection::FetchMetadata`, and the
+  [Fetch Metadata](doc/fetch-metadata.md) page; ASVS 3.5.3 and 3.5.8.
+
 ### Changed
 
 - Requires `phil/url` 0.1.6-alpha, released beside this version; earlier versions are no longer accepted.

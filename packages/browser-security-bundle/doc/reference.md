@@ -9,6 +9,7 @@
 | `Domain\Enum\Disposition` | `enforce` or `report`. |
 | `Domain\Enum\Protection` | What a page can adjust beside its policy, by the name of the header or of the protection. |
 | `Domain\Enum\ExternalRedirectAction` | `refuse`, `fallback` or `log`. |
+| `Domain\Enum\FetchMetadataMode` | `enforce` or `observe`. |
 | `Domain\Syntax\SourceSyntax` | The grammar of every value; `hashOf()`, the source of an inline element. |
 | `Domain\Syntax\ProtectionSyntax` | The values of each protection, what adding to one means, the text of its header. |
 | `Domain\ValueObject\Policy` | Directives and values, checked; the header with the tokens of a request. |
@@ -29,6 +30,7 @@
 | `Application\ProtectionOverride` | What a route, controller or service changes in any protection. |
 | `Application\Attribute\BrowserSecurity` | The protections of a controller. |
 | `Application\UserContentPolicy` | The strict headers of a file someone uploaded, and `apply()`. |
+| `Application\FetchMetadataPolicy` | Whether a request another site sends passes: `allows()`. |
 | `Application\Attribute\UserContent` | The policy of user content on the responses of a controller. |
 | `Application\BrowserSecurityContext` | Overrides of the protections from code. |
 | `Application\ResolvedHeaders` | The headers of one response. |
@@ -57,6 +59,7 @@
 | `Infrastructure\Http\HttpsRedirectListener` | Sends plain requests to HTTPS. |
 | `Infrastructure\Http\SignedCookiesListener` | Signs and checks the named cookies. |
 | `Infrastructure\Http\ExternalRedirectListener` | Stops the redirects to a host not allowed. |
+| `Infrastructure\Http\FetchMetadataListener` | Refuses or logs, before the firewall, what another site sends outside a navigation. |
 | `Infrastructure\Http\UserContentListener` | Applies the policy of user content by route default or attribute. |
 | `Infrastructure\Http\ReportEndpoint` | The address of the reports of a response. |
 | `Infrastructure\Http\ReportController` | The endpoint of the reports. |

@@ -7,7 +7,7 @@ namespace Phil\BrowserSecurityBundle\Domain\Enum;
 use Phil\BrowserSecurityBundle\Domain\Exception\InvalidPolicy;
 
 /**
- * Everything a page may adjust beside its content security policy: the response headers, by their name, and three
+ * Everything a page may adjust beside its content security policy: the response headers, by their name, and four
  * protections that are not headers.
  */
 enum Protection: string
@@ -30,6 +30,7 @@ enum Protection: string
     case SignedCookies = 'signed-cookies';
     case ExternalRedirects = 'external-redirects';
     case HttpsRedirect = 'https-redirect';
+    case FetchMetadata = 'fetch-metadata';
 
     private const array OPENER = ['same-origin', 'same-origin-allow-popups', 'noopener-allow-popups', 'unsafe-none'];
 
@@ -62,6 +63,7 @@ enum Protection: string
             self::ResourcePolicy => ['same-site', 'same-origin', 'cross-origin'],
             self::PermittedCrossDomainPolicies => ['none', 'master-only', 'by-content-type', 'by-ftp-filename', 'all', 'none-this-response'],
             self::OriginAgentCluster => ['?1', '?0'],
+            self::FetchMetadata => array_column(FetchMetadataMode::cases(), 'value'),
             default => [],
         };
     }
@@ -71,7 +73,7 @@ enum Protection: string
      */
     public function isHeader(): bool
     {
-        return !\in_array($this, [self::SignedCookies, self::ExternalRedirects, self::HttpsRedirect], true);
+        return !\in_array($this, [self::SignedCookies, self::ExternalRedirects, self::HttpsRedirect, self::FetchMetadata], true);
     }
 
     /**
@@ -87,7 +89,7 @@ enum Protection: string
      */
     public function actsBeforeController(): bool
     {
-        return \in_array($this, [self::SignedCookies, self::HttpsRedirect], true);
+        return \in_array($this, [self::SignedCookies, self::HttpsRedirect, self::FetchMetadata], true);
     }
 
     /**

@@ -42,6 +42,7 @@ final class ProtectionTest extends TestCase
         self::assertContains('none-this-response', Protection::PermittedCrossDomainPolicies->keywords());
         self::assertSame(['?1', '?0'], Protection::OriginAgentCluster->keywords());
         self::assertSame([], Protection::PermissionsPolicy->keywords());
+        self::assertSame(['enforce', 'observe'], Protection::FetchMetadata->keywords());
     }
 
     public function testWhatIsAHeader(): void
@@ -50,6 +51,7 @@ final class ProtectionTest extends TestCase
         self::assertFalse(Protection::SignedCookies->isHeader());
         self::assertFalse(Protection::ExternalRedirects->isHeader());
         self::assertFalse(Protection::HttpsRedirect->isHeader());
+        self::assertFalse(Protection::FetchMetadata->isHeader());
     }
 
     public function testWhatAPageCanAddTo(): void
@@ -60,12 +62,14 @@ final class ProtectionTest extends TestCase
         self::assertFalse(Protection::FrameOptions->isCollection());
         self::assertFalse(Protection::StrictTransportSecurity->isCollection());
         self::assertFalse(Protection::HttpsRedirect->isCollection());
+        self::assertFalse(Protection::FetchMetadata->isCollection());
     }
 
     public function testWhatActsBeforeTheController(): void
     {
         self::assertTrue(Protection::SignedCookies->actsBeforeController());
         self::assertTrue(Protection::HttpsRedirect->actsBeforeController());
+        self::assertTrue(Protection::FetchMetadata->actsBeforeController());
         self::assertFalse(Protection::ExternalRedirects->actsBeforeController());
     }
 

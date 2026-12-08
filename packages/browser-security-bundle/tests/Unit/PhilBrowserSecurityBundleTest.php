@@ -7,6 +7,7 @@ namespace Phil\BrowserSecurityBundle\Tests\Unit;
 use Phil\BrowserSecurityBundle\Application\BrowserSecurityContext;
 use Phil\BrowserSecurityBundle\Application\ContentSecurityPolicyContext;
 use Phil\BrowserSecurityBundle\Application\CookieSigner;
+use Phil\BrowserSecurityBundle\Application\FetchMetadataPolicy;
 use Phil\BrowserSecurityBundle\Application\HeaderBuilder;
 use Phil\BrowserSecurityBundle\Application\PolicyRegistry;
 use Phil\BrowserSecurityBundle\Application\ReportParser;
@@ -15,6 +16,7 @@ use Phil\BrowserSecurityBundle\Application\SecurityHeaders;
 use Phil\BrowserSecurityBundle\Application\UserContentPolicy;
 use Phil\BrowserSecurityBundle\Domain\Contract\ReportRepository;
 use Phil\BrowserSecurityBundle\Domain\Enum\ExternalRedirectAction;
+use Phil\BrowserSecurityBundle\Domain\Enum\FetchMetadataMode;
 use Phil\BrowserSecurityBundle\Infrastructure\Cache\CacheDeduplicator;
 use Phil\BrowserSecurityBundle\Infrastructure\Console\PurgeReportsCommand;
 use Phil\BrowserSecurityBundle\Infrastructure\Doctrine\DbalReportRepository;
@@ -22,6 +24,7 @@ use Phil\BrowserSecurityBundle\Infrastructure\Doctrine\ReportSchemaListener;
 use Phil\BrowserSecurityBundle\Infrastructure\ErrorHandler\ErrorPageNoncePass;
 use Phil\BrowserSecurityBundle\Infrastructure\Http\ContentSecurityPolicyListener;
 use Phil\BrowserSecurityBundle\Infrastructure\Http\ExternalRedirectListener;
+use Phil\BrowserSecurityBundle\Infrastructure\Http\FetchMetadataListener;
 use Phil\BrowserSecurityBundle\Infrastructure\Http\HttpsRedirectListener;
 use Phil\BrowserSecurityBundle\Infrastructure\Http\ReportController;
 use Phil\BrowserSecurityBundle\Infrastructure\Http\ReportEndpoint;
@@ -659,11 +662,31 @@ final class PhilBrowserSecurityBundleTest extends TestCase
         self::assertSame('/home?x=1', $container->getDefinition(ExternalRedirectListener::class)->getArgument(2));
     }
 
+    public function testFetchMetadataIsObservedByDefaultBeforeTheFirewall(): void
+    {
+        $container = $this->load([]);
+
+        self::assertEquals([true], $container->getDefinition(FetchMetadataPolicy::class)->getArguments());
+        self::assertEquals([new Reference(FetchMetadataPolicy::class), FetchMetadataMode::Observe, [], new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(FetchMetadataListener::class)->getArguments());
+        self::assertSame(['kernel.event_listener' => [['event' => 'kernel.request', 'method' => 'onKernelRequest', 'priority' => 30]]], $container->getDefinition(FetchMetadataListener::class)->getTags());
+    }
+
+    public function testTheOptionsOfFetchMetadata(): void
+    {
+        $container = $this->load(['fetch_metadata' => ['mode' => 'enforce', 'same_site' => false, 'exclude_paths' => ['/api']]]);
+
+        self::assertSame([false], $container->getDefinition(FetchMetadataPolicy::class)->getArguments());
+        self::assertSame(FetchMetadataMode::Enforce, $container->getDefinition(FetchMetadataListener::class)->getArgument(1));
+        self::assertSame(['/api'], $container->getDefinition(FetchMetadataListener::class)->getArgument(2));
+    }
+
     public function testWhatCanBeTurnedOff(): void
     {
-        $container = $this->load(['external_redirects' => false, 'clear_site_data' => ['on_logout' => []], 'reporting' => false]);
+        $container = $this->load(['external_redirects' => false, 'clear_site_data' => ['on_logout' => []], 'reporting' => false, 'fetch_metadata' => false]);
 
         self::assertFalse($container->hasDefinition(ExternalRedirectListener::class));
+        self::assertFalse($container->hasDefinition(FetchMetadataListener::class));
+        self::assertFalse($container->hasDefinition(FetchMetadataPolicy::class));
         self::assertFalse($container->hasDefinition(ClearSiteDataLogoutListener::class));
         self::assertNull($container->getDefinition(SecurityHeaders::class)->getArgument(2));
     }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6e12be1061624e9d6ded52e5030e63f31248adbc49367e03c3c183c33ae02ed4 -->
+<!-- phil-dev source-sha256=bd2511f002df766d461b857aafaf70764f7e960c84a62d305ecdcc0e5dc0eaa0 -->
 # Surcharges
 
 La configuration est globale ; une route, un contrôleur ou un service change n'importe quelle protection pour ses
@@ -119,6 +119,7 @@ share:
 | `signed-cookies` | des noms de cookies | des noms de cookies |
 | `external-redirects` | des hôtes | des hôtes |
 | `https-redirect` | non | `true` |
+| `fetch-metadata` | non | `enforce` ou `observe` |
 | `Strict-Transport-Security` | non | le texte de l'en-tête |
 | les autres en-têtes de [la liste](headers.md) | non | une valeur de cet en-tête |
 
@@ -127,7 +128,8 @@ la valeur de la précédente, et la première de la configuration. Un en-tête q
 surcharge le nomme : la surcharge l'emporte alors, et `remove` le retire.
 
 L'ordre est le même que pour la politique : la route, la classe, la méthode, les services. `_browser_security` est lu
-avant `_csp`. `signed-cookies` et `https-redirect` agissent avant que le contrôleur ne soit connu, donc seule une route
+avant `_csp`. `signed-cookies`, `https-redirect` et `fetch-metadata` agissent avant que le contrôleur ne soit connu, donc
+seule une route
 peut les changer : un attribut ou un service qui les nomme lève `InvalidPolicy`.
 
 ```php

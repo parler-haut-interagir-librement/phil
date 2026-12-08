@@ -285,6 +285,16 @@ final class BrowserSecurityBundleTest extends KernelTestCase
         self::assertSame(200, $this->page('/images')->getStatusCode());
     }
 
+    public function testAFormPostedFromAnotherSiteStopsBeforeTheFirewall(): void
+    {
+        $crossSite = ['HTTP_SEC_FETCH_SITE' => 'cross-site', 'HTTP_SEC_FETCH_MODE' => 'navigate', 'HTTP_SEC_FETCH_DEST' => 'document'];
+
+        self::assertSame(302, $this->request('POST', 'http://localhost/logout')->getStatusCode());
+        self::assertSame(403, $this->request('POST', 'http://localhost/logout', server: $crossSite)->getStatusCode());
+        self::assertSame(200, $this->request('GET', 'http://localhost/page', server: $crossSite)->getStatusCode());
+        self::assertSame(200, $this->request('POST', 'http://localhost/partner-form', server: $crossSite)->getStatusCode());
+    }
+
     public function testEveryFirewallClearsTheSiteDataAtLogout(): void
     {
         $dispatcher = self::getContainer()->get('security.event_dispatcher.main');
@@ -308,11 +318,14 @@ final class BrowserSecurityBundleTest extends KernelTestCase
         return $kernel->handle(Request::create(($secure ? 'https://localhost' : 'http://localhost').$uri, cookies: $cookies));
     }
 
-    private function request(string $method, string $uri, string $body = '', string $type = ''): Response
+    /**
+     * @param array<string, string> $server
+     */
+    private function request(string $method, string $uri, string $body = '', string $type = '', array $server = []): Response
     {
         $kernel = self::$kernel;
         self::assertInstanceOf(HttpKernelInterface::class, $kernel);
-        $request = Request::create($uri, $method, server: ['REMOTE_ADDR' => '192.0.2.77', 'CONTENT_TYPE' => $type], content: $body);
+        $request = Request::create($uri, $method, server: ['REMOTE_ADDR' => '192.0.2.77', 'CONTENT_TYPE' => $type, ...$server], content: $body);
         $response = $kernel->handle($request);
 
         if ($kernel instanceof TerminableInterface) {

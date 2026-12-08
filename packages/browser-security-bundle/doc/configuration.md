@@ -103,6 +103,12 @@ phil_browser_security:
         fallback: /                   # the path a refused redirect goes to with "fallback"
         allow: []                     # hosts, or domains written with a leading dot
 
+    fetch_metadata:                   # the requests of other sites, see Fetch Metadata
+        enabled: true
+        mode: observe                 # observe logs and lets through; enforce answers 403 before the firewall
+        same_site: true               # the other subdomains are trusted as the site itself
+        exclude_paths: []             # prefixes of the paths other sites may reach
+
     clear_site_data:
         on_logout: [cookies, storage] # what the browser forgets at logout, on every firewall; [] for nothing
 
