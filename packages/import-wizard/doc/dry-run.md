@@ -21,6 +21,35 @@ The planner reads every row of the source, skipping the blank ones, and for each
 The lookups are asked once per key, in chunks of at most 500 keys per call. The planner writes nothing and keeps no
 state between calls.
 
+## What changed since the last file
+
+A supplier adds a column, renames one, or changes a few prices among a hundred rows. Before the import, the plan shows
+what the person would otherwise have to look for:
+
+- **`newColumns`** — each header the mapping replayed (the one given, or else the profile's) does not name, as a
+  `NewColumn`: the header, its position, the column the planner guessed for it or null when it is ignored, and the
+  first three distinct cells that are not blank, trimmed, refused rows included. The person checks the guess, or what
+  is left out, from its values. With no mapping to replay, every header of the file is new.
+- **`goneHeaders`** — the headers the mapping replayed names that the file lacks, even folded.
+- **the fields each update changes** — when the target also implements `Contract\CurrentValues`, the planner asks it
+  for the values of the records the file updates, once per key, in chunks of at most 500 keys, and each update carries
+  its `FieldChange`s: the column, the value before and after, as text. Only the columns the file maps and the target
+  returns are compared, as text — a date as `YYYY-MM-DD`, yes and no as `1` and `0`, a decimal as written —, an empty
+  text as an empty field. An update that changes nothing has an empty list; a create, or an update whose record the
+  target does not return, has null.
+
+```php
+foreach ($plan->newColumns as $column) {
+    // "Collection", ignored: Fall 2026, Spring 2027
+}
+
+foreach ($plan->preview() as $line) {
+    foreach ($line->changes ?? [] as $change) {
+        // line 60, price: 18.00 → 20.00
+    }
+}
+```
+
 ## The plan
 
 | Member | Holds |
@@ -29,13 +58,17 @@ state between calls.
 | `rejections` | the `RowRejection`s, in the order of the file: the line, the cells as written, the `CellError`s |
 | `mapping` | the mapping used, to keep in the profile |
 | `headers` | the headers of the file |
-| `fingerprint` | a SHA-256 of the profile, the mapping, the headers, each row's line, action and values, and each refusal |
+| `newColumns` | the `NewColumn`s: the headers the mapping replayed does not name, with the column guessed and the first values |
+| `goneHeaders` | the headers the mapping replayed names that the file lacks |
+| `fingerprint` | a SHA-256 of the profile, the mapping, the headers, each row's line, action, values and changes, and each refusal |
 | `creates()`, `updates()`, `refusals()` | the counts |
-| `preview()` | every row that is not blank, in the order of the file, as a `PreviewLine`: line, action, errors |
+| `unchanged()` | the updates that change nothing, when the target tells the values of its records |
+| `preview()` | every row that is not blank, in the order of the file, as a `PreviewLine`: line, action, errors, changes |
 | `describe($error)` | the English sentence of an error, with the header of its column |
 
 A `PlannedRow` holds its physical line, its action, its `NaturalKey`, the values of the mapped columns by name, the
-line of the row of the file each of its references points to (`dependsOn`), and its cells as written.
+line of the row of the file each of its references points to (`dependsOn`), its cells as written, and, for an update,
+its `changes`.
 
 ## The reasons
 
@@ -72,7 +105,8 @@ with `reference-rejected` without reaching the target.
 
 Between the preview and the confirmation, the records the target holds may change. The application keeps the
 fingerprint it showed, plans the file again on confirmation, and passes that fingerprint as `previewed`: a plan that
-differs throws `PlanChanged` and nothing is written, so that the person previews again. A target of another type
+differs throws `PlanChanged` and nothing is written, so that the person previews again. The changes shown are part of
+the fingerprint: a record edited since the preview makes the plan differ too. A target of another type
 throws `PlanChanged` too.
 
 `ImportResult` holds the counts of records created and updated, the number of batches, and every rejection — the

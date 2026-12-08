@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ec0c9bd5502d9933250987aef26af439ac9ef995cdca40a2d59cd57fed544921 -->
+<!-- phil-dev source-sha256=4e042d300c3f6e68bca772fcf3bfd1f14774438b6e276d1427439f67fdfec5b0 -->
 # phil/import-wizard
 
 **Importez des fichiers CSV sans surprise : un essai à blanc donne pour chaque ligne l'aperçu d'une création, d'une mise à jour ou d'un refus, les correspondances se rejouent et les lignes refusées reviennent à corriger.**
@@ -16,8 +16,9 @@ correspondance est devinée à partir des en-têtes, en anglais ou en français,
 ce qu'ajuste la personne qui importe. **`ImportPlanner`** fait ensuite l'**essai à blanc** : ligne par ligne, créer,
 mettre à jour ou refuser, avec la raison de chaque cellule refusée, les doublons d'une clé refusés, et les références
 résolues vers un enregistrement déjà connu ou vers une ligne du même fichier, même plus bas — un arbre d'unités s'écrit
-en commençant par les parents, quel que soit l'ordre du fichier. Rien n'est écrit avant que la personne ait vu cet
-aperçu.
+en commençant par les parents, quel que soit l'ordre du fichier. L'aperçu montre aussi les colonnes qu'un fournisseur a
+ajoutées, avec leurs premières valeurs, les en-têtes qu'il a retirés et, quand la cible donne les valeurs de ses
+enregistrements, les champs que change chaque mise à jour. Rien n'est écrit avant que la personne ait vu cet aperçu.
 
 **`Importer`** écrit le plan par une **`ImportTarget`**, le port qu'implémente l'application ou le bundle qui possède
 les enregistrements : la bibliothèque n'écrit jamais dans une base de données. Un lot ne contient jamais une ligne et

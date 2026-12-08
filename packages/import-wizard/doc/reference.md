@@ -33,13 +33,15 @@
 | Type | Role |
 |---|---|
 | `ImportPlanner` | The dry run: plans a source with a profile and a lookup. |
-| `ImportPlan` | The rows to write in order, the rejections, the mapping, the fingerprint; `preview()`, `describe()`. |
-| `PlannedRow` | A row to write: line, action, key, values, `dependsOn`, cells; `has()`, `value()`. |
+| `ImportPlan` | The rows to write in order, the rejections, the mapping, the new and gone headers, the fingerprint; `preview()`, `unchanged()`, `describe()`. |
+| `PlannedRow` | A row to write: line, action, key, values, `dependsOn`, cells, changes; `has()`, `value()`. |
+| `FieldChange` | A field an update changes: column, before, after, as text. |
+| `NewColumn` | A header the mapping replayed does not name: header, position, column guessed, first values. |
 | `RowRejection` | A refused row: line, cells, errors. |
 | `CellError` | Why a cell or a row is refused: column, reason, detail, related line; `message()`. |
 | `Reason` | The codes of the refusals; `message()`. |
 | `RowAction` | `Create`, `Update`, `Refuse`. |
-| `PreviewLine` | A line of the preview: line, action, errors. |
+| `PreviewLine` | A line of the preview: line, action, errors, changes. |
 | `NaturalKey` | The values that identify a record, as text; `toString()`, `equals()`. |
 | `Planning` | Internal: the working state of one dry run. |
 
@@ -76,6 +78,7 @@
 |---|---|
 | `ImportTarget` | The writer of one type: `type()`, `write()`, and the lookup. |
 | `KeyLookup` | Which natural keys of a type exist. |
+| `CurrentValues` | Optional, on the lookup: the values the records hold, to show the fields each update changes. |
 | `RowSource` | The header and the rows of a file. |
 | `RowRule` | A check across the cells of a row, serialised with its profile. |
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6f084bd126225aa2b6d543678074b6b9213e65f9247423032e303f0581856d59 -->
+<!-- phil-dev source-sha256=72513fffcb5cb626d4bb298f981614fea685a1f7c108493a7beb22b498ff7de4 -->
 # L'essai à blanc
 
 Rien n'est importé sans essai à blanc : `Importer::commit()` prend un `ImportPlan`, et seul `ImportPlanner::plan()` en
@@ -23,6 +23,37 @@ Le planificateur lit chaque ligne de la source, en sautant les lignes vides, et 
 Les recherches se font une fois par clé, par tranches d'au plus 500 clés par appel. Le planificateur n'écrit rien et ne
 garde aucun état entre deux appels.
 
+## Ce qui a changé depuis le dernier fichier
+
+Un fournisseur ajoute une colonne, en renomme une, ou change quelques prix parmi cent lignes. Avant l'import, le plan
+montre ce que la personne devrait sinon chercher :
+
+- **`newColumns`** — chaque en-tête que la correspondance rejouée (celle donnée, sinon celle du profil) ne nomme pas,
+  sous forme de `NewColumn` : l'en-tête, sa position, la colonne que le planificateur a devinée pour lui ou null quand
+  il est ignoré, et les trois premières cellules distinctes qui ne sont pas vides, rognées, lignes refusées comprises.
+  La personne vérifie la colonne devinée, ou ce qui est laissé de côté, d'après ses valeurs. Sans correspondance à
+  rejouer, chaque en-tête du fichier est nouveau.
+- **`goneHeaders`** — les en-têtes que la correspondance rejouée nomme et qui manquent au fichier, même repliés.
+- **les champs que change chaque mise à jour** — quand la cible implémente aussi `Contract\CurrentValues`, le
+  planificateur lui demande les valeurs des enregistrements que le fichier met à jour, une fois par clé, par tranches
+  d'au plus 500 clés, et chaque mise à jour porte ses `FieldChange` : la colonne, la valeur avant et après, en texte.
+  Seules les colonnes que le fichier met en correspondance et que la cible retourne sont comparées, en texte — une date
+  en `YYYY-MM-DD`, oui et non en `1` et `0`, un décimal tel qu'écrit —, un texte vide comme un champ vide. Une mise à
+  jour qui ne change rien a une liste vide ; une création, ou une mise à jour dont la cible ne retourne pas
+  l'enregistrement, a null.
+
+```php
+foreach ($plan->newColumns as $column) {
+    // "Collection", ignored: Fall 2026, Spring 2027
+}
+
+foreach ($plan->preview() as $line) {
+    foreach ($line->changes ?? [] as $change) {
+        // line 60, price: 18.00 → 20.00
+    }
+}
+```
+
 ## Le plan
 
 | Membre | Contient |
@@ -31,14 +62,17 @@ garde aucun état entre deux appels.
 | `rejections` | les `RowRejection`, dans l'ordre du fichier : la ligne, les cellules telles qu'écrites, les `CellError` |
 | `mapping` | la correspondance utilisée, à garder dans le profil |
 | `headers` | les en-têtes du fichier |
-| `fingerprint` | un SHA-256 du profil, de la correspondance, des en-têtes, de la ligne, de l'action et des valeurs de chaque ligne, et de chaque refus |
+| `newColumns` | les `NewColumn` : les en-têtes que la correspondance rejouée ne nomme pas, avec la colonne devinée et les premières valeurs |
+| `goneHeaders` | les en-têtes que la correspondance rejouée nomme et qui manquent au fichier |
+| `fingerprint` | un SHA-256 du profil, de la correspondance, des en-têtes, de la ligne, de l'action, des valeurs et des changements de chaque ligne, et de chaque refus |
 | `creates()`, `updates()`, `refusals()` | les décomptes |
-| `preview()` | chaque ligne qui n'est pas vide, dans l'ordre du fichier, sous forme de `PreviewLine` : ligne, action, erreurs |
+| `unchanged()` | les mises à jour qui ne changent rien, quand la cible donne les valeurs de ses enregistrements |
+| `preview()` | chaque ligne qui n'est pas vide, dans l'ordre du fichier, sous forme de `PreviewLine` : ligne, action, erreurs, changements |
 | `describe($error)` | la phrase anglaise d'une erreur, avec l'en-tête de sa colonne |
 
 Une `PlannedRow` contient sa ligne physique, son action, sa `NaturalKey`, les valeurs des colonnes en correspondance
-par nom, la ligne de la ligne du fichier vers laquelle pointe chacune de ses références (`dependsOn`), et ses cellules
-telles qu'écrites.
+par nom, la ligne de la ligne du fichier vers laquelle pointe chacune de ses références (`dependsOn`), ses cellules
+telles qu'écrites, et, pour une mise à jour, ses `changes`.
 
 ## Les raisons
 
@@ -76,7 +110,8 @@ réfère est refusée avec `reference-rejected` sans atteindre la cible.
 Entre l'aperçu et la confirmation, les enregistrements que détient la cible peuvent changer. L'application garde
 l'empreinte qu'elle a montrée, planifie de nouveau le fichier à la confirmation, et passe cette empreinte comme
 `previewed` : un plan qui diffère lance `PlanChanged` et rien n'est écrit, de sorte que la personne revoit l'aperçu. Une
-cible d'un autre type lance aussi `PlanChanged`.
+cible d'un autre type lance aussi `PlanChanged`. Les changements montrés font partie de l'empreinte : un enregistrement
+modifié depuis l'aperçu fait aussi différer le plan.
 
 `ImportResult` contient le nombre d'enregistrements créés et mis à jour, le nombre de lots, et chaque refus — ceux du
 plan, ceux de la cible et ceux qui en ont découlé — dans l'ordre du fichier.

@@ -11,8 +11,9 @@ use Phil\ImportWizard\Profile\ImportProfile;
 
 /**
  * The dry run of a file, the only thing an import writes: the rows to create and to update, in the order they are
- * written — a row after the rows of the file it refers to —, the rows refused with their reasons, the mapping used,
- * and a fingerprint that changes when any of these does.
+ * written — a row after the rows of the file it refers to —, the fields each update changes when the lookup tells
+ * them, the rows refused with their reasons, the mapping used, and a fingerprint that changes when any of these does.
+ * It also shows the headers the mapping replayed did not expect, and those it expected that the file lacks.
  */
 final readonly class ImportPlan
 {
@@ -22,8 +23,10 @@ final readonly class ImportPlan
      * @internal built by `ImportPlanner`
      *
      * @param list<string>       $headers
-     * @param list<PlannedRow>   $rows       in the order they are written
-     * @param list<RowRejection> $rejections in the order of the file
+     * @param list<PlannedRow>   $rows        in the order they are written
+     * @param list<RowRejection> $rejections  in the order of the file
+     * @param list<NewColumn>    $newColumns  the headers the mapping replayed does not name, in the order of the file
+     * @param list<string>       $goneHeaders the headers the mapping replayed names that the file lacks
      */
     public function __construct(
         public ImportProfile $profile,
@@ -31,11 +34,13 @@ final readonly class ImportPlan
         public ColumnMapping $mapping,
         public array $rows,
         public array $rejections,
+        public array $newColumns = [],
+        public array $goneHeaders = [],
     ) {
         $this->fingerprint = hash('sha256', json_encode([
             $profile->withMapping($mapping)->toArray(),
             $headers,
-            array_map(static fn (PlannedRow $row): array => [$row->line, $row->action->value, array_map(self::text(...), $row->values)], $rows),
+            array_map(static fn (PlannedRow $row): array => [$row->line, $row->action->value, array_map(self::text(...), $row->values), self::changes($row)], $rows),
             array_map(static fn (RowRejection $rejection): array => [$rejection->line, array_map(static fn (CellError $error): array => [$error->column, $error->reason->value, $error->relatedLine], $rejection->errors)], $rejections),
         ], \JSON_THROW_ON_ERROR));
     }
@@ -48,6 +53,14 @@ final readonly class ImportPlan
     public function updates(): int
     {
         return \count($this->rows) - $this->creates();
+    }
+
+    /**
+     * The updates whose record already holds every value of the file: none when the lookup does not tell the values.
+     */
+    public function unchanged(): int
+    {
+        return \count(array_filter($this->rows, static fn (PlannedRow $row): bool => [] === $row->changes));
     }
 
     public function refusals(): int
@@ -65,7 +78,7 @@ final readonly class ImportPlan
         $lines = [];
 
         foreach ($this->rows as $row) {
-            $lines[$row->line] = new PreviewLine($row->line, $row->action);
+            $lines[$row->line] = new PreviewLine($row->line, $row->action, [], $row->changes);
         }
 
         foreach ($this->rejections as $rejection) {
@@ -83,6 +96,14 @@ final readonly class ImportPlan
     public function describe(CellError $error): string
     {
         return $error->message(null === $error->column ? null : $this->mapping->headerOf($error->column) ?? $error->column);
+    }
+
+    /**
+     * @return list<array{string, string|null, string|null}>|null
+     */
+    private static function changes(PlannedRow $row): ?array
+    {
+        return null === $row->changes ? null : array_map(static fn (FieldChange $change): array => [$change->column, $change->before, $change->after], $row->changes);
     }
 
     private static function text(string|int|bool|DateTimeImmutable|null $value): ?string
