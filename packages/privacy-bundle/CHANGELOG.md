@@ -6,10 +6,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.4.4-alpha.
+The next version is 0.5.0-alpha.
 
 To update: run the migration `doctrine:migrations:diff` writes, which widens the identifier columns of the tables to
-36 characters; the rows already there keep their 32, and the links already sent stay valid.
+36 characters; the rows already there keep their 32, and the links already sent stay valid. An application that builds
+`ConsentController` itself, instead of the service the bundle wires, passes it `WithdrawnCookies` after the cookie
+inventory. See [Upgrading to 0.5](doc/installation.md#upgrading-to-05).
 
 ### Added
 
@@ -30,7 +32,7 @@ To update: run the migration `doctrine:migrations:diff` writes, which widens the
   cookies already set. The two pages of a request take `Requirement::UUID` of the Routing component, or 32
   hexadecimal characters (`PrivacyRoutes::ID`).
 - The JSON answer to a decision adds `forget`, the names the refused categories keep in local and session storage.
-- `ConsentController` takes `WithdrawnCookies` after the cookie inventory.
+- `ConsentController` requires `WithdrawnCookies` after the cookie inventory, which breaks a constructor call of 0.4.
 - Requires `phil/url` 0.1.6-alpha, released beside this version; earlier versions are no longer accepted.
 
 ### Security

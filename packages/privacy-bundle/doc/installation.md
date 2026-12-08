@@ -74,6 +74,16 @@ An application with a firewall and the defaults thus gets the account deletions,
 register of incidents; one without `symfony/security-bundle` gets the proofs and the register. Without Doctrine DBAL,
 none: the proofs of consent become log lines, and the other features need a store of the application.
 
+## Upgrading to 0.5
+
+**The identifiers.** Account deletions, consent proofs, requests without an account, erasure requests and incidents
+take a UUID v7 of 36 characters. Run the migration `doctrine:migrations:diff` writes, which widens their identifier
+columns; the rows already there keep their 32 characters, and the links already sent stay valid.
+
+**The consent page.** `ConsentController` requires `WithdrawnCookies` after the cookie inventory, to expire the cookies
+of a category taken back. The service the bundle wires already has it: only an application that builds the controller
+itself changes its call.
+
 ## Upgrading to 0.4
 
 **The tables follow the features.** A table of a feature that is off, or kept by a store of the application, is no

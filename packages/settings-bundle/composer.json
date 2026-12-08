@@ -45,7 +45,7 @@
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/orm": "^3.8",
         "phil/notifications-bundle": "^0.5@dev",
-        "phil/privacy-bundle": "^0.4@dev",
+        "phil/privacy-bundle": "^0.5@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "symfony/asset-mapper": "^8.2",

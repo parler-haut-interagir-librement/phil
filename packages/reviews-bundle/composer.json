@@ -43,7 +43,7 @@
         "doctrine/doctrine-bundle": "^3.3",
         "doctrine/orm": "^3.7",
         "phil/moderation-bundle": "^0.3@dev",
-        "phil/privacy-bundle": "^0.4@dev",
+        "phil/privacy-bundle": "^0.5@dev",
         "phil/spam-protection-bundle": "^0.3@dev",
         "phil/structured-data": "^0.1@dev",
         "phil/ux-kit": "^0.7@dev",

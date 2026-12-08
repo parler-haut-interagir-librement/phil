@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4472768ab146924987913adab0852dbdab613e4bf29e829c4ca420f76d8cfa93 -->
+<!-- phil-dev source-sha256=0fcc02b7faec97d3afe4b3b7b7d6324afb4d22ecbb17d22eba65180606595443 -->
 # Installation
 
 ## Prérequis
@@ -76,6 +76,17 @@ Une application avec un pare-feu et les valeurs par défaut reçoit donc les sup
 consentement et le registre des incidents ; une application sans `symfony/security-bundle` reçoit les preuves et le
 registre. Sans Doctrine DBAL, aucune : les preuves de consentement deviennent des lignes de journal, et les autres
 fonctionnalités demandent un stockage de l'application.
+
+## Passer à la version 0.5
+
+**Les identifiants.** Les suppressions de compte, les preuves de consentement, les demandes sans compte, les demandes
+d'effacement et les incidents prennent un UUID v7 de 36 caractères. Exécutez la migration qu'écrit
+`doctrine:migrations:diff`, qui élargit leurs colonnes d'identifiant ; les lignes déjà là gardent leurs 32 caractères,
+et les liens déjà envoyés restent valides.
+
+**La page de consentement.** `ConsentController` exige `WithdrawnCookies` après l'inventaire des cookies, pour faire
+expirer les cookies d'une catégorie retirée. Le service que câble le bundle l'a déjà : seule une application qui
+construit le contrôleur elle-même change son appel.
 
 ## Passer à la version 0.4
 

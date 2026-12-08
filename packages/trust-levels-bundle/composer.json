@@ -31,7 +31,7 @@
         "doctrine/orm": "^3.8",
         "phil/moderation-bundle": "^0.3@dev",
         "phil/notifications-bundle": "^0.5@dev",
-        "phil/privacy-bundle": "^0.4@dev",
+        "phil/privacy-bundle": "^0.5@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/cache": "^8.2",
         "symfony/console": "^8.2",

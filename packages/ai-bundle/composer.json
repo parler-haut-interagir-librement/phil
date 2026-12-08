@@ -43,7 +43,7 @@
     "require-dev": {
         "doctrine/dbal": "^4.6",
         "doctrine/doctrine-bundle": "^3.4",
-        "phil/privacy-bundle": "^0.4@dev",
+        "phil/privacy-bundle": "^0.5@dev",
         "phil/user-secrets-bundle": "^0.2@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2",
