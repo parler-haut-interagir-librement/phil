@@ -1,0 +1,74 @@
+<!-- phil-dev source-sha256=b1a301de02e61c0cf9151d7fe4da637c203294fc04fcade6b032f4cb8489fc49 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/calendar-import` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+### Modifié
+
+- Exige `phil/safe-http` 0.3.0-alpha, publiée en même temps que cette version ; les versions antérieures ne sont plus
+  acceptées.
+
+### Sécurité
+
+- Un échec de `IcsUrlSource` nomme le flux par la seule origine de son adresse, `/…` tenant lieu de son chemin, de sa
+  requête et de son fragment, là où il gardait le chemin : un flux privé de Google Agenda y contient une adresse
+  courriel et un jeton, que l'état d'une source gardait comme message de l'échec. Exige `phil/url` 0.1.6-alpha ; les
+  versions antérieures ne sont plus acceptées.
+
+## 0.1.2-alpha - 2026-12-01
+
+### Sécurité
+
+- Exige `phil/safe-http` 0.2.5-alpha, qui refuse une redirection de HTTPS vers HTTP et garde les secrets d'une adresse
+  hors de ses messages d'erreur, et n'accepte plus les versions vulnérables de ses propres dépendances ; les versions
+  antérieures ne sont plus acceptées.
+- Exige `phil/url` 0.1.2-alpha, qui lit un chemin comme un navigateur l'ouvre, pour que `..` et ses encodages ne
+  franchissent plus un préfixe permis ; les versions antérieures ne sont plus acceptées.
+
+## 0.1.1-alpha - 2026-11-29
+
+### Sécurité
+
+- Les messages de `SourceUnavailable` venant de `IcsUrlSource`, que l'état garde comme message de l'échec, nomment le
+  flux par son adresse sans sa requête ni son fragment (`?…`) : le secret d'un flux privé n'atteint plus l'état, un
+  journal ou un écran des échecs.
+
+## 0.1.0-alpha - 2026-11-27
+
+### Ajouté
+
+- Le squelette du paquet : `composer.json`, `phil-dev.php` et `composer-dependency-analyser.php`.
+- `ICalendarReader` : les événements d'un texte iCalendar (RFC 5545), lus strictement et dans les `ReaderLimits`
+  (octets, événements, octets d'une ligne dépliée, profondeur, composants), un texte au-delà d'une borne refusé avec
+  `LimitExceeded` qui la nomme ; les lignes dépliées, les paramètres décodés (RFC 6868), les textes déséchappés et gardés
+  en texte brut ; `UID`, `SEQUENCE`, `LAST-MODIFIED`, `DTSTAMP`, `DTSTART`, `DTEND`, `DURATION`, `SUMMARY`,
+  `DESCRIPTION`, `LOCATION`, `URL` par `phil/url`, `STATUS`, `CATEGORIES`, `RRULE`, `RDATE` et `EXDATE` par
+  `phil/recurrence`, `RECURRENCE-ID` ; les fuseaux par nom IANA, nom Windows ou un `VTIMEZONE` simple ; un événement
+  illisible refusé seul avec son `Rejection` ; les doublons d'un UID résolus au plus récent ; les événements privés et
+  confidentiels refusés.
+- `EventSource`, le port d'une source, et `IcsUrlSource`, un flux lu par son adresse au moyen de `phil/safe-http`
+  (`webcal://` lu comme `https://`, aucun réseau privé, des redirections bornées, des lectures conditionnelles par
+  `ETag` et `Last-Modified`), avec `CalendarSource`, `FetchValidators`, `Fetched`, `FailureKind` et
+  `SourceUnavailable`.
+- `SourceEvent` et `EventVersion` (`SEQUENCE`, `LAST-MODIFIED`, les empreintes du contenu et de chaque champ),
+  `Snapshot` et `SnapshotDiff` (ajoutés, modifiés avec leur `ChangeReason`, retirés), écrits et relus sous forme de
+  tableaux.
+- `EditorOverride` et le port `OverrideStore` : des champs remplacés et des événements masqués, appliqués à chaque
+  lecture, une modification d'un champ remplacé signalée.
+- `CalendarImporter`, `ImportOutcome`, `Change` et `ImportedDraft` : une actualisation qui garde le dernier instantané
+  quand la source échoue, date l'échec, garde la dernière version d'un événement refusé cette fois, et donne des
+  brouillons marqués de leur source, de leur clé et de leur UID ; `refreshDue()` avec `RefreshPolicy` (intervalle,
+  nouvelles tentatives doublées, plus longue nouvelle tentative).
+- Le port `SourceStateStore` ; rien n'est gardé entre deux requêtes.
+- La cible de fuzz `ics-reader`, et le banc d'essai `ICalendarReaderBench`.
+- La documentation dans `doc/`, un fichier par sujet, indexé par le README : la lecture d'iCalendar, les sources,
+  l'actualisation d'une source, les points d'extension, les tests et la référence.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.

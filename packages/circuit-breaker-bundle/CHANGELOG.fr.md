@@ -1,0 +1,75 @@
+<!-- phil-dev source-sha256=c19dc7c60380de99e659ae5bb65b2f141d72eca06b2a2146acc1c30a8c8ef218 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/circuit-breaker-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Modifié
+
+- Les dépendances de développement demandent la dernière mineure de chaque dépendance
+  (`symfony/http-client-contracts` 3.8).
+
+### Sécurité
+
+- Le message de `CircuitOpen` montre l'URL de la requête non envoyée par sa seule origine, `/…` tenant lieu de ses
+  informations d'utilisateur, de son chemin, de sa requête et de son fragment, là où il montrait l'URL entière ; une URL
+  relative au `base_uri` du client devient `…`, le circuit nommant le service.
+
+## 0.2.0-alpha - 2026-11-20
+
+Dans l'environnement prod, les états des circuits doivent être partagés par tous les serveurs. Voir
+[Mise à niveau depuis la 0.1](doc/fr/installation.md#mise-à-niveau-depuis-la-01).
+
+### Ajouté
+
+- L'option `single_server` : accepte un `cache_pool` local au serveur dans l'environnement prod, pour une application
+  sur un seul serveur.
+- `SharedStateGuard`, la passe de compilation qui refuse dans l'environnement prod un `cache_pool` qui reste sur chaque
+  serveur — l'adaptateur filesystem, APCu, array ou system de `symfony/cache`, `cache.app` par défaut —, comme le dit le
+  `StoreLocality` de phil/rate-limit, sauf si `single_server` vaut `true` ou si un `state_store` est nommé.
+
+### Modifié
+
+- Le bundle exige phil/rate-limit.
+- Un conteneur prod avec des circuits, sans `state_store` et avec un `cache_pool` local s'arrête avec un message qui
+  nomme le pool et les deux issues : chaque serveur comptait ses propres échecs et ouvrait ses propres circuits.
+
+## 0.1.1-alpha - 2026-11-17
+
+Documentation seulement.
+
+### Modifié
+
+- Le README, en anglais et en français, dit ce que fait le paquet, sans la formulation de ses premières ébauches.
+- `CONTRIBUTING.md` dit ce que fait le paquet et comment y travailler, sans la formulation de ses premières ébauches.
+
+## 0.1.0-alpha - 2026-11-11
+
+### Ajouté
+
+- `PhilCircuitBreakerBundle` et la configuration `phil_circuit_breaker` : l'horloge, le magasin des états, le pool de
+  cache du magasin par défaut, et les circuits, chacun avec sa politique — son seuil de lenteur et son taux d'appels
+  lents compris — et le client HTTP à placer derrière lui.
+- `ConfiguredCircuitBreakers` : les circuits de la configuration, lus une fois au chargement pour qu'une mauvaise clé
+  ou une mauvaise politique fasse échouer la construction du conteneur avec son chemin.
+- `CacheCircuitStateStore` : les états dans un pool de cache PSR-6 partagé par les *workers*, sous le préfixe
+  `phil_circuit_breaker.circuit.`, les appels lents de la fenêtre avec les autres compteurs ; une entrée que le pool a
+  perdue ou qu'il garde sous une autre forme se lit comme un circuit fermé.
+- `CircuitBreakingHttpClient` et `CircuitOpen` : un client HTTP derrière son circuit, une requête refusée avant de
+  partir tant que le circuit est ouvert, un `5xx` ou une erreur de transport comptés comme un échec, toute autre réponse
+  comme un succès ; chaque requête mesurée jusqu'à sa réponse ou son erreur — le `total_time` du transport, ou le temps
+  monotone depuis sa création —, sa durée inscrite avec le résultat pour que les requêtes lentes comptent.
+- Les dérogations : les services étiquetés `phil_circuit_breaker.override` interrogés ensemble par
+  `CircuitOverrides`, un service qui implémente `CircuitOverride` étiqueté par autoconfiguration.
+- Le paramètre `phil_circuit_breaker.circuit_keys`, les clés des circuits déclarés.
+- `CircuitBreakerDataCollector`, `CircuitsReport` et le panneau des circuits du profileur : l'état de chacun à la fin
+  de la requête, et combien ne sont pas fermés.
+- La documentation dans `doc/`, un fichier par sujet, indexé par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.

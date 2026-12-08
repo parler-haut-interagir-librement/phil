@@ -1,0 +1,80 @@
+<!-- phil-dev source-sha256=9657fc1210f13b42c972af37f03643bbbb47ce75efddcaebb79d00f2db85dc69 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/commerce-wholesale-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.4-alpha - 2026-12-01
+
+### Modifié
+
+- Exige `phil/ddd-bundle` 0.3, la version mineure publiée le 2026-12-01, et aucune plus ancienne.
+
+### Sécurité
+
+- Exige `phil/commerce-bundle` 0.5.4-alpha, qui borne le corps d'un webhook de paiement qu'il lit avant que la
+  passerelle ne le vérifie, et n'accepte plus les versions vulnérables de ses propres dépendances ; les versions
+  antérieures ne sont plus acceptées.
+
+## 0.1.3-alpha - 2026-11-26
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.2 aussi bien que 0.1 (`^0.1@dev || ^0.2@dev`), pour s'installer à côté des identifiants
+  typés dans les contrôleurs et le Serializer.
+
+## 0.1.2-alpha - 2026-11-25
+
+### Ajouté
+
+- `CreditShipmentAuthorization` : avec `phil/commerce-logistics-bundle`, une commande dont l'acheteur — son client — a
+  un compte de crédit actif dans sa devise, dont le crédit disponible couvre ce qui reste à payer, peut partir avant
+  d'être payée ; enregistrée comme une autorisation de la logistique, et seulement une réponse : l'achat est dû une fois
+  que `CreditSales::charge()` le porte au compte.
+
+## 0.1.1-alpha - 2026-11-24
+
+### Modifié
+
+- Exige la dernière mineure de chaque dépendance (`doctrine/orm` 3.8), et de chaque dépendance de développement
+  (`doctrine/dbal` 4.6, `doctrine/doctrine-bundle` 3.4, `doctrine/persistence` 4.2).
+
+### Corrigé
+
+- Il exige `phil/commerce-bundle` 0.4, la version publiée le 2026-11-20, à côté de laquelle son exigence de 0.2 ou 0.3
+  l'empêchait de s'installer.
+
+### Modifié
+
+- Il exige `phil/commerce-bundle` 0.5, la mineure publiée le soir même.
+
+## 0.1.0-alpha - 2026-11-20
+
+### Ajouté
+
+- `CustomerGroup` et `Membership`, `WholesaleRefused` ; `CustomerGroups` ; `GroupPrices`, le `UnitPriceResolver` du
+  noyau, interrogé après les listes de prix du catalogue.
+- Les règles de quantité : `QuantityRule`, un minimum, un maximum et un incrément par UGS pour tous les groupes ou pour
+  un seul, `QuantityBreach`, `QuantityRuleRepository` et `QuantityRules` ; la contrainte `AllowedQuantity` du
+  Validator sur un `RequestedQuantity`, avec `AllowedQuantityValidator` et ses messages en anglais et en français dans
+  `translations/` ; `QuantityGuard`, le `UnitPriceResolver` du noyau interrogé avant chaque prix, qui refuse avec
+  `QuantityRefused` une ligne que sa règle ne permet pas ; le bundle exige `symfony/validator`.
+- Les ventes à crédit : `CreditAccount`, `Receivable`, `CreditRepository`, `CreditSales`, et `AccountGateway`, la
+  `PaymentGateway` du noyau pour `on_account`, dont `refund()` garde sur la créance ce que l'acheteur a déjà payé d'un
+  montant remboursé ; le bundle exige `symfony/uid`. Un remboursement d'un achat au compte au-delà de ce qui est dû est
+  à rendre à l'acheteur : `Receivable::refundDue()`, `refund()` et `settleRefund()`, et sa colonne `refund_due` ;
+  `CreditSales::refundsDue()` l'énumère et `CreditSales::settleRefund()` l'inscrit comme rendu.
+- `CustomerGroupRepository` et `DoctrineWholesaleRepository`, qui stocke aussi les règles de quantité.
+- `PhilCommerceWholesaleBundle`, alias d'extension `phil_commerce_wholesale`, qui refuse de se charger sans
+  `PhilCommerceBundle`.
+- La recette Flex dans `recipe/0.1` : le bundle enregistré, ses valeurs par défaut n'exigeant aucun fichier de
+  configuration.
+- La documentation dans `doc/`, un fichier par sujet, indexé par le README ; le guide d'installation énumère
+  `ext-mbstring` parmi les prérequis.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.
+- Les remboursements sous une clé d'idempotence, celle de `PaymentGateway::refund()` du noyau : `AccountGateway`
+  inscrit le remboursement sur le paiement sous sa clé avant de créditer la créance, pour qu'un remboursement demandé de
+  nouveau ne crédite rien de plus.
