@@ -14,7 +14,9 @@ order and the ports; what is sold and at what price comes from the modules and t
 | `Domain\ValueObject\PricingContext` | What a price may depend on: quantity, moment, customer group, channel |
 | `Domain\ValueObject\Adjustment` | An amount on the order or a line, with its label; neutral or not; its origin, as its processor names it |
 | `Domain\Adjustment\AdjustmentType` | `Option`, `Promotion`, `Proration`, `Tax`, `Shipping`, `Fee`, `Tip` |
-| `Application\OrderModifier` | Changes an order through the ports and recomputes it |
+| `Application\OrderModifier` | Changes an order through the ports and recomputes it; reviews a cart before it is placed |
+| `Domain\ValueObject\CartIssue`, `Domain\Order\CartIssueKind` | A problem kept on a cart until resolved: `PriceChanged`, `Unavailable`, `PaymentMethodWithdrawn` |
+| `Application\PaymentMethods` | The payment methods accepted now: a gateway's, or paid offline |
 
 ## Example
 
@@ -50,7 +52,8 @@ $orders->add($order);                       // OrderRepository; the application 
 | `changeAudience(Order, ?string $channel, ?string $customerGroup, PricingContext)` | Sets who the order is sold through and to, prices every line again for them, recomputes |
 | `chooseDeliveryMethod(Order, ?string $method)` | Records the delivery method the buyer chose, recomputes |
 | `enterCode(Order, string $code)`, `removeCode(Order, string $code)` | Records or drops a promotion code the buyer entered, recomputes |
-| `place(Order, DateTimeImmutable $at)` | Recomputes the cart one last time, then places it |
+| `review(Order, DateTimeImmutable $at): list<CartIssue>` | Checks each line, for the order's channel and customer group, and the payment method against what is sold now, keeps the issues found on the cart, recomputes; returns the issues left |
+| `place(Order, DateTimeImmutable $at)` | Reviews the cart one last time, then places it; `OrderLocked` while an issue is left |
 | `recalculate(Order)` | Runs every processor again, after a change the modifier did not make |
 
 - **Prices come from the resolvers, never from the caller.** A request names what to buy and how many; the
@@ -83,6 +86,8 @@ $orders->add($order);                       // OrderRepository; the application 
 | `channel(): ?string`, `changeChannel(?string)` | The channel that sells — a site, a point of sale —; 1 to 64 visible ASCII characters |
 | `customerGroup(): ?string`, `changeCustomerGroup(?string)` | The buyer's customer group; 1 to 64 visible ASCII characters |
 | `deliveryMethod(): ?string`, `chooseDeliveryMethod(?string)` | The delivery method chosen, as the logistics module names it |
+| `paymentMethod(): ?string`, `choosePaymentMethod(?string)` | The payment method chosen, as a gateway or `offline_payments` names it; choosing one resolves the issue of a method withdrawn |
+| `issues(): list<CartIssue>`, `raise(CartIssue)`, `resolve(CartIssueKind, ?SellableReference)`, `acknowledgePriceChanges()` | The issues kept on a cart — see [Cart issues](#cart-issues) |
 | `codes(): list<string>`, `enterCode(string)`, `removeCode(string)` | The promotion codes entered, each once; whether one is worth anything is the promotions' decision |
 | `replaceAdjustments(AdjustmentType, list<Adjustment>)` | Replaces every adjustment of that type; refused, without change, when one is of another type, in another currency or on a line the order lacks |
 | `adjustments(?AdjustmentType)`, `lineAdjustments(SellableReference, ?AdjustmentType)` | The adjustments, all or of one type, on the order or on one line |
@@ -91,8 +96,8 @@ $orders->add($order);                       // OrderRepository; the application 
 | `taxIncluded()`, `changeTaxIncluded(bool)` | Whether the prices include the taxes; a cart only |
 | `includedTax()` | The neutral tax adjustments: the taxes the prices include |
 | `state()`, `placedAt()`, `cancelledAt()` | Where the order stands, and when it moved |
-| `quote()` | A cart with at least one line becomes quoted: frozen until it is placed or reopened |
-| `place(DateTimeImmutable $at)` | A cart or a quote with at least one line becomes placed |
+| `quote()` | A cart with at least one line and no issue left becomes quoted: frozen until it is placed or reopened |
+| `place(DateTimeImmutable $at)` | A cart with at least one line and no issue left, or a quote, becomes placed |
 | `reopen()` | A quote or a placed order becomes a cart again, to be changed; a placed order forgets its moment |
 | `cancel(DateTimeImmutable $at)` | A cart, a quote or a placed order becomes cancelled |
 | `version(): int` | The stored version, which each write moves on |
@@ -122,11 +127,45 @@ $orders->add($order);                       // OrderRepository; the application 
   ([options.md](options.md#draws-after-payment)). Adding, changing or removing a line, changing the tax zone, the
   channel, the customer group, the delivery method or the codes, or replacing adjustments on a quoted, placed or
   cancelled order throws `OrderLocked`, and so does a move the table does not list.
-- **What the buyer agrees to is what the processors give when the order is placed**: `OrderModifier::place()`
-  recomputes the cart before placing it.
+- **What the buyer agrees to is what the resolvers and the processors give when the order is placed**:
+  `OrderModifier::place()` reviews the cart before placing it, and refuses it while an issue is left.
 - **The `phil_commerce_order` workflow describes these moves**, journals them, and lets someone allowed to force a
   move outside them; `Order::expire()` cancels a placed order nobody paid in time ([lifecycle.md](lifecycle.md),
   [expiry.md](expiry.md)).
+
+## Cart issues
+
+A cart changes under the buyer's feet: a price book starts, a product sells out, the store stops taking a payment
+method. Rather than a silent change or a refusal at the last step, the review keeps each problem on the cart, with
+what the buyer needs to see, and the cart is neither quoted nor placed until it is resolved.
+
+```php
+$issues = $modifier->review($cart, $clock->now());
+$entityManager->flush(); // the issues are stored with the cart, shown on every page until resolved
+
+foreach ($issues as $issue) {
+    // $issue->kind, ->line, ->seenPrice, ->newPrice, ->paymentMethod
+}
+
+$cart->acknowledgePriceChanges(); // the buyer saw the new prices
+$modifier->place($cart, $clock->now());
+```
+
+| Kind | Found when | Kept until |
+|---|---|---|
+| `PriceChanged` | The line's unit price, asked again for its whole quantity, differs from the one it holds: the line takes the new price | The buyer acknowledges it, `acknowledgePriceChanges()`, or the price comes back to the one the buyer saw |
+| `Unavailable` | The resolver no longer knows the line's identifier — withdrawn —, or the order's channel no longer lets an order hold it — sold out, outside the selection | The line is removed, or sold again at the next review |
+| `PaymentMethodWithdrawn` | The method chosen is neither a registered gateway's nor one of `offline_payments` | Another method is chosen, or the method is accepted again at the next review |
+
+- **The price the buyer saw stays**: a price that changes twice keeps the first one as `seenPrice`, so the buyer
+  compares the new price with what they last agreed to, never with a price they never saw.
+- **`place()` reviews first**: the issues it finds are kept on the cart, and `OrderLocked` names them; the
+  application commits the cart, so that they stay, and shows them.
+- **A line of a type no resolver sells is left as the application priced it**: a line added with `Order::add()`
+  directly, outside the modifier, answers to the application.
+- **Without `PaymentMethods`**, as when `OrderModifier` is built by hand without it, the method chosen is not
+  reviewed. The bundle registers it with the gateways tagged `phil_commerce.payment_gateway` and
+  `phil_commerce.offline_payments`.
 
 ## Beside the lines
 
@@ -177,6 +216,8 @@ the order, stored in two JSON columns of their own types, `phil_commerce_order_l
 | `tax_included` | `BOOLEAN`, default false | Whether the unit prices include the taxes |
 | `channel`, `customer_group` | `VARCHAR(64)`, nullable | Who the order is sold through and to |
 | `delivery_method` | `VARCHAR(64)`, nullable | The delivery method chosen |
+| `payment_method` | `VARCHAR(64)`, nullable | The payment method chosen |
+| `issues` | JSON | The issues kept on a cart: kind, line, price seen and new price in minor units, payment method |
 | `codes` | JSON | The promotion codes entered |
 | `state` | `VARCHAR(16)`, indexed with `placed_at` | `cart`, `quoted`, `placed` or `cancelled` |
 | `placed_at`, `cancelled_at` | `DATETIME`, nullable | When the order moved |
@@ -191,7 +232,8 @@ the order, stored in two JSON columns of their own types, `phil_commerce_order_l
 | `version` | `INTEGER` | Moved on by each write; a write over a stale copy fails with Doctrine's `OptimisticLockException` |
 
 - **The application creates the table with its migrations**: `doctrine:migrations:diff` sees the mapping like
-  its own entities'.
+  its own entities'. A table created before 0.5.5-alpha gains `payment_method`, null for the existing rows, and
+  `issues`, which the migration fills with `[]`.
 - **`add()` only schedules**: the application commits its unit of work, and a change to an order it found is
   written with that same commit.
 - **A stored value no code could have written** — a line with no quantity, an unknown currency — is refused on

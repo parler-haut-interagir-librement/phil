@@ -10,6 +10,26 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.5.5-alpha.
 
+### Added
+
+- Cart issues, kept on the cart until resolved and shown to the buyer: `OrderModifier::review()` asks each line again
+  what is sold now and at what price. A new price is taken and kept as `PriceChanged`, with the price the buyer saw,
+  until `Order::acknowledgePriceChanges()`; a line withdrawn or no longer orderable through the channel — sold out,
+  outside the selection — is kept as `Unavailable` until it is removed or sold again; a payment method no longer
+  accepted is kept as `PaymentMethodWithdrawn` until another is chosen. `CartIssue` and `CartIssueKind` describe
+  them; `Order::issues()`, `raise()`, `resolve()` keep them.
+- `Order::paymentMethod()` and `choosePaymentMethod()`, the method the buyer chose for the cart, and `PaymentMethods`,
+  the methods accepted now — a registered gateway's or one of `phil_commerce.offline_payments` —, which the bundle
+  hands to `OrderModifier`.
+- Two columns of `phil_commerce_order`: `payment_method`, nullable, and `issues`, JSON, which a migration fills with
+  `[]` for the existing rows; generate it with `doctrine:migrations:diff`.
+
+### Changed
+
+- `OrderModifier::place()` reviews the cart before placing it, and throws `OrderLocked` naming the issues left,
+  which stay on the cart for the application to commit and show: a cart is no longer placed at a price the buyer did
+  not see, nor with a line no longer sold. `Order::place()` and `Order::quote()` refuse a cart with an issue left.
+
 ### Fixed
 
 - The moments of the orders, payments, refunds, receipts, quotes, wish lists, payment links and layaways, and the

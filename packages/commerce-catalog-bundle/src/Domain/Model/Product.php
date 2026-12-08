@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceCatalogBundle\Domain\Model;
 
+use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 use Override;
 use Phil\CommerceBundle\Domain\Channel\Offer;
@@ -12,6 +13,7 @@ use Phil\CommerceBundle\Domain\ValueObject\AmountRange;
 use Phil\CommerceCatalogBundle\Domain\Exception\CatalogRefused;
 use Phil\CommerceCatalogBundle\Domain\Product\ProductKind;
 use Phil\CommerceCatalogBundle\Domain\ValueObject\ProductComponent;
+use Phil\CommerceCatalogBundle\Domain\ValueObject\ReferencePrice;
 use Phil\DddBundle\Domain\Exception\InvalidValue;
 use Phil\DoctrineBehaviours\Contract\Translatable;
 use Phil\LocaleDimensions\Locale;
@@ -41,8 +43,11 @@ use Phil\Money\Money;
  *
  * A physical product may be tracked by **serial numbers**, which the stock of the logistics module holds.
  *
- * Its **suggested retail price** is the one its maker or distributor suggests — the list price a sign compares the
- * shop's price with —: kept beside the base price, it never prices a line.
+ * Its **suggested retail price** is the one its maker or distributor suggests: kept beside the base price, it never
+ * prices a line, and is never struck through as a price the shop charged.
+ *
+ * Its **reference price** is the last price the shop actually charged before the base price, with the period it
+ * charged it: what a struck price compares the price shown with (`StruckPrices`).
  *
  * Its **offer** says what the channels that sell it offer of it: listed, reached by its direct link only, or hidden;
  * orderable or not — announced, sold out for good —; its price shown or not. A channel outside its selection, or a
@@ -130,6 +135,20 @@ final class Product implements Translatable
     #[ORM\Column(name: 'suggested_retail_price', type: 'bigint', nullable: true)]
     private ?int $suggestedRetailPrice = null;
 
+    /** Since when the base price is charged; `null` when unknown, and no reference price is recorded from it. */
+    #[ORM\Column(name: 'priced_since', type: 'datetime_utc_immutable', nullable: true)]
+    private ?DateTimeImmutable $pricedSince = null;
+
+    /** The last price the shop actually charged before the base price, in minor units. */
+    #[ORM\Column(name: 'reference_price', type: 'bigint', nullable: true)]
+    private ?int $referencePrice = null;
+
+    #[ORM\Column(name: 'reference_charged_from', type: 'datetime_utc_immutable', nullable: true)]
+    private ?DateTimeImmutable $referenceChargedFrom = null;
+
+    #[ORM\Column(name: 'reference_charged_until', type: 'datetime_utc_immutable', nullable: true)]
+    private ?DateTimeImmutable $referenceChargedUntil = null;
+
     private function __construct(
         #[ORM\Id]
         #[ORM\Column(name: 'sku', length: 64)]
@@ -146,13 +165,20 @@ final class Product implements Translatable
         $this->currencyCode = $price->currency->code;
     }
 
-    public static function create(string $sku, ProductKind $kind, string $name, Money $price, string $taxCategory): self
+    /**
+     * @param DateTimeImmutable|null $pricedSince since when the price is charged, from which the next reprice dates
+     *                                            the reference price
+     */
+    public static function create(string $sku, ProductKind $kind, string $name, Money $price, string $taxCategory, ?DateTimeImmutable $pricedSince = null): self
     {
         if (1 !== preg_match('/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/D', $sku)) {
             throw InvalidValue::because(\sprintf('"%s" is not a SKU: up to 64 letters, digits, ".", "_" or "-", starting with a letter or digit.', $sku));
         }
 
-        return new self($sku, $kind, self::checkedName($name), self::checkedPrice($sku, $price), self::checkedCategory($taxCategory));
+        $product = new self($sku, $kind, self::checkedName($name), self::checkedPrice($sku, $price), self::checkedCategory($taxCategory));
+        $product->pricedSince = $pricedSince;
+
+        return $product;
     }
 
     /**
@@ -231,8 +257,12 @@ final class Product implements Translatable
     /**
      * A new base price, in the product's currency, for the lines priced from now on; when the buyer chooses the price,
      * it stays the minimum, not above the suggested price nor the maximum.
+     *
+     * Dated, it records the price it replaces as the reference price, charged from the moment the product was priced
+     * at it until `$at`; the same price, dated, only dates the price when its start was unknown. Undated, the start of
+     * the new price is unknown, and the reference price already recorded stays.
      */
-    public function reprice(Money $price): void
+    public function reprice(Money $price, ?DateTimeImmutable $at = null): void
     {
         if (!$price->currency->equals($this->price->currency)) {
             throw CatalogRefused::currency(\sprintf('The product %s', $this->sku), $this->currencyCode, $price->currency->code);
@@ -244,7 +274,74 @@ final class Product implements Translatable
             throw InvalidValue::because(\sprintf('The product %s is paid from its base price up: its base price stays below its suggested price and its maximum.', $this->sku));
         }
 
+        if ($at instanceof DateTimeImmutable && $this->pricedSince instanceof DateTimeImmutable && $at < $this->pricedSince) {
+            throw InvalidValue::because(\sprintf('The product %s is priced at its base price since %s: a new price starts after.', $this->sku, $this->pricedSince->format(\DATE_ATOM)));
+        }
+
+        if ($price->minorUnits === $this->priceMinorUnits) {
+            $this->pricedSince ??= $at;
+
+            return;
+        }
+
+        // A price charged for no time at all, or for nothing, is no reference: the one recorded before stays.
+        if ($at instanceof DateTimeImmutable && $this->pricedSince instanceof DateTimeImmutable && $at > $this->pricedSince && $this->priceMinorUnits > 0) {
+            $this->referencePrice = $this->priceMinorUnits;
+            $this->referenceChargedFrom = $this->pricedSince;
+            $this->referenceChargedUntil = $at;
+        }
+
         $this->priceMinorUnits = $price->minorUnits;
+        $this->pricedSince = $at;
+    }
+
+    /**
+     * Since when the base price is charged; `null` when unknown.
+     */
+    public function pricedSince(): ?DateTimeImmutable
+    {
+        return $this->pricedSince;
+    }
+
+    /**
+     * The last price the shop actually charged before the base price, and when; recorded by a dated reprice, or kept
+     * from the shop's own records.
+     */
+    public function referencePrice(): ?ReferencePrice
+    {
+        if (null === $this->referencePrice || !$this->referenceChargedFrom instanceof DateTimeImmutable || !$this->referenceChargedUntil instanceof DateTimeImmutable) {
+            return null;
+        }
+
+        return ReferencePrice::of(Money::of($this->referencePrice, $this->price->currency), $this->referenceChargedFrom, $this->referenceChargedUntil);
+    }
+
+    /**
+     * Keeps a price the shop actually charged, from its own records — its sales, its price history —, in the product's
+     * currency; `null` forgets it. A price nobody paid, such as a suggested retail price, is not one.
+     */
+    public function recordReferencePrice(?ReferencePrice $reference): void
+    {
+        if ($reference instanceof ReferencePrice && !$reference->price->currency->equals($this->price->currency)) {
+            throw CatalogRefused::currency(\sprintf('The product %s', $this->sku), $this->currencyCode, $reference->price->currency->code);
+        }
+
+        $this->referencePrice = $reference?->price->minorUnits;
+        $this->referenceChargedFrom = $reference?->chargedFrom;
+        $this->referenceChargedUntil = $reference?->chargedUntil;
+    }
+
+    /**
+     * The base price as a reference price, charged from the moment the product was priced at it until a reduction
+     * started; `null` when that start is unknown or not before the reduction.
+     */
+    public function basePriceUntil(DateTimeImmutable $reducedSince): ?ReferencePrice
+    {
+        if (!$this->pricedSince instanceof DateTimeImmutable || $reducedSince <= $this->pricedSince || 0 === $this->priceMinorUnits) {
+            return null;
+        }
+
+        return ReferencePrice::of($this->price, $this->pricedSince, $reducedSince);
     }
 
     public function classify(string $taxCategory): void

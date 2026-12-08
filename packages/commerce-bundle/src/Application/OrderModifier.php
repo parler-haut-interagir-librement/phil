@@ -11,8 +11,11 @@ use Phil\CommerceBundle\Application\Port\SellableResolver;
 use Phil\CommerceBundle\Application\Port\UnitPriceResolver;
 use Phil\CommerceBundle\Domain\Exception\InvalidConfiguration;
 use Phil\CommerceBundle\Domain\Exception\NotSoldThere;
+use Phil\CommerceBundle\Domain\Exception\OrderLocked;
 use Phil\CommerceBundle\Domain\Exception\UnknownSellable;
 use Phil\CommerceBundle\Domain\Model\Order;
+use Phil\CommerceBundle\Domain\Order\CartIssueKind;
+use Phil\CommerceBundle\Domain\ValueObject\CartIssue;
 use Phil\CommerceBundle\Domain\ValueObject\GiftOptions;
 use Phil\CommerceBundle\Domain\ValueObject\LineConfiguration;
 use Phil\CommerceBundle\Domain\ValueObject\ManualDiscount;
@@ -41,6 +44,7 @@ final readonly class OrderModifier
      * @param LineOptions                    $options        the options the catalogues declare
      * @param GiftWrapping|null              $giftWrapping   what the store wraps; without it, no wrapping is refused
      * @param OrderLifecycle|null            $lifecycle      the workflow that places a cart; without it, the order places itself
+     * @param PaymentMethods|null            $paymentMethods the methods accepted now; without it, the method chosen is not reviewed
      */
     public function __construct(
         private iterable $sellables,
@@ -50,6 +54,7 @@ final readonly class OrderModifier
         private LineOptions $options = new LineOptions(),
         private ?GiftWrapping $giftWrapping = null,
         private ?OrderLifecycle $lifecycle = null,
+        private ?PaymentMethods $paymentMethods = null,
     ) {
     }
 
@@ -171,15 +176,22 @@ final readonly class OrderModifier
     }
 
     /**
-     * Recomputes the cart one last time, then places it: what the buyer agrees to is what the processors give now,
-     * not what they gave when the cart was last changed. With the order workflow, the cart is placed through it, its
-     * guards and its events.
+     * Reviews the cart one last time, then places it: what the buyer agrees to is what the resolvers and the processors
+     * give now, not what they gave when the cart was last changed. With the order workflow, the cart is placed through
+     * it, its guards and its events.
      *
      * @param string|null $actor who places it, for the journal
+     *
+     * @throws OrderLocked when the review leaves issues on the cart: the application commits the cart, so that they
+     *                     stay, and shows them
      */
     public function place(Order $order, DateTimeImmutable $at, ?string $actor = null): void
     {
-        $this->recalculate($order);
+        $issues = $this->review($order, $at);
+
+        if ([] !== $issues) {
+            throw OrderLocked::issues($order->number, $issues);
+        }
 
         if ($this->lifecycle instanceof OrderLifecycle) {
             $this->lifecycle->place($order, $at, $actor);
@@ -188,6 +200,55 @@ final readonly class OrderModifier
         }
 
         $order->place($at);
+    }
+
+    /**
+     * Reviews the cart against what is sold now, for its channel and customer group, then recomputes it; a line of a
+     * type no resolver sells is left as the application priced it. A line no longer sold keeps an issue until it is
+     * removed or sold again. A line whose unit price changed takes the new price and keeps an issue, with the price the
+     * buyer saw, until the buyer acknowledges it. A payment method no longer accepted keeps an issue until another
+     * is chosen.
+     *
+     * @return list<CartIssue> the issues left on the cart
+     */
+    public function review(Order $order, DateTimeImmutable $at): array
+    {
+        foreach ($order->lines() as $line) {
+            // A line of a type no resolver sells was priced by the application itself, which answers for it.
+            if (!$this->resolves($line->reference->type)) {
+                continue;
+            }
+
+            $sellable = $this->soldNow($line->reference, $order);
+
+            if (!$sellable instanceof Sellable) {
+                $order->raise(CartIssue::unavailable($line->reference));
+
+                continue;
+            }
+
+            $order->resolve(CartIssueKind::Unavailable, $line->reference);
+            $price = $this->unitPrice($sellable, PricingContext::of($line->quantity, $at, $order->customerGroup(), $order->channel()));
+
+            if (!$price->equals($line->unitPrice)) {
+                $order->raise(CartIssue::priceChanged($line->reference, $line->unitPrice, $price));
+                $order->changeQuantity($line->reference, $line->quantity, $price);
+            }
+        }
+
+        $method = $order->paymentMethod();
+
+        if (null !== $method && $this->paymentMethods instanceof PaymentMethods) {
+            if ($this->paymentMethods->accepts($method)) {
+                $order->resolve(CartIssueKind::PaymentMethodWithdrawn);
+            } else {
+                $order->raise(CartIssue::paymentMethodWithdrawn($method));
+            }
+        }
+
+        $this->recalculate($order);
+
+        return $order->issues();
     }
 
     /**
@@ -217,6 +278,31 @@ final readonly class OrderModifier
         }
 
         throw UnknownSellable::of($reference);
+    }
+
+    private function resolves(string $type): bool
+    {
+        foreach ($this->sellables as $resolver) {
+            if ($resolver->supports($type)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * What the line sells, if it is still sold through the order's channel.
+     */
+    private function soldNow(SellableReference $reference, Order $order): ?Sellable
+    {
+        try {
+            $sellable = $this->sellable($reference, $order->currency);
+        } catch (UnknownSellable) {
+            return null;
+        }
+
+        return new SellableOffers($this->availabilities)->of($reference, $order->channel())->orderable ? $sellable : null;
     }
 
     private function checkSoldThrough(SellableReference $reference, ?string $channel): void

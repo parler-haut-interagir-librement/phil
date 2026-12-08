@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d9fde2483b68e92f2397705f5840736d9135ef4ed81b58aa25895b9f4ba3b6aa -->
+<!-- phil-dev source-sha256=7659f4bb9add550df7f5e0c2a230893931040f517777875fff1f822aabd3a771 -->
 # Commandes
 
 Une commande se construit ligne par ligne, puis ses ajustements sont recalculés par les processeurs de commande. Le
@@ -15,7 +15,9 @@ noyau tient la commande et les ports ; ce qui est vendu et à quel prix vient de
 | `Domain\ValueObject\PricingContext` | Ce dont un prix peut dépendre : la quantité, le moment, le groupe de clients, le canal |
 | `Domain\ValueObject\Adjustment` | Un montant sur la commande ou sur une ligne, avec son libellé ; neutre ou non ; son origine, telle que la nomme son processeur |
 | `Domain\Adjustment\AdjustmentType` | `Option`, `Promotion`, `Proration`, `Tax`, `Shipping`, `Fee`, `Tip` |
-| `Application\OrderModifier` | Change une commande par les ports et la recalcule |
+| `Application\OrderModifier` | Change une commande par les ports et la recalcule ; revoit un panier avant de le passer |
+| `Domain\ValueObject\CartIssue`, `Domain\Order\CartIssueKind` | Un problème gardé sur un panier jusqu'à sa résolution : `PriceChanged`, `Unavailable`, `PaymentMethodWithdrawn` |
+| `Application\PaymentMethods` | Les moyens de paiement acceptés maintenant : celui d'une passerelle, ou payé hors ligne |
 
 ## Exemple
 
@@ -51,7 +53,8 @@ $orders->add($order);                       // OrderRepository; the application 
 | `changeAudience(Order, ?string $channel, ?string $customerGroup, PricingContext)` | Fixe par qui et à qui la commande est vendue, redonne un prix à chaque ligne pour eux, recalcule |
 | `chooseDeliveryMethod(Order, ?string $method)` | Enregistre le mode de livraison que l'acheteur a choisi, recalcule |
 | `enterCode(Order, string $code)`, `removeCode(Order, string $code)` | Enregistre ou abandonne un code de promotion que l'acheteur a saisi, recalcule |
-| `place(Order, DateTimeImmutable $at)` | Recalcule le panier une dernière fois, puis le passe |
+| `review(Order, DateTimeImmutable $at): list<CartIssue>` | Vérifie chaque ligne, pour le canal et le groupe de clients de la commande, et le moyen de paiement contre ce qui est vendu maintenant, garde sur le panier les problèmes trouvés, recalcule ; rend les problèmes qui restent |
+| `place(Order, DateTimeImmutable $at)` | Revoit le panier une dernière fois, puis le passe ; `OrderLocked` tant qu'il reste un problème |
 | `recalculate(Order)` | Exécute de nouveau chaque processeur, après un changement que le modificateur n'a pas fait |
 
 - **Les prix viennent des résolveurs, jamais de l'appelant.** Une requête nomme quoi acheter et en quelle quantité ;
@@ -85,6 +88,8 @@ $orders->add($order);                       // OrderRepository; the application 
 | `channel(): ?string`, `changeChannel(?string)` | Le canal qui vend — un site, un point de vente — ; de 1 à 64 caractères ASCII visibles |
 | `customerGroup(): ?string`, `changeCustomerGroup(?string)` | Le groupe de clients de l'acheteur ; de 1 à 64 caractères ASCII visibles |
 | `deliveryMethod(): ?string`, `chooseDeliveryMethod(?string)` | Le mode de livraison choisi, tel que le nomme le module de logistique |
+| `paymentMethod(): ?string`, `choosePaymentMethod(?string)` | Le moyen de paiement choisi, tel que le nomme une passerelle ou `offline_payments` ; en choisir un résout le problème d'un moyen retiré |
+| `issues(): list<CartIssue>`, `raise(CartIssue)`, `resolve(CartIssueKind, ?SellableReference)`, `acknowledgePriceChanges()` | Les problèmes gardés sur un panier — voir [Problèmes du panier](#problèmes-du-panier) |
 | `codes(): list<string>`, `enterCode(string)`, `removeCode(string)` | Les codes de promotion saisis, chacun une fois ; ce que vaut un code est la décision des promotions |
 | `replaceAdjustments(AdjustmentType, list<Adjustment>)` | Remplace chaque ajustement de ce type ; refusé, sans changement, quand l'un est d'un autre type, dans une autre devise ou sur une ligne absente de la commande |
 | `adjustments(?AdjustmentType)`, `lineAdjustments(SellableReference, ?AdjustmentType)` | Les ajustements, tous ou d'un type, sur la commande ou sur une ligne |
@@ -93,8 +98,8 @@ $orders->add($order);                       // OrderRepository; the application 
 | `taxIncluded()`, `changeTaxIncluded(bool)` | Si les prix incluent les taxes ; un panier seulement |
 | `includedTax()` | Les ajustements de taxe neutres : les taxes que les prix incluent |
 | `state()`, `placedAt()`, `cancelledAt()` | Où en est la commande, et quand elle a changé d'état |
-| `quote()` | Un panier d'au moins une ligne devient une soumission : figé jusqu'à ce qu'il soit passé ou rouvert |
-| `place(DateTimeImmutable $at)` | Un panier ou une soumission d'au moins une ligne devient passé |
+| `quote()` | Un panier d'au moins une ligne, sans problème qui reste, devient une soumission : figé jusqu'à ce qu'il soit passé ou rouvert |
+| `place(DateTimeImmutable $at)` | Un panier d'au moins une ligne sans problème qui reste, ou une soumission, devient passé |
 | `reopen()` | Une soumission ou une commande passée redevient un panier, pour être modifiée ; une commande passée oublie son moment |
 | `cancel(DateTimeImmutable $at)` | Un panier, une soumission ou une commande passée devient annulé |
 | `version(): int` | La version stockée, que fait avancer chaque écriture |
@@ -124,11 +129,46 @@ $orders->add($order);                       // OrderRepository; the application 
   ([options.md](options.md#les-tirages-après-le-paiement)). Ajouter, changer ou retirer une ligne, changer la zone de
   taxe, le canal, le groupe de clients, le mode de livraison ou les codes, ou remplacer les ajustements d'une commande
   en soumission, passée ou annulée lève `OrderLocked`, tout comme un passage que la table ne liste pas.
-- **Ce que l'acheteur accepte est ce que donnent les processeurs au passage de la commande** :
-  `OrderModifier::place()` recalcule le panier avant de le passer.
+- **Ce que l'acheteur accepte est ce que donnent les résolveurs et les processeurs au passage de la commande** :
+  `OrderModifier::place()` revoit le panier avant de le passer, et le refuse tant qu'il reste un problème.
 - **Le workflow `phil_commerce_order` décrit ces passages**, les journalise, et laisse une personne autorisée en forcer
   un hors d'eux ; `Order::expire()` annule une commande passée que personne n'a payée à temps
   ([lifecycle.md](lifecycle.md), [expiry.md](expiry.md)).
+
+## Problèmes du panier
+
+Un panier change sous les pieds de l'acheteur : un livre de prix commence, un produit tombe en rupture, la boutique
+cesse de prendre un moyen de paiement. Plutôt qu'un changement muet ou un refus à la dernière étape, la revue garde
+chaque problème sur le panier, avec ce que l'acheteur doit voir, et le panier n'est ni soumis ni passé tant qu'il n'est
+pas résolu.
+
+```php
+$issues = $modifier->review($cart, $clock->now());
+$entityManager->flush(); // the issues are stored with the cart, shown on every page until resolved
+
+foreach ($issues as $issue) {
+    // $issue->kind, ->line, ->seenPrice, ->newPrice, ->paymentMethod
+}
+
+$cart->acknowledgePriceChanges(); // the buyer saw the new prices
+$modifier->place($cart, $clock->now());
+```
+
+| Sorte | Trouvé quand | Gardé jusqu'à ce que |
+|---|---|---|
+| `PriceChanged` | Le prix unitaire de la ligne, redemandé pour toute sa quantité, diffère de celui qu'elle porte : la ligne prend le nouveau prix | L'acheteur en prenne acte, `acknowledgePriceChanges()`, ou que le prix revienne à celui que l'acheteur a vu |
+| `Unavailable` | Le résolveur ne connaît plus l'identifiant de la ligne — retirée —, ou le canal de la commande ne laisse plus une commande la porter — en rupture, hors de la sélection | La ligne soit retirée, ou de nouveau vendue à la revue suivante |
+| `PaymentMethodWithdrawn` | Le moyen choisi n'est ni celui d'une passerelle enregistrée ni l'un de `offline_payments` | Un autre moyen soit choisi, ou que le moyen soit de nouveau accepté à la revue suivante |
+
+- **Le prix que l'acheteur a vu reste** : un prix qui change deux fois garde le premier comme `seenPrice`, si bien que
+  l'acheteur compare le nouveau prix avec ce qu'il a accepté en dernier, jamais avec un prix qu'il n'a pas vu.
+- **`place()` revoit d'abord** : les problèmes qu'elle trouve sont gardés sur le panier, et `OrderLocked` les nomme ;
+  l'application enregistre le panier, pour qu'ils restent, et les montre.
+- **Une ligne d'un type qu'aucun résolveur ne vend reste telle que l'application l'a tarifée** : une ligne ajoutée
+  directement par `Order::add()`, hors du modificateur, relève de l'application.
+- **Sans `PaymentMethods`**, comme lorsque `OrderModifier` est construit à la main sans lui, le moyen choisi n'est pas
+  revu. Le paquet l'enregistre avec les passerelles étiquetées `phil_commerce.payment_gateway` et
+  `phil_commerce.offline_payments`.
 
 ## À côté des lignes
 
@@ -179,6 +219,8 @@ des valeurs de la commande, stockées dans deux colonnes JSON de types propres, 
 | `tax_included` | `BOOLEAN`, faux par défaut | Si les prix unitaires incluent les taxes |
 | `channel`, `customer_group` | `VARCHAR(64)`, nullable | Par qui et à qui la commande est vendue |
 | `delivery_method` | `VARCHAR(64)`, nullable | Le mode de livraison choisi |
+| `payment_method` | `VARCHAR(64)`, nullable | Le moyen de paiement choisi |
+| `issues` | JSON | Les problèmes gardés sur un panier : sorte, ligne, prix vu et nouveau prix en unités mineures, moyen de paiement |
 | `codes` | JSON | Les codes de promotion saisis |
 | `state` | `VARCHAR(16)`, indexé avec `placed_at` | `cart`, `quoted`, `placed` ou `cancelled` |
 | `placed_at`, `cancelled_at` | `DATETIME`, nullable | Quand la commande a changé d'état |
@@ -193,7 +235,8 @@ des valeurs de la commande, stockées dans deux colonnes JSON de types propres, 
 | `version` | `INTEGER` | Avancée par chaque écriture ; une écriture sur une copie périmée échoue avec l'`OptimisticLockException` de Doctrine |
 
 - **L'application crée la table avec ses migrations** : `doctrine:migrations:diff` voit le mappage comme celui de ses
-  propres entités.
+  propres entités. Une table créée avant la 0.5.5-alpha gagne `payment_method`, nulle pour les lignes existantes, et
+  `issues`, que la migration remplit de `[]`.
 - **`add()` ne fait que planifier** : l'application valide son unité de travail, et un changement apporté à une
   commande trouvée est écrit avec ce même commit.
 - **Une valeur stockée qu'aucun code n'aurait pu écrire** — une ligne sans quantité, une devise inconnue — est

@@ -7,13 +7,14 @@ services, with their attributes, and the channels that sell each one. A family n
 and each variant is a product of its own; a composite product is made of others and sold as one line, taxed whole.
 Product names are translated, and products are filed in the categories and tags of `phil/taxonomy-bundle`. It prices
 products with price books per customer group, channel, period and quantity tier, each book tried after the books its
-`after` list names. A buyer may choose the price, from a minimum up, and paid orders fund community copies for people
-who cannot pay. Physical products may carry serial numbers, kept with the stock of the logistics module. Each product is
-listed, reached by its direct link only, or hidden, in each channel that sells it, orderable or not — announced, sold
-out for good —, its price shown or not; the pages and the cart read the same answer. Long lists of products are read
-page by page on DBAL, and with `phil/product-feeds` the catalogue is published as feed files for comparison sites and
-marketplaces. With DoctrineBundle, all of it is stored. Promotions are `phil/commerce-promotions-bundle`; reviews and
-products a buyer assembles from choices are not held here.
+`after` list names, and a page strikes a price through only when the shop actually charged it. A buyer may choose the
+price, from a minimum up, and paid orders fund community copies for people who cannot pay. Physical products may carry
+serial numbers, kept with the stock of the logistics module. Each product is listed, reached by its direct link only, or
+hidden, in each channel that sells it, orderable or not — announced, sold out for good —, its price shown or not; the
+pages and the cart read the same answer. Long lists of products are read page by page on DBAL, and with
+`phil/product-feeds` the catalogue is published as feed files for comparison sites and marketplaces. With
+DoctrineBundle, all of it is stored. Promotions are `phil/commerce-promotions-bundle`; reviews and products a buyer
+assembles from choices are not held here.
 
 It is for an application that sells goods or services from a catalogue. The core holds orders, their adjustments and
 taxes; an application that sells access needs the core and perhaps `phil/commerce-subscription-bundle`, and never
@@ -39,6 +40,7 @@ selections and offers answer `SellableAvailability`, and community copies listen
 | Price books ordered by `after` lists, and the migration from books ordered by number | Implemented and tested |
 | Price rules: pay what you want, community copies | Implemented and tested |
 | Serial numbers | Implemented and tested |
+| Struck prices: a price struck through only when the shop actually charged it, long enough and recently enough | Implemented and tested |
 | Storage on Doctrine | Implemented and tested |
 | Offers — listed, direct link only or hidden; orderable or not; priced or not — in the catalogue, the pages and the cart | Implemented and tested |
 | Lists of the products a channel shows, page by page on DBAL | Implemented and tested |
@@ -52,13 +54,14 @@ selections and offers answer `SellableAvailability`, and community copies listen
 | Document | What it covers |
 |---|---|
 | [Installation](doc/installation.md) | Requirements, installing and registering the module beside the core. |
-| [Configuration](doc/configuration.md) | The locales product names are translated in, and the product feeds. |
+| [Configuration](doc/configuration.md) | The locales product names are translated in, the days of the struck prices, and the product feeds. |
 | [Products](doc/products.md) | Products, kinds, attributes, offers, lists of products, selling through the core, storage. |
 | [Product feeds](doc/product-feeds.md) | The catalogue published as feed files, the fields read, the command, the message, the schedule and the route that serves them. |
 | [Variants and composites](doc/variants-and-composites.md) | Families and their variants, composite products and their parts. |
 | [Names and classification](doc/names-and-classification.md) | Translated names, categories and tags. |
 | [Price books](doc/price-books.md) | Conditions, tiers, the order of the books, which price a line takes, storage, the migration from books ordered by number. |
 | [Price rules](doc/price-rules.md) | Pay what you want, community copies, their storage. |
+| [Struck prices](doc/struck-prices.md) | The reference price a product records, which price a page strikes through and why, schema.org, storage. |
 | [Scope](doc/scope.md) | What the module holds, what it does not yet, and the ports of the core it implements. |
 | [Extension points](doc/extension-points.md) | What an application implements, configures, replaces or relies on. |
 | [Testing](doc/testing.md) | How the module is tested, and how to run its tests. |

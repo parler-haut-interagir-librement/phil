@@ -19,6 +19,7 @@ use Phil\CommerceBundle\Domain\Payment\PaymentEvent;
 use Phil\CommerceBundle\Domain\Repository\ChannelRepository;
 use Phil\CommerceBundle\Domain\Repository\OrderRepository;
 use Phil\CommerceBundle\Domain\ValueObject\Adjustment;
+use Phil\CommerceBundle\Domain\ValueObject\CartIssue;
 use Phil\CommerceBundle\Domain\ValueObject\LineConfiguration;
 use Phil\CommerceBundle\Domain\ValueObject\OptionValue;
 use Phil\CommerceBundle\Domain\ValueObject\OrderLine;
@@ -52,6 +53,27 @@ final class OrderStorageTest extends FunctionalTestCase
         parent::setUp();
         $this->entityManager = $this->service('doctrine.orm.entity_manager', EntityManagerInterface::class);
         $this->createSchema($this->entityManager);
+    }
+
+    public function testACartKeepsItsIssuesAndItsPaymentMethodThroughTheRow(): void
+    {
+        $repository = $this->service(OrderRepository::class, OrderRepository::class);
+        $modifier = $this->service(OrderModifier::class, OrderModifier::class);
+        $order = Order::open('2026-0003', Currency::of('CAD'));
+        $modifier->add($order, SellableReference::of('product', 'dice'), 1, PricingContext::of(1, new DateTimeImmutable('2026-11-07T12:00:00Z')));
+        $order->choosePaymentMethod('bitcoin');
+
+        self::assertEquals([CartIssue::paymentMethodWithdrawn('bitcoin')], $modifier->review($order, new DateTimeImmutable('2026-11-07T12:05:00Z')));
+
+        $repository->add($order);
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        $stored = $repository->find('2026-0003');
+
+        self::assertNotNull($stored);
+        self::assertSame('bitcoin', $stored->paymentMethod());
+        self::assertEquals([CartIssue::paymentMethodWithdrawn('bitcoin')], $stored->issues());
     }
 
     /**

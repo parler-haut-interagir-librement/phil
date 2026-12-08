@@ -6,11 +6,13 @@ namespace Phil\CommerceBundle\Domain\Exception;
 
 use DomainException;
 use Phil\CommerceBundle\Domain\Order\OrderState;
+use Phil\CommerceBundle\Domain\ValueObject\CartIssue;
 use Phil\DddBundle\Domain\Exception\DomainError;
 
 /**
  * A change an order in its state no longer allows: lines and adjustments change only in a cart, draws are recorded
- * only on a placed order, and a state moves only along its transitions.
+ * only on a placed order, a cart with issues left is neither quoted nor placed, and a state moves only along its
+ * transitions.
  */
 final class OrderLocked extends DomainException implements DomainError
 {
@@ -32,6 +34,16 @@ final class OrderLocked extends DomainException implements DomainError
     public static function empty(string $number): self
     {
         return new self(\sprintf('The order %s has no line: an empty cart cannot be placed.', $number));
+    }
+
+    /**
+     * @param list<CartIssue> $issues
+     */
+    public static function issues(string $number, array $issues): self
+    {
+        $kinds = array_unique(array_map(static fn (CartIssue $issue): string => $issue->kind->value, $issues));
+
+        return new self(\sprintf('The order %s has %d issue(s) left — %s —: resolve them before it is quoted or placed.', $number, \count($issues), implode(', ', $kinds)));
     }
 
     public static function status(string $number, OrderState $state, string $status, OrderState $attachedTo): self

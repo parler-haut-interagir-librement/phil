@@ -11,13 +11,14 @@ are the types of `phil/tax` ([taxes.md](taxes.md)).
 | `Model\Channel` | `final class`, Doctrine entity | A site or a point of sale: domains, currency, locale, theme, tax zone | Implemented and tested |
 | `Repository\ChannelRepository` | interface | Finds and stores channels | Implemented by `DoctrineChannelRepository` |
 | `Exception\UnknownChannel`, `Exception\NotSoldThere` | `final class`, `DomainError` | No open channel by host or code; a sellable outside the channel's selection | Implemented and tested |
-| `Model\Order` | `final class`, Doctrine entity | Lines, adjustments, tax zone, channel, customer group, promotion codes, state, version; computed totals | Implemented and tested |
+| `Model\Order` | `final class`, Doctrine entity | Lines, adjustments, tax zone, channel, customer group, promotion codes, payment method, issues of a cart, state, version; computed totals | Implemented and tested |
 | `Order\OrderState` | string-backed enum | `Cart`, `Quoted`, `Placed`, `Cancelled` | Implemented and tested |
+| `ValueObject\CartIssue`, `Order\CartIssueKind` | `final readonly class`; string-backed enum | A problem kept on a cart until resolved: `PriceChanged`, `Unavailable`, `PaymentMethodWithdrawn` | Implemented and tested |
 | `Model\Quote`, `Order\QuoteState` | `final class`, Doctrine entity; enum | A quote, `Pending`, `Accepted`, `Declined` | Implemented and tested |
 | `Exception\QuoteRefused` | `final class`, `DomainError` | A quote unknown, answered or expired; an order whose receipt is issued | Implemented and tested |
 | `Repository\QuoteRepository` | interface | Quotes | Implemented by `DoctrineQuoteRepository` |
 | `Repository\OrderRepository` | interface | Finds and stores orders | Implemented by `DoctrineOrderRepository` |
-| `Exception\OrderLocked` | `final class`, `DomainError` | A change or a move the order's state refuses | Implemented and tested |
+| `Exception\OrderLocked` | `final class`, `DomainError` | A change or a move the order's state refuses; a cart quoted or placed with issues left | Implemented and tested |
 | `Model\DeferredSale` | `final class`, Doctrine entity | A placed order paid later: deposit, trigger, stock commitment, fulfilment, due date, state | Implemented and tested |
 | `ValueObject\DeferredSalePolicy`, `ValueObject\Deposit` | `final readonly class` | How a sale is paid later; what is asked first | Implemented and tested |
 | `Deferred\BalanceTrigger`, `Deferred\StockCommitment`, `Deferred\Fulfilment`, `Deferred\DeferredSaleState` | string-backed enums | `Date`, `Shipment`, `Availability`, `Manual`; `OnOrder`, `OnBalance`; `OnDeposit`, `OnBalance`; the five states | Implemented and tested |
@@ -93,7 +94,8 @@ are the types of `phil/tax` ([taxes.md](taxes.md)).
 | `Contract\PaymentLock` | port | Holds a payment for one refund at a time, inside the transaction | Implemented by `DoctrinePaymentLock` |
 | `DocumentRegister`, `CoreDocumentTypes`, `Contract\DocumentTypes`, `Contract\DocumentSeries` | `final class`, `final readonly class`, ports | The register of document types, their series and their visibility; `types()`, `listed()`, `type()`, `next()` | Implemented and tested |
 | `SecretToken` | `final class` | The secret of a link, shown once, stored as its SHA-256 | Implemented and tested |
-| `OrderModifier` | `final readonly class` | Changes an order through the ports and recomputes it | Implemented and tested |
+| `OrderModifier` | `final readonly class` | Changes an order through the ports and recomputes it; reviews a cart, which it places only without issues | Implemented and tested |
+| `PaymentMethods` | `final readonly class` | The payment methods accepted now: a gateway's, or paid offline | Implemented and tested |
 | `SellableOffers` | `final readonly class` | What a channel offers of a sellable, the strictest answer of every selection | Implemented and tested |
 | `TaxOrderProcessor` | `final readonly class`, `OrderProcessor` | Taxes each line with its options, after its promotions | Implemented and tested |
 | `LineOptions` | `final readonly class` | The options of a reference, from the `SellableOptions` of its type | Implemented and tested |

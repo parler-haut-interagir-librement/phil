@@ -22,6 +22,7 @@ use Phil\CommerceCatalogBundle\Application\ProductAvailability;
 use Phil\CommerceCatalogBundle\Application\ProductSellables;
 use Phil\CommerceCatalogBundle\Application\ProductTexts;
 use Phil\CommerceCatalogBundle\Application\ProductVariants;
+use Phil\CommerceCatalogBundle\Application\StruckPrices;
 use Phil\CommerceCatalogBundle\Domain\Repository\ProductRepository;
 use Phil\CommerceCatalogBundle\Infrastructure\Doctrine\DbalProductListing;
 use Phil\CommerceCatalogBundle\Infrastructure\Doctrine\DoctrineCommunityCopyLedger;
@@ -82,6 +83,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
  * ```yaml
  * phil_commerce_catalog:
  *     pay_what_you_want: { default_maximum: 50000 }
+ *     struck_prices: { minimum_days: 30, recent_days: 90 }
  *     translations:
  *         locales: { fr_CA: [fr], fr: [en], en: [] }
  * ```
@@ -147,6 +149,14 @@ final class PhilCommerceCatalogBundle extends AbstractBundle
                             ->min(1)
                             ->defaultNull()
                         ->end()
+                    ->end()
+                ->end()
+                ->arrayNode('struck_prices')
+                    ->info('When a page strikes a price through: only a price the shop actually charged, long enough and recently enough.')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->integerNode('minimum_days')->info('How long the shop charged the reference price, at least.')->min(1)->defaultValue(StruckPrices::DEFAULT_MINIMUM_DAYS)->end()
+                        ->integerNode('recent_days')->info('How long ago the shop stopped charging it, at most.')->min(1)->defaultValue(StruckPrices::DEFAULT_RECENT_DAYS)->end()
                     ->end()
                 ->end()
                 ->arrayNode('product_feeds')
@@ -216,7 +226,9 @@ final class PhilCommerceCatalogBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
+        /** @var array{translations: array{locales: array<string, list<string>>}, pay_what_you_want: array{default_maximum: ?int}, struck_prices: array{minimum_days: int, recent_days: int}, product_feeds: array<string, array{path: string, format: string, title: string, link: string, description: string, channel: ?string, locale: ?string, product_link: string, image_link: ?string, attributes: array<string, string>, allow_localhost: bool, max_age: int}>} $config */
         $services = $container->services();
+        $services->set(StruckPrices::class)->args([$config['struck_prices']['minimum_days'], $config['struck_prices']['recent_days']])->public();
 
         // Every service reads a repository: Doctrine's, below. An application storing the module's data otherwise
         // declares the services itself, with its own adapters.
@@ -224,7 +236,6 @@ final class PhilCommerceCatalogBundle extends AbstractBundle
             return;
         }
 
-        /** @var array{translations: array{locales: array<string, list<string>>}, pay_what_you_want: array{default_maximum: ?int}, product_feeds: array<string, array{path: string, format: string, title: string, link: string, description: string, channel: ?string, locale: ?string, product_link: string, image_link: ?string, attributes: array<string, string>, allow_localhost: bool, max_age: int}>} $config */
         $locales = $config['translations']['locales'];
 
         if ([] === $locales) {

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e4f44114b5441a1bb78b9090ebb733e08a6b6b28bf75a3c1f6ea7fb306676977 -->
+<!-- phil-dev source-sha256=4ec2daf1d6a6c7062a263d4fa96d532860b466547aebb241a46f8d01543b67c5 -->
 # Configuration
 
 La configuration du module se trouve sous `phil_commerce_catalog`. Sans configuration, chaque produit est affiché sous
@@ -9,6 +9,9 @@ son propre nom, aucun flux n'est publié, et un produit sans maximum propre n'es
 phil_commerce_catalog:
     pay_what_you_want:
         default_maximum: 50000      # 500.00 in the product's currency
+    struck_prices:
+        minimum_days: 30
+        recent_days: 90
     translations:
         locales:
             fr_CA: [fr]
@@ -19,6 +22,8 @@ phil_commerce_catalog:
 | Option | Valeur par défaut | Ce qu'elle fait |
 |---|---|---|
 | `pay_what_you_want.default_maximum` | `null` | Le prix le plus haut qu'un acheteur peut choisir pour un produit sans maximum propre, en unités mineures de la devise du produit, 1 ou plus. Sans lui, un tel produit n'est pas vendu à un prix choisi — voyez [Règles de prix](price-rules.md). |
+| `struck_prices.minimum_days` | `30` | Combien de temps la boutique a demandé un prix de référence, au moins, pour qu'une page le barre ; 1 ou plus — voyez [Prix barrés](struck-prices.md) |
+| `struck_prices.recent_days` | `90` | Il y a combien de temps la boutique a cessé de le demander, au plus ; 1 ou plus |
 | `translations.locales` | `{}` | Les locales dans lesquelles les noms des produits sont affichés, chacune avec les locales essayées après elle. Une locale que `phil/locale-dimensions` ne sait pas lire fait échouer la construction du conteneur. |
 
 Quand des locales sont déclarées, `ProductTexts` lit chaque nom dans la locale de la requête — celle du traducteur,
