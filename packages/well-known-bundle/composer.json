@@ -6,6 +6,7 @@
     "keywords": [
         "well-known",
         "security.txt",
+        "mta-sts",
         "webfinger",
         "nodeinfo",
         "did",

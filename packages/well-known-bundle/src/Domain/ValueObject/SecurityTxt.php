@@ -16,12 +16,20 @@ use Phil\WellKnownBundle\Domain\Exception\InvalidValue;
  * contacts are `mailto:`, `tel:` or `https://` URIs; `Encryption` an `https://`, `dns:` or `openpgp4fpr:` URI;
  * `Acknowledgments`, `Canonical`, `Policy` and `Hiring` `https://` URIs; `Preferred-Languages` language tags (RFC 5646),
  * written on one line. No value holds a space or a control character, so that none can add a line of its own.
+ * Beyond the RFC, the IANA registry adds `CSAF`, `https://` URLs of a `provider-metadata.json` (OASIS CSAF 2.0), and
+ * `Bug-Bounty`, `True` or `False`.
  *
- * The file is written with its fields in the order of the RFC, one per line, `Expires` in UTC.
+ * The file is written with its comments first, then its fields in the order of the RFC, one per line, `Expires` in
+ * UTC, then those of the registry. A comment is any text but a control character, which would end it early.
  */
 final readonly class SecurityTxt
 {
     public const int MAX_VALUE_LENGTH = 2048;
+
+    /**
+     * The fields of the IANA registry of security.txt fields, as of its update of 2026-03-07.
+     */
+    public const array FIELDS = ['Acknowledgments', 'Canonical', 'Contact', 'CSAF', 'Expires', 'Encryption', 'Hiring', 'Policy', 'Preferred-Languages', 'Bug-Bounty'];
 
     private const string LANGUAGE_TAG = '/^[A-Za-z]{1,8}(?:-[A-Za-z0-9]{1,8})*$/D';
 
@@ -48,6 +56,12 @@ final readonly class SecurityTxt
     /** @var list<string> */
     public array $hiring;
 
+    /** @var list<string> */
+    public array $csaf;
+
+    /** @var list<string> */
+    public array $comments;
+
     /**
      * @param list<string> $contact
      * @param list<string> $encryption
@@ -56,6 +70,9 @@ final readonly class SecurityTxt
      * @param list<string> $canonical
      * @param list<string> $policy
      * @param list<string> $hiring
+     * @param list<string> $csaf
+     * @param ?bool        $bugBounty          whether reporters may be paid; the field is left out when null
+     * @param list<string> $comments           lines written first, each after a "#"
      *
      * @throws InvalidValue when a field is missing or holds a value it does not take
      */
@@ -68,6 +85,9 @@ final readonly class SecurityTxt
         array $canonical = [],
         array $policy = [],
         array $hiring = [],
+        array $csaf = [],
+        public ?bool $bugBounty = null,
+        array $comments = [],
     ) {
         if ([] === $contact) {
             throw InvalidValue::because('A security.txt file needs at least one Contact.');
@@ -79,6 +99,22 @@ final readonly class SecurityTxt
         $this->canonical = $this->uris('Canonical', $canonical, ['https://']);
         $this->policy = $this->uris('Policy', $policy, ['https://']);
         $this->hiring = $this->uris('Hiring', $hiring, ['https://']);
+        $this->csaf = $this->uris('CSAF', $csaf, ['https://']);
+
+        foreach ($this->csaf as $csafUrl) {
+            if (!str_ends_with($csafUrl, '/provider-metadata.json')) {
+                throw InvalidValue::because(\sprintf('CSAF takes the https:// URL of a provider-metadata.json; "%s" is not one.', $csafUrl));
+            }
+        }
+
+        // preg_match() gives false for text that is not UTF-8, refused with the control characters.
+        foreach ($comments as $comment) {
+            if (\strlen($comment) > self::MAX_VALUE_LENGTH || 0 !== preg_match('/[\x00-\x1F\x7F]/u', $comment)) {
+                throw InvalidValue::because(\sprintf('A comment of security.txt is UTF-8 text without a control character, %d bytes at most.', self::MAX_VALUE_LENGTH));
+            }
+        }
+
+        $this->comments = $comments;
 
         foreach ($preferredLanguages as $language) {
             if (1 !== preg_match(self::LANGUAGE_TAG, $language)) {
@@ -117,7 +153,7 @@ final readonly class SecurityTxt
 
     public function toString(): string
     {
-        $lines = [];
+        $lines = array_map(static fn (string $comment): string => rtrim('# '.$comment), $this->comments);
 
         foreach ($this->contact as $contact) {
             $lines[] = 'Contact: '.$contact;
@@ -135,10 +171,14 @@ final readonly class SecurityTxt
             $lines[] = 'Preferred-Languages: '.implode(', ', $this->preferredLanguages);
         }
 
-        foreach (['Canonical' => $this->canonical, 'Policy' => $this->policy, 'Hiring' => $this->hiring] as $field => $values) {
+        foreach (['Canonical' => $this->canonical, 'Policy' => $this->policy, 'Hiring' => $this->hiring, 'CSAF' => $this->csaf] as $field => $values) {
             foreach ($values as $value) {
                 $lines[] = $field.': '.$value;
             }
+        }
+
+        if (null !== $this->bugBounty) {
+            $lines[] = 'Bug-Bounty: '.($this->bugBounty ? 'True' : 'False');
         }
 
         return implode("\n", $lines)."\n";

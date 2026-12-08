@@ -8,6 +8,7 @@ use Override;
 use Phil\WellKnownBundle\Domain\Exception\InvalidValue;
 use Phil\WellKnownBundle\Domain\ValueObject\Did;
 use Phil\WellKnownBundle\Domain\ValueObject\GpcSupport;
+use Phil\WellKnownBundle\Domain\ValueObject\MtaStsPolicy;
 use Phil\WellKnownBundle\Domain\ValueObject\NodeInfo;
 use Phil\WellKnownBundle\Domain\ValueObject\NodeInfoSoftware;
 use Phil\WellKnownBundle\Domain\ValueObject\WebFingerResource;
@@ -24,13 +25,14 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 
 /**
  * The `/.well-known/` addresses of a site (RFC 8615), each turned on in the `phil_well_known` configuration: security.txt,
- * change-password, the support of the Global Privacy Control, WebFinger, NodeInfo, `did.json`, the DID configuration, the AT Protocol handle, the app links of
+ * change-password, the MTA-STS policy, the support of the Global Privacy Control, WebFinger, NodeInfo, `did.json`, the DID configuration, the AT Protocol handle, the app links of
  * Apple and Android, fixed documents, and the documents other bundles add with `#[AsWellKnownDocument]`.
  *
  * A value a document could not serve — a security.txt that expires, a contact that is not a URI, a DID that is not
  * one — is refused when the container is built, not when the document is asked for.
  *
  * @phpstan-import-type WellKnownConfig from WellKnownServices
+ * @phpstan-import-type SecurityTxtConfig from WellKnownServices
  */
 final class PhilWellKnownBundle extends AbstractBundle
 {
@@ -49,6 +51,7 @@ final class PhilWellKnownBundle extends AbstractBundle
                 ->end()
                 ->append($this->securityTxt())
                 ->append($this->changePassword())
+                ->append($this->mtaSts())
                 ->append($this->gpc())
                 ->append($this->webFinger())
                 ->append($this->nodeInfo())
@@ -89,6 +92,9 @@ final class PhilWellKnownBundle extends AbstractBundle
         $this->strings($children, 'canonical', 'https:// URLs where the file is published.');
         $this->strings($children, 'policy', 'https:// URLs of the disclosure policy.');
         $this->strings($children, 'hiring', 'https:// URLs of security jobs.');
+        $this->strings($children, 'csaf', 'https:// URLs of the provider-metadata.json of the CSAF advisories.');
+        $children->booleanNode('bug_bounty')->info('Whether reporters may be paid through a bug bounty program; Bug-Bounty is left out when null.')->defaultNull()->end();
+        $this->strings($children, 'comments', 'Lines written first, each after a "#".');
         $children->scalarNode('signer')->info('The id of a SecurityTxtSigner service that signs the file.')->defaultNull()->end();
         $children->integerNode('expiry_warning_days')
             ->info('The days before Expires from which the check of phil/monitoring-bundle is degraded; down once the date has passed.')
@@ -101,7 +107,7 @@ final class PhilWellKnownBundle extends AbstractBundle
         $node->validate()
             ->ifTrue(static fn (array $config): bool => true === $config['enabled'])
             ->then(static function (array $config): array {
-                /** @var array{contact: list<string>, expires: ?string, encryption: list<string>, acknowledgments: list<string>, preferred_languages: list<string>, canonical: list<string>, policy: list<string>, hiring: list<string>} $config */
+                /** @var SecurityTxtConfig $config */
                 WellKnownServices::securityTxt($config);
 
                 return $config;
@@ -128,6 +134,26 @@ final class PhilWellKnownBundle extends AbstractBundle
                 ->ifTrue(static fn (array $config): bool => \is_string($config['url']) && !str_starts_with($config['url'], 'https://') && 1 !== preg_match('~^/(?![/\\\\])~', $config['url']))
                 ->then(static fn (array $config): never => throw InvalidValue::because(\sprintf('The URL of change_password is https://, or a path starting with "/": "%s".', \is_string($config['url']) ? $config['url'] : '')))
             ->end();
+
+        return $node;
+    }
+
+    private function mtaSts(): ArrayNodeDefinition
+    {
+        $node = new TreeBuilder('mta_sts')->getRootNode();
+        $children = $node->info('/.well-known/mta-sts.txt (RFC 8461), the MTA-STS policy of the mail domain; senders read it on the mta-sts. host of the domain.')->canBeEnabled()->children();
+        $children->enumNode('mode')->info('enforce, testing to be told of failures without refusing mail, or none to withdraw the policy.')->values(MtaStsPolicy::MODES)->defaultValue(MtaStsPolicy::TESTING)->end();
+        $this->strings($children, 'mx', 'The MX hosts senders may deliver to, such as "mail.example.com" or "*.example.net"; at least one unless the mode is none.');
+        $children->integerNode('max_age')->info('The seconds senders keep the policy, a year at most.')->defaultValue(MtaStsPolicy::DEFAULT_MAX_AGE)->end();
+
+        $node->validate()
+            ->ifTrue(static fn (array $config): bool => true === $config['enabled'])
+            ->then(static function (array $config): array {
+                /** @var array{mode: string, mx: list<string>, max_age: int} $config */
+                new MtaStsPolicy($config['mode'], $config['mx'], $config['max_age']);
+
+                return $config;
+            });
 
         return $node;
     }

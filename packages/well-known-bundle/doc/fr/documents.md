@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=08bf15708efe372e5c392053012ce3a8ffdb26eb764abd46c45c2ad0a44abe22 -->
+<!-- phil-dev source-sha256=843577e1b4e3153b1b8b0843714fc8688d3d133897e945a3356f4dc8c55ad968 -->
 # Documents
 
 ## En-têtes
@@ -12,6 +12,7 @@ document ne pose de témoin.
 | Document | Type de média | CORS |
 |---|---|---|
 | `security.txt` | `text/plain; charset=utf-8` | non |
+| `mta-sts.txt` | `text/plain; charset=utf-8` | non |
 | `change-password` | un `302` | non |
 | `webfinger` | `application/jrd+json` | `*`, erreurs comprises |
 | `nodeinfo` | `application/json` | `*` |
@@ -25,19 +26,43 @@ document ne pose de témoin.
 
 ## security.txt
 
-RFC 9116. Les champs dans l'ordre de la RFC, un par ligne, `Contact` en premier, `Expires` en UTC,
-`Preferred-Languages` sur une seule ligne :
+RFC 9116. Les commentaires de `security_txt.comments` d'abord, chacun après un `#` ; puis les champs dans l'ordre de
+la RFC, un par ligne, `Contact` en premier, `Expires` en UTC, `Preferred-Languages` sur une seule ligne ; puis les
+champs que le registre de l'IANA ajoute à la RFC, `CSAF` et `Bug-Bounty` :
 
 ```text
+# Report a flaw to us before you publish it.
 Contact: mailto:security@example.com
 Expires: 2027-06-30T00:00:00Z
 Preferred-Languages: fr, en
 Canonical: https://example.com/.well-known/security.txt
+CSAF: https://example.com/.well-known/csaf/provider-metadata.json
+Bug-Bounty: False
 ```
+
+### Les champs du registre de l'IANA
+
+Le registre des champs de security.txt, mis à jour pour la dernière fois le 2026-03-07, compte dix champs ; le bundle
+écrit chacun d'eux, et `SecurityTxt::FIELDS` les énumère. Un test compare cette liste au registre et échoue quand un
+champ manque.
+
+| Champ | Option | Fois | Source |
+|---|---|---|---|
+| `Acknowledgments` | `acknowledgments` | autant que voulu | RFC 9116 |
+| `Canonical` | `canonical` | autant que voulu | RFC 9116 |
+| `Contact` | `contact` | une ou plus | RFC 9116 |
+| `CSAF` | `csaf` | autant que voulu | OASIS CSAF 2.0 : le `provider-metadata.json` des avis de sécurité du site |
+| `Expires` | `expires` | une | RFC 9116 |
+| `Encryption` | `encryption` | autant que voulu | RFC 9116 |
+| `Hiring` | `hiring` | autant que voulu | RFC 9116 |
+| `Policy` | `policy` | autant que voulu | RFC 9116 |
+| `Preferred-Languages` | `preferred_languages` | une au plus | RFC 9116 |
+| `Bug-Bounty` | `bug_bounty` | une au plus | CERT Guide to Coordinated Vulnerability Disclosure : `True` quand les personnes qui signalent peuvent être payées, `False` quand elles ne le peuvent pas |
 
 Le texte est écrit à la construction du conteneur. La RFC 9116 recommande une signature OpenPGP en clair : le bundle
 ne détient aucune clé, et l'application signe le texte avec le `SecurityTxtSigner` qu'elle nomme dans
-`security_txt.signer`.
+`security_txt.signer`. Les commentaires font partie de ce texte : ils viennent donc avant la signature et sont signés
+avec les champs.
 
 ### L'expiration comme vérification de santé
 
@@ -55,7 +80,26 @@ Les jours restants sont arrondis vers le haut. Un conteneur qui tourne encore ap
 vérification, et la disponibilité du site avec elle, au lieu de servir un fichier expiré. Sans phil/monitoring-bundle,
 aucune vérification n'est enregistrée.
 
-## change-password
+## mta-sts.txt
+
+RFC 8461. La politique MTA-STS du domaine de courriel : les serveurs de courriel qui lui écrivent doivent joindre ses
+hôtes MX par TLS avec un certificat valide (`enforce`), seulement signaler quand ils ne le peuvent pas (`testing`), ou
+oublier la politique (`none`). Les lignes finissent par CRLF, comme la RFC les écrit :
+
+```text
+version: STSv1
+mode: enforce
+mx: mail.example.com
+mx: *.example.net
+max_age: 604800
+```
+
+Les expéditeurs vont chercher la politique à `https://mta-sts.<domaine>/.well-known/mta-sts.txt`, sans suivre de
+redirection : le site qui active `mta_sts` répond sur cet hôte, avec un certificat valide pour lui. Ils ne la cherchent
+que si le domaine publie un enregistrement TXT `_mta-sts`, `v=STSv1; id=…`, dont l'`id` change chaque fois que la
+politique change ; le bundle sert le fichier, le DNS reste celui du domaine. phil/mail-auth-check vérifie les
+enregistrements d'un expéditeur.
+
 
 L'URL bien connue du W3C pour changer de mot de passe : un `302` vers la route ou l'URL de la configuration, pour que
 les gestionnaires de mots de passe envoient leurs utilisateurs à la bonne page.

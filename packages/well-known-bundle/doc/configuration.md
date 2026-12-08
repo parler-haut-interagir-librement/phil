@@ -14,8 +14,15 @@ phil_well_known:
         canonical: ['https://example.com/.well-known/security.txt']
         policy: ['https://example.com/disclosure']
         hiring: ['https://example.com/jobs']
+        csaf: ['https://example.com/.well-known/csaf/provider-metadata.json']
+        bug_bounty: false
+        comments: ['Report a flaw to us before you publish it.']
         signer: App\Security\GpgSigner
         expiry_warning_days: 30
+    mta_sts:
+        mode: enforce
+        mx: [mail.example.com, '*.example.net']
+        max_age: 604800
     change_password:
         route: account_password
         parameters: { tab: security }
@@ -76,12 +83,27 @@ its values, which are still checked.
 | `canonical` | `[]` | `https://` URLs where the file is published |
 | `policy` | `[]` | `https://` URLs of the disclosure policy |
 | `hiring` | `[]` | `https://` URLs of security jobs |
+| `csaf` | `[]` | `https://` URLs of the `provider-metadata.json` of the site's CSAF advisories, ending in `/provider-metadata.json` |
+| `bug_bounty` | `null` | `true` writes `Bug-Bounty: True`, reporters may be paid; `false` writes `Bug-Bounty: False`; `null` leaves the field out |
+| `comments` | `[]` | Lines written first, each after a `#` |
 | `signer` | `null` | The id of a `SecurityTxtSigner` service; the file is served signed by it |
 | `expiry_warning_days` | `30` | 1 to 365: the days before `Expires` from which the health check is degraded ([Documents](documents.md#the-expiry-as-a-health-check)) |
 
-No value holds a space or a control character, and none is longer than 2,048 bytes. RFC 9116 advises an `Expires`
+No value holds a space or a control character, and none is longer than 2,048 bytes. A comment holds spaces, but no
+control character, and is UTF-8. RFC 9116 advises an `Expires`
 less than a year away: a deployment that renews it renews the file. Since the date is checked when the container is
 built, a container built before the date and kept after it serves a file that has expired; rebuilding it fails.
+
+## mta_sts
+
+| Option | Default | Role |
+|---|---|---|
+| `mode` | `testing` | `enforce`, `testing` or `none` |
+| `mx` | `[]` | The MX hosts senders may deliver to: a host name such as `mail.example.com`, or `*.` and a domain for the hosts one label below it; kept in lowercase. At least one, unless the mode is `none` |
+| `max_age` | `604800` | 0 to 31,557,600: the seconds senders keep the policy |
+
+`testing` is the default, the mode RFC 8461 advises to begin with: senders report the failures and still deliver.
+See [Documents](documents.md#mta-ststxt).
 
 ## change_password
 
