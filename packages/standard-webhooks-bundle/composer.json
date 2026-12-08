@@ -21,6 +21,7 @@
     "homepage": "https://ph-il.ca",
     "require": {
         "php": ">=8.5",
+        "ext-mbstring": "*",
         "phil/standard-webhooks": "^0.1@dev",
         "phil/url": "^0.1.6@dev",
         "psr/clock": "^1.0",
