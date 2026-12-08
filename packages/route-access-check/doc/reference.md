@@ -16,12 +16,12 @@
 | `Phil\RouteAccessCheck\Baseline` | `final readonly class` | The tolerated failures: `fromJson()`, `fromReport()`, `tolerates()`, `toJson()`, `VERSION`, `MAX_BYTES` |
 | `Phil\RouteAccessCheck\Detector\SecurityAttributeDetector` | `final readonly class` | `#[IsGranted]` and attributes with its arguments: `IS_GRANTED`, `PUBLIC_ACCESS` |
 | `Phil\RouteAccessCheck\Detector\PublicRouteDetector` | `final readonly class` | `#[PublicRoute]` and the route option: `DEFAULT_OPTION` |
-| `Phil\RouteAccessCheck\Detector\SecurityConfigDetector` | `final readonly class` | Firewalls and `access_control` entries: `UNNAMED_HOST`, `UNLISTED_METHOD` |
-| `Phil\RouteAccessCheck\Security\SecurityMap` | `final readonly class` | The firewalls and entries: `fromArray()`, `isEmpty()`, `MAX_RULES` |
+| `Phil\RouteAccessCheck\Detector\SecurityConfigDetector` | `final readonly class` | Firewalls and `access_control` entries: `UNNAMED_HOST`, `UNLISTED_METHOD`, `NO_DEFAULT_DENY` |
+| `Phil\RouteAccessCheck\Security\SecurityMap` | `final readonly class` | The firewalls and entries: `fromArray()`, `isEmpty()`, `deniesByDefault()`, `MAX_RULES` |
 | `Phil\RouteAccessCheck\Security\Firewall` | `final readonly class` | A firewall: `name`, `constraints`, `security` |
 | `Phil\RouteAccessCheck\Security\AccessControlEntry` | `final readonly class` | An entry: `position`, `constraints`, `roles`, `allowIf`, `requiresChannel`, `id()`, `effect()`, `describe()` |
-| `Phil\RouteAccessCheck\Security\RequestConstraints` | `final readonly class` | What a rule matches: `matches()`, `allowsMethod()`, `isConditional()`, `describe()` |
-| `Phil\RouteAccessCheck\Report\Report` | `final readonly class` | The result: `verdicts`, `unusedRules`, `staleBaselineEntries`, `failures()`, `hasFailures()`, `inexactSamples()`, `hasWarnings()`, `counts()`, `baselinedCount()` |
+| `Phil\RouteAccessCheck\Security\RequestConstraints` | `final readonly class` | What a rule matches: `matches()`, `allowsMethod()`, `matchesEveryRequest()`, `isConditional()`, `describe()` |
+| `Phil\RouteAccessCheck\Report\Report` | `final readonly class` | The result: `verdicts`, `unusedRules`, `staleBaselineEntries`, `configurationWarnings`, `failures()`, `hasFailures()`, `inexactSamples()`, `hasWarnings()`, `counts()`, `baselinedCount()` |
 | `Phil\RouteAccessCheck\Report\RouteVerdict` | `final readonly class` | A route's conclusion: `status`, `rules`, `uncoveredMethods`, `conflicts`, `baselined`, `fails()`, `problem()`, `withBaselined()` |
 | `Phil\RouteAccessCheck\Report\RouteStatus` | enum | `protected`, `public`, `mixed`, `uncovered`, `conflict`, `ignored`; `isFailure()` |
 | `Phil\RouteAccessCheck\Report\UnusedRule` | `final readonly class` | A declared rule no route reaches: `id`, `description` |
@@ -32,6 +32,7 @@
 | `Phil\RouteAccessCheck\Format\Describe` | `final class`, internal | The phrases the formats share |
 | `Phil\RouteAccessCheck\Contract\AccessRuleDetector` | interface | A source of rules: `detect()` |
 | `Phil\RouteAccessCheck\Contract\RuleInventory` | interface | The rules declared ahead of the routes: `declaredRules()` |
+| `Phil\RouteAccessCheck\Contract\ConfigurationReview` | interface | The weaknesses of the configuration as a whole: `configurationWarnings()` |
 | `Phil\RouteAccessCheck\Contract\ReportFormatter` | interface | A format: `name()`, `format()` |
 | `Phil\RouteAccessCheck\Exception\RouteAccessCheckException` | interface | Every exception of the library |
 | `Phil\RouteAccessCheck\Exception\InvalidBaseline` | `final class` | A baseline the library cannot read |

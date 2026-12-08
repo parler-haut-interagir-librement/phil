@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\RouteAccessCheck\Security;
 
+use Phil\RouteAccessCheck\AccessEffect;
 use Phil\RouteAccessCheck\Exception\InvalidSecurityMap;
 
 /**
@@ -85,6 +86,19 @@ final readonly class SecurityMap
     public function isEmpty(): bool
     {
         return [] === $this->firewalls && [] === $this->accessControl;
+    }
+
+    /**
+     * Whether access_control ends with an entry that every request matches and that checks a role or an expression, so
+     * that a route no earlier entry names is refused rather than let in (securite-01).
+     */
+    public function deniesByDefault(): bool
+    {
+        $last = array_last($this->accessControl);
+
+        return $last instanceof AccessControlEntry
+            && $last->constraints->matchesEveryRequest()
+            && AccessEffect::Protected === $last->effect();
     }
 
     /**

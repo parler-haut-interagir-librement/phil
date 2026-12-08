@@ -22,6 +22,9 @@ use Symfony\Component\HttpFoundation\RequestMatcherInterface;
  */
 final readonly class RequestConstraints
 {
+    /** The ways of writing a path that every path matches. */
+    private const array EVERY_PATH = ['^/', '^/.*', '^/.*$', '^.*', '.*', '/'];
+
     /** @var list<RequestMatcherInterface> */
     private array $matchers;
 
@@ -79,6 +82,19 @@ final readonly class RequestConstraints
     public function allowsMethod(string $method): bool
     {
         return [] === $this->methods || \in_array($method, $this->methods, true);
+    }
+
+    /**
+     * Whether every request matches, whatever its path, host, method or attributes: a last access_control entry that
+     * denies by default.
+     */
+    public function matchesEveryRequest(): bool
+    {
+        return (null === $this->path || \in_array($this->path, self::EVERY_PATH, true))
+            && null === $this->host
+            && [] === $this->methods
+            && [] === $this->attributes
+            && !$this->isConditional();
     }
 
     public function isConditional(): bool

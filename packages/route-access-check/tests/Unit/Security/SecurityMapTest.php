@@ -87,6 +87,30 @@ final class SecurityMapTest extends TestCase
         SecurityMap::fromArray($map);
     }
 
+    /**
+     * @return iterable<string, array{list<array<string, mixed>>, bool}>
+     */
+    public static function lastEntries(): iterable
+    {
+        yield 'a role on ^/' => [[['request' => ['path' => '^/login'], 'roles' => 'PUBLIC_ACCESS'], ['request' => ['path' => '^/'], 'roles' => 'ROLE_USER']], true];
+        yield 'an expression on every request' => [[['allow_if' => "is_granted('ROLE_USER')"]], true];
+        yield 'no entry' => [[], false];
+        yield 'a role on ^/ before the last entry' => [[['request' => ['path' => '^/'], 'roles' => 'ROLE_USER'], ['request' => ['path' => '^/admin'], 'roles' => 'ROLE_ADMIN']], false];
+        yield 'public access on ^/' => [[['request' => ['path' => '^/'], 'roles' => 'PUBLIC_ACCESS']], false];
+        yield 'no role on ^/' => [[['request' => ['path' => '^/']]], false];
+        yield 'a role on some methods' => [[['request' => ['path' => '^/', 'methods' => ['POST']], 'roles' => 'ROLE_USER']], false];
+        yield 'a role from some addresses' => [[['request' => ['path' => '^/', 'ips' => ['10.0.0.0/8']], 'roles' => 'ROLE_USER']], false];
+    }
+
+    /**
+     * @param list<array<string, mixed>> $entries
+     */
+    #[DataProvider('lastEntries')]
+    public function testItDeniesByDefaultOnlyWhenItsLastEntryChecksEveryRequest(array $entries, bool $denies): void
+    {
+        self::assertSame($denies, SecurityMap::fromArray(['access_control' => $entries])->deniesByDefault());
+    }
+
     public function testTheMessageNamesTheMap(): void
     {
         try {

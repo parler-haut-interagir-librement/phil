@@ -196,6 +196,15 @@ final class RouteAccessCheckerTest extends TestCase
         self::assertSame(RouteStatus::Protected, $report->verdicts[0]->status);
     }
 
+    public function testTheWarningsOfEachReviewerAreGathered(): void
+    {
+        $report = new RouteAccessChecker([new StubDetector([], [], ['one']), new SecurityAttributeDetector(), new StubDetector([], [], ['two', 'three'])])
+            ->check($this->routes([]));
+
+        self::assertSame(['one', 'two', 'three'], $report->configurationWarnings);
+        self::assertSame([], new RouteAccessChecker([new SecurityAttributeDetector()])->check($this->routes([]))->configurationWarnings);
+    }
+
     public function testTheBaselineToleratesTheSameFailureOnly(): void
     {
         $routes = $this->routes(['open' => new Route('/open'), 'conflict' => new Route('/c', ['_controller' => AccountController::class.'::profile'], methods: ['POST']), 'fixed' => new Route('/f', ['_controller' => AdminController::class.'::dashboard'])]);

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=532b1a5de9a3d7d4fc2f45e3f1e8eae0804326abab987924d33c795f040f558e -->
+<!-- phil-dev source-sha256=1b789c95cfdb83767216883ef8b25f4874f39ee29014c28f33d96a140d633181 -->
 # La commande
 
 ```sh
@@ -11,7 +11,7 @@ bin/console phil:route-access:check [--format=text|json|github|junit] [--baselin
 | `--baseline`, `-b` | Le fichier de ligne de base dont les échecs sont tolérés ; par défaut, celui qui est configuré. |
 | `--generate-baseline` | Écrit les échecs actuels dans ce fichier, ou dans la ligne de base configurée, ou dans `route-access-baseline.json`, puis se termine avec 0. |
 | `--only-problems` | Omet les routes qui passent. |
-| `--strict` | Échoue aussi sur les avertissements : entrées `access_control` qui n'atteignent aucune route, entrées périmées de la ligne de base, chemins d'exemple inexacts. |
+| `--strict` | Échoue aussi sur les avertissements : un `access_control` sans refus par défaut, entrées qui n'atteignent aucune route, entrées périmées de la ligne de base, chemins d'exemple inexacts. |
 
 Le rapport va sur la sortie standard, brut, pour que `--format=json > report.json` écrive un document valide. Les
 messages sur la commande elle-même — un format inconnu, une ligne de base illisible, la ligne de base écrite — vont sur

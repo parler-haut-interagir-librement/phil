@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\RouteAccessCheck;
 
 use Phil\RouteAccessCheck\Contract\AccessRuleDetector;
+use Phil\RouteAccessCheck\Contract\ConfigurationReview;
 use Phil\RouteAccessCheck\Contract\RuleInventory;
 use Phil\RouteAccessCheck\Report\Report;
 use Phil\RouteAccessCheck\Report\RouteStatus;
@@ -77,7 +78,24 @@ final readonly class RouteAccessChecker
             $verdicts,
             $this->unusedRules($used),
             array_map(strval(...), array_keys(array_diff_key($baseline->entries, $tolerated))),
+            $this->configurationWarnings(),
         );
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function configurationWarnings(): array
+    {
+        $warnings = [];
+
+        foreach ($this->detectors as $detector) {
+            if ($detector instanceof ConfigurationReview) {
+                $warnings = [...$warnings, ...$detector->configurationWarnings()];
+            }
+        }
+
+        return $warnings;
     }
 
     /**

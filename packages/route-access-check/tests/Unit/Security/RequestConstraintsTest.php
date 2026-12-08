@@ -44,6 +44,22 @@ final class RequestConstraintsTest extends TestCase
         self::assertTrue(new RequestConstraints(ips: ['10.0.0.0/8'])->matches(Request::create('/')), 'Only the route-dependent parts are matched.');
     }
 
+    public function testACatchAllMatchesEveryRequest(): void
+    {
+        foreach ([null, '^/', '^/.*', '^/.*$', '^.*', '.*', '/'] as $path) {
+            self::assertTrue(new RequestConstraints($path)->matchesEveryRequest(), (string) $path);
+        }
+
+        self::assertFalse(new RequestConstraints('^/admin')->matchesEveryRequest());
+        self::assertFalse(new RequestConstraints('^/$')->matchesEveryRequest());
+        self::assertFalse(new RequestConstraints(host: '^admin\.')->matchesEveryRequest());
+        self::assertFalse(new RequestConstraints(methods: ['GET'])->matchesEveryRequest());
+        self::assertFalse(new RequestConstraints(attributes: ['_route' => '^app_'])->matchesEveryRequest());
+        self::assertFalse(new RequestConstraints(port: 8080)->matchesEveryRequest());
+        self::assertFalse(new RequestConstraints(ips: ['127.0.0.1'])->matchesEveryRequest());
+        self::assertFalse(new RequestConstraints(matcherService: 'app.matcher')->matchesEveryRequest());
+    }
+
     public function testItDescribesItself(): void
     {
         self::assertSame('every request', new RequestConstraints()->describe());

@@ -32,6 +32,7 @@ final class SampleReport
             ],
             [new UnusedRule('access_control#2', 'access_control #2 (path ^/old): ROLE_OLD')],
             ['gone'],
+            ['access_control does not end with a default deny.'],
         );
     }
 }

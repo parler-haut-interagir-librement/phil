@@ -6,6 +6,13 @@ All notable changes to `phil/route-access-check-bundle` will be documented in th
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- `--strict` also fails on an `access_control` without a default deny, which phil/route-access-check reports among
+  the warnings.
+
 ## 0.1.0-alpha - 2026-11-11
 
 ### Added

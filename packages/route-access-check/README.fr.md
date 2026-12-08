@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=87d1ca5fdfca17e50001900cb2f6969cfdb6979d29be94e10a181ae3052e7a3f -->
+<!-- phil-dev source-sha256=8a14429a014bfca4b92bc4d7bc02558e08b36cce650c465544daa41559ac4912 -->
 # phil/route-access-check
 
 **Chaque route a une règle d'accès, ou dit pourquoi elle est publique : c'est vérifié en intégration continue, avant
@@ -32,6 +32,7 @@ la vérification est un outil de développement et d'intégration continue.
 | `#[PublicRoute(reason: …)]` et l'option de route `public` | Implémenté et testé |
 | Pare-feu et entrées `access_control` comparés par libellé de méthode, la première correspondance l'emporte | Implémenté et testé |
 | Conflits, méthodes non couvertes, entrées `access_control` inutilisées | Implémenté et testé |
+| Un avertissement quand `access_control` ne se termine pas par un refus par défaut sur `^/` | Implémenté et testé |
 | Ligne de base, rapports texte, JSON, annotations GitHub et JUnit | Implémenté et testé |
 | Détecteurs et formats sur mesure par des interfaces | Implémenté et testé |
 | Une commande console Symfony sur le routeur et la configuration de sécurité | Implémenté dans `phil/route-access-check-bundle` |

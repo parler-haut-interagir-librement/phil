@@ -49,6 +49,8 @@ final class ReportTest extends TestCase
     {
         self::assertTrue(new Report([], [new UnusedRule('a', 'b')])->hasWarnings());
         self::assertTrue(new Report([], [], ['gone'])->hasWarnings());
+        self::assertTrue(new Report([], [], [], ['No default deny.'])->hasWarnings());
+        self::assertFalse(new Report([])->hasWarnings());
     }
 
     public function testAnInexactSampleIsAWarningUnlessTheRouteIsIgnored(): void

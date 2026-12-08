@@ -10,7 +10,7 @@ bin/console phil:route-access:check [--format=text|json|github|junit] [--baselin
 | `--baseline`, `-b` | The baseline file whose failures are tolerated; by default the configured one. |
 | `--generate-baseline` | Writes the current failures to this file, or to the configured baseline, or to `route-access-baseline.json`, then exits with 0. |
 | `--only-problems` | Leaves out the routes that pass. |
-| `--strict` | Fails on warnings too: `access_control` entries that reach no route, stale baseline entries, inexact sample paths. |
+| `--strict` | Fails on warnings too: an `access_control` without a default deny, entries that reach no route, stale baseline entries, inexact sample paths. |
 
 The report goes to the standard output, raw, so that `--format=json > report.json` writes a valid document. The
 messages about the command itself — an unknown format, an unreadable baseline, the baseline written — go to the error

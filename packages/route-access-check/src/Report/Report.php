@@ -5,21 +5,24 @@ declare(strict_types=1);
 namespace Phil\RouteAccessCheck\Report;
 
 /**
- * The result of a check: a verdict per route, in the order of the route collection, and the warnings — the declared
- * rules no route reaches, the baseline entries that no longer match a failing route, and the routes not ignored whose
- * sample requests are inexact, so that their verdict may rest on a value no sample carries.
+ * The result of a check: a verdict per route, in the order of the route collection, and the warnings — the weaknesses
+ * of the configuration as a whole, the declared rules no route reaches, the baseline entries that no longer match a
+ * failing route, and the routes not ignored whose sample requests are inexact, so that their verdict may rest on a value
+ * no sample carries.
  */
 final readonly class Report
 {
     /**
      * @param list<RouteVerdict> $verdicts
      * @param list<UnusedRule>   $unusedRules
-     * @param list<string>       $staleBaselineEntries the route names of the baseline entries nothing matches
+     * @param list<string>       $staleBaselineEntries  the route names of the baseline entries nothing matches
+     * @param list<string>       $configurationWarnings such as an access_control without a default deny
      */
     public function __construct(
         public array $verdicts,
         public array $unusedRules = [],
         public array $staleBaselineEntries = [],
+        public array $configurationWarnings = [],
     ) {
     }
 
@@ -38,7 +41,7 @@ final readonly class Report
 
     public function hasWarnings(): bool
     {
-        return [] !== $this->unusedRules || [] !== $this->staleBaselineEntries || [] !== $this->inexactSamples();
+        return [] !== $this->configurationWarnings || [] !== $this->unusedRules || [] !== $this->staleBaselineEntries || [] !== $this->inexactSamples();
     }
 
     /**

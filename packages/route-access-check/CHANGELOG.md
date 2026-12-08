@@ -4,6 +4,16 @@ All notable changes to `phil/route-access-check` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- A warning when a security configuration is given and `access_control` does not end with a default deny: an entry
+  every request matches, on `^/`, that requires a role or an expression. `SecurityConfigDetector::NO_DEFAULT_DENY`,
+  `SecurityMap::deniesByDefault()`, `RequestConstraints::matchesEveryRequest()`, and the `ConfigurationReview`
+  contract, whose warnings `Report::$configurationWarnings` holds and every format writes; the JSON report writes them
+  as `configurationWarnings`. The [access rules](doc/access-rules.md#the-default-deny) recommend the entry.
+
 ## 0.1.1-alpha - 2026-11-20
 
 A vote on an argument Symfony 8.2 validates before the vote needs a check before it.

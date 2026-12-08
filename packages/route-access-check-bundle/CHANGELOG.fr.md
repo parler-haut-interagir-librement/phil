@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b5fd91e1211bacf0f5b3983a0bed639d6c7535e587ece94e510a05c6b8f5fe3d -->
+<!-- phil-dev source-sha256=b6c6adb1f15b6c956707069030038fd8b6294fa1d1e3c17ebc78fe8196cb7ad5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/route-access-check-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- `--strict` échoue aussi sur un `access_control` sans refus par défaut, que phil/route-access-check signale parmi les
+  avertissements.
 
 ## 0.1.0-alpha - 2026-11-11
 

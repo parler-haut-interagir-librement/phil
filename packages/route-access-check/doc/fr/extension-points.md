@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0392f315919f4e036bd8376d7c845f19d377602974b8fc491b9fd53e6af28c92 -->
+<!-- phil-dev source-sha256=627f2657748787274f0f4ba5f2883ac793d65d48d2a4f964fb7bd618f517d473 -->
 # Points d'extension
 
 La bibliothèque a trois ports, des interfaces de `Phil\RouteAccessCheck\Contract`. Dans Symfony,
@@ -81,6 +81,23 @@ interface RuleInventory
 
 Le détecteur donne à chaque `AccessRule` qu'il retourne le `ruleId` de la règle déclarée qu'il a appliquée.
 `SecurityConfigDetector` déclare les entrées `access_control` comme `access_control#<position>`.
+
+## `ConfigurationReview`
+
+Un détecteur qui lit une configuration entière l'implémente aussi, pour qu'une faiblesse qu'aucune route ne montre soit
+signalée parmi les avertissements :
+
+```php
+interface ConfigurationReview
+{
+    /**
+     * @return list<string> one sentence per weakness of the configuration
+     */
+    public function configurationWarnings(): array;
+}
+```
+
+`SecurityConfigDetector` signale un `access_control` sans [refus par défaut](access-rules.md#le-refus-par-défaut).
 
 ## `ReportFormatter`
 
