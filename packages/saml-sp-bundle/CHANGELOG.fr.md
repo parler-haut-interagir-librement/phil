@@ -1,0 +1,68 @@
+<!-- phil-dev source-sha256=74d8f1dc4da01fa04424700c80e0cabf826f1f06c7be7280424b5e467f5fcd7d -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/saml-sp-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Modifié
+
+- Exige `phil/safe-http` 0.3.0-alpha et `phil/url` 0.1.6-alpha, publiées en même temps que cette version ; les
+  versions antérieures ne sont plus acceptées.
+- Le témoin qui lie une connexion à son navigateur expire à l'heure de l'horloge du bundle (`clock`), et non plus de
+  celle du système : `SamlController` prend l'horloge en dernier, facultative, le `Clock::get()` de Symfony en son
+  absence. `symfony/clock` est requis.
+
+## 0.1.1-alpha - 2026-12-01
+
+### Sécurité
+
+- Exige `phil/saml-sp` 0.1.1-alpha, qui n'accepte plus les versions vulnérables de ses propres dépendances ; les
+  versions antérieures ne sont plus acceptées.
+- Exige `phil/safe-http` 0.2.5-alpha, qui refuse une redirection de HTTPS vers HTTP et garde les secrets d'une adresse
+  hors de ses messages d'erreur, et n'accepte plus les versions vulnérables de ses propres dépendances ; les versions
+  antérieures ne sont plus acceptées.
+
+## 0.1.0-alpha - 2026-11-24
+
+### Ajouté
+
+- La configuration `phil_saml_sp` : le fournisseur de services — l'identifiant d'entité, les paires de clés de
+  signature et de chiffrement en PEM, le format de l'identifiant de nom, les requêtes signées —, les options de sécurité
+  — la dérive d'horloge, l'âge d'une réponse, SHA-1, la plus petite clé RSA, localhost, la liaison au navigateur, le
+  témoin —, les cibles, le pool de cache, le magasin des assertions acceptées, l'horloge, le client HTTP, et les
+  fournisseurs d'identité par clé, chacun avec ses métadonnées tirées d'une adresse, d'un fichier ou de XML, les
+  certificats avec lesquels il doit être signé, un préréglage de noms de revendications (Microsoft Entra ID, Okta,
+  LDAP), ses noms d'attributs, ses rôles de groupe, ses rôles par défaut, et ce que doivent être ses réponses.
+- `IdentityProviders` : les fournisseurs d'identité, leurs métadonnées par le cache de phil/saml-sp, le fournisseur de
+  services que voit chacun, ses routes comme identifiant d'entité par défaut ; oubliés entre les requêtes d'un
+  *worker*.
+- Les routes de chaque fournisseur d'identité : les métadonnées du fournisseur de services, la connexion avec une cible
+  locale, le service consommateur d'assertions et le service de déconnexion.
+- `SamlLogin` et `SamlAuthenticator` : une connexion mémorisée sous son identifiant, qui voyage comme état de relais,
+  liée par un témoin `Secure`, `HttpOnly`, `SameSite=None` au navigateur qui l'a commencée, complétée par les
+  vérifications de phil/saml-sp, la personne renvoyée vers un chemin local seulement ; un refus répond 403 sans détail.
+- `SamlAccounts`, `SamlUsers`, `SamlUser` et `SamlUserProvider` : le compte de l'application trouvé ou créé à la
+  première connexion, ou un utilisateur de la session avec les rôles que donnent ses groupes ; aucun SCIM.
+- `SamlLogout`, `SingleLogoutListener` et le service de déconnexion : la déconnexion de Symfony transmise au
+  fournisseur d'identité, sa réponse vérifiée selon la requête, et la déconnexion du fournisseur d'identité mettant fin
+  à la session du navigateur et recevant une réponse, chaque message signé.
+- Les événements `SamlLoginSucceeded`, `SamlAccountCreated`, `SamlLogoutReceived` et `SamlResponseRefused`.
+- Les assertions acceptées dans la table de `DbalReplayGuard` sur la connexion Doctrine DBAL quand l'application en a
+  une, `CacheReplayGuard` sur le pool de cache autrement, par `replay_guard` (magasin, connexion, table) ;
+  `phil:saml:purge-assertions`, qui supprime les lignes échues, pour une tâche planifiée.
+- Dans l'environnement `prod`, un pool de cache local à chaque serveur — APCu, array, filesystem, system, `cache.app`
+  par défaut — refusé comme magasin des assertions acceptées à la construction du conteneur, avec ce qu'il faut faire,
+  sauf si `single_server` dit que l'application tourne sur un seul serveur.
+- `phil:saml:check` : les métadonnées de chaque fournisseur d'identité relues, et l'échéance de chaque certificat.
+- La page de la liaison HTTP-POST, sans script en ligne, et son contrôleur Stimulus ; la recette Flex et son test.
+- Des tests unitaires et une application de test qui se connecte, refuse un rejeu et un autre navigateur, et se
+  déconnecte dans les deux sens.
+- La documentation dans `doc/`, avec des guides pour Microsoft Entra ID et Okta, indexée par le README ;
+  `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.
