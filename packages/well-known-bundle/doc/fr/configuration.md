@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f335062d5d133ac83a5edc17b880a82453e6d0b64acfbafd5c8c41a820ae898e -->
+<!-- phil-dev source-sha256=daeaaa19d8c6d852e88ac013ba9cdd069606e0f916ef96cd49f3d1537cd5acb3 -->
 # Configuration
 
 Un exemple, avec chaque document activé ; les valeurs par défaut sont dans les tableaux ci-dessous.
@@ -15,8 +15,15 @@ phil_well_known:
         canonical: ['https://example.com/.well-known/security.txt']
         policy: ['https://example.com/disclosure']
         hiring: ['https://example.com/jobs']
+        csaf: ['https://example.com/.well-known/csaf/provider-metadata.json']
+        bug_bounty: false
+        comments: ['Report a flaw to us before you publish it.']
         signer: App\Security\GpgSigner
         expiry_warning_days: 30
+    mta_sts:
+        mode: enforce
+        mx: [mail.example.com, '*.example.net']
+        max_age: 604800
     change_password:
         route: account_password
         parameters: { tab: security }
@@ -77,13 +84,28 @@ désactive et garde ses valeurs, qui sont quand même vérifiées.
 | `canonical` | `[]` | Des URL `https://` où le fichier est publié |
 | `policy` | `[]` | Des URL `https://` de la politique de divulgation |
 | `hiring` | `[]` | Des URL `https://` d'emplois en sécurité |
+| `csaf` | `[]` | Des URL `https://` du `provider-metadata.json` des avis CSAF du site, finissant par `/provider-metadata.json` |
+| `bug_bounty` | `null` | `true` écrit `Bug-Bounty: True`, les personnes qui signalent peuvent être payées ; `false` écrit `Bug-Bounty: False` ; `null` omet le champ |
+| `comments` | `[]` | Des lignes écrites en tête, chacune après un `#` |
 | `signer` | `null` | L'identifiant d'un service `SecurityTxtSigner` ; le fichier est servi signé par lui |
 | `expiry_warning_days` | `30` | De 1 à 365 : les jours avant `Expires` à partir desquels la vérification de santé est dégradée ([Documents](documents.md#lexpiration-comme-vérification-de-santé)) |
 
-Aucune valeur ne contient d'espace ni de caractère de contrôle, et aucune ne dépasse 2 048 octets. La RFC 9116
+Aucune valeur ne contient d'espace ni de caractère de contrôle, et aucune ne dépasse 2 048 octets. Un commentaire
+contient des espaces, mais aucun caractère de contrôle, et il est en UTF-8. La RFC 9116
 conseille un `Expires` à moins d'un an : un déploiement qui le renouvelle renouvelle le fichier. Comme la date est
 vérifiée à la construction du conteneur, un conteneur construit avant la date et gardé après elle sert un fichier
 expiré ; le reconstruire échoue.
+
+## mta_sts
+
+| Option | Valeur par défaut | Rôle |
+|---|---|---|
+| `mode` | `testing` | `enforce`, `testing` ou `none` |
+| `mx` | `[]` | Les hôtes MX auxquels les expéditeurs peuvent livrer : un nom d'hôte comme `mail.example.com`, ou `*.` et un domaine pour les hôtes d'un niveau sous lui ; gardés en minuscules. Au moins un, sauf en mode `none` |
+| `max_age` | `604800` | De 0 à 31 557 600 : les secondes pendant lesquelles les expéditeurs gardent la politique |
+
+`testing` est la valeur par défaut, le mode par lequel la RFC 8461 conseille de commencer : les expéditeurs signalent
+les échecs et livrent quand même. Voir [Documents](documents.md#mta-ststxt).
 
 ## change_password
 

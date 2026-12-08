@@ -10,6 +10,7 @@ and carries a hash of its body as `ETag`; a request that holds it gets a `304`. 
 | Document | Media type | CORS |
 |---|---|---|
 | `security.txt` | `text/plain; charset=utf-8` | no |
+| `mta-sts.txt` | `text/plain; charset=utf-8` | no |
 | `change-password` | a `302` | no |
 | `webfinger` | `application/jrd+json` | `*`, errors included |
 | `nodeinfo` | `application/json` | `*` |
@@ -23,18 +24,41 @@ and carries a hash of its body as `ETag`; a request that holds it gets a `304`. 
 
 ## security.txt
 
-RFC 9116. The fields in the order of the RFC, one per line, `Contact` first, `Expires` in UTC, `Preferred-Languages` on
-one line:
+RFC 9116. The comments of `security_txt.comments` first, each after a `#`; then the fields in the order of the RFC,
+one per line, `Contact` first, `Expires` in UTC, `Preferred-Languages` on one line; then the fields the IANA registry
+adds to the RFC, `CSAF` and `Bug-Bounty`:
 
 ```text
+# Report a flaw to us before you publish it.
 Contact: mailto:security@example.com
 Expires: 2027-06-30T00:00:00Z
 Preferred-Languages: fr, en
 Canonical: https://example.com/.well-known/security.txt
+CSAF: https://example.com/.well-known/csaf/provider-metadata.json
+Bug-Bounty: False
 ```
 
+### The fields of the IANA registry
+
+The registry of security.txt fields, last updated on 2026-03-07, holds ten fields; the bundle writes each of them, and
+`SecurityTxt::FIELDS` lists them. A test compares that list with the registry and fails when a field is missing.
+
+| Field | Option | Times | Source |
+|---|---|---|---|
+| `Acknowledgments` | `acknowledgments` | any | RFC 9116 |
+| `Canonical` | `canonical` | any | RFC 9116 |
+| `Contact` | `contact` | one or more | RFC 9116 |
+| `CSAF` | `csaf` | any | OASIS CSAF 2.0: the `provider-metadata.json` of the site's security advisories |
+| `Expires` | `expires` | once | RFC 9116 |
+| `Encryption` | `encryption` | any | RFC 9116 |
+| `Hiring` | `hiring` | any | RFC 9116 |
+| `Policy` | `policy` | any | RFC 9116 |
+| `Preferred-Languages` | `preferred_languages` | at most once | RFC 9116 |
+| `Bug-Bounty` | `bug_bounty` | at most once | CERT Guide to Coordinated Vulnerability Disclosure: `True` when reporters may be paid, `False` when they cannot |
+
 The text is written when the container is built. RFC 9116 recommends an OpenPGP cleartext signature: the bundle holds
-no key, and the application signs the text with the `SecurityTxtSigner` it names in `security_txt.signer`.
+no key, and the application signs the text with the `SecurityTxtSigner` it names in `security_txt.signer`. The comments
+are part of that text, so they come before the signature and are signed with the fields.
 
 ### The expiry as a health check
 
@@ -50,7 +74,25 @@ site's health, tagged `phil_monitoring.health_check`. It reads the `Expires` of 
 The days left are rounded up. A container kept running past the date thus fails the check, and the readiness of the
 site with it, instead of serving a file that has expired. Without phil/monitoring-bundle, no check is registered.
 
-## change-password
+## mta-sts.txt
+
+RFC 8461. The MTA-STS policy of the mail domain: the mail servers that send to it must reach its MX hosts over TLS
+with a valid certificate (`enforce`), only report when they cannot (`testing`), or forget the policy (`none`). The
+lines end with CRLF, as the RFC writes them:
+
+```text
+version: STSv1
+mode: enforce
+mx: mail.example.com
+mx: *.example.net
+max_age: 604800
+```
+
+Senders fetch the policy at `https://mta-sts.<domain>/.well-known/mta-sts.txt`, without following a redirect: the site
+that turns `mta_sts` on answers on that host, with a certificate valid for it. They fetch it only when the domain
+publishes a `_mta-sts` TXT record, `v=STSv1; id=…`, whose `id` changes each time the policy does; the bundle serves the
+file, the DNS stays the domain's own. phil/mail-auth-check verifies the records of a sender.
+
 
 The W3C's well-known URL for changing passwords: a `302` to the route or URL of the configuration, so that password
 managers send their users to the right page.

@@ -84,8 +84,12 @@ final class TestKernel extends Kernel
                 'preferred_languages' => ['fr', 'en'],
                 'canonical' => ['https://example.com/.well-known/security.txt'],
                 'policy' => ['https://example.com/disclosure'],
+                'csaf' => ['https://example.com/.well-known/csaf/provider-metadata.json'],
+                'bug_bounty' => true,
+                'comments' => ['Signalez-nous toute faille avant de la publier.'],
                 'signer' => PrefixSigner::class,
             ],
+            'mta_sts' => ['mode' => 'enforce', 'mx' => ['mx1.example.com', 'mx2.example.com']],
             'change_password' => ['route' => 'account_password', 'parameters' => ['tab' => 'security']],
             'gpc' => ['last_update' => '2026-11-21'],
             'webfinger' => ['resources' => [

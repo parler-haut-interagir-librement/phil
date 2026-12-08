@@ -12,7 +12,8 @@
 | `…\Application\StaticWebFingerResolver` | `WebFingerResolver` | The resources of the configuration |
 | `…\Application\ConfiguredNodeInfoProvider` | `NodeInfoProvider` | The NodeInfo of the configuration |
 | `…\Domain\ValueObject\WellKnownPath` | value object | `of($path, $route)`, `path`, `route` |
-| `…\Domain\ValueObject\SecurityTxt` | value object | The fields, `expiresAt($date)`, `toString()` |
+| `…\Domain\ValueObject\SecurityTxt` | value object | The fields, the comments, `FIELDS`, `expiresAt($date)`, `toString()` |
+| `…\Domain\ValueObject\MtaStsPolicy` | value object | `mode`, `mx`, `maxAge`, `MODES`, `toString()` |
 | `…\Domain\ValueObject\WebFingerQuery` | value object | `parse($query)`, `resource`, `rels` |
 | `…\Domain\ValueObject\WebFingerResource` | value object | `parse($resource)`, `uri`, `scheme`, `user`, `host`, `isAccount()` |
 | `…\Domain\ValueObject\WebFingerDescriptor` | value object | `subject`, `aliases`, `properties`, `links`, `merge()`, `withRels()`, `toArray()` |
@@ -55,4 +56,7 @@
 | `WellKnownRouteLoader::PARAMETER` | `phil_well_known.routes` |
 | `WellKnownController::DOCUMENT` | `_phil_well_known` |
 | `WellKnownPath::PREFIX` | `/.well-known/` |
+| `SecurityTxt::FIELDS` | The ten fields of the IANA registry of security.txt fields, as of 2026-03-07 |
+| `MtaStsPolicy::MAX_AGE_LIMIT` | `31557600`, the longest `max_age` |
+| `MtaStsPolicy::DEFAULT_MAX_AGE` | `604800`, one week |
 | `NodeInfo::SCHEMA` | `http://nodeinfo.diaspora.software/ns/schema/2.1` |

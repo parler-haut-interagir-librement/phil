@@ -10,6 +10,17 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.2-alpha.
 
+### Added
+
+- `security.txt` writes the ten fields of the IANA registry of security.txt fields: `CSAF`, `https://` URLs of a
+  `provider-metadata.json` (OASIS CSAF 2.0), and `Bug-Bounty`, `True` or `False`, after those of RFC 9116, from the
+  `csaf` and `bug_bounty` options. `SecurityTxt::FIELDS` lists them; a test fails when the registry holds a field the
+  bundle does not write.
+- `security_txt.comments`: lines written first, each after a `#`, before the signature when the file is signed; a
+  comment with a control character, or that is not UTF-8, is refused.
+- `mta-sts.txt` (RFC 8461): the `mta_sts` section, off by default, with `mode` (`testing` by default), `mx` and
+  `max_age`, checked when the container is built; `MtaStsPolicy`.
+
 ### Changed
 
 - The `security.txt` given an `expires` date already past is refused at the time of Symfony's `Clock::get()`, no longer

@@ -17,6 +17,7 @@ use Phil\WellKnownBundle\Application\WebFinger;
 use Phil\WellKnownBundle\Domain\Exception\InvalidValue;
 use Phil\WellKnownBundle\Domain\ValueObject\Did;
 use Phil\WellKnownBundle\Domain\ValueObject\GpcSupport;
+use Phil\WellKnownBundle\Domain\ValueObject\MtaStsPolicy;
 use Phil\WellKnownBundle\Domain\ValueObject\NodeInfoSoftware;
 use Phil\WellKnownBundle\Domain\ValueObject\SecurityTxt;
 use Phil\WellKnownBundle\Infrastructure\Http\Document\AtprotoDidDocument;
@@ -41,16 +42,17 @@ use Symfony\Component\DependencyInjection\Reference;
 
 /**
  * The services of the well-known documents: the controller and the route loader, always; each document its
- * configuration turns on, tagged with its path; `gpc.json` while phil/privacy-bundle is registered in the kernel; the resolvers of WebFinger and the provider of NodeInfo; and the check
+ * configuration turns on, tagged with its path, `mta-sts.txt` among them; `gpc.json` while phil/privacy-bundle is registered in the kernel; the resolvers of WebFinger and the provider of NodeInfo; and the check
  * of the expiry of the security.txt, when phil/monitoring-bundle is installed.
  *
  * @phpstan-import-type ResourceConfig from StaticWebFingerResolver
  *
- * @phpstan-type SecurityTxtConfig array{contact: list<string>, expires: ?string, encryption: list<string>, acknowledgments: list<string>, preferred_languages: list<string>, canonical: list<string>, policy: list<string>, hiring: list<string>, ...}
+ * @phpstan-type SecurityTxtConfig array{contact: list<string>, expires: ?string, encryption: list<string>, acknowledgments: list<string>, preferred_languages: list<string>, canonical: list<string>, policy: list<string>, hiring: list<string>, csaf: list<string>, bug_bounty: ?bool, comments: list<string>, ...}
  * @phpstan-type JsonDocumentConfig array{enabled: bool, document: ?array<string, mixed>, file: ?string}
  * @phpstan-type WellKnownConfig array{
  *     cache_max_age: int,
- *     security_txt: array{enabled: bool, contact: list<string>, expires: ?string, encryption: list<string>, acknowledgments: list<string>, preferred_languages: list<string>, canonical: list<string>, policy: list<string>, hiring: list<string>, signer: ?string, expiry_warning_days: int},
+ *     security_txt: array{enabled: bool, contact: list<string>, expires: ?string, encryption: list<string>, acknowledgments: list<string>, preferred_languages: list<string>, canonical: list<string>, policy: list<string>, hiring: list<string>, csaf: list<string>, bug_bounty: ?bool, comments: list<string>, signer: ?string, expiry_warning_days: int},
+ *     mta_sts: array{enabled: bool, mode: string, mx: list<string>, max_age: int},
  *     change_password: array{enabled: bool, route: ?string, parameters: array<string, string>, url: ?string},
  *     gpc: array{enabled: bool, last_update: ?string},
  *     webfinger: array{enabled: bool, resources: array<string, ResourceConfig>},
@@ -80,6 +82,8 @@ final class WellKnownServices
     public const string PRIVACY_BUNDLE = 'PhilPrivacyBundle';
 
     private const string JSON = 'application/json';
+
+    private const string TEXT = 'text/plain; charset=utf-8';
 
     private const string JWT = '/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*$/D';
 
@@ -111,6 +115,11 @@ final class WellKnownServices
         if ($config['change_password']['enabled']) {
             $route = $config['change_password']['route'];
             self::document($container, 'change-password', ChangePasswordDocument::class, null === $route ? [$config['change_password']['url']] : [$route, new Reference('router'), $config['change_password']['parameters']]);
+        }
+
+        if ($config['mta_sts']['enabled']) {
+            $policy = new MtaStsPolicy($config['mta_sts']['mode'], $config['mta_sts']['mx'], $config['mta_sts']['max_age']);
+            self::document($container, 'mta-sts.txt', StaticDocument::class, [$policy->toString(), self::TEXT, false]);
         }
 
         if ($config['gpc']['enabled'] && null !== $config['gpc']['last_update'] && self::honoursGpc($container)) {
@@ -175,7 +184,7 @@ final class WellKnownServices
             throw InvalidValue::because(\sprintf('The security.txt expired on %s: give it a date in the future.', $config['expires']));
         }
 
-        return new SecurityTxt($config['contact'], $expires, $config['encryption'], $config['acknowledgments'], $config['preferred_languages'], $config['canonical'], $config['policy'], $config['hiring']);
+        return new SecurityTxt($config['contact'], $expires, $config['encryption'], $config['acknowledgments'], $config['preferred_languages'], $config['canonical'], $config['policy'], $config['hiring'], $config['csaf'], $config['bug_bounty'], $config['comments']);
     }
 
     /**

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c975488bc07c2ff34bc95036c08d4cdc92c5b4bd23087623f422d5922f947f8a -->
+<!-- phil-dev source-sha256=d1767cb82176dfbef29d4bb7401d5cf6e4efb7918cf96b8fdc817042e3e08588 -->
 # Référence
 
 | Type | Nature | Rôle |
@@ -13,7 +13,8 @@
 | `…\Application\StaticWebFingerResolver` | `WebFingerResolver` | Les ressources de la configuration |
 | `…\Application\ConfiguredNodeInfoProvider` | `NodeInfoProvider` | Le NodeInfo de la configuration |
 | `…\Domain\ValueObject\WellKnownPath` | objet-valeur | `of($path, $route)`, `path`, `route` |
-| `…\Domain\ValueObject\SecurityTxt` | objet-valeur | Les champs, `expiresAt($date)`, `toString()` |
+| `…\Domain\ValueObject\SecurityTxt` | objet-valeur | Les champs, les commentaires, `FIELDS`, `expiresAt($date)`, `toString()` |
+| `…\Domain\ValueObject\MtaStsPolicy` | objet-valeur | `mode`, `mx`, `maxAge`, `MODES`, `toString()` |
 | `…\Domain\ValueObject\WebFingerQuery` | objet-valeur | `parse($query)`, `resource`, `rels` |
 | `…\Domain\ValueObject\WebFingerResource` | objet-valeur | `parse($resource)`, `uri`, `scheme`, `user`, `host`, `isAccount()` |
 | `…\Domain\ValueObject\WebFingerDescriptor` | objet-valeur | `subject`, `aliases`, `properties`, `links`, `merge()`, `withRels()`, `toArray()` |
@@ -56,4 +57,7 @@
 | `WellKnownRouteLoader::PARAMETER` | `phil_well_known.routes` |
 | `WellKnownController::DOCUMENT` | `_phil_well_known` |
 | `WellKnownPath::PREFIX` | `/.well-known/` |
+| `SecurityTxt::FIELDS` | Les dix champs du registre de l'IANA des champs de security.txt, au 2026-03-07 |
+| `MtaStsPolicy::MAX_AGE_LIMIT` | `31557600`, le `max_age` le plus long |
+| `MtaStsPolicy::DEFAULT_MAX_AGE` | `604800`, une semaine |
 | `NodeInfo::SCHEMA` | `http://nodeinfo.diaspora.software/ns/schema/2.1` |

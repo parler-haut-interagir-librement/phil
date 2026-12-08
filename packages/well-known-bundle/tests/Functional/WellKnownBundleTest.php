@@ -31,6 +31,7 @@ final class WellKnownBundleTest extends WebTestCase
     {
         yield 'security.txt' => ['/.well-known/security.txt', 'text/plain; charset=utf-8', false];
         yield 'gpc.json' => ['/.well-known/gpc.json', 'application/json', true];
+        yield 'mta-sts.txt' => ['/.well-known/mta-sts.txt', 'text/plain; charset=utf-8', false];
         yield 'nodeinfo' => ['/.well-known/nodeinfo', 'application/json', true];
         yield 'nodeinfo 2.1' => ['/nodeinfo/2.1', 'application/json; profile="http://nodeinfo.diaspora.software/ns/schema/2.1#"', true];
         yield 'did.json' => ['/.well-known/did.json', 'application/did+ld+json', true];
@@ -75,11 +76,12 @@ final class WellKnownBundleTest extends WebTestCase
         $client = $this->client();
 
         self::assertSame(
-            "-----BEGIN PGP SIGNED MESSAGE-----\nHash: SHA512\n\nContact: mailto:security@example.com\nContact: https://example.com/security\nExpires: 2099-12-31T00:00:00Z\nEncryption: https://example.com/pgp-key.txt\nPreferred-Languages: fr, en\nCanonical: https://example.com/.well-known/security.txt\nPolicy: https://example.com/disclosure\n-----BEGIN PGP SIGNATURE-----\n\nfake\n-----END PGP SIGNATURE-----\n",
+            "-----BEGIN PGP SIGNED MESSAGE-----\nHash: SHA512\n\n# Signalez-nous toute faille avant de la publier.\nContact: mailto:security@example.com\nContact: https://example.com/security\nExpires: 2099-12-31T00:00:00Z\nEncryption: https://example.com/pgp-key.txt\nPreferred-Languages: fr, en\nCanonical: https://example.com/.well-known/security.txt\nPolicy: https://example.com/disclosure\nCSAF: https://example.com/.well-known/csaf/provider-metadata.json\nBug-Bounty: True\n-----BEGIN PGP SIGNATURE-----\n\nfake\n-----END PGP SIGNATURE-----\n",
             $this->body($client, '/.well-known/security.txt'),
         );
         self::assertSame('{"links":[{"rel":"http://nodeinfo.diaspora.software/ns/schema/2.1","href":"https://example.com/nodeinfo/2.1"}]}', $this->body($client, '/.well-known/nodeinfo'));
         self::assertSame('{"gpc":true,"lastUpdate":"2026-11-21"}', $this->body($client, '/.well-known/gpc.json'));
+        self::assertSame("version: STSv1\r\nmode: enforce\r\nmx: mx1.example.com\r\nmx: mx2.example.com\r\nmax_age: 604800\r\n", $this->body($client, '/.well-known/mta-sts.txt'));
         self::assertSame(
             '{"version":"2.1","software":{"name":"example","version":"1.2.3","repository":"https://example.com/code"},"protocols":["activitypub"],"services":{"inbound":[],"outbound":["rss2.0"]},"openRegistrations":true,"usage":{"users":{"total":42,"activeMonth":7},"localPosts":1000},"metadata":{"nodeName":"Example"}}',
             $this->body($client, '/nodeinfo/2.1'),
