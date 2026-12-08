@@ -1,0 +1,57 @@
+<!-- phil-dev source-sha256=ff49f80631a52132a46d0ca30c1745719bd4b21e740944dd37e094c21fda1f7a -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/reservation-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/calendar-bundle` 0.2 et `phil/recurrence-bundle` 0.2, les versions
+  mineures de leurs branches principales et aucune plus ancienne, pour que le paquet s'installe seul à côté de ces
+  bundles.
+- Exige la dernière mineure de chaque dépendance (`doctrine/orm` 3.8, `doctrine/dbal` 4.6, `symfony/polyfill-php86`
+  1.43, `symfony/translation-contracts` 3.8), et de chaque dépendance de développement (`doctrine/doctrine-bundle` 3.4,
+  `doctrine/persistence` 4.2, `symfony/event-dispatcher-contracts` 3.8).
+
+## 0.1.0-alpha - 2026-11-20
+
+### Ajouté
+
+- `BookableResource`, mappée sur `phil_reservation_resource` : le nom, la capacité, le fuseau horaire, les battements
+  qui s'additionnent entre voisins, les règles, les heures hebdomadaires et les jours de fermeture, les rappels, le
+  délai de retenue et l'activité, chaque valeur vérifiée par les types propres à `phil/reservation` ; `bookable()` et
+  `reminderSchedule()` donnent les objets de la bibliothèque. Une salle, une table ou une personne en est une.
+- `Reservation`, mappée sur `phil_reservation` : la plage et la création dans des colonnes `datetime_utc_immutable`,
+  lues sur l'horloge de la ressource, la quantité, l'identifiant du titulaire — une adresse courriel refusée —,
+  `ReservationStatus` (retenue, confirmée, annulée, échue), l'échéance de la retenue, le dernier rappel envoyé et la
+  version ; `InvalidReservation`.
+- Les ports `ResourceRepository` et `ReservationRepository` et leurs adaptateurs Doctrine, qui trient par le
+  `SortDirection` de PHP et comparent les moments en UTC ; `exclusively()` exécute une demande dans une transaction qui
+  met d'abord à jour la ligne de la ressource, et laisse le gestionnaire d'entités ouvert sur un refus.
+- `Reservations` : `check()`, `hold()`, `book()`, `confirm()` (une retenue échue vérifiée de nouveau, son préavis compté
+  à partir du moment où elle a été faite), `reschedule()`, `cancel()`, `slots()` et `expireHolds()` ;
+  `ReservationRefused` avec sa décision et `NotFound` ; les événements `ReservationHeld`, `ReservationConfirmed`,
+  `ReservationRescheduled`, `ReservationCancelled` et `ReservationExpired`, qui ne portent que des identifiants, par un
+  répartiteur PSR-14.
+- `Reminders` avec le port `ReminderSender`, un rappel inscrit avant d'être envoyé ; `MessengerReminderSender` et le
+  message `SendReservationReminder`.
+- `ReservationType` sur `ReservationDraft`, dont les raisons deviennent des erreurs du formulaire, et
+  `ViolationMessages`, avec les messages du domaine `phil_reservation` en anglais et en français.
+- `phil:reservation:expire-holds` et `phil:reservation:send-reminders`.
+- `ReservationItems`, les réservations confirmées dans les vues de `phil/calendar-bundle`, titrées et étiquetées avec
+  leur ressource.
+- La configuration `phil_reservation` : `batch` et `calendar`.
+- La suite d'intégration sur MySQL 8.4 et PostgreSQL 17 : le mapping, les requêtes, la version, la cascade, les
+  battements entre voisins, et des demandes dans des processus distincts en course pour la dernière unité.
+- La recette Flex dans `recipe/0.1` : le bundle enregistré, ses valeurs par défaut n'exigeant aucun fichier de
+  configuration.
+- La documentation dans `doc/`, un fichier par sujet, indexé par le README, avec le verrou sur chaque base de données,
+  une contrainte d'exclusion PostgreSQL facultative, et les usages construits sur le bundle.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.

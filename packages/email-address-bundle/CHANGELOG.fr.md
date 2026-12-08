@@ -1,0 +1,57 @@
+<!-- phil-dev source-sha256=8d8a8fbba62031fd319deef035b2ec70d91037371c061f5de31b61a4b8bdd464 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/email-address-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.1-alpha - 2026-11-25
+
+Les empreintes d'adresse changent à la mise à jour ; une empreinte stockée avant elle ne
+correspond plus à son adresse : recalculez donc celles que garde une application.
+
+### Sécurité
+
+- Les empreintes d'adresse étaient le HMAC sous `fingerprint_key` lui-même, `%kernel.secret%` par défaut, avec lequel
+  d'autres bundles calculaient leurs propres hachages de la même adresse, de sorte que deux enregistrements
+  pseudonymes se joignaient sur elle. `EmailAddresses` dérive la clé de `AddressFingerprint` par HKDF-SHA256 sous
+  `phil_email_address.fingerprint` (`EmailAddresses::FINGERPRINT_USAGE`).
+
+## 0.1.0-alpha - 2026-11-24
+
+### Ajouté
+
+- Le bundle `PhilEmailAddressBundle` et sa configuration `phil_email_address` : la politique, les sites et les listes,
+  le DNS, les suggestions et les rebonds.
+- La contrainte `DeliverableEmailAddress` de `phil/email-address` sur le conteneur : les listes de la bibliothèque, les
+  domaines jetables configurés, le résolveur configuré derrière un cache, et le suggesteur configuré.
+- `EmailPolicy` et `EmailPolicies` : la politique du bundle, du site courant (`CurrentSite`) et d'une liste,
+  superposées ; `UnknownEmailList` pour une liste que la configuration ne contient pas.
+- La contrainte `AcceptedEmailAddress`, vérifiée par `DeliverableEmailAddress` avec la politique en vigueur.
+- `EmailAddresses` : la forme normalisée, la comparaison de deux adresses, l'empreinte à clé `AddressFingerprint`, et
+  les adresses de rôle, signalées par un avertissement et acceptées.
+- `EmailAddressType` : la contrainte, le contrôleur Stimulus, et la suggestion ou l'avertissement de rôle comme aide du
+  champ une fois le formulaire soumis.
+- La route `phil_email_address_domains` et `EmailDomainsController` : les domaines connus, les fautes de domaine de
+  premier niveau et les adresses de rôle en JSON, public, gardé un jour, avec un ETag.
+- Le contrôleur Stimulus `phil--email-address-bundle--email-address` : la suggestion avec un bouton qui la retient,
+  l'avertissement de rôle, dans une région active ; les listes lues une fois par page.
+- `CachedMailDomainResolver`, qui garde les réponses d'un résolveur dans un pool de cache.
+- `BounceRules` : un rebond dur suspend, les rebonds doux comptent jusqu'à un seuil dans une fenêtre glissante, une
+  plainte authentifiée désabonne, une plainte dont aucun authentificateur ne se porte garant va à l'examen, le même
+  avis est décidé une seule fois ; chaque décision répartie comme `BounceDecided`.
+- `BounceNotice`, `NoticeKind`, `NoticeSource`, `BounceDecision`, et `BounceNotices`, qui lit les rapports de
+  l'analyseur de rebonds, le chemin de retour signé et les événements d'un webhook.
+- `BounceHistoryRepository`, avec `CacheBounceHistoryRepository` et `InMemoryBounceHistoryRepository`.
+- `MailerEventConsumer`, qui consomme les événements du mailer du webhook d'un fournisseur par RemoteEvent.
+- `BounceIngestor` et la commande `phil:email-address:read-bounce`, pour un message brut tiré d'un fichier ou de
+  l'entrée standard.
+- Le port `BounceMailbox`, `MaildirBounceMailbox`, `MailboxPoller` et la commande `phil:email-address:poll-mailbox`.
+- `BounceDecidedMessage` et `ForwardBounceDecision`, qui transmettent chaque décision par Messenger sans l'adresse.
+- Les messages du validateur de `DeliverableEmailAddress` en français, et les messages du champ en anglais et en
+  français.
+- La recette Flex, dans `recipe/0.1`.
+- La documentation dans `doc/`, un fichier par sujet, indexé par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.
