@@ -22,6 +22,7 @@ use Phil\CommerceCatalogBundle\Application\ProductAvailability;
 use Phil\CommerceCatalogBundle\Application\ProductSellables;
 use Phil\CommerceCatalogBundle\Application\ProductTexts;
 use Phil\CommerceCatalogBundle\Application\ProductVariants;
+use Phil\CommerceCatalogBundle\Application\StruckPrices;
 use Phil\CommerceCatalogBundle\Domain\Repository\PriceBookRepository;
 use Phil\CommerceCatalogBundle\Domain\Repository\ProductRepository;
 use Phil\CommerceCatalogBundle\Infrastructure\Doctrine\DbalProductListing;
@@ -50,6 +51,7 @@ use Phil\TaxonomyBundle\Application\Taxonomy;
 use Phil\TaxonomyBundle\Domain\Repository\TaxonomyRepository;
 use Phil\Url\Url;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Clock\ClockInterface;
 use ReflectionClass;
@@ -148,6 +150,33 @@ final class PhilCommerceCatalogBundleTest extends TestCase
         $this->expectExceptionMessageIsOrContains('default_maximum');
 
         $this->load(['pay_what_you_want' => ['default_maximum' => 0]]);
+    }
+
+    public function testTheStruckPricesTakeTheirDaysFromTheSite(): void
+    {
+        $default = $this->load([], [])->getDefinition(StruckPrices::class);
+
+        self::assertSame([30, 90], $default->getArguments());
+        self::assertTrue($default->isPublic());
+        self::assertSame([1, 1], $this->load(['struck_prices' => ['minimum_days' => 1, 'recent_days' => 1]])->getDefinition(StruckPrices::class)->getArguments());
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function struckPriceDays(): iterable
+    {
+        yield 'minimum' => ['minimum_days'];
+        yield 'recent' => ['recent_days'];
+    }
+
+    #[DataProvider('struckPriceDays')]
+    public function testTheStruckPriceDaysAreOneOrMore(string $days): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains($days);
+
+        $this->load(['struck_prices' => [$days => 0]]);
     }
 
     public function testWithoutLocalesProductsKeepTheirOwnNames(): void

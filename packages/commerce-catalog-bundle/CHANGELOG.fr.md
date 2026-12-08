@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ff743fa90ef6d7e616ce318d25b71e404b1ee98d18a717bf72be21e4522a0c91 -->
+<!-- phil-dev source-sha256=c7dd89d737fe7faac1b4b1ec3b8f158e499fc642d5fb6df1bc6a3eff08b98640 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,17 @@ La prochaine version est la 0.1.4-alpha.
 
 ### Ajouté
 
+- Des prix barrés qui tiennent à la Loi sur la protection du consommateur et à la Loi sur la concurrence :
+  `StruckPrices` ne barre un prix à côté de celui qu'une page montre que si la boutique l'a vraiment demandé — plus
+  haut, dans la même devise, demandé jusqu'à maintenant, pendant `struck_prices.minimum_days` au moins (30) et cessé
+  depuis `struck_prices.recent_days` au plus (90) —, jamais un prix de détail suggéré. `ReferencePrice` est un tel prix
+  avec la période où il a été demandé.
+- `Product::reprice()` prend le moment du nouveau prix : daté, il garde le prix qu'il remplace comme prix de référence
+  du produit, depuis `pricedSince()` jusqu'à ce moment. `Product::create()` prend depuis quand le prix est demandé ;
+  `referencePrice()`, `recordReferencePrice()` et `basePriceUntil()` lisent et gardent la référence.
+- `ProductSchema::of()` prend le prix barré et l'écrit comme un `StrikethroughPrice` de l'`Offer`.
+- Quatre colonnes nullables de `phil_commerce_catalog_product` : `priced_since`, `reference_price`,
+  `reference_charged_from` et `reference_charged_until` ; générez la migration avec `doctrine:migrations:diff`.
 - `Infrastructure\Logistics\LogisticsLineShipping`, le `LineShipping` de `phil/commerce-logistics-bundle` 0.4,
   enregistré quand son bundle l'est : un produit numérique ou un service n'est plus expédié, ni compté dans l'état des
   expéditions d'une commande, si bien qu'une commande de deux jeux et d'un atelier est expédiée une fois les jeux

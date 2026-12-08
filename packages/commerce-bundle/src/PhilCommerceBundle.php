@@ -30,6 +30,7 @@ use Phil\CommerceBundle\Application\OrderMarkingStore;
 use Phil\CommerceBundle\Application\OrderModifier;
 use Phil\CommerceBundle\Application\OrderWorkflow;
 use Phil\CommerceBundle\Application\PaymentLinks;
+use Phil\CommerceBundle\Application\PaymentMethods;
 use Phil\CommerceBundle\Application\Payments;
 use Phil\CommerceBundle\Application\Port\DocumentNumbering;
 use Phil\CommerceBundle\Application\Port\OptionDrawer;
@@ -390,6 +391,9 @@ final class PhilCommerceBundle extends AbstractBundle
             ->public();
 
         $services->set(SellableOffers::class)->args([tagged_iterator(self::SELLABLE_AVAILABILITY_TAG)])->public();
+        $services->set(PaymentMethods::class)
+            ->args([tagged_iterator(self::PAYMENT_GATEWAY_TAG), array_values(array_unique($config['offline_payments']))])
+            ->public();
         $services->set(OrderModifier::class)
             ->args([
                 tagged_iterator(self::SELLABLE_RESOLVER_TAG),
@@ -399,6 +403,7 @@ final class PhilCommerceBundle extends AbstractBundle
                 service(LineOptions::class),
                 service(GiftWrapping::class),
                 service(OrderLifecycle::class),
+                service(PaymentMethods::class),
             ])
             ->public();
         $services->set(CoreDocumentTypes::class)

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a966cd86c8da2b4305774da198d18c711046cc938de91ca8853045d09bf2ef18 -->
+<!-- phil-dev source-sha256=0f167e3cfe33e0df68a7fe08f41398294ffb5763b7655c5a313b16001f625093 -->
 # Produits
 
 Un produit est nommé par son *SKU* (unité de gestion de stock, ou *UGS*) et vendu au noyau sous le type de référence
@@ -21,7 +21,8 @@ $products->add($dice); // ProductRepository; the application commits its unit of
 | `sku` | Jusqu'à 64 lettres, chiffres, `.`, `_` ou `-`, commençant par une lettre ou un chiffre |
 | `kind` | `Physical` (expédié ; le module de logistique compte son stock), `Digital`, `Service` (ni expédiés ni comptés dans l'état des expéditions d'une commande) |
 | `name()`, `rename()` | De 1 à 255 caractères, pas vide : la description de la ligne de commande |
-| `price`, `reprice()` | Zéro ou plus, dans la devise du produit : le prix de base |
+| `price`, `reprice()` | Zéro ou plus, dans la devise du produit : le prix de base ; un changement de prix daté garde le prix qu'il remplace comme prix de référence — voyez [Prix barrés](struck-prices.md) |
+| `pricedSince()`, `referencePrice()`, `recordReferencePrice()`, `basePriceUntil()` | Depuis quand le prix de base est demandé, et le dernier prix que la boutique a vraiment demandé avant lui — voyez [Prix barrés](struck-prices.md) |
 | `taxCategory()`, `classify()` | De 1 à 64 caractères : la catégorie que lisent les taux de taxe du noyau |
 | `attributes()`, `attribute()`, `describe()` | Des noms d'au plus 64 lettres minuscules, chiffres ou `_` ; des valeurs de 1 à 255 caractères ; `null` en retire une |
 | `channels()`, `sellThrough(list)`, `isSoldThrough(channel)` | Les canaux qui le vendent ; tous les canaux quand la liste est vide ; une commande sans canal n'obtient que ce que vendent tous les canaux |
@@ -34,9 +35,10 @@ $products->add($dice); // ProductRepository; the application commits its unit of
 | `payWhatYouWant()`, `fixPrice()`, `offerCommunityCopies()` | Les règles de prix — voyez [Règles de prix](price-rules.md) |
 | `suggestRetailPrice(?Money)`, `suggestedRetailPrice()` | Le prix de détail que suggère son fabricant ou son distributeur, plus que zéro, dans la devise du produit ; `null` l'oublie. Il ne fixe jamais le prix d'une ligne |
 
-**Le prix de détail suggéré** est le prix courant auquel une affiche ou une page de produit compare le prix de la
-boutique ; il est gardé à côté du prix de base et relu, et ni le noyau ni les grilles de prix ne s'en servent pour fixer
-le prix d'une ligne. Une variante a le sien, jamais celui de sa famille.
+**Le prix de détail suggéré** est celui que suggère un fabricant ou un distributeur ; il est gardé à côté du prix de
+base et relu, et ni le noyau ni les grilles de prix ne s'en servent pour fixer le prix d'une ligne. Il n'est jamais
+barré comme un prix que la boutique a demandé : un prix barré se compare à un prix de référence
+([Prix barrés](struck-prices.md)). Une variante a le sien, jamais celui de sa famille.
 
 **Les numéros de série** sont tenus avec le stock du module de logistique, qui enregistre le numéro de chaque unité ;
 le catalogue dit quels produits en portent un, pour que l'application le demande à une vente ou à une réception.
@@ -132,10 +134,14 @@ Avec DoctrineBundle, un produit est une rangée de `phil_commerce_catalog_produc
 | `suggested_price`, `maximum_price` | `BIGINT`, nullable | Le prix montré d'abord et le plus haut, en unités mineures ; sans maximum, le `pay_what_you_want.default_maximum` de la configuration borne le prix |
 | `community_copy_price` | `BIGINT`, nullable | Le prix d'une copie communautaire, en unités mineures |
 | `suggested_retail_price` | `BIGINT`, nullable | Le prix de détail suggéré, en unités mineures, dans la devise du produit |
+| `priced_since` | `DATETIME`, nullable | Depuis quand le prix de base est demandé, en UTC |
+| `reference_price` | `BIGINT`, nullable | Le dernier prix demandé avant le prix de base, en unités mineures |
+| `reference_charged_from`, `reference_charged_until` | `DATETIME`, nullable | La période où il a été demandé, en UTC |
 
-Une table créée pour 0.1.0-alpha gagne la colonne `suggested_retail_price`, nulle pour les rangées existantes, et rien
-d'autre ne change : générez la migration avec `doctrine:migrations:diff` de Doctrine, ou lisez-la d'abord avec
-`doctrine:schema:update --dump-sql`.
+Une table créée pour 0.1.0-alpha gagne la colonne `suggested_retail_price`, et une table créée avant la 0.1.4-alpha les
+colonnes `priced_since`, `reference_price`, `reference_charged_from` et `reference_charged_until`, nulles pour les
+rangées existantes, et rien d'autre ne change : générez la migration avec `doctrine:migrations:diff` de Doctrine, ou
+lisez-la d'abord avec `doctrine:schema:update --dump-sql`.
 
 Le nom d'un produit dans les autres locales est une rangée de `phil_commerce_catalog_product_translation` par locale :
 voyez [Noms et classement](names-and-classification.md).
@@ -143,11 +149,13 @@ voyez [Noms et classement](names-and-classification.md).
 ## schema.org
 
 ```php
-$data = ProductSchema::of($product, $productUrl, $priceForTheVisitor, $nameInThePagesLocale, $variants->attributesOf($product));
+$data = ProductSchema::of($product, $productUrl, $priceForTheVisitor, $nameInThePagesLocale, $variants->attributesOf($product), $struck);
 // all optional but the product
 ```
 
 Un `Product` — nom, *SKU*, page, chaque attribut donné (les siens par défaut) et chaque option d'une variante comme une
-`PropertyValue`, la famille d'une variante comme `inProductGroupWithID` — avec son `Offer` : le prix donné (d'une grille de prix ou après une
-promotion), sinon le prix de base, comme `price` et `priceCurrency` de `phil/money`, et `availability` à `InStock`, ou
-à `Discontinued` une fois le produit retiré. L'application l'imprime en JSON-LD avec `JSON_HEX_TAG`.
+`PropertyValue`, la famille d'une variante comme `inProductGroupWithID` — avec son `Offer` : le prix donné (d'une grille
+de prix ou après une promotion), sinon le prix de base, comme `price` et `priceCurrency` de `phil/money`, et
+`availability` à `InStock`, ou à `Discontinued` une fois le produit retiré, et le prix barré, venu de `StruckPrices`,
+comme un `StrikethroughPrice` ([Prix barrés](struck-prices.md#schemaorg)). L'application l'imprime en JSON-LD avec
+`JSON_HEX_TAG`.

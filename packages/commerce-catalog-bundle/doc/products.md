@@ -19,7 +19,8 @@ $products->add($dice); // ProductRepository; the application commits its unit of
 | `sku` | Up to 64 letters, digits, `.`, `_` or `-`, starting with a letter or digit |
 | `kind` | `Physical` (shipped; the logistics module counts its stock), `Digital`, `Service` (neither shipped nor counted in the state of an order's shipments) |
 | `name()`, `rename()` | 1 to 255 characters, not blank: the description of the order line |
-| `price`, `reprice()` | Zero or more, in the product's currency: the base price |
+| `price`, `reprice()` | Zero or more, in the product's currency: the base price; a dated reprice records the price it replaces as the reference price — see [Struck prices](struck-prices.md) |
+| `pricedSince()`, `referencePrice()`, `recordReferencePrice()`, `basePriceUntil()` | Since when the base price is charged, and the last price the shop actually charged before it — see [Struck prices](struck-prices.md) |
 | `taxCategory()`, `classify()` | 1 to 64 characters: the category the core's tax rates read |
 | `attributes()`, `attribute()`, `describe()` | Names of up to 64 lowercase letters, digits or `_`; values of 1 to 255 characters; `null` removes one |
 | `channels()`, `sellThrough(list)`, `isSoldThrough(channel)` | The channels that sell it; every channel when empty; an order without a channel only gets what every channel sells |
@@ -32,9 +33,10 @@ $products->add($dice); // ProductRepository; the application commits its unit of
 | `payWhatYouWant()`, `fixPrice()`, `offerCommunityCopies()` | The price rules — see [Price rules](price-rules.md) |
 | `suggestRetailPrice(?Money)`, `suggestedRetailPrice()` | The retail price its maker or distributor suggests, more than zero, in the product's currency; `null` forgets it. It never prices a line |
 
-**The suggested retail price** is the list price a sign or a product page compares the shop's own price with; it
-is kept beside the base price and read back, and neither the core nor the price books price a line with it. A variant
-has its own, never its family's.
+**The suggested retail price** is the one a maker or distributor suggests; it is kept beside the base price and read
+back, and neither the core nor the price books price a line with it. It is never struck through as a price the shop
+charged: a struck price compares with a reference price ([Struck prices](struck-prices.md)). A variant has its own,
+never its family's.
 
 **Serial numbers** are kept with the stock of the logistics module, which registers each unit's number; the
 catalogue says which products carry one, so that the application asks for it at a sale or a reception.
@@ -130,9 +132,13 @@ With DoctrineBundle, a product is one row of `phil_commerce_catalog_product`.
 | `suggested_price`, `maximum_price` | `BIGINT`, nullable | The price shown first and the highest one, in minor units; without a maximum, the configuration's `pay_what_you_want.default_maximum` bounds the price |
 | `community_copy_price` | `BIGINT`, nullable | The price of a community copy, in minor units |
 | `suggested_retail_price` | `BIGINT`, nullable | The suggested retail price, in minor units, in the product's currency |
+| `priced_since` | `DATETIME`, nullable | Since when the base price is charged, in UTC |
+| `reference_price` | `BIGINT`, nullable | The last price charged before the base price, in minor units |
+| `reference_charged_from`, `reference_charged_until` | `DATETIME`, nullable | The period it was charged, in UTC |
 
-A table created for 0.1.0-alpha gains the column `suggested_retail_price`, null for the existing rows, and nothing
-else changes: generate the migration with Doctrine's `doctrine:migrations:diff`, or read it first with
+A table created for 0.1.0-alpha gains the column `suggested_retail_price`, and one created before 0.1.4-alpha the
+columns `priced_since`, `reference_price`, `reference_charged_from` and `reference_charged_until`, null for the existing
+rows, and nothing else changes: generate the migration with Doctrine's `doctrine:migrations:diff`, or read it first with
 `doctrine:schema:update --dump-sql`.
 
 A product's name in other locales is one row of `phil_commerce_catalog_product_translation` per locale: see
@@ -141,13 +147,13 @@ A product's name in other locales is one row of `phil_commerce_catalog_product_t
 ## schema.org
 
 ```php
-$data = ProductSchema::of($product, $productUrl, $priceForTheVisitor, $nameInThePagesLocale, $variants->attributesOf($product));
+$data = ProductSchema::of($product, $productUrl, $priceForTheVisitor, $nameInThePagesLocale, $variants->attributesOf($product), $struck);
 // all optional but the product
 ```
 
 A `Product` — name, SKU, page, each attribute given (its own by default) and each option of a variant as a
-`PropertyValue`, the family of a
-variant as `inProductGroupWithID` — with its `Offer`: the price given (from a price
-book or after a promotion), else the base price, as `price` and `priceCurrency` from `phil/money`, and
-`availability` `InStock`, or `Discontinued` once the product is withdrawn. The application prints it as JSON-LD
-with `JSON_HEX_TAG`.
+`PropertyValue`, the family of a variant as `inProductGroupWithID` — with its `Offer`: the price given (from a price
+book or after a promotion), else the base price, as `price` and `priceCurrency` from `phil/money`, and `availability`
+`InStock`, or `Discontinued` once the product is withdrawn, and the price struck through, from `StruckPrices`, as a
+`StrikethroughPrice` ([Struck prices](struck-prices.md#schemaorg)). The application prints it as JSON-LD with
+`JSON_HEX_TAG`.

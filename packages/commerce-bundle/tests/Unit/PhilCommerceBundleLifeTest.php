@@ -22,6 +22,7 @@ use Phil\CommerceBundle\Application\OrderMarkingStore;
 use Phil\CommerceBundle\Application\OrderModifier;
 use Phil\CommerceBundle\Application\OrderWorkflow;
 use Phil\CommerceBundle\Application\PaymentLinks;
+use Phil\CommerceBundle\Application\PaymentMethods;
 use Phil\CommerceBundle\Application\Payments;
 use Phil\CommerceBundle\Application\Refunds;
 use Phil\CommerceBundle\Application\TaxOrderProcessor;
@@ -97,7 +98,17 @@ final class PhilCommerceBundleLifeTest extends TestCase
         self::assertSame(ContainerInterface::NULL_ON_INVALID_REFERENCE, $this->reference($lifecycle, 4)->getInvalidBehavior());
 
         $modifier = $container->getDefinition(OrderModifier::class);
-        self::assertSame([LineOptions::class, GiftWrapping::class, OrderLifecycle::class], \array_slice($this->references($modifier), 4));
+        self::assertSame([LineOptions::class, GiftWrapping::class, OrderLifecycle::class, PaymentMethods::class], \array_slice($this->references($modifier), 4));
+    }
+
+    public function testTheMethodsAcceptedAreTheGatewaysAndTheOfflineMethods(): void
+    {
+        $methods = $this->load(['offline_payments' => ['cash', 'cash', 'cheque']])->getDefinition(PaymentMethods::class);
+
+        self::assertTrue($methods->isPublic());
+        self::assertInstanceOf(TaggedIteratorArgument::class, $methods->getArgument(0));
+        self::assertSame(PhilCommerceBundle::PAYMENT_GATEWAY_TAG, $methods->getArgument(0)->getTag());
+        self::assertSame(['cash', 'cheque'], $methods->getArgument(1));
     }
 
     public function testManualDiscountsRunAfterTheOptionsAndThePromotionsAndBeforeTheTaxes(): void

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=811e7ea0f633fded80aef61bd8ff4218b77c6d930bc9a0efe204fa4e7cf37f18 -->
+<!-- phil-dev source-sha256=13ed9565d3c6e415de78dd0a9b39904d7084a02a39d9993e7653ebd51e7f4522 -->
 # Tests
 
 ## Comment le bundle est testé
@@ -10,6 +10,7 @@ chaque heure est passée en argument.
 |---|---|
 | `Order`, `OrderLine` | Les lignes fusionnées par référence et gardées dans l'ordre, les quantités et les prix refusés sous leurs bornes, les devises, les ajustements remplacés par type et refusés sans changement, les ajustements neutres exclus des totaux, les ajustements d'une ligne retirée retirés |
 | Les états d'`Order` | Le passage, l'annulation, les passages refusés, une commande passée ou annulée qui ne change plus, un panier vide qui ne peut pas être passé |
+| Les problèmes d'`Order`, `CartIssue` | Un problème par ligne et par sorte, le prix vu gardé, un prix qui y revient et résout son problème, les problèmes d'une ligne retirée retirés, le moyen choisi qui résout son retrait, un panier avec un problème ni soumis ni passé, les problèmes enregistrés et relus, les problèmes enregistrés incomplets refusés |
 | Le mappage d'`Order` | La table, l'identifiant, la version, l'index et chaque colonne, tels que les crée la migration d'une application |
 | `OrderLinesType`, `AdjustmentsType` | Le JSON écrit et relu, l'Unicode et les barres obliques non échappés, chaque valeur stockée mal formée ou refusée changée en erreur de conversion DBAL avec sa cause |
 | `Channel`, `Channels` | Chaque règle d'un canal et de ses noms d'hôte, le canal d'un hôte, les commandes qu'il ouvre, sa table |
@@ -23,6 +24,7 @@ chaque heure est passée en argument.
 | `Receipts` | Un reçu par commande, numéroté dans sa série ; les notes de crédit dans la leur ; aucun numéro pris par un document refusé |
 | `DocumentType`, `DocumentRegister`, `CoreDocumentTypes` | Les bornes d'un type, ses numéros, un code ou un préfixe déclaré deux fois, la série demandée dans la transaction, la visibilité de chaque type et les types que montre la liste d'un acheteur, cachés par défaut |
 | `SellableReference`, `Sellable`, `PricingContext`, `Adjustment` | Les bornes des types, des identifiants et des libellés, les refus avec leurs messages |
+| La revue d'`OrderModifier`, `PaymentMethods` | Un nouveau prix pris et gardé jusqu'à ce qu'on en prenne acte, une ligne retirée ou en rupture gardée jusqu'à ce qu'elle soit retirée ou de nouveau vendue, un moyen retiré gardé jusqu'à ce qu'il soit remplacé ou de nouveau accepté, une ligne d'un type qu'aucun résolveur ne vend laissée telle quelle, un panier avec des problèmes refusé et ses problèmes gardés, les prix demandés au moment de la revue pour l'audience de la commande |
 | `OrderModifier` | Le résolveur du type répond seul, les prix demandés dans l'ordre pour toute la ligne, chaque processeur après chaque changement, les articles vendables inconnus, une ligne qu'aucune commande du canal ne peut contenir refusée, une que seul son lien direct atteint vendue |
 | `TaxOrderProcessor`, `ConfiguredTaxRates` | Chaque ligne par chaque taux de sa catégorie, après ses propres promotions seulement ; pas de zone, pas de taxe ; idempotent ; les pourcentages lus et refusés ; les taxes retirées des prix qui les incluent, neutres |
 | `PaymentAttemptKey` | Les clés de commande et d'IP n'entrent jamais en collision ; les graphies IPv6 et les adresses d'un même /64 partagent une clé ; les longueurs de préfixe sur et à travers les frontières d'octets, de 1 à 128, effacent exactement les bits au-delà ; les adresses IPv4 mappées ; les refus |

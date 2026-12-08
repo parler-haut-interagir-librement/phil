@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f6d6659dbc72d125d491f4ed07ca9ed0a0f188afcddbe7664aac9a9beec87a3e -->
+<!-- phil-dev source-sha256=0d3a075c0d2d0d09b6868f31d752818760b63719c3531d51609ee15f3fd92a62 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,28 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.5.5-alpha.
+
+### Ajouté
+
+- Les problèmes du panier, gardés sur le panier jusqu'à leur résolution et montrés à l'acheteur :
+  `OrderModifier::review()` redemande pour chaque ligne ce qui est vendu maintenant et à quel prix. Un nouveau prix
+  est pris et gardé comme `PriceChanged`, avec le prix que l'acheteur a vu, jusqu'à
+  `Order::acknowledgePriceChanges()` ; une ligne retirée ou qui ne se commande plus par le canal — en rupture, hors de
+  la sélection — est gardée comme `Unavailable` jusqu'à ce qu'elle soit retirée ou de nouveau vendue ; un moyen de
+  paiement qui n'est plus accepté est gardé comme `PaymentMethodWithdrawn` jusqu'à ce qu'un autre soit choisi.
+  `CartIssue` et `CartIssueKind` les décrivent ; `Order::issues()`, `raise()` et `resolve()` les gardent.
+- `Order::paymentMethod()` et `choosePaymentMethod()`, le moyen que l'acheteur a choisi pour le panier, et
+  `PaymentMethods`, les moyens acceptés maintenant — celui d'une passerelle enregistrée ou l'un de
+  `phil_commerce.offline_payments` —, que le paquet donne à `OrderModifier`.
+- Deux colonnes de `phil_commerce_order` : `payment_method`, qui peut être nulle, et `issues`, en JSON, qu'une
+  migration remplit de `[]` pour les lignes existantes ; générez-la avec `doctrine:migrations:diff`.
+
+### Modifié
+
+- `OrderModifier::place()` revoit le panier avant de le placer, et lance `OrderLocked` en nommant les problèmes qui
+  restent, gardés sur le panier pour que l'application les enregistre et les montre : un panier n'est plus placé à un
+  prix que l'acheteur n'a pas vu, ni avec une ligne qui n'est plus vendue. `Order::place()` et `Order::quote()`
+  refusent un panier où il reste un problème.
 
 ### Corrigé
 

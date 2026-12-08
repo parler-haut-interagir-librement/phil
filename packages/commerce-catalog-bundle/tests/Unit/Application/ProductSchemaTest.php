@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Phil\CommerceCatalogBundle\Tests\Unit\Application;
 
+use DateTimeImmutable;
 use Phil\CommerceCatalogBundle\Application\ProductSchema;
 use Phil\CommerceCatalogBundle\Domain\Model\Product;
 use Phil\CommerceCatalogBundle\Domain\Product\ProductKind;
+use Phil\CommerceCatalogBundle\Domain\ValueObject\ReferencePrice;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -34,6 +36,20 @@ final class ProductSchemaTest extends TestCase
         $plain = Product::create('MAP', ProductKind::Digital, 'Carte', Money::of(1000, Currency::of('CAD')), 'goods');
         $plain->withdraw();
         self::assertSame(['@context' => 'https://schema.org', '@type' => 'Product', 'name' => 'Carte', 'sku' => 'MAP', 'offers' => ['@type' => 'Offer', 'price' => '7.50', 'priceCurrency' => 'CAD', 'availability' => 'https://schema.org/Discontinued']], ProductSchema::of($plain, price: Money::of(750, Currency::of('CAD'))));
+    }
+
+    public function testTheStruckPriceIsAStrikethroughPriceSpecification(): void
+    {
+        $product = Product::create('DICE-D20', ProductKind::Physical, 'Dé à 20 faces', Money::of(499, Currency::of('CAD')), 'goods');
+        $struck = ReferencePrice::of(Money::of(699, Currency::of('CAD')), new DateTimeImmutable('2026-01-01'), new DateTimeImmutable('2026-03-01'));
+
+        self::assertSame([
+            '@type' => 'Offer',
+            'price' => '4.99',
+            'priceCurrency' => 'CAD',
+            'priceSpecification' => ['@type' => 'UnitPriceSpecification', 'priceType' => 'https://schema.org/StrikethroughPrice', 'price' => '6.99', 'priceCurrency' => 'CAD'],
+            'availability' => 'https://schema.org/InStock',
+        ], ProductSchema::of($product, struck: $struck)['offers']);
     }
 
     /**

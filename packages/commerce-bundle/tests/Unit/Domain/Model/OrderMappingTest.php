@@ -47,6 +47,8 @@ final class OrderMappingTest extends TestCase
             'channel' => ['channel', 'string', 64, true, null],
             'customerGroup' => ['customer_group', 'string', 64, true, null],
             'deliveryMethod' => ['delivery_method', 'string', 64, true, null],
+            'paymentMethod' => ['payment_method', 'string', 64, true, null],
+            'issues' => ['issues', 'json', null, false, null],
             'codes' => ['codes', 'json', null, false, null],
             'state' => ['state', 'string', 16, false, null],
             'placedAt' => ['placed_at', 'datetime_utc_immutable', null, true, null],

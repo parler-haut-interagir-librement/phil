@@ -12,6 +12,16 @@ The next version is 0.1.4-alpha.
 
 ### Added
 
+- Struck prices that hold to the Consumer Protection Act and the Competition Act: `StruckPrices` strikes a price
+  through beside the price a page shows only when the shop actually charged it — higher, in the same currency,
+  charged until now, for `struck_prices.minimum_days` at least (30) and stopped within `struck_prices.recent_days`
+  (90) —, never a suggested retail price. `ReferencePrice` is such a price with the period it was charged.
+- `Product::reprice()` takes the moment of the new price: dated, it records the price it replaces as the product's
+  reference price, from `pricedSince()` until that moment. `Product::create()` takes since when the price is charged;
+  `referencePrice()`, `recordReferencePrice()` and `basePriceUntil()` read and keep the reference.
+- `ProductSchema::of()` takes the price struck through and writes it as a `StrikethroughPrice` of the `Offer`.
+- Four nullable columns of `phil_commerce_catalog_product`: `priced_since`, `reference_price`,
+  `reference_charged_from` and `reference_charged_until`; generate the migration with `doctrine:migrations:diff`.
 - `Infrastructure\Logistics\LogisticsLineShipping`, the `LineShipping` of `phil/commerce-logistics-bundle` 0.4,
   registered when its bundle is: a digital product or a service no longer ships, nor counts in the state of an
   order's shipments, so an order of two games and a workshop is shipped once the games left. A line of another module,

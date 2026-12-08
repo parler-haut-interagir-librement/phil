@@ -11,8 +11,10 @@ use Phil\CommerceBundle\Domain\Exception\InvalidConfiguration;
 use Phil\CommerceBundle\Domain\Exception\LineNotInOrder;
 use Phil\CommerceBundle\Domain\Exception\OrderLocked;
 use Phil\CommerceBundle\Domain\Exception\PaymentRefused;
+use Phil\CommerceBundle\Domain\Order\CartIssueKind;
 use Phil\CommerceBundle\Domain\Order\OrderState;
 use Phil\CommerceBundle\Domain\ValueObject\Adjustment;
+use Phil\CommerceBundle\Domain\ValueObject\CartIssue;
 use Phil\CommerceBundle\Domain\ValueObject\GiftOptions;
 use Phil\CommerceBundle\Domain\ValueObject\Identifier;
 use Phil\CommerceBundle\Domain\ValueObject\LineConfiguration;
@@ -38,6 +40,9 @@ use Phil\Money\Money;
  *
  * The order is stored whole, in one row: its lines and adjustments are values of the order, in two columns of
  * their own types, never entities of their own. A version column refuses a write made over a stale copy.
+ *
+ * **A cart keeps its issues** — a price changed, a line no longer sold, a payment method withdrawn — until they are
+ * resolved, and is neither quoted nor placed before.
  *
  * Beside its lines, an order keeps its customer, how it is offered as a gift, the wish list it buys from, the
  * discounts granted by hand, a status of the application's attached to its state, and its revision, which each
@@ -78,6 +83,13 @@ final class Order
 
     #[ORM\Column(name: 'delivery_method', length: 64, nullable: true)]
     private ?string $deliveryMethod = null;
+
+    #[ORM\Column(name: 'payment_method', length: 64, nullable: true)]
+    private ?string $paymentMethod = null;
+
+    /** @var list<array{kind: string, line: string|null, seen_price: int|null, new_price: int|null, payment_method: string|null}> */
+    #[ORM\Column(name: 'issues', type: 'json')]
+    private array $issues = [];
 
     /** @var list<string> the promotion codes the buyer entered, in the order entered */
     #[ORM\Column(name: 'codes', type: 'json')]
@@ -170,13 +182,14 @@ final class Order
     }
 
     /**
-     * Removes a line, and the adjustments that were on it.
+     * Removes a line, and the adjustments and issues that were on it.
      */
     public function remove(SellableReference $reference): void
     {
         $this->checkCart();
         $this->existingLine($reference);
         unset($this->lines[$reference->value()]);
+        $this->issues = array_values(array_filter($this->issues, static fn (array $issue): bool => $issue['line'] !== $reference->value()));
 
         $kept = [];
 
@@ -298,6 +311,91 @@ final class Order
     {
         $this->checkCart();
         $this->deliveryMethod = self::checkedName($method, 'delivery method');
+    }
+
+    /**
+     * The payment method the buyer chose for the cart, as a gateway or `phil_commerce.offline_payments` names it.
+     */
+    public function paymentMethod(): ?string
+    {
+        return $this->paymentMethod;
+    }
+
+    /**
+     * Chooses the payment method, which resolves the issue of a method withdrawn; whether it is accepted is checked
+     * when the cart is reviewed.
+     */
+    public function choosePaymentMethod(?string $method): void
+    {
+        $this->checkCart();
+        $this->paymentMethod = self::checkedName($method, 'payment method');
+        $this->issues = array_values(array_filter($this->issues, static fn (array $issue): bool => CartIssueKind::PaymentMethodWithdrawn->value !== $issue['kind']));
+    }
+
+    /**
+     * @return list<CartIssue> in the order they were found
+     */
+    public function issues(): array
+    {
+        $currency = $this->currency;
+
+        return array_map(static fn (array $issue): CartIssue => CartIssue::fromArray($issue, $currency), $this->issues);
+    }
+
+    /**
+     * Keeps an issue on the cart until it is resolved, in place of the same issue on the same line or method. A new
+     * price keeps the price the buyer saw first; back to that price, the line's issue is resolved.
+     */
+    public function raise(CartIssue $issue): void
+    {
+        $this->checkCart();
+
+        if ($issue->newPrice instanceof Money) {
+            $this->checkCurrency($issue->newPrice);
+        }
+
+        $stored = $issue->toArray();
+        $position = $this->issuePosition($issue->kind, $stored['line'], $stored['payment_method']);
+
+        if (null === $position) {
+            $this->issues[] = $stored;
+
+            return;
+        }
+
+        $seenPrice = $this->issues[$position]['seen_price'];
+
+        if (CartIssueKind::PriceChanged === $issue->kind && $seenPrice === $stored['new_price']) {
+            array_splice($this->issues, $position, 1);
+
+            return;
+        }
+
+        $stored['seen_price'] = $seenPrice;
+        $this->issues[$position] = $stored;
+    }
+
+    /**
+     * Resolves the issue of this kind on this line, or on the payment method chosen: what the review does once the
+     * line is sold again or the method accepted again.
+     */
+    public function resolve(CartIssueKind $kind, ?SellableReference $line = null): void
+    {
+        $this->checkCart();
+        $position = $this->issuePosition($kind, $line?->value(), $line instanceof SellableReference ? null : $this->paymentMethod);
+
+        if (null !== $position) {
+            array_splice($this->issues, $position, 1);
+        }
+    }
+
+    /**
+     * The buyer saw the new prices: their issues are resolved, and the cart is placed at them.
+     */
+    public function acknowledgePriceChanges(): void
+    {
+        $this->checkCart();
+        $this->issues = array_values(array_filter($this->issues, static fn (array $issue): bool => CartIssueKind::PriceChanged->value !== $issue['kind']));
     }
 
     /**
@@ -511,6 +609,7 @@ final class Order
     /**
      * The buyer agrees to the cart, or to the quote, as it stands: lines and adjustments are frozen. The application
      * recomputes a cart's adjustments first, which `OrderModifier::place()` does; a quote is placed as it was offered.
+     * A cart with an issue left is not placed.
      */
     public function place(DateTimeImmutable $at): void
     {
@@ -520,13 +619,18 @@ final class Order
             throw OrderLocked::empty($this->number);
         }
 
+        if ([] !== $this->issues) {
+            throw OrderLocked::issues($this->number, $this->issues());
+        }
+
         $this->state = OrderState::Placed;
         $this->placedAt = $at;
         $this->status = null;
     }
 
     /**
-     * Freezes the cart as a quote: the buyer accepts it as it stands, or it goes back to a cart.
+     * Freezes the cart as a quote: the buyer accepts it as it stands, or it goes back to a cart. A cart with an issue
+     * left is not quoted.
      */
     public function quote(): void
     {
@@ -534,6 +638,10 @@ final class Order
 
         if ($this->isEmpty()) {
             throw OrderLocked::empty($this->number);
+        }
+
+        if ([] !== $this->issues) {
+            throw OrderLocked::issues($this->number, $this->issues());
         }
 
         $this->state = OrderState::Quoted;
@@ -777,6 +885,17 @@ final class Order
         if (!\in_array($to, $allowed, true)) {
             throw OrderLocked::transition($this->number, $this->state, $to);
         }
+    }
+
+    private function issuePosition(CartIssueKind $kind, ?string $line, ?string $paymentMethod): ?int
+    {
+        foreach ($this->issues as $position => $issue) {
+            if ($kind->value === $issue['kind'] && $line === $issue['line'] && $paymentMethod === $issue['payment_method']) {
+                return $position;
+            }
+        }
+
+        return null;
     }
 
     private function existingLine(SellableReference $reference): OrderLine

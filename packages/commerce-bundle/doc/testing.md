@@ -9,6 +9,7 @@ passed in.
 |---|---|
 | `Order`, `OrderLine` | Lines merged by reference and kept in order, quantities and prices refused below their bounds, currencies, adjustments replaced by type and refused without change, neutral adjustments left out of totals, a removed line's adjustments removed |
 | `Order` states | Placing, cancelling, the moves refused, a placed or cancelled order that no longer changes, an empty cart that cannot be placed |
+| `Order` issues, `CartIssue` | One issue per line and kind, the price seen kept, a price back to it resolving its issue, a removed line's issues removed, the method chosen resolving its withdrawal, a cart with an issue neither quoted nor placed, issues stored and read back, incomplete stored issues refused |
 | `Order` mapping | The table, identifier, version, index and every column, as an application's migration creates them |
 | `OrderLinesType`, `AdjustmentsType` | JSON written and read back, Unicode and slashes unescaped, every malformed or refused stored value turned into a DBAL conversion error with its cause |
 | `Channel`, `Channels` | Every rule of a channel and its hostnames, the channel of a host, the orders it opens, its table |
@@ -22,6 +23,7 @@ passed in.
 | `Receipts` | One receipt per order, numbered in its series; credit notes in theirs; no number taken by a refused document |
 | `DocumentType`, `DocumentRegister`, `CoreDocumentTypes` | Bounds of a type, its numbers, a code or prefix declared twice, the series asked inside the transaction, each type's visibility and the types a buyer's list shows, hidden by default |
 | `SellableReference`, `Sellable`, `PricingContext`, `Adjustment` | Bounds of types, identifiers and labels, refusals with their messages |
+| `OrderModifier` review, `PaymentMethods` | A new price taken and kept until acknowledged, a line withdrawn or sold out kept until removed or sold again, a method withdrawn kept until replaced or accepted again, a line of a type no resolver sells left alone, a cart with issues refused and its issues kept, prices asked at the moment of the review for the order's audience |
 | `OrderModifier` | The resolver of the type answers alone, prices asked in order for the whole line, every processor after each change, unknown sellables, a line no order of the channel may hold refused, one its direct link alone reaches sold |
 | `TaxOrderProcessor`, `ConfiguredTaxRates` | Each line by each rate of its category, after its own promotions only; no zone, no tax; idempotent; percentages read and refused; taxes taken out of prices that include them, neutral |
 | `PaymentAttemptKey` | Order and IP keys never collide; IPv6 spellings and addresses of one /64 share a key; prefix lengths on and across byte boundaries, from 1 to 128, clear exactly the bits past them; IPv4-mapped addresses; refusals |

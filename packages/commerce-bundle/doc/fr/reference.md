@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bf94062d119f9c515ef319f035dd888976069a9a05adedf81e7568c84f15f7cd -->
+<!-- phil-dev source-sha256=af3be9f8722f0d666eb4bd8dd78a40d3421802cba877163cfed5471afaa02364 -->
 # Référence
 
 Chaque type public du bundle, par couche, et les parties de la conception qui ne sont pas encore commencées. Les
@@ -12,13 +12,14 @@ lignes, les ventilations et leur calculateur sont les types de `phil/tax` ([taxe
 | `Model\Channel` | `final class`, entité Doctrine | Un site ou un point de vente : les domaines, la devise, la locale, le thème, la zone de taxe | Implémenté et testé |
 | `Repository\ChannelRepository` | interface | Trouve et stocke les canaux | Implémenté par `DoctrineChannelRepository` |
 | `Exception\UnknownChannel`, `Exception\NotSoldThere` | `final class`, `DomainError` | Aucun canal ouvert pour l'hôte ou le code ; un article vendable hors de la sélection du canal | Implémenté et testé |
-| `Model\Order` | `final class`, entité Doctrine | Les lignes, les ajustements, la zone de taxe, le canal, le groupe de clients, les codes de promotion, l'état, la version ; les totaux calculés | Implémenté et testé |
+| `Model\Order` | `final class`, entité Doctrine | Les lignes, les ajustements, la zone de taxe, le canal, le groupe de clients, les codes de promotion, le moyen de paiement, les problèmes d'un panier, l'état, la version ; les totaux calculés | Implémenté et testé |
 | `Order\OrderState` | énumération adossée à une chaîne | `Cart`, `Quoted`, `Placed`, `Cancelled` | Implémenté et testé |
+| `ValueObject\CartIssue`, `Order\CartIssueKind` | `final readonly class` ; énumération adossée à une chaîne | Un problème gardé sur un panier jusqu'à sa résolution : `PriceChanged`, `Unavailable`, `PaymentMethodWithdrawn` | Implémenté et testé |
 | `Model\Quote`, `Order\QuoteState` | `final class`, entité Doctrine ; énumération | Une soumission, `Pending`, `Accepted`, `Declined` | Implémenté et testé |
 | `Exception\QuoteRefused` | `final class`, `DomainError` | Une soumission inconnue, répondue ou expirée ; une commande dont le reçu est émis | Implémenté et testé |
 | `Repository\QuoteRepository` | interface | Les soumissions | Implémenté par `DoctrineQuoteRepository` |
 | `Repository\OrderRepository` | interface | Trouve et stocke les commandes | Implémenté par `DoctrineOrderRepository` |
-| `Exception\OrderLocked` | `final class`, `DomainError` | Un changement ou un passage que refuse l'état de la commande | Implémenté et testé |
+| `Exception\OrderLocked` | `final class`, `DomainError` | Un changement ou un passage que refuse l'état de la commande ; un panier soumis ou passé avec des problèmes qui restent | Implémenté et testé |
 | `Model\DeferredSale` | `final class`, entité Doctrine | Une commande passée payée plus tard : dépôt, déclencheur, engagement du stock, livraison, échéance, état | Implémenté et testé |
 | `ValueObject\DeferredSalePolicy`, `ValueObject\Deposit` | `final readonly class` | Comment une vente est payée plus tard ; ce qui est demandé d'abord | Implémenté et testé |
 | `Deferred\BalanceTrigger`, `Deferred\StockCommitment`, `Deferred\Fulfilment`, `Deferred\DeferredSaleState` | énumérations adossées à une chaîne | `Date`, `Shipment`, `Availability`, `Manual` ; `OnOrder`, `OnBalance` ; `OnDeposit`, `OnBalance` ; les cinq états | Implémenté et testé |
@@ -94,7 +95,8 @@ lignes, les ventilations et leur calculateur sont les types de `phil/tax` ([taxe
 | `Contract\PaymentLock` | port | Tient un paiement pour un seul remboursement à la fois, dans la transaction | Implémenté par `DoctrinePaymentLock` |
 | `DocumentRegister`, `CoreDocumentTypes`, `Contract\DocumentTypes`, `Contract\DocumentSeries` | `final class`, `final readonly class`, ports | Le registre des types de documents, leurs séries et leur visibilité ; `types()`, `listed()`, `type()`, `next()` | Implémenté et testé |
 | `SecretToken` | `final class` | Le secret d'un lien, montré une fois, stocké sous forme de SHA-256 | Implémenté et testé |
-| `OrderModifier` | `final readonly class` | Change une commande par les ports et la recalcule | Implémenté et testé |
+| `OrderModifier` | `final readonly class` | Change une commande par les ports et la recalcule ; revoit un panier, qu'il ne passe que sans problème | Implémenté et testé |
+| `PaymentMethods` | `final readonly class` | Les moyens de paiement acceptés maintenant : celui d'une passerelle, ou payé hors ligne | Implémenté et testé |
 | `SellableOffers` | `final readonly class` | Ce qu'un canal offre d'un article vendable, la réponse la plus stricte de chaque sélection | Implémenté et testé |
 | `TaxOrderProcessor` | `final readonly class`, `OrderProcessor` | Taxe chaque ligne avec ses options, après ses promotions | Implémenté et testé |
 | `LineOptions` | `final readonly class` | Les options d'une référence, tirées du `SellableOptions` de son type | Implémenté et testé |

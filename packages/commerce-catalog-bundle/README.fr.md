@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2b668dba16e7847ea20fc8b669746234634917b588bcf625551263c6912829f7 -->
+<!-- phil-dev source-sha256=4df2d75df7c89db5e5ecab05b1341c76f923441bfdabdcf8b5ec6cbec1fc9610 -->
 # phil/commerce-catalog-bundle
 
 **Les produits, les variantes, les produits composés et les grilles de prix d'une boutique construite sur phil/commerce-bundle.**
@@ -9,15 +9,15 @@ lesquels ses variantes diffèrent, et chaque variante est un produit à part ent
 d'autres produits et vendu comme une seule ligne, taxée en bloc. Les noms des produits sont traduits, et les produits
 sont classés dans les catégories et les étiquettes de `phil/taxonomy-bundle`. Il donne un prix aux produits par des
 grilles de prix par groupe de clients, canal, période et palier de quantité, chaque grille étant essayée après celles
-que nomme sa liste `after`. Un acheteur peut choisir le prix, à partir d'un minimum, et les commandes payées financent
-des copies communautaires pour les gens qui ne peuvent pas payer. Les produits physiques peuvent porter des numéros de
-série, tenus avec le stock du module de logistique. Chaque produit est listé, joint par son lien direct seulement, ou
-caché, dans chaque canal qui le vend, commandable ou non — annoncé, épuisé pour de bon —, son prix montré ou non ; les
-pages et le panier lisent la même réponse. Les longues listes de produits se lisent page par page sur DBAL, et avec
-`phil/product-feeds` le catalogue est publié comme fichiers de flux pour les comparateurs et les places de marché. Avec
-DoctrineBundle, tout cela est stocké. Les promotions relèvent
-de `phil/commerce-promotions-bundle` ; les avis et les produits qu'un acheteur assemble à partir de choix ne sont pas
-tenus ici.
+que nomme sa liste `after`, et une page ne barre un prix que si la boutique l'a vraiment demandé. Un acheteur peut
+choisir le prix, à partir d'un minimum, et les commandes payées financent des copies communautaires pour les gens qui ne
+peuvent pas payer. Les produits physiques peuvent porter des numéros de série, tenus avec le stock du module de
+logistique. Chaque produit est listé, joint par son lien direct seulement, ou caché, dans chaque canal qui le vend,
+commandable ou non — annoncé, épuisé pour de bon —, son prix montré ou non ; les pages et le panier lisent la même
+réponse. Les longues listes de produits se lisent page par page sur DBAL, et avec `phil/product-feeds` le catalogue est
+publié comme fichiers de flux pour les comparateurs et les places de marché. Avec DoctrineBundle, tout cela est stocké.
+Les promotions relèvent de `phil/commerce-promotions-bundle` ; les avis et les produits qu'un acheteur assemble à partir
+de choix ne sont pas tenus ici.
 
 Il sert à une application qui vend des biens ou des services à partir d'un catalogue. Le noyau tient les commandes,
 leurs ajustements et leurs taxes ; une application qui vend des accès a besoin du noyau et peut-être de
@@ -43,6 +43,7 @@ le type de référence `product`, les règles de prix sous `pay_what_you_want` �
 | Les grilles de prix classées par listes `after`, et la migration depuis les grilles classées par numéro | Implémenté et testé |
 | Les règles de prix : payez ce que vous voulez, copies communautaires | Implémenté et testé |
 | Les numéros de série | Implémenté et testé |
+| Les prix barrés : un prix barré seulement si la boutique l'a vraiment demandé, assez longtemps et assez récemment | Implémenté et testé |
 | Le stockage sur Doctrine | Implémenté et testé |
 | Les offres — listé, par lien direct seulement ou caché ; commandable ou non ; avec prix ou non — dans le catalogue, les pages et le panier | Implémenté et testé |
 | Les listes des produits qu'un canal montre, page par page sur DBAL | Implémenté et testé |
@@ -56,13 +57,14 @@ le type de référence `product`, les règles de prix sous `pay_what_you_want` �
 | Document | Ce qu'il couvre |
 |---|---|
 | [Installation](doc/fr/installation.md) | Les prérequis, l'installation et l'enregistrement du module à côté du noyau. |
-| [Configuration](doc/fr/configuration.md) | Les locales dans lesquelles les noms des produits sont traduits, et les flux de produits. |
+| [Configuration](doc/fr/configuration.md) | Les locales dans lesquelles les noms des produits sont traduits, les jours des prix barrés, et les flux de produits. |
 | [Produits](doc/fr/products.md) | Les produits, leurs natures, les attributs, les offres, les listes de produits, la vente par le noyau, le stockage. |
 | [Flux de produits](doc/fr/product-feeds.md) | Le catalogue publié comme fichiers de flux, les champs lus, la commande, le message, le calendrier et la route qui les sert. |
 | [Variantes et produits composés](doc/fr/variants-and-composites.md) | Les familles et leurs variantes, les produits composés et leurs parties. |
 | [Noms et classement](doc/fr/names-and-classification.md) | Les noms traduits, les catégories et les étiquettes. |
 | [Grilles de prix](doc/fr/price-books.md) | Les conditions, les paliers, l'ordre des grilles, le prix que prend une ligne, le stockage, la migration depuis les grilles classées par numéro. |
 | [Règles de prix](doc/fr/price-rules.md) | Payez ce que vous voulez, les copies communautaires, leur stockage. |
+| [Prix barrés](doc/fr/struck-prices.md) | Le prix de référence que garde un produit, quel prix une page barre et pourquoi, schema.org, le stockage. |
 | [Portée](doc/fr/scope.md) | Ce que le module tient, ce qu'il ne fait pas encore, et les ports du noyau qu'il implémente. |
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'une application implémente, configure, remplace ou utilise. |
 | [Tests](doc/fr/testing.md) | Comment le module est testé, et comment lancer ses tests. |
