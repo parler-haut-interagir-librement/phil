@@ -1,0 +1,131 @@
+<!-- phil-dev source-sha256=9602b7f28d699dddfbb5002df602cc724df546b7abdf7b433b87983702e1d99c -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/survey-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.2-alpha.
+
+### Modifié
+
+- Exige `phil/url` 0.1.6-alpha, publiée en même temps que cette version ; les versions antérieures ne sont plus
+  acceptées.
+- `DbalResponseRepository` attend avant de retenter un interblocage par le service `clock`, `ClockInterface::sleep()`,
+  et non plus par `usleep()` : il reçoit l'horloge de Symfony en dernier, facultative, `Clock::get()` sans elle.
+  `symfony/clock` est exigé.
+
+## 0.3.1-alpha - 2026-12-02
+
+### Corrigé
+
+- Chaque pluriel du catalogue `phil_survey+intl-icu` (`survey.errors`, `survey.results.responses`) nomme la catégorie
+  `one` à côté de son `=1` exact, comme le demandent les règles de pluriel de l'anglais et du français pour les nombres
+  entiers et comme le cherche un outil de traduction ; le texte de `=1` reste, et `one` prend le singulier.
+
+## 0.3.0-alpha - 2026-12-01
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.4, la version mineure de sa branche principale et
+  aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+- Exige Symfony 8.2.0 stable.
+- L'horaire `phil_survey` est avec état par défaut : le bundle ajoute au début `stateful: true` et
+  `process_only_last_missed_run: true` à `scheduler.schedules.phil_survey` de Symfony 8.2, pour qu'un *worker* qui
+  redémarre reprenne là où le précédent s'est arrêté, envoie une seule fois une exécution manquée, et s'exécute sous le
+  verrou `scheduler_phil_survey` de `lock.factory` quand ce service existe. Le propre `scheduler.schedules.phil_survey`
+  de l'application l'emporte sur ces options ; la documentation explique comment partager le bassin et le verrou entre
+  les hôtes.
+- Suggère `ext-intl`, avec laquelle le traducteur met en forme les messages ICU des libellés qui suivent un compte.
+
+### Retiré
+
+- `schedule.lock_factory` et `schedule.state_pool`, et les arguments correspondants de `SurveySchedule` :
+  `scheduler.schedules.phil_survey` fixe le verrou et le bassin de l'horaire. Les dépendances de développement
+  abandonnent `symfony/lock` et `symfony/cache-contracts`.
+
+### Corrigé
+
+- Les libellés qui suivent un compte (`survey.errors`, `survey.results.responses`) sont des messages ICU du catalogue
+  `phil_survey+intl-icu`, qui reçoivent `{count}` : un compte de 0 ne fait plus lever au traducteur une
+  `InvalidArgumentException`, qui répondait 500, et le français met 0 et une fraction au singulier, comme le demandent
+  ses règles de pluriel. Un nombre s'imprime dans le format de la langue (`1,000,000`, `1 000 000`). Une application
+  qui redéfinit l'une de ces clés la déplace dans son propre catalogue `phil_survey+intl-icu`, en ICU MessageFormat.
+
+### Sécurité
+
+- Exige `phil/forms-bundle` 0.3, la version mineure publiée le 2026-12-01 : la 0.2.1-alpha et les versions
+  antérieures, qui acceptaient un `twig/twig` dont la 3.31.1 a corrigé le bac à sable, et ce jusqu'à la 0.2.2-alpha, ne
+  sont plus acceptées.
+- Exige `phil/url` 0.1.2-alpha, qui lit un chemin comme un navigateur l'ouvre, pour que `..` et ses encodages ne
+  franchissent plus un préfixe permis ; les versions antérieures ne sont plus acceptées.
+
+## 0.2.0-alpha - 2026-11-27
+
+### Ajouté
+
+- L'importation CSV des questions d'un questionnaire par `phil/import-wizard` : `QuestionCsvProfile`, une ligne par
+  question selon son identifiant, avec son type, son libellé, son aide, ses choix et ses rangées écrits
+  `value = label` ou par position, ses bornes, sa section et les en-têtes anglais et français habituels, un fichier de
+  1 Mio, 300 lignes et 32 cellules au plus ; `QuestionRowRule`, qui refuse dans l'essai à blanc chaque ligne que le
+  questionnaire refuserait, avec la cellule fautive ; `QuestionImportTarget`, qui remplace une question sur place en
+  gardant sa condition, la déplace vers la section que nomme une ligne, ajoute les nouvelles, crée un questionnaire qui
+  n'existe pas, et ne refuse que les lignes que le questionnaire refuse dans son ensemble ; `QuestionImports`, le
+  service public de l'essai à blanc et de l'importation.
+- La commande `phil:survey:import-questions` : l'essai à blanc ligne par ligne, et l'importation avec `--write`.
+- La cible de fuzz `survey-question-csv`, et la documentation de l'importation dans `doc/csv-import.md`.
+
+## 0.1.1-alpha - 2026-11-25
+
+### Sécurité
+
+- Les marques de participation étaient le HMAC sous `secret` lui-même, `%kernel.secret%` par défaut, avec lequel
+  d'autres bundles calculaient leurs propres empreintes. `Participations` dérive sa clé par HKDF-SHA256 sous
+  `phil_survey.participation` (`Participations::USAGE`). Les marques gardées changent : un membre qui a répondu avant la
+  mise à jour peut répondre une fois de plus, et une demande à son sujet ne trouve plus ses marques antérieures.
+
+## 0.1.0-alpha - 2026-11-24
+
+### Ajouté
+
+- Le squelette du paquet : `composer.json`, `phil-dev.php` et `composer-dependency-analyser.php`.
+- La recette Flex, dans `recipe/0.1`.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.
+- Le modèle de questionnaire : des sections, des questions de douze types — texte, texte long, courriel, nombre, date,
+  oui ou non, choix unique et multiple, classement, échelle, Net Promoter Score et matrice —, des variables calculées,
+  des fins et des quotas, chacun vérifié à sa construction ; les réponses libres vérifiées par `phil/forms-bundle`, les
+  choix, les notes, les classements et les rangées de matrice par les règles de `phil/poll`.
+- Les conditions stockées comme structures JsonLogic et évaluées par `phil/form-logic` : la condition d'une question et
+  celle d'une section lisent les questions qui les précèdent, typées ; les fins et les quotas lisent chaque question,
+  chaque rangée de matrice et chaque variable calculée.
+- Le format d'échange JSON `phil-survey/1`, borné et strict, avec son schéma JSON dans `schema/`, et les commandes
+  `phil:survey:export` et `phil:survey:import`.
+- `Submissions` : le serveur juge chaque réponse, abandonne les questions masquées, donne toutes les erreurs à la fois,
+  choisit la première fin dont la condition est remplie, et consigne la réponse avec la marque du répondant et les
+  comptes des quotas en une seule transaction.
+- Des fins avec un profil, et des redirections vérifiées par `phil/url` contre les origines que l'application permet,
+  à l'enregistrement et à l'utilisation ; jamais une redirection ouverte.
+- Des quotas croisés tenus par des compteurs atomiques — une mise à jour conditionnelle dans la transaction —, testés
+  avec des processus concurrents sur MySQL et PostgreSQL ; un quota plein écarte le répondant et ne garde rien.
+- Des réponses anonymes par défaut : aucun répondant, aucune adresse IP, un identifiant UUID v4 et seulement le jour
+  comme instant ; les marques de participation gardent un condensé à clé, sans heure ni référence à une réponse.
+- La rétroaction de séance, ouverte d'un nombre de minutes avant la séance à un nombre de minutes après, les séances
+  données par le port `FeedbackSessions`.
+- Des addenda ajoutés après l'envoi, par un jeton que seul le répondant détient, son SHA-256 gardé.
+- `Results` : les comptes de `phil/poll` à partir des réponses stockées, retenus sous le minimum du questionnaire, en
+  entier ou question par question ; les résultats montrés aux répondants après leur réponse, désactivés par défaut.
+- Une période de conservation par questionnaire, et la purge `PurgeSurveyResponses`, idempotente, sur l'horaire
+  `phil_survey` avec un verrou et un état.
+- Les modèles : le port `QuestionnaireTemplates`, les fournisseurs étiquetés `phil_survey.template_provider`, et le
+  modèle `session_feedback`.
+- Les réponses qui nomment une personne, et leurs marques, dans l'exportation et l'effacement de
+  `phil/privacy-bundle`.
+- Les pages : le questionnaire sans JavaScript, son anonymat annoncé avant la première question, la fin, les résultats
+  et l'addenda, en anglais et en français ; le contrôleur Stimulus `progress` montre une question ou une section à la
+  fois avec la progression, à côté du contrôleur `logic` de `phil/form-logic`.
+- La documentation dans `doc/` : l'installation, la configuration, les questionnaires, les réponses, les résultats avec
+  la conservation et la vie privée, les pages, les points d'extension, les tests et la référence, indexée par le README.
