@@ -8,7 +8,19 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.4.2-alpha.
 
+### Added
+
+- `signing_key_source`: the id of a service of the application's own, a `SigningKeySource`, that reads the signing
+  keys from a remote store — a secrets manager, a KMS, a vault — in place of `signing_keys`; both at once are refused
+  at build time. `WebhookSender` and the signer of `webhook.transport` sign with what it returns.
+  `CachedSigningKeySource` asks it at most once per `signing_key_lifetime` seconds, 300 by default, keeps its keys in
+  memory only, never in a shared cache, and does not remember a failure.
+- `SigningKeySource`, the port; `SigningKeys` implements it, as its own source, and is still its default.
+
 ### Changed
+
+- `WebhookSender` and `StandardWebhooksRequestSigner` take a `SigningKeySource` in place of `SigningKeys`, which is
+  one; the message of a missing signing key names `signing_key_source` too.
 
 - Requires `phil/url` 0.1.6-alpha, released beside this version; earlier versions are no longer accepted.
 

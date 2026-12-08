@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e2f7c7359de9d877bff0dda777094a2e2fb8af6ba3ba8dc078a21a5ca14dc5a6 -->
+<!-- phil-dev source-sha256=1675a90c4a82ba5ca395a7d7e82effd1c397fae7b5e49491edec96023fd4c955 -->
 # Envoi
 
 `WebhookSender::send()` fait une tentative d'une livraison : le corps, signé avec les clés de signature configurées à
@@ -60,14 +60,15 @@ Validez aussi une URL quand elle est enregistrée, et ne relayez jamais le messa
 a enregistré l'URL : il nomme le code d'état ou l'erreur de transport, ce qu'une exploration interne lirait.
 
 Sans le service `http_client` (`framework.http_client`), `send()` lance une `LogicException` ; sans clé de signature
-aussi.
+aussi. Les clés de signature peuvent venir d'un magasin distant plutôt que de `signing_keys` : voyez
+[Configuration](configuration.md#des-clés-de-signature-dans-un-magasin-distant).
 
 ## Par le composant Webhook
 
 Le composant Webhook de Symfony envoie un `RemoteEvent` à un `Subscriber` par son service `webhook.transport`, en
 direct ou mis en file comme un `SendWebhookMessage` pour Messenger. Avec `webhook_transport: true` et
 `symfony/webhook` installé, le bundle signe aussi ces livraisons, selon Standard Webhooks, avec les mêmes
-`signing_keys` :
+`signing_keys`, ou la même `signing_key_source` :
 
 ```yaml
 phil_standard_webhooks:

@@ -24,6 +24,7 @@ the work it guards share one transaction.
 |---|---|
 | Configuration: signing and verification keys, tolerance, audience, connection | Implemented and tested |
 | `VerifiedWebhookResolver`: the `VerifiedWebhook` controller argument | Implemented and tested |
+| `signing_key_source`: signing keys from a remote store, kept in memory for `signing_key_lifetime` | Implemented and tested |
 | `WebhookSender` and `DeliveryFailed` | Implemented and tested |
 | `webhook.transport` of the Webhook component, signed and guarded (`webhook_transport`) | Implemented and tested |
 | `DbalProcessedWebhooks`, its table and schema listener | Implemented and tested |
@@ -34,7 +35,7 @@ the work it guards share one transaction.
 | Document | What it covers |
 |---|---|
 | [Installation](doc/installation.md) | Requirements, registering, the table. |
-| [Configuration](doc/configuration.md) | Every key, generating keys, the services, keys that change. |
+| [Configuration](doc/configuration.md) | Every key, generating keys, the services, keys that change, signing keys from a remote store. |
 | [Receiving](doc/receiving.md) | The controller argument, the size of a body, the answers, a complete endpoint, several senders. |
 | [Sending](doc/sending.md) | `WebhookSender`, retries, failures, the guard on receiver URLs, the Webhook component, which to use. |
 | [Storage](doc/storage.md) | The table of processed ids, one receiver apart from another, claiming, the daily purge after `processed_retention`, upgrading from 0.1. |

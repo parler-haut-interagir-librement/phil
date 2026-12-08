@@ -57,13 +57,15 @@ Validate a URL when it is registered, too, and never relay a `DeliveryFailed` me
 the URL: it names the status or the transport error, which is what an internal scan would read.
 
 Without the `http_client` service (`framework.http_client`), `send()` throws a `LogicException`; without a signing
-key, too.
+key, too. The signing keys may come from a remote store rather than `signing_keys`: see
+[Configuration](configuration.md#signing-keys-from-a-remote-store).
 
 ## Through the Webhook component
 
 Symfony's Webhook component sends a `RemoteEvent` to a `Subscriber` through its `webhook.transport` service, directly
 or queued as a `SendWebhookMessage` for Messenger. With `webhook_transport: true` and `symfony/webhook` installed, the
-bundle signs those deliveries too, per Standard Webhooks, with the same `signing_keys`:
+bundle signs those deliveries too, per Standard Webhooks, with the same `signing_keys`, or the same
+`signing_key_source`:
 
 ```yaml
 phil_standard_webhooks:
