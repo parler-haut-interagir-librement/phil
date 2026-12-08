@@ -1,0 +1,156 @@
+<!-- phil-dev source-sha256=25d2a1cb9ba3c7ffea5cf6c62e3b70edfbd8cbf0cf101c3032da2b8d2b38a4b6 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/identity-client-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.3-alpha.
+
+### Sécurité
+
+- Exige `web-token/jwt-library` 4.3.1 ou plus récent, qui corrige trois avis : ECDH-SS ne lit plus une clé privée RSA
+  d'un jeu de clés comme un scalaire de courbe elliptique, PS256, PS384, PS512, RSA-OAEP et RSA1_5 ne coûtent plus des
+  secondes sans GMP, et les en-têtes partagés d'un JWE JSON ne sont plus traités de nouveau pour chaque destinataire ;
+  les versions antérieures, 4.2 comprise, ne sont plus acceptées.
+
+## 0.3.2-alpha - 2026-12-01
+
+### Sécurité
+
+- Exige `web-token/jwt-library` 4.2.6 ou plus récent, qui corrige les avis publiés le 2026-10-30 et le 2026-11-08 : la
+  longueur d'une étiquette AES-GCM, les tailles de clés de `dir`, de l'enveloppement de clés AES et de RSA, le temps de
+  RSA-OAEP et de RSA1_5, le coût d'un jeton forgé, et les clés de déchiffrement dans les traces de pile ; les versions
+  antérieures ne sont plus acceptées.
+
+## 0.3.1-alpha - 2026-11-27
+
+### Ajouté
+
+- `saml`, désactivé par défaut : les connexions de `phil/saml-sp-bundle` remises au `UserProvisioner`, pour que les
+  personnes connectées par le fournisseur d'identité SAML de leur organisation arrivent dans les mêmes comptes, créés à
+  leur première connexion. `ProvisionedSamlAccounts`, le service `phil_identity_client.saml_accounts`, est nommé dans
+  `phil_saml_sp.accounts` ; son sujet est `<key>|<identifier>`, son émetteur l'identifiant d'entité du fournisseur
+  d'identité, et les champs de l'assertion deviennent des revendications aux noms d'OpenID Connect, filtrées par
+  `claims`. Une adresse courriel n'atteint le provisionneur que depuis un fournisseur d'identité de
+  `saml.verified_email_from`. Voir [Comptes SAML](doc/fr/saml.md).
+
+## 0.3.0-alpha - 2026-11-24
+
+Un niveau que chaque connexion doit atteindre, et un plancher de démarrage à froid du magasin de rejeu. Voir
+[Authentification renforcée](doc/fr/step-up.md#le-niveau-exigé) et [Déconnexion](doc/fr/logout.md#le-plancher-de-démarrage-à-froid).
+
+### Ajouté
+
+- `elevation.required_level`, le niveau d'assurance que chaque connexion et chaque session doivent atteindre : ses
+  classes sont demandées dans les `acr_values` de chaque requête d'autorisation, une connexion dont l'`acr` ne
+  l'atteint pas échoue avec `AssuranceLevelNotReachedException`, et une session sous ce niveau, comme une session
+  commencée avant que l'exigence soit relevée, est terminée. `AssuranceLevels::required()`, `reachesRequired()` et
+  `requestedClasses()` l'exposent.
+- `back_channel_logout.cold_start_floor`, désactivé par défaut : le port `ReplayFloor` et `CacheReplayFloor`, une
+  sentinelle sans expiration dans le bassin du magasin de rejeu. Un bassin trouvé sans elle a été vidé, et le plancher
+  devient cet instant : un jeton de déconnexion dont l'`iat` précède le plancher est refusé avant que son `jti` soit
+  cherché, et une session locale ouverte avant lui est terminée avec `SessionPredatesReplayFloorException`.
+  `not_before` fixe un plancher à lui, comme un renouvellement de clés chez le fournisseur, en vigueur une fois
+  atteint.
+- `SessionRequirementsListener`, qui termine les sessions que le niveau exigé ou le plancher n'admettent plus, et les
+  cas `AssuranceNotReached` et `ReplayFloor` de `LocalSessionEndReason`.
+- Le jeton de sécurité consigne le moment où l'application a connecté l'utilisateur, sous
+  `TokenAttribute::SIGNED_IN_AT`.
+
+### Modifié
+
+- `SignInListener` et `ReplayGuardedBackChannelLogout` reçoivent l'échelle d'assurance et le plancher de rejeu comme
+  derniers arguments facultatifs.
+- [Sécurité](doc/fr/security.md) dit que l'authentificateur `oidc_login` vérifie l'`iss` de la réponse d'autorisation
+  (RFC 9207) contre l'attaque par confusion, et des tests fonctionnels le prouvent à travers le pare-feu du bundle :
+  l'émetteur du fournisseur se connecte ; un autre émetteur, ou un `iss` absent d'un fournisseur qui annonce
+  `authorization_response_iss_parameter_supported`, est refusé avant que le code soit échangé. Les tests fonctionnels
+  vident le bassin `cache.security.discovery` quand ils démarrent leur noyau.
+- Les dépendances de développement demandent la dernière version mineure de chaque dépendance (`phpbench/phpbench`
+  1.7, `symfony/http-client-contracts` 3.8).
+
+## 0.2.1-alpha - 2026-11-18
+
+La garde contre le rejeu renouvelle son verrou avant d'écrire une réclamation. Voir
+[Renouvellement des jetons](doc/fr/token-refresh.md#durée-de-vie-des-verrous).
+
+### Sécurité
+
+- `CacheReplayStore::claim()` renouvelle son verrou et vérifie qu'il est encore le sien avant d'écrire la réclamation,
+  et refuse la réclamation sinon : une lecture du bassin qui durait plus que les cinq secondes du verrou laissait une
+  autre requête prendre le verrou et réclamer le même identifiant, si bien qu'un même jeton de déconnexion pouvait être
+  accepté deux fois. Un verrou qui ne peut être libéré est laissé à son expiration.
+
+## 0.2.0-alpha - 2026-11-17
+
+Un jeton de déconnexion dont le bassin n'a pas gardé la réclamation est refusé, et
+`RefreshOutcomes::publish()` rend si le magasin a gardé le résultat.
+
+### Ajouté
+
+- `RefreshStatus::Pending` : une requête renouvelle les jetons, ou l'a fait et n'a pu partager le résultat ; les jetons
+  restent tels quels, et le jeton de renouvellement n'est jamais présenté de nouveau.
+
+### Modifié
+
+- `RefreshOutcomes::publish()` rend un `bool` : un magasin propre à l'application répond s'il a gardé le résultat.
+
+### Sécurité
+
+- `CacheReplayStore::claim()` refuse une réclamation que le bassin n'a pas gardée, son `save()` répondant `false` : le
+  jeton de déconnexion était accepté sans que son `jti` soit retenu, si bien qu'il pouvait être rejoué jusqu'à son
+  expiration.
+- `SerializedTokenRefreshListener` publie un résultat en attente avant d'appeler le fournisseur, et ne l'appelle pas
+  quand le bassin ne garde pas ce résultat ; quand le résultat est ensuite perdu, le résultat en attente empêche les
+  requêtes qui détiennent le jeton de renouvellement précédent de le présenter de nouveau. Une rotation dont le bassin
+  n'avait pas gardé le résultat laissait ces requêtes présenter le jeton remplacé, ce à quoi un fournisseur qui détecte
+  la réutilisation répond en révoquant toute la famille.
+
+## 0.1.1-alpha - 2026-11-14
+
+### Corrigé
+
+- `SerializedTokenRefreshListener` distribue `TokensRefreshed` et `RefreshTokenRejected` une fois le résultat publié,
+  appliqué à la session et le verrou libéré. Un abonné qui levait une exception laissait les jetons renouvelés non
+  publiés, si bien qu'une requête détenant encore le jeton de renouvellement précédent le présentait de nouveau à un
+  fournisseur qui l'avait déjà remplacé ; un abonné qui levait une `AuthenticationException` changeait aussi une
+  rotation en fournisseur injoignable. L'exception d'un abonné atteint encore l'appelant, après coup.
+
+## 0.1.0-alpha - 2026-11-12
+
+### Ajouté
+
+- `PhilIdentityClientBundle`, alias d'extension `phil_identity_client`, qui compose l'authentificateur `oidc_login`
+  d'un pare-feu déclaré : émetteur, identifiant client, un secret client, une clé privée ou un client public, portées,
+  revendications gardées, un algorithme de signature imposé, la revendication `sub` comme identifiant, PKCE avec
+  `S256` ; une stratégie de fixation de session `none` refusée à la construction.
+- `NativeAuthenticatorPass`, qui arrête la construction quand il manque un service natif de `oidc_login` sur lequel
+  s'appuie le bundle, ou quand l'authentificateur du pare-feu n'utilise plus PKCE avec `S256` ou ne vérifie plus la
+  signature du jeton d'identité.
+- `UserProvisioner`, le port qui change une `VerifiedIdentity` en utilisateur de l'application, avec
+  `StatelessUserProvisioner` par défaut et `IdentityUserProvider` comme fournisseur d'utilisateurs du pare-feu. Un
+  `email` ou un `phone_number` que le fournisseur ne déclare pas vérifié est laissé hors de l'identité.
+- Les jetons dont les fonctionnalités activées n'ont pas l'usage sont retirés de la session.
+- `ReturnToPolicy` et `DeclaredOriginsReturnToPolicy` : un `return_to` local lu avec l'analyseur WHATWG, gardé dans la
+  session, jamais envoyé au fournisseur, et écarté au profit de la page d'arrivée quand il est refusé.
+- `ReplayGuardedBackChannelLogout`, sur le point d'accès natif, avec le port `ReplayStore` et `CacheReplayStore` :
+  chaque `jti` accepté une fois, pendant 24 heures par défaut ; un jeton refusé journalisé sans son détail.
+- `EndedSessionListener`, qui invalide la session locale d'une session terminée chez le fournisseur, et
+  `SessionCapListener`, avec un plafond de 12 heures par défaut mesuré depuis le début de la session chez le
+  fournisseur.
+- `AssuranceLevels`, `AssuranceVoter` qui accorde `OIDC_ASSURANCE:<level>`, `acr_values` sur la requête
+  d'autorisation, `ElevationAttempts` contre un fournisseur qui refuse, et `AssuranceChallengeListener` qui répond à un
+  script par le défi de la RFC 9470.
+- `SerializedTokenRefreshListener`, à la place de l'écouteur natif de renouvellement, avec le port `RefreshOutcomes` et
+  `EncryptedRefreshOutcomes` : un renouvellement à la fois par jeton de renouvellement, les autres requêtes appliquant
+  son résultat ; une famille révoquée invalide toute la session locale.
+- Les événements `UserSignedIn`, `ProviderSessionEnded`, `LocalSessionEnded`, `ElevationRequested`,
+  `ElevationRefused`, `TokensRefreshed`, `RefreshTokenRejected` et `ReturnToDiscarded`, qui portent des identifiants
+  seulement.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.
