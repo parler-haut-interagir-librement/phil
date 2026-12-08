@@ -51,7 +51,7 @@
         "doctrine/persistence": "^4.2",
         "phil/almanac": "^0.1@dev",
         "phil/paged-media": "^0.1@dev",
-        "phil/privacy-bundle": "^0.4@dev",
+        "phil/privacy-bundle": "^0.5@dev",
         "phil/resource": "^0.1@dev",
         "phil/structured-data": "^0.1@dev",
         "phil/taxonomy-bundle": "^0.2@dev",

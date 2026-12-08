@@ -40,7 +40,7 @@
     },
     "require-dev": {
         "phil/markup": "^0.3@dev",
-        "phil/privacy-bundle": "^0.4@dev",
+        "phil/privacy-bundle": "^0.5@dev",
         "phil/sitemap": "^0.1@dev",
         "phil/sitemap-bundle": "^0.1@dev",
         "phil/structured-data": "^0.1@dev",
