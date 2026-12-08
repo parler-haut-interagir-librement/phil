@@ -1,0 +1,248 @@
+<!-- phil-dev source-sha256=fc04d44b28035ccef62785d7e9f617912e7bae6555ba4ad4f9a532203ee660fe -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/newsletter-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.2-alpha.
+
+### Modifié
+
+- Exige `phil/url` 0.1.6-alpha, publiée à côté de cette version ; les versions antérieures ne sont plus acceptées.
+
+## 0.5.1-alpha - 2026-12-02
+
+### Corrigé
+
+- Le pluriel `preferences.weeks` du catalogue `phil_newsletter+intl-icu` nomme la catégorie `one` à côté de son `=1`
+  exact, comme le demandent les règles du pluriel de l'anglais et du français pour les nombres entiers et comme le
+  cherche un outil de traduction ; le texte de `=1` reste, et `one` prend le singulier.
+
+## 0.5.0-alpha - 2026-12-01
+
+### Ajouté
+
+- `bounces.remote_event_consumers`, une liste de routes de webhook dont `MailerEventConsumer` consomme les événements
+  Mailer, une étiquette `remote_event.consumer` par route, pour que chaque profil d'expéditeur puisse envoyer ses
+  événements par son propre compte et sa propre route chez le fournisseur. Un seul nom reste valide, comme
+  `remote_event_consumers: <name>` ou sous l'ancienne clé `remote_event_consumer` ; un nom vide est refusé.
+- Un transport Mailer qui dépasse la limite de son propre `rate_limiter`, le plafond du compte chez le fournisseur
+  partagé par chaque paquet qui envoie par lui, est pris en charge : `SendDeliveryHandler` envoie le message de nouveau
+  une fois que le limiteur le permet, par un `SendDelivery` retardé, sans échec compté dans l'envoi ou son disjoncteur
+  et sans changer la livraison ; `SendConfirmationHandler` lève une `RecoverableMessageHandlingException` dont le délai
+  est celui du limiteur. [Le plafond du fournisseur](doc/fr/configuration.md#le-plafond-du-fournisseur) le fixe à côté
+  du rythme de chaque profil.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.4 et `phil/standard-webhooks-bundle` 0.4, les
+  versions mineures de leurs branches principales et aucune plus ancienne, pour que le paquet s'installe seul à côté
+  de ces bundles.
+- L'horaire `newsletter` est avec état par défaut : le bundle ajoute en tête `stateful: true` et
+  `process_only_last_missed_run: true` à `scheduler.schedules.newsletter` de Symfony 8.2, pour qu'un processus qui
+  redémarre reprenne là où le dernier s'est arrêté, envoie une fois une exécution manquée, et s'exécute sous le verrou
+  `scheduler_newsletter` de `lock.factory` quand ce service existe. Le propre `scheduler.schedules.newsletter` de
+  l'application l'emporte sur ces options ; la doc dit comment partager le pool et le verrou entre les hôtes.
+  `NewsletterSchedule::NAME` contient le nom de l'horaire.
+- Suggère `ext-intl`, avec lequel le traducteur formate les messages ICU des libellés qui suivent un compte.
+
+### Corrigé
+
+- Les libellés qui suivent un compte (`preferences.weeks`) sont des messages ICU du catalogue
+  `phil_newsletter+intl-icu`, qui reçoivent `{count}` : un compte de 0 ne fait plus lever au traducteur une
+  `InvalidArgumentException`, qui répondait 500, et le français met 0 et une fraction au singulier, comme le demandent
+  ses règles du pluriel. Un nombre est imprimé dans le format de la locale (`1,000,000`, `1 000 000`). Une application
+  qui remplace une de ces clés la déplace dans son propre catalogue `phil_newsletter+intl-icu`, en ICU MessageFormat.
+
+## 0.4.1-alpha - 2026-11-25
+
+### Sécurité
+
+- Exige `twig/twig` 3.31.1 ou plus récent. Avant lui, le bac à sable dans lequel `SandboxedTemplates` rend les gabarits
+  des administrateurs et des membres laissait `join`, `first` et `last` lire les propriétés publiques d'un objet du
+  contexte, et une affectation, un test ou un argument étalé appeler `__toString()` sans demander à la politique (avis
+  du 2026-11-24). La liste d'autorisation est inchangée ; un test rend chacun de ces cas contre un objet du contexte et
+  vérifie que rien n'en sort.
+
+## 0.4.0-alpha - 2026-11-24
+
+Une campagne est envoyée une fois approuvée, par défaut, et les tables gagnent une table, des colonnes et
+un index. Voir [Mise à niveau vers 0.3](doc/fr/campaigns.md#mise-à-niveau-vers-03).
+
+### Ajouté
+
+- L'approbation avant l'envoi : `approval.required`, actif par défaut, `approval.role` (`ROLE_NEWSLETTER_APPROVER`) et
+  `approval.four_eyes` ; `Campaigns::approve()` et `withdrawApproval()`, `Campaign::approve()`, `withdrawApproval()`
+  et `isApproved()`, l'auteur d'une campagne, `CampaignApproval` avec qui l'a approuvée et quand, `ApprovalPolicy`,
+  `ApprovalRefused` et l'événement `CampaignApproved`. Une modification d'une campagne retire son approbation ; une
+  campagne planifiée dont l'heure est venue attend son approbation.
+- Les envois : `SendRun`, un par tentative d'envoyer une campagne, son numéro, son état, ses comptes — en file,
+  envoyés, échoués, sautés, rebondis, plaintes — et ses dates, `SendRunStatus`, `SendRunCounter`, le port
+  `SendRunRepository` et `DbalSendRunRepository` sur la table `phil_newsletter_send_run`, et `SendRuns`, aux comptes
+  duquel chaque processus ajoute en une instruction ; chaque livraison d'une campagne nomme son envoi, et aucun envoi
+  n'écrit deux fois au même destinataire.
+- Le disjoncteur d'un envoi, `circuit_breaker`, actif par défaut : `BreakerPolicy` met un envoi en pause une fois que,
+  sur au moins `minimum` messages essayés depuis son début ou sa reprise, la part des plaintes, des rebonds ou des
+  échecs de transport dépasse son seuil, et lève `SendRunPaused` avec sa `PauseReason` ; `SendRuns::resume()` par un
+  opérateur remet en file ce que l'envoi retient et lève `SendRunResumed` ; `pause()` et `cancel()` pour un opérateur,
+  et `SendRunCompleted` une fois que chaque message d'un envoi a été envoyé ou sauté. Un envoi en pause retient ses
+  messages, en file.
+- `DeliveryRepository::countOfRun()`, `pendingOfRun()` et `skipPendingOfRun()`.
+- La migration à partir des tables de 0.2, testée sur MySQL 8.4 et PostgreSQL 17 à partir de tables contenant des
+  lignes.
+- `TextPart`, le `HtmlToTextConverterInterface` de Mime qui écrit la partie texte d'un message à partir de son HTML,
+  l'adresse de chaque lien web entre chevrons après ses mots, l'en-tête, les styles et ce qui est caché omis, avec une
+  cible de fuzzing.
+
+### Modifié
+
+- `NewsletterSchema::configure()` ajoute les colonnes et les index ordinaires qui manquent aux tables de l'infolettre,
+  en plus des tables qui manquent à un schéma : la comparaison du schéma introspecté avec le schéma configuré est la
+  migration.
+- `Campaign::start()` refuse une campagne qui attend son approbation, à moins qu'on lui dise que l'approbation n'est
+  pas exigée ; `Campaigns::sendNow()` commence un envoi et le nomme dans `SendCampaign`.
+- `Campaigns` reçoit les `SendRuns`, puis une `ApprovalPolicy`, un vérificateur d'autorisation, un stockage de jeton et
+  un répartiteur d'événements facultatifs ; `SendCampaignHandler` reçoit les `SendRuns` et si l'approbation est
+  exigée ; `SendDeliveryHandler` et `BounceHandler` reçoivent les `SendRuns` comme dernier argument, facultatif.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.3 et `phil/standard-webhooks-bundle` 0.2, les
+  versions mineures de leurs branches principales et aucune plus ancienne, pour que le paquet s'installe seul à côté
+  de ces bundles.
+- `SendDeliveryHandler` et `SendConfirmationHandler` reçoivent un `TransportInterface` de Mailer, le service
+  `mailer.transports`, au lieu de `MailerInterface`.
+- `ContentRenderer` tire la partie texte avec `TextPart` au lieu du `DefaultHtmlToTextConverter` de Mime, et ne décode
+  plus les entités de ce que renvoie son convertisseur.
+- Exige la dernière version mineure de chaque dépendance (`doctrine/dbal` 4.6, `twig/twig` 3.31, `phil/markup` 0.3,
+  `symfony/event-dispatcher-contracts` 3.8, …) et de chaque dépendance de développement (`doctrine/orm` 3.8,
+  `doctrine/doctrine-bundle` 3.4).
+
+### Sécurité
+
+- Un message de campagne ou une confirmation ne passe plus par `MailerInterface`, qui mettait un second message sur le
+  bus quand l'application routait `SendEmailMessage` : l'adresse de l'abonné et le lien signé de confirmation ou de
+  désabonnement attendaient dans le transport Messenger et son transport d'échec. Les gestionnaires envoient par les
+  transports de Mailer, et un refus du transport fait échouer le gestionnaire, pour que Messenger réessaie son message,
+  qui ne porte que des identifiants.
+- La partie texte d'une campagne, d'une confirmation ou d'un message d'un gabarit garde l'adresse de chaque lien : le
+  désabonnement, le centre de préférences et la confirmation d'un double consentement n'étaient que dans le `href` du
+  HTML, si bien qu'un lecteur de la partie texte n'avait aucun moyen de se désabonner ou de confirmer.
+- Chaque message porte un `TrackingHeader` qui désactive le suivi des ouvertures et des clics du fournisseur de
+  courriel : un fournisseur qui suit par défaut n'ajoute plus de pixel par destinataire ni ne réécrit les liens, les
+  liens signés compris, par son propre domaine ; `ClickTracker` seul compte les clics d'une campagne.
+- Les clés des étiquettes VERP et des empreintes de suppression étaient dérivées de `secret` à la construction du
+  conteneur, avant qu'une variable d'environnement ou `%kernel.secret%` ait sa valeur : elles étaient un HMAC de
+  l'espace réservé que contenait la configuration, une valeur que n'importe qui pouvait calculer, qui changeait avec les
+  paramètres de l'application. Un rebond forgé pouvait passer la vérification VERP, et les empreintes des adresses
+  oubliées cessaient de correspondre après un changement de paramètres. `NewsletterKey::derive()` les construit à partir
+  de la valeur de `secret` à l'exécution. Les rebonds des messages envoyés avant la mise à jour ne passent plus la
+  vérification VERP, et une adresse oubliée qui a rebondi ou porté plainte avant celle-ci peut s'abonner de nouveau ;
+  un site dont le `secret` était une valeur littérale garde ses clés.
+- La recette Flex écrivait dans `.env` une valeur d'exemple de `NEWSLETTER_SECRET` : un site qui la gardait signait ses
+  liens, ses étiquettes VERP et ses empreintes de suppression avec une clé connue de tous. La recette écrit la variable
+  vide, avec un commentaire sur la façon de la remplir, et `NewsletterKey::check()`, qu'appelle `SignedLinks`, refuse
+  une clé qui commence par `change-me` ou `changeme`, comme il refuse une clé de moins de 16 octets.
+- Le limiteur des abonnements indexait ses comptes par le HMAC de l'adresse, du client et de l'abonné sous le secret
+  lui-même, `%kernel.secret%` par défaut, la même empreinte que d'autres bundles gardaient pour la même adresse.
+  `SubscriptionRateLimiter` dérive sa clé par HKDF-SHA256 sous `phil_newsletter.subscription_limiter`
+  (`SubscriptionRateLimiter::USAGE`). Les comptes repartent à zéro à la mise à jour.
+
+## 0.3.0-alpha - 2026-11-20
+
+Le formulaire d'abonnement public est limité par défaut, si bien qu'un envoi accepté avant peut
+recevoir la réponse `429`, et une confirmation d'un double consentement va au même abonné au plus une fois en cinq
+minutes ; `subscription.rate_limit: false` désactive les limites.
+
+### Ajouté
+
+- `subscription.rate_limit`, actif par défaut : `per_ip` (`limit` 10, `interval` 1 heure), `per_address` (`limit` 5,
+  `interval` 1 heure, sur chaque site) et `resend_delay` (5 minutes), comptés par le Rate Limiter de Symfony dans le
+  pool de `rate_limiter_storage`, sous `lock.factory` quand il est défini, avec
+  `Infrastructure\RateLimiter\SubscriptionRateLimiter` et le service `phil_newsletter.subscription_limiter`. Un
+  abonnement refusé par un compte répond `429` avec le formulaire et `subscribe.error.too_many`, en anglais et en
+  français. Un intervalle ou un délai qui n'est pas une durée positive est refusé à la construction du conteneur.
+- `Application\Contract\ConfirmationThrottle`, le délai avant qu'une autre confirmation aille au même abonné, que
+  `Subscriptions` reçoit comme dernier argument, et `SubscribeOutcome::ConfirmationDelayed` : un double consentement
+  dont la confirmation a été envoyée dans le délai garde sa place, en attente, et n'envoie ni n'annonce rien.
+
+### Modifié
+
+- `SubscriptionController` reçoit le `SubscriptionRateLimiter` comme dernier argument.
+- `phil/standard-webhooks-bundle` 0.2 est accepté à côté de 0.1 dans `require-dev`.
+
+### Sécurité
+
+- Le formulaire d'abonnement public n'avait ni limite ni délai par adresse : chaque envoi d'un double consentement
+  envoyait une nouvelle confirmation à la même adresse, si bien que n'importe qui pouvait inonder une adresse qui ne
+  l'avait jamais demandé et épuiser le quota de l'expéditeur. Les comptes et les réponses sont les mêmes, que l'adresse
+  soit abonnée ou non.
+
+## 0.2.0-alpha - 2026-11-18
+
+Les identifiants, les sites, les clés, les clés d'adresse et les empreintes se comparent octet par octet sur MySQL et
+MariaDB. Voir [Mise à niveau depuis 0.1](doc/fr/storage.md#mise-à-niveau-depuis-01).
+
+### Ajouté
+
+- `NewsletterSchema::BINARY_COLUMNS`, les colonnes qui se comparent octet par octet sur MySQL et MariaDB.
+
+### Modifié
+
+- `NewsletterSchema::configure()` reçoit la plateforme de la connexion comme deuxième argument, et l'écouteur de
+  schéma la lui donne : sur MySQL et MariaDB, les colonnes de `NewsletterSchema::BINARY_COLUMNS` — identifiants, sites,
+  clés de liste et de gabarit, `email_key`, `external_id` et les empreintes — prennent le jeu de caractères `utf8mb4`
+  et la collation `utf8mb4_bin`. PostgreSQL et SQLite gardent leur valeur par défaut, qui compare déjà les octets.
+- Il accepte `phil/markup` 0.3 à côté de 0.2.
+
+### Corrigé
+
+- Sous la collation par défaut de MySQL et MariaDB, qui confond les accents, l'adresse `müller@example.com` était
+  refusée comme déjà abonnée une fois que `muller@example.com` l'était, et lue comme cet abonné ; les listes, les
+  gabarits et les abonnés du site `Acme` étaient ceux d'`acme`.
+
+## 0.1.0-alpha - 2026-11-15
+
+### Ajouté
+
+- `PhilNewsletterBundle` et sa configuration `phil_newsletter` : la clé des liens signés, la connexion, le site et
+  l'adresse de base de chaque site, les profils d'expéditeur, les clics, les rebonds, les webhooks d'audience, le rôle
+  de l'aperçu.
+- Le domaine : `MailingList`, `Subscriber`, `Membership`, `Campaign`, `Delivery`, `Template`, `Site`, `SendWindow`,
+  leurs énumérations, et les ports de dépôt sous `Domain\Contract`.
+- `Subscriptions` : l'abonnement avec des adresses vérifiées par `phil/email-address`, le double consentement, la
+  confirmation, l'adhésion, le départ d'une liste ou de toutes avec une raison anonyme, la pause, la reprise, l'oubli,
+  chacun annoncé par `AudienceChanged` ; la requête qui abonne n'attend jamais le DNS.
+- `SignedLinks` : les liens de confirmation, de désabonnement, de préférences et de clic, signés avec HMAC-SHA256,
+  vérifiés en temps constant, bornés et avec une expiration.
+- `ContentRenderer`, `SandboxedTemplates`, `RangeRefusal` et `LinkRewriter` : le Markdown par `phil/markup`, la mise
+  en page de la maison, les gabarits des administrateurs et des membres rendus dans `Twig\Sandbox\Sandbox` avec une
+  politique stricte, l'opérateur d'intervalle refusé et la sortie bornée.
+- `Campaigns`, `SendCampaignHandler`, `SendDeliveryHandler`, `SendConfirmationHandler`, `DispatchDueCampaignsHandler`
+  et `NewsletterSchedule` : des campagnes envoyées tout de suite ou à leur heure, une livraison par destinataire, les
+  vérifications à l'envoi, les fenêtres d'envoi et le rythme par les délais de Messenger ; avec `check_mail_domain`, le
+  gestionnaire de confirmation demande au DNS si le domaine de l'adresse reçoit du courriel, et un domaine sans
+  enregistrement MX, A ni AAAA, ou avec un MX nul, ne reçoit aucune confirmation, son abonnement `refused` et un avis
+  journalisé avec des identifiants seulement.
+- `SenderProfile`, `SenderProfiles`, `MessageComposer` et `RateLimiterSendThrottle` : un transport par profil par
+  `X-Transport`, le désabonnement en un clic de la RFC 8058, `List-Id`, des chemins de retour VERP, les métadonnées de
+  Mailer, le rythme par domaine de destinataire et des plafonds quotidiens sur le limiteur de débit de Symfony.
+- `ClickTracker` : des liens redirigés seulement vers les adresses que contient leur campagne, des clics au total ou
+  par destinataire, les machines écartées par méthode, en-têtes de préchargement et délai.
+- `BounceHandler`, `FetchBouncesHandler`, `ImapClient`, `ImapBounceMailbox` et `MailerEventConsumer` : les rebonds
+  d'une boîte IMAP lue par `phil/bounce-parser` en TLS implicite sur le port 993 seulement, comme le recommande la
+  RFC 8314, et des webhooks des fournisseurs, les rebonds temporaires jusqu'à un seuil, la suppression.
+- `SubscriptionController`, `ClickController`, `PreviewController`, les routes, les pages et leurs textes anglais et
+  français, et le contrôleur Stimulus de l'éditeur Markdown.
+- Les déclencheurs `newsletter.subscribed`, `newsletter.confirmed`, `newsletter.unsubscribed`, `newsletter.paused`,
+  `newsletter.resumed` et `newsletter.link_clicked`, et les actions `newsletter.send`, `newsletter.subscribe` et
+  `newsletter.unsubscribe`, pour `phil/automations`.
+- `NewsletterPrivacy` pour `phil/privacy-bundle`, et les webhooks d'audience par `phil/standard-webhooks-bundle`.
+- Les dépôts Doctrine DBAL, `NewsletterSchema` et `NewsletterSchemaListener`, testés sur MySQL 8.4 et PostgreSQL 17 ;
+  une cible de fuzzing pour les liens signés ; `lint:container` exécuté sur une application avec le bundle.
+- La recette Flex dans `recipe/0.1` : le bundle enregistré, sa configuration avec un site et un profil d'expéditeur,
+  ses routes sous `/newsletter`, et `NEWSLETTER_SECRET` dans `.env`.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.
