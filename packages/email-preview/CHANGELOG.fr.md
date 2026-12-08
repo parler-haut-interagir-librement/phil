@@ -1,0 +1,41 @@
+<!-- phil-dev source-sha256=d82590e73a2d3a0aaa946f3b47ddd59ae52a74fac476a947131f3fc5b8efb770 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/email-preview` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.1-alpha - 2026-12-01
+
+### Modifié
+
+- Exige `phil/email-templates-bundle` 0.2, la version mineure publiée le 2026-12-01, et aucune plus ancienne.
+
+## 0.1.0-alpha - 2026-11-27
+
+### Ajouté
+
+- `EmailChecker`, qui vérifie un courriel sans l'envoyer selon ses règles, `DefaultRules::all()` par défaut, et ne
+  garde aucun état entre deux courriels.
+- `CheckedEmail`, un courriel tel que les règles le lisent, son HTML analysé une seule fois par `Dom\HTMLDocument` ; lu
+  d'un `RenderedEmail` de phil/email-templates-bundle ou d'un `Symfony\Component\Mime\Email`, et refusé avec
+  `EmailTooLarge` au-delà de 2 Mio de HTML.
+- `Sending`, ce que le rendu ne dit pas : un envoi en masse, ses en-têtes, et les valeurs qui identifient le
+  destinataire.
+- L'interface `Rule`, pour ajouter ou remplacer une vérification.
+- La règle `text-part` : une partie en texte brut qui donne chaque adresse `http:`, `https:` et `mailto:` du HTML.
+- La règle `one-click-unsubscribe` : sur un envoi en masse, `List-Unsubscribe` avec une adresse `https:` et
+  `List-Unsubscribe-Post: List-Unsubscribe=One-Click`, comme les décrit la RFC 8058.
+- La règle `tracking-pixel` : aucune image distante d'un pixel ou moins, et aucune adresse d'image qui porte une valeur
+  du destinataire.
+- La règle `no-style-element` : aucun élément `<style>` qui reste une fois les styles mis en ligne.
+- La règle `max-width` : aucun élément plus large que 600 pixels par défaut, par attribut ou par style.
+- La règle `subject-length` : un avertissement au-delà de 50 caractères par défaut, comptés en graphèmes.
+- `Report` et `Finding`, avec des erreurs et des avertissements, écrits en texte, en fragment HTML échappé et en JSON.
+- `PreviewChecks` et `CheckedPreview` : chaque aperçu d'un gabarit, rendu par le `PreviewRenderer` de
+  phil/email-templates-bundle avec ses données d'exemple, et son rapport.
+- Un banc d'essai de la vérification d'une infolettre de quelque 300 Ko.
+- La documentation dans `doc/`, un fichier par sujet, indexé par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.
