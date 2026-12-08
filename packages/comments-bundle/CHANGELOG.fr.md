@@ -1,0 +1,141 @@
+<!-- phil-dev source-sha256=95145a95a372760d4966df7ecf8dd2e148d6ad67036ed34905e47e2d454c32da -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/comments-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+### Modifié
+
+- Exige la dernière version mineure de chaque dépendance (`doctrine/orm` 3.8, `doctrine/dbal` 4.6,
+  `symfony/service-contracts` 3.8) et de chaque dépendance de développement (`doctrine/doctrine-bundle` 3.4,
+  `twig/twig` 3.31, `symfony/ux-twig-component` 3.8, `phil/ux-kit` 0.5, …).
+- Les dépendances de développement exigent `twig/twig` 3.31.1 ou plus récent, qui corrige les avis sur son bac à sable
+  publiés le 2026-11-24.
+
+## 0.3.0-alpha - 2026-11-18
+
+Les sujets, auteurs et identifiants des fils et des commentaires se comparent octet par
+octet sur MySQL et MariaDB. Voir [Mise à niveau depuis 0.2](doc/fr/installation.md#mise-à-niveau-depuis-02).
+
+### Ajouté
+
+- `Infrastructure\Doctrine\BinaryKeysListener`, sur l'événement `loadClassMetadata` de l'ORM, et ses `FIELDS` : les
+  champs des entités du bundle qui se comparent octet par octet sur MySQL et MariaDB.
+
+### Modifié
+
+- Sur MySQL et MariaDB, `id`, `subject`, `author` et `resolved_by` de `phil_comment_thread` et `id`, `thread` et
+  `author` de `phil_comment` prennent le jeu de caractères `utf8mb4` et la collation `utf8mb4_bin` dans le schéma que
+  génère l'ORM, par `Infrastructure\Doctrine\BinaryKeysListener`, enregistré avec le magasin Doctrine. PostgreSQL et
+  SQLite gardent leur valeur par défaut, qui compare déjà les octets.
+
+### Sécurité
+
+- Sous la collation par défaut insensible à la casse de MySQL et MariaDB, les fils et commentaires du sujet `post:Abc`
+  étaient montrés sous `post:abc`, dont les lecteurs n'ont peut-être pas le droit de lire le premier.
+
+## 0.2.1-alpha - 2026-11-15
+
+### Ajouté
+
+- Le libellé `decided` du contrôleur, en anglais et en français, que `messages` peut remplacer.
+
+### Corrigé
+
+- Le contrôleur répond à une décision sur une suggestion arrivée en second, un `409` dont le corps nomme l'erreur
+  `decided`, par *This suggestion has already been decided.* dans la région active du panneau, puis charge de nouveau
+  les fils pour que le lecteur voie la décision qui a été gardée ; tout autre `409` dit encore *The request failed.*,
+  sans rechargement.
+
+## 0.2.0-alpha - 2026-11-14
+
+### Ajouté
+
+- `SuggestionDecided` : une décision sur une suggestion qui arrive en second, à laquelle les points d'accès répondent
+  `409` avec l'erreur `decided`.
+
+### Modifié
+
+- `ThreadRepository::decide()` ajoutée à l'interface : garde une décision sur une suggestion seulement tant que celle
+  qui est stockée est encore en attente ; `DoctrineThreadRepository` la réclame par un
+  `UPDATE … WHERE suggestion_state = 'pending'` dans la transaction du *flush* et détache un fil qui perd, son
+  gestionnaire d'entités laissé ouvert ; `InMemoryThreadRepository` garde la même règle. Un magasin de l'application
+  doit l'implémenter.
+
+### Corrigé
+
+- Deux décisions sur la même suggestion, `accept()`, `reject()` ou `applySuggestion()`, ne réussissent plus toutes les
+  deux avec la dernière écrite : la première est gardée, la seconde lève `SuggestionDecided`.
+
+## 0.1.0-alpha - 2026-11-13
+
+### Ajouté
+
+- `Anchor` : où se trouve un passage — un bloc, le chemin d'un champ dans ses données et des positions de caractères
+  dans le texte du champ, ou un texte brut — avec le passage lui-même et jusqu'à 32 caractères de contexte de chaque
+  côté ; `InvalidComment` pour ce dont on ne peut faire une ancre, un fil ou un commentaire, et `CommentsException`
+  pour chaque exception du bundle.
+- `Thread` et `Comment` : une discussion sur un passage ou sur la page entière, ouverte ou résolue, attachée ou
+  orpheline, avec un remplacement suggéré — sur un passage seulement — en attente, accepté ou rejeté, et ses
+  commentaires en texte brut ; auteurs et acteurs nommés par des identifiants stables, un identifiant contenant `@`
+  refusé par `Member` ; mappés pour Doctrine comme les tables `phil_comment_thread` et `phil_comment` ; `Suggestion`,
+  `ThreadStatus` et `SuggestionState`.
+- `Passage` et `InlineHtml` : les textes où les passages sont cherchés, le texte du HTML en ligne tel qu'un navigateur
+  le lit, et un passage de celui-ci remplacé avec chaque balise gardée.
+- `Reanchoring` : un passage retrouvé par son texte exact dans des textes modifiés — son champ d'abord, puis son bloc,
+  puis une autre occurrence des mêmes mots ; puis par son contexte ; puis par son ancienne place, de façon
+  déterministe —, ou disparu ; les contextes comparés octet par octet, pour qu'un champ où le passage revient partout
+  coûte un temps borné par sa longueur ; `AnchoringBench` et la cible de fuzz `reanchoring`.
+- `Comments` : des fils ouverts sur un passage ou, avec `openOnPage`, sur la page entière, auxquels on répond, modifiés,
+  supprimés, résolus, rouverts, leurs suggestions acceptées, rejetées ou appliquées à un document UJO, et déplacés avec
+  leurs passages par `reanchor`, `reanchorDocument` et `reanchorText`, qui laissent tranquilles les fils de la page ;
+  `CommentWritten` et `CommentDeleted`, annoncés au répartiteur d'événements quand il est donné ;
+  `Discussion` ; `CommentPolicy` et `DefaultCommentPolicy` ; `AuthorProvider` et `AuthorDirectory` ; `NotFound` et
+  `CommentRefused`.
+- `UjoPassages` : les textes d'un document UJO par bloc et chemin, HTML en ligne ou source brute, et un passage
+  remplacé dans celui-ci.
+- `ThreadRepository` et `CommentRepository` ; `DoctrineThreadRepository` et `DoctrineCommentRepository`, sur le
+  gestionnaire d'entités ; `InMemoryThreadRepository` et `InMemoryCommentRepository`, pour les tests, étiquetés
+  `kernel.reset` et vidés entre les requêtes.
+- `PhilCommentsBundle`, configuré sous `phil_comments` : `store`, `entity_manager`, `author_provider`, `policy`,
+  `author_directory`, `aria_roles` et `kit_subdirectory` ; les tables mappées pour Doctrine ; le jeton CSRF du
+  contrôleur ajouté aux jetons sans état de FrameworkBundle, et `CsrfProtectionPass`, qui arrête le conteneur avec un
+  message quand `framework.csrf_protection` est faux ; le contrôleur et la feuille de style mappés dans l'extension
+  d'AssetMapperBundle quand il est activé.
+- `CommentsController`, `CommentsRequest`, `DiscussionJson`, `Routes` et les routes dans `config/routes.php` : lister,
+  ouvrir, répondre, résoudre, rouvrir, accepter, rejeter, modifier et supprimer, chacune soumise à l'en-tête propre du
+  contrôleur, au `Sec-Fetch-Site` du navigateur, à la vérification CSRF sans état de Symfony du jeton `phil_comments`
+  sur chaque `POST` (la liste, un `GET`, n'en porte aucun), à un auteur et à la politique de l'application.
+- `ClientConfig` : la configuration du contrôleur pour une ressource et un lecteur, avec le nom de son témoin CSRF, si
+  le panneau offre de commenter la page entière et, avec `phil/mentions-bundle` activé, l'adresse de la recherche de
+  membres, et si les rôles de WAI-ARIA 1.3 sont écrits ; `open` sans ancre, pour un fil sur la page entière.
+- `PageCommentsComponent`, le composant Twig `PhilComments:Page` : les commentaires sur une page entière dessinés par
+  le serveur avec les recettes de la trousse PHIL UX — `Alert`, `Badge`, `Button`, `Card`, `Field`, `Textarea` —,
+  trouvées sous le sous-répertoire du Toolkit (`KitComponents`, `KitSubdirectoryPass`) ; `PageController`, `PageForm`
+  et la route dans `config/page_routes.php` : des formulaires simples qui ouvrent, répondent, modifient, suppriment,
+  résolvent et rouvrent sans JavaScript, à une adresse signée, sous la vérification CSRF sans état et la politique de
+  l'application, de retour à la page ou à `stopped.html.twig`, qui garde le texte envoyé ; leurs libellés en anglais
+  et en français, domaine `phil_comments`.
+- Le contrôleur Stimulus `comments` : une sélection dans un champ de l'éditeur de blocs offre de commenter ou de
+  suggérer, les fils listés à côté de l'éditeur dans l'ordre de leurs passages, les passages surlignés par l'API CSS
+  Custom Highlight et suivis pendant que la personne qui écrit tape, les fils orphelins signalés comme tels, les
+  commentaires sur la page entière et leur formulaire, sur une page avec ou sans éditeur, les réponses, résoudre et
+  rouvrir, modifier et supprimer, les suggestions acceptées dans l'éditeur, les libellés en anglais et en français, un
+  nouveau jeton CSRF avec chaque `POST`, les rôles `comment` et `suggestion` de WAI-ARIA 1.3 et `aria-details` d'un
+  passage vers ses commentaires sur demande ; chargé paresseusement ; ses
+  modules — passages,
+  requêtes, le jeton à double soumission, les éléments du panneau, les libellés — et
+  les tests des modules purs sous l'exécuteur de tests de Node.
+- Les zones de texte du panneau et de la page avec l'autocomplétion `@` de `phil/mentions-bundle`, quand sa recherche
+  de membres est connue.
+- La feuille de style `comments.css`, sur des propriétés personnalisées qui suivent PHIL UX ou les couleurs propres à
+  la page.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.
