@@ -1,0 +1,90 @@
+<!-- phil-dev source-sha256=8fa5d3486c721857486769fff88309a7cdf7eccdfa14d5370d652b549ad1073e -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/slides` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.3-alpha - 2026-12-01
+
+### Sécurité
+
+- Exige `phil/paged-media` 0.1.2-alpha, qui met un délai d'expiration sur ses appels au coffre et n'accepte plus les
+  versions vulnérables de ses propres dépendances ; les versions antérieures ne sont plus acceptées.
+
+## 0.1.2-alpha - 2026-11-25
+
+### Modifié
+
+- Les dépendances de développement exigent `twig/html-extra` 3.31.1 ou plus récent, qui corrige les avis sur son bac à
+  sable publiés le 2026-11-24.
+
+### Sécurité
+
+- Exige `twig/twig` 3.31.1 ou plus récent, qui corrige les avis sur son bac à sable publiés le 2026-11-24.
+
+## 0.1.1-alpha - 2026-11-24
+
+### Modifié
+
+- Les tests Node résolvent `@hotwired/stimulus` vers leur bouchon avec un crochet synchrone donné à
+  `module.registerHooks()`, sur le fil de chargement, au lieu de `module.register()`, que Node déclare obsolète
+  (DEP0205).
+- Exige la dernière version mineure de chaque dépendance (`twig/twig` 3.31, `symfony/ux-twig-component` 3.8,
+  `phil/markup` 0.3) et de chaque dépendance de développement (`symfony/ux-toolkit` 3.8, `twig/html-extra` 3.31).
+
+## 0.1.0-alpha - 2026-11-18
+
+### Ajouté
+
+- `Slicer` : un document UJO coupé en diapositives à ses blocs séparateurs, `delimiter` et `pageBreak`, à ses titres
+  jusqu'à un niveau, aux deux, ou automatiquement ; des classes `pageStyle` et des sauts de `pageNumber` par
+  diapositive ; les diapositives vides écartées ; le titre de chaque diapositive ; un identifiant de présentation tiré
+  de l'empreinte des blocs ; au plus 500 diapositives et 64 niveaux d'imbrication.
+- Les notes de l'orateur retirées de ce que voit l'auditoire, où qu'elles soient imbriquées : les blocs `container` de
+  la classe des notes, et l'air `note` de tout bloc, que `phil/markup` donne au bloc qui suit un commentaire HTML ; la
+  note d'un séparateur, ou d'un titre qui ouvre une diapositive, gardée avec la diapositive qu'il ferme.
+- `CommentDirectives` : une note faite seulement de directives Marp lue comme directives de sa diapositive — `_class`
+  et `_paginate` pour la diapositive, `class` et `paginate` pour elle et les suivantes —, les autres listées sur la
+  présentation ; une cible de fuzz, `comment-directives`.
+- `Directives` : les directives globales `title`, `lang`, `class`, `paginate`, `header`, `footer`, `size` et
+  `headingDivider` lues dans les métadonnées d'une source, celles qui ne sont pas gardées listées sur la présentation.
+- `Deck`, `Slide` avec `showsNumber()`, `DeckSettings`, `SplitMode`, `AspectRatio`, `NotesPageSize`, et les exceptions
+  `DeckRefused` et `InvalidOption` sous `SlidesException`.
+- `DeckReader` : des présentations à partir d'un document, de son JSON UJO, d'une lecture de `phil/markup`, ou d'une
+  source lue par `phil/markup` au niveau configuré, jusqu'à une taille.
+- `SlideRenderer` : chaque diapositive, et ses notes à part, rendues par le service `Ujo` de `phil/ujo-bundle`.
+- Les fonctions Twig `slides_deck`, `slides_markup`, `slides_content`, `slides_notes`, `slides_fragment_class` et
+  `slides_kit`.
+- Les gabarits `@PhilSlides/deck.html.twig`, `presenter.html.twig`, `presenter_page.html.twig`, `layout.html.twig`,
+  `print.html.twig` et `_slide.html.twig` : une présentation lue dans l'ordre sans script, les notes seulement dans la
+  vue de présentateur ; chaque bouton et lien dessiné avec la recette `Button` de la trousse PHIL UX ou de la trousse
+  Shadcn, testé avec les deux.
+- Les routes de présentateur de `config/routes.php`, importées par l'application quand elle les veut : la vue de
+  présentateur et le PDF avec les notes, `PresenterController`, pour le rôle `presenter_role` seulement
+  (`ROLE_SLIDES_PRESENTER` par défaut, 403 pour tous les autres, avant qu'aucune présentation soit cherchée), jamais
+  mises en cache ; les présentations provenant des `PresentedDecks` de l'application, comme une `Presentation`, aucune
+  par défaut (`NoPresentedDecks`).
+- Le contrôleur Stimulus `deck` : une diapositive à la fois, les fragments un par un, le clavier, le plein écran,
+  l'adresse sur la diapositive courante, une région active.
+- Le contrôleur Stimulus `presenter` : la diapositive courante et ses notes, la diapositive suivante, une minuterie avec
+  le temps restant.
+- Chaque fenêtre d'une présentation gardée à la même position par un `BroadcastChannel`, sans serveur.
+- Les feuilles de style `slides.css`, sur les jetons de PHIL UX, sinon ceux de la trousse Shadcn, avec des états `isX`
+  et `hasX`, des couleurs mélangées en OKLCH, le mouvement réduit respecté et une diapositive par page imprimée, et
+  `slides-print.css`.
+- `DeckPrint` : le corps, la règle `@page` de `phil/paged-media` et le document d'une présentation imprimée, une page par
+  diapositive, les notes sur une page en portrait sur demande ; `DeckPdf` : son PDF par `phil/paged-media-bundle`.
+- La configuration `phil_slides`, avec `presenter_role`, `layout` et `kit_subdirectory` ; le niveau Markdown `all` par
+  défaut, le HTML brut laissé au refus des blocs `raw` par `phil/ujo-bundle` ; la passe de compilation
+  `SlidesServicesPass` ; les ressources associées pour AssetMapper.
+- Les libellés en anglais et en français, dans le domaine de traduction `phil_slides`.
+- La recette Flex `recipe/0.1` : le bundle, `config/packages/phil_slides.yaml` avec le rôle de présentateur, et
+  `config/routes/phil_slides.yaml` avec l'importation des routes de présentateur en commentaire.
+- La documentation dans `doc/` : l'installation et la trousse, la configuration, la rédaction et les notes dans des
+  commentaires HTML, l'affichage d'une présentation, la vue de présentateur, ses routes et leur sécurité, l'exportation
+  en PDF, les points d'extension, les tests et la référence.
+- Un banc d'essai d'une présentation de deux cents diapositives coupée, lue à partir de Markdown et rendue.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.
