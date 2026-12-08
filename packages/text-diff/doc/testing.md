@@ -3,11 +3,20 @@
 ## The library's tests
 
 The suite `tests/Unit` tests each tokenizer on exact tokens and on giving its text back; the algorithm on exact scripts
-— the example of Myers' paper among them —, on the bound of edits and on the joining of white space, and, for every
-pair of token lists up to five tokens of two letters and three tokens of three letters, that the script gives both
-lists back, is normalized and is shortest, against a longest common subsequence computed separately; the change list
-and its offsets in code points; the HTML of plain text and of markup; the pairing of documents — kept, changed,
-moved, added, removed, nested, past the bound — and their HTML.
+— the example of Myers' paper among them —, on the bound of edits and on the joining of white space, and, for every pair
+of token lists up to five tokens of two letters and three tokens of three letters, that the script gives both lists
+back, is normalized and is shortest, against a longest common subsequence computed separately; the change list and its
+offsets in code points; the HTML of plain text and of markup; the pairing of documents — kept, changed, moved, added,
+removed, nested, past the bound — and their HTML; the three-way merge on exact chunks and, for every triple of lists up
+to three tokens of two letters, that its chunks give the base and both sides back and that a side left alone merges
+cleanly into the other.
+
+The fuzz targets `tokenizer` and `three-way-merge` run the tokenizers and the merge on inputs nobody wrote, from the
+seeds of `tests/Fuzz/corpus/`:
+
+```sh
+vendor/bin/phil-dev fuzz tokenizer three-way-merge
+```
 
 From the monorepo root:
 

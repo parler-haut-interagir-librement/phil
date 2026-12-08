@@ -16,8 +16,8 @@ use Phil\Ujo\Html\HtmlRenderer;
 use Phil\Ujo\Normalizer;
 
 /**
- * The library in one object: two texts compared by words, lines, paragraphs or HTML, two UJO documents compared block
- * by block, and either difference written as HTML.
+ * The library in one object: two texts compared by words, lines, paragraphs or HTML, two edits of one text merged
+ * against their base, two UJO documents compared block by block, and either difference written as HTML.
  *
  * `$maxEdits` bounds the search of each comparison: two texts that differ by more tokens than that, once their common
  * start and end are set aside, are shown as the old middle deleted and the new one inserted. `$normalizer` checks each
@@ -86,6 +86,21 @@ final readonly class TextDiff
     public function html(string $old, string $new): Diff
     {
         return $this->compare($old, $new, Tokenizer::Html);
+    }
+
+    /**
+     * Two texts that both come from `$base` merged: what only one side changed is taken, the same change made on both
+     * sides is taken once, and a stretch of the base changed differently on each side is left as a conflict, with the
+     * base and both proposals. Lines merge like `diff3`; words suit two people editing the same paragraph.
+     *
+     * @throws InvalidText when a text is not valid UTF-8
+     */
+    public function merge(string $base, string $ours, string $theirs, Tokenizer $tokenizer = Tokenizer::Words): Merge
+    {
+        return new Merge(
+            new Merger($this->myers)->merge($tokenizer->tokens($base), $tokenizer->tokens($ours), $tokenizer->tokens($theirs)),
+            $tokenizer,
+        );
     }
 
     /**

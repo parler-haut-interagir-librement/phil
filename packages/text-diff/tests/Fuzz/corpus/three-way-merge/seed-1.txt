@@ -1,0 +1,6 @@
+The quick brown fox.
+It jumps.
+The slow brown fox.
+It jumps.
+The quick brown dog.
+It runs.

@@ -30,6 +30,53 @@ final readonly class Myers
      */
     public function diff(array $old, array $new): array
     {
+        return self::group(self::spaces(self::group($this->runs($old, $new))));
+    }
+
+    /**
+     * The tokens both lists keep, each old position paired with its new one, in order. White space kept between two
+     * changes stays paired here: a merge must not see a change where neither side made one.
+     *
+     * @param list<string> $old
+     * @param list<string> $new
+     *
+     * @return array<int, int>
+     */
+    public function matches(array $old, array $new): array
+    {
+        $matches = [];
+        $oldPosition = 0;
+        $newPosition = 0;
+
+        foreach ($this->runs($old, $new) as [$kind, $tokens]) {
+            $length = \count($tokens);
+
+            if (OperationKind::Equal === $kind) {
+                for ($offset = 0; $offset < $length; ++$offset) {
+                    $matches[$oldPosition + $offset] = $newPosition + $offset;
+                }
+            }
+
+            if (OperationKind::Insert !== $kind) {
+                $oldPosition += $length;
+            }
+
+            if (OperationKind::Delete !== $kind) {
+                $newPosition += $length;
+            }
+        }
+
+        return $matches;
+    }
+
+    /**
+     * @param list<string> $old
+     * @param list<string> $new
+     *
+     * @return list<array{OperationKind, list<string>}>
+     */
+    private function runs(array $old, array $new): array
+    {
         $start = 0;
         $end = min(\count($old), \count($new));
 
@@ -45,13 +92,11 @@ final readonly class Myers
 
         // The common start and end stay whole runs: cut into single tokens, they made two texts alike cost as much as
         // their length in arrays built and gathered again (26 ms for two identical texts of 60 KiB).
-        $runs = [
+        return [
             [OperationKind::Equal, \array_slice($old, 0, $start)],
             ...$this->search(\array_slice($old, $start, \count($old) - $start - $tail), \array_slice($new, $start, \count($new) - $start - $tail)),
             [OperationKind::Equal, \array_slice($old, \count($old) - $tail)],
         ];
-
-        return self::group(self::spaces(self::group($runs)));
     }
 
     /**

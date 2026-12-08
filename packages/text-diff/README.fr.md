@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1805092f9231ddb7c0aa30d33d27e942f10522b33f6b53cace3b5210cfcf9464 -->
+<!-- phil-dev source-sha256=a57f69e0d472ec58765f192df199b93f806c10066a195dd73e615fcffb090ac4 -->
 # phil/text-diff
 
 **Ce qui a changé entre deux textes, mot par mot, paragraphe par paragraphe ou bloc par bloc — affiché en HTML ou
@@ -13,9 +13,9 @@ sous forme de liste structurée de changements avec leurs positions.
 
 Il s'adresse à toute application PHP qui conserve des versions de ce que les gens écrivent et doit montrer ce qui a
 bougé entre deux d'entre elles : l'historique des révisions d'un article, d'une page ou d'un wiki, la relecture d'une
-modification proposée, les segments d'une traduction dont la source a changé, la vérification d'un document avant sa
-nouvelle publication. `phil/content-bundle` conserve les versions de ses contenus ; cette bibliothèque permet à une
-application d'en montrer les différences.
+modification proposée et sa fusion avec les modifications faites depuis, les segments d'une traduction dont la source a
+changé, la vérification d'un document avant sa nouvelle publication. `phil/content-bundle` conserve les versions de ses
+contenus ; cette bibliothèque permet à une application d'en montrer les différences.
 
 C'est une simple bibliothèque PHP dont les seuls prérequis sont `ext-mbstring` et `phil/ujo`. La
 comparaison suit l'algorithme de différence en O(ND) d'Eugene W. Myers, exécuté après avoir mis de côté le début et la
@@ -24,10 +24,10 @@ reste est affiché comme remplacé en entier, ce qui limite le temps et la mémo
 l'autre. La sortie est déterministe.
 
 La conception est sobre : un `Tokenizer` découpe un texte en jetons qui le redonnent octet pour octet ; `Myers` trouve
-le script ; un `Diff` contient ses `Operation` et énumère ses `Change` ; `HtmlFormatter` écrit le HTML. Pour les
-documents, `DocumentDiffer` apparie les blocs de chaque niveau par identifiant en `BlockChange` avec leurs
-`FieldChange`, rassemblés dans un `DocumentDiff` dont `DocumentFormatter` produit le rendu par `phil/ujo`. `TextDiff`
-réunit le tout.
+le script ; un `Diff` contient ses `Operation` et énumère ses `Change` ; `HtmlFormatter` écrit le HTML ; `Merger`
+fusionne deux modifications d'une même base en un `Merge` de `MergeChunk`. Pour les documents, `DocumentDiffer` apparie
+les blocs de chaque niveau par identifiant en `BlockChange` avec leurs `FieldChange`, rassemblés dans un `DocumentDiff`
+dont `DocumentFormatter` produit le rendu par `phil/ujo`. `TextDiff` réunit le tout.
 
 ## État
 
@@ -41,6 +41,7 @@ réunit le tout.
 | Liste de changements : insertions, suppressions et remplacements avec leurs positions en points de code | Implémenté et testé |
 | Documents UJO : blocs appariés par identifiant à chaque niveau, conservés, modifiés, déplacés, ajoutés ou retirés ; valeurs comparées par chemin | Implémenté et testé |
 | HTML de la différence de deux documents, chaque bloc rendu par `phil/ujo` et marqué | Implémenté et testé |
+| Fusion à trois versions de deux modifications contre leur base : changements d'un côté, changements faits pareils, conflits avec la base et les deux propositions | Implémenté et testé |
 | Listes de valeurs autres que des blocs, alignées par contenu plutôt que par position | Pas commencé : elles sont comparées par indice |
 
 ## Documentation
@@ -51,8 +52,9 @@ réunit le tout.
 | [Comparer des textes](doc/fr/texts.md) | `TextDiff`, les découpeurs, les opérations, les changements et la borne de modifications. |
 | [Sortie HTML](doc/fr/html.md) | `HtmlFormatter` : texte brut et HTML, ce qui est marqué et ce qui est conservé, la mise en forme. |
 | [Comparer des documents](doc/fr/documents.md) | Les documents UJO bloc par bloc : appariement, déplacements, chemins des champs, blocs imbriqués, HTML. |
+| [Fusionner trois textes](doc/fr/merge.md) | `merge()` : deux modifications d'une même base, leurs morceaux, les conflits et comment les résoudre. |
 | [Versions des contenus](doc/fr/versions.md) | Montrer les différences entre deux versions conservées par `phil/content-bundle`. |
-| [Exceptions](doc/fr/exceptions.md) | `TextDiffException` et ses deux exceptions. |
+| [Exceptions](doc/fr/exceptions.md) | `TextDiffException` et ses trois exceptions. |
 | [Points d'extension](doc/fr/extension-points.md) | Les ports, les arguments et les données qu'une application choisit ou remplace. |
 | [Tests](doc/fr/testing.md) | Les tests et le seuil de mutation de la bibliothèque, et comment tester du code qui montre des différences. |
 | [Référence](doc/fr/reference.md) | Chaque type de la bibliothèque, avec son rôle. |

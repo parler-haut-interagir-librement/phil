@@ -112,6 +112,32 @@ final class MyersTest extends TestCase
         }
     }
 
+    public function testMatchesPairEveryKeptTokenInOrder(): void
+    {
+        foreach ([...$this->pairs('ab', 4), ...$this->pairs('abc', 3)] as [$old, $new]) {
+            $matches = new Myers(1000)->matches($old, $new);
+            $previousOld = -1;
+            $previousNew = -1;
+
+            foreach ($matches as $oldPosition => $newPosition) {
+                self::assertGreaterThan($previousOld, $oldPosition);
+                self::assertGreaterThan($previousNew, $newPosition);
+                self::assertSame($old[$oldPosition], $new[$newPosition]);
+                $previousOld = $oldPosition;
+                $previousNew = $newPosition;
+            }
+
+            self::assertCount($this->lcs($old, $new), $matches, implode('', $old).' / '.implode('', $new));
+        }
+    }
+
+    public function testMatchesKeepTheWhiteSpaceThatADifferenceJoinsToItsChanges(): void
+    {
+        self::assertSame([1 => 1, 3 => 3], new Myers(1000)->matches(['a', ' ', 'b', '.'], ['c', ' ', 'd', '.']));
+        self::assertSame([], new Myers(0)->matches(['a', 'x'], ['b', 'x', 'c']));
+        self::assertSame([0 => 0, 1 => 2], new Myers(1000)->matches(['a', 'b'], ['a', 'x', 'b']));
+    }
+
     public function testOperationText(): void
     {
         self::assertSame('ab c', new Operation(OperationKind::Equal, ['ab', ' ', 'c'])->text());

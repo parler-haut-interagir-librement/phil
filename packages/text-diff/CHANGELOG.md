@@ -6,7 +6,17 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.2-alpha.
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `TextDiff::merge()`, the three-way merge of two edits of one base, by words by default or by any `Tokenizer`: a
+  `Merge` of `MergeChunk`s in reading order, each `MergeChunkKind` unchanged, ours, theirs, both — the same change made
+  on both sides, taken once — or conflict, with the text of the base and of both sides. `Merge::isClean()`,
+  `conflicts()`, `text()` — which throws the new `UnresolvedConflict` while a conflict is left — and `resolve()`,
+  which lets the caller write each conflict: one side, both, or conflict markers.
+- The fuzz target `three-way-merge`: the chunks give the three texts back, and a side left alone merges into the
+  other.
 
 ### Changed
 
