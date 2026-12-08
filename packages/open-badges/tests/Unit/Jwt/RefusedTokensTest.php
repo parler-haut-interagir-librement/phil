@@ -113,7 +113,7 @@ final class RefusedTokensTest extends TestCase
     {
         $signer = $this->ed25519();
         $public = $signer->publicJwk();
-        $key = new class($public) implements VerificationKey {
+        $key = new readonly class($public) implements VerificationKey {
             /**
              * @param array<string, string> $public
              */

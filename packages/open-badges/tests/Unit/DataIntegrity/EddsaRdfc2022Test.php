@@ -143,7 +143,7 @@ final class EddsaRdfc2022Test extends TestCase
         $document = $this->alumni();
         $secured = $suite->sign($document, $this->signer(), self::METHOD, new DateTimeImmutable('2023-02-24T23:36:38Z'));
         $public = $this->signer()->publicJwk();
-        $key = new class($public) implements VerificationKey {
+        $key = new readonly class($public) implements VerificationKey {
             /**
              * @param array<string, string> $public
              */
