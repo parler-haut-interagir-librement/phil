@@ -174,7 +174,7 @@ final class Client
             throw InvalidValue::because('A public key of a client holds text members of a public key only: '.implode(', ', self::KEY_MEMBERS).'.');
         }
 
-        $algorithm = SigningAlgorithm::tryFrom($strings['alg'] ?? '');
+        $algorithm = SigningAlgorithm::fromJose($strings['alg'] ?? '');
         $kid = $strings['kid'] ?? '';
 
         if (!$algorithm instanceof SigningAlgorithm || 1 !== preg_match('/^[\x21-\x7e]{1,128}$/D', $kid) || $algorithm->keyType() !== ($strings['kty'] ?? null) || 'sig' !== ($strings['use'] ?? 'sig')) {
@@ -184,7 +184,7 @@ final class Client
         [$curve, $members] = match ($algorithm) {
             SigningAlgorithm::RS256 => [null, ['n', 'e']],
             SigningAlgorithm::ES256 => ['P-256', ['x', 'y']],
-            SigningAlgorithm::EdDSA => ['Ed25519', ['x']],
+            SigningAlgorithm::Ed25519 => ['Ed25519', ['x']],
         };
 
         if ($curve !== ($strings['crv'] ?? null) || [] !== array_diff(array_keys($strings), ['kty', 'kid', 'alg', 'use', 'crv', ...$members]) || \count(array_intersect(array_keys($strings), $members)) !== \count($members)) {

@@ -5,15 +5,16 @@ declare(strict_types=1);
 namespace Phil\OpenBadges\Key;
 
 use Jose\Component\Core\JWK;
-use Jose\Component\Signature\Algorithm\EdDSA;
+use Jose\Component\Signature\Algorithm\Ed25519;
 use Override;
 use Phil\OpenBadges\Contract\Signer;
 use Phil\OpenBadges\Encoding\Base64Url;
 use Phil\OpenBadges\Exception\InvalidBadge;
+use Phil\OpenBadges\Jwt\Algorithms;
 use SensitiveParameter;
 
 /**
- * An Ed25519 private key, signing with the `EdDSA` algorithm of `web-token/jwt-library`: the key of JSON Web Tokens and
+ * An Ed25519 private key, signing with the `Ed25519` algorithm of `web-token/jwt-library`: the key of JSON Web Tokens and
  * of `eddsa-rdfc-2022` Data Integrity proofs.
  */
 final readonly class Ed25519Signer implements Signer
@@ -49,13 +50,13 @@ final readonly class Ed25519Signer implements Signer
     #[Override]
     public function algorithm(): string
     {
-        return 'EdDSA';
+        return Algorithms::ED25519;
     }
 
     #[Override]
-    public function signatureAlgorithm(): EdDSA
+    public function signatureAlgorithm(): Ed25519
     {
-        return new EdDSA();
+        return new Ed25519();
     }
 
     #[Override]

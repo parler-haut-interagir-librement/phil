@@ -24,8 +24,8 @@ use Throwable;
  * base64url, is read too.
  *
  * The key is loaded once, when the object is made: an OpenSSL key for RS256 and ES256, the libsodium secret key for
- * EdDSA. Each signature then costs the signature only, not the conversion of the JSON Web Key; keep the object to keep
- * that saving, as the key sources do.
+ * Ed25519. Each signature then costs the signature only, not the conversion of the JSON Web Key; keep the object to
+ * keep that saving, as the key sources do.
  */
 final readonly class PrivateKey implements Signer
 {
@@ -50,9 +50,9 @@ final readonly class PrivateKey implements Signer
         $values = ['kid' => $kid ?? Base64Url::encode(random_bytes(12)), 'alg' => $algorithm->value, 'use' => 'sig'];
 
         return self::of($algorithm, match ($algorithm) {
-            SigningAlgorithm::RS256 => JWKFactory::createRSAKey(self::RSA_BITS, $values),
-            SigningAlgorithm::ES256 => JWKFactory::createECKey('P-256', $values),
-            SigningAlgorithm::EdDSA => JWKFactory::createOKPKey('Ed25519', $values),
+            SigningAlgorithm::RS256 => new JWKFactory()->rsa(self::RSA_BITS, $values),
+            SigningAlgorithm::ES256 => new JWKFactory()->ec('P-256', $values),
+            SigningAlgorithm::Ed25519 => new JWKFactory()->okp('Ed25519', $values),
         });
     }
 
@@ -68,7 +68,7 @@ final readonly class PrivateKey implements Signer
         try {
             $jwk = match (true) {
                 str_starts_with($material, '{') => new JWK($values + self::object($material)),
-                str_starts_with($material, '-----BEGIN ') => JWKFactory::createFromKey($material, null, $values),
+                str_starts_with($material, '-----BEGIN ') => new JWKFactory()->fromKey($material, null, $values),
                 default => new JWK($values + self::ed25519Secret($material)),
             };
         } catch (Throwable) {
@@ -137,7 +137,7 @@ final readonly class PrivateKey implements Signer
         [$type, $curve, $members] = match ($algorithm) {
             SigningAlgorithm::RS256 => ['RSA', null, ['n', 'e', 'd', 'p', 'q']],
             SigningAlgorithm::ES256 => ['EC', 'P-256', ['x', 'y', 'd']],
-            SigningAlgorithm::EdDSA => ['OKP', 'Ed25519', ['x', 'd']],
+            SigningAlgorithm::Ed25519 => ['OKP', 'Ed25519', ['x', 'd']],
         };
         $missing = array_filter($members, static fn (string $member): bool => !\is_string($all[$member] ?? null) || '' === $all[$member]);
 
@@ -169,7 +169,7 @@ final readonly class PrivateKey implements Signer
             return \is_string($value) ? Base64Url::decode($value) : '';
         };
 
-        if (SigningAlgorithm::EdDSA === $algorithm) {
+        if (SigningAlgorithm::Ed25519 === $algorithm) {
             $seed = $member('d');
 
             if (\SODIUM_CRYPTO_SIGN_SEEDBYTES !== \strlen($seed)) {

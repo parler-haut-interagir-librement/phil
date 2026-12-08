@@ -641,13 +641,13 @@ abstract class RepositoryTestCase extends TestCase
     public function testSigningKeys(): void
     {
         $now = new DateTimeImmutable('2026-11-14 10:00:00');
-        $this->keys()->save(SigningKey::create('second', SigningAlgorithm::EdDSA, 'plain.b', ['kid' => 'second'], $now->modify('+1 hour')), SigningKey::create('first', SigningAlgorithm::ES256, 'plain.a', ['kid' => 'first'], $now));
+        $this->keys()->save(SigningKey::create('second', SigningAlgorithm::Ed25519, 'plain.b', ['kid' => 'second'], $now->modify('+1 hour')), SigningKey::create('first', SigningAlgorithm::ES256, 'plain.a', ['kid' => 'first'], $now));
         $this->clear();
 
         self::assertSame(['first', 'second'], array_map(static fn (SigningKey $key): string => $key->kid(), $this->keys()->all()));
         $first = $this->keys()->get('first');
         self::assertNotNull($first);
-        self::assertSame([SigningAlgorithm::ES256, 'plain.a', ['kid' => 'first']], [$first->algorithm(), $first->privateMaterial(), $first->publicJwk()]);
+        self::assertSame([SigningAlgorithm::ES256, 'plain.a', ['kid' => 'first', 'alg' => 'ES256']], [$first->algorithm(), $first->privateMaterial(), $first->publicJwk()]);
         $first->activate($now);
         $this->keys()->save($first);
         $this->clear();

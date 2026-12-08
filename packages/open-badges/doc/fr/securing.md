@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6fab2677414db66d0f985c06da7ab7a08f717966574ad9a3f95f7eda296df7d5 -->
+<!-- phil-dev source-sha256=50644e576a77c9f288e7ec15692d3ab54f029c532d6ba1157ab382babe0c773d -->
 # Sécuriser
 
 Un titre est sécurisé de l'une des deux façons que reconnaît Open Badges 3.0. Les deux se vérifient hors ligne avec
@@ -7,7 +7,7 @@ la clé publique de l'émetteur.
 | | JSON Web Token | Data Integrity |
 |---|---|---|
 | Forme | Un jeton compact : `header.claims.signature` | Le document JSON avec une `proof` |
-| Clés | Ed25519 (`EdDSA`) ou RSA (`RS256`) | Ed25519 (`eddsa-rdfc-2022`) |
+| Clés | Ed25519 (`Ed25519`, `EdDSA` encore vérifié) ou RSA (`RS256`) | Ed25519 (`eddsa-rdfc-2022`) |
 | Octets signés | L'en-tête et les revendications du jeton | Le SHA-256 des formes canoniques des options de la preuve et du document |
 | Préféré par | La plupart des vérificateurs et des sacs à dos de badges | Les portefeuilles de Verifiable Credentials, les relevés d'apprentissage |
 

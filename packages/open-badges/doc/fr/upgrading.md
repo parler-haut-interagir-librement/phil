@@ -1,5 +1,16 @@
-<!-- phil-dev source-sha256=63e0c2551fe236f7b86518ae000adf548c6ac0abf36383e5bb78301079ba7764 -->
+<!-- phil-dev source-sha256=471074e30ef679ee512cc82791d64156b68ee40fee2a5b801b5ee7e99251e2e4 -->
 # Mise à niveau
+
+## De 0.4 à 0.5
+
+Les clés Ed25519 signent avec l'`alg` `Ed25519` de la RFC 9864, et non plus `EdDSA`, qu'elle déprécie. Les octets de
+la signature sont les mêmes, comme les preuves `eddsa-rdfc-2022` ; seul l'en-tête d'un nouveau jeton change.
+
+- `Ed25519Signer::algorithm()` et `Ed25519Key::algorithm()` retournent `Ed25519` ; `Ed25519Signer::signatureAlgorithm()`
+  est l'`Ed25519` de la bibliothèque. Le code qui les compare à `EdDSA` les compare à `Ed25519`.
+- Les jetons émis avant, et ceux d'autres émetteurs encore signés avec `EdDSA`, se vérifient encore avec une clé
+  Ed25519, et une clé de vérification propre à l'application dont `algorithm()` est `EdDSA` vérifie encore les deux.
+- `web-token/jwt-library` 4.3.1 ou plus récente est exigée.
 
 ## De 0.2 à 0.3
 
@@ -42,7 +53,7 @@ gestion de clés, retourne un `SignatureAlgorithm` qui signe par le service, et 
 
 `verify(string $data, string $signature): bool` est remplacée par `jwk(): JWK`, la clé publique que le vérificateur
 remet à la bibliothèque avec l'algorithme que nomme `algorithm()`. Une clé de vérification propre à l'application
-retourne sa JSON Web Key publique ; son `algorithm()` est `EdDSA` ou `RS256`, tout autre ne vérifiant rien.
+retourne sa JSON Web Key publique ; son `algorithm()` est `Ed25519` (ou `EdDSA`, son ancien nom) ou `RS256`, tout autre ne vérifiant rien.
 
 ### Clés
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=51f3415f980fcb28a6dc5d594ca3e89326b2caecbe527827e0fe4522b673978d -->
+<!-- phil-dev source-sha256=a1bc88189055257d6b79cd20045fb0d29223cbeabebd772f6a4cbe4ede5a0534 -->
 # phil/open-badges-bundle
 
 **Les Open Badges dans une application Symfony : l'émetteur configuré une fois, son profil et ses clés publiés, ses
@@ -20,7 +20,7 @@ configurés, et le côté public de l'émetteur.
 
 | Partie | État |
 |---|---|
-| L'émetteur et sa clé tirés de la configuration (EdDSA ou RS256), les constructeurs d'attestations, d'endossements, de relevés d'apprentissage et de listes d'état | Implémenté et testé |
+| L'émetteur et sa clé tirés de la configuration (Ed25519 ou RS256), les constructeurs d'attestations, d'endossements, de relevés d'apprentissage et de listes d'état | Implémenté et testé |
 | La sécurisation par jetons Web JSON ou par preuves Data Integrity | Implémenté et testé |
 | Le profil de l'émetteur avec son Multikey, son JSON Web Key Set | Implémenté et testé |
 | Les Bitstring Status Lists servies à partir des `StatusLists` de l'application | Implémenté et testé |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b43cfb0ccda7fad3cc54b811f1661ccab8ae621016a2da266b7c67ad1a5f8116 -->
+<!-- phil-dev source-sha256=aa3b57b68af4ec85613e190dca28ba074f3700be26d28d71ab057282d5831f7b -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_identity_provider`. Chaque option a une valeur par défaut, sauf les
@@ -134,7 +134,7 @@ phil_identity_provider:
 | `external.link_verified_email` | `false` | Si une identité dont le fournisseur a vérifié l'adresse se lie au compte qui a vérifié la même adresse, au lieu de demander à la personne de se connecter d'abord. |
 | `external.register` | `true` | Si une identité externe inconnue crée un compte. |
 | `oidc.issuer` | `null` | L'adresse https sous laquelle les clients connaissent le fournisseur, sans barre oblique finale. |
-| `oidc.algorithm` | `RS256` | L'algorithme des nouvelles clés de signature : `RS256`, `ES256` ou `EdDSA`. |
+| `oidc.algorithm` | `RS256` | L'algorithme des nouvelles clés de signature : `RS256`, `ES256` ou `Ed25519` (`EdDSA`, le nom que la RFC 9864 déprécie, est lu comme `Ed25519`). |
 | `oidc.code_lifetime` | `60` | Secondes de validité d'un code d'autorisation, 600 au plus. |
 | `oidc.access_token_lifetime` | `600` | Secondes de validité d'un jeton d'accès. |
 | `oidc.id_token_lifetime` | `600` | Secondes de validité d'un jeton d'identité. |

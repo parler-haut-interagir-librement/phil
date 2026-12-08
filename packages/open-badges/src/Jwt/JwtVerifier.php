@@ -6,6 +6,7 @@ namespace Phil\OpenBadges\Jwt;
 
 use DateTimeImmutable;
 use Jose\Component\Core\AlgorithmManager;
+use Jose\Component\Core\JWK;
 use Jose\Component\Signature\JWSVerifier;
 use Jose\Component\Signature\Serializer\CompactSerializer;
 use JsonException;
@@ -50,7 +51,9 @@ final readonly class JwtVerifier
     {
         [$header, $claims] = self::peek($token);
 
-        if (($header['alg'] ?? null) !== $this->key->algorithm()) {
+        $signed = $header['alg'] ?? null;
+
+        if (!\is_string($signed) || !Algorithms::matches($this->key->algorithm(), $signed)) {
             throw InvalidCredential::because(\sprintf('The credential is not signed with %s.', $this->key->algorithm()));
         }
 
@@ -58,10 +61,14 @@ final readonly class JwtVerifier
             throw InvalidCredential::because('A credential token marks no header parameter critical and encodes its claims.');
         }
 
-        $algorithm = Algorithms::of($this->key->algorithm());
+        $algorithm = Algorithms::of($signed);
+        // The library refuses a key whose `alg` is the other name of Ed25519; the names were matched above.
+        $members = $this->key->jwk()->all();
+        unset($members['alg']);
+        $jwk = new JWK($members);
 
         try {
-            $verified = new JWSVerifier(new AlgorithmManager([$algorithm]))->verifyWithKey(new CompactSerializer()->unserialize($token), $this->key->jwk(), 0);
+            $verified = new JWSVerifier(new AlgorithmManager([$algorithm]))->verifyWithKey(new CompactSerializer()->unserialize($token), $jwk, 0);
         } catch (Throwable) {
             $verified = false;
         }

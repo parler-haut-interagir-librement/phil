@@ -6,6 +6,7 @@ namespace Phil\IdentityProviderBundle\Application\Jose;
 
 use Jose\Component\Core\AlgorithmManager;
 use Jose\Component\Core\JWK;
+use Jose\Component\Signature\Algorithm\Ed25519;
 use Jose\Component\Signature\Algorithm\EdDSA;
 use Jose\Component\Signature\Algorithm\ES256;
 use Jose\Component\Signature\Algorithm\RS256;
@@ -29,6 +30,9 @@ use Throwable;
  * member. The library then verifies the signature with the one algorithm of the key — `none` and HMAC are never
  * registered —, refusing a header that names another. The reader checks nothing of the claims: the expiry, the issuer
  * and the audience are the caller's.
+ *
+ * Tokens are written with `Ed25519`, the name RFC 9864 gives the algorithm; `EdDSA`, the name it deprecates, is still
+ * read, in a header or in a key, so that the tokens and client keys issued before keep verifying.
  */
 final class Jws
 {
@@ -77,9 +81,10 @@ final class Jws
             throw VerificationFailed::because('The token names a key the provider does not publish.');
         }
 
-        $algorithm = SigningAlgorithm::tryFrom($header['alg']);
+        $algorithm = SigningAlgorithm::fromJose($header['alg']);
+        $keyAlgorithm = $key->has('alg') && \is_string($key->get('alg')) ? SigningAlgorithm::fromJose($key->get('alg')) : null;
 
-        if (!$algorithm instanceof SigningAlgorithm || !$key->has('alg') || $algorithm->value !== $key->get('alg') || !self::verifies($token, $key, $algorithm)) {
+        if (!$algorithm instanceof SigningAlgorithm || $algorithm !== $keyAlgorithm || !self::verifies($token, $key, $header['alg'])) {
             throw VerificationFailed::because('The signature of the token does not verify.');
         }
 
@@ -117,26 +122,32 @@ final class Jws
         return [self::object(Base64Url::decode($parts[0])), self::object(Base64Url::decode($parts[1]))];
     }
 
-    private static function verifies(string $token, JWK $key, SigningAlgorithm $algorithm): bool
+    /**
+     * The key loses its `alg`, already checked against the header: the library refuses an `Ed25519` key for a token
+     * still signed with `EdDSA`, and the reverse.
+     */
+    private static function verifies(string $token, JWK $key, string $name): bool
     {
+        $members = $key->all();
+        unset($members['alg']);
+
         try {
-            return new JWSVerifier(self::algorithms($algorithm))->verifyWithKey(new CompactSerializer()->unserialize($token), $key, 0);
+            return new JWSVerifier(new AlgorithmManager([self::algorithm($name)]))->verifyWithKey(new CompactSerializer()->unserialize($token), new JWK($members), 0);
         } catch (Throwable) {
             return false;
         }
     }
 
-    private static function algorithms(SigningAlgorithm $algorithm): AlgorithmManager
+    /**
+     * @param string $name an `alg` that `SigningAlgorithm::fromJose()` reads
+     */
+    private static function algorithm(string $name): SignatureAlgorithm
     {
-        return new AlgorithmManager([self::algorithm($algorithm)]);
-    }
-
-    private static function algorithm(SigningAlgorithm $algorithm): SignatureAlgorithm
-    {
-        return match ($algorithm) {
-            SigningAlgorithm::RS256 => new RS256(),
-            SigningAlgorithm::ES256 => new ES256(),
-            SigningAlgorithm::EdDSA => new EdDSA(),
+        return match ($name) {
+            SigningAlgorithm::LEGACY_EDDSA => new EdDSA(), // @phpstan-ignore new.deprecatedClass (verifying only, which RFC 9864 still allows)
+            SigningAlgorithm::Ed25519->value => new Ed25519(),
+            SigningAlgorithm::ES256->value => new ES256(),
+            default => new RS256(),
         };
     }
 

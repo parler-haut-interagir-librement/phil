@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b5db8be904ce2b7c0340b37f0c1481765f00629a4b8a1b827898600adbbea5ae -->
+<!-- phil-dev source-sha256=d09fb4b3bdd188582f4392acf2f717ba1a828b1fbbd757de8d66c1fb738d9999 -->
 # Tests
 
 ## Les tests de la bibliothèque
@@ -16,8 +16,8 @@ de ses exemples sous forme de Multikey. La canonicalisation réussit aussi tous 
 RDFC-1.0 du W3C.
 
 Deux jetons émis par la version 0.1, dans `tests/Fixtures`, gardent les jetons stables d'une version à la suivante :
-un jeton `EdDSA` signé avec cette paire de clés, qui se vérifie encore et est signé de nouveau avec les mêmes octets,
-et un jeton `RS256`, qui se vérifie avec sa clé publique.
+un jeton `EdDSA` signé avec cette paire de clés, qui se vérifie encore et, signé de nouveau, ne diffère que par l'`alg`
+de son en-tête, maintenant `Ed25519` ; et un jeton `RS256`, qui se vérifie avec sa clé publique.
 
 ## Clés de test
 

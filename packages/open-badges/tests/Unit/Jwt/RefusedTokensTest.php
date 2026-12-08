@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\OpenBadges\Tests\Unit\Jwt;
 
 use DateTimeImmutable;
+use Jose\Component\Core\JWK;
 use Phil\OpenBadges\Contract\VerificationKey;
 use Phil\OpenBadges\DataIntegrity\DidKeyMethods;
 use Phil\OpenBadges\Encoding\Base64Url;
@@ -45,17 +46,19 @@ final class RefusedTokensTest extends TestCase
         yield 'none' => ['none'];
         yield 'an HMAC' => ['HS256'];
         yield 'another asymmetric algorithm' => ['ES256'];
-        yield 'a case variant' => ['eddsa'];
+        yield 'a case variant' => ['ed25519'];
+        yield 'a case variant of the deprecated name' => ['eddsa'];
+        yield 'Ed448' => ['Ed448'];
         yield 'RSA-PSS' => ['PS256'];
     }
 
     #[DataProvider('foreignAlgorithms')]
-    public function testAnEd25519KeyPinsEdDsa(string $algorithm): void
+    public function testAnEd25519KeyPinsItsAlgorithm(string $algorithm): void
     {
         $signer = $this->ed25519();
         $signed = $this->part(['alg' => $algorithm]).'.'.$this->part(['iss' => self::ISSUER]);
 
-        $this->assertRefused('The credential is not signed with EdDSA.', $signer->verificationKey(), $signed.'.'.Base64Url::encode(Signatures::sign($signer, $signed)));
+        $this->assertRefused('The credential is not signed with Ed25519.', $signer->verificationKey(), $signed.'.'.Base64Url::encode(Signatures::sign($signer, $signed)));
     }
 
     public function testATokenWithoutAlgorithmIsRefused(): void
@@ -63,7 +66,7 @@ final class RefusedTokensTest extends TestCase
         $signer = $this->ed25519();
         $signed = $this->part(['typ' => 'vc+jwt']).'.'.$this->part(['iss' => self::ISSUER]);
 
-        $this->assertRefused('The credential is not signed with EdDSA.', $signer->verificationKey(), $signed.'.'.Base64Url::encode(Signatures::sign($signer, $signed)));
+        $this->assertRefused('The credential is not signed with Ed25519.', $signer->verificationKey(), $signed.'.'.Base64Url::encode(Signatures::sign($signer, $signed)));
     }
 
     public function testAnUnsignedTokenIsRefused(): void
@@ -71,7 +74,7 @@ final class RefusedTokensTest extends TestCase
         $signed = $this->part(['alg' => 'none']).'.'.$this->part(['iss' => self::ISSUER]);
 
         $this->assertRefused('The credential is not signed with RS256.', $this->rsa()->verificationKey(), $signed.'.');
-        $this->assertRefused('The credential is not signed with EdDSA.', $this->ed25519()->verificationKey(), $signed.'.');
+        $this->assertRefused('The credential is not signed with Ed25519.', $this->ed25519()->verificationKey(), $signed.'.');
     }
 
     public function testAnRsaPublicKeyIsNeverAnHmacSecret(): void
@@ -94,7 +97,7 @@ final class RefusedTokensTest extends TestCase
     {
         $token = new JwtSigner($this->rsa())->sign(['issuer' => self::ISSUER]);
 
-        $this->assertRefused('The credential is not signed with EdDSA.', $this->ed25519()->verificationKey(), $token);
+        $this->assertRefused('The credential is not signed with Ed25519.', $this->ed25519()->verificationKey(), $token);
     }
 
     public function testATokenSignedByAnotherKeyOfTheSameAlgorithmIsRefused(): void
@@ -104,6 +107,33 @@ final class RefusedTokensTest extends TestCase
 
         $this->assertRefused('The signature of the credential does not verify.', $this->rsa()->verificationKey(), $rsa);
         $this->assertRefused('The signature of the credential does not verify.', $this->ed25519()->verificationKey(), $ed25519);
+    }
+
+    public function testAKeyOfItsOwnStillNamedEdDsaVerifiesAnEd25519Token(): void
+    {
+        $signer = $this->ed25519();
+        $public = $signer->publicJwk();
+        $key = new readonly class($public) implements VerificationKey {
+            /**
+             * @param array<string, string> $public
+             */
+            public function __construct(private array $public)
+            {
+            }
+
+            public function algorithm(): string
+            {
+                return 'EdDSA';
+            }
+
+            public function jwk(): JWK
+            {
+                return new JWK(['alg' => 'EdDSA'] + $this->public);
+            }
+        };
+        $token = new JwtSigner($signer, self::METHOD)->sign(['issuer' => self::ISSUER]);
+
+        self::assertSame(self::ISSUER, new JwtVerifier($key)->verify($token)['iss'] ?? null);
     }
 
     public function testAnRsaTokenVerifies(): void

@@ -33,7 +33,7 @@ final readonly class RsaPublicKey
     public static function fromPem(string $pem, ?string $keyId = null): self
     {
         try {
-            $values = JWKFactory::createFromKey($pem)->all();
+            $values = new JWKFactory()->fromKey($pem)->all();
         } catch (Throwable $throwable) {
             throw InvalidToken::because('The public key is not a key in PEM.', $throwable);
         }

@@ -14,7 +14,7 @@ use Jose\Component\Signature\Algorithm\SignatureAlgorithm;
 interface Signer
 {
     /**
-     * The JSON Web Algorithm name, the name of `signatureAlgorithm()`: `EdDSA`, `RS256`.
+     * The JSON Web Algorithm name, the name of `signatureAlgorithm()`: `Ed25519`, `RS256`.
      */
     public function algorithm(): string;
 

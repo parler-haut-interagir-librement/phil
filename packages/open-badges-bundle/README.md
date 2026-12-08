@@ -19,7 +19,7 @@ public side of the issuer.
 
 | Part | State |
 |---|---|
-| The issuer and its key from configuration (EdDSA or RS256), the builders of credentials, endorsements, learner records and status lists | Implemented and tested |
+| The issuer and its key from configuration (Ed25519 or RS256), the builders of credentials, endorsements, learner records and status lists | Implemented and tested |
 | Securing as JSON Web Tokens or Data Integrity proofs | Implemented and tested |
 | The issuer's profile with its Multikey, its JSON Web Key Set | Implemented and tested |
 | Bitstring Status Lists served from the application's `StatusLists` | Implemented and tested |

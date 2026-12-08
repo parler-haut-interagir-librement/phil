@@ -50,13 +50,22 @@ phil/privacy-bundle. See [Upgrading from 0.4](doc/installation.md#upgrading-from
   deployment, each caps its own processes.
 - `RelyingParty::verifyRegistration()` given no moment checks the certificates of an attestation at the time of
   Symfony's `Clock::get()`, no longer at the system's: a test that freezes the clock freezes it too.
+- Ed25519 keys sign with the `alg` `Ed25519` of RFC 9864, no longer `EdDSA`, which it deprecates: the header of the
+  tokens, the key set and the discovery document say `Ed25519`; the signature bytes are unchanged.
+  `SigningAlgorithm::EdDSA` is renamed `SigningAlgorithm::Ed25519`, stored as `Ed25519`. `EdDSA` is still read, as
+  `Ed25519`: in `oidc.algorithm`, in the `alg` of a client's key, and in the header and key of a token to verify, so
+  that the tokens issued before and the client assertions signed with it keep verifying
+  (`SigningAlgorithm::fromJose()`). A stored signing key is published with the `alg` of its row. See [Upgrading from
+  0.4](doc/installation.md#upgrading-from-04).
+- `PrivateKey` builds its keys through an instance of `JWKFactory`, no longer its static methods, deprecated in
+  `web-token/jwt-library` 4.3.0.
 
 ### Security
 
-- Requires `web-token/jwt-library` 4.2.10 or later in 4.2, or 4.3.1 or later, which fix three advisories: ECDH-SS no
-  longer reads an RSA private key of a key set as an elliptic curve scalar, PS256, PS384, PS512, RSA-OAEP and RSA1_5 no
-  longer cost seconds without GMP, and the shared headers of a JSON JWE are no longer processed again for each
-  recipient; earlier versions, and 4.3.0, are no longer accepted.
+- Requires `web-token/jwt-library` 4.3.1 or later, which fixes three advisories: ECDH-SS no longer reads an RSA private
+  key of a key set as an elliptic curve scalar, PS256, PS384, PS512, RSA-OAEP and RSA1_5 no longer cost seconds without
+  GMP, and the shared headers of a JSON JWE are no longer processed again for each recipient; earlier versions, 4.2
+  included, are no longer accepted.
 - The sign-in with a passkey, which anyone signed out may post, and its registration read the answer with
   `RequestBody::read()` of phil/safe-http: a `Content-Length` that declares more than `Passkeys::MAX_RESPONSE` is
   refused with `passkey.refused` before a byte is read, where the body was read to one byte past the limit first; an

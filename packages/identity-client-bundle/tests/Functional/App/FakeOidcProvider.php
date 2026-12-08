@@ -61,7 +61,7 @@ final class FakeOidcProvider
 
     public static function key(): JWK
     {
-        return self::$key ??= JWKFactory::createRSAKey(2048, ['use' => 'sig', 'kid' => bin2hex(random_bytes(8))]);
+        return self::$key ??= new JWKFactory()->rsa(2048, ['use' => 'sig', 'kid' => bin2hex(random_bytes(8))]);
     }
 
     /**

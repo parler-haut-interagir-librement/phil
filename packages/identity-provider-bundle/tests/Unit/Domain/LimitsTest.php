@@ -91,17 +91,17 @@ final class LimitsTest extends TestCase
 
     public function testTheHeaderOfAToken(): void
     {
-        $key = PrivateKey::generate(SigningAlgorithm::EdDSA, 'kid-1');
+        $key = PrivateKey::generate(SigningAlgorithm::Ed25519, 'kid-1');
         $header = json_decode(Base64Url::decode(explode('.', Jws::encode(['sub' => 'a'], $key))[0]), true);
-        self::assertSame(['alg' => 'EdDSA', 'kid' => 'kid-1', 'typ' => 'JWT'], $header);
+        self::assertSame(['alg' => 'Ed25519', 'kid' => 'kid-1', 'typ' => 'JWT'], $header);
 
         $header = json_decode(Base64Url::decode(explode('.', Jws::encode(['sub' => 'a'], $key, ['typ' => 'at+jwt']))[0]), true);
-        self::assertSame(['alg' => 'EdDSA', 'kid' => 'kid-1', 'typ' => 'at+jwt'], $header);
+        self::assertSame(['alg' => 'Ed25519', 'kid' => 'kid-1', 'typ' => 'at+jwt'], $header);
     }
 
     public function testAClaimIsWrittenWithoutEscapingSlashesNorLetters(): void
     {
-        $key = PrivateKey::generate(SigningAlgorithm::EdDSA);
+        $key = PrivateKey::generate(SigningAlgorithm::Ed25519);
         $payload = Base64Url::decode(explode('.', Jws::encode(['iss' => 'https://example.com/a', 'name' => 'Émile'], $key))[1]);
 
         self::assertSame('{"iss":"https://example.com/a","name":"Émile"}', $payload);
@@ -110,10 +110,10 @@ final class LimitsTest extends TestCase
     public function testTheJsonOfATokenIsAtMost16LevelsDeepAndAnObject(): void
     {
         $secret = sodium_crypto_sign_secretkey(sodium_crypto_sign_keypair());
-        $key = PrivateKey::fromMaterial(SigningAlgorithm::EdDSA, 'kid', Base64Url::encode($secret));
+        $key = PrivateKey::fromMaterial(SigningAlgorithm::Ed25519, 'kid', Base64Url::encode($secret));
         $keys = static fn (string $kid): ?JWK => 'kid' === $kid ? new JWK($key->publicJwk()) : null;
         $token = static function (string $claims) use ($secret): string {
-            $input = Base64Url::encode('{"alg":"EdDSA","kid":"kid"}').'.'.Base64Url::encode($claims);
+            $input = Base64Url::encode('{"alg":"Ed25519","kid":"kid"}').'.'.Base64Url::encode($claims);
 
             return $input.'.'.Base64Url::encode(sodium_crypto_sign_detached($input, $secret));
         };
@@ -133,8 +133,8 @@ final class LimitsTest extends TestCase
 
     public function testASignatureThatIsNotTheKeysIsRefused(): void
     {
-        $key = PrivateKey::generate(SigningAlgorithm::EdDSA, 'kid');
-        $other = PrivateKey::generate(SigningAlgorithm::EdDSA, 'kid');
+        $key = PrivateKey::generate(SigningAlgorithm::Ed25519, 'kid');
+        $other = PrivateKey::generate(SigningAlgorithm::Ed25519, 'kid');
 
         $this->expectException(VerificationFailed::class);
 

@@ -554,7 +554,7 @@ final class PhilIdentityProviderBundleTest extends TestCase
         self::assertSame([['path' => '/keys/current.pem', 'kid' => null], ['path' => '/keys/previous.pem', 'kid' => 'previous']], $file->getArgument(0));
         $algorithm = $file->getArgument(1);
         self::assertInstanceOf(Definition::class, $algorithm);
-        self::assertSame(['EdDSA'], $algorithm->getArguments());
+        self::assertSame(['Ed25519'], $algorithm->getArguments());
         self::assertNull($file->getArgument(2));
         self::assertFalse($container->hasDefinition(RotateKeysCommand::class));
 

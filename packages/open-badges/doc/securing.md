@@ -6,7 +6,7 @@ public key.
 | | JSON Web Token | Data Integrity |
 |---|---|---|
 | Form | A compact token: `header.claims.signature` | The JSON document with a `proof` |
-| Keys | Ed25519 (`EdDSA`) or RSA (`RS256`) | Ed25519 (`eddsa-rdfc-2022`) |
+| Keys | Ed25519 (`Ed25519`, `EdDSA` still verified) or RSA (`RS256`) | Ed25519 (`eddsa-rdfc-2022`) |
 | Signed bytes | The token's header and claims | The SHA-256 of the canonical forms of the proof's options and of the document |
 | Preferred by | Most verifiers and backpacks | Wallets of Verifiable Credentials, learner records |
 

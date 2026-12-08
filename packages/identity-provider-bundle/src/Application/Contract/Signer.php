@@ -20,7 +20,7 @@ interface Signer
     /**
      * The signature of the JWS signing input — the encoded header, a dot and the encoded payload — as JWA writes it
      * (RFC 7518): the RSASSA-PKCS1-v1_5 bytes for RS256, `r` and `s` of 32 bytes each for ES256, the 64 bytes of
-     * Ed25519 for EdDSA.
+     * the signature for Ed25519 (RFC 9864).
      */
     public function sign(string $input): string;
 

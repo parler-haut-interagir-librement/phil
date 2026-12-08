@@ -132,7 +132,7 @@ phil_identity_provider:
 | `external.link_verified_email` | `false` | Whether an identity whose provider verified an address links to the account that verified the same address, instead of asking the person to sign in first. |
 | `external.register` | `true` | Whether an unknown external identity creates an account. |
 | `oidc.issuer` | `null` | The https address clients know the provider by, without a trailing slash. |
-| `oidc.algorithm` | `RS256` | The algorithm of new signing keys: `RS256`, `ES256` or `EdDSA`. |
+| `oidc.algorithm` | `RS256` | The algorithm of new signing keys: `RS256`, `ES256` or `Ed25519` (`EdDSA`, the name RFC 9864 deprecates, is read as `Ed25519`). |
 | `oidc.code_lifetime` | `60` | Seconds an authorization code lasts, at most 600. |
 | `oidc.access_token_lifetime` | `600` | Seconds an access token lasts. |
 | `oidc.id_token_lifetime` | `600` | Seconds an ID token lasts. |

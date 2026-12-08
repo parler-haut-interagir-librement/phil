@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8b5338bb018330628e5cc179c909ee67a45a743952819e6bb01276df83a96368 -->
+<!-- phil-dev source-sha256=7b11d9e78d814b73984ac70b37e59b32624d4554edc714c59c571ce6649df0cb -->
 # Référence
 
 ## `Phil\OpenBadges`
@@ -22,7 +22,7 @@
 | `Contract\VerificationMethods` | Trouve la clé que nomme une méthode de vérification. |
 | `Contract\ContextLoader` | Donne le contexte JSON-LD d'une URL. |
 | `Contract\DocumentFetcher` | Lit le document DID d'un `did:web` à son adresse. |
-| `Key\Ed25519Signer`, `Key\Ed25519Key` | `EdDSA` par `web-token/jwt-library` ; JSON Web Keys et Multikeys. |
+| `Key\Ed25519Signer`, `Key\Ed25519Key` | `Ed25519` par `web-token/jwt-library` ; JSON Web Keys et Multikeys. |
 | `Key\RsaSigner`, `Key\RsaKey` | `RS256` par `web-token/jwt-library`, un module de 2048 à 8192 bits ; lue depuis un PEM ou depuis une JSON Web Key. |
 
 ## Sécuriser et vérifier

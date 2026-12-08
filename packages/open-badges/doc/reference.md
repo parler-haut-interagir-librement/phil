@@ -21,7 +21,7 @@
 | `Contract\VerificationMethods` | Finds the key a verification method names. |
 | `Contract\ContextLoader` | Gives the JSON-LD context of a URL. |
 | `Contract\DocumentFetcher` | Reads the DID document of a `did:web` at its address. |
-| `Key\Ed25519Signer`, `Key\Ed25519Key` | `EdDSA` through `web-token/jwt-library`; JSON Web Keys and Multikeys. |
+| `Key\Ed25519Signer`, `Key\Ed25519Key` | `Ed25519` through `web-token/jwt-library`; JSON Web Keys and Multikeys. |
 | `Key\RsaSigner`, `Key\RsaKey` | `RS256` through `web-token/jwt-library`, a modulus of 2048 to 8192 bits; read from PEM or from a JSON Web Key. |
 
 ## Securing and verifying

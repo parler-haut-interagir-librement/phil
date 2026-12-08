@@ -25,7 +25,7 @@ if (!is_string($autoload)) {
 
 require $autoload;
 
-$key = new JWK(PrivateKey::generate(SigningAlgorithm::EdDSA, 'fuzz')->publicJwk());
+$key = new JWK(PrivateKey::generate(SigningAlgorithm::Ed25519, 'fuzz')->publicJwk());
 
 /** @var PhpFuzzer\Config $config */
 $config->setTarget(static function (string $input) use ($key): void {

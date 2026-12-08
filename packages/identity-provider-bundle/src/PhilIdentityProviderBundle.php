@@ -230,7 +230,7 @@ final class PhilIdentityProviderBundle extends AbstractBundle
                 ->addDefaultsIfNotSet()
                 ->children()
                     ->scalarNode('issuer')->info('The issuer: the https address clients know the provider by, without a trailing slash.')->defaultNull()->end()
-                    ->enumNode('algorithm')->info('The algorithm of new signing keys.')->values(array_map(static fn (SigningAlgorithm $algorithm): string => $algorithm->value, SigningAlgorithm::cases()))->defaultValue(SigningAlgorithm::RS256->value)->end()
+                    ->enumNode('algorithm')->info('The algorithm of new signing keys; "EdDSA", the name RFC 9864 deprecates, is read as "Ed25519".')->beforeNormalization()->ifTrue(static fn (mixed $value): bool => SigningAlgorithm::LEGACY_EDDSA === $value)->then(static fn (): string => SigningAlgorithm::Ed25519->value)->end()->values(array_map(static fn (SigningAlgorithm $algorithm): string => $algorithm->value, SigningAlgorithm::cases()))->defaultValue(SigningAlgorithm::RS256->value)->end()
                     ->integerNode('code_lifetime')->info('The seconds an authorization code lasts, at most 600.')->defaultValue(60)->min(1)->max(600)->end()
                     ->integerNode('access_token_lifetime')->info('The seconds an access token lasts.')->defaultValue(600)->min(1)->end()
                     ->integerNode('id_token_lifetime')->info('The seconds an ID token lasts.')->defaultValue(600)->min(1)->end()

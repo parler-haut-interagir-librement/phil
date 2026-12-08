@@ -366,7 +366,7 @@ final class OidcFlowTest extends FunctionalTestCase
         $metadata = $this->json();
         self::assertSame(['client_secret_basic', 'client_secret_post', 'private_key_jwt', 'none'], $metadata['token_endpoint_auth_methods_supported']);
         self::assertSame(['client_secret_basic', 'client_secret_post', 'private_key_jwt'], $metadata['introspection_endpoint_auth_methods_supported']);
-        self::assertSame(['RS256', 'ES256', 'EdDSA'], $metadata['token_endpoint_auth_signing_alg_values_supported']);
+        self::assertSame(['RS256', 'ES256', 'Ed25519'], $metadata['token_endpoint_auth_signing_alg_values_supported']);
         self::assertSame(['authorization_code', 'refresh_token', 'client_credentials'], $metadata['grant_types_supported']);
         self::assertArrayNotHasKey('acr_values_supported', $metadata);
     }

@@ -69,11 +69,14 @@ final class SigningKey
     }
 
     /**
+     * The public JSON Web Key, its `alg` the one of the row: a key stored with `EdDSA`, the name RFC 9864 deprecates,
+     * is published with `Ed25519`, the name its new tokens carry.
+     *
      * @return array<string, string>
      */
     public function publicJwk(): array
     {
-        return $this->publicJwk;
+        return array_replace($this->publicJwk, ['alg' => $this->algorithm->value]);
     }
 
     public function createdAt(): DateTimeImmutable

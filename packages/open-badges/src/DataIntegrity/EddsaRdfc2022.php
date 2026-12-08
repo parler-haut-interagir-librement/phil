@@ -6,6 +6,7 @@ namespace Phil\OpenBadges\DataIntegrity;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Jose\Component\Core\JWK;
 use Phil\OpenBadges\Contract\ContextLoader;
 use Phil\OpenBadges\Contract\VerificationMethods;
 use Phil\OpenBadges\Encoding\Base58Btc;
@@ -21,7 +22,7 @@ use Throwable;
 /**
  * The `eddsa-rdfc-2022` cryptosuite of Data Integrity: a proof embedded in the document, signed with an Ed25519 key
  * over the SHA-256 of the canonical form (RDFC-1.0) of the proof's options and of the document's. The Ed25519 signature
- * is made and checked by the `EdDSA` algorithm of `web-token/jwt-library`, over those bytes.
+ * is made and checked by the `Ed25519` algorithm of `web-token/jwt-library`, over those bytes.
  *
  * The documents are read as JSON-LD through the contexts the loader gives — by default only the bundled ones —, in
  * safe mode: a property that no context defines is refused, since it would be left out of the signature.
@@ -95,14 +96,17 @@ final readonly class EddsaRdfc2022
         $signature = Base58Btc::decode(substr($proof['proofValue'], 1));
         unset($document['proof'], $proof['proofValue']);
 
-        if ('EdDSA' !== $key->algorithm() || self::SIGNATURE_BYTES !== \strlen($signature)) {
+        if (!Algorithms::matches(Algorithms::ED25519, $key->algorithm()) || self::SIGNATURE_BYTES !== \strlen($signature)) {
             throw InvalidCredential::because('The signature of the credential does not verify.');
         }
 
         $data = $this->hashData($document, $proof);
+        // The library refuses a key whose `alg` is `EdDSA`, the former name of Ed25519.
+        $members = $key->jwk()->all();
+        unset($members['alg']);
 
         try {
-            $verified = Algorithms::of('EdDSA')->verify($key->jwk(), $data, $signature);
+            $verified = Algorithms::of(Algorithms::ED25519)->verify(new JWK($members), $data, $signature);
         } catch (Throwable) {
             $verified = false;
         }

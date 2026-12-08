@@ -9,7 +9,7 @@ phil_open_badges:
         email: badges@example.org
         image: https://example.org/logo.png
     key:
-        algorithm: EdDSA                               # EdDSA (a seed of 32 bytes) or RS256 (an RSA key in PEM)
+        algorithm: Ed25519                             # Ed25519 (a seed of 32 bytes) or RS256 (an RSA key in PEM)
         secret: '%env(base64:OPEN_BADGES_SEED)%'       # required
         passphrase: null
     securing: jwt                                      # jwt or data_integrity
@@ -46,7 +46,7 @@ phil_open_badges:
 | `issuer`, `key` | `issuer.id`, `issuer.name` and `key.secret` are set; without them, the build stops and names those missing. |
 | `issuer` | The identifier, the web site and the image are read by `phil/url` as a browser reads them: `http` or `https`, no user name or password, no IP address, no port 0, and no `localhost` unless `allow_localhost` is true; the name is not empty, the address is an address. |
 | `verification.rate_limit` | A name of 1 to 64 letters, digits, `_`, `.` and `-`; PhilRateLimitBundle is registered; that bundle declares the limiter. |
-| `securing: data_integrity` | The key is an EdDSA key. |
+| `securing: data_integrity` | The key is an Ed25519 key. |
 | `status_lists.size`, `max_age`, `verification.max_upload` | Their minimums. |
 | `remote_issuers.trusted` | Each an HTTPS address without a fragment, read by `phil/url`, or a `did:web` that `DidWeb` of `phil/open-badges` reads; `localhost` refused for an address unless `allow_localhost` is true, and always for a `did:web`. |
 | `remote_issuers.ttl`, `failure_ttl`, `timeout`, `max_duration`, `max_bytes`, `user_agent` | Their bounds; the User-Agent is one line without control characters. |

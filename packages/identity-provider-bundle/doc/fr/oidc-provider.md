@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0d4cbd40db7994df9f74e2df6876f4b17e75bc73d61ff30202ae0fe5c56de686 -->
+<!-- phil-dev source-sha256=ed750536a3359ad939202c101175ae7efc08d2012c9d1bdae79bfdbf95107ed6 -->
 # Fournisseur OpenID Connect
 
 Le module `oidc` fait du site un fournisseur OpenID Connect pour ses clients : d'autres sites et applications
@@ -269,13 +269,13 @@ algorithme de la clé que son `kid` nomme ; `none` et les algorithmes HMAC ne so
 `typ` —, les revendications, et la signature que le signeur donne sur les deux. `Application\Jose\PrivateKey`, le
 signeur de la base de données et des fichiers de clés, garde une clé sous forme de JSON Web Key de la bibliothèque —
 une clé RSA de 3072 bits, créée par `JWKFactory`, une clé P-256 ou une clé Ed25519 — et la charge une seule fois, quand
-elle est faite : une clé OpenSSL pour RS256 et ES256, la clé secrète de libsodium pour EdDSA. Chaque signature ne coûte
+elle est faite : une clé OpenSSL pour RS256 et ES256, la clé secrète de libsodium pour Ed25519. Chaque signature ne coûte
 alors que la signature.
 
 `tests/Benchmark/JwsBench.php` mesure chaque algorithme. Sur un portable récent, une signature RS256 prend environ
 2,2 ms avec la clé chargée, contre 3,6 ms quand la bibliothèque reconstruisait le PEM de la clé à chaque signature, et
-ES256 environ 33 µs contre 90 µs ; EdDSA prend environ 24 µs. Une signature RSA de 3072 bits reste la plus lente de
-loin : choisissez `ES256` ou `EdDSA` quand les clients les prennent en charge.
+ES256 environ 33 µs contre 90 µs ; Ed25519 prend environ 24 µs. Une signature RSA de 3072 bits reste la plus lente de
+loin : choisissez `ES256` ou `Ed25519` quand les clients les prennent en charge.
 
 ## Portées et revendications
 

@@ -94,7 +94,7 @@ final class JoseTest extends TestCase
         }
 
         $pair = sodium_crypto_sign_keypair();
-        $key = PrivateKey::fromMaterial(SigningAlgorithm::EdDSA, 'sodium', Base64Url::encode(sodium_crypto_sign_secretkey($pair)));
+        $key = PrivateKey::fromMaterial(SigningAlgorithm::Ed25519, 'sodium', Base64Url::encode(sodium_crypto_sign_secretkey($pair)));
         self::assertSame(Base64Url::encode(sodium_crypto_sign_publickey($pair)), $key->publicJwk()['x']);
         $token = Jws::encode(['a' => 1], $key);
         [$header, $claims, $signature] = explode('.', $token);
@@ -179,18 +179,28 @@ final class JoseTest extends TestCase
         yield 'empty object' => [SigningAlgorithm::ES256, '{}', $reads];
         yield 'no type' => [SigningAlgorithm::ES256, $json(['crv' => 'P-256']), $reads];
         yield 'bad pem' => [SigningAlgorithm::ES256, "-----BEGIN PRIVATE KEY-----\nAAAA\n-----END PRIVATE KEY-----\n", $reads];
-        yield 'short sodium secret' => [SigningAlgorithm::EdDSA, Base64Url::encode(str_repeat("\x01", 32)), $reads];
-        yield 'long sodium secret' => [SigningAlgorithm::EdDSA, Base64Url::encode(str_repeat("\x01", 65)), $reads];
+        yield 'short sodium secret' => [SigningAlgorithm::Ed25519, Base64Url::encode(str_repeat("\x01", 32)), $reads];
+        yield 'long sodium secret' => [SigningAlgorithm::Ed25519, Base64Url::encode(str_repeat("\x01", 65)), $reads];
         yield 'other type' => [SigningAlgorithm::RS256, $json($ec), 'The material is not a private key of RS256.'];
         yield 'other curve' => [SigningAlgorithm::ES256, $json(['crv' => 'P-384'] + $ec), 'The material is not a private key of ES256.'];
-        yield 'no curve' => [SigningAlgorithm::EdDSA, $json(['kty' => 'OKP', 'x' => 'eA', 'd' => 'ZA']), 'The material is not a private key of EdDSA.'];
+        yield 'no curve' => [SigningAlgorithm::Ed25519, $json(['kty' => 'OKP', 'x' => 'eA', 'd' => 'ZA']), 'The material is not a private key of Ed25519.'];
         yield 'public only' => [SigningAlgorithm::ES256, $json(array_diff_key($ec, ['d' => true])), 'The material is not a private key of ES256.'];
         yield 'empty member' => [SigningAlgorithm::ES256, $json(['d' => ''] + $ec), 'The material is not a private key of ES256.'];
         yield 'number member' => [SigningAlgorithm::ES256, $json(['d' => 1] + $ec), 'The material is not a private key of ES256.'];
         yield 'no modulus' => [SigningAlgorithm::RS256, $json(['kty' => 'RSA', 'e' => 'ZQ', 'd' => 'ZA', 'p' => 'cA', 'q' => 'cQ']), 'The material is not a private key of RS256.'];
         yield 'no x on ec' => [SigningAlgorithm::ES256, $json(array_diff_key($ec, ['x' => true])), 'The material is not a private key of ES256.'];
-        yield 'no x on okp' => [SigningAlgorithm::EdDSA, $json(['kty' => 'OKP', 'crv' => 'Ed25519', 'd' => 'ZA']), 'The material is not a private key of EdDSA.'];
+        yield 'no x on okp' => [SigningAlgorithm::Ed25519, $json(['kty' => 'OKP', 'crv' => 'Ed25519', 'd' => 'ZA']), 'The material is not a private key of Ed25519.'];
         yield 'curve on rsa' => [SigningAlgorithm::RS256, $json(['kty' => 'RSA', 'crv' => 'P-256', 'n' => 'bg', 'e' => 'ZQ', 'd' => 'ZA', 'p' => 'cA', 'q' => 'cQ']), 'The material is not a private key of RS256.'];
+    }
+
+    public function testAnRsaKeyWithoutItsChineseRemainderMembersSigns(): void
+    {
+        $key = $this->key(SigningAlgorithm::RS256);
+        $material = json_decode($key->material(), true);
+        self::assertIsArray($material);
+        $restored = PrivateKey::fromMaterial(SigningAlgorithm::RS256, $key->kid, (string) json_encode(array_diff_key($material, ['dp' => true, 'dq' => true, 'qi' => true])));
+
+        self::assertSame(['a' => 1], Jws::decode(Jws::encode(['a' => 1], $restored), static fn (): JWK => new JWK($key->publicJwk())));
     }
 
     public function testAKeyHasAnIdentifier(): void
@@ -198,7 +208,7 @@ final class JoseTest extends TestCase
         $this->expectException(InvalidValue::class);
         $this->expectExceptionMessageIsOrContains('A signing key has an identifier.');
 
-        PrivateKey::fromMaterial(SigningAlgorithm::EdDSA, '', $this->key(SigningAlgorithm::EdDSA)->material());
+        PrivateKey::fromMaterial(SigningAlgorithm::Ed25519, '', $this->key(SigningAlgorithm::Ed25519)->material());
     }
 
     #[DataProvider('malformedTokens')]
@@ -234,7 +244,7 @@ final class JoseTest extends TestCase
     public function testATokenSignedWithAnotherKeyOrAlgorithmIsRefused(): void
     {
         $es = $this->key(SigningAlgorithm::ES256);
-        $ed = $this->key(SigningAlgorithm::EdDSA);
+        $ed = $this->key(SigningAlgorithm::Ed25519);
         $esPublic = new JWK($es->publicJwk());
         $token = Jws::encode(['a' => 1], $es);
         [$header, $claims, $signature] = explode('.', $token);
@@ -261,9 +271,31 @@ final class JoseTest extends TestCase
         }
     }
 
+    public function testATokenOrKeyStillNamedEdDsaVerifiesAsEd25519(): void
+    {
+        $ed = $this->key(SigningAlgorithm::Ed25519);
+        $part = static fn (mixed $value): string => Base64Url::encode((string) json_encode($value));
+        $legacy = $part(['alg' => 'EdDSA', 'kid' => $ed->kid]).'.'.$part(['a' => 1]);
+        $legacy .= '.'.Base64Url::encode($ed->sign($legacy));
+        $current = Jws::encode(['a' => 1], $ed);
+        $legacyKey = new JWK(array_replace($ed->publicJwk(), ['alg' => 'EdDSA']));
+        $currentKey = new JWK($ed->publicJwk());
+
+        foreach ([[$legacy, $legacyKey], [$legacy, $currentKey], [$current, $legacyKey], [$current, $currentKey]] as [$token, $key]) {
+            self::assertSame(['a' => 1], Jws::decode($token, static fn (): JWK => $key));
+        }
+
+        self::assertSame(SigningAlgorithm::Ed25519, SigningAlgorithm::fromJose('EdDSA'));
+        self::assertSame(SigningAlgorithm::ES256, SigningAlgorithm::fromJose('ES256'));
+        self::assertNull(SigningAlgorithm::fromJose('eddsa'));
+        $es = new JWK($this->key(SigningAlgorithm::ES256)->publicJwk());
+        $this->expectException(VerificationFailed::class);
+        Jws::decode($legacy, static fn (): JWK => $es);
+    }
+
     public function testTheKidOfTheHeaderPicksTheKey(): void
     {
-        $key = $this->key(SigningAlgorithm::EdDSA);
+        $key = $this->key(SigningAlgorithm::Ed25519);
         $asked = [];
         Jws::decode(Jws::encode(['a' => 1], $key), static function (string $kid) use ($key, &$asked): JWK {
             $asked[] = $kid;

@@ -32,7 +32,7 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
  *         name: Example
  *         url: https://example.org
  *     key:
- *         algorithm: EdDSA
+ *         algorithm: Ed25519
  *         secret: '%env(base64:OPEN_BADGES_SEED)%'
  *     securing: data_integrity
  * ```
@@ -82,16 +82,16 @@ final class PhilOpenBadgesBundle extends AbstractBundle
                     ->end()
                 ->end()
                 ->arrayNode('key')
-                    ->info("The issuer's private key, read from a secret: a seed of 32 bytes for EdDSA, an RSA key in PEM for RS256.")
+                    ->info("The issuer's private key, read from a secret: a seed of 32 bytes for Ed25519, an RSA key in PEM for RS256.")
                     ->addDefaultsIfNotSet()
                     ->children()
-                        ->enumNode('algorithm')->values(['EdDSA', 'RS256'])->defaultValue('EdDSA')->end()
+                        ->enumNode('algorithm')->info('"EdDSA", the name RFC 9864 deprecates, is read as "Ed25519".')->beforeNormalization()->ifTrue(static fn (mixed $value): bool => 'EdDSA' === $value)->then(static fn (): string => 'Ed25519')->end()->values(['Ed25519', 'RS256'])->defaultValue('Ed25519')->end()
                         ->scalarNode('secret')->info('"%env(base64:OPEN_BADGES_SEED)%", "%env(file:OPEN_BADGES_KEY)%".')->defaultNull()->cannotBeEmpty()->end()
                         ->scalarNode('passphrase')->defaultNull()->end()
                     ->end()
                 ->end()
                 ->enumNode('securing')
-                    ->info('How the issuer secures its credentials: "jwt", or "data_integrity" (eddsa-rdfc-2022, an EdDSA key).')
+                    ->info('How the issuer secures its credentials: "jwt", or "data_integrity" (eddsa-rdfc-2022, an Ed25519 key).')
                     ->values([Securing::JWT, Securing::DATA_INTEGRITY])
                     ->defaultValue(Securing::JWT)
                 ->end()
@@ -228,8 +228,8 @@ final class PhilOpenBadgesBundle extends AbstractBundle
             throw new InvalidConfigurationException('phil_open_badges.issuer: '.$invalidBadge->getMessage(), 0, $invalidBadge);
         }
 
-        if (Securing::DATA_INTEGRITY === $config['securing'] && 'EdDSA' !== $config['key']['algorithm']) {
-            throw new InvalidConfigurationException('phil_open_badges.securing: Data Integrity proofs are signed with an EdDSA key.');
+        if (Securing::DATA_INTEGRITY === $config['securing'] && 'Ed25519' !== $config['key']['algorithm']) {
+            throw new InvalidConfigurationException('phil_open_badges.securing: Data Integrity proofs are signed with an Ed25519 key.');
         }
 
         if (null !== $config['verification']['rate_limit'] && true !== ($builder->hasParameter(self::RATE_LIMIT_PARAMETER) ? $builder->getParameter(self::RATE_LIMIT_PARAMETER) : false)) {

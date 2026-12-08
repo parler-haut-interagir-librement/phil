@@ -11,9 +11,10 @@ use Phil\OpenBadges\Encoding\Base64Url;
 use Phil\OpenBadges\Encoding\Multibase;
 use Phil\OpenBadges\Exception\InvalidBadge;
 use Phil\OpenBadges\Exception\InvalidCredential;
+use Phil\OpenBadges\Jwt\Algorithms;
 
 /**
- * An Ed25519 public key, verifying `EdDSA` signatures through `web-token/jwt-library`; read from a JSON Web Key or from
+ * An Ed25519 public key, verifying `Ed25519` signatures through `web-token/jwt-library`; read from a JSON Web Key or from
  * the `publicKeyMultibase` of a Multikey.
  */
 final readonly class Ed25519Key implements VerificationKey
@@ -97,7 +98,7 @@ final readonly class Ed25519Key implements VerificationKey
     #[Override]
     public function algorithm(): string
     {
-        return 'EdDSA';
+        return Algorithms::ED25519;
     }
 
     #[Override]

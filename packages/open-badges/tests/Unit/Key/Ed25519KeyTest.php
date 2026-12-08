@@ -40,7 +40,7 @@ final class Ed25519KeyTest extends TestCase
         ksort($private);
         self::assertSame(['crv' => 'Ed25519', 'd' => Base64Url::encode(substr(Multibase::decode(self::SECRET), 2)), 'kty' => 'OKP', 'x' => $key->toJwk()['x']], $private);
         self::assertSame($key->toJwk(), $key->jwk()->all());
-        self::assertSame('EdDSA', $signer->signatureAlgorithm()->name());
+        self::assertSame('Ed25519', $signer->signatureAlgorithm()->name());
     }
 
     public function testAMultikeyIsInBase58(): void

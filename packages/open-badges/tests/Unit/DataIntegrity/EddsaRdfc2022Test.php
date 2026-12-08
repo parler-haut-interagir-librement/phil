@@ -137,6 +137,34 @@ final class EddsaRdfc2022Test extends TestCase
         $suite->verify($secured, new DidKeyMethods());
     }
 
+    public function testAKeyOfItsOwnStillNamedEdDsaVerifies(): void
+    {
+        $suite = $this->suite();
+        $document = $this->alumni();
+        $secured = $suite->sign($document, $this->signer(), self::METHOD, new DateTimeImmutable('2023-02-24T23:36:38Z'));
+        $public = $this->signer()->publicJwk();
+        $key = new readonly class($public) implements VerificationKey {
+            /**
+             * @param array<string, string> $public
+             */
+            public function __construct(private array $public)
+            {
+            }
+
+            public function algorithm(): string
+            {
+                return 'EdDSA';
+            }
+
+            public function jwk(): JWK
+            {
+                return new JWK(['alg' => 'EdDSA'] + $this->public);
+            }
+        };
+
+        self::assertSame($document, $suite->verify($secured, new DidKeyMethods([self::METHOD => $key])));
+    }
+
     public function testAKeyTheLibraryRefusesDoesNotVerify(): void
     {
         $suite = $this->suite();

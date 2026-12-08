@@ -237,9 +237,9 @@ final class CredentialIssuerTest extends TestCase
             ->issue($this->achievement(), Recipient::did('did:example:ada'), self::ID, new DateTimeImmutable('2026-11-07 10:00:00 UTC'), new DateTimeImmutable('2027-11-07 10:00:00 UTC'));
         [$header, $payload] = explode('.', $token);
 
-        self::assertSame('EdDSA', $signer->algorithm());
+        self::assertSame('Ed25519', $signer->algorithm());
         self::assertSame(['kty' => 'OKP', 'crv' => 'Ed25519', 'x' => Base64Url::encode(sodium_crypto_sign_publickey(sodium_crypto_sign_seed_keypair(str_repeat("\1", 32))))], $signer->publicJwk());
-        self::assertSame(['alg' => 'EdDSA', 'typ' => 'vc+jwt', 'jwk' => $signer->publicJwk()], json_decode(Base64Url::decode($header), true));
+        self::assertSame(['alg' => 'Ed25519', 'typ' => 'vc+jwt', 'jwk' => $signer->publicJwk()], json_decode(Base64Url::decode($header), true));
         self::assertStringNotContainsString('\/', Base64Url::decode($payload));
         self::assertStringContainsString('"name":"Médaille"', new CredentialIssuer(new Issuer('https://example.org/issuer', 'Example'), $signer)->issue(new Achievement('https://example.org/m', 'Médaille', '', 'Comment.'), Recipient::did('did:example:ada'), self::ID, new DateTimeImmutable()) |> (static fn (string $token): string => Base64Url::decode(explode('.', $token)[1])));
 
@@ -323,7 +323,7 @@ final class CredentialIssuerTest extends TestCase
     public function testATokenIsSignedWithTheKeysAlgorithm(): void
     {
         [, $payload, $signature] = explode('.', $this->ed25519Token());
-        $this->expectExceptionObject(InvalidCredential::because('The credential is not signed with EdDSA.'));
+        $this->expectExceptionObject(InvalidCredential::because('The credential is not signed with Ed25519.'));
         $this->verify(Base64Url::encode('{"alg":"none"}').'.'.$payload.'.'.$signature);
     }
 
@@ -487,7 +487,7 @@ final class CredentialIssuerTest extends TestCase
     public function testAnEd25519JwkIsChecked(): void
     {
         $x = Base64Url::encode(str_repeat("\1", 32));
-        self::assertSame('EdDSA', Ed25519Key::fromJwk(['kty' => 'OKP', 'crv' => 'Ed25519', 'x' => $x])->algorithm());
+        self::assertSame('Ed25519', Ed25519Key::fromJwk(['kty' => 'OKP', 'crv' => 'Ed25519', 'x' => $x])->algorithm());
 
         foreach ([['crv' => 'Ed25519', 'x' => $x], ['kty' => 'RSA', 'crv' => 'Ed25519', 'x' => $x], ['kty' => 'OKP', 'crv' => 'X25519', 'x' => $x], ['kty' => 'OKP', 'crv' => 'Ed25519'], ['kty' => 'OKP', 'crv' => 'Ed25519', 'x' => 3]] as $jwk) {
             try {

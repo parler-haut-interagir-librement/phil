@@ -34,7 +34,7 @@ final class CoseKey
                 ? PublicKey::p256(self::bytes($map, -2), self::bytes($map, -3))
                 : throw MalformedInput::because('An EC2 passkey is on P-256.'),
             [3, SigningAlgorithm::RS256] => PublicKey::rsa(self::bytes($map, -1), self::bytes($map, -2)),
-            [1, SigningAlgorithm::EdDSA] => 6 === ($map[-1] ?? null)
+            [1, SigningAlgorithm::Ed25519] => 6 === ($map[-1] ?? null)
                 ? PublicKey::ed25519(self::bytes($map, -2))
                 : throw MalformedInput::because('An OKP passkey is on Ed25519.'),
             default => throw MalformedInput::because('A passkey is an ES256, RS256 or EdDSA key.'),
