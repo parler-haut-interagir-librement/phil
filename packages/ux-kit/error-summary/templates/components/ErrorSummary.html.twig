@@ -1,0 +1,25 @@
+{#-
+ # The errors of a form gathered above it, each a link to its control, written only when there is one. The alert inside
+ # is announced as it appears; the summary takes the focus so that the keyboard starts from it (WCAG 3.3.1, 2.4.3).
+ #}
+{%- props
+    ## string The title of the summary, such as "There is a problem".
+    title,
+    ## array<string,string|list<string>> The|list<string>> The messages by identifier of the control each leads to; for a group of radios or checkboxes, the first of them.
+    errors = {},
+    ## string The identifier of the summary, from which that of its title derives.
+    id = 'error-summary',
+    ## 2|3|4|5|6 The level of the heading of the title.
+    level = 2,
+    ## bool Whether the summary takes the focus once shown, as it should after a submission that failed.
+    focus = true
+-%}
+{%- set _level = level in [2, 3, 4, 5, 6] ? level : 2 -%}
+{%- if errors is not empty -%}
+<div id="{{ id }}" tabindex="-1" aria-labelledby="{{ id }}-title" data-slot="error-summary" data-error-summary-focus-value="{{ focus ? 'true' : 'false' }}"{{ attributes.defaults({class: 'isAlert isDanger', 'data-controller': 'error-summary'}) }}><div role="alert">
+<h{{ _level }} id="{{ id }}-title" class="isAlertTitle">{{ title }}</h{{ _level }}>
+{##- A text between the title and the list, such as what to do. -#}
+{%- block content %}{% endblock -%}
+<ul>{% for _control, _messages in errors %}{% for _message in _messages is iterable ? _messages : [_messages] %}<li><a href="#{{ _control|url_encode }}" data-action="error-summary#follow">{{ _message }}</a></li>{% endfor %}{% endfor %}</ul>
+</div></div>
+{%- endif -%}

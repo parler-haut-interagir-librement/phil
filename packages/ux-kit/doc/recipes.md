@@ -1146,6 +1146,14 @@ Components: `<twig:Field>`, `<twig:Field:Content>`, `<twig:Field:Description>`, 
 |---|---|---|
 | `orientation` | `'vertical'` | `vertical`, `horizontal`, or `responsive`, horizontal on a container of 40rem or wider |
 | `invalid` | `false` | Whether the field holds an invalid value: it takes `isDanger` and `data-invalid` |
+| `for` | `null` | The identifier of the control, which ties the parts to it |
+| `described` | `false` | Whether a `Field:Description` follows, which the control then names |
+
+With `for`, a `Field:Label` points at the control, a `Field:Description` and a `Field:Error` take the identifiers
+`<for>-description` and `<for>-error`, and an `Input`, a `Textarea`, a `NativeSelect`, a `Checkbox` or a `Switch` inside
+takes the identifier, `aria-describedby` naming the description when `described` is set and the error while `invalid`,
+and `aria-invalid="true"` while `invalid` (WCAG 1.3.1, 3.3.1). What the application writes on them wins. A field links
+one control; a field inside another links nothing of the outer one.
 
 `<twig:Field:Error>`: a live alert, written only when there is an error: a paragraph for one, a list for several, its
 block in place of `errors`.
@@ -1159,6 +1167,22 @@ block in place of `errors`.
 | Prop | Default | |
 |---|---|---|
 | `variant` | `'legend'` | `legend`, or `label` for the size of a label |
+
+## ErrorSummary
+
+The errors of a form gathered above it, each a link to its control, written only when there is one; its block is a
+text between the title and the list. It takes the focus once shown, and its alert is announced. A link focuses its
+control and scrolls the legend of its set, or else its label, into view.
+
+Component: `<twig:ErrorSummary>`. Controller: `error-summary`.
+
+| Prop | Default | |
+|---|---|---|
+| `title` | | The title, such as "There is a problem" |
+| `errors` | `{}` | The messages, one or a list, by identifier of the control; for a group of radios, the first radio |
+| `id` | `'error-summary'` | The identifier of the summary; its title's is `<id>-title` |
+| `level` | `2` | The level of the heading, 2 to 6 |
+| `focus` | `true` | Whether the summary takes the focus once shown |
 
 ## Item
 

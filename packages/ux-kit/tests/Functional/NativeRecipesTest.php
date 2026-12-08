@@ -84,6 +84,47 @@ final class NativeRecipesTest extends KitTestCase
         self::assertStringContainsString('data-orientation="vertical" class="isField"', $this->render('<twig:Field orientation="diagonal" />'));
     }
 
+    public function testAFieldForItsControlTiesTheLabelTheDescriptionAndTheErrorToIt(): void
+    {
+        self::assertSame(
+            '<div role="group" data-slot="field" data-orientation="vertical" data-invalid="true" class="isField isDanger"><label data-slot="field-label" class="isFieldLabel" for="e">Email</label><input data-slot="input" id="e" aria-describedby="e-description e-error" aria-invalid="true"><p data-slot="field-description" class="isFieldDescription" id="e-description">We write.</p><div role="alert" data-slot="field-error" class="isFieldError" id="e-error"><p>Bad</p></div></div>',
+            $this->render('<twig:Field for="e" :described="true" :invalid="true"><twig:Field:Label>Email</twig:Field:Label><twig:Input /><twig:Field:Description>We write.</twig:Field:Description><twig:Field:Error :errors="[\'Bad\']" /></twig:Field>'),
+        );
+        self::assertSame(
+            '<div role="group" data-slot="field" data-orientation="vertical" class="isField"><input data-slot="input" id="e" aria-describedby="e-description"><p data-slot="field-description" class="isFieldDescription" id="e-description">D</p></div>',
+            $this->render('<twig:Field for="e" :described="true"><twig:Input /><twig:Field:Description>D</twig:Field:Description></twig:Field>'),
+        );
+        self::assertSame(
+            '<div role="group" data-slot="field" data-orientation="vertical" data-invalid="true" class="isField isDanger"><textarea data-slot="textarea" id="b" aria-describedby="b-error" aria-invalid="true"></textarea></div>',
+            $this->render('<twig:Field for="b" :invalid="true"><twig:Textarea /></twig:Field>'),
+        );
+        self::assertSame('<div role="group" data-slot="field" data-orientation="vertical" class="isField"><input data-slot="input" id="e"></div>', $this->render('<twig:Field for="e"><twig:Input /></twig:Field>'));
+    }
+
+    public function testWhatTheApplicationWritesOnTheControlAndThePartsWinsOverTheField(): void
+    {
+        self::assertSame(
+            '<div role="group" data-slot="field" data-orientation="vertical" data-invalid="true" class="isField isDanger"><label data-slot="field-label" class="isFieldLabel" for="own">E</label><input data-slot="input" id="own" aria-describedby="mine" aria-invalid="false"><p data-slot="field-description" class="isFieldDescription" id="mine">D</p></div>',
+            $this->render('<twig:Field for="e" :described="true" :invalid="true"><twig:Field:Label for="own">E</twig:Field:Label><twig:Input id="own" aria-describedby="mine" aria-invalid="false" /><twig:Field:Description id="mine">D</twig:Field:Description></twig:Field>'),
+        );
+    }
+
+    public function testEachNativeControlTakesItsFieldsLinks(): void
+    {
+        self::assertSame('<div role="group" data-slot="field" data-orientation="vertical" data-invalid="true" class="isField isDanger"><input type="checkbox" data-slot="checkbox" id="c" aria-describedby="c-error" aria-invalid="true"></div>', $this->render('<twig:Field for="c" :invalid="true"><twig:Checkbox /></twig:Field>'));
+        self::assertSame('<div role="group" data-slot="field" data-orientation="vertical" data-invalid="true" class="isField isDanger"><input type="checkbox" role="switch" data-slot="switch" data-size="sm" id="s" aria-describedby="s-error" aria-invalid="true" class="isSwitch isSmall"></div>', $this->render('<twig:Field for="s" :invalid="true"><twig:Switch size="sm" /></twig:Field>'));
+        self::assertSame('<div role="group" data-slot="field" data-orientation="vertical" data-invalid="true" class="isField isDanger"><select data-slot="native-select" data-size="sm" id="n" aria-describedby="n-error" aria-invalid="true" class="isSmall"></select></div>', $this->render('<twig:Field for="n" :invalid="true"><twig:NativeSelect size="sm" /></twig:Field>'));
+        self::assertSame('<div role="group" data-slot="field" data-orientation="vertical" class="isField"><select data-slot="native-select" data-size="default" id="n"></select></div>', $this->render('<twig:Field for="n"><twig:NativeSelect /></twig:Field>'));
+    }
+
+    public function testAFieldWithoutItsControlLinksNothingNotEvenInsideALinkedField(): void
+    {
+        self::assertSame(
+            '<div role="group" data-slot="field" data-orientation="vertical" data-invalid="true" class="isField isDanger"><div role="group" data-slot="field" data-orientation="vertical" class="isField"><label data-slot="field-label" class="isFieldLabel">L</label><input data-slot="input"><p data-slot="field-description" class="isFieldDescription">D</p><div role="alert" data-slot="field-error" class="isFieldError"><p>E</p></div></div></div>',
+            $this->render('<twig:Field for="o" :described="true" :invalid="true"><twig:Field><twig:Field:Label>L</twig:Field:Label><twig:Input /><twig:Field:Description>D</twig:Field:Description><twig:Field:Error :errors="[\'E\']" /></twig:Field></twig:Field>'),
+        );
+    }
+
     public function testAFieldErrorListsSeveralWritesOneAndNothingForNone(): void
     {
         self::assertSame(

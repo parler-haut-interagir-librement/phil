@@ -11,7 +11,8 @@
 {%- block content %}{% endblock -%}
 {%- endset -%}
 {%- if _content|trim is not empty or errors is not empty -%}
-<div role="alert" data-slot="field-error"{{ attributes.defaults({class: 'isFieldError'}) }}>
+{%- set _for = inject('field.for') -%}
+<div role="alert" data-slot="field-error"{{ attributes.defaults(_for is null ? {class: 'isFieldError'} : {class: 'isFieldError', id: _for ~ '-error'}) }}>
 {%- if _content|trim is not empty -%}
 {{ _content }}
 {%- elseif errors|length == 1 -%}

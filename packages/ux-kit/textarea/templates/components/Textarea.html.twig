@@ -1,4 +1,4 @@
-<textarea data-slot="{{ attributes.render('data-slot')|default('textarea') }}"{{ attributes }}>
+<textarea data-slot="{{ attributes.render('data-slot')|default('textarea') }}"{{ attributes.defaults(inject('field.control', {})) }}>
 {##- The initial textarea value. -#}
 {%- block content %}{% endblock -%}
 </textarea>

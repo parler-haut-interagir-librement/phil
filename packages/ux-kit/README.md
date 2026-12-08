@@ -62,7 +62,8 @@ either kit, and adds recipes of its own. Their Tailwind versions, under the same
 | [AlertDialog](alert-dialog/README.md) | component | A question in a modal window: Escape dismisses it, a click outside does not, the focus starts on the harmless answer. | Implemented and tested |
 | [AspectRatio](aspect-ratio/README.md) | component | A box kept to a ratio, its picture or video covering it. | Implemented and tested |
 | [Collapsible](collapsible/README.md) | component | A part of the page that opens and closes, on `details` and `summary`, without JavaScript. | Implemented and tested |
-| [Field](field/README.md) | component | A form field — label, control, help, errors — and sets of fields under a legend. | Implemented and tested |
+| [Field](field/README.md) | component | A form field — label, control, help, errors — and sets of fields under a legend; with `for`, its parts tied to its control by `aria-describedby`. | Implemented and tested |
+| [ErrorSummary](error-summary/README.md) | component | The errors of a form gathered above it, each a link to its control, focused once shown. | Implemented and tested |
 | [Item](item/README.md) | component | One entry of a list: its media, its title and description, its actions. | Implemented and tested |
 | [Kbd](kbd/README.md) | component | A key of the keyboard, or the keys of a shortcut, on `kbd`. | Implemented and tested |
 | [NativeSelect](native-select/README.md) | component | The `select` element of the browser, dressed by phil-ux. | Implemented and tested |

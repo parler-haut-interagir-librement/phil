@@ -63,7 +63,8 @@ noms et props, sont le kit [`phil/ux-kit-shadcn`](https://github.com/parler-haut
 | [AlertDialog](alert-dialog/README.md) | composant | Une question dans une fenêtre modale : Échap la ferme, un clic à l'extérieur non, le focus commence sur la réponse sans danger. | Implémenté et testé |
 | [AspectRatio](aspect-ratio/README.md) | composant | Une boîte tenue à un rapport, son image ou sa vidéo la couvrant. | Implémenté et testé |
 | [Collapsible](collapsible/README.md) | composant | Une partie de la page qui s'ouvre et se ferme, sur `details` et `summary`, sans JavaScript. | Implémenté et testé |
-| [Field](field/README.md) | composant | Un champ de formulaire — libellé, contrôle, aide, erreurs — et des ensembles de champs sous une légende. | Implémenté et testé |
+| [Field](field/README.md) | composant | Un champ de formulaire — libellé, contrôle, aide, erreurs — et des ensembles de champs sous une légende ; avec `for`, ses parties reliées à son contrôle par `aria-describedby`. | Implémenté et testé |
+| [ErrorSummary](error-summary/README.md) | composant | Les erreurs d'un formulaire réunies au-dessus de lui, chacune un lien vers son contrôle, qui prend le focus une fois affiché. | Implémenté et testé |
 | [Item](item/README.md) | composant | Une entrée d'une liste : son média, son titre et sa description, ses actions. | Implémenté et testé |
 | [Kbd](kbd/README.md) | composant | Une touche du clavier, ou les touches d'un raccourci, sur `kbd`. | Implémenté et testé |
 | [NativeSelect](native-select/README.md) | composant | L'élément `select` du navigateur, habillé par phil-ux. | Implémenté et testé |
