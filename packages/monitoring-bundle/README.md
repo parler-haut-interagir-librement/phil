@@ -30,6 +30,7 @@ stores, Console for the commands; DBAL, Flysystem, Twig and Security when the ap
 | Maintenance mode: flag file or cache key, `503` with `Retry-After`, allow-lists, console command | Implemented and tested |
 | Heartbeats from Symfony Scheduler and from cron, a dead-man switch through Symfony Notifier | Implemented and tested |
 | The page of the Messenger queues: counts, failed messages, retry and removal behind a role | Implemented and tested |
+| The wait of a Doctrine transport: age of the oldest message, delay since `available_at`, with its check | Implemented and tested |
 | `MonitoringStatus`, the read model for another bundle | Implemented and tested |
 | Components of `phil/ux-bundle` in the pages | Not started: the pages extend the application's layout |
 

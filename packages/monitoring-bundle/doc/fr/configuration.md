@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c96cf329ea7f5741bad94549ef0522b473addb4299b008be2eaaf019a6348734 -->
+<!-- phil-dev source-sha256=b892d7bfe2fc9b5b2830efdaa6c341dae878f84b5a90954007974cc147991e68 -->
 # Configuration
 
 Chaque clé de `phil_monitoring`, avec sa valeur par défaut :
@@ -41,6 +41,10 @@ phil_monitoring:
         role: ROLE_ADMIN        # the role granted the page and its actions
         failed_limit: 50        # failed messages listed per failure transport, 1 to 1000
         layout: '@PhilMonitoring/layout.html.twig'
+
+    queue_wait: {}              # transports of Doctrine whose wait is measured, by name:
+                                # { async: { connection: default, table: messenger_messages,
+                                #            queue_name: default, max_delay: 600 } }
 ```
 
 ## Les noms
@@ -54,6 +58,7 @@ Chaque vérification porte le nom de sa configuration. Ce sont ces noms que mont
 | `health.messenger: { async: 100 }` | `messenger.async` |
 | `health.filesystems: { uploads: … }` | `filesystem.uploads` |
 | `health.flysystem: { media: … }` | `storage.media` |
+| `queue_wait: { async: … }` | `messenger_wait.async` |
 | `heartbeats.tasks`, au moins une | `heartbeats` |
 
 Un nom, de vérification ou de tâche, est un identifiant d'au plus 100 caractères : lettres, chiffres, points, tirets,
@@ -64,5 +69,6 @@ construction.
 
 Un stockage de maintenance autre que `file` ou `cache`, un `retry_after` négatif, une tâche sans `every`, un `every`
 inférieur à 1 ou un `grace` négatif, une importance hors des quatre permises, un seuil négatif de messages ou d'espace
-libre, un répertoire sans chemin, un `failed_limit` hors de 1 à 1000, et un identifiant de service, un fichier, un
-gabarit, un rôle ou une mise en page vide.
+libre, un répertoire sans chemin, un `failed_limit` hors de 1 à 1000, un `max_delay` négatif, une table qui n'est pas
+un identifiant — lettres, chiffres et soulignés, avec son schéma ou non —, et un identifiant de service, un fichier, un
+gabarit, un rôle, une mise en page, une connexion ou une file vide.

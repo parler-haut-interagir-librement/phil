@@ -6,10 +6,13 @@ namespace Phil\MonitoringBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
 use LogicException;
+use Phil\MonitoringBundle\Application\Contract\QueueWaitReader;
 use Phil\MonitoringBundle\Application\Queue\Queues;
+use Phil\MonitoringBundle\Application\Queue\QueueWait;
 use Phil\MonitoringBundle\Infrastructure\Http\QueuesController;
 use Phil\MonitoringBundle\Tests\Unit\Support\FakeReceiver;
 use Phil\MonitoringBundle\Tests\Unit\Support\FixedCsrfTokens;
+use Phil\MonitoringBundle\Tests\Unit\Support\FixedQueueWait;
 use Phil\MonitoringBundle\Tests\Unit\Support\Grants;
 use Phil\MonitoringBundle\Tests\Unit\Support\Pages;
 use Phil\MonitoringBundle\Tests\Unit\Support\PlainReceiver;
@@ -81,6 +84,27 @@ final class QueuesControllerTest extends TestCase
         $response = $this->controller(['ROLE_ADMIN'], twig: $twig, layout: 'custom.html.twig')->index();
 
         self::assertSame('[Messenger queues]', $response->getContent());
+    }
+
+    public function testThePageShowsTheWaitOfTheMeasuredTransports(): void
+    {
+        $receivers = new ServiceLocator(['async' => static fn (): ReceiverInterface => new PlainReceiver()]);
+        $readers = new ServiceLocator([
+            'async' => static fn (): QueueWaitReader => new FixedQueueWait(new QueueWait(3600 + 25 * 60 + 59, 61)),
+            'mails' => static fn (): QueueWaitReader => new FixedQueueWait(new QueueWait(59, 0)),
+            'exports' => static fn (): QueueWaitReader => new FixedQueueWait(new QueueWait(3599, 120)),
+            'reports' => static fn (): QueueWaitReader => new FixedQueueWait(null),
+        ]);
+        $queues = new Queues($receivers, ['async', 'mails', 'exports', 'reports', 'sync'], [], $this->bus, $readers);
+        $controller = new QueuesController($queues, new Grants(['ROLE_ADMIN']), new FixedCsrfTokens(), Pages::twig(), Pages::urlGenerator(), 'ROLE_ADMIN', 50, '@PhilMonitoring/layout.html.twig');
+        $html = (string) $controller->index()->getContent();
+
+        self::assertStringContainsString('<td>oldest sent 1 h 25 min ago, most overdue late by 1 min</td>', $html);
+        self::assertStringContainsString('<td>oldest sent 59 s ago, most overdue late by 0 s</td>', $html);
+        self::assertStringContainsString('<td>oldest sent 59 min ago, most overdue late by 2 min</td>', $html);
+        self::assertStringContainsString('<td>no message due</td>', $html);
+        self::assertStringContainsString('<td>not measured</td>', $html);
+        self::assertStringContainsString('<td colspan="3">', (string) new QueuesController(new Queues(new ServiceLocator([]), [], [], $this->bus), new Grants(['ROLE_ADMIN']), new FixedCsrfTokens(), Pages::twig(), Pages::urlGenerator(), 'ROLE_ADMIN', 50, '@PhilMonitoring/layout.html.twig')->index()->getContent());
     }
 
     public function testThePageWithoutTransports(): void

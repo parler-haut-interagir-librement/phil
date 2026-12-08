@@ -20,6 +20,7 @@
 | `…\Domain\Exception\MonitoringException`, `InvalidValue` | Every exception of the bundle; a value refused |
 | `…\Application\Contract\MonitoringStatus` | The read model for another bundle |
 | `…\Application\Contract\HeartbeatTask` | A scheduled message that beats a task |
+| `…\Application\Contract\QueueWaitReader` | Reads the wait of one transport: `wait()` |
 | `…\Application\HealthChecker` | Runs and times the checks: `report()` |
 | `…\Application\Heartbeats` | `beat()`, `statuses()` |
 | `…\Application\DeadManSwitch` | `watch()`: the tasks alerted by a round; `LOCK_PREFIX`, the prefix of the name of the lock of a task |
@@ -27,8 +28,10 @@
 | `…\Application\Monitoring` | The implementation of `MonitoringStatus` |
 | `…\Application\Message\WatchHeartbeats` | The message of a round of the switch |
 | `…\Application\Check\HeartbeatsCheck` | The tasks as a check; `NAME` |
+| `…\Application\Check\QueueWaitCheck` | The wait of a transport as a check |
 | `…\Application\Queue\Queues` | `overview()`, `failureTransports()`, `isFailureTransport()`, `failed()`, `retry()`, `remove()` |
 | `…\Application\Queue\QueueSummary`, `FailedMessage` | A transport, a failed message, as the page shows them |
+| `…\Application\Queue\QueueWait` | The wait of a transport: `oldestAge`, `longestDelay`, in seconds |
 | `…\Infrastructure\Check\DatabaseCheck`, `CachePoolCheck`, `MessengerTransportCheck`, `FilesystemCheck`, `FlysystemCheck` | The checks of the configuration |
 | `…\Infrastructure\Store\CacheHeartbeatStore` | The beats in a PSR-6 pool, under `KEY_PREFIX` |
 | `…\Infrastructure\Store\FileMaintenanceStore`, `CacheMaintenanceStore`, `MaintenanceRecord` | The maintenance as a flag file or a key, and their shared record |
@@ -38,6 +41,7 @@
 | `…\Infrastructure\Console\HealthCommand`, `HeartbeatCommand`, `WatchCommand`, `MaintenanceCommand` | The commands |
 | `…\Infrastructure\Scheduler\HeartbeatOnScheduledRun` | The beat of a scheduled message |
 | `…\Infrastructure\Messenger\WatchHeartbeatsHandler` | The handler of `WatchHeartbeats` |
+| `…\Infrastructure\Messenger\DoctrineQueueWaitReader` | The wait of a queue of the Doctrine transport, read from its table |
 | `…\Infrastructure\DependencyInjection\MonitoringServices`, `MonitoringPass` | The services of the configuration; the transports of the queues |
 
 ## Services and tag
@@ -49,6 +53,7 @@
 | `…\Domain\Contract\HeartbeatStore` | always | Alias of `CacheHeartbeatStore`, or of `heartbeats.store` |
 | `…\Domain\Contract\MaintenanceStore` | always | Alias of the store `maintenance.store` chooses |
 | `phil_monitoring.check.<name>` | a check is configured | One check of the configuration |
+| `phil_monitoring.queue_wait.<transport>` | the transport is under `queue_wait` | Its `DoctrineQueueWaitReader` |
 | `…\Application\Check\HeartbeatsCheck` | a task is declared | The tasks as a check |
 | `…\Infrastructure\Http\MaintenanceListener` | always | On `kernel.request`, after the router and the firewall |
 | `…\Infrastructure\Scheduler\HeartbeatOnScheduledRun` | Scheduler is installed | On `PostRunEvent` |

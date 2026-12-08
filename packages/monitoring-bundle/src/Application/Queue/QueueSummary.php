@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Phil\MonitoringBundle\Application\Queue;
 
 /**
- * One Messenger transport as the queues page shows it: its name, whether failed messages land in it, and how many
- * messages it holds — null when the transport cannot count them.
+ * One Messenger transport as the queues page shows it: its name, whether failed messages land in it, how many
+ * messages it holds — null when the transport cannot count them —, and how long its due messages have waited. The
+ * wait is measured only for a transport given a reader; measured, it is null when no message is due.
  */
 final readonly class QueueSummary
 {
@@ -14,6 +15,8 @@ final readonly class QueueSummary
         public string $transport,
         public bool $failure,
         public ?int $messages,
+        public bool $waitMeasured = false,
+        public ?QueueWait $wait = null,
     ) {
     }
 }

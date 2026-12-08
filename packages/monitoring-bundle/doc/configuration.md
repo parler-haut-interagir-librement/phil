@@ -40,6 +40,10 @@ phil_monitoring:
         role: ROLE_ADMIN        # the role granted the page and its actions
         failed_limit: 50        # failed messages listed per failure transport, 1 to 1000
         layout: '@PhilMonitoring/layout.html.twig'
+
+    queue_wait: {}              # transports of Doctrine whose wait is measured, by name:
+                                # { async: { connection: default, table: messenger_messages,
+                                #            queue_name: default, max_delay: 600 } }
 ```
 
 ## The names
@@ -53,6 +57,7 @@ Each check is named after its configuration, and the names are what monitors and
 | `health.messenger: { async: 100 }` | `messenger.async` |
 | `health.filesystems: { uploads: … }` | `filesystem.uploads` |
 | `health.flysystem: { media: … }` | `storage.media` |
+| `queue_wait: { async: … }` | `messenger_wait.async` |
 | `heartbeats.tasks`, at least one | `heartbeats` |
 
 A name, of a check or a task, is an identifier of up to 100 letters, digits, dots, dashes, underscores and colons,
@@ -62,4 +67,6 @@ starting with a letter or a digit; the container refuses another when it is buil
 
 A maintenance store other than `file` or `cache`, a negative `retry_after`, a task without `every`, an `every` under 1
 or a negative `grace`, an importance outside the four, a negative threshold of messages or of free space, a directory
-without a path, a `failed_limit` outside 1 to 1000, and an empty service id, file, template, role or layout.
+without a path, a `failed_limit` outside 1 to 1000, a negative `max_delay`, a table that is not an identifier —
+letters, digits and underscores, with its schema or not —, and an empty service id, file, template, role, layout,
+connection or queue.

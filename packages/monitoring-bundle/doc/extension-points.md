@@ -73,5 +73,5 @@ minute — rather than running the checks on every view.
 
 The maintenance page is `maintenance.template`; the page of the queues extends `queues.layout`. To change the page of
 the queues itself, override `@PhilMonitoring/queues.html.twig` in `templates/bundles/PhilMonitoringBundle/`. Its
-variables are `layout`, `queues` (a list of `QueueSummary`), `failed` (the `FailedMessage` lists by failure transport)
-and `csrf_token`.
+variables are `layout`, `queues` (a list of `QueueSummary`, each with its `waitMeasured` and `wait`), `failed` (the
+`FailedMessage` lists by failure transport) and `csrf_token`.
