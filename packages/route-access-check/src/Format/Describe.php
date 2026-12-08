@@ -39,7 +39,7 @@ final class Describe
      */
     public static function warnings(Report $report): array
     {
-        $warnings = [];
+        $warnings = $report->configurationWarnings;
 
         foreach ($report->unusedRules as $rule) {
             $warnings[] = \sprintf('%s reaches no route: no route matches it, or an earlier rule settles every route it matches.', $rule->description);

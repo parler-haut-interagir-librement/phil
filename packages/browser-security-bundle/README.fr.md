@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=97ec1c7dfa6596700e747e07aadca9de070bc14efa0d10acdc0de588ea0a11d2 -->
+<!-- phil-dev source-sha256=b611010804ba04effe9a90fbf70d301a1d2fff9ca30dd1bb3a2c53ea256628a9 -->
 # phil/browser-security-bundle
 
 **Les protections qu'une application Symfony demande au navigateur, en un seul bundle : une configuration, ajustable
@@ -16,7 +16,8 @@ appliquée, en `Content-Security-Policy-Report-Only`.
 `Cross-Origin-*-Policy` et les formes report-only de deux d'entre eux, `Referrer-Policy`, `X-Frame-Options` par chemin,
 `nosniff`, `X-Permitted-Cross-Domain-Policies`, `Origin-Agent-Cluster` et `Integrity-Policy`, offert désactivé. Le
 bundle redirige aussi les requêtes en clair vers HTTPS et envoie HSTS, signe les cookies qu'on lui nomme, refuse une
-redirection vers un hôte non permis, et fait effacer par l'écouteur de Symfony les données du site à la déconnexion, sur
+redirection vers un hôte non permis, lit les Fetch Metadata de chaque requête pour refuser ce qu'un autre site envoie
+hors d'une navigation, et fait effacer par l'écouteur de Symfony les données du site à la déconnexion, sur
 chaque pare-feu. Un fichier téléversé par quelqu'un est servi avec une politique à lui, appliquée par route, par
 contrôleur ou par réponse : une politique en bac à sable qui ne charge rien, `nosniff`, et une pièce jointe sauf si son
 type ne peut pas s'exécuter.
@@ -46,6 +47,7 @@ le profileur montre la politique de chaque réponse.
 | En-têtes de sécurité voisins, par chemin et par page, panneau du profileur | Implémenté et testé |
 | Surcharges de chaque protection par valeur par défaut de route, attribut de contrôleur et service | Implémenté et testé |
 | Redirection HTTPS et HSTS, cookies signés, redirections externes, `Clear-Site-Data` à la déconnexion | Implémenté et testé |
+| Fetch Metadata : requêtes d'autres sites refusées hors d'une navigation, observées d'abord | Implémenté et testé |
 | La politique du contenu d'usager : en-têtes stricts pour les fichiers téléversés, par route, attribut ou réponse | Implémenté et testé |
 | La construction des en-têtes d'une réponse | Mesurée par banc d'essai |
 
@@ -64,6 +66,7 @@ le profileur montre la politique de chaque réponse.
 | [HTTPS](doc/fr/https.md) | La redirection, HSTS, un mandataire, et ce que Symfony fait déjà. |
 | [Cookies signés](doc/fr/cookies.md) | La signature, la rotation du secret, une page. |
 | [Redirections externes](doc/fr/redirects.md) | Les hôtes permis, les trois actions, une page. |
+| [Fetch Metadata](doc/fr/fetch-metadata.md) | Les requêtes d'autres sites refusées avant le pare-feu, observer puis imposer, une route. |
 | [Contenu d'usager](doc/fr/user-content.md) | Les en-têtes stricts d'un fichier téléversé, par route, par contrôleur ou par réponse. |
 | [Mode worker et profileur](doc/fr/runtime.md) | Ce qui vit où pendant une requête, `kernel.reset`, le panneau du profileur. |
 | [Points d'extension](doc/fr/extension-points.md) | Les ports, services et événements qu'une application utilise ou remplace. |

@@ -80,6 +80,23 @@ interface RuleInventory
 The detector gives each `AccessRule` it returns the `ruleId` of the declared rule it applied. `SecurityConfigDetector`
 declares the `access_control` entries as `access_control#<position>`.
 
+## `ConfigurationReview`
+
+A detector that reads a configuration whole implements it too, so that a weakness no route shows is reported among the
+warnings:
+
+```php
+interface ConfigurationReview
+{
+    /**
+     * @return list<string> one sentence per weakness of the configuration
+     */
+    public function configurationWarnings(): array;
+}
+```
+
+`SecurityConfigDetector` reports an `access_control` without a [default deny](access-rules.md#the-default-deny).
+
 ## `ReportFormatter`
 
 A format of the application's own, under a name the console command's `--format` takes:

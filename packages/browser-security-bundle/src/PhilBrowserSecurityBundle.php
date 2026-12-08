@@ -9,6 +9,7 @@ use Override;
 use Phil\BrowserSecurityBundle\Application\BrowserSecurityContext;
 use Phil\BrowserSecurityBundle\Application\ContentSecurityPolicyContext;
 use Phil\BrowserSecurityBundle\Application\CookieSigner;
+use Phil\BrowserSecurityBundle\Application\FetchMetadataPolicy;
 use Phil\BrowserSecurityBundle\Application\HeaderBuilder;
 use Phil\BrowserSecurityBundle\Application\PolicyRegistry;
 use Phil\BrowserSecurityBundle\Application\ReportParser;
@@ -17,6 +18,7 @@ use Phil\BrowserSecurityBundle\Application\SecurityHeaders;
 use Phil\BrowserSecurityBundle\Application\UserContentPolicy;
 use Phil\BrowserSecurityBundle\Domain\Contract\ReportRepository;
 use Phil\BrowserSecurityBundle\Domain\Enum\ExternalRedirectAction;
+use Phil\BrowserSecurityBundle\Domain\Enum\FetchMetadataMode;
 use Phil\BrowserSecurityBundle\Domain\Enum\Protection;
 use Phil\BrowserSecurityBundle\Domain\Exception\InvalidPolicy;
 use Phil\BrowserSecurityBundle\Domain\Syntax\ProtectionSyntax;
@@ -27,6 +29,7 @@ use Phil\BrowserSecurityBundle\Infrastructure\Doctrine\ReportSchemaListener;
 use Phil\BrowserSecurityBundle\Infrastructure\ErrorHandler\ErrorPageNoncePass;
 use Phil\BrowserSecurityBundle\Infrastructure\Http\ContentSecurityPolicyListener;
 use Phil\BrowserSecurityBundle\Infrastructure\Http\ExternalRedirectListener;
+use Phil\BrowserSecurityBundle\Infrastructure\Http\FetchMetadataListener;
 use Phil\BrowserSecurityBundle\Infrastructure\Http\HttpsRedirectListener;
 use Phil\BrowserSecurityBundle\Infrastructure\Http\ReportController;
 use Phil\BrowserSecurityBundle\Infrastructure\Http\ReportEndpoint;
@@ -62,7 +65,8 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
 /**
  * The protections a Symfony application asks of the browser — its content security policy, nonces and reports, the
- * headers beside it, HTTPS, signed cookies and external redirects —, wired from its configuration:
+ * headers beside it, HTTPS, signed cookies, external redirects and the Fetch Metadata of cross-site requests —, wired
+ * from its configuration:
  *
  * ```yaml
  * phil_browser_security:
@@ -332,6 +336,19 @@ final class PhilBrowserSecurityBundle extends AbstractBundle
                         ->arrayNode('allow')->info('Hosts redirects may go to, or domains written with a leading dot.')->scalarPrototype()->end()->end()
                     ->end()
                 ->end()
+                ->arrayNode('fetch_metadata')
+                    ->info('The requests a browser sends from another site, read from Sec-Fetch-Site, Sec-Fetch-Mode and Sec-Fetch-Dest: only a navigation passes, never a form posted, a fetch or a resource loaded.')
+                    ->canBeDisabled()
+                    ->children()
+                        ->enumNode('mode')
+                            ->info('"enforce" answers 403 before the firewall; "observe" logs a warning and lets the request through.')
+                            ->values(array_column(FetchMetadataMode::cases(), 'value'))
+                            ->defaultValue(FetchMetadataMode::Observe->value)
+                        ->end()
+                        ->booleanNode('same_site')->info('Trusts the other subdomains of the site as the site itself.')->defaultTrue()->end()
+                        ->arrayNode('exclude_paths')->info('Prefixes of the paths other sites may reach, such as an API that answers CORS requests.')->scalarPrototype()->end()->end()
+                    ->end()
+                ->end()
                 ->arrayNode('clear_site_data')
                     ->addDefaultsIfNotSet()
                     ->children()
@@ -409,6 +426,7 @@ final class PhilBrowserSecurityBundle extends AbstractBundle
         $this->loadHttps($this->section($this->section($config, 'https'), 'redirect'), $container, $builder);
         $this->loadCookies($this->section($config, 'signed_cookies'), $container);
         $this->loadExternalRedirects($this->section($config, 'external_redirects'), $excludedPaths, $container);
+        $this->loadFetchMetadata($this->section($config, 'fetch_metadata'), $container);
         $this->loadClearSiteData($this->section($config, 'clear_site_data'), $container);
 
         if ($this->bool($reporting, 'enabled')) {
@@ -609,6 +627,27 @@ final class PhilBrowserSecurityBundle extends AbstractBundle
                 service('logger')->nullOnInvalid(),
             ])
             ->tag('kernel.event_listener', ['event' => 'kernel.response', 'method' => 'onKernelResponse', 'priority' => self::BEFORE_HEADERS]);
+    }
+
+    /**
+     * @param array<array-key, mixed> $fetchMetadata
+     */
+    private function loadFetchMetadata(array $fetchMetadata, ContainerConfigurator $container): void
+    {
+        if (!$this->bool($fetchMetadata, 'enabled')) {
+            return;
+        }
+
+        $services = $container->services();
+        $services->set(FetchMetadataPolicy::class)->args([$this->bool($fetchMetadata, 'same_site')]);
+        $services->set(FetchMetadataListener::class)
+            ->args([
+                service(FetchMetadataPolicy::class),
+                FetchMetadataMode::from($this->string($fetchMetadata, 'mode')),
+                $this->strings($fetchMetadata, 'exclude_paths'),
+                service('logger')->nullOnInvalid(),
+            ])
+            ->tag('kernel.event_listener', ['event' => 'kernel.request', 'method' => 'onKernelRequest', 'priority' => self::ROUTE_READ]);
     }
 
     /**

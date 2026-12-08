@@ -10,8 +10,9 @@ use Phil\RouteAccessCheck\Report\Report;
 use Phil\RouteAccessCheck\Report\RouteVerdict;
 
 /**
- * The report for a tool: the counts, each route with its resolved rules, the unused rules and the stale baseline
- * entries. The rules and the unused rules are written with their public properties, enums as their values.
+ * The report for a tool: the counts, each route with its resolved rules, the unused rules, the stale baseline entries
+ * and the warnings about the configuration as a whole. The rules and the unused rules are written with their public
+ * properties, enums as their values.
  */
 final readonly class JsonFormatter implements ReportFormatter
 {
@@ -31,6 +32,7 @@ final readonly class JsonFormatter implements ReportFormatter
             'routes' => array_map($this->verdict(...), Describe::shown($report, $onlyProblems)),
             'unusedRules' => $report->unusedRules,
             'staleBaselineEntries' => $report->staleBaselineEntries,
+            'configurationWarnings' => $report->configurationWarnings,
         ], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_THROW_ON_ERROR)."\n";
     }
 

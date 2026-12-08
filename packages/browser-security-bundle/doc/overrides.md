@@ -119,6 +119,7 @@ share:
 | `signed-cookies` | names of cookies | names of cookies |
 | `external-redirects` | hosts | hosts |
 | `https-redirect` | no | `true` |
+| `fetch-metadata` | no | `enforce` or `observe` |
 | `Strict-Transport-Security` | no | the text of the header |
 | the other headers of [the list](headers.md) | no | a value of that header |
 
@@ -127,7 +128,8 @@ the value of the previous one, and the first from the configuration. A header th
 unless an override names it: then the override wins, and `remove` takes it off.
 
 The order is the same as for the policy: the route, the class, the method, the services. `_browser_security` is read
-before `_csp`. `signed-cookies` and `https-redirect` act before the controller is known, so only a route can change them:
+before `_csp`. `signed-cookies`, `https-redirect` and `fetch-metadata` act before the controller is known, so only a route
+can change them:
 an attribute or a service naming them throws `InvalidPolicy`.
 
 ```php

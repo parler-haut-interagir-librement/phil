@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=10d9c4edea68bbe1afa51ef159f385a3fa46be1ec2cc99c5e04a023c57c17a61 -->
+<!-- phil-dev source-sha256=935823e8537fea9f9583b150d2efbd7faa53e122b6af02d6f96c843ff423a5b0 -->
 # Règles d'accès
 
 Une vérification lit chaque route et demande ses règles à chaque détecteur. Elle décide ensuite de l'état de la route
@@ -165,3 +165,23 @@ chaque entrée `access_control` comme `access_control#<position>`. Une entrée q
 ne correspond à aucune route, ou une entrée précédente règle chaque route à laquelle elle correspond — est signalée
 comme `UnusedRule`. C'est un avertissement : la vérification n'échoue à cause de lui que si on lui demande d'être
 stricte.
+
+## Le refus par défaut
+
+Chaque route que la vérification trouve a une règle aujourd'hui ; une route ajoutée demain n'en a aucune jusqu'à ce que
+quelqu'un l'écrive. Terminez `access_control` par une entrée à laquelle chaque requête correspond et qui exige un rôle,
+après les entrées publiques, pour qu'une telle route soit refusée plutôt que laissée passer :
+
+```yaml
+security:
+    access_control:
+        - { path: ^/login, roles: PUBLIC_ACCESS }
+        - { path: ^/admin, roles: ROLE_ADMIN }
+        - { path: ^/, roles: ROLE_USER }
+```
+
+Un détecteur qui implémente `ConfigurationReview` juge la configuration dans son ensemble : `SecurityConfigDetector`
+avertit quand une configuration de sécurité est donnée et que sa dernière entrée n'est pas un tel refus par défaut —
+aucune entrée, un chemin plus étroit que `^/` (écrit `^/`, `^/.*`, `.*` ou omis), un hôte, des méthodes, des attributs,
+des adresses de clients, un port ou un service de correspondance, ou `PUBLIC_ACCESS` ou aucun rôle. L'avertissement est
+`SecurityConfigDetector::NO_DEFAULT_DENY`, et ne fait échouer la vérification que si on lui demande d'être stricte.

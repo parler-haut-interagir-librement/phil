@@ -10,14 +10,15 @@ then the warnings. A format writes it as text; `$onlyProblems` leaves out the ro
 | `verdicts` | Each route's status, rules, uncovered methods, conflicts, and whether the baseline tolerates it. |
 | `unusedRules` | The declared rules no route reaches. |
 | `staleBaselineEntries` | The route names of the baseline entries that no longer match a failing route. |
+| `configurationWarnings` | The weaknesses of the configuration as a whole, such as an `access_control` without a [default deny](access-rules.md#the-default-deny). |
 | `failures()`, `hasFailures()` | The uncovered and conflicting routes the baseline does not tolerate. |
 | `inexactSamples()` | The verdicts of the routes, ignored ones aside, whose sample requests are inexact. |
-| `hasWarnings()` | Whether unused rules, stale baseline entries or inexact samples remain. |
+| `hasWarnings()` | Whether configuration warnings, unused rules, stale baseline entries or inexact samples remain. |
 | `counts()`, `baselinedCount()` | The number of routes of each status, and of tolerated failures. |
 
-A check fails on `hasFailures()`. Being strict — failing on `hasWarnings()` too — keeps the configuration free of dead
-`access_control` entries, the baseline free of entries already fixed, and every verdict resting on samples that carry
-each value a rule may decide on.
+A check fails on `hasFailures()`. Being strict — failing on `hasWarnings()` too — keeps the configuration ending on a
+default deny and free of dead `access_control` entries, the baseline free of entries already fixed, and every verdict
+resting on samples that carry each value a rule may decide on.
 
 ## The formats
 
@@ -58,7 +59,8 @@ methods it applies to when not all, and `~` an inexact sample path.
         }
     ],
     "unusedRules": [{"id": "access_control#4", "description": "access_control #4 (path ^/never): ROLE_NOBODY"}],
-    "staleBaselineEntries": []
+    "staleBaselineEntries": [],
+    "configurationWarnings": []
 }
 ```
 

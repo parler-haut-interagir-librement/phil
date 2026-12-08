@@ -156,3 +156,23 @@ A detector that implements `RuleInventory` declares its rules ahead of the route
 each `access_control` entry as `access_control#<position>`. An entry that no route's rule names — it matches no route,
 or an earlier entry settles every route it matches — is reported as an `UnusedRule`. It is a warning: the check fails
 on it only when asked to be strict.
+
+## The default deny
+
+Every route the check finds has a rule today; a route added tomorrow has none until someone writes it. End
+`access_control` with an entry that every request matches and that requires a role, after the public entries, so that
+such a route is refused rather than let in:
+
+```yaml
+security:
+    access_control:
+        - { path: ^/login, roles: PUBLIC_ACCESS }
+        - { path: ^/admin, roles: ROLE_ADMIN }
+        - { path: ^/, roles: ROLE_USER }
+```
+
+A detector that implements `ConfigurationReview` judges the configuration as a whole: `SecurityConfigDetector` warns
+when a security configuration is given and its last entry is not such a default deny — no entry, a path narrower than
+`^/` (written `^/`, `^/.*`, `.*` or left out), a host, methods, attributes, client addresses, a port or a matcher
+service, or `PUBLIC_ACCESS` or no role at all. The warning is `SecurityConfigDetector::NO_DEFAULT_DENY`, and fails the
+check only when asked to be strict.

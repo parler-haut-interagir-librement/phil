@@ -198,6 +198,7 @@ final class TestKernel extends Kernel
             'https' => ['redirect' => ['enabled' => false, 'exclude_paths' => ['/health']], 'strict_transport_security' => ['enabled' => true]],
             'signed_cookies' => ['names' => ['theme']],
             'external_redirects' => ['allow' => ['allowed.example.com']],
+            'fetch_metadata' => ['mode' => 'enforce'],
         ]);
     }
 
@@ -224,6 +225,7 @@ final class TestKernel extends Kernel
         $routes->add('forced', '/forced')->controller($this->plain(...))->defaults(['_browser_security' => ['replace' => ['https-redirect' => true]]]);
         $routes->add('no_policy', '/no-policy')->controller($this->plain(...))->defaults(['_browser_security' => ['remove' => ['Content-Security-Policy']]]);
         $routes->add('logout', '/logout')->controller($this->plain(...));
+        $routes->add('partner_form', '/partner-form')->controller($this->plain(...))->defaults(['_browser_security' => ['remove' => ['fetch-metadata']]]);
         $routes->add('relaxed', '/relaxed')->controller($this->preview(...))->defaults(['_csp' => ['report_only' => true]]);
     }
 }

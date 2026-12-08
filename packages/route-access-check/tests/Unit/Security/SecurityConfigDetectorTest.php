@@ -29,6 +29,17 @@ final class SecurityConfigDetectorTest extends TestCase
         self::assertSame([], $detector->declaredRules());
     }
 
+    public function testAMissingDefaultDenyIsAWarning(): void
+    {
+        $firewall = ['firewalls' => [['name' => 'main']]];
+        $denied = ['access_control' => [['request' => ['path' => '^/'], 'roles' => 'ROLE_USER']]];
+
+        self::assertSame([], new SecurityConfigDetector(new SecurityMap())->configurationWarnings());
+        self::assertSame([SecurityConfigDetector::NO_DEFAULT_DENY], new SecurityConfigDetector(SecurityMap::fromArray($firewall))->configurationWarnings());
+        self::assertSame([SecurityConfigDetector::NO_DEFAULT_DENY], new SecurityConfigDetector(SecurityMap::fromArray(['access_control' => [['request' => ['path' => '^/admin'], 'roles' => 'ROLE_ADMIN']]]))->configurationWarnings());
+        self::assertSame([], new SecurityConfigDetector(SecurityMap::fromArray($firewall + $denied))->configurationWarnings());
+    }
+
     public function testAFirewallWithoutSecurityLeavesTheRouteUnsecured(): void
     {
         self::assertEquals(

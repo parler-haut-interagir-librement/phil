@@ -62,7 +62,7 @@ final class CheckRouteAccessCommand extends Command
             ->addOption('baseline', 'b', InputOption::VALUE_REQUIRED, 'The baseline file whose failures are tolerated')
             ->addOption('generate-baseline', null, InputOption::VALUE_OPTIONAL, 'Writes the current failures to this baseline file, or to the configured one', false)
             ->addOption('only-problems', null, InputOption::VALUE_NONE, 'Leaves out the routes that pass')
-            ->addOption('strict', null, InputOption::VALUE_NONE, 'Fails on warnings too: unused access_control entries, stale baseline entries, inexact sample paths');
+            ->addOption('strict', null, InputOption::VALUE_NONE, 'Fails on warnings too: an access_control without a default deny, unused access_control entries, stale baseline entries, inexact sample paths');
     }
 
     #[Override]

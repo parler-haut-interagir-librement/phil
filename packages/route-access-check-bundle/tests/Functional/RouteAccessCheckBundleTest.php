@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\RouteAccessCheckBundle\Tests\Functional;
 
 use Override;
+use Phil\RouteAccessCheck\Detector\SecurityConfigDetector;
 use Phil\RouteAccessCheckBundle\Infrastructure\DependencyInjection\SecurityMapPass;
 use Phil\RouteAccessCheckBundle\PhilRouteAccessCheckBundle;
 use Phil\RouteAccessCheckBundle\Tests\Functional\App\TestKernel;
@@ -44,7 +45,7 @@ final class RouteAccessCheckBundleTest extends KernelTestCase
 
         self::assertSame(1, $tester->execute(['--format' => 'json']));
 
-        /** @var array{routes: list<array{name: string, status: string, uncoveredMethods: list<string>, rules: list<array{description: string}>}>, unusedRules: list<array{id: string, description: string}>} $report */
+        /** @var array{routes: list<array{name: string, status: string, uncoveredMethods: list<string>, rules: list<array{description: string}>}>, unusedRules: list<array{id: string, description: string}>, configurationWarnings: list<string>} $report */
         $report = json_decode($tester->getDisplay(), true, 32, \JSON_THROW_ON_ERROR);
 
         $statuses = array_column($report['routes'], 'status', 'name');
@@ -69,6 +70,7 @@ final class RouteAccessCheckBundleTest extends KernelTestCase
         self::assertSame('access_control #2 (path ^/admin): ROLE_ADMIN', $byName['admin_dashboard']['rules'][1]['description']);
         self::assertSame(['id' => 'access_control#4', 'description' => 'access_control #4 (path ^/never): ROLE_NOBODY'], $report['unusedRules'][0]);
         self::assertCount(1, $report['unusedRules']);
+        self::assertSame([SecurityConfigDetector::NO_DEFAULT_DENY], $report['configurationWarnings']);
     }
 
     public function testNothingIsRegisteredInProduction(): void

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ceda58e230f135d2cd3567e5ac4b378b82f9b4a60f4bc15334bfecf8fca0bb51 -->
+<!-- phil-dev source-sha256=c0f4f9597a523b1f10fe7cf7a5c24e1e1c878dc76969a5b8c043fcf20317d37b -->
 # Configuration
 
 Chaque option de `phil_browser_security`, avec sa valeur par défaut.
@@ -103,6 +103,12 @@ phil_browser_security:
         action: refuse                # refuse, fallback or log
         fallback: /                   # the path a refused redirect goes to with "fallback"
         allow: []                     # hosts, or domains written with a leading dot
+
+    fetch_metadata:                   # the requests of other sites, see Fetch Metadata
+        enabled: true
+        mode: observe                 # observe logs and lets through; enforce answers 403 before the firewall
+        same_site: true               # the other subdomains are trusted as the site itself
+        exclude_paths: []             # prefixes of the paths other sites may reach
 
     clear_site_data:
         on_logout: [cookies, storage] # what the browser forgets at logout, on every firewall; [] for nothing

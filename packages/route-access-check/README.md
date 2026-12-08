@@ -27,6 +27,7 @@ reflection: symfony/security-http is not a dependency. Nothing runs in productio
 | `#[PublicRoute(reason: …)]` and the `public` route option | Implemented and tested |
 | Firewalls and `access_control` entries matched per method label, first match wins | Implemented and tested |
 | Conflicts, uncovered methods, unused `access_control` entries | Implemented and tested |
+| A warning when `access_control` does not end with a default deny on `^/` | Implemented and tested |
 | Baseline, text, JSON, GitHub annotations and JUnit reports | Implemented and tested |
 | Custom detectors and formats through interfaces | Implemented and tested |
 | A Symfony console command over the router and the security configuration | Implemented in `phil/route-access-check-bundle` |

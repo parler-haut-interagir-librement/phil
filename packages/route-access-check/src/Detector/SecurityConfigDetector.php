@@ -9,6 +9,7 @@ use Phil\RouteAccessCheck\AccessEffect;
 use Phil\RouteAccessCheck\AccessRule;
 use Phil\RouteAccessCheck\AnalysedRoute;
 use Phil\RouteAccessCheck\Contract\AccessRuleDetector;
+use Phil\RouteAccessCheck\Contract\ConfigurationReview;
 use Phil\RouteAccessCheck\Contract\RuleInventory;
 use Phil\RouteAccessCheck\RouteSample;
 use Phil\RouteAccessCheck\RuleScope;
@@ -34,8 +35,10 @@ use Symfony\Component\HttpFoundation\Request;
  * The path, host and attributes of each rule are matched once per sample; the method labels no rule names are tried
  * once together, as the request method UNLISTED.
  */
-final readonly class SecurityConfigDetector implements AccessRuleDetector, RuleInventory
+final readonly class SecurityConfigDetector implements AccessRuleDetector, RuleInventory, ConfigurationReview
 {
+    public const string NO_DEFAULT_DENY = 'access_control does not end with an entry on ^/ that requires a role: a route no entry names, such as one added later, is let in. End the list with one, such as { path: ^/, roles: ROLE_USER }, after the public entries.';
+
     public const string UNNAMED_HOST = 'route-access-check.invalid';
 
     /** The request method a sample carries for the label `*`: one no rule lists. */
@@ -137,6 +140,16 @@ final readonly class SecurityConfigDetector implements AccessRuleDetector, RuleI
         }
 
         return $declared;
+    }
+
+    /**
+     * The missing default deny, once a security configuration is given: an application without one has no access rule
+     * at all, which every route already reports.
+     */
+    #[Override]
+    public function configurationWarnings(): array
+    {
+        return $this->map->isEmpty() || $this->map->deniesByDefault() ? [] : [self::NO_DEFAULT_DENY];
     }
 
     /**

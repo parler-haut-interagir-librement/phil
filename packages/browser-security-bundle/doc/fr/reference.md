@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=daeedecc6c5723dccba86339075bdb4519ad4c7535688329f34e61755af4bdf8 -->
+<!-- phil-dev source-sha256=506b2635c7899a5b95a98782de1df31d18d5925d42fcffe0af72b65ede70a35c -->
 # Référence
 
 ## Domaine
@@ -10,6 +10,7 @@
 | `Domain\Enum\Disposition` | `enforce` ou `report`. |
 | `Domain\Enum\Protection` | Ce qu'une page peut ajuster à côté de sa politique, par le nom de l'en-tête ou de la protection. |
 | `Domain\Enum\ExternalRedirectAction` | `refuse`, `fallback` ou `log`. |
+| `Domain\Enum\FetchMetadataMode` | `enforce` ou `observe`. |
 | `Domain\Syntax\SourceSyntax` | La grammaire de chaque valeur ; `hashOf()`, la source d'un élément en ligne. |
 | `Domain\Syntax\ProtectionSyntax` | Les valeurs de chaque protection, ce qu'y ajouter veut dire, le texte de son en-tête. |
 | `Domain\ValueObject\Policy` | Directives et valeurs, vérifiées ; l'en-tête avec les jetons d'une requête. |
@@ -30,6 +31,7 @@
 | `Application\ProtectionOverride` | Ce qu'une route, un contrôleur ou un service change dans n'importe quelle protection. |
 | `Application\Attribute\BrowserSecurity` | Les protections d'un contrôleur. |
 | `Application\UserContentPolicy` | Les en-têtes stricts d'un fichier téléversé par quelqu'un, et `apply()`. |
+| `Application\FetchMetadataPolicy` | Si une requête qu'envoie un autre site passe : `allows()`. |
 | `Application\Attribute\UserContent` | La politique du contenu d'usager sur les réponses d'un contrôleur. |
 | `Application\BrowserSecurityContext` | Les surcharges des protections depuis le code. |
 | `Application\ResolvedHeaders` | Les en-têtes d'une réponse. |
@@ -58,6 +60,7 @@
 | `Infrastructure\Http\HttpsRedirectListener` | Envoie les requêtes en clair vers HTTPS. |
 | `Infrastructure\Http\SignedCookiesListener` | Signe et vérifie les cookies nommés. |
 | `Infrastructure\Http\ExternalRedirectListener` | Arrête les redirections vers un hôte non permis. |
+| `Infrastructure\Http\FetchMetadataListener` | Refuse ou journalise, avant le pare-feu, ce qu'un autre site envoie hors d'une navigation. |
 | `Infrastructure\Http\UserContentListener` | Applique la politique du contenu d'usager par valeur par défaut de route ou par attribut. |
 | `Infrastructure\Http\ReportEndpoint` | L'adresse des rapports d'une réponse. |
 | `Infrastructure\Http\ReportController` | Le point d'entrée des rapports. |

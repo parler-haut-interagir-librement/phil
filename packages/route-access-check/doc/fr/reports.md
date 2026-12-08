@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1b864f63a42973efef6f530068d5b39cb181c61b389425c0b3ae90ad972cab22 -->
+<!-- phil-dev source-sha256=5c5177c87decdccec9606fe746cf75ddc1f1c2e93f9191f91e8b9f8a9e7f2b2e -->
 # Rapports et ligne de base
 
 `RouteAccessChecker::check()` retourne un `Report` : un `RouteVerdict` par route, dans l'ordre de la collection de
@@ -11,14 +11,16 @@ routes, puis les avertissements. Un format l'écrit en texte ; `$onlyProblems` o
 | `verdicts` | L'état, les règles, les méthodes non couvertes et les conflits de chaque route, et si la ligne de base la tolère. |
 | `unusedRules` | Les règles déclarées qu'aucune route n'atteint. |
 | `staleBaselineEntries` | Les noms de route des entrées de la ligne de base qui ne correspondent plus à une route en échec. |
+| `configurationWarnings` | Les faiblesses de la configuration dans son ensemble, comme un `access_control` sans [refus par défaut](access-rules.md#le-refus-par-défaut). |
 | `failures()`, `hasFailures()` | Les routes non couvertes et en conflit que la ligne de base ne tolère pas. |
 | `inexactSamples()` | Les verdicts des routes, ignorées à part, dont les requêtes d'exemple sont inexactes. |
-| `hasWarnings()` | S'il reste des règles inutilisées, des entrées périmées dans la ligne de base ou des exemples inexacts. |
+| `hasWarnings()` | S'il reste des avertissements de configuration, des règles inutilisées, des entrées périmées dans la ligne de base ou des exemples inexacts. |
 | `counts()`, `baselinedCount()` | Le nombre de routes de chaque état, et d'échecs tolérés. |
 
 Une vérification échoue sur `hasFailures()`. Être strict — échouer aussi sur `hasWarnings()` — garde la
-configuration libre d'entrées `access_control` mortes, la ligne de base libre d'entrées déjà corrigées, et chaque
-verdict appuyé sur des exemples qui portent chaque valeur sur laquelle une règle peut décider.
+configuration terminée par un refus par défaut et libre d'entrées `access_control` mortes, la ligne de base libre
+d'entrées déjà corrigées, et chaque verdict appuyé sur des exemples qui portent chaque valeur sur laquelle une règle
+peut décider.
 
 ## Les formats
 
@@ -60,7 +62,8 @@ chemin d'exemple inexact.
         }
     ],
     "unusedRules": [{"id": "access_control#4", "description": "access_control #4 (path ^/never): ROLE_NOBODY"}],
-    "staleBaselineEntries": []
+    "staleBaselineEntries": [],
+    "configurationWarnings": []
 }
 ```
 

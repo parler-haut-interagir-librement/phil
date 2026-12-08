@@ -48,6 +48,7 @@ final class FormattersTest extends TestCase
             protected: 100%
 
             Warnings:
+              - access_control does not end with a default deny.
               - access_control #2 (path ^/old): ROLE_OLD reaches no route: no route matches it, or an earlier rule settles every route it matches.
               - The baseline entry of route "gone" matches no failing route: remove it.
 
@@ -67,6 +68,7 @@ final class FormattersTest extends TestCase
             protected: 100%
 
             Warnings:
+              - access_control does not end with a default deny.
               - access_control #2 (path ^/old): ROLE_OLD reaches no route: no route matches it, or an earlier rule settles every route it matches.
               - The baseline entry of route "gone" matches no failing route: remove it.
 
@@ -92,7 +94,7 @@ final class FormattersTest extends TestCase
     public function testTheJson(): void
     {
         $json = new JsonFormatter();
-        /** @var array{passed: bool, baselined: int, counts: array<string, int>, unusedRules: list<array<string, string>>, staleBaselineEntries: list<string>, routes: list<array<string, mixed>>} $document */
+        /** @var array{passed: bool, baselined: int, counts: array<string, int>, unusedRules: list<array<string, string>>, staleBaselineEntries: list<string>, configurationWarnings: list<string>, routes: list<array<string, mixed>>} $document */
         $document = json_decode($json->format(SampleReport::build()), true, 16, \JSON_THROW_ON_ERROR);
 
         self::assertSame('json', $json->name());
@@ -101,6 +103,7 @@ final class FormattersTest extends TestCase
         self::assertSame(2, $document['counts']['uncovered']);
         self::assertSame([['id' => 'access_control#2', 'description' => 'access_control #2 (path ^/old): ROLE_OLD']], $document['unusedRules']);
         self::assertSame(['gone'], $document['staleBaselineEntries']);
+        self::assertSame(['access_control does not end with a default deny.'], $document['configurationWarnings']);
         self::assertCount(5, $document['routes']);
         self::assertSame([
             'name' => 'export',
@@ -148,6 +151,7 @@ final class FormattersTest extends TestCase
         self::assertSame(
             '::error file=Fixture/AccountController.php,line='.$file->getStartLine().',title=Route access::Route "export" (GET|POST //shop.example.com/export/{code}): no access rule for GET, HEAD.'."\n"
             .'::error title=Route access::Route "closure" (ANY /c): declared public, but%0Aprotected: 100%25.'."\n"
+            .'::warning title=Route access::access_control does not end with a default deny.'."\n"
             .'::warning title=Route access::access_control #2 (path ^/old): ROLE_OLD reaches no route: no route matches it, or an earlier rule settles every route it matches.'."\n"
             .'::warning title=Route access::The baseline entry of route "gone" matches no failing route: remove it.'."\n"
             .'5 routes: 1 protected, 0 public, 0 mixed, 2 uncovered, 1 conflict, 1 ignored; 1 baselined.'."\n",
@@ -184,7 +188,8 @@ final class FormattersTest extends TestCase
                 <testcase name="_wdt ANY /_wdt" classname="route-access"><skipped message="ignored"/></testcase>
                 <testcase name="closure ANY /c" classname="route-access"><failure type="conflict" message="declared public, but
             protected: 100%"/></testcase>
-                <system-out>access_control #2 (path ^/old): ROLE_OLD reaches no route: no route matches it, or an earlier rule settles every route it matches.
+                <system-out>access_control does not end with a default deny.
+            access_control #2 (path ^/old): ROLE_OLD reaches no route: no route matches it, or an earlier rule settles every route it matches.
             The baseline entry of route &quot;gone&quot; matches no failing route: remove it.</system-out>
               </testsuite>
             </testsuites>
