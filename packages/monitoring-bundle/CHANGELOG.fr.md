@@ -1,0 +1,101 @@
+<!-- phil-dev source-sha256=e4a0776969bbeebca211042c94068053b45404df88d52e76745f7d5fb3912915 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/monitoring-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+L'attente des messages échus dans un transport Doctrine est mesurée. Voir [Les files de Messenger](doc/fr/queues.md#lattente).
+
+### Ajouté
+
+- `queue_wait` mesure, pour chaque transport Doctrine qu'il nomme, l'âge de son plus ancien message échu et le retard
+  de son message le plus en retard depuis `available_at` : la page des files montre les deux, et la vérification
+  `messenger_wait.<transport>` est dégradée au-delà de `max_delay` secondes. Un seul message en attente suffit, ce
+  qu'un compte laisse passer.
+- `QueueWaitReader`, `QueueWait`, `QueueWaitCheck` et `DoctrineQueueWaitReader` ; `Queues` reçoit les lecteurs par
+  transport, et `QueueSummary` porte `waitMeasured` et `wait`.
+
+## 0.1.2-alpha - 2026-12-01
+
+Une alerte sans destinataire administrateur sur le canal courriel ou SMS est journalisée. Voir
+[Les battements](doc/fr/heartbeats.md#les-alertes).
+
+### Corrigé
+
+- `DeadManSwitch` prend les destinataires administrateurs de l'alias `AdminRecipientsProviderInterface`, injecté à
+  part du notificateur, et journalise un avertissement quand une alerte sur le canal courriel ou SMS n'a aucun
+  destinataire administrateur : un notificateur décoré par une classe qui n'implémente pas l'interface envoyait les
+  alertes à personne sur le canal courriel, sans laisser de trace. Le fournisseur est écarté quand le service décoré
+  n'implémente pas l'interface.
+
+### Modifié
+
+- Les dépendances de développement demandent la dernière version mineure de chaque dépendance (`doctrine/dbal` 4.6,
+  `twig/twig` 3.31, `league/flysystem` 3.36, `league/flysystem-memory` 3.31).
+- Les dépendances de développement exigent `twig/twig` 3.31.1 ou plus récent, qui corrige les avis sur son bac à sable
+  publiés le 2026-11-24.
+
+## 0.1.1-alpha - 2026-11-18
+
+Le verrou d'une alerte est renouvelé et vérifié avant la notification et avant la
+marque. Voir [Les battements](doc/fr/heartbeats.md#durée-de-vie-du-verrou).
+
+### Corrigé
+
+- `DeadManSwitch` renouvelle le verrou d'une tâche et vérifie qu'il est toujours le sien avant de notifier : une ronde
+  dont le verrou avait expiré pendant qu'elle lisait la marque d'alerte pouvait notifier le retard qu'une autre ronde
+  signalait. Une notification qui a duré plus longtemps que le verrou est journalisée comme pouvant avoir été envoyée
+  deux fois, et la tâche est marquée quand même.
+
+## 0.1.0-alpha - 2026-11-11
+
+### Ajouté
+
+- `PhilMonitoringBundle` et la configuration `phil_monitoring` : l'horloge, le bassin de cache, les vérifications et
+  le jeton de `health`, le stockage et les listes d'autorisation de `maintenance`, les tâches, le stockage et les
+  alertes de `heartbeats`, et le rôle, la limite et la mise en page de `queues`.
+- `HealthStatus`, `CheckOutcome`, `CheckResult` et `HealthReport` : l'état d'une vérification — en service, dégradé ou
+  hors service —, son résumé sur une ligne de 200 caractères, sa durée, et une ronde de vérifications aussi saine que
+  sa pire.
+- `HealthCheck`, étiqueté `phil_monitoring.health_check` par autoconfiguration, et `HealthChecker`, qui exécute les
+  vérifications dans l'ordre, les chronomètre sur l'horloge, et compte une vérification qui lève une exception comme
+  hors service, en ne nommant que la classe de son exception.
+- Les vérifications de la configuration : `DatabaseCheck` pour les connexions DBAL, `CachePoolCheck` pour les bassins
+  PSR-6, Valkey ou Redis parmi eux, `MessengerTransportCheck` avec un seuil de messages, `FilesystemCheck` avec un
+  seuil d'espace libre, `FlysystemCheck` pour les stockages, par un fichier sonde à lui supprimé quoi qu'il arrive, et
+  `HeartbeatsCheck`, dégradée tant qu'une tâche est en retard.
+- `HealthController` et les routes de `config/routes/health.php` : la vivacité sans vérification, la disponibilité qui
+  répond `503` quand une vérification est hors service, et la vue détaillée pour le porteur du jeton, `404` sans lui ;
+  en JSON, jamais mises en cache.
+- Le mode maintenance : `MaintenanceState`, `MaintenanceStore`, `FileMaintenanceStore` pour un fichier drapeau — un
+  fichier vide comptant —, `CacheMaintenanceStore` pour une clé d'un bassin, `Maintenance`, et `MaintenanceListener`,
+  qui répond `503` avec `Retry-After` en JSON, à partir du gabarit `@PhilMonitoring/maintenance.html.twig` ou en texte
+  brut, sauf aux routes, aux adresses, aux réseaux et aux rôles autorisés ; les points de terminaison de santé sont
+  toujours servis.
+- Les battements : `ExpectedTask`, `HeartbeatState`, `HeartbeatStatus`, `HeartbeatStore`, `CacheHeartbeatStore`, et
+  `Heartbeats`, qui consigne les battements des tâches déclarées seulement ; `HeartbeatStatus::lateSince()`, le moment
+  où une tâche en retard était attendue.
+- `HeartbeatTask` et `HeartbeatOnScheduledRun` : un message de Symfony Scheduler fait battre sa tâche une fois que son
+  *handler* a terminé.
+- `DeadManSwitch`, `WatchHeartbeats` et `WatchHeartbeatsHandler` : une tâche en retard est signalée une seule fois par
+  Symfony Notifier, aux destinataires administrateurs quand le notificateur en a, jusqu'à ce qu'elle batte de nouveau ;
+  une alerte qui ne peut pas être envoyée est journalisée et retentée. Chaque tâche est signalée sous un verrou de
+  Symfony Lock, tiré de la `LockFactory` de `heartbeats.lock`, détenu un temps borné et libéré une fois la ronde
+  terminée : deux *workers* ou deux serveurs ne signalent jamais deux fois le même retard.
+- `Queues`, `QueueSummary`, `FailedMessage`, `QueuesController`, les routes de `config/routes/queues.php` et le gabarit
+  `@PhilMonitoring/queues.html.twig` : les messages de chaque transport, les messages en échec de chaque transport
+  d'échec sans leur contenu ni le texte de leurs erreurs, et leur nouvelle tentative ou leur retrait, envoyés avec un
+  jeton CSRF, pour un rôle.
+- `MonitoringPass` : les transports des files lus dans les récepteurs de Messenger, les files retirées sans bus, et
+  leur page retirée sans Twig, le routeur, le vérificateur d'autorisation ou le gestionnaire de jetons CSRF.
+- Les commandes `phil:monitoring:health`, `phil:monitoring:heartbeat`, `phil:monitoring:watch` et
+  `phil:monitoring:maintenance`.
+- `MonitoringStatus` et `Monitoring` : le modèle de lecture des vérifications, des tâches et de la maintenance, qu'un
+  autre bundle peut afficher.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.

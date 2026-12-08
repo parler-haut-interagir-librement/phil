@@ -1,0 +1,87 @@
+<!-- phil-dev source-sha256=8592497803b12e5d98c3c198cca23a181cf0aaa9311f13e753e223c19e39b10b -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/licensing-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Modifié
+
+- Exige `phil/url` 0.1.6-alpha, publiée en même temps que cette version ; les versions antérieures ne sont plus
+  acceptées.
+
+## 0.1.1-alpha - 2026-11-25
+
+### Modifié
+
+- Exige la dernière version mineure de chaque dépendance (`doctrine/orm` 3.8, `twig/twig` 3.31,
+  `symfony/translation-contracts` 3.8) et de chaque dépendance de développement (`doctrine/dbal` 4.6,
+  `doctrine/doctrine-bundle` 3.4, `doctrine/persistence` 4.2).
+
+### Sécurité
+
+- Exige `twig/twig` 3.31.1 ou plus récent, qui corrige les avis sur son bac à sable publiés le 2026-11-24.
+
+## 0.1.0-alpha - 2026-11-20
+
+### Ajouté
+
+- `PhilLicensingBundle` et sa configuration `phil_licensing` : le dépôt, le gabarit de la page, l'impression —
+  `strict`, désactivé par défaut, et `unlicensed_subjects` —, et les licences de l'application, chacune construite à la
+  construction du conteneur pour qu'une licence que le catalogue refuse fasse échouer la construction ; le mappage
+  Doctrine ajouté au début avec DoctrineBundle ; chaque intégration enregistrée seulement quand son paquet ou son bundle
+  l'est.
+- `Domain\Catalog\LicenseCatalog`, `Domain\ValueObject\License` et `Domain\Catalog\Requirement` : l'ORC License,
+  Creative Commons Attribution 4.0, Attribution-ShareAlike 4.0, Attribution-NonCommercial 4.0,
+  Attribution-NonCommercial-ShareAlike 4.0, Attribution-NoDerivatives 4.0 et Attribution-NonCommercial-NoDerivatives
+  4.0, CC0 1.0, l'Open Game License 1.0a et des conditions sur mesure, avec leur adresse, leur référence, leur
+  identifiant SPDX et leurs exigences, puis les licences de l'application ; `UnknownLicense`.
+- `Domain\Model\LicenseDeclaration`, la licence d'un sujet par type et identifiant, son avis, le matériel réservé
+  (*Reserved Material*), l'identité du produit (*Product Identity*), le contenu désigné et le texte de la licence, et
+  ses attributions, dans la table `phil_licensing_declaration`, une par sujet, versionnée ;
+  `Domain\ValueObject\SubjectReference`, `Domain\ValueObject\Attribution` et `Domain\Catalog\ResourceKind`, chaque
+  texte borné et vérifié, chaque adresse lue par `phil/url` (informations d'utilisateur, adresses IP et `localhost`
+  refusés, hôtes internationaux acceptés) ; `InvalidLicensing`.
+- `Domain\Contract\LicenseDeclarationRepository`, `Infrastructure\Doctrine\DoctrineLicenseDeclarations` et
+  `Domain\Contract\Licensable`.
+- `Application\LicenseCompliance`, `Domain\ValueObject\ComplianceReport`, `Domain\ValueObject\Violation` et
+  `Domain\Compliance\ViolationCode` : les déclarations que demande la licence de l'œuvre, et la mention, l'avis,
+  l'énoncé des modifications et la licence de partage à l'identique que demande la licence de chaque ressource.
+- `Application\ExportGuard`, `Application\Event\ExportChecking` et `Application\Exception\ExportBlocked` : la
+  vérification qu'une application appelle avant une exportation, un sujet sans déclaration refusé, des écouteurs
+  ajoutant leurs propres manquements ; `Infrastructure\Security\ExportVoter`, `PHIL_LICENSING_EXPORT`, chaque
+  manquement un motif du vote.
+- `Infrastructure\PagedMedia\GuardPrintedWork` : la garde d'exportation avant chaque impression de
+  `phil/paged-media-bundle` qui nomme son œuvre, un sujet dont le type est déclaré sans licence imprimé sans
+  vérification.
+- L'impression stricte : `Infrastructure\PagedMedia\RequirePrintSubject` refuse une impression de
+  `phil/paged-media-bundle` qui ne nomme aucune œuvre avec `Application\Exception\PrintSubjectRequired`, dont le message
+  est traduisible.
+- `Infrastructure\Form\AttributionType` et `AttributionTransformer` : la mention d'une ressource comme formulaire,
+  chaque texte vérifié comme l'attribution le vérifie, les modifications exigées quand la licence de la ressource les
+  demande, et la case « Aucune modification » qui les remplit.
+- `Domain\Finder\LicenseFinder`, `LicenseChoices`, `Question`, `Modifications`, `Recommendation`, `CustomTerms` et
+  `TermsClause` : l'arbre de décision qui trouve la licence d'une œuvre — du matériel en partage à l'identique imposant
+  sa licence, sinon une licence Creative Commons 4.0, CC0 1.0 ou des conditions sur mesure rédigées à partir des
+  réponses.
+- `Infrastructure\Form\Finder\LicenseFinderType`, `LicenseFinderStepType` et `LicenseFinderData` : l'assistant de
+  choix de licence comme formulaire en étapes sur le *form flow* de Symfony, sans JavaScript, les réponses gardées dans
+  la session ; `Infrastructure\Translation\CustomTermsWriter`, le texte des conditions sur mesure ; le gabarit
+  `finder/form.html.twig`, et `finder/recommendation.html.twig` par `phil_licensing_recommendation()`, à côté de
+  `phil_licensing_terms()` dans `Infrastructure\Twig\FinderExtension`.
+- `Application\AttributionPage` et `AttributedResource` : la licence, les déclarations, les ressources par sorte,
+  chaque avis et chaque licence une seule fois.
+- Le gabarit `attribution.html.twig`, un fragment HTML ; `Infrastructure\Twig\AttributionRenderer` et
+  `Infrastructure\Twig\LicensingExtension` : `phil_licensing_attribution()`, `phil_licensing_page()`,
+  `phil_licensing_license_name()` et `phil_licensing_violation()` ; `Infrastructure\Translation\LicenseNames` ; des
+  traductions en anglais et en français.
+- `Infrastructure\Ujo\AttributionDocument`, la page comme document UJO (Universal JSON Output), chaque texte échappé.
+- `Infrastructure\StructuredData\LicenseStructuredData`, `license`, `copyrightNotice` et `isBasedOn` comme propriétés
+  schema.org ou comme nœud.
+- La recette Flex dans `recipe/0.1` : le bundle et `config/packages/phil_licensing.yaml`, avec la garde d'impression.
