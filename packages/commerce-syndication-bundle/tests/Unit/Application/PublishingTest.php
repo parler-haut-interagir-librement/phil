@@ -65,7 +65,7 @@ final class PublishingTest extends TestCase
         $this->store->addPartner($suspended);
         $this->store->addPartner(Partners::supplier());
 
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
 
         $queued = new Publisher($this->store, $this->store, $this->store)->publish('TEA-1', 'Green tea', Money::of(1_001, Currency::of('CAD')), 'food', 12, true, $at);
 
@@ -84,7 +84,7 @@ final class PublishingTest extends TestCase
         $this->store->addPartner(Partners::reseller('first', ['TEA-1'], 300_000));
         $this->store->addPartner(Partners::reseller('second', ['TEA-1'], 500_000));
 
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $publisher = new Publisher($this->store, $this->store, $this->store);
 
         $publisher->publish('TEA-1', 'Green tea', Money::of(1_000, Currency::of('CAD')), 'food', 12, true, $at);
@@ -107,7 +107,7 @@ final class PublishingTest extends TestCase
     public function testTheCourierSignsAndDeliversTheDueMessages(): void
     {
         $this->store->addPartner(Partners::reseller());
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         new Publisher($this->store, $this->store, $this->store)->publish('TEA-1', 'Green tea', Money::of(1_000, Currency::of('CAD')), 'food', 1, true, $at);
         $transport = new RecordingTransport([204]);
 
@@ -133,7 +133,7 @@ final class PublishingTest extends TestCase
     public function testAFailedDeliveryIsTriedAgainLaterAndThePartnersOtherMessagesWait(): void
     {
         $this->store->addPartner(Partners::reseller());
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $publisher = new Publisher($this->store, $this->store, $this->store);
 
         foreach ([1, 0, 2, 3] as $available) {
@@ -156,7 +156,7 @@ final class PublishingTest extends TestCase
      */
     public function testWhatIsTriedAgainAndWhatIsGivenUp(): void
     {
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $statuses = [0, 199, 300, 404, 408, 425, 429, 503, 400, 401, 403, 410, 422];
 
         foreach (array_keys($statuses) as $i) {
@@ -179,7 +179,7 @@ final class PublishingTest extends TestCase
     public function testAMessageAnotherRunHoldsIsLeftToIt(): void
     {
         $this->store->addPartner(Partners::reseller());
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $first = OutgoingMessage::to(Partners::reseller(), 'product.updated', [], $at);
         $second = OutgoingMessage::to(Partners::reseller(), 'product.updated', [], $at);
         $this->store->queue($first);
@@ -197,7 +197,7 @@ final class PublishingTest extends TestCase
 
     public function testAClaimLastsLongerThanARunAndLapses(): void
     {
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $message = OutgoingMessage::to(Partners::reseller(), 'product.updated', [], $at);
 
         self::assertTrue($this->store->claim($message, $at, $at->modify(Courier::CLAIM)));
@@ -210,7 +210,7 @@ final class PublishingTest extends TestCase
     public function testTheCourierTriesAHundredMessagesByDefault(): void
     {
         $this->store->addPartner(Partners::reseller());
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
 
         for ($i = 0; $i < 101; ++$i) {
             $this->store->queue(OutgoingMessage::to(Partners::reseller(), 'product.updated', [], $at));
@@ -227,7 +227,7 @@ final class PublishingTest extends TestCase
         $this->store->addPartner($suspended);
         $this->store->addPartner(Partners::reseller());
 
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $this->store->queue(OutgoingMessage::to($suspended, 'product.updated', [], $at));
         $this->store->queue(OutgoingMessage::to(Partners::reseller(), 'product.updated', [], $at));
 
@@ -237,7 +237,7 @@ final class PublishingTest extends TestCase
     public function testTheCourierStopsAtItsLimit(): void
     {
         $this->store->addPartner(Partners::reseller());
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $publisher = new Publisher($this->store, $this->store, $this->store);
         $publisher->publish('TEA-1', 'Green tea', Money::of(1_000, Currency::of('CAD')), 'food', 1, true, $at);
         $publisher->publish('TEA-1', 'Green tea', Money::of(1_000, Currency::of('CAD')), 'food', 2, true, $at);
@@ -249,7 +249,7 @@ final class PublishingTest extends TestCase
     {
         $reseller = Partners::reseller();
         $this->store->addPartner($reseller);
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         new Publisher($this->store, $this->store, $this->store)->publish('TEA-1', 'Green tea', Money::of(1_000, Currency::of('CAD')), 'food', 1, true, $at);
         $reseller->suspend();
         $transport = new RecordingTransport();
@@ -263,7 +263,7 @@ final class PublishingTest extends TestCase
     public function testTheLedgerSumsAndSettlesOneCurrency(): void
     {
         $supplier = Partners::supplier();
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $this->store->record(LedgerEntry::of($supplier, 'A-1', Money::of(-700, Currency::of('CAD')), $at));
         $this->store->record(LedgerEntry::of($supplier, 'A-2', Money::of(200, Currency::of('CAD')), $at));
         $this->store->record(LedgerEntry::of($supplier, 'A-3', Money::of(900, Currency::of('USD')), $at));

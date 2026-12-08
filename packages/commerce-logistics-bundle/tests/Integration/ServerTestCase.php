@@ -131,12 +131,12 @@ abstract class ServerTestCase extends TestCase
 
     public function testStockPurchasesAndSerialsAreReadBack(): void
     {
-        $at = new DateTimeImmutable('2026-11-12 10:00:00');
+        $at = new DateTimeImmutable('2026-11-12 10:00:00 UTC');
         $this->repository->addLocation(Location::of('warehouse', 'Entrepôt', 10));
         $this->entityManager->flush();
         $stock = new Stock($this->repository, $this->repository, $this->repository);
         $purchasing = new Purchasing($this->repository, $this->repository, $stock);
-        $purchasing->order('PO-1', 'Dice Works', 'warehouse', ['1234' => 4, 'DICE' => 2], $at, new DateTimeImmutable('2026-11-20'));
+        $purchasing->order('PO-1', 'Dice Works', 'warehouse', ['1234' => 4, 'DICE' => 2], $at, new DateTimeImmutable('2026-11-20 UTC'));
 
         $stock->allowBackorders('DICE');
         $this->entityManager->flush();
@@ -156,9 +156,9 @@ abstract class ServerTestCase extends TestCase
 
     public function testConventionsDocumentsAndWavesAreFoundByTheirQueries(): void
     {
-        $fall = Convention::of('fall-con', 'Fall Con', new DateTimeImmutable('2026-12-20'), new DateTimeImmutable('2026-12-21'));
+        $fall = Convention::of('fall-con', 'Fall Con', new DateTimeImmutable('2026-12-20 UTC'), new DateTimeImmutable('2026-12-21 UTC'));
         $this->repository->addConvention($fall);
-        $this->repository->addConvention(Convention::of('spring-con', 'Spring Con', new DateTimeImmutable('2027-04-20'), new DateTimeImmutable('2027-04-20')));
+        $this->repository->addConvention(Convention::of('spring-con', 'Spring Con', new DateTimeImmutable('2027-04-20 UTC'), new DateTimeImmutable('2027-04-20 UTC')));
         $this->repository->addQuantity(ConventionQuantity::of($fall, 'SHIRT-M', 20));
         $this->repository->addQuantity(ConventionQuantity::of($fall, 'SHIRT-L', 0));
 
@@ -168,16 +168,16 @@ abstract class ServerTestCase extends TestCase
         $this->repository->addDocument(ShippingDocument::deliveryNote('DN-1', $shipment, new DateTimeImmutable()));
 
         $waves = new ShippingWaves($this->repository);
-        $waves->plan('later', 'Later', new DateTimeImmutable('2027-02-01'));
-        $waves->plan('sooner', 'Sooner', new DateTimeImmutable('2027-01-01'));
-        $waves->plan('gone', 'Gone', new DateTimeImmutable('2026-10-01'));
+        $waves->plan('later', 'Later', new DateTimeImmutable('2027-02-01 UTC'));
+        $waves->plan('sooner', 'Sooner', new DateTimeImmutable('2027-01-01 UTC'));
+        $waves->plan('gone', 'Gone', new DateTimeImmutable('2026-10-01 UTC'));
         $waves->release('gone', new DateTimeImmutable());
 
         $this->entityManager->flush();
         $this->entityManager->clear();
 
-        self::assertSame(['fall-con'], array_map(static fn (Convention $convention): string => $convention->code, $this->repository->conventionsMeeting(new DateTimeImmutable('2026-12-21 23:00'), new DateTimeImmutable('2027-04-19'))));
-        self::assertSame(['fall-con', 'spring-con'], array_map(static fn (Convention $convention): string => $convention->code, $this->repository->conventionsMeeting(new DateTimeImmutable('2026-12-01'), new DateTimeImmutable('2027-04-20'))));
+        self::assertSame(['fall-con'], array_map(static fn (Convention $convention): string => $convention->code, $this->repository->conventionsMeeting(new DateTimeImmutable('2026-12-21 23:00 UTC'), new DateTimeImmutable('2027-04-19 UTC'))));
+        self::assertSame(['fall-con', 'spring-con'], array_map(static fn (Convention $convention): string => $convention->code, $this->repository->conventionsMeeting(new DateTimeImmutable('2026-12-01 UTC'), new DateTimeImmutable('2027-04-20 UTC'))));
         self::assertSame(['SHIRT-L', 'SHIRT-M'], $this->repository->conventionSkus(['SHIRT-M', 'SHIRT-L', 'DICE']));
         self::assertSame(['PS-1', null], [$this->repository->findDocument(ShippingDocumentKind::PickingSlip, '2026-0001', null)?->number, $this->repository->findDocument(ShippingDocumentKind::PickingSlip, '2026-0001', null)?->shipment()]);
         self::assertSame(['DN-1', $shipment->id], [$this->repository->findDocument(ShippingDocumentKind::DeliveryNote, '2026-0001', $shipment->id)?->number, $this->repository->findDocument(ShippingDocumentKind::DeliveryNote, '2026-0001', $shipment->id)?->shipment()]);
@@ -189,7 +189,7 @@ abstract class ServerTestCase extends TestCase
 
     public function testTwoAdjustmentsOfOneLevelAtOnceBothCount(): void
     {
-        $at = new DateTimeImmutable('2026-11-21 10:00:00');
+        $at = new DateTimeImmutable('2026-11-21 10:00:00 UTC');
         $this->repository->addLocation(Location::of('warehouse', 'Entrepôt', 10));
         new Stock($this->repository, $this->repository)->receive('DICE', 'warehouse', 10, $at);
         $this->entityManager->flush();
@@ -229,7 +229,7 @@ abstract class ServerTestCase extends TestCase
      */
     public function testTwoReturnsOfOneOrderAtOnceCannotCountTheSameUnits(): void
     {
-        $at = new DateTimeImmutable('2026-11-21 10:00:00');
+        $at = new DateTimeImmutable('2026-11-21 10:00:00 UTC');
         $this->repository->addLocation(Location::of('warehouse', 'Entrepôt', 10));
         $this->repository->addLocation(Location::of('returns', 'Retours', 0));
 
@@ -284,7 +284,7 @@ abstract class ServerTestCase extends TestCase
      */
     public function testTwoReceiptsOfOnePurchaseOrderAtOnceAreNotBothWritten(): void
     {
-        $at = new DateTimeImmutable('2026-11-21 10:00:00');
+        $at = new DateTimeImmutable('2026-11-21 10:00:00 UTC');
         $this->repository->addLocation(Location::of('warehouse', 'Entrepôt', 10));
         $this->entityManager->flush();
         new Purchasing($this->repository, $this->repository, new Stock($this->repository, $this->repository))->order('PO-1', 'Dice Works', 'warehouse', ['DICE' => 4, 'CUP' => 2], $at);
@@ -320,7 +320,7 @@ abstract class ServerTestCase extends TestCase
 
     public function testReturnsAndTheTermsOfPurchaseLinesAreReadBack(): void
     {
-        $at = new DateTimeImmutable('2026-11-21 10:00:00');
+        $at = new DateTimeImmutable('2026-11-21 10:00:00 UTC');
         $this->repository->addLocation(Location::of('warehouse', 'Entrepôt', 10));
         $this->entityManager->flush();
         $stock = new Stock($this->repository, $this->repository);
@@ -344,7 +344,7 @@ abstract class ServerTestCase extends TestCase
     public function testEachQueryFiltersAndSortsAsItSays(): void
     {
         $cad = Currency::of('CAD');
-        $at = new DateTimeImmutable('2026-11-21 10:00:00');
+        $at = new DateTimeImmutable('2026-11-21 10:00:00 UTC');
         $closed = Location::of('closed', 'Closed', 9);
         $closed->close();
 
@@ -400,11 +400,11 @@ abstract class ServerTestCase extends TestCase
         $this->repository->addPolicy(StockPolicy::of('BOOK'));
         $this->repository->addPolicy(StockPolicy::of('ZINE'));
 
-        $con = Convention::of('con', 'Con', new DateTimeImmutable('2026-12-20'), new DateTimeImmutable('2026-12-21'));
-        $other = Convention::of('other-con', 'Other', new DateTimeImmutable('2026-12-19'), new DateTimeImmutable('2026-12-20'));
+        $con = Convention::of('con', 'Con', new DateTimeImmutable('2026-12-20 UTC'), new DateTimeImmutable('2026-12-21 UTC'));
+        $other = Convention::of('other-con', 'Other', new DateTimeImmutable('2026-12-19 UTC'), new DateTimeImmutable('2026-12-20 UTC'));
         $this->repository->addConvention($other);
         $this->repository->addConvention($con);
-        $this->repository->addConvention(Convention::of('b-con', 'B', new DateTimeImmutable('2026-12-20'), new DateTimeImmutable('2026-12-20')));
+        $this->repository->addConvention(Convention::of('b-con', 'B', new DateTimeImmutable('2026-12-20 UTC'), new DateTimeImmutable('2026-12-20 UTC')));
         $this->repository->addQuantity(ConventionQuantity::of($con, 'SHIRT-M', 5));
         $this->repository->addQuantity(ConventionQuantity::of($con, 'SHIRT-L', 5));
         $this->repository->addQuantity(ConventionQuantity::of($other, 'SHIRT-M', 5));
@@ -440,9 +440,9 @@ abstract class ServerTestCase extends TestCase
         $this->repository->addSerial($diceSerial);
 
         $waves = new ShippingWaves($this->repository);
-        $waves->plan('b-wave', 'B', new DateTimeImmutable('2027-01-01'));
-        $waves->plan('a-wave', 'A', new DateTimeImmutable('2027-01-01'));
-        $waves->plan('early', 'Early', new DateTimeImmutable('2026-12-01'));
+        $waves->plan('b-wave', 'B', new DateTimeImmutable('2027-01-01 UTC'));
+        $waves->plan('a-wave', 'A', new DateTimeImmutable('2027-01-01 UTC'));
+        $waves->plan('early', 'Early', new DateTimeImmutable('2026-12-01 UTC'));
         $waves->assign('2026-0003', 'a-wave');
         $waves->assign('2026-0001', 'a-wave');
         $waves->assign('2026-0002', 'b-wave');
@@ -466,8 +466,8 @@ abstract class ServerTestCase extends TestCase
             $this->sorted(array_map(static fn (StockLevel $level): string => $level->sku, $this->repository->levelsOfSkus(['DICE', 'BOOK', 'CARD', 'NONE']))),
             $this->repository->levelsOfSkus([]),
         ]);
-        self::assertSame(['other-con', 'b-con', 'con'], array_map(static fn (Convention $convention): string => $convention->code, $this->repository->conventionsMeeting(new DateTimeImmutable('2026-12-20 23:00'), new DateTimeImmutable('2026-12-20 01:00'))));
-        self::assertSame(['con'], array_map(static fn (Convention $convention): string => $convention->code, $this->repository->conventionsMeeting(new DateTimeImmutable('2026-12-21 23:59'), new DateTimeImmutable('2026-12-21 00:00'))));
+        self::assertSame(['other-con', 'b-con', 'con'], array_map(static fn (Convention $convention): string => $convention->code, $this->repository->conventionsMeeting(new DateTimeImmutable('2026-12-20 23:00 UTC'), new DateTimeImmutable('2026-12-20 01:00 UTC'))));
+        self::assertSame(['con'], array_map(static fn (Convention $convention): string => $convention->code, $this->repository->conventionsMeeting(new DateTimeImmutable('2026-12-21 23:59 UTC'), new DateTimeImmutable('2026-12-21 00:00 UTC'))));
         self::assertSame(['SHIRT-L', 'SHIRT-M'], array_map(static fn (ConventionQuantity $quantity): string => $quantity->sku, $this->repository->quantitiesOf('con')));
         self::assertSame(['SHIRT-L', 'SHIRT-M'], $this->repository->conventionSkus(['SHIRT-M', 'SHIRT-L', 'NONE']));
         self::assertSame([], $this->repository->conventionSkus([]));
@@ -491,7 +491,7 @@ abstract class ServerTestCase extends TestCase
     public function testTheCostLayersAreReadWithWhatIsNotFlushedYet(): void
     {
         $cad = Currency::of('CAD');
-        $at = new DateTimeImmutable('2026-11-21 10:00:00');
+        $at = new DateTimeImmutable('2026-11-21 10:00:00 UTC');
         $shop = static fn (string $sku, string $location, string $reference, string $moment): CostLayer => CostLayer::shop($sku, $location, 1, Money::of(100, $cad), $at->modify($moment), $reference);
 
         $removed = $shop('DICE', 'warehouse', 'L3', '+3 hours');
@@ -529,7 +529,7 @@ abstract class ServerTestCase extends TestCase
     public function testTheCostJournalIsReadWithWhatIsNotFlushedYet(): void
     {
         $cad = Currency::of('CAD');
-        $at = new DateTimeImmutable('2026-11-21 10:00:00');
+        $at = new DateTimeImmutable('2026-11-21 10:00:00 UTC');
         $shop = static fn (string $sku, CostEntryKind $kind, int $units, int $uncosted, string $reference): CostEntry => CostEntry::shop($sku, 'warehouse', $kind, $units, $uncosted, Money::of(100 * $units, $cad), $reference, $at);
 
         // Sales of an order, the older key written after the newer one.
@@ -576,7 +576,7 @@ abstract class ServerTestCase extends TestCase
     public function testTheStockIsValuedWhereItHoldsUnitsOrValueAndNowhereElse(): void
     {
         $cad = Currency::of('CAD');
-        $at = new DateTimeImmutable('2026-11-21 10:00:00');
+        $at = new DateTimeImmutable('2026-11-21 10:00:00 UTC');
         $entries = [
             CostEntry::shop('ZINE', 'warehouse', CostEntryKind::Received, 3, 0, Money::zero($cad), 'R-1', $at),
             CostEntry::shop('MAP', 'warehouse', CostEntryKind::Received, 1, 0, Money::of(100, $cad), 'R-2', $at),
@@ -673,7 +673,7 @@ abstract class ServerTestCase extends TestCase
 
     public function testFirstInFirstOutLayersAreReadInTheOrderTheyCame(): void
     {
-        $at = new DateTimeImmutable('2026-11-21 10:00:00');
+        $at = new DateTimeImmutable('2026-11-21 10:00:00 UTC');
         $this->repository->addLocation(Location::of('warehouse', 'Entrepôt', 10));
         $this->entityManager->flush();
         [$stock] = $this->costed(CostingMethod::FirstInFirstOut);
@@ -711,7 +711,7 @@ abstract class ServerTestCase extends TestCase
      */
     public function testCancellationsPartReleasesAndLateTrackingAreReadBack(): void
     {
-        $at = new DateTimeImmutable('2026-12-06 10:00:00');
+        $at = new DateTimeImmutable('2026-12-06 10:00:00 UTC');
         $this->repository->addLocation(Location::of('warehouse', 'Entrepôt', 10));
         $this->entityManager->flush();
         $stock = new Stock($this->repository, $this->repository);
@@ -813,7 +813,7 @@ abstract class ServerTestCase extends TestCase
         $line = $this->repository->findPurchaseOrder('PO-1')?->line('DICE');
         self::assertSame([4, null, null], [$line?->units, $line?->unitCost, $line?->owner]);
 
-        new Stock($this->repository, $this->repository)->returnFromCustomer('2026-0001', 'DICE', 'warehouse', 2, new DateTimeImmutable('2026-11-21 10:00:00'));
+        new Stock($this->repository, $this->repository)->returnFromCustomer('2026-0001', 'DICE', 'warehouse', 2, new DateTimeImmutable('2026-11-21 10:00:00 UTC'));
         $this->entityManager->flush();
         $this->entityManager->clear();
 
@@ -876,7 +876,7 @@ abstract class ServerTestCase extends TestCase
             $order->add(Sellable::of(SellableReference::of('product', $sku), $sku, $price, 'goods'), $quantity, $price);
         }
 
-        $order->place(new DateTimeImmutable('2026-11-21 10:00:00'));
+        $order->place(new DateTimeImmutable('2026-11-21 10:00:00 UTC'));
 
         return $order;
     }

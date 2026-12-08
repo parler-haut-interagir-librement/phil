@@ -30,7 +30,7 @@ final class InstrumentTest extends TestCase
 
     public function testAGiftCardIsIssuedWithItsValue(): void
     {
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $code = GiftCardCode::fromString('7KQ2-M9XA-3TFD-W8HC');
         [$card, $issued] = Instrument::giftCard($code, self::cad(5_000), $at, null, 'A-1');
 
@@ -48,7 +48,7 @@ final class InstrumentTest extends TestCase
 
     public function testAnOrdersCardIsIssuedUnderItsRank(): void
     {
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         [, $first] = Instrument::giftCard(GiftCardCode::generate(), self::cad(5_000), $at, null, 'A-1', issuedUnit: 0);
         [, $third] = Instrument::giftCard(GiftCardCode::generate(), self::cad(5_000), $at, null, 'A-1', issuedUnit: 2);
 
@@ -147,7 +147,7 @@ final class InstrumentTest extends TestCase
 
     public function testAGiftCardMayExpire(): void
     {
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $expires = $at->modify('+1 year');
         [$card] = Instrument::giftCard(GiftCardCode::generate(), self::cad(5_000), $at, $expires, null, GiftCardOrigin::Given);
 
@@ -163,7 +163,7 @@ final class InstrumentTest extends TestCase
 
     public function testValueIsTakenByAnActiveInstrumentThatHasNotExpired(): void
     {
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $expires = $at->modify('+1 year');
         [$card] = Instrument::giftCard(GiftCardCode::generate(), self::cad(5_000), $at, $expires, null, GiftCardOrigin::Given);
         [$voided] = Instrument::giftCard(GiftCardCode::generate(), self::cad(5_000), $at, $expires, null, GiftCardOrigin::Given);
@@ -174,7 +174,7 @@ final class InstrumentTest extends TestCase
 
     public function testAGiftCardExpiresAfterItIsIssued(): void
     {
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
 
         $this->expectException(InvalidValue::class);
         $this->expectExceptionMessageIsOrContains('A gift card expires after it is issued.');
@@ -184,7 +184,7 @@ final class InstrumentTest extends TestCase
 
     public function testAPaidCardDoesNotExpire(): void
     {
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
 
         $this->expectException(InvalidValue::class);
         $this->expectExceptionMessageIsOrContains('A paid gift card does not expire, unless it is for a specific service.');
@@ -194,7 +194,7 @@ final class InstrumentTest extends TestCase
 
     public function testAPaidCardForASpecificServiceMayExpire(): void
     {
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         [$card] = Instrument::giftCard(GiftCardCode::generate(), self::cad(5_000), $at, $at->modify('+1 year'), 'A-1', GiftCardOrigin::Paid, true);
 
         self::assertSame([GiftCardOrigin::Paid, true, '2027-11-03'], [$card->origin, $card->specificService, $card->expiresAt?->format('Y-m-d')]);
@@ -216,7 +216,7 @@ final class InstrumentTest extends TestCase
 
     public function testAStoreCreditIsOpenedEmpty(): void
     {
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $credit = Instrument::storeCredit(str_repeat('é', 255), Currency::of('CAD'), $at);
 
         self::assertSame([InstrumentKind::StoreCredit, null, null, str_repeat('é', 255), 0, 'CAD', $at, null, null, false], [
@@ -244,7 +244,7 @@ final class InstrumentTest extends TestCase
 
     public function testValueIsAddedAndSpent(): void
     {
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $credit = Instrument::storeCredit('ada', Currency::of('CAD'), $at);
 
         $granted = $credit->credit(MovementKind::Granted, self::cad(3_000), $at, 'A-1', null, str_repeat('é', 300));
@@ -333,7 +333,7 @@ final class InstrumentTest extends TestCase
 
     public function testAVoidedInstrumentLosesItsValueForGood(): void
     {
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         [$card] = Instrument::giftCard(GiftCardCode::generate(), self::cad(5_000), $at);
 
         $voided = $card->void($at, 'Lost');

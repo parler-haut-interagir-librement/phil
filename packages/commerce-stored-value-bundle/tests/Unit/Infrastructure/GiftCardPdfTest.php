@@ -34,7 +34,7 @@ final class GiftCardPdfTest extends TestCase
 
     public function testAGivenCardShowsItsExpiry(): void
     {
-        $at = new DateTimeImmutable('2026-11-11 10:00:00');
+        $at = new DateTimeImmutable('2026-11-11 10:00:00 UTC');
         $pdf = new GiftCardPdf('Shop', compress: false)->render($this->issued($at->modify('+90 days'), GiftCardOrigin::Given));
 
         self::assertSame(['Shop', 'Gift card', '50.00 CAD', self::CODE, 'Valid until 2027-02-09'], $this->texts($pdf));
@@ -42,7 +42,7 @@ final class GiftCardPdfTest extends TestCase
 
     public function testACardForASpecificServiceSaysSoInTheLanguageGiven(): void
     {
-        $at = new DateTimeImmutable('2026-11-11 10:00:00');
+        $at = new DateTimeImmutable('2026-11-11 10:00:00 UTC');
         $labels = ['gift_card' => 'Carte-cadeau', 'valid_until' => "Valide jusqu'au %s", 'specific_service' => 'Pour un service précis'];
         $pdf = new GiftCardPdf('Le Spa', $labels, compress: false)->render($this->issued($at->modify('+1 year'), GiftCardOrigin::Paid, true));
         $texts = $this->texts($pdf);
@@ -56,7 +56,7 @@ final class GiftCardPdfTest extends TestCase
      */
     public function testACardIsLaidOutAsDrawn(): void
     {
-        $at = new DateTimeImmutable('2026-11-11 10:00:00');
+        $at = new DateTimeImmutable('2026-11-11 10:00:00 UTC');
 
         self::assertStringEqualsFile(__DIR__.'/Fixtures/gift-card.pdf', new GiftCardPdf('La Boutique', compress: false)->render($this->issued($at->modify('+1 year'), GiftCardOrigin::Paid, true)));
     }
@@ -96,7 +96,7 @@ final class GiftCardPdfTest extends TestCase
     private function issued(?DateTimeImmutable $expiresAt = null, GiftCardOrigin $origin = GiftCardOrigin::Paid, bool $specificService = false): IssuedGiftCard
     {
         $code = GiftCardCode::fromString(self::CODE);
-        [$card] = Instrument::giftCard($code, Money::of(5_000, Currency::of('CAD')), new DateTimeImmutable('2026-11-11 10:00:00'), $expiresAt, null, $origin, $specificService);
+        [$card] = Instrument::giftCard($code, Money::of(5_000, Currency::of('CAD')), new DateTimeImmutable('2026-11-11 10:00:00 UTC'), $expiresAt, null, $origin, $specificService);
 
         return new IssuedGiftCard($card, $code);
     }

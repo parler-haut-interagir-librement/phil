@@ -194,7 +194,7 @@ abstract class ServerTestCase extends TestCase
 
     private function at(): DateTimeImmutable
     {
-        return new DateTimeImmutable('2026-11-20 10:05:00');
+        return new DateTimeImmutable('2026-11-20 10:05:00 UTC');
     }
 
     private function cad(int $minorUnits): Money

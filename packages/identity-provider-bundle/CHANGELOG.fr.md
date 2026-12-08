@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cb7ecea969a8843d47d2be565a7a4f952f34bc7a4bbad3470ef4f8cb2e3d4470 -->
+<!-- phil-dev source-sha256=26ff0ea8d95ed4c427cd2ddba342373761fdd05269e722b41903fd1f9914d4ab -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,9 @@ La prochaine version est la 0.5.0-alpha : un changement d'adresse attend son lie
 
 ### Ajouté
 
+- Un test de chaque dépôt relit un jeton de lien à America/Toronto à l'instant où il a été gardé (audit T1, corrigé
+  par les colonnes `datetime_utc_immutable`) ; les tests des liens partent leur horloge factice de l'heure du système en
+  UTC.
 - `AccountErasure` remet et efface ce que le bundle garde d'un compte. `export()` remet le compte, ses adresses,
   sessions, clés d'accès, seconds facteurs, identités liées, consentements et jetons actifs, jamais un secret ;
   `erase()` ferme les sessions par la déconnexion en canal arrière, révoque les familles des autres jetons, supprime les

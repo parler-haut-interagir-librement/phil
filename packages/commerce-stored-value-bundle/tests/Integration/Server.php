@@ -76,7 +76,7 @@ final readonly class Server
         $order = Order::open($number, Currency::of('CAD'));
         $reference = GiftCardSellables::reference(Money::of(5_000, Currency::of('CAD')));
         $order->add(Sellable::of($reference, 'Gift card CAD 50.00', Money::of(5_000, Currency::of('CAD')), 'exempt'), 3, Money::zero(Currency::of('CAD')));
-        $order->place(new DateTimeImmutable('2026-11-20 10:00:00'));
+        $order->place(new DateTimeImmutable('2026-11-20 10:00:00 UTC'));
 
         return $order;
     }

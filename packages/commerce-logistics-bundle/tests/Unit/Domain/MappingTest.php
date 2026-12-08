@@ -266,7 +266,7 @@ final class MappingTest extends TestCase
         self::assertSame(['default' => 1], $this->metadata(PurchaseOrder::class)->fieldMappings['version']->options);
         self::assertSame(PurchaseState::class, $this->metadata(PurchaseOrder::class)->fieldMappings['state']->enumType);
 
-        $convention = Convention::of(str_repeat('c', 64), str_repeat('n', 255), new DateTimeImmutable('2026-12-20'), new DateTimeImmutable('2026-12-21'));
+        $convention = Convention::of(str_repeat('c', 64), str_repeat('n', 255), new DateTimeImmutable('2026-12-20 UTC'), new DateTimeImmutable('2026-12-21 UTC'));
         $quantity = ConventionQuantity::of($convention, str_repeat('S', 64), 1);
         $job = PrintJob::of(str_repeat('o', 64), str_repeat('S', 64), 1, new DateTimeImmutable());
         $purchase = PurchaseOrder::of(str_repeat('p', 64), str_repeat('s', 255), Location::of(str_repeat('l', 64), 'L'), ['A' => 1], new DateTimeImmutable());

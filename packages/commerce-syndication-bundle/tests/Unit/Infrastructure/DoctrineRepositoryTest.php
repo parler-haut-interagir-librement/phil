@@ -35,7 +35,7 @@ final class DoctrineRepositoryTest extends TestCase
     {
         $this->entityManager = Database::entityManager();
         $this->repository = new DoctrineSyndicationRepository($this->entityManager);
-        $this->at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $this->at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
     }
 
     public function testTheActiveResellersAreByCode(): void

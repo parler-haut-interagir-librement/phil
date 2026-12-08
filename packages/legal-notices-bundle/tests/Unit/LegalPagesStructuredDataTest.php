@@ -75,7 +75,7 @@ final class LegalPagesStructuredDataTest extends TestCase
     public function testWithoutATranslatorOrAPublisher(): void
     {
         $notices = new LegalNotices(Kit::source(), new PlainTextBody(), new SiteIdentity([]));
-        $provider = new LegalPagesStructuredData($notices, new MockClock(new DateTimeImmutable('2026-11-15')));
+        $provider = new LegalPagesStructuredData($notices, new MockClock(new DateTimeImmutable('2026-11-15 UTC')));
         $nodes = [...$provider->nodes(new PageContext(url: 'https://example.com/legal', request: $this->request(['_route' => 'phil_legal_notices_legal_notice'])))];
 
         self::assertCount(1, $nodes);

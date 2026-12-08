@@ -153,7 +153,7 @@ final class SunTimesTest extends TestCase
             for ($days = 0; $days < 365; $days += 13) {
                 $at = new DateTimeImmutable('2026-01-01 12:00', $timezone)->modify(\sprintf('+%d days', $days));
                 $day = SunTimes::on($place, $at);
-                $reference = date_sun_info($at->getTimestamp(), $latitude, $longitude);
+                $reference = $this->sunInfoOfTheDayIn($zone, $at->getTimestamp(), $latitude, $longitude);
                 $ours = [$day->sunrise(), $day->sunset(), $day->noon, $day->dawn(), $day->dusk(), $day->dawn(Twilight::Nautical), $day->dusk(Twilight::Nautical)];
 
                 foreach ($keys as $index => $key) {
@@ -161,6 +161,24 @@ final class SunTimesTest extends TestCase
                     self::assertEqualsWithDelta($reference[$key], $ours[$index]?->getTimestamp(), 90, \sprintf('%s, %s, %s', $zone, $at->format('Y-m-d'), $key));
                 }
             }
+        }
+    }
+
+    /**
+     * `date_sun_info()` takes the day of the timestamp in the default time zone of PHP: away from the place's own zone,
+     * Sydney's noon of January 1 is still December 31 in Toronto.
+     *
+     * @return array<string, bool|int>
+     */
+    private function sunInfoOfTheDayIn(string $zone, int $timestamp, float $latitude, float $longitude): array
+    {
+        $default = date_default_timezone_get();
+        date_default_timezone_set($zone);
+
+        try {
+            return date_sun_info($timestamp, $latitude, $longitude);
+        } finally {
+            date_default_timezone_set($default);
         }
     }
 

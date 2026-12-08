@@ -60,13 +60,13 @@ final class ShapesTest extends TestCase
     {
         $this->expectException(InvalidValue::class);
 
-        PurchaseOrder::of('PO-1', 'Dice Works', Location::of('warehouse', 'Warehouse'), [$sku => 1], new DateTimeImmutable('2026-11-12'));
+        PurchaseOrder::of('PO-1', 'Dice Works', Location::of('warehouse', 'Warehouse'), [$sku => 1], new DateTimeImmutable('2026-11-12 UTC'));
     }
 
     public function testAPurchaseOrderTakesAVisibleNumberAndASupplierOfMultibyteCharacters(): void
     {
         $location = Location::of('warehouse', 'Warehouse');
-        $at = new DateTimeImmutable('2026-11-12');
+        $at = new DateTimeImmutable('2026-11-12 UTC');
 
         self::assertSame('PO-1', PurchaseOrder::of('PO-1', str_repeat('é', 255), $location, ['DICE' => 1], $at)->number);
 
@@ -82,7 +82,7 @@ final class ShapesTest extends TestCase
 
     public function testAnUnorderedSkuHasNothingOutstanding(): void
     {
-        $order = PurchaseOrder::of('PO-1', 'Dice Works', Location::of('warehouse', 'Warehouse'), ['DICE' => 3], new DateTimeImmutable('2026-11-12'));
+        $order = PurchaseOrder::of('PO-1', 'Dice Works', Location::of('warehouse', 'Warehouse'), ['DICE' => 3], new DateTimeImmutable('2026-11-12 UTC'));
 
         self::assertSame([3, 0], [$order->outstanding('DICE'), $order->outstanding('MAP')]);
     }
@@ -90,7 +90,7 @@ final class ShapesTest extends TestCase
     public function testASerialIsVisibleAsciiOfAtMostOneHundredTwentyEightCharacters(): void
     {
         $level = StockLevel::of('CONSOLE', Location::of('warehouse', 'Warehouse'));
-        $at = new DateTimeImmutable('2026-11-12');
+        $at = new DateTimeImmutable('2026-11-12 UTC');
 
         self::assertSame(128, \strlen(SerialNumber::of($level, str_repeat('s', 128), $at)->serial));
 
@@ -119,12 +119,12 @@ final class ShapesTest extends TestCase
         $this->expectException(InvalidValue::class);
         $this->expectExceptionMessageIsOrContains('is not a convention code');
 
-        Convention::of($code, 'Fall Con', new DateTimeImmutable('2026-12-20'), new DateTimeImmutable('2026-12-21'));
+        Convention::of($code, 'Fall Con', new DateTimeImmutable('2026-12-20 UTC'), new DateTimeImmutable('2026-12-21 UTC'));
     }
 
     public function testAConventionNameCountsCharactersNotBytes(): void
     {
-        $convention = Convention::of('fall', str_repeat('é', 255), new DateTimeImmutable('2026-12-20'), new DateTimeImmutable('2026-12-21'));
+        $convention = Convention::of('fall', str_repeat('é', 255), new DateTimeImmutable('2026-12-20 UTC'), new DateTimeImmutable('2026-12-21 UTC'));
 
         self::assertSame(255, mb_strlen($convention->name));
     }
@@ -132,7 +132,7 @@ final class ShapesTest extends TestCase
     public function testAConventionIsRescheduledToWholeDays(): void
     {
         $convention = $this->convention();
-        $convention->reschedule(new DateTimeImmutable('2027-01-05 18:30'), new DateTimeImmutable('2027-01-06 09:15'));
+        $convention->reschedule(new DateTimeImmutable('2027-01-05 18:30 UTC'), new DateTimeImmutable('2027-01-06 09:15 UTC'));
 
         self::assertSame(['2027-01-05 00:00', '2027-01-06 00:00'], [$convention->startsOn()->format('Y-m-d H:i'), $convention->endsOn()->format('Y-m-d H:i')]);
     }
@@ -141,14 +141,14 @@ final class ShapesTest extends TestCase
     {
         $convention = $this->convention();
 
-        self::assertTrue($convention->meets(new DateTimeImmutable('2026-12-21 23:59'), new DateTimeImmutable('2026-12-25')));
-        self::assertTrue($convention->meets(new DateTimeImmutable('2026-12-01'), new DateTimeImmutable('2026-12-20 00:00')));
-        self::assertFalse($convention->meets(new DateTimeImmutable('2026-12-22 00:00'), new DateTimeImmutable('2026-12-25')));
-        self::assertFalse($convention->meets(new DateTimeImmutable('2026-12-01'), new DateTimeImmutable('2026-12-19 23:59')));
+        self::assertTrue($convention->meets(new DateTimeImmutable('2026-12-21 23:59 UTC'), new DateTimeImmutable('2026-12-25 UTC')));
+        self::assertTrue($convention->meets(new DateTimeImmutable('2026-12-01 UTC'), new DateTimeImmutable('2026-12-20 00:00 UTC')));
+        self::assertFalse($convention->meets(new DateTimeImmutable('2026-12-22 00:00 UTC'), new DateTimeImmutable('2026-12-25 UTC')));
+        self::assertFalse($convention->meets(new DateTimeImmutable('2026-12-01 UTC'), new DateTimeImmutable('2026-12-19 23:59 UTC')));
     }
 
     private function convention(): Convention
     {
-        return Convention::of('fall', 'Fall Con', new DateTimeImmutable('2026-12-20'), new DateTimeImmutable('2026-12-21'));
+        return Convention::of('fall', 'Fall Con', new DateTimeImmutable('2026-12-20 UTC'), new DateTimeImmutable('2026-12-21 UTC'));
     }
 }

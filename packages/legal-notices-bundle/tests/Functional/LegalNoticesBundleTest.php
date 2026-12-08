@@ -181,6 +181,30 @@ final class LegalNoticesBundleTest extends WebTestCase
         self::assertStringContainsString('En vigueur depuis le 2026-01-01', $french);
     }
 
+    /**
+     * The dates of the configuration are UTC days: Twig would otherwise draw them in the default time zone of PHP,
+     * where midnight UTC on January 1 is still December 31.
+     */
+    public function testTheDatesAreTheDaysOfTheConfigurationInAnyTimeZone(): void
+    {
+        $default = date_default_timezone_get();
+        date_default_timezone_set('America/Toronto');
+
+        try {
+            $client = self::createClient();
+
+            $client->request('GET', '/legal');
+            self::assertStringContainsString('In force since 2026-01-01', (string) $client->getResponse()->getContent());
+            self::assertStringContainsString('Version 2 takes effect on 2099-01-01', (string) $client->getResponse()->getContent());
+
+            $client->request('GET', '/legal/history');
+            self::assertStringContainsString('2026-01-01', (string) $client->getResponse()->getContent());
+            self::assertStringNotContainsString('2025-12-31', (string) $client->getResponse()->getContent());
+        } finally {
+            date_default_timezone_set($default);
+        }
+    }
+
     public function testThePrivacyPolicyListsTheConsentCategories(): void
     {
         $client = self::createClient();

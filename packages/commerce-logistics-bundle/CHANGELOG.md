@@ -27,6 +27,8 @@ A shipment tracked before this version keeps an empty `tracked_at`; a reservatio
 
 ### Added
 
+- The days of a convention are documented as calendar days, read back from the `date` columns in the default time
+  zone of PHP; the tests give their instants in UTC.
 - `Application\Contract\LineShipping`, tagged `phil_commerce_logistics.line_shipping` by autoconfiguration, says
   whether an order line leaves in a parcel; `EveryLineShipping` ships a line unless one of them says no, and every line
   ships without any. `FulfilmentState::NotRequired` is the state of an order whose lines none ship.

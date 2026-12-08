@@ -28,8 +28,8 @@ final class ShippingWavesTest extends TestCase
     {
         $this->repository = new InMemoryLogistics();
         $this->waves = new ShippingWaves($this->repository);
-        $this->waves->plan('january', 'January run', new DateTimeImmutable('2027-01-15 14:00'));
-        $this->waves->plan('december', 'December run', new DateTimeImmutable('2026-12-10'));
+        $this->waves->plan('january', 'January run', new DateTimeImmutable('2027-01-15 14:00 UTC'));
+        $this->waves->plan('december', 'December run', new DateTimeImmutable('2026-12-10 UTC'));
     }
 
     public function testOrdersArePlannedInAWaveAndShowItsEstimatedDay(): void
@@ -40,7 +40,7 @@ final class ShippingWavesTest extends TestCase
         self::assertSame('2027-01-15 00:00', $this->waves->estimatedOn('2026-0001')?->format('Y-m-d H:i'));
         self::assertSame(['december', 'january'], array_map(static fn (ShippingWave $wave): string => $wave->code, $this->waves->planned()));
 
-        $this->waves->reschedule('january', new DateTimeImmutable('2027-01-29'));
+        $this->waves->reschedule('january', new DateTimeImmutable('2027-01-29 UTC'));
         self::assertSame('2027-01-29', $this->waves->estimatedOn('2026-0002')?->format('Y-m-d'));
         self::assertSame(['2026-0001', '2026-0002'], $this->waves->ordersOf('january'));
         self::assertNull($this->waves->estimatedOn('2026-0099'));
@@ -87,7 +87,7 @@ final class ShippingWavesTest extends TestCase
     public function testAWaveIsPlannedOnceAndKnown(): void
     {
         try {
-            $this->waves->plan('january', 'Again', new DateTimeImmutable('2027-01-01'));
+            $this->waves->plan('january', 'Again', new DateTimeImmutable('2027-01-01 UTC'));
             self::fail('A wave was planned twice.');
         } catch (InvalidValue $invalidValue) {
             self::assertSame('The wave january already exists.', $invalidValue->getMessage());
@@ -101,7 +101,7 @@ final class ShippingWavesTest extends TestCase
 
     public function testAnOrderPlannedInAWaveThatNoLongerExistsLeavesIt(): void
     {
-        $this->repository->addAssignment(WaveAssignment::of('2026-0003', ShippingWave::plan('ghost', 'Ghost run', new DateTimeImmutable('2027-02-01'))));
+        $this->repository->addAssignment(WaveAssignment::of('2026-0003', ShippingWave::plan('ghost', 'Ghost run', new DateTimeImmutable('2027-02-01 UTC'))));
 
         $this->waves->withdraw('2026-0003');
 
@@ -110,7 +110,7 @@ final class ShippingWavesTest extends TestCase
 
     public function testAWaveKeepsTheDayItWasRescheduledToWithoutAnyTime(): void
     {
-        $this->waves->reschedule('january', new DateTimeImmutable('2027-01-29 15:45'));
+        $this->waves->reschedule('january', new DateTimeImmutable('2027-01-29 15:45 UTC'));
 
         self::assertSame('2027-01-29 00:00', $this->repository->findWave('january')?->estimatedOn()->format('Y-m-d H:i'));
     }
@@ -131,18 +131,18 @@ final class ShippingWavesTest extends TestCase
         $this->expectException(InvalidValue::class);
         $this->expectExceptionMessageIsOrContains($message);
 
-        ShippingWave::plan($code, 'A run', new DateTimeImmutable('2027-01-15'));
+        ShippingWave::plan($code, 'A run', new DateTimeImmutable('2027-01-15 UTC'));
     }
 
     public function testANameOfTwoHundredFiftyFiveMultibyteCharactersIsKept(): void
     {
-        self::assertSame(255, mb_strlen(ShippingWave::plan('march', str_repeat('é', 255), new DateTimeImmutable('2027-03-01'))->name));
+        self::assertSame(255, mb_strlen(ShippingWave::plan('march', str_repeat('é', 255), new DateTimeImmutable('2027-03-01 UTC'))->name));
     }
 
     public function testAWaveHasACodeAndAName(): void
     {
         try {
-            ShippingWave::plan('January', 'January run', new DateTimeImmutable('2027-01-15'));
+            ShippingWave::plan('January', 'January run', new DateTimeImmutable('2027-01-15 UTC'));
             self::fail('An uppercase code was taken.');
         } catch (InvalidValue $invalidValue) {
             self::assertStringContainsString('is not a wave code', $invalidValue->getMessage());
@@ -151,6 +151,6 @@ final class ShippingWavesTest extends TestCase
         $this->expectException(InvalidValue::class);
         $this->expectExceptionMessageIsOrContains('The wave january has a name of 1 to 255 characters.');
 
-        ShippingWave::plan('january', ' ', new DateTimeImmutable('2027-01-15'));
+        ShippingWave::plan('january', ' ', new DateTimeImmutable('2027-01-15 UTC'));
     }
 }

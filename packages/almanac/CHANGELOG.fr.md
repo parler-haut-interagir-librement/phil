@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1d23ffb0efe5299255f5abe891c9c303b4ebfdbca6b99e00ac0dd2fa3b6a07ad -->
+<!-- phil-dev source-sha256=a6e02702f1f4d412fd81fc6fe0fdc89126085a59a6cc8543e2a7543f2f1863d5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/almanac` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- La comparaison des levers et couchers du soleil avec `date_sun_info()` demande à PHP le jour dans le fuseau du lieu
+  lui-même : lancée à Toronto, elle comparait le 1er janvier de Sydney au 31 décembre.
 
 ## 0.1.0-alpha - 2026-11-12
 

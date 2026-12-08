@@ -21,7 +21,7 @@ final class SyndicatedProductTest extends TestCase
 {
     public function testAProductIsWhatItsSupplierLastDescribed(): void
     {
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $product = SyndicatedProduct::from(Partners::supplier(), $this->item(), $at);
 
         self::assertSame(['supplier', 'TEA-1', 'Green tea', 1_000, 700, 'CAD', 'food', 5, $at, true], [
@@ -32,7 +32,7 @@ final class SyndicatedProductTest extends TestCase
 
     public function testANewerDescriptionReplacesTheOldOne(): void
     {
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $product = SyndicatedProduct::from(Partners::supplier(), $this->item(), $at);
         $later = $at->modify('+1 microsecond');
 
@@ -46,7 +46,7 @@ final class SyndicatedProductTest extends TestCase
 
     public function testAnOlderOrSimultaneousDescriptionChangesNothing(): void
     {
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $product = SyndicatedProduct::from(Partners::supplier(), $this->item(), $at);
         $other = FeedItem::of('TEA-1', 'Black tea', Money::of(2_000, Currency::of('CAD')), Money::of(1_500, Currency::of('CAD')), 'standard', 0);
 
@@ -57,7 +57,7 @@ final class SyndicatedProductTest extends TestCase
 
     public function testAProductIsSoldWhileActiveAndInStock(): void
     {
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $cad = Currency::of('CAD');
 
         self::assertTrue(SyndicatedProduct::from(Partners::supplier(), FeedItem::of('A', 'A', Money::of(1, $cad), Money::of(1, $cad), 'food', 1), $at)->isSold());

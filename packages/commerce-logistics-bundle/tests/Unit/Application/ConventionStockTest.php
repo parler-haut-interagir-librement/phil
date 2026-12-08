@@ -52,12 +52,12 @@ final class ConventionStockTest extends TestCase
         $this->conventions = new ConventionStock($this->repository, $this->repository, $this->repository, 30, ['web'], [$this->printer]);
         $this->stock = new Stock($this->repository, $this->repository, null, $this->conventions);
 
-        $this->conventions->schedule('fall-con', 'Fall Con', new DateTimeImmutable('2026-12-20'), new DateTimeImmutable('2026-12-21'));
+        $this->conventions->schedule('fall-con', 'Fall Con', new DateTimeImmutable('2026-12-20 UTC'), new DateTimeImmutable('2026-12-21 UTC'));
         $this->conventions->enter('fall-con', 'SHIRT-M', 20);
         $this->conventions->enter('fall-con', 'SHIRT-L', 10);
 
-        $this->stock->receive('SHIRT-M', 'booth', 6, new DateTimeImmutable('2026-11-01'));
-        $this->stock->receive('DICE', 'warehouse', 5, new DateTimeImmutable('2026-11-01'));
+        $this->stock->receive('SHIRT-M', 'booth', 6, new DateTimeImmutable('2026-11-01 UTC'));
+        $this->stock->receive('DICE', 'warehouse', 5, new DateTimeImmutable('2026-11-01 UTC'));
     }
 
     public function testQuantitiesAreEnteredPerSkuAndConventionAndTheShortfallIsWhatIsNotOnTheShelf(): void
@@ -67,7 +67,7 @@ final class ConventionStockTest extends TestCase
         self::assertSame(['SHIRT-L' => 12, 'SHIRT-M' => 20], $this->conventions->planned('fall-con'));
         self::assertSame(['SHIRT-L' => 12, 'SHIRT-M' => 14], $this->conventions->shortfall('fall-con'));
 
-        $this->stock->receive('SHIRT-M', 'warehouse', 30, new DateTimeImmutable('2026-11-02'));
+        $this->stock->receive('SHIRT-M', 'warehouse', 30, new DateTimeImmutable('2026-11-02 UTC'));
         self::assertSame(['SHIRT-L' => 12], $this->conventions->shortfall('fall-con'));
     }
 
@@ -81,7 +81,7 @@ final class ConventionStockTest extends TestCase
 
     public function testSchedulingAKnownConventionMovesItsDays(): void
     {
-        $convention = $this->conventions->schedule('fall-con', 'Ignored', new DateTimeImmutable('2027-01-05 18:30'), new DateTimeImmutable('2027-01-06'));
+        $convention = $this->conventions->schedule('fall-con', 'Ignored', new DateTimeImmutable('2027-01-05 18:30 UTC'), new DateTimeImmutable('2027-01-06 UTC'));
 
         self::assertSame(['Fall Con', '2027-01-05 00:00'], [$convention->name, $convention->startsOn()->format('Y-m-d H:i')]);
         self::assertCount(1, $this->repository->conventions);
@@ -192,28 +192,28 @@ final class ConventionStockTest extends TestCase
 
     public function testAQuantityEnteredIsTheQuantityPlanned(): void
     {
-        $convention = Convention::of('spring', 'Spring Con', new DateTimeImmutable('2027-04-10'), new DateTimeImmutable('2027-04-11'));
+        $convention = Convention::of('spring', 'Spring Con', new DateTimeImmutable('2027-04-10 UTC'), new DateTimeImmutable('2027-04-11 UTC'));
 
         self::assertSame(7, ConventionQuantity::of($convention, 'SHIRT-S', 7)->quantity());
     }
 
     public function testTheShortfallLeavesOutTheSkusFullyOnTheShelfAndAddsUpTheLocations(): void
     {
-        $this->stock->receive('SHIRT-M', 'warehouse', 14, new DateTimeImmutable('2026-11-02'));
-        $this->stock->receive('SHIRT-L', 'booth', 4, new DateTimeImmutable('2026-11-02'));
-        $this->stock->receive('SHIRT-L', 'warehouse', 5, new DateTimeImmutable('2026-11-02'));
+        $this->stock->receive('SHIRT-M', 'warehouse', 14, new DateTimeImmutable('2026-11-02 UTC'));
+        $this->stock->receive('SHIRT-L', 'booth', 4, new DateTimeImmutable('2026-11-02 UTC'));
+        $this->stock->receive('SHIRT-L', 'warehouse', 5, new DateTimeImmutable('2026-11-02 UTC'));
 
         self::assertSame(['SHIRT-L' => 1], $this->conventions->shortfall('fall-con'));
 
-        $this->stock->receive('SHIRT-M', 'warehouse', 1, new DateTimeImmutable('2026-11-03'));
-        $this->stock->receive('SHIRT-L', 'booth', 1, new DateTimeImmutable('2026-11-03'));
+        $this->stock->receive('SHIRT-M', 'warehouse', 1, new DateTimeImmutable('2026-11-03 UTC'));
+        $this->stock->receive('SHIRT-L', 'booth', 1, new DateTimeImmutable('2026-11-03 UTC'));
         self::assertSame([], $this->conventions->shortfall('fall-con'));
     }
 
     public function testEachShortSkuKeepsItsOwnShortfall(): void
     {
-        $this->stock->receive('SHIRT-M', 'warehouse', 1, new DateTimeImmutable('2026-11-02'));
-        $this->stock->receive('SHIRT-L', 'warehouse', 3, new DateTimeImmutable('2026-11-02'));
+        $this->stock->receive('SHIRT-M', 'warehouse', 1, new DateTimeImmutable('2026-11-02 UTC'));
+        $this->stock->receive('SHIRT-L', 'warehouse', 3, new DateTimeImmutable('2026-11-02 UTC'));
 
         self::assertSame(['SHIRT-L' => 7, 'SHIRT-M' => 13], $this->conventions->shortfall('fall-con'));
     }

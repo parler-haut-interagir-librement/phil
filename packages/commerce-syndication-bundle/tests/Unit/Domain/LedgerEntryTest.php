@@ -22,7 +22,7 @@ final class LedgerEntryTest extends TestCase
 {
     public function testAnEntryKeepsWhatIsOwedForAnOrder(): void
     {
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $entry = LedgerEntry::of(Partners::supplier(), 'A-0001', Money::of(-1_400, Currency::of('CAD')), $at);
 
         self::assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/D', $entry->id);
@@ -31,7 +31,7 @@ final class LedgerEntryTest extends TestCase
 
     public function testTheUnitsOfASkuAreAddedUpOverTheLines(): void
     {
-        $entry = LedgerEntry::of(Partners::supplier(), 'A-0001', Money::of(-1_400, Currency::of('CAD')), new DateTimeImmutable('2026-11-03'), [
+        $entry = LedgerEntry::of(Partners::supplier(), 'A-0001', Money::of(-1_400, Currency::of('CAD')), new DateTimeImmutable('2026-11-03 UTC'), [
             ['sku' => 'TEA-1', 'quantity' => 2, 'unit_cost' => 700],
             ['sku' => 'MUG', 'quantity' => 1, 'unit_cost' => 1_100],
             ['sku' => 'TEA-1', 'quantity' => 3, 'unit_cost' => 700],
@@ -43,10 +43,10 @@ final class LedgerEntryTest extends TestCase
     public function testAnEntryIsSettledOnce(): void
     {
         $entry = LedgerEntry::of(Partners::supplier(), 'A-0001', Money::of(100, Currency::of('CAD')), new DateTimeImmutable());
-        $first = new DateTimeImmutable('2026-11-30');
+        $first = new DateTimeImmutable('2026-11-30 UTC');
 
         $entry->settle($first);
-        $entry->settle(new DateTimeImmutable('2026-12-31'));
+        $entry->settle(new DateTimeImmutable('2026-12-31 UTC'));
 
         self::assertSame($first, $entry->settledAt());
     }

@@ -161,8 +161,8 @@ final class CarrierTest extends TestCase
 
     public function testACostIsRecordedForAShipment(): void
     {
-        $shipment = Shipment::of('ORDER-1', ['product:A' => 1], new DateTimeImmutable('2026-11-11'));
-        $at = new DateTimeImmutable('2026-11-11 12:00');
+        $shipment = Shipment::of('ORDER-1', ['product:A' => 1], new DateTimeImmutable('2026-11-11 UTC'));
+        $at = new DateTimeImmutable('2026-11-11 12:00 UTC');
         $cost = ShippingCost::of($shipment, 'canada_post', 'DOM.RP', Money::of(1_266, Currency::of('CAD')), $at, '1234567890123456');
 
         self::assertSame([$shipment->id, 'ORDER-1', 'canada_post', 'DOM.RP', '1234567890123456', 1_266, 'CAD', $at], [$cost->shipment, $cost->orderNumber, $cost->carrier, $cost->service, $cost->tracking, $cost->cost->minorUnits, $cost->cost->currency->code, $cost->recordedAt]);

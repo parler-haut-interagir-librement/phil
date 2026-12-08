@@ -63,7 +63,7 @@ final class DoctrineStoredValueRepositoryTest extends KernelTestCase
 
     public function testTheOriginOfACardIsReadBack(): void
     {
-        $at = new DateTimeImmutable('2026-11-03 10:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00 UTC');
         [$given] = Instrument::giftCard(GiftCardCode::fromString('AAAA-BBBB-CCCC-DDDD'), $this->cad(1_000), $at, $at->modify('+90 days'), null, GiftCardOrigin::Given);
         [$service] = Instrument::giftCard(GiftCardCode::fromString('EEEE-FFFF-GGGG-HHHH'), $this->cad(1_000), $at, $at->modify('+1 year'), 'A-1', GiftCardOrigin::Paid, true);
         $credit = Instrument::storeCredit('ada', Currency::of('CAD'), $at);
@@ -95,7 +95,7 @@ final class DoctrineStoredValueRepositoryTest extends KernelTestCase
     public function testTheMovementsOfAnInstrumentAreListedInTheOrderTheyHappened(): void
     {
         $card = $this->card('AAAA-BBBB-CCCC-DDDD', '2026-11-03 12:00', 'A-1');
-        $this->entityManager->persist($card->credit(MovementKind::Loaded, $this->cad(1_000), new DateTimeImmutable('2026-11-03 09:00')));
+        $this->entityManager->persist($card->credit(MovementKind::Loaded, $this->cad(1_000), new DateTimeImmutable('2026-11-03 09:00 UTC')));
         $this->store();
 
         self::assertSame([MovementKind::Loaded, MovementKind::Issued], array_map(static fn (Movement $movement): MovementKind => $movement->kind, $this->repository->movementsOf($card->id)));
@@ -104,7 +104,7 @@ final class DoctrineStoredValueRepositoryTest extends KernelTestCase
     public function testARedemptionIsFoundByItsPayment(): void
     {
         $card = $this->card('AAAA-BBBB-CCCC-DDDD', '2026-11-03 10:00', 'A-1');
-        $at = new DateTimeImmutable('2026-11-03 11:00');
+        $at = new DateTimeImmutable('2026-11-03 11:00 UTC');
         $this->entityManager->persist($card->redeem($this->cad(1_000), $at, 'A-2', 'p-1'));
         $this->entityManager->persist($card->redeem($this->cad(2_000), $at, 'A-3', 'p-2'));
         $this->store();
@@ -115,7 +115,7 @@ final class DoctrineStoredValueRepositoryTest extends KernelTestCase
 
     public function testAStoreCreditIsFoundByItsHolderAndCurrency(): void
     {
-        $at = new DateTimeImmutable('2026-11-03 10:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00 UTC');
         $ada = Instrument::storeCredit('ada', Currency::of('CAD'), $at);
         $grace = Instrument::storeCredit('grace', Currency::of('CAD'), $at);
         $this->entityManager->persist($ada);

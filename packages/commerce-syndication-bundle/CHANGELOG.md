@@ -12,6 +12,8 @@ The next version is 0.1.5-alpha.
 
 - Requires `phil/safe-http` 0.3.0-alpha and `phil/url` 0.1.6-alpha, released beside this version; earlier versions are
   no longer accepted.
+- The tests give their instants in UTC, as the mock clocks do: run outside UTC, a signed message seemed hours old and
+  was refused with a 400.
 
 ### Security
 

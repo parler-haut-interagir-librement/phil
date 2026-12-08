@@ -67,7 +67,7 @@ final class OutgoingMessageTest extends TestCase
 
     public function testAMessageIsDueFromItsCreation(): void
     {
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $message = OutgoingMessage::to(Partners::reseller(), 'product.updated', [], $at);
 
         self::assertFalse($message->isDue($at->modify('-1 second')));
@@ -77,7 +77,7 @@ final class OutgoingMessageTest extends TestCase
 
     public function testAFailedAttemptWaitsTwiceAsLongAsTheOneBefore(): void
     {
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $message = OutgoingMessage::to(Partners::reseller(), 'product.updated', [], $at);
 
         $message->failed($at, 'HTTP 500.', 8);
@@ -94,7 +94,7 @@ final class OutgoingMessageTest extends TestCase
 
     public function testTheLastAllowedAttemptGivesTheMessageUp(): void
     {
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $message = OutgoingMessage::to(Partners::reseller(), 'product.updated', [], $at);
 
         $message->failed($at, 'HTTP 500.', 2);
@@ -107,7 +107,7 @@ final class OutgoingMessageTest extends TestCase
 
     public function testOneAttemptMayBeAllowed(): void
     {
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $message = OutgoingMessage::to(Partners::reseller(), 'product.updated', [], $at);
 
         $message->failed($at, 'HTTP 500.', 1);
@@ -131,7 +131,7 @@ final class OutgoingMessageTest extends TestCase
 
     public function testADeliveredMessageIsNoLongerDue(): void
     {
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $message = OutgoingMessage::to(Partners::reseller(), 'product.updated', [], $at);
         $message->failed($at, 'HTTP 500.', 8);
 
@@ -146,7 +146,7 @@ final class OutgoingMessageTest extends TestCase
      */
     public function testAnEndedMessageForgetsItsPersonalData(): void
     {
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $data = ['order' => 'A-1', 'lines' => [], 'ship_to' => ['name' => 'Ada Lovelace']];
 
         $delivered = OutgoingMessage::to(Partners::supplier(), 'order.forwarded', $data, $at);
@@ -172,7 +172,7 @@ final class OutgoingMessageTest extends TestCase
 
     public function testAClaimedMessageIsNotDueUntilTheClaimLapses(): void
     {
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $message = OutgoingMessage::to(Partners::reseller(), 'product.updated', [], $at);
 
         $message->claim($at->modify('+30 minutes'));
@@ -188,7 +188,7 @@ final class OutgoingMessageTest extends TestCase
 
     public function testAReceivedMessageIsRemembered(): void
     {
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $received = ReceivedMessage::of('msg_1', Partners::supplier(), 'product.updated', $at);
 
         self::assertSame(['msg_1', 'supplier', 'product.updated', $at], [$received->id, $received->partner, $received->type, $received->receivedAt]);

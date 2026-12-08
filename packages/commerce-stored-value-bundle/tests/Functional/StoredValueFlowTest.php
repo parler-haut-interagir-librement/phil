@@ -55,7 +55,7 @@ final class StoredValueFlowTest extends KernelTestCase
 
     public function testAnOrderIsPaidWithAGiftCardAndStoreCredit(): void
     {
-        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $issued = $this->service(GiftCards::class, GiftCards::class)->issue(Money::of(3_000, Currency::of('CAD')), $at, null, 'A-0');
         $this->service(StoreCredits::class, StoreCredits::class)->grant('ada', Money::of(2_500, Currency::of('CAD')), $at, 'Return');
         $order = Order::open('A-1', Currency::of('CAD'));

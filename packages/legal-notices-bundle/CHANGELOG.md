@@ -4,6 +4,13 @@ All notable changes to `phil/legal-notices-bundle` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Fixed
+
+- The pages show the date a version takes effect as the day of the configuration, a UTC day: Twig drew it in the
+  default time zone of PHP, where a version in force since January 1 read "since December 31" west of Greenwich.
+
 ## 0.1.2-alpha - 2026-12-01
 
 ### Changed

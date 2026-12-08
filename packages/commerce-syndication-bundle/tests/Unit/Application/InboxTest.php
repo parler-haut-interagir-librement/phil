@@ -44,7 +44,7 @@ final class InboxTest extends TestCase
     {
         $this->store = new InMemorySyndication();
         $this->handler = new RecordingHandler();
-        $this->at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $this->at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $this->store->addPartner(Partners::supplier());
         $this->store->addPartner(Partners::reseller('reseller', ['TEA-1', 'MUG']));
         $this->publish('TEA-1', 700, '-30 days');
