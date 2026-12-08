@@ -1,0 +1,153 @@
+<!-- phil-dev source-sha256=8dccdc6b98d878dd0aabff9c24880e0ad5536a99b3337ec8db23a97836ed7a72 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/commerce-subscription-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+### Corrigé
+
+- Les moments des abonnements, des places, des cadeaux et des adresses de livraison, et les moments que compare la
+  purge, sont stockés en UTC (`datetime_utc_immutable`) et relus comme le même instant : avec `datetime_immutable`,
+  l'heure murale était gardée et relue dans le fuseau horaire par défaut de PHP, si bien qu'un moment pris en UTC
+  revenait décalé de plusieurs heures partout où ce fuseau n'est pas UTC. La colonne reste un `DATETIME` ; les lignes
+  écrites auparavant, par une application dont le fuseau n'est pas UTC, contiennent son heure locale et sont
+  maintenant lues comme de l'UTC.
+
+## 0.3.0-alpha - 2026-12-01
+
+### Modifié
+
+- Exige `phil/ddd-bundle` 0.3, la version mineure publiée le 2026-12-01, et aucune plus ancienne.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.4, la version mineure de sa branche principale et
+  aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+- L'horaire `phil_commerce_subscription_addresses` garde son état par défaut : le bundle ajoute en tête
+  `stateful: true` et `process_only_last_missed_run: true` à `scheduler.schedules.phil_commerce_subscription_addresses`
+  de Symfony 8.2, pour qu'un *worker* qui redémarre reprenne là où le précédent s'est arrêté, envoie une seule fois une
+  exécution manquée, et s'exécute sous le verrou `scheduler_phil_commerce_subscription_addresses` de `lock.factory`
+  quand ce service existe. Le `scheduler.schedules.phil_commerce_subscription_addresses` propre à l'application passe
+  par-dessus ces options ; la doc dit comment partager le bassin et le verrou entre les hôtes.
+  `delivery_addresses.lock_factory` nomme le verrou de la commande seule.
+- `FeatureAccess`, `PurgeDeliveryAddressesHandler` et `phil:commerce-subscription:purge-addresses` sans horloge lisent
+  l'horloge globale de `symfony/clock`, `Clock::get()`, que `ClockSensitiveTrait::mockTime()` fige dans un test. Exige
+  `symfony/clock` 8.2.
+
+### Retiré
+
+- Le verrou que `DeliveryAddressSchedule` prenait de `delivery_addresses.lock_factory`, et son deuxième argument :
+  l'horaire prend son verrou de `scheduler.schedules.phil_commerce_subscription_addresses`.
+
+### Sécurité
+
+- Exige `phil/commerce-bundle` 0.5.4-alpha, qui borne le corps d'un webhook de paiement qu'il lit avant que la
+  passerelle le vérifie, et n'accepte plus les versions vulnérables de ses propres dépendances ; les versions
+  antérieures ne sont plus acceptées.
+
+## 0.2.1-alpha - 2026-11-26
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.2 aussi bien que 0.1 (`^0.1@dev || ^0.2@dev`), pour qu'il s'installe à côté des
+  identifiants typés dans les contrôleurs et le Serializer.
+
+## 0.2.0-alpha - 2026-11-24
+
+### Ajouté
+
+- Les adresses de livraison : `DeliveryAddress`, une adresse `phil/address` avec son mode de livraison et un numéro de
+  téléphone en E.164 gardé seulement quand le transporteur du mode en demande un ; `Subscription::shipTo()`,
+  `deliveryAddress()`, `forgetDeliveryAddress()`, `shipped()` et `lastShippedAt()`, colonnes nullables
+  `delivery_address` et `last_shipped_at` ; `OrderAddress`, la copie figée dans chaque commande, table
+  `phil_commerce_subscription_order_address` ; `DeliveryAddresses` (`change()`, `remove()`, `of()`, `ofOrder()`,
+  `freeze()`, `shipped()`, `copiesOf()`, `erase()`, `purge()`), que `Subscriptions` reçoit pour figer l'adresse de
+  chaque commande qu'il passe ; `SubscriptionRefused::phoneRequired()`. Voir
+  [Adresses de livraison](doc/fr/delivery-addresses.md).
+- Les ports `PhoneRequirement`, auquel répond `ConfiguredPhoneRequirement`, et `DeliveryAddressRepository`, avec son
+  adaptateur Doctrine ; ses `erase()` et `purge()` sont idempotents.
+- L'effacement des adresses 90 jours après la dernière expédition : la clé `delivery_addresses` (`retention_days`,
+  `phone_required_methods`, `purge_batch`, `schedule`, `lock_factory`) ; la commande
+  `phil:commerce-subscription:purge-addresses` ; l'horaire `phil_commerce_subscription_addresses`, qui envoie
+  `PurgeDeliveryAddresses` à `PurgeDeliveryAddressesHandler` ; tous deux sous le service `lock.factory` quand il
+  existe.
+- `DeliveryAddressPrivacy`, les adresses de livraison dans les demandes d'accès et d'effacement de
+  `phil/privacy-bundle`.
+
+### Modifié
+
+- Exige la dernière version mineure de chaque dépendance (`doctrine/orm` 3.8) et de chaque dépendance de développement
+  (`doctrine/dbal` 4.6, `doctrine/doctrine-bundle` 3.4, `doctrine/persistence` 4.2).
+
+### Corrigé
+
+- Il exige `phil/commerce-bundle` 0.4, la version publiée le 2026-11-20, à côté de laquelle son exigence de 0.2 ou 0.3
+  l'empêchait de s'installer.
+
+### Modifié
+
+- Il exige `phil/commerce-bundle` 0.5, la version mineure publiée le soir même.
+
+## 0.1.0-alpha - 2026-11-20
+
+### Ajouté
+
+- `Offer`, `BillingPeriod` et `BillingUnit` : les paliers d'une famille, des périodes comptées depuis un point
+  d'ancrage ; `Offer::$seats`, les places que compte l'abonnement d'une organisation, ou `null` pour chaque membre.
+- Les étapes de relance par offre : `DunningStage` (`full()`, `reduced()`, `cut()`), `DunningAccess`,
+  `Offer::changeDunning()`, `dunningStages()` et `featuresPastDue()`, colonne `dunning` ; chaque fonctionnalité tant
+  que durent les nouvelles tentatives sans étapes ; `Subscription::pastDueSince()` et `daysPastDue()`, colonne
+  `past_due_since`.
+- `Subscription` et `SubscriptionState` : les essais, le renouvellement par une commande du cœur, la relance,
+  l'annulation à la fin de la période payée, les changements de palier au renouvellement ; `SubscriptionRefused`.
+  `Subscription::awaitsAnOrder()` et `abandon()`. Un essai dont l'abonné passe à un palier gratuit devient actif à sa
+  fin. Un abonnement annulé pendant que le paiement de son renouvellement est en cours attend ce paiement : payé, la
+  période est accordée et l'abonnement prend fin à son terme ; échoué, il prend fin tout de suite. Un changement de
+  palier refuse un palier dont le prix est dans une autre devise.
+- Les changements de palier immédiats avec calcul au prorata : `Subscriptions::changeNow()`,
+  `Subscription::startImmediateChange()`, `awaitChangePayment()`, `abandonChange()`, `switchDuringTrial()`,
+  `pendingChange()`, `periodStart()`, `periodAmount()`, `carriedCredit()` et `currency()` ; `ImmediateChange`, la part
+  du temps restant par `Money::allocate()` en secondes ; `ProrationOrderProcessor`, l'`OrderProcessor` du cœur, dont
+  les ajustements `Proration` `proration:time`, `proration:credit` et `proration:carried` sont taxés par le cœur avec la
+  ligne ; `OrderedLine` ; le crédit qu'un changement n'utilise pas reporté aux commandes suivantes ; un essai qui change
+  de palier sans commande ; le jour du renouvellement renouvelant au nouveau palier ; un palier inférieur au prochain
+  renouvellement à moins de `immediate_downgrades` ; le paiement échoué d'un changement l'abandonnant, jamais en
+  souffrance ; `SubscriptionRefused::otherCurrency()` et `periodOver()`.
+- Les cadeaux : `Gift`, `GiftState`, `GiftRenewal`, `GiftRefused`, `Gifts` (`buy()`, `order()`, `paid()` qui rend un
+  code montré une fois, `paymentFailed()`, `reissueCode()`, `cancel()`, `redeem()`), le type de référence `gift`,
+  `OfferSellables::GIFT_TYPE` ; des codes de 80 bits aléatoires dans la base 32 de Crockford, stockés comme leur
+  SHA-256 et refusés de la même façon quelle que soit la raison ; `Subscription::fromGift()` et `payer()`, renouvelé
+  aux frais de l'acheteur ou terminé à son échéance ; `StableIdentifier`, qui refuse une adresse courriel pour un
+  acheteur, un bénéficiaire ou un membre.
+- Les organisations : le port `Application\Contract\OrganizationMembership`, que `FeatureAccess` lit pour ouvrir les
+  abonnements d'une organisation à ses membres ; `Seat`, `Seats` (`assign()`, `release()`, `holders()`), les places
+  les plus anciennes gardant leurs fonctionnalités quand un palier en compte moins ;
+  `SubscriptionRefused::withoutSeats()` et `seatsTaken()`.
+- `OfferSellables`, le `SellableResolver` du cœur pour le type `offer`, et le type de référence `subscription`,
+  `OfferSellables::SUBSCRIPTION_TYPE` ; une offre retirée n'est pas vendue à un panier, et ses abonnements continuent
+  de se renouveler.
+- `Subscriptions` : `order()` passe une ligne `subscription:<id>` ; `sweep()` reçoit un appelable `refused` et une
+  `limit`, continue au-delà d'un abonnement qu'il ne peut traiter, et termine un abonnement dont la première période n'a
+  jamais été payée après `abandon_pending_after_days`.
+- `FeatureAccess`, qui donne à un abonnement en souffrance ce que gardent les étapes de relance de son offre, sur une
+  horloge PSR-20, et lit les fonctionnalités d'un abonné une fois, avec celles de ses organisations, jusqu'à ce que
+  `Subscriptions`, `Gifts` ou `Seats` change l'un de leurs abonnements ou l'une de leurs places, ou que le service
+  soit réinitialisé ; `forget()`, qui oublie avec elle les membres d'une organisation, et `reset()`, et l'étiquette
+  `kernel.reset` sur le service.
+- `OfferRepository`, avec `findByCodes()`, par lequel `FeatureAccess` lit les offres des abonnements d'un abonné, en
+  une requête ; `SubscriptionRepository`, avec `forSubscribers()`, `pendingWithoutOrder()`, `pendingCreatedBefore()`
+  et `periodOverBy()`, qui ne lit aucun abonnement en attente, chacun avec une `limit` ; `GiftRepository`, avec
+  `findByCodeHash()` ; `SeatRepository`, avec `holdsSeat()`, qui compte les places assignées avant celle du membre ;
+  leurs adaptateurs Doctrine.
+- `PhilCommerceSubscriptionBundle`, alias d'extension `phil_commerce_subscription`, qui refuse de se charger sans
+  `PhilCommerceBundle` ; les clés `payment_attempts`, `abandon_pending_after_days` (7 par défaut),
+  `immediate_downgrades` (`false` par défaut) et `gift_redeem_within_days` (365 par défaut).
+- La recette Flex dans `recipe/0.1` : le bundle enregistré, ses valeurs par défaut ne demandant aucun fichier de
+  configuration.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README ; son miroir français dans `README.fr.md`
+  et `doc/fr/`.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.

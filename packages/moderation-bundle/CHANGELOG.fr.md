@@ -1,0 +1,169 @@
+<!-- phil-dev source-sha256=726e8a66b0ccbffd3b2cd491ffeb52654814dd8a54b7c2e246a75ca70051347a -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/moderation-bundle` sont consignés dans ce fichier.
+
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.3-alpha.
+
+Pour mettre à jour : exécutez la migration qu'écrit `doctrine:migrations:diff`, qui élargit à 36 caractères les
+colonnes d'identifiants des tables de modération ; les lignes déjà présentes gardent leurs 32.
+
+### Modifié
+
+- Les signalements, les décisions, les exposés des motifs et les notes sur les membres sont identifiés par un UUID v7
+  de `symfony/uid`, désormais exigé, sous la forme RFC 9562 en minuscules (36 caractères, ordonnés par moment de
+  création) au lieu de 32 caractères hexadécimaux aléatoires. `Identifiers::LENGTH` devient 36 et les colonnes
+  d'identifiants des tables de modération `VARCHAR(36)` ; les 32 caractères d'une ligne écrite auparavant sont encore
+  lus, `Identifiers::PATTERN` acceptant les deux.
+- Les pages d'un exposé des motifs et d'une note à retirer reçoivent `AdminController::ID` : `Requirement::UUID` du
+  composant Routing, ou 32 caractères hexadécimaux.
+- `ext-sodium` n'est plus exigée.
+
+### Obsolète
+
+- `AdminController::HEX`, qui ne correspond qu'aux 32 caractères hexadécimaux d'un identifiant créé avant cette
+  version : utilisez `AdminController::ID`.
+
+### Corrigé
+
+- La documentation nomme `phil/trust-levels-bundle`, et non `phil/trust-levels`, comme le paquet qui apporte
+  l'adaptateur de `TrustedHiders` : le README, [Crochets](doc/fr/hooks.md) et
+  [Points d'extension](doc/fr/extension-points.md).
+
+## 0.3.2-alpha - 2026-12-01
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/notifications-bundle` 0.5, la version mineure de sa branche
+  principale et aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+- Les dépendances de développement acceptent `phil/privacy-bundle` 0.4, la version mineure de sa branche principale et
+  aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+- Exige `symfony/serializer`, `symfony/property-access` et `symfony/property-info` 8.2 : les pages lisent leur chaîne
+  de requête avec `#[MapQueryString]`, et ont besoin du Serializer de FrameworkBundle, actif dès que
+  `symfony/serializer` est installé.
+
+### Corrigé
+
+- La file des modérateurs, le journal public et la liste des exposés des motifs d'un membre lisent `?page=` dans
+  `PageQuery` avec `#[MapQueryString]` et `skip_invalid_attributes` : une valeur qui n'est pas un nombre entier
+  (`?page=abc`, `?page[]=2`) montre la première page au lieu de répondre 400, une page sous 1 la première, et une page
+  au-delà de 100 000 la 100 000e, pour que le décalage de la requête reste borné.
+
+## 0.3.1-alpha - 2026-11-25
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/notifications-bundle` 0.4 et `phil/privacy-bundle` 0.3, les
+  versions mineures de leurs branches principales et aucune plus ancienne, pour que le paquet s'installe seul à côté de
+  ces bundles.
+- Exige la dernière version mineure de chaque dépendance (`doctrine/dbal` 4.6, `twig/twig` 3.31,
+  `symfony/ux-twig-component` 3.8, `symfony/translation-contracts` 3.8) et de chaque dépendance de développement
+  (`doctrine/orm` 3.8, `doctrine/doctrine-bundle` 3.4, `easycorp/easyadmin-bundle` 5.10, `symfony/dom-crawler` 8.2,
+  …).
+- Les dépendances de développement exigent `easycorp/easyadmin-bundle` 5.10.4 ou plus récent, la version qui corrige
+  GHSA-f7rw-7wx5-3c54 : un lien vers une route, comme les liens de menu de ce bundle, passait ses `routeParams` au
+  contrôleur de cette route comme arguments.
+
+### Sécurité
+
+- Exige `twig/twig` 3.31.1 ou plus récent, qui corrige les avis sur son bac à sable publiés le 2026-11-24.
+- Entre en conflit avec `easycorp/easyadmin-bundle` sous 5.10.4, la version qui corrige GHSA-f7rw-7wx5-3c54 : une
+  application ne peut installer ce bundle à côté d'un EasyAdmin vulnérable, qui reste facultatif.
+
+## 0.3.0-alpha - 2026-11-20
+
+Le mode incident est celui de `phil/incident-mode-bundle`, que la file offre quand
+il est enregistré. Voir [Mise à niveau depuis 0.2](doc/fr/incident-mode.md#mise-à-niveau-depuis-02).
+
+### Ajouté
+
+- La recette Flex dans `recipe/0.3`, sans la clé `incident`, que cette version refuse ; `recipe/0.1` continue de
+  servir les versions 0.1 et 0.2.
+- `Infrastructure\IncidentMode\IncidentProposal` : le lien vers la page des incidents de `phil/incident-mode-bundle`
+  pour le rôle de son administration, et la proposition d'un incident quand les signalements s'emballent et qu'aucun
+  n'est en vigueur.
+- `ModerationServices::INCIDENT_ROLE_PARAMETER`.
+- Des tests fonctionnels d'une inscription, d'une invitation et d'un formulaire refusés par les points de contrôle de
+  `phil/incident-mode-bundle` pendant qu'un incident les suspend.
+
+### Modifié
+
+- Le mode incident est offert quand `phil/incident-mode-bundle` est enregistré avec son administration activée, et son
+  rôle, `phil_incident_mode.admin.role`, décide qui le voit ; `phil/incident-mode` installé seul ne l'est plus.
+- `AdminController` reçoit un `IncidentProposal` à la place du rôle et du panneau des incidents.
+- `ModerationPrivacy` ne reçoit plus le magasin des incidents : les incidents qu'un membre a déclenchés ou levés sont
+  répondus par `phil/incident-mode-bundle`.
+
+### Retiré
+
+- La clé `incident` de la configuration — `role`, `presets`, `without`, `spare_established` —, désormais refusée.
+- Les services de `phil/incident-mode` qu'enregistrait le bundle : le magasin et son écouteur de schéma, les
+  préréglages, `IncidentMode`, la levée par Messenger et ses *handlers*, `IncidentRestrictions` et l'alias
+  d'`EstablishedMembers`.
+- `IncidentPanel`, `CurrentMemberRestrictions`, les pages `phil_moderation_incidents`,
+  `phil_moderation_incident_start` et `phil_moderation_incident_lift`, leur gabarit et leurs routes EasyAdmin, et
+  `ModerationAdmin::incidentsMenuItem()`.
+- La fonction Twig `phil_moderation_suspended()` : `phil_incident_suspended()` de `phil/incident-mode-bundle` répond.
+- Les `incidents` de l'exportation d'un membre, et `phil_incident_activation` dans les effets de l'effacement.
+
+## 0.2.0-alpha - 2026-11-18
+
+Les membres, les cibles et les identifiants des cinq tables se comparent octet par octet sur MySQL
+et MariaDB. Voir [Mise à niveau depuis 0.1](doc/fr/installation.md#mise-à-niveau-depuis-01).
+
+### Modifié
+
+- `ModerationTables::configure()` et `ModerationTables::tables()` reçoivent la plateforme de la connexion, et
+  l'écouteur de schéma la donne : sur MySQL et MariaDB, les identifiants des lignes et des décisions, `target_type` et
+  `target_id`, et les membres — `reporter`, `moderator`, `author`, `member`, `recipient` — prennent le jeu de
+  caractères `utf8mb4` et la collation `utf8mb4_bin`. PostgreSQL et SQLite gardent leur valeur par défaut, qui compare
+  déjà les octets.
+
+### Sécurité
+
+- Sous la collation par défaut insensible à la casse de MySQL et MariaDB, un membre dont l'identifiant ne différait
+  d'un autre que par la casse lisait les exposés des motifs adressés à l'autre, la modération lisait leurs notes
+  ensemble, un membre sortait du bac à sable pour les deux, et décider d'une cible fermait les signalements ouverts
+  d'une cible qui n'en différait que par la casse : les magasins choisissent par membre et par cible en SQL.
+
+## 0.1.0-alpha - 2026-11-15
+
+### Ajouté
+
+- `MemberId`, un identifiant stable qui refuse une adresse courriel, et `TargetReference`, un type et un identifiant.
+- `ModerationTarget`, le contrat que chaque paquet implémente pour son contenu, enregistré par l'autoconfiguration ;
+  `ProfileTarget` sur les `MemberProfiles` de l'application.
+- `Reports` : un signalement par membre et par cible tant qu'il est ouvert, des raisons tirées de la configuration, des
+  signalements du bundle pour le contenu retenu, marqué et caché.
+- Les rôles de la modération dans la configuration : le premier détenu, les types de cibles que chacun couvre.
+- `Decisions` : écarter, approuver, cacher, rétablir, retirer, avertir ; appliquées par le paquet de la cible, fermant
+  les signalements ouverts ; l'historique par cible et par auteur.
+- `StatementsOfReasons` : une décision qui cache, retire ou avertit vient avec un exposé des motifs à l'auteur — la
+  raison, les conditions ou la loi sur lesquelles elle repose (`ReasonGrounds`), les faits, si un signalement ou une
+  détection automatisée l'a provoquée, les façons de la contester (`Redress`) —, ses `Grounds` vérifiés avant que
+  l'action soit appliquée ; les pages du membre pour ses exposés ; la notification par `phil/notifications-bundle`
+  quand la configuration nomme son type.
+- `ModerationQueue` : une seule file pour chaque type enregistré, selon le rôle du modérateur.
+- `Submissions` : le crochet des mots surveillés (port `WordScreen`) et du bac à sable des premières publications
+  (port `SandboxPolicy`, `FirstPostSandbox` par défaut), quitté à la première approbation.
+- `TemporaryHides` : le masquage par des membres de confiance (port `TrustedHiders`), revu par la modération.
+- `MemberNotes`, les notes de la modération sur un membre.
+- `PublicJournal` : les décisions publiques avec leur rôle, jamais le modérateur.
+- `ReportSurge`, et le mode incident câblé et proposé quand `phil/incident-mode` 0.2 est installé, avec ses
+  `IncidentRestrictions`, qui épargne aux membres établis de son port `EstablishedMembers` les restrictions
+  configurées ; `CurrentMemberRestrictions` lui demande le membre de la requête en cours.
+- Les événements `ReportFiled`, `DecisionTaken`, `ContentHeld`, `ContentHiddenByMember` et `StatementIssued`.
+- Cinq tables DBAL, leurs moments en UTC, ajoutées au schéma que génère l'ORM.
+- Les pages de la modération, le formulaire de signalement, le journal public et les exposés des motifs d'un membre,
+  dessinés avec des recettes de la trousse PHIL UX, en anglais et en français ; les mêmes pages greffées sur chaque
+  tableau de bord EasyAdmin.
+- `TokenCurrentMember` et `TokenCurrentModerator`, qui lisent `ModerationMember`, jamais l'identifiant d'utilisateur.
+- `ModerationPrivacy`, l'exportation et l'effacement par `phil/privacy-bundle`.
+- Une recette Flex, un banc d'essai, et la documentation dans `doc/`.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`.
