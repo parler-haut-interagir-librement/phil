@@ -6,9 +6,7 @@ All notable changes to `phil/outbox` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.3.1-alpha.
+## 0.3.1-alpha - 2026-12-08
 
 To update: update `phil/outbox-bundle` to 0.2.2-alpha as well and run its migration, which widens the `id` column of
 the outbox table to 36 bytes; a store of the application keeps up to `RecordId::MAX_LENGTH` bytes.

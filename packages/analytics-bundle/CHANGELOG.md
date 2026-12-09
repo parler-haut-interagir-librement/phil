@@ -6,7 +6,7 @@ All notable changes to `phil/analytics-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.2.4-alpha - 2026-12-08
 
 ### Security
 

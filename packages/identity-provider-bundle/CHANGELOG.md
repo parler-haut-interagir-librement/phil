@@ -6,9 +6,9 @@ All notable changes to `phil/identity-provider-bundle` will be documented in thi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.5.0-alpha - 2026-12-08
 
-The next version is 0.5.0-alpha: a change of address waits for its link, and an account's data goes to
+A change of address waits for its link, and an account's data goes to
 phil/privacy-bundle. See [Upgrading from 0.4](doc/installation.md#upgrading-from-04).
 
 ### Added

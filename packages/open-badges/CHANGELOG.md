@@ -6,9 +6,9 @@ All notable changes to `phil/open-badges` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.5.0-alpha - 2026-12-08
 
-The next version is 0.5.0-alpha: Ed25519 credentials are signed with the `alg` `Ed25519`.
+Ed25519 credentials are signed with the `alg` `Ed25519`.
 
 ### Changed
 

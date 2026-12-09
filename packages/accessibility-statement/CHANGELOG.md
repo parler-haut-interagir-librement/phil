@@ -6,9 +6,7 @@ All notable changes to `phil/accessibility-statement` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-08
 
 ### Changed
 

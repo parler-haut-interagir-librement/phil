@@ -6,7 +6,7 @@ All notable changes to `phil/document-import` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
+## 0.1.2-alpha - 2026-12-08
 
 ### Security
 

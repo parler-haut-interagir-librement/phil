@@ -6,9 +6,7 @@ All notable changes to `phil/markup` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.3.2-alpha.
+## 0.3.2-alpha - 2026-12-08
 
 A row of a Markdown or HTML table keeps sixty-four cells, as in BBCode and the wikis, and no span of a table reaches
 past the sixty-fourth column; a source whose tables hold more than 16,384 cells, read before, is refused by default. A

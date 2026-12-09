@@ -7,9 +7,9 @@ All notable changes to `phil/console-bundle` will be documented in this file.
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles, and versions follow
 [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.2.0-alpha - 2026-12-08
 
-The next version is 0.2.0-alpha: a class is removed.
+A class is removed.
 
 ### Changed
 

@@ -6,9 +6,7 @@ All notable changes to `phil/commerce-logistics-bundle` will be documented in th
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.4.0-alpha.
+## 0.4.0-alpha - 2026-12-08
 
 A change of schema in alpha, a minor bump: the tables of reservations and purchase orders each gain a `version`
 column, 1 for the rows already there; reservations gain a `released` column, 0 for the rows already there, shipments a

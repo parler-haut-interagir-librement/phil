@@ -6,9 +6,7 @@ All notable changes to `phil/benefit-deliverables` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.1.1-alpha.
+## 0.1.1-alpha - 2026-12-08
 
 ### Security
 

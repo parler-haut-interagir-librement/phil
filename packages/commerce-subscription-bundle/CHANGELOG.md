@@ -6,9 +6,7 @@ All notable changes to `phil/commerce-subscription-bundle` will be documented in
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.3.1-alpha.
+## 0.3.1-alpha - 2026-12-08
 
 ### Security
 
