@@ -205,6 +205,10 @@ final class PhilTrustLevelsBundle extends AbstractBundle
     #[Override]
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
+        if ($builder->hasExtension('scheduler')) {
+            $builder->prependExtensionConfig('scheduler', ['schedules' => [TrustLevelsSchedule::NAME => ['stateful' => true, 'process_only_last_missed_run' => true]]]);
+        }
+
         if ($builder->hasExtension('phil_notifications') && class_exists(Notifications::class)) {
             $container->extension('phil_notifications', ['types' => TrustChangeNotifier::types()]);
         }

@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Phil\ReportingBundle\Infrastructure\Store\PrivateDirectory;
+
 /*
  * What phil/dev-tools reads of this package: its paths and its exceptions to the shared configurations.
  */
@@ -26,6 +28,10 @@ return [
                     '\\$widget\\[\'metric\'\\] \\?\\? \\(string\\) \\$widget\\[\'series\'\\],',
                     'return \\[\'direction\' => \\$direction, \'percent\' => \\(string\\) \\$formatter->format\\(.*',
                     'return \\(string\\) stream_get_contents\\(\\$this->handle\\);',
+                    // The directory exists once prepared, so realpath() never gives false; a handle just opened is
+                    // never closed, so stream_get_contents() never gives false either.
+                    '\\$directory = \\(string\\) realpath\\(\\$this->path\\);',
+                    '\\$last = \\(string\\) stream_get_contents\\(\\$handle\\);',
                 ],
             ],
             // A collator gives false only when ICU itself fails, which no test can provoke: the cast serves PHPStan.
@@ -40,6 +46,9 @@ return [
                     '\\$content->close\\(\\);',
                     '\\$target->close\\(\\);',
                     '\\$closed = fclose\\(\\$handle\\);',
+                    // The file of a schedule's run: a handle left open is closed, and its lock released, when the
+                    // method returns and PHP frees it.
+                    '\\$last = \\(string\\) stream_get_contents\\(\\$handle\\);',
                 ],
             ],
             // A stream its opener closes as soon as it is done with it — a file just written, the file an export command
@@ -48,8 +57,19 @@ return [
             // The stat cache of PHP goes stale only when another process changes the directory: the functions of PHP
             // that change a file clear it themselves, so no test of one process sees the difference. A long-running
             // worker does.
+            // The lock of a schedule's run only shows between two processes: one test process never waits on it.
             'FunctionCallRemoval' => [
-                'ignoreSourceCodeByRegex' => ['clearstatcache\\(true, \\$this->path\\);'],
+                'ignoreSourceCodeByRegex' => ['clearstatcache\\(true, \\$this->path\\);', 'flock\\(\\$handle, \\\\LOCK_EX\\);'],
+            ],
+            // A write to a regular file just truncated fails only on a full disk, which no test provokes. A fallback of
+            // tempnam() outside the directory fails anyway, at the rename into the directory it could not write in,
+            // with the same exception, and the `finally` removes it.
+            'Throw_' => [
+                'ignore' => [PrivateDirectory::class.'::temporary'],
+                'ignoreSourceCodeByRegex' => ['.*The run of the schedule "%s" cannot be written to "%s".*'],
+            ],
+            'LogicalOr' => [
+                'ignore' => [PrivateDirectory::class.'::temporary'],
             ],
             'MethodCallRemoval' => [
                 'ignoreSourceCodeByRegex' => [

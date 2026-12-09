@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b523977db2566ae64acf27ed69b52c2b3decabf9dd7be8a3d1e426de70a84e9c -->
+<!-- phil-dev source-sha256=4ee8ac829adce523ce8ec349def3a3fc94973beaf7c3d5da8bd1fb2cdb8804f0 -->
 # Installation
 
 ## Prérequis
@@ -6,7 +6,7 @@
 | Prérequis | Version | Pourquoi |
 |---|---|---|
 | PHP, `ext-mbstring`, `ext-filter` | 8.5 ou plus récent | Les classes `readonly`, les constantes de classe typées, `#[Override]`, `array_find()` et `array_any()` ; une adresse courriel distinguée d'un identifiant de membre. |
-| `doctrine/dbal` | `^4.5` | Les deux tables, construites avec les éditeurs de schéma de DBAL 4.5. |
+| `doctrine/dbal` | `^4.5` | Les trois tables, construites avec les éditeurs de schéma de DBAL 4.5. |
 | `psr/clock`, `psr/event-dispatcher` | `^1.0` | L'horloge de chaque moment ; les événements d'une publication et d'une acceptation. |
 | `symfony/config`, `dependency-injection`, `http-foundation`, `http-kernel`, `routing` | `^8.2` | La configuration, le câblage, la porte, les pages et leurs routes. |
 | `symfony/security-core`, `symfony/security-csrf` | `^8.2` | Le membre connecté, le rôle de l'administration, le jeton des formulaires. |
@@ -19,7 +19,7 @@ Paquets facultatifs, chacun activant une partie :
 | Paquet | Active |
 |---|---|
 | `doctrine/doctrine-bundle` | Le service `doctrine.dbal.<name>_connection` et l'étiquette de l'écouteur de schéma. En pratique toujours présent. |
-| `doctrine/orm` | Les deux tables ajoutées au schéma que l'ORM génère, pour `doctrine:migrations:diff`. Le bundle lui-même lit et écrit par DBAL seulement. |
+| `doctrine/orm` | Les trois tables ajoutées au schéma que l'ORM génère, pour `doctrine:migrations:diff`. Le bundle lui-même lit et écrit par DBAL seulement. |
 | `symfony/translation` | Les pages dans la langue de la requête, anglais et français compris. |
 | `symfony/form` | L'option `terms_acceptance` d'un formulaire d'inscription. |
 | `symfony/console` | `phil:terms:outstanding`. |
@@ -63,7 +63,7 @@ bin/console doctrine:migrations:migrate
 ```
 
 Sans l'ORM, créez-les dans une migration de l'application avec `Infrastructure\Doctrine\TermsTables::configure()`, qui
-ajoute les deux tables à un `Schema` de DBAL.
+ajoute les trois tables à un `Schema` de DBAL.
 
 ### Collation des clés
 
@@ -75,6 +75,7 @@ des données d'un membre ne contient jamais les acceptations d'un autre.
 |---|---|
 | `phil_terms_version` | `policy` |
 | `phil_terms_acceptance` | `member`, `policy` |
+| `phil_terms_reminder` | `member`, `policy` |
 
 Sur MySQL et MariaDB, ces colonnes prennent le jeu de caractères `utf8mb4` et la collation `utf8mb4_bin`, selon la
 plateforme de la connexion : la collation par défaut de MySQL 8, `utf8mb4_0900_ai_ci`, ignore la casse et les accents.
@@ -102,6 +103,13 @@ ALTER TABLE phil_terms_acceptance ADD locale VARCHAR(35) DEFAULT NULL, ADD text_
 Les deux colonnes acceptent `NULL` : les acceptations consignées avant la migration y gardent `NULL` et se relisent sans
 preuve, et chaque acceptation consignée après en a deux. Rien n'est rempli après coup : un texte accepté dans le passé ne
 peut pas se déduire de la version seule, puisque la locale que le membre a lue n'a pas été gardée.
+
+#### Mise à niveau depuis 0.3
+
+Une troisième table, `phil_terms_reminder`, note les rappels du jour, pour qu'une exécution livrée deux fois rappelle un
+membre une seule fois ([Renouvellement et rappels](renewal-and-reminders.md#un-rappel-par-jour)).
+`doctrine:migrations:diff` écrit la migration qui la crée ; lancez-la avant que les *workers* de
+`scheduler_phil_terms` démarrent sur la nouvelle version, sinon les rappels échouent sur la table manquante.
 
 ## Installer la recette
 

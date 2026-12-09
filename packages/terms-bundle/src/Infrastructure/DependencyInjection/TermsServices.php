@@ -24,6 +24,7 @@ use Phil\TermsBundle\Application\Terms;
 use Phil\TermsBundle\Application\VersionCatalog;
 use Phil\TermsBundle\Domain\Contract\AcceptanceRepository;
 use Phil\TermsBundle\Domain\Contract\PolicyVersionRepository;
+use Phil\TermsBundle\Domain\Contract\ReminderLog;
 use Phil\TermsBundle\Domain\Exception\InvalidTerms;
 use Phil\TermsBundle\Domain\Identifiers;
 use Phil\TermsBundle\Domain\ValueObject\Policy;
@@ -31,6 +32,7 @@ use Phil\TermsBundle\Infrastructure\Console\LegalLinksCommand;
 use Phil\TermsBundle\Infrastructure\Console\OutstandingCommand;
 use Phil\TermsBundle\Infrastructure\Doctrine\DbalAcceptances;
 use Phil\TermsBundle\Infrastructure\Doctrine\DbalPolicyVersions;
+use Phil\TermsBundle\Infrastructure\Doctrine\DbalReminderLog;
 use Phil\TermsBundle\Infrastructure\Doctrine\TermsSchemaListener;
 use Phil\TermsBundle\Infrastructure\Form\SignupAcceptances;
 use Phil\TermsBundle\Infrastructure\Form\TermsAcceptanceTypeExtension;
@@ -111,7 +113,9 @@ final class TermsServices
         $container->setAlias(PolicyVersionRepository::class, DbalPolicyVersions::class)->setPublic(true);
         $container->register(DbalAcceptances::class, DbalAcceptances::class)->setArguments([$connection]);
         $container->setAlias(AcceptanceRepository::class, DbalAcceptances::class)->setPublic(true);
-        // The bundle reads and writes through DBAL alone; the ORM, when it is there, only learns of the two tables.
+        $container->register(DbalReminderLog::class, DbalReminderLog::class)->setArguments([$connection]);
+        $container->setAlias(ReminderLog::class, DbalReminderLog::class)->setPublic(true);
+        // The bundle reads and writes through DBAL alone; the ORM, when it is there, only learns of the three tables.
         if (class_exists(GenerateSchemaEventArgs::class)) {
             $container->register(TermsSchemaListener::class, TermsSchemaListener::class)
                 ->setArguments([$connection])
@@ -360,7 +364,7 @@ final class TermsServices
 
         if (interface_exists(PersonalDataEraser::class)) {
             $container->register(AcceptancesPrivacy::class, AcceptancesPrivacy::class)
-                ->setArguments([new Reference(AcceptanceRepository::class)])
+                ->setArguments([new Reference(AcceptanceRepository::class), new Reference(ReminderLog::class)])
                 ->addTag(self::EXPORTER_TAG)
                 ->addTag(self::ERASER_TAG);
         }
@@ -402,7 +406,7 @@ final class TermsServices
         }
 
         $container->register(SendTermsRemindersHandler::class, SendTermsRemindersHandler::class)
-            ->setArguments([new Reference(Policies::class), new Reference(VersionCatalog::class), new Reference(Outstanding::class), $notifier, $clock, $reminders['days_ahead']])
+            ->setArguments([new Reference(Policies::class), new Reference(VersionCatalog::class), new Reference(Outstanding::class), $notifier, $clock, $reminders['days_ahead'], new Reference(ReminderLog::class)])
             ->addTag('messenger.message_handler', ['handles' => SendTermsReminders::class]);
         $container->register(TermsSchedule::class, TermsSchedule::class)
             ->setArguments([$reminders['frequency']])

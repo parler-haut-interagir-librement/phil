@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5e6b46a575081b2aa5d201ca00008bd5d5176f45c608e3161a3758703af72cac -->
+<!-- phil-dev source-sha256=9daed81f8bd021b0880d584e42240cb9be6ee99f6e47203af72477d602342cc6 -->
 # Renseignements personnels
 
 ## Ce que conserve une acceptation
@@ -19,12 +19,19 @@ un autre traitement — une empreinte avec clé, un réseau plus large — impl�
 On ne fait jamais qu'ajouter des acceptations : une acceptation plus récente s'ajoute aux précédentes, qui restent la
 trace de ce qui a été accepté et quand. Le bundle n'en met jamais une à jour, et ne les retire que pour un effacement.
 
+## Ce que conserve un rappel
+
+Les rappels planifiés notent, dans `phil_terms_reminder`, le membre, la politique, la version et le jour, en UTC, où
+chaque rappel a été envoyé, pour qu'une exécution livrée deux fois rappelle un membre une fois par jour. Chaque
+exécution supprime les notes des jours précédents : une note est gardée jusqu'à l'exécution suivante.
+
 ## Exportation et effacement
 
 Avec `phil/privacy-bundle`, `AcceptancesPrivacy` est le module `terms` d'une demande d'accès ou d'effacement, pour le
 membre que nomme la personne concernée : l'exportation énumère chaque acceptation — politique, version, moment, canal,
-réseau, locale et SHA-256 du texte —, l'effacement les supprime toutes et signale le stockage `phil_terms_acceptance`
-comme supprimé. Il s'exécute de nouveau sur un membre déjà effacé avec le même rapport.
+réseau, locale et SHA-256 du texte —, l'effacement les supprime toutes, avec les notes de rappel du membre, et signale les stockages
+`phil_terms_acceptance` et `phil_terms_reminder` comme supprimés. Il s'exécute de nouveau sur un membre déjà effacé
+avec le même rapport.
 
 ## Versions
 

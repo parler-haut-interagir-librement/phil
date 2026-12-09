@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=67a863b3efa697c3bdbf9fca66ba16a683ee2417d4c777104d711e731be32efc -->
+<!-- phil-dev source-sha256=f90caa0110c79af22cd78b7669b1087eb9f3114465a3af59bfab89e50dd7a710 -->
 # Référence
 
 | Classe | Nature | Rôle |
@@ -10,6 +10,7 @@
 | `Phil\ReportingBundle\Application\Contract\ReportFormat` | interface | Un format de fichier |
 | `Phil\ReportingBundle\Application\Contract\ReportDelivery` | interface | La façon dont un fichier atteint ses destinataires |
 | `Phil\ReportingBundle\Application\Contract\JobStore`, `ExportStore` | interface | Le *claim check* |
+| `Phil\ReportingBundle\Application\Contract\ScheduledRunLog` | interface | La dernière période que chaque planification a mise en file |
 | `Phil\ReportingBundle\Application\Contract\TrainingSource`, `UnitDirectory`, `PayrollSource` | interface | Les ports des rapports de formation |
 | `Phil\ReportingBundle\Application\Training\TrainingHoursReport` | `final readonly class` | `training_hours`, par période et unité organisationnelle |
 | `Phil\ReportingBundle\Application\Training\QuebecTrainingReport` | `final readonly class` | `training_quebec_1_percent`, le gabarit du 1 % de la masse salariale |
@@ -46,6 +47,8 @@
 | `Phil\ReportingBundle\Infrastructure\Format\CsvFormat`, `TsvFormat`, `JsonFormat` | `final readonly class` | Les formats |
 | `Phil\ReportingBundle\Infrastructure\Store\DirectoryJobStore`, `DirectoryExportStore` | `final readonly class` | Les magasins dans un répertoire privé |
 | `Phil\ReportingBundle\Infrastructure\Memory\InMemoryJobStore`, `InMemoryExportStore` | `final class` | Les magasins en mémoire |
+| `Phil\ReportingBundle\Infrastructure\Store\DirectoryScheduledRunLog` | `final readonly class` | La dernière période de chaque planification dans un répertoire privé |
+| `Phil\ReportingBundle\Infrastructure\Memory\InMemoryScheduledRunLog` | `final class` | La dernière période de chaque planification en mémoire |
 | `Phil\ReportingBundle\Infrastructure\Messenger\ReportQueue` | `final readonly class` | Une tâche gardée et son message réparti |
 | `Phil\ReportingBundle\Infrastructure\Messenger\RunReportHandler`, `RunScheduledReportHandler` | `final readonly class` | Les *handlers* |
 | `Phil\ReportingBundle\Infrastructure\Scheduler\ReportScheduleProvider` | `final readonly class` | Le calendrier `phil_reporting` |

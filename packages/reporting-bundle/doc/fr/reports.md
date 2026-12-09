@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=592841ec4bd288da1735351221a715ab84c251a1fa69f9f333812ca3335617af -->
+<!-- phil-dev source-sha256=e62a66dbd05ad90b5eac37602b3df21e1cd7dc0d5c3239cde14ced98579d1dab -->
 # Rapports
 
 ## Une définition
@@ -169,6 +169,18 @@ la recette de Symfony : quand les *workers* de la planification tournent sur plu
 magasin de verrous partagés, comme Redis ou une base de données, sinon chaque hôte garde son propre état et son propre
 verrou. Un verrou empêche seulement deux *workers* d'envoyer la même exécution : un message que Messenger livre de
 nouveau après un échec atteint quand même le *handler* une deuxième fois.
+
+### Un rapport par période
+
+Le *handler* note, dans `ScheduledRunLog`, la période pour laquelle chaque planification a mis son rapport en file la
+dernière fois, et ne met rien en file pour une période déjà notée : le rapport d'une période est exporté et livré une
+seule fois, que l'exécution arrive deux fois de deux *workers* sans verrou partagé ou d'une nouvelle livraison de
+Messenger. Une tâche qui ne peut pas être mise en file libère sa période, pour que la nouvelle tentative l'y mette. Le
+magasin `directory` garde la dernière période de chaque planification dans un fichier à elle sous `runs/`, écrit sous
+un verrou exclusif ; le magasin `memory` la garde en mémoire.
+
+Une planification plus fréquente que sa période, comme `every: 1 hour` sur `period: today`, livre donc un seul rapport
+par période : donnez à une planification une période aussi longue que sa fréquence.
 
 ## Les livraisons
 

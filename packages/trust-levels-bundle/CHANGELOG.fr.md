@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6ef1c8f2a0156040c6647f974f1e38ad97006f6421b9755a64fa15695986b2cb -->
+<!-- phil-dev source-sha256=9d38cf28192fd562a866b50b73d25ffad3a5c1243f71ea278e9021e5b73e23c7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,19 @@
 Tous les changements notables de `phil/trust-levels-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Modifié
+
+- L'horaire `phil_trust_levels` garde son état par défaut : le bundle ajoute en tête `stateful: true` et
+  `process_only_last_missed_run: true` à `scheduler.schedules.phil_trust_levels` de Symfony 8.2, pour qu'un *worker* qui
+  redémarre reprenne là où le précédent s'est arrêté, exécute une seule fois une évaluation manquée, et s'exécute sous
+  le verrou `scheduler_phil_trust_levels` de `lock.factory` quand ce service existe. Le
+  `scheduler.schedules.phil_trust_levels` propre à l'application passe par-dessus ces options ; la doc dit comment
+  partager le pool et le verrou entre les hôtes.
 
 ## 0.1.0-alpha - 2026-12-08
 

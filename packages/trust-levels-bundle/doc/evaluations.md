@@ -94,6 +94,26 @@ level. With symfony/scheduler installed and `evaluation.schedule.enabled`, the s
 bin/console messenger:consume scheduler_phil_trust_levels
 ```
 
+The bundle prepends `stateful: true` and `process_only_last_missed_run: true` to `scheduler.schedules.phil_trust_levels`.
+The schedule keeps its last run in the pool `cache.scheduler`, built on `cache.app`, so that a worker that restarts
+resumes where the last one stopped, and, when the service `lock.factory` exists, it runs under the lock
+`scheduler_phil_trust_levels`, in one worker at a time. After a stop, the evaluations missed meanwhile run once: each
+evaluates every member as they stand when it runs. The application's own `scheduler.schedules.phil_trust_levels`
+passes over these options:
+
+```yaml
+# config/packages/scheduler.yaml
+scheduler:
+    schedules:
+        phil_trust_levels:
+            cache_pool: cache.shared        # a pool every host reads
+            lock_factory: app.lock_factory  # a lock store every host shares
+```
+
+When the workers of the schedule run on several hosts, give them a pool and a lock store they share, such as Redis or a
+database, or each host keeps a state and a lock of its own. A run delivered twice evaluates the members twice, which
+changes nothing: a level changes, and its notice is sent, only when the evaluation finds another level.
+
 ## By command
 
 With symfony/console installed:

@@ -27,6 +27,10 @@ use Psr\EventDispatcher\EventDispatcherInterface;
  * and overdue, the person who assigned the course told too —; and each completion whose renewal came opens a new
  * cycle, due a grace period after the renewal, the learner's enrollment starting again. The obligations are read a
  * batch at a time, so that a run holds a bounded number in memory.
+ *
+ * A reminder or a renewal is noted by a conditional write before anything is sent: when two runs act on the same
+ * obligation — two workers, a run Messenger delivers again —, only the one whose write lands sends the reminder or
+ * renews the enrollment.
  */
 final readonly class TrainingRun
 {
@@ -97,12 +101,12 @@ final readonly class TrainingRun
     private function remind(Obligation $obligation, DateTimeImmutable $now): int
     {
         $stage = $obligation->stage($now, $this->settings->reminderDays);
+        [$cycle, $reminders] = [$obligation->cycle, $obligation->reminders];
 
-        if (!$stage instanceof ReminderStage || !$obligation->remind($stage)) {
+        if (!$stage instanceof ReminderStage || !$obligation->remind($stage) || !$this->assignments->replaceObligation($obligation, $cycle, $reminders)) {
             return 0;
         }
 
-        $this->assignments->saveObligation($obligation);
         $this->notifier?->notify(TrainingNotice::of($stage), $obligation->learner->value, $obligation);
 
         if (ReminderStage::Overdue === $stage) {
@@ -120,7 +124,9 @@ final readonly class TrainingRun
 
     private function renew(Obligation $obligation): int
     {
-        if (!$obligation->renew($this->settings->graceDays)) {
+        [$cycle, $reminders] = [$obligation->cycle, $obligation->reminders];
+
+        if (!$obligation->renew($this->settings->graceDays) || !$this->assignments->replaceObligation($obligation, $cycle, $reminders)) {
             return 0;
         }
 
@@ -130,7 +136,6 @@ final readonly class TrainingRun
             $this->enrollments->renew($enrollment);
         }
 
-        $this->assignments->saveObligation($obligation);
         $this->notifier?->notify(TrainingNotice::Renewed, $obligation->learner->value, $obligation);
         $this->events?->dispatch(new ObligationRenewed($obligation->assignment->value, $obligation->learner->value, $obligation->course->value));
 

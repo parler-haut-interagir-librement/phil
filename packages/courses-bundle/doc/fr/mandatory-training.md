@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bee564c8a7825b4bc28e2f1c7ae23b6f9b2d33d59a73a2d2e1f144893e7713f3 -->
+<!-- phil-dev source-sha256=2df09e951b45a90940c551c37e8944c7868a0f32bd5f12138ba3f79c515823e9 -->
 # Formation obligatoire
 
 Un cours peut être assigné : à un apprenant, aux membres d'un groupe ou aux membres d'une unité d'une organisation,
@@ -142,6 +142,14 @@ la recette de Symfony : quand les *workers* de la planification tournent sur plu
 magasin de verrous partagés, comme Redis ou une base de données, sinon chaque hôte garde son propre état et son propre
 verrou. Un verrou empêche seulement deux *workers* d'envoyer la même exécution : un message que Messenger livre de
 nouveau après un échec atteint quand même le *handler* une deuxième fois.
+
+### Un rappel par étape, quel que soit le nombre d'exécutions
+
+Une exécution note un rappel ou un renouvellement sur la ligne de l'obligation par une écriture conditionnelle — la
+ligne n'est enregistrée que si elle porte encore le cycle et les rappels que l'exécution a lus — avant d'envoyer quoi
+que ce soit : quand deux exécutions agissent sur la même obligation en même temps, de deux *workers* sans verrou
+partagé ou d'une nouvelle livraison de Messenger, celle dont l'écriture aboutit envoie le rappel, avertit la personne
+qui a assigné le cours ou renouvelle l'inscription, et l'autre ne compte rien.
 
 ## Recertification
 

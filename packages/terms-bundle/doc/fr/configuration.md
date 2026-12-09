@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=4e28f95ce256f84c38ee319a407be8fa6d7c868c6f0ffe6bb25168280bb02aa0 -->
+<!-- phil-dev source-sha256=7cd7b6387674093a67e113e7426cdc0fd0c1deda409aaa76fc5bd7243159614d -->
 # Configuration
 
 Chaque option de `phil_terms`, avec sa valeur par défaut :
 
 ```yaml
 phil_terms:
-    # The DBAL connection of the two tables.
+    # The DBAL connection of the three tables.
     connection: default
 
     # Service id of the PSR-20 clock: the bundle never reads the time itself.

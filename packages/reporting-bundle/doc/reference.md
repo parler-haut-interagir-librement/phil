@@ -9,6 +9,7 @@
 | `Phil\ReportingBundle\Application\Contract\ReportFormat` | interface | A file format |
 | `Phil\ReportingBundle\Application\Contract\ReportDelivery` | interface | How a file reaches its recipients |
 | `Phil\ReportingBundle\Application\Contract\JobStore`, `ExportStore` | interface | The claim check |
+| `Phil\ReportingBundle\Application\Contract\ScheduledRunLog` | interface | The last period each schedule queued |
 | `Phil\ReportingBundle\Application\Contract\TrainingSource`, `UnitDirectory`, `PayrollSource` | interface | The ports of the training reports |
 | `Phil\ReportingBundle\Application\Training\TrainingHoursReport` | `final readonly class` | `training_hours`, by period and organisational unit |
 | `Phil\ReportingBundle\Application\Training\QuebecTrainingReport` | `final readonly class` | `training_quebec_1_percent`, the 1 % of payroll template |
@@ -45,6 +46,8 @@
 | `Phil\ReportingBundle\Infrastructure\Format\CsvFormat`, `TsvFormat`, `JsonFormat` | `final readonly class` | The formats |
 | `Phil\ReportingBundle\Infrastructure\Store\DirectoryJobStore`, `DirectoryExportStore` | `final readonly class` | The stores in a private directory |
 | `Phil\ReportingBundle\Infrastructure\Memory\InMemoryJobStore`, `InMemoryExportStore` | `final class` | The stores in memory |
+| `Phil\ReportingBundle\Infrastructure\Store\DirectoryScheduledRunLog` | `final readonly class` | The last period of each schedule in a private directory |
+| `Phil\ReportingBundle\Infrastructure\Memory\InMemoryScheduledRunLog` | `final class` | The last period of each schedule in memory |
 | `Phil\ReportingBundle\Infrastructure\Messenger\ReportQueue` | `final readonly class` | A job kept and its message dispatched |
 | `Phil\ReportingBundle\Infrastructure\Messenger\RunReportHandler`, `RunScheduledReportHandler` | `final readonly class` | The handlers |
 | `Phil\ReportingBundle\Infrastructure\Scheduler\ReportScheduleProvider` | `final readonly class` | The `phil_reporting` schedule |

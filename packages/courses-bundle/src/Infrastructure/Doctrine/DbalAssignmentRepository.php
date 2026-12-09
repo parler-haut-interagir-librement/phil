@@ -83,14 +83,17 @@ final readonly class DbalAssignmentRepository implements AssignmentRepository
     #[Override]
     public function saveObligation(Obligation $obligation): void
     {
-        $this->rows->put(CourseTables::OBLIGATION, ['assignment_id' => $obligation->assignment->value, 'learner' => $obligation->learner->value], [
-            'course_id' => $obligation->course->value,
-            'cycle' => $obligation->cycle,
-            'due_at' => $obligation->dueAt,
-            'assigned_at' => $obligation->assignedAt,
-            'completed_at' => $obligation->completedAt,
-            'renews_at' => $obligation->renewsAt,
-            'reminders' => implode(',', array_map(static fn (ReminderStage $stage): string => $stage->value, $obligation->reminders)),
+        $this->rows->put(CourseTables::OBLIGATION, ['assignment_id' => $obligation->assignment->value, 'learner' => $obligation->learner->value], $this->obligationValues($obligation), self::MOMENTS);
+    }
+
+    #[Override]
+    public function replaceObligation(Obligation $obligation, int $cycle, array $reminders): bool
+    {
+        return 1 === (int) $this->connection->update(CourseTables::OBLIGATION, $this->obligationValues($obligation), [
+            'assignment_id' => $obligation->assignment->value,
+            'learner' => $obligation->learner->value,
+            'cycle' => $cycle,
+            'reminders' => $this->stages($reminders),
         ], self::MOMENTS);
     }
 
@@ -206,5 +209,29 @@ final readonly class DbalAssignmentRepository implements AssignmentRepository
             $this->rows->moment($row['renews_at']),
             '' === $reminders ? [] : array_values(array_filter(array_map(ReminderStage::tryFrom(...), explode(',', $reminders)))),
         );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function obligationValues(Obligation $obligation): array
+    {
+        return [
+            'course_id' => $obligation->course->value,
+            'cycle' => $obligation->cycle,
+            'due_at' => $obligation->dueAt,
+            'assigned_at' => $obligation->assignedAt,
+            'completed_at' => $obligation->completedAt,
+            'renews_at' => $obligation->renewsAt,
+            'reminders' => $this->stages($obligation->reminders),
+        ];
+    }
+
+    /**
+     * @param list<ReminderStage> $reminders
+     */
+    private function stages(array $reminders): string
+    {
+        return implode(',', array_map(static fn (ReminderStage $stage): string => $stage->value, $reminders));
     }
 }

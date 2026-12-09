@@ -17,6 +17,7 @@ use Phil\ReportingBundle\Application\Report\Schedules;
 use Phil\ReportingBundle\Application\Report\StoredExport;
 use Phil\ReportingBundle\Infrastructure\Memory\InMemoryExportStore;
 use Phil\ReportingBundle\Infrastructure\Memory\InMemoryJobStore;
+use Phil\ReportingBundle\Infrastructure\Memory\InMemoryScheduledRunLog;
 use Phil\ReportingBundle\Infrastructure\Messenger\ReportQueue;
 use Phil\ReportingBundle\Infrastructure\Messenger\RunReportHandler;
 use Phil\ReportingBundle\Infrastructure\Messenger\RunScheduledReportHandler;
@@ -166,6 +167,55 @@ final class MessengerTest extends TestCase
         self::assertCount(1, $jobs->ids());
         self::assertEquals([new RunReport($jobs->ids()[0])], $bus->messages);
         self::assertEquals($schedules->job('monthly'), $jobs->find($jobs->ids()[0]));
+    }
+
+    public function testAPeriodAlreadyQueuedIsNotQueuedAgain(): void
+    {
+        $jobs = new InMemoryJobStore();
+        $bus = $this->bus();
+        $runs = new InMemoryScheduledRunLog();
+        $schedules = Schedules::fromConfig(['monthly' => ['report' => 'sales', 'format' => 'csv', 'every' => '1 month', 'from' => null, 'period' => 'last_month', 'delivery' => 'mail', 'recipients' => ['ada@example.com'], 'parameters' => []]], Reporting::periods());
+        $handler = new RunScheduledReportHandler($schedules, new ReportQueue($jobs, $bus), $runs);
+
+        $handler(new RunScheduledReport('monthly'));
+        $handler(new RunScheduledReport('monthly'));
+
+        self::assertCount(1, $jobs->ids());
+        self::assertCount(1, $bus->messages);
+        self::assertFalse($runs->claim('monthly', $schedules->job('monthly')->request->period));
+    }
+
+    public function testAJobThatCannotBeQueuedReleasesItsPeriod(): void
+    {
+        $runs = new InMemoryScheduledRunLog();
+        $schedules = Schedules::fromConfig(['monthly' => ['report' => 'sales', 'format' => 'csv', 'every' => '1 month', 'from' => null, 'period' => 'last_month', 'delivery' => 'mail', 'recipients' => ['ada@example.com'], 'parameters' => []]], Reporting::periods());
+        $failure = new RuntimeException('The transport is out of reach.');
+        $bus = new readonly class($failure) implements MessageBusInterface {
+            public function __construct(private RuntimeException $failure)
+            {
+            }
+
+            public function dispatch(object $message, array $stamps = []): Envelope
+            {
+                throw $this->failure;
+            }
+        };
+
+        try {
+            new RunScheduledReportHandler($schedules, new ReportQueue(new InMemoryJobStore(), $bus), $runs)(new RunScheduledReport('monthly'));
+            self::fail('Queued.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame($failure, $runtimeException);
+        }
+
+        self::assertTrue($runs->claim('monthly', $schedules->job('monthly')->request->period));
+
+        try {
+            new RunScheduledReportHandler($schedules, new ReportQueue(new InMemoryJobStore(), $bus))(new RunScheduledReport('monthly'));
+            self::fail('Queued without a run log.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame($failure, $runtimeException);
+        }
     }
 
     public function testTheSchedule(): void

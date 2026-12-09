@@ -18,12 +18,18 @@ a keyed digest, a coarser network — implements `AddressMasker`.
 Acceptances are only ever added: a later acceptance stands beside the earlier ones, which remain the record of what
 was accepted when. The bundle never updates one, and removes them only for an erasure.
 
+## What a reminder keeps
+
+The scheduled reminders note, in `phil_terms_reminder`, the member, the policy, the version and the day, in UTC, each
+reminder was sent, so that a run delivered twice reminds a member once a day. Each run deletes the notes of the days
+before: a note is kept until the next run.
+
 ## Export and erasure
 
 With `phil/privacy-bundle`, `AcceptancesPrivacy` is the module `terms` of an access or erasure request, for the member
 the subject names: the export lists each acceptance — policy, version, moment, channel, network, locale and SHA-256
-of the text —, the erasure deletes them all and reports the store `phil_terms_acceptance` as deleted. It runs again
-on an erased member with the same report.
+of the text —, the erasure deletes them all, and the member's reminder notes, and reports the stores `phil_terms_acceptance` and
+`phil_terms_reminder` as deleted. It runs again on an erased member with the same report.
 
 ## Versions
 

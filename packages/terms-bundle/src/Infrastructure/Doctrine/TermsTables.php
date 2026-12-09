@@ -17,14 +17,16 @@ use Phil\TermsBundle\Domain\Identifiers;
 use Phil\TermsBundle\Domain\ValueObject\Acceptance;
 
 /**
- * The two tables of the bundle, added to the schema Doctrine generates so that the application's migrations create
+ * The three tables of the bundle, added to the schema Doctrine generates so that the application's migrations create
  * them:
  *
  * - `phil_terms_version`: the versions of the policies, one row each, the texts of the locales as a JSON object and
  *   the licence of the contributions, when the version names one;
  * - `phil_terms_acceptance`: the acceptances, one row each, only ever added, found by member, policy and version —
  *   the question the gate asks on every request —, with the locale of the text shown and the SHA-256 of its HTML,
- *   nullable for the rows recorded before those columns.
+ *   nullable for the rows recorded before those columns;
+ * - `phil_terms_reminder`: the reminders of the scheduled run, one row per policy, version, member and day, whose
+ *   primary key lets one run of the day remind a member; the run deletes the days before.
  *
  * **Members and policies compare byte by byte.** The gate asks whether a member accepted a policy's version: given the
  * platform, MySQL and MariaDB store the member and the policy in `utf8mb4` with the `utf8mb4_bin` collation, so that an
@@ -37,12 +39,14 @@ final class TermsTables
 
     public const string ACCEPTANCES = 'phil_terms_acceptance';
 
+    public const string REMINDERS = 'phil_terms_reminder';
+
     private function __construct()
     {
     }
 
     /**
-     * The schema with the two tables added, those it already has left as they are. Without a platform, the columns
+     * The schema with the three tables added, those it already has left as they are. Without a platform, the columns
      * keep the connection's default collation: the schema listener always gives the platform of its connection.
      */
     public static function configure(Schema $schema, ?AbstractPlatform $platform = null): Schema
@@ -81,6 +85,19 @@ final class TermsTables
                 ->addColumn(Column::editor()->setUnquotedName('text_sha256')->setTypeName(Types::STRING)->setLength(Acceptance::SHA256_LENGTH)->setFixed(true)->setNotNull(false)->create())
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->addIndex(Index::editor()->setUnquotedName('idx_phil_terms_acceptance_member')->setUnquotedColumnNames('member', 'policy', 'version')->create())
+                ->create());
+        }
+
+        if (!$schema->hasTable(self::REMINDERS)) {
+            $editor->addTable(Table::editor()
+                ->setUnquotedName(self::REMINDERS)
+                ->addColumn(self::string('policy', 64, $binary))
+                ->addColumn(self::integer('version'))
+                ->addColumn(self::string('member', Identifiers::MAX_MEMBER_LENGTH, $binary))
+                ->addColumn(Column::editor()->setUnquotedName('reminded_on')->setTypeName(Types::STRING)->setLength(10)->setFixed(true)->create())
+                ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('policy', 'version', 'member', 'reminded_on')->create())
+                ->addIndex(Index::editor()->setUnquotedName('idx_phil_terms_reminder_member')->setUnquotedColumnNames('member')->create())
+                ->addIndex(Index::editor()->setUnquotedName('idx_phil_terms_reminder_day')->setUnquotedColumnNames('reminded_on')->create())
                 ->create());
         }
 

@@ -25,6 +25,7 @@ use Phil\CoursesBundle\Domain\Model\Activity;
 use Phil\CoursesBundle\Domain\Model\Assignment;
 use Phil\CoursesBundle\Domain\Model\Course;
 use Phil\CoursesBundle\Domain\Model\Enrollment;
+use Phil\CoursesBundle\Domain\Model\Obligation;
 use Phil\CoursesBundle\Domain\Training\AssigneeKind;
 use Phil\CoursesBundle\Domain\Training\CreditUnit;
 use Phil\CoursesBundle\Domain\Training\ObligationState;
@@ -38,6 +39,7 @@ use Phil\CoursesBundle\Domain\ValueObject\Outcome;
 use Phil\CoursesBundle\Infrastructure\Doctrine\DbalAssignmentRepository;
 use Phil\CoursesBundle\Infrastructure\Doctrine\DbalEnrollmentRepository;
 use Phil\CoursesBundle\Infrastructure\Doctrine\DbalTranscriptRepository;
+use Phil\CoursesBundle\Tests\Unit\Fixture\RacingAssignments;
 use Phil\CoursesBundle\Tests\Unit\Fixture\Store;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -277,6 +279,63 @@ final class TrainingTest extends TestCase
 
         $this->store->transcriptStore->removeOf(LearnerId::of('ada'));
         self::assertSame([], $this->store->transcripts->of(LearnerId::of('ada'))->entries);
+    }
+
+    public function testTwoRunsAtOnceRemindOnce(): void
+    {
+        $this->store->assignments->assign($this->course->id, AssigneeKind::Learner, 'ada', $this->due('+10 days'), null, LearnerId::of('grace'));
+        $this->store->notices->take();
+        $this->store->clock->modify('+11 days');
+
+        $racing = new RacingAssignments($this->store->assignmentStore, fn (): TrainingReport => $this->store->run->run());
+
+        self::assertEquals(new TrainingReport(0, 0, 0, 0), $this->racingRun($racing)->run());
+        self::assertSame(['overdue ada '.$this->course->id->value.' 1', 'overdue_manager grace '.$this->course->id->value.' 1'], $this->store->notices->take());
+        self::assertCount(1, $this->store->events->of(ObligationOverdue::class));
+    }
+
+    public function testTwoRunsAtOnceRenewOnce(): void
+    {
+        $assignment = $this->store->assignments->assign($this->course->id, AssigneeKind::Learner, 'ada', $this->due('+30 days'), 1);
+        $obligation = $this->store->assignmentStore->obligation($assignment->id, LearnerId::of('ada')) ?? throw new LogicException('No obligation.');
+        $obligation->complete($this->store->clock->now(), $this->store->clock->now()->modify('+1 day'));
+
+        $this->store->assignmentStore->saveObligation($obligation);
+        $this->store->notices->take();
+        $this->store->clock->modify('+1 day');
+
+        $racing = new RacingAssignments($this->store->assignmentStore, fn (): TrainingReport => $this->store->run->run());
+
+        self::assertEquals(new TrainingReport(0, 0, 0, 0), $this->racingRun($racing)->run());
+        self::assertSame(['renewed ada '.$this->course->id->value.' 2'], $this->store->notices->take());
+        self::assertCount(1, $this->store->events->of(ObligationRenewed::class));
+        self::assertCount(1, $this->store->events->of(EnrollmentRenewed::class));
+        self::assertSame(2, $this->store->assignmentStore->obligation($assignment->id, LearnerId::of('ada'))?->cycle);
+    }
+
+    public function testAnObligationIsReplacedOnlyFromTheStateItWasReadIn(): void
+    {
+        $assignment = $this->store->assignments->assign($this->course->id, AssigneeKind::Learner, 'ada', $this->due('+30 days'), 1);
+        $ada = LearnerId::of('ada');
+        $read = $this->store->assignmentStore->obligation($assignment->id, $ada) ?? throw new LogicException('No obligation.');
+        $read->remind(ReminderStage::BeforeDue);
+
+        self::assertFalse($this->store->assignmentStore->replaceObligation($read, 2, []));
+        self::assertFalse($this->store->assignmentStore->replaceObligation($read, 1, [ReminderStage::AtDue]));
+        self::assertSame([], $this->store->assignmentStore->obligation($assignment->id, $ada)?->reminders);
+        self::assertTrue($this->store->assignmentStore->replaceObligation($read, 1, []));
+        self::assertSame([ReminderStage::BeforeDue], $this->store->assignmentStore->obligation($assignment->id, $ada)?->reminders);
+
+        $read->remind(ReminderStage::AtDue);
+        self::assertFalse($this->store->assignmentStore->replaceObligation($read, 1, []));
+        self::assertTrue($this->store->assignmentStore->replaceObligation($read, 1, [ReminderStage::BeforeDue]));
+        self::assertSame([ReminderStage::BeforeDue, ReminderStage::AtDue], $this->store->assignmentStore->obligation($assignment->id, $ada)?->reminders);
+        self::assertFalse($this->store->assignmentStore->replaceObligation(new Obligation($assignment->id, $this->course->id, LearnerId::of('bob'), $read->dueAt, $read->assignedAt), 1, []));
+    }
+
+    private function racingRun(RacingAssignments $assignments): TrainingRun
+    {
+        return new TrainingRun($assignments, $this->store->assignments, $this->store->enrollmentStore, $this->store->enrollments, $this->store->training, $this->store->clock, $this->store->notices, $this->store->events);
     }
 
     private function complete(Enrollment $enrollment): void

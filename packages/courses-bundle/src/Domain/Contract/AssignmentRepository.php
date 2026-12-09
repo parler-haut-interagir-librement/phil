@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Phil\CoursesBundle\Domain\Model\Assignment;
 use Phil\CoursesBundle\Domain\Model\Obligation;
 use Phil\CoursesBundle\Domain\Training\AssigneeKind;
+use Phil\CoursesBundle\Domain\Training\ReminderStage;
 use Phil\CoursesBundle\Domain\ValueObject\AssignmentId;
 use Phil\CoursesBundle\Domain\ValueObject\CourseId;
 use Phil\CoursesBundle\Domain\ValueObject\LearnerId;
@@ -42,6 +43,15 @@ interface AssignmentRepository
     public function to(AssigneeKind $kind, string $assignee): array;
 
     public function saveObligation(Obligation $obligation): void;
+
+    /**
+     * Saves the obligation over its row only while that row still holds the cycle and the reminders it was read with,
+     * and says whether it did: of two runs that read the same obligation at once, one notes the reminder or the renewal,
+     * and only that one sends it.
+     *
+     * @param list<ReminderStage> $reminders
+     */
+    public function replaceObligation(Obligation $obligation, int $cycle, array $reminders): bool;
 
     public function obligation(AssignmentId $assignment, LearnerId $learner): ?Obligation;
 

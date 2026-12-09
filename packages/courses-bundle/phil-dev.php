@@ -67,6 +67,8 @@ return [
                 '.*max\\(0, min\\(100, \\$percent\\)\\).*',
                 '.*max\\(0, Rows::int\\(\\$row\\[.position.\\]\\)\\).*',
                 '.*public function all\\(int \\$limit = 50, int \\$offset = 0\\).*',
+                '.*public function ofGroups\\(int \\$limit, int \\$offset = 0\\).*',
+                '.*public function dueBy\\(DateTimeImmutable \\$horizon, int \\$limit, int \\$offset = 0\\).*',
                 // The pages are read with an offset of zero at least; SQLite reads a negative one as zero, MySQL and PostgreSQL refuse it.
                 '.*max\\(1, \\$limit\\)\\.. OFFSET .\\.max\\(0, \\$offset\\).*',
                 // A commit holds a body of three levels at most: a deeper limit only decides which of two refusals comes first.
@@ -108,6 +110,9 @@ return [
                 '.*return \\(int\\) \\$expiry >= \\$this->clock->now\\(\\)->getTimestamp\\(\\);.*',
                 // The digits an amount matched by its pattern multiply and add as the numbers they read: only the type of the sum is at stake.
                 '.*self::hundredths\\(\\(int\\) \\$whole \\* 100 \\+ \\(int\\) str_pad.*',
+                // DBAL gives the rows an update changed as an integer on every driver the tests run: the cast only
+                // serves the int|numeric-string of its signature.
+                '.*return 1 === \\(int\\) \\$this->connection->update\\(CourseTables::OBLIGATION.*',
             ]],
             // `finish` is a boolean whichever default stands in for its absence: both are checked as booleans.
             // Nothing sets a `Vary` on a response before it is answered: adding to the header or replacing it gives the same one.

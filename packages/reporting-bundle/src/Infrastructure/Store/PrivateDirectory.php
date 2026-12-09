@@ -116,7 +116,7 @@ final readonly class PrivateDirectory
     /**
      * Creates the directory readable by its owner only, or narrows it to its owner when it is open to others.
      */
-    private function prepare(): void
+    public function prepare(): void
     {
         if (!is_dir($this->path)) {
             @mkdir($this->path, 0o700, true);

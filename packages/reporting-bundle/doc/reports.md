@@ -164,6 +164,17 @@ Symfony's recipe: when the workers of the schedule run on several hosts, give th
 such as Redis or a database, or each host keeps a state and a lock of its own. A lock only keeps two workers from
 sending the same run: a message Messenger delivers again after a failure still reaches the handler a second time.
 
+### One report per period
+
+The handler notes, in `ScheduledRunLog`, the period each schedule last queued its report for, and queues nothing for a
+period already noted: the report of a period is exported and delivered once, whether the run comes twice from two
+workers without a shared lock or from a redelivery of Messenger. A job that cannot be queued releases its period, so
+that the retry queues it. The `directory` store keeps the last period of each schedule in a file of its own under
+`runs/`, written under an exclusive lock; the `memory` store keeps it in memory.
+
+A schedule more frequent than its period, such as `every: 1 hour` over `period: today`, therefore delivers one report
+per period: give a schedule a period as long as its frequency.
+
 ## The deliveries
 
 | Key | Delivers |
