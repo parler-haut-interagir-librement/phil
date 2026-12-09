@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=656de15aeb32b19503008e3012fbe1e3e8886c239cd9fe07e00223af267e75cd -->
+<!-- phil-dev source-sha256=b91862e11b9839a1b4f9d3204ca4454aef77b219157f4e7f498cb3174eac820a -->
 # Modules
 
 Le noyau du commerce est ce bundle ; chaque autre partie est **un paquet à part** qui s'y branche. La plupart des
@@ -30,7 +30,7 @@ correspondant ([extension-points.md](extension-points.md)). `OrderModifier` en l
 |---|---|---|
 | `SellableResolver` | `phil_commerce.sellable_resolver` | Le catalogue (`product`), les abonnements (`offer`), l'application pour tout ce qu'elle vend d'autre |
 | `UnitPriceResolver` | `phil_commerce.unit_price_resolver` | Les grilles de prix du catalogue, les listes de prix de la vente en gros |
-| `OrderProcessor` | `phil_commerce.order_processor` | Les promotions du catalogue (avant les taxes), les suppléments d'options du noyau (avant les taxes) et les taxes, la livraison de la logistique (après les promotions, avant les taxes), le calcul au prorata des abonnements |
+| `OrderProcessor` | `phil_commerce.order_processor` | Les promotions du catalogue (avant les taxes), les suppléments d'options du noyau (avant les taxes) et les taxes, la livraison de la logistique (après les promotions, avant les taxes) et ses taxes (après les taxes), le calcul au prorata des abonnements |
 | `SellableAvailability` | `phil_commerce.sellable_availability` | Les sélections et les offres du catalogue, les produits revendus de la syndication |
 | `SellableOptions` | `phil_commerce.sellable_options` | Un catalogue, pour les options qu'il déclare sur ses produits |
 | `OptionDrawer` | `phil_commerce.option_drawer` | Un module ou l'application, pour chaque valeur tirée après le paiement |

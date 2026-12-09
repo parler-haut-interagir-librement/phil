@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=620dd6fee3a35e26d601b068f2b0ee384953312207ea2b58a8c4234f121a11be -->
+<!-- phil-dev source-sha256=489c6a1c3b8adb1d6219dcf311c7107e191184306f55e6efaad3fcd051276bd8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,27 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.4.0-alpha.
+La prochaine version est la 0.5.0-alpha : une hausse mineure, puisque le total d'une commande change une fois sa
+livraison taxée.
+
+### Ajouté
+
+- `Box` et `BoxFit` : une boîte du poste d'emballage et les grammes qu'elle porte au plus, ou une limite inconnue (VA04
+  du tri des veilles du 2026-12-01). `RateRequest` et `LabelRequest::of()` prennent la boîte où le colis est emballé ;
+  `ShippingLabels::rates()` et `label()` refusent un colis plus lourd que sa boîte par `CarrierRefused::overweight()`
+  avant d'interroger un transporteur. La limite exacte passe, un gramme de plus non ; une boîte sans limite laisse
+  passer tout colis, son ajustement `Unknown`.
+- `ShippingTaxProcessor`, étiqueté après le `TaxOrderProcessor` du noyau : la TPS et la TVQ sur la livraison facturée,
+  comme sur les biens qu'elle transporte. Les frais sont partagés entre les catégories de taxe des lignes expédiées, au
+  prorata de leurs bases, les cents restants aux plus grands restes ; chaque part est taxée aux taux de sa catégorie,
+  en ajustements `Tax` sans ligne, d'origine `shipping`. Requiert `phil/tax`.
+
+### Modifié
+
+- Des frais de livraison sont désormais taxés : une commande avec une zone de taxe et une livraison facturée gagne des
+  ajustements `Tax`, et son total change. Une application qui taxait la livraison elle-même retire son processeur.
+
+## 0.4.0-alpha - 2026-12-08
 
 Un changement de schéma en alpha, une hausse mineure : les tables des réservations et des bons de commande gagnent
 chacune une colonne `version`, 1 pour les lignes déjà là ; les réservations gagnent une colonne `released`, 0 pour les

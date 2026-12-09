@@ -9,7 +9,8 @@ use Phil\DddBundle\Domain\Exception\DomainError;
 use Throwable;
 
 /**
- * A carrier that cannot be asked, or that refused or failed to answer, or a cost the module refuses to record.
+ * A carrier that cannot be asked, or that refused or failed to answer, a parcel heavier than its box, or a cost the
+ * module refuses to record.
  */
 final class CarrierRefused extends DomainException implements DomainError
 {
@@ -34,5 +35,10 @@ final class CarrierRefused extends DomainException implements DomainError
     public static function otherCurrency(string $orderNumber, string $currency): self
     {
         return new self(\sprintf("A parcel of %s cost %s, a currency other than the order's.", $orderNumber, $currency));
+    }
+
+    public static function overweight(string $box, int $grams, int $maximumGrams): self
+    {
+        return new self(\sprintf('The box %s carries %d grams at most; the parcel weighs %d.', $box, $maximumGrams, $grams));
     }
 }

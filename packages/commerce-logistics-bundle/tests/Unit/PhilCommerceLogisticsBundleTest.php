@@ -32,6 +32,7 @@ use Phil\CommerceLogisticsBundle\Application\Shipments;
 use Phil\CommerceLogisticsBundle\Application\ShippingDocuments;
 use Phil\CommerceLogisticsBundle\Application\ShippingLabels;
 use Phil\CommerceLogisticsBundle\Application\ShippingProcessor;
+use Phil\CommerceLogisticsBundle\Application\ShippingTaxProcessor;
 use Phil\CommerceLogisticsBundle\Application\ShippingWaves;
 use Phil\CommerceLogisticsBundle\Application\ShopUnitsFirst;
 use Phil\CommerceLogisticsBundle\Application\Stock;
@@ -115,6 +116,15 @@ final class PhilCommerceLogisticsBundleTest extends TestCase
         $processor = $container->getDefinition(ShippingProcessor::class);
         self::assertTrue($processor->isAutowired());
         self::assertSame([['after' => 'Phil\\CommerceCatalogBundle\\Application\\PromotionProcessor', 'before' => TaxOrderProcessor::class]], $processor->getTag('phil_commerce.order_processor'));
+        $shippingTax = $container->getDefinition(ShippingTaxProcessor::class);
+        self::assertTrue($shippingTax->isAutowired());
+        self::assertSame([['after' => TaxOrderProcessor::class]], $shippingTax->getTag('phil_commerce.order_processor'));
+        $taxLines = $shippingTax->getArgument('$lineShipping');
+        self::assertInstanceOf(Definition::class, $taxLines);
+        self::assertSame(EveryLineShipping::class, $taxLines->getClass());
+        $taxShippings = $taxLines->getArgument(0);
+        self::assertInstanceOf(TaggedIteratorArgument::class, $taxShippings);
+        self::assertSame(PhilCommerceLogisticsBundle::LINE_SHIPPING_TAG, $taxShippings->getTag());
     }
 
     public function testItWiresPurchasingSerialsDocumentsWavesAndConventions(): void

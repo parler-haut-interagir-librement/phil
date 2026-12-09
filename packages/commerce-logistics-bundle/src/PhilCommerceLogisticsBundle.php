@@ -32,6 +32,7 @@ use Phil\CommerceLogisticsBundle\Application\Shipments;
 use Phil\CommerceLogisticsBundle\Application\ShippingDocuments;
 use Phil\CommerceLogisticsBundle\Application\ShippingLabels;
 use Phil\CommerceLogisticsBundle\Application\ShippingProcessor;
+use Phil\CommerceLogisticsBundle\Application\ShippingTaxProcessor;
 use Phil\CommerceLogisticsBundle\Application\ShippingWaves;
 use Phil\CommerceLogisticsBundle\Application\ShopUnitsFirst;
 use Phil\CommerceLogisticsBundle\Application\Stock;
@@ -215,6 +216,10 @@ final class PhilCommerceLogisticsBundle extends AbstractBundle
         // core's taxes. The catalogue's processor is named by its class, without depending on the catalogue: the
         // constraint is ignored when the catalogue is not installed.
         $services->set(ShippingProcessor::class)->autowire()->tag('phil_commerce.order_processor', ['after' => self::PROMOTION_PROCESSOR, 'before' => TaxOrderProcessor::class]);
+        // Delivery is taxed after the lines, as the goods it carries are: only the lines that ship share it.
+        $services->set(ShippingTaxProcessor::class)->autowire()
+            ->arg('$lineShipping', inline_service(EveryLineShipping::class)->args([tagged_iterator(self::LINE_SHIPPING_TAG)]))
+            ->tag('phil_commerce.order_processor', ['after' => TaxOrderProcessor::class]);
         /** @var array{window_days: int, online_channels: list<string>} $conventions */
         $conventions = $config['conventions'];
         $services->set(ConventionStock::class)->autowire()

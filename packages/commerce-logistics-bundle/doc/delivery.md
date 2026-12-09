@@ -55,7 +55,15 @@ the order's tax zone in its currency, it adds one `Shipping` adjustment labelled
 the lines, **after their promotions**, reach its threshold. A method withdrawn, of another zone or unknown adds nothing;
 the application checks `DeliveryOptions::chosen()` before placing the order.
 
-The core's taxes apply to the lines only: a taxable delivery charge is not taxed yet.
+`ShippingTaxProcessor` taxes that charge, tagged after the core's `TaxOrderProcessor`: GST and QST apply to delivery
+the seller charges as they apply to the goods it carries. The charge is shared among the tax categories of the lines
+that ship (the `LineShipping` of [shipments.md](shipments.md)), in proportion to their bases after options, promotions
+and proration; the cents left over go to the largest remainders, so that the shares add up to the charge. Each share is
+taxed with its category's rates in the order's zone, one `Tax` adjustment per rate without a line, labelled with the
+rate's code, of origin `shipping` (`ShippingTaxProcessor::ORIGIN`). Delivery of a 30.00 book and a 10.00 game for 8.00
+in Quebec: 6.00 pays GST, 2.00 pays GST and QST. When every shipped line is free, the charge follows the first shipped
+line's category; an order with no line that ships, no tax zone or no charge pays no delivery tax. Prices that include
+their taxes have them taken out, in neutral adjustments, as for the lines.
 
 ## Storage
 

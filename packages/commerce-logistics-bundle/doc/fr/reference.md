@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=98903360006f62b4f0c211c12484c244949a0bfc3bd39b4e954ef9c4cabd8085 -->
+<!-- phil-dev source-sha256=54ef977043812b2adb59cceb1976a01c389e944674b121a1c93fbfcde4a18841 -->
 <!-- phil-dev source-sha256=0 -->
 # Référence
 
@@ -34,6 +34,8 @@ Chaque type public du module.
 | `Domain\Model\ShippingDocument` | `final class`, entité Doctrine | Le numéro sous lequel un bordereau de livraison ou une liste de prélèvement a été émis |
 | `Domain\Model\ShippingWave`, `WaveAssignment` | `final class`, entités Doctrine | Des commandes planifiées pour partir un jour estimé ; une commande dans une vague |
 | `Domain\Carrier\Parcel`, `ShippingAddress`, `RateRequest`, `LabelRequest` | `final readonly class` | Ce qu'on demande à un transporteur de tarifer ou d'étiqueter |
+| `Domain\Carrier\Box` | `final readonly class` | Une boîte et les grammes qu'elle porte au plus, ou une limite inconnue ; `fit()` |
+| `Domain\Carrier\BoxFit` | `enum: string` | `Within`, `Overweight`, `Unknown` |
 | `Domain\Carrier\RateQuote`, `Label` | `final readonly class` | Le tarif d'un transporteur pour un service ; une étiquette, son numéro de suivi, son coût et son document |
 | `Domain\Carrier\ShippingMargin` | `final readonly class` | La livraison facturée d'une commande contre le coût de ses colis |
 | `Domain\Delivery\FulfilmentState` | énumération adossée à une chaîne | `Unshipped`, `Partial`, `Shipped`, `NotRequired` |
@@ -63,6 +65,7 @@ Chaque type public du module.
 | `Application\DenyShipmentForcing` | `final readonly class` | Personne ne force une expédition : l'alias par défaut de `ShipmentForcing` |
 | `Application\DeliveryOptions` | `final readonly class` | Les modes qui desservent une commande qu'aucune ligne n'écarte, ceux qu'une ligne écarte et pourquoi, celui qui est choisi, son coût |
 | `Application\ShippingProcessor` | `final readonly class`, l'`OrderProcessor` du noyau | Les frais de livraison, après les promotions et avant les taxes |
+| `Application\ShippingTaxProcessor` | `final readonly class`, l'`OrderProcessor` du noyau | Les taxes des frais de livraison, partagées entre les catégories des lignes expédiées, après les taxes du noyau |
 | `Application\ShippingLabels` | `final readonly class` | Les tarifs des transporteurs, les étiquettes, le coût de chaque expédition, la marge d'une commande |
 | `Application\ConventionStock` | `final readonly class` | Les quantités par convention, ce qui reste à imprimer, le chemin d'une commande passée en ligne |
 | `Application\Purchasing` | `final readonly class` | Les bons de commande et leurs réceptions dans le stock, un coût d'approche réparti sur leurs lignes |

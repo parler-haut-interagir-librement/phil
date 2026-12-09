@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=113c47062325c88c39b2ff0592e849c457603d7442edba1773482949da167178 -->
+<!-- phil-dev source-sha256=ce747f5b9d73088af7e7f52566e452fdcb3bce7b516a146bbf247a12f9b6d55b -->
 # Livraison
 
 Un mode de livraison est une façon dont une commande parvient à son acheteur : l'expédition par un transporteur, la
@@ -59,7 +59,16 @@ ajoute un ajustement `Shipping` libellé comme le mode : son prix, ou zéro une 
 promotions**, atteignent son seuil. Un mode retiré, d'une autre zone ou inconnu n'ajoute rien ; l'application vérifie
 `DeliveryOptions::chosen()` avant de passer la commande.
 
-Les taxes du noyau s'appliquent aux lignes seulement : des frais de livraison taxables ne sont pas encore taxés.
+`ShippingTaxProcessor` taxe ces frais, étiqueté après le `TaxOrderProcessor` du noyau : la TPS et la TVQ s'appliquent
+à la livraison que le vendeur facture comme elles s'appliquent aux biens qu'elle transporte. Les frais sont partagés
+entre les catégories de taxe des lignes expédiées (le `LineShipping` de [shipments.md](shipments.md)), au prorata de
+leurs bases après options, promotions et répartition ; les cents restants vont aux plus grands restes, pour que les
+parts fassent les frais. Chaque part est taxée aux taux de sa catégorie dans la zone de la commande, un ajustement
+`Tax` par taux sans ligne, libellé du code du taux, d'origine `shipping` (`ShippingTaxProcessor::ORIGIN`). Livraison
+d'un livre de 30,00 et d'un jeu de 10,00 pour 8,00 au Québec : 6,00 paient la TPS, 2,00 la TPS et la TVQ. Quand toutes
+les lignes expédiées sont gratuites, les frais suivent la catégorie de la première ; une commande sans ligne expédiée,
+sans zone de taxe ou sans frais ne paie aucune taxe de livraison. Des prix taxes comprises en voient les taxes
+retirées, en ajustements neutres, comme pour les lignes.
 
 ## Stockage
 

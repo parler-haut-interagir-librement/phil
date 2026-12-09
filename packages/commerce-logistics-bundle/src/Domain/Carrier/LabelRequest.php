@@ -8,7 +8,8 @@ use Phil\DddBundle\Domain\Exception\InvalidValue;
 
 /**
  * What a carrier is asked to produce a label for: a parcel between two complete addresses, by one of its services,
- * with the shop's reference printed on it — the order number, as a rule.
+ * with the shop's reference printed on it — the order number, as a rule —, and the box it is packed in when the packer
+ * named one.
  */
 final readonly class LabelRequest
 {
@@ -18,10 +19,11 @@ final readonly class LabelRequest
         public Parcel $parcel,
         public string $service,
         public string $reference,
+        public ?Box $box,
     ) {
     }
 
-    public static function of(ShippingAddress $from, ShippingAddress $to, Parcel $parcel, string $service, string $reference = ''): self
+    public static function of(ShippingAddress $from, ShippingAddress $to, Parcel $parcel, string $service, string $reference = '', ?Box $box = null): self
     {
         if (!$from->isComplete() || !$to->isComplete()) {
             throw InvalidValue::because('A label goes from a complete address to a complete address: a name, a street, a city and a postal code.');
@@ -35,6 +37,6 @@ final readonly class LabelRequest
             throw InvalidValue::because('A reference printed on a label is up to 35 printable ASCII characters.');
         }
 
-        return new self($from, $to, $parcel, $service, $reference);
+        return new self($from, $to, $parcel, $service, $reference, $box);
     }
 }

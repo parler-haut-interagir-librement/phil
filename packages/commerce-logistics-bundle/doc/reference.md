@@ -32,6 +32,8 @@ Every public type of the module.
 | `Domain\Model\ShippingDocument` | `final class`, Doctrine entity | The number a delivery note or a picking slip was issued under |
 | `Domain\Model\ShippingWave`, `WaveAssignment` | `final class`, Doctrine entities | Orders planned to ship on an estimated day; an order in a wave |
 | `Domain\Carrier\Parcel`, `ShippingAddress`, `RateRequest`, `LabelRequest` | `final readonly class` | What a carrier is asked to price or label |
+| `Domain\Carrier\Box` | `final readonly class` | A box and the grams it carries at most, or an unknown limit; `fit()` |
+| `Domain\Carrier\BoxFit` | `enum: string` | `Within`, `Overweight`, `Unknown` |
 | `Domain\Carrier\RateQuote`, `Label` | `final readonly class` | A carrier's rate for a service; a label, its tracking number, cost and document |
 | `Domain\Carrier\ShippingMargin` | `final readonly class` | An order's delivery charged against its parcels' cost |
 | `Domain\Delivery\FulfilmentState` | string-backed enum | `Unshipped`, `Partial`, `Shipped`, `NotRequired` |
@@ -61,6 +63,7 @@ Every public type of the module.
 | `Application\DenyShipmentForcing` | `final readonly class` | Nobody forces a shipment: the default alias of `ShipmentForcing` |
 | `Application\DeliveryOptions` | `final readonly class` | The methods serving an order that no line rules out, those a line rules out and why, the chosen one, its cost |
 | `Application\ShippingProcessor` | `final readonly class`, the core's `OrderProcessor` | The delivery charge, after the promotions and before the taxes |
+| `Application\ShippingTaxProcessor` | `final readonly class`, the core's `OrderProcessor` | The taxes of the delivery charge, shared among the categories of the lines that ship, after the core's taxes |
 | `Application\ShippingLabels` | `final readonly class` | Rates of the carriers, labels, the cost of each shipment, an order's margin |
 | `Application\ConventionStock` | `final readonly class` | Quantities per convention, what is left to print, the route of an order placed online |
 | `Application\Purchasing` | `final readonly class` | Purchase orders and their receipts into stock, a landed cost shared over their lines |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7377315934c7016e9a93f1e3084621671ee948e875d5d1f44c2be2382b7f92fb -->
+<!-- phil-dev source-sha256=3e36d08bac35fa5b227038f4c6a54672c491604e954bb21167b767db0de5c33c -->
 # Choisir les taux
 
 La bibliothèque calcule et détaille ; elle ne décide jamais quels taux s'appliquent. Ces décisions restent à
@@ -39,6 +39,25 @@ final readonly class ConfiguredTaxRates
 ```
 
 Retournez chaque code une seule fois : `TaxBreakdown` refuse un code qui apparaît deux fois.
+
+## Exemptions vérifiées sur pièce
+
+Un revendeur qui donne ses numéros d'inscription à la TPS et à la TVQ, ou un acheteur muni d'un certificat
+d'exemption, ne paie ni l'une ni l'autre une fois la pièce vérifiée par le vendeur. `TaxExemption` garde ce qui a été
+vérifié : le numéro, gardé sans ses espaces et en majuscules, les codes qu'elle lève, quand elle a été vérifiée, et la
+période où elle vaut, sa fin exclue.
+
+```php
+$exemption = TaxExemption::verified('1234567890 TQ 0001', ['GST', 'QST'], $verifiedAt, $validFrom, $validUntil);
+
+$exemption->isFor($numberGivenNow);          // false once the buyer enters another number: verify it again
+$exemption->remaining($rates, $order->placedAt());   // the rates still due; every rate outside the period
+```
+
+Le résolveur l'applique après avoir choisi les taux, pour une vente faite pendant qu'elle vaut. Les pièces acceptées,
+leur vérification et l'adresse de facturation qui décide appartiennent à l'application : la librairie ne consulte
+aucun registre. Gardez l'exemption avec la commande une fois passée, et son numéro sur le reçu, pour qu'un changement
+ultérieur de la pièce ne change pas une vente passée.
 
 ## Taux calculés par un moteur
 

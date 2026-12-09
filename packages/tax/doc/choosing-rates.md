@@ -39,6 +39,24 @@ final readonly class ConfiguredTaxRates
 
 Return each code once: `TaxBreakdown` refuses a code that appears twice.
 
+## Exemptions verified on a proof
+
+A reseller who gives its GST and QST registration numbers, or a buyer with an exemption certificate, pays neither tax
+once the seller verified the proof. `TaxExemption` keeps what was verified: the number, kept without its spaces and in
+uppercase, the codes it lifts, when it was verified, and the period it holds, its end excluded.
+
+```php
+$exemption = TaxExemption::verified('1234567890 TQ 0001', ['GST', 'QST'], $verifiedAt, $validFrom, $validUntil);
+
+$exemption->isFor($numberGivenNow);          // false once the buyer enters another number: verify it again
+$exemption->remaining($rates, $order->placedAt());   // the rates still due; every rate outside the period
+```
+
+The resolver applies it after choosing the rates, for a sale made while it holds. Which proofs are accepted, how they
+are verified and which billing address decides are the application's: the library checks no registry. Keep the
+exemption with the order once placed, and its number on the receipt, so that a later change of the proof does not
+change a past sale.
+
 ## Rates computed by an engine
 
 An adapter over an external tax engine builds the breakdown from the engine's own amounts with
