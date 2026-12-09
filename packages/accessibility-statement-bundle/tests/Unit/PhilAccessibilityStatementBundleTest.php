@@ -12,6 +12,7 @@ use Phil\AccessibilityStatement\StatementGenerator;
 use Phil\AccessibilityStatementBundle\Application\StatementPublisher;
 use Phil\AccessibilityStatementBundle\Application\StatementRegenerator;
 use Phil\AccessibilityStatementBundle\Domain\Contract\StatementRepository;
+use Phil\AccessibilityStatementBundle\Domain\Wording;
 use Phil\AccessibilityStatementBundle\Infrastructure\Audit\ReportDirectory;
 use Phil\AccessibilityStatementBundle\Infrastructure\Config\ConfiguredStatements;
 use Phil\AccessibilityStatementBundle\Infrastructure\Console\RegenerateCommand;
@@ -115,7 +116,7 @@ final class PhilAccessibilityStatementBundleTest extends TestCase
         self::assertEquals([new Reference(StatementRepository::class), new Reference('twig'), 'base.html.twig', 'aca', 'phil_contact_form', 0, 'accessibility-0'], $container->getDefinition(StatementController::class)->getArguments());
         self::assertSame(['ui/kit'], $container->getDefinition(KitComponents::class)->getArguments());
         $publisher = $container->getDefinition(StatementPublisher::class);
-        self::assertEquals([new Reference(StatementRepository::class), new Reference('app.clock'), new Reference(StatementRegenerator::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)], $publisher->getArguments());
+        self::assertEquals([new Reference(StatementRepository::class), new Reference('app.clock'), new Reference(StatementRegenerator::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), Wording::Aca], $publisher->getArguments());
         self::assertTrue($publisher->isPublic());
         $admin = $container->getDefinition(StatementAdminController::class);
         self::assertEquals([
@@ -163,6 +164,7 @@ final class PhilAccessibilityStatementBundleTest extends TestCase
         self::assertSame(EvaluationMethod::Automated, $container->getDefinition(ReportDirectory::class)->getArgument(2));
         self::assertEquals(new Definition(StatementGenerator::class, [Severity::Error]), $container->getDefinition(StatementRegenerator::class)->getArgument(2));
         self::assertSame('en-301-549', $this->load(['wording' => 'en-301-549', 'statement' => Statements::minimal()])->getDefinition(StatementController::class)->getArgument(3));
+        self::assertSame('sgqri-008', $this->load(['wording' => 'sgqri-008', 'statement' => [...Statements::minimal(), 'framework' => 'sgqri-008-3.0']])->getDefinition(StatementController::class)->getArgument(3));
         self::assertEquals(new Definition(StatementGenerator::class, [Severity::Notice]), $this->load(['statement' => Statements::minimal(), 'audit' => ['minimum_severity' => 'notice', 'method' => 'self-assessment']])->getDefinition(StatementRegenerator::class)->getArgument(2));
     }
 
@@ -179,6 +181,7 @@ final class PhilAccessibilityStatementBundleTest extends TestCase
         $statement = [
             ...Statements::minimal(),
             'published_at' => 1_793_491_200,
+            'reviewed_at' => 1_793_577_600,
             'status' => 'partial',
             'non_conformities' => [['criterion' => '1.4.3', 'fix_by' => 1_800_000_000], ['criterion' => '1.1.1', 'fix_by' => '2027-01-01'], ['criterion' => '2.1.1']],
             'evaluation' => ['evaluated_at' => 1_793_404_800],
@@ -188,6 +191,7 @@ final class PhilAccessibilityStatementBundleTest extends TestCase
 
         self::assertIsArray($read);
         self::assertSame('2026-11-01T00:00:00+00:00', $read['published_at']);
+        self::assertSame('2026-11-02T00:00:00+00:00', $read['reviewed_at']);
         self::assertSame([['criterion' => '1.4.3', 'fix_by' => '2027-01-15T08:00:00+00:00'], ['criterion' => '1.1.1', 'fix_by' => '2027-01-01'], ['criterion' => '2.1.1']], $read['non_conformities']);
         self::assertSame(['evaluated_at' => '2026-10-31T00:00:00+00:00'], $read['evaluation']);
         self::assertSame(['version' => 1], array_intersect_key(StatementServices::statement(['version' => 1, 'published_at' => '2026-11-01', 'feedback' => ['email' => 'a@example.com'], 'evaluation' => ['evaluated_at' => '2026-10-01']]), ['version' => true]));
@@ -212,6 +216,8 @@ final class PhilAccessibilityStatementBundleTest extends TestCase
     {
         yield 'a statement as text' => [['statement' => 'full'], 'The statement is a map.'];
         yield 'a statement that cannot be published' => [['statement' => [...Statements::minimal(), 'status' => 'partial']], 'phil_accessibility_statement.statement: A statement that lists no criterion not met claims full conformance.'];
+        yield 'a target weaker than the standard of the wording' => [['wording' => 'aca', 'statement' => [...Statements::minimal(), 'standard' => 'wcag-2.0']], 'phil_accessibility_statement.statement: CAN/ASC-EN 301 549:2024 requires WCAG 2.1 AA or more; the statement claims WCAG 2.0 AA.'];
+        yield 'a standard the wording does not speak of' => [['wording' => 'sgqri-008', 'statement' => [...Statements::minimal(), 'framework' => 'can-asc-en-301-549-2024']], 'phil_accessibility_statement.statement: The wording "sgqri-008" speaks of SGQRI 008 3.0, not of CAN/ASC-EN 301 549:2024.'];
         yield 'an unknown source' => [['source' => 'file', 'statement' => Statements::minimal()], 'The value "file" is not allowed for path "phil_accessibility_statement.source"'];
         yield 'an unknown wording' => [['wording' => 'ada', 'statement' => Statements::minimal()], 'The value "ada" is not allowed for path "phil_accessibility_statement.wording"'];
         yield 'a negative age' => [['cache_max_age' => -1, 'statement' => Statements::minimal()], 'Should be greater than or equal to 0'];

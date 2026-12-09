@@ -1,13 +1,14 @@
-<!-- phil-dev source-sha256=6d82158e90bc97d89e53304c275636aa8805a081712e0d61c00431420432a425 -->
+<!-- phil-dev source-sha256=aeabfb7725b60788a06069092c5f9e2fe852c79cf6cdf9998ad40b5a23a2e05b -->
 # Référence
 
 | Type | Rôle |
 |---|---|
-| `Statement` | Une version d'une déclaration : cible, état, rétroaction, non-conformités, solutions de rechange, portée, recours, évaluation, organisation ; `blocking()`, `withReason()`, `lastEvaluatedAt()`, `toArray()`. |
+| `Statement` | Une version d'une déclaration : cible, état, rétroaction, non-conformités, solutions de rechange, portée, recours, évaluation, organisation, dernière revue ; `blocking()`, `withReason()`, `lastEvaluatedAt()`, `toArray()`. |
 | `StatementReader` | Lit une déclaration à partir de données simples ou de JSON, chaque clé vérifiée. |
 | `StatementGenerator` | Écrit la version suivante à partir de la version actuelle et d'un audit. |
-| `ConformanceTarget` | Une version de WCAG et un niveau ; `covers()`, `criteria()`, `describe()`. |
-| `Standard` | `Wcag20`, `Wcag21`, `Wcag22` ; `title()`, `url()`, `includes()`. |
+| `ConformanceTarget` | Une version de WCAG, un niveau et le cadre qui les impose ; `covers()`, `criteria()`, `describe()`, `meets()`. |
+| `Standard` | `Wcag20`, `Wcag21`, `Wcag22` ; `title()`, `url()`, `includes()`, `isAtLeast()`. |
+| `Framework` | `En301549V321`, `En301549V411`, `CanAscEn301549`, `Sgqri008` ; `title()`, `url()`, `language()`, `requiredTarget()`. |
 | `ConformanceStatus` | `Full`, `Partial`, `NonConformant` ; `derive()`. |
 | `NonConformity` | Un critère de succès non respecté, avec sa raison, sa description, sa solution de rechange, sa date de correction, ses occurrences et son origine ; `failedCriteria()`. |
 | `NonConformityReason` | `NonCompliance`, `DisproportionateBurden`, `OutOfScope` ; `countsAgainstConformance()`. |

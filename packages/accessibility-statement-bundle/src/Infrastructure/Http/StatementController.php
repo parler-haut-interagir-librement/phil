@@ -7,6 +7,7 @@ namespace Phil\AccessibilityStatementBundle\Infrastructure\Http;
 use Phil\AccessibilityStatement\NonConformityReason;
 use Phil\AccessibilityStatement\Statement;
 use Phil\AccessibilityStatementBundle\Domain\Contract\StatementRepository;
+use Phil\AccessibilityStatementBundle\Domain\Wording;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Twig\Environment;
@@ -63,6 +64,7 @@ final readonly class StatementController
         $html = $this->twig->render(self::TEMPLATE, [
             'layout' => $this->layout,
             'wording' => $this->wording,
+            'framework' => Wording::from($this->wording)->framework($statement->target),
             'feedback_route' => $this->feedbackRoute,
             'feedback_form' => $this->feedbackForm,
             'statement' => $statement,

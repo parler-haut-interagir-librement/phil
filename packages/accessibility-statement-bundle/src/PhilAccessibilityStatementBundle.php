@@ -39,7 +39,7 @@ final class PhilAccessibilityStatementBundle extends AbstractBundle
 {
     public const string LAYOUT = '@PhilAccessibilityStatement/layout.html.twig';
 
-    public const array WORDINGS = ['wcag', 'en-301-549', 'aca'];
+    public const array WORDINGS = ['wcag', 'en-301-549', 'aca', 'sgqri-008'];
 
     #[Override]
     protected string $extensionAlias = 'phil_accessibility_statement';
@@ -62,7 +62,7 @@ final class PhilAccessibilityStatementBundle extends AbstractBundle
                 ->scalarNode('connection')->info('The DBAL connection of the table of the "doctrine" source.')->defaultValue('default')->cannotBeEmpty()->end()
                 ->scalarNode('clock')->info('Service id of the PSR-20 clock that dates a regenerated version.')->defaultValue('clock')->cannotBeEmpty()->end()
                 ->scalarNode('default_locale')->info("The locale whose text the page shows when a text has none in the request's locale.")->defaultValue('en')->cannotBeEmpty()->end()
-                ->enumNode('wording')->info('The wording of the page: "wcag", "en-301-549" for the European standard, "aca" for the Accessible Canada Act.')->values(self::WORDINGS)->defaultValue('wcag')->end()
+                ->enumNode('wording')->info('The wording of the page: "wcag", "en-301-549" for the European standard, "aca" for the Accessible Canada Act, "sgqri-008" for the public bodies of Québec.')->values(self::WORDINGS)->defaultValue('wcag')->end()
                 ->scalarNode('layout')->info('The Twig layout the page extends; it defines the "title" and "content" blocks.')->defaultValue(self::LAYOUT)->cannotBeEmpty()->end()
                 ->integerNode('cache_max_age')->info('The seconds browsers and shared caches may keep the page; 0 makes them ask each time.')->min(0)->defaultValue(3600)->end()
                 ->scalarNode('feedback_route')->info('The route of a page that takes feedback, such as the contact form of phil/contact-form-bundle.')->defaultNull()->end()

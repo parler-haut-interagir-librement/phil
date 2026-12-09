@@ -14,11 +14,15 @@ return [
 
     'wording.wcag.commitment' => '%entity% s’engage à rendre %scope% accessible à toutes et à tous, quelles que soient leurs capacités et les technologies qu’ils utilisent.',
     'wording.wcag.basis' => 'Cette déclaration mesure %scope% aux Règles pour l’accessibilité des contenus Web du W3C : %target%.',
+    'wording.wcag.framework' => 'Elle est faite selon la norme %framework%, qui exige %required%.',
+    'wording.framework_link' => 'Lire la norme %framework%',
     'wording.en_301_549.commitment' => '%entity% s’engage à rendre %scope% accessible, comme le demandent les exigences européennes d’accessibilité.',
-    'wording.en_301_549.basis' => 'Ces exigences sont celles de la norme harmonisée EN 301 549, qui applique aux contenus Web les Règles pour l’accessibilité des contenus Web : cette déclaration mesure %scope% à %target%.',
+    'wording.en_301_549.basis' => 'Ces exigences sont celles de la norme harmonisée %framework%, qui exige %required% des contenus Web : cette déclaration mesure %scope% à %target%.',
     'wording.aca.commitment' => '%entity% s’engage à rendre %scope% accessible et à reconnaître, éliminer et prévenir les obstacles, comme le demande la Loi canadienne sur l’accessibilité.',
-    'wording.aca.basis' => 'Cette déclaration mesure %scope% à la norme CAN/ASC-EN 301 549 et aux Règles pour l’accessibilité des contenus Web qu’elle applique : %target%.',
+    'wording.aca.basis' => 'Cette déclaration mesure %scope% à %target% ; la norme %framework% exige %required% des contenus Web.',
     'wording.aca.feedback' => 'La rétroaction peut être donnée de façon anonyme ; nous en accusons réception de la façon dont elle nous est parvenue, sauf si elle est anonyme.',
+    'wording.sgqri_008.commitment' => '%entity% s’engage à rendre %scope% accessible, comme le standard québécois sur l’accessibilité du Web le demande aux organismes publics.',
+    'wording.sgqri_008.basis' => 'Le standard %framework% exige %required% et certains critères de succès des WCAG 2.2 : cette déclaration mesure %scope% à %target%.',
 
     'status.heading' => 'État de conformité',
     'status.full' => 'Au regard des %target%, %scope% est entièrement conforme : tous les critères de succès sont respectés.',
@@ -48,6 +52,7 @@ return [
 
     'preparation.heading' => 'Établissement de cette déclaration',
     'preparation.published' => 'Cette déclaration, version %version%, a été publiée le %date%.',
+    'preparation.reviewed' => 'Elle a été revue pour la dernière fois le %date%.',
     'preparation.method.self-assessment' => 'Le contenu a été évalué pour la dernière fois le %date%, par notre propre évaluation.',
     'preparation.method.third-party' => 'Le contenu a été évalué pour la dernière fois le %date%, par une partie indépendante.',
     'preparation.method.automated' => 'Le contenu a été évalué pour la dernière fois le %date%, par une vérification automatisée.',

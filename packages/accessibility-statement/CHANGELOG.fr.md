@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2f34c8351d936b5329887ea68a747a713a1322ea9bbad939b8e8f3682ffcfb50 -->
+<!-- phil-dev source-sha256=9b1b1646cf113129b80781dd132061c9240b055f2113813746aaaf0d2636c979 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,22 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.2-alpha.
+La prochaine version est la 0.1.3-alpha.
+
+### Ajouté
+
+- `Framework` : la norme qu'une loi ou une politique impose aux contenus Web, par son édition — EN 301 549 V3.2.1,
+  l'édition citée au Journal officiel de l'UE, et V4.1.1, publiée par l'ETSI le 2 septembre 2026 et pas encore citée ;
+  CAN/ASC-EN 301 549:2024 ; SGQRI 008 3.0 —, avec son titre, sa page, la langue de cette page et la cible qu'elle exige
+  (`requiredTarget()`) : WCAG 2.2 AA pour la V4.1.1, WCAG 2.1 AA pour les autres.
+- `ConformanceTarget` prend le `Framework` selon lequel elle est faite, la clé `framework` des données simples ; une
+  cible plus faible que celle qu'exige son cadre, par sa version des WCAG ou son niveau, est refusée avec la raison
+  `framework_target`. `ConformanceTarget::meets()` et `Standard::isAtLeast()` comparent des cibles et des versions.
+- `Statement::$reviewedAt`, la clé `reviewed_at` : quand la version a été vérifiée pour la dernière fois comme toujours
+  exacte, montrée à part de sa publication ; une revue antérieure à la publication est refusée avec la raison
+  `review_date`. Une version qu'écrit `StatementGenerator` n'est pas encore revue.
+
+## 0.1.2-alpha - 2026-12-08
 
 ### Modifié
 

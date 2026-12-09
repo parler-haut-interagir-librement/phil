@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fc3d4b1f34404d4df053be4c2862fe8c4c4a35a0a891e93dba51a5ad75d3e89d -->
+<!-- phil-dev source-sha256=cb2040ef56fbeacab015fa4e63002ae49c13d0ee2ac2c4e894fc16a87e8ecbf9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,34 @@ Tous les changements notables de `phil/accessibility-statement-bundle` sont cons
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- La formulation `sgqri-008`, pour les organismes publics du Québec : l'engagement que leur demande le standard
+  québécois sur l'accessibilité du Web, et SGQRI 008 3.0, qui exige WCAG 2.1 AA et certains critères de succès des
+  WCAG 2.2.
+- La page montre quand la version a été revue pour la dernière fois, d'après `reviewed_at`, à part de sa publication ;
+  une date que YAML lit comme un horodatage est lue comme le moment qu'elle est, comme pour `published_at`.
+- Chaque formulation sauf `wcag` renvoie à la norme qu'elle nomme (`hreflang` de sa page) ; `wcag` nomme la norme de
+  la déclaration, et y renvoie, quand la déclaration en a une. Les gabarits la reçoivent sous le nom `framework`.
+
+### Modifié
+
+- Les formulations `en-301-549` et `aca` nomment la norme par son édition et la cible WCAG qu'exige cette édition, puis
+  la cible que vise la déclaration, qui peut être plus forte : EN 301 549 V3.2.1, l'édition citée au Journal officiel
+  de l'UE, sauf si la déclaration nomme la V4.1.1 ; CAN/ASC-EN 301 549:2024, qui exige WCAG 2.1 AA. Une déclaration
+  `aca` visant WCAG 2.2 ne dit plus que la norme canadienne applique WCAG 2.2.
+- Une déclaration qui ne va pas avec la formulation — une cible plus faible que ce qu'exige la norme de la
+  formulation, ou une norme dont la formulation ne parle pas — fait échouer la construction du conteneur quand elle
+  vient de la configuration, et la page d'administration refuse de la publier (`PublicationRefused::inconsistent()`).
+  Une configuration `aca` ou `en-301-549` visant WCAG 2.0, ou le niveau A, échoue désormais : visez WCAG 2.1 AA ou
+  plus, ou choisissez `wcag`.
+- Le brouillon de la page d'administration laisse de côté la revue de la version qu'il copie : la version suivante
+  n'est pas encore revue.
+
+## 0.1.4-alpha - 2026-12-08
 
 ### Sécurité
 

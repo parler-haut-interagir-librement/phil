@@ -6,6 +6,32 @@ All notable changes to `phil/accessibility-statement-bundle` will be documented 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- The wording `sgqri-008`, for the public bodies of Québec: the commitment the Québec standard on web accessibility
+  asks of them, and SGQRI 008 3.0, which requires WCAG 2.1 AA and some success criteria of WCAG 2.2.
+- The page shows when the version was last reviewed, from `reviewed_at`, apart from its publication; a date YAML reads
+  as a timestamp is read as the moment it is, as for `published_at`.
+- Each wording but `wcag` links to the standard it names (`hreflang` of its page); `wcag` names the statement's
+  standard, and links to it, when the statement has one. The templates get it as `framework`.
+
+### Changed
+
+- The wordings `en-301-549` and `aca` name the standard by its edition and the target WCAG that edition requires, then
+  the target the statement claims, which may be stronger: EN 301 549 V3.2.1, the edition cited in the Official Journal
+  of the EU, unless the statement names V4.1.1; CAN/ASC-EN 301 549:2024, which requires WCAG 2.1 AA. A statement `aca`
+  aimed at WCAG 2.2 no longer says that the Canadian standard applies WCAG 2.2.
+- A statement that does not go with the wording — a target weaker than the standard of the wording requires, or a
+  standard the wording does not speak of — fails the container build when it comes from the configuration, and the
+  administration page refuses to publish it (`PublicationRefused::inconsistent()`). A configuration `aca` or
+  `en-301-549` aimed at WCAG 2.0, or at level A, now fails: aim it at WCAG 2.1 AA or more, or choose `wcag`.
+- The draft of the administration page leaves out the review of the version it copies: the next version is not
+  reviewed yet.
+
 ## 0.1.4-alpha - 2026-12-08
 
 ### Security

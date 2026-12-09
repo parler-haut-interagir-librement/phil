@@ -16,7 +16,7 @@ use Phil\AccessibilityStatement\Exception\InvalidStatement;
  * writes. Every key is checked: an unknown key, a value of the wrong type or out of its bounds refuses the whole
  * statement with an `InvalidStatement`, never a warning nor a statement half read.
  *
- * `standard` is `wcag-2.2` and `level` is `AA` when left out; `status`, left out, is the one the non-conformities
+ * `standard` is `wcag-2.2` and `level` is `AA` when left out, and `framework` none; `status`, left out, is the one the non-conformities
  * support (`ConformanceStatus::derive()`). A moment is `2026-11-08` or `2026-11-08T10:00:00+00:00`.
  */
 final class StatementReader
@@ -25,7 +25,7 @@ final class StatementReader
 
     public const int MAX_JSON_DEPTH = 16;
 
-    private const array KEYS = ['version', 'published_at', 'standard', 'level', 'status', 'entity', 'scope', 'feedback', 'non_conformities', 'alternatives', 'enforcement', 'evaluation'];
+    private const array KEYS = ['version', 'published_at', 'reviewed_at', 'standard', 'level', 'framework', 'status', 'entity', 'scope', 'feedback', 'non_conformities', 'alternatives', 'enforcement', 'evaluation'];
 
     private const array FEEDBACK_KEYS = ['email', 'phone', 'url', 'postal_address', 'response_days'];
 
@@ -63,6 +63,7 @@ final class StatementReader
         $target = new ConformanceTarget(
             Standard::tryFrom(self::string($data, 'standard', Standard::Wcag22->value)) ?? throw self::invalid('standard', 'a version of WCAG: wcag-2.0, wcag-2.1 or wcag-2.2'),
             ConformanceLevel::tryFrom(self::string($data, 'level', ConformanceLevel::AA->value)) ?? throw self::invalid('level', 'A, AA or AAA'),
+            self::framework($data),
         );
         $nonConformities = array_map(self::nonConformity(...), self::list($data, 'non_conformities'));
         $status = self::optionalString($data, 'status');
@@ -79,7 +80,18 @@ final class StatementReader
             isset($data['enforcement']) ? self::enforcement(self::map($data['enforcement'], 'enforcement')) : null,
             isset($data['evaluation']) ? self::evaluation(self::map($data['evaluation'], 'evaluation')) : null,
             self::optionalString($data, 'entity'),
+            self::moment($data, 'reviewed_at'),
         );
+    }
+
+    /**
+     * @param array<array-key, mixed> $data
+     */
+    private static function framework(array $data): ?Framework
+    {
+        $framework = self::optionalString($data, 'framework');
+
+        return null === $framework ? null : Framework::tryFrom($framework) ?? throw self::invalid('framework', 'a standard: '.implode(', ', array_column(Framework::cases(), 'value')));
     }
 
     /**

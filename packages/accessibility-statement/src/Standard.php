@@ -59,6 +59,14 @@ enum Standard: string
     }
 
     /**
+     * Whether this version is the other or a later one.
+     */
+    public function isAtLeast(self $other): bool
+    {
+        return array_search($this, self::cases(), true) >= array_search($other, self::cases(), true);
+    }
+
+    /**
      * Whether the success criterion is part of this version; 4.1.1 Parsing, removed by WCAG 2.2, is not known.
      */
     public function includes(SuccessCriterion $criterion): bool

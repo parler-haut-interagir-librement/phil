@@ -8,14 +8,18 @@ use Phil\AccessibilityCheck\ConformanceLevel;
 use Phil\AccessibilityCheck\SuccessCriterion;
 use Phil\AccessibilityStatement\ConformanceStatus;
 use Phil\AccessibilityStatement\ConformanceTarget;
+use Phil\AccessibilityStatement\Exception\InvalidStatement;
+use Phil\AccessibilityStatement\Framework;
 use Phil\AccessibilityStatement\NonConformity;
 use Phil\AccessibilityStatement\NonConformityReason;
 use Phil\AccessibilityStatement\Standard;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(Standard::class)]
 #[CoversClass(ConformanceTarget::class)]
+#[CoversClass(Framework::class)]
 #[CoversClass(ConformanceStatus::class)]
 #[CoversClass(NonConformityReason::class)]
 final class TargetTest extends TestCase
@@ -87,5 +91,71 @@ final class TargetTest extends TestCase
         self::assertTrue(NonConformityReason::NonCompliance->countsAgainstConformance());
         self::assertTrue(NonConformityReason::DisproportionateBurden->countsAgainstConformance());
         self::assertFalse(NonConformityReason::OutOfScope->countsAgainstConformance());
+    }
+
+    public function testLaterVersionsAreAtLeastTheEarlierOnes(): void
+    {
+        self::assertTrue(Standard::Wcag22->isAtLeast(Standard::Wcag21));
+        self::assertTrue(Standard::Wcag21->isAtLeast(Standard::Wcag21));
+        self::assertFalse(Standard::Wcag20->isAtLeast(Standard::Wcag21));
+        self::assertFalse(Standard::Wcag21->isAtLeast(Standard::Wcag22));
+    }
+
+    public function testATargetMeetsAnotherWhenNeitherItsVersionNorItsLevelIsLower(): void
+    {
+        $floor = new ConformanceTarget(Standard::Wcag21, ConformanceLevel::AA);
+
+        self::assertTrue($floor->meets($floor));
+        self::assertTrue(new ConformanceTarget(Standard::Wcag22, ConformanceLevel::AAA)->meets($floor));
+        self::assertFalse(new ConformanceTarget(Standard::Wcag22, ConformanceLevel::A)->meets($floor));
+        self::assertFalse(new ConformanceTarget(Standard::Wcag20, ConformanceLevel::AAA)->meets($floor));
+    }
+
+    public function testEachStandardHasItsEditionPageAndRequiredTarget(): void
+    {
+        self::assertSame(
+            ['EN 301 549 V3.2.1' => 'WCAG 2.1 AA', 'EN 301 549 V4.1.1' => 'WCAG 2.2 AA', 'CAN/ASC-EN 301 549:2024' => 'WCAG 2.1 AA', 'SGQRI 008 3.0' => 'WCAG 2.1 AA'],
+            array_combine(
+                array_map(static fn (Framework $framework): string => $framework->title(), Framework::cases()),
+                array_map(static fn (Framework $framework): string => $framework->requiredTarget()->describe(), Framework::cases()),
+            ),
+        );
+        self::assertSame([
+            'https://www.etsi.org/deliver/etsi_en/301500_301599/301549/03.02.01_60/en_301549v030201p.pdf',
+            'https://www.etsi.org/deliver/etsi_en/301500_301599/301549/04.01.01_60/en_301549v040101p.pdf',
+            'https://accessible.canada.ca/en-301-549-accessibility-requirements-ict-products-and-services',
+            'https://www.quebec.ca/gouvernement/ministeres-organismes/cybersecurite-numerique/publications/standard-accessibilite-sites-web',
+        ], array_map(static fn (Framework $framework): string => $framework->url(), Framework::cases()));
+        self::assertSame(['en', 'en', 'en', 'fr'], array_map(static fn (Framework $framework): string => $framework->language(), Framework::cases()));
+    }
+
+    public function testATargetAtLeastAsStrongAsItsStandardIsKept(): void
+    {
+        self::assertSame(Framework::CanAscEn301549, new ConformanceTarget(Standard::Wcag21, ConformanceLevel::AA, Framework::CanAscEn301549)->framework);
+        self::assertSame('WCAG 2.2 AAA', new ConformanceTarget(Standard::Wcag22, ConformanceLevel::AAA, Framework::En301549V411)->describe());
+        self::assertNull(new ConformanceTarget(Standard::Wcag20, ConformanceLevel::A)->framework);
+    }
+
+    #[DataProvider('weakTargets')]
+    public function testATargetWeakerThanItsStandardIsRefused(Standard $standard, ConformanceLevel $level, Framework $framework, string $message): void
+    {
+        try {
+            new ConformanceTarget($standard, $level, $framework);
+            self::fail('The target was accepted.');
+        } catch (InvalidStatement $invalidStatement) {
+            self::assertSame('framework_target', $invalidStatement->reason);
+            self::assertSame($message, $invalidStatement->getMessage());
+        }
+    }
+
+    /**
+     * @return iterable<string, array{Standard, ConformanceLevel, Framework, string}>
+     */
+    public static function weakTargets(): iterable
+    {
+        yield 'an older version' => [Standard::Wcag20, ConformanceLevel::AA, Framework::En301549V321, 'EN 301 549 V3.2.1 requires WCAG 2.1 AA or more; got WCAG 2.0 AA.'];
+        yield 'a lower level' => [Standard::Wcag22, ConformanceLevel::A, Framework::Sgqri008, 'SGQRI 008 3.0 requires WCAG 2.1 AA or more; got WCAG 2.2 A.'];
+        yield 'the 2021 edition for the 2026 one' => [Standard::Wcag21, ConformanceLevel::AA, Framework::En301549V411, 'EN 301 549 V4.1.1 requires WCAG 2.2 AA or more; got WCAG 2.1 AA.'];
+        yield 'the Canadian standard' => [Standard::Wcag20, ConformanceLevel::AAA, Framework::CanAscEn301549, 'CAN/ASC-EN 301 549:2024 requires WCAG 2.1 AA or more; got WCAG 2.0 AAA.'];
     }
 }

@@ -3,12 +3,13 @@
 **Say how accessible a site is, what still keeps readers out, and how to reach you — one dated version at a time.**
 
 phil/accessibility-statement models an accessibility statement: the version of WCAG and the level it measures the
-content against, such as WCAG 2.2 AA; the conformance status claimed — full, partial or non-conformant —; the success
-criteria not met, each with its reason, what it means for a reader, the alternative offered meanwhile and the date it
-will be met; the alternatives that do not depend on the content being accessible; the feedback contact; the
-enforcement procedure; and the last evaluation. A statement is published as a version that never changes, and checks
-itself: a status the non-conformities contradict, a criterion outside the target or an evaluation dated after the
-publication is refused.
+content against, such as WCAG 2.2 AA, and the standard that imposes it, such as EN 301 549 V3.2.1; the conformance
+status claimed — full, partial or non-conformant —; the success criteria not met, each with its reason, what it means
+for a reader, the alternative offered meanwhile and the date it will be met; the alternatives that do not depend on the
+content being accessible; the feedback contact; the enforcement procedure; and the last evaluation. A statement is
+published as a version that never changes, and checks itself: a status the non-conformities contradict, a criterion
+outside the target, a target weaker than its standard requires or an evaluation dated after the publication
+is refused.
 
 It is for any organisation that publishes an accessibility statement and wants it kept true: a statement is written
 by hand, read from a configuration or a table, and its next version generated from the reports
@@ -25,6 +26,8 @@ French, and the command that regenerates it.
 |---|---|
 | `Statement`, its target, status, non-conformities, alternatives, feedback, enforcement and evaluation, checked | Implemented and tested |
 | WCAG 2.0, 2.1 and 2.2 at levels A, AA and AAA, with the criteria each measures | Implemented and tested |
+| The standard that imposes the target — EN 301 549 V3.2.1 or V4.1.1, CAN/ASC-EN 301 549:2024, SGQRI 008 3.0 — and a weaker target refused | Implemented and tested |
+| The date of the last review, apart from the publication | Implemented and tested |
 | The status the non-conformities support | Implemented and tested |
 | `StatementReader` and `toArray()`: plain data and JSON, every key checked | Implemented and tested |
 | `StatementGenerator`: the next version from an audit | Implemented and tested |

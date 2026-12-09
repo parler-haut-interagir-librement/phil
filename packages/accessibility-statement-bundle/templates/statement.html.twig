@@ -128,6 +128,9 @@
         <section aria-labelledby="phil-accessibility-preparation">
             <h2 id="phil-accessibility-preparation">{{ 'preparation.heading'|trans({}, domain) }}</h2>
             <p>{{ 'preparation.published'|trans({'%date%': statement.publishedAt|date('Y-m-d'), '%version%': statement.version}, domain) }}</p>
+            {% if statement.reviewedAt is not null %}
+                <p>{{ 'preparation.reviewed'|trans({'%date%': statement.reviewedAt|date('Y-m-d')}, domain) }}</p>
+            {% endif %}
             {% if statement.evaluation is not null %}
                 <p>
                     {{ ('preparation.method.' ~ statement.evaluation.method.value)|trans({'%date%': statement.evaluation.evaluatedAt|date('Y-m-d')}, domain) }}

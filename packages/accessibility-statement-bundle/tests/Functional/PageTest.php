@@ -129,6 +129,8 @@ final class PageTest extends KernelTestCase
         self::assertStringContainsString('Notre organisation s’engage à rendre ce site accessible et à reconnaître', $html);
         self::assertStringContainsString('Loi canadienne sur l’accessibilité', $html);
         self::assertStringContainsString('La rétroaction peut être donnée de façon anonyme', $html);
+        self::assertStringContainsString('Cette déclaration mesure ce site à WCAG 2.2 AA ; la norme CAN/ASC-EN 301 549:2024 exige WCAG 2.1 AA des contenus Web.', $html);
+        self::assertStringContainsString('<a href="https://accessible.canada.ca/en-301-549-accessibility-requirements-ict-products-and-services" hreflang="en">Lire la norme CAN/ASC-EN 301 549:2024</a>', $html);
         self::assertStringContainsString('Au regard des WCAG 2.2 AA, ce site est entièrement conforme', $html);
         self::assertStringContainsString('<a href="/accessibilite/v2" aria-current="page">Version 2, 2026-11-01</a>', $html);
         self::assertStringNotContainsString('aria-current="page">Version 3', $html);
@@ -150,7 +152,31 @@ final class PageTest extends KernelTestCase
         $html = (string) $this->controller([StatementReader::fromArray(Statements::minimal())], wording: 'en-301-549')->current()->getContent();
 
         self::assertStringContainsString('Our organisation is committed to making this site accessible, as the European accessibility requirements ask.', $html);
-        self::assertStringContainsString('harmonised standard EN 301 549', $html);
+        self::assertStringContainsString('The requirements are those of the harmonised standard EN 301 549 V3.2.1, which requires WCAG 2.1 AA of web content: this statement measures this site against WCAG 2.2 AA.', $html);
+
+        $edition2026 = StatementReader::fromArray([...Statements::minimal(), 'framework' => 'en-301-549-v4.1.1']);
+        self::assertStringContainsString('harmonised standard EN 301 549 V4.1.1, which requires WCAG 2.2 AA', (string) $this->controller([$edition2026], wording: 'en-301-549')->current()->getContent());
+    }
+
+    public function testTheWordingOfTheQuebecStandard(): void
+    {
+        $this->request('fr');
+        $html = (string) $this->controller([StatementReader::fromArray(Statements::minimal())], wording: 'sgqri-008')->current()->getContent();
+
+        self::assertStringContainsString('Notre organisation s’engage à rendre ce site accessible, comme le standard québécois sur l’accessibilité du Web le demande aux organismes publics.', $html);
+        self::assertStringContainsString('Le standard SGQRI 008 3.0 exige WCAG 2.1 AA et certains critères de succès des WCAG 2.2 : cette déclaration mesure ce site à WCAG 2.2 AA.', $html);
+        self::assertStringContainsString('hreflang="fr">Lire la norme SGQRI 008 3.0</a>', $html);
+    }
+
+    public function testTheGeneralWordingNamesTheStandardOfTheStatementWhenItHasOne(): void
+    {
+        $plain = (string) $this->controller([StatementReader::fromArray(Statements::minimal())])->current()->getContent();
+        self::assertStringNotContainsString('It is made under the standard', $plain);
+        self::assertStringNotContainsString('Read the standard', $plain);
+
+        $html = (string) $this->controller([StatementReader::fromArray([...Statements::minimal(), 'framework' => 'can-asc-en-301-549-2024', 'reviewed_at' => '2026-11-20'])])->current()->getContent();
+        self::assertStringContainsString('It is made under the standard CAN/ASC-EN 301 549:2024, which requires WCAG 2.1 AA.', $html);
+        self::assertStringContainsString('It was last reviewed on 2026-11-20.', $html);
     }
 
     public function testThePartsLeftOutAreNotShown(): void
@@ -175,6 +201,7 @@ final class PageTest extends KernelTestCase
         self::assertStringContainsString('<p><a href="https://example.org/">https://example.org/</a></p>', $html);
         self::assertStringContainsString('by an independent party. One page was evaluated.', preg_replace('/\s+/', ' ', $html) ?? '');
         self::assertStringNotContainsString('Read the evaluation report', $html);
+        self::assertStringNotContainsString('last reviewed', $html);
 
         $authority = StatementReader::fromArray([...Statements::minimal(), 'enforcement' => ['procedure' => ['en' => 'Complain.'], 'authority' => ['en' => 'The ombudsman']], 'evaluation' => ['evaluated_at' => '2026-10-01']]);
         $html = (string) $this->controller([$authority])->current()->getContent();

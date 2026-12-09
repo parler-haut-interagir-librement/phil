@@ -7,7 +7,8 @@ phil/accessibility-statement-bundle publishes the accessibility statement of an 
 `/accessibilite`: the commitment, the conformance status against a version of WCAG such as WCAG 2.2 AA, the content
 that is not accessible grouped by reason with the alternatives offered and the dates of fix, the feedback channels,
 the enforcement procedure, how the statement was prepared, and its versions, each at an address that never changes.
-The wording follows WCAG alone, the European standard EN 301 549 or the Accessible Canada Act.
+The wording follows WCAG alone, the European standard EN 301 549, the Accessible Canada Act or the Québec standard
+SGQRI 008, each named by its edition, and refuses a statement aimed lower than its standard requires.
 
 It is for any Symfony site that owes its readers — or its regulator — a statement: write the first version in the
 configuration, link it from the footer with `{{ phil_accessibility_statement_link() }}`, and let
@@ -26,7 +27,7 @@ a form of `phil/forms-bundle` or the contact form of `phil/contact-form-bundle`.
 | The statement of the configuration, checked when the container is built | Implemented and tested |
 | The versions in the table `phil_accessibility_statement`, the configuration as a version | Implemented and tested |
 | The page at `/accessibility` and `/accessibilite`, each version at its own address, cached | Implemented and tested |
-| English and French, the wordings of WCAG, EN 301 549 and the Accessible Canada Act | Implemented and tested |
+| English and French, the wordings of WCAG, EN 301 549, the Accessible Canada Act and SGQRI 008, with the edition of the standard and its required target | Implemented and tested |
 | The footer link, the path and the text filter of Twig | Implemented and tested |
 | The statement among the legal links of `phil/legal-notices-bundle` | Implemented and tested |
 | The audit read from a directory of JSON reports, or from an `AuditSource` of the application | Implemented and tested |

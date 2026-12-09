@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8130b115cb970386c214d7d6f7d2a2201ad1b5a8645a2d76b41dcaa8b21888e8 -->
+<!-- phil-dev source-sha256=d0f43c0fb80f1f502979c8c0afee23c5bd1fa41e944a1ef8678cad36a5b871e7 -->
 # Données simples
 
 `Statement::toArray()` écrit une déclaration sous forme de données simples, et `StatementReader::fromArray()` les relit
@@ -29,8 +29,10 @@ $statement->target;     // WCAG 2.2 AA, the default
 |---|---|---|
 | `version` | entier à partir de 1 | refusé |
 | `published_at` | moment | refusé |
+| `reviewed_at` | moment, égal ou postérieur à `published_at` | aucun |
 | `standard` | `wcag-2.0`, `wcag-2.1`, `wcag-2.2` | `wcag-2.2` |
 | `level` | `A`, `AA`, `AAA` | `AA` |
+| `framework` | `en-301-549-v3.2.1`, `en-301-549-v4.1.1`, `can-asc-en-301-549-2024`, `sgqri-008-3.0` | aucun |
 | `status` | `full`, `partial`, `non-conformant` | l'état que justifient les non-conformités |
 | `entity` | chaîne | aucune |
 | `scope` | texte | aucune |

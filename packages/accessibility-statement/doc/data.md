@@ -27,8 +27,10 @@ $statement->target;     // WCAG 2.2 AA, the default
 |---|---|---|
 | `version` | integer from 1 | refused |
 | `published_at` | moment | refused |
+| `reviewed_at` | moment, at or after `published_at` | none |
 | `standard` | `wcag-2.0`, `wcag-2.1`, `wcag-2.2` | `wcag-2.2` |
 | `level` | `A`, `AA`, `AAA` | `AA` |
+| `framework` | `en-301-549-v3.2.1`, `en-301-549-v4.1.1`, `can-asc-en-301-549-2024`, `sgqri-008-3.0` | none |
 | `status` | `full`, `partial`, `non-conformant` | the status the non-conformities support |
 | `entity` | string | none |
 | `scope` | text | none |

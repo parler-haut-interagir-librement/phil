@@ -47,7 +47,7 @@ $statement = new Statement(
 |---|---|---|
 | `version` | `int` | The number of the version, from 1. |
 | `publishedAt` | `DateTimeImmutable` | When the version was published. |
-| `target` | `ConformanceTarget` | The version of WCAG and the level claimed: `WCAG 2.2 AA` by default. |
+| `target` | `ConformanceTarget` | The version of WCAG and the level claimed, `WCAG 2.2 AA` by default, and the standard that imposes it, if any. |
 | `status` | `ConformanceStatus` | `Full`, `Partial` or `NonConformant`. |
 | `feedback` | `FeedbackContact` | How a reader reports a barrier: an email, a telephone, a page, a postal address — at least one —, and the days within which an answer comes (1 to 365). |
 | `nonConformities` | `list<NonConformity>` | The success criteria not met, at most 1 000. |
@@ -56,6 +56,7 @@ $statement = new Statement(
 | `enforcement` | `?Enforcement` | What a reader can do when the answer does not satisfy them: the procedure, the authority, its page. |
 | `evaluation` | `?Evaluation` | The last evaluation: when, how (`SelfAssessment`, `ThirdParty`, `Automated`), how many pages, its report. |
 | `entity` | `?string` | The organisation that makes the statement, in 1 to 200 characters. |
+| `reviewedAt` | `?DateTimeImmutable` | When the version was last checked to be still accurate, at or after its publication; a page shows it apart from the publication date. |
 
 ## The conformance target
 
@@ -64,6 +65,27 @@ $statement = new Statement(
 and its level is the target's or lower. `criteria()` lists them in the order of their numbers: 55 for WCAG 2.2 AA, 49
 for WCAG 2.1 AA, 37 for WCAG 2.0 AA. `describe()` writes `WCAG 2.2 AA`, and `Standard::url()` gives the
 recommendation of the W3C.
+
+A target may name the `Framework` that imposes it, the standard a law or a policy points to, by its edition:
+
+| `Framework` | Standard | Requires | For |
+|---|---|---|---|
+| `En301549V321` | EN 301 549 V3.2.1 | WCAG 2.1 AA | The European Accessibility Act and the Web Accessibility Directive: the edition cited in the Official Journal of the EU (decision 2021/1339), which gives a presumption of conformity. |
+| `En301549V411` | EN 301 549 V4.1.1 | WCAG 2.2 AA | The edition ETSI published on 2 September 2026, not cited in the Official Journal yet: it gives no presumption of conformity until it is. |
+| `CanAscEn301549` | CAN/ASC-EN 301 549:2024 | WCAG 2.1 AA | The federal regulation of Canada on digital accessibility; it adopts the 2021 edition. |
+| `Sgqri008` | SGQRI 008 3.0 | WCAG 2.1 AA | The public bodies of Québec; it adds some success criteria of WCAG 2.2, which the target does not measure on its own. |
+
+```php
+use Phil\AccessibilityStatement\Framework;
+
+new ConformanceTarget(Standard::Wcag22, ConformanceLevel::AA, Framework::CanAscEn301549);   // stronger than required: kept
+new ConformanceTarget(Standard::Wcag20, ConformanceLevel::AA, Framework::CanAscEn301549);   // refused
+```
+
+A target weaker than the one its framework requires — an older version of WCAG or a lower level — is refused.
+`Framework::title()`, `url()` and `language()` name the standard and link to it; `requiredTarget()` gives the weakest
+target it allows, and `ConformanceTarget::meets()` compares two targets. The framework names what the statement is
+made under: it does not say that the law applies to the organisation, which only the organisation can tell.
 
 ## Non-conformities
 
@@ -90,12 +112,13 @@ The constructor refuses, with an `InvalidStatement` whose `reason` says why:
 - a non-conformity whose criterion the target does not measure (`criterion_outside_target`);
 - a status the non-conformities contradict (`status`): `Full` while one counts against conformance, `Partial` or
   `NonConformant` while none does;
-- an evaluation later than the publication (`evaluation_date`);
+- an evaluation later than the publication (`evaluation_date`), a review earlier than it (`review_date`);
 - a blank or too long organisation name (`entity`).
 
-Its parts refuse their own bad values the same way: a text in no language or in a tag that is not one, a feedback
-contact without any channel, an email `phil/email-address` refuses, a telephone that is not one, an address that is
-neither `https://` nor a path of the site.
+Its parts refuse their own bad values the same way: a target weaker than its framework requires
+(`framework_target`), a text in no language or in a tag that is not one, a feedback contact without any channel, an
+email `phil/email-address` refuses, a telephone that is not one, an address that is neither `https://` nor a path of
+the site.
 
 ## The status the non-conformities support
 
