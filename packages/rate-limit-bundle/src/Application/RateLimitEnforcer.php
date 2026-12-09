@@ -32,6 +32,8 @@ use Symfony\Component\RateLimiter\RateLimit;
  * form's submissions count under the key and the form's name, apart from the other requests of the same client. A
  * key longer than 200 bytes is replaced by its SHA-256.
  *
+ * A refusal also counts against the request's key on the penalty limiter of the progressive ban, when it is enabled.
+ *
  * It keeps nothing between requests: the decision the headers are written from travels in a request attribute.
  */
 final readonly class RateLimitEnforcer
@@ -49,6 +51,7 @@ final readonly class RateLimitEnforcer
         private ?EventDispatcherInterface $events = null,
         private ?LoggerInterface $logger = null,
         private ?ClockInterface $clock = null,
+        private ?Banishment $banishment = null,
     ) {
     }
 
@@ -106,7 +109,7 @@ final readonly class RateLimitEnforcer
      */
     public function consume(Request $request, string $limiter, string $key, int $amount, ?string $form = null): Decision
     {
-        $key = $this->bounded($key);
+        $key = self::bounded($key);
         $decision = $this->limiters->get($limiter)->consume($key, $amount, $request)->named($limiter);
 
         if ($decision->accepted) {
@@ -122,6 +125,7 @@ final readonly class RateLimitEnforcer
             return $decision;
         }
 
+        $this->banishment?->penalize($request);
         $this->events?->dispatch(new RateLimitExceeded($limiter, $key, $decision, $route, $form));
         $this->events?->dispatch(new RateLimitExceededEvent($this->rateLimitOf($decision), $limiter, $key));
 
@@ -180,7 +184,10 @@ final readonly class RateLimitEnforcer
         ]);
     }
 
-    private function bounded(string $key): string
+    /**
+     * The key as a limiter receives it: its SHA-256 when it is longer than `MAX_KEY_LENGTH`.
+     */
+    public static function bounded(string $key): string
     {
         return \strlen($key) > self::MAX_KEY_LENGTH ? 'sha256:'.hash('sha256', $key) : $key;
     }

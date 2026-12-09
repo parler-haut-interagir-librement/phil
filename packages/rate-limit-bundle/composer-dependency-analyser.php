@@ -12,13 +12,14 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
  * bundle registers each only when it is installed or configured — phil/ip-anonymizer for the network of the ip keys,
  * the form component for the form extension, security for the user keys, the translation contracts and Twig for the
  * refusal page and the form error, the options resolver the form extension declares its option with, PSR-3 for the
- * warning of a limiter in observation.
+ * warning of a limiter in observation, PSR-6 for the list of the progressive ban.
  */
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
     ->addPathToScan(__DIR__.'/tests', isDev: true)
     ->ignoreErrorsOnPackages([
         'phil/ip-anonymizer',
+        'psr/cache',
         'psr/log',
         'symfony/form',
         'symfony/options-resolver',

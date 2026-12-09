@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eecf7b64c5c4bf0c9155175a2966462816a8ce5e9d2bc23c5923e65ca8d14c9f -->
+<!-- phil-dev source-sha256=a915f7436a8c6e35b19c199b91866ac5d4f4e9871fb6c15d8b889e4bcdc5ed25 -->
 # Configuration
 
 ```yaml
@@ -27,9 +27,15 @@ phil_rate_limit:
         shared: { service: limiter.anonymous_api }
         sessions: { policy: sliding_window, limit: 30, interval: '1 minute', storage: app.rate_limit_storage }
         search: { policy: sliding_window, limit: 30, interval: '1 minute', observe: true }
+        penalty: { policy: fixed_window, limit: 10, interval: '1 hour' }
     forms:
         contact: contact
         signup: [{ limiter: api, key: ip_route }, contact]
+    ban:                               # needs psr/cache
+        enabled: false
+        penalty: penalty               # the limiter that counts the refusals of a key
+        duration: '1 hour'
+        cache_pool: null               # the bundle's cache_pool when null
 ```
 
 ## Options
@@ -46,6 +52,10 @@ phil_rate_limit:
 | `network.ipv4_prefix`, `network.ipv6_prefix` | `32`, `64` | Les préfixes gardés. |
 | `limiters` | `{}` | Les limiteurs, par nom : de 1 à 64 lettres, chiffres, `_`, `.` et `-`. |
 | `forms` | `{}` | Les règles des formulaires par nom de formulaire. |
+| `ban.enabled` | `false` | Le bannissement progressif. |
+| `ban.penalty` | `null` | Le limiteur qui compte les refus d'une clé ; requis avec le bannissement. |
+| `ban.duration` | `1 hour` | La durée d'un bannissement : un temps relatif que PHP lit, d'une seconde ou plus. |
+| `ban.cache_pool` | `null` | Le pool de cache des bannissements ; le `cache_pool` du bundle quand null. |
 
 ## Formulaires de connexion
 
@@ -107,6 +117,33 @@ phil_rate_limit:
 
 Un limiteur d'un autre paquet ou de l'application observe avec `observe: true` dans son étiquette. À côté d'un limiteur
 appliqué, un limiteur observé n'arrête jamais la requête ; celui qui est appliqué la refuse toujours.
+
+## Bannir une clé trop souvent refusée
+
+Un 429 ralentit un client ; il n'arrête pas celui qui insiste. Avec le bannissement, chaque refus d'un limiteur du
+bundle — sur une route, le `#[RateLimit]` d'un contrôleur ou un formulaire — consomme sur le limiteur de pénalité pour
+la clé de la requête. Quand le limiteur de pénalité refuse, la clé est bannie pour `duration` : chaque requête de la clé
+reçoit un 429 sur `kernel.request`, après le routeur et avant le pare-feu, avec les secondes restantes en `Retry-After`
+et sans en-têtes `RateLimit`. Une requête bannie n'authentifie rien, n'atteint aucun contrôleur et ne compte sur aucun
+limiteur.
+
+```yaml
+phil_rate_limit:
+    limiters:
+        penalty: { policy: fixed_window, limit: 10, interval: '1 hour' }
+    ban: { enabled: true, penalty: penalty, duration: '1 hour' }
+```
+
+Dix refus en une heure, puis une heure sans réponse. Le limiteur de pénalité est un limiteur comme un autre, avec sa
+politique, son stockage et son verrou. Sa stratégie de clé est la clé bannie : `ip` par défaut, `ip_route` pour bannir
+un client d'une seule route, ou un service `KeyResolver` qui n'a pas besoin de l'utilisateur. La construction refuse
+`user` et `user_or_ip` : le pare-feu n'a pas encore trouvé l'utilisateur quand un bannissement est vérifié. Un
+bannissement distribue `Application\Event\KeyBanned`, avec le limiteur de pénalité, la clé hachée, les secondes et la
+route, et journalise un avertissement sur le canal `rate_limit`, jamais avec la clé.
+
+Un limiteur de pénalité avec `observe: true` ne bannit rien : il journalise le bannissement qu'il aurait fait, pour
+mesurer la limite d'abord. Les bannissements vivent dans `ban.cache_pool`, tenu à un stockage partagé par les serveurs
+comme les limiteurs. Les refus des limiteurs propres au framework, hors du bundle, ne sont pas des pénalités.
 
 ## Un stockage partagé par les serveurs
 

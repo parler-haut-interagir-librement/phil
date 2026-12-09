@@ -26,14 +26,17 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
  *         forms: { policy: token_bucket, limit: 3, rate: { interval: '10 minutes' } }
  *         strict: { policy: compound, limiters: [api, login] }
  *         search: { policy: sliding_window, limit: 30, interval: '1 minute', observe: true }
+ *         penalty: { policy: fixed_window, limit: 10, interval: '1 hour' }
  *     forms:
  *         contact: forms
+ *     ban: { enabled: true, penalty: penalty, duration: '1 hour' }
  * ```
  *
  * The bundle builds the limiters over `symfony/rate-limiter`, their state in a cache pool, and collects those of other
  * packages tagged `phil_rate_limit.limiter`. Symfony's `#[RateLimit]`, the route default `_rate_limit` and the form
  * option `rate_limit` name them; a refusal is answered `429 Too Many Requests` with `Retry-After` and the rate-limit headers,
- * as a problem in JSON to an API, a Twig page to the others.
+ * as a problem in JSON to an API, a Twig page to the others. With the ban enabled, a key refused too often is refused
+ * before the firewall for a while.
  */
 final class PhilRateLimitBundle extends AbstractBundle
 {
@@ -73,6 +76,17 @@ final class PhilRateLimitBundle extends AbstractBundle
         $this->limiters($children);
 
         $children
+            ->arrayNode('ban')
+                ->info('The progressive ban: a key whose refusals pass the penalty limit is refused before the firewall for a while.')
+                ->canBeEnabled()
+                ->children()
+                    ->scalarNode('penalty')->info('The limiter that counts the refusals of a key, such as one of 10 an hour; its key strategy is the one banned, and cannot read the signed-in user.')->defaultNull()->end()
+                    ->scalarNode('duration')->info("How long a ban lasts, such as '1 hour'.")->defaultValue('1 hour')->cannotBeEmpty()->end()
+                    ->scalarNode('cache_pool')->info("The cache pool of the bans, instead of the bundle's.")->defaultNull()->end()
+                ->end()
+            ->end();
+
+        $children
             ->arrayNode('forms')
                 ->info('The rate limits of forms by name: a limiter\'s name, or a list of rules of "limiter", "amount" and "key".')
                 ->useAttributeAsKey('name')
@@ -87,7 +101,7 @@ final class PhilRateLimitBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @phpstan-var array{secret: string, headers: string, error_template: string, cache_pool: string, lock_factory: string|null, single_server: bool, network: array{enabled: bool, ipv4_prefix: int, ipv6_prefix: int}, limiters: array<array-key, array{policy: string|null, service: string|null, limit: int|null, interval: string|null, rate: array{interval: string|null, amount: int}, anchor_at: string|null, limiters: list<string>, key: string, amount: int, cache_pool: string|null, storage: string|null, lock_factory: string|null, observe: bool}>, forms: array<array-key, mixed>} $config */
+        /** @phpstan-var array{secret: string, headers: string, error_template: string, cache_pool: string, lock_factory: string|null, single_server: bool, network: array{enabled: bool, ipv4_prefix: int, ipv6_prefix: int}, ban: array{enabled: bool, penalty: string|null, duration: string, cache_pool: string|null}, limiters: array<array-key, array{policy: string|null, service: string|null, limit: int|null, interval: string|null, rate: array{interval: string|null, amount: int}, anchor_at: string|null, limiters: list<string>, key: string, amount: int, cache_pool: string|null, storage: string|null, lock_factory: string|null, observe: bool}>, forms: array<array-key, mixed>} $config */
         RateLimitServices::register($builder, $config);
     }
 

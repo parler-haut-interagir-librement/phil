@@ -84,6 +84,13 @@ final class TestKernel extends Kernel
             'forms' => ['contact' => 'forms'],
         ]);
 
+        if ('ban' === $this->environment) {
+            $container->extension('phil_rate_limit', [
+                'limiters' => ['penalty' => ['policy' => 'fixed_window', 'limit' => 1, 'interval' => '1 hour']],
+                'ban' => ['penalty' => 'penalty', 'duration' => '2 hours'],
+            ]);
+        }
+
         // The 429 responses the tests ask for are logged; the default logger would print them.
         $services = $container->services();
         $services->set('logger', NullLogger::class);

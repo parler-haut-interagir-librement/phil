@@ -4,19 +4,23 @@ declare(strict_types=1);
 
 namespace Phil\RateLimitBundle\Tests\Unit;
 
+use DateMalformedStringException;
 use InvalidArgumentException;
 use LogicException;
 use Phil\IpAnonymizer\Truncation;
 use Phil\RateLimit\RateLimitGuard;
+use Phil\RateLimitBundle\Application\Banishment;
 use Phil\RateLimitBundle\Application\Contract\KeyResolver;
 use Phil\RateLimitBundle\Application\KeyResolvers;
 use Phil\RateLimitBundle\Application\Limiters;
 use Phil\RateLimitBundle\Application\RateLimitEnforcer;
 use Phil\RateLimitBundle\Application\RateLimitHeaders;
 use Phil\RateLimitBundle\Domain\HeaderStyle;
+use Phil\RateLimitBundle\Infrastructure\Ban\CacheBanList;
 use Phil\RateLimitBundle\Infrastructure\DependencyInjection\LimitersPass;
 use Phil\RateLimitBundle\Infrastructure\DependencyInjection\RateLimitServices;
 use Phil\RateLimitBundle\Infrastructure\Form\RateLimitTypeExtension;
+use Phil\RateLimitBundle\Infrastructure\Http\BanListener;
 use Phil\RateLimitBundle\Infrastructure\Http\RateLimitCacheWarmer;
 use Phil\RateLimitBundle\Infrastructure\Http\RateLimitListener;
 use Phil\RateLimitBundle\Infrastructure\Http\TooManyRequestsResponder;
@@ -198,6 +202,14 @@ final class PhilRateLimitBundleTest extends TestCase
             'path "phil_rate_limit.limiters.api.rate.amount". Should be greater than or equal to 1' => ['limiters' => ['api' => ['policy' => 'token_bucket', 'limit' => 1, 'rate' => ['interval' => '1 minute', 'amount' => 0]]]],
             'Should be greater than or equal to 1' => ['limiters' => ['api' => ['policy' => 'no_limit', 'amount' => 0]]],
             'The path "phil_rate_limit.limiters.api.key" cannot contain an empty value' => ['limiters' => ['api' => ['policy' => 'no_limit', 'key' => '']]],
+            'phil_rate_limit.ban.penalty: name the limiter that counts the refusals of a key.' => ['ban' => true],
+            'phil_rate_limit.ban.penalty: "nope" is not a limiter declared beside it.' => ['ban' => ['penalty' => 'nope']],
+            'phil_rate_limit.ban.penalty: the key "user" of "penalty" reads the signed-in user, whom the firewall has not found when a ban is checked; give the limiter the key ip, ip_route or a KeyResolver service.' => ['limiters' => ['penalty' => ['policy' => 'no_limit', 'key' => 'user']], 'ban' => ['penalty' => 'penalty']],
+            'phil_rate_limit.ban.penalty: the key "user_or_ip" of "penalty" reads the signed-in user' => ['limiters' => ['penalty' => ['policy' => 'no_limit', 'key' => 'user_or_ip']], 'ban' => ['penalty' => 'penalty']],
+            'phil_rate_limit.ban.duration: "often" is not a duration of a second or more.' => ['limiters' => ['penalty' => ['policy' => 'no_limit']], 'ban' => ['penalty' => 'penalty', 'duration' => 'often']],
+            'phil_rate_limit.ban.duration: "-1 hour" is not a duration of a second or more.' => ['limiters' => ['penalty' => ['policy' => 'no_limit']], 'ban' => ['penalty' => 'penalty', 'duration' => '-1 hour']],
+            'phil_rate_limit.ban.duration: "+0 seconds" is not a duration of a second or more.' => ['limiters' => ['penalty' => ['policy' => 'no_limit']], 'ban' => ['penalty' => 'penalty', 'duration' => '+0 seconds']],
+            'The path "phil_rate_limit.ban.duration" cannot contain an empty value' => ['ban' => ['duration' => '']],
         ];
 
         foreach ($cases as $message => $config) {
@@ -225,6 +237,13 @@ final class PhilRateLimitBundleTest extends TestCase
             self::fail('A form rule of another shape is refused.');
         } catch (InvalidConfigurationException $invalidConfigurationException) {
             self::assertInstanceOf(InvalidArgumentException::class, $invalidConfigurationException->getPrevious());
+        }
+
+        try {
+            $this->load(['limiters' => ['penalty' => ['policy' => 'no_limit']], 'ban' => ['penalty' => 'penalty', 'duration' => 'often']]);
+            self::fail('A duration PHP cannot read is refused.');
+        } catch (InvalidConfigurationException $invalidConfigurationException) {
+            self::assertInstanceOf(DateMalformedStringException::class, $invalidConfigurationException->getPrevious());
         }
     }
 
@@ -256,6 +275,51 @@ final class PhilRateLimitBundleTest extends TestCase
         $container = $this->load(['single_server' => true, 'limiters' => ['pooled' => ['policy' => 'fixed_window', 'limit' => 1, 'interval' => '1 minute']]]);
 
         self::assertFalse($container->hasParameter(RateLimitGuard::STORES_PARAMETER));
+    }
+
+    public function testTheBan(): void
+    {
+        $container = $this->load([
+            'limiters' => ['penalty' => ['policy' => 'fixed_window', 'limit' => 10, 'interval' => '1 hour', 'key' => 'ip_route']],
+            'ban' => ['penalty' => 'penalty', 'duration' => '1 second'],
+        ]);
+
+        $list = $container->getDefinition(RateLimitServices::BAN_LIST);
+        self::assertSame(CacheBanList::class, $list->getClass());
+        self::assertEquals([new Reference('cache.app')], $list->getArguments());
+
+        $banishment = $container->getDefinition(Banishment::class);
+        self::assertEquals([new Reference(Limiters::class), new Reference(KeyResolvers::class), new Reference(RateLimitServices::BAN_LIST), 'penalty', 1, new Reference('event_dispatcher', ContainerInterface::IGNORE_ON_INVALID_REFERENCE), new Reference('logger', ContainerInterface::IGNORE_ON_INVALID_REFERENCE)], $banishment->getArguments());
+        self::assertSame([['channel' => 'rate_limit']], $banishment->getTag('monolog.logger'));
+
+        $listener = $container->getDefinition(BanListener::class);
+        self::assertEquals([new Reference(Banishment::class)], $listener->getArguments());
+        self::assertSame([['event' => 'kernel.request', 'method' => 'onKernelRequest', 'priority' => BanListener::PRIORITY]], $listener->getTag('kernel.event_listener'));
+
+        self::assertEquals(new Reference(Banishment::class), $container->getDefinition(RateLimitEnforcer::class)->getArgument('$banishment'));
+        self::assertSame(['cache.app' => 'phil_rate_limit.limiters.penalty (its cache pool)'], $container->getParameter(RateLimitServices::REQUIRED_PARAMETER));
+        self::assertSame(['store' => 'cache.app', 'switch' => null], RateLimitGuard::watched($container)['phil_rate_limit.ban.cache_pool'] ?? null);
+    }
+
+    public function testTheBansInTheirOwnPool(): void
+    {
+        $container = $this->load(['limiters' => ['penalty' => ['policy' => 'no_limit']], 'ban' => ['penalty' => 'penalty', 'cache_pool' => 'cache.bans']]);
+
+        self::assertEquals([new Reference('cache.bans')], $container->getDefinition(RateLimitServices::BAN_LIST)->getArguments());
+        self::assertSame(3600, $container->getDefinition(Banishment::class)->getArgument(4), 'A ban lasts an hour by default.');
+        self::assertSame(['cache.app' => 'phil_rate_limit.limiters.penalty (its cache pool)', 'cache.bans' => 'phil_rate_limit.ban (its cache pool)'], $container->getParameter(RateLimitServices::REQUIRED_PARAMETER));
+        self::assertSame(['phil_rate_limit.ban.cache_pool' => ['store' => 'cache.bans', 'switch' => null]], RateLimitGuard::watched($container));
+        self::assertFalse($this->load(['single_server' => true, 'limiters' => ['penalty' => ['policy' => 'no_limit']], 'ban' => ['penalty' => 'penalty']])->hasParameter(RateLimitGuard::STORES_PARAMETER));
+    }
+
+    public function testNoBanByDefault(): void
+    {
+        $container = $this->load(['ban' => ['penalty' => 'nope', 'enabled' => false]]);
+
+        self::assertFalse($container->hasDefinition(Banishment::class));
+        self::assertFalse($container->hasDefinition(BanListener::class));
+        self::assertFalse($container->hasDefinition(RateLimitServices::BAN_LIST));
+        self::assertCount(5, $container->getDefinition(RateLimitEnforcer::class)->getArguments());
     }
 
     public function testTheBundleGuardsItsStores(): void

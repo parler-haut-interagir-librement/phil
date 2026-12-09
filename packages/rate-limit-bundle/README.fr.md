@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a990e0331bf434ed223426036ab852ef8247b287ea4a5d5e74c35f0054dd81d2 -->
+<!-- phil-dev source-sha256=94a5aab6a8fc997fb781e670bc3e79d48cdc936e87bee5b61732beea800c71da -->
 # phil/rate-limit-bundle
 
 **Des limites de débit déclarées sur les contrôleurs, les routes et les formulaires Symfony.**
@@ -24,6 +24,7 @@ navigateur, une erreur sur le formulaire. Chaque refus est réparti comme un év
 | L'événement `RateLimitExceeded` et le `RateLimitExceededEvent` de Symfony, les limiteurs d'autres paquets par étiquette | Implémenté et testé |
 | Les limiteurs en observation : l'événement `RateLimitObserved` et un avertissement, sans refus | Implémenté et testé |
 | Un stockage propre à chaque serveur refusé en `prod`, avec la garde de phil/rate-limit | Implémenté et testé |
+| Bannissement progressif : une limite de pénalité sur les refus, puis la clé refusée avant le pare-feu pour un temps, l'événement `KeyBanned` | Implémenté et testé |
 
 ## Documentation
 
@@ -79,8 +80,8 @@ les API, les autres formulaires, les contrôleurs et les routes. Voir [Formulair
 
 PHP 8.5 ou plus récent et Symfony 8.2 ou plus récent avec FrameworkBundle et son `rate_limiter` ; TwigBundle pour la page de refus, le
 composant de formulaire pour les formulaires, la sécurité pour les clés d'utilisateur, phil/ip-anonymizer pour les clés
-de réseau, un journal PSR-3 pour les avertissements d'un limiteur en observation. phil/rate-limit, requis, garde les
-stockages en production.
+de réseau, un journal PSR-3 pour les avertissements d'un limiteur en observation, psr/cache pour le bannissement
+progressif. phil/rate-limit, requis, garde les stockages en production.
 
 ## Contribuer
 
