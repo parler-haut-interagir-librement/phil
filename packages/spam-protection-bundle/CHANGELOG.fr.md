@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=557c4cfb0a8e635d89fe518f292a054834a11a9aa2d2422151eb5fdc4b43f2c3 -->
+<!-- phil-dev source-sha256=2581c3c900ef324e2d61f2dd61bb0e74b1d103900473a1238e04cd368c23b7d2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,23 @@
 Tous les changements notables de `phil/spam-protection-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- La configuration `previous_secrets` : les secrets que `secret` a remplacés, du plus récent au plus ancien, sept au
+  plus. Ils lisent encore les jetons signés sous eux, par le `TokenCodec` de `phil/spam-protection` 0.2, pour qu'un
+  changement de secret garde les formulaires déjà rendus ; `SubmissionInspector::configured()` les prend en dernier
+  argument.
+- `ClientKey` prend les secrets précédents après le secret actif, et `ClientKey::former()` donne les clés que le client
+  avait sous eux ; `Submission::$formerClients` les porte jusqu'à la limite de débit.
+
+### Modifié
+
+- `SubmissionRateLimiter::consume()` prend un troisième paramètre, `array $formerClients = []` : un limiteur maison
+  l'ajoute. `SymfonySubmissionRateLimiter` lit chaque ancienne clé par une demande de zéro jeton et refuse quand l'une
+  a épuisé sa limite, pour qu'un changement de secret ne libère jamais un client au-delà de sa limite.
 
 ## 0.3.2-alpha - 2026-12-01
 

@@ -182,6 +182,32 @@ final class SubmissionInspectorTest extends TestCase
         self::assertSame(['contact|a' => 2], $limiter->counts);
     }
 
+    /**
+     * After a rotation, a form rendered under the secret replaced still comes back, and the rate limit reads the keys
+     * the client had before.
+     */
+    public function testAConfiguredInspectorReadsTheTokensOfThePreviousSecrets(): void
+    {
+        $limiter = new CountingRateLimiter(1);
+        $before = SubmissionInspector::configured(self::SECRET, $this->clock, $this->used, 0, 10, 0, null, [], false)->protect('contact');
+        $rotated = SubmissionInspector::configured('a new secret of sixteen bytes', $this->clock, $this->used, 0, 10, 0, null, [], false, $limiter, null, [self::SECRET]);
+
+        self::assertSame([], $rotated->inspect(new Submission('contact', null, $before->token, null, [], 'new', ['old']))->signals);
+        self::assertSame(['contact|old'], $limiter->formerRead);
+        self::assertNull(new TokenCodec(self::SECRET)->decode($rotated->protect('contact')->token), 'The new tokens are signed under the new secret.');
+        self::assertSame([Signal::TokenForged], SubmissionInspector::configured('a new secret of sixteen bytes', $this->clock, $this->used, 0, 10, 0, null, [], false)->inspect(new Submission('contact', null, $before->token, null))->signals, 'Once the old secret is dropped, its tokens are forged ones.');
+    }
+
+    public function testAFormerKeyOverItsLimitRateLimits(): void
+    {
+        $limiter = new CountingRateLimiter(1);
+        $inspector = $this->inspector(limiter: $limiter);
+        $inspector->inspect(new Submission('contact', null, null, null, [], 'old'));
+
+        self::assertTrue($inspector->inspect(new Submission('contact', null, null, null, [], 'new', ['old']))->has(Signal::RateLimited));
+        self::assertSame(['contact|old' => 1, 'contact|new' => 1], $limiter->counts, 'The former key is read, not counted.');
+    }
+
     private function inspector(int $proof = 0, ?ContentRules $content = null, ?int $limit = null, ?CountingRateLimiter $limiter = null): SubmissionInspector
     {
         return new SubmissionInspector(

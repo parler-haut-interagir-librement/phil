@@ -11,7 +11,10 @@ namespace Phil\SpamProtectionBundle\Application;
 interface SubmissionRateLimiter
 {
     /**
-     * Counts one submission of the form by the client; `false` when it goes over the limit.
+     * Counts one submission of the form by the client; `false` when it goes over the limit, under its key or under
+     * one it had before a rotation of the secret, which is read and never counted.
+     *
+     * @param list<string> $formerClients
      */
-    public function consume(string $scope, string $client): bool;
+    public function consume(string $scope, string $client, array $formerClients = []): bool;
 }

@@ -167,6 +167,7 @@ final class SpamProtectionTypeExtension extends AbstractTypeExtension
             self::text($form, self::PROOF),
             array_filter(array_map(static fn (string $field): ?string => self::text($form, $field), $contentFields), \is_string(...)),
             $this->clientKey?->current(),
+            $this->clientKey?->former() ?? [],
         ));
 
         if (!$inspection->isSpam()) {
