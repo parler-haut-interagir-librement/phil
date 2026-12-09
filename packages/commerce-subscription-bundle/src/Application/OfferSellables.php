@@ -21,9 +21,10 @@ use Phil\CommerceSubscriptionBundle\Domain\Repository\SubscriptionRepository;
  * - `offer:gold` is one period of the offer `gold`, at its current price, in its tax category — **while the offer is
  *   on sale**: a withdrawn offer stops new subscriptions, and no cart sells it.
  * - `subscription:<id>` is the next period of that subscription, at the price of its renewal tier — even withdrawn,
- *   since a withdrawn offer keeps renewing the subscriptions it has. Only a subscription that is not ended, not
- *   cancelled and awaits no order yet is sold: the line `Subscriptions::order()` places, never a second one. During
- *   a change at once, it is the new tier, which `ProrationOrderProcessor` prorates.
+ *   since a withdrawn offer keeps renewing the subscriptions it has —, or at the price the subscription kept through
+ *   an increase of that tier. Only a subscription that is not ended, not cancelled and awaits no order yet is sold:
+ *   the line `Subscriptions::order()` places, never a second one. During a change at once, it is the new tier, which
+ *   `ProrationOrderProcessor` prorates.
  * - `gift:<id>` is one period of the offer of that gift, a unit per period paid, while the gift awaits its order.
  */
 final readonly class OfferSellables implements SellableResolver
@@ -50,20 +51,26 @@ final readonly class OfferSellables implements SellableResolver
     #[Override]
     public function resolve(SellableReference $reference): ?Sellable
     {
-        $offer = match ($reference->type) {
-            self::SUBSCRIPTION_TYPE => $this->subscriptionOffer($reference->id),
-            self::GIFT_TYPE => $this->giftOffer($reference->id),
-            default => $this->offerOnSale($reference->id),
-        };
+        if (self::SUBSCRIPTION_TYPE === $reference->type) {
+            return $this->subscriptionPeriod($reference);
+        }
+
+        $offer = self::GIFT_TYPE === $reference->type ? $this->giftOffer($reference->id) : $this->offerOnSale($reference->id);
 
         return $offer instanceof Offer ? Sellable::of($reference, $offer->name(), $offer->price, $offer->taxCategory) : null;
     }
 
-    private function subscriptionOffer(string $id): ?Offer
+    private function subscriptionPeriod(SellableReference $reference): ?Sellable
     {
-        $subscription = $this->subscriptions->find($id);
+        $subscription = $this->subscriptions->find($reference->id);
 
-        return $subscription instanceof Subscription && $subscription->awaitsAnOrder() ? $this->offers->find($subscription->renewalOfferCode()) : null;
+        if (!$subscription instanceof Subscription || !$subscription->awaitsAnOrder()) {
+            return null;
+        }
+
+        $offer = $this->offers->find($subscription->renewalOfferCode());
+
+        return $offer instanceof Offer ? Sellable::of($reference, $offer->name(), $subscription->renewalPrice($offer), $offer->taxCategory) : null;
     }
 
     private function giftOffer(string $id): ?Offer

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=099a94b2bdee5698b4a714fb6575e9332f75c071147851a757f73514399ca12f -->
+<!-- phil-dev source-sha256=06c95f03f342eaa35084eb64a0e9cc929eb05667ab9ce143d1409f1967fab293 -->
 # Configuration
 
 L'alias de l'extension est `phil_commerce_subscription`.
@@ -10,6 +10,10 @@ phil_commerce_subscription:
     abandon_pending_after_days: 7   # the default
     immediate_downgrades: false     # the default
     gift_redeem_within_days: 365    # the default
+    price_increases:
+        minimum_notice_days: 30     # the default
+        maximum_notice_days: 90     # the default
+        refusal_days: 30            # the default
     delivery_addresses:
         retention_days: 90          # the default
         phone_required_methods: []  # the default
@@ -26,6 +30,9 @@ phil_commerce_subscription:
 | `abandon_pending_after_days` | entier, de 1 à 365 | `7` | Combien de jours un abonnement dont la première période n'a jamais été payée reste en attente avant que `sweep()` y mette fin |
 | `immediate_downgrades` | booléen | `false` | Si `changeNow()` vers un palier inférieur prend effet sur-le-champ, au prorata, plutôt qu'au renouvellement suivant |
 | `gift_redeem_within_days` | entier, de 1 à 3650 | `365` | Combien de jours le code d'un cadeau payé permet de l'échanger |
+| `price_increases.minimum_notice_days` | entier, de 0 à 365 | `30` | Combien de jours au moins séparent l'avis d'une hausse de prix du moment où elle s'applique ; voir [Hausses de prix](price-increases.md) |
+| `price_increases.maximum_notice_days` | entier, de 0 à 365, pas moins que le minimum | `90` | Combien de jours au plus une hausse de prix est annoncée d'avance |
+| `price_increases.refusal_days` | entier, de 0 à 365 | `30` | Combien de jours après son entrée en vigueur l'abonné peut encore refuser une hausse de prix |
 | `delivery_addresses.retention_days` | entier, de 1 à 3650 | `90` | Combien de jours après le dernier envoi une adresse de livraison est effacée : à la fin de l'abonnement pour la sienne, au départ de l'envoi pour une copie |
 | `delivery_addresses.phone_required_methods` | liste de chaînes | `[]` | Les modes de livraison dont le transporteur demande un numéro de téléphone ; tout autre mode n'en garde aucun |
 | `delivery_addresses.purge_batch` | entier, de 1 à 10000 | `500` | Combien d'adresses et de copies chaque lot d'une purge efface |
@@ -41,6 +48,7 @@ phil_commerce_subscription:
 | `Application\ProrationOrderProcessor` | Calcule au prorata les lignes `subscription:<id>` ; étiqueté `phil_commerce.order_processor` après les options et les promotions, avant les taxes |
 | `Application\Subscriptions` (public) | Abonne, commande, enregistre les paiements, annule, change de palier au renouvellement ou sur-le-champ, balaie ; informe `FeatureAccess` de chaque changement |
 | `Application\Gifts` (public) | Achète, commande, paie, annule et échange les cadeaux |
+| `Application\PriceIncreases` (public) | Annonce une hausse de prix, liste les abonnés à qui un avis est dû, note les avis envoyés et les refus ; avise `FeatureAccess` d'un refus |
 | `Application\Seats` (public) | Attribue et libère les places de l'abonnement d'une organisation |
 | `Application\FeatureAccess` (public, étiqueté `kernel.reset`) | Les fonctionnalités qu'un abonné peut utiliser, lues une seule fois par abonné jusqu'à un changement ou une remise à zéro ; reçoit l'`OrganizationMembership` de l'application quand elle en déclare un, et l'horloge `clock` du conteneur pour les étapes de relance |
 | `Application\DeliveryAddresses` (public) | Les adresses de livraison des abonnements et leurs copies dans chaque commande, leur effacement et leur purge ; donné à `Subscriptions`, qui fige l'adresse de chaque commande qu'il passe |
@@ -54,10 +62,12 @@ phil_commerce_subscription:
 | `Infrastructure\Doctrine\DoctrineGiftRepository`, avec l'alias (public) `GiftRepository` | Avec DoctrineBundle seulement |
 | `Infrastructure\Doctrine\DoctrineSeatRepository`, avec l'alias (public) `SeatRepository` | Avec DoctrineBundle seulement |
 | `Infrastructure\Doctrine\DoctrineDeliveryAddressRepository`, avec l'alias (public) `DeliveryAddressRepository` | Avec DoctrineBundle seulement |
+| `Infrastructure\Doctrine\DoctrinePriceIncreaseRepository`, avec l'alias (public) `PriceIncreaseRepository` | Avec DoctrineBundle seulement |
 
 Avec DoctrineBundle, le module ajoute en tête la correspondance par attributs de `Domain\Model`. Générez une migration
 pour les tables `phil_commerce_subscription_offer`, `phil_commerce_subscription`, `phil_commerce_subscription_gift`,
 `phil_commerce_subscription_seat` et `phil_commerce_subscription_order_address`. Les colonnes `delivery_address` et
-`last_shipped_at` de `phil_commerce_subscription` acceptent `NULL` : la migration qui les ajoute à une table existante
-laisse donc ses rangées telles quelles. Sans DoctrineBundle, chaque service lit un dépôt : l'application les déclare
-elle-même, avec ses propres adaptateurs.
+`last_shipped_at` de `phil_commerce_subscription`, et celles d'une [hausse de prix](price-increases.md#stockage),
+acceptent `NULL` ou ont une valeur par défaut : la migration qui les ajoute à une table existante laisse donc ses
+rangées telles quelles. Sans DoctrineBundle, chaque service lit un dépôt : l'application les déclare elle-même, avec ses
+propres adaptateurs.

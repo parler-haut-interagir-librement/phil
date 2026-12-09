@@ -43,7 +43,12 @@
         "symfony/event-dispatcher": "^8.2",
         "symfony/framework-bundle": "^8.2",
         "symfony/http-kernel": "^8.2",
+        "symfony/mailer": "^8.2",
+        "symfony/mime": "^8.2",
         "symfony/process": "^8.2"
+    },
+    "suggest": {
+        "symfony/mailer": "To send the code of each gift card issued by email"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,

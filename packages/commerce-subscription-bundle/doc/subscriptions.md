@@ -105,4 +105,5 @@ With DoctrineBundle, a subscription is one row of `phil_commerce_subscription`.
 | `created_at`, `ended_at` | `DATETIME` | When it started, and ended |
 | `version` | `INTEGER` | Moved on by each write |
 
-The columns of an immediate change and of the credit are described in [Changing tier at once](proration.md#storage).
+The columns of an immediate change and of the credit are described in [Changing tier at once](proration.md#storage),
+those of a price kept through an increase in [Price increases](price-increases.md#storage).

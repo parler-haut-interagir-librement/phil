@@ -6,13 +6,18 @@ namespace Phil\CommerceStoredValueBundle\Tests\Unit;
 
 use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
 use LogicException;
+use Phil\CommerceStoredValueBundle\Application\Contract\GiftCardCodeSender;
+use Phil\CommerceStoredValueBundle\Application\Contract\StoredValueLedger;
+use Phil\CommerceStoredValueBundle\Application\GiftCardCodes;
 use Phil\CommerceStoredValueBundle\Application\GiftCards;
 use Phil\CommerceStoredValueBundle\Application\GiftCardSellables;
 use Phil\CommerceStoredValueBundle\Application\StoreCredits;
 use Phil\CommerceStoredValueBundle\Application\StoredValueGateway;
+use Phil\CommerceStoredValueBundle\Application\StoredValueLiability;
 use Phil\CommerceStoredValueBundle\Application\StoredValuePayments;
 use Phil\CommerceStoredValueBundle\Domain\Repository\InstrumentRepository;
 use Phil\CommerceStoredValueBundle\Infrastructure\Doctrine\DoctrineStoredValueRepository;
+use Phil\CommerceStoredValueBundle\Infrastructure\Mailer\MailerGiftCardCodeSender;
 use Phil\CommerceStoredValueBundle\PhilCommerceStoredValueBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -24,6 +29,7 @@ use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
+use Symfony\Component\Mailer\MailerInterface;
 
 #[CoversClass(PhilCommerceStoredValueBundle::class)]
 final class PhilCommerceStoredValueBundleTest extends TestCase
@@ -34,7 +40,7 @@ final class PhilCommerceStoredValueBundleTest extends TestCase
 
         self::assertSame('phil_commerce_stored_value', $this->extension()->getAlias());
 
-        foreach ([GiftCards::class, StoreCredits::class, StoredValuePayments::class] as $service) {
+        foreach ([GiftCards::class, StoreCredits::class, StoredValuePayments::class, StoredValueLiability::class] as $service) {
             self::assertTrue($container->getDefinition($service)->isPublic(), $service);
             self::assertTrue($container->getDefinition($service)->isAutowired(), $service);
         }
@@ -67,6 +73,10 @@ final class PhilCommerceStoredValueBundleTest extends TestCase
         yield 'an empty label' => [['gift_card' => ['label' => '']]];
         yield 'an empty tax category' => [['gift_card' => ['tax_category' => '']]];
         yield 'no value' => [['gift_card' => ['max_value' => 0]]];
+        yield 'codes mailed from nowhere' => [['code_mail' => ['shop' => 'Gnome']]];
+        yield 'codes mailed from an empty address' => [['code_mail' => ['from' => ' ', 'shop' => 'Gnome']]];
+        yield 'codes mailed for no shop' => [['code_mail' => ['from' => 'shop@example.com']]];
+        yield 'codes mailed for an empty shop' => [['code_mail' => ['from' => 'shop@example.com', 'shop' => ' ']]];
     }
 
     /**
@@ -84,11 +94,45 @@ final class PhilCommerceStoredValueBundleTest extends TestCase
     {
         $container = $this->load([]);
 
-        self::assertSame(DoctrineStoredValueRepository::class, (string) $container->getAlias(InstrumentRepository::class));
-        self::assertTrue($container->getAlias(InstrumentRepository::class)->isPublic());
+        foreach ([InstrumentRepository::class, StoredValueLedger::class] as $port) {
+            self::assertSame(DoctrineStoredValueRepository::class, (string) $container->getAlias($port));
+            self::assertTrue($container->getAlias($port)->isPublic());
+        }
+
         $argument = $container->getDefinition(DoctrineStoredValueRepository::class)->getArgument(0);
         self::assertInstanceOf(Reference::class, $argument);
         self::assertSame('doctrine.orm.entity_manager', (string) $argument);
+    }
+
+    public function testCodesAreMailedOnlyWhenEnabled(): void
+    {
+        $container = $this->load([]);
+
+        self::assertFalse($container->hasDefinition(MailerGiftCardCodeSender::class));
+        self::assertFalse($container->hasDefinition(GiftCardCodes::class));
+        self::assertFalse($container->hasAlias(GiftCardCodeSender::class));
+        self::assertFalse($this->load(['code_mail' => ['enabled' => false, 'from' => 'shop@example.com', 'shop' => 'Gnome']])->hasDefinition(GiftCardCodes::class));
+    }
+
+    /**
+     * Enabled, the codes are mailed through Symfony Mailer, with Doctrine or without.
+     */
+    public function testCodesAreMailedFromTheShop(): void
+    {
+        foreach ([['DoctrineBundle' => DoctrineBundle::class], []] as $bundles) {
+            $container = $this->load(['code_mail' => ['from' => 'shop@example.com', 'from_name' => 'Gnome', 'shop' => 'Le Gnome']], $bundles);
+            $sender = $container->getDefinition(MailerGiftCardCodeSender::class);
+            $mailer = $sender->getArgument(0);
+
+            self::assertInstanceOf(Reference::class, $mailer);
+            self::assertSame(MailerInterface::class, (string) $mailer);
+            self::assertSame(['shop@example.com', 'Le Gnome', 'Gnome'], \array_slice($sender->getArguments(), 1));
+            self::assertSame(MailerGiftCardCodeSender::class, (string) $container->getAlias(GiftCardCodeSender::class));
+            self::assertTrue($container->getDefinition(GiftCardCodes::class)->isPublic());
+            self::assertTrue($container->getDefinition(GiftCardCodes::class)->isAutowired());
+        }
+
+        self::assertSame(['shop@example.com', 'Gnome', null], \array_slice($this->load(['code_mail' => ['from' => 'shop@example.com', 'shop' => 'Gnome']])->getDefinition(MailerGiftCardCodeSender::class)->getArguments(), 1), 'no name beside the address');
     }
 
     public function testWithDoctrineTheMappingIsPrepended(): void
@@ -113,7 +157,7 @@ final class PhilCommerceStoredValueBundleTest extends TestCase
 
         self::assertTrue($container->hasDefinition(GiftCardSellables::class));
 
-        foreach ([GiftCards::class, StoreCredits::class, StoredValuePayments::class, StoredValueGateway::class, DoctrineStoredValueRepository::class] as $service) {
+        foreach ([GiftCards::class, StoreCredits::class, StoredValuePayments::class, StoredValueLiability::class, StoredValueGateway::class, DoctrineStoredValueRepository::class] as $service) {
             self::assertFalse($container->hasDefinition($service), $service);
         }
 

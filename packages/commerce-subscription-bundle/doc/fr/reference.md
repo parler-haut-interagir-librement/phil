@@ -1,13 +1,13 @@
-<!-- phil-dev source-sha256=39baf0c6e49172f317106fc6320218d22d0126f7a006d693bcd0dcbf32817339 -->
+<!-- phil-dev source-sha256=74f3dabb38dbec575cb4c526361d86cfd259f5990d1ac6d64a4c002478f6b549 -->
 # Référence
 
 Chaque type public du module.
 
 | Type | Sorte | Rôle |
 |---|---|---|
-| `PhilCommerceSubscriptionBundle` | `final class`, `AbstractBundle` | Alias `phil_commerce_subscription` ; `payment_attempts`, `abandon_pending_after_days`, `immediate_downgrades`, `gift_redeem_within_days`, `delivery_addresses` ; refuse de se charger sans `PhilCommerceBundle` |
+| `PhilCommerceSubscriptionBundle` | `final class`, `AbstractBundle` | Alias `phil_commerce_subscription` ; `payment_attempts`, `abandon_pending_after_days`, `immediate_downgrades`, `gift_redeem_within_days`, `price_increases`, `delivery_addresses` ; refuse de se charger sans `PhilCommerceBundle` |
 | `Domain\Model\Offer` | `final class`, entité Doctrine | Un palier d'une famille : prix, période, essai, catégorie de taxe, fonctionnalités, places |
-| `Domain\Model\Subscription` | `final class`, entité Doctrine | L'abonnement d'un abonné : état, périodes, commande attendue, changement sur-le-champ, crédit reporté, payeur |
+| `Domain\Model\Subscription` | `final class`, entité Doctrine | L'abonnement d'un abonné : état, périodes, commande attendue, changement sur-le-champ, crédit reporté, payeur, prix gardé à travers une hausse |
 | `Domain\Model\Gift` | `final class`, entité Doctrine | Un abonnement offert à quelqu'un d'autre, échangé par un code |
 | `Domain\Model\Seat` | `final class`, entité Doctrine | Un membre qui détient une place de l'abonnement d'une organisation |
 | `Domain\Model\OrderAddress` | `final class`, entité Doctrine | L'adresse de livraison avec laquelle une commande a été passée, figée, et le moment où son envoi est parti |
@@ -30,6 +30,7 @@ Chaque type public du module.
 | `Application\Contract\OrganizationMembership` | interface | Les organisations auxquelles appartient un membre, implémenté par l'application |
 | `Application\Contract\PhoneRequirement` | interface | Si le transporteur d'un mode de livraison demande un numéro de téléphone |
 | `Application\Contract\DeliveryAddressRepository` | interface | Trouve et enregistre les copies dans les commandes ; efface les adresses d'un abonné ; purge celles qui dépassent une date limite |
+| `Application\Contract\PriceIncreaseRepository` | interface | Les abonnements qui se renouvellent à une offre, et ceux à qui l'avis d'une hausse de prix est dû |
 | `Application\DeliveryAddresses` | `final readonly class` | Garde, retire, fige, note les envois, efface et purge les adresses de livraison |
 | `Application\ConfiguredPhoneRequirement` | `final readonly class` | Les modes de livraison configurés comme demandant un numéro de téléphone |
 | `Application\Message\PurgeDeliveryAddresses` | `final readonly class` | Le message de la purge planifiée, qui ne porte rien |
@@ -39,6 +40,8 @@ Chaque type public du module.
 | `Application\OrderedLine` | `final class` | Ce que vaut une ligne du module sur une commande, et les origines de son calcul au prorata |
 | `Application\Subscriptions` | `final readonly class` | Abonne, commande, enregistre les paiements, annule, change de palier au renouvellement ou sur-le-champ, balaie |
 | `Application\Gifts` | `final readonly class` | Achète, commande, paie, annule et échange les cadeaux |
+| `Application\PriceIncreases` | `final readonly class` | Annonce une hausse de prix ou épargne les abonnés actuels, prépare et note les avis, reçoit les refus |
+| `Application\PriceNotice` | `final readonly class` | Ce que l'avis d'une hausse annonce à un abonné : les deux prix, le moment où le nouveau s'applique, jusqu'à quand le refuser |
 | `Application\Seats` | `final readonly class` | Attribue et libère les places |
 | `Application\FeatureAccess` | `final class`, étiquetée `kernel.reset` | Les fonctionnalités qu'un abonné ou un membre peut utiliser, lues une seule fois jusqu'à `forget()` ou `reset()` |
 | `Infrastructure\Doctrine\DoctrineOfferRepository` | `final readonly class` | Les offres par le gestionnaire d'entités |
@@ -46,6 +49,7 @@ Chaque type public du module.
 | `Infrastructure\Doctrine\DoctrineGiftRepository` | `final readonly class` | Les cadeaux par le gestionnaire d'entités |
 | `Infrastructure\Doctrine\DoctrineSeatRepository` | `final readonly class` | Les places par le gestionnaire d'entités |
 | `Infrastructure\Doctrine\DoctrineDeliveryAddressRepository` | `final readonly class` | Les copies par le gestionnaire d'entités ; effacement et purge par des instructions DQL |
+| `Infrastructure\Doctrine\DoctrinePriceIncreaseRepository` | `final readonly class` | Les abonnements d'une hausse de prix par le gestionnaire d'entités |
 | `Infrastructure\Console\PurgeDeliveryAddressesCommand` | `final readonly class` | `phil:commerce-subscription:purge-addresses`, sous un verrou |
 | `Infrastructure\Scheduler\DeliveryAddressSchedule` | `final class` | La planification `phil_commerce_subscription_addresses`, sous un verrou |
 | `Infrastructure\Privacy\DeliveryAddressPrivacy` | `final readonly class`, l'exportateur et l'effaceur de privacy-bundle | Les adresses de livraison dans les demandes d'accès et d'effacement d'un abonné |

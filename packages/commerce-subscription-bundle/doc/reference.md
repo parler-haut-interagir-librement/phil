@@ -4,9 +4,9 @@ Every public type of the module.
 
 | Type | Kind | Role |
 |---|---|---|
-| `PhilCommerceSubscriptionBundle` | `final class`, `AbstractBundle` | Alias `phil_commerce_subscription`; `payment_attempts`, `abandon_pending_after_days`, `immediate_downgrades`, `gift_redeem_within_days`, `delivery_addresses`; refuses to load without `PhilCommerceBundle` |
+| `PhilCommerceSubscriptionBundle` | `final class`, `AbstractBundle` | Alias `phil_commerce_subscription`; `payment_attempts`, `abandon_pending_after_days`, `immediate_downgrades`, `gift_redeem_within_days`, `price_increases`, `delivery_addresses`; refuses to load without `PhilCommerceBundle` |
 | `Domain\Model\Offer` | `final class`, Doctrine entity | A tier of a family: price, period, trial, tax category, features, seats |
-| `Domain\Model\Subscription` | `final class`, Doctrine entity | A subscriber's subscription: state, periods, awaited order, immediate change, credit carried over, payer |
+| `Domain\Model\Subscription` | `final class`, Doctrine entity | A subscriber's subscription: state, periods, awaited order, immediate change, credit carried over, payer, price kept through an increase |
 | `Domain\Model\Gift` | `final class`, Doctrine entity | A subscription offered to someone else, redeemed by a code |
 | `Domain\Model\Seat` | `final class`, Doctrine entity | A member holding a seat of an organization's subscription |
 | `Domain\Model\OrderAddress` | `final class`, Doctrine entity | The delivery address an order was placed with, frozen, and when its shipment left |
@@ -29,6 +29,7 @@ Every public type of the module.
 | `Application\Contract\OrganizationMembership` | interface | The organizations a member belongs to, implemented by the application |
 | `Application\Contract\PhoneRequirement` | interface | Whether the carrier of a delivery method asks for a telephone number |
 | `Application\Contract\DeliveryAddressRepository` | interface | Finds and stores the copies in the orders; erases a subscriber's addresses; purges those past a cutoff |
+| `Application\Contract\PriceIncreaseRepository` | interface | The subscriptions renewing at an offer, and those owed the notice of a price increase |
 | `Application\DeliveryAddresses` | `final readonly class` | Keeps, removes, freezes, records shipments, erases and purges delivery addresses |
 | `Application\ConfiguredPhoneRequirement` | `final readonly class` | The delivery methods configured as asking for a telephone number |
 | `Application\Message\PurgeDeliveryAddresses` | `final readonly class` | The message of the scheduled purge, carrying nothing |
@@ -39,12 +40,15 @@ Every public type of the module.
 | `Application\Subscriptions` | `final readonly class` | Subscribes, orders, records payments, cancels, changes tier at renewal or at once, sweeps |
 | `Application\Gifts` | `final readonly class` | Buys, orders, pays, cancels and redeems gifts |
 | `Application\Seats` | `final readonly class` | Assigns and releases seats |
+| `Application\PriceIncreases` | `final readonly class` | Announces a price increase or spares current subscribers, draws up and records the notices, takes the refusals |
+| `Application\PriceNotice` | `final readonly class` | What the notice of an increase tells one subscriber: both prices, when the new one applies, until when to refuse it |
 | `Application\FeatureAccess` | `final class`, tagged `kernel.reset` | The features a subscriber or a member may use, read once until `forget()` or `reset()` |
 | `Infrastructure\Doctrine\DoctrineOfferRepository` | `final readonly class` | Offers through the entity manager |
 | `Infrastructure\Doctrine\DoctrineSubscriptionRepository` | `final readonly class` | Subscriptions through the entity manager |
 | `Infrastructure\Doctrine\DoctrineGiftRepository` | `final readonly class` | Gifts through the entity manager |
 | `Infrastructure\Doctrine\DoctrineSeatRepository` | `final readonly class` | Seats through the entity manager |
 | `Infrastructure\Doctrine\DoctrineDeliveryAddressRepository` | `final readonly class` | Copies through the entity manager; erasure and purge by DQL statements |
+| `Infrastructure\Doctrine\DoctrinePriceIncreaseRepository` | `final readonly class` | The subscriptions of a price increase through the entity manager |
 | `Infrastructure\Console\PurgeDeliveryAddressesCommand` | `final readonly class` | `phil:commerce-subscription:purge-addresses`, under a lock |
 | `Infrastructure\Scheduler\DeliveryAddressSchedule` | `final class` | The schedule `phil_commerce_subscription_addresses`, under a lock |
 | `Infrastructure\Privacy\DeliveryAddressPrivacy` | `final readonly class`, privacy-bundle's exporter and eraser | The delivery addresses in a subscriber's access and erasure requests |

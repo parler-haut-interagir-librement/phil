@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=078a1e1cd5835efef64abc1deac2e8f43056d2e4487f015b76720a1d82fa26cb -->
+<!-- phil-dev source-sha256=90a826890b213cf74219092c14639ff6e585a6b7e622bd76c76a1f629b543b50 -->
 # Portée
 
 Les abonnements pour le noyau du commerce : des offres en paliers d'une famille, des périodes de facturation, des
@@ -17,6 +17,7 @@ payants, ou des paliers de soutien, dans un seul modèle.
 | Cadeaux | Un acheteur paie, un code s'échange, le bénéficiaire désigné par un identifiant stable ; renouvelé aux frais de l'acheteur ou terminé à son terme | Implémenté et testé ([gifts.md](gifts.md)) |
 | Organisations | Un abonnement qui ouvre ses fonctionnalités à chaque membre d'une organisation, par un port de l'application, avec des places facultatives | Implémenté et testé ([organizations.md](organizations.md)) |
 | Fonctionnalités par palier | `FeatureAccess`, lu par l'application pour ouvrir ou fermer une fonctionnalité | Implémenté et testé ([features.md](features.md)) |
+| Hausses de prix | L'offre change de prix tout de suite pour les nouveaux abonnés ; les abonnés actuels gardent leur prix jusqu'à l'avis, de 30 à 90 jours d'avance par défaut, ou pour de bon ; un refus annule sans frais | Implémenté et testé ([price-increases.md](price-increases.md)) |
 
 ## Ce qu'il laisse à d'autres paquets
 

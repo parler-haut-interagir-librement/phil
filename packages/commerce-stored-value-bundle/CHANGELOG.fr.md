@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=575008de69cc8090d926365ccf7e2c0be361b329a763693afb94d697c8997ea6 -->
+<!-- phil-dev source-sha256=67f264b0f0cae6b8772583d5ebba38366de7d373aab9f9c2a46f3c5b00d6fd68 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,22 @@ Tous les changements notables de `phil/commerce-stored-value-bundle` sont consig
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.4-alpha.
+
+### Ajouté
+
+- Le code de chaque carte-cadeau qui vient d'être émise envoyé par courriel, `GiftCardCodes::send()`, à l'acheteur ou à
+  la personne à qui la carte est destinée, avec le nom et le message de l'acheteur (`GiftCardRecipient`), par le port
+  `GiftCardCodeSender`. Son adaptateur `MailerGiftCardCodeSender` l'envoie par Symfony Mailer, en anglais ou en
+  français, en une partie texte brut et une partie HTML sans image, lien ni pistage ; il est enregistré quand
+  `code_mail` est activé, avec l'adresse d'où partent les codes et le nom de la boutique. `symfony/mailer` est suggéré.
+- La valeur portée par les cartes-cadeaux et le crédit en magasin à un moment, par devise (LS-10) :
+  `StoredValueLiability::at()` additionne, à partir des mouvements jusqu'à ce moment, les soldes de chaque sorte,
+  origine et devise, avec à part la valeur des cartes passées leur échéance, dans `LiabilityLine`. Il les lit par le
+  port `StoredValueLedger`, que `DoctrineStoredValueRepository` implémente.
+
+## 0.2.3-alpha - 2026-12-08
 
 ### Sécurité
 

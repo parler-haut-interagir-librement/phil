@@ -4,15 +4,23 @@ declare(strict_types=1);
 
 namespace Phil\CommerceStoredValueBundle\Infrastructure\Doctrine;
 
+use DateTimeImmutable;
 use Doctrine\Common\EventManager;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Query\Expr\Join;
 use Override;
+use Phil\CommerceStoredValueBundle\Application\Contract\StoredValueLedger;
+use Phil\CommerceStoredValueBundle\Application\InstrumentBalance;
+use Phil\CommerceStoredValueBundle\Domain\Instrument\GiftCardOrigin;
+use Phil\CommerceStoredValueBundle\Domain\Instrument\InstrumentKind;
 use Phil\CommerceStoredValueBundle\Domain\Instrument\MovementKind;
 use Phil\CommerceStoredValueBundle\Domain\Model\Instrument;
 use Phil\CommerceStoredValueBundle\Domain\Model\Movement;
 use Phil\CommerceStoredValueBundle\Domain\Repository\InstrumentRepository;
+use Phil\Money\Currency;
+use Phil\Money\Money;
 
 /**
  * Gift cards, store credits and their movements through Doctrine.
@@ -21,7 +29,7 @@ use Phil\CommerceStoredValueBundle\Domain\Repository\InstrumentRepository;
  * refusing them closes that manager only, and leaves the application's own, with what it holds, open — and the
  * connection usable, the refusal rolled back to a savepoint when the caller had begun a transaction.
  */
-final readonly class DoctrineStoredValueRepository implements InstrumentRepository
+final readonly class DoctrineStoredValueRepository implements InstrumentRepository, StoredValueLedger
 {
     public function __construct(
         private EntityManagerInterface $entityManager,
@@ -113,5 +121,35 @@ final readonly class DoctrineStoredValueRepository implements InstrumentReposito
     public function movementsOf(string $instrument): array
     {
         return $this->entityManager->getRepository(Movement::class)->findBy(['instrument' => $instrument], ['occurredAt' => 'ASC', 'id' => 'ASC']);
+    }
+
+    #[Override]
+    public function balancesAt(DateTimeImmutable $at): array
+    {
+        // The ORM hydrates the enum columns read as scalars into their enums.
+        /** @var list<array{kind: InstrumentKind, origin: ?GiftCardOrigin, currency: string, expiresAt: ?DateTimeImmutable, balance: int|numeric-string}> $rows */
+        $rows = $this->entityManager->createQueryBuilder()
+            ->select('i.kind AS kind', 'i.origin AS origin', 'i.currencyCode AS currency', 'i.expiresAt AS expiresAt', 'SUM(m.amountMinorUnits) AS balance')
+            ->from(Movement::class, 'm')
+            ->join(Instrument::class, 'i', Join::WITH, 'i.id = m.instrument')
+            ->where('m.occurredAt <= :at')
+            // Every column read is grouped on, as PostgreSQL asks.
+            ->groupBy('i.id')
+            ->addGroupBy('i.kind')
+            ->addGroupBy('i.origin')
+            ->addGroupBy('i.currencyCode')
+            ->addGroupBy('i.expiresAt')
+            ->having('SUM(m.amountMinorUnits) <> 0')
+            ->orderBy('i.id', 'ASC')
+            ->setParameter('at', $at)
+            ->getQuery()
+            ->getResult();
+
+        return array_map(static fn (array $row): InstrumentBalance => new InstrumentBalance(
+            $row['kind'],
+            $row['origin'],
+            $row['expiresAt'],
+            Money::of((int) $row['balance'], Currency::of($row['currency'])),
+        ), $rows);
     }
 }

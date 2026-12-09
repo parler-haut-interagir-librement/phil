@@ -67,4 +67,14 @@ final class SubscriptionRefused extends DomainException implements DomainError
     {
         return new self(\sprintf('The carrier of the delivery method "%s" asks for a telephone number.', $method));
     }
+
+    public static function noPriceNoticeOwed(string $id): self
+    {
+        return new self(\sprintf('The subscription %s is owed no notice of a price increase.', $id));
+    }
+
+    public static function priceIncreaseNotRefusable(string $id): self
+    {
+        return new self(\sprintf('The subscription %s has no price increase it may still refuse.', $id));
+    }
 }

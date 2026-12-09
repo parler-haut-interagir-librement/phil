@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=acc0df14ec8859eeccd74b54efe986415708817fcb327c135e594cb603c235d6 -->
+<!-- phil-dev source-sha256=7d9884c5f73db2c3982fb7d1b3c2b7a2d3e2b3cccc06e51652149fd6796600a1 -->
 # phil/commerce-subscription-bundle
 
 **Des offres récurrentes en paliers, avec essais, renouvellement, relances, calcul au prorata, cadeaux et les
@@ -41,6 +41,7 @@ noyau le taxe. L'application lit `FeatureAccess` pour ouvrir ou fermer une fonct
 | L'accès aux fonctionnalités par palier | Implémenté et testé |
 | Les étapes de relance par offre : toutes les fonctionnalités, quelques-unes ou aucune après un certain nombre de jours de retard | Implémenté et testé |
 | Les adresses de livraison : sur l'abonnement, figées dans chaque commande, effacées après le dernier envoi, dans les demandes d'accès et d'effacement | Implémenté et testé |
+| Les hausses de prix annoncées d'avance : les abonnés actuels gardent leur prix jusqu'à l'avis, puis peuvent refuser et annuler | Implémenté et testé |
 | Le stockage sur Doctrine | Implémenté et testé |
 
 ## Documentation
@@ -57,6 +58,7 @@ noyau le taxe. L'application lit `FeatureAccess` pour ouvrir ou fermer une fonct
 | [Fonctionnalités](doc/fr/features.md) | Ce qu'un abonné ou un membre peut utiliser. |
 | [Relance](doc/fr/dunning.md) | Ce qu'un abonné garde tant qu'un renouvellement est en souffrance, étape par étape. |
 | [Adresses de livraison](doc/fr/delivery-addresses.md) | Où vont les envois d'un abonnement, la copie figée dans chaque commande, le numéro de téléphone, l'effacement. |
+| [Hausses de prix](doc/fr/price-increases.md) | Hausser le prix d'une offre : l'avis dû aux abonnés actuels, le moment où le nouveau prix s'applique, le refus. |
 | [Portée](doc/fr/scope.md) | Ce que le module contient, ce qu'il laisse à d'autres paquets et la couture avec eux, et les ports du noyau qu'il implémente. |
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'une application implémente, configure, remplace ou utilise. |
 | [Tests](doc/fr/testing.md) | Comment le module est testé, et comment lancer ses tests. |

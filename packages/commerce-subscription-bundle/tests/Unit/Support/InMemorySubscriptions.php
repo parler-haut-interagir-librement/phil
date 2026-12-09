@@ -6,11 +6,12 @@ namespace Phil\CommerceSubscriptionBundle\Tests\Unit\Support;
 
 use DateTimeImmutable;
 use Override;
+use Phil\CommerceSubscriptionBundle\Application\Contract\PriceIncreaseRepository;
 use Phil\CommerceSubscriptionBundle\Domain\Model\Subscription;
 use Phil\CommerceSubscriptionBundle\Domain\Repository\SubscriptionRepository;
 use Phil\CommerceSubscriptionBundle\Domain\Subscription\SubscriptionState;
 
-final class InMemorySubscriptions implements SubscriptionRepository
+final class InMemorySubscriptions implements SubscriptionRepository, PriceIncreaseRepository
 {
     /** @var list<Subscription> */
     public array $subscriptions = [];
@@ -59,6 +60,19 @@ final class InMemorySubscriptions implements SubscriptionRepository
     public function pendingCreatedBefore(DateTimeImmutable $before, ?int $limit = null): array
     {
         return \array_slice(array_values(array_filter($this->subscriptions, static fn (Subscription $subscription): bool => SubscriptionState::Pending === $subscription->state() && $subscription->createdAt < $before)), 0, $limit);
+    }
+
+    #[Override]
+    public function renewingAt(string $offerCode): array
+    {
+        return array_values(array_filter($this->subscriptions, static fn (Subscription $subscription): bool => SubscriptionState::Ended !== $subscription->state()
+            && \in_array($offerCode, [$subscription->offerCode(), $subscription->renewalOfferCode()], true)));
+    }
+
+    #[Override]
+    public function awaitingPriceNotice(?int $limit = null): array
+    {
+        return \array_slice(array_values(array_filter($this->subscriptions, static fn (Subscription $subscription): bool => $subscription->awaitsPriceNotice())), 0, $limit);
     }
 
     #[Override]

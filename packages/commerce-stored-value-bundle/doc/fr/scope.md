@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=84711aea7135b78f665294d34ba1f5e6a9c88d162d19cb3de0f156b2431b64f5 -->
+<!-- phil-dev source-sha256=ecec5315e4455a8b91e472ee4e24cca6e567e15f5ccfea047d1cd75a6dca7514 -->
 # Portée
 
 La valeur stockée pour le noyau du commerce : les cartes-cadeaux et le crédit en magasin.
@@ -10,7 +10,8 @@ La valeur stockée pour le noyau du commerce : les cartes-cadeaux et le crédit 
 | Crédit en magasin | Un solde par client et par devise, accordé | Implémenté et testé |
 | Paiement | L'un ou l'autre instrument comme paiement du noyau, les paiements partagés, les remboursements vers l'instrument | Implémenté et testé |
 | Mouvements | L'historique de chaque solde | Implémenté et testé |
-| Envoi du code | L'envoi du code à l'acheteur ou au destinataire | Relève de l'application |
+| Envoi du code | L'envoi du code à l'acheteur ou au destinataire par courriel, par un port, avec un adaptateur Symfony Mailer | Implémenté et testé ([stored-value.md](stored-value.md#envoyer-le-code-par-courriel)) |
+| Passif | La valeur portée à un moment, par devise, sorte et origine, la valeur échue à part | Implémenté et testé ([stored-value.md](stored-value.md#la-valeur-portée-à-un-moment)) |
 | Limite de débit | La fréquence à laquelle un code peut être essayé | Relève de l'application, par exemple avec `symfony/rate-limiter` |
 | Cartes physiques | Des cartes imprimées d'avance, activées à la caisse | Pas commencé |
 | Soldes non réclamés | Des rapports sur la valeur jamais dépensée | Pas commencé |

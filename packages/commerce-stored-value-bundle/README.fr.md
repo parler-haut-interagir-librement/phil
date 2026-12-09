@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c1423b94844b60efb9973a44b0d82865d0b24d638b7301fbcc6f7651241684d8 -->
+<!-- phil-dev source-sha256=2dec5389eaf7afede0765021f75e003ecb6f7ae3206f4a38d8d7f01fa23658ee -->
 # phil/commerce-stored-value-bundle
 
 **Des cartes-cadeaux numériques et du crédit en magasin, vendus, rechargés et dépensés comme paiements d'une
@@ -17,9 +17,10 @@ clé d'idempotence n'est enregistré qu'une fois, quoi qui le rejoue.
 
 Il s'adresse à une boutique qui vend des cartes-cadeaux ou donne du crédit en magasin.
 `phil/commerce-returns-bundle` s'en sert pour régler un retour en crédit en magasin, et `phil/commerce-pos-bundle`
-compte dans sa session une carte-cadeau reçue à la caisse. Le module n'envoie pas le code à l'acheteur, n'imprime pas
-de cartes physiques, ne produit pas de rapport sur les soldes non réclamés et ne limite pas la fréquence à laquelle un
-code peut être essayé. Tout cela reste à l'application, par exemple avec `symfony/rate-limiter` pour les essais.
+compte dans sa session une carte-cadeau reçue à la caisse. Le module envoie le code de chaque carte par courriel, à
+l'acheteur ou à la personne à qui elle est destinée, et donne la valeur portée à un moment, par devise. Il n'imprime
+pas de cartes physiques, ne produit pas de rapport sur les soldes non réclamés et ne limite pas la fréquence à laquelle
+un code peut être essayé. Tout cela reste à l'application, par exemple avec `symfony/rate-limiter` pour les essais.
 
 C'est un bundle Symfony et un module de `phil/commerce-bundle`, et il refuse de se charger sans le noyau. Avec
 DoctrineBundle, il enregistre les cartes, les crédits et leurs mouvements. Il se branche sur deux ports du noyau :
@@ -37,7 +38,9 @@ qu'une personne tape, et n'est enregistré que sous forme d'empreinte et de ses 
 | Le paiement avec l'un ou l'autre, les paiements partagés, les remboursements vers l'instrument | Implémenté et testé |
 | Les mouvements, l'historique de chaque solde | Implémenté et testé |
 | La valeur créée une seule fois : les cartes d'une commande sous des rangs uniques, les recharges et les octrois sous des clés d'idempotence | Implémenté et testé |
-| Les cartes physiques, l'envoi du code, la limite de débit | Relèvent de l'application |
+| Le code envoyé par courriel à l'acheteur ou à la personne à qui la carte est destinée, par Symfony Mailer ou l'expéditeur propre à l'application | Implémenté et testé |
+| La valeur portée à un moment, par devise, sorte et origine | Implémenté et testé |
+| Les cartes physiques, la limite de débit | Relèvent de l'application |
 
 ## Documentation
 

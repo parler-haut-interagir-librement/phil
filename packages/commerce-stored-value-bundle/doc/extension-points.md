@@ -22,6 +22,16 @@ into `StoredValueGateway`; without it, a refund that cannot go back to its card 
 |---|---|
 | `holderOf(string $orderNumber): ?string` | The customer, named as `StoreCredits` names them, or `null` when the order has none known |
 
+## `GiftCardCodeSender`
+
+`Phil\CommerceStoredValueBundle\Application\Contract\GiftCardCodeSender` — sends the code of a newly issued card.
+`code_mail` registers `MailerGiftCardCodeSender` under it; an application with templates of its own implements it,
+registers it under the interface, and declares `GiftCardCodes` with autowiring.
+
+| Method | Contract |
+|---|---|
+| `send(IssuedGiftCard $card, GiftCardRecipient $recipient, string $locale): void` | Sends `$card->code` to the recipient, never logs it, and never queues it where it is kept unprotected |
+
 ## Repositories
 
 `InstrumentRepository` is a public alias of `DoctrineStoredValueRepository`; a store of the application's own finds a
@@ -32,6 +42,13 @@ card by the hash of its code only — a code is never kept in clear. It also kee
 | `addIssuedCards(array $cards): bool` | Stores at once, all or none, the cards an order issues with their `Issued` movements; returns `false`, storing none, when a card of the same order and rank (`Movement::$issuedUnit`) is already stored — a check the store makes atomic, by a unique constraint or a lock, never by reading first |
 | `movementUnderKey(string $instrument, string $idempotencyKey): ?Movement` | The movement an instrument recorded under that key; the store refuses a second one |
 
+`StoredValueLedger` is a public alias of the same adapter; a store of the application's own sums each instrument's
+movements up to the moment, included, in one read:
+
+| Method | Contract |
+|---|---|
+| `balancesAt(DateTimeImmutable $at): list<InstrumentBalance>` | Each instrument whose movements up to `$at` leave a balance other than zero, with its kind, origin and expiry |
+
 ## Configuration
 
 | Option | What it extends |
@@ -39,8 +56,9 @@ card by the hash of its code only — a code is never kept in clear. It also kee
 | `gift_card.label` | How a gift card line reads in an order |
 | `gift_card.tax_category` | The tax category of a gift card sold |
 | `gift_card.max_value` | The highest value a gift card is sold at, in minor units |
+| `code_mail` | Whether the codes are sent by email through Symfony Mailer, from which address, in the name of which shop |
 
 ## Services
 
-`GiftCards`, `StoreCredits` and `StoredValuePayments` issue, load, spend and read; public — see
-[Stored value](stored-value.md).
+`GiftCards`, `StoreCredits`, `StoredValuePayments` and `StoredValueLiability` issue, load, spend and read; public — see
+[Stored value](stored-value.md). `GiftCardCodes`, public, sends the codes when `code_mail` is enabled.

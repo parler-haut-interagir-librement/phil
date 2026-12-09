@@ -4,17 +4,21 @@ declare(strict_types=1);
 
 namespace Phil\CommerceStoredValueBundle\Tests\Unit\Support;
 
+use DateTimeImmutable;
 use Override;
+use Phil\CommerceStoredValueBundle\Application\Contract\StoredValueLedger;
+use Phil\CommerceStoredValueBundle\Application\InstrumentBalance;
 use Phil\CommerceStoredValueBundle\Domain\Instrument\InstrumentKind;
 use Phil\CommerceStoredValueBundle\Domain\Instrument\MovementKind;
 use Phil\CommerceStoredValueBundle\Domain\Model\Instrument;
 use Phil\CommerceStoredValueBundle\Domain\Model\Movement;
 use Phil\CommerceStoredValueBundle\Domain\Repository\InstrumentRepository;
+use Phil\Money\Money;
 
 /**
  * Instruments and movements, in memory.
  */
-final class InMemoryInstruments implements InstrumentRepository
+final class InMemoryInstruments implements InstrumentRepository, StoredValueLedger
 {
     /** @var array<string, Instrument> */
     public array $instruments = [];
@@ -107,5 +111,27 @@ final class InMemoryInstruments implements InstrumentRepository
     public function movementsOf(string $instrument): array
     {
         return array_values(array_filter($this->movements, static fn (Movement $movement): bool => $movement->instrument === $instrument));
+    }
+
+    #[Override]
+    public function balancesAt(DateTimeImmutable $at): array
+    {
+        $balances = [];
+
+        foreach ($this->instruments as $instrument) {
+            $balance = Money::zero($instrument->balance->currency);
+
+            foreach ($this->movementsOf($instrument->id) as $movement) {
+                if ($movement->occurredAt <= $at) {
+                    $balance = $balance->add($movement->amount);
+                }
+            }
+
+            if (!$balance->isZero()) {
+                $balances[] = new InstrumentBalance($instrument->kind, $instrument->origin, $instrument->expiresAt, $balance);
+            }
+        }
+
+        return $balances;
     }
 }

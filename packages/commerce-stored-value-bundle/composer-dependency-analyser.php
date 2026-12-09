@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use ShipMonk\ComposerDependencyAnalyser\Config\Configuration;
+use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
 
 /**
  * The bundle's declared dependencies, checked against the bundle installed on its own.
@@ -10,11 +11,12 @@ use ShipMonk\ComposerDependencyAnalyser\Config\Configuration;
  * `symfony/config` is imported for the configuration tree, and also needed because the `AbstractBundle` of
  * `symfony/dependency-injection` implements an interface from it. The functions of the container configurator that
  * the bundle class calls are defined by `symfony/dependency-injection`, which the analyser does not see as declaring
- * them.
+ * them. The Mailer adapter is used only when the application installs `symfony/mailer` and enables `code_mail`.
  */
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
     ->addPathToScan(__DIR__.'/tests', isDev: true)
+    ->ignoreErrorsOnPackages(['symfony/mailer', 'symfony/mime'], [ErrorType::DEV_DEPENDENCY_IN_PROD])
     ->ignoreUnknownFunctions([
         'Symfony\Component\DependencyInjection\Loader\Configurator\service',
     ]);

@@ -6,23 +6,29 @@ namespace Phil\CommerceStoredValueBundle;
 
 use LogicException;
 use Override;
+use Phil\CommerceStoredValueBundle\Application\Contract\GiftCardCodeSender;
+use Phil\CommerceStoredValueBundle\Application\GiftCardCodes;
 use Phil\CommerceStoredValueBundle\Application\GiftCards;
 use Phil\CommerceStoredValueBundle\Application\GiftCardSellables;
 use Phil\CommerceStoredValueBundle\Application\StoreCredits;
 use Phil\CommerceStoredValueBundle\Application\StoredValueGateway;
+use Phil\CommerceStoredValueBundle\Application\StoredValueLiability;
 use Phil\CommerceStoredValueBundle\Application\StoredValuePayments;
 use Phil\CommerceStoredValueBundle\Infrastructure\Doctrine\DoctrineStoredValueRepository;
+use Phil\CommerceStoredValueBundle\Infrastructure\Mailer\MailerGiftCardCodeSender;
 use ReflectionClass;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Symfony\Component\Mailer\MailerInterface;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
 /**
  * Stored value, a module of the core of commerce: digital gift cards — sold as a sellable, issued with a code, loaded,
- * voided — and customers' store credit, both spent as payments of the core, alone or beside another method.
+ * voided, their codes sent by email — and customers' store credit, both spent as payments of the core, alone or beside
+ * another method; and the value they hold at a moment, per currency.
  *
  * The module plugs into `phil/commerce-bundle`, and refuses to load without it. With DoctrineBundle, instruments and
  * their movements are mapped and stored.
@@ -55,6 +61,28 @@ final class PhilCommerceStoredValueBundle extends AbstractBundle
                             ->defaultValue(100_000)
                             ->min(1)
                         ->end()
+                    ->end()
+                ->end()
+                ->arrayNode('code_mail')
+                    ->info('Sends the code of each gift card issued by email, through Symfony Mailer.')
+                    ->canBeEnabled()
+                    ->children()
+                        ->scalarNode('from')
+                            ->info('The address the codes are sent from.')
+                            ->defaultNull()
+                        ->end()
+                        ->scalarNode('from_name')
+                            ->info('The name shown beside that address.')
+                            ->defaultNull()
+                        ->end()
+                        ->scalarNode('shop')
+                            ->info('The name of the shop, as the emails name it.')
+                            ->defaultNull()
+                        ->end()
+                    ->end()
+                    ->validate()
+                        ->ifTrue(static fn (array $mail): bool => true === $mail['enabled'] && (!\is_string($mail['from']) || '' === trim($mail['from']) || !\is_string($mail['shop']) || '' === trim($mail['shop'])))
+                        ->thenInvalid('Sending the codes by email takes the address they are sent from and the name of the shop.')
                     ->end()
                 ->end()
             ->end();
@@ -95,8 +123,9 @@ final class PhilCommerceStoredValueBundle extends AbstractBundle
         $services->set(GiftCardSellables::class)
             ->args([$giftCard['label'] ?? null, $giftCard['tax_category'] ?? null, $giftCard['max_value'] ?? null])
             ->tag('phil_commerce.sellable_resolver');
+        $this->codeMail(\is_array($config['code_mail'] ?? null) ? $config['code_mail'] : [], $container);
 
-        // Every other service reads a repository: Doctrine's, below — and the core's payments are stored with
+        // The services below read a repository: Doctrine's — and the core's payments are stored with
         // Doctrine too. An application storing the module's data otherwise declares the services itself.
         if (!$this->hasBundle($builder, 'DoctrineBundle')) {
             return;
@@ -104,7 +133,7 @@ final class PhilCommerceStoredValueBundle extends AbstractBundle
 
         $services->set(StoredValueGateway::class)->autowire()->tag('phil_commerce.payment_gateway');
 
-        foreach ([GiftCards::class, StoreCredits::class, StoredValuePayments::class] as $service) {
+        foreach ([GiftCards::class, StoreCredits::class, StoredValuePayments::class, StoredValueLiability::class] as $service) {
             $services->set($service)->autowire()->public();
         }
 
@@ -116,6 +145,26 @@ final class PhilCommerceStoredValueBundle extends AbstractBundle
                 $services->alias($port, $adapter)->public();
             }
         }
+    }
+
+    /**
+     * @param array<array-key, mixed> $config
+     */
+    private function codeMail(array $config, ContainerConfigurator $container): void
+    {
+        if (true !== $config['enabled']) {
+            return;
+        }
+
+        if (!interface_exists(MailerInterface::class)) {
+            throw new LogicException('Sending the codes of gift cards by email needs symfony/mailer: install it, or disable phil_commerce_stored_value.code_mail.');
+        }
+
+        $services = $container->services();
+        $services->set(MailerGiftCardCodeSender::class)
+            ->args([service(MailerInterface::class), $config['from'] ?? null, $config['shop'] ?? null, $config['from_name'] ?? null]);
+        $services->alias(GiftCardCodeSender::class, MailerGiftCardCodeSender::class);
+        $services->set(GiftCardCodes::class)->autowire()->public();
     }
 
     private function hasBundle(ContainerBuilder $builder, string $bundle): bool
