@@ -24,6 +24,7 @@ configuration and the compiler pass, Console for the command, Filesystem for the
 | Firewalls and `access_control` read from SecurityBundle's services | Implemented and tested, against SecurityBundle in a kernel |
 | Controller services whose id is not their class | Implemented and tested |
 | Detectors and formats of the application, autoconfigured | Implemented and tested |
+| The production review in the environments of `production.environments` | Implemented and tested, in a kernel |
 | Nothing registered outside the configured environments | Implemented and tested |
 
 ## Documentation

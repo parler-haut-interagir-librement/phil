@@ -6,6 +6,7 @@ namespace Phil\RouteAccessCheck;
 
 use Phil\RouteAccessCheck\Contract\AccessRuleDetector;
 use Phil\RouteAccessCheck\Contract\ConfigurationReview;
+use Phil\RouteAccessCheck\Contract\RouteCollectionReview;
 use Phil\RouteAccessCheck\Contract\RuleInventory;
 use Phil\RouteAccessCheck\Report\Report;
 use Phil\RouteAccessCheck\Report\RouteStatus;
@@ -25,21 +26,28 @@ use Symfony\Component\Routing\RouteCollection;
  * payload, before being refused. A check of the security configuration, or an attribute written before, comes first.
  *
  * The ignored routes are still given to the detectors, so that a rule written for them is not reported as unused.
+ * The reviews judge the application as a whole, such as what production exposes; their warnings follow the detectors'.
  */
 final readonly class RouteAccessChecker
 {
     /** @var array<AccessRuleDetector> */
     private array $detectors;
 
+    /** @var array<RouteCollectionReview> */
+    private array $reviews;
+
     /**
-     * @param iterable<AccessRuleDetector> $detectors
+     * @param iterable<AccessRuleDetector>    $detectors
+     * @param iterable<RouteCollectionReview> $reviews
      */
     public function __construct(
         iterable $detectors,
         private IgnoreList $ignoreList = new IgnoreList(),
         private RouteReader $reader = new RouteReader(),
+        iterable $reviews = [],
     ) {
         $this->detectors = [...$detectors];
+        $this->reviews = [...$reviews];
     }
 
     public function check(RouteCollection $routes, Baseline $baseline = new Baseline()): Report
@@ -78,14 +86,14 @@ final readonly class RouteAccessChecker
             $verdicts,
             $this->unusedRules($used),
             array_map(strval(...), array_keys(array_diff_key($baseline->entries, $tolerated))),
-            $this->configurationWarnings(),
+            $this->configurationWarnings($routes),
         );
     }
 
     /**
      * @return list<string>
      */
-    private function configurationWarnings(): array
+    private function configurationWarnings(RouteCollection $routes): array
     {
         $warnings = [];
 
@@ -93,6 +101,10 @@ final readonly class RouteAccessChecker
             if ($detector instanceof ConfigurationReview) {
                 $warnings = [...$warnings, ...$detector->configurationWarnings()];
             }
+        }
+
+        foreach ($this->reviews as $review) {
+            $warnings = [...$warnings, ...$review->configurationWarnings($routes)];
         }
 
         return $warnings;

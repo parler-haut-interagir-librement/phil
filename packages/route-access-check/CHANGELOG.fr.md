@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=90b489a0919733655f87d44f86e36dec3eaa7a5b999f09720472cd07e42c1019 -->
+<!-- phil-dev source-sha256=cc056160adfd489bff1298b687a666eb25e83ae3c798b1514ef97e4739bfc4c0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,16 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.0-alpha.
+### Ajouté
+
+- `ProductionReview` : ce qu'un déploiement de production expose au-delà de ses règles d'accès — le mode débogage, le
+  profileur et ses routes, les source maps du répertoire public, les routes d'une documentation d'API, une plage
+  `trusted_proxies` de toutes les adresses —, signalé parmi les avertissements de configuration. `ProductionSettings`
+  porte ce qu'elle lit ; la [revue de production](doc/fr/production.md) détaille chaque avertissement.
+- `RouteCollectionReview` : une revue de l'application d'après ses routes, passée à `RouteAccessChecker` comme quatrième
+  argument, `reviews` ; ses avertissements suivent ceux des détecteurs.
+
+## 0.2.0-alpha - 2026-12-08
 
 ### Ajouté
 

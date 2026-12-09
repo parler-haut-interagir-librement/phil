@@ -36,11 +36,17 @@ directory the production container does not load, so that it costs nothing in pr
 A service implementing `Phil\RouteAccessCheck\Contract\ReportFormatter` is tagged `phil_route_access_check.formatter`
 by autoconfiguration; its `name()`, one of its own, becomes a value of `--format`.
 
+## Reviews of the application
+
+A service implementing `Phil\RouteAccessCheck\Contract\RouteCollectionReview` is tagged `phil_route_access_check.review`
+by autoconfiguration; the check writes its warnings after those of the detectors.
+
 ## Services and parameters
 
 | Id | What it is |
 |---|---|
-| `Phil\RouteAccessCheck\RouteAccessChecker` | The check, over the tagged detectors, the ignore list and the route reader. |
+| `Phil\RouteAccessCheck\RouteAccessChecker` | The check, over the tagged detectors, the ignore list, the route reader and the tagged reviews. |
+| `Phil\RouteAccessCheck\Production\ProductionSettings` | What the production review reads, built by `ProductionSettingsFactory`; in the environments of `production.environments` only. |
 | `Phil\RouteAccessCheck\Security\SecurityMap` | The firewalls and entries, from the parameter `phil_route_access_check.security_map`. |
 | `Phil\RouteAccessCheck\ControllerLocator` | The controllers, with the parameter `phil_route_access_check.controller_classes`. |
 | `phil_route_access_check.security_map` | The firewalls and `access_control` entries `SecurityMapPass` read, as `SecurityMap::fromArray()` takes them. |

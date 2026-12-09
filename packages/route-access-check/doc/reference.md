@@ -3,7 +3,7 @@
 | Type | Kind | Role |
 |---|---|---|
 | `Phil\RouteAccessCheck\Attribute\PublicRoute` | attribute | A controller or action public on purpose: `reason`, `MAX_REASON_LENGTH` |
-| `Phil\RouteAccessCheck\RouteAccessChecker` | `final readonly class` | The check: `check(RouteCollection, Baseline)` |
+| `Phil\RouteAccessCheck\RouteAccessChecker` | `final readonly class` | The check, its detectors and reviews: `check(RouteCollection, Baseline)` |
 | `Phil\RouteAccessCheck\RouteReader` | `final readonly class` | A route read into an `AnalysedRoute`: `read()` |
 | `Phil\RouteAccessCheck\AnalysedRoute` | `final readonly class` | A route as the detectors see it: `methods`, `controller`, `samplePath`, `sampleHost`, `exactSample`, `otherSamples`, `path()`, `host()`, `acceptsAnyMethod()`, `USUAL_METHODS`, `ANY_OTHER_METHOD` |
 | `Phil\RouteAccessCheck\RouteSample` | `final readonly class` | The sample paths and hosts of a route: `all()`, `of()` (the first), `MAX_SAMPLES` |
@@ -33,6 +33,9 @@
 | `Phil\RouteAccessCheck\Contract\AccessRuleDetector` | interface | A source of rules: `detect()` |
 | `Phil\RouteAccessCheck\Contract\RuleInventory` | interface | The rules declared ahead of the routes: `declaredRules()` |
 | `Phil\RouteAccessCheck\Contract\ConfigurationReview` | interface | The weaknesses of the configuration as a whole: `configurationWarnings()` |
+| `Phil\RouteAccessCheck\Contract\RouteCollectionReview` | interface | A review of the application given its routes: `configurationWarnings(RouteCollection)` |
+| `Phil\RouteAccessCheck\Production\ProductionReview` | `final readonly class` | What production exposes: `DEBUG`, `PROFILER`, `PROFILER_ROUTES`, `API_DOCUMENTATION`, `TRUSTED_PROXIES`, `SOURCE_MAPS`, `SOURCE_MAP_SCAN_STOPPED`, `UNREADABLE_PUBLIC_DIRECTORY`, `PROFILER_PATHS`, `API_DOCUMENTATION_PATHS`, `MAX_SCANNED_ENTRIES`, `LISTED_SOURCE_MAPS` |
+| `Phil\RouteAccessCheck\Production\ProductionSettings` | `final readonly class` | What the review reads: `debug`, `profiler`, `trustedProxies`, `publicDirectory` |
 | `Phil\RouteAccessCheck\Contract\ReportFormatter` | interface | A format: `name()`, `format()` |
 | `Phil\RouteAccessCheck\Exception\RouteAccessCheckException` | interface | Every exception of the library |
 | `Phil\RouteAccessCheck\Exception\InvalidBaseline` | `final class` | A baseline the library cannot read |

@@ -12,6 +12,8 @@ use Phil\RouteAccessCheck\Detector\PublicRouteDetector;
 use Phil\RouteAccessCheck\Detector\SecurityAttributeDetector;
 use Phil\RouteAccessCheck\Detector\SecurityConfigDetector;
 use Phil\RouteAccessCheck\IgnoreList;
+use Phil\RouteAccessCheck\Production\ProductionReview;
+use Phil\RouteAccessCheck\Production\ProductionSettings;
 use Phil\RouteAccessCheck\Report\RouteStatus;
 use Phil\RouteAccessCheck\Report\RouteVerdict;
 use Phil\RouteAccessCheck\Report\UnusedRule;
@@ -203,6 +205,17 @@ final class RouteAccessCheckerTest extends TestCase
 
         self::assertSame(['one', 'two', 'three'], $report->configurationWarnings);
         self::assertSame([], new RouteAccessChecker([new SecurityAttributeDetector()])->check($this->routes([]))->configurationWarnings);
+    }
+
+    public function testTheReviewsJudgeTheCheckedRoutesAfterTheDetectors(): void
+    {
+        $routes = $this->routes(['doc' => new Route('/api/doc')]);
+        $review = new ProductionReview(new ProductionSettings(debug: true, profiler: false));
+
+        $report = new RouteAccessChecker([new StubDetector([], [], ['detector'])], reviews: new ArrayIterator([$review, $review]))->check($routes);
+
+        $documentation = \sprintf(ProductionReview::API_DOCUMENTATION, '/api/doc');
+        self::assertSame(['detector', ProductionReview::DEBUG, $documentation, ProductionReview::DEBUG, $documentation], $report->configurationWarnings);
     }
 
     public function testTheBaselineToleratesTheSameFailureOnly(): void

@@ -6,6 +6,17 @@ All notable changes to `phil/route-access-check` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- `ProductionReview`: what a production deployment exposes beyond its access rules — the debug mode, the profiler and
+  its routes, the source maps of the public directory, the routes of an API documentation, a `trusted_proxies` range of
+  every address —, reported among the configuration warnings. `ProductionSettings` holds what it reads; the
+  [production review](doc/production.md) lists each warning.
+- `RouteCollectionReview`: a review of the application given its routes, passed to `RouteAccessChecker` as its fourth
+  argument, `reviews`; its warnings follow those of the detectors.
+
 ## 0.2.0-alpha - 2026-12-08
 
 ### Added

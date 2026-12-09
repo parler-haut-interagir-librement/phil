@@ -6,6 +6,9 @@ namespace Phil\RouteAccessCheckBundle\Tests\Functional;
 
 use Override;
 use Phil\RouteAccessCheck\Detector\SecurityConfigDetector;
+use Phil\RouteAccessCheck\Production\ProductionReview;
+use Phil\RouteAccessCheckBundle\Infrastructure\DependencyInjection\ProductionReviewPass;
+use Phil\RouteAccessCheckBundle\Infrastructure\DependencyInjection\ProductionSettingsFactory;
 use Phil\RouteAccessCheckBundle\Infrastructure\DependencyInjection\SecurityMapPass;
 use Phil\RouteAccessCheckBundle\PhilRouteAccessCheckBundle;
 use Phil\RouteAccessCheckBundle\Tests\Functional\App\TestKernel;
@@ -22,6 +25,8 @@ use Symfony\Component\EventDispatcher\EventDispatcher;
  */
 #[CoversClass(PhilRouteAccessCheckBundle::class)]
 #[CoversClass(SecurityMapPass::class)]
+#[CoversClass(ProductionReviewPass::class)]
+#[CoversClass(ProductionSettingsFactory::class)]
 final class RouteAccessCheckBundleTest extends KernelTestCase
 {
     #[Override]
@@ -71,6 +76,24 @@ final class RouteAccessCheckBundleTest extends KernelTestCase
         self::assertSame(['id' => 'access_control#4', 'description' => 'access_control #4 (path ^/never): ROLE_NOBODY'], $report['unusedRules'][0]);
         self::assertCount(1, $report['unusedRules']);
         self::assertSame([SecurityConfigDetector::NO_DEFAULT_DENY], $report['configurationWarnings']);
+    }
+
+    public function testTheProductionReviewReadsTheApplication(): void
+    {
+        $kernel = self::bootKernel(['environment' => 'audit', 'debug' => true]);
+        $tester = new CommandTester(new Application($kernel)->find('phil:route-access:check'));
+        $tester->execute(['--format' => 'json']);
+
+        /** @var array{configurationWarnings: list<string>} $report */
+        $report = json_decode($tester->getDisplay(), true, 32, \JSON_THROW_ON_ERROR);
+
+        self::assertSame([
+            SecurityConfigDetector::NO_DEFAULT_DENY,
+            ProductionReview::DEBUG,
+            \sprintf(ProductionReview::PROFILER_ROUTES, '/_wdt/{token}'),
+            \sprintf(ProductionReview::TRUSTED_PROXIES, '0.0.0.0/0'),
+            \sprintf(ProductionReview::SOURCE_MAPS, 1, 'build/app.js.map'),
+        ], $report['configurationWarnings']);
     }
 
     public function testNothingIsRegisteredInProduction(): void

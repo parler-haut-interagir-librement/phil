@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=627f2657748787274f0f4ba5f2883ac793d65d48d2a4f964fb7bd618f517d473 -->
+<!-- phil-dev source-sha256=fb4811d587a25f49c3f4aceeac9ef0e0f8ea38fba48c1f569112690d06006738 -->
 # Points d'extension
 
 La bibliothèque a trois ports, des interfaces de `Phil\RouteAccessCheck\Contract`. Dans Symfony,
@@ -98,6 +98,23 @@ interface ConfigurationReview
 ```
 
 `SecurityConfigDetector` signale un `access_control` sans [refus par défaut](access-rules.md#le-refus-par-défaut).
+
+## `RouteCollectionReview`
+
+Une revue de l'application entière, d'après les routes qu'elle charge, passée au vérificateur comme `reviews` ; ses
+avertissements suivent ceux des détecteurs :
+
+```php
+interface RouteCollectionReview
+{
+    /**
+     * @return list<string> one sentence per weakness
+     */
+    public function configurationWarnings(RouteCollection $routes): array;
+}
+```
+
+`ProductionReview` en est une : voir la [revue de production](production.md).
 
 ## `ReportFormatter`
 

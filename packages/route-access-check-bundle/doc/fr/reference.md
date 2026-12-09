@@ -1,11 +1,13 @@
-<!-- phil-dev source-sha256=85f8ef8ffb299142eed1372b4f54e96d0b52e29d2d09f2b463c0603426a68779 -->
+<!-- phil-dev source-sha256=21f3ac655d948adbf3ca2da4fa58f20ad5a7556ddd90ee2ed69a4f4f882c22f4 -->
 # Référence
 
 ## Classes
 
 | Classe | Rôle |
 |---|---|
-| `Phil\RouteAccessCheckBundle\PhilRouteAccessCheckBundle` | Le bundle : la configuration, les services, la passe de compilation ; `DETECTOR_TAG`, `FORMATTER_TAG`, `SECURITY_MAP`, `CONTROLLER_CLASSES` |
+| `Phil\RouteAccessCheckBundle\PhilRouteAccessCheckBundle` | Le bundle : la configuration, les services, les passes de compilation ; `DETECTOR_TAG`, `FORMATTER_TAG`, `REVIEW_TAG`, `SECURITY_MAP`, `CONTROLLER_CLASSES` |
+| `Phil\RouteAccessCheckBundle\Infrastructure\DependencyInjection\ProductionReviewPass` | Dit aux réglages de production si le profileur est activé et quels mandataires sont de confiance |
+| `Phil\RouteAccessCheckBundle\Infrastructure\DependencyInjection\ProductionSettingsFactory` | Construit les réglages de production quand la commande s'exécute : `create()` |
 | `Phil\RouteAccessCheckBundle\Infrastructure\DependencyInjection\SecurityMapPass` | Lit les pare-feu, les entrées `access_control` et les classes de contrôleur dans des paramètres |
 | `Phil\RouteAccessCheckBundle\Infrastructure\Console\CheckRouteAccessCommand` | `phil:route-access:check` ; `DEFAULT_BASELINE` |
 
@@ -18,6 +20,7 @@
 | `Phil\RouteAccessCheck\Security\SecurityMap` | La configuration de sécurité |
 | `Phil\RouteAccessCheck\Detector\SecurityAttributeDetector`, `PublicRouteDetector`, `SecurityConfigDetector` | Les détecteurs, étiquetés |
 | `Phil\RouteAccessCheck\Format\TextFormatter`, `JsonFormatter`, `GitHubFormatter`, `JunitFormatter` | Les formats, étiquetés |
+| `Phil\RouteAccessCheck\Production\ProductionSettings`, `Phil\RouteAccessCheck\Production\ProductionReview` | La revue de production, étiquetée ; dans les environnements de `production.environments` seulement |
 | `Phil\RouteAccessCheckBundle\Infrastructure\Console\CheckRouteAccessCommand` | La commande, étiquetée `console.command` |
 
 Tous n'existent que dans les environnements de `phil_route_access_check.environments`.
@@ -28,6 +31,7 @@ Tous n'existent que dans les environnements de `phil_route_access_check.environm
 |---|---|---|
 | `phil_route_access_check.detector` | les détecteurs qu'interroge la vérification | `Phil\RouteAccessCheck\Contract\AccessRuleDetector` |
 | `phil_route_access_check.formatter` | les formats de `--format` | `Phil\RouteAccessCheck\Contract\ReportFormatter` |
+| `phil_route_access_check.review` | les revues de l'application dans son ensemble | `Phil\RouteAccessCheck\Contract\RouteCollectionReview` |
 
 ## Paramètres
 

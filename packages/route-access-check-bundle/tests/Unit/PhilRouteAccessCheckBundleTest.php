@@ -13,14 +13,19 @@ use Phil\RouteAccessCheck\Format\JsonFormatter;
 use Phil\RouteAccessCheck\Format\JunitFormatter;
 use Phil\RouteAccessCheck\Format\TextFormatter;
 use Phil\RouteAccessCheck\IgnoreList;
+use Phil\RouteAccessCheck\Production\ProductionReview;
+use Phil\RouteAccessCheck\Production\ProductionSettings;
 use Phil\RouteAccessCheck\RouteAccessChecker;
 use Phil\RouteAccessCheck\RouteReader;
 use Phil\RouteAccessCheck\Security\SecurityMap;
 use Phil\RouteAccessCheckBundle\Infrastructure\Console\CheckRouteAccessCommand;
+use Phil\RouteAccessCheckBundle\Infrastructure\DependencyInjection\ProductionReviewPass;
+use Phil\RouteAccessCheckBundle\Infrastructure\DependencyInjection\ProductionSettingsFactory;
 use Phil\RouteAccessCheckBundle\Infrastructure\DependencyInjection\SecurityMapPass;
 use Phil\RouteAccessCheckBundle\PhilRouteAccessCheckBundle;
 use Phil\RouteAccessCheckBundle\Tests\Unit\Fixture\CsvFormatter;
 use Phil\RouteAccessCheckBundle\Tests\Unit\Fixture\HeaderDetector;
+use Phil\RouteAccessCheckBundle\Tests\Unit\Fixture\StaticReview;
 use Phil\RouteAccessCheckBundle\Tests\Unit\Fixture\StaticRouter;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -61,7 +66,9 @@ final class PhilRouteAccessCheckBundleTest extends TestCase
 
         $checker = $container->getDefinition(RouteAccessChecker::class)->getArguments();
         self::assertEquals(new TaggedIteratorArgument('phil_route_access_check.detector'), $checker[0]);
-        self::assertEquals([new Reference(IgnoreList::class), new Reference(RouteReader::class)], [$checker[1], $checker[2]]);
+        self::assertEquals([new Reference(IgnoreList::class), new Reference(RouteReader::class), new TaggedIteratorArgument('phil_route_access_check.review')], [$checker[1], $checker[2], $checker[3]]);
+        self::assertFalse($container->hasDefinition(ProductionReview::class));
+        self::assertFalse($container->hasDefinition(ProductionSettings::class));
 
         $command = $container->getDefinition(CheckRouteAccessCommand::class);
         self::assertEquals([new Reference(RouteAccessChecker::class), new Reference('router'), new TaggedIteratorArgument('phil_route_access_check.formatter'), null], $command->getArguments());
@@ -113,13 +120,45 @@ final class PhilRouteAccessCheckBundleTest extends TestCase
         self::assertSame("signed,protected\n", $tester->getDisplay());
     }
 
-    public function testTheBuildAddsThePass(): void
+    public function testTheBuildAddsThePasses(): void
     {
         $container = new ContainerBuilder();
         new PhilRouteAccessCheckBundle()->build($container);
 
-        $passes = array_filter($container->getCompilerPassConfig()->getBeforeOptimizationPasses(), static fn (object $pass): bool => $pass instanceof SecurityMapPass);
-        self::assertCount(1, $passes);
+        $passes = $container->getCompilerPassConfig()->getBeforeOptimizationPasses();
+        self::assertCount(1, array_filter($passes, static fn (object $pass): bool => $pass instanceof SecurityMapPass));
+        self::assertCount(1, array_filter($passes, static fn (object $pass): bool => $pass instanceof ProductionReviewPass));
+    }
+
+    public function testTheProductionReviewRunsInItsEnvironments(): void
+    {
+        $container = $this->load(['environments' => ['prod']], 'prod');
+
+        $settings = $container->getDefinition(ProductionSettings::class);
+        self::assertSame([ProductionSettingsFactory::class, 'create'], $settings->getFactory());
+        self::assertSame(['%kernel.debug%', false, '', '%kernel.project_dir%/public'], $settings->getArguments());
+
+        $review = $container->getDefinition(ProductionReview::class);
+        self::assertEquals([new Reference(ProductionSettings::class), ProductionReview::API_DOCUMENTATION_PATHS], $review->getArguments());
+        self::assertTrue($review->hasTag('phil_route_access_check.review'));
+
+        $configured = $this->load(['production' => ['environments' => ['test'], 'public_directory' => null, 'api_documentation_paths' => ['/reference']]]);
+        self::assertNull($configured->getDefinition(ProductionSettings::class)->getArgument(3));
+        self::assertSame(['/reference'], $configured->getDefinition(ProductionReview::class)->getArgument(1));
+        self::assertFalse($this->load(['environments' => ['prod'], 'production' => ['environments' => ['staging']]], 'prod')->hasDefinition(ProductionReview::class));
+    }
+
+    public function testTheApplicationsReviewsAreAutoconfigured(): void
+    {
+        $container = $this->load([]);
+        $container->register(StaticReview::class)->setAutoconfigured(true);
+        $container->register('router', StaticRouter::class)->setArguments([new RouteCollection()]);
+        $container->getDefinition(RouteAccessChecker::class)->setPublic(true);
+        $container->compile(true);
+
+        $checker = $container->get(RouteAccessChecker::class);
+        self::assertInstanceOf(RouteAccessChecker::class, $checker);
+        self::assertSame(['static review'], $checker->check(new RouteCollection())->configurationWarnings);
     }
 
     /**

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1581e7fcc3418366252d41d467097345d58dac80f878afabe5b583d00d09f458 -->
+<!-- phil-dev source-sha256=4736e6f6300097d78dce6e220b7d16683b16e4fa211d9ea97e1b12c93cdbea68 -->
 # phil/route-access-check-bundle
 
 **`bin/console phil:route-access:check` : chaque route de l'application a une règle d'accès, sinon l'étape
@@ -28,6 +28,7 @@ configuration et la passe de compilation, Console pour la commande, Filesystem p
 | Pare-feu et `access_control` lus dans les services de SecurityBundle | Implémenté et testé, contre SecurityBundle dans un noyau |
 | Services de contrôleur dont l'identifiant n'est pas leur classe | Implémenté et testé |
 | Détecteurs et formats de l'application, autoconfigurés | Implémenté et testé |
+| La revue de production dans les environnements de `production.environments` | Implémenté et testé, dans un noyau |
 | Rien d'enregistré hors des environnements configurés | Implémenté et testé |
 
 ## Documentation

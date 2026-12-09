@@ -97,6 +97,23 @@ interface ConfigurationReview
 
 `SecurityConfigDetector` reports an `access_control` without a [default deny](access-rules.md#the-default-deny).
 
+## `RouteCollectionReview`
+
+A review of the application as a whole, given the routes it loads, passed to the checker as `reviews`; its warnings
+follow those of the detectors:
+
+```php
+interface RouteCollectionReview
+{
+    /**
+     * @return list<string> one sentence per weakness
+     */
+    public function configurationWarnings(RouteCollection $routes): array;
+}
+```
+
+`ProductionReview` is one: see the [production review](production.md).
+
 ## `ReportFormatter`
 
 A format of the application's own, under a name the console command's `--format` takes:
