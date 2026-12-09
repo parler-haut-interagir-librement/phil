@@ -32,7 +32,8 @@ use Symfony\Component\RateLimiter\RateLimit;
  * form's submissions count under the key and the form's name, apart from the other requests of the same client. A
  * key longer than 200 bytes is replaced by its SHA-256.
  *
- * A refusal also counts against the request's key on the penalty limiter of the progressive ban, when it is enabled.
+ * A refusal also counts against the request's key on the penalty limiter of the progressive ban, when it is enabled,
+ * and is reported to the abuse channel.
  *
  * It keeps nothing between requests: the decision the headers are written from travels in a request attribute.
  */
@@ -44,6 +45,9 @@ final readonly class RateLimitEnforcer
     /** The request attribute that keeps the tightest accepted decision, which the response headers are written from. */
     public const string DECISION_ATTRIBUTE = '_phil_rate_limit';
 
+    /** The kind of abuse a refusal reports. */
+    public const string REFUSED = 'rate_limit.refused';
+
     public function __construct(
         private Limiters $limiters,
         private KeyResolvers $keys,
@@ -52,6 +56,7 @@ final readonly class RateLimitEnforcer
         private ?LoggerInterface $logger = null,
         private ?ClockInterface $clock = null,
         private ?Banishment $banishment = null,
+        private ?AbuseReporter $abuse = null,
     ) {
     }
 
@@ -128,6 +133,7 @@ final readonly class RateLimitEnforcer
         $this->banishment?->penalize($request);
         $this->events?->dispatch(new RateLimitExceeded($limiter, $key, $decision, $route, $form));
         $this->events?->dispatch(new RateLimitExceededEvent($this->rateLimitOf($decision), $limiter, $key));
+        $this->abuse?->report(self::REFUSED, $request, ['limiter' => $limiter, 'form' => $form]);
 
         throw new TooManyRequests($decision, $this->headers->of($decision));
     }

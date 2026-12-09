@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2dfb873dda6487ec4b0950fe9019427031d8bc49d902c1f61843dcc8d8448352 -->
+<!-- phil-dev source-sha256=3cb4591fc877b56534c8eef4435c7eb8292013f7dceb9f6aa27cd3f2a83d32ed -->
 # phil/bot-detection-bundle
 
 **Distinguez un robot d'un humain dans le navigateur, et ne laissez sortir que ce seul mot.**
@@ -29,6 +29,7 @@ service et aucune configuration.
 | `Domain\Friction\Friction`, `Domain\Friction\FrictionPolicy` | Implémenté et testé |
 | `Application\VerdictHandler` | Implémenté et testé |
 | `Domain\Counter\RobotVerdictCounter` | Port, implémenté par l'application |
+| `Infrastructure\Abuse\AbuseReportingCounter` : les verdicts robot signalés au canal d'abus de phil/rate-limit-bundle, par leur seul type | Implémenté et testé |
 | Détecteurs du navigateur : le contrôleur Stimulus `verdict` | Implémentés, testés avec Node ; aucun code tiers inclus |
 | `PhilBotDetectionBundle` | Aucun service, aucune configuration |
 

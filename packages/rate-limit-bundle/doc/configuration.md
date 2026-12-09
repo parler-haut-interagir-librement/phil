@@ -35,6 +35,12 @@ phil_rate_limit:
         penalty: penalty               # the limiter that counts the refusals of a key
         duration: '1 hour'
         cache_pool: null               # the bundle's cache_pool when null
+    abuse:
+        enabled: true
+        window: '1 minute'             # one log line per kind, client and route each window
+        cache_pool: null               # the bundle's cache_pool when null; needs psr/cache
+        ipv4_prefix: 24                # the network kept of the client; needs phil/ip-anonymizer
+        ipv6_prefix: 48
 ```
 
 ## Options
@@ -55,6 +61,10 @@ phil_rate_limit:
 | `ban.penalty` | `null` | The limiter that counts the refusals of a key; required with the ban. |
 | `ban.duration` | `1 hour` | How long a ban lasts: a relative time PHP reads, of a second or more. |
 | `ban.cache_pool` | `null` | The cache pool of the bans; the bundle's `cache_pool` when null. |
+| `abuse.enabled` | `true` | The common channel of abuse: see [Abuse](abuse.md). |
+| `abuse.window` | `1 minute` | How long a report already logged stays out of the log: a relative time PHP reads, of a second or more. |
+| `abuse.cache_pool` | `null` | The cache pool of the reports logged lately; the bundle's `cache_pool` when null, and none when that pool is not defined. |
+| `abuse.ipv4_prefix`, `abuse.ipv6_prefix` | `24`, `48` | The bits of the client's address kept in a report. |
 
 ## Login forms
 
@@ -136,7 +146,8 @@ Ten refusals in an hour, then an hour without an answer. The penalty limiter is 
 policy, store and lock. Its key strategy is the key banned: `ip` by default, `ip_route` to ban a client from one route,
 or a `KeyResolver` service that needs no user. The build refuses `user` and `user_or_ip`: the firewall has not yet found
 the user when a ban is checked. A ban dispatches `Application\Event\KeyBanned`, with the penalty limiter, the hashed
-key, the seconds and the route, and logs a warning on the `rate_limit` channel, never with the key.
+key, the seconds and the route, and logs a warning on the `rate_limit` channel, never with the key. The ban and each
+request it refuses also go to the [common channel of abuse](abuse.md).
 
 A penalty limiter with `observe: true` bans nothing: it logs the ban it would have made, to measure the limit first. The
 bans live in `ban.cache_pool`, held to a store shared by the servers like the limiters. The refusals of the framework's

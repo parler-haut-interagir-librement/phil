@@ -31,6 +31,10 @@ use Symfony\Component\DependencyInjection\Reference;
  * Each limiter is also given to Symfony's `#[RateLimit]`: an `AttributeLimiterFactory` tagged `rate_limiter` with its
  * name, so that the attribute names it as it names a limiter of the framework's configuration. A limiter of the
  * framework's configuration of the same name fails the build.
+ *
+ * The memory of the abuse reports is dropped when the bundle's cache pool is not defined and the configuration names
+ * none for it: an application whose limiters all keep their state in a storage of their own still boots, and every
+ * report is then logged.
  */
 final class LimitersPass implements CompilerPassInterface
 {
@@ -42,6 +46,7 @@ final class LimitersPass implements CompilerPassInterface
         }
 
         $this->requireServices($container);
+        $this->forgetAbuseMemoryWithoutPool($container);
         [$limiters, $defaults] = $this->limiters($container);
 
         $container->getDefinition(Limiters::class)
@@ -55,6 +60,19 @@ final class LimitersPass implements CompilerPassInterface
         $container->getDefinition(RateLimitCacheWarmer::class)
             ->replaceArgument(3, $this->controllerClasses($container))
             ->replaceArgument(4, $this->attributeLimiters($container, array_keys($limiters)));
+    }
+
+    private function forgetAbuseMemoryWithoutPool(ContainerBuilder $container): void
+    {
+        if (!$container->hasDefinition(RateLimitServices::ABUSE_MEMORY)) {
+            return;
+        }
+
+        $pool = $container->getDefinition(RateLimitServices::ABUSE_MEMORY)->getArgument(0);
+
+        if ($pool instanceof Reference && !$container->has((string) $pool)) {
+            $container->removeDefinition(RateLimitServices::ABUSE_MEMORY);
+        }
     }
 
     /**

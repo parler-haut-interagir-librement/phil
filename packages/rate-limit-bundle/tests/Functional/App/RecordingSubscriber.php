@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace Phil\RateLimitBundle\Tests\Functional\App;
 
+use Phil\RateLimitBundle\Application\Event\AbuseDetected;
 use Phil\RateLimitBundle\Application\Event\RateLimitExceeded;
 use Phil\RateLimitBundle\Application\Event\RateLimitObserved;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\RateLimiter\Event\RateLimitExceededEvent;
 
 /**
- * Keeps the refusals and the observations the bundle dispatches, and Symfony's events of the refusals.
+ * Keeps the refusals, the observations and the reports of abuse the bundle dispatches, and Symfony's events of the
+ * refusals.
  */
 final class RecordingSubscriber
 {
@@ -22,6 +24,9 @@ final class RecordingSubscriber
 
     /** @var list<RateLimitExceededEvent> */
     public array $symfony = [];
+
+    /** @var list<AbuseDetected> */
+    public array $abuses = [];
 
     #[AsEventListener(event: RateLimitExceeded::class)]
     public function record(RateLimitExceeded $event): void
@@ -39,5 +44,11 @@ final class RecordingSubscriber
     public function recordSymfony(RateLimitExceededEvent $event): void
     {
         $this->symfony[] = $event;
+    }
+
+    #[AsEventListener(event: AbuseDetected::class)]
+    public function recordAbuse(AbuseDetected $event): void
+    {
+        $this->abuses[] = $event;
     }
 }

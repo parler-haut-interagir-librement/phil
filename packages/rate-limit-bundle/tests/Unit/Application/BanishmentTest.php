@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Phil\RateLimitBundle\Tests\Unit\Application;
 
 use Override;
+use Phil\RateLimitBundle\Application\AbuseReporter;
 use Phil\RateLimitBundle\Application\Banishment;
+use Phil\RateLimitBundle\Application\Event\AbuseDetected;
 use Phil\RateLimitBundle\Application\Event\KeyBanned;
 use Phil\RateLimitBundle\Application\Exception\TooManyRequests;
 use Phil\RateLimitBundle\Application\KeyResolvers;
@@ -76,6 +78,43 @@ final class BanishmentTest extends TestCase
         $banishment->check($this->request('bob'));
         $this->clock->sleep(3000);
         $banishment->check($this->request());
+    }
+
+    public function testTheBanAndTheRequestsItRefusesAreReportedAsAbuse(): void
+    {
+        $abuses = new RecordingEvents();
+        $banishment = new Banishment($this->limiters(new ScriptedLimiter(1)), $this->keys(), new CacheBanList(new ArrayAdapter(), $this->clock), 'penalty', 3600, abuse: new AbuseReporter(events: $abuses));
+        $request = $this->request();
+        $request->attributes->set('_route', 'search');
+
+        $banishment->penalize($request);
+        $banishment->check($request);
+        self::assertSame([], $abuses->events, 'A refusal within the penalty limit bans nothing.');
+
+        $banishment->penalize($request);
+        $this->clock->sleep(600);
+
+        try {
+            $banishment->check($request);
+            self::fail('The banned key is refused.');
+        } catch (TooManyRequests) {
+            self::assertEquals([
+                new AbuseDetected('rate_limit.banned', null, 'search', ['limiter' => 'penalty', 'seconds' => 3600]),
+                new AbuseDetected('rate_limit.ban_refused', null, 'search', ['limiter' => 'penalty', 'retry_after' => 3000]),
+            ], $abuses->events);
+        }
+    }
+
+    public function testAPenaltyLimiterInObservationReportsNoAbuse(): void
+    {
+        $abuses = new RecordingEvents();
+        $banishment = new Banishment($this->limiters(new ScriptedLimiter(1), observe: true), $this->keys(), new CacheBanList(new ArrayAdapter(), $this->clock), 'penalty', 3600, abuse: new AbuseReporter(events: $abuses));
+
+        $banishment->penalize($this->request());
+        $banishment->penalize($this->request());
+        $banishment->check($this->request());
+
+        self::assertSame([], $abuses->events);
     }
 
     public function testTheAmountOfThePenaltyLimiterIsConsumed(): void

@@ -30,13 +30,14 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
  *     forms:
  *         contact: forms
  *     ban: { enabled: true, penalty: penalty, duration: '1 hour' }
+ *     abuse: { window: '1 minute', ipv4_prefix: 24, ipv6_prefix: 48 }
  * ```
  *
  * The bundle builds the limiters over `symfony/rate-limiter`, their state in a cache pool, and collects those of other
  * packages tagged `phil_rate_limit.limiter`. Symfony's `#[RateLimit]`, the route default `_rate_limit` and the form
  * option `rate_limit` name them; a refusal is answered `429 Too Many Requests` with `Retry-After` and the rate-limit headers,
  * as a problem in JSON to an API, a Twig page to the others. With the ban enabled, a key refused too often is refused
- * before the firewall for a while.
+ * before the firewall for a while. Refusals and bans go to the common channel of abuse, which other packages report to.
  */
 final class PhilRateLimitBundle extends AbstractBundle
 {
@@ -87,6 +88,18 @@ final class PhilRateLimitBundle extends AbstractBundle
             ->end();
 
         $children
+            ->arrayNode('abuse')
+                ->info('The common channel of abuse: refusals, bans and what other packages report, dispatched as AbuseDetected and logged on the "abuse" channel once per kind, client and route each window, the client as its network.')
+                ->canBeDisabled()
+                ->children()
+                    ->scalarNode('window')->info("How long a report already logged is kept out of the log, such as '1 minute'.")->defaultValue('1 minute')->cannotBeEmpty()->end()
+                    ->scalarNode('cache_pool')->info("The cache pool of the reports logged lately, instead of the bundle's; without one, every report is logged.")->defaultNull()->end()
+                    ->integerNode('ipv4_prefix')->info('The bits of an IPv4 address kept in a report, with phil/ip-anonymizer.')->min(0)->max(32)->defaultValue(24)->end()
+                    ->integerNode('ipv6_prefix')->info('The bits of an IPv6 address kept in a report, with phil/ip-anonymizer.')->min(0)->max(128)->defaultValue(48)->end()
+                ->end()
+            ->end();
+
+        $children
             ->arrayNode('forms')
                 ->info('The rate limits of forms by name: a limiter\'s name, or a list of rules of "limiter", "amount" and "key".')
                 ->useAttributeAsKey('name')
@@ -101,7 +114,7 @@ final class PhilRateLimitBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @phpstan-var array{secret: string, headers: string, error_template: string, cache_pool: string, lock_factory: string|null, single_server: bool, network: array{enabled: bool, ipv4_prefix: int, ipv6_prefix: int}, ban: array{enabled: bool, penalty: string|null, duration: string, cache_pool: string|null}, limiters: array<array-key, array{policy: string|null, service: string|null, limit: int|null, interval: string|null, rate: array{interval: string|null, amount: int}, anchor_at: string|null, limiters: list<string>, key: string, amount: int, cache_pool: string|null, storage: string|null, lock_factory: string|null, observe: bool}>, forms: array<array-key, mixed>} $config */
+        /** @phpstan-var array{secret: string, headers: string, error_template: string, cache_pool: string, lock_factory: string|null, single_server: bool, network: array{enabled: bool, ipv4_prefix: int, ipv6_prefix: int}, ban: array{enabled: bool, penalty: string|null, duration: string, cache_pool: string|null}, abuse: array{enabled: bool, window: string, cache_pool: string|null, ipv4_prefix: int, ipv6_prefix: int}, limiters: array<array-key, array{policy: string|null, service: string|null, limit: int|null, interval: string|null, rate: array{interval: string|null, amount: int}, anchor_at: string|null, limiters: list<string>, key: string, amount: int, cache_pool: string|null, storage: string|null, lock_factory: string|null, observe: bool}>, forms: array<array-key, mixed>} $config */
         RateLimitServices::register($builder, $config);
     }
 

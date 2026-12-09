@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\RateLimitBundle\Tests\Unit\Infrastructure;
 
 use LogicException;
+use Phil\RateLimitBundle\Application\AbuseReporter;
 use Phil\RateLimitBundle\Application\Exception\TooManyRequests;
 use Phil\RateLimitBundle\Application\KeyResolvers;
 use Phil\RateLimitBundle\Application\Limiters;
@@ -171,6 +172,7 @@ final class LimitersPassTest extends TestCase
             'phil_rate_limit.limiters.api (its lock factory) needs the service "lock.factory"' => ['lock_factory' => 'lock.factory', 'limiters' => ['api' => ['policy' => 'no_limit']]],
             'phil_rate_limit.limiters.api.storage needs the service "app.storage"' => ['limiters' => ['api' => ['policy' => 'no_limit', 'storage' => 'app.storage']]],
             'phil_rate_limit.limiters.api.service needs the service "limiter.api"' => ['limiters' => ['api' => ['service' => 'limiter.api']]],
+            'phil_rate_limit.abuse.cache_pool needs the service "cache.abuse"' => ['abuse' => ['cache_pool' => 'cache.abuse']],
             'The key strategy "nobody" is neither ip, user, user_or_ip, ip_route nor a service.' => ['limiters' => ['api' => ['policy' => 'no_limit', 'key' => 'nobody']]],
             'The form "contact" is limited by "nope", which no limiter is named.' => ['forms' => ['contact' => 'nope']],
             'The key strategy "ghost" is neither' => ['limiters' => ['api' => ['policy' => 'no_limit']], 'forms' => ['contact' => [['limiter' => 'api'], ['limiter' => 'api', 'key' => 'ghost']]]],
@@ -245,6 +247,24 @@ final class LimitersPassTest extends TestCase
             'watched' => ['key' => 'ip', 'amount' => 1, 'observe' => true],
             'tagged' => ['key' => 'ip', 'amount' => 1, 'observe' => true],
         ], $container->getDefinition(Limiters::class)->getArgument(1));
+    }
+
+    public function testTheAbuseMemoryNeedsTheBundlesPool(): void
+    {
+        $kept = $this->container([]);
+        new LimitersPass()->process($kept);
+        self::assertTrue($kept->hasDefinition(RateLimitServices::ABUSE_MEMORY));
+
+        $dropped = $this->container([], static function (ContainerBuilder $container): void {
+            $container->removeDefinition('cache.app');
+        });
+        new LimitersPass()->process($dropped);
+        self::assertFalse($dropped->hasDefinition(RateLimitServices::ABUSE_MEMORY));
+        self::assertTrue($dropped->hasDefinition(AbuseReporter::class), 'The reports are still logged, each of them.');
+
+        $off = $this->container(['abuse' => false]);
+        new LimitersPass()->process($off);
+        self::assertFalse($off->hasDefinition(RateLimitServices::ABUSE_MEMORY));
     }
 
     public function testNothingIsDoneWithoutTheBundle(): void

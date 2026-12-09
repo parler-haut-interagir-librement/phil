@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d4d66e7baa948a282a159167e29fe3b79ce967f16b532951bca6d4da66222a14 -->
+<!-- phil-dev source-sha256=c95f2c14b33f3166c7063dd2c591f6fb4ee25455586f973dabdc171bad12cfc2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,7 +11,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.1.2-alpha.
 
-Tests seulement.
+### Ajouté
+
+- `Infrastructure\Abuse\AbuseReportingCounter`, un `RobotVerdictCounter` qui en enveloppe un autre et signale chaque
+  verdict robot au canal d'abus commun de phil/rate-limit-bundle comme `bot_detection.robot_verdict`, son seul type,
+  sans la requête : aucune adresse ni route.
 
 ### Modifié
 

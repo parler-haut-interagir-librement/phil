@@ -53,6 +53,24 @@ service `phil_rate_limit.network_address`, or decorate `phil_rate_limit.key.ip`.
 | `secondsLeft(string $key): int` | The seconds left on the key's ban, `0` when it is not banned |
 | `ban(string $key, int $seconds): void` | Bans the key from now, replacing a ban already running |
 
+### `ClientAnonymizer`
+
+`Phil\RateLimitBundle\Application\Contract\ClientAnonymizer` — what the client's address becomes in a report of
+abuse. Replace the service `phil_rate_limit.abuse.client` to keep another form of the address, never the address.
+
+| Method | Contract |
+|---|---|
+| `anonymize(string $address): ?string` | The network of the address, `null` when the text is not an address |
+
+### `AbuseMemory`
+
+`Phil\RateLimitBundle\Application\Contract\AbuseMemory` — the reports logged lately. Replace the service
+`phil_rate_limit.abuse.memory` to keep them elsewhere than in a cache pool.
+
+| Method | Contract |
+|---|---|
+| `isNew(string $fingerprint, int $seconds): bool` | Whether the fingerprint is new for the window, remembered for `$seconds` when it is |
+
 ## Services
 
 | Service | Role |
@@ -63,6 +81,7 @@ service `phil_rate_limit.network_address`, or decorate `phil_rate_limit.key.ip`.
 | `phil_rate_limit.attribute.<name>` | Each limiter, tagged and other packages' alike, as Symfony's `#[RateLimit]` names it: a factory tagged `rate_limiter` |
 | `Phil\RateLimitBundle\Infrastructure\RateLimiter\AttributeLimits` | What those factories consume through |
 | `Phil\RateLimitBundle\Application\Banishment`, `phil_rate_limit.ban_list` | The progressive ban and its list, with `ban.enabled` |
+| `Phil\RateLimitBundle\Application\AbuseReporter` | The common channel of abuse, which other packages report to, with `abuse.enabled` |
 
 ```php
 $decision = $enforcer->enforce($request, [new Rule('exports', 5)]);
@@ -74,6 +93,7 @@ $decision = $enforcer->enforce($request, [new Rule('exports', 5)]);
 |---|---|
 | `Phil\RateLimitBundle\Application\Event\RateLimitExceeded` | A limiter refused a request or a submission, before it is answered |
 | `Phil\RateLimitBundle\Application\Event\KeyBanned` | A key passed the penalty limit and is banned |
+| `Phil\RateLimitBundle\Application\Event\AbuseDetected` | A package reported an abuse: every report, before the deduplication of the log |
 | `Phil\RateLimitBundle\Application\Event\RateLimitObserved` | A limiter in observation would have refused a request or a submission, which goes on |
 | `Symfony\Component\RateLimiter\Event\RateLimitExceededEvent` | Symfony's event of a refusal: dispatched by the bundle after `RateLimitExceeded` on its limiters, with the hashed key, and by Symfony's listener on the limiters of the framework's configuration, with the key as Symfony computed it |
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3a8887d37148f7f1910ec14ff20dcdf7a2297b0b2d43139e89ed7536b061450d -->
+<!-- phil-dev source-sha256=db6bf5389d523de75dad672f9a7b3d3851f43f773bae2cfe19e0315ee85e707b -->
 # Configuration
 
 ## Le bundle n'a pas encore de configuration
@@ -50,6 +50,11 @@ services:
     app.bot.counter.sign_up:
         class: App\Bot\CacheRobotVerdictCounter
         arguments: ['bot.robot_verdicts.sign_up']
+    # With phil/rate-limit-bundle: each robot verdict also reported to the abuse channel
+    app.bot.counter.sign_up.reported:
+        class: Phil\BotDetectionBundle\Infrastructure\Abuse\AbuseReportingCounter
+        decorates: app.bot.counter.sign_up
+        arguments: ['@.inner', '@Phil\RateLimitBundle\Application\AbuseReporter']
     app.bot.counter.payment:
         class: App\Bot\CacheRobotVerdictCounter
         arguments: ['bot.robot_verdicts.payment']
@@ -69,6 +74,7 @@ services:
 | Si un verdict absent ou mal formé ajoute de la friction, surface par surface | `FrictionPolicy::robotOnly()` ou `FrictionPolicy::robotOrUnknown()` ([friction.md](friction.md)) |
 | Ce que signifie une étape de friction sur chaque surface, et le limiteur qui l'absorbe | Le code de l'application qui lit la `Friction` retournée |
 | L'adaptateur de compteur par surface, sa fenêtre de temps, l'endroit où le compte est rapporté | Les adaptateurs de `RobotVerdictCounter` ([extension-points.md](extension-points.md)) |
+| Si les verdicts robot d'une surface sont aussi signalés au canal d'abus de phil/rate-limit-bundle | `AbuseReportingCounter` autour de son compteur ([verdict-handling.md](verdict-handling.md#signaler-les-verdicts-robot-au-canal-dabus)) |
 | Le nom du champ de requête qui porte le verdict | Le code de l'application qui appelle `Verdict::fromSubmitted()` |
 | Placer le contrôleur `verdict` sur les pages et les formulaires de chaque surface, le servir depuis l'origine de l'application et l'inscrire à l'inventaire des scripts de chaque page | L'application ([browser-signals.md](browser-signals.md#placer-le-contrôleur)) |
 | La divulgation dans la politique de confidentialité, et la position juridique sur les signaux du navigateur dans les juridictions desservies | L'application |

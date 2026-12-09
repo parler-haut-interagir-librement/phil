@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=94a5aab6a8fc997fb781e670bc3e79d48cdc936e87bee5b61732beea800c71da -->
+<!-- phil-dev source-sha256=72f3c684d20bf1a1296c4ee692bf2ed209dc2759961f56081ef6b6009a9b7593 -->
 # phil/rate-limit-bundle
 
 **Des limites de débit déclarées sur les contrôleurs, les routes et les formulaires Symfony.**
@@ -25,6 +25,7 @@ navigateur, une erreur sur le formulaire. Chaque refus est réparti comme un év
 | Les limiteurs en observation : l'événement `RateLimitObserved` et un avertissement, sans refus | Implémenté et testé |
 | Un stockage propre à chaque serveur refusé en `prod`, avec la garde de phil/rate-limit | Implémenté et testé |
 | Bannissement progressif : une limite de pénalité sur les refus, puis la clé refusée avant le pare-feu pour un temps, l'événement `KeyBanned` | Implémenté et testé |
+| Canal d'abus commun : l'événement `AbuseDetected` et le canal de journal `abuse`, une fois par client et par route à chaque fenêtre, le client par son réseau | Implémenté et testé |
 
 ## Documentation
 
@@ -35,6 +36,7 @@ navigateur, une erreur sur le formulaire. Chaque refus est réparti comme un év
 | [Limiter les requêtes](doc/fr/rules.md) | L'attribut de Symfony, la valeur par défaut de route, l'ordre des règles à côté de `#[IsGranted]`. |
 | [Clés](doc/fr/keys.md) | Pour qui compte une requête, et comment les clés sont hachées. |
 | [Réponses](doc/fr/responses.md) | Le `429`, ses en-têtes, le problème en JSON, la page, l'événement. |
+| [Abus](doc/fr/abuse.md) | Le canal d'abus commun : ce qui s'y signale, le canal de journal `abuse`, une alerte. |
 | [Formulaires](doc/fr/forms.md) | Limiter les soumissions d'un formulaire par son nom. |
 | [Points d'extension](doc/fr/extension-points.md) | Les limiteurs, les stratégies de clé, l'événement, le gabarit. |
 | [Tests](doc/fr/testing.md) | Les tests du bundle et son banc d'essai. |
@@ -80,8 +82,9 @@ les API, les autres formulaires, les contrôleurs et les routes. Voir [Formulair
 
 PHP 8.5 ou plus récent et Symfony 8.2 ou plus récent avec FrameworkBundle et son `rate_limiter` ; TwigBundle pour la page de refus, le
 composant de formulaire pour les formulaires, la sécurité pour les clés d'utilisateur, phil/ip-anonymizer pour les clés
-de réseau, un journal PSR-3 pour les avertissements d'un limiteur en observation, psr/cache pour le bannissement
-progressif. phil/rate-limit, requis, garde les stockages en production.
+de réseau, un journal PSR-3 pour les avertissements d'un limiteur en observation et le canal d'abus, psr/cache pour le
+bannissement progressif et la déduplication du canal d'abus. phil/rate-limit, requis, garde les stockages en
+production.
 
 ## Contribuer
 

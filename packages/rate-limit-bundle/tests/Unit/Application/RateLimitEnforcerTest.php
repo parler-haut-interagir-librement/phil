@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Phil\RateLimitBundle\Tests\Unit\Application;
 
+use Phil\RateLimitBundle\Application\AbuseReporter;
 use Phil\RateLimitBundle\Application\Banishment;
+use Phil\RateLimitBundle\Application\Event\AbuseDetected;
 use Phil\RateLimitBundle\Application\Event\RateLimitExceeded;
 use Phil\RateLimitBundle\Application\Event\RateLimitObserved;
 use Phil\RateLimitBundle\Application\Exception\TooManyRequests;
@@ -310,6 +312,27 @@ final class RateLimitEnforcerTest extends TestCase
         } catch (TooManyRequests) {
             self::assertSame([['alice', 1]], $penalty->calls);
             self::assertInstanceOf(RateLimitExceeded::class, $events->events[0]);
+        }
+    }
+
+    public function testAnEnforcedRefusalIsReportedAsAbuseAndAnObservedOneIsNot(): void
+    {
+        $events = new RecordingEvents();
+        $keys = new KeyResolvers(new Locator(['header' => new HeaderKey()]), ['header']);
+        $limiters = new Limiters(new Locator(['api' => new ScriptedLimiter(1), 'watched' => new ScriptedLimiter(1)]), ['api' => ['key' => 'header', 'amount' => 1], 'watched' => ['key' => 'header', 'amount' => 1, 'observe' => true]]);
+        $enforcer = new RateLimitEnforcer($limiters, $keys, new RateLimitHeaders(HeaderStyle::Draft), abuse: new AbuseReporter(events: $events));
+        $request = $this->request();
+        $request->attributes->set('_route', 'search');
+
+        $enforcer->enforce($request, [new Rule('watched'), new Rule('api')], 'contact');
+        $enforcer->enforce($request, [new Rule('watched')], 'contact');
+        self::assertSame([], $events->events, 'An accepted request and an observed refusal are no abuse.');
+
+        try {
+            $enforcer->enforce($request, [new Rule('api')], 'contact');
+            self::fail('The limiter refuses.');
+        } catch (TooManyRequests) {
+            self::assertEquals([new AbuseDetected('rate_limit.refused', null, 'search', ['limiter' => 'api', 'form' => 'contact'])], $events->events);
         }
     }
 

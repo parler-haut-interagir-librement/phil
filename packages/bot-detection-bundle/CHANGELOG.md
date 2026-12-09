@@ -10,7 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.2-alpha.
 
-Tests only.
+### Added
+
+- `Infrastructure\Abuse\AbuseReportingCounter`, a `RobotVerdictCounter` that wraps another and reports each robot
+  verdict to the common channel of abuse of phil/rate-limit-bundle as `bot_detection.robot_verdict`, its kind alone,
+  without the request: no address and no route.
 
 ### Changed
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fc604385720d02723e333bba970d68ee8ae8461290221746629095f926762d37 -->
+<!-- phil-dev source-sha256=f1af9a229eb1f90fccaae9e97d48ee3c3efd5f6c88449438adc936340313002c -->
 # Référence de l'API
 
 Chaque type public du bundle, par couche, avec son rôle et son état. Les espaces de noms sont relatifs à
@@ -24,6 +24,12 @@ Chaque type public du bundle, par couche, avec son rôle et son état. Les espac
 | Type | Rôle | État |
 |---|---|---|
 | `Application\VerdictHandler` | `__construct(FrictionPolicy, RobotVerdictCounter)`, `handle(Verdict): Friction` : compte un verdict robot et retourne la friction | Implémenté et testé ([verdict-handling.md](verdict-handling.md)) |
+
+## Infrastructure
+
+| Type | Rôle | État |
+|---|---|---|
+| `Infrastructure\Abuse\AbuseReportingCounter` | `__construct(RobotVerdictCounter, AbuseReporter)` : compte par le compteur qu'il enveloppe et signale le verdict robot au canal d'abus de phil/rate-limit-bundle | Implémenté et testé ([verdict-handling.md](verdict-handling.md#signaler-les-verdicts-robot-au-canal-dabus)) |
 
 ## Navigateur
 

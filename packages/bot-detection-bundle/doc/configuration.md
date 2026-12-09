@@ -49,6 +49,11 @@ services:
     app.bot.counter.sign_up:
         class: App\Bot\CacheRobotVerdictCounter
         arguments: ['bot.robot_verdicts.sign_up']
+    # With phil/rate-limit-bundle: each robot verdict also reported to the abuse channel
+    app.bot.counter.sign_up.reported:
+        class: Phil\BotDetectionBundle\Infrastructure\Abuse\AbuseReportingCounter
+        decorates: app.bot.counter.sign_up
+        arguments: ['@.inner', '@Phil\RateLimitBundle\Application\AbuseReporter']
     app.bot.counter.payment:
         class: App\Bot\CacheRobotVerdictCounter
         arguments: ['bot.robot_verdicts.payment']
@@ -68,6 +73,7 @@ services:
 | Whether a missing or malformed verdict adds friction, surface by surface | `FrictionPolicy::robotOnly()` or `FrictionPolicy::robotOrUnknown()` ([friction.md](friction.md)) |
 | What one step of friction means on each surface, and the limiter that absorbs it | Application code that reads the returned `Friction` |
 | The counter adapter per surface, its time window, where the count is reported | `RobotVerdictCounter` adapters ([extension-points.md](extension-points.md)) |
+| Whether the robot verdicts of a surface are also reported to the abuse channel of phil/rate-limit-bundle | `AbuseReportingCounter` around its counter ([verdict-handling.md](verdict-handling.md#reporting-robot-verdicts-to-the-abuse-channel)) |
 | The name of the request field that carries the verdict | Application code that calls `Verdict::fromSubmitted()` |
 | Placing the `verdict` controller on the pages and forms of each surface, serving it from the application's own origin and listing it in each page's script inventory | Application ([browser-signals.md](browser-signals.md#placing-the-controller)) |
 | Disclosure in the privacy policy, and the legal position on in-browser signals in the jurisdictions served | Application |

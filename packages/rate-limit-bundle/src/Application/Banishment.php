@@ -19,10 +19,17 @@ use Symfony\Component\HttpFoundation\Request;
  *
  * The key is the penalty limiter's strategy, read before the firewall and after it alike: one that reads the signed-in
  * user would ban an account its banned requests are never matched to, so the configuration refuses it. A penalty
- * limiter in observation logs the ban it would have made, and bans nothing.
+ * limiter in observation logs the ban it would have made, and bans nothing. A ban and each request it refuses are
+ * reported to the abuse channel, whose log keeps one line per client and route each window.
  */
 final readonly class Banishment
 {
+    /** The kind of abuse a ban reports. */
+    public const string BANNED = 'rate_limit.banned';
+
+    /** The kind of abuse a request refused while its key is banned reports. */
+    public const string BAN_REFUSED = 'rate_limit.ban_refused';
+
     public function __construct(
         private Limiters $limiters,
         private KeyResolvers $keys,
@@ -33,6 +40,7 @@ final readonly class Banishment
         private int $seconds,
         private ?EventDispatcherInterface $events = null,
         private ?LoggerInterface $logger = null,
+        private ?AbuseReporter $abuse = null,
     ) {
     }
 
@@ -51,6 +59,8 @@ final readonly class Banishment
         $left = $this->bans->secondsLeft($key);
 
         if ($left > 0) {
+            $this->abuse?->report(self::BAN_REFUSED, $request, ['limiter' => $this->penalty, 'retry_after' => $left]);
+
             throw new TooManyRequests(Decision::refused(null, 0, $left, $left)->named($this->penalty));
         }
     }
@@ -81,6 +91,7 @@ final readonly class Banishment
 
         $this->bans->ban($key, $this->seconds);
         $this->events?->dispatch(new KeyBanned($this->penalty, $key, $this->seconds, $route));
+        $this->abuse?->report(self::BANNED, $request, ['limiter' => $this->penalty, 'seconds' => $this->seconds]);
         $this->logger?->warning('The penalty limit "{limiter}" banned a key for {seconds} seconds.', $context);
     }
 
