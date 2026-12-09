@@ -1,0 +1,206 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Phil\PreordersBundle\Tests\Unit\Domain;
+
+use Closure;
+use DateTimeImmutable;
+use Phil\PreordersBundle\Domain\Delivery;
+use Phil\PreordersBundle\Domain\Exception\InvalidPreorder;
+use Phil\PreordersBundle\Domain\Exception\PreorderRefused;
+use Phil\PreordersBundle\Domain\Preorder;
+use Phil\PreordersBundle\Domain\PreorderLine;
+use Phil\PreordersBundle\Domain\PreorderState;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
+#[CoversClass(Preorder::class)]
+#[CoversClass(PreorderLine::class)]
+#[CoversClass(PreorderRefused::class)]
+#[CoversClass(InvalidPreorder::class)]
+final class PreorderTest extends TestCase
+{
+    public function testAPlacedPreorderIsOpen(): void
+    {
+        $at = new DateTimeImmutable('2026-12-01 10:00');
+        $preorder = Preorder::place('1', 'deck', [$this->now('pdf'), self::later('box', 2)], $at);
+
+        self::assertSame('1', $preorder->orderNumber);
+        self::assertSame('deck', $preorder->releaseKey);
+        self::assertSame($at, $preorder->placedAt);
+        self::assertSame(PreorderState::Open, $preorder->state());
+        self::assertNull($preorder->closedAt());
+        self::assertSame(['pdf', 'box'], array_map(static fn (PreorderLine $line): string => $line->reference, $preorder->lines()));
+        self::assertSame(2, $preorder->lines()[1]->quantity);
+    }
+
+    public function testLinesOnPurchaseLeaveAtOnceAndTheOthersOnceBilled(): void
+    {
+        $preorder = Preorder::place('1', 'deck', [$this->now('pdf'), self::later('box')], new DateTimeImmutable());
+
+        self::assertTrue($preorder->mayDeliver('pdf'));
+        self::assertFalse($preorder->mayDeliver('box'));
+        self::assertFalse($preorder->mayDeliver('other'));
+
+        $at = new DateTimeImmutable('2027-03-01');
+        $preorder->bill($at);
+
+        self::assertSame(PreorderState::Billed, $preorder->state());
+        self::assertSame($at, $preorder->closedAt());
+        self::assertTrue($preorder->mayDeliver('pdf'));
+        self::assertTrue($preorder->mayDeliver('box'));
+    }
+
+    /**
+     * @return iterable<string, array{Closure(Preorder, DateTimeImmutable): void, PreorderState, bool}>
+     */
+    public static function closings(): iterable
+    {
+        yield 'withdrawn' => [static fn (Preorder $p, DateTimeImmutable $at) => $p->withdraw($at), PreorderState::Withdrawn, false];
+        yield 'cancelled' => [static fn (Preorder $p, DateTimeImmutable $at) => $p->cancel($at), PreorderState::Cancelled, false];
+        yield 'lapsed' => [static fn (Preorder $p, DateTimeImmutable $at) => $p->lapse($at), PreorderState::Lapsed, true];
+    }
+
+    /**
+     * @param Closure(Preorder, DateTimeImmutable): void $method
+     */
+    #[DataProvider('closings')]
+    public function testAClosedPreorderHoldsItsLinesBack(Closure $method, PreorderState $state, bool $purchased): void
+    {
+        $preorder = Preorder::place('1', 'deck', [$this->now('pdf'), self::later('box')], new DateTimeImmutable());
+        $at = new DateTimeImmutable('2027-01-01');
+
+        $method($preorder, $at);
+
+        self::assertSame($state, $preorder->state());
+        self::assertSame($at, $preorder->closedAt());
+        self::assertSame($purchased, $preorder->mayDeliver('pdf'));
+        self::assertFalse($preorder->mayDeliver('box'));
+    }
+
+    /**
+     * @return iterable<string, array{Closure(Preorder, DateTimeImmutable): void, string}>
+     */
+    public static function stepsOnAClosedPreorder(): iterable
+    {
+        yield 'withdraw' => [static fn (Preorder $p, DateTimeImmutable $at) => $p->withdraw($at), 'be withdrawn'];
+        yield 'bill' => [static fn (Preorder $p, DateTimeImmutable $at) => $p->bill($at), 'be billed'];
+        yield 'lapse' => [static fn (Preorder $p, DateTimeImmutable $at) => $p->lapse($at), 'lapse'];
+        yield 'cancel' => [static fn (Preorder $p, DateTimeImmutable $at) => $p->cancel($at), 'be cancelled'];
+    }
+
+    /**
+     * @param Closure(Preorder, DateTimeImmutable): void $method
+     */
+    #[DataProvider('stepsOnAClosedPreorder')]
+    public function testAClosedPreorderRefusesEveryStep(Closure $method, string $step): void
+    {
+        $preorder = Preorder::place('1', 'deck', [self::later('box')], new DateTimeImmutable());
+        $preorder->bill(new DateTimeImmutable('2027-01-01'));
+
+        $this->expectExceptionObject(PreorderRefused::preorder('1', PreorderState::Billed, $step));
+        $method($preorder, new DateTimeImmutable('2027-01-02'));
+    }
+
+    public function testTheMessageOfARefusal(): void
+    {
+        self::assertSame('The pre-order 1 is billed: it cannot be changed.', PreorderRefused::preorder('1', PreorderState::Billed, 'be changed')->getMessage());
+    }
+
+    public function testAnOpenPreorderMayChangeItsLines(): void
+    {
+        $preorder = Preorder::place('1', 'deck', [self::later('box')], new DateTimeImmutable());
+
+        $preorder->change([self::later('box', 3), $this->now('pdf')]);
+
+        self::assertSame(3, $preorder->lines()[0]->quantity);
+        self::assertSame('pdf', $preorder->lines()[1]->reference);
+    }
+
+    public function testAClosedPreorderKeepsItsLines(): void
+    {
+        $preorder = Preorder::place('1', 'deck', [self::later('box')], new DateTimeImmutable());
+        $preorder->withdraw(new DateTimeImmutable());
+
+        $this->expectExceptionObject(PreorderRefused::preorder('1', PreorderState::Withdrawn, 'be changed'));
+        $preorder->change([self::later('box', 2)]);
+    }
+
+    public function testAChangeIsCheckedAsAPlacement(): void
+    {
+        $preorder = Preorder::place('1', 'deck', [self::later('box')], new DateTimeImmutable());
+
+        $this->expectExceptionObject(InvalidPreorder::because('The pre-order 1 waits for nothing: at least one line is delivered on release.'));
+        $preorder->change([$this->now('box')]);
+    }
+
+    public function testAPreorderWaitsForSomething(): void
+    {
+        $this->expectExceptionObject(InvalidPreorder::because('The pre-order 1 waits for nothing: at least one line is delivered on release.'));
+        Preorder::place('1', 'deck', [$this->now('pdf')], new DateTimeImmutable());
+    }
+
+    public function testAPreorderHasLines(): void
+    {
+        $this->expectExceptionObject(InvalidPreorder::because('The pre-order 1 holds 1 to 100 lines, not 0.'));
+        Preorder::place('1', 'deck', [], new DateTimeImmutable());
+    }
+
+    public function testAPreorderHoldsAHundredLinesAtMost(): void
+    {
+        $lines = array_map(static fn (int $i): PreorderLine => self::later('p'.$i), range(1, 100));
+        self::assertCount(100, Preorder::place('1', 'deck', $lines, new DateTimeImmutable())->lines());
+
+        $this->expectExceptionObject(InvalidPreorder::because('The pre-order 1 holds 1 to 100 lines, not 101.'));
+        Preorder::place('1', 'deck', [...$lines, self::later('p101')], new DateTimeImmutable());
+    }
+
+    public function testAReferenceIsNamedOnce(): void
+    {
+        $this->expectExceptionObject(InvalidPreorder::because('The pre-order 1 names a reference twice.'));
+        Preorder::place('1', 'deck', [self::later('box'), $this->now('box')], new DateTimeImmutable());
+    }
+
+    public function testARestoredPreorderIsTakenAsKept(): void
+    {
+        $closed = new DateTimeImmutable('2027-01-01');
+        $preorder = Preorder::restore('1', 'deck', [self::later('box')], new DateTimeImmutable('2026-12-01'), PreorderState::Lapsed, $closed);
+
+        self::assertSame(PreorderState::Lapsed, $preorder->state());
+        self::assertSame($closed, $preorder->closedAt());
+    }
+
+    public function testALineBuysAtLeastOne(): void
+    {
+        self::assertSame(1, self::later('box', 1)->quantity);
+
+        $this->expectExceptionObject(InvalidPreorder::because('The line box of a pre-order buys at least one, not 0.'));
+        self::later('box', 0);
+    }
+
+    public function testALineNamesWhatItBuys(): void
+    {
+        self::assertSame(255, \strlen(self::later(str_repeat('a', 255))->reference));
+
+        $this->expectExceptionObject(InvalidPreorder::because('A pre-order line names what it buys in 1 to 255 bytes.'));
+        self::later(str_repeat('a', 256));
+    }
+
+    public function testALineWithoutReferenceIsRefused(): void
+    {
+        $this->expectException(InvalidPreorder::class);
+        self::later('');
+    }
+
+    private function now(string $reference, int $quantity = 1): PreorderLine
+    {
+        return new PreorderLine($reference, $quantity, Delivery::OnPurchase);
+    }
+
+    private static function later(string $reference, int $quantity = 1): PreorderLine
+    {
+        return new PreorderLine($reference, $quantity, Delivery::OnRelease);
+    }
+}

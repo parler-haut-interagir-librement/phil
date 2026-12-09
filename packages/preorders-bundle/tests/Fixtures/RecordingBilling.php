@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Phil\PreordersBundle\Tests\Fixtures;
+
+use DateTimeImmutable;
+use Override;
+use Phil\CommerceBundle\Domain\Model\Order;
+use Phil\CommerceBundle\Domain\ValueObject\Deposit;
+use Phil\PreordersBundle\Application\Port\BillingOutcome;
+use Phil\PreordersBundle\Application\Port\DeferredBilling;
+
+/**
+ * A billing that records what it was asked, and answers each bill as told (called by default).
+ */
+final class RecordingBilling implements DeferredBilling
+{
+    /** @var list<string> */
+    public array $calls = [];
+
+    /** @var array<array-key, BillingOutcome> */
+    public array $outcomes = [];
+
+    #[Override]
+    public function open(Order $order, Deposit $deposit, DateTimeImmutable $at): void
+    {
+        $this->calls[] = 'open '.$order->number.' '.$at->format('H:i');
+    }
+
+    #[Override]
+    public function bill(string $orderNumber, DateTimeImmutable $at): BillingOutcome
+    {
+        $this->calls[] = 'bill '.$orderNumber.' '.$at->format('H:i');
+
+        return $this->outcomes[$orderNumber] ?? BillingOutcome::Called;
+    }
+
+    #[Override]
+    public function cancel(string $orderNumber, DateTimeImmutable $at): void
+    {
+        $this->calls[] = 'cancel '.$orderNumber.' '.$at->format('H:i');
+    }
+}

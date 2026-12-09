@@ -1,0 +1,33 @@
+<!-- phil-dev source-sha256=b58b5abe3c082439e6f3dd800b83ec2f02edd43974908b281bb9420a3765ee13 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/contact-sync` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.0-alpha - 2026-12-09
+
+### Ajouté
+
+- `CardDavClient`, un client CardDAV sur les contrats du client HTTP de Symfony : `changes()` lit ce qui a changé dans
+  un carnet depuis un `SyncToken` (RFC 6578), réponses tronquées comprises ; `cards()` lit des fiches par leurs
+  chemins, 50 à la fois ; `pull()` fait les deux, page après page jusqu'à `maxPages` ; `InvalidSyncToken` quand le
+  serveur a oublié le jeton.
+- Écrire et supprimer par étiquette d'entité : `save()` écrit par-dessus la version que l'application connaissait
+  (`If-Match`) ou seulement une nouvelle fiche (`If-None-Match: *`), et donne `Saved`, son étiquette null quand le
+  serveur a répondu sans étiquette, ou un `Conflict` avec les deux versions pour revue ; `delete()` donne `Deleted`,
+  `AlreadyGone` ou `Conflict`.
+- `AddressBook` et `Credentials` : adresses HTTPS seulement, aucune redirection, chaque chemin que donne le serveur
+  gardé dans le carnet, secrets jamais montrés ; une nouvelle fiche nommée d'après son `UID`.
+- `VCardReader` et `VCardReading` : vCard 3.0 et 4.0 lues en `ContactCard` de `phil/contact` — `FN`, `N`, `ORG`,
+  `TITLE`, `EMAIL`, `TEL` — toute autre ligne gardée telle qu'écrite, les deux-points d'une valeur et un anniversaire
+  sans année compris, des notices pour ce qui est lu sans être gardé, et `toVCard()` pour réécrire la fiche avec ses
+  lignes gardées.
+- Bornes : 16 Mio par réponse lue morceau par morceau, 10 et 60 secondes, 1 Mio et 5 000 lignes par vCard ; les
+  réponses qui déclarent une DTD sont refusées avant d'être analysées.
+- Les cibles de fuzz `contact-sync-vcard` et `contact-sync-answers`.
+- Le squelette du paquet : `composer.json`, `phil-dev.php` et `composer-dependency-analyser.php`.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.

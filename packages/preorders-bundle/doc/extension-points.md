@@ -1,0 +1,15 @@
+# Extension points
+
+The package is at `0.x`: its extension points are stable only from its 1.0 release. Until then, a minor version may
+change them, and its CHANGELOG says how.
+
+| To | Do |
+|---|---|
+| Keep the releases and pre-orders elsewhere | Alias `Phil\PreordersBundle\Domain\Contract\PreorderStore` to your own service |
+| Bill pre-orders without the commerce core | Alias `Phil\PreordersBundle\Application\Port\DeferredBilling` to your own service |
+| Charge the buyer when the balance is called | Listen to `BalanceCalled` of phil/commerce-bundle, or to `PreorderBilled` |
+| Refund a withdrawn or cancelled pre-order | Listen to `PreorderWithdrawn` and `PreorderCancelled`, or to `DeferredSaleCancelled` of the core |
+| Tell the buyers of a new date | Listen to `ReleasePostponed` |
+
+The events are dispatched once the store kept the change, through the `event_dispatcher` service when there is one.
+They carry the order number, the release key and the time, never personal data.

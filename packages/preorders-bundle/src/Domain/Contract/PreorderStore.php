@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Phil\PreordersBundle\Domain\Contract;
+
+use Phil\PreordersBundle\Domain\Preorder;
+use Phil\PreordersBundle\Domain\Release;
+
+/**
+ * Where the releases and their pre-orders are kept.
+ */
+interface PreorderStore
+{
+    public function findRelease(string $key): ?Release;
+
+    /**
+     * Adds the release, or writes over the one of the same key.
+     */
+    public function saveRelease(Release $release): void;
+
+    public function findPreorder(string $orderNumber): ?Preorder;
+
+    /**
+     * Adds the pre-order, or writes over the one of the same order.
+     */
+    public function savePreorder(Preorder $preorder): void;
+
+    /**
+     * The open pre-orders of the release, the earliest placed first, then by order number.
+     *
+     * @param positive-int $limit
+     *
+     * @return list<string> the order numbers, at most `$limit`
+     */
+    public function openPreorders(string $releaseKey, int $limit): array;
+}

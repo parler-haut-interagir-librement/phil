@@ -1,0 +1,43 @@
+<!-- phil-dev source-sha256=702ac4aa16a13160e968591c7512502558f2a8d14efcabcc929768767fb138b0 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/commerce-quick-order-bundle` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.0-alpha - 2026-12-09
+
+### Ajouté
+
+- `QuickOrder`, le service : `preview()` lit un collage — un `code` ou `code quantité` par ligne, séparés par une
+  tabulation, un point-virgule, une virgule ou des espaces — et dit, ligne par ligne, ce qu'il ferait au panier, sans
+  rien écrire ; `apply()` recherche tout de nouveau et change le panier par l'`OrderModifier` du noyau, aux prix que
+  donnent ses résolveurs, une ligne refusée n'arrêtant jamais les autres ; un choix parmi les candidats d'un code
+  ambigu doit être l'un d'eux.
+- `PasteMode` : « porter à », où coller deux fois la même liste laisse le panier comme le premier collage l'a laissé,
+  ou « ajouter » ; les lignes d'un même article comptent ensemble.
+- `QuickOrder::scan()`, une unité d'un code lu ; `previewReorder()` et `reorder()`, une commande passée ou annulée du
+  client achetée de nouveau aux prix du jour ; `previewList()` et `load()`, une liste d'achat chargée dans le panier,
+  ses collisions avec le panier montrées d'abord et les autres lignes du panier gardées.
+- `PastedText` et `PastedLine` : un collage refusé en entier au-delà de 500 lignes ou de 64 Kio par défaut, les lignes
+  vides sautées mais comptées, les lignes illisibles signalées par leur numéro sans leur texte.
+- `LineStatus`, `LineOutcome`, `QuickOrderPreview`, `QuickOrderLine`, `AppliedLine` et `Quantity` (de 1 à 9 999 unités).
+- `ShoppingLists` : des listes nommées par propriétaire, un client ou un compte, 100 par propriétaire et 500 lignes par
+  liste par défaut ; faites vides, du panier, d'une commande passée ou d'un aperçu, avec ce qui a été laissé de côté
+  (`CreatedList`) ; renommées, changées, dupliquées, retirées ; des lignes copiées d'une liste à une autre avec le sort
+  de chacune (`CopiedLine`, `CopyOutcome`), la source laissée intacte. Une liste se trouve par son identifiant et son
+  propriétaire, jamais par son nom.
+- `ShoppingList` et `ShoppingListLine`, versionnées pour qu'un enregistrement par-dessus une copie plus récente soit
+  refusé.
+- `Application\Port\CodeLookup` et `CatalogCodeLookup` : le SKU d'un produit tel que tapé, puis en majuscules, puis un
+  GTIN ou un ISBN par `Application\Port\GtinIndex`, dont `InMemoryGtinIndex` garde les codes en mémoire.
+- `Domain\Contract\ShoppingListRepository` ; des magasins en mémoire et par Doctrine DBAL, avec `QuickOrderTables` et
+  l'écouteur de schéma qui ajoute la table à celui de l'ORM.
+- `QuickOrderRefused` et `QuickOrderExceptionInterface`.
+- `PhilCommerceQuickOrderBundle` : la configuration `phil_commerce_quick_order` (magasin, connexion, recherche des codes,
+  index des GTIN, limites d'un collage et des listes d'un propriétaire) et ses services.
+- La cible de fuzz `quick-order-paste` et le banc `QuickOrderBench`.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.

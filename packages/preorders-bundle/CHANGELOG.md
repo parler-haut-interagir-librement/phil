@@ -1,0 +1,26 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `phil/preorders-bundle` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.0-alpha - 2026-12-09
+
+### Added
+
+- Releases announced with an estimated date and an optional lock time; `postpone()`, which moves the lock with the
+  date when needed and dispatches `ReleasePostponed`; `lock()`; a release given up cancels its open pre-orders.
+- Pre-orders: the lines of a placed order of phil/commerce-bundle, each delivered on purchase or on release, one
+  release per order and 100 lines at most; the deferred sale of the order opened in the core with the pre-order policy
+  and the deposit given; `change()` until the lock, `withdraw()` until the release, `mayDeliver()`.
+- `Preorders::release()`, which brings the release out once and bills its open pre-orders in batches of 1 to 1,000, the
+  earliest placed first: the balance called in the core, or the pre-order lapsed when its deposit was never paid;
+  `phil:preorders:release`, with `--batch` and `--cancel`.
+- The events `PreorderPlaced`, `PreorderWithdrawn`, `PreorderBilled`, `PreorderLapsed`, `PreorderCancelled`,
+  `ReleaseOut` and `ReleasePostponed`, without personal data.
+- The stores: Doctrine DBAL, in two tables added to the schema of the ORM, and in memory.
+- The configuration `phil_preorders`: `store`, `connection` and `stock_commitment`.
+- The documentation in `doc/`, one file per topic, indexed by the README, with its French twin.
+- `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.

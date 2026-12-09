@@ -1,0 +1,9 @@
+BEGIN:VCARD
+VERSION:4.0
+UID:1
+FN:Ada Lovelace
+N;LANGUAGE=en-GB:Lovelace;Ada;;Lady;
+EMAIL;TYPE=work:ada@example.com
+TEL;VALUE=uri;TYPE=cell:tel:+1-514-555-0123
+BDAY:--0415
+END:VCARD

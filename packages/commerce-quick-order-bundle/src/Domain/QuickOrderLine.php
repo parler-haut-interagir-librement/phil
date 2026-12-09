@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Phil\CommerceQuickOrderBundle\Domain;
+
+use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
+
+/**
+ * One line of a preview: what the line asked for, what answers to it, and what the cart would hold once applied. The
+ * preview writes nothing; applying checks everything again.
+ *
+ * Lines that resolve to the same sellable count together: each shows the cart's quantity once all of them apply.
+ */
+final readonly class QuickOrderLine
+{
+    /**
+     * @param string                  $code        the code as pasted, or the reference's value for a list or an order
+     * @param int|null                $quantity    the units asked for, null when the line gives none it can
+     * @param list<SellableReference> $candidates  what answers to the code: the one resolved, or those to choose from
+     * @param string|null             $description the resolved sellable's description, as the catalogue gives it
+     * @param int                     $inCart      the units of the resolved sellable the cart holds now
+     * @param int|null                $resulting   the units it would hold, null unless resolved
+     */
+    public function __construct(
+        public int $number,
+        public string $code,
+        public ?int $quantity,
+        public LineStatus $status,
+        public array $candidates = [],
+        public ?string $description = null,
+        public int $inCart = 0,
+        public ?int $resulting = null,
+    ) {
+    }
+
+    public function reference(): ?SellableReference
+    {
+        return LineStatus::Resolved === $this->status ? $this->candidates[0] ?? null : null;
+    }
+}

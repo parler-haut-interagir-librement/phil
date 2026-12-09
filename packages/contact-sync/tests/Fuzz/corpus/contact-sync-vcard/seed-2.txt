@@ -1,0 +1,7 @@
+BEGIN:VCARD
+VERSION:3.0
+item1.X-LINK;LABEL="a:b":https://example.com/x:y
+ORG:R\;D;Unit
+NOTE:a\, b\nc
+ folded
+END:VCARD

@@ -1,0 +1,107 @@
+<!-- phil-dev source-sha256=7e31baf304b703a7c0523414e4c49c8e229e896f87aa557fa8fdf7a81523eefa -->
+# Livraison
+
+## Le catalogue
+
+Un `Product` vend un ou plusieurs `File`, chacun en un ou plusieurs `Format` : un livre en PDF et en EPUB, un album en
+ZIP. Un format nomme la clé de stockage de ses octets, son type de média, le nom de fichier que reçoit l'acheteur et sa
+taille. Un fichier a une version, que l'application monte quand elle remplace les octets : `File::revised()` donne la
+nouvelle version avec ses nouveaux formats, `File::withdraw()` cesse de vendre un fichier.
+
+```php
+use Phil\DigitalDownloads\File;
+use Phil\DigitalDownloads\Format;
+use Phil\DigitalDownloads\Product;
+
+new Product('field-guide', [
+    new File('book', 'The field guide', '1.0', [
+        new Format('pdf', 'books/field-guide-1.0.pdf', Format::PDF, 'field-guide.pdf', 4_200_000),
+        new Format('epub', 'books/field-guide-1.0.epub', 'application/epub+zip', 'field-guide.epub', 2_900_000),
+    ]),
+    new File('maps', 'The maps', '1', [new Format('zip', 'books/maps.zip', 'application/zip', 'maps.zip', 9_000_000)]),
+], watermark: true);
+```
+
+## L'octroi et le remboursement
+
+Appelez `grant()` une fois la commande payée, pour chaque produit numérique qu'elle contient, et `revokeOrder()` une
+fois qu'elle est remboursée ou annulée après paiement. Les deux se rappellent sans risque : la même commande et le même
+produit n'accordent qu'une fois, et un droit n'est révoqué qu'une fois. Le paquet n'écoute aucun système de commandes :
+l'application les appelle depuis ses propres événements.
+
+```php
+$downloads->grant($order->number, $order->email, 'field-guide', $order->buyerName);
+$downloads->revokeOrder($order->number);
+```
+
+Le droit garde les fichiers que le produit vend à ce moment. Plus tard :
+
+| Le catalogue | Les acheteurs qui ont déjà le produit |
+|---|---|
+| Révise un fichier | Téléchargent la nouvelle version |
+| Retire un fichier | Le gardent |
+| Ajoute un fichier | L'obtiennent aussi |
+| Ajoute un fichier avec `forEarlierBuyers: false` | Ne l'obtiennent pas : il est pour les acheteurs suivants |
+
+`owners()` donne les adresses qui ont un produit, pour leur annoncer une nouvelle version.
+
+## La page de téléchargement
+
+`issuePage()` donne à l'adresse une nouvelle page et rend son secret, 256 bits en base64url. L'application le met dans
+l'adresse de la page qu'elle envoie par courriel — `/downloads/{secret}` — et ne le stocke jamais : le paquet ne garde
+que son SHA-256. Une nouvelle page met fin à la précédente : un acheteur qui a perdu le courriel en demande un nouveau
+par son adresse, et l'application l'envoie à cette adresse seulement.
+
+`shelf()` donne ce que la page montre : chaque achat de l'adresse qui n'est pas révoqué et dont le produit est encore au
+catalogue, du plus récent au plus ancien, chacun avec les fichiers que l'acheteur peut télécharger. Elle rend `null`
+pour un secret qu'aucune page n'a : l'application répond 404, et propose d'envoyer une nouvelle page.
+
+## Les liens
+
+Sur la page, chaque format de chaque fichier est un lien vers la route de téléchargement de l'application. `link()`
+vérifie que l'achat est sur la page et qu'il couvre le fichier dans ce format, puis signe l'adresse de la route avec
+l'achat, le fichier et le format ajoutés à sa requête, valide pour la durée donnée à `Downloads`. Signez les liens
+quand la page s'affiche, ou quand l'acheteur clique, par une petite route qui redirige.
+
+`deliver()` vérifie la requête : sa signature, son échéance, et l'achat de nouveau, de sorte qu'un remboursement depuis
+la signature du lien l'arrête. Elle donne une `Delivery`, ou lève `DownloadRefused`, dont le message est pour les
+journaux : dites seulement à l'acheteur que le lien ne fonctionne plus, et renvoyez-le à sa page.
+
+## Servir les fichiers
+
+Une `Delivery` nomme le format à servir, et la marque à apposer quand le produit en demande une et que le format est un
+PDF.
+
+Sans marque, servez le fichier stocké sans le lire en PHP. Avec FrankenPHP, ou tout serveur qui honore `X-Sendfile`, une
+`BinaryFileResponse` confie le fichier au serveur une fois que l'application fait confiance à l'en-tête :
+
+```php
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\ResponseHeaderBag;
+
+BinaryFileResponse::trustXSendfileTypeHeader();
+
+$response = new BinaryFileResponse($storageRoot.'/'.$delivery->format->key);
+$response->headers->set('Content-Type', $delivery->format->mediaType);
+$response->setContentDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, $delivery->format->filename);
+```
+
+Avec une marque, `FileContents::of()` lit les octets et les marque. L'apposition lit tout le PDF en mémoire, et donne
+les mêmes octets pour le même fichier et le même acheteur : mettez-les en cache sous `Delivery::cacheKey()`, qui change
+avec la version du fichier et la marque, et servez le fichier en cache comme ci-dessus.
+
+Un PDF illisible ou chiffré lève `UnreadablePdf` plutôt que d'être livré sans marque : vérifiez chaque PDF d'un produit
+marqué avec `Watermarker::check()` au téléversement, et refusez le fichier quand elle lève. Un format est un PDF par son
+type de média, `application/pdf` ou `application/x-pdf`, ou par l'extension `.pdf` de son nom de fichier : un PDF servi
+sous un autre type est marqué quand même.
+
+```php
+use Phil\PdfWatermark\Exception\UnreadablePdf;
+use Phil\PdfWatermark\Watermarker;
+
+try {
+    new Watermarker()->check($uploadedBytes);
+} catch (UnreadablePdf $unreadable) {
+    // Refuse the upload, with $unreadable->getMessage().
+}
+```
