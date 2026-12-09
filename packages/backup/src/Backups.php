@@ -73,28 +73,32 @@ final readonly class Backups
 
     /**
      * Backs the database up, and the media directories unless told not to, into a new set; a set left half written
-     * by a failure is removed, never a file another backup gave the same name in the meantime.
+     * by a failure is removed, never a file another backup gave the same name in the meantime. The set gives the
+     * inventory of its media archive, with the files removed while they were archived.
      */
     public function create(DateTimeImmutable $at, string $label = '', bool $media = true): BackupSet
     {
         $stem = $this->directory->newStem($this->client->identity()->name, $at, $label);
         $suffix = $this->cipher instanceof BackupCipher ? '.'.BackupCipher::EXTENSION : '';
         $archive = $media && !$this->media->isEmpty() ? $this->directory->file($stem.'.'.BackupDirectory::MEDIA.$suffix) : null;
-        $set = new BackupSet($stem, $at, $label, $this->directory->file($stem.'.'.$this->client->extension().$suffix), $archive);
+        $database = $this->directory->file($stem.'.'.$this->client->extension().$suffix);
+        $inventory = null;
 
-        $this->seal($set->database, $this->client->backup(...));
+        $this->seal($database, $this->client->backup(...));
 
         try {
             if (null !== $archive) {
-                $this->seal($archive, $this->media->write(...));
+                $this->seal($archive, function (string $file) use (&$inventory): void {
+                    $inventory = $this->media->write($file);
+                });
             }
         } catch (Throwable $throwable) {
-            unlink($set->database);
+            unlink($database);
 
             throw $throwable;
         }
 
-        return $set;
+        return new BackupSet($stem, $at, $label, $database, $archive, mediaInventory: $inventory);
     }
 
     /**
@@ -136,7 +140,7 @@ final readonly class Backups
 
     /**
      * Replaces the database's content with the set, then writes its media files, unless told not to; the media
-     * archive is read whole before the database is touched. With `prune`, the files of the media directories that
+     * archive is read whole and compared with its manifest before the database is touched. With `prune`, the files of the media directories that
      * the archive does not hold are then removed, so that each directory is left as it was backed up.
      *
      * Whether the restore may happen is the caller's decision, through `RestoreGuard`.
@@ -188,7 +192,9 @@ final readonly class Backups
             return $this->test($this->client->withDatabase($scratch), $file);
         });
 
-        return new Verification($restored, null === $set->media ? null : $this->open($set->media, $this->media->verify(...)));
+        $inventory = null === $set->media ? null : $this->open($set->media, $this->media->verify(...));
+
+        return new Verification($restored, $inventory?->files, $inventory);
     }
 
     private function test(DatabaseClient $client, string $file): DatabaseIdentity

@@ -6,6 +6,7 @@ namespace Phil\Backup\Storage;
 
 use DateTimeImmutable;
 use Phil\Backup\Encryption\BackupCipher;
+use Phil\Backup\Media\MediaInventory;
 
 /**
  * One backup: the database file and, when media directories are backed up, the media archive beside it, both named
@@ -14,6 +15,9 @@ use Phil\Backup\Encryption\BackupCipher;
  *
  * A second backup of the same label taken within the same second is told apart by its copy number, 2 and up, after
  * an underscore: `app-20261107-041000-before-restore_2.sql`. The first one has none, and its copy number is 1.
+ *
+ * The inventory of the media archive is known only for the set just created; a set found in the directory has none,
+ * and its archive's manifest gives it at the restore test.
  */
 final readonly class BackupSet
 {
@@ -24,6 +28,7 @@ final readonly class BackupSet
         public string $database,
         public ?string $media,
         public int $copy = 1,
+        public ?MediaInventory $mediaInventory = null,
     ) {
     }
 

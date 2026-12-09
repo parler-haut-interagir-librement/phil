@@ -6,7 +6,7 @@ Every type under `Phil\Backup\`. "Implemented" means implemented and covered by 
 |---|---|---|
 | `Backups` | `client()`, `directory()`, `create()`, `prune()`, `keepLatest()`, `find()`, `restore()`, `verify()` | Implemented |
 | `Restoration` | `$mediaFiles`, `$removedFiles` | Implemented |
-| `Verification` | `$restoredInto` (`?DatabaseIdentity`), `$mediaFiles` (`?int`) | Implemented |
+| `Verification` | `$restoredInto` (`?DatabaseIdentity`), `$mediaFiles` (`?int`), `$mediaInventory` (`?MediaInventory`) | Implemented |
 | `Database\DatabaseIdentity` | `$platform`, `$host`, `$name`; `describe()`, `isFile()`, `typedName()` | Implemented |
 | `Database\DatabaseClient` | `identity()`, `extension()`, `backup()`, `restore()`, `withDatabase()`, `check()` | Port; three clients |
 | `Database\CommandRunner` | `find($candidates)`, `run($command, $environment, $input)` | Port |
@@ -14,11 +14,12 @@ Every type under `Phil\Backup\`. "Implemented" means implemented and covered by 
 | `Encryption\BackupKey` | `fromBase64()`, `generate()`, `toBase64()`, `$bytes` | Implemented |
 | `Encryption\BackupCipher` | `__construct($key, $tightenOpenDirectory = true)`; `encrypt($source, $target)`, `decrypt($source, $target)`, each through a temporary file readable by its owner alone; `EXTENSION` | Implemented |
 | `Media\MediaArchive` | `isEmpty()`, `write()`, `verify()`, `extract()`, `prune()` | Implemented |
-| `Media\TarWriter` | `create()`, `addDirectory()`, `addFile()`, `close()`, `discard()` | Implemented |
-| `Media\TarReader` | `read($visitor)` | Implemented |
+| `Media\MediaInventory` | `$files`, `$vanished`, `$manifest`; `inventoried()` | Implemented |
+| `Media\TarWriter` | `create()`, `addDirectory()`, `addFile()` (null for a file gone, else its SHA-256), `addStream()`, `close()`, `discard()` | Implemented |
+| `Media\TarReader` | `read($visitor)`, the visitor given each entry, a copy function and a digest function | Implemented |
 | `Media\TarEntry` | `$name`, `$directory`, `$mode`, `$size`, `$modified` | Implemented |
 | `Storage\BackupDirectory` | `path()`, `newStem()`, `file()`, `temporary()`, `publish()`, `sets()`, `labelled()`, `latest()`, `set()`, `remove()`; `MEDIA`, `COPIES` | Implemented |
-| `Storage\BackupSet` | `$stem`, `$time`, `$label`, `$database`, `$media`, `$copy`; `isLabelled()`, `files()`, `isEncrypted($file)`, `compare()` | Implemented |
+| `Storage\BackupSet` | `$stem`, `$time`, `$label`, `$database`, `$media`, `$copy`, `$mediaInventory` (only on the set `create()` returns); `isLabelled()`, `files()`, `isEncrypted($file)`, `compare()` | Implemented |
 | `Rotation\RotationPolicy` | `$last`, `$daily`, `$weekly`, `$monthly`; `expired($sets)` | Implemented |
 | `Restore\RestoreGuard` | `checkEnvironment()`, `check()`; `VARIABLE` | Implemented |
 | `Exception\BackupError` | Interface of every exception of the library | Implemented |

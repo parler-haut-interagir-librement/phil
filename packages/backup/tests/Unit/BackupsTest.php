@@ -15,6 +15,7 @@ use Phil\Backup\Encryption\BackupKey;
 use Phil\Backup\Exception\BackupFailed;
 use Phil\Backup\Exception\InvalidBackupValue;
 use Phil\Backup\Media\MediaArchive;
+use Phil\Backup\Media\MediaInventory;
 use Phil\Backup\Restoration;
 use Phil\Backup\Rotation\RotationPolicy;
 use Phil\Backup\Storage\BackupDirectory;
@@ -76,6 +77,8 @@ final class BackupsTest extends TestCase
         self::assertSame([$set->media, $set->database], Files::glob($this->directory.'/backup/*'), 'No copy in clear is left.');
         self::assertSame(0o600, fileperms($set->database) & 0o777);
         self::assertStringStartsWith('PHILBAK', (string) file_get_contents($set->database));
+        self::assertEquals(new MediaInventory(1), $set->mediaInventory);
+        self::assertNull($backups->find($set->database)?->mediaInventory, 'Only the set just created knows its inventory.');
 
         $this->sql("UPDATE member SET name = 'changed';");
         file_put_contents($this->directory.'/uploads/poster.jpg', 'changed');
@@ -339,6 +342,23 @@ final class BackupsTest extends TestCase
         self::assertSame("changed\nchanged\n", $this->sql('SELECT name FROM member ORDER BY id;'), 'The database is left as it was.');
     }
 
+    public function testAMediaFileThatDiffersFromTheManifestStopsTheRestoreBeforeTheDatabase(): void
+    {
+        $backups = new Backups($this->client, $this->backups, null, $this->media);
+        $set = $backups->create(new DateTimeImmutable());
+        file_put_contents((string) $set->media, str_replace('jpeg', 'JPEG', (string) file_get_contents((string) $set->media)));
+        $this->sql("UPDATE member SET name = 'changed';");
+
+        try {
+            $backups->restore($set);
+            self::fail('The poster is not the one archived.');
+        } catch (BackupFailed $backupFailed) {
+            self::assertStringEndsWith('does not match its manifest: uploads/poster.jpg differs from its manifest.', $backupFailed->getMessage());
+        }
+
+        self::assertSame("changed\nchanged\n", $this->sql('SELECT name FROM member ORDER BY id;'), 'The database is left as it was.');
+    }
+
     public function testASqliteSetIsTestedOnACopyOfItsOwn(): void
     {
         $backups = new Backups($this->client, $this->backups, new BackupCipher(BackupKey::generate()), $this->media);
@@ -352,6 +372,7 @@ final class BackupsTest extends TestCase
         self::assertStringStartsWith($this->directory.'/backup/.phil-backup-', $verification->restoredInto->name);
         self::assertFileDoesNotExist($verification->restoredInto->name, 'The copy is removed.');
         self::assertSame(1, $verification->mediaFiles);
+        self::assertEquals(new MediaInventory(1), $verification->mediaInventory);
         self::assertSame("changed\nchanged\n", $this->sql('SELECT name FROM member ORDER BY id;'), 'The database is not touched.');
         self::assertSame(array_reverse($set->files()), Files::glob($this->directory.'/backup/*'));
         self::assertSame([], Files::glob($this->directory.'/backup/.phil-backup-*'));

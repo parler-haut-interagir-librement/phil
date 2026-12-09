@@ -30,10 +30,11 @@ final readonly class TarReader
     }
 
     /**
-     * Calls the visitor with each entry, in order, and with a function that copies a file's content to a path; the
-     * content the visitor does not copy is skipped.
+     * Calls the visitor with each entry, in order, with a function that copies a file's content to a path or into a
+     * stream, and with one that gives the SHA-256 of that content in hexadecimal; each entry's content is read at most
+     * once, and the content the visitor does not read is skipped.
      *
-     * @param callable(TarEntry, Closure(string): void): void $visitor
+     * @param callable(TarEntry, Closure(string|resource): void, Closure(): string): void $visitor
      */
     public function read(callable $visitor): void
     {
@@ -45,13 +46,23 @@ final readonly class TarReader
 
         // On a failure, the stream closes as the method exits: PHP frees a local resource with its last reference.
         while (($entry = $this->entry($stream)) instanceof TarEntry) {
-            $copied = false;
-            $visitor($entry, function (string $target) use ($stream, $entry, &$copied): void {
-                $copied = true;
-                $this->copy($stream, $entry->size, $target);
-            });
+            $read = false;
+            $visitor(
+                $entry,
+                function ($target) use ($stream, $entry, &$read): void {
+                    $read = true;
+                    $this->copy($stream, $entry->size, $target);
+                },
+                static function () use ($stream, $entry, &$read): string {
+                    $read = true;
+                    $digest = hash_init('sha256');
+                    hash_update_stream($digest, $stream, $entry->size);
 
-            if (!$copied) {
+                    return hash_final($digest);
+                },
+            );
+
+            if (!$read) {
                 $this->skip($stream, $entry->size);
             }
 
@@ -142,12 +153,20 @@ final readonly class TarReader
     }
 
     /**
-     * Copies the content to the target; content cut short shows at the next header, which cannot be read.
+     * Copies the content to the file at the target, or into the target stream; content cut short shows at the next
+     * header, which cannot be read.
      *
-     * @param resource $stream
+     * @param resource        $stream
+     * @param string|resource $target
      */
-    private function copy($stream, int $size, string $target): void
+    private function copy($stream, int $size, $target): void
     {
+        if (!\is_string($target)) {
+            stream_copy_to_stream($stream, $target, $size);
+
+            return;
+        }
+
         $out = @fopen($target, 'w');
 
         if (false === $out) {

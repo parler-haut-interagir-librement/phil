@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=98b06bf448c520e41cdd6d27741700b3d2c8e5b3717835e17e5b211e3cd13504 -->
+<!-- phil-dev source-sha256=95aceaa8b7191efad4edb76fb8819abc6bc89dca6f558e1a28fd499f63881be1 -->
 # Tests de restauration
 
 `Backups::verify($set, $scratch = null)` prouve ce qui peut être prouvé d'un jeu sans toucher à la base de données, et
@@ -13,8 +13,10 @@ retourne une `Verification`.
    - **MySQL, MariaDB, PostgreSQL** : dans la base de travail `$scratch`, sur le même serveur et avec les mêmes
      identifiants ; la réussite de l'outil de restauration tient lieu de vérification. Sans base de travail, la base de
      données n'est pas restaurée, et `restoredInto` est null.
-3. L'archive des médias est lue en entier, chaque en-tête et chaque chemin vérifiés, et un chemin présent deux fois refusé ; `mediaFiles` est
-   son nombre de fichiers, null si le jeu n'en a pas.
+3. L'archive des médias est lue en entier, chaque en-tête et chaque chemin vérifiés, un chemin présent deux fois
+   refusé, et ses fichiers comparés à son manifeste ; `mediaFiles` est son nombre de fichiers et `mediaInventory` son
+   [inventaire](media-files.md#le-manifeste), avec les fichiers supprimés pendant son écriture, tous deux null si le
+   jeu n'en a pas.
 
 Un échec à n'importe quelle étape est un `BackupFailed` qui nomme le fichier et la cause.
 
