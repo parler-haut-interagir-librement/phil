@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b01456072524b0bfa5981770041229f22b93b29edefd58597ef14b6651a0a347 -->
+<!-- phil-dev source-sha256=49b687fc5c2bdc115543b314bcd9774389296727674e38353cb9dbbde26ada9f -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -9,9 +9,11 @@ Chaque type public du paquet, avec son rôle.
 | `Application\QuickOrder` | Fait l'aperçu et l'application d'un collage, d'une lecture, d'une commande passée ou d'une liste d'achat sur un panier. |
 | `Application\ShoppingLists` | Fait, change, copie et retire les listes d'achat d'un propriétaire. |
 | `Application\Port\CodeLookup` | Ce qui répond à un code ; implémenté par `CatalogCodeLookup`. |
-| `Application\Port\GtinIndex` | Les SKU imprimés avec un GTIN ; implémenté par `InMemoryGtinIndex`, ou par l'application. |
+| `Application\Port\GtinIndex` | Les SKU imprimés avec un GTIN ; implémenté par `InMemoryGtinIndex`, par le `DbalGtinIndex` du catalogue, ou par l'application. |
+| `Application\Port\QuickOrderThrottle` | Tient les collages et les lectures au débit de l'acheteur ; implémenté par `RateLimitThrottle`. |
 | `Domain\PasteMode` | `SetTo` ou `Add` : ce qu'une quantité fait à la ligne du panier. |
 | `Domain\LineStatus` | Le sort d'une ligne une fois vérifiée : résolue, ambiguë, inconnue, indisponible, quantité refusée, illisible, options requises. |
+| `Domain\ThrottledAction` | Ce que le limiteur compte : un collage ou une lecture. |
 | `Domain\LineOutcome` | Ce qu'appliquer une ligne a fait : ajoutée, changée, inchangée, refusée. |
 | `Domain\QuickOrderPreview` | Les lignes d'un aperçu, avec `resolved()` et `problems()`. |
 | `Domain\QuickOrderLine` | Une ligne d'un aperçu : numéro, code, quantité, statut, candidats, description, unités contenues et à contenir. |
@@ -29,6 +31,8 @@ Chaque type public du paquet, avec son rôle.
 | `Domain\Exception\QuickOrderExceptionInterface` | Chaque exception du paquet. |
 | `Infrastructure\Catalog\CatalogCodeLookup` | Cherche un code dans le catalogue : SKU, puis GTIN ou ISBN. |
 | `Infrastructure\Memory\InMemoryGtinIndex` | Les GTIN gardés en mémoire. |
+| `Infrastructure\RateLimit\RateLimitThrottle` | Les collages et les lectures comptés par les limiteurs de `phil/rate-limit-bundle`. |
+| `Infrastructure\DependencyInjection\QuickOrderRateLimitPass` | Arrête la construction quand `rate_limits` nomme un limiteur non déclaré. |
 | `Infrastructure\Memory\InMemoryShoppingLists` | Les listes d'achat gardées en mémoire, pour les tests. |
 | `Infrastructure\Doctrine\DbalShoppingLists` | Les listes d'achat par Doctrine DBAL. |
 | `Infrastructure\Doctrine\QuickOrderTables` | La table `phil_quick_order_lists`, pour les migrations. |

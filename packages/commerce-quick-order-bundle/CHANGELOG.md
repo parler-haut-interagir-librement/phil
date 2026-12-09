@@ -6,6 +6,25 @@ All notable changes to `phil/commerce-quick-order-bundle` will be documented in 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Added
+
+- Pastes and scans held to each buyer's rate: `QuickOrder` takes an `Application\Port\QuickOrderThrottle`, which counts
+  each paste, previewed or applied, and each scan, as a `Domain\ThrottledAction`, before anything is looked up; shopping
+  lists and past orders are not counted. `Infrastructure\RateLimit\RateLimitThrottle` counts against the limiters of
+  `phil/rate-limit-bundle` for the main request, its refusal that bundle's `TooManyRequests` (429 with `Retry-After`);
+  nothing is counted outside a request. The configuration's `rate_limits.paste` and `rate_limits.scan` name the
+  limiters, none by default; a limiter named needs `PhilRateLimitBundle` and must be one it declares, or the build
+  stops (`QuickOrderRateLimitPass`).
+
+### Changed
+
+- Without `gtin_index`, the catalogue lookup reads the `GtinIndex` service when there is one: the `DbalGtinIndex` that
+  `phil/commerce-catalog-bundle` 0.1.5-alpha declares, so that GTINs and ISBNs are found with no configuration.
+
 ## 0.1.0-alpha - 2026-12-09
 
 ### Added

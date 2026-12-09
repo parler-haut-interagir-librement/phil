@@ -44,6 +44,7 @@ selections and offers answer `SellableAvailability`, and community copies listen
 | Storage on Doctrine | Implemented and tested |
 | Offers — listed, direct link only or hidden; orderable or not; priced or not — in the catalogue, the pages and the cart | Implemented and tested |
 | Lists of the products a channel shows, page by page on DBAL | Implemented and tested |
+| The GTIN index of `phil/commerce-quick-order-bundle`: products found by the GTIN, UPC, EAN or ISBN of their attributes, kept in step by the ORM, rebuilt by a command | Implemented and tested |
 | Product feeds through `phil/product-feeds`: the catalogue as RSS or TSV files, by a command or a scheduled message, served by a route with cache headers | Implemented and tested |
 | Reviews | Not started: they come from `phil/reviews-bundle`, which holds only its skeleton |
 | Products a buyer assembles from choices | Not started: planned after this release |
@@ -55,7 +56,7 @@ selections and offers answer `SellableAvailability`, and community copies listen
 |---|---|
 | [Installation](doc/installation.md) | Requirements, installing and registering the module beside the core. |
 | [Configuration](doc/configuration.md) | The locales product names are translated in, the days of the struck prices, and the product feeds. |
-| [Products](doc/products.md) | Products, kinds, attributes, offers, lists of products, selling through the core, storage. |
+| [Products](doc/products.md) | Products, kinds, attributes, offers, lists of products, selling through the core, storage, finding a product by its barcode. |
 | [Product feeds](doc/product-feeds.md) | The catalogue published as feed files, the fields read, the command, the message, the schedule and the route that serves them. |
 | [Variants and composites](doc/variants-and-composites.md) | Families and their variants, composite products and their parts. |
 | [Names and classification](doc/names-and-classification.md) | Translated names, categories and tags. |

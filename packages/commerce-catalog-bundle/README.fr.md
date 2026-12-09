@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4df2d75df7c89db5e5ecab05b1341c76f923441bfdabdcf8b5ec6cbec1fc9610 -->
+<!-- phil-dev source-sha256=aeb71910abcc996fe797bff69cd6cae2f27fa69097639860c8ec3a28d7a4edb3 -->
 # phil/commerce-catalog-bundle
 
 **Les produits, les variantes, les produits composés et les grilles de prix d'une boutique construite sur phil/commerce-bundle.**
@@ -47,6 +47,7 @@ le type de référence `product`, les règles de prix sous `pay_what_you_want` �
 | Le stockage sur Doctrine | Implémenté et testé |
 | Les offres — listé, par lien direct seulement ou caché ; commandable ou non ; avec prix ou non — dans le catalogue, les pages et le panier | Implémenté et testé |
 | Les listes des produits qu'un canal montre, page par page sur DBAL | Implémenté et testé |
+| L'index des GTIN de `phil/commerce-quick-order-bundle` : les produits trouvés par le GTIN, l'UPC, l'EAN ou l'ISBN de leurs attributs, tenu à jour par l'ORM, reconstruit par une commande | Implémenté et testé |
 | Les flux de produits par `phil/product-feeds` : le catalogue comme fichiers RSS ou TSV, par une commande ou un message planifié, servis par une route avec des en-têtes de cache | Implémenté et testé |
 | Les avis | Pas commencé : ils viennent de `phil/reviews-bundle`, qui ne tient que son squelette |
 | Les produits qu'un acheteur assemble à partir de choix | Pas commencé : prévu après cette version |
@@ -58,7 +59,7 @@ le type de référence `product`, les règles de prix sous `pay_what_you_want` �
 |---|---|
 | [Installation](doc/fr/installation.md) | Les prérequis, l'installation et l'enregistrement du module à côté du noyau. |
 | [Configuration](doc/fr/configuration.md) | Les locales dans lesquelles les noms des produits sont traduits, les jours des prix barrés, et les flux de produits. |
-| [Produits](doc/fr/products.md) | Les produits, leurs natures, les attributs, les offres, les listes de produits, la vente par le noyau, le stockage. |
+| [Produits](doc/fr/products.md) | Les produits, leurs natures, les attributs, les offres, les listes de produits, la vente par le noyau, le stockage, trouver un produit par son code-barres. |
 | [Flux de produits](doc/fr/product-feeds.md) | Le catalogue publié comme fichiers de flux, les champs lus, la commande, le message, le calendrier et la route qui les sert. |
 | [Variantes et produits composés](doc/fr/variants-and-composites.md) | Les familles et leurs variantes, les produits composés et leurs parties. |
 | [Noms et classement](doc/fr/names-and-classification.md) | Les noms traduits, les catégories et les étiquettes. |

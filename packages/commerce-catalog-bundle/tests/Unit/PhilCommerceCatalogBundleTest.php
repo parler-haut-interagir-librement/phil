@@ -37,10 +37,15 @@ use Phil\CommerceCatalogBundle\Infrastructure\ProductFeeds\ProductFeeds;
 use Phil\CommerceCatalogBundle\Infrastructure\ProductFeeds\PublishProductFeed;
 use Phil\CommerceCatalogBundle\Infrastructure\ProductFeeds\PublishProductFeedCommand;
 use Phil\CommerceCatalogBundle\Infrastructure\ProductFeeds\PublishProductFeedHandler;
+use Phil\CommerceCatalogBundle\Infrastructure\QuickOrder\DbalGtinIndex;
+use Phil\CommerceCatalogBundle\Infrastructure\QuickOrder\GtinIndexListener;
+use Phil\CommerceCatalogBundle\Infrastructure\QuickOrder\RebuildGtinIndexCommand;
 use Phil\CommerceCatalogBundle\Infrastructure\Taxonomy\TaxonomyProductClassification;
 use Phil\CommerceCatalogBundle\PhilCommerceCatalogBundle;
 use Phil\CommerceLogisticsBundle\Application\Contract\InventoryValuation;
 use Phil\CommerceLogisticsBundle\PhilCommerceLogisticsBundle;
+use Phil\CommerceQuickOrderBundle\Application\Port\GtinIndex;
+use Phil\CommerceQuickOrderBundle\PhilCommerceQuickOrderBundle;
 use Phil\DoctrineBehaviours\Translations;
 use Phil\LocaleDimensions\DeclaredLocales;
 use Phil\LocaleDimensions\Exception\InvalidLocaleDimension;
@@ -138,6 +143,52 @@ final class PhilCommerceCatalogBundleTest extends TestCase
         self::assertTrue($shipping->hasTag(PhilCommerceLogisticsBundle::LINE_SHIPPING_TAG));
     }
 
+    public function testWithoutTheQuickOrderNoGtinIsIndexed(): void
+    {
+        $container = $this->load([]);
+
+        self::assertFalse($container->hasDefinition(DbalGtinIndex::class));
+        self::assertFalse($container->hasAlias(GtinIndex::class));
+        self::assertFalse($container->hasDefinition(GtinIndexListener::class));
+        self::assertFalse($container->hasDefinition(RebuildGtinIndexCommand::class));
+    }
+
+    public function testTheQuickOrderFindsProductsByTheGtinOfTheirAttributes(): void
+    {
+        $container = $this->load(['quick_order' => ['gtin_attributes' => ['ean', 'ean', 'isbn']]], ['DoctrineBundle' => DoctrineBundle::class, 'PhilCommerceQuickOrderBundle' => PhilCommerceQuickOrderBundle::class]);
+        $connection = new Reference('doctrine.dbal.default_connection');
+
+        self::assertEquals([$connection, ['ean', 'isbn']], $container->getDefinition(DbalGtinIndex::class)->getArguments());
+        self::assertSame(DbalGtinIndex::class, (string) $container->getAlias(GtinIndex::class));
+        self::assertTrue($container->getAlias(GtinIndex::class)->isPublic());
+        $listener = $container->getDefinition(GtinIndexListener::class);
+        self::assertEquals([new Reference(DbalGtinIndex::class), $connection], $listener->getArguments());
+        self::assertSame([
+            ['event' => 'postGenerateSchema', 'connection' => 'default'],
+            ['event' => 'postPersist', 'connection' => 'default'],
+            ['event' => 'postUpdate', 'connection' => 'default'],
+            ['event' => 'postRemove', 'connection' => 'default'],
+        ], $listener->getTag('doctrine.event_listener'));
+        $command = $container->getDefinition(RebuildGtinIndexCommand::class);
+        self::assertEquals([new Reference(DbalGtinIndex::class)], $command->getArguments());
+        self::assertTrue($command->hasTag('console.command'));
+    }
+
+    public function testTheGtinIsReadFromItsOwnAttributeByDefault(): void
+    {
+        $container = $this->load([], ['DoctrineBundle' => DoctrineBundle::class, 'PhilCommerceQuickOrderBundle' => PhilCommerceQuickOrderBundle::class]);
+
+        self::assertSame(['gtin'], $container->getDefinition(DbalGtinIndex::class)->getArgument(1));
+    }
+
+    public function testTheGtinIsReadFromOneAttributeAtLeast(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains('gtin_attributes');
+
+        $this->load(['quick_order' => ['gtin_attributes' => []]]);
+    }
+
     public function testTheSiteGivesTheDefaultMaximumOfAChosenPrice(): void
     {
         self::assertSame(50_000, $this->load(['pay_what_you_want' => ['default_maximum' => 50_000]])->getDefinition(PriceRuleSellables::class)->getArgument(3));
@@ -174,7 +225,7 @@ final class PhilCommerceCatalogBundleTest extends TestCase
     public function testTheStruckPriceDaysAreOneOrMore(string $days): void
     {
         $this->expectException(InvalidConfigurationException::class);
-        $this->expectExceptionMessageIsOrContains($days);
+        $this->expectExceptionMessageIsOrContains($days.'". Should be greater than or equal to 1');
 
         $this->load(['struck_prices' => [$days => 0]]);
     }

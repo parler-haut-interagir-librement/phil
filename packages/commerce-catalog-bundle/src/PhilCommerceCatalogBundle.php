@@ -36,8 +36,12 @@ use Phil\CommerceCatalogBundle\Infrastructure\ProductFeeds\ProductFeeds;
 use Phil\CommerceCatalogBundle\Infrastructure\ProductFeeds\PublishProductFeed;
 use Phil\CommerceCatalogBundle\Infrastructure\ProductFeeds\PublishProductFeedCommand;
 use Phil\CommerceCatalogBundle\Infrastructure\ProductFeeds\PublishProductFeedHandler;
+use Phil\CommerceCatalogBundle\Infrastructure\QuickOrder\DbalGtinIndex;
+use Phil\CommerceCatalogBundle\Infrastructure\QuickOrder\GtinIndexListener;
+use Phil\CommerceCatalogBundle\Infrastructure\QuickOrder\RebuildGtinIndexCommand;
 use Phil\CommerceCatalogBundle\Infrastructure\Taxonomy\TaxonomyProductClassification;
 use Phil\CommerceLogisticsBundle\Application\Contract\InventoryValuation;
+use Phil\CommerceQuickOrderBundle\Application\Port\GtinIndex;
 use Phil\DoctrineBehaviours\Translations;
 use Phil\LocaleDimensions\DeclaredLocales;
 use Phil\LocaleDimensions\Exception\InvalidLocaleDimension;
@@ -77,6 +81,9 @@ use Symfony\Component\Messenger\MessageBusInterface;
  * The cost of a product, a composite's the sum of its parts', is read through `ProductCosts`, from the costing of
  * `phil/commerce-logistics-bundle` when the application registers it.
  *
+ * With `phil/commerce-quick-order-bundle` registered, the quick order finds the products by the GTIN or the ISBN of
+ * their `quick_order.gtin_attributes`, through `DbalGtinIndex`.
+ *
  * The module plugs into `phil/commerce-bundle`, and refuses to load without it. With DoctrineBundle, products, their
  * translations, price books and community copies are mapped and stored. Promotions are the module `phil/commerce-promotions-bundle`.
  *
@@ -84,6 +91,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
  * phil_commerce_catalog:
  *     pay_what_you_want: { default_maximum: 50000 }
  *     struck_prices: { minimum_days: 180, window_days: 365 }
+ *     quick_order: { gtin_attributes: [gtin, isbn] }
  *     translations:
  *         locales: { fr_CA: [fr], fr: [en], en: [] }
  * ```
@@ -198,6 +206,18 @@ final class PhilCommerceCatalogBundle extends AbstractBundle
                         ->end()
                     ->end()
                 ->end()
+                ->arrayNode('quick_order')
+                    ->info('The GTIN index of phil/commerce-quick-order-bundle, when the application registers it.')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->arrayNode('gtin_attributes')
+                            ->info('The attributes of a product that hold its GTIN, UPC, EAN or ISBN; run phil:commerce-catalog:rebuild-gtin-index after changing them.')
+                            ->scalarPrototype()->cannotBeEmpty()->end()
+                            ->requiresAtLeastOneElement()
+                            ->defaultValue([DbalGtinIndex::DEFAULT_ATTRIBUTE])
+                        ->end()
+                    ->end()
+                ->end()
             ->end();
     }
 
@@ -230,7 +250,7 @@ final class PhilCommerceCatalogBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{translations: array{locales: array<string, list<string>>}, pay_what_you_want: array{default_maximum: ?int}, struck_prices: array{minimum_days: int, window_days: int}, product_feeds: array<string, array{path: string, format: string, title: string, link: string, description: string, channel: ?string, locale: ?string, product_link: string, image_link: ?string, attributes: array<string, string>, allow_localhost: bool, max_age: int}>} $config */
+        /** @var array{translations: array{locales: array<string, list<string>>}, pay_what_you_want: array{default_maximum: ?int}, struck_prices: array{minimum_days: int, window_days: int}, product_feeds: array<string, array{path: string, format: string, title: string, link: string, description: string, channel: ?string, locale: ?string, product_link: string, image_link: ?string, attributes: array<string, string>, allow_localhost: bool, max_age: int}>, quick_order: array{gtin_attributes: list<string>}} $config */
         $services = $container->services();
         $services->set(StruckPrices::class)->args([$config['struck_prices']['minimum_days'], $config['struck_prices']['window_days']])->public();
 
@@ -293,6 +313,24 @@ final class PhilCommerceCatalogBundle extends AbstractBundle
             ->args([new Reference('doctrine.dbal.default_connection'), [] === $locales ? null : new Reference('phil_commerce_catalog.locales')])
             ->public();
         $services->alias(ProductListing::class, DbalProductListing::class)->public();
+
+        // The quick order finds products by the GTINs of their attributes, kept in step by the listener as the ORM
+        // writes the products.
+        if ($this->hasBundle($builder, 'PhilCommerceQuickOrderBundle')) {
+            $connection = new Reference('doctrine.dbal.default_connection');
+            $services->set(DbalGtinIndex::class)->args([$connection, array_values(array_unique($config['quick_order']['gtin_attributes']))]);
+            $services->alias(GtinIndex::class, DbalGtinIndex::class)->public();
+            $services->set(GtinIndexListener::class)
+                ->args([new Reference(DbalGtinIndex::class), $connection])
+                ->tag('doctrine.event_listener', ['event' => 'postGenerateSchema', 'connection' => 'default'])
+                ->tag('doctrine.event_listener', ['event' => 'postPersist', 'connection' => 'default'])
+                ->tag('doctrine.event_listener', ['event' => 'postUpdate', 'connection' => 'default'])
+                ->tag('doctrine.event_listener', ['event' => 'postRemove', 'connection' => 'default']);
+
+            if (class_exists(Command::class)) {
+                $services->set(RebuildGtinIndexCommand::class)->args([new Reference(DbalGtinIndex::class)])->tag('console.command');
+            }
+        }
 
         $this->loadProductFeeds($config['product_feeds'], $container);
 

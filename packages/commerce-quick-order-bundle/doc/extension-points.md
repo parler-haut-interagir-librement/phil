@@ -8,10 +8,17 @@ catalogue's products; an application that sells other things — tickets, gift c
 
 ## `Application\Port\GtinIndex`
 
-Finds the SKUs of the products printed with a GTIN, for `CatalogCodeLookup`. The application gives it from wherever
-its catalogue keeps the codes and names it in `gtin_index`; `Infrastructure\Memory\InMemoryGtinIndex` holds them in
-memory. A GTIN is compared by its fourteen digits, so an EAN-13, its UPC-A and the ISBN printed as it find the same
+Finds the SKUs of the products printed with a GTIN, for `CatalogCodeLookup`. `phil/commerce-catalog-bundle` declares
+its `DbalGtinIndex` when this bundle is registered; an application that keeps the codes elsewhere names its own in
+`gtin_index`; `Infrastructure\Memory\InMemoryGtinIndex` holds them in memory. A GTIN is compared by its fourteen digits, so an EAN-13, its UPC-A and the ISBN printed as it find the same
 products.
+
+## `Application\Port\QuickOrderThrottle`
+
+Holds the buyer to a rate before `QuickOrder` looks a paste or a scan up: `hold(ThrottledAction)` counts one action and
+throws past the rate, before anything is looked up. `Infrastructure\RateLimit\RateLimitThrottle` counts against the
+limiters of `phil/rate-limit-bundle` that `rate_limits` names; an application that limits its own way passes its own to
+`QuickOrder`.
 
 ## `Domain\Contract\ShoppingListRepository`
 

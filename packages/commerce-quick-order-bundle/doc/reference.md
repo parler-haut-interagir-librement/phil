@@ -8,9 +8,11 @@ Every public type of the package, with its role.
 | `Application\QuickOrder` | Previews and applies a paste, a scan, a past order or a shopping list to a cart. |
 | `Application\ShoppingLists` | Makes, changes, copies and removes the shopping lists of an owner. |
 | `Application\Port\CodeLookup` | What answers to a code; implemented by `CatalogCodeLookup`. |
-| `Application\Port\GtinIndex` | The SKUs printed with a GTIN; implemented by `InMemoryGtinIndex`, or by the application. |
+| `Application\Port\GtinIndex` | The SKUs printed with a GTIN; implemented by `InMemoryGtinIndex`, by the catalogue's `DbalGtinIndex`, or by the application. |
+| `Application\Port\QuickOrderThrottle` | Holds pastes and scans to the buyer's rate; implemented by `RateLimitThrottle`. |
 | `Domain\PasteMode` | `SetTo` or `Add`: what a quantity does to the line in the cart. |
 | `Domain\LineStatus` | What became of a line once checked: resolved, ambiguous, unknown, unavailable, quantity refused, unreadable, needs options. |
+| `Domain\ThrottledAction` | What the throttle counts: a paste or a scan. |
 | `Domain\LineOutcome` | What applying a line did: added, changed, unchanged, refused. |
 | `Domain\QuickOrderPreview` | The lines of a preview, with `resolved()` and `problems()`. |
 | `Domain\QuickOrderLine` | One line of a preview: number, code, quantity, status, candidates, description, units held and to hold. |
@@ -28,6 +30,8 @@ Every public type of the package, with its role.
 | `Domain\Exception\QuickOrderExceptionInterface` | Every exception of the package. |
 | `Infrastructure\Catalog\CatalogCodeLookup` | Looks a code up in the catalogue: SKU, then GTIN or ISBN. |
 | `Infrastructure\Memory\InMemoryGtinIndex` | GTINs held in memory. |
+| `Infrastructure\RateLimit\RateLimitThrottle` | Pastes and scans counted against the limiters of `phil/rate-limit-bundle`. |
+| `Infrastructure\DependencyInjection\QuickOrderRateLimitPass` | Stops the build when `rate_limits` names a limiter not declared. |
 | `Infrastructure\Memory\InMemoryShoppingLists` | Shopping lists held in memory, for tests. |
 | `Infrastructure\Doctrine\DbalShoppingLists` | Shopping lists through Doctrine DBAL. |
 | `Infrastructure\Doctrine\QuickOrderTables` | The table `phil_quick_order_lists`, for migrations. |

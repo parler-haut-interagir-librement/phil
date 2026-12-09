@@ -40,7 +40,9 @@
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/persistence": "^4.2",
+        "phil/barcode": "^0.1@dev",
         "phil/commerce-logistics-bundle": "^0.4@dev",
+        "phil/commerce-quick-order-bundle": "^0.1@dev",
         "phil/product-feeds": "^0.1@dev",
         "phil/resource": "^0.1@dev",
         "phil/taxonomy-bundle": "^0.2@dev",
@@ -62,6 +64,7 @@
     "suggest": {
         "phil/commerce-logistics-bundle": "To read the cost of products, a composite's the sum of its parts', from the value of the stock (0.2 or later), and to ship only the physical products (0.4 or later)",
         "phil/commerce-promotions-bundle": "For promotions on the products: a share off, an amount off, N for X, bundle prices, free shipping",
+        "phil/commerce-quick-order-bundle": "For quick ordering that finds the products by the GTIN, UPC, EAN or ISBN of their attributes",
         "phil/product-feeds": "For the catalogue published as feed files for comparison sites and marketplaces",
         "phil/taxonomy-bundle": "For the products filed in categories and tags shared with the rest of the site",
         "symfony/http-foundation": "For the product feeds served by the route of config/routes.php, with their cache headers",

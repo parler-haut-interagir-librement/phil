@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=45936b64c92fddde9215bd059db4ded04c0c42e71e0ec2e9181380d8153801a9 -->
+<!-- phil-dev source-sha256=109c4e397db057acc1c0d62a7bf8bfc1b9a41b75a56da914dee2a3375081b56a -->
 # Commande rapide
 
 `QuickOrder` remplit un panier à partir de beaucoup de lignes d'un coup. Chaque opération se fait en deux temps : un
@@ -80,7 +80,7 @@ La recherche du catalogue, `CatalogCodeLookup`, essaie dans cet ordre :
 
 1. le code comme SKU d'un produit, tel que tapé, puis en majuscules ;
 2. le code comme GTIN (8, 12, 13 ou 14 chiffres, espaces et traits d'union ignorés) ou comme ISBN-10 ou ISBN-13, par
-   le `GtinIndex` de l'application.
+   le `GtinIndex` : le `DbalGtinIndex` du catalogue, ou celui de l'application.
 
 Un SKU l'emporte sur un GTIN, pour qu'un SKU fait de chiffres ne soit jamais lu comme un code-barres. Un GTIN imprimé
 sur plusieurs produits est ambigu. Une application qui vend autre chose donne son propre `CodeLookup`.

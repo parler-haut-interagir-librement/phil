@@ -11,6 +11,7 @@ use Phil\CommerceBundle\Application\SellableOffers;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\ValueObject\PricingContext;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
+use Phil\CommerceQuickOrderBundle\Application\Port\QuickOrderThrottle;
 use Phil\CommerceQuickOrderBundle\Application\QuickOrder;
 use Phil\Money\Currency;
 
@@ -27,12 +28,12 @@ final readonly class Shop
 
     public QuickOrder $quickOrder;
 
-    public function __construct(int $maxLines = QuickOrder::MAX_LINES, int $maxBytes = QuickOrder::MAX_BYTES)
+    public function __construct(int $maxLines = QuickOrder::MAX_LINES, int $maxBytes = QuickOrder::MAX_BYTES, ?QuickOrderThrottle $throttle = null)
     {
         $this->catalogue = new Catalogue();
         $this->codes = new Codes();
         $this->modifier = new OrderModifier([$this->catalogue], [], [], [$this->catalogue], new LineOptions([$this->catalogue]));
-        $this->quickOrder = new QuickOrder($this->codes, $this->modifier, [$this->catalogue], new SellableOffers([$this->catalogue]), $maxLines, $maxBytes);
+        $this->quickOrder = new QuickOrder($this->codes, $this->modifier, [$this->catalogue], new SellableOffers([$this->catalogue]), $maxLines, $maxBytes, $throttle);
     }
 
     public static function at(): DateTimeImmutable

@@ -144,6 +144,29 @@ rows, and nothing else changes: generate the migration with Doctrine's `doctrine
 A product's name in other locales is one row of `phil_commerce_catalog_product_translation` per locale: see
 [Names and classification](names-and-classification.md).
 
+## Finding a product by its barcode
+
+With `phil/commerce-quick-order-bundle` registered, a buyer pastes or scans the GTIN, the UPC, the EAN or the ISBN
+printed on a product. `DbalGtinIndex` keeps those of the attributes `quick_order.gtin_attributes` names — `gtin` by
+default — in `phil_commerce_catalog_gtin`, one row per code and product:
+
+| Column | Type | Holds |
+|---|---|---|
+| `gtin` | `CHAR(14)`, primary key with `sku` | The code as fourteen digits, so that an EAN-13, its UPC-A and the ISBN printed as it are one code |
+| `sku` | `VARCHAR(64)`, indexed, `utf8mb4_bin` on MySQL | The product's SKU |
+
+`GtinIndexListener` rewrites a product's rows in the flush that persists or updates it, and removes them with the
+product; a value that is no GTIN nor ISBN is left out, and one code may name several products, which the buyer then
+chooses among. The listener adds the table to the ORM's schema: generate the migration with
+`doctrine:migrations:diff`, then fill it once from the products already stored, and again after changing the
+attributes:
+
+```bash
+php bin/console phil:commerce-catalog:rebuild-gtin-index
+```
+
+A product written to the table without the ORM — an import in SQL — is indexed by the same command.
+
 ## schema.org
 
 ```php

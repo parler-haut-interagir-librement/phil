@@ -35,7 +35,13 @@
     "require-dev": {
         "phil/ddd-bundle": "^0.3@dev",
         "phil/money": "^0.1@dev",
-        "phpunit/phpunit": "^13.4"
+        "phil/rate-limit-bundle": "^0.2@dev",
+        "phpunit/phpunit": "^13.4",
+        "symfony/http-foundation": "^8.2",
+        "symfony/rate-limiter": "^8.2"
+    },
+    "suggest": {
+        "phil/rate-limit-bundle": "For pastes and scans held to each buyer's rate, through its limiters"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,

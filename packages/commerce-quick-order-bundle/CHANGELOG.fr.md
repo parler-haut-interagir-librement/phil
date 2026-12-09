@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=702ac4aa16a13160e968591c7512502558f2a8d14efcabcc929768767fb138b0 -->
+<!-- phil-dev source-sha256=9255f5e67c5c71d04457ba096c27d2f6ccad340574d3529d99c2f624f1a1341f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,26 @@
 Tous les changements notables de `phil/commerce-quick-order-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Ajouté
+
+- Les collages et les lectures tenus au débit de chaque acheteur : `QuickOrder` prend un
+  `Application\Port\QuickOrderThrottle`, qui compte chaque collage, aperçu ou appliqué, et chaque lecture, comme une
+  `Domain\ThrottledAction`, avant toute recherche ; les listes d'achat et les commandes passées ne sont pas comptées.
+  `Infrastructure\RateLimit\RateLimitThrottle` consomme les limiteurs de `phil/rate-limit-bundle` pour la requête
+  principale, son refus étant le `TooManyRequests` de ce bundle (429 avec `Retry-After`) ; rien n'est compté hors d'une
+  requête. Les options `rate_limits.paste` et `rate_limits.scan` nomment les limiteurs, aucun par défaut ; un limiteur
+  nommé demande `PhilRateLimitBundle` et doit être l'un de ceux qu'il déclare, sinon la construction s'arrête
+  (`QuickOrderRateLimitPass`).
+
+### Modifié
+
+- Sans `gtin_index`, la recherche du catalogue lit le service `GtinIndex` quand il existe : le `DbalGtinIndex` que
+  déclare `phil/commerce-catalog-bundle` 0.1.5-alpha, de sorte que les GTIN et les ISBN sont trouvés sans configuration.
 
 ## 0.1.0-alpha - 2026-12-09
 

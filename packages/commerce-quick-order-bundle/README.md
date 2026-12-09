@@ -29,7 +29,8 @@ It is a Symfony bundle on `phil/commerce-bundle`, `phil/commerce-catalog-bundle`
 | `QuickOrder::previewReorder()` and `reorder()`: a past order of the customer, bought again | Implemented and tested |
 | `QuickOrder::previewList()` and `load()`: a shopping list loaded into the cart | Implemented and tested |
 | `ShoppingLists`: create, from the cart, a past order or a preview, rename, change, duplicate, copy, remove | Implemented and tested |
-| `CatalogCodeLookup`: SKU, then GTIN and ISBN through `GtinIndex` | Implemented and tested |
+| `CatalogCodeLookup`: SKU, then GTIN and ISBN through `GtinIndex`, the catalogue's `DbalGtinIndex` by default | Implemented and tested |
+| Pastes and scans held to each buyer's rate by the limiters of `phil/rate-limit-bundle` | Implemented and tested |
 | Stores in memory and through Doctrine DBAL, versioned, with their table added to the ORM's schema | Implemented and tested |
 | The bundle: configuration and services | Implemented and tested |
 | A fuzz target on pastes, and a benchmark | Implemented and tested |
@@ -38,7 +39,7 @@ It is a Symfony bundle on `phil/commerce-bundle`, `phil/commerce-catalog-bundle`
 
 | Document | What it covers |
 |---|---|
-| [Installation](doc/installation.md) | Requirements, registering the bundle, the table and the GTIN index. |
+| [Installation](doc/installation.md) | Requirements, registering the bundle, the table, the GTIN index and the rate limits. |
 | [Configuration](doc/configuration.md) | Every option, with an example. |
 | [Quick order](doc/quick-order.md) | Pasting, scanning, the preview and its statuses, applying, buying a past order again. |
 | [Shopping lists](doc/shopping-lists.md) | Owners, limits, making, changing, copying and loading a list. |
