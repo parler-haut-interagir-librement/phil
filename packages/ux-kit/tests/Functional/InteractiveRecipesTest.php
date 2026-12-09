@@ -50,11 +50,28 @@ final class InteractiveRecipesTest extends KitTestCase
     {
         $html = $this->render('<twig:Carousel label="Photos"><twig:Carousel:Content><twig:Carousel:Item>1</twig:Carousel:Item></twig:Carousel:Content><twig:Carousel:Previous /><twig:Carousel:Next /></twig:Carousel>');
 
-        self::assertStringStartsWith('<div role="region" aria-roledescription="carousel" tabindex="0" data-slot="carousel" data-orientation="horizontal" data-align="center" data-carousel-orientation-value="horizontal" data-carousel-options-value="{&quot;align&quot;:&quot;center&quot;,&quot;loop&quot;:false}" data-carousel-autoplay-value="0" data-carousel-pause-label-value="Pause" data-carousel-play-label-value="Play" class="isCarouselFrame hasCenteredSlides" aria-label="Photos" data-controller="carousel" data-action="keydown-&gt;carousel#handleKeydown', $html);
+        self::assertStringStartsWith('<div role="region" aria-roledescription="carousel" tabindex="0" data-slot="carousel" data-orientation="horizontal" data-align="center" data-carousel-orientation-value="horizontal" data-carousel-options-value="{&quot;align&quot;:&quot;center&quot;,&quot;loop&quot;:false}" data-carousel-autoplay-value="0" data-carousel-pause-label-value="Pause" data-carousel-play-label-value="Play" data-carousel-slide-label-value="{index} of {count}" class="isCarouselFrame hasCenteredSlides" aria-label="Photos" data-controller="carousel" data-action="keydown-&gt;carousel#handleKeydown', $html);
         self::assertStringContainsString('<div class="isCarouselViewport" data-slot="carousel-content" data-carousel-target="viewport" data-action="scroll->carousel#update:passive"><div class="isCarouselTrack"><div role="group" aria-roledescription="slide" data-slot="carousel-item" class="isCarouselSlide">1</div></div></div>', $html);
         self::assertStringContainsString('data-slot="carousel-previous" data-variant="outline" data-size="icon-sm" class="isOutline hasIcon isIconOnly isSmall isCarouselPrevious" type="button" hidden="" data-carousel-target="previous" data-action="click-&gt;carousel#scrollPrev"><span aria-hidden="true">&lsaquo;</span><span class="isVisuallyHidden">Previous slide</span></button>', $html);
         self::assertStringContainsString('data-carousel-target="next" data-action="click-&gt;carousel#scrollNext"><span aria-hidden="true">&rsaquo;</span><span class="isVisuallyHidden">Next slide</span></button>', $html);
         self::assertStringNotContainsString('carousel-toggle', $html);
+    }
+
+    /**
+     * Each slide is named by its position (WAI-ARIA APG, carousel): by the template when the item knows it, else by the
+     * controller; a name of its own wins.
+     */
+    public function testASlideIsNamedByItsPositionOrByItsOwnName(): void
+    {
+        $html = $this->render('<twig:Carousel slideLabel="Diapositive {index} sur {count}"><twig:Carousel:Content><twig:Carousel:Item :index="2" :count="5">2</twig:Carousel:Item><twig:Carousel:Item label="Le phare" :index="3" :count="5">3</twig:Carousel:Item><twig:Carousel:Item aria-label="Le port" :index="4" :count="5">4</twig:Carousel:Item><twig:Carousel:Item :index="5">5</twig:Carousel:Item></twig:Carousel:Content></twig:Carousel>');
+
+        self::assertStringContainsString('data-carousel-slide-label-value="Diapositive {index} sur {count}"', $html);
+        self::assertStringContainsString('<div role="group" aria-roledescription="slide" data-slot="carousel-item" class="isCarouselSlide" aria-label="Diapositive 2 sur 5">2</div>', $html);
+        self::assertStringContainsString('class="isCarouselSlide" aria-label="Le phare">3</div>', $html);
+        self::assertStringContainsString('class="isCarouselSlide" aria-label="Le port">4</div>', $html);
+        self::assertStringContainsString('data-slot="carousel-item" class="isCarouselSlide">5</div>', $html);
+        self::assertStringContainsString('aria-label="1 of 2"', $this->render('<twig:Carousel><twig:Carousel:Item :index="1" :count="2">1</twig:Carousel:Item></twig:Carousel>'));
+        self::assertStringContainsString('aria-label="1 of 2"', $this->render('<twig:Carousel:Item :index="1" :count="2">1</twig:Carousel:Item>'));
     }
 
     public function testTheTextsOfACarouselAndItsPauseButton(): void

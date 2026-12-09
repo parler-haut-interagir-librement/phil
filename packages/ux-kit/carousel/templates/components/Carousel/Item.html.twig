@@ -1,8 +1,15 @@
 {%- props
     ## string What the slide is announced as.
-    roleDescription = 'slide'
+    roleDescription = 'slide',
+    ## int|null The position of the slide from 1, with `count`; the controller numbers the slides without it.
+    index = null,
+    ## int|null The number of slides, with `index`.
+    count = null,
+    ## string|null The name of the slide, in place of its position.
+    label = null
 -%}
-<div role="group" aria-roledescription="{{ roleDescription }}" data-slot="carousel-item"{{ attributes.defaults({class: 'isCarouselSlide'}) }}>
+{%- set _carousel_slide_label = label ?? (index is not null and count is not null ? inject('carousel.slideLabel', '{index} of {count}')|replace({'{index}': index, '{count}': count}) : null) -%}
+<div role="group" aria-roledescription="{{ roleDescription }}" data-slot="carousel-item"{{ attributes.defaults({class: 'isCarouselSlide'}|merge(_carousel_slide_label is null ? {} : {'aria-label': _carousel_slide_label})) }}>
 {##- The slide content. -#}
 {%- block content %}{% endblock -%}
 </div>

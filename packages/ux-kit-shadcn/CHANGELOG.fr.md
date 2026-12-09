@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c82b094400f9b2ecdc3e29727f02c7c2c2a0641033a592de7c461c24652d5ec4 -->
+<!-- phil-dev source-sha256=b670260b76837b430cbadc3aaf52aa774bee02fee5db63236c49673b42933e8d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,15 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.4.0-alpha.
+La prochaine version est la 0.5.0-alpha.
+
+### Ajouté
+
+- Comme dans le kit PHIL UX, chaque diapositive d'un `Carousel` est nommée par sa position, « 2 of 5 » : `slideLabel`
+  sur `Carousel`, `index`, `count` et `label` sur `Carousel:Item`, les autres nommées par `carousel_controller.js`, le
+  même fichier que celui du kit PHIL UX.
+
+## 0.4.0-alpha - 2026-12-08
 
 ### Ajouté
 

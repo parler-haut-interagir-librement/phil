@@ -16,12 +16,15 @@
     ## string The text of the button while the slides play.
     pauseLabel = 'Pause',
     ## string The text of the button once paused.
-    playLabel = 'Play'
+    playLabel = 'Play',
+    ## string The name of each slide, `{index}` and `{count}` replaced: its position from 1 and the number of slides.
+    slideLabel = '{index} of {count}'
 -%}
 {%- set _carousel_options = {align: align, loop: loop}|merge(options) -%}
 {%- do provide('carousel.orientation', orientation) -%}
 {%- do provide('carousel.loop', _carousel_options.loop) -%}
-<div role="region" aria-roledescription="{{ roleDescription }}" tabindex="0" data-slot="carousel" data-orientation="{{ orientation }}" data-align="{{ align }}" data-carousel-orientation-value="{{ orientation }}" data-carousel-options-value="{{ _carousel_options|json_encode }}" data-carousel-autoplay-value="{{ autoplay }}" data-carousel-pause-label-value="{{ pauseLabel }}" data-carousel-play-label-value="{{ playLabel }}"{{ attributes.defaults({class: 'group/carousel mb-4 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1 rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50 print:block', 'aria-label': label, 'data-controller': 'carousel', 'data-action': 'keydown->carousel#handleKeydown mouseenter->carousel#hold mouseleave->carousel#release focusin->carousel#hold focusout->carousel#release'}) }}>
+{%- do provide('carousel.slideLabel', slideLabel) -%}
+<div role="region" aria-roledescription="{{ roleDescription }}" tabindex="0" data-slot="carousel" data-orientation="{{ orientation }}" data-align="{{ align }}" data-carousel-orientation-value="{{ orientation }}" data-carousel-options-value="{{ _carousel_options|json_encode }}" data-carousel-autoplay-value="{{ autoplay }}" data-carousel-pause-label-value="{{ pauseLabel }}" data-carousel-play-label-value="{{ playLabel }}" data-carousel-slide-label-value="{{ slideLabel }}"{{ attributes.defaults({class: 'group/carousel mb-4 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1 rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50 print:block', 'aria-label': label, 'data-controller': 'carousel', 'data-action': 'keydown->carousel#handleKeydown mouseenter->carousel#hold mouseleave->carousel#release focusin->carousel#hold focusout->carousel#release'}) }}>
 {##- The carousel structure, typically includes `Carousel:Content`, `Carousel:Previous` and `Carousel:Next`. -#}
 {%- block content %}{% endblock -%}
 {%- if autoplay > 0 %}

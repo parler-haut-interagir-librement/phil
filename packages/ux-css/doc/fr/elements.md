@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=be4730ecb2eeccdc092c5face6ed8b20cf4080da9636a0b732faeff96387084a -->
+<!-- phil-dev source-sha256=bf613366a44aa22b3a2606e3af3fc86828b211d4286110eac1e2ecb2f1b13c23 -->
 # Éléments
 
 La couche de base, `phil.base`, habille les éléments HTML sans classe.
@@ -130,8 +130,10 @@ physique est le défilement des tableaux, des barres d'onglets, du code et des c
 `overflow-inline` n'est pas encore dans tous les navigateurs que cette feuille prend en charge.
 
 Sous `prefers-reduced-motion: reduce`, ou sous une racine qui porte `data-motion="reduce"`, chaque animation et chaque
-transition se termine aussitôt. Ces déclarations sont `!important` dans la couche de base, ce qui les fait l'emporter
-sur toutes les couches suivantes et sur les styles du site.
+transition se termine aussitôt, pseudo-éléments d'une transition de vue compris. Une animation liée au défilement, dont
+la durée s'étale sur l'étendue du défilement quelle que soit sa valeur, est remise sur la chronologie du document et se
+termine aussitôt elle aussi. Ces déclarations sont `!important` dans la couche de base, ce qui les fait l'emporter sur
+toutes les couches suivantes et sur les styles du site.
 
 ## Les préférences d'affichage du lecteur
 

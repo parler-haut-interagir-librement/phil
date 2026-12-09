@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=abd9c315dba1dda2029d152ef7a91cc27d59fb42461187a81463494eafa5813a -->
+<!-- phil-dev source-sha256=e02c519b2d37ccbbe1070412e7a5c3281e44568ada2154e5c5f5a252ba0b15fc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `phil/ux-css` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.6.2-alpha.
+
+### Corrigé
+
+- `css/layers/base.css` : le mouvement réduit, sous `prefers-reduced-motion: reduce` ou sous `data-motion="reduce"`,
+  atteint les pseudo-éléments d'une transition de vue, `::view-transition-group(*)`, `::view-transition-old(*)` et
+  `::view-transition-new(*)`, de la racine ou d'une transition limitée à un élément, et arrête une animation liée au
+  défilement, remise sur la chronologie du document par `animation-timeline: auto` : sa durée de 0,01 ms s'étalait sur
+  toute l'étendue du défilement.
 
 ## 0.6.1-alpha - 2026-11-26
 

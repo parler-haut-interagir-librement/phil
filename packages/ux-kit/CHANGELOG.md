@@ -6,6 +6,19 @@ All notable changes to `phil/ux-kit` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.9.0-alpha.
+
+### Added
+
+- The `SkipLink` recipe: a link past the blocks repeated on every page, to `#main` by default, first in the body and
+  hidden until the keyboard reaches it, with the `isSkipLink` class of phil-ux (WCAG 2.4.1).
+- Each slide of a `Carousel` is named by its position, "2 of 5" (WAI-ARIA Authoring Practices, carousel):
+  `slideLabel` on `Carousel` holds the template, `{index}` and `{count}` replaced; a `Carousel:Item` with `index` and
+  `count` is named by the template, the others by the `carousel` controller once connected; `label` on the item, or an
+  `aria-label` written by the application, wins.
+
 ## 0.8.0-alpha - 2026-12-08
 
 ### Added

@@ -1026,14 +1026,20 @@
 
     /* Motion is a choice of the reader: under prefers-reduced-motion, or when the root carries data-motion="reduce",
        animations end at once. Important declarations of an earlier layer win over every later layer and over unlayered
-       styles, so a site cannot bring motion back by accident. */
+       styles, so a site cannot bring motion back by accident. The pseudo-elements of a view transition hang from the
+       element that runs it, the root or a scoped one. A scroll-driven animation spreads its duration over the scroll
+       range whatever its length: put back on the document timeline, it ends at once too. */
     @media (prefers-reduced-motion: reduce) {
         *,
         *::before,
         *::after,
-        ::backdrop {
+        ::backdrop,
+        ::view-transition-group(*),
+        ::view-transition-old(*),
+        ::view-transition-new(*) {
             animation-duration: 0.01ms !important;
             animation-iteration-count: 1 !important;
+            animation-timeline: auto !important;
             transition-duration: 0.01ms !important;
             scroll-behavior: auto !important;
         }
@@ -1043,9 +1049,16 @@
     [data-motion="reduce"] *,
     [data-motion="reduce"] *::before,
     [data-motion="reduce"] *::after,
-    [data-motion="reduce"] ::backdrop {
+    [data-motion="reduce"] ::backdrop,
+    [data-motion="reduce"]::view-transition-group(*),
+    [data-motion="reduce"]::view-transition-old(*),
+    [data-motion="reduce"]::view-transition-new(*),
+    [data-motion="reduce"] *::view-transition-group(*),
+    [data-motion="reduce"] *::view-transition-old(*),
+    [data-motion="reduce"] *::view-transition-new(*) {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
+        animation-timeline: auto !important;
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
     }

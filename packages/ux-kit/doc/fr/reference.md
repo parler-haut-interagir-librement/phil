@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4fce0bc674d76452aab744af687f4548d0e50a115a802a6e328a5178d66f695d -->
+<!-- phil-dev source-sha256=a2410270ff612a94112e9c162f95439b5704f382fd86751323c8f96cde84a6ab -->
 # Référence
 
 | Fichier | Ce que c'est |
@@ -98,6 +98,8 @@
 | `spinner/templates/components/` | Le composant `Spinner` et ses parties |
 | `skeleton/manifest.json`, `skeleton/README.md` | La recette `Skeleton` |
 | `skeleton/templates/components/` | Le composant `Skeleton` et ses parties |
+| `skip-link/manifest.json`, `skip-link/README.md` | La recette `SkipLink` |
+| `skip-link/templates/components/` | Le composant `SkipLink` |
 | `alert/manifest.json`, `alert/README.md` | La recette `Alert` |
 | `alert/templates/components/` | Le composant `Alert` et ses parties |
 | `avatar/manifest.json`, `avatar/README.md` | La recette `Avatar` |

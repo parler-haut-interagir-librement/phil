@@ -1,0 +1,13 @@
+{#-
+ # A link past the blocks repeated on every page, first in the body, hidden until the keyboard reaches it (WCAG 2.4.1).
+ #}
+{%- props
+    ## string The identifier of the element the link leads to, usually the `main` element.
+    target = 'main',
+    ## string The text of the link.
+    text = 'Skip to main content'
+-%}
+<a href="#{{ target|url_encode }}" data-slot="skip-link"{{ attributes.defaults({class: 'isSkipLink'}) }}>
+{##- The text of the link, in place of `text`. -#}
+{%- block content %}{{ text }}{% endblock -%}
+</a>

@@ -39,7 +39,7 @@
 | The effects and the painter | The pieces of each effect and their scale; the lasers rising from the bottom in thin lines, never filled, in waves half a second apart that fade in and swing at half a turn a second at most; the balloons and bubbles burst under a point, the coins bouncing, the trophy eased to its place, the spotlight dimming without blackening; the painter frame by frame, held, taken up, recoloured, ended with its bitmap freed, and the worker that listens to the page; under Node's test runner |
 | The controllers `tree`, `date-picker`, `color-picker`, `copy-button`, `error-summary`, `number-input`, `file-input`, `tag`, `relative-time`, `before-after` | The keyboard and its mirror right to left, a range of two months, its start, its end swapped, its preview and the end kept after the start, what they write, the limits, the sieve of the files, the focus kept nearby, the timers, under Node's test runner |
 | The controllers `theme-switcher` and `sticky-header` | The stored scheme, a refused storage, the choice written on the root and announced, the system's taking it away, a choice of another tab followed for its own key; the height of the header on the root, followed while it changes, the header hidden past it while scrolling down and shown scrolling up or near the top, `inert` and `data-hidden` while hidden, never hidden while it holds the focus nor where motion is reduced, by the system or by an ancestor, all undone at the disconnection; under Node's test runner |
-| The controllers `popover`, `tabs`, `accordion`, `dialog`, `tooltip`, `carousel`, `select`, `dropdown-menu`, `dropdown-menu-sub` | `placement()` of each, the keys and their mirror right to left, what the browser does left to it, the state on the trigger and the panel, the focus, the delays, automatic play held and paused, reduced motion, disconnection; for `dialog`, the invokers and `closedby` detected, left to the browser where it runs them and run by the controller where it does not; under Node's test runner, on the small DOM of `tests/js/fake.mjs` |
+| The controllers `popover`, `tabs`, `accordion`, `dialog`, `tooltip`, `carousel`, `select`, `dropdown-menu`, `dropdown-menu-sub` | `placement()` of each, the keys and their mirror right to left, what the browser does left to it, the state on the trigger and the panel, the focus, the delays, automatic play held and paused, reduced motion, the names of the slides, disconnection; for `dialog`, the invokers and `closedby` detected, left to the browser where it runs them and run by the controller where it does not; under Node's test runner, on the small DOM of `tests/js/fake.mjs` |
 
 The components are rendered through TwigComponent by a kernel where each recipe's `templates/` is a path of Twig, as
 `ux:install` would copy them. Installed on its own, where FrameworkBundle is a development requirement, the
@@ -48,14 +48,16 @@ functional suite is skipped.
 ## In a browser
 
 `tests/Browser` drives every interactive recipe in a real Chrome with `symfony/panther`, against the stylesheet, in
-clear, in dark and right to left: `Accordion`, `AnimatedHeadline`, `Carousel`, `Dialog`, `Sheet`, `DropdownMenu` and its
+clear, in dark and right to left: `Accordion`, `AnimatedHeadline`, `Carousel` and the names of its slides, `SkipLink`
+first at the keyboard, shown with the focus, `Dialog`, `Sheet`, `DropdownMenu` and its
 submenu, `Popover`, `Select`, `Tabs`, `Tooltip` and its arrow, `Switch`, `Tree`, `DatePicker` and its range chosen at
 the keyboard across two months, `ColorPicker`, `NumberInput`, `FileInput`, `Tag`, `RelativeTime`, `BeforeAfter`,
 `CopyButton`, `AlertDialog`, `Toggle`, `ToggleGroup`, `RadioGroup`, `ScrollArea`, the colours and dashes of the series
 of a `Chart`, a `Picture` shrunk to a phone at its ratio and another choosing its crop by the width of the screen, an
 `Image` kept square, covered and cropped, a `Gallery` whose columns follow its container, a `Lightbox` opened at its
 thumbnail and closed by Escape and its button, a `Picture` following the colour scheme and the motion of the system,
-emulated through the DevTools protocol, and the recipes and blocks of the kit at the width of a phone. It checks what
+emulated through the DevTools protocol, a scroll-driven animation and a view transition stopped under reduced motion,
+and the recipes and blocks of the kit at the width of a phone. It checks what
 only a browser does: the top layer of the popover API and of `dialog`, the place on screen, the focus, Escape and the
 arrows, a click on the backdrop of a dialog and of an alert dialog. axe-core audits the images of the page, the gallery,
 a lightbox open and the picture with its variants, against the rules of WCAG 2.2 A and AA, in each mode, the range of

@@ -6,6 +6,16 @@ All notable changes to `phil/ux-kit-shadcn` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.0-alpha.
+
+### Added
+
+- As in the PHIL UX kit, each slide of a `Carousel` is named by its position, "2 of 5": `slideLabel` on `Carousel`,
+  `index`, `count` and `label` on `Carousel:Item`, the others named by `carousel_controller.js`, the same file as the
+  PHIL UX kit's.
+
 ## 0.4.0-alpha - 2026-12-08
 
 ### Added

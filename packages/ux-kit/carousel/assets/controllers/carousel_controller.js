@@ -20,6 +20,11 @@ export function standing(position, max, size, count) {
     };
 }
 
+/** The name of the slide at `index` (from 0) of `count`: `template` with `{index}` from 1 and `{count}`. */
+export function slideLabel(template, index, count) {
+    return template.replaceAll('{index}', String(index + 1)).replaceAll('{count}', String(count));
+}
+
 /*
  * The buttons, the arrows and the automatic play of a carousel whose slides are scrolled and snapped by the browser.
  * Without JavaScript the buttons stay hidden and the slides still scroll. Automatic play holds while the carousel is
@@ -34,6 +39,7 @@ export default class extends Controller {
         autoplay: { type: Number, default: 0 },
         pauseLabel: { type: String, default: '' },
         playLabel: { type: String, default: '' },
+        slideLabel: { type: String, default: '' },
     };
 
     #timer = null;
@@ -46,6 +52,7 @@ export default class extends Controller {
             button.hidden = false;
         }
 
+        this.#nameSlides();
         this.update();
 
         if (this.#canPlay) {
@@ -173,6 +180,20 @@ export default class extends Controller {
                   this.#slideSize,
                   this.#slides.length,
               );
+    }
+
+    /** Names by their position the slides the template or the application has not named (WAI-ARIA APG, carousel). */
+    #nameSlides() {
+        if (this.slideLabelValue === '') {
+            return;
+        }
+
+        const slides = this.#slides;
+        slides.forEach((slide, index) => {
+            if (!slide.hasAttribute('aria-label')) {
+                slide.setAttribute('aria-label', slideLabel(this.slideLabelValue, index, slides.length));
+            }
+        });
     }
 
     #step(moved, wrap) {

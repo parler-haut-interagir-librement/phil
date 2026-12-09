@@ -223,4 +223,11 @@ final class NativeRecipesTest extends KitTestCase
             $this->render('<twig:RadioGroup name="plan" :disabled="true" orientation="x"><twig:RadioGroup:Item value="1" /></twig:RadioGroup>'),
         );
     }
+
+    public function testASkipLinkLeadsToTheMainContent(): void
+    {
+        self::assertSame('<a href="#main" data-slot="skip-link" class="isSkipLink">Skip to main content</a>', $this->render('<twig:SkipLink />'));
+        self::assertSame('<a href="#site%20search" data-slot="skip-link" class="isSkipLink isFirst">Go to the search</a>', $this->render('<twig:SkipLink target="site search" text="Go to the search" class="isFirst" />'));
+        self::assertSame('<a href="#contenu" data-slot="skip-link" class="isSkipLink">Aller au <span lang="fr">contenu</span></a>', $this->render('<twig:SkipLink target="contenu">Aller au <span lang="fr">contenu</span></twig:SkipLink>'));
+    }
 }

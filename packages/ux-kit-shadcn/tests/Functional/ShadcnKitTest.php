@@ -37,7 +37,7 @@ final class ShadcnKitTest extends KitTestCase
     {
         $html = $this->render('<twig:Carousel label="Photos" class="max-w-md"><twig:Carousel:Content class="gap-2"><twig:Carousel:Item>One</twig:Carousel:Item><twig:Carousel:Item roleDescription="photo" class="[--carousel-item:50%]">Two</twig:Carousel:Item></twig:Carousel:Content><twig:Carousel:Previous /><twig:Carousel:Next text="Next photo" /></twig:Carousel>');
 
-        self::assertStringStartsWith('<div role="region" aria-roledescription="carousel" tabindex="0" data-slot="carousel" data-orientation="horizontal" data-align="center" data-carousel-orientation-value="horizontal" data-carousel-options-value="{&quot;align&quot;:&quot;center&quot;,&quot;loop&quot;:false}" data-carousel-autoplay-value="0" data-carousel-pause-label-value="Pause" data-carousel-play-label-value="Play" class="group/carousel mb-4 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1 rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50 print:block max-w-md" aria-label="Photos" data-controller="carousel" data-action="keydown-&gt;carousel#handleKeydown mouseenter-&gt;carousel#hold mouseleave-&gt;carousel#release focusin-&gt;carousel#hold focusout-&gt;carousel#release">', $html);
+        self::assertStringStartsWith('<div role="region" aria-roledescription="carousel" tabindex="0" data-slot="carousel" data-orientation="horizontal" data-align="center" data-carousel-orientation-value="horizontal" data-carousel-options-value="{&quot;align&quot;:&quot;center&quot;,&quot;loop&quot;:false}" data-carousel-autoplay-value="0" data-carousel-pause-label-value="Pause" data-carousel-play-label-value="Play" data-carousel-slide-label-value="{index} of {count}" class="group/carousel mb-4 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1 rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50 print:block max-w-md" aria-label="Photos" data-controller="carousel" data-action="keydown-&gt;carousel#handleKeydown mouseenter-&gt;carousel#hold mouseleave-&gt;carousel#release focusin-&gt;carousel#hold focusout-&gt;carousel#release">', $html);
         self::assertStringContainsString('[scroll-snap-type:inline_mandatory] group-data-[orientation=vertical]/carousel:max-h-[var(--carousel-size,24rem)]', $html);
         self::assertStringContainsString('data-slot="carousel-content" data-carousel-target="viewport" data-action="scroll->carousel#update:passive"><div class="flex gap-4 group-data-[orientation=vertical]/carousel:flex-col print:flex-wrap gap-2">', $html);
         self::assertStringContainsString('<div role="group" aria-roledescription="slide" data-slot="carousel-item" class="min-w-0 shrink-0 grow-0 basis-[var(--carousel-item,100%)] snap-start group-data-[align=center]/carousel:snap-center group-data-[align=end]/carousel:snap-end print:break-inside-avoid">One</div>', $html);
@@ -49,11 +49,21 @@ final class ShadcnKitTest extends KitTestCase
         self::assertStringNotContainsString('carousel-toggle', $html);
     }
 
+    public function testASlideIsNamedByItsPositionOrByItsOwnName(): void
+    {
+        $html = $this->render('<twig:Carousel slideLabel="{index} sur {count}"><twig:Carousel:Content><twig:Carousel:Item :index="2" :count="5">2</twig:Carousel:Item><twig:Carousel:Item label="Le phare" :index="3" :count="5">3</twig:Carousel:Item><twig:Carousel:Item>4</twig:Carousel:Item></twig:Carousel:Content></twig:Carousel>');
+
+        self::assertStringContainsString('data-carousel-slide-label-value="{index} sur {count}"', $html);
+        self::assertStringContainsString('print:break-inside-avoid" aria-label="2 sur 5">2</div>', $html);
+        self::assertStringContainsString('print:break-inside-avoid" aria-label="Le phare">3</div>', $html);
+        self::assertStringContainsString('print:break-inside-avoid">4</div>', $html);
+    }
+
     public function testACarouselThatPlaysHasItsPauseButton(): void
     {
         $html = $this->render('<twig:Carousel orientation="vertical" align="end" :loop="true" :options="{duration: 20}" :autoplay="4000" label="News" roleDescription="slideshow" pauseLabel="Stop" playLabel="Go"><twig:Carousel:Content><twig:Carousel:Item>One</twig:Carousel:Item></twig:Carousel:Content></twig:Carousel>');
 
-        self::assertStringStartsWith('<div role="region" aria-roledescription="slideshow" tabindex="0" data-slot="carousel" data-orientation="vertical" data-align="end" data-carousel-orientation-value="vertical" data-carousel-options-value="{&quot;align&quot;:&quot;end&quot;,&quot;loop&quot;:true,&quot;duration&quot;:20}" data-carousel-autoplay-value="4000" data-carousel-pause-label-value="Stop" data-carousel-play-label-value="Go" class="group/carousel ', $html);
+        self::assertStringStartsWith('<div role="region" aria-roledescription="slideshow" tabindex="0" data-slot="carousel" data-orientation="vertical" data-align="end" data-carousel-orientation-value="vertical" data-carousel-options-value="{&quot;align&quot;:&quot;end&quot;,&quot;loop&quot;:true,&quot;duration&quot;:20}" data-carousel-autoplay-value="4000" data-carousel-pause-label-value="Stop" data-carousel-play-label-value="Go" data-carousel-slide-label-value="{index} of {count}" class="group/carousel ', $html);
         self::assertStringEndsWith('<button type="button" class="col-span-full inline-flex h-7 shrink-0 cursor-pointer items-center justify-center gap-1 justify-self-center rounded-[min(var(--radius-md),12px)] border border-transparent px-2.5 text-[0.8rem] font-medium whitespace-nowrap transition-all outline-none select-none hover:bg-muted hover:text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:hover:bg-muted/50 print:hidden" hidden data-slot="carousel-toggle" data-carousel-target="toggle" data-action="click->carousel#toggleAutoplay">Stop</button></div>', $html);
     }
 

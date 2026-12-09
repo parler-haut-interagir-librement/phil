@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a9ad0cd55a133e61f4ef236d4eee75b87853e192d4c0ffbf37ce5d2138c2ae9d -->
+<!-- phil-dev source-sha256=d90480f8a70a9e9fb930d32a130be6d835d22e104664aae7a15435d60a799af4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,18 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.8.0-alpha.
+La prochaine version est la 0.9.0-alpha.
+
+### Ajouté
+
+- La recette `SkipLink` : un lien qui passe les blocs répétés sur chaque page, vers `#main` par défaut, premier du corps
+  et caché jusqu'à ce que le clavier l'atteigne, avec la classe `isSkipLink` de phil-ux (WCAG 2.4.1).
+- Chaque diapositive d'un `Carousel` est nommée par sa position, « 2 of 5 » (WAI-ARIA Authoring Practices, carrousel) :
+  `slideLabel` sur `Carousel` porte le modèle, `{index}` et `{count}` remplacés ; un `Carousel:Item` qui a `index` et
+  `count` est nommé par le modèle, les autres par le contrôleur `carousel` une fois connecté ; `label` sur l'élément, ou
+  un `aria-label` écrit par l'application, l'emporte.
+
+## 0.8.0-alpha - 2026-12-08
 
 ### Ajouté
 

@@ -808,12 +808,20 @@ Components: `<twig:Carousel>`, `<twig:Carousel:Content>`, `<twig:Carousel:Item>`
 | `roleDescription` | `'carousel'` | What the carousel is announced as. |
 | `pauseLabel` | `'Pause'` | The text of the button while the slides play. |
 | `playLabel` | `'Play'` | The text of the button once paused. |
+| `slideLabel` | `'{index} of {count}'` | The name of each slide, `{index}` and `{count}` replaced: its position from 1 and the number of slides. |
 
 `<twig:Carousel:Item>`
 
 | Prop | Default | |
 |---|---|---|
 | `roleDescription` | `'slide'` | What the slide is announced as. |
+| `index` | `null` | The position of the slide from 1, with `count`; the controller numbers the slides without it. |
+| `count` | `null` | The number of slides, with `index`. |
+| `label` | `null` | The name of the slide, in place of its position. |
+
+Each slide is named by its position, "2 of 5", as the WAI-ARIA Authoring Practices ask of a carousel: by the template
+when the item has `index` and `count`, else by the controller once connected; `label`, or an `aria-label` written by
+the application, wins. `slideLabel="{index} sur {count}"` names them in another language.
 
 `<twig:Carousel:Next>`
 
@@ -854,6 +862,17 @@ What shows while something loads; phil-ux stills it under `prefers-reduced-motio
 ## Skeleton
 
 A placeholder for content on its way, hidden from screen readers; phil-ux stills it under `prefers-reduced-motion`.
+
+## SkipLink
+
+A link past the blocks repeated on every page, first in the body, hidden until the keyboard reaches it (WCAG 2.4.1).
+
+`<twig:SkipLink>`
+
+| Prop | Default | |
+|---|---|---|
+| `target` | `'main'` | The identifier of the element the link leads to, usually the `main` element. |
+| `text` | `'Skip to main content'` | The text of the link, which the content of the component replaces. |
 
 ## Alert
 

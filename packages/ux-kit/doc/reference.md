@@ -97,6 +97,8 @@
 | `spinner/templates/components/` | The `Spinner` component and its parts |
 | `skeleton/manifest.json`, `skeleton/README.md` | The `Skeleton` recipe |
 | `skeleton/templates/components/` | The `Skeleton` component and its parts |
+| `skip-link/manifest.json`, `skip-link/README.md` | The `SkipLink` recipe |
+| `skip-link/templates/components/` | The `SkipLink` component |
 | `alert/manifest.json`, `alert/README.md` | The `Alert` recipe |
 | `alert/templates/components/` | The `Alert` component and its parts |
 | `avatar/manifest.json`, `avatar/README.md` | The `Avatar` recipe |

@@ -48,6 +48,7 @@ either kit, and adds recipes of its own. Their Tailwind versions, under the same
 | [Carousel](carousel/README.md) | component | Slides in a row, on native scroll snapping: they scroll by touch, trackpad and keyboard without JavaScript; the controller adds the buttons, the arrows and, on request, the automatic play. `::scroll-button()` being in one engine alone, the buttons do not rely on it. | Implemented and tested |
 | [Spinner](spinner/README.md) | component | What shows while something loads; phil-ux stills it under `prefers-reduced-motion`. | Implemented and tested |
 | [Skeleton](skeleton/README.md) | component | A placeholder for content on its way, hidden from screen readers; phil-ux stills it under `prefers-reduced-motion`. | Implemented and tested |
+| [SkipLink](skip-link/README.md) | component | A link past the blocks repeated on every page, hidden until the keyboard reaches it (WCAG 2.4.1). | Implemented and tested |
 | [Alert](alert/README.md) | component | A message that stands out: an error, a confirmation. | Implemented and tested |
 | [Avatar](avatar/README.md) | component | The picture of a person, over the initials that show when it is missing or broken, without script. | Implemented and tested |
 | [Input](input/README.md) | component | A text field; any attribute reaches the element. | Implemented and tested |
