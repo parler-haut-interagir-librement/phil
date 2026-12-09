@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=104088c825269d1770ca163e9f51977894acc4c433a2a3c56e51f22a2f0d18fb -->
+<!-- phil-dev source-sha256=8dc6792a8468c900675b4548861e003166e1fa2da62a6cc776853f8e5b246927 -->
 # Fichiers médias
 
 ## Répertoires nommés
@@ -19,8 +19,8 @@ que les noms soient les mêmes.
 
 ## Ce qui est archivé
 
-`write($file)` écrit une archive POSIX ustar, lisible par son seul propriétaire dès son premier octet, et retourne le
-nombre de fichiers. L'archive est écrite sous forme de fichier temporaire à côté de `$file`, `.phil-tar-` suivi de
+`write($file)` écrit une archive POSIX ustar, lisible par son seul propriétaire dès son premier octet, et retourne son
+`MediaInventory` (voir [Le manifeste](#le-manifeste)). L'archive est écrite sous forme de fichier temporaire à côté de `$file`, `.phil-tar-` suivi de
 caractères aléatoires, créé en `0600`, et prend son chemin en une seule étape une fois complète ; un échec supprime le
 fichier temporaire et laisse `$file` tel qu'il était. `TarWriter` fait de même seul : `close()` donne son chemin à
 l'archive, `discard()` y renonce, et un écrivain ni fermé ni abandonné supprime son fichier temporaire quand il est
@@ -31,11 +31,19 @@ détruit. L'archive contient :
   et leurs heures de modification ;
 - **aucun lien symbolique**, qui pourrait pointer n'importe où sur la machine, ni aucun socket, tube ou périphérique ;
 - un répertoire qui n'existe pas encore, sous forme de répertoire vide : une nouvelle installation sans téléversements
-  se sauvegarde.
+  se sauvegarde ;
+- son manifeste, `.phil-manifest`, en dernier.
 
 Un chemin de plus de 100 octets est coupé à une barre oblique entre le préfixe de 155 octets de l'archive et son nom ;
 un chemin qui ne peut pas être coupé, ou un fichier de 8 Gio ou plus, est refusé, tout comme un fichier dont la taille
 change pendant l'archivage. Un répertoire qui ne peut pas être lu en entier est nommé dans l'erreur.
+
+**Un fichier supprimé pendant l'écriture de l'archive** — listé avec son répertoire, disparu avant d'avoir pu être lu,
+comme lorsqu'une éditrice retire une ancienne affiche pendant la sauvegarde — est laissé de côté et noté : le manifeste
+garde son chemin comme `vanished`, et l'inventaire le nomme, de sorte que 80 fichiers listés et un supprimé donnent
+`files` 79, `vanished` `['uploads/poster.jpg']` et `inventoried()` 80. Un fichier toujours là qui ne peut pas être lu
+est une autre affaire : la sauvegarde échoue avec
+`The media file /srv/shop/public/uploads/poster.jpg is there but cannot be read.`
 
 L'arborescence est parcourue un répertoire à la fois, à mesure que l'archive s'écrit : seuls les noms des répertoires
 en cours de parcours sont gardés en mémoire, jamais toute l'arborescence, si bien que la mémoire que prend une
@@ -66,14 +74,43 @@ l'archive ne nomme pas est laissé en entier. Il retourne le nombre d'entrées s
 est désactivé sauf s'il est demandé : un fichier téléversé après la sauvegarde disparaît dès qu'il s'exécute, alors
 faites d'abord une sauvegarde du contenu actuel.
 
-`verify($file)` lit toute l'archive, comme la première étape de `extract()`, sans rien écrire, et retourne le nombre de
-fichiers. Elle refuse un chemin que l'archive contient deux fois — deux fichiers, deux répertoires, un fichier et un
+`verify($file)` lit toute l'archive, comme la première étape de `extract()`, sans rien écrire, la compare à son
+manifeste, et retourne son `MediaInventory`. Elle refuse un chemin que l'archive contient deux fois — deux fichiers, deux répertoires, un fichier et un
 répertoire au même endroit, ou le même endroit sous deux noms qui mènent à un seul répertoire — : `TarWriter` n'en
 écrit jamais, et une restauration garderait celui qui vient en dernier, de sorte qu'une telle archive a été écrite par
 autre chose, ou falsifiée. Le message nomme le chemin : `The media archive holds uploads/2026/11/poster.jpg twice.`
 Chaque chemin lu est gardé sous forme d'une empreinte de 16 octets jusqu'à la fin de l'archive, de sorte que la
 mémoire qu'une vérification prend croît avec le nombre d'entrées — environ cent octets chacune, quelque 100 Mo pour un
-million de fichiers —, jamais avec la longueur de leurs noms.
+million de fichiers —, jamais avec la longueur de leurs noms ; le SHA-256 de chaque fichier est gardé avec elle, pour
+le manifeste.
+
+## Le manifeste
+
+La dernière entrée d'une archive, `.phil-manifest`, liste ce que `write()` a trouvé : une ligne d'en-tête,
+`phil-media-manifest 1`, puis une ligne par fichier dans l'ordre d'écriture, `file <SHA-256> <chemin>` pour un fichier
+archivé et `vanished <chemin>` pour un fichier supprimé avant d'avoir pu être lu. Un chemin échappe `%`, le saut de
+ligne et le retour de chariot en `%25`, `%0A` et `%0D`, comme les manifestes BagIt, pour qu'une ligne contienne
+toujours un seul chemin. Son nom ne peut pas être un nom de médias, qui ne contient aucun point.
+
+`verify()`, et donc `extract()` et une restauration, comparent les fichiers que contient l'archive à son manifeste
+avant que quoi que ce soit ne soit écrit, et refusent une archive qui ne lui correspond pas, en nommant chaque chemin
+avec son motif, les dix premiers :
+
+```text
+The media archive /srv/backups/shop-20261125-031500.media.tar does not match its manifest: uploads/rules.pdf is
+missing from the archive; uploads/poster.pdf is not in the manifest.
+```
+
+Les motifs sont `is missing from the archive` (absent de l'archive), `is not in the manifest` (absent du manifeste),
+`differs from its manifest` (même chemin, autre contenu : le nombre et la taille totale peuvent correspondre et cacher
+quand même un fichier remplacé), `is listed twice in the manifest` (listé deux fois) et
+`is in the archive, though its manifest says it vanished` (archivé alors que le manifeste le dit disparu). Une entrée
+après le manifeste, ou un manifeste dont les lignes ne suivent pas le format, est refusé aussi. Le manifeste reste dans
+l'archive, pour que le soutien puisse expliquer un écart par rapport à ce qui était là la nuit de la sauvegarde.
+
+`MediaInventory` donne `files`, les fichiers archivés, `vanished`, les chemins supprimés pendant l'écriture de
+l'archive, et `inventoried()`, les deux ensemble. Une archive écrite avant l'arrivée des manifestes se lit sans
+manifeste : `manifest` est faux, et rien n'est connu des fichiers qui en ont disparu.
 
 ## Le format tar
 

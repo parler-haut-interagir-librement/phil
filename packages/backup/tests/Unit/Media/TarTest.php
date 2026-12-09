@@ -155,7 +155,6 @@ final class TarTest extends TestCase
         foreach ([
             'lying://10/short' => 'The media file lying://10/short changed while it was archived.',
             'lying://8589934592/x' => 'The media file lying://8589934592/x is too large for a tar archive: 8 GiB or more.',
-            $this->directory.'/missing' => 'The media file '.$this->directory.'/missing cannot be read.',
         ] as $source => $message) {
             try {
                 $writer->addFile('a', $source, 0o644, 0);
@@ -348,6 +347,64 @@ final class TarTest extends TestCase
                 self::assertSame('The archive '.$this->directory.'/ended.tar is damaged.', $backupFailed->getMessage(), $case);
             }
         }
+    }
+
+    public function testEachFileGivesTheDigestOfWhatWasWrittenAndReadsItBack(): void
+    {
+        LyingFile::register();
+        file_put_contents($this->directory.'/a', 'first');
+        file_put_contents($this->directory.'/b', str_repeat('x', 700));
+        $stream = fopen('php://memory', 'w+');
+        self::assertIsResource($stream);
+        fwrite($stream, 'streamed');
+        rewind($stream);
+
+        $writer = TarWriter::create($this->directory.'/archive.tar');
+        self::assertSame(hash('sha256', 'first'), $writer->addFile('a', $this->directory.'/a', 0o644, 0));
+        self::assertSame(hash('sha256', str_repeat('x', 700)), $writer->addFile('b', $this->directory.'/b', 0o644, 0));
+        self::assertSame(hash('sha256', 'abc'), $writer->addFile('lying', 'lying://3/abcdef', 0o644, 0), 'No more than the size the header holds.');
+        self::assertSame(hash('sha256', 'streamed'), $writer->addStream('streamed', $stream, 'the stream', 0o600, 0));
+        self::assertFalse(\is_resource($stream), 'The stream is closed once added.');
+        $writer->close();
+
+        $read = [];
+        new TarReader($this->directory.'/archive.tar')->read(static function (TarEntry $entry, Closure $copy, Closure $digest) use (&$read): void {
+            if ('a' === $entry->name) {
+                $into = fopen('php://memory', 'w+');
+                self::assertIsResource($into);
+                $copy($into);
+                rewind($into);
+                $read[$entry->name] = stream_get_contents($into);
+                self::assertTrue(\is_resource($into), 'A stream copied into is left open.');
+            } else {
+                $read[$entry->name] = $digest();
+            }
+        });
+
+        self::assertSame(['a' => 'first', 'b' => hash('sha256', str_repeat('x', 700)), 'lying' => hash('sha256', 'abc'), 'streamed' => hash('sha256', 'streamed')], $read);
+    }
+
+    public function testAFileGoneBeforeItIsOpenedIsLeftOutAndOneThatCannotBeReadFails(): void
+    {
+        file_put_contents($this->directory.'/locked', 'locked');
+        chmod($this->directory.'/locked', 0o000);
+
+        if (is_readable($this->directory.'/locked')) {
+            self::markTestSkipped('This user reads every file.');
+        }
+
+        $writer = TarWriter::create($this->directory.'/archive.tar');
+        self::assertNull($writer->addFile('gone', $this->directory.'/missing', 0o644, 0));
+
+        try {
+            $writer->addFile('locked', $this->directory.'/locked', 0o644, 0);
+            self::fail('A file still there that cannot be read fails the archive.');
+        } catch (BackupFailed $backupFailed) {
+            self::assertSame(\sprintf('The media file %s/locked is there but cannot be read.', $this->directory), $backupFailed->getMessage());
+        }
+
+        $writer->close();
+        self::assertSame(1024, filesize($this->directory.'/archive.tar'), 'Nothing of either file is written.');
     }
 
     public function testACopyThatCannotBeWrittenIsNamed(): void

@@ -10,8 +10,26 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.0-alpha.
 
+### Added
+
+- A media archive ends with its manifest, `.phil-manifest`: the SHA-256 of every file by path, and the path of every
+  file removed after its directory was listed (VA35). `MediaArchive::verify()`, and so `extract()`, a restore and a
+  restore test, compare the files the archive holds with it before anything is written, and refuse an archive that does
+  not match, naming each path with its reason: missing from the archive, not in the manifest, different from it,
+  listed twice, or archived though it vanished. A file replaced by another of the same size no longer passes. An
+  archive written by an earlier release, without a manifest, is still read.
+- A media file removed while the archive is written is left out and noted with its path instead of failing the backup
+  (VA34): `write()` and `verify()` give a `MediaInventory` (`files`, `vanished`, `inventoried()`), which
+  `BackupSet::$mediaInventory` gives for the set `create()` returns and `Verification::$mediaInventory` at the restore
+  test. A file still there that cannot be read fails the backup with its own message,
+  `The media file … is there but cannot be read.`
+- `TarWriter::addFile()` and the new `addStream()` give the SHA-256 of the content written, read back from the archive;
+  `TarReader::read()` gives its visitor a digest function too, and its copy function also copies into a stream.
+
 ### Changed
 
+- `MediaArchive::write()` and `verify()` give a `MediaInventory` instead of the number of files, which is its `files`.
+  `TarWriter::addFile()` gives null for a source that no longer exists, instead of failing.
 - An encrypted backup names its algorithm: format version 2 adds, after the version, a byte of `BackupAlgorithm`, `1`
   for libsodium's secret stream, authenticated with every chunk (DM-1, cryptographic agility). A later algorithm, such
   as a hybrid post-quantum one, becomes a new case rather than a new guess. A file of an unknown algorithm is refused

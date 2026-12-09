@@ -4,24 +4,37 @@ declare(strict_types=1);
 
 namespace Phil\Backup\Tests\Unit\Media;
 
+use Closure;
 use FilesystemIterator;
 use Phil\Backup\Exception\BackupFailed;
 use Phil\Backup\Exception\InvalidBackupValue;
 use Phil\Backup\Media\MediaArchive;
+use Phil\Backup\Media\MediaInventory;
+use Phil\Backup\Media\MediaManifest;
 use Phil\Backup\Media\TarEntry;
 use Phil\Backup\Media\TarReader;
 use Phil\Backup\Media\TarWriter;
 use Phil\Backup\Tests\Unit\Fixture\Files;
+use Phil\Backup\Tests\Unit\Fixture\Vanishing;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use SplFileInfo;
 
+require_once __DIR__.'/../Fixture/stat.php';
+
 /**
  * Named media directories archived and written back, elsewhere, without leaving them.
+ *
+ * The tests of files removed while they are archived run in a process of their own: PHP keeps the first function it
+ * finds for `stat()` in the namespace of `MediaArchive`, and a process that archived media before this file was
+ * loaded keeps the global one and never reaches `Vanishing`.
  */
 #[CoversClass(MediaArchive::class)]
+#[CoversClass(MediaInventory::class)]
+#[CoversClass(MediaManifest::class)]
 final class MediaArchiveTest extends TestCase
 {
     private string $directory;
@@ -33,6 +46,7 @@ final class MediaArchiveTest extends TestCase
 
     protected function tearDown(): void
     {
+        Vanishing::reset();
         Files::remove($this->directory);
     }
 
@@ -51,14 +65,14 @@ final class MediaArchiveTest extends TestCase
         $archive = new MediaArchive(['uploads' => $uploads.'/', 'documents' => $this->directory.'/not-yet']);
         self::assertFalse($archive->isEmpty());
         self::assertTrue(new MediaArchive([])->isEmpty());
-        self::assertSame(2, $archive->write($this->directory.'/media.tar'));
-        self::assertSame(2, $archive->verify($this->directory.'/media.tar'));
+        self::assertEquals(new MediaInventory(2), $archive->write($this->directory.'/media.tar'));
+        self::assertEquals(new MediaInventory(2), $archive->verify($this->directory.'/media.tar'));
 
         $names = [];
         new TarReader($this->directory.'/media.tar')->read(static function (TarEntry $entry) use (&$names): void {
             $names[] = $entry->name;
         });
-        self::assertSame(['uploads/', 'uploads/2026/', 'uploads/2026/11/', 'uploads/2026/11/poster.jpg', 'uploads/b.txt', 'documents/'], $names, 'Sorted, links and other files left out.');
+        self::assertSame(['uploads/', 'uploads/2026/', 'uploads/2026/11/', 'uploads/2026/11/poster.jpg', 'uploads/b.txt', 'documents/', MediaManifest::NAME], $names, 'Sorted, links and other files left out, the manifest last.');
 
         $elsewhere = new MediaArchive(['uploads' => $this->directory.'/restored/uploads', 'documents' => $this->directory.'/restored/documents']);
         mkdir($this->directory.'/restored/uploads', 0o755, true);
@@ -91,7 +105,7 @@ final class MediaArchiveTest extends TestCase
         new TarReader($this->directory.'/media.tar')->read(static function (TarEntry $entry) use (&$names): void {
             $names[] = $entry->name;
         });
-        self::assertSame(['uploads/', 'uploads/a.txt'], $names, 'A socket is neither a directory nor a regular file.');
+        self::assertSame(['uploads/', 'uploads/a.txt', MediaManifest::NAME], $names, 'A socket is neither a directory nor a regular file.');
     }
 
     public function testPruningRemovesWhatTheArchiveDoesNotHold(): void
@@ -245,7 +259,7 @@ final class MediaArchiveTest extends TestCase
         $writer->addFile('other/a', $this->directory.'/a', 0o644, 0);
         $writer->close();
 
-        self::assertSame(4, $archive->verify($this->directory.'/media.tar'), 'paths alike but apart, and the same path under another directory');
+        self::assertEquals(new MediaInventory(4, [], false), $archive->verify($this->directory.'/media.tar'), 'paths alike but apart, and the same path under another directory, without a manifest');
     }
 
     public function testARestoredFileIsNeverWritableByOthersNorSetuid(): void
@@ -355,13 +369,13 @@ final class MediaArchiveTest extends TestCase
         file_put_contents($source.'/a.txt', '');
 
         $archive = new MediaArchive(['media' => $source]);
-        self::assertSame(6, $archive->write($this->directory.'/media.tar'));
+        self::assertEquals(new MediaInventory(6), $archive->write($this->directory.'/media.tar'));
 
         $names = [];
         new TarReader($this->directory.'/media.tar')->read(static function (TarEntry $entry) use (&$names): void {
             $names[] = $entry->name;
         });
-        self::assertSame(['media/', 'media/B.txt', 'media/a/', 'media/a/y.txt', 'media/a/z/', 'media/a/z/deep.txt', 'media/a-c.txt', 'media/a.txt', 'media/b/', 'media/b/x.txt'], $names, 'Byte order, each directory followed by what it holds.');
+        self::assertSame(['media/', 'media/B.txt', 'media/a/', 'media/a/y.txt', 'media/a/z/', 'media/a/z/deep.txt', 'media/a-c.txt', 'media/a.txt', 'media/b/', 'media/b/x.txt', MediaManifest::NAME], $names, 'Byte order, each directory followed by what it holds.');
 
         $archive->write($this->directory.'/again.tar');
         self::assertFileEquals($this->directory.'/media.tar', $this->directory.'/again.tar', 'The same files give the same archive.');
@@ -408,5 +422,249 @@ final class MediaArchiveTest extends TestCase
                 self::assertSame(\sprintf('The media name "%s" holds characters other than letters, digits, "-" and "_".', $name), $invalidBackupValue->getMessage());
             }
         }
+    }
+
+    public function testTheManifestHoldsTheDigestOfEveryFileByEscapedPath(): void
+    {
+        $source = $this->directory.'/source';
+        mkdir($source.'/sub', 0o755, true);
+        file_put_contents($source."/100%\n\r.txt", 'odd');
+        file_put_contents($source.'/sub/b.txt', 'b');
+        $archive = new MediaArchive(['media' => $source]);
+
+        self::assertEquals(new MediaInventory(2), $archive->write($this->directory.'/media.tar'));
+        self::assertSame(
+            "phil-media-manifest 1\nfile ".hash('sha256', 'odd')." media/100%25%0A%0D.txt\nfile ".hash('sha256', 'b')." media/sub/b.txt\n",
+            $this->manifest($this->directory.'/media.tar'),
+        );
+        self::assertEquals(new MediaInventory(2), $archive->verify($this->directory.'/media.tar'));
+
+        $target = new MediaArchive(['media' => $this->directory.'/target']);
+        self::assertSame(2, $target->extract($this->directory.'/media.tar'));
+        self::assertSame(0, $target->prune($this->directory.'/media.tar'));
+        self::assertSame(['100%'."\n\r".'.txt', 'sub'], Files::entries($this->directory.'/target'), 'The manifest is never restored.');
+    }
+
+    #[RunInSeparateProcess]
+    public function testAFileRemovedWhileTheTreeIsArchivedIsNotedAndSkipped(): void
+    {
+        $source = $this->directory.'/source';
+        mkdir($source);
+
+        foreach (['a', 'b', 'c', 'd'] as $name) {
+            file_put_contents($source.'/'.$name.'.pdf', $name);
+        }
+
+        Vanishing::$beforeStat = static function (string $path) use ($source): void {
+            if ($source.'/a.pdf' === $path) {
+                unlink($source.'/b.pdf');
+            }
+        };
+        Vanishing::$afterStat = static function (string $path) use ($source): void {
+            if ($source.'/c.pdf' === $path) {
+                unlink($path);
+            }
+        };
+
+        $archive = new MediaArchive(['media' => $source]);
+        $inventory = $archive->write($this->directory.'/media.tar');
+
+        self::assertEquals(new MediaInventory(2, ['media/b.pdf', 'media/c.pdf']), $inventory, 'One gone before its kind was known, one between its listing and its reading.');
+        self::assertSame(4, $inventory->inventoried());
+        self::assertSame(
+            "phil-media-manifest 1\nfile ".hash('sha256', 'a')." media/a.pdf\nvanished media/b.pdf\nvanished media/c.pdf\nfile ".hash('sha256', 'd')." media/d.pdf\n",
+            $this->manifest($this->directory.'/media.tar'),
+        );
+        self::assertEquals($inventory, $archive->verify($this->directory.'/media.tar'), 'The archive keeps what vanished.');
+    }
+
+    public function testAFileStillThereThatCannotBeReadFailsTheArchive(): void
+    {
+        $source = $this->directory.'/source';
+        mkdir($source);
+        file_put_contents($source.'/locked.pdf', 'locked');
+        chmod($source.'/locked.pdf', 0o000);
+
+        if (is_readable($source.'/locked.pdf')) {
+            self::markTestSkipped('This user reads every file.');
+        }
+
+        try {
+            new MediaArchive(['media' => $source])->write($this->directory.'/media.tar');
+            self::fail('A read error is not a file that vanished.');
+        } catch (BackupFailed $backupFailed) {
+            self::assertSame(\sprintf('The media file %s/locked.pdf is there but cannot be read.', $source), $backupFailed->getMessage());
+        }
+
+        self::assertSame(['source'], Files::entries($this->directory), 'Nothing is left behind.');
+    }
+
+    public function testAFileReplacedByAnotherOfTheSameSizeIsNamedBeforeTheRestore(): void
+    {
+        file_put_contents($this->directory.'/poster', 'same size');
+        $listed = 'file '.hash('sha256', 'the rules').' media/rules.pdf';
+        $this->archive(['media/poster.pdf' => 'same size'], "phil-media-manifest 1\n".$listed."\n");
+        $archive = new MediaArchive(['media' => $this->directory.'/target']);
+
+        foreach (['verify' => $archive->verify(...), 'extract' => $archive->extract(...)] as $method => $read) {
+            try {
+                $read($this->directory.'/media.tar');
+                self::fail($method);
+            } catch (BackupFailed $backupFailed) {
+                self::assertSame(\sprintf('The media archive %s/media.tar does not match its manifest: media/rules.pdf is missing from the archive; media/poster.pdf is not in the manifest.', $this->directory), $backupFailed->getMessage());
+            }
+        }
+
+        self::assertDirectoryDoesNotExist($this->directory.'/target', 'Nothing is written before the archive matches its manifest.');
+    }
+
+    public function testEveryMismatchWithTheManifestHasItsReason(): void
+    {
+        $this->archive(
+            ['media/a' => 'a', 'media/b' => 'b', 'media/c' => 'c', 'media/d' => 'd'],
+            "phil-media-manifest 1\n"
+            .'file '.hash('sha256', 'a')." media/a\n"
+            .'file '.hash('sha256', 'not b')." media/b\n"
+            .'file '.hash('sha256', 'a')." media/a\n"
+            .'vanished media/'."c\n"
+            .'vanished media/'."gone\n"
+            .'vanished media/'."gone\n"
+            .'file '.hash('sha256', 'd').' media/'."d\n",
+        );
+
+        $this->expectExceptionMessageIsOrContains(\sprintf('The media archive %s/media.tar does not match its manifest: media/b differs from its manifest; media/a is listed twice in the manifest; media/c is in the archive, though its manifest says it vanished; media/gone is listed twice in the manifest.', $this->directory));
+        new MediaArchive(['media' => $this->directory.'/target'])->verify($this->directory.'/media.tar');
+    }
+
+    public function testAFileTheManifestSaysVanishedIsKnownAtTheRestore(): void
+    {
+        $this->archive(['media/a' => 'a'], "phil-media-manifest 1\nfile ".hash('sha256', 'a')." media/a\nvanished media/%25%0A%0D\n");
+        $archive = new MediaArchive(['media' => $this->directory.'/target']);
+
+        self::assertEquals(new MediaInventory(1, ["media/%\n\r"]), $archive->verify($this->directory.'/media.tar'));
+        self::assertSame(1, $archive->extract($this->directory.'/media.tar'));
+    }
+
+    public function testTenMismatchesAreNamedAndTheRestCounted(): void
+    {
+        $archive = new MediaArchive(['media' => $this->directory.'/target']);
+
+        foreach ([10 => '', 11 => '; and 1 more'] as $count => $more) {
+            $manifest = "phil-media-manifest 1\n";
+            $named = [];
+
+            for ($i = 1; $i <= $count; ++$i) {
+                $manifest .= 'file '.hash('sha256', '').' media/'.$i."\n";
+                $named[] = 'media/'.$i.' is missing from the archive';
+            }
+
+            $this->archive([], $manifest);
+
+            try {
+                $archive->verify($this->directory.'/media.tar');
+                self::fail((string) $count);
+            } catch (BackupFailed $backupFailed) {
+                self::assertSame(\sprintf('The media archive %s/media.tar does not match its manifest: %s%s.', $this->directory, implode('; ', \array_slice($named, 0, 10)), $more), $backupFailed->getMessage());
+            }
+        }
+    }
+
+    public function testADamagedManifestIsRefused(): void
+    {
+        $archive = new MediaArchive(['media' => $this->directory.'/target']);
+        $digest = hash('sha256', '');
+        $longest = str_repeat('p', 836 - 70);
+
+        $this->archive([], "phil-media-manifest 1\nfile ".$digest.' '.$longest."\n");
+
+        try {
+            $archive->verify($this->directory.'/media.tar');
+            self::fail('The longest line is read whole.');
+        } catch (BackupFailed $backupFailed) {
+            self::assertSame(\sprintf('The media archive %s/media.tar does not match its manifest: %s is missing from the archive.', $this->directory, $longest), $backupFailed->getMessage());
+        }
+
+        foreach ([
+            'no header' => '',
+            'another version' => "phil-media-manifest 2\n",
+            'a header too long' => "phil-media-manifest 1 \n",
+            'an empty line' => "phil-media-manifest 1\n\n",
+            'an unknown kind' => "phil-media-manifest 1\ndirectory media/a\n",
+            'a digest in capitals' => "phil-media-manifest 1\nfile ".strtoupper($digest)." media/a\n",
+            'a short digest' => "phil-media-manifest 1\nfile ".substr($digest, 1)." media/a\n",
+            'no path' => "phil-media-manifest 1\nfile ".$digest." \n",
+            'a line longer than any path' => "phil-media-manifest 1\nfile ".$digest.' '.$longest."p\n",
+            'text before the kind' => "phil-media-manifest 1\n file ".$digest." media/a\n",
+        ] as $case => $manifest) {
+            $this->archive([], $manifest);
+
+            try {
+                $archive->verify($this->directory.'/media.tar');
+                self::fail($case);
+            } catch (BackupFailed $backupFailed) {
+                self::assertSame(\sprintf('The manifest of the media archive %s/media.tar is damaged.', $this->directory), $backupFailed->getMessage(), $case);
+            }
+        }
+    }
+
+    public function testNothingFollowsTheManifest(): void
+    {
+        foreach (['a file' => 'media/a', 'a second manifest' => MediaManifest::NAME] as $case => $after) {
+            $writer = TarWriter::create($this->directory.'/media.tar');
+            $writer->addStream(MediaManifest::NAME, $this->stream("phil-media-manifest 1\n"), MediaManifest::NAME, 0o600, 0);
+            $writer->addStream($after, $this->stream(''), $after, 0o600, 0);
+            $writer->close();
+
+            try {
+                new MediaArchive(['media' => $this->directory.'/target'])->verify($this->directory.'/media.tar');
+                self::fail($case);
+            } catch (BackupFailed $backupFailed) {
+                self::assertSame(\sprintf('The media archive %s/media.tar holds %s after its manifest.', $this->directory, $after), $backupFailed->getMessage(), $case);
+            }
+        }
+    }
+
+    /**
+     * Writes `media.tar` with the files given, by archive path, then the manifest given.
+     *
+     * @param array<string, string> $files
+     */
+    private function archive(array $files, string $manifest): void
+    {
+        $writer = TarWriter::create($this->directory.'/media.tar');
+
+        foreach ($files as $path => $content) {
+            $writer->addStream($path, $this->stream($content), $path, 0o644, 0);
+        }
+
+        $writer->addStream(MediaManifest::NAME, $this->stream($manifest), MediaManifest::NAME, 0o600, 0);
+        $writer->close();
+    }
+
+    /**
+     * @return resource
+     */
+    private function stream(string $content)
+    {
+        $stream = fopen('php://memory', 'w+');
+        self::assertIsResource($stream);
+        fwrite($stream, $content);
+        rewind($stream);
+
+        return $stream;
+    }
+
+    private function manifest(string $archive): string
+    {
+        $manifest = '';
+        new TarReader($archive)->read(function (TarEntry $entry, Closure $copy) use (&$manifest): void {
+            if (MediaManifest::NAME === $entry->name) {
+                $copy($this->directory.'/manifest');
+                $manifest = (string) file_get_contents($this->directory.'/manifest');
+                unlink($this->directory.'/manifest');
+            }
+        });
+
+        return $manifest;
     }
 }

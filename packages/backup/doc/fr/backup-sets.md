@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f42ec4750171d710b6bc8bcce32d945090c52a8f2a1f6b73f8dc5a9151628cd1 -->
+<!-- phil-dev source-sha256=7b00a73eedd78dba9e0233c649a4b91555ab84a9c3691936b126ee9c1c28690a -->
 # Jeux de sauvegarde
 
 ## `Backups`
@@ -18,7 +18,7 @@ new Backups(
 
 | Méthode | Effet |
 |---|---|
-| `create($at, $label = '', $media = true)` | Sauvegarde la base de données, et les répertoires de médias sauf si `$media` est faux, dans un nouveau jeu ; retourne le `BackupSet` |
+| `create($at, $label = '', $media = true)` | Sauvegarde la base de données, et les répertoires de médias sauf si `$media` est faux, dans un nouveau jeu ; retourne le `BackupSet`, avec l'inventaire de son archive des médias dans `mediaInventory` |
 | `prune()` | Supprime les jeux que la rotation a fait expirer, et les retourne |
 | `find($file)` | Le jeu du fichier de base de données donné, où qu'il soit, ou, avec null, le jeu sans étiquette le plus récent |
 | `keepLatest($label, $keep)` | Supprime les jeux de l'étiquette, sauf les `$keep` plus récents, et les retourne ; voir [restoring.md](restoring.md) |

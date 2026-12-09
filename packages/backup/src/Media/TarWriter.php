@@ -16,6 +16,8 @@ use Phil\Backup\Exception\BackupFailed;
  *
  * The archive is written as a temporary file beside its path, readable by its owner alone from the moment it exists,
  * and takes its path in one step when it is closed. An archive discarded, or never closed, leaves nothing behind.
+ *
+ * Each file added gives back the SHA-256 of the content written, read back from the archive itself.
  */
 final class TarWriter
 {
@@ -54,8 +56,9 @@ final class TarWriter
             throw BackupFailed::because(\sprintf('The archive %s cannot be written.', $file));
         }
 
-        // tempnam() creates the file readable and writable by its owner alone; opening it keeps that mode.
-        $stream = fopen($temporary, 'w');
+        // tempnam() creates the file readable and writable by its owner alone; opening it keeps that mode. Read back,
+        // the content just written gives its digest.
+        $stream = fopen($temporary, 'w+');
 
         return new self(false === $stream ? throw BackupFailed::because(\sprintf('The archive %s cannot be written.', $file)) : $stream, $file, $temporary);
     }
@@ -66,17 +69,30 @@ final class TarWriter
     }
 
     /**
-     * Adds the file found at the source under the name.
+     * Adds the file found at the source under the name, and gives the SHA-256 of its content back in hexadecimal;
+     * null when the source no longer exists: a file removed after its directory was listed is left out, while one
+     * still there that cannot be read fails the archive.
      */
-    public function addFile(string $name, string $source, int $mode, int $modified): void
+    public function addFile(string $name, string $source, int $mode, int $modified): ?string
     {
+        // On a failure, the stream closes as the method exits: PHP frees a local resource with its last reference.
         $in = @fopen($source, 'r');
 
         if (false === $in) {
-            throw BackupFailed::because(\sprintf('The media file %s cannot be read.', $source));
+            return file_exists($source) ? throw BackupFailed::because(\sprintf('The media file %s is there but cannot be read.', $source)) : null;
         }
 
-        // On a failure, the stream closes as the method exits: PHP frees a local resource with its last reference.
+        return $this->addStream($name, $in, $source, $mode, $modified);
+    }
+
+    /**
+     * Adds the content of the stream, as many bytes as `fstat()` gives its size, under the name, closes the stream,
+     * and gives the SHA-256 of that content back in hexadecimal; the source names the stream in a refusal.
+     *
+     * @param resource $in
+     */
+    public function addStream(string $name, $in, string $source, int $mode, int $modified): string
+    {
         $size = fstat($in)['size'] ?? 0;
 
         if ($size > self::LARGEST) {
@@ -89,8 +105,13 @@ final class TarWriter
             throw BackupFailed::because(\sprintf('The media file %s changed while it was archived.', $source));
         }
 
-        $this->write(str_repeat("\0", (512 - $size % 512) % 512));
         fclose($in);
+        fseek($this->stream, -$size, \SEEK_CUR);
+        $digest = hash_init('sha256');
+        hash_update_stream($digest, $this->stream, $size);
+        $this->write(str_repeat("\0", (512 - $size % 512) % 512));
+
+        return hash_final($digest);
     }
 
     /**

@@ -17,7 +17,7 @@ new Backups(
 
 | Method | Does |
 |---|---|
-| `create($at, $label = '', $media = true)` | Backs the database up, and the media directories unless `$media` is false, into a new set; gives the `BackupSet` back |
+| `create($at, $label = '', $media = true)` | Backs the database up, and the media directories unless `$media` is false, into a new set; gives the `BackupSet` back, with the inventory of its media archive in `mediaInventory` |
 | `prune()` | Removes the sets the rotation has expired, and gives them back |
 | `find($file)` | The set of the database file given, wherever it is, or with null the latest set without a label |
 | `keepLatest($label, $keep)` | Removes the sets of the label but the `$keep` most recent ones, and gives them back; see [restoring.md](restoring.md) |
