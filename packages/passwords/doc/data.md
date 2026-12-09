@@ -1,24 +1,27 @@
 # Data
 
-Every list the library ships was written for it and is under its MIT licence.
+Every list the library ships was written for it and is under its MIT licence, except the common passwords: they come
+from [SecLists](https://github.com/danielmiessler/SecLists), under its own MIT licence, copied beside them in
+`data/dictionaries/LICENSE-SecLists`.
 
 | File | What it holds |
 |---|---|
-| `data/dictionaries/passwords.php` | 3 000 common passwords, the most common first: 314 ranked one by one, then the forms people build from common words and names — digits, years and `!` after them —, runs of digits and keys, and letters written as digits or symbols, as in `p@ssw0rd` |
+| `data/dictionaries/passwords.php` | 3 000 common passwords, the most common first: the first 3 000 distinct entries, lowercase, of `Passwords/Common-Credentials/10k-most-common.txt` in SecLists, ordered by how often each was seen in breaches; the commit of SecLists and its copyright line head the file |
 | `data/dictionaries/names.php`, `surnames.php` | 307 first names and 135 surnames common in English, French, Spanish and German |
 | `data/dictionaries/english.php`, `french.php`, `spanish.php`, `german.php` | About 700 to 1 070 common words each |
 | `data/wordlists/en.php`, `fr.php`, `es.php`, `de.php` | The words of the passphrases: lowercase ASCII letters, 3 to 10 of them, each once |
 | `translations/phil_passwords.en.php`, `.fr.php` | The warnings and suggestions |
 | `translations/validators.en.php`, `.fr.php` | The messages of the constraints |
 
-The rank of an entry is its position in its file, from 1: the order is a judgement of frequency, not a measure. The
-keyboard layouts are written in `Strength\KeyboardLayout` as rows of keys.
+The rank of an entry is its position in its file, from 1: for the common passwords the order is measured, for the
+other lists it is a judgement of frequency. The keyboard layouts are written in `Strength\KeyboardLayout` as rows of
+keys.
 
-## Replacing the common passwords with a measured list
+## Importing the common passwords again
 
-The order of `passwords.php` is a judgement. `bin/import-common-passwords.php` replaces it with a measured one: the
-first 3 000 distinct entries, lowercase, of a list of [SecLists](https://github.com/danielmiessler/SecLists) (MIT),
-ordered by how often each password was seen in breaches.
+`bin/import-common-passwords.php` wrote `passwords.php`, and writes it again from a newer checkout of SecLists or
+another of its measured lists: the first 3 000 distinct entries, lowercase, of a list of
+[SecLists](https://github.com/danielmiessler/SecLists) (MIT), ordered by how often each password was seen in breaches.
 
 ```shell
 git clone --depth 1 https://github.com/danielmiessler/SecLists.git /tmp/SecLists

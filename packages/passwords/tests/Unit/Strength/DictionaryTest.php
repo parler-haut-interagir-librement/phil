@@ -58,8 +58,8 @@ final class DictionaryTest extends TestCase
         $names = array_map(static fn (Dictionary $dictionary): string => $dictionary->name, Dictionary::bundled());
 
         self::assertSame(['passwords', 'names', 'surnames', 'english', 'french', 'spanish', 'german'], $names);
-        self::assertSame(1, Dictionary::named(Dictionary::PASSWORDS)->rank('123456'));
-        self::assertSame(2, Dictionary::named(Dictionary::PASSWORDS)->rank('password'));
+        self::assertSame(1, Dictionary::named(Dictionary::PASSWORDS)->rank('password'));
+        self::assertSame(2, Dictionary::named(Dictionary::PASSWORDS)->rank('123456'));
         self::assertNotNull(Dictionary::named(Dictionary::FRENCH)->rank('soleil'));
         self::assertNotNull(Dictionary::named(Dictionary::NAMES)->rank('marie'));
         self::assertNotNull(Dictionary::named(Dictionary::SURNAMES)->rank('tremblay'));

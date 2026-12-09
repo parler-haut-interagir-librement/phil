@@ -1,25 +1,29 @@
-<!-- phil-dev source-sha256=527ef76d4d645c8095e453b51e71c125d6786e4af38dd3575f3db8793b6d401b -->
+<!-- phil-dev source-sha256=57ec6491d1deae7fee0f25ca670c6730fb681ad911470f9194bb73adeeb8300f -->
 # Données
 
-Chaque liste fournie avec la bibliothèque a été écrite pour elle et se trouve sous sa licence MIT.
+Chaque liste fournie avec la bibliothèque a été écrite pour elle et se trouve sous sa licence MIT, sauf les mots de
+passe courants : ils viennent de [SecLists](https://github.com/danielmiessler/SecLists), sous sa propre licence MIT,
+copiée à côté d'eux dans `data/dictionaries/LICENSE-SecLists`.
 
 | Fichier | Ce qu'il contient |
 |---|---|
-| `data/dictionaries/passwords.php` | 3 000 mots de passe courants, les plus courants d'abord : 314 classés un à un, puis les formes que l'on bâtit à partir des mots et des prénoms courants — chiffres, années et `!` à leur suite —, les suites de chiffres et de touches, et les lettres écrites en chiffres ou en symboles, comme dans `p@ssw0rd` |
+| `data/dictionaries/passwords.php` | 3 000 mots de passe courants, les plus courants d'abord : les 3 000 premières entrées distinctes, en minuscules, de `Passwords/Common-Credentials/10k-most-common.txt` dans SecLists, rangées selon le nombre de fois où chacune a été vue dans des fuites ; le commit de SecLists et sa ligne de droit d'auteur sont en tête du fichier |
 | `data/dictionaries/names.php`, `surnames.php` | 307 prénoms et 135 noms de famille courants en anglais, en français, en espagnol et en allemand |
 | `data/dictionaries/english.php`, `french.php`, `spanish.php`, `german.php` | Environ 700 à 1 070 mots courants chacun |
 | `data/wordlists/en.php`, `fr.php`, `es.php`, `de.php` | Les mots des phrases de passe : de 3 à 10 lettres ASCII minuscules, chacun une seule fois |
 | `translations/phil_passwords.en.php`, `.fr.php` | Les avertissements et les suggestions |
 | `translations/validators.en.php`, `.fr.php` | Les messages des contraintes |
 
-Le rang d'une entrée est sa position dans son fichier, à partir de 1 : l'ordre est un jugement de fréquence, pas une
-mesure. Les dispositions de clavier sont écrites dans `Strength\KeyboardLayout` sous forme de rangées de touches.
+Le rang d'une entrée est sa position dans son fichier, à partir de 1 : pour les mots de passe courants l'ordre est
+mesuré, pour les autres listes c'est un jugement de fréquence. Les dispositions de clavier sont écrites dans
+`Strength\KeyboardLayout` sous forme de rangées de touches.
 
-## Remplacer les mots de passe courants par une liste mesurée
+## Importer de nouveau les mots de passe courants
 
-L'ordre de `passwords.php` est un jugement. `bin/import-common-passwords.php` le remplace par un ordre mesuré : les
-3 000 premières entrées distinctes, en minuscules, d'une liste de [SecLists](https://github.com/danielmiessler/SecLists)
-(MIT), rangée selon le nombre de fois où chaque mot de passe a été vu dans des fuites.
+`bin/import-common-passwords.php` a écrit `passwords.php`, et le réécrit à partir d'une copie plus récente de SecLists
+ou d'une autre de ses listes mesurées : les 3 000 premières entrées distinctes, en minuscules, d'une liste de
+[SecLists](https://github.com/danielmiessler/SecLists) (MIT), rangée selon le nombre de fois où chaque mot de passe a
+été vu dans des fuites.
 
 ```shell
 git clone --depth 1 https://github.com/danielmiessler/SecLists.git /tmp/SecLists
