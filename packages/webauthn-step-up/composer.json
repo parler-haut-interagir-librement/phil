@@ -1,0 +1,65 @@
+{
+    "name": "phil/webauthn-step-up",
+    "description": "Passkey confirmation before a sensitive action for standalone sites, on Symfony 8.2's sudo mode.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "webauthn",
+        "passkeys",
+        "step-up",
+        "sudo-mode",
+        "reauthentication",
+        "fido2",
+        "symfony"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-mbstring": "*",
+        "ext-openssl": "*",
+        "ext-sodium": "*",
+        "psr/clock": "^1.0",
+        "symfony/http-foundation": "^8.2",
+        "symfony/security-core": "^8.2"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.4",
+        "symfony/clock": "^8.2",
+        "symfony/lock": "^8.2"
+    },
+    "suggest": {
+        "symfony/lock": "To put a store shared by every server under a lock, so that two requests at once never spend one confirmation twice"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\WebauthnStepUp\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\WebauthnStepUp\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "policy": {
+            "advisories": {
+                "block": true
+            }
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

@@ -1,0 +1,59 @@
+{
+    "name": "phil/tasks-bundle",
+    "description": "Run a team's work on kanban boards in Symfony: work-in-progress limits, shared tasks done when every assignee is, checklists, repeats, links to anything.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "symfony-bundle",
+        "tasks",
+        "kanban",
+        "to-do",
+        "team"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-filter": "*",
+        "ext-mbstring": "*",
+        "doctrine/dbal": "^4.6",
+        "phil/recurrence": "^0.1@dev",
+        "psr/clock": "^1.0",
+        "psr/event-dispatcher": "^1.0",
+        "symfony/clock": "^8.2",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/uid": "^8.2"
+    },
+    "require-dev": {
+        "doctrine/orm": "^3.8",
+        "phpunit/phpunit": "^13.4"
+    },
+    "suggest": {
+        "doctrine/orm": "Adds the tables to the schema the ORM generates, so that doctrine:migrations:diff writes their migration."
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\TasksBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\TasksBundle\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

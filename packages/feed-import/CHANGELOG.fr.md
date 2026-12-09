@@ -1,0 +1,43 @@
+<!-- phil-dev source-sha256=c8dbd1f6c2a00cfba8f0caeafbbebe9e0e2cae81a6e2e77fe8c83109a49df75d -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/feed-import` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.0-alpha - 2026-12-09
+
+### Ajouté
+
+- `Feed\FeedReader` : RSS 2.0 (et 0.91, 0.92), RSS 1.0 (et 0.90) et Atom 1.0, chaque élément trouvé par son espace de
+  noms ; un fil refusé en entier au-delà de ses octets, quand il déclare une entité ou un type de document interne,
+  quand il n'est pas bien formé ou n'est pas un fil ; le réseau jamais lu ; titres, auteurs et catégories en texte brut
+  sur une ligne, coupés ; résumés et contenus en HTML, constructions de texte Atom échappées ou sérialisées ; adresses
+  résolues par rapport à `xml:base` et à l'adresse lue, gardées seulement si elles sont publiques ; dates de RFC 3339,
+  du profil W3C d'ISO 8601 et RFC 822 lues en UTC ; entrées au-delà de la borne non lues et fil marqué tronqué ; une
+  entrée vide, ou dont le HTML dépasse ses octets, refusée.
+- `Feed\ReaderLimits`, `Feed`, `FeedEntry` avec sa `key()` (identifiant, puis lien, puis condensé) et son
+  `fingerprint()`, `Enclosure`, `RejectedEntry` et `FeedFormat`.
+- `Source\FeedSource`, les adresses `feed://` et `feed:` lues comme l'adresse web qu'elles désignent ;
+  `Source\FeedFetcher` et `HttpFeedFetcher`, par `phil/safe-http` : lectures conditionnelles par `ETag` et
+  `Last-Modified`, l'adresse qui a répondu comme base, `Retry-After` en secondes transmis avec un `429` ou un `503`,
+  échecs qui montrent une adresse par sa seule origine ; `FetchValidators`, `Fetched` et `FailureKind`.
+- `Html\EntryHtml` : le HTML d'une entrée analysé par l'analyseur HTML5 de PHP, ses adresses rendues absolues, `srcset`
+  retiré, ses images changées en liens, gardées ou retirées selon `ImagePolicy`, puis purifié par le `HtmlPurifier` de
+  `phil/markup`, à `forum` par défaut.
+- `FeedImporter` : nouvelles entrées jamais importées deux fois, entrées modifiées signalées, entrées qui quittent le fil
+  gardées comme vues, doublons comptés une fois, nouvelles entrées données de la plus ancienne à la plus récente ;
+  `refresh()`, `refreshDue()` et `receive()` pour un fil qu'un concentrateur WebSub pousse ; `ImportRules` (`maxNew`,
+  `maxAgeDays`, `maxSeen`), `ImportOutcome`, `EntryDraft` et `WebSubHint`.
+- `State\SourceState`, `SourceFailure`, `SourceStateStore` et `RefreshPolicy` : lectures espacées quand un fil ne change
+  pas ou échoue, le `ttl` du fil et le `Retry-After` d'un serveur respectés.
+- `Discovery\FeedDiscovery` et `FeedLocator` : les fils qu'une page annonce, ou le fil qu'est une adresse, pour qu'une
+  personne choisisse ; `DiscoveredFeed`.
+- Les exceptions `UnreadableFeed`, `SourceUnavailable`, `InvalidSource` et `InvalidLimits`, sous
+  `Exception\FeedImportException`.
+- La cible de fuzz `feed-import-reader` et le banc d'essai `FeedImportBench`.
+- Le squelette du paquet : `composer.json`, `phil-dev.php` et `composer-dependency-analyser.php`.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.

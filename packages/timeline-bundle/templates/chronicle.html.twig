@@ -1,0 +1,32 @@
+{#
+ # A timeline by place: each place a heading and the ordered list of its entries, its coordinates in data-latitude
+ # and data-longitude for a map to read, then the entries without a place. Readable without a script.
+ #
+ # Variables: chronicle, level (of the heading), title (the heading, or null for the timeline's).
+ #}
+{%- set view = chronicle.timeline %}
+{%- set timeline = view.timeline %}
+{%- set sub = min(level + 1, 6) %}
+<section class="phil-timeline phil-timeline--chronicle" id="chronicle-{{ timeline.name }}" aria-labelledby="chronicle-{{ timeline.name }}-title">
+    <h{{ level }} id="chronicle-{{ timeline.name }}-title">{{ title ?? timeline.title }}</h{{ level }}>
+    {%- if view.empty %}
+    <p>{{ timeline_text('timeline.empty') }}</p>
+    {%- endif %}
+    {%- for group in chronicle.places %}
+    {%- set place = group.place %}
+    <section class="phil-timeline__place-group" id="chronicle-{{ timeline.name }}-place-{{ place.id }}" data-place="{{ place.id }}"{% if place.mapped %} data-latitude="{{ place.latitude }}" data-longitude="{{ place.longitude }}"{% endif %}>
+        <h{{ sub }}>{{ place.label }}</h{{ sub }}>
+        {{- include('@PhilTimeline/_items.html.twig', {items: group.items, label: place.label, prefix: 'chronicle'}) }}
+    </section>
+    {%- endfor %}
+    {%- if chronicle.unplaced is not empty %}
+    {%- set heading = timeline_text('chronicle.unplaced') %}
+    <section class="phil-timeline__place-group">
+        <h{{ sub }}>{{ heading }}</h{{ sub }}>
+        {{- include('@PhilTimeline/_items.html.twig', {items: chronicle.unplaced, label: heading, prefix: 'chronicle'}) }}
+    </section>
+    {%- endif %}
+    {%- if view.truncated %}
+    <p class="phil-timeline__truncated">{{ timeline_text('timeline.truncated', {'%count%': view.items|length}) }}</p>
+    {%- endif %}
+</section>

@@ -110,6 +110,7 @@ rules a change follows.
 | [`phil/email-preview`](https://github.com/parler-haut-interagir-librement/email-preview) | Catch what breaks an email before it is sent: a missing text part, no one-click unsubscribe, tracking pixels, leftover styles, too wide or long. |
 | [`phil/svg-blocks-bundle`](https://github.com/parler-haut-interagir-librement/svg-blocks-bundle) | Math, Mermaid, chart and QR code blocks in Symfony: drawn once and signed, rendered in documents, with a live preview and diagrams drawn in the background. |
 | [`phil/glossary-bundle`](https://github.com/parler-haut-interagir-librement/glossary-bundle) | Explain your jargon where readers meet it: a glossary per language whose terms link to their definitions in your Symfony texts, and spellings to correct. |
+| [`phil/easy-read`](https://github.com/parler-haut-interagir-librement/easy-read) | Plain-language and easy-read versions of a content item, written for a named audience, checked by measurable rules, and validated by an editor and by its readers. |
 
 ### Forms and protection
 
@@ -189,6 +190,7 @@ rules a change follows.
 | [`phil/embed-bundle`](https://github.com/parler-haut-interagir-librement/embed-bundle) | Features other sites embed: a token signed for one origin, frame-ancestors for that origin alone, and a plain link without JavaScript. |
 | [`phil/pwa-bundle`](https://github.com/parler-haut-interagir-librement/pwa-bundle) | An installable site that reads offline, without Workbox: a manifest, a service worker, an offline page and a second screen. |
 | [`phil/announcement-bar`](https://github.com/parler-haut-interagir-librement/announcement-bar) | Show visitors one dated, targeted site announcement at a time, closed until it changes: levels, paths, roles, languages and cache expiry. |
+| [`phil/webmention-bundle`](https://github.com/parler-haut-interagir-librement/webmention-bundle) | Send and receive Webmentions with Symfony, beside ActivityPub: each source verified through phil/safe-http, replies and likes read from microformats2, moderation, and endpoint discovery. |
 
 ### Community and events
 
@@ -256,6 +258,8 @@ rules a change follows.
 | [`phil/wiki-bundle`](https://github.com/parler-haut-interagir-librement/wiki-bundle) | Let a community write together: pages with full revisions compared word by word, [[ ]] links, backlinks, categories, a free tree, block locks. |
 | [`phil/ideas-bundle`](https://github.com/parler-haut-interagir-librement/ideas-bundle) | Collect a community's ideas and say what becomes of each: supports with a budget, public statuses with a reason, merged duplicates, Hot sort, polls. |
 | [`phil/bookmarks-bundle`](https://github.com/parler-haut-interagir-librement/bookmarks-bundle) | Let members save what they want to come back to, in Symfony: private bookmarks on any content, lists shared by secret link, notes, dated reminders. |
+| [`phil/verification-marks`](https://github.com/parler-haut-interagir-librement/verification-marks) | Marks that tell readers what is known of an account: a site linking back, a proven domain, a trusted verifier's statement, an organization's member, or a robot. |
+| [`phil/user-lists`](https://github.com/parler-haut-interagir-librement/user-lists) | Lists of members kept by a member: private by default or shared, the sources of a feed, the recipients of an invitation, never told to the members listed. |
 
 ### Print and products
 
@@ -327,6 +331,8 @@ rules a change follows.
 | [`phil/related-content`](https://github.com/parler-haut-interagir-librement/related-content) | Show related pages and products without profiling readers: weighted shared terms, manual pins and accessories, bought-together counts by pair, never by person. |
 | [`phil/reading-progress`](https://github.com/parler-haut-interagir-librement/reading-progress) | Resume a long text where the reader stopped, even after it is edited, and keep the furthest percent read, with one event at the start and one at completion. |
 | [`phil/series-bundle`](https://github.com/parler-haut-interagir-librement/series-bundle) | Publish articles, tutorials or lessons as a series: ordered entries and seasons, previous and next, reader progress, entries opened by date, in turn or by drip. |
+| [`phil/curated-lists`](https://github.com/parler-haut-interagir-librement/curated-lists) | Hand-picked, annotated lists of any content: private, closed or open to contributions, ranked or not, one item in many lists, exported as Markdown or OPML. |
+| [`phil/timeline-bundle`](https://github.com/parler-haut-interagir-librement/timeline-bundle) | Tell a story in dates: timelines of eras and parallel threads, dates as loose as "c. 1820" or "18XX", lists readable without script, a chronicle by place. |
 
 ### Privacy, security and accessibility
 
@@ -373,6 +379,7 @@ rules a change follows.
 | [`phil/secrets-rotation`](https://github.com/parler-haut-interagir-librement/secrets-rotation) | Rotates an application's secrets in four replayable steps over ordered key rings: the current key signs, the others verify until retired or compromised. |
 | [`phil/api-keys-bundle`](https://github.com/parler-haut-interagir-librement/api-keys-bundle) | Access tokens for a public API: hashed and shown once, scoped, expiring, revocable and rotated, checked by Symfony Security. |
 | [`phil/guardian-consent`](https://github.com/parler-haut-interagir-librement/guardian-consent) | Parental consent for members under the age of consent: age brackets per jurisdiction, consent per feature by signed email link, dated proofs and withdrawal. |
+| [`phil/webauthn-step-up`](https://github.com/parler-haut-interagir-librement/webauthn-step-up) | Passkey confirmation before a sensitive action for standalone sites, on Symfony 8.2's sudo mode. |
 
 ### PHIL UX
 
@@ -409,6 +416,8 @@ rules a change follows.
 | [`phil/virtual-classroom-bundle`](https://github.com/parler-haut-interagir-librement/virtual-classroom-bundle) | Live classes in Symfony on BigBlueButton or Jitsi: join links by role, attendance and recordings from signed webhooks, attendance counted as course completion. |
 | [`phil/mime-reader`](https://github.com/parler-haut-interagir-librement/mime-reader) | Raw emails read as hostile input: header fields, nested MIME parts and report fields within limits, bodies decoded on demand into UTF-8. |
 | [`phil/calendar-import`](https://github.com/parler-haut-interagir-librement/calendar-import) | Keep a calendar in step with external iCalendar feeds: read by URL on a schedule, changes found, the last good state kept when a feed fails, editor edits kept. |
+| [`phil/feed-import`](https://github.com/parler-haut-interagir-librement/feed-import) | Follow other sites' RSS and Atom feeds: each new entry a draft with its source and canonical link, its HTML purified, reads spaced out, WebSub hubs found. |
+| [`phil/sms-bundle`](https://github.com/parler-haut-interagir-librement/sms-bundle) | Send and receive SMS on symfony/notifier: segments counted before sending, STOP, START and HELP read on reception, consent withdrawn at once and kept as proof, provider reports read from webhooks. |
 
 ### Operations
 
@@ -435,6 +444,7 @@ rules a change follows.
 | [`phil/error-tracking-bundle`](https://github.com/parler-haut-interagir-librement/error-tracking-bundle) | phil/error-tracking in Symfony: requests, workers, commands and browsers captured, groups kept with a purge, pages by role and chat alerts for new groups and regressions. |
 | [`phil/data-table-bundle`](https://github.com/parler-haut-interagir-librement/data-table-bundle) | Data tables as a Live Component: sorting, filters, pagination, row and bulk actions, inline editing, and the same state in the address without JavaScript. |
 | [`phil/sites-console-bundle`](https://github.com/parler-haut-interagir-librement/sites-console-bundle) | Operate many Symfony sites from one console: versions and health pulled by signed requests, alerts, settings pushed once, batched updates that stop on failure. |
+| [`phil/tasks-bundle`](https://github.com/parler-haut-interagir-librement/tasks-bundle) | Run a team's work on kanban boards in Symfony: work-in-progress limits, shared tasks done when every assignee is, checklists, repeats, links to anything. |
 
 Every package is at `0.x`: its API may still change between minor versions, as its CHANGELOG records. More packages
 join the showcase by small daily groups.

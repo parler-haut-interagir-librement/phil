@@ -1,0 +1,46 @@
+<!-- phil-dev source-sha256=62c74d0b99b4eb15ac6b56738293f820181ac72da02ca737c909d1e0d8d6c56b -->
+# Référence
+
+Chaque type public du paquet, avec son rôle.
+
+| Type | Rôle |
+|---|---|
+| `Phil\WebmentionBundle\PhilWebmentionBundle` | Le bundle : sa configuration `phil_webmention` et ses services. |
+| `Domain\Mention` | Une mention reçue : source, cible, statut, si elle est due, genre, auteur, extrait, dates ; ses transitions, `toArray()` et `fromArray()`. |
+| `Domain\MentionStatus` | En attente, retenue, approuvée, refusée, rejetée, disparue ; `isShown()`, `isDecided()`. |
+| `Domain\MentionKind` | Mention, réponse, mention j'aime, partage, signet ; `ofClass()` lit une classe microformats2. |
+| `Domain\ValueObject\Author` | L'auteur d'une mention : un nom de 100 caractères au plus et une adresse publique. |
+| `Domain\ValueObject\Text` | Du texte d'un autre site rendu sûr à garder, coupé à un nombre de caractères. |
+| `Domain\Contract\MentionStore` | Où les mentions sont gardées. |
+| `Domain\Exception\WebmentionException` | Toute exception du bundle. |
+| `Domain\Exception\MentionRefused` | Une mention que le récepteur n'accepte pas, avec la raison ; `tooMany` pour une file pleine. |
+| `Domain\Exception\InvalidStoredMention` | Une mention gardée qui ne peut pas être relue. |
+| `Application\Receiver` | Le premier temps de la réception : la requête vérifiée, la mention gardée due. |
+| `Application\Verifier` | Le second temps : la source lue, son lien vérifié, son h-entry lu, la mention mise à jour. |
+| `Application\Mentions` | Les mentions montrées à côté d'une page, celles retenues, la décision d'un modérateur, l'effacement d'une mention. |
+| `Application\Contract\TargetPolicy` | Quelles pages acceptent des mentions. |
+| `Application\Contract\ApprovalPolicy` | Si une mention vérifiée est montrée ou retenue. |
+| `Application\HostTargetPolicy` | Accepte toute page des hôtes donnés. |
+| `Application\TrustedSources` | Montre les mentions des domaines donnés, ou toutes. |
+| `Application\Source\SourcePage` | La page d'une source : si elle lie la cible, et les faits de son h-entry. |
+| `Application\Source\EntryFacts` | Genre, auteur, extrait et date d'un h-entry. |
+| `Application\Source\Addresses` | Une adresse d'une page résolue selon le WHATWG URL Standard et lue par `phil/url`. |
+| `Application\Sending\EndpointDiscovery` | Trouve le point de réception d'une cible. |
+| `Application\Sending\Endpoint` | Un point de réception et l'endroit où il a été trouvé. |
+| `Application\Sending\DiscoveredBy` | `LinkHeader`, `LinkElement`, `AnchorElement`. |
+| `Application\Sending\LinkHeader` | Lit les cibles `rel="webmention"` d'un en-tête `Link`. |
+| `Application\Sending\Sender` | Envoie une mention à une cible, ou à chaque cible d'un contenu. |
+| `Application\Sending\SendResult` | Ce qu'a donné un envoi à une cible. |
+| `Application\Sending\SendOutcome` | `Accepted`, `NoEndpoint`, `Refused`, `Failed`. |
+| `Infrastructure\Http\ReceiveController` | Le point de réception, route `phil_webmention_receive`. |
+| `Infrastructure\Http\AdvertiseListener` | Nomme le point de réception par un en-tête `Link` sur les pages HTML des hôtes. |
+| `Infrastructure\Console\VerifyCommand` | `phil:webmention:verify`. |
+| `Infrastructure\Doctrine\DbalMentionStore` | Les mentions dans une table, par Doctrine DBAL. |
+| `Infrastructure\Doctrine\MentionTables` | La table `phil_webmention_mentions`. |
+| `Infrastructure\Doctrine\MentionSchemaListener` | Ajoute la table au schéma que génère l'ORM. |
+| `Infrastructure\Memory\InMemoryMentionStore` | Les mentions en mémoire, pour les tests. |
+
+| Service | Rôle |
+|---|---|
+| `phil_webmention.http_client` | Le `SafeHttpClient` des lectures et des envois, avec les limites de la configuration. |
+| `phil_webmention.limits` | Ses `Limits`. |

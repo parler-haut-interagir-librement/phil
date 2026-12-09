@@ -1,0 +1,34 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `phil/sms-bundle` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.0-alpha - 2026-12-09
+
+### Added
+
+- `SmsSender`: `send()` through the texter of `symfony/notifier`, to the number in E.164, after its checks — a text of
+  UTF-8 that says something and takes no more than `max_segments` segments, a number of a numbering plan, mobile unless
+  `require_mobile` is `false`, a recipient who has not withdrawn their consent; `preview()` counts the segments.
+- `Segments` and `SegmentCount`: GSM-7 in 160 and 153 septets, UCS-2 in 70 and 67 code units, the extension characters
+  and surrogate pairs counted two and never split, the characters that moved a text to UCS-2 named, and the warning
+  when one character alone did; `Encoding`.
+- `SmsReceiver`: STOP, START and HELP read on reception, in English and French (`Keyword`), the consent withdrawn at once
+  with the message as proof, given back, a reply per keyword; `InboundSms`.
+- `Consents`: the consent of each number, every change recorded with its instant, source and evidence;
+  `ConsentRecord`, `ConsentStatus`, `ConsentSource`, `Contract\ConsentStoreInterface` and `InMemoryConsentStore`.
+- `SmsEventConsumer`: the SMS reports of the webhooks of `symfony/webhook` named in `remote_event_consumers` —
+  `SmsEvent::UNSUBSCRIBED` withdraws the consent, a delivery, a failure or a click dispatches `DeliveryReported`.
+- The events `SmsSent`, `SmsReceived`, `RecipientOptedOut`, `RecipientOptedIn` and `DeliveryReported`, and the exceptions
+  `InvalidSms`, `NumberRefused` and `RecipientOptedOut` under `SmsExceptionInterface`.
+- The configuration `from`, `require_mobile`, `max_segments`, `default_region`, `consent_store`, `replies` and
+  `remote_event_consumers`.
+- The fuzz target `sms-text`, on the segment counter and the keyword reader.
+- The Flex recipe in `recipe/0.1`: the bundle registered and `config/packages/phil_sms.yaml`, its consent store and webhooks
+  commented.
+- The package skeleton: `composer.json`, `phil-dev.php` and `composer-dependency-analyser.php`.
+- The documentation in `doc/`, one file per topic, indexed by the README.
+- `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.

@@ -1,0 +1,2 @@
+h
+<article class="h-entry"><a class="p-author h-card" href="/ada"><span class="p-name">Ada</span></a><a class="u-in-reply-to" href="https://example.com/post">re</a><p class="e-content">Hello</p><time class="dt-published" datetime="2026-12-01T08:00:00Z">x</time></article>

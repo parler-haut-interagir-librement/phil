@@ -1,0 +1,64 @@
+{
+    "name": "phil/timeline-bundle",
+    "description": "Tell a story in dates: timelines of eras and parallel threads, dates as loose as \"c. 1820\" or \"18XX\", lists readable without script, a chronicle by place.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "symfony-bundle",
+        "timeline",
+        "chronology",
+        "edtf",
+        "history",
+        "chronicle"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-intl": "*",
+        "ext-mbstring": "*",
+        "ext-uri": "*",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/service-contracts": "^3.8",
+        "symfony/translation-contracts": "^3.8"
+    },
+    "require-dev": {
+        "doctrine/dbal": "^4.6",
+        "doctrine/orm": "^3.8",
+        "phpunit/phpunit": "^13.4",
+        "symfony/cache": "^8.2",
+        "symfony/translation": "^8.2",
+        "twig/twig": "^3.31.1"
+    },
+    "suggest": {
+        "doctrine/dbal": "For the store \"doctrine\", which keeps the entries written by hand",
+        "doctrine/orm": "To add the table of the entries to the schema the ORM generates, so that a migration creates it",
+        "symfony/translation": "To translate the texts and the dates of the templates",
+        "twig/twig": "For the functions timeline(), timeline_chronicle() and the filter timeline_date"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\TimelineBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\TimelineBundle\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

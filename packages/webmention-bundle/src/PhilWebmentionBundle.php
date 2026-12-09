@@ -1,0 +1,180 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Phil\WebmentionBundle;
+
+use Override;
+use Phil\SafeHttp\Limits;
+use Phil\SafeHttp\SafeHttpClient;
+use Phil\WebmentionBundle\Application\Contract\ApprovalPolicy;
+use Phil\WebmentionBundle\Application\Contract\TargetPolicy;
+use Phil\WebmentionBundle\Application\HostTargetPolicy;
+use Phil\WebmentionBundle\Application\Mentions;
+use Phil\WebmentionBundle\Application\Receiver;
+use Phil\WebmentionBundle\Application\Sending\EndpointDiscovery;
+use Phil\WebmentionBundle\Application\Sending\Sender;
+use Phil\WebmentionBundle\Application\TrustedSources;
+use Phil\WebmentionBundle\Application\Verifier;
+use Phil\WebmentionBundle\Domain\Contract\MentionStore;
+use Phil\WebmentionBundle\Infrastructure\Console\VerifyCommand;
+use Phil\WebmentionBundle\Infrastructure\Doctrine\DbalMentionStore;
+use Phil\WebmentionBundle\Infrastructure\Doctrine\MentionSchemaListener;
+use Phil\WebmentionBundle\Infrastructure\Http\AdvertiseListener;
+use Phil\WebmentionBundle\Infrastructure\Http\ReceiveController;
+use Phil\WebmentionBundle\Infrastructure\Memory\InMemoryMentionStore;
+use Psr\Clock\ClockInterface;
+use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
+use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Symfony\Component\DependencyInjection\Reference;
+use Symfony\Component\HttpKernel\KernelEvents;
+
+/**
+ * Sends and receives Webmentions, alongside ActivityPub: the endpoint keeps each mention received for verification,
+ * `phil:webmention:verify` reads the sources through phil/safe-http, the approval policy shows or holds them, and the
+ * sender tells the pages a content links to.
+ *
+ * ```yaml
+ * phil_webmention:
+ *     hosts: [example.com]
+ *     trusted_sources: [friend.example]
+ * ```
+ *
+ * @phpstan-type Config array{enabled: bool, hosts: list<string>, trusted_sources: list<string>, approve_all: bool, max_due: positive-int, max_targets: positive-int, advertise: bool, user_agent: string, timeout: float, max_bytes: int, store: string, connection: string}
+ */
+final class PhilWebmentionBundle extends AbstractBundle
+{
+    #[Override]
+    protected string $extensionAlias = 'phil_webmention';
+
+    #[Override]
+    public function configure(DefinitionConfigurator $definition): void
+    {
+        $definition->rootNode()
+            ->children()
+                ->booleanNode('enabled')
+                    ->info("Registers the bundle's services.")
+                    ->defaultTrue()
+                ->end()
+                ->arrayNode('hosts')
+                    ->info('The hosts of the site whose pages accept mentions; none accepts nothing.')
+                    ->scalarPrototype()->cannotBeEmpty()->end()
+                    ->defaultValue([])
+                ->end()
+                ->arrayNode('trusted_sources')
+                    ->info('The domains whose mentions are shown at once, subdomains included; the others are held for a moderator.')
+                    ->scalarPrototype()->cannotBeEmpty()->end()
+                    ->defaultValue([])
+                ->end()
+                ->booleanNode('approve_all')
+                    ->info('Shows every verified mention at once, for a site that moderates after the fact.')
+                    ->defaultFalse()
+                ->end()
+                ->integerNode('max_due')
+                    ->info('How many mentions may wait for verification; past it, the endpoint answers 429.')
+                    ->min(1)
+                    ->defaultValue(1000)
+                ->end()
+                ->integerNode('max_targets')
+                    ->info('How many targets a sending tells, at most, for one content.')
+                    ->min(1)
+                    ->defaultValue(50)
+                ->end()
+                ->booleanNode('advertise')
+                    ->info('Names the endpoint by a Link header on the HTML pages that accept mentions.')
+                    ->defaultTrue()
+                ->end()
+                ->scalarNode('user_agent')
+                    ->info('The User-Agent of the reads and sendings.')
+                    ->cannotBeEmpty()
+                    ->defaultValue('PhilWebmention/0.1')
+                ->end()
+                ->floatNode('timeout')
+                    ->info('How many seconds another site may stay silent; a whole read lasts twice that at most.')
+                    ->min(0.1)
+                    ->max(Limits::MAX_TIMEOUT)
+                    ->defaultValue(5.0)
+                ->end()
+                ->integerNode('max_bytes')
+                    ->info('How many bytes of a page are read, at most.')
+                    ->min(Limits::MIN_BYTES)
+                    ->max(Limits::MAX_BYTES)
+                    ->defaultValue(1_048_576)
+                ->end()
+                ->enumNode('store')
+                    ->info('Where the mentions are kept: "doctrine", or "memory" for tests.')
+                    ->values(['doctrine', 'memory'])
+                    ->defaultValue('doctrine')
+                ->end()
+                ->scalarNode('connection')
+                    ->info('The Doctrine DBAL connection of the table.')
+                    ->cannotBeEmpty()
+                    ->defaultValue('default')
+                ->end()
+            ->end();
+    }
+
+    /**
+     * @param array<array-key, mixed> $config the configuration, processed by the tree above
+     */
+    #[Override]
+    public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
+    {
+        /** @var Config $config */
+        $builder->setParameter('phil_webmention.enabled', $config['enabled']);
+
+        if (!$config['enabled']) {
+            return;
+        }
+
+        $services = $container->services();
+
+        if ('memory' === $config['store']) {
+            $services->set(InMemoryMentionStore::class)->tag('kernel.reset', ['method' => 'reset']);
+            $services->alias(MentionStore::class, InMemoryMentionStore::class)->public();
+        } else {
+            $connection = new Reference(\sprintf('doctrine.dbal.%s_connection', $config['connection']));
+            $services->set(DbalMentionStore::class)->args([$connection]);
+            $services->alias(MentionStore::class, DbalMentionStore::class)->public();
+            $services->set(MentionSchemaListener::class)
+                ->args([$connection])
+                ->tag('doctrine.event_listener', ['event' => 'postGenerateSchema', 'connection' => $config['connection']]);
+        }
+
+        $services->set('phil_webmention.limits', Limits::class)
+            ->args([$config['timeout'], 2 * $config['timeout'], $config['max_bytes'], 3, $config['user_agent']]);
+        $services->set('phil_webmention.http_client', SafeHttpClient::class)
+            ->args([null, new Reference('phil_webmention.limits')])
+            ->tag('kernel.reset', ['method' => 'reset']);
+
+        $services->set(HostTargetPolicy::class)->args([array_values(array_unique($config['hosts']))]);
+        $services->alias(TargetPolicy::class, HostTargetPolicy::class);
+        $services->set(TrustedSources::class)->args([array_values(array_unique($config['trusted_sources'])), $config['approve_all']]);
+        $services->alias(ApprovalPolicy::class, TrustedSources::class);
+
+        $services->set(Receiver::class)
+            ->args([new Reference(MentionStore::class), new Reference(TargetPolicy::class), new Reference(ClockInterface::class), $config['max_due']])
+            ->public();
+        $services->set(Verifier::class)
+            ->args([new Reference(MentionStore::class), new Reference('phil_webmention.http_client'), new Reference(ApprovalPolicy::class), new Reference(ClockInterface::class)])
+            ->public();
+        $services->set(Mentions::class)->args([new Reference(MentionStore::class)])->public();
+        $services->set(EndpointDiscovery::class)->args([new Reference('phil_webmention.http_client')]);
+        $services->set(Sender::class)
+            ->args([new Reference('phil_webmention.http_client'), new Reference(EndpointDiscovery::class), $config['max_targets']])
+            ->public();
+
+        $services->set(ReceiveController::class)->args([new Reference(Receiver::class)])->tag('controller.service_arguments');
+        $services->set(VerifyCommand::class)
+            ->args([new Reference(Verifier::class)])
+            ->tag('console.command', ['command' => 'phil:webmention:verify', 'description' => 'Verifies the Webmentions received and not yet verified']);
+
+        if ($config['advertise']) {
+            $services->set(AdvertiseListener::class)
+                ->args([new Reference(TargetPolicy::class), new Reference('router')])
+                ->tag('kernel.event_listener', ['event' => KernelEvents::RESPONSE]);
+        }
+    }
+}

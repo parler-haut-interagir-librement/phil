@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://purl.org/rss/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel rdf:about="https://journal.example.org/">
+    <title>A journal</title>
+    <link>https://journal.example.org/</link>
+    <description>Notes.</description>
+  </channel>
+  <item rdf:about="https://journal.example.org/notes/1">
+    <title>First note</title>
+    <link>https://journal.example.org/notes/1</link>
+    <description>Short.</description>
+    <dc:date>2026-11-30T21:00:00+01:00</dc:date>
+    <dc:creator>Dee</dc:creator>
+    <dc:subject>notes</dc:subject>
+  </item>
+</rdf:RDF>
