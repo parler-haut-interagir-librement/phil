@@ -50,7 +50,7 @@ La piste d'audit consigne ce qu'on lui donne. Ces événements reviennent à l'a
 | 3.4.2 | 1 | Un `Access-Control-Allow-Origin` fixe, ou tiré d'une liste d'autorisation. |
 | 5.2.3 | 2 | ClamAV 1.5.4 ou plus récent, avec `AlertExceedsMax yes` ([clamd](packages/upload-scan/doc/fr/clamd.md#les-archives-et-leurs-limites)). |
 | 6.2.1 | 1 | Une contrainte `Length` d'au moins 8 caractères, 15 recommandés, à côté de `MinimumStrength`. |
-| 6.2.4 | 1 | `NotCompromised` à l'inscription et au changement de mot de passe : le dictionnaire hors ligne de `phil/passwords` contient 314 mots de passe, la source des fuites les 3 000 plus courants et davantage. |
+| 6.2.4 | 1 | `NotCompromised` à l'inscription et au changement de mot de passe : le dictionnaire hors ligne de `phil/passwords` contient les 3 000 mots de passe les plus courants mesurés par SecLists, la source des fuites les 3 000 plus courants et davantage. |
 
 ## Les arguments associés et les votes
 
