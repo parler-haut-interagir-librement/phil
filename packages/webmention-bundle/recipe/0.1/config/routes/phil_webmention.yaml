@@ -1,0 +1,4 @@
+# The endpoint that receives mentions, POST only.
+phil_webmention:
+    resource: '@PhilWebmentionBundle/config/routes.php'
+    prefix: /webmention

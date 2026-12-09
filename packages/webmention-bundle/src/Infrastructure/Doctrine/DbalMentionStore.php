@@ -1,0 +1,125 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Phil\WebmentionBundle\Infrastructure\Doctrine;
+
+use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\ParameterType;
+use Doctrine\DBAL\Types\Types;
+use Override;
+use Phil\Url\Url;
+use Phil\WebmentionBundle\Domain\Contract\MentionStore;
+use Phil\WebmentionBundle\Domain\Exception\InvalidStoredMention;
+use Phil\WebmentionBundle\Domain\Mention;
+use Phil\WebmentionBundle\Domain\MentionStatus;
+
+/**
+ * The mentions in the table of MentionTables, through Doctrine DBAL, each in JSON and read back through
+ * `Mention::fromArray()`, which checks it again. The pair and the target are searched by their SHA-256; the row found
+ * is compared again with the addresses asked, so that a collision could never give another page's mention.
+ */
+final readonly class DbalMentionStore implements MentionStore
+{
+    public function __construct(
+        private Connection $connection,
+    ) {
+    }
+
+    #[Override]
+    public function find(string $id): ?Mention
+    {
+        $json = $this->connection->fetchOne('SELECT mention FROM '.MentionTables::MENTIONS.' WHERE id = ?', [$id]);
+
+        return false === $json ? null : $this->mention($json);
+    }
+
+    #[Override]
+    public function findPair(Url $source, Url $target): ?Mention
+    {
+        $json = $this->connection->fetchOne('SELECT mention FROM '.MentionTables::MENTIONS.' WHERE pair_hash = ?', [$this->pairHash($source, $target)]);
+        $mention = false === $json ? null : $this->mention($json);
+
+        return $mention instanceof Mention && $mention->source->equals($source) && $mention->target->equals($target) ? $mention : null;
+    }
+
+    #[Override]
+    public function save(Mention $mention): void
+    {
+        $row = [
+            'pair_hash' => $this->pairHash($mention->source, $mention->target),
+            'target_hash' => hash('sha256', $mention->target->toString()),
+            'status' => $mention->status->value,
+            'due' => $mention->due ? 1 : 0,
+            'received_at' => $mention->receivedAt,
+            'mention' => json_encode($mention->toArray(), \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE),
+        ];
+        $types = ['received_at' => Types::DATETIME_IMMUTABLE];
+
+        $this->connection->transactional(function () use ($mention, $row, $types): void {
+            if (0 === $this->connection->update(MentionTables::MENTIONS, $row, ['id' => $mention->id], $types)) {
+                $this->connection->insert(MentionTables::MENTIONS, ['id' => $mention->id, ...$row], $types);
+            }
+        });
+    }
+
+    #[Override]
+    public function due(int $limit): array
+    {
+        return $this->mentions('SELECT mention FROM '.MentionTables::MENTIONS.' WHERE due = 1 ORDER BY received_at, id LIMIT '.$limit, []);
+    }
+
+    #[Override]
+    public function countDue(): int
+    {
+        return \count($this->connection->fetchFirstColumn('SELECT id FROM '.MentionTables::MENTIONS.' WHERE due = 1'));
+    }
+
+    #[Override]
+    public function forTarget(Url $target, array $statuses): array
+    {
+        $mentions = $this->mentions(
+            'SELECT mention FROM '.MentionTables::MENTIONS.' WHERE target_hash = ? AND status IN (?) ORDER BY received_at, id',
+            [hash('sha256', $target->toString()), array_map(static fn (MentionStatus $status): string => $status->value, $statuses)],
+            [ParameterType::STRING, ArrayParameterType::STRING],
+        );
+
+        return array_values(array_filter($mentions, static fn (Mention $mention): bool => $mention->target->equals($target)));
+    }
+
+    #[Override]
+    public function withStatus(MentionStatus $status, int $limit): array
+    {
+        return $this->mentions('SELECT mention FROM '.MentionTables::MENTIONS.' WHERE status = ? ORDER BY received_at, id LIMIT '.$limit, [$status->value]);
+    }
+
+    #[Override]
+    public function remove(string $id): void
+    {
+        $this->connection->delete(MentionTables::MENTIONS, ['id' => $id]);
+    }
+
+    private function pairHash(Url $source, Url $target): string
+    {
+        return hash('sha256', $source->toString()."\n".$target->toString());
+    }
+
+    /**
+     * @param list<mixed>                            $parameters
+     * @param list<ParameterType|ArrayParameterType> $types
+     *
+     * @return list<Mention>
+     */
+    private function mentions(string $sql, array $parameters, array $types = []): array
+    {
+        return array_map($this->mention(...), $this->connection->fetchFirstColumn($sql, $parameters, $types));
+    }
+
+    private function mention(mixed $json): Mention
+    {
+        $values = \is_string($json) ? json_decode($json, true, flags: \JSON_THROW_ON_ERROR) : throw InvalidStoredMention::because('the row is not text.');
+
+        return \is_array($values) ? Mention::fromArray($values) : throw InvalidStoredMention::because('the row is not a JSON object.');
+    }
+}

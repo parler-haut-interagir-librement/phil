@@ -1,0 +1,2 @@
+x
+<div class="h-entry"><span class="p-author">A‮B</span><a class="u-like-of u-url" href="//example.com/post#c">x</a>

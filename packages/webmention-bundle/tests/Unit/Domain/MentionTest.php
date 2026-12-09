@@ -1,0 +1,202 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Phil\WebmentionBundle\Tests\Unit\Domain;
+
+use Phil\Url\Exception\UrlException;
+use Phil\Url\Url;
+use Phil\WebmentionBundle\Domain\Exception\InvalidStoredMention;
+use Phil\WebmentionBundle\Domain\Mention;
+use Phil\WebmentionBundle\Domain\MentionKind;
+use Phil\WebmentionBundle\Domain\MentionStatus;
+use Phil\WebmentionBundle\Domain\ValueObject\Author;
+use Phil\WebmentionBundle\Tests\Fixtures\Web;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
+#[CoversClass(Mention::class)]
+#[CoversClass(InvalidStoredMention::class)]
+final class MentionTest extends TestCase
+{
+    public function testAMentionIsReceivedPendingAndDue(): void
+    {
+        $mention = Web::mention();
+
+        self::assertSame(Web::ID, $mention->id);
+        self::assertSame(Web::SOURCE, $mention->source->toString());
+        self::assertSame(Web::TARGET, $mention->target->toString());
+        self::assertSame(MentionStatus::Pending, $mention->status);
+        self::assertTrue($mention->due);
+        self::assertEquals(Web::at(), $mention->receivedAt);
+        self::assertNull($mention->verifiedAt);
+        self::assertSame(MentionKind::Mention, $mention->kind);
+        self::assertNull($mention->author);
+        self::assertSame('', $mention->content);
+        self::assertNull($mention->published);
+    }
+
+    public function testTheIdentifierIsThirtyTwoHexadecimalDigits(): void
+    {
+        $this->expectExceptionObject(InvalidStoredMention::because('the identifier is not 32 hexadecimal digits.'));
+
+        Web::mention(id: strtoupper(Web::ID));
+    }
+
+    public function testAVerifiedMentionKeepsItsFactsAndAsksThePolicy(): void
+    {
+        $author = Author::of('Ada', 'https://source.example/');
+        $verified = Web::mention()->verified(MentionKind::Reply, $author, "  Nice\n post  ", Web::at('2026-12-01 08:00:00'), true, Web::at('2026-12-05 11:00:00'));
+
+        self::assertSame(MentionStatus::Approved, $verified->status);
+        self::assertFalse($verified->due);
+        self::assertEquals(Web::at('2026-12-05 11:00:00'), $verified->verifiedAt);
+        self::assertEquals(Web::at(), $verified->receivedAt);
+        self::assertSame(MentionKind::Reply, $verified->kind);
+        self::assertSame($author, $verified->author);
+        self::assertSame('Nice post', $verified->content);
+        self::assertEquals(Web::at('2026-12-01 08:00:00'), $verified->published);
+        self::assertSame(Web::ID, $verified->id);
+        self::assertSame(MentionStatus::Held, Web::mention()->verified(MentionKind::Mention, null, '', null, false, Web::at())->status);
+    }
+
+    public function testTheExcerptIsCut(): void
+    {
+        $verified = Web::mention()->verified(MentionKind::Mention, null, str_repeat('é', 600), null, true, Web::at());
+
+        self::assertSame(str_repeat('é', Mention::MAX_CONTENT), $verified->content);
+    }
+
+    public function testAModeratorsDecisionIsKeptByLaterVerifications(): void
+    {
+        $approved = Web::mention()->decided(true);
+        $refused = Web::mention()->decided(false);
+
+        self::assertSame(MentionStatus::Approved, $approved->status);
+        self::assertSame(MentionStatus::Refused, $refused->status);
+        self::assertSame(MentionStatus::Approved, $approved->resent()->verified(MentionKind::Mention, null, '', null, false, Web::at())->status);
+        self::assertSame(MentionStatus::Refused, $refused->resent()->verified(MentionKind::Mention, null, '', null, true, Web::at())->status);
+    }
+
+    public function testASentAgainMentionIsDueWithItsStatusKept(): void
+    {
+        $held = Web::mention()->verified(MentionKind::Like, null, 'x', null, false, Web::at('2026-12-05 11:00:00'));
+        $resent = $held->resent();
+
+        self::assertTrue($resent->due);
+        self::assertSame(MentionStatus::Held, $resent->status);
+        self::assertSame(MentionKind::Like, $resent->kind);
+        self::assertSame('x', $resent->content);
+        self::assertEquals(Web::at('2026-12-05 11:00:00'), $resent->verifiedAt);
+    }
+
+    public function testAnUnlinkedMentionIsRejectedThenGone(): void
+    {
+        $rejected = Web::mention()->unlinked(false, Web::at('2026-12-05 11:00:00'));
+
+        self::assertSame(MentionStatus::Rejected, $rejected->status);
+        self::assertFalse($rejected->due);
+        self::assertEquals(Web::at('2026-12-05 11:00:00'), $rejected->verifiedAt);
+        self::assertSame(MentionStatus::Gone, Web::mention()->unlinked(true, Web::at())->status);
+
+        $shown = Web::mention()->verified(MentionKind::Mention, null, '', null, true, Web::at());
+        $gone = $shown->resent()->unlinked(false, Web::at('2026-12-06 09:00:00'));
+        self::assertSame(MentionStatus::Gone, $gone->status);
+        self::assertEquals(Web::at('2026-12-06 09:00:00'), $gone->verifiedAt);
+    }
+
+    public function testAnUnreachableSourceRejectsOnlyAMentionNeverVerified(): void
+    {
+        $rejected = Web::mention()->unreachable();
+
+        self::assertSame(MentionStatus::Rejected, $rejected->status);
+        self::assertFalse($rejected->due);
+        self::assertNull($rejected->verifiedAt);
+
+        $shown = Web::mention()->verified(MentionKind::Mention, null, '', null, true, Web::at())->resent()->unreachable();
+        self::assertSame(MentionStatus::Approved, $shown->status);
+        self::assertFalse($shown->due);
+    }
+
+    public function testAMentionIsWrittenAndReadBack(): void
+    {
+        $mention = Web::mention()->verified(MentionKind::Repost, Author::of('Ada', 'https://source.example/ada'), 'Text', Web::at('2026-12-01 08:00:00'), true, Web::at('2026-12-05 11:00:00'));
+
+        self::assertSame([
+            'id' => Web::ID,
+            'source' => Web::SOURCE,
+            'target' => Web::TARGET,
+            'status' => 'approved',
+            'due' => false,
+            'received_at' => '2026-12-05T10:00:00+00:00',
+            'verified_at' => '2026-12-05T11:00:00+00:00',
+            'kind' => 'repost',
+            'author' => ['name' => 'Ada', 'url' => 'https://source.example/ada'],
+            'content' => 'Text',
+            'published' => '2026-12-01T08:00:00+00:00',
+        ], $mention->toArray());
+        self::assertEquals($mention, Mention::fromArray($mention->toArray()));
+        self::assertEquals(Web::mention(), Mention::fromArray(Web::mention()->toArray()));
+        self::assertEquals(Web::mention(target: 'http://localhost:8000/post'), Mention::fromArray(Web::mention(target: 'http://localhost:8000/post')->toArray()));
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, string}>
+     */
+    public static function brokenRows(): iterable
+    {
+        $row = Web::mention()->toArray();
+
+        yield 'no id' => [['id' => null] + $row, '"id" is not text.'];
+        yield 'bad id' => [['id' => 'x'] + $row, 'the identifier is not 32 hexadecimal digits.'];
+        yield 'id after a prefix' => [['id' => 'x'.Web::ID] + $row, 'the identifier is not 32 hexadecimal digits.'];
+        yield 'id before a suffix' => [['id' => Web::ID.'x'] + $row, 'the identifier is not 32 hexadecimal digits.'];
+        yield 'id before a newline' => [['id' => Web::ID."\n"] + $row, 'the identifier is not 32 hexadecimal digits.'];
+        yield 'bad source' => [['source' => 'http://10.0.0.1/'] + $row, 'an address is not valid: '.self::urlError('http://10.0.0.1/')];
+        yield 'bad status' => [['status' => 'lost'] + $row, 'the status is unknown.'];
+        yield 'bad due' => [['due' => 1] + $row, '"due" is not a boolean.'];
+        yield 'no due' => [array_diff_key($row, ['due' => true]), '"due" is not a boolean.'];
+        yield 'bad date' => [['received_at' => '2026-12-05'] + $row, '"2026-12-05" is not a date.'];
+        yield 'bad verified date' => [['verified_at' => 'soon'] + $row, '"soon" is not a date.'];
+        yield 'bad kind' => [['kind' => 'poke'] + $row, 'the kind is unknown.'];
+        yield 'bad author' => [['author' => 'Ada'] + $row, 'the author is not an object.'];
+        yield 'author without name' => [['author' => ['url' => null]] + $row, '"name" is not text.'];
+        yield 'author url not text' => [['author' => ['name' => 'Ada', 'url' => 3]] + $row, '"url" is not text.'];
+        yield 'bad content' => [['content' => null] + $row, '"content" is not text.'];
+        yield 'bad published' => [['published' => 12] + $row, '"published" is not text.'];
+    }
+
+    private static function urlError(string $url): string
+    {
+        try {
+            Url::fromString($url);
+        } catch (UrlException $urlException) {
+            return $urlException->getMessage();
+        }
+
+        return '';
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     */
+    #[DataProvider('brokenRows')]
+    public function testABrokenRowIsRefused(array $row, string $reason): void
+    {
+        try {
+            Mention::fromArray($row);
+            self::fail('The row was read.');
+        } catch (InvalidStoredMention $invalidStoredMention) {
+            self::assertSame('A stored mention cannot be read: '.$reason, $invalidStoredMention->getMessage());
+        }
+    }
+
+    public function testAStoredRowIsCheckedAgain(): void
+    {
+        $mention = Mention::fromArray(['content' => " A\u{0007}  b ", 'author' => ['name' => ' Ada ', 'url' => 'not a url'], 'verified_at' => null, 'published' => null] + Web::mention()->toArray());
+
+        self::assertSame('A b', $mention->content);
+        self::assertSame(['name' => 'Ada', 'url' => null], $mention->author?->toArray());
+    }
+}

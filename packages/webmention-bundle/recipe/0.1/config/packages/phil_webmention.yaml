@@ -1,0 +1,5 @@
+# Webmentions received and sent by phil/webmention-bundle: see vendor/phil/webmention-bundle/doc/configuration.md for
+# every option. Mentions received wait for phil:webmention:verify: run it every minute, from cron or Symfony Scheduler.
+phil_webmention:
+    # The hosts whose pages accept mentions; until one is named, the endpoint accepts none.
+    # hosts: [example.com]
