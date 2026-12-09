@@ -93,6 +93,15 @@ final class DbalGtinIndexTest extends TestCase
         self::assertSame([], $this->index->skusOf(Gtin::fromString(self::EAN)));
     }
 
+    public function testSpacesAndHyphensInAGtinAreIgnored(): void
+    {
+        $this->store('DICE', ['gtin' => '400-638-133-393-1']);
+        $this->store('CUBE', ['gtin' => '0 36000 29145 2']);
+
+        self::assertSame(['DICE'], $this->index->skusOf(Gtin::fromString(self::EAN)));
+        self::assertSame(['CUBE'], $this->index->skusOf(Gtin::fromString(self::UPC)));
+    }
+
     public function testEveryAttributeNamedIsRead(): void
     {
         $this->store('BOOK', ['gtin' => self::EAN, 'isbn' => self::ISBN]);
@@ -169,18 +178,20 @@ final class DbalGtinIndexTest extends TestCase
         }
 
         $this->entityManager->persist($this->product('Q-NONE', ['colour' => 'red']));
+        $this->entityManager->persist($this->product('Q-SECOND', ['colour' => 'red', 'gtin' => self::UPC]));
         $this->entityManager->persist($this->product('R-BROKEN', ['gtin' => self::UPC]));
         $this->entityManager->flush();
 
         $this->connection->update('phil_commerce_catalog_product', ['attributes' => 'not json'], ['sku' => 'R-BROKEN']);
+        $this->connection->update('phil_commerce_catalog_product', ['attributes' => '{"gtin": 36000291452}'], ['sku' => 'Q-NONE']);
         $this->connection->executeStatement('DELETE FROM '.DbalGtinIndex::TABLE);
         $this->connection->insert(DbalGtinIndex::TABLE, ['gtin' => Gtin::fromString(self::ISBN_GTIN)->value, 'sku' => 'GONE']);
 
-        self::assertSame(501, $this->index->rebuild());
+        self::assertSame(502, $this->index->rebuild());
         $skus = $this->index->skusOf(Gtin::fromString(self::EAN));
         self::assertCount(501, $skus);
         self::assertSame(['P0001', 'P0500', 'P0501'], [$skus[0], $skus[499], $skus[500]]);
-        self::assertSame([], $this->index->skusOf(Gtin::fromString(self::UPC)));
+        self::assertSame(['Q-SECOND'], $this->index->skusOf(Gtin::fromString(self::UPC)));
         self::assertSame([], $this->index->skusOf(Gtin::fromString(self::ISBN_GTIN)));
     }
 
@@ -230,9 +241,10 @@ final class DbalGtinIndexTest extends TestCase
         $other = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
         $listener = new GtinIndexListener(new DbalGtinIndex($other), $other);
         $schema = Schema::editor()->create();
-        $listener->postGenerateSchema(new GenerateSchemaEventArgs($this->entityManager, $schema));
+        $event = new GenerateSchemaEventArgs($this->entityManager, $schema);
+        $listener->postGenerateSchema($event);
 
-        self::assertFalse($schema->hasTable(DbalGtinIndex::TABLE));
+        self::assertFalse($event->getSchema()->hasTable(DbalGtinIndex::TABLE));
     }
 
     /**

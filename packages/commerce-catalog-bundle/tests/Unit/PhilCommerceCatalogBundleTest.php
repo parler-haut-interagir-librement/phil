@@ -155,7 +155,7 @@ final class PhilCommerceCatalogBundleTest extends TestCase
 
     public function testTheQuickOrderFindsProductsByTheGtinOfTheirAttributes(): void
     {
-        $container = $this->load(['quick_order' => ['gtin_attributes' => ['ean', 'isbn', 'ean']]], ['DoctrineBundle' => DoctrineBundle::class, 'PhilCommerceQuickOrderBundle' => PhilCommerceQuickOrderBundle::class]);
+        $container = $this->load(['quick_order' => ['gtin_attributes' => ['ean', 'ean', 'isbn']]], ['DoctrineBundle' => DoctrineBundle::class, 'PhilCommerceQuickOrderBundle' => PhilCommerceQuickOrderBundle::class]);
         $connection = new Reference('doctrine.dbal.default_connection');
 
         self::assertEquals([$connection, ['ean', 'isbn']], $container->getDefinition(DbalGtinIndex::class)->getArguments());
@@ -225,7 +225,7 @@ final class PhilCommerceCatalogBundleTest extends TestCase
     public function testTheStruckPriceDaysAreOneOrMore(string $days): void
     {
         $this->expectException(InvalidConfigurationException::class);
-        $this->expectExceptionMessageIsOrContains($days);
+        $this->expectExceptionMessageIsOrContains($days.'". Should be greater than or equal to 1');
 
         $this->load(['struck_prices' => [$days => 0]]);
     }

@@ -135,7 +135,7 @@ final readonly class DbalGtinIndex implements GtinIndex
     }
 
     /**
-     * @param array<string, string> $attributes
+     * @param array<array-key, string> $attributes
      *
      * @return int the GTINs written
      */
@@ -147,11 +147,13 @@ final readonly class DbalGtinIndex implements GtinIndex
             $gtin = $this->gtinOf($attributes[$attribute] ?? '');
 
             if ($gtin instanceof Gtin) {
-                $gtins[$gtin->value] = true;
+                $gtins[] = $gtin->value;
             }
         }
 
-        foreach (array_keys($gtins) as $gtin) {
+        $gtins = array_unique($gtins);
+
+        foreach ($gtins as $gtin) {
             $this->connection->insert(self::TABLE, ['gtin' => $gtin, 'sku' => $sku]);
         }
 
@@ -159,20 +161,13 @@ final readonly class DbalGtinIndex implements GtinIndex
     }
 
     /**
-     * @return array<string, string>
+     * @return array<array-key, string>
      */
     private function decoded(string $json): array
     {
         $decoded = json_decode($json, true);
-        $attributes = [];
 
-        foreach (\is_array($decoded) ? $decoded : [] as $name => $value) {
-            if (\is_string($value)) {
-                $attributes[(string) $name] = $value;
-            }
-        }
-
-        return $attributes;
+        return \is_array($decoded) ? array_filter($decoded, is_string(...)) : [];
     }
 
     private function gtinOf(string $value): ?Gtin
