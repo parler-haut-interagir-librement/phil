@@ -22,6 +22,16 @@ final class WordingTest extends TestCase
         self::assertSame(PhilAccessibilityStatementBundle::WORDINGS, array_column(Wording::cases(), 'value'));
     }
 
+    public function testEachWordingSpeaksOfItsStandardsTheOneThatBindsTodayFirst(): void
+    {
+        self::assertSame([
+            'wcag' => [],
+            'en-301-549' => [Framework::En301549V321, Framework::En301549V411],
+            'aca' => [Framework::CanAscEn301549],
+            'sgqri-008' => [Framework::Sgqri008],
+        ], array_combine(array_column(Wording::cases(), 'value'), array_map(static fn (Wording $wording): array => $wording->frameworks(), Wording::cases())));
+    }
+
     public function testAStatementWithoutAStandardIsReadUnderTheOneThatBindsToday(): void
     {
         $target = new ConformanceTarget();
