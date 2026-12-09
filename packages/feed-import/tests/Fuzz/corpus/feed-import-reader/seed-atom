@@ -1,0 +1,1 @@
+<feed xmlns="http://www.w3.org/2005/Atom" xml:base="https://example.com/"><title type="html">&lt;b&gt;T&lt;/b&gt;</title><link rel="hub" href="https://hub.example.net/"/><entry xml:base="p/"><id>urn:x</id><title>E</title><link href="e"/><content type="xhtml"><div xmlns="http://www.w3.org/1999/xhtml"><p>x</p></div></content><updated>2026-12-05T10:00:00Z</updated></entry></feed>

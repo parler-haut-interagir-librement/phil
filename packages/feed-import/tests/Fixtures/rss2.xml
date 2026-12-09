@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>  The   Library
+      News </title>
+    <link>/news/</link>
+    <description>What happens at the library.</description>
+    <ttl>90</ttl>
+    <atom:link rel="self" type="application/rss+xml" href="https://library.example.org/news/feed.xml"/>
+    <atom:link rel="hub" href="https://hub.example.net/"/>
+    <item>
+      <title>Reading club &amp; tea</title>
+      <link>/news/reading-club</link>
+      <guid isPermaLink="false">news-42</guid>
+      <description>&lt;p&gt;Every &lt;em&gt;Tuesday&lt;/em&gt;.&lt;/p&gt;</description>
+      <content:encoded><![CDATA[<p>Every <em>Tuesday</em>, <a href="rooms/blue">in the blue room</a>.</p><img src="/img/club.jpg" alt="The club"><script>alert(1)</script>]]></content:encoded>
+      <pubDate>Tue, 01 Dec 2026 18:30:00 -0500</pubDate>
+      <author>desk@library.example.org (Front desk)</author>
+      <dc:creator>Ann Example</dc:creator>
+      <category>Events</category>
+      <category>Events</category>
+      <dc:subject>Clubs</dc:subject>
+      <enclosure url="/audio/club.mp3" type="Audio/MPEG" length="12345"/>
+      <enclosure url="javascript:alert(1)" type="text/plain" length="x"/>
+    </item>
+    <item>
+      <title>Closed on Friday</title>
+      <guid>https://library.example.org/news/closed</guid>
+      <description>The library is closed.</description>
+      <pubDate>Wed, 02 Dec 2026 09:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <description>A note with neither title nor link.</description>
+    </item>
+    <item>
+      <title> </title>
+    </item>
+  </channel>
+</rss>

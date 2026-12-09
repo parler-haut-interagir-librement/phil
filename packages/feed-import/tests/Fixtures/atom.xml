@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:base="https://blog.example.com/">
+  <title type="html">&lt;b&gt;A&lt;/b&gt; blog</title>
+  <link rel="alternate" type="application/json" href="feed.json"/>
+  <link href="/"/>
+  <link rel="self" href="https://blog.example.com/atom.xml"/>
+  <author><name>Bea Writer</name></author>
+  <updated>2026-12-03T12:00:00Z</updated>
+  <id>urn:uuid:60a76c80-d399-11d9-b93c-0003939e0af6</id>
+  <entry xml:base="posts/">
+    <title type="text">Tags &amp; &lt;angles&gt;</title>
+    <link rel="alternate" type="text/html" href="first.html"/>
+    <link rel="enclosure" type="image/png" href="first.png" length="2048"/>
+    <link rel="related" href="https://elsewhere.example.net/"/>
+    <id>urn:uuid:1225c695-cfb8-4ebb-aaaa-80da344efa6a</id>
+    <published>2026-12-02T08:00:00-05:00</published>
+    <updated>2026-12-03T10:15:30.5Z</updated>
+    <summary type="text">Less &lt; more</summary>
+    <content type="xhtml">
+      <div xmlns="http://www.w3.org/1999/xhtml"><p>Read <a href="../about">about</a> it.</p></div>
+    </content>
+    <category term="php" label="PHP"/>
+    <category term="feeds"/>
+  </entry>
+  <entry>
+    <title type="xhtml"><div xmlns="http://www.w3.org/1999/xhtml">An <b>XHTML</b> title</div></title>
+    <link href="https://blog.example.com/second"/>
+    <id>tag:blog.example.com,2026:second</id>
+    <updated>2026-12-01</updated>
+    <author><name>Carl Guest</name></author>
+    <content type="html">&lt;p&gt;Second&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Out of line</title>
+    <id>tag:blog.example.com,2026:third</id>
+    <content src="https://blog.example.com/third.html" type="text/html"/>
+  </entry>
+</feed>
