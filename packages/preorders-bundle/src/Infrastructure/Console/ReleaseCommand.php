@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Phil\PreordersBundle\Infrastructure\Console;
+
+use Phil\PreordersBundle\Application\Preorders;
+use Phil\PreordersBundle\Domain\Exception\PreordersException;
+use Symfony\Component\Console\Attribute\Argument;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Attribute\Option;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Formatter\OutputFormatter;
+use Symfony\Component\Console\Output\OutputInterface;
+
+/**
+ * `phil:preorders:release`: brings a release out and bills its pre-orders batch after batch, or, with `--cancel`, gives
+ * it up and cancels them. Run again after a failure, it takes up where it stopped.
+ */
+#[AsCommand(name: 'phil:preorders:release', description: 'Brings a release out and bills its pre-orders')]
+final readonly class ReleaseCommand
+{
+    public function __construct(
+        private Preorders $preorders,
+    ) {
+    }
+
+    public function __invoke(
+        OutputInterface $output,
+        #[Argument(description: 'The key of the release.')]
+        string $release,
+        #[Option(description: 'How many pre-orders per batch, 1 to 1000.')]
+        int $batch = Preorders::DEFAULT_BATCH,
+        #[Option(description: 'Give the release up and cancel its open pre-orders instead.')]
+        bool $cancel = false,
+    ): int {
+        $count = 0;
+
+        try {
+            do {
+                $done = $cancel ? $this->preorders->cancel($release, $batch) : $this->preorders->release($release, $batch);
+                $count += \count($done);
+            } while ([] !== $done);
+        } catch (PreordersException $preordersException) {
+            $output->writeln(\sprintf('<error>%s</error>', OutputFormatter::escape($preordersException->getMessage())));
+
+            return Command::FAILURE;
+        }
+
+        $output->writeln(\sprintf($cancel ? 'Release "%s" given up: %d pre-orders cancelled.' : 'Release "%s" out: %d pre-orders billed or lapsed.', OutputFormatter::escape($release), $count));
+
+        return Command::SUCCESS;
+    }
+}

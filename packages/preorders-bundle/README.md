@@ -1,0 +1,67 @@
+# phil/preorders-bundle
+
+**Take pre-orders for what comes out later: a deposit now, the balance charged at release, orders editable until the
+lock, digital items delivered at once.**
+
+phil/preorders-bundle is a Symfony bundle.
+
+A release is announced with an estimated date. Orders wait for it with a deposit, through the deferred sales of
+phil/commerce-bundle, and stay editable until it locks; when it comes out, their balances are called in batches. Lines
+delivered on purchase, a PDF for instance, leave at once, the others once the order is billed.
+
+- One release per order, so one deferred balance per order; 100 lines at most.
+- A lock at a set time or by hand: no new pre-order and no change after it, but withdrawal until the release.
+- A date postponed with an event for the buyers; a release given up cancels its open pre-orders.
+- A pre-order whose deposit was never paid lapses at release instead of being billed.
+- Doctrine DBAL and in-memory stores; `phil:preorders:release`, which takes up where it stopped.
+
+## Status
+
+| Part | State |
+|---|---|
+| `PhilPreordersBundle` and its configuration `phil_preorders` | Implemented and tested |
+| Releases, pre-orders, billing at release, `phil:preorders:release` | Implemented and tested |
+| Doctrine DBAL and in-memory stores | Implemented and tested |
+
+## Documentation
+
+| Document | What it covers |
+|---|---|
+| [Installation](doc/installation.md) | Requirements and installing. |
+| [Configuration](doc/configuration.md) | Every option, with an example. |
+| [Pre-orders](doc/preorders.md) | Releases, pre-orders, the lock, the release and what the application does. |
+| [Extension points](doc/extension-points.md) | The services to replace, the tags to add to, and when they are stable. |
+| [Testing](doc/testing.md) | The bundle's tests, and the servers its integration tests read. |
+| [Reference](doc/reference.md) | Every class and service of the bundle. |
+
+## Quick start
+
+```php
+// config/bundles.php
+Phil\PreordersBundle\PhilPreordersBundle::class => ['all' => true],
+```
+
+```yaml
+# config/packages/phil_preorders.yaml
+phil_preorders: ~
+```
+
+```php
+$preorders->announce('deck-2', new DateTimeImmutable('2027-03-01'));
+$preorders->place($order, 'deck-2', Deposit::share(2_000), ['product:deck-2-pdf']);
+$preorders->release('deck-2');
+```
+
+## Requirements
+
+PHP 8.5 or later and Symfony 8.2 or later.
+
+## Contributing
+
+Contributions are welcome on the PHIL monorepo: read the [contribution guide](CONTRIBUTING.md) and the
+[code of conduct](CODE_OF_CONDUCT.md). Report a vulnerability privately, as the [security policy](SECURITY.md)
+explains, never in a public issue.
+
+## License
+
+MIT, © Philippe Gamache, doing business as Le Gnome Archiviste; a Parler Haut Interagir Librement project. See [LICENSE](LICENSE).

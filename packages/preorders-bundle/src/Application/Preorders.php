@@ -1,0 +1,311 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Phil\PreordersBundle\Application;
+
+use DateTimeImmutable;
+use Phil\CommerceBundle\Domain\Model\Order;
+use Phil\CommerceBundle\Domain\ValueObject\Deposit;
+use Phil\PreordersBundle\Application\Port\BillingOutcome;
+use Phil\PreordersBundle\Application\Port\DeferredBilling;
+use Phil\PreordersBundle\Domain\Contract\PreorderStore;
+use Phil\PreordersBundle\Domain\Delivery;
+use Phil\PreordersBundle\Domain\Event\PreorderBilled;
+use Phil\PreordersBundle\Domain\Event\PreorderCancelled;
+use Phil\PreordersBundle\Domain\Event\PreorderLapsed;
+use Phil\PreordersBundle\Domain\Event\PreorderPlaced;
+use Phil\PreordersBundle\Domain\Event\PreorderWithdrawn;
+use Phil\PreordersBundle\Domain\Event\ReleaseOut;
+use Phil\PreordersBundle\Domain\Event\ReleasePostponed;
+use Phil\PreordersBundle\Domain\Exception\InvalidPreorder;
+use Phil\PreordersBundle\Domain\Exception\PreorderRefused;
+use Phil\PreordersBundle\Domain\Preorder;
+use Phil\PreordersBundle\Domain\PreorderLine;
+use Phil\PreordersBundle\Domain\Release;
+use Phil\PreordersBundle\Domain\ReleaseState;
+use Psr\Clock\ClockInterface;
+use Psr\EventDispatcher\EventDispatcherInterface;
+
+/**
+ * Pre-orders billed at release: a release is announced with an estimated date; orders wait for it, editable until it
+ * locks, with a deposit due at once; when it comes out, their balances are called in batches. Lines delivered on
+ * purchase leave at once, the others once billed.
+ */
+final readonly class Preorders
+{
+    public const int MAX_BATCH = 1_000;
+
+    public const int DEFAULT_BATCH = 100;
+
+    public function __construct(
+        private PreorderStore $store,
+        private DeferredBilling $billing,
+        private ClockInterface $clock,
+        private ?EventDispatcherInterface $dispatcher = null,
+    ) {
+    }
+
+    /**
+     * @throws InvalidPreorder
+     * @throws PreorderRefused
+     */
+    public function announce(string $key, DateTimeImmutable $expectedOn, ?DateTimeImmutable $locksAt = null): Release
+    {
+        if ($this->store->findRelease($key) instanceof Release) {
+            throw PreorderRefused::releaseExists($key);
+        }
+
+        $release = Release::announce($key, $expectedOn, $locksAt);
+        $this->store->saveRelease($release);
+
+        return $release;
+    }
+
+    /**
+     * @throws PreorderRefused
+     */
+    public function postpone(string $key, DateTimeImmutable $expectedOn): Release
+    {
+        $release = $this->releaseOf($key);
+        $previous = $release->expectedOn();
+        $release->postpone($expectedOn);
+        $this->store->saveRelease($release);
+        $this->dispatcher?->dispatch(new ReleasePostponed($key, $previous, $expectedOn));
+
+        return $release;
+    }
+
+    /**
+     * Closes the pre-orders of the release now, before it comes out.
+     *
+     * @throws PreorderRefused
+     */
+    public function lock(string $key): Release
+    {
+        $release = $this->releaseOf($key);
+        $release->lock($this->clock->now());
+
+        $this->store->saveRelease($release);
+
+        return $release;
+    }
+
+    /**
+     * Makes the placed order a pre-order of the release and opens its deferred sale: the deposit is due now, the
+     * balance at release.
+     *
+     * @param list<string> $deliveredOnPurchase the sellable references of the lines that leave at once
+     *
+     * @throws InvalidPreorder
+     * @throws PreorderRefused
+     */
+    public function place(Order $order, string $releaseKey, Deposit $deposit, array $deliveredOnPurchase = []): Preorder
+    {
+        $now = $this->clock->now();
+        $this->open($this->releaseOf($releaseKey), $now, 'take pre-orders');
+
+        if ($this->store->findPreorder($order->number) instanceof Preorder) {
+            throw PreorderRefused::alreadyPreordered($order->number);
+        }
+
+        $preorder = Preorder::place($order->number, $releaseKey, $this->lines($order, $deliveredOnPurchase), $now);
+        $this->billing->open($order, $deposit, $now);
+        $this->store->savePreorder($preorder);
+        $this->dispatcher?->dispatch(new PreorderPlaced($order->number, $releaseKey, $now));
+
+        return $preorder;
+    }
+
+    /**
+     * Follows the order after the buyer changed it, until the release locks.
+     *
+     * @param list<string> $deliveredOnPurchase the sellable references of the lines that leave at once
+     *
+     * @throws InvalidPreorder
+     * @throws PreorderRefused
+     */
+    public function change(Order $order, array $deliveredOnPurchase = []): Preorder
+    {
+        $preorder = $this->preorder($order->number);
+        $this->open($this->releaseOf($preorder->releaseKey), $this->clock->now(), 'change its pre-orders');
+        $preorder->change($this->lines($order, $deliveredOnPurchase));
+        $this->store->savePreorder($preorder);
+
+        return $preorder;
+    }
+
+    /**
+     * The buyer gives the pre-order up before its release comes out, locked or not.
+     *
+     * @throws PreorderRefused
+     */
+    public function withdraw(string $orderNumber): Preorder
+    {
+        $now = $this->clock->now();
+        $preorder = $this->preorder($orderNumber);
+        $preorder->withdraw($now);
+
+        $this->billing->cancel($orderNumber, $now);
+        $this->store->savePreorder($preorder);
+        $this->dispatcher?->dispatch(new PreorderWithdrawn($orderNumber, $preorder->releaseKey, $now));
+
+        return $preorder;
+    }
+
+    /**
+     * Brings the release out, once, and bills up to `$limit` of its open pre-orders. Called again, it bills the next
+     * ones; it returns an empty list once none is left.
+     *
+     * @phpstan-impure
+     *
+     * @return list<string> the order numbers billed, or lapsed for want of a deposit
+     *
+     * @throws InvalidPreorder
+     * @throws PreorderRefused
+     */
+    public function release(string $key, int $limit = self::DEFAULT_BATCH): array
+    {
+        $this->checkLimit($limit);
+        $now = $this->clock->now();
+        $release = $this->releaseOf($key);
+
+        if ($release->state()->isPending()) {
+            $release->release($now);
+            $this->store->saveRelease($release);
+            $this->dispatcher?->dispatch(new ReleaseOut($key, $now));
+        } elseif (ReleaseState::Released !== $release->state()) {
+            throw PreorderRefused::release($key, $release->state(), 'come out');
+        }
+
+        $done = [];
+
+        foreach ($this->store->openPreorders($key, $limit) as $orderNumber) {
+            $preorder = $this->preorder($orderNumber);
+
+            if (BillingOutcome::Unpaid === $this->billing->bill($orderNumber, $now)) {
+                $this->billing->cancel($orderNumber, $now);
+                $preorder->lapse($now);
+                $event = new PreorderLapsed($orderNumber, $key, $now);
+            } else {
+                $preorder->bill($now);
+                $event = new PreorderBilled($orderNumber, $key, $now);
+            }
+
+            $this->store->savePreorder($preorder);
+            $this->dispatcher?->dispatch($event);
+            $done[] = $orderNumber;
+        }
+
+        return $done;
+    }
+
+    /**
+     * Gives the release up, once, and cancels up to `$limit` of its open pre-orders, as {@see release()} bills them.
+     *
+     * @phpstan-impure
+     *
+     * @return list<string> the order numbers cancelled
+     *
+     * @throws InvalidPreorder
+     * @throws PreorderRefused
+     */
+    public function cancel(string $key, int $limit = self::DEFAULT_BATCH): array
+    {
+        $this->checkLimit($limit);
+        $now = $this->clock->now();
+        $release = $this->releaseOf($key);
+
+        if ($release->state()->isPending()) {
+            $release->cancel();
+            $this->store->saveRelease($release);
+        } elseif (ReleaseState::Cancelled !== $release->state()) {
+            throw PreorderRefused::release($key, $release->state(), 'be given up');
+        }
+
+        $done = [];
+
+        foreach ($this->store->openPreorders($key, $limit) as $orderNumber) {
+            $preorder = $this->preorder($orderNumber);
+            $preorder->cancel($now);
+            $this->billing->cancel($orderNumber, $now);
+            $this->store->savePreorder($preorder);
+            $this->dispatcher?->dispatch(new PreorderCancelled($orderNumber, $key, $now));
+            $done[] = $orderNumber;
+        }
+
+        return $done;
+    }
+
+    public function find(string $orderNumber): ?Preorder
+    {
+        return $this->store->findPreorder($orderNumber);
+    }
+
+    public function findRelease(string $key): ?Release
+    {
+        return $this->store->findRelease($key);
+    }
+
+    /**
+     * Whether the line of this reference may leave now. An order that is no pre-order is not held back.
+     */
+    public function mayDeliver(string $orderNumber, string $reference): bool
+    {
+        return $this->store->findPreorder($orderNumber)?->mayDeliver($reference) ?? true;
+    }
+
+    private function releaseOf(string $key): Release
+    {
+        return $this->store->findRelease($key) ?? throw PreorderRefused::unknownRelease($key);
+    }
+
+    private function preorder(string $orderNumber): Preorder
+    {
+        return $this->store->findPreorder($orderNumber) ?? throw PreorderRefused::unknownPreorder($orderNumber);
+    }
+
+    private function open(Release $release, DateTimeImmutable $at, string $step): void
+    {
+        if (!$release->state()->isPending()) {
+            throw PreorderRefused::release($release->key, $release->state(), $step);
+        }
+
+        if ($release->isLockedAt($at)) {
+            throw PreorderRefused::locked($release->key);
+        }
+    }
+
+    /**
+     * @param list<string> $deliveredOnPurchase
+     *
+     * @return list<PreorderLine>
+     */
+    private function lines(Order $order, array $deliveredOnPurchase): array
+    {
+        $lines = [];
+
+        foreach ($order->lines() as $line) {
+            $reference = $line->reference->value();
+            $lines[] = new PreorderLine($reference, $line->quantity, \in_array($reference, $deliveredOnPurchase, true) ? Delivery::OnPurchase : Delivery::OnRelease);
+        }
+
+        $unknown = array_diff($deliveredOnPurchase, array_map(static fn (PreorderLine $line): string => $line->reference, $lines));
+
+        if ([] !== $unknown) {
+            throw InvalidPreorder::because(\sprintf('The order %s has no line %s to deliver on purchase.', $order->number, implode(', ', $unknown)));
+        }
+
+        return $lines;
+    }
+
+    /**
+     * @phpstan-assert int<1, 1000> $limit
+     */
+    private function checkLimit(int $limit): void
+    {
+        if ($limit < 1 || $limit > self::MAX_BATCH) {
+            throw InvalidPreorder::because(\sprintf('Pre-orders are handled 1 to %d at a time, not %d.', self::MAX_BATCH, $limit));
+        }
+    }
+}
