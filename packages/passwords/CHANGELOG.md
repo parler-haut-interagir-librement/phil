@@ -6,6 +6,14 @@ All notable changes to `phil/passwords` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- `bin/import-common-passwords.php` replaces the dictionary of common passwords with the first 3 000 distinct entries
+  of a measured list of SecLists (MIT), in the order of the breaches, with the commit, the copyright line and the
+  licence of SecLists ([data](doc/data.md)). The bundled list is unchanged until it runs.
+
 ## 0.3.0-alpha - 2026-12-08
 
 ### Changed

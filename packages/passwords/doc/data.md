@@ -14,5 +14,22 @@ Every list the library ships was written for it and is under its MIT licence.
 The rank of an entry is its position in its file, from 1: the order is a judgement of frequency, not a measure. The
 keyboard layouts are written in `Strength\KeyboardLayout` as rows of keys.
 
+## Replacing the common passwords with a measured list
+
+The order of `passwords.php` is a judgement. `bin/import-common-passwords.php` replaces it with a measured one: the
+first 3 000 distinct entries, lowercase, of a list of [SecLists](https://github.com/danielmiessler/SecLists) (MIT),
+ordered by how often each password was seen in breaches.
+
+```shell
+git clone --depth 1 https://github.com/danielmiessler/SecLists.git /tmp/SecLists
+php bin/import-common-passwords.php /tmp/SecLists Passwords/Common-Credentials/10k-most-common.txt
+```
+
+The script keeps the order of the list and skips the lines the estimator could never match: not UTF-8, with a control
+character, or longer than 64 characters. It writes the commit of the checkout and the copyright line of SecLists at the
+top of `passwords.php`, and copies the licence of SecLists beside it, in `data/dictionaries/LICENSE-SecLists`, as the
+MIT licence asks of copies. A list with fewer than 3 000 usable entries is refused and `passwords.php` is left as it
+was. The tests then check that each entry scores `Weak` at most.
+
 An application with a list of its own — the name of the site, the words of its domain, passwords seen in its own
 incidents — gives it as a `Dictionary`, rather than editing these files.

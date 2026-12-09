@@ -126,6 +126,7 @@ return [
     'fuzz' => [
         // Each parser on inputs nobody wrote, from the seeds of tests/Fuzz/corpus/<target>.
         'targets' => [
+            'common-passwords-importer' => 'tests/Fuzz/common-passwords-importer.php',
             'range-response' => 'tests/Fuzz/range-response.php',
             'strength-estimator' => 'tests/Fuzz/strength-estimator.php',
         ],
