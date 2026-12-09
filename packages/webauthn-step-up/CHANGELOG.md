@@ -1,0 +1,43 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `phil/webauthn-step-up` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.0-alpha - 2026-12-09
+
+### Added
+
+- `StepUp`, passkey confirmation before a sensitive action for a person already signed in: `options()` gives the
+  options of `navigator.credentials.get()` with user verification required and a challenge bound to the action;
+  `confirm()` verifies the browser's answer and keeps a `Confirmation`; `isConfirmed()` and `spend()` tell whether
+  an action holds a fresh confirmation, and use it up. Every answer that does not verify is the same `Refused`
+  (`step_up.refused`), a challenge used, never issued or too old is `step_up.expired`, and a person without passkey
+  gets `NoPasskey`.
+- `SensitiveAction`: a name, parameters and a freshness, `0` for one confirmation for each use, which lapses after
+  two minutes if never spent; its SHA-256 digest, whatever the order of the parameters, is part of the challenge.
+- `RelyingParty`: the relying party identifier, the origins, HTTPS or HTTP on localhost and on the identifier or its
+  subdomains, and a timeout of 30 to 600 seconds, all checked when built.
+- `PublicKey`: P-256 keys with ES256, RSA keys of at least 2048 bits with RS256 and Ed25519 keys with EdDSA, read
+  from a COSE key or from a SubjectPublicKeyInfo, without a third-party WebAuthn library; `StoredCredential` and
+  `Contract\CredentialSource` read the application's passkeys and record each use.
+- Verification of the answer: client data of type `webauthn.get` from an allowed origin and not from a cross-origin
+  frame, the hash of the relying party identifier, the user present and verified, the passkey one of the person's,
+  the user handle, the signature, and a counter that moves forward; base64url read strictly, CBOR with definite
+  lengths and eight levels at most, and bounds on every part of the answer.
+- The sudo mode of Symfony 8.2: `Symfony\PasskeyConfirmationVoter` decides `PASSKEY_CONFIRMED` on a
+  `SensitiveAction` and requests a re-authentication when it denies it; `Symfony\AuthenticationProofs` records a
+  confirmation as the `hwk` or `swk`, `user` and `mfa` proofs of the token, for `IS_AUTHENTICATED_RECENTLY`;
+  `swk` for a synced passkey, where `phil/identity-provider-bundle` records `hwk`, both accepted by either.
+- `Symfony\SessionStore` and `Memory\InMemoryStore`, the challenges and confirmations kept in the session or in
+  memory, the last 32 of each, under keys that are digests. `Contract\ConfirmationStore::consume()` gives back a
+  confirmation and forgets it in one step, which `spend()` relies on.
+- `Symfony\LockedStore`, a store shared by every server put under a symfony/lock lock for each person and action:
+  of two requests that spend one confirmation at once, or answer one challenge, the second finds it gone.
+  `symfony/lock` is suggested.
+- The fuzz targets `webauthn-step-up-assertion` and `webauthn-step-up-cose`.
+- The package skeleton: `composer.json`, `phil-dev.php` and `composer-dependency-analyser.php`.
+- The documentation in `doc/`, one file per topic, indexed by the README.
+- `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.

@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Phil\WebauthnStepUp;
+
+use InvalidArgumentException;
+
+/**
+ * A passkey the application keeps for a person: its credential identifier in raw bytes, its public key, the signature
+ * counter of its last use, and the user handle it was registered with, when the application knows it.
+ */
+final readonly class StoredCredential
+{
+    public const int MAX_ID = 1023;
+
+    public function __construct(
+        public string $id,
+        public PublicKey $publicKey,
+        public int $signCount = 0,
+        public ?string $userHandle = null,
+    ) {
+        if ('' === $id || \strlen($id) > self::MAX_ID) {
+            throw new InvalidArgumentException('A credential identifier holds 1 to 1023 bytes.');
+        }
+
+        if ($signCount < 0 || $signCount > 0xFFFFFFFF) {
+            throw new InvalidArgumentException('A signature counter is an unsigned 32-bit integer.');
+        }
+    }
+}
