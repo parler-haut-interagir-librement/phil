@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9edc801821ffc6159549cd4ee2635f9a6aa261b2ef4a197aa1c4cd5f1d42d16a -->
+<!-- phil-dev source-sha256=e33e10d5d0cb482296985979699f2d016b03cf62cfd535ac096809805e97aff6 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension ne sont stables qu'à partir de sa version 1.0. D'ici là, une version
@@ -14,7 +14,7 @@ mineure peut les changer, et son CHANGELOG dit comment.
 | Dire autrement aux clients qu'une session a pris fin | Donnez à `Application\Contract\LogoutNotifier` un alias vers votre propre service |
 | Envoyer des messages texte par une autre passerelle | Implémentez `Application\Contract\SmsSender` et nommez le service dans `sms.sender` ; il envoie sur-le-champ, ou met en file des identifiants seulement, jamais le code |
 | Mener les liens des courriels vers l'hôte de chaque locataire | Donnez à `Application\Contract\LinkOrigin` un alias vers votre propre service : il génère chaque lien sur l'hôte qu'il choisit |
-| Envoyer autrement les courriels | Donnez à `Application\Contract\AccountMailer` un alias vers votre propre service ; il envoie sur-le-champ, ou met en file des identifiants seulement — le compte et le genre de lien —, jamais le lien (voir [Pourquoi les courriels de compte et les SMS ne passent jamais par Messenger](links-and-sms.md#pourquoi-les-courriels-de-compte-et-les-sms-ne-passent-jamais-par-messenger)) |
+| Envoyer autrement les courriels | Donnez à `Application\Contract\AccountMailer` un alias vers votre propre service ; il envoie sur-le-champ, ou met en file des identifiants seulement — le compte et le genre de lien —, jamais le lien (voir [Pourquoi les courriels de compte et les SMS ne passent jamais par Messenger](links-and-sms.md#pourquoi-les-courriels-de-compte-et-les-sms-ne-passent-jamais-par-messenger)) ; l'`AfterResponseAccountMailer` du bundle le décore, de sorte qu'il est appelé une fois la réponse partie |
 | Écrire les événements ailleurs | Implémentez `Application\Contract\AuditRecorder` et nommez le service dans `audit` |
 | Sceller autrement les secrets | Donnez à `Application\Contract\SecretCipher` un alias vers votre propre service |
 | Réagir à ce qui arrive aux comptes | Écoutez `Application\Event\IdentityEvent` sur le répartiteur d'événements : son type et ses identifiants |

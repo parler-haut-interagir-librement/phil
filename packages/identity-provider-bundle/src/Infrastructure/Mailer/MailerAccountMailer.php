@@ -8,6 +8,7 @@ use Override;
 use Phil\IdentityProviderBundle\Application\Contract\AccountMailer;
 use Phil\IdentityProviderBundle\Domain\Model\Account\Account;
 use Phil\IdentityProviderBundle\Domain\Model\Session\AccountSession;
+use SensitiveParameter;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Mailer\Header\TrackingHeader;
 use Symfony\Component\Mailer\Transport\TransportInterface;
@@ -22,7 +23,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * the link that confirms a change, which goes to the address that waits, and the notice of the change, which goes to
  * the former address.
  *
- * Each message is rendered and handed to the transport in the request that asks for it. It never goes through
+ * Each message is rendered and handed to the transport in the process of the request that asks for it — once its
+ * response is out, by `AfterResponseAccountMailer`, which decorates this mailer. It never goes through
  * `MailerInterface`, which puts a `SendEmailMessage` on the bus when Messenger routes it, `async` in the recipe of
  * Messenger: the message would wait in the queue — and in the failure transport, and in their backups — with its
  * context, the link of verification, of reset or of sign-in, which is enough to take the account.
@@ -84,7 +86,7 @@ final readonly class MailerAccountMailer implements AccountMailer
     /**
      * @param array<string, mixed> $context
      */
-    private function send(Account $account, string $message, array $context, ?string $to = null): void
+    private function send(Account $account, string $message, #[SensitiveParameter] array $context, ?string $to = null): void
     {
         $email = new TemplatedEmail()
             ->from($this->from)

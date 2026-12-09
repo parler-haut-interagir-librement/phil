@@ -49,7 +49,8 @@ passkey is the second factor the bundle offers.
 
 A verification link, a reset link and a sign-in link each take the account for whoever holds them, for as long as they
 last — up to an hour for a reset link —; a code sent by text message proves the number. The bundle hands them to a
-transport in the request that asks for them, and no message of Messenger ever carries them:
+transport in the process of the request that asks for them — once its response is out, at `kernel.terminate` (see
+[After the response](accounts.md#after-the-response)) —, and no message of Messenger ever carries them:
 
 - `MailerAccountMailer` renders each email — its HTML part and its text part — with the body renderer of Twig, then
   hands it to the transports of the Mailer component (`mailer.transports`). It never calls `MailerInterface`, which

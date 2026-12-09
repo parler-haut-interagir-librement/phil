@@ -10,13 +10,17 @@ use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactory;
 use Symfony\Component\PasswordHasher\PasswordHasherInterface;
 
 /**
- * A plaintext hasher that keeps the passwords it hashed, for the tests of the work done to answer an unknown or a known
- * address in the same time. Past `MAX_PASSWORD_LENGTH` it refuses, as the hashers of Symfony do.
+ * A plaintext hasher that keeps the passwords it hashed and the ones it checked, for the tests of the work done to
+ * answer an unknown or a known address, or a locked account, in the same time. Past `MAX_PASSWORD_LENGTH` it refuses,
+ * as the hashers of Symfony do.
  */
 final class CountingHasher implements PasswordHasherInterface
 {
     /** @var list<string> */
     public array $hashed = [];
+
+    /** @var list<array{string, string}> the stored hash and the password checked against it */
+    public array $verified = [];
 
     #[Override]
     public function hash(string $plainPassword): string
@@ -33,6 +37,8 @@ final class CountingHasher implements PasswordHasherInterface
     #[Override]
     public function verify(string $hashedPassword, string $plainPassword): bool
     {
+        $this->verified[] = [$hashedPassword, $plainPassword];
+
         return $hashedPassword === $plainPassword;
     }
 

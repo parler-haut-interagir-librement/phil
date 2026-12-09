@@ -15,6 +15,7 @@ use Phil\IdentityProviderBundle\Application\PasswordRules;
 use Phil\IdentityProviderBundle\Application\Sessions;
 use Phil\IdentityProviderBundle\Domain\Account\AccountState;
 use Phil\IdentityProviderBundle\Domain\Security\LockoutPolicy;
+use Phil\IdentityProviderBundle\Infrastructure\Http\TerminateAfterResponse;
 use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemoryAccountSessionRepository;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\CountingAccounts;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\CountingHasher;
@@ -63,6 +64,23 @@ final class AccountsTest extends TestCase
         self::assertNull($services->accounts()->register('ADA@example.com', Services::STRONG));
         self::assertSame([IdentityEventType::AccountRegistered->value, IdentityEventType::RegistrationForKnownEmail->value], $services->audit->actions());
         self::assertSame($account->id(), $services->audit->records[1][1]);
+    }
+
+    public function testWithAfterResponseTheEventsOfRegistrationWaitUntilTheResponseIsOut(): void
+    {
+        $services = new Services();
+        $afterResponse = new TerminateAfterResponse();
+        $accounts = new Accounts($services->accounts, $services->hasher, $services->rules, $services->journal, $services->clock, afterResponse: $afterResponse);
+
+        $account = $accounts->register('ada@example.com', Services::STRONG);
+        self::assertNull($accounts->register('ADA@example.com', Services::STRONG));
+        self::assertNotNull($account);
+        self::assertEquals($account, $services->accounts->get($account->id()), 'the account is saved at once');
+        self::assertSame([], $services->audit->actions());
+
+        $afterResponse->run();
+        self::assertSame([IdentityEventType::AccountRegistered->value, IdentityEventType::RegistrationForKnownEmail->value], $services->audit->actions());
+        self::assertSame([$account->id(), $account->id()], array_column($services->audit->records, 1));
     }
 
     public function testAKnownAddressHashesThePasswordAsANewAccountWould(): void

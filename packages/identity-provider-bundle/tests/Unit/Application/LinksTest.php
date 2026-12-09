@@ -12,6 +12,7 @@ use Phil\IdentityProviderBundle\Application\Contract\Transactions;
 use Phil\IdentityProviderBundle\Application\Event\IdentityEventType;
 use Phil\IdentityProviderBundle\Application\SignedLinks;
 use Phil\IdentityProviderBundle\Domain\Model\Link\LinkToken;
+use Phil\IdentityProviderBundle\Infrastructure\Http\TerminateAfterResponse;
 use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemoryLinkTokenRepository;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Query;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\RecordingMailer;
@@ -111,6 +112,26 @@ final class LinksTest extends TestCase
         self::assertCount(2, $mailer->sent);
         $query = Query::of($mailer->message(1)[2]);
         self::assertNull($links->account(SignedLinks::RESET, $query['account'], (int) $query['expires'], $query['signature']));
+    }
+
+    public function testWithAfterResponseAResetIsLookedUpSignedAndSentOnceTheResponseIsOut(): void
+    {
+        $services = new Services($this->systemNow());
+        $mailer = new RecordingMailer();
+        $afterResponse = new TerminateAfterResponse();
+        $links = new AccountLinks(new SignedLinks(self::SECRET, $services->clock), $this->urls(), $services->accounts, $services->journal, $mailer, afterResponse: $afterResponse);
+        $account = $services->account();
+        $before = $services->audit->actions();
+
+        $links->requestPasswordReset('ada@example.com');
+        $links->requestPasswordReset('nobody@example.com');
+        self::assertCount(0, $mailer->sent);
+        self::assertSame($before, $services->audit->actions());
+
+        $afterResponse->run();
+        self::assertCount(1, $mailer->sent);
+        self::assertSame(['reset', $account->id()], \array_slice($mailer->message(0), 0, 2));
+        self::assertSame(IdentityEventType::PasswordResetRequested->value, array_last($services->audit->actions()));
     }
 
     public function testALinkConfirmsTheAddressThatWaitsOnceAndTheFormerOneIsTold(): void

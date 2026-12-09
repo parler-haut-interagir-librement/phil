@@ -7,6 +7,7 @@ namespace Phil\IdentityProviderBundle\Application;
 use DateTimeImmutable;
 use Phil\IdentityProviderBundle\Application\Contract\AccountIdGenerator;
 use Phil\IdentityProviderBundle\Application\Contract\AddressCanonicalizer;
+use Phil\IdentityProviderBundle\Application\Contract\AfterResponse;
 use Phil\IdentityProviderBundle\Application\Event\IdentityEventType;
 use Phil\IdentityProviderBundle\Application\Exception\Refused;
 use Phil\IdentityProviderBundle\Application\Identifier\UlidAccountIdGenerator;
@@ -24,9 +25,10 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
  * password hasher of Symfony Security, checked by `PasswordRules` —, failed sign-ins and the lock they lead to.
  *
  * Registration with an address already known — or with another spelling of it, one of the same canonical form —
- * creates nothing and says nothing different: the page answers the same, and an event lets the application warn the
- * owner of the address, so that the form does not tell who has an account. The identifier of a new account comes from
- * the `AccountIdGenerator`.
+ * creates nothing and says nothing different: the page answers the same, in the same time — the password is hashed
+ * all the same —, and an event lets the application warn the owner of the address, so that the form does not tell who
+ * has an account. With `AfterResponse`, that event and the one of a new account — and what an application sends from
+ * them — wait until the response is out. The identifier of a new account comes from the `AccountIdGenerator`.
  *
  * A change of the sign-in address waits until the link sent to the new one is followed: the account signs in, and
  * receives its links, at the former address until then, so that a typo never becomes the address of the account.
@@ -49,6 +51,7 @@ final readonly class Accounts
         private ?Sessions $sessions = null,
         private AccountIdGenerator $ids = new UlidAccountIdGenerator(),
         private AddressCanonicalizer $canonicalizer = new EmailCanonicalizer(),
+        private ?AfterResponse $afterResponse = null,
     ) {
     }
 
@@ -78,7 +81,7 @@ final readonly class Accounts
                 $this->hasher->hashPassword(new AccountUser($known), $password);
             }
 
-            $this->journal->record(IdentityEventType::RegistrationForKnownEmail, $known->id());
+            $this->recordAfterResponse(IdentityEventType::RegistrationForKnownEmail, $known->id());
 
             return null;
         }
@@ -96,7 +99,7 @@ final readonly class Accounts
         }
 
         $this->accounts->save($account);
-        $this->journal->record(IdentityEventType::AccountRegistered, $account->id());
+        $this->recordAfterResponse(IdentityEventType::AccountRegistered, $account->id());
 
         return $account;
     }
@@ -355,6 +358,17 @@ final readonly class Accounts
     public function save(Account $account): void
     {
         $this->accounts->save($account);
+    }
+
+    private function recordAfterResponse(IdentityEventType $type, string $accountId): void
+    {
+        $record = fn () => $this->journal->record($type, $accountId);
+
+        if ($this->afterResponse instanceof AfterResponse) {
+            $this->afterResponse->defer($record);
+        } else {
+            $record();
+        }
     }
 
     /**

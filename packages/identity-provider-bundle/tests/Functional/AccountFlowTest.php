@@ -168,13 +168,19 @@ final class AccountFlowTest extends FunctionalTestCase
             $this->signIn(password: 'wrong');
         }
 
+        $this->client->followRedirect();
+        $wrongPassword = $this->client->getCrawler()->filter('.error')->text();
+        self::assertSame('Invalid credentials.', $wrongPassword);
+
+        // The right password of a locked account is refused as a wrong one would be, and counts for nothing.
         $this->signIn();
         $this->client->followRedirect();
-        self::assertSelectorTextContains('.error', 'account.locked');
+        self::assertSelectorTextSame('.error', $wrongPassword);
 
         $accounts = $this->accounts();
         $account = $accounts->findByEmail('ada@example.com');
         self::assertNotNull($account);
+        self::assertSame(5, $account->failedSignIns(), 'a refusal of the lock does not lengthen it');
         $account->recordSignIn();
         $accounts->save($account);
 

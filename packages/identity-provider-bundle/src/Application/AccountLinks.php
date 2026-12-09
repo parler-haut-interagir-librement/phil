@@ -6,6 +6,7 @@ namespace Phil\IdentityProviderBundle\Application;
 
 use Closure;
 use Phil\IdentityProviderBundle\Application\Contract\AccountMailer;
+use Phil\IdentityProviderBundle\Application\Contract\AfterResponse;
 use Phil\IdentityProviderBundle\Application\Contract\LinkOrigin;
 use Phil\IdentityProviderBundle\Application\Contract\Transactions;
 use Phil\IdentityProviderBundle\Application\Event\IdentityEventType;
@@ -17,9 +18,11 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 /**
  * The links sent by email to verify an address, to confirm a change of address and to reset a password: signed by
  * `SignedLinks`, absolute, carrying the account identifier, the expiry and the signature, never the address. The link
- * that confirms a change goes to the address that waits; once it is followed, a notice goes to the former address. A reset asked for an unknown address sends
- * nothing and answers the same, so that the form tells nobody who has an account. Each link is put on the canonical
- * origin by `LinkOrigin`, never on the host the request named.
+ * that confirms a change goes to the address that waits; once it is followed, a notice goes to the former address. A
+ * reset asked for an unknown address sends nothing and answers the same, so that the form tells nobody who has an
+ * account; with `AfterResponse`, the address is looked up, and the link signed and sent, once the response is out, so
+ * that the page also answers in the same time. Each link is put on the canonical origin by `LinkOrigin`, never on the
+ * host the request named.
  *
  * In the stored mode of `SignedLinks`, a link is consumed when it is used, and `revoke()` ends the links of an account
  * still out, as after a doubt about its mailbox.
@@ -40,6 +43,7 @@ final readonly class AccountLinks
         private ?AccountMailer $mailer = null,
         private ?LinkOrigin $origin = null,
         private ?Transactions $transactions = null,
+        private ?AfterResponse $afterResponse = null,
     ) {
     }
 
@@ -75,6 +79,15 @@ final readonly class AccountLinks
     }
 
     public function requestPasswordReset(string $email): void
+    {
+        if ($this->afterResponse instanceof AfterResponse) {
+            $this->afterResponse->defer(fn () => $this->sendPasswordReset($email));
+        } else {
+            $this->sendPasswordReset($email);
+        }
+    }
+
+    private function sendPasswordReset(string $email): void
     {
         try {
             $account = $this->accounts->findByEmail(Account::normalizeEmail($email));
