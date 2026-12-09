@@ -33,6 +33,7 @@ It is a plain PHP library with no dependency beyond the mbstring extension and `
 | `DocumentType`, `Field`, `PublicationState`, `SiteIdentity` and the fields each document requires | Implemented and tested |
 | `LegalDocumentVersion`, `DocumentHistory`: versions, the one in force, the next one, the public list | Implemented and tested |
 | `RetentionDuration`, `RetentionKind`, `DurationWords`: periods in words in English and French | Implemented and tested |
+| `BackupRotation`, `ChainedRetentionDurations`: the retention of the backups drawn from their rotation, listed after the other periods | Implemented and tested |
 | `ConsentCategory` | Implemented and tested |
 | `Placeholders`, `PlainTextBody`, `LegalNotices`, `Problem`, `DocumentPublished` | Implemented and tested |
 

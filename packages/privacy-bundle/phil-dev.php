@@ -26,6 +26,8 @@ return [
             'embed-source' => 'tests/Fuzz/embed-source.php',
             // The cookie inventory, as its YAML file decodes.
             'cookie-inventory' => 'tests/Fuzz/cookie-inventory.php',
+            // What a person without an account asks to correct, as the form posts it.
+            'guest-rectification' => 'tests/Fuzz/guest-rectification.php',
         ],
     ],
     'phpstan' => [

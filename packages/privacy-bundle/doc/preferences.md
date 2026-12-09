@@ -3,8 +3,9 @@
 A member exercises their rights from the page `phil_privacy_preferences`: download everything the site holds about them,
 as one ZIP archive with a readable `README.txt` and one JSON file per module
 ([export-and-erasure.md](export-and-erasure.md#the-archive-of-an-access-answer)), and delete their account. **Both are
-on by default**, on every site. When the application turns it on, the same page asks the member whether the emails sent
-to them may be tracked ([email-tracking.md](email-tracking.md)).
+on by default**, on every site. The same page leads to the forms where the member corrects what each module keeps
+([Correct my information](#correct-my-information)). When the application turns it on, it also asks the member whether
+the emails sent to them may be tracked ([email-tracking.md](email-tracking.md)).
 
 The bundle mounts its pages itself, in front of the application's routes, under `pages.prefix` (`/privacy-choices`):
 
@@ -45,6 +46,28 @@ final class User implements UserInterface, DataSubjectUser
 
 A user class that does not is refused rather than read from `getUserIdentifier()`, which is often an e-mail address.
 Another source is a service named in `pages.current_subject`.
+
+## Correct my information
+
+The right to have one's information corrected is exercised where the information is kept: each module keeps its own
+form, its validation and its history, and the bundle changes nothing itself. A module lists its forms by implementing
+`RectificationLinks`, which autoconfiguration tags `phil_privacy.rectification_links`; the page then shows a section
+"Correct my information" with one link per form, sorted by module, and none when no module lists any.
+
+```php
+final readonly class ProfileForms implements RectificationLinks
+{
+    public function links(DataSubject $subject): array
+    {
+        return [new RectificationLink(ModuleName::fromString('members'), 'Your profile', '/account/profile')];
+    }
+}
+```
+
+The label is shown as written, one line of 200 bytes at most. The address is a path of the site or an `http` or `https`
+address; a `javascript:` address, a protocol-relative `//host` or a relative path is refused when the link is built,
+since a link from the preferences is trusted. A person without an account asks for a correction through
+[the requests without an account](requests-without-an-account.md#a-rectification).
 
 ## The confirmation
 

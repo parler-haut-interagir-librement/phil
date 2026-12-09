@@ -1,11 +1,12 @@
-<!-- phil-dev source-sha256=8344bfe8a816d948001ce5787aab2155a9805e3cc2c393a016226c409b75e87c -->
+<!-- phil-dev source-sha256=ecd9f08725d4a6acda81d0874148a5f1ce3f9a0bee345a5db2502b38adcf041b -->
 # Export et effacement depuis les préférences
 
 Un membre exerce ses droits depuis la page `phil_privacy_preferences` : télécharger tout ce que le site détient à son
 sujet, en une archive ZIP avec un `README.txt` lisible et un fichier JSON par module
 ([export-and-erasure.md](export-and-erasure.md#larchive-dune-réponse-daccès)), et supprimer son compte. **Les deux sont
-actifs par défaut**, sur chaque site. Quand l'application l'active, la même page demande au membre si les courriels qui
-lui sont envoyés peuvent être suivis ([email-tracking.md](email-tracking.md)).
+actifs par défaut**, sur chaque site. La même page mène aux formulaires où le membre corrige ce que garde chaque module
+([Corriger mes renseignements](#corriger-mes-renseignements)). Quand l'application l'active, elle demande aussi au membre
+si les courriels qui lui sont envoyés peuvent être suivis ([email-tracking.md](email-tracking.md)).
 
 Le bundle monte lui-même ses pages, devant les routes de l'application, sous `pages.prefix` (`/privacy-choices`) :
 
@@ -47,6 +48,29 @@ final class User implements UserInterface, DataSubjectUser
 
 Une classe d'utilisateur qui ne l'implémente pas est refusée plutôt que lue par `getUserIdentifier()`, qui est souvent
 une adresse courriel. Une autre source est un service nommé dans `pages.current_subject`.
+
+## Corriger mes renseignements
+
+Le droit de faire corriger ses renseignements s'exerce là où ils sont gardés : chaque module garde son propre
+formulaire, sa validation et son historique, et le bundle ne modifie rien lui-même. Un module liste ses formulaires en
+implémentant `RectificationLinks`, que l'autoconfiguration étiquette `phil_privacy.rectification_links` ; la page montre
+alors une section « Corriger mes renseignements » avec un lien par formulaire, triés par module, et aucune quand aucun
+module n'en liste.
+
+```php
+final readonly class ProfileForms implements RectificationLinks
+{
+    public function links(DataSubject $subject): array
+    {
+        return [new RectificationLink(ModuleName::fromString('members'), 'Your profile', '/account/profile')];
+    }
+}
+```
+
+Le libellé est montré tel qu'écrit, une ligne de 200 octets au plus. L'adresse est un chemin du site ou une adresse
+`http` ou `https` ; une adresse `javascript:`, un `//hôte` relatif au protocole ou un chemin relatif est refusé à la
+construction du lien, puisqu'un lien des préférences inspire confiance. Une personne sans compte demande une correction
+par [les demandes sans compte](requests-without-an-account.md#une-rectification).
 
 ## La confirmation
 

@@ -82,7 +82,7 @@
         "phpunit/phpunit": "For AssertsDeclaredCookies, which fails a functional test on a response that sets an undeclared cookie, and AssertsRawErasure, which fails the test of an eraser that leaves a personal value in its rows",
         "symfony/asset-mapper": "To serve the Stimulus controllers of the consent and of the frames held until it without a build step",
         "symfony/console": "For phil:privacy:export, phil:privacy:erase, phil:privacy:register, phil:privacy:anonymize, phil:privacy:retention, phil:privacy:deletions, phil:privacy:incident, phil:privacy:incidents, phil:privacy:incident-notice, phil:privacy:erasure, phil:privacy:anonymization and phil:privacy:anonymizations",
-        "symfony/mailer": "To send the links of the requests made without an account",
+        "symfony/mailer": "To send the links of the requests made without an account, and their rectifications to a mailbox",
         "symfony/rate-limiter": "Required by the requests made without an account, guest_requests.enabled",
         "symfony/scheduler": "For the schedule phil_privacy, which runs the account deletions and the retention schedule, and reminds of the reassessments of anonymized information",
         "symfony/stimulus-bundle": "To register the Stimulus controllers of the consent and of the frames held until it"

@@ -1,8 +1,8 @@
 # Requests without an account
 
 A person who has no account — a subscriber to a newsletter, someone who wrote through a form, a buyer of a ticket — has
-the same rights as a member: a copy of what the site keeps about them, and its erasure. The bundle lets them ask through
-the site, proving with a link sent to their address that the address is theirs.
+the same rights as a member: a copy of what the site keeps about them, its erasure, and the correction of what is wrong
+in it. The bundle lets them ask through the site, proving with a link sent to their address that the address is theirs.
 
 ```yaml
 phil_privacy:
@@ -18,8 +18,8 @@ to anyone without its limits.
 
 ## The steps
 
-1. The person opens `phil_privacy_guest_request` (`/privacy-choices/request`), chooses a copy or an erasure, and gives
-   their address.
+1. The person opens `phil_privacy_guest_request` (`/privacy-choices/request`), chooses a copy, an erasure or, when it is
+   offered, a rectification, and gives their address.
 2. The site answers the same page whatever the address: "if this address can receive mail, a link is on its way". It
    sends the link to the address, normalized — the domain in lowercase, the part before the @ as written.
 3. The link opens `phil_privacy_guest_confirm` (`/privacy-choices/request/{id}?token=…`), a page that says what will
@@ -31,6 +31,27 @@ to anyone without its limits.
 
 An erasure that a module could not complete keeps the request: the page says to try again in a moment, with the same
 link, until it expires; erasers are idempotent.
+
+## A rectification
+
+A person without an account has no form to correct their information in: the bundle takes their words to the person who
+answers the requests. The form offers a rectification once `rectification.to` names a mailbox, or `rectification.inbox`
+a service of the application:
+
+```yaml
+phil_privacy:
+    guest_requests:
+        enabled: true
+        rectification:
+            to: 'Privacy <privacy@example.org>'   # or inbox: App\Privacy\RectificationTickets
+```
+
+The link opens a page that asks what is wrong and what it should say, in 2,000 characters at most; an empty text shows
+the page again with its error, the link still valid. The text goes to the `RectificationInbox`, the request is removed,
+and the page says that the correction is sent. `MailerRectificationInbox` sends it at once through the mailer's
+transports to `rectification.to`, from `from` or the Mailer's global `From` header, its `Reply-To` the verified
+address, with the date by which to answer: 30 days under Québec's Law 25, one month under the GDPR. The words of the
+person are never logged. While neither key is set, the form offers no rectification and refuses one with `400`.
 
 ## The guards
 
@@ -101,6 +122,8 @@ the secret out of any log or queue.
 | `subjects` | `null` | Service id of a `GuestSubjects`. |
 | `store` | `null` | Service id of a `GuestRequestStore`; `null`, the table of the bundle. |
 | `cache` | `cache.app` | The cache pool the limits are counted in. |
+| `rectification.to` | `null` | The mailbox the rectifications go to; checked at the build. |
+| `rectification.inbox` | `null` | Service id of a `RectificationInbox`, instead of the mailbox. |
 | `per_client` | `{ limit: 5, interval: '1 hour' }` | The limit per client. |
 | `per_address` | `{ limit: 3, interval: '1 day' }` | The limit per address. |
 

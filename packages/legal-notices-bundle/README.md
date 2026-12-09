@@ -9,8 +9,9 @@ every version and refuses a published document whose identity lacks a field it r
 
 The pages show the version in force at `/legal` and `/privacy`, each version the public sees at an address that never
 changes, `/legal/v2`, and the history of the versions, in English and French and in every locale the routes are
-mounted for. The privacy policy lists the retention periods of the schedule of phil/privacy-bundle and the consent
-categories of the cookies; its body names them as placeholders too. The Twig function `phil_legal_notices_links()`
+mounted for. The privacy policy lists the retention periods of the schedule of phil/privacy-bundle, the retention of the
+backups read from the rotation of phil/backup-bundle, and the consent categories of the cookies; its body names them as
+placeholders too. The Twig function `phil_legal_notices_links()`
 gives the links of a footer, the policies of phil/terms-bundle among them; `phil:legal-notices:check` reports what a
 public document lacks, and `phil:legal-notices:announce` dispatches an event for each version published lately.
 
@@ -24,7 +25,7 @@ filled in is escaped, and the services keep nothing between two requests.
 |---|---|
 | Configuration: identity, versions inline or in files, sources, retention, consent, pages, footer | Implemented and tested |
 | Pages: the version in force, each version, the history, in each locale | Implemented and tested |
-| phil/markup bodies, phil/privacy-bundle retention, consent categories, phil/terms-bundle footer links, phil/sitemap-bundle pages, phil/structured-data-bundle nodes | Implemented and tested |
+| phil/markup bodies, phil/privacy-bundle retention, phil/backup-bundle rotation, consent categories, phil/terms-bundle footer links, phil/sitemap-bundle pages, phil/structured-data-bundle nodes | Implemented and tested |
 | `phil:legal-notices:check`, `phil:legal-notices:announce` and `DocumentPublished` | Implemented and tested |
 | The pages drawn by the recipes `badge` and `table` of the PHIL UX kit or of the Shadcn kit, every word from the translations, lists in the language of the page | Implemented and tested |
 | The Flex recipe: the bundle registered, its routes, a configuration with two drafts and their bodies | Implemented and tested |

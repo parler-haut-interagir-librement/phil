@@ -10,6 +10,7 @@ use Phil\PrivacyBundle\Application\EmailTracking\EmailTrackingConsents;
 use Phil\PrivacyBundle\Application\Exception\AccountDeletionBusy;
 use Phil\PrivacyBundle\Application\PersonalDataDownload;
 use Phil\PrivacyBundle\Application\PrivacyRights;
+use Phil\PrivacyBundle\Application\Rectification\RectificationForms;
 use Phil\PrivacyBundle\Domain\AccountDeletion\AccountDeletion;
 use Phil\PrivacyBundle\Domain\Subject\DataSubject;
 use Phil\PrivacyBundle\Infrastructure\Routing\PrivacyRoutes;
@@ -23,8 +24,8 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
- * The rights of a member, from their preferences: their data in one archive, the deletion of their account, and, when
- * the application asks it, their consent to tracked emails.
+ * The rights of a member, from their preferences: their data in one archive, the forms of each module where they
+ * correct it, the deletion of their account, and, when the application asks it, their consent to tracked emails.
  *
  * The confirmation of a deletion uses Symfony's sudo mode: `IS_AUTHENTICATED_RECENTLY`, on the page and on the form, so
  * that a stale session is sent to prove itself and comes back to the page, its request being a `GET`.
@@ -39,6 +40,7 @@ final readonly class PreferencesController
         private ?AccountDeletions $deletions,
         private ?PersonalDataDownload $download,
         private ?EmailTrackingConsents $emailTracking = null,
+        private ?RectificationForms $rectifications = null,
     ) {
     }
 
@@ -126,6 +128,7 @@ final readonly class PreferencesController
 
         return $this->pages->render('preferences/index', [
             'can_export' => $this->rights->export && $this->download instanceof PersonalDataDownload,
+            'rectification_links' => $this->rectifications?->of($subject) ?? [],
             'can_erase' => $this->rights->erasure && $this->deletions instanceof AccountDeletions,
             'deletion' => $deletion,
             'cancellable' => $deletion instanceof AccountDeletion && $deletion->isCancellable($this->clock->now()),

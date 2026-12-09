@@ -279,6 +279,19 @@ never through a message queue, and never write it in a log. The default is `Mail
 `subjectOf(string $email): DataSubject` says which identifier the modules index the records of a verified address on.
 The default, `EmailGuestSubjects`, is the address itself. Name another with `guest_requests.subjects`.
 
+## `RectificationLinks`
+
+`links(DataSubject $subject): list<RectificationLink>` lists the forms of a module where a member corrects what it keeps
+about them, shown under "Correct my information" on the preferences page; none when the module keeps nothing on the
+person that they can correct. Autoconfiguration tags it `phil_privacy.rectification_links`. See
+[preferences.md](preferences.md#correct-my-information).
+
+## `RectificationInbox`
+
+`receive(GuestRectification $rectification)` takes what a person without an account asks to correct: the request's
+identifier, the verified address, the text and its dates. Never log the text. The default is `MailerRectificationInbox`,
+with `guest_requests.rectification.to`; name another, such as a ticket queue, with `guest_requests.rectification.inbox`.
+
 ## `IncidentRegister`
 
 The register of confidentiality incidents. The table of the bundle is the default; name another with
@@ -422,6 +435,7 @@ asked columns keyed by the names as given, writes one row's values by its key, a
 | `monolog.processor` | MonologBundle | The tag the bundle puts on the processor. |
 | `phil_privacy.exporter`, `phil_privacy.eraser` | the bundle | Given by autoconfiguration to every service implementing `PersonalDataExporter` or `PersonalDataEraser` (`PhilPrivacyBundle::EXPORTER_TAG`, `ERASER_TAG`). Do not add them by hand to an autoconfigured service: the module would be counted twice, and `MisconfiguredPrivacy::duplicateModule()` thrown. |
 | `Phil\PrivacyBundle\Application\SubjectExport`, `SubjectErasure` | the bundle | Public services over those tags. |
+| `phil_privacy.rectification_links` | the bundle | Given by autoconfiguration to every service implementing `RectificationLinks` (`PhilPrivacyBundle::RECTIFICATION_TAG`); `RectificationForms` lists them on the preferences page. |
 | `Phil\PrivacyBundle\Application\Register\ProcessingRegister` | the bundle | Public service over `retention_schedule_source`, if any. |
 | `phil:privacy:export`, `phil:privacy:erase`, `phil:privacy:register` | the bundle | Commands, registered with Symfony Console. |
 | `phil_privacy.anonymizer` | the bundle | Given by `#[AsAnonymizer]` with its `type` attribute (`PhilPrivacyBundle::ANONYMIZER_TAG`). |

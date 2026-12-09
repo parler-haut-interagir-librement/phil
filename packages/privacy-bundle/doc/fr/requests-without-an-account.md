@@ -1,9 +1,10 @@
-<!-- phil-dev source-sha256=30c0f030cee696005acaf628402c67e14cb0a91493899ff16b7b209aeb051d78 -->
+<!-- phil-dev source-sha256=5f17d9966febc80f0895b6e968310e10016e3d323e94ef001c9e033ffc389e3d -->
 # Demandes sans compte
 
 Une personne qui n'a pas de compte — abonnée à une infolettre, quelqu'un qui a écrit par un formulaire, l'acheteuse d'un
-billet — a les mêmes droits qu'un membre : une copie de ce que le site garde à son sujet, et son effacement. Le bundle
-la laisse demander par le site, en prouvant par un lien envoyé à son adresse que l'adresse est la sienne.
+billet — a les mêmes droits qu'un membre : une copie de ce que le site garde à son sujet, son effacement, et la correction de
+ce qui y est inexact. Le bundle la laisse demander par le site, en prouvant par un lien envoyé à son adresse que
+l'adresse est la sienne.
 
 ```yaml
 phil_privacy:
@@ -19,8 +20,8 @@ plutôt que d'ouvrir un formulaire qui envoie du courrier à n'importe qui sans 
 
 ## Les étapes
 
-1. La personne ouvre `phil_privacy_guest_request` (`/privacy-choices/request`), choisit une copie ou un effacement, et
-   donne son adresse.
+1. La personne ouvre `phil_privacy_guest_request` (`/privacy-choices/request`), choisit une copie, un effacement ou,
+   quand elle est offerte, une rectification, et donne son adresse.
 2. Le site répond la même page quelle que soit l'adresse : « si cette adresse peut recevoir du courrier, un lien est en
    route ». Il envoie le lien à l'adresse, normalisée — le domaine en minuscules, la partie avant le @ telle qu'écrite.
 3. Le lien ouvre `phil_privacy_guest_confirm` (`/privacy-choices/request/{id}?token=…`), une page qui dit ce qui va se
@@ -32,6 +33,28 @@ plutôt que d'ouvrir un formulaire qui envoie du courrier à n'importe qui sans 
 
 Un effacement qu'un module n'a pas pu terminer garde la demande : la page dit de réessayer dans un moment, avec le même
 lien, jusqu'à son expiration ; les effaceurs sont idempotents.
+
+## Une rectification
+
+Une personne sans compte n'a pas de formulaire où corriger ses renseignements : le bundle porte ses mots à la personne
+qui répond aux demandes. Le formulaire offre une rectification dès que `rectification.to` nomme une boîte de courriel,
+ou `rectification.inbox` un service de l'application :
+
+```yaml
+phil_privacy:
+    guest_requests:
+        enabled: true
+        rectification:
+            to: 'Privacy <privacy@example.org>'   # or inbox: App\Privacy\RectificationTickets
+```
+
+Le lien ouvre une page qui demande ce qui est inexact et ce qui devrait y être écrit, en 2 000 caractères au plus ; un
+texte vide montre la page de nouveau avec son erreur, le lien restant valide. Le texte va au `RectificationInbox`, la
+demande est retirée, et la page dit que la correction est envoyée. `MailerRectificationInbox` l'envoie tout de suite
+par les transports du service de courriel à `rectification.to`, depuis `from` ou l'en-tête `From` global du Mailer, son
+`Reply-To` étant l'adresse vérifiée, avec la date à laquelle répondre : 30 jours selon la Loi 25 du Québec, un mois
+selon le RGPD. Les mots de la personne ne sont jamais journalisés. Tant qu'aucune des deux clés n'est fixée, le
+formulaire n'offre pas de rectification et en refuse une par `400`.
 
 ## Les protections
 
@@ -103,6 +126,8 @@ le secret hors de tout journal et de toute file.
 | `subjects` | `null` | Identifiant de service d'un `GuestSubjects`. |
 | `store` | `null` | Identifiant de service d'un `GuestRequestStore` ; `null`, la table du bundle. |
 | `cache` | `cache.app` | Le réservoir de cache où les limites sont comptées. |
+| `rectification.to` | `null` | La boîte de courriel où vont les rectifications ; vérifiée à la construction. |
+| `rectification.inbox` | `null` | Identifiant de service d'un `RectificationInbox`, au lieu de la boîte de courriel. |
 | `per_client` | `{ limit: 5, interval: '1 hour' }` | La limite par client. |
 | `per_address` | `{ limit: 3, interval: '1 day' }` | La limite par adresse. |
 

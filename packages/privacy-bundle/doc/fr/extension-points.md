@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=15a755c37c5b70d4390c096f04aaec7803f270ef1390a230d5632584ce1bde56 -->
+<!-- phil-dev source-sha256=0d82458b7c44249ed8622cf9e57e825e371512eb12961f378c17d0c06acbabcd -->
 # Points d'extension
 
 Toute interface du bundle est un contrat, sous `Phil\PrivacyBundle\Application\Contract`, ou sous
@@ -289,6 +289,20 @@ de suite, jamais par une file de messages, et ne l'écrivez jamais dans un journ
 `subjectOf(string $email): DataSubject` dit sur quel identifiant les modules indexent les enregistrements d'une adresse
 vérifiée. Le défaut, `EmailGuestSubjects`, est l'adresse elle-même. Nommez-en un autre avec `guest_requests.subjects`.
 
+## `RectificationLinks`
+
+`links(DataSubject $subject): list<RectificationLink>` liste les formulaires d'un module où un membre corrige ce qu'il
+garde à son sujet, montrés sous « Corriger mes renseignements » dans la page des préférences ; aucun quand le module ne
+garde rien sur la personne qu'elle puisse corriger. L'autoconfiguration l'étiquette `phil_privacy.rectification_links`.
+Voir [preferences.md](preferences.md#corriger-mes-renseignements).
+
+## `RectificationInbox`
+
+`receive(GuestRectification $rectification)` reçoit ce qu'une personne sans compte demande de corriger : l'identifiant
+de la demande, l'adresse vérifiée, le texte et ses dates. Ne journalisez jamais le texte. Le défaut est
+`MailerRectificationInbox`, avec `guest_requests.rectification.to` ; nommez-en un autre, comme une file de billets, avec
+`guest_requests.rectification.inbox`.
+
 ## `IncidentRegister`
 
 Le registre des incidents de confidentialité. La table du bundle est le défaut ; nommez-en un autre avec
@@ -436,6 +450,7 @@ travail en une seule transaction.
 | `monolog.processor` | MonologBundle | L'étiquette que le bundle met sur le processeur. |
 | `phil_privacy.exporter`, `phil_privacy.eraser` | le bundle | Données par l'autoconfiguration à chaque service qui implémente `PersonalDataExporter` ou `PersonalDataEraser` (`PhilPrivacyBundle::EXPORTER_TAG`, `ERASER_TAG`). Ne les ajoutez pas à la main à un service autoconfiguré : le module serait compté deux fois, et `MisconfiguredPrivacy::duplicateModule()` levée. |
 | `Phil\PrivacyBundle\Application\SubjectExport`, `SubjectErasure` | le bundle | Services publics sur ces étiquettes. |
+| `phil_privacy.rectification_links` | le bundle | Donnée par l'autoconfiguration à chaque service qui implémente `RectificationLinks` (`PhilPrivacyBundle::RECTIFICATION_TAG`) ; `RectificationForms` les liste dans la page des préférences. |
 | `Phil\PrivacyBundle\Application\Register\ProcessingRegister` | le bundle | Service public sur `retention_schedule_source`, s'il y en a une. |
 | `phil:privacy:export`, `phil:privacy:erase`, `phil:privacy:register` | le bundle | Commandes, enregistrées avec Symfony Console. |
 | `phil_privacy.anonymizer` | le bundle | Donnée par `#[AsAnonymizer]` avec son attribut `type` (`PhilPrivacyBundle::ANONYMIZER_TAG`). |

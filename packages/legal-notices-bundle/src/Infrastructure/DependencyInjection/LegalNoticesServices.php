@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\LegalNoticesBundle\Infrastructure\DependencyInjection;
 
+use Phil\LegalNotices\BackupRotation;
 use Phil\LegalNotices\Contract\BodyRenderer;
 use Phil\LegalNotices\Contract\ConsentCategories;
 use Phil\LegalNotices\Contract\DocumentSource;
@@ -15,6 +16,7 @@ use Phil\LegalNotices\LegalDocumentVersion;
 use Phil\LegalNotices\LegalNotices;
 use Phil\LegalNotices\PlainTextBody;
 use Phil\LegalNotices\SiteIdentity;
+use Phil\LegalNoticesBundle\Infrastructure\Backup\BackupRetentionDurations;
 use Phil\LegalNoticesBundle\Infrastructure\Body\MarkupBody;
 use Phil\LegalNoticesBundle\Infrastructure\Consent\ConfiguredConsentCategories;
 use Phil\LegalNoticesBundle\Infrastructure\Console\AnnounceCommand;
@@ -49,6 +51,7 @@ use Twig\Extra\String\StringExtension;
  * categories are checked here, and so are the fields each published document requires, so that a mistake fails the
  * container build rather than the first request; an option that needs a package which is not installed fails it too.
  *
+ * @phpstan-type BackupsConfig array{enabled: bool|null, id: string, interval: string, labels: array<string, string>}
  * @phpstan-type Version array{number: int, format: string, state: string, published_at: string|null, effective_at: string|null, bodies: array<string, string>, files: array<string, string>, summaries: array<string, string>}
  * @phpstan-type Config array{
  *     clock: string,
@@ -56,7 +59,7 @@ use Twig\Extra\String\StringExtension;
  *     identity: array<string, string|null>,
  *     source: string|null,
  *     documents: array<string, list<Version>>,
- *     retention: array{source: string|null, personal_only: bool, labels: array<string, array<string, string>>},
+ *     retention: array{source: string|null, personal_only: bool, labels: array<string, array<string, string>>, backups: BackupsConfig},
  *     consent: array{source: string|null, categories: array<string, array{necessary: bool, labels: array<string, string>, descriptions: array<string, string>, cookies: list<string>}>},
  *     markup: string|null,
  *     pages: array{layout: string, retention_section: bool, consent_section: bool, kit_subdirectory: string|null},
@@ -77,6 +80,12 @@ final class LegalNoticesServices
     public const string INTL_EXTENSION = 'phil_legal_notices.twig.intl_extension';
 
     public const string STRING_EXTENSION = 'phil_legal_notices.twig.string_extension';
+
+    /** What the backups keep, unless the configuration words it. */
+    public const array BACKUP_LABELS = [
+        'en' => 'Backups of the database and of the files',
+        'fr' => 'Copies de sauvegarde de la base de données et des fichiers',
+    ];
 
     private function __construct()
     {
@@ -245,10 +254,12 @@ final class LegalNoticesServices
     }
 
     /**
-     * @param array{source: string|null, personal_only: bool, labels: array<string, array<string, string>>} $retention
+     * @param array{source: string|null, personal_only: bool, labels: array<string, array<string, string>>, backups: BackupsConfig} $retention
      */
     private static function retention(ContainerBuilder $container, array $retention): void
     {
+        self::backups($container, $retention['backups']);
+
         if (null === $retention['source']) {
             return;
         }
@@ -260,6 +271,23 @@ final class LegalNoticesServices
         $container->register(ScheduleRetentionDurations::class, ScheduleRetentionDurations::class)
             ->setArguments([new Reference($retention['source']), $retention['labels'], $retention['personal_only']]);
         $container->setAlias(RetentionDurations::class, ScheduleRetentionDurations::class);
+    }
+
+    /**
+     * The line of the backups, whose rotation `BackupRetentionPass` reads once every extension is loaded.
+     *
+     * @param BackupsConfig $backups
+     */
+    private static function backups(ContainerBuilder $container, array $backups): void
+    {
+        if (false === $backups['enabled']) {
+            return;
+        }
+
+        $container->setParameter(BackupRetentionPass::REQUIRED, true === $backups['enabled']);
+        $labels = [...self::BACKUP_LABELS, ...$backups['labels']];
+        $container->register(BackupRetentionDurations::class, BackupRetentionDurations::class)
+            ->setArguments([new Definition(BackupRotation::class, ['$interval' => $backups['interval']]), $backups['id'], $labels['en'] ?? self::BACKUP_LABELS['en'], $labels]);
     }
 
     /**

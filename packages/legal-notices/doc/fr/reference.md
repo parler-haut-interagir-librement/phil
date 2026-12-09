@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3c3735ca2a165366751a50245e2f65eb7ffabd76bb238a7c7d155c991a25c586 -->
+<!-- phil-dev source-sha256=de2ef36a62b7ff297b543af29f2fc09e132f2fb9d0bffce400c938732847b12f -->
 # Référence
 
 Tous les types se trouvent dans `Phil\LegalNotices` ; les ports dans `Contract`, l'exception dans `Exception`,
@@ -106,6 +106,31 @@ les semaines aux autres parties, et ne peut pas être une durée nulle.
 `ConsentCategory($key, $necessary, $labels, $descriptions, $cookies)` a une clé de lettres minuscules, de chiffres et de
 `_`, un nom dans au moins une locale, et 100 noms de témoins au plus. Chaque nom est un jeton de témoin où `*` remplace
 n'importe quelle fin.
+
+## Sauvegardes
+
+`BackupRotation($last, $daily, $weekly, $monthly, $interval = 'P1D')` décrit la rotation des sauvegardes d'un site : les
+`last` sauvegardes les plus récentes, et la plus récente de chacun des `daily` derniers jours, des `weekly` dernières
+semaines et des `monthly` derniers mois, prises chaque `interval`. `longest()` est la plus longue durée de garde d'une
+sauvegarde, en durée ISO 8601 : une règle qui garde `n` sauvegardes les garde à au plus `n` périodes d'écart, sa propre
+période ou l'intervalle quand les sauvegardes sont plus rares, et la règle la plus longue l'emporte.
+
+| Rotation | `longest()` |
+|---|---|
+| `last: 3, daily: 7, weekly: 4, monthly: 12` | `P12M` |
+| `last: 8`, chaque `PT6H` | `PT48H` |
+| `daily: 7`, chaque `P1W` | `P7W` |
+| rien | `null` : aucune sauvegarde n'est retirée |
+
+La durée est une borne supérieure, pour qu'une politique de confidentialité ne dise jamais moins que ce qui est gardé.
+`retention($id, $label, $labels)` donne la ligne de la politique : `Fixed` avec cette durée, ou `Indefinite` quand la
+rotation n'en retire aucune. Un compte négatif est refusé avec la raison `backup_rotation`, un intervalle qui n'est pas
+une durée avec `duration`, et une durée de plus de quatre chiffres dans une partie avec `duration` quand elle est
+calculée.
+
+`ChainedRetentionDurations($sources)` liste les durées de plusieurs sources, source après source, comme le calendrier
+puis les sauvegardes ; deux durées du même identifiant sont refusées avec la raison `duplicate_retention`, puisque
+`${retention.<id>}` ne saurait pas laquelle il nomme.
 
 ## LegalNotices
 

@@ -6,14 +6,16 @@ namespace Phil\PrivacyBundle\Infrastructure\DependencyInjection;
 
 use Override;
 use Phil\PrivacyBundle\Infrastructure\Mailer\MailerGuestLinkSender;
+use Phil\PrivacyBundle\Infrastructure\Mailer\MailerRectificationInbox;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
 
 /**
- * Without `guest_requests.from`, the links of the requests without an account take the `From` the Mailer adds to every
- * email, `framework.mailer.headers.From`: the build fails when the Mailer adds none, rather than the first request.
+ * Without `guest_requests.from`, the links of the requests without an account and the rectifications sent to the
+ * mailbox of `guest_requests.rectification.to` take the `From` the Mailer adds to every email,
+ * `framework.mailer.headers.From`: the build fails when the Mailer adds none, rather than the first request.
  */
 final readonly class GlobalSenderPass implements CompilerPassInterface
 {
@@ -23,13 +25,21 @@ final readonly class GlobalSenderPass implements CompilerPassInterface
     #[Override]
     public function process(ContainerBuilder $container): void
     {
-        if (!$container->hasDefinition(MailerGuestLinkSender::class) || null !== ($container->getDefinition(MailerGuestLinkSender::class)->getArguments()[3] ?? null)) {
+        if (!$this->sendsWithoutFrom($container, MailerGuestLinkSender::class) && !$this->sendsWithoutFrom($container, MailerRectificationInbox::class)) {
             return;
         }
 
         if (!$this->hasGlobalFrom($container)) {
             throw new InvalidConfigurationException('phil_privacy.guest_requests.from is not set and the Mailer adds no "From" header: name the sender of the site once under framework.mailer.headers.From, or under phil_privacy.guest_requests.from, or a service of your own under guest_requests.sender.');
         }
+    }
+
+    /**
+     * Whether a mailer service of the bundle is defined without a sender of its own, its fourth argument.
+     */
+    private function sendsWithoutFrom(ContainerBuilder $container, string $id): bool
+    {
+        return $container->hasDefinition($id) && null === ($container->getDefinition($id)->getArguments()[3] ?? null);
     }
 
     private function hasGlobalFrom(ContainerBuilder $container): bool

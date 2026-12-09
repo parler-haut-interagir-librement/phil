@@ -14,6 +14,7 @@ use Phil\PrivacyBundle\Application\Contract\ConsentProofs;
 use Phil\PrivacyBundle\Application\Contract\CurrentDataSubject;
 use Phil\PrivacyBundle\Application\Contract\ExportArchive;
 use Phil\PrivacyBundle\Application\Contract\IncidentRegister;
+use Phil\PrivacyBundle\Application\Contract\RectificationLinks;
 use Phil\PrivacyBundle\Application\Contract\RetentionPurger;
 use Phil\PrivacyBundle\Application\Handler\AdvanceAccountDeletionHandler;
 use Phil\PrivacyBundle\Application\Handler\ProcessDueAccountDeletionsHandler;
@@ -105,6 +106,8 @@ final class RightsWiringTest extends TestCase
     public function testEveryRightIsOnByDefaultAndNothingIsWarned(): void
     {
         $container = $this->load([]);
+
+        self::assertTrue($container->getAutoconfiguredInstanceof()[RectificationLinks::class]->hasTag(RightsServices::RECTIFICATION_TAG));
 
         self::assertSame([true, true], $container->getDefinition(PrivacyRights::class)->getArguments());
         self::assertTrue($container->getDefinition(PrivacyRights::class)->isPublic());

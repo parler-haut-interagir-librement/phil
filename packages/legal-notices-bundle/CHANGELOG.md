@@ -6,6 +6,21 @@ All notable changes to `phil/legal-notices-bundle` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- The retention of the backups in the privacy policy, read from the rotation of phil/backup-bundle when the container
+  is built: the line `backups` (`retention.backups.id`), listed after the periods of the schedule and named in a body by
+  `${retention.backups}`, its period the longest rule of the rotation — `rotation: { daily: 7, weekly: 4, monthly: 12 }`
+  states "12 months" —, "kept with no set end" without a rotation. On by default when phil/backup-bundle is registered
+  (`retention.backups.enabled`); `retention.backups.interval` (`P1D`) says how often a backup is taken, and
+  `retention.backups.labels` what the backups keep. A rotation whose period cannot be written fails the build. See
+  [phil/backup-bundle](doc/integrations.md#philbackup-bundle). Requires `phil/legal-notices` 0.2.0-alpha, for
+  `BackupRotation` and `ChainedRetentionDurations`.
+
 ## 0.1.3-alpha - 2026-12-08
 
 ### Security

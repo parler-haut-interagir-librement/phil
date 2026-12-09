@@ -16,6 +16,7 @@ use Phil\PrivacyBundle\Application\Contract\ExportArchive;
 use Phil\PrivacyBundle\Application\Contract\ExportReadme;
 use Phil\PrivacyBundle\Application\Contract\IncidentRegister;
 use Phil\PrivacyBundle\Application\Contract\NoticeOrganisationSource;
+use Phil\PrivacyBundle\Application\Contract\RectificationLinks;
 use Phil\PrivacyBundle\Application\Contract\RetentionPurger;
 use Phil\PrivacyBundle\Application\EmailTracking\EmailTrackingConsents;
 use Phil\PrivacyBundle\Application\Erasure\ErasureRequests;
@@ -32,6 +33,7 @@ use Phil\PrivacyBundle\Application\Message\ProcessDueAccountDeletions;
 use Phil\PrivacyBundle\Application\Message\RunRetention;
 use Phil\PrivacyBundle\Application\PersonalDataDownload;
 use Phil\PrivacyBundle\Application\PrivacyRights;
+use Phil\PrivacyBundle\Application\Rectification\RectificationForms;
 use Phil\PrivacyBundle\Application\RetentionJob;
 use Phil\PrivacyBundle\Application\RetentionRun;
 use Phil\PrivacyBundle\Application\SubjectErasure;
@@ -96,7 +98,7 @@ use Symfony\Component\Workflow\StateMachine;
  *
  * @phpstan-type ConsentConfig array{version: string, cookie_name: string, lifetime: string, proofs: string|null, categories: array<array-key, array{necessary: bool, labels: array<string, string>, descriptions: array<string, string>}>}
  * @phpstan-type LimitConfig array{limit: int, interval: string}
- * @phpstan-type GuestConfig array{enabled: bool, link_lifetime: string, from: string|null, sender: string|null, subjects: string|null, store: string|null, cache: string, per_client: LimitConfig, per_address: LimitConfig}
+ * @phpstan-type GuestConfig array{enabled: bool, link_lifetime: string, from: string|null, sender: string|null, subjects: string|null, store: string|null, cache: string, rectification: array{to: string|null, inbox: string|null}, per_client: LimitConfig, per_address: LimitConfig}
  * @phpstan-type Config array{
  *     retention_schedule_source: string|null,
  *     retention: array{frequency: string, rules: array<array-key, RuleConfig>},
@@ -127,6 +129,11 @@ final class RightsServices
     public const string ERASER_TAG = 'phil_privacy.eraser';
 
     /**
+     * The tag of every module's rectification forms, `PhilPrivacyBundle::RECTIFICATION_TAG`.
+     */
+    public const string RECTIFICATION_TAG = 'phil_privacy.rectification_links';
+
+    /**
      * The name, in `kernel.bundles`, of symfony/security-bundle, whose presence turns the account deletions on by default.
      */
     public const string SECURITY_BUNDLE = 'SecurityBundle';
@@ -141,6 +148,7 @@ final class RightsServices
     public static function load(array $config, ServicesConfigurator $services, ContainerBuilder $builder, Reference $connection): ?Reference
     {
         $builder->registerForAutoconfiguration(RetentionPurger::class)->addTag(self::PURGER_TAG);
+        $builder->registerForAutoconfiguration(RectificationLinks::class)->addTag(self::RECTIFICATION_TAG);
         $clock = new Reference($config['pages']['clock']);
 
         $deletions = $config['account_deletion']['enabled'] ?? self::hasAccounts($builder);
@@ -396,6 +404,7 @@ final class RightsServices
             ->public()
             ->tag('controller.service_arguments');
 
+        $services->set(RectificationForms::class)->args([new TaggedIteratorArgument(self::RECTIFICATION_TAG)]);
         $services->set(SecurityCurrentDataSubject::class)->args([new Reference('security.token_storage')]);
         $services->alias(CurrentDataSubject::class, $config['current_subject'] ?? SecurityCurrentDataSubject::class);
         $services->set(PreferencesController::class)
@@ -407,6 +416,7 @@ final class RightsServices
                 new Reference(AccountDeletions::class, ContainerInterface::NULL_ON_INVALID_REFERENCE),
                 new Reference(PersonalDataDownload::class, ContainerInterface::NULL_ON_INVALID_REFERENCE),
                 new Reference(EmailTrackingConsents::class, ContainerInterface::NULL_ON_INVALID_REFERENCE),
+                new Reference(RectificationForms::class),
             ])
             ->public()
             ->tag('controller.service_arguments');

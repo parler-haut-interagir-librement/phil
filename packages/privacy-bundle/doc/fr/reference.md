@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9ddcf9646c61b0c03b14a0aa5b798b65818261b00b728957f016217f3c71c010 -->
+<!-- phil-dev source-sha256=99a1e519e70fe37982918ab45f26f981ed82e2b1cd8d2382b88b0eb702ebb3af -->
 # Référence de l'API
 
 Chaque type sous `Phil\PrivacyBundle\`, par couche. « Implémenté » veut dire implémenté et couvert par des tests
@@ -134,7 +134,14 @@ unitaires.
 | Type | Rôle | État |
 |---|---|---|
 | `GuestRequest` | Une demande sans compte ; `issue()`, `hash()`, `isExpired()`, `isOpenedBy()` | Implémenté |
-| `GuestRequestKind` | Énumération : `Access`, `Erasure` | Implémenté |
+| `GuestRequestKind` | Énumération : `Access`, `Erasure`, `Rectification` | Implémenté |
+| `GuestRectification` | Ce qu'une personne sans compte demande de corriger, de 1 à 2 000 caractères, avec la demande, son adresse et ses dates | Implémenté |
+
+### `Domain\Rectification`
+
+| Type | Rôle | État |
+|---|---|---|
+| `RectificationLink` | Le formulaire d'un module où un membre corrige ses renseignements : module, libellé, chemin du site ou adresse `http` ou `https` | Implémenté |
 
 ### `Domain\Incident`
 
@@ -188,7 +195,8 @@ unitaires.
 | `Export\ZipFile` | Une archive ZIP écrite en mémoire ; `add()`, `bytes()` | Implémenté |
 | `Export\ExportPackage` | L'archive d'une réponse d'accès ; `zip($sections)` | Implémenté ; branché |
 | `Export\PlainExportReadme` | Le README en anglais simple | Implémenté ; branché sans Twig |
-| `GuestRequest\GuestRequests` | Les demandes sans compte ; `submit()`, `open()`, `access()`, `erase()`, `erasesAsAWorkflow()`, `startErasure()` ; `WORKFLOW_RETENTION` | Implémenté ; branché une fois activé |
+| `GuestRequest\GuestRequests` | Les demandes sans compte ; `submit()`, `open()`, `access()`, `erase()`, `erasesAsAWorkflow()`, `startErasure()`, `acceptsRectifications()`, `rectify()` ; `WORKFLOW_RETENTION` | Implémenté ; branché une fois activé |
+| `Rectification\RectificationForms` | Les formulaires de chaque module, triés par module ; `of($subject)` | Implémenté ; branché |
 | `Erasure\ErasureRequests` | Le workflow d'effacement ; `inventory()`, `open()`, `openForGuest()`, `find()`, `progress()`, `run()`, `acknowledge()`, `giveUp()`, `replay()`, `fail()` ; `LEASE` | Implémenté ; branché quand `erasure_workflow.enabled` |
 | `GuestRequest\EmailGuestSubjects` | L'adresse vérifiée comme personne concernée | Implémenté ; branché une fois activé |
 | `PrivacyRights` | Quels droits sont actifs ; les deux phrases ; `warnings()` | Implémenté ; branché |
@@ -222,6 +230,8 @@ unitaires.
 | `GuestRequestStore` | `save()`, `find()`, `delete()`, `retain()`, `purgeExpired()` | Port ; `DbalGuestRequests` |
 | `GuestLinkSender` | `send($request, $token)` | Port ; `MailerGuestLinkSender` |
 | `GuestSubjects` | `subjectOf($email)` | Port ; `EmailGuestSubjects` |
+| `RectificationLinks` | `links($subject)` | Port |
+| `RectificationInbox` | `receive($rectification)` | Port ; `MailerRectificationInbox` |
 | `IncidentRegister` | `save()`, `find()`, `all()` | Port ; `DbalIncidentRegister` |
 | `IncidentHistory` | `revisions()` | Port ; `DbalIncidentRegister` |
 | `IncidentJournal` | `append()`, `journal()` | Port ; `DbalIncidentRegister` |
@@ -285,6 +295,7 @@ unitaires.
 | `Infrastructure\Database\DbalEmailTrackingConsents` | Les choix des membres sur les courriels suivis, une ligne chacun | Implémenté |
 | `Infrastructure\Database\UtcMoments` | Les instants des tables, en UTC et au seul format de la plateforme ; `text()`, `read()` | Implémenté |
 | `Infrastructure\Mailer\MailerGuestLinkSender` | Le lien envoyé tout de suite par les transports du service de courriel | Implémenté ; branché une fois activé |
+| `Infrastructure\Mailer\MailerRectificationInbox` | Une rectification envoyée tout de suite à la boîte de `guest_requests.rectification.to`, son `Reply-To` étant la personne | Implémenté ; branché quand cette clé est fixée |
 | `Infrastructure\Routing\GuestLinkOrigin` | Le lien généré sur `public_origin`, et le démarrage refusé en `prod` sans lui ni `framework.trusted_hosts` | Implémenté ; branché avec l'expéditeur par courriel |
 | `Infrastructure\Doctrine\PrivacySchemaListener` | Ajoute les tables qu'on lui donne, celles du paramètre `phil_privacy.tables`, au schéma généré | Implémenté |
 | `Infrastructure\Filesystem\EncryptedExportArchive` | Des fichiers scellés, privés, retirés à leur expiration | Implémenté |

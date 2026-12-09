@@ -34,6 +34,11 @@ phil_legal_notices:
         source: null                     # service id of a RetentionScheduleSource of phil/privacy-bundle
         personal_only: true              # only the rules that hold personal information
         labels: { R-001: { en: Your account, fr: Votre compte } }
+        backups:
+            enabled: null                # the rotation of phil/backup-bundle when it is registered
+            id: backups                  # ${retention.backups}
+            interval: P1D                # how often a backup is taken
+            labels: {}                   # what the backups keep, by locale
     consent:
         source: null                     # service id of a ConsentCategories, instead of the categories below
         categories:
@@ -73,6 +78,8 @@ The container build fails, naming the option, on:
 - a body given twice for a locale, a file that is missing, unreadable or larger than 256 KiB;
 - a document with a published or withdrawn version whose identity lacks a field it requires;
 - a consent category that breaks a rule;
-- `source` together with `documents`, and `retention.source` without phil/privacy-bundle.
+- `source` together with `documents`, and `retention.source` without phil/privacy-bundle;
+- `retention.backups.enabled: true` without phil/backup-bundle, a rotation whose period cannot be written, a bad label
+  of the backups.
 
 A `source` of the application is not read at build time: `phil:legal-notices:check` reports what its documents lack.

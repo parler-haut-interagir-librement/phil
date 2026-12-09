@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Phil\PrivacyBundle\Application\GuestRequest;
 
 use DateInterval;
+use LogicException;
 use Phil\EmailAddress\EmailAddress;
 use Phil\EmailAddress\Exception\InvalidEmailAddress;
 use Phil\PrivacyBundle\Application\Contract\GuestLinkSender;
 use Phil\PrivacyBundle\Application\Contract\GuestRequestStore;
 use Phil\PrivacyBundle\Application\Contract\GuestSubjects;
+use Phil\PrivacyBundle\Application\Contract\RectificationInbox;
 use Phil\PrivacyBundle\Application\Erasure\ErasureRequests;
 use Phil\PrivacyBundle\Application\Exception\ErasureIncomplete;
 use Phil\PrivacyBundle\Application\Exception\LockLost;
@@ -19,6 +21,8 @@ use Phil\PrivacyBundle\Application\Lock\HeldLock;
 use Phil\PrivacyBundle\Application\SubjectErasure;
 use Phil\PrivacyBundle\Application\SubjectExport;
 use Phil\PrivacyBundle\Domain\Erasure\ErasureRequest;
+use Phil\PrivacyBundle\Domain\Exception\InvalidPrivacyValue;
+use Phil\PrivacyBundle\Domain\GuestRequest\GuestRectification;
 use Phil\PrivacyBundle\Domain\GuestRequest\GuestRequest;
 use Phil\PrivacyBundle\Domain\GuestRequest\GuestRequestKind;
 use Phil\PrivacyBundle\Domain\Secret\KeyDerivation;
@@ -31,7 +35,7 @@ use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 
 /**
- * The access and erasure requests of people without an account, proven by a link sent to their address.
+ * The access, erasure and rectification requests of people without an account, proven by a link sent to their address.
  *
  * Guarded against abuse on every side:
  *
@@ -79,6 +83,7 @@ final readonly class GuestRequests
         string $linkLifetime = 'PT1H',
         ?LoggerInterface $logger = null,
         private ?ErasureRequests $workflow = null,
+        private ?RectificationInbox $rectifications = null,
     ) {
         $this->clientKey = KeyDerivation::key($secret, KeyDerivation::GUEST_REQUESTS_CLIENT);
         $this->addressKey = KeyDerivation::key($secret, KeyDerivation::GUEST_REQUESTS_ADDRESS);
@@ -93,9 +98,14 @@ final readonly class GuestRequests
      *
      * @throws TooManyGuestRequests when the client is over its limit
      * @throws InvalidEmailAddress  when the address cannot receive mail
+     * @throws LogicException       for a rectification while no inbox takes them
      */
     public function submit(GuestRequestKind $kind, string $address, string $client): void
     {
+        if (GuestRequestKind::Rectification === $kind && !$this->acceptsRectifications()) {
+            throw new LogicException('No RectificationInbox takes the rectifications asked without an account.');
+        }
+
         $limit = $this->perClient->create(hash_hmac('sha256', $client, $this->clientKey))->consume();
 
         if (!$limit->isAccepted()) {
@@ -176,6 +186,38 @@ final readonly class GuestRequests
             $this->logger->info('Request without an account {id} answered.', ['id' => $request->id]);
 
             return $reports;
+        });
+    }
+
+    /**
+     * Whether a person without an account may ask for a rectification: only when an inbox takes them.
+     */
+    public function acceptsRectifications(): bool
+    {
+        return $this->rectifications instanceof RectificationInbox;
+    }
+
+    /**
+     * Hands what the person asks to correct to the inbox, then removes the request; false when the link no longer opens a
+     * rectification request.
+     *
+     * @throws InvalidPrivacyValue when the text is empty or too long: the request stays, for the same link
+     */
+    public function rectify(string $id, string $token, string $correction): bool
+    {
+        $inbox = $this->rectifications;
+
+        if (!$inbox instanceof RectificationInbox) {
+            return false;
+        }
+
+        return true === $this->locked($id, $token, GuestRequestKind::Rectification, function (GuestRequest $request, HeldLock $lock) use ($inbox, $correction): bool {
+            $inbox->receive(new GuestRectification($request->id, $request->email, $correction, $request->requestedAt, $this->clock->now()));
+            $lock->renew();
+            $this->store->delete($request->id);
+            $this->logger->info('Request without an account {id} handed to the rectification inbox.', ['id' => $request->id]);
+
+            return true;
         });
     }
 

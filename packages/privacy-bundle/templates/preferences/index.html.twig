@@ -20,6 +20,18 @@
         </section>
     {% endif %}
 
+    {% if rectification_links|default([]) is not empty %}
+        <section>
+            <h2>{{ 'preferences.rectification.title'|trans({}, 'phil_privacy') }}</h2>
+            <p>{{ 'preferences.rectification.intro'|trans({}, 'phil_privacy') }}</p>
+            <ul>
+                {% for link in rectification_links %}
+                    <li><a href="{{ link.url }}">{{ link.label }}</a></li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+
     {% if email_tracking %}
         <section>
             <h2>{{ 'preferences.email_tracking.title'|trans({}, 'phil_privacy') }}</h2>

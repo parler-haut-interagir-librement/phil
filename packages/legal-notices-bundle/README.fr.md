@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=971a8d4033b182acab50269231090d735ad0ad7415105ca0e5506827102d976e -->
+<!-- phil-dev source-sha256=b9279245730f931453e987c1e0c1365c06fa37168333d6951eaab41333ecf664 -->
 # phil/legal-notices-bundle
 
 **Les mentions légales et la politique de confidentialité d'un site Symfony, versionnées, dans chaque locale, à
@@ -12,7 +12,8 @@ conteneur vérifie chaque version et refuse un document publié dont l'identité
 Les pages montrent la version en vigueur à `/legal` et `/privacy`, chaque version que voit le public à une adresse qui
 ne change jamais, `/legal/v2`, et l'historique des versions, en anglais et en français et dans chaque locale pour
 laquelle les routes sont montées. La politique de confidentialité liste les durées de conservation du calendrier de
-phil/privacy-bundle et les catégories de consentement des témoins ; son corps peut aussi les nommer par des espaces
+phil/privacy-bundle, la conservation des sauvegardes lue de la rotation de phil/backup-bundle et les catégories de
+consentement des témoins ; son corps peut aussi les nommer par des espaces
 réservés. La fonction Twig `phil_legal_notices_links()` donne les liens d'un pied de page, dont les politiques de
 phil/terms-bundle ; `phil:legal-notices:check` signale ce qui manque à un document public, et
 `phil:legal-notices:announce` distribue un événement pour chaque version publiée récemment.
@@ -27,7 +28,7 @@ phil/markup, chaque valeur insérée est échappée, et les services ne gardent 
 |---|---|
 | Configuration : identité, versions en ligne ou dans des fichiers, sources, conservation, consentement, pages, pied de page | Implémentée et testée |
 | Pages : la version en vigueur, chaque version, l'historique, dans chaque locale | Implémentées et testées |
-| Corps phil/markup, conservation de phil/privacy-bundle, catégories de consentement, liens de pied de page de phil/terms-bundle, pages de phil/sitemap-bundle, nœuds de phil/structured-data-bundle | Implémentés et testés |
+| Corps phil/markup, conservation de phil/privacy-bundle, rotation de phil/backup-bundle, catégories de consentement, liens de pied de page de phil/terms-bundle, pages de phil/sitemap-bundle, nœuds de phil/structured-data-bundle | Implémentés et testés |
 | `phil:legal-notices:check`, `phil:legal-notices:announce` et `DocumentPublished` | Implémentés et testés |
 | Les pages dessinées par les recettes `badge` et `table` du kit PHIL UX ou du kit Shadcn, chaque mot tiré des traductions, des listes dans la langue de la page | Implémentées et testées |
 | La recette Flex : le bundle enregistré, ses routes, une configuration avec deux brouillons et leurs corps | Implémentée et testée |

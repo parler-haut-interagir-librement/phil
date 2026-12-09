@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0917b7ba77edafce1bede7539ae3696307278d39aa6ebcdc9992bc23b976ecc5 -->
+<!-- phil-dev source-sha256=40989662fb34243a6120d4b05c3b2ae3df68b1091273fd8c97d2eeb18a1e0396 -->
 # phil/legal-notices
 
 **Les mentions légales et la politique de confidentialité d'un site, sous forme de documents versionnés dans chaque
@@ -36,6 +36,7 @@ sont dans `Contract` : `DocumentSource`, `BodyRenderer`, `RetentionDurations` et
 | `DocumentType`, `Field`, `PublicationState`, `SiteIdentity` et les champs qu'exige chaque document | Implémenté et testé |
 | `LegalDocumentVersion`, `DocumentHistory` : les versions, celle en vigueur, la prochaine, la liste publique | Implémenté et testé |
 | `RetentionDuration`, `RetentionKind`, `DurationWords` : les durées en toutes lettres en anglais et en français | Implémenté et testé |
+| `BackupRotation`, `ChainedRetentionDurations` : la conservation des sauvegardes tirée de leur rotation, listée après les autres durées | Implémentés et testés |
 | `ConsentCategory` | Implémenté et testé |
 | `Placeholders`, `PlainTextBody`, `LegalNotices`, `Problem`, `DocumentPublished` | Implémenté et testé |
 
