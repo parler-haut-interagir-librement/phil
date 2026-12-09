@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=de19523bcb9f5ac95a9f5a9242d01e69b29148e9f6104fe0493ee3239051e137 -->
+<!-- phil-dev source-sha256=5f93128f6e34adc553da2941769fbe4403ac6adb19ae451f5f2dd8e09fb912f6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,17 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.2-alpha.
+La prochaine version est la 0.4.0-alpha.
+
+### Modifié
+
+- Un brouillon scellé nomme son algorithme : `KeyManagementSealer` écrit un octet de format, `3`, et un octet
+  d'algorithme, `1` pour le chiffrement d'enveloppe du composant KeyManagement, devant l'enveloppe, tous deux
+  authentifiés avec le contenu devant son contexte (DM-1, agilité cryptographique). Les brouillons scellés avant,
+  l'enveloppe seule, s'ouvrent toujours ; ceux scellés maintenant ne s'ouvrent pas avec une version antérieure, qui
+  les supprime à la lecture.
+
+## 0.3.2-alpha - 2026-12-08
 
 ### Sécurité
 

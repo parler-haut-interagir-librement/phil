@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=556558c77d25e921dab677d3b68f792f9708ffc582ecbd6cbc940e0ec8927af1 -->
+<!-- phil-dev source-sha256=bb8893b77b7b1b29ac62984ac4feea0e227f0119a0ebd45cf0c6952f9fb81602 -->
 # Entrées et conservation
 
 ## Ce qui est conservé
@@ -53,8 +53,11 @@ par cette clé maîtresse du KMS (le client par défaut du composant, ou le clie
 chiffrée localement avec AES-256-GCM, l'id de l'entrée et le nom du champ étant authentifiés avec elle, de sorte
 qu'une valeur scellée copiée dans une autre entrée ou un autre champ ne s'ouvre pas. L'entrée nomme les champs scellés
 dans `sealed` ; une valeur scellée se lit `phs1.<key>.<envelope>`, le nom de la clé maîtresse et l'enveloppe en
-base64url, le premier octet de l'enveloppe, 2, nommant son format, de sorte qu'elle s'ouvre sous la clé avec laquelle
-elle a été scellée après que `sealing.key` change.
+base64url, de sorte qu'elle s'ouvre sous la clé avec laquelle elle a été scellée après que `sealing.key` change. Le
+premier octet de l'enveloppe nomme son format, 3, et le deuxième l'algorithme, 1 pour ce chiffrement d'enveloppe ; les
+deux sont authentifiés avec la valeur, de sorte qu'un algorithme ultérieur arrive comme un nouvel octet qu'aucun
+lecteur ne confond avec celui-ci. Les valeurs du format 2, scellées avant la 0.4.0-alpha sans octet d'algorithme,
+s'ouvrent toujours.
 
 ```yaml
 # config/packages/key_management.yaml

@@ -21,13 +21,19 @@ To change keys, keep the old one until the last set encrypted with it has been r
 | Bytes | Content |
 |---|---|
 | 7 | the magic `PHILBAK` |
-| 1 | the format version, `1` |
+| 1 | the format version, `2` |
+| 1 | the algorithm, `1`: libsodium's secret stream (`BackupAlgorithm::SecretStream`) |
 | 24 | the header of libsodium's secret stream (XChaCha20-Poly1305) |
 | for each chunk: 4 | the length of the chunk's ciphertext, big-endian |
 | for each chunk: length | the ciphertext of up to 64 KiB of the file, with its 17 bytes of tag and authentication |
 
-Each chunk is authenticated with the magic and the version as additional data, and the last one carries the stream's
-final tag; an empty file is one empty final chunk. A file of any size passes through a fixed amount of memory.
+Each chunk is authenticated with the magic, the version and the algorithm as additional data, and the last one carries
+the stream's final tag; an empty file is one empty final chunk. A file of any size passes through a fixed amount of
+memory.
+
+The algorithm byte lets a later algorithm, such as a hybrid post-quantum one, be added without a reader mistaking its
+files for these. Files of version 1, written before 0.2.0-alpha without the algorithm byte, still decrypt: their
+algorithm is the secret stream, and their additional data the magic and the version alone.
 
 ## What is refused
 
@@ -35,6 +41,7 @@ final tag; an empty file is one empty final chunk. A file of any size passes thr
 
 - a file that does not start with the magic: `… is not an encrypted backup.`;
 - another version: `… is encrypted in a format this version does not read.`;
+- an algorithm this version does not know: `… is encrypted with an algorithm this version does not read.`;
 - another key, a changed byte, chunks reordered, a file cut short — even at a chunk boundary, since the final tag is
   then missing —, or bytes after the final chunk: `… cannot be decrypted: the key is not the one it was encrypted
   with, or the file is damaged.`

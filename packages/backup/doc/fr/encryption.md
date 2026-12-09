@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f812ed165cde21eb6df8278a2dca27a174ac6635f6f2ed115548a142d2a0c321 -->
+<!-- phil-dev source-sha256=e66ff67fa3a80b7cbd994b2ac50eae3ff54c70ffd841c40485b499b6208ac8dc -->
 # Chiffrement
 
 ## Clés
@@ -23,14 +23,20 @@ avec elle soit sorti de la rotation.
 | Octets | Contenu |
 |---|---|
 | 7 | la signature `PHILBAK` |
-| 1 | la version du format, `1` |
+| 1 | la version du format, `2` |
+| 1 | l'algorithme, `1` : le flux secret de libsodium (`BackupAlgorithm::SecretStream`) |
 | 24 | l'en-tête du flux secret de libsodium (XChaCha20-Poly1305) |
 | pour chaque bloc : 4 | la longueur du texte chiffré du bloc, gros-boutiste |
 | pour chaque bloc : longueur | le texte chiffré d'au plus 64 Kio du fichier, avec ses 17 octets d'étiquette et d'authentification |
 
-Chaque bloc est authentifié avec la signature et la version comme données supplémentaires, et le dernier porte
-l'étiquette finale du flux ; un fichier vide est un seul bloc final vide. Un fichier de toute taille passe par une
+Chaque bloc est authentifié avec la signature, la version et l'algorithme comme données supplémentaires, et le dernier
+porte l'étiquette finale du flux ; un fichier vide est un seul bloc final vide. Un fichier de toute taille passe par une
 quantité fixe de mémoire.
+
+L'octet d'algorithme permet d'ajouter plus tard un autre algorithme, hybride post-quantique par exemple, sans qu'un
+lecteur confonde ses fichiers avec ceux-ci. Les fichiers de la version 1, écrits avant la 0.2.0-alpha sans octet
+d'algorithme, se déchiffrent toujours : leur algorithme est le flux secret, et leurs données supplémentaires la
+signature et la version seules.
 
 ## Ce qui est refusé
 
@@ -38,6 +44,7 @@ quantité fixe de mémoire.
 
 - un fichier qui ne commence pas par la signature : `… is not an encrypted backup.` ;
 - une autre version : `… is encrypted in a format this version does not read.` ;
+- un algorithme que cette version ne connaît pas : `… is encrypted with an algorithm this version does not read.` ;
 - une autre clé, un octet modifié, des blocs réordonnés, un fichier tronqué — même à la frontière d'un bloc, puisque
   l'étiquette finale manque alors —, ou des octets après le bloc final :
   `… cannot be decrypted: the key is not the one it was encrypted with, or the file is damaged.`

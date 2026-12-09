@@ -6,6 +6,18 @@ All notable changes to `phil/backup` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Changed
+
+- An encrypted backup names its algorithm: format version 2 adds, after the version, a byte of `BackupAlgorithm`, `1`
+  for libsodium's secret stream, authenticated with every chunk (DM-1, cryptographic agility). A later algorithm, such
+  as a hybrid post-quantum one, becomes a new case rather than a new guess. A file of an unknown algorithm is refused
+  with `… is encrypted with an algorithm this version does not read.` Files of version 1 still decrypt; files of
+  version 2 do not decrypt with an earlier release.
+
 ## 0.1.6-alpha - 2026-12-08
 
 ### Security

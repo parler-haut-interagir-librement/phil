@@ -6,6 +6,17 @@ All notable changes to `phil/forms-autosave` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.0-alpha.
+
+### Changed
+
+- A sealed draft names its algorithm: `KeyManagementSealer` writes a byte of format, `3`, and a byte of algorithm, `1`
+  for the KeyManagement component's envelope encryption, ahead of the envelope, both authenticated with the content
+  ahead of its context (DM-1, cryptographic agility). Drafts sealed before, the envelope alone, still open; drafts
+  sealed now do not open with an earlier release, which deletes them when read.
+
 ## 0.3.2-alpha - 2026-12-08
 
 ### Security

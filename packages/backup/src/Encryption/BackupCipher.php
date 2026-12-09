@@ -11,10 +11,11 @@ use Phil\Backup\Exception\BackupFailed;
  * Encrypts and decrypts backup files with libsodium's secret stream (XChaCha20-Poly1305), chunk by chunk, so that a
  * backup of any size passes through a fixed amount of memory.
  *
- * The file is the magic `PHILBAK`, one byte of format version, the stream header, then each chunk as its length on
- * four bytes, big-endian, and its ciphertext. Every chunk is authenticated, with the magic and the version as
- * additional data, and the last one carries the stream's final tag: a file altered, reordered, cut short or extended
- * is refused, as is one encrypted with another key.
+ * The file is the magic `PHILBAK`, one byte of format version, one byte of {@see BackupAlgorithm}, the stream header,
+ * then each chunk as its length on four bytes, big-endian, and its ciphertext. Every chunk is authenticated, with the
+ * magic, the version and the algorithm as additional data, and the last one carries the stream's final tag: a file
+ * altered, reordered, cut short or extended is refused, as is one encrypted with another key. Files of version 1,
+ * written before the algorithm byte, still decrypt: their algorithm is the secret stream.
  *
  * The target is written as a temporary file of its directory, readable by its owner from the moment it exists, then
  * renamed to the target in one step, replacing a file of that name: it never holds a part of the copy, and a failure
@@ -28,7 +29,11 @@ final readonly class BackupCipher
 
     private const string MAGIC = 'PHILBAK';
 
-    private const int VERSION = 1;
+    /** The version every file is written in. */
+    private const int VERSION = 2;
+
+    /** The version before the algorithm byte, read and never written: the secret stream is implied. */
+    private const int LEGACY_VERSION = 1;
 
     private const int CHUNK = 65536;
 
@@ -74,15 +79,7 @@ final readonly class BackupCipher
         $in = $this->open($source);
 
         $this->into($target, function ($out, string $file) use ($in, $source): void {
-            $prefix = $this->read($in, \strlen($this->prefix()));
-
-            if (!str_starts_with($prefix, self::MAGIC)) {
-                throw BackupFailed::because(\sprintf('%s is not an encrypted backup.', $source));
-            }
-
-            if ($this->prefix() !== $prefix) {
-                throw BackupFailed::because(\sprintf('%s is encrypted in a format this version does not read.', $source));
-            }
+            $prefix = $this->readPrefix($in, $source);
 
             $header = $this->read($in, \SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_HEADERBYTES);
 
@@ -96,7 +93,7 @@ final readonly class BackupCipher
                 // A length cut short reads as a smaller one, whose chunk then fails to authenticate; a length past the
                 // largest chunk is refused before anything that large is read.
                 $size = (int) hexdec(sodium_bin2hex($this->read($in, 4)));
-                $plain = $size > self::CHUNK + \SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_ABYTES ? false : sodium_crypto_secretstream_xchacha20poly1305_pull($state, $this->read($in, $size), $this->prefix());
+                $plain = $size > self::CHUNK + \SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_ABYTES ? false : sodium_crypto_secretstream_xchacha20poly1305_pull($state, $this->read($in, $size), $prefix);
 
                 if (false === $plain) {
                     throw $this->damaged($source);
@@ -207,7 +204,39 @@ final readonly class BackupCipher
 
     private function prefix(): string
     {
-        return self::MAGIC.\chr(self::VERSION);
+        return self::MAGIC.\chr(self::VERSION).\chr(BackupAlgorithm::current()->value);
+    }
+
+    /**
+     * The magic, the version and, from version 2, the algorithm: the additional data every chunk is authenticated with.
+     *
+     * @param resource $in
+     */
+    private function readPrefix($in, string $source): string
+    {
+        $prefix = $this->read($in, \strlen(self::MAGIC) + 1);
+
+        if (!str_starts_with($prefix, self::MAGIC)) {
+            throw BackupFailed::because(\sprintf('%s is not an encrypted backup.', $source));
+        }
+
+        $version = \ord(substr($prefix, -1)[0]);
+
+        if (self::LEGACY_VERSION === $version) {
+            return $prefix;
+        }
+
+        if (self::VERSION !== $version) {
+            throw BackupFailed::because(\sprintf('%s is encrypted in a format this version does not read.', $source));
+        }
+
+        $algorithm = $this->read($in, 1);
+
+        if (BackupAlgorithm::SecretStream !== BackupAlgorithm::tryFrom(\ord(($algorithm."\0")[0]))) {
+            throw BackupFailed::because(\sprintf('%s is encrypted with an algorithm this version does not read.', $source));
+        }
+
+        return $prefix.$algorithm;
     }
 
     private function damaged(string $file): BackupFailed

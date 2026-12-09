@@ -16,6 +16,7 @@ use Symfony\Component\KeyManagement\Ciphertext;
 use Symfony\Component\KeyManagement\DataKey;
 use Symfony\Component\KeyManagement\DataKeyGeneratorInterface;
 use Symfony\Component\KeyManagement\Envelope;
+use Symfony\Component\KeyManagement\EnvelopeEncrypter;
 use Symfony\Component\KeyManagement\Exception\DecryptionFailedException;
 use Symfony\Component\KeyManagement\Exception\InvalidArgumentException;
 use Symfony\Component\KeyManagement\Exception\KeyNotFoundException;
@@ -32,14 +33,14 @@ final class KeyManagementFieldSealerTest extends TestCase
         $sealer = new KeyManagementFieldSealer($this->kms(), 'k2026');
         $sealed = $sealer->seal('Asthma', 'phil_forms.entry.e1.health');
 
-        self::assertMatchesRegularExpression('/^phs1\.azIwMjY\.Ag[A-Za-z0-9_-]+$/D', $sealed);
+        self::assertMatchesRegularExpression('/^phs1\.azIwMjY\.AwE[A-Za-z0-9_-]+$/D', $sealed);
         self::assertStringNotContainsString('Asthma', $sealed);
         self::assertNotSame($sealed, $sealer->seal('Asthma', 'phil_forms.entry.e1.health'), 'a fresh data key each time');
         self::assertSame('Asthma', $sealer->open($sealed, 'phil_forms.entry.e1.health'));
-        self::assertSame('k2026', Envelope::fromBytes(substr($this->decode(explode('.', $sealed)[2]), 1))->keyId);
+        self::assertSame('k2026', Envelope::fromBytes(substr($this->decode(explode('.', $sealed)[2]), 2))->keyId);
         self::assertSame('Asthma', new KeyManagementFieldSealer($this->kms(), 'k2025')->open($sealed, 'phil_forms.entry.e1.health'), 'opened under the key it names, after the current key changes');
         self::assertSame('', $sealer->open($sealer->seal('', 'ctx'), 'ctx'));
-        self::assertSame(['phs1.', 2], [KeyManagementFieldSealer::PREFIX, KeyManagementFieldSealer::FORMAT]);
+        self::assertSame(['phs1.', 3, 2, 1], [KeyManagementFieldSealer::PREFIX, KeyManagementFieldSealer::FORMAT, KeyManagementFieldSealer::LEGACY_FORMAT, KeyManagementFieldSealer::ALGORITHM]);
 
         try {
             $sealer->open($sealed, 'phil_forms.entry.e2.health');
@@ -47,6 +48,28 @@ final class KeyManagementFieldSealerTest extends TestCase
         } catch (UnreadableValue $unreadableValue) {
             self::assertSame('The sealed value of phil_forms.entry.e2.health does not open.', $unreadableValue->getMessage());
             self::assertInstanceOf(DecryptionFailedException::class, $unreadableValue->getPrevious());
+        }
+    }
+
+    public function testAValueOfFormatTwoStillOpensAndNeitherFormatPassesForTheOther(): void
+    {
+        $encrypter = new EnvelopeEncrypter($this->kms());
+        $sealer = new KeyManagementFieldSealer($this->kms(), 'k2026');
+        $legacy = 'phs1.'.$this->encode('k2026').'.'.$this->encode("\2".$encrypter->encrypt('k2026', 'Asthma', 'ctx'));
+
+        self::assertSame('Asthma', $sealer->open($legacy, 'ctx'));
+
+        $current = $this->decode(explode('.', $sealer->seal('Asthma', 'ctx'))[2]);
+        $downgraded = 'phs1.'.$this->encode('k2026').'.'.$this->encode("\2".substr($current, 2));
+        $upgraded = 'phs1.'.$this->encode('k2026').'.'.$this->encode("\3\1".substr($this->decode(explode('.', $legacy)[2]), 1));
+
+        foreach (['a current value read as format 2' => $downgraded, 'a value of format 2 read as current' => $upgraded] as $case => $sealed) {
+            try {
+                $sealer->open($sealed, 'ctx');
+                self::fail($case);
+            } catch (UnreadableValue $unreadableValue) {
+                self::assertInstanceOf(DecryptionFailedException::class, $unreadableValue->getPrevious(), $case);
+            }
         }
     }
 
@@ -142,7 +165,7 @@ final class KeyManagementFieldSealerTest extends TestCase
     public function testAnEnvelopeThatDoesNotParseKeepsTheReason(): void
     {
         try {
-            new KeyManagementFieldSealer($this->kms(), 'k2026')->open('phs1.'.$this->encode('k2026').'.'.$this->encode("\2\x09junk"), 'ctx');
+            new KeyManagementFieldSealer($this->kms(), 'k2026')->open('phs1.'.$this->encode('k2026').'.'.$this->encode("\3\1\x09junk"), 'ctx');
             self::fail('A malformed envelope opened.');
         } catch (UnreadableValue $unreadableValue) {
             self::assertInstanceOf(InvalidArgumentException::class, $unreadableValue->getPrevious());
@@ -175,8 +198,11 @@ final class KeyManagementFieldSealerTest extends TestCase
         yield 'envelope with a space' => ['phs1.'.$key.'. '.$envelope];
         yield 'envelope of one character' => ['phs1.'.$key.'.A'];
         yield 'empty envelope' => ['phs1.'.$key.'.'];
-        yield 'another format' => ['phs1.'.$key.'.'.$encode("\3".substr($raw, 1))];
-        yield 'no format' => ['phs1.'.$key.'.'.$encode(substr($raw, 1))];
+        yield 'another format' => ['phs1.'.$key.'.'.$encode("\4".substr($raw, 1))];
+        yield 'another algorithm' => ['phs1.'.$key.'.'.$encode("\3\2".substr($raw, 2))];
+        yield 'no algorithm' => ['phs1.'.$key.'.'.$encode("\3".substr($raw, 2))];
+        yield 'the header alone' => ['phs1.'.$key.'.'.$encode("\3\1")];
+        yield 'no format' => ['phs1.'.$key.'.'.$encode(substr($raw, 2))];
         yield 'truncated envelope' => ['phs1.'.$key.'.'.$encode(substr($raw, 0, 20))];
         yield 'altered envelope' => ['phs1.'.$key.'.'.$encode(substr($raw, 0, -1).\chr(\ord($raw[\strlen($raw) - 1]) ^ 1))];
     }

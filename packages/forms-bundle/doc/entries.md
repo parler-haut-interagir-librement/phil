@@ -48,8 +48,10 @@ the bundle has no cryptography of its own: a fresh data key wrapped by that mast
 the component's default client, or the client `sealing.kms` names —, the value encrypted locally with AES-256-GCM,
 the entry's id and the field's name authenticated with it, so that a sealed value copied to another entry or field
 does not open. The entry names the sealed fields in `sealed`; a sealed value reads `phs1.<key>.<envelope>`, the
-master key's name and the envelope in base64url, the envelope's first byte, 2, naming its format, so that it opens
-under the key it was sealed with after `sealing.key` changes.
+master key's name and the envelope in base64url, so that it opens under the key it was sealed with after `sealing.key`
+changes. The envelope's first byte names its format, 3, and its second the algorithm, 1 for this envelope encryption;
+both are authenticated with the value, so that a later algorithm comes as a new byte no reader mistakes for this one.
+Values of format 2, sealed before 0.4.0-alpha without the algorithm byte, still open.
 
 ```yaml
 # config/packages/key_management.yaml
