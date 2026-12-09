@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4fa3ec696438abdd7d15c4a207c4b2e68150f4c074b4516c379f97df880f4012 -->
+<!-- phil-dev source-sha256=e01d22001abab610bb1780eacb057a2324ed01b3e27ab44ac8865c41313e89e0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,32 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.2-alpha.
+La prochaine version est la 0.1.3-alpha.
+
+### Ajouté
+
+- Les cibles de fuzz `mta-sts-policy` et `security-txt-comments` : une `MtaStsPolicy` est refusée, ou écrite en un
+  fichier qui tient exactement ses lignes et se relit en lui-même ; les commentaires de `security.txt` sont refusés, ou
+  écrits chacun sur sa ligne, sans ajouter de ligne ni de champ.
+
+### Sécurité
+
+- Un commentaire de `security.txt` refuse aussi les caractères de contrôle C1, dont NEL (U+0085), et les séparateurs de
+  ligne et de paragraphe (U+2028, U+2029) : certains lecteurs y voient la fin d'une ligne, après laquelle un commentaire
+  pourrait écrire un champ à lui.
+
+## 0.1.2-alpha - 2026-12-08
+
+### Ajouté
+
+- `security.txt` écrit les dix champs du registre de l'IANA des champs de security.txt : `CSAF`, des URL `https://`
+  d'un `provider-metadata.json` (OASIS CSAF 2.0), et `Bug-Bounty`, `True` ou `False`, après ceux de la RFC 9116, à
+  partir des options `csaf` et `bug_bounty`. `SecurityTxt::FIELDS` les énumère ; un test échoue quand le registre
+  tient un champ que le bundle n'écrit pas.
+- `security_txt.comments` : des lignes écrites en premier, chacune après un `#`, avant la signature quand le fichier
+  est signé ; un commentaire qui contient un caractère de contrôle, ou qui n'est pas en UTF-8, est refusé.
+- `mta-sts.txt` (RFC 8461) : la section `mta_sts`, désactivée par défaut, avec `mode` (`testing` par défaut), `mx` et
+  `max_age`, vérifiés à la construction du conteneur ; `MtaStsPolicy`.
 
 ### Modifié
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8ccc87cb31c16f9df31ea0c0bd7f49d02797123d6ca23bf3814d452d12e3cdf4 -->
+<!-- phil-dev source-sha256=4e6f4a3a74820d993e3f8bf7ebf97b32c199d1be8e75994a4a7116ec572b2ae0 -->
 # phil/well-known-bundle
 
 **Les adresses `/.well-known/` d'un site Symfony, chacune activée dans sa configuration.**
@@ -25,8 +25,8 @@ n'importe quel bundle ajoute un document en implémentant `WellKnownDocument` av
 
 | Partie | État |
 |---|---|
-| `security.txt` (RFC 9116 et les dix champs du registre de l'IANA), vérifié à la construction du conteneur, signé par un port | Implémenté et testé |
-| `mta-sts.txt` (RFC 8461) | Implémenté et testé |
+| `security.txt` (RFC 9116 et les dix champs du registre de l'IANA), vérifié à la construction du conteneur, signé par un port | Implémenté, testé et soumis au fuzzing |
+| `mta-sts.txt` (RFC 8461) | Implémenté, testé et soumis au fuzzing |
 | `change-password` | Implémenté et testé |
 | `gpc.json`, tant que phil/privacy-bundle est enregistré | Implémenté et testé |
 | WebFinger (RFC 7033) : ressources `acct:` et `https:`, `rel`, résolveurs | Implémenté, testé et soumis au fuzzing |

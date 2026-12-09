@@ -90,8 +90,8 @@ its values, which are still checked.
 | `expiry_warning_days` | `30` | 1 to 365: the days before `Expires` from which the health check is degraded ([Documents](documents.md#the-expiry-as-a-health-check)) |
 
 No value holds a space or a control character, and none is longer than 2,048 bytes. A comment holds spaces, but no
-control character, and is UTF-8. RFC 9116 advises an `Expires`
-less than a year away: a deployment that renews it renews the file. Since the date is checked when the container is
+control character (C0, DEL or C1) nor line or paragraph separator (U+2028, U+2029), and is UTF-8. RFC 9116 advises an
+`Expires` less than a year away: a deployment that renews it renews the file. Since the date is checked when the container is
 built, a container built before the date and kept after it serves a file that has expired; rebuilding it fails.
 
 ## mta_sts

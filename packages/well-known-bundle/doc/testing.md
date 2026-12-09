@@ -21,8 +21,15 @@ vendor/bin/phpunit packages/well-known-bundle/tests
 
 ## Fuzzing
 
-The `webfinger-query` target reads text nobody wrote as a WebFinger query: it returns a query whose resource reads
-back to the same URI, or throws `InvalidValue`, and nothing else. From the monorepo root:
+Each target throws `InvalidValue` on what it refuses, and nothing else:
+
+| Target | What it is given | What holds when it is not refused |
+|---|---|---|
+| `webfinger-query` | Text read as a WebFinger query | The resource reads back to the same URI |
+| `mta-sts-policy` | A mode, a `max_age` and MX patterns, one per line | The file holds exactly the lines of its policy, each ended by CRLF, and reads back to itself |
+| `security-txt-comments` | Comments of `security.txt`, separated by NUL | Each comment is written on its own line after a `#`, and none adds a line, a field or a character that may end a line |
+
+From the monorepo root:
 
 ```sh
 PHIL_DEV_PACKAGES=well-known-bundle composer fuzz

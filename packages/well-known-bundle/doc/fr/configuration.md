@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=daeaaa19d8c6d852e88ac013ba9cdd069606e0f916ef96cd49f3d1537cd5acb3 -->
+<!-- phil-dev source-sha256=127d51c9ace8319ca05be51b08b69ee540d70279f6c770215515645e8821d1f3 -->
 # Configuration
 
 Un exemple, avec chaque document activé ; les valeurs par défaut sont dans les tableaux ci-dessous.
@@ -91,8 +91,8 @@ désactive et garde ses valeurs, qui sont quand même vérifiées.
 | `expiry_warning_days` | `30` | De 1 à 365 : les jours avant `Expires` à partir desquels la vérification de santé est dégradée ([Documents](documents.md#lexpiration-comme-vérification-de-santé)) |
 
 Aucune valeur ne contient d'espace ni de caractère de contrôle, et aucune ne dépasse 2 048 octets. Un commentaire
-contient des espaces, mais aucun caractère de contrôle, et il est en UTF-8. La RFC 9116
-conseille un `Expires` à moins d'un an : un déploiement qui le renouvelle renouvelle le fichier. Comme la date est
+contient des espaces, mais aucun caractère de contrôle (C0, DEL ou C1) ni séparateur de ligne ou de paragraphe (U+2028,
+U+2029), et il est en UTF-8. La RFC 9116 conseille un `Expires` à moins d'un an : un déploiement qui le renouvelle renouvelle le fichier. Comme la date est
 vérifiée à la construction du conteneur, un conteneur construit avant la date et gardé après elle sert un fichier
 expiré ; le reconstruire échoue.
 
