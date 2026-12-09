@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d7bf98930109fb080c7505d30528820d40da5cda4e2431c3671d902fc1ba12d0 -->
+<!-- phil-dev source-sha256=03be17d2fd6e4062b7bd13691f63cfe2e40aea5f5f43e2f812f9718694b1bd9a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,15 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.4-alpha.
+La prochaine version est la 0.3.0-alpha.
+
+### Modifié
+
+- `fetch_metadata.mode` vaut `enforce` par défaut : une requête qu'envoie un autre site hors d'une navigation par `GET`
+  ou `HEAD` reçoit un `403` avant le pare-feu au lieu d'être journalisée et servie. `mode: observe` garde le
+  comportement de la 0.2 ; les [notes de mise à niveau](UPGRADE.fr.md) donnent les étapes.
+
+## 0.2.4-alpha - 2026-12-08
 
 ### Ajouté
 

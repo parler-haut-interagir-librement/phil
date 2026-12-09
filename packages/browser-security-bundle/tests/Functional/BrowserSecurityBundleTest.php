@@ -285,7 +285,7 @@ final class BrowserSecurityBundleTest extends KernelTestCase
         self::assertSame(200, $this->page('/images')->getStatusCode());
     }
 
-    public function testAFormPostedFromAnotherSiteStopsBeforeTheFirewall(): void
+    public function testAFormPostedFromAnotherSiteStopsBeforeTheFirewallByDefault(): void
     {
         $crossSite = ['HTTP_SEC_FETCH_SITE' => 'cross-site', 'HTTP_SEC_FETCH_MODE' => 'navigate', 'HTTP_SEC_FETCH_DEST' => 'document'];
 

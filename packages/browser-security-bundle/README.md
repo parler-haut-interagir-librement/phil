@@ -44,7 +44,7 @@ of each response.
 | Neighbouring security headers, by path and by page, profiler panel | Implemented and tested |
 | Overrides of every protection by route default, controller attribute and service | Implemented and tested |
 | HTTPS redirect and HSTS, signed cookies, external redirects, `Clear-Site-Data` at logout | Implemented and tested |
-| Fetch Metadata: cross-site requests refused outside a navigation, observed first | Implemented and tested |
+| Fetch Metadata: cross-site requests refused outside a navigation by default, or only observed | Implemented and tested |
 | The policy of user content: strict headers for uploaded files, by route, attribute or response | Implemented and tested |
 | Building the headers of a response | Benchmarked |
 
@@ -63,13 +63,14 @@ of each response.
 | [HTTPS](doc/https.md) | The redirect, HSTS, a proxy, and what Symfony does already. |
 | [Signed cookies](doc/cookies.md) | Signing, rotating the secret, one page. |
 | [External redirects](doc/redirects.md) | The allowed hosts, the three actions, one page. |
-| [Fetch Metadata](doc/fetch-metadata.md) | The cross-site requests refused before the firewall, observe then enforce, one route. |
+| [Fetch Metadata](doc/fetch-metadata.md) | The cross-site requests refused before the firewall, enforced by default, observed first, one route. |
 | [User content](doc/user-content.md) | The strict headers of an uploaded file, by route, by controller or by response. |
 | [Worker mode and profiler](doc/runtime.md) | What lives where during a request, `kernel.reset`, the profiler panel. |
 | [Extension points](doc/extension-points.md) | The ports, services and events an application uses or replaces. |
 | [ASVS 5.0 mapping](doc/asvs.md) | The requirements of chapter V3 the bundle meets, the tests that show them, and those left to the application. |
 | [Testing](doc/testing.md) | The tests, the mutation bar, the fuzz target and the benchmark. |
 | [Reference](doc/reference.md) | Every type of the bundle, with its role. |
+| [Upgrade](UPGRADE.md) | What changes from one minor version to the next, and what to do. |
 
 ## Quick start
 

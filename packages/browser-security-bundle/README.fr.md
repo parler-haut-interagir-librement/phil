@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b611010804ba04effe9a90fbf70d301a1d2fff9ca30dd1bb3a2c53ea256628a9 -->
+<!-- phil-dev source-sha256=4760527d22de24708206cc0c575cb7dfe6b9a14c268a546b0a9f6afcaf19f9bf -->
 # phil/browser-security-bundle
 
 **Les protections qu'une application Symfony demande au navigateur, en un seul bundle : une configuration, ajustable
@@ -47,7 +47,7 @@ le profileur montre la politique de chaque réponse.
 | En-têtes de sécurité voisins, par chemin et par page, panneau du profileur | Implémenté et testé |
 | Surcharges de chaque protection par valeur par défaut de route, attribut de contrôleur et service | Implémenté et testé |
 | Redirection HTTPS et HSTS, cookies signés, redirections externes, `Clear-Site-Data` à la déconnexion | Implémenté et testé |
-| Fetch Metadata : requêtes d'autres sites refusées hors d'une navigation, observées d'abord | Implémenté et testé |
+| Fetch Metadata : requêtes d'autres sites refusées hors d'une navigation par défaut, ou seulement observées | Implémenté et testé |
 | La politique du contenu d'usager : en-têtes stricts pour les fichiers téléversés, par route, attribut ou réponse | Implémenté et testé |
 | La construction des en-têtes d'une réponse | Mesurée par banc d'essai |
 
@@ -66,13 +66,14 @@ le profileur montre la politique de chaque réponse.
 | [HTTPS](doc/fr/https.md) | La redirection, HSTS, un mandataire, et ce que Symfony fait déjà. |
 | [Cookies signés](doc/fr/cookies.md) | La signature, la rotation du secret, une page. |
 | [Redirections externes](doc/fr/redirects.md) | Les hôtes permis, les trois actions, une page. |
-| [Fetch Metadata](doc/fr/fetch-metadata.md) | Les requêtes d'autres sites refusées avant le pare-feu, observer puis imposer, une route. |
+| [Fetch Metadata](doc/fr/fetch-metadata.md) | Les requêtes d'autres sites refusées avant le pare-feu, imposée par défaut, observée d'abord, une route. |
 | [Contenu d'usager](doc/fr/user-content.md) | Les en-têtes stricts d'un fichier téléversé, par route, par contrôleur ou par réponse. |
 | [Mode worker et profileur](doc/fr/runtime.md) | Ce qui vit où pendant une requête, `kernel.reset`, le panneau du profileur. |
 | [Points d'extension](doc/fr/extension-points.md) | Les ports, services et événements qu'une application utilise ou remplace. |
 | [Correspondance avec ASVS 5.0](doc/fr/asvs.md) | Les exigences du chapitre V3 que le bundle satisfait, les tests qui les démontrent et celles qui reviennent à l'application. |
 | [Tests](doc/fr/testing.md) | Les tests, le seuil de mutation, la cible de fuzzing et le banc d'essai. |
 | [Référence](doc/fr/reference.md) | Chaque type du bundle, avec son rôle. |
+| [Mise à niveau](UPGRADE.fr.md) | Ce qui change d'une version mineure à la suivante, et quoi faire. |
 
 ## Démarrage rapide
 

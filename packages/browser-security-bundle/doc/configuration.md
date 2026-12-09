@@ -105,7 +105,7 @@ phil_browser_security:
 
     fetch_metadata:                   # the requests of other sites, see Fetch Metadata
         enabled: true
-        mode: observe                 # observe logs and lets through; enforce answers 403 before the firewall
+        mode: enforce                 # enforce answers 403 before the firewall; observe logs and lets through
         same_site: true               # the other subdomains are trusted as the site itself
         exclude_paths: []             # prefixes of the paths other sites may reach
 

@@ -6,6 +6,16 @@ All notable changes to `phil/browser-security-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Changed
+
+- `fetch_metadata.mode` defaults to `enforce`: a request another site sends outside a navigation by `GET` or `HEAD` is
+  answered with `403` before the firewall instead of being logged and served. `mode: observe` keeps the behaviour of
+  0.2; the [upgrade notes](UPGRADE.md) give the steps.
+
 ## 0.2.4-alpha - 2026-12-08
 
 ### Added

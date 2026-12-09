@@ -662,21 +662,21 @@ final class PhilBrowserSecurityBundleTest extends TestCase
         self::assertSame('/home?x=1', $container->getDefinition(ExternalRedirectListener::class)->getArgument(2));
     }
 
-    public function testFetchMetadataIsObservedByDefaultBeforeTheFirewall(): void
+    public function testFetchMetadataIsEnforcedByDefaultBeforeTheFirewall(): void
     {
         $container = $this->load([]);
 
         self::assertEquals([true], $container->getDefinition(FetchMetadataPolicy::class)->getArguments());
-        self::assertEquals([new Reference(FetchMetadataPolicy::class), FetchMetadataMode::Observe, [], new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(FetchMetadataListener::class)->getArguments());
+        self::assertEquals([new Reference(FetchMetadataPolicy::class), FetchMetadataMode::Enforce, [], new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(FetchMetadataListener::class)->getArguments());
         self::assertSame(['kernel.event_listener' => [['event' => 'kernel.request', 'method' => 'onKernelRequest', 'priority' => 30]]], $container->getDefinition(FetchMetadataListener::class)->getTags());
     }
 
     public function testTheOptionsOfFetchMetadata(): void
     {
-        $container = $this->load(['fetch_metadata' => ['mode' => 'enforce', 'same_site' => false, 'exclude_paths' => ['/api']]]);
+        $container = $this->load(['fetch_metadata' => ['mode' => 'observe', 'same_site' => false, 'exclude_paths' => ['/api']]]);
 
         self::assertSame([false], $container->getDefinition(FetchMetadataPolicy::class)->getArguments());
-        self::assertSame(FetchMetadataMode::Enforce, $container->getDefinition(FetchMetadataListener::class)->getArgument(1));
+        self::assertSame(FetchMetadataMode::Observe, $container->getDefinition(FetchMetadataListener::class)->getArgument(1));
         self::assertSame(['/api'], $container->getDefinition(FetchMetadataListener::class)->getArgument(2));
     }
 
