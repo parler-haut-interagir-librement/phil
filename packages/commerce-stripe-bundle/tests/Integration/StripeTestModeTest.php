@@ -9,6 +9,7 @@ use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Model\Payment;
 use Phil\CommerceStripeBundle\Infrastructure\Payment\StripePaymentGateway;
 use Phil\CommerceStripeBundle\Infrastructure\Stripe\StripeApi;
+use Phil\CommerceStripeBundle\Infrastructure\Stripe\StripeEvent;
 use Phil\CommerceStripeBundle\Infrastructure\Stripe\StripeNotifications;
 use Phil\CommerceStripeBundle\Infrastructure\Stripe\WebhookSignature;
 use Phil\Money\Currency;
@@ -19,8 +20,9 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\NativeClock;
 
 /**
- * Against Stripe's test mode, over the network: a PaymentIntent created for a payment, read back, then cancelled. It
- * runs only with a test key in `PHIL_TEST_STRIPE_SECRET_KEY` (`sk_test_…`), and never with a live key.
+ * Against Stripe's test mode, over the network: a PaymentIntent created for a payment, read back, then cancelled; and
+ * a PaymentIntent authorized by Stripe's test card, then captured for part of it. It runs only with a test key in
+ * `PHIL_TEST_STRIPE_SECRET_KEY` (`sk_test_…`), and never with a live key.
  */
 #[CoversClass(StripePaymentGateway::class)]
 #[CoversClass(StripeApi::class)]
@@ -28,14 +30,8 @@ final class StripeTestModeTest extends TestCase
 {
     public function testAPaymentIntentInTestMode(): void
     {
-        $key = getenv('PHIL_TEST_STRIPE_SECRET_KEY');
-
-        if (!\is_string($key) || !str_starts_with($key, 'sk_test_')) {
-            self::markTestSkipped('Set PHIL_TEST_STRIPE_SECRET_KEY to a test key (sk_test_…) to run this test against Stripe.');
-        }
-
-        $api = new StripeApi(new SafeHttpClient(limits: StripeApi::limits()), $key);
-        $gateway = new StripePaymentGateway($api, new StripeNotifications(new WebhookSignature(['whsec_NotUsedByThisTestAtAll0001'], new NativeClock()), $api));
+        $api = $this->api();
+        $gateway = new StripePaymentGateway($api, $this->notifications($api));
         $order = Order::open('it-'.bin2hex(random_bytes(4)), Currency::of('CAD'));
         $payment = Payment::create($order, 'card', Money::of(1234, Currency::of('CAD')), new DateTimeImmutable());
 
@@ -48,5 +44,57 @@ final class StripeTestModeTest extends TestCase
         self::assertFalse($intent->bool('livemode'));
 
         self::assertSame('canceled', $api->post('/v1/payment_intents/'.$start->externalReference.'/cancel', [])->string('status'));
+    }
+
+    /**
+     * Authorized for 12.34 CAD by `pm_card_visa`, Stripe's test card, then captured for 10.00 CAD: Stripe receives
+     * what was captured, holds nothing more, and announces the capture with the amount received.
+     */
+    public function testAPartialCaptureInTestMode(): void
+    {
+        $api = $this->api();
+        $gateway = new StripePaymentGateway($api, $this->notifications($api), manualCapture: true);
+        $order = Order::open('it-'.bin2hex(random_bytes(4)), Currency::of('CAD'));
+        $payment = Payment::create($order, 'card', Money::of(1234, Currency::of('CAD')), new DateTimeImmutable());
+        $start = $gateway->start($payment, $order);
+        $payment->handOver($start);
+
+        $authorized = $api->post('/v1/payment_intents/'.$start->externalReference.'/confirm', ['payment_method' => 'pm_card_visa']);
+
+        self::assertSame('requires_capture', $authorized->string('status'));
+        self::assertSame(1234, $authorized->int('amount_capturable'));
+
+        $gateway->capture($payment, Money::of(1000, Currency::of('CAD')));
+        $captured = $api->get('/v1/payment_intents/'.$start->externalReference);
+
+        self::assertSame('succeeded', $captured->string('status'));
+        self::assertSame(1000, $captured->int('amount_received'));
+        self::assertSame(0, $captured->int('amount_capturable'));
+
+        $notification = StripeNotifications::interpret(StripeEvent::fromPayload(json_encode([
+            'id' => 'evt_partial_capture',
+            'object' => 'event',
+            'type' => 'payment_intent.succeeded',
+            'livemode' => false,
+            'data' => ['object' => ['id' => $captured->string('id'), 'object' => 'payment_intent', 'amount_received' => $captured->int('amount_received'), 'currency' => $captured->string('currency')]],
+        ], \JSON_THROW_ON_ERROR)));
+
+        self::assertSame(1000, $notification->amount?->minorUnits);
+    }
+
+    private function api(): StripeApi
+    {
+        $key = getenv('PHIL_TEST_STRIPE_SECRET_KEY');
+
+        if (!\is_string($key) || !str_starts_with($key, 'sk_test_')) {
+            self::markTestSkipped('Set PHIL_TEST_STRIPE_SECRET_KEY to a test key (sk_test_…) to run this test against Stripe.');
+        }
+
+        return new StripeApi(new SafeHttpClient(limits: StripeApi::limits()), $key);
+    }
+
+    private function notifications(StripeApi $api): StripeNotifications
+    {
+        return new StripeNotifications(new WebhookSignature(['whsec_NotUsedByThisTestAtAll0001'], new NativeClock()), $api);
     }
 }

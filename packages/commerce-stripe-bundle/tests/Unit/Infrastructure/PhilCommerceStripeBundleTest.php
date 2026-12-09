@@ -58,6 +58,7 @@ final class PhilCommerceStripeBundleTest extends TestCase
         $gateway = $container->getDefinition(StripePaymentGateway::class);
         self::assertSame(['card'], $gateway->getArgument(2));
         self::assertNull($gateway->getArgument(3));
+        self::assertFalse($gateway->getArgument(4));
 
         $notifications = $gateway->getArgument(1);
         self::assertInstanceOf(Definition::class, $notifications);
@@ -92,6 +93,7 @@ final class PhilCommerceStripeBundleTest extends TestCase
         self::assertInstanceOf(Definition::class, $pages);
         self::assertSame(CheckoutPages::class, $pages->getClass());
         self::assertSame(['https://shop.example/paid', 'https://shop.example/cart', 'Commande {order}'], $pages->getArguments());
+        self::assertFalse($gateway->getArgument(4));
 
         $terminal = $container->getDefinition(StripeTerminal::class);
         self::assertSame([[]], $terminal->getTag('phil_commerce_pos.payment_terminal'));
@@ -145,6 +147,22 @@ final class PhilCommerceStripeBundleTest extends TestCase
         $this->expectExceptionMessageIsOrContains('A hosted Stripe Checkout needs "online.checkout.success_url" and "online.checkout.cancel_url".');
 
         $this->load(['secret_key' => FakeStripe::SECRET_KEY, 'online' => ['checkout' => ['success_url' => 'https://shop.example/paid']]]);
+    }
+
+    public function testAManualCapture(): void
+    {
+        $container = $this->load(['secret_key' => FakeStripe::SECRET_KEY, 'online' => ['manual_capture' => true]]);
+
+        self::assertTrue($container->getDefinition(StripePaymentGateway::class)->getArgument(4));
+        self::assertNull($container->getDefinition(StripePaymentGateway::class)->getArgument(3));
+    }
+
+    public function testAManualCaptureIsNotForACheckout(): void
+    {
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessageIsOrContains('A hosted Stripe Checkout captures at once: "online.manual_capture" is for a PaymentIntent.');
+
+        $this->load(['secret_key' => FakeStripe::SECRET_KEY, 'online' => ['manual_capture' => true, 'checkout' => ['success_url' => 'https://shop.example/paid', 'cancel_url' => 'https://shop.example/cart']]]);
     }
 
     public function testACheckoutWithoutItsSuccessPage(): void

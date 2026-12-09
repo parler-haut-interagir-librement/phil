@@ -13,6 +13,7 @@ phil_commerce_stripe:
         enabled: true
         methods: ['card']
         webhook_secrets: ['%env(STRIPE_WEBHOOK_SECRET)%', '%env(default::STRIPE_WEBHOOK_SECRET_NEXT)%']
+        manual_capture: false
         checkout:
             enabled: false
             success_url: null
@@ -36,6 +37,7 @@ phil_commerce_stripe:
 | `online.enabled` | `true` | Registers the gateway of phil/commerce-bundle, tagged `phil_commerce.payment_gateway`. |
 | `online.methods` | `['card']` | The payment methods the gateway answers for: Stripe's payment method types, such as `card`, `link` or `acss_debit`. |
 | `online.webhook_secrets` | `[]` | The signing secrets of the online endpoint, `whsec_…`: one, or two while it is rolled; an empty or null value is left out. |
+| `online.manual_capture` | `false` | A PaymentIntent that only authorizes, for `Payments::capture()` to take part or all of it later ([online.md](online.md#capturing-later)); not with `online.checkout`. |
 | `online.checkout.enabled` | `false` | A hosted Checkout page instead of a PaymentIntent the page confirms. |
 | `online.checkout.success_url` | `null` | Required with Checkout: where the buyer goes once paid, an `https` address; `{order}` is the order number, `{CHECKOUT_SESSION_ID}` is left to Stripe. |
 | `online.checkout.cancel_url` | `null` | Required with Checkout: where the buyer goes back without paying; `{order}` is the order number. |

@@ -17,7 +17,7 @@ use Phil\Money\Money;
  * |---|---|
  * | `payment_intent.processing` | processing |
  * | `payment_intent.amount_capturable_updated` | authorized |
- * | `payment_intent.succeeded` | captured |
+ * | `payment_intent.succeeded` | captured, for its `amount_received` |
  * | `payment_intent.canceled` | cancelled |
  * | `checkout.session.completed` | captured when paid, processing while an asynchronous payment is on its way |
  * | `checkout.session.async_payment_succeeded` | captured |
@@ -110,7 +110,10 @@ final readonly class StripeNotifications
             default => PaymentEvent::Cancelled,
         };
 
-        return new StripeReading($event->id, $event->type, $what, $object, $paymentIntent);
+        // What was received, less than the amount when a capture took part of an authorization.
+        $captured = PaymentEvent::Captured === $what ? StripeAmount::read($object->int('amount_received'), $object->string('currency')) : null;
+
+        return new StripeReading($event->id, $event->type, $what, $object, $paymentIntent, $captured);
     }
 
     private static function checkout(StripeEvent $event): StripeReading

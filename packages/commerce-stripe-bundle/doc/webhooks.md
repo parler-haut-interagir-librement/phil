@@ -29,7 +29,7 @@ objects the bundle does not read.
 |---|---|
 | `payment_intent.processing` | processing |
 | `payment_intent.amount_capturable_updated` | authorized |
-| `payment_intent.succeeded` | captured |
+| `payment_intent.succeeded` | captured, for its `amount_received`: less than the amount once a capture took part of it |
 | `payment_intent.canceled` | cancelled |
 | `checkout.session.completed` | captured when paid; processing while an asynchronous payment is on its way |
 | `checkout.session.async_payment_succeeded` | captured |

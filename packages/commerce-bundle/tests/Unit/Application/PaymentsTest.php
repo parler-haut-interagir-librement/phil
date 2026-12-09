@@ -15,6 +15,7 @@ use Phil\CommerceBundle\Domain\Payment\OrderPaymentState;
 use Phil\CommerceBundle\Domain\Payment\PaymentState;
 use Phil\CommerceBundle\Domain\ValueObject\Sellable;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
+use Phil\CommerceBundle\Tests\Unit\Support\FakeCapturingGateway;
 use Phil\CommerceBundle\Tests\Unit\Support\FakeGateway;
 use Phil\CommerceBundle\Tests\Unit\Support\InMemoryPayments;
 use Phil\Money\Currency;
@@ -329,6 +330,100 @@ final class PaymentsTest extends TestCase
         }
 
         self::assertSame([], $this->card->refunds);
+    }
+
+    /**
+     * An authorized payment captured for less: the capture is asked of the gateway, recorded when the processor says it
+     * captured, and the rest, released, is left to pay.
+     */
+    public function testAnAuthorizedPaymentIsCapturedForLessAndTheRestIsReleased(): void
+    {
+        $gateway = new FakeCapturingGateway('card');
+        $payments = new Payments([$gateway], $this->repository);
+        $order = $this->order();
+        [$payment] = $payments->start($order, 'card', new DateTimeImmutable());
+        $payments->notify('card', 'evt_1|ref-1|authorized', ['x-signature' => ['ok']]);
+
+        $payments->capture($payment, $this->cad(600));
+
+        self::assertSame([[$payment->id, 600]], $gateway->captures);
+        self::assertSame(PaymentState::Authorized, $payment->state());
+        self::assertTrue($payments->summary($order)->payable()->isZero());
+
+        $payments->notify('card', 'evt_2|ref-1|captured|600', ['x-signature' => ['ok']]);
+
+        self::assertSame(PaymentState::Completed, $payment->state());
+        self::assertSame(600, $payment->amount->minorUnits);
+        self::assertSame(1_000, $payment->authorized->minorUnits);
+        self::assertSame(OrderPaymentState::PartiallyPaid, $payments->summary($order)->state());
+        self::assertSame(400, $payments->summary($order)->payable()->minorUnits);
+    }
+
+    public function testTheWholeAuthorizationMayBeCaptured(): void
+    {
+        $gateway = new FakeCapturingGateway('card');
+        $payments = new Payments([$gateway], $this->repository);
+        [$payment] = $payments->start($this->order(), 'card', new DateTimeImmutable());
+        $payments->notify('card', 'evt_1|ref-1|authorized', ['x-signature' => ['ok']]);
+
+        $payments->capture($payment, $this->cad(1_000));
+
+        self::assertSame([[$payment->id, 1_000]], $gateway->captures);
+    }
+
+    /**
+     * @return iterable<string, array{int, string}>
+     */
+    public static function refusedCaptures(): iterable
+    {
+        yield 'more than was authorized' => [1_001, 'A capture of 10.01 CAD is refused: it must be above zero and at most 10.00 CAD.'];
+        yield 'zero' => [0, 'A capture of 0.00 CAD is refused: it must be above zero and at most 10.00 CAD.'];
+        yield 'negative' => [-1, 'A capture of -0.01 CAD is refused: it must be above zero and at most 10.00 CAD.'];
+    }
+
+    #[DataProvider('refusedCaptures')]
+    public function testACaptureBeyondTheAuthorizationIsNotAsked(int $minorUnits, string $message): void
+    {
+        $gateway = new FakeCapturingGateway('card');
+        $payments = new Payments([$gateway], $this->repository);
+        [$payment] = $payments->start($this->order(), 'card', new DateTimeImmutable());
+        $payments->notify('card', 'evt_1|ref-1|authorized', ['x-signature' => ['ok']]);
+
+        try {
+            $payments->capture($payment, $this->cad($minorUnits));
+            self::fail('The capture was asked.');
+        } catch (PaymentRefused $paymentRefused) {
+            self::assertSame($message, $paymentRefused->getMessage());
+        }
+
+        self::assertSame([], $gateway->captures);
+    }
+
+    public function testOnlyAnAuthorizedPaymentIsCaptured(): void
+    {
+        $gateway = new FakeCapturingGateway('card');
+        $payments = new Payments([$gateway], $this->repository);
+        [$payment] = $payments->start($this->order(), 'card', new DateTimeImmutable());
+
+        try {
+            $payments->capture($payment, $this->cad(600));
+            self::fail('The capture was asked.');
+        } catch (PaymentRefused $paymentRefused) {
+            self::assertSame(\sprintf('The payment %s is processing: only an authorized payment is captured.', $payment->id), $paymentRefused->getMessage());
+        }
+
+        self::assertSame([], $gateway->captures);
+    }
+
+    public function testAGatewayThatCapturesItselfCapturesNothingLater(): void
+    {
+        [$payment] = $this->payments->start($this->order(), 'card', new DateTimeImmutable());
+        $this->payments->notify('card', 'evt_1|ref-1|authorized', ['x-signature' => ['ok']]);
+
+        $this->expectException(PaymentRefused::class);
+        $this->expectExceptionMessageIsOrContains('The gateway of the method "card" captures its payments itself: none is captured later.');
+
+        $this->payments->capture($payment, $this->cad(600));
     }
 
     /**

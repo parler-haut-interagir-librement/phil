@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c5c6ff27c097c98ec3fc4aae9acd506ce2db05d335bc70877f45998bbd882920 -->
+<!-- phil-dev source-sha256=869a41d42624a36131fa1a51a9b9a4cdb23feec7ab95c05768368827c8535409 -->
 <!-- phil-dev source-sha256=0000 -->
 # Webhooks
 
@@ -31,7 +31,7 @@ les `webhook_secrets` du côté. Stripe écrit les événements d'un point de te
 |---|---|
 | `payment_intent.processing` | en traitement |
 | `payment_intent.amount_capturable_updated` | autorisé |
-| `payment_intent.succeeded` | saisi |
+| `payment_intent.succeeded` | saisi, pour son `amount_received` : moins que le montant une fois qu'une capture en a pris une partie |
 | `payment_intent.canceled` | annulé |
 | `checkout.session.completed` | saisi lorsque payé ; en traitement tant qu'un paiement asynchrone est en route |
 | `checkout.session.async_payment_succeeded` | saisi |

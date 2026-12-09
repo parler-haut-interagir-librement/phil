@@ -1,8 +1,8 @@
-<!-- phil-dev source-sha256=bdb3ef6e926fe2748f9e9655f36f2e19b5e0e430ee843c382e68bb42b7f154dc -->
+<!-- phil-dev source-sha256=28241b4460e6a78e896af4ce0efb6463cc4b1373295d290910720011dd7df750 -->
 <!-- phil-dev source-sha256=0000 -->
 # Paiements en ligne
 
-`StripePaymentGateway` est le `PaymentGateway` de phil/commerce-bundle pour Stripe. `Payments::start()` crée le
+`StripePaymentGateway` est la `CapturingGateway` de phil/commerce-bundle pour Stripe. `Payments::start()` crée le
 paiement et le remet à la passerelle ; la passerelle demande à Stripe le montant du paiement et répond comment
 l'acheteur poursuit.
 
@@ -35,6 +35,34 @@ Par défaut, `start()` crée un PaymentIntent :
 Elle répond un `PaymentStart` nommé par l'identifiant du PaymentIntent, avec son secret client, que la page remet au
 Payment Element de Stripe pour confirmer le paiement. La page n'envoie jamais de montant : ce qui est prélevé est celui
 du paiement.
+
+## Capturer plus tard
+
+Avec `online.manual_capture`, le PaymentIntent ne fait qu'autoriser : il est créé avec `capture_method=manual`, et le
+paiement devient `Authorized` quand la notification `payment_intent.amount_capturable_updated` de Stripe le dit. Une
+fois la commande emballée ou expédiée, `Payments::capture()` en capture une partie ou la totalité :
+
+```yaml
+phil_commerce_stripe:
+    online:
+        manual_capture: true
+```
+
+```php
+$payments->capture($payment, Money::of(4_250, Currency::of('CAD')));
+```
+
+| Requête | Valeur |
+|---|---|
+| `POST /v1/payment_intents/<id>/capture` | Le PaymentIntent du paiement |
+| `amount_to_capture` | Le montant capturé, au plus le montant autorisé |
+| En-tête `Idempotency-Key` | `phil-capture-<payment id>` : Stripe ne capture un PaymentIntent qu'une fois, et une capture redemandée après un délai dépassé reçoit la même réponse |
+
+Stripe libère le reste de l'autorisation en faveur de l'acheteur. Sa notification `payment_intent.succeeded` porte le
+montant reçu, que la passerelle lit comme le montant capturé : le paiement est complété pour ce montant, et le reste
+redevient à payer sur la commande. Stripe garde l'autorisation d'une carte environ sept jours, après quoi il l'annule,
+et `payment_intent.canceled` annule le paiement. Une page Checkout hébergée capture aussitôt : `manual_capture` avec
+`checkout` échoue à la construction du conteneur.
 
 ## Une Checkout Session
 
@@ -71,7 +99,7 @@ un délai dépassé, une panne ou par un deuxième worker est fait une seule foi
 
 | Exception | Quand |
 |---|---|
-| `InvalidArgumentException` | Un paiement en `ISK` ou `UGX`, un remboursement dans une autre devise, une référence de l'autre mode |
-| `LogicException` | Un remboursement d'un paiement que Stripe n'a jamais pris |
+| `InvalidArgumentException` | Un paiement en `ISK` ou `UGX`, un remboursement ou une capture dans une autre devise, une référence de l'autre mode, une capture manuelle avec une page Checkout hébergée |
+| `LogicException` | Un remboursement ou une capture d'un paiement que Stripe n'a jamais pris |
 | `Stripe\Exception\StripeRequestFailed` | Stripe a refusé la requête — une carte refusée, une clé d'idempotence réutilisée avec d'autres paramètres — ou répondu autre chose ; son statut, son type, son code et l'identifiant de la requête |
 | `Stripe\Exception\StripeUnreachable` | Stripe n'a pas répondu en 30 secondes de silence ou en une minute au total ; on ne sait pas si la requête a été appliquée, et redemander avec la même clé est sans risque |

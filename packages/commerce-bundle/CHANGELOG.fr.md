@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0d3a075c0d2d0d09b6868f31d752818760b63719c3531d51609ee15f3fd92a62 -->
+<!-- phil-dev source-sha256=c62907433624fde32faf0268c9386cc21c5ec5e6d37e6ba37a2289f5e06e798a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,23 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.5.5-alpha.
+La prochaine version est la 0.5.6-alpha.
+
+### Ajouté
+
+- Capturer plus tard, une partie ou la totalité d'une autorisation : `Payments::capture(Payment, Money)` demande à la
+  passerelle d'un paiement `Authorized` de capturer un montant au-dessus de zéro et d'au plus celui du paiement, par le
+  nouveau port `Application\Port\CapturingGateway`, une `PaymentGateway` avec `capture()` ; toute autre passerelle,
+  tout autre état ou montant est refusé par `PaymentRefused` (`notCapturable()`, `captureNotSupported()`, `amount()`).
+  Rien ne change avant que la notification du processeur dise qu'il a capturé.
+- Une notification `Captured` peut porter le montant capturé (`PaymentNotification::of()`) ; une capture de moins que
+  le montant du paiement y ramène `Payment::$amount`, pour que le reste, libéré par le processeur, redevienne à payer
+  sur la commande et ne soit plus remboursable. `Payment::$authorized` garde ce qui a été autorisé. Une capture de plus
+  que le montant, de zéro ou dans une autre devise est refusée comme tout passage qui ne s'applique pas.
+- Une colonne `authorized` de `phil_commerce_payment`, nullable, remplie quand une capture dit ce qu'elle a pris ;
+  générez sa migration avec `doctrine:migrations:diff`.
+
+## 0.5.5-alpha - 2026-12-08
 
 ### Ajouté
 

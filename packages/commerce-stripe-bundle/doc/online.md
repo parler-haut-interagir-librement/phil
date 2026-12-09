@@ -1,6 +1,6 @@
 # Online payments
 
-`StripePaymentGateway` is the `PaymentGateway` of phil/commerce-bundle for Stripe. `Payments::start()` creates the
+`StripePaymentGateway` is the `CapturingGateway` of phil/commerce-bundle for Stripe. `Payments::start()` creates the
 payment and hands it to the gateway; the gateway asks Stripe for the payment's amount and answers how the buyer goes
 on.
 
@@ -32,6 +32,34 @@ By default `start()` creates a PaymentIntent:
 
 It answers a `PaymentStart` named by the PaymentIntent's id, with its client secret, which the page hands to Stripe's
 Payment Element to confirm the payment. The page never sends an amount: what is charged is the payment's.
+
+## Capturing later
+
+With `online.manual_capture`, the PaymentIntent only authorizes: it is created with `capture_method=manual`, and the
+payment becomes `Authorized` when Stripe's `payment_intent.amount_capturable_updated` notification says so. Once the
+order is packed or shipped, `Payments::capture()` captures part or all of it:
+
+```yaml
+phil_commerce_stripe:
+    online:
+        manual_capture: true
+```
+
+```php
+$payments->capture($payment, Money::of(4_250, Currency::of('CAD')));
+```
+
+| Request | Value |
+|---|---|
+| `POST /v1/payment_intents/<id>/capture` | The payment's PaymentIntent |
+| `amount_to_capture` | The amount captured, at most the amount authorized |
+| `Idempotency-Key` header | `phil-capture-<payment id>`: Stripe captures a PaymentIntent once, and a capture asked again after a timeout gives the same answer |
+
+Stripe releases the rest of the authorization to the buyer. Its `payment_intent.succeeded` notification carries the
+amount received, which the gateway reads as the amount captured: the payment completes for that amount, and the rest
+is left to pay on the order. Stripe holds a card authorization for about seven days, after which it cancels it, and
+`payment_intent.canceled` cancels the payment. A hosted Checkout page captures at once: `manual_capture` with
+`checkout` fails when the container is built.
 
 ## A Checkout Session
 
@@ -67,7 +95,7 @@ recorded when Stripe's `refund.created` or `refund.updated` notification says it
 
 | Exception | When |
 |---|---|
-| `InvalidArgumentException` | A payment in `ISK` or `UGX`, a refund in another currency, a reference of the other mode |
-| `LogicException` | A refund of a payment Stripe never took |
+| `InvalidArgumentException` | A payment in `ISK` or `UGX`, a refund or a capture in another currency, a reference of the other mode, a manual capture with a hosted Checkout |
+| `LogicException` | A refund or a capture of a payment Stripe never took |
 | `Stripe\Exception\StripeRequestFailed` | Stripe refused the request — a card declined, an idempotency key reused with other parameters — or answered with something else; its status, type, code and request id |
 | `Stripe\Exception\StripeUnreachable` | Stripe did not answer within 30 seconds of silence or a minute in all; whether the request was applied is unknown, and asking again with the same key is safe |

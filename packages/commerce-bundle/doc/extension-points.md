@@ -13,6 +13,7 @@ contracts of the domain, the events and what a returns module builds on follow t
 | `UnitPriceResolver` | `phil_commerce.unit_price_resolver` | `OrderModifier`, at each line priced | A unit price other than the base price |
 | `OrderProcessor` | `phil_commerce.order_processor` | `OrderModifier`, after each change | Recomputes one type of adjustment |
 | `PaymentGateway` | `phil_commerce.payment_gateway` | `Payments` | One payment processor |
+| `CapturingGateway` | `phil_commerce.payment_gateway` | `Payments` | A processor that authorizes first and captures later |
 | `SellableAvailability` | `phil_commerce.sellable_availability` | `OrderModifier`, at each line added and each change of channel; `SellableOffers`, for the pages | What a channel offers of something |
 | `SellableOptions` | `phil_commerce.sellable_options` | `LineOptions`, for `OrderModifier` and `OptionSupplementProcessor` | The options of what is sold |
 | `OptionDrawer` | `phil_commerce.option_drawer` | `OptionDraws`, once the order is paid | Draws an option's value for one unit |
@@ -150,6 +151,23 @@ Invariants:
   the refund under its key, as the notification's id: `Payments::refund()` then finds the key applied
   (`Payment::hasApplied()`) and does nothing when the refund is asked again.
 - Keep the processor's credentials in the application's secrets, read by the adapter.
+
+## `CapturingGateway`
+
+A `PaymentGateway` whose payments may be authorized first and captured later, tagged as one.
+
+| Method | Contract |
+|---|---|
+| `capture(Payment $payment, Money $amount): void` | Asks the processor to capture part or all of an authorized payment and to release the rest; records nothing |
+
+Invariants:
+
+- **Called for an `Authorized` payment and an amount above zero and at most the payment's**, in its currency:
+  `Payments::capture()` checks them before it calls.
+- **Read the capture as `Captured` with the amount captured**, so that a capture for less lowers the payment to it;
+  a notification without an amount captures the whole payment.
+- **Capture once**: a capture asked again for the same payment must not take the money twice. Hand the processor a
+  key of the payment's own, such as `capture-<payment id>`, as its idempotency key.
 
 ## `StockCommitments`
 

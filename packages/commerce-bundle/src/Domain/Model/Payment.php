@@ -21,6 +21,9 @@ use Symfony\Component\Uid\Uuid;
  * One payment of an order, through one method, named by a time-ordered UUID: an amount the server computed from the order, and the state its
  * processor's notifications move. An order may have several, for a split payment.
  *
+ * A payment **authorized, then captured for less** holds only what was captured: its amount is lowered to it, so that
+ * the rest, released by the processor, no longer counts towards the order; what was authorized stays readable.
+ *
  * **The state moves only by a notification its gateway has verified**, never by the buyer's return to the store,
  * and **each notification applies once**: its id is kept, so a replay changes nothing. A partial refund keeps
  * the payment completed; the last one makes it refunded.
@@ -39,12 +42,20 @@ final class Payment
         get => Money::of($this->amountMinorUnits, Currency::of($this->currencyCode));
     }
 
+    /** What the processor authorized: the amount, unless a capture took less. */
+    public Money $authorized {
+        get => Money::of($this->authorizedMinorUnits ?? $this->amountMinorUnits, Currency::of($this->currencyCode));
+    }
+
     public Money $refunded {
         get => Money::of($this->refundedMinorUnits, Currency::of($this->currencyCode));
     }
 
     #[ORM\Column(name: 'amount', type: 'bigint')]
     private int $amountMinorUnits;
+
+    #[ORM\Column(name: 'authorized', type: 'bigint', nullable: true)]
+    private ?int $authorizedMinorUnits = null;
 
     #[ORM\Column(name: 'refunded', type: 'bigint')]
     private int $refundedMinorUnits = 0;
@@ -248,7 +259,7 @@ final class Payment
         $this->state = match ($notification->event) {
             PaymentEvent::Processing => $this->from([PaymentState::New], PaymentState::Processing, $notification),
             PaymentEvent::Authorized => $this->from([PaymentState::New, PaymentState::Processing, PaymentState::Abandoned], PaymentState::Authorized, $notification),
-            PaymentEvent::Captured => $this->from([PaymentState::New, PaymentState::Processing, PaymentState::Authorized, PaymentState::Abandoned], PaymentState::Completed, $notification),
+            PaymentEvent::Captured => $this->capture($notification),
             PaymentEvent::Failed => $this->from([PaymentState::New, PaymentState::Processing, PaymentState::Authorized, PaymentState::Abandoned], PaymentState::Failed, $notification),
             PaymentEvent::Cancelled => $this->from([PaymentState::New, PaymentState::Processing, PaymentState::Authorized, PaymentState::Abandoned], PaymentState::Cancelled, $notification),
             PaymentEvent::Refunded => $this->refund($notification),
@@ -281,6 +292,29 @@ final class Payment
         }
 
         return $to;
+    }
+
+    private function capture(PaymentNotification $notification): PaymentState
+    {
+        $completed = $this->from([PaymentState::New, PaymentState::Processing, PaymentState::Authorized, PaymentState::Abandoned], PaymentState::Completed, $notification);
+        $captured = $notification->amount;
+
+        if (!$captured instanceof Money) {
+            return $completed;
+        }
+
+        if (!$captured->currency->equals($this->amount->currency)) {
+            throw PaymentRefused::currency($this->id, $this->amount->currency->code, $captured->currency->code);
+        }
+
+        if (!$captured->isPositive() || $captured->isGreaterThan($this->amount)) {
+            throw PaymentRefused::amount('A capture', $captured->toDecimal().' '.$captured->currency->code, $this->amount->toDecimal().' '.$this->amount->currency->code);
+        }
+
+        $this->authorizedMinorUnits = $this->amountMinorUnits;
+        $this->amountMinorUnits = $captured->minorUnits;
+
+        return $completed;
     }
 
     private function refund(PaymentNotification $notification): PaymentState

@@ -101,6 +101,94 @@ final class StripePaymentGatewayTest extends TestCase
         ], $request['body']);
     }
 
+    public function testAPaymentIntentThatOnlyAuthorizes(): void
+    {
+        $this->stripe->answerFixture('POST', '/v1/payment_intents', 'payment_intent');
+        $payment = $this->payment(1500);
+
+        $this->manualGateway()->start($payment, $this->order);
+
+        self::assertSame([
+            'amount' => '1500',
+            'currency' => 'cad',
+            'capture_method' => 'manual',
+            'payment_method_types' => ['card'],
+            'metadata' => ['phil_payment' => $payment->id, 'phil_order' => '1001', 'phil_channel' => 'online'],
+        ], $this->stripe->request(0)['body']);
+    }
+
+    public function testAManualCaptureIsNotForACheckout(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIsOrContains('A hosted Stripe Checkout captures at once: a manual capture is for a PaymentIntent.');
+
+        new StripePaymentGateway($this->stripe->api(), $this->stripe->notifications(), ['card'], new CheckoutPages('https://shop.example/paid', 'https://shop.example/cart'), true);
+    }
+
+    /**
+     * A capture of part of the authorization: Stripe releases the rest; asked twice, it is asked under the same key, so
+     * that Stripe captures once.
+     */
+    public function testACaptureOfPartOfTheAuthorization(): void
+    {
+        $this->stripe->answerFixture('POST', '/v1/payment_intents/pi_3QTestOnline0001/capture', 'payment_intent');
+        $this->stripe->answerFixture('POST', '/v1/payment_intents/pi_3QTestOnline0001/capture', 'payment_intent');
+
+        $payment = $this->started('pi_3QTestOnline0001');
+
+        $this->manualGateway()->capture($payment, Money::of(1_000, Currency::of('CAD')));
+        $this->manualGateway()->capture($payment, Money::of(1_000, Currency::of('CAD')));
+
+        self::assertCount(2, $this->stripe->requests);
+
+        foreach ($this->stripe->requests as $request) {
+            self::assertSame('POST', $request['method']);
+            self::assertSame('/v1/payment_intents/pi_3QTestOnline0001/capture', $request['path']);
+            self::assertSame('phil-capture-'.$payment->id, $request['headers']['idempotency-key']);
+            self::assertSame(['amount_to_capture' => '1000'], $request['body']);
+        }
+    }
+
+    public function testACaptureOfAPaymentNeverStarted(): void
+    {
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessageIsOrContains('A payment Stripe never took has nothing to capture.');
+
+        $this->manualGateway()->capture($this->payment(1500), Money::of(500, Currency::of('CAD')));
+    }
+
+    public function testACaptureInAnotherCurrency(): void
+    {
+        try {
+            $this->manualGateway()->capture($this->started('pi_3QTestOnline0001'), Money::of(500, Currency::of('USD')));
+            self::fail('A capture in another currency is refused.');
+        } catch (InvalidArgumentException $invalidArgumentException) {
+            self::assertSame('A capture is in the currency of its payment.', $invalidArgumentException->getMessage());
+        }
+
+        self::assertSame([], $this->stripe->requests);
+    }
+
+    public function testACaptureOfASessionAsksNothing(): void
+    {
+        try {
+            $this->gateway()->capture($this->started('cs_test_a1TestSession0001', 'https://checkout.stripe.com/c/pay/cs_test_a1TestSession0001'), Money::of(500, Currency::of('CAD')));
+            self::fail('A Checkout Session is not captured.');
+        } catch (InvalidArgumentException) {
+        }
+
+        self::assertSame([], $this->stripe->requests);
+    }
+
+    public function testACaptureRefusedByStripe(): void
+    {
+        $this->stripe->answerFixture('POST', '/v1/payment_intents/pi_3QTestOnline0001/capture', 'error_card_declined', 402);
+
+        $this->expectException(StripeRequestFailed::class);
+
+        $this->manualGateway()->capture($this->started('pi_3QTestOnline0001'), Money::of(500, Currency::of('CAD')));
+    }
+
     public function testStartingTwiceAsksWithTheSameKey(): void
     {
         $this->stripe->answerFixture('POST', '/v1/payment_intents', 'payment_intent');
@@ -326,6 +414,30 @@ final class StripePaymentGatewayTest extends TestCase
         yield 'canceled' => ['payment_intent.canceled', PaymentEvent::Cancelled];
     }
 
+    /**
+     * A PaymentIntent captured for part of its authorization says so by its `amount_received`.
+     */
+    public function testACaptureNotificationCarriesWhatWasReceived(): void
+    {
+        $notification = $this->read($this->manualGateway(), 'payment_intent.succeeded', FakeStripe::object('payment_intent', ['amount_received' => 1_000, 'capture_method' => 'manual', 'status' => 'succeeded']));
+
+        self::assertSame(PaymentEvent::Captured, $notification->event);
+        self::assertInstanceOf(Money::class, $notification->amount);
+        self::assertSame(1_000, $notification->amount->minorUnits);
+        self::assertSame('CAD', $notification->amount->currency->code);
+    }
+
+    /**
+     * Only a capture reads `amount_received`, here filled on an authorization to show it is not read.
+     */
+    public function testAnAuthorizationCarriesNoAmount(): void
+    {
+        $notification = $this->read($this->manualGateway(), 'payment_intent.amount_capturable_updated', FakeStripe::object('payment_intent', ['amount_capturable' => 1_500, 'amount_received' => 1_500, 'status' => 'requires_capture']));
+
+        self::assertSame(PaymentEvent::Authorized, $notification->event);
+        self::assertNull($notification->amount);
+    }
+
     public function testARefundNotificationOfAPaymentIntent(): void
     {
         $notification = $this->read($this->gateway(), 'refund.updated', FakeStripe::object('refund', ['metadata' => []]));
@@ -440,6 +552,11 @@ final class StripePaymentGatewayTest extends TestCase
     private function gateway(array $methods = ['card']): StripePaymentGateway
     {
         return new StripePaymentGateway($this->stripe->api(), $this->stripe->notifications(), $methods);
+    }
+
+    private function manualGateway(): StripePaymentGateway
+    {
+        return new StripePaymentGateway($this->stripe->api(), $this->stripe->notifications(), ['card'], manualCapture: true);
     }
 
     /**

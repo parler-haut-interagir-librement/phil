@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=07e1297299ecb70e4f1ca71b0e4cbc59a6477f16f1184d75bb3ea80250a7f442 -->
+<!-- phil-dev source-sha256=09bdc1b88373f7dac26ca3f941523988f630d9c553d13708664ef29a15715ddd -->
 # Points d'extension
 
 Seize ports. Les modules et l'application se branchent aux neuf que l'autoconfiguration étiquette, que lisent
@@ -15,6 +15,7 @@ module de retours les suivent.
 | `UnitPriceResolver` | `phil_commerce.unit_price_resolver` | `OrderModifier`, à chaque ligne à laquelle il donne un prix | Un prix unitaire autre que le prix de base |
 | `OrderProcessor` | `phil_commerce.order_processor` | `OrderModifier`, après chaque changement | Recalcule un type d'ajustement |
 | `PaymentGateway` | `phil_commerce.payment_gateway` | `Payments` | Un processeur de paiement |
+| `CapturingGateway` | `phil_commerce.payment_gateway` | `Payments` | Un processeur qui autorise d'abord et capture plus tard |
 | `SellableAvailability` | `phil_commerce.sellable_availability` | `OrderModifier`, à chaque ligne ajoutée et à chaque changement de canal ; `SellableOffers`, pour les pages | Ce qu'un canal offre de quelque chose |
 | `SellableOptions` | `phil_commerce.sellable_options` | `LineOptions`, pour `OrderModifier` et `OptionSupplementProcessor` | Les options de ce qui est vendu |
 | `OptionDrawer` | `phil_commerce.option_drawer` | `OptionDraws`, une fois la commande payée | Tire la valeur d'une option pour une unité |
@@ -154,6 +155,23 @@ Invariants :
   attendre — applique le remboursement sous sa clé, comme identifiant de la notification : `Payments::refund()` trouve
   alors la clé appliquée (`Payment::hasApplied()`) et ne fait rien quand le remboursement est redemandé.
 - Gardez les identifiants de connexion du processeur dans les secrets de l'application, lus par l'adaptateur.
+
+## `CapturingGateway`
+
+Une `PaymentGateway` dont les paiements peuvent être autorisés d'abord et capturés plus tard, étiquetée comme telle.
+
+| Méthode | Contrat |
+|---|---|
+| `capture(Payment $payment, Money $amount): void` | Demande au processeur de capturer une partie ou la totalité d'un paiement autorisé et de libérer le reste ; n'enregistre rien |
+
+Invariants :
+
+- **Appelée pour un paiement `Authorized` et un montant au-dessus de zéro et d'au plus celui du paiement**, dans sa
+  devise : `Payments::capture()` les vérifie avant l'appel.
+- **Lisez la capture comme `Captured` avec le montant capturé**, pour qu'une capture de moins y ramène le paiement ;
+  une notification sans montant capture le paiement entier.
+- **Capturez une fois** : une capture redemandée pour le même paiement ne doit pas prendre l'argent deux fois. Donnez
+  au processeur une clé propre au paiement, comme `capture-<id du paiement>`, comme clé d'idempotence.
 
 ## `StockCommitments`
 

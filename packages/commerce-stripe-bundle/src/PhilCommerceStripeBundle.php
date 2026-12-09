@@ -50,6 +50,7 @@ final class PhilCommerceStripeBundle extends AbstractBundle
                         ->booleanNode('enabled')->info('Whether the gateway is registered.')->defaultTrue()->end()
                         ->arrayNode('methods')->info("Stripe's payment method types the gateway answers for, as the payments name their method.")->scalarPrototype()->cannotBeEmpty()->end()->defaultValue(['card'])->end()
                         ->arrayNode('webhook_secrets')->info('The signing secrets of its webhook endpoint, the next one too while it is rolled; an empty or null one is left out.')->scalarPrototype()->end()->end()
+                        ->booleanNode('manual_capture')->info('Whether a PaymentIntent only authorizes, for Payments::capture() to take part or all of it later; not with a hosted Checkout.')->defaultFalse()->end()
                         ->arrayNode('checkout')
                             ->info('A hosted Checkout page instead of a PaymentIntent confirmed by the Payment Element.')
                             ->canBeEnabled()

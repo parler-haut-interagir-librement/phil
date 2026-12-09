@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=107278803dee9305514bae060075e14977d5f82eb7751f60f21b8ef6eb01af8b -->
+<!-- phil-dev source-sha256=69650805d5ad50c714e2ad186f6ecb36dfc4f283e42ad0ceef8320665035154d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,22 @@
 Tous les changements notables de `phil/commerce-stripe-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha ; elle demande phil/commerce-bundle 0.5.6, pour `CapturingGateway`.
+
+### Ajouté
+
+- Capturer plus tard, VA10 : avec `online.manual_capture`, le PaymentIntent est créé avec `capture_method=manual` et ne
+  fait qu'autoriser ; `StripePaymentGateway`, désormais une `CapturingGateway`, en capture une partie ou la totalité
+  par `POST /v1/payment_intents/<id>/capture` et `amount_to_capture`, sous la clé d'idempotence `phil-capture-<payment
+  id>`, et Stripe libère le reste. Une capture manuelle avec une page Checkout hébergée est refusée à la construction
+  du conteneur.
+- `payment_intent.succeeded` est lu avec son `amount_received`, comme le montant capturé, pour qu'une capture de moins
+  complète le paiement pour ce que Stripe a reçu.
+- Le test contre le mode test de Stripe autorise un PaymentIntent avec la carte de test `pm_card_visa`, en capture une
+  partie et vérifie ce que Stripe a reçu.
 
 ## 0.1.0-alpha - 2026-12-08
 
