@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "151055c49642d37562d4658cadf83d3d",
+    "content-hash": "5482886baed22833071bbc45421e7eeb",
     "packages": [],
     "packages-dev": [
         {
@@ -4514,16 +4514,16 @@
         },
         {
             "name": "phil/dev-tools",
-            "version": "0.4.0-alpha",
+            "version": "0.5.0-alpha",
             "source": {
                 "type": "git",
                 "url": "https://github.com/parler-haut-interagir-librement/dev-tools.git",
-                "reference": "deed10ec78af92d9d89a0b379121e3da4937cb27"
+                "reference": "6e29f5d33207453a2ebec43bfd136ccc10c78af9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/parler-haut-interagir-librement/dev-tools/zipball/deed10ec78af92d9d89a0b379121e3da4937cb27",
-                "reference": "deed10ec78af92d9d89a0b379121e3da4937cb27",
+                "url": "https://api.github.com/repos/parler-haut-interagir-librement/dev-tools/zipball/6e29f5d33207453a2ebec43bfd136ccc10c78af9",
+                "reference": "6e29f5d33207453a2ebec43bfd136ccc10c78af9",
                 "shasum": ""
             },
             "require": {
@@ -4543,7 +4543,7 @@
                 "brianium/paratest": "^7.27",
                 "ergebnis/phpunit-slow-test-detector": "^2.27",
                 "phpstan/phpstan": "^2.3",
-                "phpunit/phpunit": "^13.4",
+                "phpunit/phpunit": "~13.4.0",
                 "psr/log": "^3.0",
                 "shipmonk/composer-dependency-analyser": "^1.8",
                 "symfony/browser-kit": "^8.2",
@@ -4574,7 +4574,7 @@
                     "target-directory": "vendor-bin"
                 },
                 "branch-alias": {
-                    "dev-main": "0.2.x-dev"
+                    "dev-main": "0.5.x-dev"
                 }
             },
             "autoload": {
@@ -4605,10 +4605,10 @@
             ],
             "support": {
                 "issues": "https://github.com/parler-haut-interagir-librement/dev-tools/issues",
-                "source": "https://github.com/parler-haut-interagir-librement/dev-tools/tree/0.4.0-alpha"
+                "source": "https://github.com/parler-haut-interagir-librement/dev-tools/tree/0.5.0-alpha"
             },
-            "time": "2026-12-02T22:00:00+00:00",
-            "published-time": "2026-12-03T01:12:35+00:00"
+            "time": "2026-12-08T22:00:00+00:00",
+            "published-time": "2026-12-09T00:11:28+00:00"
         },
         {
             "name": "phil/enums",
@@ -4794,7 +4794,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/ux-kit",
-                "reference": "94987a30d7d5e0bf7f7cc9f1cc726ab5986f5261"
+                "reference": "5ccfce6dd95da83828928c0a809e51d1cbea9645"
             },
             "require": {
                 "ext-mbstring": "*",
@@ -4812,7 +4812,7 @@
             "require-dev": {
                 "ext-gd": "*",
                 "liip/imagine-bundle": "^2.19",
-                "phil/almanac": "^0.1@dev",
+                "phil/almanac": "^0.2@dev",
                 "phil/qr-code-bundle": "^0.1@dev",
                 "phil/structured-data": "^0.1@dev",
                 "php-webdriver/webdriver": "^1.16",
@@ -4849,7 +4849,7 @@
             "type": "symfony-bundle",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "0.7.x-dev"
+                    "dev-main": "0.8.x-dev"
                 }
             },
             "autoload": {
