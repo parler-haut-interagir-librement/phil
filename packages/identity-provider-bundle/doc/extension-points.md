@@ -13,7 +13,7 @@ change them, and its CHANGELOG says how.
 | Tell the clients otherwise that a session ended | Alias `Application\Contract\LogoutNotifier` to your own service |
 | Send text messages through another gateway | Implement `Application\Contract\SmsSender` and name the service in `sms.sender`; it sends at once, or queues identifiers only, never the code |
 | Point the links of the emails to each tenant's host | Alias `Application\Contract\LinkOrigin` to your own service: it generates each link on the host it chooses |
-| Send the emails otherwise | Alias `Application\Contract\AccountMailer` to your own service; it sends at once, or queues identifiers only — the account and the kind of link —, never the link (see [Why account emails and SMS never go through Messenger](links-and-sms.md#why-account-emails-and-sms-never-go-through-messenger)) |
+| Send the emails otherwise | Alias `Application\Contract\AccountMailer` to your own service; it sends at once, or queues identifiers only — the account and the kind of link —, never the link (see [Why account emails and SMS never go through Messenger](links-and-sms.md#why-account-emails-and-sms-never-go-through-messenger)); the bundle's `AfterResponseAccountMailer` decorates it, so that it is called once the response is out |
 | Write the events elsewhere | Implement `Application\Contract\AuditRecorder` and name the service in `audit` |
 | Seal the secrets otherwise | Alias `Application\Contract\SecretCipher` to your own service |
 | React to what happens to accounts | Listen to `Application\Event\IdentityEvent` on the event dispatcher: its type and identifiers |

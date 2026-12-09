@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2cb00b1603aa60ba1212b47f92993e631bc767fbadf3f3ccf60d3be048d6087a -->
+<!-- phil-dev source-sha256=3848aa7037e59d4e1481af09b9b01630f33b64abeb2aa3c203f409091a2ab322 -->
 # Comptes et mots de passe
 
 ## Comptes
@@ -89,7 +89,10 @@ jamais l'adresse. Les courriels du bundle vont à l'adresse de connexion ; un `A
 `/register` prend l'adresse, un nom, et le mot de passe quand le module `password` est activé. Une adresse qui a déjà
 un compte ne crée rien et la page répond la même chose — « vérifiez votre courriel » —, de sorte que le formulaire ne
 dit à personne qui a un compte ; l'événement `identity.account.registration_for_known_email` permet à l'application
-d'avertir le titulaire. Un nouveau compte reçoit un lien qui vérifie son adresse.
+d'avertir le titulaire. Un nouveau compte reçoit un lien qui vérifie son adresse. La page répond aussi dans le même
+temps : le mot de passe est haché dans les deux cas, et le courriel, l'événement d'une adresse connue et celui d'un
+nouveau compte, `identity.account.registered`, attendent que la réponse soit partie — voir [Après la
+réponse](#après-la-réponse).
 
 ### Limiter les inscriptions
 
@@ -236,8 +239,8 @@ phil_identity_provider:
 
 ## Le mot de passe oublié
 
-`/forgot-password` envoie un lien à l'adresse quand elle a un compte, et répond la même chose quand elle n'en a pas. Le
-lien de `/reset-password` est signé sur l'empreinte du mot de passe et la date de son dernier changement : il cesse de
+`/forgot-password` envoie un lien à l'adresse quand elle a un compte, et répond la même chose, dans le même temps, quand
+elle n'en a pas : l'adresse est cherchée, et le lien signé et envoyé, une fois la réponse partie. Le lien de `/reset-password` est signé sur l'empreinte du mot de passe et la date de son dernier changement : il cesse de
 fonctionner dès que le mot de passe change, ou après `links.reset_lifetime` secondes. Le suivre et choisir un mot de
 passe vérifie aussi l'adresse, ce que le lien a prouvé, et ferme toutes les sessions du compte.
 
@@ -254,8 +257,11 @@ Un mot de passe changé depuis la page du compte ferme les autres sessions du co
 `form_login`, `json_login`, `http_basic`. Une adresse inconnue fait hacher le mot de passe par le hacheur
 d'`AccountUser` avant d'être refusée, de sorte qu'elle prend autant de temps qu'un mauvais mot de passe ; une
 inscription avec une adresse connue hache aussi son mot de passe. Avant que le mot de passe soit vérifié, un compte
-verrouillé est refusé avec `account.locked`, de sorte que les tentatives de devinette se poursuivent contre rien ; un
-mauvais mot de passe compte vers le verrou ; une réussite remet le compte à zéro. Après `lockout.threshold` échecs de
+verrouillé est refusé, de sorte que les tentatives de devinette se poursuivent contre rien : son empreinte gardée est
+vérifiée quand même et la réponse jetée, et le refus est celui d'un mauvais mot de passe, `Invalid credentials.`, de
+sorte que ni le temps ni le message ne disent à qui devine que le verrou est posé. Ce refus, une
+`LockedAccountException`, ne compte pas vers le verrou ; un mauvais mot de passe, oui ; une réussite remet le compte à
+zéro. Après `lockout.threshold` échecs de
 suite, chaque échec de plus verrouille le compte deux fois plus longtemps que le précédent, de `lockout.base` secondes
 jusqu'à `lockout.max`. Le verrou refuse seulement le mot de passe : une clé d'accès, qu'un attaquant qui devine ne peut
 pas rejouer, connecte quand même. Chaque échec est compté sur le compte relu sous un verrou de sa ligne, de sorte que
@@ -272,6 +278,19 @@ phil_identity_provider:
     lockout: false
     login_limiter: { enabled: true }
 ```
+
+## Après la réponse
+
+Les courriels du bundle — vérification, changement d'adresse, réinitialisation, lien de connexion, connexion risquée —
+sont rendus et remis au transport au `kernel.terminate`, une fois que PHP-FPM a envoyé la réponse, de sorte qu'une page
+qui en envoie un répond aussi vite qu'une page qui n'en envoie aucun. `AfterResponseAccountMailer` décore
+`AccountMailer`, celui du bundle ou celui de l'application, et garde chaque message dans
+`Application\Contract\AfterResponse` ; `TerminateAfterResponse` les exécute au `kernel.terminate`, au
+`console.terminate` pour une commande, et à la remise à zéro des services entre deux requêtes d'un worker. Une
+réinitialisation demandée pour une adresse, et les événements d'une inscription, attendent de la même façon. Tout
+s'exécute dans le même processus, dans la langue de la requête : rien n'attend dans une file. Une erreur du transport
+ne paraît plus sur la page, qui a déjà dit « vérifiez votre courriel » : elle est levée après le départ des autres
+messages, pour que le gestionnaire d'erreurs de l'application la journalise.
 
 ## Limiter les connexions
 

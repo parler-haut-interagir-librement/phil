@@ -6,6 +6,7 @@ namespace Phil\IdentityProviderBundle\Tests\Functional;
 
 use Phil\IdentityProviderBundle\Application\AccountLinks;
 use Phil\IdentityProviderBundle\Application\Accounts;
+use Phil\IdentityProviderBundle\Application\Contract\AfterResponse;
 use Phil\IdentityProviderBundle\Application\SecondFactors;
 use Phil\IdentityProviderBundle\Application\Sessions;
 use Phil\IdentityProviderBundle\Domain\Contract\AccountSessionRepository;
@@ -16,6 +17,7 @@ use Phil\IdentityProviderBundle\Infrastructure\Http\AccountController;
 use Phil\IdentityProviderBundle\Infrastructure\Http\PasskeyController;
 use Phil\IdentityProviderBundle\Infrastructure\Http\SessionController;
 use Phil\IdentityProviderBundle\Infrastructure\Http\StepUpController;
+use Phil\IdentityProviderBundle\Infrastructure\Http\TerminateAfterResponse;
 use Phil\IdentityProviderBundle\Infrastructure\Http\TotpController;
 use Phil\IdentityProviderBundle\Infrastructure\Security\OneTimeCodeAuthenticator;
 use Phil\IdentityProviderBundle\Infrastructure\Security\PasskeyAuthenticator;
@@ -234,6 +236,8 @@ final class SecurityFlowTest extends FunctionalTestCase
         self::assertSelectorTextContains('main', 'ada@lovelace.example waits');
 
         $this->service(AccountLinks::class)->sendEmailChange($stored);
+        // Outside a request, nothing terminates: the email leaves when the work kept is run.
+        $this->service(TerminateAfterResponse::class, AfterResponse::class)->run();
         $email = self::getMailerMessage();
         self::assertInstanceOf(Email::class, $email);
         preg_match('#href="([^"]+)"#', (string) $email->getHtmlBody(), $link);
@@ -247,6 +251,7 @@ final class SecurityFlowTest extends FunctionalTestCase
         self::assertNotNull($stored);
         $this->service(Accounts::class)->changeEmail($stored, 'countess@lovelace.example');
         $this->service(AccountLinks::class)->sendEmailChange($stored);
+        $this->service(TerminateAfterResponse::class, AfterResponse::class)->run();
         $email = self::getMailerMessage(2);
         self::assertInstanceOf(Email::class, $email);
         preg_match('#href="([^"]+)"#', (string) $email->getHtmlBody(), $link);

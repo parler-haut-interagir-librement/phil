@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=da97b63c1046c0e9b076afa774871a2aea2f2d4bd07aaf53f946dbce79dc7965 -->
+<!-- phil-dev source-sha256=2b490eeb6071808558f25f1046cc610f89f69f63a32ccffcc63ae085f8ebf65b -->
 # Liens de connexion et numéros de téléphone
 
 ## Liens de connexion
@@ -50,8 +50,9 @@ l'application d'authentification ou une clé d'accès est le deuxième facteur q
 
 Un lien de vérification, un lien de réinitialisation et un lien de connexion donnent chacun le compte à quiconque les
 détient, aussi longtemps qu'ils durent — jusqu'à une heure pour un lien de réinitialisation — ; un code envoyé par
-message texte prouve le numéro. Le bundle les remet à un transport dans la requête qui les demande, et aucun message de
-Messenger ne les porte jamais :
+message texte prouve le numéro. Le bundle les remet à un transport dans le processus de la requête qui les demande —
+une fois sa réponse partie, au `kernel.terminate` (voir [Après la réponse](accounts.md#après-la-réponse)) —, et aucun
+message de Messenger ne les porte jamais :
 
 - `MailerAccountMailer` rend chaque courriel — sa partie HTML et sa partie texte — avec le moteur de rendu du corps de
   Twig, puis le remet aux transports du composant Mailer (`mailer.transports`). Il n'appelle jamais

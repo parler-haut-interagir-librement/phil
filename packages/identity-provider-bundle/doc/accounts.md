@@ -85,7 +85,9 @@ the address. The emails of the bundle go to the sign-in address; an `AccountMail
 `/register` takes the address, a name, and the password when the module `password` is on. An address that already
 has an account creates nothing and the page answers the same — "check your email" —, so that the form tells nobody
 who has an account; the event `identity.account.registration_for_known_email` lets the application warn the owner.
-A new account receives a link that verifies its address.
+A new account receives a link that verifies its address. The page also answers in the same time: the password is
+hashed in both cases, and the email, the event of a known address and the one of a new account,
+`identity.account.registered`, wait until the response is out — see [After the response](#after-the-response).
 
 ### Limiting the registrations
 
@@ -226,8 +228,8 @@ phil_identity_provider:
 
 ## The forgotten password
 
-`/forgot-password` sends a link to the address when it has an account, and answers the same when it does not. The
-link of `/reset-password` is signed over the password hash and the date of its last change: it stops working once the
+`/forgot-password` sends a link to the address when it has an account, and answers the same, in the same time, when it
+does not: the address is looked up, and the link signed and sent, once the response is out. The link of `/reset-password` is signed over the password hash and the date of its last change: it stops working once the
 password changes, or after `links.reset_lifetime` seconds. Following it and choosing a password also verifies the
 address, which the link proved, and closes every session of the account.
 
@@ -243,8 +245,10 @@ in.
 `PasswordSignInListener` watches the password sign-ins of every authenticator of the firewall — `form_login`,
 `json_login`, `http_basic`. An unknown address has the password hashed by the hasher of `AccountUser` before it is
 refused, so that it takes as long as a wrong password; a registration with a known address hashes its password too.
-Before the password is checked, a locked account is refused with `account.locked`, so that guessing goes on against
-nothing; a wrong password counts towards the lock; a success clears the count. After `lockout.threshold` failures in
+Before the password is checked, a locked account is refused, so that guessing goes on against nothing: its stored hash
+is checked all the same and the answer thrown away, and the refusal is the one of a wrong password, `Invalid
+credentials.`, so that neither the time nor the message tells a guesser that the lock is on. That refusal, a
+`LockedAccountException`, does not count towards the lock; a wrong password does; a success clears the count. After `lockout.threshold` failures in
 a row, each further failure locks the account for twice as long as the one before, from `lockout.base` seconds up to
 `lockout.max`. The lock refuses the password only: a passkey, which a guessing attacker cannot replay, still signs in.
 Each failure is counted on the account read again under a lock of its row, so that failures at the same moment all
@@ -260,6 +264,18 @@ phil_identity_provider:
     lockout: false
     login_limiter: { enabled: true }
 ```
+
+## After the response
+
+The emails of the bundle — verification, change of address, reset, sign-in link, risky sign-in — are rendered and
+handed to the transport at `kernel.terminate`, once PHP-FPM has sent the response, so that a page that sends one
+answers as fast as a page that sends none. `AfterResponseAccountMailer` decorates `AccountMailer`, the bundle's or the
+application's, and keeps each message in `Application\Contract\AfterResponse`; `TerminateAfterResponse` runs them at
+`kernel.terminate`, at `console.terminate` for a command, and at the reset of the services between two requests of a
+worker. A reset asked for an address, and the events of a registration, wait the same way. Everything runs in the same
+process, in the locale of the request: nothing waits in a queue. An error of the transport no longer shows on the page,
+which already said "check your email": it is thrown after the other messages left, for the error handler of the
+application to log.
 
 ## Limiting the sign-ins
 

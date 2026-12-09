@@ -6,6 +6,26 @@ All notable changes to `phil/identity-provider-bundle` will be documented in thi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- Registration and the forgotten password answer a known and an unknown address in the same time: the emails of the
+  bundle are rendered and sent at `kernel.terminate`, once the response is out, by `AfterResponseAccountMailer`,
+  which decorates `AccountMailer`; a reset is looked up, signed and sent then, and the events
+  `identity.account.registered` and `identity.account.registration_for_known_email` are recorded then, with what an
+  application sends from them. `TerminateAfterResponse` runs the work kept at `kernel.terminate`, at
+  `console.terminate` and at the reset of the services, in the locale of the request, in the same process — nothing
+  waits in a queue —; an error of a transport is thrown once the other messages left.
+- A locked account has its stored hash checked, the answer thrown away, before its password is refused, and the refusal
+  is the one of a wrong password: a `LockedAccountException`, a `BadCredentialsException` whose message key is `Invalid
+  credentials.`, which does not count towards the lock. The translation keys `account.locked` and
+  `error.account.locked` are removed.
+
+### Added
+
+- `Application\Contract\AfterResponse`, and the optional arguments `afterResponse` of `Accounts` and `AccountLinks`.
+
 ## 0.5.0-alpha - 2026-12-08
 
 A change of address waits for its link, and an account's data goes to

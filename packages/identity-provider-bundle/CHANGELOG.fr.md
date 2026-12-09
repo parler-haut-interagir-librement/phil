@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=26ff0ea8d95ed4c427cd2ddba342373761fdd05269e722b41903fd1f9914d4ab -->
+<!-- phil-dev source-sha256=339622924564c256a0c3f17b72c6ae918ded99add7336ad1366bda797ae9d23f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,8 +9,29 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.5.0-alpha : un changement d'adresse attend son lien, et les données d'un compte passent
-à phil/privacy-bundle. Voir [Mise à niveau depuis 0.4](doc/fr/installation.md#mise-à-niveau-depuis-04).
+### Sécurité
+
+- L'inscription et le mot de passe oublié répondent dans le même temps à une adresse connue et à une adresse inconnue :
+  les courriels du bundle sont rendus et envoyés au `kernel.terminate`, une fois la réponse partie, par
+  `AfterResponseAccountMailer`, qui décore `AccountMailer` ; une réinitialisation est alors cherchée, signée et envoyée,
+  et les événements `identity.account.registered` et `identity.account.registration_for_known_email` sont alors
+  enregistrés, avec ce qu'une application envoie à partir d'eux. `TerminateAfterResponse` exécute le travail gardé au
+  `kernel.terminate`, au `console.terminate` et à la remise à zéro des services, dans la langue de la requête, dans le
+  même processus — rien n'attend dans une file — ; une erreur d'un transport est levée une fois les autres messages
+  partis.
+- Un compte verrouillé fait vérifier son empreinte gardée, la réponse jetée, avant que son mot de passe soit refusé, et
+  le refus est celui d'un mauvais mot de passe : une `LockedAccountException`, une `BadCredentialsException` dont la clé
+  de message est `Invalid credentials.`, qui ne compte pas vers le verrou. Les clés de traduction `account.locked` et
+  `error.account.locked` sont retirées.
+
+### Ajouté
+
+- `Application\Contract\AfterResponse`, et les arguments facultatifs `afterResponse` d'`Accounts` et d'`AccountLinks`.
+
+## 0.5.0-alpha - 2026-12-08
+
+Un changement d'adresse attend son lien, et les données d'un compte passent à phil/privacy-bundle. Voir [Mise à niveau
+depuis 0.4](doc/fr/installation.md#mise-à-niveau-depuis-04).
 
 ### Ajouté
 

@@ -14,6 +14,7 @@ use Phil\IdentityProviderBundle\Application\Accounts;
 use Phil\IdentityProviderBundle\Application\Contract\AccountIdGenerator;
 use Phil\IdentityProviderBundle\Application\Contract\AccountMailer;
 use Phil\IdentityProviderBundle\Application\Contract\AddressCanonicalizer;
+use Phil\IdentityProviderBundle\Application\Contract\AfterResponse;
 use Phil\IdentityProviderBundle\Application\Contract\AuditRecorder;
 use Phil\IdentityProviderBundle\Application\Contract\ChallengeStore;
 use Phil\IdentityProviderBundle\Application\Contract\ClaimsProvider;
@@ -94,7 +95,9 @@ use Phil\IdentityProviderBundle\Infrastructure\Http\PasskeyController;
 use Phil\IdentityProviderBundle\Infrastructure\Http\PhoneController;
 use Phil\IdentityProviderBundle\Infrastructure\Http\SessionController;
 use Phil\IdentityProviderBundle\Infrastructure\Http\StepUpController;
+use Phil\IdentityProviderBundle\Infrastructure\Http\TerminateAfterResponse;
 use Phil\IdentityProviderBundle\Infrastructure\Http\TotpController;
+use Phil\IdentityProviderBundle\Infrastructure\Mailer\AfterResponseAccountMailer;
 use Phil\IdentityProviderBundle\Infrastructure\Mailer\MailerAccountMailer;
 use Phil\IdentityProviderBundle\Infrastructure\Memory\ImmediateTransactions;
 use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemoryAccountAddressRepository;
@@ -449,10 +452,21 @@ final class IdentityProviderServices
 
         $container->register(ChallengeStore::class, SessionChallengeStore::class)->setArguments([new Reference('request_stack')]);
 
+        $container->register(AfterResponse::class, TerminateAfterResponse::class)
+            ->setArguments([new Reference('translation.locale_switcher', ContainerInterface::NULL_ON_INVALID_REFERENCE)])
+            ->addTag('kernel.event_listener', ['event' => KernelEvents::TERMINATE, 'method' => 'run'])
+            ->addTag('kernel.event_listener', ['event' => 'console.terminate', 'method' => 'run'])
+            ->addTag('kernel.reset', ['method' => 'reset']);
+
         if (null !== $config['mailer']['from'] && interface_exists(MailerInterface::class)) {
             $container->register(AccountMailer::class, MailerAccountMailer::class)
                 ->setArguments([new Reference(self::MAILER_TRANSPORTS), new Reference(self::BODY_RENDERER), new Reference('translator'), $config['mailer']['from'], $config['site_name']]);
         }
+
+        // Decorates the application's own mailer as well, when it names one.
+        $container->register(AfterResponseAccountMailer::class, AfterResponseAccountMailer::class)
+            ->setDecoratedService(AccountMailer::class, invalidBehavior: ContainerInterface::IGNORE_ON_INVALID_REFERENCE)
+            ->setArguments([new Reference(AfterResponseAccountMailer::class.'.inner'), new Reference(AfterResponse::class)]);
 
         $mailer = new Reference(AccountMailer::class, ContainerInterface::NULL_ON_INVALID_REFERENCE);
         $container->register(StrengthEstimator::class.' $phil_identity_provider', StrengthEstimator::class);
@@ -470,7 +484,7 @@ final class IdentityProviderServices
         self::accountIdentity($container, $config['accounts']);
         self::loginLimiter($container, $config['login_limiter'], $config['secret'], class_exists(RateLimiterFactory::class));
         $container->register(Accounts::class, Accounts::class)
-            ->setArguments([new Reference(AccountRepository::class), new Reference('security.user_password_hasher'), new Reference(PasswordRules::class), new Reference(Journal::class), $clock, new Reference(LockoutPolicy::class), new Reference(Sessions::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(AccountIdGenerator::class), new Reference(AddressCanonicalizer::class)])
+            ->setArguments([new Reference(AccountRepository::class), new Reference('security.user_password_hasher'), new Reference(PasswordRules::class), new Reference(Journal::class), $clock, new Reference(LockoutPolicy::class), new Reference(Sessions::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(AccountIdGenerator::class), new Reference(AddressCanonicalizer::class), new Reference(AfterResponse::class)])
             ->setPublic(true);
         $container->register(AccountAddresses::class, AccountAddresses::class)
             ->setArguments([new Reference(AccountAddressRepository::class), new Reference(Journal::class), $clock, new Reference(AddressCanonicalizer::class)])
@@ -482,7 +496,7 @@ final class IdentityProviderServices
         $container->register(SignedLinks::class, SignedLinks::class)
             ->setArguments([$config['secret'], $clock, $config['links']['verify_lifetime'], $config['links']['reset_lifetime'], self::LINKS_STORED === $config['links']['mode'] ? new Reference(LinkTokenRepository::class) : null]);
         $container->register(AccountLinks::class, AccountLinks::class)
-            ->setArguments([new Reference(SignedLinks::class), new Reference('router'), new Reference(AccountRepository::class), new Reference(Journal::class), $mailer, new Reference(LinkOrigin::class), new Reference(Transactions::class)])
+            ->setArguments([new Reference(SignedLinks::class), new Reference('router'), new Reference(AccountRepository::class), new Reference(Journal::class), $mailer, new Reference(LinkOrigin::class), new Reference(Transactions::class), new Reference(AfterResponse::class)])
             ->setPublic(true);
     }
 
