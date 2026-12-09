@@ -12,7 +12,7 @@ return [
         'public' => true,
         'translations' => 'blocking',
         // The terms of WebAuthn, COSE and CBOR the documentation quotes, and the French of fuzzing.
-        'words' => ['webauthn', 'rpId', 'COSE', 'SPKI', 'CBOR', 'AAGUID', 'clientDataJSON', 'authenticatorData', 'hwk', 'swk', 'authentificateur', 'fuzzés', 'fuzzées'],
+        'words' => ['webauthn', 'rpId', 'COSE', 'SPKI', 'CBOR', 'AAGUID', 'clientDataJSON', 'authenticatorData', 'hwk', 'swk', 'authentificateur', 'authentificateurs', 'fuzzés', 'fuzzées'],
     ],
     'phpstan' => [
         // The fuzz targets run inside nikic/php-fuzzer, which gives them `$config`; PHPStan knows neither.
