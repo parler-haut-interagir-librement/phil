@@ -9,6 +9,7 @@ use InvalidArgumentException;
 use LogicException;
 use Phil\IpAnonymizer\Truncation;
 use Phil\RateLimit\RateLimitGuard;
+use Phil\RateLimitBundle\Application\AbuseReporter;
 use Phil\RateLimitBundle\Application\Banishment;
 use Phil\RateLimitBundle\Application\Contract\KeyResolver;
 use Phil\RateLimitBundle\Application\KeyResolvers;
@@ -16,6 +17,7 @@ use Phil\RateLimitBundle\Application\Limiters;
 use Phil\RateLimitBundle\Application\RateLimitEnforcer;
 use Phil\RateLimitBundle\Application\RateLimitHeaders;
 use Phil\RateLimitBundle\Domain\HeaderStyle;
+use Phil\RateLimitBundle\Infrastructure\Abuse\CacheAbuseMemory;
 use Phil\RateLimitBundle\Infrastructure\Ban\CacheBanList;
 use Phil\RateLimitBundle\Infrastructure\DependencyInjection\LimitersPass;
 use Phil\RateLimitBundle\Infrastructure\DependencyInjection\RateLimitServices;
@@ -25,6 +27,7 @@ use Phil\RateLimitBundle\Infrastructure\Http\RateLimitCacheWarmer;
 use Phil\RateLimitBundle\Infrastructure\Http\RateLimitListener;
 use Phil\RateLimitBundle\Infrastructure\Http\TooManyRequestsResponder;
 use Phil\RateLimitBundle\Infrastructure\IpAnonymizer\NetworkAddress;
+use Phil\RateLimitBundle\Infrastructure\IpAnonymizer\TruncatedClient;
 use Phil\RateLimitBundle\Infrastructure\Key\ClientIpKey;
 use Phil\RateLimitBundle\Infrastructure\Key\IpRouteKey;
 use Phil\RateLimitBundle\Infrastructure\Key\UserKey;
@@ -54,7 +57,7 @@ final class PhilRateLimitBundleTest extends TestCase
 
         self::assertSame('phil_rate_limit', $this->extension()->getAlias());
         self::assertSame(
-            ['service_container', RateLimitServices::IP_KEY, RateLimitServices::USER_KEY, RateLimitServices::USER_OR_IP_KEY, RateLimitServices::IP_ROUTE_KEY, RateLimitHeaders::class, Limiters::class, KeyResolvers::class, RateLimitEnforcer::class, AttributeLimits::class, RateLimitListener::class, RateLimitCacheWarmer::class, TooManyRequestsResponder::class, RateLimitTypeExtension::class],
+            ['service_container', RateLimitServices::IP_KEY, RateLimitServices::USER_KEY, RateLimitServices::USER_OR_IP_KEY, RateLimitServices::IP_ROUTE_KEY, RateLimitServices::ABUSE_CLIENT, RateLimitServices::ABUSE_MEMORY, AbuseReporter::class, RateLimitHeaders::class, Limiters::class, KeyResolvers::class, RateLimitEnforcer::class, AttributeLimits::class, RateLimitListener::class, RateLimitCacheWarmer::class, TooManyRequestsResponder::class, RateLimitTypeExtension::class],
             array_keys($container->getDefinitions()),
         );
         self::assertSame([], $container->getParameter(RateLimitServices::REQUIRED_PARAMETER));
@@ -79,9 +82,17 @@ final class PhilRateLimitBundleTest extends TestCase
         self::assertSame([null, []], $container->getDefinition(KeyResolvers::class)->getArguments());
 
         $enforcer = $container->getDefinition(RateLimitEnforcer::class);
-        self::assertEquals([new Reference(Limiters::class), new Reference(KeyResolvers::class), new Reference(RateLimitHeaders::class), new Reference('event_dispatcher', ContainerInterface::IGNORE_ON_INVALID_REFERENCE), new Reference('logger', ContainerInterface::IGNORE_ON_INVALID_REFERENCE)], $enforcer->getArguments());
+        self::assertEquals([new Reference(Limiters::class), new Reference(KeyResolvers::class), new Reference(RateLimitHeaders::class), new Reference('event_dispatcher', ContainerInterface::IGNORE_ON_INVALID_REFERENCE), new Reference('logger', ContainerInterface::IGNORE_ON_INVALID_REFERENCE), '$abuse' => new Reference(AbuseReporter::class)], $enforcer->getArguments());
         self::assertSame([['channel' => 'rate_limit']], $enforcer->getTag('monolog.logger'));
         self::assertTrue($enforcer->isPublic());
+
+        $reporter = $container->getDefinition(AbuseReporter::class);
+        self::assertEquals([new Reference('logger', ContainerInterface::IGNORE_ON_INVALID_REFERENCE), new Reference('event_dispatcher', ContainerInterface::IGNORE_ON_INVALID_REFERENCE), new Reference(RateLimitServices::ABUSE_CLIENT), new Reference(RateLimitServices::ABUSE_MEMORY, ContainerInterface::IGNORE_ON_INVALID_REFERENCE), 60], $reporter->getArguments());
+        self::assertSame([['channel' => 'abuse']], $reporter->getTag('monolog.logger'));
+        self::assertSame(TruncatedClient::class, $container->getDefinition(RateLimitServices::ABUSE_CLIENT)->getClass());
+        self::assertEquals([new Definition(Truncation::class, [24, 48])], $container->getDefinition(RateLimitServices::ABUSE_CLIENT)->getArguments());
+        self::assertSame(CacheAbuseMemory::class, $container->getDefinition(RateLimitServices::ABUSE_MEMORY)->getClass());
+        self::assertEquals([new Reference('cache.app')], $container->getDefinition(RateLimitServices::ABUSE_MEMORY)->getArguments());
 
         $listener = $container->getDefinition(RateLimitListener::class);
         self::assertEquals([new Reference(RateLimitEnforcer::class)], $listener->getArguments());
@@ -210,6 +221,13 @@ final class PhilRateLimitBundleTest extends TestCase
             'phil_rate_limit.ban.duration: "-1 hour" is not a duration of a second or more.' => ['limiters' => ['penalty' => ['policy' => 'no_limit']], 'ban' => ['penalty' => 'penalty', 'duration' => '-1 hour']],
             'phil_rate_limit.ban.duration: "+0 seconds" is not a duration of a second or more.' => ['limiters' => ['penalty' => ['policy' => 'no_limit']], 'ban' => ['penalty' => 'penalty', 'duration' => '+0 seconds']],
             'The path "phil_rate_limit.ban.duration" cannot contain an empty value' => ['ban' => ['duration' => '']],
+            'phil_rate_limit.abuse.window: "often" is not a duration of a second or more.' => ['abuse' => ['window' => 'often']],
+            'phil_rate_limit.abuse.window: "+0 seconds" is not a duration of a second or more.' => ['abuse' => ['window' => '+0 seconds']],
+            'The path "phil_rate_limit.abuse.window" cannot contain an empty value' => ['abuse' => ['window' => '']],
+            'path "phil_rate_limit.abuse.ipv4_prefix". Should be less than or equal to 32' => ['abuse' => ['ipv4_prefix' => 33]],
+            'path "phil_rate_limit.abuse.ipv4_prefix". Should be greater than or equal to 0' => ['abuse' => ['ipv4_prefix' => -1]],
+            'path "phil_rate_limit.abuse.ipv6_prefix". Should be less than or equal to 128' => ['abuse' => ['ipv6_prefix' => 129]],
+            'path "phil_rate_limit.abuse.ipv6_prefix". Should be greater than or equal to 0' => ['abuse' => ['ipv6_prefix' => -1]],
         ];
 
         foreach ($cases as $message => $config) {
@@ -245,6 +263,13 @@ final class PhilRateLimitBundleTest extends TestCase
         } catch (InvalidConfigurationException $invalidConfigurationException) {
             self::assertInstanceOf(DateMalformedStringException::class, $invalidConfigurationException->getPrevious());
         }
+
+        try {
+            $this->load(['abuse' => ['window' => 'often']]);
+            self::fail('A window PHP cannot read is refused.');
+        } catch (InvalidConfigurationException $invalidConfigurationException) {
+            self::assertInstanceOf(DateMalformedStringException::class, $invalidConfigurationException->getPrevious());
+        }
     }
 
     public function testTheNames(): void
@@ -252,6 +277,7 @@ final class PhilRateLimitBundleTest extends TestCase
         self::assertSame('phil_rate_limit.limiter', RateLimitServices::LIMITER_TAG);
         self::assertSame('phil_rate_limit.key_resolver', RateLimitServices::KEY_TAG);
         self::assertSame('@PhilRateLimit/too_many_requests.html.twig', PhilRateLimitBundle::TEMPLATE);
+        self::assertSame('abuse', RateLimitServices::ABUSE_CHANNEL);
     }
 
     public function testTheStoresOfTheLimitersAreWatched(): void
@@ -289,7 +315,7 @@ final class PhilRateLimitBundleTest extends TestCase
         self::assertEquals([new Reference('cache.app')], $list->getArguments());
 
         $banishment = $container->getDefinition(Banishment::class);
-        self::assertEquals([new Reference(Limiters::class), new Reference(KeyResolvers::class), new Reference(RateLimitServices::BAN_LIST), 'penalty', 1, new Reference('event_dispatcher', ContainerInterface::IGNORE_ON_INVALID_REFERENCE), new Reference('logger', ContainerInterface::IGNORE_ON_INVALID_REFERENCE)], $banishment->getArguments());
+        self::assertEquals([new Reference(Limiters::class), new Reference(KeyResolvers::class), new Reference(RateLimitServices::BAN_LIST), 'penalty', 1, new Reference('event_dispatcher', ContainerInterface::IGNORE_ON_INVALID_REFERENCE), new Reference('logger', ContainerInterface::IGNORE_ON_INVALID_REFERENCE), '$abuse' => new Reference(AbuseReporter::class)], $banishment->getArguments());
         self::assertSame([['channel' => 'rate_limit']], $banishment->getTag('monolog.logger'));
 
         $listener = $container->getDefinition(BanListener::class);
@@ -319,7 +345,36 @@ final class PhilRateLimitBundleTest extends TestCase
         self::assertFalse($container->hasDefinition(Banishment::class));
         self::assertFalse($container->hasDefinition(BanListener::class));
         self::assertFalse($container->hasDefinition(RateLimitServices::BAN_LIST));
-        self::assertCount(5, $container->getDefinition(RateLimitEnforcer::class)->getArguments());
+        self::assertSame(['$abuse'], array_keys(array_diff_key($container->getDefinition(RateLimitEnforcer::class)->getArguments(), range(0, 4))));
+    }
+
+    public function testTheAbuseChannel(): void
+    {
+        $container = $this->load([
+            'limiters' => ['penalty' => ['policy' => 'no_limit']],
+            'ban' => ['penalty' => 'penalty'],
+            'abuse' => ['window' => '5 minutes', 'cache_pool' => 'cache.abuse', 'ipv4_prefix' => 16, 'ipv6_prefix' => 32],
+        ]);
+
+        self::assertSame(300, $container->getDefinition(AbuseReporter::class)->getArgument(4));
+        self::assertSame(1, $this->load(['abuse' => ['window' => '1 second']])->getDefinition(AbuseReporter::class)->getArgument(4), 'A window of one second is allowed.');
+        self::assertEquals([new Definition(Truncation::class, [16, 32])], $container->getDefinition(RateLimitServices::ABUSE_CLIENT)->getArguments());
+        self::assertEquals([new Reference('cache.abuse')], $container->getDefinition(RateLimitServices::ABUSE_MEMORY)->getArguments());
+        self::assertSame(['cache.app' => 'phil_rate_limit.limiters.penalty (its cache pool)', 'cache.abuse' => 'phil_rate_limit.abuse.cache_pool'], $container->getParameter(RateLimitServices::REQUIRED_PARAMETER));
+        self::assertSame([], $this->load([])->getParameter(RateLimitServices::REQUIRED_PARAMETER), "The bundle's pool is not required for the memory: without it, every report is logged.");
+        self::assertArrayNotHasKey('phil_rate_limit.abuse.cache_pool', RateLimitGuard::watched($container), 'A memory local to each server only logs a report once per server.');
+    }
+
+    public function testTheAbuseChannelTurnedOff(): void
+    {
+        $container = $this->load(['limiters' => ['penalty' => ['policy' => 'no_limit']], 'ban' => ['penalty' => 'penalty'], 'abuse' => ['enabled' => false, 'window' => 'never']]);
+
+        self::assertFalse($container->hasDefinition(AbuseReporter::class));
+        self::assertFalse($container->hasDefinition(RateLimitServices::ABUSE_CLIENT));
+        self::assertFalse($container->hasDefinition(RateLimitServices::ABUSE_MEMORY));
+        self::assertArrayNotHasKey('$abuse', $container->getDefinition(RateLimitEnforcer::class)->getArguments());
+        self::assertArrayNotHasKey('$abuse', $container->getDefinition(Banishment::class)->getArguments());
+        self::assertSame(['cache.app' => 'phil_rate_limit.limiters.penalty (its cache pool)'], $container->getParameter(RateLimitServices::REQUIRED_PARAMETER));
     }
 
     public function testTheBundleGuardsItsStores(): void

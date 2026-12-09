@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f424a41fe4e6764389f416b79b10f9e062ac24be9641eb812d7bc3bee098f952 -->
+<!-- phil-dev source-sha256=b91028196f1a2aa3a112a48624a10d23979c3e0cee483d51480e54efae17a54f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   un limiteur de pénalité en observation ne fait que journaliser. Les bannissements vivent dans un pool de cache, par
   le port `BanList`. Exige `psr/cache`.
 - `RateLimitEnforcer::bounded()` : une clé comme la reçoit un limiteur, hachée au-delà de 200 octets.
+- Le canal d'abus commun, `abuse` dans la configuration et actif par défaut : `AbuseReporter` distribue `AbuseDetected`
+  pour chaque signalement et le journalise comme avertissement sur le canal `abuse`, une fois par type, client et route
+  à chaque `window` (une minute), le client par son réseau avec `phil/ip-anonymizer` (/24 et /48), jamais son adresse.
+  Un refus, un bannissement et chaque requête qu'un bannissement refuse s'y signalent ; les autres paquets le font par
+  le service. Les signalements journalisés récemment vivent dans un pool de cache par le port `AbuseMemory`, le réseau
+  vient du port `ClientAnonymizer`.
 
 ## 0.2.1-alpha - 2026-12-01
 

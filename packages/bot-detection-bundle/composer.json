@@ -18,12 +18,17 @@
         "symfony/dependency-injection": "^8.2"
     },
     "require-dev": {
+        "phil/rate-limit-bundle": "^0.2@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
+        "roave/security-advisories": "dev-latest",
         "symfony/console": "^8.2",
         "symfony/event-dispatcher": "^8.2",
         "symfony/framework-bundle": "^8.2",
         "symfony/http-kernel": "^8.2"
+    },
+    "suggest": {
+        "phil/rate-limit-bundle": "To report robot verdicts to the common channel of abuse, with AbuseReportingCounter"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,

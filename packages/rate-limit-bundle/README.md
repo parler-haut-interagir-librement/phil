@@ -24,6 +24,7 @@ page to a browser, an error on the form. Each refusal is dispatched as an event,
 | Limiters in observation: the `RateLimitObserved` event and a warning, without refusing | Implemented and tested |
 | A store local to each server refused in `prod`, with the guard of phil/rate-limit | Implemented and tested |
 | Progressive ban: a penalty limit on the refusals, then the key refused before the firewall for a while, the `KeyBanned` event | Implemented and tested |
+| Common channel of abuse: the `AbuseDetected` event and the `abuse` log channel, once per client and route each window, the client as its network | Implemented and tested |
 
 ## Documentation
 
@@ -34,6 +35,7 @@ page to a browser, an error on the form. Each refusal is dispatched as an event,
 | [Limiting requests](doc/rules.md) | Symfony's attribute, the route default, the order of the rules beside `#[IsGranted]`. |
 | [Keys](doc/keys.md) | Who a request counts for, and how the keys are hashed. |
 | [Responses](doc/responses.md) | The `429`, its headers, the problem in JSON, the page, the event. |
+| [Abuse](doc/abuse.md) | The common channel of abuse: what reports to it, the `abuse` log channel, an alert. |
 | [Forms](doc/forms.md) | Limiting the submissions of a form by its name. |
 | [Extension points](doc/extension-points.md) | Limiters, key strategies, the event, the template. |
 | [Testing](doc/testing.md) | The bundle's tests and its benchmark. |
@@ -79,7 +81,8 @@ controllers and routes. See [Login forms](doc/configuration.md#login-forms).
 
 PHP 8.5 or later and Symfony 8.2 or later with FrameworkBundle and its `rate_limiter`; TwigBundle for the refusal page, the form component for
 forms, security for the user keys, phil/ip-anonymizer for network keys, a PSR-3 logger for the warnings of a limiter
-in observation, psr/cache for the progressive ban. phil/rate-limit, required, guards the stores in production.
+in observation and the abuse channel, psr/cache for the progressive ban and the deduplication of the abuse channel.
+phil/rate-limit, required, guards the stores in production.
 
 ## Contributing
 

@@ -28,6 +28,7 @@ no configuration.
 | `Domain\Friction\Friction`, `Domain\Friction\FrictionPolicy` | Implemented and tested |
 | `Application\VerdictHandler` | Implemented and tested |
 | `Domain\Counter\RobotVerdictCounter` | Port, implemented by the application |
+| `Infrastructure\Abuse\AbuseReportingCounter`: robot verdicts reported to the abuse channel of phil/rate-limit-bundle, as their kind alone | Implemented and tested |
 | Browser detectors: the Stimulus controller `verdict` | Implemented, tested with Node; no third-party code included |
 | `PhilBotDetectionBundle` | No service, no configuration |
 

@@ -68,3 +68,16 @@ being masked by verdicts that never arrived. Watch the count against its ordinar
 and on a window with no robot verdict at all on a surface that usually has some.
 
 An application that also wants the number of steps added counts them in the limiter that absorbs them.
+
+### Reporting robot verdicts to the abuse channel
+
+With phil/rate-limit-bundle installed, `Phil\BotDetectionBundle\Infrastructure\Abuse\AbuseReportingCounter` wraps a
+counter and reports each robot verdict it counts to the common channel of abuse, as `bot_detection.robot_verdict`:
+
+```php
+$counter = new AbuseReportingCounter($signUpRobotVerdictCounter, $abuseReporter);
+```
+
+The report holds the kind alone: like the counter, it has no request, so no address and no route reach the channel,
+whose log keeps one line per window
+([phil/rate-limit-bundle](https://github.com/parler-haut-interagir-librement/rate-limit-bundle/blob/main/doc/abuse.md)).

@@ -15,6 +15,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   `Retry-After`. A ban dispatches `KeyBanned` and logs a warning; a penalty limiter in observation only logs. The bans
   live in a cache pool through the `BanList` port. Needs `psr/cache`.
 - `RateLimitEnforcer::bounded()`: a key as a limiter receives it, hashed past 200 bytes.
+- The common channel of abuse, `abuse` in the configuration and on by default: `AbuseReporter` dispatches
+  `AbuseDetected` for each report and logs it as a warning on the `abuse` channel, once per kind, client and route
+  each `window` (one minute), the client as its network with `phil/ip-anonymizer` (/24 and /48), never its address.
+  A refusal, a ban and each request a ban refuses report to it; other packages report through the service. The
+  reports logged lately live in a cache pool through the `AbuseMemory` port, the network comes from the
+  `ClientAnonymizer` port.
 
 ## 0.2.1-alpha - 2026-12-01
 

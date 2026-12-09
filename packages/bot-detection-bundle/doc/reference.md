@@ -24,6 +24,12 @@ Every public type of the bundle, by layer, with its role and state. Namespaces a
 |---|---|---|
 | `Application\VerdictHandler` | `__construct(FrictionPolicy, RobotVerdictCounter)`, `handle(Verdict): Friction`: counts a robot verdict and returns the friction | Implemented and tested ([verdict-handling.md](verdict-handling.md)) |
 
+## Infrastructure
+
+| Type | Role | State |
+|---|---|---|
+| `Infrastructure\Abuse\AbuseReportingCounter` | `__construct(RobotVerdictCounter, AbuseReporter)`: counts through the counter it wraps and reports the robot verdict to the abuse channel of phil/rate-limit-bundle | Implemented and tested ([verdict-handling.md](verdict-handling.md#reporting-robot-verdicts-to-the-abuse-channel)) |
+
 ## Browser
 
 | File | Role | State |

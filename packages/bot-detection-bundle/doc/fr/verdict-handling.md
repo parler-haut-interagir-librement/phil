@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eb7d1de13d9bb9cdaa30cde3f63d1ec4ced8dc6fe06e64ca905d04bb125ae9b6 -->
+<!-- phil-dev source-sha256=b424ea342de75d2c7b5cf8655ddb52f30a021faa42a53df696f6546df0661f42 -->
 # Traiter un verdict, et le compteur de verdicts robot
 
 État : `VerdictHandler` est implémenté et testé ; `RobotVerdictCounter` est un port implémenté par l'application
@@ -71,3 +71,16 @@ déclenchez une alerte à la fois sur une poussée et sur une fenêtre sans aucu
 d'ordinaire.
 
 Une application qui veut aussi le nombre d'étapes ajoutées les compte dans le limiteur qui les absorbe.
+
+### Signaler les verdicts robot au canal d'abus
+
+Avec phil/rate-limit-bundle installé, `Phil\BotDetectionBundle\Infrastructure\Abuse\AbuseReportingCounter` enveloppe
+un compteur et signale chaque verdict robot qu'il compte au canal d'abus commun, comme `bot_detection.robot_verdict` :
+
+```php
+$counter = new AbuseReportingCounter($signUpRobotVerdictCounter, $abuseReporter);
+```
+
+Le signalement ne contient que son type : comme le compteur, il n'a pas de requête, donc aucune adresse ni route
+n'atteint le canal, dont le journal garde une ligne par fenêtre
+([phil/rate-limit-bundle](https://github.com/parler-haut-interagir-librement/rate-limit-bundle/blob/main/doc/fr/abuse.md)).

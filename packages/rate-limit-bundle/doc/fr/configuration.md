@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a915f7436a8c6e35b19c199b91866ac5d4f4e9871fb6c15d8b889e4bcdc5ed25 -->
+<!-- phil-dev source-sha256=ea69bc7752fb08e17ad67d3938f9a9287bbcc9b0e7a4c25da10ca0485f0d68f6 -->
 # Configuration
 
 ```yaml
@@ -36,6 +36,12 @@ phil_rate_limit:
         penalty: penalty               # the limiter that counts the refusals of a key
         duration: '1 hour'
         cache_pool: null               # the bundle's cache_pool when null
+    abuse:
+        enabled: true
+        window: '1 minute'             # one log line per kind, client and route each window
+        cache_pool: null               # the bundle's cache_pool when null; needs psr/cache
+        ipv4_prefix: 24                # the network kept of the client; needs phil/ip-anonymizer
+        ipv6_prefix: 48
 ```
 
 ## Options
@@ -56,6 +62,10 @@ phil_rate_limit:
 | `ban.penalty` | `null` | Le limiteur qui compte les refus d'une clé ; requis avec le bannissement. |
 | `ban.duration` | `1 hour` | La durée d'un bannissement : un temps relatif que PHP lit, d'une seconde ou plus. |
 | `ban.cache_pool` | `null` | Le pool de cache des bannissements ; le `cache_pool` du bundle quand null. |
+| `abuse.enabled` | `true` | Le canal d'abus commun : voir [Abus](abuse.md). |
+| `abuse.window` | `1 minute` | Le temps pendant lequel un signalement déjà journalisé reste hors du journal : un temps relatif que PHP lit, d'une seconde ou plus. |
+| `abuse.cache_pool` | `null` | Le pool de cache des signalements journalisés récemment ; le `cache_pool` du bundle quand null, et aucun quand ce pool n'est pas défini. |
+| `abuse.ipv4_prefix`, `abuse.ipv6_prefix` | `24`, `48` | Les bits de l'adresse du client gardés dans un signalement. |
 
 ## Formulaires de connexion
 
@@ -139,7 +149,8 @@ politique, son stockage et son verrou. Sa stratégie de clé est la clé bannie 
 un client d'une seule route, ou un service `KeyResolver` qui n'a pas besoin de l'utilisateur. La construction refuse
 `user` et `user_or_ip` : le pare-feu n'a pas encore trouvé l'utilisateur quand un bannissement est vérifié. Un
 bannissement distribue `Application\Event\KeyBanned`, avec le limiteur de pénalité, la clé hachée, les secondes et la
-route, et journalise un avertissement sur le canal `rate_limit`, jamais avec la clé.
+route, et journalise un avertissement sur le canal `rate_limit`, jamais avec la clé. Le bannissement et chaque requête
+qu'il refuse vont aussi au [canal d'abus commun](abuse.md).
 
 Un limiteur de pénalité avec `observe: true` ne bannit rien : il journalise le bannissement qu'il aurait fait, pour
 mesurer la limite d'abord. Les bannissements vivent dans `ban.cache_pool`, tenu à un stockage partagé par les serveurs

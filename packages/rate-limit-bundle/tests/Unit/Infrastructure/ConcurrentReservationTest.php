@@ -57,7 +57,7 @@ final class ConcurrentReservationTest extends TestCase
 
         $extension = new PhilRateLimitBundle()->getContainerExtension();
         self::assertInstanceOf(ExtensionInterface::class, $extension);
-        $extension->load([$config + ['limiters' => ['once' => ['policy' => 'fixed_window', 'limit' => 1, 'interval' => '1 hour', 'storage' => 'app.storage']]]], $container);
+        $extension->load([$config + ['abuse' => false, 'limiters' => ['once' => ['policy' => 'fixed_window', 'limit' => 1, 'interval' => '1 hour', 'storage' => 'app.storage']]]], $container);
         $container->getDefinition('phil_rate_limit.factory.once')->setPublic(true);
         $container->compile(true);
         $container->set('app.storage', $storage);
