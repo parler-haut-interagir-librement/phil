@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4a8fe3199bb8aef22cf0f00d3a889e83f4cae3864d667f981dd9dd9fa191e39e -->
+<!-- phil-dev source-sha256=5ca6cf1a925b5fcafd5cc1adf61ed4a53587f2437b3aaaa6c4ad02213b088086 -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -112,6 +112,7 @@ règles que suit un changement.
 | [`phil/email-preview`](https://github.com/parler-haut-interagir-librement/email-preview) | Repérez ce qui brise un courriel avant son envoi : partie texte absente, aucun désabonnement en un clic, pixels de suivi, styles oubliés, trop large ou trop long. |
 | [`phil/svg-blocks-bundle`](https://github.com/parler-haut-interagir-librement/svg-blocks-bundle) | Des blocs de mathématiques, Mermaid, graphiques et codes QR dans Symfony : dessinés une fois et signés, rendus dans les documents, avec un aperçu en direct et des diagrammes dessinés en arrière-plan. |
 | [`phil/glossary-bundle`](https://github.com/parler-haut-interagir-librement/glossary-bundle) | Expliquez votre jargon là où vos lecteurs le croisent : un glossaire par langue dont les termes mènent à leur définition dans vos textes Symfony, et des graphies à corriger. |
+| [`phil/easy-read`](https://github.com/parler-haut-interagir-librement/easy-read) | Des versions en langage clair et en facile à lire d'un contenu, écrites pour un public nommé, vérifiées par des règles mesurables, et validées par un réviseur et par leurs lecteurs. |
 
 ### Formulaires et protection
 
@@ -191,6 +192,7 @@ règles que suit un changement.
 | [`phil/embed-bundle`](https://github.com/parler-haut-interagir-librement/embed-bundle) | Des fonctions que d'autres sites intègrent : un jeton signé pour une origine, frame-ancestors pour elle seule, et un lien simple sans JavaScript. |
 | [`phil/pwa-bundle`](https://github.com/parler-haut-interagir-librement/pwa-bundle) | Un site installable qui se lit hors ligne, sans Workbox : manifeste, service worker, page hors ligne et second écran. |
 | [`phil/announcement-bar`](https://github.com/parler-haut-interagir-librement/announcement-bar) | Montrez aux visiteurs une annonce du site à la fois, datée et ciblée, fermée jusqu'à ce qu'elle change : niveaux, chemins, rôles, langues et expiration du cache. |
+| [`phil/webmention-bundle`](https://github.com/parler-haut-interagir-librement/webmention-bundle) | Envoyez et recevez des Webmentions avec Symfony, à côté d'ActivityPub : chaque source vérifiée par phil/safe-http, réponses et mentions j'aime lues dans les microformats2, modération et découverte des points de réception. |
 
 ### Communauté et événements
 
@@ -258,6 +260,8 @@ règles que suit un changement.
 | [`phil/wiki-bundle`](https://github.com/parler-haut-interagir-librement/wiki-bundle) | Faire écrire une communauté ensemble : pages aux révisions complètes comparées mot à mot, liens [[ ]], rétroliens, catégories, arbre libre, verrous par bloc. |
 | [`phil/ideas-bundle`](https://github.com/parler-haut-interagir-librement/ideas-bundle) | Recueillez les idées d'une communauté et dites ce que devient chacune : appuis avec un budget, statuts publics avec une raison, doublons fusionnés, tri Hot, sondages. |
 | [`phil/bookmarks-bundle`](https://github.com/parler-haut-interagir-librement/bookmarks-bundle) | Laissez vos membres garder ce à quoi ils veulent revenir, dans Symfony : signets privés sur tout contenu, listes partagées par lien secret, notes, rappels datés. |
+| [`phil/verification-marks`](https://github.com/parler-haut-interagir-librement/verification-marks) | Des marques qui disent aux lecteurs ce que l'on sait d'un compte : un site qui renvoie au profil, un domaine prouvé, la déclaration d'un vérificateur de confiance, le membre d'un organisme, ou un robot. |
+| [`phil/user-lists`](https://github.com/parler-haut-interagir-librement/user-lists) | Les listes de membres qu'un membre tient : privées par défaut ou partagées, les sources d'un fil, les destinataires d'une invitation, jamais annoncées aux membres qui y figurent. |
 
 ### Impression et produits
 
@@ -329,6 +333,8 @@ règles que suit un changement.
 | [`phil/related-content`](https://github.com/parler-haut-interagir-librement/related-content) | Montrez les pages et produits apparentés sans profiler les lecteurs : termes communs pondérés, épingles manuelles et accessoires, achats conjoints comptés par paire, jamais par personne. |
 | [`phil/reading-progress`](https://github.com/parler-haut-interagir-librement/reading-progress) | Reprenez un texte long là où le lecteur s'est arrêté, même après une modification, et gardez le pourcentage lu le plus loin, avec un événement au début et un autre à la fin. |
 | [`phil/series-bundle`](https://github.com/parler-haut-interagir-librement/series-bundle) | Publiez articles, tutoriels ou leçons en série : entrées et saisons ordonnées, précédent et suivant, progression du lecteur, entrées ouvertes par date, à tour de rôle ou au compte-gouttes. |
+| [`phil/curated-lists`](https://github.com/parler-haut-interagir-librement/curated-lists) | Des listes de contenus de toute sorte, choisis à la main et annotés : privées, fermées ou ouvertes aux contributions, classées ou non, un même élément dans plusieurs listes, exportées en Markdown ou en OPML. |
+| [`phil/timeline-bundle`](https://github.com/parler-haut-interagir-librement/timeline-bundle) | Raconter une histoire en dates : des lignes du temps d'ères et de fils parallèles, des dates aussi floues que « v. 1820 » ou « 18XX », des listes lisibles sans script, une chronique par lieu. |
 
 ### Vie privée, sécurité et accessibilité
 
@@ -375,6 +381,7 @@ règles que suit un changement.
 | [`phil/secrets-rotation`](https://github.com/parler-haut-interagir-librement/secrets-rotation) | Fait tourner les secrets d'une application en quatre étapes rejouables sur des anneaux de clés ordonnés : la clé courante signe, les autres vérifient jusqu'à leur retrait ou leur compromission. |
 | [`phil/api-keys-bundle`](https://github.com/parler-haut-interagir-librement/api-keys-bundle) | Des jetons d'accès pour une API publique : conservés en empreinte et montrés une seule fois, à portée limitée, expirants, révocables et renouvelés, vérifiés par Symfony Security. |
 | [`phil/guardian-consent`](https://github.com/parler-haut-interagir-librement/guardian-consent) | Le consentement parental des membres sous l'âge du consentement : tranches d'âge par juridiction, consentement par fonction par lien courriel signé, preuves datées et retrait. |
+| [`phil/webauthn-step-up`](https://github.com/parler-haut-interagir-librement/webauthn-step-up) | La clé d'accès redemandée avant une action sensible pour les sites autonomes, sur le mode sudo de Symfony 8.2. |
 
 ### PHIL UX
 
@@ -411,6 +418,8 @@ règles que suit un changement.
 | [`phil/virtual-classroom-bundle`](https://github.com/parler-haut-interagir-librement/virtual-classroom-bundle) | Des classes en direct dans Symfony sur BigBlueButton ou Jitsi : liens d'accès par rôle, assiduité et enregistrements par des webhooks signés, assiduité comptée comme achèvement de cours. |
 | [`phil/mime-reader`](https://github.com/parler-haut-interagir-librement/mime-reader) | Des courriels bruts lus comme des entrées hostiles : champs d'en-tête, parties MIME imbriquées et champs des rapports sous des limites, corps décodés à la demande en UTF-8. |
 | [`phil/calendar-import`](https://github.com/parler-haut-interagir-librement/calendar-import) | Gardez un calendrier en phase avec des flux iCalendar externes : lus par URL selon un horaire, changements détectés, dernier bon état gardé quand un flux échoue, modifications des rédacteurs conservées. |
+| [`phil/feed-import`](https://github.com/parler-haut-interagir-librement/feed-import) | Suivez les fils RSS et Atom d'autres sites : chaque nouvelle entrée devient un brouillon avec sa source et son lien canonique, son HTML purifié, des lectures espacées, les concentrateurs WebSub repérés. |
+| [`phil/sms-bundle`](https://github.com/parler-haut-interagir-librement/sms-bundle) | Envoi et réception de SMS sur symfony/notifier : segments comptés avant l'envoi, STOP, START et HELP lus à la réception, consentement retiré aussitôt et gardé en preuve, rapports des fournisseurs lus par webhook. |
 
 ### Exploitation
 
@@ -437,6 +446,7 @@ règles que suit un changement.
 | [`phil/error-tracking-bundle`](https://github.com/parler-haut-interagir-librement/error-tracking-bundle) | phil/error-tracking dans Symfony : requêtes, workers, commandes et navigateurs captés, groupes gardés avec une purge, pages par rôle et alertes de clavardage pour les nouveaux groupes et les régressions. |
 | [`phil/data-table-bundle`](https://github.com/parler-haut-interagir-librement/data-table-bundle) | Des tableaux de données en Live Component : tri, filtres, pagination, actions par ligne et en lot, édition sur place, et le même état dans l'adresse sans JavaScript. |
 | [`phil/sites-console-bundle`](https://github.com/parler-haut-interagir-librement/sites-console-bundle) | Exploitez de nombreux sites Symfony depuis une seule console : versions et santé tirées par requêtes signées, alertes, réglages poussés une fois, mises à jour par lots qui s'arrêtent à l'échec. |
+| [`phil/tasks-bundle`](https://github.com/parler-haut-interagir-librement/tasks-bundle) | Menez le travail d'une équipe sur des tableaux kanban dans Symfony : limites de travail en cours, tâches partagées faites quand chaque responsable l'est, listes de vérification, répétitions, liens vers tout. |
 
 Tous les paquets sont en `0.x` : leur API peut encore changer d'une version mineure à l'autre, comme le consigne leur
 CHANGELOG. D'autres paquets rejoignent la vitrine par petits groupes quotidiens.
