@@ -11,7 +11,7 @@ use Phil\Money\Money;
 /**
  * A processor's notification once its gateway has verified its signature and read it: the processor's own id of
  * the notification, which makes a replay harmless, the processor's reference of the payment, what happened, and
- * the amount of a refund.
+ * the amount of a refund, or of a capture.
  *
  * An ignored notification — a verified event the store does not act on — names no payment: it carries the
  * processor's type of the event instead, which a webhook logs before acknowledging it.
@@ -33,6 +33,10 @@ final readonly class PaymentNotification
     ) {
     }
 
+    /**
+     * @param Money|null $amount the amount refunded, for a refund; the amount captured, for a capture that may have taken
+     *                           less than was authorized — a capture without it took the whole payment
+     */
     public static function of(string $id, string $externalReference, PaymentEvent $event, ?Money $amount = null): self
     {
         if (1 !== preg_match(self::VISIBLE_ASCII, $id) || 1 !== preg_match(self::VISIBLE_ASCII, $externalReference)) {
@@ -43,8 +47,10 @@ final readonly class PaymentNotification
             throw InvalidValue::because('An ignored notification names no payment: it is made by ignored().');
         }
 
-        if ((PaymentEvent::Refunded === $event) !== ($amount instanceof Money)) {
-            throw InvalidValue::because('A refund notification carries the amount refunded, and only a refund notification does.');
+        $carriesAmount = $amount instanceof Money;
+
+        if ((PaymentEvent::Refunded === $event && !$carriesAmount) || ($carriesAmount && !\in_array($event, [PaymentEvent::Refunded, PaymentEvent::Captured], true))) {
+            throw InvalidValue::because('A refund notification carries the amount refunded, a capture notification may carry the amount captured, and no other notification carries an amount.');
         }
 
         return new self($id, $externalReference, $event, $amount);

@@ -34,6 +34,16 @@ final class PaymentRefused extends DomainException implements DomainError
         return new self(\sprintf('The payment %s is %s: only a completed payment is refunded.', $paymentId, $state->value));
     }
 
+    public static function notCapturable(string $paymentId, PaymentState $state): self
+    {
+        return new self(\sprintf('The payment %s is %s: only an authorized payment is captured.', $paymentId, $state->value));
+    }
+
+    public static function captureNotSupported(string $method): self
+    {
+        return new self(\sprintf('The gateway of the method "%s" captures its payments itself: none is captured later.', $method));
+    }
+
     public static function unknownMethod(string $method): self
     {
         return new self(\sprintf('No payment gateway supports the method "%s".', $method));

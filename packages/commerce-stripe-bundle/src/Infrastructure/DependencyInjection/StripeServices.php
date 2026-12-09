@@ -23,7 +23,7 @@ use Symfony\Component\DependencyInjection\Reference;
  * The services of the bundle, from its processed configuration.
  *
  * @phpstan-type Checkout array{enabled: bool, success_url: ?string, cancel_url: ?string, product_name: string}
- * @phpstan-type Online array{enabled: bool, methods: list<string>, webhook_secrets: list<?string>, checkout: Checkout}
+ * @phpstan-type Online array{enabled: bool, methods: list<string>, webhook_secrets: list<?string>, manual_capture: bool, checkout: Checkout}
  * @phpstan-type Terminal array{enabled: bool, name: string, payment_method_types: list<string>, webhook_secrets: list<?string>}
  * @phpstan-type Config array{secret_key: string, api_version: string, webhook_tolerance: int, http_client: ?string, clock: string, online: Online, terminal: Terminal}
  */
@@ -82,6 +82,10 @@ final readonly class StripeServices
                 throw new LogicException('A hosted Stripe Checkout needs "online.checkout.success_url" and "online.checkout.cancel_url".');
             }
 
+            if ($config['online']['manual_capture']) {
+                throw new LogicException('A hosted Stripe Checkout captures at once: "online.manual_capture" is for a PaymentIntent.');
+            }
+
             $pages = new Definition(CheckoutPages::class, [$checkout['success_url'], $checkout['cancel_url'], $checkout['product_name']]);
         }
 
@@ -91,6 +95,7 @@ final readonly class StripeServices
                 self::notifications($config, $config['online']['webhook_secrets']),
                 $config['online']['methods'],
                 $pages,
+                $config['online']['manual_capture'],
             ])
             ->addTag(self::GATEWAY_TAG);
     }

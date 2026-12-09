@@ -6,6 +6,21 @@ All notable changes to `phil/commerce-stripe-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha; it needs phil/commerce-bundle 0.5.6, for `CapturingGateway`.
+
+### Added
+
+- Capturing later, VA10: with `online.manual_capture`, the PaymentIntent is created with `capture_method=manual` and
+  only authorizes; `StripePaymentGateway`, now a `CapturingGateway`, captures part or all of it with
+  `POST /v1/payment_intents/<id>/capture` and `amount_to_capture`, under the idempotency key `phil-capture-<payment
+  id>`, and Stripe releases the rest. A manual capture with a hosted Checkout is refused when the container is built.
+- `payment_intent.succeeded` is read with its `amount_received`, as the amount captured, so that a capture for less
+  completes the payment for what Stripe received.
+- The test against Stripe's test mode authorizes a PaymentIntent with the test card `pm_card_visa`, captures part of
+  it and checks what Stripe received.
+
 ## 0.1.0-alpha - 2026-12-08
 
 ### Added

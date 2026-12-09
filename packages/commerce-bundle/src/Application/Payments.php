@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceBundle\Application;
 
 use DateTimeImmutable;
+use Phil\CommerceBundle\Application\Port\CapturingGateway;
 use Phil\CommerceBundle\Application\Port\PaymentGateway;
 use Phil\CommerceBundle\Domain\Event\OrderPurchased;
 use Phil\CommerceBundle\Domain\Exception\PaymentRefused;
@@ -31,6 +32,8 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  * - **The state comes from the processor's notifications**, read and verified by the gateway of the payment's
  *   method, each applied once.
  * - **A refund is asked here and recorded when the processor confirms it.**
+ * - **An authorized payment is captured here**, for part or all of it, through a `CapturingGateway`; the capture is
+ *   recorded when the processor confirms it, and the rest, released, frees its share of the order.
  *
  * - **Two payments started at once cannot both take the same share**: each start moves the order's version on,
  *   so the second commit over the same copy of the order is refused as stale.
@@ -251,6 +254,29 @@ final readonly class Payments
         }
 
         $this->gateway($payment->method)->refund($payment, $amount, $idempotencyKey);
+    }
+
+    /**
+     * Asks the gateway of an authorized payment to capture part or all of it and to release the rest — an order
+     * shipped short, a weight known at packing. Nothing changes until the processor's notification says it captured.
+     */
+    public function capture(Payment $payment, Money $amount): void
+    {
+        if (PaymentState::Authorized !== $payment->state()) {
+            throw PaymentRefused::notCapturable($payment->id, $payment->state());
+        }
+
+        if (!$amount->isPositive() || $amount->isGreaterThan($payment->amount)) {
+            throw PaymentRefused::amount('A capture', $this->show($amount), $this->show($payment->amount));
+        }
+
+        $gateway = $this->gateway($payment->method);
+
+        if (!$gateway instanceof CapturingGateway) {
+            throw PaymentRefused::captureNotSupported($payment->method);
+        }
+
+        $gateway->capture($payment, $amount);
     }
 
     public function summary(Order $order): OrderPayments

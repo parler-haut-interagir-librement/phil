@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0231dd45c58e9550eb2abb51edf21129931c267ab52398d1502453c8ecfb3c23 -->
+<!-- phil-dev source-sha256=70e4c632fad7abf972373fe2c10cdf7455742bf8efd671ba38797c853ef8889e -->
 # phil/commerce-stripe-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/commerce-stripe-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/commerce-stripe-bundle)
@@ -11,8 +11,8 @@ de PHIL :
 
 - **en ligne**, le `PaymentGateway` de phil/commerce-bundle : un PaymentIntent que la page confirme avec le Payment
   Element de Stripe, ou une page Checkout hébergée, toujours pour le montant du paiement lui-même — jamais un montant
-  tiré de la requête —, des remboursements sous la clé d'idempotence que donne le bundle, et les webhooks de Stripe
-  vérifiés puis lus ;
+  tiré de la requête —, un paiement autorisé d'abord et capturé plus tard en partie ou en entier, le reste libéré,
+  des remboursements sous la clé d'idempotence que donne le bundle, et les webhooks de Stripe vérifiés puis lus ;
 - **à la caisse**, le `PaymentTerminal` de phil/commerce-pos-bundle : des lecteurs Stripe Terminal pilotés depuis le
   serveur, de sorte que la caisse n'exécute aucun script de Stripe et ne détient jamais de clé ; un prélèvement
   présenté, retiré, remboursé, et les webhooks lus.
@@ -27,7 +27,7 @@ accusé comme ignoré.
 
 | Partie | État |
 |---|---|
-| `StripePaymentGateway` : PaymentIntent ou Checkout Session, remboursements, webhooks | Implémenté et testé |
+| `StripePaymentGateway` : PaymentIntent ou Checkout Session, capture plus tard, remboursements, webhooks | Implémenté et testé |
 | `StripeTerminal` : lecteurs Stripe Terminal pilotés depuis le serveur, remboursements, webhooks | Implémenté et testé |
 | `StripeApi`, `WebhookSignature`, `StripeNotifications` : l'API REST par phil/safe-http, la signature, les événements | Implémenté, testé et soumis au fuzzing |
 | Configuration et recette Flex | Implémenté et testé |
@@ -39,7 +39,7 @@ accusé comme ignoré.
 |---|---|
 | [Installation](doc/fr/installation.md) | Les prérequis, les clés, le bundle, les routes des webhooks. |
 | [Configuration](doc/fr/configuration.md) | Chaque option, avec sa valeur par défaut. |
-| [Paiements en ligne](doc/fr/online.md) | PaymentIntent ou Checkout, les modes de paiement, les montants, les remboursements. |
+| [Paiements en ligne](doc/fr/online.md) | PaymentIntent ou Checkout, les modes de paiement, capturer plus tard, les montants, les remboursements. |
 | [Webhooks](doc/fr/webhooks.md) | Les points de terminaison à créer chez Stripe, les événements lus, ce que fait chacun. |
 | [Stripe Terminal](doc/fr/terminal.md) | Des lecteurs pilotés depuis le serveur : présenter, annuler, rembourser. |
 | [Sécurité](doc/fr/security.md) | Clés, signatures, rejeux, montants, journaux. |

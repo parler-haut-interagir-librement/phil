@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=57d364a96abc2e4d00fb99872cc9a6b5f7dff1a396ae8170500d22315552c4da -->
+<!-- phil-dev source-sha256=5b7eb447a85e87d30944e2c8de206440ae4d3d970b5f0be1a7d77989617b8a6b -->
 # Paiements
 
 Une commande passée est payée par un ou plusieurs paiements, chacun par un mode dont la passerelle parle à un
@@ -7,15 +7,16 @@ notification vérifiée par sa passerelle le dit, jamais quand l'acheteur revien
 
 | Type | Rôle |
 |---|---|
-| `Domain\Model\Payment` | Un paiement : la commande, le mode, le montant, le montant remboursé, l'état, la référence du processeur |
+| `Domain\Model\Payment` | Un paiement : la commande, le mode, le montant, le montant autorisé, le montant remboursé, l'état, la référence du processeur |
 | `Domain\Payment\PaymentState` | `New`, `Processing`, `Authorized`, `Completed`, `Failed`, `Cancelled`, `Abandoned`, `Refunded`, `Disputed`, `ChargedBack` |
 | `Domain\Payment\PaymentEvent` | Ce que dit une notification : `Processing`, `Authorized`, `Captured`, `Failed`, `Cancelled`, `Refunded`, `DisputeOpened`, `DisputeWon`, `DisputeLost`, et `Ignored` pour un événement sur lequel la boutique n'agit pas |
-| `Domain\ValueObject\PaymentNotification` | Une notification vérifiée : son identifiant, la référence du processeur, l'événement, le montant d'un remboursement ; ou, faite par `ignored()`, son identifiant et le type du processeur d'un événement sur lequel la boutique n'agit pas |
+| `Domain\ValueObject\PaymentNotification` | Une notification vérifiée : son identifiant, la référence du processeur, l'événement, le montant d'un remboursement ou d'une capture ; ou, faite par `ignored()`, son identifiant et le type du processeur d'un événement sur lequel la boutique n'agit pas |
 | `Domain\ValueObject\PaymentStart` | Ce avec quoi l'acheteur continue : la référence du processeur, une page ou un secret client |
 | `Domain\ValueObject\OrderPayments` | Les paiements d'une commande additionnés : capturé, rendu, net, à payer, état |
 | `Domain\Payment\OrderPaymentState` | `Unpaid`, `PartiallyPaid`, `Paid`, `PartiallyRefunded`, `Refunded` |
-| `Application\Payments` | Commence les paiements, abandonne ceux que l'acheteur a laissés, applique les notifications, demande les remboursements, additionne une commande |
+| `Application\Payments` | Commence les paiements, abandonne ceux que l'acheteur a laissés, applique les notifications, demande les captures et les remboursements, additionne une commande |
 | `Application\Port\PaymentGateway` | Port : un processeur, implémenté par l'application ou par un paquet par processeur |
+| `Application\Port\CapturingGateway` | Port : un processeur dont les paiements sont autorisés d'abord et capturés plus tard, en partie ou en entier |
 | `Infrastructure\Http\PaymentWebhookController` | Reçoit les notifications des processeurs |
 
 ## Payer une commande
@@ -92,7 +93,7 @@ l'envoyer.
 |---|---|---|
 | `Processing` | `New` | `Processing` |
 | `Authorized` | `New`, `Processing`, `Abandoned` | `Authorized` |
-| `Captured` | `New`, `Processing`, `Authorized`, `Abandoned` | `Completed` |
+| `Captured` (avec le montant capturé, ou sans pour le paiement entier) | `New`, `Processing`, `Authorized`, `Abandoned` | `Completed` |
 | `Failed`, `Cancelled` | `New`, `Processing`, `Authorized`, `Abandoned` | `Failed`, `Cancelled` |
 | `Refunded` (avec son montant) | `Completed` | `Completed`, ou `Refunded` quand il ne reste rien |
 | `DisputeOpened` | `Completed` | `Disputed` |
@@ -102,6 +103,7 @@ l'envoyer.
 
 Un remboursement de plus que ce qui reste, de zéro, d'un montant négatif ou dans une autre devise que celle du
 paiement est refusé comme un passage que la table ne liste pas : l'issue est `Refused`, et le *webhook* répond 204.
+Une capture de plus que le montant du paiement, de zéro ou dans une autre devise l'est aussi.
 
 ## Le point de terminaison des webhooks
 
@@ -139,6 +141,28 @@ processeur le confirme**, pas quand il est demandé : le processeur peut le refu
 remboursement dont le paiement a déjà appliqué la clé, comme le fait aussitôt une passerelle qui est son propre
 processeur, a été fait : redemandé, il ne fait rien et ne refuse rien, même quand ce qui reste ne le couvre plus. Un
 remboursement accordé par une personne et exécuté par une autre passe par `Refunds` ([refunds.md](refunds.md)).
+
+## Capturer plus tard
+
+Un processeur peut autoriser un paiement d'abord et le capturer plus tard — une fois la commande emballée, pesée ou
+expédiée en partie — pour une partie ou la totalité de ce qu'il a autorisé, et libérer le reste en faveur de
+l'acheteur. Sa passerelle implémente `CapturingGateway`, une `PaymentGateway` avec une méthode de plus.
+
+`Payments::capture(Payment $payment, Money $amount)` demande à la passerelle d'un paiement `Authorized` de capturer un
+montant au-dessus de zéro et d'au plus celui du paiement. Elle refuse, par `PaymentRefused`, un paiement dans tout
+autre état, un montant hors de ces bornes et une passerelle qui n'est pas une `CapturingGateway` ; un montant dans une
+autre devise lève `CurrencyMismatch`. **Rien ne change avant que la notification du processeur dise qu'il a
+capturé** : une notification `Captured` avec le montant capturé complète le paiement.
+
+Un paiement **capturé pour moins que ce qui a été autorisé ne retient que ce qui a été capturé** : `Payment::$amount`
+y est ramené, `Payment::$authorized` garde ce qui a été autorisé, et le reste, libéré par le processeur, redevient à
+payer sur la commande (`OrderPayments::payable()`) et n'est plus remboursable. Une notification de capture sans
+montant, ou pour le montant entier, capture le paiement entier.
+
+```php
+$payments->capture($payment, Money::of(4_250, Currency::of('CAD'))); // 42.50 of the 50.00 authorized
+$entityManager->flush();
+```
 
 ## Paiements hors ligne
 
@@ -195,7 +219,8 @@ Avec DoctrineBundle, un paiement est une rangée de `phil_commerce_payment`, ave
 | `id` | `CHAR(36)`, clé primaire | Un UUID ordonné dans le temps (v7) |
 | `order_number` | `VARCHAR(64)`, indexé | La commande payée |
 | `method` | `VARCHAR(32)` | Le mode, tel que le nomme sa passerelle |
-| `amount`, `refunded` | `BIGINT` | En unités mineures |
+| `amount`, `refunded` | `BIGINT` | En unités mineures ; `amount` est ce qui a été capturé, une fois qu'une capture a pris moins que ce qui a été autorisé |
+| `authorized` | `BIGINT`, nullable | En unités mineures : ce qui a été autorisé, une fois qu'une capture a dit ce qu'elle a pris |
 | `currency` | `CHAR(3)` | La devise de la commande |
 | `state` | `VARCHAR(16)` | L'état du paiement |
 | `external_reference` | `VARCHAR(255)`, nullable ; unique avec `method` | La référence du processeur |

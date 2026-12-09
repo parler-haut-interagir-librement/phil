@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9125da96412b380404f8afa0bf697828404e097aa41afbb95d06d5915f8680e0 -->
+<!-- phil-dev source-sha256=3dac73a02b1b645691e3423c63b32fcd1f1f8cc332ae962274fe22229dbc53b5 -->
 <!-- phil-dev source-sha256=0000 -->
 # Référence
 
@@ -7,7 +7,7 @@ Chaque type public du paquet, avec son rôle.
 | Type | Genre | Rôle |
 |---|---|---|
 | `Phil\CommerceStripeBundle\PhilCommerceStripeBundle` | `final class` | Le bundle : sa configuration `phil_commerce_stripe` et ses services. |
-| `Infrastructure\Payment\StripePaymentGateway` | `final readonly class`, `PaymentGateway` | La passerelle de phil/commerce-bundle : PaymentIntent ou Checkout Session, remboursements, notifications. |
+| `Infrastructure\Payment\StripePaymentGateway` | `final readonly class`, `CapturingGateway` | La passerelle de phil/commerce-bundle : PaymentIntent ou Checkout Session, capture plus tard, remboursements, notifications. |
 | `Infrastructure\Payment\CheckoutPages` | `final readonly class` | Les pages d'un Checkout hébergé et le nom qu'il affiche. |
 | `Infrastructure\Terminal\StripeTerminal` | `final readonly class`, `PaymentTerminal` | L'adaptateur de phil/commerce-pos-bundle pour les lecteurs Stripe Terminal pilotés depuis le serveur. |
 | `Infrastructure\Stripe\StripeApi` | `final readonly class` | L'API REST de Stripe par phil/safe-http : `post()`, `get()`, `livemode()`, `apiVersion()`, `limits()`. |

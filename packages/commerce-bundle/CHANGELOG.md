@@ -6,6 +6,24 @@ All notable changes to `phil/commerce-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.6-alpha.
+
+### Added
+
+- Capturing later, for part or all of an authorization: `Payments::capture(Payment, Money)` asks the gateway of an
+  `Authorized` payment to capture an amount above zero and at most the payment's, through the new port
+  `Application\Port\CapturingGateway`, a `PaymentGateway` with `capture()`; any other gateway, state or amount is
+  refused with `PaymentRefused` (`notCapturable()`, `captureNotSupported()`, `amount()`). Nothing changes until the
+  processor's notification says it captured.
+- A `Captured` notification may carry the amount captured (`PaymentNotification::of()`); a capture for less than the
+  payment's amount lowers `Payment::$amount` to it, so that the rest, released by the processor, is left to pay on the
+  order and is no longer refundable. `Payment::$authorized` keeps what was authorized. A capture of more than the
+  amount, of zero or in another currency is refused like any move that does not apply.
+- A nullable column `authorized` of `phil_commerce_payment`, filled when a capture says what it took; generate its
+  migration with `doctrine:migrations:diff`.
+
 ## 0.5.5-alpha - 2026-12-08
 
 ### Added

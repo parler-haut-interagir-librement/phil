@@ -6,15 +6,16 @@ notification its gateway has verified says so, never when the buyer comes back t
 
 | Type | Role |
 |---|---|
-| `Domain\Model\Payment` | One payment: order, method, amount, refunded amount, state, the processor's reference |
+| `Domain\Model\Payment` | One payment: order, method, amount, amount authorized, refunded amount, state, the processor's reference |
 | `Domain\Payment\PaymentState` | `New`, `Processing`, `Authorized`, `Completed`, `Failed`, `Cancelled`, `Abandoned`, `Refunded`, `Disputed`, `ChargedBack` |
 | `Domain\Payment\PaymentEvent` | What a notification says: `Processing`, `Authorized`, `Captured`, `Failed`, `Cancelled`, `Refunded`, `DisputeOpened`, `DisputeWon`, `DisputeLost`, and `Ignored` for an event the store does not act on |
-| `Domain\ValueObject\PaymentNotification` | A verified notification: its id, the processor's reference, the event, a refund's amount; or, made by `ignored()`, its id and the processor's type of an event the store does not act on |
+| `Domain\ValueObject\PaymentNotification` | A verified notification: its id, the processor's reference, the event, a refund's amount or a capture's; or, made by `ignored()`, its id and the processor's type of an event the store does not act on |
 | `Domain\ValueObject\PaymentStart` | What the buyer goes on with: the processor's reference, a page or a client secret |
 | `Domain\ValueObject\OrderPayments` | An order's payments summed: captured, returned, net, payable, state |
 | `Domain\Payment\OrderPaymentState` | `Unpaid`, `PartiallyPaid`, `Paid`, `PartiallyRefunded`, `Refunded` |
-| `Application\Payments` | Starts payments, abandons those the buyer gave up, applies notifications, asks refunds, sums an order |
+| `Application\Payments` | Starts payments, abandons those the buyer gave up, applies notifications, asks captures and refunds, sums an order |
 | `Application\Port\PaymentGateway` | Port: one processor, implemented by the application or a package per processor |
+| `Application\Port\CapturingGateway` | Port: a processor whose payments are authorized first and captured later, for part or all of them |
 | `Infrastructure\Http\PaymentWebhookController` | Receives the processors' notifications |
 
 ## Paying an order
@@ -88,7 +89,7 @@ notification of an event the store does not act on — a customer created, a pay
 |---|---|---|
 | `Processing` | `New` | `Processing` |
 | `Authorized` | `New`, `Processing`, `Abandoned` | `Authorized` |
-| `Captured` | `New`, `Processing`, `Authorized`, `Abandoned` | `Completed` |
+| `Captured` (with the amount captured, or without for the whole payment) | `New`, `Processing`, `Authorized`, `Abandoned` | `Completed` |
 | `Failed`, `Cancelled` | `New`, `Processing`, `Authorized`, `Abandoned` | `Failed`, `Cancelled` |
 | `Refunded` (with its amount) | `Completed` | `Completed`, or `Refunded` when nothing is left |
 | `DisputeOpened` | `Completed` | `Disputed` |
@@ -97,7 +98,8 @@ notification of an event the store does not act on — a customer created, a pay
 | `Ignored` | none: `Payment::apply()` refuses it | |
 
 A refund of more than is left, of zero, of a negative amount or in another currency than the payment's is refused
-like a move the table does not list: the outcome is `Refused`, and the webhook answers 204.
+like a move the table does not list: the outcome is `Refused`, and the webhook answers 204. So is a capture of more
+than the payment's amount, of zero or in another currency.
 
 ## The webhook endpoint
 
@@ -133,6 +135,28 @@ not when it is asked: the processor may refuse it, or take time. A refund whose 
 a gateway that is its own processor does at once, was made: asked again, it does nothing and refuses nothing, even
 when what is left no longer covers it. A refund granted by one person and executed by another goes through `Refunds`
 ([refunds.md](refunds.md)).
+
+## Capturing later
+
+A processor may authorize a payment first and capture it later — once an order is packed, weighed or shipped short —
+for part or all of what it authorized, and release the rest to the buyer. Its gateway implements `CapturingGateway`,
+a `PaymentGateway` with one more method.
+
+`Payments::capture(Payment $payment, Money $amount)` asks the gateway of an `Authorized` payment to capture an amount
+above zero and at most the payment's. It refuses, with `PaymentRefused`, a payment in any other state, an amount
+outside those bounds, and a gateway that is not a `CapturingGateway`; an amount in another currency throws
+`CurrencyMismatch`. **Nothing changes until the processor's notification says it captured**: a `Captured`
+notification with the amount captured completes the payment.
+
+A payment **captured for less than it was authorized holds only what was captured**: `Payment::$amount` is lowered to
+it, `Payment::$authorized` keeps what was authorized, and the rest, released by the processor, is left to pay on the
+order (`OrderPayments::payable()`) and is no longer refundable. A capture notification without an amount, or for the
+whole amount, captures the whole payment.
+
+```php
+$payments->capture($payment, Money::of(4_250, Currency::of('CAD'))); // 42.50 of the 50.00 authorized
+$entityManager->flush();
+```
 
 ## Offline payments
 
@@ -189,7 +213,8 @@ With DoctrineBundle, a payment is one row of `phil_commerce_payment`, aliased th
 | `id` | `CHAR(36)`, primary key | A time-ordered UUID (v7) |
 | `order_number` | `VARCHAR(64)`, indexed | The order paid |
 | `method` | `VARCHAR(32)` | The method, as its gateway names it |
-| `amount`, `refunded` | `BIGINT` | Minor units |
+| `amount`, `refunded` | `BIGINT` | Minor units; `amount` is what was captured, once a capture took less than was authorized |
+| `authorized` | `BIGINT`, nullable | Minor units: what was authorized, once a capture said what it took |
 | `currency` | `CHAR(3)` | The order's currency |
 | `state` | `VARCHAR(16)` | The payment's state |
 | `external_reference` | `VARCHAR(255)`, nullable; unique with `method` | The processor's reference |

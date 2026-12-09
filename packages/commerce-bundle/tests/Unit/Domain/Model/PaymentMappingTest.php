@@ -46,6 +46,7 @@ final class PaymentMappingTest extends TestCase
 
         self::assertSame([
             'amountMinorUnits' => ['amount', 'bigint', null, false, null],
+            'authorizedMinorUnits' => ['authorized', 'bigint', null, true, null],
             'refundedMinorUnits' => ['refunded', 'bigint', null, false, null],
             'currencyCode' => ['currency', 'string', 3, false, true],
             'state' => ['state', 'string', 16, false, null],

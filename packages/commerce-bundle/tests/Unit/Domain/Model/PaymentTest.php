@@ -41,6 +41,8 @@ final class PaymentTest extends TestCase
         self::assertSame($at, $payment->createdAt);
         self::assertSame(1_000, $payment->amount->minorUnits);
         self::assertSame('CAD', $payment->amount->currency->code);
+        self::assertSame(1_000, $payment->authorized->minorUnits);
+        self::assertSame('CAD', $payment->authorized->currency->code);
         self::assertTrue($payment->refunded->isZero());
         self::assertSame('CAD', $payment->refunded->currency->code);
         self::assertSame(PaymentState::New, $payment->state());
@@ -379,6 +381,94 @@ final class PaymentTest extends TestCase
     }
 
     /**
+     * Captured for less than it was authorized, the payment holds only what was captured: the rest, released, no
+     * longer counts towards the order, and only what was captured is refunded.
+     */
+    public function testACaptureForLessLowersTheAmountToWhatWasCaptured(): void
+    {
+        $payment = $this->payment();
+        $payment->apply($this->notification(PaymentEvent::Authorized));
+
+        self::assertTrue($payment->apply($this->capture(600)));
+
+        self::assertSame(PaymentState::Completed, $payment->state());
+        self::assertSame(600, $payment->amount->minorUnits);
+        self::assertSame(1_000, $payment->authorized->minorUnits);
+        self::assertSame(600, $payment->refundable()->minorUnits);
+        self::assertTrue($payment->wasCaptured());
+
+        $payment->apply($this->refund(600));
+        self::assertSame(PaymentState::Refunded, $payment->state());
+    }
+
+    public function testACaptureOfTheWholeAmountChangesNothingElse(): void
+    {
+        $payment = $this->payment();
+        $payment->apply($this->notification(PaymentEvent::Authorized));
+        $payment->apply($this->capture(1_000));
+
+        self::assertSame(PaymentState::Completed, $payment->state());
+        self::assertSame(1_000, $payment->amount->minorUnits);
+        self::assertSame(1_000, $payment->authorized->minorUnits);
+    }
+
+    /**
+     * @return iterable<string, array{int, string}>
+     */
+    public static function refusedCaptures(): iterable
+    {
+        yield 'more than was authorized' => [1_001, 'A capture of 10.01 CAD is refused: it must be above zero and at most 10.00 CAD.'];
+        yield 'zero' => [0, 'A capture of 0.00 CAD is refused: it must be above zero and at most 10.00 CAD.'];
+        yield 'negative' => [-1, 'A capture of -0.01 CAD is refused: it must be above zero and at most 10.00 CAD.'];
+    }
+
+    #[DataProvider('refusedCaptures')]
+    public function testACaptureBeyondWhatWasAuthorizedIsRefused(int $minorUnits, string $message): void
+    {
+        $payment = $this->payment();
+        $payment->apply($this->notification(PaymentEvent::Authorized));
+
+        try {
+            $payment->apply($this->capture($minorUnits));
+            self::fail('The capture was applied.');
+        } catch (PaymentRefused $paymentRefused) {
+            self::assertSame($message, $paymentRefused->getMessage());
+        }
+
+        self::assertSame(PaymentState::Authorized, $payment->state());
+        self::assertSame(1_000, $payment->amount->minorUnits);
+    }
+
+    public function testACaptureInAnotherCurrencyIsRefused(): void
+    {
+        $payment = $this->payment();
+        $payment->apply($this->notification(PaymentEvent::Authorized));
+
+        try {
+            $payment->apply(PaymentNotification::of('evt_usd', 'pi_1', PaymentEvent::Captured, Money::of(100, Currency::of('USD'))));
+            self::fail('The capture was applied.');
+        } catch (PaymentRefused $paymentRefused) {
+            self::assertSame(\sprintf('The payment %s is in CAD: a notification in USD does not apply to it.', $payment->id), $paymentRefused->getMessage());
+        }
+
+        self::assertSame(PaymentState::Authorized, $payment->state());
+        self::assertSame(1_000, $payment->amount->minorUnits);
+    }
+
+    public function testACaptureOfAPaymentAlreadyCompletedIsRefusedBeforeItsAmount(): void
+    {
+        $payment = $this->payment();
+        $payment->apply($this->notification(PaymentEvent::Captured));
+
+        try {
+            $payment->apply($this->capture(2_000));
+            self::fail('The capture was applied.');
+        } catch (PaymentRefused $paymentRefused) {
+            self::assertSame(\sprintf('The payment %s is completed: a "captured" notification does not apply to it.', $payment->id), $paymentRefused->getMessage());
+        }
+    }
+
+    /**
      * A refund notification in another currency is refused like any refund that cannot apply, never a crash.
      */
     public function testARefundInAnotherCurrencyIsRefused(): void
@@ -403,6 +493,8 @@ final class PaymentTest extends TestCase
         self::assertSame('No payment gateway supports the method "card".', PaymentRefused::unknownMethod('card')->getMessage());
         self::assertSame('The order 1 is not placed: only a placed order is paid.', PaymentRefused::orderNotPlaced('1')->getMessage());
         self::assertSame('The payment p is failed: only a completed payment is refunded.', PaymentRefused::notRefundable('p', PaymentState::Failed)->getMessage());
+        self::assertSame('The payment p is processing: only an authorized payment is captured.', PaymentRefused::notCapturable('p', PaymentState::Processing)->getMessage());
+        self::assertSame('The gateway of the method "card" captures its payments itself: none is captured later.', PaymentRefused::captureNotSupported('card')->getMessage());
     }
 
     private function payment(): Payment
@@ -418,6 +510,11 @@ final class PaymentTest extends TestCase
     private function refund(int $minorUnits): PaymentNotification
     {
         return PaymentNotification::of('evt_'.++$this->sequence, 'pi_1', PaymentEvent::Refunded, $this->cad($minorUnits));
+    }
+
+    private function capture(int $minorUnits): PaymentNotification
+    {
+        return PaymentNotification::of('evt_'.++$this->sequence, 'pi_1', PaymentEvent::Captured, $this->cad($minorUnits));
     }
 
     private function order(): Order

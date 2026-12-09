@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c15a3ea66d9f97613caf671b3a0616710bdcecb40d107c08d6ebf321e3453701 -->
+<!-- phil-dev source-sha256=bd7aa3d4027552c11de1203a45f5c30a0594ae6a8a7184005299e21b07303e69 -->
 <!-- phil-dev source-sha256=0000 -->
 # Configuration
 
@@ -15,6 +15,7 @@ phil_commerce_stripe:
         enabled: true
         methods: ['card']
         webhook_secrets: ['%env(STRIPE_WEBHOOK_SECRET)%', '%env(default::STRIPE_WEBHOOK_SECRET_NEXT)%']
+        manual_capture: false
         checkout:
             enabled: false
             success_url: null
@@ -38,6 +39,7 @@ phil_commerce_stripe:
 | `online.enabled` | `true` | Enregistre la passerelle de phil/commerce-bundle, étiquetée `phil_commerce.payment_gateway`. |
 | `online.methods` | `['card']` | Les modes de paiement dont la passerelle répond : les types de mode de paiement de Stripe, comme `card`, `link` ou `acss_debit`. |
 | `online.webhook_secrets` | `[]` | Les secrets de signature du point de terminaison en ligne, `whsec_…` : un seul, ou deux pendant qu'il est renouvelé ; une valeur vide ou nulle est écartée. |
+| `online.manual_capture` | `false` | Un PaymentIntent qui ne fait qu'autoriser, pour que `Payments::capture()` en prenne une partie ou la totalité plus tard ([online.md](online.md#capturer-plus-tard)) ; pas avec `online.checkout`. |
 | `online.checkout.enabled` | `false` | Une page Checkout hébergée au lieu d'un PaymentIntent que la page confirme. |
 | `online.checkout.success_url` | `null` | Obligatoire avec Checkout : où va l'acheteur une fois payé, une adresse `https` ; `{order}` est le numéro de commande, `{CHECKOUT_SESSION_ID}` est laissé à Stripe. |
 | `online.checkout.cancel_url` | `null` | Obligatoire avec Checkout : où l'acheteur revient sans payer ; `{order}` est le numéro de commande. |

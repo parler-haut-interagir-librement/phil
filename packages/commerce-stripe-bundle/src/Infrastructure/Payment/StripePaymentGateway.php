@@ -7,7 +7,7 @@ namespace Phil\CommerceStripeBundle\Infrastructure\Payment;
 use InvalidArgumentException;
 use LogicException;
 use Override;
-use Phil\CommerceBundle\Application\Port\PaymentGateway;
+use Phil\CommerceBundle\Application\Port\CapturingGateway;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Model\Payment;
 use Phil\CommerceBundle\Domain\ValueObject\PaymentNotification;
@@ -29,13 +29,17 @@ use Phil\Money\Money;
  * - **A Checkout Session** when the configuration gives its pages: `start()` creates a hosted Checkout page for the
  *   payment's amount and answers its address; the payment is named by the session's id.
  *
+ * - **Captured later** with `manual_capture`: the PaymentIntent only authorizes, and `capture()` takes part or all of
+ *   it — Stripe releases the rest to the buyer —, under the idempotency key `phil-capture-<id>`, since Stripe captures
+ *   a PaymentIntent once. A hosted Checkout page always captures at once.
+ *
  * The method names of phil/commerce-bundle are Stripe's payment method types (`card`, `link`, `acss_debit`…): the
  * gateway answers for those of its configuration, and asks Stripe for the payment's method only. Every object it
  * creates carries the payment's id and order number in its metadata, and nothing else of the buyer; creating the
  * PaymentIntent or the session of a payment twice — a double click, a retry after a timeout — gives the same one,
  * under the idempotency key `phil-payment-<id>`.
  */
-final readonly class StripePaymentGateway implements PaymentGateway
+final readonly class StripePaymentGateway implements CapturingGateway
 {
     public const string CHANNEL = 'online';
 
@@ -43,15 +47,21 @@ final readonly class StripePaymentGateway implements PaymentGateway
     private array $methods;
 
     /**
-     * @param list<string>   $methods  Stripe's payment method types the gateway answers for
-     * @param ?CheckoutPages $checkout the pages of a hosted Checkout; a PaymentIntent for the Payment Element when null
+     * @param list<string>   $methods       Stripe's payment method types the gateway answers for
+     * @param ?CheckoutPages $checkout      the pages of a hosted Checkout; a PaymentIntent for the Payment Element when null
+     * @param bool           $manualCapture whether a PaymentIntent only authorizes, for `capture()` to take later
      */
     public function __construct(
         private StripeApi $api,
         private StripeNotifications $notifications,
         array $methods = ['card'],
         private ?CheckoutPages $checkout = null,
+        private bool $manualCapture = false,
     ) {
+        if ($manualCapture && $checkout instanceof CheckoutPages) {
+            throw new InvalidArgumentException('A hosted Stripe Checkout captures at once: a manual capture is for a PaymentIntent.');
+        }
+
         foreach ($methods as $method) {
             if (1 !== preg_match('/^[a-z][a-z0-9_]{0,31}$/D', $method)) {
                 throw new InvalidArgumentException('A Stripe payment method type is up to 32 lowercase letters, digits or "_", starting with a letter.');
@@ -79,7 +89,8 @@ final readonly class StripePaymentGateway implements PaymentGateway
         $key = 'phil-payment-'.$payment->id;
 
         if (!$this->checkout instanceof CheckoutPages) {
-            $intent = $this->api->post('/v1/payment_intents', [...$amount, 'payment_method_types' => [$payment->method], 'metadata' => $metadata], $key);
+            $capture = $this->manualCapture ? ['capture_method' => 'manual'] : [];
+            $intent = $this->api->post('/v1/payment_intents', [...$amount, ...$capture, 'payment_method_types' => [$payment->method], 'metadata' => $metadata], $key);
             $id = $intent->id('id', 'pi_');
             $secret = $intent->string('client_secret');
 
@@ -131,6 +142,20 @@ final readonly class StripePaymentGateway implements PaymentGateway
             'amount' => StripeAmount::fields($amount)['amount'],
             'metadata' => ['phil_payment' => $payment->id, 'phil_reference' => $reference, 'phil_channel' => self::CHANNEL],
         ], $idempotencyKey);
+    }
+
+    #[Override]
+    public function capture(Payment $payment, Money $amount): void
+    {
+        $reference = $payment->externalReference() ?? throw new LogicException('A payment Stripe never took has nothing to capture.');
+
+        if (!$amount->currency->equals($payment->amount->currency)) {
+            throw new InvalidArgumentException('A capture is in the currency of its payment.');
+        }
+
+        $this->api->post('/v1/payment_intents/'.StripeIds::check($reference, 'pi_').'/capture', [
+            'amount_to_capture' => StripeAmount::fields($amount)['amount'],
+        ], 'phil-capture-'.$payment->id);
     }
 
     /**

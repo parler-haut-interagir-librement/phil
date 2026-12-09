@@ -5,7 +5,7 @@ Every public type of the package, with its role.
 | Type | Kind | Role |
 |---|---|---|
 | `Phil\CommerceStripeBundle\PhilCommerceStripeBundle` | `final class` | The bundle: its configuration `phil_commerce_stripe` and its services. |
-| `Infrastructure\Payment\StripePaymentGateway` | `final readonly class`, `PaymentGateway` | The gateway of phil/commerce-bundle: PaymentIntent or Checkout Session, refunds, notifications. |
+| `Infrastructure\Payment\StripePaymentGateway` | `final readonly class`, `CapturingGateway` | The gateway of phil/commerce-bundle: PaymentIntent or Checkout Session, capture later, refunds, notifications. |
 | `Infrastructure\Payment\CheckoutPages` | `final readonly class` | The pages of a hosted Checkout and the name it shows. |
 | `Infrastructure\Terminal\StripeTerminal` | `final readonly class`, `PaymentTerminal` | The adapter of phil/commerce-pos-bundle for server-driven Stripe Terminal readers. |
 | `Infrastructure\Stripe\StripeApi` | `final readonly class` | Stripe's REST API over phil/safe-http: `post()`, `get()`, `livemode()`, `apiVersion()`, `limits()`. |

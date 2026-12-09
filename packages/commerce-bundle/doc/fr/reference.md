@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=af3be9f8722f0d666eb4bd8dd78a40d3421802cba877163cfed5471afaa02364 -->
+<!-- phil-dev source-sha256=1e8f860e6e4727d20ed24554711f9b798cd0570c752dff53f04a7e81b9624c3d -->
 # Référence
 
 Chaque type public du bundle, par couche, et les parties de la conception qui ne sont pas encore commencées. Les
@@ -107,9 +107,10 @@ lignes, les ventilations et leur calculateur sont les types de `phil/tax` ([taxe
 | `ConfiguredTaxRates` | `final readonly class`, `TaxRateResolver` | Les taux de `phil_commerce.tax_rates` | Implémenté et testé |
 | `Channels` | `final readonly class` | Le canal d'une requête, les commandes qu'ouvre un canal | Implémenté et testé |
 | `Port\SellableAvailability` | port | Ce qu'un canal offre de quelque chose : listé, par lien direct seulement ou caché ; commandable ou non ; avec prix ou non | Le catalogue l'implémente |
-| `Payments` | `final readonly class` | Commence les paiements, applique les notifications, demande les remboursements, additionne une commande | Implémenté et testé |
+| `Payments` | `final readonly class` | Commence les paiements, applique les notifications, demande les captures et les remboursements, additionne une commande | Implémenté et testé |
 | `NotificationOutcome` | énumération adossée à une chaîne | Appliquée, déjà appliquée, refusée, paiement inconnu, ignorée | Implémenté et testé |
 | `Port\PaymentGateway` | port | Un processeur de paiement | L'application l'implémente |
+| `Port\CapturingGateway` | port | Un processeur qui autorise d'abord et capture plus tard | L'application ou un paquet par processeur l'implémente |
 | `Receipts` | `final readonly class` | Émet les reçus et les notes de crédit | Implémenté et testé |
 | `Quotes` | `final readonly class` | Émet, accepte et refuse les soumissions | Implémenté et testé |
 | `OrderAmendments` | `final readonly class` | Rouvre une commande passée sans reçu ; ce qui a été payé en trop | Implémenté et testé |

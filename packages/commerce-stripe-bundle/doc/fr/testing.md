@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=45a8ddbe1f8a91c62b826a11654726761eda86f96ac5c9e41cc6ad566e155697 -->
+<!-- phil-dev source-sha256=e8babc0818043eec97f5ff1f8188213889ee6fa5080ffaab32ebce594065cfd8 -->
 <!-- phil-dev source-sha256=0000 -->
 # Tests
 
@@ -40,8 +40,10 @@ Ses germes sont dans `tests/Fuzz/corpus/commerce-stripe-notifications`.
 
 ## Contre le mode test de Stripe
 
-`tests/Integration/StripeTestModeTest.php` crée un PaymentIntent dans le mode test de Stripe, le relit et l'annule. Il
-ne s'exécute qu'avec une clé de test, et est ignoré sinon :
+`tests/Integration/StripeTestModeTest.php` crée un PaymentIntent dans le mode test de Stripe, le relit et l'annule ;
+puis il en autorise un autre de 12,34 CAD avec `pm_card_visa`, la carte de test de Stripe, en capture 10,00 CAD et
+vérifie que Stripe a reçu 10,00 et ne retient rien de plus. Il ne s'exécute qu'avec une clé de test, et est ignoré
+sinon :
 
 ```sh
 PHIL_TEST_STRIPE_SECRET_KEY=sk_test_… vendor/bin/phpunit --no-configuration tests/Integration

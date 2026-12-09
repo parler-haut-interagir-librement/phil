@@ -139,6 +139,7 @@ final class OrderPaymentsTest extends TestCase
         self::assertNull(PaymentNotification::of(str_repeat('a', 255), str_repeat('b', 255), PaymentEvent::Captured)->amount);
         self::assertFalse($refund->isIgnored());
         self::assertNull($refund->ignoredType);
+        self::assertSame(400, PaymentNotification::of('evt_2', 'pi_1', PaymentEvent::Captured, Money::of(400, Currency::of('CAD')))->amount?->minorUnits);
     }
 
     public function testAnIgnoredNotificationNamesNoPayment(): void
@@ -197,13 +198,15 @@ final class OrderPaymentsTest extends TestCase
         yield 'reference too long' => ['evt', str_repeat('b', 256), PaymentEvent::Captured, null];
         yield 'reference with a newline' => ['evt', "pi\n", PaymentEvent::Captured, null];
         yield 'a refund without its amount' => ['evt', 'pi', PaymentEvent::Refunded, null];
-        yield 'an amount on a capture' => ['evt', 'pi', PaymentEvent::Captured, 5];
+        yield 'an amount on an authorization' => ['evt', 'pi', PaymentEvent::Authorized, 5];
+        yield 'an amount on a failure' => ['evt', 'pi', PaymentEvent::Failed, 5];
     }
 
     #[DataProvider('invalidNotifications')]
     public function testAnInvalidNotificationIsRefused(string $id, string $reference, PaymentEvent $event, ?int $amount): void
     {
         $this->expectException(InvalidValue::class);
+        $this->expectExceptionMessageIsOrContains(null === $amount && PaymentEvent::Refunded !== $event ? 'A notification id and a payment reference are 1 to 255 visible ASCII characters.' : 'A refund notification carries the amount refunded, a capture notification may carry the amount captured, and no other notification carries an amount.');
 
         PaymentNotification::of($id, $reference, $event, null === $amount ? null : Money::of($amount, Currency::of('CAD')));
     }
