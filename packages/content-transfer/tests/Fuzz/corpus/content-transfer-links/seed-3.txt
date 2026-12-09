@@ -1,0 +1,1 @@
+https://site.example/caf%C3%A9/../%zz/ https://site.example/a!: https://cdn.site.example/upload

@@ -1,0 +1,41 @@
+<!-- phil-dev source-sha256=7e657b2f6a33c08eeaf3a7f52e3634013e5dec263976ebdfe7d29060d0b7804e -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/content-transfer` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.0-alpha - 2026-12-09
+
+### Ajouté
+
+- `Exporter`, sur le site source : un paquet bâti à partir de racines, les références suivies sur une profondeur de 0
+  à 10, 3 par défaut, chaque élément une fois, avec les octets des fichiers médias ; de 1 à 10 000 éléments.
+- `TransferPackage`, dont les parties s'accordent : des éléments chacun une fois, des racines parmi eux, des adresses
+  sur le site source et tenues par un seul élément, des octets conformes à la taille et au SHA-256 de chaque fichier
+  média et aucun qui ne soit déclaré.
+- `PackageJson`, le paquet en un seul document JSON, format `phil-content-transfer` version 1, médias en base 64 ; lu
+  sans confiance, 64 Mio au plus par défaut et imbriqué sur 21 niveaux au plus, avec `InvalidPackage`.
+- `Item`, `ItemRef` et `MediaFile` : des champs tels que JSON les porte, imbriqués sur 16 niveaux au plus ; mille
+  références au plus, chacune une fois ; une adresse ; le nom, le type de média, la taille et le SHA-256 d'un fichier.
+- `Origin`, le site source : un identifiant et d'une à huit adresses de base lues par phil/url ; `keyOf()`.
+- `Rules` et `Strategy` : copier, rattacher, rattacher ou copier, laisser, par type, par élément et par défaut ; garder
+  ce que le site cible a déjà reçu.
+- `Planner`, l'aperçu : une étape par élément, `Create`, `Update`, `Keep`, `Link`, `Skip`, `Missing` ou `Unresolved`
+  (`Action`), et les liens qui pointeront encore vers le site source.
+- `Importer`, l'import en deux passes : les éléments pointés créés d'abord, chacun inscrit aussitôt dans la table des
+  correspondances, puis les mises à jour et la deuxième écriture des éléments dont les liens ou les références ont
+  changé ; `TransferReport`.
+- `LinkRewriter` : les adresses du site source réécrites dans chaque chaîne des champs, ou signalées
+  (`RemainingLink`).
+- `Contract\SourceSiteInterface`, `Contract\TargetSiteInterface` (avec `Incoming`) et
+  `Contract\IdentityMapInterface`, et `InMemoryIdentityMap`.
+- `Identifier`, les vérifications des types, identifiants, sites et noms de champs ; les exceptions `InvalidTransfer`
+  et `InvalidPackage`, sous `Exception\ContentTransferExceptionInterface`.
+- Les cibles de fuzz `content-transfer-package` et `content-transfer-links`, et le banc d'essai
+  `ContentTransferBench`.
+- Le squelette du paquet : `composer.json`, `phil-dev.php` et `composer-dependency-analyser.php`.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.
