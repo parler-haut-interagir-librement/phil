@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=45a10f7fdf432d415b86a2c7f91fc5f46a04d1571fe230bb6bcc92caf7ad7e1d -->
+<!-- phil-dev source-sha256=30354306c18928a5af3dae30e2f1809b1dd371f902d798aa2ac487699f5b7cb7 -->
 # Points d'extension
 
 Ce qu'une application implémente, écoute, configure ou utilise. Les types de pages et de sections sont ceux de
@@ -15,7 +15,7 @@ garder cet ordre. Quand on lui demande une section, un fournisseur peut retourne
 
 | Événement | Quand | Ce que fait un écouteur |
 |---|---|---|
-| `Phil\SitemapBundle\Infrastructure\PopulateSitemap` | Après les routes et les fournisseurs, chaque fois qu'un plan de site est construit | Ajoute des pages à `$event->urls` ; `$event->section` est la section demandée, ou `null` pour toutes |
+| `Phil\SitemapBundle\Infrastructure\PopulateSitemap` | Après les routes et les fournisseurs, chaque fois qu'un plan de site est construit | Ajoute des pages à `$event->urls`, ou la page d'une fiche par `addRecord()`, laissée de côté quand la personne la garde hors des moteurs de recherche ; `$event->section` est la section demandée, ou `null` pour toutes |
 
 ## Options de route
 

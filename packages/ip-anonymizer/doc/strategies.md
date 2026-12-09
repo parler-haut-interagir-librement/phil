@@ -9,6 +9,20 @@ interface IpAnonymizer
 }
 ```
 
+## Techniques, not a status
+
+Each strategy is a technique, in the sense of section 6 of the Québec *Regulation respecting the anonymization of
+personal information* (chapter A-2.1, r. 0.1) and of the guidance of other authorities: it reduces what an address
+says. None of them makes the value it returns anonymized information on its own. Whether a value is anonymized depends
+on what lies beside it: a truncated address or a daily digest kept on a line with the hour, the user agent, the page
+and an account can be matched with other data and the person found again. Kept that way, it is de-identified
+information — pseudonymised, in the words of the GDPR — and still personal information.
+
+Information is anonymized only when an analysis of the re-identification risks of the whole data set shows that the
+person can reasonably no longer be identified (section 7), reassessed over time (section 8). The library computes no
+such risk. What it does well is reduce the address before it is kept, so that a log, a counter or a rate limiter holds
+less; give the value the retention of the record it sits on.
+
 ## Truncation
 
 `Truncation` clears the host bits past a prefix of each family:

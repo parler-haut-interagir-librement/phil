@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8ca62be6a12a60c33e81039894ea71ca3f7a6a335954573189677569515ba0ad -->
+<!-- phil-dev source-sha256=f212f4f00722f10a18d6b92a9c50d5a9f52b8528df393c83351759007e29d0e7 -->
 # Sels
 
 Une empreinte à clé n'est privée que dans la mesure où son sel est secret : une empreinte sans clé d'une adresse IPv4
@@ -41,6 +41,11 @@ Son identifiant est `<period seconds>-<index>`, `86400-20400` pour le 2025-11-08
 horaire de l'horloge. Le sel est lu dans le magasin à chaque empreinte et n'est jamais gardé dans le processus : un
 worker de longue durée ne détient donc rien au-delà de la fin d'une période. Chaque empreinte coûte ainsi un appel au
 magasin.
+
+La période est un nombre quelconque de secondes : `3600` pour une heure, `86400` pour un jour, `604800` pour une semaine,
+`2592000` pour trente jours, ce qui couvre les rotations des sels des outils de mesure d'audience, de l'heure au mois.
+Une période plus longue relie les visites d'une adresse sur plus de temps ; choisissez la plus courte dont le compte a
+besoin.
 
 ## `FixedSalt`
 

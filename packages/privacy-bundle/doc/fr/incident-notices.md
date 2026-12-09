@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5e784f9cc8b2b10f8ce80870c615b958593b8d5ee369733af62cfe71aeb28787 -->
+<!-- phil-dev source-sha256=2ebce0a17944dc765ecd484c79ca3811d1f67467503937fae9b50e64baa3cfc7 -->
 # Les brouillons des avis d'un incident
 
 Quand un incident de confidentialité présente un risque de préjudice sérieux, l'entreprise avise la Commission d'accès à
@@ -190,7 +190,12 @@ enregistrée.
 
 ## Ce qui n'est pas couvert
 
-- L'avis au titulaire de l'autorité parentale pour une personne de moins de quatorze ans, que le règlement ne traite
-  pas.
-- La communication à une personne ou à un organisme susceptible de réduire le risque (P-39.1, art. 3.5, al. 2), l'avis
-  différé pour une enquête (al. 3), et l'inscription de la consultation de la personne responsable (art. 3.7).
+- L'avis au titulaire de l'autorité parentale d'une personne de moins de quatorze ans. Le règlement demande d'aviser
+  « la personne concernée » et ne dit rien d'un mineur ; la loi confie le consentement d'un mineur de moins de quatorze
+  ans au titulaire de l'autorité parentale ou au tuteur (P-39.1, art. 4.1 et 14). Tant que la position de la Commission
+  n'est pas vérifiée, la personne responsable décide qui reçoit l'avis à chaque personne : le brouillon `--to=subject`
+  sert tel quel pour un titulaire de l'autorité parentale, et une application qui tient les tuteurs avec
+  phil/guardian-consent les retrouve par ses preuves de consentement.
+
+Les communications à un tiers, les avis différés pour une enquête et les consultations de la personne responsable sont
+gardés au journal de l'incident ([incidents.md](incidents.md#le-journal-dun-incident)), pas dans les brouillons.

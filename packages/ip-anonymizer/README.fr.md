@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bd5a39da3d784e239414d6a0f78f8857b19b23fd3900be24b677ce20aa8adbeb -->
+<!-- phil-dev source-sha256=41be149f9869c037ab049b757140d4466aa19ed86c7029f24c879cb25e985693 -->
 # phil/ip-anonymizer
 
 **Des adresses IP anonymisées avant d'être conservées : tronquées, réduites à une empreinte avec un sel ensuite oublié,
@@ -21,6 +21,10 @@ comme son adresse IPv4, et offre trois familles de stratégies :
 Chaque stratégie implémente `IpAnonymizer`. `Pipeline` exécute des transformateurs d'adresse avant l'une d'elles
 (l'empreinte d'une adresse tronquée compte un réseau au lieu d'un hôte), et `PerFamily` donne à IPv4 et à IPv6 chacun la
 sienne.
+
+Les stratégies sont des techniques qui réduisent une adresse, pas un statut : une valeur gardée à côté de l'heure, de
+l'agent utilisateur ou d'un compte peut encore être rapprochée d'autres données, et reste un renseignement personnel
+([Des techniques, pas un statut](doc/fr/strategies.md#des-techniques-pas-un-statut)).
 
 C'est une simple bibliothèque PHP dont les prérequis sont `ext-sodium` et `psr/clock`. Chaque classe
 est immuable et ne conserve aucun état entre deux appels : une seule instance sert donc toutes les requêtes d'un worker

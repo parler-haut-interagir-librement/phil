@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=301e07c5c69d4b9f099ac76f5b82a6ef92060b85fbe8f95a493eff4d6064a713 -->
+<!-- phil-dev source-sha256=fa112a4e7b1f8c6257b9e96a29a511771f11286378a4c9a6844dcdc76fcdb0a5 -->
 # phil/analytics-bundle
 
 **Les visites de vos sites comptées en agrégats quotidiens, jamais liées à une personne.**
@@ -89,6 +89,9 @@ de pays, une liste de robots d'indexation.
   n'est compté nulle part.
 - [Masquage des petits nombres](doc/fr/small-number-suppression.md) — regrouper les petits compteurs sous « autre » à
   la lecture, et ne jamais montrer un groupe dont la somme est sous le seuil.
+- [Cadre légal](doc/fr/legal-framework.md) — pourquoi les compteurs ne sont pas des renseignements anonymisés au sens
+  du règlement québécois, ne publier des compteurs que par le masquage des petits nombres, et l'adresse du client lue
+  par les mandataires de confiance.
 - [Points d'extension](doc/fr/extension-points.md) — chaque contrat, ses invariants, avec un exemple d'adaptateur.
 - [Tests](doc/fr/testing.md) — lancer les tests depuis le monodépôt ou avec le bundle installé seul, et tester vos
   adaptateurs.

@@ -3,6 +3,11 @@
 The schedule comes from the configuration or from a `RetentionScheduleSource` of the application. `RetentionPurger`
 adapters are found by autoconfiguration. The bundle runs the job: a command, a message and a schedule.
 
+Destroying a record whose purpose is served is the default way, and the one the purges take. In Québec, the other way,
+anonymizing the information to keep using it, follows a regulation of its own and is recorded in the
+[register of anonymizations](anonymization-register.md); a copy made with `phil:privacy:anonymize` is not that, and
+never stands in for a purge ([anonymization.md](anonymization.md#in-québec-the-copy-is-still-personal-information)).
+
 ```yaml
 phil_privacy:
     retention:

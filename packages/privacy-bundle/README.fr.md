@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e5159986e91035c62855835cd80407b35e283455c513181f6db100aa9ceab721 -->
+<!-- phil-dev source-sha256=a87421b370cc3dcc1e80571d3c9b3930aa564a34ea99e214e06a4dbb58f4d46c -->
 # phil/privacy-bundle
 
 **Déclarer les champs personnels, caviarder les journaux, respecter les droits des membres et des personnes sans compte,
@@ -18,6 +18,8 @@ incident de confidentialité avec les huit paragraphes que le Québec demande po
 paragraphes encore dus, garde ses corrections et un journal des communications à un tiers, des avis reportés pour une
 enquête et des consultations de la personne responsable, et garde chaque ligne au moins cinq ans ; des brouillons des
 avis à l'autorité et aux personnes en sont tirés en Markdown, et personne ne les envoie sauf la personne responsable.
+Une fois activé, un second registre garde les renseignements anonymisés pour servir après leurs fins, avec les dates de
+l'analyse de leurs risques, et rappelle chaque réévaluation due.
 Une copie de la base est anonymisée colonne par colonne — courriels, noms, téléphones dans des plages fictives,
 adresses, IBAN, dates décalées, empreintes, texte de remplissage — à partir de `#[Anonymize]`, des catégories déclarées
 et de la configuration, avec des paquets de locale pour huit locales et une garde qui refuse de toucher une base de
@@ -136,6 +138,9 @@ l'application décide.
 - [Les brouillons des avis d'un incident](doc/fr/incident-notices.md) — les avis à la Commission, leurs suivis, à chaque
   personne et au public (r. 3.1, art. 3 à 6), les rubriques remplies à partir du registre et celles laissées à
   compléter, qui décide et qui envoie, et le remplacement des gabarits.
+- [Le registre des anonymisations](doc/fr/anonymization-register.md) — ce que le règlement québécois demande des
+  renseignements anonymisés pour être gardés (r. 0.1, art. 3 à 9), inscrire une ligne et son analyse, l'état de chaque
+  ligne, le rappel des réévaluations, et ce que le bundle laisse à la personne compétente.
 - [Courriels suivis](doc/fr/email-tracking.md) — le consentement de chaque membre au comptage des ouvertures et au suivi
   des clics, ce que demande un expéditeur, la version du texte, et son export et son effacement.
 - [Cadre juridique](doc/fr/legal-framework.md) — ePrivacy et la CNIL, la loi 25 du Québec, le RGPD et l'Omnibus

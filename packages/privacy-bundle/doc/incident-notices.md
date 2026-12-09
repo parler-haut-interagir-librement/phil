@@ -185,6 +185,12 @@ The command needs Twig and the translator, besides the register and the clock; w
 
 ## Not covered
 
-- The notice to the holder of parental authority for a person under fourteen, which the regulation does not address.
-- The communication to a person or body that can reduce the risk (P-39.1, s. 3.5, para. 2), the notice deferred for an
-  investigation (para. 3), and the record of the consultation of the person in charge (s. 3.7).
+- The notice to the holder of parental authority of a person under fourteen. The regulation asks to notify "the person
+  concerned" and says nothing of a minor; the Act gives the consent of a minor under fourteen to the holder of parental
+  authority or the tutor (P-39.1, ss. 4.1 and 14). Until the Commission's position is checked, the person in charge
+  decides who receives the notice to each person: the draft `--to=subject` serves for a holder of parental authority as
+  it is, and an application that keeps the guardians with phil/guardian-consent finds them from its consent proofs.
+
+The communications to a third party, the notices put off for an investigation and the consultations of the person in
+charge are kept in the journal of the incident ([incidents.md](incidents.md#the-journal-of-an-incident)), not in the
+drafts.

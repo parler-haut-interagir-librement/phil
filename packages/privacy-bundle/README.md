@@ -14,7 +14,8 @@ line has no purger. A register keeps every confidentiality incident with the eig
 line, names the notifications and paragraphs still owed, keeps its corrections and a journal of the communications to
 a third party, the notices put off for an investigation and the consultations of the person in charge, and keeps each
 line at least five years; drafts of the notices to the authority and to the people are written from it in Markdown,
-and sent by no one but the person in charge. A copy of the database is anonymized column by column — emails, names,
+and sent by no one but the person in charge. Once turned on, a second register keeps the information anonymized to be
+used after its purposes, with the dates of the analysis of its risks, and reminds of each reassessment due. A copy of the database is anonymized column by column — emails, names,
 telephones in fictional ranges, addresses, IBANs, shifted dates, hashes, placeholder text — from `#[Anonymize]`, the
 declared categories and the configuration, with locale packs for eight locales and a guard that refuses to touch a
 production database.
@@ -130,6 +131,9 @@ for what the application decides.
 - [The drafts of the notices of an incident](doc/incident-notices.md) — the notices to the Commission, their
   follow-ups, to each person and in public (r. 3.1, sections 3 to 6), the rubrics filled from the register and those
   left to complete, who decides and who sends, and overriding the templates.
+- [The register of anonymizations](doc/anonymization-register.md) — what the Québec regulation asks of information
+  anonymized to be kept (r. 0.1, sections 3 to 9), recording a line and its analysis, the status of each line, the
+  reminder of the reassessments, and what the bundle leaves to the qualified person.
 - [Tracked emails](doc/email-tracking.md) — each member's consent to the counting of opens and the following of
   clicks, what a sender asks, the version of the text, and its export and erasure.
 - [Legal framework](doc/legal-framework.md) — ePrivacy and the CNIL, Québec's Law 25, the GDPR and the proposed

@@ -14,7 +14,7 @@ early.
 
 | Event | When | What a listener does |
 |---|---|---|
-| `Phil\SitemapBundle\Infrastructure\PopulateSitemap` | After the routes and the providers, each time a sitemap is built | Adds pages to `$event->urls`; `$event->section` is the section asked for, or `null` for all |
+| `Phil\SitemapBundle\Infrastructure\PopulateSitemap` | After the routes and the providers, each time a sitemap is built | Adds pages to `$event->urls`, or the page of a record with `addRecord()`, left out when the person keeps it out of search engines; `$event->section` is the section asked for, or `null` for all |
 
 ## Route options
 

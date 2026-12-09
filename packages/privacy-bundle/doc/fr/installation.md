@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0fcc02b7faec97d3afe4b3b7b7d6324afb4d22ecbb17d22eba65180606595443 -->
+<!-- phil-dev source-sha256=3c113be92111d73c9e66922e4d34751d820cc9202b309455b663730f535a660e -->
 # Installation
 
 ## Prérequis
@@ -70,6 +70,7 @@ stockage, et elles seules :
 | `phil_privacy_guest_request` | [Les demandes sans compte](requests-without-an-account.md) | `guest_requests.enabled` vaut true et `guest_requests.store` vaut null. |
 | `phil_privacy_incident`, `phil_privacy_incident_revision`, `phil_privacy_incident_journal` | [Le registre des incidents](incidents.md) | `incidents.enabled` vaut true, sa valeur par défaut, et `incidents.store` vaut null. |
 | `phil_privacy_email_tracking` | [Le consentement aux courriels suivis](email-tracking.md) | `email_tracking.enabled` vaut true et `email_tracking.store` vaut null. |
+| `phil_privacy_anonymization` | [Le registre des anonymisations](anonymization-register.md) | `anonymization_register.enabled` vaut true et `anonymization_register.store` vaut null. |
 | `phil_privacy_erasure_request`, `phil_privacy_erasure_step` | [L'effacement en flux de travail](erasure-workflow.md) | `erasure_workflow.enabled` vaut true et `erasure_workflow.store` vaut null. |
 
 Une application avec un pare-feu et les valeurs par défaut reçoit donc les suppressions de compte, les preuves de

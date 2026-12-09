@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=de45b057275e52148bb6d762e00beadef1fa9cfadacd079b0dc09a0350f465dd -->
+<!-- phil-dev source-sha256=cfa5ec40309192a055368c1087599fc03fe83253e509f0b303b51bfdc88a369a -->
 # Référence
 
 | Type | Genre | Rôle |
@@ -6,7 +6,8 @@
 | `Phil\SitemapBundle\PhilSitemapBundle` | `AbstractBundle` | La configuration `phil_sitemap` et les services |
 | `…\Infrastructure\DependencyInjection\SitemapServices` | `final class` | Enregistre les services et l'étiquette des fournisseurs |
 | `…\Infrastructure\Sitemaps` | `final readonly class` | Construit le plan de site : les fournisseurs, puis l'événement |
-| `…\Infrastructure\PopulateSitemap` | événement | `urls`, `section` |
+| `…\Infrastructure\PopulateSitemap` | événement | `urls`, `section`, `addRecord($record, $url, $section)` |
+| `…\Infrastructure\SitemapRecords` | `final class` | `add($urls, $record, $url, $section)` : la page d'une fiche, sauf si son `HasIndexingConsent` la garde hors du plan de site |
 | `…\Infrastructure\Routing\RouteUrlProvider` | `UrlProvider` | L'option `sitemap` des routes |
 | `…\Infrastructure\Routing\InvalidRouteOption` | `InvalidArgumentException` | Une option de route qui ne produit aucune page |
 | `…\Infrastructure\Http\SitemapController` | contrôleur | `index($request)` et `file($request, $name)`, avec leurs en-têtes de cache |

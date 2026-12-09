@@ -19,6 +19,10 @@ three families of strategies:
 Each strategy implements `IpAnonymizer`; `Pipeline` runs address transformers before one of them — the digest of a
 truncated address counts a network instead of a host — and `PerFamily` gives IPv4 and IPv6 their own.
 
+The strategies are techniques that reduce an address, not a status: a value kept beside the hour, the user agent or an
+account can still be matched with other data, and stays personal information
+([Techniques, not a status](doc/strategies.md#techniques-not-a-status)).
+
 It is a plain PHP library whose requirements are `ext-sodium` and `psr/clock`. Every class is
 immutable and keeps no state between calls, so a single instance serves every request of a long-running worker.
 

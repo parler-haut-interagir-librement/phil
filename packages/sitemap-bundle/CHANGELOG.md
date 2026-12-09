@@ -10,7 +10,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.2-alpha.
 
-Tests only.
+### Added
+
+- The page of a record the person it is about keeps out of search engines stays out of the sitemap: `SitemapRecords::add()`
+  for a provider and `PopulateSitemap::addRecord()` for a listener add the page of a record unless it implements
+  `HasIndexingConsent` of phil/indexing-consent, now suggested, and is `not_indexed` or `unlisted`. See
+  [Records kept out of search engines](doc/pages.md#records-kept-out-of-search-engines).
 
 ### Changed
 

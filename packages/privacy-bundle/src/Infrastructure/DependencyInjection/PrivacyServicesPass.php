@@ -11,6 +11,7 @@ use Phil\Outbox\Contract\Outbox;
 use Phil\PrivacyBundle\Application\AccountDeletion\AccountDeletions;
 use Phil\PrivacyBundle\Application\Consent\ConsentRecorder;
 use Phil\PrivacyBundle\Application\Contract\AccountDeletionStore;
+use Phil\PrivacyBundle\Application\Contract\AnonymizationRegister;
 use Phil\PrivacyBundle\Application\Contract\ConsentProofs;
 use Phil\PrivacyBundle\Application\Contract\CurrentDataSubject;
 use Phil\PrivacyBundle\Application\Contract\EmailTrackingStore;
@@ -27,6 +28,7 @@ use Phil\PrivacyBundle\Application\Export\PlainExportReadme;
 use Phil\PrivacyBundle\Application\GuestRequest\GuestRequests;
 use Phil\PrivacyBundle\Application\Handler\AdvanceAccountDeletionHandler;
 use Phil\PrivacyBundle\Application\Handler\ProcessDueAccountDeletionsHandler;
+use Phil\PrivacyBundle\Application\Handler\RemindAnonymizationReassessmentsHandler;
 use Phil\PrivacyBundle\Application\Handler\RunRetentionHandler;
 use Phil\PrivacyBundle\Application\Incident\IncidentJournalRecorder;
 use Phil\PrivacyBundle\Application\PersonalDataDownload;
@@ -38,6 +40,7 @@ use Phil\PrivacyBundle\Infrastructure\Console\IncidentsCommand;
 use Phil\PrivacyBundle\Infrastructure\Console\ProcessDeletionsCommand;
 use Phil\PrivacyBundle\Infrastructure\Console\RunRetentionCommand;
 use Phil\PrivacyBundle\Infrastructure\Database\DbalAccountDeletions;
+use Phil\PrivacyBundle\Infrastructure\Database\DbalAnonymizationRegister;
 use Phil\PrivacyBundle\Infrastructure\Database\DbalConsentProofs;
 use Phil\PrivacyBundle\Infrastructure\Database\DbalEmailTrackingConsents;
 use Phil\PrivacyBundle\Infrastructure\Database\DbalErasureRequests;
@@ -97,6 +100,7 @@ final class PrivacyServicesPass implements CompilerPassInterface
         DbalIncidentRegister::class => [PrivacyTables::INCIDENTS, PrivacyTables::INCIDENT_REVISIONS, PrivacyTables::INCIDENT_JOURNAL],
         DbalEmailTrackingConsents::class => [PrivacyTables::EMAIL_TRACKING],
         DbalErasureRequests::class => [PrivacyTables::ERASURE_REQUESTS, PrivacyTables::ERASURE_STEPS],
+        DbalAnonymizationRegister::class => [PrivacyTables::ANONYMIZATIONS],
     ];
 
     #[Override]
@@ -139,6 +143,7 @@ final class PrivacyServicesPass implements CompilerPassInterface
         $this->guests($container);
         $this->erasureWorkflow($container);
         $this->emailTracking($container);
+        $this->anonymizationRegister($container);
         $this->pages($container);
         $this->tables($container);
     }
@@ -155,8 +160,8 @@ final class PrivacyServicesPass implements CompilerPassInterface
     }
 
     /**
-     * Takes one of the two recurring messages out of the schedule, the account deletions (0) or the retention (1), and
-     * the schedule itself once it has neither.
+     * Takes one of the recurring messages out of the schedule, the account deletions (0), the retention (1) or the
+     * reminder of the reassessments (2), and the schedule itself once it has none.
      */
     private function unschedule(ContainerBuilder $container, int $message): void
     {
@@ -166,7 +171,7 @@ final class PrivacyServicesPass implements CompilerPassInterface
 
         $schedule = $container->getDefinition(PrivacySchedule::class)->replaceArgument($message, null);
 
-        if ([null, null] === $schedule->getArguments()) {
+        if ([] === array_filter($schedule->getArguments(), static fn (mixed $frequency): bool => null !== $frequency)) {
             $container->removeDefinition(PrivacySchedule::class);
         }
     }
@@ -184,6 +189,7 @@ final class PrivacyServicesPass implements CompilerPassInterface
             DbalIncidentRegister::class => $this->uses($container, IncidentRegister::class, IncidentRegister::class),
             DbalEmailTrackingConsents::class => $this->uses($container, EmailTrackingConsents::class, EmailTrackingStore::class),
             DbalErasureRequests::class => $this->uses($container, ErasureRequests::class, ErasureRequestStore::class),
+            DbalAnonymizationRegister::class => $this->uses($container, AnonymizationRegister::class, AnonymizationRegister::class),
         ];
 
         $tables = [];
@@ -327,6 +333,34 @@ final class PrivacyServicesPass implements CompilerPassInterface
     }
 
     /**
+     * Turned on in the configuration, the register of anonymizations needs a store and a clock: a missing one fails the
+     * build rather than leave an organisation that thinks it keeps the register of section 9. Without a logger, the
+     * reminder has nowhere to write and leaves the schedule; `phil:privacy:anonymizations --due` still tells.
+     */
+    private function anonymizationRegister(ContainerBuilder $container): void
+    {
+        if (!$container->hasDefinition(RemindAnonymizationReassessmentsHandler::class)) {
+            return;
+        }
+
+        $needs = [
+            AnonymizationRegister::class => 'an AnonymizationRegister: Doctrine DBAL for the table of the bundle, or anonymization_register.store',
+            'clock' => 'the clock component (symfony/clock)',
+        ];
+
+        foreach ($needs as $id => $what) {
+            if (!$this->exists($container, $id)) {
+                throw new LogicException(\sprintf('phil_privacy.anonymization_register is enabled and needs %s.', $what));
+            }
+        }
+
+        if (!$container->has('logger')) {
+            $container->removeDefinition(RemindAnonymizationReassessmentsHandler::class);
+            $this->unschedule($container, 2);
+        }
+    }
+
+    /**
      * The drafts of the notices are written with Twig and the translator, and read who gives them from the identity of
      * the site of phil/legal-notices when the application has one and names no `NoticeOrganisationSource` of its own.
      */
@@ -355,7 +389,7 @@ final class PrivacyServicesPass implements CompilerPassInterface
         }
 
         // The stores themselves, and the ports that name them, go with the features that no longer use them (tables()).
-        $this->remove($container, [DbalEmailTrackingConsents::class, DbalGuestRequests::class, DbalIncidentRegister::class, DbalErasureRequests::class, PrivacySchemaListener::class]);
+        $this->remove($container, [DbalEmailTrackingConsents::class, DbalGuestRequests::class, DbalIncidentRegister::class, DbalErasureRequests::class, DbalAnonymizationRegister::class, PrivacySchemaListener::class]);
 
         if ($container->hasAlias(ErasureRequestStore::class) && DbalErasureRequests::class === (string) $container->getAlias(ErasureRequestStore::class)) {
             $container->removeAlias(ErasureRequestStore::class);

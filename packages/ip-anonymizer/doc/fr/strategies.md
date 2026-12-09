@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=127da5c29bc3737f552bb838308a70301234e474825f7071e98b33d21201d508 -->
+<!-- phil-dev source-sha256=73451134688df734eaf6bf5ca028726705999ebf5d96cb1512209e8eb982abb0 -->
 # Stratégies
 
 Chaque stratégie implémente `Phil\IpAnonymizer\Contract\IpAnonymizer` et retourne une chaîne :
@@ -9,6 +9,21 @@ interface IpAnonymizer
     public function anonymize(IpAddress $address): string;
 }
 ```
+
+## Des techniques, pas un statut
+
+Chaque stratégie est une technique, au sens de l'article 6 du *Règlement sur l'anonymisation des renseignements
+personnels* du Québec (chapitre A-2.1, r. 0.1) et des lignes directrices d'autres autorités : elle réduit ce que dit une
+adresse. Aucune ne rend à elle seule anonymisée la valeur qu'elle rend. Qu'une valeur soit anonymisée dépend de ce qui
+l'entoure : une adresse tronquée ou une empreinte du jour gardée sur une ligne avec l'heure, l'agent utilisateur, la page
+et un compte se rapproche d'autres données, et la personne se retrouve. Gardée ainsi, c'est un renseignement
+dépersonnalisé — pseudonymisé, dans les mots du RGPD — et toujours un renseignement personnel.
+
+Un renseignement n'est anonymisé que lorsqu'une analyse des risques de réidentification de tout le jeu de données montre
+qu'on ne peut raisonnablement plus identifier la personne (article 7), réévaluée avec le temps (article 8). La
+bibliothèque ne calcule aucun risque de ce genre. Ce qu'elle fait bien, c'est réduire l'adresse avant qu'elle soit
+gardée, pour qu'un journal, un compteur ou un limiteur de débit en détienne moins ; donnez à la valeur la durée de
+conservation de l'enregistrement où elle se trouve.
 
 ## Troncature
 

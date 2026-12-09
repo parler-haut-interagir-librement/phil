@@ -31,6 +31,10 @@ use Phil\IpAnonymizer\Truncation;
 $request = RequestSummary::anonymized('GET', $url, 'order_show', $headers, $clientIp, new Truncation(24, 48));
 ```
 
+Despite its name, `anonymized()` applies a technique, not a status: the address it keeps sits beside the time, the
+route and the headers of the event, can be matched with other data, and stays personal information. Give the events
+the short retention of personal information ([Techniques, not a status](../../ip-anonymizer/doc/strategies.md#techniques-not-a-status)).
+
 ## From a throwable
 
 `EventFactory::fromThrowable()` reads the throwable, then each previous one, up to the bound of the chain. For each,

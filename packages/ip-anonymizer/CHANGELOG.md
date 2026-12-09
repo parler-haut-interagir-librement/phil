@@ -6,6 +6,21 @@ All notable changes to `phil/ip-anonymizer` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+Documentation only.
+
+### Changed
+
+- The strategies are presented as techniques, in the sense of section 6 of the Québec *Regulation respecting the
+  anonymization of personal information*, not as a status: a truncated address or a digest kept beside the hour, the
+  user agent or an account can be matched with other data, and stays personal information. See
+  [Techniques, not a status](doc/strategies.md#techniques-not-a-status).
+- The address to anonymize is never read from a raw `X-Forwarded-For` header, and the period of `ForgottenSalt` covers
+  the hourly to monthly rotations of web analytics tools.
+
 ## 0.1.1-alpha - 2026-12-08
 
 ### Added

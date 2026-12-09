@@ -7,7 +7,8 @@ An address is held as its bytes in network order — 4 for IPv4, 16 for IPv6 —
 **Anonymize the client's address, not the proxy's.** Behind a load balancer or a CDN, `REMOTE_ADDR` is the proxy's
 address; declare the proxies under `framework.trusted_proxies` and `trusted_headers`, then pass
 `Request::getClientIp()`. Without that setting, every visitor shares the digest of the proxy, and with a forwarded
-header trusted from anyone, a visitor chooses its own address.
+header trusted from anyone, a visitor chooses its own address. Never read the address from a raw `X-Forwarded-For`
+header: its first entry is whatever the client wrote.
 
 ```php
 use Phil\IpAnonymizer\IpAddress;

@@ -333,6 +333,18 @@ default; name another with `email_tracking.store`. See [email-tracking.md](email
 | `forget(DataSubject $subject)` | Removes the member's choice; idempotent, since an erasure is replayed. |
 | `store()` | The name of the store, as the erasure report of the module `email_tracking` names it. |
 
+## `AnonymizationRegister`
+
+Where the register of anonymizations is kept, when `anonymization_register.enabled`. The table of the bundle is the
+default; name another with `anonymization_register.store`. See [anonymization-register.md](anonymization-register.md).
+
+| Method | Contract |
+|---|---|
+| `save(AnonymizationEntry $entry)` | Writes the line in place of the one of the same identifier. |
+| `find(string $id)` | The line, or `null`. |
+| `all()` | Every line, the oldest first. |
+| `dueBy(DateTimeImmutable $moment)` | The lines whose next reassessment falls on `$moment` or before, the most overdue first. |
+
 ## `Anonymizer`
 
 A column whose values no built-in type fits — a VAT number, a licence plate, an internal reference with a check

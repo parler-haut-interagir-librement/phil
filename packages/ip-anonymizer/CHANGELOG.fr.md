@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=598f4648268842ab7271dda689c568e07b82c1bb5e7e2852d88d11369978b51d -->
+<!-- phil-dev source-sha256=e1d11f6eb5efdccd3023f65300bcd97a8364a4408c803c5cdc0dc8098f4fa2bc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,20 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.1-alpha.
+La prochaine version est la 0.1.2-alpha.
+
+Documentation seulement.
+
+### Modifié
+
+- Les stratégies sont présentées comme des techniques, au sens de l'article 6 du *Règlement sur l'anonymisation des
+  renseignements personnels* du Québec, pas comme un statut : une adresse tronquée ou une empreinte gardée à côté de
+  l'heure, de l'agent utilisateur ou d'un compte peut être rapprochée d'autres données, et reste un renseignement
+  personnel. Voir [Des techniques, pas un statut](doc/fr/strategies.md#des-techniques-pas-un-statut).
+- L'adresse à anonymiser n'est jamais lue dans un en-tête `X-Forwarded-For` brut, et la période de `ForgottenSalt`
+  couvre les rotations de l'heure au mois des outils de mesure d'audience.
+
+## 0.1.1-alpha - 2026-12-08
 
 ### Ajouté
 
