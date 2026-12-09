@@ -47,11 +47,11 @@ final class StrengthEstimatorTest extends TestCase
     {
         $strength = new StrengthEstimator(referenceYear: 2026)->estimate('password');
 
-        self::assertSame(3.0, $strength->guesses);
+        self::assertSame(2.0, $strength->guesses);
         self::assertSame(Score::VeryWeak, $strength->score);
         self::assertSame([[Pattern::Dictionary, 'password', 'passwords']], $this->describe($strength->sequence));
         self::assertSame(Warning::TopTen, $strength->feedback->warning);
-        self::assertSame(0.3, $strength->crackTimes->onlineUnthrottled);
+        self::assertSame(0.2, $strength->crackTimes->onlineUnthrottled);
     }
 
     public function testARepeatCostsItsBaseByTheEstimatorsOwnAnalysis(): void
@@ -138,7 +138,7 @@ final class StrengthEstimatorTest extends TestCase
      */
     public static function scores(): iterable
     {
-        yield 'keyboard' => ['qwertyuiop', Score::VeryWeak];
+        yield 'keyboard' => ['qwertyuiop', Score::Weak];
         yield 'french word' => ['soleil', Score::VeryWeak];
         yield 'date' => ['14/03/1987', Score::Weak];
         yield 'leet' => ['P@ssw0rd', Score::VeryWeak];

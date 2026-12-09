@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4c7a0cb3b39726aabafc3284f37351cdf8113018bb03bce521aa673133d386a1 -->
+<!-- phil-dev source-sha256=34ab84306eb000cfe8f544487c61e71fb9ad3940b42f8ed9ced65774b830dbee -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,8 +13,15 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - `bin/import-common-passwords.php` remplace le dictionnaire des mots de passe courants par les 3 000 premières
   entrées distinctes d'une liste mesurée de SecLists (MIT), dans l'ordre des fuites, avec le commit, la ligne de droit
-  d'auteur et la licence de SecLists ([données](doc/fr/data.md)). La liste fournie reste la même tant qu'il n'est pas
-  lancé.
+  d'auteur et la licence de SecLists ([données](doc/fr/data.md)).
+
+### Modifié
+
+- Le dictionnaire des mots de passe courants est formé des 3 000 premières entrées distinctes de
+  `10k-most-common.txt` dans SecLists, dans l'ordre mesuré dans les fuites, sous la licence MIT de SecLists, copiée
+  dans `data/dictionaries/LICENSE-SecLists` ; il remplace la liste écrite pour la bibliothèque. Chacune est toujours
+  notée `Weak` au plus. `password` est désormais premier, devant `123456`, et les rangs des autres entrées changent :
+  `qwertyuiop`, 2 112e, est noté `Weak` plutôt que `VeryWeak`.
 
 ## 0.3.0-alpha - 2026-12-08
 

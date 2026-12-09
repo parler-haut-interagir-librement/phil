@@ -10,9 +10,9 @@ use Phil\Passwords\Exception\InvalidDictionary;
  * Ranked entries the estimator looks for in a password, lowercase, the most common first: the rank of an entry is its
  * position from 1, and a word of rank 10 costs ten guesses.
  *
- * The bundled dictionaries are the common passwords, common first names and surnames, and common words in English,
- * French, Spanish and German, all written for this library; `of()` takes the application's own, such as the name of the
- * site or the words of its domain.
+ * The bundled dictionaries are the common passwords, measured in breaches by SecLists (MIT), and common first names and
+ * surnames and common words in English, French, Spanish and German, written for this library; `of()` takes the
+ * application's own, such as the name of the site or the words of its domain.
  */
 final readonly class Dictionary
 {

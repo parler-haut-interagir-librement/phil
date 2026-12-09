@@ -48,7 +48,7 @@ The audit trail records what it is given. These events are the application's to 
 | 3.4.2 | 1 | A fixed, or allowlisted, `Access-Control-Allow-Origin`. |
 | 5.2.3 | 2 | ClamAV 1.5.4 or later, with `AlertExceedsMax yes` ([clamd](packages/upload-scan/doc/clamd.md#archives-and-their-limits)). |
 | 6.2.1 | 1 | A `Length` constraint of at least 8 characters, 15 recommended, beside `MinimumStrength`. |
-| 6.2.4 | 1 | `NotCompromised` on registration and password change: the offline dictionary of `phil/passwords` holds 314 passwords, the breach source the 3 000 most common and more. |
+| 6.2.4 | 1 | `NotCompromised` on registration and password change: the offline dictionary of `phil/passwords` holds the 3 000 most common passwords measured by SecLists, the breach source the 3 000 most common and more. |
 
 ## Mapped arguments and votes
 
