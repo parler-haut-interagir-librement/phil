@@ -10,6 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ### Security
 
+- A passkey response is read and checked by `phil/webauthn`, the verification this bundle now shares with
+  `phil/webauthn-step-up`: client data whose `crossOrigin` is anything but `false` counts as a cross-origin frame, where
+  only `true` did, and authenticator data longer than 4096 bytes is refused before it is read.
+
 - Registration and the forgotten password answer a known and an unknown address in the same time: the emails of the
   bundle are rendered and sent at `kernel.terminate`, once the response is out, by `AfterResponseAccountMailer`,
   which decorates `AccountMailer`; a reset is looked up, signed and sent then, and the events
@@ -32,6 +36,21 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   `AuditBundleActivityLog`, or an `Application\Contract\ActivityLog` of the application named in `activity.log`; the
   module `activity` is on only when there is a log to read. `RecentActivity`, `ActivityEntry`, `ActivityKind` and
   `IdentityEventType::activityKind()`, which says where each event goes.
+
+### Changed
+
+- `Domain\WebAuthn\RelyingParty` verifies both ceremonies with `Phil\Webauthn\Verifier`, and `verifyAssertion()`
+  returns a `Phil\Webauthn\VerifiedAssertion`. `Application\Passkeys::signIn()` returns the account and that
+  assertion, instead of whether the user was verified.
+- A sign-in with a passkey synced between devices records the RFC 8176 proof `swk` instead of `hwk`, the rule
+  `phil/webauthn-step-up` follows: both count among the strong proofs, and an ID token's `amr` says which one it was.
+- The bundle requires `phil/webauthn`.
+
+### Removed
+
+- `Domain\WebAuthn\Cbor`, `AuthenticatorData`, `ClientData`, `CoseKey`, `PublicKey` and `VerifiedAssertion`, now
+  `phil/webauthn`'s, and `Domain\Encoding\Der::rsaPublicKey()` and `p256PublicKey()`. The fuzz targets `cbor`,
+  `authenticator-data` and `client-data` moved to `phil/webauthn`.
 
 ## 0.5.0-alpha - 2026-12-08
 

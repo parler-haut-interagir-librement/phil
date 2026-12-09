@@ -8,10 +8,10 @@ declare(strict_types=1);
  *
  * Run by `phil-dev fuzz`, which sets PHIL_DEV_AUTOLOAD and gives this file the fuzzer's `$config`.
  */
-use Phil\WebauthnStepUp\Exception\MalformedInput;
+use Phil\Webauthn\AuthenticatorData;
+use Phil\Webauthn\ClientData;
+use Phil\Webauthn\Exception\MalformedInput;
 use Phil\WebauthnStepUp\Internal\AssertionResponse;
-use Phil\WebauthnStepUp\Internal\AuthenticatorData;
-use Phil\WebauthnStepUp\Internal\ClientData;
 
 $autoload = getenv('PHIL_DEV_AUTOLOAD');
 

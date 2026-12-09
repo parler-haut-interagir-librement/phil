@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=51718c02e840b54b48dae200d0d299e844a101a856a334a151ce1ab8f452561e -->
+<!-- phil-dev source-sha256=8b3e1b7118262910123a46866c90c9652da641c6f1f25283ee4bc0f7003e43ff -->
 # Sécurité
 
 ## Ce que `confirm()` vérifie
@@ -10,18 +10,21 @@ Dans l'ordre, en s'arrêtant au premier échec :
 2. La réponse se lit : du JSON d'au plus 16 Kio et quatre niveaux, des membres en base64url canonique sans
    remplissage, un identifiant de justificatif de 1 à 1023 octets donné pareil dans `id` et `rawId`, une signature de
    1 à 1024 octets.
-3. Les données client sont du JSON d'au plus 4 Kio, de type `webauthn.get`, signent le défi émis, viennent d'une des
-   origines de la partie de confiance, comparées caractère par caractère, et pas d'un cadre d'une autre origine.
-4. Les données d'authentificateur comptent 37 à 1024 octets, ne portent aucun justificatif attesté, et leurs
-   extensions, quand l'indicateur le dit, sont un seul élément CBOR qui remplit le reste.
-5. Leurs 32 premiers octets sont le SHA-256 de l'identifiant de partie de confiance.
-6. L'utilisateur était présent et vérifié : un toucher sans NIP, empreinte ou visage est refusé.
-7. La clé d'accès est une de celles de la personne, comparée en temps constant.
-8. Quand la réponse et la clé gardée ont toutes deux un identifiant d'utilisateur, ce sont les mêmes.
+3. La clé d'accès est une de celles de la personne, comparée en temps constant.
+4. Quand la réponse et la clé gardée ont toutes deux un identifiant d'utilisateur, ce sont les mêmes.
+5. Les données client sont du JSON d'au plus 4 Kio et les données d'authentificateur comptent 37 à 4096 octets, ne
+   portent aucun justificatif attesté, et leurs extensions, quand l'indicateur le dit, sont un seul élément CBOR qui
+   remplit le reste.
+6. Les données client sont de type `webauthn.get`, signent le défi émis, viennent d'une des origines de la partie de
+   confiance, comparées caractère par caractère, et pas d'un cadre d'une autre origine.
+7. Les 32 premiers octets des données d'authentificateur sont le SHA-256 de l'identifiant de partie de confiance.
+8. L'utilisateur était présent et vérifié : un toucher sans NIP, empreinte ou visage est refusé.
 9. La signature tient sur les données d'authentificateur et le SHA-256 des données client.
 10. Quand l'authentificateur tient un compteur, il a avancé depuis le dernier usage : un compteur qui reste ou recule
     peut être un authentificateur cloné.
 
+Les étapes 5 à 10 sont le `Verifier` de phil/webauthn, les mêmes vérifications que la connexion de
+`phil/identity-provider-bundle`.
 Tout échec à partir de l'étape 2 donne le même `Refused` avec la raison `step_up.refused`, pour qu'une page ne dise
 rien d'utile à un attaquant. Un échec à l'étape 1 donne `step_up.expired`.
 
@@ -35,11 +38,14 @@ les navigateurs ; le condensé dans le défi fait son travail.
 
 ## Les clés
 
-`PublicKey` lit trois sortes de clés : P-256 avec ES256, RSA d'au moins 2048 bits avec RS256, et Ed25519 avec EdDSA.
-Toute autre courbe, taille ou algorithme est refusé. Un point P-256 hors de la courbe est refusé par OpenSSL à la
-lecture de la clé. Une clé gardée de plus de 2048 octets est refusée avant d'être lue. Le CBOR se lit avec des
-longueurs définies seulement, chaque longueur vérifiée contre les octets restants, huit niveaux au plus, sans
-étiquette, sans nombre flottant, sans clé en double.
+`Phil\Webauthn\PublicKey` lit trois sortes de clés : P-256 avec ES256, RSA d'au moins 2048 bits avec RS256, et
+Ed25519 avec EdDSA. Toute autre courbe, taille ou algorithme est refusé. Un point P-256 hors de la courbe est refusé
+par OpenSSL à la lecture de la clé. Une clé gardée de plus de 2048 octets est refusée avant d'être lue. Le CBOR se lit
+avec des longueurs définies seulement, chaque longueur vérifiée contre les octets restants, huit niveaux et 1024
+éléments au plus, sans étiquette, sans nombre flottant, sans clé en double. Ces lecteurs et les vérifications de la
+réponse sont ceux de phil/webauthn, partagés avec `phil/identity-provider-bundle` ; ses
+[notes de sécurité](https://github.com/parler-haut-interagir-librement/webauthn/blob/main/doc/fr/security.md) en
+donnent les bornes.
 
 ## Les limites
 

@@ -37,10 +37,9 @@ return [
         ],
     ],
     'fuzz' => [
-        // Browser answers and public keys nobody wrote, from the seeds of tests/Fuzz/corpus/<target>.
+        // Browser answers nobody wrote, from the seeds of tests/Fuzz/corpus/<target>; the public keys are phil/webauthn's.
         'targets' => [
             'webauthn-step-up-assertion' => 'tests/Fuzz/webauthn-step-up-assertion.php',
-            'webauthn-step-up-cose' => 'tests/Fuzz/webauthn-step-up-cose.php',
         ],
     ],
 ];

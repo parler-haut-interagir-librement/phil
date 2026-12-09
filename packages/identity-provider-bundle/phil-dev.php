@@ -179,9 +179,6 @@ return [
     'fuzz' => [
         // The readers of what browsers, authenticators and clients send, from the seeds of tests/Fuzz/corpus/<target>.
         'targets' => [
-            'cbor' => 'tests/Fuzz/cbor.php',
-            'authenticator-data' => 'tests/Fuzz/authenticator-data.php',
-            'client-data' => 'tests/Fuzz/client-data.php',
             'jwt' => 'tests/Fuzz/jwt.php',
             'authorization-request' => 'tests/Fuzz/authorization-request.php',
             'attestation' => 'tests/Fuzz/attestation.php',

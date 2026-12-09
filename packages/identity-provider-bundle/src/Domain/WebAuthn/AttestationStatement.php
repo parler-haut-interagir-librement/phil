@@ -9,6 +9,8 @@ use Phil\IdentityProviderBundle\Domain\Encoding\Der;
 use Phil\IdentityProviderBundle\Domain\Exception\MalformedInput;
 use Phil\IdentityProviderBundle\Domain\Exception\VerificationFailed;
 use Phil\IdentityProviderBundle\Domain\Jose\SigningAlgorithm;
+use Phil\Webauthn\AuthenticatorData;
+use Phil\Webauthn\PublicKey;
 
 /**
  * The attestation statement of a registration (WebAuthn Level 3, section 8), read for the formats `none` and `packed`:
@@ -73,9 +75,9 @@ final readonly class AttestationStatement
         }
 
         if (!\array_key_exists('x5c', $statement)) {
-            $key = CoseKey::decode($data->coseKey);
+            $key = PublicKey::fromCose($data->coseKey);
 
-            if ($key->algorithm !== $algorithm || !$key->verify($signed, $signature)) {
+            if ($key->algorithm->value !== $alg || !$key->verify($signed, $signature)) {
                 throw VerificationFailed::because('The self attestation is not signed by the passkey with its algorithm.');
             }
 

@@ -14,11 +14,6 @@ use Phil\IdentityProviderBundle\Domain\Exception\InvalidValue;
 use Phil\IdentityProviderBundle\Domain\Exception\MalformedInput;
 use Phil\IdentityProviderBundle\Domain\Exception\VerificationFailed;
 use Phil\IdentityProviderBundle\Domain\Jose\SigningAlgorithm;
-use Phil\IdentityProviderBundle\Domain\WebAuthn\AuthenticatorData;
-use Phil\IdentityProviderBundle\Domain\WebAuthn\Cbor as CborReader;
-use Phil\IdentityProviderBundle\Domain\WebAuthn\ClientData;
-use Phil\IdentityProviderBundle\Domain\WebAuthn\CoseKey;
-use Phil\IdentityProviderBundle\Domain\WebAuthn\PublicKey;
 use Phil\IdentityProviderBundle\Domain\WebAuthn\RelyingParty;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Authenticator;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Cbor;
@@ -32,44 +27,9 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(Der::class)]
 #[CoversClass(Jws::class)]
 #[CoversClass(PrivateKey::class)]
-#[CoversClass(PublicKey::class)]
-#[CoversClass(AuthenticatorData::class)]
-#[CoversClass(CborReader::class)]
-#[CoversClass(ClientData::class)]
-#[CoversClass(CoseKey::class)]
 #[CoversClass(RelyingParty::class)]
 final class LimitsTest extends TestCase
 {
-    public function testAP256KeyNeedsTwoCoordinatesOf32Bytes(): void
-    {
-        self::assertStringStartsWith("-----BEGIN PUBLIC KEY-----\n", Der::p256PublicKey(str_repeat("\x01", 32), str_repeat("\x02", 32)));
-
-        foreach ([[31, 32], [33, 32], [32, 31], [32, 33]] as [$x, $y]) {
-            try {
-                Der::p256PublicKey(str_repeat("\x01", $x), str_repeat("\x02", $y));
-                self::fail(\sprintf('%d and %d bytes are accepted.', $x, $y));
-            } catch (MalformedInput $malformedInput) {
-                self::assertSame('A P-256 coordinate holds 32 bytes.', $malformedInput->getMessage());
-            }
-        }
-    }
-
-    public function testAnIntegerIsPaddedOnlyWhenItsFirstBitIsSet(): void
-    {
-        self::assertStringContainsString("\x02\x82\x01\x00\x7F", $this->der(Der::rsaPublicKey(str_repeat("\x7F", 256), "\x03")));
-        self::assertStringContainsString("\x02\x82\x01\x01\x00\x80", $this->der(Der::rsaPublicKey("\x80".str_repeat("\x00", 255), "\x03")));
-    }
-
-    public function testTheLeadingZeroBytesOfAnIntegerAreDropped(): void
-    {
-        self::assertStringContainsString("\x02\x82\x01\x00\x7F", $this->der(Der::rsaPublicKey("\x00\x00".str_repeat("\x7F", 256), "\x03")));
-    }
-
-    public function testAnEmptyIntegerIsZero(): void
-    {
-        self::assertStringEndsWith("\x02\x01\x00", $this->der(Der::rsaPublicKey(str_repeat("\x7F", 256), '')));
-    }
-
     public function testATokenIsAtMost8192Characters(): void
     {
         $keys = static fn (): null => null;
@@ -186,154 +146,6 @@ final class LimitsTest extends TestCase
         self::assertSame('RS256', PrivateKey::fromMaterial(SigningAlgorithm::RS256, 'k', $rsaPem)->publicJwk()['alg']);
     }
 
-    public function testAnRsaModulusHasAtLeast2048BitsAndTheExponentAtMost8Bytes(): void
-    {
-        self::assertSame(SigningAlgorithm::RS256, PublicKey::rsa(str_repeat("\x01", 256), "\x01\x00\x01")->algorithm);
-        self::assertSame(SigningAlgorithm::RS256, PublicKey::rsa(str_repeat("\x01", 256), str_repeat("\x01", 8))->algorithm);
-
-        foreach ([[255, 3], [256, 9], [256, 0]] as [$modulus, $exponent]) {
-            try {
-                PublicKey::rsa(str_repeat("\x01", $modulus), str_repeat("\x01", $exponent));
-                self::fail('Accepted.');
-            } catch (MalformedInput) {
-                self::addToAssertionCount(1);
-            }
-        }
-    }
-
-    public function testTheLeadingZeroBytesOfAnRsaKeyAreNotCounted(): void
-    {
-        self::assertSame(SigningAlgorithm::RS256, PublicKey::rsa("\x00".str_repeat("\x01", 256), "\x00\x01\x00\x01")->algorithm);
-        self::assertSame(SigningAlgorithm::RS256, PublicKey::rsa(str_repeat("\x01", 256), "\x00".str_repeat("\x01", 8))->algorithm);
-
-        foreach ([["\x00".str_repeat("\x01", 255), "\x03"], [str_repeat("\x01", 256), "\x00"]] as [$modulus, $exponent]) {
-            try {
-                PublicKey::rsa($modulus, $exponent);
-                self::fail('Accepted.');
-            } catch (MalformedInput) {
-                self::addToAssertionCount(1);
-            }
-        }
-    }
-
-    public function testACoseKeyIsReadFromItsMap(): void
-    {
-        $key = new Authenticator()->coseKey();
-        $map = CborReader::decode($key);
-        self::assertIsArray($map);
-
-        self::assertSame(SigningAlgorithm::ES256, CoseKey::toPublicKey($map)->algorithm);
-        self::assertSame(SigningAlgorithm::ES256, CoseKey::decode($key)->algorithm);
-    }
-
-    public function testACborIntegerMayBeZeroOnEightBytes(): void
-    {
-        self::assertSame(0, CborReader::decode("\x1B".str_repeat("\x00", 8)));
-    }
-
-    public function testACborIntegerIsBigEndian(): void
-    {
-        self::assertSame(258, CborReader::decode("\x19\x01\x02"));
-        self::assertSame(16_909_060, CborReader::decode("\x1A\x01\x02\x03\x04"));
-        self::assertSame(72_623_859_790_382_856, CborReader::decode("\x1B\x01\x02\x03\x04\x05\x06\x07\x08"));
-        self::assertSame(-259, CborReader::decode("\x39\x01\x02"));
-
-        foreach (["\x1B\x80".str_repeat("\x00", 7), "\x1B".str_repeat("\xFF", 8)] as $bytes) {
-            try {
-                CborReader::decode($bytes);
-                self::fail('Accepted.');
-            } catch (MalformedInput $malformedInput) {
-                self::assertSame('The CBOR integer is too large.', $malformedInput->getMessage());
-            }
-        }
-    }
-
-    public function testACborMapIsNestedAtMostEightLevels(): void
-    {
-        $nested = static fn (int $levels, string $inner): string => str_repeat("\x81", $levels).$inner;
-
-        foreach ([[7, true], [8, false]] as [$levels, $accepted]) {
-            try {
-                CborReader::decode($nested($levels, "\xA1\x01\x01"));
-                self::assertTrue($accepted, 'Accepted beyond the depth.');
-            } catch (MalformedInput $malformedInput) {
-                self::assertFalse($accepted, $malformedInput->getMessage());
-            }
-        }
-    }
-
-    public function testACborMapKeyThatIsNestedTooDeepIsReportedAsSuch(): void
-    {
-        // A map at depth 8 whose key is an empty array: the key is read at depth 9.
-        try {
-            CborReader::decode(str_repeat("\x81", 8)."\xA1\x80\x01");
-            self::fail('Accepted.');
-        } catch (MalformedInput $malformedInput) {
-            self::assertSame('The CBOR item is nested too deep or holds too many items.', $malformedInput->getMessage());
-        }
-
-        // The same map one level up: the key is read at depth 8 and refused as a key.
-        try {
-            CborReader::decode(str_repeat("\x81", 7)."\xA1\x80\x01");
-            self::fail('Accepted.');
-        } catch (MalformedInput $malformedInput) {
-            self::assertSame('A CBOR map is keyed by distinct integers or texts.', $malformedInput->getMessage());
-        }
-    }
-
-    public function testTheClientDataIsAtMost4096BytesAndFourLevelsDeep(): void
-    {
-        $json = static fn (int $length): string => str_pad('{"type":"t","challenge":"c","origin":"o"}', $length, ' ');
-
-        self::assertSame('t', ClientData::parse($json(4096))->type);
-
-        try {
-            ClientData::parse($json(4097));
-            self::fail('Accepted.');
-        } catch (MalformedInput $malformedInput) {
-            self::assertSame('The client data is too long.', $malformedInput->getMessage());
-        }
-
-        self::assertSame('t', ClientData::parse('{"type":"t","challenge":"c","origin":"o","x":{"y":{"z":1}}}')->type);
-        $this->expectException(MalformedInput::class);
-
-        ClientData::parse('{"type":"t","challenge":"c","origin":"o","x":{"y":{"z":{"w":1}}}}');
-    }
-
-    public function testTheClientDataNeedsItsThreeMembers(): void
-    {
-        foreach (['{"challenge":"c","origin":"o"}', '{"type":"t","origin":"o"}', '{"type":"t","challenge":"c"}', '{"type":1,"challenge":"c","origin":"o"}', '"text"', '5'] as $json) {
-            try {
-                ClientData::parse($json);
-                self::fail($json);
-            } catch (MalformedInput $malformedInput) {
-                self::assertSame('The client data has a type, a challenge and an origin.', $malformedInput->getMessage());
-            }
-        }
-    }
-
-    public function testTheAuthenticatorDataKeepsTheCounterOfFourBytes(): void
-    {
-        $data = AuthenticatorData::parse(str_repeat("\x01", 32)."\x01\x00\x00\x01\x02");
-        self::assertSame(258, $data->signCount);
-
-        $data = AuthenticatorData::parse(str_repeat("\x01", 32)."\x01\x00\x00\x00\x00");
-        self::assertSame(0, $data->signCount);
-
-        self::assertSame(16_909_060, AuthenticatorData::parse(str_repeat("\x01", 32)."\x01\x01\x02\x03\x04")->signCount);
-        self::assertSame(4_294_967_295, AuthenticatorData::parse(str_repeat("\x01", 32)."\x01\xFF\xFF\xFF\xFF")->signCount);
-    }
-
-    public function testACredentialIdentifierThatFillsTheRestLeavesNoKey(): void
-    {
-        $bytes = str_repeat("\x01", 32)."\x41\x00\x00\x00\x00".str_repeat("\x02", 16)."\x00\x04abcd";
-
-        $this->expectException(MalformedInput::class);
-        $this->expectExceptionMessageIsOrContains('The CBOR item is cut short.');
-
-        AuthenticatorData::parse($bytes);
-    }
-
     public function testAnAssertionIsOfTheChallengeAndTheOriginItIsGiven(): void
     {
         $relyingParty = new RelyingParty('example.com', 'Example', ['https://example.com']);
@@ -440,13 +252,5 @@ final class LimitsTest extends TestCase
         \assert(\is_string($pem));
 
         return $pem;
-    }
-
-    private function der(string $pem): string
-    {
-        $der = base64_decode(implode('', \array_slice(explode("\n", trim($pem)), 1, -1)), true);
-        self::assertIsString($der);
-
-        return $der;
     }
 }

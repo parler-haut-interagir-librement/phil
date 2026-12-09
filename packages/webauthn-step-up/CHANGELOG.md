@@ -20,24 +20,25 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   two minutes if never spent; its SHA-256 digest, whatever the order of the parameters, is part of the challenge.
 - `RelyingParty`: the relying party identifier, the origins, HTTPS or HTTP on localhost and on the identifier or its
   subdomains, and a timeout of 30 to 600 seconds, all checked when built.
-- `PublicKey`: P-256 keys with ES256, RSA keys of at least 2048 bits with RS256 and Ed25519 keys with EdDSA, read
-  from a COSE key or from a SubjectPublicKeyInfo, without a third-party WebAuthn library; `StoredCredential` and
-  `Contract\CredentialSource` read the application's passkeys and record each use.
+- `StoredCredential` and `Contract\CredentialSource` read the application's passkeys, each with its
+  `Phil\Webauthn\PublicKey` read from a COSE key or from a SubjectPublicKeyInfo, and record each use.
+- Verification by `phil/webauthn`, the library this package shares with `phil/identity-provider-bundle`: the readers
+  of keys, CBOR, client data and authenticator data, and the checks of the signature and the counter, are written
+  once there, without a third-party WebAuthn library.
 - Verification of the answer: client data of type `webauthn.get` from an allowed origin and not from a cross-origin
   frame, the hash of the relying party identifier, the user present and verified, the passkey one of the person's,
-  the user handle, the signature, and a counter that moves forward; base64url read strictly, CBOR with definite
-  lengths and eight levels at most, and bounds on every part of the answer.
+  the user handle, the signature, and a counter that moves forward; bounds on every part of the answer.
 - The sudo mode of Symfony 8.2: `Symfony\PasskeyConfirmationVoter` decides `PASSKEY_CONFIRMED` on a
   `SensitiveAction` and requests a re-authentication when it denies it; `Symfony\AuthenticationProofs` records a
   confirmation as the `hwk` or `swk`, `user` and `mfa` proofs of the token, for `IS_AUTHENTICATED_RECENTLY`;
-  `swk` for a synced passkey, where `phil/identity-provider-bundle` records `hwk`, both accepted by either.
+  `swk` for a synced passkey, `hwk` otherwise, the rule `phil/identity-provider-bundle` follows too.
 - `Symfony\SessionStore` and `Memory\InMemoryStore`, the challenges and confirmations kept in the session or in
   memory, the last 32 of each, under keys that are digests. `Contract\ConfirmationStore::consume()` gives back a
   confirmation and forgets it in one step, which `spend()` relies on.
 - `Symfony\LockedStore`, a store shared by every server put under a symfony/lock lock for each person and action:
   of two requests that spend one confirmation at once, or answer one challenge, the second finds it gone.
   `symfony/lock` is suggested.
-- The fuzz targets `webauthn-step-up-assertion` and `webauthn-step-up-cose`.
+- The fuzz target `webauthn-step-up-assertion`.
 - The package skeleton: `composer.json`, `phil-dev.php` and `composer-dependency-analyser.php`.
 - The documentation in `doc/`, one file per topic, indexed by the README.
 - `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.

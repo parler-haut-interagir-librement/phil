@@ -12,7 +12,7 @@ review checks.
 | The OpenID Connect protocol: authorization request, PKCE, scopes | `src/Domain/Oidc` |
 | Codes, tokens, refresh rotation, revocation, introspection, keys and their rotation, clients | `src/Application/Oidc` |
 | The provider's endpoints | `src/Infrastructure/Http/Oidc` |
-| WebAuthn: CBOR, authenticator data, client data, COSE keys, signatures | `src/Domain/WebAuthn` |
+| WebAuthn: CBOR, authenticator data, client data, COSE keys, signatures | `src/Domain/WebAuthn`, and phil/webauthn |
 | Firewall pieces: authenticators, second step, step-up, sessions | `src/Infrastructure/Security` |
 | Accounts, passwords, links, lock | `src/Application`, `src/Domain/Security`, `src/Domain/Totp` |
 
@@ -32,7 +32,7 @@ Untrusted input reaches the bundle at these places; each row names the first cod
 | Access token (header or form body) | `/oidc/userinfo` | `UserinfoController`, then `Tokens::bearer()` and `Jws::decode()` |
 | Token to revoke or introspect | `/oidc/revoke`, `/oidc/introspect` | `Tokens::revoke()`, `Tokens::introspect()` after client authentication |
 | `id_token_hint` | `/oidc/logout` | `Tokens::idTokenHint()`, then `Jws::decode()` |
-| Passkey registration and assertion | `/account/passkeys/register`, the passkey sign-in | `Domain\WebAuthn\RelyingParty`, `Cbor` |
+| Passkey registration and assertion | `/account/passkeys/register`, the passkey sign-in | `Domain\WebAuthn\RelyingParty`, phil/webauthn's `Verifier` |
 | One-time codes | the second step, re-authentication | `OneTimeCodeAuthenticator`, `Totp`, `RecoveryCodes` |
 | Signed links | `/verify-email`, `/reset-password`, sign-in links | `SignedLinks`, the `login_link` authenticator on a POST only (`LoginLinkPostOnlyPass`) |
 

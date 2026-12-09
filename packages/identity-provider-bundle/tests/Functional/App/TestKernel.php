@@ -20,14 +20,13 @@ use SplFileInfo;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
-
-use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
 /**
  * An application as small as the bundle needs, with every module on: FrameworkBundle with sessions, CSRF, the mailer
@@ -140,7 +139,7 @@ final class TestKernel extends Kernel
         $container->services()->set('logger', NullLogger::class);
         $container->services()->set('clock', MockClock::class)->public();
         $container->services()->set('test.sms', RecordingSms::class)->public();
-        $container->services()->set('test.activity', MemoryActivity::class)->args([service('clock')])->public();
+        $container->services()->set('test.activity', MemoryActivity::class)->args([new Reference('clock')])->public();
         $container->services()->set(FakeProvider::class)->tag('phil_identity_provider.external_provider');
 
         $container->extension('doctrine', [

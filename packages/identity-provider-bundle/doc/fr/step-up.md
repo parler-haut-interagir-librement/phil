@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e39fa0fe7b0bd75785f7bc1e94216b2b30bd15a6233c23dec435d0c4b27f7d9c -->
+<!-- phil-dev source-sha256=0e50e80cb4dc58d0727e91877599780ba626339f3dddfd494ea791361970a551 -->
 # Réauthentification
 
 Les actions sensibles — changer l'adresse ou le mot de passe, ajouter ou retirer une clé d'accès, activer ou désactiver
@@ -14,7 +14,7 @@ bundle indique ses méthodes avec `AuthenticationMethodBadge`, avec les valeurs 
 | Connexion | Preuves |
 |---|---|
 | Un mot de passe, par n'importe quel authentificateur du pare-feu | `pwd` |
-| Une clé d'accès | `hwk`, `user`, et `mfa` quand la personne a été vérifiée |
+| Une clé d'accès | `hwk`, ou `swk` quand elle est synchronisée, `user`, et `mfa` quand la personne a été vérifiée |
 | Un code de l'application d'authentification, un code de récupération | `otp` |
 | Un lien de connexion, un fournisseur fédéré | aucune indiquée : `*` (non précisée) |
 
@@ -24,7 +24,7 @@ Une deuxième connexion dans la même session ajoute ses preuves à celles que l
 
 `StepUpVoter` accorde `PHIL_STEP_UP` quand le compte a prouvé, dans les `step_up.lifetime` secondes :
 
-- `hwk`, `otp` ou `mfa`, pour un compte qui a une clé d'accès ou une application d'authentification ;
+- `hwk`, `swk`, `otp` ou `mfa`, pour un compte qui a une clé d'accès ou une application d'authentification ;
 - l'une d'elles ou `pwd`, pour un compte qui a un mot de passe et aucune méthode plus forte ;
 - n'importe laquelle ou `*`, pour un compte qui se connecte seulement par un fournisseur fédéré, ce qu'il prouve en s'y
   connectant de nouveau.

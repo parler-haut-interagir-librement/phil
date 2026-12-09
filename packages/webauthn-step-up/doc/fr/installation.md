@@ -1,12 +1,12 @@
-<!-- phil-dev source-sha256=b51fa9ce6a0daabeffd9dd00d600ceea7820d364ba555b15bba36eb4b61adce9 -->
+<!-- phil-dev source-sha256=34eac90fb20786bc6f6a046daffa286f8484056e79c3aa468889a9c4b9096958 -->
 # Installation
 
 ```sh
 composer require phil/webauthn-step-up
 ```
 
-Le paquet exige PHP 8.5 ou une version plus récente avec `ext-mbstring`, `ext-openssl` et `ext-sodium`, et une
-horloge PSR-20, comme `symfony/clock`. Son côté Symfony a besoin de `symfony/security-core` et de
+Le paquet exige PHP 8.5 ou une version plus récente, `phil/webauthn` avec `ext-mbstring`, `ext-openssl` et
+`ext-sodium`, et une horloge PSR-20, comme `symfony/clock`. Son côté Symfony a besoin de `symfony/security-core` et de
 `symfony/http-foundation` 8.2, qu'il exige. `Symfony\LockedStore` demande `symfony/lock`, qu'il suggère.
 
 ## Les services
@@ -48,8 +48,8 @@ construction du service.
 L'application implémente `Contract\CredentialSource` sur la table où elle garde ses clés d'accès :
 
 ```php
+use Phil\Webauthn\PublicKey;
 use Phil\WebauthnStepUp\Contract\CredentialSource;
-use Phil\WebauthnStepUp\PublicKey;
 use Phil\WebauthnStepUp\StoredCredential;
 
 final readonly class PasskeySource implements CredentialSource

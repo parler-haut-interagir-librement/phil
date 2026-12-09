@@ -4,8 +4,8 @@
 composer require phil/webauthn-step-up
 ```
 
-The package needs PHP 8.5 or later with `ext-mbstring`, `ext-openssl` and `ext-sodium`, and a PSR-20 clock, such as
-`symfony/clock`. Its Symfony side needs `symfony/security-core` and `symfony/http-foundation` 8.2, which it requires.
+The package needs PHP 8.5 or later, `phil/webauthn` with `ext-mbstring`, `ext-openssl` and `ext-sodium`, and a
+PSR-20 clock, such as `symfony/clock`. Its Symfony side needs `symfony/security-core` and `symfony/http-foundation` 8.2, which it requires.
 `Symfony\LockedStore` needs `symfony/lock`, which it suggests.
 
 ## The services
@@ -46,8 +46,8 @@ on `https://example.com` and on its subdomains, never elsewhere. Each origin is 
 The application implements `Contract\CredentialSource` over the table where it keeps its passkeys:
 
 ```php
+use Phil\Webauthn\PublicKey;
 use Phil\WebauthnStepUp\Contract\CredentialSource;
-use Phil\WebauthnStepUp\PublicKey;
 use Phil\WebauthnStepUp\StoredCredential;
 
 final readonly class PasskeySource implements CredentialSource

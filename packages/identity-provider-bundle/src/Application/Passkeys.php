@@ -17,6 +17,7 @@ use Phil\IdentityProviderBundle\Domain\Exception\VerificationFailed;
 use Phil\IdentityProviderBundle\Domain\Model\Account\Account;
 use Phil\IdentityProviderBundle\Domain\Model\Passkey\Passkey;
 use Phil\IdentityProviderBundle\Domain\WebAuthn\RelyingParty;
+use Phil\Webauthn\VerifiedAssertion;
 use Psr\Clock\ClockInterface;
 
 /**
@@ -128,7 +129,8 @@ final readonly class Passkeys
      * The account a passkey signs in, its counter moved forward; with an expected account, as for a step-up, a
      * passkey of another account is refused.
      *
-     * @return array{Account, bool} the account, and whether the user was verified
+     * @return array{Account, VerifiedAssertion} the account, and what the assertion proved: user verification and the
+     *                                           RFC 8176 method of the key
      *
      * @throws Refused when the answer does not verify or names an unknown passkey
      */
@@ -172,7 +174,7 @@ final readonly class Passkeys
         $passkey->recordUse($assertion->signCount, $assertion->backedUp, $this->clock->now());
         $this->passkeys->save($passkey);
 
-        return [$account, $assertion->userVerified];
+        return [$account, $assertion];
     }
 
     /**

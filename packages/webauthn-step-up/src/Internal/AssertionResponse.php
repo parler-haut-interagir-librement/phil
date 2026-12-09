@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Phil\WebauthnStepUp\Internal;
 
 use JsonException;
-use Phil\WebauthnStepUp\Exception\MalformedInput;
+use Phil\Webauthn\Base64Url;
+use Phil\Webauthn\Exception\MalformedInput;
 
 /**
  * The browser's answer to `navigator.credentials.get()`, as `PublicKeyCredential.toJSON()` writes it: the credential

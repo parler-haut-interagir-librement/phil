@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5ca6cf1a925b5fcafd5cc1adf61ed4a53587f2437b3aaaa6c4ad02213b088086 -->
+<!-- phil-dev source-sha256=6a45eda6aca4da702110219114dbefdb2b0273d4d46061e23aed176250b22310 -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -382,6 +382,7 @@ règles que suit un changement.
 | [`phil/api-keys-bundle`](https://github.com/parler-haut-interagir-librement/api-keys-bundle) | Des jetons d'accès pour une API publique : conservés en empreinte et montrés une seule fois, à portée limitée, expirants, révocables et renouvelés, vérifiés par Symfony Security. |
 | [`phil/guardian-consent`](https://github.com/parler-haut-interagir-librement/guardian-consent) | Le consentement parental des membres sous l'âge du consentement : tranches d'âge par juridiction, consentement par fonction par lien courriel signé, preuves datées et retrait. |
 | [`phil/webauthn-step-up`](https://github.com/parler-haut-interagir-librement/webauthn-step-up) | La clé d'accès redemandée avant une action sensible pour les sites autonomes, sur le mode sudo de Symfony 8.2. |
+| [`phil/webauthn`](https://github.com/parler-haut-interagir-librement/webauthn) | La vérification des clés d'accès sans cadriciel WebAuthn : clés ES256, RS256 et EdDSA en COSE ou en SPKI, CBOR borné, données client et d'authentificateur, signatures et compteurs. |
 
 ### PHIL UX
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\WebauthnStepUp;
 
 use InvalidArgumentException;
+use Phil\Webauthn\PublicKey;
 
 /**
  * A passkey the application keeps for a person: its credential identifier in raw bytes, its public key, the signature

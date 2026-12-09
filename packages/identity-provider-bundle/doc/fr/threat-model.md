@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1d1dbd436fdec154c99ea3d24ed5deebae31a34c5dcaedc481c686d7abde1738 -->
+<!-- phil-dev source-sha256=5c03332406d9018f0e58b1beb0ef0518308b9c5fb74467f7f2b44d829dfe5946 -->
 # Modèle de menaces
 
 Ce dont le bundle se défend, comment, et ce qu'il laisse à l'application. Une revue de sécurité par quelqu'un qui n'a pas
@@ -27,7 +27,7 @@ Ce dont le bundle se défend, comment, et ce qu'il laisse à l'application. Une 
    authentifié avant que sa requête soit lue ; un jeton porteur est un JSON Web Token dont la signature, l'émetteur et la
    ligne sont tous vérifiés.
 3. **Les authentificateurs vers les cérémonies WebAuthn.** CBOR, données d'authentificateur, données du client et clés COSE
-   sont lus par des lecteurs bornés, avant toute cryptographie.
+   sont lus par les lecteurs bornés de phil/webauthn, avant toute cryptographie.
 4. **Le bundle vers `web-token/jwt-library`.** Chaque JSON Web Signature que le fournisseur écrit ou lit passe par la
    bibliothèque : `JWKFactory` crée les clés, `JWSBuilder` signe, `JWSVerifier` vérifie avec un `AlgorithmManager` qui
    contient l'unique algorithme de la clé, `CompactSerializer` lit et écrit la forme compacte. Le bundle borne l'entrée non

@@ -14,8 +14,9 @@ use Phil\IdentityProviderBundle\Domain\Exception\MalformedInput;
 use Phil\IdentityProviderBundle\Domain\Exception\VerificationFailed;
 use Phil\IdentityProviderBundle\Domain\WebAuthn\AttestationStatement;
 use Phil\IdentityProviderBundle\Domain\WebAuthn\AttestationType;
-use Phil\IdentityProviderBundle\Domain\WebAuthn\AuthenticatorData;
-use Phil\IdentityProviderBundle\Domain\WebAuthn\Cbor;
+use Phil\Webauthn\AuthenticatorData;
+use Phil\Webauthn\Cbor;
+use Phil\Webauthn\Exception\WebauthnException;
 
 $autoload = getenv('PHIL_DEV_AUTOLOAD');
 
@@ -36,7 +37,7 @@ $config->setTarget(static function (string $input) use ($authData, $data): void 
         $statement = Cbor::decode($input);
         $type = AttestationStatement::verify('packed', $statement, $authData, str_repeat("\0", 32), $data, [], 1_794_700_000);
         $none = AttestationStatement::verify('none', $statement, $authData, str_repeat("\0", 32), $data, [], 1_794_700_000);
-    } catch (MalformedInput|VerificationFailed) {
+    } catch (MalformedInput|VerificationFailed|WebauthnException) {
         return;
     }
 

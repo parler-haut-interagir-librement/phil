@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=39dc8928c5d1e40e3c82aa4984150004d1782d0b6465115495c2517188278dd2 -->
+<!-- phil-dev source-sha256=2f1be6f9c84a01a604b008796f66026b8bb1f363b93934eb19ba7d2bb9777505 -->
 # Le mode sudo de Symfony
 
 Symfony 8.2 permet à un voteur de refuser un attribut en demandant une nouvelle authentification, et inscrit sur le
@@ -71,11 +71,11 @@ comme un mode sudo, jusqu'à la fin de leurs durées. Symfony garde le jeton dan
 jeton sans `setAuthenticationProofs()`, que Symfony n'exige qu'à partir de la 9.0, ne garde rien : `record()` rend
 `false`.
 
-`phil/identity-provider-bundle` inscrit `hwk` pour toute connexion par clé d'accès, synchronisée ou non ; ce paquet
-inscrit `swk` pour une clé d'accès synchronisée, comme la RFC 8176 les distingue par l'indicateur de sauvegarde de
-l'authentificateur. Les deux cohabitent : le bundle compte `swk` parmi ses preuves fortes, et tous deux inscrivent
-`mfa` pour une clé d'accès vérifiée, ce que leurs voteurs cherchent. La librairie commune `phil/webauthn` fixera la
-règle unique des deux.
+Ce paquet et `phil/identity-provider-bundle` suivent une seule règle, `VerifiedAssertion::keyMethod()` de la
+bibliothèque commune `phil/webauthn` : `swk` pour une clé d'accès synchronisée, `hwk` pour une clé que son seul
+authentificateur détient, comme la RFC 8176 les distingue par l'indicateur de sauvegarde de l'authentificateur. Tous
+deux comptent l'une et l'autre parmi les preuves fortes, et tous deux inscrivent `mfa` pour une clé d'accès vérifiée,
+ce que leurs voteurs cherchent.
 
 Les deux niveaux s'emploient ensemble : le mode sudo pour les pages du compte, `PASSKEY_CONFIRMED` pour les actions à
 confirmer une par une.

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\WebauthnStepUp\Tests\Support;
 
 use OpenSSLAsymmetricKey;
-use Phil\WebauthnStepUp\Algorithm;
+use Phil\Webauthn\Algorithm;
 use RuntimeException;
 
 /**

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=39048150133f1741bde673e66c7b098f898852c25c2896a7686530e8bc27b776 -->
+<!-- phil-dev source-sha256=3d5d04fbdab579479a5ae6bac79d34c7879a653be3438ebe3efccee896e5acf1 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -9,8 +9,6 @@ Chaque type public du paquet, avec son rôle.
 | `SensitiveAction` | Une action à confirmer : son nom, ses paramètres, sa fraîcheur ; son condensé. |
 | `RelyingParty` | L'identifiant de partie de confiance, les origines et le délai, vérifiés à la construction. |
 | `StoredCredential` | Une clé d'accès que l'application garde : son identifiant, sa clé publique, son compteur, son identifiant d'utilisateur. |
-| `PublicKey` | La clé publique d'une clé d'accès, lue en COSE ou en SPKI ; vérifie les signatures. |
-| `Algorithm` | ES256, RS256 et EdDSA, par leurs identifiants COSE. |
 | `Confirmation` | Une confirmation qui a tenu : qui, quelle action, quand, avec quelle clé d'accès, synchronisée ou non. |
 | `Contract\CredentialSource` | Les clés d'accès de l'application, lues et informées de chaque usage. |
 | `Contract\ChallengeStore` | Où un défi attend sa réponse, pris une seule fois. |
@@ -23,7 +21,8 @@ Chaque type public du paquet, avec son rôle.
 | `Exception\StepUpException` | Ce que toute exception du paquet implémente. |
 | `Exception\Refused` | Une confirmation qui ne tient pas : `step_up.refused` ou `step_up.expired`. |
 | `Exception\NoPasskey` | La personne n'a aucune clé d'accès pour confirmer. |
-| `Exception\MalformedInput` | Des octets qui ne se lisent pas comme ce qu'ils prétendent être. |
 
-Les classes sous `Internal` sont internes : la lecture du base64url, du CBOR, de la réponse du navigateur, des données
-client et des données d'authentificateur.
+`Internal\AssertionResponse` est interne : la lecture de la réponse du navigateur. La clé publique d'un
+`StoredCredential`, `Phil\Webauthn\PublicKey`, et les lecteurs et vérifications de la réponse sont ceux de
+phil/webauthn ; son `Exception\MalformedInput` n'atteint l'application que par `PublicKey::fromCose()` et
+`PublicKey::fromSpki()`.
