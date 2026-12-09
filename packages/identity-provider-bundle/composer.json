@@ -34,6 +34,7 @@
         "phil/rate-limit": "^0.1@dev",
         "phil/safe-http": "^0.3.0@dev",
         "phil/url": "^0.1.6@dev",
+        "phil/webauthn": "^0.1@dev",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",
         "symfony/clock": "^8.2",

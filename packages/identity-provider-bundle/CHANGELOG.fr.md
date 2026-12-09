@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ca68cb782ccd090b1f416518f53e5c2e476dcce00ff0e812df8ff5d6e54506f1 -->
+<!-- phil-dev source-sha256=d1dbb5d649ffd23a5c7a08be24480068cfc8e6633622d5b6f526c7f224d2d7d8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 ## Non publié
 
 ### Sécurité
+
+- Une réponse de clé d'accès est lue et vérifiée par `phil/webauthn`, la vérification que ce bundle partage maintenant
+  avec `phil/webauthn-step-up` : des données client dont le `crossOrigin` est autre chose que `false` comptent comme un
+  cadre d'une autre origine, là où seul `true` comptait, et des données d'authentificateur de plus de 4096 octets sont
+  refusées avant d'être lues.
 
 - L'inscription et le mot de passe oublié répondent dans le même temps à une adresse connue et à une adresse inconnue :
   les courriels du bundle sont rendus et envoyés au `kernel.terminate`, une fois la réponse partie, par
@@ -34,6 +39,22 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
   `phil/audit-bundle`, par `AuditBundleActivityLog`, ou un `Application\Contract\ActivityLog` de l'application nommé
   dans `activity.log` ; le module `activity` n'est actif que s'il y a un journal à lire. `RecentActivity`,
   `ActivityEntry`, `ActivityKind` et `IdentityEventType::activityKind()`, qui dit où va chaque événement.
+
+### Modifié
+
+- `Domain\WebAuthn\RelyingParty` vérifie les deux cérémonies avec `Phil\Webauthn\Verifier`, et `verifyAssertion()`
+  rend une `Phil\Webauthn\VerifiedAssertion`. `Application\Passkeys::signIn()` rend le compte et cette assertion, au
+  lieu de dire si l'utilisateur a été vérifié.
+- Une connexion par une clé d'accès synchronisée entre appareils inscrit la preuve RFC 8176 `swk` au lieu de `hwk`, la
+  règle que suit `phil/webauthn-step-up` : les deux comptent parmi les preuves fortes, et l'`amr` d'un jeton
+  d'identité dit laquelle c'était.
+- Le bundle exige `phil/webauthn`.
+
+### Retiré
+
+- `Domain\WebAuthn\Cbor`, `AuthenticatorData`, `ClientData`, `CoseKey`, `PublicKey` et `VerifiedAssertion`, désormais
+  ceux de `phil/webauthn`, et `Domain\Encoding\Der::rsaPublicKey()` et `p256PublicKey()`. Les cibles de fuzzing
+  `cbor`, `authenticator-data` et `client-data` sont passées à `phil/webauthn`.
 
 ## 0.5.0-alpha - 2026-12-08
 

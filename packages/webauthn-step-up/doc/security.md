@@ -8,18 +8,19 @@ In order, stopping at the first failure:
    relying party's timeout. A challenge whose time is in the future is refused too.
 2. The answer reads: JSON of at most 16 KiB and four levels, members in canonical unpadded base64url, a credential
    identifier of 1 to 1023 bytes given the same in `id` and `rawId`, a signature of 1 to 1024 bytes.
-3. The client data is JSON of at most 4 KiB, of type `webauthn.get`, signs the challenge issued, comes from one of the
-   relying party's origins, compared character by character, and not from a cross-origin frame.
-4. The authenticator data holds 37 to 1024 bytes, carries no attested credential, and its extensions, when the flag
-   says so, are one CBOR item that fills the rest.
-5. Its first 32 bytes are the SHA-256 of the relying party identifier.
-6. The user was present and verified: a touch without a PIN, a fingerprint or a face is refused.
-7. The passkey is one of the person's, compared in constant time.
-8. When the answer and the stored passkey both have a user handle, they are the same.
+3. The passkey is one of the person's, compared in constant time.
+4. When the answer and the stored passkey both have a user handle, they are the same.
+5. The client data is JSON of at most 4 KiB and the authenticator data holds 37 to 4096 bytes, carries no attested
+   credential, and its extensions, when the flag says so, are one CBOR item that fills the rest.
+6. The client data is of type `webauthn.get`, signs the challenge issued, comes from one of the relying party's
+   origins, compared character by character, and not from a cross-origin frame.
+7. The first 32 bytes of the authenticator data are the SHA-256 of the relying party identifier.
+8. The user was present and verified: a touch without a PIN, a fingerprint or a face is refused.
 9. The signature holds over the authenticator data and the SHA-256 of the client data.
 10. When the authenticator keeps a counter, it moved forward since the last use: a counter that stays or goes back may
     be a cloned authenticator.
 
+Steps 5 to 10 are phil/webauthn's `Verifier`, the same checks as `phil/identity-provider-bundle`'s sign-in.
 Every failure from step 2 on is the same `Refused` with the reason `step_up.refused`, so that a page tells nothing
 an attacker could use. A failure at step 1 is `step_up.expired`.
 
@@ -33,10 +34,13 @@ digest in the challenge does its work.
 
 ## The keys
 
-`PublicKey` reads three kinds of keys: P-256 with ES256, RSA of at least 2048 bits with RS256, and Ed25519 with EdDSA.
-Every other curve, size or algorithm is refused. A P-256 point off the curve is refused by OpenSSL when the key is
-read. A stored key longer than 2048 bytes is refused before it is read. CBOR is read with definite lengths only,
-every length checked against the bytes left, eight levels at most, no tag, no float, no duplicate key.
+`Phil\Webauthn\PublicKey` reads three kinds of keys: P-256 with ES256, RSA of at least 2048 bits with RS256, and
+Ed25519 with EdDSA. Every other curve, size or algorithm is refused. A P-256 point off the curve is refused by OpenSSL
+when the key is read. A stored key longer than 2048 bytes is refused before it is read. CBOR is read with definite
+lengths only, every length checked against the bytes left, eight levels and 1024 items at most, no tag, no float, no
+duplicate key. These readers and the checks of the answer are phil/webauthn's, shared with
+`phil/identity-provider-bundle`; its [security notes](https://github.com/parler-haut-interagir-librement/webauthn/blob/main/doc/security.md)
+give their bounds.
 
 ## The limits
 

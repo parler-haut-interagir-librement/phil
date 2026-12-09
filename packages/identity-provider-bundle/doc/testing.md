@@ -42,9 +42,9 @@ The readers of what browsers, authenticators and clients send declare fuzz targe
 
 | Target | What it reads |
 |---|---|
-| `cbor` | CBOR items and COSE keys |
-| `authenticator-data` | The authenticator data of WebAuthn |
-| `client-data` | The client data of WebAuthn |
 | `jwt` | JSON Web Tokens, against one known key |
 | `authorization-request` | The query of an authorization request |
 | `attestation` | The attestation statements of new passkeys, `none` and `packed` |
+
+The readers of CBOR, COSE keys, authenticator data and client data are phil/webauthn's, which fuzzes them as
+`webauthn-cbor`, `webauthn-cose`, `webauthn-authenticator-data` and `webauthn-client-data`.

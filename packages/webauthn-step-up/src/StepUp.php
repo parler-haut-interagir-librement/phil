@@ -4,16 +4,15 @@ declare(strict_types=1);
 
 namespace Phil\WebauthnStepUp;
 
+use Phil\Webauthn\Base64Url;
+use Phil\Webauthn\Exception\WebauthnException;
+use Phil\Webauthn\Verifier;
 use Phil\WebauthnStepUp\Contract\ChallengeStore;
 use Phil\WebauthnStepUp\Contract\ConfirmationStore;
 use Phil\WebauthnStepUp\Contract\CredentialSource;
-use Phil\WebauthnStepUp\Exception\MalformedInput;
 use Phil\WebauthnStepUp\Exception\NoPasskey;
 use Phil\WebauthnStepUp\Exception\Refused;
 use Phil\WebauthnStepUp\Internal\AssertionResponse;
-use Phil\WebauthnStepUp\Internal\AuthenticatorData;
-use Phil\WebauthnStepUp\Internal\Base64Url;
-use Phil\WebauthnStepUp\Internal\ClientData;
 use Psr\Clock\ClockInterface;
 
 /**
@@ -22,11 +21,11 @@ use Psr\Clock\ClockInterface;
  * `options()` gives the options of `navigator.credentials.get()` for one action: a challenge made of 16 random bytes
  * and the digest of the action, the person's passkeys, and user verification required — touching a key is not enough.
  * `confirm()` reads the browser's answer and checks, in order: that the challenge was issued for this person and this
- * action and is used once within the timeout, the client data (a `webauthn.get` ceremony, the challenge, an allowed
+ * action and is used once within the timeout, that the passkey is one of the person's, the user handle when both sides
+ * know it, then with phil/webauthn's `Verifier` the client data (a `webauthn.get` ceremony, the challenge, an allowed
  * origin, no cross-origin frame), the authenticator data (the hash of the relying party identifier, the user present
- * and verified), that the passkey is one of the person's, the user handle when both sides know it, the signature over
- * the authenticator data and the hash of the client data, and a counter that moves forward when the authenticator
- * keeps one. Any failure is the same `Refused`, so that a page tells nothing an attacker could use.
+ * and verified), the signature over the authenticator data and the hash of the client data, and a counter that moves
+ * forward when the authenticator keeps one. Any failure is the same `Refused`, so that a page tells nothing an attacker could use.
  *
  * `isConfirmed()` tells whether the action holds a confirmation fresh enough for its `maxAge`; `spend()` uses up the
  * confirmation of an action, the gate of an action confirmed for each use.
@@ -80,44 +79,20 @@ final readonly class StepUp
 
         try {
             $response = AssertionResponse::parse($responseJson);
-            $clientData = ClientData::parse($response->clientDataJson);
-            $data = AuthenticatorData::parse($response->authenticatorData);
-        } catch (MalformedInput $malformedInput) {
-            throw Refused::refused($malformedInput->getMessage());
+            $credential = $this->credential($user, $response->credentialId);
+
+            if (null !== $response->userHandle && null !== $credential->userHandle && !hash_equals($credential->userHandle, $response->userHandle)) {
+                throw Refused::refused('The passkey answers for another user handle.');
+            }
+
+            $verifier = new Verifier($this->relyingParty->id, $this->relyingParty->origins);
+            $assertion = $verifier->verifyAssertion($response->clientDataJson, $response->authenticatorData, $response->signature, $challenge, $credential->publicKey, $credential->signCount);
+        } catch (WebauthnException $webauthnException) {
+            throw Refused::refused($webauthnException->getMessage());
         }
 
-        if ('webauthn.get' !== $clientData->type || !hash_equals($challenge, $clientData->challenge)) {
-            throw Refused::refused('The client data answers another ceremony or another challenge.');
-        }
-
-        if (!$this->relyingParty->allows($clientData->origin) || $clientData->crossOrigin) {
-            throw Refused::refused('The client data comes from an origin that is not allowed.');
-        }
-
-        if (!hash_equals(hash('sha256', $this->relyingParty->id, true), $data->rpIdHash)) {
-            throw Refused::refused('The answer is for another relying party.');
-        }
-
-        if (!$data->has(AuthenticatorData::USER_PRESENT) || !$data->has(AuthenticatorData::USER_VERIFIED)) {
-            throw Refused::refused('The person was not present and verified.');
-        }
-
-        $credential = $this->credential($user, $response->credentialId);
-
-        if (null !== $response->userHandle && null !== $credential->userHandle && !hash_equals($credential->userHandle, $response->userHandle)) {
-            throw Refused::refused('The passkey answers for another user handle.');
-        }
-
-        if (!$credential->publicKey->verify($response->authenticatorData.hash('sha256', $response->clientDataJson, true), $response->signature)) {
-            throw Refused::refused('The signature of the passkey does not verify.');
-        }
-
-        if (($data->signCount > 0 || $credential->signCount > 0) && $data->signCount <= $credential->signCount) {
-            throw Refused::refused('The counter of the passkey went back: the authenticator may be cloned.');
-        }
-
-        $this->credentials->recordUse($user, $credential->id, $data->signCount);
-        $confirmation = new Confirmation($user, $action->digest(), $this->now(), $credential->id, $data->has(AuthenticatorData::BACKED_UP));
+        $this->credentials->recordUse($user, $credential->id, $assertion->signCount);
+        $confirmation = new Confirmation($user, $action->digest(), $this->now(), $credential->id, $assertion->backedUp);
         $this->confirmations->save($confirmation);
 
         return $confirmation;

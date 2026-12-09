@@ -62,10 +62,11 @@ final class PasskeysTest extends TestCase
         $options = $this->passkeys->signInOptions();
         self::assertSame([], $options['allowCredentials']);
         self::assertIsString($options['challenge']);
-        [$signedIn, $verified] = $this->passkeys->signIn($authenticator->sign($options['challenge'], $account->id()));
+        [$signedIn, $assertion] = $this->passkeys->signIn($authenticator->sign($options['challenge'], $account->id()));
 
         self::assertEquals($account, $signedIn);
-        self::assertTrue($verified);
+        self::assertTrue($assertion->userVerified);
+        self::assertSame('hwk', $assertion->keyMethod());
         $used = $this->passkeys->of($account)[0];
         self::assertSame(1, $used->signCount());
         self::assertSame($this->services->clock->now()->getTimestamp(), $used->lastUsedAt()?->getTimestamp());

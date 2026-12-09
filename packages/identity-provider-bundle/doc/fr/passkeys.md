@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dba33a07af4b162a3eca52b5de1bafe83d54d945c89ef14ae4dc2b44b0d24f36 -->
+<!-- phil-dev source-sha256=34fb27d5ba7e414b6d08d8d9a64c3277f03cc341d10ba19a5e67e87f741b294b -->
 # Clés d'accès
 
 Le module `passkeys` permet à un compte d'enregistrer des clés d'accès — des identifiants WebAuthn détectables — et de
@@ -50,7 +50,8 @@ compteur : quand l'authentificateur en tient un, une valeur qui n'avance pas est
 authentificateur cloné. Chaque refus répond `passkey.refused`, de sorte qu'une page ne révèle rien dont un attaquant
 pourrait se servir.
 
-Les preuves sont `hwk` et `user` (RFC 8176), et `mfa` quand l'authentificateur a vérifié la personne.
+Les preuves sont `hwk`, ou `swk` pour une clé d'accès synchronisée entre appareils, et `user` (RFC 8176), et `mfa`
+quand l'authentificateur a vérifié la personne ; phil/webauthn-step-up inscrit les mêmes.
 
 ## Attestation
 

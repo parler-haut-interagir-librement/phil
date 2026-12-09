@@ -25,7 +25,7 @@ write the code comes before the bundle is used in production, against this page 
 2. **Clients to the token, userinfo, revocation and introspection endpoints.** A client is authenticated before its
    request is read; a bearer token is a JSON Web Token whose signature, issuer and row are all checked.
 3. **Authenticators to the WebAuthn ceremonies.** CBOR, authenticator data, client data and COSE keys are read by
-   bounded readers, before any cryptography.
+   phil/webauthn's bounded readers, before any cryptography.
 4. **The bundle to `web-token/jwt-library`.** Every JSON Web Signature the provider writes or reads goes through the
    library: `JWKFactory` creates the keys, `JWSBuilder` signs, `JWSVerifier` verifies with an `AlgorithmManager` that
    holds the one algorithm of the key, `CompactSerializer` reads and writes the compact form. The bundle bounds untrusted

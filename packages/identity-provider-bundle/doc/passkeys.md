@@ -45,7 +45,8 @@ the client data, the user handle when given, and the counter: when the authentic
 move forward is refused, as a cloned authenticator would show. Every refusal answers `passkey.refused`, so that a page
 tells nothing an attacker could use.
 
-The proofs are `hwk` and `user` (RFC 8176), and `mfa` when the authenticator verified the person.
+The proofs are `hwk`, or `swk` for a passkey synced between devices, and `user` (RFC 8176), and `mfa` when the
+authenticator verified the person; phil/webauthn-step-up records the same.
 
 ## Attestation
 

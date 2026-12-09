@@ -69,10 +69,10 @@ then hold for the whole site, as a sudo mode does, until their lifetimes run out
 session at the end of the request. A token without `setAuthenticationProofs()`, which Symfony requires from 9.0 only,
 keeps nothing: `record()` returns `false`.
 
-`phil/identity-provider-bundle` records `hwk` for every passkey sign-in, synced or not; this package records `swk` for a
-synced passkey, as RFC 8176 tells them apart by the authenticator's backup flag. The two live side by side: the
-bundle counts `swk` among its strong proofs, and both record `mfa` for a verified passkey, which is what their voters
-look for. The shared `phil/webauthn` library will settle the one rule for both.
+This package and `phil/identity-provider-bundle` follow one rule, `VerifiedAssertion::keyMethod()` of the shared
+`phil/webauthn` library: `swk` for a synced passkey, `hwk` for one held by its authenticator alone, as RFC 8176 tells
+them apart by the authenticator's backup flag. Both count either among the strong proofs, and both record `mfa` for a
+verified passkey, which is what their voters look for.
 
 Both levels can be used together: the sudo mode for the pages of the account, `PASSKEY_CONFIRMED` for the actions
 that must be confirmed one by one.

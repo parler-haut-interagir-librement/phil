@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Phil\WebauthnStepUp\Tests\Unit;
 
-use Phil\WebauthnStepUp\Algorithm;
+use Phil\Webauthn\Algorithm;
+use Phil\Webauthn\AuthenticatorData;
+use Phil\Webauthn\Base64Url;
+use Phil\Webauthn\ClientData;
+use Phil\Webauthn\Exception\MalformedInput;
+use Phil\Webauthn\PublicKey;
 use Phil\WebauthnStepUp\Confirmation;
-use Phil\WebauthnStepUp\Exception\MalformedInput;
 use Phil\WebauthnStepUp\Exception\NoPasskey;
 use Phil\WebauthnStepUp\Exception\Refused;
 use Phil\WebauthnStepUp\Internal\AssertionResponse;
-use Phil\WebauthnStepUp\Internal\AuthenticatorData;
-use Phil\WebauthnStepUp\Internal\Base64Url;
-use Phil\WebauthnStepUp\Internal\ClientData;
 use Phil\WebauthnStepUp\Memory\InMemoryStore;
-use Phil\WebauthnStepUp\PublicKey;
 use Phil\WebauthnStepUp\RelyingParty;
 use Phil\WebauthnStepUp\SensitiveAction;
 use Phil\WebauthnStepUp\StepUp;
@@ -29,8 +29,6 @@ use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(StepUp::class)]
 #[CoversClass(AssertionResponse::class)]
-#[CoversClass(AuthenticatorData::class)]
-#[CoversClass(ClientData::class)]
 #[CoversClass(Confirmation::class)]
 #[CoversClass(Refused::class)]
 #[CoversClass(NoPasskey::class)]
@@ -235,11 +233,11 @@ final class StepUpTest extends TestCase
         yield 'an origin with a slash' => [static fn (Authenticator $a, string $c): array => $a->assert($c, clientData: ['origin' => 'https://example.com/']), 'origin'];
         yield 'a cross-origin frame' => [static fn (Authenticator $a, string $c): array => $a->assert($c, clientData: ['crossOrigin' => true]), 'origin'];
         yield 'another relying party' => [static fn (Authenticator $a, string $c): array => $a->assert($c, rpId: 'evil.example'), 'another relying party'];
-        yield 'nobody present' => [static fn (Authenticator $a, string $c): array => $a->assert($c, flags: 0x04), 'present and verified'];
-        yield 'a touch without verification' => [static fn (Authenticator $a, string $c): array => $a->assert($c, flags: 0x01), 'present and verified'];
+        yield 'nobody present' => [static fn (Authenticator $a, string $c): array => $a->assert($c, flags: 0x04), 'not present'];
+        yield 'a touch without verification' => [static fn (Authenticator $a, string $c): array => $a->assert($c, flags: 0x01), 'not verified'];
         yield 'an unknown passkey' => [static fn (Authenticator $a, string $c): array => $a->assert($c, credentialId: 'stolen'), 'not one of the person'];
         yield 'another user handle' => [static fn (Authenticator $a, string $c): array => $a->assert($c, userHandle: 'user-2'), 'another user handle'];
-        yield 'attested credential data' => [static fn (Authenticator $a, string $c): array => $a->assert($c, flags: 0x45), 'carries no credential'];
+        yield 'attested credential data' => [static fn (Authenticator $a, string $c): array => $a->assert($c, flags: 0x45), 'attested credential data'];
         yield 'bytes after the data' => [static fn (Authenticator $a, string $c): array => $a->assert($c, extensions: "\x00"), 'bytes after'];
     }
 
@@ -358,8 +356,8 @@ final class StepUpTest extends TestCase
         yield 'client data without type' => [static fn (array $a): array => self::response($a, 'clientDataJSON', Authenticator::encode('{"challenge":"x","origin":"x"}')), 'an origin'];
         yield 'client data without challenge' => [static fn (array $a): array => self::response($a, 'clientDataJSON', Authenticator::encode('{"type":"x","origin":"x"}')), 'an origin'];
         yield 'client data that is a string' => [static fn (array $a): array => self::response($a, 'clientDataJSON', Authenticator::encode('"x"')), 'an origin'];
-        yield 'authenticator data cut short' => [static fn (array $a): array => self::response($a, 'authenticatorData', Authenticator::encode(str_repeat("\x05", 36))), '37 to 1024'];
-        yield 'authenticator data too long' => [static fn (array $a): array => self::response($a, 'authenticatorData', Authenticator::encode(str_repeat("\x05", 1025))), '37 to 1024'];
+        yield 'authenticator data cut short' => [static fn (array $a): array => self::response($a, 'authenticatorData', Authenticator::encode(str_repeat("\x05", 36))), '37 to 4096'];
+        yield 'authenticator data too long' => [static fn (array $a): array => self::response($a, 'authenticatorData', Authenticator::encode(str_repeat("\x05", AuthenticatorData::MAX_LENGTH + 1))), '37 to 4096'];
         yield 'a user handle that is a number' => [static fn (array $a): array => self::response($a, 'userHandle', 7), 'no member userHandle'];
     }
 

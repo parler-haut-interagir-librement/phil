@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\WebauthnStepUp\Tests\Unit;
 
 use InvalidArgumentException;
-use Phil\WebauthnStepUp\PublicKey;
+use Phil\Webauthn\PublicKey;
 use Phil\WebauthnStepUp\RelyingParty;
 use Phil\WebauthnStepUp\SensitiveAction;
 use Phil\WebauthnStepUp\StoredCredential;

@@ -23,14 +23,14 @@
     "homepage": "https://ph-il.ca",
     "require": {
         "php": ">=8.5",
-        "ext-mbstring": "*",
-        "ext-openssl": "*",
-        "ext-sodium": "*",
+        "phil/webauthn": "^0.1@dev",
         "psr/clock": "^1.0",
         "symfony/http-foundation": "^8.2",
         "symfony/security-core": "^8.2"
     },
     "require-dev": {
+        "ext-openssl": "*",
+        "ext-sodium": "*",
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2",
         "symfony/lock": "^8.2"

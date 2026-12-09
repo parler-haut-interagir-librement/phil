@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8a9a9902e316638dc07f9bfec7363686aaace41329f134037ae622bf9ca63165 -->
+<!-- phil-dev source-sha256=2d132f11b3d74805e8d7ffa36b994b1feeac4c36dc0a71f6c567af1441eb8c22 -->
 # Tests
 
 ## Les tests du paquet
@@ -18,10 +18,9 @@ seule. Dans le monodépôt, Infection maintient le paquet à 100 % des mutants c
 | Cible | Lit |
 |---|---|
 | `webauthn-step-up-assertion` | Des réponses de navigateur que personne n'a écrites : une réponse dont les données client et les données d'authentificateur se lisent, ou `MalformedInput`, jamais une autre exception ni un avertissement. |
-| `webauthn-step-up-cose` | Des clés publiques que personne n'a écrites, en COSE et en SPKI : une clé d'un des trois algorithmes, ou `MalformedInput` ; aucune clé ne vérifie une signature vide. |
 
 ```sh
-vendor/bin/phil-dev fuzz webauthn-step-up-assertion webauthn-step-up-cose --budget=60
+vendor/bin/phil-dev fuzz webauthn-step-up-assertion --budget=60
 ```
 
 Leurs graines sont dans `tests/Fuzz/corpus/<cible>`.

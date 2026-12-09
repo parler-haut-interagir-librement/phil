@@ -14,7 +14,8 @@ an account.
 
 It is for a standalone site that keeps its own passkeys, whatever registered them: the package reads them through a
 small interface, as COSE keys or as the SubjectPublicKeyInfo the browser gives, and verifies ES256, RS256 and EdDSA
-assertions itself, without a third-party WebAuthn library. A site whose sign-in is `phil/identity-provider-bundle`
+assertions with `phil/webauthn`, the verification it shares with `phil/identity-provider-bundle`, without a
+third-party WebAuthn library. A site whose sign-in is `phil/identity-provider-bundle`
 uses that bundle's own step-up instead.
 
 On Symfony 8.2, the voter `PASSKEY_CONFIRMED` denies an action not confirmed with a request for re-authentication, so
@@ -27,7 +28,7 @@ a sudo mode does. Outside Symfony's security, the library works alone.
 | Part | State |
 |---|---|
 | `StepUp`: options, verification of the answer, confirmations bound to an action, freshness, spending | Implemented and tested |
-| `PublicKey`: ES256, RS256 and EdDSA keys read from COSE or SPKI, signatures verified | Implemented and tested |
+| Verification of the answer by `phil/webauthn`: ES256, RS256 and EdDSA keys read from COSE or SPKI | Implemented and tested |
 | `SensitiveAction`, `RelyingParty`: digests, freshness, origins checked when built | Implemented and tested |
 | `Symfony\PasskeyConfirmationVoter`, `Symfony\AuthenticationProofs`: the sudo mode of Symfony 8.2 | Implemented and tested |
 | `Symfony\SessionStore`, `Memory\InMemoryStore`: challenges and confirmations | Implemented and tested |
@@ -75,7 +76,7 @@ if ($stepUp->spend($userId, $action)) {
 
 ## Requirements
 
-PHP 8.5 or later with `ext-mbstring`, `ext-openssl` and `ext-sodium`; `psr/clock` 1, and `symfony/security-core` and
+PHP 8.5 or later; `phil/webauthn`, with `ext-mbstring`, `ext-openssl` and `ext-sodium`; `psr/clock` 1, and `symfony/security-core` and
 `symfony/http-foundation` 8.2 for the Symfony side; `symfony/lock` 8.2 for `Symfony\LockedStore`.
 
 ## Contributing

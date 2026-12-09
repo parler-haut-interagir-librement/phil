@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b9d1bc6688a3badad06918f9da547881397fead068f24d7c9ece8c0984d73ed1 -->
+<!-- phil-dev source-sha256=2ebb8fa0ec6b65393b723c29a3cafaef0c62c1af7ffe623e430e20b15bc5a6d4 -->
 # Guide du réviseur
 
 Pour la personne qui revoit la sécurité du bundle avant son utilisation en production. Lisez d'abord le
@@ -13,7 +13,7 @@ ouverts que cette revue vérifie.
 | Le protocole OpenID Connect : demande d'autorisation, PKCE, portées | `src/Domain/Oidc` |
 | Codes, jetons, rotation de l'actualisation, révocation, introspection, clés et leur rotation, clients | `src/Application/Oidc` |
 | Les points de terminaison du fournisseur | `src/Infrastructure/Http/Oidc` |
-| WebAuthn : CBOR, données d'authentificateur, données du client, clés COSE, signatures | `src/Domain/WebAuthn` |
+| WebAuthn : CBOR, données d'authentificateur, données du client, clés COSE, signatures | `src/Domain/WebAuthn`, et phil/webauthn |
 | Pièces du pare-feu : authentificateurs, deuxième étape, réauthentification, sessions | `src/Infrastructure/Security` |
 | Comptes, mots de passe, liens, verrou | `src/Application`, `src/Domain/Security`, `src/Domain/Totp` |
 
@@ -33,7 +33,7 @@ L'entrée non fiable atteint le bundle à ces endroits ; chaque ligne nomme le p
 | Jeton d'accès (en-tête ou corps de formulaire) | `/oidc/userinfo` | `UserinfoController`, puis `Tokens::bearer()` et `Jws::decode()` |
 | Jeton à révoquer ou à introspecter | `/oidc/revoke`, `/oidc/introspect` | `Tokens::revoke()`, `Tokens::introspect()` après l'authentification du client |
 | `id_token_hint` | `/oidc/logout` | `Tokens::idTokenHint()`, puis `Jws::decode()` |
-| Enregistrement et assertion d'une clé d'accès | `/account/passkeys/register`, la connexion par clé d'accès | `Domain\WebAuthn\RelyingParty`, `Cbor` |
+| Enregistrement et assertion d'une clé d'accès | `/account/passkeys/register`, la connexion par clé d'accès | `Domain\WebAuthn\RelyingParty`, le `Verifier` de phil/webauthn |
 | Codes à usage unique | la deuxième étape, la réauthentification | `OneTimeCodeAuthenticator`, `Totp`, `RecoveryCodes` |
 | Liens signés | `/verify-email`, `/reset-password`, liens de connexion | `SignedLinks`, l'authentificateur `login_link` sur un POST seulement (`LoginLinkPostOnlyPass`) |
 

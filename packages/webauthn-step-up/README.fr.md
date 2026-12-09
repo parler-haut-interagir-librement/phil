@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c61f4710c0c4c8fa84b736bf8e91a974e1212c83b96d9fdf805fa97b9158f47b -->
+<!-- phil-dev source-sha256=10e7b4563ef4a36e8e5eb47654e5b263a5755329e767f4e3e81f028c17f89489 -->
 # phil/webauthn-step-up
 
 **Redemander la clé d'accès avant une action sensible, sur le mode sudo de Symfony 8.2.**
@@ -14,8 +14,9 @@ action dit quelle fraîcheur elle exige : cinq minutes pour changer une adresse,
 supprimer un compte.
 
 Il s'adresse à un site autonome qui garde ses propres clés d'accès, quoi qui les ait enregistrées : le paquet les lit
-par une petite interface, en clés COSE ou en SubjectPublicKeyInfo comme le navigateur les donne, et vérifie lui-même
-les assertions ES256, RS256 et EdDSA, sans bibliothèque WebAuthn tierce. Un site dont la connexion est
+par une petite interface, en clés COSE ou en SubjectPublicKeyInfo comme le navigateur les donne, et vérifie les
+assertions ES256, RS256 et EdDSA avec `phil/webauthn`, la vérification qu'il partage avec
+`phil/identity-provider-bundle`, sans bibliothèque WebAuthn tierce. Un site dont la connexion est
 `phil/identity-provider-bundle` emploie plutôt la confirmation de ce bundle.
 
 Sur Symfony 8.2, le voteur `PASSKEY_CONFIRMED` refuse une action non confirmée en demandant une nouvelle
@@ -28,7 +29,7 @@ pour tout le site, comme un mode sudo. Hors de la sécurité de Symfony, la bibl
 | Partie | État |
 |---|---|
 | `StepUp` : options, vérification de la réponse, confirmations liées à une action, fraîcheur, consommation | Implémenté et testé |
-| `PublicKey` : clés ES256, RS256 et EdDSA lues en COSE ou en SPKI, signatures vérifiées | Implémenté et testé |
+| Vérification de la réponse par `phil/webauthn` : clés ES256, RS256 et EdDSA lues en COSE ou en SPKI | Implémenté et testé |
 | `SensitiveAction`, `RelyingParty` : condensés, fraîcheur, origines vérifiées à la construction | Implémenté et testé |
 | `Symfony\PasskeyConfirmationVoter`, `Symfony\AuthenticationProofs` : le mode sudo de Symfony 8.2 | Implémenté et testé |
 | `Symfony\SessionStore`, `Memory\InMemoryStore` : défis et confirmations | Implémenté et testé |
@@ -76,7 +77,7 @@ if ($stepUp->spend($userId, $action)) {
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente avec `ext-mbstring`, `ext-openssl` et `ext-sodium` ; `psr/clock` 1, et
+PHP 8.5 ou une version plus récente ; `phil/webauthn`, avec `ext-mbstring`, `ext-openssl` et `ext-sodium` ; `psr/clock` 1, et
 `symfony/security-core` et `symfony/http-foundation` 8.2 pour le côté Symfony ; `symfony/lock` 8.2 pour
 `Symfony\LockedStore`.
 

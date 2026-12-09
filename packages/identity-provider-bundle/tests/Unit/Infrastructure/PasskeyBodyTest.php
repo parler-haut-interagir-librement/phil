@@ -12,6 +12,7 @@ use Phil\IdentityProviderBundle\Infrastructure\Http\PasskeyController;
 use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemoryPasskeyRepository;
 use Phil\IdentityProviderBundle\Infrastructure\Security\PasskeyAuthenticator;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\ArrayChallengeStore;
+use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Authenticator;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Services;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -23,6 +24,7 @@ use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationException;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+use Symfony\Component\Security\Http\Authenticator\Passport\Badge\AuthenticationMethodBadge;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
 
@@ -81,6 +83,23 @@ final class PasskeyBodyTest extends TestCase
         self::assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $response->getStatusCode());
         self::assertSame('{"error":"passkey.refused"}', $response->getContent());
         self::assertSame(Passkeys::MAX_RESPONSE + 1, ftell($stream));
+    }
+
+    public function testASyncedPasskeyIsASoftwareKeyAndAVerifiedOneAlsoASecondFactor(): void
+    {
+        foreach ([[0x05, ['hwk', 'user', 'mfa']], [0x1D, ['swk', 'user', 'mfa']], [0x19, ['swk', 'user']]] as [$flags, $methods]) {
+            $authenticator = new Authenticator(flags: $flags);
+            $account = $this->services->account(email: \sprintf('%d@example.com', $flags));
+            $options = $this->passkeys->registrationOptions($account);
+            \assert(\is_string($options['challenge']));
+            $this->passkeys->register($account, $authenticator->register($options['challenge']), 'Key');
+            $options = $this->passkeys->signInOptions();
+            \assert(\is_string($options['challenge']));
+
+            $passport = new PasskeyAuthenticator($this->passkeys, new TokenStorage())->authenticate(Request::create('/passkey/login', 'POST', content: $authenticator->sign($options['challenge'])));
+
+            self::assertSame($methods, $passport->getBadge(AuthenticationMethodBadge::class)?->methods);
+        }
     }
 
     public function testAShortAnswerThatIsNoCredentialIsRefusedByPasskeysAtSignInAndAtRegistration(): void

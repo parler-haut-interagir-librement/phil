@@ -9,12 +9,20 @@ use Phil\IdentityProviderBundle\Domain\Exception\InvalidValue;
 use Phil\IdentityProviderBundle\Domain\Exception\MalformedInput;
 use Phil\IdentityProviderBundle\Domain\Exception\VerificationFailed;
 use Phil\IdentityProviderBundle\Domain\Jose\SigningAlgorithm;
+use Phil\Webauthn\AuthenticatorData;
+use Phil\Webauthn\Cbor;
+use Phil\Webauthn\Exception\MalformedInput as MalformedWebauthn;
+use Phil\Webauthn\Exception\VerificationFailed as FailedWebauthn;
+use Phil\Webauthn\PublicKey;
+use Phil\Webauthn\VerifiedAssertion;
+use Phil\Webauthn\Verifier;
 use Symfony\Component\Clock\Clock;
 
 /**
  * The relying party of WebAuthn (Web Authentication, Level 3): the options of the two ceremonies, and the
  * verification of their responses.
  *
+ * The checks of the two responses are those of phil/webauthn's `Verifier`, written once for every PHIL package.
  * Registration asks for a discoverable credential — a passkey — and the attestation of the `AttestationPolicy`, none
  * by default. With the conveyance `none`, a statement an authenticator sends anyway is not read: its format is
  * recorded and nothing is trusted about the authenticator's make. With another conveyance, `AttestationStatement`
@@ -101,29 +109,30 @@ final readonly class RelyingParty
      */
     public function verifyRegistration(string $clientDataJson, string $attestationObject, string $challenge, ?int $now = null): RegisteredCredential
     {
-        ClientData::parse($clientDataJson)->assert('webauthn.create', $challenge, $this->origins);
-
         if (\strlen($attestationObject) > self::MAX_ATTESTATION_OBJECT) {
             throw MalformedInput::because('The attestation object is too long.');
         }
 
-        $attestation = Cbor::decode($attestationObject);
+        try {
+            $attestation = Cbor::decode($attestationObject);
 
-        if (!\is_array($attestation) || !\is_string($attestation['fmt'] ?? null) || !\is_string($attestation['authData'] ?? null)) {
-            throw MalformedInput::because('The attestation object has a format and authenticator data.');
+            if (!\is_array($attestation) || !\is_string($attestation['fmt'] ?? null) || !\is_string($attestation['authData'] ?? null)) {
+                throw MalformedInput::because('The attestation object has a format and authenticator data.');
+            }
+
+            $data = $this->verifier()->verifyRegistration($clientDataJson, $attestation['authData'], $challenge);
+            $type = 'none' === $this->attestation->conveyance
+                ? ('none' === $attestation['fmt'] ? AttestationType::None : AttestationType::Unverified)
+                : AttestationStatement::verify($attestation['fmt'], $attestation['attStmt'] ?? [], $attestation['authData'], hash('sha256', $clientDataJson, true), $data, $this->attestation->trustedRoots, $now ?? Clock::get()->now()->getTimestamp());
+        } catch (MalformedWebauthn $malformed) {
+            throw MalformedInput::because($malformed->getMessage());
+        } catch (FailedWebauthn $failed) {
+            throw VerificationFailed::because($failed->getMessage());
         }
-
-        $data = AuthenticatorData::parse($attestation['authData']);
-        $this->assertAuthenticatorData($data);
 
         if (null === $data->credentialId || null === $data->coseKey || null === $data->aaguid) {
             throw VerificationFailed::because('The registration carries no credential.');
         }
-
-        CoseKey::decode($data->coseKey);
-        $type = 'none' === $this->attestation->conveyance
-            ? ('none' === $attestation['fmt'] ? AttestationType::None : AttestationType::Unverified)
-            : AttestationStatement::verify($attestation['fmt'], $attestation['attStmt'] ?? [], $attestation['authData'], hash('sha256', $clientDataJson, true), $data, $this->attestation->trustedRoots, $now ?? Clock::get()->now()->getTimestamp());
 
         return new RegisteredCredential(
             $data->credentialId,
@@ -145,34 +154,18 @@ final readonly class RelyingParty
      */
     public function verifyAssertion(string $clientDataJson, string $authenticatorData, string $signature, string $challenge, string $coseKey, int $storedSignCount): VerifiedAssertion
     {
-        ClientData::parse($clientDataJson)->assert('webauthn.get', $challenge, $this->origins);
-        $data = AuthenticatorData::parse($authenticatorData);
-        $this->assertAuthenticatorData($data);
-
-        if (!CoseKey::decode($coseKey)->verify($authenticatorData.hash('sha256', $clientDataJson, true), $signature)) {
-            throw VerificationFailed::because('The signature of the passkey does not verify.');
+        try {
+            return $this->verifier()->verifyAssertion($clientDataJson, $authenticatorData, $signature, $challenge, PublicKey::fromCose($coseKey), $storedSignCount);
+        } catch (MalformedWebauthn $malformed) {
+            throw MalformedInput::because($malformed->getMessage());
+        } catch (FailedWebauthn $failed) {
+            throw VerificationFailed::because($failed->getMessage());
         }
-
-        if (($data->signCount > 0 || $storedSignCount > 0) && $data->signCount <= $storedSignCount) {
-            throw VerificationFailed::because('The counter of the passkey went back: the authenticator may be cloned.');
-        }
-
-        return new VerifiedAssertion($data->signCount, $data->has(AuthenticatorData::USER_VERIFIED), $data->has(AuthenticatorData::BACKED_UP));
     }
 
-    private function assertAuthenticatorData(AuthenticatorData $data): void
+    private function verifier(): Verifier
     {
-        if (!hash_equals(hash('sha256', $this->id, true), $data->rpIdHash)) {
-            throw VerificationFailed::because('The response is for another relying party.');
-        }
-
-        if (!$data->has(AuthenticatorData::USER_PRESENT)) {
-            throw VerificationFailed::because('The user was not present.');
-        }
-
-        if ($this->requireUserVerification && !$data->has(AuthenticatorData::USER_VERIFIED)) {
-            throw VerificationFailed::because('The user was not verified.');
-        }
+        return new Verifier($this->id, $this->origins, $this->requireUserVerification);
     }
 
     private function userVerification(): string

@@ -34,7 +34,7 @@
 | `Application\Exception\Refused`, `OAuthError`, `DeliveryFailed` | What the services refuse, with translation keys or OAuth errors. |
 | `Domain\Model\*` | The rows of each module. |
 | `Domain\Contract\*Repository` | The stores of each module. |
-| `Domain\WebAuthn\RelyingParty`, `Cbor`, `AuthenticatorData`, `ClientData`, `CoseKey`, `PublicKey` | WebAuthn. |
+| `Domain\WebAuthn\RelyingParty` | WebAuthn: the options of both ceremonies, and their responses verified by phil/webauthn's `Verifier`. |
 | `Domain\WebAuthn\AttestationStatement`, `AttestationPolicy`, `AttestationType` | The attestation of new passkeys and what the site accepts of it. |
 | `Domain\Account\AccountState`, `AddressPurpose` | The states of an account and the purposes of its addresses. |
 | `Application\Jose\Jws`, `Application\Jose\PrivateKey`, `Application\Jose\LoadedKeys`, `Domain\Jose\SigningAlgorithm` | JSON Web Signatures, the provider's keys loaded once, and their verification through `web-token/jwt-library`. |

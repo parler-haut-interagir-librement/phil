@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2b24e70e1e1306591f9bee994c4de3ae80718c7b631b37bbc39aad18cec4103c -->
+<!-- phil-dev source-sha256=28ff1afa05bd261d45bdbddb8a8831269b8d4c5db1d72784f871fa141e533c41 -->
 # Référence
 
 ## Types publics
@@ -35,7 +35,7 @@
 | `Application\Exception\Refused`, `OAuthError`, `DeliveryFailed` | Ce que les services refusent, avec des clés de traduction ou des erreurs OAuth. |
 | `Domain\Model\*` | Les lignes de chaque module. |
 | `Domain\Contract\*Repository` | Les magasins de chaque module. |
-| `Domain\WebAuthn\RelyingParty`, `Cbor`, `AuthenticatorData`, `ClientData`, `CoseKey`, `PublicKey` | WebAuthn. |
+| `Domain\WebAuthn\RelyingParty` | WebAuthn : les options des deux cérémonies, et leurs réponses vérifiées par le `Verifier` de phil/webauthn. |
 | `Domain\WebAuthn\AttestationStatement`, `AttestationPolicy`, `AttestationType` | L'attestation des nouvelles clés d'accès et ce que le site en accepte. |
 | `Domain\Account\AccountState`, `AddressPurpose` | Les états d'un compte et les usages de ses adresses. |
 | `Application\Jose\Jws`, `Application\Jose\PrivateKey`, `Application\Jose\LoadedKeys`, `Domain\Jose\SigningAlgorithm` | Les signatures JSON Web, les clés du fournisseur chargées une seule fois, et leur vérification, par `web-token/jwt-library`. |

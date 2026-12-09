@@ -17,10 +17,9 @@ package at 100 % of covered mutants.
 | Target | Reads |
 |---|---|
 | `webauthn-step-up-assertion` | Browser answers nobody wrote: an answer whose client data and authenticator data read, or `MalformedInput`, never another exception nor a warning. |
-| `webauthn-step-up-cose` | Public keys nobody wrote, as COSE and as SPKI: a key of one of the three algorithms, or `MalformedInput`; no key verifies an empty signature. |
 
 ```sh
-vendor/bin/phil-dev fuzz webauthn-step-up-assertion webauthn-step-up-cose --budget=60
+vendor/bin/phil-dev fuzz webauthn-step-up-assertion --budget=60
 ```
 
 Their seeds are in `tests/Fuzz/corpus/<target>`.
