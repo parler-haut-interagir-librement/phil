@@ -35,7 +35,7 @@
         "twig/twig": "^3.31.1"
     },
     "require-dev": {
-        "phil/spam-protection": "^0.1@dev",
+        "phil/spam-protection": "^0.2@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/cache": "^8.2",
         "symfony/clock": "^8.2",

@@ -36,7 +36,7 @@
     "require-dev": {
         "ext-gd": "*",
         "liip/imagine-bundle": "^2.19",
-        "phil/almanac": "^0.1@dev",
+        "phil/almanac": "^0.2@dev",
         "phil/qr-code-bundle": "^0.1@dev",
         "phil/structured-data": "^0.1@dev",
         "php-webdriver/webdriver": "^1.16",
@@ -84,7 +84,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.7.x-dev"
+            "dev-main": "0.8.x-dev"
         }
     }
 }

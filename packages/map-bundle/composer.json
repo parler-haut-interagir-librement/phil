@@ -47,7 +47,7 @@
         "ext-uri": "*",
         "phil/reservation": "^0.1@dev",
         "phil/reservation-bundle": "^0.1@dev",
-        "phil/ux-kit": "^0.7@dev",
+        "phil/ux-kit": "^0.8@dev",
         "php-webdriver/webdriver": "^1.16",
         "phpunit/phpunit": "^13.4",
         "psr/clock": "^1.0",
