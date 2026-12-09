@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8bcba5d3655e2bdd8abbd28449b08313ee83379760f57e51d2019034253b66f0 -->
+<!-- phil-dev source-sha256=aba53aea38dedaf26116b9861d5d06e43cdaee0d36f28d838b1f59061f7081b3 -->
 # Le stockage serveur
 
 Avec `server.enabled`, les brouillons d'un utilisateur connecté sont aussi conservés sur le serveur, pour qu'ils le
@@ -25,7 +25,10 @@ Chaque brouillon est scellé par `DraftSealer` dans un contexte qui nomme l'empr
 brouillon scellé copié dans une autre ligne ne s'ouvre pas. Avec `server.encrypt` activé, `KeyManagementSealer` scelle
 par le chiffrement d'enveloppe du composant KeyManagement de Symfony : une clé de données neuve par brouillon,
 enveloppée par la clé maîtresse que nomme `server.key`, le contenu chiffré localement avec AES-256-GCM, le contexte
-authentifié avec lui, l'enveloppe enregistrée en base64. L'enveloppe nomme sa clé maîtresse : les brouillons scellés
+authentifié avec lui. Le brouillon scellé est enregistré en base64 : un octet de format, `3`, un octet d'algorithme, `1`
+pour ce chiffrement d'enveloppe, tous deux authentifiés devant le contexte de sorte qu'un algorithme ultérieur arrive
+comme un nouvel octet qu'aucun lecteur ne confond avec celui-ci, puis l'enveloppe. Un brouillon scellé avant la
+0.4.0-alpha, l'enveloppe seule, s'ouvre toujours. L'enveloppe nomme sa clé maîtresse : les brouillons scellés
 avant que `server.key` change s'ouvrent encore tant que le KMS détient l'ancienne clé. Un brouillon qui ne s'ouvre plus
 — altéré, déplacé, sous une clé maîtresse que le KMS ne détient plus, ou pendant que le KMS est injoignable — est
 supprimé à la lecture, sauf si une autre révision a été enregistrée entre-temps. Avec `server.encrypt: false`,

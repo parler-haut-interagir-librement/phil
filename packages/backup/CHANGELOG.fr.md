@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=425e85bd3684c686f6f89cfd85b7e0658189255371884fa169fe510ef2e9ad49 -->
+<!-- phil-dev source-sha256=1b5f040dd628856561a36b57321f2bd1b8d223bd4e778570035f8d65c6cc33bb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,18 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.6-alpha.
+La prochaine version est la 0.2.0-alpha.
+
+### Modifié
+
+- Une sauvegarde chiffrée nomme son algorithme : la version 2 du format ajoute, après la version, un octet de
+  `BackupAlgorithm`, `1` pour le flux secret de libsodium, authentifié avec chaque bloc (DM-1, agilité
+  cryptographique). Un algorithme ultérieur, hybride post-quantique par exemple, devient un nouveau cas plutôt qu'une
+  nouvelle supposition. Un fichier d'un algorithme inconnu est refusé avec `… is encrypted with an algorithm this
+  version does not read.` Les fichiers de la version 1 se déchiffrent toujours ; ceux de la version 2 ne se
+  déchiffrent pas avec une version antérieure.
+
+## 0.1.6-alpha - 2026-12-08
 
 ### Sécurité
 

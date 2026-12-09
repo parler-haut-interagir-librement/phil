@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=062e6e11657fc7879586e664e06d3230c84123d80cb1eae958e56eed0b842f62 -->
+<!-- phil-dev source-sha256=44d06724a173fc74489a59dcafab0d00dc0a002a9e5df0a732782854eb1df124 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,17 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.1-alpha.
+La prochaine version est la 0.4.0-alpha.
+
+### Modifié
+
+- Une valeur scellée nomme son algorithme : `KeyManagementFieldSealer` scelle au format 3, dont l'enveloppe commence
+  par l'octet de format et un octet d'algorithme, `1` pour le chiffrement d'enveloppe du composant KeyManagement, tous
+  deux authentifiés avec la valeur devant son contexte (DM-1, agilité cryptographique). Les valeurs du format 2
+  s'ouvrent toujours ; celles du format 3 ne s'ouvrent pas avec une version antérieure.
+  `KeyManagementFieldSealer::FORMAT` vaut maintenant 3 ; `LEGACY_FORMAT` et `ALGORITHM` sont nouveaux.
+
+## 0.3.1-alpha - 2026-12-08
 
 ### Sécurité
 

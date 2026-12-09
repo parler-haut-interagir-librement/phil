@@ -6,6 +6,18 @@ All notable changes to `phil/forms-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.0-alpha.
+
+### Changed
+
+- A sealed value names its algorithm: `KeyManagementFieldSealer` seals in format 3, whose envelope starts with the
+  format byte and a byte of algorithm, `1` for the KeyManagement component's envelope encryption, both authenticated
+  with the value ahead of its context (DM-1, cryptographic agility). Values of format 2 still open; values of format 3
+  do not open with an earlier release. `KeyManagementFieldSealer::FORMAT` is now 3; `LEGACY_FORMAT` and `ALGORITHM`
+  are new.
+
 ## 0.3.1-alpha - 2026-12-08
 
 ### Security

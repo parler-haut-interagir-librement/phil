@@ -78,7 +78,7 @@ final class FormsAutosaveTest extends WebTestCase
         self::assertIsArray($row);
         self::assertIsString($row['payload']);
         self::assertIsString($row['owner']);
-        self::assertSame('d1', Envelope::fromBytes((string) base64_decode($row['payload'], true))->keyId);
+        self::assertSame('d1', Envelope::fromBytes(substr((string) base64_decode($row['payload'], true), 2))->keyId);
         self::assertStringNotContainsString('Draft', $row['payload']);
         self::assertStringNotContainsString('ada', $row['owner']);
         [$status, $read] = $this->api('GET', $key);

@@ -20,19 +20,26 @@ use Symfony\Component\KeyManagement\Exception\KeyNotFoundException;
  * Seals sensitive values by the envelope encryption of Symfony's KeyManagement component: a fresh data key per value
  * wrapped by a master key of the KMS, the value encrypted locally with AES-256-GCM, the context authenticated with it.
  *
- * A sealed value reads `phs1.<key>.<envelope>`: the master key's name and the envelope in base64url without padding,
- * the envelope's first byte, 2, naming its format. The name is checked against the one the envelope carries, and a
- * value opens under the master key it names, so values sealed before the current key changed still open while the KMS
- * holds their key. The component is experimental: this adapter is the only class of the bundle that calls it.
+ * A sealed value reads `phs1.<key>.<envelope>`: the master key's name and the envelope in base64url without padding.
+ * The envelope's first byte names its format, 3, and its second the algorithm, 1 for this envelope encryption; both
+ * are authenticated with the value, ahead of the context, so that a later algorithm — a hybrid post-quantum one —
+ * comes as a new byte that no reader mistakes for this one. Values of format 2, sealed before the algorithm byte,
+ * still open. The name is checked against the one the envelope carries, and a value opens under the master key it
+ * names, so values sealed before the current key changed still open while the KMS holds their key. The component is
+ * experimental: this adapter is the only class of the bundle that calls it.
  */
 final readonly class KeyManagementFieldSealer implements FieldSealer
 {
     public const string PREFIX = 'phs1.';
 
-    /**
-     * The format byte of an envelope of the component.
-     */
-    public const int FORMAT = 2;
+    /** The format every value is sealed in: its byte, the algorithm's byte, then the component's envelope. */
+    public const int FORMAT = 3;
+
+    /** The format before the algorithm byte, read and never written: the context alone is authenticated. */
+    public const int LEGACY_FORMAT = 2;
+
+    /** The KeyManagement component's envelope encryption, AES-256-GCM under a data key the KMS wraps. */
+    public const int ALGORITHM = 1;
 
     private EnvelopeEncrypter $encrypter;
 
@@ -50,9 +57,10 @@ final readonly class KeyManagementFieldSealer implements FieldSealer
     #[Override]
     public function seal(#[SensitiveParameter] string $value, string $context): string
     {
-        $envelope = $this->encrypter->encrypt($this->keyId, $value, $context);
+        $header = \chr(self::FORMAT).\chr(self::ALGORITHM);
+        $envelope = $this->encrypter->encrypt($this->keyId, $value, $header.$context);
 
-        return self::PREFIX.$this->encode($this->keyId).'.'.$this->encode(\chr(self::FORMAT).$envelope);
+        return self::PREFIX.$this->encode($this->keyId).'.'.$this->encode($header.$envelope);
     }
 
     #[Override]
@@ -67,12 +75,20 @@ final readonly class KeyManagementFieldSealer implements FieldSealer
         $keyId = $this->decode($parts[1]);
         $bytes = $this->decode($parts[2]);
 
-        if (null === $keyId || null === $bytes || \chr(self::FORMAT) !== substr($bytes, 0, 1)) {
+        if (null === $keyId || null === $bytes) {
             throw UnreadableValue::of($context);
         }
 
+        // The header is fixed in length, so the authenticated data cannot be read as another header and context.
+        $header = \chr(self::FORMAT).\chr(self::ALGORITHM);
+        [$aad, $frame] = match (true) {
+            str_starts_with($bytes, $header) => [$header.$context, substr($bytes, 2)],
+            str_starts_with($bytes, \chr(self::LEGACY_FORMAT)) => [$context, substr($bytes, 1)],
+            default => throw UnreadableValue::of($context),
+        };
+
         try {
-            $envelope = Envelope::fromBytes(substr($bytes, 1));
+            $envelope = Envelope::fromBytes($frame);
         } catch (ExceptionInterface $exception) {
             throw UnreadableValue::of($context, $exception);
         }
@@ -82,7 +98,7 @@ final readonly class KeyManagementFieldSealer implements FieldSealer
         }
 
         try {
-            return $this->encrypter->decrypt($envelope, $context);
+            return $this->encrypter->decrypt($envelope, $aad);
         } catch (ExceptionInterface|RuntimeException $exception) {
             throw UnreadableValue::of($context, $exception);
         }

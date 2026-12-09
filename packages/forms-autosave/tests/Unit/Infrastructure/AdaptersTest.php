@@ -35,6 +35,7 @@ use Symfony\Component\KeyManagement\Ciphertext;
 use Symfony\Component\KeyManagement\DataKey;
 use Symfony\Component\KeyManagement\DataKeyGeneratorInterface;
 use Symfony\Component\KeyManagement\Envelope;
+use Symfony\Component\KeyManagement\EnvelopeEncrypter;
 use Symfony\Component\KeyManagement\Exception\KeyNotFoundException;
 use Symfony\Component\KeyManagement\KeyLoader\InMemoryKeyLoader;
 use Symfony\Component\KeyManagement\Local\SodiumKms;
@@ -58,7 +59,9 @@ final class AdaptersTest extends TestCase
         $bytes = base64_decode($sealed, true);
 
         self::assertIsString($bytes);
-        self::assertSame('k1', Envelope::fromBytes($bytes)->keyId);
+        self::assertSame("\3\1", substr($bytes, 0, 2));
+        self::assertSame([3, 1], [KeyManagementSealer::FORMAT, KeyManagementSealer::ALGORITHM]);
+        self::assertSame('k1', Envelope::fromBytes(substr($bytes, 2))->keyId);
         self::assertStringNotContainsString('"a"', $bytes);
         self::assertNotSame($sealed, $sealer->seal('{"a":1}', 'ctx'), 'a fresh data key each time');
         self::assertSame('{"a":1}', $sealer->open($sealed, 'ctx'));
@@ -68,6 +71,22 @@ final class AdaptersTest extends TestCase
         self::assertNull($sealer->open(base64_encode('not an envelope'), 'ctx'));
         self::assertNull($sealer->open('*'.$sealed, 'ctx'), 'strict base64');
         self::assertNull(new KeyManagementSealer(new SodiumKms(new InMemoryKeyLoader(['k2' => str_repeat('l', 32)])), 'k2')->open($sealed, 'ctx'), 'a master key the KMS no longer holds');
+    }
+
+    public function testTheKeyManagementSealerOpensADraftSealedBeforeTheFormatByteAndNoFormatPassesForAnother(): void
+    {
+        $kms = new SodiumKms(new InMemoryKeyLoader(['k1' => str_repeat('k', 32)]));
+        $sealer = new KeyManagementSealer($kms, 'k1');
+        $legacy = (string) new EnvelopeEncrypter($kms)->encrypt('k1', '{"a":1}', 'ctx');
+        $current = (string) base64_decode($sealer->seal('{"a":1}', 'ctx'), true);
+
+        self::assertSame('{"a":1}', $sealer->open(base64_encode($legacy), 'ctx'));
+        self::assertNull($sealer->open(base64_encode(substr($current, 2)), 'ctx'), 'a current draft read as an old one');
+        self::assertNull($sealer->open(base64_encode("\3\1".$legacy), 'ctx'), 'an old draft read as a current one');
+        self::assertNull($sealer->open(base64_encode("\3\2".substr($current, 2)), 'ctx'), 'another algorithm');
+        self::assertNull($sealer->open(base64_encode("\4\1".substr($current, 2)), 'ctx'), 'another format');
+        self::assertNull($sealer->open(base64_encode("\3\1"), 'ctx'), 'the header alone');
+        self::assertNull($sealer->open('', 'ctx'), 'nothing');
     }
 
     public function testTheKeyManagementSealerOpensNothingWhenTheKmsFails(): void

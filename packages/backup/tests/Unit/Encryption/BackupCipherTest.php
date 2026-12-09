@@ -47,14 +47,14 @@ final class BackupCipherTest extends TestCase
 
             $sealed = (string) file_get_contents($this->directory.'/sealed');
             self::assertSame($clear, file_get_contents($this->directory.'/opened'), (string) $size);
-            self::assertSame("PHILBAK\x01", substr($sealed, 0, 8));
-            self::assertSame(8 + 24 + $chunks * (4 + 17) + $size, \strlen($sealed), (string) $size);
+            self::assertSame("PHILBAK\x02\x01", substr($sealed, 0, 9));
+            self::assertSame(9 + 24 + $chunks * (4 + 17) + $size, \strlen($sealed), (string) $size);
             self::assertSame(0o600, fileperms($this->directory.'/sealed') & 0o777);
             self::assertSame(0o600, fileperms($this->directory.'/opened') & 0o777);
         }
 
-        self::assertSame(pack('N', 65536 + 17), substr($sealed, 32, 4), 'Each chunk starts with its length, big-endian.');
-        self::assertNotSame(substr($sealed, 36, 32), substr((string) file_get_contents($this->directory.'/opened'), 0, 32));
+        self::assertSame(pack('N', 65536 + 17), substr($sealed, 33, 4), 'Each chunk starts with its length, big-endian.');
+        self::assertNotSame(substr($sealed, 37, 32), substr((string) file_get_contents($this->directory.'/opened'), 0, 32));
     }
 
     public function testAnotherKeyOrAnAlteredFileIsRefused(): void
@@ -62,21 +62,22 @@ final class BackupCipherTest extends TestCase
         file_put_contents($this->directory.'/clear', random_bytes(65536 + 100));
         $this->cipher->encrypt($this->directory.'/clear', $this->directory.'/sealed');
         $sealed = (string) file_get_contents($this->directory.'/sealed');
-        $second = 36 + 65536 + 17;
+        $second = 37 + 65536 + 17;
 
         $cases = [
             'another key' => [$sealed, new BackupCipher(BackupKey::generate())],
             'a flipped byte' => [substr_replace($sealed, \chr(\ord($sealed[100]) ^ 1), 100, 1), $this->cipher],
             'a flipped header byte' => [substr_replace($sealed, \chr(\ord($sealed[10]) ^ 1), 10, 1), $this->cipher],
+            'the version made legacy' => [substr_replace($sealed, "\x01", 7, 1), $this->cipher],
             'a cut header' => [substr($sealed, 0, 20), $this->cipher],
-            'no chunk' => [substr($sealed, 0, 32), $this->cipher],
-            'a cut length' => [substr($sealed, 0, 34), $this->cipher],
+            'no chunk' => [substr($sealed, 0, 33), $this->cipher],
+            'a cut length' => [substr($sealed, 0, 35), $this->cipher],
             'a cut chunk' => [substr($sealed, 0, 1000), $this->cipher],
             'the final chunk dropped' => [substr($sealed, 0, $second), $this->cipher],
-            'a length too large' => [substr_replace($sealed, pack('N', 65536 + 18), 32, 4), $this->cipher],
-            'a negative-looking length' => [substr_replace($sealed, "\xFF\xFF\xFF\xFF", 32, 4), $this->cipher],
+            'a length too large' => [substr_replace($sealed, pack('N', 65536 + 18), 33, 4), $this->cipher],
+            'a negative-looking length' => [substr_replace($sealed, "\xFF\xFF\xFF\xFF", 33, 4), $this->cipher],
             'trailing bytes' => [$sealed.'x', $this->cipher],
-            'the chunks swapped' => [substr($sealed, 0, 32).substr($sealed, $second).substr($sealed, 32, $second - 32), $this->cipher],
+            'the chunks swapped' => [substr($sealed, 0, 33).substr($sealed, $second).substr($sealed, 33, $second - 33), $this->cipher],
         ];
 
         foreach ($cases as $case => [$content, $cipher]) {
@@ -93,7 +94,15 @@ final class BackupCipherTest extends TestCase
 
     public function testAFileThatIsNotAnEncryptedBackupIsNamed(): void
     {
-        foreach (['SQLite format 3' => 'is not an encrypted backup.', "PHILBAK\x02".str_repeat("\0", 40) => 'is encrypted in a format this version does not read.', '' => 'is not an encrypted backup.'] as $content => $message) {
+        foreach ([
+            'SQLite format 3' => 'is not an encrypted backup.',
+            "PHILBAK\x00".str_repeat("\0", 40) => 'is encrypted in a format this version does not read.',
+            "PHILBAK\x03\x01".str_repeat("\0", 40) => 'is encrypted in a format this version does not read.',
+            "PHILBAK\x02\x02".str_repeat("\0", 40) => 'is encrypted with an algorithm this version does not read.',
+            "PHILBAK\x02\x00".str_repeat("\0", 40) => 'is encrypted with an algorithm this version does not read.',
+            "PHILBAK\x02" => 'is encrypted with an algorithm this version does not read.',
+            '' => 'is not an encrypted backup.',
+        ] as $content => $message) {
             file_put_contents($this->directory.'/file', $content);
 
             try {
@@ -103,6 +112,23 @@ final class BackupCipherTest extends TestCase
                 self::assertSame($this->directory.'/file '.$message, $backupFailed->getMessage());
             }
         }
+    }
+
+    public function testAFileOfVersionOneStillDecrypts(): void
+    {
+        $key = BackupKey::fromBase64(str_repeat('A', 43).'=');
+        $clear = random_bytes(65536 + 10);
+        $prefix = "PHILBAK\x01";
+        [$state, $header] = sodium_crypto_secretstream_xchacha20poly1305_init_push($key->bytes);
+        self::assertIsString($state);
+        self::assertIsString($header);
+        $first = sodium_crypto_secretstream_xchacha20poly1305_push($state, substr($clear, 0, 65536), $prefix, \SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_MESSAGE);
+        $last = sodium_crypto_secretstream_xchacha20poly1305_push($state, substr($clear, 65536), $prefix, \SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_FINAL);
+        file_put_contents($this->directory.'/legacy', $prefix.$header.pack('N', \strlen($first)).$first.pack('N', \strlen($last)).$last);
+
+        $this->cipher->decrypt($this->directory.'/legacy', $this->directory.'/opened');
+
+        self::assertSame($clear, file_get_contents($this->directory.'/opened'));
     }
 
     public function testFilesThatCannotBeOpenedAreNamed(): void
