@@ -6,6 +6,22 @@ All notable changes to `phil/well-known-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.3-alpha.
+
+### Added
+
+- The `mta-sts-policy` and `security-txt-comments` fuzz targets: an `MtaStsPolicy` is refused or written as a file of
+  exactly its lines that reads back to itself; the comments of `security.txt` are refused or each written on a line of
+  its own, without adding a line or a field.
+
+### Security
+
+- A comment of `security.txt` also refuses the C1 control characters, among them NEL (U+0085), and the line and
+  paragraph separators (U+2028, U+2029): some readers take them for the end of a line, after which a comment could
+  write a field of its own.
+
 ## 0.1.2-alpha - 2026-12-08
 
 ### Added

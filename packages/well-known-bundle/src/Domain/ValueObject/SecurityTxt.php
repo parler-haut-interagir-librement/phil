@@ -20,7 +20,8 @@ use Phil\WellKnownBundle\Domain\Exception\InvalidValue;
  * `Bug-Bounty`, `True` or `False`.
  *
  * The file is written with its comments first, then its fields in the order of the RFC, one per line, `Expires` in
- * UTC, then those of the registry. A comment is any text but a control character, which would end it early.
+ * UTC, then those of the registry. A comment is any text but a control character (C0, DEL or C1) or a line or
+ * paragraph separator, which a reader might take for the end of its line.
  */
 final readonly class SecurityTxt
 {
@@ -107,9 +108,10 @@ final readonly class SecurityTxt
             }
         }
 
-        // preg_match() gives false for text that is not UTF-8, refused with the control characters.
+        // preg_match() gives false for text that is not UTF-8, refused with the control characters. NEL (U+0085), LS and
+        // PS end a line for some readers, such as Python's splitlines().
         foreach ($comments as $comment) {
-            if (\strlen($comment) > self::MAX_VALUE_LENGTH || 0 !== preg_match('/[\x00-\x1F\x7F]/u', $comment)) {
+            if (\strlen($comment) > self::MAX_VALUE_LENGTH || 0 !== preg_match('/[\p{Cc}\x{2028}\x{2029}]/u', $comment)) {
                 throw InvalidValue::because(\sprintf('A comment of security.txt is UTF-8 text without a control character, %d bytes at most.', self::MAX_VALUE_LENGTH));
             }
         }

@@ -26,9 +26,11 @@ return [
         ],
     ],
     'fuzz' => [
-        // The reader of WebFinger queries and their resources, from the seeds of tests/Fuzz/corpus/webfinger-query.
+        // Each from the seeds of tests/Fuzz/corpus/<target>.
         'targets' => [
             'webfinger-query' => 'tests/Fuzz/webfinger-query.php',
+            'mta-sts-policy' => 'tests/Fuzz/mta-sts-policy.php',
+            'security-txt-comments' => 'tests/Fuzz/security-txt-comments.php',
         ],
     ],
     'docs' => [

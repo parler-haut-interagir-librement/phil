@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=76a59b7504b6cdb2239f726d5b946968ad337a272c68d77df93dded34a9c76de -->
+<!-- phil-dev source-sha256=67c903836bb109a9a23edf23f5f312587396db6faa3e8b4b0b5e528fe52c395a -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -22,8 +22,15 @@ vendor/bin/phpunit packages/well-known-bundle/tests
 
 ## Fuzzing
 
-La cible `webfinger-query` lit comme une requête WebFinger du texte que personne n'a écrit : elle retourne une requête
-dont la ressource se relit en la même URI, ou lance `InvalidValue`, et rien d'autre. Depuis la racine du monodépôt :
+Chaque cible lance `InvalidValue` sur ce qu'elle refuse, et rien d'autre :
+
+| Cible | Ce qu'elle reçoit | Ce qui tient quand elle ne refuse pas |
+|---|---|---|
+| `webfinger-query` | Du texte lu comme une requête WebFinger | La ressource se relit en la même URI |
+| `mta-sts-policy` | Un mode, un `max_age` et des motifs MX, un par ligne | Le fichier tient exactement les lignes de sa politique, chacune terminée par CRLF, et se relit en lui-même |
+| `security-txt-comments` | Des commentaires de `security.txt`, séparés par NUL | Chaque commentaire est écrit sur sa ligne après un `#`, et aucun n'ajoute de ligne, de champ ni de caractère qui peut terminer une ligne |
+
+Depuis la racine du monodépôt :
 
 ```sh
 PHIL_DEV_PACKAGES=well-known-bundle composer fuzz

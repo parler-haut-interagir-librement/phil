@@ -1,0 +1,5 @@
+enforce
+31557600
+*.mail.example.com
+backup.example.org
+x.y

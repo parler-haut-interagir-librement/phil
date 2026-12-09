@@ -22,8 +22,8 @@ implementing `WellKnownDocument` with `#[AsWellKnownDocument]`.
 
 | Part | State |
 |---|---|
-| `security.txt` (RFC 9116 and the ten fields of the IANA registry), checked when the container is built, signed by a port | Implemented and tested |
-| `mta-sts.txt` (RFC 8461) | Implemented and tested |
+| `security.txt` (RFC 9116 and the ten fields of the IANA registry), checked when the container is built, signed by a port | Implemented, tested and fuzzed |
+| `mta-sts.txt` (RFC 8461) | Implemented, tested and fuzzed |
 | `change-password` | Implemented and tested |
 | `gpc.json`, while phil/privacy-bundle is registered | Implemented and tested |
 | WebFinger (RFC 7033): `acct:` and `https:` resources, `rel`, resolvers | Implemented, tested and fuzzed |

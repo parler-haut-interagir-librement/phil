@@ -92,6 +92,13 @@ final class SecurityTxtTest extends TestCase
         self::assertEqualsCanonicalizing($registry, $written);
     }
 
+    public function testACommentKeepsTheCharactersBesideThoseItRefuses(): void
+    {
+        $comment = "\u{A0}\u{7E}\u{2027}\u{202A}";
+
+        self::assertSame([$comment], new SecurityTxt(['mailto:a@example.com'], new DateTimeImmutable(), comments: [$comment])->comments);
+    }
+
     public function testTheLongestComment(): void
     {
         $comment = str_repeat('é', 1024);
@@ -129,6 +136,12 @@ final class SecurityTxtTest extends TestCase
         yield 'a comment with a carriage return' => [['comments' => ["a\r"]], 'A comment of security.txt'];
         yield 'a comment with a tab' => [['comments' => ["\ta"]], 'A comment of security.txt'];
         yield 'a comment with a delete' => [['comments' => ["a\x7F"]], 'A comment of security.txt'];
+        yield 'a comment with a unit separator' => [['comments' => ["a\x1Fb"]], 'A comment of security.txt'];
+        yield 'a comment with the first C1 control' => [['comments' => ["a\u{80}b"]], 'A comment of security.txt'];
+        yield 'a comment with a next line' => [['comments' => ["a\u{85}Contact: mailto:b@example.com"]], 'A comment of security.txt'];
+        yield 'a comment with the last C1 control' => [['comments' => ["a\u{9F}b"]], 'A comment of security.txt'];
+        yield 'a comment with a line separator' => [['comments' => ["a\u{2028}Contact: mailto:b@example.com"]], 'A comment of security.txt'];
+        yield 'a comment with a paragraph separator' => [['comments' => ["a\u{2029}b"]], 'A comment of security.txt'];
         yield 'a comment that is not UTF-8' => [['comments' => ["\xC3"]], 'A comment of security.txt'];
         yield 'a comment too long' => [['comments' => [str_repeat('a', 2049)]], 'A comment of security.txt'];
     }

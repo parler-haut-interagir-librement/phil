@@ -1,0 +1,4 @@
+enforce
+604800
+mail.example.com
+mx: evil.example
