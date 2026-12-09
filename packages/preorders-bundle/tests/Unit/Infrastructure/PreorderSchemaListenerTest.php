@@ -71,7 +71,10 @@ final class PreorderSchemaListenerTest extends TestCase
             PreorderTables::PREORDERS.'.release_key' => 64,
             PreorderTables::PREORDERS.'.items' => null,
             PreorderTables::PREORDERS.'.placed_at' => 26,
+            PreorderTables::PREORDERS.'.announced_total' => null,
+            PreorderTables::PREORDERS.'.currency' => 3,
             PreorderTables::PREORDERS.'.state' => 16,
+            PreorderTables::PREORDERS.'.noticed_at' => 26,
             PreorderTables::PREORDERS.'.closed_at' => 26,
         ], $lengths);
     }

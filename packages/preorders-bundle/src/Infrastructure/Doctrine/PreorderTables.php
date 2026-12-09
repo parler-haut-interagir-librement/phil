@@ -15,7 +15,7 @@ use Doctrine\DBAL\Types\Types;
 
 /**
  * The bundle's two tables: the releases, and the pre-orders with their lines in JSON (column `items`, LINES being a
- * word MySQL keeps), found by release and state in the order they were placed. Dates are written in UTC, as text
+ * word MySQL keeps) and their announced total in minor units, found by release and state in the order they were placed. Dates are written in UTC, as text
  * with microseconds, so that no database moves them to its own time zone and their text sorts as they do.
  *
  * On MySQL and MariaDB the text columns are stored with the `utf8mb4_bin` collation, so that they compare byte by byte,
@@ -66,7 +66,10 @@ final class PreorderTables
                     $text('release_key', 64),
                     Column::editor()->setUnquotedName('items')->setTypeName(Types::TEXT)->create(),
                     $text('placed_at', 26),
+                    Column::editor()->setUnquotedName('announced_total')->setTypeName(Types::BIGINT)->create(),
+                    $text('currency', 3),
                     $text('state', 16),
+                    $text('noticed_at', 26, true),
                     $text('closed_at', 26, true),
                 )
                 ->setPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('order_number')->create())

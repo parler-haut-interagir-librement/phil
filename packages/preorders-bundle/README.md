@@ -6,11 +6,13 @@ lock, digital items delivered at once.**
 phil/preorders-bundle is a Symfony bundle.
 
 A release is announced with an estimated date. Orders wait for it with a deposit, through the deferred sales of
-phil/commerce-bundle, and stay editable until it locks; when it comes out, their balances are called in batches. Lines
+phil/commerce-bundle, and stay editable until it locks; when it comes out, each buyer is told, then their balances are called in batches. Lines
 delivered on purchase, a PDF for instance, leave at once, the others once the order is billed.
 
 - One release per order, so one deferred balance per order; 100 lines at most.
-- A lock at a set time or by hand: no new pre-order and no change after it, but withdrawal until the release.
+- A lock at a set time or by hand: no new pre-order and no change after it, but withdrawal until billed.
+- A release notice to every buyer before any balance is called, with a configurable notice period.
+- A price guarantee: the balance never asks more than the total announced to the buyer.
 - A date postponed with an event for the buyers; a release given up cancels its open pre-orders.
 - A pre-order whose deposit was never paid lapses at release instead of being billed.
 - Doctrine DBAL and in-memory stores; `phil:preorders:release`, which takes up where it stopped.
@@ -21,6 +23,7 @@ delivered on purchase, a PDF for instance, leave at once, the others once the or
 |---|---|
 | `PhilPreordersBundle` and its configuration `phil_preorders` | Implemented and tested |
 | Releases, pre-orders, billing at release, `phil:preorders:release` | Implemented and tested |
+| Release notice before the balance, price guarantee | Implemented and tested |
 | Doctrine DBAL and in-memory stores | Implemented and tested |
 
 ## Documentation

@@ -7,7 +7,8 @@ change them, and its CHANGELOG says how.
 |---|---|
 | Keep the releases and pre-orders elsewhere | Alias `Phil\PreordersBundle\Domain\Contract\PreorderStore` to your own service |
 | Bill pre-orders without the commerce core | Alias `Phil\PreordersBundle\Application\Port\DeferredBilling` to your own service |
-| Charge the buyer when the balance is called | Listen to `BalanceCalled` of phil/commerce-bundle, or to `PreorderBilled` |
+| Tell each buyer the release is out | Listen to `ReleaseNoticeDue`, for instance with phil/notifications-bundle |
+| Charge the buyer when the balance is called | Listen to `BalanceCalled` of phil/commerce-bundle, or to `PreorderBilled`, and charge `Preorders::amountDue()` |
 | Refund a withdrawn or cancelled pre-order | Listen to `PreorderWithdrawn` and `PreorderCancelled`, or to `DeferredSaleCancelled` of the core |
 | Tell the buyers of a new date | Listen to `ReleasePostponed` |
 

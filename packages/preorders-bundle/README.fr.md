@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d56d17f5a90e372e554b60977f514cb065a2b2c9e4766ec1cd785ae5da49c3dc -->
+<!-- phil-dev source-sha256=3d1d2ebe3ee0c92e3c2bdf0954862094b5417fd956c5c4e674658bbce1d185ec -->
 # phil/preorders-bundle
 
 **Prenez des précommandes pour ce qui sort plus tard : un acompte maintenant, le solde facturé à la sortie, des
@@ -7,12 +7,15 @@ commandes modifiables jusqu'au verrouillage, les articles numériques livrés au
 phil/preorders-bundle est un bundle Symfony.
 
 Une sortie est annoncée avec une date estimée. Les commandes l'attendent avec un acompte, par les ventes différées de
-phil/commerce-bundle, et restent modifiables jusqu'à son verrouillage ; à sa sortie, leurs soldes sont appelés par lots.
+phil/commerce-bundle, et restent modifiables jusqu'à son verrouillage ; à sa sortie, chaque acheteur est avisé, puis leurs soldes sont appelés
+par lots.
 Les lignes livrées à l'achat, un PDF par exemple, partent tout de suite, les autres une fois la commande facturée.
 
 - Une sortie par commande, donc un seul solde différé par commande ; 100 lignes au plus.
 - Un verrouillage à une heure fixée ou à la main : plus de nouvelle précommande ni de changement ensuite, mais le
-  retrait reste possible jusqu'à la sortie.
+  retrait reste possible jusqu'à la facturation.
+- Un avis de sortie à chaque acheteur avant tout appel de solde, avec un délai configurable.
+- Une garantie de prix : le solde ne demande jamais plus que le total annoncé à l'acheteur.
 - Une date repoussée, avec un événement pour les acheteurs ; une sortie abandonnée annule ses précommandes ouvertes.
 - Une précommande dont l'acompte n'a jamais été payé expire à la sortie au lieu d'être facturée.
 - Magasins Doctrine DBAL et en mémoire ; `phil:preorders:release`, qui reprend là où elle s'est arrêtée.
@@ -23,6 +26,7 @@ Les lignes livrées à l'achat, un PDF par exemple, partent tout de suite, les a
 |---|---|
 | `PhilPreordersBundle` et sa configuration `phil_preorders` | Implémenté et testé |
 | Sorties, précommandes, facturation à la sortie, `phil:preorders:release` | Implémenté et testé |
+| Avis de sortie avant le solde, garantie de prix | Implémenté et testé |
 | Magasins Doctrine DBAL et en mémoire | Implémenté et testé |
 
 ## Documentation

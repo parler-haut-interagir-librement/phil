@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\PreordersBundle\Domain\Contract;
 
+use DateTimeImmutable;
 use Phil\PreordersBundle\Domain\Preorder;
 use Phil\PreordersBundle\Domain\Release;
 
@@ -34,4 +35,23 @@ interface PreorderStore
      * @return list<string> the order numbers, at most `$limit`
      */
     public function openPreorders(string $releaseKey, int $limit): array;
+
+    /**
+     * The open pre-orders of the release whose buyer is not told yet that it is out, in the order of `openPreorders()`.
+     *
+     * @param positive-int $limit
+     *
+     * @return list<string> the order numbers, at most `$limit`
+     */
+    public function unnoticedPreorders(string $releaseKey, int $limit): array;
+
+    /**
+     * The open pre-orders of the release whose buyer was told it is out at `$noticedBy` or before, in the order of
+     * `openPreorders()`.
+     *
+     * @param positive-int $limit
+     *
+     * @return list<string> the order numbers, at most `$limit`
+     */
+    public function noticedPreorders(string $releaseKey, DateTimeImmutable $noticedBy, int $limit): array;
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\PreordersBundle\Tests\Unit;
 
+use DateInterval;
 use Phil\CommerceBundle\Application\DeferredSales;
 use Phil\CommerceBundle\Domain\Deferred\StockCommitment;
 use Phil\PreordersBundle\Application\Port\DeferredBilling;
@@ -16,10 +17,13 @@ use Phil\PreordersBundle\Infrastructure\Doctrine\PreorderSchemaListener;
 use Phil\PreordersBundle\Infrastructure\Memory\InMemoryPreorderStore;
 use Phil\PreordersBundle\PhilPreordersBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
 
@@ -47,7 +51,7 @@ final class PhilPreordersBundleTest extends TestCase
         self::assertSame(StockCommitment::OnBalance, $container->getDefinition(CommerceDeferredBilling::class)->getArgument(1));
         self::assertSame(CommerceDeferredBilling::class, (string) $container->getAlias(DeferredBilling::class));
         self::assertTrue($container->getDefinition(Preorders::class)->isPublic());
-        self::assertSame([['command' => 'phil:preorders:release', 'description' => 'Brings a release out and bills its pre-orders']], $container->getDefinition(ReleaseCommand::class)->getTag('console.command'));
+        self::assertSame([['command' => 'phil:preorders:release', 'description' => 'Brings a release out, tells its buyers and bills their pre-orders']], $container->getDefinition(ReleaseCommand::class)->getTag('console.command'));
     }
 
     public function testTheMemoryStoreAndTheStockOnTheOrder(): void
@@ -84,9 +88,40 @@ final class PhilPreordersBundleTest extends TestCase
             new Reference(DeferredBilling::class),
             new Reference(ClockInterface::class),
             new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+            new Definition(DateInterval::class)->setArguments(['PT0S']),
         ], $container->getDefinition(Preorders::class)->getArguments());
         self::assertEquals([new Reference(Preorders::class)], $container->getDefinition(ReleaseCommand::class)->getArguments());
         self::assertEquals(new Reference(DeferredSales::class), $container->getDefinition(CommerceDeferredBilling::class)->getArgument(0));
+    }
+
+    public function testTheNoticePeriod(): void
+    {
+        $period = $this->load([['notice_period' => 'P1DT12H']])->getDefinition(Preorders::class)->getArgument(4);
+
+        self::assertInstanceOf(Definition::class, $period);
+        self::assertSame(DateInterval::class, $period->getClass());
+        self::assertSame(['P1DT12H'], $period->getArguments());
+    }
+
+    /**
+     * @return iterable<string, array{mixed}>
+     */
+    public static function badPeriods(): iterable
+    {
+        yield 'not a duration' => ['one day'];
+        yield 'not text' => [1];
+        yield 'empty' => [''];
+    }
+
+    #[DataProvider('badPeriods')]
+    public function testANoticePeriodIsAnIsoDuration(mixed $period): void
+    {
+        try {
+            $this->load([['notice_period' => $period]]);
+            self::fail('The notice period was taken.');
+        } catch (InvalidConfigurationException $invalidConfigurationException) {
+            self::assertStringContainsString('is not an ISO 8601 duration such as "P1D".', $invalidConfigurationException->getMessage());
+        }
     }
 
     public function testTheAlias(): void

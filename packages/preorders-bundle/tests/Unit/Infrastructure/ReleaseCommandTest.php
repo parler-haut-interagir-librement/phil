@@ -39,7 +39,7 @@ final class ReleaseCommandTest extends TestCase
         $tester = $this->tester();
 
         self::assertSame(Command::SUCCESS, $tester->execute(['release' => 'deck', '--batch' => '2']));
-        self::assertSame('Release "deck" out: 3 pre-orders billed or lapsed.', trim($tester->getDisplay()));
+        self::assertSame('Release "deck" out: 6 pre-orders told, billed or lapsed.', trim($tester->getDisplay()));
         self::assertSame(PreorderState::Billed, $this->preorders->find('3')?->state());
     }
 
