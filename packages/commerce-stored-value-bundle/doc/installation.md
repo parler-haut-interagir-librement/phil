@@ -56,7 +56,15 @@ phil_commerce_stored_value:
         label: 'Gift card'        # how a gift card line reads, before its value
         tax_category: exempt      # selling a gift card is, in most places, not taxed
         max_value: 100000         # the highest value sold, in minor units
+    code_mail:
+        enabled: false            # true to send the codes by email, with symfony/mailer
+        from: ~                   # the address they are sent from, required when enabled
+        from_name: ~              # the name beside it
+        shop: ~                   # the name of the shop, required when enabled
 ```
+
+Sending the codes by email needs `symfony/mailer`: see [Sending the code by
+email](stored-value.md#sending-the-code-by-email).
 
 Give the core a tax rate for the category, at zero where the sale of a gift card is not taxed.
 

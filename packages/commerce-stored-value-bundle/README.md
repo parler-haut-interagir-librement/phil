@@ -13,8 +13,9 @@ or a grant made under an idempotency key is recorded once, whatever replays it.
 
 It is for a shop that sells gift cards or gives store credit. `phil/commerce-returns-bundle` uses it to settle a
 return as store credit, and `phil/commerce-pos-bundle` counts a gift card taken at the register in its session. The
-module does not send the code to the buyer, print physical cards, report unclaimed balances or limit how often a code
-may be tried. Those stay with the application, for example with `symfony/rate-limiter` for the tries.
+module sends the code of each card by email, to the buyer or to the person it is for, and reports the value held at a
+moment, per currency. It does not print physical cards, report unclaimed balances or limit how often a code may be
+tried. Those stay with the application, for example with `symfony/rate-limiter` for the tries.
 
 It is a Symfony bundle and a module of `phil/commerce-bundle`, and refuses to load without the core. With
 DoctrineBundle it stores the cards, the credits and their movements. It plugs into two ports of the core:
@@ -32,7 +33,9 @@ and stored only as its hash and its last four characters.
 | Payment with either, split payments, refunds back to the instrument | Implemented and tested |
 | Movements, the history of every balance | Implemented and tested |
 | Value created once: an order's cards under unique ranks, loads and grants under idempotency keys | Implemented and tested |
-| Physical cards, code delivery, rate limiting | The application's |
+| The code sent by email to the buyer or the person the card is for, through Symfony Mailer or the application's own sender | Implemented and tested |
+| The value held at a moment, per currency, kind and origin | Implemented and tested |
+| Physical cards, rate limiting | The application's |
 
 ## Documentation
 

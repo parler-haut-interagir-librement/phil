@@ -9,7 +9,8 @@ Stored value for the core of commerce: gift cards and store credit.
 | Store credit | One balance per customer and currency, granted | Implemented and tested |
 | Payment | Either instrument as a payment of the core, split payments, refunds back to the instrument | Implemented and tested |
 | Movements | The history of every balance | Implemented and tested |
-| Code delivery | Sending the code to the buyer or the recipient | The application's |
+| Code delivery | Sending the code to the buyer or the recipient by email, through a port, with a Symfony Mailer adapter | Implemented and tested ([stored-value.md](stored-value.md#sending-the-code-by-email)) |
+| Liability | The value held at a moment, per currency, kind and origin, expired value apart | Implemented and tested ([stored-value.md](stored-value.md#the-value-held-at-a-moment)) |
 | Rate limiting | How often a code may be tried | The application's, for example with `symfony/rate-limiter` |
 | Physical cards | Cards printed in advance, activated at the register | Not started |
 | Unclaimed balances | Reports of value never spent | Not started |

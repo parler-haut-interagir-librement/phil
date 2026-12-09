@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ed9822747271a08dd85f2a9684f635b75d28ec160850efeeb45c6363f8c447b0 -->
+<!-- phil-dev source-sha256=fac444c46b0e13016601098e1557dd4673daea769088bee931b5fb9fa7255def -->
 # Valeur stockée
 
 Deux instruments gardent une valeur dans une devise : une **carte-cadeau**, connue par son code, au bénéfice de qui la
@@ -19,9 +19,7 @@ La ligne se lit `Gift card CAD 50.00`, coûte sa valeur et prend la catégorie d
 de `max_value` n'est pas vendue. Une fois la commande passée et entièrement payée, l'application émet ses cartes :
 
 ```php
-foreach ($giftCards->issueFor($order, $clock->now()) as $issued) {
-    $mailer->send(/* $issued->code->toString(): 7KQ2-M9XA-3TFD-W8HC */);
-}
+$giftCardCodes->send($giftCards->issueFor($order, $clock->now()), GiftCardRecipient::buyer($email, $name), 'fr_CA');
 ```
 
 Une carte par unité, à la valeur nominale de la ligne, quelle que soit la promotion qui a baissé son prix. **Une
@@ -29,7 +27,8 @@ commande qui a encore un montant à payer n'émet aucune carte** : `issueFor()` 
 `Payments::summary()` du noyau trouve encore quelque chose à payer — un paiement différé ou porté au compte compte une
 fois terminé. **Émettre deux fois ne change rien**, même depuis deux serveurs au même moment — voir
 [Valeur créée une seule fois](#valeur-créée-une-seule-fois). Le code n'est connu qu'à ce moment ; ensuite, le module
-garde son empreinte et ses quatre derniers caractères.
+garde son empreinte et ses quatre derniers caractères : le code s'envoie donc à ce moment — voir
+[Envoyer le code par courriel](#envoyer-le-code-par-courriel).
 
 `issueFor()` retourne une `GiftCardIssuance` : la parcourir revient à parcourir les cartes émises par cet appel, chacune
 avec son code ; sa propriété `issued` les liste, et sa propriété `cards` liste chaque carte de la commande, émise
@@ -99,6 +98,53 @@ Les étiquettes sont en anglais par défaut — `gift_card`, `valid_until` (avec
 `specific_service` — ; une application qui imprime dans une autre langue passe les siennes. Helvetica imprime les
 langues occidentales ; une boutique dont le nom demande une autre écriture passe une police TrueType et son gras. Un nom
 de boutique trop long pour la carte est coupé au dernier mot qui tient.
+
+### Envoyer le code par courriel
+
+`GiftCardCodes::send()` envoie le code de chaque carte émise à l'instant, un courriel par carte, à l'acheteur, qui le
+transmet, ou à la personne à qui la carte est destinée, à qui l'on dit qui l'envoie et ce qu'il a écrit :
+
+```php
+use Phil\CommerceStoredValueBundle\Application\GiftCardRecipient;
+
+$issuance = $giftCards->issueFor($order, $clock->now());
+
+$giftCardCodes->send($issuance, GiftCardRecipient::buyer('ada@example.com', 'Ada'), 'en');
+// or
+$giftCardCodes->send($issuance, GiftCardRecipient::giftee('grace@example.com', 'Grace', 'Ada', 'Happy birthday!'), 'fr_CA');
+```
+
+Il rend le nombre de codes envoyés : aucun pour une émission qui n'a émis aucune carte, dont les codes sont partis la
+première fois. Une seule carte qui vient d'être émise — vendue au comptoir, donnée — s'envoie de la même façon,
+`send($issued, …)`.
+
+| `GiftCardRecipient` | Contient |
+|---|---|
+| `email` | L'adresse où va le code, jusqu'à 254 caractères, sans espace ni saut de ligne |
+| `name` | Le nom du destinataire, jusqu'à 255 caractères sur une ligne, ou `null` |
+| `isBuyer` | S'il s'agit de l'acheteur, par `buyer()`, ou de la personne à qui la carte est destinée, par `giftee()` |
+| `from` | Pour `giftee()`, le nom de l'acheteur tel que le courriel le montre, jusqu'à 255 caractères sur une ligne, ou `null` |
+| `message` | Pour `giftee()`, le message de l'acheteur, jusqu'à 1 000 caractères, sauts de ligne permis, ou `null` |
+
+Avec `code_mail` activé, le module envoie les codes par Symfony Mailer :
+
+```yaml
+phil_commerce_stored_value:
+    code_mail:
+        enabled: true
+        from: 'shop@example.com'   # required
+        from_name: 'Le Gnome'      # optional
+        shop: 'Le Gnome'           # required: the name the emails give the shop
+```
+
+Le courriel est en français pour une langue qui commence par `fr`, en anglais sinon : la salutation, qui envoie la
+carte, le message, la valeur, le code, l'échéance d'une carte qui en a une, et un rappel que quiconque a le code peut
+dépenser la carte. Il a une partie texte brut et une partie HTML qui disent la même chose, sans image, lien ni pistage.
+
+**Le code vaut de l'argent.** Quand l'application dirige `SendEmailMessage` vers un transport Messenger asynchrone, le
+courriel y attend, code compris, jusqu'à son envoi : dirigez ces courriels vers un transport synchrone, ou vers un
+transport à qui on peut les confier. Une application qui a ses propres gabarits implémente plutôt
+`Application\Contract\GiftCardCodeSender`, et déclare `GiftCardCodes` avec lui ; elle ne journalise jamais le code.
 
 ### Codes
 
@@ -233,6 +279,33 @@ final readonly class GrantReturnCreditHandler
 
 Un handler qui émet les cartes d'une commande n'a besoin d'aucune clé : `issueFor()` est idempotente par la commande
 elle-même.
+
+## La valeur portée à un moment
+
+Une carte vendue ou un crédit accordé est dû jusqu'à ce qu'il soit dépensé : la comptabilité le porte au passif.
+`StoredValueLiability` le lit à n'importe quel moment, par devise :
+
+```php
+foreach ($storedValueLiability->at(new DateTimeImmutable('2026-11-30 23:59:59 America/Toronto')) as $line) {
+    // CAD gift_card paid: $line->outstanding, $line->expired, $line->instruments
+}
+```
+
+| `LiabilityLine` | Contient |
+|---|---|
+| `currency`, `kind`, `origin` | La devise, la sorte d'instrument, et pour une carte si elle a été payée ou donnée — `null` pour le crédit en magasin et pour les cartes émises avant que l'origine soit gardée |
+| `outstanding` | La valeur qu'on peut encore dépenser à ce moment |
+| `expired` | La valeur restée sur des cartes passées leur échéance à ce moment, et non annulées |
+| `instruments` | Combien d'instruments ont un solde autre que zéro |
+
+Chaque ligne additionne les soldes que laissent les mouvements jusqu'à ce moment, inclus : un rapport pour la fin d'un
+mois passé se lit de la même façon chaque fois qu'il est produit, quoi qu'on ait dépensé ou rechargé depuis. Une carte
+annulée ne porte rien. Les lignes viennent par devise, puis par sorte, puis par origine. Si la valeur d'une carte
+passée son échéance reste due, et si les cartes données comptent au passif, relève de la loi et du comptable : le
+rapport montre les deux à part.
+
+`Application\Contract\StoredValueLedger` lit les soldes ; `DoctrineStoredValueRepository` l'implémente par une seule
+requête groupée par instrument.
 
 ## Mouvements
 

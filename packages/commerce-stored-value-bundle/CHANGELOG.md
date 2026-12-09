@@ -6,6 +6,22 @@ All notable changes to `phil/commerce-stored-value-bundle` will be documented in
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.4-alpha.
+
+### Added
+
+- The code of each newly issued gift card sent by email, `GiftCardCodes::send()`, to the buyer or to the person the card
+  is for, with the buyer's name and message (`GiftCardRecipient`), through the port `GiftCardCodeSender`. Its adapter
+  `MailerGiftCardCodeSender` sends it through Symfony Mailer, in English or in French, as a plain-text part and an HTML
+  part without image, link or tracking; it is registered when `code_mail` is enabled, with the address the codes are
+  sent from and the name of the shop. `symfony/mailer` is suggested.
+- The value held on gift cards and store credit at a moment, per currency (LS-10): `StoredValueLiability::at()` sums,
+  from the movements up to that moment, the balances of each kind, origin and currency, with the value on cards past
+  their expiry apart, in `LiabilityLine`. It reads them through the port `StoredValueLedger`, which
+  `DoctrineStoredValueRepository` implements.
+
 ## 0.2.3-alpha - 2026-12-08
 
 ### Security

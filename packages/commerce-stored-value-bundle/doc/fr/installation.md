@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4430171f1666c6dd6c05630f6622b0e85962294bc4f1c0e654e2b13ad01332fc -->
+<!-- phil-dev source-sha256=a503a454513957f650332e872a04aa1110fad2f2bf9aeaed4af2338551771ad6 -->
 # Installation
 
 ## Prérequis
@@ -57,7 +57,15 @@ phil_commerce_stored_value:
         label: 'Gift card'        # how a gift card line reads, before its value
         tax_category: exempt      # selling a gift card is, in most places, not taxed
         max_value: 100000         # the highest value sold, in minor units
+    code_mail:
+        enabled: false            # true to send the codes by email, with symfony/mailer
+        from: ~                   # the address they are sent from, required when enabled
+        from_name: ~              # the name beside it
+        shop: ~                   # the name of the shop, required when enabled
 ```
+
+Envoyer les codes par courriel demande `symfony/mailer` : voir
+[Envoyer le code par courriel](stored-value.md#envoyer-le-code-par-courriel).
 
 Donnez au noyau un taux de taxe pour cette catégorie, à zéro là où la vente d'une carte-cadeau n'est pas taxée.
 

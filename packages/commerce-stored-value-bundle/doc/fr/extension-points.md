@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=df4a5694377b0161062329e5489000726e48c198803e5d447ae45cff969bd78b -->
+<!-- phil-dev source-sha256=ab32714ed124bff51bb4d342946829a112226988ca25d1ffb4864715c658c36f -->
 # Points d'extension
 
 Ce que le module branche dans `phil/commerce-bundle`, et ce qu'une application implémente, configure ou utilise. Les
@@ -24,6 +24,16 @@ retourner à sa carte — annulée, expirée — est refusé.
 |---|---|
 | `holderOf(string $orderNumber): ?string` | Le client, nommé comme `StoreCredits` le nomme, ou `null` quand la commande n'en a aucun de connu |
 
+## `GiftCardCodeSender`
+
+`Phil\CommerceStoredValueBundle\Application\Contract\GiftCardCodeSender` — envoie le code d'une carte qui vient
+d'être émise. `code_mail` enregistre `MailerGiftCardCodeSender` sous cette interface ; une application qui a ses propres
+gabarits l'implémente, l'enregistre sous l'interface, et déclare `GiftCardCodes` avec l'injection automatique.
+
+| Méthode | Contrat |
+|---|---|
+| `send(IssuedGiftCard $card, GiftCardRecipient $recipient, string $locale): void` | Envoie `$card->code` au destinataire, ne le journalise jamais, et ne le met jamais en file là où il serait gardé sans protection |
+
 ## Dépôts
 
 `InstrumentRepository` est un alias public de `DoctrineStoredValueRepository` ; un stockage propre à l'application ne
@@ -34,6 +44,13 @@ trouve une carte que par l'empreinte de son code — un code n'est jamais gardé
 | `addIssuedCards(array $cards): bool` | Stocke d'un coup, en entier ou pas du tout, les cartes qu'une commande émet avec leurs mouvements `Issued` ; retourne `false`, sans rien stocker, quand une carte de la même commande et du même rang (`Movement::$issuedUnit`) est déjà stockée — une vérification que le stockage rend atomique, par une contrainte d'unicité ou un verrou, jamais en lisant d'abord |
 | `movementUnderKey(string $instrument, string $idempotencyKey): ?Movement` | Le mouvement qu'un instrument a enregistré sous cette clé ; le stockage en refuse un second |
 
+`StoredValueLedger` est un alias public du même adaptateur ; un stockage propre à l'application additionne les
+mouvements de chaque instrument jusqu'au moment, inclus, en une seule lecture :
+
+| Méthode | Contrat |
+|---|---|
+| `balancesAt(DateTimeImmutable $at): list<InstrumentBalance>` | Chaque instrument dont les mouvements jusqu'à `$at` laissent un solde autre que zéro, avec sa sorte, son origine et son échéance |
+
 ## Configuration
 
 | Option | Ce qu'elle étend |
@@ -41,8 +58,10 @@ trouve une carte que par l'empreinte de son code — un code n'est jamais gardé
 | `gift_card.label` | Le libellé d'une ligne de carte-cadeau dans une commande |
 | `gift_card.tax_category` | La catégorie de taxe d'une carte-cadeau vendue |
 | `gift_card.max_value` | La valeur la plus élevée à laquelle une carte-cadeau est vendue, en unités mineures |
+| `code_mail` | Si les codes sont envoyés par courriel par Symfony Mailer, de quelle adresse, au nom de quelle boutique |
 
 ## Services
 
-`GiftCards`, `StoreCredits` et `StoredValuePayments` émettent, rechargent, dépensent et lisent ; publics — voir
-[Valeur stockée](stored-value.md).
+`GiftCards`, `StoreCredits`, `StoredValuePayments` et `StoredValueLiability` émettent, rechargent, dépensent et lisent ;
+publics — voir [Valeur stockée](stored-value.md). `GiftCardCodes`, public, envoie les codes quand `code_mail` est
+activé.

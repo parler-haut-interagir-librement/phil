@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=07febe7db119c66b42fd471e6d69292e45c9a68d90b46856edcfee557a1573db -->
+<!-- phil-dev source-sha256=123da6799ee235207c861d44bb673fd634982171eeb43c90b8b1af334b3b999c -->
 # Référence
 
 Chaque type public du module.
 
 | Type | Sorte | Rôle |
 |---|---|---|
-| `PhilCommerceStoredValueBundle` | `final class`, `AbstractBundle` | Alias `phil_commerce_stored_value` ; refuse de se charger sans `PhilCommerceBundle` |
+| `PhilCommerceStoredValueBundle` | `final class`, `AbstractBundle` | Alias `phil_commerce_stored_value` ; `gift_card`, `code_mail` ; refuse de se charger sans `PhilCommerceBundle` |
 | `Domain\Model\Instrument` | `final class`, entité Doctrine | Une carte-cadeau ou un crédit en magasin, son solde |
 | `Domain\Model\Movement` | `final class`, entité Doctrine | Un changement d'un solde ; le rang d'une carte émise par sa commande, une clé d'idempotence |
 | `Domain\Instrument\InstrumentKind` | énumération | `GiftCard`, `StoreCredit` |
@@ -18,11 +18,19 @@ Chaque type public du module.
 | `Application\Port\StoreCreditHolders` | interface | Le client d'une commande, pour un remboursement qu'une carte annulée ou expirée ne peut pas prendre |
 | `Application\IssuedGiftCard` | `final readonly class` | Une carte tout juste émise, et son code |
 | `Application\GiftCardIssuance` | `final readonly class`, itérable sur les cartes émises maintenant | Ce qu'a fait `GiftCards::issueFor()` : les cartes émises maintenant, avec leurs codes, et chaque carte de la commande |
+| `Application\GiftCardCodes` | `final readonly class` | Envoie les codes des cartes émises à l'instant |
+| `Application\GiftCardRecipient` | `final readonly class` | L'acheteur ou la personne à qui une carte est destinée, par courriel ; le nom et le message de l'acheteur |
+| `Application\Contract\GiftCardCodeSender` | interface | Envoie le code d'une carte qui vient d'être émise |
+| `Application\StoredValueLiability` | `final readonly class` | La valeur portée à un moment, par devise, sorte et origine |
+| `Application\LiabilityLine` | `final readonly class` | Une de ses lignes : en cours, échue, combien d'instruments |
+| `Application\InstrumentBalance` | `final readonly class` | Le solde d'un instrument à un moment, sa sorte, son origine et son échéance |
+| `Application\Contract\StoredValueLedger` | interface | Les soldes des instruments à un moment |
 | `Application\StoreCredits` | `final readonly class` | Accorder du crédit, les soldes |
 | `Application\StoredValuePayments` | `final readonly class` | Payer avec une carte ou du crédit |
 | `Application\GiftCardSellables` | `final readonly class`, le `SellableResolver` du noyau | Le type de vendable `gift_card` |
 | `Application\StoredValueGateway` | `final readonly class`, le `PaymentGateway` du noyau | Les méthodes `gift_card` et `store_credit` |
-| `Infrastructure\Doctrine\DoctrineStoredValueRepository` | `final readonly class` | Le dépôt sur le gestionnaire d'entités |
+| `Infrastructure\Doctrine\DoctrineStoredValueRepository` | `final readonly class` | Le dépôt et le grand livre sur le gestionnaire d'entités |
+| `Infrastructure\Mailer\MailerGiftCardCodeSender` | `final readonly class` | Le code d'une carte par Symfony Mailer, en anglais ou en français |
 | `Infrastructure\Pdf\GiftCardPdf` | `final readonly class` | Une carte tout juste émise en PDF de la taille d'une carte de paiement |
 
 Voir [scope.md](scope.md) pour ce qui n'est pas commencé.

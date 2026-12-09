@@ -8,7 +8,9 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
+use Phil\CommerceStoredValueBundle\Application\InstrumentBalance;
 use Phil\CommerceStoredValueBundle\Domain\Instrument\GiftCardOrigin;
+use Phil\CommerceStoredValueBundle\Domain\Instrument\InstrumentKind;
 use Phil\CommerceStoredValueBundle\Domain\Instrument\MovementKind;
 use Phil\CommerceStoredValueBundle\Domain\Model\Instrument;
 use Phil\CommerceStoredValueBundle\Domain\Model\Movement;
@@ -124,6 +126,42 @@ final class DoctrineStoredValueRepositoryTest extends KernelTestCase
 
         self::assertSame([$grace->id, $ada->id], [$this->repository->findStoreCredit('grace', 'CAD')?->id, $this->repository->findStoreCredit('ada', 'CAD')?->id]);
         self::assertNull($this->repository->findStoreCredit('ada', 'USD'));
+    }
+
+    /**
+     * Each instrument's balance from its movements up to the moment, included; an instrument left at zero, or opened
+     * later, is not read.
+     */
+    public function testTheBalancesAtAMomentAreSummedFromTheMovements(): void
+    {
+        $spent = $this->card('AAAA-BBBB-CCCC-DDDD', '2026-11-03 10:00 UTC', 'A-1');
+        $this->entityManager->persist($spent->redeem($this->cad(2_000), new DateTimeImmutable('2026-11-30 00:00 UTC'), 'A-2', 'p-1'));
+        $this->entityManager->persist($spent->redeem($this->cad(1_000), new DateTimeImmutable('2026-11-30 00:00:01 UTC'), 'A-3', 'p-2'));
+
+        $voided = $this->card('EEEE-FFFF-GGGG-HHHH', '2026-11-03 10:00 UTC', 'A-4');
+        $this->entityManager->persist($voided->void(new DateTimeImmutable('2026-11-04 10:00 UTC')));
+        $this->card('JJJJ-KKKK-LLLL-MMMM', '2026-12-01 10:00 UTC', 'A-5');
+        $at = new DateTimeImmutable('2026-11-03 10:00 UTC');
+        [$given, $issued] = Instrument::giftCard(GiftCardCode::fromString('NNNN-PPPP-QQQQ-RRRR'), Money::of(1_000, Currency::of('USD')), $at, $at->modify('+90 days'), null, GiftCardOrigin::Given);
+        $this->repository->addInstrument($given);
+        $this->repository->addMovement($issued);
+
+        $credit = Instrument::storeCredit('ada', Currency::of('CAD'), $at);
+        $this->repository->addInstrument($credit);
+        $this->entityManager->persist($credit->credit(MovementKind::Granted, $this->cad(300), $at));
+        $this->entityManager->persist($given->credit(MovementKind::Loaded, Money::of(1_000, Currency::of('USD')), $at));
+        $this->store();
+
+        $balances = $this->repository->balancesAt(new DateTimeImmutable('2026-11-30 00:00 UTC'));
+        usort($balances, static fn (InstrumentBalance $left, InstrumentBalance $right): int => [$left->kind->value, $left->balance->currency->code] <=> [$right->kind->value, $right->balance->currency->code]);
+
+        self::assertSame([
+            ['gift_card', 'paid', null, 3_000, 'CAD'],
+            ['gift_card', 'given', '2027-02-01', 2_000, 'USD'],
+            ['store_credit', null, null, 300, 'CAD'],
+        ], array_map(static fn (InstrumentBalance $held): array => [$held->kind->value, $held->origin?->value, $held->expiresAt?->format('Y-m-d'), $held->balance->minorUnits, $held->balance->currency->code], $balances));
+        self::assertSame(InstrumentKind::GiftCard, $balances[0]->kind);
+        self::assertSame([], $this->repository->balancesAt(new DateTimeImmutable('2026-11-01 00:00 UTC')));
     }
 
     private function card(string $code, string $at, string $orderNumber): Instrument
