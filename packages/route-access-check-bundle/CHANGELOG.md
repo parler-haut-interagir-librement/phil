@@ -6,6 +6,18 @@ All notable changes to `phil/route-access-check-bundle` will be documented in th
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- The production review of phil/route-access-check in the environments of `production.environments`, `prod` by
+  default and among those of `environments`: the debug mode, the profiler and its routes, the source maps of
+  `production.public_directory`, the routes of `production.api_documentation_paths`, a `trusted_proxies` range of every
+  address. `ProductionReviewPass` reads the profiler and the trusted proxies, `ProductionSettingsFactory` builds the
+  settings when the command runs.
+- The reviews of the application, implementing `RouteCollectionReview`, are tagged `phil_route_access_check.review`
+  by autoconfiguration; `PhilRouteAccessCheckBundle::REVIEW_TAG`.
+
 ## 0.2.0-alpha - 2026-12-08
 
 ### Changed

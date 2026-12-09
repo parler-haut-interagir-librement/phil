@@ -15,7 +15,8 @@ use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 /**
  * An application with FrameworkBundle, SecurityBundle, TwigBundle and the check: a firewall without security for the profiler, a
  * main firewall, four access_control entries, the controllers of Controller/ routed by their attributes, and two
- * template routes, one of them declared public by its route option.
+ * template routes, one of them declared public by its route option. The `audit` environment reviews it as production:
+ * a proxy range of every address is trusted, the toolbar is routed and public/ holds a source map.
  */
 final class TestKernel extends Kernel
 {
@@ -46,6 +47,8 @@ final class TestKernel extends Kernel
             'test' => true,
             'http_method_override' => false,
             'handle_all_throwables' => true,
+            'trusted_proxies' => '10.0.0.1,0.0.0.0/0',
+            'trusted_headers' => ['x-forwarded-for'],
         ]);
         $container->parameters()->set('app.admin_path', '^/admin');
         $container->extension('security', [
@@ -61,7 +64,11 @@ final class TestKernel extends Kernel
                 ['path' => '^/never', 'roles' => 'ROLE_NOBODY'],
             ],
         ]);
-        $container->extension('phil_route_access_check', ['ignore' => ['route_names' => ['_wdt'], 'paths' => ['/_profiler']]]);
+        $container->extension('phil_route_access_check', [
+            'environments' => ['dev', 'test', 'audit'],
+            'production' => ['environments' => ['audit']],
+            'ignore' => ['route_names' => ['_wdt'], 'paths' => ['/_profiler']],
+        ]);
         $container->services()
             ->load('Phil\RouteAccessCheckBundle\Tests\Functional\App\Controller\\', __DIR__.'/Controller/')
             ->tag('controller.service_arguments');

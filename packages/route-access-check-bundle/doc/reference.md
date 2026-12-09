@@ -4,7 +4,9 @@
 
 | Class | Role |
 |---|---|
-| `Phil\RouteAccessCheckBundle\PhilRouteAccessCheckBundle` | The bundle: the configuration, the services, the compiler pass; `DETECTOR_TAG`, `FORMATTER_TAG`, `SECURITY_MAP`, `CONTROLLER_CLASSES` |
+| `Phil\RouteAccessCheckBundle\PhilRouteAccessCheckBundle` | The bundle: the configuration, the services, the compiler passes; `DETECTOR_TAG`, `FORMATTER_TAG`, `REVIEW_TAG`, `SECURITY_MAP`, `CONTROLLER_CLASSES` |
+| `Phil\RouteAccessCheckBundle\Infrastructure\DependencyInjection\ProductionReviewPass` | Tells the production settings whether the profiler is enabled and which proxies are trusted |
+| `Phil\RouteAccessCheckBundle\Infrastructure\DependencyInjection\ProductionSettingsFactory` | Builds the production settings when the command runs: `create()` |
 | `Phil\RouteAccessCheckBundle\Infrastructure\DependencyInjection\SecurityMapPass` | Reads the firewalls, the `access_control` entries and the controller classes into parameters |
 | `Phil\RouteAccessCheckBundle\Infrastructure\Console\CheckRouteAccessCommand` | `phil:route-access:check`; `DEFAULT_BASELINE` |
 
@@ -17,6 +19,7 @@
 | `Phil\RouteAccessCheck\Security\SecurityMap` | The security configuration |
 | `Phil\RouteAccessCheck\Detector\SecurityAttributeDetector`, `PublicRouteDetector`, `SecurityConfigDetector` | The detectors, tagged |
 | `Phil\RouteAccessCheck\Format\TextFormatter`, `JsonFormatter`, `GitHubFormatter`, `JunitFormatter` | The formats, tagged |
+| `Phil\RouteAccessCheck\Production\ProductionSettings`, `Phil\RouteAccessCheck\Production\ProductionReview` | The production review, tagged; in the environments of `production.environments` only |
 | `Phil\RouteAccessCheckBundle\Infrastructure\Console\CheckRouteAccessCommand` | The command, tagged `console.command` |
 
 All of them exist only in the environments of `phil_route_access_check.environments`.
@@ -27,6 +30,7 @@ All of them exist only in the environments of `phil_route_access_check.environme
 |---|---|---|
 | `phil_route_access_check.detector` | the detectors the check asks | `Phil\RouteAccessCheck\Contract\AccessRuleDetector` |
 | `phil_route_access_check.formatter` | the formats of `--format` | `Phil\RouteAccessCheck\Contract\ReportFormatter` |
+| `phil_route_access_check.review` | the reviews of the application as a whole | `Phil\RouteAccessCheck\Contract\RouteCollectionReview` |
 
 ## Parameters
 

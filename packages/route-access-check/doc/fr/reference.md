@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=e144252e47ffa8793637b5b839ba7d2e2a25e5861260d6e0c6f5ea1e2f067095 -->
+<!-- phil-dev source-sha256=ab8f9ce8b44b2cde4f2ed9ae2c3a1d9816b1d619cbbd36934e8ce30e89a56478 -->
 # Référence
 
 | Type | Genre | Rôle |
 |---|---|---|
 | `Phil\RouteAccessCheck\Attribute\PublicRoute` | attribut | Un contrôleur ou une action publique exprès : `reason`, `MAX_REASON_LENGTH` |
-| `Phil\RouteAccessCheck\RouteAccessChecker` | `final readonly class` | La vérification : `check(RouteCollection, Baseline)` |
+| `Phil\RouteAccessCheck\RouteAccessChecker` | `final readonly class` | La vérification, ses détecteurs et ses revues : `check(RouteCollection, Baseline)` |
 | `Phil\RouteAccessCheck\RouteReader` | `final readonly class` | Une route lue en `AnalysedRoute` : `read()` |
 | `Phil\RouteAccessCheck\AnalysedRoute` | `final readonly class` | Une route telle que la voient les détecteurs : `methods`, `controller`, `samplePath`, `sampleHost`, `exactSample`, `otherSamples`, `path()`, `host()`, `acceptsAnyMethod()`, `USUAL_METHODS`, `ANY_OTHER_METHOD` |
 | `Phil\RouteAccessCheck\RouteSample` | `final readonly class` | Les chemins et les hôtes d'exemple d'une route : `all()`, `of()` (le premier), `MAX_SAMPLES` |
@@ -34,6 +34,9 @@
 | `Phil\RouteAccessCheck\Contract\AccessRuleDetector` | interface | Une source de règles : `detect()` |
 | `Phil\RouteAccessCheck\Contract\RuleInventory` | interface | Les règles déclarées avant les routes : `declaredRules()` |
 | `Phil\RouteAccessCheck\Contract\ConfigurationReview` | interface | Les faiblesses de la configuration dans son ensemble : `configurationWarnings()` |
+| `Phil\RouteAccessCheck\Contract\RouteCollectionReview` | interface | Une revue de l'application d'après ses routes : `configurationWarnings(RouteCollection)` |
+| `Phil\RouteAccessCheck\Production\ProductionReview` | `final readonly class` | Ce qu'expose la production : `DEBUG`, `PROFILER`, `PROFILER_ROUTES`, `API_DOCUMENTATION`, `TRUSTED_PROXIES`, `SOURCE_MAPS`, `SOURCE_MAP_SCAN_STOPPED`, `UNREADABLE_PUBLIC_DIRECTORY`, `PROFILER_PATHS`, `API_DOCUMENTATION_PATHS`, `MAX_SCANNED_ENTRIES`, `LISTED_SOURCE_MAPS` |
+| `Phil\RouteAccessCheck\Production\ProductionSettings` | `final readonly class` | Ce que lit la revue : `debug`, `profiler`, `trustedProxies`, `publicDirectory` |
 | `Phil\RouteAccessCheck\Contract\ReportFormatter` | interface | Un format : `name()`, `format()` |
 | `Phil\RouteAccessCheck\Exception\RouteAccessCheckException` | interface | Toutes les exceptions de la bibliothèque |
 | `Phil\RouteAccessCheck\Exception\InvalidBaseline` | `final class` | Une ligne de base que la bibliothèque ne peut pas lire |

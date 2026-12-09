@@ -28,6 +28,7 @@ reflection: symfony/security-http is not a dependency. Nothing runs in productio
 | Firewalls and `access_control` entries matched per method label, first match wins | Implemented and tested |
 | Conflicts, uncovered methods, unused `access_control` entries | Implemented and tested |
 | A warning when `access_control` does not end with a default deny on `^/` | Implemented and tested |
+| Production review: `APP_DEBUG`, the profiler and its routes, source maps, API documentation, `trusted_proxies` | Implemented and tested |
 | Baseline, text, JSON, GitHub annotations and JUnit reports | Implemented and tested |
 | Custom detectors and formats through interfaces | Implemented and tested |
 | A Symfony console command over the router and the security configuration | Implemented in `phil/route-access-check-bundle` |
@@ -40,6 +41,7 @@ reflection: symfony/security-http is not a dependency. Nothing runs in productio
 | [Installation](doc/installation.md) | Requirements, installing, running a check without Symfony's kernel. |
 | [Access rules](doc/access-rules.md) | Each source of rules, how it is read, and how a route's status is decided. |
 | [Public routes](doc/public-routes.md) | `#[PublicRoute]`, the route option, and when a route is public without them. |
+| [Production review](doc/production.md) | Debug mode, profiler, source maps, API documentation and trusted proxies of a deployment. |
 | [Reports and baseline](doc/reports.md) | The four formats, the warnings, the baseline file. |
 | [Extension points](doc/extension-points.md) | Detectors and formats of the application's own. |
 | [Exceptions](doc/exceptions.md) | `RouteAccessCheckException` and its three exceptions. |

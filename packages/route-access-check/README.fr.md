@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8a14429a014bfca4b92bc4d7bc02558e08b36cce650c465544daa41559ac4912 -->
+<!-- phil-dev source-sha256=4988a9d9faa4c81cc99c919f660f67ca0ab0be8695cc6f702a563ce5f1ce6abd -->
 # phil/route-access-check
 
 **Chaque route a une règle d'accès, ou dit pourquoi elle est publique : c'est vérifié en intégration continue, avant
@@ -33,6 +33,7 @@ la vérification est un outil de développement et d'intégration continue.
 | Pare-feu et entrées `access_control` comparés par libellé de méthode, la première correspondance l'emporte | Implémenté et testé |
 | Conflits, méthodes non couvertes, entrées `access_control` inutilisées | Implémenté et testé |
 | Un avertissement quand `access_control` ne se termine pas par un refus par défaut sur `^/` | Implémenté et testé |
+| Revue de production : `APP_DEBUG`, profileur et ses routes, source maps, documentation d'API, `trusted_proxies` | Implémenté et testé |
 | Ligne de base, rapports texte, JSON, annotations GitHub et JUnit | Implémenté et testé |
 | Détecteurs et formats sur mesure par des interfaces | Implémenté et testé |
 | Une commande console Symfony sur le routeur et la configuration de sécurité | Implémenté dans `phil/route-access-check-bundle` |
@@ -45,6 +46,7 @@ la vérification est un outil de développement et d'intégration continue.
 | [Installation](doc/fr/installation.md) | Prérequis, installation, lancer une vérification sans le noyau de Symfony. |
 | [Règles d'accès](doc/fr/access-rules.md) | Chaque source de règles, sa lecture, et comment l'état d'une route est décidé. |
 | [Routes publiques](doc/fr/public-routes.md) | `#[PublicRoute]`, l'option de route, et quand une route est publique sans eux. |
+| [Revue de production](doc/fr/production.md) | Mode débogage, profileur, source maps, documentation d'API et mandataires de confiance d'un déploiement. |
 | [Rapports et ligne de base](doc/fr/reports.md) | Les quatre formats, les avertissements, le fichier de ligne de base. |
 | [Points d'extension](doc/fr/extension-points.md) | Les détecteurs et les formats propres à l'application. |
 | [Exceptions](doc/fr/exceptions.md) | `RouteAccessCheckException` et ses trois exceptions. |
