@@ -285,6 +285,18 @@ final class SpamProtectionTypeExtensionTest extends TestCase
         self::assertSame([], $this->limiter->counts);
     }
 
+    public function testTheRateLimitReadsTheKeysTheClientHadUnderThePreviousSecrets(): void
+    {
+        $requests = new RequestStack([Request::create('/', server: ['REMOTE_ADDR' => '203.0.113.7'])]);
+        $form = Forms::createFormFactoryBuilder()
+            ->addTypeExtension(new SpamProtectionTypeExtension($this->inspector(), new ClientKey($requests, 'k', 'old')))
+            ->getFormFactory()
+            ->createNamed('contact', FormType::class, null, ['spam_protection' => true]);
+        $form->submit([SpamProtectionTypeExtension::HONEYPOT => '']);
+
+        self::assertSame(['contact|'.new ClientKey($requests, 'old')->current()], $this->limiter->formerRead);
+    }
+
     public function testTheOptionIsABooleanOrAnArray(): void
     {
         $this->expectException(InvalidOptionsException::class);

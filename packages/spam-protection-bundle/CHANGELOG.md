@@ -6,6 +6,22 @@ All notable changes to `phil/spam-protection-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- The configuration `previous_secrets`: the secrets `secret` replaced, newest first, seven at most. They still read
+  the tokens signed under them, through `TokenCodec` of `phil/spam-protection` 0.2, so that rotating the secret keeps
+  the forms already rendered; `SubmissionInspector::configured()` takes them as its last argument.
+- `ClientKey` takes the previous secrets after the active one, and `ClientKey::former()` gives the keys the client had
+  under them; `Submission::$formerClients` carries them to the rate limit.
+
+### Changed
+
+- `SubmissionRateLimiter::consume()` takes a third parameter, `array $formerClients = []`: a limiter of your own adds
+  it. `SymfonySubmissionRateLimiter` reads each former key with a request of no token and refuses when one has used up
+  its limit, so that rotating the secret never frees a client over its limit.
+
 ## 0.3.2-alpha - 2026-12-01
 
 ### Security

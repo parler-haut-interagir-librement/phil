@@ -194,6 +194,22 @@ final class AdaptersTest extends TestCase
         self::assertFalse($limiter->consume('a', 'bc'));
     }
 
+    /**
+     * A key the client had before a rotation is read, never counted: one at its limit refuses, one below it does not.
+     */
+    public function testAFormerClientKeyAtItsLimitRefuses(): void
+    {
+        $limiter = new SymfonySubmissionRateLimiter(new RateLimiterFactory(['id' => 'forms', 'policy' => 'fixed_window', 'limit' => 2, 'interval' => '1 hour'], new InMemoryStorage()));
+
+        self::assertTrue($limiter->consume('contact', 'old'));
+        self::assertTrue($limiter->consume('contact', 'new', ['old']));
+        self::assertTrue($limiter->consume('contact', 'old'), 'Reading the former key did not count against it.');
+        self::assertFalse($limiter->consume('contact', 'newer', ['other', 'old']));
+        self::assertTrue($limiter->consume('signup', 'newer', ['old']));
+        self::assertTrue($limiter->consume('contact', 'new', ['unknown']));
+        self::assertFalse($limiter->consume('contact', 'new', ['unknown']), 'The key of the request is still counted.');
+    }
+
     public function testTheClientKeyIsAKeyedHashOfTheAddress(): void
     {
         self::assertNull(new ClientKey(new RequestStack(), 'secret')->current());
@@ -207,6 +223,23 @@ final class AdaptersTest extends TestCase
         $requests->push(new Request());
 
         self::assertNull($key->current());
+    }
+
+    public function testTheFormerClientKeysAreTheHashesUnderThePreviousSecrets(): void
+    {
+        $requests = new RequestStack([Request::create('/', server: ['REMOTE_ADDR' => '2001:db8:1:2::9'])]);
+        $hash = static fn (string $secret): string => hash_hmac('sha256', '2001:db8:1:2::/64', hash_hkdf('sha256', $secret, 32, 'phil_spam_protection.client_key'));
+        $key = new ClientKey($requests, 'secret', 'previous', 'oldest');
+
+        self::assertSame($hash('secret'), $key->current());
+        self::assertSame([$hash('previous'), $hash('oldest')], $key->former());
+        self::assertSame([], new ClientKey($requests, 'secret')->former());
+        self::assertSame([$hash('previous')], new ClientKey($requests, 'secret', ...['named' => 'previous'])->former(), 'A list, even from named arguments.');
+        self::assertSame([], new ClientKey(new RequestStack(), 'secret', 'previous')->former());
+
+        $requests->push(new Request());
+
+        self::assertSame([], $key->former());
     }
 
     /**

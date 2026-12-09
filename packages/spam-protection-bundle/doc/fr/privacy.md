@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=237e7ac56c9afafd39ae8a1a36bd91da57d98a047a699c98fc9d8aa2117c7c9a -->
+<!-- phil-dev source-sha256=1f4f18abed48abbea849a758073064d23cca85ce40cdd34c896b4a1dd9c18b34 -->
 # Vie privée
 
 | Donnée | Gardée | Pendant combien de temps |
@@ -13,7 +13,8 @@ empreinte localement et écrit un nombre dans le formulaire.
 
 L'empreinte du client est un HMAC-SHA256 sous une clé dérivée du secret de l'application par HKDF-SHA256 sous
 `phil_spam_protection.client_key`, qu'aucun autre usage du secret ne partage : on ne peut pas la ramener à une adresse
-sans le secret, et elle change avec lui. Une adresse IPv6 est hachée sous la forme de son `/64`, le bloc qu'un hôte
-reçoit et dans lequel il peut faire tourner ses adresses librement, pour qu'en changer n'échappe pas à la limite de
-débit ; une adresse IPv4 écrite en IPv6 (`::ffff:203.0.113.7`) est hachée comme l'adresse IPv4. Le jeton contient la
-portée, une date et un nonce aléatoire — rien sur la personne.
+sans le secret, et elle change avec lui ; pendant un changement de secret, les empreintes sous `previous_secrets` sont
+calculées pour lire les comptes déjà tenus, jamais pour en écrire de nouveaux. Une adresse IPv6 est hachée sous la forme
+de son `/64`, le bloc qu'un hôte reçoit et dans lequel il peut faire tourner ses adresses librement, pour qu'en changer
+n'échappe pas à la limite de débit ; une adresse IPv4 écrite en IPv6 (`::ffff:203.0.113.7`) est hachée comme l'adresse
+IPv4. Le jeton contient la portée, une date et un nonce aléatoire — rien sur la personne.
