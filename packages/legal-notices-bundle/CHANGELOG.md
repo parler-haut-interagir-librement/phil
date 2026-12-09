@@ -10,6 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.0-alpha.
 
+### Changed
+
+- Requires `phil/legal-notices` 0.2.0-alpha, released the same day; earlier versions are no longer accepted.
+
 ### Added
 
 - The retention of the backups in the privacy policy, read from the rotation of phil/backup-bundle when the container

@@ -12,6 +12,7 @@ The next version is 0.4.0-alpha.
 
 ### Changed
 
+- Requires `phil/spam-protection-bundle` 0.4.0-alpha, released the same day; earlier versions are no longer accepted.
 - A sealed value names its algorithm: `KeyManagementFieldSealer` seals in format 3, whose envelope starts with the
   format byte and a byte of algorithm, `1` for the KeyManagement component's envelope encryption, both authenticated
   with the value ahead of its context (DM-1, cryptographic agility). Values of format 2 still open; values of format 3

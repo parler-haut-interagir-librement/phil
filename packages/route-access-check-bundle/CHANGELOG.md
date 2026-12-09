@@ -10,6 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.0-alpha.
 
+### Changed
+
+- Requires `phil/route-access-check` 0.3.0-alpha, released the same day; earlier versions are no longer accepted.
+
 ### Added
 
 - The production review of phil/route-access-check in the environments of `production.environments`, `prod` by

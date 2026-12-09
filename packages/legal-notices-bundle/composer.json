@@ -22,7 +22,7 @@
     "require": {
         "php": ">=8.5",
         "ext-intl": "*",
-        "phil/legal-notices": "^0.1.1@dev",
+        "phil/legal-notices": "^0.2@dev",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",
         "symfony/clock": "^8.2",

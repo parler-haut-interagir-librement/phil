@@ -26,7 +26,7 @@
         "ext-dom": "*",
         "ext-libxml": "*",
         "ext-mbstring": "*",
-        "phil/contact": "^0.1@dev",
+        "phil/contact": "^0.1.2@dev",
         "phil/phone": "^0.1.2@dev",
         "phil/url": "^0.1.6@dev",
         "symfony/http-client-contracts": "^3.8"
