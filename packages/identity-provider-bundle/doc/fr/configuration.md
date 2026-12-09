@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aa3b57b68af4ec85613e190dca28ba074f3700be26d28d71ab057282d5831f7b -->
+<!-- phil-dev source-sha256=e16f9c17ed7b7405ffba7eca391ceaa129b9e4b2a1d2e5aee240dca944b5f353 -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_identity_provider`. Chaque option a une valeur par défaut, sauf les
@@ -63,6 +63,8 @@ phil_identity_provider:
 | `open_routes` | `[]` | Les routes joignables avant la deuxième étape d'une connexion, par leur nom exact, comme la route de déconnexion ; en développement, `_wdt` et `_profiler` si la barre d'outils doit s'afficher. À côté d'elles, seuls le défi, le code qu'il envoie et la connexion par clé d'accès sont ouverts. |
 | `mailer.from` | `null` | L'expéditeur des courriels ; sans lui, rien n'est envoyé et les événements le sont quand même. |
 | `audit` | `auto` | `auto` écrit dans `phil/audit-bundle` quand il est installé, `none` nulle part, ou l'identifiant d'un `AuditRecorder`. |
+| `activity.log` | `auto` | Où lit la page d'[activité récente](activity.md) : `auto` lit `phil/audit-bundle` quand les événements y sont écrits, `none` désactive la page, ou l'identifiant d'un `ActivityLog`. |
+| `activity.days`, `activity.limit` | `90`, `50` | Jusqu'où la page remonte, de 1 à 3660 jours, et le plus d'événements qu'elle montre, de 1 à 500. |
 | `secrets.kms_key` | `null` | La clé du composant KeyManagement qui chiffre les secrets TOTP et les clés privées de signature. Avec les modules `totp` ou `oidc`, nulle, elle est refusée sauf si `secrets.allow_plaintext_secrets` vaut true ; une clé sans `symfony/key-management` est refusée. |
 | `secrets.allow_plaintext_secrets` | `false` | Si les secrets TOTP et les clés privées de signature peuvent être gardés en clair quand aucune clé n'est réglée, comme dans les tests ; les contrôles d'accès de la base sont alors leur seule protection. |
 | `secrets.encrypter`, `secrets.decrypter` | `key_management.encrypter`, `key_management.decrypter` | Les services du composant KeyManagement. |
@@ -81,6 +83,7 @@ phil_identity_provider:
 | `sessions` | activé | — | `phil_identity_session` |
 | `step_up` | activé | le `re_authentication_entry_point` du pare-feu | — |
 | `external` | désactivé | un paquet qui implémente `ExternalProvider` | `phil_identity_linked` |
+| `activity` | activé quand il y a un journal à lire | `activity.log` : `phil/audit-bundle` alimenté, ou un `ActivityLog` | — |
 | `oidc` | désactivé | `oidc.issuer` | `phil_identity_client`, `phil_identity_consent`, `phil_identity_code`, `phil_identity_token`, `phil_identity_signing_key` |
 
 ## Options de chaque module

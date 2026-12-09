@@ -61,6 +61,8 @@ phil_identity_provider:
 | `open_routes` | `[]` | Routes reachable before the second step of a sign-in, by their exact names, such as the logout route; in development, `_wdt` and `_profiler` if the toolbar should show. Beside them, only the challenge, the code it posts and the sign-in with a passkey are open. |
 | `mailer.from` | `null` | The sender of the emails; without it, nothing is sent and the events still are. |
 | `audit` | `auto` | `auto` writes to `phil/audit-bundle` when it is installed, `none` nowhere, or the id of an `AuditRecorder`. |
+| `activity.log` | `auto` | Where the [recent activity](activity.md) page reads: `auto` reads `phil/audit-bundle` when the events are written there, `none` turns the page off, or the id of an `ActivityLog`. |
+| `activity.days`, `activity.limit` | `90`, `50` | How far back the page reads, 1 to 3660 days, and the most events it shows, 1 to 500. |
 | `secrets.kms_key` | `null` | The key of the KeyManagement component that encrypts TOTP secrets and private signing keys. With the modules `totp` or `oidc`, null is refused unless `secrets.allow_plaintext_secrets` is true; a key without `symfony/key-management` is refused. |
 | `secrets.allow_plaintext_secrets` | `false` | Whether TOTP secrets and private signing keys may be kept in clear when no key is set, as in tests; the access controls of the database are then their only protection. |
 | `secrets.encrypter`, `secrets.decrypter` | `key_management.encrypter`, `key_management.decrypter` | The services of the KeyManagement component. |
@@ -79,6 +81,7 @@ phil_identity_provider:
 | `sessions` | on | — | `phil_identity_session` |
 | `step_up` | on | the firewall's `re_authentication_entry_point` | — |
 | `external` | off | a package implementing `ExternalProvider` | `phil_identity_linked` |
+| `activity` | on when there is a log to read | `activity.log`: `phil/audit-bundle` written to, or an `ActivityLog` | — |
 | `oidc` | off | `oidc.issuer` | `phil_identity_client`, `phil_identity_consent`, `phil_identity_code`, `phil_identity_token`, `phil_identity_signing_key` |
 
 ## Options of each module

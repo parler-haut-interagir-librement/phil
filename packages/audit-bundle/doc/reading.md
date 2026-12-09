@@ -141,6 +141,26 @@ In a tenant — when the `TenantScope` port gives one, as it does with `phil/ten
 ([integrations.md](integrations.md)) — every read is held to that tenant's rows, whatever tenant the query names, and
 `row()` answers `null` for a row of another tenant. Outside any tenant the log is read whole.
 
+### The recent events of an account
+
+An account's own trail — its sign-ins, its devices, its sensitive changes — is a query by actor, read the latest
+first and stopped once enough rows are read: `each()` reads the next page only when the caller asks for it.
+
+```php
+$query = AuditQuery::all()
+    ->byActor($account->id())
+    ->inSegment('identity')
+    ->withAction('identity.', true)
+    ->between($clock->now()->modify('-90 days'), null);
+
+foreach ($log->each($query) as $row) {
+    // stop when the page holds enough
+}
+```
+
+`phil/identity-provider-bundle` reads its recent activity page this way, from the rows its `AuditBundleRecorder`
+wrote.
+
 ## The state of the chain: `ChainStatus`
 
 | Method | Returns |

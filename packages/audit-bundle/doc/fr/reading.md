@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=87bc3dbd7cdd0cb1488040a76cb4097151dd99d0260ac776df62c9421376d0a6 -->
+<!-- phil-dev source-sha256=8d74775a411473f7dfa0e4a2c10638eb26b6d593803ade4c8431e695bc840393 -->
 # Lire le journal
 
 Le bundle relit sa propre piste sous forme de services d'application : des pages de lignes trouvées par qui a agi, ce
@@ -149,6 +149,27 @@ Dans un locataire — quand le port `TenantScope` en donne un, comme avec `phil/
 ([integrations.md](integrations.md)) —, chaque lecture est limitée aux lignes de ce locataire, quel que soit le
 locataire que nomme la requête, et `row()` répond `null` pour une ligne d'un autre locataire. Hors de tout locataire,
 le journal est lu en entier.
+
+### Les événements récents d'un compte
+
+La piste propre à un compte — ses connexions, ses appareils, ses changements sensibles — est une requête par acteur,
+lue du plus récent au plus ancien et arrêtée dès que l'on a assez de lignes : `each()` ne lit la page suivante que si
+l'appelant la demande.
+
+```php
+$query = AuditQuery::all()
+    ->byActor($account->id())
+    ->inSegment('identity')
+    ->withAction('identity.', true)
+    ->between($clock->now()->modify('-90 days'), null);
+
+foreach ($log->each($query) as $row) {
+    // stop when the page holds enough
+}
+```
+
+`phil/identity-provider-bundle` lit ainsi sa page d'activité récente, à partir des lignes que son
+`AuditBundleRecorder` a écrites.
 
 ## L'état de la chaîne : `ChainStatus`
 

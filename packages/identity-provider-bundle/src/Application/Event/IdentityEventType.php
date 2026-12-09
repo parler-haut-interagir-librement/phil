@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\IdentityProviderBundle\Application\Event;
 
+use Phil\IdentityProviderBundle\Application\Activity\ActivityKind;
+
 /**
  * What happened to an account. The value is the action written to the audit trail.
  */
@@ -47,4 +49,24 @@ enum IdentityEventType: string
     case ClientRegistered = 'identity.oidc.client_registered';
     case ClientKeysReplaced = 'identity.oidc.client_keys_replaced';
     case SigningKeyRotated = 'identity.oidc.key_rotated';
+
+    /**
+     * Where the recent activity page shows the event; `null` for an event it leaves out: those without an account,
+     * the routine ones of the provider (tokens issued and revoked by clients) and those that follow from another shown.
+     */
+    public function activityKind(): ?ActivityKind
+    {
+        return match ($this) {
+            self::SessionOpened, self::SessionClosed, self::SignInFailed, self::AccountLocked, self::RiskySignIn,
+            self::RecoveryCodeUsed, self::LoginLinkSent, self::TokenReuseDetected => ActivityKind::SignIn,
+            self::PasskeyAdded, self::PasskeyRemoved, self::TotpEnabled, self::TotpDisabled, self::PhoneVerified,
+            self::PhoneRemoved, self::IdentityLinked, self::IdentityUnlinked => ActivityKind::Device,
+            self::AccountRegistered, self::RegistrationForKnownEmail, self::EmailChangeRequested, self::EmailChanged,
+            self::AccountStateChanged, self::AddressSet, self::AddressRemoved, self::LinksRevoked, self::PasswordChanged,
+            self::PasswordResetRequested, self::PasswordReset, self::RecoveryCodesGenerated, self::ConsentGranted,
+            self::ConsentWithdrawn => ActivityKind::Change,
+            self::EmailVerified, self::AddressVerified, self::AccountErased, self::TokensIssued, self::TokenRevoked,
+            self::ClientRegistered, self::ClientKeysReplaced, self::SigningKeyRotated => null,
+        };
+    }
 }

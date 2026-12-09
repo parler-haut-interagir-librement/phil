@@ -6,11 +6,14 @@ namespace Phil\IdentityProviderBundle\Infrastructure\DependencyInjection;
 
 use DateMalformedStringException;
 use DateTimeImmutable;
+use Phil\AuditBundle\Application\AuditLog;
 use Phil\AuditBundle\Application\AuditTrail;
+use Phil\AuditBundle\Application\Contract\PayloadReader;
 use Phil\IdentityProviderBundle\Application\AccountAddresses;
 use Phil\IdentityProviderBundle\Application\AccountErasure;
 use Phil\IdentityProviderBundle\Application\AccountLinks;
 use Phil\IdentityProviderBundle\Application\Accounts;
+use Phil\IdentityProviderBundle\Application\Activity\RecentActivity;
 use Phil\IdentityProviderBundle\Application\Contract\AccountIdGenerator;
 use Phil\IdentityProviderBundle\Application\Contract\AccountMailer;
 use Phil\IdentityProviderBundle\Application\Contract\AddressCanonicalizer;
@@ -59,6 +62,7 @@ use Phil\IdentityProviderBundle\Domain\Oidc\SubjectType;
 use Phil\IdentityProviderBundle\Domain\Security\LockoutPolicy;
 use Phil\IdentityProviderBundle\Domain\Security\RecoveryCodes;
 use Phil\IdentityProviderBundle\Domain\WebAuthn\RelyingParty;
+use Phil\IdentityProviderBundle\Infrastructure\Audit\AuditBundleActivityLog;
 use Phil\IdentityProviderBundle\Infrastructure\Audit\AuditBundleRecorder;
 use Phil\IdentityProviderBundle\Infrastructure\Audit\NullAuditRecorder;
 use Phil\IdentityProviderBundle\Infrastructure\Console\CreateClientCommand;
@@ -82,6 +86,7 @@ use Phil\IdentityProviderBundle\Infrastructure\Doctrine\DoctrineSigningKeyReposi
 use Phil\IdentityProviderBundle\Infrastructure\Doctrine\DoctrineTransactions;
 use Phil\IdentityProviderBundle\Infrastructure\Federation\ExternalProviders;
 use Phil\IdentityProviderBundle\Infrastructure\Http\AccountController;
+use Phil\IdentityProviderBundle\Infrastructure\Http\ActivityController;
 use Phil\IdentityProviderBundle\Infrastructure\Http\AuthenticatorRouteController;
 use Phil\IdentityProviderBundle\Infrastructure\Http\ExternalController;
 use Phil\IdentityProviderBundle\Infrastructure\Http\LoginLinkController;
@@ -199,6 +204,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
  *     oidc: array{issuer: ?string, algorithm: string, code_lifetime: positive-int, access_token_lifetime: positive-int, id_token_lifetime: positive-int, refresh_token_lifetime: positive-int, key_activation_delay: non-negative-int, retired_key_retention: non-negative-int, allow_localhost: bool, lock_factory: string, signing_keys: array{source: string, automatic_rotation: bool, files: list<array{path: string, kid: ?string}>, sealed: bool, service: ?string}, extra_scopes: list<string>, client_authentication: array{methods: non-empty-list<string>, clock_skew: int<0, 300>, assertion_max_lifetime: int<1, 3600>, legacy_assertion_audiences: bool}, require_nonce_without_pkce: bool, refresh_token_bound_to_session: bool, session_max_age: ?positive-int, id_token: array{acr: ?string, idp: ?string, session_start: bool}, subject: array{type: string, salt: ?string}, backchannel_logout: array{enabled: bool, bus: string, http_client: string, timeout: positive-int}},
  *     secrets: array{kms_key: ?string, allow_plaintext_secrets: bool, encrypter: string, decrypter: string},
  *     audit: string,
+ *     activity: array{log: string, days: positive-int, limit: positive-int},
  * }
  */
 final class IdentityProviderServices
@@ -302,6 +308,12 @@ final class IdentityProviderServices
         self::assertSecrets($modules, $config['secrets'], interface_exists(EncrypterInterface::class));
         $clock = new Reference($config['clock']);
 
+        $activity = self::activityLog($container, $config);
+
+        if (null !== $activity) {
+            $modules[] = Modules::ACTIVITY;
+        }
+
         $container->register(Modules::class, Modules::class)->setArguments([$modules]);
         self::stores($container, $config, self::LINKS_STORED === $config['links']['mode'] ? [...$modules, self::STORED_LINKS] : $modules);
         self::common($container, $config, $clock);
@@ -313,7 +325,48 @@ final class IdentityProviderServices
         }
 
         self::erasure($container, $clock);
+
+        if (null !== $activity) {
+            $container->register(RecentActivity::class, RecentActivity::class)
+                ->setArguments([new Reference($activity), $clock, $config['activity']['days'], $config['activity']['limit']])
+                ->setPublic(true);
+        }
+
         self::pages($container, $config, $modules);
+    }
+
+    /**
+     * The log the recent activity page reads, `null` when there is none: with "auto", phil/audit-bundle's when the
+     * events are written there — "audit" on "auto" and the trail registered —, since a recorder of the application
+     * writes where the bundle cannot know.
+     *
+     * @param Config $config
+     */
+    private static function activityLog(ContainerBuilder $container, array $config): ?string
+    {
+        $log = $config['activity']['log'];
+
+        if ('none' === $log) {
+            return null;
+        }
+
+        if ('auto' !== $log) {
+            return $log;
+        }
+
+        if ('auto' !== $config['audit'] || !self::hasAuditTrail($container) || !$container->hasDefinition(AuditLog::class)) {
+            return null;
+        }
+
+        $container->register(AuditBundleActivityLog::class, AuditBundleActivityLog::class)
+            ->setArguments([new Reference(AuditLog::class), new Reference(PayloadReader::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)]);
+
+        return AuditBundleActivityLog::class;
+    }
+
+    private static function hasAuditTrail(ContainerBuilder $container): bool
+    {
+        return class_exists(AuditTrail::class) && $container->hasDefinition(AuditTrail::class);
     }
 
     /**
@@ -434,8 +487,9 @@ final class IdentityProviderServices
         if ('none' === $config['audit']) {
             $container->register(AuditRecorder::class, NullAuditRecorder::class);
         } elseif ('auto' === $config['audit']) {
-            $container->register(AuditRecorder::class, class_exists(AuditTrail::class) && $container->hasDefinition(AuditTrail::class) ? AuditBundleRecorder::class : NullAuditRecorder::class)
-                ->setArguments(class_exists(AuditTrail::class) && $container->hasDefinition(AuditTrail::class) ? [new Reference(AuditTrail::class)] : []);
+            $trail = self::hasAuditTrail($container);
+            $container->register(AuditRecorder::class, $trail ? AuditBundleRecorder::class : NullAuditRecorder::class)
+                ->setArguments($trail ? [new Reference(AuditTrail::class)] : []);
         } else {
             $container->setAlias(AuditRecorder::class, $config['audit']);
         }
@@ -867,6 +921,10 @@ final class IdentityProviderServices
 
         if (\in_array(Modules::SESSIONS, $modules, true)) {
             self::controller($container, SessionController::class, [$pages, new Reference(Sessions::class), $optional(Authorization::class)]);
+        }
+
+        if (\in_array(Modules::ACTIVITY, $modules, true)) {
+            self::controller($container, ActivityController::class, [$pages, new Reference(RecentActivity::class), $optional(Sessions::class)]);
         }
 
         if (\in_array(Modules::STEP_UP, $modules, true)) {
