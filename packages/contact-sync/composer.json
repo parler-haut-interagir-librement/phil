@@ -1,0 +1,62 @@
+{
+    "name": "phil/contact-sync",
+    "description": "Keep an application's contact cards in step with an address book on Nextcloud, iCloud, Fastmail or any CardDAV server: only what changed is read, and a card changed on both sides is kept twice for review.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "carddav",
+        "vcard",
+        "contacts",
+        "address-book",
+        "sync",
+        "webdav",
+        "rfc6578"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-dom": "*",
+        "ext-libxml": "*",
+        "ext-mbstring": "*",
+        "phil/contact": "^0.1@dev",
+        "phil/phone": "^0.1.2@dev",
+        "phil/url": "^0.1.6@dev",
+        "symfony/http-client-contracts": "^3.8"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.4",
+        "symfony/http-client": "^8.2"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\ContactSync\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\ContactSync\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "policy": {
+            "advisories": {
+                "block": true
+            }
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}
