@@ -409,6 +409,7 @@ final class PreordersTest extends TestCase
         $preorders = new Preorders($this->store, $this->billing, $this->clock, $this->dispatcher, new DateInterval('P1D'));
         $preorders->announce('deck', new DateTimeImmutable('2027-03-01 UTC'));
         $preorders->place(Orders::placed('1'), 'deck', Deposit::none());
+
         $this->clock->modify('+1 minute');
         $preorders->place(Orders::placed('2'), 'deck', Deposit::none());
 
@@ -471,38 +472,39 @@ final class PreordersTest extends TestCase
     {
         $this->preorders->announce('deck', new DateTimeImmutable('2027-03-01 UTC'));
 
-        self::assertEquals(self::cad(2_000), $this->preorders->place(Orders::placed('1', ['box' => 2]), 'deck', Deposit::none())->announcedTotal());
-        self::assertEquals(self::cad(3_000), $this->preorders->change(Orders::placed('1', ['box' => 3]))->announcedTotal());
-        self::assertEquals(self::cad(3_000), $this->store->findPreorder('1')?->announcedTotal());
+        self::assertEquals($this->cad(2_000), $this->preorders->place(Orders::placed('1', ['box' => 2]), 'deck', Deposit::none())->announcedTotal());
+        self::assertEquals($this->cad(3_000), $this->preorders->change(Orders::placed('1', ['box' => 3]))->announcedTotal());
+        self::assertEquals($this->cad(3_000), $this->store->findPreorder('1')?->announcedTotal());
     }
 
     public function testTheBalanceNeverAsksMoreThanTheAnnouncedTotal(): void
     {
         $this->preorders->announce('deck', new DateTimeImmutable('2027-03-01 UTC'));
         $this->preorders->place(Orders::placed('1', ['box' => 2]), 'deck', Deposit::share(2_000));
+
         $repriced = Orders::placed('1', ['box' => 3]);
 
-        $this->billing->due['1'] = self::cad(400);
-        self::assertEquals(self::cad(400), $this->preorders->amountDue($repriced));
+        $this->billing->due['1'] = $this->cad(400);
+        self::assertEquals($this->cad(400), $this->preorders->amountDue($repriced));
 
         $this->preorders->release('deck');
         $this->preorders->release('deck');
 
-        $this->billing->due['1'] = self::cad(2_600);
-        self::assertEquals(self::cad(1_600), $this->preorders->amountDue($repriced));
+        $this->billing->due['1'] = $this->cad(2_600);
+        self::assertEquals($this->cad(1_600), $this->preorders->amountDue($repriced));
 
-        $this->billing->due['1'] = self::cad(1_600);
-        self::assertEquals(self::cad(1_600), $this->preorders->amountDue(Orders::placed('1', ['box' => 2])));
+        $this->billing->due['1'] = $this->cad(1_600);
+        self::assertEquals($this->cad(1_600), $this->preorders->amountDue(Orders::placed('1', ['box' => 2])));
     }
 
     public function testAnOrderThatIsNoPreorderIsAskedWhatTheCoreAsks(): void
     {
-        $this->billing->due['9'] = self::cad(700);
+        $this->billing->due['9'] = $this->cad(700);
 
-        self::assertEquals(self::cad(700), $this->preorders->amountDue(Orders::placed('9', ['box' => 3])));
+        self::assertEquals($this->cad(700), $this->preorders->amountDue(Orders::placed('9', ['box' => 3])));
     }
 
-    private static function cad(int $minorUnits): Money
+    private function cad(int $minorUnits): Money
     {
         return Money::of($minorUnits, Currency::of('CAD'));
     }

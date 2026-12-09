@@ -118,11 +118,11 @@ final class PreorderTest extends TestCase
     {
         $preorder = Preorder::place('1', 'deck', [self::later('box')], Money::of(2_000, Currency::of('CAD')), new DateTimeImmutable());
 
-        $preorder->change([self::later('box', 3), $this->now('pdf')], self::cad(4_000));
+        $preorder->change([self::later('box', 3), $this->now('pdf')], $this->cad(4_000));
 
         self::assertSame(3, $preorder->lines()[0]->quantity);
         self::assertSame('pdf', $preorder->lines()[1]->reference);
-        self::assertEquals(self::cad(4_000), $preorder->announcedTotal());
+        self::assertEquals($this->cad(4_000), $preorder->announcedTotal());
     }
 
     public function testAClosedPreorderKeepsItsLines(): void
@@ -131,7 +131,7 @@ final class PreorderTest extends TestCase
         $preorder->withdraw(new DateTimeImmutable());
 
         $this->expectExceptionObject(PreorderRefused::preorder('1', PreorderState::Withdrawn, 'be changed'));
-        $preorder->change([self::later('box', 2)], self::cad(2_000));
+        $preorder->change([self::later('box', 2)], $this->cad(2_000));
     }
 
     public function testAChangeIsCheckedAsAPlacement(): void
@@ -139,7 +139,7 @@ final class PreorderTest extends TestCase
         $preorder = Preorder::place('1', 'deck', [self::later('box')], Money::of(2_000, Currency::of('CAD')), new DateTimeImmutable());
 
         $this->expectExceptionObject(InvalidPreorder::because('The pre-order 1 waits for nothing: at least one line is delivered on release.'));
-        $preorder->change([$this->now('box')], self::cad(2_000));
+        $preorder->change([$this->now('box')], $this->cad(2_000));
     }
 
     public function testAPreorderWaitsForSomething(): void
@@ -173,19 +173,19 @@ final class PreorderTest extends TestCase
     {
         $closed = new DateTimeImmutable('2027-01-01');
         $noticed = new DateTimeImmutable('2026-12-31');
-        $preorder = Preorder::restore('1', 'deck', [self::later('box')], new DateTimeImmutable('2026-12-01'), self::cad(1_500), PreorderState::Lapsed, $noticed, $closed);
+        $preorder = Preorder::restore('1', 'deck', [self::later('box')], new DateTimeImmutable('2026-12-01'), $this->cad(1_500), PreorderState::Lapsed, $noticed, $closed);
 
         self::assertSame(PreorderState::Lapsed, $preorder->state());
         self::assertSame($noticed, $preorder->noticedAt());
         self::assertSame($closed, $preorder->closedAt());
-        self::assertEquals(self::cad(1_500), $preorder->announcedTotal());
+        self::assertEquals($this->cad(1_500), $preorder->announcedTotal());
     }
 
     public function testThePlacementKeepsTheAnnouncedTotal(): void
     {
-        $preorder = Preorder::place('1', 'deck', [self::later('box')], self::cad(2_500), new DateTimeImmutable());
+        $preorder = Preorder::place('1', 'deck', [self::later('box')], $this->cad(2_500), new DateTimeImmutable());
 
-        self::assertEquals(self::cad(2_500), $preorder->announcedTotal());
+        self::assertEquals($this->cad(2_500), $preorder->announcedTotal());
         self::assertNull($preorder->noticedAt());
     }
 
@@ -201,21 +201,21 @@ final class PreorderTest extends TestCase
     #[DataProvider('totalsNotAnnounced')]
     public function testThePlacementAnnouncesAPositiveTotal(int $minorUnits): void
     {
-        $this->expectExceptionObject(InvalidPreorder::because(\sprintf('The pre-order 1 announces a positive total, not %s.', self::cad($minorUnits)->toDecimal())));
-        Preorder::place('1', 'deck', [self::later('box')], self::cad($minorUnits), new DateTimeImmutable());
+        $this->expectExceptionObject(InvalidPreorder::because(\sprintf('The pre-order 1 announces a positive total, not %s.', $this->cad($minorUnits)->toDecimal())));
+        Preorder::place('1', 'deck', [self::later('box')], $this->cad($minorUnits), new DateTimeImmutable());
     }
 
     public function testAChangeAnnouncesAPositiveTotal(): void
     {
-        $preorder = Preorder::place('1', 'deck', [self::later('box')], self::cad(2_000), new DateTimeImmutable());
+        $preorder = Preorder::place('1', 'deck', [self::later('box')], $this->cad(2_000), new DateTimeImmutable());
 
         $this->expectExceptionObject(InvalidPreorder::because('The pre-order 1 announces a positive total, not 0.00.'));
-        $preorder->change([self::later('box', 2)], self::cad(0));
+        $preorder->change([self::later('box', 2)], $this->cad(0));
     }
 
     public function testTheBuyerIsToldOnce(): void
     {
-        $preorder = Preorder::place('1', 'deck', [self::later('box')], self::cad(2_000), new DateTimeImmutable());
+        $preorder = Preorder::place('1', 'deck', [self::later('box')], $this->cad(2_000), new DateTimeImmutable());
         $at = new DateTimeImmutable('2027-03-01');
         $preorder->notice($at);
 
@@ -228,7 +228,7 @@ final class PreorderTest extends TestCase
 
     public function testNoBalanceBeforeTheNotice(): void
     {
-        $preorder = Preorder::place('1', 'deck', [self::later('box')], self::cad(2_000), new DateTimeImmutable());
+        $preorder = Preorder::place('1', 'deck', [self::later('box')], $this->cad(2_000), new DateTimeImmutable());
 
         try {
             $preorder->bill(new DateTimeImmutable('2027-03-01'));
@@ -263,18 +263,18 @@ final class PreorderTest extends TestCase
     #[DataProvider('guaranteedBalances')]
     public function testTheBalanceNeverAsksMoreThanAnnounced(int $total, int $coreDue, int $guaranteed): void
     {
-        $preorder = Preorder::place('1', 'deck', [self::later('box')], self::cad(2_000), new DateTimeImmutable());
+        $preorder = Preorder::place('1', 'deck', [self::later('box')], $this->cad(2_000), new DateTimeImmutable());
         $preorder->notice(new DateTimeImmutable('2027-03-01'));
         $preorder->bill(new DateTimeImmutable('2027-03-01'));
 
-        self::assertEquals(self::cad($guaranteed), $preorder->guaranteedAmountDue(self::cad($total), self::cad($coreDue)));
+        self::assertEquals($this->cad($guaranteed), $preorder->guaranteedAmountDue($this->cad($total), $this->cad($coreDue)));
     }
 
     public function testTheDepositStandsBeforeBilling(): void
     {
-        $preorder = Preorder::place('1', 'deck', [self::later('box')], self::cad(2_000), new DateTimeImmutable());
+        $preorder = Preorder::place('1', 'deck', [self::later('box')], $this->cad(2_000), new DateTimeImmutable());
 
-        self::assertEquals(self::cad(400), $preorder->guaranteedAmountDue(self::cad(3_000), self::cad(400)));
+        self::assertEquals($this->cad(400), $preorder->guaranteedAmountDue($this->cad(3_000), $this->cad(400)));
     }
 
     public function testALineBuysAtLeastOne(): void
@@ -309,7 +309,7 @@ final class PreorderTest extends TestCase
         return new PreorderLine($reference, $quantity, Delivery::OnRelease);
     }
 
-    private static function cad(int $minorUnits): Money
+    private function cad(int $minorUnits): Money
     {
         return Money::of($minorUnits, Currency::of('CAD'));
     }

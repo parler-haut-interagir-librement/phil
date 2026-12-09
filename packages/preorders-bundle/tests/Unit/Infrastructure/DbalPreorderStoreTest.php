@@ -97,6 +97,7 @@ final class DbalPreorderStoreTest extends PreorderStoreContract
         $store->saveRelease($deck);
         $first->notice($at);
         $first->bill($at);
+
         $store->savePreorder($first);
 
         self::assertSame(ReleaseState::Locked, $store->findRelease('deck')?->state());

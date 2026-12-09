@@ -70,6 +70,7 @@ abstract class PreorderStoreContract extends TestCase
 
         $preorder->change([new PreorderLine('product:bôx/2', 4, Delivery::OnRelease)], Money::of(9_007_199_254_740_993, Currency::of('JPY')));
         $preorder->notice(new DateTimeImmutable('2027-03-01 08:00:00.123456', new DateTimeZone('UTC')));
+
         $store->savePreorder($preorder);
 
         $kept = $store->findPreorder('1');
@@ -113,7 +114,7 @@ abstract class PreorderStoreContract extends TestCase
         $at = new DateTimeImmutable('2026-12-01 10:00:00', new DateTimeZone('UTC'));
 
         foreach (['a' => null, 'b' => '+1 hour', 'c' => null, 'd' => '+2 hours', 'e' => '+1 hour'] as $number => $noticed) {
-            $preorder = Preorder::place($number, 'deck', [new PreorderLine('x', 1, Delivery::OnRelease)], Money::of(2_000, Currency::of('CAD')), $at->modify('+'.\ord($number).' seconds'));
+            $preorder = Preorder::place($number, 'deck', [new PreorderLine('x', 1, Delivery::OnRelease)], Money::of(2_000, Currency::of('CAD')), $at->modify('+'.\ord($number[0]).' seconds'));
 
             if (null !== $noticed) {
                 $preorder->notice($at->modify($noticed));
@@ -124,13 +125,16 @@ abstract class PreorderStoreContract extends TestCase
 
         $other = Preorder::place('f', 'other', [new PreorderLine('x', 1, Delivery::OnRelease)], Money::of(2_000, Currency::of('CAD')), $at);
         $other->notice($at);
+
         $store->savePreorder($other);
         $billed = Preorder::place('g', 'deck', [new PreorderLine('x', 1, Delivery::OnRelease)], Money::of(2_000, Currency::of('CAD')), $at);
         $billed->notice($at);
         $billed->bill($at);
+
         $store->savePreorder($billed);
         $withdrawn = Preorder::place('h', 'deck', [new PreorderLine('x', 1, Delivery::OnRelease)], Money::of(2_000, Currency::of('CAD')), $at);
         $withdrawn->withdraw($at);
+
         $store->savePreorder($withdrawn);
 
         self::assertSame(['a', 'c'], $store->unnoticedPreorders('deck', 10));
