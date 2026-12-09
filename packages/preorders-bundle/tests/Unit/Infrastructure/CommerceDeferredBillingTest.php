@@ -52,14 +52,14 @@ final class CommerceDeferredBillingTest extends TestCase
         $sale = $this->sales->find('1');
         self::assertNotNull($sale);
         self::assertFalse($sale->isStockCommitted());
-        self::assertSame(200, $this->sales->amountDue($order)->minorUnits);
+        self::assertSame(200, $billing->amountDue($order)->minorUnits);
 
         $this->pay($order, 200);
         $this->sales->recordPayments($order, $this->at);
 
         self::assertSame(BillingOutcome::Called, $billing->bill('1', $this->at));
         self::assertSame(DeferredSaleState::BalanceDue, $sale->state());
-        self::assertSame(800, $this->sales->amountDue($order)->minorUnits);
+        self::assertSame(800, $billing->amountDue($order)->minorUnits);
         self::assertSame(BillingOutcome::Called, $billing->bill('1', $this->at));
     }
 

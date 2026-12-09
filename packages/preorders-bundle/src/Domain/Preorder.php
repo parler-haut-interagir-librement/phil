@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace Phil\PreordersBundle\Domain;
 
 use DateTimeImmutable;
+use Phil\Money\Money;
 use Phil\PreordersBundle\Domain\Exception\InvalidPreorder;
 use Phil\PreordersBundle\Domain\Exception\PreorderRefused;
 
 /**
  * An order that waits for one release: its lines, some delivered as soon as they are bought, the others once the
  * release is out and the order billed. One release per order keeps one deferred balance per order.
+ *
+ * The total announced to the buyer, when they placed or changed the order, is kept: it is the price guarantee, the
+ * most the balance asks however the order is priced at release. The release notice comes before the balance is called.
  */
 final class Preorder
 {
@@ -24,7 +28,9 @@ final class Preorder
         public readonly string $releaseKey,
         private array $lines,
         public readonly DateTimeImmutable $placedAt,
+        private Money $announcedTotal,
         private PreorderState $state,
+        private ?DateTimeImmutable $noticedAt,
         private ?DateTimeImmutable $closedAt,
     ) {
     }
@@ -34,9 +40,9 @@ final class Preorder
      *
      * @throws InvalidPreorder
      */
-    public static function place(string $orderNumber, string $releaseKey, array $lines, DateTimeImmutable $at): self
+    public static function place(string $orderNumber, string $releaseKey, array $lines, Money $announcedTotal, DateTimeImmutable $at): self
     {
-        return new self($orderNumber, $releaseKey, self::checked($orderNumber, $lines), $at, PreorderState::Open, null);
+        return new self($orderNumber, $releaseKey, self::checked($orderNumber, $lines), $at, self::checkedTotal($orderNumber, $announcedTotal), PreorderState::Open, null, null);
     }
 
     /**
@@ -46,9 +52,9 @@ final class Preorder
      *
      * @internal
      */
-    public static function restore(string $orderNumber, string $releaseKey, array $lines, DateTimeImmutable $placedAt, PreorderState $state, ?DateTimeImmutable $closedAt): self
+    public static function restore(string $orderNumber, string $releaseKey, array $lines, DateTimeImmutable $placedAt, Money $announcedTotal, PreorderState $state, ?DateTimeImmutable $noticedAt, ?DateTimeImmutable $closedAt): self
     {
-        return new self($orderNumber, $releaseKey, $lines, $placedAt, $state, $closedAt);
+        return new self($orderNumber, $releaseKey, $lines, $placedAt, $announcedTotal, $state, $noticedAt, $closedAt);
     }
 
     /**
@@ -67,6 +73,36 @@ final class Preorder
     public function closedAt(): ?DateTimeImmutable
     {
         return $this->closedAt;
+    }
+
+    public function announcedTotal(): Money
+    {
+        return $this->announcedTotal;
+    }
+
+    /**
+     * When the buyer was told the release is out; `null` until then.
+     */
+    public function noticedAt(): ?DateTimeImmutable
+    {
+        return $this->noticedAt;
+    }
+
+    /**
+     * Caps what the core asks once the balance is called: the order may cost more at release than announced, never
+     * the buyer. Before billing the deposit stands as fixed at placement.
+     */
+    public function guaranteedAmountDue(Money $orderTotal, Money $coreAmountDue): Money
+    {
+        $excess = $orderTotal->subtract($this->announcedTotal);
+
+        if (PreorderState::Billed !== $this->state || !$excess->isPositive()) {
+            return $coreAmountDue;
+        }
+
+        $capped = $coreAmountDue->subtract($excess);
+
+        return $capped->isPositive() ? $capped : Money::zero($capped->currency);
     }
 
     /**
@@ -95,10 +131,27 @@ final class Preorder
      * @throws InvalidPreorder
      * @throws PreorderRefused
      */
-    public function change(array $lines): void
+    public function change(array $lines, Money $announcedTotal): void
     {
         $this->open('be changed');
         $this->lines = self::checked($this->orderNumber, $lines);
+        $this->announcedTotal = self::checkedTotal($this->orderNumber, $announcedTotal);
+    }
+
+    /**
+     * Records that the buyer is told the release is out, once: the balance waits for it.
+     *
+     * @throws PreorderRefused
+     */
+    public function notice(DateTimeImmutable $at): void
+    {
+        $this->open('be noticed');
+
+        if ($this->noticedAt instanceof DateTimeImmutable) {
+            throw PreorderRefused::alreadyNoticed($this->orderNumber);
+        }
+
+        $this->noticedAt = $at;
     }
 
     /**
@@ -114,6 +167,10 @@ final class Preorder
      */
     public function bill(DateTimeImmutable $at): void
     {
+        if (!$this->noticedAt instanceof DateTimeImmutable) {
+            throw PreorderRefused::notNoticed($this->orderNumber);
+        }
+
         $this->close(PreorderState::Billed, $at, 'be billed');
     }
 
@@ -145,6 +202,15 @@ final class Preorder
         if (PreorderState::Open !== $this->state) {
             throw PreorderRefused::preorder($this->orderNumber, $this->state, $step);
         }
+    }
+
+    private static function checkedTotal(string $orderNumber, Money $total): Money
+    {
+        if (!$total->isPositive()) {
+            throw InvalidPreorder::because(\sprintf('The pre-order %s announces a positive total, not %s.', $orderNumber, $total->toDecimal()));
+        }
+
+        return $total;
     }
 
     /**

@@ -6,6 +6,8 @@ namespace Phil\PreordersBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
 use Override;
+use Phil\Money\Currency;
+use Phil\Money\Money;
 use Phil\PreordersBundle\Domain\Contract\PreorderStore;
 use Phil\PreordersBundle\Domain\Delivery;
 use Phil\PreordersBundle\Domain\Preorder;
@@ -21,7 +23,7 @@ final class InMemoryPreorderStoreTest extends PreorderStoreContract
     {
         $store = new InMemoryPreorderStore();
         $store->saveRelease(Release::announce('deck', new DateTimeImmutable()));
-        $store->savePreorder(Preorder::place('1', 'deck', [new PreorderLine('x', 1, Delivery::OnRelease)], new DateTimeImmutable()));
+        $store->savePreorder(Preorder::place('1', 'deck', [new PreorderLine('x', 1, Delivery::OnRelease)], Money::of(2_000, Currency::of('CAD')), new DateTimeImmutable()));
 
         $store->reset();
 

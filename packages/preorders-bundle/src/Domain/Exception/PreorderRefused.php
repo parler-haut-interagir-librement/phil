@@ -47,4 +47,14 @@ final class PreorderRefused extends DomainException implements PreordersExceptio
     {
         return new self(\sprintf('The pre-order %s is %s: it cannot %s.', $orderNumber, $state->value, $step));
     }
+
+    public static function alreadyNoticed(string $orderNumber): self
+    {
+        return new self(\sprintf('The buyer of the pre-order %s is already told its release is out.', $orderNumber));
+    }
+
+    public static function notNoticed(string $orderNumber): self
+    {
+        return new self(\sprintf('The buyer of the pre-order %s is not told its release is out yet: its balance waits.', $orderNumber));
+    }
 }

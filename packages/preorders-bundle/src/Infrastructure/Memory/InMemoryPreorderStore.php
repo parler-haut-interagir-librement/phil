@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\PreordersBundle\Infrastructure\Memory;
 
+use DateTimeImmutable;
 use Override;
 use Phil\PreordersBundle\Domain\Contract\PreorderStore;
 use Phil\PreordersBundle\Domain\Preorder;
@@ -48,15 +49,37 @@ final class InMemoryPreorderStore implements PreorderStore
     #[Override]
     public function openPreorders(string $releaseKey, int $limit): array
     {
-        $open = array_filter($this->preorders, static fn (Preorder $preorder): bool => $preorder->releaseKey === $releaseKey && PreorderState::Open === $preorder->state());
-        usort($open, static fn (Preorder $a, Preorder $b): int => [$a->placedAt, $a->orderNumber] <=> [$b->placedAt, $b->orderNumber]);
+        return $this->open($releaseKey, $limit, static fn (): bool => true);
+    }
 
-        return \array_slice(array_map(static fn (Preorder $preorder): string => $preorder->orderNumber, $open), 0, $limit);
+    #[Override]
+    public function unnoticedPreorders(string $releaseKey, int $limit): array
+    {
+        return $this->open($releaseKey, $limit, static fn (Preorder $preorder): bool => !$preorder->noticedAt() instanceof DateTimeImmutable);
+    }
+
+    #[Override]
+    public function noticedPreorders(string $releaseKey, DateTimeImmutable $noticedBy, int $limit): array
+    {
+        return $this->open($releaseKey, $limit, static fn (Preorder $preorder): bool => $preorder->noticedAt() instanceof DateTimeImmutable && $preorder->noticedAt() <= $noticedBy);
     }
 
     public function reset(): void
     {
         $this->releases = [];
         $this->preorders = [];
+    }
+
+    /**
+     * @param callable(Preorder): bool $kept
+     *
+     * @return list<string>
+     */
+    private function open(string $releaseKey, int $limit, callable $kept): array
+    {
+        $open = array_filter($this->preorders, static fn (Preorder $preorder): bool => $preorder->releaseKey === $releaseKey && PreorderState::Open === $preorder->state() && $kept($preorder));
+        usort($open, static fn (Preorder $a, Preorder $b): int => [$a->placedAt, $a->orderNumber] <=> [$b->placedAt, $b->orderNumber]);
+
+        return \array_slice(array_map(static fn (Preorder $preorder): string => $preorder->orderNumber, $open), 0, $limit);
     }
 }

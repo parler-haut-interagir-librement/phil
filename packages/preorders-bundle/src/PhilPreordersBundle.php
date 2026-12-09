@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\PreordersBundle;
 
+use DateInterval;
+use Exception;
 use Override;
 use Phil\CommerceBundle\Application\DeferredSales;
 use Phil\CommerceBundle\Domain\Deferred\StockCommitment;
@@ -19,6 +21,7 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\DependencyInjection\Reference;
@@ -33,9 +36,10 @@ use Symfony\Component\DependencyInjection\Reference;
  *     store: doctrine
  *     connection: default
  *     stock_commitment: on_balance
+ *     notice_period: P1D
  * ```
  *
- * @phpstan-type Config array{enabled: bool, store: string, connection: string, stock_commitment: string}
+ * @phpstan-type Config array{enabled: bool, store: string, connection: string, stock_commitment: string, notice_period: string}
  */
 final class PhilPreordersBundle extends AbstractBundle
 {
@@ -65,6 +69,14 @@ final class PhilPreordersBundle extends AbstractBundle
                     ->info('When a pre-order holds its stock: "on_order", once placed, or "on_balance", once paid in full.')
                     ->values(['on_order', 'on_balance'])
                     ->defaultValue('on_balance')
+                ->end()
+                ->scalarNode('notice_period')
+                    ->info('How long after the release notice the balance is called, an ISO 8601 duration: "PT0S" calls it at the next batch, "P1D" a day later.')
+                    ->defaultValue('PT0S')
+                    ->validate()
+                        ->ifTrue(static fn (mixed $period): bool => !\is_string($period) || !self::isDuration($period))
+                        ->thenInvalid('The notice period %s is not an ISO 8601 duration such as "P1D".')
+                    ->end()
                 ->end()
             ->end();
     }
@@ -105,10 +117,22 @@ final class PhilPreordersBundle extends AbstractBundle
                 new Reference(DeferredBilling::class),
                 new Reference(ClockInterface::class),
                 new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+                new Definition(DateInterval::class, [$config['notice_period']]),
             ])
             ->public();
         $services->set(ReleaseCommand::class)
             ->args([new Reference(Preorders::class)])
-            ->tag('console.command', ['command' => 'phil:preorders:release', 'description' => 'Brings a release out and bills its pre-orders']);
+            ->tag('console.command', ['command' => 'phil:preorders:release', 'description' => 'Brings a release out, tells its buyers and bills their pre-orders']);
+    }
+
+    private static function isDuration(string $period): bool
+    {
+        try {
+            new DateInterval($period);
+        } catch (Exception) {
+            return false;
+        }
+
+        return true;
     }
 }

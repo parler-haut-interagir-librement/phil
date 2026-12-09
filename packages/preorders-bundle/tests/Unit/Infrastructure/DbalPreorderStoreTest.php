@@ -10,6 +10,8 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use JsonException;
 use Override;
+use Phil\Money\Currency;
+use Phil\Money\Money;
 use Phil\PreordersBundle\Domain\Contract\PreorderStore;
 use Phil\PreordersBundle\Domain\Delivery;
 use Phil\PreordersBundle\Domain\Preorder;
@@ -44,7 +46,7 @@ final class DbalPreorderStoreTest extends PreorderStoreContract
     {
         $this->testAPreorderIsKeptAndWrittenOver();
 
-        self::assertSame('[["product:pdf",1,"on_purchase"],["product:bôx/2",3,"on_release"]]', $this->connection->fetchOne('SELECT items FROM '.PreorderTables::PREORDERS));
+        self::assertSame('[["product:bôx/2",4,"on_release"]]', $this->connection->fetchOne('SELECT items FROM '.PreorderTables::PREORDERS));
         self::assertSame('2026-12-01 10:00:00.000000', $this->connection->fetchOne('SELECT placed_at FROM '.PreorderTables::PREORDERS));
     }
 
@@ -65,7 +67,7 @@ final class DbalPreorderStoreTest extends PreorderStoreContract
     #[DataProvider('damagedRows')]
     public function testADamagedRowIsRefused(string $items, string $message): void
     {
-        $this->connection->insert(PreorderTables::PREORDERS, ['order_number' => '1', 'release_key' => 'deck', 'items' => $items, 'placed_at' => '2026-12-01 10:00:00.000000', 'state' => 'open']);
+        $this->connection->insert(PreorderTables::PREORDERS, ['order_number' => '1', 'release_key' => 'deck', 'items' => $items, 'placed_at' => '2026-12-01 10:00:00.000000', 'announced_total' => 2_000, 'currency' => 'CAD', 'state' => 'open']);
 
         $this->expectExceptionObject(new UnexpectedValueException($message));
         $this->store()->findPreorder('1');
@@ -87,12 +89,13 @@ final class DbalPreorderStoreTest extends PreorderStoreContract
         $store->saveRelease($deck);
         $store->saveRelease(Release::announce('other', $at));
 
-        $first = Preorder::place('1', 'deck', [new PreorderLine('x', 1, Delivery::OnRelease)], $at);
+        $first = Preorder::place('1', 'deck', [new PreorderLine('x', 1, Delivery::OnRelease)], Money::of(2_000, Currency::of('CAD')), $at);
         $store->savePreorder($first);
-        $store->savePreorder(Preorder::place('2', 'deck', [new PreorderLine('x', 1, Delivery::OnRelease)], $at));
+        $store->savePreorder(Preorder::place('2', 'deck', [new PreorderLine('x', 1, Delivery::OnRelease)], Money::of(2_000, Currency::of('CAD')), $at));
 
         $deck->lock($at);
         $store->saveRelease($deck);
+        $first->notice($at);
         $first->bill($at);
         $store->savePreorder($first);
 
@@ -105,7 +108,7 @@ final class DbalPreorderStoreTest extends PreorderStoreContract
 
     public function testLinesNestedTooDeepAreRefused(): void
     {
-        $this->connection->insert(PreorderTables::PREORDERS, ['order_number' => '1', 'release_key' => 'deck', 'items' => '[[["x"],1,"on_release"]]', 'placed_at' => '2026-12-01 10:00:00.000000', 'state' => 'open']);
+        $this->connection->insert(PreorderTables::PREORDERS, ['order_number' => '1', 'release_key' => 'deck', 'items' => '[[["x"],1,"on_release"]]', 'placed_at' => '2026-12-01 10:00:00.000000', 'announced_total' => 2_000, 'currency' => 'CAD', 'state' => 'open']);
 
         $this->expectException(JsonException::class);
         $this->store()->findPreorder('1');

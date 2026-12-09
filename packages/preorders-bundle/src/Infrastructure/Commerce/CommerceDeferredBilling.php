@@ -14,6 +14,7 @@ use Phil\CommerceBundle\Domain\Model\DeferredSale;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\ValueObject\DeferredSalePolicy;
 use Phil\CommerceBundle\Domain\ValueObject\Deposit;
+use Phil\Money\Money;
 use Phil\PreordersBundle\Application\Port\BillingOutcome;
 use Phil\PreordersBundle\Application\Port\DeferredBilling;
 
@@ -56,5 +57,11 @@ final readonly class CommerceDeferredBilling implements DeferredBilling
         if ($sale instanceof DeferredSale && !$sale->state()->isClosed()) {
             $this->sales->cancel($orderNumber, $at);
         }
+    }
+
+    #[Override]
+    public function amountDue(Order $order): Money
+    {
+        return $this->sales->amountDue($order);
     }
 }

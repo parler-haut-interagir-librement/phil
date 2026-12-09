@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\PreordersBundle\Tests\Fixtures;
 
+use DateTimeImmutable;
 use Override;
 use Phil\PreordersBundle\Domain\Contract\PreorderStore;
 use Phil\PreordersBundle\Domain\Preorder;
@@ -54,5 +55,17 @@ final class CopyingStore implements PreorderStore
     public function openPreorders(string $releaseKey, int $limit): array
     {
         return $this->kept->openPreorders($releaseKey, $limit);
+    }
+
+    #[Override]
+    public function unnoticedPreorders(string $releaseKey, int $limit): array
+    {
+        return $this->kept->unnoticedPreorders($releaseKey, $limit);
+    }
+
+    #[Override]
+    public function noticedPreorders(string $releaseKey, DateTimeImmutable $noticedBy, int $limit): array
+    {
+        return $this->kept->noticedPreorders($releaseKey, $noticedBy, $limit);
     }
 }

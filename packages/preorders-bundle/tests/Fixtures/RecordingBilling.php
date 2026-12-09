@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Override;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\ValueObject\Deposit;
+use Phil\Money\Money;
 use Phil\PreordersBundle\Application\Port\BillingOutcome;
 use Phil\PreordersBundle\Application\Port\DeferredBilling;
 
@@ -21,6 +22,9 @@ final class RecordingBilling implements DeferredBilling
 
     /** @var array<array-key, BillingOutcome> */
     public array $outcomes = [];
+
+    /** @var array<array-key, Money> what the core asks, by order number; the order's total by default */
+    public array $due = [];
 
     #[Override]
     public function open(Order $order, Deposit $deposit, DateTimeImmutable $at): void
@@ -40,5 +44,11 @@ final class RecordingBilling implements DeferredBilling
     public function cancel(string $orderNumber, DateTimeImmutable $at): void
     {
         $this->calls[] = 'cancel '.$orderNumber.' '.$at->format('H:i');
+    }
+
+    #[Override]
+    public function amountDue(Order $order): Money
+    {
+        return $this->due[$order->number] ?? $order->total();
     }
 }

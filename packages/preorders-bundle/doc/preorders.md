@@ -15,7 +15,7 @@ may withdraw. A lock time after the expected date is refused; postponing to a da
 that date.
 
 Once locked, at its lock time or by `lock()`, the release takes no new pre-order and its pre-orders no longer change.
-They may still be withdrawn until it comes out.
+They may still be withdrawn until they are billed, after the release notice too.
 
 ## A pre-order
 
@@ -35,8 +35,8 @@ no pre-order is never held back.
 | Step | When | What happens |
 |---|---|---|
 | `change($order, $deliveredOnPurchase)` | Open, before the lock | The lines follow the order as the buyer changed it |
-| `withdraw($orderNumber)` | Open, even locked | The deferred sale is given up; `PreorderWithdrawn` |
-| `release($key)` | Once out | Billed, or lapsed when the deposit was never paid |
+| `withdraw($orderNumber)` | Open, even locked or noticed | The deferred sale is given up; `PreorderWithdrawn` |
+| `release($key)` | Once out | Noticed, then billed, or lapsed when the deposit was never paid |
 | `cancel($key)` | The release given up | Cancelled; `PreorderCancelled` |
 
 ## The release
@@ -45,9 +45,15 @@ no pre-order is never held back.
 bin/console phil:preorders:release deck-2 --batch=200
 ```
 
-`Preorders::release()` brings the release out, once, then bills up to `$limit` of its open pre-orders, the earliest
-placed first; each call bills the next ones and returns an empty list once none is left. The command calls it until
-then, and takes up where it stopped when run again. For each pre-order:
+`Preorders::release()` brings the release out, once, then handles up to `$limit` of its open pre-orders, the earliest
+placed first, and returns their order numbers; each call handles the next ones and returns an empty list once none is
+ready. The command calls it until then, and takes up where it stopped when run again.
+
+First every buyer is told: each open pre-order is marked noticed and `ReleaseNoticeDue` is dispatched, so that the
+application sends the release notice, by phil/notifications-bundle for instance. No balance is called while a buyer of
+the release is still to be told, and a pre-order is never billed without its notice. Then the pre-orders noticed at
+least `notice_period` ago are billed; the others wait, and the command, run again by a scheduled task once the period
+is over, bills them. The buyer may withdraw meanwhile. For each pre-order billed:
 
 - the balance is called in the core (`BalanceCalled`), or nothing remained to pay: the pre-order is billed and its
   waiting lines may leave (`PreorderBilled`);
@@ -60,3 +66,11 @@ through the refunds of the core.
 
 Two processes that release the same key at once call each balance once, the core refusing a second call, but may both
 dispatch `PreorderBilled`: run the command once per release, or under a lock of symfony/lock.
+
+## The price guarantee
+
+The total of the order when it is placed, then after each change the buyer makes, is the announced total, kept with the
+pre-order. Once billed, `Preorders::amountDue($order)` asks what the core asks, less what the order costs beyond that
+total: shipping or taxes recalculated, a price raised after the lock. The balance never exceeds the announced price; an
+order that costs less asks less. Charge this amount, not `DeferredSales::amountDue()`, when the balance is called. The
+deposit is fixed when the pre-order is placed, from the announced total.
