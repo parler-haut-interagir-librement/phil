@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7eceee28646ad21148bb3cfee8dba9e92cae27977cb036127a553535e9634515 -->
+<!-- phil-dev source-sha256=ea7c7f482353dafe1484ea2836425e56485dd344238ef1cbc4e078c3a67a75ab -->
 # Référence
 
 ## Domaine
@@ -19,12 +19,15 @@
 | `Application\Contract\Limiter` | Le port d'un limiteur |
 | `Application\Contract\KeyResolver` | Le port d'une stratégie de clé |
 | `Application\Contract\AddressNormalizer` | Le port de la normalisation de l'adresse |
+| `Application\Contract\BanList` | Le port de la liste des clés bannies |
 | `Application\Limiters` | Les limiteurs et leurs valeurs par défaut, par nom |
 | `Application\KeyResolvers` | Les stratégies de clé, par nom |
 | `Application\IdentifierKey` | `normalize()` : la forme d'un nom d'utilisateur ou d'une adresse courriel dont une clé est construite, comme la limitation de connexion de Symfony construit la sienne |
 | `Application\RateLimitRules` | La valeur par défaut de route et l'option de formulaire lues comme des règles |
 | `Application\RateLimitEnforcer` | Soumet une requête à ses règles, consomme une limite pour une clé hachée, garde la décision la plus serrée pour les en-têtes |
 | `Application\RateLimitHeaders` | Les en-têtes d'une décision |
+| `Application\Banishment` | Le bannissement progressif : la pénalité de chaque refus, le bannissement au-delà de la limite de pénalité, la vérification d'une requête |
+| `Application\Event\KeyBanned` | L'événement d'un bannissement |
 | `Application\Event\RateLimitExceeded` | L'événement d'un refus |
 | `Application\Event\RateLimitObserved` | L'événement d'un refus qu'un limiteur en observation n'a pas appliqué |
 | `Application\Exception\TooManyRequests` | Le `429` d'un refus |
@@ -34,6 +37,8 @@
 | Classe | Rôle |
 |---|---|
 | `Infrastructure\Http\RateLimitListener` | `kernel.controller` : la valeur par défaut de route ; `kernel.response` : les en-têtes |
+| `Infrastructure\Http\BanListener` | `kernel.request`, entre le routeur et le pare-feu : le refus d'une clé bannie |
+| `Infrastructure\Ban\CacheBanList` | Les bannissements dans un pool PSR-6, chacun expirant avec son bannissement |
 | `Infrastructure\Http\TooManyRequestsResponder` | `kernel.exception` : le problème en JSON ou la page, pour les refus du bundle et ceux de l'attribut de Symfony |
 | `Infrastructure\Key\ClientIpKey`, `UserKey`, `UserOrIpKey`, `IpRouteKey` | Les quatre stratégies de clé |
 | `Infrastructure\IpAnonymizer\NetworkAddress` | Le réseau du client avec phil/ip-anonymizer |

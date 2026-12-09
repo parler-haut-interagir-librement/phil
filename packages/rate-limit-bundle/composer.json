@@ -61,6 +61,7 @@
         "ext-intl": "For the normalization of the identifiers of the user keys at native speed; symfony/string uses its polyfill without it",
         "ext-mbstring": "For the case folding of the identifiers of the user keys at native speed; symfony/string uses its polyfill without it",
         "phil/ip-anonymizer": "To count the ip keys by network, so that an IPv6 subscriber's /64 shares one key",
+        "psr/cache": "For the list of the keys the progressive ban refuses, kept in a cache pool",
         "psr/log": "For the warning logged when a limiter in observation would have refused a request",
         "symfony/form": "To limit the submissions of forms by their name",
         "symfony/lock": "For the lock the limiters reserve under, so that two requests of one key never both pass a full limit",

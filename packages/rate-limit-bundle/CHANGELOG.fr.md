@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=77a8da066a7ace697499893c7fcfb9c3b9a71f097014377e92d3a26c8aab81b6 -->
+<!-- phil-dev source-sha256=f424a41fe4e6764389f416b79b10f9e062ac24be9641eb812d7bc3bee098f952 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/rate-limit-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- Le bannissement progressif, `ban` dans la configuration : chaque refus consomme sur un limiteur de pénalité pour la
+  clé de la requête, et la clé qu'il refuse est bannie pour `duration`, ses requêtes répondues 429 avant le pare-feu
+  avec les secondes restantes en `Retry-After`. Un bannissement distribue `KeyBanned` et journalise un avertissement ;
+  un limiteur de pénalité en observation ne fait que journaliser. Les bannissements vivent dans un pool de cache, par
+  le port `BanList`. Exige `psr/cache`.
+- `RateLimitEnforcer::bounded()` : une clé comme la reçoit un limiteur, hachée au-delà de 200 octets.
 
 ## 0.2.1-alpha - 2026-12-01
 

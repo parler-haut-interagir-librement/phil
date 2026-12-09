@@ -26,9 +26,15 @@ phil_rate_limit:
         shared: { service: limiter.anonymous_api }
         sessions: { policy: sliding_window, limit: 30, interval: '1 minute', storage: app.rate_limit_storage }
         search: { policy: sliding_window, limit: 30, interval: '1 minute', observe: true }
+        penalty: { policy: fixed_window, limit: 10, interval: '1 hour' }
     forms:
         contact: contact
         signup: [{ limiter: api, key: ip_route }, contact]
+    ban:                               # needs psr/cache
+        enabled: false
+        penalty: penalty               # the limiter that counts the refusals of a key
+        duration: '1 hour'
+        cache_pool: null               # the bundle's cache_pool when null
 ```
 
 ## Options
@@ -45,6 +51,10 @@ phil_rate_limit:
 | `network.ipv4_prefix`, `network.ipv6_prefix` | `32`, `64` | The prefixes kept. |
 | `limiters` | `{}` | The limiters, by name: 1 to 64 letters, digits, `_`, `.` and `-`. |
 | `forms` | `{}` | The rules of forms by form name. |
+| `ban.enabled` | `false` | The progressive ban. |
+| `ban.penalty` | `null` | The limiter that counts the refusals of a key; required with the ban. |
+| `ban.duration` | `1 hour` | How long a ban lasts: a relative time PHP reads, of a second or more. |
+| `ban.cache_pool` | `null` | The cache pool of the bans; the bundle's `cache_pool` when null. |
 
 ## Login forms
 
@@ -106,6 +116,31 @@ phil_rate_limit:
 
 A limiter of another package or of the application observes with `observe: true` in its tag. Beside an enforced limiter,
 an observed one never stops the request; the enforced one still refuses it.
+
+## Banning a key refused too often
+
+A 429 slows a client down; it does not stop one that keeps asking. With the ban, each refusal of a limiter of the
+bundle — on a route, a controller's `#[RateLimit]` or a form — consumes on the penalty limiter for the request's key.
+When the penalty limiter refuses, the key is banned for `duration`: every request of the key is answered 429 on
+`kernel.request`, after the router and before the firewall, with the seconds left as `Retry-After` and no `RateLimit`
+headers. A banned request authenticates nothing, reaches no controller and counts on no limiter.
+
+```yaml
+phil_rate_limit:
+    limiters:
+        penalty: { policy: fixed_window, limit: 10, interval: '1 hour' }
+    ban: { enabled: true, penalty: penalty, duration: '1 hour' }
+```
+
+Ten refusals in an hour, then an hour without an answer. The penalty limiter is a limiter like any other, with its
+policy, store and lock. Its key strategy is the key banned: `ip` by default, `ip_route` to ban a client from one route,
+or a `KeyResolver` service that needs no user. The build refuses `user` and `user_or_ip`: the firewall has not yet found
+the user when a ban is checked. A ban dispatches `Application\Event\KeyBanned`, with the penalty limiter, the hashed
+key, the seconds and the route, and logs a warning on the `rate_limit` channel, never with the key.
+
+A penalty limiter with `observe: true` bans nothing: it logs the ban it would have made, to measure the limit first. The
+bans live in `ban.cache_pool`, held to a store shared by the servers like the limiters. The refusals of the framework's
+own limiters, outside the bundle, are no penalty.
 
 ## A store shared by the servers
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c77368d73405a811515a744578eea7bfd9d8d34747f80c6ae89d8944f4051f52 -->
+<!-- phil-dev source-sha256=438a334b7402b2743bc57659774ad060ff2afba2c0d2a70b560960252fdde01b -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension ne sont stables qu'à partir de sa version 1.0. D'ici là, une version
@@ -45,6 +45,16 @@ automatiquement sont des stratégies sous leur identifiant ; une étiquette `phi
 |---|---|
 | `normalize(string $address): string` | Le texte haché à la place de l'adresse |
 
+### `BanList`
+
+`Phil\RateLimitBundle\Application\Contract\BanList` — les clés bannies pour un temps. Remplacer le service
+`phil_rate_limit.ban_list` pour garder les bannissements ailleurs que dans un pool de cache.
+
+| Méthode | Contrat |
+|---|---|
+| `secondsLeft(string $key): int` | Les secondes qui restent au bannissement de la clé, `0` quand elle n'est pas bannie |
+| `ban(string $key, int $seconds): void` | Bannit la clé à partir de maintenant, en remplaçant un bannissement en cours |
+
 ## Services
 
 | Service | Rôle |
@@ -54,6 +64,7 @@ automatiquement sont des stratégies sous leur identifiant ; une étiquette `phi
 | `phil_rate_limit.limiter.<name>`, `phil_rate_limit.factory.<name>` | Chaque limiteur configuré et sa fabrique |
 | `phil_rate_limit.attribute.<name>` | Chaque limiteur, étiqueté ou d'un autre paquet, comme le nomme le `#[RateLimit]` de Symfony : une fabrique étiquetée `rate_limiter` |
 | `Phil\RateLimitBundle\Infrastructure\RateLimiter\AttributeLimits` | Ce par quoi ces fabriques consomment |
+| `Phil\RateLimitBundle\Application\Banishment`, `phil_rate_limit.ban_list` | Le bannissement progressif et sa liste, avec `ban.enabled` |
 
 ```php
 $decision = $enforcer->enforce($request, [new Rule('exports', 5)]);
@@ -64,6 +75,7 @@ $decision = $enforcer->enforce($request, [new Rule('exports', 5)]);
 | Événement | Quand |
 |---|---|
 | `Phil\RateLimitBundle\Application\Event\RateLimitExceeded` | Un limiteur a refusé une requête ou une soumission, avant la réponse |
+| `Phil\RateLimitBundle\Application\Event\KeyBanned` | Une clé a dépassé la limite de pénalité et est bannie |
 | `Phil\RateLimitBundle\Application\Event\RateLimitObserved` | Un limiteur en observation aurait refusé une requête ou une soumission, qui continue |
 | `Symfony\Component\RateLimiter\Event\RateLimitExceededEvent` | L'événement de Symfony pour un refus : réparti par le bundle après `RateLimitExceeded` sur ses limiteurs, avec la clé hachée, et par l'écouteur de Symfony sur les limiteurs de la configuration du framework, avec la clé telle que Symfony l'a calculée |
 

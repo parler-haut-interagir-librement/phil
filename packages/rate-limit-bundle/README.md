@@ -23,6 +23,7 @@ page to a browser, an error on the form. Each refusal is dispatched as an event,
 | The `RateLimitExceeded` event and Symfony's `RateLimitExceededEvent`, limiters of other packages by tag | Implemented and tested |
 | Limiters in observation: the `RateLimitObserved` event and a warning, without refusing | Implemented and tested |
 | A store local to each server refused in `prod`, with the guard of phil/rate-limit | Implemented and tested |
+| Progressive ban: a penalty limit on the refusals, then the key refused before the firewall for a while, the `KeyBanned` event | Implemented and tested |
 
 ## Documentation
 
@@ -78,7 +79,7 @@ controllers and routes. See [Login forms](doc/configuration.md#login-forms).
 
 PHP 8.5 or later and Symfony 8.2 or later with FrameworkBundle and its `rate_limiter`; TwigBundle for the refusal page, the form component for
 forms, security for the user keys, phil/ip-anonymizer for network keys, a PSR-3 logger for the warnings of a limiter
-in observation. phil/rate-limit, required, guards the stores in production.
+in observation, psr/cache for the progressive ban. phil/rate-limit, required, guards the stores in production.
 
 ## Contributing
 

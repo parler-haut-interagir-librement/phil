@@ -6,6 +6,16 @@ All notable changes to `phil/rate-limit-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- The progressive ban, `ban` in the configuration: each refusal consumes on a penalty limiter for the request's key, and
+  the key it refuses is banned for `duration`, its requests answered 429 before the firewall with the seconds left as
+  `Retry-After`. A ban dispatches `KeyBanned` and logs a warning; a penalty limiter in observation only logs. The bans
+  live in a cache pool through the `BanList` port. Needs `psr/cache`.
+- `RateLimitEnforcer::bounded()`: a key as a limiter receives it, hashed past 200 bytes.
+
 ## 0.2.1-alpha - 2026-12-01
 
 ### Changed

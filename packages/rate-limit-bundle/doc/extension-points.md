@@ -43,6 +43,16 @@ service `phil_rate_limit.network_address`, or decorate `phil_rate_limit.key.ip`.
 |---|---|
 | `normalize(string $address): string` | The text hashed in place of the address |
 
+### `BanList`
+
+`Phil\RateLimitBundle\Application\Contract\BanList` — the keys banned for a while. Replace the service
+`phil_rate_limit.ban_list` to keep the bans elsewhere than in a cache pool.
+
+| Method | Contract |
+|---|---|
+| `secondsLeft(string $key): int` | The seconds left on the key's ban, `0` when it is not banned |
+| `ban(string $key, int $seconds): void` | Bans the key from now, replacing a ban already running |
+
 ## Services
 
 | Service | Role |
@@ -52,6 +62,7 @@ service `phil_rate_limit.network_address`, or decorate `phil_rate_limit.key.ip`.
 | `phil_rate_limit.limiter.<name>`, `phil_rate_limit.factory.<name>` | Each configured limiter and its factory |
 | `phil_rate_limit.attribute.<name>` | Each limiter, tagged and other packages' alike, as Symfony's `#[RateLimit]` names it: a factory tagged `rate_limiter` |
 | `Phil\RateLimitBundle\Infrastructure\RateLimiter\AttributeLimits` | What those factories consume through |
+| `Phil\RateLimitBundle\Application\Banishment`, `phil_rate_limit.ban_list` | The progressive ban and its list, with `ban.enabled` |
 
 ```php
 $decision = $enforcer->enforce($request, [new Rule('exports', 5)]);
@@ -62,6 +73,7 @@ $decision = $enforcer->enforce($request, [new Rule('exports', 5)]);
 | Event | When |
 |---|---|
 | `Phil\RateLimitBundle\Application\Event\RateLimitExceeded` | A limiter refused a request or a submission, before it is answered |
+| `Phil\RateLimitBundle\Application\Event\KeyBanned` | A key passed the penalty limit and is banned |
 | `Phil\RateLimitBundle\Application\Event\RateLimitObserved` | A limiter in observation would have refused a request or a submission, which goes on |
 | `Symfony\Component\RateLimiter\Event\RateLimitExceededEvent` | Symfony's event of a refusal: dispatched by the bundle after `RateLimitExceeded` on its limiters, with the hashed key, and by Symfony's listener on the limiters of the framework's configuration, with the key as Symfony computed it |
 

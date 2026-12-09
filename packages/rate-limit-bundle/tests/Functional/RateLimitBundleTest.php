@@ -72,6 +72,34 @@ final class RateLimitBundleTest extends WebTestCase
         self::assertStringNotContainsString('203.0.113.7', $events[0]->key);
     }
 
+    public function testAKeyRefusedTooOftenIsBannedBeforeTheFirewall(): void
+    {
+        self::ensureKernelShutdown();
+        $this->client = self::createClient(['environment' => 'ban']);
+        $this->client->disableReboot();
+
+        $pool = self::getContainer()->get('cache.limits');
+        self::assertInstanceOf(CacheItemPoolInterface::class, $pool);
+        $pool->clear();
+
+        foreach ([200, 200, 429, 429] as $status) {
+            $this->client->request('GET', '/search', server: ['REMOTE_ADDR' => '203.0.113.7']);
+            self::assertResponseStatusCodeSame($status);
+            self::assertLessThan(120, (int) $this->client->getResponse()->headers->get('Retry-After'), 'The limiter of the route answers, not the ban.');
+        }
+
+        $this->client->request('GET', '/watched', server: ['REMOTE_ADDR' => '203.0.113.7']);
+
+        self::assertResponseStatusCodeSame(429);
+        self::assertResponseHeaderSame('Retry-After', '7200');
+        self::assertResponseHeaderSame('Content-Type', 'application/problem+json');
+        self::assertResponseNotHasHeader('RateLimit-Policy');
+        self::assertCount(2, $this->subscriber()->events, 'The banned request reaches no limiter.');
+
+        $this->client->request('GET', '/watched', server: ['REMOTE_ADDR' => '198.51.100.2']);
+        self::assertResponseIsSuccessful();
+    }
+
     public function testAnExplicitKeyIsHashedAndTheArgumentGetsTheLimit(): void
     {
         foreach (['2', '0'] as $remaining) {

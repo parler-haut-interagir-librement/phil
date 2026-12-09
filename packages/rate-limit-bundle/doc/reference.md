@@ -18,12 +18,15 @@
 | `Application\Contract\Limiter` | The port of a limiter |
 | `Application\Contract\KeyResolver` | The port of a key strategy |
 | `Application\Contract\AddressNormalizer` | The port of the address's normalization |
+| `Application\Contract\BanList` | The port of the list of the banned keys |
 | `Application\Limiters` | The limiters and their defaults, by name |
 | `Application\KeyResolvers` | The key strategies, by name |
 | `Application\IdentifierKey` | `normalize()`: the form of a username or an e-mail address a key is built from, as Symfony's login throttling builds its own |
 | `Application\RateLimitRules` | The route default and the form option read as rules |
 | `Application\RateLimitEnforcer` | Holds a request to its rules, consumes one limit for a hashed key, keeps the tightest decision for the headers |
 | `Application\RateLimitHeaders` | The headers of a decision |
+| `Application\Banishment` | The progressive ban: the penalty of each refusal, the ban past the penalty limit, the check of a request |
+| `Application\Event\KeyBanned` | The event of a ban |
 | `Application\Event\RateLimitExceeded` | The event of a refusal |
 | `Application\Event\RateLimitObserved` | The event of a refusal a limiter in observation did not enforce |
 | `Application\Exception\TooManyRequests` | The `429` of a refusal |
@@ -33,6 +36,8 @@
 | Class | Role |
 |---|---|
 | `Infrastructure\Http\RateLimitListener` | `kernel.controller`: the route default; `kernel.response`: the headers |
+| `Infrastructure\Http\BanListener` | `kernel.request`, between the router and the firewall: the refusal of a banned key |
+| `Infrastructure\Ban\CacheBanList` | The bans in a PSR-6 pool, each expiring with its ban |
 | `Infrastructure\Http\TooManyRequestsResponder` | `kernel.exception`: the problem in JSON or the page, for the bundle's refusals and those of Symfony's attribute |
 | `Infrastructure\Key\ClientIpKey`, `UserKey`, `UserOrIpKey`, `IpRouteKey` | The four key strategies |
 | `Infrastructure\IpAnonymizer\NetworkAddress` | The client's network with phil/ip-anonymizer |
