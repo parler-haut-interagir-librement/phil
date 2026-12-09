@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6b3084880ca229de0853d28ea5b012d2e51a2c48ae0dcd169957fee402dafc56 -->
+<!-- phil-dev source-sha256=4c7a0cb3b39726aabafc3284f37351cdf8113018bb03bce521aa673133d386a1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,14 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.0-alpha.
+### Ajouté
+
+- `bin/import-common-passwords.php` remplace le dictionnaire des mots de passe courants par les 3 000 premières
+  entrées distinctes d'une liste mesurée de SecLists (MIT), dans l'ordre des fuites, avec le commit, la ligne de droit
+  d'auteur et la licence de SecLists ([données](doc/fr/data.md)). La liste fournie reste la même tant qu'il n'est pas
+  lancé.
+
+## 0.3.0-alpha - 2026-12-08
 
 ### Modifié
 

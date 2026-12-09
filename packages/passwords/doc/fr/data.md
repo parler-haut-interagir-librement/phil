@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8847ffbf37abf33fc2b2bf3941dc3ed31261f37fce25bb811c9e82de4d7cb620 -->
+<!-- phil-dev source-sha256=527ef76d4d645c8095e453b51e71c125d6786e4af38dd3575f3db8793b6d401b -->
 # Données
 
 Chaque liste fournie avec la bibliothèque a été écrite pour elle et se trouve sous sa licence MIT.
@@ -14,6 +14,24 @@ Chaque liste fournie avec la bibliothèque a été écrite pour elle et se trouv
 
 Le rang d'une entrée est sa position dans son fichier, à partir de 1 : l'ordre est un jugement de fréquence, pas une
 mesure. Les dispositions de clavier sont écrites dans `Strength\KeyboardLayout` sous forme de rangées de touches.
+
+## Remplacer les mots de passe courants par une liste mesurée
+
+L'ordre de `passwords.php` est un jugement. `bin/import-common-passwords.php` le remplace par un ordre mesuré : les
+3 000 premières entrées distinctes, en minuscules, d'une liste de [SecLists](https://github.com/danielmiessler/SecLists)
+(MIT), rangée selon le nombre de fois où chaque mot de passe a été vu dans des fuites.
+
+```shell
+git clone --depth 1 https://github.com/danielmiessler/SecLists.git /tmp/SecLists
+php bin/import-common-passwords.php /tmp/SecLists Passwords/Common-Credentials/10k-most-common.txt
+```
+
+Le script garde l'ordre de la liste et saute les lignes que l'estimateur ne pourrait jamais reconnaître : pas en UTF-8,
+avec un caractère de contrôle, ou de plus de 64 caractères. Il écrit le commit de la copie et la ligne de droit d'auteur
+de SecLists en tête de `passwords.php`, et copie la licence de SecLists à côté, dans
+`data/dictionaries/LICENSE-SecLists`, comme la licence MIT le demande pour les copies. Une liste de moins de 3 000
+entrées utilisables est refusée et `passwords.php` reste tel quel. Les tests vérifient ensuite que chaque entrée est
+notée `Weak` au plus.
 
 Une application qui a sa propre liste — le nom du site, les mots de son domaine, des mots de passe vus lors de ses
 propres incidents — la donne sous forme de `Dictionary`, plutôt que de modifier ces fichiers.
