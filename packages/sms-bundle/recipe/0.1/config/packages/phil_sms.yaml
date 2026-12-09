@@ -1,0 +1,8 @@
+# Texts sent and received by phil/sms-bundle through symfony/notifier: name a texter transport in
+# framework.notifier.texter_transports first. See vendor/phil/sms-bundle/doc/configuration.md for every option.
+phil_sms:
+    # The service, a ConsentStoreInterface, that keeps the consents; until it is set, they live in memory and are lost
+    # at the end of each process.
+    # consent_store: App\Sms\ConsentStore
+    # The names of the symfony/webhook routes whose delivery reports and texts received the bundle reads.
+    # remote_event_consumers: [twilio]

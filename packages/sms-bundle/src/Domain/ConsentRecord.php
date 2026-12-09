@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Phil\SmsBundle\Domain;
+
+use DateTimeImmutable;
+use Phil\SmsBundle\Domain\Exception\InvalidSms;
+
+/**
+ * A change of consent kept as proof: the number, in E.164, what it became, when, where it came from, and its evidence —
+ * the message texted, the identifier of the provider's report, or what the application wrote.
+ */
+final readonly class ConsentRecord
+{
+    /**
+     * The longest evidence kept, in characters.
+     */
+    public const int MAX_EVIDENCE = 2000;
+
+    public function __construct(
+        public string $phone,
+        public ConsentStatus $status,
+        public DateTimeImmutable $at,
+        public ConsentSource $source,
+        public string $evidence,
+    ) {
+        if (1 !== preg_match('/^\+[1-9]\d{1,17}\z/', $phone)) {
+            throw InvalidSms::because('A consent record names a number in E.164.');
+        }
+
+        if (!mb_check_encoding($evidence, 'UTF-8') || mb_strlen($evidence, 'UTF-8') > self::MAX_EVIDENCE) {
+            throw InvalidSms::because(\sprintf('The evidence of a consent record is UTF-8 of %d characters at most.', self::MAX_EVIDENCE));
+        }
+    }
+}

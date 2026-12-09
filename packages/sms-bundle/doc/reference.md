@@ -1,0 +1,26 @@
+# Reference
+
+Every public type of the package, with its role.
+
+| Type | Role |
+|---|---|
+| `Phil\SmsBundle\PhilSmsBundle` | The bundle: its configuration `phil_sms` and its services. |
+| `Application\SmsSender` | Sends a text after its checks; `preview()` counts its segments. A public service. |
+| `Application\SmsReceiver` | Reads a text received: its keyword, the consent, the reply, the event. A public service. |
+| `Application\Consents` | The consent of each number and its proof: `optOut()`, `optIn()`, `isOptedOut()`, `history()`, `key()`. A public service. |
+| `Domain\Segments` | Counts the alphabet, units and segments of a text. |
+| `Domain\SegmentCount` | What `Segments::count()` gives: `encoding`, `units`, `segments`, `ucs2Triggers`, `isUcs2BecauseOfOneCharacter()`. |
+| `Domain\Encoding` | GSM-7 or UCS-2, with the size of a lone and of a concatenated segment. |
+| `Domain\Keyword` | STOP, START or HELP; `fromMessage()` reads one from a whole message. |
+| `Domain\InboundSms` | A text received: sender, body, instant, the number it was sent to, the provider's identifier. |
+| `Domain\ConsentRecord` | A change of consent kept as proof. |
+| `Domain\ConsentStatus` | Opted in or opted out. |
+| `Domain\ConsentSource` | A keyword, a provider report, or the application. |
+| `Domain\DeliveryStatus` | Delivered, failed or clicked. |
+| `Domain\Contract\ConsentStoreInterface` | Where the consent records are kept. |
+| `Domain\Event\SmsSent`, `SmsReceived`, `RecipientOptedOut`, `RecipientOptedIn`, `DeliveryReported` | The events. |
+| `Domain\Exception\SmsExceptionInterface` | Every exception of the package: `InvalidSms`, `NumberRefused`, `RecipientOptedOut`. |
+| `Infrastructure\Memory\InMemoryConsentStore` | The records in memory, reset between requests; the default store. |
+| `Infrastructure\RemoteEvent\SmsEventConsumer` | Reads the SMS reports of a webhook; one service, `phil_sms.remote_event_consumer.<name>`, per name configured. |
+
+The namespaces above are under `Phil\SmsBundle\`.

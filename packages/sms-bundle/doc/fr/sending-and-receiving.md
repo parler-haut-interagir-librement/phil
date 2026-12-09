@@ -1,0 +1,80 @@
+<!-- phil-dev source-sha256=7730ed08098b3aaaff9a19e821d168323b6ae8ba1e2bba966569902afaccc1ce -->
+# Envoyer et recevoir
+
+## Segments
+
+`Segments::count()` — et `SmsSender::preview()`, qui l'appelle — compte un texto comme les réseaux le facturent :
+
+| Alphabet | Un segment | Chaque segment d'un texto concaténé |
+|---|---|---|
+| GSM-7, quand chaque caractère appartient à GSM 03.38 | 160 septets | 153 septets |
+| UCS-2, sinon | 70 unités de code UTF-16 | 67 unités de code UTF-16 |
+
+Un caractère de la table d'extension GSM — `€ [ ] { } \ ^ ~ |` et le saut de page — prend deux septets ; un caractère
+hors du plan de base d'Unicode, un émoji par exemple, prend deux unités de code. Aucun n'est coupé entre deux
+segments, si bien qu'un long texto peut prendre un segment de plus que ses unités divisées par 153 ou 67.
+
+Le résultat, un `SegmentCount`, nomme l'alphabet, les unités, les segments et `ucs2Triggers` : les caractères qui ont
+fait passer le texto en UCS-2, chacun une fois, dans l'ordre. `isUcs2BecauseOfOneCharacter()` est l'avertissement à
+montrer : remplacer ce seul caractère réduit le coût de moitié ou plus. Un texto qui n'est pas en UTF-8, ou plus long
+que 10 000 caractères, est refusé par `InvalidSms`.
+
+## Envoyer
+
+`SmsSender::send(PhoneNumber $to, string $body)` envoie par le texter, après ces vérifications, dans cet ordre :
+
+1. le texto est en UTF-8, dit quelque chose et ne prend pas plus de `max_segments` segments (`InvalidSms`) ;
+2. le numéro appartient à un plan de numérotation (`NumberRefused::notValid()`) ;
+3. le numéro est mobile, ou fixe ou mobile, sauf si `require_mobile` vaut `false` (`NumberRefused::notMobile()`) ;
+4. son titulaire n'a pas retiré son consentement (`RecipientOptedOut`).
+
+Le texto part vers le numéro en E.164, sans son poste, depuis `from` ou l'expéditeur du transport. `SmsSent` part
+ensuite avec le numéro, les segments et l'identifiant de message du transport — jamais le corps.
+
+## Recevoir
+
+L'application lit le message entrant de son fournisseur — chacun écrit le sien — en un `InboundSms` et le donne à
+`SmsReceiver::receive()`. Un corps qui n'est pas en UTF-8, ou plus long que 2 000 caractères, est refusé.
+
+Un **mot-clé** est le message entier, en toute casse, sans égard aux accents ni aux espaces et aux `. ! ? ¡ ¿` qui
+l'entourent :
+
+| Mot-clé | Mots |
+|---|---|
+| `Keyword::Stop` | STOP, STOPALL, UNSUBSCRIBE, CANCEL, END, QUIT, ARRÊT, ARRET, DÉSABONNER |
+| `Keyword::Start` | START, UNSTOP, ABONNER |
+| `Keyword::Help` | HELP, INFO, AIDE |
+
+« please stop » est un message, pas un mot-clé : une personne qui veut arrêter et écrit une phrase est lue par
+l'application, qui peut retirer le consentement par `Consents::optOut()`.
+
+STOP retire le consentement aussitôt ; START le redonne ; HELP ne change rien. Chaque mot-clé reçoit sa réponse, si
+elle est configurée, depuis le numéro auquel le texto a été envoyé, sinon depuis `from` : la réponse à STOP est le seul
+texto qu'un numéro qui a retiré son consentement peut encore recevoir. `SmsReceived` part ensuite avec le texto et son
+mot-clé, mot-clé ou non.
+
+## Consentement
+
+`Consents` garde le consentement de chaque numéro, sous sa forme E.164. Un numéro que personne n'a retiré a consenti :
+l'application demande le consentement avant le premier texto, comme le demande la loi, et peut l'enregistrer par
+`optIn()` et `ConsentSource::Application`.
+
+Chaque changement est enregistré, un changement sans effet aussi — un second STOP garde sa propre preuve — avec
+l'instant, la source (`Keyword`, `ProviderReport` ou `Application`) et la preuve : le message envoyé, `remote-event:`
+suivi de l'identifiant du rapport du fournisseur, ou ce que l'application a écrit, jusqu'à 2 000 caractères.
+`history()` les rend, le plus ancien d'abord. `RecipientOptedOut` et `RecipientOptedIn` ne partent que quand le
+consentement change.
+
+## Rapports des fournisseurs
+
+Pour chaque nom de `remote_event_consumers`, le bundle enregistre un consommateur de `symfony/remote-event`. Des
+événements distants du webhook de ce nom, il lit les `SmsEvent` :
+
+| Événement | Ce que fait le bundle |
+|---|---|
+| `SmsEvent::UNSUBSCRIBED` | Retire le consentement du destinataire, avec la source `ProviderReport` |
+| `SmsEvent::DELIVERED`, `SmsEvent::FAILED`, `SmsEvent::CLICKED` | Envoie `DeliveryReported` |
+
+Le numéro du destinataire est lu avec `default_region` quand le fournisseur l'écrit sans son indicatif. Tout autre
+événement, et un rapport qui ne nomme aucun numéro d'un plan, est laissé de côté plutôt que refusé : le fournisseur ne
+ferait que le renvoyer.
