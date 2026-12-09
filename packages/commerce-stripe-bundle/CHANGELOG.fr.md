@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=efe9ac4c5a21fe52ee15afa8ed8c38a0a4addbf3177a01054d719694a43e9784 -->
+<!-- phil-dev source-sha256=7bc9aec577d91a2ba5718cc6d3ff532007d553d757b7252cdbc2f114a638595e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,9 +9,7 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.2.0-alpha.
-
-La prochaine version est la 0.1.1-alpha ; elle demande phil/commerce-bundle 0.5.6, pour `CapturingGateway`.
+La prochaine version est la 0.2.0-alpha : elle demande phil/commerce-bundle 0.5.6, pour `CapturingGateway`.
 
 ### Ajouté
 
