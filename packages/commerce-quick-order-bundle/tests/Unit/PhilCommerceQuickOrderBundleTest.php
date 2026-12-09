@@ -1,0 +1,160 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Phil\CommerceQuickOrderBundle\Tests\Unit;
+
+use Phil\CommerceBundle\Application\OrderModifier;
+use Phil\CommerceBundle\Application\SellableOffers;
+use Phil\CommerceCatalogBundle\Domain\Repository\ProductRepository;
+use Phil\CommerceQuickOrderBundle\Application\Port\CodeLookup;
+use Phil\CommerceQuickOrderBundle\Application\QuickOrder;
+use Phil\CommerceQuickOrderBundle\Application\ShoppingLists;
+use Phil\CommerceQuickOrderBundle\Domain\Contract\ShoppingListRepository;
+use Phil\CommerceQuickOrderBundle\Infrastructure\Catalog\CatalogCodeLookup;
+use Phil\CommerceQuickOrderBundle\Infrastructure\Doctrine\DbalShoppingLists;
+use Phil\CommerceQuickOrderBundle\Infrastructure\Doctrine\QuickOrderSchemaListener;
+use Phil\CommerceQuickOrderBundle\Infrastructure\Memory\InMemoryShoppingLists;
+use Phil\CommerceQuickOrderBundle\PhilCommerceQuickOrderBundle;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
+use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
+use Symfony\Component\DependencyInjection\Reference;
+
+#[CoversClass(PhilCommerceQuickOrderBundle::class)]
+final class PhilCommerceQuickOrderBundleTest extends TestCase
+{
+    public function testTheAlias(): void
+    {
+        self::assertSame('phil_commerce_quick_order', $this->extension()->getAlias());
+    }
+
+    public function testADisabledBundleRegistersNothing(): void
+    {
+        $container = $this->load([['enabled' => false]]);
+
+        self::assertFalse($container->getParameter('phil_commerce_quick_order.enabled'));
+        self::assertFalse($container->hasDefinition(QuickOrder::class));
+    }
+
+    public function testTheDefaultsKeepTheListsThroughDoctrineAndLookCodesUpInTheCatalogue(): void
+    {
+        $container = $this->load([]);
+
+        self::assertTrue($container->getParameter('phil_commerce_quick_order.enabled'));
+        self::assertSame(DbalShoppingLists::class, (string) $container->getAlias(ShoppingListRepository::class));
+        self::assertTrue($container->getAlias(ShoppingListRepository::class)->isPublic());
+        self::assertEquals([new Reference('doctrine.dbal.default_connection')], $container->getDefinition(DbalShoppingLists::class)->getArguments());
+        self::assertSame([['event' => 'postGenerateSchema', 'connection' => 'default']], $container->getDefinition(QuickOrderSchemaListener::class)->getTag('doctrine.event_listener'));
+        self::assertEquals([new Reference('doctrine.dbal.default_connection')], $container->getDefinition(QuickOrderSchemaListener::class)->getArguments());
+        self::assertSame(CatalogCodeLookup::class, (string) $container->getAlias(CodeLookup::class));
+        self::assertTrue($container->getAlias(CodeLookup::class)->isPublic());
+        self::assertEquals([new Reference(ProductRepository::class), null], $container->getDefinition(CatalogCodeLookup::class)->getArguments());
+
+        $quickOrder = $container->getDefinition(QuickOrder::class);
+        self::assertTrue($quickOrder->isPublic());
+        self::assertEquals(new Reference(CodeLookup::class), $quickOrder->getArgument(0));
+        self::assertEquals(new Reference(OrderModifier::class), $quickOrder->getArgument(1));
+        self::assertInstanceOf(TaggedIteratorArgument::class, $quickOrder->getArgument(2));
+        self::assertSame('phil_commerce.sellable_resolver', $quickOrder->getArgument(2)->getTag());
+        self::assertEquals(new Reference(SellableOffers::class), $quickOrder->getArgument(3));
+        self::assertSame([500, 65_536], [$quickOrder->getArgument(4), $quickOrder->getArgument(5)]);
+
+        $lists = $container->getDefinition(ShoppingLists::class);
+        self::assertTrue($lists->isPublic());
+        self::assertEquals(new Reference(ShoppingListRepository::class), $lists->getArgument(0));
+        self::assertInstanceOf(TaggedIteratorArgument::class, $lists->getArgument(1));
+        self::assertSame('phil_commerce.sellable_resolver', $lists->getArgument(1)->getTag());
+        self::assertSame(100, $lists->getArgument(2));
+        self::assertSame(DbalShoppingLists::class, (string) $this->load([['store' => 'doctrine']])->getAlias(ShoppingListRepository::class));
+    }
+
+    public function testTheOptionsReachTheServices(): void
+    {
+        $container = $this->load([['connection' => 'shop', 'gtin_index' => 'app.gtins', 'max_lines' => 200, 'max_bytes' => 4_096, 'max_lists' => 20]]);
+
+        self::assertEquals([new Reference('doctrine.dbal.shop_connection')], $container->getDefinition(DbalShoppingLists::class)->getArguments());
+        self::assertSame([['event' => 'postGenerateSchema', 'connection' => 'shop']], $container->getDefinition(QuickOrderSchemaListener::class)->getTag('doctrine.event_listener'));
+        self::assertEquals(new Reference('app.gtins'), $container->getDefinition(CatalogCodeLookup::class)->getArgument(1));
+        self::assertSame([200, 4_096], [$container->getDefinition(QuickOrder::class)->getArgument(4), $container->getDefinition(QuickOrder::class)->getArgument(5)]);
+        self::assertSame(20, $container->getDefinition(ShoppingLists::class)->getArgument(2));
+    }
+
+    public function testTheMemoryStoreIsResetBetweenRequests(): void
+    {
+        $container = $this->load([['store' => 'memory']]);
+
+        self::assertSame(InMemoryShoppingLists::class, (string) $container->getAlias(ShoppingListRepository::class));
+        self::assertTrue($container->getAlias(ShoppingListRepository::class)->isPublic());
+        self::assertSame([['method' => 'reset']], $container->getDefinition(InMemoryShoppingLists::class)->getTag('kernel.reset'));
+        self::assertFalse($container->hasDefinition(DbalShoppingLists::class));
+        self::assertFalse($container->hasDefinition(QuickOrderSchemaListener::class));
+    }
+
+    public function testAnApplicationLooksCodesUpItsOwnWay(): void
+    {
+        $container = $this->load([['code_lookup' => 'app.codes']]);
+
+        self::assertSame('app.codes', (string) $container->getAlias(CodeLookup::class));
+        self::assertTrue($container->getAlias(CodeLookup::class)->isPublic());
+        self::assertFalse($container->hasDefinition(CatalogCodeLookup::class));
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>}>
+     */
+    public static function refusedConfigurations(): iterable
+    {
+        yield 'another store' => [['store' => 'redis']];
+        yield 'an empty connection' => [['connection' => '']];
+        yield 'no line' => [['max_lines' => 0]];
+        yield 'more lines than a list' => [['max_lines' => 501]];
+        yield 'under 1 KiB' => [['max_bytes' => 1_023]];
+        yield 'over 1 MiB' => [['max_bytes' => 1_048_577]];
+        yield 'no list' => [['max_lists' => 0]];
+        yield 'past a thousand lists' => [['max_lists' => 1_001]];
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
+    #[DataProvider('refusedConfigurations')]
+    public function testAConfigurationOutOfBoundsIsRefused(array $config): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->load([$config]);
+    }
+
+    public function testTheBoundsAreAllowed(): void
+    {
+        $low = $this->load([['max_lines' => 1, 'max_bytes' => 1_024, 'max_lists' => 1]]);
+        $high = $this->load([['max_lines' => 500, 'max_bytes' => 1_048_576, 'max_lists' => 1_000]]);
+
+        self::assertSame(1, $low->getDefinition(ShoppingLists::class)->getArgument(2));
+        self::assertSame(1_000, $high->getDefinition(ShoppingLists::class)->getArgument(2));
+    }
+
+    /**
+     * @param list<array<string, mixed>> $configs
+     */
+    private function load(array $configs): ContainerBuilder
+    {
+        $container = new ContainerBuilder();
+        $this->extension()->load($configs, $container);
+
+        return $container;
+    }
+
+    private function extension(): ExtensionInterface
+    {
+        $extension = new PhilCommerceQuickOrderBundle()->getContainerExtension();
+        self::assertInstanceOf(ExtensionInterface::class, $extension);
+
+        return $extension;
+    }
+}

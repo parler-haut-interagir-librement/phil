@@ -1,0 +1,40 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `phil/commerce-quick-order-bundle` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.0-alpha - 2026-12-09
+
+### Added
+
+- `QuickOrder`, the service: `preview()` reads a paste — one `code` or `code quantity` per line, separated by a tab,
+  a semicolon, a comma or spaces — and says, line by line, what it would do to the cart, writing nothing; `apply()`
+  looks everything up again and changes the cart through the core's `OrderModifier`, the prices those its resolvers
+  give, one refused line never stopping the others; a choice among the candidates of an ambiguous code must be one of
+  them.
+- `PasteMode`: "set to", where pasting the same list twice leaves the cart as the first paste did, or "add"; lines of
+  the same sellable count together.
+- `QuickOrder::scan()`, one unit of a scanned code; `previewReorder()` and `reorder()`, a placed or cancelled order of
+  the customer bought again at today's prices; `previewList()` and `load()`, a shopping list loaded into the cart,
+  its collisions with the cart shown first and the cart's other lines kept.
+- `PastedText` and `PastedLine`: a paste refused whole past 500 lines or 64 KiB by default, blank lines skipped but
+  counted, unreadable lines reported by their number without their text.
+- `LineStatus`, `LineOutcome`, `QuickOrderPreview`, `QuickOrderLine`, `AppliedLine` and `Quantity` (1 to 9 999 units).
+- `ShoppingLists`: named lists per owner, a customer or an account, 100 per owner and 500 lines per list by default;
+  made empty, from the cart, from a past order or from a preview, with what was left out (`CreatedList`); renamed,
+  changed, duplicated, removed; lines copied from one list to another with what became of each (`CopiedLine`,
+  `CopyOutcome`), the source left intact. A list is reached by its identifier and its owner, never by its name.
+- `ShoppingList` and `ShoppingListLine`, versioned so that a save over a newer copy is refused.
+- `Application\Port\CodeLookup` and `CatalogCodeLookup`: a product's SKU as typed, then in capitals, then a GTIN or an
+  ISBN through `Application\Port\GtinIndex`, of which `InMemoryGtinIndex` holds the codes in memory.
+- `Domain\Contract\ShoppingListRepository`; stores in memory and through Doctrine DBAL, with `QuickOrderTables` and the
+  schema listener that adds the table to the ORM's.
+- `QuickOrderRefused` and `QuickOrderExceptionInterface`.
+- `PhilCommerceQuickOrderBundle`: the configuration `phil_commerce_quick_order` (store, connection, code lookup, GTIN
+  index, the limits of a paste and of an owner's lists) and its services.
+- The fuzz target `quick-order-paste` and the benchmark `QuickOrderBench`.
+- The documentation in `doc/`, one file per topic, indexed by the README.
+- `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.
