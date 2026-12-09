@@ -1,0 +1,8 @@
+# The timelines of phil/timeline-bundle, by name: see vendor/phil/timeline-bundle/doc/configuration.md for the sources,
+# threads and eras of each.
+phil_timeline:
+    # Where the entries written by hand are kept; the default, "none", reads every entry from the application's sources.
+    # store: doctrine
+    # timelines:
+    #     history:
+    #         title: History

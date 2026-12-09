@@ -1,0 +1,43 @@
+<!-- phil-dev source-sha256=f4a03bff933e40dd3a55d5083c2cff98f4e45a61f7ca772c95ecbc6ddb16d481 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/timeline-bundle` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.0-alpha - 2026-12-09
+
+### Ajouté
+
+- `FuzzyDate` : des dates connues à la minute, au jour, au mois, à l'année, à la décennie (`182X`) ou au siècle
+  (`18XX`), approximatives (`~`), au plus tard (`..` avant) ou au plus tôt (`..` après), dans un texte proche d'EDTF
+  qu'elle lit et réécrit ; des années de -9999 à 9999, comptées comme le font les astronomes, dans le calendrier
+  grégorien proleptique ; les minutes que couvre chaque date et l'ordre des dates sur une ligne du temps, la plus
+  grossière d'abord.
+- `DateWriter` : une date ou un intervalle dit en anglais ou en français, les mois et l'ordre des parties venus d'ICU,
+  gardés grégoriens avant 1582 : « vers 1820 », « années 1820 », « 19e siècle », « 44 av. J.-C. », « depuis 2020 ».
+- Des lignes du temps déclarées dans la configuration, avec leur titre, leurs sources, leurs fils, leurs ères et le
+  nombre maximal d'entrées montrées, vérifiées à la construction du conteneur.
+- `Chronology` : les entrées de chaque source d'une ligne du temps, chacune lue jusqu'à une entrée de plus que le
+  maximum montré, triées, coupées à ce maximum avec la coupe signalée, regroupées par ère (une entrée dans la première
+  ère qui la contient) et par fil.
+- Les sources : tout service de `EntrySourceInterface`, étiqueté par l'autoconfiguration ; la source `entered` des
+  entrées saisies à la main.
+- Les magasins des entrées saisies à la main : `doctrine`, une table sur Doctrine DBAL ajoutée au schéma que génère
+  l'ORM, clés comparées octet par octet sous MySQL, lignes vérifiées de nouveau à la lecture ; `memory`, pour les tests.
+- Des entrées avec un titre, une fin, un fil, un résumé, une adresse limitée à un chemin du site ou à `http` et
+  `https`, et un lieu avec ses coordonnées.
+- Les gabarits : `timeline()` écrit une ligne du temps en listes ordonnées avec les classes de la frise du kit PHIL UX,
+  par ère ou par fil, lisible sans script ; `timeline_view()`, `timeline_span()`, `timeline_text()` et le filtre
+  `timeline_date` pour le balisage propre à l'application ; des textes en anglais et en français, du traducteur quand
+  il y en a un.
+- La vue chronique, en option : `timeline_chronicle()` raconte une ligne du temps par lieu, chaque lieu avec ses
+  coordonnées dans `data-latitude` et `data-longitude` pour une carte.
+- Une cible de fuzz pour la lecture des dates, `timeline-date`.
+- Le squelette du paquet : `composer.json`, `phil-dev.php` et `composer-dependency-analyser.php`.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README.
+- La recette Flex dans `recipe/0.1` : le bundle inscrit et `config/packages/phil_timeline.yaml`, son magasin et une
+  première ligne du temps en commentaire.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.

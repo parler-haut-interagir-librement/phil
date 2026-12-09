@@ -1,0 +1,33 @@
+{#
+ # Entries as the ordered list of the kit's timeline: each its date, machine-readable when HTML can say it, its
+ # title, linked when it has a page, its thread, its place and its summary.
+ #
+ # Variables: items, label (what screen readers call the list, or null), prefix (of the identifiers, "timeline" by
+ # default).
+ #}
+<ol class="isTimeline"{% if label %} aria-label="{{ label }}"{% endif %}>
+    {%- for item in items %}
+    {%- set entry = item.entry %}
+    <li class="isTimelineItem" id="{{ prefix|default('timeline') }}-{{ item.anchor }}"{% if item.thread %} data-thread="{{ item.thread.id }}"{% endif %}{% if entry.place %} data-place="{{ entry.place.id }}"{% endif %}>
+        {%- set written = timeline_span(entry.date, entry.end) %}
+        {%- set machine = entry.end is null ? entry.date.machineReadable() : null %}
+        {%- if machine %}
+        <time class="isTimelineDate" datetime="{{ machine }}">{{ written }}</time>
+        {%- else %}
+        <span class="isTimelineDate">{{ written }}</span>
+        {%- endif %}
+        <div class="isTimelineContent">
+            <p class="phil-timeline__title"><strong>{% if entry.url %}<a href="{{ entry.url }}">{{ entry.title }}</a>{% else %}{{ entry.title }}{% endif %}</strong></p>
+            {%- if item.thread %}
+            <p class="phil-timeline__thread">{{ timeline_text('timeline.thread', {'%thread%': item.thread.label}) }}</p>
+            {%- endif %}
+            {%- if entry.place %}
+            <p class="phil-timeline__place">{{ timeline_text('timeline.place', {'%place%': entry.place.label}) }}</p>
+            {%- endif %}
+            {%- if entry.summary %}
+            <p>{{ entry.summary }}</p>
+            {%- endif %}
+        </div>
+    </li>
+    {%- endfor %}
+</ol>

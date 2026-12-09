@@ -1,0 +1,45 @@
+{#
+ # A timeline as ordered lists, readable without a script and by a screen reader: by era, each era a heading and its
+ # entries, then the entries outside every era; or by thread, each thread a heading and its entries.
+ #
+ # Variables: view, level (of the heading), by ('era' or 'thread'), title (the heading, or null for the timeline's).
+ #}
+{%- set timeline = view.timeline %}
+{%- set sub = min(level + 1, 6) %}
+<section class="phil-timeline" id="timeline-{{ timeline.name }}" aria-labelledby="timeline-{{ timeline.name }}-title">
+    <h{{ level }} id="timeline-{{ timeline.name }}-title">{{ title ?? timeline.title }}</h{{ level }}>
+    {%- if view.empty %}
+    <p>{{ timeline_text('timeline.empty') }}</p>
+    {%- elseif by == 'thread' %}
+    {%- for lane in view.lanes %}
+    {%- set heading = lane.thread ? lane.thread.label : timeline_text('timeline.unthreaded') %}
+    <section class="phil-timeline__lane"{% if lane.thread %} data-thread="{{ lane.thread.id }}"{% endif %}>
+        <h{{ sub }}>{{ heading }}</h{{ sub }}>
+        {{- include('@PhilTimeline/_items.html.twig', {items: lane.items, label: heading}) }}
+    </section>
+    {%- endfor %}
+    {%- elseif timeline.eras is empty %}
+    {{- include('@PhilTimeline/_items.html.twig', {items: view.items, label: title ?? timeline.title}) }}
+    {%- else %}
+    {%- for section in view.eras %}
+    {%- set era = section.era %}
+    <section class="phil-timeline__era" id="timeline-{{ timeline.name }}-era-{{ era.id }}">
+        <h{{ sub }}>{{ era.title }}</h{{ sub }}>
+        <p class="phil-timeline__era-span">{{ timeline_span(era.start, era.end, open: true) }}</p>
+        {%- if section.items is not empty %}
+        {{- include('@PhilTimeline/_items.html.twig', {items: section.items, label: era.title}) }}
+        {%- endif %}
+    </section>
+    {%- endfor %}
+    {%- if view.loose is not empty %}
+    {%- set heading = timeline_text('timeline.outside_eras') %}
+    <section class="phil-timeline__era">
+        <h{{ sub }}>{{ heading }}</h{{ sub }}>
+        {{- include('@PhilTimeline/_items.html.twig', {items: view.loose, label: heading}) }}
+    </section>
+    {%- endif %}
+    {%- endif %}
+    {%- if view.truncated %}
+    <p class="phil-timeline__truncated">{{ timeline_text('timeline.truncated', {'%count%': view.items|length}) }}</p>
+    {%- endif %}
+</section>
