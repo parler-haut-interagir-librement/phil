@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9994d50017b924000a6dfc571e1eb4149f00211ab5823530fc72723716383ea3 -->
+<!-- phil-dev source-sha256=a0efa256e24ed2b68bd3acb14fd38e761682d55ea8c8f8a3e69e82930e5f896d -->
 # Recettes
 
 Chaque recette a son propre README, avec des exemples, dans son dossier ; cette page rassemble leurs props. Chaque
@@ -815,12 +815,20 @@ Composants : `<twig:Carousel>`, `<twig:Carousel:Content>`, `<twig:Carousel:Item>
 | `roleDescription` | `'carousel'` | Ce que le carrousel est annoncé comme étant. |
 | `pauseLabel` | `'Pause'` | Le texte du bouton pendant que les diapositives défilent. |
 | `playLabel` | `'Play'` | Le texte du bouton une fois en pause. |
+| `slideLabel` | `'{index} of {count}'` | Le nom de chaque diapositive, `{index}` et `{count}` remplacés : sa position à partir de 1 et le nombre de diapositives. |
 
 `<twig:Carousel:Item>`
 
 | Prop | Par défaut | |
 |---|---|---|
 | `roleDescription` | `'slide'` | Ce que la diapositive est annoncée comme étant. |
+| `index` | `null` | La position de la diapositive à partir de 1, avec `count` ; sans elle, le contrôleur numérote les diapositives. |
+| `count` | `null` | Le nombre de diapositives, avec `index`. |
+| `label` | `null` | Le nom de la diapositive, à la place de sa position. |
+
+Chaque diapositive est nommée par sa position, « 2 of 5 », comme les WAI-ARIA Authoring Practices le demandent d'un
+carrousel : par le gabarit quand l'élément a `index` et `count`, sinon par le contrôleur une fois connecté ; `label`, ou
+un `aria-label` écrit par l'application, l'emporte. `slideLabel="{index} sur {count}"` les nomme en français.
 
 `<twig:Carousel:Next>`
 
@@ -862,6 +870,18 @@ Ce qui s'affiche pendant que quelque chose se charge ; phil-ux l'immobilise sous
 
 Un espace réservé pour un contenu en route, caché aux lecteurs d'écran ; phil-ux l'immobilise sous
 `prefers-reduced-motion`.
+
+## SkipLink
+
+Un lien qui passe les blocs répétés sur chaque page, premier du corps, caché jusqu'à ce que le clavier l'atteigne
+(WCAG 2.4.1).
+
+`<twig:SkipLink>`
+
+| Prop | Par défaut | |
+|---|---|---|
+| `target` | `'main'` | L'identifiant de l'élément vers lequel mène le lien, d'habitude l'élément `main`. |
+| `text` | `'Skip to main content'` | Le texte du lien, que remplace le contenu du composant. |
 
 ## Alert
 

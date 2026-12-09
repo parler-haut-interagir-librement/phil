@@ -108,6 +108,7 @@ final class KitTest extends TestCase
         'sheet' => ['component', 'Sheet'],
         'signup-form' => ['block', 'SignupForm'],
         'skeleton' => ['component', 'Skeleton'],
+        'skip-link' => ['component', 'SkipLink'],
         'sparkline' => ['component', 'Sparkline'],
         'spinner' => ['component', 'Spinner'],
         'stepper' => ['component', 'Stepper'],

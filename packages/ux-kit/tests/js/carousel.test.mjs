@@ -2,15 +2,28 @@ import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-import CarouselController, { direction, standing } from '../../carousel/assets/controllers/carousel_controller.js';
+import CarouselController, { direction, slideLabel, standing } from '../../carousel/assets/controllers/carousel_controller.js';
 import { browser, FakeElement, keydown, stimulate } from './fake.mjs';
 
 beforeEach(() => {
     browser();
 });
 
-const setUp = ({ options = {}, orientation = 'horizontal', autoplay = 0, size = 300, slides = 3 } = {}) => {
-    const items = Array.from({ length: slides }, (_, index) => ({ offsetLeft: index * size, offsetTop: index * size }));
+const setUp = ({
+    options = {},
+    orientation = 'horizontal',
+    autoplay = 0,
+    size = 300,
+    slides = 3,
+    label = '{index} of {count}',
+    named = {},
+} = {}) => {
+    const items = Array.from({ length: slides }, (_, index) =>
+        Object.assign(new FakeElement({ attributes: index in named ? { 'aria-label': named[index] } : {} }), {
+            offsetLeft: index * size,
+            offsetTop: index * size,
+        }),
+    );
     const scrolls = [];
     const viewport = Object.assign(new FakeElement(), {
         firstElementChild: { children: items },
@@ -28,10 +41,10 @@ const setUp = ({ options = {}, orientation = 'horizontal', autoplay = 0, size = 
     const toggle = Object.assign(new FakeElement(), { hidden: true });
     const controller = stimulate(CarouselController, {
         targets: { viewport: [viewport], previous: [previous], next: [next], toggle: [toggle] },
-        values: { orientation, options, autoplay, pauseLabel: 'Pause', playLabel: 'Play' },
+        values: { orientation, options, autoplay, pauseLabel: 'Pause', playLabel: 'Play', slideLabel: label },
     });
 
-    return { controller, viewport, previous, next, toggle, scrolls };
+    return { controller, viewport, previous, next, toggle, scrolls, items };
 };
 
 test('the direction of a key', () => {
@@ -51,6 +64,29 @@ test('where a scroll stands, also negative right to left', () => {
     assert.deepEqual(standing(-600, 600, 300, 3), { atStart: false, atEnd: true, index: 2 });
     assert.deepEqual(standing(5000, 600, 300, 3), { atStart: false, atEnd: true, index: 2 });
     assert.equal(standing(0, 0, 0, 0).index, 0);
+});
+
+test('the name of a slide', () => {
+    assert.equal(slideLabel('{index} of {count}', 0, 5), '1 of 5');
+    assert.equal(slideLabel('Diapositive {index} sur {count}, {index}', 4, 5), 'Diapositive 5 sur 5, 5');
+});
+
+test('connected, each slide is named by its position, unless it already has a name', () => {
+    const { controller, items } = setUp({ label: '{index} sur {count}', named: { 1: 'Le phare' } });
+    controller.connect();
+    assert.deepEqual(
+        items.map((item) => item.getAttribute('aria-label')),
+        ['1 sur 3', 'Le phare', '3 sur 3'],
+    );
+});
+
+test('without a template, the slides are left unnamed', () => {
+    const { controller, items } = setUp({ label: '' });
+    controller.connect();
+    assert.deepEqual(
+        items.map((item) => item.hasAttribute('aria-label')),
+        [false, false, false],
+    );
 });
 
 test('without JavaScript the buttons are hidden; connected they show and the ends are disabled', () => {

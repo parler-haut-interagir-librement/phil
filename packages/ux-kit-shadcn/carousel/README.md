@@ -39,6 +39,6 @@ of a vertical carousel, `24rem` by default. On paper, the slides are printed one
 
 ## Accessibility
 
-A named region, its slides announced as such, the texts as props. Automatic play has a pause button, holds while the
+A named region, its slides announced as such and each named by its position, "2 of 5", or by its own `label`, the texts as props. Automatic play has a pause button, holds while the
 carousel is hovered or focused, and never runs under `prefers-reduced-motion` (WCAG 2.2.2). The arrows follow the
 direction of the page.

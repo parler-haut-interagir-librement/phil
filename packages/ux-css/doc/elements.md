@@ -128,8 +128,10 @@ scrolling of tables, tab bars, code and carousels, written `overflow-x` because 
 browser this stylesheet supports.
 
 Under `prefers-reduced-motion: reduce`, or below a root that carries `data-motion="reduce"`, every animation and
-transition ends at once. These declarations are `!important` in the base layer, which makes them win over every later
-layer and over the site's own styles.
+transition ends at once, the pseudo-elements of a view transition included. A scroll-driven animation, whose duration
+spreads over the scroll range whatever its length, is put back on the document timeline and ends at once too. These
+declarations are `!important` in the base layer, which makes them win over every later layer and over the site's own
+styles.
 
 ## The reader's display preferences
 

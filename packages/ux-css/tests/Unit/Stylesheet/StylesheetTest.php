@@ -110,6 +110,27 @@ final class StylesheetTest extends TestCase
         }
     }
 
+    public function testTheReducedMotionRulesReachViewTransitionsAndScrollDrivenAnimations(): void
+    {
+        $css = $this->read('layers/base.css');
+        preg_match('/@media \(prefers-reduced-motion: reduce\) \{\s*([^{]+)\{([^}]+)\}/', $css, $media);
+        preg_match('/\n(\[data-motion="reduce"\],[^{]+)\{([^}]+)\}/', $css, $root);
+
+        self::assertCount(3, $media);
+        self::assertCount(3, $root);
+
+        foreach (['group', 'old', 'new'] as $part) {
+            self::assertStringContainsString(\sprintf('::view-transition-%s(*)', $part), $media[1]);
+            self::assertStringContainsString(\sprintf('[data-motion="reduce"]::view-transition-%s(*)', $part), $root[1]);
+            self::assertStringContainsString(\sprintf('[data-motion="reduce"] *::view-transition-%s(*)', $part), $root[1]);
+        }
+
+        foreach ([$media[2], $root[2]] as $declarations) {
+            self::assertStringContainsString('animation-duration: 0.01ms !important;', $declarations);
+            self::assertStringContainsString('animation-timeline: auto !important;', $declarations);
+        }
+    }
+
     public function testTheBaseDressesTheElementsWithoutAClass(): void
     {
         $css = $this->read('layers/base.css');

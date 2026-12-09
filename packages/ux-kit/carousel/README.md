@@ -32,4 +32,4 @@ Slides in a row, on native scroll snapping: they scroll by touch, trackpad and k
 
 ## Accessibility
 
-A named region, its slides announced as such, the texts as props. Automatic play has a pause button, holds while the carousel is hovered or focused, and never runs under `prefers-reduced-motion` (WCAG 2.2.2).
+A named region, its slides announced as such and each named by its position, "2 of 5", or by its own `label`, the texts as props. Automatic play has a pause button, holds while the carousel is hovered or focused, and never runs under `prefers-reduced-motion` (WCAG 2.2.2).

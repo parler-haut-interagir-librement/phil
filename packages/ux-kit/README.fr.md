@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8614cd7290fe00b8ce30233b0b7b44b64f821af7c30ccbd5172f75bc157b24f7 -->
+<!-- phil-dev source-sha256=c28b9bad01774bc23120c35aa90d63fe8239932a2079807caab91aca7e798f83 -->
 # phil/ux-kit
 
 **Le kit PHIL UX pour le Symfony UX Toolkit : les mêmes recettes que le kit Shadcn, habillées par phil-ux, installées
@@ -49,6 +49,7 @@ noms et props, sont le kit [`phil/ux-kit-shadcn`](https://github.com/parler-haut
 | [Carousel](carousel/README.md) | composant | Des diapositives en rangée, sur l'aimantation native du défilement : elles défilent au toucher, au pavé tactile et au clavier sans JavaScript ; le contrôleur ajoute les boutons, les flèches et, sur demande, la lecture automatique. `::scroll-button()` n'étant que dans un seul moteur, les boutons ne s'y fient pas. | Implémenté et testé |
 | [Spinner](spinner/README.md) | composant | Ce qui s'affiche pendant que quelque chose se charge ; phil-ux l'immobilise sous `prefers-reduced-motion`. | Implémenté et testé |
 | [Skeleton](skeleton/README.md) | composant | Un espace réservé pour un contenu en route, caché aux lecteurs d'écran ; phil-ux l'immobilise sous `prefers-reduced-motion`. | Implémenté et testé |
+| [SkipLink](skip-link/README.md) | composant | Un lien qui passe les blocs répétés sur chaque page, caché jusqu'à ce que le clavier l'atteigne (WCAG 2.4.1). | Implémenté et testé |
 | [Alert](alert/README.md) | composant | Un message qui se démarque : une erreur, une confirmation. | Implémenté et testé |
 | [Avatar](avatar/README.md) | composant | L'image d'une personne, par-dessus les initiales qui s'affichent quand elle manque ou est brisée, sans script. | Implémenté et testé |
 | [Input](input/README.md) | composant | Un champ de texte ; tout attribut atteint l'élément. | Implémenté et testé |

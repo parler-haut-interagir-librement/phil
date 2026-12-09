@@ -272,6 +272,44 @@ final class InteractiveRecipesTest extends BrowserTestCase
         $this->focus('.isCarouselFrame');
         $this->press($forward);
         $this->waitUntil(\sprintf('Math.abs(document.querySelector(".isCarouselViewport").scrollLeft) > %F', $position));
+
+        self::assertSame(['1 of 3', '2 of 3', '3 of 3'], $this->read('[...document.querySelectorAll("#carousel .isCarouselSlide")].map((slide) => slide.getAttribute("aria-label"))'));
+    }
+
+    /**
+     * The skip link is the first stop of the keyboard, shown with the focus, and leads to the main content (WCAG 2.4.1).
+     */
+    #[DataProvider('modes')]
+    public function testASkipLinkShowsAtTheFirstTabAndLeadsToTheMainContent(string $page): void
+    {
+        $this->open($page);
+        self::assertSame(1, $this->read('Math.round(document.querySelector(".isSkipLink").getBoundingClientRect().width)'));
+
+        $this->press(WebDriverKeys::TAB);
+        $this->waitForFocus('.isSkipLink');
+        self::assertGreaterThan(1, $this->read('document.querySelector(".isSkipLink").getBoundingClientRect().width'));
+
+        $this->press(WebDriverKeys::ENTER);
+        $this->waitUntil('location.hash === "#main"');
+    }
+
+    /**
+     * Under reduced motion, by the system or by `data-motion="reduce"` on the root, a scroll-driven animation is at its
+     * end before any scroll, and the animations of a view transition last next to nothing.
+     */
+    public function testReducedMotionStopsScrollDrivenAnimationsAndViewTransitions(): void
+    {
+        $this->emulate([['name' => 'prefers-reduced-motion', 'value' => 'reduce']]);
+
+        try {
+            $this->assertMotionStops();
+        } finally {
+            $this->emulate([]);
+        }
+
+        $this->open('index.html');
+        $this->perform('document.documentElement.dataset.motion = "reduce"');
+        $this->assertMotionStops(false);
     }
 
     #[DataProvider('modes')]
@@ -1301,6 +1339,32 @@ final class InteractiveRecipesTest extends BrowserTestCase
         self::assertIsArray($violations);
 
         return array_values(array_filter($violations, is_string(...)));
+    }
+
+    /**
+     * A scroll-driven fade in, on a page scrolled to its top, has ended; a view transition runs its animations in at
+     * most 0.01ms.
+     */
+    private function assertMotionStops(bool $open = true): void
+    {
+        if ($open) {
+            $this->open('index.html');
+        }
+
+        $this->perform('scrollTo(0, 0); const style = document.createElement("style"); style.textContent = "@keyframes reveal { from { opacity: 0 } to { opacity: 1 } } #revealed { animation: reveal linear both; animation-timeline: scroll(root); }"; document.head.append(style); const revealed = document.createElement("p"); revealed.id = "revealed"; revealed.textContent = "Revealed"; document.body.append(revealed);');
+        $this->waitUntil('getComputedStyle(document.querySelector("#revealed")).opacity === "1"');
+
+        $this->perform('window.transitionDurations = null; const transition = document.startViewTransition(() => document.querySelector("#revealed").textContent = "Changed"); transition.ready.then(() => { window.transitionDurations = document.documentElement.getAnimations({subtree: true}).filter((animation) => animation.effect.pseudoElement?.startsWith("::view-transition")).map((animation) => animation.effect.getTiming().duration); });');
+        $this->waitUntil('Array.isArray(window.transitionDurations)');
+
+        $durations = $this->read('window.transitionDurations');
+        self::assertIsArray($durations);
+        self::assertNotSame([], $durations);
+
+        foreach ($durations as $duration) {
+            self::assertIsNumeric($duration);
+            self::assertLessThanOrEqual(0.01, (float) $duration);
+        }
     }
 
     /**

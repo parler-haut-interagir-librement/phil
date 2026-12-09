@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3a465a9addc7639d10c05d38883212c2ee1de2dae8e5d6be02966706828dc459 -->
+<!-- phil-dev source-sha256=a7d35250bcb5a0910907d416163db0b9077966b71417a5d4c64cb774aabc8e04 -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -40,7 +40,7 @@
 | Les effets et le peintre | Les pièces de chaque effet et leur échelle ; les lasers qui montent du bas en lignes fines, jamais remplies, par vagues à une demi-seconde d'intervalle qui apparaissent en fondu et oscillent d'un demi-tour par seconde au plus ; les ballons et les bulles qui crèvent sous un point, les pièces qui rebondissent, le trophée amené en douceur à sa place, le projecteur qui assombrit sans noircir ; le peintre image par image, suspendu, repris, recoloré, terminé avec son image libérée, et le worker qui écoute la page ; sous l'exécuteur de tests de Node |
 | Les contrôleurs `tree`, `date-picker`, `color-picker`, `copy-button`, `error-summary`, `number-input`, `file-input`, `tag`, `relative-time`, `before-after` | Le clavier et son miroir de droite à gauche, une plage de deux mois, son début, sa fin échangée, son aperçu et la fin gardée après le début, ce qu'ils écrivent, les limites, le tri des fichiers, le focus gardé tout près, les minuteries, sous le lanceur de tests de Node |
 | Les contrôleurs `theme-switcher` et `sticky-header` | Le schéma gardé, un stockage refusé, le choix écrit sur la racine et annoncé, celui du système qui le retire, un choix d'un autre onglet suivi pour sa propre clé ; la hauteur de l'en-tête sur la racine, suivie pendant qu'elle change, l'en-tête caché au-delà d'elle en défilant vers le bas et montré en remontant ou près du haut, `inert` et `data-hidden` tant qu'il est caché, jamais caché pendant qu'il a le focus ni là où le mouvement est réduit, par le système ou par un ancêtre, le tout défait à la déconnexion ; sous le lanceur de tests de Node |
-| Les contrôleurs `popover`, `tabs`, `accordion`, `dialog`, `tooltip`, `carousel`, `select`, `dropdown-menu`, `dropdown-menu-sub` | `placement()` de chacun, les touches et leur miroir de droite à gauche, ce qui est laissé au navigateur, l'état sur le déclencheur et le panneau, le focus, les délais, la lecture automatique retenue et en pause, le mouvement réduit, la déconnexion ; pour `dialog`, les invocateurs et `closedby` détectés, laissés au navigateur là où il les exécute et exécutés par le contrôleur là où il ne le fait pas ; sous le lanceur de tests de Node, sur le petit DOM de `tests/js/fake.mjs` |
+| Les contrôleurs `popover`, `tabs`, `accordion`, `dialog`, `tooltip`, `carousel`, `select`, `dropdown-menu`, `dropdown-menu-sub` | `placement()` de chacun, les touches et leur miroir de droite à gauche, ce qui est laissé au navigateur, l'état sur le déclencheur et le panneau, le focus, les délais, la lecture automatique retenue et en pause, le mouvement réduit, les noms des diapositives, la déconnexion ; pour `dialog`, les invocateurs et `closedby` détectés, laissés au navigateur là où il les exécute et exécutés par le contrôleur là où il ne le fait pas ; sous le lanceur de tests de Node, sur le petit DOM de `tests/js/fake.mjs` |
 
 Les composants sont produits par TwigComponent dans un noyau où le `templates/` de chaque recette est un chemin de Twig,
 comme `ux:install` les copierait. Installé seul, là où FrameworkBundle est une dépendance de développement, la suite
@@ -49,14 +49,16 @@ fonctionnelle est sautée.
 ## Dans un navigateur
 
 `tests/Browser` pilote chaque recette interactive dans un vrai Chrome avec `symfony/panther`, contre la feuille de
-style, en clair, en sombre et de droite à gauche : `Accordion`, `AnimatedHeadline`, `Carousel`, `Dialog`, `Sheet`,
+style, en clair, en sombre et de droite à gauche : `Accordion`, `AnimatedHeadline`, `Carousel` et les noms de ses
+diapositives, `SkipLink` premier au clavier, affiché avec le focus, `Dialog`, `Sheet`,
 `DropdownMenu` et son sous-menu, `Popover`, `Select`, `Tabs`, `Tooltip` et sa flèche, `Switch`, `Tree`, `DatePicker` et sa
 plage choisie au clavier sur deux mois, `ColorPicker`, `NumberInput`, `FileInput`, `Tag`, `RelativeTime`, `BeforeAfter`,
 `CopyButton`, `AlertDialog`, `Toggle`, `ToggleGroup`, `RadioGroup`, `ScrollArea`, les couleurs et les tirets des séries d'un `Chart`, une `Picture` réduite à
 un téléphone à son rapport et une autre qui choisit son recadrage selon la largeur de l'écran, une `Image` gardée
 carrée, couverte et rognée, une `Gallery` dont les colonnes suivent son conteneur, une `Lightbox` ouverte depuis sa
 vignette et fermée par Échap et par son bouton, une `Picture` qui suit le schéma de couleurs et le mouvement du système,
-émulés par le protocole DevTools, et les recettes et les blocs du kit à la largeur d'un téléphone. Elle vérifie ce que
+émulés par le protocole DevTools, une animation liée au défilement et une transition de vue arrêtées sous le mouvement
+réduit, et les recettes et les blocs du kit à la largeur d'un téléphone. Elle vérifie ce que
 seul un navigateur fait : la couche supérieure de l'API popover et de `dialog`, la place à l'écran, le focus, Échap et
 les flèches, un clic sur l'arrière-plan d'un dialogue et d'un dialogue d'alerte. axe-core audite les images de la page,
 la galerie, une visionneuse ouverte et l'image avec ses variantes, selon les règles WCAG 2.2 A et AA, dans chaque mode, la
