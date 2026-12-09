@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.0-alpha.
+
 ### Added
 
 - The production review of phil/route-access-check in the environments of `production.environments`, `prod` by

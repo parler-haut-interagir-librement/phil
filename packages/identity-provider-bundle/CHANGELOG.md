@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.6.0-alpha.
+
 ### Security
 
 - A passkey response is read and checked by `phil/webauthn`, the verification this bundle now shares with

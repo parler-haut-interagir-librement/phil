@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.4.0-alpha.
+
 ### Added
 
 - `bin/import-common-passwords.php` replaces the dictionary of common passwords with the first 3 000 distinct entries

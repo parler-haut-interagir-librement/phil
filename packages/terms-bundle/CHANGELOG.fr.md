@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3768f86a968bdb959c54254056a0d8e3f39191e509b6b6afaca86db39fb719c8 -->
+<!-- phil-dev source-sha256=15145c1bbe2be23c601eec23a65d761254326e1db12e1b214d88fa4e2bb562de -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/terms-bundle` sont consignés dans ce fic
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.4.0-alpha.
 
 La prochaine version est la 0.4.0-alpha. Une troisième table, `phil_terms_reminder`, note les rappels du jour. Voir [Mise
 à niveau depuis 0.3](doc/fr/installation.md#mise-à-niveau-depuis-03).
