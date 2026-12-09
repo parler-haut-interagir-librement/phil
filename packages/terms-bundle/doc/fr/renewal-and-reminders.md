@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a5c106f0a58281fe129e5cb6cb20ff23a74195fa5961e4258973d431577707d0 -->
+<!-- phil-dev source-sha256=8455e59bf8e3b4d4f85bc1db460813170405a32d6298e6a280606e3d2b8e3b38 -->
 # Renouvellement et rappels
 
 ## Renouvellement
@@ -63,6 +63,17 @@ la recette de Symfony : quand les *workers* de la planification tournent sur plu
 magasin de verrous partagés, comme Redis ou une base de données, sinon chaque hôte garde son propre état et son propre
 verrou. Un verrou empêche seulement deux *workers* d'envoyer la même exécution : un message que Messenger livre de
 nouveau après un échec atteint quand même le *handler* une deuxième fois.
+
+### Un rappel par jour
+
+Le *handler* note chaque rappel dans `phil_terms_reminder` — politique, version, membre et jour, en UTC — avant de
+l'envoyer, et la clé primaire refuse une deuxième note : un membre reçoit le rappel d'une version une fois par jour,
+que l'exécution arrive deux fois de deux *workers* sans verrou partagé, d'une nouvelle livraison de Messenger, ou d'une
+planification plus fréquente qu'un jour. Un lot que le notificateur n'arrive pas à envoyer est libéré, pour que la
+nouvelle tentative l'envoie. Chaque exécution supprime les notes des jours précédents, qu'aucune exécution ne peut
+répéter.
+
+Une exécution commencée avant minuit UTC et livrée de nouveau après compte comme une exécution du jour suivant.
 
 ## Qui est un membre
 

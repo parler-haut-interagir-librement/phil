@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=32e9080d7b925de7b289975ae3b1dcd60d25515c7de767ca5bb51d9bbe664017 -->
+<!-- phil-dev source-sha256=f50ecf6f0c801232e5451d43c4407027505b8c510dd1e5377a55a7ada047e4eb -->
 # Référence
 
 | Type | Rôle |
@@ -12,6 +12,7 @@
 | `Domain\ValueObject\Acceptance` | L'acceptation d'une version par un membre |
 | `Domain\Contract\PolicyVersionRepository` | Le port des versions |
 | `Domain\Contract\AcceptanceRepository` | Le port des acceptations |
+| `Domain\Contract\ReminderLog` | Le port des rappels envoyés, une fois par jour par politique, version et membre |
 | `Domain\Exception\InvalidTerms` | Une valeur ou une opération refusée, avec sa raison |
 | `Application\Policies` | Les politiques déclarées, dans l'ordre |
 | `Application\VersionCatalog` | Les versions de chaque politique pour la requête |
@@ -30,9 +31,10 @@
 | `Application\Handler\SendTermsRemindersHandler` | Envoie les rappels |
 | `Infrastructure\DependencyInjection\TermsServices` | Câble les services de la configuration |
 | `Infrastructure\DependencyInjection\KitSubdirectoryPass` | Nomme les recettes du kit d'après le sous-répertoire des composants du Toolkit |
-| `Infrastructure\Doctrine\TermsTables` | Les deux tables |
+| `Infrastructure\Doctrine\TermsTables` | Les trois tables |
 | `Infrastructure\Doctrine\TermsSchemaListener` | Les ajoute au schéma de l'ORM |
 | `Infrastructure\Doctrine\DbalPolicyVersions`, `DbalAcceptances` | Les deux stockages avec DBAL, leurs moments en UTC |
+| `Infrastructure\Doctrine\DbalReminderLog` | Les rappels envoyés, avec DBAL |
 | `Infrastructure\Doctrine\RowReader` | Les valeurs d'une ligne, lues strictement |
 | `Infrastructure\Http\AcceptanceGate` | Arrête un membre qui a une version à accepter |
 | `Infrastructure\Http\AcceptanceController` | La page d'acceptation |

@@ -6,6 +6,20 @@ All notable changes to `phil/reporting-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.0-alpha.
+
+### Added
+
+- A schedule queues the report of a period once, however many times its run is delivered — two workers without a
+  shared lock, a message Messenger delivers again. `RunScheduledReportHandler` claims the schedule's period in
+  `ScheduledRunLog`, the new port, before it queues the job, does nothing for a period already claimed, and releases
+  it when the job cannot be queued, so that the retry queues it. `DirectoryScheduledRunLog` keeps the last period of
+  each schedule in a file of its own under `runs/` of the `directory` store, under an exclusive lock;
+  `InMemoryScheduledRunLog` keeps it for the `memory` store. A schedule more frequent than its period delivers one
+  report per period.
+
 ## 0.3.1-alpha - 2026-12-02
 
 ### Changed

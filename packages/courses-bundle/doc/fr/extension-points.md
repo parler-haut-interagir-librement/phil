@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=38655b7182874b861bec8dabc6aa4eafd2367de741b498d87076b5070be3d053 -->
+<!-- phil-dev source-sha256=6ccf89a39ab56ea29e34998f2da37a03a2cd556c4f86e592e24de1878bf02e09 -->
 # Points d'extension
 
 Le bundle est en versions `0.x` : les ports, les événements et les services ci-dessous peuvent changer dans une version
@@ -152,7 +152,9 @@ Les entrepôts des assignations et des obligations, et des relevés et des créd
 lesquelles une exécution agit une page à la fois, après la clé de la dernière de la page précédente ;
 `TranscriptRepository::completedBetween()` lit les achèvements de tous les apprenants dans un intervalle de temps ligne
 par ligne, les plus anciens d'abord, pour les rapports de formation ; `removeOf()` sur les deux sert le module de vie
-privée.
+privée. `AssignmentRepository::replaceObligation()` enregistre une obligation seulement si sa ligne porte encore le cycle
+et les rappels donnés, de façon atomique, et dit si elle l'a fait : une exécution n'envoie un rappel ou ne renouvelle
+une inscription que si elle répond `true`.
 
 ## `PackageOpener` et `PackageArchive`
 

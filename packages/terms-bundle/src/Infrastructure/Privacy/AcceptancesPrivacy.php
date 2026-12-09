@@ -13,12 +13,13 @@ use Phil\PrivacyBundle\Domain\Subject\DataSubject;
 use Phil\PrivacyBundle\Domain\Subject\ErasureReport;
 use Phil\PrivacyBundle\Domain\Subject\ModuleName;
 use Phil\TermsBundle\Domain\Contract\AcceptanceRepository;
+use Phil\TermsBundle\Domain\Contract\ReminderLog;
 use Phil\TermsBundle\Domain\ValueObject\Acceptance;
 
 /**
  * The terms' part of an access or erasure request: the acceptances of the member the subject names — which policy,
  * which version, when, where, the network when one was kept, the locale of the text shown and the SHA-256 of its HTML.
- * Erasing deletes them.
+ * Erasing deletes them, and the reminders the scheduled run noted for the member.
  */
 final readonly class AcceptancesPrivacy implements PersonalDataExporter, PersonalDataEraser
 {
@@ -26,6 +27,7 @@ final readonly class AcceptancesPrivacy implements PersonalDataExporter, Persona
 
     public function __construct(
         private AcceptanceRepository $acceptances,
+        private ?ReminderLog $reminders = null,
     ) {
     }
 
@@ -55,7 +57,13 @@ final readonly class AcceptancesPrivacy implements PersonalDataExporter, Persona
     public function erase(DataSubject $subject): ErasureReport
     {
         $this->acceptances->erase($subject->value);
+        $effects = ['phil_terms_acceptance' => ErasureEffect::Deleted];
 
-        return ErasureReport::of(self::MODULE, ['phil_terms_acceptance' => ErasureEffect::Deleted]);
+        if ($this->reminders instanceof ReminderLog) {
+            $this->reminders->erase($subject->value);
+            $effects['phil_terms_reminder'] = ErasureEffect::Deleted;
+        }
+
+        return ErasureReport::of(self::MODULE, $effects);
     }
 }

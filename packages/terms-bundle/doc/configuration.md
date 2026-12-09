@@ -4,7 +4,7 @@ Every option of `phil_terms`, with its default:
 
 ```yaml
 phil_terms:
-    # The DBAL connection of the two tables.
+    # The DBAL connection of the three tables.
     connection: default
 
     # Service id of the PSR-20 clock: the bundle never reads the time itself.

@@ -22,6 +22,7 @@ use Phil\TermsBundle\Application\Terms;
 use Phil\TermsBundle\Application\VersionCatalog;
 use Phil\TermsBundle\Domain\Contract\AcceptanceRepository;
 use Phil\TermsBundle\Domain\Contract\PolicyVersionRepository;
+use Phil\TermsBundle\Domain\Contract\ReminderLog;
 use Phil\TermsBundle\Domain\ValueObject\Policy;
 use Phil\TermsBundle\Infrastructure\Console\LegalLinksCommand;
 use Phil\TermsBundle\Infrastructure\Console\OutstandingCommand;
@@ -29,6 +30,7 @@ use Phil\TermsBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\TermsBundle\Infrastructure\DependencyInjection\TermsServices;
 use Phil\TermsBundle\Infrastructure\Doctrine\DbalAcceptances;
 use Phil\TermsBundle\Infrastructure\Doctrine\DbalPolicyVersions;
+use Phil\TermsBundle\Infrastructure\Doctrine\DbalReminderLog;
 use Phil\TermsBundle\Infrastructure\Doctrine\TermsSchemaListener;
 use Phil\TermsBundle\Infrastructure\Form\SignupAcceptances;
 use Phil\TermsBundle\Infrastructure\Form\TermsAcceptanceTypeExtension;
@@ -78,6 +80,7 @@ final class PhilTermsBundleTest extends TestCase
             Policies::class,
             DbalPolicyVersions::class,
             DbalAcceptances::class,
+            DbalReminderLog::class,
             TermsSchemaListener::class,
             VersionCatalog::class,
             PolicyTextRenderer::class,
@@ -177,7 +180,10 @@ final class PhilTermsBundleTest extends TestCase
         self::assertTrue($container->getDefinition(SignupAcceptances::class)->isPublic());
         self::assertEquals([new Reference(Outstanding::class), $clock], $container->getDefinition(OutstandingCommand::class)->getArguments());
         self::assertSame(['console.command' => [[]]], $container->getDefinition(OutstandingCommand::class)->getTags());
-        self::assertEquals([new Reference(AcceptanceRepository::class)], $container->getDefinition(AcceptancesPrivacy::class)->getArguments());
+        self::assertEquals([new Reference(AcceptanceRepository::class), new Reference(ReminderLog::class)], $container->getDefinition(AcceptancesPrivacy::class)->getArguments());
+        self::assertSame(DbalReminderLog::class, (string) $container->getAlias(ReminderLog::class));
+        self::assertEquals($container->getDefinition(DbalAcceptances::class)->getArguments(), $container->getDefinition(DbalReminderLog::class)->getArguments());
+        self::assertTrue($container->getAlias(ReminderLog::class)->isPublic());
         self::assertSame([TermsServices::EXPORTER_TAG => [[]], TermsServices::ERASER_TAG => [[]]], $container->getDefinition(AcceptancesPrivacy::class)->getTags());
     }
 
@@ -254,7 +260,7 @@ final class PhilTermsBundleTest extends TestCase
         self::assertSame(['controller.service_arguments' => [[]]], $admin->getTags());
 
         $handler = $container->getDefinition(SendTermsRemindersHandler::class);
-        self::assertEquals([new Reference(Policies::class), new Reference(VersionCatalog::class), new Reference(Outstanding::class), new Reference(TermsNotifier::class), $clock, 7], $handler->getArguments());
+        self::assertEquals([new Reference(Policies::class), new Reference(VersionCatalog::class), new Reference(Outstanding::class), new Reference(TermsNotifier::class), $clock, 7, new Reference(ReminderLog::class)], $handler->getArguments());
         self::assertSame(['messenger.message_handler' => [['handles' => SendTermsReminders::class]]], $handler->getTags());
         $schedule = $container->getDefinition(TermsSchedule::class);
         self::assertSame(['1 day'], $schedule->getArguments());

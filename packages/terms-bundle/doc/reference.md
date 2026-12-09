@@ -11,6 +11,7 @@
 | `Domain\ValueObject\Acceptance` | A member's acceptance of a version |
 | `Domain\Contract\PolicyVersionRepository` | The port of the versions |
 | `Domain\Contract\AcceptanceRepository` | The port of the acceptances |
+| `Domain\Contract\ReminderLog` | The port of the reminders sent, once a day per policy, version and member |
 | `Domain\Exception\InvalidTerms` | A value or an operation refused, with its reason |
 | `Application\Policies` | The declared policies, in order |
 | `Application\VersionCatalog` | The versions of each policy for the request |
@@ -29,9 +30,10 @@
 | `Application\Handler\SendTermsRemindersHandler` | Sends the reminders |
 | `Infrastructure\DependencyInjection\TermsServices` | Wires the services of the configuration |
 | `Infrastructure\DependencyInjection\KitSubdirectoryPass` | Names the recipes of the kit after the components subdirectory of the Toolkit |
-| `Infrastructure\Doctrine\TermsTables` | The two tables |
+| `Infrastructure\Doctrine\TermsTables` | The three tables |
 | `Infrastructure\Doctrine\TermsSchemaListener` | Adds them to the schema of the ORM |
 | `Infrastructure\Doctrine\DbalPolicyVersions`, `DbalAcceptances` | The two stores with DBAL, their moments in UTC |
+| `Infrastructure\Doctrine\DbalReminderLog` | The reminders sent, with DBAL |
 | `Infrastructure\Doctrine\RowReader` | The values of a row, read strictly |
 | `Infrastructure\Http\AcceptanceGate` | Stops a member who has a version to accept |
 | `Infrastructure\Http\AcceptanceController` | The acceptance page |

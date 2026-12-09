@@ -22,6 +22,7 @@ use Phil\TermsBundle\Domain\ValueObject\Acceptance;
 use Phil\TermsBundle\Domain\ValueObject\PolicyVersion;
 use Phil\TermsBundle\Infrastructure\Doctrine\DbalAcceptances;
 use Phil\TermsBundle\Infrastructure\Doctrine\DbalPolicyVersions;
+use Phil\TermsBundle\Infrastructure\Doctrine\DbalReminderLog;
 use Phil\TermsBundle\Infrastructure\Doctrine\RowReader;
 use Phil\TermsBundle\Infrastructure\Doctrine\TermsSchemaListener;
 use Phil\TermsBundle\Infrastructure\Doctrine\TermsTables;
@@ -30,11 +31,12 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The two stores on SQLite in memory: what is kept and read back, the order, the refusal of a second version of a
+ * The three stores on SQLite in memory: what is kept and read back, the order, the refusal of a second version of a
  * number, the compliance in batches, the pages of members, the erasure, and the rows that no longer read.
  */
 #[CoversClass(DbalPolicyVersions::class)]
 #[CoversClass(DbalAcceptances::class)]
+#[CoversClass(DbalReminderLog::class)]
 #[CoversClass(TermsTables::class)]
 #[CoversClass(TermsSchemaListener::class)]
 #[CoversClass(RowReader::class)]
@@ -221,6 +223,66 @@ final class DbalStoresTest extends TestCase
         self::assertCount(1, $acceptances->ofMember('member-43'));
     }
 
+    public function testAReminderIsClaimedOncePerPolicyVersionMemberAndDay(): void
+    {
+        $log = new DbalReminderLog($this->connection);
+
+        self::assertSame(['a', 'b'], $log->claim('terms', 2, ['a', 'b'], '2026-05-01'));
+        self::assertSame(['c'], $log->claim('terms', 2, ['a', 'c', 'b'], '2026-05-01'));
+        self::assertSame(['a'], $log->claim('terms', 3, ['a'], '2026-05-01'));
+        self::assertSame(['a'], $log->claim('privacy', 2, ['a'], '2026-05-01'));
+        self::assertSame(['a'], $log->claim('terms', 2, ['a'], '2026-05-02'));
+        self::assertCount(6, $this->connection->fetchFirstColumn('SELECT member FROM '.TermsTables::REMINDERS));
+    }
+
+    public function testAReleasedReminderIsClaimedAgain(): void
+    {
+        $log = new DbalReminderLog($this->connection);
+        $log->claim('terms', 2, ['a', 'b', 'c'], '2026-05-01');
+        $log->claim('terms', 3, ['a'], '2026-05-01');
+        $log->claim('privacy', 2, ['a'], '2026-05-01');
+        $log->claim('terms', 2, ['a'], '2026-05-02');
+
+        $log->release('terms', 2, ['a', 'b'], '2026-05-01');
+
+        self::assertSame(['a', 'b'], $log->claim('terms', 2, ['a', 'b', 'c'], '2026-05-01'));
+        self::assertSame([], $log->claim('terms', 3, ['a'], '2026-05-01'));
+        self::assertSame([], $log->claim('privacy', 2, ['a'], '2026-05-01'));
+        self::assertSame([], $log->claim('terms', 2, ['a'], '2026-05-02'));
+    }
+
+    public function testTheDaysBeforeAreForgotten(): void
+    {
+        $log = new DbalReminderLog($this->connection);
+        $log->claim('terms', 2, ['a', 'b'], '2026-04-30');
+        $log->claim('terms', 2, ['a'], '2026-05-01');
+
+        self::assertSame(2, $log->forgetBefore('2026-05-01'));
+        self::assertSame(0, $log->forgetBefore('2026-05-01'));
+        self::assertSame(['2026-05-01'], $this->connection->fetchFirstColumn('SELECT reminded_on FROM '.TermsTables::REMINDERS));
+    }
+
+    public function testTheErasureLeavesNoReminderOfTheMember(): void
+    {
+        $acceptances = new DbalAcceptances($this->connection);
+        $log = new DbalReminderLog($this->connection);
+        $log->claim('terms', 2, ['member-42', 'member-43'], '2026-05-01');
+        $log->claim('privacy', 1, ['member-42'], '2026-05-01');
+
+        self::assertErasureLeavesNoPersonalValue(
+            $this->connection,
+            new AcceptancesPrivacy($acceptances, $log),
+            DataSubject::fromString('member-42'),
+            PersonalColumns::named(TermsTables::REMINDERS, TermsTables::REMINDERS, ['member'], ['member' => 'member-42']),
+        );
+        self::assertSame(['member-43'], $this->connection->fetchFirstColumn('SELECT member FROM '.TermsTables::REMINDERS));
+        self::assertSame(['phil_terms_acceptance', 'phil_terms_reminder'], array_keys(new AcceptancesPrivacy($acceptances, $log)->erase(DataSubject::fromString('member-43'))->effects));
+        self::assertSame([], $this->connection->fetchFirstColumn('SELECT member FROM '.TermsTables::REMINDERS));
+        $log->claim('terms', 2, ['member-43'], '2026-05-01');
+        self::assertSame(1, $log->erase('member-43'));
+        self::assertSame(0, $log->erase('member-43'));
+    }
+
     public function testAnAcceptanceRowThatNoLongerReadsIsLeftOut(): void
     {
         $row = ['member' => '42', 'policy' => 'terms', 'version' => 1, 'accepted_at' => '2026-05-01 10:00:00', 'channel' => 'form', 'network' => null];
@@ -239,7 +301,8 @@ final class DbalStoresTest extends TestCase
         $schema = TermsTables::configure(Schema::editor()->create());
         self::assertTrue($schema->hasTable(TermsTables::VERSIONS));
         self::assertTrue($schema->hasTable(TermsTables::ACCEPTANCES));
-        self::assertCount(2, TermsTables::configure($schema)->getTables());
+        self::assertTrue($schema->hasTable(TermsTables::REMINDERS));
+        self::assertCount(3, TermsTables::configure($schema)->getTables());
 
         $other = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
 
@@ -252,6 +315,7 @@ final class DbalStoresTest extends TestCase
 
             self::assertSame($added, $event->getSchema()->hasTable(TermsTables::VERSIONS));
             self::assertSame($added, $event->getSchema()->hasTable(TermsTables::ACCEPTANCES));
+            self::assertSame($added, $event->getSchema()->hasTable(TermsTables::REMINDERS));
         }
     }
 
@@ -262,6 +326,7 @@ final class DbalStoresTest extends TestCase
         $names = [
             TermsTables::VERSIONS => ['id', 'policy', 'number', 'format', 'texts', 'published_at', 'effective_at', 'material', 'licence'],
             TermsTables::ACCEPTANCES => ['id', 'member', 'policy', 'version', 'accepted_at', 'channel', 'network', 'locale', 'text_sha256'],
+            TermsTables::REMINDERS => ['policy', 'version', 'member', 'reminded_on'],
         ];
 
         foreach ($names as $table => $tableColumns) {
@@ -296,13 +361,23 @@ final class DbalStoresTest extends TestCase
                 'locale' => ['string', 35, false, false],
                 'text_sha256' => ['string', 64, false, false],
             ],
+            TermsTables::REMINDERS => [
+                'policy' => ['string', 64, true, false],
+                'version' => ['integer', null, true, false],
+                'member' => ['string', 190, true, false],
+                'reminded_on' => ['string', 10, true, false],
+            ],
         ], $columns);
+        self::assertTrue($schema->getTable(TermsTables::REMINDERS)->getColumn('reminded_on')->getFixed());
 
         $sql = implode("\n", $schema->toSql(new SQLitePlatform()));
         self::assertStringContainsString('CREATE UNIQUE INDEX uniq_phil_terms_version_number ON phil_terms_version (policy, number)', $sql);
         self::assertStringContainsString('CREATE INDEX idx_phil_terms_acceptance_member ON phil_terms_acceptance (member, policy, version)', $sql);
+        self::assertStringContainsString('PRIMARY KEY (policy, version, member, reminded_on)', $sql);
+        self::assertStringContainsString('CREATE INDEX idx_phil_terms_reminder_member ON phil_terms_reminder (member)', $sql);
+        self::assertStringContainsString('CREATE INDEX idx_phil_terms_reminder_day ON phil_terms_reminder (reminded_on)', $sql);
         self::assertSame(2, substr_count($sql, 'INTEGER PRIMARY KEY AUTOINCREMENT'));
-        self::assertSame(2, substr_count($sql, 'INDEX'));
+        self::assertSame(4, substr_count($sql, 'INDEX'));
     }
 
     public function testEachValueIsReadStrictly(): void

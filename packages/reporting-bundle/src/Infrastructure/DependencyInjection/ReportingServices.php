@@ -12,6 +12,7 @@ use Phil\ReportingBundle\Application\Contract\PayrollSource;
 use Phil\ReportingBundle\Application\Contract\ReportDefinition;
 use Phil\ReportingBundle\Application\Contract\ReportDelivery;
 use Phil\ReportingBundle\Application\Contract\ReportFormat;
+use Phil\ReportingBundle\Application\Contract\ScheduledRunLog;
 use Phil\ReportingBundle\Application\Contract\SeriesSource;
 use Phil\ReportingBundle\Application\Contract\TrainingSource;
 use Phil\ReportingBundle\Application\Contract\UnitDirectory;
@@ -37,12 +38,14 @@ use Phil\ReportingBundle\Infrastructure\Http\ChartResponses;
 use Phil\ReportingBundle\Infrastructure\Http\ReportResponses;
 use Phil\ReportingBundle\Infrastructure\Memory\InMemoryExportStore;
 use Phil\ReportingBundle\Infrastructure\Memory\InMemoryJobStore;
+use Phil\ReportingBundle\Infrastructure\Memory\InMemoryScheduledRunLog;
 use Phil\ReportingBundle\Infrastructure\Messenger\ReportQueue;
 use Phil\ReportingBundle\Infrastructure\Messenger\RunReportHandler;
 use Phil\ReportingBundle\Infrastructure\Messenger\RunScheduledReportHandler;
 use Phil\ReportingBundle\Infrastructure\Scheduler\ReportScheduleProvider;
 use Phil\ReportingBundle\Infrastructure\Store\DirectoryExportStore;
 use Phil\ReportingBundle\Infrastructure\Store\DirectoryJobStore;
+use Phil\ReportingBundle\Infrastructure\Store\DirectoryScheduledRunLog;
 use Phil\ReportingBundle\Infrastructure\Twig\Components\ChartComponent;
 use Phil\ReportingBundle\Infrastructure\Twig\Components\DashboardComponent;
 use Phil\ReportingBundle\Infrastructure\Twig\Components\LiveDashboardComponent;
@@ -218,16 +221,20 @@ final class ReportingServices
         if ('memory' === $store) {
             $container->register(InMemoryJobStore::class, InMemoryJobStore::class)->addTag('kernel.reset', ['method' => 'reset']);
             $container->register(InMemoryExportStore::class, InMemoryExportStore::class)->addTag('kernel.reset', ['method' => 'reset']);
+            $container->register(InMemoryScheduledRunLog::class, InMemoryScheduledRunLog::class)->addTag('kernel.reset', ['method' => 'reset']);
             $container->setAlias(JobStore::class, InMemoryJobStore::class)->setPublic(true);
             $container->setAlias(ExportStore::class, InMemoryExportStore::class)->setPublic(true);
+            $container->setAlias(ScheduledRunLog::class, InMemoryScheduledRunLog::class)->setPublic(true);
 
             return;
         }
 
         $container->register(DirectoryJobStore::class, DirectoryJobStore::class)->setArguments([$directory.'/jobs', $tighten]);
         $container->register(DirectoryExportStore::class, DirectoryExportStore::class)->setArguments([$directory.'/exports', $tighten]);
+        $container->register(DirectoryScheduledRunLog::class, DirectoryScheduledRunLog::class)->setArguments([$directory.'/runs', $tighten]);
         $container->setAlias(JobStore::class, DirectoryJobStore::class)->setPublic(true);
         $container->setAlias(ExportStore::class, DirectoryExportStore::class)->setPublic(true);
+        $container->setAlias(ScheduledRunLog::class, DirectoryScheduledRunLog::class)->setPublic(true);
     }
 
     /**
@@ -287,7 +294,7 @@ final class ReportingServices
             ->setArguments([new Reference(ReportRunner::class), new Reference(JobStore::class)])
             ->addTag('messenger.message_handler');
         $container->register(RunScheduledReportHandler::class, RunScheduledReportHandler::class)
-            ->setArguments([new Reference(Schedules::class), new Reference(ReportQueue::class)])
+            ->setArguments([new Reference(Schedules::class), new Reference(ReportQueue::class), new Reference(ScheduledRunLog::class)])
             ->addTag('messenger.message_handler');
 
         if ($scheduled && interface_exists(ScheduleProviderInterface::class)) {

@@ -7,9 +7,10 @@ namespace Phil\TermsBundle\Tests\Unit\Fixture;
 use Override;
 use Phil\TermsBundle\Application\Contract\TermsNotifier;
 use Phil\TermsBundle\Domain\ValueObject\PolicyVersion;
+use Throwable;
 
 /**
- * The notices, recorded.
+ * The notices, recorded; the reminders fail with `$failure` while it is set.
  */
 final class RecordingNotifier implements TermsNotifier
 {
@@ -18,6 +19,8 @@ final class RecordingNotifier implements TermsNotifier
 
     /** @var list<array{string, int, list<string>}> */
     public array $reminders = [];
+
+    public ?Throwable $failure = null;
 
     #[Override]
     public function published(PolicyVersion $version): void
@@ -28,6 +31,10 @@ final class RecordingNotifier implements TermsNotifier
     #[Override]
     public function remind(string $policy, int $version, array $members): void
     {
+        if ($this->failure instanceof Throwable) {
+            throw $this->failure;
+        }
+
         $this->reminders[] = [$policy, $version, $members];
     }
 }

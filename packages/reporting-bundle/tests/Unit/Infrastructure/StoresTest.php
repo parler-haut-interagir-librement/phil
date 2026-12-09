@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ReportingBundle\Tests\Unit\Infrastructure;
 
+use DateTimeImmutable;
 use Override;
 use Phil\ReportingBundle\Application\Contract\ExportStore;
 use Phil\ReportingBundle\Application\Contract\JobStore;
@@ -11,11 +12,15 @@ use Phil\ReportingBundle\Application\Exception\ExportFailed;
 use Phil\ReportingBundle\Application\Exception\JobUnavailable;
 use Phil\ReportingBundle\Application\Report\ReportJob;
 use Phil\ReportingBundle\Application\Report\ReportStream;
+use Phil\ReportingBundle\Domain\ValueObject\Period;
 use Phil\ReportingBundle\Infrastructure\Memory\InMemoryExportStore;
 use Phil\ReportingBundle\Infrastructure\Memory\InMemoryJobStore;
+use Phil\ReportingBundle\Infrastructure\Memory\InMemoryScheduledRunLog;
 use Phil\ReportingBundle\Infrastructure\Store\DirectoryExportStore;
 use Phil\ReportingBundle\Infrastructure\Store\DirectoryJobStore;
+use Phil\ReportingBundle\Infrastructure\Store\DirectoryScheduledRunLog;
 use Phil\ReportingBundle\Infrastructure\Store\PrivateDirectory;
+use Phil\ReportingBundle\Infrastructure\Store\ScheduledRunKey;
 use Phil\ReportingBundle\Tests\Unit\Fixture\FailingStream;
 use Phil\ReportingBundle\Tests\Unit\Fixture\Reporting;
 use Phil\ReportingBundle\Tests\Unit\Fixture\WatchedStream;
@@ -29,6 +34,9 @@ use Symfony\Component\Filesystem\Filesystem;
 #[CoversClass(PrivateDirectory::class)]
 #[CoversClass(InMemoryJobStore::class)]
 #[CoversClass(InMemoryExportStore::class)]
+#[CoversClass(InMemoryScheduledRunLog::class)]
+#[CoversClass(DirectoryScheduledRunLog::class)]
+#[CoversClass(ScheduledRunKey::class)]
 #[CoversClass(JobUnavailable::class)]
 #[CoversClass(ExportFailed::class)]
 final class StoresTest extends TestCase
@@ -175,7 +183,12 @@ final class StoresTest extends TestCase
         mkdir($this->directory, 0o700);
 
         foreach ([0o755, 0o750, 0o705, 0o710, 0o701] as $mode) {
-            foreach ([static fn (string $d): mixed => new DirectoryJobStore($d)->keep(new ReportJob('sales', 'csv', Reporting::request())), static fn (string $d): mixed => new DirectoryExportStore($d)->keep(self::stream('x'), 'a', 'b', 0)] as $call) {
+            foreach ([
+                static fn (string $d): mixed => new DirectoryJobStore($d)->keep(new ReportJob('sales', 'csv', Reporting::request())),
+                static fn (string $d): mixed => new DirectoryExportStore($d)->keep(self::stream('x'), 'a', 'b', 0),
+                static fn (string $d): mixed => new DirectoryScheduledRunLog($d)->claim('monthly', new Period(new DateTimeImmutable('2026-03-01 00:00 UTC'), new DateTimeImmutable('2026-04-01 00:00 UTC'))),
+                static fn (string $d): mixed => new PrivateDirectory($d, '.json')->keep('x', static fn (string $file): RuntimeException => new RuntimeException($file)),
+            ] as $call) {
                 chmod($this->directory, $mode);
                 $call($this->directory);
                 clearstatcache();
@@ -312,6 +325,60 @@ final class StoresTest extends TestCase
         self::assertCount(1, $this->entries(), 'Neither the file cut short nor its temporary file is left.');
     }
 
+    public function testAPeriodIsClaimedOncePerSchedule(): void
+    {
+        foreach ([new DirectoryScheduledRunLog($this->directory.'/runs'), new InMemoryScheduledRunLog()] as $runs) {
+            $march = new Period(new DateTimeImmutable('2026-03-01 00:00 America/Toronto'), new DateTimeImmutable('2026-04-01 00:00 America/Toronto'));
+            $april = new Period(new DateTimeImmutable('2026-04-01 00:00 America/Toronto'), new DateTimeImmutable('2026-05-01 00:00 America/Toronto'));
+            $marchInUtc = new Period(new DateTimeImmutable('2026-03-01 05:00 UTC'), new DateTimeImmutable('2026-04-01 04:00 UTC'));
+
+            self::assertTrue($runs->claim('monthly', $march));
+            self::assertFalse($runs->claim('monthly', $march));
+            self::assertTrue($runs->claim('monthly', $marchInUtc), 'The offsets are part of the period.');
+            self::assertTrue($runs->claim('weekly', $march));
+            self::assertTrue($runs->claim('monthly', $april));
+            self::assertFalse($runs->claim('monthly', $april));
+
+            $runs->release('monthly', $march);
+            self::assertFalse($runs->claim('monthly', $april), 'Another period is left alone.');
+
+            $runs->release('monthly', $april);
+            self::assertTrue($runs->claim('monthly', $april));
+            self::assertFalse($runs->claim('weekly', $march));
+        }
+    }
+
+    public function testTheRunsOfTheSchedulesAreFilesOfTheirOwnInAPrivateDirectory(): void
+    {
+        $runs = new DirectoryScheduledRunLog($this->directory.'/runs');
+        $period = new Period(new DateTimeImmutable('2026-03-01 00:00 UTC'), new DateTimeImmutable('2026-04-01 00:00 UTC'));
+        $runs->claim('monthly', $period);
+        $runs->claim('weekly', $period);
+
+        self::assertSame(0o700, fileperms($this->directory.'/runs') & 0o777);
+        self::assertSame('2026-03-01T00:00:00+00:00/2026-04-01T00:00:00+00:00', file_get_contents($this->directory.'/runs/'.hash('sha256', 'monthly').'.run'));
+        self::assertCount(2, (array) glob($this->directory.'/runs/*.run'));
+
+        $runs->release('monthly', $period);
+        self::assertSame('', file_get_contents($this->directory.'/runs/'.hash('sha256', 'monthly').'.run'));
+        self::assertTrue(new DirectoryScheduledRunLog($this->directory.'/runs')->claim('monthly', $period), 'Another process reads the same files.');
+        self::assertFalse(new DirectoryScheduledRunLog($this->directory.'/runs')->claim('weekly', $period));
+    }
+
+    public function testARunThatCannotBeNotedFails(): void
+    {
+        $runs = new DirectoryScheduledRunLog($this->directory);
+        $period = new Period(new DateTimeImmutable('2026-03-01 00:00 UTC'), new DateTimeImmutable('2026-04-01 00:00 UTC'));
+        mkdir($this->directory.'/'.hash('sha256', 'monthly').'.run', 0o700, true);
+
+        try {
+            $runs->claim('monthly', $period);
+            self::fail('Noted.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame(\sprintf('The run of the schedule "monthly" cannot be noted in "%s/%s.run".', $this->directory, hash('sha256', 'monthly')), $runtimeException->getMessage());
+        }
+    }
+
     public function testTheMemoryStoresAreReset(): void
     {
         $jobs = new InMemoryJobStore();
@@ -321,8 +388,15 @@ final class StoresTest extends TestCase
         $exports = new InMemoryExportStore();
         $exports->keep(self::stream('x'), 'a', 'b', 0);
 
+        $runs = new InMemoryScheduledRunLog();
+        $period = new Period(new DateTimeImmutable('2026-03-01 00:00 UTC'), new DateTimeImmutable('2026-04-01 00:00 UTC'));
+        $runs->claim('monthly', $period);
+
         $jobs->reset();
         $exports->reset();
+        $runs->reset();
+
+        self::assertTrue($runs->claim('monthly', $period));
 
         self::assertSame([[], []], [$jobs->ids(), $exports->contents()]);
     }

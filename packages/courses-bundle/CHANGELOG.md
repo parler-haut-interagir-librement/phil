@@ -6,6 +6,23 @@ All notable changes to `phil/courses-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.7.0-alpha.
+
+### Added
+
+- `AssignmentRepository::replaceObligation()` saves an obligation only while its row still holds the cycle and the
+  reminders it was read with, and says whether it did. An implementation of the application's own adds it.
+
+### Changed
+
+- A run of the mandatory training notes each reminder and each renewal by `replaceObligation()` before it sends
+  anything: when two runs act on the same obligation at once — two workers without a shared lock, a run Messenger
+  delivers again —, only the one whose write lands sends the reminder, tells who assigned the course, dispatches
+  `ObligationOverdue` or `ObligationRenewed`, and renews the enrollment. The enrollment is renewed after the obligation
+  is saved, no longer before.
+
 ## 0.6.1-alpha - 2026-12-08
 
 ### Changed

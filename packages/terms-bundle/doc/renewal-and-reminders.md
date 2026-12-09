@@ -59,6 +59,16 @@ Symfony's recipe: when the workers of the schedule run on several hosts, give th
 such as Redis or a database, or each host keeps a state and a lock of its own. A lock only keeps two workers from
 sending the same run: a message Messenger delivers again after a failure still reaches the handler a second time.
 
+### Once a day, however many runs
+
+The handler notes each reminder in `phil_terms_reminder` — policy, version, member and day, in UTC — before it sends
+it, and the primary key refuses a second note: a member is reminded of a version once a day, whether the run comes
+twice from two workers without a shared lock, from a redelivery of Messenger, or from a schedule more frequent than a
+day. A batch the notifier fails to send is released, so that the retry sends it. Each run deletes the notes of the
+days before, which no run can repeat.
+
+A run that starts before midnight UTC and is delivered again after it counts as a run of the next day.
+
 ## Who is a member
 
 The notices, the reminders and `phil:terms:outstanding` read the members from the `MemberSource` the configuration

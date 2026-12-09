@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7b2fd4aba5912e4fe0c27ffea2b01f4b289074ab800d336d652f9c1561351053 -->
+<!-- phil-dev source-sha256=3768f86a968bdb959c54254056a0d8e3f39191e509b6b6afaca86db39fb719c8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,21 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.3-alpha.
+La prochaine version est la 0.4.0-alpha. Une troisième table, `phil_terms_reminder`, note les rappels du jour. Voir [Mise
+à niveau depuis 0.3](doc/fr/installation.md#mise-à-niveau-depuis-03).
+
+### Ajouté
+
+- Un membre reçoit le rappel d'une version une fois par jour, en UTC, quel que soit le nombre de livraisons de
+  l'exécution planifiée — deux *workers* sans verrou partagé, un message que Messenger livre de nouveau, une
+  planification plus fréquente qu'un jour. `SendTermsRemindersHandler` réserve chaque lot dans `ReminderLog`, le
+  nouveau port, avant de l'envoyer, n'envoie qu'aux membres pas encore réservés ce jour-là, libère le lot quand le
+  notificateur échoue pour que la nouvelle tentative l'envoie, et oublie les jours précédents à la fin de l'exécution.
+  `DbalReminderLog` garde les réservations dans `phil_terms_reminder`, dont la clé primaire sur la politique, la
+  version, le membre et le jour refuse une deuxième réservation. L'effacement d'`AcceptancesPrivacy` supprime les
+  réservations du membre et signale `phil_terms_reminder` comme supprimé.
+
+## 0.3.3-alpha - 2026-12-08
 
 ### Sécurité
 

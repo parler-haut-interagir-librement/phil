@@ -139,6 +139,13 @@ Symfony's recipe: when the workers of the schedule run on several hosts, give th
 such as Redis or a database, or each host keeps a state and a lock of its own. A lock only keeps two workers from
 sending the same run: a message Messenger delivers again after a failure still reaches the handler a second time.
 
+### One reminder per stage, however many runs
+
+A run notes a reminder or a renewal on the obligation's row by a conditional write — the row is saved only while it
+still holds the cycle and the reminders the run read — before it sends anything: when two runs act on the same
+obligation at once, whether from two workers without a shared lock or from a redelivery of Messenger, the one whose
+write lands sends the reminder, tells who assigned the course, or renews the enrollment, and the other counts nothing.
+
 ## Recertification
 
 An assignment with `renew_months` renews each completion: the completion is renewed at the next occurrence of a

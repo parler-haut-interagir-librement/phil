@@ -41,7 +41,7 @@ final class TermsBundleTest extends KernelTestCase
         $connection = $this->connection();
         $schemaManager = $connection->createSchemaManager();
 
-        foreach ([TermsTables::VERSIONS, TermsTables::ACCEPTANCES] as $table) {
+        foreach ([TermsTables::VERSIONS, TermsTables::ACCEPTANCES, TermsTables::REMINDERS] as $table) {
             if ($schemaManager->tablesExist([$table])) {
                 $schemaManager->dropTable($table);
             }

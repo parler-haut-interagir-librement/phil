@@ -11,6 +11,7 @@ use Phil\ReportingBundle\Application\Contract\PayrollSource;
 use Phil\ReportingBundle\Application\Contract\ReportDefinition;
 use Phil\ReportingBundle\Application\Contract\ReportDelivery;
 use Phil\ReportingBundle\Application\Contract\ReportFormat;
+use Phil\ReportingBundle\Application\Contract\ScheduledRunLog;
 use Phil\ReportingBundle\Application\Contract\SeriesSource;
 use Phil\ReportingBundle\Application\Contract\TrainingSource;
 use Phil\ReportingBundle\Application\Contract\UnitDirectory;
@@ -40,12 +41,14 @@ use Phil\ReportingBundle\Infrastructure\Http\ChartResponses;
 use Phil\ReportingBundle\Infrastructure\Http\ReportResponses;
 use Phil\ReportingBundle\Infrastructure\Memory\InMemoryExportStore;
 use Phil\ReportingBundle\Infrastructure\Memory\InMemoryJobStore;
+use Phil\ReportingBundle\Infrastructure\Memory\InMemoryScheduledRunLog;
 use Phil\ReportingBundle\Infrastructure\Messenger\ReportQueue;
 use Phil\ReportingBundle\Infrastructure\Messenger\RunReportHandler;
 use Phil\ReportingBundle\Infrastructure\Messenger\RunScheduledReportHandler;
 use Phil\ReportingBundle\Infrastructure\Scheduler\ReportScheduleProvider;
 use Phil\ReportingBundle\Infrastructure\Store\DirectoryExportStore;
 use Phil\ReportingBundle\Infrastructure\Store\DirectoryJobStore;
+use Phil\ReportingBundle\Infrastructure\Store\DirectoryScheduledRunLog;
 use Phil\ReportingBundle\Infrastructure\Twig\Components\ChartComponent;
 use Phil\ReportingBundle\Infrastructure\Twig\Components\DashboardComponent;
 use Phil\ReportingBundle\Infrastructure\Twig\Components\LiveDashboardComponent;
@@ -97,7 +100,7 @@ final class PhilReportingBundleTest extends TestCase
             CsvFormat::class, TsvFormat::class, JsonFormat::class,
             Periods::class, Sources::class, Dashboards::class, ChartDrawing::class, MetricReading::class, Reports::class, Schedules::class,
             TrainingLedger::class, TrainingHeadings::class, TrainingHoursReport::class, QuebecTrainingReport::class,
-            DirectoryJobStore::class, DirectoryExportStore::class,
+            DirectoryJobStore::class, DirectoryExportStore::class, DirectoryScheduledRunLog::class,
             ReportRunner::class,
             DashboardAccess::class, MetricComponent::class, ChartComponent::class, DashboardComponent::class, LiveDashboardComponent::class,
             ReportQueue::class, RunReportHandler::class, RunScheduledReportHandler::class,
@@ -129,6 +132,8 @@ final class PhilReportingBundleTest extends TestCase
         self::assertSame([['key' => 'training_quebec_1_percent']], $container->getDefinition(QuebecTrainingReport::class)->getTag('phil_reporting.report'));
         self::assertSame(['%kernel.project_dir%/var/phil_reporting/jobs', true], $container->getDefinition(DirectoryJobStore::class)->getArguments());
         self::assertSame(['%kernel.project_dir%/var/phil_reporting/exports', true], $container->getDefinition(DirectoryExportStore::class)->getArguments());
+        self::assertSame(['%kernel.project_dir%/var/phil_reporting/runs', true], $container->getDefinition(DirectoryScheduledRunLog::class)->getArguments());
+        self::assertSame([DirectoryScheduledRunLog::class, true], [(string) $container->getAlias(ScheduledRunLog::class), $container->getAlias(ScheduledRunLog::class)->isPublic()]);
         self::assertSame([DirectoryJobStore::class, true], [(string) $container->getAlias(JobStore::class), $container->getAlias(JobStore::class)->isPublic()]);
         self::assertSame([DirectoryExportStore::class, true], [(string) $container->getAlias(ExportStore::class), $container->getAlias(ExportStore::class)->isPublic()]);
         self::assertEquals([
@@ -153,7 +158,7 @@ final class PhilReportingBundleTest extends TestCase
 
         self::assertEquals([new Reference(JobStore::class), new Reference(MessageBusInterface::class)], $container->getDefinition(ReportQueue::class)->getArguments());
         self::assertEquals([new Reference(ReportRunner::class), new Reference(JobStore::class)], $container->getDefinition(RunReportHandler::class)->getArguments());
-        self::assertEquals([new Reference(Schedules::class), new Reference(ReportQueue::class)], $container->getDefinition(RunScheduledReportHandler::class)->getArguments());
+        self::assertEquals([new Reference(Schedules::class), new Reference(ReportQueue::class), new Reference(ScheduledRunLog::class)], $container->getDefinition(RunScheduledReportHandler::class)->getArguments());
         self::assertSame([[]], $container->getDefinition(RunReportHandler::class)->getTag('messenger.message_handler'));
         self::assertSame([[]], $container->getDefinition(RunScheduledReportHandler::class)->getTag('messenger.message_handler'));
         self::assertEquals([new Reference(Reports::class), new Reference(Periods::class)], $container->getDefinition(ExportReportCommand::class)->getArguments());
@@ -202,7 +207,10 @@ final class PhilReportingBundleTest extends TestCase
         self::assertSame([InMemoryExportStore::class, true], [(string) $container->getAlias(ExportStore::class), $container->getAlias(ExportStore::class)->isPublic()]);
         self::assertSame([['method' => 'reset']], $container->getDefinition(InMemoryJobStore::class)->getTag('kernel.reset'));
         self::assertSame([['method' => 'reset']], $container->getDefinition(InMemoryExportStore::class)->getTag('kernel.reset'));
+        self::assertSame([InMemoryScheduledRunLog::class, true], [(string) $container->getAlias(ScheduledRunLog::class), $container->getAlias(ScheduledRunLog::class)->isPublic()]);
+        self::assertSame([['method' => 'reset']], $container->getDefinition(InMemoryScheduledRunLog::class)->getTag('kernel.reset'));
         self::assertFalse($container->hasDefinition(DirectoryJobStore::class));
+        self::assertFalse($container->hasDefinition(DirectoryScheduledRunLog::class));
         self::assertEquals([new Reference('mailer.transports'), new Reference(Reports::class), 'reports@example.com', new Reference(ChartDrawing::class), new Reference(Sources::class)], $container->getDefinition(MailDelivery::class)->getArguments());
         self::assertSame([['key' => 'mail']], $container->getDefinition(MailDelivery::class)->getTag('phil_reporting.delivery'));
         self::assertEquals([new Reference('notifier'), new Reference(Reports::class), ['chat/slack']], $container->getDefinition(NotificationDelivery::class)->getArguments());
@@ -278,6 +286,7 @@ final class PhilReportingBundleTest extends TestCase
         $open = $this->load(['tighten_open_directory' => false]);
         self::assertFalse($open->getDefinition(DirectoryJobStore::class)->getArgument(1));
         self::assertFalse($open->getDefinition(DirectoryExportStore::class)->getArgument(1));
+        self::assertFalse($open->getDefinition(DirectoryScheduledRunLog::class)->getArgument(1));
         self::assertSame('Europe/Kiev', $this->load(['timezone' => 'Europe/Kiev'])->getDefinition(Periods::class)->getArgument(1));
         $name = 'd-1.x_'.str_repeat('a', 58);
         self::assertEquals([$name => ['title' => 'D', 'role' => null, 'period' => 'last_30_days', 'periods' => ['last_30_days'], 'widgets' => []]], $this->load(['dashboards' => [$name => ['title' => 'D']]])->getDefinition(Dashboards::class)->getArgument(0));

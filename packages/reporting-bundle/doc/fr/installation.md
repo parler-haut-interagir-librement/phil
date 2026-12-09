@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=05fe60f77ab71cfc8d9d3e64d3af1fa408de4cc21dbeda0c4e194de726625f46 -->
+<!-- phil-dev source-sha256=459f4b774d7606f5076a2747f78fb22ebfede72e96da0578ee8367533bceeb0d -->
 # Installation
 
 ## Prérequis
@@ -64,10 +64,10 @@ PHIL UX ou de Tailwind, et la légende du tableau des barres est masquée par la
 
 ## Le répertoire du *claim check*
 
-Le magasin `directory` garde les tâches et les exports sous `%kernel.project_dir%/var/phil_reporting`, créé lisible par
-son seul propriétaire (`0700`). Un répertoire qui existe déjà et qui est ouvert à son groupe ou à d'autres utilisateurs
+Le magasin `directory` garde les tâches, les exports et la dernière période de chaque planification sous
+`%kernel.project_dir%/var/phil_reporting`, créé lisible par son seul propriétaire (`0700`). Un répertoire qui existe déjà et qui est ouvert à son groupe ou à d'autres utilisateurs
 est restreint à `0700` avant qu'un fichier y soit conservé ; avec `tighten_open_directory: false`, ou quand il ne peut
 pas l'être parce qu'un autre utilisateur en est le propriétaire, la conservation d'une tâche ou d'un export échoue avec
 une exception qui nomme le répertoire et son mode. Le *worker* qui exécute les rapports et le code qui les met en file d'attente doivent le
-partager : sur plusieurs machines, faites de `JobStore` et `ExportStore` des alias vers des services de l'application,
+partager : sur plusieurs machines, faites de `JobStore`, `ExportStore` et `ScheduledRunLog` des alias vers des services de l'application,
 comme le montrent les [Points d'extension](extension-points.md).

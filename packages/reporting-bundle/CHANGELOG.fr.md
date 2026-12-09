@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8c4db8a49ca6f0aa23c0267c7ef8eab4b86402b88a8589cd0070ddb4d32adb57 -->
+<!-- phil-dev source-sha256=99df480856cf68d1c7c1c734f86816b540f039e4b8b0df21e5245992b46992e0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,21 @@
 Tous les changements notables de `phil/reporting-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.0-alpha.
+
+### Ajouté
+
+- Une planification met en file le rapport d'une période une seule fois, quel que soit le nombre de livraisons de son
+  exécution — deux *workers* sans verrou partagé, un message que Messenger livre de nouveau.
+  `RunScheduledReportHandler` réserve la période de la planification dans `ScheduledRunLog`, le nouveau port, avant de
+  mettre la tâche en file, ne fait rien pour une période déjà réservée, et la libère quand la tâche ne peut pas être
+  mise en file, pour que la nouvelle tentative l'y mette. `DirectoryScheduledRunLog` garde la dernière période de chaque
+  planification dans un fichier à elle sous `runs/` du stockage `directory`, sous un verrou exclusif ;
+  `InMemoryScheduledRunLog` la garde pour le stockage `memory`. Une planification plus fréquente que sa période livre un
+  seul rapport par période.
 
 ## 0.3.1-alpha - 2026-12-02
 

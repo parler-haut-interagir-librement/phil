@@ -67,7 +67,7 @@ final class PhilTermsBundle extends AbstractBundle
     {
         $definition->rootNode()
             ->children()
-                ->scalarNode('connection')->info('The DBAL connection of the two tables.')->defaultValue('default')->cannotBeEmpty()->end()
+                ->scalarNode('connection')->info('The DBAL connection of the three tables.')->defaultValue('default')->cannotBeEmpty()->end()
                 ->scalarNode('clock')->info('Service id of the PSR-20 clock.')->defaultValue('clock')->cannotBeEmpty()->end()
                 ->scalarNode('default_locale')->info("The locale whose text a version shows when it has none in the request's locale.")->defaultValue('en')->cannotBeEmpty()->end()
                 ->arrayNode('locales')->info('The locales the administration asks a text for; the default locale alone by default.')->scalarPrototype()->cannotBeEmpty()->end()->end()

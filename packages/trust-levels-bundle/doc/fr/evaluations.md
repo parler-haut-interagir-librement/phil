@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f7816601fc934676c17829867070a815cd1971abef33afb63305b1d316135014 -->
+<!-- phil-dev source-sha256=e95f93ffb73e39025d5de0144d7bb3bc31f21f632ef9250b44534b0b5dd99e76 -->
 # Évaluations
 
 Le niveau d'un membre bouge quand l'application demande une évaluation : la bibliothèque compare l'activité du membre à
@@ -96,6 +96,28 @@ Les décomptes sur une fenêtre, comme `contributions_90d`, baissent quand un me
 ```sh
 bin/console messenger:consume scheduler_phil_trust_levels
 ```
+
+Le bundle ajoute en tête `stateful: true` et `process_only_last_missed_run: true` à
+`scheduler.schedules.phil_trust_levels`. L'horaire garde sa dernière exécution dans le pool `cache.scheduler`, bâti sur
+`cache.app`, pour qu'un *worker* qui redémarre reprenne là où le précédent s'est arrêté, et, quand le service
+`lock.factory` existe, il s'exécute sous le verrou `scheduler_phil_trust_levels`, dans un seul *worker* à la fois. Après
+un arrêt, les évaluations manquées entre-temps s'exécutent une seule fois : chacune évalue tous les membres tels qu'ils
+sont au moment où elle s'exécute. Le `scheduler.schedules.phil_trust_levels` propre à l'application passe par-dessus ces
+options :
+
+```yaml
+# config/packages/scheduler.yaml
+scheduler:
+    schedules:
+        phil_trust_levels:
+            cache_pool: cache.shared        # a pool every host reads
+            lock_factory: app.lock_factory  # a lock store every host shares
+```
+
+Quand les *workers* de l'horaire tournent sur plusieurs hôtes, donnez-leur un pool et un magasin de verrous partagés,
+comme Redis ou une base de données, sinon chaque hôte garde son propre état et son propre verrou. Une exécution livrée
+deux fois évalue les membres deux fois, ce qui ne change rien : un niveau change, et son avis part, seulement quand
+l'évaluation trouve un autre niveau.
 
 ## Par commande
 

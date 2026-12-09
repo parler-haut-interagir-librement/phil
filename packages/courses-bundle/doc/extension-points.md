@@ -149,7 +149,9 @@ The stores of the assignments and obligations, and of the transcripts and credit
 `DbalAssignmentRepository` and `DbalTranscriptRepository`. `AssignmentRepository::actionable()` reads the obligations a
 run acts on a page at a time, after the key of the last one of the page before; `TranscriptRepository::completedBetween()`
 reads the completions of every learner in a span of time row by row, the oldest first, for the training reports;
-`removeOf()` on both serves the privacy module.
+`removeOf()` on both serves the privacy module. `AssignmentRepository::replaceObligation()` saves an obligation only
+while its row still holds the cycle and the reminders given, atomically, and says whether it did: a run sends a
+reminder or renews an enrollment only when it answers `true`.
 
 ## `PackageOpener` and `PackageArchive`
 

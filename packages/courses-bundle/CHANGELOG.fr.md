@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=db2b1cdfacbd348abdccab42f26d3e9954a81e63fafe4111e98617f52bf830df -->
+<!-- phil-dev source-sha256=e67287a465f1ff505182b2cd4945a556b720b635de03bcbdb996b30885c59a81 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,22 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.6.1-alpha.
+La prochaine version est la 0.7.0-alpha.
+
+### Ajouté
+
+- `AssignmentRepository::replaceObligation()` enregistre une obligation seulement si sa ligne porte encore le cycle et
+  les rappels avec lesquels elle a été lue, et dit si elle l'a fait. Une implémentation propre à l'application l'ajoute.
+
+### Modifié
+
+- Une exécution de la formation obligatoire note chaque rappel et chaque renouvellement par `replaceObligation()` avant
+  d'envoyer quoi que ce soit : quand deux exécutions agissent sur la même obligation en même temps — deux *workers* sans
+  verrou partagé, une exécution que Messenger livre de nouveau —, seule celle dont l'écriture aboutit envoie le rappel,
+  avertit la personne qui a assigné le cours, distribue `ObligationOverdue` ou `ObligationRenewed`, et renouvelle
+  l'inscription. L'inscription est renouvelée après l'enregistrement de l'obligation, et non plus avant.
+
+## 0.6.1-alpha - 2026-12-08
 
 ### Modifié
 

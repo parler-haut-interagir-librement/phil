@@ -25,6 +25,7 @@ final class TermsTablesCollationTest extends TestCase
         $expected = [
             TermsTables::VERSIONS => ['policy'],
             TermsTables::ACCEPTANCES => ['member', 'policy'],
+            TermsTables::REMINDERS => ['member', 'policy'],
         ];
         ksort($expected);
 

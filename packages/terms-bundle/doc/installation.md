@@ -5,7 +5,7 @@
 | Requirement | Version | Why |
 |---|---|---|
 | PHP, `ext-mbstring`, `ext-filter` | 8.5 or later | `readonly` classes, typed class constants, `#[Override]`, `array_find()` and `array_any()`; an email address told from a member identifier. |
-| `doctrine/dbal` | `^4.5` | The two tables, built with the schema editors of DBAL 4.5. |
+| `doctrine/dbal` | `^4.5` | The three tables, built with the schema editors of DBAL 4.5. |
 | `psr/clock`, `psr/event-dispatcher` | `^1.0` | The clock of every moment; the events of a publication and of an acceptance. |
 | `symfony/config`, `dependency-injection`, `http-foundation`, `http-kernel`, `routing` | `^8.2` | Configuration, wiring, the gate, the pages and their routes. |
 | `symfony/security-core`, `symfony/security-csrf` | `^8.2` | The signed-in member, the role of the administration, the token of the forms. |
@@ -18,7 +18,7 @@ Optional packages, each enabling one part:
 | Package | Enables |
 |---|---|
 | `doctrine/doctrine-bundle` | The `doctrine.dbal.<name>_connection` service and the schema listener's tag. In practice always there. |
-| `doctrine/orm` | The two tables added to the schema the ORM generates, for `doctrine:migrations:diff`. The bundle itself reads and writes through DBAL only. |
+| `doctrine/orm` | The three tables added to the schema the ORM generates, for `doctrine:migrations:diff`. The bundle itself reads and writes through DBAL only. |
 | `symfony/translation` | The pages in the request's language, English and French included. |
 | `symfony/form` | The `terms_acceptance` option of a signup form. |
 | `symfony/console` | `phil:terms:outstanding`. |
@@ -62,7 +62,7 @@ bin/console doctrine:migrations:migrate
 ```
 
 Without the ORM, create them in a migration of the application with `Infrastructure\Doctrine\TermsTables::configure()`,
-which adds both tables to a DBAL `Schema`.
+which adds the three tables to a DBAL `Schema`.
 
 ### Collation of the keys
 
@@ -74,6 +74,7 @@ data never holds another's acceptances.
 |---|---|
 | `phil_terms_version` | `policy` |
 | `phil_terms_acceptance` | `member`, `policy` |
+| `phil_terms_reminder` | `member`, `policy` |
 
 On MySQL and MariaDB, these columns take the `utf8mb4` character set and the `utf8mb4_bin` collation, given the
 connection's platform: the default collation of MySQL 8, `utf8mb4_0900_ai_ci`, folds case and accents. PostgreSQL's
@@ -100,6 +101,13 @@ ALTER TABLE phil_terms_acceptance ADD locale VARCHAR(35) DEFAULT NULL, ADD text_
 Both columns are nullable: the acceptances recorded before the migration keep `NULL` in them and read back without a
 proof, and every acceptance recorded after it has both. Nothing is filled in afterwards: a text accepted in the past
 cannot be told from the version alone, since the locale the member read was not kept.
+
+#### Upgrading from 0.3
+
+A third table, `phil_terms_reminder`, notes the reminders of the day, so that a run delivered twice reminds a member
+once ([Renewal and reminders](renewal-and-reminders.md#once-a-day-however-many-runs)). `doctrine:migrations:diff`
+writes the migration that creates it; run it before the workers of `scheduler_phil_terms` start on the new version,
+or the reminders fail on the missing table.
 
 ## Install the recipe
 

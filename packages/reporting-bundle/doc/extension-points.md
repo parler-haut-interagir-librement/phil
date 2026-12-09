@@ -116,6 +116,20 @@ wraps what `fopen()` returns. A store that cannot write a file whole throws `Exp
 job stays, for Messenger to retry. `ReportStream::close()` throws `ExportFailed` when the stream cannot be flushed and
 closed.
 
+## `ScheduledRunLog`
+
+The period each schedule last queued its report for. Alias it to a service of the application when the workers of the
+schedule run on machines that share no directory:
+
+```yaml
+services:
+    Phil\ReportingBundle\Application\Contract\ScheduledRunLog: '@app.reporting.scheduled_runs'
+```
+
+`claim()` notes the period and says whether it was not the schedule's last one already, atomically: of two workers
+claiming the same period, one gets `true`. `release()` forgets the period only when it is still the schedule's last
+one.
+
 ## The rasterizer
 
 The PNG charts are drawn by the `Phil\SvgChart\Contract\Rasterizer` service: `ResvgRasterizer` when the `resvg`
