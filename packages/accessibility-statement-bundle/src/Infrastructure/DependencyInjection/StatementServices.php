@@ -17,6 +17,7 @@ use Phil\AccessibilityStatement\StatementReader;
 use Phil\AccessibilityStatementBundle\Application\StatementPublisher;
 use Phil\AccessibilityStatementBundle\Application\StatementRegenerator;
 use Phil\AccessibilityStatementBundle\Domain\Contract\StatementRepository;
+use Phil\AccessibilityStatementBundle\Domain\Wording;
 use Phil\AccessibilityStatementBundle\Infrastructure\Audit\ReportDirectory;
 use Phil\AccessibilityStatementBundle\Infrastructure\Config\ConfiguredStatements;
 use Phil\AccessibilityStatementBundle\Infrastructure\Console\RegenerateCommand;
@@ -71,7 +72,7 @@ final class StatementServices
      */
     public static function register(ContainerBuilder $container, array $config): void
     {
-        $statement = null === $config['statement'] ? null : self::statement($config['statement']);
+        $statement = null === $config['statement'] ? null : self::statement($config['statement'], Wording::from($config['wording']));
 
         if ('doctrine' === $config['source']) {
             if (!class_exists(Connection::class)) {
@@ -145,6 +146,7 @@ final class StatementServices
                 new Reference(StatementRepository::class),
                 new Reference($config['clock']),
                 new Reference(StatementRegenerator::class, ContainerInterface::NULL_ON_INVALID_REFERENCE),
+                Wording::from($config['wording']),
             ])
             ->setPublic(true);
         $container->register(StatementAdminController::class, StatementAdminController::class)
@@ -163,17 +165,19 @@ final class StatementServices
     }
 
     /**
-     * The statement of the configuration, checked. A moment YAML read as a timestamp — a date left unquoted — is
-     * written back as the moment it is.
+     * The statement of the configuration, checked, also against the standard the wording names. A moment YAML read as
+     * a timestamp — a date left unquoted — is written back as the moment it is.
      *
      * @param array<array-key, mixed> $statement
      *
      * @return array<array-key, mixed>
      */
-    public static function statement(array $statement): array
+    public static function statement(array $statement, Wording $wording = Wording::Wcag): array
     {
-        if (\is_int($statement['published_at'] ?? null)) {
-            $statement['published_at'] = self::moment($statement['published_at']);
+        foreach (['published_at', 'reviewed_at'] as $key) {
+            if (\is_int($statement[$key] ?? null)) {
+                $statement[$key] = self::moment($statement[$key]);
+            }
         }
 
         if (\is_array($statement['evaluation'] ?? null) && \is_int($statement['evaluation']['evaluated_at'] ?? null)) {
@@ -191,9 +195,13 @@ final class StatementServices
         }
 
         try {
-            StatementReader::fromArray($statement);
+            $refusal = $wording->refusal(StatementReader::fromArray($statement)->target);
         } catch (InvalidStatement $invalidStatement) {
             throw new InvalidConfigurationException('phil_accessibility_statement.statement: '.$invalidStatement->getMessage(), $invalidStatement->getCode(), previous: $invalidStatement);
+        }
+
+        if (null !== $refusal) {
+            throw new InvalidConfigurationException('phil_accessibility_statement.statement: '.$refusal);
         }
 
         return $statement;

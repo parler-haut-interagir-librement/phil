@@ -1,2 +1,6 @@
 <p>{{ 'wording.wcag.commitment'|trans({'%entity%': entity, '%scope%': scope}, domain) }}</p>
 <p>{{ 'wording.wcag.basis'|trans({'%scope%': scope, '%target%': statement.target.describe()}, domain) }}</p>
+{% if framework is not null %}
+    <p>{{ 'wording.wcag.framework'|trans({'%framework%': framework.title(), '%required%': framework.requiredTarget().describe()}, domain) }}</p>
+    {{ include('@PhilAccessibilityStatement/wording/_framework_link.html.twig') }}
+{% endif %}

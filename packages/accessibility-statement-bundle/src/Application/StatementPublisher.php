@@ -12,12 +12,14 @@ use Phil\AccessibilityStatement\StatementReader;
 use Phil\AccessibilityStatementBundle\Application\Exception\PublicationRefused;
 use Phil\AccessibilityStatementBundle\Domain\Contract\StatementRepository;
 use Phil\AccessibilityStatementBundle\Domain\Exception\StatementNotStored;
+use Phil\AccessibilityStatementBundle\Domain\Wording;
 use Psr\Clock\ClockInterface;
 
 /**
  * What the administration page publishes: a document of the next version, read as the configuration's statement is,
  * offered first as a draft — the version the latest audit gives when there is one, otherwise the version in force
- * renumbered and dated now, in UTC — for the person to review and publish.
+ * renumbered and dated now, in UTC, without the review of the version it copies — for the person to review and
+ * publish. A version that does not go with the standard of the page's wording is refused.
  */
 final readonly class StatementPublisher
 {
@@ -25,6 +27,7 @@ final readonly class StatementPublisher
         private StatementRepository $statements,
         private ClockInterface $clock,
         private ?StatementRegenerator $regenerator = null,
+        private Wording $wording = Wording::Wcag,
     ) {
     }
 
@@ -49,6 +52,7 @@ final readonly class StatementPublisher
             }
 
             $next = ['version' => $latest->version + 1, 'published_at' => $this->clock->now()->setTimezone(new DateTimeZone('UTC'))->format(DateTimeInterface::ATOM)] + $latest->toArray();
+            unset($next['reviewed_at']);
         }
 
         return json_encode($next, \JSON_THROW_ON_ERROR | \JSON_PRETTY_PRINT | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES);
@@ -65,6 +69,12 @@ final readonly class StatementPublisher
             $statement = StatementReader::fromJson($document);
         } catch (AccessibilityStatementException $accessibilityStatementException) {
             throw PublicationRefused::unreadable($accessibilityStatementException);
+        }
+
+        $refusal = $this->wording->refusal($statement->target);
+
+        if (null !== $refusal) {
+            throw PublicationRefused::inconsistent($refusal);
         }
 
         $latest = $this->statements->latest();

@@ -4,11 +4,12 @@
 |---|---|
 | `PhilAccessibilityStatementBundle` | The bundle and its configuration. |
 | `Domain\Contract\StatementRepository` | The store of the versions. |
+| `Domain\Wording` | The wordings of the page and the standards each names: `framework()` gives the one shown, `refusal()` why a target does not go with it. |
 | `Domain\Exception\StatementNotStored` | A version that could not be published: the source is read only, or the number is taken. |
 | `Application\StatementRegenerator` | The next version from the version in force and the latest audit, shown or published. |
 | `Application\Exception\NothingToRegenerate` | No statement or no audit to regenerate from. |
 | `Application\StatementPublisher` | The draft of the next version, and its publication from a document. |
-| `Application\Exception\PublicationRefused` | A document not published: unreadable, not the next number, or not kept. |
+| `Application\Exception\PublicationRefused` | A document not published: unreadable, not going with the wording, not the next number, or not kept. |
 | `Infrastructure\Config\ConfiguredStatements` | The statement of the configuration, read only. |
 | `Infrastructure\Doctrine\DbalStatements` | The versions in `phil_accessibility_statement`, through DBAL. |
 | `Infrastructure\Doctrine\StatementTables` | The table, added to a schema. |

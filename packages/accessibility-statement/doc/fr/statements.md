@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e6b9195172e06262eafafe67f61ec249467de050746cbf4b72b0a0102be90956 -->
+<!-- phil-dev source-sha256=e25c44a6cdc6febd551fec68f08cff5a8910c5fbf36a29fb2f23942f42a45bea -->
 # Déclarations
 
 Un `Statement` est une version d'une déclaration d'accessibilité. Il ne change jamais une fois publié : la version
@@ -48,7 +48,7 @@ $statement = new Statement(
 |---|---|---|
 | `version` | `int` | Le numéro de la version, à partir de 1. |
 | `publishedAt` | `DateTimeImmutable` | Le moment où la version a été publiée. |
-| `target` | `ConformanceTarget` | La version de WCAG et le niveau revendiqués : `WCAG 2.2 AA` par défaut. |
+| `target` | `ConformanceTarget` | La version de WCAG et le niveau revendiqués, `WCAG 2.2 AA` par défaut, et la norme qui les impose, s'il y en a une. |
 | `status` | `ConformanceStatus` | `Full`, `Partial` ou `NonConformant`. |
 | `feedback` | `FeedbackContact` | Comment un lecteur signale un obstacle : un courriel, un téléphone, une page, une adresse postale — au moins un —, et le nombre de jours dans lequel une réponse arrive (de 1 à 365). |
 | `nonConformities` | `list<NonConformity>` | Les critères de succès non respectés, au plus 1 000. |
@@ -57,6 +57,7 @@ $statement = new Statement(
 | `enforcement` | `?Enforcement` | Ce qu'un lecteur peut faire si la réponse ne le satisfait pas : la procédure, l'autorité, sa page. |
 | `evaluation` | `?Evaluation` | La dernière évaluation : quand, comment (`SelfAssessment`, `ThirdParty`, `Automated`), combien de pages, son rapport. |
 | `entity` | `?string` | L'organisation qui fait la déclaration, en 1 à 200 caractères. |
+| `reviewedAt` | `?DateTimeImmutable` | Le moment où la version a été vérifiée pour la dernière fois comme toujours exacte, au moment de sa publication ou après ; une page le montre à part de la date de publication. |
 
 ## La cible de conformité
 
@@ -65,6 +66,28 @@ $statement = new Statement(
 WCAG et son niveau est celui de la cible ou un niveau inférieur. `criteria()` les énumère dans l'ordre de leurs
 numéros : 55 pour WCAG 2.2 AA, 49 pour WCAG 2.1 AA, 37 pour WCAG 2.0 AA. `describe()` écrit `WCAG 2.2 AA`, et
 `Standard::url()` donne la recommandation du W3C.
+
+Une cible peut nommer le `Framework` qui l'impose, la norme à laquelle renvoie une loi ou une politique, par son
+édition :
+
+| `Framework` | Norme | Exige | Pour |
+|---|---|---|---|
+| `En301549V321` | EN 301 549 V3.2.1 | WCAG 2.1 AA | L'Acte européen sur l'accessibilité et la directive sur l'accessibilité du Web : l'édition citée au Journal officiel de l'UE (décision 2021/1339), qui donne une présomption de conformité. |
+| `En301549V411` | EN 301 549 V4.1.1 | WCAG 2.2 AA | L'édition que l'ETSI a publiée le 2 septembre 2026, pas encore citée au Journal officiel : elle ne donne aucune présomption de conformité tant qu'elle ne l'est pas. |
+| `CanAscEn301549` | CAN/ASC-EN 301 549:2024 | WCAG 2.1 AA | Le règlement fédéral canadien sur l'accessibilité numérique ; elle reprend l'édition de 2021. |
+| `Sgqri008` | SGQRI 008 3.0 | WCAG 2.1 AA | Les organismes publics du Québec ; il y ajoute certains critères de succès des WCAG 2.2, que la cible ne mesure pas à elle seule. |
+
+```php
+use Phil\AccessibilityStatement\Framework;
+
+new ConformanceTarget(Standard::Wcag22, ConformanceLevel::AA, Framework::CanAscEn301549);   // stronger than required: kept
+new ConformanceTarget(Standard::Wcag20, ConformanceLevel::AA, Framework::CanAscEn301549);   // refused
+```
+
+Une cible plus faible que celle qu'exige son cadre — une version plus ancienne de WCAG ou un niveau inférieur — est
+refusée. `Framework::title()`, `url()` et `language()` nomment la norme et y renvoient ; `requiredTarget()` donne la
+cible la plus faible qu'elle permet, et `ConformanceTarget::meets()` compare deux cibles. Le cadre nomme ce selon quoi
+la déclaration est faite : il ne dit pas que la loi s'applique à l'organisation, ce que seule l'organisation peut dire.
 
 ## Non-conformités
 
@@ -91,12 +114,13 @@ Le constructeur refuse, avec une `InvalidStatement` dont la `reason` dit pourquo
 - une non-conformité dont la cible ne mesure pas le critère (`criterion_outside_target`) ;
 - un état que les non-conformités contredisent (`status`) : `Full` alors que l'une d'elles compte contre la conformité,
   `Partial` ou `NonConformant` alors qu'aucune ne compte ;
-- une évaluation postérieure à la publication (`evaluation_date`) ;
+- une évaluation postérieure à la publication (`evaluation_date`), une revue antérieure à celle-ci (`review_date`) ;
 - un nom d'organisation vide ou trop long (`entity`).
 
-Ses parties refusent de la même façon leurs propres mauvaises valeurs : un texte dans aucune langue ou sous une
-étiquette qui n'en est pas une, un contact pour la rétroaction sans aucun moyen de joindre, un courriel que refuse
-`phil/email-address`, un téléphone qui n'en est pas un, une adresse qui n'est ni `https://` ni un chemin du site.
+Ses parties refusent de la même façon leurs propres mauvaises valeurs : une cible plus faible que ce qu'exige son cadre
+(`framework_target`), un texte dans aucune langue ou sous une étiquette qui n'en est pas une, un contact pour la
+rétroaction sans aucun moyen de joindre, un courriel que refuse `phil/email-address`, un téléphone qui n'en est pas un,
+une adresse qui n'est ni `https://` ni un chemin du site.
 
 ## L'état que justifient les non-conformités
 

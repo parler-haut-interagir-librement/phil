@@ -10,6 +10,7 @@ use Phil\AccessibilityCheck\SuccessCriterion;
 use Phil\AccessibilityStatement\ConformanceStatus;
 use Phil\AccessibilityStatement\EvaluationMethod;
 use Phil\AccessibilityStatement\Exception\InvalidStatement;
+use Phil\AccessibilityStatement\Framework;
 use Phil\AccessibilityStatement\NonConformityReason;
 use Phil\AccessibilityStatement\Standard;
 use Phil\AccessibilityStatement\StatementReader;
@@ -29,8 +30,10 @@ final class StatementReaderTest extends TestCase
         return [
             'version' => 4,
             'published_at' => '2026-11-08T10:00:00-05:00',
+            'reviewed_at' => '2026-11-20T00:00:00+00:00',
             'standard' => 'wcag-2.1',
             'level' => 'AAA',
+            'framework' => 'en-301-549-v3.2.1',
             'status' => 'partial',
             'entity' => 'Example Org',
             'scope' => ['en' => 'The site.', 'fr' => 'Le site.'],
@@ -52,6 +55,8 @@ final class StatementReaderTest extends TestCase
         self::assertSame(self::complete(), $statement->toArray());
         self::assertSame(Standard::Wcag21, $statement->target->standard);
         self::assertSame(ConformanceLevel::AAA, $statement->target->level);
+        self::assertSame(Framework::En301549V321, $statement->target->framework);
+        self::assertEquals(new DateTimeImmutable('2026-11-20T00:00:00+00:00'), $statement->reviewedAt);
         self::assertSame(NonConformityReason::OutOfScope, $statement->nonConformities[1]->reason);
         self::assertSame(EvaluationMethod::ThirdParty, $statement->evaluation?->method);
         self::assertEquals($statement, StatementReader::fromJson((string) json_encode(self::complete())));
@@ -69,6 +74,8 @@ final class StatementReaderTest extends TestCase
 
         self::assertSame(Standard::Wcag22, $statement->target->standard);
         self::assertSame(ConformanceLevel::AA, $statement->target->level);
+        self::assertNull($statement->target->framework);
+        self::assertNull($statement->reviewedAt);
         self::assertSame(ConformanceStatus::Partial, $statement->status);
         self::assertSame(SuccessCriterion::ContrastMinimum, $statement->nonConformities[0]->criterion);
         self::assertSame(NonConformityReason::NonCompliance, $statement->nonConformities[0]->reason);
@@ -129,6 +136,11 @@ final class StatementReaderTest extends TestCase
         yield 'an hour that does not exist' => [['published_at' => '2026-02-03T25:00:00Z'], 'The value of "published_at" is a moment that exists.'];
         yield 'a moment as a number' => [['published_at' => 20261108], 'The value of "published_at" is a string.'];
         yield 'an unknown standard' => [['standard' => 'wcag-3.0'], 'The value of "standard" is a version of WCAG: wcag-2.0, wcag-2.1 or wcag-2.2.'];
+        yield 'an unknown framework' => [['framework' => 'section-508'], 'The value of "framework" is a standard: en-301-549-v3.2.1, en-301-549-v4.1.1, can-asc-en-301-549-2024, sgqri-008-3.0.'];
+        yield 'a framework as a number' => [['framework' => 301549], 'The value of "framework" is a string.'];
+        yield 'a target weaker than its framework' => [['framework' => 'en-301-549-v4.1.1'], 'EN 301 549 V4.1.1 requires WCAG 2.2 AA or more; got WCAG 2.1 AAA.'];
+        yield 'a review that is no moment' => [['reviewed_at' => 'last week'], 'The value of "reviewed_at" is a moment such as 2026-11-08 or 2026-11-08T10:00:00+00:00.'];
+        yield 'a review before the publication' => [['reviewed_at' => '2026-11-08T14:59:59+00:00'], 'A version is reviewed after its publication.'];
         yield 'an unknown level' => [['level' => 'AAAA'], 'The value of "level" is A, AA or AAA.'];
         yield 'an unknown status' => [['status' => 'great'], 'The value of "status" is full, partial or non-conformant.'];
         yield 'no feedback' => [['feedback' => '__unset'], 'The value of "feedback" is a map.'];

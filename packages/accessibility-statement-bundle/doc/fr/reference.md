@@ -1,15 +1,16 @@
-<!-- phil-dev source-sha256=5d8e48e205e77468a9de24bdbfa1e247393875f9d00afb900ee768ba8eeb87db -->
+<!-- phil-dev source-sha256=d4b0fa6834d5113b6c588e97b10089bd20679fe431a9885b84aeb4f420a43a57 -->
 # Référence
 
 | Type | Rôle |
 |---|---|
 | `PhilAccessibilityStatementBundle` | Le bundle et sa configuration. |
 | `Domain\Contract\StatementRepository` | Le stockage des versions. |
+| `Domain\Wording` | Les libellés de la page et les normes que chacun nomme : `framework()` donne celle qui est montrée, `refusal()` pourquoi une cible ne va pas avec. |
 | `Domain\Exception\StatementNotStored` | Une version qui n'a pas pu être publiée : la source est en lecture seule, ou le numéro est déjà pris. |
 | `Application\StatementRegenerator` | La version suivante, tirée de la version en vigueur et du dernier audit, montrée ou publiée. |
 | `Application\Exception\NothingToRegenerate` | Aucune déclaration ou aucun audit à partir duquel régénérer. |
 | `Application\StatementPublisher` | Le brouillon de la version suivante, et sa publication à partir d'un document. |
-| `Application\Exception\PublicationRefused` | Un document non publié : illisible, sans le numéro suivant, ou non gardé. |
+| `Application\Exception\PublicationRefused` | Un document non publié : illisible, qui ne va pas avec le libellé, sans le numéro suivant, ou non gardé. |
 | `Infrastructure\Config\ConfiguredStatements` | La déclaration de la configuration, en lecture seule. |
 | `Infrastructure\Doctrine\DbalStatements` | Les versions dans `phil_accessibility_statement`, par DBAL. |
 | `Infrastructure\Doctrine\StatementTables` | La table, ajoutée à un schéma. |

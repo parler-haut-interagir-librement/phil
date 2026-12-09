@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b4254918867f5cca253b4527784fa0b770b2516bf188e623c682903b6b22ff4c -->
+<!-- phil-dev source-sha256=9b52e186e77b0493b53f36e49d801e3b1f137a7ffe9e554635e77b4af0847654 -->
 # phil/accessibility-statement-bundle
 
 **La déclaration d'accessibilité d'un site Symfony : une page en anglais et en français, ses versions, et une commande
@@ -8,8 +8,9 @@ phil/accessibility-statement-bundle publie la déclaration d'accessibilité d'un
 `/accessibilite`. Elle contient l'engagement, l'état de conformité à une version des WCAG comme WCAG 2.2 AA, le contenu
 non accessible regroupé par motif avec les solutions de rechange offertes et les dates de correction, les moyens de
 rétroaction, la procédure de recours, la façon dont la déclaration a été préparée, et ses versions, chacune à une
-adresse qui ne change jamais. Le libellé suit les WCAG seules, la norme européenne EN 301 549 ou la Loi canadienne sur
-l'accessibilité.
+adresse qui ne change jamais. Le libellé suit les WCAG seules, la norme européenne EN 301 549, la Loi canadienne sur
+l'accessibilité ou le standard québécois SGQRI 008, chacun nommé par son édition, et refuse une déclaration qui vise
+moins haut que ce qu'exige sa norme.
 
 Le bundle s'adresse à tout site Symfony qui doit une déclaration à ses lecteurs, ou à son organisme de réglementation.
 Écrivez la première version dans la configuration, liez-la depuis le pied de page avec
@@ -30,7 +31,7 @@ moyen de rétroaction peut être un formulaire de `phil/forms-bundle` ou le form
 | La déclaration de la configuration, vérifiée à la construction du conteneur | Implémenté et testé |
 | Les versions dans la table `phil_accessibility_statement`, la configuration comme version | Implémenté et testé |
 | La page à `/accessibility` et à `/accessibilite`, chaque version à sa propre adresse, mise en cache | Implémenté et testé |
-| L'anglais et le français, les libellés des WCAG, de la EN 301 549 et de la Loi canadienne sur l'accessibilité | Implémenté et testé |
+| L'anglais et le français, les libellés des WCAG, de la EN 301 549, de la Loi canadienne sur l'accessibilité et du SGQRI 008, avec l'édition de la norme et la cible qu'elle exige | Implémenté et testé |
 | Le lien de pied de page, le chemin et le filtre de texte de Twig | Implémenté et testé |
 | La déclaration parmi les liens juridiques de `phil/legal-notices-bundle` | Implémenté et testé |
 | L'audit lu dans un répertoire de rapports JSON, ou dans un `AuditSource` de l'application | Implémenté et testé |

@@ -11,11 +11,11 @@ use Phil\AccessibilityStatement\Exception\InvalidStatement;
 /**
  * One version of an accessibility statement, never changed once published: the conformance target and the status
  * claimed, the success criteria not met, the alternatives offered, the feedback contact, the enforcement procedure and
- * the last evaluation.
+ * the last evaluation, and when the version was last reviewed.
  *
  * The status agrees with the non-conformities — full only when none counts against the target, partial or
  * non-conformant only when one does —, every non-conformity names a criterion of the target, and the last evaluation
- * comes before the publication.
+ * comes before the publication; a review, which finds the version still accurate, comes after it.
  */
 final readonly class Statement
 {
@@ -31,6 +31,8 @@ final readonly class Statement
      * @param list<LocalizedText> $alternatives    the ways to reach the content that do not depend on it being accessible
      * @param ?LocalizedText      $scope           what the statement covers, such as a site or an application
      * @param ?string             $entity          the organisation that makes the statement
+     * @param ?DateTimeImmutable  $reviewedAt      when the version was last checked to be still accurate, shown apart
+     *                                             from its publication
      */
     public function __construct(
         public int $version,
@@ -44,6 +46,7 @@ final readonly class Statement
         public ?Enforcement $enforcement = null,
         public ?Evaluation $evaluation = null,
         public ?string $entity = null,
+        public ?DateTimeImmutable $reviewedAt = null,
     ) {
         if ($version < 1) {
             throw InvalidStatement::because('version', \sprintf('A version is numbered from 1; got %d.', $version));
@@ -67,6 +70,10 @@ final readonly class Statement
 
         if ($evaluation instanceof Evaluation && $evaluation->evaluatedAt > $publishedAt) {
             throw InvalidStatement::because('evaluation_date', 'The last evaluation comes before the publication of the statement.');
+        }
+
+        if ($reviewedAt instanceof DateTimeImmutable && $reviewedAt < $publishedAt) {
+            throw InvalidStatement::because('review_date', 'A version is reviewed after its publication.');
         }
 
         if (null !== $entity && ('' === trim($entity) || mb_strlen($entity) > self::MAX_ENTITY_LENGTH)) {
@@ -112,8 +119,10 @@ final readonly class Statement
         return array_filter([
             'version' => $this->version,
             'published_at' => $this->publishedAt->format(DateTimeInterface::ATOM),
+            'reviewed_at' => $this->reviewedAt?->format(DateTimeInterface::ATOM),
             'standard' => $this->target->standard->value,
             'level' => $this->target->level->value,
+            'framework' => $this->target->framework?->value,
             'status' => $this->status->value,
             'entity' => $this->entity,
             'scope' => $this->scope?->texts,

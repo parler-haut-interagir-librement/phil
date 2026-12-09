@@ -23,7 +23,7 @@ return [
     ],
     'docs' => [
         'public' => true,
-        // The Web Content Accessibility Guidelines, by the name the W3C gives them.
-        'words' => ['WCAG'],
+        // The Web Content Accessibility Guidelines, and the Québec standard on web accessibility.
+        'words' => ['WCAG', 'SGQRI'],
     ],
 ];

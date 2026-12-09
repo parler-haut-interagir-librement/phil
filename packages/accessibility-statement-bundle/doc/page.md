@@ -14,7 +14,7 @@ paths are the application's: import the file with a `prefix`, or declare its own
 
 ## What the page shows
 
-1. The commitment and what the statement measures, in the wording chosen.
+1. The commitment and what the statement measures, in the wording chosen, with a link to the standard it names.
 2. The conformance status, with the target and a link to the recommendation of the W3C.
 3. The content that is not accessible, grouped by reason — criteria not met, disproportionate burden, content outside
    the scope —, each a card in a list item, headed by the number, title and level of its criterion, with its
@@ -24,8 +24,8 @@ paths are the application's: import the file with a `prefix`, or declare its own
    else to the page of `feedback_route`, then the feedback page, the email, the telephone as a `tel:` link, the postal
    address, and the days within which an answer comes.
 6. The enforcement procedure and the authority, linked to its page.
-7. How the statement was prepared: its version and publication, the last evaluation, its method, the pages evaluated
-   and its report.
+7. How the statement was prepared: its version and publication, its last review, the last evaluation, its method, the
+   pages evaluated and its report.
 8. The versions, when there are several, in a table: the one shown marked `aria-current="page"` and the newest marked
    in force by a badge.
 
@@ -81,22 +81,31 @@ it.
 
 ## Wording
 
-| `wording` | For |
-|---|---|
-| `wcag` | Any site: the commitment and the measure against the Web Content Accessibility Guidelines. |
-| `en-301-549` | A site under the European accessibility requirements: the harmonised standard EN 301 549, which applies WCAG to web content. |
-| `aca` | A site under the Accessible Canada Act: the standard CAN/ASC-EN 301 549, and how feedback is acknowledged. |
+| `wording` | For | Standard named |
+|---|---|---|
+| `wcag` | Any site: the commitment and the measure against the Web Content Accessibility Guidelines. | The statement's own `framework`, if any. |
+| `en-301-549` | A site under the European accessibility requirements. | EN 301 549 V3.2.1, the edition cited in the Official Journal of the EU (WCAG 2.1 AA), or V4.1.1 (WCAG 2.2 AA) when the statement names it. |
+| `aca` | A site under the Accessible Canada Act, with how feedback is acknowledged. | CAN/ASC-EN 301 549:2024 (WCAG 2.1 AA). |
+| `sgqri-008` | A public body of Québec. | SGQRI 008 3.0 (WCAG 2.1 AA and some criteria of WCAG 2.2). |
+
+A wording names the standard by its edition and the target that edition requires, then the target the statement
+claims, which may be stronger: a statement `aca` aimed at WCAG 2.2 AA says that CAN/ASC-EN 301 549:2024 requires
+WCAG 2.1 AA, never that it applies WCAG 2.2. A statement that does not go with the wording — a target weaker than the
+standard requires, such as WCAG 2.0 or level A, or a `framework` the wording does not speak of, such as
+`sgqri-008-3.0` with `aca` — fails the container build when it comes from the configuration, and the administration
+page refuses to publish it. A version stored before is still shown as it is.
 
 Each wording is a template, `@PhilAccessibilityStatement/wording/<wording>.html.twig`, of sentences from the
 translation domain. The wording does not replace legal advice: an organisation reads the obligations that apply to it
-and writes its enforcement procedure in the statement.
+and writes its enforcement procedure in the statement; SGQRI 008, for one, binds the public bodies of Québec only.
 
 ## Overriding the templates
 
 The layout is replaced with the `layout` option. The page itself, `statement.html.twig`, the table of versions,
 `_versions.html.twig`, and the wordings are replaced the Symfony way, by a template of the same name under
 `templates/bundles/PhilAccessibilityStatementBundle/`. The page receives `statement`, `groups` (the non-conformities by
-reason), `versions`, `wording`, `feedback_route`, `feedback_form` and `layout`. Inside the block of a recipe, the
+reason), `versions`, `wording`, `framework` (the `Framework` the wording names, or null), `feedback_route`,
+`feedback_form` and `layout`. Inside the block of a recipe, the
 variables of the loop around it are not seen: set what the block needs before the `{% component %}` tag.
 
 ## The footer link

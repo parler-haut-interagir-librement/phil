@@ -14,6 +14,7 @@ use Phil\AccessibilityStatement\StatementReader;
 use Phil\AccessibilityStatementBundle\Application\Exception\PublicationRefused;
 use Phil\AccessibilityStatementBundle\Application\StatementPublisher;
 use Phil\AccessibilityStatementBundle\Application\StatementRegenerator;
+use Phil\AccessibilityStatementBundle\Domain\Wording;
 use Phil\AccessibilityStatementBundle\Tests\Unit\Fixture\FixedAudits;
 use Phil\AccessibilityStatementBundle\Tests\Unit\Fixture\MemoryStatements;
 use Phil\AccessibilityStatementBundle\Tests\Unit\Fixture\Statements;
@@ -54,6 +55,36 @@ final class StatementPublisherTest extends TestCase
         }
 
         self::assertNull($this->publisher(new MemoryStatements(), $this->audit())->draft());
+    }
+
+    public function testTheDraftLeavesOutTheReviewOfTheVersionItCopies(): void
+    {
+        $statements = new MemoryStatements([StatementReader::fromArray([...Statements::minimal(), 'reviewed_at' => '2026-11-05'])]);
+        $draft = $this->publisher($statements, null)->draft();
+
+        self::assertIsString($draft);
+        self::assertStringNotContainsString('reviewed_at', $draft);
+        self::assertSame(2, $this->publisher($statements, null)->publish($draft)->version);
+    }
+
+    public function testAVersionThatDoesNotGoWithTheWordingIsRefused(): void
+    {
+        $statements = new MemoryStatements([StatementReader::fromArray(Statements::minimal())]);
+
+        foreach ([
+            [[...Statements::minimal(2), 'standard' => 'wcag-2.0'], 'The statement does not go with the wording of the page: CAN/ASC-EN 301 549:2024 requires WCAG 2.1 AA or more; the statement claims WCAG 2.0 AA.'],
+            [[...Statements::minimal(2), 'framework' => 'en-301-549-v3.2.1'], 'The statement does not go with the wording of the page: The wording "aca" speaks of CAN/ASC-EN 301 549:2024, not of EN 301 549 V3.2.1.'],
+        ] as [$document, $message]) {
+            try {
+                $this->publisher($statements, null, wording: Wording::Aca)->publish((string) json_encode($document));
+                self::fail($message);
+            } catch (PublicationRefused $publicationRefused) {
+                self::assertSame($message, $publicationRefused->getMessage());
+            }
+        }
+
+        self::assertCount(1, $statements->statements);
+        self::assertSame(2, $this->publisher($statements, null, wording: Wording::Aca)->publish((string) json_encode(Statements::minimal(2)))->version);
     }
 
     public function testTheNextVersionIsPublished(): void
@@ -105,12 +136,12 @@ final class StatementPublisherTest extends TestCase
         }
     }
 
-    private function publisher(MemoryStatements $statements, ?AuditResult $audit, bool $regenerates = true): StatementPublisher
+    private function publisher(MemoryStatements $statements, ?AuditResult $audit, bool $regenerates = true, Wording $wording = Wording::Wcag): StatementPublisher
     {
         // Noon in UTC, read on a clock of another time zone: the draft is dated in UTC.
         $clock = new MockClock('2026-11-08T07:00:00-05:00');
 
-        return new StatementPublisher($statements, $clock, $regenerates ? new StatementRegenerator($statements, new FixedAudits($audit), new StatementGenerator(), $clock) : null);
+        return new StatementPublisher($statements, $clock, $regenerates ? new StatementRegenerator($statements, new FixedAudits($audit), new StatementGenerator(), $clock) : null, $wording);
     }
 
     private function audit(): AuditResult

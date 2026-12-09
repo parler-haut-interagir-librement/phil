@@ -6,6 +6,23 @@ All notable changes to `phil/accessibility-statement` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.3-alpha.
+
+### Added
+
+- `Framework`: the standard a law or a policy imposes on web content, by its edition — EN 301 549 V3.2.1, the edition
+  cited in the Official Journal of the EU, and V4.1.1, published by ETSI on 2 September 2026 and not cited yet;
+  CAN/ASC-EN 301 549:2024; SGQRI 008 3.0 —, with its title, its page, the language of that page and the target it
+  requires (`requiredTarget()`): WCAG 2.2 AA for V4.1.1, WCAG 2.1 AA for the others.
+- `ConformanceTarget` takes the `Framework` it is made under, the key `framework` of the plain data; a target weaker
+  than the one its framework requires, by its version of WCAG or its level, is refused with the reason
+  `framework_target`. `ConformanceTarget::meets()` and `Standard::isAtLeast()` compare targets and versions.
+- `Statement::$reviewedAt`, the key `reviewed_at`: when the version was last checked to be still accurate, shown apart
+  from its publication; a review earlier than the publication is refused with the reason `review_date`. A version
+  `StatementGenerator` writes is not reviewed yet.
+
 ## 0.1.2-alpha - 2026-12-08
 
 ### Changed

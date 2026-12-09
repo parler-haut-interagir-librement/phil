@@ -18,11 +18,15 @@ return $criteria + [
 
     'wording.wcag.commitment' => '%entity% is committed to making %scope% accessible to everyone, whatever their abilities and the technologies they use.',
     'wording.wcag.basis' => 'This statement measures %scope% against the Web Content Accessibility Guidelines of the W3C: %target%.',
+    'wording.wcag.framework' => 'It is made under the standard %framework%, which requires %required%.',
+    'wording.framework_link' => 'Read the standard %framework%',
     'wording.en_301_549.commitment' => '%entity% is committed to making %scope% accessible, as the European accessibility requirements ask.',
-    'wording.en_301_549.basis' => 'The requirements are those of the harmonised standard EN 301 549, which applies to web content the Web Content Accessibility Guidelines: this statement measures %scope% against %target%.',
+    'wording.en_301_549.basis' => 'The requirements are those of the harmonised standard %framework%, which requires %required% of web content: this statement measures %scope% against %target%.',
     'wording.aca.commitment' => '%entity% is committed to making %scope% accessible and to identifying, removing and preventing barriers, as the Accessible Canada Act asks.',
-    'wording.aca.basis' => 'This statement measures %scope% against the standard CAN/ASC-EN 301 549 and the Web Content Accessibility Guidelines it applies: %target%.',
+    'wording.aca.basis' => 'This statement measures %scope% against %target%; the standard %framework% requires %required% of web content.',
     'wording.aca.feedback' => 'Feedback may be given anonymously; it is acknowledged in the way it was received, unless it was given anonymously.',
+    'wording.sgqri_008.commitment' => '%entity% is committed to making %scope% accessible, as the Québec standard on web accessibility asks of public bodies.',
+    'wording.sgqri_008.basis' => 'The standard %framework% requires %required% and some success criteria of WCAG 2.2: this statement measures %scope% against %target%.',
 
     'status.heading' => 'Conformance status',
     'status.full' => 'Measured against %target%, %scope% fully conforms: every success criterion is met.',
@@ -52,6 +56,7 @@ return $criteria + [
 
     'preparation.heading' => 'Preparation of this statement',
     'preparation.published' => 'This statement, version %version%, was published on %date%.',
+    'preparation.reviewed' => 'It was last reviewed on %date%.',
     'preparation.method.self-assessment' => 'The content was last evaluated on %date%, by our own assessment.',
     'preparation.method.third-party' => 'The content was last evaluated on %date%, by an independent party.',
     'preparation.method.automated' => 'The content was last evaluated on %date%, by an automated check.',

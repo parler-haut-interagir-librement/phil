@@ -1,16 +1,17 @@
-<!-- phil-dev source-sha256=266117d70925f3e2f37d7d599f016229f5f352ccf7d7ea58a16efd0b17833f8c -->
+<!-- phil-dev source-sha256=ca77818316e853fccb3b3988075f4030b7eba7fa091070affff43841ff7c97c7 -->
 # phil/accessibility-statement
 
 **Dites à quel point un site est accessible, ce qui écarte encore des lecteurs et comment vous joindre, une version
 datée à la fois.**
 
 phil/accessibility-statement modélise une déclaration d'accessibilité : la version de WCAG et le niveau par rapport
-auxquels elle mesure le contenu, par exemple WCAG 2.2 AA ; l'état de conformité revendiqué — total, partiel ou non
-conforme — ; les critères de succès non respectés, chacun avec sa raison, ce qu'il signifie pour un lecteur, la solution
-de rechange offerte entre-temps et la date à laquelle il sera respecté ; les solutions de rechange qui ne dépendent pas
-de l'accessibilité du contenu ; le contact pour la rétroaction ; la procédure de recours ; et la dernière évaluation.
-Une déclaration est publiée comme une version qui ne change jamais, et elle se vérifie elle-même : un état que les
-non-conformités contredisent, un critère hors de la cible ou une évaluation datée après la publication est refusé.
+auxquels elle mesure le contenu, par exemple WCAG 2.2 AA, et la norme qui les impose, par exemple EN 301 549 V3.2.1 ;
+l'état de conformité revendiqué — total, partiel ou non conforme — ; les critères de succès non respectés, chacun avec
+sa raison, ce qu'il signifie pour un lecteur, la solution de rechange offerte entre-temps et la date à laquelle il sera
+respecté ; les solutions de rechange qui ne dépendent pas de l'accessibilité du contenu ; le contact pour la rétroaction
+; la procédure de recours ; et la dernière évaluation. Une déclaration est publiée comme une version qui ne change
+jamais, et elle se vérifie elle-même : un état que les non-conformités contredisent, un critère hors de la cible, une
+cible plus faible que ce qu'exige sa norme ou une évaluation datée après la publication est refusé.
 
 Elle s'adresse à toute organisation qui publie une déclaration d'accessibilité et veut qu'elle reste vraie. Une
 déclaration s'écrit à la main ou se lit dans une configuration ou une table. Sa version suivante se génère à partir des
@@ -27,6 +28,8 @@ français, et la commande qui la régénère.
 |---|---|
 | `Statement`, sa cible, son état, ses non-conformités, solutions de rechange, rétroaction, recours et évaluation, vérifiés | Implémenté et testé |
 | WCAG 2.0, 2.1 et 2.2 aux niveaux A, AA et AAA, avec les critères que chacun mesure | Implémenté et testé |
+| La norme qui impose la cible — EN 301 549 V3.2.1 ou V4.1.1, CAN/ASC-EN 301 549:2024, SGQRI 008 3.0 — et une cible plus faible refusée | Implémenté et testé |
+| La date de la dernière revue, à part de la publication | Implémenté et testé |
 | L'état que justifient les non-conformités | Implémenté et testé |
 | `StatementReader` et `toArray()` : données simples et JSON, chaque clé vérifiée | Implémenté et testé |
 | `StatementGenerator` : la version suivante à partir d'un audit | Implémenté et testé |
