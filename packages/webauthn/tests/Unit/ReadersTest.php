@@ -131,6 +131,20 @@ final class ReadersTest extends TestCase
         AuthenticatorData::parse(str_repeat("\x00", 36));
     }
 
+    public function testAuthenticatorDataOf4096BytesIsReadAndOneMoreIsNot(): void
+    {
+        // A header of 37 bytes with the extensions flag, then one CBOR byte string that fills the rest.
+        $data = str_repeat("\x00", 32)."\x81\x00\x00\x00\x00\x59".pack('n', 4056).str_repeat('e', 4056);
+
+        self::assertSame(AuthenticatorData::MAX_LENGTH, \strlen($data));
+        self::assertTrue(AuthenticatorData::parse($data)->has(AuthenticatorData::EXTENSIONS));
+
+        $this->expectException(MalformedInput::class);
+        $this->expectExceptionMessageIsOrContains('The authenticator data holds 37 to 4096 bytes.');
+
+        AuthenticatorData::parse(str_repeat("\x00", 32)."\x81\x00\x00\x00\x00\x59".pack('n', 4057).str_repeat('e', 4057));
+    }
+
     public function testACredentialIdentifierOf1023BytesIsAccepted(): void
     {
         $authenticator = new Device(credentialId: str_repeat('i', 1023));

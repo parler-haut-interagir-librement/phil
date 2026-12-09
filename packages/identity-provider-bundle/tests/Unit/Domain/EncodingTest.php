@@ -161,5 +161,6 @@ final class EncodingTest extends TestCase
     public function testACertificateIsWrittenAsPem(): void
     {
         self::assertSame("-----BEGIN CERTIFICATE-----\nAQID\n-----END CERTIFICATE-----\n", Der::certificate("\x01\x02\x03"));
+        self::assertSame("-----BEGIN CERTIFICATE-----\n".str_repeat('A', 64)."\nAAAA\n-----END CERTIFICATE-----\n", Der::certificate(str_repeat("\x00", 51)));
     }
 }

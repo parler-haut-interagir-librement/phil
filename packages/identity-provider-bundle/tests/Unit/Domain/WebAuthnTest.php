@@ -133,6 +133,17 @@ final class WebAuthnTest extends TestCase
         }
     }
 
+    public function testASignInThatCannotBeReadIsMalformed(): void
+    {
+        $authenticator = new Authenticator();
+        [, $authData, $signature] = $authenticator->assertion('c');
+
+        $this->expectException(MalformedInput::class);
+        $this->expectExceptionMessageIsOrContains('The client data is not JSON.');
+
+        new RelyingParty('example.com', 'Example', ['https://example.com'])->verifyAssertion('{', $authData, $signature, 'c', $authenticator->coseKey(), 0);
+    }
+
     public function testARegistrationIsRefusedForEachBrokenPart(): void
     {
         $party = new RelyingParty('example.com', 'Example', ['https://example.com']);
