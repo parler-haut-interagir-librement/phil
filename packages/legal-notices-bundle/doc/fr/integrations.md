@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e841e0f190946c5ba858d7b420c840c09ac0e0792c33fdbb51d47c3437e5fcac -->
+<!-- phil-dev source-sha256=4e214de70df746bd9c34abdd19465f4f74d9bfabed6e4440c41a1aea2672d590 -->
 # Intégrations
 
 ## phil/markup
@@ -24,6 +24,39 @@ par son magasin, et sa durée en toutes lettres. Une durée fixe s'écrit « 2 y
 événement montre l'événement que nomme le calendrier ; la note d'une durée pas encore fixée reste interne. Le corps
 nomme une durée avec `${retention.R-001}`. Une autre source de durées est un service de l'application, aliasé à
 `Phil\LegalNotices\Contract\RetentionDurations`.
+
+## phil/backup-bundle
+
+```yaml
+phil_backup:
+    rotation: { last: 3, daily: 7, weekly: 4, monthly: 12 }
+
+phil_legal_notices:
+    retention:
+        backups:
+            interval: P1D                  # how often a backup is taken
+```
+
+Une sauvegarde copie les renseignements de chaque personne et les garde après que le site les a effacés : la politique
+de confidentialité dit pendant combien de temps. Avec phil/backup-bundle enregistré, la conservation des sauvegardes est
+la ligne `backups` de la politique, listée après les durées du calendrier et nommée dans le corps par
+`${retention.backups}`. Sa durée est lue de la rotation de phil/backup-bundle à la construction du conteneur : une règle
+qui garde `n` sauvegardes les garde au plus à `n` périodes d'écart (un jour, une semaine, un mois, ou l'`interval` entre
+deux sauvegardes quand il est plus long), et la règle la plus longue est la durée qu'énonce la politique. La rotation
+ci-dessus énonce « 12 mois » ; sept sauvegardes quotidiennes prises chaque semaine énoncent « 7 semaines ». La durée est
+une borne supérieure, jamais moins que ce qui est gardé. Sans rotation, phil/backup-bundle ne retire aucune sauvegarde et
+la politique dit « conservées sans échéance fixée ».
+
+| Clé | Défaut | Effet |
+|---|---|---|
+| `enabled` | `null` | Liste les sauvegardes quand phil/backup-bundle est enregistré ; `true` fait échouer la construction sans lui, `false` les laisse de côté. |
+| `id` | `backups` | L'identifiant que cite le corps, `${retention.<id>}` ; le même identifiant dans le calendrier fait échouer la page. |
+| `interval` | `P1D` | La fréquence des sauvegardes, une durée ISO 8601. |
+| `labels` | `{}` | Ce que gardent les sauvegardes, par locale ; sinon « Copies de sauvegarde de la base de données et des fichiers » et son anglais. |
+
+Les sauvegardes étiquetées (la copie prise avant une restauration, une copie anonymisée) ne passent jamais par la
+rotation : retirez-les à la main, ou dites-le dans le corps. Une rotation dont la durée ne peut pas s'écrire, ou un
+libellé refusé, fait échouer la construction du conteneur.
 
 ## Catégories de consentement
 

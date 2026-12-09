@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d778883acdc67ecd1e00e0b559a9a2478c67af51de82aaf9e0bedce306806c43 -->
+<!-- phil-dev source-sha256=4cf3c6fec7a1abce939012b23456def9b897933fe0942f83abeedea94399b292 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,21 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.3-alpha.
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- La conservation des sauvegardes dans la politique de confidentialité, lue de la rotation de phil/backup-bundle à la
+  construction du conteneur : la ligne `backups` (`retention.backups.id`), listée après les durées du calendrier et
+  nommée dans un corps par `${retention.backups}`, sa durée étant la règle la plus longue de la rotation
+  (`rotation: { daily: 7, weekly: 4, monthly: 12 }` énonce « 12 mois »), « conservées sans échéance fixée » sans
+  rotation. Activée par défaut quand phil/backup-bundle est enregistré (`retention.backups.enabled`) ;
+  `retention.backups.interval` (`P1D`) dit la fréquence des sauvegardes, et `retention.backups.labels` ce qu'elles
+  gardent. Une rotation dont la durée ne peut pas s'écrire fait échouer la construction. Voir
+  [phil/backup-bundle](doc/fr/integrations.md#philbackup-bundle). Exige `phil/legal-notices` 0.2.0-alpha, pour
+  `BackupRotation` et `ChainedRetentionDurations`.
+
+## 0.1.3-alpha - 2026-12-08
 
 ### Sécurité
 

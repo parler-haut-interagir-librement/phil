@@ -64,7 +64,7 @@ See [cookie-inventory.md](cookie-inventory.md).
 
 ### `phil_privacy.guest_requests`
 
-The access and erasure requests of people without an account, off by default; every key is in
+The access, erasure and rectification requests of people without an account, off by default; every key is in
 [requests-without-an-account.md](requests-without-an-account.md#the-link).
 
 ### `phil_privacy.erasure_workflow`
@@ -293,6 +293,8 @@ writing every child with its default. Any other key under `phil_privacy` is refu
 | `NoticeOrganisationSource`, `SiteIdentityOrganisation` | — | private | Who gives the notices, from the identity of the site when phil/legal-notices-bundle registers it and the application names no source of its own. |
 | `EmailTrackingConsents`, `EmailTrackingStore`, `DbalEmailTrackingConsents` | — | public, private alias, private | The consent to tracked emails, tagged `phil_privacy.exporter` and `phil_privacy.eraser`; only when `email_tracking.enabled`. |
 | `GuestRequests`, `GuestRequestController`, `DbalGuestRequests`, `MailerGuestLinkSender`, `phil_privacy.guest_requests.per_client`, `phil_privacy.guest_requests.per_address` | — | public, private | The requests without an account, their pages and their two rate limiter factories; `GuestRequests` and the limiters only when `guest_requests.enabled`. |
+| `RectificationInbox`, `MailerRectificationInbox` | — | private alias, private | Where the rectifications asked without an account go; only when `guest_requests.rectification.to` or `inbox` is set. |
+| `RectificationForms` | — | private | The forms of each module on the preferences page, over the services tagged `phil_privacy.rectification_links`. |
 | `ErasureRequests`, `DbalErasureRequests`, `EraseModuleHandler`, `EraseModuleCodec`, `EraseModuleRelay`, `ErasureFailureListener`, `ErasureRequestCommand` | — | public, private | The erasure workflow, only when `erasure_workflow.enabled`; `ErasureRequests` is public. |
 | `ErasureProgressController` | — | public | The progress page and JSON of an erasure request; a 404 while the workflow is off. |
 | `PrivacySchedule` | — | private | The schedule `phil_privacy`, with `symfony/scheduler` and a message bus: the account deletions, the retention and the reminder of the reassessments, each while it is on. |
@@ -354,6 +356,8 @@ than the first log line. Every error is an
 | The requests without an account turned on with the mailer sender, without `from` or the Mailer's global `From` header | `phil_privacy.guest_requests.from is not set and the Mailer adds no "From" header …` |
 | The requests without an account turned on without the rate limiter | `phil_privacy.guest_requests needs symfony/rate-limiter …` |
 | A link lifetime that is not a duration | `phil_privacy.guest_requests.link_lifetime: …` |
+| A rectification mailbox that is not an address | `phil_privacy.guest_requests.rectification.to: "…" is not an email address.` |
+| A rectification mailbox without symfony/mailer | `phil_privacy.guest_requests.rectification.to needs symfony/mailer …` |
 | The erasure workflow turned on without phil/outbox-bundle, a store, Messenger or the clock | `phil_privacy.erasure_workflow is enabled and needs …` |
 | An erasure lease out of 1 to 86,400 seconds, or an empty operator role | `Invalid configuration for path "phil_privacy.erasure_workflow.…"` |
 | An origin with a path, a query, a fragment or an IP address, or `localhost` outside debug mode, read at boot | `"phil_privacy.public_origin" is an origin …`, `"phil_privacy.public_origin" is the canonical address of the site …` |

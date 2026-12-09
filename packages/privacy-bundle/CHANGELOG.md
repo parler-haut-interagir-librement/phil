@@ -25,6 +25,17 @@ To update: nothing, unless the register of anonymizations is turned on; its tabl
   (`P1Y`) after the last analysis, unless the line sets it; `--due` lists the reassessments that have come and fails
   when there is one. The schedule `phil_privacy` warns in the log about each reassessment due, at `reminder_frequency`
   (`1 day`). The bundle computes no risk. See [The register of anonymizations](doc/anonymization-register.md).
+- The right to rectification. The preferences page has a section "Correct my information" that leads to the form of
+  each module: a module lists its forms by implementing `RectificationLinks`, autoconfigured with the tag
+  `phil_privacy.rectification_links` (`PhilPrivacyBundle::RECTIFICATION_TAG`), each a `RectificationLink` — its module,
+  its label, a path of the site or an `http` or `https` address, a `javascript:` or protocol-relative address refused.
+  The bundle changes nothing itself. See [Correct my information](doc/preferences.md#correct-my-information).
+- The rectification of a person without an account, a third kind of request (`GuestRequestKind::Rectification`),
+  offered once `guest_requests.rectification.to` names a mailbox or `guest_requests.rectification.inbox` a
+  `RectificationInbox`: the link opens a page that asks what to correct, in 2,000 characters at most, and hands the text
+  to the inbox. `MailerRectificationInbox` sends it at once to the mailbox, its `Reply-To` the verified address, with
+  the date by which to answer (30 days); the text is never logged. Without either key, the form offers no rectification
+  and refuses one. See [A rectification](doc/requests-without-an-account.md#a-rectification).
 
 ### Changed
 

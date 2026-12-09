@@ -11,10 +11,12 @@ use Phil\LegalNotices\Contract\DocumentSource;
 use Phil\LegalNotices\Contract\RetentionDurations;
 use Phil\LegalNotices\LegalNotices;
 use Phil\LegalNotices\SiteIdentity;
+use Phil\LegalNoticesBundle\Infrastructure\Backup\BackupRetentionDurations;
 use Phil\LegalNoticesBundle\Infrastructure\Body\MarkupBody;
 use Phil\LegalNoticesBundle\Infrastructure\Consent\ConfiguredConsentCategories;
 use Phil\LegalNoticesBundle\Infrastructure\Console\AnnounceCommand;
 use Phil\LegalNoticesBundle\Infrastructure\Console\CheckCommand;
+use Phil\LegalNoticesBundle\Infrastructure\DependencyInjection\BackupRetentionPass;
 use Phil\LegalNoticesBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\LegalNoticesBundle\Infrastructure\DependencyInjection\LegalNoticesServices;
 use Phil\LegalNoticesBundle\Infrastructure\DependencyInjection\TwigExtraExtensionPass;
@@ -97,6 +99,7 @@ final class PhilLegalNoticesBundleTest extends TestCase
             SiteIdentity::class,
             ConfigDocumentSource::class,
             MarkupBody::class,
+            BackupRetentionDurations::class,
             LegalNotices::class,
             DocumentController::class,
             FooterLinks::class,
@@ -237,6 +240,7 @@ final class PhilLegalNoticesBundleTest extends TestCase
 
         self::assertContainsOnlyInstancesOf(KitSubdirectoryPass::class, array_filter($container->getCompilerPassConfig()->getBeforeOptimizationPasses(), static fn (object $pass): bool => $pass instanceof KitSubdirectoryPass));
         self::assertCount(1, array_filter($container->getCompilerPassConfig()->getBeforeOptimizationPasses(), static fn (object $pass): bool => $pass instanceof KitSubdirectoryPass));
+        self::assertCount(1, array_filter($container->getCompilerPassConfig()->getBeforeOptimizationPasses(), static fn (object $pass): bool => $pass instanceof BackupRetentionPass));
         self::assertCount(2, array_filter($container->getCompilerPassConfig()->getBeforeOptimizationPasses(), static fn (object $pass): bool => $pass instanceof TwigExtraExtensionPass));
     }
 

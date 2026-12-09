@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=93bb297f3e7be784d22638a961e67ed10ae09c63fd4fe63612bb0f9c3dc53411 -->
+<!-- phil-dev source-sha256=bf8119e02d6ee666f0af5f960c60618f1a994b558251047c5d519d97feb94ea2 -->
 # Cadre juridique
 
 Cette page nomme les règles autour desquelles le bundle est construit, et dit ce que sa configuration par défaut fait
@@ -43,7 +43,7 @@ entreprises.
 |---|---|
 | Le plus haut niveau de confidentialité par défaut | Témoins facultatifs refusés, suivi des courriels inactif, rien de public sans le choix de la personne. |
 | Une technologie qui identifie, localise ou profile une personne est inactive tant qu'elle ne l'active pas | Aucun traceur facultatif ne s'exécute avant le consentement. |
-| Accès, rectification et portabilité | Un membre télécharge ses données depuis ses préférences, en archive ZIP avec un fichier JSON par module ([preferences.md](preferences.md)). |
+| Accès, rectification et portabilité | Un membre télécharge ses données depuis ses préférences, en archive ZIP avec un fichier JSON par module, et y trouve les formulaires de chaque module où les corriger ([preferences.md](preferences.md#corriger-mes-renseignements)) ; une personne sans compte demande une correction qui va à la personne qui répond aux demandes, avec la date à laquelle répondre, 30 jours ([requests-without-an-account.md](requests-without-an-account.md#une-rectification)). |
 | Détruire les renseignements une fois leur fin accomplie, ou les anonymiser pour les utiliser à des fins sérieuses et légitimes (article 23) | Des règles de conservation, purgées par une tâche planifiée ([retention.md](retention.md)) : la destruction est la voie par défaut. Une copie passée par `phil:privacy:anonymize` garde ses clés et n'est pas anonymisée au sens de l'article 23 ; elle reste un renseignement personnel, et sa fuite est un incident ([anonymization.md](anonymization.md#au-québec-la-copie-reste-un-renseignement-personnel)). |
 | Un registre des renseignements anonymisés, avec leurs fins, leur personne compétente, leurs techniques et les dates de l'analyse des risques et de ses réévaluations (*Règlement sur l'anonymisation des renseignements personnels*, chapitre A-2.1, r. 0.1, articles 3 à 9) | Inactif par défaut : une fois activé, le registre et ses commandes, une ligne sans analyse affichée comme non anonymisée, et un rappel planifié des réévaluations dues ; l'analyse elle-même est le travail de la personne compétente ([anonymization-register.md](anonymization-register.md)). |
 | Un registre de chaque incident de confidentialité, et des avis quand il existe un risque de préjudice sérieux (articles 3.5 à 3.8 de la loi) | Le registre et ses commandes, qui nomment les avis encore dus ([incidents.md](incidents.md)), et des brouillons des avis que la personne responsable révise et envoie ([incident-notices.md](incident-notices.md)). |
@@ -55,6 +55,7 @@ entreprises.
 | La règle | Ce que fait le bundle par défaut |
 |---|---|
 | Un consentement libre, spécifique, éclairé et révocable (articles 4 et 7) | Un choix par catégorie ou par fin, refusé par défaut, retiré par le même formulaire. |
+| Droit de rectification (article 16) | Les formulaires de chaque module listés dans les préférences du membre ; la rectification d'une personne sans compte, dès qu'une boîte de courriel ou un service les reçoit. |
 | Droit d'accès et à la portabilité (articles 15 et 20) | L'export du membre, actif par défaut ; la demande d'une personne sans compte, une fois activée ([requests-without-an-account.md](requests-without-an-account.md)). |
 | Droit à l'effacement (article 17) | La suppression du compte, active par défaut, avec un délai pendant lequel on peut l'annuler ([account-deletion.md](account-deletion.md)). |
 | Registre des activités de traitement (article 30) | `phil:privacy:register`, et son mode `--strict` pour l'intégration continue. |

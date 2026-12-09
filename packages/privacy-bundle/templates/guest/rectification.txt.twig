@@ -1,0 +1,11 @@
+{% autoescape false %}
+{% block subject %}{{ 'guest.rectification.email.subject'|trans({'%id%': id}, 'phil_privacy') }}{% endblock %}
+
+{{ 'guest.rectification.email.intro'|trans({'%email%': email, '%date%': confirmed_at|date('Y-m-d H:i', 'UTC')}, 'phil_privacy') }}
+
+{{ correction }}
+
+{{ 'guest.rectification.email.delay'|trans({'%date%': confirmed_at|date_modify('+30 days')|date('Y-m-d', 'UTC')}, 'phil_privacy') }}
+
+{{ 'guest.rectification.email.reply'|trans({}, 'phil_privacy') }}
+{% endautoescape %}

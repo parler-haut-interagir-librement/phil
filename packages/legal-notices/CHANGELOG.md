@@ -6,6 +6,20 @@ All notable changes to `phil/legal-notices` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `BackupRotation`: the rotation of a site's backups — the last backups, the most recent one of each of the latest days,
+  weeks and months, taken every `interval` (`P1D`) — and the longest a backup is kept, as an ISO 8601 duration: each
+  rule keeps its backups at most one period apart, its own or the interval when backups are rarer, and the longest rule
+  is the period, an upper bound. `retention()` gives the line of the privacy policy: fixed, or with no set end when the
+  rotation removes no backup. See [Backups](doc/reference.md#backups).
+- `ChainedRetentionDurations`: the periods of several `RetentionDurations`, source after source, two periods of the
+  same identifier refused with the reason `duplicate_retention`.
+
 ## 0.1.1-alpha - 2026-12-08
 
 ### Security

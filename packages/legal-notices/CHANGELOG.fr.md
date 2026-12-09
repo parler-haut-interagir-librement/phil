@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=68ea729131b4c93a02418c29fa0f22b98289dae6e8fa3f4bc84c0f7206908500 -->
+<!-- phil-dev source-sha256=1f74dbc5405e6e6db41d3e9a5d0f19e8a13f0c11dd9c266d30e8bd013f30c2de -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,20 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.1-alpha.
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `BackupRotation` : la rotation des sauvegardes d'un site (les dernières sauvegardes, la plus récente de chacun des
+  derniers jours, semaines et mois, prises chaque `interval`, `P1D`) et la plus longue durée de garde d'une sauvegarde,
+  en durée ISO 8601 : chaque règle garde ses sauvegardes à au plus une période d'écart, la sienne ou l'intervalle quand
+  les sauvegardes sont plus rares, et la règle la plus longue donne la durée, une borne supérieure. `retention()` donne
+  la ligne de la politique de confidentialité : fixe, ou sans échéance fixée quand la rotation ne retire aucune
+  sauvegarde. Voir [Sauvegardes](doc/fr/reference.md#sauvegardes).
+- `ChainedRetentionDurations` : les durées de plusieurs `RetentionDurations`, source après source, deux durées du même
+  identifiant refusées avec la raison `duplicate_retention`.
+
+## 0.1.1-alpha - 2026-12-08
 
 ### Sécurité
 

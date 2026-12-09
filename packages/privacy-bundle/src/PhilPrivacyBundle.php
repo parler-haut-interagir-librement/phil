@@ -56,8 +56,9 @@ use Symfony\Component\HttpFoundation\Request;
  * It also applies the law on its own: a retention schedule read from the configuration or a named source, which also
  * declares the register of processing, the account deletion workflow, the consent to cookies with their inventory and
  * the third-party frames held until it, a member's export and erasure from their preferences, which are on until the
- * sentence of `PrivacyRights` is written in the configuration, the requests of people without an account, and the
- * register of confidentiality incidents.
+ * sentence of `PrivacyRights` is written in the configuration, the forms of each module where a member corrects their
+ * information (`RectificationLinks`, autoconfigured with {@see self::RECTIFICATION_TAG}), the requests of people without
+ * an account, and the register of confidentiality incidents.
  *
  * @phpstan-import-type Config from RightsServices as RightsConfig
  */
@@ -66,6 +67,8 @@ final class PhilPrivacyBundle extends AbstractBundle
     public const string EXPORTER_TAG = RightsServices::EXPORTER_TAG;
 
     public const string ERASER_TAG = RightsServices::ERASER_TAG;
+
+    public const string RECTIFICATION_TAG = RightsServices::RECTIFICATION_TAG;
 
     public const string ANONYMIZER_TAG = AnonymizationServices::ANONYMIZER_TAG;
 

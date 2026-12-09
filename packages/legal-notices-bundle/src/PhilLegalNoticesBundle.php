@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\LegalNoticesBundle;
 
 use Override;
+use Phil\LegalNoticesBundle\Infrastructure\DependencyInjection\BackupRetentionPass;
 use Phil\LegalNoticesBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\LegalNoticesBundle\Infrastructure\DependencyInjection\LegalNoticesServices;
 use Phil\LegalNoticesBundle\Infrastructure\DependencyInjection\TwigExtraExtensionPass;
@@ -33,7 +34,7 @@ use Twig\Extra\String\StringExtension;
  *     documents:
  *         legal_notice:
  *             - { number: 1, published_at: '2026-12-01', files: { en: '%kernel.project_dir%/legal/notice.en.md' }, format: markdown }
- *     retention: { source: App\Privacy\ScheduleSource }
+ *     retention: { source: App\Privacy\ScheduleSource, backups: { interval: P1D } }
  *     consent:
  *         categories:
  *             necessary: { necessary: true, labels: { en: Necessary, fr: Nécessaires }, cookies: [PHPSESSID] }
@@ -63,6 +64,7 @@ final class PhilLegalNoticesBundle extends AbstractBundle
     public function build(ContainerBuilder $container): void
     {
         $container->addCompilerPass(new KitSubdirectoryPass());
+        $container->addCompilerPass(new BackupRetentionPass());
         // Priority 1: before the TwigEnvironmentPass of TwigBundle (priority 0), which adds the extensions to Twig.
         $container->addCompilerPass(new TwigExtraExtensionPass(LegalNoticesServices::INTL_EXTENSION, IntlExtension::class), priority: 1);
         $container->addCompilerPass(new TwigExtraExtensionPass(LegalNoticesServices::STRING_EXTENSION, StringExtension::class), priority: 1);
@@ -106,6 +108,21 @@ final class PhilLegalNoticesBundle extends AbstractBundle
                     ->children()
                         ->scalarNode('source')->info('Service id of the RetentionScheduleSource of phil/privacy-bundle, or of a RetentionDurations.')->defaultNull()->end()
                         ->booleanNode('personal_only')->info('Lists only the rules that hold personal information.')->defaultTrue()->end()
+                        ->arrayNode('backups')
+                            ->info('The retention of the backups, read from the rotation of phil/backup-bundle and listed after the other periods.')
+                            ->addDefaultsIfNotSet()
+                            ->children()
+                                ->booleanNode('enabled')->info('Lists the backups; null, when phil/backup-bundle is registered. True fails the build without it.')->defaultNull()->end()
+                                ->scalarNode('id')->info('The identifier the body cites, ${retention.<id>}.')->defaultValue('backups')->cannotBeEmpty()->end()
+                                ->scalarNode('interval')->info('How often a backup is taken, an ISO 8601 duration: a rotation keeps its last backups this far apart.')->defaultValue('P1D')->cannotBeEmpty()->end()
+                                ->arrayNode('labels')
+                                    ->info('What the backups keep, by locale; the default wording in English and French otherwise.')
+                                    ->normalizeKeys(false)
+                                    ->useAttributeAsKey('locale')
+                                    ->scalarPrototype()->end()
+                                ->end()
+                            ->end()
+                        ->end()
                         ->arrayNode('labels')
                             ->info('What each rule keeps, by rule then locale; its store otherwise.')
                             ->normalizeKeys(false)
@@ -158,7 +175,7 @@ final class PhilLegalNoticesBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @phpstan-var array{clock: string, default_locale: string, identity: array<string, string|null>, source: string|null, documents: array<string, list<array{number: int, format: string, state: string, published_at: string|null, effective_at: string|null, bodies: array<string, string>, files: array<string, string>, summaries: array<string, string>}>>, retention: array{source: string|null, personal_only: bool, labels: array<string, array<string, string>>}, consent: array{source: string|null, categories: array<string, array{necessary: bool, labels: array<string, string>, descriptions: array<string, string>, cookies: list<string>}>}, markup: string|null, pages: array{layout: string, retention_section: bool, consent_section: bool, kit_subdirectory: string|null}, footer: array{terms_policies: list<string>}, sitemap_section: string} $config */
+        /** @phpstan-var array{clock: string, default_locale: string, identity: array<string, string|null>, source: string|null, documents: array<string, list<array{number: int, format: string, state: string, published_at: string|null, effective_at: string|null, bodies: array<string, string>, files: array<string, string>, summaries: array<string, string>}>>, retention: array{source: string|null, personal_only: bool, labels: array<string, array<string, string>>, backups: array{enabled: bool|null, id: string, interval: string, labels: array<string, string>}}, consent: array{source: string|null, categories: array<string, array{necessary: bool, labels: array<string, string>, descriptions: array<string, string>, cookies: list<string>}>}, markup: string|null, pages: array{layout: string, retention_section: bool, consent_section: bool, kit_subdirectory: string|null}, footer: array{terms_policies: list<string>}, sitemap_section: string} $config */
         LegalNoticesServices::register($builder, $config);
     }
 }

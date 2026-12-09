@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=63035f3ff7b65fd554ec8ba26134eebd7671a94cf9bdc981e627ee37bdc58e5d -->
+<!-- phil-dev source-sha256=88e5fce2a6305819a738184f1bc6381458b8998602a5dbfa929c254fac3eb26a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -27,6 +27,19 @@ Pour mettre à jour : rien, sauf si le registre des anonymisations est activé ;
   et échoue s'il y en a une. Le calendrier `phil_privacy` avertit dans le journal de chaque réévaluation due, à
   `reminder_frequency` (`1 day`). Le bundle ne calcule aucun risque. Voir
   [Le registre des anonymisations](doc/fr/anonymization-register.md).
+- Le droit de rectification. La page des préférences a une section « Corriger mes renseignements » qui mène au
+  formulaire de chaque module : un module liste ses formulaires en implémentant `RectificationLinks`, autoconfiguré avec
+  l'étiquette `phil_privacy.rectification_links` (`PhilPrivacyBundle::RECTIFICATION_TAG`), chacun un `RectificationLink`
+  (son module, son libellé, un chemin du site ou une adresse `http` ou `https`, une adresse `javascript:` ou relative au
+  protocole étant refusée). Le bundle ne modifie rien lui-même. Voir
+  [Corriger mes renseignements](doc/fr/preferences.md#corriger-mes-renseignements).
+- La rectification d'une personne sans compte, une troisième sorte de demande (`GuestRequestKind::Rectification`),
+  offerte dès que `guest_requests.rectification.to` nomme une boîte de courriel ou `guest_requests.rectification.inbox`
+  un `RectificationInbox` : le lien ouvre une page qui demande quoi corriger, en 2 000 caractères au plus, et remet le
+  texte au service. `MailerRectificationInbox` l'envoie tout de suite à la boîte, son `Reply-To` étant l'adresse
+  vérifiée, avec la date à laquelle répondre (30 jours) ; le texte n'est jamais journalisé. Sans aucune des deux clés,
+  le formulaire n'offre pas de rectification et en refuse une. Voir
+  [Une rectification](doc/fr/requests-without-an-account.md#une-rectification).
 
 ### Modifié
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a87421b370cc3dcc1e80571d3c9b3930aa564a34ea99e214e06a4dbb58f4d46c -->
+<!-- phil-dev source-sha256=6856a2c65c8df3080c586ee63d7d9566b302d42a0e74837e627c9543acf749e6 -->
 # phil/privacy-bundle
 
 **Déclarer les champs personnels, caviarder les journaux, respecter les droits des membres et des personnes sans compte,
@@ -25,8 +25,8 @@ adresses, IBAN, dates décalées, empreintes, texte de remplissage — à partir
 et de la configuration, avec des paquets de locale pour huit locales et une garde qui refuse de toucher une base de
 production.
 
-D'emblée, un membre télécharge ses données, en archive ZIP avec un README lisible et un fichier JSON par module, et
-supprime son compte depuis ses préférences. Une suppression est un workflow : une demande, un délai pendant lequel elle
+D'emblée, un membre télécharge ses données, en archive ZIP avec un README lisible et un fichier JSON par module, trouve
+les formulaires où chaque module le laisse les corriger, et supprime son compte depuis ses préférences. Une suppression est un workflow : une demande, un délai pendant lequel elle
 peut être annulée, un export, puis l'effacement de chaque module, une seule exécution par personne, confirmée par le mode
 sudo de Symfony. Une fois activé, l'effacement lui-même s'exécute comme un workflow : une étape par module, envoyée par
 phil/outbox-bundle dans la transaction de la demande, réessayée et terminée séparément, les services externes accusant
@@ -86,7 +86,8 @@ l'application décide.
 | `AssertsRawErasure` : un effaceur testé sur les lignes brutes de sa base | Implémenté et testé |
 | `privacy_embed()` : les cadres tiers retenus jusqu'au consentement | Implémenté, testé et branché |
 | L'export et l'effacement d'un membre depuis ses préférences, en archive ZIP | Implémentés, testés et actifs par défaut |
-| Les demandes des personnes sans compte, par un lien vérifié | Implémentées, testées et branchées ; inactives tant qu'elles ne sont pas activées |
+| Les formulaires de chaque module où un membre corrige ses renseignements, depuis ses préférences | Implémentés, testés et branchés |
+| Les demandes des personnes sans compte, par un lien vérifié : accès, effacement, rectification | Implémentées, testées et branchées ; inactives tant qu'elles ne sont pas activées |
 | Le registre des incidents de confidentialité, `phil:privacy:incident`, `phil:privacy:incidents` : les huit paragraphes de l'article 7 du règlement québécois (r. 3.1), corrections gardées, cinq ans au moins (article 8) | Implémentés, testés et branchés |
 | Le journal d'un incident, `phil:privacy:incident-journal` : communications à un tiers, avis reportés pour une enquête et consultations de la personne responsable (P-39.1, articles 3.5 et 3.7) | Implémenté, testé et branché |
 | Les brouillons des avis d'un incident, `phil:privacy:incident-notice` : à la Commission, ses suivis, à chaque personne et au public (r. 3.1, articles 3 à 6), en Markdown, en français et en anglais, remplis à partir du registre ; rien n'est envoyé | Implémentés, testés et branchés |

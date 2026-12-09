@@ -112,7 +112,7 @@ final class RightsConfiguration
     public static function guestRequests(): ArrayNodeDefinition
     {
         return new ArrayNodeDefinition('guest_requests')
-            ->info('The access and erasure requests of people without an account, through a link sent to their address.')
+            ->info('The access, erasure and rectification requests of people without an account, through a link sent to their address.')
             ->addDefaultsIfNotSet()
             ->children()
                 ->booleanNode('enabled')->defaultFalse()->end()
@@ -122,6 +122,14 @@ final class RightsConfiguration
                 ->scalarNode('subjects')->info('Service id of a GuestSubjects; null, the verified address is the data subject.')->defaultNull()->end()
                 ->scalarNode('store')->info('Service id of a GuestRequestStore; null, the table of the bundle.')->defaultNull()->end()
                 ->scalarNode('cache')->info('Service id of the cache pool the limits are counted in.')->defaultValue('cache.app')->cannotBeEmpty()->end()
+                ->arrayNode('rectification')
+                    ->info('The rectifications asked without an account, offered once one of its keys is set: what the person asks to correct goes to a mailbox or to an inbox of the application.')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->scalarNode('to')->info('The mailbox of the person who answers the requests, such as "privacy@example.com".')->defaultNull()->end()
+                        ->scalarNode('inbox')->info('Service id of a RectificationInbox, instead of the mailbox.')->defaultNull()->end()
+                    ->end()
+                ->end()
                 ->append(self::limit('per_client', 5, '1 hour'))
                 ->append(self::limit('per_address', 3, '1 day'))
             ->end();

@@ -5,12 +5,19 @@
 {% block content %}
     <h1>{{ ('guest.confirm.title.' ~ kind)|trans({}, 'phil_privacy') }}</h1>
     {% if incomplete %}<p role="alert">{{ 'guest.confirm.incomplete'|trans({}, 'phil_privacy') }}</p>{% endif %}
+    {% if error|default(null) %}<p role="alert" id="phil-privacy-correction-error">{{ error|trans({}, 'phil_privacy') }}</p>{% endif %}
     <p>{{ ('guest.confirm.intro.' ~ kind)|trans({}, 'phil_privacy') }}</p>
 
     <form method="post" action="{{ path('phil_privacy_guest_confirm', {id: id}) }}">
         <input type="hidden" name="_token" value="{{ csrf_token }}">
         <input type="hidden" name="token" value="{{ token }}">
         <input type="hidden" name="kind" value="{{ kind }}">
+        {% if kind == 'rectification' %}
+            <p>
+                <label for="phil-privacy-correction">{{ 'guest.confirm.correction'|trans({}, 'phil_privacy') }}</label>
+                <textarea id="phil-privacy-correction" name="correction" required maxlength="2000" rows="6"{% if error|default(null) %} aria-invalid="true" aria-describedby="phil-privacy-correction-error"{% endif %}>{{ correction|default('') }}</textarea>
+            </p>
+        {% endif %}
         <button type="submit">{{ ('guest.confirm.submit.' ~ kind)|trans({}, 'phil_privacy') }}</button>
     </form>
 {% endblock %}

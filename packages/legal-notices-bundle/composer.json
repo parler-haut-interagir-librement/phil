@@ -39,6 +39,8 @@
         "twig/twig": "^3.31.1"
     },
     "require-dev": {
+        "phil/backup": "^0.1.6@dev",
+        "phil/backup-bundle": "^0.1@dev",
         "phil/markup": "^0.3@dev",
         "phil/privacy-bundle": "^0.5@dev",
         "phil/sitemap": "^0.1@dev",
@@ -61,6 +63,7 @@
         "twig/html-extra": "^3.31.1"
     },
     "suggest": {
+        "phil/backup-bundle": "For the retention of the backups, read from its rotation, in the privacy policy",
         "phil/markup": "For bodies written in Markdown, UJO (Universal JSON Output), HTML and the other formats it reads",
         "phil/privacy-bundle": "For the retention periods of its schedule in the privacy policy",
         "phil/sitemap-bundle": "For the pages of the documents in the sitemap",

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7de90c6f9520e86d822139b125b237bd9e9be46fde99cae32d96eb4384efc34f -->
+<!-- phil-dev source-sha256=8630633423a16319259e1194a2d20c0ea539d47d2c5920e954a88ebdd7abd48e -->
 # Configuration
 
 ```yaml
@@ -35,6 +35,11 @@ phil_legal_notices:
         source: null                     # service id of a RetentionScheduleSource of phil/privacy-bundle
         personal_only: true              # only the rules that hold personal information
         labels: { R-001: { en: Your account, fr: Votre compte } }
+        backups:
+            enabled: null                # the rotation of phil/backup-bundle when it is registered
+            id: backups                  # ${retention.backups}
+            interval: P1D                # how often a backup is taken
+            labels: {}                   # what the backups keep, by locale
     consent:
         source: null                     # service id of a ConsentCategories, instead of the categories below
         categories:
@@ -76,7 +81,9 @@ La construction du conteneur échoue, en nommant l'option, sur :
 - un corps donné deux fois pour une locale, un fichier absent, illisible ou plus gros que 256 Kio ;
 - un document avec une version publiée ou retirée dont l'identité n'a pas un champ qu'il exige ;
 - une catégorie de consentement qui enfreint une règle ;
-- `source` en même temps que `documents`, et `retention.source` sans phil/privacy-bundle.
+- `source` en même temps que `documents`, et `retention.source` sans phil/privacy-bundle ;
+- `retention.backups.enabled: true` sans phil/backup-bundle, une rotation dont la durée ne peut pas s'écrire, un libellé
+  des sauvegardes refusé.
 
 Une `source` de l'application n'est pas lue à la construction : `phil:legal-notices:check` signale ce qui manque à ses
 documents.

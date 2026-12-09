@@ -14,6 +14,7 @@
             <legend>{{ 'guest.kind'|trans({}, 'phil_privacy') }}</legend>
             <label><input type="radio" name="kind" value="access" checked> {{ 'guest.kind.access'|trans({}, 'phil_privacy') }}</label>
             <label><input type="radio" name="kind" value="erasure"> {{ 'guest.kind.erasure'|trans({}, 'phil_privacy') }}</label>
+            {% if rectification|default(false) %}<label><input type="radio" name="kind" value="rectification"> {{ 'guest.kind.rectification'|trans({}, 'phil_privacy') }}</label>{% endif %}
         </fieldset>
         <label>
             {{ 'guest.email'|trans({}, 'phil_privacy') }}

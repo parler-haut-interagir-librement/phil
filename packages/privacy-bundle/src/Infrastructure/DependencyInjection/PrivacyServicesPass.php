@@ -61,6 +61,7 @@ use Phil\PrivacyBundle\Infrastructure\Http\WithdrawnCookies;
 use Phil\PrivacyBundle\Infrastructure\LegalNotices\SiteIdentityOrganisation;
 use Phil\PrivacyBundle\Infrastructure\Log\LoggedConsentProofs;
 use Phil\PrivacyBundle\Infrastructure\Mailer\MailerGuestLinkSender;
+use Phil\PrivacyBundle\Infrastructure\Mailer\MailerRectificationInbox;
 use Phil\PrivacyBundle\Infrastructure\Routing\MountingRouteLoader;
 use Phil\PrivacyBundle\Infrastructure\Scheduler\PrivacySchedule;
 use Phil\PrivacyBundle\Infrastructure\Security\SecurityCurrentDataSubject;
@@ -259,6 +260,10 @@ final class PrivacyServicesPass implements CompilerPassInterface
 
         if ($container->hasDefinition(MailerGuestLinkSender::class)) {
             $needs += ['mailer.transports' => 'symfony/mailer, for the mailer sender', 'twig' => 'Twig, for the text of the link', 'router' => 'the router, for the address of the link'];
+        }
+
+        if ($container->hasDefinition(MailerRectificationInbox::class)) {
+            $needs += ['mailer.transports' => 'symfony/mailer, for the mailbox of the rectifications', 'twig' => 'Twig, for the text of the rectifications'];
         }
 
         $cache = $container->getDefinition(GuestRequestServices::PER_CLIENT)->getArgument(1);

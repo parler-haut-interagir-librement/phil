@@ -132,7 +132,14 @@ Every type under `Phil\PrivacyBundle\`, by layer. "Implemented" means implemente
 | Type | Role | State |
 |---|---|---|
 | `GuestRequest` | A request without an account; `issue()`, `hash()`, `isExpired()`, `isOpenedBy()` | Implemented |
-| `GuestRequestKind` | Enum: `Access`, `Erasure` | Implemented |
+| `GuestRequestKind` | Enum: `Access`, `Erasure`, `Rectification` | Implemented |
+| `GuestRectification` | What a person without an account asks to correct, 1 to 2,000 characters, with the request, its address and dates | Implemented |
+
+### `Domain\Rectification`
+
+| Type | Role | State |
+|---|---|---|
+| `RectificationLink` | The form of a module where a member corrects their information: module, label, a path of the site or an `http` or `https` address | Implemented |
 
 ### `Domain\Incident`
 
@@ -186,7 +193,8 @@ Every type under `Phil\PrivacyBundle\`, by layer. "Implemented" means implemente
 | `Export\ZipFile` | A ZIP archive written in memory; `add()`, `bytes()` | Implemented |
 | `Export\ExportPackage` | The archive of an access answer; `zip($sections)` | Implemented; wired |
 | `Export\PlainExportReadme` | The README in plain English | Implemented; wired without Twig |
-| `GuestRequest\GuestRequests` | The requests without an account; `submit()`, `open()`, `access()`, `erase()`, `erasesAsAWorkflow()`, `startErasure()`; `WORKFLOW_RETENTION` | Implemented; wired when enabled |
+| `GuestRequest\GuestRequests` | The requests without an account; `submit()`, `open()`, `access()`, `erase()`, `erasesAsAWorkflow()`, `startErasure()`, `acceptsRectifications()`, `rectify()`; `WORKFLOW_RETENTION` | Implemented; wired when enabled |
+| `Rectification\RectificationForms` | The forms of every module, sorted by module; `of($subject)` | Implemented; wired |
 | `Erasure\ErasureRequests` | The erasure workflow; `inventory()`, `open()`, `openForGuest()`, `find()`, `progress()`, `run()`, `acknowledge()`, `giveUp()`, `replay()`, `fail()`; `LEASE` | Implemented; wired when `erasure_workflow.enabled` |
 | `GuestRequest\EmailGuestSubjects` | The verified address as the data subject | Implemented; wired when enabled |
 | `PrivacyRights` | Which rights are on; the two sentences; `warnings()` | Implemented; wired |
@@ -220,6 +228,8 @@ Every type under `Phil\PrivacyBundle\`, by layer. "Implemented" means implemente
 | `GuestRequestStore` | `save()`, `find()`, `delete()`, `retain()`, `purgeExpired()` | Port; `DbalGuestRequests` |
 | `GuestLinkSender` | `send($request, $token)` | Port; `MailerGuestLinkSender` |
 | `GuestSubjects` | `subjectOf($email)` | Port; `EmailGuestSubjects` |
+| `RectificationLinks` | `links($subject)` | Port |
+| `RectificationInbox` | `receive($rectification)` | Port; `MailerRectificationInbox` |
 | `IncidentRegister` | `save()`, `find()`, `all()` | Port; `DbalIncidentRegister` |
 | `IncidentHistory` | `revisions()` | Port; `DbalIncidentRegister` |
 | `IncidentJournal` | `append()`, `journal()` | Port; `DbalIncidentRegister` |
@@ -283,6 +293,7 @@ Every type under `Phil\PrivacyBundle\`, by layer. "Implemented" means implemente
 | `Infrastructure\Database\DbalEmailTrackingConsents` | The members' choices about tracked emails, one row each | Implemented |
 | `Infrastructure\Database\UtcMoments` | The instants of the tables, in UTC and the platform's format only; `text()`, `read()` | Implemented |
 | `Infrastructure\Mailer\MailerGuestLinkSender` | The link sent at once through the mailer's transports | Implemented; wired when enabled |
+| `Infrastructure\Mailer\MailerRectificationInbox` | A rectification sent at once to the mailbox of `guest_requests.rectification.to`, its `Reply-To` the person | Implemented; wired when that key is set |
 | `Infrastructure\Routing\GuestLinkOrigin` | The link generated on `public_origin`, and the boot refused in `prod` without it or `framework.trusted_hosts` | Implemented; wired with the mailer sender |
 | `Infrastructure\Doctrine\PrivacySchemaListener` | Adds the tables it is given, those of the parameter `phil_privacy.tables`, to the generated schema | Implemented |
 | `Infrastructure\Filesystem\EncryptedExportArchive` | Sealed files, private, removed at expiry | Implemented |

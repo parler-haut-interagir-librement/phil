@@ -272,6 +272,17 @@ final class RightsTest extends WebTestCase
         self::assertCount(1, $crawler->filter('a[href$="/privacy-choices/erasure"]'));
     }
 
+    public function testThePreferencesLeadToTheFormsOfEachModule(): void
+    {
+        $crawler = $this->client->request('GET', '/privacy-choices/', [], [], self::FRESH);
+
+        self::assertResponseIsSuccessful();
+        self::assertSame('Correct my information', $crawler->filter('h2')->eq(1)->text());
+        $link = $crawler->filter('a[href="/account/profile"]');
+        self::assertCount(1, $link);
+        self::assertStringStartsWith('Profile of ', $link->text());
+    }
+
     public function testTrackedEmailsAreNotAskedUntilTheApplicationTurnsThemOn(): void
     {
         $crawler = $this->client->request('GET', '/privacy-choices/', [], [], self::FRESH);

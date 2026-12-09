@@ -102,6 +102,30 @@ duration of nothing.
 `ConsentCategory($key, $necessary, $labels, $descriptions, $cookies)` has a key of lowercase letters, digits and `_`, a
 name in one locale at least, and 100 cookie names at most, each a cookie token where `*` stands for any end.
 
+## Backups
+
+`BackupRotation($last, $daily, $weekly, $monthly, $interval = 'P1D')` describes the rotation of a site's backups: the
+most recent `last` backups, and the most recent one of each of the latest `daily` days, `weekly` weeks and `monthly`
+months, taken every `interval`. `longest()` is the longest a backup is kept, as an ISO 8601 duration: a rule that keeps
+`n` backups keeps them at most `n` periods apart, its own period or the interval when backups are rarer, and the longest
+rule wins.
+
+| Rotation | `longest()` |
+|---|---|
+| `last: 3, daily: 7, weekly: 4, monthly: 12` | `P12M` |
+| `last: 8`, every `PT6H` | `PT48H` |
+| `daily: 7`, every `P1W` | `P7W` |
+| nothing | `null`: no backup is removed |
+
+The period is an upper bound, so that a privacy policy never says less than what is kept. `retention($id, $label,
+$labels)` gives the line of the policy: `Fixed` with that period, or `Indefinite` when the rotation removes none. A
+negative count is refused with the reason `backup_rotation`, an interval that is no duration with `duration`, and a span
+of more than four digits in a part with `duration` when it is computed.
+
+`ChainedRetentionDurations($sources)` lists the periods of several sources, source after source, such as the schedule
+then the backups; two periods of the same identifier are refused with the reason `duplicate_retention`, since
+`${retention.<id>}` would not know which one it names.
+
 ## LegalNotices
 
 | Method | Returns |

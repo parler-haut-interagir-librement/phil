@@ -267,6 +267,35 @@ final class CookiesEmbedsAndGuestsTest extends WebTestCase
         self::assertSame(['a@example.org'], $this->module()->erased);
     }
 
+    public function testAPersonWithoutAnAccountAsksForACorrectionThroughTheLink(): void
+    {
+        $guests = self::GUESTS;
+        $guests['guest_requests']['rectification'] = ['inbox' => RecordingGuestLinks::class];
+        $this->boot($guests);
+        $form = $this->client()->request('GET', '/privacy-choices/request');
+        self::assertCount(3, $form->filter('input[name=kind]'));
+
+        $this->client()->request('POST', '/privacy-choices/request', ['kind' => 'rectification', 'email' => 'a@example.org', '_token' => 'csrf-token'], [], self::SAME_ORIGIN);
+        self::assertResponseIsSuccessful();
+        [$request, $token] = $this->links()->sent[0];
+
+        $confirm = $this->client()->request('GET', '/privacy-choices/request/'.$request->id.'?token='.$token);
+        self::assertSelectorTextContains('h1', 'Correct your data');
+        self::assertCount(1, $confirm->filter('textarea[name=correction][required][maxlength="2000"]'));
+        self::assertSame('phil-privacy-correction', $confirm->filter('label[for]')->attr('for'));
+
+        $this->client()->request('POST', '/privacy-choices/request/'.$request->id, ['token' => $token, 'kind' => 'rectification', 'correction' => '', '_token' => 'csrf-token'], [], self::SAME_ORIGIN);
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertSelectorTextContains('[role=alert]', 'Say what to correct');
+        self::assertSelectorExists('textarea[aria-invalid=true][aria-describedby=phil-privacy-correction-error]');
+
+        $this->client()->request('POST', '/privacy-choices/request/'.$request->id, ['token' => $token, 'kind' => 'rectification', 'correction' => 'My name is Éloïse.', '_token' => 'csrf-token'], [], self::SAME_ORIGIN);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('h1', 'Your correction is sent');
+        self::assertSame('My name is Éloïse.', $this->links()->rectifications[0]->correction);
+        self::assertSame('a@example.org', $this->links()->rectifications[0]->email);
+    }
+
     public function testTheGuestFormIsGuardedAgainstAbuse(): void
     {
         $this->boot(self::GUESTS);

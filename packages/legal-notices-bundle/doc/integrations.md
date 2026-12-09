@@ -23,6 +23,37 @@ fixed period is "2 years", "2 ans"; a period until an event shows the event the 
 not set yet stays internal. The body names one period with `${retention.R-001}`. Another source of periods is a
 service of the application aliased to `Phil\LegalNotices\Contract\RetentionDurations`.
 
+## phil/backup-bundle
+
+```yaml
+phil_backup:
+    rotation: { last: 3, daily: 7, weekly: 4, monthly: 12 }
+
+phil_legal_notices:
+    retention:
+        backups:
+            interval: P1D                  # how often a backup is taken
+```
+
+A backup copies every person's data, and keeps it after the site has erased them: the privacy policy says for how
+long. With phil/backup-bundle registered, the retention of the backups is the line `backups` of the policy, listed after
+the periods of the schedule and named in the body by `${retention.backups}`. Its period is read from the rotation of
+phil/backup-bundle when the container is built: a rule that keeps `n` backups keeps them at most `n` periods apart — a
+day, a week, a month, or the `interval` between two backups when it is longer —, and the longest rule is the period
+the policy states. The rotation above states "12 months"; seven daily backups taken weekly state "7 weeks". The period
+is an upper bound, never less than what is kept. Without a rotation, phil/backup-bundle removes no backup and the
+policy says "kept with no set end".
+
+| Key | Default | Effect |
+|---|---|---|
+| `enabled` | `null` | Lists the backups when phil/backup-bundle is registered; `true` fails the build without it, `false` leaves them out. |
+| `id` | `backups` | The identifier the body cites, `${retention.<id>}`; the same identifier in the schedule fails the page. |
+| `interval` | `P1D` | How often a backup is taken, an ISO 8601 duration. |
+| `labels` | `{}` | What the backups keep, by locale; "Backups of the database and of the files" and its French otherwise. |
+
+The labelled backups — the copy taken before a restore, an anonymized copy — are never rotated: remove them by hand,
+or say so in the body. A rotation whose period cannot be written, or a bad label, fails the container build.
+
 ## Consent categories
 
 The categories under `consent.categories` are listed under the privacy policy, necessary or set only with consent,
