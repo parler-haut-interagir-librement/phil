@@ -11,6 +11,7 @@ use Phil\IdentityProviderBundle\Infrastructure\Routing\RouteLoader;
 use Phil\IdentityProviderBundle\Tests\Functional\App\TestKernel;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\MemoryActivity;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpKernel\KernelInterface;
 
 /**
@@ -49,7 +50,7 @@ final class RecentActivityTest extends FunctionalTestCase
         self::assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
 
         $items = $crawler->filter('ol > li');
-        self::assertSame(['sign_in', 'sign_in', 'change'], $items->each(static fn ($item): string => (string) $item->attr('data-kind')));
+        self::assertSame(['sign_in', 'sign_in', 'change'], $items->each(static fn (Crawler $item): string => (string) $item->attr('data-kind')));
         self::assertStringContainsString('Signed in', $items->eq(0)->text());
         self::assertStringContainsString('sign-in', $items->eq(0)->text());
         self::assertStringContainsString('— Browser', $items->eq(0)->text());
