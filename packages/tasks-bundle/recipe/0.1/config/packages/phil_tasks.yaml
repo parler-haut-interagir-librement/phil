@@ -1,0 +1,6 @@
+# The kanban boards of phil/tasks-bundle, in four tables of the "default" DBAL connection: see
+# vendor/phil/tasks-bundle/doc/installation.md for their migration and doc/configuration.md for every option.
+phil_tasks:
+    # The service, a TeamPolicyInterface, that says who belongs to a team and who manages it; until it is set, every
+    # member belongs to every team and manages it.
+    # policy: App\Tasks\TeamPolicy
