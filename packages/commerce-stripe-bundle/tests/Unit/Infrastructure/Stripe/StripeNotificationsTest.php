@@ -73,6 +73,29 @@ final class StripeNotificationsTest extends TestCase
         yield 'dispute on an expanded PaymentIntent' => ['charge.dispute.created', ['payment_intent' => ['id' => 'pi_3QTestOnline0001', 'object' => 'payment_intent']] + $dispute, PaymentEvent::DisputeOpened, 'pi_3QTestOnline0001'];
     }
 
+    /**
+     * A succeeded PaymentIntent is read with what Stripe received — less than its amount after a partial capture —;
+     * no other event of a PaymentIntent reads `amount_received`.
+     */
+    #[DataProvider('paymentIntentAmounts')]
+    public function testOnlyACaptureCarriesWhatWasReceived(string $type, ?int $amount): void
+    {
+        $reading = $this->read(FakeStripe::event($type, FakeStripe::object('payment_intent', ['amount_received' => 1_000])));
+
+        self::assertSame($amount, $reading->amount?->minorUnits);
+    }
+
+    /**
+     * @return iterable<string, array{string, ?int}>
+     */
+    public static function paymentIntentAmounts(): iterable
+    {
+        yield 'succeeded' => ['payment_intent.succeeded', 1_000];
+        yield 'processing' => ['payment_intent.processing', null];
+        yield 'authorized' => ['payment_intent.amount_capturable_updated', null];
+        yield 'canceled' => ['payment_intent.canceled', null];
+    }
+
     #[DataProvider('refundEvents')]
     public function testARefundIsReadUnderItsOwnId(string $type): void
     {
