@@ -18,6 +18,7 @@ use Phil\CommerceSubscriptionBundle\Application\Gifts;
 use Phil\CommerceSubscriptionBundle\Application\Handler\PurgeDeliveryAddressesHandler;
 use Phil\CommerceSubscriptionBundle\Application\Message\PurgeDeliveryAddresses;
 use Phil\CommerceSubscriptionBundle\Application\OfferSellables;
+use Phil\CommerceSubscriptionBundle\Application\PriceIncreases;
 use Phil\CommerceSubscriptionBundle\Application\ProrationOrderProcessor;
 use Phil\CommerceSubscriptionBundle\Application\Seats;
 use Phil\CommerceSubscriptionBundle\Application\Subscriptions;
@@ -25,6 +26,7 @@ use Phil\CommerceSubscriptionBundle\Infrastructure\Console\PurgeDeliveryAddresse
 use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrineDeliveryAddressRepository;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrineGiftRepository;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrineOfferRepository;
+use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrinePriceIncreaseRepository;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrineSeatRepository;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrineSubscriptionRepository;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Privacy\DeliveryAddressPrivacy;
@@ -43,8 +45,8 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 /**
  * Subscriptions, a module of the core of commerce: offers in tiers of a family, billing periods counted from an
  * anchor, trials, renewal by an order of the core, dunning after a failed payment, cancellation at the end of the
- * paid period, changes of tier at renewal or at once with proration, gifts, and the features each tier unlocks, to a
- * subscriber or to the members of an organization.
+ * paid period, changes of tier at renewal or at once with proration, gifts, price increases told ahead, and the
+ * features each tier unlocks, to a subscriber or to the members of an organization.
  *
  * The module plugs into `phil/commerce-bundle`, and refuses to load without it: offers are sold through the core's
  * `SellableResolver`, under the reference type `offer`. With DoctrineBundle, offers and subscriptions are mapped and
@@ -89,6 +91,33 @@ final class PhilCommerceSubscriptionBundle extends AbstractBundle
                     ->defaultValue(365)
                     ->min(1)
                     ->max(3650)
+                ->end()
+                ->arrayNode('price_increases')
+                    ->info("The notice owed to current subscribers before a price increase applies to them; the defaults follow section 11.2 of Québec's Consumer Protection Act.")
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->integerNode('minimum_notice_days')
+                            ->info('How many days at least separate the notice from the increase.')
+                            ->defaultValue(30)
+                            ->min(0)
+                        ->end()
+                        // Each bounded by the other: the minimum below the maximum, the maximum above the minimum.
+                        ->integerNode('maximum_notice_days')
+                            ->info('How many days at most an increase is announced ahead.')
+                            ->defaultValue(90)
+                            ->max(365)
+                        ->end()
+                        ->integerNode('refusal_days')
+                            ->info('How many days after it applies the subscriber may still refuse the increase and cancel without charge.')
+                            ->defaultValue(30)
+                            ->min(0)
+                            ->max(365)
+                        ->end()
+                    ->end()
+                    ->validate()
+                        ->ifTrue(static fn (array $notice): bool => $notice['maximum_notice_days'] < $notice['minimum_notice_days'])
+                        ->thenInvalid('The maximum notice of a price increase is at least its minimum notice.')
+                    ->end()
                 ->end()
                 ->arrayNode('delivery_addresses')
                     ->info('The delivery addresses of the subscriptions that ship something, and their copies frozen in each order.')
@@ -160,7 +189,7 @@ final class PhilCommerceSubscriptionBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{payment_attempts: int, abandon_pending_after_days: int, immediate_downgrades: bool, gift_redeem_within_days: int, delivery_addresses: array{retention_days: int, phone_required_methods: list<string>, purge_batch: int, schedule: array{enabled: bool, frequency: string}, lock_factory: ?string}} $config */
+        /** @var array{payment_attempts: int, abandon_pending_after_days: int, immediate_downgrades: bool, gift_redeem_within_days: int, price_increases: array{minimum_notice_days: int, maximum_notice_days: int, refusal_days: int}, delivery_addresses: array{retention_days: int, phone_required_methods: list<string>, purge_batch: int, schedule: array{enabled: bool, frequency: string}, lock_factory: ?string}} $config */
         $services = $container->services();
 
         // Every service reads a repository: Doctrine's, below. An application storing the module's data otherwise
@@ -184,6 +213,13 @@ final class PhilCommerceSubscriptionBundle extends AbstractBundle
             ->arg('$redeemWithinDays', $config['gift_redeem_within_days'])
             ->arg('$access', service(FeatureAccess::class))
             ->public();
+        $services->set(PriceIncreases::class)
+            ->autowire()
+            ->arg('$minimumNoticeDays', $config['price_increases']['minimum_notice_days'])
+            ->arg('$maximumNoticeDays', $config['price_increases']['maximum_notice_days'])
+            ->arg('$refusalDays', $config['price_increases']['refusal_days'])
+            ->arg('$access', service(FeatureAccess::class))
+            ->public();
         $services->set(Seats::class)->autowire()->arg('$access', service(FeatureAccess::class))->public();
         // The application's membership of organizations, when it declares one.
         $services->set(FeatureAccess::class)
@@ -200,7 +236,7 @@ final class PhilCommerceSubscriptionBundle extends AbstractBundle
         $this->deliveryAddresses($config['delivery_addresses'], $container, $builder);
 
         // The ports by reflection: the bundle class wires adapters, and names no class of the domain.
-        foreach ([DoctrineOfferRepository::class, DoctrineSubscriptionRepository::class, DoctrineGiftRepository::class, DoctrineSeatRepository::class, DoctrineDeliveryAddressRepository::class] as $adapter) {
+        foreach ([DoctrineOfferRepository::class, DoctrineSubscriptionRepository::class, DoctrineGiftRepository::class, DoctrineSeatRepository::class, DoctrineDeliveryAddressRepository::class, DoctrinePriceIncreaseRepository::class] as $adapter) {
             $services->set($adapter)->args([service('doctrine.orm.entity_manager')]);
 
             foreach (new ReflectionClass($adapter)->getInterfaceNames() as $port) {

@@ -15,6 +15,7 @@ an organization — free and paid tiers, or support tiers, in one model.
 | Gifts | A buyer pays, a code redeems, the beneficiary named by a stable identifier; renewed at the buyer's charge or ended at its term | Implemented and tested ([gifts.md](gifts.md)) |
 | Organizations | A subscription opening its features to every member of an organization, through a port of the application, with optional seats | Implemented and tested ([organizations.md](organizations.md)) |
 | Features per tier | `FeatureAccess`, read by the application to open or close a feature | Implemented and tested ([features.md](features.md)) |
+| Price increases | The offer repriced for new subscribers at once; current subscribers keep their price until told, 30 to 90 days ahead by default, or for good; a refusal cancels without charge | Implemented and tested ([price-increases.md](price-increases.md)) |
 
 ## What it leaves to other packages
 

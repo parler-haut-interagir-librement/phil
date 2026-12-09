@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c0a430ddabff43fb6e75be872cd95fe24bf745d5142465bc1209cd7a446b55c6 -->
+<!-- phil-dev source-sha256=92b4b78e187b722014f579888f7893315412cf47c006b6f0f0736ea61049b534 -->
 # Abonnements
 
 Un abonnement lie un abonné à une offre. **Chaque période est payée par une commande du noyau** : le module passe la
@@ -109,4 +109,5 @@ Avec DoctrineBundle, un abonnement est une rangée de `phil_commerce_subscriptio
 | `version` | `INTEGER` | Avancée à chaque écriture |
 
 Les colonnes d'un changement sur-le-champ et du crédit sont décrites dans
-[Changer de palier sur-le-champ](proration.md#stockage).
+[Changer de palier sur-le-champ](proration.md#stockage), celles d'un prix gardé à travers une hausse dans
+[Hausses de prix](price-increases.md#stockage).

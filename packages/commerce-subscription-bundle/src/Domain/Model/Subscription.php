@@ -30,6 +30,8 @@ use Symfony\Component\Uid\Uuid;
  *   use of that credit is carried over to the next orders.
  * - **A free offer renews without an order.**
  * - **A gift** starts active for the periods its buyer paid, renewed at the buyer's charge or ended at its term.
+ * - **A price increase of its offer waits for a notice**: the subscription renews at the price it kept until the
+ *   increase rises for it, a number of days after the subscriber was told; an increase may also spare it for good.
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'phil_commerce_subscription')]
@@ -127,6 +129,29 @@ final class Subscription
     /** When its last shipment left: what the erasure of its delivery address counts from once it ended. */
     #[ORM\Column(name: 'last_shipped_at', type: 'datetime_utc_immutable', nullable: true)]
     private ?DateTimeImmutable $lastShippedAt = null;
+
+    /** The price it renews at instead of its offer's, through a price increase of the offer `kept_price_offer`. */
+    #[ORM\Column(name: 'kept_price', type: 'bigint', nullable: true)]
+    private ?int $keptPrice = null;
+
+    #[ORM\Column(name: 'kept_price_offer', length: 64, nullable: true)]
+    private ?string $keptPriceOffer = null;
+
+    /** When the announced increase takes effect at the earliest; `null` while the price is kept for good. */
+    #[ORM\Column(name: 'price_increase_at', type: 'datetime_utc_immutable', nullable: true)]
+    private ?DateTimeImmutable $priceIncreaseAt = null;
+
+    /** Whether the subscriber is still to be told of the announced increase: until then, it keeps its price. */
+    #[ORM\Column(name: 'price_notice_owed', options: ['default' => false])]
+    private bool $priceNoticeOwed = false;
+
+    /** When the subscriber was told of the last increase. */
+    #[ORM\Column(name: 'price_notice_at', type: 'datetime_utc_immutable', nullable: true)]
+    private ?DateTimeImmutable $priceNoticeAt = null;
+
+    /** When the last increase applies to it, once told: kept after it applies, for the time the subscriber may refuse it. */
+    #[ORM\Column(name: 'price_rises_at', type: 'datetime_utc_immutable', nullable: true)]
+    private ?DateTimeImmutable $priceRisesAt = null;
 
     #[ORM\Version]
     #[ORM\Column(name: 'version', type: 'integer')]
@@ -358,9 +383,7 @@ final class Subscription
      */
     public function shipped(DateTimeImmutable $at): void
     {
-        if (!$this->lastShippedAt instanceof DateTimeImmutable || $at > $this->lastShippedAt) {
-            $this->lastShippedAt = $at;
-        }
+        $this->lastShippedAt = max($this->lastShippedAt ?? $at, $at);
     }
 
     public function lastShippedAt(): ?DateTimeImmutable
@@ -371,6 +394,129 @@ final class Subscription
     public function version(): int
     {
         return $this->version;
+    }
+
+    /**
+     * The price its renewals at `$offer` cost: the price it kept through an increase of that offer — or the offer's,
+     * when lower since —, otherwise the offer's.
+     */
+    public function renewalPrice(Offer $offer): Money
+    {
+        if (null === $this->keptPrice || $offer->code !== $this->keptPriceOffer) {
+            return $offer->price;
+        }
+
+        $kept = Money::of($this->keptPrice, $this->currency());
+
+        return $kept->isLessThan($offer->price) ? $kept : $offer->price;
+    }
+
+    /**
+     * The price it kept through an increase of its offer, while it keeps one.
+     */
+    public function keptPrice(): ?Money
+    {
+        return null === $this->keptPrice ? null : Money::of($this->keptPrice, $this->currency());
+    }
+
+    /**
+     * Whether it keeps its price for good: an increase announced for new subscribers only.
+     */
+    public function keepsPriceForGood(): bool
+    {
+        return null !== $this->keptPrice && !$this->priceIncreaseAt instanceof DateTimeImmutable;
+    }
+
+    /**
+     * When the announced increase takes effect at the earliest, while it keeps its price until then.
+     */
+    public function priceIncreaseAt(): ?DateTimeImmutable
+    {
+        return null === $this->keptPrice ? null : $this->priceIncreaseAt;
+    }
+
+    /**
+     * Whether the subscriber is still to be told of an increase: until then, it keeps its price.
+     */
+    public function awaitsPriceNotice(): bool
+    {
+        return $this->priceNoticeOwed && SubscriptionState::Ended !== $this->state;
+    }
+
+    public function priceNoticeAt(): ?DateTimeImmutable
+    {
+        return $this->priceNoticeAt;
+    }
+
+    /**
+     * When the last increase it was told of applies to it: its first order from then on is at the offer's price.
+     */
+    public function priceRisesAt(): ?DateTimeImmutable
+    {
+        return $this->priceRisesAt;
+    }
+
+    /**
+     * Keeps its current price at `$offer` through an increase of that offer, announced before the offer is repriced:
+     * until the subscriber is told and `$increaseAt` comes, or for good when `$increaseAt` is `null`. A lower price
+     * kept from an earlier increase stays; a price kept for good is never taken back. The increase told before, if
+     * any, may still be refused until its own time runs out.
+     *
+     * @return bool whether the subscriber is now owed a notice
+     */
+    public function keepPrice(Offer $offer, ?DateTimeImmutable $increaseAt): bool
+    {
+        if (SubscriptionState::Ended === $this->state || $offer->code !== $this->renewalOfferCode() || ($offer->code === $this->keptPriceOffer && $this->keepsPriceForGood())) {
+            return false;
+        }
+
+        $this->keptPrice = $this->renewalPrice($offer)->minorUnits;
+        $this->keptPriceOffer = $offer->code;
+        $this->priceIncreaseAt = $increaseAt;
+        $this->priceNoticeOwed = $increaseAt instanceof DateTimeImmutable;
+
+        return $this->priceNoticeOwed;
+    }
+
+    /**
+     * The subscriber was told of the increase at `$at`: it applies once the announced moment has come and
+     * `$minimumNoticeDays` have passed since.
+     */
+    public function priceNoticeSent(DateTimeImmutable $at, int $minimumNoticeDays): void
+    {
+        $increaseAt = $this->priceIncreaseAt();
+
+        if (!$increaseAt instanceof DateTimeImmutable || !$this->awaitsPriceNotice()) {
+            throw SubscriptionRefused::noPriceNoticeOwed($this->id);
+        }
+
+        $this->priceNoticeOwed = false;
+        $this->priceNoticeAt = $at;
+        $this->priceRisesAt = max($increaseAt, $at->modify(\sprintf('+%d days', $minimumNoticeDays)));
+    }
+
+    /**
+     * Gives the kept price up once the increase the subscriber was told of applies, at `$at`: the next order is at
+     * the offer's price.
+     */
+    public function releaseKeptPrice(DateTimeImmutable $at): void
+    {
+        if (null === $this->keptPrice || $this->priceNoticeOwed || !$this->priceRisesAt instanceof DateTimeImmutable || $at < $this->priceRisesAt) {
+            return;
+        }
+
+        $this->clearKeptPrice();
+    }
+
+    /**
+     * Whether the subscriber may still refuse the increase they were told of: from the notice until `$refusalDays`
+     * after it applies.
+     */
+    public function mayRefusePriceIncrease(DateTimeImmutable $at, int $refusalDays): bool
+    {
+        return $this->priceRisesAt instanceof DateTimeImmutable
+            && SubscriptionState::Ended !== $this->state
+            && $at <= $this->priceRisesAt->modify(\sprintf('+%d days', $refusalDays));
     }
 
     /**
@@ -502,6 +648,7 @@ final class Subscription
 
         $this->offerCode = $offer->code;
         $this->nextOfferCode = null;
+        $this->dropKeptPriceOfAnotherTier();
     }
 
     /**
@@ -512,6 +659,7 @@ final class Subscription
         $this->checkAwaited($orderNumber);
         $this->offerCode = $this->renewalOfferCode();
         $this->nextOfferCode = null;
+        $this->dropKeptPriceOfAnotherTier();
         $this->awaitedOrder = null;
         $this->failedPayments = 0;
         $this->periodAmount = $this->awaitedAmount;
@@ -538,6 +686,7 @@ final class Subscription
 
         $this->offerCode = $this->renewalOfferCode();
         $this->nextOfferCode = null;
+        $this->dropKeptPriceOfAnotherTier();
         $this->periodAmount = 0;
         $this->activate($at, $period);
     }
@@ -682,6 +831,23 @@ final class Subscription
         }
 
         $this->clearChange();
+    }
+
+    private function dropKeptPriceOfAnotherTier(): void
+    {
+        if (null !== $this->keptPriceOffer && $this->keptPriceOffer !== $this->offerCode) {
+            $this->clearKeptPrice();
+            $this->priceNoticeAt = null;
+            $this->priceRisesAt = null;
+        }
+    }
+
+    private function clearKeptPrice(): void
+    {
+        $this->keptPrice = null;
+        $this->keptPriceOffer = null;
+        $this->priceIncreaseAt = null;
+        $this->priceNoticeOwed = false;
     }
 
     private function clearChange(): void

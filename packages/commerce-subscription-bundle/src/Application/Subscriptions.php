@@ -66,9 +66,10 @@ final readonly class Subscriptions
     }
 
     /**
-     * Places the order of the subscription's next period, at the renewal tier's current price, and records it as
-     * awaited. The application stores the order and starts its payment. The order's line is `subscription:<id>`,
-     * which sells the renewal tier even once withdrawn from sale.
+     * Places the order of the subscription's next period, at the renewal tier's current price — or the price the
+     * subscription keeps through an increase not yet applying to it —, and records it as awaited. The application
+     * stores the order and starts its payment. The order's line is `subscription:<id>`, which sells the renewal tier
+     * even once withdrawn from sale.
      *
      * @param string|null $taxZone the subscriber's tax zone, as the core's tax rates name it
      */
@@ -240,6 +241,7 @@ final readonly class Subscriptions
     private function place(Subscription $subscription, string $orderNumber, ?string $taxZone, DateTimeImmutable $at): Order
     {
         $order = Order::open($orderNumber, $this->offer($subscription->renewalOfferCode())->price->currency);
+        $subscription->releaseKeptPrice($at);
         $this->orders->add($order, $this->reference($subscription), self::ONE_PERIOD, PricingContext::of(self::ONE_PERIOD, $at));
         $this->orders->changeTaxZone($order, $taxZone);
         $this->orders->place($order, $at);

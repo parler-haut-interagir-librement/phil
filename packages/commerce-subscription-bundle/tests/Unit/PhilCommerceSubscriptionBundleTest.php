@@ -12,12 +12,14 @@ use Phil\CommerceSubscriptionBundle\Application\ConfiguredPhoneRequirement;
 use Phil\CommerceSubscriptionBundle\Application\Contract\DeliveryAddressRepository;
 use Phil\CommerceSubscriptionBundle\Application\Contract\OrganizationMembership;
 use Phil\CommerceSubscriptionBundle\Application\Contract\PhoneRequirement;
+use Phil\CommerceSubscriptionBundle\Application\Contract\PriceIncreaseRepository;
 use Phil\CommerceSubscriptionBundle\Application\DeliveryAddresses;
 use Phil\CommerceSubscriptionBundle\Application\FeatureAccess;
 use Phil\CommerceSubscriptionBundle\Application\Gifts;
 use Phil\CommerceSubscriptionBundle\Application\Handler\PurgeDeliveryAddressesHandler;
 use Phil\CommerceSubscriptionBundle\Application\Message\PurgeDeliveryAddresses;
 use Phil\CommerceSubscriptionBundle\Application\OfferSellables;
+use Phil\CommerceSubscriptionBundle\Application\PriceIncreases;
 use Phil\CommerceSubscriptionBundle\Application\ProrationOrderProcessor;
 use Phil\CommerceSubscriptionBundle\Application\Seats;
 use Phil\CommerceSubscriptionBundle\Application\Subscriptions;
@@ -29,6 +31,7 @@ use Phil\CommerceSubscriptionBundle\Infrastructure\Console\PurgeDeliveryAddresse
 use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrineDeliveryAddressRepository;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrineGiftRepository;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrineOfferRepository;
+use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrinePriceIncreaseRepository;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrineSeatRepository;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrineSubscriptionRepository;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Privacy\DeliveryAddressPrivacy;
@@ -125,6 +128,38 @@ final class PhilCommerceSubscriptionBundleTest extends TestCase
         }
     }
 
+    /**
+     * A notice 30 to 90 days ahead and 30 days to refuse by default, as section 11.2 of Québec's Consumer Protection
+     * Act asks; 0 to 365 days each, the maximum notice no shorter than the minimum.
+     */
+    public function testPriceIncreasesAreToldAheadAsConfigured(): void
+    {
+        $definition = $this->load([])->getDefinition(PriceIncreases::class);
+
+        self::assertTrue($definition->isPublic());
+        self::assertTrue($definition->isAutowired());
+        self::assertSame(30, $definition->getArgument('$minimumNoticeDays'));
+        self::assertSame(90, $definition->getArgument('$maximumNoticeDays'));
+        self::assertSame(30, $definition->getArgument('$refusalDays'));
+        $access = $definition->getArgument('$access');
+        self::assertInstanceOf(Reference::class, $access);
+        self::assertSame(FeatureAccess::class, (string) $access);
+
+        $bounds = $this->load(['price_increases' => ['minimum_notice_days' => 0, 'maximum_notice_days' => 0, 'refusal_days' => 365]])->getDefinition(PriceIncreases::class);
+        self::assertSame(0, $bounds->getArgument('$minimumNoticeDays'));
+        self::assertSame(0, $bounds->getArgument('$maximumNoticeDays'));
+        self::assertSame(365, $bounds->getArgument('$refusalDays'));
+        self::assertSame(365, $this->load(['price_increases' => ['minimum_notice_days' => 365, 'maximum_notice_days' => 365, 'refusal_days' => 0]])->getDefinition(PriceIncreases::class)->getArgument('$minimumNoticeDays'));
+
+        foreach ([['minimum_notice_days' => -1], ['maximum_notice_days' => 366], ['refusal_days' => -1], ['refusal_days' => 366], ['minimum_notice_days' => 366, 'maximum_notice_days' => 366], ['maximum_notice_days' => -1], ['minimum_notice_days' => 31, 'maximum_notice_days' => 30]] as $notice) {
+            try {
+                $this->load(['price_increases' => $notice]);
+                self::fail('The notice was accepted.');
+            } catch (InvalidConfigurationException) {
+            }
+        }
+    }
+
     public function testThreeAttemptsByDefaultAndOneToTenAccepted(): void
     {
         self::assertSame(3, $this->load([])->getDefinition(Subscriptions::class)->getArgument('$paymentAttempts'));
@@ -149,7 +184,7 @@ final class PhilCommerceSubscriptionBundleTest extends TestCase
     {
         $container = $this->load([], ['DoctrineBundle' => DoctrineBundle::class]);
 
-        foreach ([OfferRepository::class => DoctrineOfferRepository::class, SubscriptionRepository::class => DoctrineSubscriptionRepository::class, GiftRepository::class => DoctrineGiftRepository::class, SeatRepository::class => DoctrineSeatRepository::class, DeliveryAddressRepository::class => DoctrineDeliveryAddressRepository::class] as $port => $adapter) {
+        foreach ([OfferRepository::class => DoctrineOfferRepository::class, SubscriptionRepository::class => DoctrineSubscriptionRepository::class, GiftRepository::class => DoctrineGiftRepository::class, SeatRepository::class => DoctrineSeatRepository::class, DeliveryAddressRepository::class => DoctrineDeliveryAddressRepository::class, PriceIncreaseRepository::class => DoctrinePriceIncreaseRepository::class] as $port => $adapter) {
             self::assertSame($adapter, (string) $container->getAlias($port));
             self::assertTrue($container->getAlias($port)->isPublic());
             $argument = $container->getDefinition($adapter)->getArgument(0);

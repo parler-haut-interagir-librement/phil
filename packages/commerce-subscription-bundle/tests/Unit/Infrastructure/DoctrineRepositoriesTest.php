@@ -20,6 +20,7 @@ use Phil\CommerceSubscriptionBundle\Domain\ValueObject\BillingPeriod;
 use Phil\CommerceSubscriptionBundle\Domain\ValueObject\StableIdentifier;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrineGiftRepository;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrineOfferRepository;
+use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrinePriceIncreaseRepository;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrineSeatRepository;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrineSubscriptionRepository;
 use Phil\Money\Currency;
@@ -34,6 +35,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(DoctrineSubscriptionRepository::class)]
 #[CoversClass(DoctrineGiftRepository::class)]
 #[CoversClass(DoctrineSeatRepository::class)]
+#[CoversClass(DoctrinePriceIncreaseRepository::class)]
 final class DoctrineRepositoriesTest extends TestCase
 {
     private EntityManager $entityManager;
@@ -123,6 +125,50 @@ final class DoctrineRepositoriesTest extends TestCase
 
         self::assertSame([$first->id, $second->id, $later->id], $this->ids($this->subscriptions->forSubscriber('a')));
         self::assertSame([$first->id, $second->id, $later->id], $this->ids($this->subscriptions->forSubscribers(['a'])));
+    }
+
+    /**
+     * The subscriptions renewing at an offer, by their current tier or the tier changed to, and those owed a notice;
+     * the price kept and the notice come back as stored.
+     */
+    public function testTheSubscriptionsOfAPriceIncreaseAreRead(): void
+    {
+        $increases = new DoctrinePriceIncreaseRepository($this->entityManager);
+        $pro = $this->offers->find('pro') ?? self::fail();
+        $first = $this->subscribe('a', 'pro', '2026-01-01');
+        $joining = $this->subscribe('b', 'free', '2026-01-02');
+        $joining->changeTo($pro);
+
+        $leaving = $this->subscribe('c', 'pro', '2026-01-03');
+        $leaving->changeTo($this->offers->find('trial') ?? self::fail());
+
+        $ended = $this->subscribe('d', 'pro', '2026-01-04');
+        $ended->abandon($this->at('2026-01-05'));
+        $this->subscribe('e', 'trial', '2026-01-05');
+        $told = $this->subscribe('f', 'pro', '2026-01-06');
+        $this->entityManager->flush();
+
+        self::assertSame([$first->id, $joining->id, $leaving->id, $told->id], $this->ids($increases->renewingAt('pro')));
+        self::assertSame([], $increases->awaitingPriceNotice());
+
+        foreach ([$first, $joining, $told] as $subscription) {
+            $subscription->keepPrice($pro, $this->at('2026-03-01'));
+        }
+
+        $told->priceNoticeSent($this->at('2026-01-10'), 30);
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        self::assertSame([$first->id, $joining->id], $this->ids($increases->awaitingPriceNotice()));
+        self::assertSame([$first->id], $this->ids($increases->awaitingPriceNotice(1)));
+
+        $read = $this->subscriptions->find($told->id) ?? self::fail();
+        self::assertSame(1_000, $read->keptPrice()?->minorUnits);
+        self::assertSame('2026-03-01T00:00:00+00:00', $read->priceIncreaseAt()?->format(\DATE_ATOM));
+        self::assertSame('2026-01-10T00:00:00+00:00', $read->priceNoticeAt()?->format(\DATE_ATOM));
+        self::assertSame('2026-03-01T00:00:00+00:00', $read->priceRisesAt()?->format(\DATE_ATOM));
+        self::assertFalse($read->awaitsPriceNotice());
+        self::assertSame(1_000, $read->renewalPrice($this->offers->find('pro') ?? self::fail())->minorUnits);
     }
 
     public function testGiftsAreFoundByIdAndCode(): void

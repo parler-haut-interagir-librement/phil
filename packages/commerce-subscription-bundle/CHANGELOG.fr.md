@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=628eaa4177f3e77df28aa6b39152689a75ab31593cfc8913f3b872222588f4b5 -->
+<!-- phil-dev source-sha256=21220e14f6ec9297ee496e605225c469e8fe3849b22fb81b55824f159d03817a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,28 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.1-alpha.
+La prochaine version est la 0.3.2-alpha.
+
+### Ajouté
+
+- Les hausses de prix annoncées d'avance, `PriceIncreases` : `announce()` change le prix d'une offre tout de suite pour
+  les nouveaux abonnés, tandis que chaque abonnement qui se renouvelle à elle garde le prix qu'il paie jusqu'à ce que
+  son abonné soit avisé et que la hausse s'applique à lui ; `spareCurrentSubscribers()` le lui laisse pour de bon.
+  `awaitingNotice()` liste à qui un avis est dû, `noticeFor()` prépare son `PriceNotice` — les deux prix, le moment où
+  le nouveau s'applique, jusqu'à quand le refuser —, `noticeSent()` le note, et `refuse()` annule l'abonnement à la fin
+  de sa période payée. Le nouveau prix s'applique une fois le moment annoncé venu et
+  `price_increases.minimum_notice_days` écoulés depuis l'avis ; jamais avisé, un abonné ne le paie jamais. Les valeurs
+  par défaut suivent l'article 11.2 de la Loi sur la protection du consommateur du Québec : un avis de 30 à 90 jours
+  d'avance, 30 jours après la hausse pour la refuser.
+- `Subscription::renewalPrice()`, le prix que coûte un renouvellement à une offre : le prix gardé à travers une hausse
+  de cette offre, ou celui de l'offre quand il est plus bas. La ligne `subscription:<id>` est vendue à ce prix.
+- Le port `Application\Contract\PriceIncreaseRepository` et son adaptateur Doctrine `DoctrinePriceIncreaseRepository`.
+- La configuration `price_increases` : `minimum_notice_days`, `maximum_notice_days`, `refusal_days`.
+- Les colonnes `kept_price`, `kept_price_offer`, `price_increase_at`, `price_notice_owed`, `price_notice_at` et
+  `price_rises_at` de `phil_commerce_subscription`, qui acceptent `NULL` ou ont une valeur par défaut : une migration
+  les ajoute à une table existante sans toucher à ses lignes.
+
+## 0.3.1-alpha - 2026-12-08
 
 ### Sécurité
 

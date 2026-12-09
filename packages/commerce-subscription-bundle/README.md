@@ -36,6 +36,7 @@ the core; a change at once is prorated by an `OrderProcessor` before the core ta
 | Feature access per tier | Implemented and tested |
 | Dunning stages per offer: every feature, some or none after so many days past due | Implemented and tested |
 | Delivery addresses: on the subscription, frozen in each order, erased after the last shipment, in access and erasure requests | Implemented and tested |
+| Price increases told ahead: current subscribers keep their price until told, then may refuse and cancel | Implemented and tested |
 | Storage on Doctrine | Implemented and tested |
 
 ## Documentation
@@ -52,6 +53,7 @@ the core; a change at once is prorated by an `OrderProcessor` before the core ta
 | [Features](doc/features.md) | What a subscriber or a member may use. |
 | [Dunning](doc/dunning.md) | What a subscriber keeps while a renewal is past due, stage by stage. |
 | [Delivery addresses](doc/delivery-addresses.md) | Where a subscription's shipments go, the copy frozen in each order, the telephone number, the erasure. |
+| [Price increases](doc/price-increases.md) | Raising an offer's price: the notice owed to current subscribers, when the new price applies, refusing it. |
 | [Scope](doc/scope.md) | What the module holds, what it leaves to other packages and the seam with them, and the ports of the core it implements. |
 | [Extension points](doc/extension-points.md) | What an application implements, configures, replaces or relies on. |
 | [Testing](doc/testing.md) | How the module is tested, and how to run its tests. |

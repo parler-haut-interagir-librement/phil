@@ -6,6 +6,28 @@ All notable changes to `phil/commerce-subscription-bundle` will be documented in
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.2-alpha.
+
+### Added
+
+- Price increases told ahead, `PriceIncreases`: `announce()` reprices an offer for new subscribers at once, while each
+  subscription renewing at it keeps the price it pays until its subscriber is told and the increase applies to them;
+  `spareCurrentSubscribers()` lets them keep it for good. `awaitingNotice()` lists who is owed a notice, `noticeFor()`
+  draws up its `PriceNotice` — both prices, when the new one applies, until when to refuse it —, `noticeSent()` records
+  it, and `refuse()` cancels the subscription at the end of its paid period. The new price applies once the announced
+  moment has come and `price_increases.minimum_notice_days` have passed since the notice; never told, a subscriber
+  never pays it. The defaults follow section 11.2 of Québec's Consumer Protection Act: a notice 30 to 90 days ahead,
+  30 days after the increase to refuse it.
+- `Subscription::renewalPrice()`, the price a renewal at an offer costs: the price kept through an increase of that
+  offer, or the offer's when lower. The line `subscription:<id>` is sold at it.
+- The port `Application\Contract\PriceIncreaseRepository` and its Doctrine adapter `DoctrinePriceIncreaseRepository`.
+- The configuration `price_increases`: `minimum_notice_days`, `maximum_notice_days`, `refusal_days`.
+- The columns `kept_price`, `kept_price_offer`, `price_increase_at`, `price_notice_owed`, `price_notice_at` and
+  `price_rises_at` of `phil_commerce_subscription`, nullable or with a default: a migration adds them to an existing
+  table without touching its rows.
+
 ## 0.3.1-alpha - 2026-12-08
 
 ### Security

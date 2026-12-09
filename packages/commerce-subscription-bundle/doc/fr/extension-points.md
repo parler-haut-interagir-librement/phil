@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1c76e6309a44b481c3c0e602e41723cb26eda0bf65f97c347e0d2f12d3b2655b -->
+<!-- phil-dev source-sha256=0973c2bdbe7cf2caebd8d5f9e1a6f0ad2bda7fe88e599171677d1461cd221914 -->
 # Points d'extension
 
 Ce que le module branche dans `phil/commerce-bundle`, et ce qu'une application configure ou utilise. Les ports du
@@ -36,13 +36,13 @@ propre. Voir [Adresses de livraison](delivery-addresses.md).
 
 ## Dépôts
 
-`OfferRepository`, `SubscriptionRepository`, `GiftRepository`, `SeatRepository` et `DeliveryAddressRepository` sont des
-alias publics de leurs adaptateurs Doctrine ; un stockage propre à l'application garde `findByCodes()` et
-`forSubscribers()` capables de lire plusieurs rangées d'un coup, les balayages — `periodOverBy()`,
-`pendingWithoutOrder()`, `pendingCreatedBefore()` — bornés par leur limite, `findByCodeHash()` sur un index,
-`holdsSeat()` qui compte les places attribuées avant celle du membre plutôt que de les lire, et
+`OfferRepository`, `SubscriptionRepository`, `GiftRepository`, `SeatRepository`, `DeliveryAddressRepository` et
+`PriceIncreaseRepository` sont des alias publics de leurs adaptateurs Doctrine ; un stockage propre à l'application
+garde `findByCodes()` et `forSubscribers()` capables de lire plusieurs rangées d'un coup, les balayages —
+`periodOverBy()`, `pendingWithoutOrder()`, `pendingCreatedBefore()` — bornés par leur limite, `findByCodeHash()` sur un
+index, `holdsSeat()` qui compte les places attribuées avant celle du membre plutôt que de les lire, et
 `DeliveryAddressRepository::erase()` et `purge()` idempotents, qui écrivent sur-le-champ, chaque lot de purge étant
-borné par sa limite.
+borné par sa limite, et `PriceIncreaseRepository::awaitingPriceNotice()` borné par sa limite.
 
 ## Configuration
 
@@ -52,6 +52,7 @@ borné par sa limite.
 | `abandon_pending_after_days` | Combien de jours une première période impayée reste en attente avant que le balayage y mette fin |
 | `immediate_downgrades` | Si un changement sur-le-champ vers un palier inférieur est calculé au prorata maintenant plutôt qu'au renouvellement suivant |
 | `gift_redeem_within_days` | Combien de jours le code d'un cadeau permet de l'échanger |
+| `price_increases` | Combien de jours d'avance une hausse de prix est annoncée, et combien de temps elle peut être refusée |
 | `delivery_addresses` | Combien de temps les adresses de livraison sont gardées, quels transporteurs demandent un numéro de téléphone, comment la purge s'exécute |
 
 Voir [Configuration](configuration.md).
@@ -64,4 +65,5 @@ Voir [Configuration](configuration.md).
 | `Gifts` | Les cadeaux achetés, payés et échangés par un code ; public — voir [Cadeaux](gifts.md) |
 | `Seats` | Les places de l'abonnement d'une organisation ; public — voir [Organisations](organizations.md) |
 | `FeatureAccess` | Ce qu'un abonné ou un membre peut utiliser ; public, remis à zéro entre les requêtes |
+| `PriceIncreases` | Les hausses de prix annoncées d'avance, leurs avis et leurs refus ; public — voir [Hausses de prix](price-increases.md) |
 | `DeliveryAddresses` | Les adresses de livraison, leurs copies dans chaque commande, leur effacement et leur purge ; public — voir [Adresses de livraison](delivery-addresses.md) |

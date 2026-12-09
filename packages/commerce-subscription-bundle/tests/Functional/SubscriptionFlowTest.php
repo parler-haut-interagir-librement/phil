@@ -10,6 +10,7 @@ use Doctrine\ORM\Tools\SchemaTool;
 use Override;
 use Phil\CommerceBundle\Domain\Repository\OrderRepository;
 use Phil\CommerceSubscriptionBundle\Application\FeatureAccess;
+use Phil\CommerceSubscriptionBundle\Application\PriceIncreases;
 use Phil\CommerceSubscriptionBundle\Application\Subscriptions;
 use Phil\CommerceSubscriptionBundle\Domain\Model\Offer;
 use Phil\CommerceSubscriptionBundle\Domain\Model\Subscription;
@@ -19,6 +20,7 @@ use Phil\CommerceSubscriptionBundle\Domain\Repository\SubscriptionRepository;
 use Phil\CommerceSubscriptionBundle\Domain\Subscription\SubscriptionState;
 use Phil\CommerceSubscriptionBundle\Domain\ValueObject\BillingPeriod;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrineOfferRepository;
+use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrinePriceIncreaseRepository;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrineSubscriptionRepository;
 use Phil\CommerceSubscriptionBundle\PhilCommerceSubscriptionBundle;
 use Phil\CommerceSubscriptionBundle\Tests\Functional\App\TestKernel;
@@ -37,6 +39,7 @@ use Symfony\Component\EventDispatcher\EventDispatcher;
 #[CoversClass(PhilCommerceSubscriptionBundle::class)]
 #[CoversClass(DoctrineOfferRepository::class)]
 #[CoversClass(DoctrineSubscriptionRepository::class)]
+#[CoversClass(DoctrinePriceIncreaseRepository::class)]
 final class SubscriptionFlowTest extends KernelTestCase
 {
     private EntityManagerInterface $entityManager;
@@ -107,6 +110,45 @@ final class SubscriptionFlowTest extends KernelTestCase
         self::assertSame(3, $renewed->version());
         self::assertSame([$subscription->id], array_map(static fn (Subscription $held): string => $held->id, $repository->forSubscriber('account-1')));
         self::assertSame([], $repository->forSubscriber('account-2'));
+    }
+
+    /**
+     * A price increase through the container: announced, told, the old price ordered until it applies, then the new
+     * one — the offer and the subscription read back from a fresh unit of work at each step.
+     */
+    public function testAPriceIncreaseIsToldThenApplied(): void
+    {
+        $subscriptions = $this->service(Subscriptions::class, Subscriptions::class);
+        $increases = $this->service(PriceIncreases::class, PriceIncreases::class);
+        $orders = $this->service(OrderRepository::class, OrderRepository::class);
+        $subscription = $subscriptions->subscribe('account-1', 'pro', new DateTimeImmutable('2026-01-01T00:00:00+00:00'));
+        $orders->add($subscriptions->order($subscription, 'O-1', null, new DateTimeImmutable('2026-01-01T00:00:00+00:00')));
+        $subscriptions->paid($subscription, 'O-1', new DateTimeImmutable('2026-01-01T00:00:00+00:00'));
+        $this->entityManager->flush();
+
+        self::assertSame(1, $increases->announce('pro', Money::of(1_200, Currency::of('CAD')), new DateTimeImmutable('2026-03-01T00:00:00+00:00'), new DateTimeImmutable('2026-01-10T00:00:00+00:00')));
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        [$owed] = $increases->awaitingNotice();
+        self::assertSame($subscription->id, $owed->id);
+        self::assertSame(1_200, $this->service(OfferRepository::class, OfferRepository::class)->find('pro')?->price->minorUnits);
+        $increases->noticeSent($owed, new DateTimeImmutable('2026-01-10T00:00:00+00:00'));
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        self::assertSame([], $increases->awaitingNotice());
+        $repository = $this->service(SubscriptionRepository::class, SubscriptionRepository::class);
+        $told = $repository->find($subscription->id) ?? self::fail();
+        $order = $subscriptions->order($told, 'O-2', null, new DateTimeImmutable('2026-02-01T00:00:00+00:00'));
+        self::assertSame(1_000, $order->total()->minorUnits);
+        $orders->add($order);
+        $subscriptions->paid($told, 'O-2', new DateTimeImmutable('2026-02-01T00:00:00+00:00'));
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        $risen = $repository->find($told->id) ?? self::fail();
+        self::assertSame(1_200, $subscriptions->order($risen, 'O-3', null, new DateTimeImmutable('2026-03-01T00:00:00+00:00'))->total()->minorUnits);
     }
 
     /**
