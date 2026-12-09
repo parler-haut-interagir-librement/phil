@@ -8,9 +8,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.4.0-alpha.
-
-The next version is 0.4.0-alpha. A third table, `phil_terms_reminder`, notes the reminders of the day. See [Upgrading
+The next version is 0.4.0-alpha: a third table, `phil_terms_reminder`, notes the reminders of the day. See [Upgrading
 from 0.3](doc/installation.md#upgrading-from-03).
 
 ### Added

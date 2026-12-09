@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=15145c1bbe2be23c601eec23a65d761254326e1db12e1b214d88fa4e2bb562de -->
+<!-- phil-dev source-sha256=7d9b0adcad76a846c86b84efa7819cafbb7939cdafc18fb54f2bcd2fd002c086 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,9 +9,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.4.0-alpha.
-
-La prochaine version est la 0.4.0-alpha. Une troisième table, `phil_terms_reminder`, note les rappels du jour. Voir [Mise
+La prochaine version est la 0.4.0-alpha : une troisième table, `phil_terms_reminder`, note les rappels du jour. Voir [Mise
 à niveau depuis 0.3](doc/fr/installation.md#mise-à-niveau-depuis-03).
 
 ### Ajouté
