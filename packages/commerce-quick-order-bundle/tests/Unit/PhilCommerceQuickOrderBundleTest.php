@@ -8,20 +8,26 @@ use Phil\CommerceBundle\Application\OrderModifier;
 use Phil\CommerceBundle\Application\SellableOffers;
 use Phil\CommerceCatalogBundle\Domain\Repository\ProductRepository;
 use Phil\CommerceQuickOrderBundle\Application\Port\CodeLookup;
+use Phil\CommerceQuickOrderBundle\Application\Port\GtinIndex;
 use Phil\CommerceQuickOrderBundle\Application\QuickOrder;
 use Phil\CommerceQuickOrderBundle\Application\ShoppingLists;
 use Phil\CommerceQuickOrderBundle\Domain\Contract\ShoppingListRepository;
 use Phil\CommerceQuickOrderBundle\Infrastructure\Catalog\CatalogCodeLookup;
+use Phil\CommerceQuickOrderBundle\Infrastructure\DependencyInjection\QuickOrderRateLimitPass;
 use Phil\CommerceQuickOrderBundle\Infrastructure\Doctrine\DbalShoppingLists;
 use Phil\CommerceQuickOrderBundle\Infrastructure\Doctrine\QuickOrderSchemaListener;
 use Phil\CommerceQuickOrderBundle\Infrastructure\Memory\InMemoryShoppingLists;
+use Phil\CommerceQuickOrderBundle\Infrastructure\RateLimit\RateLimitThrottle;
 use Phil\CommerceQuickOrderBundle\PhilCommerceQuickOrderBundle;
+use Phil\RateLimitBundle\Application\RateLimitEnforcer;
+use Phil\RateLimitBundle\PhilRateLimitBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
 
@@ -53,7 +59,7 @@ final class PhilCommerceQuickOrderBundleTest extends TestCase
         self::assertEquals([new Reference('doctrine.dbal.default_connection')], $container->getDefinition(QuickOrderSchemaListener::class)->getArguments());
         self::assertSame(CatalogCodeLookup::class, (string) $container->getAlias(CodeLookup::class));
         self::assertTrue($container->getAlias(CodeLookup::class)->isPublic());
-        self::assertEquals([new Reference(ProductRepository::class), null], $container->getDefinition(CatalogCodeLookup::class)->getArguments());
+        self::assertEquals([new Reference(ProductRepository::class), new Reference(GtinIndex::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(CatalogCodeLookup::class)->getArguments());
 
         $quickOrder = $container->getDefinition(QuickOrder::class);
         self::assertTrue($quickOrder->isPublic());
@@ -63,6 +69,8 @@ final class PhilCommerceQuickOrderBundleTest extends TestCase
         self::assertSame('phil_commerce.sellable_resolver', $quickOrder->getArgument(2)->getTag());
         self::assertEquals(new Reference(SellableOffers::class), $quickOrder->getArgument(3));
         self::assertSame([500, 65_536], [$quickOrder->getArgument(4), $quickOrder->getArgument(5)]);
+        self::assertNull($quickOrder->getArgument(6));
+        self::assertFalse($container->hasDefinition(RateLimitThrottle::class));
 
         $lists = $container->getDefinition(ShoppingLists::class);
         self::assertTrue($lists->isPublic());
@@ -80,6 +88,9 @@ final class PhilCommerceQuickOrderBundleTest extends TestCase
         self::assertEquals([new Reference('doctrine.dbal.shop_connection')], $container->getDefinition(DbalShoppingLists::class)->getArguments());
         self::assertSame([['event' => 'postGenerateSchema', 'connection' => 'shop']], $container->getDefinition(QuickOrderSchemaListener::class)->getTag('doctrine.event_listener'));
         self::assertEquals(new Reference('app.gtins'), $container->getDefinition(CatalogCodeLookup::class)->getArgument(1));
+        $gtins = $container->getDefinition(CatalogCodeLookup::class)->getArgument(1);
+        self::assertInstanceOf(Reference::class, $gtins);
+        self::assertSame(ContainerInterface::EXCEPTION_ON_INVALID_REFERENCE, $gtins->getInvalidBehavior());
         self::assertSame([200, 4_096], [$container->getDefinition(QuickOrder::class)->getArgument(4), $container->getDefinition(QuickOrder::class)->getArgument(5)]);
         self::assertSame(20, $container->getDefinition(ShoppingLists::class)->getArgument(2));
     }
@@ -102,6 +113,38 @@ final class PhilCommerceQuickOrderBundleTest extends TestCase
         self::assertSame('app.codes', (string) $container->getAlias(CodeLookup::class));
         self::assertTrue($container->getAlias(CodeLookup::class)->isPublic());
         self::assertFalse($container->hasDefinition(CatalogCodeLookup::class));
+    }
+
+    public function testPastesAndScansCountAgainstTheLimitersNamed(): void
+    {
+        $container = $this->load([['rate_limits' => ['paste' => 'quick_order_paste']]], ['PhilRateLimitBundle' => PhilRateLimitBundle::class]);
+        $throttle = $container->getDefinition(RateLimitThrottle::class);
+
+        self::assertEquals([new Reference(RateLimitEnforcer::class), new Reference('request_stack'), ['paste' => 'quick_order_paste', 'scan' => null]], $throttle->getArguments());
+        self::assertEquals(new Reference(RateLimitThrottle::class), $container->getDefinition(QuickOrder::class)->getArgument(6));
+    }
+
+    public function testALimitWithoutTheRateLimitBundleIsRefused(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIs('phil_commerce_quick_order.rate_limits counts against the limiters of phil/rate-limit-bundle: register PhilRateLimitBundle too.');
+
+        $this->load([['rate_limits' => ['scan' => 'quick_order_scan']]]);
+    }
+
+    public function testALimitOutsideAKernelIsRefused(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->extension()->load([['rate_limits' => ['scan' => 'quick_order_scan']]], new ContainerBuilder());
+    }
+
+    public function testTheBundleChecksTheLimitersNamed(): void
+    {
+        $container = new ContainerBuilder();
+        new PhilCommerceQuickOrderBundle()->build($container);
+
+        self::assertCount(1, array_filter($container->getCompilerPassConfig()->getBeforeOptimizationPasses(), static fn (object $pass): bool => $pass instanceof QuickOrderRateLimitPass));
     }
 
     /**
@@ -141,10 +184,12 @@ final class PhilCommerceQuickOrderBundleTest extends TestCase
 
     /**
      * @param list<array<string, mixed>> $configs
+     * @param array<string, string>      $bundles
      */
-    private function load(array $configs): ContainerBuilder
+    private function load(array $configs, array $bundles = []): ContainerBuilder
     {
         $container = new ContainerBuilder();
+        $container->setParameter('kernel.bundles', $bundles);
         $this->extension()->load($configs, $container);
 
         return $container;

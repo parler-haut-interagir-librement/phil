@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=74eebf2a54ff3abf3895def9a8ef5810d03920e44d33cfc6780727a783408d1a -->
+<!-- phil-dev source-sha256=c6efd9b74e78d2082ed1065e25a1911932d618941694f2440798e94020f7faa5 -->
 # Points d'extension
 
 ## `Application\Port\CodeLookup`
@@ -9,10 +9,17 @@ catalogue ; une application qui vend autre chose — des billets, des cartes-cad
 
 ## `Application\Port\GtinIndex`
 
-Trouve les SKU des produits imprimés avec un GTIN, pour `CatalogCodeLookup`. L'application le donne à partir de
-l'endroit où son catalogue garde les codes et le nomme dans `gtin_index` ; `Infrastructure\Memory\InMemoryGtinIndex` les
-garde en mémoire. Un GTIN se compare par ses quatorze chiffres : un EAN-13, son UPC-A et l'ISBN imprimé comme lui
+Trouve les SKU des produits imprimés avec un GTIN, pour `CatalogCodeLookup`. `phil/commerce-catalog-bundle` déclare son
+`DbalGtinIndex` quand ce bundle est enregistré ; une application qui garde les codes ailleurs nomme le sien dans
+`gtin_index` ; `Infrastructure\Memory\InMemoryGtinIndex` les garde en mémoire. Un GTIN se compare par ses quatorze chiffres : un EAN-13, son UPC-A et l'ISBN imprimé comme lui
 trouvent les mêmes produits.
+
+## `Application\Port\QuickOrderThrottle`
+
+Tient l'acheteur à un débit avant que `QuickOrder` cherche un collage ou une lecture : `hold(ThrottledAction)` compte une
+action et lève une exception au-delà du débit, avant toute recherche. `Infrastructure\RateLimit\RateLimitThrottle`
+consomme les limiteurs de `phil/rate-limit-bundle` que nomme `rate_limits` ; une application qui limite à sa façon passe
+le sien à `QuickOrder`.
 
 ## `Domain\Contract\ShoppingListRepository`
 

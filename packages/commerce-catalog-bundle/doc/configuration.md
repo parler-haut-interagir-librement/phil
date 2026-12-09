@@ -11,6 +11,8 @@ phil_commerce_catalog:
     struck_prices:
         minimum_days: 180
         window_days: 365
+    quick_order:
+        gtin_attributes: [gtin, isbn]
     translations:
         locales:
             fr_CA: [fr]
@@ -23,6 +25,7 @@ phil_commerce_catalog:
 | `pay_what_you_want.default_maximum` | `null` | The highest price a buyer may choose for a product without a maximum of its own, in minor units of the product's currency, 1 or more. Without it, such a product is not sold at a chosen price — see [Price rules](price-rules.md). |
 | `struck_prices.minimum_days` | `180` | How long the shop charged a reference price, at least, within the window, for a page to strike it through; 1 or more — see [Struck prices](struck-prices.md) |
 | `struck_prices.window_days` | `365` | How many days before the price shown the minimum days are counted in; `minimum_days` or more. The defaults follow the Competition Bureau: six months within the twelve before |
+| `quick_order.gtin_attributes` | `[gtin]` | The attributes of a product that hold its GTIN, UPC, EAN or ISBN, read by the GTIN index of `phil/commerce-quick-order-bundle` when it is registered; one at least. Run `phil:commerce-catalog:rebuild-gtin-index` after changing them — see [Products](products.md#finding-a-product-by-its-barcode) |
 | `translations.locales` | `{}` | The locales product names are shown in, each with the locales tried after it. A locale `phil/locale-dimensions` cannot read fails the container build. |
 
 With locales declared, `ProductTexts` reads each name in the request's locale — the translator's, read at each call,

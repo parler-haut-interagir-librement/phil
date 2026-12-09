@@ -13,9 +13,10 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
  * with the `phil/url` it builds addresses with, `symfony/console`, `symfony/messenger`, `symfony/http-foundation` and
  * `symfony/http-kernel`: the bundle publishes feeds only when the library is there, and declares their command, handler
  * and controller only when Console, Messenger and HttpFoundation are. `phil/commerce-logistics-bundle` too: the unit costs are
- * read from its costing only when the application registers it.
+ * read from its costing only when the application registers it. And `phil/commerce-quick-order-bundle`, with the
+ * `phil/barcode` it reads GTINs with: the GTIN index is wired only when the application registers it.
  */
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
     ->addPathToScan(__DIR__.'/tests', isDev: true)
-    ->ignoreErrorsOnPackages(['phil/commerce-logistics-bundle', 'phil/product-feeds', 'phil/resource', 'phil/taxonomy-bundle', 'phil/url', 'symfony/console', 'symfony/http-foundation', 'symfony/http-kernel', 'symfony/messenger'], [ErrorType::DEV_DEPENDENCY_IN_PROD]);
+    ->ignoreErrorsOnPackages(['phil/barcode', 'phil/commerce-logistics-bundle', 'phil/commerce-quick-order-bundle', 'phil/product-feeds', 'phil/resource', 'phil/taxonomy-bundle', 'phil/url', 'symfony/console', 'symfony/http-foundation', 'symfony/http-kernel', 'symfony/messenger'], [ErrorType::DEV_DEPENDENCY_IN_PROD]);

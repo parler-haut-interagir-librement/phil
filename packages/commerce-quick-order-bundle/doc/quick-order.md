@@ -76,7 +76,7 @@ The catalogue lookup, `CatalogCodeLookup`, tries in this order:
 
 1. the code as a product's SKU, as typed, then in capitals;
 2. the code as a GTIN (8, 12, 13 or 14 digits, spaces and hyphens ignored) or an ISBN-10 or ISBN-13, through the
-   application's `GtinIndex`.
+   `GtinIndex`: the catalogue's `DbalGtinIndex`, or the application's own.
 
 A SKU wins over a GTIN, so that a SKU made of digits is never read as a barcode. A GTIN printed on several products is
 ambiguous. An application that sells other things gives its own `CodeLookup`.

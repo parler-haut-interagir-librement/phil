@@ -20,12 +20,15 @@ use Phil\CommerceQuickOrderBundle\Domain\LineStatus;
 use Phil\CommerceQuickOrderBundle\Domain\PasteMode;
 use Phil\CommerceQuickOrderBundle\Domain\QuickOrderLine;
 use Phil\CommerceQuickOrderBundle\Domain\ShoppingList;
+use Phil\CommerceQuickOrderBundle\Domain\ThrottledAction;
 use Phil\CommerceQuickOrderBundle\Domain\WantedLine;
 use Phil\CommerceQuickOrderBundle\Tests\Unit\Fixture\Catalogue;
 use Phil\CommerceQuickOrderBundle\Tests\Unit\Fixture\Shop;
+use Phil\CommerceQuickOrderBundle\Tests\Unit\Fixture\Throttle;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 #[CoversClass(QuickOrder::class)]
 #[CoversClass(WantedLine::class)]
@@ -337,6 +340,43 @@ final class QuickOrderTest extends TestCase
                 self::assertSame('The order C-1 is no longer a cart: nothing is added to it.', $refused->getMessage());
             }
         }
+    }
+
+    public function testPastesAndScansAreHeldToTheBuyersRate(): void
+    {
+        $throttle = new Throttle();
+        $shop = new Shop(throttle: $throttle);
+        $past = $shop->pastOrder('c-1', ['DICE' => 1]);
+
+        $shop->quickOrder->preview($this->cart, 'DICE', PasteMode::Add);
+        $shop->quickOrder->apply($this->cart, 'DICE', PasteMode::Add, Shop::at());
+        $shop->quickOrder->scan($this->cart, 'DICE', Shop::at());
+        $shop->quickOrder->previewList(ShoppingList::create('c-1', 'List', Shop::at()), $this->cart, PasteMode::Add);
+        $shop->quickOrder->load(ShoppingList::create('c-1', 'List', Shop::at()), $this->cart, PasteMode::Add, Shop::at());
+        $shop->quickOrder->previewReorder($past, 'c-1', $this->cart, PasteMode::Add);
+        $shop->quickOrder->reorder($past, 'c-1', $this->cart, PasteMode::Add, Shop::at());
+
+        self::assertSame([ThrottledAction::Paste, ThrottledAction::Paste, ThrottledAction::Scan], $throttle->held);
+    }
+
+    public function testARefusedPasteChangesNothing(): void
+    {
+        $shop = new Shop(throttle: new Throttle(0));
+
+        foreach ([
+            fn (): mixed => $shop->quickOrder->preview($this->cart, 'DICE', PasteMode::Add),
+            fn (): mixed => $shop->quickOrder->apply($this->cart, 'DICE', PasteMode::Add, Shop::at()),
+            fn (): mixed => $shop->quickOrder->scan($this->cart, 'DICE', Shop::at()),
+        ] as $call) {
+            try {
+                $call();
+                self::fail('The throttle refuses it.');
+            } catch (RuntimeException $refused) {
+                self::assertSame('Too many requests.', $refused->getMessage());
+            }
+        }
+
+        self::assertSame([], $this->cart->lines());
     }
 
     public function testAScanAddsOneUnit(): void

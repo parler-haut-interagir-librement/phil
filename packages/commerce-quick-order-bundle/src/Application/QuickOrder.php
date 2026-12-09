@@ -17,6 +17,7 @@ use Phil\CommerceBundle\Domain\ValueObject\PricingContext;
 use Phil\CommerceBundle\Domain\ValueObject\Sellable;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
 use Phil\CommerceQuickOrderBundle\Application\Port\CodeLookup;
+use Phil\CommerceQuickOrderBundle\Application\Port\QuickOrderThrottle;
 use Phil\CommerceQuickOrderBundle\Domain\AppliedLine;
 use Phil\CommerceQuickOrderBundle\Domain\Exception\QuickOrderRefused;
 use Phil\CommerceQuickOrderBundle\Domain\LineOutcome;
@@ -28,6 +29,7 @@ use Phil\CommerceQuickOrderBundle\Domain\Quantity;
 use Phil\CommerceQuickOrderBundle\Domain\QuickOrderLine;
 use Phil\CommerceQuickOrderBundle\Domain\QuickOrderPreview;
 use Phil\CommerceQuickOrderBundle\Domain\ShoppingList;
+use Phil\CommerceQuickOrderBundle\Domain\ThrottledAction;
 use Phil\CommerceQuickOrderBundle\Domain\WantedLine;
 
 /**
@@ -39,6 +41,8 @@ use Phil\CommerceQuickOrderBundle\Domain\WantedLine;
  * - **One bad line never sinks the others**: each comes back with its status, by the number the buyer sees.
  * - **"Set to" or "add"** (`PasteMode`): pasting the same list twice in "set to" leaves the cart as the first paste did.
  * - **Lines of the same sellable count together**, so the preview shows the quantity the cart will hold.
+ * - **A paste and a scan are held to the buyer's rate** when a `QuickOrderThrottle` is given, before anything is
+ *   looked up; a list and a past order are the buyer's own and bounded, and are not.
  *
  * Nothing is committed here: the application commits its unit of work.
  */
@@ -52,6 +56,7 @@ final readonly class QuickOrder
      * @param iterable<SellableResolver> $sellables the core's resolvers, which say what a reference sells
      * @param int                        $maxLines  the most lines one paste holds, 1 to 500
      * @param int                        $maxBytes  the longest paste, 1 KiB to 1 MiB
+     * @param QuickOrderThrottle|null    $throttle  what holds pastes and scans to the buyer's rate; none counts nothing
      */
     public function __construct(
         private CodeLookup $codes,
@@ -60,6 +65,7 @@ final readonly class QuickOrder
         private SellableOffers $offers = new SellableOffers(),
         private int $maxLines = self::MAX_LINES,
         private int $maxBytes = self::MAX_BYTES,
+        private ?QuickOrderThrottle $throttle = null,
     ) {
         if ($maxLines < 1 || $maxLines > self::MAX_LINES) {
             throw QuickOrderRefused::because(\sprintf('A paste holds 1 to %d lines; %d is not.', self::MAX_LINES, $maxLines));
@@ -73,6 +79,7 @@ final readonly class QuickOrder
     public function preview(Order $cart, string $pasted, PasteMode $mode): QuickOrderPreview
     {
         $this->checkCart($cart);
+        $this->throttle?->hold(ThrottledAction::Paste);
 
         return $this->previewOf($cart, $this->lookUp($this->pasted($pasted)), $mode);
     }
@@ -85,6 +92,7 @@ final readonly class QuickOrder
     public function apply(Order $cart, string $pasted, PasteMode $mode, DateTimeImmutable $at, array $choices = []): array
     {
         $this->checkCart($cart);
+        $this->throttle?->hold(ThrottledAction::Paste);
 
         return $this->applyPreview($cart, $this->previewOf($cart, $this->lookUp($this->pasted($pasted), $choices), $mode), $at);
     }
@@ -95,6 +103,7 @@ final readonly class QuickOrder
     public function scan(Order $cart, string $code, DateTimeImmutable $at): AppliedLine
     {
         $this->checkCart($cart);
+        $this->throttle?->hold(ThrottledAction::Scan);
         $code = trim($code);
         $line = 1 === preg_match('/^[\x21-\x7E]{1,'.PastedText::MAX_CODE_LENGTH.'}$/D', $code)
             ? PastedLine::read(1, $code, 1)

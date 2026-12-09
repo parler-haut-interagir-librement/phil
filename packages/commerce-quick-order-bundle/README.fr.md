@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ea9da369d37ce48c05e3db43dc33844798352d20a974ea81a57c49af021e1fc5 -->
+<!-- phil-dev source-sha256=261c5d8af3bbb61c3004c14f611c4f91b8d61b73b22b533642f9454ae37e75b8 -->
 # phil/commerce-quick-order-bundle
 
 **Commande rapide pour le noyau du commerce : coller ou lire beaucoup de lignes d'un coup, voir ce que
@@ -36,7 +36,8 @@ C'est un bundle Symfony sur `phil/commerce-bundle`, `phil/commerce-catalog-bundl
 | `QuickOrder::previewReorder()` et `reorder()` : une commande passée du client, achetée de nouveau | Implémenté et testé |
 | `QuickOrder::previewList()` et `load()` : une liste d'achat chargée dans le panier | Implémenté et testé |
 | `ShoppingLists` : créer, du panier, d'une commande passée ou d'un aperçu, renommer, changer, dupliquer, copier, retirer | Implémenté et testé |
-| `CatalogCodeLookup` : SKU, puis GTIN et ISBN par `GtinIndex` | Implémenté et testé |
+| `CatalogCodeLookup` : SKU, puis GTIN et ISBN par `GtinIndex`, le `DbalGtinIndex` du catalogue par défaut | Implémenté et testé |
+| Collages et lectures tenus au débit de chaque acheteur par les limiteurs de `phil/rate-limit-bundle` | Implémenté et testé |
 | Magasins en mémoire et par Doctrine DBAL, versionnés, leur table ajoutée au schéma de l'ORM | Implémenté et testé |
 | Le bundle : configuration et services | Implémenté et testé |
 | Une cible de fuzz sur les collages, et un banc | Implémenté et testé |
@@ -45,7 +46,7 @@ C'est un bundle Symfony sur `phil/commerce-bundle`, `phil/commerce-catalog-bundl
 
 | Document | Ce qu'il couvre |
 |---|---|
-| [Installation](doc/fr/installation.md) | Prérequis, enregistrement du bundle, la table et l'index des GTIN. |
+| [Installation](doc/fr/installation.md) | Prérequis, enregistrement du bundle, la table, l'index des GTIN et les limites de débit. |
 | [Configuration](doc/fr/configuration.md) | Chaque option, avec un exemple. |
 | [Commande rapide](doc/fr/quick-order.md) | Coller, lire un code, l'aperçu et ses statuts, appliquer, acheter de nouveau une commande passée. |
 | [Listes d'achat](doc/fr/shopping-lists.md) | Propriétaires, limites, faire, changer, copier et charger une liste. |

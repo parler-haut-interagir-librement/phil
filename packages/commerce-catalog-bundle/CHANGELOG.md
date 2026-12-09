@@ -6,6 +6,21 @@ All notable changes to `phil/commerce-catalog-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.5-alpha.
+
+### Added
+
+- The GTIN index of `phil/commerce-quick-order-bundle`, when the application registers it: `DbalGtinIndex` keeps the
+  GTINs, UPCs, EANs and ISBNs of the products' attributes by their fourteen digits in the table
+  `phil_commerce_catalog_gtin`, so that a code printed any of those ways finds the same products with one indexed read,
+  and is the quick order's `GtinIndex` service. `GtinIndexListener` keeps it in step with the products the ORM persists,
+  updates and removes, and adds the table to the ORM's schema: generate the migration with `doctrine:migrations:diff`.
+  The command `phil:commerce-catalog:rebuild-gtin-index` fills it from the products already stored. The option
+  `quick_order.gtin_attributes` names the attributes read, `gtin` by default; a value that is no GTIN nor ISBN is left
+  out.
+
 ## 0.1.4-alpha - 2026-12-08
 
 ### Security

@@ -46,6 +46,9 @@ Every public type of the module.
 | `Infrastructure\Doctrine\DbalProductListing` | `final readonly class` | `ProductListing` on DBAL, by a cursor on the SKU |
 | `Infrastructure\Logistics\LogisticsLineShipping` | `final readonly class`, `LineShipping` of `phil/commerce-logistics-bundle` | Only a physical product ships; a line of another module, or of a product no longer in the catalogue, ships |
 | `Infrastructure\Logistics\LogisticsUnitCosts` | `final readonly class`, `UnitCosts` | The unit costs of `phil/commerce-logistics-bundle`'s costing |
+| `Infrastructure\QuickOrder\DbalGtinIndex` | `final readonly class`, `GtinIndex` of `phil/commerce-quick-order-bundle` | The products by the GTINs of their attributes, in `phil_commerce_catalog_gtin`; `index()`, `forget()`, `rebuild()` |
+| `Infrastructure\QuickOrder\GtinIndexListener` | `final readonly class`, a Doctrine listener | Keeps the index in step with the products the ORM writes, and adds its table to the schema |
+| `Infrastructure\QuickOrder\RebuildGtinIndexCommand` | `final readonly class`, an invokable command | `phil:commerce-catalog:rebuild-gtin-index` |
 | `Infrastructure\ProductFeeds\FeedDefinition` | `final readonly class` | One feed of the configuration; `address()` fills a template |
 | `Infrastructure\ProductFeeds\CatalogProductSource` | `final readonly class`, the `ProductSource` of `phil/product-feeds` | The products a channel lists with their price, as the items of a feed |
 | `Infrastructure\ProductFeeds\ProductFeeds` | `final readonly class` | Publishes the feeds of the configuration by name; `names()`, `definition()`, `publish()` |

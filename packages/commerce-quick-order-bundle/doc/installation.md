@@ -34,8 +34,17 @@ $schema = QuickOrderTables::configure($schema, $connection->getDatabasePlatform(
 ## The GTIN index
 
 The catalogue finds a product by its SKU. To find one by the barcode printed on it — an EAN, a UPC, the EAN-13 of an
-ISBN —, give a service implementing `Application\Port\GtinIndex`, from wherever the catalogue keeps the codes, and
-name it in the configuration:
+ISBN —, the lookup reads the `GtinIndex` service. With this bundle registered, `phil/commerce-catalog-bundle` declares
+it: `DbalGtinIndex` keeps the GTINs of the products' `gtin` attribute in the table `phil_commerce_catalog_gtin`, in step
+with the products the ORM writes. Generate its migration with `doctrine:migrations:diff`, then index the products
+already stored once:
+
+```bash
+php bin/console phil:commerce-catalog:rebuild-gtin-index
+```
+
+The catalogue's `quick_order.gtin_attributes` names other attributes. An application that keeps the codes elsewhere
+gives its own service implementing `Application\Port\GtinIndex` and names it in the configuration:
 
 ```yaml
 phil_commerce_quick_order:
@@ -43,6 +52,25 @@ phil_commerce_quick_order:
 ```
 
 `Infrastructure\Memory\InMemoryGtinIndex` keeps the codes in memory, for a small catalogue or a test.
+
+## Rate limits
+
+Each line of a paste or a scan is a lookup in the catalogue, which a script could repeat to read the catalogue or load
+the database. With `phil/rate-limit-bundle`, declare a limiter for each and name them:
+
+```yaml
+phil_rate_limit:
+    limiters:
+        quick_order_paste: { policy: sliding_window, limit: 30, interval: '1 minute', key: user_or_ip }
+        quick_order_scan: { policy: token_bucket, limit: 120, rate: { interval: '1 minute', amount: 120 }, key: user_or_ip }
+
+phil_commerce_quick_order:
+    rate_limits: { paste: quick_order_paste, scan: quick_order_scan }
+```
+
+A paste counts once when previewed and once when applied, whatever its length, which `max_lines` bounds. A refusal is
+the bundle's `TooManyRequests`, answered `429 Too Many Requests` with `Retry-After`. Outside a request — a command, a
+worker — nothing is counted. Shopping lists and past orders are the buyer's own and bounded, and are not counted.
 
 ## Without the bundle
 

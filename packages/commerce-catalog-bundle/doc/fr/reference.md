@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2d2cdec218a45eb677267aaf7c6ac0b9227e2f3eb7b0ea561f67bffb90f403ae -->
+<!-- phil-dev source-sha256=78392346851cad7124a02bc29e05e121809892a0ad96eaf3c47687261de4f550 -->
 # Référence
 
 Chaque type public du module.
@@ -47,6 +47,9 @@ Chaque type public du module.
 | `Infrastructure\Doctrine\DbalProductListing` | `final readonly class` | `ProductListing` sur DBAL, par un curseur sur le *SKU* |
 | `Infrastructure\Logistics\LogisticsLineShipping` | `final readonly class`, `LineShipping` de `phil/commerce-logistics-bundle` | Seul un produit physique s'expédie ; une ligne d'un autre module, ou d'un produit retiré du catalogue, s'expédie |
 | `Infrastructure\Logistics\LogisticsUnitCosts` | `final readonly class`, `UnitCosts` | Les coûts unitaires du calcul des coûts de `phil/commerce-logistics-bundle` |
+| `Infrastructure\QuickOrder\DbalGtinIndex` | `final readonly class`, `GtinIndex` de `phil/commerce-quick-order-bundle` | Les produits par les GTIN de leurs attributs, dans `phil_commerce_catalog_gtin` ; `index()`, `forget()`, `rebuild()` |
+| `Infrastructure\QuickOrder\GtinIndexListener` | `final readonly class`, un écouteur Doctrine | Tient l'index à jour des produits que l'ORM écrit, et ajoute sa table au schéma |
+| `Infrastructure\QuickOrder\RebuildGtinIndexCommand` | `final readonly class`, une commande invocable | `phil:commerce-catalog:rebuild-gtin-index` |
 | `Infrastructure\ProductFeeds\FeedDefinition` | `final readonly class` | Un flux de la configuration ; `address()` remplit un gabarit |
 | `Infrastructure\ProductFeeds\CatalogProductSource` | `final readonly class`, le `ProductSource` de `phil/product-feeds` | Les produits qu'un canal liste avec leur prix, comme les articles d'un flux |
 | `Infrastructure\ProductFeeds\ProductFeeds` | `final readonly class` | Publie les flux de la configuration par nom ; `names()`, `definition()`, `publish()` |
