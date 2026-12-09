@@ -29,7 +29,7 @@ The core defines seven tags, which autoconfiguration fills with every service im
 |---|---|---|
 | `SellableResolver` | `phil_commerce.sellable_resolver` | The catalogue (`product`), subscriptions (`offer`), the application for anything else it sells |
 | `UnitPriceResolver` | `phil_commerce.unit_price_resolver` | The catalogue's price books, wholesale's price lists |
-| `OrderProcessor` | `phil_commerce.order_processor` | The catalogue's promotions (before taxes), the core's option supplements (before taxes) and taxes, logistics' shipping (after promotions, before taxes), subscriptions' proration |
+| `OrderProcessor` | `phil_commerce.order_processor` | The catalogue's promotions (before taxes), the core's option supplements (before taxes) and taxes, logistics' shipping (after promotions, before taxes) and its taxes (after taxes), subscriptions' proration |
 | `SellableAvailability` | `phil_commerce.sellable_availability` | The catalogue's selections and offers, syndication's resold products |
 | `SellableOptions` | `phil_commerce.sellable_options` | A catalogue, for the options it declares on its products |
 | `OptionDrawer` | `phil_commerce.option_drawer` | A module or the application, for each value drawn after payment |

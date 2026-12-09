@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=45c1d73b83953afbe0f02ba131a708cfe531361bc25256c7f59815c033418511 -->
+<!-- phil-dev source-sha256=7581fce2ea01c61d559cffdab52c92987fdd7bb6591deff88149ea05a1420836 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `phil/tax` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Ajouté
+
+- `TaxExemption` : une exemption vérifiée sur pièce — les numéros d'inscription d'un revendeur, un certificat —, les
+  codes qu'elle lève, pour le seul numéro vérifié (`isFor()`, espaces et casse à part), d'une date jusqu'à une autre
+  exclue (`holdsOn()`) ; `remaining()` retire les taux exemptés d'une vente faite pendant qu'elle vaut.
+  `InvalidExemption` refuse un numéro qu'aucune pièce ne porte, aucun code, ou une période qui finit quand elle
+  commence.
 
 ## 0.1.0-alpha - 2026-11-11
 

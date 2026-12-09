@@ -11,6 +11,7 @@ use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\ValueObject\Adjustment;
 use Phil\CommerceLogisticsBundle\Application\Port\CarrierGateway;
 use Phil\CommerceLogisticsBundle\Application\ShippingLabels;
+use Phil\CommerceLogisticsBundle\Domain\Carrier\Box;
 use Phil\CommerceLogisticsBundle\Domain\Carrier\Label;
 use Phil\CommerceLogisticsBundle\Domain\Carrier\LabelRequest;
 use Phil\CommerceLogisticsBundle\Domain\Carrier\Parcel;
@@ -112,6 +113,43 @@ final class ShippingLabelsTest extends TestCase
         $labels->record($shipment, 'post', 'RP', Money::of(1, Currency::of('CAD')), $at);
     }
 
+    public function testAParcelAtItsBoxLimitIsPricedAndLabelled(): void
+    {
+        $labels = new ShippingLabels([$this->carrier('post', [['RP', 1_266]])], $this->costs);
+        $box = Box::of('Medium', 10_000);
+
+        self::assertCount(1, $labels->rates($this->rateRequest(10_000, $box)));
+        self::assertSame('post', $labels->label('post', $this->labelRequest(10_000, $box))->carrier);
+    }
+
+    public function testABoxWithoutLimitLetsTheParcelThrough(): void
+    {
+        $labels = new ShippingLabels([$this->carrier('post', [['RP', 1_266]])], $this->costs);
+
+        self::assertCount(1, $labels->rates($this->rateRequest(999_999, Box::of('Unmeasured'))));
+        self::assertSame('post', $labels->label('post', $this->labelRequest(999_999, Box::of('Unmeasured')))->carrier);
+    }
+
+    public function testAParcelAGramOverItsBoxIsNotPriced(): void
+    {
+        $labels = new ShippingLabels([$this->carrier('post', [['RP', 1_266]])], $this->costs);
+
+        $this->expectException(CarrierRefused::class);
+        $this->expectExceptionMessageIsOrContains('The box Medium carries 10000 grams at most; the parcel weighs 10001.');
+
+        $labels->rates($this->rateRequest(10_001, Box::of('Medium', 10_000)), 'post');
+    }
+
+    public function testAParcelOverItsBoxGetsNoLabel(): void
+    {
+        $labels = new ShippingLabels([$this->carrier('post', [['RP', 1_266]])], $this->costs);
+
+        $this->expectException(CarrierRefused::class);
+        $this->expectExceptionMessageIsOrContains('The box Medium carries 10000 grams at most; the parcel weighs 10001.');
+
+        $labels->label('post', $this->labelRequest(10_001, Box::of('Medium', 10_000)));
+    }
+
     public function testAnUnknownCarrierIsRefused(): void
     {
         $this->expectException(CarrierRefused::class);
@@ -189,18 +227,20 @@ final class ShippingLabelsTest extends TestCase
         };
     }
 
-    private function rateRequest(): RateRequest
+    private function rateRequest(int $grams = 500, ?Box $box = null): RateRequest
     {
-        return new RateRequest(ShippingAddress::of('CA', 'K2B8J6'), ShippingAddress::of('CA', 'J0E1X0'), Parcel::of(500));
+        return new RateRequest(ShippingAddress::of('CA', 'K2B8J6'), ShippingAddress::of('CA', 'J0E1X0'), Parcel::of($grams), $box);
     }
 
-    private function labelRequest(): LabelRequest
+    private function labelRequest(int $grams = 500, ?Box $box = null): LabelRequest
     {
         return LabelRequest::of(
             ShippingAddress::of('CA', 'K2B8J6', 'Shop', ['1 Street'], 'Ottawa'),
             ShippingAddress::of('CA', 'J0E1X0', 'Buyer', ['2 Street'], 'Mont-Tremblant'),
-            Parcel::of(500),
+            Parcel::of($grams),
             'RP',
+            '',
+            $box,
         );
     }
 }

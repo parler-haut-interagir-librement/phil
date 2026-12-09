@@ -8,8 +8,11 @@ use DateTimeImmutable;
 use Phil\CommerceBundle\Domain\Adjustment\AdjustmentType;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceLogisticsBundle\Application\Port\CarrierGateway;
+use Phil\CommerceLogisticsBundle\Domain\Carrier\Box;
+use Phil\CommerceLogisticsBundle\Domain\Carrier\BoxFit;
 use Phil\CommerceLogisticsBundle\Domain\Carrier\Label;
 use Phil\CommerceLogisticsBundle\Domain\Carrier\LabelRequest;
+use Phil\CommerceLogisticsBundle\Domain\Carrier\Parcel;
 use Phil\CommerceLogisticsBundle\Domain\Carrier\RateQuote;
 use Phil\CommerceLogisticsBundle\Domain\Carrier\RateRequest;
 use Phil\CommerceLogisticsBundle\Domain\Carrier\ShippingMargin;
@@ -39,10 +42,12 @@ final readonly class ShippingLabels
      *
      * @return list<RateQuote>
      *
-     * @throws CarrierRefused when the carrier named does not answer, or is not known
+     * @throws CarrierRefused when the parcel is heavier than its box, or the carrier named does not answer, or is not known
      */
     public function rates(RateRequest $request, ?string $carrier = null): array
     {
+        $this->checkBox($request->parcel, $request->box);
+
         if (null !== $carrier) {
             $quotes = $this->carrier($carrier)->rates($request);
         } else {
@@ -65,10 +70,12 @@ final readonly class ShippingLabels
     /**
      * Buys or produces a label from the carrier. Its cost is recorded once the parcel leaves, by `recordLabel()`.
      *
-     * @throws CarrierRefused when the carrier does not answer, or is not known
+     * @throws CarrierRefused when the parcel is heavier than its box, or the carrier does not answer, or is not known
      */
     public function label(string $carrier, LabelRequest $request): Label
     {
+        $this->checkBox($request->parcel, $request->box);
+
         return $this->carrier($carrier)->label($request);
     }
 
@@ -115,6 +122,16 @@ final readonly class ShippingLabels
         }
 
         return new ShippingMargin($order->adjustmentsTotal(AdjustmentType::Shipping), $cost);
+    }
+
+    /**
+     * An unknown limit lets the parcel through: refusing it would block every box nobody measured.
+     */
+    private function checkBox(Parcel $parcel, ?Box $box): void
+    {
+        if ($box instanceof Box && BoxFit::Overweight === $box->fit($parcel)) {
+            throw CarrierRefused::overweight($box->name, $parcel->grams, (int) $box->maximumGrams);
+        }
     }
 
     private function carrier(string $code): CarrierGateway

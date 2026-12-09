@@ -44,6 +44,11 @@ $labels->margin($order);   // ShippingMargin: charged, cost, margin()
 - `ShippingAddress` needs a country and a postal code for a rate; a label needs a name, a street line, a city and,
   in Canada and the United States, a postal code. Fields are single lines of up to 128 characters.
 - `Parcel` weighs 1 g to 1 t, with its three dimensions or none.
+- `Box::of('Medium', 10_000)` is a box of the packing station and the grams it carries at most, contents and box
+  together. Given to `RateRequest` or `LabelRequest::of()`, it is checked before any carrier is asked: exactly its limit
+  passes, a gram more is refused with `CarrierRefused::overweight()`. A box whose limit nobody entered,
+  `Box::of('Unmeasured')`, lets every parcel through, and `fit()` answers `BoxFit::Unknown` rather than `Within`, for the
+  packing station to say the fit is unknown.
 - One cost per shipment: a second is refused with `CarrierRefused::alreadyRecorded()`.
 - `margin()` sums the order's recorded costs against its shipping adjustments; a cost in another currency than the
   order's is refused.

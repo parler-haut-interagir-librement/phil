@@ -6,6 +6,27 @@ All notable changes to `phil/commerce-logistics-bundle` will be documented in th
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.0-alpha: a minor bump, since an order's total changes once its delivery is taxed.
+
+### Added
+
+- `Box` and `BoxFit`: a box of the packing station and the grams it carries at most, or an unknown limit (VA04 of the
+  watch sorting of 2026-12-01). `RateRequest` and `LabelRequest::of()` take the box the parcel is packed in;
+  `ShippingLabels::rates()` and `label()` refuse a parcel heavier than its box with `CarrierRefused::overweight()`
+  before asking any carrier. Exactly the limit passes, a gram more does not; a box without limit lets every parcel
+  through, its fit `Unknown`.
+- `ShippingTaxProcessor`, tagged after the core's `TaxOrderProcessor`: GST and QST on the delivery charged, as on the
+  goods it carries. The charge is shared among the tax categories of the lines that ship, in proportion to their bases,
+  the leftover cents to the largest remainders; each share is taxed with its category's rates, in `Tax` adjustments
+  without a line, of origin `shipping`. Requires `phil/tax`.
+
+### Changed
+
+- A delivery charge is now taxed: an order with a tax zone and a charged delivery gains `Tax` adjustments, and its
+  total changes. An application that taxed delivery itself removes its own processor.
+
 ## 0.4.0-alpha - 2026-12-08
 
 A change of schema in alpha, a minor bump: the tables of reservations and purchase orders each gain a `version`

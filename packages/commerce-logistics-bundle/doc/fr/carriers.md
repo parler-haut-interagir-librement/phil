@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5487fd8af6e18f354893b3ab45826bf0726d6b5a93134cbe6a50ac9ca6841b29 -->
+<!-- phil-dev source-sha256=c8c1aacef675dcd59969e9cf18e036f3a402f7d01f0f2a149cf2ea9ecef4dcf9 -->
 <!-- phil-dev source-sha256=0 -->
 # Transporteurs
 
@@ -48,6 +48,11 @@ $labels->margin($order);   // ShippingMargin: charged, cost, margin()
   une ville et, au Canada et aux États-Unis, un code postal. Les champs tiennent sur une ligne d'au plus 128
   caractères.
 - `Parcel` pèse de 1 g à 1 t, avec ses trois dimensions ou aucune.
+- `Box::of('Medium', 10_000)` est une boîte du poste d'emballage et les grammes qu'elle porte au plus, contenu et
+  boîte ensemble. Donnée à `RateRequest` ou à `LabelRequest::of()`, elle est vérifiée avant qu'aucun transporteur soit
+  interrogé : sa limite exacte passe, un gramme de plus est refusé par `CarrierRefused::overweight()`. Une boîte dont
+  personne n'a saisi la limite, `Box::of('Unmeasured')`, laisse passer tout colis, et `fit()` répond `BoxFit::Unknown`
+  plutôt que `Within`, pour que le poste d'emballage dise que l'ajustement est inconnu.
 - Un coût par expédition : un deuxième est refusé par `CarrierRefused::alreadyRecorded()`.
 - `margin()` additionne les coûts notés de la commande contre ses ajustements de livraison ; un coût dans une autre
   devise que celle de la commande est refusé.
