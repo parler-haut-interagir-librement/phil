@@ -198,7 +198,6 @@ final class TestKernel extends Kernel
             'https' => ['redirect' => ['enabled' => false, 'exclude_paths' => ['/health']], 'strict_transport_security' => ['enabled' => true]],
             'signed_cookies' => ['names' => ['theme']],
             'external_redirects' => ['allow' => ['allowed.example.com']],
-            'fetch_metadata' => ['mode' => 'enforce'],
         ]);
     }
 

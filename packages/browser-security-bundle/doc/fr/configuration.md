@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c0f4f9597a523b1f10fe7cf7a5c24e1e1c878dc76969a5b8c043fcf20317d37b -->
+<!-- phil-dev source-sha256=5816bed78f0c0ace3649e24650f13f90b5223d2de2350b98817f4a87e1ed714b -->
 # Configuration
 
 Chaque option de `phil_browser_security`, avec sa valeur par défaut.
@@ -106,7 +106,7 @@ phil_browser_security:
 
     fetch_metadata:                   # the requests of other sites, see Fetch Metadata
         enabled: true
-        mode: observe                 # observe logs and lets through; enforce answers 403 before the firewall
+        mode: enforce                 # enforce answers 403 before the firewall; observe logs and lets through
         same_site: true               # the other subdomains are trusted as the site itself
         exclude_paths: []             # prefixes of the paths other sites may reach
 

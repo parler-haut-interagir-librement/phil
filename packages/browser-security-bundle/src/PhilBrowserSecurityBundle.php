@@ -343,7 +343,7 @@ final class PhilBrowserSecurityBundle extends AbstractBundle
                         ->enumNode('mode')
                             ->info('"enforce" answers 403 before the firewall; "observe" logs a warning and lets the request through.')
                             ->values(array_column(FetchMetadataMode::cases(), 'value'))
-                            ->defaultValue(FetchMetadataMode::Observe->value)
+                            ->defaultValue(FetchMetadataMode::Enforce->value)
                         ->end()
                         ->booleanNode('same_site')->info('Trusts the other subdomains of the site as the site itself.')->defaultTrue()->end()
                         ->arrayNode('exclude_paths')->info('Prefixes of the paths other sites may reach, such as an API that answers CORS requests.')->scalarPrototype()->end()->end()

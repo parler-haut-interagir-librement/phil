@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1939c4f3fed7a2e1e6f47e12114bc93459ecb0079955dcad3cdf83609f2e5245 -->
+<!-- phil-dev source-sha256=e510d8455353559696c5ace07ebba53fe838d3a83b1fbe3f3661654c0a02351c -->
 # Fetch Metadata
 
 Le navigateur dit au site d'où vient chaque requête, dans des en-têtes qu'aucune page ne peut écrire : `Sec-Fetch-Site`
@@ -11,7 +11,7 @@ script chargé depuis ses pages. Un lien suivi depuis un autre site ouvre toujou
 phil_browser_security:
     fetch_metadata:
         enabled: true
-        mode: observe          # observe logs and lets through; enforce answers 403
+        mode: enforce          # enforce answers 403; observe logs and lets through
         same_site: true        # the other subdomains are trusted as the site itself
         exclude_paths:
             - /api             # an API that answers CORS requests from other sites
@@ -30,12 +30,14 @@ refusée reçoit un `403 Forbidden` vide avant que le pare-feu ne la lise, pour 
 n'atteigne jamais une connexion, une déconnexion ou un contrôleur. Chaque refus est journalisé comme avertissement avec
 la route, la méthode et les trois en-têtes, jamais le chemin, qui peut porter un jeton.
 
-## Observer, puis imposer
+## Imposée par défaut, observée d'abord
 
-`observe` est la valeur par défaut : chaque requête que la politique refuserait est journalisée et servie. Lisez les
-avertissements un temps, mettez dans `exclude_paths` ou dans leur route les pages que d'autres sites atteignent à bon
-droit — un fournisseur de paiement qui répond par POST, le `form_post` d'un fournisseur d'identité, le formulaire d'un
-partenaire, une API avec CORS, des images que d'autres intègrent —, puis passez à `mode: enforce`.
+`enforce` est la valeur par défaut depuis la 0.3 : un site qui y passe, ou qui active la politique, peut d'abord régler
+`mode: observe`, qui journalise chaque requête que la politique refuserait et la sert. Lisez les avertissements un
+temps, mettez dans `exclude_paths` ou dans leur route les pages que d'autres sites atteignent à bon droit — un
+fournisseur de paiement qui répond par POST, le `form_post` d'un fournisseur d'identité, le formulaire d'un partenaire,
+une API avec CORS, des images que d'autres intègrent —, puis retirez `mode` pour imposer de nouveau. Les
+[notes de mise à niveau](../../UPGRADE.fr.md) donnent les étapes depuis la 0.2.
 
 ## Une route
 

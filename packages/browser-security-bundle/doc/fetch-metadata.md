@@ -10,7 +10,7 @@ A link followed from another site still opens the page.
 phil_browser_security:
     fetch_metadata:
         enabled: true
-        mode: observe          # observe logs and lets through; enforce answers 403
+        mode: enforce          # enforce answers 403; observe logs and lets through
         same_site: true        # the other subdomains are trusted as the site itself
         exclude_paths:
             - /api             # an API that answers CORS requests from other sites
@@ -29,11 +29,13 @@ with an empty `403 Forbidden` before the firewall reads it, so that a form poste
 login, a logout or a controller. Each refusal is logged as a warning with the route, the method and the three headers,
 never the path, which can carry a token.
 
-## Observe, then enforce
+## Enforced by default, observed first
 
-`observe` is the default: each request the policy would refuse is logged and served. Read the warnings for a while, put
-in `exclude_paths` or in their route the pages other sites rightly reach — a payment provider posting back, an identity
-provider's `form_post`, a partner's form, an API with CORS, images others embed —, then set `mode: enforce`.
+`enforce` is the default since 0.3: a site that moves to it, or turns the policy on, can first set `mode: observe`,
+which logs each request the policy would refuse and serves it. Read the warnings for a while, put in `exclude_paths` or
+in their route the pages other sites rightly reach — a payment provider posting back, an identity provider's
+`form_post`, a partner's form, an API with CORS, images others embed —, then remove `mode` to enforce again. The
+[upgrade notes](../UPGRADE.md) give the steps from 0.2.
 
 ## One route
 
