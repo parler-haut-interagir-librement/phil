@@ -34,7 +34,9 @@ use Phil\PrivacyBundle\Domain\Subject\DataSubject;
  * - `phil_privacy_erasure_request`: one row per erasure request, naming a person by their opaque identifier or the
  *   request made without an account it came from, never by an address;
  * - `phil_privacy_erasure_step`: one row per module of an erasure request, unique for the pair, with its lease and its
- *   idempotency key.
+ *   idempotency key;
+ * - `phil_privacy_anonymization`: the register of anonymizations, one row per set of anonymized information, found by
+ *   its next reassessment.
  *
  * {@see self::configure()} adds those it is given, every one by default: the bundle gives those of the features the
  * application uses with the table of the bundle as their store, the others being off or kept by a store of its own.
@@ -65,6 +67,8 @@ final class PrivacyTables
 
     public const string ERASURE_STEPS = 'phil_privacy_erasure_step';
 
+    public const string ANONYMIZATIONS = 'phil_privacy_anonymization';
+
     /**
      * Every table of the bundle, in the order {@see self::configure()} adds them.
      */
@@ -78,6 +82,7 @@ final class PrivacyTables
         self::EMAIL_TRACKING,
         self::ERASURE_REQUESTS,
         self::ERASURE_STEPS,
+        self::ANONYMIZATIONS,
     ];
 
     private function __construct()
@@ -217,6 +222,23 @@ final class PrivacyTables
                 ->addColumn(self::maybeMoment('completed_at'))
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('request_id', 'module')->create())
                 ->addIndex(Index::editor()->setUnquotedName('uniq_phil_privacy_erasure_step_key')->setUnquotedColumnNames('idempotency_key')->setType(IndexType::UNIQUE)->create())
+                ->create());
+        }
+
+        if (\in_array(self::ANONYMIZATIONS, $tables, true) && !$schema->hasTable(self::ANONYMIZATIONS)) {
+            $editor->addTable(Table::editor()
+                ->setUnquotedName(self::ANONYMIZATIONS)
+                ->addColumn(self::string('id', Identifier::MAX_LENGTH, $binary))
+                ->addColumn(self::text('information'))
+                ->addColumn(self::text('purposes'))
+                ->addColumn(self::string('supervisor', 255))
+                ->addColumn(self::text('techniques'))
+                ->addColumn(self::maybeMoment('analysed_at'))
+                ->addColumn(self::maybeMoment('reassessed_at'))
+                ->addColumn(self::maybeMoment('next_reassessment_at'))
+                ->addColumn(self::moment('recorded_at'))
+                ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
+                ->addIndex(Index::editor()->setUnquotedName('idx_phil_privacy_anonymization_next')->setUnquotedColumnNames('next_reassessment_at')->create())
                 ->create());
         }
 

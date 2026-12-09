@@ -68,6 +68,7 @@ their store, and only those:
 | `phil_privacy_guest_request` | [The requests without an account](requests-without-an-account.md) | `guest_requests.enabled` is true and `guest_requests.store` is null. |
 | `phil_privacy_incident`, `phil_privacy_incident_revision`, `phil_privacy_incident_journal` | [The register of incidents](incidents.md) | `incidents.enabled` is true, its default, and `incidents.store` is null. |
 | `phil_privacy_email_tracking` | [The consent to tracked emails](email-tracking.md) | `email_tracking.enabled` is true and `email_tracking.store` is null. |
+| `phil_privacy_anonymization` | [The register of anonymizations](anonymization-register.md) | `anonymization_register.enabled` is true and `anonymization_register.store` is null. |
 | `phil_privacy_erasure_request`, `phil_privacy_erasure_step` | [Erasure as a workflow](erasure-workflow.md) | `erasure_workflow.enabled` is true and `erasure_workflow.store` is null. |
 
 An application with a firewall and the defaults thus gets the account deletions, the proofs of consent and the

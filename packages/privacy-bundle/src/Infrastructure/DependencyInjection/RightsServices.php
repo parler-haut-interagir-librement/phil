@@ -92,6 +92,7 @@ use Symfony\Component\Workflow\StateMachine;
  *
  * @phpstan-import-type RuleConfig from ConfiguredRetentionSchedule
  * @phpstan-import-type WorkflowConfig from ErasureWorkflowServices
+ * @phpstan-import-type RegisterConfig from AnonymizationRegisterServices
  *
  * @phpstan-type ConsentConfig array{version: string, cookie_name: string, lifetime: string, proofs: string|null, categories: array<array-key, array{necessary: bool, labels: array<string, string>, descriptions: array<string, string>}>}
  * @phpstan-type LimitConfig array{limit: int, interval: string}
@@ -105,6 +106,7 @@ use Symfony\Component\Workflow\StateMachine;
  *     guest_requests: GuestConfig,
  *     erasure_workflow: WorkflowConfig,
  *     incidents: array{enabled: bool, store: string|null},
+ *     anonymization_register: RegisterConfig,
  *     email_tracking: array{enabled: bool, version: string, store: string|null},
  *     rights: array{export: array{disable: scalar|null}, erasure: array{disable: scalar|null}},
  *     pages: array{auto_mount: bool, prefix: string, layout: string, current_subject: string|null, clock: string},
@@ -146,6 +148,7 @@ final class RightsServices
         $builder->setParameter(PrivacyServicesPass::TABLES_PARAMETER, PrivacyTables::ALL);
 
         self::database($services, $connection, $config['incidents'], $clock, $deletions);
+        AnonymizationRegisterServices::load($config['anonymization_register'], $services, $connection);
         self::emailTracking($config['email_tracking'], $services, $clock);
         $rights = self::rights($config['rights'], $services);
         self::export($services);
@@ -478,12 +481,18 @@ final class RightsServices
      */
     private static function schedule(array $config, ServicesConfigurator $services, bool $deletions, bool $retention): void
     {
-        if (!interface_exists(ScheduleProviderInterface::class) || (!$deletions && !$retention)) {
+        $register = $config['anonymization_register']['enabled'];
+
+        if (!interface_exists(ScheduleProviderInterface::class) || (!$deletions && !$retention && !$register)) {
             return;
         }
 
         $services->set(PrivacySchedule::class)
-            ->args([$deletions ? $config['account_deletion']['frequency'] : null, $retention ? $config['retention']['frequency'] : null])
+            ->args([
+                $deletions ? $config['account_deletion']['frequency'] : null,
+                $retention ? $config['retention']['frequency'] : null,
+                $register ? $config['anonymization_register']['reminder_frequency'] : null,
+            ])
             ->tag('scheduler.schedule_provider', ['name' => PrivacySchedule::NAME]);
     }
 

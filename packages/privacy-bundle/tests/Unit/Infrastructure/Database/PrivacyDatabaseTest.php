@@ -60,7 +60,7 @@ final class PrivacyDatabaseTest extends TestCase
     {
         $schema = PrivacyTables::configure(Schema::editor()->create());
 
-        self::assertCount(9, PrivacyTables::configure($schema)->getTables());
+        self::assertCount(10, PrivacyTables::configure($schema)->getTables());
     }
 
     public function testOnlyTheTablesGivenAreAdded(): void
@@ -119,6 +119,7 @@ final class PrivacyDatabaseTest extends TestCase
             PrivacyTables::EMAIL_TRACKING => ['subject'],
             PrivacyTables::ERASURE_REQUESTS => ['id', 'subject', 'guest_request', 'inventory_version', 'access_hash'],
             PrivacyTables::ERASURE_STEPS => ['request_id', 'module', 'lease', 'idempotency_key'],
+            PrivacyTables::ANONYMIZATIONS => ['id'],
         ];
 
         foreach ([new MySQLPlatform(), new MariaDBPlatform()] as $platform) {

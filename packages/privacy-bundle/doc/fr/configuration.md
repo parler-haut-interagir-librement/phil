@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=31dd29c7983f68233d429fbc8af888ec3a8a6220d273aeca19922a013b8ea023 -->
+<!-- phil-dev source-sha256=05e645ea5c24ef7434b9db18c76936019569edfdc2775c7255b900c704d3218d -->
 # Référence de la configuration
 
 L'alias de l'extension est `phil_privacy`. L'arbre de configuration est défini dans `PhilPrivacyBundle::configure()` et
@@ -98,6 +98,18 @@ Le consentement de chaque membre aux courriels suivis, inactif par défaut. Voir
 | `enabled` | `false` | Demande sur la page de préférences, et enregistre `EmailTrackingConsents`. |
 | `version` | `'1'` | La version du texte que lit le membre ; la changer arrête chaque choix antérieur jusqu'à ce que le membre choisisse de nouveau. |
 | `store` | `null` | L'identifiant de service d'un `EmailTrackingStore` ; `null`, la table `phil_privacy_email_tracking`. |
+
+### `phil_privacy.anonymization_register`
+
+Le registre des anonymisations du *Règlement sur l'anonymisation des renseignements personnels* du Québec, inactif par
+défaut. Voir [anonymization-register.md](anonymization-register.md).
+
+| Clé | Défaut | Effet |
+|---|---|---|
+| `enabled` | `false` | Enregistre le registre, `phil:privacy:anonymization`, `phil:privacy:anonymizations` et le rappel des réévaluations. |
+| `store` | `null` | L'identifiant de service d'un `AnonymizationRegister` ; `null`, la table `phil_privacy_anonymization`. |
+| `reassess_every` | `'P1Y'` | La durée ISO 8601 entre une analyse des risques et la réévaluation suivante, sauf si la ligne fixe sa propre date. |
+| `reminder_frequency` | `'1 day'` | La fréquence à laquelle le calendrier `phil_privacy` avertit des réévaluations dues. |
 
 ### `phil_privacy.rights`
 
@@ -281,12 +293,13 @@ composant Config (`Unrecognized option ... under "phil_privacy"`).
 | `ExportPackage`, `ExportReadme` | — | public, privé | L'archive d'une réponse d'accès ; le README par Twig, ou en anglais simple sans Twig. |
 | `IncidentRegister`, `DbalIncidentRegister`, `IncidentCommand`, `IncidentsCommand` | — | alias public, privé | Le registre des incidents et ses commandes ; absents sans base de données sauf si un stockage est nommé. |
 | `IncidentNotices`, `TwigIncidentNotice`, `IncidentNoticeCommand` | — | privé | Les brouillons des avis d'un incident ; la commande est absente sans le registre, une horloge, Twig ou le traducteur. |
+| `AnonymizationRegister`, `DbalAnonymizationRegister`, `AnonymizationCommand`, `AnonymizationsCommand`, `RemindAnonymizationReassessmentsHandler` | — | alias public, privé | Le registre des anonymisations, ses commandes et le gestionnaire du rappel ; seulement quand `anonymization_register.enabled`, le gestionnaire seulement avec un journal. |
 | `NoticeOrganisationSource`, `SiteIdentityOrganisation` | — | privé | Qui donne les avis, d'après l'identité du site quand phil/legal-notices-bundle l'enregistre et que l'application ne nomme aucune source propre. |
 | `EmailTrackingConsents`, `EmailTrackingStore`, `DbalEmailTrackingConsents` | — | public, alias privé, privé | Le consentement aux courriels suivis, étiqueté `phil_privacy.exporter` et `phil_privacy.eraser` ; seulement quand `email_tracking.enabled`. |
 | `GuestRequests`, `GuestRequestController`, `DbalGuestRequests`, `MailerGuestLinkSender`, `phil_privacy.guest_requests.per_client`, `phil_privacy.guest_requests.per_address` | — | public, privé | Les demandes sans compte, leurs pages et leurs deux fabriques de limiteurs de débit ; `GuestRequests` et les limiteurs seulement quand `guest_requests.enabled`. |
 | `ErasureRequests`, `DbalErasureRequests`, `EraseModuleHandler`, `EraseModuleCodec`, `EraseModuleRelay`, `ErasureFailureListener`, `ErasureRequestCommand` | — | public, privé | Le workflow d'effacement, seulement quand `erasure_workflow.enabled` ; `ErasureRequests` est public. |
 | `ErasureProgressController` | — | public | La page et le JSON de progression d'une demande d'effacement ; un 404 tant que le workflow est inactif. |
-| `PrivacySchedule` | — | privé | Le calendrier `phil_privacy`, avec `symfony/scheduler` et un bus de messages : les suppressions de compte et la conservation, chacune tant qu'elle est active. |
+| `PrivacySchedule` | — | privé | Le calendrier `phil_privacy`, avec `symfony/scheduler` et un bus de messages : les suppressions de compte, la conservation et le rappel des réévaluations, chacun tant qu'il est actif. |
 | `PrivacySchemaListener` | — | privé | Étiqueté `doctrine.event_listener` sur `postGenerateSchema`, avec les tables du paramètre `phil_privacy.tables` (`PhilPrivacyBundle::TABLES`) ; voir [Les tables](#les-tables). |
 
 Les services de base de données et la commande sont enregistrés quand Symfony Console et Doctrine DBAL sont installés,
@@ -299,8 +312,8 @@ consentement, la politique des témoins et les demandes sans compte. Les demande
 demandent chacune de leurs parties — un stockage, un expéditeur, le verrou, l'horloge, le réservoir de cache, et Twig,
 le routeur et les transports du service de courriel pour l'expéditeur par courriel —, et une partie manquante fait
 échouer la construction par une `LogicException` qui la nomme. Le consentement aux courriels suivis, une fois activé,
-demande de la même façon un stockage et l'horloge, tout comme les suppressions de compte activées par
-`account_deletion.enabled: true`.
+demande de la même façon un stockage et l'horloge, tout comme le registre des anonymisations et les suppressions de
+compte activées par `account_deletion.enabled: true`.
 
 ## Les tables
 

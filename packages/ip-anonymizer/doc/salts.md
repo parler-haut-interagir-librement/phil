@@ -40,6 +40,10 @@ Its identifier is `<period seconds>-<index>`, `86400-20400` for 2025-11-08, coun
 the clock. The salt is read from the store on each digest and is never kept in the process, so a long-running worker
 holds nothing past the end of a period. Each digest therefore costs one call to the store.
 
+The period is any number of seconds: `3600` for an hour, `86400` for a day, `604800` for a week, `2592000` for thirty
+days, which covers the hourly to monthly rotations of the salts of web analytics tools. A longer period links the visits
+of one address over more time; choose the shortest the count needs.
+
 ## `FixedSalt`
 
 Always the same salt: for a salt the application rotates itself — read from its secrets and changed by deployment —

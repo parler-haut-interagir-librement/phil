@@ -150,6 +150,19 @@ final class RightsConfiguration
             ->end();
     }
 
+    public static function anonymizationRegister(): ArrayNodeDefinition
+    {
+        return new ArrayNodeDefinition('anonymization_register')
+            ->info('The register of anonymizations of section 9 of the Québec Regulation respecting the anonymization of personal information, its commands and the reminder of the reassessments; off until the organisation anonymizes information to use it after its purposes are achieved.')
+            ->addDefaultsIfNotSet()
+            ->children()
+                ->booleanNode('enabled')->defaultFalse()->end()
+                ->scalarNode('store')->info('Service id of an AnonymizationRegister; null, the table of the bundle.')->defaultNull()->end()
+                ->scalarNode('reassess_every')->info('The ISO 8601 duration from an analysis of the risks to the next reassessment, unless a line sets its own.')->defaultValue('P1Y')->cannotBeEmpty()->end()
+                ->scalarNode('reminder_frequency')->info('How often the schedule phil_privacy warns about the reassessments due, such as "1 day".')->defaultValue('1 day')->cannotBeEmpty()->end()
+            ->end();
+    }
+
     public static function emailTracking(): ArrayNodeDefinition
     {
         return new ArrayNodeDefinition('email_tracking')

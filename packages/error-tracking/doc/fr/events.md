@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=18ccbc9eb5263b0241317db3439fc88b02dccf3274a3d845fc55559363426498 -->
+<!-- phil-dev source-sha256=13d7a1ada8e625e0359ae6502b54a16e90fcf625e9e4779465faf585dcdc7dd5 -->
 # Événements
 
 ## Ce que contient un événement
@@ -31,6 +31,11 @@ use Phil\IpAnonymizer\Truncation;
 
 $request = RequestSummary::anonymized('GET', $url, 'order_show', $headers, $clientIp, new Truncation(24, 48));
 ```
+
+Malgré son nom, `anonymized()` applique une technique, pas un statut : l'adresse qu'elle garde se trouve à côté de
+l'heure, de la route et des en-têtes de l'événement, peut être rapprochée d'autres données, et reste un renseignement
+personnel. Donnez aux événements la courte durée de conservation d'un renseignement personnel
+([Des techniques, pas un statut](../../../ip-anonymizer/doc/fr/strategies.md#des-techniques-pas-un-statut)).
 
 ## À partir d'un throwable
 

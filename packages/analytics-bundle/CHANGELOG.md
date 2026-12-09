@@ -6,6 +6,20 @@ All notable changes to `phil/analytics-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.5-alpha.
+
+Documentation only.
+
+### Added
+
+- [Legal framework](doc/legal-framework.md): the counters do not fall under section 23 of the Québec Act and its
+  regulation on anonymization, since nothing personal is collected to make them; `counts()`, not masked, is published
+  only through `SmallNumberSuppression`; the client address comes from `Request::getClientIp()` and the trusted proxies,
+  never from a raw `X-Forwarded-For`; the period of `ForgottenSalt` covers the hourly to monthly rotations of other
+  tools.
+
 ## 0.2.4-alpha - 2026-12-08
 
 ### Security

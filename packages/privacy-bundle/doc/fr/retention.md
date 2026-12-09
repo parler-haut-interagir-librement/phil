@@ -1,9 +1,14 @@
-<!-- phil-dev source-sha256=745906f619061ee8c7c63c112218c55752dd7c0d176929b80a21febca2a26711 -->
+<!-- phil-dev source-sha256=86fc18513977023ca02604d3f42b39cab8d9ab55b18f626cbef3c6ce9b89e1d3 -->
 # Calendrier de conservation et purges
 
 Le calendrier vient de la configuration ou d'une `RetentionScheduleSource` de l'application. Les adaptateurs
 `RetentionPurger` sont trouvés par l'autoconfiguration. Le bundle exécute la tâche : une commande, un message et un
 calendrier d'exécution.
+
+Détruire un enregistrement dont la fin est accomplie est la voie par défaut, celle que prennent les purges. Au Québec,
+l'autre voie, anonymiser le renseignement pour continuer à s'en servir, suit un règlement propre et s'inscrit au
+[registre des anonymisations](anonymization-register.md) ; une copie faite avec `phil:privacy:anonymize` n'est pas cela,
+et ne tient jamais lieu de purge ([anonymization.md](anonymization.md#au-québec-la-copie-reste-un-renseignement-personnel)).
 
 ```yaml
 phil_privacy:

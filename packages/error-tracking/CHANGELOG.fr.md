@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dd9f54e290eed6d63890e776c8f1cfb548b2a75a04d880e14d75144cc55b7edb -->
+<!-- phil-dev source-sha256=f95b4bab4f93ddb00660beae327a95307ef48f7d431fa3be355e8e1aeeae49cb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,17 @@ Tous les changements notables de `phil/error-tracking` sont consignés dans ce f
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+Documentation seulement.
+
+### Modifié
+
+- `RequestSummary::anonymized()` est documentée comme une technique, pas un statut : l'adresse qu'elle garde, à côté de
+  l'heure, de la route et des en-têtes d'un événement, reste un renseignement personnel.
+
+## 0.1.2-alpha - 2026-12-08
 
 ### Sécurité
 

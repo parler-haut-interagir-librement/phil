@@ -82,6 +82,9 @@ crawlers.
   nowhere.
 - [Small-number suppression](doc/small-number-suppression.md) — grouping small counters into "other" on read,
   and never showing a group whose sum is under the threshold.
+- [Legal framework](doc/legal-framework.md) — why the counters are not anonymized information under Québec's
+  regulation, publishing counters only through small-number suppression, and the client address read from the
+  trusted proxies.
 - [Extension points](doc/extension-points.md) — every contract, its invariants, with an example
   adapter.
 - [Testing](doc/testing.md) — running the tests from the monorepo or with the bundle installed alone, and

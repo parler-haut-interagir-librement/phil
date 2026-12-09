@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8a1651bbbed7c208ea400aa3a0869c82d5a0370cc1bea93a710a57687f3a6233 -->
+<!-- phil-dev source-sha256=e86e178cd836f55a4e833f25ab6f28759402f956800f78ac873cfddbb5cb6540 -->
 # Pages
 
 Trois sources produisent les pages du plan de site, dans cet ordre : les routes, les fournisseurs, les écouteurs de
@@ -74,3 +74,29 @@ public function __invoke(PopulateSitemap $event): void
 ```
 
 `$event->section` est la section demandée, ou `null` pour toutes.
+
+## Les fiches gardées hors des moteurs de recherche
+
+Une page sur une personne — un profil, une fiche d'annuaire, une publication signée d'un nom — reste hors du plan de site
+quand cette personne la garde hors des moteurs de recherche. La fiche implémente `HasIndexingConsent` de
+phil/indexing-consent (suggéré) : `not_indexed` et `unlisted` laissent sa page de côté, `listed` l'ajoute. Ajoutez une
+telle page par la fiche, depuis un écouteur ou depuis un fournisseur :
+
+```php
+#[AsEventListener]
+public function __invoke(PopulateSitemap $event): void
+{
+    foreach ($this->members->public() as $member) {
+        $event->addRecord($member, new Url($this->urls->generate('member_show', ['slug' => $member->slug], UrlGeneratorInterface::ABSOLUTE_URL)), 'members');
+    }
+}
+
+// In a provider, which receives the container only:
+SitemapRecords::add($urls, $member, new Url($location), 'members');
+```
+
+Les deux disent si la page a été ajoutée. Une fiche qui n'implémente pas `HasIndexingConsent` est listée, puisque
+personne ne l'a retirée ; sans phil/indexing-consent installé, aucune fiche ne peut se retirer. Une page ajoutée par
+`$event->urls->add()` ou `$urls->add()` n'est pas vérifiée : passez la fiche. Laisser la page hors du plan de site
+n'empêche pas un moteur de recherche de la trouver par un lien : la page envoie aussi `noindex`, que donne
+`Indexing::robots()` pour son en-tête `X-Robots-Tag` ou sa balise `<meta name="robots">`.

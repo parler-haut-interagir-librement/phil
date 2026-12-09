@@ -97,6 +97,18 @@ Each member's consent to tracked emails, off by default. See [email-tracking.md]
 | `version` | `'1'` | The version of the text the member reads; changing it stops every earlier choice until the member chooses again. |
 | `store` | `null` | The service id of an `EmailTrackingStore`; `null`, the table `phil_privacy_email_tracking`. |
 
+### `phil_privacy.anonymization_register`
+
+The register of anonymizations of the Québec *Regulation respecting the anonymization of personal information*, off by
+default. See [anonymization-register.md](anonymization-register.md).
+
+| Key | Default | Effect |
+|---|---|---|
+| `enabled` | `false` | Registers the register, `phil:privacy:anonymization`, `phil:privacy:anonymizations` and the reminder of the reassessments. |
+| `store` | `null` | The service id of an `AnonymizationRegister`; `null`, the table `phil_privacy_anonymization`. |
+| `reassess_every` | `'P1Y'` | The ISO 8601 duration from an analysis of the risks to the next reassessment, unless the line sets its own date. |
+| `reminder_frequency` | `'1 day'` | How often the schedule `phil_privacy` warns about the reassessments due. |
+
 ### `phil_privacy.rights`
 
 > [!CAUTION]
@@ -277,12 +289,13 @@ writing every child with its default. Any other key under `phil_privacy` is refu
 | `ExportPackage`, `ExportReadme` | — | public, private | The archive of an access answer; the README by Twig, or in plain English without it. |
 | `IncidentRegister`, `DbalIncidentRegister`, `IncidentCommand`, `IncidentsCommand` | — | public alias, private | The register of incidents and its commands; absent without a database unless a store is named. |
 | `IncidentNotices`, `TwigIncidentNotice`, `IncidentNoticeCommand` | — | private | The drafts of the notices of an incident; the command is absent without the register, a clock, Twig or the translator. |
+| `AnonymizationRegister`, `DbalAnonymizationRegister`, `AnonymizationCommand`, `AnonymizationsCommand`, `RemindAnonymizationReassessmentsHandler` | — | public alias, private | The register of anonymizations, its commands and the handler of the reminder; only when `anonymization_register.enabled`, the handler only with a logger. |
 | `NoticeOrganisationSource`, `SiteIdentityOrganisation` | — | private | Who gives the notices, from the identity of the site when phil/legal-notices-bundle registers it and the application names no source of its own. |
 | `EmailTrackingConsents`, `EmailTrackingStore`, `DbalEmailTrackingConsents` | — | public, private alias, private | The consent to tracked emails, tagged `phil_privacy.exporter` and `phil_privacy.eraser`; only when `email_tracking.enabled`. |
 | `GuestRequests`, `GuestRequestController`, `DbalGuestRequests`, `MailerGuestLinkSender`, `phil_privacy.guest_requests.per_client`, `phil_privacy.guest_requests.per_address` | — | public, private | The requests without an account, their pages and their two rate limiter factories; `GuestRequests` and the limiters only when `guest_requests.enabled`. |
 | `ErasureRequests`, `DbalErasureRequests`, `EraseModuleHandler`, `EraseModuleCodec`, `EraseModuleRelay`, `ErasureFailureListener`, `ErasureRequestCommand` | — | public, private | The erasure workflow, only when `erasure_workflow.enabled`; `ErasureRequests` is public. |
 | `ErasureProgressController` | — | public | The progress page and JSON of an erasure request; a 404 while the workflow is off. |
-| `PrivacySchedule` | — | private | The schedule `phil_privacy`, with `symfony/scheduler` and a message bus: the account deletions and the retention, each while it is on. |
+| `PrivacySchedule` | — | private | The schedule `phil_privacy`, with `symfony/scheduler` and a message bus: the account deletions, the retention and the reminder of the reassessments, each while it is on. |
 | `PrivacySchemaListener` | — | private | Tagged `doctrine.event_listener` on `postGenerateSchema`, with the tables of the parameter `phil_privacy.tables` (`PhilPrivacyBundle::TABLES`); see [The tables](#the-tables). |
 
 The database services and the command are registered when Symfony Console and Doctrine DBAL are installed, and
@@ -294,7 +307,8 @@ tokens and a router there are no pages; without a firewall the consent, the cook
 account remain. The requests without an account, once enabled, need every one of their parts — a store, a sender, the
 lock, the clock, the cache pool, and Twig, the router and the mailer's transports for the mailer sender —, and a
 missing one fails the build with a `LogicException` that names it. The consent to tracked emails, once enabled, needs a
-store and the clock, in the same way, and so do the account deletions turned on by `account_deletion.enabled: true`.
+store and the clock, in the same way, and so do the register of anonymizations and the account deletions turned on by
+`account_deletion.enabled: true`.
 
 ## The tables
 

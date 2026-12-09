@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dbbcf40dc67624c9e5cb4381b2e8e1d9ddb28604e575bb7bc1d3e25cb87ef3a5 -->
+<!-- phil-dev source-sha256=5ccf4668bb6df3541458a261ca8cbe932dea545ba4bd44f97f4ed3dbfad37026 -->
 # Adresses et réseaux
 
 ## `IpAddress`
@@ -8,7 +8,8 @@ Une adresse est représentée par ses octets dans l'ordre réseau (4 pour IPv4, 
 **Anonymisez l'adresse du client, pas celle du mandataire.** Derrière un répartiteur de charge ou un CDN, `REMOTE_ADDR`
 est l'adresse du mandataire ; déclarez les mandataires sous `framework.trusted_proxies` et `trusted_headers`, puis
 passez `Request::getClientIp()`. Sans ce réglage, tous les visiteurs partagent l'empreinte du mandataire, et avec un
-en-tête transféré accepté de n'importe qui, un visiteur choisit sa propre adresse.
+en-tête transféré accepté de n'importe qui, un visiteur choisit sa propre adresse. Ne lisez jamais l'adresse dans un
+en-tête `X-Forwarded-For` brut : sa première entrée est ce que le client y a écrit.
 
 ```php
 use Phil\IpAnonymizer\IpAddress;

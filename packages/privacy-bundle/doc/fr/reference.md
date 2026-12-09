@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9da3d0fc56eacd442de137841f6f89dd758f3d5891d633cd183ff1640a4824ea -->
+<!-- phil-dev source-sha256=9ddcf9646c61b0c03b14a0aa5b798b65818261b00b728957f016217f3c71c010 -->
 # Référence de l'API
 
 Chaque type sous `Phil\PrivacyBundle\`, par couche. « Implémenté » veut dire implémenté et couvert par des tests
@@ -149,6 +149,13 @@ unitaires.
 | `NoticeRubric` | Énumération des rubriques des avis des articles 3 et 5 du règlement ; `paragraph($recipient)`, `fedBy($field)` | Implémenté |
 | `NoticeOrganisation` | Qui donne un avis : `name`, `enterpriseNumber`, `contactName`, `contactDetails`, chacun nullable | Implémenté |
 
+### `Domain\AnonymizationRegister`
+
+| Type | Rôle | État |
+|---|---|---|
+| `AnonymizationEntry` | Une ligne du registre des anonymisations (r. 0.1, articles 3 à 9) : les renseignements, les fins, la personne compétente, les techniques, les dates de l'analyse, de la dernière réévaluation et de la suivante ; `status($today)`, `assessedAt()`, `MAX_SUPERVISOR` | Implémenté |
+| `AnonymizationStatus` | Énumération : `NotAnonymised`, `Anonymised`, `ReassessmentDue` | Implémentée |
+
 ### `Domain\Secret`
 
 | Type | Rôle | État |
@@ -185,8 +192,8 @@ unitaires.
 | `Erasure\ErasureRequests` | Le workflow d'effacement ; `inventory()`, `open()`, `openForGuest()`, `find()`, `progress()`, `run()`, `acknowledge()`, `giveUp()`, `replay()`, `fail()` ; `LEASE` | Implémenté ; branché quand `erasure_workflow.enabled` |
 | `GuestRequest\EmailGuestSubjects` | L'adresse vérifiée comme personne concernée | Implémenté ; branché une fois activé |
 | `PrivacyRights` | Quels droits sont actifs ; les deux phrases ; `warnings()` | Implémenté ; branché |
-| `Message\AdvanceAccountDeletion`, `Message\ProcessDueAccountDeletions`, `Message\RunRetention`, `Message\EraseModule` | Des messages, identifiants seulement ; `EraseModule::TYPE`, le type de son enregistrement d'outbox | Implémenté |
-| `Handler\AdvanceAccountDeletionHandler`, `Handler\ProcessDueAccountDeletionsHandler`, `Handler\RunRetentionHandler`, `Handler\EraseModuleHandler` | Leurs gestionnaires | Implémenté ; branché |
+| `Message\AdvanceAccountDeletion`, `Message\ProcessDueAccountDeletions`, `Message\RunRetention`, `Message\RemindAnonymizationReassessments`, `Message\EraseModule` | Des messages, identifiants seulement ; `EraseModule::TYPE`, le type de son enregistrement d'outbox | Implémenté |
+| `Handler\AdvanceAccountDeletionHandler`, `Handler\ProcessDueAccountDeletionsHandler`, `Handler\RunRetentionHandler`, `Handler\RemindAnonymizationReassessmentsHandler`, `Handler\EraseModuleHandler` | Leurs gestionnaires | Implémenté ; branché |
 | `Anonymization\AnonymizationRun` | Réécrit les colonnes d'un plan en une transaction ; `run($plan, $target, ?$seed, ?$salt)` | Implémenté ; branché |
 | `Anonymization\AnonymizationReport` | Les lignes réécrites par table ; `total()` | Implémenté |
 | `Anonymization\ProductionGuard` | Refuse les environnements de production et les hôtes et bases protégés ; `check($database)` | Implémenté ; branché |
@@ -220,6 +227,7 @@ unitaires.
 | `IncidentJournal` | `append()`, `journal()` | Port ; `DbalIncidentRegister` |
 | `NoticeOrganisationSource` | `organisation()` | Port ; `SiteIdentityOrganisation` |
 | `EmailTrackingStore` | `find()`, `save()`, `forget()`, `store()` | Port ; `DbalEmailTrackingConsents` |
+| `AnonymizationRegister` | `save()`, `find()`, `all()`, `dueBy()` | Port ; `DbalAnonymizationRegister` |
 
 ### `Application\Exception`
 
@@ -247,6 +255,7 @@ unitaires.
 | `Infrastructure\Console\IncidentCommand`, `IncidentsCommand` | `phil:privacy:incident`, `phil:privacy:incidents` | Implémenté ; branché avec Symfony Console |
 | `Infrastructure\Console\IncidentJournalCommand` | `phil:privacy:incident-journal` : ajoute une entrée au journal d'un incident, ou l'affiche | Implémenté ; branché avec Symfony Console |
 | `Infrastructure\Console\IncidentNoticeCommand` | `phil:privacy:incident-notice` : un brouillon d'avis d'un incident en Markdown, vers la sortie standard ou un nouveau fichier ; n'envoie ni n'inscrit rien | Implémenté ; branché avec Symfony Console, Twig et le traducteur |
+| `Infrastructure\Console\AnonymizationCommand`, `AnonymizationsCommand` | `phil:privacy:anonymization` : inscrit ou met à jour une ligne du registre des anonymisations ; `phil:privacy:anonymizations` : le registre, en Markdown ou en JSON, `--due` | Implémenté ; branché avec Symfony Console quand `anonymization_register.enabled` |
 | `Infrastructure\Twig\TwigIncidentNotice` | Produit le rendu d'un brouillon à partir de `@PhilPrivacy/incident_notice/`, `LOCALES` | Implémenté |
 | `Infrastructure\LegalNotices\SiteIdentityOrganisation` | La `NoticeOrganisationSource` tirée de l'identité du site de phil/legal-notices | Implémenté ; branché quand l'identité est un service |
 | `Infrastructure\Console\AnonymizeDatabaseCommand` | `phil:privacy:anonymize` | Implémenté ; branché avec Console et DBAL |
@@ -266,6 +275,8 @@ unitaires.
 | `Infrastructure\Database\DbalGuestRequests` | Les demandes sans compte, l'adresse scellée | Implémenté |
 | `Infrastructure\Database\DbalIncidentRegister` | Le registre des incidents et ses corrections ; purge aussi, jamais sous cinq ans à compter de la découverte | Implémenté |
 | `Infrastructure\Database\DbalErasureRequests` | Les demandes d'effacement et leurs étapes ; purge aussi les demandes fermées | Implémenté ; branché une fois activé |
+| `Infrastructure\Database\DbalAnonymizationRegister` | Le registre des anonymisations, une rangée par ligne | Implémenté ; branché une fois activé |
+| `Infrastructure\DependencyInjection\AnonymizationRegisterServices` | Les services du registre des anonymisations | Implémenté |
 | `Infrastructure\Outbox\OutboxErasureMessages`, `EraseModuleCodec`, `EraseModuleRelay` | Les messages comme enregistrements d'outbox de type `phil_privacy.erase_module`, le codec d'outbox d'`EraseModule`, qui écarte l'enregistrement d'une demande disparue, et la remise du message au bus | Implémenté ; branché une fois activé |
 | `Infrastructure\Messenger\ErasureFailureListener` | Marque une étape comme demandant de l'attention quand Messenger abandonne son message | Implémenté ; branché une fois activé |
 | `Infrastructure\Console\ErasureRequestCommand` | `phil:privacy:erasure` : une demande module par module, `--replay`, `--fail --confirm` | Implémenté ; branché une fois activé |

@@ -8,6 +8,7 @@ use LogicException;
 use Phil\PrivacyBundle\Application\AccountDeletion\AccountDeletions;
 use Phil\PrivacyBundle\Application\Consent\ConsentRecorder;
 use Phil\PrivacyBundle\Application\Contract\AccountDeletionStore;
+use Phil\PrivacyBundle\Application\Contract\AnonymizationRegister;
 use Phil\PrivacyBundle\Application\Contract\ConsentProofs;
 use Phil\PrivacyBundle\Application\Contract\EmailTrackingStore;
 use Phil\PrivacyBundle\Application\Contract\ErasureRequestStore;
@@ -22,6 +23,7 @@ use Phil\PrivacyBundle\Infrastructure\Console\IncidentCommand;
 use Phil\PrivacyBundle\Infrastructure\Console\IncidentJournalCommand;
 use Phil\PrivacyBundle\Infrastructure\Console\IncidentsCommand;
 use Phil\PrivacyBundle\Infrastructure\Database\DbalAccountDeletions;
+use Phil\PrivacyBundle\Infrastructure\Database\DbalAnonymizationRegister;
 use Phil\PrivacyBundle\Infrastructure\Database\DbalConsentProofs;
 use Phil\PrivacyBundle\Infrastructure\Database\DbalEmailTrackingConsents;
 use Phil\PrivacyBundle\Infrastructure\Database\DbalErasureRequests;
@@ -145,6 +147,7 @@ final class PrivacyServicesPassTest extends TestCase
             IncidentRegister::class => DbalIncidentRegister::class,
             EmailTrackingStore::class => DbalEmailTrackingConsents::class,
             ErasureRequestStore::class => DbalErasureRequests::class,
+            AnonymizationRegister::class => DbalAnonymizationRegister::class,
         ];
 
         foreach ($stores as $port => $store) {

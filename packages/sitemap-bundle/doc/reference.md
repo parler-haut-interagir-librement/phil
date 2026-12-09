@@ -5,7 +5,8 @@
 | `Phil\SitemapBundle\PhilSitemapBundle` | `AbstractBundle` | The `phil_sitemap` configuration and the services |
 | `…\Infrastructure\DependencyInjection\SitemapServices` | `final class` | Registers the services and the provider tag |
 | `…\Infrastructure\Sitemaps` | `final readonly class` | Builds the sitemap: the providers, then the event |
-| `…\Infrastructure\PopulateSitemap` | event | `urls`, `section` |
+| `…\Infrastructure\PopulateSitemap` | event | `urls`, `section`, `addRecord($record, $url, $section)` |
+| `…\Infrastructure\SitemapRecords` | `final class` | `add($urls, $record, $url, $section)`: the page of a record, unless its `HasIndexingConsent` keeps it out of the sitemap |
 | `…\Infrastructure\Routing\RouteUrlProvider` | `UrlProvider` | The `sitemap` option of routes |
 | `…\Infrastructure\Routing\InvalidRouteOption` | `InvalidArgumentException` | A route option that makes no page |
 | `…\Infrastructure\Http\SitemapController` | controller | `index($request)` and `file($request, $name)`, with their cache headers |

@@ -224,7 +224,7 @@ final class RightsWiringTest extends TestCase
         self::assertTrue($container->hasDefinition(AccountDeletions::class));
         self::assertTrue($container->hasDefinition(DbalAccountDeletions::class));
         self::assertTrue($container->getParameter(PrivacyServicesPass::DELETIONS_REQUIRED));
-        self::assertSame(['15 minutes', null], $container->getDefinition(PrivacySchedule::class)->getArguments());
+        self::assertSame(['15 minutes', null, null], $container->getDefinition(PrivacySchedule::class)->getArguments());
     }
 
     public function testTheAccountDeletionsCanBeTurnedOffWithAccounts(): void
@@ -233,7 +233,7 @@ final class RightsWiringTest extends TestCase
 
         self::assertFalse($container->hasDefinition(AccountDeletions::class));
         self::assertFalse($container->getParameter(PrivacyServicesPass::DELETIONS_REQUIRED));
-        self::assertSame([null, '1 day'], $container->getDefinition(PrivacySchedule::class)->getArguments());
+        self::assertSame([null, '1 day', null], $container->getDefinition(PrivacySchedule::class)->getArguments());
     }
 
     public function testTheRegisterOfIncidentsIsOnByDefaultAndCanBeTurnedOff(): void
@@ -402,7 +402,7 @@ final class RightsWiringTest extends TestCase
         self::assertFalse($container->hasDefinition(RetentionRun::class));
         self::assertFalse($container->hasDefinition(RetentionJob::class));
         self::assertNull($container->getDefinition(ProcessingRegister::class)->getArgument(0));
-        self::assertSame(['15 minutes', null], $container->getDefinition(PrivacySchedule::class)->getArguments());
+        self::assertSame(['15 minutes', null, null], $container->getDefinition(PrivacySchedule::class)->getArguments());
     }
 
     public function testANamedSourceIsWired(): void
@@ -416,7 +416,7 @@ final class RightsWiringTest extends TestCase
         self::assertTrue($container->getDefinition(RetentionJob::class)->isPublic());
         self::assertSame([['handles' => RunRetention::class]], $container->getDefinition(RunRetentionHandler::class)->getTag('messenger.message_handler'));
         self::assertTrue($container->getDefinition(RunRetentionCommand::class)->hasTag('console.command'));
-        self::assertSame(['5 minutes', '1 hour'], $container->getDefinition(PrivacySchedule::class)->getArguments());
+        self::assertSame(['5 minutes', '1 hour', null], $container->getDefinition(PrivacySchedule::class)->getArguments());
         self::assertSame([['name' => PrivacySchedule::NAME]], $container->getDefinition(PrivacySchedule::class)->getTag('scheduler.schedule_provider'));
     }
 
@@ -427,7 +427,7 @@ final class RightsWiringTest extends TestCase
 
         self::assertEquals(new Reference(ConfiguredRetentionSchedule::class), $container->getDefinition(RetentionRun::class)->getArgument(0));
         self::assertSame(['R-1' => ['store' => 'trash', 'period' => 'P30D', 'categories' => [], 'mechanism' => 'job', 'erasure' => 'deleted', 'access' => 'returned', 'purpose' => null, 'recipients' => [], 'processors' => [], 'location' => null]], $container->getDefinition(ConfiguredRetentionSchedule::class)->getArgument(0));
-        self::assertSame(['15 minutes', '1 day'], $container->getDefinition(PrivacySchedule::class)->getArguments());
+        self::assertSame(['15 minutes', '1 day', null], $container->getDefinition(PrivacySchedule::class)->getArguments());
     }
 
     public function testASourceAndRulesAreOneTooMany(): void

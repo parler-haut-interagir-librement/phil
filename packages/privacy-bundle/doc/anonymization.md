@@ -147,3 +147,20 @@ apart from rotation, ready to share.
 It does not make a copy safe to publish. Names and streets are ordinary ones, and a combination may match a real
 person; free text other than the columns of the plan, files on disk, logs and search indexes are untouched. Keep
 an anonymized copy within the team, and delete it when it is no longer needed.
+
+### In Québec, the copy is still personal information
+
+Despite the name of the command, the copy is not anonymized in the sense of section 23 of the *Act respecting the
+protection of personal information in the private sector* (chapter P-39.1): its primary keys, the columns the plan does
+not name and the order of its rows are kept, so each row can be matched with production, and the person found again.
+It is at best de-identified information (section 12), and so still personal information:
+
+- a leak of the copy, such as a laptop lost or a dump shared by mistake, is a confidentiality incident to record in the
+  register ([incidents.md](incidents.md));
+- the copy never replaces the destruction of the information at the end of its retention period, the default way of
+  [retention.md](retention.md): a record whose purpose is served is destroyed in production, and the copies that hold it
+  are deleted with it;
+- an organisation that really anonymizes information, to use it after its purposes are served, follows the *Regulation
+  respecting the anonymization of personal information* (chapter A-2.1, r. 0.1) — purposes set beforehand, a qualified
+  person, an analysis of the re-identification risks, periodic reassessments — and records it in the register of
+  anonymizations ([anonymization-register.md](anonymization-register.md)). This command does none of that.

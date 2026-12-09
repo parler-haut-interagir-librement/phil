@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=58ef07b3964e2cb9568a7678cd9683e74b71be38f48c50fb23fd7a2cfb5e23bf -->
+<!-- phil-dev source-sha256=87f658435758f944e1da23cc056f4be627b4983861613d60781b93ff0ada3aed -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,7 +11,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.1.2-alpha.
 
-Tests seulement.
+### Ajouté
+
+- La page d'une fiche que la personne qu'elle concerne garde hors des moteurs de recherche reste hors du plan de site :
+  `SitemapRecords::add()` pour un fournisseur et `PopulateSitemap::addRecord()` pour un écouteur ajoutent la page d'une
+  fiche sauf si elle implémente `HasIndexingConsent` de phil/indexing-consent, désormais suggéré, et vaut `not_indexed`
+  ou `unlisted`. Voir [Les fiches gardées hors des moteurs de recherche](doc/fr/pages.md#les-fiches-gardées-hors-des-moteurs-de-recherche).
 
 ### Modifié
 

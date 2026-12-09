@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=336ae21f788f04c65388258bb2d541644258545ba2d73656382ae1e1634d2f3a -->
+<!-- phil-dev source-sha256=0c502d32b8349f5d2f78a6570dd46b5ebf261a68f29bef20b921c313d974e1cf -->
 # Anonymisation
 
 Une copie de la base de production est la meilleure donnée avec laquelle puisse travailler un développeur, un testeur
@@ -154,3 +154,20 @@ Elle ne rend pas une copie sûre à publier. Les noms et les rues sont des noms 
 peut correspondre à une personne réelle ; le texte libre hors des colonnes du plan, les fichiers sur le disque, les
 journaux et les index de recherche ne sont pas touchés. Gardez une copie anonymisée au sein de l'équipe, et supprimez-la
 quand on n'en a plus besoin.
+
+### Au Québec, la copie reste un renseignement personnel
+
+Malgré le nom de la commande, la copie n'est pas anonymisée au sens de l'article 23 de la *Loi sur la protection des
+renseignements personnels dans le secteur privé* (chapitre P-39.1) : ses clés primaires, les colonnes que le plan ne
+nomme pas et l'ordre de ses lignes sont gardés, si bien que chaque ligne se rapproche de la production, et la personne
+se retrouve. C'est au mieux un renseignement dépersonnalisé (article 12), donc toujours un renseignement personnel :
+
+- une fuite de la copie, comme un portable perdu ou un vidage partagé par erreur, est un incident de confidentialité à
+  inscrire au registre ([incidents.md](incidents.md)) ;
+- la copie ne remplace jamais la destruction du renseignement à la fin de sa durée de conservation, la voie par défaut
+  de [retention.md](retention.md) : un enregistrement dont la fin est accomplie est détruit en production, et les copies
+  qui le contiennent sont supprimées avec lui ;
+- une organisation qui anonymise vraiment des renseignements, pour s'en servir une fois leurs fins accomplies, suit le
+  *Règlement sur l'anonymisation des renseignements personnels* (chapitre A-2.1, r. 0.1) — fins établies d'avance,
+  personne compétente, analyse des risques de réidentification, réévaluations périodiques — et l'inscrit au registre
+  des anonymisations ([anonymization-register.md](anonymization-register.md)). Cette commande ne fait rien de cela.

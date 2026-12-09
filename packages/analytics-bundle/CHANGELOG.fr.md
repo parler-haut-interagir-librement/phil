@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cb908878d47174f910262e156aac3898b7dbaee039d7c6d754c17e87498f4b63 -->
+<!-- phil-dev source-sha256=9410143fd1985b29d57a6bcd852b9537bded967ad2eb2ef5705f27845935442a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,20 @@ Tous les changements notables de `phil/analytics-bundle` sont consignés dans ce
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.5-alpha.
+
+Documentation seulement.
+
+### Ajouté
+
+- [Cadre légal](doc/fr/legal-framework.md) : les compteurs ne relèvent pas de l'article 23 de la loi québécoise et de
+  son règlement sur l'anonymisation, puisque rien de personnel n'est recueilli pour les faire ; `counts()`, non masqué,
+  ne se publie que par `SmallNumberSuppression` ; l'adresse du client vient de `Request::getClientIp()` et des
+  mandataires de confiance, jamais d'un `X-Forwarded-For` brut ; la période de `ForgottenSalt` couvre les rotations de
+  l'heure au mois des autres outils.
+
+## 0.2.4-alpha - 2026-12-08
 
 ### Sécurité
 

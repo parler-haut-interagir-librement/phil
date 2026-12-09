@@ -71,3 +71,29 @@ public function __invoke(PopulateSitemap $event): void
 ```
 
 `$event->section` is the section asked for, or `null` for all of them.
+
+## Records kept out of search engines
+
+A page about a person — a profile, a listing in a directory, a post signed with a name — stays out of the sitemap when
+that person keeps it out of search engines. The record implements `HasIndexingConsent` of phil/indexing-consent
+(suggested): `not_indexed` and `unlisted` leave its page out, `listed` adds it. Add such a page through the record, from
+a listener or from a provider:
+
+```php
+#[AsEventListener]
+public function __invoke(PopulateSitemap $event): void
+{
+    foreach ($this->members->public() as $member) {
+        $event->addRecord($member, new Url($this->urls->generate('member_show', ['slug' => $member->slug], UrlGeneratorInterface::ABSOLUTE_URL)), 'members');
+    }
+}
+
+// In a provider, which receives the container only:
+SitemapRecords::add($urls, $member, new Url($location), 'members');
+```
+
+Both return whether the page was added. A record that does not implement `HasIndexingConsent` is listed, since nobody
+withdrew it; without phil/indexing-consent installed, no record can withdraw. A page added with `$event->urls->add()`
+or `$urls->add()` is not checked: pass the record. Leaving the page out of the sitemap does not keep a search engine
+from finding it by a link: the page also sends `noindex`, which `Indexing::robots()` gives for its `X-Robots-Tag` header
+or its `<meta name="robots">`.

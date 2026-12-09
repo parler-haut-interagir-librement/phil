@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c6667c72edb6b95388070577896f8233b80f3c77c4fa1239d85c30dccef1ce50 -->
+<!-- phil-dev source-sha256=15a755c37c5b70d4390c096f04aaec7803f270ef1390a230d5632584ce1bde56 -->
 # Points d'extension
 
 Toute interface du bundle est un contrat, sous `Phil\PrivacyBundle\Application\Contract`, ou sous
@@ -343,6 +343,18 @@ bundle est le défaut ; nommez-en un autre avec `email_tracking.store`. Voir [em
 | `save(EmailTrackingChoice $choice)` | Garde le choix à la place du précédent du membre ; un choix qui refuse les deux est gardé aussi. |
 | `forget(DataSubject $subject)` | Retire le choix du membre ; idempotent, puisqu'un effacement est rejoué. |
 | `store()` | Le nom du stockage, tel que le nomme le rapport d'effacement du module `email_tracking`. |
+
+## `AnonymizationRegister`
+
+L'endroit où est tenu le registre des anonymisations, quand `anonymization_register.enabled`. La table du bundle est le
+défaut ; nommez-en un autre avec `anonymization_register.store`. Voir [anonymization-register.md](anonymization-register.md).
+
+| Méthode | Contrat |
+|---|---|
+| `save(AnonymizationEntry $entry)` | Écrit la ligne à la place de celle du même identifiant. |
+| `find(string $id)` | La ligne, ou `null`. |
+| `all()` | Toutes les lignes, la plus ancienne d'abord. |
+| `dueBy(DateTimeImmutable $moment)` | Les lignes dont la prochaine réévaluation tombe le `$moment` ou avant, la plus en retard d'abord. |
 
 ## `Anonymizer`
 

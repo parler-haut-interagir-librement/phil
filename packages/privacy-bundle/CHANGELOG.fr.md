@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cfdda20e5e2007c9e810b4ad2ac929b9c22a153480fcf21f1d9f3ba986aab466 -->
+<!-- phil-dev source-sha256=63035f3ff7b65fd554ec8ba26134eebd7671a94cf9bdc981e627ee37bdc58e5d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,36 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.5.0-alpha.
+La prochaine version est la 0.6.0-alpha.
+
+Pour mettre à jour : rien, sauf si le registre des anonymisations est activé ; sa table vient alors avec le prochain
+`doctrine:migrations:diff`. `PrivacySchedule` prend une troisième fréquence, facultative.
+
+### Ajouté
+
+- Le registre des anonymisations du *Règlement sur l'anonymisation des renseignements personnels* du Québec
+  (chapitre A-2.1, r. 0.1, article 9), inactif par défaut (`anonymization_register.enabled`) : le port
+  `AnonymizationRegister`, la table `phil_privacy_anonymization` (`PrivacyTables::ANONYMIZATIONS`), et
+  `phil:privacy:anonymization` et `phil:privacy:anonymizations` pour inscrire et afficher chaque ligne — les
+  renseignements, leurs fins (article 3), la personne compétente qui supervise le processus (article 4), les techniques
+  et les mesures (article 6), les dates de l'analyse des risques de réidentification (article 7) et de ses
+  réévaluations (article 8). Une ligne sans analyse s'affiche comme non anonymisée ; la prochaine réévaluation vient
+  `reassess_every` (`P1Y`) après la dernière analyse, sauf si la ligne la fixe ; `--due` liste les réévaluations venues
+  et échoue s'il y en a une. Le calendrier `phil_privacy` avertit dans le journal de chaque réévaluation due, à
+  `reminder_frequency` (`1 day`). Le bundle ne calcule aucun risque. Voir
+  [Le registre des anonymisations](doc/fr/anonymization-register.md).
+
+### Modifié
+
+- La documentation de l'anonymisation, de la conservation, du choix d'un contrôle et du cadre légal dit qu'au Québec une
+  copie faite avec `phil:privacy:anonymize` n'est pas anonymisée au sens de l'article 23 du chapitre P-39.1 : elle garde
+  ses clés, reste un renseignement personnel, au mieux dépersonnalisé, sa fuite est un incident de confidentialité, et
+  elle ne remplace jamais la destruction, la voie par défaut. Voir
+  [Au Québec, la copie reste un renseignement personnel](doc/fr/anonymization.md#au-québec-la-copie-reste-un-renseignement-personnel).
+- Les brouillons des avis disent qui décide de l'avis au titulaire de l'autorité parentale d'une personne de moins de
+  quatorze ans, et ne donnent plus pour manquant le journal d'un incident, ajouté en 0.3.
+
+## 0.5.0-alpha - 2026-12-08
 
 Pour mettre à jour : lancez la migration qu'écrit `doctrine:migrations:diff`, qui élargit les colonnes d'identifiant des
 tables à 36 caractères ; les lignes déjà là gardent leurs 32, et les liens déjà envoyés restent valides. Une application

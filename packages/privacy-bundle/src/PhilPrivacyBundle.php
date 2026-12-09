@@ -139,6 +139,7 @@ final class PhilPrivacyBundle extends AbstractBundle
                 ->append(RightsConfiguration::guestRequests())
                 ->append(RightsConfiguration::erasureWorkflow())
                 ->append(RightsConfiguration::incidents())
+                ->append(RightsConfiguration::anonymizationRegister())
                 ->append(RightsConfiguration::emailTracking())
                 ->append(RightsConfiguration::rights())
                 ->append(RightsConfiguration::pages())

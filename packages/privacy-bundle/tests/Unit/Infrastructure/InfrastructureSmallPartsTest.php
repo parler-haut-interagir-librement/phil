@@ -12,6 +12,7 @@ use Phil\PrivacyBundle\Application\AccountDeletion\DeletionWorkflow;
 use Phil\PrivacyBundle\Application\Contract\DataSubjectUser;
 use Phil\PrivacyBundle\Application\Exception\MisconfiguredPrivacy;
 use Phil\PrivacyBundle\Application\Message\ProcessDueAccountDeletions;
+use Phil\PrivacyBundle\Application\Message\RemindAnonymizationReassessments;
 use Phil\PrivacyBundle\Application\Message\RunRetention;
 use Phil\PrivacyBundle\Application\PrivacyRights;
 use Phil\PrivacyBundle\Application\RetentionJob;
@@ -230,6 +231,15 @@ final class InfrastructureSmallPartsTest extends TestCase
     {
         self::assertCount(1, new PrivacySchedule('15 minutes', null)->getSchedule()->getRecurringMessages());
         self::assertCount(1, new PrivacySchedule(null, '1 day')->getSchedule()->getRecurringMessages());
+    }
+
+    public function testTheScheduleRemindsOfTheReassessmentsAtTheirFrequency(): void
+    {
+        $messages = array_values(new PrivacySchedule(null, null, '1 week')->getSchedule()->getRecurringMessages());
+
+        self::assertCount(1, $messages);
+        self::assertSame('every 1 week', (string) $messages[0]->getTrigger());
+        self::assertInstanceOf(RemindAnonymizationReassessments::class, iterator_to_array($messages[0]->getMessages(new MessageContext('x', 'y', $messages[0]->getTrigger(), new DateTimeImmutable())))[0]);
     }
 
     private function deletions(RecordingEraser $eraser, MockClock $clock, MemoryExportArchive $archive): AccountDeletions

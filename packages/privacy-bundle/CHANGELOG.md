@@ -6,6 +6,36 @@ All notable changes to `phil/privacy-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.6.0-alpha.
+
+To update: nothing, unless the register of anonymizations is turned on; its table then comes with the next
+`doctrine:migrations:diff`. `PrivacySchedule` takes a third, optional frequency.
+
+### Added
+
+- The register of anonymizations of the Québec *Regulation respecting the anonymization of personal information*
+  (chapter A-2.1, r. 0.1, section 9), off by default (`anonymization_register.enabled`): the port
+  `AnonymizationRegister`, the table `phil_privacy_anonymization` (`PrivacyTables::ANONYMIZATIONS`), and
+  `phil:privacy:anonymization` and `phil:privacy:anonymizations` to record and print each line — the information, its
+  purposes (section 3), the qualified person who supervises the process (section 4), the techniques and measures
+  (section 6), the dates of the analysis of the re-identification risks (section 7) and of its reassessments
+  (section 8). A line without an analysis is shown as not anonymized; the next reassessment comes `reassess_every`
+  (`P1Y`) after the last analysis, unless the line sets it; `--due` lists the reassessments that have come and fails
+  when there is one. The schedule `phil_privacy` warns in the log about each reassessment due, at `reminder_frequency`
+  (`1 day`). The bundle computes no risk. See [The register of anonymizations](doc/anonymization-register.md).
+
+### Changed
+
+- The documentation of the anonymization, of the retention, of the choice of a control and of the legal framework says
+  that in Québec a copy made with `phil:privacy:anonymize` is not anonymized in the sense of section 23 of chapter
+  P-39.1: it keeps its keys, stays personal information, at best de-identified, its leak is a confidentiality incident,
+  and it never replaces destruction, the default way. See
+  [In Québec, the copy is still personal information](doc/anonymization.md#in-québec-the-copy-is-still-personal-information).
+- The drafts of the notices say who decides the notice to the holder of parental authority of a person under fourteen,
+  and no longer list as missing the journal of an incident, added in 0.3.
+
 ## 0.5.0-alpha - 2026-12-08
 
 To update: run the migration `doctrine:migrations:diff` writes, which widens the identifier columns of the tables to
