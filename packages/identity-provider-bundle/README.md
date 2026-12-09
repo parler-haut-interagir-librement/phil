@@ -36,6 +36,7 @@ people — no address of their connection, no token of a federated provider — 
 | Phone number verified by a text message, through the Notifier component or an `SmsSender` of your own | Implemented and tested |
 | Step-up on Symfony 8.2: `PHIL_STEP_UP`, `AuthenticationMethodBadge` proofs (RFC 8176), `requestReAuthentication()` | Implemented and tested |
 | Devices and sessions: list, one or all closed from another device, risky sign-in warned | Implemented and tested |
+| Recent activity: sign-ins, devices and sensitive changes of the account, read back from the audit trail | Implemented and tested |
 | Federated identities through the port `ExternalProvider`, linked without merging on an unverified address | Implemented and tested |
 | OpenID Connect provider: discovery, JWKS with rotation, signing keys from the database, files or a hardware security module, keys loaded once, code flow with PKCE, refresh rotation, userinfo, revocation, introspection, logout, back-channel logout, opaque and pairwise subjects, consent | Implemented and tested |
 | Doctrine stores on SQLite, MySQL 8.4 and PostgreSQL 17; memory stores for tests | Implemented and tested |
@@ -58,6 +59,7 @@ people — no address of their connection, no token of a federated provider — 
 | [Sign-in links and phone numbers](doc/links-and-sms.md) | The `login_link` authenticator and the verification by text message. |
 | [Step-up](doc/step-up.md) | `PHIL_STEP_UP` on the sudo mode of Symfony Security 8.2, and the re-authentication page. |
 | [Devices and sessions](doc/sessions.md) | Sessions tied to rows, closed from another device; risky sign-ins. |
+| [Recent activity](doc/activity.md) | The page of an account's sign-ins, devices and sensitive changes, read from `phil/audit-bundle` or a log of yours. |
 | [Federated providers](doc/external-providers.md) | The port `ExternalProvider` and the rules that link identities to accounts. |
 | [OpenID Connect provider](doc/oidc-provider.md) | Endpoints, clients and how they authenticate — `private_key_jwt` included —, tokens and their families, refresh tokens bound to the session, resources, the `client_credentials` grant, key sources and their rotation, consent, logout. |
 | [Threat model](doc/threat-model.md) | Assets, trust boundaries, what the bundle defends against and how, open risks. |

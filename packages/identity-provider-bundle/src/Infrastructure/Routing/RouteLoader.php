@@ -7,6 +7,7 @@ namespace Phil\IdentityProviderBundle\Infrastructure\Routing;
 use Override;
 use Phil\IdentityProviderBundle\Application\Modules;
 use Phil\IdentityProviderBundle\Infrastructure\Http\AccountController;
+use Phil\IdentityProviderBundle\Infrastructure\Http\ActivityController;
 use Phil\IdentityProviderBundle\Infrastructure\Http\AuthenticatorRouteController;
 use Phil\IdentityProviderBundle\Infrastructure\Http\ExternalController;
 use Phil\IdentityProviderBundle\Infrastructure\Http\LoginLinkController;
@@ -115,6 +116,10 @@ final class RouteLoader extends Loader
             $add(SessionController::PAGE, '/account/sessions', [SessionController::class, 'page'], ['GET']);
             $add('phil_identity_provider_sessions_close', '/account/sessions/{id}/close', [SessionController::class, 'close'], ['POST'], ['id' => '[A-Za-z0-9_-]{43}']);
             $add('phil_identity_provider_sessions_close_others', '/account/sessions/close-others', [SessionController::class, 'closeOthers'], ['POST']);
+        }
+
+        if ($this->modules->has(Modules::ACTIVITY)) {
+            $add(ActivityController::PAGE, '/account/activity', [ActivityController::class, 'page'], ['GET']);
         }
 
         if ($this->modules->has(Modules::STEP_UP)) {

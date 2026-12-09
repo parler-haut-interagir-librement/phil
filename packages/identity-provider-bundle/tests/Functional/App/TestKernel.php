@@ -11,6 +11,7 @@ use Phil\IdentityProviderBundle\Infrastructure\DependencyInjection\IdentityProvi
 use Phil\IdentityProviderBundle\Infrastructure\Security\ExternalAuthenticator;
 use Phil\IdentityProviderBundle\Infrastructure\Security\OneTimeCodeAuthenticator;
 use Phil\IdentityProviderBundle\Infrastructure\Security\PasskeyAuthenticator;
+use Phil\IdentityProviderBundle\Tests\Unit\Fixture\MemoryActivity;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\RecordingSms;
 use Psr\Log\NullLogger;
 use RecursiveDirectoryIterator;
@@ -25,6 +26,8 @@ use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
+
+use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
 /**
  * An application as small as the bundle needs, with every module on: FrameworkBundle with sessions, CSRF, the mailer
@@ -137,6 +140,7 @@ final class TestKernel extends Kernel
         $container->services()->set('logger', NullLogger::class);
         $container->services()->set('clock', MockClock::class)->public();
         $container->services()->set('test.sms', RecordingSms::class)->public();
+        $container->services()->set('test.activity', MemoryActivity::class)->args([service('clock')])->public();
         $container->services()->set(FakeProvider::class)->tag('phil_identity_provider.external_provider');
 
         $container->extension('doctrine', [

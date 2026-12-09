@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a297288bdc7f7435979a0bdec812c867a8ad3122bc788a7d2a943620debe624c -->
+<!-- phil-dev source-sha256=2b24e70e1e1306591f9bee994c4de3ae80718c7b631b37bbc39aad18cec4103c -->
 # Référence
 
 ## Types publics
@@ -18,13 +18,15 @@
 | `Application\SecondFactors` | L'application d'authentification et les codes de récupération. |
 | `Application\PhoneVerification` | La vérification d'un numéro de téléphone. |
 | `Application\Sessions` | Les sessions ouvertes d'un compte. |
+| `Application\Activity\RecentActivity`, `ActivityEntry`, `ActivityKind` | L'activité récente d'un compte, ses événements et leurs groupes. |
+| `Infrastructure\Audit\AuditBundleActivityLog` | Les événements relus dans `phil/audit-bundle`. |
 | `Application\ExternalIdentities`, `Application\ExternalIdentity`, `Application\ExternalSignIn` | Les identités fédérées et les comptes qu'elles connectent. |
 | `Application\Oidc\FileSigningKeys` | Les clés de signature lues dans des fichiers. |
 | `Application\Oidc\Authorization`, `Tokens`, `SigningKeys`, `ClientRegistry`, `ClientAssertions`, `Claims`, `UserClaims`, `LogoutTokens`, `Subjects`, `ProviderSettings` | Le fournisseur OpenID Connect. |
 | `Application\AccountUser` | Le compte tel que Symfony Security le voit. |
 | `Application\Modules` | Les modules activés. |
 | `Application\Journal`, `Application\Event\IdentityEvent`, `Application\Event\IdentityEventType` | Les événements, écrits dans la piste d'audit et répartis. |
-| `Application\Contract\SecretCipher`, `ChallengeStore`, `SmsSender`, `AccountMailer`, `AuditRecorder`, `Transactions`, `LinkOrigin`, `ClaimsProvider`, `LogoutNotifier`, `AccountIdGenerator`, `AddressCanonicalizer`, `SigningKeySource`, `Signer` | Les ports. |
+| `Application\Contract\SecretCipher`, `ChallengeStore`, `SmsSender`, `AccountMailer`, `AuditRecorder`, `ActivityLog`, `Transactions`, `LinkOrigin`, `ClaimsProvider`, `LogoutNotifier`, `AccountIdGenerator`, `AddressCanonicalizer`, `SigningKeySource`, `Signer` | Les ports. |
 | `Infrastructure\Routing\RouterLinkOrigin` | Les liens des courriels générés sur `public_origin`, et le démarrage refusé en `prod` sans lui ni `framework.trusted_hosts`. |
 | `Infrastructure\Security\RegistrationRateLimiter` | Les limites de l'inscription et le délai entre deux courriels de vérification. |
 | `Infrastructure\DependencyInjection\LoginLinkPostOnlyPass` | `check_post_only` activé sur l'authentificateur `login_link` de la route de vérification du bundle. |
@@ -69,6 +71,7 @@
 | `sms` | `_phone` `/account/phone`, `_phone_start`, `_phone_confirm`, `_phone_remove` |
 | `sessions` | `_sessions` `/account/sessions`, `_sessions_close`, `_sessions_close_others`, `_consent_withdraw` avec `oidc` |
 | `step_up` | `_reauthenticate` `/reauthenticate` |
+| `activity` | `_activity` `/account/activity` |
 | `external` | `_external` `/account/identities`, `_external_unlink`, `_external_start` `/login/with/{provider}`, `_external_callback` `/login/with/{provider}/callback` |
 | `oidc` | `_oidc_discovery`, `_oidc_jwks`, `_oidc_authorize`, `_oidc_consent`, `_oidc_token`, `_oidc_revoke`, `_oidc_introspect`, `_oidc_userinfo`, `_oidc_end_session` |
 

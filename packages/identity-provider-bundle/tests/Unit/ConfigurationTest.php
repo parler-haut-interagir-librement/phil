@@ -179,6 +179,7 @@ final class ConfigurationTest extends TestCase
             'decrypter' => 'key_management.decrypter',
         ],
         'audit' => 'auto',
+        'activity' => ['log' => 'auto', 'days' => 90, 'limit' => 50],
     ];
 
     public function testTheDefaults(): void
@@ -228,6 +229,8 @@ final class ConfigurationTest extends TestCase
         yield 'oidc.client_authentication.assertion_max_lifetime' => [['oidc', 'client_authentication', 'assertion_max_lifetime'], 1, 3600];
         yield 'oidc.session_max_age' => [['oidc', 'session_max_age'], 1, null];
         yield 'oidc.backchannel_logout.timeout' => [['oidc', 'backchannel_logout', 'timeout'], 1, 30];
+        yield 'activity.days' => [['activity', 'days'], 1, 3660];
+        yield 'activity.limit' => [['activity', 'limit'], 1, 500];
     }
 
     public function testTheExtraScopesAreTokensOfPrintableCharacters(): void

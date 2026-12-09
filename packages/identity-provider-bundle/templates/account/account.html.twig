@@ -65,6 +65,7 @@
             {% if 'totp' in modules %}<li><a href="{{ path('phil_identity_provider_totp') }}">{{ 'title.totp'|trans({}, d) }}</a></li>{% endif %}
             {% if 'sms' in modules %}<li><a href="{{ path('phil_identity_provider_phone') }}">{{ 'title.phone'|trans({}, d) }}</a></li>{% endif %}
             {% if 'sessions' in modules %}<li><a href="{{ path('phil_identity_provider_sessions') }}">{{ 'title.sessions'|trans({}, d) }}</a></li>{% endif %}
+            {% if 'activity' in modules %}<li><a href="{{ path('phil_identity_provider_activity') }}">{{ 'title.activity'|trans({}, d) }}</a></li>{% endif %}
             {% if 'external' in modules %}<li><a href="{{ path('phil_identity_provider_external') }}">{{ 'title.external'|trans({}, d) }}</a></li>{% endif %}
         </ul>
     </nav>

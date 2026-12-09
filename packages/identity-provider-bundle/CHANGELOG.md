@@ -25,6 +25,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Added
 
 - `Application\Contract\AfterResponse`, and the optional arguments `afterResponse` of `Accounts` and `AccountLinks`.
+- The recent activity page, `/account/activity` (route `phil_identity_provider_activity`): the sign-ins and failed
+  attempts, devices and methods, and sensitive changes of the account over the last `activity.days` days, at most
+  `activity.limit`, the latest first, each with its group, its date and the device of its session while it is open,
+  linked from the account page. It reads what the bundle already writes to `phil/audit-bundle`, through
+  `AuditBundleActivityLog`, or an `Application\Contract\ActivityLog` of the application named in `activity.log`; the
+  module `activity` is on only when there is a log to read. `RecentActivity`, `ActivityEntry`, `ActivityKind` and
+  `IdentityEventType::activityKind()`, which says where each event goes.
 
 ## 0.5.0-alpha - 2026-12-08
 

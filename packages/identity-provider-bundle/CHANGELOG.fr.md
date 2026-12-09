@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=339622924564c256a0c3f17b72c6ae918ded99add7336ad1366bda797ae9d23f -->
+<!-- phil-dev source-sha256=ca68cb782ccd090b1f416518f53e5c2e476dcce00ff0e812df8ff5d6e54506f1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -27,6 +27,13 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 ### Ajouté
 
 - `Application\Contract\AfterResponse`, et les arguments facultatifs `afterResponse` d'`Accounts` et d'`AccountLinks`.
+- La page d'activité récente, `/account/activity` (route `phil_identity_provider_activity`) : les connexions et
+  tentatives échouées, les appareils et méthodes, et les changements sensibles du compte sur les `activity.days`
+  derniers jours, au plus `activity.limit`, le plus récent d'abord, chacun avec son groupe, sa date et l'appareil de sa
+  session tant qu'elle est ouverte, liée depuis la page du compte. Elle lit ce que le paquet écrit déjà dans
+  `phil/audit-bundle`, par `AuditBundleActivityLog`, ou un `Application\Contract\ActivityLog` de l'application nommé
+  dans `activity.log` ; le module `activity` n'est actif que s'il y a un journal à lire. `RecentActivity`,
+  `ActivityEntry`, `ActivityKind` et `IdentityEventType::activityKind()`, qui dit où va chaque événement.
 
 ## 0.5.0-alpha - 2026-12-08
 

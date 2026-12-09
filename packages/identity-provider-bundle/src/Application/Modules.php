@@ -32,7 +32,12 @@ final readonly class Modules
 
     public const string OIDC = 'oidc';
 
-    public const array ALL = [self::ACCOUNTS, self::PASSWORD, self::PASSKEYS, self::TOTP, self::RECOVERY_CODES, self::LOGIN_LINK, self::SMS, self::SESSIONS, self::STEP_UP, self::EXTERNAL, self::OIDC];
+    /**
+     * The recent activity page: not a switch of the configuration, but on when `activity.log` finds a log to read.
+     */
+    public const string ACTIVITY = 'activity';
+
+    public const array ALL = [self::ACCOUNTS, self::PASSWORD, self::PASSKEYS, self::TOTP, self::RECOVERY_CODES, self::LOGIN_LINK, self::SMS, self::SESSIONS, self::STEP_UP, self::EXTERNAL, self::OIDC, self::ACTIVITY];
 
     /**
      * @param list<string> $enabled

@@ -6,6 +6,13 @@ All notable changes to `phil/audit-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- The reading guide shows the recent events of an account: a query by actor, segment and action prefix over a period,
+  read with `each()` and stopped early, as `phil/identity-provider-bundle` reads its recent activity page.
+
 ## 0.1.3-alpha - 2026-12-08
 
 ### Changed

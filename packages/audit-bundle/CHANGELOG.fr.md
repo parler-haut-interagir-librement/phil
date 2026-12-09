@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cb5c562817445224d2f4ad2bf883d557fe43421cff766a847b834a0e356fc3d1 -->
+<!-- phil-dev source-sha256=89d7d7334c2d9174d4d0646eb821d5ee14392ccbb99da915174a6a9bb90a4eb3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.3-alpha.
+### Ajouté
+
+- Le guide de lecture montre les événements récents d'un compte : une requête par acteur, segment et préfixe d'action
+  sur une période, lue avec `each()` et arrêtée tôt, comme `phil/identity-provider-bundle` lit sa page d'activité
+  récente.
+
+## 0.1.3-alpha - 2026-12-08
 
 ### Modifié
 

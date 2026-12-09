@@ -192,12 +192,17 @@ final class AccountFlowTest extends FunctionalTestCase
         self::assertStringContainsString('ada@example.com', $crawler->filter('main')->text());
         self::assertCount(1, $crawler->filter('a[href="/account/passkeys"]'));
         self::assertCount(1, $crawler->filter('a[href="/account/sessions"]'));
+        // No trail to read back, no recent activity: neither its link nor its address.
+        self::assertCount(0, $crawler->filter('a[href="/account/activity"]'));
 
         $this->client->submit($crawler->selectButton('Save')->form(['name' => 'Ada Lovelace']));
         self::assertResponseRedirects('/account?saved=1', 303);
         $this->client->followRedirect();
         self::assertSelectorTextContains('[role="status"]', 'saved');
         self::assertSame('Ada Lovelace', $accounts->findByEmail('ada@example.com')?->displayName());
+
+        $this->client->request('GET', '/account/activity');
+        self::assertResponseStatusCodeSame(404);
     }
 
     public function testADisabledOrUnverifiedAccountDoesNotSignIn(): void

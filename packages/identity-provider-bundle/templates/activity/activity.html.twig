@@ -1,0 +1,36 @@
+{#
+ # The recent activity of the account, the latest first: what happened, its group, its date, the device of its session
+ # while that session is open, and this session marked; then where to go when something was not the owner.
+ #}
+{% extends layout %}
+{% set d = 'phil_identity_provider' %}
+
+{% block title %}{{ 'title.activity'|trans({}, d) }}{% endblock %}
+
+{% block content %}
+    <h1>{{ 'title.activity'|trans({}, d) }}</h1>
+    {% if entries is empty %}
+        <p>{{ 'activity.none'|trans({}, d) }}</p>
+    {% else %}
+        <ol>
+            {% for entry in entries %}
+                {% set session = entry.session %}
+                {% set detail = entry.fields.provider ?? entry.fields.client ?? null %}
+                <li data-kind="{{ entry.kind.value }}"{% if session is not null and session == current %} aria-current="true"{% endif %}>
+                    <strong>{{ ('activity.' ~ entry.type.value)|trans({}, d) }}</strong>
+                    {% if detail is not null %}({{ detail }}){% endif %}
+                    — {{ ('activity.kind.' ~ entry.kind.value)|trans({}, d) }}
+                    — <time datetime="{{ entry.at|date('Y-m-d\\TH:i:s\\Z', 'UTC') }}">{{ entry.at|date('Y-m-d H:i') }}</time>
+                    {% if session is not null and devices[session] is defined %}— {{ devices[session] }}{% endif %}
+                    {% if session is not null and session == current %}— {{ 'session.current'|trans({}, d) }}{% endif %}
+                </li>
+            {% endfor %}
+        </ol>
+    {% endif %}
+
+    <p>{{ 'activity.not_you'|trans({}, d) }}</p>
+    <ul>
+        <li><a href="{{ path('phil_identity_provider_account') }}">{{ 'title.account'|trans({}, d) }}</a></li>
+        {% if phil_identity_module('sessions') %}<li><a href="{{ path('phil_identity_provider_sessions') }}">{{ 'title.sessions'|trans({}, d) }}</a></li>{% endif %}
+    </ul>
+{% endblock %}

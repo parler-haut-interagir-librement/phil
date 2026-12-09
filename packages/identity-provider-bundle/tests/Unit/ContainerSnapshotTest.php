@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\IdentityProviderBundle\Tests\Unit;
 
+use Phil\AuditBundle\Application\AuditLog;
 use Phil\AuditBundle\Application\AuditTrail;
 use Phil\IdentityProviderBundle\Infrastructure\DependencyInjection\IdentityProviderServices;
 use Phil\IdentityProviderBundle\Infrastructure\DependencyInjection\KeyAndAttestationServices;
@@ -26,17 +27,28 @@ use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 #[CoversClass(PhilIdentityProviderBundle::class)]
 final class ContainerSnapshotTest extends TestCase
 {
+    /** What phil/audit-bundle registered before the bundle loads: nothing, its trail alone, or its trail and its log. */
+    private const string NO_AUDIT = 'none';
+
+    private const string TRAIL = 'trail';
+
+    private const string TRAIL_AND_LOG = 'trail and log';
+
     /**
      * @param array<string, mixed> $config
      */
     #[DataProvider('configurations')]
-    public function testTheWiring(string $name, array $config, bool $audit): void
+    public function testTheWiring(string $name, array $config, string $audit): void
     {
         $container = new ContainerBuilder();
         $container->setParameter('kernel.environment', 'test');
 
-        if ($audit) {
+        if (self::NO_AUDIT !== $audit) {
             $container->setDefinition(AuditTrail::class, new Definition(AuditTrail::class));
+        }
+
+        if (self::TRAIL_AND_LOG === $audit) {
+            $container->setDefinition(AuditLog::class, new Definition(AuditLog::class));
         }
 
         $extension = new PhilIdentityProviderBundle()->getContainerExtension();
@@ -54,11 +66,11 @@ final class ContainerSnapshotTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{string, array<string, mixed>, bool}>
+     * @return iterable<string, array{string, array<string, mixed>, string}>
      */
     public static function configurations(): iterable
     {
-        yield 'defaults' => ['defaults', [], false];
+        yield 'defaults' => ['defaults', [], self::NO_AUDIT];
 
         yield 'everything-memory' => ['everything-memory', [
             'store' => 'memory',
@@ -67,6 +79,7 @@ final class ContainerSnapshotTest extends TestCase
             'oidc' => ['issuer' => 'https://example.com', 'algorithm' => 'ES256', 'allow_localhost' => true],
             'secrets' => ['kms_key' => 'identity'],
             'audit' => 'app.audit',
+            'activity' => ['log' => 'app.activity', 'days' => 30, 'limit' => 20],
             'mailer' => ['from' => 'no-reply@example.com'],
             'password' => ['breach_check' => true, 'min_score' => 3, 'http_client' => 'app.http'],
             'sms' => ['sender' => 'app.sms', 'from' => 'ACME', 'message' => 'Code {code}', 'lifetime' => 300, 'attempts' => 3],
@@ -76,7 +89,7 @@ final class ContainerSnapshotTest extends TestCase
             'registration' => false,
             'require_verified_email' => true,
             'default_target' => '/home',
-        ], false];
+        ], self::NO_AUDIT];
 
         yield 'everything-doctrine' => ['everything-doctrine', [
             'entity_manager' => 'tenant',
@@ -96,7 +109,7 @@ final class ContainerSnapshotTest extends TestCase
             'secrets' => ['kms_key' => 'identity', 'encrypter' => 'app.encrypter', 'decrypter' => 'app.decrypter'],
             'public_origin' => 'https://accounts.example.com',
             'registration' => ['rate_limit' => ['per_ip' => ['limit' => 3, 'interval' => '10 minutes'], 'per_address' => ['limit' => 2, 'interval' => '1 day'], 'resend_delay' => '2 minutes']],
-        ], true];
+        ], self::TRAIL_AND_LOG];
 
         yield 'second-factors-and-oidc-only' => ['second-factors-and-oidc-only', [
             'store' => 'memory',
@@ -105,7 +118,7 @@ final class ContainerSnapshotTest extends TestCase
             'secrets' => ['allow_plaintext_secrets' => true],
             'audit' => 'none',
             'registration' => ['rate_limit' => false],
-        ], false];
+        ], self::TRAIL_AND_LOG];
 
         yield 'stored-links-files-and-uuids' => ['stored-links-files-and-uuids', [
             'store' => 'memory',
@@ -116,8 +129,10 @@ final class ContainerSnapshotTest extends TestCase
             'passkeys' => ['rp_id' => 'example.com', 'origins' => ['https://example.com'], 'attestation' => ['conveyance' => 'direct', 'denied_aaguids' => ['01234567-89ab-cdef-0123-456789abcdef'], 'backup' => 'forbidden']],
             'oidc' => ['issuer' => 'https://example.com', 'algorithm' => 'EdDSA', 'signing_keys' => ['source' => 'file', 'sealed' => true, 'files' => ['/keys/current.sealed', ['path' => '/keys/previous.sealed', 'kid' => 'previous']]]],
             'secrets' => ['kms_key' => 'identity'],
-        ], false];
+        ], self::NO_AUDIT];
 
-        yield 'audit-auto-with-the-trail' => ['audit-auto-with-the-trail', ['store' => 'memory'], true];
+        yield 'audit-auto-with-the-trail' => ['audit-auto-with-the-trail', ['store' => 'memory'], self::TRAIL];
+
+        yield 'activity-off-with-the-log' => ['activity-off-with-the-log', ['store' => 'memory', 'activity' => ['log' => 'none']], self::TRAIL_AND_LOG];
     }
 }
