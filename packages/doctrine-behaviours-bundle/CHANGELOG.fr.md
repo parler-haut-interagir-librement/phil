@@ -18,8 +18,6 @@ La prochaine version est la 0.3.2-alpha.
 
 ## 0.3.1-alpha - 2026-12-08
 
-La prochaine version est la 0.3.1-alpha.
-
 ### Sécurité
 
 - Exige `phil/doctrine-behaviours` 0.3.2-alpha, dont `Tree::children()` et `Tree::descendants()` échappent les jokers du

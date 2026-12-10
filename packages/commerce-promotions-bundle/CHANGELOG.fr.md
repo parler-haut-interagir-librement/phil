@@ -18,8 +18,6 @@ La prochaine version est la 0.1.5-alpha.
 
 ## 0.1.4-alpha - 2026-12-08
 
-La prochaine version est la 0.1.4-alpha.
-
 ### Sécurité
 
 - Exige `phil/commerce-bundle` 0.5.5-alpha, dont le webhook de paiement refuse un corps annoncé trop long avant de le
