@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=33c61df72dfa2d4d2e7a785a5e4cb0c26a51aa38ec115a084c8a4dde25f0200a -->
+<!-- phil-dev source-sha256=2314d278c4dc7b1ce41f77ef9977f75d6b64ff4da227bb643ca09dde62b803c6 -->
 # phil/forum-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/forum-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/forum-bundle)
@@ -49,7 +49,8 @@ aucun état entre les requêtes et s'exécute dans un worker.
 | L'oubli d'un membre effacé | Implémenté et testé |
 | Fils reflétés dans un canal de clavardage | Non écrit |
 | Brouillons gardés sur le serveur par phil/forms-autosave | Non écrit |
-| Contrôleurs, formulaires et gabarits | Non écrit : l'application produit le rendu des forums |
+| Gabarits Twig des fils d'un forum et d'un fil, en anglais et en français | Implémenté et testé |
+| Contrôleurs et formulaires | Non écrit : l'application affiche les gabarits depuis ses propres contrôleurs |
 
 ## Documentation
 
@@ -58,6 +59,7 @@ aucun état entre les requêtes et s'exécute dans un worker.
 | [Installation](doc/fr/installation.md) | Les prérequis, l'installation, les paquets facultatifs, les tables. |
 | [Configuration](doc/fr/configuration.md) | Chaque option, avec un exemple. |
 | [Utiliser les forums](doc/fr/forums.md) | Forums, fils, réponses, votes, pages, marques de lecture, modération, fusions et scissions, minuteries, nouveaux comptes, événements, effacement. |
+| [Gabarits](doc/fr/templates.md) | Les gabarits Twig des fils d'un forum et d'un fil, leurs variables et leurs blocs. |
 | [Points d'extension](doc/fr/extension-points.md) | Les services à remplacer, les événements, et quand c'est stable. |
 | [Tests](doc/fr/testing.md) | Les tests du bundle, et comment tester le code qui utilise les forums. |
 | [Référence](doc/fr/reference.md) | Chaque classe et chaque service du bundle. |

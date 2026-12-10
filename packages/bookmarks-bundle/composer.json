@@ -1,6 +1,6 @@
 {
     "name": "phil/bookmarks-bundle",
-    "description": "Let members save what they want to come back to, in Symfony: private bookmarks on any content, lists shared by secret link, notes, dated reminders.",
+    "description": "Let members save what they want to come back to, in Symfony: private bookmarks on any content, lists shared by secret link, notes, reminders, browser bookmark files, Twig pages.",
     "license": "MIT",
     "type": "symfony-bundle",
     "keywords": [
@@ -35,10 +35,14 @@
         "doctrine/dbal": "^4.6",
         "phpunit/phpunit": "^13.4",
         "symfony/cache": "^8.2",
-        "symfony/console": "^8.2"
+        "symfony/console": "^8.2",
+        "symfony/translation": "^8.2",
+        "symfony/twig-bridge": "^8.2",
+        "twig/twig": "^3.31.1"
     },
     "suggest": {
-        "symfony/console": "Sends the reminders that are due with the command phil:bookmarks:remind."
+        "symfony/console": "Sends the reminders that are due with the command phil:bookmarks:remind.",
+        "symfony/twig-bundle": "For the templates of the bookmarks, the shared lists, the import and the bookmark button"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,

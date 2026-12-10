@@ -1,0 +1,43 @@
+{#
+    The comparison of two revisions of a page, from Revisions::compareHtml(). The application renders it from its own
+    controller:
+      page            the Page
+      from            the older Revision, from Revisions::revision()
+      to              the newer Revision
+      diff_html       the comparison in HTML, from Revisions::compareHtml(), written as it is: the blocks of the newer
+                      revision, the words changed in <ins> and <del>
+      page_route      the route of a page, given wiki and slug; phil_wiki_page by default
+      history_url     the address of the history; none by default
+      names           the names shown for member identifiers; the identifier when absent
+      layout          a layout defining the "head", "title" and "content" blocks; the bundle's own by default
+#}
+{% extends layout|default('@PhilWiki/layout.html.twig') %}
+
+{% trans_default_domain 'phil_wiki' %}
+
+{% set names = names|default({}) %}
+{% set heading = 'compare.title'|trans({title: page.title, from: from.number, to: to.number}) %}
+
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    <h1>{{ heading }}</h1>
+    <p>
+        <a href="{{ path(page_route|default('phil_wiki_page'), {wiki: page.wiki, slug: page.slug}) }}">{{ 'history.back'|trans }}</a>
+        {% if history_url is defined %}· <a href="{{ history_url }}">{{ 'page.history'|trans }}</a>{% endif %}
+    </p>
+
+    <dl>
+        {% for revision in [from, to] %}
+            <dt>{{ 'page.revision'|trans({number: revision.number}) }}</dt>
+            <dd>
+                {{ names[revision.author]|default(revision.author) }},
+                <time datetime="{{ revision.savedAt|date('Y-m-d\\TH:i:sP') }}">{{ revision.savedAt|date('Y-m-d H:i') }}</time>
+                {% if revision.summary is not empty %}· <q>{{ revision.summary }}</q>{% endif %}
+            </dd>
+        {% endfor %}
+    </dl>
+
+    <p>{{ 'compare.legend'|trans }}</p>
+    <div>{{ diff_html|raw }}</div>
+{% endblock %}

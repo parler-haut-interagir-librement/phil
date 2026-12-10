@@ -16,7 +16,8 @@ use Phil\WikiBundle\Domain\Model\Page;
 interface WikiPolicyInterface
 {
     /**
-     * @param Page|null $page the page acted on; null when creating a page or listing the wiki
+     * @param Page|null $page the page acted on — when creating one, the page about to be created, not saved yet —; null
+     *                        when listing the wiki
      */
     public function allows(WikiAction $action, ?string $member, string $wiki, ?Page $page = null): bool;
 }

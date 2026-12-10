@@ -10,6 +10,7 @@ change them, and its CHANGELOG says how.
 | Refuse replies between members another way | Alias `Application\Contract\InteractionsInterface` to your own service |
 | Keep the forums elsewhere | Alias `Domain\Contract\ForumRepositoryInterface` to your own service; the contract tests of `tests/Unit/Infrastructure/RepositoryContract.php` describe what it must do |
 | Weigh the votes and the age otherwise | Name a `Phil\Ranking\Ranker` service under `ranker` |
+| Render the pages | Render `@PhilForum/threads.html.twig` and `thread.html.twig` from your controllers, see [Templates](templates.md), or read `ForumPages` in your own templates |
 | React to a change | Listen to the events of `Domain\Event`: notifications, search, activity feeds |
 | Run the maintenance on your own schedule | Call `Application\ForumMaintenance`, or run `phil:forum:maintain` |
 

@@ -1,0 +1,114 @@
+{#
+    A page of a thread, from ForumPages::page(). The application renders it from its own controller, after redirecting
+    the address of a merged thread when page.redirected is true:
+      page            the ThreadPage
+      voted           the posts the reader voted for, from ForumPages::votedBy(); none by default
+      sort_urls       the address of each other order, by the value of its PostSort; no choice by default
+      forum_url       the address of the thread's forum, for a link back; none by default
+      names           the names shown for member identifiers; the identifier when absent
+      previous_url    the address of the previous page of replies, when there is one
+      next_url        the address of the next page of replies, when there is one
+      layout          a layout defining the "head", "title" and "content" blocks; the bundle's own by default
+    The application overrides "post_body" to render a body in its own format, from the "post" variable: by default the
+    body shows as plain text. It puts its vote, reply and moderation forms, with their CSRF tokens, in "post_actions"
+    and "thread_actions", and its reply form in "reply_form", shown only while the thread takes replies. A reply keeps
+    the post it answers: when that post is on the page, the reply links to it.
+#}
+{% extends layout|default('@PhilForum/layout.html.twig') %}
+
+{% trans_default_domain 'phil_forum' %}
+
+{% set thread = page.thread %}
+{% set names = names|default({}) %}
+{% set voted = voted|default([]) %}
+{% set on_page = [thread.id] %}
+{% for each in page.posts %}{% set on_page = on_page|merge([each.id]) %}{% endfor %}
+
+{% block title %}{{ thread.title }}{% endblock %}
+
+{% block content %}
+    {% if forum_url is defined %}<p><a href="{{ forum_url }}">{{ 'thread.back'|trans }}</a></p>{% endif %}
+
+    <article id="post-{{ thread.id }}"{% if thread.isHidden %} class="hidden"{% endif %}>
+        <h1>{{ thread.title }}</h1>
+        {% if thread.isPinned %}<p><strong>{{ 'thread.pinned'|trans }}</strong></p>{% endif %}
+        {% if thread.isArchived %}
+            <p class="notice">{{ 'thread.archived_notice'|trans }}</p>
+        {% elseif thread.isClosed %}
+            <p class="notice">{{ 'thread.closed_notice'|trans }}</p>
+        {% endif %}
+        {% if thread.isHidden %}<p class="notice">{{ 'thread.hidden_notice'|trans }}</p>{% endif %}
+        {% if thread.timerAction is not null %}
+            <p>{{ ('timer.' ~ thread.timerAction.value)|trans }} <time datetime="{{ thread.timerAt|date('Y-m-d\\TH:i:sP') }}">{{ thread.timerAt|date('Y-m-d H:i') }}</time></p>
+        {% endif %}
+        {% if thread.slowMode is not null and thread.slowMode > 0 %}<p>{{ 'forum.slow_mode'|trans({seconds: thread.slowMode}) }}</p>{% endif %}
+        {% if thread.link is not null %}<p><a href="{{ thread.link }}" rel="ugc nofollow noopener noreferrer">{{ thread.link }}</a></p>{% endif %}
+        {% if thread.tags is not empty %}<p>{% for tag in thread.tags %}<span>#{{ tag }}</span> {% endfor %}</p>{% endif %}
+
+        {% set post = thread %}
+        {% if thread.body is not null %}<div>{% block post_body %}{{ post.body|nl2br }}{% endblock %}</div>{% endif %}
+        <p>
+            {{ 'post.votes'|trans({count: thread.upvotes}) }}{% if thread.id in voted %} · {{ 'post.voted'|trans }}{% endif %}
+            · {{ names[thread.author]|default(thread.author) }},
+            <time datetime="{{ thread.createdAt|date('Y-m-d\\TH:i:sP') }}">{{ thread.createdAt|date('Y-m-d') }}</time>
+            {% if thread.editedAt is not null %}· {{ 'post.edited'|trans }}{% endif %}
+        </p>
+        {% block thread_actions %}{% endblock %}
+    </article>
+
+    <section aria-labelledby="replies">
+        <h2 id="replies">{{ 'thread.replies'|trans({count: thread.replyCount}) }}</h2>
+
+        {% if sort_urls|default({}) is not empty %}
+            <nav aria-label="{{ 'replies.sorts'|trans }}">
+                <ul>
+                    {% for value, url in sort_urls %}
+                        <li>
+                            {% if value == page.sort.value %}
+                                <strong aria-current="page">{{ ('post_sort.' ~ value)|trans }}</strong>
+                            {% else %}
+                                <a href="{{ url }}">{{ ('post_sort.' ~ value)|trans }}</a>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            </nav>
+        {% endif %}
+
+        {% for post in page.posts %}
+            <article id="post-{{ post.id }}"{% if post.isHidden %} class="hidden"{% endif %}>
+                {% if post.parentId is not null %}
+                    <p>
+                        {% if post.parentId in on_page %}
+                            <a href="#post-{{ post.parentId }}">{{ 'post.in_reply'|trans }}</a>
+                        {% else %}
+                            {{ 'post.in_reply_elsewhere'|trans }}
+                        {% endif %}
+                    </p>
+                {% endif %}
+                {% if post.isHidden %}<p class="notice">{{ 'post.hidden_notice'|trans }}</p>{% endif %}
+                <div>{{ block('post_body') }}</div>
+                <p>
+                    {{ 'post.votes'|trans({count: post.upvotes}) }}{% if post.id in voted %} · {{ 'post.voted'|trans }}{% endif %}
+                    · {{ names[post.author]|default(post.author) }},
+                    <time datetime="{{ post.createdAt|date('Y-m-d\\TH:i:sP') }}">{{ post.createdAt|date('Y-m-d') }}</time>
+                    {% if post.editedAt is not null %}· {{ 'post.edited'|trans }}{% endif %}
+                </p>
+                {% block post_actions %}{% endblock %}
+            </article>
+        {% else %}
+            <p>{{ 'replies.empty'|trans }}</p>
+        {% endfor %}
+
+        {% if previous_url|default(null) is not null or next_url|default(null) is not null %}
+            <nav aria-label="{{ 'replies.pages'|trans }}">
+                {% if previous_url|default(null) is not null %}<a href="{{ previous_url }}" rel="prev">{{ 'threads.previous'|trans }}</a>{% endif %}
+                {% if next_url|default(null) is not null %}<a href="{{ next_url }}" rel="next">{{ 'threads.next'|trans }}</a>{% endif %}
+            </nav>
+        {% endif %}
+    </section>
+
+    {% if not thread.isClosed and not thread.isArchived %}
+        {% block reply_form %}{% endblock %}
+    {% endif %}
+{% endblock %}

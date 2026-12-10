@@ -1,6 +1,6 @@
 {
     "name": "phil/wiki-bundle",
-    "description": "Let a community write together: pages with full revisions compared word by word, [[ ]] links, backlinks, categories, a free tree, block locks.",
+    "description": "Let a community write together: pages with full revisions compared word by word, [[ ]] links, backlinks, categories, a free tree, block locks, page protection, Twig pages.",
     "license": "MIT",
     "type": "symfony-bundle",
     "keywords": [
@@ -37,12 +37,20 @@
     },
     "require-dev": {
         "doctrine/dbal": "^4.6",
+        "phil/content-access": "^0.1@dev",
         "phil/edit-lock-bundle": "^0.2@dev",
+        "phil/page-protection": "^0.1@dev",
+        "phil/rules": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
-        "symfony/cache": "^8.2"
+        "symfony/cache": "^8.2",
+        "symfony/translation": "^8.2",
+        "symfony/twig-bridge": "^8.2",
+        "twig/twig": "^3.31.1"
     },
     "suggest": {
-        "phil/edit-lock-bundle": "Writes the blocks saved under a lease into the pages, through phil_wiki.edit_lock."
+        "phil/edit-lock-bundle": "Writes the blocks saved under a lease into the pages, through phil_wiki.edit_lock.",
+        "phil/page-protection": "Protects editing, moving, deleting and creating a page, each at its own level, through phil_wiki.page_protection.",
+        "symfony/twig-bundle": "For the templates of a page, its history and the comparison of two revisions"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,

@@ -1,0 +1,10 @@
+<DL><p>
+<DT><H3>Courses</H3>
+<DL><p>
+<DT><A HREF="https://example.org/a" ADD_DATE="1700000000" PRIVATE="1" TAGS="a,b">Programme</A>
+<DD>First line
+
+Second line
+<DT><A HREF="https://example.org/b">Programme</A>
+</DL><p>
+</DL><p>

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d170f0353f626ccdcfa03dd5a205aabd97bcef186fd6cfecc0cc9fc59b187554 -->
+<!-- phil-dev source-sha256=3618c845d0d0bd3a147492a8433c6daa4049beb67d5c1805108e37775e84c621 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -6,8 +6,16 @@ Chaque type public du paquet, avec son rôle.
 | Type | Rôle |
 |---|---|
 | `Phil\BookmarksBundle\PhilBookmarksBundle` | Le bundle : sa configuration `phil_bookmarks` et ses services. |
-| `Phil\BookmarksBundle\Application\Bookmarks` | Les signets d'un membre : ajouter, retirer, basculer, obtenir, trouver, parmi, lister, compter, annoter, rappeler, ranger. Service public. |
-| `Phil\BookmarksBundle\Application\BookmarkLists` | Les listes d'un membre : créer, renommer, supprimer, obtenir, lister, partager, cesser de partager, lire une liste partagée. Service public. |
+| `Phil\BookmarksBundle\Application\Bookmarks` | Les signets d'un membre : ajouter, retirer, basculer, obtenir, trouver, parmi, lister, compter, annoter, rappeler, ranger ; la limite, et si un membre peut mettre une cible en signet. Service public. |
+| `Phil\BookmarksBundle\Application\BookmarkLists` | Les listes d'un membre : créer, renommer, supprimer, obtenir, lister, partager, cesser de partager, lire une liste partagée ; la limite. Service public. |
+| `Phil\BookmarksBundle\Application\BookmarkFiles` | Les fichiers de signets Netscape d'un membre : aperçu, import, export. Service public. |
+| `Phil\BookmarksBundle\Application\Netscape\NetscapeReader` | Lit les liens d'un fichier de signets Netscape, leurs notes et leurs dossiers. |
+| `Phil\BookmarksBundle\Application\Netscape\NetscapeWriter` | Écrit des liens en fichier de signets Netscape. |
+| `Phil\BookmarksBundle\Application\Netscape\NetscapeEntry` | Un lien d'un fichier : adresse, titre, note, dossiers, date, confidentialité, étiquettes. |
+| `Phil\BookmarksBundle\Application\Netscape\ImportPreview` | Ce que fait un import : chaque lien avec son résultat, et les listes qu'il crée. |
+| `Phil\BookmarksBundle\Application\Netscape\ImportRow` | Un lien tel que l'import le traite : statut, cible, libellé, note, liste. |
+| `Phil\BookmarksBundle\Application\Netscape\ImportStatus` | Ce que l'import fait d'un lien : `new`, `kept`, `repeated`, `unlinked`, `refused`. |
+| `Phil\BookmarksBundle\Application\Contract\TargetLinksInterface` | Entre les adresses d'un fichier et les cibles de l'application. |
 | `Phil\BookmarksBundle\Application\Reminders` | Envoie les rappels dus par lots bornés. Service public. |
 | `Phil\BookmarksBundle\Application\BookmarkMaintenance` | Cibles retirées et renommées, export et effacement d'un membre. Service public. |
 | `Phil\BookmarksBundle\Application\SharedList` | Une liste telle que la montre son lien secret : nom et signets. |
@@ -31,4 +39,5 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\BookmarksBundle\Infrastructure\Doctrine\DoctrineBookmarkRepository` | Le magasin dans Doctrine. |
 | `Phil\BookmarksBundle\Infrastructure\Memory\InMemoryBookmarkRepository` | Le magasin en mémoire, pour les tests. |
 | `Phil\BookmarksBundle\Infrastructure\Policy\OpenTargetPolicy` | La politique par défaut : toute cible ouverte à tout le monde. |
+| `Phil\BookmarksBundle\Infrastructure\Links\LinkTargets` | Les liens par défaut : une adresse web est sa propre cible, du type `link`. |
 | `Phil\BookmarksBundle\Infrastructure\Console\RemindCommand` | La commande `phil:bookmarks:remind`. |

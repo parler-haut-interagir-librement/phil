@@ -92,8 +92,9 @@ final class IdentifierTest extends TestCase
         self::assertSame("One\nTwo\n\nThree", Identifier::note(" One\r\nTwo\n\nThree\n"));
         self::assertSame(str_repeat('é', 1_000), Identifier::note(str_repeat('é', 1_000)));
         self::assertSame("\u{0101}\n\u{0101}", Identifier::note("\u{0101}\n\u{0101}"));
+        self::assertSame("a\nb\n\nc", Identifier::note("a\rb\r\rc"));
 
-        foreach ([str_repeat('a', 1_001), "a\tb", "a\rb", "a\u{0}b", "\xFF"] as $note) {
+        foreach ([str_repeat('a', 1_001), "a\tb", "a\u{0}b", "\xFF"] as $note) {
             self::assertThrown(InvalidBookmark::class, 'A note is at most 1000 characters of printable UTF-8, line breaks allowed.', static fn (): string => Identifier::note($note));
         }
     }

@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Phil\BookmarksBundle\Tests\Unit;
 
+use Phil\BookmarksBundle\Application\BookmarkFiles;
 use Phil\BookmarksBundle\Application\BookmarkLists;
 use Phil\BookmarksBundle\Application\BookmarkMaintenance;
 use Phil\BookmarksBundle\Application\Bookmarks;
+use Phil\BookmarksBundle\Application\Contract\TargetLinksInterface;
 use Phil\BookmarksBundle\Application\Contract\TargetPolicyInterface;
 use Phil\BookmarksBundle\Application\Reminders;
 use Phil\BookmarksBundle\Domain\Contract\BookmarkRepositoryInterface;
@@ -15,6 +17,7 @@ use Phil\BookmarksBundle\Domain\Model\Bookmark;
 use Phil\BookmarksBundle\Domain\ValueObject\Target;
 use Phil\BookmarksBundle\Infrastructure\Console\RemindCommand;
 use Phil\BookmarksBundle\Infrastructure\Doctrine\DoctrineBookmarkRepository;
+use Phil\BookmarksBundle\Infrastructure\Links\LinkTargets;
 use Phil\BookmarksBundle\Infrastructure\Memory\InMemoryBookmarkRepository;
 use Phil\BookmarksBundle\Infrastructure\Policy\OpenTargetPolicy;
 use Phil\BookmarksBundle\PhilBookmarksBundle;
@@ -40,7 +43,7 @@ final class PhilBookmarksBundleTest extends TestCase
 
         self::assertTrue($container->getParameter('phil_bookmarks.enabled'));
 
-        foreach ([Bookmarks::class, BookmarkLists::class, Reminders::class, BookmarkMaintenance::class] as $service) {
+        foreach ([Bookmarks::class, BookmarkLists::class, Reminders::class, BookmarkMaintenance::class, BookmarkFiles::class] as $service) {
             self::assertTrue($container->getDefinition($service)->isPublic(), $service);
         }
     }
@@ -79,6 +82,10 @@ final class PhilBookmarksBundleTest extends TestCase
         self::assertEquals([$repository, $policy, $clock, BookmarkLists::DEFAULT_MAX_LISTS], $container->getDefinition(BookmarkLists::class)->getArguments());
         self::assertEquals([$repository, $clock, $events], $container->getDefinition(Reminders::class)->getArguments());
         self::assertEquals([$repository, $clock], $container->getDefinition(BookmarkMaintenance::class)->getArguments());
+        self::assertSame(LinkTargets::class, (string) $container->getAlias(TargetLinksInterface::class));
+        self::assertTrue($container->getAlias(TargetLinksInterface::class)->isPublic());
+        self::assertTrue($container->hasDefinition(LinkTargets::class));
+        self::assertEquals([new Reference(Bookmarks::class), new Reference(BookmarkLists::class), $repository, new Reference(TargetLinksInterface::class)], $container->getDefinition(BookmarkFiles::class)->getArguments());
         self::assertEquals([new Reference(Reminders::class)], $container->getDefinition(RemindCommand::class)->getArguments());
         self::assertSame([['command' => RemindCommand::NAME, 'description' => RemindCommand::DESCRIPTION]], $container->getDefinition(RemindCommand::class)->getTag('console.command'));
     }
@@ -88,6 +95,7 @@ final class PhilBookmarksBundleTest extends TestCase
         $container = $this->load([[
             'store' => 'memory',
             'policy' => 'app.policy',
+            'links' => 'app.links',
             'target_types' => ['lesson', 'wiki.page'],
             'max_bookmarks_per_member' => 10,
             'max_lists_per_member' => 2,
@@ -99,6 +107,9 @@ final class PhilBookmarksBundleTest extends TestCase
         self::assertSame('app.policy', (string) $container->getAlias(TargetPolicyInterface::class));
         self::assertTrue($container->getAlias(TargetPolicyInterface::class)->isPublic());
         self::assertFalse($container->hasDefinition(OpenTargetPolicy::class));
+        self::assertSame('app.links', (string) $container->getAlias(TargetLinksInterface::class));
+        self::assertTrue($container->getAlias(TargetLinksInterface::class)->isPublic());
+        self::assertFalse($container->hasDefinition(LinkTargets::class));
         self::assertSame(['lesson', 'wiki.page'], $container->getDefinition(Bookmarks::class)->getArgument(4));
         self::assertSame(10, $container->getDefinition(Bookmarks::class)->getArgument(5));
         self::assertSame(2, $container->getDefinition(BookmarkLists::class)->getArgument(3));
@@ -159,7 +170,7 @@ final class PhilBookmarksBundleTest extends TestCase
 
     public function testTheServicesWork(): void
     {
-        $container = $this->load([['store' => 'memory', 'policy' => 'app.policy', 'target_types' => ['lesson']]]);
+        $container = $this->load([['store' => 'memory', 'policy' => 'app.policy', 'target_types' => ['lesson', LinkTargets::TYPE]]]);
         $container->register('app.policy', RulesPolicy::class);
         $container->getDefinition(RemindCommand::class)->setPublic(true);
         $container->compile(true);
@@ -183,6 +194,11 @@ final class PhilBookmarksBundleTest extends TestCase
         self::assertSame(0, $reminders->sendDue());
         self::assertInstanceOf(RemindCommand::class, $container->get(RemindCommand::class));
         self::assertInstanceOf(RulesPolicy::class, $container->get(TargetPolicyInterface::class));
+
+        $files = $container->get(BookmarkFiles::class);
+        self::assertInstanceOf(BookmarkFiles::class, $files);
+        $files->import('ana', '<DL><DT><A HREF="https://example.org/">Example</A></DL>');
+        self::assertStringContainsString('<A HREF="https://example.org/"', $files->export('ana'));
     }
 
     /**

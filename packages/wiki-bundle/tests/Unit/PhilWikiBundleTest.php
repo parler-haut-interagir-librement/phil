@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 namespace Phil\WikiBundle\Tests\Unit;
 
+use Phil\ContentAccess\Entitlement\InMemoryEntitlements;
+use Phil\PageProtection\InMemoryProtectionStore;
+use Phil\PageProtection\Level;
+use Phil\PageProtection\Levels as ProtectionLevels;
+use Phil\PageProtection\ProtectionDecider;
+use Phil\Rules\Condition\Leaf;
 use Phil\WikiBundle\Application\Content;
 use Phil\WikiBundle\Application\Contract\PageUrlsInterface;
 use Phil\WikiBundle\Application\Contract\WikiPolicyInterface;
@@ -20,12 +26,16 @@ use Phil\WikiBundle\Infrastructure\Memory\InMemoryWikiRepository;
 use Phil\WikiBundle\Infrastructure\Policy\OpenWikiPolicy;
 use Phil\WikiBundle\Infrastructure\Routing\RouterPageUrls;
 use Phil\WikiBundle\Integration\EditLock\WikiBlockStore;
+use Phil\WikiBundle\Integration\PageProtection\MemberViewers;
+use Phil\WikiBundle\Integration\PageProtection\ProtectedWikiPolicy;
+use Phil\WikiBundle\Integration\PageProtection\WikiViewersInterface;
 use Phil\WikiBundle\PhilWikiBundle;
 use Phil\WikiBundle\Tests\Unit\Fixture\AssertsThrown;
 use Phil\WikiBundle\Tests\Unit\Fixture\FakePageUrls;
 use Phil\WikiBundle\Tests\Unit\Fixture\World;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -82,6 +92,8 @@ final class PhilWikiBundleTest extends TestCase
         self::assertFalse($container->hasAlias(PageUrlsInterface::class));
         self::assertFalse($container->hasDefinition(WikiBlockStore::class));
         self::assertFalse($container->hasDefinition(InMemoryWikiRepository::class));
+        self::assertFalse($container->hasDefinition(ProtectedWikiPolicy::class));
+        self::assertFalse($container->hasAlias(WikiViewersInterface::class));
     }
 
     public function testEveryOption(): void
@@ -160,6 +172,46 @@ final class PhilWikiBundleTest extends TestCase
 
         $container = $this->load([['edit_lock' => ['enabled' => true, 'prefix' => 'wiki:', 'next' => 'app.blocks']]]);
         self::assertEquals([new Reference(Pages::class), 'wiki:', new Reference('app.blocks')], $container->getDefinition(WikiBlockStore::class)->getArguments());
+    }
+
+    public function testTheProtectionsComeBeforeThePolicy(): void
+    {
+        $container = $this->load([['page_protection' => ['enabled' => true]]]);
+
+        self::assertSame(ProtectedWikiPolicy::class, (string) $container->getAlias(WikiPolicyInterface::class));
+        self::assertTrue($container->getAlias(WikiPolicyInterface::class)->isPublic());
+        self::assertEquals([new Reference(OpenWikiPolicy::class), new Reference(ProtectionDecider::class), new Reference(WikiViewersInterface::class)], $container->getDefinition(ProtectedWikiPolicy::class)->getArguments());
+        self::assertSame(MemberViewers::class, (string) $container->getAlias(WikiViewersInterface::class));
+        self::assertTrue($container->getAlias(WikiViewersInterface::class)->isPublic());
+        self::assertTrue($container->hasDefinition(OpenWikiPolicy::class));
+
+        $container = $this->load([['policy' => 'app.policy', 'page_protection' => ['enabled' => true, 'decider' => 'app.decider', 'viewers' => 'app.viewers']]]);
+        self::assertEquals([new Reference('app.policy'), new Reference('app.decider'), new Reference(WikiViewersInterface::class)], $container->getDefinition(ProtectedWikiPolicy::class)->getArguments());
+        self::assertSame('app.viewers', (string) $container->getAlias(WikiViewersInterface::class));
+        self::assertTrue($container->getAlias(WikiViewersInterface::class)->isPublic());
+        self::assertFalse($container->hasDefinition(MemberViewers::class));
+
+        self::assertThrown(InvalidConfigurationException::class, 'decider', fn (): ContainerBuilder => $this->load([['page_protection' => ['decider' => '']]]));
+        self::assertSame('app.policy', (string) $this->load([['policy' => 'app.policy', 'page_protection' => ['decider' => 'app.decider']]])->getAlias(WikiPolicyInterface::class));
+    }
+
+    public function testTheProtectedPolicyWorks(): void
+    {
+        $container = $this->load([['store' => 'memory', 'page_protection' => ['enabled' => true]]]);
+        $container->register(ProtectionDecider::class)->setSynthetic(true);
+        $container->compile(true);
+        $container->set(ProtectionDecider::class, new ProtectionDecider(
+            new InMemoryProtectionStore(),
+            new ProtectionLevels(Level::of('sysop', new Leaf('access.role', ['roles' => ['admin']]))),
+            new InMemoryEntitlements(),
+            new MockClock(),
+        ));
+
+        $pages = $container->get(Pages::class);
+        self::assertInstanceOf(Pages::class, $pages);
+        self::assertSame('page', $pages->create(World::WIKI, 'alice', 'Page', World::doc('x'))->slug());
+        self::assertInstanceOf(ProtectedWikiPolicy::class, $container->get(WikiPolicyInterface::class));
+        self::assertInstanceOf(MemberViewers::class, $container->get(WikiViewersInterface::class));
     }
 
     public function testTheDoctrineMappingIsPrepended(): void

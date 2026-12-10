@@ -1,0 +1,52 @@
+{#
+    A list as its secret link shows it, from BookmarkLists::shared(): its name and its bookmarks, never its member nor
+    their notes. The application renders it from its own controller, which reads the token of the link:
+      shared          the SharedList
+      target_urls     the address of each target, by its key (`type:id`); a label shows unlinked without it
+      previous_url    the address of the previous page, when there is one
+      next_url        the address of the next page, when there is one
+      layout          a layout defining the "head", "title" and "content" blocks; the bundle's own by default
+    The page asks search engines to leave it out, and sends no referrer: the address holds the secret.
+#}
+{% extends layout|default('@PhilBookmarks/layout.html.twig') %}
+
+{% trans_default_domain 'phil_bookmarks' %}
+
+{% set target_urls = target_urls|default({}) %}
+
+{% block title %}{{ shared.name }}{% endblock %}
+
+{% block head %}
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+{% endblock %}
+
+{% block content %}
+    <h1>{{ shared.name }}</h1>
+    <p>{{ 'shared.notice'|trans }}</p>
+
+    {% if shared.bookmarks is empty %}
+        <p>{{ 'list.empty'|trans }}</p>
+    {% else %}
+        <ul>
+            {% for bookmark in shared.bookmarks %}
+                {% set key = bookmark.target.key %}
+                <li>
+                    {% if target_urls[key] is defined %}
+                        <a href="{{ target_urls[key] }}" rel="noreferrer">{{ bookmark.label }}</a>
+                    {% else %}
+                        {{ bookmark.label }}
+                    {% endif %}
+                    · <time datetime="{{ bookmark.createdAt|date('Y-m-d\\TH:i:sP') }}">{{ bookmark.createdAt|date('Y-m-d') }}</time>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    {% if previous_url|default(null) is not null or next_url|default(null) is not null %}
+        <nav aria-label="{{ 'bookmarks.pages'|trans }}">
+            {% if previous_url|default(null) is not null %}<a href="{{ previous_url }}" rel="prev noreferrer">{{ 'bookmarks.previous'|trans }}</a>{% endif %}
+            {% if next_url|default(null) is not null %}<a href="{{ next_url }}" rel="next noreferrer">{{ 'bookmarks.next'|trans }}</a>{% endif %}
+        </nav>
+    {% endif %}
+{% endblock %}

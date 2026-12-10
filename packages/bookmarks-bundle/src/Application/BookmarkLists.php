@@ -101,6 +101,12 @@ final readonly class BookmarkLists
         return $list;
     }
 
+    /** The most lists a member keeps. */
+    public function limit(): int
+    {
+        return $this->maxLists;
+    }
+
     /**
      * The member's lists, by name.
      *

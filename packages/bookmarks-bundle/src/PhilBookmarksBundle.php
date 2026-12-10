@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace Phil\BookmarksBundle;
 
 use Override;
+use Phil\BookmarksBundle\Application\BookmarkFiles;
 use Phil\BookmarksBundle\Application\BookmarkLists;
 use Phil\BookmarksBundle\Application\BookmarkMaintenance;
 use Phil\BookmarksBundle\Application\Bookmarks;
+use Phil\BookmarksBundle\Application\Contract\TargetLinksInterface;
 use Phil\BookmarksBundle\Application\Contract\TargetPolicyInterface;
 use Phil\BookmarksBundle\Application\Reminders;
 use Phil\BookmarksBundle\Domain\Contract\BookmarkRepositoryInterface;
 use Phil\BookmarksBundle\Infrastructure\Console\RemindCommand;
 use Phil\BookmarksBundle\Infrastructure\Doctrine\DoctrineBookmarkRepository;
+use Phil\BookmarksBundle\Infrastructure\Links\LinkTargets;
 use Phil\BookmarksBundle\Infrastructure\Memory\InMemoryBookmarkRepository;
 use Phil\BookmarksBundle\Infrastructure\Policy\OpenTargetPolicy;
 use Symfony\Component\Clock\Clock;
@@ -27,11 +30,13 @@ use Symfony\Component\DependencyInjection\Reference;
 /**
  * Members' bookmarks in a Symfony application: private bookmarks on any target the application names, one per member
  * and target, with a note, a label kept when the target is renamed or removed, named lists shared by a secret link,
- * dated reminders sent by `phil:bookmarks:remind`, and the export and erasure a member's privacy rights ask for.
+ * dated reminders sent by `phil:bookmarks:remind`, the import and export of the Netscape bookmark files of browsers,
+ * and the export and erasure a member's privacy rights ask for.
  *
  * ```yaml
  * phil_bookmarks:
  *     policy: App\Bookmarks\CoursePolicy
+ *     links: App\Bookmarks\CourseLinks
  *     target_types: [lesson, forum.thread, wiki.page]
  *     max_bookmarks_per_member: 5000
  *     max_lists_per_member: 100
@@ -63,6 +68,10 @@ final class PhilBookmarksBundle extends AbstractBundle
                 ->end()
                 ->scalarNode('policy')
                     ->info('The service, a TargetPolicyInterface, that says who bookmarks a target and who sees it in a shared list; when null, every target is open to everyone.')
+                    ->defaultNull()
+                ->end()
+                ->scalarNode('links')
+                    ->info('The service, a TargetLinksInterface, that leads the addresses of a bookmark file to targets and back; when null, an http or https address is its own target, of the type "link".')
                     ->defaultNull()
                 ->end()
                 ->arrayNode('target_types')
@@ -108,7 +117,7 @@ final class PhilBookmarksBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{enabled: bool, store: string, entity_manager: string, policy: ?string, target_types: list<string>, max_bookmarks_per_member: int, max_lists_per_member: int} $config */
+        /** @var array{enabled: bool, store: string, entity_manager: string, policy: ?string, links: ?string, target_types: list<string>, max_bookmarks_per_member: int, max_lists_per_member: int} $config */
         $builder->setParameter('phil_bookmarks.enabled', $config['enabled']);
 
         if (!$config['enabled']) {
@@ -132,6 +141,13 @@ final class PhilBookmarksBundle extends AbstractBundle
             $services->alias(TargetPolicyInterface::class, $config['policy'])->public();
         }
 
+        if (null === $config['links']) {
+            $services->set(LinkTargets::class);
+            $services->alias(TargetLinksInterface::class, LinkTargets::class)->public();
+        } else {
+            $services->alias(TargetLinksInterface::class, $config['links'])->public();
+        }
+
         $repository = new Reference(BookmarkRepositoryInterface::class);
         $policy = new Reference(TargetPolicyInterface::class);
         $clock = new Reference('phil_bookmarks.clock');
@@ -141,6 +157,7 @@ final class PhilBookmarksBundle extends AbstractBundle
         $services->set(Bookmarks::class)->args([$repository, $policy, $clock, $events, $config['target_types'], $config['max_bookmarks_per_member']])->public();
         $services->set(BookmarkLists::class)->args([$repository, $policy, $clock, $config['max_lists_per_member']])->public();
         $services->set(Reminders::class)->args([$repository, $clock, $events])->public();
+        $services->set(BookmarkFiles::class)->args([new Reference(Bookmarks::class), new Reference(BookmarkLists::class), $repository, new Reference(TargetLinksInterface::class)])->public();
         $services->set(BookmarkMaintenance::class)->args([$repository, $clock])->public();
 
         if (class_exists(Command::class)) {

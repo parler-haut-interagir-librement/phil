@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b19940b49cf045f602282a1db9f8756e99abdf9ace6549999f5493d3e069f18c -->
+<!-- phil-dev source-sha256=1a63c2de7a6e8eb058fa70e76912db271102ffa311d3fc12cafa7860db94dcb7 -->
 # phil/wiki-bundle
 
 **Faire écrire une communauté ensemble : pages aux révisions complètes comparées mot à mot, liens [[ ]], rétroliens,
@@ -35,7 +35,9 @@ entrée est vérifiée là où elle entre, et les services ne gardent aucun éta
 | `TitleLinker`, `WikiLinkRenderer` : titres liés sur demande, liens `[[ ]]` rendus en ancres | Implémenté, testé et soumis au fuzzing |
 | `DoctrineWikiRepository`, `InMemoryWikiRepository` | Implémenté et testé, sur SQLite |
 | `WikiBlockStore` : le magasin de blocs de `phil/edit-lock-bundle` | Implémenté et testé |
-| Gabarits Twig, contrôleurs, bloc d'inclusion d'une page dans une autre, écran de l'arbre par glisser-déposer | Pas encore dans le bundle : l'application écrit ses pages |
+| `ProtectedWikiPolicy` : les protections de `phil/page-protection` par geste, niveau, motif et fin, devant la politique | Implémenté et testé |
+| Gabarits Twig d'une page, de son historique et d'une comparaison, en anglais et en français | Implémenté et testé |
+| Contrôleurs, bloc d'inclusion d'une page dans une autre, écran de l'arbre par glisser-déposer | Pas encore dans le bundle : l'application affiche les gabarits depuis ses propres contrôleurs |
 
 ## Documentation
 
@@ -46,6 +48,8 @@ entrée est vérifiée là où elle entre, et les services ne gardent aucun éta
 | [Pages et révisions](doc/fr/pages-and-revisions.md) | Créer, modifier, conflits, enregistrements automatiques, restaurer, renommer, arbre, protection, catégories, suppression. |
 | [Liens](doc/fr/links.md) | La syntaxe `[[ ]]`, rétroliens, pages voulues, orphelines, suggestions, titres liés, rendu. |
 | [Modification à plusieurs](doc/fr/collaborative-editing.md) | Le magasin de blocs de `phil/edit-lock-bundle`. |
+| [Protection des pages](doc/fr/page-protection.md) | Les protections de `phil/page-protection` devant la politique : gestes, sujets, membres. |
+| [Gabarits](doc/fr/templates.md) | Les gabarits Twig d'une page, de son historique et d'une comparaison, leurs variables et leurs blocs. |
 | [Points d'extension](doc/fr/extension-points.md) | La politique, les adresses, les événements, et ce que l'application remplace. |
 | [Tests](doc/fr/testing.md) | Les tests du bundle, sa cible de fuzzing et son banc d'essai. |
 | [Référence](doc/fr/reference.md) | Chaque classe et service du bundle. |

@@ -63,16 +63,18 @@ final readonly class Bookmarks
      * Bookmarks the target for the member, with its title as the label; a target already kept answers its bookmark
      * as it is.
      *
+     * @param ?DateTimeImmutable $keptAt when the member kept it elsewhere, for an import: a later date gives now
+     *
      * @throws TargetNotAllowed when the type is not bookmarked or the policy refuses
      * @throws LimitReached     when the member keeps as many bookmarks as allowed
      */
-    public function add(string $member, Target $target, string $label): Bookmark
+    public function add(string $member, Target $target, string $label, ?DateTimeImmutable $keptAt = null): Bookmark
     {
         $member = Identifier::member($member);
         $label = Identifier::label($label);
         $this->allow($member, $target);
 
-        [$bookmark, $added] = $this->repository->transactional(function () use ($member, $target, $label): array {
+        [$bookmark, $added] = $this->repository->transactional(function () use ($member, $target, $label, $keptAt): array {
             $kept = $this->repository->findByTarget($member, $target);
 
             if ($kept instanceof Bookmark) {
@@ -83,7 +85,8 @@ final readonly class Bookmarks
                 throw LimitReached::bookmarks($this->maxBookmarks);
             }
 
-            $bookmark = new Bookmark(new Ulid()->toBase32(), $member, $target, $label, $this->clock->now());
+            $now = $this->clock->now();
+            $bookmark = new Bookmark(new Ulid()->toBase32(), $member, $target, $label, $keptAt instanceof DateTimeImmutable ? min($keptAt, $now) : $now);
             $this->repository->save($bookmark);
 
             return [$bookmark, true];
@@ -194,6 +197,18 @@ final readonly class Bookmarks
     public function count(string $member): int
     {
         return $this->repository->count(Identifier::member($member));
+    }
+
+    /** The most bookmarks a member keeps. */
+    public function limit(): int
+    {
+        return $this->maxBookmarks;
+    }
+
+    /** Whether the member may bookmark the target: its type is bookmarked, and the policy agrees. */
+    public function allows(string $member, Target $target): bool
+    {
+        return ([] === $this->targetTypes || isset($this->targetTypes[$target->type])) && $this->policy->canBookmark(Identifier::member($member), $target);
     }
 
     /**

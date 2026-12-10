@@ -1,6 +1,6 @@
 {
     "name": "phil/forum-bundle",
-    "description": "Run community forums where threads stay findable: nested sections, link or text threads, Hot sort, slow mode, timers, newcomer limits, merges and splits.",
+    "description": "Run community forums where threads stay findable: nested sections, link or text threads, Hot sort, slow mode, timers, newcomer limits, merges and splits, Twig pages.",
     "license": "MIT",
     "type": "symfony-bundle",
     "keywords": [
@@ -39,13 +39,17 @@
         "phil/user-blocks": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/cache": "^8.2",
-        "symfony/console": "^8.2"
+        "symfony/console": "^8.2",
+        "symfony/translation": "^8.2",
+        "symfony/twig-bridge": "^8.2",
+        "twig/twig": "^3.31.1"
     },
     "suggest": {
         "phil/moderation-bundle": "Sends the reports on threads and replies to one moderation queue, through phil_forum.moderation.",
         "phil/trust-levels": "Names the new accounts by their trust level, through phil_forum.newcomers.trust_levels.",
         "phil/user-blocks": "Refuses replies between members who block each other, through phil_forum.user_blocks.",
-        "symfony/console": "Runs the timers, the archiving and the refresh of the Hot keys with the command phil:forum:maintain."
+        "symfony/console": "Runs the timers, the archiving and the refresh of the Hot keys with the command phil:forum:maintain.",
+        "symfony/twig-bundle": "For the templates of the threads of a forum and of a thread"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,

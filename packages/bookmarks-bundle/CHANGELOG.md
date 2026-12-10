@@ -6,6 +6,29 @@ All notable changes to `phil/bookmarks-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- `BookmarkFiles`: the preview, the import and the export of the Netscape bookmark files of browsers. A note keeps its
+  lines and its link, even right before the next one; a folder becomes a list, found whatever its case or created, the
+  nested ones named by their path; two links of the same title stay two bookmarks, in their order; the date of a link
+  is kept when it is past. Every bookmark imported is private whatever the file says, and the preview says when the
+  file marked a link public. Nothing is written when the member's limits would be passed. The reader of the files is
+  fuzzed.
+- `TargetLinksInterface`, named by the option `links`, between the addresses of a file and the targets; `LinkTargets`
+  by default, a web address being its own target of the type `link`.
+- `Bookmarks::add()` takes the date a target was kept elsewhere, for an import; `Bookmarks::limit()` and `allows()`,
+  `BookmarkLists::limit()`.
+- The Twig templates `@PhilBookmarks/bookmarks.html.twig`, `shared_list.html.twig`, `import.html.twig` and
+  `toggle.html.twig`, with their own layout and their English and French messages in the `phil_bookmarks` domain: the
+  notes show on their lines, a shared list is left out of search engines and sends no referrer, the button carries
+  `aria-pressed` and works without JavaScript.
+
+### Changed
+
+- A note takes a classic Mac OS line break, `\r`, as a line break, kept as `\n`, instead of refusing it.
+
 ## 0.1.0-alpha - 2026-12-08
 
 ### Added

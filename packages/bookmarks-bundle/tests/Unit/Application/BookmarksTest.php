@@ -213,11 +213,37 @@ final class BookmarksTest extends TestCase
         self::assertThrown(ListNotFound::class, 'No list', fn (): array => $this->world->bookmarks->bookmarks('ana', '01JKM0000000000000000000ZZ'));
     }
 
+    public function testAnImportKeepsTheDateTheTargetWasKeptElsewhereButNeverALaterOne(): void
+    {
+        $earlier = new DateTimeImmutable('2020-05-01 08:00 UTC');
+
+        self::assertEquals($earlier, $this->world->bookmarks->add('ana', World::lesson('1'), 'Lesson', $earlier)->createdAt());
+        self::assertEquals($this->world->clock->now(), $this->world->bookmarks->add('ana', World::lesson('2'), 'Lesson', new DateTimeImmutable('2030-01-01 UTC'))->createdAt());
+        self::assertEquals($this->world->clock->now(), $this->world->bookmarks->add('ana', World::lesson('3'), 'Lesson', $this->world->clock->now())->createdAt());
+        self::assertEquals($this->world->clock->now(), $this->world->bookmarks->add('ana', World::lesson('4'), 'Lesson')->createdAt());
+    }
+
+    public function testTheLimitAndWhatAMemberMayBookmarkAreAskedWithoutAdding(): void
+    {
+        $world = new World(['lesson'], 7);
+        $world->policy->private['lesson:2'] = ['bob'];
+
+        self::assertSame(7, $world->bookmarks->limit());
+        self::assertTrue($world->bookmarks->allows('ana', World::lesson('1')));
+        self::assertFalse($world->bookmarks->allows('ana', World::lesson('2')));
+        self::assertTrue($world->bookmarks->allows('bob', World::lesson('2')));
+        self::assertFalse($world->bookmarks->allows('ana', new Target('forum', '1')));
+        self::assertTrue($this->world->bookmarks->allows('ana', new Target('forum', '1')));
+        self::assertThrown(InvalidBookmark::class, 'A member', static fn (): bool => $world->bookmarks->allows('ana@example.org', World::lesson('1')));
+        self::assertSame(0, $world->bookmarks->count('ana'));
+    }
+
     public function testAnnotating(): void
     {
         $bookmark = $this->world->add();
 
         self::assertSame("Read twice.\nThen the exercises.", $this->world->bookmarks->annotate('ana', $bookmark->id(), "  Read twice.\r\nThen the exercises. ")->note());
+        self::assertSame("First paragraph.\n\nSecond one,\non two lines.", $this->world->bookmarks->annotate('ana', $bookmark->id(), "First paragraph.\r\rSecond one,\ron two lines.")->note());
         self::assertSame('', $this->world->bookmarks->annotate('ana', $bookmark->id(), '')->note());
         self::assertThrown(BookmarkNotFound::class, 'No bookmark', fn (): Bookmark => $this->world->bookmarks->annotate('bob', $bookmark->id(), 'x'));
     }

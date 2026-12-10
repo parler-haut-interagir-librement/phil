@@ -1,0 +1,55 @@
+{#
+    The history of a page, from Revisions::history(), the newest first. The application renders it from its own
+    controller:
+      page            the Page
+      revisions       the revisions of the history page
+      page_route      the route of a page, given wiki and slug; phil_wiki_page by default
+      compare_route   the route of a comparison, given id, from and to; phil_wiki_compare by default
+      names           the names shown for member identifiers; the identifier when absent
+      previous_url    the address of the newer revisions, when there are some
+      next_url        the address of the older revisions, when there are some
+      layout          a layout defining the "head", "title" and "content" blocks; the bundle's own by default
+    Each revision but the first links to its comparison with the one before. The application puts its restore form,
+    with its CSRF token, in "revision_actions", which reads the revision from the "revision" variable.
+#}
+{% extends layout|default('@PhilWiki/layout.html.twig') %}
+
+{% trans_default_domain 'phil_wiki' %}
+
+{% set names = names|default({}) %}
+{% set heading = 'history.title'|trans({title: page.title}) %}
+
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    <h1>{{ heading }}</h1>
+    <p><a href="{{ path(page_route|default('phil_wiki_page'), {wiki: page.wiki, slug: page.slug}) }}">{{ 'history.back'|trans }}</a></p>
+
+    {% if revisions is empty %}
+        <p>{{ 'history.empty'|trans }}</p>
+    {% else %}
+        <ol reversed>
+            {% for revision in revisions %}
+                <li id="revision-{{ revision.number }}">
+                    {{ 'page.revision'|trans({number: revision.number}) }}
+                    · {{ names[revision.author]|default(revision.author) }},
+                    <time datetime="{{ revision.savedAt|date('Y-m-d\\TH:i:sP') }}">{{ revision.savedAt|date('Y-m-d H:i') }}</time>
+                    · {{ 'history.size'|trans({bytes: revision.size}) }}
+                    {% if revision.restoredFrom is not null %}· {{ 'history.restored'|trans({number: revision.restoredFrom}) }}{% endif %}
+                    {% if revision.summary is not empty %}· <q>{{ revision.summary }}</q>{% endif %}
+                    {% if revision.number > 1 %}
+                        · <a href="{{ path(compare_route|default('phil_wiki_compare'), {id: page.id, from: revision.number - 1, to: revision.number}) }}">{{ 'history.compare'|trans }}</a>
+                    {% endif %}
+                    {% block revision_actions %}{% endblock %}
+                </li>
+            {% endfor %}
+        </ol>
+    {% endif %}
+
+    {% if previous_url|default(null) is not null or next_url|default(null) is not null %}
+        <nav aria-label="{{ 'history.pages'|trans }}">
+            {% if previous_url|default(null) is not null %}<a href="{{ previous_url }}" rel="prev">{{ 'history.newer'|trans }}</a>{% endif %}
+            {% if next_url|default(null) is not null %}<a href="{{ next_url }}" rel="next">{{ 'history.older'|trans }}</a>{% endif %}
+        </nav>
+    {% endif %}
+{% endblock %}

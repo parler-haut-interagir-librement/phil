@@ -5,8 +5,16 @@ Every public type of the package, with its role.
 | Type | Role |
 |---|---|
 | `Phil\BookmarksBundle\PhilBookmarksBundle` | The bundle: its configuration `phil_bookmarks` and its services. |
-| `Phil\BookmarksBundle\Application\Bookmarks` | A member's bookmarks: add, remove, toggle, get, find, among, list, count, annotate, remind, file. Public service. |
-| `Phil\BookmarksBundle\Application\BookmarkLists` | A member's lists: create, rename, delete, get, list, share, unshare, read a shared list. Public service. |
+| `Phil\BookmarksBundle\Application\Bookmarks` | A member's bookmarks: add, remove, toggle, get, find, among, list, count, annotate, remind, file; the limit and whether a member may bookmark a target. Public service. |
+| `Phil\BookmarksBundle\Application\BookmarkLists` | A member's lists: create, rename, delete, get, list, share, unshare, read a shared list; the limit. Public service. |
+| `Phil\BookmarksBundle\Application\BookmarkFiles` | The Netscape bookmark files of a member: preview, import, export. Public service. |
+| `Phil\BookmarksBundle\Application\Netscape\NetscapeReader` | Reads the links of a Netscape bookmark file, their notes and folders. |
+| `Phil\BookmarksBundle\Application\Netscape\NetscapeWriter` | Writes links as a Netscape bookmark file. |
+| `Phil\BookmarksBundle\Application\Netscape\NetscapeEntry` | One link of a file: address, title, note, folders, date, privacy, tags. |
+| `Phil\BookmarksBundle\Application\Netscape\ImportPreview` | What an import does: each link with its outcome, and the lists it creates. |
+| `Phil\BookmarksBundle\Application\Netscape\ImportRow` | One link as the import treats it: status, target, label, note, list. |
+| `Phil\BookmarksBundle\Application\Netscape\ImportStatus` | What the import does with a link: `new`, `kept`, `repeated`, `unlinked`, `refused`. |
+| `Phil\BookmarksBundle\Application\Contract\TargetLinksInterface` | Between the addresses of a file and the targets of the application. |
 | `Phil\BookmarksBundle\Application\Reminders` | Sends the reminders due in bounded batches. Public service. |
 | `Phil\BookmarksBundle\Application\BookmarkMaintenance` | Removed and renamed targets, export and erasure of a member. Public service. |
 | `Phil\BookmarksBundle\Application\SharedList` | A list as its secret link shows it: name and bookmarks. |
@@ -30,4 +38,5 @@ Every public type of the package, with its role.
 | `Phil\BookmarksBundle\Infrastructure\Doctrine\DoctrineBookmarkRepository` | The store in Doctrine. |
 | `Phil\BookmarksBundle\Infrastructure\Memory\InMemoryBookmarkRepository` | The store in memory, for tests. |
 | `Phil\BookmarksBundle\Infrastructure\Policy\OpenTargetPolicy` | The default policy: every target open to everyone. |
+| `Phil\BookmarksBundle\Infrastructure\Links\LinkTargets` | The default links: a web address is its own target, of the type `link`. |
 | `Phil\BookmarksBundle\Infrastructure\Console\RemindCommand` | The command `phil:bookmarks:remind`. |

@@ -1,0 +1,69 @@
+{#
+    What importing a bookmark file does, from BookmarkFiles::preview() before the import, or BookmarkFiles::import()
+    after it. The application renders it from its own controller:
+      preview         the ImportPreview
+      done            true once the file is imported; false by default, a preview
+      layout          a layout defining the "head", "title" and "content" blocks; the bundle's own by default
+    Each link shows the note, the list and the date it gets, and that it is kept private: an import never makes a
+    bookmark public nor shares a list, whatever the file says. The application puts its form to confirm the import,
+    with its CSRF token, in "confirm", shown only for a preview with something to import.
+#}
+{% extends layout|default('@PhilBookmarks/layout.html.twig') %}
+
+{% trans_default_domain 'phil_bookmarks' %}
+
+{% set done = done|default(false) %}
+{% set heading = (done ? 'import.done' : 'import.preview')|trans %}
+
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    <h1>{{ heading }}</h1>
+
+    <p>
+        {{ (done ? 'import.count_done' : 'import.count_new')|trans({count: preview.count(enum('Phil\\BookmarksBundle\\Application\\Netscape\\ImportStatus').New)}) }}
+        {% if preview.newLists is not empty %}{{ 'import.new_lists'|trans({count: preview.newLists|length}) }} {{ preview.newLists|join(', ') }}.{% endif %}
+    </p>
+    <p>{{ 'import.private'|trans }}</p>
+
+    {% if preview.rows is empty %}
+        <p>{{ 'import.empty'|trans }}</p>
+    {% else %}
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">{{ 'import.link'|trans }}</th>
+                    <th scope="col">{{ 'import.list'|trans }}</th>
+                    <th scope="col">{{ 'import.visibility'|trans }}</th>
+                    <th scope="col">{{ 'import.outcome'|trans }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in preview.rows %}
+                    <tr>
+                        <td>
+                            <strong>{{ row.label }}</strong><br>
+                            <code>{{ row.entry.url }}</code>
+                            {% if row.entry.addedAt is not null %}
+                                <br><time datetime="{{ row.entry.addedAt|date('Y-m-d\\TH:i:sP') }}">{{ row.entry.addedAt|date('Y-m-d') }}</time>
+                            {% endif %}
+                            {% if row.note is not empty %}<p class="note">{{ row.note|nl2br }}</p>{% endif %}
+                            {% if row.noteCut %}<p>{{ 'import.note_cut'|trans }}</p>{% endif %}
+                            {% if row.entry.tags is not empty %}<p>{{ 'import.tags'|trans }} {{ row.entry.tags|join(', ') }}</p>{% endif %}
+                        </td>
+                        <td>{{ row.list ?? 'import.no_list'|trans }}</td>
+                        <td>
+                            {{ 'import.kept_private'|trans }}
+                            {% if row.fileSaysPublic %}<br>{{ 'import.file_public'|trans }}{% endif %}
+                        </td>
+                        <td>{{ ('status.' ~ row.status.value)|trans }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    {% if not done and preview.count(enum('Phil\\BookmarksBundle\\Application\\Netscape\\ImportStatus').New) > 0 %}
+        {% block confirm %}{% endblock %}
+    {% endif %}
+{% endblock %}
