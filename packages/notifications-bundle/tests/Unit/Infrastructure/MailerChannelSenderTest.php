@@ -53,6 +53,21 @@ final class MailerChannelSenderTest extends TestCase
         self::assertNull($email->getHtmlBody());
         self::assertSame(Email::PRIORITY_NORMAL, $email->getPriority());
         self::assertFalse($email->getHeaders()->has('X-Transport'));
+        self::assertFalse($email->getHeaders()->has('List-Unsubscribe'));
+        self::assertFalse($email->getHeaders()->has('List-Unsubscribe-Post'));
+    }
+
+    public function testAnUnsubscribeLinkIsTheOneClickUnsubscriptionOfRfc8058(): void
+    {
+        $transport = new MailerTransport();
+        $rendered = new RenderedNotification($this->rendered()->notification, 'Your cart', 'Still there', unsubscribeUrl: 'https://shop.example/cart/unsubscribe/Ab-9');
+        new MailerChannelSender($transport)->send('email/backup', $rendered, new NotificationType('cart.reminder'), new Recipient('ada@example.test'));
+        $email = $transport->sent[0];
+
+        self::assertInstanceOf(Email::class, $email);
+        self::assertSame('<https://shop.example/cart/unsubscribe/Ab-9>', $email->getHeaders()->get('List-Unsubscribe')?->getBodyAsString());
+        self::assertSame('List-Unsubscribe=One-Click', $email->getHeaders()->get('List-Unsubscribe-Post')?->getBodyAsString());
+        self::assertSame('backup', $email->getHeaders()->get('X-Transport')?->getBodyAsString());
     }
 
     public function testTheMailersOwnSenderATransportAndAnUrgentPriority(): void

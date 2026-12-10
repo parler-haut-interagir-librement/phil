@@ -39,7 +39,7 @@ provider's answer is known before the next channel is considered:
 |---|---|
 | `sms`, `sms/<transport>`, `push`, `push/<transport>` | The transports of Symfony Notifier's texter (`texter.transports`), when a texter transport is configured |
 | `chat`, `chat/<transport>` | The transports of Symfony Notifier's chatter (`chatter.transports`), when a chatter transport is configured |
-| `email`, `email/<transport>` | The transports of Symfony Mailer (`mailer.transports`), the transport picked by the `X-Transport` header: a plain text email, the title as its subject, from `delivery.from` or the address of the mailer's `headers` |
+| `email`, `email/<transport>` | The transports of Symfony Mailer (`mailer.transports`), the transport picked by the `X-Transport` header: a plain text email, the title as its subject, from `delivery.from` or the address of the mailer's `headers`; a `RenderedNotification` with an `unsubscribeUrl` adds `List-Unsubscribe` and `List-Unsubscribe-Post: List-Unsubscribe=One-Click` (RFC 8058) |
 | `web_push` | The `WebPushSender` |
 
 Every channel of this mode goes through transports, never through `MailerInterface`, the texter or the chatter, which
