@@ -277,6 +277,21 @@ final class LoupeIndexTest extends TestCase
         self::assertInstanceOf(IOException::class, $context['exception'] ?? null);
     }
 
+    public function testAnOldDirectoryThatCannotBeDeletedNeedsNoLogger(): void
+    {
+        $index = new LoupeIndex(new LoupeFactory(), $this->directory);
+        $index->index(Document::of('articles', 'old', ['title' => 'Ancien']));
+        chmod($this->directory.'/articles/loupe', 0o500);
+
+        try {
+            $index->rebuild('articles', [[Document::of('articles', 'a', ['title' => 'Jeux'])]]);
+        } finally {
+            chmod($this->directory.'/articles/loupe', 0o700);
+        }
+
+        self::assertSame([['a'], 1], $this->found($index, 'articles', SearchQuery::of('')));
+    }
+
     public function testADeletedDirectoryThatIsALinkLeavesWhatItPointsTo(): void
     {
         $index = new LoupeIndex(new LoupeFactory(), $this->directory);

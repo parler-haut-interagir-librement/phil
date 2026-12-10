@@ -184,6 +184,11 @@ final class StreamingTest extends TestCase
             self::assertSame(['warning', 'The failed copy of {media} could not be removed from {path}.'], [$level, $message]);
             self::assertSame(['media' => $media->id, 'path' => $target], array_diff_key($context, ['exception' => true]));
             self::assertInstanceOf(IOException::class, $context['exception'] ?? null);
+
+            unlink($directory.'/copy.bin');
+            $withoutLogger = $this->library($this->failingStorage());
+            $this->expectException(InvalidMedia::class);
+            $withoutLogger->copyOriginalTo($withoutLogger->upload(Images::file('x'), 'a.txt'), $target);
         } finally {
             chmod($directory, 0o755);
             stream_wrapper_unregister('phil-media-failing');
