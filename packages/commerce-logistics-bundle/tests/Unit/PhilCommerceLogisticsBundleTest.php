@@ -74,6 +74,7 @@ final class PhilCommerceLogisticsBundleTest extends TestCase
         $dispatcher = $container->getDefinition(Stock::class)->getArgument('$dispatcher');
         self::assertInstanceOf(Reference::class, $dispatcher);
         self::assertSame(['event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE], [(string) $dispatcher, $dispatcher->getInvalidBehavior()]);
+        self::assertSame([[]], $container->getDefinition(Stock::class)->getTag('phil_commerce.sellable_stock'));
         self::assertTrue($container->getDefinition(Shipments::class)->isPublic());
         self::assertTrue($container->getDefinition(Shipments::class)->isAutowired());
         $shipmentsDispatcher = $container->getDefinition(Shipments::class)->getArgument('$dispatcher');

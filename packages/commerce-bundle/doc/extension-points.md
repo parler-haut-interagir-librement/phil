@@ -1,11 +1,12 @@
 # Extension points
 
-Sixteen ports. Modules and the application plug into the nine that autoconfiguration tags, which `OrderModifier`,
+Seventeen ports. Modules and the application plug into the ten that autoconfiguration tags, which `OrderModifier`,
 `Payments`, `LineOptions`, `OptionDraws`, `DeferredSales` and `DocumentRegister` read; the other seven are aliases,
 which the application points to its own adapters or leaves on the bundle's (see [installation.md](installation.md)).
-`StockCommitments`, `DocumentTypes`, `DocumentSeries`, `PaymentLock`, `TransitionForcing` and `OrderShipments` live in
-`Phil\CommerceBundle\Application\Contract`, the others in `Phil\CommerceBundle\Application\Port`. The storage
-contracts of the domain, the events and what a returns module builds on follow them.
+`StockCommitments`, `SellableStock`, `DocumentTypes`, `DocumentSeries`, `PaymentLock`, `TransitionForcing` and
+`OrderShipments` live in `Phil\CommerceBundle\Application\Contract`, the others in
+`Phil\CommerceBundle\Application\Port`. The storage contracts of the domain, the events and what a returns module
+builds on follow them.
 
 | Port | Tag | Used by | Purpose |
 |---|---|---|---|
@@ -18,6 +19,7 @@ contracts of the domain, the events and what a returns module builds on follow t
 | `SellableOptions` | `phil_commerce.sellable_options` | `LineOptions`, for `OrderModifier` and `OptionSupplementProcessor` | The options of what is sold |
 | `OptionDrawer` | `phil_commerce.option_drawer` | `OptionDraws`, once the order is paid | Draws an option's value for one unit |
 | `StockCommitments` | `phil_commerce.stock_commitments` | `DeferredSales`, when a deferred sale holds or frees its stock | Holds and frees the stock of an order paid later |
+| `SellableStock` | `phil_commerce.sellable_stock` | `OrderModifier::review()`, before a cart is placed | Whether the stock still covers what a cart holds |
 | `TaxRateResolver` | — (alias; `ConfiguredTaxRates` by default) | `TaxOrderProcessor` | Which rates apply to a sale |
 | `PaymentAttemptStateStore` | — (alias) | the application, around `PaymentAttemptLimiter` | One limiter state per key, with a time-to-live |
 | `DocumentNumbering` | — (alias; `DoctrineDocumentNumbering` with DoctrineBundle) | `Receipts` | The next number of a series of documents |
@@ -205,6 +207,26 @@ final readonly class Reservations implements StockCommitments
     }
 }
 ```
+
+## `SellableStock`
+
+`Phil\CommerceBundle\Application\Contract\SellableStock` says whether the stock still covers what a cart holds of a
+sellable, for the review before it is placed ([orders.md](orders.md#cart-issues)). The logistics module implements it
+with its `Stock`; a sellable no tagged service tracks is always covered.
+
+| Method | Contract |
+|---|---|
+| `covers(SellableReference $reference, int $quantity, Order $order): bool` | `true` when the stock covers `$quantity` units of the reference; `false` keeps an `Unavailable` issue on every line that sells it |
+
+Invariants:
+
+- **`true` for a reference it does not track**: a download, a service, another module's sellable. Several stocks add
+  up, and a line is no longer sold as soon as one says `false`.
+- **The reference comes without a line's configuration, the quantity over every line**: two configured lines of one
+  product share its stock and are asked once together.
+- **What the order already holds counts as covered**: a placed order reopened to be amended still holds its
+  reservations, which must not refuse it.
+- It reads, never reserves: reserving is the logistics module's once the order is placed.
 
 ## `TaxRateResolver`
 

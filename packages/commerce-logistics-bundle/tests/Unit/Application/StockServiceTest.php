@@ -309,6 +309,68 @@ final class StockServiceTest extends TestCase
         self::assertSame([['1001', 'store', 2]], array_map(static fn (Reservation $reservation): array => [$reservation->sku, $reservation->location, $reservation->quantity], $this->repository->reservations));
     }
 
+    public function testTheStockCoversACartWhileItsOpenLocationsHoldTheUnits(): void
+    {
+        $this->stock->receive('DICE', 'warehouse', 3, $this->at);
+        $this->stock->receive('DICE', 'store', 2, $this->at);
+
+        $cart = Order::open('2', Currency::of('CAD'));
+
+        self::assertTrue($this->stock->covers($this->dice(), 5, $cart));
+        self::assertFalse($this->stock->covers($this->dice(), 6, $cart));
+
+        $this->repository->findLocation('warehouse')?->close();
+
+        self::assertTrue($this->stock->covers($this->dice(), 2, $cart));
+        self::assertFalse($this->stock->covers($this->dice(), 3, $cart));
+    }
+
+    public function testWhatAnotherOrderHoldsIsNotCoveredButWhatTheOrderItselfHoldsIs(): void
+    {
+        $this->stock->receive('DICE', 'store', 3, $this->at);
+        $this->stock->receive('MEEPLE', 'store', 5, $this->at);
+
+        $placed = $this->order(['DICE' => 2, 'MEEPLE' => 4]);
+        $this->stock->reserve($placed, $this->at);
+
+        self::assertFalse($this->stock->covers($this->dice(), 2, Order::open('2', Currency::of('CAD'))));
+        self::assertTrue($this->stock->covers($this->dice(), 3, $placed));
+        self::assertFalse($this->stock->covers($this->dice(), 4, $placed));
+
+        $this->stock->release('1', $this->at);
+
+        self::assertTrue($this->stock->covers($this->dice(), 3, $placed));
+        self::assertFalse($this->stock->covers($this->dice(), 4, $placed));
+    }
+
+    public function testWhatIsNotTrackedOrSellsWithoutStockIsAlwaysCovered(): void
+    {
+        $this->stock->receive('DICE', 'warehouse', 1, $this->at);
+        $this->repository->findLocation('warehouse')?->close();
+        $cart = Order::open('2', Currency::of('CAD'));
+
+        self::assertTrue($this->stock->covers(SellableReference::of('product', 'PDF'), 99, $cart));
+        self::assertTrue($this->stock->covers($this->dice(), 99, $cart), 'A SKU tracked at no open location is not reserved.');
+        self::assertTrue($this->stock->covers(SellableReference::of('offer', 'DICE'), 99, $cart));
+
+        $policies = new InMemoryLogistics();
+        $policies->addLocation(Location::of('store', 'Store', 0));
+
+        $backordered = new Stock($policies, $policies, $policies);
+        $backordered->receive('DICE', 'store', 1, $this->at);
+
+        self::assertFalse($backordered->covers($this->dice(), 2, $cart));
+
+        $backordered->allowBackorders('DICE');
+
+        self::assertTrue($backordered->covers($this->dice(), 2, $cart));
+    }
+
+    private function dice(): SellableReference
+    {
+        return SellableReference::of('product', 'DICE');
+    }
+
     /**
      * @param array<int|string, int> $products SKU → quantity
      * @param array<string, int>     $offers   code → quantity

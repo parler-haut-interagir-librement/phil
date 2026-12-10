@@ -11,6 +11,7 @@ use Phil\CommerceBundle\Application\ConfiguredTaxRates;
 use Phil\CommerceBundle\Application\Contract\DocumentSeries;
 use Phil\CommerceBundle\Application\Contract\DocumentTypes;
 use Phil\CommerceBundle\Application\Contract\OrderShipments;
+use Phil\CommerceBundle\Application\Contract\SellableStock;
 use Phil\CommerceBundle\Application\Contract\StockCommitments;
 use Phil\CommerceBundle\Application\Contract\TransitionForcing;
 use Phil\CommerceBundle\Application\CoreDocumentTypes;
@@ -116,6 +117,8 @@ final class PhilCommerceBundle extends AbstractBundle
     public const string OPTION_DRAWER_TAG = 'phil_commerce.option_drawer';
 
     public const string STOCK_COMMITMENTS_TAG = 'phil_commerce.stock_commitments';
+
+    public const string SELLABLE_STOCK_TAG = 'phil_commerce.sellable_stock';
 
     public const string DOCUMENT_TYPES_TAG = 'phil_commerce.document_types';
 
@@ -332,6 +335,7 @@ final class PhilCommerceBundle extends AbstractBundle
         $builder->registerForAutoconfiguration(SellableOptions::class)->addTag(self::SELLABLE_OPTIONS_TAG);
         $builder->registerForAutoconfiguration(OptionDrawer::class)->addTag(self::OPTION_DRAWER_TAG);
         $builder->registerForAutoconfiguration(StockCommitments::class)->addTag(self::STOCK_COMMITMENTS_TAG);
+        $builder->registerForAutoconfiguration(SellableStock::class)->addTag(self::SELLABLE_STOCK_TAG);
         $builder->registerForAutoconfiguration(DocumentTypes::class)->addTag(self::DOCUMENT_TYPES_TAG);
 
         // Read once, at compile time: a type the register refuses, or a price a currency cannot hold, fails the build.
@@ -404,6 +408,7 @@ final class PhilCommerceBundle extends AbstractBundle
                 service(GiftWrapping::class),
                 service(OrderLifecycle::class),
                 service(PaymentMethods::class),
+                tagged_iterator(self::SELLABLE_STOCK_TAG),
             ])
             ->public();
         $services->set(CoreDocumentTypes::class)

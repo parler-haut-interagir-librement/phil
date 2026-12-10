@@ -58,14 +58,14 @@ final readonly class StruckPrices
     /**
      * The reference price of a product to strike through beside the price shown — from a price book, a promotion, a
      * new base price —: its base price until the reduction started, when the page knows that start, else the last
-     * price recorded before its base price.
+     * price recorded before its base price. A list gives the product as `ProductListing` read it, without its entity.
      *
      * @param DateTimeImmutable|null $reducedSince when the price shown started, for a price below the base price
      */
-    public function of(Product $product, Money $shown, DateTimeImmutable $at, ?DateTimeImmutable $reducedSince = null): ?ReferencePrice
+    public function of(Product|ListedProduct $product, Money $shown, DateTimeImmutable $at, ?DateTimeImmutable $reducedSince = null): ?ReferencePrice
     {
         $basePrice = $reducedSince instanceof DateTimeImmutable ? $this->strike($shown, $product->basePriceUntil($reducedSince), $at) : null;
 
-        return $basePrice ?? $this->strike($shown, $product->referencePrice(), $at);
+        return $basePrice ?? $this->strike($shown, $product instanceof Product ? $product->referencePrice() : $product->referencePrice, $at);
     }
 }

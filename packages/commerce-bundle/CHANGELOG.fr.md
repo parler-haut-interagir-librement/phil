@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c62907433624fde32faf0268c9386cc21c5ec5e6d37e6ba37a2289f5e06e798a -->
+<!-- phil-dev source-sha256=25d1651acb25356ac80c2a5557d152ae4bfa9d638c34b83a92d2b738fdd8f7d7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,6 +24,17 @@ La prochaine version est la 0.5.6-alpha.
   que le montant, de zéro ou dans une autre devise est refusée comme tout passage qui ne s'applique pas.
 - Une colonne `authorized` de `phil_commerce_payment`, nullable, remplie quand une capture dit ce qu'elle a pris ;
   générez sa migration avec `doctrine:migrations:diff`.
+- Le port `Application\Contract\SellableStock`, étiqueté `phil_commerce.sellable_stock` par l'autoconfiguration :
+  `OrderModifier::review()` demande à chacun si le stock couvre encore les unités de chaque vendable sur les lignes du
+  panier, sans leur configuration, et garde un problème `Unavailable` sur ses lignes quand l'un dit non. Le `Stock` du
+  module de logistique l'implémente. `OrderModifier` reçoit les stocks en neuvième argument, `$stocks`.
+
+### Modifié
+
+- La revue du panier marque `Unavailable` une ligne d'un type qu'aucun résolveur ne vend, au lieu de la laisser telle
+  que l'application l'a tarifée : un tel panier n'est plus soumis ni passé tant qu'un résolveur ne vend pas le type ou
+  que la ligne n'est pas retirée. Une application qui ajoute ses propres lignes par `Order::add()` enregistre un
+  `SellableResolver` pour leur type.
 
 ## 0.5.5-alpha - 2026-12-08
 

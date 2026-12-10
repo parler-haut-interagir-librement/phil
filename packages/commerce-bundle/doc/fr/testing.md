@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=13ed9565d3c6e415de78dd0a9b39904d7084a02a39d9993e7653ebd51e7f4522 -->
+<!-- phil-dev source-sha256=d484edc2173fea57939c9089fe8870bb1cdad2cf0e41a9dc51cf555833e1ebfd -->
 # Tests
 
 ## Comment le bundle est testé
@@ -24,7 +24,7 @@ chaque heure est passée en argument.
 | `Receipts` | Un reçu par commande, numéroté dans sa série ; les notes de crédit dans la leur ; aucun numéro pris par un document refusé |
 | `DocumentType`, `DocumentRegister`, `CoreDocumentTypes` | Les bornes d'un type, ses numéros, un code ou un préfixe déclaré deux fois, la série demandée dans la transaction, la visibilité de chaque type et les types que montre la liste d'un acheteur, cachés par défaut |
 | `SellableReference`, `Sellable`, `PricingContext`, `Adjustment` | Les bornes des types, des identifiants et des libellés, les refus avec leurs messages |
-| La revue d'`OrderModifier`, `PaymentMethods` | Un nouveau prix pris et gardé jusqu'à ce qu'on en prenne acte, une ligne retirée ou en rupture gardée jusqu'à ce qu'elle soit retirée ou de nouveau vendue, un moyen retiré gardé jusqu'à ce qu'il soit remplacé ou de nouveau accepté, une ligne d'un type qu'aucun résolveur ne vend laissée telle quelle, un panier avec des problèmes refusé et ses problèmes gardés, les prix demandés au moment de la revue pour l'audience de la commande |
+| La revue d'`OrderModifier`, `PaymentMethods` | Un nouveau prix pris et gardé jusqu'à ce qu'on en prenne acte, une ligne retirée ou en rupture gardée jusqu'à ce qu'elle soit retirée ou de nouveau vendue, un moyen retiré gardé jusqu'à ce qu'il soit remplacé ou de nouveau accepté, une ligne d'un type qu'aucun résolveur ne vend indisponible et sa soumission refusée, une ligne que le stock ne couvre plus indisponible jusqu'à ce qu'il la couvre, les lignes configurées d'un même vendable demandées ensemble au stock, un panier avec des problèmes refusé et ses problèmes gardés, les prix demandés au moment de la revue pour l'audience de la commande |
 | `OrderModifier` | Le résolveur du type répond seul, les prix demandés dans l'ordre pour toute la ligne, chaque processeur après chaque changement, les articles vendables inconnus, une ligne qu'aucune commande du canal ne peut contenir refusée, une que seul son lien direct atteint vendue |
 | `TaxOrderProcessor`, `ConfiguredTaxRates` | Chaque ligne par chaque taux de sa catégorie, après ses propres promotions seulement ; pas de zone, pas de taxe ; idempotent ; les pourcentages lus et refusés ; les taxes retirées des prix qui les incluent, neutres |
 | `PaymentAttemptKey` | Les clés de commande et d'IP n'entrent jamais en collision ; les graphies IPv6 et les adresses d'un même /64 partagent une clé ; les longueurs de préfixe sur et à travers les frontières d'octets, de 1 à 128, effacent exactement les bits au-delà ; les adresses IPv4 mappées ; les refus |

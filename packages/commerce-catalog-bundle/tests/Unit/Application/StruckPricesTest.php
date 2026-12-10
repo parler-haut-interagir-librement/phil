@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Phil\CommerceCatalogBundle\Tests\Unit\Application;
 
 use DateTimeImmutable;
+use Phil\CommerceBundle\Domain\Channel\Offer;
+use Phil\CommerceCatalogBundle\Application\ListedProduct;
 use Phil\CommerceCatalogBundle\Application\StruckPrices;
 use Phil\CommerceCatalogBundle\Domain\Model\Product;
 use Phil\CommerceCatalogBundle\Domain\Product\ProductKind;
@@ -17,6 +19,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(StruckPrices::class)]
+#[CoversClass(ListedProduct::class)]
 final class StruckPricesTest extends TestCase
 {
     public function testAPriceChargedLongEnoughAndRecentlyIsStruckThrough(): void
@@ -128,6 +131,30 @@ final class StruckPricesTest extends TestCase
         $product->suggestRetailPrice($this->cad(5_999));
 
         self::assertNull(new StruckPrices()->of($product, $this->cad(3_999), new DateTimeImmutable('2026-03-02'), new DateTimeImmutable('2026-03-01')));
+    }
+
+    /**
+     * A list reads the product without its entity: the same price is struck through beside it as beside the product.
+     */
+    public function testAListedProductStrikesWhatItsProductWould(): void
+    {
+        $listed = static fn (int $price, ?string $pricedSince, ?ReferencePrice $reference): ListedProduct => new ListedProduct(
+            'DICE-D20',
+            ProductKind::Physical,
+            'Dé à 20 faces',
+            Money::of($price, Currency::of('CAD')),
+            'goods',
+            Offer::full(),
+            pricedSince: null === $pricedSince ? null : new DateTimeImmutable($pricedSince),
+            referencePrice: $reference,
+        );
+        $product = $listed(4_999, '2025-07-01', $this->reference(5_999, '2025-01-01', '2025-07-01'));
+
+        self::assertEquals($this->reference(4_999, '2025-07-01', '2025-12-29'), new StruckPrices()->of($product, $this->cad(3_999), new DateTimeImmutable('2025-12-30'), new DateTimeImmutable('2025-12-29')));
+        self::assertEquals($this->reference(5_999, '2025-01-01', '2025-07-01'), new StruckPrices()->of($product, $this->cad(3_999), new DateTimeImmutable('2025-12-30')));
+        self::assertNull(new StruckPrices()->of($listed(4_999, null, null), $this->cad(3_999), new DateTimeImmutable('2025-12-30'), new DateTimeImmutable('2025-12-29')));
+        self::assertNull($listed(0, '2025-07-01', null)->basePriceUntil(new DateTimeImmutable('2025-12-29')));
+        self::assertNull($product->basePriceUntil(new DateTimeImmutable('2025-07-01')));
     }
 
     private function reference(int $price, string $from, string $until): ReferencePrice

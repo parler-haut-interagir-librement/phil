@@ -20,6 +20,10 @@ The next version is 0.1.5-alpha.
   The command `phil:commerce-catalog:rebuild-gtin-index` fills it from the products already stored. The option
   `quick_order.gtin_attributes` names the attributes read, `gtin` by default; a value that is no GTIN nor ISBN is left
   out.
+- Struck prices in lists: `ListedProduct` carries `pricedSince` and `referencePrice`, which `DbalProductListing` reads
+  from the same row, and `basePriceUntil()`; `StruckPrices::of()` takes a `ListedProduct` as well as a `Product`, and
+  strikes through beside it the price it would beside the product, without loading the entity.
+  `ReferencePrice::baseUntil()` is the rule both share.
 
 ## 0.1.4-alpha - 2026-12-08
 

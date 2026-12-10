@@ -154,15 +154,18 @@ $modifier->place($cart, $clock->now());
 | Kind | Found when | Kept until |
 |---|---|---|
 | `PriceChanged` | The line's unit price, asked again for its whole quantity, differs from the one it holds: the line takes the new price | The buyer acknowledges it, `acknowledgePriceChanges()`, or the price comes back to the one the buyer saw |
-| `Unavailable` | The resolver no longer knows the line's identifier — withdrawn —, or the order's channel no longer lets an order hold it — sold out, outside the selection | The line is removed, or sold again at the next review |
+| `Unavailable` | No resolver sells the line's type, the resolver no longer knows its identifier — withdrawn —, the order's channel no longer lets an order hold it — outside the selection —, or a `SellableStock` no longer covers the units of every line that sells it — sold out | The line is removed, or sold again at the next review |
 | `PaymentMethodWithdrawn` | The method chosen is neither a registered gateway's nor one of `offline_payments` | Another method is chosen, or the method is accepted again at the next review |
 
 - **The price the buyer saw stays**: a price that changes twice keeps the first one as `seenPrice`, so the buyer
   compares the new price with what they last agreed to, never with a price they never saw.
 - **`place()` reviews first**: the issues it finds are kept on the cart, and `OrderLocked` names them; the
   application commits the cart, so that they stay, and shows them.
-- **A line of a type no resolver sells is left as the application priced it**: a line added with `Order::add()`
-  directly, outside the modifier, answers to the application.
+- **A line of a type no resolver sells is no longer sold**: a line added with `Order::add()` directly, outside the
+  modifier, is placed only once a resolver sells its type — the application registers one for what it prices itself.
+- **The stock is asked once per sellable**, with the units of all its lines, through the services tagged
+  `phil_commerce.sellable_stock` ([extension-points.md](extension-points.md#sellablestock)): with the logistics
+  module, a product its open locations no longer hold, unless it allows backorders.
 - **Without `PaymentMethods`**, as when `OrderModifier` is built by hand without it, the method chosen is not
   reviewed. The bundle registers it with the gateways tagged `phil_commerce.payment_gateway` and
   `phil_commerce.offline_payments`.

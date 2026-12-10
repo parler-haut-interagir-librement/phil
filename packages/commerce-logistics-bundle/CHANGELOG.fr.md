@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=489c6a1c3b8adb1d6219dcf311c7107e191184306f55e6efaad3fcd051276bd8 -->
+<!-- phil-dev source-sha256=22a378d4241ad486d67e87723f7472c29537f65e632b758ec508f53d6a6b8de8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,11 @@ livraison taxée.
   comme sur les biens qu'elle transporte. Les frais sont partagés entre les catégories de taxe des lignes expédiées, au
   prorata de leurs bases, les cents restants aux plus grands restes ; chaque part est taxée aux taux de sa catégorie,
   en ajustements `Tax` sans ligne, d'origine `shipping`. Requiert `phil/tax`.
+- `Stock` implémente le `SellableStock` du noyau et est étiqueté `phil_commerce.sellable_stock` : la revue du panier
+  lui demande si les emplacements ouverts détiennent encore les unités d'un produit que porte le panier, comme
+  `reserve()` les prendrait, et un panier qu'il ne couvre plus n'est pas passé. Un SKU suivi à aucun emplacement
+  ouvert, un SKU qui accepte les commandes en attente et tout vendable autre qu'un produit sont toujours couverts ; ce
+  que la commande retient déjà — une commande rouverte — compte. Requiert `phil/commerce-bundle` 0.5.6.
 
 ### Modifié
 

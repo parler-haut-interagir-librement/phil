@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bd37349507b2215e3a565a55d07ae93b6596957df332ca3e15b7cdd87e4f50bf -->
+<!-- phil-dev source-sha256=288b593bb2c40f1f8feaa9208fa8ec29fb94b85762db846d68cd1d408d500cc9 -->
 # Produits
 
 Un produit est nommé par son *SKU* (unité de gestion de stock, ou *UGS*) et vendu au noyau sous le type de référence
@@ -87,6 +87,7 @@ $page = $listing->page('web', after: null, limit: 50, locale: 'fr');
 
 foreach ($page->products as $product) { // ListedProduct
     // $product->sku, ->name, ->price, ->offer, ->value('colour')
+    $struck = $struckPrices->of($product, $product->price, $clock->now()); // a price actually charged, or null
 }
 
 $next = $listing->page('web', after: $page->next, limit: 50, locale: 'fr'); // none once $page->next is null
@@ -105,7 +106,9 @@ Un produit est listé quand il est actif, dans la sélection du canal, et que ni
 avec le plus strict des deux niveaux. Les produits actifs qui ne sont pas cachés sont lus par lots de la taille de la
 page, et la sélection, gardée en JSON, est vérifiée sur chaque rangée ; une page lit dix lots au plus, si bien qu'un
 canal qui vend peu de produits parmi beaucoup peut obtenir une page courte, dont le curseur se lit quand même. Les noms
-d'une page arrivent en une seule requête.
+d'une page arrivent en une seule requête. Chaque produit porte, depuis sa rangée, depuis quand son prix de base est
+demandé et son prix de référence : `StruckPrices` barre à côté de lui le prix qu'il barrerait à côté de l'entité
+([struck-prices.md](struck-prices.md)).
 
 Un produit est retiré plutôt que supprimé, pour que les commandes et les reçus qui le nomment gardent leur sens.
 

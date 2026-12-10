@@ -26,6 +26,7 @@ $stock->available('DICE-D20');                                        // 117
 | `adjustFor(sku, location, difference, reason, at, reference)` | Adjusts as `adjust()` does, for a `VarianceReason` the journal keeps beside the difference |
 | `transfer(sku, from, to, quantity, at, reference)` | Moves available units from one location to another |
 | `available(sku)` | On hand less reserved, over the open locations |
+| `covers(reference, quantity, order)` | Whether `reserve()` would still take the units of a product a cart holds: the core's `SellableStock`, asked by the cart review |
 | `reserve(order, at)` | Sets aside the tracked lines of a placed order, once |
 | `release(orderNumber, at)` | Gives back what is still held for the order: it was cancelled |
 | `ship(orderNumber, at)` | Takes what is still held for the order off the shelf: it left |
@@ -51,6 +52,10 @@ $stock->available('DICE-D20');                                        // 117
 - **Reserving looks the stock up once per order**: one lookup of the open locations and one of the levels of all the
   order's product SKUs (`StockRepository::levelsOfSkus()`); lines of another type are never looked up.
 - A closed location (`Location::close()`) is no longer reserved from; its stock stays counted.
+- **The cart review asks the stock before the order is placed**: `Stock` is tagged `phil_commerce.sellable_stock`, and
+  a cart whose products the open locations no longer hold keeps an `Unavailable` issue on their lines. A SKU tracked
+  at no open location, one that allows backorders, and any sellable but a product are covered, as `reserve()` would
+  let them through; what the order already holds — an order reopened — counts as available to it.
 - The reference — an order number, a delivery note, a count sheet — goes to the journal, which `StockRepository::journal()`
   reads back oldest first.
 - **Each movement has its kind** in the journal: `received`, `counted`, `adjusted`, `transferred_out`, `transferred_in`,

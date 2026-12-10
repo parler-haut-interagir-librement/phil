@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=de853c86db299459619033a8f6f5d9fcc72aedd77694554bdf960219fcd27001 -->
+<!-- phil-dev source-sha256=78440c8c022f5498b7c2dc03de653eb6bb449e0147b026a953b0955aa1aab968 -->
 # Prix barrés
 
 Une page qui montre un prix réduit peut barrer le prix qu'il remplace — mais seulement un prix que la boutique a
@@ -50,8 +50,11 @@ tient ; sinon la page montre son prix seul.
 | Demandé jusqu'à `$at` au plus tard | Un prix encore à venir n'a jamais été demandé |
 | Demandé pendant `minimum_days` au moins, 180 par défaut, dans les `window_days` avant `$at`, 365 par défaut | Un prix demandé une journée ne fait que gonfler l'économie, et un prix quitté depuis longtemps n'est plus le prix ordinaire |
 
-`of(Product, Money $shown, DateTimeImmutable $at, ?DateTimeImmutable $reducedSince)` essaie le prix de base jusqu'au
-début de la réduction, quand la page donne ce début, puis le prix de référence gardé : le premier que `strike()` garde.
+`of(Product|ListedProduct, Money $shown, DateTimeImmutable $at, ?DateTimeImmutable $reducedSince)` essaie le prix de
+base jusqu'au début de la réduction, quand la page donne ce début, puis le prix de référence gardé : le premier que
+`strike()` garde. Une liste donne le `ListedProduct` que `ProductListing` a lu : il porte `pricedSince` et
+`referencePrice` depuis la rangée du produit, et `basePriceUntil()`, si bien que le même prix est barré à côté de lui
+sans charger l'entité.
 Les jours viennent de la configuration ([configuration.md](configuration.md)) : 1 ou plus, et la fenêtre au moins aussi
 longue que le minimum. Les défauts sont le critère de temps des lignes directrices du Bureau de la concurrence sur les
 prix de vente ordinaires : un prix demandé de bonne foi pendant six mois dans les douze qui précèdent le prix montré.

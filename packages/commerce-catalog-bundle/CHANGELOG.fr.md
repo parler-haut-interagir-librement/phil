@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c9f312fc2c01e14ed8a8dba0eff49c61285cab0dcd2ab25ced90656e86b19413 -->
+<!-- phil-dev source-sha256=5d1effc6bbf62f3f77ab308a17b26a181ed0dc605beb1c8229b3128542bdbad0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,10 @@ La prochaine version est la 0.1.5-alpha.
   `doctrine:migrations:diff`. La commande `phil:commerce-catalog:rebuild-gtin-index` le remplit à partir des produits
   déjà enregistrés. L'option `quick_order.gtin_attributes` nomme les attributs lus, `gtin` par défaut ; une valeur qui
   n'est ni un GTIN ni un ISBN est laissée de côté.
+- Les prix barrés dans les listes : `ListedProduct` porte `pricedSince` et `referencePrice`, que `DbalProductListing`
+  lit dans la même rangée, et `basePriceUntil()` ; `StruckPrices::of()` prend un `ListedProduct` comme un `Product`, et
+  barre à côté de lui le prix qu'il barrerait à côté du produit, sans charger l'entité. `ReferencePrice::baseUntil()`
+  est la règle que les deux partagent.
 
 ## 0.1.4-alpha - 2026-12-08
 

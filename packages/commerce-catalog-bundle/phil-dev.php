@@ -77,9 +77,14 @@ return [
                 ],
             ],
             // The keys of a decoded JSON object are text or integers, and PHP turns the text of an integer back into one
-            // when it keys an array: the cast of the key only tells PHPStan the map is keyed by text.
+            // when it keys an array: the cast of the key only tells PHPStan the map is keyed by text. The listing reads
+            // text columns only through `text()`, which SQLite, the unit suite's database, gives back as text whatever
+            // a row holds: its cast only tells PHPStan so there, and MySQL and PostgreSQL run it in the integration suite.
             'CastString' => [
-                'ignoreSourceCodeByRegex' => ['\\$map\\[\\(string\\) \\$key\\] = \\(string\\) \\$value;'],
+                'ignoreSourceCodeByRegex' => [
+                    '\\$map\\[\\(string\\) \\$key\\] = \\(string\\) \\$value;',
+                    'return \\\\is_scalar\\(\\$value\\) \\? \\(string\\) \\$value : \'\';',
+                ],
             ],
         ],
     ],

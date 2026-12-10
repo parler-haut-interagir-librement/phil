@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=584d9232887f94dfa9966692606fdf6e558920074e5467dadca941a6787d4349 -->
+<!-- phil-dev source-sha256=071d11f91dc3b062c32c92cf27c8b8ca4bbac5219a8044d6f829131977ec3e2e -->
 <!-- phil-dev source-sha256=0 -->
 # Stock
 
@@ -29,6 +29,7 @@ $stock->available('DICE-D20');                                        // 117
 | `adjustFor(sku, location, difference, reason, at, reference)` | Ajuste comme le fait `adjust()`, pour un `VarianceReason` que le journal garde à côté de la différence |
 | `transfer(sku, from, to, quantity, at, reference)` | Déplace des unités disponibles d'un emplacement à un autre |
 | `available(sku)` | Le stock en main moins le stock réservé, sur les emplacements ouverts |
+| `covers(reference, quantity, order)` | Si `reserve()` prendrait encore les unités d'un produit que porte un panier : le `SellableStock` du noyau, que demande la revue du panier |
 | `reserve(order, at)` | Met de côté les lignes suivies d'une commande passée, une seule fois |
 | `release(orderNumber, at)` | Rend ce qui est encore réservé pour la commande : elle a été annulée |
 | `ship(orderNumber, at)` | Retire de la tablette ce qui est encore réservé pour la commande : elle est partie |
@@ -53,6 +54,11 @@ $stock->available('DICE-D20');                                        // 117
   niveaux de tous les *SKU* de produits de la commande (`StockRepository::levelsOfSkus()`) ; les lignes d'un autre
   type ne sont jamais consultées.
 - Un emplacement fermé (`Location::close()`) ne sert plus aux réservations ; son stock reste compté.
+- **La revue du panier demande le stock avant que la commande soit passée** : `Stock` est étiqueté
+  `phil_commerce.sellable_stock`, et un panier dont les emplacements ouverts ne détiennent plus les produits garde un
+  problème `Unavailable` sur leurs lignes. Un SKU suivi à aucun emplacement ouvert, un SKU qui accepte les commandes en
+  attente et tout vendable autre qu'un produit sont couverts, comme `reserve()` les laisserait passer ; ce que la
+  commande retient déjà — une commande rouverte — compte comme disponible pour elle.
 - La référence — un numéro de commande, un bon de livraison, une feuille de comptage — va au journal, que
   `StockRepository::journal()` relit du plus ancien au plus récent.
 - **Chaque mouvement a son genre** dans le journal : `received`, `counted`, `adjusted`, `transferred_out`,

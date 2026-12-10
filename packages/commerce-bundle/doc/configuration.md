@@ -95,7 +95,8 @@ With DoctrineBundle, the bundle also prepends the column types `phil_commerce_or
 the document sequences.
 
 Autoconfiguration tags every service implementing `SellableResolver`, `UnitPriceResolver`, `OrderProcessor`,
-`PaymentGateway`, `SellableAvailability`, `SellableOptions`, `OptionDrawer`, `StockCommitments` or `DocumentTypes`;
+`PaymentGateway`, `SellableAvailability`, `SellableOptions`, `OptionDrawer`, `StockCommitments`, `SellableStock` or
+`DocumentTypes`;
 unit price resolvers and order processors take their place with `before` and `after` on their tag, naming the services
 they come before or after ([extension-points.md](extension-points.md)).
 

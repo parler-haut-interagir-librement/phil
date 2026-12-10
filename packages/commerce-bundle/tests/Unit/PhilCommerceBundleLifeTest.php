@@ -98,7 +98,9 @@ final class PhilCommerceBundleLifeTest extends TestCase
         self::assertSame(ContainerInterface::NULL_ON_INVALID_REFERENCE, $this->reference($lifecycle, 4)->getInvalidBehavior());
 
         $modifier = $container->getDefinition(OrderModifier::class);
-        self::assertSame([LineOptions::class, GiftWrapping::class, OrderLifecycle::class, PaymentMethods::class], \array_slice($this->references($modifier), 4));
+        self::assertSame([LineOptions::class, GiftWrapping::class, OrderLifecycle::class, PaymentMethods::class], \array_slice($this->references($modifier), 4, 4));
+        self::assertInstanceOf(TaggedIteratorArgument::class, $modifier->getArgument(8));
+        self::assertSame(PhilCommerceBundle::SELLABLE_STOCK_TAG, $modifier->getArgument(8)->getTag());
     }
 
     public function testTheMethodsAcceptedAreTheGatewaysAndTheOfflineMethods(): void
