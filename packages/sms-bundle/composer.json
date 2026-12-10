@@ -32,7 +32,15 @@
         "symfony/remote-event": "^8.2"
     },
     "require-dev": {
+        "ext-pdo": "*",
+        "ext-pdo_sqlite": "*",
+        "doctrine/dbal": "^4.6",
+        "doctrine/orm": "^3.8",
         "phpunit/phpunit": "^13.4"
+    },
+    "suggest": {
+        "doctrine/dbal": "To keep the proof of consent in a table, with consent_connection",
+        "doctrine/orm": "To add the table of the consents to the schema the ORM generates, for doctrine:migrations:diff"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,

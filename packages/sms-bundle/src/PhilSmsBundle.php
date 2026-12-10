@@ -9,10 +9,13 @@ use Phil\SmsBundle\Application\Consents;
 use Phil\SmsBundle\Application\SmsReceiver;
 use Phil\SmsBundle\Application\SmsSender;
 use Phil\SmsBundle\Domain\Contract\ConsentStoreInterface;
+use Phil\SmsBundle\Infrastructure\Doctrine\ConsentSchemaListener;
+use Phil\SmsBundle\Infrastructure\Doctrine\DbalConsentStore;
 use Phil\SmsBundle\Infrastructure\Memory\InMemoryConsentStore;
 use Phil\SmsBundle\Infrastructure\RemoteEvent\SmsEventConsumer;
 use Symfony\Component\Clock\Clock;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
+use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
@@ -26,7 +29,7 @@ use Symfony\Component\Notifier\TexterInterface;
  * ```yaml
  * phil_sms:
  *     from: '+15145550100'
- *     consent_store: App\Sms\DoctrineConsentStore
+ *     consent_connection: default
  *     replies:
  *         stop: 'You will receive no more texts. Reply START to resume.'
  *     remote_event_consumers: [twilio]
@@ -34,6 +37,9 @@ use Symfony\Component\Notifier\TexterInterface;
  */
 final class PhilSmsBundle extends AbstractBundle
 {
+    /** The refusal of the records in memory, in the prod environment. */
+    public const string MEMORY_STORE_IN_PROD = 'phil_sms: in the prod environment, the proof of consent must outlive the process. Set "consent_connection" to a Doctrine connection, such as "default", or "consent_store" to a service of ConsentStoreInterface. The records in memory are accepted outside production only.';
+
     #[Override]
     protected string $extensionAlias = 'phil_sms';
 
@@ -41,6 +47,10 @@ final class PhilSmsBundle extends AbstractBundle
     public function configure(DefinitionConfigurator $definition): void
     {
         $definition->rootNode()
+            ->validate()
+                ->ifTrue(static fn (array $config): bool => null !== $config['consent_store'] && null !== $config['consent_connection'])
+                ->thenInvalid('The consents are kept by a service or in a table of a connection, not both: %s given.')
+            ->end()
             ->children()
                 ->booleanNode('enabled')
                     ->info("Registers the bundle's services.")
@@ -69,7 +79,11 @@ final class PhilSmsBundle extends AbstractBundle
                     ->end()
                 ->end()
                 ->scalarNode('consent_store')
-                    ->info('The service of ConsentStoreInterface; null keeps the records in memory, lost at the end of the process.')
+                    ->info('The service of ConsentStoreInterface; with consent_connection null too, the records live in memory, refused in the prod environment.')
+                    ->defaultNull()
+                ->end()
+                ->scalarNode('consent_connection')
+                    ->info('The Doctrine connection whose table phil_sms_consent keeps the records: "default".')
                     ->defaultNull()
                 ->end()
                 ->arrayNode('replies')
@@ -94,7 +108,7 @@ final class PhilSmsBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{enabled: bool, from: ?string, require_mobile: bool, max_segments: int, default_region: ?string, consent_store: ?string, replies: array{stop: ?string, start: ?string, help: ?string}, remote_event_consumers: list<string>} $config */
+        /** @var array{enabled: bool, from: ?string, require_mobile: bool, max_segments: int, default_region: ?string, consent_store: ?string, consent_connection: ?string, replies: array{stop: ?string, start: ?string, help: ?string}, remote_event_consumers: list<string>} $config */
         $builder->setParameter('phil_sms.enabled', $config['enabled']);
 
         if (!$config['enabled']) {
@@ -103,11 +117,20 @@ final class PhilSmsBundle extends AbstractBundle
 
         $services = $container->services();
 
-        if (null === $config['consent_store']) {
+        if (null !== $config['consent_store']) {
+            $services->alias(ConsentStoreInterface::class, $config['consent_store'])->public();
+        } elseif (null !== $config['consent_connection']) {
+            $connection = new Reference(\sprintf('doctrine.dbal.%s_connection', $config['consent_connection']));
+            $services->set(DbalConsentStore::class)->args([$connection]);
+            $services->alias(ConsentStoreInterface::class, DbalConsentStore::class)->public();
+            $services->set(ConsentSchemaListener::class)
+                ->args([$connection])
+                ->tag('doctrine.event_listener', ['event' => 'postGenerateSchema', 'connection' => $config['consent_connection']]);
+        } elseif ('prod' === ($builder->hasParameter('kernel.environment') ? $builder->getParameter('kernel.environment') : null)) {
+            throw new InvalidConfigurationException(self::MEMORY_STORE_IN_PROD);
+        } else {
             $services->set(InMemoryConsentStore::class)->tag('kernel.reset', ['method' => 'reset']);
             $services->alias(ConsentStoreInterface::class, InMemoryConsentStore::class)->public();
-        } else {
-            $services->alias(ConsentStoreInterface::class, $config['consent_store'])->public();
         }
 
         $consents = new Reference(Consents::class);

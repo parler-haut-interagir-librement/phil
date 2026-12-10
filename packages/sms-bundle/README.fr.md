@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e329ea17ac996c34465c5304edfd7bcafd5727f64638b20933de7185ad056627 -->
+<!-- phil-dev source-sha256=ce89715c42f7c6d41e91ff120e4a7a0bc37f2580c70492e226ec5834c9dc56a6 -->
 # phil/sms-bundle
 
 **Envoi et réception de SMS sur symfony/notifier : segments comptés avant l'envoi, STOP, START et HELP lus à la
@@ -18,8 +18,8 @@ anti-pourriel et la TCPA ; **START** le redonne ; **HELP** et **AIDE** demandent
 une réponse à lui. Les rapports qu'un fournisseur envoie à un webhook de `symfony/webhook` sont lus aussi :
 `SmsEvent::UNSUBSCRIBED` retire le consentement, et une livraison, un échec ou un clic part en événement.
 
-Les changements de consentement vivent dans un magasin derrière une interface ; le bundle les garde en mémoire tant
-que l'application ne donne pas le sien. Les heures calmes, l'envoi promotionnel de masse et la lecture des messages
+Les changements de consentement vivent dans un magasin derrière une interface : une table d'une connexion Doctrine, le
+magasin de l'application, ou la mémoire hors production seulement. Les heures calmes, l'envoi promotionnel de masse et la lecture des messages
 entrants propres à chaque fournisseur appartiennent à l'application ou à d'autres paquets.
 
 ## État
@@ -30,10 +30,10 @@ entrants propres à chaque fournisseur appartiennent à l'application ou à d'au
 | Segments comptés en GSM-7 et en UCS-2, caractères d'extension et paires de substitution jamais coupés, caractères UCS-2 nommés | Implémenté et testé |
 | Envoi par le texter : un numéro d'un plan, mobile sauf avis contraire, consentement, segments permis | Implémenté et testé |
 | STOP, START et HELP lus à la réception, en anglais et en français ; consentement retiré aussitôt ; une réponse par mot-clé | Implémenté et testé |
-| Changements de consentement gardés en preuve, en mémoire ou dans le magasin de l'application | Implémenté et testé |
+| Changements de consentement gardés en preuve, dans une table par DBAL, dans le magasin de l'application, ou en mémoire hors production | Implémenté et testé |
 | Rapports des fournisseurs lus par symfony/webhook : `SmsEvent::UNSUBSCRIBED`, livré, échoué, cliqué | Implémenté et testé |
 | Une cible de fuzz pour le compteur de segments et le lecteur de mots-clés | Implémenté et testé |
-| Un magasin de consentements Doctrine ; les heures calmes dans le fuseau du destinataire ; un gabarit des réponses | Pas écrit |
+| Les heures calmes dans le fuseau du destinataire ; un gabarit des réponses | Pas écrit |
 
 ## Documentation
 

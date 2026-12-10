@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4d33f316a45e76f77817e8c087cb4da45bc7efc56b86fd6bdb47f545eb5f9e62 -->
+<!-- phil-dev source-sha256=e4a6f24e24f96e7e899043a453e6cd143e45b05fbe8a2a67fbde888de51775b5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,20 @@
 Tous les changements notables de `phil/sms-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- `DbalConsentStore` : les changements de consentement dans la table `phil_sms_consent`, par DBAL, une insertion
+  chacun et jamais une mise à jour ; `ConsentTable` pour une migration et `ConsentSchemaListener` pour le schéma que
+  l'ORM génère. Une ligne qui ne se lit plus lève `UnreadableConsentRecord` au lieu d'être sautée.
+- La configuration `consent_connection`, la connexion Doctrine de la table ; pas avec `consent_store`.
+
+### Modifié
+
+- Dans l'environnement `prod`, le bundle refuse de démarrer avec les changements en mémoire : nommez
+  `consent_connection` ou `consent_store`. La recette met `consent_connection: default` en commentaire.
 
 ## 0.1.0-alpha - 2026-12-09
 

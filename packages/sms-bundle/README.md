@@ -16,8 +16,8 @@ back; **HELP** and **AIDE** ask who writes. Each keyword may be answered with a 
 posts to a webhook of `symfony/webhook` are read too: `SmsEvent::UNSUBSCRIBED` withdraws the consent, and a delivery,
 a failure or a click leaves as an event.
 
-The changes of consent live in a store behind one interface; the bundle keeps them in memory until the application
-gives its own. The quiet hours, the bulk promotional sending and the parsing of each provider's inbound payload belong
+The changes of consent live in a store behind one interface: a table of a Doctrine connection, the application's own
+store, or memory outside production only. The quiet hours, the bulk promotional sending and the parsing of each provider's inbound payload belong
 to the application or to other packages.
 
 ## Status
@@ -28,10 +28,10 @@ to the application or to other packages.
 | Segments counted in GSM-7 and UCS-2, extension characters and surrogate pairs never split, UCS-2 characters named | Implemented and tested |
 | Sending through the texter: a number of a plan, mobile unless told otherwise, consent, segments allowed | Implemented and tested |
 | STOP, START and HELP read on reception, in English and French; consent withdrawn at once; a reply per keyword | Implemented and tested |
-| Consent records kept as proof, in memory or in the application's store | Implemented and tested |
+| Consent records kept as proof, in a table through DBAL, in the application's store, or in memory outside production | Implemented and tested |
 | Provider reports read through symfony/webhook: `SmsEvent::UNSUBSCRIBED`, delivered, failed, clicked | Implemented and tested |
 | A fuzz target for the segment counter and the keyword reader | Implemented and tested |
-| A Doctrine consent store; quiet hours in the recipient's time zone; a template of the reply texts | Not written |
+| Quiet hours in the recipient's time zone; a template of the reply texts | Not written |
 
 ## Documentation
 

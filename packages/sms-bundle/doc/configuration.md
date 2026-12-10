@@ -10,7 +10,7 @@ phil_sms:
     require_mobile: true
     max_segments: 10
     default_region: CA
-    consent_store: App\Sms\DoctrineConsentStore
+    consent_connection: default
     replies:
         stop: 'You will receive no more texts. Reply START to resume.'
         start: 'Welcome back. Reply STOP to stop the texts.'
@@ -25,12 +25,31 @@ phil_sms:
 | `require_mobile` | `true` | Refuses a number its numbering plan does not give as mobile (or as fixed line or mobile, as in North America). |
 | `max_segments` | `10` | The most segments a text sent may take, from 1 to 255. |
 | `default_region` | `null` | The ISO 3166-1 alpha-2 country, in capitals, of the numbers a provider reports without their country code. |
-| `consent_store` | `null` | The service of `ConsentStoreInterface`; `null` keeps the records in memory, lost at the end of the process. |
+| `consent_store` | `null` | The service of `ConsentStoreInterface`, the application's own store. |
+| `consent_connection` | `null` | The Doctrine connection whose table `phil_sms_consent` keeps the records, such as `default`; not with `consent_store`. |
 | `replies.stop`, `replies.start`, `replies.help` | `null` | The answer to each keyword received; `null` or a blank text sends none. |
 | `remote_event_consumers` | `[]` | The names of the webhooks of `symfony/webhook` whose SMS reports the bundle reads. |
 
 A provider such as Twilio already answers STOP itself on most numbers: leave `replies.stop` empty then, or the
 recipient receives two answers.
 
-Proof of consent must survive the process: give an application store to `consent_store` in production. The bundle
-ships none backed by a database yet.
+Proof of consent must outlive the process. With neither `consent_store` nor `consent_connection`, the records live in
+memory and are lost at the end of each process: the bundle accepts that outside production only, and refuses to boot in
+the `prod` environment.
+
+## The table of the consents
+
+With `consent_connection`, `DbalConsentStore` keeps one row per change in `phil_sms_consent`, only ever added: the
+number in E.164, the status, the instant in UTC to the second, the source and the evidence. With `doctrine/orm`, a
+schema listener adds the table to the schema of that connection, so that `doctrine:migrations:diff` writes the
+migration that creates it. Without the ORM, `ConsentTable::configure()` gives the table to a migration of your own:
+
+```php
+public function up(Schema $schema): void
+{
+    ConsentTable::configure($schema);
+}
+```
+
+A row that no longer reads as a change of consent throws `UnreadableConsentRecord` instead of being skipped: a
+withdrawal left out would let the next text through.
