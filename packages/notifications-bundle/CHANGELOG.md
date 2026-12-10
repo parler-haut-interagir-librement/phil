@@ -6,6 +6,17 @@ All notable changes to `phil/notifications-bundle` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- `RenderedNotification` takes an `unsubscribeUrl`, the absolute HTTPS link that unsubscribes the recipient at once;
+  the `email` channel of the `first_success` mode puts it in `List-Unsubscribe`, with
+  `List-Unsubscribe-Post: List-Unsubscribe=One-Click`, the one-click unsubscription of RFC 8058 that the large mail
+  providers ask of a commercial email. A link that is not one HTTPS URI, or that holds a comma, a space or a control
+  character, is refused with `InvalidNotification`; the toast never carries it. The DKIM signature of the transport
+  must cover both headers.
+
 ## 0.5.2-alpha - 2026-12-08
 
 ### Changed

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=12a62f1a9041fdce8d01443e06aa9fffbc3c303f071a978772b7c1b704eece7a -->
+<!-- phil-dev source-sha256=a74429974c0e939a49d1d67dcbdcba4883b5c46dd52f54c9903797ca98275b19 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,16 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.5.2-alpha.
+### Ajouté
+
+- `RenderedNotification` prend un `unsubscribeUrl`, le lien HTTPS absolu qui désabonne le destinataire sur-le-champ ;
+  le canal `email` du mode `first_success` le met dans `List-Unsubscribe`, avec
+  `List-Unsubscribe-Post: List-Unsubscribe=One-Click`, le désabonnement en un clic de la RFC 8058 que les grands
+  fournisseurs de courriel demandent d'un courriel commercial. Un lien qui n'est pas un seul URI HTTPS, ou qui contient
+  une virgule, une espace ou un caractère de contrôle, est refusé par `InvalidNotification` ; le toast ne le porte
+  jamais. La signature DKIM du transport doit couvrir les deux en-têtes.
+
+## 0.5.2-alpha - 2026-12-08
 
 ### Modifié
 

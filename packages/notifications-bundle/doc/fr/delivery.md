@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=928d9ef2648b50af076207883b26c677ca9c897a4bbad0e40e9f3f4240e47408 -->
+<!-- phil-dev source-sha256=54a90189aee608d87ab7313d905ecc1cbc7746c3fa479dff4c420dda78948594 -->
 # Livraison
 
 Ce qui arrive à une notification pour un destinataire une fois son message traité : la fenêtre des doublons, la limite
@@ -41,7 +41,7 @@ réponse de son fournisseur soit connue avant que le canal suivant soit considé
 |---|---|
 | `sms`, `sms/<transport>`, `push`, `push/<transport>` | Les transports du texter de Symfony Notifier (`texter.transports`), quand un transport de texter est configuré |
 | `chat`, `chat/<transport>` | Les transports du chatter de Symfony Notifier (`chatter.transports`), quand un transport de chatter est configuré |
-| `email`, `email/<transport>` | Les transports de Symfony Mailer (`mailer.transports`), le transport étant choisi par l'en-tête `X-Transport` : un courriel en texte brut, le titre comme objet, depuis `delivery.from` ou l'adresse des `headers` du mailer |
+| `email`, `email/<transport>` | Les transports de Symfony Mailer (`mailer.transports`), le transport étant choisi par l'en-tête `X-Transport` : un courriel en texte brut, le titre comme objet, depuis `delivery.from` ou l'adresse des `headers` du mailer ; un `RenderedNotification` muni d'un `unsubscribeUrl` ajoute `List-Unsubscribe` et `List-Unsubscribe-Post: List-Unsubscribe=One-Click` (RFC 8058) |
 | `web_push` | Le `WebPushSender` |
 
 Chaque canal de ce mode passe par des transports, jamais par `MailerInterface`, le texter ou le chatter, qui mettent le
