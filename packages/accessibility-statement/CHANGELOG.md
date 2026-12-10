@@ -22,6 +22,13 @@ The next version is 0.1.3-alpha.
 - `Statement::$reviewedAt`, the key `reviewed_at`: when the version was last checked to be still accurate, shown apart
   from its publication; a review earlier than the publication is refused with the reason `review_date`. A version
   `StatementGenerator` writes is not reviewed yet.
+- `Statement::reviewedOn()`: the same version reviewed at a later moment, for a review recorded after the publication;
+  a moment before the review already recorded is refused with the reason `review_order`.
+- `StatementReader::moment()`: one moment read as a statement writes it, a date at midnight UTC or a moment with its
+  offset, refused with the reason `invalid_value` otherwise.
+- `Framework::url()` and `language()` take a locale: CAN/ASC-EN 301 549 is linked to its French page at Accessibility
+  Standards Canada (accessibilite.canada.ca) for a French locale, and to its current English address otherwise, the
+  former one being a redirect.
 
 ## 0.1.2-alpha - 2026-12-08
 

@@ -13,7 +13,10 @@ The table is added to the schema the ORM generates for its connection: `doctrine
 that creates it, and `doctrine:schema:validate` does not ask to drop it.
 
 A version is inserted once; the primary key refuses a second version of the same number, so that two regenerations at
-once end in one refusal (`StatementNotStored`). Nothing updates or deletes a row.
+once end in one refusal (`StatementNotStored`). Nothing deletes a row; the only update is the review of a version
+after its publication (`phil:accessibility-statement:review`, `StatementReviewer`), which rewrites `reviewed_at` in its
+document and nothing else. The statement of the configuration is not in the table, so it is reviewed in the
+configuration; a row whose document no longer reads is not reviewed either (`StatementNotStored::notKept()`).
 
 The statement of the configuration, when there is one, is a version too: in force while the table holds none, and
 listed among the others while the table holds no version of its number. A site starts with its first version written

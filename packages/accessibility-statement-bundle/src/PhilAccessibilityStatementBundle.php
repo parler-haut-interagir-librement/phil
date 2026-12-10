@@ -28,7 +28,8 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
  * ```
  *
  * The statement is read from the configuration, or from the table `phil_accessibility_statement` with the `doctrine`
- * source, the configuration then giving the first version. The page is served at `/accessibility` in English and
+ * source, the configuration then giving the first version; `phil:accessibility-statement:review` records the review of a
+ * version of that table after its publication. The page is served at `/accessibility` in English and
  * `/accessibilite` in French; the command `phil:accessibility-statement:generate` writes the next version from the
  * reports of phil/accessibility-check. The templates draw their parts with recipes of the PHIL UX kit — or the Shadcn
  * kit — installed by the Symfony UX Toolkit; with `admin.enabled`, an administration page publishes the next version.
@@ -60,7 +61,7 @@ final class PhilAccessibilityStatementBundle extends AbstractBundle
             ->children()
                 ->enumNode('source')->info('Where the versions are kept: "config", the statement below, or "doctrine", a table.')->values(['config', 'doctrine'])->defaultValue('config')->end()
                 ->scalarNode('connection')->info('The DBAL connection of the table of the "doctrine" source.')->defaultValue('default')->cannotBeEmpty()->end()
-                ->scalarNode('clock')->info('Service id of the PSR-20 clock that dates a regenerated version.')->defaultValue('clock')->cannotBeEmpty()->end()
+                ->scalarNode('clock')->info('Service id of the PSR-20 clock that dates a regenerated version and a review.')->defaultValue('clock')->cannotBeEmpty()->end()
                 ->scalarNode('default_locale')->info("The locale whose text the page shows when a text has none in the request's locale.")->defaultValue('en')->cannotBeEmpty()->end()
                 ->enumNode('wording')->info('The wording of the page: "wcag", "en-301-549" for the European standard, "aca" for the Accessible Canada Act, "sgqri-008" for the public bodies of Québec.')->values(self::WORDINGS)->defaultValue('wcag')->end()
                 ->scalarNode('layout')->info('The Twig layout the page extends; it defines the "title" and "content" blocks.')->defaultValue(self::LAYOUT)->cannotBeEmpty()->end()

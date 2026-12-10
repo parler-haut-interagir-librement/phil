@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9938c8d1d15f464c6080d7ca03f261e996bb7ed376063c53a682170d2f7339a3 -->
+<!-- phil-dev source-sha256=60c9fa6c884c6ba2f5a41109783313dc478447cb74452ecac598567423a6f6b5 -->
 # Console
 
 `phil:accessibility-statement:generate` écrit la version suivante de la déclaration à partir du dernier audit, avec le
@@ -24,6 +24,31 @@ dans la configuration; `--format=json` vous la donne.
 | 0 | la version est publiée, ou montrée |
 | 1 | aucune déclaration n'est encore publiée, ou aucun audit n'est disponible |
 | 2 | un rapport est illisible, la version ne peut pas être publiée, ou le format est inconnu |
+
+## La revue d'une version
+
+`phil:accessibility-statement:review` note qu'une version gardée dans la table a été vérifiée et reste exacte : la page
+montre la date de la dernière revue à part de la publication. La commande est enregistrée avec la source `doctrine` ;
+une déclaration de la configuration se revoit en y écrivant `reviewed_at`.
+
+```sh
+bin/console phil:accessibility-statement:review 3
+bin/console phil:accessibility-statement:review 3 --at=2026-12-08
+bin/console phil:accessibility-statement:review 3 --at=2026-12-08T14:00:00-05:00
+```
+
+| Option | Signifie |
+|---|---|
+| `--at` | Le moment de la revue, une date (minuit UTC) ou un moment avec son décalage ; maintenant par défaut. |
+
+Le moment est gardé en UTC. Une revue antérieure à la publication de la version, antérieure à la revue déjà notée, ou
+encore à venir est refusée ; rien d'autre de la version ne change.
+
+| Code de sortie | Quand |
+|---|---|
+| 0 | la revue est notée |
+| 1 | la table ne garde pas cette version, ou le moment est refusé |
+| 2 | la version n'est pas un nombre à partir de 1, ou le moment est illisible (`StatementReader::moment()`) |
 
 ## Le répertoire d'audit
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9b52e186e77b0493b53f36e49d801e3b1f137a7ffe9e554635e77b4af0847654 -->
+<!-- phil-dev source-sha256=48b05980e12a741f5ad86ca6d0ce6af4f4b0d96693da6f3df25fa89a1d79ba13 -->
 # phil/accessibility-statement-bundle
 
 **La déclaration d'accessibilité d'un site Symfony : une page en anglais et en français, ses versions, et une commande
@@ -36,6 +36,7 @@ moyen de rétroaction peut être un formulaire de `phil/forms-bundle` ou le form
 | La déclaration parmi les liens juridiques de `phil/legal-notices-bundle` | Implémenté et testé |
 | L'audit lu dans un répertoire de rapports JSON, ou dans un `AuditSource` de l'application | Implémenté et testé |
 | `phil:accessibility-statement:generate` | Implémenté et testé |
+| `phil:accessibility-statement:review`, la revue d'une version de la table après sa publication | Implémenté et testé |
 | Les gabarits dessinés avec les recettes du kit PHIL UX ou du kit Shadcn, chacun rendu avec les deux dans les tests ; le formulaire de rétroaction de `phil/forms-bundle` | Implémenté et testé |
 | La page d'administration qui publie la version suivante, derrière un rôle et un jeton CSRF | Implémenté et testé |
 | Les moments de publication gardés en UTC | Implémenté et testé |

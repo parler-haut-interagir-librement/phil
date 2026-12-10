@@ -11,11 +11,13 @@ use Phil\AccessibilityStatement\EvaluationMethod;
 use Phil\AccessibilityStatement\StatementGenerator;
 use Phil\AccessibilityStatementBundle\Application\StatementPublisher;
 use Phil\AccessibilityStatementBundle\Application\StatementRegenerator;
+use Phil\AccessibilityStatementBundle\Application\StatementReviewer;
 use Phil\AccessibilityStatementBundle\Domain\Contract\StatementRepository;
 use Phil\AccessibilityStatementBundle\Domain\Wording;
 use Phil\AccessibilityStatementBundle\Infrastructure\Audit\ReportDirectory;
 use Phil\AccessibilityStatementBundle\Infrastructure\Config\ConfiguredStatements;
 use Phil\AccessibilityStatementBundle\Infrastructure\Console\RegenerateCommand;
+use Phil\AccessibilityStatementBundle\Infrastructure\Console\ReviewCommand;
 use Phil\AccessibilityStatementBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\AccessibilityStatementBundle\Infrastructure\DependencyInjection\StatementServices;
 use Phil\AccessibilityStatementBundle\Infrastructure\Doctrine\DbalStatements;
@@ -105,6 +107,8 @@ final class PhilAccessibilityStatementBundleTest extends TestCase
             RegenerateCommand::class,
             StatementPublisher::class,
             StatementAdminController::class,
+            StatementReviewer::class,
+            ReviewCommand::class,
         ], array_keys($container->getDefinitions()));
 
         $connection = new Reference('doctrine.dbal.legal_connection');
@@ -133,6 +137,11 @@ final class PhilAccessibilityStatementBundleTest extends TestCase
         self::assertSame(['controller.service_arguments' => [[]]], $admin->getTags());
         self::assertSame('ROLE_ADMIN', $this->load(['statement' => Statements::minimal(), 'admin' => true])->getDefinition(StatementAdminController::class)->getArgument(5));
         self::assertSame('fr', $container->getDefinition(StatementExtension::class)->getArgument(2));
+        $reviewer = $container->getDefinition(StatementReviewer::class);
+        self::assertEquals([new Reference(StatementRepository::class), new Reference('app.clock')], $reviewer->getArguments());
+        self::assertTrue($reviewer->isPublic());
+        self::assertEquals([new Reference(StatementReviewer::class)], $container->getDefinition(ReviewCommand::class)->getArguments());
+        self::assertSame(['console.command' => [[]]], $container->getDefinition(ReviewCommand::class)->getTags());
 
         self::assertEquals(['/srv/audit', new Definition(ReportReader::class), EvaluationMethod::ThirdParty, '/audit'], $container->getDefinition(ReportDirectory::class)->getArguments());
         self::assertSame(ReportDirectory::class, (string) $container->getAlias(AuditSource::class));

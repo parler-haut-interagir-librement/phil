@@ -34,7 +34,7 @@ interface StatementRepository
     public function writable(): bool;
 
     /**
-     * Publishes a version, never changed afterwards.
+     * Publishes a version, never changed afterwards but for the moment of its review (`ReviewableStatements`).
      *
      * @throws StatementNotStored when the source is read only, or the number is taken
      */

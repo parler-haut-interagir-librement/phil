@@ -102,6 +102,34 @@ final readonly class Statement
     }
 
     /**
+     * The same version, reviewed at `$reviewedAt`: the only change a published version takes, since a review finds it
+     * still accurate without changing what it claims.
+     *
+     * @throws InvalidStatement `review_date` before the publication, `review_order` before the review already recorded
+     */
+    public function reviewedOn(DateTimeImmutable $reviewedAt): self
+    {
+        if ($this->reviewedAt instanceof DateTimeImmutable && $reviewedAt < $this->reviewedAt) {
+            throw InvalidStatement::because('review_order', 'A review comes after the one already recorded.');
+        }
+
+        return new self(
+            $this->version,
+            $this->publishedAt,
+            $this->target,
+            $this->status,
+            $this->feedback,
+            $this->nonConformities,
+            $this->alternatives,
+            $this->scope,
+            $this->enforcement,
+            $this->evaluation,
+            $this->entity,
+            $reviewedAt,
+        );
+    }
+
+    /**
      * When the content was last evaluated, or `null` when the statement does not say.
      */
     public function lastEvaluatedAt(): ?DateTimeImmutable

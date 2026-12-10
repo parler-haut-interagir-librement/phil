@@ -1,1 +1,2 @@
-<p><a href="{{ framework.url() }}" hreflang="{{ framework.language() }}">{{ 'wording.framework_link'|trans({'%framework%': framework.title()}, domain) }}</a></p>
+{% set locale = app.request.locale|default('en') %}
+<p><a href="{{ framework.url(locale) }}" hreflang="{{ framework.language(locale) }}">{{ 'wording.framework_link'|trans({'%framework%': framework.title()}, domain) }}</a></p>

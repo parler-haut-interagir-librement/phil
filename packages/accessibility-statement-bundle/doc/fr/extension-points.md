@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a57db1e7181692cee55d5099c5cc2e77d75eb12f8f7d54d91e1269dd94e1a2dc -->
+<!-- phil-dev source-sha256=e25f1d7d47c959436f668b93312a899af23288d30203aea3d6ff9d0bfdb9d200 -->
 # Points d'extension
 
 Ce qu'une application implémente, remplace ou utilise.
@@ -23,6 +23,13 @@ en garder une.
 `Application\StatementRegenerator` (public) donne la version suivante avec `preview()`, ou la publie avec `publish()`.
 Il sert à une application qui régénère la déclaration depuis une tâche planifiée, un *handler* de message ou son
 interface d'administration plutôt que depuis la console. Il lève `NothingToRegenerate` sans déclaration ou sans audit.
+
+## La revue
+
+`Application\StatementReviewer` (public, avec la source `doctrine`) note la revue d'une version — `review($version)`,
+maintenant, ou `review($version, $reviewedAt)` —, pour un back-office ou un rappel planifié de l'application. Un
+stockage propre à l'application accepte les revues en implémentant `Domain\Contract\ReviewableStatements` ; sans cette
+interface, le service refuse avec `ReviewRefused::readOnly()`.
 
 ## La publication
 

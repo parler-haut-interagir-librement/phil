@@ -22,6 +22,13 @@ changes a version already published and throws `StatementNotStored` when it cann
 an application that regenerates the statement from a scheduled task, a message handler or its back office rather than
 from the console. It throws `NothingToRegenerate` without a statement or an audit.
 
+## Reviewing
+
+`Application\StatementReviewer` (public, with the `doctrine` source) records the review of a version — `review($version)`,
+now, or `review($version, $reviewedAt)` —, for a back office or a scheduled reminder of the application's own. A store
+of the application's own takes reviews by implementing `Domain\Contract\ReviewableStatements`; without it, the reviewer
+refuses with `ReviewRefused::readOnly()`.
+
 ## Publishing
 
 `Application\StatementPublisher` (public, with `admin`) gives the draft of the next version — `draft()`, JSON — and

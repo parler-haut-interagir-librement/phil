@@ -16,6 +16,11 @@ return [
             ],
             // Both packages are installed where the tests run: the check refuses when either is missing, and no test
             // can uninstall one of them.
+            // The reviewer returns the version with its review recorded: its moment is never null there, and the
+            // null-safe call only serves the nullable type of the property.
+            'NullSafeMethodCall' => [
+                'ignoreSourceCodeByRegex' => ['.*was reviewed on %s.*'],
+            ],
             'LogicalOr' => [
                 'ignoreSourceCodeByRegex' => ['if \\(!interface_exists\\(AuthorizationCheckerInterface::class\\).*'],
             ],

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d9326220bc045346b2f2223cccad80fb516e029732af75b55228071a4008c022 -->
+<!-- phil-dev source-sha256=960499aafd9cda9f47082b06aa8cd6907036927cc1421f57f6746e6d612c909e -->
 # La page
 
 `config/routes.php` déclare deux routes localisées :
@@ -15,7 +15,9 @@ propres routes vers `StatementController::current()` et `version()`.
 
 ## Ce que montre la page
 
-1. L'engagement et ce que mesure la déclaration, dans le libellé choisi, avec un lien vers la norme qu'il nomme.
+1. L'engagement et ce que mesure la déclaration, dans le libellé choisi, avec un lien vers la norme qu'il nomme — en
+   français sur la page française quand son éditeur en publie une, comme Normes d'accessibilité Canada pour
+   CAN/ASC-EN 301 549.
 2. L'état de conformité, avec la cible et un lien vers la recommandation du W3C.
 3. Le contenu non accessible, regroupé par motif (critères non satisfaits, charge disproportionnée, contenu hors du
    champ d'application), chacun dans une carte placée dans un élément de liste, coiffée du numéro, du titre et du niveau

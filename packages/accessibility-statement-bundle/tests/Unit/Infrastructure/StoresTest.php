@@ -10,6 +10,7 @@ use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
+use Phil\AccessibilityStatement\Exception\InvalidStatement;
 use Phil\AccessibilityStatement\Statement;
 use Phil\AccessibilityStatement\StatementReader;
 use Phil\AccessibilityStatementBundle\Domain\Exception\StatementNotStored;
@@ -189,6 +190,59 @@ final class StoresTest extends TestCase
 
         self::assertNull(new DbalStatements($this->connection, null, $logger)->find(3));
         self::assertSame([['warning', 'The accessibility statement version {version} does not read as a statement: it is served as no version.', ['version' => 3]]], $logger->records);
+    }
+
+    public function testAVersionOfTheTableIsReviewedAfterItsPublication(): void
+    {
+        $statements = new DbalStatements($this->connection);
+        $statements->add(StatementReader::fromArray(Statements::minimal()));
+        $statements->add(StatementReader::fromArray(Statements::complete()));
+
+        $before = $this->connection->fetchOne('SELECT published_at FROM phil_accessibility_statement WHERE version = 1');
+
+        $reviewed = $statements->review(1, new DateTimeImmutable('2026-12-10T00:00:00+00:00'));
+
+        self::assertEquals(new DateTimeImmutable('2026-12-10T00:00:00+00:00'), $reviewed->reviewedAt);
+        self::assertEquals($reviewed, $statements->find(1));
+        self::assertNull($statements->find(3)?->reviewedAt, 'the other versions are left as they were');
+        self::assertSame($before, $this->connection->fetchOne('SELECT published_at FROM phil_accessibility_statement WHERE version = 1'));
+        self::assertSame('{"version":1,"published_at":"2026-11-01T00:00:00+00:00","reviewed_at":"2026-12-10T00:00:00+00:00","standard":"wcag-2.2","level":"AA","status":"full","feedback":{"email":"accessibility@example.com"}}', $this->connection->fetchOne('SELECT document FROM phil_accessibility_statement WHERE version = 1'));
+    }
+
+    public function testOnlyAReadableVersionOfTheTableIsReviewed(): void
+    {
+        $logger = new RecordingLogger();
+        $statements = new DbalStatements($this->connection, Statements::minimal(2), $logger);
+        $this->connection->insert(StatementTables::STATEMENTS, ['version' => 4, 'published_at' => '2026-11-02 00:00:00', 'document' => '{"version": 4}']);
+
+        foreach ([2, 4, 7] as $version) {
+            try {
+                $statements->review($version, new DateTimeImmutable('2026-12-10T00:00:00+00:00'));
+                self::fail(\sprintf('Version %d was reviewed.', $version));
+            } catch (StatementNotStored $statementNotStored) {
+                self::assertSame(\sprintf('Version %d of the statement is not kept in the table: only a version published there is reviewed there.', $version), $statementNotStored->getMessage());
+            }
+        }
+
+        self::assertSame('{"version": 4}', $this->connection->fetchOne('SELECT document FROM phil_accessibility_statement WHERE version = 4'));
+        self::assertCount(1, $logger->records);
+    }
+
+    public function testAReviewBeforeThePublicationLeavesTheVersionAsItWas(): void
+    {
+        $statements = new DbalStatements($this->connection);
+        $statements->add(StatementReader::fromArray(Statements::minimal()));
+
+        $document = $this->connection->fetchOne('SELECT document FROM phil_accessibility_statement WHERE version = 1');
+
+        try {
+            $statements->review(1, new DateTimeImmutable('2026-10-31T23:59:59+00:00'));
+            self::fail('A review before the publication was recorded.');
+        } catch (InvalidStatement $invalidStatement) {
+            self::assertSame('review_date', $invalidStatement->reason);
+        }
+
+        self::assertSame($document, $this->connection->fetchOne('SELECT document FROM phil_accessibility_statement WHERE version = 1'));
     }
 
     public function testTheTableIsAddedToTheSchemaOfItsConnection(): void

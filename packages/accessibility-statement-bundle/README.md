@@ -32,6 +32,7 @@ a form of `phil/forms-bundle` or the contact form of `phil/contact-form-bundle`.
 | The statement among the legal links of `phil/legal-notices-bundle` | Implemented and tested |
 | The audit read from a directory of JSON reports, or from an `AuditSource` of the application | Implemented and tested |
 | `phil:accessibility-statement:generate` | Implemented and tested |
+| `phil:accessibility-statement:review`, the review of a version of the table after its publication | Implemented and tested |
 | The templates drawn with the recipes of the PHIL UX kit or the Shadcn kit, each rendered with both in the tests; the feedback form of `phil/forms-bundle` | Implemented and tested |
 | The administration page that publishes the next version, behind a role and a CSRF token | Implemented and tested |
 | The moments of publication kept in UTC | Implemented and tested |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e25c44a6cdc6febd551fec68f08cff5a8910c5fbf36a29fb2f23942f42a45bea -->
+<!-- phil-dev source-sha256=f04352febddd5f8a1957d52f3722fc99368df04611a385c725e6c8a4e949419b -->
 # Déclarations
 
 Un `Statement` est une version d'une déclaration d'accessibilité. Il ne change jamais une fois publié : la version
@@ -59,6 +59,10 @@ $statement = new Statement(
 | `entity` | `?string` | L'organisation qui fait la déclaration, en 1 à 200 caractères. |
 | `reviewedAt` | `?DateTimeImmutable` | Le moment où la version a été vérifiée pour la dernière fois comme toujours exacte, au moment de sa publication ou après ; une page le montre à part de la date de publication. |
 
+Une version publiée ne change plus, mais elle peut être revue après coup : `reviewedOn($moment)` donne la même version
+avec ce moment de revue, et refuse un moment antérieur à la publication (`review_date`) ou à la revue déjà notée
+(`review_order`).
+
 ## La cible de conformité
 
 `ConformanceTarget` associe un `Standard` — `Wcag20`, `Wcag21` ou `Wcag22` — à un `ConformanceLevel` de
@@ -85,7 +89,9 @@ new ConformanceTarget(Standard::Wcag20, ConformanceLevel::AA, Framework::CanAscE
 ```
 
 Une cible plus faible que celle qu'exige son cadre — une version plus ancienne de WCAG ou un niveau inférieur — est
-refusée. `Framework::title()`, `url()` et `language()` nomment la norme et y renvoient ; `requiredTarget()` donne la
+refusée. `Framework::title()`, `url()` et `language()` nomment la norme et y renvoient ; `url($locale)` et
+`language($locale)` donnent la page française de CAN/ASC-EN 301 549 pour une locale française (`fr`, `fr_CA`, `fr-CA`),
+les autres éditeurs n'ayant qu'une langue ; `requiredTarget()` donne la
 cible la plus faible qu'elle permet, et `ConformanceTarget::meets()` compare deux cibles. Le cadre nomme ce selon quoi
 la déclaration est faite : il ne dit pas que la loi s'applique à l'organisation, ce que seule l'organisation peut dire.
 

@@ -9,7 +9,8 @@ use RuntimeException;
 use Throwable;
 
 /**
- * A version that could not be published: the statements come from the configuration, or the number is taken.
+ * A version that could not be published or reviewed: the statements come from the configuration, the number is taken,
+ * or the store does not keep that version.
  */
 final class StatementNotStored extends RuntimeException implements AccessibilityStatementException
 {
@@ -21,5 +22,10 @@ final class StatementNotStored extends RuntimeException implements Accessibility
     public static function versionTaken(int $version, ?Throwable $previous = null): self
     {
         return new self(\sprintf('Version %d of the statement is already published.', $version), previous: $previous);
+    }
+
+    public static function notKept(int $version): self
+    {
+        return new self(\sprintf('Version %d of the statement is not kept in the table: only a version published there is reviewed there.', $version));
     }
 }

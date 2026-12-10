@@ -16,11 +16,13 @@ use Phil\AccessibilityStatement\StatementGenerator;
 use Phil\AccessibilityStatement\StatementReader;
 use Phil\AccessibilityStatementBundle\Application\StatementPublisher;
 use Phil\AccessibilityStatementBundle\Application\StatementRegenerator;
+use Phil\AccessibilityStatementBundle\Application\StatementReviewer;
 use Phil\AccessibilityStatementBundle\Domain\Contract\StatementRepository;
 use Phil\AccessibilityStatementBundle\Domain\Wording;
 use Phil\AccessibilityStatementBundle\Infrastructure\Audit\ReportDirectory;
 use Phil\AccessibilityStatementBundle\Infrastructure\Config\ConfiguredStatements;
 use Phil\AccessibilityStatementBundle\Infrastructure\Console\RegenerateCommand;
+use Phil\AccessibilityStatementBundle\Infrastructure\Console\ReviewCommand;
 use Phil\AccessibilityStatementBundle\Infrastructure\Doctrine\DbalStatements;
 use Phil\AccessibilityStatementBundle\Infrastructure\Doctrine\StatementSchemaListener;
 use Phil\AccessibilityStatementBundle\Infrastructure\Http\StatementAdminController;
@@ -124,6 +126,30 @@ final class StatementServices
 
         self::audit($container, $config);
         self::admin($container, $config);
+        self::review($container, $config);
+    }
+
+    /**
+     * The review of a version after its publication, for the versions the `doctrine` source keeps: the statement of
+     * the configuration is reviewed by writing `reviewed_at` there.
+     *
+     * @param Config $config
+     */
+    private static function review(ContainerBuilder $container, array $config): void
+    {
+        if ('doctrine' !== $config['source']) {
+            return;
+        }
+
+        $container->register(StatementReviewer::class, StatementReviewer::class)
+            ->setArguments([new Reference(StatementRepository::class), new Reference($config['clock'])])
+            ->setPublic(true);
+
+        if (class_exists(Command::class)) {
+            $container->register(ReviewCommand::class, ReviewCommand::class)
+                ->setArguments([new Reference(StatementReviewer::class)])
+                ->addTag('console.command');
+        }
     }
 
     /**

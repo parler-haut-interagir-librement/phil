@@ -58,6 +58,10 @@ $statement = new Statement(
 | `entity` | `?string` | The organisation that makes the statement, in 1 to 200 characters. |
 | `reviewedAt` | `?DateTimeImmutable` | When the version was last checked to be still accurate, at or after its publication; a page shows it apart from the publication date. |
 
+A version is never changed once published, but it may be reviewed afterwards: `reviewedOn($moment)` gives the same
+version with that moment of review, refusing a moment before the publication (`review_date`) or before the review
+already recorded (`review_order`).
+
 ## The conformance target
 
 `ConformanceTarget` pairs a `Standard` — `Wcag20`, `Wcag21` or `Wcag22` — with a `ConformanceLevel` of
@@ -83,7 +87,9 @@ new ConformanceTarget(Standard::Wcag20, ConformanceLevel::AA, Framework::CanAscE
 ```
 
 A target weaker than the one its framework requires — an older version of WCAG or a lower level — is refused.
-`Framework::title()`, `url()` and `language()` name the standard and link to it; `requiredTarget()` gives the weakest
+`Framework::title()`, `url()` and `language()` name the standard and link to it — `url($locale)` and `language($locale)`
+give the French page of CAN/ASC-EN 301 549 for a French locale (`fr`, `fr_CA`, `fr-CA`), the other publishers having
+one language; `requiredTarget()` gives the weakest
 target it allows, and `ConformanceTarget::meets()` compares two targets. The framework names what the statement is
 made under: it does not say that the law applies to the organisation, which only the organisation can tell.
 

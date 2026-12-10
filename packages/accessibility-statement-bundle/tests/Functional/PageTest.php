@@ -130,7 +130,7 @@ final class PageTest extends KernelTestCase
         self::assertStringContainsString('Loi canadienne sur l’accessibilité', $html);
         self::assertStringContainsString('La rétroaction peut être donnée de façon anonyme', $html);
         self::assertStringContainsString('Cette déclaration mesure ce site à WCAG 2.2 AA ; la norme CAN/ASC-EN 301 549:2024 exige WCAG 2.1 AA des contenus Web.', $html);
-        self::assertStringContainsString('<a href="https://accessible.canada.ca/en-301-549-accessibility-requirements-ict-products-and-services" hreflang="en">Lire la norme CAN/ASC-EN 301 549:2024</a>', $html);
+        self::assertStringContainsString('<a href="https://accessibilite.canada.ca/normes-et-guides-techniques/base-de-donnees-des-normes-et-des-guides-techniques/can-asc-en-301-5492024-exigences-daccessibilite-pour-les-produits-et-services-de-tic-en-301-5492021-idt" hreflang="fr">Lire la norme CAN/ASC-EN 301 549:2024</a>', $html);
         self::assertStringContainsString('Au regard des WCAG 2.2 AA, ce site est entièrement conforme', $html);
         self::assertStringContainsString('<a href="/accessibilite/v2" aria-current="page">Version 2, 2026-11-01</a>', $html);
         self::assertStringNotContainsString('aria-current="page">Version 3', $html);
@@ -176,6 +176,7 @@ final class PageTest extends KernelTestCase
 
         $html = (string) $this->controller([StatementReader::fromArray([...Statements::minimal(), 'framework' => 'can-asc-en-301-549-2024', 'reviewed_at' => '2026-11-20'])])->current()->getContent();
         self::assertStringContainsString('It is made under the standard CAN/ASC-EN 301 549:2024, which requires WCAG 2.1 AA.', $html);
+        self::assertStringContainsString('<a href="https://accessible.canada.ca/standards-and-technical-guides/standards-and-technical-guides-database/can-asc-en-301-5492024-accessibility-requirements-ict-products-and-services-en-301-5492021-idt" hreflang="en">', $html);
         self::assertStringContainsString('It was last reviewed on 2026-11-20.', $html);
     }
 

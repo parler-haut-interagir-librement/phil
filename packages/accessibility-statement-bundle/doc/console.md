@@ -23,6 +23,31 @@ configuration by hand — `--format=json` gives it.
 | 1 | no statement is published yet, or no audit is there to read |
 | 2 | a report cannot be read, the version cannot be published, or the format is unknown |
 
+## Reviewing a version
+
+`phil:accessibility-statement:review` records that a version kept in the table was found still accurate: the page
+shows the date of the last review apart from the publication. It is registered with the `doctrine` source; a statement
+of the configuration is reviewed by writing `reviewed_at` there.
+
+```sh
+bin/console phil:accessibility-statement:review 3
+bin/console phil:accessibility-statement:review 3 --at=2026-12-08
+bin/console phil:accessibility-statement:review 3 --at=2026-12-08T14:00:00-05:00
+```
+
+| Option | Means |
+|---|---|
+| `--at` | When the review was done, a date (midnight UTC) or a moment with its offset; now by default. |
+
+The moment is kept in UTC. A review before the publication of the version, before the review already recorded, or
+still to come is refused; nothing else of the version changes.
+
+| Exit code | When |
+|---|---|
+| 0 | the review is recorded |
+| 1 | the table does not keep that version, or the moment is refused |
+| 2 | the version is not a number from 1, or the moment does not read (`StatementReader::moment()`) |
+
 ## The audit directory
 
 By default the audit is the directory `var/accessibility`: one JSON report of `phil/accessibility-check` per page,
