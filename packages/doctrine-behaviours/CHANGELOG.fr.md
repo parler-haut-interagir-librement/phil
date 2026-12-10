@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1e802985e2f665e68c0d943af4e042dbd3160cdf79a797d5a168e473affb03bc -->
+<!-- phil-dev source-sha256=f17d7987c4f17b3ff49ed6c05a625b5f60579d997fb8007fcc69af33f18ce995 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,21 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.2-alpha.
+La prochaine version est la 0.4.0-alpha.
+
+### Modifié
+
+- Un champ scellé d'une version nomme son algorithme (DM-1, agilité cryptographique) : `VersionCipher` gagne
+  `algorithm(): string`, que `Versions` écrit à côté de la valeur sous la forme `{"@sealed": "…", "@algorithm": "…"}`
+  et lie à son contexte, désormais `phil_record_version.v2|<algorithm>|<table>|<identifier>|<number>|<field>`, pour
+  que le nom ne puisse pas être échangé. `Versions` prend les chiffrements des algorithmes antérieurs en
+  `formerCiphers`, qui ouvrent et ne scellent jamais ; un nom qu'aucun chiffrement donné ne porte est refusé par
+  `InvalidVersionedState`, tout comme un nom hors de 1 à 64 lettres minuscules, chiffres, `.`, `_` et `-`, ou un nom
+  que partagent deux chiffrements. Une valeur scellée avant, sans nom, s'ouvre toujours sous son ancien contexte, avec
+  le premier chiffrement qui l'ouvre. Un `VersionCipher` de l'application ajoute `algorithm()` ; une version scellée
+  maintenant ne s'ouvre pas avec une version antérieure. Voir [Mises à niveau](doc/upgrading.md).
+
+## 0.3.2-alpha - 2026-12-08
 
 ### Sécurité
 

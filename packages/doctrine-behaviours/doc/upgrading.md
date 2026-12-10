@@ -1,5 +1,16 @@
 # Upgrading
 
+## From 0.3 to 0.4
+
+### The algorithm of a sealed field
+
+A `VersionCipher` names its algorithm: add `algorithm(): string` to the application's cipher, a name of 1 to 64
+lowercase letters, digits, `.`, `_` or `-` that its parameters fix, such as `xchacha20poly1305`. `Versions` writes it
+beside each value it seals and binds it into the context, `phil_record_version.v2|<algorithm>|…`; the versions sealed
+before keep their form and open as they did, under their former context. A version sealed by 0.4 does not open with
+0.3. When the application later moves to another algorithm, it gives the former cipher to `Versions` as
+`formerCiphers`, and keeps it as long as a version it sealed remains.
+
 ## From 0.2 to 0.3
 
 ### The personal fields of the versions

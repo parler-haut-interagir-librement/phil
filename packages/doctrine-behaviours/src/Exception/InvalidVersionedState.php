@@ -25,4 +25,19 @@ final class InvalidVersionedState extends LogicException
     {
         return new self(\sprintf('A version of %s holds "%s" sealed, and no VersionCipher was given to open it.', $class, $field));
     }
+
+    public static function unknownAlgorithm(string $class, string $field, string $algorithm): self
+    {
+        return new self(\sprintf('A version of %s holds "%s" sealed with the algorithm "%s", which no VersionCipher given names.', $class, $field, $algorithm));
+    }
+
+    public static function invalidAlgorithm(string $algorithm): self
+    {
+        return new self(\sprintf('A VersionCipher names its algorithm with 1 to 64 lowercase letters, digits, ".", "_" or "-", "%s" is not such a name.', $algorithm));
+    }
+
+    public static function duplicateAlgorithm(string $algorithm): self
+    {
+        return new self(\sprintf('Two VersionCipher name the algorithm "%s": a sealed value would not say which one opens it.', $algorithm));
+    }
 }

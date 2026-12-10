@@ -11,6 +11,9 @@ use SensitiveParameter;
  * Derives the names of drafts with a secret of the application, so that neither the browser's storage nor the table
  * tells which form, subject or user a draft belongs to: a key for each form, subject and user, and a hash for each
  * owner on the server.
+ *
+ * No algorithm prefix, unlike the sealed drafts (DM-1): these names are lookup pseudonyms of a fixed length, which a
+ * prefix would lengthen, and a new algorithm means deriving every name again, not reading the old ones beside it.
  */
 final readonly class DraftKeys
 {

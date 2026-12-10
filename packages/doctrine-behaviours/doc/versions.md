@@ -79,13 +79,30 @@ $versions = new Versions($manager, $clock, $guard, new ListedPersonalFields([
 | Policy | What `freeze()` writes | What `restore()` puts back |
 |---|---|---|
 | `Exclude`, the default | The other fields only | The values the record holds for the personal fields |
-| `Encrypt` | Each personal field as `{"@sealed": "…"}`, sealed by the `VersionCipher` | The values the cipher opens |
+| `Encrypt` | Each personal field as `{"@sealed": "…", "@algorithm": "…"}`, sealed by the `VersionCipher` | The values the cipher its algorithm names opens |
 | `Keep` | Every field as `versionedState()` gives it | The values of the version |
 
 `Encrypt` needs a cipher: `Versions` throws `InvalidVersionedState` when none is given, and so does `restore()` of a
-version that holds a sealed field when no cipher is given. The cipher binds each value to its record, its version
-number and its field: the context passed to `seal()` and `open()` is
-`phil_record_version|<table>|<identifier>|<number>|<field>`, and a value moved to another place does not open. Without
+version that holds a sealed field when no cipher is given. The cipher binds each value to its algorithm, its record,
+its version number and its field: the context passed to `seal()` and `open()` is
+`phil_record_version.v2|<algorithm>|<table>|<identifier>|<number>|<field>`, and a value moved to another place, or
+given another algorithm's name, does not open.
+
+A version outlives the cipher that sealed it. `algorithm()` names the cipher's algorithm beside each value it seals;
+when the application moves to another algorithm, the cipher in place seals, and the former ones, given as
+`formerCiphers`, open the versions they sealed:
+
+```php
+$versions = new Versions($manager, $clock, $guard, $personalFields, PersonalFieldPolicy::Encrypt,
+    $hybridCipher, formerCiphers: [$xchachaCipher]);
+```
+
+A name no cipher given carries is refused with `InvalidVersionedState`, and so is a name outside 1 to 64 lowercase
+letters, digits, `.`, `_` and `-`, or one two ciphers share. A value sealed before 0.4, without a name, opens under its
+former context, `phil_record_version|<table>|<identifier>|<number>|<field>`, with the first cipher, in place then
+former, that opens it.
+
+Without
 `PersonalFields`, `Versions` takes `NoPersonalFields`, and every field is kept: `versionedState()` should then leave out
 anything personal that should not outlive an erasure request.
 
