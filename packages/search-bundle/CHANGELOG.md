@@ -10,9 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.1-alpha.
 
-Development only.
-
 ### Changed
+
+- `adapter: loupe` gives `LoupeIndex` the `logger` service, when there is one, as its fourth argument: with
+  `phil/search-loupe` 0.2, an old directory that cannot be deleted is a warning in the log.
 
 - The development requirements accept `phil/outbox` 0.3, the minor version of its main branch and no earlier one, so
   that the package installs on its own beside that package.

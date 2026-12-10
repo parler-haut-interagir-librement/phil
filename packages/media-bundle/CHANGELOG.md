@@ -6,6 +6,16 @@ All notable changes to `phil/media-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.0-alpha.
+
+### Added
+
+- A PSR-3 logger, the last argument of `MediaLibrary`, the `logger` service in the bundle: a failed copy of
+  `copyOriginalTo()` that cannot be removed either is a warning with the medium and the path, and the copy's failure
+  is still what is thrown. `psr/log` moves from the development requirements to the requirements.
+
 ## 0.4.0-alpha - 2026-12-08
 
 ### Added

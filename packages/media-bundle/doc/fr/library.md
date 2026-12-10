@@ -111,7 +111,9 @@ trop pour une vidéo. `MediaLibrary::readOriginal()` renvoie le fichier comme un
 que l'appelant ferme ; `MediaLibrary::copyOriginalTo()` le copie vers un chemin local, pour un outil comme `ffmpeg` qui
 lit des fichiers, par morceaux de taille bornée, et ferme chaque flux qu'elle a ouvert, que la copie ait échoué ou non.
 Un chemin qui nomme un enveloppeur de flux (`scheme://`) est refusé, le fichier au chemin est remplacé, et une copie
-qui échoue est supprimée. Un fichier absent est une `InvalidMedia`, comme avec `original()`.
+qui échoue est supprimée ; celle qui ne peut l'être non plus devient un avertissement, avec le média et le chemin,
+dans le journal PSR-3 donné à `MediaLibrary` (le service `logger` du bundle), et c'est toujours l'échec de la copie qui
+est levé. Un fichier absent est une `InvalidMedia`, comme avec `original()`.
 
 `FilesystemStorage` et `FlysystemStorage` lisent le fichier en flux depuis l'endroit où il est gardé, par
 `StreamingMediaStorage` ; un stockage propre à l'application qui n'implémente que `MediaStorage` fonctionne toujours :

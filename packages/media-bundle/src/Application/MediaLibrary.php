@@ -18,6 +18,7 @@ use Phil\MediaBundle\Domain\Repository\MediaRepository;
 use Phil\MediaBundle\Domain\ValueObject\FileInfo;
 use Phil\MediaBundle\Domain\ValueObject\MediaId;
 use Psr\Clock\ClockInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\Filesystem\Filesystem;
 
@@ -55,6 +56,7 @@ final readonly class MediaLibrary
      * @param ImageFormat|null           $placeholder the format of the tiny previews, rendered to WebP; none by default
      * @param SvgPurifier|null           $svg         what purifies SVG images before they are kept; kept as uploaded by default
      * @param DeclaredSourceType|null    $sourceTypes how media declare they were made, written into their renderings; nothing written by default
+     * @param LoggerInterface|null       $logger      where a failed copy that cannot be removed is reported; nowhere by default
      */
     public function __construct(
         private MediaRepository $media,
@@ -67,6 +69,7 @@ final readonly class MediaLibrary
         private ?ImageFormat $placeholder = null,
         private ?SvgPurifier $svg = null,
         private ?DeclaredSourceType $sourceTypes = null,
+        private ?LoggerInterface $logger = null,
     ) {
     }
 
@@ -279,7 +282,7 @@ final readonly class MediaLibrary
     /**
      * Copies the current version's file to a local path, for a tool that reads files, in chunks of bounded size: the
      * file is never held whole in memory. A path with a stream wrapper (`scheme://`) is refused; the file at the path
-     * is replaced, and removed when the copy fails or throws.
+     * is replaced, and removed when the copy fails or throws; a removal that fails too is a warning in the log.
      *
      * @throws InvalidMedia when the path is refused, the file is missing, or the copy fails
      */
@@ -308,8 +311,9 @@ final readonly class MediaLibrary
                 if (false === $copied) {
                     try {
                         new Filesystem()->remove($path);
-                    } catch (IOException) {
-                        // The copy's failure is what the caller is told, not the removal's.
+                    } catch (IOException $ioException) {
+                        // The copy's failure is what the caller is told; the partial file left behind is logged.
+                        $this->logger?->warning('The failed copy of {media} could not be removed from {path}.', ['media' => $media->id, 'path' => $path, 'exception' => $ioException]);
                     }
                 }
             }

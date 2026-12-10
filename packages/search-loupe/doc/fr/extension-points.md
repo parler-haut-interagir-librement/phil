@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=87b50158cec9cb680d47362efa6861e07d99a66e3b4cb366fb1449bb9481e70d -->
+<!-- phil-dev source-sha256=64e4eebe8642a028ca218d438fdbeceed82b176b9ffbe116827e29c364d7a2fb -->
 # Points d'extension
 
 Le paquet est un seul adaptateur : `LoupeIndex`, le `Phil\SearchBundle\Application\SearchIndex` de
@@ -10,6 +10,7 @@ par le constructeur.
 | Le choisir | `adapter: loupe` dans la configuration de `phil/search-bundle` |
 | Où vivent les index | `loupe.directory`, un répertoire par index ; sans lui, ils restent en mémoire, pour les tests |
 | Où le verrou est pris | La `LockFactory` donnée à `LoupeIndex` : un magasin partagé par tous les processus qui écrivent dans le répertoire ; sans elle, un fichier flock dans le répertoire de chaque index |
+| Où un répertoire laissé en place est signalé | Le `LoggerInterface` PSR-3 donné à `LoupeIndex` : un avertissement avec le chemin d'un ancien répertoire qui ne peut être supprimé ; sans lui, nulle part |
 | Comment Loupe est construit | La `LoupeFactoryInterface` donnée à `LoupeIndex` : la fabrique propre à l'application, pour configurer Loupe autrement |
 | Ce qui est cherché et filtré | Les documents que donnent les `DocumentProvider` du bundle : les champs texte sont cherchés, dans l'ordre où un fournisseur les donne, et les filtres sont gardés comme listes de texte — voyez [Comment il indexe](indexing.md) |
 

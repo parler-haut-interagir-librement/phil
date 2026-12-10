@@ -40,3 +40,6 @@ $index = new LoupeIndex(new LoupeFactory(), '/srv/search');   // or no directory
 
 The lock of each index is a flock file in its directory. Processes that write to one directory from several hosts give
 a `LockFactory` whose store they share, as the third argument; `phil/search-bundle` gives none.
+
+A PSR-3 logger, the fourth argument, `logger:`, hears of an old directory that cannot be deleted after a rebuild;
+`phil/search-bundle` gives the `logger` service when there is one.

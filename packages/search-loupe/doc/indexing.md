@@ -36,8 +36,8 @@ a new field.
   database table, takes the exclusive lock for the writes too, which then run one at a time.
 - **A rebuild keeps the index searchable.** `rebuild()` fills a new directory of Loupe's files beside the live one,
   then names it in `phil_search.json` and deletes the old one; a rebuild that fails deletes its own directory and
-  leaves the index as it was. An old directory that cannot be deleted stays behind, never read again, and one that
-  is a symbolic link is deleted alone, without the files it points to. In memory, the index is replaced once every
+  leaves the index as it was. An old directory that cannot be deleted stays behind, never read again, and is a
+  warning with its path to the logger given to `LoupeIndex`; one that is a symbolic link is deleted alone, without the files it points to. In memory, the index is replaced once every
   document is read.
 - An index name that is not one — 1 to 64 lower-case letters, digits or `_` — is refused before any path is built.
 - A page is `limit` and `offset`, at most 1000 documents, and the total is Loupe's count of the documents found.

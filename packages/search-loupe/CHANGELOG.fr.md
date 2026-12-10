@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=081260714890333ccb0e830b6c54fcdff8d33970681616a59a8a8598fb32bf6d -->
+<!-- phil-dev source-sha256=3664723049864b6db90fed5ebe5eb7f764b3695cbd59123cb1f6b90a472c528f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,15 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.4-alpha.
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- Un journal PSR-3, le quatrième argument de `LoupeIndex`, apprend qu'un ancien répertoire de fichiers de Loupe n'a pu
+  être supprimé après une reconstruction ou un changement de champs : un avertissement avec le chemin du répertoire et
+  l'index. `psr/log` est désormais requis. Sans journal, le répertoire reste en place sans être signalé.
+
+## 0.1.4-alpha - 2026-12-08
 
 ### Modifié
 

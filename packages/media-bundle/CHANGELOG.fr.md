@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7e1d6abfcf122aee97b0d333065cd351079eeca678fac585cb9f0090f93ccdd1 -->
+<!-- phil-dev source-sha256=11fae04f4398b5a3aa3cb0ff7975cd9feecf23f4a78d4649b090967d35aab467 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,15 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.4.0-alpha.
+La prochaine version est la 0.5.0-alpha.
+
+### Ajouté
+
+- Un journal PSR-3, le dernier argument de `MediaLibrary`, le service `logger` dans le bundle : une copie ratée de
+  `copyOriginalTo()` qui ne peut être supprimée non plus devient un avertissement avec le média et le chemin, et c'est
+  toujours l'échec de la copie qui est levé. `psr/log` passe des dépendances de développement aux dépendances.
+
+## 0.4.0-alpha - 2026-12-08
 
 ### Ajouté
 

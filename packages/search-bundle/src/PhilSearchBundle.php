@@ -34,6 +34,7 @@ use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\DependencyInjection\Reference;
@@ -225,7 +226,7 @@ final class PhilSearchBundle extends AbstractBundle
             $services->alias(SearchIndex::class, MeilisearchIndex::class);
         } elseif ('loupe' === $config['adapter']) {
             $services->set(self::LOUPE_FACTORY, self::LOUPE_FACTORY);
-            $services->set($this->loupeIndex, $this->loupeIndex)->args([new Reference(self::LOUPE_FACTORY), $config['loupe']['directory']]);
+            $services->set($this->loupeIndex, $this->loupeIndex)->args([new Reference(self::LOUPE_FACTORY), $config['loupe']['directory'], null, new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)]);
             $services->alias(SearchIndex::class, $this->loupeIndex);
         } else {
             $services->set(DbalSearchIndex::class)->args([$connection]);

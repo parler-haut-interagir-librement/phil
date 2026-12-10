@@ -22,6 +22,7 @@
         "php": ">=8.5",
         "loupe/loupe": "^1.1",
         "phil/search-bundle": "^0.3@dev",
+        "psr/log": "^3.0",
         "symfony/filesystem": "^8.2",
         "symfony/lock": "^8.2"
     },
