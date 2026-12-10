@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bb588211c824e16923716216ed90cdede449feff885719185ba3c8f5471d4484 -->
+<!-- phil-dev source-sha256=fb5a043cadef7a600a2903e84d30a04c4b46f6d808530807967a4b23455ab640 -->
 # Points d'extension
 
 ## Une vérification à vous
@@ -43,6 +43,14 @@ sans autoconfiguration porte l'étiquette lui-même ; les vérifications s'exéc
 `CacheHeartbeatStore` : une table de base de données, un stockage clé-valeur. `lastBeat()` répond `null` pour une tâche
 qui n'a jamais émis de battement ; `beat()` enregistre le moment et efface l'alerte ; `isAlerted()` et `markAlerted()`
 retiennent si le retard en cours a été signalé. Le stockage est partagé par chaque *worker* et chaque serveur.
+
+## Le stockage des séries
+
+Sous des seuils d'incident, `CheckStreakStore` est un alias de `CacheCheckStreakStore`. Pour garder les séries
+ailleurs, faites-en un alias d'un service à vous qui implémente
+`Phil\MonitoringBundle\Domain\Contract\CheckStreakStore` : `streak()` répond une `CheckStreak` vide pour une
+vérification jamais vue, et `save()` garde la série d'une ronde. Le stockage est lu et écrit une fois par vérification
+à chaque ronde, et partagé par chaque serveur.
 
 ## Le stockage de la maintenance
 

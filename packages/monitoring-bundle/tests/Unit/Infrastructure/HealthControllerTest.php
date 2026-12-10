@@ -6,17 +6,20 @@ namespace Phil\MonitoringBundle\Tests\Unit\Infrastructure;
 
 use Phil\MonitoringBundle\Application\HealthChecker;
 use Phil\MonitoringBundle\Application\Heartbeats;
+use Phil\MonitoringBundle\Application\IncidentThresholds;
 use Phil\MonitoringBundle\Application\Maintenance;
 use Phil\MonitoringBundle\Application\Monitoring;
 use Phil\MonitoringBundle\Domain\ValueObject\CheckOutcome;
 use Phil\MonitoringBundle\Domain\ValueObject\ExpectedTask;
 use Phil\MonitoringBundle\Domain\ValueObject\MaintenanceState;
 use Phil\MonitoringBundle\Infrastructure\Http\HealthController;
+use Phil\MonitoringBundle\Infrastructure\Store\CacheCheckStreakStore;
 use Phil\MonitoringBundle\Tests\Unit\Support\InMemoryHeartbeats;
 use Phil\MonitoringBundle\Tests\Unit\Support\InMemoryMaintenance;
 use Phil\MonitoringBundle\Tests\Unit\Support\StubCheck;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -106,7 +109,7 @@ final class HealthControllerTest extends TestCase
         self::assertSame([
             'status' => 'degraded',
             'checked_at' => '2026-11-08T10:00:00+00:00',
-            'checks' => [['name' => 'database', 'status' => 'degraded', 'summary' => 'slow', 'duration_ms' => 0]],
+            'checks' => [['name' => 'database', 'status' => 'degraded', 'summary' => 'slow', 'duration_ms' => 0, 'incident_since' => null]],
             'heartbeats' => [
                 ['task' => 'backup', 'state' => 'on_time', 'last_beat_at' => '2026-11-08T10:00:00+00:00', 'due_by' => '2026-11-08T11:00:00+00:00'],
                 ['task' => 'report', 'state' => 'never', 'last_beat_at' => null, 'due_by' => null],
@@ -126,10 +129,25 @@ final class HealthControllerTest extends TestCase
         self::assertNull($this->json($response)['maintenance']);
     }
 
-    private function controller(CheckOutcome $outcome, ?string $token = null): HealthController
+    public function testTheDetailsGiveTheMomentAnIncidentOpened(): void
+    {
+        $request = new Request();
+        $request->headers->set('Authorization', 'Bearer s3cret');
+
+        $controller = $this->controller(CheckOutcome::down('gone'), 's3cret', new IncidentThresholds(new CacheCheckStreakStore(new ArrayAdapter()), 2));
+
+        self::assertSame(200, $controller->ready()->getStatusCode());
+        $this->clock->sleep(30);
+        $response = $controller->details($request);
+
+        self::assertSame(503, $response->getStatusCode());
+        self::assertSame([['name' => 'database', 'status' => 'down', 'summary' => 'gone', 'duration_ms' => 0, 'incident_since' => '2026-11-08T10:00:30+00:00']], $this->json($response)['checks']);
+    }
+
+    private function controller(CheckOutcome $outcome, ?string $token = null, ?IncidentThresholds $thresholds = null): HealthController
     {
         return new HealthController(new Monitoring(
-            new HealthChecker([StubCheck::answering('database', $outcome)], $this->clock),
+            new HealthChecker([StubCheck::answering('database', $outcome)], $this->clock, null, $thresholds),
             new Heartbeats([new ExpectedTask('backup', 3600), new ExpectedTask('report', 60)], $this->beats, $this->clock),
             new Maintenance($this->maintenance, $this->clock, 300),
         ), $token);

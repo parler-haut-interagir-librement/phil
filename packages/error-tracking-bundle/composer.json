@@ -58,6 +58,7 @@
         "symfony/console": "^8.2",
         "symfony/css-selector": "^8.2",
         "symfony/dom-crawler": "^8.2",
+        "symfony/error-handler": "^8.2",
         "symfony/event-dispatcher": "^8.2",
         "symfony/event-dispatcher-contracts": "^3.8",
         "symfony/framework-bundle": "^8.2",

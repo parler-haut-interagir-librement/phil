@@ -16,7 +16,8 @@ use Throwable;
 /**
  * Runs every check, one after the other, and times each on the application's clock. A check that throws counts as
  * down: its exception is logged, and the report names only its class, never its message, which may carry a host or a
- * credential. Nothing is kept from one round to the next.
+ * credential. Nothing is kept from one round to the next, unless incident thresholds confirm each result against its
+ * streak.
  */
 final readonly class HealthChecker
 {
@@ -27,6 +28,7 @@ final readonly class HealthChecker
         private iterable $checks,
         private ClockInterface $clock,
         private ?LoggerInterface $logger = null,
+        private ?IncidentThresholds $thresholds = null,
     ) {
     }
 
@@ -36,7 +38,8 @@ final readonly class HealthChecker
         $results = [];
 
         foreach ($this->checks as $check) {
-            $results[] = $this->run($check);
+            $result = $this->run($check);
+            $results[] = $this->thresholds?->confirm($result, $checkedAt) ?? $result;
         }
 
         return new HealthReport($results, $checkedAt);

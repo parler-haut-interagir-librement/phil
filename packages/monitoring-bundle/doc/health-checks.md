@@ -22,6 +22,39 @@ configuration, then the application's —, on every readiness probe and every ca
 the application's clock. A check cannot be interrupted once started: keep each one fast, and give the clients it uses
 their own timeouts, such as the connection timeout of a database or a Redis client.
 
+## Incident thresholds
+
+A check that fails once — a dropped connection, a slow restart — need not take the site out of service. Two thresholds
+ask for consecutive rounds before the status changes:
+
+```yaml
+phil_monitoring:
+    health:
+        consecutive_failures: 3     # rounds down in a row that open an incident
+        consecutive_successes: 2    # rounds not down in a row that close it
+```
+
+| Round | Reported | Summary |
+|---|---|---|
+| down, first | degraded | `Failing, 1 of 3: connection refused` |
+| down, second | degraded | `Failing, 2 of 3: connection refused` |
+| down, third | down, the incident opens | `connection refused` |
+| up during the incident | down | `Recovering, 1 of 2: 3 ms` |
+| down during the recovery | down, the same incident | `connection refused` |
+| up, then up again | up on the second, the incident closes | `3 ms` |
+
+A failure starts the successes over, and a success the failures. A degraded round counts as a success: only a check
+down opens an incident. The detailed view gives `incident_since`, the moment the incident opened, while it is open.
+
+The thresholds count rounds, not minutes: every round counts, whoever runs it — the readiness probe of each load
+balancer, the detailed view, `phil:monitoring:health`. Set them after the cadence of the probes: three failures under a
+probe every ten seconds open an incident after about thirty. Two rounds at the same moment may count as one.
+
+The streak of each check is kept in `cache_pool`, under `CacheCheckStreakStore::KEY_PREFIX` and the hash of its name:
+a pool shared by every server, and that does not evict. A lost streak forgets its incident, which opens again only
+after as many failures as the threshold. A pool that fails is logged, and the round reported as it ran. At 1 and 1, the
+defaults, nothing is kept and every round is reported as it ran.
+
 ## The endpoints of the monitors
 
 | Route | Path under the prefix | Answer |
@@ -45,8 +78,8 @@ curl -H 'Authorization: Bearer <token>' https://example.com/_health/details
     "status": "degraded",
     "checked_at": "2026-11-08T10:00:00+00:00",
     "checks": [
-        {"name": "database.default", "status": "up", "summary": "Answers.", "duration_ms": 2},
-        {"name": "messenger.failed", "status": "degraded", "summary": "3 messages waiting, over 0.", "duration_ms": 1}
+        {"name": "database.default", "status": "up", "summary": "Answers.", "duration_ms": 2, "incident_since": null},
+        {"name": "messenger.failed", "status": "degraded", "summary": "3 messages waiting, over 0.", "duration_ms": 1, "incident_since": null}
     ],
     "heartbeats": [
         {"task": "backup", "state": "on_time", "last_beat_at": "2026-11-08T03:00:00+00:00", "due_by": "2026-11-09T04:00:00+00:00"}

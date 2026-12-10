@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cc7508509af83f05236d895b2a1013f348a6da08a0f24d6b80ae9bbb126e5d59 -->
+<!-- phil-dev source-sha256=7f4d67ce9a05d97b8bcd89fbf5e6bcd513fa182e7479f6a9a5f17a7511e8ef2a -->
 # phil/monitoring-bundle
 
 **La surveillance d'un site Symfony : sa santé, un mode maintenance, les battements de cœur de ses tâches planifiées et
@@ -8,7 +8,8 @@ phil/monitoring-bundle réunit dans un seul paquet ce qu'un exploitant surveille
 vérifications de santé — une connexion DBAL, un pool de cache sur Valkey ou Redis, un transport Messenger, un
 répertoire local, un stockage Flysystem, ou tout service de l'application qui implémente `HealthCheck` — tournent
 derrière les points de terminaison des moniteurs de disponibilité externes : vivacité, disponibilité, et une vue
-détaillée pour le porteur d'un jeton. Un mode maintenance, activé depuis la console, répond `503` avec `Retry-After` à
+détaillée pour le porteur d'un jeton ; des seuils d'échecs et de succès consécutifs empêchent une vérification qui
+échoue une fois d'ouvrir un incident. Un mode maintenance, activé depuis la console, répond `503` avec `Retry-After` à
 tous, sauf aux adresses, aux rôles et aux routes autorisés. Chaque tâche planifiée émet un battement quand elle
 s'exécute, depuis Symfony Scheduler ou depuis une tâche cron. Un interrupteur d'homme mort (*dead-man switch*) signale,
 par Symfony Notifier, la tâche qui ne s'est pas exécutée dans sa fenêtre. Une page montre les transports Messenger et
@@ -30,6 +31,7 @@ les a.
 |---|---|
 | Vérifications de santé : DBAL, pools de cache, transports Messenger, répertoires, Flysystem, celles de l'application | Implémenté et testé |
 | Vivacité, disponibilité et une vue détaillée derrière un jeton, en JSON | Implémenté et testé |
+| Seuils d'incident : échecs consécutifs avant l'incident, succès consécutifs avant la reprise | Implémenté et testé |
 | Mode maintenance : fichier indicateur ou clé de cache, `503` avec `Retry-After`, listes d'autorisation, commande de console | Implémenté et testé |
 | Battements depuis Symfony Scheduler et depuis cron, interrupteur d'homme mort par Symfony Notifier | Implémenté et testé |
 | La page des files d'attente Messenger : nombres, messages en échec, relance et retrait derrière un rôle | Implémenté et testé |
@@ -43,7 +45,7 @@ les a.
 |---|---|
 | [Installation](doc/fr/installation.md) | Prérequis, installation, les routes, les stockages. |
 | [Configuration](doc/fr/configuration.md) | Chaque clé de `phil_monitoring`. |
-| [Vérifications de santé](doc/fr/health-checks.md) | Les vérifications du bundle, les points de terminaison des moniteurs, la vue détaillée. |
+| [Vérifications de santé](doc/fr/health-checks.md) | Les vérifications du bundle, les seuils d'incident, les points de terminaison des moniteurs, la vue détaillée. |
 | [Mode maintenance](doc/fr/maintenance.md) | L'activer, les listes d'autorisation, la page que voient les visiteurs. |
 | [Battements de cœur](doc/fr/heartbeats.md) | Déclarer les tâches, émettre un battement depuis Scheduler ou cron, l'interrupteur d'homme mort et ses alertes. |
 | [Files d'attente Messenger](doc/fr/queues.md) | La page des files d'attente, son rôle, ses actions. |

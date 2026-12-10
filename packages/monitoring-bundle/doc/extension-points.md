@@ -42,6 +42,13 @@ checks run in the order they are registered.
 `beat()` records the moment and clears the alert; `isAlerted()` and `markAlerted()` keep whether the current lateness
 was alerted. The store is shared by every worker and server.
 
+## The streak store
+
+Under incident thresholds, `CheckStreakStore` is aliased to `CacheCheckStreakStore`. To keep the streaks elsewhere,
+alias it to a service of your own implementing `Phil\MonitoringBundle\Domain\Contract\CheckStreakStore`: `streak()`
+answers an empty `CheckStreak` for a check never seen, and `save()` keeps the streak of a round. The store is read and
+written once per check on every round, and shared by every server.
+
 ## The maintenance store
 
 `MaintenanceStore` is aliased to the store `maintenance.store` chooses. To keep the maintenance elsewhere, alias it to a

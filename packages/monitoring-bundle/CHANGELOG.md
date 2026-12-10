@@ -6,6 +6,22 @@ All notable changes to `phil/monitoring-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+A check is confirmed down only after consecutive failures, and up again only after consecutive successes. See
+[Health checks](doc/health-checks.md#incident-thresholds).
+
+### Added
+
+- `health.consecutive_failures` and `health.consecutive_successes`, 1 by default: a check down before its threshold is
+  reported degraded, `Failing, 1 of 3`, and a check back during its incident is reported down, `Recovering, 1 of 2`,
+  until the threshold. A failure starts the successes over, and a success the failures; a degraded round counts as a
+  success. The streaks are kept in `cache_pool`.
+- `IncidentThresholds`, `CheckStreak`, `CheckStreakStore` and `CacheCheckStreakStore`; `HealthChecker` takes the
+  thresholds, `CheckResult` carries `incidentSince`, and the detailed view gives `incident_since` for each check.
+
 ## 0.2.0-alpha - 2026-12-08
 
 The wait of the messages due in a Doctrine transport is measured. See [Messenger queues](doc/queues.md#the-wait).

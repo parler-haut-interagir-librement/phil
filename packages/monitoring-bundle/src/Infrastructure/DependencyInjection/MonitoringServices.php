@@ -10,10 +10,12 @@ use Phil\MonitoringBundle\Application\Contract\MonitoringStatus;
 use Phil\MonitoringBundle\Application\DeadManSwitch;
 use Phil\MonitoringBundle\Application\HealthChecker;
 use Phil\MonitoringBundle\Application\Heartbeats;
+use Phil\MonitoringBundle\Application\IncidentThresholds;
 use Phil\MonitoringBundle\Application\Maintenance;
 use Phil\MonitoringBundle\Application\Message\WatchHeartbeats;
 use Phil\MonitoringBundle\Application\Monitoring;
 use Phil\MonitoringBundle\Application\Queue\Queues;
+use Phil\MonitoringBundle\Domain\Contract\CheckStreakStore;
 use Phil\MonitoringBundle\Domain\Contract\HealthCheck;
 use Phil\MonitoringBundle\Domain\Contract\HeartbeatStore;
 use Phil\MonitoringBundle\Domain\Contract\MaintenanceStore;
@@ -33,6 +35,7 @@ use Phil\MonitoringBundle\Infrastructure\Http\QueuesController;
 use Phil\MonitoringBundle\Infrastructure\Messenger\DoctrineQueueWaitReader;
 use Phil\MonitoringBundle\Infrastructure\Messenger\WatchHeartbeatsHandler;
 use Phil\MonitoringBundle\Infrastructure\Scheduler\HeartbeatOnScheduledRun;
+use Phil\MonitoringBundle\Infrastructure\Store\CacheCheckStreakStore;
 use Phil\MonitoringBundle\Infrastructure\Store\CacheHeartbeatStore;
 use Phil\MonitoringBundle\Infrastructure\Store\CacheMaintenanceStore;
 use Phil\MonitoringBundle\Infrastructure\Store\FileMaintenanceStore;
@@ -66,7 +69,7 @@ final class MonitoringServices
     }
 
     /**
-     * @param array{clock: string, cache_pool: string, health: array{token: ?string, database: list<string>, cache_pools: list<string>, messenger: array<string, ?int>, filesystems: array<string, array{path: string, min_free_megabytes: ?int}>, flysystem: array<string, string>}, maintenance: array{store: string, file: string, retry_after: int, allowed_ips: list<string>, allowed_roles: list<string>, allowed_routes: list<string>, template: string}, heartbeats: array{store: ?string, tasks: array<array-key, array{every: int, grace: int}>, lock: array{factory: string, ttl: int}, alerts: array{channels: list<string>, importance: string}}, queues: array{enabled: bool, role: string, failed_limit: int, layout: string}, queue_wait: array<string, array{connection: string, table: string, queue_name: string, max_delay: ?int}>} $config
+     * @param array{clock: string, cache_pool: string, health: array{token: ?string, consecutive_failures: int, consecutive_successes: int, database: list<string>, cache_pools: list<string>, messenger: array<string, ?int>, filesystems: array<string, array{path: string, min_free_megabytes: ?int}>, flysystem: array<string, string>}, maintenance: array{store: string, file: string, retry_after: int, allowed_ips: list<string>, allowed_roles: list<string>, allowed_routes: list<string>, template: string}, heartbeats: array{store: ?string, tasks: array<array-key, array{every: int, grace: int}>, lock: array{factory: string, ttl: int}, alerts: array{channels: list<string>, importance: string}}, queues: array{enabled: bool, role: string, failed_limit: int, layout: string}, queue_wait: array<string, array{connection: string, table: string, queue_name: string, max_delay: ?int}>} $config
      */
     public static function register(ContainerBuilder $container, array $config): void
     {
@@ -81,7 +84,7 @@ final class MonitoringServices
         $waitReaders = self::queueWait($container, $config['queue_wait'], $clock);
 
         $container->register(HealthChecker::class, HealthChecker::class)
-            ->setArguments([new TaggedIteratorArgument(self::HEALTH_CHECK_TAG), $clock, $logger]);
+            ->setArguments([new TaggedIteratorArgument(self::HEALTH_CHECK_TAG), $clock, $logger, self::thresholds($container, $config['health'], $pool, $logger)]);
         $container->register(Monitoring::class, Monitoring::class)
             ->setArguments([new Reference(HealthChecker::class), new Reference(Heartbeats::class), new Reference(Maintenance::class)]);
         $container->setAlias(MonitoringStatus::class, Monitoring::class)->setPublic(true);
@@ -113,6 +116,26 @@ final class MonitoringServices
                 ])
                 ->addTag('controller.service_arguments');
         }
+    }
+
+    /**
+     * Registers the incident thresholds and the store of the streaks, unless one round suffices both ways: each round is
+     * then reported as it ran, and nothing is kept.
+     *
+     * @param array{consecutive_failures: int, consecutive_successes: int, ...} $config
+     */
+    private static function thresholds(ContainerBuilder $container, array $config, Reference $pool, Reference $logger): ?Reference
+    {
+        if (1 === $config['consecutive_failures'] && 1 === $config['consecutive_successes']) {
+            return null;
+        }
+
+        $container->register(CacheCheckStreakStore::class, CacheCheckStreakStore::class)->setArguments([$pool]);
+        $container->setAlias(CheckStreakStore::class, CacheCheckStreakStore::class);
+        $container->register(IncidentThresholds::class, IncidentThresholds::class)
+            ->setArguments([new Reference(CheckStreakStore::class), $config['consecutive_failures'], $config['consecutive_successes'], $logger]);
+
+        return new Reference(IncidentThresholds::class);
     }
 
     /**
@@ -188,7 +211,7 @@ final class MonitoringServices
     }
 
     /**
-     * @param array{token: ?string, database: list<string>, cache_pools: list<string>, messenger: array<string, ?int>, filesystems: array<string, array{path: string, min_free_megabytes: ?int}>, flysystem: array<string, string>} $config
+     * @param array{token: ?string, consecutive_failures: int, consecutive_successes: int, database: list<string>, cache_pools: list<string>, messenger: array<string, ?int>, filesystems: array<string, array{path: string, min_free_megabytes: ?int}>, flysystem: array<string, string>} $config
      */
     private static function checks(ContainerBuilder $container, array $config): void
     {

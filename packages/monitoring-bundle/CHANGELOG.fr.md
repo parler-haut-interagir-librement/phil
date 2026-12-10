@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fc0948beef62a275b37a102042a6020e5fd34daa546c3eb02db8d20c6071408a -->
+<!-- phil-dev source-sha256=835a5a900567674bbdc9b57f62f033b278981fe2f619182e7012457d287efc4a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,21 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.0-alpha.
+La prochaine version est la 0.3.0-alpha.
+
+Une vérification n'est confirmée hors service qu'après des échecs consécutifs, et de nouveau en service qu'après des
+succès consécutifs. Voir [Vérifications de santé](doc/fr/health-checks.md#les-seuils-dincident).
+
+### Ajouté
+
+- `health.consecutive_failures` et `health.consecutive_successes`, à 1 par défaut : une vérification hors service avant
+  son seuil est rapportée dégradée, `Failing, 1 of 3`, et une vérification revenue pendant son incident est rapportée
+  hors service, `Recovering, 1 of 2`, jusqu'au seuil. Un échec remet les succès à zéro, et un succès les échecs ; une
+  ronde dégradée compte comme un succès. Les séries sont gardées dans `cache_pool`.
+- `IncidentThresholds`, `CheckStreak`, `CheckStreakStore` et `CacheCheckStreakStore` ; `HealthChecker` reçoit les
+  seuils, `CheckResult` porte `incidentSince`, et la vue détaillée donne `incident_since` pour chaque vérification.
+
+## 0.2.0-alpha - 2026-12-08
 
 L'attente des messages échus dans un transport Doctrine est mesurée. Voir [Les files de Messenger](doc/fr/queues.md#lattente).
 

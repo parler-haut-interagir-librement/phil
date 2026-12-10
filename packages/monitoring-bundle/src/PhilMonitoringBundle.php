@@ -24,6 +24,8 @@ use Symfony\Component\Notifier\Notification\Notification;
  * phil_monitoring:
  *     health:
  *         token: '%env(MONITORING_TOKEN)%'
+ *         consecutive_failures: 3
+ *         consecutive_successes: 2
  *         database: [default]
  *         cache_pools: [cache.app]
  *         messenger: { async: 100, failed: 0 }
@@ -55,7 +57,7 @@ final class PhilMonitoringBundle extends AbstractBundle
         $root = $definition->rootNode()->children();
         $root
             ->scalarNode('clock')->info('Service id of the PSR-20 clock.')->defaultValue('clock')->cannotBeEmpty()->end()
-            ->scalarNode('cache_pool')->info('Service id of the PSR-6 pool of the heartbeats, and of the maintenance mode when its store is "cache".')->defaultValue('cache.app')->cannotBeEmpty()->end();
+            ->scalarNode('cache_pool')->info('Service id of the PSR-6 pool of the heartbeats, of the streaks of the checks under incident thresholds, and of the maintenance mode when its store is "cache".')->defaultValue('cache.app')->cannotBeEmpty()->end();
 
         $this->health($root->arrayNode('health')->addDefaultsIfNotSet()->children());
         $this->maintenance($root->arrayNode('maintenance')->addDefaultsIfNotSet()->children());
@@ -76,7 +78,7 @@ final class PhilMonitoringBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{clock: string, cache_pool: string, health: array{token: ?string, database: list<string>, cache_pools: list<string>, messenger: array<string, ?int>, filesystems: array<string, array{path: string, min_free_megabytes: ?int}>, flysystem: array<string, string>}, maintenance: array{store: string, file: string, retry_after: int, allowed_ips: list<string>, allowed_roles: list<string>, allowed_routes: list<string>, template: string}, heartbeats: array{store: ?string, tasks: array<array-key, array{every: int, grace: int}>, lock: array{factory: string, ttl: int}, alerts: array{channels: list<string>, importance: string}}, queues: array{enabled: bool, role: string, failed_limit: int, layout: string}, queue_wait: array<string, array{connection: string, table: string, queue_name: string, max_delay: ?int}>} $config */
+        /** @var array{clock: string, cache_pool: string, health: array{token: ?string, consecutive_failures: int, consecutive_successes: int, database: list<string>, cache_pools: list<string>, messenger: array<string, ?int>, filesystems: array<string, array{path: string, min_free_megabytes: ?int}>, flysystem: array<string, string>}, maintenance: array{store: string, file: string, retry_after: int, allowed_ips: list<string>, allowed_roles: list<string>, allowed_routes: list<string>, template: string}, heartbeats: array{store: ?string, tasks: array<array-key, array{every: int, grace: int}>, lock: array{factory: string, ttl: int}, alerts: array{channels: list<string>, importance: string}}, queues: array{enabled: bool, role: string, failed_limit: int, layout: string}, queue_wait: array<string, array{connection: string, table: string, queue_name: string, max_delay: ?int}>} $config */
         MonitoringServices::register($builder, $config);
     }
 
@@ -91,6 +93,8 @@ final class PhilMonitoringBundle extends AbstractBundle
     {
         $health
             ->scalarNode('token')->info('The bearer token of the detailed view; the view answers 404 while it is null.')->defaultNull()->end()
+            ->integerNode('consecutive_failures')->info('The rounds down in a row that open the incident of a check; before them, it is reported degraded.')->min(1)->max(100)->defaultValue(1)->end()
+            ->integerNode('consecutive_successes')->info('The rounds not down in a row that close the incident of a check; before them, it is reported down.')->min(1)->max(100)->defaultValue(1)->end()
             ->arrayNode('database')->info('The DBAL connections to check, by name: "default".')->scalarPrototype()->end()->end()
             ->arrayNode('cache_pools')->info('Service ids of the PSR-6 pools to check: "cache.app", a pool on Valkey or Redis.')->scalarPrototype()->end()->end()
             ->arrayNode('messenger')

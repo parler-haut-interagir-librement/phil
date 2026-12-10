@@ -72,6 +72,7 @@ final class MonitoringTest extends WebTestCase
         self::assertIsArray($details['checks']);
         self::assertSame(['heartbeats', 'cache.app', 'messenger.async', 'messenger.failed'], array_column($details['checks'], 'name'));
         self::assertSame(['up', 'up', 'up', 'up'], array_column($details['checks'], 'status'));
+        self::assertSame([null, null, null, null], array_column($details['checks'], 'incident_since'));
     }
 
     public function testTheMaintenanceModeFromTheCommandToTheVisitor(): void
