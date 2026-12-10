@@ -1,0 +1,41 @@
+<!-- phil-dev source-sha256=a5097d9ea3c2af8c538bd091267dfe892dce2b48bb042345962d8746060d08a5 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/live-chat` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.0-alpha - 2026-12-11
+
+### Ajouté
+
+- `LiveChat`, le service, sur le `Conversations` de `phil/conversation-bundle` : `start()`, `isAvailable()`,
+  `visitorChat()`, `visitorSay()`, `visitorThread()`, `visitorClose()`, `transcript()`, `sendTranscript()`, `queue()`,
+  `chat()`, `activeOf()`, `take()`, `agentSay()`, `transfer()`, `close()`, `closeIdle()` et `purge()`.
+- Un visiteur sans compte, nommé `visitor-` suivi d'un ULID, qui revient avec un jeton de 64 caractères hexadécimaux
+  gardé en empreinte SHA-256 et comparé en temps constant ; un mauvais jeton se lit comme aucun clavardage.
+  `VisitorPass` cache le jeton des vidages.
+- `Chat` et `ChatStatus` : en attente, hors ligne, actif, fermé ; chaque changement ajoute une version, gardée par le
+  magasin seulement sur la version d'où il part, repris trois fois, puis `Exception\ChatChanged`.
+- Les agents : l'agent qui prend un clavardage rejoint sa conversation et seul y écrit, le transfère — l'autre la
+  rejoint, le premier la quitte — ou le ferme, en quittant la conversation ; un identifiant qui commence par
+  `visitor-` est refusé.
+- `LiveChatLimits` : 100 clavardages dans la file, 5 par agent, 3 transcriptions par clavardage, 30 minutes avant qu'un
+  clavardage ouvert ne se ferme, 30 jours avant qu'un clavardage fermé ne soit retiré, 500 messages par transcription.
+- `Contract\AvailabilityInterface` et `AlwaysAvailable` ; `Contract\OfflineHandoffInterface` et `KeepInQueue`.
+- `Transcript`, `TranscriptLine` et `Speaker`, les agents jamais nommés ; `PlainTextTranscript`, chaque message en
+  retrait et ses caractères de contrôle retirés ; `Contract\TranscriptMailerInterface`, l'adresse vérifiée et jamais
+  gardée.
+- `VisitorName`, le nom nettoyé et borné à 80 caractères.
+- `Contract\LiveChatStoreInterface` et `InMemoryLiveChatStore`.
+- Les événements `ChatRequested`, `ChatTaken`, `ChatTransferred`, `ChatClosed` et `TranscriptSent`, par identifiants
+  seulement.
+- Les exceptions `ChatNotFound`, `ChatNotOpen`, `ChatAlreadyTaken`, `NotAssigned`, `AgentAtCapacity`, `QueueFull`,
+  `TranscriptLimitReached`, `InvalidVisitor`, `InvalidAgent`, `ChatChanged` et `InvalidLimit`, sous
+  `Exception\LiveChatExceptionInterface`.
+- Les cibles de fuzz `live-chat-visitor-name` et `live-chat-transcript`.
+- Le squelette du paquet : `composer.json`, `phil-dev.php` et `composer-dependency-analyser.php`.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.
