@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=07a25c2e6c24b3c44ed4f4ea92055eb95f94d5f0101bd1c4b58b0b7ed03773ae -->
+<!-- phil-dev source-sha256=ca53ec3259b1f99db5e8edc14929404f39b5689833cec9327632d3d15132fbb2 -->
 # Points d'extension
 
 Ce que le module branche dans `phil/commerce-bundle`, et ce qu'une application implémente, configure ou utilise. Les
@@ -35,6 +35,16 @@ prise telle qu'envoyée. Voir [Ventes hors ligne](offline.md#qui-peut-envoyer-un
 |---|---|
 | `allows(OfflineSale $sale, CashSession $session): bool` | Si l'utilisateur connecté peut envoyer des ventes enregistrées par le caissier de la vente (`by`) dans cette session ; interrogé avant que quoi que ce soit soit lu ou écrit, un refus étant `OfflineSaleForbidden` |
 
+## `ReferencePrices`
+
+`Phil\CommercePosBundle\Application\Contract\ReferencePrices` — le prix barré à côté d'une ligne, d'où la vente garde ce
+que le client a économisé. Enregistré sous l'interface, il est injecté automatiquement dans `RegisterCheckout` ; sans
+lui, rien n'est économisé. Voir [La caisse](register.md#-vous-économisez-).
+
+| Méthode | Contrat |
+|---|---|
+| `referenceUnitPrice(OrderLine $line, Order $order): ?Money` | Le prix de référence d'une unité, dans la devise de la ligne et sur le même pied que son prix unitaire — taxes comprises quand les prix de la session les comprennent —, ou `null` ; interrogé une fois le panier passé. `StruckPrices` de phil/commerce-catalog-bundle n'en donne un que pour un prix que la boutique a vraiment demandé |
+
 ## Dépôts
 
 `RegisterRepository`, `CashSessionRepository` et `RegisterSaleRepository` sont des alias publics de
@@ -48,6 +58,8 @@ prise telle qu'envoyée. Voir [Ventes hors ligne](offline.md#qui-peut-envoyer-un
 | `tip_label` | Le libellé d'un pourboire sur le reçu |
 | `layaway_deposit` | La part d'une commande payée avant sa mise de côté, en parties par million |
 | `cash_difference_threshold` | L'excédent ou le manque d'argent comptant, en unités mineures, au-delà duquel le rapport des écarts de caisse signale une session |
+| `closing.blind` | Compte le tiroir à l'aveugle : le rapport d'une session ouverte est refusé à moins d'être révélé |
+| `closing.approval_threshold` | L'excédent ou le manque d'argent comptant, en unités mineures, au-delà duquel une fermeture attend l'approbation d'une autre personne |
 | `terminals.method` | La méthode de paiement du noyau des terminaux connectés, `card_present` par défaut |
 | `terminals.fake` | Enregistre l'adaptateur de terminal factice, pour les tests et le développement |
 | `cashier_pin.enabled`, `cashier_pin.limiter` | Le changement de caissier par NIP, et l'identifiant de service de la fabrique de son limiteur de débit |

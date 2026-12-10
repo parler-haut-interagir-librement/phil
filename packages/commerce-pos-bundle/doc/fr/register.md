@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5543645f6b0326ce0b42a19ee1c8c26a8215fa7b072949d99297901993e72fd2 -->
+<!-- phil-dev source-sha256=d5e40d9807869100fe734a1d016a74eb48a077602ecc894ff3b04cc9770b1b4d -->
 # La caisse
 
 ## Caisses
@@ -27,6 +27,28 @@ $report = $cashSessions->close($session->id, Money::of(41_870, $cad), 'manager-2
 
 Une seule session est ouverte par caisse à la fois. Les personnes sont nommées par ce que l'application utilise pour
 les identifier.
+
+### Fermer le tiroir
+
+Une session se ferme par son identifiant, depuis sa propre caisse ou depuis n'importe quelle autre : en salon, une
+seule personne compte tous les tiroirs à la fin de la journée, debout à une seule caisse. Le compte est un seul
+montant, ou le tiroir billet par billet et pièce par pièce — les coupures sont celles de l'application, son écran
+liste celles en usage :
+
+```php
+$count = DrawerCount::of($cad, [5_000 => 4, 2_000 => 3, 200 => 12, 25 => 7]);  // denomination in cents => how many
+$report = $cashSessions->close($cashSessions->current('booth')->id, $count, 'manager-2', $clock->now());
+$report->session->countDetail();  // the count, note by note, kept in the count_detail column
+```
+
+Deux options de `closing`, toutes deux désactivées par défaut, décident de la rigueur de la fermeture :
+
+| Option | Effet |
+|---|---|
+| `closing.blind` | Le tiroir se compte à l'aveugle : `report()` d'une session ouverte lève `PosRefused`, pour que le caissier saisisse son compte sans voir ce que le tiroir devrait contenir. `report($id, reveal: true)` le donne quand même — à qui l'application choisit, l'écran d'un superviseur —, et le rapport que rend `close()` montre tout. L'écran n'affiche pas non plus l'`expected` de la session |
+| `closing.approval_threshold` | Un compte en excédent ou en manque de plus que ce nombre d'unités mineures attend une approbation : `CashSession::awaitsApproval()`, `CashSessions::awaitingApproval($from, $to, $register)` pour la liste, et `CashSessions::approve($id, $by, $at)` pour une autre personne que celle qui l'a fermée. Le seuil est lu à la fermeture : le changer plus tard laisse les sessions fermées comme elles étaient |
+
+Qui peut révéler un rapport à l'aveugle ou approuver un écart revient à l'application, par la sécurité de Symfony.
 
 ### Une journée à prix taxes comprises
 
@@ -59,6 +81,23 @@ $checkout->ring($order, $session, 'cashier-7', $clock->now());                 /
 Un pourboire est un ajustement du noyau de type `Tip` : sur aucune ligne, donc sans taxe ; une part est calculée sur
 les articles avant taxes, les taxes que comprennent les prix en étant retirées. L'enregistrement de la vente recalcule
 la commande une dernière fois, le pourboire gardé.
+
+### « Vous économisez »
+
+Un jeu vendu 45,00 $ au lieu de 50,00 $ le dit sur le reçu. L'enregistrement de la vente demande au `ReferencePrices`
+de l'application ([extension-points.md](extension-points.md#referenceprices)) le prix barré à côté de chaque ligne, et
+garde avec la vente ce que les lignes économisent — la référence moins le prix unitaire, fois la quantité :
+
+```php
+$sale = $checkout->ring($order, $session, 'cashier-7', $clock->now());
+$sale->savings();  // 5.00: "You save 5.00", printed again as it was
+```
+
+L'économie ne change rien à la commande : le prix comprend déjà la réduction, donc les lignes, leurs taxes et le total
+restent tels quels. Elle est gardée dans la colonne `savings` de `phil_commerce_pos_sale` plutôt que comme un
+ajustement de la commande, puisque le noyau taxe une ligne après toutes ses promotions, neutres comprises. Une
+référence qui ne dépasse pas le prix unitaire de la ligne, ou dans une autre devise, n'économise rien ; sans
+`ReferencePrices`, aucune vente n'économise quoi que ce soit.
 
 ## Paiements
 
@@ -95,6 +134,7 @@ argent.
 | Le comptage | L'attendu, le compté, l'excédent ou le manque |
 | `byMethod` | Les paiements reçus, par méthode |
 | `tips`, `sales` | Les pourboires des ventes enregistrées, et leur nombre |
+| `toReview` | Les paiements par terminal mis de côté sur un statut que leur adaptateur ne connaît pas, à vérifier auprès du processeur ([terminals.md](terminals.md#un-statut-que-ladaptateur-ne-connaît-pas)) |
 
 Le rapport ne lit aucune commande : chaque vente garde le pourboire qu'a pris sa commande au moment de son
 enregistrement, dans les colonnes `tip` et `currency` de `phil_commerce_pos_sale` ; une journée chargée coûte donc une

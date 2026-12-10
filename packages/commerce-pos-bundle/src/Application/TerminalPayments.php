@@ -10,6 +10,7 @@ use Phil\CommerceBundle\Application\Payments;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Model\Payment;
 use Phil\CommercePosBundle\Domain\Exception\PosRefused;
+use Phil\CommercePosBundle\Domain\Exception\UnknownTerminalStatus;
 use Phil\CommercePosBundle\Domain\Model\CashSession;
 use Phil\CommercePosBundle\Domain\Model\SessionPayment;
 use Phil\CommercePosBundle\Domain\Model\TerminalPayment;
@@ -22,7 +23,8 @@ use Throwable;
  * Card payments on connected terminals, driven by the server: the till asks for a charge, the server creates the
  * core's payment and asks the terminal's processor, through its adapter, to show it on the device; the processor's
  * signed notification settles it, and the session counts it once captured. The till only shows what the server
- * says, and polls or listens for the outcome.
+ * says, and polls or listens for the outcome. A status the adapter does not know sets the payment aside for review:
+ * it stays neither counted nor given up until a known status settles it or someone checked it with the processor.
  */
 final readonly class TerminalPayments
 {
@@ -84,7 +86,8 @@ final readonly class TerminalPayments
 
     /**
      * Applies a processor's notification through the core, then counts a captured payment in the session it was
-     * taken in, once.
+     * taken in, once. A notification with a status the adapter does not know sets its payment aside for review, and
+     * is refused, so that the processor stops sending it; a known status that moves the payment takes it off the review list.
      *
      * @param array<string, list<string>> $headers the request's headers, names in lowercase
      *
@@ -92,13 +95,34 @@ final readonly class TerminalPayments
      */
     public function notify(string $payload, array $headers, DateTimeImmutable $at): array
     {
-        [$outcome, $payment] = $this->payments->notify($this->gateway->method(), $payload, $headers);
+        try {
+            [$outcome, $payment] = $this->payments->notify($this->gateway->method(), $payload, $headers);
+        } catch (UnknownTerminalStatus $unknownTerminalStatus) {
+            $presented = $this->sales->findTerminalPayment($unknownTerminalStatus->payment);
 
-        if (!$payment instanceof Payment || !$payment->wasCaptured()) {
+            if (!$presented instanceof TerminalPayment) {
+                return [NotificationOutcome::UnknownPayment, null];
+            }
+
+            $presented->flagUnknownStatus($unknownTerminalStatus->status, $at);
+
+            return [NotificationOutcome::Refused, null];
+        }
+
+        if (!$payment instanceof Payment) {
             return [$outcome, $payment];
         }
 
         $presented = $this->sales->findTerminalPayment($payment->id);
+
+        if ($presented instanceof TerminalPayment && NotificationOutcome::Applied === $outcome) {
+            $presented->resolveReview();
+        }
+
+        if (!$payment->wasCaptured()) {
+            return [$outcome, $payment];
+        }
+
         $session = $presented instanceof TerminalPayment ? $this->sessions->findSession($presented->session) : null;
 
         if ($presented instanceof TerminalPayment && $session instanceof CashSession && $presented->count()) {
@@ -106,5 +130,21 @@ final readonly class TerminalPayments
         }
 
         return [$outcome, $payment];
+    }
+
+    /**
+     * Takes a payment off the review list once someone checked it with the processor.
+     */
+    public function resolveReview(string $payment): void
+    {
+        ($this->sales->findTerminalPayment($payment) ?? throw PosRefused::notPresented($payment))->resolveReview();
+    }
+
+    /**
+     * @return list<TerminalPayment> the session's terminal payments whose status is to be checked with the processor
+     */
+    public function toReview(string $session): array
+    {
+        return $this->sales->terminalPaymentsToReview($session);
     }
 }

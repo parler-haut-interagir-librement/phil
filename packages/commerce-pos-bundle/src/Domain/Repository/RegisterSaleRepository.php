@@ -57,4 +57,9 @@ interface RegisterSaleRepository
     public function findTerminalPayment(string $payment): ?TerminalPayment;
 
     public function addTerminalPayment(TerminalPayment $payment): void;
+
+    /**
+     * @return list<TerminalPayment> the session's terminal payments set aside for review, oldest presented first
+     */
+    public function terminalPaymentsToReview(string $session): array;
 }

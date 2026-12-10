@@ -146,4 +146,19 @@ final class PosRefused extends DomainException implements DomainError
     {
         return new self(\sprintf('No form at the register enters the draws of "%s".', $drawer));
     }
+
+    public static function blindCount(string $session): self
+    {
+        return new self(\sprintf('The drawer of the session %s is counted blind: what it should hold is shown once it is closed.', $session));
+    }
+
+    public static function nothingToApprove(string $session): self
+    {
+        return new self(\sprintf('The session %s has no cash difference waiting for an approval.', $session));
+    }
+
+    public static function approvedByCloser(string $session): self
+    {
+        return new self(\sprintf('The cash difference of the session %s is approved by someone other than the person who closed it.', $session));
+    }
 }

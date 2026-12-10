@@ -6,6 +6,9 @@
 |---|---|
 | `Register`, `CashRounding` | Every rule, rounding to the nearest increment both ways |
 | `CashSession`, `CashMovement` | The float, each kind of movement, the close, over and short, a closed session |
+| `DrawerClosingTest`, `DrawerCount` | The blind count, the count note by note, the approval beyond the threshold, the drawers of a fair closed from one register |
+| `UnknownTerminalStatusTest` | Two 42.00 charges, one with a status the adapter does not know: only that one is to review |
+| `SavingsTest` | A game at 42.00 instead of 50.00 saves 8.00 a unit, the order unchanged |
 | `RegisterSale`, `SessionPayment`, `HeldSale`, `Layaway`, `ImportedSale` | Every rule, the life of a layaway |
 | `Registers`, `CashSessions`, `SessionReport` | One open session per register, one main register per location, PIN terminals at the main register only, the end-of-day report in full |
 | `TerminalPayments`, `TerminalGateway`, `TerminalAdapters`, `FakePaymentTerminal`, `TerminalNotificationController` | A charge presented, captured and counted once, failed, cancelled, refunded; a device that fails; forged and unknown notifications; every answer |

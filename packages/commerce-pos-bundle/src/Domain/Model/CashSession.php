@@ -9,6 +9,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Phil\CommercePosBundle\Domain\Exception\PosRefused;
 use Phil\CommercePosBundle\Domain\Session\CashMovementKind;
 use Phil\CommercePosBundle\Domain\Session\SessionState;
+use Phil\CommercePosBundle\Domain\ValueObject\DrawerCount;
 use Phil\DddBundle\Domain\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
@@ -47,6 +48,19 @@ final class CashSession
 
     #[ORM\Column(name: 'closed_at', type: 'datetime_utc_immutable', nullable: true)]
     private ?DateTimeImmutable $closedAt = null;
+
+    /** @var array<int, int>|null denomination in minor units => how many, when the drawer was counted that way */
+    #[ORM\Column(name: 'count_detail', type: 'json', nullable: true)]
+    private ?array $countDetail = null;
+
+    #[ORM\Column(name: 'approval_required', options: ['default' => false])]
+    private bool $approvalRequired = false;
+
+    #[ORM\Column(name: 'approved_by', length: 255, nullable: true)]
+    private ?string $approvedBy = null;
+
+    #[ORM\Column(name: 'approved_at', type: 'datetime_utc_immutable', nullable: true)]
+    private ?DateTimeImmutable $approvedAt = null;
 
     #[ORM\Version]
     #[ORM\Column(name: 'version', type: 'integer')]
@@ -140,24 +154,76 @@ final class CashSession
     }
 
     /**
-     * Closes the session on the cash counted in the drawer.
+     * Closes the session on the cash counted in the drawer, as one amount or note by note.
+     *
+     * @param int|null $approvalThreshold the difference, in minor units, beyond which the close waits for an approval;
+     *                                    none when null
      */
-    public function close(Money $counted, string $by, DateTimeImmutable $at): void
+    public function close(Money|DrawerCount $counted, string $by, DateTimeImmutable $at, ?int $approvalThreshold = null): void
     {
         if (!$this->isOpen()) {
             throw PosRefused::sessionClosed($this->id);
         }
 
         $this->checkPerson($by);
+        $amount = $counted instanceof DrawerCount ? $counted->total() : $counted;
 
-        if ($counted->isNegative() || !$counted->currency->equals($this->currency())) {
+        if ($amount->isNegative() || !$amount->currency->equals($this->currency())) {
             throw InvalidValue::because(\sprintf('The cash counted in the session %s is zero or more, in %s.', $this->id, $this->currencyCode));
         }
 
-        $this->countedMinorUnits = $counted->minorUnits;
+        $this->countedMinorUnits = $amount->minorUnits;
+        $this->countDetail = $counted instanceof DrawerCount ? $counted->pieces : null;
+        $this->approvalRequired = null !== $approvalThreshold && abs($amount->minorUnits - $this->expectedMinorUnits) > $approvalThreshold;
         $this->closedBy = $by;
         $this->closedAt = $at;
         $this->state = SessionState::Closed;
+    }
+
+    /**
+     * The drawer note by note, when it was counted that way.
+     */
+    public function countDetail(): ?DrawerCount
+    {
+        return null === $this->countDetail ? null : DrawerCount::of($this->currency(), $this->countDetail);
+    }
+
+    /**
+     * Whether the close found a difference beyond its threshold that nobody has approved yet.
+     */
+    public function awaitsApproval(): bool
+    {
+        return $this->approvalRequired && null === $this->approvedBy;
+    }
+
+    public function approvedBy(): ?string
+    {
+        return $this->approvedBy;
+    }
+
+    public function approvedAt(): ?DateTimeImmutable
+    {
+        return $this->approvedAt;
+    }
+
+    /**
+     * Approves the difference a close found beyond its threshold: someone other than the person who closed the
+     * session, whom the application lets approve.
+     */
+    public function approve(string $by, DateTimeImmutable $at): void
+    {
+        if (!$this->awaitsApproval()) {
+            throw PosRefused::nothingToApprove($this->id);
+        }
+
+        $this->checkPerson($by);
+
+        if ($by === $this->closedBy) {
+            throw PosRefused::approvedByCloser($this->id);
+        }
+
+        $this->approvedBy = $by;
+        $this->approvedAt = $at;
     }
 
     /**

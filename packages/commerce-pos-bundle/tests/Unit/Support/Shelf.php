@@ -21,7 +21,7 @@ use Phil\Money\Money;
  */
 final class Shelf implements SellableResolver, SellableOptions
 {
-    private const array PRICES = ['TEA' => 499, 'MUG' => 1_200, 'PIN' => 1, 'GOLD' => \PHP_INT_MAX >> 10, 'LOOT' => 1_000, 'CHEST' => 2_000];
+    private const array PRICES = ['TEA' => 499, 'MUG' => 1_200, 'PIN' => 1, 'GOLD' => \PHP_INT_MAX >> 10, 'LOOT' => 1_000, 'CHEST' => 2_000, 'GAME' => 4_200];
 
     #[Override]
     public function supports(string $type): bool

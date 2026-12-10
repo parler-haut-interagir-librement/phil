@@ -45,9 +45,29 @@ approval; a failed or cancelled payment is not counted.
 
 | Answer | Meaning |
 |---|---|
-| `200` | Applied, already applied, refused by the payment's state, or for a payment nobody presented |
+| `200` | Applied, already applied, refused by the payment's state, a status the adapter does not know, or for a payment nobody presented |
 | `400` | No adapter recognises the notification, or its signature does not verify |
 | `413` | A body over 64 KiB, read to one byte past it and no further, or declared so by its `Content-Length` and refused unread |
+
+## A status the adapter does not know
+
+A processor may answer with a status its adapter does not know — a new one, or an unusual one. Treating it as a new
+payment would leave it waiting forever, and treating it as settled would guess. Once the signature verifies, the
+adapter throws `Domain\Exception\UnknownTerminalStatus` from `read()`, with the notification's id, the payment id and
+the status as sent (1 to 64 visible ASCII characters; otherwise the notification is unreadable, `400`).
+`TerminalPayments::notify()` sets the payment aside for review and answers it as refused, so that the processor stops
+sending it:
+
+```php
+$terminalPayments->toReview($session->id);         // the session's payments to check, oldest presented first
+$cashSessions->report($session->id)->toReview;      // the same, in the end-of-day report
+$terminalPayments->resolveReview($payment->id);     // someone checked it with the processor
+```
+
+The payment stays as it was — processing, neither counted nor given up —; the other payments still waiting for their
+first word stay off the list. A later notification with a known status that moves the payment takes it off the list
+itself; the last unknown status and its moment are kept on `TerminalPayment` (`unknownStatus()`, `unknownStatusAt()`).
+A replay of the same status keeps the moment it first came.
 
 ## Refunds
 
@@ -68,7 +88,7 @@ than given a package name of its own. It implements `Application\Contract\Paymen
 | `cancel(string $device, string $processorReference): void` | Withdraws a request the device still shows |
 | `refund(string $processorReference, Money $amount, string $idempotencyKey): void` | Asks for a refund, handing the key to the processor as its idempotency key so that a refund asked again is made once; the notification records it |
 | `recognises(array $headers): bool` | Whether a request is this processor's, by a header it always sends |
-| `read(string $payload, array $headers): PaymentNotification` | Verifies the signature — with `hash_equals()` or the processor's library — and reads the event; its external reference is the payment id the charge carried. Throws `InvalidNotification` otherwise |
+| `read(string $payload, array $headers): PaymentNotification` | Verifies the signature — with `hash_equals()` or the processor's library — and reads the event; its external reference is the payment id the charge carried. Throws `InvalidNotification` otherwise, and `UnknownTerminalStatus` for a verified notification whose status it does not know |
 
 An adapter keeps no state between two requests: the processor's client and its secret are its only properties.
 
@@ -82,4 +102,5 @@ till's development —, and the kernel resets it between two requests.
 
 ```php
 [$payload, $headers] = $fake->notification('evt-1', $payment->id, PaymentEvent::Captured);
+[$payload, $headers] = $fake->notification('evt-2', $payment->id, 'requires_reconciliation');  // a status it does not know
 ```

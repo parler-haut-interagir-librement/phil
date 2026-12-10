@@ -43,6 +43,24 @@ final class TerminalNotificationControllerTest extends TestCase
         self::assertSame('2026-11-03 10:01:00', $till->pos->payments[$payment->id]->takenAt->format('Y-m-d H:i:s'));
     }
 
+    public function testAnUnknownStatusIsAnsweredOkAndKeptForReview(): void
+    {
+        $till = new Till();
+        $at = new DateTimeImmutable('2026-11-03 10:00:00');
+        $till->registers->addTerminal('t1', 'front', 'fake', 'tmr_1', 'Reader');
+        $session = $till->sessions->open('front', 'ada', Money::of(0, Currency::of('CAD')), $at);
+        $order = $till->cart(['TEA' => 1]);
+        $till->checkout->ring($order, $session, 'ada', $at);
+        $payment = $till->terminalPayments->charge($order, $session, 't1', $at);
+        $entityManager = $this->createMock(EntityManagerInterface::class);
+        $entityManager->expects(self::once())->method('flush');
+        $controller = new TerminalNotificationController($till->terminalPayments, $entityManager, new MockClock('2026-11-03 10:01:00'));
+        [$payload, $headers] = $till->terminal->notification('evt-1', $payment->id, 'requires_reconciliation');
+
+        self::assertSame(200, $controller($this->post($payload, $headers))->getStatusCode());
+        self::assertSame('2026-11-03 10:01:00', $till->pos->terminalPayments[$payment->id]->unknownStatusAt()?->format('Y-m-d H:i:s'));
+    }
+
     public function testANotificationNoAdapterVerifiesIsABadRequestAndChangesNothing(): void
     {
         $till = new Till();

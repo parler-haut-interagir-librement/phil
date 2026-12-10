@@ -59,6 +59,9 @@ phil_commerce_pos:
     tip_label: 'Tip'                    # how a tip reads on the receipt
     layaway_deposit: 200000             # the deposit of a layaway, in parts per million of the order
     cash_difference_threshold: 500      # the cash over or short, in minor units, the report flags; none by default
+    closing:
+        blind: false                    # count the drawer without seeing what it should hold
+        approval_threshold: 1000        # a difference beyond it, in minor units, waits for an approval; none by default
     terminals:
         method: card_present            # the core's payment method of the connected terminals
         fake: false                     # the fake adapter, for tests and development only

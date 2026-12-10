@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b9ce1e384bc1ebbcf64befe088fe7eb2c44bdce2c21b5f152dcc6b62619ddf90 -->
+<!-- phil-dev source-sha256=908a6d2e33f1349fe491d8fa18e37e4a0deca9fe467043a78db819aa03c7bd67 -->
 # Installation
 
 ## Prérequis
@@ -63,6 +63,9 @@ phil_commerce_pos:
     tip_label: 'Tip'                    # how a tip reads on the receipt
     layaway_deposit: 200000             # the deposit of a layaway, in parts per million of the order
     cash_difference_threshold: 500      # the cash over or short, in minor units, the report flags; none by default
+    closing:
+        blind: false                    # count the drawer without seeing what it should hold
+        approval_threshold: 1000        # a difference beyond it, in minor units, waits for an approval; none by default
     terminals:
         method: card_present            # the core's payment method of the connected terminals
         fake: false                     # the fake adapter, for tests and development only

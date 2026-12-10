@@ -91,6 +91,21 @@ final class PhilCommercePosBundle extends AbstractBundle
                     ->defaultNull()
                     ->min(0)
                 ->end()
+                ->arrayNode('closing')
+                    ->info('How a drawer is counted at the close.')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->booleanNode('blind')
+                            ->info("Counts the drawer blind: an open session's report, and so what the drawer should hold, is refused until the count is entered, unless revealed.")
+                            ->defaultFalse()
+                        ->end()
+                        ->integerNode('approval_threshold')
+                            ->info('The cash over or short, in minor units, beyond which a close waits for someone other than the person who closed it to approve it; none when null.')
+                            ->defaultNull()
+                            ->min(0)
+                        ->end()
+                    ->end()
+                ->end()
                 ->arrayNode('terminals')
                     ->addDefaultsIfNotSet()
                     ->children()
@@ -172,16 +187,19 @@ final class PhilCommercePosBundle extends AbstractBundle
         $terminals = $config['terminals'];
         /** @var array{enabled: bool, limiter: string|null} $pin */
         $pin = $config['cashier_pin'];
+        /** @var array{blind: bool, approval_threshold: int|null} $closing */
+        $closing = $config['closing'];
         $services = $container->services();
         $services->set(RegisterGateway::class)->args([$config['recorded_methods'] ?? []])->tag('phil_commerce.payment_gateway');
         $services->set(RegisterCheckout::class)->autowire()->public()->arg('$tipLabel', $config['tip_label'] ?? null);
         $services->set(Layaways::class)->autowire()->public()->arg('$deposit', $config['layaway_deposit'] ?? null);
         $services->set(CashDifferences::class)->autowire()->public()->arg('$threshold', $config['cash_difference_threshold'] ?? null);
+        $services->set(CashSessions::class)->autowire()->public()->arg('$blindCount', $closing['blind'])->arg('$approvalThreshold', $closing['approval_threshold']);
         $services->set(TerminalAdapters::class)->args([tagged_iterator(self::PAYMENT_TERMINAL_TAG)]);
         $services->set(TerminalGateway::class)->autowire()->arg('$method', $terminals['method'])->tag('phil_commerce.payment_gateway');
         $services->set(TillDraws::class)->autowire()->public()->arg('$forms', tagged_iterator(self::TILL_DRAW_FORM_TAG));
 
-        foreach ([Registers::class, CashSessions::class, RegisterPayments::class, OfflineSales::class, TerminalPayments::class, SalePresets::class, CustomerDisplay::class] as $service) {
+        foreach ([Registers::class, RegisterPayments::class, OfflineSales::class, TerminalPayments::class, SalePresets::class, CustomerDisplay::class] as $service) {
             $services->set($service)->autowire()->public();
         }
 

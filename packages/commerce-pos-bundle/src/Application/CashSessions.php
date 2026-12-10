@@ -10,19 +10,35 @@ use Phil\CommercePosBundle\Domain\Model\CashSession;
 use Phil\CommercePosBundle\Domain\Repository\CashSessionRepository;
 use Phil\CommercePosBundle\Domain\Repository\RegisterSaleRepository;
 use Phil\CommercePosBundle\Domain\Session\CashMovementKind;
+use Phil\CommercePosBundle\Domain\ValueObject\DrawerCount;
+use Phil\DddBundle\Domain\Exception\InvalidValue;
 use Phil\Money\Money;
 
 /**
  * Registers' sessions: opened on a float, cash paid in, paid out and dropped to the safe, closed on a count, and the
  * end-of-day report.
+ *
+ * A session is closed by its id, so that one register counts and closes another's drawer — every register of a fair
+ * at the end of the day. Counted blind, a drawer's expected cash stays hidden until the count is entered, so that the
+ * count is not bent towards it.
  */
 final readonly class CashSessions
 {
+    /**
+     * @param bool     $blindCount        whether an open session's report is refused, unless revealed
+     * @param int|null $approvalThreshold the cash over or short, in minor units, beyond which a close waits for an
+     *                                    approval; none when null
+     */
     public function __construct(
         private Registers $registers,
         private CashSessionRepository $sessions,
         private RegisterSaleRepository $sales,
+        private bool $blindCount = false,
+        private ?int $approvalThreshold = null,
     ) {
+        if (null !== $approvalThreshold && $approvalThreshold < 0) {
+            throw InvalidValue::because('A cash-difference approval threshold is zero or more.');
+        }
     }
 
     public function open(string $register, string $by, Money $float, DateTimeImmutable $at, bool $taxIncluded = false): CashSession
@@ -68,19 +84,47 @@ final readonly class CashSessions
         $this->move($session, CashMovementKind::Drop, $amount, $by, $at, $note);
     }
 
-    public function close(string $session, Money $counted, string $by, DateTimeImmutable $at): SessionReport
+    /**
+     * Closes a session on its count, as one amount or note by note, from its own register or any other.
+     */
+    public function close(string $session, Money|DrawerCount $counted, string $by, DateTimeImmutable $at): SessionReport
     {
-        $this->get($session)->close($counted, $by, $at);
+        $this->get($session)->close($counted, $by, $at, $this->approvalThreshold);
 
         return $this->report($session);
     }
 
     /**
-     * The report of a session, open — so far — or closed.
+     * Approves the difference a close found beyond the threshold; the application lets whom it chooses approve, never
+     * the person who closed the session.
      */
-    public function report(string $session): SessionReport
+    public function approve(string $session, string $by, DateTimeImmutable $at): void
+    {
+        $this->get($session)->approve($by, $at);
+    }
+
+    /**
+     * @param string|null $register one register's sessions, or every register's
+     *
+     * @return list<CashSession> the sessions closed over the period whose difference waits for an approval, oldest first
+     */
+    public function awaitingApproval(DateTimeImmutable $from, DateTimeImmutable $to, ?string $register = null): array
+    {
+        return array_values(array_filter($this->sessions->closedBetween($from, $to, $register), static fn (CashSession $session): bool => $session->awaitsApproval()));
+    }
+
+    /**
+     * The report of a session, open — so far — or closed. A drawer counted blind keeps an open session's report to
+     * whom the application reveals it, a supervisor's screen for instance.
+     */
+    public function report(string $session, bool $reveal = false): SessionReport
     {
         $shift = $this->get($session);
+
+        if ($this->blindCount && $shift->isOpen() && !$reveal) {
+            throw PosRefused::blindCount($shift->id);
+        }
+
         $zero = Money::zero($shift->currency());
         $totals = array_fill_keys(array_map(static fn (CashMovementKind $kind): string => $kind->value, CashMovementKind::cases()), $zero);
         $rounding = $zero;
@@ -116,6 +160,7 @@ final readonly class CashSessions
             $byMethod,
             $tips,
             \count($sales),
+            $this->sales->terminalPaymentsToReview($shift->id),
         );
     }
 

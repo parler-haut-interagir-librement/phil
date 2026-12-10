@@ -19,6 +19,7 @@ use Phil\CommercePosBundle\Domain\Model\Terminal;
 use Phil\CommercePosBundle\Domain\Model\TerminalPayment;
 use Phil\CommercePosBundle\Domain\Register\RegisterRole;
 use Phil\CommercePosBundle\Domain\Session\CashMovementKind;
+use Phil\CommercePosBundle\Domain\ValueObject\DrawerCount;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use PHPUnit\Framework\TestCase;
@@ -191,6 +192,48 @@ abstract class RepositoryTestCase extends TestCase
         $repository->release($held);
         $this->server->reload();
         self::assertSame(['A-4'], array_map(static fn (HeldSale $sale): string => $sale->orderNumber, $repository->heldAt('front')));
+    }
+
+    public function testACountApprovalSavingsAndPaymentsToReviewAreKept(): void
+    {
+        $repository = $this->server->repository();
+        $front = Register::of('front', 'Front', $this->cad(), 5, null, null, RegisterRole::Main);
+        $repository->addRegister($front);
+        [$session, $float] = CashSession::open($front, 'ada', Money::of(10_000, $this->cad()), $this->at('2026-11-03 09:00:00'));
+        $repository->addSession($session);
+        $repository->addCashMovement($float);
+        [$other] = CashSession::open($front, 'bob', Money::of(0, $this->cad()), $this->at('2026-11-03 09:00:00'));
+        $repository->addSession($other);
+        $repository->addSale(RegisterSale::of('A-1', $session, 'ada', $this->at('2026-11-03 09:05:00'), null, null, Money::of(800, $this->cad())));
+
+        $terminal = Terminal::of('t1', $front, 'fake', 'tmr_1', 'One', true);
+        $repository->addTerminal($terminal);
+
+        foreach ([[self::PAY_2, $session, '09:40:00', 'pending'], [self::PAY_1, $session, '09:30:00', 'on_hold'], ['0192f3c4-0000-7000-8000-000000000003', $session, '09:20:00', null], ['0192f3c4-0000-7000-8000-000000000004', $other, '09:10:00', 'pending']] as [$payment, $in, $at, $status]) {
+            $presented = TerminalPayment::of($payment, $terminal, $in, 'fake_'.$payment, $this->at('2026-11-03 '.$at));
+
+            if (null !== $status) {
+                $presented->flagUnknownStatus($status, $this->at('2026-11-03 10:00:00'));
+            }
+
+            $repository->addTerminalPayment($presented);
+        }
+
+        $session->close(DrawerCount::of($this->cad(), [2_000 => 5, 5 => 3]), 'ada', $this->at('2026-11-03 18:00:00'), 10);
+        $session->approve('bob', $this->at('2026-11-03 18:05:00'));
+
+        $this->server->reload();
+
+        $kept = $repository->findSession($session->id);
+        self::assertSame([10_015, [2_000 => 5, 5 => 3], false, 'bob'], [$kept?->counted?->minorUnits, $kept?->countDetail()?->pieces, $kept?->awaitsApproval(), $kept?->approvedBy()]);
+        self::assertSame('2026-11-03 23:05:00', $kept?->approvedAt()?->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s'));
+        self::assertNull($repository->findSession($other->id)?->countDetail());
+        self::assertSame(800, $repository->salesOf($session->id)[0]->savings()->minorUnits);
+
+        $toReview = $repository->terminalPaymentsToReview($session->id);
+        self::assertSame([[self::PAY_1, 'on_hold'], [self::PAY_2, 'pending']], array_map(static fn (TerminalPayment $presented): array => [$presented->payment, $presented->unknownStatus()], $toReview));
+        self::assertSame('2026-11-03 15:00:00', $toReview[0]->unknownStatusAt()?->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s'));
+        self::assertCount(1, $repository->terminalPaymentsToReview($other->id));
     }
 
     private function cad(): Currency
