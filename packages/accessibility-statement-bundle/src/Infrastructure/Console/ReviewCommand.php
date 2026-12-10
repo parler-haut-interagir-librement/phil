@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Phil\AccessibilityStatementBundle\Infrastructure\Console;
 
-use DateTimeImmutable;
-use DateTimeZone;
 use Override;
 use Phil\AccessibilityStatement\Exception\AccessibilityStatementException;
+use Phil\AccessibilityStatement\Exception\InvalidStatement;
+use Phil\AccessibilityStatement\StatementReader;
 use Phil\AccessibilityStatementBundle\Application\StatementReviewer;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -47,7 +47,6 @@ final class ReviewCommand extends Command
         $io = new SymfonyStyle($input, $output);
         $version = $input->getArgument('version');
         $at = $input->getOption('at');
-        $reviewedAt = \is_string($at) ? $this->moment($at) : null;
 
         if (!\is_string($version) || 1 !== preg_match('/^[1-9]\d{0,8}$/D', $version)) {
             $io->error('The version is a number from 1.');
@@ -55,8 +54,10 @@ final class ReviewCommand extends Command
             return Command::INVALID;
         }
 
-        if (\is_string($at) && !$reviewedAt instanceof DateTimeImmutable) {
-            $io->error('The moment of the review is a date such as 2026-12-10, or 2026-12-10T14:00:00-05:00.');
+        try {
+            $reviewedAt = \is_string($at) ? StatementReader::moment($at, '--at') : null;
+        } catch (InvalidStatement $invalidStatement) {
+            $io->error($invalidStatement->getMessage());
 
             return Command::INVALID;
         }
@@ -72,25 +73,5 @@ final class ReviewCommand extends Command
         $io->success(\sprintf('Version %d of the accessibility statement was reviewed on %s.', $statement->version, $statement->reviewedAt?->format('Y-m-d')));
 
         return Command::SUCCESS;
-    }
-
-    /**
-     * A date at midnight UTC or a moment with its offset, as `StatementReader` reads `reviewed_at`; `null` otherwise.
-     */
-    private function moment(string $value): ?DateTimeImmutable
-    {
-        $format = match (1) {
-            preg_match('/^\d{4}-\d{2}-\d{2}$/D', $value) => '!Y-m-d',
-            preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/D', $value) => 'Y-m-d\TH:i:sP',
-            default => null,
-        };
-
-        if (null === $format) {
-            return null;
-        }
-
-        $moment = DateTimeImmutable::createFromFormat($format, $value, new DateTimeZone('UTC'));
-
-        return false === $moment || false !== DateTimeImmutable::getLastErrors() ? null : $moment;
     }
 }

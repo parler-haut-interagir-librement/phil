@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d9f69b2b4d2a3fab413112c48aff6cbfb926f4df2d0ddd4c00157b5b4ec19948 -->
+<!-- phil-dev source-sha256=1c7005077ed4c2c524d313cd7178ee3351fb061d0e15f45c2fd5548cb35e1cba -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -25,6 +25,8 @@ La prochaine version est la 0.1.3-alpha.
   `review_date`. Une version qu'écrit `StatementGenerator` n'est pas encore revue.
 - `Statement::reviewedOn()` : la même version revue à un moment ultérieur, pour une revue notée après la publication ;
   un moment antérieur à la revue déjà notée est refusé avec la raison `review_order`.
+- `StatementReader::moment()` : un moment lu tel qu'une déclaration l'écrit, une date à minuit UTC ou un moment avec
+  son décalage, refusé avec la raison `invalid_value` sinon.
 - `Framework::url()` et `language()` prennent une locale : CAN/ASC-EN 301 549 renvoie à sa page française chez Normes
   d'accessibilité Canada (accessibilite.canada.ca) pour une locale française, et à son adresse anglaise actuelle
   sinon, l'ancienne n'étant plus qu'une redirection.

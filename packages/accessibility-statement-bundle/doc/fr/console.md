@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f774ecc7d20079e28420398da31bb3560a2505c57ad74d6ca9adea1519f4bfb2 -->
+<!-- phil-dev source-sha256=60c9fa6c884c6ba2f5a41109783313dc478447cb74452ecac598567423a6f6b5 -->
 # Console
 
 `phil:accessibility-statement:generate` écrit la version suivante de la déclaration à partir du dernier audit, avec le
@@ -48,7 +48,7 @@ encore à venir est refusée ; rien d'autre de la version ne change.
 |---|---|
 | 0 | la revue est notée |
 | 1 | la table ne garde pas cette version, ou le moment est refusé |
-| 2 | la version n'est pas un nombre à partir de 1, ou le moment est illisible |
+| 2 | la version n'est pas un nombre à partir de 1, ou le moment est illisible (`StatementReader::moment()`) |
 
 ## Le répertoire d'audit
 

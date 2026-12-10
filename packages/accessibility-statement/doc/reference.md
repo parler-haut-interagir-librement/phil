@@ -3,7 +3,7 @@
 | Type | Role |
 |---|---|
 | `Statement` | One version of a statement: target, status, feedback, non-conformities, alternatives, scope, enforcement, evaluation, organisation, last review; `blocking()`, `withReason()`, `reviewedOn()`, `lastEvaluatedAt()`, `toArray()`. |
-| `StatementReader` | Reads a statement from plain data or JSON, every key checked. |
+| `StatementReader` | Reads a statement from plain data or JSON, every key checked; `moment()` reads one moment as a statement writes it. |
 | `StatementGenerator` | Writes the next version from the current one and an audit. |
 | `ConformanceTarget` | A version of WCAG, a level and the framework that imposes them; `covers()`, `criteria()`, `describe()`, `meets()`. |
 | `Standard` | `Wcag20`, `Wcag21`, `Wcag22`; `title()`, `url()`, `includes()`, `isAtLeast()`. |

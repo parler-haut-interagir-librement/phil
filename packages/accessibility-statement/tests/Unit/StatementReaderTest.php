@@ -96,6 +96,23 @@ final class StatementReaderTest extends TestCase
         self::assertEquals(new DateTimeImmutable('2026-11-08T10:00:00+00:00'), $statement->publishedAt);
     }
 
+    public function testAMomentIsReadOnItsOwn(): void
+    {
+        self::assertSame('2026-12-02T00:00:00+00:00', StatementReader::moment('2026-12-02')->format(\DATE_ATOM));
+        self::assertSame('2026-12-02T22:00:00-05:00', StatementReader::moment('2026-12-02T22:00:00-05:00')->format(\DATE_ATOM));
+
+        try {
+            StatementReader::moment('soon');
+            self::fail('A moment that does not read was read.');
+        } catch (InvalidStatement $invalidStatement) {
+            self::assertSame('invalid_value', $invalidStatement->reason);
+            self::assertSame('The value of "moment" is a moment such as 2026-11-08 or 2026-11-08T10:00:00+00:00.', $invalidStatement->getMessage());
+        }
+
+        $this->expectExceptionMessageIsOrContains('The value of "--at" is a moment that exists.');
+        StatementReader::moment('2026-02-30', '--at');
+    }
+
     /**
      * @param array<string, mixed> $changes
      */

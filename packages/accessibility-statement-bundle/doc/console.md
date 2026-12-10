@@ -46,7 +46,7 @@ still to come is refused; nothing else of the version changes.
 |---|---|
 | 0 | the review is recorded |
 | 1 | the table does not keep that version, or the moment is refused |
-| 2 | the version is not a number from 1, or the moment does not read |
+| 2 | the version is not a number from 1, or the moment does not read (`StatementReader::moment()`) |
 
 ## The audit directory
 

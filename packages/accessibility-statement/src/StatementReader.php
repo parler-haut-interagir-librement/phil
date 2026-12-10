@@ -70,7 +70,7 @@ final class StatementReader
 
         return new Statement(
             self::integer($data, 'version') ?? throw self::invalid('version', 'a number from 1'),
-            self::moment($data, 'published_at') ?? throw self::invalid('published_at', 'a moment'),
+            self::optionalMoment($data, 'published_at') ?? throw self::invalid('published_at', 'a moment'),
             $target,
             null === $status ? ConformanceStatus::derive($target, $nonConformities) : ConformanceStatus::tryFrom($status) ?? throw self::invalid('status', 'full, partial or non-conformant'),
             self::feedback(self::map($data['feedback'] ?? null, 'feedback')),
@@ -80,7 +80,7 @@ final class StatementReader
             isset($data['enforcement']) ? self::enforcement(self::map($data['enforcement'], 'enforcement')) : null,
             isset($data['evaluation']) ? self::evaluation(self::map($data['evaluation'], 'evaluation')) : null,
             self::optionalString($data, 'entity'),
-            self::moment($data, 'reviewed_at'),
+            self::optionalMoment($data, 'reviewed_at'),
         );
     }
 
@@ -120,7 +120,7 @@ final class StatementReader
             NonConformityReason::tryFrom(self::string($data, 'reason', NonConformityReason::NonCompliance->value)) ?? throw self::invalid('reason', 'non-compliance, disproportionate-burden or out-of-scope'),
             self::text($data, 'description'),
             self::text($data, 'alternative'),
-            self::moment($data, 'fix_by'),
+            self::optionalMoment($data, 'fix_by'),
             self::integer($data, 'occurrences') ?? 0,
             self::flag($data, 'from_audit'),
         );
@@ -148,7 +148,7 @@ final class StatementReader
         self::keys($data, self::EVALUATION_KEYS, 'evaluation');
 
         return new Evaluation(
-            self::moment($data, 'evaluated_at') ?? throw self::invalid('evaluated_at', 'a moment'),
+            self::optionalMoment($data, 'evaluated_at') ?? throw self::invalid('evaluated_at', 'a moment'),
             EvaluationMethod::tryFrom(self::string($data, 'method', EvaluationMethod::SelfAssessment->value)) ?? throw self::invalid('method', 'self-assessment, third-party or automated'),
             self::integer($data, 'pages') ?? 0,
             self::optionalString($data, 'report_url'),
@@ -237,19 +237,15 @@ final class StatementReader
     }
 
     /**
-     * A moment written as a date, read at midnight UTC, or as a date and a time with its offset; a date that does not
-     * exist, such as `2026-02-30`, is refused.
+     * A moment written as a date, read at midnight UTC, or as a date and a time with its offset, as a statement writes
+     * `published_at` or `reviewed_at`; a date that does not exist, such as `2026-02-30`, is refused.
      *
-     * @param array<array-key, mixed> $data
+     * @param string $key the name the refusal gives the value
+     *
+     * @throws InvalidStatement `invalid_value`
      */
-    private static function moment(array $data, string $key): ?DateTimeImmutable
+    public static function moment(string $value, string $key = 'moment'): DateTimeImmutable
     {
-        $value = self::optionalString($data, $key);
-
-        if (null === $value) {
-            return null;
-        }
-
         $format = match (1) {
             preg_match('/^\d{4}-\d{2}-\d{2}$/D', $value) => '!Y-m-d',
             preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/D', $value) => 'Y-m-d\TH:i:sP',
@@ -263,6 +259,16 @@ final class StatementReader
         }
 
         return $moment;
+    }
+
+    /**
+     * @param array<array-key, mixed> $data
+     */
+    private static function optionalMoment(array $data, string $key): ?DateTimeImmutable
+    {
+        $value = self::optionalString($data, $key);
+
+        return null === $value ? null : self::moment($value, $key);
     }
 
     private static function invalid(string $key, string $expected): InvalidStatement

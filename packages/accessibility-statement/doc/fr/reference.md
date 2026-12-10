@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=b9e116f76c9efc8f814d3b6cbfc6763d73e2b1098682dcd87c63674767e228dd -->
+<!-- phil-dev source-sha256=8191d2ed379bffcd869965d2cef4c336393dfa370ed9c651f8ebdb916274dde2 -->
 # Référence
 
 | Type | Rôle |
 |---|---|
 | `Statement` | Une version d'une déclaration : cible, état, rétroaction, non-conformités, solutions de rechange, portée, recours, évaluation, organisation, dernière revue ; `blocking()`, `withReason()`, `reviewedOn()`, `lastEvaluatedAt()`, `toArray()`. |
-| `StatementReader` | Lit une déclaration à partir de données simples ou de JSON, chaque clé vérifiée. |
+| `StatementReader` | Lit une déclaration à partir de données simples ou de JSON, chaque clé vérifiée ; `moment()` lit un moment tel qu'une déclaration l'écrit. |
 | `StatementGenerator` | Écrit la version suivante à partir de la version actuelle et d'un audit. |
 | `ConformanceTarget` | Une version de WCAG, un niveau et le cadre qui les impose ; `covers()`, `criteria()`, `describe()`, `meets()`. |
 | `Standard` | `Wcag20`, `Wcag21`, `Wcag22` ; `title()`, `url()`, `includes()`, `isAtLeast()`. |

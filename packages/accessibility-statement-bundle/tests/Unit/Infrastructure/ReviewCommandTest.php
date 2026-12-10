@@ -82,9 +82,8 @@ final class ReviewCommandTest extends TestCase
             yield 'version '.json_encode($version) => [['version' => $version], 'The version is a number from 1.'];
         }
 
-        foreach (['yesterday', '2026-12-32', '2026-02-30', '2026-12-02T25:00:00+00:00', '2026-12-02 10:00:00', ' 2026-12-02', "2026-12-02\n", '2026-12-02T10:00:00+00:00 '] as $at) {
-            yield 'moment '.json_encode($at) => [['version' => '1', '--at' => $at], 'The moment of the review is a date such as 2026-12-10, or 2026-12-10T14:00:00-05:00.'];
-        }
+        yield 'a moment that does not read' => [['version' => '1', '--at' => 'yesterday'], 'The value of "--at" is a moment such as 2026-11-08 or'];
+        yield 'a day that does not exist' => [['version' => '1', '--at' => '2026-02-30'], 'The value of "--at" is a moment that exists.'];
     }
 
     public function testARefusalIsShown(): void
