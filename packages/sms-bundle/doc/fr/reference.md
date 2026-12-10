@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c69210de22ab6d7c03fa34bc82a6a678c40f3325869ed4519ab8bf18319e57fe -->
+<!-- phil-dev source-sha256=154b5631d89c4bde96aacd8ac214311a66853ed971e076dcd6bbb9da92715022 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -20,8 +20,11 @@ Chaque type public du paquet, avec son rôle.
 | `Domain\DeliveryStatus` | Livré, échoué ou cliqué. |
 | `Domain\Contract\ConsentStoreInterface` | Là où sont gardés les changements de consentement. |
 | `Domain\Event\SmsSent`, `SmsReceived`, `RecipientOptedOut`, `RecipientOptedIn`, `DeliveryReported` | Les événements. |
-| `Domain\Exception\SmsExceptionInterface` | Chaque exception du paquet : `InvalidSms`, `NumberRefused`, `RecipientOptedOut`. |
-| `Infrastructure\Memory\InMemoryConsentStore` | Les changements en mémoire, remis à zéro entre les requêtes ; le magasin par défaut. |
+| `Domain\Exception\SmsExceptionInterface` | Chaque exception du paquet : `InvalidSms`, `NumberRefused`, `RecipientOptedOut`, `UnreadableConsentRecord`. |
+| `Infrastructure\Doctrine\DbalConsentStore` | Les changements dans la table `phil_sms_consent`, par DBAL ; le magasin de `consent_connection`. |
+| `Infrastructure\Doctrine\ConsentTable` | La table des changements, pour une migration. |
+| `Infrastructure\Doctrine\ConsentSchemaListener` | Ajoute la table au schéma que l'ORM génère pour la connexion. |
+| `Infrastructure\Memory\InMemoryConsentStore` | Les changements en mémoire, remis à zéro entre les requêtes ; le magasin par défaut hors production. |
 | `Infrastructure\RemoteEvent\SmsEventConsumer` | Lit les rapports SMS d'un webhook ; un service, `phil_sms.remote_event_consumer.<nom>`, par nom configuré. |
 
 Les espaces de noms ci-dessus sont sous `Phil\SmsBundle\`.

@@ -19,5 +19,16 @@ return [
         ],
         'corpus' => 'tests/Fuzz/corpus',
     ],
+    'infection' => [
+        'mutators' => [
+            // `fetchAssociative()` reads the first row only: a larger limit returns the same last record, the limit
+            // only spares the server the older ones.
+            'IncrementInteger' => [
+                'ignoreSourceCodeByRegex' => [
+                    '.*->orderBy\\(.id., .DESC.\\)->setMaxResults\\(1\\)->executeQuery\\(\\)->fetchAssociative\\(\\);',
+                ],
+            ],
+        ],
+    ],
     'docs' => ['public' => true, 'translations' => 'blocking'],
 ];

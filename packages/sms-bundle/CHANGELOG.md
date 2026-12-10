@@ -6,6 +6,20 @@ All notable changes to `phil/sms-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- `DbalConsentStore`: the consent records in the table `phil_sms_consent`, through DBAL, one insert each and never an
+  update; `ConsentTable` for a migration and `ConsentSchemaListener` for the schema the ORM generates. A row that no
+  longer reads throws `UnreadableConsentRecord` instead of being skipped.
+- The configuration `consent_connection`, the Doctrine connection of the table; not with `consent_store`.
+
+### Changed
+
+- In the `prod` environment, the bundle refuses to boot with the records in memory: name `consent_connection` or
+  `consent_store`. The recipe comments `consent_connection: default`.
+
 ## 0.1.0-alpha - 2026-12-09
 
 ### Added

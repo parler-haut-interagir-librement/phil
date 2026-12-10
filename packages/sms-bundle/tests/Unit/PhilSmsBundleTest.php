@@ -12,6 +12,8 @@ use Phil\SmsBundle\Application\SmsSender;
 use Phil\SmsBundle\Domain\Contract\ConsentStoreInterface;
 use Phil\SmsBundle\Domain\InboundSms;
 use Phil\SmsBundle\Domain\Keyword;
+use Phil\SmsBundle\Infrastructure\Doctrine\ConsentSchemaListener;
+use Phil\SmsBundle\Infrastructure\Doctrine\DbalConsentStore;
 use Phil\SmsBundle\Infrastructure\Memory\InMemoryConsentStore;
 use Phil\SmsBundle\Infrastructure\RemoteEvent\SmsEventConsumer;
 use Phil\SmsBundle\PhilSmsBundle;
@@ -23,6 +25,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
+use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\Notifier\TexterInterface;
 use Symfony\Component\RemoteEvent\Event\Sms\SmsEvent;
 
@@ -134,6 +137,49 @@ final class PhilSmsBundleTest extends TestCase
         self::assertFalse($container->hasDefinition(InMemoryConsentStore::class));
     }
 
+    public function testTheConsentsInATableOfAConnection(): void
+    {
+        $container = $this->load([['consent_connection' => 'audit']]);
+
+        self::assertSame(DbalConsentStore::class, (string) $container->getAlias(ConsentStoreInterface::class));
+        self::assertTrue($container->getAlias(ConsentStoreInterface::class)->isPublic());
+        self::assertEquals([new Reference('doctrine.dbal.audit_connection')], $container->getDefinition(DbalConsentStore::class)->getArguments());
+        self::assertEquals([new Reference('doctrine.dbal.audit_connection')], $container->getDefinition(ConsentSchemaListener::class)->getArguments());
+        self::assertSame([['event' => 'postGenerateSchema', 'connection' => 'audit']], $container->getDefinition(ConsentSchemaListener::class)->getTag('doctrine.event_listener'));
+        self::assertFalse($container->hasDefinition(InMemoryConsentStore::class));
+    }
+
+    public function testAStoreAndAConnectionTogetherAreRefused(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageMatches('/The consents are kept by a service or in a table of a connection, not both: .+ given\./');
+
+        $this->load([['consent_store' => 'app.consent_store', 'consent_connection' => 'default']]);
+    }
+
+    public function testTheRecordsInMemoryAreRefusedInProduction(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIs(PhilSmsBundle::MEMORY_STORE_IN_PROD);
+
+        $this->load([], 'prod');
+    }
+
+    /**
+     * @param array<string, string> $config
+     */
+    #[TestWith([['consent_connection' => 'default'], DbalConsentStore::class])]
+    #[TestWith([['consent_store' => 'app.consent_store'], 'app.consent_store'])]
+    public function testAStoreThatOutlivesTheProcessIsAcceptedInProduction(array $config, string $store): void
+    {
+        self::assertSame($store, (string) $this->load([$config], 'prod')->getAlias(ConsentStoreInterface::class));
+    }
+
+    public function testTheRecordsInMemoryAreAcceptedOutsideProduction(): void
+    {
+        self::assertSame(InMemoryConsentStore::class, (string) $this->load([], 'dev')->getAlias(ConsentStoreInterface::class));
+    }
+
     #[TestWith(['ca'])]
     #[TestWith(['CAN'])]
     #[TestWith(['C'])]
@@ -172,9 +218,14 @@ final class PhilSmsBundleTest extends TestCase
     /**
      * @param list<array<string, mixed>> $configs
      */
-    private function load(array $configs): ContainerBuilder
+    private function load(array $configs, ?string $environment = null): ContainerBuilder
     {
         $container = new ContainerBuilder();
+
+        if (null !== $environment) {
+            $container->setParameter('kernel.environment', $environment);
+        }
+
         $this->extension()->load($configs, $container);
 
         return $container;

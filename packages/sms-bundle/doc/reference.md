@@ -19,8 +19,11 @@ Every public type of the package, with its role.
 | `Domain\DeliveryStatus` | Delivered, failed or clicked. |
 | `Domain\Contract\ConsentStoreInterface` | Where the consent records are kept. |
 | `Domain\Event\SmsSent`, `SmsReceived`, `RecipientOptedOut`, `RecipientOptedIn`, `DeliveryReported` | The events. |
-| `Domain\Exception\SmsExceptionInterface` | Every exception of the package: `InvalidSms`, `NumberRefused`, `RecipientOptedOut`. |
-| `Infrastructure\Memory\InMemoryConsentStore` | The records in memory, reset between requests; the default store. |
+| `Domain\Exception\SmsExceptionInterface` | Every exception of the package: `InvalidSms`, `NumberRefused`, `RecipientOptedOut`, `UnreadableConsentRecord`. |
+| `Infrastructure\Doctrine\DbalConsentStore` | The records in the table `phil_sms_consent`, through DBAL; the store of `consent_connection`. |
+| `Infrastructure\Doctrine\ConsentTable` | The table of the records, for a migration. |
+| `Infrastructure\Doctrine\ConsentSchemaListener` | Adds the table to the schema the ORM generates for the connection. |
+| `Infrastructure\Memory\InMemoryConsentStore` | The records in memory, reset between requests; the default store outside production. |
 | `Infrastructure\RemoteEvent\SmsEventConsumer` | Reads the SMS reports of a webhook; one service, `phil_sms.remote_event_consumer.<name>`, per name configured. |
 
 The namespaces above are under `Phil\SmsBundle\`.
