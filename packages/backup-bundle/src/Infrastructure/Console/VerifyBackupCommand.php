@@ -8,6 +8,7 @@ use Override;
 use Phil\Backup\Backups;
 use Phil\Backup\Database\DatabaseIdentity;
 use Phil\Backup\Exception\BackupError;
+use Phil\Backup\Media\MediaInventory;
 use Phil\Backup\Storage\BackupSet;
 use Phil\BackupBundle\Infrastructure\Lock\BackupLock;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -77,8 +78,8 @@ final class VerifyBackupCommand extends Command
             ? \sprintf('The database of %s restores: it was restored into the %s and checked.', $set->stem, $verification->restoredInto->describe())
             : \sprintf('The database of %s was not restored: give phil_backup.verify.database a scratch database to restore it into.', $set->stem));
 
-        if (null !== $verification->mediaFiles) {
-            $output->writeln(\sprintf('The media archive of %s reads whole: %d file(s).', $set->stem, $verification->mediaFiles));
+        if ($verification->mediaInventory instanceof MediaInventory) {
+            MediaInventoryReport::write($output, \sprintf('The media archive of %s reads whole', $set->stem), $verification->mediaInventory);
         }
 
         return Command::SUCCESS;

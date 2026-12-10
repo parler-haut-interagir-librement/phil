@@ -5,7 +5,7 @@
 | Requirement | Constraint | Why |
 |---|---|---|
 | PHP | `>=8.5` | The floor of every PHIL package. |
-| `phil/backup` | `^0.1@dev` | The clients, the cipher, the media archive, the rotation and the guard. |
+| `phil/backup` | `^0.2@dev` | The clients, the cipher, the media archive, the rotation and the guard. |
 | `doctrine/dbal` | `^4.5` | The connection whose platform chooses the client and whose parameters give the credentials. |
 | `symfony/config`, `symfony/dependency-injection` | `^8.2` | The configuration tree and the bundle class. |
 | `symfony/console` | `^8.2` | The three commands. |

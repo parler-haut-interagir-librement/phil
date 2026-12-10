@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a6fa382e55620fec4aac1eb1b5a671721c9b7f92a0f1d24e31ec17e0aa710192 -->
+<!-- phil-dev source-sha256=767e153950dad1681460ac33796573275f79bfc59885b23626e78d189b8cfcfc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -39,6 +39,8 @@ La prochaine version est la 0.2.0-alpha.
   nouvelle supposition. Un fichier d'un algorithme inconnu est refusé avec `… is encrypted with an algorithm this
   version does not read.` Les fichiers de la version 1 se déchiffrent toujours ; ceux de la version 2 ne se
   déchiffrent pas avec une version antérieure.
+- L'alias de la branche `main` est `0.2.x-dev`, la version mineure qu'ouvrent ces changements, pour que les paquets qui
+  exigent la 0.2 s'installent à côté de la branche principale.
 
 ## 0.1.6-alpha - 2026-12-08
 

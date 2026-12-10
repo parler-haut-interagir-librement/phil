@@ -7,6 +7,7 @@ namespace Phil\BackupBundle\Infrastructure\Console;
 use Override;
 use Phil\Backup\Backups;
 use Phil\Backup\Exception\BackupError;
+use Phil\Backup\Media\MediaInventory;
 use Phil\BackupBundle\Infrastructure\Lock\BackupLock;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\Clock;
@@ -52,8 +53,8 @@ final class CreateBackupCommand extends Command
             $set = $this->backups->create(($this->clock ?? Clock::get())->now(), \is_string($label) ? $label : '', true !== $input->getOption('no-media'));
             $output->writeln(\sprintf('The %s is backed up in %s.', $this->backups->client()->identity()->describe(), $set->database));
 
-            if (null !== $set->media) {
-                $output->writeln(\sprintf('The media files are archived in %s.', $set->media));
+            if ($set->mediaInventory instanceof MediaInventory) {
+                MediaInventoryReport::write($output, \sprintf('The media files are archived in %s', $set->media), $set->mediaInventory);
             }
 
             foreach (true === $input->getOption('no-rotate') ? [] : $this->backups->prune() as $expired) {

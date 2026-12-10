@@ -11,10 +11,12 @@ use Phil\Backup\Database\SqliteClient;
 use Phil\Backup\Encryption\BackupCipher;
 use Phil\Backup\Encryption\BackupKey;
 use Phil\Backup\Media\MediaArchive;
+use Phil\Backup\Media\TarWriter;
 use Phil\Backup\Restore\RestoreGuard;
 use Phil\Backup\Rotation\RotationPolicy;
 use Phil\Backup\Storage\BackupDirectory;
 use Phil\BackupBundle\Infrastructure\Console\CreateBackupCommand;
+use Phil\BackupBundle\Infrastructure\Console\MediaInventoryReport;
 use Phil\BackupBundle\Infrastructure\Console\RestoreBackupCommand;
 use Phil\BackupBundle\Infrastructure\Console\VerifyBackupCommand;
 use Phil\BackupBundle\Infrastructure\Lock\BackupLock;
@@ -36,6 +38,7 @@ use Symfony\Component\Lock\Store\InMemoryStore;
 #[CoversClass(CreateBackupCommand::class)]
 #[CoversClass(RestoreBackupCommand::class)]
 #[CoversClass(VerifyBackupCommand::class)]
+#[CoversClass(MediaInventoryReport::class)]
 final class BackupCommandsTest extends TestCase
 {
     use ClockSensitiveTrait;
@@ -76,7 +79,7 @@ final class BackupCommandsTest extends TestCase
 
         self::assertSame(Command::SUCCESS, $tester->execute([]));
         [$database, $media] = [$this->only('app-*.sqlite.enc'), $this->only('app-*.media.tar.enc')];
-        self::assertSame(\sprintf("The sqlite database %s is backed up in %s.\nThe media files are archived in %s.\nThe expired backup app-20200101-000000 is removed.\n", $this->database, $database, $media), $tester->getDisplay());
+        self::assertSame(\sprintf("The sqlite database %s is backed up in %s.\nThe media files are archived in %s: 1 of 1 inventoried file(s).\nThe expired backup app-20200101-000000 is removed.\n", $this->database, $database, $media), $tester->getDisplay());
 
         self::assertSame(Command::SUCCESS, $tester->execute(['--label' => 'before-migration', '--no-media' => true, '--no-rotate' => true]));
         $labelled = $this->only('app-*-before-migration.sqlite.enc');
@@ -254,12 +257,37 @@ final class BackupCommandsTest extends TestCase
         $this->sql("UPDATE member SET name = 'changed';");
 
         self::assertSame(Command::SUCCESS, $tester->execute([]));
-        self::assertMatchesRegularExpression('#^The files of app-20261107-031500 decrypt and authenticate\.\nThe database of app-20261107-031500 restores: it was restored into the sqlite database '.preg_quote($this->directory, '#').'/backup/\.phil-backup-\w+ and checked\.\nThe media archive of app-20261107-031500 reads whole: 1 file\(s\)\.\n$#', $tester->getDisplay());
+        self::assertMatchesRegularExpression('#^The files of app-20261107-031500 decrypt and authenticate\.\nThe database of app-20261107-031500 restores: it was restored into the sqlite database '.preg_quote($this->directory, '#').'/backup/\.phil-backup-\w+ and checked\.\nThe media archive of app-20261107-031500 reads whole: 1 of 1 inventoried file\(s\)\.\n$#', $tester->getDisplay());
         self::assertSame("changed\nchanged\n", $this->sql('SELECT name FROM member ORDER BY id;'));
 
         file_put_contents($set->database, 'damaged', \FILE_APPEND);
         self::assertSame(Command::FAILURE, $tester->execute(['file' => $set->database]));
         self::assertSame(\sprintf("%s cannot be decrypted: the key is not the one it was encrypted with, or the file is damaged.\n", $set->database), $tester->getDisplay());
+    }
+
+    public function testTheTestNamesTheMediaFilesRemovedWhileTheArchiveWasWritten(): void
+    {
+        $set = $this->backups->create(new DateTimeImmutable('2026-11-07 03:15:00 UTC'));
+        $this->media($set->media, "phil-media-manifest 1\nfile ".hash('sha256', 'jpeg')." uploads/poster.jpg\nvanished uploads/flyer.pdf\nvanished uploads/menu.pdf\n");
+
+        $tester = new CommandTester(new VerifyBackupCommand($this->backups));
+        self::assertSame(Command::SUCCESS, $tester->execute([]));
+        self::assertStringEndsWith(
+            "The media archive of app-20261107-031500 reads whole: 1 of 3 inventoried file(s).\n"
+            ."The media file uploads/flyer.pdf was removed while the archive was written; the backup does not hold it.\n"
+            ."The media file uploads/menu.pdf was removed while the archive was written; the backup does not hold it.\n",
+            $tester->getDisplay(),
+        );
+    }
+
+    public function testTheTestOfAnArchiveWithoutAManifestSaysWhatItCannotTell(): void
+    {
+        $set = $this->backups->create(new DateTimeImmutable('2026-11-07 03:15:00 UTC'));
+        $this->media($set->media, null);
+
+        $tester = new CommandTester(new VerifyBackupCommand($this->backups));
+        self::assertSame(Command::SUCCESS, $tester->execute([]));
+        self::assertStringEndsWith("The media archive of app-20261107-031500 reads whole: 1 file(s); written by an earlier release, without a manifest, it does not say which files were removed while it was written.\n", $tester->getDisplay());
     }
 
     public function testAServerBackupIsRestoredOnlyIntoAScratchDatabase(): void
@@ -331,6 +359,35 @@ final class BackupCommandsTest extends TestCase
             new MediaArchive(['uploads' => $this->directory.'/uploads']),
             $rotation,
         );
+    }
+
+    /**
+     * Replaces the media archive of a set by one that holds the poster and the manifest given, none for an archive of
+     * a release before manifests, encrypted with the key of the set.
+     */
+    private function media(?string $archive, ?string $manifest): void
+    {
+        self::assertNotNull($archive);
+        $tar = $this->directory.'/media.tar';
+        $writer = TarWriter::create($tar);
+        $writer->addFile('uploads/poster.jpg', $this->source('poster', 'jpeg'), 0o644, 0);
+
+        if (null !== $manifest) {
+            $writer->addFile('.phil-manifest', $this->source('manifest', $manifest), 0o600, 0);
+        }
+
+        $writer->close();
+        unlink($archive);
+        new BackupCipher($this->key)->encrypt($tar, $archive);
+        unlink($tar);
+    }
+
+    private function source(string $name, string $content): string
+    {
+        $path = $this->directory.'/'.$name.'.source';
+        file_put_contents($path, $content);
+
+        return $path;
     }
 
     private function restore(string $environment): RestoreBackupCommand

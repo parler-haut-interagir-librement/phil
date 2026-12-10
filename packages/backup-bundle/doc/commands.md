@@ -18,9 +18,14 @@ encrypted when a key is configured — then removes the sets the rotation has ex
 
 ```
 The postgresql database shop on db.internal is backed up in /srv/shop/var/backup/shop-20261107-031500.dump.enc.
-The media files are archived in /srv/shop/var/backup/shop-20261107-031500.media.tar.enc.
+The media files are archived in /srv/shop/var/backup/shop-20261107-031500.media.tar.enc: 1283 of 1284 inventoried file(s).
+The media file uploads/flyer.pdf was removed while the archive was written; the backup does not hold it.
 The expired backup shop-20261031-031500 is removed.
 ```
+
+A media file removed after its directory was listed, before it could be read, is left out of the archive and named,
+and the count says how many of the files inventoried the archive holds. A file still there that cannot be read fails
+the backup.
 
 A failure — a missing tool, a database that refuses the connection, a directory that cannot be written — is printed
 and the command exits with `1`; no file of the failed set is left.
@@ -76,8 +81,12 @@ It tests a set — the file given, or the most recent set without a label — wi
 ```
 The files of shop-20261107-031500 decrypt and authenticate.
 The database of shop-20261107-031500 restores: it was restored into the postgresql database shop_restore_test on db.internal and checked.
-The media archive of shop-20261107-031500 reads whole: 1284 file(s).
+The media archive of shop-20261107-031500 reads whole: 1283 of 1284 inventoried file(s).
+The media file uploads/flyer.pdf was removed while the archive was written; the backup does not hold it.
 ```
+
+The files the archive says were removed while it was written are named again. An archive written by phil/backup
+before 0.2.0-alpha has no manifest: the command gives its number of files and says it cannot tell which were removed.
 
 A SQLite backup is restored into a temporary file and passes `PRAGMA integrity_check`. A server's backup is
 restored into `verify.database`; without one, the command says so and tests the rest. A failure exits with `1`. See

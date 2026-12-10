@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=da63a0eb6197e7156db8bc168407318c7a2936d82ff400b41d8b6744a6b36c00 -->
+<!-- phil-dev source-sha256=532da62a5e36b05f278ef0a249e3d6efc7cdcf18fc28cef968146ba16dbefaae -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,22 @@ Tous les changements notables de `phil/backup-bundle` sont consignés dans ce fi
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.1.5-alpha.
+
+### Ajouté
+
+- `phil:backup:create` et `phil:backup:verify` disent combien des fichiers de médias inventoriés l'archive contient,
+  « 1283 of 1284 inventoried file(s) », et nomment chaque fichier supprimé pendant l'écriture de l'archive, que la
+  sauvegarde ne contient pas. Le test d'une archive écrite avant les manifestes dit qu'il ne peut pas savoir quels
+  fichiers ont été supprimés.
+
+### Modifié
+
+- Exige `phil/backup` 0.2.0-alpha, dont l'archive des médias porte son manifeste et note les fichiers supprimés pendant
+  son écriture ; les versions antérieures ne sont plus acceptées.
+
+## 0.1.4-alpha - 2026-12-08
 
 ### Sécurité
 
