@@ -27,4 +27,12 @@ return [
             ],
         ],
     ],
+    // Passe taint de Psalm (ronde 111) : les chemins relus, faux positifs nommés un à un.
+    'psalm' => [
+        'suppress' => [
+            // request_host : le courriel de la carte-cadeau ne porte aucun lien, seulement le code scellé et ce que
+            // la commande a reçu ; le chemin passe par la base, où Psalm confond les tables de tous les paquets.
+            'TaintedCustom' => ['src/Infrastructure/Mailer/MailerGiftCardCodeSender.php'],
+        ],
+    ],
 ];

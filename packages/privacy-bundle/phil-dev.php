@@ -200,7 +200,12 @@ return [
         'suppress' => [
             // request_host : le lien prend public_origin (GuestLinkOrigin), et le paquet refuse de démarrer en prod
             // sans public_origin ni framework.trusted_hosts.
-            'TaintedCustom' => ['src/Infrastructure/Mailer/MailerGuestLinkSender.php'],
+            'TaintedCustom' => [
+                'src/Infrastructure/Mailer/MailerGuestLinkSender.php',
+                // Le courriel de rectification ne porte que la demande lue en base, sans lien : le chemin passe par
+                // la base, où Psalm confond les tables de tous les paquets (ronde 111).
+                'src/Infrastructure/Mailer/MailerRectificationInbox.php',
+            ],
         ],
     ],
 ];

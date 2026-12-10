@@ -142,7 +142,7 @@ final readonly class FeedImporter
 
             if (null === $seen) {
                 $new[] = $entry;
-            } elseif ($seen !== $current[$key]) {
+            } elseif (!hash_equals($seen, $current[$key])) {
                 $changed[] = $entry;
             }
         }
