@@ -12,6 +12,7 @@ use Phil\SearchBundle\Domain\ValueObject\SearchQuery;
 use Phil\SearchBundle\Domain\ValueObject\SearchResult;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 #[CoversClass(Document::class)]
 #[CoversClass(Index::class)]
@@ -66,7 +67,19 @@ final class ValuesTest extends TestCase
             } catch (InvalidSearch $invalidSearch) {
                 self::assertSame($message, $invalidSearch->getMessage());
                 self::assertInstanceOf(SearchException::class, $invalidSearch);
+                self::assertNull($invalidSearch->getPrevious());
             }
         }
+    }
+
+    /**
+     * An adapter that refuses because of a failure below it, a file or a lock, keeps that failure as the cause.
+     */
+    public function testARefusalKeepsItsCause(): void
+    {
+        $cause = new RuntimeException('disk full');
+        $invalidSearch = InvalidSearch::because('The index "a" cannot be written.', $cause);
+
+        self::assertSame(['The index "a" cannot be written.', $cause, 0], [$invalidSearch->getMessage(), $invalidSearch->getPrevious(), $invalidSearch->getCode()]);
     }
 }

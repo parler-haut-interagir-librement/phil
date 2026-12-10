@@ -77,6 +77,7 @@ phil_geo:
 | `ip_locator.maxmind.edition` | `GeoLite2-City` | The edition downloaded: `GeoIP2-City` on a paid account |
 | `ip_locator.maxmind.download_url` | MaxMind's | |
 | `ip_locator.maxmind.lock_factory` | none | The service id of the Symfony Lock factory `phil:geo:maxmind:update` runs under, such as `lock.factory`; none, a flock file beside the database |
+| `ip_locator.maxmind.lock_ttl` | `3600` | Seconds the lock lives at most in a store whose locks expire, at least 1: longer than the slowest download. The flock file ignores it |
 | `ip_locator.ipstack.access_key` | none | Registers the ipstack locator |
 | `ip_locator.ipstack.base_url` | `https://api.ipstack.com` | `http://api.ipstack.com` on a plan that answers over plain HTTP only, which sends the visitor's IP address and the access key in clear |
 
@@ -170,8 +171,9 @@ database in place and its temporary files removed, and the command fails with th
 it holds a Symfony Lock named after the path of the database, and a second run — a cron and a forced update — fails
 at once without touching the first one's files. Without `lock_factory`, the lock is a flock file beside the database,
 `sf.phil_geo.maxmind-` and a hash; hosts that update one database on shared storage, where flock may not hold, name a
-factory whose store they share, such as `lock.factory` on Redis or the database. Run it daily, as MaxMind
-publishes GeoLite2 twice a week:
+factory whose store they share, such as `lock.factory` on Redis or the database; there the lock expires after
+`lock_ttl` seconds, so that a host that dies holding it does not block the updates for good. The command needs
+`symfony/lock`: a MaxMind account without it is refused. Run it daily, as MaxMind publishes GeoLite2 twice a week:
 
 ```text
 0 4 * * * cd /var/www/site && bin/console phil:geo:maxmind:update --no-interaction

@@ -12,6 +12,7 @@ use Phil\SearchBundle\Domain\Exception\InvalidSearch;
 use Phil\SearchBundle\Domain\ValueObject\Document;
 use Phil\SearchBundle\Domain\ValueObject\SearchQuery;
 use Phil\SearchBundle\Domain\ValueObject\SearchResult;
+use Phil\SearchBundle\PhilSearchBundle;
 use Phil\SearchLoupe\LoupeIndex;
 use Phil\SearchLoupe\Tests\Unit\Fixtures\FailingLoupeFactory;
 use Phil\SearchLoupe\Tests\Unit\Fixtures\RecordingLockStore;
@@ -577,6 +578,22 @@ final class LoupeIndexTest extends TestCase
         }
 
         self::assertSame(['loupe-', 'phil_search.json'], array_map(static fn (string $name): string => str_starts_with($name, 'loupe-') ? 'loupe-' : $name, array_keys($this->entries('articles'))));
+    }
+
+    /**
+     * In a store whose locks expire, each lock lives the TTL given, an hour by default — the bundle's default too —,
+     * so that a process that dies holding it does not block the index for good.
+     */
+    public function testTheLockExpiresAfterItsTtl(): void
+    {
+        $store = new RecordingLockStore();
+        new LoupeIndex(new LoupeFactory(), $this->directory, new LockFactory($store))->index(Document::of('articles', 'a', ['title' => 'Jeux']));
+        self::assertSame([3_600.0, 3_600.0], $store->ttls, 'the exclusive lock to learn the fields, the shared one to write');
+
+        $store->ttls = [];
+        new LoupeIndex(new LoupeFactory(), $this->directory, new LockFactory($store), null, 90.0)->remove('articles', ['a']);
+        self::assertSame([90.0], $store->ttls);
+        self::assertSame(PhilSearchBundle::LOUPE_LOCK_TTL, LoupeIndex::LOCK_TTL);
     }
 
     /**

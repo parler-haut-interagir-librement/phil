@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5d3d79c9582cd35bf9bf0598e91e3037ac39c76fd9ef819a222e299ba93f1e42 -->
+<!-- phil-dev source-sha256=c9e300feaa5b1024a3049274de08ca1a8b19c862c39a84b5181f1c35abf416d9 -->
 # Géocodage
 
 ```yaml
@@ -78,6 +78,7 @@ phil_geo:
 | `ip_locator.maxmind.edition` | `GeoLite2-City` | L'édition téléchargée : `GeoIP2-City` sur un compte payant |
 | `ip_locator.maxmind.download_url` | celle de MaxMind | |
 | `ip_locator.maxmind.lock_factory` | aucune | L'identifiant du service de la fabrique de Symfony Lock sous laquelle s'exécute `phil:geo:maxmind:update`, comme `lock.factory` ; sans elle, un fichier flock à côté de la base |
+| `ip_locator.maxmind.lock_ttl` | `3600` | Les secondes que vit au plus le verrou dans un stockage dont les verrous expirent, au moins 1 : plus que le téléchargement le plus lent. Le fichier flock n'en tient pas compte |
 | `ip_locator.ipstack.access_key` | aucune | Enregistre le localisateur ipstack |
 | `ip_locator.ipstack.base_url` | `https://api.ipstack.com` | `http://api.ipstack.com` pour un forfait qui ne répond qu'en HTTP simple, ce qui envoie en clair l'adresse IP du visiteur et la clé d'accès |
 
@@ -175,7 +176,9 @@ s'exécute à la fois : elle tient un verrou de Symfony Lock nommé d'après le 
 (un cron et une mise à jour forcée) échoue aussitôt sans toucher aux fichiers de la première. Sans `lock_factory`, le
 verrou est un fichier flock à côté de la base, `sf.phil_geo.maxmind-` suivi d'un hachage ; des hôtes qui mettent à jour
 une même base sur un stockage partagé, où flock peut ne pas tenir, nomment une fabrique dont ils partagent le magasin,
-comme `lock.factory` sur Redis ou la base de données. Exécutez-la chaque jour, puisque MaxMind publie GeoLite2 deux fois par semaine :
+comme `lock.factory` sur Redis ou la base de données ; le verrou y expire après `lock_ttl` secondes, pour qu'un hôte qui
+meurt en le tenant ne bloque pas les mises à jour pour de bon. La commande a besoin de `symfony/lock` : un compte
+MaxMind sans lui est refusé. Exécutez-la chaque jour, puisque MaxMind publie GeoLite2 deux fois par semaine :
 
 ```text
 0 4 * * * cd /var/www/site && bin/console phil:geo:maxmind:update --no-interaction

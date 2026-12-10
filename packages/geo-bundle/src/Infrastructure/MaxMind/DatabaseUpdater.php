@@ -26,7 +26,8 @@ use Symfony\Contracts\HttpClient\ResponseInterface;
  * One update runs at a time for a database: it holds a Symfony Lock named after the path of the database, and an
  * update that finds the lock taken fails at once. Without a factory of its own, the lock is a flock file left beside
  * the database; a factory whose store is shared — Redis, a database — keeps hosts on shared storage apart, where
- * flock may not. The archive and the extracted file take names of their own in the directory of the database, so that
+ * flock may not. In such a store the lock expires after `$lockTtl` seconds, so that a host that dies holding it does
+ * not block the updates for good; the flock file ignores it and is freed with the process. The archive and the extracted file take names of their own in the directory of the database, so that
  * nothing another run wrote is ever read or removed.
  */
 final readonly class DatabaseUpdater
@@ -45,6 +46,9 @@ final readonly class DatabaseUpdater
     /** The start of the name of the lock, followed by the SHA-256 of the database's path. */
     public const string LOCK_PREFIX = 'phil_geo.maxmind:';
 
+    /** Seconds the lock lives at most in a store whose locks expire: longer than the slowest download. */
+    public const float LOCK_TTL = 3_600.0;
+
     public function __construct(
         private HttpClientInterface $client,
         private string $database,
@@ -54,6 +58,7 @@ final readonly class DatabaseUpdater
         private string $edition = self::EDITION,
         private string $baseUrl = self::BASE_URL,
         private ?LockFactory $locks = null,
+        private float $lockTtl = self::LOCK_TTL,
     ) {
     }
 
@@ -75,7 +80,7 @@ final readonly class DatabaseUpdater
         }
 
         try {
-            $lock = ($this->locks ?? new LockFactory(new FlockStore($directory)))->createLock(self::LOCK_PREFIX.hash('sha256', $this->database), null, false);
+            $lock = ($this->locks ?? new LockFactory(new FlockStore($directory)))->createLock(self::LOCK_PREFIX.hash('sha256', $this->database), $this->lockTtl, false);
             $acquired = $lock->acquire();
         } catch (LockException $lockException) {
             throw UpdateFailed::because(\sprintf('the lock of "%s" cannot be taken: %s', $this->database, $lockException->getMessage()), $lockException);

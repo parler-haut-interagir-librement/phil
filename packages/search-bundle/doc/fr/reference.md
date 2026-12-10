@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=d63722a084876a0e95604d8a0e093515f81651a6f46b67f4f9f797a63efc9ad0 -->
+<!-- phil-dev source-sha256=4ea3b73c4b78b441ee4da32753dd220cb02052bc898b44410d0d4c10c81b3327 -->
 # Référence
 
 | Type | Nature | Rôle |
 |---|---|---|
-| `PhilSearchBundle` | `final class`, `AbstractBundle` | Alias `phil_search` ; `PROVIDER_TAG`, `SYNONYM_PROVIDER_TAG` ; `LOUPE_INDEX` et `LOUPE_FACTORY`, les classes qu'enregistre `adapter: loupe` ; `SYNONYM_STORE` et `FILE_SYNONYM_STORE`, celles de `phil/search-synonyms` |
+| `PhilSearchBundle` | `final class`, `AbstractBundle` | Alias `phil_search` ; `PROVIDER_TAG`, `SYNONYM_PROVIDER_TAG` ; `LOUPE_INDEX` et `LOUPE_FACTORY`, les classes qu'enregistre `adapter: loupe`, et `LOUPE_LOCK_TTL`, la valeur par défaut de `loupe.lock_ttl` ; `SYNONYM_STORE` et `FILE_SYNONYM_STORE`, celles de `phil/search-synonyms` |
 | `Domain\ValueObject\Document`, `Index`, `SearchQuery`, `SearchResult`, `FacetValue` | valeurs | Un document ; un nom d'index ; une requête, ses filtres, ses facettes, sa langue et ses termes ; une page de résultats et ses facettes ; une valeur de facette et son compte |
 | `Domain\ValueObject\Phrase`, `SynonymRule` | valeurs | La façon de comparer les mots ; une règle de synonymes, d'équivalence ou à sens unique |
 | `Domain\Exception\SearchException`, `InvalidSearch` | exceptions | Tout ce que lève le bundle |

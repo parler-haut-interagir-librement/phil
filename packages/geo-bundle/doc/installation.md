@@ -6,7 +6,7 @@
 | `phil/geo` | ^0.1@dev | The value types |
 | `symfony/form`, `symfony/options-resolver` | ^8.2 | `CoordinatesType` |
 | `symfony/dependency-injection`, `symfony/config` | ^8.2 | The bundle class and its configuration tree |
-| `symfony/lock` | ^8.2 | The lock `phil:geo:maxmind:update` runs under |
+| `symfony/lock` | ^8.2, optional | The lock `phil:geo:maxmind:update` runs under: a MaxMind account without it is refused |
 | `symfony/translation-contracts` | ^3.8 | The current locale of `format_distance`, read from the `LocaleSwitcher` |
 | `doctrine/orm` | optional | `Coordinates` as an embeddable |
 | `twig/twig` | optional | The Twig functions and filter |
