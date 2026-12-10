@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=67f264b0f0cae6b8772583d5ebba38366de7d373aab9f9c2a46f3c5b00d6fd68 -->
+<!-- phil-dev source-sha256=5a16c2f8bf4bd2d8f77d235efd8f1ae30b929ccc4af3cf51b847213fcd2ce006 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,11 @@ La prochaine version est la 0.2.4-alpha.
   `GiftCardCodeSender`. Son adaptateur `MailerGiftCardCodeSender` l'envoie par Symfony Mailer, en anglais ou en
   français, en une partie texte brut et une partie HTML sans image, lien ni pistage ; il est enregistré quand
   `code_mail` est activé, avec l'adresse d'où partent les codes et le nom de la boutique. `symfony/mailer` est suggéré.
+- Le code attend scellé pendant que son courriel est en file : `MailerGiftCardCodeSender` le scelle pour son
+  destinataire avec `GiftCardCodeSeal` — XChaCha20-Poly1305, `pcsv.v1.xchacha20poly1305.`, sous une clé dérivée de
+  `code_mail.secret`, `%kernel.secret%` par défaut —, et `GiftCardCodeUnsealer`, un écouteur du `MessageEvent` de
+  Mailer, ne l'ouvre que dans le transport qui envoie le courriel. Un message Messenger, ses reprises et son transport
+  d'échec ne gardent aucun code en clair.
 - La valeur portée par les cartes-cadeaux et le crédit en magasin à un moment, par devise (LS-10) :
   `StoredValueLiability::at()` additionne, à partir des mouvements jusqu'à ce moment, les soldes de chaque sorte,
   origine et devise, avec à part la valeur des cartes passées leur échéance, dans `LiabilityLine`. Il les lit par le

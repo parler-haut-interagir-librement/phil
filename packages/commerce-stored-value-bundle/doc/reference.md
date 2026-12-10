@@ -29,7 +29,9 @@ Every public type of the module.
 | `Application\GiftCardSellables` | `final readonly class`, the core's `SellableResolver` | The sellable type `gift_card` |
 | `Application\StoredValueGateway` | `final readonly class`, the core's `PaymentGateway` | The methods `gift_card` and `store_credit` |
 | `Infrastructure\Doctrine\DoctrineStoredValueRepository` | `final readonly class` | The repository and the ledger on the entity manager |
-| `Infrastructure\Mailer\MailerGiftCardCodeSender` | `final readonly class` | The code of a card by Symfony Mailer, in English or in French |
+| `Infrastructure\Mailer\MailerGiftCardCodeSender` | `final readonly class` | The code of a card by Symfony Mailer, in English or in French, sealed until sent |
+| `Infrastructure\Mailer\GiftCardCodeSeal` | `final readonly class` | Seals a code for its recipient, `pcsv.v1.xchacha20poly1305.`, and opens it |
+| `Infrastructure\Mailer\GiftCardCodeUnsealer` | `final readonly class`, listener of `MessageEvent` | Opens the sealed code in the transport that sends the email |
 | `Infrastructure\Pdf\GiftCardPdf` | `final readonly class` | A card just issued as a PDF the size of a payment card |
 
 See [scope.md](scope.md) for what is not started.

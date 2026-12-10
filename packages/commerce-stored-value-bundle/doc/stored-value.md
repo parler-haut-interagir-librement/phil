@@ -129,16 +129,28 @@ phil_commerce_stored_value:
         from: 'shop@example.com'   # required
         from_name: 'Le Gnome'      # optional
         shop: 'Le Gnome'           # required: the name the emails give the shop
+        secret: '%kernel.secret%'  # the default: what the codes are sealed with until sent
 ```
 
 The email is in French for a locale starting with `fr`, in English otherwise: the greeting, who sends the card, the
 message, the value, the code, the expiry of a card that has one, and a reminder that whoever has the code can spend
 the card. It has a plain-text part and an HTML part saying the same, without image, link or tracking.
 
-**The code is worth money.** When the application routes `SendEmailMessage` to an asynchronous Messenger transport,
-the email waits there, code included, until sent: route these emails to a synchronous transport, or to one trusted
-with them. An application with templates of its own implements `Application\Contract\GiftCardCodeSender` instead, and
-declares `GiftCardCodes` with it; it never logs the code.
+**The code is worth money: it waits sealed.** The email leaves `MailerGiftCardCodeSender` with the code sealed, in its
+parts and in the header `X-Phil-Gift-Card-Code`: XChaCha20-Poly1305 under a key derived from `secret`, bound to the
+address the email goes to, `pcsv.v1.xchacha20poly1305.<base64url>`. When the application routes `SendEmailMessage` to
+an asynchronous Messenger transport, the queued message, its retries and its failure transport hold the sealed code
+only. `GiftCardCodeUnsealer`, a listener of the Mailer's `MessageEvent`, opens it in the transport that sends the
+email, before the listeners that sign or encrypt it, and removes the header.
+
+- A code that does not open — another `secret`, an email moved to another recipient, an altered value — fails the send
+  with an `UnexpectedValueException`: Messenger retries it, then keeps it, sealed, in its failure transport. Changing
+  `secret` while emails are queued leaves them there; restore the former secret to send them.
+- The listener runs on the event dispatcher FrameworkBundle gives the Mailer's transports. A transport built without
+  that dispatcher would send the sealed value: send these emails through the application's Mailer only.
+
+An application with templates of its own implements `Application\Contract\GiftCardCodeSender` instead, and declares
+`GiftCardCodes` with it; it never logs the code, and seals it with `GiftCardCodeSeal` if its emails are queued.
 
 ### Codes
 

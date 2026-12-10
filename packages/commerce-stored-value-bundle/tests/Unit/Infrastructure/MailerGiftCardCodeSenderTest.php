@@ -12,18 +12,24 @@ use Phil\CommerceStoredValueBundle\Application\IssuedGiftCard;
 use Phil\CommerceStoredValueBundle\Domain\Instrument\GiftCardOrigin;
 use Phil\CommerceStoredValueBundle\Domain\Model\Instrument;
 use Phil\CommerceStoredValueBundle\Domain\ValueObject\GiftCardCode;
+use Phil\CommerceStoredValueBundle\Infrastructure\Mailer\GiftCardCodeSeal;
+use Phil\CommerceStoredValueBundle\Infrastructure\Mailer\GiftCardCodeUnsealer;
 use Phil\CommerceStoredValueBundle\Infrastructure\Mailer\MailerGiftCardCodeSender;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Mailer\Envelope;
+use Symfony\Component\Mailer\Event\MessageEvent;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Mime\RawMessage;
+use UnexpectedValueException;
 
 #[CoversClass(MailerGiftCardCodeSender::class)]
+#[CoversClass(GiftCardCodeUnsealer::class)]
 final class MailerGiftCardCodeSenderTest extends TestCase
 {
     /** @var ArrayObject<int, RawMessage> */
@@ -31,10 +37,107 @@ final class MailerGiftCardCodeSenderTest extends TestCase
 
     private MailerGiftCardCodeSender $sender;
 
+    private GiftCardCodeSeal $seal;
+
     protected function setUp(): void
     {
         $this->sent = new ArrayObject();
-        $this->sender = new MailerGiftCardCodeSender($this->mailer(), 'shop@example.com', 'Le Gnome', 'Le Gnome archiviste');
+        $this->seal = new GiftCardCodeSeal('test-secret');
+        $this->sender = new MailerGiftCardCodeSender($this->mailer(), $this->seal, 'shop@example.com', 'Le Gnome', 'Le Gnome archiviste');
+    }
+
+    /**
+     * What Mailer queues in Messenger holds the code sealed for its recipient, in its parts and in a header.
+     */
+    public function testTheQueuedEmailHoldsTheCodeSealedOnly(): void
+    {
+        $this->sender->send($this->issued(), GiftCardRecipient::buyer('ada@example.com', 'Ada'), 'en');
+
+        $queued = $this->sent[0] instanceof Email ? $this->sent[0] : self::fail();
+        $sealed = $queued->getHeaders()->get(GiftCardCodeUnsealer::HEADER)?->getBodyAsString() ?? self::fail();
+        self::assertStringStartsWith(GiftCardCodeSeal::PREFIX, $sealed);
+        self::assertSame('7KQ2-M9XA-3TFD-W8HC', $this->seal->open($sealed, 'ada@example.com')->toString());
+
+        foreach ([$queued->getTextBody(), $queued->getHtmlBody(), serialize($queued)] as $queuedForm) {
+            self::assertIsString($queuedForm);
+            self::assertStringNotContainsString('7KQ2', $queuedForm);
+            self::assertStringNotContainsString('7KQ2M9XA3TFDW8HC', $queuedForm);
+        }
+
+        self::assertStringContainsString('Code: '.$sealed."\n", (string) $queued->getTextBody());
+        self::assertStringContainsString('Code: '.$sealed.'</p>', (string) $queued->getHtmlBody());
+    }
+
+    /**
+     * The transport sends the code in clear, without the header; the email still queued keeps it sealed, for a retry.
+     */
+    public function testTheTransportSendsTheCodeInClear(): void
+    {
+        $this->sender->send($this->issued(), GiftCardRecipient::buyer('ada@example.com', 'Ada'), 'en');
+
+        $queued = $this->sent[0] instanceof Email ? $this->sent[0] : self::fail();
+        $sent = $this->email();
+        self::assertFalse($sent->getHeaders()->has(GiftCardCodeUnsealer::HEADER));
+        self::assertTrue($queued->getHeaders()->has(GiftCardCodeUnsealer::HEADER));
+        self::assertStringNotContainsString('7KQ2', (string) $queued->getTextBody());
+    }
+
+    /**
+     * Queued, the email is left sealed: Mailer dispatches that event on a copy, before handing the email to Messenger.
+     */
+    public function testAQueuedEventLeavesTheCodeSealed(): void
+    {
+        $this->sender->send($this->issued(), GiftCardRecipient::buyer('ada@example.com'), 'en');
+        $queued = $this->sent[0] instanceof Email ? clone $this->sent[0] : self::fail();
+        $text = $queued->getTextBody();
+
+        new GiftCardCodeUnsealer($this->seal)(new MessageEvent($queued, Envelope::create($queued), 'smtp', true));
+
+        self::assertTrue($queued->getHeaders()->has(GiftCardCodeUnsealer::HEADER));
+        self::assertSame($text, $queued->getTextBody());
+    }
+
+    /**
+     * Another email, or a message that is not one, goes through untouched.
+     */
+    public function testAnotherEmailGoesThroughUntouched(): void
+    {
+        $email = new Email()->from('shop@example.com')->to('ada@example.com')->subject('Hello')->text('Code: pcsv.v1.xchacha20poly1305.AAAA')->html('<p>Hi</p>');
+        $raw = new RawMessage('Subject: Hello');
+        $unsealer = new GiftCardCodeUnsealer($this->seal);
+
+        $unsealer(new MessageEvent($email, Envelope::create($email), 'smtp'));
+        $unsealer(new MessageEvent($raw, new Envelope(new Address('shop@example.com'), [new Address('ada@example.com')]), 'smtp'));
+
+        self::assertSame('Code: pcsv.v1.xchacha20poly1305.AAAA', $email->getTextBody());
+        self::assertSame('<p>Hi</p>', $email->getHtmlBody());
+        self::assertSame('Subject: Hello', $raw->toString());
+    }
+
+    /**
+     * A sealed code moved to an email for someone else, or one with no recipient, does not open: the send fails.
+     *
+     * @return iterable<string, array{list<string>}>
+     */
+    public static function otherRecipients(): iterable
+    {
+        yield 'someone else' => [['mallory@example.com']];
+        yield 'nobody' => [[]];
+    }
+
+    /**
+     * @param list<string> $recipients
+     */
+    #[DataProvider('otherRecipients')]
+    public function testACodeSealedForSomeoneElseDoesNotOpen(array $recipients): void
+    {
+        $this->sender->send($this->issued(), GiftCardRecipient::buyer('ada@example.com'), 'en');
+        $moved = $this->sent[0] instanceof Email ? clone $this->sent[0] : self::fail();
+        $moved->to(...$recipients);
+
+        $this->expectException(UnexpectedValueException::class);
+
+        new GiftCardCodeUnsealer($this->seal)(new MessageEvent($moved, new Envelope(new Address('shop@example.com'), [new Address('mallory@example.com')]), 'smtp'));
     }
 
     public function testTheBuyerReceivesTheCodeInEnglish(): void
@@ -68,11 +171,11 @@ final class MailerGiftCardCodeSenderTest extends TestCase
      */
     public function testAnAnonymousGiftIsIntroducedPlainly(): void
     {
-        $sender = new MailerGiftCardCodeSender($this->mailer(), 'shop@example.com', 'Le Gnome');
+        $sender = new MailerGiftCardCodeSender($this->mailer(), $this->seal, 'shop@example.com', 'Le Gnome');
         $sender->send($this->issued(), GiftCardRecipient::giftee('grace@example.com', null, null, 'Enjoy'), 'de');
         $sender->send($this->issued(), GiftCardRecipient::giftee('grace@example.com'), 'FR-ca');
 
-        [$english, $french] = array_map(static fn (RawMessage $message): Email => $message instanceof Email ? $message : self::fail(), $this->sent->getArrayCopy());
+        [$english, $french] = array_map($this->delivered(...), $this->sent->getArrayCopy());
         self::assertSame('A gift card from Le Gnome for you', $english->getSubject());
         self::assertSame([['shop@example.com', '']], $this->addresses($english->getFrom()));
         self::assertSame([['grace@example.com', '']], $this->addresses($english->getTo()));
@@ -105,11 +208,25 @@ final class MailerGiftCardCodeSenderTest extends TestCase
         };
     }
 
+    /**
+     * The one email sent, as the transport sends it.
+     */
     private function email(): Email
     {
         self::assertCount(1, $this->sent);
 
-        return $this->sent[0] instanceof Email ? $this->sent[0] : self::fail();
+        return $this->delivered($this->sent[0] ?? self::fail());
+    }
+
+    /**
+     * What the transport sends: a copy of the queued email, opened by the listener of its `MessageEvent`.
+     */
+    private function delivered(RawMessage $queued): Email
+    {
+        $email = $queued instanceof Email ? clone $queued : self::fail();
+        new GiftCardCodeUnsealer($this->seal)(new MessageEvent($email, Envelope::create($email), 'smtp'));
+
+        return $email;
     }
 
     /**

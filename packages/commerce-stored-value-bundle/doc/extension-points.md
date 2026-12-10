@@ -56,7 +56,7 @@ movements up to the moment, included, in one read:
 | `gift_card.label` | How a gift card line reads in an order |
 | `gift_card.tax_category` | The tax category of a gift card sold |
 | `gift_card.max_value` | The highest value a gift card is sold at, in minor units |
-| `code_mail` | Whether the codes are sent by email through Symfony Mailer, from which address, in the name of which shop |
+| `code_mail` | Whether the codes are sent by email through Symfony Mailer, from which address, in the name of which shop, sealed with which secret until sent |
 
 ## Services
 
