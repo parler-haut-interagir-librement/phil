@@ -214,7 +214,9 @@ final class PhilCommerceCatalogBundle extends AbstractBundle
                             ->info('The attributes of a product that hold its GTIN, UPC, EAN or ISBN; run phil:commerce-catalog:rebuild-gtin-index after changing them.')
                             ->scalarPrototype()->cannotBeEmpty()->end()
                             ->requiresAtLeastOneElement()
-                            ->defaultValue([DbalGtinIndex::DEFAULT_ATTRIBUTE])
+                            // DbalGtinIndex::DEFAULT_ATTRIBUTE, written out: reading the constant would load a class
+                            // whose interface comes from phil/commerce-quick-order-bundle, which may not be installed.
+                            ->defaultValue(['gtin'])
                         ->end()
                     ->end()
                 ->end()
