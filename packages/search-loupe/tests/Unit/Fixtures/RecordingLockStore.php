@@ -13,12 +13,15 @@ use Symfony\Component\Lock\Store\NullStore;
 
 /**
  * A store of Symfony Lock that grants every lock and records how each one is taken and freed — `exclusive`,
- * `shared`, `free` — with its name; failing, it refuses every lock.
+ * `shared`, `free` — with its name, and the lifetimes it is asked to give them; failing, it refuses every lock.
  */
 final class RecordingLockStore extends NullStore implements BlockingStoreInterface
 {
     /** @var list<array{string, string}> */
     public array $calls = [];
+
+    /** @var list<float> */
+    public array $ttls = [];
 
     public bool $failing = false;
 
@@ -50,6 +53,12 @@ final class RecordingLockStore extends NullStore implements BlockingStoreInterfa
     public function delete(Key $key): void
     {
         $this->calls[] = ['free', (string) $key];
+    }
+
+    #[Override]
+    public function putOffExpiration(Key $key, float $ttl): void
+    {
+        $this->ttls[] = $ttl;
     }
 
     /**

@@ -23,6 +23,7 @@ use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\DependencyInjection\Reference;
+use Symfony\Component\Lock\LockFactory;
 use Twig\Attribute\AsTwigFilter;
 
 /**
@@ -38,8 +39,19 @@ final class PhilGeoBundle extends AbstractBundle
     /** The parameter that turns the mapping of `Coordinates` on, set only when the ORM is configured. */
     public const string DOCTRINE_MAPPING = 'phil_geo.doctrine_mapping';
 
+    /** The lock factory of `symfony/lock`, suggested: only a MaxMind account, which downloads, needs it. */
+    public const string LOCK_FACTORY = LockFactory::class;
+
     #[Override]
     protected string $extensionAlias = 'phil_geo';
+
+    /**
+     * @param string $lockFactory the class of the lock factory, which a MaxMind account needs installed
+     */
+    public function __construct(
+        private readonly string $lockFactory = self::LOCK_FACTORY,
+    ) {
+    }
 
     #[Override]
     public function configure(DefinitionConfigurator $definition): void
@@ -170,9 +182,9 @@ final class PhilGeoBundle extends AbstractBundle
                         ->arrayNode('maxmind')
                             ->addDefaultsIfNotSet()
                             ->validate()
-                                ->ifTrue(static fn (array $maxmind): bool => null !== self::maxMindRefusal($maxmind))
-                                ->then(static function (array $maxmind): never {
-                                    throw new InvalidArgumentException((string) self::maxMindRefusal($maxmind));
+                                ->ifTrue(fn (array $maxmind): bool => null !== $this->maxMindRefusal($maxmind))
+                                ->then(function (array $maxmind): never {
+                                    throw new InvalidArgumentException((string) $this->maxMindRefusal($maxmind));
                                 })
                             ->end()
                             ->children()
@@ -183,6 +195,7 @@ final class PhilGeoBundle extends AbstractBundle
                                 ->scalarNode('edition')->info('The edition downloaded: GeoLite2-City, GeoIP2-City.')->defaultValue(GeocodingServices::MAXMIND_EDITION)->cannotBeEmpty()->end()
                                 ->scalarNode('download_url')->defaultValue(GeocodingServices::MAXMIND_DOWNLOAD_URL)->cannotBeEmpty()->end()
                                 ->scalarNode('lock_factory')->info('Service id of the Symfony Lock factory phil:geo:maxmind:update runs under, such as "lock.factory" for a store shared by hosts on shared storage; null, a flock file beside the database.')->defaultNull()->end()
+                                ->floatNode('lock_ttl')->info('Seconds the lock lives at most in a store whose locks expire: longer than the slowest download. The flock file ignores it.')->defaultValue(GeocodingServices::MAXMIND_LOCK_TTL)->min(1)->end()
                             ->end()
                         ->end()
                         ->arrayNode('ipstack')
@@ -237,7 +250,7 @@ final class PhilGeoBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{http: array{client: string, timeout: float, max_duration: float}, geocoding: array{providers: list<string>, nominatim: array{user_agent: ?string, base_url: string, limit: int}, google_maps: array{api_key: ?string, base_url: string}, nrcan: array{base_url: string, limit: int}, photon: array{base_url: string, limit: int, languages: list<string>}, opencage: array{api_key: ?string, base_url: string, limit: int}, here: array{api_key: ?string, geocode_url: string, reverse_url: string, limit: int}, mapbox: array{access_token: ?string, base_url: string, limit: int, permanent: bool}, azure_maps: array{subscription_key: ?string, base_url: string, limit: int, api_version: string}, adresses_quebec: array{base_url: string, limit: int}, cache: array{pool: ?string, lifetime: int}}, ip_locator: array{maxmind: array{database: ?string, locale: string, account_id: ?string, license_key: ?string, edition: string, download_url: string, lock_factory: ?string}, ipstack: array{access_key: ?string, base_url: string}}} $config */
+        /** @var array{http: array{client: string, timeout: float, max_duration: float}, geocoding: array{providers: list<string>, nominatim: array{user_agent: ?string, base_url: string, limit: int}, google_maps: array{api_key: ?string, base_url: string}, nrcan: array{base_url: string, limit: int}, photon: array{base_url: string, limit: int, languages: list<string>}, opencage: array{api_key: ?string, base_url: string, limit: int}, here: array{api_key: ?string, geocode_url: string, reverse_url: string, limit: int}, mapbox: array{access_token: ?string, base_url: string, limit: int, permanent: bool}, azure_maps: array{subscription_key: ?string, base_url: string, limit: int, api_version: string}, adresses_quebec: array{base_url: string, limit: int}, cache: array{pool: ?string, lifetime: int}}, ip_locator: array{maxmind: array{database: ?string, locale: string, account_id: ?string, license_key: ?string, edition: string, download_url: string, lock_factory: ?string, lock_ttl: float}, ipstack: array{access_key: ?string, base_url: string}}} $config */
         GeocodingServices::register($builder, $config['geocoding'], $config['ip_locator'], $config['http']);
         $services = $container->services();
         $services->set(CoordinatesType::class)->tag('form.type');
@@ -295,12 +308,12 @@ final class PhilGeoBundle extends AbstractBundle
     }
 
     /**
-     * Why the MaxMind settings cannot be used — an account without its licence key, or one without a database to keep
-     * up to date —, or null when they can.
+     * Why the MaxMind settings cannot be used — an account without its licence key, one without a database to keep up
+     * to date, or without `symfony/lock` to run its updates one at a time —, or null when they can.
      *
      * @param array<array-key, mixed> $maxmind
      */
-    private static function maxMindRefusal(array $maxmind): ?string
+    private function maxMindRefusal(array $maxmind): ?string
     {
         $account = [$maxmind['account_id'] ?? null, $maxmind['license_key'] ?? null];
 
@@ -312,8 +325,12 @@ final class PhilGeoBundle extends AbstractBundle
             return 'A MaxMind download takes both the account and its licence key: set phil_geo.ip_locator.maxmind.account_id and license_key.';
         }
 
-        return null === ($maxmind['database'] ?? null)
-            ? 'A MaxMind account downloads a database to a path: set phil_geo.ip_locator.maxmind.database.'
-            : null;
+        if (null === ($maxmind['database'] ?? null)) {
+            return 'A MaxMind account downloads a database to a path: set phil_geo.ip_locator.maxmind.database.';
+        }
+
+        return class_exists($this->lockFactory)
+            ? null
+            : 'phil:geo:maxmind:update runs under a Symfony Lock: composer require symfony/lock.';
     }
 }

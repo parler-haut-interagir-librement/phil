@@ -27,7 +27,6 @@
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
         "symfony/form": "^8.2",
-        "symfony/lock": "^8.2",
         "symfony/options-resolver": "^8.2",
         "symfony/translation": "^8.2",
         "symfony/translation-contracts": "^3.8"
@@ -46,6 +45,7 @@
         "symfony/http-client-contracts": "^3.8",
         "symfony/http-foundation": "^8.2",
         "symfony/http-kernel": "^8.2",
+        "symfony/lock": "^8.2",
         "symfony/twig-bridge": "^8.2",
         "symfony/twig-bundle": "^8.2",
         "twig/twig": "^3.31.1"
@@ -54,6 +54,7 @@
         "doctrine/orm": "To embed Coordinates in an entity",
         "symfony/console": "For phil:geo:maxmind:update",
         "symfony/http-client": "For the geocoders, the IP locator and phil:geo:maxmind:update",
+        "symfony/lock": "For phil:geo:maxmind:update",
         "twig/twig": "For geo_distance, format_distance and geo_attributes"
     },
     "minimum-stability": "dev",

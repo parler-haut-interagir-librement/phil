@@ -33,6 +33,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
+use Symfony\Component\Lock\LockFactory;
 
 #[CoversClass(PhilGeoBundle::class)]
 #[CoversClass(GeocodingServices::class)]
@@ -219,17 +220,17 @@ final class GeocodingServicesTest extends TestCase
         self::assertFalse($this->load([])->hasDefinition('phil_geo.maxmind.updater'));
 
         $account = $this->load(['ip_locator' => ['maxmind' => ['database' => '/var/geoip/GeoLite2-City.mmdb', 'account_id' => '12345', 'license_key' => 'secret']]]);
-        self::assertEquals([new Reference('http_client'), '/var/geoip/GeoLite2-City.mmdb', '12345', 'secret', 'GeoLite2-City', 'https://download.maxmind.com/geoip/databases', null], $account->getDefinition('phil_geo.maxmind.updater')->getArguments());
+        self::assertEquals([new Reference('http_client'), '/var/geoip/GeoLite2-City.mmdb', '12345', 'secret', 'GeoLite2-City', 'https://download.maxmind.com/geoip/databases', null, 3_600.0], $account->getDefinition('phil_geo.maxmind.updater')->getArguments());
         self::assertSame(DatabaseUpdater::class, $account->getDefinition('phil_geo.maxmind.updater')->getClass());
         self::assertSame(UpdateMaxMindDatabaseCommand::class, $account->getDefinition('phil_geo.maxmind.update_command')->getClass());
         self::assertEquals([new Reference('phil_geo.maxmind.updater')], $account->getDefinition('phil_geo.maxmind.update_command')->getArguments());
         self::assertTrue($account->getDefinition('phil_geo.maxmind.update_command')->hasTag('console.command'));
 
         $mirror = $this->load(['ip_locator' => ['maxmind' => ['database' => 'city.mmdb', 'account_id' => '12345', 'license_key' => 'secret', 'edition' => 'GeoIP2-City', 'download_url' => 'https://mirror.example.com']]]);
-        self::assertSame(['12345', 'secret', 'GeoIP2-City', 'https://mirror.example.com', null], \array_slice($mirror->getDefinition('phil_geo.maxmind.updater')->getArguments(), 2));
-        $shared = $this->load(['ip_locator' => ['maxmind' => ['database' => 'city.mmdb', 'account_id' => '12345', 'license_key' => 'secret', 'lock_factory' => 'lock.factory']]]);
-        self::assertEquals(new Reference('lock.factory'), $shared->getDefinition('phil_geo.maxmind.updater')->getArgument(6));
-        self::assertSame([GeocodingServices::MAXMIND_EDITION, GeocodingServices::MAXMIND_DOWNLOAD_URL], [DatabaseUpdater::EDITION, DatabaseUpdater::BASE_URL]);
+        self::assertSame(['12345', 'secret', 'GeoIP2-City', 'https://mirror.example.com', null, 3_600.0], \array_slice($mirror->getDefinition('phil_geo.maxmind.updater')->getArguments(), 2));
+        $shared = $this->load(['ip_locator' => ['maxmind' => ['database' => 'city.mmdb', 'account_id' => '12345', 'license_key' => 'secret', 'lock_factory' => 'lock.factory', 'lock_ttl' => 1]]]);
+        self::assertEquals([new Reference('lock.factory'), 1.0], \array_slice($shared->getDefinition('phil_geo.maxmind.updater')->getArguments(), 6));
+        self::assertSame([GeocodingServices::MAXMIND_EDITION, GeocodingServices::MAXMIND_DOWNLOAD_URL, GeocodingServices::MAXMIND_LOCK_TTL], [DatabaseUpdater::EDITION, DatabaseUpdater::BASE_URL, DatabaseUpdater::LOCK_TTL]);
         self::assertSame(['phil_geo.geocoder.', ['nominatim', 'google_maps', 'nrcan', 'photon', 'opencage', 'here', 'mapbox', 'azure_maps', 'adresses_quebec']], [GeocodingServices::ID_PREFIX, GeocodingServices::PROVIDERS]);
     }
 
@@ -281,6 +282,7 @@ final class GeocodingServicesTest extends TestCase
         yield 'a MaxMind account without its key' => [['ip_locator' => ['maxmind' => ['database' => 'city.mmdb', 'account_id' => '1']]], 'A MaxMind download takes both the account and its licence key: set phil_geo.ip_locator.maxmind.account_id and license_key.'];
         yield 'a MaxMind key without its account' => [['ip_locator' => ['maxmind' => ['database' => 'city.mmdb', 'license_key' => 'k']]], 'A MaxMind download takes both the account and its licence key: set phil_geo.ip_locator.maxmind.account_id and license_key.'];
         yield 'a MaxMind account without a database' => [['ip_locator' => ['maxmind' => ['account_id' => '1', 'license_key' => 'k']]], 'A MaxMind account downloads a database to a path: set phil_geo.ip_locator.maxmind.database.'];
+        yield 'a MaxMind lock that never lives' => [['ip_locator' => ['maxmind' => ['lock_ttl' => 0.5]]], 'lock_ttl'];
         yield 'nominatim without a user agent' => [['geocoding' => ['providers' => ['nominatim']]], 'Nominatim asks for a user agent that names the site and how to reach it: set phil_geo.geocoding.nominatim.user_agent.'];
         yield 'google maps without a key' => [['geocoding' => ['providers' => ['nominatim', 'google_maps'], 'nominatim' => ['user_agent' => 'ua']]], 'Google Maps asks for a key: set phil_geo.geocoding.google_maps.api_key.'];
         yield 'opencage without a key' => [['geocoding' => ['providers' => ['opencage']]], 'OpenCage asks for a key: set phil_geo.geocoding.opencage.api_key.'];
@@ -307,6 +309,22 @@ final class GeocodingServicesTest extends TestCase
         yield 'no Photon server' => [['geocoding' => ['photon' => ['base_url' => '']]], 'base_url'];
         yield 'an empty Photon language' => [['geocoding' => ['photon' => ['languages' => ['']]]], 'languages'];
         yield 'no lifetime' => [['geocoding' => ['cache' => ['lifetime' => 0]]], 'lifetime'];
+    }
+
+    /**
+     * `symfony/lock` is suggested: only a MaxMind account, whose updates run one at a time under its lock, needs it.
+     */
+    public function testAMaxMindAccountNeedsSymfonyLock(): void
+    {
+        $withoutLock = new PhilGeoBundle('Missing\\LockFactory')->getContainerExtension();
+        self::assertInstanceOf(ExtensionInterface::class, $withoutLock);
+        $withoutLock->load([['ip_locator' => ['maxmind' => ['database' => 'city.mmdb']]]], new ContainerBuilder());
+        self::assertSame(LockFactory::class, PhilGeoBundle::LOCK_FACTORY);
+
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains('phil:geo:maxmind:update runs under a Symfony Lock: composer require symfony/lock.');
+
+        $withoutLock->load([['ip_locator' => ['maxmind' => ['database' => 'city.mmdb', 'account_id' => '1', 'license_key' => 'k']]]], new ContainerBuilder());
     }
 
     /**

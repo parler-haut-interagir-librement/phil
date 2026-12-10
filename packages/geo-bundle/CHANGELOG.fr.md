@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c3542526190bb08a914d8b35ab071f42a1acd670362a3e3e7cf8584540c456a2 -->
+<!-- phil-dev source-sha256=653d246188c37045dbfa33d9d623b4c0112326e5498cb53d736691262c473eaf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,25 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.5-alpha.
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `ip_locator.maxmind.lock_ttl` et `DatabaseUpdater::LOCK_TTL`, le dernier argument correspondant de
+  `DatabaseUpdater` : les secondes que vit au plus le verrou de `phil:geo:maxmind:update` dans un stockage dont les
+  verrous expirent, une heure par défaut, pour qu'un hôte qui meurt en le tenant ne bloque pas les mises à jour pour de
+  bon. Le fichier flock par défaut n'en tient pas compte.
+
+### Modifié
+
+- `symfony/lock` est suggéré, plus requis : seul un compte MaxMind, qui télécharge la base, en a besoin, et un tel
+  compte sans le paquet est refusé avec le `composer require` à lancer. Une application qui règle
+  `ip_locator.maxmind.account_id` exige elle-même `symfony/lock`.
+
+- Le verrou d'une mise à jour est pris pour `lock_ttl` secondes au lieu d'aucune : avec un stockage dont les verrous
+  expirent, comme Redis, la durée propre au stockage, 300 secondes pour Redis, n'écourte plus un téléchargement lent.
+
+## 0.1.5-alpha - 2026-12-08
 
 ### Sécurité
 

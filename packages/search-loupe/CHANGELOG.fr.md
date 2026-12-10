@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3664723049864b6db90fed5ebe5eb7f764b3695cbd59123cb1f6b90a472c528f -->
+<!-- phil-dev source-sha256=5781de858f87bae929890878b09a726a98fbda03bba3d9b21931b405f942496b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,19 @@ La prochaine version est la 0.2.0-alpha.
 - Un journal PSR-3, le quatrième argument de `LoupeIndex`, apprend qu'un ancien répertoire de fichiers de Loupe n'a pu
   être supprimé après une reconstruction ou un changement de champs : un avertissement avec le chemin du répertoire et
   l'index. `psr/log` est désormais requis. Sans journal, le répertoire reste en place sans être signalé.
+
+- `LoupeIndex::LOCK_TTL` et le cinquième argument de `LoupeIndex`, les secondes que vit au plus un verrou dans un
+  stockage dont les verrous expirent, une heure par défaut, pour qu'un processus qui meurt en le tenant ne bloque pas
+  l'index pour de bon.
+
+### Modifié
+
+- Un verrou est pris pour `LoupeIndex::LOCK_TTL` secondes, ou la durée donnée, au lieu d'aucune : avec un stockage dont
+  les verrous expirent, comme Redis, la durée propre au stockage, 300 secondes pour Redis, n'écourte plus la copie
+  d'un gros index dans un nouveau répertoire. Le fichier flock par défaut n'en tient pas compte.
+
+- Exige `phil/search-bundle` 0.3.1, dont `InvalidSearch::because()` porte désormais l'`IOException` d'un fichier de
+  champs qui ne peut être écrit et l'exception d'un verrou qui ne peut être pris.
 
 ## 0.1.4-alpha - 2026-12-08
 

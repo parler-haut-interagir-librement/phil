@@ -6,6 +6,25 @@ All notable changes to `phil/geo-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `ip_locator.maxmind.lock_ttl` and `DatabaseUpdater::LOCK_TTL`, the matching last argument of `DatabaseUpdater`: the
+  seconds the lock of `phil:geo:maxmind:update` lives at most in a store whose locks expire, one hour by default, so
+  that a host that dies holding it does not block the updates for good. The flock file of the default ignores it.
+
+### Changed
+
+- `symfony/lock` is suggested, no longer required: only a MaxMind account, which downloads the database, needs it,
+  and such an account without the package is refused with the `composer require` to run. An application that sets
+  `ip_locator.maxmind.account_id` requires `symfony/lock` itself.
+
+- The lock of an update is taken for `lock_ttl` seconds in place of none: with a store whose locks expire, such as
+  Redis, the store's own lifetime, 300 seconds for Redis, no longer cuts short a slow download.
+
 ## 0.1.5-alpha - 2026-12-08
 
 ### Security

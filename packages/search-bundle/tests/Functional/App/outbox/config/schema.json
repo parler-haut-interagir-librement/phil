@@ -6332,11 +6332,24 @@
                                 "$ref": "#/$defs/types/scalar",
                                 "default": "%kernel.project_dir%/var/loupe",
                                 "description": "Where Loupe keeps its indexes, a directory each."
+                            },
+                            "lock_factory": {
+                                "$ref": "#/$defs/types/scalar",
+                                "default": null,
+                                "description": "Service id of the Symfony Lock factory the writers of an index share, such as \"lock.factory\" for processes on several hosts; null, a flock file in the directory of each index."
+                            },
+                            "lock_ttl": {
+                                "$ref": "#/$defs/types/number",
+                                "minimum": 1,
+                                "default": 3600,
+                                "description": "Seconds a lock lives at most in a store whose locks expire: longer than the longest copy of an index into a new directory. The flock file ignores it."
                             }
                         },
                         "additionalProperties": false,
                         "default": {
-                            "directory": "%kernel.project_dir%/var/loupe"
+                            "directory": "%kernel.project_dir%/var/loupe",
+                            "lock_factory": null,
+                            "lock_ttl": 3600
                         }
                     },
                     "index_entities": {

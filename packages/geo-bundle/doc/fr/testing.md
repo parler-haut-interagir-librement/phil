@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4648930e6f50286e9996151704bd20e78cea94329bbf94682df83e34b627e25f -->
+<!-- phil-dev source-sha256=e84fb27c0c8f6875d468e0ac27e3631e5511ac01d2080618e90728af8ec719ad -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -8,7 +8,7 @@
 | `PhilGeoBundle` | Les services, l'objet intégrable activé avec l'ORM seulement, et laissé à l'application sur demande ; le pilote ajouté au gestionnaire d'entités par défaut par la passe de compilation |
 | `CoordinatesMappingDriver` | `Coordinates` associée à partir des attributs de `CoordinatesEmbeddable`, deux colonnes `float` ; toute autre classe refusée |
 | `GeocodingServices` | Aucun fournisseur, un seul, plusieurs en chaîne et mis en cache, le localisateur IP, chaque option et chaque borne, les options dont un fournisseur a besoin |
-| `DatabaseUpdater`, `phil:geo:maxmind:update` | Des archives que les tests écrivent (en-têtes tels que tar les écrit, un répertoire, un fichier qui gêne, une archive dans l'archive, une base après la fin) ; la somme de contrôle conservée et le téléchargement évité, ou forcé ; chaque refus qui laisse la base en place ; une exécution à la fois, sous le fichier flock ou le verrou d'une fabrique donnée, un verrou qui ne peut être pris ; le compte envoyé ; la sortie, simple et en couleurs |
+| `DatabaseUpdater`, `phil:geo:maxmind:update` | Des archives que les tests écrivent (en-têtes tels que tar les écrit, un répertoire, un fichier qui gêne, une archive dans l'archive, une base après la fin) ; la somme de contrôle conservée et le téléchargement évité, ou forcé ; chaque refus qui laisse la base en place ; une exécution à la fois, sous le fichier flock ou le verrou d'une fabrique donnée, un verrou qui ne peut être pris, sa durée de vie ; le compte envoyé ; la sortie, simple et en couleurs |
 | Le géocodage dans une application | Nominatim servi par un `MockHttpClient` comme `http_client`, à travers `cache.app` : une seule requête pour deux questions |
 
 Une suite fonctionnelle démarre un noyau avec FrameworkBundle, DoctrineBundle sur une base SQLite en mémoire, TwigBundle

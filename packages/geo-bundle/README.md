@@ -67,9 +67,9 @@ return [
 
 ## Requirements
 
-PHP 8.5 or later with `ext-intl`, and `ext-zlib` for `phil:geo:maxmind:update`; `phil/geo` 0.1; `symfony/config`, `symfony/dependency-injection`, `symfony/form`,
-`symfony/lock` and `symfony/options-resolver` 8.2 or later. Doctrine ORM and Twig are optional; the controller needs
-`@hotwired/stimulus` 3, which the application provides.
+PHP 8.5 or later with `ext-intl`, and `ext-zlib` for `phil:geo:maxmind:update`; `phil/geo` 0.1; `symfony/config`, `symfony/dependency-injection`, `symfony/form`
+and `symfony/options-resolver` 8.2 or later. Doctrine ORM and Twig are optional, and so is `symfony/lock`, which
+`phil:geo:maxmind:update` needs; the controller needs `@hotwired/stimulus` 3, which the application provides.
 
 ## Contributing
 

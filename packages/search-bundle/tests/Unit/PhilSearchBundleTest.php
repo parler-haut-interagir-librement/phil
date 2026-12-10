@@ -93,7 +93,7 @@ final class PhilSearchBundleTest extends TestCase
         self::assertFalse($container->hasDefinition(SearchSchemaListener::class));
         self::assertNull($this->load([['adapter' => 'meilisearch', 'meilisearch' => ['url' => 'http://meili']]])->getDefinition(MeilisearchIndex::class)->getArgument(2));
 
-        foreach ([[['adapter' => 'meilisearch'], 'Meilisearch needs its URL: phil_search.meilisearch.url.'], [['batch' => 0], 'Should be greater than or equal to 1'], [['adapter' => 'elastic'], 'The value "elastic" is not allowed'], [['loupe' => ['directory' => '']], 'cannot contain an empty value']] as [$config, $message]) {
+        foreach ([[['adapter' => 'meilisearch'], 'Meilisearch needs its URL: phil_search.meilisearch.url.'], [['batch' => 0], 'Should be greater than or equal to 1'], [['adapter' => 'elastic'], 'The value "elastic" is not allowed'], [['loupe' => ['directory' => '']], 'cannot contain an empty value'], [['loupe' => ['lock_ttl' => 0.5]], 'Should be greater than or equal to 1']] as [$config, $message]) {
             try {
                 $this->load([$config]);
                 self::fail($message);
@@ -163,12 +163,14 @@ final class PhilSearchBundleTest extends TestCase
         self::assertSame(PhilSearchBundle::LOUPE_FACTORY, $container->getDefinition(PhilSearchBundle::LOUPE_FACTORY)->getClass());
         $index = $container->getDefinition(LoupeIndexStub::class);
         self::assertSame(LoupeIndexStub::class, $index->getClass());
-        self::assertEquals([new Reference(PhilSearchBundle::LOUPE_FACTORY), '/srv/search', null, new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $index->getArguments());
+        self::assertEquals([new Reference(PhilSearchBundle::LOUPE_FACTORY), '/srv/search', null, new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE), 3_600.0], $index->getArguments());
         self::assertSame(LoupeIndexStub::class, (string) $container->getAlias(SearchIndex::class));
         self::assertFalse($container->hasDefinition(DbalSearchIndex::class));
         self::assertFalse($container->hasDefinition(SearchSchemaListener::class));
         self::assertSame('%kernel.project_dir%/var/loupe', $this->load([['adapter' => 'loupe']], LoupeIndexStub::class)->getDefinition(LoupeIndexStub::class)->getArgument(1));
         self::assertFalse($this->load([], LoupeIndexStub::class)->hasDefinition(LoupeIndexStub::class));
+        $shared = $this->load([['adapter' => 'loupe', 'loupe' => ['lock_factory' => 'lock.factory', 'lock_ttl' => 1]]], LoupeIndexStub::class)->getDefinition(LoupeIndexStub::class);
+        self::assertEquals([new Reference('lock.factory'), 1.0], [$shared->getArgument(2), $shared->getArgument(4)]);
         self::assertFalse($this->load([['loupe' => ['directory' => '/srv/search']]], 'Missing\\LoupeIndex')->hasDefinition('Missing\\LoupeIndex'), 'the package missing, another adapter');
 
         $this->expectException(InvalidConfigurationException::class);

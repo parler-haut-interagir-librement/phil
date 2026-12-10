@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=332224c03dc733e56ad306d08d77af99aa10d8059a5f1437fd9ab8f661189ac4 -->
+<!-- phil-dev source-sha256=409fa1624bed5e7d560d2eb4ab2953c6de578c907251597223e8b8e52d168bf5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,17 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.3.1-alpha.
+
+### Ajouté
+
+- `InvalidSearch::because()` prend en deuxième argument l'exception à l'origine du refus, un fichier ou un verrou qui a
+  échoué sous un adaptateur.
+
+- `loupe.lock_factory`, l'identifiant de service de la fabrique Symfony Lock que partagent les processus qui écrivent
+  dans un index Loupe, donnée à `LoupeIndex` en troisième argument, et `loupe.lock_ttl`, les secondes que vit au plus un
+  verrou dans un stockage dont les verrous expirent, une heure par défaut, donnée en cinquième : des processus de
+  plusieurs hôtes qui écrivent dans un même répertoire nomment une fabrique dont ils partagent le stockage. Sans
+  fabrique, le verrou reste un fichier flock dans le répertoire de chaque index.
 
 ### Modifié
 

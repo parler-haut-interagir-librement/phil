@@ -10,6 +10,16 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.1-alpha.
 
+### Added
+
+- `InvalidSearch::because()` takes the exception that caused the refusal, a file or a lock that failed below an
+  adapter, as its second argument.
+
+- `loupe.lock_factory`, the service id of the Symfony Lock factory the writers of a Loupe index share, given to
+  `LoupeIndex` as its third argument, and `loupe.lock_ttl`, the seconds a lock lives at most in a store whose locks
+  expire, one hour by default, given as its fifth: processes on several hosts that write to one directory name a
+  factory whose store they share. Without a factory, the lock stays a flock file in the directory of each index.
+
 ### Changed
 
 - `adapter: loupe` gives `LoupeIndex` the `logger` service, when there is one, as its fourth argument: with

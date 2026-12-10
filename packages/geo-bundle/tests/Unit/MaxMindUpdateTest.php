@@ -294,6 +294,32 @@ final class MaxMindUpdateTest extends TestCase
         self::assertSame([$this->database, $this->database.'.sha256'], $this->files());
     }
 
+    /**
+     * In a store whose locks expire, the lock lives the TTL given, an hour by default, so that a host that dies holding
+     * it does not block the updates for good.
+     */
+    public function testTheLockExpiresAfterItsTtl(): void
+    {
+        $this->serve($this->archive(['GeoLite2-City.mmdb' => self::mmdb('GeoLite2-City')]));
+        $store = new class extends InMemoryStore {
+            /** @var list<float> */
+            public array $ttls = [];
+
+            #[Override]
+            public function putOffExpiration(Key $key, float $ttl): void
+            {
+                $this->ttls[] = $ttl;
+                parent::putOffExpiration($key, $ttl);
+            }
+        };
+
+        $this->updater(new LockFactory($store))->update();
+        new DatabaseUpdater($this->client(), $this->database, '1', 'k', 'GeoLite2-City', 'https://download.example.com/databases/', new LockFactory($store), 90.0)->update(true);
+
+        self::assertSame([3_600.0, 90.0], $store->ttls);
+        self::assertSame(3_600.0, DatabaseUpdater::LOCK_TTL);
+    }
+
     public function testALockThatCannotBeTakenFailsTheUpdate(): void
     {
         $this->serve($this->archive(['GeoLite2-City.mmdb' => self::mmdb('GeoLite2-City')]));

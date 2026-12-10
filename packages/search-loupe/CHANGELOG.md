@@ -16,6 +16,18 @@ The next version is 0.2.0-alpha.
   deleted after a rebuild or a change of fields: a warning with the directory's path and the index. `psr/log` is now
   required. Without a logger, the directory still stays behind unreported.
 
+- `LoupeIndex::LOCK_TTL` and the fifth argument of `LoupeIndex`, the seconds a lock lives at most in a store whose locks
+  expire, one hour by default, so that a process that dies holding it does not block the index for good.
+
+### Changed
+
+- A lock is taken for `LoupeIndex::LOCK_TTL` seconds, or the TTL given, in place of none: with a store whose locks
+  expire, such as Redis, the store's own lifetime, 300 seconds for Redis, no longer cuts short the copy of a large index
+  into a new directory. The flock file of the default ignores it.
+
+- Requires `phil/search-bundle` 0.3.1, whose `InvalidSearch::because()` now carries the `IOException` of a file of
+  fields that cannot be written and the exception of a lock that cannot be taken.
+
 ## 0.1.4-alpha - 2026-12-08
 
 ### Changed
