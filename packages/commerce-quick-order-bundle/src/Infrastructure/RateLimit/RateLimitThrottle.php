@@ -15,10 +15,11 @@ use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
  * `QuickOrderThrottle` on the limiters of `phil/rate-limit-bundle`, one per action, counted for the main request under
- * each limiter's own key: a refusal is that bundle's `TooManyRequests`, answered `429` with `Retry-After`, dispatched
- * and reported to the abuse channel as any of its refusals.
+ * each limiter's own key and consuming what the action weighs: a refusal is that bundle's `TooManyRequests`, answered
+ * `429` with `Retry-After`, dispatched and reported to the abuse channel as any of its refusals.
  *
- * An action without a limiter, or outside a request — a console command, a worker — is never counted.
+ * An action without a limiter, or outside a request — a console command, a worker — is never counted. A limiter
+ * smaller than the heaviest paste, `max_lines`, would refuse that paste with symfony/rate-limiter's own error.
  */
 final readonly class RateLimitThrottle implements QuickOrderThrottle
 {
@@ -36,7 +37,7 @@ final readonly class RateLimitThrottle implements QuickOrderThrottle
      * @throws TooManyRequests when the action's limiter refuses it
      */
     #[Override]
-    public function hold(ThrottledAction $action): void
+    public function hold(ThrottledAction $action, int $amount = 1): void
     {
         $limiter = $this->limiters[$action->value] ?? null;
         $request = $this->requests->getMainRequest();
@@ -45,6 +46,6 @@ final readonly class RateLimitThrottle implements QuickOrderThrottle
             return;
         }
 
-        $this->enforcer->enforce($request, [new Rule($limiter)]);
+        $this->enforcer->enforce($request, [new Rule($limiter, $amount)]);
     }
 }

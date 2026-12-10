@@ -34,12 +34,13 @@ use Symfony\Component\DependencyInjection\Reference;
  * Quick ordering for the commerce core: `QuickOrder` fills a cart from a paste, a scan, a shopping list or a past order,
  * with a preview first; `ShoppingLists` keeps the named lists. Codes are looked up in the catalogue, and GTINs through
  * the `GtinIndex` service — the catalogue's `DbalGtinIndex` — or the application's own when it names one. Pastes and
- * scans count against limiters of `phil/rate-limit-bundle` when `rate_limits` names them.
+ * scans count against limiters of `phil/rate-limit-bundle`: by default the two the bundle declares in that bundle's
+ * configuration, which an application tunes by declaring the same name, or others `rate_limits` names.
  *
  * ```yaml
  * phil_commerce_quick_order:
  *     max_lines: 200
- *     rate_limits: { paste: quick_order_paste, scan: quick_order_scan }
+ *     rate_limits: { paste: quick_order_paste, scan: ~ }
  * ```
  *
  * @phpstan-type Config array{
@@ -56,6 +57,17 @@ use Symfony\Component\DependencyInjection\Reference;
  */
 final class PhilCommerceQuickOrderBundle extends AbstractBundle
 {
+    /** The limiter of `phil/rate-limit-bundle` the bundle declares for the pastes, whose capacity is in lines. */
+    public const string PASTE_LIMITER = 'phil_commerce_quick_order.paste';
+
+    /** The limiter the bundle declares for the scans. */
+    public const string SCAN_LIMITER = 'phil_commerce_quick_order.scan';
+
+    /** The pastes of the most lines a paste may hold that a buyer makes in a minute; shorter ones weigh less. */
+    public const int PASTES_PER_MINUTE = 30;
+
+    public const int SCANS_PER_MINUTE = 120;
+
     #[Override]
     protected string $extensionAlias = 'phil_commerce_quick_order';
 
@@ -63,6 +75,24 @@ final class PhilCommerceQuickOrderBundle extends AbstractBundle
     public function build(ContainerBuilder $container): void
     {
         $container->addCompilerPass(new QuickOrderRateLimitPass());
+    }
+
+    /**
+     * Declares the limiters of the pastes and the scans before `phil/rate-limit-bundle` reads its configuration, as
+     * any of its limiters: kept in its cache pool, under its lock, counted per signed-in buyer or per address. The
+     * application's own declaration of the same name is merged over this one.
+     */
+    #[Override]
+    public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
+    {
+        if (!$builder->hasExtension('phil_rate_limit')) {
+            return;
+        }
+
+        $builder->prependExtensionConfig('phil_rate_limit', ['limiters' => [
+            self::PASTE_LIMITER => ['policy' => 'sliding_window', 'limit' => self::PASTES_PER_MINUTE * QuickOrder::MAX_LINES, 'interval' => '1 minute', 'key' => 'user_or_ip'],
+            self::SCAN_LIMITER => ['policy' => 'sliding_window', 'limit' => self::SCANS_PER_MINUTE, 'interval' => '1 minute', 'key' => 'user_or_ip'],
+        ]]);
     }
 
     #[Override]
@@ -108,11 +138,11 @@ final class PhilCommerceQuickOrderBundle extends AbstractBundle
                     ->defaultValue(ShoppingLists::MAX_LISTS)
                 ->end()
                 ->arrayNode('rate_limits')
-                    ->info('The limiters of phil/rate-limit-bundle the buyers count against, per request; none counts nothing.')
+                    ->info('The limiters of phil/rate-limit-bundle the buyers count against, per request: by default those the bundle declares; null counts nothing.')
                     ->addDefaultsIfNotSet()
                     ->children()
-                        ->scalarNode('paste')->info('The limiter of a paste, previewed or applied.')->defaultNull()->end()
-                        ->scalarNode('scan')->info('The limiter of a scan.')->defaultNull()->end()
+                        ->scalarNode('paste')->info('The limiter of a paste, previewed or applied, which consumes one per line.')->defaultValue(self::PASTE_LIMITER)->end()
+                        ->scalarNode('scan')->info('The limiter of a scan.')->defaultValue(self::SCAN_LIMITER)->end()
                     ->end()
                 ->end()
             ->end();
@@ -157,7 +187,7 @@ final class PhilCommerceQuickOrderBundle extends AbstractBundle
 
         if (null !== $config['rate_limits']['paste'] || null !== $config['rate_limits']['scan']) {
             if (!$this->hasBundle($builder, 'PhilRateLimitBundle')) {
-                throw new InvalidConfigurationException('phil_commerce_quick_order.rate_limits counts against the limiters of phil/rate-limit-bundle: register PhilRateLimitBundle too.');
+                throw new InvalidConfigurationException('phil_commerce_quick_order.rate_limits counts pastes and scans against the limiters of phil/rate-limit-bundle: register PhilRateLimitBundle too, or set rate_limits.paste and rate_limits.scan to null to count nothing.');
             }
 
             $services->set(RateLimitThrottle::class)->args([new Reference(RateLimitEnforcer::class), new Reference('request_stack'), $config['rate_limits']]);

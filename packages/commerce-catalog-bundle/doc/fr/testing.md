@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f46e396019d36d3f53fa9b2776f8d0e1907d6c13ad00ddd4a19bc12c2c949e44 -->
+<!-- phil-dev source-sha256=38d8e57417bc9d3815f8eeaed8d0f73da51cc5ec5d907c7eac2e72347032fa81 -->
 # Tests
 
 ## Comment le module est testé
@@ -15,6 +15,7 @@
 | `PriceBookOrderMigration` | Une table classée par `priority` construite, migrée et comparée au mappage ; l'ordre des grilles gardé, retirées comprises ; une table vide ; une seconde exécution qui ne change rien — sur SQLite dans la suite unitaire, sur MySQL 8 et PostgreSQL 17 dans la suite d'intégration |
 | `ProductAvailability` | L'offre d'un produit dans un canal, celle d'une variante rendue plus stricte par celle de sa famille, une famille laissée à son lien direct, une famille disparue, les autres types laissés aux autres ; un produit non commandable refusé par un vrai `OrderModifier` et répondu par `SellableOffers` |
 | `DbalProductListing` | La sélection d'un canal ou de tous les canaux, l'offre la plus stricte d'une variante et de sa famille, ce que seul son lien direct atteint jamais listé, une rangée stockée commandable sans son prix lue comme non commandable, les familles omises sur demande, le curseur à travers les pages et les lots, les deux sens, dix lots au plus, les noms le long de la chaîne des locales, les bornes d'une page, le début du prix de base et le prix de référence lus dans la rangée, aucun pour une rangée à qui il en manque une partie, un prix qui n'est pas un entier lu comme sa partie entière ou zéro sur SQLite — sur SQLite dans la suite unitaire, sur MySQL 8 et PostgreSQL 17 dans la suite d'intégration |
+| `DbalGtinIndex`, `GtinIndexListener`, `RebuildGtinIndexCommand` | La table que crée l'outil de schéma, le SKU octet par octet sur MySQL ; un produit trouvé par son GTIN écrit comme un EAN, un UPC ou un ISBN, espaces et traits d'union ignorés, chaque attribut nommé lu, un GTIN donné deux fois indexé une fois, ce qui n'est pas un GTIN laissé de côté ; des SKU qui ne diffèrent que par la casse distingués ; l'index qui suit les produits que l'ORM écrit, change et retire, les autres entités laissées tranquilles ; la reconstruction par lots, la commande — sur SQLite dans la suite unitaire, avec des attributs qui ne sont pas du JSON, sur MySQL 8 et PostgreSQL 17 dans la suite d'intégration |
 | `CatalogProductSource`, `ProductFeeds`, la commande et le *handler* | Chaque champ lu dans les attributs, les axes et les gabarits, le prix soldé tiré des grilles de prix quand il est plus bas, la disponibilité d'un produit non commandable, un produit listé sans son prix omis, un article que le flux ne peut pas porter omis et journalisé, les pages lues, les flux publiés par nom, par le message et par la commande, un flux inconnu ou non accessible en écriture signalé |
 | `ProductFeedController`, `config/routes.php` | Le fichier d'un flux avec son type de média, `nosniff`, `Last-Modified`, son étiquette d'entité et son `max_age` ; `304` sur l'étiquette ou la date renvoyée ; un flux non déclaré, pas encore publié ou un répertoire introuvable ; le chemin, l'exigence et les méthodes de la route |
 | `ProductTexts`, `ProductSellables` | Les noms lus le long d'une chaîne de repli à partir des traductions stockées, une traduction écrite dans sa propre locale, les lignes décrites dans la locale de l'acheteur, les familles jamais vendues |
@@ -32,8 +33,9 @@ communautaires à partir d'une commande que nomme le `OrderPurchased` du noyau, 
 en réclame une dans une transaction, et publie le flux de sa configuration à partir du catalogue stocké. Quand le module
 est installé seul, là où FrameworkBundle est un prérequis de développement, la suite est sautée.
 
-La suite d'intégration, `tests/Integration`, exécute `PriceBookOrderMigration` et `DbalProductListing` sur MySQL 8 et PostgreSQL 17
-quand `PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL` nomment un serveur, et est sautée autrement :
+La suite d'intégration, `tests/Integration`, exécute `PriceBookOrderMigration`, `DbalProductListing` et
+`DbalGtinIndex` sur MySQL 8 et PostgreSQL 17 quand `PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL` nomment un
+serveur, et est sautée autrement :
 
 ```sh
 eval "$(vendor/bin/phil-dev services env)"

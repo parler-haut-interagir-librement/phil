@@ -54,6 +54,20 @@ final class RateLimitThrottleTest extends TestCase
         $throttle->hold(ThrottledAction::Scan);
     }
 
+    public function testAPasteConsumesWhatItWeighs(): void
+    {
+        $throttle = $this->throttle(['paste' => 'paste', 'scan' => null]);
+        $this->requests->push(Request::create('/cart/quick-order', 'POST', server: ['REMOTE_ADDR' => '203.0.113.7']));
+        $throttle->hold(ThrottledAction::Paste, 2);
+
+        try {
+            $throttle->hold(ThrottledAction::Paste);
+            self::fail('The paste of two lines took the whole minute.');
+        } catch (TooManyRequests $tooManyRequests) {
+            self::assertSame(0, $tooManyRequests->decision->remaining);
+        }
+    }
+
     public function testEachClientCountsApart(): void
     {
         $throttle = $this->throttle(['paste' => null, 'scan' => 'scan']);

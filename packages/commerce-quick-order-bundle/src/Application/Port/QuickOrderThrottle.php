@@ -17,7 +17,9 @@ interface QuickOrderThrottle
     /**
      * Counts one action of the buyer, and refuses it past their rate.
      *
+     * @param int $amount what the action weighs, one or more: a paste, its lines; a scan, one
+     *
      * @throws Throwable the implementation's refusal, which the application answers, `429 Too Many Requests` for HTTP
      */
-    public function hold(ThrottledAction $action): void;
+    public function hold(ThrottledAction $action, int $amount = 1): void;
 }

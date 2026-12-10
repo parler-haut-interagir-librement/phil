@@ -79,9 +79,8 @@ final readonly class QuickOrder
     public function preview(Order $cart, string $pasted, PasteMode $mode): QuickOrderPreview
     {
         $this->checkCart($cart);
-        $this->throttle?->hold(ThrottledAction::Paste);
 
-        return $this->previewOf($cart, $this->lookUp($this->pasted($pasted)), $mode);
+        return $this->previewOf($cart, $this->lookUp($this->heldPaste($pasted)), $mode);
     }
 
     /**
@@ -92,9 +91,8 @@ final readonly class QuickOrder
     public function apply(Order $cart, string $pasted, PasteMode $mode, DateTimeImmutable $at, array $choices = []): array
     {
         $this->checkCart($cart);
-        $this->throttle?->hold(ThrottledAction::Paste);
 
-        return $this->applyPreview($cart, $this->previewOf($cart, $this->lookUp($this->pasted($pasted), $choices), $mode), $at);
+        return $this->applyPreview($cart, $this->previewOf($cart, $this->lookUp($this->heldPaste($pasted), $choices), $mode), $at);
     }
 
     /**
@@ -161,11 +159,18 @@ final readonly class QuickOrder
     }
 
     /**
+     * The lines of a paste, once the buyer's rate allows them.
+     *
      * @return list<WantedLine>
      */
-    private function pasted(string $text): array
+    private function heldPaste(string $text): array
     {
-        return array_map(WantedLine::pasted(...), PastedText::parse($text, $this->maxLines, $this->maxBytes)->lines);
+        $wanted = array_map(WantedLine::pasted(...), PastedText::parse($text, $this->maxLines, $this->maxBytes)->lines);
+        // Each line is a lookup in the catalogue: a paste weighs its lines, so that one long paste costs what as many
+        // short ones do. A paste with no line still counts once.
+        $this->throttle?->hold(ThrottledAction::Paste, max(1, \count($wanted)));
+
+        return $wanted;
     }
 
     /**

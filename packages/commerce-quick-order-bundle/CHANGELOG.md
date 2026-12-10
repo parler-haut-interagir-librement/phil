@@ -14,13 +14,22 @@ The next version is 0.1.1-alpha.
 
 - Pastes and scans held to each buyer's rate: `QuickOrder` takes an `Application\Port\QuickOrderThrottle`, which counts
   each paste, previewed or applied, and each scan, as a `Domain\ThrottledAction`, before anything is looked up; shopping
-  lists and past orders are not counted. `Infrastructure\RateLimit\RateLimitThrottle` counts against the limiters of
-  `phil/rate-limit-bundle` for the main request, its refusal that bundle's `TooManyRequests` (429 with `Retry-After`);
-  nothing is counted outside a request. The configuration's `rate_limits.paste` and `rate_limits.scan` name the
-  limiters, none by default; a limiter named needs `PhilRateLimitBundle` and must be one it declares, or the build
+  lists and past orders are not counted. A paste weighs its non-blank lines, one at least, and is read before it is
+  counted, so that a paste too long is refused without counting. `Infrastructure\RateLimit\RateLimitThrottle` counts
+  against the limiters of `phil/rate-limit-bundle` for the main request, its refusal that bundle's `TooManyRequests`
+  (429 with `Retry-After`); nothing is counted outside a request.
+- The bundle declares two limiters in the configuration of `phil/rate-limit-bundle`, over a sliding minute, per
+  signed-in buyer or else per address: `phil_commerce_quick_order.paste`, 15 000 lines — 30 pastes of 500 lines —, and
+  `phil_commerce_quick_order.scan`, 120 scans. The configuration's `rate_limits.paste` and `rate_limits.scan` name
+  them by default; another limiter, or `~` for none, can be named instead, and a limiter of the same name declared by
+  the application is merged over the bundle's. A limiter named must be one `PhilRateLimitBundle` declares, or the build
   stops (`QuickOrderRateLimitPass`).
 
 ### Changed
+
+- `phil/rate-limit-bundle` and `symfony/http-foundation` are required: pastes and scans are limited by default, and
+  without `PhilRateLimitBundle` registered the container build stops unless `rate_limits.paste` and `rate_limits.scan`
+  are both `~`.
 
 - Without `gtin_index`, the catalogue lookup reads the `GtinIndex` service when there is one: the `DbalGtinIndex` that
   `phil/commerce-catalog-bundle` 0.1.5-alpha declares, so that GTINs and ISBNs are found with no configuration.

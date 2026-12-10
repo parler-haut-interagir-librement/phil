@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c6efd9b74e78d2082ed1065e25a1911932d618941694f2440798e94020f7faa5 -->
+<!-- phil-dev source-sha256=eeecdbb93c592ebf7c1ac139a3a0af89b1475007e78602d4bc37a69708e040fa -->
 # Points d'extension
 
 ## `Application\Port\CodeLookup`
@@ -16,10 +16,11 @@ trouvent les mêmes produits.
 
 ## `Application\Port\QuickOrderThrottle`
 
-Tient l'acheteur à un débit avant que `QuickOrder` cherche un collage ou une lecture : `hold(ThrottledAction)` compte une
-action et lève une exception au-delà du débit, avant toute recherche. `Infrastructure\RateLimit\RateLimitThrottle`
-consomme les limiteurs de `phil/rate-limit-bundle` que nomme `rate_limits` ; une application qui limite à sa façon passe
-le sien à `QuickOrder`.
+Tient l'acheteur à un débit avant que `QuickOrder` cherche un collage ou une lecture :
+`hold(ThrottledAction $action, int $amount = 1)` compte une action et lève une exception au-delà du débit, avant toute
+recherche. `$amount` est ce que pèse l'action : un collage, ses lignes non vides, une au moins ; une lecture, un.
+`Infrastructure\RateLimit\RateLimitThrottle` consomme les limiteurs de `phil/rate-limit-bundle` que nomme
+`rate_limits` ; une application qui limite à sa façon passe le sien à `QuickOrder`.
 
 ## `Domain\Contract\ShoppingListRepository`
 

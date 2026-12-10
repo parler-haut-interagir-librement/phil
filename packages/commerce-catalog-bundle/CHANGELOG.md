@@ -19,7 +19,7 @@ The next version is 0.1.5-alpha.
   updates and removes, and adds the table to the ORM's schema: generate the migration with `doctrine:migrations:diff`.
   The command `phil:commerce-catalog:rebuild-gtin-index` fills it from the products already stored. The option
   `quick_order.gtin_attributes` names the attributes read, `gtin` by default; a value that is no GTIN nor ISBN is left
-  out.
+  out. The index is tested on SQLite, MySQL 8 and PostgreSQL 17, SKUs that differ only by case told apart on each.
 - Struck prices in lists: `ListedProduct` carries `pricedSince` and `referencePrice`, which `DbalProductListing` reads
   from the same row, and `basePriceUntil()`; `StruckPrices::of()` takes a `ListedProduct` as well as a `Product`, and
   strikes through beside it the price it would beside the product, without loading the entity.
