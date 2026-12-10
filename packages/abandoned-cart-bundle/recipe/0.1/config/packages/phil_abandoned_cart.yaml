@@ -1,0 +1,14 @@
+# One reminder of a cart left behind, by phil/abandoned-cart-bundle. See
+# vendor/phil/abandoned-cart-bundle/doc/installation.md for every option.
+phil_abandoned_cart:
+    # Off until the sender and the way reminders leave are given: the bundle refuses to start without a sender (CASL)
+    # and needs a ReminderSender, the application's or the one of phil/notifications-bundle below.
+    enabled: false
+    # sender:
+    #     name: Dice Shop
+    #     mailing_address: 1 Main Street, Montréal QC H2X 1Y4
+    #     contact: https://shop.example/contact
+    # notifications:
+    #     enabled: true
+    #     reopen_route: shop_cart_reopen
+    #     unsubscribe_route: shop_cart_unsubscribe
