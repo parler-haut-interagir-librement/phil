@@ -8,6 +8,7 @@ use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
 use Phil\CommerceBundle\Application\Channels;
 use Phil\CommerceBundle\Application\ConfiguredTaxRates;
 use Phil\CommerceBundle\Application\Contract\OrderShipments;
+use Phil\CommerceBundle\Application\Contract\SellableStock;
 use Phil\CommerceBundle\Application\Contract\StockCommitments;
 use Phil\CommerceBundle\Application\DeferredSales;
 use Phil\CommerceBundle\Application\LineOptions;
@@ -130,6 +131,7 @@ final class PhilCommerceBundleTest extends TestCase
         self::assertSame([PhilCommerceBundle::SELLABLE_OPTIONS_TAG => [[]]], $autoconfigured[SellableOptions::class]->getTags());
         self::assertSame([PhilCommerceBundle::OPTION_DRAWER_TAG => [[]]], $autoconfigured[OptionDrawer::class]->getTags());
         self::assertSame([PhilCommerceBundle::STOCK_COMMITMENTS_TAG => [[]]], $autoconfigured[StockCommitments::class]->getTags());
+        self::assertSame([PhilCommerceBundle::SELLABLE_STOCK_TAG => [[]]], $autoconfigured[SellableStock::class]->getTags());
     }
 
     public function testDeferredSalesGoThroughTheTaggedCommitmentsAndTheirDoctrineStore(): void

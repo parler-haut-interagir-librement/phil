@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Phil\CommerceCatalogBundle\Infrastructure\Doctrine;
 
+use DateTimeImmutable;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
+use Doctrine\DBAL\Types\Types;
 use InvalidArgumentException;
 use Override;
 use Phil\CommerceBundle\Domain\Channel\Offer;
@@ -15,6 +17,7 @@ use Phil\CommerceCatalogBundle\Application\Contract\ProductListing;
 use Phil\CommerceCatalogBundle\Application\ListedProduct;
 use Phil\CommerceCatalogBundle\Application\ProductPage;
 use Phil\CommerceCatalogBundle\Domain\Product\ProductKind;
+use Phil\CommerceCatalogBundle\Domain\ValueObject\ReferencePrice;
 use Phil\LocaleDimensions\DeclaredLocales;
 use Phil\LocaleDimensions\Exception\InvalidLocaleDimension;
 use Phil\LocaleDimensions\Locale;
@@ -24,8 +27,8 @@ use SortDirection;
 
 /**
  * `ProductListing` on DBAL, without entities, so that a list of any length is read in the memory of a page: the rows of
- * `phil_commerce_catalog_product`, each joined to its family's, read by SKU from the cursor on, then the names of the
- * page in the locale asked, in one query.
+ * `phil_commerce_catalog_product`, each joined to its family's, read by SKU from the cursor on with what a struck price
+ * needs, then the names of the page in the locale asked, in one query.
  *
  * Active, listed products are read in batches of the page's size; a channel's selection, kept as JSON, is
  * then checked on each row. A page reads ten batches at most: a channel that sells few of many products may get a short
@@ -85,6 +88,7 @@ final readonly class DbalProductListing implements ProductListing
     {
         $query = $this->connection->createQueryBuilder()
             ->select('p.sku', 'p.kind', 'p.name', 'p.price', 'p.currency', 'p.tax_category', 'p.attributes', 'p.orderable', 'p.price_shown', 'p.channels', 'p.family', 'p.options', 'p.axes')
+            ->addSelect('p.priced_since', 'p.reference_price', 'p.reference_charged_from', 'p.reference_charged_until')
             ->addSelect('f.active AS family_active', 'f.visibility AS family_visibility', 'f.orderable AS family_orderable', 'f.price_shown AS family_price_shown', 'f.channels AS family_channels')
             ->from(self::TABLE, 'p')
             ->leftJoin('p', self::TABLE, 'f', 'f.sku = p.family')
@@ -126,18 +130,50 @@ final readonly class DbalProductListing implements ProductListing
             $offer = $offer->stricter(Offer::of(Visibility::Listed, $this->flag($row['family_orderable']) && $this->flag($row['family_price_shown']), $this->flag($row['family_price_shown'])));
         }
 
+        $currency = Currency::of($this->text($row['currency']));
+
         return new ListedProduct(
             $this->text($row['sku']),
             ProductKind::from($this->text($row['kind'])),
             $this->text($row['name']),
-            Money::of($this->integer($row['price']), Currency::of($this->text($row['currency']))),
+            Money::of($this->integer($row['price']), $currency),
             $this->text($row['tax_category']),
             $offer,
             $this->sorted($this->map($row['attributes'])),
             null === $row['family'] ? null : $this->text($row['family']),
             $this->map($row['options']),
             $axes,
+            $this->moment($row['priced_since']),
+            $this->referencePrice($row, $currency),
         );
+    }
+
+    /**
+     * The reference price of a row, as `Product::referencePrice()` reads it: `null` unless its price and both its
+     * moments are kept.
+     *
+     * @param array<string, mixed> $row
+     */
+    private function referencePrice(array $row, Currency $currency): ?ReferencePrice
+    {
+        $from = $this->moment($row['reference_charged_from']);
+        $until = $this->moment($row['reference_charged_until']);
+
+        if (null === $row['reference_price'] || !$from instanceof DateTimeImmutable || !$until instanceof DateTimeImmutable) {
+            return null;
+        }
+
+        return ReferencePrice::of(Money::of($this->integer($row['reference_price']), $currency), $from, $until);
+    }
+
+    /**
+     * A moment kept in UTC by the type `datetime_utc_immutable`, as the ORM reads it back.
+     */
+    private function moment(mixed $value): ?DateTimeImmutable
+    {
+        $moment = $this->connection->getConfiguration()->getTypeProvider()->get(Types::DATETIME_UTC_IMMUTABLE)->convertToPHPValue($value, $this->connection->getDatabasePlatform());
+
+        return $moment instanceof DateTimeImmutable ? $moment : null;
     }
 
     /**

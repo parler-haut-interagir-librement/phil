@@ -21,6 +21,11 @@ The next version is 0.5.0-alpha: a minor bump, since an order's total changes on
   goods it carries. The charge is shared among the tax categories of the lines that ship, in proportion to their bases,
   the leftover cents to the largest remainders; each share is taxed with its category's rates, in `Tax` adjustments
   without a line, of origin `shipping`. Requires `phil/tax`.
+- `Stock` implements the core's `SellableStock` and is tagged `phil_commerce.sellable_stock`: the cart review asks it
+  whether the open locations still hold the units of a product the cart holds, as `reserve()` would take them, and a
+  cart it no longer covers is not placed. A SKU tracked at no open location, one that allows backorders, and any
+  sellable but a product are always covered; what the order already holds — an order reopened — counts. Requires
+  `phil/commerce-bundle` 0.5.6.
 
 ### Changed
 

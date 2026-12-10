@@ -231,10 +231,12 @@ final class PhilCommerceLogisticsBundle extends AbstractBundle
         $services->set(InventoryValue::class)->autowire();
         $services->alias(InventoryValuation::class, InventoryValue::class)->public();
         $this->loadCosting($config, $container);
-        // Shipped units are announced on the application's event dispatcher, when it has one.
+        // Shipped units are announced on the application's event dispatcher, when it has one; the core's cart review
+        // asks it whether a cart's products are still in stock.
         $services->set(Stock::class)->autowire()
             ->arg('$dispatcher', service('event_dispatcher')->nullOnInvalid())
             ->arg('$costing', service(Costing::class)->nullOnInvalid())
+            ->tag('phil_commerce.sellable_stock')
             ->public();
         // An order leaves once its payments cover it, or once one of the application's authorizations says so; nobody
         // forces a shipment until the application aliases its own ShipmentForcing. A forced shipment is announced. A

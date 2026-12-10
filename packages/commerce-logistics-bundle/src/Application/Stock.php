@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Phil\CommerceLogisticsBundle\Application;
 
 use DateTimeImmutable;
+use Override;
+use Phil\CommerceBundle\Application\Contract\SellableStock;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Order\OrderState;
+use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
 use Phil\CommerceLogisticsBundle\Domain\Cost\VarianceReason;
 use Phil\CommerceLogisticsBundle\Domain\Event\ShippedLine;
 use Phil\CommerceLogisticsBundle\Domain\Event\UnitsShipped;
@@ -33,9 +36,10 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  * first open location and leaves once goods are received. With `ConventionStock`, the convention items of an order
  * placed online while a convention is near go to print instead. Units that leave are announced by `UnitsShipped`,
  * when an event dispatcher is given. With `Costing`, each movement moves the value of the stock with it, and a
- * customer return comes back at the cost it left at. Nothing is committed here.
+ * customer return comes back at the cost it left at. The core's cart review asks it, through `SellableStock`, whether
+ * a cart's products are still in stock. Nothing is committed here.
  */
-final readonly class Stock
+final readonly class Stock implements SellableStock
 {
     public function __construct(
         private LocationRepository $locations,
@@ -187,6 +191,32 @@ final readonly class Stock
         }
 
         return $available;
+    }
+
+    /**
+     * Whether `reserve()` would still take the units of a product a cart holds: a SKU tracked at no open location, or
+     * that allows backorders, is always covered; so is any sellable but a product. What the order already holds — an
+     * order reopened — counts as available to it.
+     */
+    #[Override]
+    public function covers(SellableReference $reference, int $quantity, Order $order): bool
+    {
+        $sku = $reference->id;
+        $levels = 'product' === $reference->type ? $this->openLevels([$sku])[$sku] ?? [] : [];
+
+        if ([] === $levels || $this->allowsBackorders($sku)) {
+            return true;
+        }
+
+        $available = array_sum(array_map(static fn (StockLevel $level): int => $level->available(), $levels));
+
+        foreach ($this->held($order->number) as [$reservation]) {
+            if ($reservation->sku === $sku) {
+                $available += $reservation->remaining();
+            }
+        }
+
+        return $quantity <= $available;
     }
 
     /**

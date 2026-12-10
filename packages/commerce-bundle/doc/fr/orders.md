@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7659f4bb9add550df7f5e0c2a230893931040f517777875fff1f822aabd3a771 -->
+<!-- phil-dev source-sha256=955824da15e85e0382f6ec950cd6657ecb90c86ce40265cf8cf3ee5ecbcf5d28 -->
 # Commandes
 
 Une commande se construit ligne par ligne, puis ses ajustements sont recalculés par les processeurs de commande. Le
@@ -157,15 +157,19 @@ $modifier->place($cart, $clock->now());
 | Sorte | Trouvé quand | Gardé jusqu'à ce que |
 |---|---|---|
 | `PriceChanged` | Le prix unitaire de la ligne, redemandé pour toute sa quantité, diffère de celui qu'elle porte : la ligne prend le nouveau prix | L'acheteur en prenne acte, `acknowledgePriceChanges()`, ou que le prix revienne à celui que l'acheteur a vu |
-| `Unavailable` | Le résolveur ne connaît plus l'identifiant de la ligne — retirée —, ou le canal de la commande ne laisse plus une commande la porter — en rupture, hors de la sélection | La ligne soit retirée, ou de nouveau vendue à la revue suivante |
+| `Unavailable` | Aucun résolveur ne vend le type de la ligne, le résolveur ne connaît plus son identifiant — retirée —, le canal de la commande ne laisse plus une commande la porter — hors de la sélection —, ou un `SellableStock` ne couvre plus les unités de toutes les lignes qui la vendent — en rupture | La ligne soit retirée, ou de nouveau vendue à la revue suivante |
 | `PaymentMethodWithdrawn` | Le moyen choisi n'est ni celui d'une passerelle enregistrée ni l'un de `offline_payments` | Un autre moyen soit choisi, ou que le moyen soit de nouveau accepté à la revue suivante |
 
 - **Le prix que l'acheteur a vu reste** : un prix qui change deux fois garde le premier comme `seenPrice`, si bien que
   l'acheteur compare le nouveau prix avec ce qu'il a accepté en dernier, jamais avec un prix qu'il n'a pas vu.
 - **`place()` revoit d'abord** : les problèmes qu'elle trouve sont gardés sur le panier, et `OrderLocked` les nomme ;
   l'application enregistre le panier, pour qu'ils restent, et les montre.
-- **Une ligne d'un type qu'aucun résolveur ne vend reste telle que l'application l'a tarifée** : une ligne ajoutée
-  directement par `Order::add()`, hors du modificateur, relève de l'application.
+- **Une ligne d'un type qu'aucun résolveur ne vend n'est plus vendue** : une ligne ajoutée directement par
+  `Order::add()`, hors du modificateur, n'est passée qu'une fois qu'un résolveur vend son type — l'application en
+  enregistre un pour ce qu'elle tarife elle-même.
+- **Le stock est demandé une fois par vendable**, avec les unités de toutes ses lignes, par les services étiquetés
+  `phil_commerce.sellable_stock` ([extension-points.md](extension-points.md#sellablestock)) : avec le module de
+  logistique, un produit que ses emplacements ouverts ne détiennent plus, sauf s'il accepte les commandes en attente.
 - **Sans `PaymentMethods`**, comme lorsque `OrderModifier` est construit à la main sans lui, le moyen choisi n'est pas
   revu. Le paquet l'enregistre avec les passerelles étiquetées `phil_commerce.payment_gateway` et
   `phil_commerce.offline_payments`.

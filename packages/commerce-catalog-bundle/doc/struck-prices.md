@@ -47,8 +47,11 @@ rule holds; otherwise the page shows its price alone.
 | Charged until `$at` at the latest | A price still to come was never charged |
 | Charged for `minimum_days` at least, 180 by default, within the `window_days` before `$at`, 365 by default | A price charged for a day only inflates the saving, and a price left long ago is not the ordinary price any more |
 
-`of(Product, Money $shown, DateTimeImmutable $at, ?DateTimeImmutable $reducedSince)` tries the base price until the
-reduction started, when the page gives that start, then the reference price recorded: the first one `strike()` keeps.
+`of(Product|ListedProduct, Money $shown, DateTimeImmutable $at, ?DateTimeImmutable $reducedSince)` tries the base
+price until the reduction started, when the page gives that start, then the reference price recorded: the first one
+`strike()` keeps. A list gives the `ListedProduct` that `ProductListing` read: it carries `pricedSince` and
+`referencePrice` from the product's row, and `basePriceUntil()`, so the same price is struck through beside it without
+loading the entity.
 The days come from the configuration ([configuration.md](configuration.md)): 1 or more, and the window as long as the
 minimum at least. The defaults are the time test of the Competition Bureau's guidelines on ordinary selling prices: a
 price charged in good faith for six months within the twelve before the price shown. A shop that holds to a stricter

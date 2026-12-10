@@ -1,13 +1,13 @@
-<!-- phil-dev source-sha256=09bdc1b88373f7dac26ca3f941523988f630d9c553d13708664ef29a15715ddd -->
+<!-- phil-dev source-sha256=d57c1e9521ddf908721c678fafefb2f284f09c8afaf237cc5af63a8e54967856 -->
 # Points d'extension
 
-Seize ports. Les modules et l'application se branchent aux neuf que l'autoconfiguration étiquette, que lisent
+Dix-sept ports. Les modules et l'application se branchent aux dix que l'autoconfiguration étiquette, que lisent
 `OrderModifier`, `Payments`, `LineOptions`, `OptionDraws`, `DeferredSales` et `DocumentRegister` ; les sept autres sont
 des alias, que l'application fait pointer vers ses propres adaptateurs ou laisse sur ceux du bundle (voyez
-[installation.md](installation.md)). `StockCommitments`, `DocumentTypes`, `DocumentSeries`, `PaymentLock`,
-`TransitionForcing` et `OrderShipments` vivent dans `Phil\CommerceBundle\Application\Contract`, les autres dans
-`Phil\CommerceBundle\Application\Port`. Les contrats de stockage du domaine, les événements et ce sur quoi s'appuie un
-module de retours les suivent.
+[installation.md](installation.md)). `StockCommitments`, `SellableStock`, `DocumentTypes`, `DocumentSeries`,
+`PaymentLock`, `TransitionForcing` et `OrderShipments` vivent dans `Phil\CommerceBundle\Application\Contract`, les
+autres dans `Phil\CommerceBundle\Application\Port`. Les contrats de stockage du domaine, les événements et ce sur quoi
+s'appuie un module de retours les suivent.
 
 | Port | Étiquette | Utilisé par | But |
 |---|---|---|---|
@@ -20,6 +20,7 @@ module de retours les suivent.
 | `SellableOptions` | `phil_commerce.sellable_options` | `LineOptions`, pour `OrderModifier` et `OptionSupplementProcessor` | Les options de ce qui est vendu |
 | `OptionDrawer` | `phil_commerce.option_drawer` | `OptionDraws`, une fois la commande payée | Tire la valeur d'une option pour une unité |
 | `StockCommitments` | `phil_commerce.stock_commitments` | `DeferredSales`, quand une vente différée retient ou libère son stock | Retient et libère le stock d'une commande payée plus tard |
+| `SellableStock` | `phil_commerce.sellable_stock` | `OrderModifier::review()`, avant qu'un panier soit passé | Si le stock couvre encore ce que porte un panier |
 | `TaxRateResolver` | — (alias ; `ConfiguredTaxRates` par défaut) | `TaxOrderProcessor` | Les taux qui s'appliquent à une vente |
 | `PaymentAttemptStateStore` | — (alias) | l'application, autour de `PaymentAttemptLimiter` | Un état du limiteur par clé, avec une durée de vie |
 | `DocumentNumbering` | — (alias ; `DoctrineDocumentNumbering` avec DoctrineBundle) | `Receipts` | Le prochain numéro d'une série de documents |
@@ -210,6 +211,26 @@ final readonly class Reservations implements StockCommitments
     }
 }
 ```
+
+## `SellableStock`
+
+`Phil\CommerceBundle\Application\Contract\SellableStock` dit si le stock couvre encore ce qu'un panier porte d'un
+vendable, pour la revue qui précède son passage ([orders.md](orders.md#problèmes-du-panier)). Le module de logistique
+l'implémente avec son `Stock` ; un vendable qu'aucun service étiqueté ne suit est toujours couvert.
+
+| Méthode | Contrat |
+|---|---|
+| `covers(SellableReference $reference, int $quantity, Order $order): bool` | `true` quand le stock couvre `$quantity` unités de la référence ; `false` garde un problème `Unavailable` sur chaque ligne qui la vend |
+
+Invariants :
+
+- **`true` pour une référence qu'il ne suit pas** : un téléchargement, un service, le vendable d'un autre module.
+  Plusieurs stocks s'additionnent, et une ligne n'est plus vendue dès que l'un dit `false`.
+- **La référence vient sans la configuration d'une ligne, la quantité sur toutes les lignes** : deux lignes
+  configurées d'un même produit partagent son stock et sont demandées une fois ensemble.
+- **Ce que la commande retient déjà compte comme couvert** : une commande passée rouverte pour être modifiée retient
+  encore ses réservations, qui ne doivent pas la refuser.
+- Il lit, jamais ne réserve : réserver revient au module de logistique une fois la commande passée.
 
 ## `TaxRateResolver`
 

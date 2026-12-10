@@ -86,6 +86,7 @@ $page = $listing->page('web', after: null, limit: 50, locale: 'fr');
 
 foreach ($page->products as $product) { // ListedProduct
     // $product->sku, ->name, ->price, ->offer, ->value('colour')
+    $struck = $struckPrices->of($product, $product->price, $clock->now()); // a price actually charged, or null
 }
 
 $next = $listing->page('web', after: $page->next, limit: 50, locale: 'fr'); // none once $page->next is null
@@ -103,7 +104,9 @@ $next = $listing->page('web', after: $page->next, limit: 50, locale: 'fr'); // n
 A product is listed when it is active, in the channel's selection, and neither it nor its family is hidden; it comes
 with the stricter of the two levels. Active products that are not hidden are read in batches of the page's size and
 the selection, kept as JSON, is checked on each row; a page reads ten batches at most, so a channel that sells few of
-many products may get a short page, whose cursor still reads on. The names of a page come in one query.
+many products may get a short page, whose cursor still reads on. The names of a page come in one query. Each product
+carries, from its row, since when its base price is charged and its reference price: `StruckPrices` strikes through
+beside it the price it would beside the entity ([struck-prices.md](struck-prices.md)).
 
 A product is withdrawn rather than deleted, so that the orders and receipts that name it keep their meaning.
 

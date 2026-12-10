@@ -337,11 +337,7 @@ final class Product implements Translatable
      */
     public function basePriceUntil(DateTimeImmutable $reducedSince): ?ReferencePrice
     {
-        if (!$this->pricedSince instanceof DateTimeImmutable || $reducedSince <= $this->pricedSince || 0 === $this->priceMinorUnits) {
-            return null;
-        }
-
-        return ReferencePrice::of($this->price, $this->pricedSince, $reducedSince);
+        return ReferencePrice::baseUntil($this->price, $this->pricedSince, $reducedSince);
     }
 
     public function classify(string $taxCategory): void

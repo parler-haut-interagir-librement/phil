@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2cf4e0548c59fc08ee05f70db0597ccd11a78b3f80c980a6f00e77bb54573d4f -->
+<!-- phil-dev source-sha256=675d459691314314bd1f8c9b71cfdbe8ac1f117992895c91f9d504ffe902c0a8 -->
 <!-- phil-dev source-sha256=0 -->
 # Tests
 
@@ -13,7 +13,7 @@
 | `PurchaseLine` | Le coût unitaire et le propriétaire reportés à la réception, des *SKU* numériques, des lignes d'unités seules qui ne stockent rien, chaque borne d'une ligne |
 | `Costing`, `CostLayer`, `CostShare`, `ShopUnitsFirst` | Les deux méthodes par les réceptions, les expéditions, les comptages, les ajustements, les transferts et les retours ; les coûts d'approche répartis à l'unité mineure près, leurs restes, par unités quand aucune ligne ne coûte rien ; les unités sans coût ; les retours au coût auquel ils sont partis ; les unités en consignation hors de toute couche de valeur ; le `StockOwnership` d'une application interrogé et ses mauvaises réponses refusées |
 | `DeliveryMethod` | Chaque règle, les zones et la devise desservies, le seuil de gratuité |
-| `Stock` | Le journal de chaque mouvement, les emplacements inconnus et identiques, les emplacements fermés, les réservations par priorité, les pénuries qui ne réservent rien, la libération et l'expédition une seule fois, les commandes en attente réservées au premier emplacement ouvert et expédiées seulement une fois reçues, rien déplacé quand un niveau manque d'unités en main |
+| `Stock` | Le journal de chaque mouvement, les emplacements inconnus et identiques, les emplacements fermés, les réservations par priorité, les pénuries qui ne réservent rien, la libération et l'expédition une seule fois, les commandes en attente réservées au premier emplacement ouvert et expédiées seulement une fois reçues, rien déplacé quand un niveau manque d'unités en main ; un panier couvert tant que les emplacements ouverts détiennent ses unités, ce que retient une autre commande non compté et ce que retient la commande comptée, ce qui n'est pas suivi ou se vend sans stock toujours couvert |
 | `StockPolicy`, `DeferredStock` | Les commandes en attente permises et interdites, aucune sans stockage des politiques ; le stock d'une vente différée retenu et libéré au moment de l'horloge |
 | `ConventionStock`, `Convention`, `ConventionQuantity`, `PrintJob` | Les quantités saisies et ce qui reste à imprimer, la fenêtre à ses deux bouts, les commandes passées en ligne envoyées à l'impression ou réservées selon le disponible, un autre canal qui prend dans le stock, un chemin décidé une seule fois, les services `PrintOnDemand` appelés une fois par commande et par *SKU* |
 | `Purchasing`, `PurchaseOrder` | Les réceptions dans le journal sous le numéro du bon, les *SKU* numériques, les quantités au-delà de l'attendu, les bons fermés, chaque borne d'un bon |

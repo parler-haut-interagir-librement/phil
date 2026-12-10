@@ -7,6 +7,7 @@ namespace Phil\CommerceBundle\Tests\Unit\Application;
 use ArrayObject;
 use DateTimeImmutable;
 use Override;
+use Phil\CommerceBundle\Application\Contract\SellableStock;
 use Phil\CommerceBundle\Application\OrderLifecycle;
 use Phil\CommerceBundle\Application\OrderMarkingStore;
 use Phil\CommerceBundle\Application\OrderModifier;
@@ -23,9 +24,14 @@ use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Order\CartIssueKind;
 use Phil\CommerceBundle\Domain\Order\OrderState;
 use Phil\CommerceBundle\Domain\ValueObject\CartIssue;
+use Phil\CommerceBundle\Domain\ValueObject\LineConfiguration;
+use Phil\CommerceBundle\Domain\ValueObject\OptionDefinition;
+use Phil\CommerceBundle\Domain\ValueObject\OptionSet;
+use Phil\CommerceBundle\Domain\ValueObject\OptionValue;
 use Phil\CommerceBundle\Domain\ValueObject\PricingContext;
 use Phil\CommerceBundle\Domain\ValueObject\Sellable;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
+use Phil\CommerceBundle\Domain\ValueObject\TextConstraints;
 use Phil\CommerceBundle\Tests\Unit\Support\FakeGateway;
 use Phil\Money\Currency;
 use Phil\Money\Money;
@@ -34,8 +40,8 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 
 /**
- * The issues a review keeps on a cart — a price changed, a line no longer sold, a payment method withdrawn — and the
- * placing they block.
+ * The issues a review keeps on a cart — a price changed, a line no longer sold or no longer in stock, a payment method
+ * withdrawn — and the quoting and placing they block.
  */
 #[CoversClass(OrderModifier::class)]
 #[CoversClass(PaymentMethods::class)]
@@ -51,12 +57,20 @@ final class CartReviewTest extends TestCase
     /** @var ArrayObject<int, string> */
     private ArrayObject $processed;
 
+    /** @var ArrayObject<string, int> id → units in stock; a missing id is not tracked */
+    private ArrayObject $units;
+
+    /** @var ArrayObject<int, array{string, int, string}> what the stock was asked: the reference, the units, the order */
+    private ArrayObject $asked;
+
     #[Override]
     protected function setUp(): void
     {
         $this->prices = new ArrayObject(['dice' => 1_000, 'mat' => 3_000]);
         $this->orderable = new ArrayObject(['dice' => true, 'mat' => true]);
         $this->processed = new ArrayObject();
+        $this->units = new ArrayObject();
+        $this->asked = new ArrayObject();
     }
 
     public function testACartReviewedUnchangedHasNoIssue(): void
@@ -140,7 +154,7 @@ final class CartReviewTest extends TestCase
         self::assertSame([], $modifier->review($order, $this->now()));
     }
 
-    public function testALineOfATypeNoResolverSellsIsLeftAsTheApplicationPricedIt(): void
+    public function testALineOfATypeNoResolverSellsIsNoLongerSoldAndBlocksTheQuote(): void
     {
         $order = Order::open('1', Currency::of('CAD'));
         $custom = SellableReference::of('custom', 'engraving');
@@ -148,8 +162,57 @@ final class CartReviewTest extends TestCase
         $order->add(Sellable::of($this->dice(), 'Dice', $this->cad(1_000), 'goods'), 2, $this->cad(1_000));
         $this->prices['dice'] = 1_200;
 
-        self::assertEquals([CartIssue::priceChanged($this->dice(), $this->cad(1_000), $this->cad(1_200))], $this->modifier()->review($order, $this->now()));
+        self::assertEquals([CartIssue::unavailable($custom), CartIssue::priceChanged($this->dice(), $this->cad(1_000), $this->cad(1_200))], $this->modifier()->review($order, $this->now()));
         self::assertSame(1_500, $order->line($custom)?->unitPrice->minorUnits);
+
+        $order->acknowledgePriceChanges();
+
+        try {
+            $order->quote();
+            self::fail('A cart with a line no resolver sells is quoted.');
+        } catch (OrderLocked $orderLocked) {
+            self::assertStringContainsString('1 issue(s) left — unavailable —', $orderLocked->getMessage());
+        }
+
+        self::assertSame(OrderState::Cart, $order->state());
+    }
+
+    public function testALineTheStockNoLongerCoversKeepsAnIssueUntilTheStockCoversItAgain(): void
+    {
+        $order = $this->cart();
+        $modifier = $this->modifier();
+        $this->units['dice'] = 1;
+
+        self::assertEquals([CartIssue::unavailable($this->dice())], $modifier->review($order, $this->now()));
+
+        $this->units['dice'] = 2;
+
+        self::assertSame([], $modifier->review($order, $this->now()));
+        self::assertEquals([['product:dice', 2, '1'], ['product:mat', 1, '1']], \array_slice($this->asked->getArrayCopy(), -2));
+    }
+
+    public function testTheConfiguredLinesOfOneSellableShareItsStock(): void
+    {
+        $order = $this->cart();
+        $engravable = Sellable::of($this->dice(), 'Dice', $this->cad(1_000), 'goods', OptionSet::of(OptionDefinition::text('name', 'Name', TextConstraints::of(12))));
+        $named = $order->add($engravable, 1, $this->cad(1_000), LineConfiguration::of(['name' => OptionValue::chosen('Ada')]))->reference;
+        $this->units['dice'] = 2;
+
+        self::assertEquals([CartIssue::unavailable($this->dice()), CartIssue::unavailable($named)], $this->modifier()->review($order, $this->now()));
+        self::assertSame(['product:dice', 3, '1'], $this->asked[0]);
+    }
+
+    public function testEveryStockCoversALineSoldOrItIsNoLongerSold(): void
+    {
+        $order = $this->cart();
+        $covering = $this->stockCovering(true);
+        $refusing = $this->stockCovering(false);
+
+        self::assertSame([], new OrderModifier([$this->sellables()], [$this->priceList()], [], stocks: [$covering, $covering])->review($order, $this->now()));
+        self::assertEquals(
+            [CartIssue::unavailable($this->dice()), CartIssue::unavailable($this->mat())],
+            new OrderModifier([$this->sellables()], [$this->priceList()], [], stocks: [$covering, $refusing])->review($order, $this->now()),
+        );
     }
 
     public function testWithoutTheMethodsAcceptedTheMethodChosenIsNotReviewed(): void
@@ -291,7 +354,40 @@ final class CartReviewTest extends TestCase
             }
         };
 
-        return new OrderModifier([$this->sellables()], [$this->priceList()], [$counter], [$availability], paymentMethods: new PaymentMethods([new FakeGateway('card')], ['cash']));
+        $stock = new readonly class($this->units, $this->asked) implements SellableStock {
+            /**
+             * @param ArrayObject<string, int>                     $units
+             * @param ArrayObject<int, array{string, int, string}> $asked
+             */
+            public function __construct(private ArrayObject $units, private ArrayObject $asked)
+            {
+            }
+
+            #[Override]
+            public function covers(SellableReference $reference, int $quantity, Order $order): bool
+            {
+                $this->asked->append([$reference->value(), $quantity, $order->number]);
+
+                return !isset($this->units[$reference->id]) || $quantity <= $this->units[$reference->id];
+            }
+        };
+
+        return new OrderModifier([$this->sellables()], [$this->priceList()], [$counter], [$availability], paymentMethods: new PaymentMethods([new FakeGateway('card')], ['cash']), stocks: [$stock]);
+    }
+
+    private function stockCovering(bool $covers): SellableStock
+    {
+        return new readonly class($covers) implements SellableStock {
+            public function __construct(private bool $covers)
+            {
+            }
+
+            #[Override]
+            public function covers(SellableReference $reference, int $quantity, Order $order): bool
+            {
+                return $this->covers;
+            }
+        };
     }
 
     private function sellables(): SellableResolver

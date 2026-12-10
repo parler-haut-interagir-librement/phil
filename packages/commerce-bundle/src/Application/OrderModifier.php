@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceBundle\Application;
 
 use DateTimeImmutable;
+use Phil\CommerceBundle\Application\Contract\SellableStock;
 use Phil\CommerceBundle\Application\Port\OrderProcessor;
 use Phil\CommerceBundle\Application\Port\SellableAvailability;
 use Phil\CommerceBundle\Application\Port\SellableResolver;
@@ -45,6 +46,7 @@ final readonly class OrderModifier
      * @param GiftWrapping|null              $giftWrapping   what the store wraps; without it, no wrapping is refused
      * @param OrderLifecycle|null            $lifecycle      the workflow that places a cart; without it, the order places itself
      * @param PaymentMethods|null            $paymentMethods the methods accepted now; without it, the method chosen is not reviewed
+     * @param iterable<SellableStock>        $stocks         the stocks a review asks: a line is no longer sold unless every one covers it
      */
     public function __construct(
         private iterable $sellables,
@@ -55,6 +57,7 @@ final readonly class OrderModifier
         private ?GiftWrapping $giftWrapping = null,
         private ?OrderLifecycle $lifecycle = null,
         private ?PaymentMethods $paymentMethods = null,
+        private iterable $stocks = [],
     ) {
     }
 
@@ -203,23 +206,20 @@ final readonly class OrderModifier
     }
 
     /**
-     * Reviews the cart against what is sold now, for its channel and customer group, then recomputes it; a line of a
-     * type no resolver sells is left as the application priced it. A line no longer sold keeps an issue until it is
-     * removed or sold again. A line whose unit price changed takes the new price and keeps an issue, with the price the
-     * buyer saw, until the buyer acknowledges it. A payment method no longer accepted keeps an issue until another
-     * is chosen.
+     * Reviews the cart against what is sold now, for its channel and customer group, then recomputes it. A line no
+     * longer sold — no resolver sells it, its channel does not, or the stock no longer covers it — keeps an issue until
+     * it is removed or sold again. A line whose unit price changed takes the new price and keeps an issue, with the
+     * price the buyer saw, until the buyer acknowledges it. A payment method no longer accepted keeps an issue until
+     * another is chosen.
      *
      * @return list<CartIssue> the issues left on the cart
      */
     public function review(Order $order, DateTimeImmutable $at): array
     {
-        foreach ($order->lines() as $line) {
-            // A line of a type no resolver sells was priced by the application itself, which answers for it.
-            if (!$this->resolves($line->reference->type)) {
-                continue;
-            }
+        $quantities = $this->quantities($order);
 
-            $sellable = $this->soldNow($line->reference, $order);
+        foreach ($order->lines() as $line) {
+            $sellable = $this->soldNow($line->reference, $order, $quantities[$line->reference->unconfigured()->value()]);
 
             if (!$sellable instanceof Sellable) {
                 $order->raise(CartIssue::unavailable($line->reference));
@@ -280,21 +280,11 @@ final readonly class OrderModifier
         throw UnknownSellable::of($reference);
     }
 
-    private function resolves(string $type): bool
-    {
-        foreach ($this->sellables as $resolver) {
-            if ($resolver->supports($type)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     /**
-     * What the line sells, if it is still sold through the order's channel.
+     * What the line sells, if it is still sold through the order's channel and its stock covers the units of every line
+     * that sells it.
      */
-    private function soldNow(SellableReference $reference, Order $order): ?Sellable
+    private function soldNow(SellableReference $reference, Order $order, int $quantity): ?Sellable
     {
         try {
             $sellable = $this->sellable($reference, $order->currency);
@@ -302,7 +292,34 @@ final readonly class OrderModifier
             return null;
         }
 
-        return new SellableOffers($this->availabilities)->of($reference, $order->channel())->orderable ? $sellable : null;
+        if (!new SellableOffers($this->availabilities)->of($reference, $order->channel())->orderable) {
+            return null;
+        }
+
+        foreach ($this->stocks as $stock) {
+            if (!$stock->covers($reference->unconfigured(), $quantity, $order)) {
+                return null;
+            }
+        }
+
+        return $sellable;
+    }
+
+    /**
+     * The units of each sellable over the order's lines: two configured lines of one sellable share its stock.
+     *
+     * @return array<string, int> the unconfigured reference's value → units
+     */
+    private function quantities(Order $order): array
+    {
+        $quantities = [];
+
+        foreach ($order->lines() as $line) {
+            $key = $line->reference->unconfigured()->value();
+            $quantities[$key] = ($quantities[$key] ?? 0) + $line->quantity;
+        }
+
+        return $quantities;
     }
 
     private function checkSoldThrough(SellableReference $reference, ?string $channel): void

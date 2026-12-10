@@ -6,7 +6,7 @@ Every public type of the module.
 |---|---|---|
 | `PhilCommerceCatalogBundle` | `final class`, `AbstractBundle` | Alias `phil_commerce_catalog`, with `translations.locales`, `struck_prices` and `product_feeds`; refuses to load without `PhilCommerceBundle` |
 | `Domain\Model\Product` | `final class`, Doctrine entity, `Translatable` | A product: SKU, kind, name, base price, tax category, attributes, offer; a family and its axes, a variant and its values, a composite and its parts; serial numbers; its price rules; its suggested retail price; since when its base price is charged and its reference price |
-| `Domain\ValueObject\ReferencePrice` | `final readonly class` | A price the shop actually charged, from a moment until another |
+| `Domain\ValueObject\ReferencePrice` | `final readonly class` | A price the shop actually charged, from a moment until another; `baseUntil()`, a base price until a reduction started |
 | `Domain\Model\ProductTranslation` | `final class`, Doctrine entity, `Translation` | A product's name in one locale |
 | `Domain\ValueObject\ProductComponent` | `final readonly class` | A part of a composite product: a SKU and its units |
 | `Domain\Product\ProductKind` | string-backed enum | Physical, digital, service |
@@ -32,7 +32,7 @@ Every public type of the module.
 | `Application\Contract\ProductListing` | interface | The products a channel shows, page by page |
 | `Application\Contract\ProductCosts` | interface | What one unit of a product costs the shop |
 | `Application\Contract\UnitCosts` | interface | What one unit of a SKU costs, from whatever values the stock |
-| `Application\ListedProduct` | `final readonly class` | A product as a list shows it, read without its entity; `isFamily()`, `value()`, `named()` |
+| `Application\ListedProduct` | `final readonly class` | A product as a list shows it, read without its entity, with what a struck price reads (`pricedSince`, `referencePrice`); `isFamily()`, `value()`, `named()`, `basePriceUntil()` |
 | `Application\ProductPage` | `final readonly class` | A page of products and the cursor of the next |
 | `Application\PriceBookPrices` | `final class`, the core's `UnitPriceResolver`, tagged `kernel.reset` | The price books' prices, the active books read and ordered once until `reset()` |
 | `Application\PriceBookOrder` | `final class` | The order price books are tried in, from their `after` lists |

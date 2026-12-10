@@ -16,7 +16,7 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\inline_se
 
 /**
  * An application as small as the module needs: FrameworkBundle, DoctrineBundle on an in-memory SQLite database,
- * the core of commerce and the module — or the module without the core, when a test asks for it, or with AssetMapper
+ * the core of commerce with the books the tests sell, and the module — or the module without the core, when a test asks for it, or with AssetMapper
  * and StimulusBundle in a project of the test's own.
  */
 final class TestKernel extends Kernel
@@ -94,6 +94,7 @@ final class TestKernel extends Kernel
 
         if ($this->withCore) {
             $container->extension('doctrine', ['dbal' => ['url' => 'sqlite:///:memory:'], 'orm' => []]);
+            $container->services()->set(Bookshelf::class)->tag('phil_commerce.sellable_resolver');
         }
 
         if ([] !== $this->pos) {

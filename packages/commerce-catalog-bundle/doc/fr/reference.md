@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=78392346851cad7124a02bc29e05e121809892a0ad96eaf3c47687261de4f550 -->
+<!-- phil-dev source-sha256=2864cb97ff0fbfef3a9db2a612eee54591571f849ce3cde460f9be23f828ca0a -->
 # Référence
 
 Chaque type public du module.
@@ -7,7 +7,7 @@ Chaque type public du module.
 |---|---|---|
 | `PhilCommerceCatalogBundle` | `final class`, `AbstractBundle` | Alias `phil_commerce_catalog`, avec `translations.locales`, `struck_prices` et `product_feeds` ; refuse de se charger sans `PhilCommerceBundle` |
 | `Domain\Model\Product` | `final class`, entité Doctrine, `Translatable` | Un produit : *SKU*, nature, nom, prix de base, catégorie de taxe, attributs, offre ; une famille et ses axes, une variante et ses valeurs, un produit composé et ses parties ; les numéros de série ; ses règles de prix ; son prix de détail suggéré ; depuis quand son prix de base est demandé et son prix de référence |
-| `Domain\ValueObject\ReferencePrice` | `final readonly class` | Un prix que la boutique a vraiment demandé, d'un moment jusqu'à un autre |
+| `Domain\ValueObject\ReferencePrice` | `final readonly class` | Un prix que la boutique a vraiment demandé, d'un moment jusqu'à un autre ; `baseUntil()`, un prix de base jusqu'au début d'une réduction |
 | `Domain\Model\ProductTranslation` | `final class`, entité Doctrine, `Translation` | Le nom d'un produit dans une locale |
 | `Domain\ValueObject\ProductComponent` | `final readonly class` | Une partie d'un produit composé : un *SKU* et ses unités |
 | `Domain\Product\ProductKind` | énumération adossée à une chaîne | Physique, numérique, service |
@@ -33,7 +33,7 @@ Chaque type public du module.
 | `Application\Contract\ProductListing` | interface | Les produits qu'un canal montre, page par page |
 | `Application\Contract\ProductCosts` | interface | Ce que coûte à la boutique une unité d'un produit |
 | `Application\Contract\UnitCosts` | interface | Ce que coûte une unité d'un *SKU*, d'après les valeurs que donne le stock |
-| `Application\ListedProduct` | `final readonly class` | Un produit comme le montre une liste, lu sans son entité ; `isFamily()`, `value()`, `named()` |
+| `Application\ListedProduct` | `final readonly class` | Un produit comme le montre une liste, lu sans son entité, avec ce que lit un prix barré (`pricedSince`, `referencePrice`) ; `isFamily()`, `value()`, `named()`, `basePriceUntil()` |
 | `Application\ProductPage` | `final readonly class` | Une page de produits et le curseur de la suivante |
 | `Application\PriceBookPrices` | `final class`, le `UnitPriceResolver` du noyau, étiqueté `kernel.reset` | Les prix des grilles, les grilles actives lues et classées une seule fois jusqu'à `reset()` |
 | `Application\PriceBookOrder` | `final class` | L'ordre dans lequel les grilles de prix sont essayées, à partir de leurs listes `after` |

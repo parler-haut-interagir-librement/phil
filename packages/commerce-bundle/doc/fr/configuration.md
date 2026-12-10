@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eb03521ee015ee17382ff3c8c3c84454afb74fe6de29dc958567077256b98049 -->
+<!-- phil-dev source-sha256=f40b4bbc64f1922d50462b743c4bedaaaaa53c9b42af3b56cf46cf0aaf713805 -->
 # Référence de la configuration
 
 L'alias de l'extension est `phil_commerce`. Ses clés sont la table des taux de taxe, les reçus, les types de documents, les
@@ -98,7 +98,8 @@ Avec DoctrineBundle, le bundle ajoute aussi en amont les types de colonnes `phil
 des séquences de documents.
 
 L'autoconfiguration étiquette chaque service qui implémente `SellableResolver`, `UnitPriceResolver`, `OrderProcessor`,
-`PaymentGateway`, `SellableAvailability`, `SellableOptions`, `OptionDrawer`, `StockCommitments` ou `DocumentTypes` ;
+`PaymentGateway`, `SellableAvailability`, `SellableOptions`, `OptionDrawer`, `StockCommitments`, `SellableStock` ou
+`DocumentTypes` ;
 les résolveurs de prix unitaire et les processeurs de commande prennent leur place avec `before` et `after` sur leur
 étiquette, qui nomment les services devant lesquels ou après lesquels ils se placent
 ([extension-points.md](extension-points.md)).

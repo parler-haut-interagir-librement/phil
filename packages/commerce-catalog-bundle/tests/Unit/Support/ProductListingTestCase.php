@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceCatalogBundle\Tests\Unit\Support;
 
+use DateTimeImmutable;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Logging\Middleware;
@@ -20,9 +21,11 @@ use Phil\CommerceBundle\Domain\Channel\Offer;
 use Phil\CommerceBundle\Domain\Channel\Visibility;
 use Phil\CommerceCatalogBundle\Application\ListedProduct;
 use Phil\CommerceCatalogBundle\Application\ProductPage;
+use Phil\CommerceCatalogBundle\Application\StruckPrices;
 use Phil\CommerceCatalogBundle\Domain\Model\Product;
 use Phil\CommerceCatalogBundle\Domain\Model\ProductTranslation;
 use Phil\CommerceCatalogBundle\Domain\Product\ProductKind;
+use Phil\CommerceCatalogBundle\Domain\ValueObject\ReferencePrice;
 use Phil\CommerceCatalogBundle\Infrastructure\Doctrine\DbalProductListing;
 use Phil\DoctrineBehaviours\TranslationListener;
 use Phil\LocaleDimensions\DeclaredLocales;
@@ -150,6 +153,61 @@ abstract class ProductListingTestCase extends TestCase
         self::assertSame('SHIRT', $medium->family);
         self::assertSame(['size' => 'M'], $medium->options);
         self::assertSame(ProductKind::Digital, $this->listing->page('web', 'B', 1)->products[0]->kind);
+    }
+
+    public function testAListedProductCarriesWhatAStruckPriceReads(): void
+    {
+        $dice = $this->entityManager->find(Product::class, 'A-DICE');
+        self::assertInstanceOf(Product::class, $dice);
+        $dice->reprice(Money::of(1_000, Currency::of('CAD')), new DateTimeImmutable('2025-01-01T00:00:00+00:00'));
+        $dice->reprice(Money::of(800, Currency::of('CAD')), new DateTimeImmutable('2025-09-01T12:30:00-04:00'));
+
+        $this->entityManager->flush();
+
+        [$listed, $shirt] = $this->listing->page(null, limit: 2)->products;
+        $at = new DateTimeImmutable('2025-09-02T00:00:00+00:00');
+
+        self::assertEquals(new DateTimeImmutable('2025-09-01T16:30:00+00:00'), $listed->pricedSince);
+        self::assertEquals(ReferencePrice::of(Money::of(1_000, Currency::of('CAD')), new DateTimeImmutable('2025-01-01T00:00:00+00:00'), new DateTimeImmutable('2025-09-01T16:30:00+00:00')), $listed->referencePrice);
+        self::assertEquals(new StruckPrices()->of($dice, Money::of(800, Currency::of('CAD')), $at), new StruckPrices()->of($listed, Money::of(800, Currency::of('CAD')), $at));
+        self::assertNull($shirt->pricedSince);
+        self::assertNull($shirt->referencePrice);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function partialReferences(): iterable
+    {
+        yield 'the price alone' => ['reference_price = 1200'];
+        yield 'the moments alone' => ["reference_charged_from = '2025-01-01 00:00:00', reference_charged_until = '2025-09-01 00:00:00'"];
+        yield 'the price from a moment' => ["reference_price = 1200, reference_charged_from = '2025-01-01 00:00:00'"];
+        yield 'the price until a moment' => ["reference_price = 1200, reference_charged_until = '2025-09-01 00:00:00'"];
+    }
+
+    #[DataProvider('partialReferences')]
+    public function testARowMissingPartOfItsReferenceListsNone(string $assignments): void
+    {
+        $this->entityManager->getConnection()->executeStatement('UPDATE '.DbalProductListing::TABLE.' SET '.$assignments.' WHERE sku = :sku', ['sku' => 'A-DICE']);
+
+        self::assertNull($this->listing->page(null, limit: 1)->products[0]->referencePrice);
+    }
+
+    /**
+     * SQLite keeps what a row written by hand puts in an integer column: a price that is no integer is read as its
+     * integer part, and one that is no number as zero. The other databases refuse such a row.
+     */
+    public function testAPriceThatIsNoIntegerIsReadAsOne(): void
+    {
+        if (!str_starts_with((string) $this->url(), 'sqlite')) {
+            self::markTestSkipped('Only SQLite keeps a price that is no integer.');
+        }
+
+        $connection = $this->entityManager->getConnection();
+        $connection->executeStatement('UPDATE '.DbalProductListing::TABLE." SET price = 999.9 WHERE sku = 'A-DICE'");
+        $connection->executeStatement('UPDATE '.DbalProductListing::TABLE." SET price = 'free' WHERE sku = 'SHIRT'");
+
+        self::assertSame([999, 0], array_map(static fn (ListedProduct $product): int => $product->price->minorUnits, $this->listing->page(null, limit: 2)->products));
     }
 
     public function testTheCursorReadsOnAcrossPagesAndBatches(): void

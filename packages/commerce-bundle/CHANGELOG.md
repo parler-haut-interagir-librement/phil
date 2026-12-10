@@ -23,6 +23,16 @@ The next version is 0.5.6-alpha.
   amount, of zero or in another currency is refused like any move that does not apply.
 - A nullable column `authorized` of `phil_commerce_payment`, filled when a capture says what it took; generate its
   migration with `doctrine:migrations:diff`.
+- The port `Application\Contract\SellableStock`, tagged `phil_commerce.sellable_stock` by autoconfiguration:
+  `OrderModifier::review()` asks every one whether the stock still covers the units of each sellable over the cart's
+  lines, without their configuration, and keeps an `Unavailable` issue on its lines when one says no. The logistics
+  module's `Stock` implements it. `OrderModifier` takes the stocks as its ninth argument, `$stocks`.
+
+### Changed
+
+- The cart review marks `Unavailable` a line of a type no resolver sells, instead of leaving it as the application
+  priced it: such a cart is no longer quoted nor placed until a resolver sells the type or the line is removed. An
+  application that adds lines of its own with `Order::add()` registers a `SellableResolver` for their type.
 
 ## 0.5.5-alpha - 2026-12-08
 

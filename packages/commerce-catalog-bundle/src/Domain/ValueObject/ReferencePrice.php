@@ -33,4 +33,17 @@ final readonly class ReferencePrice
 
         return new self($price, $chargedFrom, $chargedUntil);
     }
+
+    /**
+     * A base price as a reference price, charged from the moment it was set until a reduction started; `null` when that
+     * moment is unknown or not before the reduction, or for a free price.
+     */
+    public static function baseUntil(Money $price, ?DateTimeImmutable $pricedSince, DateTimeImmutable $reducedSince): ?self
+    {
+        if (!$pricedSince instanceof DateTimeImmutable || $reducedSince <= $pricedSince || !$price->isPositive()) {
+            return null;
+        }
+
+        return new self($price, $pricedSince, $reducedSince);
+    }
 }
