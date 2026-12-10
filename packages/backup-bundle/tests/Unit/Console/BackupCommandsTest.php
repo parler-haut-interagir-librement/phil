@@ -370,10 +370,10 @@ final class BackupCommandsTest extends TestCase
         self::assertNotNull($archive);
         $tar = $this->directory.'/media.tar';
         $writer = TarWriter::create($tar);
-        $writer->addStream('uploads/poster.jpg', $this->stream('jpeg'), 'uploads/poster.jpg', 0o644, 0);
+        $writer->addFile('uploads/poster.jpg', $this->source('poster', 'jpeg'), 0o644, 0);
 
         if (null !== $manifest) {
-            $writer->addStream('.phil-manifest', $this->stream($manifest), '.phil-manifest', 0o600, 0);
+            $writer->addFile('.phil-manifest', $this->source('manifest', $manifest), 0o600, 0);
         }
 
         $writer->close();
@@ -382,17 +382,12 @@ final class BackupCommandsTest extends TestCase
         unlink($tar);
     }
 
-    /**
-     * @return resource
-     */
-    private function stream(string $content)
+    private function source(string $name, string $content): string
     {
-        $stream = fopen('php://memory', 'w+');
-        self::assertIsResource($stream);
-        fwrite($stream, $content);
-        rewind($stream);
+        $path = $this->directory.'/'.$name.'.source';
+        file_put_contents($path, $content);
 
-        return $stream;
+        return $path;
     }
 
     private function restore(string $environment): RestoreBackupCommand
