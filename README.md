@@ -192,6 +192,8 @@ rules a change follows.
 | [`phil/pwa-bundle`](https://github.com/parler-haut-interagir-librement/pwa-bundle) | An installable site that reads offline, without Workbox: a manifest, a service worker, an offline page and a second screen. |
 | [`phil/announcement-bar`](https://github.com/parler-haut-interagir-librement/announcement-bar) | Show visitors one dated, targeted site announcement at a time, closed until it changes: levels, paths, roles, languages and cache expiry. |
 | [`phil/webmention-bundle`](https://github.com/parler-haut-interagir-librement/webmention-bundle) | Send and receive Webmentions in Symfony, beside ActivityPub: sources verified through phil/safe-http, replies and likes read from microformats2, and moderation. |
+| [`phil/search-console`](https://github.com/parler-haut-interagir-librement/search-console) | Read Google Search Console for any site: clicks and positions by query, page, country or day, provisional days marked, sitemaps, and an address's index status. |
+| [`phil/search-console-bundle`](https://github.com/parler-haut-interagir-librement/search-console-bundle) | Copy Google Search Console figures into your database each day with Symfony: credentials per property, Scheduler runs, provisional days replaced, dashboard widgets. |
 
 ### Community and events
 
@@ -261,6 +263,7 @@ rules a change follows.
 | [`phil/bookmarks-bundle`](https://github.com/parler-haut-interagir-librement/bookmarks-bundle) | Let members save what they want to come back to, in Symfony: private bookmarks on any content, lists shared by secret link, notes, dated reminders. |
 | [`phil/verification-marks`](https://github.com/parler-haut-interagir-librement/verification-marks) | Marks that tell readers what is known of an account: a site linking back, a proven domain, a trusted verifier's statement, an organization's member, or a robot. |
 | [`phil/user-lists`](https://github.com/parler-haut-interagir-librement/user-lists) | Lists of members kept by a member: private by default or shared, the sources of a feed, the recipients of an invitation, never told to the members listed. |
+| [`phil/live-chat`](https://github.com/parler-haut-interagir-librement/live-chat) | Live chat between a site's visitors and its staff, on phil/conversation-bundle: a queue, agents who take and pass on chats, opening hours, and transcripts on request. |
 
 ### Print and products
 
@@ -302,6 +305,7 @@ rules a change follows.
 | [`phil/product-bundles`](https://github.com/parler-haut-interagir-librement/product-bundles) | Sell products as one bundle: fixed or discounted price, stock set by the scarcest part, cost composed from its parts, whole returns, bundles shared by sellers. |
 | [`phil/milestones`](https://github.com/parler-haut-interagir-librement/milestones) | Unlock a goal's milestones as its counter grows (amount, people, day, entered value), and make an item only on enough orders before a deadline. |
 | [`phil/milestones-bundle`](https://github.com/parler-haut-interagir-librement/milestones-bundle) | Show supporters how close a goal is and unlock its milestones exactly once, counted from your Symfony events: Doctrine under a lock, Messenger, Twig bar. |
+| [`phil/abandoned-cart-bundle`](https://github.com/parler-haut-interagir-librement/abandoned-cart-bundle) | One reminder of a cart left behind, sent only with the customer's express consent: consent kept as proof, the order read again before sending, a short-lived link back to the cart and an unsubscribe link. |
 
 ### Content and search
 

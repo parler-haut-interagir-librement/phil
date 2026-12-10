@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2eef09006575edc5d3ffcc8cbf2ba241d1d038ee093b53282d08cc14c05e3dc6 -->
+<!-- phil-dev source-sha256=4b29a78e24b9626521d5bb68eadc633743ab078ef5061c3bd0fe1d8e7b825390 -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -194,6 +194,8 @@ règles que suit un changement.
 | [`phil/pwa-bundle`](https://github.com/parler-haut-interagir-librement/pwa-bundle) | Un site installable qui se lit hors ligne, sans Workbox : manifeste, service worker, page hors ligne et second écran. |
 | [`phil/announcement-bar`](https://github.com/parler-haut-interagir-librement/announcement-bar) | Montrez aux visiteurs une annonce du site à la fois, datée et ciblée, fermée jusqu'à ce qu'elle change : niveaux, chemins, rôles, langues et expiration du cache. |
 | [`phil/webmention-bundle`](https://github.com/parler-haut-interagir-librement/webmention-bundle) | Envoyez et recevez des Webmentions avec Symfony, à côté d'ActivityPub : sources vérifiées par phil/safe-http, réponses et mentions j'aime lues dans les microformats2, et modération. |
+| [`phil/search-console`](https://github.com/parler-haut-interagir-librement/search-console) | Lisez Google Search Console pour tout site : clics et positions par requête, page, pays ou jour, jours provisoires marqués, plans de site et état d'indexation d'une adresse. |
+| [`phil/search-console-bundle`](https://github.com/parler-haut-interagir-librement/search-console-bundle) | Copiez chaque jour les chiffres de Google Search Console dans votre base avec Symfony : identifiants par propriété, copies par Scheduler, jours provisoires remplacés, widgets de tableau de bord. |
 
 ### Communauté et événements
 
@@ -263,6 +265,7 @@ règles que suit un changement.
 | [`phil/bookmarks-bundle`](https://github.com/parler-haut-interagir-librement/bookmarks-bundle) | Laissez vos membres garder ce à quoi ils veulent revenir, dans Symfony : signets privés sur tout contenu, listes partagées par lien secret, notes, rappels datés. |
 | [`phil/verification-marks`](https://github.com/parler-haut-interagir-librement/verification-marks) | Des marques qui disent aux lecteurs ce que l'on sait d'un compte : un site qui renvoie au profil, un domaine prouvé, la déclaration d'un vérificateur de confiance, le membre d'un organisme, ou un robot. |
 | [`phil/user-lists`](https://github.com/parler-haut-interagir-librement/user-lists) | Les listes de membres qu'un membre tient : privées par défaut ou partagées, les sources d'un fil, les destinataires d'une invitation, jamais annoncées aux membres qui y figurent. |
+| [`phil/live-chat`](https://github.com/parler-haut-interagir-librement/live-chat) | Clavardage en direct entre les visiteurs d'un site et son personnel, sur phil/conversation-bundle : une file d'attente, des agents qui prennent et passent les conversations, des heures d'ouverture et des transcriptions sur demande. |
 
 ### Impression et produits
 
@@ -304,6 +307,7 @@ règles que suit un changement.
 | [`phil/product-bundles`](https://github.com/parler-haut-interagir-librement/product-bundles) | Vendez des produits en un seul lot : prix fixe ou réduit, stock fixé par la pièce la plus rare, coût composé de ses pièces, retours complets, lots partagés entre vendeurs. |
 | [`phil/milestones`](https://github.com/parler-haut-interagir-librement/milestones) | Débloquez les jalons d'un but à mesure que son compteur grandit (montant, personnes, jour, valeur saisie), et ne fabriquez un article que si assez de commandes arrivent avant une échéance. |
 | [`phil/milestones-bundle`](https://github.com/parler-haut-interagir-librement/milestones-bundle) | Montrez à vos soutiens où en est un objectif et débloquez ses paliers une seule fois, comptés à partir de vos événements Symfony : Doctrine sous verrou, Messenger, barre Twig. |
+| [`phil/abandoned-cart-bundle`](https://github.com/parler-haut-interagir-librement/abandoned-cart-bundle) | Un seul rappel d'un panier laissé en plan, envoyé seulement avec le consentement exprès du client : consentement gardé en preuve, commande relue avant l'envoi, lien de retour au panier de courte durée et lien de désabonnement. |
 
 ### Contenu et recherche
 
