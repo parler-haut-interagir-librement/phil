@@ -1,0 +1,92 @@
+{#
+    The threads of a forum, from ForumPages::threads(). The application renders it from its own controller:
+      forum           the Forum
+      threads         the threads of the page, the pinned first
+      sort            the ThreadSort of the listing
+      sort_urls       the address of each other order, by the value of its ThreadSort; no choice by default
+      thread_route    the route of a thread's page, given its id; phil_forum_thread by default
+      names           the names shown for member identifiers; the identifier when absent
+      breadcrumbs     the forums above this one, from the top, each as {title, url}; none by default
+      subforums       the forums right under this one, each as {title, url}; none by default
+      previous_url    the address of the previous page, when there is one
+      next_url        the address of the next page, when there is one
+      layout          a layout defining the "head", "title" and "content" blocks; the bundle's own by default
+    The "start_thread" block is where the application puts its link or form to start a thread: the bundle has no route
+    of its own. A hidden thread only comes for a moderator, and says it is hidden.
+#}
+{% extends layout|default('@PhilForum/layout.html.twig') %}
+
+{% trans_default_domain 'phil_forum' %}
+
+{% set names = names|default({}) %}
+
+{% block title %}{{ forum.title }}{% endblock %}
+
+{% block content %}
+    {% if breadcrumbs|default([]) is not empty %}
+        <nav aria-label="{{ 'forum.breadcrumbs'|trans }}">
+            <ul>
+                {% for crumb in breadcrumbs %}<li><a href="{{ crumb.url }}">{{ crumb.title }}</a></li>{% endfor %}
+                <li aria-current="page">{{ forum.title }}</li>
+            </ul>
+        </nav>
+    {% endif %}
+
+    <h1>{{ forum.title }}</h1>
+    {% if forum.description is not null %}<p>{{ forum.description }}</p>{% endif %}
+    {% if forum.slowMode > 0 %}<p>{{ 'forum.slow_mode'|trans({seconds: forum.slowMode}) }}</p>{% endif %}
+
+    {% if subforums|default([]) is not empty %}
+        <section aria-labelledby="subforums">
+            <h2 id="subforums">{{ 'forum.subforums'|trans }}</h2>
+            <ul>{% for subforum in subforums %}<li><a href="{{ subforum.url }}">{{ subforum.title }}</a></li>{% endfor %}</ul>
+        </section>
+    {% endif %}
+
+    {% block start_thread %}{% endblock %}
+
+    {% if sort_urls|default({}) is not empty %}
+        <nav aria-label="{{ 'threads.sorts'|trans }}">
+            <ul>
+                {% for value, url in sort_urls %}
+                    <li>
+                        {% if value == sort.value %}
+                            <strong aria-current="page">{{ ('thread_sort.' ~ value)|trans }}</strong>
+                        {% else %}
+                            <a href="{{ url }}">{{ ('thread_sort.' ~ value)|trans }}</a>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </nav>
+    {% endif %}
+
+    {% if threads is empty %}
+        <p>{{ 'threads.empty'|trans }}</p>
+    {% else %}
+        <ul>
+            {% for thread in threads %}
+                <li{% if thread.isHidden %} class="hidden"{% elseif thread.isPinned %} class="pinned"{% endif %}>
+                    {% if thread.isPinned %}<strong>{{ 'thread.pinned'|trans }}</strong> ·{% endif %}
+                    <a href="{{ path(thread_route|default('phil_forum_thread'), {id: thread.id}) }}">{{ thread.title }}</a>
+                    {% if thread.link is not null %}· <a href="{{ thread.link }}" rel="ugc nofollow noopener noreferrer">{{ 'thread.link'|trans }}</a>{% endif %}
+                    {% for tag in thread.tags %}· <span>#{{ tag }}</span> {% endfor %}
+                    · {{ 'thread.replies'|trans({count: thread.replyCount}) }}
+                    · {{ 'post.votes'|trans({count: thread.upvotes}) }}
+                    {% if thread.isClosed %}· {{ 'thread.closed'|trans }}{% endif %}
+                    {% if thread.isArchived %}· {{ 'thread.archived'|trans }}{% endif %}
+                    {% if thread.isHidden %}· {{ 'post.hidden'|trans }}{% endif %}
+                    · {{ names[thread.author]|default(thread.author) }},
+                    <time datetime="{{ thread.lastActivityAt|date('Y-m-d\\TH:i:sP') }}">{{ thread.lastActivityAt|date('Y-m-d') }}</time>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    {% if previous_url|default(null) is not null or next_url|default(null) is not null %}
+        <nav aria-label="{{ 'threads.pages'|trans }}">
+            {% if previous_url|default(null) is not null %}<a href="{{ previous_url }}" rel="prev">{{ 'threads.previous'|trans }}</a>{% endif %}
+            {% if next_url|default(null) is not null %}<a href="{{ next_url }}" rel="next">{{ 'threads.next'|trans }}</a>{% endif %}
+        </nav>
+    {% endif %}
+{% endblock %}

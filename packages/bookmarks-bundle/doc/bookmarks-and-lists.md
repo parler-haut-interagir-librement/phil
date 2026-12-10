@@ -52,10 +52,11 @@ $page = $bookmarks->bookmarks($memberId);                          // the newest
 $page = $bookmarks->bookmarks($memberId, $listId, limit: 20, offset: 40);
 $bookmarks->annotate($memberId, $bookmarkId, "Read it twice.\nThen the exercises.");
 $bookmarks->file($memberId, $bookmarkId, $listId);                 // null takes it out of its list
+$bookmarks->allows($memberId, $target);                            // the type is bookmarked and the policy agrees
 ```
 
-A listing returns 1 to 200 rows. A note holds 1,000 characters at most, line breaks allowed; an empty note takes it
-away.
+A listing returns 1 to 200 rows. A note holds 1,000 characters at most, on as many lines as it needs: each line break,
+Windows (`\r\n`) or classic Mac OS (`\r`), is kept as `\n`, and the templates show it. An empty note takes it away.
 
 ## Lists
 

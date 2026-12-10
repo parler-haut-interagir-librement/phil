@@ -7,6 +7,7 @@ namespace Phil\WikiBundle;
 use LogicException;
 use Override;
 use Phil\EditLockBundle\Application\BlockStore;
+use Phil\PageProtection\ProtectionDecider;
 use Phil\TextDiff\TextDiff;
 use Phil\Ujo\Ujo;
 use Phil\WikiBundle\Application\Content;
@@ -26,6 +27,9 @@ use Phil\WikiBundle\Infrastructure\Memory\InMemoryWikiRepository;
 use Phil\WikiBundle\Infrastructure\Policy\OpenWikiPolicy;
 use Phil\WikiBundle\Infrastructure\Routing\RouterPageUrls;
 use Phil\WikiBundle\Integration\EditLock\WikiBlockStore;
+use Phil\WikiBundle\Integration\PageProtection\MemberViewers;
+use Phil\WikiBundle\Integration\PageProtection\ProtectedWikiPolicy;
+use Phil\WikiBundle\Integration\PageProtection\WikiViewersInterface;
 use Symfony\Component\Clock\Clock;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -37,8 +41,8 @@ use Symfony\Component\DependencyInjection\Reference;
 /**
  * A wiki in a Symfony application: pages and their full revisions in Doctrine, compared by phil/text-diff, `[[ ]]`
  * links indexed for backlinks, wanted pages and orphans, redirects left by renames, categories, the titles of other
- * pages linked on demand, a free tree with optional level names, and the block leases of phil/edit-lock-bundle when it
- * is installed.
+ * pages linked on demand, a free tree with optional level names, the protections of phil/page-protection and the
+ * block leases of phil/edit-lock-bundle when they are installed.
  *
  * ```yaml
  * phil_wiki:
@@ -49,6 +53,9 @@ use Symfony\Component\DependencyInjection\Reference;
  *     routes:
  *         page: app_wiki_page
  *         create: app_wiki_create
+ *     page_protection:
+ *         enabled: true
+ *         viewers: App\Wiki\Viewers
  *     edit_lock:
  *         enabled: true
  * ```
@@ -141,6 +148,24 @@ final class PhilWikiBundle extends AbstractBundle
                     ->cannotBeEmpty()
                     ->defaultValue(WikiMaintenance::STAND_IN)
                 ->end()
+                ->arrayNode('page_protection')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->booleanNode('enabled')
+                            ->info('Passes editing, moving, deleting and creating a page through the protections of phil/page-protection, before the policy.')
+                            ->defaultFalse()
+                        ->end()
+                        ->scalarNode('decider')
+                            ->info('The service, a ProtectionDecider of phil/page-protection, that decides.')
+                            ->cannotBeEmpty()
+                            ->defaultValue(ProtectionDecider::class)
+                        ->end()
+                        ->scalarNode('viewers')
+                            ->info('The service, a WikiViewersInterface, that gives the roles of a member to the levels; when null, a member has no role.')
+                            ->defaultNull()
+                        ->end()
+                    ->end()
+                ->end()
                 ->arrayNode('edit_lock')
                     ->addDefaultsIfNotSet()
                     ->children()
@@ -181,7 +206,7 @@ final class PhilWikiBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{enabled: bool, store: string, entity_manager: string, policy: ?string, moderators: list<string>, levels: array{names: list<string>, max_depth: int}, coalesce_seconds: int, skipped_block_types: list<string>, page_urls: ?string, routes: array{page: ?string, create: ?string}, stand_in: string, edit_lock: array{enabled: bool, prefix: string, next: ?string}} $config */
+        /** @var array{enabled: bool, store: string, entity_manager: string, policy: ?string, moderators: list<string>, levels: array{names: list<string>, max_depth: int}, coalesce_seconds: int, skipped_block_types: list<string>, page_urls: ?string, routes: array{page: ?string, create: ?string}, stand_in: string, page_protection: array{enabled: bool, decider: string, viewers: ?string}, edit_lock: array{enabled: bool, prefix: string, next: ?string}} $config */
         $builder->setParameter('phil_wiki.enabled', $config['enabled']);
 
         if (!$config['enabled']) {
@@ -200,10 +225,9 @@ final class PhilWikiBundle extends AbstractBundle
 
         if (null === $config['policy']) {
             $services->set(OpenWikiPolicy::class)->args([$config['moderators']]);
-            $services->alias(WikiPolicyInterface::class, OpenWikiPolicy::class)->public();
-        } else {
-            $services->alias(WikiPolicyInterface::class, $config['policy'])->public();
         }
+
+        $services->alias(WikiPolicyInterface::class, $this->loadPageProtection($config['page_protection'], $config['policy'] ?? OpenWikiPolicy::class, $container))->public();
 
         $repository = new Reference(WikiRepositoryInterface::class);
         $access = new Reference(WikiAccess::class);
@@ -243,6 +267,35 @@ final class PhilWikiBundle extends AbstractBundle
         }
 
         $services->set(WikiLinkRenderer::class)->args([$repository, new Reference(PageUrlsInterface::class)])->public();
+    }
+
+    /**
+     * The policy the services ask: the application's own, or the protections before it.
+     *
+     * @param array{enabled: bool, decider: string, viewers: ?string} $protection
+     */
+    private function loadPageProtection(array $protection, string $policy, ContainerConfigurator $container): string
+    {
+        if (!$protection['enabled']) {
+            return $policy;
+        }
+
+        if (!class_exists(ProtectionDecider::class)) {
+            throw new LogicException('phil_wiki.page_protection needs phil/page-protection: composer require phil/page-protection.');
+        }
+
+        $services = $container->services();
+
+        if (null === $protection['viewers']) {
+            $services->set(MemberViewers::class);
+            $services->alias(WikiViewersInterface::class, MemberViewers::class)->public();
+        } else {
+            $services->alias(WikiViewersInterface::class, $protection['viewers'])->public();
+        }
+
+        $services->set(ProtectedWikiPolicy::class)->args([new Reference($policy), new Reference($protection['decider']), new Reference(WikiViewersInterface::class)]);
+
+        return ProtectedWikiPolicy::class;
     }
 
     /**

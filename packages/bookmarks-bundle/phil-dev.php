@@ -10,6 +10,10 @@ use Phil\BookmarksBundle\Infrastructure\Doctrine\DoctrineBookmarkRepository;
  */
 return [
     'paths' => ['src', 'tests'],
+    'phpstan' => [
+        // The fuzz targets run inside nikic/php-fuzzer, which gives them `$config`; PHPStan knows neither.
+        'excludePaths' => ['tests/Fuzz/*'],
+    ],
     'infection' => [
         'mutators' => [
             // A DQL update or delete always answers an integer: the value given otherwise is never read.
@@ -19,6 +23,13 @@ return [
             // condition negated keeps the same objects.
             'LogicalOrAllSubExprNegation' => ['ignore' => [DoctrineBookmarkRepository::class.'::forget']],
         ],
+    ],
+    'fuzz' => [
+        // The reader of the Netscape bookmark files, on any file a member could upload.
+        'targets' => [
+            'netscape' => 'tests/Fuzz/netscape.php',
+        ],
+        'corpus' => 'tests/Fuzz/corpus',
     ],
     'docs' => ['public' => true, 'translations' => 'blocking'],
 ];

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dc32a829a3c3217ee67f396ddb51655bd71a02edb39ff4d4aa4d216135a255d3 -->
+<!-- phil-dev source-sha256=4d89dcf76e092ca6248c22607278e3c490f40fc45efc1517363db6f266a5a417 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -36,5 +36,8 @@ Chaque type public du paquet, avec son rôle.
 | `Infrastructure\Routing\RouterPageUrls` | Les adresses à partir de deux routes de l'application. |
 | `Integration\EditLock\WikiBlockStore` | Le magasin de blocs de `phil/edit-lock-bundle` pour les pages. |
 | `Integration\EditLock\BlockPlacement` | Où va un bloc enregistré dans le contenu d'une page. |
+| `Integration\PageProtection\ProtectedWikiPolicy` | La politique après les protections de `phil/page-protection`, et le sujet d'un titre gardé de la création. |
+| `Integration\PageProtection\WikiViewersInterface` | Le `Viewer` de `phil/content-access` en tant que lequel un membre est jugé. |
+| `Integration\PageProtection\MemberViewers` | Les lecteurs par défaut : un membre sans rôle, ou un visiteur anonyme. |
 
 Les espaces de noms ci-dessus sont sous `Phil\WikiBundle\`.

@@ -6,6 +6,8 @@ change them, and its CHANGELOG says how.
 | To | Do |
 |---|---|
 | Say who bookmarks and who sees a target | Implement `TargetPolicyInterface` and name the service in `phil_bookmarks.policy` |
+| Lead the addresses of a bookmark file to your targets | Implement `TargetLinksInterface` and name the service in `phil_bookmarks.links`, see [Bookmark files](bookmark-files.md) |
+| Render the pages | Render the templates of `@PhilBookmarks` from your controllers, see [Templates](templates.md), or write your own |
 | Keep the bookmarks elsewhere | Implement `BookmarkRepositoryInterface` and alias it to your service |
 | Tell a member of a reminder | Listen to `BookmarkReminderDue` |
 | Follow the bookmarks | Listen to `BookmarkAdded` and `BookmarkRemoved` |

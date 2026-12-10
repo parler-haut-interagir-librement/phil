@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=afed1605651455d95efffc526a93bd40d8d3418bad79f0e38a5b9f2b866c63f1 -->
+<!-- phil-dev source-sha256=8cc776287a4e4d29aaa4e9bd51d3302fa5d21b863030f6a6c12e980631c48cce -->
 # Signets et listes
 
 ## Les cibles
@@ -53,10 +53,12 @@ $page = $bookmarks->bookmarks($memberId);                          // the newest
 $page = $bookmarks->bookmarks($memberId, $listId, limit: 20, offset: 40);
 $bookmarks->annotate($memberId, $bookmarkId, "Read it twice.\nThen the exercises.");
 $bookmarks->file($memberId, $bookmarkId, $listId);                 // null takes it out of its list
+$bookmarks->allows($memberId, $target);                            // the type is bookmarked and the policy agrees
 ```
 
-Une liste de résultats compte de 1 à 200 lignes. Une note compte 1 000 caractères au plus, sauts de ligne permis ; une
-note vide la retire.
+Une liste de résultats compte de 1 à 200 lignes. Une note compte 1 000 caractères au plus, sur autant de lignes qu'il
+lui faut : chaque saut de ligne, Windows (`\r\n`) ou Mac OS classique (`\r`), est gardé comme `\n`, et les gabarits le
+montrent. Une note vide la retire.
 
 ## Les listes
 

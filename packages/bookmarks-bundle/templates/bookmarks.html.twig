@@ -1,0 +1,97 @@
+{#
+    A member's bookmarks, from Bookmarks::bookmarks(). The application renders it from its own controller, for the member
+    signed in only: a bookmark is private.
+      bookmarks       the bookmarks of the page
+      lists           the member's lists, from BookmarkLists::lists(); none by default
+      list            the list shown, when the page shows one; all the bookmarks by default
+      list_urls       the address of each list's page, by its identifier; the lists show unlinked without it
+      all_url         the address of the page of all the bookmarks
+      target_urls     the address of each target, by its key (`type:id`); a label shows unlinked without it
+      previous_url    the address of the previous page, when there is one
+      next_url        the address of the next page, when there is one
+      layout          a layout defining the "head", "title" and "content" blocks; the bundle's own by default
+    The application puts its forms, with their CSRF tokens, in "bookmark_actions", which reads the bookmark from the
+    "bookmark" variable, and in "list_actions" and "tools": the bundle has no route of its own.
+#}
+{% extends layout|default('@PhilBookmarks/layout.html.twig') %}
+
+{% trans_default_domain 'phil_bookmarks' %}
+
+{% set list = list|default(null) %}
+{% set lists = lists|default([]) %}
+{% set list_urls = list_urls|default({}) %}
+{% set target_urls = target_urls|default({}) %}
+{% set names = {} %}
+{% for each in lists %}{% set names = names|merge({(each.id): each.name}) %}{% endfor %}
+{% set heading = list is null ? 'bookmarks.title'|trans : list.name %}
+
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    <h1>{{ heading }}</h1>
+    {% if list is not null and list.isShared %}<p>{{ 'list.shared'|trans }}</p>{% endif %}
+
+    {% block tools %}{% endblock %}
+
+    {% if lists is not empty %}
+        <nav aria-label="{{ 'lists.title'|trans }}">
+            <ul>
+                <li>
+                    {% if list is null %}
+                        <strong aria-current="page">{{ 'lists.all'|trans }}</strong>
+                    {% elseif all_url is defined %}
+                        <a href="{{ all_url }}">{{ 'lists.all'|trans }}</a>
+                    {% else %}
+                        {{ 'lists.all'|trans }}
+                    {% endif %}
+                </li>
+                {% for each in lists %}
+                    <li>
+                        {% if list is not null and each.id == list.id %}
+                            <strong aria-current="page">{{ each.name }}</strong>
+                        {% elseif list_urls[each.id] is defined %}
+                            <a href="{{ list_urls[each.id] }}">{{ each.name }}</a>
+                        {% else %}
+                            {{ each.name }}
+                        {% endif %}
+                        {% if each.isShared %}· {{ 'list.shared_short'|trans }}{% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </nav>
+        {% block list_actions %}{% endblock %}
+    {% endif %}
+
+    {% if bookmarks is empty %}
+        <p>{{ (list is null ? 'bookmarks.empty' : 'list.empty')|trans }}</p>
+    {% else %}
+        <ul>
+            {% for bookmark in bookmarks %}
+                {% set key = bookmark.target.key %}
+                <li id="bookmark-{{ bookmark.id }}">
+                    {% if bookmark.isTargetRemoved %}
+                        <span class="removed">{{ bookmark.label }} · {{ 'bookmark.removed'|trans }}</span>
+                    {% elseif target_urls[key] is defined %}
+                        <a href="{{ target_urls[key] }}">{{ bookmark.label }}</a>
+                    {% else %}
+                        {{ bookmark.label }}
+                    {% endif %}
+                    · <time datetime="{{ bookmark.createdAt|date('Y-m-d\\TH:i:sP') }}">{{ bookmark.createdAt|date('Y-m-d') }}</time>
+                    {% if list is null and names[bookmark.listId] is defined %}· {{ names[bookmark.listId] }}{% endif %}
+                    {% if bookmark.remindAt is not null %}
+                        · {{ 'bookmark.remind_at'|trans }} <time datetime="{{ bookmark.remindAt|date('Y-m-d\\TH:i:sP') }}">{{ bookmark.remindAt|date('Y-m-d H:i') }}</time>
+                    {% endif %}
+                    {% if bookmark.note is not empty %}<p class="note">{{ bookmark.note|nl2br }}</p>{% endif %}
+                    {% block bookmark_actions %}{% endblock %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    {% if previous_url|default(null) is not null or next_url|default(null) is not null %}
+        <nav aria-label="{{ 'bookmarks.pages'|trans }}">
+            {% if previous_url|default(null) is not null %}<a href="{{ previous_url }}" rel="prev">{{ 'bookmarks.previous'|trans }}</a>{% endif %}
+            {% if next_url|default(null) is not null %}<a href="{{ next_url }}" rel="next">{{ 'bookmarks.next'|trans }}</a>{% endif %}
+        </nav>
+    {% endif %}
+{% endblock %}

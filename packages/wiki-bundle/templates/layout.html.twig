@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="{{ app.request.locale|default('en') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %}</title>
+    {% block head %}{% endblock %}
+    <style>
+        .phil-wiki { font-family: system-ui, sans-serif; max-width: 48rem; margin: 0 auto; padding: 1rem; }
+        .phil-wiki nav ul { display: flex; flex-wrap: wrap; gap: 1rem; list-style: none; padding: 0; }
+        .phil-wiki ins { background: #c8e6c9; }
+        .phil-wiki del { background: #ffcdd2; }
+        .phil-wiki .is-wanted { color: #c62828; }
+        .phil-wiki .notice { border-left: .4rem solid #ef6c00; padding: .5rem 1rem; }
+    </style>
+</head>
+<body>
+    <main class="phil-wiki">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

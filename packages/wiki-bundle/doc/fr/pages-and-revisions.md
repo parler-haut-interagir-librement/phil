@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=15b721368fd12b949981481a56e4562d7e57bd65a1aeba201c9f80c0d0b9fb5e -->
+<!-- phil-dev source-sha256=5040f7815117887aa2dba12d4c426267d683617a09a7d5c1ea890d86bfe26005 -->
 # Pages et révisions
 
 Un wiki est un nom que l'application donne — `course-12`, `group:7`, `handbook` — de 1 à 191 lettres, chiffres, `.`,
@@ -67,7 +67,8 @@ rendent. Une page porte au plus 1 000 enfants, et se déplace avec au plus 1 000
 
 ## Protection, catégories et suppression
 
-Une page protégée n'est modifiée que par ceux que la politique laisse modifier les pages protégées. `categorize()`
+Une page protégée n'est modifiée que par ceux que la politique laisse modifier les pages protégées. Pour des
+protections par niveau, avec un motif, une fin et un journal, voir [Protection des pages](page-protection.md). `categorize()`
 classe une page sous au plus 30 catégories, à la place de celles qu'elle avait ; les catégories se trouvent quelle que
 soit la casse où elles sont tapées. `delete()` retire une page avec ses révisions, ses liens, ses catégories et ses
 redirections ; ses enfants prennent sa place sous son parent, dans leur ordre.

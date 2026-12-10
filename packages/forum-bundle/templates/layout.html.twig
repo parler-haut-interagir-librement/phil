@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="{{ app.request.locale|default('en') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %}</title>
+    {% block head %}{% endblock %}
+    <style>
+        .phil-forum { font-family: system-ui, sans-serif; max-width: 48rem; margin: 0 auto; padding: 1rem; }
+        .phil-forum nav ul { display: flex; flex-wrap: wrap; gap: 1rem; list-style: none; padding: 0; }
+        .phil-forum .pinned { border-left: .4rem solid #1565c0; padding-left: .6rem; }
+        .phil-forum .hidden { opacity: .6; border-left: .4rem solid #ef6c00; padding-left: .6rem; }
+        .phil-forum .notice { border-left: .4rem solid #ef6c00; padding: .5rem 1rem; }
+    </style>
+</head>
+<body>
+    <main class="phil-forum">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

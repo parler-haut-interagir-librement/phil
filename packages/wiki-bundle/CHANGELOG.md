@@ -6,6 +6,25 @@ All notable changes to `phil/wiki-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- `page_protection`: the protections of `phil/page-protection` before the application's policy, through
+  `ProtectedWikiPolicy` — editing, moving and deleting a page each pass the protection of their gesture on its
+  identifier, creating one the protection of its title, from `ProtectedWikiPolicy::titleSubject()` —, and
+  `WikiViewersInterface`, with `MemberViewers` by default, for the members the protections judge.
+- The Twig templates `@PhilWiki/page.html.twig`, `history.html.twig` and `compare.html.twig`, with a layout of their own
+  and their English and French messages in the `phil_wiki` domain: a page with its breadcrumbs, its protection — the
+  decision of the reader when `phil/page-protection` protects it —, its categories, its children and its backlinks; the
+  history with a link to the changes of each revision; a comparison. The application's forms go in `page_actions` and
+  `revision_actions`.
+
+### Changed
+
+- The policy is asked for `Create` with the page about to be created, not saved yet, instead of null, so that it judges
+  its title.
+
 ## 0.1.0-alpha - 2026-12-08
 
 ### Added

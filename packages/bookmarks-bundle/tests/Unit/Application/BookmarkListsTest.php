@@ -67,6 +67,8 @@ final class BookmarkListsTest extends TestCase
         $world->lists->create('bob', 'One');
 
         self::assertThrown(LimitReached::class, 'A member keeps at most 1 lists.', static fn (): BookmarkList => $world->lists->create('ana', 'Two'));
+        self::assertSame(1, $world->lists->limit());
+        self::assertSame(BookmarkLists::DEFAULT_MAX_LISTS, $this->world->lists->limit());
 
         $repository = new InMemoryBookmarkRepository();
         self::assertSame([], new BookmarkLists($repository, new RulesPolicy(), new MockClock(), BookmarkLists::MAX_LISTS)->lists('ana'));

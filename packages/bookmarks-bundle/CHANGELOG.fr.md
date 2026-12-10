@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d043a27482c6679e94ab20456618f9b5615a5e03f95e977ad51d581aad19c8cd -->
+<!-- phil-dev source-sha256=a30fe1b0b24d9d96968e02001fb303e767ab6088154e61c125fc6b1e9c01921f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,30 @@
 Tous les changements notables de `phil/bookmarks-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- `BookmarkFiles` : l'aperçu, l'import et l'export des fichiers de signets Netscape des navigateurs. Une note garde ses
+  lignes et son lien, même juste avant le suivant ; un dossier devient une liste, trouvée quelle que soit sa casse ou
+  créée, les dossiers imbriqués nommés par leur chemin ; deux liens de même titre restent deux signets, dans leur ordre ;
+  la date d'un lien est gardée quand elle est passée. Chaque signet importé est privé quoi que dise le fichier, et
+  l'aperçu dit quand le fichier marquait un lien public. Rien n'est écrit quand les limites du membre seraient
+  dépassées. Le lecteur des fichiers est fuzzé.
+- `TargetLinksInterface`, nommée par l'option `links`, entre les adresses d'un fichier et les cibles ; `LinkTargets` par
+  défaut, une adresse web étant sa propre cible, du type `link`.
+- `Bookmarks::add()` prend la date où une cible a été gardée ailleurs, pour un import ; `Bookmarks::limit()` et
+  `allows()`, `BookmarkLists::limit()`.
+- Les gabarits Twig `@PhilBookmarks/bookmarks.html.twig`, `shared_list.html.twig`, `import.html.twig` et
+  `toggle.html.twig`, avec leur propre mise en page et leurs messages anglais et français dans le domaine
+  `phil_bookmarks` : les notes s'affichent sur leurs lignes, une liste partagée est écartée des moteurs de recherche et
+  n'envoie aucun référent, le bouton porte `aria-pressed` et fonctionne sans JavaScript.
+
+### Modifié
+
+- Une note prend un saut de ligne de Mac OS classique, `\r`, comme un saut de ligne, gardé comme `\n`, au lieu de le
+  refuser.
 
 ## 0.1.0-alpha - 2026-12-08
 

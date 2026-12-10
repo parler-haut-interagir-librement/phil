@@ -6,6 +6,17 @@ All notable changes to `phil/forum-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- The Twig templates `@PhilForum/threads.html.twig` and `thread.html.twig`, with a layout of their own and their English
+  and French messages in the `phil_forum` domain: the threads of a forum with their orders, counts and pages, the
+  pinned first; a thread with its notices — closed, archived, hidden, timer, slow mode —, its link marked
+  `rel="ugc nofollow noopener noreferrer"`, and its replies, each linked to the post it answers when that post is on
+  the page. Bodies show as plain text until the application overrides the `post_body` block; its forms go in
+  `thread_actions`, `post_actions` and `reply_form`, the last shown only while the thread takes replies.
+
 ## 0.1.0-alpha - 2026-12-08
 
 ### Added

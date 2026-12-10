@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ca07234d8931b0549220c06e6d302d93803a138c49f3907a441dd2337ae56cbc -->
+<!-- phil-dev source-sha256=ec279d9dd91ae2553bd04122b362dace8e1194fbe2396c79911a0211a79e44b9 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -7,6 +7,8 @@ version mineure peut les changer, et son CHANGELOG dit comment.
 | Pour | Faites |
 |---|---|
 | Dire qui met une cible en signet et qui la voit | Implémentez `TargetPolicyInterface` et nommez le service dans `phil_bookmarks.policy` |
+| Mener les adresses d'un fichier de signets à vos cibles | Implémentez `TargetLinksInterface` et nommez le service dans `phil_bookmarks.links`, voir [Fichiers de signets](bookmark-files.md) |
+| Afficher les pages | Affichez les gabarits de `@PhilBookmarks` depuis vos contrôleurs, voir [Gabarits](templates.md), ou écrivez les vôtres |
 | Garder les signets ailleurs | Implémentez `BookmarkRepositoryInterface` et créez un alias vers votre service |
 | Prévenir un membre d'un rappel | Écoutez `BookmarkReminderDue` |
 | Suivre les signets | Écoutez `BookmarkAdded` et `BookmarkRemoved` |

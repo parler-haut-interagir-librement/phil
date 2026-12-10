@@ -80,7 +80,9 @@ final readonly class Pages
     {
         $wiki = Identifier::wiki($wiki);
         $author = Identifier::member($author);
-        $this->access->allow(WikiAction::Create, $author, $wiki);
+        $now = $this->clock->now();
+        $page = new Page(new Ulid()->toBase32(), $wiki, $title, $now);
+        $this->access->allow(WikiAction::Create, $author, $wiki, $page);
         $parent = null === $parentId ? null : $this->access->page($parentId);
         $depth = $parent instanceof Page ? $parent->depth() + 1 : 0;
 
@@ -94,8 +96,6 @@ final readonly class Pages
 
         $json = $this->content->encode($content);
         $categories = Identifier::categories($categories);
-        $now = $this->clock->now();
-        $page = new Page(new Ulid()->toBase32(), $wiki, $title, $now);
 
         $revision = $this->access->repository->transactional(function () use ($page, $parent, $depth, $author, $json, $content, $summary, $categories, $now): Revision {
             $repository = $this->access->repository;

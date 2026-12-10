@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=77f2418348382e915db3fdf526788226a4f2866a567050fc20989b7f3fd2a58b -->
+<!-- phil-dev source-sha256=0424eda2550ee594a8d82f8f345825f4439e4fb5d66441a5e3b649dbb825a883 -->
 # phil/bookmarks-bundle
 
 **Laissez vos membres garder ce à quoi ils veulent revenir, dans Symfony : signets privés sur tout contenu, listes
@@ -33,8 +33,9 @@ leur effacement à une demande d'effacement.
 | `Reminders` et `phil:bookmarks:remind` : les rappels dus, envoyés par lots bornés | Implémenté et testé |
 | `BookmarkMaintenance` : cibles retirées ou renommées, export et effacement d'un membre | Implémenté et testé |
 | `DoctrineBookmarkRepository`, `InMemoryBookmarkRepository` | Implémenté et testé, sur SQLite |
-| Gabarits Twig du kit UX, contrôleur Stimulus du bouton, contrôleurs d'exemple | Pas encore dans le bundle : l'application écrit ses pages |
-| Import et export des fichiers de favoris Netscape | Pas encore dans le bundle |
+| `BookmarkFiles` : aperçu, import et export des fichiers de signets Netscape des navigateurs, notes sur plusieurs lignes, dossiers en listes, chaque signet privé | Implémenté, testé et fuzzé |
+| Gabarits Twig des signets, d'une liste partagée, de l'import et du bouton, en anglais et en français | Implémenté et testé |
+| Contrôleur Stimulus du bouton, contrôleurs d'exemple | Pas encore dans le bundle : le bouton fonctionne sans JavaScript, et l'application écrit ses contrôleurs |
 
 ## Documentation
 
@@ -44,6 +45,8 @@ leur effacement à une demande d'effacement.
 | [Configuration](doc/fr/configuration.md) | Chaque option, avec un exemple. |
 | [Signets et listes](doc/fr/bookmarks-and-lists.md) | Les cibles, l'ajout, le bouton, les notes, les listes, le partage par lien secret. |
 | [Rappels et vie privée](doc/fr/reminders-and-privacy.md) | Les rappels datés, les cibles retirées et renommées, l'export et l'effacement. |
+| [Fichiers de signets](doc/fr/bookmark-files.md) | L'import et l'export des fichiers Netscape des navigateurs : l'aperçu, les dossiers, les notes, la vie privée. |
+| [Gabarits](doc/fr/templates.md) | Les gabarits Twig des signets, d'une liste partagée, de l'import et du bouton, leurs variables et leurs blocs. |
 | [Points d'extension](doc/fr/extension-points.md) | La politique, les événements, et ce que l'application remplace. |
 | [Tests](doc/fr/testing.md) | Les tests du bundle et son banc d'essai. |
 | [Référence](doc/fr/reference.md) | Chaque classe et chaque service du bundle. |

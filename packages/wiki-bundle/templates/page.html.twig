@@ -1,0 +1,91 @@
+{#
+    A page of a wiki, from WikiPages::open() or get(). The application renders it from its own controller:
+      view            the PageView
+      body_html       the content of its latest revision in HTML, rendered by the application — the HtmlRenderer of
+                      phil/ujo, then the WikiLinkRenderer — and written as it is
+      ancestors       the pages above it, from the top, from WikiPages::ancestors(); none by default
+      children        the pages right under it, from WikiPages::children(); none by default
+      categories      its categories, from WikiPages::categoriesOf(); none by default
+      backlinks       the pages that link to it, from WikiPages::backlinks(); none by default
+      protection      the ProtectionDecision of phil/page-protection for editing it, for the reader; none by default
+      page_route      the route of a page, given wiki and slug; phil_wiki_page by default
+      category_route  the route of a category, given wiki and category; phil_wiki_category by default
+      history_url     the address of its history; none by default
+      names           the names shown for member identifiers; the identifier when absent
+      layout          a layout defining the "head", "title" and "content" blocks; the bundle's own by default
+    The application puts its edit, move, delete and protect links or forms, with their CSRF tokens, in "page_actions":
+    the bundle has no route of its own.
+#}
+{% extends layout|default('@PhilWiki/layout.html.twig') %}
+
+{% trans_default_domain 'phil_wiki' %}
+
+{% set page = view.page %}
+{% set revision = view.revision %}
+{% set names = names|default({}) %}
+{% set page_route = page_route|default('phil_wiki_page') %}
+
+{% block title %}{{ page.title }}{% endblock %}
+
+{% block content %}
+    {% if ancestors|default([]) is not empty %}
+        <nav aria-label="{{ 'page.ancestors'|trans }}">
+            <ul>
+                {% for ancestor in ancestors %}<li><a href="{{ path(page_route, {wiki: ancestor.wiki, slug: ancestor.slug}) }}">{{ ancestor.title }}</a></li>{% endfor %}
+                <li aria-current="page">{{ page.title }}</li>
+            </ul>
+        </nav>
+    {% endif %}
+
+    <article id="page-{{ page.id }}">
+        <h1>{{ page.title }}</h1>
+        {% if view.level is not null %}<p>{{ view.level }}</p>{% endif %}
+        {% if view.redirectedFrom is not null %}<p>{{ 'page.redirected_from'|trans({slug: view.redirectedFrom}) }}</p>{% endif %}
+
+        {% if protection is defined and protection.isProtected %}
+            <p class="notice">
+                {{ (protection.allowed ? 'protection.may_edit' : 'protection.may_not_edit')|trans }}
+                {{ 'protection.reason'|trans({reason: protection.protection.reason}) }}
+                {% if protection.protection.until is not null %}
+                    {{ 'protection.until'|trans }} <time datetime="{{ protection.protection.until|date('Y-m-d\\TH:i:sP') }}">{{ protection.protection.until|date('Y-m-d H:i') }}</time>
+                {% endif %}
+                {% if protection.cascadedFrom(page.id) is not null %}{{ 'protection.cascaded'|trans }}{% endif %}
+            </p>
+        {% elseif page.isProtected %}
+            <p class="notice">{{ 'page.protected'|trans }}</p>
+        {% endif %}
+
+        {% block page_actions %}{% endblock %}
+
+        <div>{{ body_html|raw }}</div>
+
+        <p>
+            {{ 'page.revision'|trans({number: revision.number}) }}
+            · {{ names[revision.author]|default(revision.author) }},
+            <time datetime="{{ revision.savedAt|date('Y-m-d\\TH:i:sP') }}">{{ revision.savedAt|date('Y-m-d H:i') }}</time>
+            {% if history_url is defined %}· <a href="{{ history_url }}">{{ 'page.history'|trans }}</a>{% endif %}
+        </p>
+    </article>
+
+    {% if categories|default([]) is not empty %}
+        <nav aria-label="{{ 'page.categories'|trans }}">
+            <ul>
+                {% for category in categories %}<li><a href="{{ path(category_route|default('phil_wiki_category'), {wiki: page.wiki, category: category.name}) }}">{{ category.name }}</a></li>{% endfor %}
+            </ul>
+        </nav>
+    {% endif %}
+
+    {% if children|default([]) is not empty %}
+        <section aria-labelledby="children">
+            <h2 id="children">{{ 'page.children'|trans }}</h2>
+            <ul>{% for child in children %}<li><a href="{{ path(page_route, {wiki: child.wiki, slug: child.slug}) }}">{{ child.title }}</a></li>{% endfor %}</ul>
+        </section>
+    {% endif %}
+
+    {% if backlinks|default([]) is not empty %}
+        <section aria-labelledby="backlinks">
+            <h2 id="backlinks">{{ 'page.backlinks'|trans }}</h2>
+            <ul>{% for linking in backlinks %}<li><a href="{{ path(page_route, {wiki: linking.wiki, slug: linking.slug}) }}">{{ linking.title }}</a></li>{% endfor %}</ul>
+        </section>
+    {% endif %}
+{% endblock %}

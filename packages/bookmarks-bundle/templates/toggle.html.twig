@@ -1,0 +1,17 @@
+{#
+    The button that keeps a target, or takes the bookmark away, for Bookmarks::toggle(). The application includes it
+    where the target shows, and handles the form in its own controller:
+      bookmarked      whether the member keeps the target, from Bookmarks::among() for a page of buttons
+      action          the address the form is sent to
+      token           the CSRF token of the form
+      label           the title of the target, for screen readers
+    Plain HTML: the form works without JavaScript; a Stimulus controller may send it in the background and flip
+    aria-pressed.
+#}
+{% trans_default_domain 'phil_bookmarks' %}
+<form method="post" action="{{ action }}" class="phil-bookmark-toggle">
+    <input type="hidden" name="_token" value="{{ token }}">
+    <button type="submit" aria-pressed="{{ bookmarked ? 'true' : 'false' }}" aria-label="{{ (bookmarked ? 'toggle.remove' : 'toggle.add')|trans({title: label}) }}">
+        {{ (bookmarked ? 'toggle.kept' : 'toggle.keep')|trans }}
+    </button>
+</form>

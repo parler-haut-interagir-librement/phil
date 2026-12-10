@@ -35,5 +35,8 @@ Every public type of the package, with its role.
 | `Infrastructure\Routing\RouterPageUrls` | The addresses from two routes of the application. |
 | `Integration\EditLock\WikiBlockStore` | The block store of `phil/edit-lock-bundle` for the pages. |
 | `Integration\EditLock\BlockPlacement` | Where a saved block goes in the content of a page. |
+| `Integration\PageProtection\ProtectedWikiPolicy` | The policy after the protections of `phil/page-protection`, and the subject of a title kept from creation. |
+| `Integration\PageProtection\WikiViewersInterface` | The `Viewer` of `phil/content-access` a member is judged as. |
+| `Integration\PageProtection\MemberViewers` | The default viewers: a member with no role, or an anonymous visitor. |
 
 The namespaces above are under `Phil\WikiBundle\`.

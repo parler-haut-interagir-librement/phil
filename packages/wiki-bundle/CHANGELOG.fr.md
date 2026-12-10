@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ef52d0d08f4830b0e63e4400caf43ef530bd98f222007744a8f5f4f39e360998 -->
+<!-- phil-dev source-sha256=ee507af1f78d37734e0481b43679c103ec2c745e72181627731b42d344d35c35 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,25 @@
 Tous les changements notables de `phil/wiki-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- `page_protection` : les protections de `phil/page-protection` devant la politique de l'application, par
+  `ProtectedWikiPolicy` — modifier, déplacer et supprimer une page passent chacun la protection de leur geste sur son
+  identifiant, en créer une la protection de son titre, de `ProtectedWikiPolicy::titleSubject()` —, et
+  `WikiViewersInterface`, avec `MemberViewers` par défaut, pour les membres que jugent les protections.
+- Les gabarits Twig `@PhilWiki/page.html.twig`, `history.html.twig` et `compare.html.twig`, avec leur propre mise en page
+  et leurs messages anglais et français dans le domaine `phil_wiki` : une page avec son fil d'Ariane, sa protection — la
+  décision du lecteur quand `phil/page-protection` la protège —, ses catégories, ses enfants et les pages qui y mènent ;
+  l'historique avec un lien vers les changements de chaque révision ; une comparaison. Les formulaires de l'application
+  vont dans `page_actions` et `revision_actions`.
+
+### Modifié
+
+- La politique est consultée pour `Create` avec la page sur le point d'être créée, pas encore enregistrée, au lieu de
+  null, pour qu'elle juge son titre.
 
 ## 0.1.0-alpha - 2026-12-08
 

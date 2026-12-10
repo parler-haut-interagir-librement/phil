@@ -102,12 +102,12 @@ final class Identifier
     }
 
     /**
-     * The member's note on a bookmark: printable UTF-8, line breaks allowed, trimmed, at most 1,000 characters; empty
-     * for none.
+     * The member's note on a bookmark: printable UTF-8 on as many lines as it needs, trimmed, at most 1,000 characters;
+     * empty for none. Every line break, Windows or classic Mac OS, is kept as "\n".
      */
     public static function note(string $note): string
     {
-        $note = trim(str_replace("\r\n", "\n", $note));
+        $note = trim(str_replace(["\r\n", "\r"], "\n", $note));
 
         if (!mb_check_encoding($note, 'UTF-8') || mb_strlen($note) > self::MAX_NOTE_LENGTH || 1 === preg_match('/(?!\n)\p{C}/u', $note)) {
             throw InvalidBookmark::because(\sprintf('A note is at most %d characters of printable UTF-8, line breaks allowed.', self::MAX_NOTE_LENGTH));

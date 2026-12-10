@@ -33,7 +33,9 @@ checked where it enters, and the services hold no state between requests.
 | `TitleLinker`, `WikiLinkRenderer`: titles linked on demand, `[[ ]]` links rendered as anchors | Implemented and tested, fuzzed |
 | `DoctrineWikiRepository`, `InMemoryWikiRepository` | Implemented and tested, on SQLite |
 | `WikiBlockStore`: the block store of `phil/edit-lock-bundle` | Implemented and tested |
-| Twig templates, controllers, the block of inclusion of one page in another, the drag-and-drop screen of the tree | Not part of the bundle yet: the application writes its pages |
+| `ProtectedWikiPolicy`: the protections of `phil/page-protection` by gesture, level, reason and end, before the policy | Implemented and tested |
+| Twig templates of a page, its history and a comparison, in English and French | Implemented and tested |
+| Controllers, the block of inclusion of one page in another, the drag-and-drop screen of the tree | Not part of the bundle yet: the application renders the templates from its own controllers |
 
 ## Documentation
 
@@ -44,6 +46,8 @@ checked where it enters, and the services hold no state between requests.
 | [Pages and revisions](doc/pages-and-revisions.md) | Creating, editing, conflicts, autosaves, restoring, renaming, the tree, protection, categories, deletion. |
 | [Links](doc/links.md) | The `[[ ]]` syntax, backlinks, wanted pages, orphans, suggestions, linking titles, rendering. |
 | [Collaborative editing](doc/collaborative-editing.md) | The block store of `phil/edit-lock-bundle`. |
+| [Page protection](doc/page-protection.md) | The protections of `phil/page-protection` before the policy: gestures, subjects, members. |
+| [Templates](doc/templates.md) | The Twig templates of a page, its history and a comparison, their variables and blocks. |
 | [Extension points](doc/extension-points.md) | The policy, the addresses, the events, and what the application replaces. |
 | [Testing](doc/testing.md) | The bundle's tests, its fuzz target and its benchmark. |
 | [Reference](doc/reference.md) | Every class and service of the bundle. |

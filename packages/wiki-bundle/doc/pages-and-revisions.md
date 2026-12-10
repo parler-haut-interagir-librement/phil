@@ -63,7 +63,8 @@ at most 1,000 children, and moves with at most 1,000 descendants.
 
 ## Protection, categories and deletion
 
-A protected page is edited only by those the policy lets edit protected pages. `categorize()` files a page under up to
+A protected page is edited only by those the policy lets edit protected pages. For protections by level, with a
+reason, an end and a journal, see [Page protection](page-protection.md). `categorize()` files a page under up to
 30 categories, in place of those it had; categories are found whatever the case they are typed in. `delete()` removes
 a page with its revisions, links, categories and redirects; its children take its place under its parent, in their
 order.
