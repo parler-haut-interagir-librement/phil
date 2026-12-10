@@ -283,6 +283,7 @@ final class BookmarkFilesTest extends TestCase
 
         $this->world->bookmarks->add('ana', new Target('link', 'https://example.org/1'), 'Kept');
         $this->world->bookmarks->add('ana', new Target('link', 'https://example.org/'.(Identifier::MAX_AMONG + 2)), 'Kept');
+
         $preview = $this->files->preview('ana', $html);
 
         self::assertSame(2, $preview->count(ImportStatus::Kept));
