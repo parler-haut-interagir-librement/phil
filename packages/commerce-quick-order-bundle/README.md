@@ -30,7 +30,7 @@ It is a Symfony bundle on `phil/commerce-bundle`, `phil/commerce-catalog-bundle`
 | `QuickOrder::previewList()` and `load()`: a shopping list loaded into the cart | Implemented and tested |
 | `ShoppingLists`: create, from the cart, a past order or a preview, rename, change, duplicate, copy, remove | Implemented and tested |
 | `CatalogCodeLookup`: SKU, then GTIN and ISBN through `GtinIndex`, the catalogue's `DbalGtinIndex` by default | Implemented and tested |
-| Pastes and scans held to each buyer's rate by the limiters of `phil/rate-limit-bundle` | Implemented and tested |
+| Pastes and scans held to each buyer's rate by default, a paste weighing its lines, by the limiters of `phil/rate-limit-bundle` | Implemented and tested |
 | Stores in memory and through Doctrine DBAL, versioned, with their table added to the ORM's schema | Implemented and tested |
 | The bundle: configuration and services | Implemented and tested |
 | A fuzz target on pastes, and a benchmark | Implemented and tested |

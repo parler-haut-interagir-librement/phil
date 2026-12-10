@@ -15,8 +15,9 @@ products.
 
 ## `Application\Port\QuickOrderThrottle`
 
-Holds the buyer to a rate before `QuickOrder` looks a paste or a scan up: `hold(ThrottledAction)` counts one action and
-throws past the rate, before anything is looked up. `Infrastructure\RateLimit\RateLimitThrottle` counts against the
+Holds the buyer to a rate before `QuickOrder` looks a paste or a scan up: `hold(ThrottledAction $action, int $amount = 1)`
+counts one action and throws past the rate, before anything is looked up. `$amount` is what the action weighs: a
+paste, its non-blank lines, one at least; a scan, one. `Infrastructure\RateLimit\RateLimitThrottle` counts against the
 limiters of `phil/rate-limit-bundle` that `rate_limits` names; an application that limits its own way passes its own to
 `QuickOrder`.
 

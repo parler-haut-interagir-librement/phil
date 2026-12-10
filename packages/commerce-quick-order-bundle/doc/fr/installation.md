@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=31f0cdb049635030d78f2ca5c0cb4fe3e89b3eae8fabf6f1b77a66fd2ba0ea93 -->
+<!-- phil-dev source-sha256=dacba5e2896deb2656468ab903e0d8714daf306982107376fc391f0fb470b280 -->
 # Installation
 
 ```sh
@@ -6,7 +6,7 @@ composer require phil/commerce-quick-order-bundle
 ```
 
 Le paquet demande PHP 8.5 ou plus récent avec `ext-mbstring` et `ext-sodium`, Symfony 8.2 ou plus récent,
-`phil/commerce-bundle` et `phil/commerce-catalog-bundle` enregistrés, et Doctrine DBAL.
+`phil/commerce-bundle`, `phil/commerce-catalog-bundle` et `phil/rate-limit-bundle` enregistrés, et Doctrine DBAL.
 
 ## Le bundle
 
@@ -57,23 +57,40 @@ phil_commerce_quick_order:
 ## Limites de débit
 
 Chaque ligne d'un collage ou d'une lecture est une recherche dans le catalogue, qu'un script pourrait répéter pour lire
-le catalogue ou charger la base de données. Avec `phil/rate-limit-bundle`, déclarez un limiteur pour chacun et
-nommez-les :
+le catalogue ou charger la base de données. Le bundle compte les deux par défaut, par deux limiteurs qu'il déclare dans
+la configuration de `phil/rate-limit-bundle`, chacun sur une minute glissante, par acheteur connecté ou sinon par
+adresse :
+
+| Limiteur | Capacité | Ce qui le consomme |
+|---|---|---|
+| `phil_commerce_quick_order.paste` | 15 000 lignes : 30 collages de 500 lignes | Un collage, aperçu ou appliqué : un par ligne non vide, un au moins |
+| `phil_commerce_quick_order.scan` | 120 lectures | Une lecture : un |
+
+Un collage de 500 lignes compte donc pour l'un des 30 de la minute, et un de 10 lignes pour un cinquantième : chaque
+ligne coûte la même recherche. Un refus est le `TooManyRequests` de ce bundle, répondu `429 Too Many Requests` avec
+`Retry-After`. Hors d'une requête — une commande, un worker —, rien n'est compté. Les listes d'achat et les commandes
+passées sont celles de l'acheteur et bornées : elles ne sont pas comptées.
+
+Déclarer un limiteur du même nom le règle ; ses options sont fusionnées par-dessus celles du bundle. Ici, les lectures
+ont un débit plus grand, et les collages sont d'abord mesurés sur le trafic réel, jamais refusés :
 
 ```yaml
 phil_rate_limit:
     limiters:
-        quick_order_paste: { policy: sliding_window, limit: 30, interval: '1 minute', key: user_or_ip }
-        quick_order_scan: { policy: token_bucket, limit: 120, rate: { interval: '1 minute', amount: 120 }, key: user_or_ip }
-
-phil_commerce_quick_order:
-    rate_limits: { paste: quick_order_paste, scan: quick_order_scan }
+        phil_commerce_quick_order.scan: { limit: 300 }
+        phil_commerce_quick_order.paste: { observe: true }
 ```
 
-Un collage compte une fois à l'aperçu et une fois à l'application, quelle que soit sa longueur, que `max_lines` borne.
-Un refus est le `TooManyRequests` du bundle, répondu `429 Too Many Requests` avec `Retry-After`. Hors d'une requête —
-une commande, un worker —, rien n'est compté. Les listes d'achat et les commandes passées sont celles de l'acheteur et
-bornées : elles ne sont pas comptées.
+Ou nommez d'autres limiteurs, ou `~` pour ne rien compter :
+
+```yaml
+phil_commerce_quick_order:
+    rate_limits: { paste: app_paste, scan: ~ }
+```
+
+Un limiteur des collages tient au moins `max_lines`, le poids du plus long collage : un plus petit refuse ce collage
+avec l'erreur propre à symfony/rate-limiter. Sans `PhilRateLimitBundle` enregistré, la construction du conteneur
+s'arrête, à moins que les deux soient `~`.
 
 ## Sans le bundle
 

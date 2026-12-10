@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=261c5d8af3bbb61c3004c14f611c4f91b8d61b73b22b533642f9454ae37e75b8 -->
+<!-- phil-dev source-sha256=97cab683c1e0cbc3dd0ab02d31911f1c36584a3625fce5b01f0961780754149b -->
 # phil/commerce-quick-order-bundle
 
 **Commande rapide pour le noyau du commerce : coller ou lire beaucoup de lignes d'un coup, voir ce que
@@ -37,7 +37,7 @@ C'est un bundle Symfony sur `phil/commerce-bundle`, `phil/commerce-catalog-bundl
 | `QuickOrder::previewList()` et `load()` : une liste d'achat chargée dans le panier | Implémenté et testé |
 | `ShoppingLists` : créer, du panier, d'une commande passée ou d'un aperçu, renommer, changer, dupliquer, copier, retirer | Implémenté et testé |
 | `CatalogCodeLookup` : SKU, puis GTIN et ISBN par `GtinIndex`, le `DbalGtinIndex` du catalogue par défaut | Implémenté et testé |
-| Collages et lectures tenus au débit de chaque acheteur par les limiteurs de `phil/rate-limit-bundle` | Implémenté et testé |
+| Collages et lectures tenus par défaut au débit de chaque acheteur, un collage pesant ses lignes, par les limiteurs de `phil/rate-limit-bundle` | Implémenté et testé |
 | Magasins en mémoire et par Doctrine DBAL, versionnés, leur table ajoutée au schéma de l'ORM | Implémenté et testé |
 | Le bundle : configuration et services | Implémenté et testé |
 | Une cible de fuzz sur les collages, et un banc | Implémenté et testé |

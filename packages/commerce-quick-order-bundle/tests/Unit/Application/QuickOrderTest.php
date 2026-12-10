@@ -357,6 +357,33 @@ final class QuickOrderTest extends TestCase
         $shop->quickOrder->reorder($past, 'c-1', $this->cart, PasteMode::Add, Shop::at());
 
         self::assertSame([ThrottledAction::Paste, ThrottledAction::Paste, ThrottledAction::Scan], $throttle->held);
+        self::assertSame([1, 1, 1], $throttle->amounts);
+    }
+
+    public function testAPasteWeighsItsLines(): void
+    {
+        $throttle = new Throttle();
+        $shop = new Shop(throttle: $throttle);
+
+        $shop->quickOrder->preview($this->cart, "DICE\n\nCARDS 2\nNONE", PasteMode::Add);
+        $shop->quickOrder->apply($this->cart, "DICE\nCARDS", PasteMode::Add, Shop::at());
+        $shop->quickOrder->preview($this->cart, " \n", PasteMode::Add);
+
+        self::assertSame([3, 2, 1], $throttle->amounts);
+    }
+
+    public function testAPasteTooLongIsRefusedBeforeItIsCounted(): void
+    {
+        $throttle = new Throttle();
+        $shop = new Shop(throttle: $throttle);
+
+        try {
+            $shop->quickOrder->preview($this->cart, str_repeat("DICE\n", QuickOrder::MAX_LINES + 1), PasteMode::Add);
+            self::fail('The paste holds too many lines.');
+        } catch (QuickOrderRefused) {
+        }
+
+        self::assertSame([], $throttle->held);
     }
 
     public function testARefusedPasteChangesNothing(): void

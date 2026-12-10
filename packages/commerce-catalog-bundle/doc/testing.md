@@ -14,6 +14,7 @@
 | `PriceBookOrderMigration` | A table ordered by `priority` built, migrated, and compared with the mapping; the order of the books kept, withdrawn ones included; an empty table; a second run changing nothing — on SQLite in the unit suite, on MySQL 8 and PostgreSQL 17 in the integration suite |
 | `ProductAvailability` | A product's offer in a channel, a variant's made stricter by its family's, a family left to its direct link, a family gone, other types left to others; a product not orderable refused by a real `OrderModifier` and answered by `SellableOffers` |
 | `DbalProductListing` | The selection of a channel or of every channel, the stricter offer of a variant and its family, what only its direct link reaches never listed, a stored row orderable without its price read as not orderable, families left out on demand, the cursor across pages and batches, both directions, ten batches at most, names along the locales chain, the bounds of a page, the base price's start and the reference price read from the row, none for a row missing part of it, a price that is no integer read as its integer part or zero on SQLite — on SQLite in the unit suite, on MySQL 8 and PostgreSQL 17 in the integration suite |
+| `DbalGtinIndex`, `GtinIndexListener`, `RebuildGtinIndexCommand` | The table the schema tool creates, the SKU byte by byte on MySQL; a product found by its GTIN written as an EAN, a UPC or an ISBN, spaces and hyphens ignored, every attribute named read, a GTIN given twice indexed once, what is no GTIN left out; SKUs differing only by case told apart; the index following the products the ORM writes, changes and removes, other entities left alone; the rebuild in batches, the command — on SQLite in the unit suite, attributes that are not JSON there too, on MySQL 8 and PostgreSQL 17 in the integration suite |
 | `CatalogProductSource`, `ProductFeeds`, the command and the handler | Every field read from attributes, axes and templates, the sale price from the price books when lower, the availability of a product not orderable, a product listed without its price left out, an item the feed cannot carry left out and logged, the pages read, feeds published by name, by the message and by the command, an unknown or unwritable feed reported |
 | `ProductFeedController`, `config/routes.php` | A feed's file with its media type, `nosniff`, `Last-Modified`, its entity tag and its `max_age`; `304` on the tag or the date sent back; a feed not declared, not yet published or a directory not found; the route's path, requirement and methods |
 | `ProductTexts`, `ProductSellables` | Names read along a fallback chain from stored translations, a translation written in its own locale, lines described in the buyer's locale, families never sold |
@@ -31,9 +32,9 @@ refuses to sell the family, reads a translated name back, and funds community co
 of its configuration from the stored catalogue. Installed on its own, where FrameworkBundle is a development
 requirement, the suite is skipped.
 
-The integration suite, `tests/Integration`, runs `PriceBookOrderMigration` and `DbalProductListing` on MySQL 8 and
-PostgreSQL 17 when
-`PHIL_TEST_MYSQL_URL` and `PHIL_TEST_POSTGRESQL_URL` name a server, and is skipped otherwise:
+The integration suite, `tests/Integration`, runs `PriceBookOrderMigration`, `DbalProductListing` and `DbalGtinIndex`
+on MySQL 8 and PostgreSQL 17 when `PHIL_TEST_MYSQL_URL` and `PHIL_TEST_POSTGRESQL_URL` name a server, and is skipped
+otherwise:
 
 ```sh
 eval "$(vendor/bin/phil-dev services env)"

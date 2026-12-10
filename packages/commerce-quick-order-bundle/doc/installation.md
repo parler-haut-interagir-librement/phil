@@ -4,8 +4,8 @@
 composer require phil/commerce-quick-order-bundle
 ```
 
-The package needs PHP 8.5 or later with `ext-mbstring` and `ext-sodium`, Symfony 8.2 or later, `phil/commerce-bundle`
-and `phil/commerce-catalog-bundle` registered, and Doctrine DBAL.
+The package needs PHP 8.5 or later with `ext-mbstring` and `ext-sodium`, Symfony 8.2 or later, `phil/commerce-bundle`,
+`phil/commerce-catalog-bundle` and `phil/rate-limit-bundle` registered, and Doctrine DBAL.
 
 ## The bundle
 
@@ -56,21 +56,39 @@ phil_commerce_quick_order:
 ## Rate limits
 
 Each line of a paste or a scan is a lookup in the catalogue, which a script could repeat to read the catalogue or load
-the database. With `phil/rate-limit-bundle`, declare a limiter for each and name them:
+the database. The bundle counts both by default, against two limiters it declares in the configuration of
+`phil/rate-limit-bundle`, each over a sliding minute, per signed-in buyer or else per address:
+
+| Limiter | Capacity | What consumes it |
+|---|---|---|
+| `phil_commerce_quick_order.paste` | 15 000 lines: 30 pastes of 500 lines | A paste, previewed or applied: one per non-blank line, one at least |
+| `phil_commerce_quick_order.scan` | 120 scans | A scan: one |
+
+A paste of 500 lines thus counts as one of the 30 a minute, and one of 10 lines as a fiftieth of one: each line costs
+the same lookup. A refusal is that bundle's `TooManyRequests`, answered `429 Too Many Requests` with `Retry-After`.
+Outside a request — a command, a worker — nothing is counted. Shopping lists and past orders are the buyer's own and
+bounded, and are not counted.
+
+Declaring a limiter of the same name tunes it; its options are merged over the bundle's. Here the scans get a larger
+rate, and the pastes are measured on real traffic first, never refused:
 
 ```yaml
 phil_rate_limit:
     limiters:
-        quick_order_paste: { policy: sliding_window, limit: 30, interval: '1 minute', key: user_or_ip }
-        quick_order_scan: { policy: token_bucket, limit: 120, rate: { interval: '1 minute', amount: 120 }, key: user_or_ip }
-
-phil_commerce_quick_order:
-    rate_limits: { paste: quick_order_paste, scan: quick_order_scan }
+        phil_commerce_quick_order.scan: { limit: 300 }
+        phil_commerce_quick_order.paste: { observe: true }
 ```
 
-A paste counts once when previewed and once when applied, whatever its length, which `max_lines` bounds. A refusal is
-the bundle's `TooManyRequests`, answered `429 Too Many Requests` with `Retry-After`. Outside a request — a command, a
-worker — nothing is counted. Shopping lists and past orders are the buyer's own and bounded, and are not counted.
+Or name other limiters, or `~` to count nothing:
+
+```yaml
+phil_commerce_quick_order:
+    rate_limits: { paste: app_paste, scan: ~ }
+```
+
+A limiter of the pastes holds at least `max_lines`, the weight of the longest paste: a smaller one refuses that paste
+with symfony/rate-limiter's own error. Without `PhilRateLimitBundle` registered, the container build stops unless both
+are `~`.
 
 ## Without the bundle
 

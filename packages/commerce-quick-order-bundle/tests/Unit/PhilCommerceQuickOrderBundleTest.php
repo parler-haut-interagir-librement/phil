@@ -24,11 +24,15 @@ use Phil\RateLimitBundle\PhilRateLimitBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Config\Definition\ConfigurationInterface;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
+use Symfony\Component\Config\Definition\Processor;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\DependencyInjection\Extension\ConfigurationExtensionInterface;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
+use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
 
 #[CoversClass(PhilCommerceQuickOrderBundle::class)]
@@ -69,8 +73,8 @@ final class PhilCommerceQuickOrderBundleTest extends TestCase
         self::assertSame('phil_commerce.sellable_resolver', $quickOrder->getArgument(2)->getTag());
         self::assertEquals(new Reference(SellableOffers::class), $quickOrder->getArgument(3));
         self::assertSame([500, 65_536], [$quickOrder->getArgument(4), $quickOrder->getArgument(5)]);
-        self::assertNull($quickOrder->getArgument(6));
-        self::assertFalse($container->hasDefinition(RateLimitThrottle::class));
+        self::assertEquals(new Reference(RateLimitThrottle::class), $quickOrder->getArgument(6));
+        self::assertSame(['paste' => 'phil_commerce_quick_order.paste', 'scan' => 'phil_commerce_quick_order.scan'], $container->getDefinition(RateLimitThrottle::class)->getArgument(2));
 
         $lists = $container->getDefinition(ShoppingLists::class);
         self::assertTrue($lists->isPublic());
@@ -117,26 +121,77 @@ final class PhilCommerceQuickOrderBundleTest extends TestCase
 
     public function testPastesAndScansCountAgainstTheLimitersNamed(): void
     {
-        $container = $this->load([['rate_limits' => ['paste' => 'quick_order_paste']]], ['PhilRateLimitBundle' => PhilRateLimitBundle::class]);
+        $container = $this->load([['rate_limits' => ['paste' => 'quick_order_paste', 'scan' => null]]]);
         $throttle = $container->getDefinition(RateLimitThrottle::class);
 
         self::assertEquals([new Reference(RateLimitEnforcer::class), new Reference('request_stack'), ['paste' => 'quick_order_paste', 'scan' => null]], $throttle->getArguments());
         self::assertEquals(new Reference(RateLimitThrottle::class), $container->getDefinition(QuickOrder::class)->getArgument(6));
     }
 
+    public function testWithoutLimitersNothingIsCounted(): void
+    {
+        $container = $this->load([['rate_limits' => ['paste' => null, 'scan' => null]]], []);
+
+        self::assertNull($container->getDefinition(QuickOrder::class)->getArgument(6));
+        self::assertFalse($container->hasDefinition(RateLimitThrottle::class));
+    }
+
+    public function testOneLimiterIsEnoughToCount(): void
+    {
+        $container = $this->load([['rate_limits' => ['paste' => null]]]);
+
+        self::assertSame(['paste' => null, 'scan' => 'phil_commerce_quick_order.scan'], $container->getDefinition(RateLimitThrottle::class)->getArgument(2));
+    }
+
     public function testALimitWithoutTheRateLimitBundleIsRefused(): void
     {
         $this->expectException(InvalidConfigurationException::class);
-        $this->expectExceptionMessageIs('phil_commerce_quick_order.rate_limits counts against the limiters of phil/rate-limit-bundle: register PhilRateLimitBundle too.');
+        $this->expectExceptionMessageIs('phil_commerce_quick_order.rate_limits counts pastes and scans against the limiters of phil/rate-limit-bundle: register PhilRateLimitBundle too, or set rate_limits.paste and rate_limits.scan to null to count nothing.');
 
-        $this->load([['rate_limits' => ['scan' => 'quick_order_scan']]]);
+        $this->load([['rate_limits' => ['paste' => null]]], []);
     }
 
     public function testALimitOutsideAKernelIsRefused(): void
     {
         $this->expectException(InvalidConfigurationException::class);
 
-        $this->extension()->load([['rate_limits' => ['scan' => 'quick_order_scan']]], new ContainerBuilder());
+        $this->extension()->load([['rate_limits' => ['paste' => null]]], new ContainerBuilder());
+    }
+
+    public function testTheBundleDeclaresItsLimitersToTheRateLimitBundle(): void
+    {
+        $container = new ContainerBuilder();
+        $rateLimit = new PhilRateLimitBundle()->getContainerExtension();
+        self::assertInstanceOf(ExtensionInterface::class, $rateLimit);
+        $container->registerExtension($rateLimit);
+        $container->loadFromExtension('phil_rate_limit', ['limiters' => ['phil_commerce_quick_order.scan' => ['limit' => 60]]]);
+
+        $extension = $this->extension();
+        self::assertInstanceOf(PrependExtensionInterface::class, $extension);
+
+        $extension->prepend($container);
+
+        self::assertInstanceOf(ConfigurationExtensionInterface::class, $rateLimit);
+        $configuration = $rateLimit->getConfiguration([], $container);
+        self::assertInstanceOf(ConfigurationInterface::class, $configuration);
+        /** @var array{limiters: array<string, array{policy: string, limit: int, interval: string, key: string, amount: int}>} $config */
+        $config = new Processor()->processConfiguration($configuration, $container->getExtensionConfig('phil_rate_limit'));
+        $paste = $config['limiters']['phil_commerce_quick_order.paste'];
+        $scan = $config['limiters']['phil_commerce_quick_order.scan'];
+
+        self::assertSame(['sliding_window', 15_000, '1 minute', 'user_or_ip', 1], [$paste['policy'], $paste['limit'], $paste['interval'], $paste['key'], $paste['amount']]);
+        self::assertSame(['sliding_window', 60, '1 minute', 'user_or_ip'], [$scan['policy'], $scan['limit'], $scan['interval'], $scan['key']]);
+    }
+
+    public function testWithoutTheRateLimitBundleNothingIsDeclared(): void
+    {
+        $container = new ContainerBuilder();
+        $extension = $this->extension();
+        self::assertInstanceOf(PrependExtensionInterface::class, $extension);
+
+        $extension->prepend($container);
+
+        self::assertSame([], $container->getExtensionConfig('phil_rate_limit'));
     }
 
     public function testTheBundleChecksTheLimitersNamed(): void
@@ -186,7 +241,7 @@ final class PhilCommerceQuickOrderBundleTest extends TestCase
      * @param list<array<string, mixed>> $configs
      * @param array<string, string>      $bundles
      */
-    private function load(array $configs, array $bundles = []): ContainerBuilder
+    private function load(array $configs, array $bundles = ['PhilRateLimitBundle' => PhilRateLimitBundle::class]): ContainerBuilder
     {
         $container = new ContainerBuilder();
         $container->setParameter('kernel.bundles', $bundles);

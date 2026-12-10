@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=caf7aed82c08a31ca9a92edeab3a0485e46176267d5778ce57ec509254cfd945 -->
+<!-- phil-dev source-sha256=7066b5fe1e5e19b9156d3f01118bd6c188320c17e342bfa2a2497c41f3736813 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,7 +20,8 @@ La prochaine version est la 0.1.5-alpha.
   produits que l'ORM persiste, modifie et retire, et ajoute la table au schéma de l'ORM : générez la migration avec
   `doctrine:migrations:diff`. La commande `phil:commerce-catalog:rebuild-gtin-index` le remplit à partir des produits
   déjà enregistrés. L'option `quick_order.gtin_attributes` nomme les attributs lus, `gtin` par défaut ; une valeur qui
-  n'est ni un GTIN ni un ISBN est laissée de côté.
+  n'est ni un GTIN ni un ISBN est laissée de côté. L'index est testé sur SQLite, MySQL 8 et PostgreSQL 17, des SKU qui ne
+  diffèrent que par la casse distingués sur chacun.
 - Les prix barrés dans les listes : `ListedProduct` porte `pricedSince` et `referencePrice`, que `DbalProductListing`
   lit dans la même rangée, et `basePriceUntil()` ; `StruckPrices::of()` prend un `ListedProduct` comme un `Product`, et
   barre à côté de lui le prix qu'il barrerait à côté du produit, sans charger l'entité. `ReferencePrice::baseUntil()`
