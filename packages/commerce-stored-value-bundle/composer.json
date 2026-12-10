@@ -22,6 +22,7 @@
     "require": {
         "php": ">=8.5",
         "ext-mbstring": "*",
+        "ext-sodium": "*",
         "doctrine/dbal": "^4.6",
         "doctrine/event-manager": "^2.1",
         "doctrine/orm": "^3.8",
