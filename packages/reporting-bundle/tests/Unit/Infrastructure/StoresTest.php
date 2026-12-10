@@ -348,6 +348,35 @@ final class StoresTest extends TestCase
         }
     }
 
+    public function testEachRunOfAPeriodIsClaimedOnce(): void
+    {
+        foreach ([new DirectoryScheduledRunLog($this->directory.'/runs'), new InMemoryScheduledRunLog()] as $runs) {
+            $today = new Period(new DateTimeImmutable('2026-03-10 00:00 America/Toronto'), new DateTimeImmutable('2026-03-11 00:00 America/Toronto'));
+            $ten = new DateTimeImmutable('2026-03-10 10:00 America/Toronto');
+            $eleven = new DateTimeImmutable('2026-03-10 11:00 America/Toronto');
+
+            self::assertTrue($runs->claim('hourly', $today, $ten));
+            self::assertFalse($runs->claim('hourly', $today, $ten));
+            self::assertFalse($runs->claim('hourly', $today, new DateTimeImmutable('2026-03-10 14:00 UTC')), 'The same moment read in another time zone.');
+            self::assertTrue($runs->claim('hourly', $today, $eleven));
+            self::assertFalse($runs->claim('hourly', $today, $eleven));
+
+            $runs->release('hourly', $today, $ten);
+            self::assertFalse($runs->claim('hourly', $today, $eleven), 'Another run is left alone.');
+
+            $runs->release('hourly', $today, $eleven);
+            self::assertTrue($runs->claim('hourly', $today, $eleven));
+            self::assertTrue($runs->claim('hourly', $today), 'A run dispatched by hand is another run.');
+            self::assertFalse($runs->claim('hourly', $today));
+            self::assertTrue($runs->claim('hourly', new Period(new DateTimeImmutable('2026-03-11 00:00 America/Toronto'), new DateTimeImmutable('2026-03-12 00:00 America/Toronto')), $eleven), 'The period is part of the run.');
+        }
+
+        self::assertSame(
+            '2026-03-10T00:00:00-04:00/2026-03-11T00:00:00-04:00@2026-03-10T14:00:00+00:00',
+            ScheduledRunKey::of(new Period(new DateTimeImmutable('2026-03-10 00:00 America/Toronto'), new DateTimeImmutable('2026-03-11 00:00 America/Toronto')), new DateTimeImmutable('2026-03-10 10:00 America/Toronto')),
+        );
+    }
+
     public function testTheRunsOfTheSchedulesAreFilesOfTheirOwnInAPrivateDirectory(): void
     {
         $runs = new DirectoryScheduledRunLog($this->directory.'/runs');

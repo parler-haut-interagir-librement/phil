@@ -8,7 +8,7 @@ configuration; the SVG images and the bars; metrics and their changes in several
 read back, and every shape refused; the reports bounded and checked row by row; the runner with its deliveries and
 failures; the formats, formula cells included; the directory and memory stores against one contract, identifiers out of
 shape included, files private while they are written (fixture `WatchedStream`), an open directory narrowed or refused,
-two files kept at the same moment and a failure that leaves nothing; the queue, the handlers and the schedule, a period queued once and released when it cannot be queued, the run logs
+two files kept at the same moment and a failure that leaves nothing; the queue, the handlers and the schedule, a run queued once — each run of an hourly schedule over today queued — and released when it cannot be queued, the run logs
 in a directory and in memory; the
 deliveries; the components and the access to a restricted dashboard; the downloads, the command and the EasyAdmin link;
 the configuration, the services and the keys of the tagged services.

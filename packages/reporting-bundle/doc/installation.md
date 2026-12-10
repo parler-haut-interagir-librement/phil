@@ -62,7 +62,7 @@ bars' table is hidden by the stylesheet, `phil-reporting-bars__caption`, for scr
 
 ## The directory of the claim check
 
-The `directory` store keeps the jobs, the exports and the last period of each schedule under
+The `directory` store keeps the jobs, the exports and the last run of each schedule under
 `%kernel.project_dir%/var/phil_reporting`, created
 readable by its owner only (`0700`). A directory that already exists and is open to its group or to other users is
 narrowed to `0700` before a file is kept in it; with `tighten_open_directory: false`, or when it cannot be narrowed

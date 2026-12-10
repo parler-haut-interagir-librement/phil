@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3eb943be013473541330d330dae029453b89dfbdcc03385a5d955fabd764a139 -->
+<!-- phil-dev source-sha256=fe541d39e5170acf10fbebf9ce5b05f82a5321986c604a94060de8e90927bce1 -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -6,7 +6,7 @@
 | Le domaine | Chaque identifiant et ses bornes, les versions et leurs règles, les acceptations, les politiques et leur renouvellement |
 | Le catalogue et le vérificateur | Les versions en vigueur, exigées et dernières importantes à un moment donné ; une lecture par requête ; le renouvellement |
 | `Terms` | La numérotation, les premières versions importantes, les moments passés, les formats, les événements et les avis ; l'acceptation de versions à venir et remplacées |
-| `Outstanding` et les rappels | Les lots de 500, la dernière version importante, les membres qui ne seront pas en règle ; une exécution livrée deux fois rappelle un membre une fois par jour, en UTC, un lot échoué part à la nouvelle tentative, les jours précédents sont oubliés |
+| `Outstanding` et les rappels | Les lots de 500, la dernière version importante, les membres qui ne seront pas en règle ; une exécution livrée deux fois rappelle un membre une fois par jour du fuseau du site, UTC par défaut, un lot échoué part à la nouvelle tentative, les jours précédents sont oubliés |
 | Les stockages | SQLite en mémoire : les colonnes et les index, l'ordre, le refus d'un numéro déjà pris, les pages de membres, un rappel réservé une fois par politique, version, membre et jour, puis libéré, l'effacement, relu aussi dans les lignes brutes par `AssertsRawErasure` de phil/privacy-bundle, les lignes devenues illisibles, les moments écrits et relus en UTC sur un serveur d'un autre fuseau horaire |
 | La porte | Les pages, les API, les routes et chemins exemptés, les visiteurs et les sous-requêtes, le problème en deux langues |
 | Les pages | La page d'acceptation et son formulaire, les cibles, les pages publiques, les changements, les en-têtes de cache |

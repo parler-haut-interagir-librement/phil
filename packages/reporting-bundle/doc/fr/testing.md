@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3bda371a334300445ae0a78ac0c4b695c0e1dca599f020ad33ea8c862d4c71ac -->
+<!-- phil-dev source-sha256=4de640b6b5f467fc1fe98686f6865d5281df036ecca44ac198b18858542b0503 -->
 # Tests
 
 ## Les tests du bundle
@@ -10,7 +10,7 @@ variations dans plusieurs locales ; les requêtes et les tâches écrites puis r
 rapports bornés et vérifiés ligne par ligne ; l'exécuteur avec ses livraisons et ses échecs ; les formats, cellules de
 formule comprises ; les magasins en répertoire et en mémoire par rapport à un même contrat, identifiants mal formés
 compris, des fichiers privés pendant qu'ils sont écrits (jeu de données d'essai `WatchedStream`), un répertoire ouvert
-restreint ou refusé, deux fichiers conservés au même moment et un échec qui ne laisse rien ; la file d'attente, les *handlers* et le calendrier, une période mise en file une seule fois et libérée quand elle ne peut pas l'être, les registres d'exécutions en répertoire et en mémoire ; les livraisons ; les composants et l'accès à un tableau
+restreint ou refusé, deux fichiers conservés au même moment et un échec qui ne laisse rien ; la file d'attente, les *handlers* et le calendrier, une exécution mise en file une seule fois — chaque exécution d'une planification horaire sur aujourd'hui mise en file — et libérée quand elle ne peut pas l'être, les registres d'exécutions en répertoire et en mémoire ; les livraisons ; les composants et l'accès à un tableau
 de bord réservé ; les téléchargements, la commande et le lien EasyAdmin ; la configuration, les services et les clés
 des services étiquetés.
 

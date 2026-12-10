@@ -260,7 +260,7 @@ final class PhilTermsBundleTest extends TestCase
         self::assertSame(['controller.service_arguments' => [[]]], $admin->getTags());
 
         $handler = $container->getDefinition(SendTermsRemindersHandler::class);
-        self::assertEquals([new Reference(Policies::class), new Reference(VersionCatalog::class), new Reference(Outstanding::class), new Reference(TermsNotifier::class), $clock, 7, new Reference(ReminderLog::class)], $handler->getArguments());
+        self::assertEquals([new Reference(Policies::class), new Reference(VersionCatalog::class), new Reference(Outstanding::class), new Reference(TermsNotifier::class), $clock, 7, new Reference(ReminderLog::class), 'America/Toronto'], $handler->getArguments());
         self::assertSame(['messenger.message_handler' => [['handles' => SendTermsReminders::class]]], $handler->getTags());
         $schedule = $container->getDefinition(TermsSchedule::class);
         self::assertSame(['1 day'], $schedule->getArguments());
@@ -288,6 +288,7 @@ final class PhilTermsBundleTest extends TestCase
         self::assertEquals(new Reference(TermsNotifier::class), $container->getDefinition(Terms::class)->getArgument(7));
         self::assertEquals(new Reference(TermsNotifier::class), $container->getDefinition(SendTermsRemindersHandler::class)->getArgument(3));
         self::assertSame(14, $container->getDefinition(SendTermsRemindersHandler::class)->getArgument(5));
+        self::assertSame('UTC', $container->getDefinition(SendTermsRemindersHandler::class)->getArgument(7));
         self::assertSame(['1 week'], $container->getDefinition(TermsSchedule::class)->getArguments());
     }
 

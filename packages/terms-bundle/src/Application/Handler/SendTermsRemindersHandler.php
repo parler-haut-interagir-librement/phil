@@ -20,9 +20,9 @@ use Throwable;
  * the version required then, a version taking effect by then, or their acceptance lapses by then — of the version to
  * accept, 500 members at a time.
  *
- * With a reminder log, a member is reminded of a version once a day (in UTC), however many times the run is
- * delivered: each batch is claimed before it is sent, and released when the notifier fails, so that the retry sends
- * it. The run then forgets the days before.
+ * With a reminder log, a member is reminded of a version once a day of the site's time zone, however many times the
+ * run is delivered: each batch is claimed before it is sent, and released when the notifier fails, so that the retry
+ * sends it. The run then forgets the days before.
  */
 final readonly class SendTermsRemindersHandler
 {
@@ -34,13 +34,14 @@ final readonly class SendTermsRemindersHandler
         private ClockInterface $clock,
         private int $daysAhead = 14,
         private ?ReminderLog $log = null,
+        private string $timezone = 'UTC',
     ) {
     }
 
     public function __invoke(): void
     {
         $now = $this->clock->now();
-        $today = $now->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d');
+        $today = $now->setTimezone(new DateTimeZone($this->timezone))->format('Y-m-d');
         $then = $now->add(new DateInterval('P'.$this->daysAhead.'D'));
 
         foreach ($this->policies->required() as $policy) {

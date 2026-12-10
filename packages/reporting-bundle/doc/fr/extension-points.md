@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8659a03a1f0afa8a4f7d83f4a207c6f1cd96d965dd19d6f99283cb30937bfba0 -->
+<!-- phil-dev source-sha256=ba5a6fd5b0cb96fc3b94960f49780eaa4c1bfd38cebb8ba3144aaa81d53ae7ea -->
 # Points d'extension
 
 Chaque port se trouve dans `Phil\ReportingBundle\Application\Contract`. Jusqu'à la première version, chacun peut encore
@@ -123,7 +123,8 @@ fichier en entier lève `ExportFailed` et ne garde rien : la tâche reste, pour 
 
 ## `ScheduledRunLog`
 
-La période pour laquelle chaque planification a mis son rapport en file la dernière fois. Faites-en un alias vers un
+L'exécution pour laquelle chaque planification a mis son rapport en file la dernière fois : sa période et le moment de
+son échéance. Faites-en un alias vers un
 service de l'application quand les *workers* de la planification tournent sur des machines qui ne partagent aucun
 répertoire :
 
@@ -132,9 +133,10 @@ services:
     Phil\ReportingBundle\Application\Contract\ScheduledRunLog: '@app.reporting.scheduled_runs'
 ```
 
-`claim()` note la période et dit si elle n'était pas déjà la dernière de la planification, de façon atomique : de deux
-*workers* qui réservent la même période, un seul reçoit `true`. `release()` oublie la période seulement quand elle est
-encore la dernière de la planification.
+`claim()` note l'exécution et dit si elle n'était pas déjà la dernière de la planification, de façon atomique : de deux
+*workers* qui réservent la même exécution, un seul reçoit `true`. `release()` oublie l'exécution seulement quand elle
+est encore la dernière de la planification. Une exécution sans échéance, envoyée à la main, se distingue par sa seule
+période.
 
 ## Le rasterizer
 

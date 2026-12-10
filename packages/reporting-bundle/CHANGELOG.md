@@ -12,13 +12,14 @@ The next version is 0.4.0-alpha.
 
 ### Added
 
-- A schedule queues the report of a period once, however many times its run is delivered — two workers without a
-  shared lock, a message Messenger delivers again. `RunScheduledReportHandler` claims the schedule's period in
-  `ScheduledRunLog`, the new port, before it queues the job, does nothing for a period already claimed, and releases
-  it when the job cannot be queued, so that the retry queues it. `DirectoryScheduledRunLog` keeps the last period of
-  each schedule in a file of its own under `runs/` of the `directory` store, under an exclusive lock;
-  `InMemoryScheduledRunLog` keeps it for the `memory` store. A schedule more frequent than its period delivers one
-  report per period.
+- A schedule queues the report of a run once, however many times the run is delivered — two workers without a shared
+  lock, a message Messenger delivers again. `RunScheduledReport` carries the moment the run was due, which Symfony
+  Scheduler gives. `RunScheduledReportHandler` claims the run — the schedule's period and that moment — in
+  `ScheduledRunLog`, the new port, before it queues the job, does nothing for a run already claimed, and releases it
+  when the job cannot be queued, so that the retry queues it. `DirectoryScheduledRunLog` keeps the last run of each
+  schedule in a file of its own under `runs/` of the `directory` store, under an exclusive lock;
+  `InMemoryScheduledRunLog` keeps it for the `memory` store. A schedule more frequent than its period, such as
+  `every: 1 hour` over `period: today`, delivers one report per run. See [Reports](doc/reports.md#one-report-per-run).
 
 ## 0.3.1-alpha - 2026-12-02
 

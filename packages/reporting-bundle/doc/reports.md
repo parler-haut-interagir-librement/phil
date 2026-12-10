@@ -164,16 +164,18 @@ Symfony's recipe: when the workers of the schedule run on several hosts, give th
 such as Redis or a database, or each host keeps a state and a lock of its own. A lock only keeps two workers from
 sending the same run: a message Messenger delivers again after a failure still reaches the handler a second time.
 
-### One report per period
+### One report per run
 
-The handler notes, in `ScheduledRunLog`, the period each schedule last queued its report for, and queues nothing for a
-period already noted: the report of a period is exported and delivered once, whether the run comes twice from two
-workers without a shared lock or from a redelivery of Messenger. A job that cannot be queued releases its period, so
-that the retry queues it. The `directory` store keeps the last period of each schedule in a file of its own under
-`runs/`, written under an exclusive lock; the `memory` store keeps it in memory.
+Each `RunScheduledReport` of the schedule carries the moment it was due, which Symfony Scheduler gives and which a run
+delivered again keeps. The handler notes, in `ScheduledRunLog`, the run each schedule last queued its report for — its
+period and that moment —, and queues nothing for a run already noted: the report of a run is exported and delivered
+once, whether the run comes twice from two workers without a shared lock or from a redelivery of Messenger. A job that
+cannot be queued releases its run, so that the retry queues it. The `directory` store keeps the last run of each
+schedule in a file of its own under `runs/`, written under an exclusive lock; the `memory` store keeps it in memory.
 
-A schedule more frequent than its period, such as `every: 1 hour` over `period: today`, therefore delivers one report
-per period: give a schedule a period as long as its frequency.
+A schedule more frequent than its period, such as `every: 1 hour` over `period: today`, delivers one report per run:
+the report of the day so far, every hour. A `RunScheduledReport` dispatched by hand, without a due moment, is told apart
+by its period alone.
 
 ## The deliveries
 

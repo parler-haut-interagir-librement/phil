@@ -162,7 +162,7 @@ final class TermsServices
 
         self::pages($container, $config, $clock, $locales);
         self::integrations($container, $clock, $config['pages']['layout']);
-        self::reminders($container, $config['reminders'], $notifier, $clock);
+        self::reminders($container, $config['reminders'], $notifier, $clock, $config['timezone']);
     }
 
     /**
@@ -391,7 +391,7 @@ final class TermsServices
     /**
      * @param array{enabled: bool, frequency: string, days_ahead: int} $reminders
      */
-    private static function reminders(ContainerBuilder $container, array $reminders, ?Reference $notifier, Reference $clock): void
+    private static function reminders(ContainerBuilder $container, array $reminders, ?Reference $notifier, Reference $clock, string $timezone): void
     {
         if (!$reminders['enabled']) {
             return;
@@ -406,7 +406,7 @@ final class TermsServices
         }
 
         $container->register(SendTermsRemindersHandler::class, SendTermsRemindersHandler::class)
-            ->setArguments([new Reference(Policies::class), new Reference(VersionCatalog::class), new Reference(Outstanding::class), $notifier, $clock, $reminders['days_ahead'], new Reference(ReminderLog::class)])
+            ->setArguments([new Reference(Policies::class), new Reference(VersionCatalog::class), new Reference(Outstanding::class), $notifier, $clock, $reminders['days_ahead'], new Reference(ReminderLog::class), $timezone])
             ->addTag('messenger.message_handler', ['handles' => SendTermsReminders::class]);
         $container->register(TermsSchedule::class, TermsSchedule::class)
             ->setArguments([$reminders['frequency']])

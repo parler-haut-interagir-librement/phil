@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9daed81f8bd021b0880d584e42240cb9be6ee99f6e47203af72477d602342cc6 -->
+<!-- phil-dev source-sha256=1ba4d9e4dab81657255d0c0f3565d0c208643ce34568c2075bef10fab1e72e21 -->
 # Renseignements personnels
 
 ## Ce que conserve une acceptation
@@ -21,7 +21,7 @@ trace de ce qui a été accepté et quand. Le bundle n'en met jamais une à jour
 
 ## Ce que conserve un rappel
 
-Les rappels planifiés notent, dans `phil_terms_reminder`, le membre, la politique, la version et le jour, en UTC, où
+Les rappels planifiés notent, dans `phil_terms_reminder`, le membre, la politique, la version et le jour, dans le fuseau du site, où
 chaque rappel a été envoyé, pour qu'une exécution livrée deux fois rappelle un membre une fois par jour. Chaque
 exécution supprime les notes des jours précédents : une note est gardée jusqu'à l'exécution suivante.
 

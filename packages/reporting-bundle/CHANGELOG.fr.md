@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=99df480856cf68d1c7c1c734f86816b540f039e4b8b0df21e5245992b46992e0 -->
+<!-- phil-dev source-sha256=30e9ce83e3b97f9420e96096e32f3d5c0312a02ba41d4846c5e7cd6ce999cf2e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,14 +13,16 @@ La prochaine version est la 0.4.0-alpha.
 
 ### Ajouté
 
-- Une planification met en file le rapport d'une période une seule fois, quel que soit le nombre de livraisons de son
-  exécution — deux *workers* sans verrou partagé, un message que Messenger livre de nouveau.
-  `RunScheduledReportHandler` réserve la période de la planification dans `ScheduledRunLog`, le nouveau port, avant de
-  mettre la tâche en file, ne fait rien pour une période déjà réservée, et la libère quand la tâche ne peut pas être
-  mise en file, pour que la nouvelle tentative l'y mette. `DirectoryScheduledRunLog` garde la dernière période de chaque
+- Une planification met en file le rapport d'une exécution une seule fois, quel que soit le nombre de livraisons de
+  l'exécution — deux *workers* sans verrou partagé, un message que Messenger livre de nouveau. `RunScheduledReport`
+  porte le moment de l'échéance de l'exécution, que Symfony Scheduler donne. `RunScheduledReportHandler` réserve
+  l'exécution — la période de la planification et ce moment — dans `ScheduledRunLog`, le nouveau port, avant de mettre
+  la tâche en file, ne fait rien pour une exécution déjà réservée, et la libère quand la tâche ne peut pas être mise en
+  file, pour que la nouvelle tentative l'y mette. `DirectoryScheduledRunLog` garde la dernière exécution de chaque
   planification dans un fichier à elle sous `runs/` du stockage `directory`, sous un verrou exclusif ;
-  `InMemoryScheduledRunLog` la garde pour le stockage `memory`. Une planification plus fréquente que sa période livre un
-  seul rapport par période.
+  `InMemoryScheduledRunLog` la garde pour le stockage `memory`. Une planification plus fréquente que sa période, comme
+  `every: 1 hour` sur `period: today`, livre un rapport par exécution. Voir
+  [Rapports](doc/fr/reports.md#un-rapport-par-exécution).
 
 ## 0.3.1-alpha - 2026-12-02
 

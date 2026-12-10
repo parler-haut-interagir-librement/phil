@@ -13,8 +13,9 @@ from 0.3](doc/installation.md#upgrading-from-03).
 
 ### Added
 
-- A member is reminded of a version once a day, in UTC, however many times the scheduled run is delivered — two
-  workers without a shared lock, a message Messenger delivers again, a schedule more frequent than a day.
+- A member is reminded of a version once a day of the site's time zone, `timezone` of the configuration (UTC by
+  default), however many times the scheduled run is delivered — two workers without a shared lock, a message Messenger
+  delivers again, a schedule more frequent than a day.
   `SendTermsRemindersHandler` claims each batch in `ReminderLog`, the new port, before it sends it, sends only the
   members not claimed yet that day, releases the batch when the notifier fails so that the retry sends it, and forgets
   the days before at the end of the run. `DbalReminderLog` keeps the claims in `phil_terms_reminder`, whose primary key
