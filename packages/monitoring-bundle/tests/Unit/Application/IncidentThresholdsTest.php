@@ -67,6 +67,19 @@ final class IncidentThresholdsTest extends TestCase
         ], $rounds);
     }
 
+    public function testAnIncidentKeepsTheMomentItOpenedThroughFurtherFailures(): void
+    {
+        $thresholds = new IncidentThresholds($this->store, 2, 1);
+        $since = [];
+
+        for ($round = 0; $round < 4; ++$round) {
+            $this->clock->sleep(60);
+            $since[] = $thresholds->confirm($this->databaseResult(CheckOutcome::down('x')), $this->clock->now())->incidentSince?->format('H:i');
+        }
+
+        self::assertSame([null, '10:02', '10:02', '10:02'], $since);
+    }
+
     public function testASuccessBeforeTheThresholdStartsTheFailuresAgain(): void
     {
         $thresholds = new IncidentThresholds($this->store, 2, 1);
@@ -147,6 +160,25 @@ final class IncidentThresholdsTest extends TestCase
 
         self::assertSame($result, new IncidentThresholds($store, 3, 1, $logger)->confirm($result, $this->clock->now()));
         self::assertSame([['error', 'The streak of the health check {check} could not be kept.', ['check' => 'database', 'exception' => $exception]]], $logger->logs);
+    }
+
+    public function testAStoreThatFailsWithoutALoggerIsReportedAsItRan(): void
+    {
+        $store = new readonly class implements CheckStreakStore {
+            #[Override]
+            public function streak(string $check): CheckStreak
+            {
+                throw new RuntimeException('Redis is gone');
+            }
+
+            #[Override]
+            public function save(string $check, CheckStreak $streak): void
+            {
+            }
+        };
+        $result = $this->databaseResult(CheckOutcome::down('x'));
+
+        self::assertSame($result, new IncidentThresholds($store, 3)->confirm($result, $this->clock->now()));
     }
 
     #[TestWith([0, 1])]
