@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4d7b1753d199854269ebb98a8c47218d840c2e36fb4d7fefe6b10c93d3159302 -->
+<!-- phil-dev source-sha256=6085d54cf7059a6a97f0df7b42c8358f50359bc17688b9d34304aab5a35a9649 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,9 @@ La prochaine version est la 0.4.0-alpha.
   argument.
 - `ClientKey` prend les secrets précédents après le secret actif, et `ClientKey::former()` donne les clés que le client
   avait sous eux ; `Submission::$formerClients` les porte jusqu'à la limite de débit.
+- Avec phil/rate-limit-bundle, un envoi retenu est signalé à son canal d'abus commun comme `spam_protection.refused`,
+  avec la portée, les signaux et le score ; le canal nomme le client par son réseau anonymisé.
+  `SpamProtectionTypeExtension` prend le rapporteur et la pile de requêtes en derniers arguments.
 
 ### Modifié
 

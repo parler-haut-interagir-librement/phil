@@ -50,11 +50,13 @@ By default, an IPv6 address counts by its /64, the network one subscriber is giv
 a client cannot escape its limit by changing hosts within its network.
 
 With phil/ip-anonymizer installed and `network.enabled`, the address is truncated to the prefixes given before it is
-hashed — /32 in IPv4 and /64 in IPv6 by default.
+hashed — /24 in IPv4 and /48 in IPv6 by default, the networks a [report of abuse](abuse.md) names, so that a banned
+key is the network the operator sees. A network that wide also groups clients that share it, behind one provider's
+address translation for instance: narrow it where that costs more than it saves.
 
 ```yaml
 phil_rate_limit:
-    network: { enabled: true, ipv4_prefix: 32, ipv6_prefix: 64 }
+    network: { enabled: true, ipv4_prefix: 24, ipv6_prefix: 48 }
 ```
 
 ## The application's keys

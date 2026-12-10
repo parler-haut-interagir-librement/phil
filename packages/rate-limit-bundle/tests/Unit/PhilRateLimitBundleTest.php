@@ -115,7 +115,7 @@ final class PhilRateLimitBundleTest extends TestCase
             'error_template' => 'errors/429.html.twig',
             'cache_pool' => 'cache.limits',
             'lock_factory' => 'lock.factory',
-            'network' => ['enabled' => true, 'ipv4_prefix' => 24],
+            'network' => ['enabled' => true, 'ipv4_prefix' => 16],
             'limiters' => [
                 'api' => ['policy' => 'sliding_window', 'limit' => 100, 'interval' => '1 minute', 'key' => 'user_or_ip', 'amount' => 2],
                 'my-api' => ['policy' => 'fixed_window', 'limit' => 1, 'interval' => '1 second', 'amount' => 1],
@@ -142,7 +142,7 @@ final class PhilRateLimitBundleTest extends TestCase
         self::assertSame('pepper', $container->getDefinition(RateLimitServices::IP_ROUTE_KEY)->getArgument(1));
         self::assertSame('pepper', $container->getDefinition(RateLimitServices::USER_KEY)->getArgument(1));
         self::assertSame(NetworkAddress::class, $container->getDefinition(RateLimitServices::NETWORK_ADDRESS)->getClass());
-        self::assertEquals([new Definition(Truncation::class, [24, 64])], $container->getDefinition(RateLimitServices::NETWORK_ADDRESS)->getArguments());
+        self::assertEquals([new Definition(Truncation::class, [16, 48])], $container->getDefinition(RateLimitServices::NETWORK_ADDRESS)->getArguments());
 
         self::assertSame(RateLimiterFactory::class, $container->getDefinition('phil_rate_limit.factory.api')->getClass());
         self::assertEquals([['id' => 'phil_rate_limit.api', 'policy' => 'sliding_window', 'limit' => 100, 'interval' => '1 minute'], new Reference('phil_rate_limit.storage.api'), new Reference('lock.factory')], $container->getDefinition('phil_rate_limit.factory.api')->getArguments());
@@ -184,9 +184,9 @@ final class PhilRateLimitBundleTest extends TestCase
 
     public function testTheNetworkDefaultsAndBounds(): void
     {
-        self::assertEquals([new Definition(Truncation::class, [32, 64])], $this->load(['network' => true])->getDefinition(RateLimitServices::NETWORK_ADDRESS)->getArguments());
+        self::assertEquals([new Definition(Truncation::class, [24, 48])], $this->load(['network' => true])->getDefinition(RateLimitServices::NETWORK_ADDRESS)->getArguments());
         self::assertEquals([new Definition(Truncation::class, [0, 0])], $this->load(['network' => ['ipv4_prefix' => 0, 'ipv6_prefix' => 0]])->getDefinition(RateLimitServices::NETWORK_ADDRESS)->getArguments());
-        self::assertEquals([new Definition(Truncation::class, [32, 128])], $this->load(['network' => ['ipv6_prefix' => 128]])->getDefinition(RateLimitServices::NETWORK_ADDRESS)->getArguments());
+        self::assertEquals([new Definition(Truncation::class, [24, 128])], $this->load(['network' => ['ipv6_prefix' => 128]])->getDefinition(RateLimitServices::NETWORK_ADDRESS)->getArguments());
         self::assertFalse($this->load([])->hasDefinition(RateLimitServices::NETWORK_ADDRESS));
     }
 

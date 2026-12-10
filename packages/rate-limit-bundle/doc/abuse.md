@@ -12,6 +12,15 @@ channel.
 | `rate_limit.banned` | The progressive ban banned a key | `limiter`, `seconds` |
 | `rate_limit.ban_refused` | A request of a banned key was refused before the firewall | `limiter`, `retry_after` |
 | `bot_detection.robot_verdict` | phil/bot-detection-bundle's `VerdictHandler`, given the reporter, handled a robot verdict | none, and no client nor route |
+| `spam_protection.refused` | phil/spam-protection-bundle refused a form submission | `scope`, `signals`, `score` |
+| `standard_webhooks.too_large` | phil/standard-webhooks-bundle refused a delivery larger than its limit | none |
+| `standard_webhooks.malformed` | phil/standard-webhooks-bundle refused a malformed delivery | none |
+| `standard_webhooks.rejected` | phil/standard-webhooks-bundle refused a delivery it could not verify | `reason` |
+| `identity_provider.sign_in_failed` | phil/identity-provider-bundle counted a failed sign-in to a known account | `failures` |
+| `identity_provider.account_locked` | phil/identity-provider-bundle locked an account after its failed sign-ins | none |
+| `identity_provider.token_reuse` | phil/identity-provider-bundle saw a refresh token used twice | none |
+| `identity_provider.login_throttled` | The `login_throttling` of a firewall refused a sign-in | `firewall` |
+| `identity_provider.registration_limited` | phil/identity-provider-bundle refused a registration by its limits | none |
 
 A limiter in observation and a penalty limiter in observation report nothing: they refuse nothing.
 

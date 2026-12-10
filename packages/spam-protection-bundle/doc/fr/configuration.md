@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7175d5fcf4aa2add76ed32aed9cdeb376145599f2b52ac9640731417c3811dfe -->
+<!-- phil-dev source-sha256=115734d2460aff118cc7157a882f3170fe20ac2eadb8828e15c398fe4960cb24 -->
 # Configuration
 
 L'alias est `phil_spam_protection`. Chaque clé est facultative.
@@ -125,4 +125,4 @@ au limiteur un `cache_pool` sur un stockage partagé, ou réglez `single_server:
 | `Application\SubmissionInspector` | Émet et inspecte, construit par `SubmissionInspector::configured()` à partir des valeurs de la configuration ; utilisable hors des formulaires ([Points d'extension](extension-points.md)). |
 | `Application\RefusalPolicy` | Les poids et le seuil de `refusal` : si une inspection refuse un envoi ; `score()`, `refuses()`. |
 | `Infrastructure\Http\ClientKey` | L'empreinte à clé de l'adresse du client de la requête courante sous `secret`, et sous chacun de `previous_secrets`. |
-| `Infrastructure\Form\SpamProtectionTypeExtension` | L'option `spam_protection`, étiquetée `form.type_extension` ; journalise sur le canal `spam_protection`. |
+| `Infrastructure\Form\SpamProtectionTypeExtension` | L'option `spam_protection`, étiquetée `form.type_extension` ; journalise sur le canal `spam_protection`, et signale un envoi retenu au canal d'abus de phil/rate-limit-bundle quand ce bundle définit son rapporteur. |

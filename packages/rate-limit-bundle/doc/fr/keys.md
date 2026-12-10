@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bce7415b7f37196927ee320d6b49dea2433cb0ddc2dae225edc074a3140d20a7 -->
+<!-- phil-dev source-sha256=ba9d2734bc88ae679672c418d598718dd4e37cf4003de5c4dbb5a3ce45f75c81 -->
 # Clés
 
 Une clé, c'est pour qui compte une requête. Un limiteur nomme sa stratégie par défaut avec `key` ; une règle en nomme
@@ -56,11 +56,14 @@ Par défaut, une adresse IPv6 compte par son /64, le réseau que reçoit un abon
 client ne peut pas échapper à sa limite en changeant d'hôte dans son réseau.
 
 Avec phil/ip-anonymizer installé et `network.enabled`, l'adresse est tronquée aux préfixes donnés avant le calcul de son
-empreinte (/32 en IPv4 et /64 en IPv6 par défaut).
+empreinte : /24 en IPv4 et /48 en IPv6 par défaut, les réseaux que nomme un [signalement d'abus](abuse.md), si bien
+qu'une clé bannie est le réseau que voit l'exploitant. Un réseau aussi large regroupe aussi les clients qui le
+partagent, derrière la traduction d'adresses d'un fournisseur par exemple : resserrez-le là où cela coûte plus que cela
+ne rapporte.
 
 ```yaml
 phil_rate_limit:
-    network: { enabled: true, ipv4_prefix: 32, ipv6_prefix: 64 }
+    network: { enabled: true, ipv4_prefix: 24, ipv6_prefix: 48 }
 ```
 
 ## Les clés de l'application

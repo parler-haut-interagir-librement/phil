@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=70713d3abecc26d3b3aceb9afa57d27247a4005d08ec81a2c8d3240a564bcf46 -->
+<!-- phil-dev source-sha256=7bfe254981ecc684cd25af1d3e9b32224731b02679694c361dad6cf5e738ffe1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,7 +24,14 @@ La prochaine version est la 0.3.0-alpha.
   à chaque `window` (une minute), le client par son réseau avec `phil/ip-anonymizer` (/24 et /48), jamais son adresse.
   Un refus, un bannissement et chaque requête qu'un bannissement refuse s'y signalent ; les autres paquets le font par
   le service. Les signalements journalisés récemment vivent dans un pool de cache par le port `AbuseMemory`, le réseau
-  vient du port `ClientAnonymizer`.
+  vient du port `ClientAnonymizer`. phil/spam-protection-bundle, phil/standard-webhooks-bundle et
+  phil/identity-provider-bundle s'y signalent aussi.
+
+### Modifié
+
+- Les clés réseau, `network` dans la configuration, gardent /24 en IPv4 et /48 en IPv6 par défaut au lieu de /32 et
+  /64 : les défauts de `phil/ip-anonymizer`, et les réseaux que nomme un signalement d'abus, si bien qu'une clé bannie
+  est le réseau que voit l'exploitant.
 
 ## 0.2.1-alpha - 2026-12-01
 

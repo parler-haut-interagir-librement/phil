@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=28ff1afa05bd261d45bdbddb8a8831269b8d4c5db1d72784f871fa141e533c41 -->
+<!-- phil-dev source-sha256=dfa03216a05ebb98d5b032666e29d4008339a0675979c3347ea4069b74408baf -->
 # Référence
 
 ## Types publics
@@ -29,6 +29,7 @@
 | `Application\Contract\SecretCipher`, `ChallengeStore`, `SmsSender`, `AccountMailer`, `AuditRecorder`, `ActivityLog`, `Transactions`, `LinkOrigin`, `ClaimsProvider`, `LogoutNotifier`, `AccountIdGenerator`, `AddressCanonicalizer`, `SigningKeySource`, `Signer` | Les ports. |
 | `Infrastructure\Routing\RouterLinkOrigin` | Les liens des courriels générés sur `public_origin`, et le démarrage refusé en `prod` sans lui ni `framework.trusted_hosts`. |
 | `Infrastructure\Security\RegistrationRateLimiter` | Les limites de l'inscription et le délai entre deux courriels de vérification. |
+| `Infrastructure\Abuse\AbuseReports` | Ce que le bundle signale au canal d'abus de phil/rate-limit-bundle, inscrit quand ce bundle est installé. |
 | `Infrastructure\DependencyInjection\LoginLinkPostOnlyPass` | `check_post_only` activé sur l'authentificateur `login_link` de la route de vérification du bundle. |
 | `Infrastructure\Doctrine\BinaryKeysListener` | La collation binaire des clés sur MySQL et MariaDB. |
 | `Infrastructure\Messenger\SendLogoutToken`, `SendLogoutTokenHandler`, `MessengerLogoutNotifier` | La déconnexion par canal arrière, par Messenger. |

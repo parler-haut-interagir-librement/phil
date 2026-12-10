@@ -38,6 +38,10 @@ The next version is 0.6.0-alpha.
   `AuditBundleActivityLog`, or an `Application\Contract\ActivityLog` of the application named in `activity.log`; the
   module `activity` is on only when there is a log to read. `RecentActivity`, `ActivityEntry`, `ActivityKind` and
   `IdentityEventType::activityKind()`, which says where each event goes.
+- With phil/rate-limit-bundle, `Infrastructure\Abuse\AbuseReports` reports to its common channel of abuse a failed
+  sign-in to a known account, an account locked, a refresh token reused, a sign-in refused by `login_throttling` and
+  a registration refused by its limits, without the account; the channel names the client by its anonymized network.
+  `AccountController` takes it as its last argument.
 
 ### Changed
 

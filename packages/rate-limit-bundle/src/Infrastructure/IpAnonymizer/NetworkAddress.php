@@ -10,9 +10,9 @@ use Phil\IpAnonymizer\Truncation;
 use Phil\RateLimitBundle\Application\Contract\AddressNormalizer;
 
 /**
- * The client's network instead of its host, through the truncation of `phil/ip-anonymizer`: with a /64 prefix, every
- * address of one IPv6 subscriber shares a key, so that a client cannot escape its limit by changing hosts. A text that
- * is not an address is kept as it is.
+ * The client's network instead of its host, through the truncation of `phil/ip-anonymizer`: every address of one
+ * network shares a key, so that a client cannot escape its limit by changing hosts. A text that is not an address is
+ * kept as it is.
  */
 final readonly class NetworkAddress implements AddressNormalizer
 {

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1f4f18abed48abbea849a758073064d23cca85ce40cdd34c896b4a1dd9c18b34 -->
+<!-- phil-dev source-sha256=ca6104fda2e94e3abaa0d25ddcad4435bbdbfd7eae127e27d1cd8ea1ccb90544 -->
 # Vie privée
 
 | Donnée | Gardée | Pendant combien de temps |
@@ -6,6 +6,7 @@
 | Le nonce du jeton | Dans le stockage des jetons utilisés : le pool de cache, ou la table de `used_tokens.connection` | `timing.maximum` secondes ; dans la table, jusqu'à la prochaine purge |
 | Une empreinte à clé du réseau du client, par formulaire : l'adresse IPv4, ou le `/64` d'une adresse IPv6 | Dans le stockage du limiteur de débit | La fenêtre du limiteur |
 | La portée du formulaire et les signaux d'un envoi retenu | Dans le journal, canal `spam_protection` | La durée de rétention du journal |
+| Avec phil/rate-limit-bundle, les mêmes et le réseau anonymisé du client (/24, /48) | Dans le journal, canal `abuse` | La durée de rétention du journal |
 
 **Jamais recueillis** : l'adresse elle-même, les témoins, les empreintes de navigateur, le comportement de la souris
 ou du clavier, les scores de réputation de tiers. **Jamais envoyé nulle part** : le contrôleur Stimulus calcule une

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=57fc62702c6eb435484701f2f622ed6199f0add208e531cdd32d70ae3e3ad5fa -->
+<!-- phil-dev source-sha256=d7a7f74e0a034748689d00a61c584a0e465450b75563500f77a16cc96998bc86 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -41,6 +41,10 @@ La prochaine version est la 0.6.0-alpha.
   `phil/audit-bundle`, par `AuditBundleActivityLog`, ou un `Application\Contract\ActivityLog` de l'application nommé
   dans `activity.log` ; le module `activity` n'est actif que s'il y a un journal à lire. `RecentActivity`,
   `ActivityEntry`, `ActivityKind` et `IdentityEventType::activityKind()`, qui dit où va chaque événement.
+- Avec phil/rate-limit-bundle, `Infrastructure\Abuse\AbuseReports` signale à son canal d'abus commun une connexion
+  ratée à un compte connu, un compte verrouillé, un jeton de rafraîchissement réutilisé, une connexion refusée par
+  `login_throttling` et une inscription refusée par ses limites, sans le compte ; le canal nomme le client par son
+  réseau anonymisé. `AccountController` le prend en dernier argument.
 
 ### Modifié
 

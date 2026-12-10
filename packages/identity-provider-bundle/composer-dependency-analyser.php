@@ -9,12 +9,12 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
  * The bundle's declared dependencies, checked against the bundle installed on its own.
  *
  * The optional integrations — `phil/audit-bundle` for the audit trail, `phil/privacy-bundle` for the export and the
- * erasure of an account's data, `symfony/console` for the commands, `symfony/key-management` for the encryption of
- * secrets, `symfony/mailer`, `symfony/mime`, `symfony/twig-bridge` and `symfony/translation-contracts` for the emails
- * and the locale of the work kept until after the response, `symfony/notifier` for the SMS codes, `symfony/messenger`
- * and `symfony/http-client-contracts` for the back-channel logout — are used by the production code but only required
- * in development and suggested: the bundle registers each only when it is installed and the
- * configuration asks for it.
+ * erasure of an account's data, `phil/rate-limit-bundle` for the channel of abuse, `symfony/console` for the commands,
+ * `symfony/key-management` for the encryption of secrets, `symfony/mailer`, `symfony/mime`, `symfony/twig-bridge` and
+ * `symfony/translation-contracts` for the emails and the locale of the work kept until after the response,
+ * `symfony/notifier` for the SMS codes, `symfony/messenger` and `symfony/http-client-contracts` for the back-channel
+ * logout — are used by the production code but only required in development and suggested: the bundle registers each
+ * only when it is installed and the configuration asks for it.
  */
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
@@ -22,6 +22,7 @@ return new Configuration()
     ->ignoreErrorsOnPackages([
         'phil/audit-bundle',
         'phil/privacy-bundle',
+        'phil/rate-limit-bundle',
         'symfony/console',
         'symfony/http-client-contracts',
         'symfony/key-management',

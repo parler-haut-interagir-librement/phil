@@ -12,6 +12,7 @@ use Phil\IdentityProviderBundle\Application\Passkeys;
 use Phil\IdentityProviderBundle\Application\PasskeySignals;
 use Phil\IdentityProviderBundle\Application\SignedLinks;
 use Phil\IdentityProviderBundle\Domain\Model\Account\Account;
+use Phil\IdentityProviderBundle\Infrastructure\Abuse\AbuseReports;
 use Phil\IdentityProviderBundle\Infrastructure\Security\RegistrationRateLimiter;
 use Phil\IdentityProviderBundle\Infrastructure\Security\SessionListener;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -28,7 +29,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  *
  * With `RegistrationRateLimiter`, registration is counted per client and per address typed, a refusal answering
  * `429` with the form, and a verification email goes to an address once in each delay: one asked for again too soon is
- * not sent, and the page answers as if it were.
+ * not sent, and the page answers as if it were. A refused registration is reported to the channel of abuse, with
+ * `AbuseReports`.
  *
  * With `Passkeys`, the account page shown after a change — `saved` or `sent` — carries the signals of
  * `Passkeys::signals()` when the account has a passkey, so that the browser's passkey provider shows the new name or
@@ -48,6 +50,7 @@ final readonly class AccountController
         private bool $registration = true,
         private ?RegistrationRateLimiter $limiter = null,
         private ?Passkeys $passkeys = null,
+        private ?AbuseReports $abuse = null,
     ) {
     }
 
@@ -65,6 +68,8 @@ final readonly class AccountController
             $email = $request->request->getString('email');
 
             if ($this->limiter instanceof RegistrationRateLimiter && !$this->limiter->allowsRegistration($request, $email)) {
+                $this->abuse?->registrationLimited($request);
+
                 return $this->pages->render('account/register', ['errors' => ['registration.too_many'], 'email' => $email, 'password' => $this->modules->has(Modules::PASSWORD)], Response::HTTP_TOO_MANY_REQUESTS);
             }
 

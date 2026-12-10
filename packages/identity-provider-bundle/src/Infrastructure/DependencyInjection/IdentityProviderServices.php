@@ -28,6 +28,7 @@ use Phil\IdentityProviderBundle\Application\Contract\SigningKeySource;
 use Phil\IdentityProviderBundle\Application\Contract\SmsSender;
 use Phil\IdentityProviderBundle\Application\Contract\Transactions;
 use Phil\IdentityProviderBundle\Application\EmailCanonicalizer;
+use Phil\IdentityProviderBundle\Application\Event\IdentityEvent;
 use Phil\IdentityProviderBundle\Application\ExternalIdentities;
 use Phil\IdentityProviderBundle\Application\Identifier\UlidAccountIdGenerator;
 use Phil\IdentityProviderBundle\Application\Identifier\UuidV7AccountIdGenerator;
@@ -62,6 +63,7 @@ use Phil\IdentityProviderBundle\Domain\Oidc\SubjectType;
 use Phil\IdentityProviderBundle\Domain\Security\LockoutPolicy;
 use Phil\IdentityProviderBundle\Domain\Security\RecoveryCodes;
 use Phil\IdentityProviderBundle\Domain\WebAuthn\RelyingParty;
+use Phil\IdentityProviderBundle\Infrastructure\Abuse\AbuseReports;
 use Phil\IdentityProviderBundle\Infrastructure\Audit\AuditBundleActivityLog;
 use Phil\IdentityProviderBundle\Infrastructure\Audit\AuditBundleRecorder;
 use Phil\IdentityProviderBundle\Infrastructure\Audit\NullAuditRecorder;
@@ -147,6 +149,7 @@ use Phil\Passwords\Strength\Score;
 use Phil\Passwords\Strength\StrengthEstimator;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Phil\RateLimit\RateLimitGuard;
+use Phil\RateLimitBundle\Application\AbuseReporter;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
@@ -496,6 +499,14 @@ final class IdentityProviderServices
 
         $container->register(Journal::class, Journal::class)
             ->setArguments([new Reference(AuditRecorder::class), new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE)]);
+
+        if (class_exists(AbuseReporter::class)) {
+            // The reporter is defined by phil/rate-limit-bundle when its channel of abuse is on.
+            $container->register(AbuseReports::class, AbuseReports::class)
+                ->setArguments([new Reference(AbuseReporter::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference('request_stack')])
+                ->addTag('kernel.event_listener', ['event' => IdentityEvent::class, 'method' => 'onIdentityEvent'])
+                ->addTag('kernel.event_listener', ['event' => LoginFailureEvent::class, 'method' => 'onLoginFailure']);
+        }
 
         if (null !== $config['secrets']['kms_key']) {
             $container->register(SecretCipher::class, KeyManagementSecretCipher::class)
@@ -901,7 +912,7 @@ final class IdentityProviderServices
         $optional = static fn (string $id): Reference => new Reference($id, ContainerInterface::NULL_ON_INVALID_REFERENCE);
 
         self::controller($container, AuthenticatorRouteController::class, []);
-        self::controller($container, AccountController::class, [$pages, new Reference(Accounts::class), new Reference(AccountLinks::class), new Reference(Modules::class), $config['registration']['enabled'], $optional(self::REGISTRATION_LIMITER), $optional(Passkeys::class)]);
+        self::controller($container, AccountController::class, [$pages, new Reference(Accounts::class), new Reference(AccountLinks::class), new Reference(Modules::class), $config['registration']['enabled'], $optional(self::REGISTRATION_LIMITER), $optional(Passkeys::class), $optional(AbuseReports::class)]);
 
         if (\in_array(Modules::PASSKEYS, $modules, true)) {
             self::controller($container, PasskeyController::class, [$pages, new Reference(Passkeys::class)]);
