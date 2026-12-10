@@ -1,0 +1,1 @@
+{"siteEntry":[{"siteUrl":"sc-domain:example.com","permissionLevel":"siteOwner"}],"rows":[{"keys":["jeu","2026-12-01"],"clicks":3,"impressions":"40","ctr":0.075,"position":4.2}],"metadata":{"firstIncompleteDate":"2026-12-01"}}

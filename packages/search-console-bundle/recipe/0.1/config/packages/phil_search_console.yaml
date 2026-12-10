@@ -1,0 +1,10 @@
+# Google Search Console figures copied each day by phil/search-console-bundle. See
+# vendor/phil/search-console-bundle/doc/configuration.md for every option.
+phil_search_console:
+    # Each property reaches Google one way only: a service account's key, a refresh token, or a token provider, given
+    # as environment variables or secrets, never written here.
+    properties: {}
+    #     site:
+    #         site_url: 'sc-domain:example.com'
+    #         service_account:
+    #             key: '%env(file:SEARCH_CONSOLE_KEY_FILE)%'

@@ -1,0 +1,37 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `phil/live-chat` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.0-alpha - 2026-12-11
+
+### Added
+
+- `LiveChat`, the service, on the `Conversations` of `phil/conversation-bundle`: `start()`, `isAvailable()`,
+  `visitorChat()`, `visitorSay()`, `visitorThread()`, `visitorClose()`, `transcript()`, `sendTranscript()`, `queue()`,
+  `chat()`, `activeOf()`, `take()`, `agentSay()`, `transfer()`, `close()`, `closeIdle()` and `purge()`.
+- A visitor without an account, named `visitor-` and a ULID, back in with a token of 64 hexadecimal characters kept
+  as a SHA-256 hash and compared in constant time; a wrong token reads as no chat. `VisitorPass` hides the token from
+  dumps.
+- `Chat` and `ChatStatus`: waiting, offline, active, closed; every change one version more, kept by the store only over
+  the version it was made from, tried again three times, then `Exception\ChatChanged`.
+- Agents: the agent who takes a chat joins its conversation and alone writes in it, transfers it — the other joins,
+  the first leaves — or closes it, leaving the conversation; an identifier starting with `visitor-` is refused.
+- `LiveChatLimits`: 100 chats in the queue, 5 per agent, 3 transcripts per chat, 30 minutes before an open chat closes,
+  30 days before a closed chat is removed, 500 messages per transcript.
+- `Contract\AvailabilityInterface` and `AlwaysAvailable`; `Contract\OfflineHandoffInterface` and `KeepInQueue`.
+- `Transcript`, `TranscriptLine` and `Speaker`, the agents never named; `PlainTextTranscript`, each message indented and
+  its control characters taken out; `Contract\TranscriptMailerInterface`, the address checked and never kept.
+- `VisitorName`, the name cleaned and bounded to 80 characters.
+- `Contract\LiveChatStoreInterface` and `InMemoryLiveChatStore`.
+- The events `ChatRequested`, `ChatTaken`, `ChatTransferred`, `ChatClosed` and `TranscriptSent`, with identifiers only.
+- The exceptions `ChatNotFound`, `ChatNotOpen`, `ChatAlreadyTaken`, `NotAssigned`, `AgentAtCapacity`, `QueueFull`,
+  `TranscriptLimitReached`, `InvalidVisitor`, `InvalidAgent`, `ChatChanged` and `InvalidLimit`, under
+  `Exception\LiveChatExceptionInterface`.
+- The fuzz targets `live-chat-visitor-name` and `live-chat-transcript`.
+- The package skeleton: `composer.json`, `phil-dev.php` and `composer-dependency-analyser.php`.
+- The documentation in `doc/`, one file per topic, indexed by the README.
+- `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.

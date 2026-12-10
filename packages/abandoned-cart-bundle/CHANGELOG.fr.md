@@ -1,0 +1,60 @@
+<!-- phil-dev source-sha256=d6ed0e140f842f1e98487d8fdd756abbbb2bae1af7846c79cc4094c4057d9b21 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/abandoned-cart-bundle` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.0-alpha - 2026-12-11
+
+### Ajouté
+
+- Le paquet `phil/abandoned-cart-bundle`, sous l'espace de noms `Phil\AbandonedCartBundle\`, comme le disent sa classe
+  `PhilAbandonedCartBundle` et son type `symfony-bundle` ; il a d'abord été écrit sous le nom `phil/abandoned-cart`,
+  sous lequel aucune version n'a été publiée.
+- `AbandonedCarts`, le service : `watch()` surveille un panier de `phil/commerce-bundle` dont l'adresse a consenti
+  expressément, et reprend son délai à chaque changement ; `sweep()` rappelle une fois chaque panier resté intact
+  au-delà du délai, la commande et le consentement relus d'abord, un panier laissé au-delà de la fenêtre jamais
+  rappelé, 10 000 paniers au plus par appel, sous un verrou à lui pris à une `LockFactory`, un balayage lancé pendant
+  qu'un autre tourne ne faisant rien et rendant `SweepResult::busy()` ; `end()` ; `purge()` efface les paniers terminés
+  sans rappel et ceux rappelés au-delà de la conservation ; `purgeConsents()` efface les historiques de consentement
+  retirés depuis plus longtemps que la prescription.
+- `CustomerLanguage` : la langue que le client a choisie, donnée à `watch()`, gardée avec le panier et remise à
+  l'expéditeur dans le `Reminder`, pour que le rappel soit écrit dans cette langue (Loi 96).
+- Les deux liens d'un rappel, dont seul le SHA-256 est gardé : `reopen()` rend le panier sans connexion jusqu'à son
+  échéance, `unsubscribe()` retire le consentement sur-le-champ et fonctionne pendant toute la conservation, 60 jours
+  au moins.
+- `ReminderConsents`, `ConsentRecord` et `ConsentSource` : consentement exprès seulement, donné par le geste du client
+  et gardé avec le libellé qu'il a accepté ; aucun consentement présumé ; chaque changement gardé comme preuve, jusqu'à
+  trois ans après son retrait (LCAP, art. 13).
+- `ReminderPolicy` (délai de 10 heures, fenêtre de 7 jours, lien de retour de 48 heures, conservation de 90 jours,
+  preuve du consentement gardée 3 ans après son retrait par défaut), `SenderIdentity` (le nom, l'adresse postale et le moyen de joindre qu'exige la LCAP), `Reminder`,
+  `SweepResult`, `WatchedCart`, `WatchEnd` et `EmailAddress`.
+- `OrderEndListener`, qui arrête la surveillance sur `OrderPurchased` et `OrderCancelled`.
+- `Application\Port\ReminderSender`, `Domain\Contract\WatchedCarts` et `Domain\Contract\ConsentLedger` ; magasins
+  en mémoire et par Doctrine DBAL, avec `AbandonedCartTables` et l'écouteur de schéma qui les ajoute à celui de l'ORM.
+- `DbalWatchedCarts::save()` en un seul upsert sur PostgreSQL, SQLite, MySQL et MariaDB, pour que deux requêtes qui
+  surveillent le même panier en même temps n'interrompent jamais la transaction de l'application sur PostgreSQL ; un
+  enregistrement ne reprend jamais le rappel et son adresse, la fin ou une activité plus récente qu'un autre processus a
+  gardés avant lui. Testé aussi sur PostgreSQL 17 et MySQL 8.4.
+- `NotificationsReminderSender`, activé par `notifications` : le rappel par le canal courriel de
+  `phil/notifications-bundle`, son texte dans le domaine `phil_abandoned_cart`, en anglais et en français, dans la
+  langue gardée avec le panier ; un lien de désabonnement en HTTPS va aussi dans `List-Unsubscribe` et
+  `List-Unsubscribe-Post` (RFC 8058).
+- `AbandonedCartPrivacy`, avec `phil/privacy-bundle` (Loi 25) : le module `abandoned_cart` exporte les consentements et
+  les paniers surveillés d'une personne ; son effacement supprime les paniers et retire un consentement qui tient encore
+  (`ConsentSource::Erasure`), l'historique des consentements déclaré `Survives` ; `Application\Port\SubjectAddresses`
+  et son `SubjectIsAddress` par défaut donnent les adresses de la personne. `WatchedCarts::ofAddress()`,
+  `ConsentLedger::forget()` et `ConsentLedger::withdrawnBefore()` les servent.
+- Les quatre délais par défaut écrits comme choix du paquet, avec la raison de chacun.
+- `PhilAbandonedCartBundle` : la configuration `phil_abandoned_cart` (magasin, connexion, l'expéditeur, obligatoire une
+  fois activé, les quatre délais, `consent_proof_years`, `lock_factory`, `privacy` et `notifications`), ses services,
+  l'écouteur, et les commandes
+  `phil:abandoned-cart:sweep` et `phil:abandoned-cart:purge`.
+- La cible de fuzz `abandoned-cart-links` et le banc `AbandonedCartsBench`.
+- La recette Flex dans `recipe/0.1` : le bundle inscrit et `config/packages/phil_abandoned_cart.yaml`, éteint jusqu'à
+  ce que l'expéditeur et l'envoi soient donnés.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.

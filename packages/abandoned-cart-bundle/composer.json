@@ -1,0 +1,68 @@
+{
+    "name": "phil/abandoned-cart-bundle",
+    "description": "One reminder of a cart left behind, sent only with the customer's express consent: consent kept as proof, the order read again before sending, a short-lived link back to the cart and an unsubscribe link.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "abandoned cart",
+        "cart reminder",
+        "e-commerce",
+        "consent",
+        "casl"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-filter": "*",
+        "ext-mbstring": "*",
+        "doctrine/dbal": "^4.6",
+        "doctrine/orm": "^3.8",
+        "phil/commerce-bundle": "^0.5@dev",
+        "psr/clock": "^1.0",
+        "symfony/config": "^8.2",
+        "symfony/console": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/lock": "^8.2"
+    },
+    "require-dev": {
+        "phil/money": "^0.1@dev",
+        "phil/notifications-bundle": "^0.5@dev",
+        "phil/privacy-bundle": "^0.5@dev",
+        "phpunit/phpunit": "^13.4",
+        "symfony/clock": "^8.2",
+        "symfony/notifier": "^8.2",
+        "symfony/routing": "^8.2",
+        "symfony/translation": "^8.2",
+        "symfony/translation-contracts": "^3.8",
+        "symfony/uid": "^8.2"
+    },
+    "suggest": {
+        "phil/notifications-bundle": "To send the reminders by its email channel, through Symfony Mailer",
+        "phil/privacy-bundle": "For the consents and the watched carts of a person in the export and the erasure of their data"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\AbandonedCartBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\AbandonedCartBundle\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

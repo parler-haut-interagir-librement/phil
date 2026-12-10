@@ -1,0 +1,69 @@
+{
+    "name": "phil/search-console-bundle",
+    "description": "Copy Google Search Console figures into your database each day with Symfony: credentials per property, Scheduler runs, provisional days replaced, dashboard widgets.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "symfony-bundle",
+        "search-console",
+        "google",
+        "seo",
+        "analytics",
+        "scheduler"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-mbstring": "*",
+        "doctrine/dbal": "^4.6",
+        "phil/safe-http": "^0.3.0@dev",
+        "phil/search-console": "^0.1@dev",
+        "psr/clock": "^1.0",
+        "psr/container": "^2.0",
+        "symfony/clock": "^8.2",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2"
+    },
+    "require-dev": {
+        "ext-openssl": "*",
+        "doctrine/orm": "^3.8",
+        "phil/reporting-bundle": "^0.3@dev",
+        "phpunit/phpunit": "^13.4",
+        "symfony/console": "^8.2",
+        "symfony/http-client": "^8.2",
+        "symfony/messenger": "^8.2",
+        "symfony/scheduler": "^8.2"
+    },
+    "suggest": {
+        "doctrine/orm": "To add the tables to the schema the ORM generates, and to its migrations",
+        "phil/reporting-bundle": "For the metrics and the series of each property on its dashboards",
+        "symfony/console": "For phil:search-console:copy",
+        "symfony/messenger": "To copy the properties in a worker",
+        "symfony/scheduler": "To copy the properties each day"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\SearchConsoleBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\SearchConsoleBundle\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

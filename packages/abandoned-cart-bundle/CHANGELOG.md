@@ -1,0 +1,56 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `phil/abandoned-cart-bundle` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.0-alpha - 2026-12-11
+
+### Added
+
+- The package `phil/abandoned-cart-bundle`, under the namespace `Phil\AbandonedCartBundle\`, as its class
+  `PhilAbandonedCartBundle` and its type `symfony-bundle` say; it was first written as `phil/abandoned-cart`, under
+  which no version was published.
+- `AbandonedCarts`, the service: `watch()` watches a cart of `phil/commerce-bundle` whose address expressly consented,
+  and starts its delay again at each change; `sweep()` reminds once of each cart left untouched past the delay, the
+  order and the consent read again first, a cart left past the window never reminded of, 10 000 carts at most per
+  call, under a lock of its own taken from a `LockFactory`, a sweep started while another runs doing nothing and
+  returning `SweepResult::busy()`; `end()`; `purge()` deletes the carts ended without a reminder and those reminded
+  past the retention; `purgeConsents()` deletes the consent histories withdrawn longer ago than the prescription.
+- `CustomerLanguage`: the language the customer chose, given to `watch()`, kept with the cart and handed to the sender
+  in the `Reminder`, so that the reminder is written in it (Law 96).
+- The two links of a reminder, of which only the SHA-256 is kept: `reopen()` gives back the cart without signing in
+  until its expiry, `unsubscribe()` withdraws the consent at once and works for the whole retention, 60 days at least.
+- `ReminderConsents`, `ConsentRecord` and `ConsentSource`: express consent only, given by the customer's own act and
+  kept with the wording they agreed to; no consent assumed; every change kept as proof, until three years after its
+  withdrawal (CASL, s. 13).
+- `ReminderPolicy` (delay of 10 hours, window of 7 days, reopen link of 48 hours, retention of 90 days, proof of consent
+  kept 3 years after its withdrawal by default),
+  `SenderIdentity` (the name, mailing address and contact CASL asks for), `Reminder`, `SweepResult`, `WatchedCart`,
+  `WatchEnd` and `EmailAddress`.
+- `OrderEndListener`, which ends the watch on `OrderPurchased` and `OrderCancelled`.
+- `Application\Port\ReminderSender`, `Domain\Contract\WatchedCarts` and `Domain\Contract\ConsentLedger`; stores in
+  memory and through Doctrine DBAL, with `AbandonedCartTables` and the schema listener that adds them to the ORM's.
+- `DbalWatchedCarts::save()` in one upsert on PostgreSQL, SQLite, MySQL and MariaDB, so that two requests racing to watch
+  the same cart never abort the application's transaction on PostgreSQL; a save never takes back the reminder and its
+  address, the end or a later activity another process stored first. Tested on PostgreSQL 17 and MySQL 8.4 too.
+- `NotificationsReminderSender`, turned on by `notifications`: the reminder by the email channel of
+  `phil/notifications-bundle`, its text in the `phil_abandoned_cart` domain, in English and French, in the language
+  kept with the cart; an HTTPS unsubscribe link also goes in `List-Unsubscribe` and `List-Unsubscribe-Post` (RFC 8058).
+- `AbandonedCartPrivacy`, with `phil/privacy-bundle` (Law 25): the module `abandoned_cart` exports a person's consents and
+  watched carts; its erasure deletes the carts and withdraws a consent that still holds (`ConsentSource::Erasure`), the
+  consent history reported as `Survives`; `Application\Port\SubjectAddresses` and its default `SubjectIsAddress` give
+  the addresses of the person. `WatchedCarts::ofAddress()`, `ConsentLedger::forget()` and
+  `ConsentLedger::withdrawnBefore()` serve them.
+- The four delays by default written down as the package's choices, with the reason for each.
+- `PhilAbandonedCartBundle`: the configuration `phil_abandoned_cart` (store, connection, the sender, required once
+  enabled, the four delays, `consent_proof_years`, `lock_factory`, `privacy` and `notifications`), its services, the
+  listener, and the commands
+  `phil:abandoned-cart:sweep` and `phil:abandoned-cart:purge`.
+- The fuzz target `abandoned-cart-links` and the benchmark `AbandonedCartsBench`.
+- The Flex recipe in `recipe/0.1`: the bundle registered and `config/packages/phil_abandoned_cart.yaml`, turned off
+  until the sender and the sending are given.
+- The documentation in `doc/`, one file per topic, indexed by the README.
+- `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.
