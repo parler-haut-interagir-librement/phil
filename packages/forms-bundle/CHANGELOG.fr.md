@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c77e31ccf42820158580ac40fbfc9820f1926d730d10cb5afb099d0082b85629 -->
+<!-- phil-dev source-sha256=918666ace1d7701c787f41109eeb4a1888e4d81d8f82cb745c016084599f30d3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,7 +13,7 @@ La prochaine version est la 0.4.0-alpha.
 
 ### Modifié
 
-- Exige `phil/spam-protection-bundle` 0.4.0-alpha, sortie le même jour ; les versions antérieures ne sont plus acceptées.
+- Accepte `phil/spam-protection-bundle` 0.4.0-alpha, sortie le même jour, ainsi que 0.3.2.
 - Une valeur scellée nomme son algorithme : `KeyManagementFieldSealer` scelle au format 3, dont l'enveloppe commence
   par l'octet de format et un octet d'algorithme, `1` pour le chiffrement d'enveloppe du composant KeyManagement, tous
   deux authentifiés avec la valeur devant son contexte (DM-1, agilité cryptographique). Les valeurs du format 2

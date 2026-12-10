@@ -12,7 +12,7 @@ The next version is 0.3.0-alpha.
 
 ### Changed
 
-- Requires `phil/route-access-check` 0.3.0-alpha, released the same day; earlier versions are no longer accepted.
+- Accepts `phil/route-access-check` 0.3.0-alpha, released the same day, as well as 0.2.
 
 ### Added
 

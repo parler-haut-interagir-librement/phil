@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a7ee12b69e21e51a8bffadc20d377e0fd64b9166cc82c6871f81eab365366e7e -->
+<!-- phil-dev source-sha256=45dca95b48a1fe2cde51d14402dd44097b6c971e220ab1b0df0eeccdb62c77b6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,7 +13,7 @@ La prochaine version est la 0.2.0-alpha.
 
 ### Modifié
 
-- Exige `phil/legal-notices` 0.2.0-alpha, sortie le même jour ; les versions antérieures ne sont plus acceptées.
+- Accepte `phil/legal-notices` 0.2.0-alpha, sortie le même jour, ainsi que 0.1.1.
 - Exige `phil/backup` 0.2.0-alpha, sortie à côté de cette version ; les versions antérieures ne sont plus acceptées.
 
 ### Ajouté

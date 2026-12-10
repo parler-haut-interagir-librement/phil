@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=38ceae585a063e33a45955ab9bb49396465a1c8dcf93b553a47f866fea9c7f02 -->
+<!-- phil-dev source-sha256=13109c53e1a9827b955722eb9d2b5f7b1cff65cedb1a1ff232eab2f709ecc809 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,7 +13,7 @@ La prochaine version est la 0.3.0-alpha.
 
 ### Modifié
 
-- Exige `phil/route-access-check` 0.3.0-alpha, sortie le même jour ; les versions antérieures ne sont plus acceptées.
+- Accepte `phil/route-access-check` 0.3.0-alpha, sortie le même jour, ainsi que 0.2.
 
 ### Ajouté
 

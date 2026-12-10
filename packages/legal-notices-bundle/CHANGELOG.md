@@ -12,7 +12,7 @@ The next version is 0.2.0-alpha.
 
 ### Changed
 
-- Requires `phil/legal-notices` 0.2.0-alpha, released the same day; earlier versions are no longer accepted.
+- Accepts `phil/legal-notices` 0.2.0-alpha, released the same day, as well as 0.1.1.
 - Requires `phil/backup` 0.2.0-alpha, released beside this version; earlier versions are no longer accepted.
 
 ### Added
