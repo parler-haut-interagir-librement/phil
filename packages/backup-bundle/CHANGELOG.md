@@ -6,6 +6,21 @@ All notable changes to `phil/backup-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.5-alpha.
+
+### Added
+
+- `phil:backup:create` and `phil:backup:verify` say how many of the media files inventoried the archive holds,
+  "1283 of 1284 inventoried file(s)", and name each file removed while the archive was written, which the backup does
+  not hold. The test of an archive written before manifests says it cannot tell which files were removed.
+
+### Changed
+
+- Requires `phil/backup` 0.2.0-alpha, whose media archive carries its manifest and notes the files removed while it is
+  written; earlier versions are no longer accepted.
+
 ## 0.1.4-alpha - 2026-12-08
 
 ### Security

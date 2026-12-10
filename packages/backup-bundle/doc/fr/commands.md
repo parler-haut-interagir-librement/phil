@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6627eb3335deea4d9faf7c186b27fc0ba3e76dcb2cd522923fab15b93fa32755 -->
+<!-- phil-dev source-sha256=ce41867217ce4dfa2c07ed50bf5a384a32f96740eabc54db538ac768806a2f33 -->
 # Commandes
 
 ## `phil:backup:create`
@@ -20,9 +20,14 @@ expirer :
 
 ```
 The postgresql database shop on db.internal is backed up in /srv/shop/var/backup/shop-20261107-031500.dump.enc.
-The media files are archived in /srv/shop/var/backup/shop-20261107-031500.media.tar.enc.
+The media files are archived in /srv/shop/var/backup/shop-20261107-031500.media.tar.enc: 1283 of 1284 inventoried file(s).
+The media file uploads/flyer.pdf was removed while the archive was written; the backup does not hold it.
 The expired backup shop-20261031-031500 is removed.
 ```
+
+Un fichier de médias supprimé après le listage de son répertoire, avant d'avoir pu être lu, est laissé hors de
+l'archive et nommé, et le compte dit combien des fichiers inventoriés l'archive contient. Un fichier toujours là mais
+illisible fait échouer la sauvegarde.
 
 Un échec — un outil absent, une base de données qui refuse la connexion, un répertoire où l'on ne peut pas écrire — est
 affiché, et la commande se termine avec `1` ; aucun fichier du jeu raté ne reste.
@@ -80,8 +85,13 @@ Elle teste un jeu — le fichier donné, ou le jeu sans étiquette le plus réce
 ```
 The files of shop-20261107-031500 decrypt and authenticate.
 The database of shop-20261107-031500 restores: it was restored into the postgresql database shop_restore_test on db.internal and checked.
-The media archive of shop-20261107-031500 reads whole: 1284 file(s).
+The media archive of shop-20261107-031500 reads whole: 1283 of 1284 inventoried file(s).
+The media file uploads/flyer.pdf was removed while the archive was written; the backup does not hold it.
 ```
+
+Les fichiers que l'archive dit supprimés pendant son écriture sont nommés de nouveau. Une archive écrite par
+phil/backup avant la 0.2.0-alpha n'a pas de manifeste : la commande donne son nombre de fichiers et dit qu'elle ne peut
+pas savoir lesquels ont été supprimés.
 
 Une sauvegarde SQLite est restaurée dans un fichier temporaire et passe `PRAGMA integrity_check`. La sauvegarde d'un
 serveur est restaurée dans `verify.database` ; sans cette base, la commande le signale et teste le reste. Un échec se

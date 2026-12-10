@@ -39,7 +39,7 @@
         "twig/twig": "^3.31.1"
     },
     "require-dev": {
-        "phil/backup": "^0.1.6@dev",
+        "phil/backup": "^0.2.0@dev",
         "phil/backup-bundle": "^0.1@dev",
         "phil/markup": "^0.3@dev",
         "phil/privacy-bundle": "^0.5@dev",
