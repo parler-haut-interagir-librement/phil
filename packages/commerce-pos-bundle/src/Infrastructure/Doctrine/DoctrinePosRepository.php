@@ -275,4 +275,10 @@ final readonly class DoctrinePosRepository implements RegisterRepository, CashSe
     {
         $this->entityManager->persist($payment);
     }
+
+    #[Override]
+    public function terminalPaymentsToReview(string $session): array
+    {
+        return $this->entityManager->getRepository(TerminalPayment::class)->findBy(['session' => $session, 'needsReview' => true], ['presentedAt' => 'ASC', 'payment' => 'ASC']);
+    }
 }

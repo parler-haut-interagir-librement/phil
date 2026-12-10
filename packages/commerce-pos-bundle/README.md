@@ -6,9 +6,10 @@ offline.**
 phil/commerce-pos-bundle sells over a counter. A register is a till with its currency and the increment its cash
 rounds to: the main register of a location, the tablet at the counter, or a seller's mobile one on their phone. A
 session is a shift: it opens on the float counted in the drawer and follows every cash movement (sales, refunds, paid
-in, paid out, drops to the safe) to what the drawer should hold. The close counts the drawer and gives the end-of-day
-report: the cash over or short, the payments by method, the tips and the number of sales; the cash-difference report
-lists the counts over a period and flags the large differences. Cash rounds to the register's increment, five cents
+in, paid out, drops to the safe) to what the drawer should hold. The close counts the drawer — as one amount or note by
+note, blind if the shop wants, from any register — and gives the end-of-day report: the cash over or short, the payments by method, the tips and the number of sales; the cash-difference report
+lists the counts over a period and flags the large differences, and a difference beyond a threshold waits for someone
+else to approve it. Cash rounds to the register's increment, five cents
 in Canada, in the drawer only; the order, its taxes and its payment keep their exact amounts.
 
 A card on a connected terminal is driven by the server, through one adapter per processor: the till runs no script of
@@ -34,10 +35,10 @@ server, and keeps any difference for review.
 
 | Part | State |
 |---|---|
-| Registers, main and mobile, sessions, float, paid in and out, drops, count, end-of-day and cash-difference reports | Implemented and tested |
+| Registers, main and mobile, sessions, float, paid in and out, drops, count — blind, note by note, approved beyond a threshold —, end-of-day and cash-difference reports | Implemented and tested |
 | Cash with rounding and change, recorded methods, split payments, refunds | Implemented and tested |
-| Connected terminals driven by the server, the port and the fake adapter | Implemented and tested |
-| Held sales finished at the main register, tips, sale presets, the customer display | Implemented and tested |
+| Connected terminals driven by the server, a status the adapter does not know set aside for review, the port and the fake adapter | Implemented and tested |
+| Held sales finished at the main register, tips, "You save" from the prices struck through, sale presets, the customer display | Implemented and tested |
 | Layaways: deposit, instalments, completion, cancellation | Implemented and tested |
 | Draws entered at the counter, tickets, the cashier switch by PIN | Implemented and tested |
 | Offline sales: the IndexedDB queue, the import, re-pricing on the server | Implemented and tested |

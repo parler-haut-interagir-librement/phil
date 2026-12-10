@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6f5bc99611627d60ffd8e27b07c075fd2a57fb5208fbbe30637e9393a109fcfe -->
+<!-- phil-dev source-sha256=64557a6be06f39aae174d77a4e995025c039b993d28d824c41c5a5d640053a79 -->
 # phil/commerce-pos-bundle
 
 **Une caisse pour la vente au comptoir : tiroirs-caisses, quarts, comptages de caisse, terminaux connectés, mises de
@@ -8,9 +8,10 @@ phil/commerce-pos-bundle vend au comptoir. Une caisse est un tiroir-caisse avec 
 argent comptant est arrondi : la caisse principale d'un lieu, la tablette au comptoir, ou la caisse mobile d'un
 vendeur sur son téléphone. Une session est un quart de travail : elle s'ouvre sur le fonds de caisse compté dans le
 tiroir et suit chaque mouvement d'argent comptant (ventes, remboursements, entrées de fonds, sorties de fonds, dépôts
-au coffre) jusqu'à ce que le tiroir devrait contenir. La fermeture compte le tiroir et donne le rapport de fin de
-journée : l'excédent ou le manque d'argent comptant, les paiements par méthode, les pourboires et le nombre de ventes ;
-le rapport des écarts de caisse liste les comptages d'une période et signale les gros écarts. L'argent comptant est
+au coffre) jusqu'à ce que le tiroir devrait contenir. La fermeture compte le tiroir — en un seul montant ou billet par
+billet, à l'aveugle si la boutique le veut, depuis n'importe quelle caisse — et donne le rapport de fin de journée : l'excédent ou le manque d'argent comptant, les paiements par méthode, les pourboires et le nombre de ventes ;
+le rapport des écarts de caisse liste les comptages d'une période et signale les gros écarts, et un écart au-delà d'un
+seuil attend qu'une autre personne l'approuve. L'argent comptant est
 arrondi à l'incrément de la caisse, cinq cents au Canada, dans le tiroir seulement ; la commande, ses taxes et son
 paiement gardent leurs montants exacts.
 
@@ -39,10 +40,10 @@ révision.
 
 | Partie | État |
 |---|---|
-| Les caisses, principale et mobile, les sessions, le fonds de caisse, les entrées et sorties de fonds, les dépôts, le comptage, les rapports de fin de journée et des écarts de caisse | Implémenté et testé |
+| Les caisses, principale et mobile, les sessions, le fonds de caisse, les entrées et sorties de fonds, les dépôts, le comptage — à l'aveugle, billet par billet, approuvé au-delà d'un seuil —, les rapports de fin de journée et des écarts de caisse | Implémenté et testé |
 | L'argent comptant avec arrondi et monnaie rendue, les méthodes enregistrées, les paiements partagés, les remboursements | Implémenté et testé |
-| Les terminaux connectés pilotés par le serveur, le port et l'adaptateur factice | Implémenté et testé |
-| Les ventes en attente terminées à la caisse principale, les pourboires, les préréglages de vente, l'afficheur client | Implémenté et testé |
+| Les terminaux connectés pilotés par le serveur, un statut que l'adaptateur ne connaît pas mis de côté pour vérification, le port et l'adaptateur factice | Implémenté et testé |
+| Les ventes en attente terminées à la caisse principale, les pourboires, « Vous économisez » d'après les prix barrés, les préréglages de vente, l'afficheur client | Implémenté et testé |
 | Les mises de côté : acompte, versements, achèvement, annulation | Implémenté et testé |
 | Les tirages saisis au comptoir, les billets, le changement de caissier par NIP | Implémenté et testé |
 | Les ventes hors ligne : la file d'attente IndexedDB, l'importation, le recalcul des prix sur le serveur | Implémenté et testé |

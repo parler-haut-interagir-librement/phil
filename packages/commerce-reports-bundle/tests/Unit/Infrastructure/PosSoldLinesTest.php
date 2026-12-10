@@ -343,6 +343,12 @@ final class PosSoldLinesTest extends TestCase
             {
                 throw new LogicException('Not written.');
             }
+
+            #[Override]
+            public function terminalPaymentsToReview(string $session): array
+            {
+                throw new LogicException('Not read.');
+            }
         };
     }
 

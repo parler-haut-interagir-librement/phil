@@ -33,6 +33,16 @@ Registered under the interface, it is autowired into `OfflineSales`; without it,
 |---|---|
 | `allows(OfflineSale $sale, CashSession $session): bool` | Whether the signed-in user may send sales rung up by the sale's cashier (`by`) in that session; asked before anything is read or written, a refusal being `OfflineSaleForbidden` |
 
+## `ReferencePrices`
+
+`Phil\CommercePosBundle\Application\Contract\ReferencePrices` — the price struck through beside a line, from which the
+sale keeps what the customer saved. Registered under the interface, it is autowired into `RegisterCheckout`; without
+it, nothing is saved. See [The register](register.md#you-save).
+
+| Method | Contract |
+|---|---|
+| `referenceUnitPrice(OrderLine $line, Order $order): ?Money` | The reference price of one unit, in the line's currency and on the same footing as its unit price — taxes included when the session's prices include them —, or `null`; asked once the cart is placed. `StruckPrices` of phil/commerce-catalog-bundle gives one only for a price the shop actually charged |
+
 ## Repositories
 
 `RegisterRepository`, `CashSessionRepository` and `RegisterSaleRepository` are public aliases of
@@ -46,6 +56,8 @@ Registered under the interface, it is autowired into `OfflineSales`; without it,
 | `tip_label` | How a tip reads on the receipt |
 | `layaway_deposit` | The share of an order paid before it is put aside, in parts per million |
 | `cash_difference_threshold` | The cash over or short, in minor units, beyond which the cash-difference report flags a session |
+| `closing.blind` | Counts the drawer blind: an open session's report is refused unless revealed |
+| `closing.approval_threshold` | The cash over or short, in minor units, beyond which a close waits for someone else's approval |
 | `terminals.method` | The core's payment method of the connected terminals, `card_present` by default |
 | `terminals.fake` | Registers the fake terminal adapter, for tests and development |
 | `cashier_pin.enabled`, `cashier_pin.limiter` | The cashier switch by PIN, and the service id of its rate limiter factory |

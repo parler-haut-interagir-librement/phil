@@ -25,6 +25,27 @@ $report = $cashSessions->close($session->id, Money::of(41_870, $cad), 'manager-2
 
 One session is open per register at a time. People are named by whatever the application identifies them with.
 
+### Closing the drawer
+
+A session is closed by its id, from its own register or from any other: at a fair, one person counts every drawer
+at the end of the day, standing at one register. The count is one amount, or the drawer note by note and coin by
+coin — the denominations are the application's, its screen lists the ones in use:
+
+```php
+$count = DrawerCount::of($cad, [5_000 => 4, 2_000 => 3, 200 => 12, 25 => 7]);  // denomination in cents => how many
+$report = $cashSessions->close($cashSessions->current('booth')->id, $count, 'manager-2', $clock->now());
+$report->session->countDetail();  // the count, note by note, kept in the count_detail column
+```
+
+Two options of `closing`, both off by default, decide how strict the close is:
+
+| Option | Effect |
+|---|---|
+| `closing.blind` | The drawer is counted blind: `report()` of an open session throws `PosRefused`, so that the cashier enters the count without seeing what the drawer should hold. `report($id, reveal: true)` gives it anyway — to whom the application chooses, a supervisor's screen —, and the report `close()` returns shows everything. The screen does not show the session's `expected` either |
+| `closing.approval_threshold` | A count over or short by more than this many minor units waits for an approval: `CashSession::awaitsApproval()`, `CashSessions::awaitingApproval($from, $to, $register)` for the list, and `CashSessions::approve($id, $by, $at)` for someone other than the person who closed it. The threshold is read at the close: changing it later leaves the closed sessions as they were |
+
+Who may reveal a blind report or approve a difference is the application's, through Symfony's security.
+
 ### A day at prices that include the taxes
 
 At a fair, the price on the tag is the price paid. A session opened with `taxIncluded: true` sells every cart that
@@ -54,6 +75,22 @@ $checkout->ring($order, $session, 'cashier-7', $clock->now());                 /
 
 A tip is an adjustment of the core's type `Tip`: on no line, so no tax applies; a share is taken of the items before
 taxes, the taxes the prices include taken out. Ringing up recomputes the order one last time, the tip kept.
+
+### "You save"
+
+A game sold 45.00 instead of 50.00 says so on the receipt. Ringing up asks the application's `ReferencePrices`
+([extension-points.md](extension-points.md#referenceprices)) for the price struck through beside each line, and keeps
+what the lines save — the reference less the unit price, times the quantity — with the sale:
+
+```php
+$sale = $checkout->ring($order, $session, 'cashier-7', $clock->now());
+$sale->savings();  // 5.00: "You save 5.00", printed again as it was
+```
+
+The saving changes nothing of the order: the price already includes the reduction, so the lines, their taxes and the
+total stay as they were. It is kept in the `savings` column of `phil_commerce_pos_sale` rather than as an adjustment
+of the order, since the core taxes a line after all its promotions, neutral ones included. A reference that is not
+above the line's unit price, or in another currency, saves nothing; without `ReferencePrices`, no sale saves anything.
 
 ## Payments
 
@@ -88,6 +125,7 @@ cash.
 | The count | Expected, counted, over or short |
 | `byMethod` | The payments taken, by method |
 | `tips`, `sales` | The tips of the sales rung up, and how many there were |
+| `toReview` | The terminal payments set aside on a status their adapter does not know, to check with the processor ([terminals.md](terminals.md#a-status-the-adapter-does-not-know)) |
 
 The report reads no order: each sale keeps the tip its order took when it was rung up, in the `tip` and `currency`
 columns of `phil_commerce_pos_sale`, so a busy day costs one query of the sales, not one per sale.

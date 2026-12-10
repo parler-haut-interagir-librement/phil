@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6dcab44ddc6f4b879b4eac2446c84467064ee145df7a4e88ce5c31f5d5b5ed95 -->
+<!-- phil-dev source-sha256=65f7bbc3cec52444ad112050faff487928d01e747196ff787929c24c2bd34060 -->
 # Référence
 
 Chaque type public du module.
@@ -22,11 +22,13 @@ Chaque type public du module.
 | `Domain\Model\ImportedSale` | `final class`, entité Doctrine | Une vente hors ligne importée, et son écart |
 | `Domain\Session\SessionState`, `CashMovementKind`, `Domain\Layaway\LayawayState` | énumérations | Les états et les sortes |
 | `Domain\ValueObject\CashRounding` | `final readonly class` | L'arrondi de l'argent comptant à un incrément |
+| `Domain\ValueObject\DrawerCount` | `final readonly class` | Un tiroir compté billet par billet |
+| `Domain\Exception\UnknownTerminalStatus` | `final class`, `DomainError` | Une notification de terminal vérifiée dont l'adaptateur ne connaît pas le statut |
 | `Domain\Exception\PosRefused` | `final class`, `DomainError` | Une opération que la caisse a refusée |
 | `Domain\Exception\CashierPinRefused` | `final class`, `DomainError` | Un NIP refusé : changement désactivé, mauvais NIP, trop de tentatives (`retryAfter`) |
 | `Domain\Repository\RegisterRepository`, `CashSessionRepository`, `RegisterSaleRepository` | interfaces | Le stockage |
 | `Application\Registers` | `final readonly class` | Créer et trouver des caisses et leurs terminaux, une caisse principale par lieu |
-| `Application\CashSessions` | `final readonly class` | L'ouverture, les mouvements d'argent comptant, la fermeture, les rapports |
+| `Application\CashSessions` | `final readonly class` | L'ouverture, les mouvements d'argent comptant, la fermeture — à l'aveugle, billet par billet, approuvée —, les rapports |
 | `Application\SessionReport` | `final readonly class` | Le rapport de fin de journée |
 | `Application\RegisterCheckout` | `final readonly class` | La mise en attente et la reprise, le pourboire, l'enregistrement de la vente sous un préréglage |
 | `Application\RegisterPayments` | `final readonly class` | L'argent comptant, les méthodes enregistrées, le comptage, les remboursements |
@@ -37,8 +39,9 @@ Chaque type public du module.
 | `Application\OfflineSales` | `final readonly class` | L'importation des ventes hors ligne |
 | `Application\Contract\OfflineSaleGate` | interface | Si la personne qui envoie une vente hors ligne peut l'importer |
 | `Application\Contract\PaymentTerminal` | interface | Un adaptateur des terminaux connectés d'un processeur |
+| `Application\Contract\ReferencePrices` | interface | Le prix barré à côté d'une ligne, pour « Vous économisez » |
 | `Application\Contract\TillDrawForm` | interface | Le formulaire qui saisit au comptoir les tirages d'un tireur |
-| `Application\TerminalPayments` | `final readonly class` | Les débits, les annulations et les notifications des processeurs |
+| `Application\TerminalPayments` | `final readonly class` | Les débits, les annulations, les notifications des processeurs et les paiements à vérifier |
 | `Application\TerminalGateway` | `final readonly class`, le `PaymentGateway` du noyau | La méthode des terminaux connectés |
 | `Application\TerminalAdapters` | `final readonly class` | Les adaptateurs, par nom ou par notification |
 | `Application\TerminalCharge` | `final readonly class` | Ce qu'on demande à un terminal de débiter |

@@ -286,4 +286,13 @@ final class InMemoryPos implements RegisterRepository, CashSessionRepository, Re
     {
         $this->imported[$sale->id] = $sale;
     }
+
+    #[Override]
+    public function terminalPaymentsToReview(string $session): array
+    {
+        $flagged = array_filter($this->terminalPayments, static fn (TerminalPayment $payment): bool => $payment->session === $session && $payment->needsReview());
+        usort($flagged, static fn (TerminalPayment $a, TerminalPayment $b): int => [$a->presentedAt, $a->payment] <=> [$b->presentedAt, $b->payment]);
+
+        return $flagged;
+    }
 }

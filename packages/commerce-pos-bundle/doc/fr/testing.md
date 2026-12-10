@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=00f235d8e6ed8f7f2c3e6c938dbc0ec4c4f54bd972168772c6343aa8002f646e -->
+<!-- phil-dev source-sha256=519ecd9da3dbe1556b7f9babc1daace750c95df21cec97c434793b910907e105 -->
 # Tests
 
 ## Comment le module est testé
@@ -7,6 +7,9 @@
 |---|---|
 | `Register`, `CashRounding` | Chaque règle, l'arrondi à l'incrément le plus proche dans les deux sens |
 | `CashSession`, `CashMovement` | Le fonds de caisse, chaque sorte de mouvement, la fermeture, l'excédent et le manque, une session fermée |
+| `DrawerClosingTest`, `DrawerCount` | Le compte à l'aveugle, le compte billet par billet, l'approbation au-delà du seuil, les tiroirs d'un salon fermés depuis une seule caisse |
+| `UnknownTerminalStatusTest` | Deux débits de 42,00 $, l'un avec un statut que l'adaptateur ne connaît pas : seul celui-là est à vérifier |
+| `SavingsTest` | Un jeu à 42,00 $ au lieu de 50,00 $ économise 8,00 $ par unité, la commande inchangée |
 | `RegisterSale`, `SessionPayment`, `HeldSale`, `Layaway`, `ImportedSale` | Chaque règle, la vie d'une mise de côté |
 | `Registers`, `CashSessions`, `SessionReport` | Une seule session ouverte par caisse, une seule caisse principale par lieu, des terminaux à NIP seulement à la caisse principale, le rapport de fin de journée au complet |
 | `TerminalPayments`, `TerminalGateway`, `TerminalAdapters`, `FakePaymentTerminal`, `TerminalNotificationController` | Un débit présenté, capturé et compté une seule fois, échoué, annulé, remboursé ; un appareil qui échoue ; des notifications falsifiées et inconnues ; chaque réponse |

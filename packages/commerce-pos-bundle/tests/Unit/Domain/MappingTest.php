@@ -61,6 +61,10 @@ final class MappingTest extends TestCase
             'countedMinorUnits' => ['counted', 'bigint', null, true, null],
             'closedBy' => ['closed_by', 'string', 255, true, null],
             'closedAt' => ['closed_at', 'datetime_utc_immutable', null, true, null],
+            'countDetail' => ['count_detail', 'json', null, true, null],
+            'approvalRequired' => ['approval_required', 'boolean', null, false, null],
+            'approvedBy' => ['approved_by', 'string', 255, true, null],
+            'approvedAt' => ['approved_at', 'datetime_utc_immutable', null, true, null],
             'version' => ['version', 'integer', null, false, null],
             'id' => ['id', 'string', 36, false, true],
             'register' => ['register', 'string', 32, false, null],
@@ -90,6 +94,7 @@ final class MappingTest extends TestCase
             'tipMinorUnits' => ['tip', 'bigint', null, false, null],
             'currencyCode' => ['currency', 'string', 3, false, true],
             'preset' => ['preset', 'string', 32, true, null],
+            'savingsMinorUnits' => ['savings', 'bigint', null, false, null],
         ]], $this->table(RegisterSale::class));
         self::assertSame(['phil_commerce_pos_payment', ['payment'], [
             'payment' => ['payment', 'string', 36, false, true],
@@ -135,6 +140,9 @@ final class MappingTest extends TestCase
         ]], $this->table(Terminal::class));
         self::assertSame(['phil_commerce_pos_terminal_payment', ['payment'], [
             'counted' => ['counted', 'boolean', null, false, null],
+            'needsReview' => ['needs_review', 'boolean', null, false, null],
+            'unknownStatus' => ['unknown_status', 'string', 64, true, null],
+            'unknownStatusAt' => ['unknown_status_at', 'datetime_utc_immutable', null, true, null],
             'payment' => ['payment', 'string', 36, false, true],
             'terminal' => ['terminal', 'string', 32, false, null],
             'session' => ['session', 'string', 36, false, true],
@@ -170,6 +178,10 @@ final class MappingTest extends TestCase
         self::assertSame([['columns' => ['state', 'due_at']]], array_values($this->metadata(Layaway::class)->table['indexes'] ?? []));
         self::assertSame([['columns' => ['register']]], array_values($this->metadata(Terminal::class)->table['indexes'] ?? []));
         self::assertSame(['default' => 'mobile'], $this->metadata(Register::class)->fieldMappings['role']->options);
+        self::assertSame([['columns' => ['session', 'needs_review']]], array_values($this->metadata(TerminalPayment::class)->table['indexes'] ?? []));
+        self::assertSame(['default' => false], $this->metadata(TerminalPayment::class)->fieldMappings['needsReview']->options);
+        self::assertSame(['default' => false], $this->metadata(CashSession::class)->fieldMappings['approvalRequired']->options);
+        self::assertSame(['default' => 0], $this->metadata(RegisterSale::class)->fieldMappings['savingsMinorUnits']->options);
     }
 
     public function testTheLongestValuesFit(): void
@@ -179,7 +191,9 @@ final class MappingTest extends TestCase
         $register = Register::of(str_repeat('r', 32), str_repeat('n', 255), $cad, 5, str_repeat('l', 64), str_repeat('c', 64));
         [$session, $float] = CashSession::open($register, str_repeat('b', 255), Money::of(0, $cad), $at);
         $movement = $session->move(CashMovementKind::Sale, Money::of(1, $cad), Money::of(0, $cad), str_repeat('b', 255), $at, str_repeat('p', 36), str_repeat('n', 255));
-        $session->close(Money::of(0, $cad), str_repeat('c', 255), $at);
+        $session->close(Money::of(0, $cad), str_repeat('c', 255), $at, 0);
+        $session->approve(str_repeat('a', 255), $at);
+
         $sale = RegisterSale::of(str_repeat('o', 64), $session, str_repeat('b', 255), $at);
         $payment = SessionPayment::of(str_repeat('p', 36), $session, str_repeat('o', 64), str_repeat('m', 32), Money::of(1, $cad), str_repeat('a', 255), $at);
         $held = HeldSale::of(str_repeat('o', 64), $register, str_repeat('l', 64), str_repeat('h', 255), $at);
@@ -187,13 +201,15 @@ final class MappingTest extends TestCase
         $imported = ImportedSale::of(str_repeat('i', 64), $session, Money::of(0, $cad), $at, $at);
         $terminal = Terminal::of(str_repeat('t', 32), $register, str_repeat('a', 32), str_repeat('d', 255), str_repeat('l', 64), false);
         $presented = TerminalPayment::of(str_repeat('p', 36), $terminal, $session, str_repeat('r', 255), $at);
+        $presented->flagUnknownStatus(str_repeat('s', 64), $at);
+
         $preset = SalePreset::of(str_repeat('p', 32), str_repeat('l', 64), str_repeat('c', 64), str_repeat('g', 64));
         $pin = CashierPin::of(str_repeat('u', 255), str_repeat('h', 255), $at);
         $presetSale = RegisterSale::of('B-1', $session, 'ada', $at, null, $preset->code);
 
         $lengths = [
             [Register::class, 'code', $register->code], [Register::class, 'name', $register->name()], [Register::class, 'location', (string) $register->location()], [Register::class, 'channel', (string) $register->channel()],
-            [CashSession::class, 'id', $session->id], [CashSession::class, 'register', $session->register], [CashSession::class, 'openedBy', $session->openedBy], [CashSession::class, 'closedBy', (string) $session->closedBy()],
+            [CashSession::class, 'id', $session->id], [CashSession::class, 'register', $session->register], [CashSession::class, 'openedBy', $session->openedBy], [CashSession::class, 'closedBy', (string) $session->closedBy()], [CashSession::class, 'approvedBy', (string) $session->approvedBy()],
             [CashMovement::class, 'id', $movement->id], [CashMovement::class, 'session', $movement->session], [CashMovement::class, 'by', $movement->by], [CashMovement::class, 'payment', (string) $movement->payment], [CashMovement::class, 'note', (string) $movement->note],
             [RegisterSale::class, 'orderNumber', $sale->orderNumber], [RegisterSale::class, 'session', $sale->session], [RegisterSale::class, 'register', $sale->register], [RegisterSale::class, 'by', $sale->by],
             [SessionPayment::class, 'payment', $payment->payment], [SessionPayment::class, 'session', $payment->session], [SessionPayment::class, 'orderNumber', $payment->orderNumber], [SessionPayment::class, 'method', $payment->method], [SessionPayment::class, 'approval', (string) $payment->approval],
@@ -201,7 +217,7 @@ final class MappingTest extends TestCase
             [Layaway::class, 'orderNumber', $layaway->orderNumber], [Layaway::class, 'customer', $layaway->customer],
             [ImportedSale::class, 'id', $imported->id], [ImportedSale::class, 'session', $imported->session],
             [Terminal::class, 'code', $terminal->code], [Terminal::class, 'register', $terminal->register], [Terminal::class, 'adapter', $terminal->adapter], [Terminal::class, 'device', $terminal->device], [Terminal::class, 'label', $terminal->label()],
-            [TerminalPayment::class, 'payment', $presented->payment], [TerminalPayment::class, 'terminal', $presented->terminal], [TerminalPayment::class, 'session', $presented->session], [TerminalPayment::class, 'processorReference', $presented->processorReference],
+            [TerminalPayment::class, 'payment', $presented->payment], [TerminalPayment::class, 'terminal', $presented->terminal], [TerminalPayment::class, 'session', $presented->session], [TerminalPayment::class, 'processorReference', $presented->processorReference], [TerminalPayment::class, 'unknownStatus', (string) $presented->unknownStatus()],
             [SalePreset::class, 'code', $preset->code], [SalePreset::class, 'label', $preset->label()], [SalePreset::class, 'channel', (string) $preset->channel()], [SalePreset::class, 'customerGroup', (string) $preset->customerGroup()],
             [CashierPin::class, 'user', $pin->user], [CashierPin::class, 'hash', $pin->hash()],
             [RegisterSale::class, 'preset', (string) $presetSale->preset],

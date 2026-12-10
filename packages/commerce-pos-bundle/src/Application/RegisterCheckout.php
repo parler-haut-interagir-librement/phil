@@ -11,6 +11,7 @@ use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Order\OrderState;
 use Phil\CommerceBundle\Domain\Repository\OrderRepository;
 use Phil\CommerceBundle\Domain\ValueObject\Adjustment;
+use Phil\CommercePosBundle\Application\Contract\ReferencePrices;
 use Phil\CommercePosBundle\Domain\Exception\PosRefused;
 use Phil\CommercePosBundle\Domain\Model\CashSession;
 use Phil\CommercePosBundle\Domain\Model\HeldSale;
@@ -35,6 +36,7 @@ final readonly class RegisterCheckout
         private Registers $registers,
         private RegisterSaleRepository $sales,
         private string $tipLabel,
+        private ?ReferencePrices $referencePrices = null,
     ) {
     }
 
@@ -129,7 +131,8 @@ final readonly class RegisterCheckout
 
     /**
      * Places the cart as a sale of the session: the core recomputes it one last time, the tip kept. A cart sold under a
-     * preset that identifies the customer is rung up once it has one.
+     * preset that identifies the customer is rung up once it has one. What the prices struck through took off is kept
+     * with the sale, read from the lines as placed.
      */
     public function ring(Order $order, CashSession $session, string $by, DateTimeImmutable $at, ?SalePreset $preset = null): RegisterSale
     {
@@ -148,10 +151,33 @@ final readonly class RegisterCheckout
         }
 
         $this->modifier->place($order, $at);
-        $sale = RegisterSale::of($order->number, $session, $by, $at, $order->adjustmentsTotal(AdjustmentType::Tip), $preset?->code);
+        $sale = RegisterSale::of($order->number, $session, $by, $at, $order->adjustmentsTotal(AdjustmentType::Tip), $preset?->code, $this->savings($order));
         $this->sales->addSale($sale);
 
         return $sale;
+    }
+
+    /**
+     * The saving is kept apart from the order: the core taxes each line after all its promotions, neutral ones included.
+     */
+    private function savings(Order $order): Money
+    {
+        $savings = Money::zero($order->currency);
+
+        if (!$this->referencePrices instanceof ReferencePrices) {
+            return $savings;
+        }
+
+        foreach ($order->lines() as $line) {
+            $reference = $this->referencePrices->referenceUnitPrice($line, $order);
+
+            // A price in another currency, or not above the line's, strikes nothing through.
+            if ($reference instanceof Money && $reference->currency->equals($line->unitPrice->currency) && $reference->isGreaterThan($line->unitPrice)) {
+                $savings = $savings->add($reference->subtract($line->unitPrice)->multiply($line->quantity));
+            }
+        }
+
+        return $savings;
     }
 
     private function checkCart(Order $order): void

@@ -21,11 +21,13 @@ Every public type of the module.
 | `Domain\Model\ImportedSale` | `final class`, Doctrine entity | An offline sale imported, and its discrepancy |
 | `Domain\Session\SessionState`, `CashMovementKind`, `Domain\Layaway\LayawayState` | enums | States and kinds |
 | `Domain\ValueObject\CashRounding` | `final readonly class` | Rounding cash to an increment |
+| `Domain\ValueObject\DrawerCount` | `final readonly class` | A drawer counted note by note |
 | `Domain\Exception\PosRefused` | `final class`, `DomainError` | An operation the register refused |
+| `Domain\Exception\UnknownTerminalStatus` | `final class`, `DomainError` | A verified terminal notification with a status its adapter does not know |
 | `Domain\Exception\CashierPinRefused` | `final class`, `DomainError` | A PIN refused: switch off, wrong PIN, too many attempts (`retryAfter`) |
 | `Domain\Repository\RegisterRepository`, `CashSessionRepository`, `RegisterSaleRepository` | interfaces | The storage |
 | `Application\Registers` | `final readonly class` | Creating and finding registers and their terminals, one main register per location |
-| `Application\CashSessions` | `final readonly class` | Opening, cash movements, closing, reports |
+| `Application\CashSessions` | `final readonly class` | Opening, cash movements, closing — blind, note by note, approved —, reports |
 | `Application\SessionReport` | `final readonly class` | The end-of-day report |
 | `Application\RegisterCheckout` | `final readonly class` | Holding and picking up, tipping, ringing up under a preset |
 | `Application\RegisterPayments` | `final readonly class` | Cash, recorded methods, counting, refunds |
@@ -36,8 +38,9 @@ Every public type of the module.
 | `Application\OfflineSales` | `final readonly class` | Importing offline sales |
 | `Application\Contract\OfflineSaleGate` | interface | Whether whoever sends an offline sale may import it |
 | `Application\Contract\PaymentTerminal` | interface | An adapter of a processor's connected terminals |
+| `Application\Contract\ReferencePrices` | interface | The price struck through beside a line, for "You save" |
 | `Application\Contract\TillDrawForm` | interface | The form that enters a drawer's draws at the counter |
-| `Application\TerminalPayments` | `final readonly class` | Charging, cancelling, and the processors' notifications |
+| `Application\TerminalPayments` | `final readonly class` | Charging, cancelling, the processors' notifications, and the payments to review |
 | `Application\TerminalGateway` | `final readonly class`, the core's `PaymentGateway` | The connected terminals' method |
 | `Application\TerminalAdapters` | `final readonly class` | The adapters, by name or by notification |
 | `Application\TerminalCharge` | `final readonly class` | What a terminal is asked to charge |

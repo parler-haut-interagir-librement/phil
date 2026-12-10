@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3b0547d0bc2ab3332a7a8c3a453a8c5fe810701014a42a436395c224ec560210 -->
+<!-- phil-dev source-sha256=598f97168a4db46d0444ea7eb9ed79c34d9a54d6bf213f4e58ce9bf696826d37 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,31 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.5-alpha.
+La prochaine version est la 0.2.0-alpha : `RegisterSaleRepository` a une nouvelle méthode, et quatre tables de
+nouvelles colonnes.
+
+### Ajouté
+
+- Le tiroir compté billet par billet : `CashSessions::close()` prend un `DrawerCount` — combien de chaque coupure —
+  aussi bien qu'un seul montant, et la session le garde (`CashSession::countDetail()`, colonne `count_detail`).
+- Le tiroir compté à l'aveugle, `closing.blind`, désactivé par défaut : `CashSessions::report()` d'une session ouverte
+  lève `PosRefused`, à moins de `reveal: true`.
+- Un écart de caisse approuvé au-delà d'un seuil, `closing.approval_threshold`, aucun par défaut : une fermeture en
+  excédent ou en manque de plus attend (`CashSession::awaitsApproval()`, `CashSessions::awaitingApproval()`) qu'une
+  autre personne que celle qui l'a fermée l'approuve (`CashSessions::approve()` ; colonnes `approval_required`,
+  `approved_by`, `approved_at`).
+- Un statut de terminal que l'adaptateur ne connaît pas : un adaptateur lève `UnknownTerminalStatus` depuis `read()`,
+  et `TerminalPayments::notify()` met le paiement de côté pour vérification, avec la réponse « refusée », au lieu de
+  deviner ; un statut connu qui le fait avancer, ou `TerminalPayments::resolveReview()`, le retire de la liste.
+  `TerminalPayments::toReview()`, `SessionReport::$toReview`, `RegisterSaleRepository::terminalPaymentsToReview()` ;
+  colonnes `needs_review`, `unknown_status` et `unknown_status_at` de `phil_commerce_pos_terminal_payment`. Le terminal
+  factice lit un événement qu'aucun `PaymentEvent` ne nomme comme un tel statut, et
+  `FakePaymentTerminal::notification()` en prend un sous forme de chaîne.
+- « Vous économisez » : `RegisterCheckout::ring()` demande au nouveau port `ReferencePrices` le prix barré à côté de
+  chaque ligne et garde avec la vente ce que les lignes économisent (`RegisterSale::savings()`, colonne `savings`), la
+  commande inchangée.
+
+## 0.1.5-alpha - 2026-12-08
 
 ### Sécurité
 

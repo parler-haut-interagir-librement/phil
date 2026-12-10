@@ -11,14 +11,25 @@ use Phil\DddBundle\Domain\Exception\InvalidValue;
 /**
  * A payment of the core presented on a terminal: the terminal and the session it was taken in, and the processor's
  * own reference of the request, by which the adapter cancels or refunds it. The session counts the payment once the
- * processor's notification says it was captured.
+ * processor's notification says it was captured. A notification with a status the adapter does not know sets it aside
+ * for review, until a known status settles it or someone checked it with the processor.
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'phil_commerce_pos_terminal_payment')]
+#[ORM\Index(columns: ['session', 'needs_review'])]
 final class TerminalPayment
 {
     #[ORM\Column(name: 'counted')]
     private bool $counted = false;
+
+    #[ORM\Column(name: 'needs_review', options: ['default' => false])]
+    private bool $needsReview = false;
+
+    #[ORM\Column(name: 'unknown_status', length: 64, nullable: true)]
+    private ?string $unknownStatus = null;
+
+    #[ORM\Column(name: 'unknown_status_at', type: 'datetime_utc_immutable', nullable: true)]
+    private ?DateTimeImmutable $unknownStatusAt = null;
 
     private function __construct(
         #[ORM\Id]
@@ -63,5 +74,46 @@ final class TerminalPayment
         $this->counted = true;
 
         return true;
+    }
+
+    public function needsReview(): bool
+    {
+        return $this->needsReview;
+    }
+
+    /**
+     * The last status the adapter did not know, kept once the payment is settled.
+     */
+    public function unknownStatus(): ?string
+    {
+        return $this->unknownStatus;
+    }
+
+    public function unknownStatusAt(): ?DateTimeImmutable
+    {
+        return $this->unknownStatusAt;
+    }
+
+    /**
+     * Sets the payment aside for review on a status the adapter does not know; a replay of the same status keeps the
+     * moment it first came.
+     */
+    public function flagUnknownStatus(string $status, DateTimeImmutable $at): void
+    {
+        if ($this->needsReview && $status === $this->unknownStatus) {
+            return;
+        }
+
+        $this->needsReview = true;
+        $this->unknownStatus = $status;
+        $this->unknownStatusAt = $at;
+    }
+
+    /**
+     * Takes the payment off the review list: a known status settled it, or someone checked it with the processor.
+     */
+    public function resolveReview(): void
+    {
+        $this->needsReview = false;
     }
 }

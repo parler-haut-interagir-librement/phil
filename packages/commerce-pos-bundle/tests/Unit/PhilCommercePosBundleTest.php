@@ -94,6 +94,8 @@ final class PhilCommercePosBundleTest extends TestCase
         yield 'a negative deposit' => [['layaway_deposit' => -1]];
         yield 'more than everything' => [['layaway_deposit' => 1_000_001]];
         yield 'a negative cash difference threshold' => [['cash_difference_threshold' => -1]];
+        yield 'a negative approval threshold' => [['closing' => ['approval_threshold' => -1]]];
+        yield 'a blind count not a boolean' => [['closing' => ['blind' => 'yes']]];
         yield 'terminals taking cash' => [['terminals' => ['method' => 'cash']]];
         yield 'an uppercase terminal method' => [['terminals' => ['method' => 'Card']]];
         yield 'a terminal method with a digit first' => [['terminals' => ['method' => '1card']]];
@@ -150,6 +152,19 @@ final class PhilCommercePosBundleTest extends TestCase
         self::assertFalse($container->hasDefinition(FakePaymentTerminal::class), 'the fake terminal is for tests and development only');
         self::assertSame('card', $this->load(['terminals' => ['method' => 'card']])->getDefinition(TerminalGateway::class)->getArgument('$method'));
         self::assertSame(str_repeat('a', 32), $this->load(['terminals' => ['method' => str_repeat('a', 32)]])->getDefinition(TerminalGateway::class)->getArgument('$method'));
+    }
+
+    public function testTheDrawerIsCountedAsConfigured(): void
+    {
+        $sessions = $this->load([])->getDefinition(CashSessions::class);
+
+        self::assertTrue($sessions->isPublic());
+        self::assertTrue($sessions->isAutowired());
+        self::assertSame([false, null], [$sessions->getArgument('$blindCount'), $sessions->getArgument('$approvalThreshold')]);
+
+        $configured = $this->load(['closing' => ['blind' => true, 'approval_threshold' => 0]])->getDefinition(CashSessions::class);
+
+        self::assertSame([true, 0], [$configured->getArgument('$blindCount'), $configured->getArgument('$approvalThreshold')]);
     }
 
     public function testTheFakeTerminalIsRegisteredOnRequest(): void

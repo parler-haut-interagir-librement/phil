@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ff23d95326068ce47e8ef877bfee888bd48139bbbb2e9a65215ecf31d808ba5a -->
+<!-- phil-dev source-sha256=4a7292b729d7019c04eaf60c336d8297325c07eccfc4c1e4852cf92c5af91d8c -->
 # Terminaux connectés
 
 Un terminal de carte connecté est piloté par le serveur, jamais par la caisse. La caisse demande un débit au serveur ;
@@ -46,9 +46,29 @@ du processeur comme autorisation ; un paiement échoué ou annulé n'est pas com
 
 | Réponse | Sens |
 |---|---|
-| `200` | Appliquée, déjà appliquée, refusée par l'état du paiement, ou pour un paiement que personne n'a présenté |
+| `200` | Appliquée, déjà appliquée, refusée par l'état du paiement, un statut que l'adaptateur ne connaît pas, ou pour un paiement que personne n'a présenté |
 | `400` | Aucun adaptateur ne reconnaît la notification, ou sa signature ne se vérifie pas |
 | `413` | Un corps de plus de 64 Kio, lu jusqu'à un octet au-delà et pas plus loin, ou annoncé tel par son `Content-Length` et refusé sans être lu |
+
+## Un statut que l'adaptateur ne connaît pas
+
+Un processeur peut répondre par un statut que son adaptateur ne connaît pas — un nouveau, ou un inhabituel. Le traiter
+comme un nouveau paiement le laisserait attendre pour toujours, et le traiter comme réglé serait deviner. Une fois la
+signature vérifiée, l'adaptateur lève `Domain\Exception\UnknownTerminalStatus` depuis `read()`, avec l'identifiant de
+la notification, celui du paiement et le statut tel qu'envoyé (1 à 64 caractères ASCII visibles ; sinon la
+notification est illisible, `400`). `TerminalPayments::notify()` met le paiement de côté pour vérification et y répond
+comme refusée, pour que le processeur cesse de l'envoyer :
+
+```php
+$terminalPayments->toReview($session->id);         // the session's payments to check, oldest presented first
+$cashSessions->report($session->id)->toReview;      // the same, in the end-of-day report
+$terminalPayments->resolveReview($payment->id);     // someone checked it with the processor
+```
+
+Le paiement reste tel quel — en traitement, ni compté ni abandonné — ; les autres paiements qui attendent encore leur
+premier mot restent hors de la liste. Une notification ultérieure d'un statut connu qui fait avancer le paiement le
+retire elle-même de la liste ; le dernier statut inconnu et son moment restent sur `TerminalPayment`
+(`unknownStatus()`, `unknownStatusAt()`). Une reprise du même statut garde le moment où il est d'abord arrivé.
 
 ## Remboursements
 
@@ -69,7 +89,7 @@ que d'un nom de paquet qui lui serait propre. Il implémente `Application\Contra
 | `cancel(string $device, string $processorReference): void` | Retire une demande que l'appareil affiche encore |
 | `refund(string $processorReference, Money $amount, string $idempotencyKey): void` | Demande un remboursement, en donnant la clé au processeur comme clé d'idempotence pour qu'un remboursement redemandé soit fait une fois ; la notification l'enregistre |
 | `recognises(array $headers): bool` | Si une requête est de ce processeur, par un en-tête qu'il envoie toujours |
-| `read(string $payload, array $headers): PaymentNotification` | Vérifie la signature — avec `hash_equals()` ou la bibliothèque du processeur — et lit l'événement ; sa référence externe est l'identifiant du paiement que le débit portait. Lève `InvalidNotification` autrement |
+| `read(string $payload, array $headers): PaymentNotification` | Vérifie la signature — avec `hash_equals()` ou la bibliothèque du processeur — et lit l'événement ; sa référence externe est l'identifiant du paiement que le débit portait. Lève `InvalidNotification` autrement, et `UnknownTerminalStatus` pour une notification vérifiée dont il ne connaît pas le statut |
 
 Un adaptateur ne garde aucun état entre deux requêtes : le client du processeur et son secret sont ses seules
 propriétés.
@@ -84,4 +104,5 @@ démonstrations et le développement d'une caisse —, et le noyau le remet à z
 
 ```php
 [$payload, $headers] = $fake->notification('evt-1', $payment->id, PaymentEvent::Captured);
+[$payload, $headers] = $fake->notification('evt-2', $payment->id, 'requires_reconciliation');  // a status it does not know
 ```

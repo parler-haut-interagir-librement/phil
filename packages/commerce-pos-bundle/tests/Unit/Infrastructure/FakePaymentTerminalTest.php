@@ -8,6 +8,7 @@ use InvalidArgumentException;
 use Phil\CommerceBundle\Domain\Exception\InvalidNotification;
 use Phil\CommerceBundle\Domain\Payment\PaymentEvent;
 use Phil\CommercePosBundle\Application\TerminalCharge;
+use Phil\CommercePosBundle\Domain\Exception\UnknownTerminalStatus;
 use Phil\CommercePosBundle\Infrastructure\Terminal\FakePaymentTerminal;
 use Phil\Money\Currency;
 use Phil\Money\Money;
@@ -85,7 +86,6 @@ final class FakePaymentTerminalTest extends TestCase
         yield 'not an object' => ['"a"', "The fake terminal's notification names an id, a payment and an event."];
         yield 'no id' => ['{"payment":"p","event":"captured"}', "The fake terminal's notification names an id, a payment and an event."];
         yield 'no payment' => ['{"id":"e","event":"captured"}', "The fake terminal's notification names an id, a payment and an event."];
-        yield 'unknown event' => ['{"id":"e","payment":"p","event":"paid"}', "The fake terminal's notification names an id, a payment and an event."];
         yield 'event not a text' => ['{"id":"e","payment":"p","event":1}', "The fake terminal's notification names an id, a payment and an event."];
         yield 'refund without amount' => ['{"id":"e","payment":"p","event":"refunded","currency":"CAD"}', "The fake terminal's refund carries its amount and currency."];
         yield 'refund without currency' => ['{"id":"e","payment":"p","event":"refunded","amount":5}', "The fake terminal's refund carries its amount and currency."];
@@ -99,6 +99,25 @@ final class FakePaymentTerminalTest extends TestCase
         $this->expectExceptionMessageIsOrContains($message);
 
         new FakePaymentTerminal(self::SECRET)->read(...$this->signed($payload));
+    }
+
+    public function testAnEventNoPaymentEventNamesIsAnUnknownStatus(): void
+    {
+        $terminal = new FakePaymentTerminal(self::SECRET);
+
+        try {
+            $terminal->read(...$terminal->notification('e', 'p', 'paid_pending'));
+            self::fail('An unknown status was read.');
+        } catch (UnknownTerminalStatus $unknownTerminalStatus) {
+            self::assertSame(['e', 'p', 'paid_pending'], [$unknownTerminalStatus->notification, $unknownTerminalStatus->payment, $unknownTerminalStatus->status]);
+        }
+    }
+
+    public function testAnUnknownStatusTooLongToKeepIsUnreadable(): void
+    {
+        $this->expectException(InvalidNotification::class);
+
+        new FakePaymentTerminal(self::SECRET)->read(...$this->signed('{"id":"e","payment":"p","event":"'.str_repeat('x', 65).'"}'));
     }
 
     public function testASignatureUnderAnotherSecretIsRefused(): void

@@ -12,6 +12,7 @@ use Phil\CommerceBundle\Domain\Payment\PaymentEvent;
 use Phil\CommerceBundle\Domain\ValueObject\PaymentNotification;
 use Phil\CommercePosBundle\Application\Contract\PaymentTerminal;
 use Phil\CommercePosBundle\Application\TerminalCharge;
+use Phil\CommercePosBundle\Domain\Exception\UnknownTerminalStatus;
 use Phil\Money\Currency;
 use Phil\Money\Exception\MoneyException;
 use Phil\Money\Money;
@@ -23,7 +24,8 @@ use SensitiveParameter;
  * as a processor would, with an HMAC-SHA256 of the body under a key derived from its secret.
  *
  * Its notification is `{"id": "…", "payment": "…", "event": "captured", "amount": 1500}`, signed in the
- * `x-fake-terminal-signature` header; `amount` is read for a refund only.
+ * `x-fake-terminal-signature` header; `amount` is read for a refund only. An `event` that is no `PaymentEvent` is an
+ * unknown status, as a processor's new or unusual status would be.
  */
 final class FakePaymentTerminal implements PaymentTerminal
 {
@@ -108,13 +110,15 @@ final class FakePaymentTerminal implements PaymentTerminal
 
         $id = \is_array($data) ? ($data['id'] ?? null) : null;
         $payment = \is_array($data) ? ($data['payment'] ?? null) : null;
-        $event = \is_array($data) && \is_string($data['event'] ?? null) ? PaymentEvent::tryFrom($data['event']) : null;
+        $status = \is_array($data) ? ($data['event'] ?? null) : null;
         $amount = \is_array($data) ? ($data['amount'] ?? null) : null;
         $currency = \is_array($data) ? ($data['currency'] ?? null) : null;
 
-        if (!\is_string($id) || !\is_string($payment) || !$event instanceof PaymentEvent) {
+        if (!\is_string($id) || !\is_string($payment) || !\is_string($status)) {
             throw InvalidNotification::because("The fake terminal's notification names an id, a payment and an event.");
         }
+
+        $event = PaymentEvent::tryFrom($status) ?? throw UnknownTerminalStatus::of($id, $payment, $status);
 
         $refunded = null;
 
@@ -132,11 +136,13 @@ final class FakePaymentTerminal implements PaymentTerminal
     /**
      * A notification as the processor would send it, body and headers, for a test to hand to the webhook.
      *
+     * @param PaymentEvent|string $event a status of the processor's own, as a string, that no `PaymentEvent` names
+     *
      * @return array{string, array<string, list<string>>}
      */
-    public function notification(string $id, string $payment, PaymentEvent $event, ?Money $amount = null): array
+    public function notification(string $id, string $payment, PaymentEvent|string $event, ?Money $amount = null): array
     {
-        $body = ['id' => $id, 'payment' => $payment, 'event' => $event->value];
+        $body = ['id' => $id, 'payment' => $payment, 'event' => $event instanceof PaymentEvent ? $event->value : $event];
 
         if ($amount instanceof Money) {
             $body += ['amount' => $amount->minorUnits, 'currency' => $amount->currency->code];
