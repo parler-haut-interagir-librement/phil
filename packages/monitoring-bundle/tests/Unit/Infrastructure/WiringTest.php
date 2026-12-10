@@ -10,10 +10,12 @@ use Phil\MonitoringBundle\Application\Contract\MonitoringStatus;
 use Phil\MonitoringBundle\Application\DeadManSwitch;
 use Phil\MonitoringBundle\Application\HealthChecker;
 use Phil\MonitoringBundle\Application\Heartbeats;
+use Phil\MonitoringBundle\Application\IncidentThresholds;
 use Phil\MonitoringBundle\Application\Maintenance;
 use Phil\MonitoringBundle\Application\Message\WatchHeartbeats;
 use Phil\MonitoringBundle\Application\Monitoring;
 use Phil\MonitoringBundle\Application\Queue\Queues;
+use Phil\MonitoringBundle\Domain\Contract\CheckStreakStore;
 use Phil\MonitoringBundle\Domain\Contract\HealthCheck;
 use Phil\MonitoringBundle\Domain\Contract\HeartbeatStore;
 use Phil\MonitoringBundle\Domain\Contract\MaintenanceStore;
@@ -37,6 +39,7 @@ use Phil\MonitoringBundle\Infrastructure\Http\QueuesController;
 use Phil\MonitoringBundle\Infrastructure\Messenger\DoctrineQueueWaitReader;
 use Phil\MonitoringBundle\Infrastructure\Messenger\WatchHeartbeatsHandler;
 use Phil\MonitoringBundle\Infrastructure\Scheduler\HeartbeatOnScheduledRun;
+use Phil\MonitoringBundle\Infrastructure\Store\CacheCheckStreakStore;
 use Phil\MonitoringBundle\Infrastructure\Store\CacheHeartbeatStore;
 use Phil\MonitoringBundle\Infrastructure\Store\CacheMaintenanceStore;
 use Phil\MonitoringBundle\Infrastructure\Store\FileMaintenanceStore;
@@ -103,7 +106,10 @@ final class WiringTest extends TestCase
         ], $container->getDefinition(MaintenanceListener::class)->getArguments());
         self::assertSame([['event' => 'kernel.request', 'priority' => 7]], $container->getDefinition(MaintenanceListener::class)->getTag('kernel.event_listener'));
 
-        self::assertEquals([new TaggedIteratorArgument('phil_monitoring.health_check'), $clock, $logger], $container->getDefinition(HealthChecker::class)->getArguments());
+        self::assertEquals([new TaggedIteratorArgument('phil_monitoring.health_check'), $clock, $logger, null], $container->getDefinition(HealthChecker::class)->getArguments());
+        self::assertFalse($container->hasDefinition(IncidentThresholds::class));
+        self::assertFalse($container->hasDefinition(CacheCheckStreakStore::class));
+        self::assertFalse($container->hasAlias(CheckStreakStore::class));
         self::assertEquals([new Reference(HealthChecker::class), new Reference(Heartbeats::class), new Reference(Maintenance::class)], $container->getDefinition(Monitoring::class)->getArguments());
         self::assertSame(Monitoring::class, (string) $container->getAlias(MonitoringStatus::class));
         self::assertTrue($container->getAlias(MonitoringStatus::class)->isPublic());
@@ -174,6 +180,23 @@ final class WiringTest extends TestCase
         }
 
         self::assertEquals([new Reference(MonitoringStatus::class), 's3cret'], $container->getDefinition(HealthController::class)->getArguments());
+    }
+
+    public function testTheIncidentThresholdsOfTheConfiguration(): void
+    {
+        $logger = new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE);
+
+        foreach ([[3, 2], [2, 1], [1, 2]] as [$failures, $successes]) {
+            $container = $this->load(['cache_pool' => 'cache.monitoring', 'health' => ['consecutive_failures' => $failures, 'consecutive_successes' => $successes]]);
+
+            self::assertEquals([new Reference('cache.monitoring')], $container->getDefinition(CacheCheckStreakStore::class)->getArguments());
+            self::assertSame(CacheCheckStreakStore::class, (string) $container->getAlias(CheckStreakStore::class));
+            self::assertEquals([new Reference(CheckStreakStore::class), $failures, $successes, $logger], $container->getDefinition(IncidentThresholds::class)->getArguments());
+            self::assertEquals(new Reference(IncidentThresholds::class), $container->getDefinition(HealthChecker::class)->getArgument(3));
+        }
+
+        self::assertNull($this->load(['health' => ['consecutive_failures' => 1, 'consecutive_successes' => 1]])->getDefinition(HealthChecker::class)->getArgument(3));
+        self::assertSame(100, $this->load(['health' => ['consecutive_failures' => 100, 'consecutive_successes' => 100]])->getDefinition(IncidentThresholds::class)->getArgument(1));
     }
 
     public function testTheHeartbeatsOfTheConfiguration(): void
@@ -283,6 +306,10 @@ final class WiringTest extends TestCase
             ['heartbeats' => ['lock' => ['factory' => '']]],
             ['heartbeats' => ['lock' => ['ttl' => 0]]],
             ['heartbeats' => ['lock' => ['ttl' => 3601]]],
+            ['health' => ['consecutive_failures' => 0]],
+            ['health' => ['consecutive_failures' => 101]],
+            ['health' => ['consecutive_successes' => 0]],
+            ['health' => ['consecutive_successes' => 101]],
             ['health' => ['messenger' => ['async' => -1]]],
             ['health' => ['messenger' => ['async' => '5']]],
             ['health' => ['filesystems' => ['uploads' => ['min_free_megabytes' => 1]]]],

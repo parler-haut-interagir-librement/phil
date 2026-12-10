@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ErrorTrackingBundle\Tests\Unit\Infrastructure;
 
+use Phil\ErrorTracking\Frame;
 use Phil\ErrorTracking\Source;
 use Phil\ErrorTrackingBundle\Application\BrowserErrorParser;
 use Phil\ErrorTrackingBundle\Application\BrowserErrorReceiver;
@@ -16,6 +17,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use Symfony\Component\ErrorHandler\Error\FatalError;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -102,6 +104,27 @@ final class HttpCaptureTest extends TestCase
         $event = $tracking->store->onlyEvent();
         self::assertSame(Source::Http, $event->source);
         self::assertSame('https://example.com/export?page=[Filtered]', $event->request?->url);
+    }
+
+    /**
+     * On PHP 8.5+, `fatal_error_backtraces` puts the trace of a fatal error in `error_get_last()`; Symfony's handler
+     * gives it to its `FatalError`, which reaches the request listener like any throwable.
+     */
+    public function testAFatalErrorKeepsTheTracePhpGaveIt(): void
+    {
+        $error = ['type' => \E_ERROR, 'message' => 'Maximum execution time of 30 seconds exceeded', 'file' => '/srv/project-under-test/src/Export.php', 'line' => 40];
+        $trace = [
+            ['file' => '/srv/project-under-test/src/Export.php', 'line' => 22, 'function' => 'rows', 'class' => 'App\\Export', 'type' => '->'],
+            ['file' => '/srv/project-under-test/src/Controller.php', 'line' => 9, 'function' => 'run', 'class' => 'App\\Export', 'type' => '->'],
+        ];
+        $fatal = new FatalError('Fatal Error: '.$error['message'], 0, $error + ['trace' => $trace], 2, false, $trace);
+
+        $tracking = new Tracking();
+        new ExceptionListener($tracking->capture, new RequestSummaries(new Truncation()))->onKernelException($this->event($fatal, Request::create('/export')));
+
+        $frames = $tracking->store->onlyEvent()->exceptions[0]->frames;
+        self::assertSame(['src/Export.php:40', 'src/Export.php:22', 'src/Controller.php:9'], array_map(static fn (Frame $frame): string => $frame->file.':'.$frame->line, $frames));
+        self::assertSame('App\\Export::rows', $frames[0]->function);
     }
 
     #[TestWith([404])]

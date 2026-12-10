@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=042dec845e069c693b424c893779f0fa051c4f265ba5125a71db7d667bbe3211 -->
+<!-- phil-dev source-sha256=28929677ec3e8cec5cc0bf3a0402785168a8a6ae5e8bd5ec819c38510b5baf68 -->
 # Capture
 
 Les points de capture ci-dessous sont l'interface du bundle : une application y déclare ses erreurs, et par
@@ -40,6 +40,15 @@ de son fichier et de sa ligne, pour que l'événement garde sa classe et son emp
 comme un `Log record`. L'enregistrement d'une exception que l'écouteur de requête a déjà capturée reste laissé de
 côté : la classe, le fichier et la ligne de chaque throwable capturé sont retenus jusqu'à la réinitialisation des
 services, et le premier tableau qui correspond à l'un d'eux est pris pour lui.
+
+## Les erreurs fatales
+
+Une erreur fatale — la limite de temps ou de mémoire atteinte, une classe qui ne peut être compilée — termine le script
+sans exception. Le gestionnaire d'erreurs de Symfony la lit dans `error_get_last()` à l'arrêt du script et en fait une
+`FatalError`, qui atteint le gestionnaire d'exceptions, puis les points de capture comme toute autre exception. Depuis
+PHP 8.5, avec `fatal_error_backtraces` activé — sa valeur par défaut —, PHP ajoute à l'erreur la trace des appels, et
+Symfony la donne à la `FatalError` : l'événement garde les cadres qui ont mené à l'erreur, pas seulement son fichier et
+sa ligne. Une erreur de limite de mémoire n'a pas de trace, PHP n'ayant plus de mémoire pour la construire.
 
 ## Les arguments dans les messages
 

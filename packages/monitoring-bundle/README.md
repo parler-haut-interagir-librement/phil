@@ -6,7 +6,8 @@ Messenger queues.**
 phil/monitoring-bundle gathers in one package what an operator watches on a running site. Health checks — a DBAL
 connection, a cache pool on Valkey or Redis, a Messenger transport, a local directory, a Flysystem storage, or any
 service of the application implementing `HealthCheck` — run behind the endpoints of external uptime monitors:
-liveness, readiness, and a detailed view for the bearer of a token. A maintenance mode, enabled from the console,
+liveness, readiness, and a detailed view for the bearer of a token; thresholds of consecutive failures and successes
+keep a check that fails once from opening an incident. A maintenance mode, enabled from the console,
 answers `503` with `Retry-After` to everyone but the allowed addresses, roles and routes. Each scheduled task beats when
 it runs, from Symfony Scheduler or from a cron job, and a dead-man switch alerts through Symfony Notifier the task that
 did not run in its window. A page shows the Messenger transports, their failed messages, and retries or removes them,
@@ -27,6 +28,7 @@ stores, Console for the commands; DBAL, Flysystem, Twig and Security when the ap
 |---|---|
 | Health checks: DBAL, cache pools, Messenger transports, directories, Flysystem, the application's own | Implemented and tested |
 | Liveness, readiness and a detailed view behind a token, in JSON | Implemented and tested |
+| Incident thresholds: consecutive failures before the incident, consecutive successes before the recovery | Implemented and tested |
 | Maintenance mode: flag file or cache key, `503` with `Retry-After`, allow-lists, console command | Implemented and tested |
 | Heartbeats from Symfony Scheduler and from cron, a dead-man switch through Symfony Notifier | Implemented and tested |
 | The page of the Messenger queues: counts, failed messages, retry and removal behind a role | Implemented and tested |
@@ -40,7 +42,7 @@ stores, Console for the commands; DBAL, Flysystem, Twig and Security when the ap
 |---|---|
 | [Installation](doc/installation.md) | Requirements, installing, the routes, the stores. |
 | [Configuration](doc/configuration.md) | Every key of `phil_monitoring`. |
-| [Health checks](doc/health-checks.md) | The checks of the bundle, the endpoints of the monitors, the detailed view. |
+| [Health checks](doc/health-checks.md) | The checks of the bundle, the incident thresholds, the endpoints of the monitors, the detailed view. |
 | [Maintenance mode](doc/maintenance.md) | Enabling it, the allow-lists, the page visitors get. |
 | [Heartbeats](doc/heartbeats.md) | Declaring tasks, beating from Scheduler or cron, the dead-man switch and its alerts. |
 | [Messenger queues](doc/queues.md) | The page of the queues, its role, its actions. |

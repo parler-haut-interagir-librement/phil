@@ -19,8 +19,8 @@ use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 /**
  * An application as small as the bundle needs: FrameworkBundle with two in-memory Messenger transports, one of them
  * the failure transport, and a chat transport of the Notifier that sends nothing; TwigBundle; a frozen clock; the
- * maintenance flag in the kernel's own directory; two checks and a task; and the health endpoints under `/_health`.
- * Without security, the page of the queues is not served.
+ * maintenance flag in the kernel's own directory; two checks and a task, under incident thresholds; and the health
+ * endpoints under `/_health`. Without security, the page of the queues is not served.
  */
 final class TestKernel extends Kernel
 {
@@ -73,6 +73,8 @@ final class TestKernel extends Kernel
         $container->extension('phil_monitoring', [
             'health' => [
                 'token' => 's3cret',
+                'consecutive_failures' => 3,
+                'consecutive_successes' => 2,
                 'cache_pools' => ['cache.app'],
                 'messenger' => ['async' => 10, 'failed' => 0],
             ],

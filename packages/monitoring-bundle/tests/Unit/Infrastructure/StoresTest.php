@@ -6,7 +6,9 @@ namespace Phil\MonitoringBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
 use Override;
+use Phil\MonitoringBundle\Domain\ValueObject\CheckStreak;
 use Phil\MonitoringBundle\Domain\ValueObject\MaintenanceState;
+use Phil\MonitoringBundle\Infrastructure\Store\CacheCheckStreakStore;
 use Phil\MonitoringBundle\Infrastructure\Store\CacheHeartbeatStore;
 use Phil\MonitoringBundle\Infrastructure\Store\CacheMaintenanceStore;
 use Phil\MonitoringBundle\Infrastructure\Store\FileMaintenanceStore;
@@ -18,6 +20,7 @@ use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Filesystem\Filesystem;
 
+#[CoversClass(CacheCheckStreakStore::class)]
 #[CoversClass(CacheHeartbeatStore::class)]
 #[CoversClass(CacheMaintenanceStore::class)]
 #[CoversClass(FileMaintenanceStore::class)]
@@ -36,6 +39,55 @@ final class StoresTest extends TestCase
     protected function tearDown(): void
     {
         new Filesystem()->remove($this->directory);
+    }
+
+    public function testTheStreaksOfACachePool(): void
+    {
+        $pool = new ArrayAdapter(deepClone: false);
+        $store = new CacheCheckStreakStore($pool);
+        $since = new DateTimeImmutable('2026-11-25 10:03:00.123456 UTC');
+
+        self::assertEquals(new CheckStreak(), $store->streak('database.default'));
+
+        $store->save('database.default', new CheckStreak(0, 1, $since));
+        self::assertEquals(new CheckStreak(0, 1, $since), $store->streak('database.default'));
+        self::assertSame(['phil_monitoring.check_streak.'.hash('xxh128', 'database.default') => ['failures' => 0, 'successes' => 1, 'incident_since' => '2026-11-25T10:03:00.123456+00:00']], $pool->getValues());
+
+        $store->save('database.default', new CheckStreak(2, 0));
+        self::assertEquals(new CheckStreak(2, 0), $store->streak('database.default'));
+        self::assertEquals(new CheckStreak(), $store->streak('cache.app'));
+    }
+
+    /**
+     * @return iterable<string, array{mixed}>
+     */
+    public static function malformedStreaks(): iterable
+    {
+        yield 'not an array' => ['3'];
+        yield 'no failures' => [['successes' => 1]];
+        yield 'failures not a number' => [['failures' => '2', 'successes' => 0]];
+        yield 'negative failures' => [['failures' => -1, 'successes' => 0]];
+        yield 'no successes' => [['failures' => 1]];
+        yield 'successes not a number' => [['failures' => 0, 'successes' => 1.0]];
+        yield 'negative successes' => [['failures' => 0, 'successes' => -1]];
+        yield 'unreadable moment' => [['failures' => 3, 'successes' => 0, 'incident_since' => 'yesterday']];
+    }
+
+    #[DataProvider('malformedStreaks')]
+    public function testAStreakInAnotherShapeIsEmpty(mixed $record): void
+    {
+        $pool = new ArrayAdapter(deepClone: false);
+        $pool->save($pool->getItem('phil_monitoring.check_streak.'.hash('xxh128', 'database'))->set($record));
+
+        self::assertEquals(new CheckStreak(), new CacheCheckStreakStore($pool)->streak('database'));
+    }
+
+    public function testAStreakWithoutAMomentHasNoIncident(): void
+    {
+        $pool = new ArrayAdapter(deepClone: false);
+        $pool->save($pool->getItem('phil_monitoring.check_streak.'.hash('xxh128', 'database'))->set(['failures' => 2, 'successes' => 0, 'incident_since' => 5]));
+
+        self::assertEquals(new CheckStreak(2, 0), new CacheCheckStreakStore($pool)->streak('database'));
     }
 
     public function testTheHeartbeatsOfACachePool(): void

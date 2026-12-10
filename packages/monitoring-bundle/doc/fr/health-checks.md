@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=14dc07d7c68d20b82db189e88098ecc6a239b3cd320ae743acc0df520c45846a -->
+<!-- phil-dev source-sha256=96299fdef12e9c7b1e83eb819ea50db5c9c63109323b4d9ec7b99f8c772b2bb2 -->
 # Vérifications de santé
 
 ## Les vérifications du bundle
@@ -25,6 +25,42 @@ détaillée. Chacune est chronométrée sur l'horloge de l'application. Une vér
 fois lancée : gardez chacune rapide, et donnez aux clients qu'elle utilise leurs propres délais d'expiration, comme le
 délai de connexion d'une base de données ou d'un client Redis.
 
+## Les seuils d'incident
+
+Une vérification qui échoue une fois — une connexion perdue, un redémarrage lent — n'a pas à retirer le site du
+service. Deux seuils demandent des rondes consécutives avant que l'état change :
+
+```yaml
+phil_monitoring:
+    health:
+        consecutive_failures: 3     # rounds down in a row that open an incident
+        consecutive_successes: 2    # rounds not down in a row that close it
+```
+
+| Ronde | Rapportée | Résumé |
+|---|---|---|
+| hors service, la première | dégradée | `Failing, 1 of 3: connection refused` |
+| hors service, la deuxième | dégradée | `Failing, 2 of 3: connection refused` |
+| hors service, la troisième | hors service, l'incident s'ouvre | `connection refused` |
+| en service pendant l'incident | hors service | `Recovering, 1 of 2: 3 ms` |
+| hors service pendant la reprise | hors service, le même incident | `connection refused` |
+| en service, puis encore en service | en service à la deuxième, l'incident se ferme | `3 ms` |
+
+Un échec remet les succès à zéro, et un succès les échecs. Une ronde dégradée compte comme un succès : seule une
+vérification hors service ouvre un incident. La vue détaillée donne `incident_since`, le moment où l'incident s'est
+ouvert, tant qu'il est ouvert.
+
+Les seuils comptent des rondes, pas des minutes : chaque ronde compte, qui que ce soit qui la lance — la sonde de
+disponibilité de chaque répartiteur de charge, la vue détaillée, `phil:monitoring:health`. Fixez-les d'après la cadence
+des sondes : trois échecs sous une sonde aux dix secondes ouvrent un incident après une trentaine de secondes. Deux
+rondes au même moment peuvent compter pour une.
+
+La série de chaque vérification est gardée dans `cache_pool`, sous `CacheCheckStreakStore::KEY_PREFIX` et l'empreinte
+de son nom : un pool partagé par chaque serveur, et qui n'évince rien. Une série perdue oublie son incident, qui ne se
+rouvre qu'après autant d'échecs que le seuil. Un pool en panne est journalisé, et la ronde rapportée telle qu'elle s'est
+exécutée. À 1 et 1, les valeurs par défaut, rien n'est gardé et chaque ronde est rapportée telle qu'elle s'est
+exécutée.
+
 ## Les points de terminaison des moniteurs
 
 | Route | Chemin sous le préfixe | Réponse |
@@ -48,8 +84,8 @@ curl -H 'Authorization: Bearer <token>' https://example.com/_health/details
     "status": "degraded",
     "checked_at": "2026-11-08T10:00:00+00:00",
     "checks": [
-        {"name": "database.default", "status": "up", "summary": "Answers.", "duration_ms": 2},
-        {"name": "messenger.failed", "status": "degraded", "summary": "3 messages waiting, over 0.", "duration_ms": 1}
+        {"name": "database.default", "status": "up", "summary": "Answers.", "duration_ms": 2, "incident_since": null},
+        {"name": "messenger.failed", "status": "degraded", "summary": "3 messages waiting, over 0.", "duration_ms": 1, "incident_since": null}
     ],
     "heartbeats": [
         {"task": "backup", "state": "on_time", "last_beat_at": "2026-11-08T03:00:00+00:00", "due_by": "2026-11-09T04:00:00+00:00"}

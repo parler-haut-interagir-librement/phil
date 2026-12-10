@@ -74,6 +74,7 @@ final readonly class HealthController
                 'status' => $result->status()->value,
                 'summary' => $result->outcome->summary,
                 'duration_ms' => $result->durationMilliseconds,
+                'incident_since' => $result->incidentSince?->format(DateTimeInterface::ATOM),
             ], $report->results),
             'heartbeats' => array_map(static fn (HeartbeatStatus $status): array => [
                 'task' => $status->task,

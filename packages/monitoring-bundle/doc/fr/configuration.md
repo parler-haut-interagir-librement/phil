@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b892d7bfe2fc9b5b2830efdaa6c341dae878f84b5a90954007974cc147991e68 -->
+<!-- phil-dev source-sha256=0fc03580cf147629b67b20f7a7b00f7c48c58c180a65cd36d88781a0fea67621 -->
 # Configuration
 
 Chaque clé de `phil_monitoring`, avec sa valeur par défaut :
@@ -6,10 +6,13 @@ Chaque clé de `phil_monitoring`, avec sa valeur par défaut :
 ```yaml
 phil_monitoring:
     clock: clock                # service id of the PSR-20 clock
-    cache_pool: cache.app       # service id of the PSR-6 pool of the heartbeats and of the "cache" maintenance store
+    cache_pool: cache.app       # service id of the PSR-6 pool of the heartbeats, of the streaks of the checks
+                                # under incident thresholds, and of the "cache" maintenance store
 
     health:
         token: null             # bearer token of the detailed view; the view answers 404 while it is null
+        consecutive_failures: 1 # rounds down in a row that open the incident of a check, 1 to 100
+        consecutive_successes: 1 # rounds not down in a row that close it, 1 to 100
         database: []            # DBAL connections to check, by name: [default, audit]
         cache_pools: []         # service ids of PSR-6 pools to check: [cache.app, cache.redis]
         messenger: {}           # transports to count, each with its threshold or null: { async: 100, failed: 0 }

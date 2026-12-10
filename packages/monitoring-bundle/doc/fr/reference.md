@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8218a11b04cba75b5e2796dabb4ba5cf0e92310e0c73d68bdedd9cba75f7b71e -->
+<!-- phil-dev source-sha256=d6b37d2477cdbc440168b03cd831f45939c588876ee26b454def220025cc5322 -->
 # Référence
 
 ## Classes
@@ -10,19 +10,22 @@
 | `…\Domain\Status\HeartbeatState` | `OnTime`, `Late`, `Never` |
 | `…\Domain\ValueObject\Name` | La règle des noms des vérifications et des tâches ; `PATTERN`, `check()` |
 | `…\Domain\ValueObject\CheckOutcome` | Un état et un résumé d'une ligne ; `up()`, `degraded()`, `down()`, `SUMMARY_LENGTH` |
-| `…\Domain\ValueObject\CheckResult` | Une vérification telle qu'elle s'est exécutée : `name`, `outcome`, `durationMilliseconds`, `status()` |
+| `…\Domain\ValueObject\CheckResult` | Une vérification telle qu'elle s'est exécutée : `name`, `outcome`, `durationMilliseconds`, `incidentSince`, `status()` |
+| `…\Domain\ValueObject\CheckStreak` | Les rondes consécutives d'une vérification : `failures`, `successes`, `incidentSince`, `after()` |
 | `…\Domain\ValueObject\HealthReport` | Une ronde de vérifications : `results`, `checkedAt`, `status()` |
 | `…\Domain\ValueObject\ExpectedTask` | Une tâche déclarée : `name`, `periodSeconds`, `graceSeconds`, `dueBy()`, `stateAt()` |
 | `…\Domain\ValueObject\HeartbeatStatus` | Une tâche dans son état actuel : `task`, `state`, `lastBeatAt`, `dueBy`, `lateSince()` |
 | `…\Domain\ValueObject\MaintenanceState` | `since`, `retryAfterSeconds` |
 | `…\Domain\Contract\HealthCheck` | Une vérification : `name()`, `check()` |
 | `…\Domain\Contract\HeartbeatStore` | Le stockage des battements |
+| `…\Domain\Contract\CheckStreakStore` | Le stockage des séries des vérifications |
 | `…\Domain\Contract\MaintenanceStore` | Le stockage du mode maintenance |
 | `…\Domain\Exception\MonitoringException`, `InvalidValue` | Toute exception du bundle ; une valeur refusée |
 | `…\Application\Contract\MonitoringStatus` | Le modèle de lecture pour un autre bundle |
 | `…\Application\Contract\HeartbeatTask` | Un message planifié qui émet le battement d'une tâche |
 | `…\Application\Contract\QueueWaitReader` | Lit l'attente d'un transport : `wait()` |
 | `…\Application\HealthChecker` | Exécute et chronomètre les vérifications : `report()` |
+| `…\Application\IncidentThresholds` | Confirme un résultat d'après la série de sa vérification : `confirm()` |
 | `…\Application\Heartbeats` | `beat()`, `statuses()` |
 | `…\Application\DeadManSwitch` | `watch()` : les tâches signalées par une ronde ; `LOCK_PREFIX`, le préfixe du nom du verrou d'une tâche |
 | `…\Application\Maintenance` | `enable()`, `disable()`, `current()` |
@@ -35,6 +38,7 @@
 | `…\Application\Queue\QueueWait` | L'attente d'un transport : `oldestAge`, `longestDelay`, en secondes |
 | `…\Infrastructure\Check\DatabaseCheck`, `CachePoolCheck`, `MessengerTransportCheck`, `FilesystemCheck`, `FlysystemCheck` | Les vérifications de la configuration |
 | `…\Infrastructure\Store\CacheHeartbeatStore` | Les battements dans un pool PSR-6, sous `KEY_PREFIX` |
+| `…\Infrastructure\Store\CacheCheckStreakStore` | Les séries dans un pool PSR-6, sous `KEY_PREFIX` |
 | `…\Infrastructure\Store\FileMaintenanceStore`, `CacheMaintenanceStore`, `MaintenanceRecord` | La maintenance sous forme de fichier indicateur ou de clé, et leur enregistrement commun |
 | `…\Infrastructure\Http\HealthController` | `live()`, `ready()`, `details()` ; les noms des routes |
 | `…\Infrastructure\Http\MaintenanceListener` | Le `503` du mode maintenance |
@@ -53,6 +57,8 @@
 | `…\Application\HealthChecker`, `Heartbeats`, `DeadManSwitch`, `Maintenance` | toujours | Les services à injecter |
 | `…\Domain\Contract\HeartbeatStore` | toujours | Alias de `CacheHeartbeatStore`, ou de `heartbeats.store` |
 | `…\Domain\Contract\MaintenanceStore` | toujours | Alias du stockage que choisit `maintenance.store` |
+| `…\Application\IncidentThresholds`, `…\Infrastructure\Store\CacheCheckStreakStore` | un seuil au-dessus de 1 | Les seuils et le stockage des séries |
+| `…\Domain\Contract\CheckStreakStore` | un seuil au-dessus de 1 | Alias de `CacheCheckStreakStore` |
 | `phil_monitoring.check.<name>` | une vérification est configurée | Une vérification de la configuration |
 | `phil_monitoring.queue_wait.<transport>` | le transport est sous `queue_wait` | Son `DoctrineQueueWaitReader` |
 | `…\Application\Check\HeartbeatsCheck` | une tâche est déclarée | Les tâches sous forme de vérification |

@@ -38,6 +38,15 @@ class and its place and groups by them rather than as a `Log record`. The record
 already captured is still left out: the class, file and line of each throwable captured are remembered until the
 services are reset, and the first array that matches one is taken for it.
 
+## Fatal errors
+
+A fatal error — the time limit or the memory limit reached, a class that cannot be compiled — ends the script without
+an exception. Symfony's error handler reads it from `error_get_last()` when the script shuts down and turns it into a
+`FatalError`, which reaches the exception handler and then the capture points like any throwable. Since PHP 8.5, with
+`fatal_error_backtraces` on — its default —, PHP adds the trace of the calls to the error, and Symfony gives it to the
+`FatalError`: the event keeps the frames that led to the error, not only its file and line. An error of the memory
+limit carries no trace, PHP having no memory left to build one.
+
 ## Arguments in messages
 
 A frame keeps its file, line and function, never the values of its arguments. PHP 8.6 adds `error_include_args`, off by
