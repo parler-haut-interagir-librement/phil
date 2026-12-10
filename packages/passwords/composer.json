@@ -28,6 +28,7 @@
         "ext-mbstring": "*"
     },
     "require-dev": {
+        "ext-tokenizer": "*",
         "phpunit/phpunit": "^13.4",
         "symfony/http-client": "^8.2",
         "symfony/http-client-contracts": "^3.8",
