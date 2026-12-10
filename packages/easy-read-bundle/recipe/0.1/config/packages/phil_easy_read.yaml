@@ -1,0 +1,8 @@
+# The simpler versions of phil/easy-read-bundle: see vendor/phil/easy-read-bundle/doc/installation.md for the tables
+# and vendor/phil/easy-read-bundle/doc/configuration.md for every option.
+phil_easy_read:
+    # The approvals of readers an easy-read version needs, beside an editor's: the easy-to-read rules of Inclusion
+    # Europe ask that readers it is written for check it. One by default; raise it for a larger panel.
+    # panel_approvals: 3
+    # The locales the draft form offers.
+    locales: [fr, en]

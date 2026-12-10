@@ -111,6 +111,7 @@ rules a change follows.
 | [`phil/svg-blocks-bundle`](https://github.com/parler-haut-interagir-librement/svg-blocks-bundle) | Math, Mermaid, chart and QR code blocks in Symfony: drawn once and signed, rendered in documents, with a live preview and diagrams drawn in the background. |
 | [`phil/glossary-bundle`](https://github.com/parler-haut-interagir-librement/glossary-bundle) | Explain your jargon where readers meet it: a glossary per language whose terms link to their definitions in your Symfony texts, and spellings to correct. |
 | [`phil/easy-read`](https://github.com/parler-haut-interagir-librement/easy-read) | Plain-language and easy-read versions of a content item, written for a named audience, checked by measurable rules, and validated by an editor and by its readers. |
+| [`phil/easy-read-bundle`](https://github.com/parler-haut-interagir-librement/easy-read-bundle) | phil/easy-read in Symfony: versions kept in Doctrine, forms to write and review them, and the validated version shown beside its source in Twig. |
 
 ### Forms and protection
 

@@ -1,0 +1,76 @@
+{
+    "name": "phil/easy-read-bundle",
+    "description": "phil/easy-read in Symfony: versions kept in Doctrine, forms to write and review them, and the validated version shown beside its source in Twig.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "easy-read",
+        "plain-language",
+        "accessibility",
+        "falc",
+        "symfony-bundle"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "doctrine/dbal": "^4.6",
+        "phil/easy-read": "^0.1@dev",
+        "symfony/clock": "^8.2",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2"
+    },
+    "require-dev": {
+        "doctrine/orm": "^3.8",
+        "phil/privacy-bundle": "^0.5@dev",
+        "phpunit/phpunit": "^13.4",
+        "roave/security-advisories": "dev-latest",
+        "symfony/cache": "^8.2",
+        "symfony/event-dispatcher": "^8.2",
+        "symfony/form": "^8.2",
+        "symfony/options-resolver": "^8.2",
+        "symfony/translation": "^8.2",
+        "symfony/translation-contracts": "^3.8",
+        "symfony/twig-bridge": "^8.2",
+        "symfony/yaml": "^8.2",
+        "twig/twig": "^3.31.1"
+    },
+    "suggest": {
+        "doctrine/orm": "To add the version tables to the schema the ORM generates, so that a migration creates them",
+        "phil/privacy-bundle": "For the versions a member wrote or reviewed in the export, and their name taken off by the erasure",
+        "symfony/form": "For the forms to draft, revise, justify and review a version",
+        "symfony/translation": "For the labels and errors of the forms and the heading of the version, in English and in French",
+        "twig/twig": "To show the validated version beside its source"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\EasyReadBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\EasyReadBundle\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "policy": {
+            "advisories": {
+                "block": true
+            }
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}
