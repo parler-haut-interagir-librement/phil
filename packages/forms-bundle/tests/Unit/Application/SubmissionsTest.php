@@ -156,7 +156,7 @@ final class SubmissionsTest extends TestCase
         $this->entityManager->clear();
         self::assertNull($this->repository->entry($old->id));
         self::assertSame([$recent->id], $this->ids($this->repository->entries($form)));
-        self::assertSame(0, new Retention($this->repository, new NativeClock())->purge(10));
+        self::assertSame(0, new Retention($this->repository, new MockClock(new DateTimeImmutable('2026-12-09 12:00 UTC')))->purge(10));
 
         $other = $submissions->submit($this->repository->byKey('short') ?? $short, Forms::values());
         $this->repository->remove($this->repository->byKey('inscription') ?? $form);
