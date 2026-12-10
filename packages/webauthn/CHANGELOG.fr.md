@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e842d435fdde19b6f0e65a63867e8bb0303e731bb0214cd5621c636c172b8107 -->
+<!-- phil-dev source-sha256=26641adb2f4f8aa087b04a8b69cfd7ed2a2c5323edc93db724f26b530a5c7b1f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/webauthn` seront consignés dans ce fichi
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.0-alpha - 2026-12-09
 
 ### Ajouté
 
