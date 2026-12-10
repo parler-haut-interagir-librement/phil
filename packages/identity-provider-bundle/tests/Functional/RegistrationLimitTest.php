@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Phil\IdentityProviderBundle\Tests\Functional;
 
 use Override;
+use Phil\IdentityProviderBundle\Infrastructure\Abuse\AbuseReports;
 use Phil\IdentityProviderBundle\Infrastructure\Http\AccountController;
 use Phil\IdentityProviderBundle\Infrastructure\Security\RegistrationRateLimiter;
+use Phil\IdentityProviderBundle\Tests\Functional\App\RecordedAbuse;
 use Phil\IdentityProviderBundle\Tests\Functional\App\TestKernel;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\HttpKernel\KernelInterface;
@@ -54,6 +56,9 @@ final class RegistrationLimitTest extends FunctionalTestCase
         $this->register('joan@example.com');
         self::assertResponseStatusCodeSame(429);
         self::assertNull($this->accounts()->findByEmail('joan@example.com'));
+        $abuse = self::getContainer()->get('test.abuse');
+        self::assertInstanceOf(RecordedAbuse::class, $abuse);
+        self::assertSame([AbuseReports::REGISTRATION_LIMITED], $abuse->kinds);
 
         $this->register('joan@example.com', '192.0.2.10');
         self::assertResponseIsSuccessful();

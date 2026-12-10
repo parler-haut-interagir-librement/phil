@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e3b11a6234e5f293fc20f65b9bd3e9b527d15eee961aab3bfda54633fe4d8973 -->
+<!-- phil-dev source-sha256=3151206114efc38dd558d8516666e9746d067d6f7d5f6a87e143ae3cfec92f60 -->
 # Abus
 
 Chaque paquet qui arrête un client tient son propre journal : un 429 ici, un verdict de robot là, une vérification
@@ -13,6 +13,15 @@ et qu'une alerte écoute un seul canal.
 | `rate_limit.banned` | Le bannissement progressif a banni une clé | `limiter`, `seconds` |
 | `rate_limit.ban_refused` | Une requête d'une clé bannie a été refusée avant le pare-feu | `limiter`, `retry_after` |
 | `bot_detection.robot_verdict` | Le `VerdictHandler` de phil/bot-detection-bundle, à qui le rapporteur est donné, a traité un verdict de robot | aucun, ni client ni route |
+| `spam_protection.refused` | phil/spam-protection-bundle a refusé une soumission de formulaire | `scope`, `signals`, `score` |
+| `standard_webhooks.too_large` | phil/standard-webhooks-bundle a refusé une livraison plus grande que sa limite | aucun |
+| `standard_webhooks.malformed` | phil/standard-webhooks-bundle a refusé une livraison mal formée | aucun |
+| `standard_webhooks.rejected` | phil/standard-webhooks-bundle a refusé une livraison qu'il n'a pas pu vérifier | `reason` |
+| `identity_provider.sign_in_failed` | phil/identity-provider-bundle a compté une connexion ratée à un compte connu | `failures` |
+| `identity_provider.account_locked` | phil/identity-provider-bundle a verrouillé un compte après ses connexions ratées | aucun |
+| `identity_provider.token_reuse` | phil/identity-provider-bundle a vu un jeton de rafraîchissement servir deux fois | aucun |
+| `identity_provider.login_throttled` | Le `login_throttling` d'un pare-feu a refusé une connexion | `firewall` |
+| `identity_provider.registration_limited` | phil/identity-provider-bundle a refusé une inscription par ses limites | aucun |
 
 Un limiteur en observation et un limiteur de pénalité en observation ne signalent rien : ils ne refusent rien.
 

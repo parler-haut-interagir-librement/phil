@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3848aa7037e59d4e1481af09b9b01630f33b64abeb2aa3c203f409091a2ab322 -->
+<!-- phil-dev source-sha256=cbffd50246e4cf853e80f50ee20930ec8f66f382767fdeb9a80a05a22cf2f276 -->
 # Comptes et mots de passe
 
 ## Comptes
@@ -339,6 +339,20 @@ un stockage de verrous partagé, fait compter deux tentatives au même moment. L
 `RateLimitGuard` de `phil/rate-limit` : dans l'environnement `prod`, une réserve locale à chaque serveur — le système de
 fichiers, APCu, un tableau — fait échouer la construction du conteneur, sauf si `login_limiter.single_server: true` dit
 que l'application tourne sur un seul serveur.
+
+## Signaler les abus
+
+Avec phil/rate-limit-bundle installé et son canal d'abus actif, `Infrastructure\Abuse\AbuseReports` y signale ce
+qu'une attaque contre les comptes laisse derrière elle : une connexion ratée à un compte connu
+(`identity_provider.sign_in_failed`, avec le nombre de `failures`), un compte verrouillé
+(`identity_provider.account_locked`), un jeton de rafraîchissement utilisé deux fois (`identity_provider.token_reuse`),
+une connexion refusée par le `login_throttling` d'un pare-feu (`identity_provider.login_throttled`, avec le `firewall`)
+et une inscription refusée par ses limites (`identity_provider.registration_limited`). Aucun compte, aucune adresse ni
+aucun identifiant n'est signalé : le canal nomme le client par son réseau anonymisé et journalise une ligne par type,
+client et route à chaque fenêtre
+([phil/rate-limit-bundle](https://github.com/parler-haut-interagir-librement/rate-limit-bundle/blob/main/doc/fr/abuse.md)).
+Une connexion à une adresse inconnue n'inscrit aucun événement ; la limitation du pare-feu signale un client qui
+insiste.
 
 ## Où mènent les liens
 

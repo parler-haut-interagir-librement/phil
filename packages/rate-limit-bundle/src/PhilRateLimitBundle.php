@@ -66,11 +66,11 @@ final class PhilRateLimitBundle extends AbstractBundle
             ->scalarNode('lock_factory')->info('The lock factory the limiters reserve under, so that two requests of one key never both pass a full limit: "auto" for lock.factory when it is defined, a service id, or null for none.')->defaultValue(RateLimitServices::AUTO_LOCK)->end()
             ->booleanNode('single_server')->info('Accepts a pool or a storage local to the server in the prod environment, for an application on one server.')->defaultFalse()->end()
             ->arrayNode('network')
-                ->info("The ip keys of a network rather than a host, with phil/ip-anonymizer: an IPv6 subscriber's /64 shares one key.")
+                ->info('The ip keys of a network rather than a host, with phil/ip-anonymizer: by default its /24 and /48, the networks a report of abuse names, so that a client changing hosts within them keeps its key.')
                 ->canBeEnabled()
                 ->children()
-                    ->integerNode('ipv4_prefix')->min(0)->max(32)->defaultValue(32)->end()
-                    ->integerNode('ipv6_prefix')->min(0)->max(128)->defaultValue(64)->end()
+                    ->integerNode('ipv4_prefix')->min(0)->max(32)->defaultValue(24)->end()
+                    ->integerNode('ipv6_prefix')->min(0)->max(128)->defaultValue(48)->end()
                 ->end()
             ->end();
 

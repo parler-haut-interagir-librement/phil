@@ -10,8 +10,8 @@ phil_rate_limit:
     single_server: false               # accepts a store local to the server in prod
     network:                           # needs phil/ip-anonymizer
         enabled: false
-        ipv4_prefix: 32
-        ipv6_prefix: 64
+        ipv4_prefix: 24
+        ipv6_prefix: 48
     limiters:
         api:
             policy: sliding_window     # fixed_window, sliding_window, token_bucket, compound or no_limit
@@ -54,7 +54,7 @@ phil_rate_limit:
 | `lock_factory` | `auto` | The lock factory of every limiter that names none: `auto` takes `lock.factory` when it is defined, as FrameworkBundle does; `null` reserves without a lock. |
 | `single_server` | `false` | Accepts a pool or a storage local to the server in the `prod` environment. |
 | `network.enabled` | `false` | The `ip` keys of the client's network rather than its host. |
-| `network.ipv4_prefix`, `network.ipv6_prefix` | `32`, `64` | The prefixes kept. |
+| `network.ipv4_prefix`, `network.ipv6_prefix` | `24`, `48` | The prefixes kept. |
 | `limiters` | `{}` | The limiters, by name: 1 to 64 letters, digits, `_`, `.` and `-`. |
 | `forms` | `{}` | The rules of forms by form name. |
 | `ban.enabled` | `false` | The progressive ban. |

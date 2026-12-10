@@ -22,7 +22,14 @@ The next version is 0.3.0-alpha.
   each `window` (one minute), the client as its network with `phil/ip-anonymizer` (/24 and /48), never its address.
   A refusal, a ban and each request a ban refuses report to it; other packages report through the service. The
   reports logged lately live in a cache pool through the `AbuseMemory` port, the network comes from the
-  `ClientAnonymizer` port.
+  `ClientAnonymizer` port. phil/spam-protection-bundle, phil/standard-webhooks-bundle and
+  phil/identity-provider-bundle report to it too.
+
+### Changed
+
+- The network keys, `network` in the configuration, keep /24 in IPv4 and /48 in IPv6 by default instead of /32 and
+  /64: the defaults of `phil/ip-anonymizer`, and the networks a report of abuse names, so that a banned key is the
+  network the operator sees.
 
 ## 0.2.1-alpha - 2026-12-01
 

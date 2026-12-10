@@ -122,4 +122,4 @@ set `single_server: true` on a single server.
 | `Application\SubmissionInspector` | Issues and inspects, built by `SubmissionInspector::configured()` from the configuration's values; usable outside forms ([Extension points](extension-points.md)). |
 | `Application\RefusalPolicy` | The weights and the threshold of `refusal`: whether an inspection refuses a submission; `score()`, `refuses()`. |
 | `Infrastructure\Http\ClientKey` | The keyed hash of the current request's client address under `secret`, and under each of `previous_secrets`. |
-| `Infrastructure\Form\SpamProtectionTypeExtension` | The `spam_protection` option, tagged `form.type_extension`; logs on the `spam_protection` channel. |
+| `Infrastructure\Form\SpamProtectionTypeExtension` | The `spam_protection` option, tagged `form.type_extension`; logs on the `spam_protection` channel, and reports a held submission to the channel of abuse of phil/rate-limit-bundle when that bundle defines its reporter. |

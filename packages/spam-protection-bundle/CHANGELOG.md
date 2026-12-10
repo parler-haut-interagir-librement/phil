@@ -17,6 +17,9 @@ The next version is 0.4.0-alpha.
   the forms already rendered; `SubmissionInspector::configured()` takes them as its last argument.
 - `ClientKey` takes the previous secrets after the active one, and `ClientKey::former()` gives the keys the client had
   under them; `Submission::$formerClients` carries them to the rate limit.
+- With phil/rate-limit-bundle, a held submission is reported to its common channel of abuse as
+  `spam_protection.refused`, with the scope, the signals and the score; the channel names the client by its
+  anonymized network. `SpamProtectionTypeExtension` takes the reporter and the request stack as its last arguments.
 
 ### Changed
 

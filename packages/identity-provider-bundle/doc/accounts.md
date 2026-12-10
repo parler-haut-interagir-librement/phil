@@ -322,6 +322,18 @@ attempts at the same moment both count. The bundle hands the pool to the `RateLi
 `prod` environment, a pool local to each server — the filesystem, APCu, an array — fails the container build, unless
 `login_limiter.single_server: true` says the application runs on one server.
 
+## Reporting abuse
+
+With phil/rate-limit-bundle installed and its channel of abuse on, `Infrastructure\Abuse\AbuseReports` reports there
+what an attack on the accounts leaves behind: a failed sign-in to a known account (`identity_provider.sign_in_failed`,
+with the count of `failures`), an account locked (`identity_provider.account_locked`), a refresh token used twice
+(`identity_provider.token_reuse`), a sign-in refused by the `login_throttling` of a firewall
+(`identity_provider.login_throttled`, with the `firewall`) and a registration refused by its limits
+(`identity_provider.registration_limited`). No account, address or identifier is reported: the channel names the
+client by its anonymized network and logs one line per kind, client and route each window
+([phil/rate-limit-bundle](https://github.com/parler-haut-interagir-librement/rate-limit-bundle/blob/main/doc/abuse.md)).
+A sign-in to an unknown address records no event; the throttling of the firewall reports a client that keeps trying.
+
 ## Where the links point
 
 The links of the emails — verification, reset, sign-in links — are absolute addresses, and a request names its own

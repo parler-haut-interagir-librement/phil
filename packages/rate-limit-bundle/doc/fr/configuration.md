@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ea69bc7752fb08e17ad67d3938f9a9287bbcc9b0e7a4c25da10ca0485f0d68f6 -->
+<!-- phil-dev source-sha256=d3dd16195725852d3759bda7ebecb7b3ef16c16297b6677b9cf1ff9544022fc5 -->
 # Configuration
 
 ```yaml
@@ -11,8 +11,8 @@ phil_rate_limit:
     single_server: false               # accepts a store local to the server in prod
     network:                           # needs phil/ip-anonymizer
         enabled: false
-        ipv4_prefix: 32
-        ipv6_prefix: 64
+        ipv4_prefix: 24
+        ipv6_prefix: 48
     limiters:
         api:
             policy: sliding_window     # fixed_window, sliding_window, token_bucket, compound or no_limit
@@ -55,7 +55,7 @@ phil_rate_limit:
 | `lock_factory` | `auto` | La fabrique de verrous de chaque limiteur qui n'en nomme aucune : `auto` prend `lock.factory` quand il est défini, comme FrameworkBundle ; `null` réserve sans verrou. |
 | `single_server` | `false` | Accepte un pool ou un stockage propre au serveur dans l'environnement `prod`. |
 | `network.enabled` | `false` | Les clés `ip` du réseau du client plutôt que de son hôte. |
-| `network.ipv4_prefix`, `network.ipv6_prefix` | `32`, `64` | Les préfixes gardés. |
+| `network.ipv4_prefix`, `network.ipv6_prefix` | `24`, `48` | Les préfixes gardés. |
 | `limiters` | `{}` | Les limiteurs, par nom : de 1 à 64 lettres, chiffres, `_`, `.` et `-`. |
 | `forms` | `{}` | Les règles des formulaires par nom de formulaire. |
 | `ban.enabled` | `false` | Le bannissement progressif. |

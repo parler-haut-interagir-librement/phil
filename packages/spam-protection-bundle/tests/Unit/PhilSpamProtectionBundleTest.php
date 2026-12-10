@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\SpamProtectionBundle\Tests\Unit;
 
 use Phil\RateLimit\RateLimitGuard;
+use Phil\RateLimitBundle\Application\AbuseReporter;
 use Phil\SpamProtectionBundle\Application\RefusalPolicy;
 use Phil\SpamProtectionBundle\Application\SubmissionInspector;
 use Phil\SpamProtectionBundle\Application\UsedTokens;
@@ -113,6 +114,12 @@ final class PhilSpamProtectionBundleTest extends TestCase
         }
 
         self::assertSame(RefusalPolicy::class, (string) $this->reference($extension->getArgument(4)));
+
+        foreach ([5 => AbuseReporter::class, 6 => 'request_stack'] as $index => $id) {
+            $reference = $this->reference($extension->getArgument($index));
+            self::assertSame($id, (string) $reference);
+            self::assertSame(ContainerInterface::NULL_ON_INVALID_REFERENCE, $reference->getInvalidBehavior());
+        }
     }
 
     public function testByDefaultOneSignalRefusesAlone(): void

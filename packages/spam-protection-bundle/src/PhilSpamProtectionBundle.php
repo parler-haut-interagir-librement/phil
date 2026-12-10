@@ -6,6 +6,7 @@ namespace Phil\SpamProtectionBundle;
 
 use Override;
 use Phil\RateLimit\RateLimitGuard;
+use Phil\RateLimitBundle\Application\AbuseReporter;
 use Phil\SpamProtection\Inspection\Signal;
 use Phil\SpamProtection\Token\TokenCodec;
 use Phil\SpamProtectionBundle\Application\RefusalPolicy;
@@ -262,6 +263,9 @@ final class PhilSpamProtectionBundle extends AbstractBundle
                 service('translator')->nullOnInvalid(),
                 service('logger')->nullOnInvalid(),
                 service(RefusalPolicy::class),
+                // Defined by phil/rate-limit-bundle when it is installed and its channel of abuse is on.
+                service(AbuseReporter::class)->nullOnInvalid(),
+                service('request_stack')->nullOnInvalid(),
             ])
             ->tag('form.type_extension')
             ->tag('monolog.logger', ['channel' => 'spam_protection']);
