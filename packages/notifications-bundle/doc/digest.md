@@ -21,6 +21,14 @@ twice. The template's context is `frequency` and `notifications`, each with its
 The text part is `@PhilNotifications/email/digest.txt.twig`, which writes the address of each notification after its
 title. An application that sends otherwise implements `DigestSender`.
 
+### A notification in one digest, however many runs
+
+A digest marks its notifications before the email goes, each by a write that lands only while no digest holds it, and
+gives them back to the next digest when the sender throws. When two digests of the same recipient are built at once —
+two workers without a shared lock, a `SendDigest` Messenger delivers again —, each notification goes in the one whose
+mark lands: the other holds the rest, or is not sent. A worker stopped between the mark and the email loses those
+notifications for the digest; the centre still shows them.
+
 ## The links of a digest
 
 The footer of a digest links to the application's page of notification preferences when `digest.preferences_route`

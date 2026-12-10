@@ -143,6 +143,27 @@ final class FanOutActivityHandlerTest extends TestCase
         self::assertSame(['a'], $this->stage->recipients(FollowTypes::ACTIVITY));
     }
 
+    public function testAFailureOfTheLoudCallGivesTheQuietClaimsBackToo(): void
+    {
+        $subject = Stage::subject('thread', '1');
+        $this->follow('a', $subject);
+        $this->follow('b', $subject);
+        $this->stage->deliveries->markNotified($subject, ['b'], $this->stage->clock->now());
+        $this->stage->notificationBus->failNext = new RuntimeException('The transport is down.');
+
+        try {
+            $this->stage->activities()->publish($subject, 'reply.created', id: 'r1');
+            self::fail('The failure goes up, for the worker to retry.');
+        } catch (RuntimeException) {
+        }
+
+        self::assertSame(0, $this->stage->number('SELECT COUNT(*) FROM phil_follow_deliveries'));
+
+        $this->stage->handler()(new FanOutActivity('r1'));
+        self::assertSame(['a'], $this->stage->recipients(FollowTypes::ACTIVITY));
+        self::assertSame(['b'], $this->stage->recipients(FollowTypes::QUIET));
+    }
+
     public function testAFailureOfTheQuietCallKeepsTheClaimsOfWhatWentOut(): void
     {
         $subject = Stage::subject('thread', '1');

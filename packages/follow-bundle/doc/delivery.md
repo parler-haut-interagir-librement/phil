@@ -45,9 +45,10 @@ whatever its size.
 ## No delivery twice
 
 A claim is kept per activity and member. A message retried after a failure, a page read twice, or two workers on the
-same message send to each member once: the members claimed by an earlier attempt are left out. When the call to the
-notifications fails, the claims of its members are given back and the exception goes up, for Messenger to try the
-message again. Each notification also carries the key of duplicates `follow:<activity>`, which the window of duplicates
+same message send to each member once: the members claimed by an earlier attempt are left out. When a call to the
+notifications fails, every claim of the page not yet sent is given back — those of the members held to the centre too,
+when the call on every channel fails before theirs — and the exception goes up, for Messenger to try the message
+again. Each notification also carries the key of duplicates `follow:<activity>`, which the window of duplicates
 of phil/notifications-bundle reads when it is turned on.
 
 ## One notification on every channel until seen

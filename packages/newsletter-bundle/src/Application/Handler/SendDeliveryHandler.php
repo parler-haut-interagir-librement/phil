@@ -40,6 +40,7 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\DelayStamp;
 use Symfony\Component\RateLimiter\Exception\RateLimitExceededException;
+use Throwable;
 
 /**
  * Sends one queued message, at its time. The message of a paused send run is held, left queued until an operator
@@ -50,6 +51,9 @@ use Symfony\Component\RateLimiter\Exception\RateLimitExceededException;
  * transport — sends the message again once the limiter allows it, with neither a failure counted nor the delivery
  * changed: the circuit breaker of the send run never reads it as a refusal. A transport failure leaves the delivery to
  * retry and is thrown for Messenger's retries. What became of the message is counted in its send run.
+ *
+ * The delivery is claimed before anything else — `sending` until it is saved again —, so that of two workers handed
+ * the same message, by a redelivery or a duplicate, only one sends it and counts it.
  *
  * The email goes through Symfony Mailer's transports, never `MailerInterface`: with `SendEmailMessage` routed to a
  * Messenger transport, the address and the signed unsubscription link would wait in a second queue, and a refusal
@@ -89,10 +93,24 @@ final readonly class SendDeliveryHandler
 
         $run = $this->runs?->status($delivery->runId);
 
-        if (SendRunStatus::Paused === $run) {
+        if (SendRunStatus::Paused === $run || !$this->deliveries->claim($delivery->id)) {
             return;
         }
 
+        try {
+            $this->send($delivery, $run);
+        } catch (Throwable $throwable) {
+            // A delivery left queued or failed gives its claim back, for Messenger's retry or a resumed run.
+            if ($delivery->isPending()) {
+                $this->deliveries->save($delivery);
+            }
+
+            throw $throwable;
+        }
+    }
+
+    private function send(Delivery $delivery, ?SendRunStatus $run): void
+    {
         $now = $this->clock->now();
         $subscriber = $this->subscribers->get($delivery->subscriberId);
         $campaign = null === $delivery->campaignId ? null : $this->campaigns->get($delivery->campaignId);
@@ -137,7 +155,6 @@ final readonly class SendDeliveryHandler
             return;
         } catch (TransportExceptionInterface $transportException) {
             $delivery->failed();
-            $this->deliveries->save($delivery);
             $this->runs?->record($delivery->runId, SendRunCounter::Failed);
 
             throw $transportException;
@@ -208,6 +225,7 @@ final readonly class SendDeliveryHandler
 
     private function later(Delivery $delivery, int $seconds): void
     {
+        $this->deliveries->save($delivery);
         $this->bus->dispatch(new SendDelivery($delivery->id), [new DelayStamp(max(1, $seconds) * 1000)]);
     }
 }

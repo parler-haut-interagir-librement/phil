@@ -29,7 +29,7 @@ use Throwable;
  * 3. the delivery to each member is claimed, so that a retried page, or a page read twice, sends to no one twice;
  * 4. the members who were notified about the subject on every channel and have not seen it since get it in their
  *    centre only, the others on every channel of the type, in one call each to the notifications, which split it by
- *    recipient on the bus; a call that fails gives its claims back for the next attempt.
+ *    recipient on the bus; a failure gives back every claim not yet sent, for the next attempt.
  *
  * With a bus, a full page ends with the message of the next one, so that each message does a bounded amount of work;
  * without one, the pages follow each other here. The activity is read again from its identifier: one purged in the
@@ -111,37 +111,37 @@ final readonly class FanOutActivityHandler
             return;
         }
 
-        $quiet = $this->onceUntilSeen
-            ? $this->deliveries->unseen($activity->subject, $claimed, $now->sub(new DateInterval('PT'.$this->resendAfter.'S')))
-            : [];
-        $loud = array_values(array_diff($claimed, $quiet));
+        $unsent = $claimed;
 
-        $this->send($activity, $this->types->activity, $loud);
+        try {
+            $quiet = $this->onceUntilSeen
+                ? $this->deliveries->unseen($activity->subject, $claimed, $now->sub(new DateInterval('PT'.$this->resendAfter.'S')))
+                : [];
+            $loud = array_values(array_diff($claimed, $quiet));
 
-        if ($this->onceUntilSeen && [] !== $loud) {
-            $this->deliveries->markNotified($activity->subject, $loud, $now);
+            $this->send($activity, $this->types->activity, $loud);
+            $unsent = $quiet;
+
+            if ($this->onceUntilSeen && [] !== $loud) {
+                $this->deliveries->markNotified($activity->subject, $loud, $now);
+            }
+
+            $this->send($activity, $this->types->quiet, $quiet);
+        } catch (Throwable $throwable) {
+            // Every claim not yet sent goes back, the quiet ones too when the loud call fails before them.
+            $this->deliveries->release($activity->id, $unsent);
+
+            throw $throwable;
         }
-
-        $this->send($activity, $this->types->quiet, $quiet);
     }
 
     /**
      * @param list<string> $recipients
-     *
-     * @throws Throwable what the notifications threw, the claims given back
      */
     private function send(Activity $activity, string $type, array $recipients): void
     {
-        if ([] === $recipients) {
-            return;
-        }
-
-        try {
+        if ([] !== $recipients) {
             $this->notifications->send($type, $recipients, $activity->subject, ['event' => $activity->event, 'activity' => $activity->id], $activity->actor, dedupeKey: 'follow:'.$activity->id);
-        } catch (Throwable $throwable) {
-            $this->deliveries->release($activity->id, $recipients);
-
-            throw $throwable;
         }
     }
 }

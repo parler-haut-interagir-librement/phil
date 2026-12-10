@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=19fde17b6537d7a6f96e06b92eb7df57d6f7c1e88a93bb45104f4d28d862f609 -->
+<!-- phil-dev source-sha256=b2bcb6dc51bd5759288ee9020ba68b9861bfbde36a037add35f149b0d7eaf6e0 -->
 # Résumé et conservation
 
 ## Les résumés
@@ -22,6 +22,15 @@ son propre limiteur de débit, le `rate_limiter` d'un transport de Mailer, fait 
 `digest.subject.daily` ou de `digest.subject.weekly`, dans le catalogue `phil_notifications+intl-icu`, où `{count}` est le
 nombre de notifications. La partie texte est `@PhilNotifications/email/digest.txt.twig`, qui écrit l'adresse de chaque
 notification après son titre. Une application qui envoie autrement implémente `DigestSender`.
+
+### Une notification dans un seul résumé, quel que soit le nombre d'exécutions
+
+Un résumé marque ses notifications avant le départ du courriel, chacune par une écriture qui n'aboutit que si aucun
+résumé ne la tient encore, et les rend au résumé suivant quand l'expéditeur lève une exception. Quand deux résumés du
+même destinataire sont construits en même temps — deux *workers* sans verrou partagé, un `SendDigest` que Messenger
+livre de nouveau —, chaque notification va dans celui dont la marque aboutit : l'autre tient le reste, ou n'est pas
+envoyé. Un *worker* arrêté entre la marque et le courriel perd ces notifications pour le résumé ; le centre les montre
+toujours.
 
 ## Les liens d'un résumé
 

@@ -36,6 +36,15 @@ final readonly class DbalDeliveryRepository implements DeliveryRepository
     }
 
     #[Override]
+    public function claim(string $id): bool
+    {
+        return 1 === $this->connection->executeStatement(
+            \sprintf('UPDATE %s SET status = ? WHERE id = ? AND status IN (?, ?)', NewsletterSchema::DELIVERIES),
+            [DeliveryStatus::Sending->value, $id, DeliveryStatus::Queued->value, DeliveryStatus::Failed->value],
+        );
+    }
+
+    #[Override]
     public function get(string $id): ?Delivery
     {
         $row = $this->connection->fetchAssociative(\sprintf('SELECT %s FROM %s WHERE id = ?', self::COLUMNS, NewsletterSchema::DELIVERIES), [$id]);

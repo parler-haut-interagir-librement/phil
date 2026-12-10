@@ -21,6 +21,12 @@ interface DeliveryRepository
 
     public function save(Delivery $delivery): void;
 
+    /**
+     * Marks a delivery still to send — queued or failed — as being sent, and says whether it did: of two workers
+     * handed the same message, only the one whose claim lands sends it. Saving the delivery ends the claim.
+     */
+    public function claim(string $id): bool;
+
     public function get(string $id): ?Delivery;
 
     /**

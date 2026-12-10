@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aaed2df32d6e6c785d150a83441cebb540ac244c063b3ac8371c4d31b07dc847 -->
+<!-- phil-dev source-sha256=33217da0e2947ff21e33856c785e1ae768db7aaa5a1ce79237c3101aa543a5f2 -->
 # Livraison
 
 ## Publier une activité
@@ -47,8 +47,9 @@ coûte sept requêtes, quelle que soit sa taille.
 
 Une revendication est conservée par activité et par membre. Un message répété après un échec, une page lue deux fois ou
 deux workers sur le même message envoient à chaque membre une seule fois : les membres revendiqués par une tentative
-antérieure sont laissés de côté. Quand l'appel aux notifications échoue, les revendications de ses membres sont
-rendues et l'exception remonte, pour que Messenger réessaie le message. Chaque notification porte aussi la clé de
+antérieure sont laissés de côté. Quand un appel aux notifications échoue, chaque revendication de la page pas encore
+envoyée est rendue — celles des membres gardés au centre aussi, quand l'appel sur tous les canaux échoue avant le
+leur — et l'exception remonte, pour que Messenger réessaie le message. Chaque notification porte aussi la clé de
 doublons `follow:<activity>`, que lit la fenêtre de doublons de phil/notifications-bundle quand elle est activée.
 
 ## Une notification sur tous les canaux jusqu'à la consultation

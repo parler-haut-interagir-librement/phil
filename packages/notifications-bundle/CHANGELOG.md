@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.6.0-alpha.
+
 ### Added
 
 - `RenderedNotification` takes an `unsubscribeUrl`, the absolute HTTPS link that unsubscribes the recipient at once;
@@ -16,6 +18,16 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
   providers ask of a commercial email. A link that is not one HTTPS URI, or that holds a comma, a space or a control
   character, is refused with `InvalidNotification`; the toast never carries it. The DKIM signature of the transport
   must cover both headers.
+- `NotificationRepository::unmarkDigested()` gives back to the next digest the notifications of one that was not sent.
+  An implementation of the application's own adds it.
+
+### Changed
+
+- `NotificationRepository::markDigested()` marks only the notifications no digest holds yet, and returns their
+  identifiers; it returned nothing. A digest marks its notifications before the email goes, holds only those it marked,
+  and gives them back when the sender throws: when two digests of the same recipient are built at once — two workers
+  without a shared lock, a `SendDigest` Messenger delivers again —, no notification goes in both. The DBAL store marks
+  each notification by its own conditional update.
 
 ## 0.5.2-alpha - 2026-12-08
 

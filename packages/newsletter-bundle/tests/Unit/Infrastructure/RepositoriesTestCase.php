@@ -153,6 +153,34 @@ abstract class RepositoriesTestCase extends TestCase
         self::assertSame('welcome', $this->newsletter->deliveries->get('d3')?->template);
     }
 
+    public function testADeliveryStillToSendIsClaimedOnce(): void
+    {
+        $at = new DateTimeImmutable('@1800000000');
+        $failed = new Delivery('d2', 's1', 'c1', null, $at);
+        $failed->failed();
+
+        $this->newsletter->deliveries->create(new Delivery('d1', 's1', 'c1', null, $at));
+        $this->newsletter->deliveries->create($failed);
+
+        $sent = new Delivery('d3', 's1', 'c1', null, $at);
+        $sent->sent($at);
+
+        $this->newsletter->deliveries->create($sent);
+
+        self::assertTrue($this->newsletter->deliveries->claim('d1'));
+        self::assertFalse($this->newsletter->deliveries->claim('d1'));
+        self::assertTrue($this->newsletter->deliveries->claim('d2'));
+        self::assertFalse($this->newsletter->deliveries->claim('d3'));
+        self::assertFalse($this->newsletter->deliveries->claim('none'));
+        self::assertSame(DeliveryStatus::Sending, $this->newsletter->deliveries->get('d1')?->status);
+        self::assertSame(1, $this->newsletter->deliveries->get('d2')?->attempts);
+        self::assertSame([DeliveryStatus::Sending->value => 2, DeliveryStatus::Sent->value => 1], $this->newsletter->deliveries->countByStatus('c1'));
+
+        $this->newsletter->deliveries->save(new Delivery('d1', 's1', 'c1', null, $at));
+
+        self::assertTrue($this->newsletter->deliveries->claim('d1'));
+    }
+
     public function testTheAuthorAndTheApprovalOfACampaign(): void
     {
         $at = new DateTimeImmutable('@1800000000');

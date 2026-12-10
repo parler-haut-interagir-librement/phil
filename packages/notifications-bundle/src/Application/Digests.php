@@ -15,12 +15,16 @@ use Phil\NotificationsBundle\Domain\Model\Notification;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Notifier\Recipient\RecipientInterface;
+use Throwable;
 
 /**
  * The email digests: a sweep finds, a page at a time, the recipients with unread notifications no digest held, changed
  * within the frequency's window, and sends each who chose that frequency their digest — through one message each when a
- * bus carries them. A digest holds the oldest unread notifications first, up to the limit, and marks them sent: the next
- * digest holds the rest, and a notification collapsed into after it was sent comes back.
+ * bus carries them. A digest holds the oldest unread notifications first, up to the limit: the next digest holds the
+ * rest, and a notification collapsed into after it was sent comes back.
+ *
+ * The notifications are marked before the email goes, and given back when it fails: of two digests built at once — two
+ * workers, a `SendDigest` delivered again —, each notification goes in the one whose mark lands, never in both.
  */
 final readonly class Digests
 {
@@ -97,8 +101,20 @@ final readonly class Digests
             return false;
         }
 
-        $this->sender->send($contact, $frequency, array_map(fn (Notification $n): RenderedNotification => $this->renderer->render($n, $settings->locale), $notifications), $settings->locale);
-        $this->repository->markDigested($recipient, array_map(static fn (Notification $n): string => $n->id, $notifications), $this->clock->now());
+        $marked = $this->repository->markDigested($recipient, array_map(static fn (Notification $n): string => $n->id, $notifications), $this->clock->now());
+        $notifications = array_values(array_filter($notifications, static fn (Notification $n): bool => \in_array($n->id, $marked, true)));
+
+        if ([] === $notifications) {
+            return false;
+        }
+
+        try {
+            $this->sender->send($contact, $frequency, array_map(fn (Notification $n): RenderedNotification => $this->renderer->render($n, $settings->locale), $notifications), $settings->locale);
+        } catch (Throwable $throwable) {
+            $this->repository->unmarkDigested($recipient, $marked);
+
+            throw $throwable;
+        }
 
         return true;
     }

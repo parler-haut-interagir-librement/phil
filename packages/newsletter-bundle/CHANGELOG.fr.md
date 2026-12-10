@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=44a0954382e2c21067a38babb6f7a17635d74b2042a7ab7d9ed46ccae1debcc4 -->
+<!-- phil-dev source-sha256=c8d16456a942db29be0e7443d95fe9158d58aadacaeaa93e388ab728495430e6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,23 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.5.2-alpha.
+La prochaine version est la 0.6.0-alpha.
+
+### Ajouté
+
+- `DeliveryStatus::Sending` et `DeliveryRepository::claim()` : un envoi encore à faire, en file ou en échec, est marqué
+  comme en cours par une mise à jour conditionnelle, qui dit si elle a abouti. Une implémentation propre à
+  l'application ajoute la méthode.
+
+### Modifié
+
+- `SendDeliveryHandler` réserve l'envoi avant toute autre chose : quand deux *workers* reçoivent le même
+  `SendDelivery`, seul celui dont la réservation aboutit le vérifie, l'envoie et le compte. Chaque issue enregistre
+  l'envoi, y compris un message retenu par la fenêtre d'envoi ou le rythme, et une exception le rend tel qu'il était.
+  Un *worker* arrêté entre la réservation et l'enregistrement laisse l'envoi à `sending`, qu'aucune nouvelle tentative
+  n'envoie.
+
+## 0.5.2-alpha - 2026-12-08
 
 ### Sécurité
 

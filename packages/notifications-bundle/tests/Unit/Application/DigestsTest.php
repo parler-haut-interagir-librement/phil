@@ -15,6 +15,7 @@ use Phil\NotificationsBundle\Application\Preferences\DigestFrequency;
 use Phil\NotificationsBundle\Application\Preferences\RecipientSettings;
 use Phil\NotificationsBundle\Application\RenderedNotification;
 use Phil\NotificationsBundle\Application\Retention;
+use Phil\NotificationsBundle\Domain\Contract\NotificationRepository;
 use Phil\NotificationsBundle\Domain\Model\Notification;
 use Phil\NotificationsBundle\Tests\Unit\Fixture\CountingPurges;
 use Phil\NotificationsBundle\Tests\Unit\Fixture\Directory;
@@ -22,6 +23,7 @@ use Phil\NotificationsBundle\Tests\Unit\Fixture\RecordingBus;
 use Phil\NotificationsBundle\Tests\Unit\Fixture\RecordingDigests;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Symfony\Component\Messenger\Exception\RecoverableMessageHandlingException;
 use Symfony\Component\Notifier\Recipient\Recipient;
 use Symfony\Component\RateLimiter\Exception\RateLimitExceededException;
@@ -179,6 +181,41 @@ final class DigestsTest extends TestCase
         self::assertSame(1, $this->sender->count());
     }
 
+    public function testOfTwoDigestsBuiltAtOnceEachNotificationGoesInOne(): void
+    {
+        $this->kit->preferences->settings['42'] = new RecipientSettings(DigestFrequency::Daily);
+        $this->keep('a', '42', '-2 hours');
+        $this->keep('b', '42', '-1 hour');
+        $repository = new CountingPurges($this->kit->repository);
+        $repository->rivalMarks = ['a'];
+
+        self::assertTrue($this->digests(repository: $repository)->send('42', DigestFrequency::Daily));
+        self::assertSame(['b'], array_map(static fn (RenderedNotification $n): string => $n->notification->id, $this->sender->sent[0][2]));
+
+        $this->kit->repository->unmarkDigested('42', ['a', 'b']);
+        $repository->rivalMarks = ['a', 'b'];
+
+        self::assertFalse($this->digests(repository: $repository)->send('42', DigestFrequency::Daily));
+        self::assertCount(1, $this->sender->sent);
+    }
+
+    public function testADigestThatFailsGivesItsNotificationsBack(): void
+    {
+        $this->kit->preferences->settings['42'] = new RecipientSettings(DigestFrequency::Daily);
+        $this->keep('a', '42', '-1 hour');
+        $this->sender->failure = new RuntimeException('The transport refused the digest.');
+
+        try {
+            $this->digests()->send('42', DigestFrequency::Daily);
+            self::fail('Expected the failure of the transport.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame('The transport refused the digest.', $runtimeException->getMessage());
+        }
+
+        self::assertTrue($this->digests()->send('42', DigestFrequency::Daily));
+        self::assertSame('a', $this->sender->sent[0][2][0]->notification->id);
+    }
+
     public function testTheRetentionPurgesInBatches(): void
     {
         $this->keep('read-old', '42', '-91 days')->markRead(new DateTimeImmutable());
@@ -245,8 +282,8 @@ final class DigestsTest extends TestCase
     /**
      * @param positive-int $limit
      */
-    private function digests(int $limit = 50, ?RecordingBus $bus = null): Digests
+    private function digests(int $limit = 50, ?RecordingBus $bus = null, ?NotificationRepository $repository = null): Digests
     {
-        return new Digests($this->kit->repository, $this->kit->preferences, new Directory(), $this->kit->renderer(), $this->sender, $this->kit->clock, $limit, $bus);
+        return new Digests($repository ?? $this->kit->repository, $this->kit->preferences, new Directory(), $this->kit->renderer(), $this->sender, $this->kit->clock, $limit, $bus);
     }
 }

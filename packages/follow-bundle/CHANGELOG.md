@@ -6,6 +6,14 @@ All notable changes to `phil/follow-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Fixed
+
+- When the call on every channel failed, the members of the page held to the centre kept their claims without getting
+  the notification, and a retry of the message left them out: every claim not yet sent is now given back, whichever
+  call or read fails.
+
 ## 0.2.2-alpha - 2026-12-08
 
 ### Security
