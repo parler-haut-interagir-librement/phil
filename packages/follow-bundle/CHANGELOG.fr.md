@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3bb3f9a07139ce501a88e5fd8159fc079bda4509cb0f1ab22478971823c6ec3c -->
+<!-- phil-dev source-sha256=9dcea61810bdb6a54800fdc8feadbbf1b7ac431ab423e1b38bd792fdd56987fa -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,11 @@ La prochaine version est la 0.2.3-alpha.
 - Quand l'appel sur tous les canaux échouait, les membres de la page gardés au centre conservaient leurs revendications
   sans recevoir la notification, et une reprise du message les laissait de côté : chaque revendication pas encore
   envoyée est désormais rendue, quel que soit l'appel ou la lecture qui échoue.
+
+### Modifié
+
+- Exige `phil/notifications-bundle` 0.6.0-alpha, publiée en même temps que cette version ; les versions antérieures ne
+  sont plus acceptées.
 
 ## 0.2.2-alpha - 2026-12-08
 

@@ -16,6 +16,11 @@ The next version is 0.2.3-alpha.
   the notification, and a retry of the message left them out: every claim not yet sent is now given back, whichever
   call or read fails.
 
+### Changed
+
+- Requires `phil/notifications-bundle` 0.6.0-alpha, released beside this version; earlier versions are no longer
+  accepted.
+
 ## 0.2.2-alpha - 2026-12-08
 
 ### Security
