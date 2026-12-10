@@ -216,7 +216,7 @@ final class EasyReadTest extends TestCase
         $version = $this->easyRead->draft('ana', $this->page, 'r1', Level::EasyRead, 'en', $this->audience, 'The form is sent in two days.');
         $report = $this->easyRead->check($version->id);
 
-        self::assertSame(['passive-voice', 'numbers-as-words'], $report->rules());
+        self::assertSame(['numbers-as-words'], $report->rules());
         self::assertSame(Level::EasyRead, $report->level);
         self::assertSame('en', $report->locale);
     }

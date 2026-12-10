@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c7e1f120f4d3a229b7dd74c59c4dc185b44df1085790aef5dca773c9eefb9a9d -->
+<!-- phil-dev source-sha256=73e2258dbfe7a1ee8ae61fce05b2bfea7d8b9a56ed757bf45b925bee15f10c66 -->
 # phil/easy-read
 
 **Des versions en langage clair et en facile à lire d'un contenu, écrites pour un public nommé, vérifiées par des règles
@@ -17,11 +17,12 @@ phil/easy-read garde les versions plus simples d'une page, d'une leçon, d'un av
 Une version part de son **public** : à qui elle s'adresse, et ce qui sépare ces lecteurs de la source, comme le demande
 CAN-ASC-3.1 avant d'écrire un mot. Des **règles mesurables** vérifient ensuite le texte, comme le fait un correcteur de
 style, plutôt qu'un seul indice de lisibilité, que les formules faites pour l'anglais ne donnent pas pour le français :
-la longueur des phrases et des paragraphes, les mots longs, la voix passive, les mots en majuscules et, en facile à
-lire, les nombres en lettres et les caractères spéciaux. Ce qu'une règle trouve encore est révisé ou **justifié** avant
-que la version soit soumise. Des **relectures** la valident ; l'auteur d'un texte ne le relit jamais. Un outil peut
-rédiger le brouillon quand sa déclaration est nommée, mais seules des personnes le valident. Une version validée garde
-**l'état de la source** à partir duquel elle a été écrite : une page sait quand la source a changé depuis.
+la longueur des phrases et des paragraphes, les mots longs, les mots en majuscules et, en facile à lire, les nombres en
+lettres et les caractères spéciaux, avec la voix passive à ajouter. Ce qu'une règle trouve encore est révisé ou
+**justifié** avant que la version soit soumise. Des **relectures** la valident ; l'auteur d'un texte ne le relit
+jamais. Un outil peut rédiger le brouillon quand sa déclaration est nommée, mais seules des personnes le valident. Une
+version validée garde **l'état de la source** à partir duquel elle a été écrite : une page sait quand la source a
+changé depuis.
 
 C'est une bibliothèque PHP sur `psr/clock`, `psr/event-dispatcher` et `symfony/uid`. Les versions vivent dans un
 magasin derrière une seule interface, en mémoire pour les tests et les scripts. Elle ne garde aucun état entre deux

@@ -15,8 +15,8 @@ levels kept apart:
 A version starts from its **audience**: who it is written for, and what stands between them and the source, as
 CAN-ASC-3.1 asks before a word is written. **Measurable rules** then check the text, as a prose linter does, rather than
 one readability score, which the formulas made for English do not give for French: the length of sentences and
-paragraphs, long words, the passive voice, words in capitals, and, in easy read, numbers in words and special
-characters. What a rule still finds is revised or **justified** before the version is submitted. **Reviews** validate
+paragraphs, long words, words in capitals, and, in easy read, numbers in words and special characters, with the
+passive voice to add. What a rule still finds is revised or **justified** before the version is submitted. **Reviews** validate
 it; the author of a text never reviews it. A tool may draft the text when its declaration is named, but only people
 validate it. A validated version records the **state of the source** it was written from, so a page knows when the
 source changed since.

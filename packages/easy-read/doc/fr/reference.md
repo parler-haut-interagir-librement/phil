@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=97f0dfa1cc03fbb9a6b6f0462ee738422d5deee5e2d518fd288b75aa0719ae64 -->
+<!-- phil-dev source-sha256=63cbbb8b136ccb45ecee06809fff63d63bba00398ed3e980aaf9a5faf017151d -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -19,7 +19,8 @@ Chaque type public du paquet, avec son rôle.
 | `Document`, `Sentence` | Un texte lu en paragraphes de phrases, chacune avec ses mots ; `parse()`, `sentences()`, `countSentences()`, `countWords()`, `excerpt()`. |
 | `Contract\RuleInterface` | Une règle mesurable. |
 | `Rule\SentenceLength`, `Rule\ParagraphLength`, `Rule\LongWords` | Les règles qui mesurent, chacune avec ses `Rule\Limits` par niveau. |
-| `Rule\PassiveVoice`, `Rule\Capitals`, `Rule\NumbersAsWords`, `Rule\SpecialCharacters` | Les autres règles par défaut. |
+| `Rule\Capitals`, `Rule\NumbersAsWords`, `Rule\SpecialCharacters` | Les autres règles par défaut. |
+| `Rule\PassiveVoice` | La voix passive, une règle qu'une application ajoute à sa liste. |
 | `Rule\Limits` | La limite d'une règle qui mesure à chaque niveau ; `at()`. |
 | `Text` | Les contrôles des lignes et des textes ; `line()`, `body()`. |
 | `Identifier` | Les contrôles des membres, des identifiants de contenu, des versions, des langues et des empreintes ; `language()`. |

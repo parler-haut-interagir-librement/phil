@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c01aea1a6ee15baf7e90e55aa5d895da7e36845d73c79a902ce508c529a9e439 -->
+<!-- phil-dev source-sha256=111ad56ccac01081026617d97a37c6328338eb8c4929b321530630885d591596 -->
 # Niveaux et règles
 
 ## Deux niveaux
@@ -31,7 +31,7 @@ la langue de la version, `fr` de `fr-CA`.
 | `sentence-length` | Les phrases plus longues que la limite, en mots | 25 | 15 | Toutes |
 | `paragraph-length` | Les paragraphes plus longs que la limite, en phrases ou en lignes | 6 | 5 | Toutes |
 | `long-words` | Les mots dont une suite de lettres dépasse la limite, chacun une fois | 15 | 12 | Toutes |
-| `passive-voice` | Une forme d'« être » ou de « to be » suivie d'un participe | Oui | Oui | Français, anglais |
+| `passive-voice`, hors des règles par défaut | Une forme d'« être » ou de « to be » suivie d'un participe | Oui | Oui | Français, anglais |
 | `capitals` | Les mots en majuscules, chacun une fois | Sigles jamais expliqués | Tous | Toutes |
 | `numbers-as-words` | Les nombres écrits en lettres, comme « trois » ou « three » | Non | Oui | Français, anglais |
 | `special-characters` | Le point-virgule, `&`, `%`, `§`, `#`, `*`, les points de suspension et les crochets ou parenthèses | Non | Oui | Toutes |
@@ -51,7 +51,8 @@ Comment le texte est lu :
 - La **voix passive** est une heuristique sur la forme des mots : les verbes de mouvement qui prennent « être » (« il
   est parti ») et les adjectifs qui finissent comme un participe sont trouvés aussi, et une justification les garde. Des
   mots courants qui ont seulement l'air d'un participe, comme « ici », « petit », « open » ou « often », sont laissés de
-  côté.
+  côté. Elle reste hors des règles par défaut pour cette raison : une application qui la veut ajoute
+  `Rule\PassiveVoice` à sa propre liste.
 - Les **nombres en lettres** laissent de côté « un », « une » et « one », qui sont aussi des articles et des pronoms,
   et « neuf », qui veut aussi dire « nouveau ». Une partie d'un nombre composé compte, comme dans « vingt-deux ».
 
@@ -71,7 +72,8 @@ Comment le texte est lu :
 ## Changer les règles
 
 `Checker` prend la liste des règles à faire tourner, dans l'ordre. Passez les règles par défaut avec d'autres limites,
-laissez-en une de côté, ou ajoutez une règle du style maison qui implémente `Contract\RuleInterface` :
+laissez-en une de côté, ajoutez `Rule\PassiveVoice`, ou ajoutez une règle du style maison qui implémente
+`Contract\RuleInterface` :
 
 ```php
 use Phil\EasyRead\Checker;

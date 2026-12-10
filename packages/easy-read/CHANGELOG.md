@@ -6,6 +6,16 @@ All notable changes to `phil/easy-read` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Changed
+
+- `Rule\PassiveVoice` is left out of the default rules of `Checker`: it finds the French verbs of motion that take
+  "être", such as "il est parti". An application that wants it adds it to its own list of rules.
+- The fuzz target `easy-read-check` runs the passive voice beside the default rules.
+
 ## 0.1.0-alpha - 2026-12-09
 
 ### Added
