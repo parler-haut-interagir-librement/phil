@@ -14,7 +14,8 @@ paths are the application's: import the file with a `prefix`, or declare its own
 
 ## What the page shows
 
-1. The commitment and what the statement measures, in the wording chosen, with a link to the standard it names.
+1. The commitment and what the statement measures, in the wording chosen, with a link to the standard it names — in
+   French on the French page when its publisher has one, as Accessibility Standards Canada has for CAN/ASC-EN 301 549.
 2. The conformance status, with the target and a link to the recommendation of the W3C.
 3. The content that is not accessible, grouped by reason — criteria not met, disproportionate burden, content outside
    the scope —, each a card in a list item, headed by the number, title and level of its criterion, with its

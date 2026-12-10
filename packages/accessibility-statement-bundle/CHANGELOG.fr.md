@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cb2040ef56fbeacab015fa4e63002ae49c13d0ee2ac2c4e894fc16a87e8ecbf9 -->
+<!-- phil-dev source-sha256=9934ea0926c3b6dc508d290648b229d021adf75f182f48e310ba55702e4804bd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,7 +19,16 @@ La prochaine version est la 0.2.0-alpha.
 - La page montre quand la version a été revue pour la dernière fois, d'après `reviewed_at`, à part de sa publication ;
   une date que YAML lit comme un horodatage est lue comme le moment qu'elle est, comme pour `published_at`.
 - Chaque formulation sauf `wcag` renvoie à la norme qu'elle nomme (`hreflang` de sa page) ; `wcag` nomme la norme de
-  la déclaration, et y renvoie, quand la déclaration en a une. Les gabarits la reçoivent sous le nom `framework`.
+  la déclaration, et y renvoie, quand la déclaration en a une. Les gabarits la reçoivent sous le nom `framework`. Le
+  lien suit la locale de la requête : la page française renvoie à la page française de CAN/ASC-EN 301 549
+  (`hreflang="fr"`).
+- `phil:accessibility-statement:review <version> [--at=…]` et `Application\StatementReviewer`, avec la source
+  `doctrine` : une version gardée dans la table reçoit la date de sa revue après sa publication, maintenant ou au moment
+  où la revue a été faite, gardée en UTC. Seul `reviewed_at` de son document est réécrit ; une revue antérieure à la
+  publication ou à la revue déjà notée, ou encore à venir, est refusée, tout comme une version que la table ne garde
+  pas (`StatementNotStored::notKept()`) ou une déclaration de la configuration (`ReviewRefused::readOnly()`), qui se
+  revoit en y écrivant `reviewed_at`. Un stockage propre à l'application accepte les revues en implémentant
+  `Domain\Contract\ReviewableStatements`.
 
 ### Modifié
 

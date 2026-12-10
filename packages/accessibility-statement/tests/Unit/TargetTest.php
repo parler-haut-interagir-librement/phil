@@ -123,10 +123,28 @@ final class TargetTest extends TestCase
         self::assertSame([
             'https://www.etsi.org/deliver/etsi_en/301500_301599/301549/03.02.01_60/en_301549v030201p.pdf',
             'https://www.etsi.org/deliver/etsi_en/301500_301599/301549/04.01.01_60/en_301549v040101p.pdf',
-            'https://accessible.canada.ca/en-301-549-accessibility-requirements-ict-products-and-services',
+            'https://accessible.canada.ca/standards-and-technical-guides/standards-and-technical-guides-database/can-asc-en-301-5492024-accessibility-requirements-ict-products-and-services-en-301-5492021-idt',
             'https://www.quebec.ca/gouvernement/ministeres-organismes/cybersecurite-numerique/publications/standard-accessibilite-sites-web',
         ], array_map(static fn (Framework $framework): string => $framework->url(), Framework::cases()));
         self::assertSame(['en', 'en', 'en', 'fr'], array_map(static fn (Framework $framework): string => $framework->language(), Framework::cases()));
+    }
+
+    public function testTheCanadianStandardIsLinkedInFrenchForAFrenchLocale(): void
+    {
+        $french = 'https://accessibilite.canada.ca/normes-et-guides-techniques/base-de-donnees-des-normes-et-des-guides-techniques/can-asc-en-301-5492024-exigences-daccessibilite-pour-les-produits-et-services-de-tic-en-301-5492021-idt';
+
+        foreach (['fr', 'FR', 'fr_CA', 'fr-CA'] as $locale) {
+            self::assertSame($french, Framework::CanAscEn301549->url($locale), $locale);
+            self::assertSame('fr', Framework::CanAscEn301549->language($locale), $locale);
+        }
+
+        foreach (['en', 'en_CA', 'frc', 'de-FR', ''] as $locale) {
+            self::assertSame(Framework::CanAscEn301549->url(), Framework::CanAscEn301549->url($locale), $locale);
+            self::assertSame('en', Framework::CanAscEn301549->language($locale), $locale);
+        }
+
+        self::assertSame(['en', 'en', 'fr'], [Framework::En301549V321->language('fr'), Framework::En301549V411->language('fr'), Framework::Sgqri008->language('en')]);
+        self::assertSame(Framework::En301549V321->url(), Framework::En301549V321->url('fr'), 'ETSI publishes the standard in English only');
     }
 
     public function testATargetAtLeastAsStrongAsItsStandardIsKept(): void

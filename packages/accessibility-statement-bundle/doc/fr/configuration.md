@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=7f742d5c9ca2a69b85906411e9ff79b649c9d86cde7203e118807967b235d591 -->
+<!-- phil-dev source-sha256=bac4727b7b31f35f09db4ce2dcd7b954077136e2128dc5e3e9e25af1d64e36bb -->
 # Configuration
 
 ```yaml
 phil_accessibility_statement:
     source: config              # or doctrine
     connection: default         # the DBAL connection of the doctrine source
-    clock: clock                # the PSR-20 clock that dates a regenerated version
+    clock: clock                # the PSR-20 clock that dates a regenerated version and a review
     default_locale: en          # the language a text falls back to
     wording: wcag               # or en-301-549, aca, sgqri-008
     layout: '@PhilAccessibilityStatement/layout.html.twig'
@@ -30,7 +30,7 @@ phil_accessibility_statement:
 |---|---|
 | `source` | `config` : la déclaration ci-dessous est la seule version, en lecture seule. `doctrine` : les versions sont gardées dans la table `phil_accessibility_statement` ([Doctrine](doctrine.md)) ; la déclaration ci-dessous est une version tant que la table n'en contient aucune de ce numéro. |
 | `connection` | La connexion DBAL de la table. |
-| `clock` | L'identifiant du service d'horloge qui date une version régénérée. |
+| `clock` | L'identifiant du service d'horloge qui date une version régénérée et une revue. |
 | `default_locale` | La langue dont la page montre le texte quand un texte n'existe pas dans la langue de la requête. |
 | `wording` | Le libellé de la page ([La page](page.md#le-libellé)). |
 | `layout` | La mise en page Twig que la page étend ; elle définit les blocs `title` et `content`. |
@@ -106,3 +106,5 @@ phil_accessibility_statement:
 | `StatementRegenerator` (public) | Avec `audit`. |
 | `RegenerateCommand` | Avec `audit`, quand `symfony/console` est installé. |
 | `StatementPublisher` (public), `StatementAdminController` | Avec `admin`. |
+| `StatementReviewer` (public) | Avec la source `doctrine`. |
+| `ReviewCommand` | Avec la source `doctrine`, quand `symfony/console` est installé. |

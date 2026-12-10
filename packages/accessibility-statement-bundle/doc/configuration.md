@@ -4,7 +4,7 @@
 phil_accessibility_statement:
     source: config              # or doctrine
     connection: default         # the DBAL connection of the doctrine source
-    clock: clock                # the PSR-20 clock that dates a regenerated version
+    clock: clock                # the PSR-20 clock that dates a regenerated version and a review
     default_locale: en          # the language a text falls back to
     wording: wcag               # or en-301-549, aca, sgqri-008
     layout: '@PhilAccessibilityStatement/layout.html.twig'
@@ -29,7 +29,7 @@ phil_accessibility_statement:
 |---|---|
 | `source` | `config`: the statement below is the only version, read only. `doctrine`: the versions are kept in the table `phil_accessibility_statement` ([Doctrine](doctrine.md)), the statement below being a version while the table holds none of its number. |
 | `connection` | The DBAL connection of the table. |
-| `clock` | The service id of the clock that dates a regenerated version. |
+| `clock` | The service id of the clock that dates a regenerated version and a review. |
 | `default_locale` | The language whose text the page shows when a text has none in the request's language. |
 | `wording` | The wording of the page ([The page](page.md#wording)). |
 | `layout` | The Twig layout the page extends; it defines the `title` and `content` blocks. |
@@ -105,3 +105,5 @@ phil_accessibility_statement:
 | `StatementRegenerator` (public) | With `audit`. |
 | `RegenerateCommand` | With `audit`, when `symfony/console` is installed. |
 | `StatementPublisher` (public), `StatementAdminController` | With `admin`. |
+| `StatementReviewer` (public) | With the `doctrine` source. |
+| `ReviewCommand` | With the `doctrine` source, when `symfony/console` is installed. |

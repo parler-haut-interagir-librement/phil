@@ -17,7 +17,15 @@ The next version is 0.2.0-alpha.
 - The page shows when the version was last reviewed, from `reviewed_at`, apart from its publication; a date YAML reads
   as a timestamp is read as the moment it is, as for `published_at`.
 - Each wording but `wcag` links to the standard it names (`hreflang` of its page); `wcag` names the statement's
-  standard, and links to it, when the statement has one. The templates get it as `framework`.
+  standard, and links to it, when the statement has one. The templates get it as `framework`. The link follows the
+  locale of the request: the French page links to the French page of CAN/ASC-EN 301 549 (`hreflang="fr"`).
+- `phil:accessibility-statement:review <version> [--at=…]` and `Application\StatementReviewer`, with the `doctrine`
+  source: a version kept in the table receives the date of its review after its publication, now or at the moment the
+  review was done, kept in UTC. Only `reviewed_at` of its document is rewritten; a review before the publication,
+  before the review already recorded or still to come is refused, and so is a version the table does not keep
+  (`StatementNotStored::notKept()`) or a statement of the configuration (`ReviewRefused::readOnly()`), which is
+  reviewed by writing `reviewed_at` there. A store of the application's own takes reviews by implementing
+  `Domain\Contract\ReviewableStatements`.
 
 ### Changed
 

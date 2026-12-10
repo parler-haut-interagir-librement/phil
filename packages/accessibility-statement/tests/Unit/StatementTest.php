@@ -189,6 +189,49 @@ final class StatementTest extends TestCase
         self::assertCount(Statement::MAX_NON_CONFORMITIES, $statement->nonConformities);
     }
 
+    public function testAReviewAfterThePublicationKeepsEverythingElse(): void
+    {
+        $statement = new Statement(
+            2,
+            new DateTimeImmutable('2026-11-08T10:00:00-05:00'),
+            new ConformanceTarget(Standard::Wcag21, ConformanceLevel::A),
+            ConformanceStatus::NonConformant,
+            new FeedbackContact('a11y@example.com', '+1 514 555 0100', '/contact', LocalizedText::of('1 Main St.'), 5),
+            [new NonConformity(SuccessCriterion::NonTextContent, NonConformityReason::DisproportionateBurden, LocalizedText::of('Old maps.'))],
+            [LocalizedText::of('A printed copy.')],
+            LocalizedText::of('The site.'),
+            new Enforcement(LocalizedText::of('Complain.')),
+            new Evaluation(new DateTimeImmutable('2026-11-01T00:00:00+00:00')),
+            'Example Org',
+        );
+        $reviewed = $statement->reviewedOn(new DateTimeImmutable('2026-12-01T00:00:00+00:00'));
+
+        self::assertEquals(['reviewed_at' => '2026-12-01T00:00:00+00:00'] + $statement->toArray(), $reviewed->toArray());
+        self::assertNull($statement->reviewedAt, 'the version reviewed is left as it was');
+        self::assertSame('2026-12-02T00:00:00+00:00', $reviewed->reviewedOn(new DateTimeImmutable('2026-12-02T00:00:00+00:00'))->reviewedAt?->format(\DATE_ATOM));
+        self::assertSame('2026-12-01T00:00:00+00:00', $reviewed->reviewedOn(new DateTimeImmutable('2026-12-01T00:00:00+00:00'))->reviewedAt?->format(\DATE_ATOM), 'the same moment again');
+    }
+
+    public function testAReviewBeforeThePublicationOrTheLastReviewIsRefused(): void
+    {
+        try {
+            $this->full()->reviewedOn(new DateTimeImmutable('2026-11-07T23:59:59+00:00'));
+            self::fail('A review before the publication was accepted.');
+        } catch (InvalidStatement $invalidStatement) {
+            self::assertSame('review_date', $invalidStatement->reason);
+        }
+
+        $reviewed = $this->full()->reviewedOn(new DateTimeImmutable('2026-12-01T00:00:00+00:00'));
+
+        try {
+            $reviewed->reviewedOn(new DateTimeImmutable('2026-11-30T23:59:59+00:00'));
+            self::fail('A review before the last one was accepted.');
+        } catch (InvalidStatement $invalidStatement) {
+            self::assertSame('review_order', $invalidStatement->reason);
+            self::assertSame('A review comes after the one already recorded.', $invalidStatement->getMessage());
+        }
+    }
+
     /**
      * @param list<NonConformity> $nonConformities
      */

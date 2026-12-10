@@ -12,7 +12,7 @@ use Override;
 use Phil\AccessibilityStatement\Exception\InvalidStatement;
 use Phil\AccessibilityStatement\Statement;
 use Phil\AccessibilityStatement\StatementReader;
-use Phil\AccessibilityStatementBundle\Domain\Contract\StatementRepository;
+use Phil\AccessibilityStatementBundle\Domain\Contract\ReviewableStatements;
 use Phil\AccessibilityStatementBundle\Domain\Exception\StatementNotStored;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -23,9 +23,10 @@ use Psr\Log\NullLogger;
  * the table holds none, listed among the others while the table holds no version of its number. A row whose document
  * no longer reads as a statement is found as no version, and a warning names its number in the log; when it is the
  * newest, no version is in force rather than an older one, which would show a version the site no longer stands by.
- * The moment of each publication is written and read back in UTC.
+ * The moment of each publication is written and read back in UTC. A version of the table may be reviewed afterwards,
+ * its document rewritten with the moment of the review and nothing else; the statement of the configuration is not.
  */
-final readonly class DbalStatements implements StatementRepository
+final readonly class DbalStatements implements ReviewableStatements
 {
     private ?Statement $seed;
 
@@ -105,13 +106,34 @@ final readonly class DbalStatements implements StatementRepository
             $this->connection->insert(StatementTables::STATEMENTS, [
                 'version' => $statement->version,
                 'published_at' => $statement->publishedAt,
-                'document' => json_encode($statement->toArray(), \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES),
+                'document' => $this->encode($statement),
             ], [
                 'published_at' => Types::DATETIME_UTC_IMMUTABLE,
             ]);
         } catch (UniqueConstraintViolationException $uniqueConstraintViolationException) {
             throw StatementNotStored::versionTaken($statement->version, $uniqueConstraintViolationException);
         }
+    }
+
+    #[Override]
+    public function review(int $version, DateTimeImmutable $reviewedAt): Statement
+    {
+        $document = $this->connection->fetchOne('SELECT document FROM '.StatementTables::STATEMENTS.' WHERE version = ?', [$version]);
+        $statement = false === $document ? null : $this->read($version, $document);
+
+        if (!$statement instanceof Statement) {
+            throw StatementNotStored::notKept($version);
+        }
+
+        $reviewed = $statement->reviewedOn($reviewedAt);
+        $this->connection->update(StatementTables::STATEMENTS, ['document' => $this->encode($reviewed)], ['version' => $version]);
+
+        return $reviewed;
+    }
+
+    private function encode(Statement $statement): string
+    {
+        return json_encode($statement->toArray(), \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES);
     }
 
     /**
