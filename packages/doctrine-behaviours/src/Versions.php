@@ -15,6 +15,7 @@ use Phil\DoctrineBehaviours\Exception\VersionErased;
 use Phil\DoctrineBehaviours\Exception\VersionRestoreDenied;
 use Phil\DoctrineBehaviours\Version\RecordVersion;
 use Psr\Clock\ClockInterface;
+use RuntimeException;
 
 /**
  * The versions of a `Versionable` record: which were frozen, freezing the one being worked on, and going back to a
@@ -25,7 +26,8 @@ use Psr\Clock\ClockInterface;
  *
  * The personal fields `PersonalFields` names follow the `PersonalFieldPolicy`: left out of the version by default,
  * sealed by a `VersionCipher`, or kept. Going back keeps the values the record holds for a field the version left
- * out, opens a sealed one, and is refused for a version an erasure redacted, or older than one.
+ * out, opens a sealed one with the cipher its algorithm names, and is refused for a version an erasure redacted, or
+ * older than one.
  */
 final readonly class Versions
 {
@@ -37,7 +39,23 @@ final readonly class Versions
     public const string SEALED = '@sealed';
 
     /**
-     * @throws InvalidVersionedState when the policy seals and no cipher is given
+     * The key, beside `SEALED`, of the algorithm that sealed the value; a value sealed before it has none.
+     */
+    public const string ALGORITHM = '@algorithm';
+
+    /**
+     * The ciphers that open a sealed value, by the algorithm they name: the one in place first, then the former ones.
+     *
+     * @var array<string, VersionCipher>
+     */
+    private array $openers;
+
+    /**
+     * @param iterable<VersionCipher> $formerCiphers the ciphers of the algorithms the versions were sealed with before
+     *                                               the one in place: they open, and never seal
+     *
+     * @throws InvalidVersionedState when the policy seals and no cipher is given, or a cipher names its algorithm
+     *                               wrongly or as another one does
      */
     public function __construct(
         private EntityManagerInterface $manager,
@@ -46,10 +64,33 @@ final readonly class Versions
         private PersonalFields $personalFields = new NoPersonalFields(),
         private PersonalFieldPolicy $policy = PersonalFieldPolicy::Exclude,
         private ?VersionCipher $cipher = null,
+        iterable $formerCiphers = [],
     ) {
         if (PersonalFieldPolicy::Encrypt === $policy && !$cipher instanceof VersionCipher) {
             throw InvalidVersionedState::noCipher();
         }
+
+        $openers = [];
+
+        foreach ([$cipher, ...$formerCiphers] as $opener) {
+            if (!$opener instanceof VersionCipher) {
+                continue;
+            }
+
+            $algorithm = $opener->algorithm();
+
+            if (1 !== preg_match('/\A[a-z0-9._-]{1,64}\z/', $algorithm)) {
+                throw InvalidVersionedState::invalidAlgorithm($algorithm);
+            }
+
+            if (\array_key_exists($algorithm, $openers)) {
+                throw InvalidVersionedState::duplicateAlgorithm($algorithm);
+            }
+
+            $openers[$algorithm] = $opener;
+        }
+
+        $this->openers = $openers;
     }
 
     /**
@@ -179,7 +220,11 @@ final readonly class Versions
             }
 
             if ($this->cipher instanceof VersionCipher && PersonalFieldPolicy::Encrypt === $this->policy) {
-                $state[$field] = [self::SEALED => $this->cipher->seal(json_encode($state[$field], \JSON_THROW_ON_ERROR | \JSON_PRESERVE_ZERO_FRACTION), $this->context($subject, $entity->versionNumber(), $field))];
+                $algorithm = $this->cipher->algorithm();
+                $state[$field] = [
+                    self::SEALED => $this->cipher->seal(json_encode($state[$field], \JSON_THROW_ON_ERROR | \JSON_PRESERVE_ZERO_FRACTION), $this->context($subject, $entity->versionNumber(), $field, $algorithm)),
+                    self::ALGORITHM => $algorithm,
+                ];
             } else {
                 unset($state[$field]);
             }
@@ -215,14 +260,49 @@ final readonly class Versions
                 continue;
             }
 
-            if (!$this->cipher instanceof VersionCipher) {
+            $openers = $this->openers;
+
+            if ([] === $openers) {
                 throw InvalidVersionedState::sealed($entity::class, $field);
             }
 
-            $state[$field] = json_decode($this->cipher->open($sealed, $this->context(['subjectTable' => $version->subjectTable(), 'subjectId' => $version->subjectId()], $version->number(), $field)), true, 512, \JSON_THROW_ON_ERROR);
+            $subject = ['subjectTable' => $version->subjectTable(), 'subjectId' => $version->subjectId()];
+            $algorithm = $state[$field][self::ALGORITHM] ?? null;
+
+            if (null === $algorithm) {
+                $plaintext = $this->openUnnamed($openers, $sealed, $this->context($subject, $version->number(), $field, null));
+            } elseif (\is_string($algorithm) && \array_key_exists($algorithm, $openers)) {
+                $plaintext = $openers[$algorithm]->open($sealed, $this->context($subject, $version->number(), $field, $algorithm));
+            } else {
+                throw InvalidVersionedState::unknownAlgorithm($entity::class, $field, \is_string($algorithm) ? $algorithm : get_debug_type($algorithm));
+            }
+
+            $state[$field] = json_decode($plaintext, true, 512, \JSON_THROW_ON_ERROR);
         }
 
         return $state;
+    }
+
+    /**
+     * Opens a value sealed before its algorithm was written beside it, by the first cipher that opens it: each one
+     * authenticates what it opens, so that another one's value fails rather than opening wrong.
+     *
+     * @param non-empty-array<string, VersionCipher> $openers
+     *
+     * @throws RuntimeException the last cipher's, when none opens the value
+     */
+    private function openUnnamed(array $openers, string $sealed, string $context): string
+    {
+        $last = array_pop($openers);
+
+        foreach ($openers as $opener) {
+            try {
+                return $opener->open($sealed, $context);
+            } catch (RuntimeException) {
+            }
+        }
+
+        return $last->open($sealed, $context);
     }
 
     private function isErasedAfter(Versionable $entity, int $number): bool
@@ -242,10 +322,15 @@ final readonly class Versions
     }
 
     /**
+     * The associated data of a sealed value. With its algorithm, it starts `phil_record_version.v2|<algorithm>|`, which
+     * no context of a value sealed before, `phil_record_version|…`, can spell.
+     *
      * @param array{subjectTable: string, subjectId: string} $subject
      */
-    private function context(array $subject, int $number, string $field): string
+    private function context(array $subject, int $number, string $field, ?string $algorithm): string
     {
-        return \sprintf('phil_record_version|%s|%s|%d|%s', $subject['subjectTable'], $subject['subjectId'], $number, $field);
+        $prefix = null === $algorithm ? 'phil_record_version' : 'phil_record_version.v2|'.$algorithm;
+
+        return \sprintf('%s|%s|%s|%d|%s', $prefix, $subject['subjectTable'], $subject['subjectId'], $number, $field);
     }
 }

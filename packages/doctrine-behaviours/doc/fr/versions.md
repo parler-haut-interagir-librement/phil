@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=defff4b547ad3000fb1e2dddfec3fc82f7f7459a783d790ff7294863e74c2089 -->
+<!-- phil-dev source-sha256=f33c01c486304f5a5956cb9f9665dcc790d1c3b73532f099eca25a66f407e5d7 -->
 # Versions
 
 | Type | Genre | Rôle |
@@ -82,13 +82,30 @@ $versions = new Versions($manager, $clock, $guard, new ListedPersonalFields([
 | Politique | Ce qu'écrit `freeze()` | Ce que remet `restore()` |
 |---|---|---|
 | `Exclude`, la valeur par défaut | Les autres champs seulement | Les valeurs que l'enregistrement tient pour les champs personnels |
-| `Encrypt` | Chaque champ personnel sous la forme `{"@sealed": "…"}`, scellé par le `VersionCipher` | Les valeurs que le chiffrement ouvre |
+| `Encrypt` | Chaque champ personnel sous la forme `{"@sealed": "…", "@algorithm": "…"}`, scellé par le `VersionCipher` | Les valeurs qu'ouvre le chiffrement que nomme leur algorithme |
 | `Keep` | Chaque champ tel que `versionedState()` le donne | Les valeurs de la version |
 
 `Encrypt` demande un chiffrement : `Versions` lève `InvalidVersionedState` quand aucun n'est donné, tout comme
 `restore()` d'une version qui contient un champ scellé quand aucun chiffrement n'est donné. Le chiffrement lie chaque
-valeur à son enregistrement, à son numéro de version et à son champ : le contexte passé à `seal()` et à `open()` est
-`phil_record_version|<table>|<identifier>|<number>|<field>`, et une valeur déplacée ailleurs ne s'ouvre pas. Sans
+valeur à son algorithme, à son enregistrement, à son numéro de version et à son champ : le contexte passé à `seal()` et
+à `open()` est `phil_record_version.v2|<algorithm>|<table>|<identifier>|<number>|<field>`, et une valeur déplacée
+ailleurs, ou à qui l'on donne le nom d'un autre algorithme, ne s'ouvre pas.
+
+Une version survit au chiffrement qui l'a scellée. `algorithm()` nomme l'algorithme du chiffrement à côté de chaque
+valeur qu'il scelle ; quand l'application passe à un autre algorithme, le chiffrement en place scelle, et les anciens,
+donnés en `formerCiphers`, ouvrent les versions qu'ils ont scellées :
+
+```php
+$versions = new Versions($manager, $clock, $guard, $personalFields, PersonalFieldPolicy::Encrypt,
+    $hybridCipher, formerCiphers: [$xchachaCipher]);
+```
+
+Un nom qu'aucun chiffrement donné ne porte est refusé par `InvalidVersionedState`, tout comme un nom hors de 1 à 64
+lettres minuscules, chiffres, `.`, `_` et `-`, ou un nom que partagent deux chiffrements. Une valeur scellée avant la
+0.4, sans nom, s'ouvre sous son ancien contexte, `phil_record_version|<table>|<identifier>|<number>|<field>`, avec le
+premier chiffrement, en place puis ancien, qui l'ouvre.
+
+Sans
 `PersonalFields`, `Versions` prend `NoPersonalFields`, et chaque champ est gardé : `versionedState()` devrait alors
 laisser de côté tout ce qui est personnel et ne doit pas survivre à une demande d'effacement.
 

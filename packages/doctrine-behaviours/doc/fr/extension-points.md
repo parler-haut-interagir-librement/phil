@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=08c794fb745ee98671e3e017640366633af5a5da80947b0fe5f8fd55a6c56856 -->
+<!-- phil-dev source-sha256=9d2919457920e47838916527eaeeb5f080d7e4025c80793543af1449f71cd75c -->
 # Points d'extension
 
 La librairie ne déclare aucun service : une application enregistre les écouteurs qu'elle veut sur son gestionnaire
@@ -59,10 +59,12 @@ déclarations `#[PersonalData]` de `phil/privacy-bundle`. Voir [Versions](versio
 
 | Méthode | Contrat |
 |---|---|
+| `algorithm(): string` | Le nom de l'algorithme et de ses paramètres, de 1 à 64 lettres minuscules, chiffres, `.`, `_` ou `-`, écrit à côté de chaque valeur scellée ; de nouveaux paramètres prennent un nouveau nom |
 | `seal(string $plaintext, string $context): string` | La valeur scellée, liée au contexte comme donnée associée |
 | `open(string $sealed, string $context): string` | La valeur, ou une exception quand elle ne s'ouvre pas sous ce contexte |
 
-Le texte en clair est le JSON de la valeur ; le contexte nomme la table, l'enregistrement, la version et le champ. Un
+Le texte en clair est le JSON de la valeur ; le contexte nomme l'algorithme, la table, l'enregistrement, la version et
+le champ. Les chiffrements des algorithmes antérieurs sont donnés à `Versions` en `formerCiphers`. Un
 chiffrement authentifié, comme XChaCha20-Poly1305 avec le contexte pour donnée associée, sous une clé que l'application
 garde hors de la base de données, convient ; effacer une version demande toujours `VersionEraser`, puisqu'une clé qui
 est gardée ouvre ce qu'elle a scellé.

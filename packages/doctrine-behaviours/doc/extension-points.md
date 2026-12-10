@@ -54,10 +54,12 @@ blamed row — see [Timestamps and blame](timestamps-and-blame.md#privacy).
 
 | Method | Contract |
 |---|---|
+| `algorithm(): string` | The name of the algorithm and its parameters, 1 to 64 lowercase letters, digits, `.`, `_` or `-`, written beside each sealed value; new parameters take a new name |
 | `seal(string $plaintext, string $context): string` | The sealed value, bound to the context as associated data |
 | `open(string $sealed, string $context): string` | The value, or an exception when it does not open under that context |
 
-The plaintext is the JSON of the value; the context names the table, the record, the version and the field. An
+The plaintext is the JSON of the value; the context names the algorithm, the table, the record, the version and the
+field. The ciphers of earlier algorithms are given to `Versions` as `formerCiphers`. An
 authenticated cipher, such as XChaCha20-Poly1305 with the context as associated data, under a key the application keeps
 out of the database, fits; erasing a version still takes `VersionEraser`, since a key that is kept opens what it sealed.
 

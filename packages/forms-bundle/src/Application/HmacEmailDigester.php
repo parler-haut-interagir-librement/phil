@@ -14,6 +14,9 @@ use SensitiveParameter;
  * same digest, and without the key no address can be tried against the digests kept. The key is derived from the
  * secret given by HKDF-SHA256 under `USAGE`, so that the digests of the forms never match the pseudonyms another
  * usage of the same secret keeps for the same address.
+ *
+ * No algorithm prefix, unlike the sealed formats (DM-1): a digest is a lookup pseudonym compared for equality, and a
+ * new algorithm means recomputing every digest under it, not reading the old ones beside it.
  */
 final readonly class HmacEmailDigester implements EmailDigester
 {

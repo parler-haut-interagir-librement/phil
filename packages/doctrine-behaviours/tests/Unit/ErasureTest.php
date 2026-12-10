@@ -384,7 +384,7 @@ final class ErasureTest extends TestCase
 
         $state = $this->rawState('p', 1);
         self::assertSame('Bio', $state['bio']);
-        self::assertSame(['@sealed' => strrev('phil_record_version|profile|p|1|name#"Ada"')], $state['name']);
+        self::assertSame(['@sealed' => strrev('phil_record_version.v2|reverse.v1|profile|p|1|name#"Ada"'), '@algorithm' => 'reverse.v1'], $state['name']);
         self::assertStringNotContainsString('ada@example.org', (string) json_encode($state));
 
         $profile->name = 'Grace';
@@ -876,7 +876,7 @@ final class ErasureTest extends TestCase
         $ledger = new Ledger('l', 'Note', 1.0);
         $versions->freeze($ledger);
 
-        self::assertSame(['note' => 'Note', 'score' => [Versions::SEALED => $cipher->seal('1.0', 'phil_record_version|ledger|l|1|score')], 'data' => null], $this->rawState('l', 1));
+        self::assertSame(['note' => 'Note', 'score' => [Versions::SEALED => $cipher->seal('1.0', 'phil_record_version.v2|reverse.v1|ledger|l|1|score'), Versions::ALGORITHM => 'reverse.v1'], 'data' => null], $this->rawState('l', 1));
 
         $profiles = new Versions($this->manager, $this->clock, new AllowVersionRestore(), new ListedPersonalFields(self::PERSONAL), PersonalFieldPolicy::Encrypt, $cipher);
         $profile = new Profile('p', 'Ada', 'ada@example.org', 'Bio');

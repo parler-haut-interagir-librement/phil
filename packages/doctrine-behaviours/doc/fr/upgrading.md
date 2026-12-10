@@ -1,5 +1,16 @@
-<!-- phil-dev source-sha256=d3c2358dcd596ee30d61957a38417cb1a99c3d2b089b25a1f58d4986580edc66 -->
+<!-- phil-dev source-sha256=7a1d952daff01b5f19d080d8f1c32c4c8a3a76ba3a851281fd6c25ab49ce414e -->
 # Mises à niveau
+
+## De 0.3 à 0.4
+
+### L'algorithme d'un champ scellé
+
+Un `VersionCipher` nomme son algorithme : ajoutez `algorithm(): string` au chiffrement de l'application, un nom de 1 à
+64 lettres minuscules, chiffres, `.`, `_` ou `-` que fixent ses paramètres, comme `xchacha20poly1305`. `Versions`
+l'écrit à côté de chaque valeur qu'il scelle et le lie au contexte, `phil_record_version.v2|<algorithm>|…` ; les
+versions scellées avant gardent leur forme et s'ouvrent comme avant, sous leur ancien contexte. Une version scellée par
+la 0.4 ne s'ouvre pas avec la 0.3. Quand l'application passe plus tard à un autre algorithme, elle donne l'ancien
+chiffrement à `Versions` en `formerCiphers`, et le garde tant qu'il reste une version qu'il a scellée.
 
 ## De 0.2 à 0.3
 
