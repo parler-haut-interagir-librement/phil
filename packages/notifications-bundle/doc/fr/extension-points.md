@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e9adc47ae542776f0a08053b90619825888239f88a5067127ab526eba92f9038 -->
+<!-- phil-dev source-sha256=d3468098b9e536036dc4fb0223cd717366ea8e5c166e78d917902e12dff246ed -->
 # Points d'extension
 
 Ce qu'une application implémente, configure, remplace ou utilise. Chaque port est une interface d'un espace de noms
@@ -190,7 +190,9 @@ destinataire, les derniers ; l'application pointe l'alias vers son propre stocka
 `Phil\NotificationsBundle\Domain\Contract\NotificationRepository` (`store`) : `DbalNotificationRepository` ou
 `InMemoryNotificationRepository`. Chaque lecture et chaque modification d'un centre nomme son destinataire ; `record()`
 regroupe dans une notification semblable non lue quand on le lui demande, et les méthodes du résumé et de la purge
-travaillent une page à la fois.
+travaillent une page à la fois. `markDigested()` ne marque que les notifications qu'aucun résumé ne tient encore et les
+renvoie, pour que deux résumés construits en même temps n'en partagent aucune ; `unmarkDigested()` rend celles d'un
+résumé qui n'est pas parti.
 
 ## Les services qu'appelle l'application
 

@@ -26,6 +26,7 @@ use Phil\NewsletterBundle\Application\Sending\SenderProfile;
 use Phil\NewsletterBundle\Application\Sending\SenderProfiles;
 use Phil\NewsletterBundle\Application\SubscribeOutcome;
 use Phil\NewsletterBundle\Application\Tracking\ClickTracker;
+use Phil\NewsletterBundle\Domain\Contract\DeliveryRepository;
 use Phil\NewsletterBundle\Domain\Enum\CampaignStatus;
 use Phil\NewsletterBundle\Domain\Enum\ClickTracking;
 use Phil\NewsletterBundle\Domain\Enum\DeliveryStatus;
@@ -43,10 +44,12 @@ use Phil\NewsletterBundle\Domain\Model\Template;
 use Phil\NewsletterBundle\Domain\ValueObject\SendWindow;
 use Phil\NewsletterBundle\Domain\ValueObject\Site;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\Newsletter;
+use Phil\NewsletterBundle\Tests\Unit\Fixture\RivalClaims;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\ScriptedThrottle;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
+use RuntimeException;
 use Stringable;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\Header\MetadataHeader;
@@ -261,6 +264,45 @@ final class SendingTest extends TestCase
 
         $this->deliveryHandler()(new SendDelivery('d1'));
         self::assertSame([DeliveryStatus::Sent, 2], [$this->newsletter->deliveries->get('d1')?->status, $this->newsletter->deliveries->get('d1')?->attempts]);
+        $this->deliveryHandler()(new SendDelivery('d1'));
+        self::assertCount(1, $this->newsletter->mailer->sent);
+    }
+
+    public function testAMessageAnotherWorkerClaimedIsNotSentTwice(): void
+    {
+        $list = $this->newsletter->list('news', false);
+        $ada = $this->subscribe($list, 'ada@example.com');
+        $this->newsletter->templates->save(new Template('welcome', null, 'Hi', 'Hi', $this->newsletter->clock->now()));
+        $this->newsletter->deliveries->create(new Delivery('d1', $ada->id, null, 'welcome', $this->newsletter->clock->now()));
+
+        $this->deliveryHandler(new RivalClaims($this->newsletter->deliveries))(new SendDelivery('d1'));
+
+        self::assertSame([], $this->newsletter->mailer->sent);
+        self::assertSame([], $this->throttle->domains);
+        self::assertSame(DeliveryStatus::Sending, $this->newsletter->deliveries->get('d1')?->status);
+
+        $this->deliveryHandler()(new SendDelivery('d1'));
+        self::assertSame([], $this->newsletter->mailer->sent, 'A delivery being sent is left to its worker.');
+    }
+
+    public function testAnUnexpectedFailureGivesTheClaimBack(): void
+    {
+        $list = $this->newsletter->list('news', false);
+        $ada = $this->subscribe($list, 'ada@example.com');
+        $this->newsletter->templates->save(new Template('welcome', null, 'Hi', 'Hi', $this->newsletter->clock->now()));
+        $this->newsletter->deliveries->create(new Delivery('d1', $ada->id, null, 'welcome', $this->newsletter->clock->now()));
+
+        $this->throttle->failure = new RuntimeException('The throttle is down.');
+
+        try {
+            $this->deliveryHandler()(new SendDelivery('d1'));
+            self::fail('Expected the failure of the throttle.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame('The throttle is down.', $runtimeException->getMessage());
+        }
+
+        self::assertSame([DeliveryStatus::Queued, 0], [$this->newsletter->deliveries->get('d1')?->status, $this->newsletter->deliveries->get('d1')?->attempts]);
+
         $this->deliveryHandler()(new SendDelivery('d1'));
         self::assertCount(1, $this->newsletter->mailer->sent);
     }
@@ -612,10 +654,10 @@ final class SendingTest extends TestCase
         return new MessageComposer(new Verp('bounces', 'example.com'), 'a-verp-key-of-sixteen-bytes');
     }
 
-    private function deliveryHandler(): SendDeliveryHandler
+    private function deliveryHandler(?DeliveryRepository $deliveries = null): SendDeliveryHandler
     {
         return new SendDeliveryHandler(
-            $this->newsletter->deliveries,
+            $deliveries ?? $this->newsletter->deliveries,
             $this->newsletter->subscribers,
             $this->newsletter->campaigns,
             $this->newsletter->lists,

@@ -157,13 +157,33 @@ final readonly class DbalNotificationRepository implements NotificationRepositor
     }
 
     #[Override]
-    public function markDigested(string $recipient, array $ids, DateTimeImmutable $at): void
+    public function markDigested(string $recipient, array $ids, DateTimeImmutable $at): array
+    {
+        $marked = [];
+
+        // One statement per notification: the row it changes says that this digest holds it, where one statement over
+        // the list would only count the rows.
+        foreach ($ids as $id) {
+            if (1 === $this->connection->executeStatement(
+                \sprintf('UPDATE %s SET digested_at = ? WHERE recipient = ? AND id = ? AND digested_at IS NULL', self::TABLE),
+                [$at, $recipient, $id],
+                [self::INSTANT, ParameterType::STRING, ParameterType::STRING],
+            )) {
+                $marked[] = $id;
+            }
+        }
+
+        return $marked;
+    }
+
+    #[Override]
+    public function unmarkDigested(string $recipient, array $ids): void
     {
         // An empty list is written IN (NULL), which matches nothing.
         $this->connection->executeStatement(
-            \sprintf('UPDATE %s SET digested_at = ? WHERE recipient = ? AND id IN (?)', self::TABLE),
-            [$at, $recipient, $ids],
-            [self::INSTANT, ParameterType::STRING, ArrayParameterType::STRING],
+            \sprintf('UPDATE %s SET digested_at = NULL WHERE recipient = ? AND id IN (?)', self::TABLE),
+            [$recipient, $ids],
+            [ParameterType::STRING, ArrayParameterType::STRING],
         );
     }
 

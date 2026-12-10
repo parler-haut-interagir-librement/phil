@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fd2141f07fd5bdf0fdfb9576857eaad444f6c640e49cfb24da63de56c2144d79 -->
+<!-- phil-dev source-sha256=7861cfdb6c123efa632d1f5f0d7b0ad272fcac9461967851963bb4acc583b0eb -->
 # Campagnes
 
 Une `Campaign` est un message à une liste, ou à un segment de celle-ci : un sujet, un préentête — la ligne que les
@@ -115,6 +115,14 @@ dépassé la limite de son propre limiteur de débit — voir
 [Le plafond du fournisseur](configuration.md#le-plafond-du-fournisseur) — renvoie le message dès que ce limiteur le
 permet, sans échec compté et sans que l'envoi change. Un échec de transport laisse l'envoi à réessayer et est levé, pour
 les nouvelles tentatives de Messenger. Un abonné en pause dont la pause est terminée reçoit de nouveau.
+
+Avant toutes ces vérifications, le *worker* réserve l'envoi : il passe à `sending` seulement s'il est encore en file ou
+en échec, et seul le *worker* dont la réservation aboutit continue. Quand deux *workers* reçoivent le même
+`SendDelivery` — un message que Messenger livre de nouveau, un doublon sur le transport —, l'autre le laisse, pour
+qu'aucun abonné ne reçoive le message deux fois et que la campagne ne le compte qu'une fois. Chaque issue enregistre
+l'envoi, ce qui met fin à la réservation : envoyé, ignoré, en échec, ou remis en file pour une tentative plus tard ; une
+exception le rend tel qu'il était. Un *worker* arrêté entre la réservation et l'enregistrement laisse l'envoi à
+`sending` : aucune reprise ni nouvelle tentative ne l'envoie, et `countByStatus()` le montre.
 
 ## Les exécutions d'envoi et le disjoncteur
 

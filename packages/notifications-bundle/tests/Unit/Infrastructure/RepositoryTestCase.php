@@ -102,6 +102,33 @@ abstract class RepositoryTestCase extends TestCase
         self::assertSame(['n1'], $this->ids($repository->undigested('42', $since, 10)));
     }
 
+    public function testADigestMarksOnlyTheNotificationsNoDigestHolds(): void
+    {
+        $repository = $this->repository();
+        $since = new DateTimeImmutable('2026-11-08 00:00:00 UTC');
+        $at = new DateTimeImmutable('2026-11-08 10:30:00 UTC');
+        $repository->record($this->notification('n1', '42', '2026-11-08 10:00:00'), false);
+        $repository->record($this->notification('n2', '42', '2026-11-08 10:05:00'), false);
+        $repository->record($this->notification('n3', '43', '2026-11-08 10:05:00'), false);
+
+        self::assertSame(['n1'], $repository->markDigested('42', ['n1'], $at));
+        self::assertSame(['n2'], $repository->markDigested('42', ['n1', 'n2', 'n3', 'unknown'], $at));
+        self::assertSame([], $repository->markDigested('42', [], $at));
+        self::assertSame(['n3'], $repository->markDigested('43', ['n3'], $at));
+        self::assertSame([], $repository->undigested('42', $since, 10));
+
+        $repository->unmarkDigested('42', ['n2', 'n3']);
+        $repository->unmarkDigested('42', []);
+
+        self::assertSame(['n2'], $this->ids($repository->undigested('42', $since, 10)));
+        self::assertSame([], $repository->undigested('43', $since, 10));
+        self::assertSame(['n2'], $repository->markDigested('42', ['n2'], $at));
+
+        $repository->unmarkDigested('42', ['n1', 'n2']);
+
+        self::assertSame(['n2', 'n1'], $repository->markDigested('42', ['n2', 'n1'], $at));
+    }
+
     public function testTheCentreListsTheLatestChangeFirstWithoutTheArchived(): void
     {
         $repository = $this->repository();

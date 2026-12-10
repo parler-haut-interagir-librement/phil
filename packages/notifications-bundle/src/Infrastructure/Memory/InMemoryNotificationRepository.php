@@ -101,11 +101,26 @@ final class InMemoryNotificationRepository implements NotificationRepository, Re
     }
 
     #[Override]
-    public function markDigested(string $recipient, array $ids, DateTimeImmutable $at): void
+    public function markDigested(string $recipient, array $ids, DateTimeImmutable $at): array
+    {
+        $marked = [];
+
+        foreach ($ids as $id) {
+            if ($this->find($recipient, $id) instanceof Notification && !\in_array($id, $this->digested, true)) {
+                $this->digested[] = $id;
+                $marked[] = $id;
+            }
+        }
+
+        return $marked;
+    }
+
+    #[Override]
+    public function unmarkDigested(string $recipient, array $ids): void
     {
         foreach ($ids as $id) {
             if ($this->find($recipient, $id) instanceof Notification) {
-                $this->digested[] = $id;
+                $this->digested = array_diff($this->digested, [$id]);
             }
         }
     }

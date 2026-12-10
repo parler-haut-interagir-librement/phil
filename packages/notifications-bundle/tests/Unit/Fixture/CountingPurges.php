@@ -10,11 +10,15 @@ use Phil\NotificationsBundle\Domain\Contract\NotificationRepository;
 use Phil\NotificationsBundle\Domain\Model\Notification;
 
 /**
- * A repository that counts the purges asked of it, and hands everything to another.
+ * A repository that counts the purges asked of it, and hands everything to another: given rival marks, a second digest
+ * marks those notifications right after the first one read them.
  */
 final class CountingPurges implements NotificationRepository
 {
     public int $purges = 0;
+
+    /** @var list<string> */
+    public array $rivalMarks = [];
 
     public function __construct(
         private readonly NotificationRepository $inner,
@@ -66,13 +70,22 @@ final class CountingPurges implements NotificationRepository
     #[Override]
     public function undigested(string $recipient, DateTimeImmutable $since, int $limit): array
     {
-        return $this->inner->undigested($recipient, $since, $limit);
+        $undigested = $this->inner->undigested($recipient, $since, $limit);
+        $this->inner->markDigested($recipient, $this->rivalMarks, $since);
+
+        return $undigested;
     }
 
     #[Override]
-    public function markDigested(string $recipient, array $ids, DateTimeImmutable $at): void
+    public function markDigested(string $recipient, array $ids, DateTimeImmutable $at): array
     {
-        $this->inner->markDigested($recipient, $ids, $at);
+        return $this->inner->markDigested($recipient, $ids, $at);
+    }
+
+    #[Override]
+    public function unmarkDigested(string $recipient, array $ids): void
+    {
+        $this->inner->unmarkDigested($recipient, $ids);
     }
 
     #[Override]

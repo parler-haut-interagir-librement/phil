@@ -6,6 +6,23 @@ All notable changes to `phil/newsletter-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.6.0-alpha.
+
+### Added
+
+- `DeliveryStatus::Sending` and `DeliveryRepository::claim()`: a delivery still to send, queued or failed, is marked as
+  being sent by a conditional update, which says whether it landed. An implementation of the application's own adds
+  the method.
+
+### Changed
+
+- `SendDeliveryHandler` claims the delivery before anything else: when two workers are handed the same `SendDelivery`,
+  only the one whose claim lands checks, sends and counts it. Every outcome saves the delivery, a message held by the
+  send window or the pace included, and an exception gives it back as it was. A worker stopped between the claim and
+  the save leaves the delivery `sending`, which no retry sends.
+
 ## 0.5.2-alpha - 2026-12-08
 
 ### Security

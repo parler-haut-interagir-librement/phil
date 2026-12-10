@@ -10,6 +10,9 @@ namespace Phil\NewsletterBundle\Domain\Enum;
 enum DeliveryStatus: string
 {
     case Queued = 'queued';
+
+    /** Claimed by the worker sending it: no other worker sends it meanwhile. */
+    case Sending = 'sending';
     case Sent = 'sent';
 
     /** Not sent: the subscriber left, paused or is suppressed. */

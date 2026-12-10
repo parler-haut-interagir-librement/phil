@@ -109,6 +109,13 @@ after the wait the rate limiter gives. A transport past the limit of its own rat
 it, with no failure counted and the delivery unchanged. A transport failure leaves the delivery to retry and is thrown,
 for Messenger's retries. A paused subscriber whose pause is over receives again.
 
+Before any of these checks, the worker claims the delivery: it becomes `sending` only while it is still queued or
+failed, and only the worker whose claim lands goes on. When two workers are handed the same `SendDelivery` — a message
+Messenger delivers again, a duplicate on the transport —, the other leaves it, so that no subscriber gets the message
+twice and the run counts it once. Every outcome saves the delivery, which ends the claim: sent, skipped, failed, or
+queued again for a later attempt; an exception gives it back as it was. A worker stopped between the claim and the
+save leaves the delivery `sending`: no resumed run or retry sends it, and `countByStatus()` shows it.
+
 ## Send runs and the circuit breaker
 
 A `SendRun` is one attempt at sending a campaign: its number, from 1, and an id drawn from the campaign and that

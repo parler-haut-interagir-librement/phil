@@ -60,9 +60,21 @@ interface NotificationRepository
     public function undigested(string $recipient, DateTimeImmutable $since, int $limit): array;
 
     /**
+     * Marks as sent by a digest the notifications no digest holds yet, and returns them in the order given: of two
+     * digests built at once from the same notifications, each notification goes to the one whose mark lands first.
+     *
+     * @param list<string> $ids
+     *
+     * @return list<string> the identifiers marked by this call
+     */
+    public function markDigested(string $recipient, array $ids, DateTimeImmutable $at): array;
+
+    /**
+     * Gives back to the next digest notifications marked for one that was not sent.
+     *
      * @param list<string> $ids
      */
-    public function markDigested(string $recipient, array $ids, DateTimeImmutable $at): void;
+    public function unmarkDigested(string $recipient, array $ids): void;
 
     /**
      * The recipients with an unread notification the digest has not sent, changed since a moment: in the order of

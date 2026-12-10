@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a74429974c0e939a49d1d67dcbdcba4883b5c46dd52f54c9903797ca98275b19 -->
+<!-- phil-dev source-sha256=b31ae39153ed34c9ef2d2a98868266c33075ffcbd8e4e404cc6d02811b32213d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,6 +9,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.6.0-alpha.
+
 ### Ajouté
 
 - `RenderedNotification` prend un `unsubscribeUrl`, le lien HTTPS absolu qui désabonne le destinataire sur-le-champ ;
@@ -17,6 +19,17 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   fournisseurs de courriel demandent d'un courriel commercial. Un lien qui n'est pas un seul URI HTTPS, ou qui contient
   une virgule, une espace ou un caractère de contrôle, est refusé par `InvalidNotification` ; le toast ne le porte
   jamais. La signature DKIM du transport doit couvrir les deux en-têtes.
+- `NotificationRepository::unmarkDigested()` rend au résumé suivant les notifications d'un résumé qui n'est pas parti.
+  Une implémentation propre à l'application l'ajoute.
+
+### Modifié
+
+- `NotificationRepository::markDigested()` ne marque que les notifications qu'aucun résumé ne tient encore, et renvoie
+  leurs identifiants ; il ne renvoyait rien. Un résumé marque ses notifications avant le départ du courriel, ne tient
+  que celles qu'il a marquées, et les rend quand l'expéditeur lève une exception : quand deux résumés du même
+  destinataire sont construits en même temps — deux *workers* sans verrou partagé, un `SendDigest` que Messenger livre
+  de nouveau —, aucune notification ne va dans les deux. Le magasin DBAL marque chaque notification par sa propre mise
+  à jour conditionnelle.
 
 ## 0.5.2-alpha - 2026-12-08
 
