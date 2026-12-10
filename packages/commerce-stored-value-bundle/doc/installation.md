@@ -61,6 +61,7 @@ phil_commerce_stored_value:
         from: ~                   # the address they are sent from, required when enabled
         from_name: ~              # the name beside it
         shop: ~                   # the name of the shop, required when enabled
+        secret: '%kernel.secret%' # what the codes are sealed with until the transport sends them
 ```
 
 Sending the codes by email needs `symfony/mailer`: see [Sending the code by

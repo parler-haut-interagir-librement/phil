@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fac444c46b0e13016601098e1557dd4673daea769088bee931b5fb9fa7255def -->
+<!-- phil-dev source-sha256=dfcfaff433268c54580c02bc1d19f8a327a7f9e870e8ffa4c6df999eb81cb2f4 -->
 # Valeur stockée
 
 Deux instruments gardent une valeur dans une devise : une **carte-cadeau**, connue par son code, au bénéfice de qui la
@@ -135,16 +135,31 @@ phil_commerce_stored_value:
         from: 'shop@example.com'   # required
         from_name: 'Le Gnome'      # optional
         shop: 'Le Gnome'           # required: the name the emails give the shop
+        secret: '%kernel.secret%'  # the default: what the codes are sealed with until sent
 ```
 
 Le courriel est en français pour une langue qui commence par `fr`, en anglais sinon : la salutation, qui envoie la
 carte, le message, la valeur, le code, l'échéance d'une carte qui en a une, et un rappel que quiconque a le code peut
 dépenser la carte. Il a une partie texte brut et une partie HTML qui disent la même chose, sans image, lien ni pistage.
 
-**Le code vaut de l'argent.** Quand l'application dirige `SendEmailMessage` vers un transport Messenger asynchrone, le
-courriel y attend, code compris, jusqu'à son envoi : dirigez ces courriels vers un transport synchrone, ou vers un
-transport à qui on peut les confier. Une application qui a ses propres gabarits implémente plutôt
-`Application\Contract\GiftCardCodeSender`, et déclare `GiftCardCodes` avec lui ; elle ne journalise jamais le code.
+**Le code vaut de l'argent : il attend scellé.** Le courriel quitte `MailerGiftCardCodeSender` avec le code scellé,
+dans ses parties et dans l'en-tête `X-Phil-Gift-Card-Code` : XChaCha20-Poly1305 sous une clé dérivée de `secret`, lié à
+l'adresse où va le courriel, `pcsv.v1.xchacha20poly1305.<base64url>`. Quand l'application dirige `SendEmailMessage` vers
+un transport Messenger asynchrone, le message en file, ses reprises et son transport d'échec ne gardent que le code
+scellé. `GiftCardCodeUnsealer`, un écouteur du `MessageEvent` de Mailer, l'ouvre dans le transport qui envoie le
+courriel, avant les écouteurs qui le signent ou le chiffrent, et retire l'en-tête.
+
+- Un code qui ne s'ouvre pas — un autre `secret`, un courriel déplacé vers un autre destinataire, une valeur altérée —
+  fait échouer l'envoi par une `UnexpectedValueException` : Messenger le reprend, puis le garde, scellé, dans son
+  transport d'échec. Changer `secret` pendant que des courriels attendent les y laisse ; remettez l'ancien secret pour
+  les envoyer.
+- L'écouteur s'exécute sur le répartiteur d'événements que FrameworkBundle donne aux transports de Mailer. Un transport
+  construit sans ce répartiteur enverrait la valeur scellée : envoyez ces courriels par le Mailer de l'application
+  seulement.
+
+Une application qui a ses propres gabarits implémente plutôt `Application\Contract\GiftCardCodeSender`, et déclare
+`GiftCardCodes` avec lui ; elle ne journalise jamais le code, et le scelle avec `GiftCardCodeSeal` si ses courriels
+passent par une file.
 
 ### Codes
 

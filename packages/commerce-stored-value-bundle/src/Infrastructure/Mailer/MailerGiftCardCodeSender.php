@@ -18,9 +18,9 @@ use Symfony\Component\Mime\Email;
  * Sends the code of a gift card through Symfony Mailer, in English or in French: a plain-text part and an HTML part
  * that say the same, without image, link or tracking.
  *
- * Symfony Mailer hands the email to Messenger when the application routes `SendEmailMessage` to a transport: the code
- * is then kept in that transport until sent. The application routes these emails to a synchronous transport, or to one
- * it trusts with a code worth money.
+ * The email leaves this class with the code sealed, in its parts and in a header: queued in a Messenger transport, or
+ * kept in its failure transport, it gives no code away. {@see GiftCardCodeUnsealer} opens it in the transport that
+ * sends it.
  */
 final readonly class MailerGiftCardCodeSender implements GiftCardCodeSender
 {
@@ -61,6 +61,7 @@ final readonly class MailerGiftCardCodeSender implements GiftCardCodeSender
 
     public function __construct(
         private MailerInterface $mailer,
+        private GiftCardCodeSeal $seal,
         private string $from,
         private string $shop,
         private ?string $fromName = null,
@@ -86,9 +87,10 @@ final readonly class MailerGiftCardCodeSender implements GiftCardCodeSender
             $paragraphs[] = [$this->text($language, null === $recipient->from ? 'message_anonymous' : 'message', $words), $recipient->message];
         }
 
+        $sealed = $this->seal->seal($card->code, $recipient->email);
         $details = [
             $this->text($language, 'value', ['%value%' => $this->amount($card->card->balance, $language)]),
-            $this->text($language, 'code', ['%code%' => $card->code->toString()]),
+            $this->text($language, 'code', ['%code%' => $sealed]),
         ];
 
         if ($card->card->expiresAt instanceof DateTimeImmutable) {
@@ -98,12 +100,14 @@ final readonly class MailerGiftCardCodeSender implements GiftCardCodeSender
         $paragraphs[] = $details;
         $paragraphs[] = [$this->text($language, 'warning', $words)];
 
-        $this->mailer->send(new Email()
+        $email = new Email()
             ->from(new Address($this->from, $this->fromName ?? ''))
             ->to(new Address($recipient->email, $recipient->name ?? ''))
             ->subject($this->text($language, 'subject_'.$who, $words))
             ->text(implode("\n\n", array_map(static fn (array $lines): string => implode("\n", $lines), $paragraphs))."\n")
-            ->html($this->html($paragraphs, $language)));
+            ->html($this->html($paragraphs, $language));
+        $email->getHeaders()->addTextHeader(GiftCardCodeUnsealer::HEADER, $sealed);
+        $this->mailer->send($email);
     }
 
     /**

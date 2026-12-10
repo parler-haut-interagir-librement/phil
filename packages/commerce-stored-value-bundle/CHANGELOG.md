@@ -17,6 +17,11 @@ The next version is 0.2.4-alpha.
   `MailerGiftCardCodeSender` sends it through Symfony Mailer, in English or in French, as a plain-text part and an HTML
   part without image, link or tracking; it is registered when `code_mail` is enabled, with the address the codes are
   sent from and the name of the shop. `symfony/mailer` is suggested.
+- The code waits sealed while its email is queued: `MailerGiftCardCodeSender` seals it for its recipient with
+  `GiftCardCodeSeal` — XChaCha20-Poly1305, `pcsv.v1.xchacha20poly1305.`, under a key derived from `code_mail.secret`,
+  `%kernel.secret%` by default —, and `GiftCardCodeUnsealer`, a listener of the Mailer's `MessageEvent`, opens it only
+  in the transport that sends the email. A Messenger message, its retries and its failure transport hold no code in
+  clear.
 - The value held on gift cards and store credit at a moment, per currency (LS-10): `StoredValueLiability::at()` sums,
   from the movements up to that moment, the balances of each kind, origin and currency, with the value on cards past
   their expiry apart, in `LiabilityLine`. It reads them through the port `StoredValueLedger`, which

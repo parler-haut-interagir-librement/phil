@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ab32714ed124bff51bb4d342946829a112226988ca25d1ffb4864715c658c36f -->
+<!-- phil-dev source-sha256=d8dc43e126b83dc4d0e9bc342e413161acee3f33f35366c16b71844230140d8c -->
 # Points d'extension
 
 Ce que le module branche dans `phil/commerce-bundle`, et ce qu'une application implémente, configure ou utilise. Les
@@ -58,7 +58,7 @@ mouvements de chaque instrument jusqu'au moment, inclus, en une seule lecture :
 | `gift_card.label` | Le libellé d'une ligne de carte-cadeau dans une commande |
 | `gift_card.tax_category` | La catégorie de taxe d'une carte-cadeau vendue |
 | `gift_card.max_value` | La valeur la plus élevée à laquelle une carte-cadeau est vendue, en unités mineures |
-| `code_mail` | Si les codes sont envoyés par courriel par Symfony Mailer, de quelle adresse, au nom de quelle boutique |
+| `code_mail` | Si les codes sont envoyés par courriel par Symfony Mailer, de quelle adresse, au nom de quelle boutique, scellés avec quel secret jusqu'à l'envoi |
 
 ## Services
 

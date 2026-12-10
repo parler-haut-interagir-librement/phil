@@ -15,12 +15,15 @@ use Phil\CommerceStoredValueBundle\Application\StoredValueGateway;
 use Phil\CommerceStoredValueBundle\Application\StoredValueLiability;
 use Phil\CommerceStoredValueBundle\Application\StoredValuePayments;
 use Phil\CommerceStoredValueBundle\Infrastructure\Doctrine\DoctrineStoredValueRepository;
+use Phil\CommerceStoredValueBundle\Infrastructure\Mailer\GiftCardCodeSeal;
+use Phil\CommerceStoredValueBundle\Infrastructure\Mailer\GiftCardCodeUnsealer;
 use Phil\CommerceStoredValueBundle\Infrastructure\Mailer\MailerGiftCardCodeSender;
 use ReflectionClass;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Symfony\Component\Mailer\Event\MessageEvent;
 use Symfony\Component\Mailer\MailerInterface;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
@@ -78,6 +81,11 @@ final class PhilCommerceStoredValueBundle extends AbstractBundle
                         ->scalarNode('shop')
                             ->info('The name of the shop, as the emails name it.')
                             ->defaultNull()
+                        ->end()
+                        ->scalarNode('secret')
+                            ->info('The secret the codes are sealed with until the transport sends them, under a key derived for this use alone. Changing it leaves the emails still queued unopenable.')
+                            ->defaultValue('%kernel.secret%')
+                            ->cannotBeEmpty()
                         ->end()
                     ->end()
                     ->validate()
@@ -161,8 +169,12 @@ final class PhilCommerceStoredValueBundle extends AbstractBundle
         }
 
         $services = $container->services();
+        $services->set(GiftCardCodeSeal::class)->args([$config['secret'] ?? null]);
+        $services->set(GiftCardCodeUnsealer::class)
+            ->args([service(GiftCardCodeSeal::class)])
+            ->tag('kernel.event_listener', ['event' => MessageEvent::class, 'priority' => GiftCardCodeUnsealer::PRIORITY]);
         $services->set(MailerGiftCardCodeSender::class)
-            ->args([service(MailerInterface::class), $config['from'] ?? null, $config['shop'] ?? null, $config['from_name'] ?? null]);
+            ->args([service(MailerInterface::class), service(GiftCardCodeSeal::class), $config['from'] ?? null, $config['shop'] ?? null, $config['from_name'] ?? null]);
         $services->alias(GiftCardCodeSender::class, MailerGiftCardCodeSender::class);
         $services->set(GiftCardCodes::class)->autowire()->public();
     }

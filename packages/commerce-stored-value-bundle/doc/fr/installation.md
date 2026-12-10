@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a503a454513957f650332e872a04aa1110fad2f2bf9aeaed4af2338551771ad6 -->
+<!-- phil-dev source-sha256=d7adccc97b7f5bb7ce2c67fba8ebbc8106cd42b177bdc90f200cfb4c90974ff4 -->
 # Installation
 
 ## Prérequis
@@ -62,6 +62,7 @@ phil_commerce_stored_value:
         from: ~                   # the address they are sent from, required when enabled
         from_name: ~              # the name beside it
         shop: ~                   # the name of the shop, required when enabled
+        secret: '%kernel.secret%' # what the codes are sealed with until the transport sends them
 ```
 
 Envoyer les codes par courriel demande `symfony/mailer` : voir

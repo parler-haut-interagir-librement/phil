@@ -9,16 +9,18 @@ use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Kernel;
+use Symfony\Component\Mailer\Messenger\SendEmailMessage;
 
 /**
  * An application as small as the module needs: FrameworkBundle, DoctrineBundle on an in-memory SQLite database,
- * the core of commerce and the module — or the module without the core, when a test asks for it.
+ * the core of commerce and the module — or the module without the core, when a test asks for it. With mail, the codes
+ * are sent through Mailer, its emails queued in a Messenger transport that serializes them.
  */
 final class TestKernel extends Kernel
 {
     use MicroKernelTrait;
 
-    public function __construct(string $environment, bool $debug, private readonly bool $withCore = true)
+    public function __construct(string $environment, bool $debug, private readonly bool $withCore = true, private readonly bool $withMail = false)
     {
         parent::__construct($environment, $debug);
     }
@@ -40,13 +42,13 @@ final class TestKernel extends Kernel
     #[Override]
     public function getCacheDir(): string
     {
-        return sys_get_temp_dir().'/phil-commerce-stored-value-bundle-test/'.($this->withCore ? 'core' : 'alone').'/cache';
+        return sys_get_temp_dir().'/phil-commerce-stored-value-bundle-test/'.$this->variant().'/cache';
     }
 
     #[Override]
     public function getLogDir(): string
     {
-        return sys_get_temp_dir().'/phil-commerce-stored-value-bundle-test/'.($this->withCore ? 'core' : 'alone').'/log';
+        return sys_get_temp_dir().'/phil-commerce-stored-value-bundle-test/'.$this->variant().'/log';
     }
 
     private function configureContainer(ContainerConfigurator $container): void
@@ -65,5 +67,21 @@ final class TestKernel extends Kernel
         if ($this->withCore) {
             $container->extension('doctrine', ['dbal' => ['url' => 'sqlite:///:memory:'], 'orm' => []]);
         }
+
+        if ($this->withMail) {
+            $container->extension('framework', [
+                'mailer' => ['dsn' => 'null://null'],
+                'messenger' => [
+                    'transports' => ['async' => 'in-memory://?serialize=true'],
+                    'routing' => [SendEmailMessage::class => 'async'],
+                ],
+            ]);
+            $container->extension('phil_commerce_stored_value', ['code_mail' => ['enabled' => true, 'from' => 'shop@example.com', 'shop' => 'Le Gnome']]);
+        }
+    }
+
+    private function variant(): string
+    {
+        return ($this->withCore ? 'core' : 'alone').($this->withMail ? '-mail' : '');
     }
 }
