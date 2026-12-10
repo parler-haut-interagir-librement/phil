@@ -71,7 +71,7 @@ final class PhilTermsBundle extends AbstractBundle
                 ->scalarNode('clock')->info('Service id of the PSR-20 clock.')->defaultValue('clock')->cannotBeEmpty()->end()
                 ->scalarNode('default_locale')->info("The locale whose text a version shows when it has none in the request's locale.")->defaultValue('en')->cannotBeEmpty()->end()
                 ->arrayNode('locales')->info('The locales the administration asks a text for; the default locale alone by default.')->scalarPrototype()->cannotBeEmpty()->end()->end()
-                ->scalarNode('timezone')->info('The time zone in which the administration reads the moment a version takes effect and shows the moments of the versions; they are kept in UTC.')->defaultValue('UTC')->cannotBeEmpty()->end()
+                ->scalarNode('timezone')->info('The time zone of the site: the administration reads in it the moment a version takes effect and shows the moments of the versions, which are kept in UTC, and a member is reminded once in each of its days.')->defaultValue('UTC')->cannotBeEmpty()->end()
                 ->scalarNode('kit_subdirectory')->info('Where the recipes of the kit are, under the components directory; the subdirectory of "ux_toolkit" when null. To set in an environment without the Toolkit.')->defaultNull()->end()
                 ->arrayNode('policies')
                     ->info('The policies, by key: whether a signed-in member must have accepted the version in force to go on, after how many days an acceptance is asked again, and whether its versions name the licence of the contributions.')

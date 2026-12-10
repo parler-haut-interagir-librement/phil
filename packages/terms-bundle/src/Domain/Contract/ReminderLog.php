@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Phil\TermsBundle\Domain\Contract;
 
 /**
- * The reminders sent, by policy, version, member and day (`YYYY-MM-DD`, in UTC), so that a run delivered twice —
- * two workers, a message Messenger delivers again — reminds a member of a version once a day.
+ * The reminders sent, by policy, version, member and day (`YYYY-MM-DD`, in the site's time zone), so that a run
+ * delivered twice — two workers, a message Messenger delivers again — reminds a member of a version once a day.
  */
 interface ReminderLog
 {

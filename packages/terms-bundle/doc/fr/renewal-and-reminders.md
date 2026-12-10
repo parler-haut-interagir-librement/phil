@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8455e59bf8e3b4d4f85bc1db460813170405a32d6298e6a280606e3d2b8e3b38 -->
+<!-- phil-dev source-sha256=645adf933020b66053f7289fbdf0f1a3eb79ee48184dcb0d30b5cda77bf12e70 -->
 # Renouvellement et rappels
 
 ## Renouvellement
@@ -66,14 +66,16 @@ nouveau après un échec atteint quand même le *handler* une deuxième fois.
 
 ### Un rappel par jour
 
-Le *handler* note chaque rappel dans `phil_terms_reminder` — politique, version, membre et jour, en UTC — avant de
-l'envoyer, et la clé primaire refuse une deuxième note : un membre reçoit le rappel d'une version une fois par jour,
+Le *handler* note chaque rappel dans `phil_terms_reminder` — politique, version, membre et jour, dans le `timezone` de
+la configuration — avant de l'envoyer, et la clé primaire refuse une deuxième note : un membre reçoit le rappel d'une version une fois par jour,
 que l'exécution arrive deux fois de deux *workers* sans verrou partagé, d'une nouvelle livraison de Messenger, ou d'une
 planification plus fréquente qu'un jour. Un lot que le notificateur n'arrive pas à envoyer est libéré, pour que la
 nouvelle tentative l'envoie. Chaque exécution supprime les notes des jours précédents, qu'aucune exécution ne peut
 répéter.
 
-Une exécution commencée avant minuit UTC et livrée de nouveau après compte comme une exécution du jour suivant.
+Une exécution commencée avant minuit de ce fuseau et livrée de nouveau après compte comme une exécution du jour
+suivant : un site en `America/Toronto` rappelle ses membres une fois dans chacun de ses propres jours, et non de 20 h
+ou 19 h au lendemain.
 
 ## Qui est un membre
 

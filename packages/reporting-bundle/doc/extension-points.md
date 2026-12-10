@@ -118,7 +118,7 @@ closed.
 
 ## `ScheduledRunLog`
 
-The period each schedule last queued its report for. Alias it to a service of the application when the workers of the
+The run each schedule last queued its report for: its period and the moment it was due. Alias it to a service of the application when the workers of the
 schedule run on machines that share no directory:
 
 ```yaml
@@ -126,9 +126,9 @@ services:
     Phil\ReportingBundle\Application\Contract\ScheduledRunLog: '@app.reporting.scheduled_runs'
 ```
 
-`claim()` notes the period and says whether it was not the schedule's last one already, atomically: of two workers
-claiming the same period, one gets `true`. `release()` forgets the period only when it is still the schedule's last
-one.
+`claim()` notes the run and says whether it was not the schedule's last one already, atomically: of two workers
+claiming the same run, one gets `true`. `release()` forgets the run only when it is still the schedule's last one. A
+run without a due moment, dispatched by hand, is told apart by its period alone.
 
 ## The rasterizer
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e62a66dbd05ad90b5eac37602b3df21e1cd7dc0d5c3239cde14ced98579d1dab -->
+<!-- phil-dev source-sha256=415c44ee25ca3dde43fbbc7149ef4b42f9dbdb8a0eec6df947e5257723a29123 -->
 # Rapports
 
 ## Une définition
@@ -170,17 +170,20 @@ magasin de verrous partagés, comme Redis ou une base de données, sinon chaque 
 verrou. Un verrou empêche seulement deux *workers* d'envoyer la même exécution : un message que Messenger livre de
 nouveau après un échec atteint quand même le *handler* une deuxième fois.
 
-### Un rapport par période
+### Un rapport par exécution
 
-Le *handler* note, dans `ScheduledRunLog`, la période pour laquelle chaque planification a mis son rapport en file la
-dernière fois, et ne met rien en file pour une période déjà notée : le rapport d'une période est exporté et livré une
-seule fois, que l'exécution arrive deux fois de deux *workers* sans verrou partagé ou d'une nouvelle livraison de
-Messenger. Une tâche qui ne peut pas être mise en file libère sa période, pour que la nouvelle tentative l'y mette. Le
-magasin `directory` garde la dernière période de chaque planification dans un fichier à elle sous `runs/`, écrit sous
-un verrou exclusif ; le magasin `memory` la garde en mémoire.
+Chaque `RunScheduledReport` de la planification porte le moment de son échéance, que Symfony Scheduler donne et
+qu'une exécution livrée de nouveau garde. Le *handler* note, dans `ScheduledRunLog`, l'exécution pour laquelle chaque
+planification a mis son rapport en file la dernière fois — sa période et ce moment —, et ne met rien en file pour une
+exécution déjà notée : le rapport d'une exécution est exporté et livré une seule fois, que l'exécution arrive deux fois
+de deux *workers* sans verrou partagé ou d'une nouvelle livraison de Messenger. Une tâche qui ne peut pas être mise en
+file libère son exécution, pour que la nouvelle tentative l'y mette. Le magasin `directory` garde la dernière exécution
+de chaque planification dans un fichier à elle sous `runs/`, écrit sous un verrou exclusif ; le magasin `memory` la
+garde en mémoire.
 
-Une planification plus fréquente que sa période, comme `every: 1 hour` sur `period: today`, livre donc un seul rapport
-par période : donnez à une planification une période aussi longue que sa fréquence.
+Une planification plus fréquente que sa période, comme `every: 1 hour` sur `period: today`, livre un rapport par
+exécution : celui de la journée jusque-là, toutes les heures. Un `RunScheduledReport` envoyé à la main, sans échéance,
+se distingue par sa seule période.
 
 ## Les livraisons
 

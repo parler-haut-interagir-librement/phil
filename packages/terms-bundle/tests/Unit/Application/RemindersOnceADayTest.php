@@ -101,7 +101,26 @@ final class RemindersOnceADayTest extends TestCase
         self::assertSame([['privacy', 1, ['a', 'b']]], $this->kit->notifier->reminders);
     }
 
-    public function testTheDayIsTheDayInUtc(): void
+    public function testTheDayIsTheDayOfTheSiteTimeZone(): void
+    {
+        $evening = new MockClock('2026-05-01 22:30:00', 'America/Toronto');
+        $handler = new SendTermsRemindersHandler($this->kit->policies, $this->kit->catalog, $this->kit->outstanding(['a', 'b']), $this->kit->notifier, $evening, 14, new DbalReminderLog($this->connection), 'America/Toronto');
+
+        $handler();
+        $evening->modify('+1 hour');
+        $handler();
+
+        self::assertSame([['privacy', 1, ['a', 'b']]], $this->kit->notifier->reminders);
+        self::assertSame(['2026-05-01', '2026-05-01'], $this->connection->fetchFirstColumn('SELECT reminded_on FROM '.TermsTables::REMINDERS));
+
+        $evening->modify('+1 hour');
+        $handler();
+
+        self::assertSame([['privacy', 1, ['a', 'b']], ['privacy', 1, ['a', 'b']]], $this->kit->notifier->reminders);
+        self::assertSame(['2026-05-02', '2026-05-02'], $this->connection->fetchFirstColumn('SELECT reminded_on FROM '.TermsTables::REMINDERS));
+    }
+
+    public function testTheDayIsTheDayInUtcByDefault(): void
     {
         $evening = new MockClock('2026-05-01 22:30:00', 'America/Toronto');
         new SendTermsRemindersHandler($this->kit->policies, $this->kit->catalog, $this->kit->outstanding(['a', 'b']), $this->kit->notifier, $evening, 14, new DbalReminderLog($this->connection))();

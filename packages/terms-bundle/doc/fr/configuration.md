@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7cd7b6387674093a67e113e7426cdc0fd0c1deda409aaa76fc5bd7243159614d -->
+<!-- phil-dev source-sha256=0e19d301e54dff520aba9b206e15e0283e172dcf17639228c6ab7675f7052c18 -->
 # Configuration
 
 Chaque option de `phil_terms`, avec sa valeur par défaut :
@@ -17,8 +17,8 @@ phil_terms:
     # The locales the administration asks a text for; the default locale alone when empty.
     locales: []
 
-    # The time zone in which the administration reads the moment a version takes effect and shows the moments of the
-    # versions; every moment is kept in UTC.
+    # The time zone of the site: the administration reads in it the moment a version takes effect and shows the
+    # moments of the versions, every moment being kept in UTC, and a member is reminded once in each of its days.
     timezone: UTC
 
     # Where the recipes of the kit are, under the components directory; the subdirectory of "ux_toolkit" when null.

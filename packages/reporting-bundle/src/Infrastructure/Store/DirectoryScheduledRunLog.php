@@ -5,15 +5,16 @@ declare(strict_types=1);
 namespace Phil\ReportingBundle\Infrastructure\Store;
 
 use Closure;
+use DateTimeImmutable;
 use Override;
 use Phil\ReportingBundle\Application\Contract\ScheduledRunLog;
 use Phil\ReportingBundle\Domain\ValueObject\Period;
 use RuntimeException;
 
 /**
- * The last period of each schedule in a file of its own, named by the SHA-256 of the schedule's name, in a directory
+ * The last run of each schedule in a file of its own, named by the SHA-256 of the schedule's name, in a directory
  * readable by its owner only. A claim or a release holds an exclusive `flock()` on the file while it reads and writes
- * it, so that of two workers on the same directory only one claims a period. Workers on several hosts share the
+ * it, so that of two workers on the same directory only one claims a run. Workers on several hosts share the
  * directory, as they share the jobs and the exports.
  */
 final readonly class DirectoryScheduledRunLog implements ScheduledRunLog
@@ -28,17 +29,17 @@ final readonly class DirectoryScheduledRunLog implements ScheduledRunLog
     }
 
     #[Override]
-    public function claim(string $schedule, Period $period): bool
+    public function claim(string $schedule, Period $period, ?DateTimeImmutable $dueAt = null): bool
     {
-        $key = ScheduledRunKey::of($period);
+        $key = ScheduledRunKey::of($period, $dueAt);
 
         return $key !== $this->rewrite($schedule, static fn (string $last): ?string => $last === $key ? null : $key);
     }
 
     #[Override]
-    public function release(string $schedule, Period $period): void
+    public function release(string $schedule, Period $period, ?DateTimeImmutable $dueAt = null): void
     {
-        $key = ScheduledRunKey::of($period);
+        $key = ScheduledRunKey::of($period, $dueAt);
 
         $this->rewrite($schedule, static fn (string $last): ?string => $last === $key ? '' : null);
     }

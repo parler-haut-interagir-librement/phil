@@ -20,7 +20,7 @@ was accepted when. The bundle never updates one, and removes them only for an er
 
 ## What a reminder keeps
 
-The scheduled reminders note, in `phil_terms_reminder`, the member, the policy, the version and the day, in UTC, each
+The scheduled reminders note, in `phil_terms_reminder`, the member, the policy, the version and the day, in the site's time zone, each
 reminder was sent, so that a run delivered twice reminds a member once a day. Each run deletes the notes of the days
 before: a note is kept until the next run.
 

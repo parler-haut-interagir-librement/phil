@@ -61,13 +61,14 @@ sending the same run: a message Messenger delivers again after a failure still r
 
 ### Once a day, however many runs
 
-The handler notes each reminder in `phil_terms_reminder` — policy, version, member and day, in UTC — before it sends
-it, and the primary key refuses a second note: a member is reminded of a version once a day, whether the run comes
+The handler notes each reminder in `phil_terms_reminder` — policy, version, member and day, in the `timezone` of the
+configuration — before it sends it, and the primary key refuses a second note: a member is reminded of a version once a day, whether the run comes
 twice from two workers without a shared lock, from a redelivery of Messenger, or from a schedule more frequent than a
 day. A batch the notifier fails to send is released, so that the retry sends it. Each run deletes the notes of the
 days before, which no run can repeat.
 
-A run that starts before midnight UTC and is delivered again after it counts as a run of the next day.
+A run that starts before midnight of that time zone and is delivered again after it counts as a run of the next day:
+a site in `America/Toronto` reminds its members once in each of its own days, not from 20:00 or 19:00 to the next.
 
 ## Who is a member
 

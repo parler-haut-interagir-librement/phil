@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7d9b0adcad76a846c86b84efa7819cafbb7939cdafc18fb54f2bcd2fd002c086 -->
+<!-- phil-dev source-sha256=0f25ce33ccc2a6ee0988747f68347d5fd840182c598cf5cdbbaee8850300814b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,8 +14,8 @@ La prochaine version est la 0.4.0-alpha : une troisième table, `phil_terms_remi
 
 ### Ajouté
 
-- Un membre reçoit le rappel d'une version une fois par jour, en UTC, quel que soit le nombre de livraisons de
-  l'exécution planifiée — deux *workers* sans verrou partagé, un message que Messenger livre de nouveau, une
+- Un membre reçoit le rappel d'une version une fois par jour du fuseau du site, `timezone` de la configuration (UTC par
+  défaut), quel que soit le nombre de livraisons de l'exécution planifiée — deux *workers* sans verrou partagé, un message que Messenger livre de nouveau, une
   planification plus fréquente qu'un jour. `SendTermsRemindersHandler` réserve chaque lot dans `ReminderLog`, le
   nouveau port, avant de l'envoyer, n'envoie qu'aux membres pas encore réservés ce jour-là, libère le lot quand le
   notificateur échoue pour que la nouvelle tentative l'envoie, et oublie les jours précédents à la fin de l'exécution.
