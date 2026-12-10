@@ -329,7 +329,7 @@ final class PhilMediaBundle extends AbstractBundle
         }
 
         $services->set(MediaLibrary::class)
-            ->args([new Reference($port), new Reference(MediaStorage::class), new Reference(ImageProcessor::class), $clock, $formats, $original, new Reference(MediaReferences::class), $placeholder, $purifier, $sourceTypes])
+            ->args([new Reference($port), new Reference(MediaStorage::class), new Reference(ImageProcessor::class), $clock, $formats, $original, new Reference(MediaReferences::class), $placeholder, $purifier, $sourceTypes, new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)])
             ->public();
         // The policy of user content, when phil/browser-security-bundle is enabled.
         $services->set(MediaController::class)

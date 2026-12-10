@@ -6,6 +6,16 @@ All notable changes to `phil/search-loupe` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- A PSR-3 logger, the fourth argument of `LoupeIndex`, hears of an old directory of Loupe's files that cannot be
+  deleted after a rebuild or a change of fields: a warning with the directory's path and the index. `psr/log` is now
+  required. Without a logger, the directory still stays behind unreported.
+
 ## 0.1.4-alpha - 2026-12-08
 
 ### Changed

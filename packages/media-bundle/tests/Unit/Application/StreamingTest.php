@@ -18,8 +18,12 @@ use Phil\MediaBundle\Tests\Unit\Fixtures\Database;
 use Phil\MediaBundle\Tests\Unit\Fixtures\Images;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\AbstractLogger;
+use Psr\Log\LoggerInterface;
 use RuntimeException;
+use Stringable;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Filesystem\Exception\IOException;
 
 #[CoversClass(MediaLibrary::class)]
 #[CoversClass(MediaStreams::class)]
@@ -141,9 +145,60 @@ final class StreamingTest extends TestCase
         }
     }
 
-    private function library(MediaStorage $storage): MediaLibrary
+    public function testAFailedCopyThatCannotBeRemovedIsLoggedAndTheCopysFailureThrown(): void
     {
-        return new MediaLibrary(new DoctrineMediaRepository(Database::entityManager()), $storage, new GdImageProcessor(), new MockClock(new DateTimeImmutable('2026-11-14 12:00 UTC')));
+        stream_wrapper_register('phil-media-failing', FailingStream::class);
+        $directory = Images::directory();
+        $target = $directory.'/copy.bin';
+        // A folder without write permission keeps the partial copy: its removal fails.
+        FailingStream::$beforeFailing = static function () use ($directory): void {
+            chmod($directory, 0o555);
+        };
+        $logger = new class extends AbstractLogger {
+            /**
+             * @var list<array{mixed, string, array<array-key, mixed>}>
+             */
+            public array $records = [];
+
+            #[Override]
+            public function log($level, string|Stringable $message, array $context = []): void
+            {
+                $this->records[] = [$level, (string) $message, $context];
+            }
+        };
+
+        try {
+            $library = $this->library($this->failingStorage(), $logger);
+            $media = $library->upload(Images::file('x'), 'a.txt');
+
+            try {
+                $library->copyOriginalTo($media, $target);
+                self::fail('The copy succeeded.');
+            } catch (InvalidMedia $invalidMedia) {
+                self::assertSame(\sprintf('The file of %s cannot be copied to "%s".', $media->id, $target), $invalidMedia->getMessage());
+            }
+
+            self::assertFileExists($target);
+            self::assertCount(1, $logger->records);
+            [$level, $message, $context] = $logger->records[0];
+            self::assertSame(['warning', 'The failed copy of {media} could not be removed from {path}.'], [$level, $message]);
+            self::assertSame(['media' => $media->id, 'path' => $target], array_diff_key($context, ['exception' => true]));
+            self::assertInstanceOf(IOException::class, $context['exception'] ?? null);
+
+            unlink($directory.'/copy.bin');
+            $withoutLogger = $this->library($this->failingStorage());
+            $this->expectException(InvalidMedia::class);
+            $withoutLogger->copyOriginalTo($withoutLogger->upload(Images::file('x'), 'a.txt'), $target);
+        } finally {
+            chmod($directory, 0o755);
+            stream_wrapper_unregister('phil-media-failing');
+            FailingStream::$beforeFailing = null;
+        }
+    }
+
+    private function library(MediaStorage $storage, ?LoggerInterface $logger = null): MediaLibrary
+    {
+        return new MediaLibrary(new DoctrineMediaRepository(Database::entityManager()), $storage, new GdImageProcessor(), new MockClock(new DateTimeImmutable('2026-11-14 12:00 UTC')), logger: $logger);
     }
 
     /**

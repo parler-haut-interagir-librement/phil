@@ -17,6 +17,13 @@ final class FailingStream
     public static string $mode = 'false';
 
     /**
+     * Run once before the second read fails, to change the world the failure meets.
+     *
+     * @var (callable(): void)|null
+     */
+    public static $beforeFailing;
+
+    /**
      * @var resource|null
      */
     public $context;
@@ -34,6 +41,10 @@ final class FailingStream
             $this->started = true;
 
             return 'abc';
+        }
+
+        if (null !== self::$beforeFailing) {
+            (self::$beforeFailing)();
         }
 
         if ('throw' === self::$mode) {

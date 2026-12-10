@@ -109,7 +109,9 @@ $library->copyOriginalTo($media, $directory.'/input.mp4'); // to a local path, f
 video. `MediaLibrary::readOriginal()` returns the file as a readable PHP stream positioned at its start, which the
 caller closes; `MediaLibrary::copyOriginalTo()` copies it to a local path, for a tool such as `ffmpeg` that reads files,
 in chunks of bounded size, and closes every stream it opened, the copy failed or not. A path that names a stream
-wrapper (`scheme://`) is refused, the file at the path is replaced, and a copy that fails is removed. A missing file
+wrapper (`scheme://`) is refused, the file at the path is replaced, and a copy that fails is removed; one that cannot
+be removed either is a warning, with the medium and the path, to the PSR-3 logger given to `MediaLibrary` — the
+bundle's `logger` service —, and the copy's failure is still what is thrown. A missing file
 is an `InvalidMedia`, as with `original()`.
 
 `FilesystemStorage` and `FlysystemStorage` stream the file from where it is kept, through `StreamingMediaStorage`; a

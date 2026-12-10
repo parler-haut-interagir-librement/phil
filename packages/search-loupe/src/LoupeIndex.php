@@ -16,6 +16,7 @@ use Phil\SearchBundle\Domain\ValueObject\Document;
 use Phil\SearchBundle\Domain\ValueObject\Index;
 use Phil\SearchBundle\Domain\ValueObject\SearchQuery;
 use Phil\SearchBundle\Domain\ValueObject\SearchResult;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Lock\Exception\ExceptionInterface as LockException;
@@ -47,6 +48,8 @@ use Throwable;
  * The lock is a Symfony Lock named after the directory of the index: a flock file in that directory without a factory
  * of its own, or the factory given, whose store may be shared by every process that writes to the directory. A store
  * without shared locks takes the exclusive lock for writes too: they then run one at a time.
+ *
+ * An old directory that cannot be deleted is left behind and reported to the logger given, a warning with its path.
  */
 final class LoupeIndex implements SearchIndex
 {
@@ -80,6 +83,7 @@ final class LoupeIndex implements SearchIndex
         private readonly LoupeFactoryInterface $factory,
         private readonly ?string $directory = null,
         private readonly ?LockFactory $locks = null,
+        private readonly ?LoggerInterface $logger = null,
     ) {
     }
 
@@ -540,9 +544,10 @@ final class LoupeIndex implements SearchIndex
 
         try {
             new Filesystem()->remove($directory);
-        } catch (IOException) {
+        } catch (IOException $ioException) {
             // A directory left behind is never read again: `phil_search.json` names the one in use. Failing here would
             // undo a rebuild already switched to its new directory.
+            $this->logger?->warning('The old directory {directory} of the search index "{index}" could not be deleted.', ['directory' => $directory, 'index' => $index, 'exception' => $ioException]);
         }
     }
 

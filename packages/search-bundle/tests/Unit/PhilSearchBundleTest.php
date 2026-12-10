@@ -37,6 +37,7 @@ use Symfony\Component\AssetMapper\AssetMapperBundle;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
@@ -162,7 +163,7 @@ final class PhilSearchBundleTest extends TestCase
         self::assertSame(PhilSearchBundle::LOUPE_FACTORY, $container->getDefinition(PhilSearchBundle::LOUPE_FACTORY)->getClass());
         $index = $container->getDefinition(LoupeIndexStub::class);
         self::assertSame(LoupeIndexStub::class, $index->getClass());
-        self::assertEquals([new Reference(PhilSearchBundle::LOUPE_FACTORY), '/srv/search'], $index->getArguments());
+        self::assertEquals([new Reference(PhilSearchBundle::LOUPE_FACTORY), '/srv/search', null, new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $index->getArguments());
         self::assertSame(LoupeIndexStub::class, (string) $container->getAlias(SearchIndex::class));
         self::assertFalse($container->hasDefinition(DbalSearchIndex::class));
         self::assertFalse($container->hasDefinition(SearchSchemaListener::class));

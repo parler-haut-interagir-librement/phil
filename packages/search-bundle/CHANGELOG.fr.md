@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fc42b0089c855dea4c51b654ee3ed1129089c3a0a3c348848a025bd32bddbc2a -->
+<!-- phil-dev source-sha256=332224c03dc733e56ad306d08d77af99aa10d8059a5f1437fd9ab8f661189ac4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,9 +11,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.3.1-alpha.
 
-Développement seulement.
-
 ### Modifié
+
+- `adapter: loupe` donne à `LoupeIndex` le service `logger`, quand il y en a un, en quatrième argument : avec
+  `phil/search-loupe` 0.2, un ancien répertoire qui ne peut être supprimé devient un avertissement dans le journal.
 
 - Les dépendances de développement acceptent `phil/outbox` 0.3, la version mineure de sa branche principale et aucune
   plus ancienne, pour que le paquet s'installe seul à côté de ce paquet.
