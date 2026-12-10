@@ -218,8 +218,21 @@ abstract class DbalStoreTestCase extends TestCase
         $other = $this->easyRead->draft('bob', $this->page, 'r1', Level::PlainLanguage, 'en', $this->audience, 'One.');
         $this->easyRead->withdraw('ana', $other->id, 'Plus utile.');
 
+        $untouched = $this->easyRead->draft('léa', $this->page, 'r1', Level::PlainLanguage, 'fr-CA', $this->audience, self::PLAIN);
+        $this->easyRead->revise('zoé', $untouched->id, self::PLAIN.' Bonne journée.');
+        $this->easyRead->submit($untouched->id);
+        $this->easyRead->review('yan', $untouched->id, ReviewerRole::Editor, false, 'Pas encore.');
+
+        $gone = $this->easyRead->draft('léa', $this->page, 'r1', Level::EasyRead, 'fr-CA', $this->audience, 'Lisez la lettre.');
+        $this->easyRead->withdraw('zoé', $gone->id, 'Plus utile.');
+
         $this->easyRead->forgetMember('ana');
         $this->easyRead->forgetMember('bob');
+
+        $kept = $this->store->find($untouched->id);
+        self::assertNotNull($kept);
+        self::assertSame(['léa', 'zoé', 'yan'], [$kept->author, $kept->revisedBy, $kept->reviews[0]->reviewer]);
+        self::assertSame('zoé', $this->store->find($gone->id)?->withdrawnBy);
 
         $forgotten = $this->store->find($version->id);
         self::assertNotNull($forgotten);

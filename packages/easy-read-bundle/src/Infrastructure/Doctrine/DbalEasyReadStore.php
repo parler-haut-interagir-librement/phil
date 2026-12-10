@@ -105,7 +105,10 @@ final readonly class DbalEasyReadStore implements EasyReadStoreInterface
     #[Override]
     public function versionsOf(ContentRef $content, int $limit, int $offset): array
     {
-        return $this->versionsWhere('content_type = ? AND content_id = ?', [$content->type, $content->id], $limit, $offset);
+        return $this->versionsOfQuery(
+            $this->connection->getDatabasePlatform()->modifyLimitQuery($this->select('content_type = ? AND content_id = ?'), $limit, $offset),
+            [$content->type, $content->id],
+        );
     }
 
     #[Override]
@@ -146,16 +149,33 @@ final readonly class DbalEasyReadStore implements EasyReadStoreInterface
     }
 
     /**
-     * The versions a condition selects, in the order they were created, each with the reviews of its current round.
+     * @param list<string> $parameters
+     *
+     * @return list<Version>
+     */
+    private function versionsWhere(string $condition, array $parameters): array
+    {
+        return $this->versionsOfQuery($this->select($condition), $parameters);
+    }
+
+    /**
+     * The query of the versions that meet a condition, oldest first.
+     */
+    private function select(string $condition): string
+    {
+        return 'SELECT '.self::COLUMNS.' FROM '.$this->versions.' WHERE '.$condition.' ORDER BY created_at, id';
+    }
+
+    /**
+     * The versions a query of select() reads, each with the reviews of its current round.
      *
      * @param list<string> $parameters
      *
      * @return list<Version>
      */
-    private function versionsWhere(string $condition, array $parameters, ?int $limit = null, int $offset = 0): array
+    private function versionsOfQuery(string $sql, array $parameters): array
     {
-        $sql = 'SELECT '.self::COLUMNS.' FROM '.$this->versions.' WHERE '.$condition.' ORDER BY created_at, id';
-        $rows = $this->connection->fetchAllAssociative(null === $limit ? $sql : $this->connection->getDatabasePlatform()->modifyLimitQuery($sql, $limit, $offset), $parameters);
+        $rows = $this->connection->fetchAllAssociative($sql, $parameters);
 
         if ([] === $rows) {
             return [];

@@ -136,6 +136,26 @@ final class PhilEasyReadBundleTest extends TestCase
         self::assertSame(['long-words'], $checker->check(str_repeat('a', 13).'.', Level::EasyRead, 'fr')->rules());
     }
 
+    public function testTheSmallestLimitsAndOneApprovalOfReadersAreAccepted(): void
+    {
+        $container = $this->load([['store' => 'doctrine', 'panel_approvals' => 1]]);
+
+        self::assertSame(DbalEasyReadStore::class, (string) $container->getAlias(EasyReadStoreInterface::class));
+        self::assertSame(1, $container->getDefinition(EasyRead::class)->getArgument(4));
+
+        $checker = $this->checker([
+            'sentence_length' => ['plain_language' => 1, 'easy_read' => 1],
+            'paragraph_length' => false,
+            'long_words' => false,
+            'capitals' => false,
+            'numbers_as_words' => false,
+            'special_characters' => false,
+        ]);
+
+        self::assertSame([], $checker->check('Lisez.', Level::EasyRead, 'fr')->rules());
+        self::assertSame(['sentence-length'], $checker->check('Lisez la.', Level::PlainLanguage, 'fr')->rules());
+    }
+
     public function testTheVersionsLiveInMemoryForTests(): void
     {
         $container = $this->load([['store' => 'memory', 'panel_approvals' => 2]]);

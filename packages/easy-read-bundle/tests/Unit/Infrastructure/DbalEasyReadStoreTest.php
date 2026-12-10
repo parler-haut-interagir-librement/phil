@@ -11,11 +11,14 @@ use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Schema\Schema;
 use InvalidArgumentException;
+use JsonException;
 use Override;
 use Phil\EasyRead\ContentRef;
+use Phil\EasyRead\Identifier;
 use Phil\EasyRead\Level;
 use Phil\EasyRead\Review;
 use Phil\EasyRead\ReviewerRole;
+use Phil\EasyRead\Text;
 use Phil\EasyReadBundle\Application\Exception\EasyReadBundleExceptionInterface;
 use Phil\EasyReadBundle\Application\Exception\StoredVersionUnreadable;
 use Phil\EasyReadBundle\Application\Exception\ValidationConflict;
@@ -107,6 +110,73 @@ final class DbalEasyReadStoreTest extends DbalStoreTestCase
         self::assertStringContainsString('INDEX club_review_reviewer (reviewer)', $sql);
         self::assertStringContainsString('PRIMARY KEY (version_id, position)', $sql);
         self::assertStringNotContainsString('utf8mb4_bin', implode("\n", EasyReadTables::configure(Schema::editor()->create(), 'club_', new PostgreSQLPlatform())->toSql(new PostgreSQLPlatform())));
+    }
+
+    public function testEachColumnHasItsLengthAndOnlyTheOptionalOnesTakeNull(): void
+    {
+        $sql = implode("\n", EasyReadTables::configure(Schema::editor()->create(), 'club_', new PostgreSQLPlatform())->toSql(new PostgreSQLPlatform()));
+        $member = Identifier::MAX_MEMBER_LENGTH;
+        $line = Text::MAX_LINE;
+
+        foreach ([
+            'id VARCHAR(26) NOT NULL',
+            'content_type VARCHAR(32) NOT NULL',
+            "content_id VARCHAR({$member}) NOT NULL",
+            'level VARCHAR(16) NOT NULL',
+            'locale VARCHAR(35) NOT NULL',
+            "audience VARCHAR({$line}) NOT NULL",
+            'source_fingerprint VARCHAR(128) NOT NULL',
+            "author VARCHAR({$member}) DEFAULT NULL",
+            "revised_by VARCHAR({$member}) DEFAULT NULL",
+            "disclosure VARCHAR({$line}) DEFAULT NULL",
+            'status VARCHAR(16) NOT NULL',
+            "withdrawn_by VARCHAR({$member}) DEFAULT NULL",
+            "withdrawal_reason VARCHAR({$line}) DEFAULT NULL",
+            'validated_slot VARCHAR(64) DEFAULT NULL',
+            'version_id VARCHAR(26) NOT NULL',
+            "reviewer VARCHAR({$member}) DEFAULT NULL",
+            'role VARCHAR(16) NOT NULL',
+        ] as $column) {
+            self::assertStringContainsString($column, $sql);
+        }
+    }
+
+    public function testTheJsonColumnsKeepTheirCharactersAsTheyAre(): void
+    {
+        $id = $this->reviewedDraft();
+
+        self::assertSame(
+            '["Phrases longues","Le français n’est pas leur première langue"]',
+            $this->connection()->fetchOne('SELECT barriers FROM '.EasyReadTables::versions(self::PREFIX).' WHERE id = ?', [$id]),
+        );
+    }
+
+    public function testBarriersNestedDeeperThanAListAreUnreadable(): void
+    {
+        $id = $this->reviewedDraft();
+        $this->connection()->executeStatement('UPDATE '.EasyReadTables::versions(self::PREFIX).' SET barriers = \'[["Long words"]]\'');
+
+        try {
+            $this->store->find($id);
+            self::fail('The row was read.');
+        } catch (StoredVersionUnreadable $storedVersionUnreadable) {
+            self::assertInstanceOf(JsonException::class, $storedVersionUnreadable->getPrevious());
+        }
+    }
+
+    public function testAVersionReadsItsOwnReviewsOnlyAndNothingWhenItIsMissing(): void
+    {
+        $id = $this->reviewedDraft();
+        $this->reviewedDraft();
+        $connection = $this->connection();
+        self::assertInstanceOf(RowAlteringConnection::class, $connection);
+        $connection->readsSinceLastTime();
+
+        self::assertCount(1, $this->store->find($id)->reviews ?? []);
+        self::assertSame([2, 2], $connection->readsSinceLastTime());
+
+        self::assertNull($this->store->find('01J00000000000000000000000'));
+        self::assertSame([1, 0], $connection->readsSinceLastTime());
     }
 
     public function testAnInstantIsWrittenInUtcToTheSecondAndReadBack(): void

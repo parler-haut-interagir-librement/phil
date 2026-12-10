@@ -75,6 +75,7 @@ final class FormsTest extends TestCase
         $view = $this->forms->create(DraftType::class)->createView();
 
         self::assertSame(['fr', 'fr-CA'], $this->choices($view['locale'], 'value'));
+        self::assertSame(['fr', 'fr-CA'], $this->choices($view['locale'], 'label'));
         self::assertSame(['plain-language', 'easy-read'], $this->choices($view['level'], 'value'));
         self::assertSame(['level.plain-language', 'level.easy-read'], $this->choices($view['level'], 'label'));
         self::assertSame('phil_easy_read', $view->vars['translation_domain']);
@@ -181,6 +182,7 @@ final class FormsTest extends TestCase
         $view = $form->createView();
 
         self::assertSame(['capitals', 'every-word'], array_keys($view->children));
+        self::assertSame('phil_easy_read', $view->vars['translation_domain']);
         self::assertSame('rule.capitals', $view['capitals']->vars['label']);
         self::assertSame('phil_easy_read', $view['capitals']->vars['translation_domain']);
         self::assertSame('every-word', $view['every-word']->vars['label']);
