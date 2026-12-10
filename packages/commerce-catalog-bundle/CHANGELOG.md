@@ -25,6 +25,11 @@ The next version is 0.1.5-alpha.
   strikes through beside it the price it would beside the product, without loading the entity.
   `ReferencePrice::baseUntil()` is the rule both share.
 
+### Changed
+
+- Requires `phil/doctrine-behaviours` 0.4.0-alpha, released beside this version; earlier versions are no longer
+  accepted.
+
 ## 0.1.4-alpha - 2026-12-08
 
 ### Security

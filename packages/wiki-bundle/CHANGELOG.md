@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.0-alpha.
+
 ### Added
 
 - `page_protection`: the protections of `phil/page-protection` before the application's policy, through

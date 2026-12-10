@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.3-alpha.
+
 ### Fixed
 
 - When the call on every channel failed, the members of the page held to the centre kept their claims without getting

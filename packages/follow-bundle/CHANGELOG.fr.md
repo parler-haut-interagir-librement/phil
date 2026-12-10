@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=216dd42480ba8f7c361355f3bc262d52065a77aa3cc3082bcee48000d9bf729a -->
+<!-- phil-dev source-sha256=3bb3f9a07139ce501a88e5fd8159fc079bda4509cb0f1ab22478971823c6ec3c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/follow-bundle` sont consignés dans ce fi
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.3-alpha.
 
 ### Corrigé
 

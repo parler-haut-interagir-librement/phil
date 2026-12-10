@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ee507af1f78d37734e0481b43679c103ec2c745e72181627731b42d344d35c35 -->
+<!-- phil-dev source-sha256=8484aceb3f6ced0abab9c7e8af4dc303acc538d81aa0a91c7f3b83423b7362d4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/wiki-bundle` seront consignés dans ce fi
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.0-alpha.
 
 ### Ajouté
 

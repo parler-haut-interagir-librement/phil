@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d7a7f74e0a034748689d00a61c584a0e465450b75563500f77a16cc96998bc86 -->
+<!-- phil-dev source-sha256=db26cd6cb2f1166f5333793e93dabe6608538ec59031e244182db927b9d30c45 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -55,6 +55,8 @@ La prochaine version est la 0.6.0-alpha.
   règle que suit `phil/webauthn-step-up` : les deux comptent parmi les preuves fortes, et l'`amr` d'un jeton
   d'identité dit laquelle c'était.
 - Le bundle exige `phil/webauthn`.
+- Exige `phil/passwords` 0.4.0-alpha, publiée en même temps que cette version, dont le dictionnaire des mots de passe
+  courants est la liste mesurée de SecLists ; les versions antérieures ne sont plus acceptées.
 
 ### Retiré
 

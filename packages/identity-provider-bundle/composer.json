@@ -30,7 +30,7 @@
         "ext-sodium": "*",
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
-        "phil/passwords": "^0.3@dev",
+        "phil/passwords": "^0.4@dev",
         "phil/rate-limit": "^0.1@dev",
         "phil/safe-http": "^0.3.0@dev",
         "phil/url": "^0.1.6@dev",

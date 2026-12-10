@@ -51,6 +51,8 @@ The next version is 0.6.0-alpha.
 - A sign-in with a passkey synced between devices records the RFC 8176 proof `swk` instead of `hwk`, the rule
   `phil/webauthn-step-up` follows: both count among the strong proofs, and an ID token's `amr` says which one it was.
 - The bundle requires `phil/webauthn`.
+- Requires `phil/passwords` 0.4.0-alpha, released beside this version, whose dictionary of common passwords is the
+  measured list of SecLists; earlier versions are no longer accepted.
 
 ### Removed
 

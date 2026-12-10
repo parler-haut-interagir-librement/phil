@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.0-alpha.
+
 ### Added
 
 - `BookmarkFiles`: the preview, the import and the export of the Netscape bookmark files of browsers. A note keeps its
