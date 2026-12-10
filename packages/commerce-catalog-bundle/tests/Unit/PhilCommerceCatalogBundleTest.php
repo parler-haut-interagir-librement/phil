@@ -57,6 +57,7 @@ use Phil\TaxonomyBundle\Domain\Repository\TaxonomyRepository;
 use Phil\Url\Url;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Psr\Clock\ClockInterface;
 use ReflectionClass;
@@ -179,6 +180,15 @@ final class PhilCommerceCatalogBundleTest extends TestCase
         $container = $this->load([], ['DoctrineBundle' => DoctrineBundle::class, 'PhilCommerceQuickOrderBundle' => PhilCommerceQuickOrderBundle::class]);
 
         self::assertSame(['gtin'], $container->getDefinition(DbalGtinIndex::class)->getArgument(1));
+        self::assertSame(['gtin'], [DbalGtinIndex::DEFAULT_ATTRIBUTE]);
+    }
+
+    #[RunInSeparateProcess]
+    public function testTheBundleLoadsWithoutTheClassesOfTheQuickOrder(): void
+    {
+        $this->load([]);
+
+        self::assertFalse(class_exists(DbalGtinIndex::class, false));
     }
 
     public function testTheGtinIsReadFromOneAttributeAtLeast(): void
