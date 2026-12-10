@@ -1,6 +1,6 @@
 {
     "name": "phil/webmention-bundle",
-    "description": "Send and receive Webmentions with Symfony, beside ActivityPub: each source verified through phil/safe-http, replies and likes read from microformats2, moderation, and endpoint discovery.",
+    "description": "Send and receive Webmentions in Symfony, beside ActivityPub: sources verified through phil/safe-http, replies and likes read from microformats2, and moderation.",
     "license": "MIT",
     "type": "symfony-bundle",
     "keywords": [

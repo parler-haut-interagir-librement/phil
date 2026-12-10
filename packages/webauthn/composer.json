@@ -1,6 +1,6 @@
 {
     "name": "phil/webauthn",
-    "description": "Passkey verification without a WebAuthn framework: ES256, RS256 and EdDSA keys from COSE or SPKI, bounded CBOR, client and authenticator data, signatures and counters.",
+    "description": "Passkey verification without a WebAuthn framework: ES256, RS256 and EdDSA keys, bounded CBOR, client and authenticator data, signatures and counters.",
     "license": "MIT",
     "type": "library",
     "keywords": [

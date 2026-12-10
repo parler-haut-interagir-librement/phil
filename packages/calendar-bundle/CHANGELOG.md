@@ -6,6 +6,15 @@ All notable changes to `phil/calendar-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.3-alpha.
+
+### Changed
+
+- Requires `phil/doctrine-behaviours` 0.4.0-alpha, released beside this version; earlier versions are no longer
+  accepted.
+
 ## 0.2.2-alpha - 2026-12-08
 
 ### Security

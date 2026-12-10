@@ -1,6 +1,6 @@
 {
     "name": "phil/contact-sync",
-    "description": "Keep an application's contact cards in step with an address book on Nextcloud, iCloud, Fastmail or any CardDAV server: only what changed is read, and a card changed on both sides is kept twice for review.",
+    "description": "Keep contact cards in step with a CardDAV address book (Nextcloud, iCloud, Fastmail): only changes are read; a card changed on both sides is kept twice.",
     "license": "MIT",
     "type": "library",
     "keywords": [

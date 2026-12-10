@@ -168,7 +168,7 @@ rules a change follows.
 | [`phil/geo-bundle`](https://github.com/parler-haut-interagir-librement/geo-bundle) | Stored coordinates, distances in Twig, configured geocoders and nearest-first lists for Symfony applications. |
 | [`phil/contact`](https://github.com/parler-haut-interagir-librement/contact) | Contact cards: names ordered by their culture, emails, phone lines and handles, written as vCard, JSContact and JSON-LD. |
 | [`phil/contact-bundle`](https://github.com/parler-haut-interagir-librement/contact-bundle) | A contact card form, a JSON column, vCard and JSContact downloads, and person names in Twig, for Symfony. |
-| [`phil/contact-sync`](https://github.com/parler-haut-interagir-librement/contact-sync) | Keep an application's contact cards in step with an address book on Nextcloud, iCloud, Fastmail or any CardDAV server: only what changed is read, and a card changed on both sides is kept twice for review. |
+| [`phil/contact-sync`](https://github.com/parler-haut-interagir-librement/contact-sync) | Keep contact cards in step with a CardDAV address book (Nextcloud, iCloud, Fastmail): only changes are read; a card changed on both sides is kept twice. |
 | [`phil/short-link-bundle`](https://github.com/parler-haut-interagir-librement/short-link-bundle) | Short links on your own domains, with QR codes, dates and visit limits, and visits counted without any visitor data. |
 
 ### Site and navigation
@@ -191,7 +191,7 @@ rules a change follows.
 | [`phil/embed-bundle`](https://github.com/parler-haut-interagir-librement/embed-bundle) | Features other sites embed: a token signed for one origin, frame-ancestors for that origin alone, and a plain link without JavaScript. |
 | [`phil/pwa-bundle`](https://github.com/parler-haut-interagir-librement/pwa-bundle) | An installable site that reads offline, without Workbox: a manifest, a service worker, an offline page and a second screen. |
 | [`phil/announcement-bar`](https://github.com/parler-haut-interagir-librement/announcement-bar) | Show visitors one dated, targeted site announcement at a time, closed until it changes: levels, paths, roles, languages and cache expiry. |
-| [`phil/webmention-bundle`](https://github.com/parler-haut-interagir-librement/webmention-bundle) | Send and receive Webmentions with Symfony, beside ActivityPub: each source verified through phil/safe-http, replies and likes read from microformats2, moderation, and endpoint discovery. |
+| [`phil/webmention-bundle`](https://github.com/parler-haut-interagir-librement/webmention-bundle) | Send and receive Webmentions in Symfony, beside ActivityPub: sources verified through phil/safe-http, replies and likes read from microformats2, and moderation. |
 
 ### Community and events
 
@@ -381,7 +381,7 @@ rules a change follows.
 | [`phil/api-keys-bundle`](https://github.com/parler-haut-interagir-librement/api-keys-bundle) | Access tokens for a public API: hashed and shown once, scoped, expiring, revocable and rotated, checked by Symfony Security. |
 | [`phil/guardian-consent`](https://github.com/parler-haut-interagir-librement/guardian-consent) | Parental consent for members under the age of consent: age brackets per jurisdiction, consent per feature by signed email link, dated proofs and withdrawal. |
 | [`phil/webauthn-step-up`](https://github.com/parler-haut-interagir-librement/webauthn-step-up) | Passkey confirmation before a sensitive action for standalone sites, on Symfony 8.2's sudo mode. |
-| [`phil/webauthn`](https://github.com/parler-haut-interagir-librement/webauthn) | Passkey verification without a WebAuthn framework: ES256, RS256 and EdDSA keys from COSE or SPKI, bounded CBOR, client and authenticator data, signatures and counters. |
+| [`phil/webauthn`](https://github.com/parler-haut-interagir-librement/webauthn) | Passkey verification without a WebAuthn framework: ES256, RS256 and EdDSA keys, bounded CBOR, client and authenticator data, signatures and counters. |
 
 ### PHIL UX
 

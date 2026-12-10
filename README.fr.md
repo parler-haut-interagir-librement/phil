@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=20071ff42dbb899bd31047f5225e667c7c0010b49ca003010babada5133e8b2e -->
+<!-- phil-dev source-sha256=2eef09006575edc5d3ffcc8cbf2ba241d1d038ee093b53282d08cc14c05e3dc6 -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -170,7 +170,7 @@ règles que suit un changement.
 | [`phil/geo-bundle`](https://github.com/parler-haut-interagir-librement/geo-bundle) | Des coordonnées stockées, des distances dans Twig, des géocodeurs configurés et des listes triées du plus proche au plus loin pour les applications Symfony. |
 | [`phil/contact`](https://github.com/parler-haut-interagir-librement/contact) | Des fiches de contact : noms ordonnés selon leur culture, courriels, lignes téléphoniques et identifiants, écrits en vCard, JSContact et JSON-LD. |
 | [`phil/contact-bundle`](https://github.com/parler-haut-interagir-librement/contact-bundle) | Un formulaire de fiche de contact, une colonne JSON, des téléchargements vCard et JSContact, et les noms de personnes dans Twig, pour Symfony. |
-| [`phil/contact-sync`](https://github.com/parler-haut-interagir-librement/contact-sync) | Tenir les fiches de contact d'une application au diapason d'un carnet d'adresses sur Nextcloud, iCloud, Fastmail ou tout serveur CardDAV : seul ce qui a changé est lu, et une fiche changée des deux côtés est gardée en double pour revue. |
+| [`phil/contact-sync`](https://github.com/parler-haut-interagir-librement/contact-sync) | Tenir les fiches de contact au diapason d'un carnet d'adresses CardDAV (Nextcloud, iCloud, Fastmail) : seul ce qui a changé est lu ; une fiche changée des deux côtés est gardée en double. |
 | [`phil/short-link-bundle`](https://github.com/parler-haut-interagir-librement/short-link-bundle) | Des liens courts sur vos propres domaines, avec codes QR, dates et plafond de visites, et des visites comptées sans aucune donnée du visiteur. |
 
 ### Site et navigation
@@ -193,7 +193,7 @@ règles que suit un changement.
 | [`phil/embed-bundle`](https://github.com/parler-haut-interagir-librement/embed-bundle) | Des fonctions que d'autres sites intègrent : un jeton signé pour une origine, frame-ancestors pour elle seule, et un lien simple sans JavaScript. |
 | [`phil/pwa-bundle`](https://github.com/parler-haut-interagir-librement/pwa-bundle) | Un site installable qui se lit hors ligne, sans Workbox : manifeste, service worker, page hors ligne et second écran. |
 | [`phil/announcement-bar`](https://github.com/parler-haut-interagir-librement/announcement-bar) | Montrez aux visiteurs une annonce du site à la fois, datée et ciblée, fermée jusqu'à ce qu'elle change : niveaux, chemins, rôles, langues et expiration du cache. |
-| [`phil/webmention-bundle`](https://github.com/parler-haut-interagir-librement/webmention-bundle) | Envoyez et recevez des Webmentions avec Symfony, à côté d'ActivityPub : chaque source vérifiée par phil/safe-http, réponses et mentions j'aime lues dans les microformats2, modération et découverte des points de réception. |
+| [`phil/webmention-bundle`](https://github.com/parler-haut-interagir-librement/webmention-bundle) | Envoyez et recevez des Webmentions avec Symfony, à côté d'ActivityPub : sources vérifiées par phil/safe-http, réponses et mentions j'aime lues dans les microformats2, et modération. |
 
 ### Communauté et événements
 
@@ -383,7 +383,7 @@ règles que suit un changement.
 | [`phil/api-keys-bundle`](https://github.com/parler-haut-interagir-librement/api-keys-bundle) | Des jetons d'accès pour une API publique : conservés en empreinte et montrés une seule fois, à portée limitée, expirants, révocables et renouvelés, vérifiés par Symfony Security. |
 | [`phil/guardian-consent`](https://github.com/parler-haut-interagir-librement/guardian-consent) | Le consentement parental des membres sous l'âge du consentement : tranches d'âge par juridiction, consentement par fonction par lien courriel signé, preuves datées et retrait. |
 | [`phil/webauthn-step-up`](https://github.com/parler-haut-interagir-librement/webauthn-step-up) | La clé d'accès redemandée avant une action sensible pour les sites autonomes, sur le mode sudo de Symfony 8.2. |
-| [`phil/webauthn`](https://github.com/parler-haut-interagir-librement/webauthn) | La vérification des clés d'accès sans cadriciel WebAuthn : clés ES256, RS256 et EdDSA en COSE ou en SPKI, CBOR borné, données client et d'authentificateur, signatures et compteurs. |
+| [`phil/webauthn`](https://github.com/parler-haut-interagir-librement/webauthn) | La vérification des clés d'accès sans cadriciel WebAuthn : clés ES256, RS256 et EdDSA, CBOR borné, données client et d'authentificateur, signatures et compteurs. |
 
 ### PHIL UX
 

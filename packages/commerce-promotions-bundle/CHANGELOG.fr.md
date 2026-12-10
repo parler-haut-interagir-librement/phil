@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5112436a3abb4492267802eddb0bbc25dbe0d2412dbc03d63374e1ce8924db30 -->
+<!-- phil-dev source-sha256=4db59232aca8f67bb8378f3dd36557064a06543863cf9673682fa9b09f597cf9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,15 @@ Tous les changements notables de `phil/commerce-promotions-bundle` sont consign�
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.1.5-alpha.
+
+### Modifié
+
+- Exige `phil/doctrine-behaviours` 0.4.0-alpha, publiée en même temps que cette version ; les versions antérieures ne
+  sont plus acceptées.
+
+## 0.1.4-alpha - 2026-12-08
 
 La prochaine version est la 0.1.4-alpha.
 

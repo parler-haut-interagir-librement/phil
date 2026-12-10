@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=072283fcca786cfa745acb9ff728bdbfcac768b1d7b40a4212fee84b4ae147ca -->
+<!-- phil-dev source-sha256=1fc2b3500c9af9388c97a752ae0113246e3c174e23dfa202958a3091ac47beb5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,15 @@ Tous les changements notables de `phil/doctrine-behaviours-bundle` sont consign�
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.3.2-alpha.
+
+### Modifié
+
+- Exige `phil/doctrine-behaviours` 0.4.0-alpha, publiée en même temps que cette version ; les versions antérieures ne
+  sont plus acceptées.
+
+## 0.3.1-alpha - 2026-12-08
 
 La prochaine version est la 0.3.1-alpha.
 
