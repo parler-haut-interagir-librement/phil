@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6a45eda6aca4da702110219114dbefdb2b0273d4d46061e23aed176250b22310 -->
+<!-- phil-dev source-sha256=20071ff42dbb899bd31047f5225e667c7c0010b49ca003010babada5133e8b2e -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -113,6 +113,7 @@ règles que suit un changement.
 | [`phil/svg-blocks-bundle`](https://github.com/parler-haut-interagir-librement/svg-blocks-bundle) | Des blocs de mathématiques, Mermaid, graphiques et codes QR dans Symfony : dessinés une fois et signés, rendus dans les documents, avec un aperçu en direct et des diagrammes dessinés en arrière-plan. |
 | [`phil/glossary-bundle`](https://github.com/parler-haut-interagir-librement/glossary-bundle) | Expliquez votre jargon là où vos lecteurs le croisent : un glossaire par langue dont les termes mènent à leur définition dans vos textes Symfony, et des graphies à corriger. |
 | [`phil/easy-read`](https://github.com/parler-haut-interagir-librement/easy-read) | Des versions en langage clair et en facile à lire d'un contenu, écrites pour un public nommé, vérifiées par des règles mesurables, et validées par un réviseur et par leurs lecteurs. |
+| [`phil/easy-read-bundle`](https://github.com/parler-haut-interagir-librement/easy-read-bundle) | phil/easy-read dans Symfony : des versions gardées dans Doctrine, des formulaires pour les écrire et les relire, et la version validée affichée à côté de sa source dans Twig. |
 
 ### Formulaires et protection
 

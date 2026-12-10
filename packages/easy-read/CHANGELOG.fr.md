@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0c78180f96937fa111a07e35407b0611468b80f5ccb3167c47be4ea53b78f75a -->
+<!-- phil-dev source-sha256=d316afdc8f21f59e5a5e115fae3d4798b8cef2743bcf0556aa8050948eebdc55 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/easy-read` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Modifié
+
+- `Rule\PassiveVoice` sort des règles par défaut de `Checker` : elle trouve les verbes de mouvement qui prennent
+  « être », comme « il est parti ». Une application qui la veut l'ajoute à sa propre liste de règles.
+- La cible de fuzz `easy-read-check` fait tourner la voix passive à côté des règles par défaut.
 
 ## 0.1.0-alpha - 2026-12-09
 

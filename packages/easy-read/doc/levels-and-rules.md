@@ -29,7 +29,7 @@ whether readers understand is for them to say. The rules read the language of th
 | `sentence-length` | Sentences longer than the limit, in words | 25 | 15 | All |
 | `paragraph-length` | Paragraphs longer than the limit, in sentences or lines | 6 | 5 | All |
 | `long-words` | Words with a run of letters longer than the limit, each once | 15 | 12 | All |
-| `passive-voice` | A form of "être" or "to be" followed by a participle | Yes | Yes | French, English |
+| `passive-voice`, not a default rule | A form of "être" or "to be" followed by a participle | Yes | Yes | French, English |
 | `capitals` | Words in capitals, each once | Acronyms never explained | All of them | All |
 | `numbers-as-words` | Numbers written in words, such as "trois" or "three" | No | Yes | French, English |
 | `special-characters` | The semicolon, `&`, `%`, `§`, `#`, `*`, the ellipsis and brackets | No | Yes | All |
@@ -46,7 +46,8 @@ How the text is read:
   Revenue Agency (CRA)" or "CRA (Canada Revenue Agency)". Easy read finds every word in capitals, explained or not.
 - The **passive voice** is a heuristic on the shape of words: French verbs of motion that take "être" ("il est parti")
   and adjectives that end like a participle are found too, and a justification keeps them. Common words that only look
-  like a participle, such as "ici", "petit", "open" or "often", are left out.
+  like a participle, such as "ici", "petit", "open" or "often", are left out. The rule stays out of the default rules
+  for that reason: an application that wants it adds `Rule\PassiveVoice` to its own list.
 - **Numbers in words** leave out "un", "une" and "one", which are also articles and pronouns, and "neuf", which is also
   "new". A part of a compound counts, as in "vingt-deux".
 
@@ -62,8 +63,8 @@ How the text is read:
 
 ## Changing the rules
 
-`Checker` takes the list of rules to run, in order. Pass the default rules with other limits, leave one out, or add a
-rule of the house style that implements `Contract\RuleInterface`:
+`Checker` takes the list of rules to run, in order. Pass the default rules with other limits, leave one out, add
+`Rule\PassiveVoice`, or add a rule of the house style that implements `Contract\RuleInterface`:
 
 ```php
 use Phil\EasyRead\Checker;

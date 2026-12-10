@@ -11,6 +11,7 @@ use Phil\EasyRead\Exception\InvalidVersion;
 use Phil\EasyRead\Finding;
 use Phil\EasyRead\Level;
 use Phil\EasyRead\Report;
+use Phil\EasyRead\Rule\PassiveVoice;
 use Phil\EasyRead\Rule\SentenceLength;
 use Phil\EasyRead\Tests\Unit\Fixture\CountingRule;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -23,7 +24,7 @@ final class CheckerTest extends TestCase
 {
     public function testTheDefaultRulesRunInOrder(): void
     {
-        self::assertSame(['sentence-length', 'paragraph-length', 'long-words', 'passive-voice', 'capitals', 'numbers-as-words', 'special-characters'], new Checker()->ruleIds());
+        self::assertSame(['sentence-length', 'paragraph-length', 'long-words', 'capitals', 'numbers-as-words', 'special-characters'], new Checker()->ruleIds());
     }
 
     public function testATextIsCheckedRuleByRule(): void
@@ -31,7 +32,7 @@ final class CheckerTest extends TestCase
         $text = "La demande est traitée par le ministère dans un délai de trente jours ouvrables suivant la réception de l'ensemble des documents justificatifs.\n\nLa CNESST vous écrit; merci.";
         $report = new Checker()->check($text, Level::EasyRead, 'fr-CA');
 
-        self::assertSame(['sentence-length', 'long-words', 'passive-voice', 'capitals', 'numbers-as-words', 'special-characters'], $report->rules());
+        self::assertSame(['sentence-length', 'long-words', 'capitals', 'numbers-as-words', 'special-characters'], $report->rules());
         self::assertFalse($report->isClean());
         self::assertSame(Level::EasyRead, $report->level);
         self::assertSame('fr-CA', $report->locale);
@@ -42,7 +43,7 @@ final class CheckerTest extends TestCase
         self::assertSame(13.5, $report->meanSentenceLength());
         self::assertSame(['justificatifs'], array_map(static fn (Finding $finding): string => $finding->excerpt, $report->findingsOf('long-words')));
         self::assertSame([], $report->findingsOf('paragraph-length'));
-        self::assertSame(['passive-voice', 'capitals'], new Checker()->check($text, Level::PlainLanguage, 'fr')->rules());
+        self::assertSame(['capitals'], new Checker()->check($text, Level::PlainLanguage, 'fr')->rules());
     }
 
     public function testAPlainTextIsClean(): void
@@ -79,8 +80,16 @@ final class CheckerTest extends TestCase
 
     public function testTheRulesSeeTheLanguageOfTheLocale(): void
     {
-        self::assertSame(['passive-voice'], new Checker()->check('The form is sent.', Level::PlainLanguage, 'en-CA')->rules());
-        self::assertSame([], new Checker()->check('The form is sent.', Level::PlainLanguage, 'fr-CA')->rules());
+        $checker = new Checker([new PassiveVoice()]);
+
+        self::assertSame(['passive-voice'], $checker->check('The form is sent.', Level::PlainLanguage, 'en-CA')->rules());
+        self::assertSame([], $checker->check('The form is sent.', Level::PlainLanguage, 'fr-CA')->rules());
+    }
+
+    public function testThePassiveVoiceIsLeftOutOfTheDefaultRules(): void
+    {
+        self::assertSame([], new Checker()->check('Il est parti. The form is sent.', Level::PlainLanguage, 'fr')->rules());
+        self::assertSame([], new Checker()->check('The form is sent.', Level::PlainLanguage, 'en')->rules());
     }
 
     public function testAReportKeepsAThousandFindings(): void

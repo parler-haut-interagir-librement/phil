@@ -1,0 +1,19 @@
+{#
+ # A validated version beside its source: a section in the version's language, its level as the heading, the
+ # easy-to-read logo when the version may carry it and the application gave its address, then the text, one paragraph
+ # per block and one line per line.
+ #
+ # Variables: `version`, a Phil\EasyRead\Version; `heading`, the level of the heading, 2 by default.
+ #}
+{% set heading = heading|default(2) %}
+{% set level = version.level.value %}
+{% set logo = phil_easy_read_logo() %}
+<section class="phil-easy-read phil-easy-read--{{ level }}" lang="{{ version.locale }}" aria-labelledby="phil-easy-read-{{ version.id }}">
+    <h{{ heading }} id="phil-easy-read-{{ version.id }}">{{ ('level.' ~ level)|trans({}, 'phil_easy_read', version.locale) }}</h{{ heading }}>
+{% if logo is not null and version.mayCarryEasyReadLogo() %}
+    <img class="phil-easy-read__logo" src="{{ logo }}" alt="{{ 'logo.alt'|trans({}, 'phil_easy_read', version.locale) }}">
+{% endif %}
+{% for paragraph in version.text|split('\n\n')|map(paragraph => paragraph|trim)|filter(paragraph => paragraph is not same as('')) %}
+    <p>{{ paragraph|nl2br }}</p>
+{% endfor %}
+</section>

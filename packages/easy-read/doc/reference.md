@@ -18,7 +18,8 @@ Every public type of the package, with its role.
 | `Document`, `Sentence` | A text read as paragraphs of sentences, each with its words; `parse()`, `sentences()`, `countSentences()`, `countWords()`, `excerpt()`. |
 | `Contract\RuleInterface` | One measurable rule. |
 | `Rule\SentenceLength`, `Rule\ParagraphLength`, `Rule\LongWords` | The measuring rules, each with its `Rule\Limits` by level. |
-| `Rule\PassiveVoice`, `Rule\Capitals`, `Rule\NumbersAsWords`, `Rule\SpecialCharacters` | The other default rules. |
+| `Rule\Capitals`, `Rule\NumbersAsWords`, `Rule\SpecialCharacters` | The other default rules. |
+| `Rule\PassiveVoice` | The passive voice, a rule an application adds to its list. |
 | `Rule\Limits` | The limit of a measuring rule at each level; `at()`. |
 | `Text` | The checks of lines and bodies; `line()`, `body()`. |
 | `Identifier` | The checks of members, content identifiers, versions, locales and fingerprints; `language()`. |
