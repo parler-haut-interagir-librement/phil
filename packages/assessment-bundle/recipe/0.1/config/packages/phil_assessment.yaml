@@ -1,0 +1,8 @@
+# The assessments: see vendor/phil/assessment-bundle/doc/configuration.md for every option.
+phil_assessment:
+    # The seconds after the deadline during which an answer the network delayed is still recorded.
+    grace_seconds: 10
+    roles:
+        # The markers, who mark essays and see every result, and the managers of the bank.
+        grader: ROLE_ASSESSMENT_GRADER
+        manager: ROLE_ASSESSMENT_MANAGER

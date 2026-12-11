@@ -1,0 +1,24 @@
+{#
+ # Every version of a question, the latest first, each as the fields of the exchange format.
+ #
+ # Variables: versions.
+ #}
+{% extends assessment_layout %}
+{%- set domain = 'phil_assessment' -%}
+{% block title %}{{ 'bank.question'|trans({'%id%': versions[0].id}, domain) }}{% endblock %}
+{% block content %}
+<section class="phil-assessment isStack" lang="{{ app.request.locale|default('en') }}">
+    <h1>{{ 'bank.question'|trans({'%id%': versions[0].id}, domain) }}</h1>
+    {%- for question in versions %}
+    <article class="isCard">
+        <h2>{{ 'bank.version_title'|trans({'%version%': question.version}, domain) }}</h2>
+        <p>{{ question.stem }}</p>
+        {%- set shortfall = question.interaction.drawShortfall ?? null %}
+        {%- if shortfall %}
+        <p role="status">{{ 'bank.draw_shortfall'|trans({'%available%': shortfall.available, '%requested%': shortfall.requested}, domain) }}</p>
+        {%- endif %}
+        <pre><code>{{ question.interaction.toArray()|json_encode(constant('JSON_PRETTY_PRINT') b-or constant('JSON_UNESCAPED_UNICODE') b-or constant('JSON_UNESCAPED_SLASHES')) }}</code></pre>
+    </article>
+    {%- endfor %}
+</section>
+{% endblock %}

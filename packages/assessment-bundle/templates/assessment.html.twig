@@ -1,0 +1,47 @@
+{#
+ # An assessment before an attempt: its limits, the person's attempts and the button that starts or resumes one.
+ #
+ # Variables: assessment, attempts, attempts_left, refused, token.
+ #}
+{% extends assessment_layout %}
+{%- set domain = 'phil_assessment' -%}
+{% block title %}{{ assessment.title }}{% endblock %}
+{% block content %}
+<section class="phil-assessment isStack" lang="{{ app.request.locale|default('en') }}">
+    <h1>{{ assessment.title }}</h1>
+    <ul class="phil-assessment__limits">
+        <li>{{ 'assessment.questions'|trans({'%count%': assessment.items|length}, domain) }}</li>
+        {%- if assessment.timeLimit is not null %}
+        <li>{{ 'assessment.time_limit'|trans({'%minutes%': (assessment.timeLimit / 60)|round(0, 'ceil')}, domain) }}</li>
+        {%- endif %}
+        <li>{{ ('assessment.behaviour.' ~ assessment.behaviour.mode.value ~ (assessment.behaviour.certainty ? '.certainty' : ''))|trans({'%tries%': assessment.behaviour.maxTries}, domain) }}</li>
+        {%- if attempts_left is not null %}
+        <li>{{ 'assessment.attempts_left'|trans({'%count%': attempts_left}, domain) }}</li>
+        {%- endif %}
+    </ul>
+    {%- if refused is not null %}
+    <p class="isAlert isWarning" role="alert">{{ refused|trans({}, domain) }}</p>
+    {%- endif %}
+    {%- if attempts is not empty %}
+    <h2>{{ 'assessment.your_attempts'|trans({}, domain) }}</h2>
+    <ul class="phil-assessment__attempts">
+        {%- for attempt in attempts %}
+        <li>
+            {%- if attempt.isEnded() %}
+            <a href="{{ path('phil_assessment_result', {id: attempt.id}) }}">{{ 'assessment.attempt_ended'|trans({'%date%': attempt.startedAt|date('Y-m-d H:i')}, domain) }}</a>
+            <span class="isBadge">{{ ('assessment.end.' ~ attempt.endReason.value)|trans({}, domain) }}</span>
+            {%- else %}
+            <a href="{{ path('phil_assessment_attempt', {id: attempt.id}) }}">{{ 'assessment.attempt_open'|trans({'%date%': attempt.startedAt|date('Y-m-d H:i')}, domain) }}</a>
+            {%- endif %}
+        </li>
+        {%- endfor %}
+    </ul>
+    {%- endif %}
+    {%- if attempts_left is null or attempts_left > 0 or attempts|filter(a => not a.isEnded())|length > 0 %}
+    <form method="post" action="{{ path('phil_assessment_start', {assessment: assessment.id}) }}">
+        <input type="hidden" name="_token" value="{{ token }}">
+        <button type="submit">{{ (attempts|filter(a => not a.isEnded())|length > 0 ? 'assessment.resume' : 'assessment.start')|trans({}, domain) }}</button>
+    </form>
+    {%- endif %}
+</section>
+{% endblock %}

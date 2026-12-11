@@ -1,0 +1,90 @@
+{#
+ # One question: its stimulus when it is the first of it, its stem, its controls named answers[position], the
+ # certainty in certainty-based marking, and the feedback once given. The controls are disabled once the answer is
+ # final; the expected answers are shown only then.
+ #
+ # Variables: item, interactive, ended.
+ #}
+{%- set domain = 'phil_assessment' -%}
+{%- set name = 'answers[' ~ item.position ~ ']' -%}
+{%- set id = 'phil-assessment-q' ~ item.position -%}
+{%- set locked = ended or item.final -%}
+{%- if item.stimulus is not null %}
+<aside class="phil-assessment__stimulus isCard isProse">
+    {%- if item.stimulus.title is not empty %}
+    <h2>{{ item.stimulus.title }}</h2>
+    {%- endif %}
+    <p>{{ item.stimulus.text|nl2br }}</p>
+</aside>
+{%- endif %}
+<fieldset id="{{ id }}" class="phil-assessment__question" aria-describedby="{{ id }}-points"{% if item.refused is not null %} aria-invalid="true"{% endif %}{% if locked %} disabled{% endif %}>
+    <legend>{{ item.position + 1 }}. {{ item.stem }}</legend>
+    <p id="{{ id }}-points" class="isMuted">{{ 'question.points'|trans({'%count%': item.points, '%points%': item.points}, domain) }}{% if interactive and not ended %} · {{ 'question.tries_left'|trans({'%count%': item.triesLeft}, domain) }}{% endif %}</p>
+    {%- if item.refused is not null %}
+    <p class="isAlert isDanger" role="alert">{{ item.refused|trans({}, domain) }}</p>
+    {%- endif %}
+    {%- set p = item.presentation -%}
+    {%- if item.type in ['single_choice', 'multiple_choice'] %}
+    {%- for choice in p.choices %}
+    <label><input type="{{ p.multiple ? 'checkbox' : 'radio' }}" name="{{ name }}{{ p.multiple ? '[]' : '' }}" value="{{ choice.id }}"{% if item.chose(choice.id) %} checked{% endif %}> {{ choice.text }}</label>
+    {%- endfor %}
+    {%- elseif item.type == 'true_false' %}
+    <label><input type="radio" name="{{ name }}" value="true"{% if item.chose('true') %} checked{% endif %}> {{ 'question.true'|trans({}, domain) }}</label>
+    <label><input type="radio" name="{{ name }}" value="false"{% if item.chose('false') %} checked{% endif %}> {{ 'question.false'|trans({}, domain) }}</label>
+    {%- elseif item.type == 'short_answer' %}
+    <label for="{{ id }}-control">{{ 'question.your_answer'|trans({}, domain) }}</label>
+    <input id="{{ id }}-control" type="text" name="{{ name }}" maxlength="{{ p.max_length }}" value="{{ item.answer is iterable ? '' : item.answer }}" autocomplete="off">
+    {%- elseif item.type == 'numeric' %}
+    <label for="{{ id }}-control">{{ 'question.your_number'|trans({}, domain) }}</label>
+    <input id="{{ id }}-control" type="text" inputmode="decimal" name="{{ name }}" value="{{ item.answer is iterable ? '' : item.answer }}" autocomplete="off">
+    {%- elseif item.type == 'matching' %}
+    {%- for premise in p.premises %}
+    <label for="{{ id }}-{{ premise.id }}">{{ premise.text }}</label>
+    <select id="{{ id }}-{{ premise.id }}" name="{{ name }}[{{ premise.id }}]">
+        <option value="">{{ 'question.choose'|trans({}, domain) }}</option>
+        {%- for target in p.targets %}
+        <option value="{{ target.id }}"{% if item.answerFor(premise.id) == target.id %} selected{% endif %}>{{ target.text }}</option>
+        {%- endfor %}
+    </select>
+    {%- endfor %}
+    {%- elseif item.type == 'ordering' %}
+    <p class="isMuted">{{ 'question.ordering_help'|trans({}, domain) }}</p>
+    {%- set count = p.items|length -%}
+    {%- for rank in 1..count %}
+    <label for="{{ id }}-{{ rank }}">{{ 'question.rank'|trans({'%rank%': rank}, domain) }}</label>
+    <select id="{{ id }}-{{ rank }}" name="{{ name }}[]">
+        <option value="">{{ 'question.choose'|trans({}, domain) }}</option>
+        {%- for entry in p.items %}
+        <option value="{{ entry.id }}"{% if item.answer is iterable and (item.answer[rank - 1] ?? null) == entry.id %} selected{% endif %}>{{ entry.text }}</option>
+        {%- endfor %}
+    </select>
+    {%- endfor %}
+    {%- elseif item.type == 'cloze' %}
+    <p class="phil-assessment__cloze">
+        {%- for segment in p.segments -%}
+        {%- if segment.text is defined -%}
+        {{ segment.text }}
+        {%- else -%}
+        <input type="text" name="{{ name }}[{{ segment.gap }}]" value="{{ item.answerFor(segment.gap) }}" aria-label="{{ 'question.gap'|trans({'%gap%': loop.index // 2}, domain) }}" size="12" autocomplete="off">
+        {%- endif -%}
+        {%- endfor -%}
+    </p>
+    {%- elseif item.type == 'essay' %}
+    <label for="{{ id }}-control">{{ 'question.your_text'|trans({}, domain) }}</label>
+    <textarea id="{{ id }}-control" name="{{ name }}" maxlength="{{ p.max_length }}" rows="8">{{ item.answer is iterable ? '' : item.answer }}</textarea>
+    {%- endif %}
+    {%- if item.asksCertainty %}
+    <label for="{{ id }}-certainty">{{ 'question.certainty'|trans({}, domain) }}</label>
+    <select id="{{ id }}-certainty" name="certainty[{{ item.position }}]">
+        {%- for level in 1..3 %}
+        <option value="{{ level }}"{% if item.certainty == level %} selected{% endif %}>{{ ('question.certainty.' ~ level)|trans({}, domain) }}</option>
+        {%- endfor %}
+    </select>
+    {%- endif %}
+    {%- if interactive and not locked %}
+    <button type="submit" name="action" value="check:{{ item.position }}" class="isSecondary" form="phil-assessment-form">{{ 'question.check'|trans({}, domain) }}</button>
+    {%- endif %}
+</fieldset>
+{%- if item.feedback is not null %}
+{{ include('@PhilAssessment/_feedback.html.twig', {item: item}) }}
+{%- endif %}

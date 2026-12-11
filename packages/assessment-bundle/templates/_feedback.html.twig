@@ -1,0 +1,22 @@
+{#
+ # The feedback of a question: whether the last answer was right, the steps of its mark, the feedback of the question
+ # and the expected answers once the answer is final.
+ #
+ # Variables: item.
+ #}
+{%- set domain = 'phil_assessment' -%}
+{%- set feedback = item.feedback -%}
+<div class="phil-assessment__feedback isAlert {{ feedback.full ? 'isSuccess' : (feedback.share == 'pending' ? 'isInfo' : 'isWarning') }}" role="status">
+    <p><strong>{{ (feedback.full ? 'feedback.right' : (feedback.share == 'pending' ? 'feedback.pending' : (feedback.share == '0' ? 'feedback.wrong' : 'feedback.partly')))|trans({}, domain) }}</strong></p>
+    <ul>
+        {%- for step in feedback.steps %}
+        <li>{{ ('step.' ~ step.code)|trans(step.parameters|reduce((carry, value, key) => carry|merge({('%' ~ key ~ '%'): value}), {}), domain) }}</li>
+        {%- endfor %}
+    </ul>
+    {%- if feedback.text is not empty %}
+    <p>{{ feedback.text }}</p>
+    {%- endif %}
+    {%- if item.solution is not null and item.solution is not empty %}
+    {{ include('@PhilAssessment/_solution.html.twig', {item: item}) }}
+    {%- endif %}
+</div>

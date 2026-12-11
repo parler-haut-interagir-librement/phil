@@ -1,0 +1,51 @@
+{#
+ # The markers' page of an assessment: its ended attempts with their totals and what waits for a mark, and the facility
+ # and discrimination of its questions.
+ #
+ # Variables: assessment, ended, statistics.
+ #}
+{% extends assessment_layout %}
+{%- set domain = 'phil_assessment' -%}
+{% block title %}{{ 'grading.title'|trans({'%title%': assessment.title}, domain) }}{% endblock %}
+{% block content %}
+<section class="phil-assessment isStack" lang="{{ app.request.locale|default('en') }}">
+    <h1>{{ 'grading.title'|trans({'%title%': assessment.title}, domain) }}</h1>
+    {%- if ended is empty %}
+    <p>{{ 'grading.none'|trans({}, domain) }}</p>
+    {%- else %}
+    <table>
+        <thead>
+            <tr><th scope="col">{{ 'grading.person'|trans({}, domain) }}</th><th scope="col">{{ 'grading.ended'|trans({}, domain) }}</th><th scope="col">{{ 'grading.total'|trans({}, domain) }}</th><th scope="col">{{ 'grading.state'|trans({}, domain) }}</th></tr>
+        </thead>
+        <tbody>
+            {%- for row in ended %}
+            <tr>
+                <td><a href="{{ path('phil_assessment_grading_attempt', {id: row.attempt.id}) }}">{{ row.attempt.person }}</a></td>
+                <td>{{ row.attempt.endedAt|date('Y-m-d H:i') }} <span class="isBadge">{{ ('assessment.end.' ~ row.attempt.endReason.value)|trans({}, domain) }}</span></td>
+                <td>{{ row.result.total.toString() }} / {{ row.result.maximum.toString() }}</td>
+                <td>{{ (row.result.pending ? 'grading.to_mark' : 'grading.marked')|trans({}, domain) }}</td>
+            </tr>
+            {%- endfor %}
+        </tbody>
+    </table>
+    {%- endif %}
+    {%- if statistics is not empty %}
+    <h2>{{ 'grading.statistics'|trans({}, domain) }}</h2>
+    <table>
+        <thead>
+            <tr><th scope="col">{{ 'grading.question'|trans({}, domain) }}</th><th scope="col">{{ 'grading.attempts'|trans({}, domain) }}</th><th scope="col">{{ 'grading.facility'|trans({}, domain) }}</th><th scope="col">{{ 'grading.discrimination'|trans({}, domain) }}</th></tr>
+        </thead>
+        <tbody>
+            {%- for statistic in statistics %}
+            <tr>
+                <td>{{ statistic.question }} (v{{ statistic.version }})</td>
+                <td>{{ statistic.attempts }}</td>
+                <td>{{ statistic.facility.toString() }}</td>
+                <td>{{ statistic.discrimination is null ? '—' : statistic.discrimination.toString() }}{% if statistic.distinguishesPoorly() %} <span class="isBadge isWarning">{{ 'grading.weak'|trans({}, domain) }}</span>{% endif %}</td>
+            </tr>
+            {%- endfor %}
+        </tbody>
+    </table>
+    {%- endif %}
+</section>
+{% endblock %}

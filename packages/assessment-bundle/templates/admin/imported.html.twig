@@ -1,0 +1,38 @@
+{#
+ # What an import did: the version kept of each question of a document, or the rows of a CSV file created, updated and
+ # refused, with the refused rows to correct; or why nothing was imported.
+ #
+ # Variables: report, result, rejected, error and megabytes, the largest CSV file (optional).
+ #}
+{% extends assessment_layout %}
+{%- set domain = 'phil_assessment' -%}
+{% block title %}{{ 'bank.imported'|trans({}, domain) }}{% endblock %}
+{% block content %}
+<section class="phil-assessment isStack" lang="{{ app.request.locale|default('en') }}">
+    <h1>{{ 'bank.imported'|trans({}, domain) }}</h1>
+    {%- if error is defined %}
+    <p class="isAlert isDanger" role="alert">{{ error|trans({'%megabytes%': megabytes|default(1)}, domain) }}</p>
+    {%- endif %}
+    {%- if report is not null %}
+    <ul>
+        {%- for id, version in report.questions %}
+        <li>{{ 'bank.saved_question'|trans({'%id%': id, '%version%': version}, domain) }}</li>
+        {%- endfor %}
+        {%- for id, version in report.stimuli %}
+        <li>{{ 'bank.saved_stimulus'|trans({'%id%': id, '%version%': version}, domain) }}</li>
+        {%- endfor %}
+        {%- for id in report.assessments %}
+        <li>{{ 'bank.saved_assessment'|trans({'%id%': id}, domain) }}</li>
+        {%- endfor %}
+    </ul>
+    {%- endif %}
+    {%- if result is not null %}
+    <p>{{ 'bank.import_counts'|trans({'%created%': result.created, '%updated%': result.updated, '%refused%': result.rejections|length}, domain) }}</p>
+    {%- endif %}
+    {%- if rejected is not null %}
+    <label for="phil-assessment-rejected">{{ 'bank.rejected_file'|trans({}, domain) }}</label>
+    <textarea id="phil-assessment-rejected" rows="8" readonly>{{ rejected }}</textarea>
+    {%- endif %}
+    <p><a href="{{ path('phil_assessment_bank') }}">{{ 'bank.back'|trans({}, domain) }}</a></p>
+</section>
+{% endblock %}

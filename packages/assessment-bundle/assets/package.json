@@ -1,0 +1,24 @@
+{
+    "name": "@phil/assessment-bundle",
+    "description": "The timer controller: the time left of an attempt counted down from the server's figure, said aloud only at a few moments, the attempt sent at zero",
+    "version": "0.1.0",
+    "license": "MIT",
+    "type": "module",
+    "main": "src/timer_controller.js",
+    "symfony": {
+        "controllers": {
+            "timer": {
+                "main": "src/timer_controller.js",
+                "webpackMode": "eager",
+                "fetch": "eager",
+                "enabled": true
+            }
+        },
+        "importmap": {
+            "@hotwired/stimulus": "^3.0"
+        }
+    },
+    "peerDependencies": {
+        "@hotwired/stimulus": "^3.0"
+    }
+}

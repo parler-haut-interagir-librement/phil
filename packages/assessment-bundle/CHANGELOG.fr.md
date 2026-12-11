@@ -1,0 +1,48 @@
+<!-- phil-dev source-sha256=73e931a56ad9b9015ee1bbf35440bc8d55c8e0ec1909bb8bb9ce68852f6b9896 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/assessment-bundle` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.0-alpha - 2026-12-15
+
+### Ajouté
+
+- `AssessmentTables` et `AssessmentSchemaListener` : les versions des questions et des stimuli, les évaluations, les
+  adaptations et les tentatives dans cinq tables ajoutées au schéma que génère l'ORM, les clés et les identifiants
+  comparés octet par octet sur MySQL et MariaDB.
+- `DbalQuestionBankRepository`, `DbalAssessmentRepository` et `DbalAttemptRepository` : une version écrite une seule
+  fois, une tentative écrite par-dessus sa révision pour que deux requêtes ne s'écrasent jamais l'une l'autre, et
+  ajoutée sous son numéro parmi les tentatives de la personne, unique avec l'évaluation et la personne, pour que deux
+  requêtes qui en commencent une en même temps n'en ajoutent jamais deux.
+- `Attempts` : une tentative commencée ou reprise dans les tentatives permises, jamais plus même quand deux requêtes en
+  commencent une en même temps (la seconde reprend celle que la première a ajoutée), avec l'adaptation de la personne, ses
+  réponses enregistrées comme le dit le comportement, les réponses vides sautées et les réponses refusées signalées par
+  position — dont un choix laissé hors du tirage de la tentative —, fermée à l'échéance du serveur après son délai de
+  grâce.
+- `Marking` et `BankAdministration` : les tentatives notées, les dissertations notées à la main, les tentatives
+  terminées et les statistiques des questions ; les documents du format d'échange importés comme nouvelles versions, les
+  fichiers CSV de questions prévisualisés puis importés par phil/import-wizard avec les lignes refusées à corriger, de
+  1 Mio, 500 lignes et 32 cellules par ligne au plus : un fichier envoyé jamais lu au-delà de 1 Mio et un octet, un
+  fichier plus gros refusé en 413 et un fichier incomplet en 422 avant d'être lu, chaque refus traduit.
+- `AttemptPresenter`, `AttemptView` et `ItemView` : ce que montrent les écrans, les réponses attendues et la rétroaction
+  seulement une fois qu'une réponse est définitive.
+- Les écrans de tentative en Twig, des formulaires simples sans JavaScript, le clavier d'abord, avec les classes du kit
+  PHIL UX, chaque page dans le gabarit `layout.html.twig` ou celui de l'application nommé par `phil_assessment.layout` ;
+  la minuterie Stimulus qui décompte le temps du serveur et ne l'annonce à voix haute qu'à 10, 5 et 1 minute
+  et à la fin.
+- Les pages des correcteurs et l'administration de la banque : résultats, statistiques, dissertations, versions, imports
+  et adaptations.
+- `AssessmentVoter`, `AssessmentGuard` et `CsrfProtectionPass` : qui passe, répond, voit les résultats, note et gère ;
+  un jeton CSRF sur chaque formulaire ; les pages refusées sans protection CSRF ni Security.
+- `AssessmentPrivacy` : les tentatives et les adaptations d'une personne exportées et effacées par les contrats de
+  phil/privacy-bundle.
+- `phil:assessment:import`, les traductions en anglais et en français, chaque nombre avec une forme pour zéro, et la
+  recette Flex.
+- Le test de navigateur des écrans à 375 pixels, avec axe-core et la feuille de style du kit PHIL UX.
+- La documentation dans `doc/` : installation, configuration, écrans de tentative, notation et administration, stockage
+  et vie privée, points d'extension, tests et référence.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.

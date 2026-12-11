@@ -1,0 +1,43 @@
+{#
+ # An attempt as a marker sees it: each answer with its mark, and a form for each essay, with its guidance.
+ #
+ # Variables: view, guidance, refused, token.
+ #}
+{% extends assessment_layout %}
+{%- set domain = 'phil_assessment' -%}
+{%- set result = view.result -%}
+{% block title %}{{ 'grading.attempt'|trans({'%title%': view.title, '%person%': view.attempt.person}, domain) }}{% endblock %}
+{% block content %}
+<section class="phil-assessment isStack" lang="{{ app.request.locale|default('en') }}">
+    <h1>{{ 'grading.attempt'|trans({'%title%': view.title, '%person%': view.attempt.person}, domain) }}</h1>
+    <p>{{ 'result.total'|trans({'%mark%': result.total.toString(), '%maximum%': result.maximum.toString()}, domain) }}</p>
+    {%- if refused is not null %}
+    <p class="isAlert isDanger" role="alert">{{ refused|trans({}, domain) }}</p>
+    {%- endif %}
+    {%- for item in view.items %}
+    {%- set mark = result.items[loop.index0] %}
+    <article class="phil-assessment__result isCard" id="phil-assessment-q{{ item.position }}">
+        <h2>{{ item.position + 1 }}. {{ item.stem }}</h2>
+        {%- if item.type == 'essay' %}
+        {%- if (guidance[item.position] ?? '') is not empty %}
+        <p class="isMuted">{{ 'grading.guidance'|trans({'%guidance%': guidance[item.position]}, domain) }}</p>
+        {%- endif %}
+        <blockquote class="isProse">{{ item.answer is iterable or item.answer is null ? 'grading.no_answer'|trans({}, domain) : item.answer|nl2br }}</blockquote>
+        {%- if item.answer is not null %}
+        <form method="post" action="{{ path('phil_assessment_grading_mark', {id: view.attempt.id}) }}" class="isStack">
+            <input type="hidden" name="_token" value="{{ token }}">
+            <input type="hidden" name="position" value="{{ item.position }}">
+            <label for="phil-assessment-mark-{{ item.position }}">{{ 'grading.mark'|trans({'%maximum%': item.points}, domain) }}</label>
+            <input id="phil-assessment-mark-{{ item.position }}" type="text" inputmode="decimal" name="mark" value="{{ mark.mark is null ? '' : mark.mark.toString() }}" required>
+            <label for="phil-assessment-comment-{{ item.position }}">{{ 'grading.comment'|trans({}, domain) }}</label>
+            <textarea id="phil-assessment-comment-{{ item.position }}" name="comment" rows="3"></textarea>
+            <button type="submit">{{ 'grading.save_mark'|trans({}, domain) }}</button>
+        </form>
+        {%- endif %}
+        {%- else %}
+        <p>{{ mark.isPending() ? 'result.mark_pending'|trans({}, domain) : 'result.mark'|trans({'%mark%': mark.mark.toString(), '%maximum%': mark.maximum.toString()}, domain) }}</p>
+        {%- endif %}
+    </article>
+    {%- endfor %}
+</section>
+{% endblock %}
