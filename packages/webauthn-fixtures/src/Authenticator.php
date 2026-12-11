@@ -2,24 +2,43 @@
 
 declare(strict_types=1);
 
-namespace Phil\Webauthn\Tests\Support;
+namespace Phil\WebauthnFixtures;
 
+use BackedEnum;
+use InvalidArgumentException;
 use OpenSSLAsymmetricKey;
-use Phil\Webauthn\Algorithm;
 use RuntimeException;
+use SodiumException;
 
 /**
- * An authenticator for the tests: it holds a key of each algorithm, writes its public key as COSE and as SPKI, and
- * signs assertions the way a browser and an authenticator would.
+ * An authenticator that holds a key of one algorithm — ES256, RS256 or EdDSA —, writes its public key as COSE and as
+ * SPKI, and answers a sign-in as a browser serializes it, with any part of the answer replaced or tampered with. The
+ * keys are made once per algorithm and process: RSA keys are slow to generate.
  */
 final class Authenticator
 {
+    /** COSE algorithm identifiers (IANA COSE Algorithms registry). */
+    public const int ES256 = -7;
+
+    public const int RS256 = -257;
+
+    public const int EdDSA = -8;
+
+    public readonly int $algorithm;
+
     /** @var array<int, array{string, string}> the private and public halves, by algorithm */
     private static array $keys = [];
 
-    public function __construct(
-        public readonly Algorithm $algorithm = Algorithm::ES256,
-    ) {
+    /**
+     * @param int|BackedEnum $algorithm a COSE identifier, or an enum backed by one
+     */
+    public function __construct(int|BackedEnum $algorithm = self::ES256)
+    {
+        $identifier = $algorithm instanceof BackedEnum ? $algorithm->value : $algorithm;
+
+        $this->algorithm = \in_array($identifier, [self::ES256, self::RS256, self::EdDSA], true)
+            ? $identifier
+            : throw new InvalidArgumentException('ES256 (-7), RS256 (-257) or EdDSA (-8).');
     }
 
     public function cose(): string
@@ -27,9 +46,9 @@ final class Authenticator
         [, $public] = $this->keys();
 
         return match ($this->algorithm) {
-            Algorithm::EdDSA => CborWriter::map([1 => 1, 3 => -8, -1 => 6, -2 => CborWriter::bytes($public)]),
-            Algorithm::ES256 => CborWriter::map([1 => 2, 3 => -7, -1 => 1, -2 => CborWriter::bytes($this->ec()['x']), -3 => CborWriter::bytes($this->ec()['y'])]),
-            Algorithm::RS256 => CborWriter::map([1 => 3, 3 => -257, -1 => CborWriter::bytes($this->rsa()['n']), -2 => CborWriter::bytes($this->rsa()['e'])]),
+            self::EdDSA => CborWriter::map([1 => 1, 3 => -8, -1 => 6, -2 => CborWriter::bytes($public)]),
+            self::ES256 => CborWriter::map([1 => 2, 3 => -7, -1 => 1, -2 => CborWriter::bytes($this->ec()['x']), -3 => CborWriter::bytes($this->ec()['y'])]),
+            default => CborWriter::map([1 => 3, 3 => -257, -1 => CborWriter::bytes($this->rsa()['n']), -2 => CborWriter::bytes($this->rsa()['e'])]),
         };
     }
 
@@ -37,18 +56,15 @@ final class Authenticator
     {
         [, $public] = $this->keys();
 
-        if (Algorithm::EdDSA === $this->algorithm) {
-            return "\x30\x2a\x30\x05\x06\x03\x2b\x65\x70\x03\x21\x00".$public;
-        }
-
-        return self::der($public);
+        // RFC 8410: the SubjectPublicKeyInfo of Ed25519 is a fixed prefix and the 32 bytes of the key.
+        return self::EdDSA === $this->algorithm ? "\x30\x2a\x30\x05\x06\x03\x2b\x65\x70\x03\x21\x00".$public : self::der($public);
     }
 
     public function sign(string $input): string
     {
         [$private] = $this->keys();
 
-        if (Algorithm::EdDSA === $this->algorithm) {
+        if (self::EdDSA === $this->algorithm) {
             return sodium_crypto_sign_detached($input, '' !== $private ? $private : throw new RuntimeException('No key.'));
         }
 
@@ -60,6 +76,8 @@ final class Authenticator
     }
 
     /**
+     * A sign-in answering the challenge, as `PublicKeyCredential.toJSON()` writes it.
+     *
      * @param array<string, mixed>                  $clientData members that replace those of a good answer
      * @param ?callable(array<mixed>): array<mixed> $tamper     changes the answer before it is written
      *
@@ -101,9 +119,26 @@ final class Authenticator
         return ['json' => json_encode($answer, \JSON_THROW_ON_ERROR), 'clientDataJSON' => $clientDataJson, 'authenticatorData' => $authenticatorData];
     }
 
+    /**
+     * Base64url without padding, RFC 4648 section 5, as WebAuthn writes binary members in JSON.
+     */
     public static function encode(string $bytes): string
     {
-        return rtrim(strtr(base64_encode($bytes), '+/', '-_'), '=');
+        return sodium_bin2base64($bytes, \SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING);
+    }
+
+    /**
+     * The DER of a public key written in PEM.
+     *
+     * @throws SodiumException when the body is not base64
+     */
+    public static function der(mixed $pem): string
+    {
+        if (!\is_string($pem)) {
+            throw new RuntimeException('No PEM.');
+        }
+
+        return sodium_base642bin((string) preg_replace('/-----[A-Z ]+-----|\s+/', '', $pem), \SODIUM_BASE64_VARIANT_ORIGINAL);
     }
 
     /**
@@ -111,17 +146,17 @@ final class Authenticator
      */
     private function keys(): array
     {
-        if (isset(self::$keys[$this->algorithm->value])) {
-            return self::$keys[$this->algorithm->value];
+        if (isset(self::$keys[$this->algorithm])) {
+            return self::$keys[$this->algorithm];
         }
 
-        if (Algorithm::EdDSA === $this->algorithm) {
+        if (self::EdDSA === $this->algorithm) {
             $pair = sodium_crypto_sign_keypair();
 
-            return self::$keys[$this->algorithm->value] = [sodium_crypto_sign_secretkey($pair), sodium_crypto_sign_publickey($pair)];
+            return self::$keys[$this->algorithm] = [sodium_crypto_sign_secretkey($pair), sodium_crypto_sign_publickey($pair)];
         }
 
-        $key = openssl_pkey_new(Algorithm::ES256 === $this->algorithm
+        $key = openssl_pkey_new(self::ES256 === $this->algorithm
             ? ['private_key_type' => \OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']
             : ['private_key_type' => \OPENSSL_KEYTYPE_RSA, 'private_key_bits' => 2048]);
 
@@ -131,11 +166,11 @@ final class Authenticator
 
         $details = openssl_pkey_get_details($key);
 
-        if (false === $details || !\is_string($private)) {
+        if (false === $details || !\is_string($private) || !\is_string($details['key'])) {
             throw new RuntimeException('OpenSSL could not read the key.');
         }
 
-        return self::$keys[$this->algorithm->value] = [$private, \is_string($details['key']) ? $details['key'] : throw new RuntimeException('No key.')];
+        return self::$keys[$this->algorithm] = [$private, $details['key']];
     }
 
     /**
@@ -158,18 +193,6 @@ final class Authenticator
         $details = openssl_pkey_get_details($this->publicKey($this->keys()[1]));
 
         return $details['rsa'];
-    }
-
-    /**
-     * The DER of a public key written in PEM.
-     */
-    public static function der(mixed $pem): string
-    {
-        if (!\is_string($pem)) {
-            throw new RuntimeException('No PEM.');
-        }
-
-        return (string) base64_decode((string) preg_replace('/-----[A-Z ]+-----|\s+/', '', $pem), true);
     }
 
     private function publicKey(string $pem): OpenSSLAsymmetricKey

@@ -16,9 +16,9 @@ use Phil\IdentityProviderBundle\Domain\WebAuthn\AttestationType;
 use Phil\IdentityProviderBundle\Domain\WebAuthn\RegisteredCredential;
 use Phil\IdentityProviderBundle\Domain\WebAuthn\RelyingParty;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\AttestationCertificates;
-use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Authenticator;
-use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Cbor;
 use Phil\Webauthn\AuthenticatorData;
+use Phil\WebauthnFixtures\CborEncoder;
+use Phil\WebauthnFixtures\Device;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
@@ -56,7 +56,7 @@ final class AttestationTest extends TestCase
     {
         foreach (['none', 'packed', 'tpm'] as $format) {
             try {
-                $this->party(new AttestationPolicy('direct'))->verifyRegistration(...$this->register(new Authenticator(), static fn (): string => 'a text', $format));
+                $this->party(new AttestationPolicy('direct'))->verifyRegistration(...$this->register(new Device(), static fn (): string => 'a text', $format));
                 self::fail($format);
             } catch (MalformedInput $malformed) {
                 self::assertSame('An attestation statement is a map.', $malformed->getMessage(), $format);
@@ -88,8 +88,8 @@ final class AttestationTest extends TestCase
 
     public function testWithoutConveyanceAStatementIsRecordedNotRead(): void
     {
-        $authenticator = new Authenticator();
-        $broken = $this->register($authenticator, static fn (): array => ['alg' => -7, 'sig' => Cbor::bytes('not a signature')]);
+        $authenticator = new Device();
+        $broken = $this->register($authenticator, static fn (): array => ['alg' => -7, 'sig' => CborEncoder::bytes('not a signature')]);
         $credential = $this->party()->verifyRegistration($broken[0], $broken[1], 'challenge');
 
         self::assertSame(['packed', AttestationType::Unverified], [$credential->attestationFormat, $credential->attestationType]);
@@ -102,15 +102,15 @@ final class AttestationTest extends TestCase
 
     public function testASelfAttestationIsSignedByThePasskey(): void
     {
-        $authenticator = new Authenticator();
+        $authenticator = new Device();
         $direct = $this->party(new AttestationPolicy('direct'));
-        $credential = $direct->verifyRegistration(...$this->register($authenticator, static fn (string $signed, Authenticator $self): array => ['alg' => -7, 'sig' => Cbor::bytes($self->signature($signed))]));
+        $credential = $direct->verifyRegistration(...$this->register($authenticator, static fn (string $signed, Device $self): array => ['alg' => -7, 'sig' => CborEncoder::bytes($self->signature($signed))]));
 
         self::assertSame(['packed', AttestationType::Self], [$credential->attestationFormat, $credential->attestationType]);
 
         foreach ([
-            static fn (string $signed, Authenticator $self): array => ['alg' => -257, 'sig' => Cbor::bytes($self->signature($signed))],
-            static fn (string $signed, Authenticator $self): array => ['alg' => -7, 'sig' => Cbor::bytes($self->signature($signed.'x'))],
+            static fn (string $signed, Device $self): array => ['alg' => -257, 'sig' => CborEncoder::bytes($self->signature($signed))],
+            static fn (string $signed, Device $self): array => ['alg' => -7, 'sig' => CborEncoder::bytes($self->signature($signed.'x'))],
         ] as $statement) {
             try {
                 $direct->verifyRegistration(...$this->register($authenticator, $statement));
@@ -131,10 +131,10 @@ final class AttestationTest extends TestCase
         $trusted = $this->party(new AttestationPolicy('direct', [self::$root['cert']]));
 
         self::mockTime('+40 days');
-        self::assertSame(AttestationType::Unverified, $trusted->verifyRegistration(...$this->register(new Authenticator(), $statement))->attestationType, 'Expired by the clock.');
+        self::assertSame(AttestationType::Unverified, $trusted->verifyRegistration(...$this->register(new Device(), $statement))->attestationType, 'Expired by the clock.');
 
         self::mockTime('-1 day');
-        self::assertSame(AttestationType::Unverified, $trusted->verifyRegistration(...$this->register(new Authenticator(), $statement))->attestationType, 'Not yet valid by the clock.');
+        self::assertSame(AttestationType::Unverified, $trusted->verifyRegistration(...$this->register(new Device(), $statement))->attestationType, 'Not yet valid by the clock.');
     }
 
     public function testACertificateChainReachingATrustedRootIsTrusted(): void
@@ -144,19 +144,19 @@ final class AttestationTest extends TestCase
         $statement = $this->signedBy($leaf['key'], $chain);
         $trusted = $this->party(new AttestationPolicy('direct', [self::$root['cert']]));
 
-        self::assertSame(AttestationType::Trusted, $trusted->verifyRegistration(...$this->register(new Authenticator(), $statement))->attestationType);
-        self::assertSame(AttestationType::Unverified, $this->party(new AttestationPolicy('direct'))->verifyRegistration(...$this->register(new Authenticator(), $statement))->attestationType);
-        self::assertSame(AttestationType::Unverified, $this->party(new AttestationPolicy('direct', [AttestationCertificates::issue(['commonName' => 'Other Root'])['cert'], 'not a certificate']))->verifyRegistration(...$this->register(new Authenticator(), $statement))->attestationType);
-        self::assertSame(AttestationType::Unverified, $trusted->verifyRegistration(...[...$this->register(new Authenticator(), $statement), time() + 40 * 86_400])->attestationType, 'Expired.');
-        self::assertSame(AttestationType::Unverified, $trusted->verifyRegistration(...[...$this->register(new Authenticator(), $statement), time() - 86_400])->attestationType, 'Not yet valid.');
-        self::assertSame(AttestationType::Unverified, $trusted->verifyRegistration(...$this->register(new Authenticator(), $this->signedBy($leaf['key'], [$chain[0]])))->attestationType, 'The intermediate is missing.');
+        self::assertSame(AttestationType::Trusted, $trusted->verifyRegistration(...$this->register(new Device(), $statement))->attestationType);
+        self::assertSame(AttestationType::Unverified, $this->party(new AttestationPolicy('direct'))->verifyRegistration(...$this->register(new Device(), $statement))->attestationType);
+        self::assertSame(AttestationType::Unverified, $this->party(new AttestationPolicy('direct', [AttestationCertificates::issue(['commonName' => 'Other Root'])['cert'], 'not a certificate']))->verifyRegistration(...$this->register(new Device(), $statement))->attestationType);
+        self::assertSame(AttestationType::Unverified, $trusted->verifyRegistration(...[...$this->register(new Device(), $statement), time() + 40 * 86_400])->attestationType, 'Expired.');
+        self::assertSame(AttestationType::Unverified, $trusted->verifyRegistration(...[...$this->register(new Device(), $statement), time() - 86_400])->attestationType, 'Not yet valid.');
+        self::assertSame(AttestationType::Unverified, $trusted->verifyRegistration(...$this->register(new Device(), $this->signedBy($leaf['key'], [$chain[0]])))->attestationType, 'The intermediate is missing.');
 
         $direct = AttestationCertificates::issue(self::LEAF, self::$root, false);
-        self::assertSame(AttestationType::Trusted, $trusted->verifyRegistration(...$this->register(new Authenticator(), $this->signedBy($direct['key'], [AttestationCertificates::der($direct['cert'])])))->attestationType);
+        self::assertSame(AttestationType::Trusted, $trusted->verifyRegistration(...$this->register(new Device(), $this->signedBy($direct['key'], [AttestationCertificates::der($direct['cert'])])))->attestationType);
 
         $notAuthority = AttestationCertificates::issue(['commonName' => 'Not an authority'], self::$root, false);
         $under = AttestationCertificates::issue(self::LEAF, $notAuthority, false);
-        self::assertSame(AttestationType::Unverified, $trusted->verifyRegistration(...$this->register(new Authenticator(), $this->signedBy($under['key'], [AttestationCertificates::der($under['cert']), AttestationCertificates::der($notAuthority['cert'])])))->attestationType);
+        self::assertSame(AttestationType::Unverified, $trusted->verifyRegistration(...$this->register(new Device(), $this->signedBy($under['key'], [AttestationCertificates::der($under['cert']), AttestationCertificates::der($notAuthority['cert'])])))->attestationType);
     }
 
     public function testTheCertificatesAreValidFromTheirFirstToTheirLastSecond(): void
@@ -172,7 +172,7 @@ final class AttestationTest extends TestCase
         self::assertIsInt($root['validFrom_time_t']);
         self::assertIsInt($root['validTo_time_t']);
         $party = $this->party(new AttestationPolicy('direct', [self::$root['cert']]));
-        $at = fn (int $now): AttestationType => $party->verifyRegistration(...[...$this->register(new Authenticator(), $statement), $now])->attestationType;
+        $at = fn (int $now): AttestationType => $party->verifyRegistration(...[...$this->register(new Device(), $statement), $now])->attestationType;
 
         self::assertSame(AttestationType::Trusted, $at(max($times['validFrom_time_t'], $root['validFrom_time_t'])));
         self::assertSame(AttestationType::Trusted, $at($times['validTo_time_t']));
@@ -184,8 +184,8 @@ final class AttestationTest extends TestCase
         self::assertIsArray($lateTimes);
         self::assertIsInt($lateTimes['validTo_time_t']);
         $lateStatement = self::signedBy($late['key'], [AttestationCertificates::der($late['cert'])]);
-        self::assertSame(AttestationType::Trusted, $party->verifyRegistration(...[...$this->register(new Authenticator(), $lateStatement), $root['validTo_time_t']])->attestationType);
-        self::assertSame(AttestationType::Unverified, $party->verifyRegistration(...[...$this->register(new Authenticator(), $lateStatement), $root['validTo_time_t'] + 1])->attestationType, 'The root expired before the leaf.');
+        self::assertSame(AttestationType::Trusted, $party->verifyRegistration(...[...$this->register(new Device(), $lateStatement), $root['validTo_time_t']])->attestationType);
+        self::assertSame(AttestationType::Unverified, $party->verifyRegistration(...[...$this->register(new Device(), $lateStatement), $root['validTo_time_t'] + 1])->attestationType, 'The root expired before the leaf.');
     }
 
     public function testAnAttestationCertificateBreakingTheRulesIsRefused(): void
@@ -199,7 +199,7 @@ final class AttestationTest extends TestCase
 
         foreach ($cases as $case => $certificate) {
             try {
-                $party->verifyRegistration(...$this->register(new Authenticator(), $this->signedBy($certificate['key'], [AttestationCertificates::der($certificate['cert'])])));
+                $party->verifyRegistration(...$this->register(new Device(), $this->signedBy($certificate['key'], [AttestationCertificates::der($certificate['cert'])])));
                 self::fail('Accepted '.$case.'.');
             } catch (VerificationFailed $failed) {
                 self::assertStringContainsString('attestation certificate', $failed->getMessage(), $case);
@@ -209,18 +209,18 @@ final class AttestationTest extends TestCase
         $leaf = AttestationCertificates::issue(self::LEAF, self::$root, false);
 
         try {
-            $party->verifyRegistration(...$this->register(new Authenticator(), $this->signedBy(AttestationCertificates::key(), [AttestationCertificates::der($leaf['cert'])])));
+            $party->verifyRegistration(...$this->register(new Device(), $this->signedBy(AttestationCertificates::key(), [AttestationCertificates::der($leaf['cert'])])));
             self::fail('Accepted a signature of another key.');
         } catch (VerificationFailed $verificationFailed) {
             self::assertStringContainsString('not signed by its certificate', $verificationFailed->getMessage());
         }
 
-        self::assertSame(AttestationType::Unverified, $party->verifyRegistration(...$this->register(new Authenticator(), static fn (): array => ['alg' => -8, 'sig' => Cbor::bytes('s'), 'x5c' => [Cbor::bytes(AttestationCertificates::der($leaf['cert']))]]))->attestationType);
+        self::assertSame(AttestationType::Unverified, $party->verifyRegistration(...$this->register(new Device(), static fn (): array => ['alg' => -8, 'sig' => CborEncoder::bytes('s'), 'x5c' => [CborEncoder::bytes(AttestationCertificates::der($leaf['cert']))]]))->attestationType);
     }
 
     public function testAStatementOutOfShapeIsRefused(): void
     {
-        $authenticator = new Authenticator();
+        $authenticator = new Device();
         $authData = $authenticator->authenticatorData(0x45, self::AAGUID.pack('n', \strlen($authenticator->credentialId)).$authenticator->credentialId.$authenticator->coseKey());
         $data = AuthenticatorData::parse($authData);
         $der = AttestationCertificates::der(self::$root['cert']);
@@ -334,7 +334,7 @@ final class AttestationTest extends TestCase
             openssl_sign($signed, $signature, $key, \OPENSSL_ALGO_SHA256);
             \assert(\is_string($signature));
 
-            return ['alg' => -7, 'sig' => Cbor::bytes($signature), 'x5c' => array_map(Cbor::bytes(...), $chain)];
+            return ['alg' => -7, 'sig' => CborEncoder::bytes($signature), 'x5c' => array_map(CborEncoder::bytes(...), $chain)];
         };
     }
 
@@ -344,11 +344,11 @@ final class AttestationTest extends TestCase
     }
 
     /**
-     * @param Closure(string, Authenticator): mixed $statement
+     * @param Closure(string, Device): mixed $statement
      *
      * @return array{string, string, string} the client data, the attestation object and the challenge
      */
-    private function register(Authenticator $authenticator, Closure $statement, string $format = 'packed'): array
+    private function register(Device $authenticator, Closure $statement, string $format = 'packed'): array
     {
         $json = json_decode($authenticator->registerAttested('challenge', $statement, $format, self::AAGUID), true);
         \assert(\is_array($json) && \is_array($json['response']) && \is_string($json['response']['clientDataJSON']) && \is_string($json['response']['attestationObject']));

@@ -2,11 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Phil\WebauthnStepUp\Tests\Support;
+namespace Phil\WebauthnFixtures;
 
 /**
- * Writes the CBOR the tests feed the package: integers, byte and text strings, arrays and maps. Each method gives the
- * encoded item, so that items nest by concatenation.
+ * Writes CBOR item by item: integers, byte and text strings, arrays and maps. Each method gives the encoded item, so
+ * that items nest by concatenation, and `head()` writes a header alone: for input built by hand, malformed on purpose
+ * included — a count that lies, a length past the end, a map whose keys repeat.
  */
 final class CborWriter
 {

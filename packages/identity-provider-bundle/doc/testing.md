@@ -7,10 +7,11 @@ composer install
 vendor/bin/phpunit --no-configuration tests
 ```
 
-The unit suite, under `tests/Unit`, runs without a kernel, a database or a network: the domain — encodings, TOTP
-against the vectors of RFC 6238, PKCE against those of RFC 7636, keys and JSON Web Signatures, the CBOR reader and the
-WebAuthn checks against a software authenticator —, the application services on memory stores, the stores on SQLite,
-the adapters and the configuration. In the monorepo, Infection holds the package at 100 % of covered mutants.
+The unit suite, under `tests/Unit`, runs without a kernel, a database or a network: the domain — encodings, TOTP against
+the vectors of RFC 6238, PKCE against those of RFC 7636, keys and JSON Web Signatures, the CBOR reader and the WebAuthn
+checks against the software authenticator of phil/webauthn-fixtures —, the application services on memory stores, the
+stores on SQLite, the adapters and the configuration. In the monorepo, Infection holds the package at 100 % of covered
+mutants.
 
 The functional tests, under `tests/Functional`, boot a small application with every module on and play the flows in a
 browser: registration and verification, the lock, the forgotten password, the second step, step-up, passkeys, sessions

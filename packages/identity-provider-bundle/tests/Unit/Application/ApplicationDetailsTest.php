@@ -34,12 +34,12 @@ use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemoryLinkedIdentityRepo
 use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemoryPasskeyRepository;
 use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemorySigningKeyRepository;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\ArrayChallengeStore;
-use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Authenticator;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\CountingAccounts;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\CountingFactors;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\RecordingCipher;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\RecordingSms;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Services;
+use Phil\WebauthnFixtures\Device;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
@@ -529,7 +529,7 @@ final class ApplicationDetailsTest extends TestCase
     }
 
     /**
-     * @return array{Passkeys, Authenticator, Account, ArrayChallengeStore, Services}
+     * @return array{Passkeys, Device, Account, ArrayChallengeStore, Services}
      */
     private function passkeys(): array
     {
@@ -537,7 +537,7 @@ final class ApplicationDetailsTest extends TestCase
         $challenges = new ArrayChallengeStore();
         $passkeys = new Passkeys(new RelyingParty('example.com', 'Example', ['https://example.com']), new InMemoryPasskeyRepository(), $services->accounts, $challenges, $services->journal, $services->clock);
         $account = $services->account();
-        $authenticator = new Authenticator();
+        $authenticator = new Device();
         $options = $passkeys->registrationOptions($account);
         \assert(\is_string($options['challenge']));
         $passkeys->register($account, $authenticator->register($options['challenge']), 'Phone');

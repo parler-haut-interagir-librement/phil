@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Phil\IdentityProviderBundle\Tests\Unit\Fixture;
+namespace Phil\WebauthnFixtures;
 
 use InvalidArgumentException;
 
 /**
- * A CBOR writer for the tests: what an authenticator would send. Integers, byte strings (`Cbor::bytes()`), texts,
- * lists, maps, booleans and null.
+ * Encodes PHP values as CBOR, as an authenticator would send them: integers, byte strings (`CborEncoder::bytes()`),
+ * texts, lists, maps, booleans and null, each header in its shortest form.
  */
-final class Cbor
+final class CborEncoder
 {
     private function __construct()
     {

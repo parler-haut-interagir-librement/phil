@@ -7,9 +7,11 @@ composer install
 vendor/bin/phpunit --no-configuration tests
 ```
 
-The unit suite, under `tests/Unit`, runs without a network nor a browser: the test authenticators in `tests/Support`
-hold ES256, RS256 and EdDSA keys, write them as COSE and as SPKI, and sign as an authenticator would. Each check of
-`Verifier` has a test that breaks it alone. In the monorepo, Infection holds the package at 100 % of covered mutants.
+The unit suite, under `tests/Unit`, runs without a network nor a browser: the authenticators of
+[phil/webauthn-fixtures](https://github.com/parler-haut-interagir-librement/webauthn-fixtures), a development
+requirement, hold ES256, RS256 and EdDSA keys, write them as COSE and as SPKI, and sign as an authenticator would. Each
+check of `Verifier` has a test that breaks it alone. In the monorepo, Infection holds the package at 100 % of covered
+mutants.
 
 ## Fuzz targets
 

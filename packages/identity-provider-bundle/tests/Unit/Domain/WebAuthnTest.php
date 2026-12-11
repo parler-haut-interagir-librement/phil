@@ -10,8 +10,8 @@ use Phil\IdentityProviderBundle\Domain\Exception\MalformedInput;
 use Phil\IdentityProviderBundle\Domain\Exception\VerificationFailed;
 use Phil\IdentityProviderBundle\Domain\WebAuthn\RegisteredCredential;
 use Phil\IdentityProviderBundle\Domain\WebAuthn\RelyingParty;
-use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Authenticator;
-use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Cbor;
+use Phil\WebauthnFixtures\CborEncoder;
+use Phil\WebauthnFixtures\Device;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
@@ -54,7 +54,7 @@ final class WebAuthnTest extends TestCase
     public function testARegistrationAndASignIn(): void
     {
         $party = new RelyingParty('example.com', 'Example', ['https://example.com']);
-        $authenticator = new Authenticator(flags: 0x1D);
+        $authenticator = new Device(flags: 0x1D);
         $response = json_decode($authenticator->register('chal'), true);
         self::assertIsArray($response);
         self::assertIsArray($response['response']);
@@ -81,7 +81,7 @@ final class WebAuthnTest extends TestCase
     public function testAnAuthenticatorWithoutCounterSignsInAgain(): void
     {
         $party = new RelyingParty('example.com', 'Example', ['https://example.com']);
-        $authenticator = new Authenticator(counts: false, flags: 0x01);
+        $authenticator = new Device(counts: false, flags: 0x01);
         [$clientData, $authData, $signature] = $authenticator->assertion('c');
         $assertion = $party->verifyAssertion($clientData, $authData, $signature, 'c', $authenticator->coseKey(), 0);
 
@@ -93,7 +93,7 @@ final class WebAuthnTest extends TestCase
     public function testAClonedAuthenticatorIsRefused(): void
     {
         $party = new RelyingParty('example.com', 'Example', ['https://example.com']);
-        $authenticator = new Authenticator();
+        $authenticator = new Device();
         [$clientData, $authData, $signature] = $authenticator->assertion('c');
 
         foreach ([1, 2] as $stored) {
@@ -105,7 +105,7 @@ final class WebAuthnTest extends TestCase
             }
         }
 
-        $counterless = new Authenticator(counts: false);
+        $counterless = new Device(counts: false);
         [$clientData, $authData, $signature] = $counterless->assertion('c');
         $this->expectException(VerificationFailed::class);
         $party->verifyAssertion($clientData, $authData, $signature, 'c', $counterless->coseKey(), 3);
@@ -114,7 +114,7 @@ final class WebAuthnTest extends TestCase
     public function testASignInIsRefusedForEachBrokenProof(): void
     {
         $party = new RelyingParty('example.com', 'Example', ['https://example.com'], true);
-        $authenticator = new Authenticator(flags: 0x05);
+        $authenticator = new Device(flags: 0x05);
         [$clientData, $authData, $signature] = $authenticator->assertion('c');
         $cases = [
             'signature' => [$clientData, $authData, strrev($signature), 'does not verify'],
@@ -135,7 +135,7 @@ final class WebAuthnTest extends TestCase
 
     public function testASignInThatCannotBeReadIsMalformed(): void
     {
-        $authenticator = new Authenticator();
+        $authenticator = new Device();
         [, $authData, $signature] = $authenticator->assertion('c');
 
         $this->expectException(MalformedInput::class);
@@ -147,16 +147,16 @@ final class WebAuthnTest extends TestCase
     public function testARegistrationIsRefusedForEachBrokenPart(): void
     {
         $party = new RelyingParty('example.com', 'Example', ['https://example.com']);
-        $authenticator = new Authenticator();
+        $authenticator = new Device();
         $clientData = $authenticator->clientData('webauthn.create', 'c');
         $attested = random_bytes(16).pack('n', 3).'abc'.$authenticator->coseKey();
 
         foreach ([
             'too long' => [str_repeat("\x00", 16_385), MalformedInput::class],
-            'not a map' => [Cbor::encode([1]), MalformedInput::class],
-            'no format' => [Cbor::encode(['authData' => Cbor::bytes($authenticator->authenticatorData(0x41, $attested))]), MalformedInput::class],
-            'no credential' => [Cbor::encode(['fmt' => 'none', 'attStmt' => [], 'authData' => Cbor::bytes($authenticator->authenticatorData(0x01))]), VerificationFailed::class],
-            'bad key' => [Cbor::encode(['fmt' => 'none', 'attStmt' => [], 'authData' => Cbor::bytes($authenticator->authenticatorData(0x41, random_bytes(16).pack('n', 3).'abc'.Cbor::encode([1 => 2, 3 => -35])))]), MalformedInput::class],
+            'not a map' => [CborEncoder::encode([1]), MalformedInput::class],
+            'no format' => [CborEncoder::encode(['authData' => CborEncoder::bytes($authenticator->authenticatorData(0x41, $attested))]), MalformedInput::class],
+            'no credential' => [CborEncoder::encode(['fmt' => 'none', 'attStmt' => [], 'authData' => CborEncoder::bytes($authenticator->authenticatorData(0x01))]), VerificationFailed::class],
+            'bad key' => [CborEncoder::encode(['fmt' => 'none', 'attStmt' => [], 'authData' => CborEncoder::bytes($authenticator->authenticatorData(0x41, random_bytes(16).pack('n', 3).'abc'.CborEncoder::encode([1 => 2, 3 => -35])))]), MalformedInput::class],
         ] as $case => [$object, $exception]) {
             try {
                 $party->verifyRegistration($clientData, $object, 'c');
@@ -167,6 +167,6 @@ final class WebAuthnTest extends TestCase
         }
 
         $this->expectException(VerificationFailed::class);
-        $party->verifyRegistration($authenticator->clientData('webauthn.get', 'c'), Cbor::encode(['fmt' => 'none', 'attStmt' => [], 'authData' => Cbor::bytes($authenticator->authenticatorData(0x41, $attested))]), 'c');
+        $party->verifyRegistration($authenticator->clientData('webauthn.get', 'c'), CborEncoder::encode(['fmt' => 'none', 'attStmt' => [], 'authData' => CborEncoder::bytes($authenticator->authenticatorData(0x41, $attested))]), 'c');
     }
 }
