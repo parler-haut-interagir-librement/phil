@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e4acdf2a9cab95c2c22cc07a6120cac02dfb5d846e7c87d53c3d9c0365c9edec -->
+<!-- phil-dev source-sha256=a79dbbe4c94d95de7f86a93c7a8448ecf52c47ef1345be91c4d63d137d5144be -->
 # Intégrer une fonctionnalité
 
 ## Le widget
@@ -44,12 +44,21 @@ final readonly class StaffHours implements AvailabilityInterface
 
 ## Le service d'assistance
 
-Implémentez `Contract\OfflineHandoffInterface` pour relayer un clavardage hors ligne. Le clavardage tourne dans une
-conversation du bundle, comme une demande de `phil/helpdesk-bundle`, pour qu'un service d'assistance puisse prendre la
-conversation telle quelle, sans rien recopier. Le service d'assistance n'ouvre pas encore de demande sur une
-conversation qui existe : d'ici là, le relais prévient l'équipe — une notification, un message dans une boîte
-partagée — avec l'identifiant du clavardage. Le clavardage reste dans la file quoi que fasse le relais ; le premier
-agent qui arrive le prend et le ferme une fois la réponse donnée.
+Avec `phil/helpdesk-bundle` installé, `HelpdeskHandoff` relaie un clavardage hors ligne au service d'assistance : sa
+conversation devient une demande de la file qu'il nomme, par `Helpdesk::adopt()`, sans rien recopier. Les agents de
+cette file répondent depuis leur bureau, et le visiteur lit la réponse dans le clavardage ; le demandeur de la demande
+est le visiteur du clavardage.
+
+```php
+use Phil\LiveChat\HelpdeskHandoff;
+
+$chat = new LiveChat($conversations, $store, $clock, $openingHours, new HelpdeskHandoff($helpdesk, 'support'));
+```
+
+Le clavardage reste dans la file quoi que fasse le relais : un agent qui arrive avant la réponse du service
+d'assistance le prend comme d'habitude. Le clavardage et la demande sont deux vues d'une même conversation, chacune
+fermée de son côté. Sans le service d'assistance, implémentez `Contract\OfflineHandoffInterface` pour prévenir
+l'équipe — une notification, un message dans une boîte partagée — avec l'identifiant du clavardage.
 
 ## Le courriel de transcription
 
@@ -82,5 +91,6 @@ cron. Chaque appel traite cinq cents clavardages au plus ; rappelez-le tant qu'i
 
 Un clavardage ne contient ni adresse ni compte : un participant créé pour lui, un nom si le visiteur en a donné un, et
 l'empreinte d'un jeton. `purge()` rend les clavardages qu'il a retirés : effacez chaque `visitor` des conversations, par
-`phil/privacy-bundle` ou une tâche de l'application, pour que ses messages partent avec lui. Les événements ne portent
-que des identifiants.
+`phil/privacy-bundle` ou une tâche de l'application, pour que ses messages partent avec lui ; un clavardage relayé au
+service d'assistance est aussi une demande, dont l'effacement du service d'assistance retire le demandeur. Les
+événements ne portent que des identifiants.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c56c06f186b954e8527efb0149c120cf6f3238fba6f2fd66703a37a9a806f45c -->
+<!-- phil-dev source-sha256=22f72884ce58faf922576b0021571beae19a998b1bc3b04ed9eb04229624aed0 -->
 # phil/live-chat
 
 **Clavardage en direct entre les visiteurs d'un site et son équipe, sur phil/conversation-bundle : une file, des agents
@@ -36,6 +36,7 @@ et l'envoi des courriels appartiennent à l'application ou à un bundle.
 | L'agent qui tient un clavardage y écrit, le transfère ou le ferme ; un nombre borné de clavardages par agent | Implémenté et testé |
 | Des changements gardés sur la version d'où ils partent, repris trois fois | Implémenté et testé |
 | La disponibilité et le relais hors ligne, derrière deux ports | Implémenté et testé |
+| Le relais hors ligne vers `phil/helpdesk-bundle` : la conversation du clavardage adoptée comme demande, sans rien recopier | Implémenté et testé |
 | Les clavardages inactifs fermés, les clavardages fermés retirés après leur rétention | Implémenté et testé |
 | Les transcriptions, en texte brut, envoyées par courriel un nombre borné de fois, l'adresse jamais gardée ; avec une cible de fuzz | Implémenté et testé |
 | Le nom du visiteur nettoyé et borné, avec une cible de fuzz | Implémenté et testé |
@@ -77,7 +78,8 @@ $chat->close($pass->chat, 'agent-4');
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente avec `ext-filter`, `ext-mbstring` et `ext-sodium`, et `phil/conversation-bundle`.
+PHP 8.5 ou une version plus récente avec `ext-filter`, `ext-mbstring` et `ext-sodium`, et `phil/conversation-bundle` ;
+`phil/helpdesk-bundle` pour le relais au service d'assistance.
 
 ## Contribuer
 

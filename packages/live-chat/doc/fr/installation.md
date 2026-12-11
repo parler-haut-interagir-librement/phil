@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=919ad9a7b28d8aa299a814a375f9ab755d6a9fde56b636dc4305d195beac86a9 -->
+<!-- phil-dev source-sha256=88258d4eefa05af289992a79c6dc6d7dd4f3ab363a2b75a74b4885d12d09b7da -->
 # Installation
 
 ```sh
@@ -36,10 +36,13 @@ bundle :
 # config/services.yaml
 services:
     Phil\LiveChat\Contract\LiveChatStoreInterface: '@App\LiveChat\DoctrineLiveChatStore'
+    Phil\LiveChat\HelpdeskHandoff:
+        arguments:
+            $queue: 'support'
     Phil\LiveChat\LiveChat:
         arguments:
             $availability: '@App\LiveChat\StaffHours'
-            $offline: '@App\LiveChat\HelpdeskHandoff'
+            $offline: '@Phil\LiveChat\HelpdeskHandoff'
             $mailer: '@App\LiveChat\TranscriptMailer'
 ```
 

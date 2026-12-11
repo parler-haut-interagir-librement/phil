@@ -25,9 +25,10 @@ return [
     'deptrac' => [
         // Built on the conversations, as phil/conversation-bundle documents in "Building on the bundle": the library
         // starts and joins conversations through `Conversations` and names them by the bundle's value objects. It never
-        // sees the bundle's infrastructure; its tests build the bundle's DBAL stores on SQLite.
+        // sees the bundle's infrastructure; its tests build the bundle's DBAL stores on SQLite. `HelpdeskHandoff` adopts
+        // the conversation of an offline chat through phil/helpdesk-bundle's `Helpdesk`, in the same way.
         'ruleset' => [
-            'PhilLiveChat' => ['DefaultAllowed', 'PhilConversationBundleDomain', 'PhilConversationBundleApplication'],
+            'PhilLiveChat' => ['DefaultAllowed', 'PhilConversationBundleDomain', 'PhilConversationBundleApplication', 'PhilHelpdeskBundleDomain', 'PhilHelpdeskBundleApplication'],
         ],
     ],
     'docs' => ['public' => true, 'translations' => 'blocking'],

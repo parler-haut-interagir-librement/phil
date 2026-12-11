@@ -34,10 +34,13 @@ In a Symfony application, declare it as a service and let autowiring pass the bu
 # config/services.yaml
 services:
     Phil\LiveChat\Contract\LiveChatStoreInterface: '@App\LiveChat\DoctrineLiveChatStore'
+    Phil\LiveChat\HelpdeskHandoff:
+        arguments:
+            $queue: 'support'
     Phil\LiveChat\LiveChat:
         arguments:
             $availability: '@App\LiveChat\StaffHours'
-            $offline: '@App\LiveChat\HelpdeskHandoff'
+            $offline: '@Phil\LiveChat\HelpdeskHandoff'
             $mailer: '@App\LiveChat\TranscriptMailer'
 ```
 

@@ -43,11 +43,20 @@ final readonly class StaffHours implements AvailabilityInterface
 
 ## The help desk
 
-Implement `Contract\OfflineHandoffInterface` to hand an offline chat on. The chat runs in a conversation of the bundle,
-as a request of `phil/helpdesk-bundle` does, so that a help desk can take the conversation as it is, nothing copied.
-The help desk does not yet open a request on a conversation that exists: until it does, the hand-off tells the staff —
-a notification, a message to a shared inbox — with the chat's identifier. The chat stays in the queue whatever the
-hand-off does; the first agent who comes takes it and closes it once answered.
+With `phil/helpdesk-bundle` installed, `HelpdeskHandoff` hands an offline chat to the help desk: its conversation
+becomes a request of the queue it names, through `Helpdesk::adopt()`, nothing copied. The agents of that queue answer
+from their desk, and the visitor reads the answer in the chat; the request's requester is the chat's visitor.
+
+```php
+use Phil\LiveChat\HelpdeskHandoff;
+
+$chat = new LiveChat($conversations, $store, $clock, $openingHours, new HelpdeskHandoff($helpdesk, 'support'));
+```
+
+The chat stays in the queue whatever the hand-off does: an agent who comes before the help desk answers takes it as
+usual. The chat and the request are two views of one conversation, each closed on its own side. Without the help desk,
+implement `Contract\OfflineHandoffInterface` to tell the staff — a notification, a message to a shared inbox — with the
+chat's identifier.
 
 ## The transcript mail
 
@@ -79,5 +88,5 @@ five hundred chats at most; call it again while it gives back a full batch.
 
 A chat holds no address and no account: a participant made for it, a name if the visitor gave one, and the hash of a
 token. `purge()` gives back the chats it removed: erase each `visitor` from the conversations, through
-`phil/privacy-bundle` or a job of the application's, so that their messages go with them. The events carry identifiers
-only.
+`phil/privacy-bundle` or a job of the application's, so that their messages go with them; a chat handed to the help desk
+is also a request, whose requester the help desk's erasure wipes. The events carry identifiers only.

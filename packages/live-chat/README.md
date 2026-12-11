@@ -32,6 +32,7 @@ in a worker. The widget, the staff pages, the database table and the mailer belo
 | The agent who holds a chat writes in it, transfers it or closes it; a bounded number of chats per agent | Implemented and tested |
 | Changes kept over the version they were made from, tried again three times | Implemented and tested |
 | Availability and offline hand-off, behind two ports | Implemented and tested |
+| The offline hand-off to `phil/helpdesk-bundle`: the chat's conversation adopted as a request, nothing copied | Implemented and tested |
 | Idle chats closed, closed chats removed after their retention | Implemented and tested |
 | Transcripts, as plain text, sent by email a bounded number of times, the address not kept; with a fuzz target | Implemented and tested |
 | The visitor name cleaned and bounded, with a fuzz target | Implemented and tested |
@@ -73,7 +74,8 @@ $chat->close($pass->chat, 'agent-4');
 
 ## Requirements
 
-PHP 8.5 or later with `ext-filter`, `ext-mbstring` and `ext-sodium`, and `phil/conversation-bundle`.
+PHP 8.5 or later with `ext-filter`, `ext-mbstring` and `ext-sodium`, and `phil/conversation-bundle`;
+`phil/helpdesk-bundle` for the hand-off to the help desk.
 
 ## Contributing
 
