@@ -17,7 +17,8 @@ use Phil\Assessment\Score\Decimal;
  * read from attempts and changing nothing. An attempt's strength at a question is its total without that question's
  * mark, so that the question does not rank the attempts it is judged by. The groups are the 27 % of attempts at each
  * end, as for the discrimination, ties ordered by the attempt's identifier; no table below four attempts. Interactive
- * attempts count their first try: the later ones follow the feedback.
+ * attempts count their first try: the later ones follow the feedback. A choice left out of an attempt's draw is
+ * counted only among the attempts that were shown it.
  */
 final class DistractorAnalysis
 {
@@ -55,6 +56,7 @@ final class DistractorAnalysis
                     'rest' => $result->total->minus($result->items[$position]->mark ?? Decimal::zero())->millionths,
                     'attempt' => $attempt->id,
                     'chosen' => [] === $item->tries ? null : self::chosen($item->tries[0]->answer->value),
+                    'shown' => $interaction instanceof ChoiceInteraction ? array_map(static fn (Choice $choice): string => $choice->id, $interaction->shown($attempt->seedFor($item->question))) : null,
                 ];
             }
         }
@@ -77,7 +79,7 @@ final class DistractorAnalysis
                     $choices = [];
 
                     foreach (self::options($interaction) as [$option, $correct]) {
-                        $choices[] = new ChoiceCount($option->id, $option->text, $correct, self::chose($upper, $option->id), self::chose($lower, $option->id));
+                        $choices[] = new ChoiceCount($option->id, $option->text, $correct, self::chose($upper, $option->id), self::chose($lower, $option->id), self::saw($upper, $option->id), self::saw($lower, $option->id));
                     }
 
                     $tables[] = new DistractorTable($id, $version, $count, $group, $choices, self::omitted($upper), self::omitted($lower));
@@ -119,7 +121,7 @@ final class DistractorAnalysis
     }
 
     /**
-     * @param list<array{rest: int, attempt: string, chosen: ?array<string>}> $answers
+     * @param list<array{rest: int, attempt: string, chosen: ?array<string>, shown: ?list<string>}> $answers
      */
     private static function chose(array $answers, string $option): int
     {
@@ -127,7 +129,15 @@ final class DistractorAnalysis
     }
 
     /**
-     * @param list<array{rest: int, attempt: string, chosen: ?array<string>}> $answers
+     * @param list<array{rest: int, attempt: string, chosen: ?array<string>, shown: ?list<string>}> $answers
+     */
+    private static function saw(array $answers, string $option): int
+    {
+        return \count(array_filter($answers, static fn (array $answer): bool => null === $answer['shown'] || \in_array($option, $answer['shown'], true)));
+    }
+
+    /**
+     * @param list<array{rest: int, attempt: string, chosen: ?array<string>, shown: ?list<string>}> $answers
      */
     private static function omitted(array $answers): int
     {

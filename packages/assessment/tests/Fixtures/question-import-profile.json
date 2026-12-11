@@ -107,6 +107,46 @@
             "reference": null
         },
         {
+            "name": "unit",
+            "type": "text",
+            "required": false,
+            "header": "unit",
+            "aliases": [
+                "unité",
+                "units"
+            ],
+            "maxLength": 3,
+            "choices": [],
+            "reference": null
+        },
+        {
+            "name": "equivalent_units",
+            "type": "boolean",
+            "required": false,
+            "header": "equivalent_units",
+            "aliases": [
+                "equivalent units",
+                "unités équivalentes"
+            ],
+            "maxLength": null,
+            "choices": [],
+            "reference": null
+        },
+        {
+            "name": "draw",
+            "type": "integer",
+            "required": false,
+            "header": "draw",
+            "aliases": [
+                "drawn",
+                "tirage",
+                "choix tirés"
+            ],
+            "maxLength": null,
+            "choices": [],
+            "reference": null
+        },
+        {
             "name": "partial_credit",
             "type": "text",
             "required": false,
@@ -121,7 +161,8 @@
             "choices": [
                 "all_or_nothing",
                 "per_part",
-                "right_minus_wrong"
+                "right_minus_wrong",
+                "transitions"
             ],
             "reference": null
         },

@@ -6,6 +6,7 @@ namespace Phil\Assessment\Tests\Unit\Interaction;
 
 use Phil\Assessment\Exception\InvalidAnswer;
 use Phil\Assessment\Exception\InvalidQuestion;
+use Phil\Assessment\Format\Fields;
 use Phil\Assessment\Interaction\MatchingInteraction;
 use Phil\Assessment\Interaction\OrderingInteraction;
 use Phil\Assessment\Interaction\TextMatch;
@@ -168,6 +169,21 @@ final class ArrangementInteractionsTest extends TestCase
         self::assertTrue($interaction->score($interaction->answer(['venus', 'mercury', 'mars', 'earth']))->share?->isZero());
         self::assertTrue(new OrderingInteraction([new Choice('a', 'A'), new Choice('b', 'B'), new Choice('c', 'C')])->score(new Answer(['a', 'c', 'b']))->share?->isZero());
         self::assertTrue(new OrderingInteraction([new Choice('a', 'A'), new Choice('b', 'B'), new Choice('c', 'C')])->score(new Answer(['a', 'b', 'c']))->isFull());
+    }
+
+    public function testAnOrderingQuestionMayMarkEachTransition(): void
+    {
+        $cycle = new OrderingInteraction([new Choice('write', 'Write'), new Choice('revise', 'Revise'), new Choice('print', 'Print'), new Choice('hand_out', 'Hand out')], PartialCredit::Transitions);
+
+        $credit = $cycle->score(new Answer(['print', 'hand_out', 'write', 'revise']));
+        self::assertSame('2/3', $credit->share?->toString());
+        self::assertEquals([new Step('ordering.transitions', ['count' => 2, 'of' => 3, 'after' => '1,3'])], $credit->steps);
+
+        self::assertTrue($cycle->score(new Answer(['write', 'revise', 'print', 'hand_out']))->isFull());
+        self::assertEquals([new Step('ordering.transitions', ['count' => 0, 'of' => 3, 'after' => ''])], $cycle->score(new Answer(['hand_out', 'print', 'revise', 'write']))->steps);
+        self::assertSame('1/3', $cycle->score(new Answer(['revise', 'print', 'write', 'hand_out']))->share?->toString());
+        self::assertSame(PartialCredit::Transitions, OrderingInteraction::fromFields(new Fields($cycle->toArray(), 'question'))->partialCredit);
+        self::assertTrue(new OrderingInteraction([new Choice('a', 'A'), new Choice('b', 'B')], PartialCredit::Transitions)->score(new Answer(['b', 'a']))->share?->isZero());
     }
 
     public function testAnOrderingAnswerHoldsEveryItemOnce(): void

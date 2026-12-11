@@ -15,4 +15,6 @@ enum PartialCredit: string
     case PerPart = 'per_part';
     /** For several choices: the right ones chosen minus the wrong ones, out of the right ones, never below zero. */
     case RightMinusWrong = 'right_minus_wrong';
+    /** For an ordering: a share per pair of consecutive items that follow each other as in the right order. */
+    case Transitions = 'transitions';
 }

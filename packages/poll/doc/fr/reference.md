@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2f9bed05534624d4dc2a180b6bd1bc767de1308da1df5544e0ccf7e6620871f0 -->
+<!-- phil-dev source-sha256=0f380816b24705f541e58ab469cd187c95e60ba58921863a69d04562edb3e4aa -->
 # Référence
 
 | Type | Nature | Rôle |
@@ -17,6 +17,7 @@
 | `Phil\Poll\Counting\ChoiceCount` | `final readonly class` | `choices` : majorité simple et vote par approbation |
 | `Phil\Poll\Counting\InstantRunoff` | `final readonly class` | `instant_runoff` : tours et transferts |
 | `Phil\Poll\Counting\Borda` | `final readonly class` | `borda` : points selon le rang |
+| `Phil\Poll\Counting\AntiPlurality` | `final readonly class` | `anti_plurality` : le moins de dernières places d'abord |
 | `Phil\Poll\Counting\Schulze` | `final readonly class` | `schulze` : chemins les plus forts |
 | `Phil\Poll\Counting\ScaleCount` | `final readonly class` | `scale` : la distribution et la somme des notes |
 | `Phil\Poll\Counting\NetPromoterScore` | `final readonly class` | `nps` : promoteurs, passifs et détracteurs d'une échelle de 0 à 10 |

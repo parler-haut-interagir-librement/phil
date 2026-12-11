@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=92b623ea15ec77dc24db2cdd6cd48e6bd43224c5f33cdc8e0e10df81f073fd78 -->
+<!-- phil-dev source-sha256=e3b2dc7a2868a5a77839eec4a69a995b9bb13dfa13a945431ea926a3ae541882 -->
 # Tests
 
 ## Les tests de la bibliothèque
@@ -8,7 +8,8 @@ deux fois — et les vérifications d'un bulletin, avec leurs messages. Elle tes
 multiples ; le vote alternatif, avec sa majorité, ses transferts, ses bulletins épuisés, ses égalités brisées par le
 dernier tour où les options à égalité différaient puis par l'ordre déclaré, et son égalité de toutes les options ; la
 méthode Borda ; la méthode Schulze sur l'exemple de son auteur, sur un cycle, sur des classements partiels et sur deux
-options dont aucune ne bat l'autre ; les places partagées par les options à égalité ; enfin le registre des méthodes.
+options dont aucune ne bat l'autre ; le dépouillement anti-pluralité, avec ses classements complets, à une option près
+et plus courts ; les places partagées par les options à égalité ; enfin le registre des méthodes.
 
 Depuis la racine du monodépôt :
 

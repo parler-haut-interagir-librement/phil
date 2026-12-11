@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8a5bd20e58875dfc764b47290b4264cc1844ed5817340ba37aee8cd731b1d03a -->
+<!-- phil-dev source-sha256=4e6f958a67ed0826c61d7862206f5d864784d33fce78a98bf6393f740f5c3947 -->
 # Référence
 
 ## `Phil\Assessment\Question`
@@ -8,7 +8,7 @@
 | `Question` | Une version d'une question : identifiant, version, énoncé, interaction, rétroaction, stimulus, étiquettes ; `type()`, `withVersion()`. |
 | `Stimulus` | Une version d'un texte que plusieurs questions partagent : identifiant, version, titre, texte ; `withVersion()`. |
 | `QuestionType` | Les neuf types ; `partialCredits()`, `isMarkedByHand()`. |
-| `PartialCredit` | `AllOrNothing`, `PerPart`, `RightMinusWrong`. |
+| `PartialCredit` | `AllOrNothing`, `PerPart`, `RightMinusWrong`, `Transitions`. |
 | `Choice` | Une option par identifiant, avec son texte ; `ids()` en vérifie une liste. |
 | `Answer` | Une réponse telle que sa question l'a lue ; `text()`, `list()`, `map()`, `equals()`. |
 | `Identifier` | Les règles des identifiants et des textes. |
@@ -22,7 +22,9 @@
 | `DrawShortfall` | Une réserve plus petite que son tirage : les choix disponibles et le nombre demandé. |
 | `TrueFalseInteraction` | Un énoncé vrai ou faux. |
 | `ShortAnswerInteraction`, `AnswerPattern` | Quelques mots comparés à des motifs acceptés, chacun avec son pourcentage. |
-| `NumericInteraction` | Un décimal dans une tolérance. |
+| `NumericInteraction` | Un décimal dans une tolérance, dans son `Unit` ou une unité équivalente si elle les admet. |
+| `Unit` | Une unité par son symbole : `tryFrom()`, `symbols()`, `convert()` dans sa grandeur. |
+| `Dimension` | Longueur, masse, durée ou volume. |
 | `MatchingInteraction` | Des prémisses appariées à des cibles. |
 | `OrderingInteraction` | Des éléments remis en ordre. |
 | `ClozeInteraction`, `Gap` | Un texte à trous, chacun avec les textes qu'il accepte. |
@@ -62,7 +64,7 @@
 
 | Type | Rôle |
 |---|---|
-| `Attempt` | La tentative d'une personne : `start()`, `record()`, `triesLeft()`, `end()`, `expireIfDue()`, `mark()`, `secondsLeft()`, `isPastDeadline()`, `item()`. |
+| `Attempt` | La tentative d'une personne : `start()`, `record()`, `triesLeft()`, `end()`, `expireIfDue()`, `mark()`, `secondsLeft()`, `isPastDeadline()`, `item()`, `seedFor()` la graine d'une question. |
 | `AttemptItem` | Une question d'une tentative : la version montrée, ses points, son stimulus, ses essais, sa note à la main. |
 | `ItemTry` | Une réponse enregistrée, avec sa certitude et son instant. |
 | `ManualMark` | Une note donnée à la main, avec son correcteur, son commentaire et son instant. |
@@ -79,7 +81,9 @@
 | `QuestionStatistics` | Les chiffres d'une version ; `distinguishesPoorly()`. |
 | `DistractorAnalysis` | `of()` : les choix de chaque question à choix selon les groupes fort et faible ; `groupSize()` : 27 % des tentatives, arrondi à la demie supérieure. |
 | `DistractorTable` | Les choix d'une version, les réponses omises de chaque groupe ; `toReview()`. |
-| `ChoiceCount` | Un choix, s'il est bon, son compte dans chaque groupe ; `deservesReview()`. |
+| `ChoiceCount` | Un choix, s'il est bon, son compte dans chaque groupe et les tentatives de chacun qui l'ont vu ; `deservesReview()`. |
+| `MarkerAgreement` | `of()` : l'accord exact de deux correctrices, les désaccords et les copies qui attendent une seconde note ; `comparable()`, `percent()`. |
+| `Disagreement` | Une copie notée différemment, avec les deux notes. |
 
 ## `Phil\Assessment\Format`
 

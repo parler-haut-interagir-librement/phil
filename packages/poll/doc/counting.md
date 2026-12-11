@@ -56,6 +56,15 @@ that beats every other one — the Condorcet winner, when there is one — wins 
 an option beats. Two options neither of which beats the other may stand at different places, when other options beat
 one of them and not the other.
 
+## The anti-plurality count
+
+`AntiPlurality`, named `anti_plurality`, counts ranked ballots by their last places: the option fewest ballots put last
+comes first, an option acceptable to the most, as `anti_plurality` of pref-voting does. A complete ranking gives its
+last option a last place; a ranking that leaves out a single option puts that one last; a shorter ranking does not say
+which option is last and gives none, though it counts among the ballots. The score is the count of last places, and
+options tied share their place for the group to settle: nine people ranking three topics, five putting "narration"
+last, three "dialogue" and one "setting", choose "setting".
+
 ## The count of a scale
 
 `ScaleCount`, named `scale`, counts the marks of a scale, and is its default method. A mark's score is the number of
@@ -75,7 +84,7 @@ detractors —, `null` while no ballot gave a mark. The groups are exact integer
 
 | Method | Time | Memory |
 |---|---|---|
-| `choices`, `borda`, `scale`, `nps` | one pass, proportional to the choices | the scores |
+| `choices`, `borda`, `anti_plurality`, `scale`, `nps` | one pass, proportional to the choices | the scores |
 | `instant_runoff` | one pass to group, then one pass over the distinct rankings per round | the distinct rankings |
 | `schulze` | one pass to group, the pairs of each distinct ranking, then the cube of the options | the distinct rankings and two square tables |
 

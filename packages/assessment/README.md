@@ -29,11 +29,13 @@ the vocabulary, not as the format: an adapter can read and write it on top of th
 | Part | State |
 |---|---|
 | The nine question types, partial credit declared per type, explained marks | Implemented and tested |
+| Orderings marked by transitions, numeric answers in equivalent units | Implemented and tested |
 | `Decimal` and `Fraction`: exact points, tolerances, penalties and shares | Implemented and tested |
 | The versioned bank, the shared stimuli | Implemented and tested |
 | Assessments, behaviours, certainty-based marking, accommodations | Implemented and tested |
 | Attempts: the server's deadline, tries, end reasons, marks given by hand | Implemented and tested |
 | `Grader`, `ItemStatistics`, `DistractorAnalysis`: marks, facility, discrimination and the options each group chose | Implemented and tested |
+| `MarkerAgreement`: the exact agreement of two markers on the same copies | Implemented and tested |
 | The format `phil-assessment/1` and the stored attempt | Implemented and tested |
 | The CSV import of the questions through phil/import-wizard | Implemented and tested |
 | A QTI 3.0 adapter, adaptive selection, random variants of a calculated question | Not written |

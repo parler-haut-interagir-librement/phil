@@ -372,7 +372,7 @@ final class AttemptsTest extends TestCase
         $attempt = $this->stage->service->start($this->assessment('pick'), 'ada');
         $interaction = $this->stage->service->question($attempt, 0)->interaction;
         self::assertInstanceOf(ChoiceInteraction::class, $interaction);
-        $shown = array_map(static fn (Choice $choice): string => $choice->id, $interaction->shown($attempt->id));
+        $shown = array_map(static fn (Choice $choice): string => $choice->id, $interaction->shown($attempt->seedFor('city')));
         $hidden = array_first(array_diff($cities, $shown));
 
         self::assertSame([0 => 'answer.unknown_choice'], $this->stage->service->answer($attempt->id, [$hidden], [], null, false)->refused);

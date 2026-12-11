@@ -65,7 +65,7 @@ final readonly class AttemptPresenter
                 $question->type()->value,
                 $question->stem,
                 $item->points->toString(),
-                $question->interaction->presentation($attempt->id),
+                $question->interaction->presentation($attempt->seedFor($question->id)),
                 $stimulus,
                 $last?->answer->value,
                 $last?->certainty?->value,

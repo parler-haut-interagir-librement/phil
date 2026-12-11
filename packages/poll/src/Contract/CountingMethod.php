@@ -12,7 +12,7 @@ use Phil\Poll\PollRules;
 use Phil\Poll\Result;
 
 /**
- * A way of counting the ballots of a poll into standings. The library ships four; an application adds its own by
+ * A way of counting the ballots of a poll into standings. The library ships seven; an application adds its own by
  * implementing this interface under a name of its own.
  */
 interface CountingMethod

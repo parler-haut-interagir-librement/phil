@@ -18,7 +18,9 @@ use Phil\Assessment\Exception\AttemptRefused;
 use Phil\Assessment\Exception\InvalidQuestion;
 use Phil\Assessment\Exception\UnknownQuestion;
 use Phil\Assessment\Format\AttemptFormat;
+use Phil\Assessment\Interaction\ChoiceInteraction;
 use Phil\Assessment\Question\Answer;
+use Phil\Assessment\Question\Choice;
 use Phil\Assessment\Question\Question;
 use Phil\Assessment\Score\Decimal;
 use Phil\Assessment\Tests\Fixtures\Bank;
@@ -288,6 +290,24 @@ final class AttemptTest extends TestCase
                 self::assertSame($reason, $attemptRefused->reason);
             }
         }
+    }
+
+    public function testEachQuestionOfAnAttemptHasItsOwnSeed(): void
+    {
+        $item = new AttemptItem('capital', 1, Decimal::fromInt(1));
+        $attempt = new Attempt('a1', 'quiz', 'ada', new DateTimeImmutable(), null, Behaviour::deferred(), 1, [$item]);
+        $twin = new ChoiceInteraction([new Choice('a', 'A'), new Choice('b', 'B'), new Choice('c', 'C'), new Choice('d', 'D'), new Choice('e', 'E')], ['a'], draw: 2);
+        $differ = false;
+
+        self::assertSame("a1\0capital", $attempt->seedFor('capital'));
+
+        // Two questions whose choices share identifiers draw apart in some attempt at least.
+        foreach (range(1, 20) as $number) {
+            $other = new Attempt('a'.$number, 'quiz', 'ada', new DateTimeImmutable(), null, Behaviour::deferred(), 1, [$item]);
+            $differ = $differ || $twin->shown($other->seedFor('first')) !== $twin->shown($other->seedFor('second'));
+        }
+
+        self::assertTrue($differ);
     }
 
     public function testTheRulesOfAnAttempt(): void

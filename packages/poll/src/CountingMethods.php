@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\Poll;
 
 use Phil\Poll\Contract\CountingMethod;
+use Phil\Poll\Counting\AntiPlurality;
 use Phil\Poll\Counting\Borda;
 use Phil\Poll\Counting\ChoiceCount;
 use Phil\Poll\Counting\InstantRunoff;
@@ -50,12 +51,12 @@ final readonly class CountingMethods
     }
 
     /**
-     * The six methods of the library: the count of choices, the instant runoff, the Borda count, Schulze, the count of
-     * a scale and the Net Promoter Score.
+     * The seven methods of the library: the count of choices, the instant runoff, the Borda count, Schulze, the
+     * anti-plurality count, the count of a scale and the Net Promoter Score.
      */
     public static function defaults(): self
     {
-        return new self([new ChoiceCount(), new InstantRunoff(), new Borda(), new Schulze(), new ScaleCount(), new NetPromoterScore()]);
+        return new self([new ChoiceCount(), new InstantRunoff(), new Borda(), new Schulze(), new AntiPlurality(), new ScaleCount(), new NetPromoterScore()]);
     }
 
     /**

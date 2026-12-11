@@ -39,7 +39,8 @@ enum QuestionType: string
         return match ($this) {
             self::SingleChoice, self::TrueFalse, self::Numeric => [PartialCredit::AllOrNothing],
             self::MultipleChoice => [PartialCredit::AllOrNothing, PartialCredit::RightMinusWrong],
-            self::ShortAnswer, self::Matching, self::Ordering, self::Cloze => [PartialCredit::AllOrNothing, PartialCredit::PerPart],
+            self::ShortAnswer, self::Matching, self::Cloze => [PartialCredit::AllOrNothing, PartialCredit::PerPart],
+            self::Ordering => [PartialCredit::AllOrNothing, PartialCredit::PerPart, PartialCredit::Transitions],
             self::Essay => [PartialCredit::PerPart],
         };
     }

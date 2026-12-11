@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bc1e8fd7a987d3b34fed43743d326c37360c56377ff3ac69c31a7d7fc64656fa -->
+<!-- phil-dev source-sha256=7a8cc6dbac483f56098f947f3f930d3fa6e1b873d1ba501cd9bd1fb5b00fc0b4 -->
 # Notation
 
 ## Nombres exacts
@@ -21,7 +21,11 @@ Chaque interaction renvoie un `Credit` : une part avec les `Step` qui l'explique
 | `true_false.right`, `true_false.wrong` | — | un énoncé vrai ou faux |
 | `short_answer.match`, `short_answer.no_match` | `pattern`, `percent` | le motif correspondant, à partir de 1 |
 | `numeric.within`, `numeric.outside` | `tolerance` | un nombre |
+| `numeric.converted` | `from`, `to` | une réponse dans une unité équivalente, convertie dans celle de la question |
+| `numeric.dimension` | `unit`, `dimension`, `expected` | une réponse dans une unité d'une autre grandeur |
+| `numeric.unit_refused` | `unit`, `expected` | une réponse dans une autre unité que la question n'admet pas |
 | `matching.right`, `ordering.right`, `cloze.right` | `count`, `of` | les paires, positions ou trous justes |
+| `ordering.transitions` | `count`, `of`, `after` | les enchaînements gardés, `after` donnant la position du premier élément de chaque paire, à partir de 1, séparées par des virgules |
 | `manual.pending`, `manual.marked` | `mark`, `of` | une réponse notée à la main |
 | `certainty` | `level`, `right`, `wrong` | la certitude donnée et ses facteurs |
 | `interactive.try` | `try`, `penalty` | l'essai qui compte et ce qu'il a coûté |
@@ -78,6 +82,19 @@ l'auteur, combien du groupe fort et du groupe faible l'ont choisi, et combien de
 réponse. Les groupes sont les 27 % des tentatives à chaque bout, comme pour la discrimination, classées par leur total
 sans la note de cette question, de sorte que la question ne classe pas les tentatives qui la jugent ; les égalités
 suivent l'identifiant de la tentative. Un choix multiple compte chaque choix coché. Une tentative interactive compte son
-premier essai, puisque les suivants suivent la rétroaction. `DistractorTable::toReview()` donne les mauvais choix qui
-attirent plus le groupe fort que le groupe faible : « B : 12 sur 20 » contre « B : 3 sur 20 » quand le corrigé désigne
-C invite à vérifier si la consigne défend aussi B, avant de changer le corrigé.
+premier essai, puisque les suivants suivent la rétroaction. Chaque `ChoiceCount` donne aussi combien de chaque groupe
+ont vu le choix, `upperShown` et `lowerShown` : tout le groupe, sauf si la question tire ses choix ; un choix laissé
+hors du tirage d'une tentative ne compte alors que parmi les tentatives qui l'ont vu. `DistractorTable::toReview()`
+donne les mauvais choix qui attirent une plus grande part du groupe fort que du groupe faible, chaque part sur les
+tentatives qui ont vu le choix : « B : 12 sur 20 » contre « B : 3 sur 20 » quand le corrigé désigne C invite à vérifier
+si la consigne défend aussi B, avant de changer le corrigé.
+
+## Accord entre deux correctrices
+
+`MarkerAgreement::of()` compare les notes que deux correctrices ont données aux mêmes copies, chacune un tableau de
+`Decimal` par identifiant de copie — une copie est ce que l'application a fait noter deux fois, comme la composition
+d'une tentative. Seules les copies notées par les deux sont comparées, comme le fait `kappa2` de R : `agreed` donne
+celles qui ont la même note, `disagreements` les autres, chacune un `Disagreement` avec les deux notes à relire
+ensemble, et `awaiting` les copies qui attendent encore leur seconde note, gardées à part. `percent()` est l'accord
+exact sur `comparable()`, sans correction pour le hasard : « accord exact sur 12 des 16 copies comparables (75 %) ».
+Il est nul tant qu'aucune copie n'a ses deux notes.

@@ -6,6 +6,20 @@ All notable changes to `phil/assessment-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- The messages of the steps `numeric.converted`, `numeric.dimension`, `numeric.unit_refused` and
+  `ordering.transitions`, and of the refusal `answer.unknown_unit`; the unit of a numeric question beside its field
+  and in its solution.
+
+### Changed
+
+- A question's draw and order follow `Attempt::seedFor()`, the attempt's identifier with the question's.
+- The Flex recipe writes `phil_assessment: ~` and names the defaults in a comment, rather than repeating
+  `grace_seconds`, `roles.grader` and `roles.manager`.
+
 ## 0.1.0-alpha - 2026-12-11
 
 ### Added

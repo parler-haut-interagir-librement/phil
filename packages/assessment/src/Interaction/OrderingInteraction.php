@@ -18,7 +18,9 @@ use Phil\Assessment\Score\Step;
 
 /**
  * 2 to 30 items to put back in order, written in the right order and shown in the order of the attempt's seed — never
- * the right one. All or nothing, or a share per item at its right position.
+ * the right one. All or nothing, a share per item at its right position, or a share per transition: each pair of
+ * consecutive items that follow each other as in the right order, wherever the pair stands, out of one fewer than the
+ * items. "Print, hand out, write, revise" for "write, revise, print, hand out" keeps two transitions out of three.
  */
 final readonly class OrderingInteraction implements Interaction
 {
@@ -72,6 +74,10 @@ final readonly class OrderingInteraction implements Interaction
     public function score(Answer $answer): Credit
     {
         $given = $answer->list();
+
+        if (PartialCredit::Transitions === $this->partialCredit) {
+            return $this->transitions($given);
+        }
         $right = 0;
 
         foreach ($this->ids() as $position => $id) {
@@ -121,6 +127,27 @@ final readonly class OrderingInteraction implements Interaction
     public static function fromFields(Fields $fields): self
     {
         return new self($fields->choices('items'), PartialCreditReader::read($fields, QuestionType::Ordering));
+    }
+
+    /**
+     * @param list<string> $given
+     */
+    private function transitions(array $given): Credit
+    {
+        $right = $this->ids();
+        $next = array_combine(\array_slice($right, 0, -1), \array_slice($right, 1));
+        $kept = [];
+
+        foreach (\array_slice($given, 0, -1) as $position => $id) {
+            if (($next[$id] ?? null) === $given[$position + 1]) {
+                // The position of the pair's first item, from 1, for a screen to mark the transition after it.
+                $kept[] = $position + 1;
+            }
+        }
+
+        $total = \count($right) - 1;
+
+        return Credit::of(Fraction::of(\count($kept), $total), [new Step('ordering.transitions', ['count' => \count($kept), 'of' => $total, 'after' => implode(',', $kept)])]);
     }
 
     /**

@@ -16,6 +16,7 @@
 | `Phil\Poll\Counting\ChoiceCount` | `final readonly class` | `choices`: plurality and approval |
 | `Phil\Poll\Counting\InstantRunoff` | `final readonly class` | `instant_runoff`: rounds and transfers |
 | `Phil\Poll\Counting\Borda` | `final readonly class` | `borda`: points by rank |
+| `Phil\Poll\Counting\AntiPlurality` | `final readonly class` | `anti_plurality`: the fewest last places first |
 | `Phil\Poll\Counting\Schulze` | `final readonly class` | `schulze`: strongest paths |
 | `Phil\Poll\Counting\ScaleCount` | `final readonly class` | `scale`: the distribution and the sum of the marks |
 | `Phil\Poll\Counting\NetPromoterScore` | `final readonly class` | `nps`: promoters, passives and detractors of a scale from 0 to 10 |

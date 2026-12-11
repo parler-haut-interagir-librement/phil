@@ -19,7 +19,11 @@ code a screen translates, with its parameters — counts, shares, points —, ne
 | `true_false.right`, `true_false.wrong` | — | a true or false statement |
 | `short_answer.match`, `short_answer.no_match` | `pattern`, `percent` | the pattern matched, from 1 |
 | `numeric.within`, `numeric.outside` | `tolerance` | a number |
+| `numeric.converted` | `from`, `to` | an answer in an equivalent unit, converted to the question's |
+| `numeric.dimension` | `unit`, `dimension`, `expected` | an answer in a unit of another dimension |
+| `numeric.unit_refused` | `unit`, `expected` | an answer in another unit the question does not admit |
 | `matching.right`, `ordering.right`, `cloze.right` | `count`, `of` | the pairs, positions or gaps right |
+| `ordering.transitions` | `count`, `of`, `after` | the transitions kept, `after` listing the position of each pair's first item, from 1, separated by commas |
 | `manual.pending`, `manual.marked` | `mark`, `of` | an answer marked by hand |
 | `certainty` | `level`, `right`, `wrong` | the certainty given and its factors |
 | `interactive.try` | `try`, `penalty` | the try that counts and what it cost |
@@ -74,5 +78,17 @@ the stronger group and of the weaker group chose it, and how many of each left t
 the 27 % of attempts at each end, as for the discrimination, ranked by their total without that question's mark, so
 that the question does not rank the attempts it is judged by; ties follow the attempt's identifier. A multiple choice
 counts each option chosen. An interactive attempt counts its first try, since the later ones follow the feedback.
-`DistractorTable::toReview()` lists the wrong options that draw more of the stronger group than of the weaker:
-"B: 12 of 20" against "B: 3 of 20" while the key says C asks whether the stem defends B too, before changing the key.
+Each `ChoiceCount` also gives how many of each group were shown the option, `upperShown` and `lowerShown`: the whole
+group, unless the question draws its choices, in which case an option left out of an attempt's draw counts only among
+the attempts that were shown it. `DistractorTable::toReview()` lists the wrong options that draw a larger share of the
+stronger group than of the weaker, each share out of the attempts shown the option: "B: 12 of 20" against "B: 3 of 20"
+while the key says C asks whether the stem defends B too, before changing the key.
+
+## Agreement between two markers
+
+`MarkerAgreement::of()` compares the marks two markers gave the same copies, each an array of `Decimal` by copy
+identifier — a copy is whatever the application has marked twice, such as an essay of an attempt. Only the copies both
+marked are compared, as R's `kappa2` does: `agreed` lists those with the same mark, `disagreements` the others, each a
+`Disagreement` with both marks to read again together, and `awaiting` the copies still waiting for their second mark,
+kept apart. `percent()` is the exact agreement out of `comparable()`, without a correction for chance: "exact agreement
+on 12 of the 16 comparable copies (75 %)". It is null while no copy has both marks.
