@@ -15,7 +15,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 - Exige Symfony UX 3.9 (`symfony/ux-twig-component`), pour son durcissement des requêtes auxquelles les composants
   répondent ; les versions antérieures ne sont plus acceptées.
 
-## Non publié
+## 0.1.2-alpha - 2026-12-08
 
 ### Sécurité
 

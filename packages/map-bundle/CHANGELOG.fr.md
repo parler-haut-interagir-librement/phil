@@ -15,9 +15,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
   `symfony/ux-twig-component`), pour son durcissement des requêtes auxquelles les composants répondent ; les versions
   antérieures ne sont plus acceptées.
 
-## Non publié
-
-La prochaine version est la 0.2.2-alpha.
+## 0.2.2-alpha - 2026-12-08
 
 ### Sécurité
 

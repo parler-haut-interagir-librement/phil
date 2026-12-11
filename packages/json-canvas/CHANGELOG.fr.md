@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=acf7323bfe7f50af7b91ccea72f2c58d14b7bc1bdacd1296dab8101e9b47013f -->
+<!-- phil-dev source-sha256=5368d8218713f0ebf6d35dff7c10a4ea1a35d0db05ba2afceeb4e66d846c43bb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/json-canvas` seront consignés dans ce fi
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## 0.1.0-alpha - 2026-12-15
+## 0.1.0-alpha - 2026-12-11
 
 ### Ajouté
 

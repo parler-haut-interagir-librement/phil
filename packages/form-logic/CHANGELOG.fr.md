@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bebcd4d0e9d13a091a21da730b9bc1590caa962fbc3b7a728b55419b98774f97 -->
+<!-- phil-dev source-sha256=6bb1ca6782d1f0cec98fa225bf2ad70b50f2062b4b243c86ee4725c76690df61 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,13 +13,10 @@ La prochaine version est la 0.1.3-alpha.
 
 Développement seulement.
 
-### Sécurité
-
-- Exige Symfony UX 3.9 (`symfony/stimulus-bundle`), pour son durcissement des requêtes auxquelles les composants
-  répondent ; les versions antérieures ne sont plus acceptées.
-
 ### Modifié
 
+- Les dépendances de développement exigent Symfony UX 3.9 (`symfony/stimulus-bundle`), pour son durcissement des
+  requêtes auxquelles les composants répondent.
 - Les dépendances de développement acceptent `phil/forms-bundle` 0.3, la version mineure de sa branche principale et
   aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
 - Les dépendances de développement demandent la dernière mineure de chaque dépendance (`twig/twig` 3.31,

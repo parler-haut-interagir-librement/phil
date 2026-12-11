@@ -12,6 +12,8 @@ The next version is 0.2.1-alpha.
 
 ### Security
 
+- Requires `phil/poll-bundle` 0.4.3-alpha, released beside this version, which requires Symfony UX 3.9; earlier versions
+  are no longer accepted.
 - Requires Symfony UX 3.9 (`symfony/ux-twig-component`), for its hardening of the requests the components answer;
   earlier versions are no longer accepted.
 

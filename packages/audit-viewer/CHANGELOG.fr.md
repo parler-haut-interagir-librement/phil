@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f199ecc6f0fde75bf8e61ed2c3ff130f1459d2829c3f5736123d1dbb74f20f54 -->
+<!-- phil-dev source-sha256=6539dcbe824ead979dfdd5d0785bfcaf0c1675934efd9a2f4f7de2f34e79b6a0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,7 @@ La prochaine version est la 0.1.4-alpha.
 
 ### Modifié
 
+- Accepte `phil/audit-bundle` 0.2, publiée en même temps que cette version, en plus de la 0.1.
 - Exige `phil/ddd-bundle` 0.3, la version mineure publiée le 2026-12-01, et aucune plus ancienne.
 
 ## 0.1.3-alpha - 2026-11-26
