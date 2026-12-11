@@ -48,35 +48,13 @@ final class Canonicalizer
      */
     public static function canonicalize(array $quads): string
     {
-        return new self()->run($quads);
-    }
-
-    /**
-     * @param list<array{string, string, string, string}> $quads
-     */
-    private function run(array $quads): string
-    {
-        $unique = [];
-
-        foreach ($quads as $quad) {
-            $unique[implode(' ', $quad)] = $quad;
-        }
-
-        foreach ($unique as $quad) {
-            foreach ([0, 2, 3] as $position) {
-                if (str_starts_with($quad[$position], '_:')) {
-                    $this->mentions[$quad[$position]][] = $quad;
-                }
-            }
-        }
-
-        $this->issueCanonical();
+        $canonicalizer = new self();
         $lines = [];
 
-        foreach ($unique as $quad) {
+        foreach ($canonicalizer->label($quads) as $quad) {
             foreach ([0, 2, 3] as $position) {
                 if (str_starts_with($quad[$position], '_:')) {
-                    $quad[$position] = '_:'.$this->canonical->issue($quad[$position]);
+                    $quad[$position] = '_:'.$canonicalizer->canonical->issue($quad[$position]);
                 }
             }
 
@@ -86,6 +64,56 @@ final class Canonicalizer
         sort($lines, \SORT_STRING);
 
         return implode('', $lines);
+    }
+
+    /**
+     * The issued identifiers map of RDFC-1.0: the canonical label of each blank node, both without `_:`.
+     *
+     * @param list<array{string, string, string, string}> $quads subject, predicate, object, and graph or ''
+     *
+     * @return array<string, string>
+     */
+    public static function labels(array $quads): array
+    {
+        $canonicalizer = new self();
+        $canonicalizer->label($quads);
+
+        $labels = [];
+
+        foreach ($canonicalizer->canonical->issued as $blank => $label) {
+            $labels[substr($blank, 2)] = $label;
+        }
+
+        return $labels;
+    }
+
+    /**
+     * Issues the canonical labels.
+     *
+     * @param list<array{string, string, string, string}> $quads
+     *
+     * @return array<string, array{string, string, string, string}> the quads without duplicates
+     */
+    private function label(array $quads): array
+    {
+        $unique = [];
+
+        foreach ($quads as $quad) {
+            $unique[implode(' ', $quad)] = $quad;
+        }
+
+        foreach ($unique as $quad) {
+            // A quad is listed once per blank node, even when the node fills two of its places (RDFC-1.0, 4.4.3).
+            foreach (array_unique([$quad[0], $quad[2], $quad[3]]) as $term) {
+                if (str_starts_with($term, '_:')) {
+                    $this->mentions[$term][] = $quad;
+                }
+            }
+        }
+
+        $this->issueCanonical();
+
+        return $unique;
     }
 
     /**

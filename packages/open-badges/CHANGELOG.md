@@ -8,6 +8,18 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+### Added
+
+- The W3C RDFC-1.0 test suite runs with the tests, read from its manifest: every evaluation and map test passes, the
+  negative test is refused, the two SHA-384 tests are skipped. `doc/conformance.md` holds what the 1EdTech validator
+  checks against what the library issues, and the gaps.
+
+### Fixed
+
+- The canonicalization counts a quad once for a blank node that fills two of its places, its subject and object for
+  instance, as RDFC-1.0 does: such a dataset could get other labels than other implementations give it, and so an
+  `eddsa-rdfc-2022` proof another implementation would not verify.
+
 ### Changed
 
 - Accepts `phil/safe-http` 0.4, the minor version its main branch opens, as well as 0.3.
