@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=afe492cc3ee58f6a642681ae6958330b3b4b8cc78252c9caec3be6b7eeb3fa67 -->
+<!-- phil-dev source-sha256=61aea1094f4ba794ebe84cd0bfd621a2e6a8c8c6e383ccfed7a9cd0088017cee -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,12 +9,19 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-Développement seulement.
+La prochaine version est la 0.1.4-alpha.
 
 ### Modifié
 
 - Les dépendances de développement acceptent `phil/media-bundle` 0.5, la version mineure de sa branche principale, en
   plus de la 0.4.
+
+### Sécurité
+
+- Refuse `easycorp/easyadmin-bundle` avant 5.11 quand il est installé, la 5.11 échappant la valeur formatée de
+  `ColorField` dans son attribut `title` et bornant le numéro de page d'un index ; les avis corrigés en 5.10.1 et 5.10.2
+  (GHSA-c5xv-2j99-45jj, GHSA-79rr-99xc-qph7, GHSA-h56q-w6ch-5948, GHSA-mfxg-4563-r7p4, GHSA-h72x-jh3r-wmqj) restent
+  exclus.
 
 ## 0.1.3-alpha - 2026-12-01
 

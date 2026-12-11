@@ -39,7 +39,7 @@
         "ext-pdo": "*",
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/orm": "^3.8",
-        "easycorp/easyadmin-bundle": "^5.10.4",
+        "easycorp/easyadmin-bundle": "^5.11",
         "phil/notifications-bundle": "^0.5@dev || ^0.6@dev",
         "phil/privacy-bundle": "^0.5@dev",
         "phil/ux-kit": "^0.8@dev",
@@ -65,7 +65,7 @@
         "twig/twig": "^3.31.1"
     },
     "conflict": {
-        "easycorp/easyadmin-bundle": "<5.10.4"
+        "easycorp/easyadmin-bundle": "<5.11"
     },
     "suggest": {
         "doctrine/orm": "For the table added to the schema the ORM generates",

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c407bcb3b9ca1eb9aae36d5b2f46d00e8a63a803349c5d21139d4acca2e1fa43 -->
+<!-- phil-dev source-sha256=492b7e5dbf35727f5a5cd8bfaec6ffd1d3273dcf70afb601a33e45bf8b14f8b0 -->
 # phil/ux-easyadmin-bundle
 
 **L'administration EasyAdmin aux couleurs de PHIL UX, en clair et en sombre, sans restyler EasyAdmin.**
@@ -24,7 +24,7 @@ tableau de bord ; une clé laisse ce soin à chaque tableau de bord.
 | Partie | État |
 |---|---|
 | Le thème : les variables d'EasyAdmin sur les jetons de phil/ux-css, dans les couches de cascade d'EasyAdmin, en clair et en sombre | Implémenté et testé |
-| Le thème vérifié contre EasyAdmin 5.10 : chaque variable qu'il pose est déclarée par EasyAdmin, ses couleurs calculées par un vrai navigateur | Implémenté et testé |
+| Le thème vérifié contre EasyAdmin 5.11 : chaque variable qu'il pose est déclarée par EasyAdmin, ses couleurs calculées par un vrai navigateur | Implémenté et testé |
 | La feuille de style associée sous `phil-ux-easyadmin/` dans AssetMapper | Implémenté et testé |
 | La feuille de style liée sur chaque page de chaque tableau de bord, et `theme: false` | Implémenté et testé |
 | La recette Flex : le bundle enregistré, sa configuration écrite | Implémentée et testée |
@@ -57,7 +57,7 @@ valeur dans sa propre feuille de style, écrite hors de toute couche :
 
 ## Prérequis
 
-PHP 8.5 ou plus récent ; EasyAdmin 5.10.4 ; AssetMapper, la configuration, l'injection de dépendances et le noyau HTTP
+PHP 8.5 ou plus récent ; EasyAdmin 5.11 ; AssetMapper, la configuration, l'injection de dépendances et le noyau HTTP
 de Symfony 8.2 ; phil/ux-css 0.5 ou plus récent.
 
 ## Contribuer

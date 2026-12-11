@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d47167ad1404db0c3704fcde9b53e9b4ce66fc23adae260bcefab5f736fb0a55 -->
+<!-- phil-dev source-sha256=a728d3e2aa1d27e4e7b64d07b0bb3ed2df627476d289af03d409ac3b2ebf715c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,10 @@ La prochaine version est la 0.5.0-alpha.
 
 - Exige Symfony UX 3.9 (`symfony/ux-image`, `symfony/ux-twig-component`), pour son durcissement des requêtes auxquelles
   les composants répondent ; les versions antérieures ne sont plus acceptées.
+- Refuse `easycorp/easyadmin-bundle` avant 5.11 quand il est installé, la 5.11 échappant la valeur formatée de
+  `ColorField` dans son attribut `title` et bornant le numéro de page d'un index ; les avis corrigés en 5.10.1 et 5.10.2
+  (GHSA-c5xv-2j99-45jj, GHSA-79rr-99xc-qph7, GHSA-h56q-w6ch-5948, GHSA-mfxg-4563-r7p4, GHSA-h72x-jh3r-wmqj) restent
+  exclus.
 
 ### Ajouté
 

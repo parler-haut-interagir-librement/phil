@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=81eda772a6445fe660c6e59b7bcfd468bfbb5389c086b8072c3e9a7185ebb8ff -->
+<!-- phil-dev source-sha256=4eee2e96064e7425d78d49dee0620e654526efbfc17695026519160062eaeb47 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,16 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.2-alpha.
+La prochaine version est la 0.2.3-alpha.
+
+### Sécurité
+
+- Refuse `easycorp/easyadmin-bundle` avant 5.11 quand il est installé, la 5.11 échappant la valeur formatée de
+  `ColorField` dans son attribut `title` et bornant le numéro de page d'un index ; les avis corrigés en 5.10.1 et 5.10.2
+  (GHSA-c5xv-2j99-45jj, GHSA-79rr-99xc-qph7, GHSA-h56q-w6ch-5948, GHSA-mfxg-4563-r7p4, GHSA-h72x-jh3r-wmqj) restent
+  exclus.
+
+## 0.2.2-alpha - 2026-12-08
 
 ### Corrigé
 
