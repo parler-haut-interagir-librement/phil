@@ -370,14 +370,14 @@ final readonly class Preorders
             $added += $line->unitPrice->minorUnits * ($addedUnits[$line->reference->value()] ?? 0);
         }
 
-        $items = $order->itemsTotal()->minorUnits;
         $total = $order->total();
 
-        if ($added <= 0 || $items <= 0) {
+        // Prices are never negative: with nothing added, the items' total may be zero, which allocate() refuses.
+        if (0 === $added) {
             return Money::zero($total->currency);
         }
 
-        return $total->allocate($added, $items - $added)[0];
+        return $total->allocate($added, $order->itemsTotal()->minorUnits - $added)[0];
     }
 
     /**

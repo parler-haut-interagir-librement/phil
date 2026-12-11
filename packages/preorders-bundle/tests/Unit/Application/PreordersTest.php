@@ -518,8 +518,20 @@ final class PreordersTest extends TestCase
         // 10.00 of 30.00 in items, a third of 33.01: 11.00 added to the 11.50 guaranteed.
         self::assertEquals($this->cad(2_250), $this->preorders->change(Orders::priced('1', ['box' => [1, 2_000], 'pdf' => [1, 1_000]], 301))->announcedTotal());
 
+        // Two lines added before one kept: each counts.
+        self::assertEquals($this->cad(2_550), $this->preorders->change(Orders::priced('1', ['cards' => [1, 200], 'dice' => [1, 100], 'box' => [1, 2_000], 'pdf' => [1, 1_000]], 0))->announcedTotal());
+
         // Free units add nothing.
-        self::assertEquals($this->cad(2_250), $this->preorders->change(Orders::priced('1', ['box' => [1, 2_000], 'pdf' => [1, 1_000], 'pin' => [2, 0]], 301))->announcedTotal());
+        self::assertEquals($this->cad(2_550), $this->preorders->change(Orders::priced('1', ['box' => [1, 2_000], 'pdf' => [1, 1_000], 'pin' => [2, 0]], 301))->announcedTotal());
+    }
+
+    public function testAnOrderGivenAwayAnnouncesNoTotal(): void
+    {
+        $this->preorders->announce('deck', new DateTimeImmutable('2027-03-01 UTC'));
+        $this->preorders->place(Orders::priced('1', ['box' => [1, 1_000]]), 'deck', Deposit::none());
+
+        $this->expectExceptionObject(InvalidPreorder::because('The pre-order 1 announces a positive total, not 0.00.'));
+        $this->preorders->change(Orders::priced('1', ['box' => [1, 0]]));
     }
 
     public function testTheBuyerIsAskedWhatTheCoreAsks(): void
