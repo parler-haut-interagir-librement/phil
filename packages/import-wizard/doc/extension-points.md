@@ -90,6 +90,44 @@ A target writes a batch in one transaction when it can. The importer calls it fr
 confirms the import; a long import is handed to a worker by the application, with the identifier of the stored file
 and of the confirmed fingerprint, never the rows.
 
+## An import in a worker
+
+The application hands a long import to Messenger in one message, with the identifier of the stored file and the
+confirmed fingerprint. Its handler plans the file again and passes that fingerprint to `Importer::commit()`, which
+refuses a plan that changed since the preview.
+
+A target that queues a message for each record it writes — the welcome email of each person created, for instance —
+dispatches those of a batch together through Messenger's `BatchDispatcher`, rather than one `dispatch()` per record:
+the transports that send several messages at once, Doctrine, Redis, AMQP and Amazon SQS, then make one request per
+batch. On Doctrine and SQLite, 2,500 messages take about 50 ms by batches against about 1 s one by one
+(`QueueingBench` of `phil/newsletter-bundle`).
+
+```php
+use Symfony\Component\Messenger\BatchDispatcher;
+
+public function write(Batch $batch): array
+{
+    [$created, $errors] = $this->people->write($batch->rows);
+    new BatchDispatcher($this->bus)->dispatch(array_map(static fn (string $id): WelcomePerson => new WelcomePerson($id), $created));
+
+    return $errors;
+}
+```
+
+For the workers:
+
+- Give the imports a transport of their own, apart from the short messages a person waits for: an import of 20,000
+  rows holds its worker for minutes.
+- To run more imports at once, run several workers on that transport rather than `messenger:consume --concurrency`.
+  In Symfony 8.2.0, the parent process of `--concurrency` waits for a busy child at each of its flushes, so a handler
+  longer than about 15 seconds freezes it until the handler ends (symfony/symfony#68459); and the messages of a handler
+  that works by batches all go to one child, which gains nothing.
+- Set `--time-limit` longer than the slowest import: a worker checks it between messages, never during one.
+
+```sh
+php bin/console messenger:consume import --time-limit=3600
+```
+
 ## Targets to write
 
 These targets belong to the bundles that own the records, and are written there:

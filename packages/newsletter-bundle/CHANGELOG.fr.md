@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c8d16456a942db29be0e7443d95fe9158d58aadacaeaa93e388ab728495430e6 -->
+<!-- phil-dev source-sha256=4f7e1617ac2c03c6a62ab29fb917372e91b4891b5680aa417e4d67cc5882f445 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,6 +24,11 @@ La prochaine version est la 0.6.0-alpha.
   l'envoi, y compris un message retenu par la fenêtre d'envoi ou le rythme, et une exception le rend tel qu'il était.
   Un *worker* arrêté entre la réservation et l'enregistrement laisse l'envoi à `sending`, qu'aucune nouvelle tentative
   n'envoie.
+- `SendCampaignHandler` et `SendRuns::resume()` mettent les messages `SendDelivery` en file par lots de 500 par le
+  `BatchDispatcher` de Messenger : un transport qui envoie plusieurs messages à la fois (Doctrine, Redis, AMQP, Amazon
+  SQS) fait une requête par lot. Sur Doctrine et SQLite, 2 500 messages passent d'environ 1 s à environ 50 ms
+  (`QueueingBench`). Un lot que le transport refuse fait échouer le *handler* ; mettre l'exécution en pause puis la
+  reprendre remet ses envois en file.
 
 ## 0.5.2-alpha - 2026-12-08
 

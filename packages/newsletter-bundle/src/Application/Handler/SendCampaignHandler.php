@@ -16,12 +16,15 @@ use Phil\NewsletterBundle\Domain\Model\Campaign;
 use Phil\NewsletterBundle\Domain\Model\Delivery;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
+use Symfony\Component\Messenger\BatchDispatcher;
 use Symfony\Component\Messenger\MessageBusInterface;
 
 /**
  * Queues the messages of a campaign under its send run: one delivery per recipient the segment resolver gives, created
  * once — its id is drawn from the campaign and the subscriber, so that no run sends twice to one recipient —, and a
- * `SendDelivery` for each new one. The campaign is sent once every delivery is queued, and the run knows how many it
+ * `SendDelivery` for each new one. The messages leave by batches of `SendRuns::PAGE`, through Messenger's
+ * `BatchDispatcher`: a transport that sends several messages at once (Doctrine, Redis, AMQP, SQS) needs one request per
+ * batch instead of one per recipient. The campaign is sent once every delivery is queued, and the run knows how many it
  * holds; handling the message again queues nothing twice. A campaign that awaits its approval is not started.
  */
 #[AsMessageHandler]
@@ -64,12 +67,24 @@ final readonly class SendCampaignHandler
         $now = $this->clock->now();
 
         if (SendRunStatus::Cancelled !== $run->status) {
+            $batches = new BatchDispatcher($this->bus);
+            $messages = [];
+
             foreach ($this->recipients->recipients($campaign, $now) as $subscriberId) {
                 $delivery = new Delivery(Delivery::idFor($campaign->id, $subscriberId), $subscriberId, $campaign->id, null, $now, $run->id);
 
                 if ($this->deliveries->create($delivery)) {
-                    $this->bus->dispatch(new SendDelivery($delivery->id));
+                    $messages[] = new SendDelivery($delivery->id);
                 }
+
+                if (SendRuns::PAGE === \count($messages)) {
+                    $batches->dispatch($messages);
+                    $messages = [];
+                }
+            }
+
+            if ([] !== $messages) {
+                $batches->dispatch($messages);
             }
 
             $this->runs->queuedAll($run->id);
