@@ -10,6 +10,7 @@ phil_sitemap:
     cache_max_age: 86400
     route_options: true
     allow_localhost: false
+    precompress: false
     defaults:
         priority: 0.5
         changefreq: weekly
@@ -24,6 +25,7 @@ phil_sitemap:
 | `cache_max_age` | `3600` | The seconds a served sitemap may be kept by browsers and shared caches; `0` keeps it in none ([serving-and-dumping.md](serving-and-dumping.md)) |
 | `route_options` | `true` | Whether the routes that carry a `sitemap` option make pages |
 | `allow_localhost` | `false` | Whether pages may be on `localhost` or under `.localhost`: `true` in development and tests only |
+| `precompress` | `false` | Whether `phil:sitemap:dump` also writes the Brotli, Zstandard or gzip copies of each XML file, through AssetMapper ([serving-and-dumping.md](serving-and-dumping.md#precompressed)) |
 | `defaults.priority` | `null` | 0.0 to 1.0, in steps of 0.1 |
 | `defaults.changefreq` | `null` | `always`, `hourly`, `daily`, `weekly`, `monthly`, `yearly` or `never` |
 | `defaults.lastmod` | `null` | `now` — the clock's time — or a date |

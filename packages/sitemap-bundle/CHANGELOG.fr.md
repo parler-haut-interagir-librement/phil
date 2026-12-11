@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=87f658435758f944e1da23cc056f4be627b4983861613d60781b93ff0ada3aed -->
+<!-- phil-dev source-sha256=0c081fcdef5210ad28b2e1e60a9a195c00ce0e58bcbea604622d8b97407c1267 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,9 +17,15 @@ La prochaine version est la 0.1.2-alpha.
   `SitemapRecords::add()` pour un fournisseur et `PopulateSitemap::addRecord()` pour un écouteur ajoutent la page d'une
   fiche sauf si elle implémente `HasIndexingConsent` de phil/indexing-consent, désormais suggéré, et vaut `not_indexed`
   ou `unlisted`. Voir [Les fiches gardées hors des moteurs de recherche](doc/fr/pages.md#les-fiches-gardées-hors-des-moteurs-de-recherche).
+- L'option `precompress`, `false` par défaut : `phil:sitemap:dump` écrit aussi les copies Brotli, Zstandard ou gzip de
+  chaque fichier XML par le `CompressorInterface` de symfony/asset-mapper, désormais suggéré, pour un serveur Web qui
+  sert des fichiers précompressés. `DumpSitemapsCommand` prend le compresseur en dernier argument. Voir
+  [Précompressé](doc/fr/serving-and-dumping.md#précompressé).
 
 ### Modifié
 
+- L'écriture supprime aussi les copies `.br`, `.zst` et `.gz` des fichiers d'une écriture précédente, celles de l'index
+  comprises, que la nouvelle n'écrit pas.
 - Un test d'un répertoire où l'on ne peut écrire est sauté quand les tests s'exécutent sous un utilisateur qui y écrit
   quand même, comme root dans un conteneur.
 

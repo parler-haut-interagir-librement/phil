@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d091a0eec5ebfc3e9f4497ee77ed735d69908ef63797d10556c94767502d32ee -->
+<!-- phil-dev source-sha256=200552df0c5db14400be08e9d9a88c41603f13132751c1bbd3dd122ff1230b62 -->
 # phil/sitemap-bundle
 
 **`/sitemap.xml` pour un site Symfony, à partir d'options de route, de fournisseurs d'URL et d'un événement.**
@@ -7,7 +7,8 @@ phil/sitemap-bundle intègre phil/sitemap à une application Symfony. Trois sour
 qui portent une option `sitemap`, chaque service qui implémente `UrlProvider`, et les écouteurs de l'événement
 `PopulateSitemap`. Une route localisée donne une page par locale, chacune avec les autres comme variantes. Le bundle
 sert l'index à `/sitemap.xml` et chaque fichier à `/sitemap.{name}.xml`, ou les écrit dans des fichiers avec
-`phil:sitemap:dump`, compressés en gzip avec `--gzip` et sous une autre URL de base avec `--base-url`. Une mauvaise
+`phil:sitemap:dump`, compressés en gzip avec `--gzip`, sous une autre URL de base avec `--base-url`, et avec leurs
+copies Brotli, Zstandard et gzip pour le serveur Web quand `precompress` est activé. Une mauvaise
 option de route échoue tout de suite, en `InvalidRouteOption` qui nomme la route.
 
 Utilisez-le dans un site Symfony qui veut ses routes fixes et ses pages en base de données dans un seul plan de site.
@@ -28,6 +29,7 @@ vérifie et les écrit.
 | Les fournisseurs, autoconfigurés, et l'événement `PopulateSitemap` | Implémenté et testé |
 | `/sitemap.xml` et `/sitemap.{name}.xml` | Implémenté et testé |
 | `phil:sitemap:dump`, avec `--gzip` et `--base-url` | Implémenté et testé |
+| Copies précompressées des fichiers écrits, par AssetMapper | Implémenté et testé |
 
 ## Documentation
 

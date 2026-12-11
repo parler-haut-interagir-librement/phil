@@ -14,7 +14,7 @@ use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 /**
  * An application as small as the bundle needs: FrameworkBundle, routes with a sitemap option — one localized —, a
  * provider, a listener of the populate event, and parts of two pages. The environment `localhost` sets no address for
- * the router.
+ * the router; the environment `precompress` compresses the dumped files with the gzip compressor of AssetMapper.
  */
 final class TestKernel extends Kernel
 {
@@ -48,12 +48,14 @@ final class TestKernel extends Kernel
             'php_errors' => ['log' => true],
             // The environment "localhost" leaves the router on its own address, as an application that sets none.
             'router' => 'localhost' === $this->environment ? [] : ['default_uri' => 'https://example.com'],
+            ...('precompress' === $this->environment ? ['asset_mapper' => ['precompress' => ['formats' => ['gzip']]]] : []),
         ]);
         $container->extension('phil_sitemap', [
             'items_by_set' => 2,
             'defaults' => ['priority' => 0.5, 'changefreq' => 'yearly'],
             // The environment "localhost" is a development machine: its pages are on http://localhost.
             'allow_localhost' => 'localhost' === $this->environment,
+            'precompress' => 'precompress' === $this->environment,
         ]);
 
         $services = $container->services()->defaults()->autowire()->autoconfigure();

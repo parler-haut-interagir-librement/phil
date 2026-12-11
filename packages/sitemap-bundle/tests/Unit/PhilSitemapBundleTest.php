@@ -14,6 +14,7 @@ use Phil\SitemapBundle\PhilSitemapBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\AssetMapper\Compressor\CompressorInterface;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -38,7 +39,7 @@ final class PhilSitemapBundleTest extends TestCase
         self::assertEquals([new Reference(Sitemaps::class), new Reference('router'), 50000, 3600, false], $container->getDefinition(SitemapController::class)->getArguments());
         self::assertTrue($container->getDefinition(SitemapController::class)->isPublic());
         self::assertTrue($container->getDefinition(SitemapController::class)->hasTag('controller.service_arguments'));
-        self::assertEquals([new Reference(Sitemaps::class), new Reference('router.request_context'), '%kernel.project_dir%/public', 50000, false], $container->getDefinition(DumpSitemapsCommand::class)->getArguments());
+        self::assertEquals([new Reference(Sitemaps::class), new Reference('router.request_context'), '%kernel.project_dir%/public', 50000, false, null], $container->getDefinition(DumpSitemapsCommand::class)->getArguments());
         self::assertTrue($container->getDefinition(DumpSitemapsCommand::class)->hasTag('console.command'));
         self::assertFalse($container->getParameter('phil_sitemap.allow_localhost'));
         self::assertSame([['after' => RouteUrlProvider::class]], $container->getAutoconfiguredInstanceof()[UrlProvider::class]->getTag(SitemapServices::PROVIDER_TAG));
@@ -54,7 +55,9 @@ final class PhilSitemapBundleTest extends TestCase
             'cache_max_age' => 0,
             'defaults' => ['priority' => 1.0, 'changefreq' => 'daily', 'lastmod' => 'now'],
             'allow_localhost' => true,
+            'precompress' => true,
         ]);
+        self::assertEquals(new Reference(CompressorInterface::class), $container->getDefinition(DumpSitemapsCommand::class)->getArgument(5));
         self::assertSame([true, true, true], [$container->getParameter('phil_sitemap.allow_localhost'), $container->getDefinition(SitemapController::class)->getArgument(4), $container->getDefinition(DumpSitemapsCommand::class)->getArgument(4)]);
         self::assertSame(0, $container->getDefinition(SitemapController::class)->getArgument(3));
         self::assertSame(['priority' => 0.7, 'lastmod' => '2026-11-01', 'changefreq' => null], $this->load(['defaults' => ['priority' => 0.7, 'lastmod' => '2026-11-01']])->getDefinition(RouteUrlProvider::class)->getArgument(3));

@@ -10,6 +10,7 @@ use Phil\SitemapBundle\Infrastructure\Console\DumpSitemapsCommand;
 use Phil\SitemapBundle\Infrastructure\Http\SitemapController;
 use Phil\SitemapBundle\Infrastructure\Routing\RouteUrlProvider;
 use Phil\SitemapBundle\Infrastructure\Sitemaps;
+use Symfony\Component\AssetMapper\Compressor\CompressorInterface;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -19,7 +20,7 @@ use Symfony\Component\DependencyInjection\Reference;
  * The services of the sitemap: the providers, tagged — the routes' own first —, the builder, the controller and the
  * dump command.
  *
- * @phpstan-type SitemapConfig array{default_section: string, items_by_set: int, dump_directory: string, cache_max_age: int, route_options: bool, defaults: array{priority: ?float, changefreq: ?string, lastmod: ?string}, allow_localhost: bool}
+ * @phpstan-type SitemapConfig array{default_section: string, items_by_set: int, dump_directory: string, cache_max_age: int, route_options: bool, defaults: array{priority: ?float, changefreq: ?string, lastmod: ?string}, allow_localhost: bool, precompress: bool}
  */
 final class SitemapServices
 {
@@ -58,7 +59,7 @@ final class SitemapServices
             ->addTag('controller.service_arguments');
 
         $container->register(DumpSitemapsCommand::class, DumpSitemapsCommand::class)
-            ->setArguments([new Reference(Sitemaps::class), new Reference('router.request_context'), $config['dump_directory'], $config['items_by_set'], $config['allow_localhost']])
+            ->setArguments([new Reference(Sitemaps::class), new Reference('router.request_context'), $config['dump_directory'], $config['items_by_set'], $config['allow_localhost'], $config['precompress'] ? new Reference(CompressorInterface::class) : null])
             ->addTag('console.command');
     }
 }

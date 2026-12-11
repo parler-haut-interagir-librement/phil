@@ -16,6 +16,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use Symfony\Component\AssetMapper\Compressor\ChainCompressor;
+use Symfony\Component\AssetMapper\Compressor\CompressorInterface;
+use Symfony\Component\AssetMapper\Compressor\GzipCompressor;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
@@ -203,6 +206,87 @@ final class DumpSitemapsCommandTest extends TestCase
         self::assertSame(['old.sitemap.old.xml', 'sitemap.news.xml', 'sitemap.xml'], array_keys($this->files()));
     }
 
+    public function testEachFileGetsItsCompressedCopies(): void
+    {
+        self::assertSame(Command::SUCCESS, $this->dump($this->pages(), compressor: $this->compressor()));
+
+        $files = $this->files();
+        self::assertSame(['sitemap.news.xml', 'sitemap.news.xml.br', 'sitemap.news.xml.zst', 'sitemap.xml', 'sitemap.xml.br', 'sitemap.xml.zst'], array_keys($files));
+        self::assertSame('br:'.$files['sitemap.xml'], $files['sitemap.xml.br']);
+        self::assertSame('zst:'.$files['sitemap.news.xml'], $files['sitemap.news.xml.zst']);
+    }
+
+    public function testTheGzipCompressorOfAssetMapperWritesAGzipCopy(): void
+    {
+        self::assertSame(Command::SUCCESS, $this->dump($this->pages(), compressor: new ChainCompressor([new GzipCompressor()])));
+
+        $files = $this->files();
+        self::assertSame(['sitemap.news.xml', 'sitemap.news.xml.gz', 'sitemap.xml', 'sitemap.xml.gz'], array_keys($files));
+        self::assertSame($files['sitemap.xml'], gzdecode($files['sitemap.xml.gz']));
+    }
+
+    public function testAGzippedSectionIsNotCompressedAgain(): void
+    {
+        self::assertSame(Command::SUCCESS, $this->dump($this->pages(), gzip: true, compressor: $this->compressor()));
+        self::assertSame(['sitemap.news.xml.gz', 'sitemap.xml', 'sitemap.xml.br', 'sitemap.xml.zst'], array_keys($this->files()));
+    }
+
+    /**
+     * @return iterable<string, array{int, string}>
+     */
+    public static function compressorFailures(): iterable
+    {
+        yield 'on a section' => [1, 'sitemap.news.xml'];
+        yield 'on the index' => [2, 'sitemap.xml'];
+    }
+
+    #[DataProvider('compressorFailures')]
+    public function testACompressorThatFailsKeepsThePreviousDump(int $failingCall, string $file): void
+    {
+        self::assertSame(Command::FAILURE, $this->dump($this->pages(), compressor: $this->compressor($failingCall)));
+        self::assertStringContainsString('The file "'.$file.'" cannot be written', $this->output->fetch());
+        self::assertSame(['sitemap.old.xml' => 'previous file', 'sitemap.xml' => 'previous index'], $this->files());
+    }
+
+    public function testEverySectionGetsItsCompressedCopies(): void
+    {
+        self::assertSame(Command::SUCCESS, $this->dump($this->twoSections(), compressor: $this->compressor()));
+        self::assertSame(['sitemap.events.xml', 'sitemap.events.xml.br', 'sitemap.events.xml.zst', 'sitemap.news.xml', 'sitemap.news.xml.br', 'sitemap.news.xml.zst', 'sitemap.xml', 'sitemap.xml.br', 'sitemap.xml.zst'], array_keys($this->files()));
+    }
+
+    /**
+     * The section written before the one whose compression fails leaves no temporary file either.
+     */
+    public function testACompressorThatFailsOnALaterSectionKeepsThePreviousDump(): void
+    {
+        self::assertSame(Command::FAILURE, $this->dump($this->twoSections(), compressor: $this->compressor(2)));
+        self::assertSame(['sitemap.old.xml' => 'previous file', 'sitemap.xml' => 'previous index'], $this->files());
+    }
+
+    public function testACopyThatCannotBeRenamedLeavesNoTemporaryFile(): void
+    {
+        mkdir($this->directory.'/sitemap.xml.zst');
+        touch($this->directory.'/sitemap.xml.zst/taken');
+
+        self::assertSame(Command::FAILURE, $this->dump($this->pages(), compressor: $this->compressor()));
+        self::assertStringContainsString('The file "sitemap.xml.zst" cannot be written', $this->output->fetch());
+        self::assertSame(['.', '..', 'sitemap.news.xml', 'sitemap.news.xml.br', 'sitemap.news.xml.zst', 'sitemap.old.xml', 'sitemap.xml', 'sitemap.xml.br', 'sitemap.xml.zst'], scandir($this->directory));
+        self::assertSame('previous index', file_get_contents($this->directory.'/sitemap.xml'));
+    }
+
+    /**
+     * Copies a web server would send in place of the new files are removed once no compressor writes them.
+     */
+    public function testTheCompressedCopiesOfAnEarlierDumpAreRemoved(): void
+    {
+        foreach (['sitemap.xml.br', 'sitemap.xml.zst', 'sitemap.xml.gz', 'sitemap.news.xml.br', 'sitemap.old.xml.zst'] as $copy) {
+            file_put_contents($this->directory.'/'.$copy, 'previous copy');
+        }
+
+        self::assertSame(Command::SUCCESS, $this->dump($this->pages()));
+        self::assertSame(['sitemap.news.xml', 'sitemap.xml'], array_keys($this->files()));
+    }
+
     /**
      * @return iterable<string, array{RequestContext, string}>
      */
@@ -227,11 +311,37 @@ final class DumpSitemapsCommandTest extends TestCase
         self::assertStringContainsString('<loc>'.$loc.'</loc>', (string) file_get_contents($this->directory.'/sitemap.xml'));
     }
 
-    private function dump(UrlProvider $provider, ?string $directory = null, bool $gzip = false, ?RequestContext $context = null): int
+    private function dump(UrlProvider $provider, ?string $directory = null, bool $gzip = false, ?RequestContext $context = null, ?CompressorInterface $compressor = null): int
     {
-        $command = new DumpSitemapsCommand(new Sitemaps([$provider]), $context ?? new RequestContext(host: 'example.com', scheme: 'https'), $this->directory, 50000);
+        $command = new DumpSitemapsCommand(new Sitemaps([$provider]), $context ?? new RequestContext(host: 'example.com', scheme: 'https'), $this->directory, 50000, compressor: $compressor);
 
         return $command(new SymfonyStyle(new ArrayInput([]), $this->output), $directory, gzip: $gzip);
+    }
+
+    /**
+     * A compressor that writes a Brotli copy, then a Zstandard one, each the file behind the name of its format; it
+     * fails at the call given, after its Brotli copy.
+     */
+    private function compressor(int $failingCall = 0): CompressorInterface
+    {
+        return new class($failingCall) implements CompressorInterface {
+            private int $calls = 0;
+
+            public function __construct(private readonly int $failingCall)
+            {
+            }
+
+            public function compress(string $path): void
+            {
+                file_put_contents($path.'.br', 'br:'.file_get_contents($path));
+
+                if (++$this->calls === $this->failingCall) {
+                    throw new RuntimeException('The brotli command failed.');
+                }
+
+                file_put_contents($path.'.zst', 'zst:'.file_get_contents($path));
+            }
+        };
     }
 
     /**
@@ -248,6 +358,17 @@ final class DumpSitemapsCommandTest extends TestCase
             public function provide(UrlContainer $urls, ?string $section): void
             {
                 $urls->add(new Url('https://example.com/a'), 'news');
+            }
+        };
+    }
+
+    private function twoSections(): UrlProvider
+    {
+        return new class implements UrlProvider {
+            public function provide(UrlContainer $urls, ?string $section): void
+            {
+                $urls->add(new Url('https://example.com/a'), 'news');
+                $urls->add(new Url('https://example.com/b'), 'events');
             }
         };
     }
