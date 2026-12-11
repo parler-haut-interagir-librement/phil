@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d0d764019fb9e2b9cfeef160ac6e7d9bdd48bfa2d618d2a6cc53a9d5ae03191a -->
+<!-- phil-dev source-sha256=cfcdb2f25dae58f77bad8e6cb0a946fd73bcaa67bd0e4345c949cacbbff980aa -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,12 @@ La prochaine version est la 0.3.0-alpha.
   porte ce qu'elle lit ; la [revue de production](doc/fr/production.md) détaille chaque avertissement.
 - `RouteCollectionReview` : une revue de l'application d'après ses routes, passée à `RouteAccessChecker` comme quatrième
   argument, `reviews` ; ses avertissements suivent ceux des détecteurs.
+
+### Modifié
+
+- Exige symfony/http-foundation 8.2.1, dont les correspondants de requête ne laissent plus un `$` correspondre devant un
+  saut de ligne final : `^/admin$` ne correspond plus à `/admin` suivi d'un saut de ligne, comme le routeur le faisait
+  déjà. Un test garde cette lecture.
 
 ## 0.2.0-alpha - 2026-12-08
 

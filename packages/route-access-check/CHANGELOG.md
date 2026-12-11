@@ -19,6 +19,11 @@ The next version is 0.3.0-alpha.
 - `RouteCollectionReview`: a review of the application given its routes, passed to `RouteAccessChecker` as its fourth
   argument, `reviews`; its warnings follow those of the detectors.
 
+### Changed
+
+- Requires symfony/http-foundation 8.2.1, whose request matchers no longer let a `$` match before a trailing newline:
+  `^/admin$` stops matching `/admin` followed by a newline, as the router already did. A test keeps that reading.
+
 ## 0.2.0-alpha - 2026-12-08
 
 ### Added

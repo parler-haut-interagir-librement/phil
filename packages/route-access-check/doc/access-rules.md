@@ -73,9 +73,10 @@ the way Symfony's security tries it on a request:
    it is public through the configuration.
 3. **The first `access_control` entry that matches.** Its path, host and attributes (`route` is the `_route`
    attribute) are regular expressions matched with `PathRequestMatcher`, `HostRequestMatcher` and
-   `AttributesRequestMatcher`; its methods are compared exactly. An entry of `PUBLIC_ACCESS` alone is *public*; an
-   entry with roles or `allow_if` is *protected*; an entry with neither checks nothing, and since it is the first
-   match, no later entry applies: it is *unchecked*.
+   `AttributesRequestMatcher`, where a `$` ends the path or the attribute, not a line before a trailing newline; its
+   methods are compared exactly. An entry of `PUBLIC_ACCESS` alone is *public*; an entry with roles or `allow_if` is
+   *protected*; an entry with neither checks nothing, and since it is the first match, no later entry applies: it is
+   *unchecked*.
 4. **No entry matches.** The route gets an *unchecked* rule naming its firewall.
 
 Each method label keeps the outcome of the sample that guards it least — no covering rule first, then no check — so

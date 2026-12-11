@@ -511,6 +511,29 @@ final class SafeHttpClientTest extends TestCase
     }
 
     /**
+     * Since Symfony 8.2.1, `NoPrivateNetworkHttpClient` follows redirects up to the `max_redirects` of the client it
+     * decorates when the request sets none: the request's own `0` keeps it from following any, so that each redirect
+     * still passes the guard here and counts against the limits.
+     */
+    public function testTheDecoratedClientFollowsNoRedirectWhateverItsMaxRedirects(): void
+    {
+        /** @var ArrayObject<int, mixed> $maxRedirects */
+        $maxRedirects = new ArrayObject();
+        $decorated = new MockHttpClient(static function (string $method, string $url, array $options) use ($maxRedirects): MockResponse {
+            $maxRedirects[] = $options['max_redirects'] ?? null;
+
+            return new MockResponse('', ['http_code' => 302, 'response_headers' => ['Location' => '/again']]);
+        })->withOptions(['max_redirects' => 5]);
+
+        try {
+            new SafeHttpClient($decorated, new Limits(maxRedirects: 2), self::RESOLVE)->get('https://example.com/');
+            self::fail('A third redirect is refused.');
+        } catch (TooManyRedirects) {
+            self::assertSame([0, 0, 0], $maxRedirects->getArrayCopy());
+        }
+    }
+
+    /**
      * @return iterable<string, array{string}>
      */
     public static function refusedRedirects(): iterable
@@ -628,8 +651,8 @@ final class SafeHttpClientTest extends TestCase
     }
 
     /**
-     * A response the client does not read to its end — a redirect, a body of another type, a body past the limit —
-     * is cancelled, so its connection does not keep downloading.
+     * A response the client does not read to its end — a redirect, a body of another type, a body past the limit or
+     * past the stop mark of its rule — is cancelled, so its connection does not keep downloading.
      */
     public function testAResponseThatIsNotReadToItsEndIsCancelled(): void
     {
@@ -656,6 +679,7 @@ final class SafeHttpClientTest extends TestCase
         self::assertSame([true, false], $cancelled([new MockResponse('', ['http_code' => 301, 'response_headers' => ['Location' => '/moved']]), new MockResponse('done')]));
         self::assertSame([true], $cancelled([new MockResponse('PNG', ['response_headers' => ['Content-Type' => 'image/png']])], rule: ReadRule::htmlHead()));
         self::assertSame([true], $cancelled([new MockResponse([str_repeat('a', 3000), str_repeat('b', 3000)])], new Limits(maxBytes: 4000)));
+        self::assertSame([true], $cancelled([new MockResponse(['<head></head>', 'after'], ['response_headers' => ['Content-Type' => 'text/html']])], rule: ReadRule::htmlHead()));
     }
 
     public function testTheClientIsResetBetweenReads(): void

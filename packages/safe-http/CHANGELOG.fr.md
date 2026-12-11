@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=57033cc0d968f1cfb6b39c0aa5cb90111aab69f19e9d2386988e12296e9c136b -->
+<!-- phil-dev source-sha256=de1eca080bec69c2048745032fcda92b7cf95a6fa0f9f510669e176d2e54dbd9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,18 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.0-alpha.
+La prochaine version est la 0.3.1-alpha.
+
+### Ajouté
+
+- Un test qui vérifie que les redirections sont toujours suivies ici, chacune gardée et comptée dans les limites, quand
+  le client que décore `SafeHttpClient` fixe son propre `max_redirects` : depuis Symfony 8.2.1,
+  `NoPrivateNetworkHttpClient` suit jusqu'à ce nombre quand une requête n'en fixe aucun, et chaque requête de
+  `SafeHttpClient` fixe `0`.
+- Un test qui vérifie qu'un corps lu jusqu'à la marque d'arrêt de sa règle annule sa réponse, comme un corps qui dépasse
+  les limites.
+
+## 0.3.0-alpha - 2026-12-08
 
 ### Ajouté
 

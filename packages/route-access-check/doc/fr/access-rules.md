@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=935823e8537fea9f9583b150d2efbd7faa53e122b6af02d6f96c843ff423a5b0 -->
+<!-- phil-dev source-sha256=31c651223b5eb1c49e03ec48741c7f86e7405951ee4bd843423ceebe4a3ba0ee -->
 # Règles d'accès
 
 Une vérification lit chaque route et demande ses règles à chaque détecteur. Elle décide ensuite de l'état de la route
@@ -77,9 +77,10 @@ libellé de méthode, comme la sécurité de Symfony l'essaie sur une requête :
    qui la couvre — elle est publique par la configuration.
 3. **La première entrée `access_control` qui correspond.** Son chemin, son hôte et ses attributs (`route` est
    l'attribut `_route`) sont des expressions régulières comparées avec `PathRequestMatcher`, `HostRequestMatcher` et
-   `AttributesRequestMatcher` ; ses méthodes sont comparées exactement. Une entrée de `PUBLIC_ACCESS` seul est
-   *publique* ; une entrée avec des rôles ou `allow_if` est *protégée* ; une entrée sans l'un ni l'autre ne vérifie
-   rien et, comme c'est la première correspondance, aucune entrée suivante ne s'applique : elle est *non vérifiée*.
+   `AttributesRequestMatcher`, où un `$` termine le chemin ou l'attribut, pas une ligne devant un saut de ligne final ;
+   ses méthodes sont comparées exactement. Une entrée de `PUBLIC_ACCESS` seul est *publique* ; une entrée avec des
+   rôles ou `allow_if` est *protégée* ; une entrée sans l'un ni l'autre ne vérifie rien et, comme c'est la première
+   correspondance, aucune entrée suivante ne s'applique : elle est *non vérifiée*.
 4. **Aucune entrée ne correspond.** La route reçoit une règle *non vérifiée* qui nomme son pare-feu.
 
 Chaque libellé de méthode garde le résultat de l'exemple qui le protège le moins — aucune règle qui couvre d'abord,

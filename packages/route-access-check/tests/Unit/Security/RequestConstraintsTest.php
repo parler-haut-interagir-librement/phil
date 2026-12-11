@@ -35,6 +35,20 @@ final class RequestConstraintsTest extends TestCase
         self::assertFalse(new RequestConstraints('^/api', '^admin\.')->matches($request));
     }
 
+    /**
+     * Symfony 8.2.1 matches paths and attributes with the `D` modifier, as its router does: before it, `^/admin$` also
+     * matched `/admin` followed by a newline, which the check and the firewall then read differently from the router.
+     */
+    public function testADollarDoesNotMatchBeforeATrailingNewline(): void
+    {
+        $request = Request::create('/admin%0A');
+        $request->attributes->set('_route', "admin\n");
+
+        self::assertFalse(new RequestConstraints('^/admin$')->matches($request));
+        self::assertFalse(new RequestConstraints(attributes: ['_route' => '^admin$'])->matches($request));
+        self::assertTrue(new RequestConstraints('^/admin$')->matches(Request::create('/admin')));
+    }
+
     public function testAddressesPortsAndMatcherServicesAreConditional(): void
     {
         self::assertFalse(new RequestConstraints('^/', '^a', ['GET'], attributes: ['_route' => 'x'])->isConditional());
