@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d09fb4b3bdd188582f4392acf2f717ba1a828b1fbbd757de8d66c1fb738d9999 -->
+<!-- phil-dev source-sha256=60ec5b8b94affd3f602ceabdd7e0c44b38ee9bf845a0f602c99cb355f65c21ec -->
 # Tests
 
 ## Les tests de la bibliothèque
@@ -12,8 +12,9 @@ règle que doit suivre son document DID et la lecture du document par `phil/safe
 
 Deux vecteurs publiés ancrent la cryptographie : l'exemple `eddsa-rdfc-2022` de la spécification du W3C des suites
 cryptographiques EdDSA — sa forme canonique et la valeur de sa preuve sont reproduites exactement — et la paire de clés
-de ses exemples sous forme de Multikey. La canonicalisation réussit aussi tous les tests d'évaluation de la suite
-RDFC-1.0 du W3C.
+de ses exemples sous forme de Multikey. La canonicalisation passe la suite RDFC-1.0 du W3C, copiée dans
+`tests/Fixtures/rdfc10`, et `ValidatorConformanceTest` confronte les titres émis aux contrôles hors ligne du validateur
+de 1EdTech : voir [Conformité](conformance.md).
 
 Deux jetons émis par la version 0.1, dans `tests/Fixtures`, gardent les jetons stables d'une version à la suivante :
 un jeton `EdDSA` signé avec cette paire de clés, qui se vérifie encore et, signé de nouveau, ne diffère que par l'`alg`

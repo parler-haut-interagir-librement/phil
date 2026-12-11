@@ -25,11 +25,11 @@ ones the application gives, or those a `did:web` issuer publishes in its DID doc
 | Issuers, achievements, recipients (DID, hashed e-mail address or URL), `OpenBadgeCredential` | Implemented and tested |
 | VC-JWT with `Ed25519` (`EdDSA` still verified) and `RS256` (RSA of 2048 bits or more), keys read from PEM, JSON Web Keys and Multikeys | Implemented and tested |
 | Issuers identified by `did:web`: their DID document read through `phil/safe-http`, its keys checked | Implemented, tested and fuzzed |
-| Data Integrity `eddsa-rdfc-2022`, JSON-LD in safe mode, RDFC-1.0 canonicalization | Implemented and tested against the W3C vectors |
+| Data Integrity `eddsa-rdfc-2022`, JSON-LD in safe mode, RDFC-1.0 canonicalization | Implemented, tested against the W3C vectors, passes the W3C RDFC-1.0 suite |
 | Baking into PNG (`iTXt`) and SVG, reading back | Implemented, tested and fuzzed |
 | Revocation and suspension through a Bitstring Status List | Implemented and tested |
 | Endorsements, Comprehensive Learner Record 2.0 | Implemented and tested |
-| The 1EdTech conformance validator | Not run yet: it is part of the release |
+| The 1EdTech conformance validator | Its offline checks held against the library, gaps listed in [Conformance](doc/conformance.md); the real run is part of the release |
 | Open Badges 2.0, `eddsa-jcs-2022`, ECDSA cryptosuites, the 1EdTech revocation list | Not started |
 | A Symfony bundle: the issuer's profile and keys served, the status lists, a verification page | Implemented in `phil/open-badges-bundle` |
 
@@ -47,6 +47,7 @@ ones the application gives, or those a `did:web` issuer publishes in its DID doc
 | [Extension points](doc/extension-points.md) | Signers, verification methods, DID document fetchers, context loaders. |
 | [Exceptions](doc/exceptions.md) | `OpenBadgesException` and its three exceptions. |
 | [Testing](doc/testing.md) | The library's tests, vectors, fuzz targets and benchmark. |
+| [Conformance](doc/conformance.md) | The W3C RDFC-1.0 suite, the probes of the 1EdTech validator, the gaps. |
 | [Reference](doc/reference.md) | Every type of the library, with its role. |
 | [Upgrading](doc/upgrading.md) | What changes from one version to the next. |
 

@@ -14,3 +14,8 @@ credentials are verified without fetching them:
 - clr-v2p0-context-2.0.1.json:
   https://purl.imsglobal.org/spec/clr/v2p0/context-2.0.1.json, the context of
   Comprehensive Learner Record 2.0, Copyright (c) 1EdTech Consortium, Inc.
+
+The RDF Dataset Canonicalization test suite in tests/Fixtures/rdfc10/ is copied
+unchanged from https://github.com/w3c/rdf-canon (tests/, commit 5ffaaa1),
+Copyright (c) World Wide Web Consortium, under the W3C Test Suite License and
+the W3C 3-clause BSD License (tests/Fixtures/rdfc10/LICENCE.md).

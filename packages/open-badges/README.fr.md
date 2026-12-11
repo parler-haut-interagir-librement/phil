@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5f96b96f5b3a9dd3755d343df49b75ad7b3d27d10c92ce0571ffd69df04a3e94 -->
+<!-- phil-dev source-sha256=a156fcb2e91b68deec8c07ca7ef10715ea8bb8b909bbf16d3acb90abbce3934a -->
 # phil/open-badges
 
 **Des Open Badges 3.0 que tout le monde peut vérifier : émis, signés, intégrés à l'image, révoqués, appuyés et
@@ -29,11 +29,11 @@ qu'un émetteur `did:web` publie dans son document DID, lu dans des limites.
 | Émetteurs, réalisations, destinataires (DID, adresse courriel sous forme d'empreinte ou URL), `OpenBadgeCredential` | Implémenté et testé |
 | VC-JWT avec `Ed25519` (`EdDSA` encore vérifié) et `RS256` (RSA de 2048 bits ou plus), clés lues en PEM, en JSON Web Keys et en Multikeys | Implémenté et testé |
 | Émetteurs identifiés par `did:web` : leur document DID lu par `phil/safe-http`, ses clés vérifiées | Implémenté, testé et soumis au fuzzing |
-| Data Integrity `eddsa-rdfc-2022`, JSON-LD en mode sûr, canonicalisation RDFC-1.0 | Implémenté et testé selon les vecteurs du W3C |
+| Data Integrity `eddsa-rdfc-2022`, JSON-LD en mode sûr, canonicalisation RDFC-1.0 | Implémenté, testé selon les vecteurs du W3C, passe la suite RDFC-1.0 du W3C |
 | Intégration dans une image PNG (`iTXt`) et SVG, relecture | Implémenté, testé et soumis au fuzzing |
 | Révocation et suspension par une Bitstring Status List | Implémenté et testé |
 | Appuis, Comprehensive Learner Record 2.0 | Implémenté et testé |
-| Le validateur de conformité de 1EdTech | Pas encore exécuté : il fait partie de la publication |
+| Le validateur de conformité de 1EdTech | Ses contrôles hors ligne confrontés à la bibliothèque, écarts listés dans [Conformité](doc/fr/conformance.md) ; le passage réel fait partie de la publication |
 | Open Badges 2.0, `eddsa-jcs-2022`, suites cryptographiques ECDSA, la liste de révocation de 1EdTech | Non commencé |
 | Un bundle Symfony : profil et clés de l'émetteur servis, listes d'état, page de vérification | Implémenté dans `phil/open-badges-bundle` |
 
@@ -51,6 +51,7 @@ qu'un émetteur `did:web` publie dans son document DID, lu dans des limites.
 | [Points d'extension](doc/fr/extension-points.md) | Signataires, méthodes de vérification, lecteurs de documents DID, chargeurs de contextes. |
 | [Exceptions](doc/fr/exceptions.md) | `OpenBadgesException` et ses trois exceptions. |
 | [Tests](doc/fr/testing.md) | Les tests de la bibliothèque, ses vecteurs, ses cibles de fuzzing et son banc d'essai. |
+| [Conformité](doc/fr/conformance.md) | La suite RDFC-1.0 du W3C, les sondes du validateur de 1EdTech, les écarts. |
 | [Référence](doc/fr/reference.md) | Chaque type de la bibliothèque, avec son rôle. |
 | [Mise à niveau](doc/fr/upgrading.md) | Ce qui change d'une version à la suivante. |
 

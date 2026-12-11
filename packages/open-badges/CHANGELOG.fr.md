@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=08893d843586b694e3f31381c14fd77f71d2505b7b91675d1dd04af8db099f4d -->
+<!-- phil-dev source-sha256=903c9357967ec503a2e1e803cc05d9a1184ecb263fa2158fe37da920ffe9362b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,18 @@ Tous les changements notables de `phil/open-badges` sont consignés dans ce fich
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Ajouté
+
+- La suite de tests RDFC-1.0 du W3C tourne avec les tests, lue dans son manifeste : chaque test d'évaluation et de
+  correspondance passe, le test négatif est refusé, les deux tests en SHA-384 sont sautés. `doc/conformance.md` confronte
+  ce que vérifie le validateur de 1EdTech à ce qu'émet la bibliothèque, et liste les écarts.
+
+### Corrigé
+
+- La canonicalisation compte un quad une seule fois pour un nœud anonyme qui en occupe deux places, son sujet et son
+  objet par exemple, comme le fait RDFC-1.0 : un tel jeu de données pouvait recevoir d'autres étiquettes que celles des
+  autres implémentations, et donc une preuve `eddsa-rdfc-2022` qu'une autre implémentation ne vérifierait pas.
 
 ### Modifié
 
