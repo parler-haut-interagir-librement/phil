@@ -196,6 +196,22 @@ final class ProductVariantsTest extends TestCase
         ], $this->variants->missingCombinations($this->shirt, ['colour' => ['black']]));
     }
 
+    public function testAVariantIsMatchedByItsValuesWhateverTheOrderOfTheAxes(): void
+    {
+        $this->variants->create($this->shirt, 'SHIRT-M-RED', ['size' => 'M', 'colour' => 'red']);
+        $this->shirt->defineAxes(['colour', 'size']);
+
+        self::assertSame([['colour' => 'red', 'size' => 'S']], $this->variants->missingCombinations($this->shirt, ['colour' => ['red'], 'size' => ['S', 'M']]));
+    }
+
+    public function testAVariantMadeBeforeAnAxisWasAddedHasNoneOfItsCombinations(): void
+    {
+        $this->variants->create($this->shirt, 'SHIRT-M-RED', ['size' => 'M', 'colour' => 'red']);
+        $this->shirt->defineAxes(['size', 'colour', 'fabric']);
+
+        self::assertSame([['size' => 'M', 'colour' => 'red', 'fabric' => 'wool']], $this->variants->missingCombinations($this->shirt, ['fabric' => ['wool']]));
+    }
+
     public function testNothingIsMissingWithoutAxesOrValues(): void
     {
         $mug = $this->products->find('MUG');

@@ -371,6 +371,36 @@ final class PickupTest extends TestCase
         self::assertSame(0, $pickup->slot->from);
         self::assertSame(Pickup::LAST_MOMENT, $pickup->slot->until);
         self::assertSame(0, $pickup->placedAt->getTimestamp());
+
+        $ready = ['ready_at' => Pickup::LAST_MOMENT, 'hold_until' => Pickup::LAST_MOMENT] + $this->ready()->toArray();
+
+        self::assertSame(Pickup::LAST_MOMENT, Pickup::fromArray($ready)->readyAt?->getTimestamp());
+    }
+
+    public function testAPickupMadeReadyAwaitsItsNotice(): void
+    {
+        self::assertFalse($this->ready()->notified);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function digestsOutOfShape(): iterable
+    {
+        $digest = str_repeat('ab', 32);
+
+        yield 'a character before' => ['0'.$digest];
+        yield 'a character after' => [$digest.'0'];
+        yield 'a line feed after' => [$digest."\n"];
+    }
+
+    #[DataProvider('digestsOutOfShape')]
+    public function testADigestIsExactlySixtyFourDigits(string $digest): void
+    {
+        $this->expectException(InvalidPickup::class);
+        $this->expectExceptionMessageIsOrContains('The code digest is 64');
+
+        $this->ready()->issueCode($digest);
     }
 
     private function placed(?string $collector = null): Pickup

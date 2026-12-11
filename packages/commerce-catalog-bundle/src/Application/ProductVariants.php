@@ -130,7 +130,7 @@ final readonly class ProductVariants
         $count = 1;
 
         foreach ($axes as $axis) {
-            $crossed[$axis] = array_values(array_unique($values[$axis] ?? $choices[$axis]));
+            $crossed[$axis] = array_unique($values[$axis] ?? $choices[$axis]);
 
             foreach ($crossed[$axis] as $value) {
                 if ('' === trim($value) || mb_strlen($value) > 64) {
@@ -145,21 +145,12 @@ final readonly class ProductVariants
             throw InvalidValue::because(\sprintf('The values given for %s cross into %d combinations; %d at most are listed.', $family->sku, $count, self::MAX_COMBINATIONS));
         }
 
-        $existing = [];
+        $existing = array_map(fn (Product $variant): array => $this->valuesOf($axes, $variant->options()), $this->variantsOf($family));
 
-        foreach ($this->variantsOf($family) as $variant) {
-            $existing[$this->key($axes, $variant->options())] = true;
-        }
-
-        $missing = [];
-
-        foreach ($this->cross($crossed) as $combination) {
-            if (!isset($existing[$this->key($axes, $combination)])) {
-                $missing[] = $combination;
-            }
-        }
-
-        return $missing;
+        return array_values(array_filter(
+            $this->cross($crossed),
+            fn (array $combination): bool => !\in_array($this->valuesOf($axes, $combination), $existing, true),
+        ));
     }
 
     /**
@@ -224,7 +215,7 @@ final readonly class ProductVariants
     }
 
     /**
-     * @param array<string, list<string>> $values axis → values, in the family's order
+     * @param array<string, array<string>> $values axis → values, in the family's order
      *
      * @return list<array<string, string>>
      */
@@ -248,14 +239,16 @@ final readonly class ProductVariants
     }
 
     /**
-     * The values of a combination in the family's axis order, whatever order they were stored in, each after its length
-     * in bytes: two combinations share a key only when they share every value, whatever bytes the values hold.
+     * The values of a combination in the family's axis order, whatever order they were stored in; null for an axis the
+     * family named after the variant was made.
      *
      * @param list<string>          $axes
      * @param array<string, string> $options
+     *
+     * @return list<string|null>
      */
-    private function key(array $axes, array $options): string
+    private function valuesOf(array $axes, array $options): array
     {
-        return implode('', array_map(static fn (string $axis): string => isset($options[$axis]) ? \strlen($options[$axis]).':'.$options[$axis] : '-', $axes));
+        return array_map(static fn (string $axis): ?string => $options[$axis] ?? null, $axes);
     }
 }

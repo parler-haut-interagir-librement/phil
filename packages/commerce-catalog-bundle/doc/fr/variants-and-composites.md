@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9e296f023773f360f61024e4af91fe37295ef8c9b7e164b8c5dd845dd302a557 -->
+<!-- phil-dev source-sha256=f2f23d7d7d7c69e33de82cc3c8e0f1fd5a657af8dbd2c75a93f4f75facdff319 -->
 # Variantes et produits composés
 
 ## Familles et variantes
@@ -50,7 +50,7 @@ $variants->missingCombinations($shirt, ['colour' => ['white']]);
 - Un axe que la famille ne nomme pas, une valeur vide ou de plus de 64 caractères, et des valeurs qui se croisent en
   plus de `ProductVariants::MAX_COMBINATIONS` (1 000) combinaisons sont refusés par `InvalidValue`. Un produit qui
   n'est pas une famille n'en a aucune qui manque.
-- Elle lit une fois les variantes de la famille et n'écrit rien.
+- Elle lit les variantes de la famille et n'écrit rien.
 
 ### Ce qu'une variante prend de sa famille
 

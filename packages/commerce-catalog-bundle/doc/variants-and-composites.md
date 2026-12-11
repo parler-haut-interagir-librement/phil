@@ -48,7 +48,7 @@ $variants->missingCombinations($shirt, ['colour' => ['white']]);
 - An axis the family does not name, a blank value or one longer than 64 characters, and values crossing into more
   than `ProductVariants::MAX_COMBINATIONS` (1,000) combinations are refused with `InvalidValue`. A product that is no
   family has none missing.
-- It reads the family's variants once and writes nothing.
+- It reads the family's variants and writes nothing.
 
 ### What a variant takes from its family
 
