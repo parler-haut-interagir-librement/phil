@@ -1,0 +1,26 @@
+{
+    "name": "@phil/document-preview",
+    "description": "The PDF viewer controller draws a document with PDF.js, loaded on demand, where the browser has no PDF viewer of its own",
+    "version": "0.1.0",
+    "license": "MIT",
+    "type": "module",
+    "main": "src/pdf_viewer_controller.js",
+    "symfony": {
+        "controllers": {
+            "pdf-viewer": {
+                "main": "src/pdf_viewer_controller.js",
+                "webpackMode": "eager",
+                "fetch": "eager",
+                "enabled": true
+            }
+        },
+        "importmap": {
+            "@hotwired/stimulus": "^3.0",
+            "pdfjs-dist": "^5.4"
+        }
+    },
+    "peerDependencies": {
+        "@hotwired/stimulus": "^3.0",
+        "pdfjs-dist": "^5.4"
+    }
+}

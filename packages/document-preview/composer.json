@@ -1,0 +1,59 @@
+{
+    "name": "phil/document-preview",
+    "description": "Preview a PDF, DOCX or ODT in the page without downloading it: converted by Gotenberg, first pages as images, PDF.js on demand.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "document-preview",
+        "pdf",
+        "slides",
+        "file-type-detection",
+        "accessibility",
+        "gotenberg",
+        "pdfjs",
+        "thumbnails"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-hash": "*",
+        "ext-json": "*",
+        "ext-pcre": "*"
+    },
+    "require-dev": {
+        "ext-zip": "*",
+        "phil/paged-media": "^0.1@dev",
+        "phpunit/phpunit": "^13.4",
+        "symfony/http-client": "^8.2"
+    },
+    "suggest": {
+        "ext-zip": "For the Gotenberg generator, which unpacks the page images Gotenberg sends in a ZIP",
+        "phil/paged-media": "For the Gotenberg generator, which converts DOCX and ODT to PDF and draws the first pages through its client",
+        "symfony/http-client": "For the Gotenberg client of phil/paged-media"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\DocumentPreview\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\DocumentPreview\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}
