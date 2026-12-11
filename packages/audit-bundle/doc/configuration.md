@@ -11,6 +11,12 @@ phil_audit:
     dispatch_bus: messenger.bus.default           # each recorded row dispatched as an AuditRecorded message
     workflow_segment: states                      # each transition of an Auditable subject recorded there
     site_segments: true                           # each tenant's rows in a chain of its own
+    transaction_id: true                          # the rows of one request, message or command linked
+    sources:                                      # events the bundle records itself, each behind its key
+        doctrine: { ignore: [updatedAt], personal_values: App\Audit\PersonalValues }
+        security: true
+        console: { exclude: ['app:heartbeat'] }
+        messenger: true
     feed:                                         # the facts sent to dashboards, identifiers only
         json_lines: '%kernel.logs_dir%/audit-facts.jsonl'
 ```
@@ -25,6 +31,11 @@ phil_audit:
 | `dispatch_bus` | `null` | The service id of a Messenger bus each recorded row is dispatched on, as an `AuditRecorded` message that carries its place only ([integrations.md](integrations.md)) |
 | `workflow_segment` | `null` | The segment the completed transitions of `Auditable` workflow subjects are recorded in; it needs `serializer`, and the container build fails without it |
 | `site_segments` | `false` | Whether the rows of each tenant go to a segment of that tenant's own, chained, anchored and verified on its own ([sites.md](sites.md)) |
+| `transaction_id` | `false` | Whether each event carries, in its payload under `transaction_id`, the random identifier of the request, command or worker message it belongs to ([sources.md](sources.md#one-unit-of-work)) |
+| `sources.doctrine` | off | The changes of `Auditable` entities, in `segment` (`entities`); `ignore` lists fields left out of every entity; `personal_values` is the service id of a `PersonalValueKeeper` ([sources.md](sources.md#doctrine)) |
+| `sources.security` | off | Logins, failed logins, logouts and switches of user, in `segment` (`security`) |
+| `sources.console` | off | The end of each command and its exit code, in `segment` (`console`), but for the names in `exclude` |
+| `sources.messenger` | off | Messages sent, handled and failed, in `segment` (`messages`), but for the classes in `exclude` |
 | `feed.name` | `dashboards` | The feed's name, the key of its places |
 | `feed.batch` | `500` | The rows read and sent at once, 1 to 500 |
 | `feed.exporter` | `null` | The service id of a `FactExporter` of the application |
@@ -48,7 +59,7 @@ With a connection:
 |---|---|---|
 | `DbalAuditRowRepository`, aliased `AuditRowRepository` | the alias | Over `doctrine.dbal.<connection>_connection` |
 | `AuditSchemaListener` | no | `postGenerateSchema` on that connection: migrations create `phil_audit_row` and `phil_audit_feed`, the tenant, the actor and the record's identifier in the connection platform's binary collation ([reading.md](reading.md#exact-comparison)) |
-| `AuditTrail` | yes | With `serializer`, the clock, the `TenantScope` and `AuditNotifier` when there are, and `site_segments` |
+| `AuditTrail` | yes | With `serializer`, the clock, the `TenantScope` and `AuditNotifier` when there are, `site_segments`, and the `TransactionScope` when there is one |
 | `DbalAuditLogReader`, aliased `AuditLogReader` | no | Over the same connection |
 | `AuditLog` | yes | With the `AuditLogReader` and the `TenantScope` when there is one ([reading.md](reading.md)) |
 | `ChainStatus` | yes | With the repository, `TrailVerification` and the `TenantScope` when there is one |
@@ -65,9 +76,13 @@ With a connection:
 | `DashboardFeed` | yes | With a feed: the repository, the exporter, the checkpoints, `feed.name` and `feed.batch` |
 | `phil:audit:feed` | — | With a feed and Symfony Console |
 | `FeedOnRecorded` | no | With a feed and `dispatch_bus`: a handler of `AuditRecorded` |
+| `TransactionIds`, aliased `TransactionScope` | no | With `transaction_id`: on `kernel.request` and `kernel.terminate`, `console.command` and `console.terminate`, and the worker's message events, first and last; reset with the container |
+| `EntityChangeListener` | no | With `sources.doctrine`: `onFlush` and `postFlush` on every connection |
+| `SecurityAuditListener`, `ConsoleAuditListener`, `MessengerAuditListener` | no | With `sources.security`, `sources.console`, `sources.messenger` |
 
 Do not alias `CanonicalSerializer` to a single implementation if you expect more than one version: each row
 records the version it was serialized under ([serialization-door.md](serialization-door.md)).
 
 The partitioning of the table, the database roles that may insert and select — and never update or delete —,
-retention periods, the audited events and the fields declared personal are all the application's.
+retention periods, the events it records itself and, outside the Doctrine source, the fields declared personal are all
+the application's.

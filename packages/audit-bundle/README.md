@@ -67,6 +67,9 @@ what the design decides, and leaves ports such as `CanonicalSerializer`, `Anchor
   cursors, `AuditLog`, the history of a record, `ChainStatus`, and the two readers.
 - [Integrations](doc/integrations.md) — changes of state from Symfony Workflow, the current account from the
   Security component, the tenant from `phil/tenancy-bundle`, and the dispatch to dashboards with Messenger.
+- [Automatic sources](doc/sources.md) — changes of Doctrine entities (personal fields as salted commitments, ignored
+  fields), events of Security, the end of console commands, Messenger messages, and the `transaction_id` that links
+  the events of one request or message.
 - [One chain per site](doc/sites.md) — site segments, what verification adds, what a tenant sees, and
   `SiteSegment`.
 - [Feeding dashboards](doc/dashboards.md) — the feed, its places, at least once and bounded, the JSON Lines and

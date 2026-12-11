@@ -6,6 +6,7 @@ namespace Phil\AuditBundle\Application;
 
 use Phil\AuditBundle\Application\Contract\AuditNotifier;
 use Phil\AuditBundle\Application\Contract\TenantScope;
+use Phil\AuditBundle\Application\Contract\TransactionScope;
 use Phil\AuditBundle\Domain\Chain\AuditRow;
 use Phil\AuditBundle\Domain\Chain\Facts;
 use Phil\AuditBundle\Domain\Chain\RowKind;
@@ -22,10 +23,16 @@ use Psr\Clock\ClockInterface;
  * current tenant when a `TenantScope` gives one, and chained to the head of its segment. With site segments, the row of
  * a tenant goes to that tenant's own segment ({@see SiteSegment}), so that every site has a chain of its own. A row
  * another process appended first is retried on the new head, a few times. Once recorded, a row is passed to the
- * `AuditNotifier`, when there is one.
+ * `AuditNotifier`, when there is one. With a `TransactionScope`, an event's payload carries the unit of work it belongs
+ * to under {@see self::TRANSACTION_FIELD}, inside the hash like every field.
  */
 final readonly class AuditTrail
 {
+    /**
+     * The payload key of the unit of work; a payload that already has one keeps its own.
+     */
+    public const string TRANSACTION_FIELD = 'transaction_id';
+
     private const int ATTEMPTS = 3;
 
     public function __construct(
@@ -35,6 +42,7 @@ final readonly class AuditTrail
         private ?TenantScope $tenants = null,
         private ?AuditNotifier $notifier = null,
         private bool $siteSegments = false,
+        private ?TransactionScope $transactions = null,
     ) {
     }
 
@@ -49,6 +57,12 @@ final readonly class AuditTrail
 
         if (null === $facts->tenant) {
             $facts = $facts->inTenant($this->tenants?->current());
+        }
+
+        $transaction = $this->transactions?->current();
+
+        if (null !== $transaction) {
+            $fields += [self::TRANSACTION_FIELD => $transaction];
         }
 
         return $this->append($this->segmentFor($segment, $facts->tenant), RowKind::Event, $this->serializer->serialize($fields), $facts);

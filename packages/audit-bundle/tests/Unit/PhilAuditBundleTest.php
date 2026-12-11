@@ -12,6 +12,7 @@ use Phil\AuditBundle\Application\ChainStatus;
 use Phil\AuditBundle\Application\Contract\ActorResolver;
 use Phil\AuditBundle\Application\Contract\AuditNotifier;
 use Phil\AuditBundle\Application\Contract\TenantScope;
+use Phil\AuditBundle\Application\Contract\TransactionScope;
 use Phil\AuditBundle\Application\DashboardFeed;
 use Phil\AuditBundle\Application\Message\AuditRecorded;
 use Phil\AuditBundle\Application\TrailVerification;
@@ -19,6 +20,7 @@ use Phil\AuditBundle\Domain\Contract\AuditLogReader;
 use Phil\AuditBundle\Domain\Contract\AuditRowRepository;
 use Phil\AuditBundle\Infrastructure\Anchor\JsonLinesAnchorStore;
 use Phil\AuditBundle\Infrastructure\Console\AnchorCommand;
+use Phil\AuditBundle\Infrastructure\Console\ConsoleAuditListener;
 use Phil\AuditBundle\Infrastructure\Console\FeedCommand;
 use Phil\AuditBundle\Infrastructure\Console\VerifyCommand;
 use Phil\AuditBundle\Infrastructure\DependencyInjection\ContextPass;
@@ -26,12 +28,16 @@ use Phil\AuditBundle\Infrastructure\Doctrine\AuditSchemaListener;
 use Phil\AuditBundle\Infrastructure\Doctrine\DbalAuditLogReader;
 use Phil\AuditBundle\Infrastructure\Doctrine\DbalAuditRowRepository;
 use Phil\AuditBundle\Infrastructure\Doctrine\DbalFeedCheckpoints;
+use Phil\AuditBundle\Infrastructure\Doctrine\EntityChangeListener;
 use Phil\AuditBundle\Infrastructure\Export\JsonLinesFactExporter;
 use Phil\AuditBundle\Infrastructure\Export\OtlpLogExporter;
 use Phil\AuditBundle\Infrastructure\Messenger\FeedOnRecorded;
+use Phil\AuditBundle\Infrastructure\Messenger\MessengerAuditListener;
 use Phil\AuditBundle\Infrastructure\Messenger\MessengerAuditNotifier;
 use Phil\AuditBundle\Infrastructure\Security\SecurityActorResolver;
+use Phil\AuditBundle\Infrastructure\Security\SecurityAuditListener;
 use Phil\AuditBundle\Infrastructure\Tenancy\TenancyTenantScope;
+use Phil\AuditBundle\Infrastructure\Transaction\TransactionIds;
 use Phil\AuditBundle\Infrastructure\Workflow\WorkflowAuditListener;
 use Phil\AuditBundle\PhilAuditBundle;
 use Phil\TenancyBundle\Application\TenantContext;
@@ -45,6 +51,13 @@ use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
+use Symfony\Component\Messenger\Event\SendMessageToTransportsEvent;
+use Symfony\Component\Messenger\Event\WorkerMessageFailedEvent;
+use Symfony\Component\Messenger\Event\WorkerMessageHandledEvent;
+use Symfony\Component\Messenger\Event\WorkerMessageReceivedEvent;
+use Symfony\Component\Security\Http\Event\LoginFailureEvent;
+use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
+use Symfony\Component\Security\Http\Event\LogoutEvent;
 
 #[CoversClass(PhilAuditBundle::class)]
 #[CoversClass(ContextPass::class)]
@@ -64,7 +77,7 @@ final class PhilAuditBundleTest extends TestCase
         self::assertEquals([$connection], $container->getDefinition(AuditSchemaListener::class)->getArguments());
         self::assertSame([['event' => 'postGenerateSchema', 'connection' => 'audit']], $container->getDefinition(AuditSchemaListener::class)->getTag('doctrine.event_listener'));
         $optional = static fn (string $id): Reference => new Reference($id, ContainerInterface::NULL_ON_INVALID_REFERENCE);
-        self::assertEquals([$port, new Reference('app.serializer'), $clock, $optional(TenantScope::class), $optional(AuditNotifier::class), false], $container->getDefinition(AuditTrail::class)->getArguments());
+        self::assertEquals([$port, new Reference('app.serializer'), $clock, $optional(TenantScope::class), $optional(AuditNotifier::class), false, $optional(TransactionScope::class)], $container->getDefinition(AuditTrail::class)->getArguments());
         self::assertEquals([$connection], $container->getDefinition(DbalAuditLogReader::class)->getArguments());
         self::assertSame(DbalAuditLogReader::class, (string) $container->getAlias(AuditLogReader::class));
         self::assertEquals([new Reference(AuditLogReader::class), $optional(TenantScope::class)], $container->getDefinition(AuditLog::class)->getArguments());
@@ -267,6 +280,88 @@ final class PhilAuditBundleTest extends TestCase
         });
         $extension->prepend($with);
         self::assertSame([], $with->getExtensionConfig('phil_audit'));
+    }
+
+    public function testEachSourceIsTurnedOnByItsKey(): void
+    {
+        $none = $this->load(['serializer' => 'app.serializer']);
+        self::assertFalse($none->hasDefinition(TransactionIds::class));
+        self::assertFalse($none->hasAlias(TransactionScope::class));
+
+        foreach ([EntityChangeListener::class, SecurityAuditListener::class, ConsoleAuditListener::class, MessengerAuditListener::class] as $listener) {
+            self::assertFalse($none->hasDefinition($listener));
+        }
+
+        $container = $this->load(['serializer' => 'app.serializer', 'sources' => [
+            'doctrine' => ['ignore' => ['updatedAt'], 'personal_values' => 'app.personal_values'],
+            'security' => true,
+            'console' => ['segment' => 'commands', 'exclude' => ['app:heartbeat']],
+            'messenger' => ['exclude' => ['App\\Message\\Ping']],
+        ]]);
+        $trail = new Reference(AuditTrail::class);
+        $actors = new Reference(ActorResolver::class, ContainerInterface::NULL_ON_INVALID_REFERENCE);
+
+        $doctrine = $container->getDefinition(EntityChangeListener::class);
+        self::assertEquals([$trail, 'entities', ['updatedAt'], $actors, new Reference('app.personal_values')], $doctrine->getArguments());
+        self::assertSame([['event' => 'onFlush'], ['event' => 'postFlush']], $doctrine->getTag('doctrine.event_listener'));
+        self::assertSame([['method' => 'reset']], $doctrine->getTag('kernel.reset'));
+
+        $security = $container->getDefinition(SecurityAuditListener::class);
+        self::assertEquals([$trail, 'security'], $security->getArguments());
+        self::assertSame([
+            ['event' => LoginSuccessEvent::class, 'method' => 'onLoginSuccess'],
+            ['event' => LoginFailureEvent::class, 'method' => 'onLoginFailure'],
+            ['event' => LogoutEvent::class, 'method' => 'onLogout'],
+            ['event' => 'security.switch_user', 'method' => 'onSwitchUser'],
+        ], $security->getTag('kernel.event_listener'));
+
+        $console = $container->getDefinition(ConsoleAuditListener::class);
+        self::assertEquals([$trail, 'commands', ['app:heartbeat'], $actors], $console->getArguments());
+        self::assertSame([['event' => 'console.terminate']], $console->getTag('kernel.event_listener'));
+
+        $messenger = $container->getDefinition(MessengerAuditListener::class);
+        self::assertEquals([$trail, 'messages', ['App\\Message\\Ping'], $actors], $messenger->getArguments());
+        self::assertSame([
+            ['event' => SendMessageToTransportsEvent::class, 'method' => 'onSent'],
+            ['event' => WorkerMessageHandledEvent::class, 'method' => 'onHandled'],
+            ['event' => WorkerMessageFailedEvent::class, 'method' => 'onFailed'],
+        ], $messenger->getTag('kernel.event_listener'));
+
+        $defaults = $this->load(['serializer' => 'app.serializer', 'sources' => ['doctrine' => true, 'console' => true, 'messenger' => true]]);
+        self::assertEquals([$trail, 'entities', [], $actors, null], $defaults->getDefinition(EntityChangeListener::class)->getArguments());
+        self::assertSame(['console', []], \array_slice($defaults->getDefinition(ConsoleAuditListener::class)->getArguments(), 1, 2));
+        self::assertSame(['messages', []], \array_slice($defaults->getDefinition(MessengerAuditListener::class)->getArguments(), 1, 2));
+        self::assertFalse($defaults->hasDefinition(SecurityAuditListener::class));
+    }
+
+    public function testEverySourceRecordsThroughTheTrail(): void
+    {
+        foreach (['doctrine', 'security', 'console', 'messenger'] as $source) {
+            try {
+                $this->load(['sources' => [$source => true]]);
+                self::fail(\sprintf('The %s source needs a serializer.', $source));
+            } catch (LogicException $logicException) {
+                self::assertSame(\sprintf('phil_audit.sources.%s records through the AuditTrail: set phil_audit.serializer too.', $source), $logicException->getMessage());
+            }
+        }
+    }
+
+    public function testEachEventCarriesItsUnitOfWorkWhenAsked(): void
+    {
+        $container = $this->load(['serializer' => 'app.serializer', 'transaction_id' => true]);
+        $ids = $container->getDefinition(TransactionIds::class);
+
+        self::assertSame(TransactionIds::class, (string) $container->getAlias(TransactionScope::class));
+        self::assertSame([
+            ['event' => 'kernel.request', 'method' => 'onRequest', 'priority' => 4096],
+            ['event' => 'kernel.terminate', 'method' => 'end', 'priority' => -4096],
+            ['event' => 'console.command', 'method' => 'begin', 'priority' => 4096],
+            ['event' => 'console.terminate', 'method' => 'end', 'priority' => -4096],
+            ['event' => WorkerMessageReceivedEvent::class, 'method' => 'begin', 'priority' => 4096],
+            ['event' => WorkerMessageHandledEvent::class, 'method' => 'end', 'priority' => -4096],
+            ['event' => WorkerMessageFailedEvent::class, 'method' => 'end', 'priority' => -4096],
+        ], $ids->getTag('kernel.event_listener'));
+        self::assertSame([['method' => 'reset']], $ids->getTag('kernel.reset'));
     }
 
     /**

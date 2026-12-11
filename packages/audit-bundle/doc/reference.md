@@ -58,12 +58,15 @@ Every type under `Phil\AuditBundle\`, by layer.
 
 | Type | Role | State |
 |---|---|---|
-| `AuditTrail` | `record($segment, $fields, $facts)`, `recordRead($segment, $what, $subject, $actor, $fields)`, `recordDiscontinuity($segment, $reason, $tenant)`, `segmentFor($segment, $tenant)`, retried on a race, stamped with the tenant, in the site's segment with site segments, passed to the notifier | Implemented and tested |
+| `AuditTrail` | `record($segment, $fields, $facts)`, `recordRead($segment, $what, $subject, $actor, $fields)`, `recordDiscontinuity($segment, $reason, $tenant)`, `segmentFor($segment, $tenant)`, retried on a race, stamped with the tenant, in the site's segment with site segments, passed to the notifier; with a `TransactionScope`, the payload carries `transaction_id` | Implemented and tested |
 | `AuditLog` | `page()`, `history()`, `row()`, `each()`, held to the current tenant, every row held to the query with `===` | Implemented and tested |
 | `ChainStatus` | `segments()`, `verify($segment)`, held to the current tenant's site | Implemented and tested |
 | `DashboardFeed` | `feed($segments, $max)`, `feedSegment($segment, $max)`, `lag($segment)`: the facts since the feed's place | Implemented and tested |
 | `Exception\ExportFailed` | A batch that did not reach its destination | Exception |
-| `Contract\TenantScope`, `Contract\ActorResolver`, `Contract\AuditNotifier`, `Contract\PayloadReader` | Ports of the context and of the reading | Ports |
+| `Contract\TenantScope`, `Contract\ActorResolver`, `Contract\AuditNotifier`, `Contract\PayloadReader`, `Contract\TransactionScope` | Ports of the context and of the reading | Ports |
+| `Contract\PersonalValueKeeper` | Where the plaintext and salt of a personal field the Doctrine source committed go | Port |
+| `Attribute\AuditIgnore`, `Attribute\AuditPersonal` | A property left out of the recorded changes; a property written as a salted commitment | Attributes |
+| `PayloadValue` | A value of the application as a payload holds it | Implemented and tested |
 | `Contract\AuditActor`, `Contract\Auditable` | Implemented by the user class and by a workflow's subject | Interfaces |
 | `Message\AuditRecorded` | The place of a recorded row, dispatched on a bus | Implemented and tested |
 | `Anchoring` | Anchors every segment from its first and head rows, without reading the rows between | Implemented and tested |
@@ -81,6 +84,8 @@ Every type under `Phil\AuditBundle\`, by layer.
 | `DbalAuditLogReader`, `ScanningAuditLogReader` | The log read on the table's indexes, every row held to the query with `===`, or by scanning a repository | Implemented and tested |
 | `MessengerAuditNotifier`, `TenancyTenantScope`, `SecurityActorResolver`, `WorkflowAuditListener` | The adapters of the context | Implemented and tested |
 | `FeedOnRecorded` | Feeds the segment of each `AuditRecorded` message | Implemented and tested |
+| `EntityChangeListener`, `SecurityAuditListener`, `ConsoleAuditListener`, `MessengerAuditListener` | The automatic sources: changes of entities, events of Security, end of commands, messages ([sources.md](sources.md)) | Implemented and tested |
+| `TransactionIds` | The unit of work of a request, a command or a message handled by a worker | Implemented and tested |
 | `ContextPass` | Removes an adapter of the context whose service is missing | Implemented and tested |
 
 ## Errors

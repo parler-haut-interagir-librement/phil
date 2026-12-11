@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a3f1a1178e4c702328519c00a0f4b52b88513d689775178497c0c9b56cad15f6 -->
+<!-- phil-dev source-sha256=0cab1503f92e7ce281c672a0e2e0443948e2dc0ca442d015468384825d1a6ab0 -->
 # phil/audit-bundle
 
 **Une piste d'audit en ajout seul qui révèle toute falsification et permet quand même d'effacer les renseignements
@@ -74,6 +74,9 @@ d'adaptateurs : il porte ce que la conception décide, et laisse des ports comme
   pages et les curseurs, `AuditLog`, l'historique d'un enregistrement, `ChainStatus` et les deux lecteurs.
 - [Intégrations](doc/fr/integrations.md) : les changements d'état de Symfony Workflow, le compte courant du composant
   Security, le locataire de `phil/tenancy-bundle`, et l'envoi aux tableaux de bord avec Messenger.
+- [Sources automatiques](doc/fr/sources.md) : les changements des entités Doctrine (champs personnels en engagements
+  salés, champs ignorés), les événements de Security, la fin des commandes console, les messages Messenger, et le
+  `transaction_id` qui relie les événements d'une requête ou d'un message.
 - [Une chaîne par site](doc/fr/sites.md) : les segments de site, ce que la vérification ajoute, ce qu'un locataire
   voit, et `SiteSegment`.
 - [Alimenter les tableaux de bord](doc/fr/dashboards.md) : l'alimentation, ses emplacements, au moins une fois et

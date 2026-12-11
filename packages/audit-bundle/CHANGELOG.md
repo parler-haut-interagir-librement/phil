@@ -12,6 +12,13 @@ The next version is 0.2.0-alpha.
 
 ### Added
 
+- Automatic sources, each behind its key under `phil_audit.sources` and off by default: the changes of `Auditable`
+  Doctrine entities (`#[AuditPersonal]` fields as salted commitments, their salts to a `PersonalValueKeeper` or dropped;
+  `#[AuditIgnore]` fields and the `ignore` list left out), the events of Security (login, failed login, logout, switch
+  of user), the end of console commands with their exit code, and Messenger messages sent, handled and failed.
+- `transaction_id: true`: each event's payload carries the random identifier of the request, command or worker message
+  it belongs to (`TransactionScope`, `TransactionIds`).
+- Requires `ext-sodium` and `symfony/service-contracts`.
 - The reading guide shows the recent events of an account: a query by actor, segment and action prefix over a period,
   read with `each()` and stopped early, as `phil/identity-provider-bundle` reads its recent activity page.
 
