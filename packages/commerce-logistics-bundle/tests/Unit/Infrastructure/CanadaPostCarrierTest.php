@@ -14,6 +14,7 @@ use Phil\CommerceLogisticsBundle\Domain\Exception\CarrierRefused;
 use Phil\CommerceLogisticsBundle\Infrastructure\CanadaPost\CanadaPostCarrier;
 use Phil\CommerceLogisticsBundle\Infrastructure\CanadaPost\CanadaPostCredentials;
 use Phil\CommerceLogisticsBundle\Infrastructure\CanadaPost\CanadaPostPayloads;
+use Phil\CommerceLogisticsBundle\Tests\Unit\Support\ExposingHttpClient;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -37,6 +38,8 @@ final class CanadaPostCarrierTest extends TestCase
 
     /** @var list<array{method: string, url: string, headers: list<string>, body: string, options: array<array-key, mixed>}> */
     private array $requests = [];
+
+    private ?ExposingHttpClient $client = null;
 
     public function testItAsksTheRatesOfAParcel(): void
     {
@@ -231,6 +234,23 @@ final class CanadaPostCarrierTest extends TestCase
         $this->carrier($responses)->rates($this->rateRequest());
     }
 
+    public function testAnAnswerTooLargeIsCancelled(): void
+    {
+        $carrier = $this->carrier([$this->fixture('token.json'), new MockResponse('{"price-quotes":"'.str_repeat('x', 1_048_576).'"}')]);
+
+        try {
+            $carrier->rates($this->rateRequest());
+            self::fail('An answer too large was read.');
+        } catch (CarrierRefused $carrierRefused) {
+            self::assertStringEndsWith('its answer is too large.', $carrierRefused->getMessage());
+        }
+
+        self::assertInstanceOf(ExposingHttpClient::class, $this->client);
+        self::assertCount(2, $this->client->responses);
+        self::assertFalse($this->client->responses[0]->getInfo('canceled'));
+        self::assertTrue($this->client->responses[1]->getInfo('canceled'));
+    }
+
     public function testAnOddTransitTimeIsLeftOut(): void
     {
         $quotes = $this->carrier([$this->fixture('token.json'), new MockResponse('{"price-quotes":[{"service-code":"A","service-name":"A","price-details":{"due":1},"service-standard":{"expected-transit-time":400}},{"service-code":"B","service-name":"B","price-details":{"due":1},"service-standard":{"expected-transit-time":-1}},{"service-code":"C","service-name":"C","price-details":{"due":1},"service-standard":{"expected-transit-time":365}},{"service-code":"D","service-name":"D","price-details":{"due":1},"service-standard":{"expected-transit-time":0}}]}')])->rates($this->rateRequest());
@@ -375,8 +395,10 @@ final class CanadaPostCarrierTest extends TestCase
             return array_shift($responses) ?? new MockResponse('', ['http_code' => 500]);
         };
 
+        $this->client = new ExposingHttpClient(new MockHttpClient(Closure::fromCallable($record)));
+
         return new CanadaPostCarrier(
-            new MockHttpClient(Closure::fromCallable($record)),
+            $this->client,
             new CanadaPostCredentials('key', 'secret', '1234567', $api, self::TOKEN, $contract, 'fr-CA'),
             $clock ?? new MockClock(),
         );

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=72650c8dbc7f950d5d799584c8f0f3c30777ee9bfa0fd221084ea7c220dda61d -->
+<!-- phil-dev source-sha256=0a780e044f362d7db59e6f101be670d0f585828552c064d8d55b304eda6508fc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -43,6 +43,8 @@ livraison taxée.
 - Exige `phil/commerce-bundle` 0.5.6 dans sa contrainte aussi, qui disait encore 0.5.5.
 - La description du `composer.json` nomme les limites de poids des boîtes et la livraison taxée comme les biens
   qu'elle transporte.
+- Un test prouve que `CanadaPostCarrier` annule une réponse trop grande dès qu'il en a lu plus que la limite, par un
+  client de test qui garde les réponses qu'il rend.
 
 ## 0.4.0-alpha - 2026-12-08
 

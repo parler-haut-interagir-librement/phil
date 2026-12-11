@@ -15,6 +15,9 @@ return [
     'paths' => ['tests'],
     'packages' => ['packages/*'],
 
+    // Each member is released from its split repository, named after its directory, where its tags are.
+    'bc' => ['repository' => 'https://github.com/parler-haut-interagir-librement/{package}.git'],
+
     'unused' => [
         // The root holds no code of its own, only the packages it develops: composer-unused counts its `php`
         // requirement as a package nothing uses.
