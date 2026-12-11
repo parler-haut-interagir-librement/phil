@@ -64,7 +64,7 @@ final readonly class NumericInteraction implements Interaction
         $number = trim($input);
         $symbol = null;
 
-        if ($this->unit instanceof Unit && 1 === preg_match('/^(.*?)\s*([a-zA-Z]+)$/D', $number, $parts)) {
+        if ($this->unit instanceof Unit && 1 === preg_match('/(.*?)\s*([a-zA-Z]+)$/', $number, $parts)) {
             [, $number, $symbol] = $parts;
             $symbol = Unit::tryFrom($symbol)->symbol ?? throw InvalidAnswer::because('unknown_unit');
         }
@@ -81,13 +81,14 @@ final readonly class NumericInteraction implements Interaction
     #[Override]
     public function score(Answer $answer): Credit
     {
-        $parts = explode(' ', $answer->text(), 2);
+        $parts = explode(' ', $answer->text());
         $quantity = Decimal::of($parts[0]);
         $symbol = $parts[1] ?? null;
-        $given = null === $symbol ? $this->unit : Unit::tryFrom($symbol);
         $steps = [];
 
-        if (null !== $symbol && $this->unit instanceof Unit && $given?->symbol !== $this->unit->symbol) {
+        if (null !== $symbol && $this->unit instanceof Unit && $symbol !== $this->unit->symbol) {
+            $given = Unit::tryFrom($symbol);
+
             if (!$given instanceof Unit || (!$this->equivalentUnits && $given->dimension === $this->unit->dimension)) {
                 return Credit::none([new Step('numeric.unit_refused', ['unit' => $symbol, 'expected' => $this->unit->symbol])]);
             }

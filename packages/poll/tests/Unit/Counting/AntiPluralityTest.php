@@ -52,7 +52,7 @@ final class AntiPluralityTest extends TestCase
     public function testARankingThatLeavesOutOneOptionPutsItLastAndAShorterOneGivesNoLastPlace(): void
     {
         $rules = PollRules::ranked(['a', 'b', 'c', 'd'], 1, 4, true);
-        $result = new AntiPlurality()->count($rules, Ballots::of([[2, ['a', 'b', 'c']], [1, ['d', 'c', 'a']], [4, ['a', 'b']], [1, []]]));
+        $result = new AntiPlurality()->count($rules, Ballots::of([[1, []], [2, ['a', 'b', 'c']], [1, ['d', 'c', 'a']], [4, ['a', 'b']]]));
 
         self::assertSame([8, 1], [$result->ballots, $result->abstentions]);
         self::assertSame([['a', 0, 1], ['c', 0, 1], ['b', 1, 3], ['d', 2, 4]], Ballots::standings($result));

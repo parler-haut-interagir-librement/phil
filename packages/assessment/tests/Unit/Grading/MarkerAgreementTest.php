@@ -41,7 +41,7 @@ final class MarkerAgreementTest extends TestCase
 
     public function testCopiesFollowTheirIdentifiersFromEitherMarker(): void
     {
-        $agreement = MarkerAgreement::of(['b' => Decimal::of('2.5'), '10' => Decimal::of('1')], ['9' => Decimal::of('1'), 'b' => Decimal::of('2.50'), 'a' => Decimal::of('3')]);
+        $agreement = MarkerAgreement::of(['b' => Decimal::of('2.5'), 'a' => Decimal::of('3')], ['9' => Decimal::of('1'), 'b' => Decimal::of('2.50'), '10' => Decimal::of('1')]);
 
         self::assertSame(['b'], $agreement->agreed);
         self::assertSame(['10', '9', 'a'], $agreement->awaiting);

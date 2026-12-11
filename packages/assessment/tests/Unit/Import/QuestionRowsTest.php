@@ -31,6 +31,7 @@ final class QuestionRowsTest extends TestCase
         $row = ['question_id' => 'q', 'type' => 'single_choice', 'stem' => 'S', 'choices' => 'A|B|C|D', 'correct' => '1', 'draw' => 3];
 
         self::assertSame(3, QuestionRows::question($row)->interaction->toArray()['draw']);
+        self::assertSame(2, QuestionRows::question([...$row, 'draw' => 2])->interaction->toArray()['draw']);
         self::assertArrayNotHasKey('draw', QuestionRows::question([...$row, 'draw' => null])->interaction->toArray());
         $this->assertRefused([...$row, 'draw' => 1], 'draw', 'Only a single choice draws its choices, two at least.');
         $this->assertRefused([...$row, 'type' => 'multiple_choice'], 'draw', 'Only a single choice draws its choices, two at least.');
