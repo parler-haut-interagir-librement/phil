@@ -9,6 +9,18 @@ declare(strict_types=1);
 return [
     'paths' => ['src', 'tests'],
     'docs' => ['public' => true, 'translations' => 'blocking'],
+    'deptrac' => [
+        // The core is plain PHP; the spreadsheet source is the adapter, which alone sees phil/spreadsheet, a suggested
+        // package.
+        'layers' => [
+            'PhilImportWizard' => '^Phil\\\\ImportWizard\\\\(?!Spreadsheet\\\\).*',
+            'PhilImportWizardAdapter' => '^Phil\\\\ImportWizard\\\\Spreadsheet\\\\.*',
+        ],
+        'ruleset' => [
+            'PhilImportWizard' => ['DefaultAllowed', 'PhilEmailAddress'],
+            'PhilImportWizardAdapter' => ['PhilImportWizard', 'DefaultAllowed', 'PhilSpreadsheet'],
+        ],
+    ],
     'phpstan' => [
         // The fuzz targets run inside nikic/php-fuzzer, which gives them `$config`; PHPStan knows neither.
         'excludePaths' => ['tests/Fuzz/*'],
@@ -36,10 +48,6 @@ return [
             // `is_file()` answers first, so the include path the flag would search is never reached.
             'FalseValue' => [
                 'ignoreSourceCodeByRegex' => ['.*file_get_contents\\(\\$path, false, null, 0, .*'],
-            ],
-            // The parts of a natural key are all there, as the key columns are required, so after `ksort()` they already are a list.
-            'UnwrapArrayValues' => [
-                'ignoreSourceCodeByRegex' => ['.*new NaturalKey\\(array_values\\(\\$parts\\)\\).*'],
             ],
             // A file read up to two bytes past its limit is refused as one read up to one byte past it: the byte more only
             // tells a file at the limit from a larger one.

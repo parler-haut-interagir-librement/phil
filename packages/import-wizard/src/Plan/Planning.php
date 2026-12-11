@@ -11,6 +11,8 @@ use Phil\ImportWizard\Profile\Column;
 use Phil\ImportWizard\Profile\ColumnType;
 use Phil\ImportWizard\Profile\ImportProfile;
 use Phil\ImportWizard\Profile\Reference;
+use Phil\ImportWizard\Profile\Total;
+use Phil\ImportWizard\Source\RowOrigin;
 use Phil\ImportWizard\Source\SourceRow;
 
 /**
@@ -22,9 +24,6 @@ final class Planning
 
     /** @var array<int, Column> */
     private readonly array $columns;
-
-    /** @var array<string, int> */
-    private readonly array $keyPositions;
 
     /** @var array<int, array{values: array<string, string|int|bool|DateTimeImmutable|null>, key: NaturalKey}> */
     private array $candidates = [];
@@ -53,6 +52,14 @@ final class Planning
     /** @var array<int, list<string>> the first distinct cells of each watched header, by position */
     private array $samples = [];
 
+    /** @var array<int, non-empty-list<string>> the columns marked unknown of each row */
+    private array $unknown = [];
+
+    /** @var array<int, RowOrigin|null> where each row of a combined source comes from */
+    private array $origins = [];
+
+    private readonly ?TotalRows $totals;
+
     /**
      * @param array<int, string> $resolved the column of each header, by position
      * @param list<int>          $watched  the positions of the headers whose first cells are kept for the preview
@@ -72,7 +79,8 @@ final class Planning
         }
 
         $this->columns = $columns;
-        $this->keyPositions = array_flip($profile->naturalKey);
+        $total = $profile->total;
+        $this->totals = $total instanceof Total ? new TotalRows($total, $resolved) : null;
     }
 
     public function read(SourceRow $row): void
@@ -81,8 +89,22 @@ final class Planning
             return;
         }
 
+        $this->origins[$row->line] = $row->origin;
+
+        if (true === $this->totals?->isTotal($row)) {
+            $error = $this->totals->keep($row);
+
+            if ($error instanceof CellError) {
+                $this->cells[$row->line] = $row->cells;
+                $this->errors[$row->line] = [$error];
+            }
+
+            return;
+        }
+
         $this->sample($row);
         $errors = [];
+        $unknown = [];
 
         if ($row->malformed) {
             $errors[] = new CellError(null, Reason::MalformedRow);
@@ -93,33 +115,16 @@ final class Planning
         }
 
         $values = [];
-        $parts = [];
 
         foreach ($this->columns as $index => $column) {
-            $cell = trim($row->cells[$index] ?? '');
+            $value = $column->read(trim($row->cells[$index] ?? ''));
 
-            if ('' === $cell) {
-                if ($column->required) {
-                    $errors[] = new CellError($column->name, Reason::Required);
-                } else {
-                    $values[$column->name] = null;
-                }
-
-                continue;
-            }
-
-            $value = $column->parse($cell);
-
-            if ($value instanceof Reason) {
+            if (Reason::Unknown === $value && !$column->required) {
+                $unknown[] = $column->name;
+            } elseif ($value instanceof Reason) {
                 $errors[] = new CellError($column->name, $value, $this->detail($column, $value));
-
-                continue;
-            }
-
-            $values[$column->name] = $value;
-
-            if (isset($this->keyPositions[$column->name])) {
-                $parts[$this->keyPositions[$column->name]] = ColumnType::text($value);
+            } else {
+                $values[$column->name] = $value;
             }
         }
 
@@ -137,8 +142,8 @@ final class Planning
             return;
         }
 
-        ksort($parts);
-        $key = new NaturalKey(array_values($parts));
+        // The key columns are required: a row without errors holds a value in each.
+        $key = new NaturalKey(array_map(static fn (string $name): string => ColumnType::text($values[$name] ?? ''), $this->profile->naturalKey));
         $first = $this->lines[$key->toString()] ?? null;
 
         if (null !== $first) {
@@ -149,6 +154,20 @@ final class Planning
 
         $this->lines[$key->toString()] = $row->line;
         $this->candidates[$row->line] = ['values' => $values, 'key' => $key];
+
+        if ([] !== $unknown) {
+            $this->unknown[$row->line] = $unknown;
+        }
+    }
+
+    /**
+     * The total the file declares against the sum of the rows written, null when the profile declares no total.
+     *
+     * @param list<PlannedRow> $rows
+     */
+    public function total(array $rows): ?TotalCheck
+    {
+        return $this->totals?->check($rows);
     }
 
     /**
@@ -194,14 +213,14 @@ final class Planning
             $key = $candidate['key']->toString();
             $action = isset($updated[$key]) ? RowAction::Update : RowAction::Create;
             $changes = RowAction::Update === $action && isset($current[$key]) ? $this->changes($candidate['values'], $current[$key]) : null;
-            $rows[] = new PlannedRow($line, $action, $candidate['key'], $candidate['values'], $this->dependencies[$line] ?? [], $this->cells[$line], $changes);
+            $rows[] = new PlannedRow($line, $action, $candidate['key'], $candidate['values'], $this->dependencies[$line] ?? [], $this->cells[$line], $changes, $this->unknown[$line] ?? [], $this->origins[$line]);
         }
 
         ksort($this->errors);
         $rejections = [];
 
         foreach ($this->errors as $line => $errors) {
-            $rejections[] = new RowRejection($line, $this->cells[$line], $errors);
+            $rejections[] = new RowRejection($line, $this->cells[$line], $errors, $this->origins[$line]);
         }
 
         return [$rows, $rejections];

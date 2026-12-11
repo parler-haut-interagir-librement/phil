@@ -38,9 +38,26 @@ The type of a column says how a cell is read. A cell is trimmed first; an empty 
 - `maxLength`: a longer text is refused, counted in characters.
 - `choices`: a text column takes one of the values listed, matched in any case and kept as listed.
 - `reference`: the value is the natural key of a record of the type named — see below.
+- `missing`: up to 32 cells that mean the value is unknown, matched trimmed and in any case — see below.
 
 A column has a `header`, the one its template writes, its name by default, and up to 32 `aliases`, the other headers
 it is recognised by.
+
+## Unknown values
+
+A supplier may write `ND` for a quantity it must still confirm. The `missing` cells of a column say so for that
+column only: a `Text` column without them keeps `ND` as a collection code, while the quantity of the same row is
+unknown.
+
+```php
+new Column('collection');
+new Column('quantity', ColumnType::Integer, missing: ['ND', 'n/a']);
+```
+
+A cell marked unknown is left out of the values of the row and named in `PlannedRow::$unknown` and
+`PreviewLine::$unknown`: the preview shows "quantity unknown", and an update keeps the quantity the record holds,
+where an empty cell would clear it. A quantity of `0` stays a stock of zero. A required column marked unknown is refused
+with `Reason::Unknown`.
 
 ## The natural key
 
@@ -87,9 +104,50 @@ $plan = $planner->plan($source, $profile, $target, $mapping);
 A required column that no header fills stops the plan with `MappingIncomplete`, whose `columns` lists them: the person
 who imports picks their headers, and the file is planned again.
 
+## One row per record and group
+
+Some suppliers write one row per book and one column per warehouse and field: `Québec_stock`, `Lévis_reserved`,
+`Lévis_stock`, `Québec_reserved`. A `Pivot` in the profile reads such a file as one row per book and warehouse: each
+header is split at its last separator, the group goes under the pivot's header, each field under its own.
+
+```php
+use Phil\ImportWizard\Profile\Pivot;
+
+$profile = new ImportProfile('stock', [
+    new Column('reference', required: true),
+    new Column('warehouse', required: true, aliases: ['Dépôt']),
+    new Column('quantity', ColumnType::Integer, aliases: ['stock']),
+    new Column('reserved', ColumnType::Integer),
+], naturalKey: ['reference', 'warehouse'], pivot: new Pivot('Dépôt', ['stock', 'reserved']));
+```
+
+With `L17,12,1,4,3` under the headers above, the plan has two rows for L17: 12 in stock and 3 reserved in Québec, 4 and
+1 in Lévis. The groups and fields are matched folded, so moving the columns keeps the same associations. A group whose
+cells are all blank on a row gives no row. Each row is numbered anew; its `origin` keeps the line of the file and the
+group. A file that already has the pivot's header and fields — a file of rejected rows — is read as it is.
+
+`PivotedRowSource` refuses a file with no header of a group and field, and a header that is not pivoted but reads as
+the pivot's header or a field.
+
+## The total of a delivery note
+
+A `Total` names a whole-number column and the label of the row that declares its total, `Total des exemplaires` at the
+foot of a delivery note. That row, found by any cell that reads as the label, folded, is neither written nor refused:
+`ImportPlan::$total`, a `TotalCheck`, compares its number with the sum of the column over the rows written.
+
+```php
+use Phil\ImportWizard\Profile\Total;
+
+$profile = new ImportProfile('receipt', $columns, ['reference'], total: new Total('quantity', 'Total des exemplaires'));
+$check = $plan->total; // 24 computed, 26 declared: difference() is 2, matches() false
+```
+
+A sum checks the file whole: each quantity may be valid while one is wrong. A second total row is refused with
+`Reason::SecondTotal`; a total row whose cell is not a whole number declares nothing, and `difference()` is null.
+
 ## Serialising
 
-`toArray()` and `toJson()` write the profile — format, type, columns, natural key, rules and mapping —, and
+`toArray()` and `toJson()` write the profile — format, type, columns, natural key, rules, mapping, pivot and total —, and
 `fromArray()` and `fromJson()` read it back the same, refusing data of the wrong shape with an `InvalidProfile` that
 names the field. JSON is read up to 1 MiB and 16 levels deep. A rule an application adds is read back when its class
 is passed:

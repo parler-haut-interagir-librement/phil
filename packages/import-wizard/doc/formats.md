@@ -38,6 +38,41 @@ of Windows-1252 converted to UTF-8, 55 MiB. Up to 0.1.0-alpha, a text of 4 MiB o
 tighten them to the files expected, as the profiles of [Question files](question-files.md) do: a survey reads 1 MiB,
 300 rows and 32 cells a row.
 
+## Spreadsheets
+
+`SpreadsheetRowSource` reads a sheet of an XLSX or ODS workbook through `phil/spreadsheet`, a suggested package to
+require alongside: `SpreadsheetRowSource::xlsx($path, $sheet)` reads the first sheet, or the one named, of an XLSX file;
+the constructor takes any `SpreadsheetReader`. Each cell is read as the text a profile reads: a whole number as its
+digits, a date as `YYYY-MM-DD`, a date and time as `YYYY-MM-DD HH:MM:SS`, yes and no as `1` and `0`. The line of a row
+is its number in the sheet, and the header is the first row that is not blank.
+
+The sheet is read whole once when the source is made, within the same `SourceLimits` as a CSV file — its bytes, rows,
+columns and cells —, then again by `rows()`, one row at a time: the file must not change in between. The reader's own
+`ReadLimits` bound the archive. A file it cannot read, a sheet it does not have or a sheet without header is refused
+with `SourceRefused`.
+
+## Several files
+
+`StackedRowSource` reads several files as one, up to 32: the stock of two warehouses, each in its own file. Each
+`SourceFile` has a name and may give every one of its rows the same cells — the warehouse a file is about, when the
+file does not say it:
+
+```php
+use Phil\ImportWizard\Source\SourceFile;
+use Phil\ImportWizard\Source\StackedRowSource;
+
+$source = new StackedRowSource([
+    new SourceFile('stock-quebec.csv', CsvRowSource::fromFile($quebec), ['Dépôt' => 'Québec']),
+    new SourceFile('stock-levis.csv', CsvRowSource::fromFile($levis), ['Dépôt' => 'Lévis']),
+]);
+```
+
+The headers are united: two headers that fold the same are one column, whatever their order in each file. The rows of
+each file follow those of the file before, numbered anew; the `origin` of each row, a `RowOrigin`, keeps the name of
+its file and its line there, so that the preview and the file of rejected rows point to the file to correct —
+`stock-levis.csv:3`. A file that already has a header its given cells name, two files of the same name, or more
+columns together than `SourceLimits::$maxColumns` are refused with `SourceRefused`.
+
 ## The CSV written
 
 `CsvWriter` writes UTF-8 with CRLF, a byte order mark first so that a spreadsheet reads the accents, and quotes a cell

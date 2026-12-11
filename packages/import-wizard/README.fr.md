@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4e042d300c3f6e68bca772fcf3bfd1f14774438b6e276d1427439f67fdfec5b0 -->
+<!-- phil-dev source-sha256=2198a189cafb9a1f747d28e5c59e770b0c5df098e891f32bad3e68ec6fd0bc89 -->
 # phil/import-wizard
 
 **Importez des fichiers CSV sans surprise : un essai à blanc donne pour chaque ligne l'aperçu d'une création, d'une mise à jour ou d'un refus, les correspondances se rejouent et les lignes refusées reviennent à corriger.**
@@ -20,6 +20,12 @@ en commençant par les parents, quel que soit l'ordre du fichier. L'aperçu mont
 ajoutées, avec leurs premières valeurs, les en-têtes qu'il a retirés et, quand la cible donne les valeurs de ses
 enregistrements, les champs que change chaque mise à jour. Rien n'est écrit avant que la personne ait vu cet aperçu.
 
+Un fichier de stock demande davantage : une colonne peut dire qu'une quantité est **inconnue** — `ND` — sans effacer
+le stock, le fichier d'un fournisseur qui a **une colonne par dépôt** est lu comme une ligne par livre et par dépôt, le
+**total** au bas d'un bordereau est comparé à la somme des lignes écrites, et **plusieurs fichiers** sont lus comme un
+seul, chaque ligne gardant le fichier et la ligne d'où elle vient. **`SpreadsheetRowSource`** lit les feuilles XLSX et
+ODS par `phil/spreadsheet`.
+
 **`Importer`** écrit le plan par une **`ImportTarget`**, le port qu'implémente l'application ou le bundle qui possède
 les enregistrements : la bibliothèque n'écrit jamais dans une base de données. Un lot ne contient jamais une ligne et
 celle à laquelle elle se réfère, une ligne dont la cible a refusé le parent est refusée à son tour, et un plan refait
@@ -37,13 +43,16 @@ des fichiers de questions, avec les profils des paquets qui les possèdent.
 |---|---|
 | `ImportProfile`, `Column`, `ColumnType`, `Reference`, `ColumnMapping` : profils sérialisés et rejoués | Implémenté et testé |
 | `CsvRowSource`, `CsvReader`, `CsvDialect`, `SourceLimits` : CSV lu dans ses limites, lignes physiques conservées | Implémenté et testé |
+| `SpreadsheetRowSource` : feuilles XLSX et ODS, par `phil/spreadsheet` | Implémenté et testé |
+| `StackedRowSource`, `PivotedRowSource`, `Pivot`, `Total` : plusieurs fichiers, une colonne par groupe, le total d'un bordereau | Implémenté et testé |
+| Valeurs inconnues par colonne (`Column::$missing`) | Implémenté et testé |
 | `ImportPlanner`, `ImportPlan` : l'essai à blanc, les clés naturelles, les références dans le fichier et hors de lui | Implémenté et testé |
 | `Importer`, `Batch`, `ImportTarget` : le plan écrit par lots à travers la cible, empreinte vérifiée | Implémenté et testé |
 | `RejectedRowsFile`, `TemplateFile`, `CsvWriter` : les fichiers à corriger et les gabarits, formules protégées | Implémenté et testé |
 | `LmsProfiles` : personnes, inscriptions, unités organisationnelles | Implémenté et testé |
 | `DateOrder` et le port `RowRule` | Implémenté et testé |
 | Les conventions des fichiers de questions des quiz et des sondages, dont les profils sont dans leurs paquets | Documenté |
-| Lecture de XLSX et d'ODS, de GIFT et de QTI | Non écrit |
+| Lecture de GIFT et de QTI | Non écrit |
 
 ## Documentation
 
@@ -83,7 +92,8 @@ $profileJson = $profile->withMapping($plan->mapping)->toJson(); // replayed on t
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, avec `ext-mbstring` ; `phil/email-address` 0.1.
+PHP 8.5 ou une version plus récente, avec `ext-mbstring` ; `phil/email-address` 0.1 ; `phil/spreadsheet` 0.1, suggéré,
+pour XLSX et ODS.
 
 ## Contribuer
 

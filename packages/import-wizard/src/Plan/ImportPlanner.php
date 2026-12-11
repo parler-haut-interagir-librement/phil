@@ -19,13 +19,15 @@ final readonly class ImportPlanner
 {
     /**
      * Plans the file with the profile's mapping, completed by a guess for the columns it leaves unmapped, or with the
-     * mapping given. When the lookup also implements `CurrentValues`, each update carries the fields it changes.
+     * mapping given. When the lookup also implements `CurrentValues`, each update carries the fields it changes. A profile
+     * with a pivot reads the source through it; a profile with a total compares it with the sum of the rows written.
      *
-     * @throws SourceRefused     when the file has no header
+     * @throws SourceRefused     when the file has no header, or none of the profile's pivot
      * @throws MappingIncomplete when a required column has no header
      */
     public function plan(RowSource $source, ImportProfile $profile, KeyLookup $lookup, ?ColumnMapping $mapping = null): ImportPlan
     {
+        $source = $profile->pivot?->apply($source) ?? $source;
         $headers = $source->headers();
         $replayed = $mapping ?? $profile->mapping ?? new ColumnMapping();
         $mapping = $replayed->completedFor($headers, $profile);
@@ -57,6 +59,6 @@ final readonly class ImportPlanner
             $newColumns[] = new NewColumn($header, $position, $resolved[$position] ?? null, $samples[$position] ?? []);
         }
 
-        return new ImportPlan($profile, $headers, $mapping, $rows, $rejections, $newColumns, $replayed->absentFrom($headers));
+        return new ImportPlan($profile, $headers, $mapping, $rows, $rejections, $newColumns, $replayed->absentFrom($headers), $planning->total($rows));
     }
 }

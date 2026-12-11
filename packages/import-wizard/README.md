@@ -19,6 +19,11 @@ preview also shows the columns a supplier added, with their first values, the he
 gives the values of its records, the fields each update changes. Nothing is written before the person has seen that
 preview.
 
+A stock file needs more: a column may say a quantity is **unknown** — `ND` — without clearing the stock, a supplier's
+file with **one column per warehouse** is read as one row per book and warehouse, the **total** at the foot of a
+delivery note is checked against the sum of the rows written, and **several files** are read as one, each row keeping
+the file and line it comes from. **`SpreadsheetRowSource`** reads XLSX and ODS sheets through `phil/spreadsheet`.
+
 **`Importer`** writes the plan through an **`ImportTarget`**, the port the application or the bundle that owns the
 records implements: the library never writes to a database. Batches never hold a row and the row it refers to, a row
 whose parent the target refused is refused in turn, and a plan made again since the preview is not written unless its
@@ -35,13 +40,16 @@ files, with the profiles of the packages that own them.
 |---|---|
 | `ImportProfile`, `Column`, `ColumnType`, `Reference`, `ColumnMapping`: profiles serialised and replayed | Implemented and tested |
 | `CsvRowSource`, `CsvReader`, `CsvDialect`, `SourceLimits`: CSV read within limits, physical lines kept | Implemented and tested |
+| `SpreadsheetRowSource`: XLSX and ODS sheets, by `phil/spreadsheet` | Implemented and tested |
+| `StackedRowSource`, `PivotedRowSource`, `Pivot`, `Total`: several files, a column per group, the total of a note | Implemented and tested |
+| Unknown values by column (`Column::$missing`) | Implemented and tested |
 | `ImportPlanner`, `ImportPlan`: the dry run, natural keys, references within the file and outside it | Implemented and tested |
 | `Importer`, `Batch`, `ImportTarget`: the plan written in batches through the target, fingerprint checked | Implemented and tested |
 | `RejectedRowsFile`, `TemplateFile`, `CsvWriter`: the files to correct and the templates, formulas guarded | Implemented and tested |
 | `LmsProfiles`: people, enrolments, organisational units | Implemented and tested |
 | `DateOrder` and the `RowRule` port | Implemented and tested |
 | The conventions of the question files of quizzes and surveys, whose profiles their packages hold | Documented |
-| Reading XLSX and ODS, GIFT and QTI | Not written |
+| Reading GIFT and QTI | Not written |
 
 ## Documentation
 
@@ -81,7 +89,7 @@ $profileJson = $profile->withMapping($plan->mapping)->toJson(); // replayed on t
 
 ## Requirements
 
-PHP 8.5 or later, with `ext-mbstring`; `phil/email-address` 0.1.
+PHP 8.5 or later, with `ext-mbstring`; `phil/email-address` 0.1; `phil/spreadsheet` 0.1, suggested, for XLSX and ODS.
 
 ## Contributing
 

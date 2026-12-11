@@ -65,7 +65,7 @@ final readonly class Importer
             if (null === $column) {
                 $pending[$row->line] = $row;
             } else {
-                $rejections[$row->line] = new RowRejection($row->line, $row->cells, [new CellError($column, Reason::ReferenceRejected, null, $refused[$column])]);
+                $rejections[$row->line] = new RowRejection($row->line, $row->cells, [new CellError($column, Reason::ReferenceRejected, null, $refused[$column])], $row->origin);
             }
         }
 
@@ -91,7 +91,7 @@ final readonly class Importer
 
         foreach ($pending as $line => $row) {
             if (isset($errors[$line])) {
-                $rejections[$line] = new RowRejection($line, $row->cells, $errors[$line]);
+                $rejections[$line] = new RowRejection($line, $row->cells, $errors[$line], $row->origin);
             } else {
                 ++$counts[$row->action->value];
             }

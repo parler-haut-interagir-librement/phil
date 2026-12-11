@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Phil\ImportWizard\Plan;
 
+use Phil\ImportWizard\Source\RowOrigin;
+
 /**
- * A row refused: its physical line, its cells as written, and why, cell by cell.
+ * A row refused: its physical line, its cells as written, why, cell by cell, and, from a combined source, where it comes
+ * from.
  */
 final readonly class RowRejection
 {
@@ -17,6 +20,7 @@ final readonly class RowRejection
         public int $line,
         public array $cells,
         public array $errors,
+        public ?RowOrigin $origin = null,
     ) {
     }
 }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=026909101b833aa9cacac127e7c96395d92112723fa920e3b88cea2ee48ffc31 -->
+<!-- phil-dev source-sha256=c858c50845aa591b5528f1a3e12efcb52174c2028f0b73b8e404f779ba14ea0b -->
 # Profils
 
 Un `ImportProfile` décrit ce que contient un fichier d'un type importable. C'est une valeur : construite dans le code,
@@ -41,9 +41,27 @@ une cellule vide vaut null.
 - `choices` : une colonne de texte prend l'une des valeurs listées, comparée sans égard à la casse et conservée comme
   listée.
 - `reference` : la valeur est la clé naturelle d'un enregistrement du type nommé — voir plus bas.
+- `missing` : jusqu'à 32 cellules qui disent que la valeur est inconnue, comparées sans espaces de bordure et sans
+  égard à la casse — voir plus bas.
 
 Une colonne a un `header`, celui qu'écrit son gabarit, son nom par défaut, et jusqu'à 32 `aliases`, les autres en-têtes
 par lesquels elle est reconnue.
+
+## Valeurs inconnues
+
+Un fournisseur peut écrire `ND` pour une quantité qu'il doit encore confirmer. Les cellules `missing` d'une colonne le
+disent pour cette colonne seulement : une colonne `Text` qui n'en a pas garde `ND` comme code de collection, alors que
+la quantité de la même ligne est inconnue.
+
+```php
+new Column('collection');
+new Column('quantity', ColumnType::Integer, missing: ['ND', 'n/a']);
+```
+
+Une cellule marquée inconnue est laissée hors des valeurs de la ligne et nommée dans `PlannedRow::$unknown` et
+`PreviewLine::$unknown` : l'aperçu affiche « quantité inconnue », et une mise à jour garde la quantité de
+l'enregistrement, là où une cellule vide l'effacerait. Une quantité de `0` reste un stock de zéro. Une colonne
+obligatoire marquée inconnue est refusée avec `Reason::Unknown`.
 
 ## La clé naturelle
 
@@ -93,12 +111,57 @@ $plan = $planner->plan($source, $profile, $target, $mapping);
 Une colonne obligatoire qu'aucun en-tête ne remplit arrête le plan avec `MappingIncomplete`, dont `columns` les liste :
 la personne qui importe choisit leurs en-têtes, et le fichier est planifié de nouveau.
 
+## Une ligne par enregistrement et par groupe
+
+Certains fournisseurs écrivent une ligne par livre et une colonne par dépôt et par champ : `Québec_stock`,
+`Lévis_reserved`, `Lévis_stock`, `Québec_reserved`. Un `Pivot` dans le profil lit un tel fichier comme une ligne par
+livre et par dépôt : chaque en-tête est coupé à son dernier séparateur, le groupe va sous l'en-tête du pivot, chaque
+champ sous le sien.
+
+```php
+use Phil\ImportWizard\Profile\Pivot;
+
+$profile = new ImportProfile('stock', [
+    new Column('reference', required: true),
+    new Column('warehouse', required: true, aliases: ['Dépôt']),
+    new Column('quantity', ColumnType::Integer, aliases: ['stock']),
+    new Column('reserved', ColumnType::Integer),
+], naturalKey: ['reference', 'warehouse'], pivot: new Pivot('Dépôt', ['stock', 'reserved']));
+```
+
+Avec `L17,12,1,4,3` sous les en-têtes ci-dessus, le plan a deux lignes pour L17 : 12 en stock et 3 réservés à Québec,
+4 et 1 à Lévis. Les groupes et les champs sont comparés repliés : déplacer les colonnes garde les mêmes associations.
+Un groupe dont les cellules sont toutes vides sur une ligne ne donne aucune ligne. Chaque ligne est numérotée de
+nouveau ; son `origin` garde la ligne du fichier et le groupe. Un fichier qui a déjà l'en-tête et les champs du pivot —
+un fichier de lignes refusées — est lu tel quel.
+
+`PivotedRowSource` refuse un fichier sans en-tête de groupe et de champ, et un en-tête qui n'est pas pivoté mais se lit
+comme l'en-tête du pivot ou un champ.
+
+## Le total d'un bordereau
+
+Un `Total` nomme une colonne de nombres entiers et le libellé de la ligne qui en déclare le total, `Total des
+exemplaires` au bas d'un bordereau de réception. Cette ligne, trouvée par toute cellule qui se lit comme le libellé,
+repliée, n'est ni écrite ni refusée : `ImportPlan::$total`, un `TotalCheck`, compare son nombre à la somme de la
+colonne sur les lignes écrites.
+
+```php
+use Phil\ImportWizard\Profile\Total;
+
+$profile = new ImportProfile('receipt', $columns, ['reference'], total: new Total('quantity', 'Total des exemplaires'));
+$check = $plan->total; // 24 computed, 26 declared: difference() is 2, matches() false
+```
+
+Une somme vérifie le fichier entier : chaque quantité peut être valide alors que l'une est fausse. Une deuxième ligne de
+total est refusée avec `Reason::SecondTotal` ; une ligne de total dont la cellule n'est pas un nombre entier ne déclare
+rien, et `difference()` est null.
+
 ## Sérialisation
 
-`toArray()` et `toJson()` écrivent le profil — format, type, colonnes, clé naturelle, règles et correspondance —, et
-`fromArray()` et `fromJson()` le relisent à l'identique, en refusant des données de mauvaise forme par une
-`InvalidProfile` qui nomme le champ. Le JSON est lu jusqu'à 1 Mio et 16 niveaux de profondeur. Une règle qu'ajoute une
-application est relue quand on passe sa classe :
+`toArray()` et `toJson()` écrivent le profil — format, type, colonnes, clé naturelle, règles, correspondance, pivot et
+total —, et `fromArray()` et `fromJson()` le relisent à l'identique, en refusant des données de mauvaise forme par
+une `InvalidProfile` qui nomme le champ. Le JSON est lu jusqu'à 1 Mio et 16 niveaux de profondeur. Une règle
+qu'ajoute une application est relue quand on passe sa classe :
 
 ```php
 $json = $profile->withMapping($plan->mapping)->toJson();

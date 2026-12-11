@@ -5,6 +5,8 @@
 - PHP 8.5 or later, with `ext-filter` and `ext-mbstring`.
 - No other package: the library reads and writes CSV itself, and writes records only through the target an
   application gives it.
+- `phil/spreadsheet`, suggested, to read XLSX and ODS sheets with `SpreadsheetRowSource`:
+  `composer require phil/spreadsheet`.
 
 ## Installing
 

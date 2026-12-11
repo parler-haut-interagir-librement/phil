@@ -27,6 +27,8 @@ enum Reason: string
     case ReferenceRejected = 'reference-rejected';
     case DateOrder = 'date-order';
     case RefusedByTarget = 'refused-by-target';
+    case Unknown = 'unknown';
+    case SecondTotal = 'second-total';
 
     public function message(): string
     {
@@ -48,6 +50,8 @@ enum Reason: string
             self::ReferenceRejected => 'refers to a row that is refused',
             self::DateOrder => 'is before its start date',
             self::RefusedByTarget => 'is refused',
+            self::Unknown => 'is marked unknown, and is required',
+            self::SecondTotal => 'repeats the total row',
         };
     }
 }

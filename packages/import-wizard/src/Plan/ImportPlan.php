@@ -13,7 +13,8 @@ use Phil\ImportWizard\Profile\ImportProfile;
  * The dry run of a file, the only thing an import writes: the rows to create and to update, in the order they are
  * written — a row after the rows of the file it refers to —, the fields each update changes when the lookup tells
  * them, the rows refused with their reasons, the mapping used, and a fingerprint that changes when any of these does.
- * It also shows the headers the mapping replayed did not expect, and those it expected that the file lacks.
+ * It also shows the headers the mapping replayed did not expect, those it expected that the file lacks, and the total
+ * the file declares against the sum of the rows written.
  */
 final readonly class ImportPlan
 {
@@ -27,6 +28,7 @@ final readonly class ImportPlan
      * @param list<RowRejection> $rejections  in the order of the file
      * @param list<NewColumn>    $newColumns  the headers the mapping replayed does not name, in the order of the file
      * @param list<string>       $goneHeaders the headers the mapping replayed names that the file lacks
+     * @param TotalCheck|null    $total       null unless the profile declares a total
      */
     public function __construct(
         public ImportProfile $profile,
@@ -36,12 +38,14 @@ final readonly class ImportPlan
         public array $rejections,
         public array $newColumns = [],
         public array $goneHeaders = [],
+        public ?TotalCheck $total = null,
     ) {
         $this->fingerprint = hash('sha256', json_encode([
             $profile->withMapping($mapping)->toArray(),
             $headers,
-            array_map(static fn (PlannedRow $row): array => [$row->line, $row->action->value, array_map(self::text(...), $row->values), self::changes($row)], $rows),
-            array_map(static fn (RowRejection $rejection): array => [$rejection->line, array_map(static fn (CellError $error): array => [$error->column, $error->reason->value, $error->relatedLine], $rejection->errors)], $rejections),
+            array_map(static fn (PlannedRow $row): array => [$row->line, $row->action->value, array_map(self::text(...), $row->values), self::changes($row), $row->unknown, $row->origin?->describe()], $rows),
+            array_map(static fn (RowRejection $rejection): array => [$rejection->line, array_map(static fn (CellError $error): array => [$error->column, $error->reason->value, $error->relatedLine], $rejection->errors), $rejection->origin?->describe()], $rejections),
+            $total instanceof TotalCheck ? [$total->computed, $total->declared, $total->line] : null,
         ], \JSON_THROW_ON_ERROR));
     }
 
@@ -78,11 +82,11 @@ final readonly class ImportPlan
         $lines = [];
 
         foreach ($this->rows as $row) {
-            $lines[$row->line] = new PreviewLine($row->line, $row->action, [], $row->changes);
+            $lines[$row->line] = new PreviewLine($row->line, $row->action, [], $row->changes, $row->unknown, $row->origin);
         }
 
         foreach ($this->rejections as $rejection) {
-            $lines[$rejection->line] = new PreviewLine($rejection->line, RowAction::Refuse, $rejection->errors);
+            $lines[$rejection->line] = new PreviewLine($rejection->line, RowAction::Refuse, $rejection->errors, null, [], $rejection->origin);
         }
 
         ksort($lines);

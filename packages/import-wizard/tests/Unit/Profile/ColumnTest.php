@@ -66,7 +66,7 @@ final class ColumnTest extends TestCase
     public function testItRefusesABlankHeader(): void
     {
         $this->expectException(InvalidProfile::class);
-        $this->expectExceptionMessageIsOrContains('The column "code" needs a header, at most 32 aliases and 256 choices.');
+        $this->expectExceptionMessageIsOrContains('The column "code" needs a header, at most 32 aliases, 256 choices and 32 unknown marks.');
 
         new Column('code', header: '  ');
     }
@@ -85,6 +85,39 @@ final class ColumnTest extends TestCase
 
         $this->expectException(InvalidProfile::class);
         new Column('code', choices: array_fill(0, 257, 'x'));
+    }
+
+    public function testItAcceptsThirtyTwoUnknownMarksAndNotMore(): void
+    {
+        self::assertCount(32, new Column('code', missing: array_fill(0, 32, 'x'))->missing);
+
+        $this->expectException(InvalidProfile::class);
+        new Column('code', missing: array_fill(0, 33, 'x'));
+    }
+
+    public function testAnUnknownMarkMatchesInAnyCaseWhateverSpacesItIsDeclaredWith(): void
+    {
+        $quantity = new Column('quantity', ColumnType::Integer, missing: [' ND ', 'ÉPUISÉ ?']);
+
+        self::assertTrue($quantity->isUnknown('nd'));
+        self::assertTrue($quantity->isUnknown('épuisé ?'));
+        self::assertTrue(new Column('quantity', missing: ['épuisé'])->isUnknown('ÉPUISÉ'));
+        self::assertFalse($quantity->isUnknown('n d'));
+        self::assertFalse($quantity->isUnknown('0'));
+        self::assertFalse(new Column('collection')->isUnknown('ND'));
+    }
+
+    public function testItReadsACellAsEmptyUnknownAValueOrARefusal(): void
+    {
+        $optional = new Column('quantity', ColumnType::Integer, missing: ['ND']);
+        $required = new Column('quantity', ColumnType::Integer, true, missing: ['ND']);
+
+        self::assertNull($optional->read(''));
+        self::assertSame(Reason::Required, $required->read(''));
+        self::assertSame(Reason::Unknown, $optional->read('nd'));
+        self::assertSame(Reason::Unknown, $required->read('ND'));
+        self::assertSame(0, $optional->read('0'));
+        self::assertSame(Reason::NotAnInteger, $optional->read('x'));
     }
 
     public function testItRefusesALengthBelowOne(): void
@@ -138,7 +171,7 @@ final class ColumnTest extends TestCase
 
     public function testItSerialisesAndReadsBack(): void
     {
-        $column = new Column('unit_code', ColumnType::Text, true, 'Unit', ['unité'], 64, ['a', 'b'], new Reference('organisational-unit'));
+        $column = new Column('unit_code', ColumnType::Text, true, 'Unit', ['unité'], 64, ['a', 'b'], new Reference('organisational-unit'), ['ND']);
         $data = $column->toArray();
 
         self::assertSame([
@@ -150,6 +183,7 @@ final class ColumnTest extends TestCase
             'maxLength' => 64,
             'choices' => ['a', 'b'],
             'reference' => 'organisational-unit',
+            'missing' => ['ND'],
         ], $data);
         self::assertEquals($column, Column::fromArray($data));
     }
@@ -176,6 +210,7 @@ final class ColumnTest extends TestCase
         yield 'aliases a text' => [['name' => 'a', 'type' => 'text', 'required' => true, 'aliases' => 'y'], 'The field "c.aliases" must be a list.'];
         yield 'alias not a text' => [['name' => 'a', 'type' => 'text', 'required' => true, 'aliases' => ['x', 2]], 'The field "c.aliases[1]" must be a text.'];
         yield 'reference not a text' => [['name' => 'a', 'type' => 'text', 'required' => true, 'reference' => []], 'The field "c.reference" must be a text.'];
+        yield 'unknown marks not a list' => [['name' => 'a', 'type' => 'integer', 'required' => false, 'missing' => 'ND'], 'The field "c.missing" must be a list.'];
     }
 
     /**

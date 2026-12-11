@@ -6,7 +6,8 @@ namespace Phil\ImportWizard\Source;
 
 /**
  * A record of a file: the physical line it starts on — the line a spreadsheet shows, header included, whatever batch
- * reads it —, its cells as written, and whether a cell had text after its closing quote.
+ * reads it —, its cells as written, and whether a cell had text after its closing quote. A combined source numbers its
+ * rows itself and tells where each comes from.
  */
 final readonly class SourceRow
 {
@@ -17,6 +18,7 @@ final readonly class SourceRow
         public int $line,
         public array $cells,
         public bool $malformed = false,
+        public ?RowOrigin $origin = null,
     ) {
     }
 

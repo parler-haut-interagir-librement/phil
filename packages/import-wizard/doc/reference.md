@@ -4,11 +4,13 @@
 
 | Type | Role |
 |---|---|
-| `ImportProfile` | An importable type: columns, natural key, rules, mapping; `withMapping()`, `toJson()`, `fromJson()`. |
-| `Column` | A column: name, type, required, header, aliases, length, choices, reference; `parse()` reads a cell. |
+| `ImportProfile` | An importable type: columns, natural key, rules, mapping, pivot, total; `withMapping()`, `toJson()`, `fromJson()`. |
+| `Column` | A column: name, type, required, header, aliases, length, choices, reference, unknown marks; `read()` and `parse()` read a cell, `isUnknown()`. |
 | `ColumnType` | `Text`, `Integer`, `Decimal`, `Boolean`, `Date`, `Email`; `parse()`, `text()`. |
 | `Reference` | The type whose natural key a column holds. |
 | `ColumnMapping` | Which header fills which column; `guess()`, `completedFor()`, `with()`, `without()`, `resolve()`. |
+| `Pivot` | The groups and fields of a file with a column per group and field; `apply()`. |
+| `Total` | The whole-number column a total row declares, and the label of that row. |
 | `HeaderName` | Internal: a header folded for comparison. |
 | `ProfileData` | Internal: the typed fields of a serialised profile. |
 
@@ -25,23 +27,35 @@
 
 | Type | Role |
 |---|---|
-| `SourceRow` | A record: its physical line, its cells, whether it is malformed; `isBlank()`. |
+| `SourceRow` | A record: its physical line, its cells, whether it is malformed, its origin; `isBlank()`. |
 | `SourceLimits` | The bytes, rows and cells a file may have. |
+| `RowOrigin` | Where a row of a combined source comes from: line, file, group; `describe()`. |
+| `StackedRowSource` | Several files read as one, their headers united. |
+| `SourceFile` | A file of a stacked source: name, rows, the cells each row receives. |
+| `PivotedRowSource` | A source with a column per group and field, read as a row per group. |
+
+## `Phil\ImportWizard\Spreadsheet`
+
+| Type | Role |
+|---|---|
+| `SpreadsheetRowSource` | A sheet of an XLSX or ODS workbook, read by `phil/spreadsheet`, a suggested package; `xlsx()`. |
 
 ## `Phil\ImportWizard\Plan`
 
 | Type | Role |
 |---|---|
 | `ImportPlanner` | The dry run: plans a source with a profile and a lookup. |
-| `ImportPlan` | The rows to write in order, the rejections, the mapping, the new and gone headers, the fingerprint; `preview()`, `unchanged()`, `describe()`. |
-| `PlannedRow` | A row to write: line, action, key, values, `dependsOn`, cells, changes; `has()`, `value()`. |
+| `ImportPlan` | The rows to write in order, the rejections, the mapping, the new and gone headers, the total, the fingerprint; `preview()`, `unchanged()`, `describe()`. |
+| `PlannedRow` | A row to write: line, action, key, values, `dependsOn`, cells, changes, unknown columns, origin; `has()`, `value()`. |
+| `TotalCheck` | The total a file declares against the sum of the rows written; `difference()`, `matches()`. |
 | `FieldChange` | A field an update changes: column, before, after, as text. |
 | `NewColumn` | A header the mapping replayed does not name: header, position, column guessed, first values. |
-| `RowRejection` | A refused row: line, cells, errors. |
+| `RowRejection` | A refused row: line, cells, errors, origin. |
+| `TotalRows` | Internal: the total rows of one dry run. |
 | `CellError` | Why a cell or a row is refused: column, reason, detail, related line; `message()`. |
 | `Reason` | The codes of the refusals; `message()`. |
 | `RowAction` | `Create`, `Update`, `Refuse`. |
-| `PreviewLine` | A line of the preview: line, action, errors, changes. |
+| `PreviewLine` | A line of the preview: line, action, errors, changes, unknown columns, origin. |
 | `NaturalKey` | The values that identify a record, as text; `toString()`, `equals()`. |
 | `Planning` | Internal: the working state of one dry run. |
 

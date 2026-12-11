@@ -48,6 +48,8 @@ final class ReasonTest extends TestCase
             'reference-rejected' => 'refers to a row that is refused',
             'date-order' => 'is before its start date',
             'refused-by-target' => 'is refused',
+            'unknown' => 'is marked unknown, and is required',
+            'second-total' => 'repeats the total row',
         ], $messages);
     }
 
