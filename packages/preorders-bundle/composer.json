@@ -23,7 +23,7 @@
         "php": ">=8.5",
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
-        "phil/commerce-bundle": "^0.5.5@dev",
+        "phil/commerce-bundle": "^0.5.6@dev",
         "phil/money": "^0.1@dev",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",

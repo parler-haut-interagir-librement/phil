@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4c8eb63d2794cfa54c9b826af7b4249e87e867f263242e0737e023ac6fb603c5 -->
+<!-- phil-dev source-sha256=1283bf84cf2b0800a737e715779196c06dcb935dfe3a2fa05f3e19d6b4aab591 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -8,7 +8,7 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\PreordersBundle\PhilPreordersBundle` | Le bundle : sa configuration `phil_preorders` et ses services. |
 | `Domain\Release` | Une sortie : `announce()`, `postpone()`, `lock()`, `release()`, `cancel()` ; `isLockedAt()`, `expectedOn()`, `locksAt()`. |
 | `Domain\ReleaseState` | `Announced`, `Locked`, `Released`, `Cancelled` ; `isPending()`. |
-| `Domain\Preorder` | Une commande qui attend une sortie : `place()`, `change()`, `notice()`, `withdraw()`, `bill()`, `lapse()`, `cancel()` ; `mayDeliver()`, `announcedTotal()`, `noticedAt()`, `guaranteedAmountDue()`. |
+| `Domain\Preorder` | Une commande qui attend une sortie : `place()`, `change()`, `notice()`, `withdraw()`, `bill()`, `lapse()`, `cancel()` ; `mayDeliver()`, `announcedTotal()`, le plus bas annoncé, `noticedAt()`. |
 | `Domain\PreorderState` | `Open`, `Billed`, `Lapsed`, `Withdrawn`, `Cancelled`. |
 | `Domain\PreorderLine` | Une ligne : la référence vendable, la quantité et la `Delivery`. |
 | `Domain\Delivery` | `OnPurchase` ou `OnRelease`. |
@@ -21,7 +21,7 @@ Chaque type public du paquet, avec son rôle.
 | `Domain\Exception\InvalidPreorder` | Une valeur qu'aucune sortie ni précommande ne peut prendre. |
 | `Domain\Exception\PreorderRefused` | Une étape que la sortie ou la précommande refuse là où elle en est. |
 | `Application\Preorders` | `announce()`, `postpone()`, `lock()`, `place()`, `change()`, `withdraw()`, `release()`, `cancel()`, `find()`, `findRelease()`, `mayDeliver()`, `amountDue()`. |
-| `Application\Port\DeferredBilling` | Comment une précommande se paie plus tard : `open()`, `bill()`, `cancel()`, `amountDue()`. |
+| `Application\Port\DeferredBilling` | Comment une précommande se paie plus tard : `open()`, `guaranteePrice()`, `bill()`, `cancel()`, `amountDue()`. |
 | `Application\Port\BillingOutcome` | `Called`, `Paid` ou `Unpaid`. |
 | `Infrastructure\Commerce\CommerceDeferredBilling` | La facturation par les ventes différées de phil/commerce-bundle. |
 | `Infrastructure\Doctrine\DbalPreorderStore` | Le magasin en deux tables, par Doctrine DBAL. |

@@ -33,7 +33,8 @@ use Psr\EventDispatcher\EventDispatcherInterface;
 /**
  * Pre-orders billed at release: a release is announced with an estimated date; orders wait for it, editable until it
  * locks, with a deposit due at once; when it comes out, each buyer is told, then their balances are called in batches,
- * never above the total announced to them. Lines delivered on purchase leave at once, the others once billed.
+ * never above the lowest total announced to them, a ceiling the commerce core applies. Lines delivered on purchase
+ * leave at once, the others once billed.
  */
 final readonly class Preorders
 {
@@ -41,12 +42,15 @@ final readonly class Preorders
 
     public const int DEFAULT_BATCH = 100;
 
+    /** A week between the release notice and the balance, for the buyer to withdraw before being charged. */
+    public const string DEFAULT_NOTICE_PERIOD = 'P7D';
+
     public function __construct(
         private PreorderStore $store,
         private DeferredBilling $billing,
         private ClockInterface $clock,
         private ?EventDispatcherInterface $dispatcher = null,
-        private DateInterval $noticePeriod = new DateInterval('PT0S'),
+        private DateInterval $noticePeriod = new DateInterval(self::DEFAULT_NOTICE_PERIOD),
     ) {
         if (1 === $noticePeriod->invert) {
             throw InvalidPreorder::because('The notice period before the balance is called cannot be negative.');
@@ -100,7 +104,7 @@ final readonly class Preorders
 
     /**
      * Makes the placed order a pre-order of the release and opens its deferred sale: the deposit is due now, the
-     * balance at release.
+     * balance at release, never above the total announced now.
      *
      * @param list<string> $deliveredOnPurchase the sellable references of the lines that leave at once
      *
@@ -118,6 +122,8 @@ final readonly class Preorders
 
         $preorder = Preorder::place($order->number, $releaseKey, $this->lines($order, $deliveredOnPurchase), $order->total(), $now);
         $this->billing->open($order, $deposit, $now);
+        $this->billing->guaranteePrice($order, $preorder->announcedTotal(), $now);
+
         $this->store->savePreorder($preorder);
         $this->dispatcher?->dispatch(new PreorderPlaced($order->number, $releaseKey, $now));
 
@@ -125,7 +131,8 @@ final readonly class Preorders
     }
 
     /**
-     * Follows the order after the buyer changed it, until the release locks: its new total is the one announced.
+     * Follows the order after the buyer changed it, until the release locks: its new total is announced, and the lowest
+     * of the totals announced stays the price guaranteed.
      *
      * @param list<string> $deliveredOnPurchase the sellable references of the lines that leave at once
      *
@@ -134,9 +141,11 @@ final readonly class Preorders
      */
     public function change(Order $order, array $deliveredOnPurchase = []): Preorder
     {
+        $now = $this->clock->now();
         $preorder = $this->preorder($order->number);
-        $this->open($this->releaseOf($preorder->releaseKey), $this->clock->now(), 'change its pre-orders');
+        $this->open($this->releaseOf($preorder->releaseKey), $now, 'change its pre-orders');
         $preorder->change($this->lines($order, $deliveredOnPurchase), $order->total());
+        $this->billing->guaranteePrice($order, $preorder->announcedTotal(), $now);
         $this->store->savePreorder($preorder);
 
         return $preorder;
@@ -240,14 +249,11 @@ final readonly class Preorders
     }
 
     /**
-     * What the buyer is asked now: what the core asks, but never, once billed, more than the total announced to them.
-     * An order that is no pre-order is asked what the core asks.
+     * What the buyer is asked now: what the core asks, which applies the price guarantee itself.
      */
     public function amountDue(Order $order): Money
     {
-        $due = $this->billing->amountDue($order);
-
-        return $this->store->findPreorder($order->number)?->guaranteedAmountDue($order->total(), $due) ?? $due;
+        return $this->billing->amountDue($order);
     }
 
     /**

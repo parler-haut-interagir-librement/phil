@@ -7,7 +7,7 @@ Every public type of the package, with its role.
 | `Phil\PreordersBundle\PhilPreordersBundle` | The bundle: its configuration `phil_preorders` and its services. |
 | `Domain\Release` | A release: `announce()`, `postpone()`, `lock()`, `release()`, `cancel()`; `isLockedAt()`, `expectedOn()`, `locksAt()`. |
 | `Domain\ReleaseState` | `Announced`, `Locked`, `Released`, `Cancelled`; `isPending()`. |
-| `Domain\Preorder` | An order that waits for one release: `place()`, `change()`, `notice()`, `withdraw()`, `bill()`, `lapse()`, `cancel()`; `mayDeliver()`, `announcedTotal()`, `noticedAt()`, `guaranteedAmountDue()`. |
+| `Domain\Preorder` | An order that waits for one release: `place()`, `change()`, `notice()`, `withdraw()`, `bill()`, `lapse()`, `cancel()`; `mayDeliver()`, `announcedTotal()`, the lowest announced, `noticedAt()`. |
 | `Domain\PreorderState` | `Open`, `Billed`, `Lapsed`, `Withdrawn`, `Cancelled`. |
 | `Domain\PreorderLine` | A line: the sellable reference, the quantity and the `Delivery`. |
 | `Domain\Delivery` | `OnPurchase` or `OnRelease`. |
@@ -20,7 +20,7 @@ Every public type of the package, with its role.
 | `Domain\Exception\InvalidPreorder` | A value no release or pre-order may hold. |
 | `Domain\Exception\PreorderRefused` | A step the release or the pre-order does not allow where it stands. |
 | `Application\Preorders` | `announce()`, `postpone()`, `lock()`, `place()`, `change()`, `withdraw()`, `release()`, `cancel()`, `find()`, `findRelease()`, `mayDeliver()`, `amountDue()`. |
-| `Application\Port\DeferredBilling` | How a pre-order is paid later: `open()`, `bill()`, `cancel()`, `amountDue()`. |
+| `Application\Port\DeferredBilling` | How a pre-order is paid later: `open()`, `guaranteePrice()`, `bill()`, `cancel()`, `amountDue()`. |
 | `Application\Port\BillingOutcome` | `Called`, `Paid` or `Unpaid`. |
 | `Infrastructure\Commerce\CommerceDeferredBilling` | The billing by the deferred sales of phil/commerce-bundle. |
 | `Infrastructure\Doctrine\DbalPreorderStore` | The store in two tables, through Doctrine DBAL. |

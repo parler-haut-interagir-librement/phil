@@ -7,7 +7,7 @@ phil_preorders:
     store: doctrine
     connection: default
     stock_commitment: on_balance
-    notice_period: PT0S
+    notice_period: P7D
 ```
 
 | Option | Default | What it does |
@@ -16,7 +16,7 @@ phil_preorders:
 | `store` | `doctrine` | Where the releases and pre-orders are kept: `doctrine`, or `memory` for tests. |
 | `connection` | `default` | The Doctrine DBAL connection of the tables. |
 | `stock_commitment` | `on_balance` | When a pre-order holds its stock: `on_order`, once placed, or `on_balance`, once paid in full. |
-| `notice_period` | `PT0S` | How long after the release notice the balance is called, an ISO 8601 duration: `PT0S` at the next batch, `P1D` a day later. |
+| `notice_period` | `P7D` | How long after the release notice the balance is called, an ISO 8601 duration: a week by default, for the buyer to withdraw before being charged; `PT0S` at the next batch. |
 
 The deposit is not configured: it is given with each pre-order, as a `Deposit` of phil/commerce-bundle
 (`Deposit::none()`, `Deposit::share(2_000)` for 20 %).

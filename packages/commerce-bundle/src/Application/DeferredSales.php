@@ -125,6 +125,23 @@ final readonly class DeferredSales
     }
 
     /**
+     * Guarantees the buyer of the order never pays more than `$ceiling`, the lowest of the totals announced to them
+     * standing, then reads its payments again: what they hold may already settle the sale at the guaranteed price.
+     * What the order costs beyond it is taken off by the core, so that what it asks is never above the guarantee.
+     *
+     * @throws DeferredSaleRefused when the order has no deferred sale, the sale is closed, or the ceiling is not a
+     *                             positive amount in its currency
+     */
+    public function guaranteePrice(Order $order, Money $ceiling, DateTimeImmutable $at): DeferredSale
+    {
+        $sale = $this->get($order->number);
+        $sale->guaranteePrice($ceiling);
+        $this->follow($sale, $order, $at);
+
+        return $sale;
+    }
+
+    /**
      * Gives the deferred sale of an order up, releasing the stock it held. What was paid, and the order itself, are the
      * application's to refund and cancel, through `Payments` and `Order::cancel()`.
      *
@@ -153,8 +170,8 @@ final readonly class DeferredSales
     }
 
     /**
-     * What the buyer is asked now: the rest of the deposit, the rest of the balance once called, or nothing; for an
-     * order paid at once, what its payments may still ask.
+     * What the buyer is asked now: the rest of the deposit, the rest of the balance once called, never above the price
+     * guaranteed, or nothing; for an order paid at once, what its payments may still ask.
      */
     public function amountDue(Order $order): Money
     {

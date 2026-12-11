@@ -60,6 +60,11 @@ final class DeferredSaleRefused extends DomainException implements DomainError
         return new self(\sprintf('The balance of %s is not due before %s.', $orderNumber, $dueAt->format(\DATE_ATOM)));
     }
 
+    public static function priceCeiling(string $orderNumber, string $ceiling, string $currency): self
+    {
+        return new self(\sprintf('The price of %s is guaranteed by a positive total in %s, not %s.', $orderNumber, $currency, $ceiling));
+    }
+
     public static function state(string $orderNumber, DeferredSaleState $state, string $action): self
     {
         return new self(\sprintf('The deferred sale of %s is %s: it cannot %s.', $orderNumber, str_replace('_', ' ', $state->value), $action));

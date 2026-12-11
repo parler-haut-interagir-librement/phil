@@ -113,6 +113,36 @@ final class CommerceDeferredBillingTest extends TestCase
         self::assertNull($this->sales->find('2'));
     }
 
+    public function testThePriceGuaranteedCapsWhatTheCoreAsks(): void
+    {
+        $billing = new CommerceDeferredBilling($this->sales);
+        $order = Orders::placed('1', ['box' => 2]);
+        $billing->open($order, Deposit::share(2_000), $this->at);
+
+        $billing->guaranteePrice($order, Money::of(1_500, Currency::of('CAD')), $this->at);
+        $billing->guaranteePrice($order, Money::of(1_800, Currency::of('CAD')), $this->at);
+        self::assertEquals(Money::of(1_500, Currency::of('CAD')), $this->sales->find('1')?->priceCeiling());
+
+        $this->pay($order, 400);
+        $this->sales->recordPayments($order, $this->at);
+        $billing->bill('1', $this->at);
+        self::assertSame(1_100, $billing->amountDue($order)->minorUnits);
+    }
+
+    public function testAClosedOrUnknownSaleKeepsItsPrice(): void
+    {
+        $billing = new CommerceDeferredBilling($this->sales);
+        $order = Orders::placed('1');
+        $billing->open($order, Deposit::none(), $this->at);
+        $billing->cancel('1', $this->at);
+
+        $billing->guaranteePrice($order, Money::of(500, Currency::of('CAD')), $this->at);
+        $billing->guaranteePrice(Orders::placed('2'), Money::of(500, Currency::of('CAD')), $this->at);
+
+        self::assertNull($this->sales->find('1')?->priceCeiling());
+        self::assertNull($this->sales->find('2'));
+    }
+
     private function pay(Order $order, int $minorUnits): void
     {
         [$payment] = $this->payments->start($order, 'card', $this->at, Money::of($minorUnits, Currency::of('CAD')));

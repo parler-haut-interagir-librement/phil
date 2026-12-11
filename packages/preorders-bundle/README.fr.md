@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3d1d2ebe3ee0c92e3c2bdf0954862094b5417fd956c5c4e674658bbce1d185ec -->
+<!-- phil-dev source-sha256=d32e42b8f4ad8e4934086d66701f3aacfb2a8357bac2aaa347d0c26cdac63963 -->
 # phil/preorders-bundle
 
 **Prenez des précommandes pour ce qui sort plus tard : un acompte maintenant, le solde facturé à la sortie, des
@@ -14,8 +14,9 @@ Les lignes livrées à l'achat, un PDF par exemple, partent tout de suite, les a
 - Une sortie par commande, donc un seul solde différé par commande ; 100 lignes au plus.
 - Un verrouillage à une heure fixée ou à la main : plus de nouvelle précommande ni de changement ensuite, mais le
   retrait reste possible jusqu'à la facturation.
-- Un avis de sortie à chaque acheteur avant tout appel de solde, avec un délai configurable.
-- Une garantie de prix : le solde ne demande jamais plus que le total annoncé à l'acheteur.
+- Un avis de sortie à chaque acheteur avant tout appel de solde, une semaine avant par défaut.
+- Une garantie de prix : l'acheteur ne paie jamais plus que le plus bas des totaux qui lui ont été annoncés, un plafond
+  que le noyau commerce applique.
 - Une date repoussée, avec un événement pour les acheteurs ; une sortie abandonnée annule ses précommandes ouvertes.
 - Une précommande dont l'acompte n'a jamais été payé expire à la sortie au lieu d'être facturée.
 - Magasins Doctrine DBAL et en mémoire ; `phil:preorders:release`, qui reprend là où elle s'est arrêtée.

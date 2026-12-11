@@ -17,7 +17,7 @@ sale**, so one deferred due date.
 | `Domain\Contract\DeferredSaleRepository` | Finds and stores sales, lists the balances due; `DoctrineDeferredSaleRepository` with DoctrineBundle |
 | `Domain\Exception\DeferredSaleRefused` | A sale that cannot be opened, called or cancelled |
 | `Application\Contract\StockCommitments` | The port that holds and frees the stock ([extension-points.md](extension-points.md#stockcommitments)) |
-| `Application\DeferredSales` | Opens, follows, calls, cancels; what is due, whether the goods may leave |
+| `Application\DeferredSales` | Opens, follows, calls, cancels, guarantees a price; what is due, whether the goods may leave |
 
 ## The policy
 
@@ -53,6 +53,20 @@ awaiting deposit, awaiting balance, balance due → cancelled
   the due date is reached.
 - Paying more than is asked is never refused: the sale settles early.
 - A settled or cancelled sale moves no more.
+
+## The price guarantee
+
+`DeferredSales::guaranteePrice($order, $ceiling, $at)` guarantees the buyer never pays more than `$ceiling` for the
+order, whatever it costs later: a pre-order's announced total, for instance. The core takes the excess off itself, as a
+discount on the order already placed, so that the application cannot charge the wrong amount:
+
+- `amountDue()` asks at most the guaranteed price less what was paid, and a deposit never above it;
+- the sale is settled once its payments reach the guaranteed price, which the call checks at once;
+- of several guarantees, the lowest stands: a later, higher one changes nothing;
+- `DeferredSale::priceCeiling()` gives the guaranteed price, `payableTotal($total)` what the order costs the buyer, and
+  `guaranteeDiscount($total)` what the guarantee takes off, for the receipt to show.
+
+The ceiling is a positive amount in the sale's currency; a settled or cancelled sale guarantees no price.
 
 ## Example
 
@@ -129,5 +143,6 @@ own.
 
 One row per sale in `phil_commerce_deferred_sale`, keyed by `order_number`, with a version column; the deposit in minor
 units with its currency; `balance_trigger`, `stock_commitment`, `fulfilment` and `state` as their enums' values;
-`stock_committed`; `opened_at`, `due_at`, `deposit_paid_at`, `balance_called_at`, `closed_at`; an index on `state` and
+`stock_committed`; `opened_at`, `due_at`, `deposit_paid_at`, `balance_called_at`, `closed_at`; `price_ceiling`, the
+guaranteed price in minor units, nullable; an index on `state` and
 `due_at`, which `dueForBalance()` reads through DBAL, order numbers only.

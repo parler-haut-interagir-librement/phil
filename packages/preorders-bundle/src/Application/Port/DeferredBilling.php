@@ -21,6 +21,12 @@ interface DeferredBilling
     public function open(Order $order, Deposit $deposit, DateTimeImmutable $at): void;
 
     /**
+     * Guarantees the buyer never pays more than the total announced to them, the lowest of those announced standing:
+     * the core takes the excess off what it asks. A sale already settled or cancelled is left as it is.
+     */
+    public function guaranteePrice(Order $order, Money $announcedTotal, DateTimeImmutable $at): void;
+
+    /**
      * Calls the balance of the order now that its release is out.
      */
     public function bill(string $orderNumber, DateTimeImmutable $at): BillingOutcome;
@@ -31,7 +37,7 @@ interface DeferredBilling
     public function cancel(string $orderNumber, DateTimeImmutable $at): void;
 
     /**
-     * What the core asks the buyer of the order now, before the price guarantee caps it.
+     * What the core asks the buyer of the order now, the price guarantee applied.
      */
     public function amountDue(Order $order): Money;
 }

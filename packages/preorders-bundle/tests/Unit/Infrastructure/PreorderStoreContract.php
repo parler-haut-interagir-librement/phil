@@ -55,7 +55,7 @@ abstract class PreorderStoreContract extends TestCase
         $store = $this->store();
         self::assertNull($store->findPreorder('1'));
 
-        $preorder = Preorder::place('1', 'deck', [new PreorderLine('product:pdf', 1, Delivery::OnPurchase), new PreorderLine('product:bôx/2', 3, Delivery::OnRelease)], Money::of(2_000, Currency::of('CAD')), new DateTimeImmutable('2026-12-01 10:00:00', new DateTimeZone('UTC')));
+        $preorder = Preorder::place('1', 'deck', [new PreorderLine('product:pdf', 1, Delivery::OnPurchase), new PreorderLine('product:bôx/2', 3, Delivery::OnRelease)], Money::of(9_007_199_254_740_994, Currency::of('JPY')), new DateTimeImmutable('2026-12-01 10:00:00', new DateTimeZone('UTC')));
         $store->savePreorder($preorder);
 
         $kept = $store->findPreorder('1');
@@ -66,7 +66,7 @@ abstract class PreorderStoreContract extends TestCase
         self::assertSame(PreorderState::Open, $kept->state());
         self::assertNull($kept->closedAt());
         self::assertNull($kept->noticedAt());
-        self::assertEquals(Money::of(2_000, Currency::of('CAD')), $kept->announcedTotal());
+        self::assertEquals(Money::of(9_007_199_254_740_994, Currency::of('JPY')), $kept->announcedTotal());
 
         $preorder->change([new PreorderLine('product:bôx/2', 4, Delivery::OnRelease)], Money::of(9_007_199_254_740_993, Currency::of('JPY')));
         $preorder->notice(new DateTimeImmutable('2027-03-01 08:00:00.123456', new DateTimeZone('UTC')));

@@ -186,6 +186,32 @@ final class DeferredSalesTest extends TestCase
         self::assertSame(['DeferredSaleCancelled 1', 'StockReleased 1'], $this->seen);
     }
 
+    public function testTheGuaranteedPriceCapsWhatIsAskedAndMaySettleTheSale(): void
+    {
+        $sales = $this->sales();
+        $order = $this->placed('1');
+        $sale = $sales->open($order, DeferredSalePolicy::preorder(Deposit::share(5_000)), $this->at);
+        $this->pay($order, 500);
+        $sales->recordPayments($order, $this->at);
+        $sales->callBalance('1', BalanceTrigger::Availability, $this->at);
+
+        self::assertSame($sale, $sales->guaranteePrice($order, Money::of(800, Currency::of('CAD')), $this->at));
+        self::assertSame(300, $sales->amountDue($order)->minorUnits);
+        self::assertSame(DeferredSaleState::BalanceDue, $sale->state());
+
+        $sales->guaranteePrice($order, Money::of(500, Currency::of('CAD')), $this->at);
+        self::assertSame(DeferredSaleState::Settled, $sale->state());
+        self::assertSame(0, $sales->amountDue($order)->minorUnits);
+        self::assertSame(['DeferredSaleOpened 1', 'DepositReceived 1', 'BalanceCalled 1', 'DeferredSaleSettled 1', 'StockCommitted 1'], $this->seen);
+    }
+
+    public function testAnUnknownSaleGuaranteesNoPrice(): void
+    {
+        $this->expectExceptionObject(DeferredSaleRefused::unknown('1'));
+
+        $this->sales()->guaranteePrice($this->placed('1'), Money::of(500, Currency::of('CAD')), $this->at);
+    }
+
     public function testAnUnknownSaleIsNotCancelled(): void
     {
         $this->expectException(DeferredSaleRefused::class);

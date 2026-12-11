@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d74e548fd323c4b77894004bb52aa82e692212601f5a159430177d63089b3e73 -->
+<!-- phil-dev source-sha256=7110007b0b8e024e23152b579ad70e95e324b422e4e51002273298b696ef3541 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,31 @@
 Tous les changements notables de `phil/preorders-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `DeferredBilling::guaranteePrice()` : la garantie de prix est confiée à la vente différée de phil/commerce-bundle
+  quand une précommande est passée et après chaque changement, pour que le noyau lui-même ne demande jamais plus que le
+  prix garanti (`DeferredSales::guaranteePrice()`, commerce-bundle 0.5.6-alpha). Un port maison l'implémente.
+- `Preorders::DEFAULT_NOTICE_PERIOD`.
+
+### Modifié
+
+- Le solde est appelé une semaine après l'avis de sortie par défaut : `notice_period` vaut `P7D`, comme le dernier
+  argument de `Preorders`, au lieu de `PT0S`. Mettez `notice_period: PT0S` pour facturer au lot suivant comme avant.
+- Le prix garanti est le plus bas des totaux annoncés à l'acheteur : un changement qui monte le total de la commande
+  laisse le total annoncé tel qu'il était (`Preorder::change()`, `announcedTotal()`).
+- `Preorders::amountDue()` demande ce que demande le noyau, qui applique la garantie ; l'acompte, lui aussi, n'est
+  jamais au-dessus du prix garanti.
+- `phil/commerce-bundle` ^0.5.6.
+
+### Retiré
+
+- `Preorder::guaranteedAmountDue()` : le noyau plafonne ce qu'il demande.
 
 ## 0.1.0-alpha - 2026-12-09
 
