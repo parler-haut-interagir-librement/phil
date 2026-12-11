@@ -58,6 +58,7 @@ The next version is 0.5.6-alpha.
 - The cart review marks `Unavailable` a line of a type no resolver sells, instead of leaving it as the application
   priced it: such a cart is no longer quoted nor placed until a resolver sells the type or the line is removed. An
   application that adds lines of its own with `Order::add()` registers a `SellableResolver` for their type.
+- Accepts `phil/safe-http` 0.4, the minor version its main branch opens, as well as 0.3.
 
 ## 0.5.5-alpha - 2026-12-08
 

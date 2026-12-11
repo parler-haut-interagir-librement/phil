@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b372241fd1e9d3b4ad85b025196cc1b1cfca81e9604c9a60fcd740674a432286 -->
+<!-- phil-dev source-sha256=9b4a393908cf8b4d1892e2af47d185f0e469bfff0b24770b54eec71581319e6d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.2-alpha.
+La prochaine version est la 0.3.0-alpha.
 
 ### Ajouté
 
@@ -23,6 +23,9 @@ La prochaine version est la 0.2.2-alpha.
 ### Modifié
 
 - `phil/circuit-breaker-bundle` demande `psr/event-dispatcher` et `psr/log`.
+- L'alias de la branche `main` est `0.3.x-dev`, la version mineure qu'ouvrent ces changements, pour que les paquets
+  qui exigent la 0.3 s'installent à côté de la branche principale.
+- Exige `phil/circuit-breaker` 0.2, dont le `CircuitBreaker` envoie les changements de ses circuits.
 
 ## 0.2.1-alpha - 2026-12-08
 

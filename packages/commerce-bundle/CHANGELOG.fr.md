@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=db97b26cdf811d8be7006ed6de7e63113ddae86a29d564489afd962d0c9e1206 -->
+<!-- phil-dev source-sha256=f3bb221cbaa1e7901d73a1b8eade9075b4b141772b9940ef467b7a9f0b088b3a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -61,6 +61,7 @@ La prochaine version est la 0.5.6-alpha.
   que l'application l'a tarifée : un tel panier n'est plus soumis ni passé tant qu'un résolveur ne vend pas le type ou
   que la ligne n'est pas retirée. Une application qui ajoute ses propres lignes par `Order::add()` enregistre un
   `SellableResolver` pour leur type.
+- Accepte `phil/safe-http` 0.4, la version mineure qu'ouvre sa branche principale, en plus de la 0.3.
 
 ## 0.5.5-alpha - 2026-12-08
 

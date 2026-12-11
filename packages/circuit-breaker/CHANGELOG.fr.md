@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cf4f827bceb4520ce702f92c2186a4d802d4e940bdcbe951e0395d6a7a53c99d -->
+<!-- phil-dev source-sha256=1da0cb6ed2e14c55aab672a89ce849ddf881ea9f6c6d67d2f7347dbad4f38f74 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.2-alpha.
+La prochaine version est la 0.2.0-alpha.
 
 ### Ajouté
 
@@ -22,6 +22,8 @@ La prochaine version est la 0.1.2-alpha.
 
 - `phil/circuit-breaker` demande `psr/event-dispatcher`.
 - `CircuitBreaker::record()` lit l'horloge une fois et garde l'état une fois, où il lisait l'horloge deux fois.
+- L'alias de la branche `main` est `0.2.x-dev`, la version mineure qu'ouvrent ces changements, pour que les paquets
+  qui exigent la 0.2 s'installent à côté de la branche principale.
 
 ## 0.1.1-alpha - 2026-11-17
 

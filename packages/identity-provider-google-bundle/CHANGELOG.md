@@ -6,6 +6,12 @@ All notable changes to `phil/identity-provider-google-bundle` will be documented
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- Accepts `phil/safe-http` 0.4, the minor version its main branch opens, as well as 0.3.
+
 ## 0.2.0-alpha - 2026-12-08
 
 The receiver of security events needs a lock factory, and `ReplayGuard` and

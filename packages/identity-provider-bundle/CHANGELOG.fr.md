@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0257429a62bee3c1b6aeb0a59e39802406ff3fbb9c4a0342054bfac2bdf3a512 -->
+<!-- phil-dev source-sha256=46a5597ce444bcb7a745f48ecbf18239f9ffcff94048e50e46d2af8b67ef568b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -70,6 +70,7 @@ La prochaine version est la 0.6.0-alpha.
   courants est la liste mesurée de SecLists ; les versions antérieures ne sont plus acceptées.
 - Le signalement au canal commun d'abus demande `phil/rate-limit-bundle` 0.3, la première version qui a
   `AbuseReporter`.
+- Accepte `phil/safe-http` 0.4, la version mineure qu'ouvre sa branche principale, en plus de la 0.3.
 
 ### Retiré
 

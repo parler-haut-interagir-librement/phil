@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.0-alpha.
+
 ### Added
 
 - `Helpdesk::adopt()` takes a conversation that already exists as a request, nothing copied — the offline hand-off of
@@ -23,6 +25,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 - `Helpdesk` takes the store of the mails, `MailThreadRepository`, after the flag of `workflow.announce`; without it, no
   mail is threaded. `HelpdeskExtension` takes `TicketLinks` after the directory of the participants.
+- The alias of the `main` branch is `0.2.x-dev`, the minor version these changes open, so that the packages that
+  require 0.2 install beside the main branch.
 
 ## 0.1.3-alpha - 2026-12-08
 

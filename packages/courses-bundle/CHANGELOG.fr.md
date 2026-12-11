@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9b55f8548d30c39e9d31c2ced92afb1ea9d15716b5181c35ae9511a37d36373e -->
+<!-- phil-dev source-sha256=50d7cce324427bc4c9886d84e17b90097b29063d6dd842ebdf53e58b9322a768 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,7 @@ La prochaine version est la 0.7.0-alpha.
   verrou partagé, une exécution que Messenger livre de nouveau —, seule celle dont l'écriture aboutit envoie le rappel,
   avertit la personne qui a assigné le cours, distribue `ObligationOverdue` ou `ObligationRenewed`, et renouvelle
   l'inscription. L'inscription est renouvelée après l'enregistrement de l'obligation, et non plus avant.
+- Accepte `phil/safe-http` 0.4, la version mineure qu'ouvre sa branche principale, en plus de la 0.3.
 
 ## 0.6.1-alpha - 2026-12-08
 

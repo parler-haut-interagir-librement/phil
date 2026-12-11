@@ -33,7 +33,7 @@
         "doctrine/dbal": "^4.6",
         "phil/elearning-packages": "^0.2.2@dev",
         "phil/recurrence": "^0.1@dev",
-        "phil/safe-http": "^0.3.0@dev",
+        "phil/safe-http": "^0.3.0@dev || ^0.4@dev",
         "phil/url": "^0.1.6@dev",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=22b850db17a91ab919920f19b294a2e0bf7f788be4807dbe8dd438c32d99ec17 -->
+<!-- phil-dev source-sha256=08893d843586b694e3f31381c14fd77f71d2505b7b91675d1dd04af8db099f4d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.5.0-alpha : les attestations Ed25519 sont signées avec l'`alg` `Ed25519`.
+### Modifié
+
+- Accepte `phil/safe-http` 0.4, la version mineure qu'ouvre sa branche principale, en plus de la 0.3.
+
+## 0.5.0-alpha - 2026-12-08
+
+Les attestations Ed25519 sont signées avec l'`alg` `Ed25519`.
 
 ### Modifié
 

@@ -6,6 +6,13 @@ All notable changes to `phil/feature-flags-bundle` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- Accepts `phil/circuit-breaker` 0.2, the minor version its main branch opens, as well as 0.1.
+- Accepts `phil/circuit-breaker-bundle` 0.3, the minor version its main branch opens, as well as 0.2.
+
 ## 0.1.4-alpha - 2026-12-08
 
 ### Security

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5f93128f6e34adc553da2941769fbe4403ac6adb19ae451f5f2dd8e09fb912f6 -->
+<!-- phil-dev source-sha256=dc7ca7012cee6d4ee98294655168ea903523877d7a118b4d1f03eb42762b12a1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,7 @@ La prochaine version est la 0.4.0-alpha.
   authentifiés avec le contenu devant son contexte (DM-1, agilité cryptographique). Les brouillons scellés avant,
   l'enveloppe seule, s'ouvrent toujours ; ceux scellés maintenant ne s'ouvrent pas avec une version antérieure, qui
   les supprime à la lecture.
+- Accepte `phil/safe-http` 0.4, la version mineure qu'ouvre sa branche principale, en plus de la 0.3.
 
 ## 0.3.2-alpha - 2026-12-08
 

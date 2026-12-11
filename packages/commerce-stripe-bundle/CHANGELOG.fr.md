@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7bc9aec577d91a2ba5718cc6d3ff532007d553d757b7252cdbc2f114a638595e -->
+<!-- phil-dev source-sha256=f0df79f0f2ba3e844862c70b415650303cc619fe4def017ae1ce46406e53a19e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,10 @@ La prochaine version est la 0.2.0-alpha : elle demande phil/commerce-bundle 0.5.
   complète le paiement pour ce que Stripe a reçu.
 - Le test contre le mode test de Stripe autorise un PaymentIntent avec la carte de test `pm_card_visa`, en capture une
   partie et vérifie ce que Stripe a reçu.
+
+### Modifié
+
+- Accepte `phil/safe-http` 0.4, la version mineure qu'ouvre sa branche principale, en plus de la 0.3.
 
 ## 0.1.0-alpha - 2026-12-08
 

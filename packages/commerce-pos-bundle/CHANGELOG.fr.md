@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=598f97168a4db46d0444ea7eb9ed79c34d9a54d6bf213f4e58ce9bf696826d37 -->
+<!-- phil-dev source-sha256=18de54dc52a7575f5e830fa02de8142c43e637ec6092fd9e6113062eb3ad2993 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -32,6 +32,10 @@ nouvelles colonnes.
 - « Vous économisez » : `RegisterCheckout::ring()` demande au nouveau port `ReferencePrices` le prix barré à côté de
   chaque ligne et garde avec la vente ce que les lignes économisent (`RegisterSale::savings()`, colonne `savings`), la
   commande inchangée.
+
+### Modifié
+
+- Accepte `phil/safe-http` 0.4, la version mineure qu'ouvre sa branche principale, en plus de la 0.3.
 
 ## 0.1.5-alpha - 2026-12-08
 

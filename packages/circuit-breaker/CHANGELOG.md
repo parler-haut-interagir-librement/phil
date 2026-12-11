@@ -8,7 +8,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.2-alpha.
+The next version is 0.2.0-alpha.
 
 ### Added
 
@@ -21,6 +21,8 @@ The next version is 0.1.2-alpha.
 
 - `phil/circuit-breaker` requires `psr/event-dispatcher`.
 - `CircuitBreaker::record()` reads the clock once and stores once, where it read the clock twice.
+- The alias of the `main` branch is `0.2.x-dev`, the minor version these changes open, so that the packages that
+  require 0.2 install beside the main branch.
 
 ## 0.1.1-alpha - 2026-11-17
 

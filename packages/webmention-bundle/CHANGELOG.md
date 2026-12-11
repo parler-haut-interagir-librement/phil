@@ -29,6 +29,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 - `Verifier` and `Mentions` take a `MentionEvents`, and `MentionStore` gains `purge()`: a store of an application
   implements it.
+- Accepts `phil/safe-http` 0.4, the minor version its main branch opens, as well as 0.3.
 
 ## 0.1.0-alpha - 2026-12-09
 
