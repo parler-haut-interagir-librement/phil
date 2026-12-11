@@ -28,6 +28,27 @@ $variants->choices($shirt);                                      // ['size' => [
 | A variant takes | Its family's kind, tax category and channels; its name and price too, unless given — the name is the family's followed by its values |
 | `ProductVariants::create()` | Refuses a SKU already taken and a second variant of the family with the same values, withdrawn ones included |
 | `ProductVariants::choices()` | The values of the variants still sold, axis by axis, each once, in the order of the variants' SKUs |
+| `ProductVariants::missingCombinations()` | The combinations of values no variant has yet, withdrawn ones included: see below |
+
+### The missing combinations
+
+A form that creates variants in bulk offers only the combinations the family lacks:
+
+```php
+$variants->missingCombinations($shirt, ['size' => ['S', 'M', 'L'], 'colour' => ['black', 'white']]);
+// [['size' => 'S', 'colour' => 'black'], ['size' => 'S', 'colour' => 'white'], ...], without M / black, which exists
+$variants->missingCombinations($shirt, ['colour' => ['white']]);
+// the sizes of the variants still sold, crossed with white
+```
+
+- The values given for each axis are crossed in the family's axis order, the last axis changing first, each value
+  once in the order given. An axis left out takes the values of the variants still sold, as `choices()` gives them.
+- A combination a variant already has is left out, withdrawn variants included: each one listed is one `create()`
+  accepts.
+- An axis the family does not name, a blank value or one longer than 64 characters, and values crossing into more
+  than `ProductVariants::MAX_COMBINATIONS` (1,000) combinations are refused with `InvalidValue`. A product that is no
+  family has none missing.
+- It reads the family's variants once and writes nothing.
 
 ### What a variant takes from its family
 

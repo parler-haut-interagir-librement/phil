@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7066b5fe1e5e19b9156d3f01118bd6c188320c17e342bfa2a2497c41f3736813 -->
+<!-- phil-dev source-sha256=d14ff67b3b112142e1ac1fa7d2aedea9db5a138f7e871c74c7aa7ce8010284a5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,6 +26,10 @@ La prochaine version est la 0.1.5-alpha.
   lit dans la même rangée, et `basePriceUntil()` ; `StruckPrices::of()` prend un `ListedProduct` comme un `Product`, et
   barre à côté de lui le prix qu'il barrerait à côté du produit, sans charger l'entité. `ReferencePrice::baseUntil()`
   est la règle que les deux partagent.
+- `ProductVariants::missingCombinations()` : les combinaisons de valeurs qu'aucune variante d'une famille n'a encore,
+  retirées comprises, pour un formulaire qui ne crée que les variantes manquantes. Elle croise les valeurs données pour
+  chaque axe, ou celles des variantes encore vendues pour un axe omis, et liste au plus 1 000 combinaisons
+  (`MAX_COMBINATIONS`).
 
 ### Modifié
 

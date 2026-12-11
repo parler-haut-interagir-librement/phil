@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2864cb97ff0fbfef3a9db2a612eee54591571f849ce3cde460f9be23f828ca0a -->
+<!-- phil-dev source-sha256=3d17e6c1f701992c0ecf0469abd56835e674c1bef82559f92b931dfa5f00bc93 -->
 # Référence
 
 Chaque type public du module.
@@ -21,7 +21,7 @@ Chaque type public du module.
 | `Domain\Repository\PriceBookRepository` | interface | Trouve et stocke les grilles de prix ; les grilles actives par code |
 | `Application\Contract\CommunityCopyLedger` | interface | Tient le financement et les réclamations des copies communautaires, et verrouille un produit pour une réclamation |
 | `Application\ProductSellables` | `final readonly class`, le `SellableResolver` du noyau | Les produits vendus sous le type `product`, décrits dans la locale de l'acheteur ; les familles jamais |
-| `Application\ProductVariants` | `final readonly class` | Les variantes d'une famille : créées, trouvées par leurs valeurs, les choix qu'elles offrent, leurs attributs avec ceux de la famille, ce que la famille transmet, leur fourchette de prix |
+| `Application\ProductVariants` | `final readonly class` | Les variantes d'une famille : créées, trouvées par leurs valeurs, les choix qu'elles offrent, leurs attributs avec ceux de la famille, ce que la famille transmet, leur fourchette de prix, les combinaisons qui manquent encore |
 | `Application\PriceRuleSellables` | `final readonly class`, le `SellableResolver` et le `SellableOptions` du noyau | Un prix choisi par l'acheteur, sous `pay_what_you_want`, comme option de montant `price`, et une copie communautaire, sous `community_copy` |
 | `Application\CommunityCopies` | `final readonly class`, un écouteur de `OrderPurchased` du noyau | Les copies communautaires financées par les commandes payées, comptées et réclamées |
 | `Application\CompositeProducts` | `final readonly class` | Les produits composés : leurs parties vérifiées, et lues dans une ligne de commande |

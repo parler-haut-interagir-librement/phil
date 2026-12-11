@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f4760b301b3caafde6c849a37ac7261e1cfb7c168b06758875a4a83f3d9f52c4 -->
+<!-- phil-dev source-sha256=9e296f023773f360f61024e4af91fe37295ef8c9b7e164b8c5dd845dd302a557 -->
 # Variantes et produits composés
 
 ## Familles et variantes
@@ -29,6 +29,28 @@ $variants->choices($shirt);                                      // ['size' => [
 | Une variante prend | La nature, la catégorie de taxe et les canaux de sa famille ; son nom et son prix aussi, sauf s'ils sont donnés — le nom est celui de la famille suivi de ses valeurs |
 | `ProductVariants::create()` | Refuse un *SKU* déjà pris et une seconde variante de la famille avec les mêmes valeurs, retirées comprises |
 | `ProductVariants::choices()` | Les valeurs des variantes encore vendues, axe par axe, chacune une fois, dans l'ordre des *SKU* des variantes |
+| `ProductVariants::missingCombinations()` | Les combinaisons de valeurs qu'aucune variante n'a encore, retirées comprises : voir plus bas |
+
+### Les combinaisons manquantes
+
+Un formulaire qui crée des variantes en lot n'offre que les combinaisons qui manquent à la famille :
+
+```php
+$variants->missingCombinations($shirt, ['size' => ['S', 'M', 'L'], 'colour' => ['black', 'white']]);
+// [['size' => 'S', 'colour' => 'black'], ['size' => 'S', 'colour' => 'white'], ...], sans M / black, qui existe
+$variants->missingCombinations($shirt, ['colour' => ['white']]);
+// les tailles des variantes encore vendues, croisées avec white
+```
+
+- Les valeurs données pour chaque axe sont croisées dans l'ordre des axes de la famille, le dernier axe changeant en
+  premier, chaque valeur une fois dans l'ordre donné. Un axe omis prend les valeurs des variantes encore vendues, comme
+  les donne `choices()`.
+- Une combinaison qu'une variante a déjà est laissée de côté, variantes retirées comprises : chacune de la liste est
+  acceptée par `create()`.
+- Un axe que la famille ne nomme pas, une valeur vide ou de plus de 64 caractères, et des valeurs qui se croisent en
+  plus de `ProductVariants::MAX_COMBINATIONS` (1 000) combinaisons sont refusés par `InvalidValue`. Un produit qui
+  n'est pas une famille n'en a aucune qui manque.
+- Elle lit une fois les variantes de la famille et n'écrit rien.
 
 ### Ce qu'une variante prend de sa famille
 

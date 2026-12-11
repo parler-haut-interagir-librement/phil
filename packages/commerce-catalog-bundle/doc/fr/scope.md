@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=66bb06262ddbbfcf968a36c83fc5fedb6eaa40b3c7244b4d26c11057a8f6b4e4 -->
+<!-- phil-dev source-sha256=de7e5a1af9c9cb83ad3942937e9c8a325ef3568c78523236273963bcfb7ae983 -->
 # Portée
 
 Le catalogue du noyau du commerce : les produits et leurs attributs, les familles et les variantes, les produits
@@ -12,7 +12,7 @@ sont le module `phil/commerce-promotions-bundle`.
 | Listes | Les produits qu'un canal montre, page par page sur DBAL, par un curseur sur le *SKU*, avec leurs noms dans une locale | Implémenté et testé ([products.md](products.md#les-listes-de-produits)) |
 | Flux de produits | Le catalogue publié comme fichiers de flux RSS ou TSV par `phil/product-feeds`, par une commande ou un message qu'envoie un calendrier, et servi par une route avec des en-têtes de cache | Implémenté et testé ([product-feeds.md](product-feeds.md)) ; pousser vers l'API d'une place de marché est une étape ultérieure |
 | Grilles de prix | Les prix par groupe de clients, canal — un site, un point de vente —, période et palier de quantité, classées par leurs listes `after`, comme `UnitPriceResolver` du noyau ; une migration depuis les grilles classées par numéro | Implémenté et testé ([price-books.md](price-books.md)) |
-| Variantes | Des familles qui nomment leurs axes, et des variantes qui donnent une valeur à chaque axe et prennent les attributs, la catégorie de taxe, les canaux et les numéros de série de leur famille | Implémenté et testé ([variants-and-composites.md](variants-and-composites.md)) |
+| Variantes | Des familles qui nomment leurs axes, et des variantes qui donnent une valeur à chaque axe et prennent les attributs, la catégorie de taxe, les canaux et les numéros de série de leur famille ; les combinaisons qui manquent encore, pour les créer en lot | Implémenté et testé ([variants-and-composites.md](variants-and-composites.md)) |
 | Produits composés | Un produit fait d'autres produits, vendu comme une seule ligne et taxé en bloc ; son coût, la somme de celui de ses parties, lu par `ProductCosts` | Implémenté et testé ([variants-and-composites.md](variants-and-composites.md)) |
 | Prix de détail suggéré | Le prix courant que suggère un fabricant ou un distributeur, gardé à côté du prix de base, ne fixant jamais le prix d'une ligne et jamais barré | Implémenté et testé ([products.md](products.md)) |
 | Prix barrés | Un prix barré à côté du prix montré seulement si la boutique l'a vraiment demandé, assez longtemps et assez récemment, gardé par un changement de prix daté ou repris des registres de la boutique ; le `StrikethroughPrice` de schema.org | Implémenté et testé ([struck-prices.md](struck-prices.md)) |

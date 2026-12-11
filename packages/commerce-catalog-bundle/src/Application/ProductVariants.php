@@ -8,6 +8,7 @@ use Phil\CommerceCatalogBundle\Application\Contract\ProductFamilies;
 use Phil\CommerceCatalogBundle\Domain\Exception\CatalogRefused;
 use Phil\CommerceCatalogBundle\Domain\Model\Product;
 use Phil\CommerceCatalogBundle\Domain\Repository\ProductRepository;
+use Phil\DddBundle\Domain\Exception\InvalidValue;
 use Phil\Money\Money;
 
 /**
@@ -16,6 +17,9 @@ use Phil\Money\Money;
  */
 final readonly class ProductVariants
 {
+    /** The combinations missingCombinations() lists at most: a form offers them one by one. */
+    public const int MAX_COMBINATIONS = 1_000;
+
     public function __construct(
         private ProductRepository $products,
         private ProductFamilies $families,
@@ -95,6 +99,70 @@ final readonly class ProductVariants
     }
 
     /**
+     * The combinations of values no variant of the family has yet, withdrawn ones included: those create() would
+     * accept, for a form that offers to create the missing variants only. Axes come in the family's order, the last
+     * one changing first, and values in the order given.
+     *
+     * @param array<string, list<string>> $values axis → the values to cross; an axis left out takes the values of the
+     *                                            variants still sold, as choices() gives them
+     *
+     * @return list<array<string, string>> axis → value
+     *
+     * @throws InvalidValue when an axis is not the family's, a value is blank or longer than 64 characters, or the
+     *                      values cross into more than MAX_COMBINATIONS combinations
+     */
+    public function missingCombinations(Product $family, array $values = []): array
+    {
+        $axes = $family->axes();
+
+        if ([] === $axes) {
+            return [];
+        }
+
+        $unknown = array_diff(array_keys($values), $axes);
+
+        if ([] !== $unknown) {
+            throw InvalidValue::because(\sprintf('The family %s has the axes %s only; %s is not one.', $family->sku, implode(', ', $axes), implode(', ', $unknown)));
+        }
+
+        $choices = $this->choices($family);
+        $crossed = [];
+        $count = 1;
+
+        foreach ($axes as $axis) {
+            $crossed[$axis] = array_values(array_unique($values[$axis] ?? $choices[$axis]));
+
+            foreach ($crossed[$axis] as $value) {
+                if ('' === trim($value) || mb_strlen($value) > 64) {
+                    throw InvalidValue::because(\sprintf('A variant of %s gives its axis %s a value of 1 to 64 characters, not blank.', $family->sku, $axis));
+                }
+            }
+
+            $count *= \count($crossed[$axis]);
+        }
+
+        if ($count > self::MAX_COMBINATIONS) {
+            throw InvalidValue::because(\sprintf('The values given for %s cross into %d combinations; %d at most are listed.', $family->sku, $count, self::MAX_COMBINATIONS));
+        }
+
+        $existing = [];
+
+        foreach ($this->variantsOf($family) as $variant) {
+            $existing[$this->key($axes, $variant->options())] = true;
+        }
+
+        $missing = [];
+
+        foreach ($this->cross($crossed) as $combination) {
+            if (!isset($existing[$this->key($axes, $combination)])) {
+                $missing[] = $combination;
+            }
+        }
+
+        return $missing;
+    }
+
+    /**
      * The attributes a product shows: a variant's are its family's, with its own over them; another product's are its
      * own.
      *
@@ -153,5 +221,41 @@ final readonly class ProductVariants
         }
 
         return $range;
+    }
+
+    /**
+     * @param array<string, list<string>> $values axis → values, in the family's order
+     *
+     * @return list<array<string, string>>
+     */
+    private function cross(array $values): array
+    {
+        $combinations = [[]];
+
+        foreach ($values as $axis => $axisValues) {
+            $next = [];
+
+            foreach ($combinations as $combination) {
+                foreach ($axisValues as $value) {
+                    $next[] = [...$combination, $axis => $value];
+                }
+            }
+
+            $combinations = $next;
+        }
+
+        return $combinations;
+    }
+
+    /**
+     * The values of a combination in the family's axis order, whatever order they were stored in, each after its length
+     * in bytes: two combinations share a key only when they share every value, whatever bytes the values hold.
+     *
+     * @param list<string>          $axes
+     * @param array<string, string> $options
+     */
+    private function key(array $axes, array $options): string
+    {
+        return implode('', array_map(static fn (string $axis): string => isset($options[$axis]) ? \strlen($options[$axis]).':'.$options[$axis] : '-', $axes));
     }
 }
