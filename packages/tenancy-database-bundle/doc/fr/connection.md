@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=be2947625106a94fd6b16a1c1bc63184016468f82ec4632e0edc5ac3eff5dca2 -->
+<!-- phil-dev source-sha256=e5860c660f879706c6972675660530dc172ea436cb2bf22140263f9359821842 -->
 # La connexion de chaque locataire
 
 ## Une connexion, réécrite à son ouverture
@@ -106,6 +106,35 @@ locataire de `phil/tenancy-bundle` et avant celui de Doctrine, pour que `doctrin
 propre transaction. Il agit sur les messages qu'un *worker* a consommés, qui portent le `ConsumedByWorkerStamp` de
 Messenger ; un message réparti, ou reçu du transport `sync://` dans une requête ou une commande, s'exécute dans la
 transaction de cette requête ou de cette commande, qui la termine.
+
+### La file reste hors de la connexion qui suit le locataire
+
+Un transport Doctrine sur la connexion qui suit le locataire, `doctrine://default` avec la `connection` par défaut,
+écrirait chaque message dans la base du locataire où il a été envoyé : le message d'un locataire dédié aboutit dans la
+base de ce locataire, où le *worker*, qui lit la base partagée, ne le trouve jamais, et `auto_setup` y crée au passage
+une table de messages. Le bundle décore la fabrique de transports Doctrine de DoctrineBundle,
+`RefuseTenantConnectionTransport`, qui refuse de construire un tel transport avec `QueueFollowsTenant`. Le refus vient
+dès que le transport est construit, avant toute écriture : au démarrage d'un *worker* ou de
+`messenger:setup-transports`, ou au premier message qui lui est envoyé. Le DSN est lu tel que la fabrique le reçoit :
+un transport dont le DSN vient d'une variable d'environnement est vérifié lui aussi.
+
+Mettez la file sur une connexion à elle sur la base partagée, que le bundle laisse tranquille, ou sur Redis :
+
+```yaml
+doctrine:
+    dbal:
+        connections:
+            default: { url: '%env(DATABASE_URL)%' }      # follows the tenant
+            messenger: { url: '%env(DATABASE_URL)%' }    # the queue, always on the shared database
+
+framework:
+    messenger:
+        transports:
+            async: 'doctrine://messenger'                # or '%env(MESSENGER_TRANSPORT_DSN)%' on Redis
+```
+
+Le message garde le tampon du locataire : le *worker* entre dans le locataire de chaque message qu'il reçoit, quelle
+que soit la base du locataire.
 
 ### `messenger:consume --concurrency`
 

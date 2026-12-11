@@ -6,6 +6,18 @@ All notable changes to `phil/tenancy-database-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.9-alpha.
+
+### Added
+
+- `RefuseTenantConnectionTransport` decorates the Doctrine transport factory of Messenger and refuses, with
+  `QueueFollowsTenant`, a transport on the connection that follows the tenant, as soon as it is built: when a worker or
+  `messenger:setup-transports` starts, or at the first message sent to it. A message sent in a dedicated tenant was
+  written to that tenant's database, where the worker never read it. The message says to put the queue on a connection
+  of its own on the shared database, such as `doctrine://messenger`, or on Redis; `doc/connection.md` shows how.
+
 ## 0.1.8-alpha - 2026-12-08
 
 ### Security

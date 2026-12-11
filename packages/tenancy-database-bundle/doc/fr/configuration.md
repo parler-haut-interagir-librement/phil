@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=59c348cbd15d4ab8930de48b599428a905cc1b0039c43e37220c598f1910a6f2 -->
+<!-- phil-dev source-sha256=51c5c7981514a220cfb63402dac053460b145ab8df15cc0565d707281bcc629f -->
 # Configuration
 
 ```yaml
@@ -56,6 +56,7 @@ phil_tenancy_database:
 | `RefuseUnavailableTenant` | toujours, à l'écoute de `kernel.request` deux fois : après `ResolveHostTenant` et avant le pare-feu, puis après `ResolveActiveTenant` |
 | `RefuseUnavailableTenantMiddleware` | quand Messenger est installé ; autoconfiguré, sur chaque bus par son `#[AsMessageMiddleware]`, après le middleware du locataire |
 | `RollBackOpenTransactionsMiddleware` | quand Messenger est installé ; autoconfiguré, sur chaque bus par son `#[AsMessageMiddleware]`, après le middleware du locataire. Annule ce qu'un message qu'un *worker* a consommé a laissé ouvert, dans le processus qui l'a traité. Voir [`--concurrency`](connection.md#messengerconsume---concurrency) |
+| `RefuseTenantConnectionTransport` | quand DoctrineBundle déclare le transport Doctrine de Messenger ; décore `messenger.transport.doctrine.factory` et refuse un transport sur `connection`. Voir [Messenger](connection.md#la-file-reste-hors-de-la-connexion-qui-suit-le-locataire) |
 | `TenantDatabaseCreator`, `TenantMover` | toujours |
 | `MigrationRunner`, `MigrationTargets` et les trois commandes | quand les composants Console et Process sont installés |
 

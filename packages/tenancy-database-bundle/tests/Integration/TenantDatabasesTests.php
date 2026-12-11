@@ -6,7 +6,9 @@ namespace Phil\TenancyDatabaseBundle\Tests\Integration;
 
 use Phil\TenancyBundle\Domain\Placement\Placement;
 use Phil\TenancyBundle\Domain\ValueObject\TenantId;
+use Phil\TenancyBundle\Infrastructure\Messenger\TenantStamp;
 use Phil\TenancyDatabaseBundle\Application\Contract\TenantDatabaseAvailability;
+use Phil\TenancyDatabaseBundle\Domain\Exception\QueueFollowsTenant;
 use Phil\TenancyDatabaseBundle\Domain\Exception\TenantNotMoved;
 use Phil\TenancyDatabaseBundle\Domain\Exception\TenantSwitchInTransaction;
 use Phil\TenancyDatabaseBundle\Infrastructure\Doctrine\TenantDatabaseRouter;
@@ -25,6 +27,7 @@ use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Symfony\Component\HttpKernel\TerminableInterface;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\Messenger\Transport\TransportInterface;
 use Symfony\Contracts\Service\ResetInterface;
 
 /**
@@ -279,18 +282,45 @@ trait TenantDatabasesTests
     }
 
     /**
-     * The queue on the connection that follows the tenant: a message sent in a dedicated tenant is written to the
-     * tenant's database, where the worker, on the shared database, never reads it.
+     * The queue on the connection that follows the tenant would be written to the database of each dedicated tenant,
+     * where the worker, on the shared database, never reads it: the transport is refused before anything is written.
      */
-    public function testAMessageSentOnTheTenantConnectionLandsInTheTenantDatabase(): void
+    public function testATransportOnTheTenantConnectionIsRefused(): void
     {
         self::ensureKernelShutdown();
         self::bootKernel(['transport' => 'doctrine://default']);
+        $refusal = 'The Messenger transport "async" is on the Doctrine connection "default", which follows the active tenant to its database: a message sent in a tenant would be written there, where no worker reads it. Give the queue a connection of its own on the shared database, such as doctrine://messenger, or use Redis.';
 
-        $this->in('wholesale', fn (): Envelope => $this->service('messenger.default_bus', MessageBusInterface::class)->dispatch(new Ping('wholesale')));
+        try {
+            $this->in('wholesale', fn (): Envelope => $this->bus()->dispatch(new Ping('wholesale')));
+            self::fail('The message was sent.');
+        } catch (QueueFollowsTenant $queueFollowsTenant) {
+            self::assertSame($refusal, $queueFollowsTenant->getMessage());
+        }
 
-        self::assertSame(1, $this->messagesIn(TestKernel::DEDICATED['wholesale']));
+        try {
+            $this->command('messenger:setup-transports')->execute([]);
+            self::fail('The transport was set up.');
+        } catch (QueueFollowsTenant $queueFollowsTenant) {
+            self::assertSame($refusal, $queueFollowsTenant->getMessage());
+        }
+
+        self::assertNull($this->messagesIn(TestKernel::DEDICATED['wholesale']));
         self::assertNull($this->messagesIn(TestKernel::SHARED));
+    }
+
+    public function testAQueueOnAConnectionOfItsOwnStaysInTheSharedDatabase(): void
+    {
+        self::ensureKernelShutdown();
+        self::bootKernel(['transport' => 'doctrine://messenger']);
+
+        $this->in('wholesale', fn (): Envelope => $this->bus()->dispatch(new Ping('wholesale')));
+
+        self::assertNull($this->messagesIn(TestKernel::DEDICATED['wholesale']));
+        self::assertSame(1, $this->messagesIn(TestKernel::SHARED));
+        $received = [...$this->service('messenger.transport.async', TransportInterface::class)->get()];
+        self::assertCount(1, $received);
+        self::assertSame('wholesale', $received[0]->last(TenantStamp::class)?->tenant, 'The worker enters the tenant of the message.');
     }
 
     private function request(string $path, string $host): Response
@@ -368,6 +398,11 @@ trait TenantDatabasesTests
         self::assertNotNull($kernel);
 
         return new CommandTester(new Application($kernel)->find($name));
+    }
+
+    private function bus(): MessageBusInterface
+    {
+        return $this->service('messenger.default_bus', MessageBusInterface::class);
     }
 
     private function placements(): MemoryPlacements

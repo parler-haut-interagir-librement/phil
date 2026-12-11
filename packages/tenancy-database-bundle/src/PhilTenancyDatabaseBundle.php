@@ -28,6 +28,7 @@ use Phil\TenancyDatabaseBundle\Infrastructure\Doctrine\TenantConnectionSwitch;
 use Phil\TenancyDatabaseBundle\Infrastructure\Doctrine\TenantDatabaseMiddleware;
 use Phil\TenancyDatabaseBundle\Infrastructure\Doctrine\TenantDatabaseRouter;
 use Phil\TenancyDatabaseBundle\Infrastructure\Http\RefuseUnavailableTenant;
+use Phil\TenancyDatabaseBundle\Infrastructure\Messenger\RefuseTenantConnectionTransport;
 use Phil\TenancyDatabaseBundle\Infrastructure\Messenger\RefuseUnavailableTenantMiddleware;
 use Phil\TenancyDatabaseBundle\Infrastructure\Messenger\RollBackOpenTransactionsMiddleware;
 use Phil\TenancyDatabaseBundle\Infrastructure\Migration\MigrationRunner;
@@ -39,6 +40,7 @@ use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\Config\Definition\Processor;
 use Symfony\Component\Console\ConsoleEvents;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\KernelEvents;
@@ -53,8 +55,8 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
  * on the database of the active tenant, the activation that moves it as tenants are entered and left, the placements
  * of `dedicated`, of a table of the shared database or of the application's own `TenantPlacement`, the suspension of
  * the databases whose migration failed and of the tenants being moved, kept in a table of the shared database,
- * answered with a `503` and retried by Messenger, and the commands that migrate every database, create a tenant's and
- * move a tenant between them.
+ * answered with a `503` and retried by Messenger, the refusal of a Doctrine Messenger transport on the connection,
+ * and the commands that migrate every database, create a tenant's and move a tenant between them.
  *
  * ```yaml
  * phil_tenancy_database:
@@ -238,6 +240,10 @@ final class PhilTenancyDatabaseBundle extends AbstractBundle
         if (interface_exists(MiddlewareInterface::class)) {
             // Autoconfigured: its #[AsMessageMiddleware] puts it on every bus, after the tenant middleware.
             $services->set(RefuseUnavailableTenantMiddleware::class)->args([service(TenantContext::class), service(TenantAvailabilityGuard::class)])->autoconfigure();
+            // Declared by DoctrineBundle with symfony/doctrine-messenger only: the decoration goes away without it.
+            $services->set(RefuseTenantConnectionTransport::class)
+                ->decorate('messenger.transport.doctrine.factory', invalidBehavior: ContainerInterface::IGNORE_ON_INVALID_REFERENCE)
+                ->args([service('.inner'), $config['connection']]);
         }
 
         $services->set(TenantDatabaseCreator::class)->args([$connection, service(TenantDatabaseRouter::class)]);

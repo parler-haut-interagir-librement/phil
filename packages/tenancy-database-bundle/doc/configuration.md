@@ -55,6 +55,7 @@ phil_tenancy_database:
 | `RefuseUnavailableTenant` | always, listening to `kernel.request` twice: after `ResolveHostTenant` and before the firewall, then after `ResolveActiveTenant` |
 | `RefuseUnavailableTenantMiddleware` | when Messenger is installed; autoconfigured, on every bus by its `#[AsMessageMiddleware]`, after the tenant middleware |
 | `RollBackOpenTransactionsMiddleware` | when Messenger is installed; autoconfigured, on every bus by its `#[AsMessageMiddleware]`, after the tenant middleware. Rolls back what a message a worker consumed left open, in the process that handled it. See [`--concurrency`](connection.md#messengerconsume---concurrency) |
+| `RefuseTenantConnectionTransport` | when DoctrineBundle declares the Doctrine transport of Messenger; decorates `messenger.transport.doctrine.factory` and refuses a transport on `connection`. See [Messenger](connection.md#the-queue-stays-off-the-connection-that-follows-the-tenant) |
 | `TenantDatabaseCreator`, `TenantMover` | always |
 | `MigrationRunner`, `MigrationTargets` and the three commands | when the Console and Process components are installed |
 

@@ -32,6 +32,7 @@ component, Messenger and FrameworkBundle's cache pools are optional. It works on
 | `DbalPlacementStore`, `DbalTenantDatabaseAvailability`, `StoreTables`, `StoreSchemaListener`, `PinnedConnection` | Implemented and tested on MySQL and PostgreSQL; the default availability |
 | `TenantDatabaseAvailability`, `CacheTenantDatabaseAvailability`, `TenantAvailabilityGuard` | Implemented and tested; the cache pool with `availability: cache`, not durable |
 | `RefuseUnavailableTenant`, `RefuseUnavailableTenantMiddleware` | Implemented and tested; the `503` and the Messenger retry |
+| `RefuseTenantConnectionTransport` | Implemented and tested on MySQL and PostgreSQL; a Doctrine Messenger transport on the connection that follows the tenant is refused |
 | `MigrationRunner`, `phil:tenancy:database:migrate` | Implemented and tested on MySQL and PostgreSQL |
 | `TenantDatabaseCreator`, `phil:tenancy:database:create` | Implemented and tested on MySQL and PostgreSQL |
 | `TenantMover`, `CopyPlan`, `phil:tenancy:database:move` | Implemented and tested on MySQL and PostgreSQL |
@@ -44,7 +45,7 @@ component, Messenger and FrameworkBundle's cache pools are optional. It works on
 |---|---|
 | [Installation](doc/installation.md) | Requirements, installing, the connection and the order of the bundles. |
 | [Configuration](doc/configuration.md) | Every option, what each registers, with an example. |
-| [The connection of each tenant](doc/connection.md) | How the connection follows the tenant, transactions, the identity map, workers, Messenger, the cache and row-level security. |
+| [The connection of each tenant](doc/connection.md) | How the connection follows the tenant, transactions, the identity map, workers, Messenger and its queue, the cache and row-level security. |
 | [Placements and suspensions in the database](doc/stores.md) | The two tables of the shared database, their migration, the connection they are read on, and the cache pool that is not durable. |
 | [Migrations and new tenants](doc/migrations.md) | Migrating every database at bounded concurrency, a failure isolated and answered with a `503`, and the database of a new tenant. |
 | [Moving a tenant](doc/moving-tenants.md) | The move from one database to another, step by step, its verification, its rollback and its limits. |

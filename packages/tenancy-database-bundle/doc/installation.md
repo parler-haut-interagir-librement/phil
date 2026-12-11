@@ -37,7 +37,9 @@ the same account, under its own name, unless `TenantCredentials` say otherwise (
 
 Keep apart, on a connection of their own that does not follow the tenant:
 
-- the Messenger transport of Doctrine, if it stores messages in the database: its table lives in the shared database;
+- the Messenger transport of Doctrine, if it stores messages in the database: its table lives in the shared database,
+  and a transport on the connection that follows the tenant is refused (see
+  [Messenger](connection.md#the-queue-stays-off-the-connection-that-follows-the-tenant));
 - the application's own store of placements, when it reads them from a table — the bundle's `dbal` stores open a
   connection of their own pinned to the shared database, or use `store_connection`;
 - anything else every tenant shares, such as a session table.

@@ -113,6 +113,13 @@ return [
                 'path' => 'src/Infrastructure/Doctrine/PinnedConnection.php',
                 'count' => 1,
             ],
+            // Le DSN d'un transport Messenger est lu comme la fabrique Doctrine le lit, avec parse_url() : un autre analyseur
+            // pourrait y trouver une autre connexion que celle sur laquelle le transport écrira.
+            [
+                'identifier' => 'phil.parseUrl',
+                'path' => 'src/Infrastructure/Messenger/RefuseTenantConnectionTransport.php',
+                'count' => 1,
+            ],
             // A fatal error runs neither `finally` nor destructors: without a shutdown function, the migrations of a
             // console that ends that way go on alone, with no timeout and their databases neither suspended nor
             // resumed. It is registered once per process, and each run takes its stop back in its `finally`, so that a

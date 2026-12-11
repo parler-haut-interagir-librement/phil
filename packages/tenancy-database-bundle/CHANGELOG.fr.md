@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4d4794d993c3c7c8af5613138f225d2ee35ebf59a5a5e776bac53117fbff1c0e -->
+<!-- phil-dev source-sha256=4344988076df776d78b9acbf1bfc85456c84dc3357cbb47865e20175bee6c7c8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,18 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.8-alpha.
+La prochaine version est la 0.1.9-alpha.
+
+### Ajouté
+
+- `RefuseTenantConnectionTransport` décore la fabrique de transports Doctrine de Messenger et refuse, avec
+  `QueueFollowsTenant`, un transport sur la connexion qui suit le locataire, dès qu'il est construit : au démarrage d'un
+  *worker* ou de `messenger:setup-transports`, ou au premier message qui lui est envoyé. Un message envoyé dans un
+  locataire dédié était écrit dans la base de ce locataire, où le *worker* ne le lisait jamais. Le message dit de mettre
+  la file sur une connexion à elle sur la base partagée, comme `doctrine://messenger`, ou sur Redis ;
+  `doc/connection.md` montre comment.
+
+## 0.1.8-alpha - 2026-12-08
 
 ### Sécurité
 

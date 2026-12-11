@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c4825a305357484f44c5a2a29e71fb552c55b8655a99260cea23016a50e0f01c -->
+<!-- phil-dev source-sha256=4f333f6973a07985532192cb12321b459224186d85fa1a16e3702337f1f54456 -->
 # Référence
 
 Chaque type public du paquet, par couche.
@@ -8,6 +8,7 @@ Chaque type public du paquet, par couche.
 | Type | Sorte | Rôle |
 |---|---|---|
 | `ValueObject\DatabaseCredentials` | `final readonly class` | Un utilisateur, un mot de passe, un hôte et un port facultatifs ; vérifié, jamais exporté ni sérialisé |
+| `Exception\QueueFollowsTenant` | `LogicException`, `DomainError` | Un transport Messenger Doctrine sur la connexion qui suit le locataire |
 | `Exception\TenantSwitchInTransaction` | `LogicException`, `DomainError` | Un locataire d'une autre base entré dans une transaction ouverte |
 | `Exception\TenantDatabaseUnavailable` | `RuntimeException`, `DomainError` | Un locataire en cours de déplacement, ou dont la base a échoué à sa dernière migration |
 | `Exception\TenantNotMoved` | `RuntimeException`, `DomainError` | Un déplacement qui n'a pas eu lieu et a été annulé, ou un emplacement qui ne peut pas changer |
@@ -39,6 +40,7 @@ Chaque type public du paquet, par couche.
 | `Availability\CacheTenantDatabaseAvailability` | `final readonly class`, `TenantDatabaseAvailability` | Les suspensions dans un pool PSR-6 ; non durable |
 | `Availability\TenantAvailabilityGuard` | `final readonly class` | `check()` : lance `TenantDatabaseUnavailable` pour un locataire suspendu |
 | `Http\RefuseUnavailableTenant` | `final readonly class`, écouteur de requête | Le `503` et son `Retry-After` |
+| `Messenger\RefuseTenantConnectionTransport` | `final readonly class`, fabrique de transports Messenger, décore celle de DoctrineBundle | Refuse un transport Doctrine sur la connexion qui suit le locataire |
 | `Messenger\RefuseUnavailableTenantMiddleware` | `final readonly class`, middleware Messenger, `#[AsMessageMiddleware]` sur chaque bus | Laisse les messages d'un locataire suspendu à la stratégie de nouvelle tentative |
 | `Messenger\RollBackOpenTransactionsMiddleware` | `final readonly class`, middleware Messenger, `#[AsMessageMiddleware]` sur chaque bus | Annule les transactions qu'un message consommé par un *worker* a laissées ouvertes, dans le processus qui l'a traité, un enfant de `--concurrency` compris |
 | `Migration\MigrationRunner` | `final readonly class` | La commande de migration une fois par base, à concurrence bornée, avec un délai |
