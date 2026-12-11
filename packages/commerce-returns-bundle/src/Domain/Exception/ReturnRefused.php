@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceReturnsBundle\Domain\Exception;
 
 use DomainException;
+use Phil\CommerceReturnsBundle\Domain\Rma\ReturnReason;
 use Phil\CommerceReturnsBundle\Domain\Rma\ReturnState;
 use Phil\DddBundle\Domain\Exception\DomainError;
 
@@ -114,5 +115,45 @@ final class ReturnRefused extends DomainException implements DomainError
     public static function guestLinkInvalid(): self
     {
         return new self('This return link is wrong or expired: ask for a new one with the order number and the email address.');
+    }
+
+    public static function unknownShopReason(string $code): self
+    {
+        return new self(\sprintf('The shop keeps no reason of return %s.', $code));
+    }
+
+    public static function shopReasonMissing(string $line): self
+    {
+        return new self(\sprintf("The line %s names one of the shop's reasons of return.", $line));
+    }
+
+    public static function shopReasonMismatch(string $line, string $code, ReturnReason $reason): self
+    {
+        return new self(\sprintf('The line %s names the reason of the shop %s, which is no "%s".', $line, $code, $reason->value));
+    }
+
+    public static function reasonMissing(string $line): self
+    {
+        return new self(\sprintf('The line %s says why it comes back.', $line));
+    }
+
+    public static function receiptlessRefused(): self
+    {
+        return new self('The shop takes no goods back without a receipt.');
+    }
+
+    public static function noRecentPrice(string $line, int $days): self
+    {
+        return new self(\sprintf('%s did not sell over the last %d days: without a receipt, nothing tells what it is worth.', $line, $days));
+    }
+
+    public static function receiptlessLimit(int $days): self
+    {
+        return new self(\sprintf('The customer reached the bound of returns without a receipt over %d days.', $days));
+    }
+
+    public static function receiptlessRefund(string $id): self
+    {
+        return new self(\sprintf('The return %s came back without a receipt: the shop settles it as store credit or an exchange only.', $id));
     }
 }

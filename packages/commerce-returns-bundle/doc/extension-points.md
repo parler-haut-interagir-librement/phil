@@ -69,6 +69,16 @@ core keeps no address: the application's checkout implements it and aliases the 
 |---|---|
 | `emailOf(string $orderNumber): ?string` | The address given at checkout; `null` when the order is unknown or none was given |
 
+### `RecentPrices`
+
+`Phil\CommerceReturnsBundle\Application\Contract\RecentPrices` — the prices a sellable sold at, from the application's
+history of sales or of prices. Required when `receiptless.mode` takes returns without a receipt: the container build
+fails without a service of that name.
+
+| Method | Contract |
+|---|---|
+| `lowestPrice(SellableReference $sellable, Currency $currency, DateTimeImmutable $since, DateTimeImmutable $until): ?Money` | The lowest price of one unit over the period, in that currency; `null` when it did not sell then |
+
 ### `ReturnSlipRenderer`
 
 `Phil\CommerceReturnsBundle\Application\Contract\ReturnSlipRenderer` — draws a slip as a PDF.
@@ -103,6 +113,11 @@ transaction as the return it adds.
 | `guest_returns.secret` | The secret the links are signed with, 32 bytes or more; required when enabled — an environment variable, say |
 | `guest_returns.link_minutes` | How long a link opens the order's returns; 1440, a day, by default |
 | `guest_returns.rate_limiter` | The service of a `symfony/rate-limiter` factory that bounds the links asked for each order; `null`, the default, for none |
+| `shop_reasons.reasons` | The shop's reasons by code — 1 to 32 lowercase letters, digits and underscores —, each with the module's reason it falls under; none by default |
+| `shop_reasons.required_from_staff` | Whether a return the staff asks for names one of them for each line; `true` by default |
+| `receiptless.mode` | `refused`, the default, `credit_or_exchange` or `refund`: returns without a receipt, the application implementing `RecentPrices` |
+| `receiptless.price_days`, `receiptless.period_days` | How far back a unit's lowest price is looked for, and a customer's returns without a receipt counted; 30 days each by default |
+| `receiptless.max_returns`, `receiptless.max_value` | A customer's bounds over the period: 1 return by default, and no bound on the value, in minor units; `null` for no bound |
 
 A rate limit counts in the store its factory names: behind a load balancer, a store shared by every server, so that a
 customer cannot spend the limit once per server.
@@ -117,7 +132,7 @@ customer cannot spend the limit once per server.
 
 The words of the slip are the keys `phil_commerce_returns.slip.*` and `phil_commerce_returns.reason.*` of the domain
 `phil_commerce_returns`, translated in `translations/phil_commerce_returns.en.php` and `.fr.php`; an application
-overrides them in its own translations.
+overrides them in its own translations, and translates its own reasons as `phil_commerce_returns.shop_reason.<code>`.
 
 ## Services
 
@@ -127,3 +142,4 @@ overrides them in its own translations.
 | `ReturnCreditNotes` | Issues the credit note of a return; public — see [Credit notes and slips](credit-notes-and-slips.md) |
 | `ReturnSlips` | The slip of an authorized return, and its PDF; public, registered when a renderer is |
 | `GuestReturns` | Returns without an account, through a signed link; public, registered with `guest_returns` — see [Returns](returns.md) |
+| `ShopReasons` | The shop's reasons of return, for a list to pick from; public — see [Returns](returns.md#the-shops-reasons) |

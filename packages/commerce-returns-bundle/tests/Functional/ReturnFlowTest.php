@@ -117,6 +117,33 @@ final class ReturnFlowTest extends KernelTestCase
     }
 
     /**
+     * A return without a receipt, at the till: valued at the application's prices, kept under the customer with the
+     * shop's reason, and settled as store credit.
+     */
+    public function testAReturnWithoutAReceiptBecomesStoreCredit(): void
+    {
+        $entityManager = $this->service('doctrine.orm.entity_manager', EntityManagerInterface::class);
+        new SchemaTool($entityManager)->createSchema($entityManager->getMetadataFactory()->getAllMetadata());
+        $at = new DateTimeImmutable('2026-12-11 10:00:00');
+        $returns = $this->service(Returns::class, Returns::class);
+
+        $return = $returns->requestWithoutReceipt('ada', Currency::of('CAD'), [['line' => 'product:TEA', 'quantity' => 2, 'shop_reason' => 'scratched_disc']], $at, byStaff: true);
+        $entityManager->flush();
+        $entityManager->clear();
+
+        $returns->authorize($return->id, $at);
+        $returns->receive($return->id, ['product:TEA' => ItemCondition::Resellable], $at);
+
+        $settlement = $returns->credit($return->id, 'ada', $at);
+        $entityManager->flush();
+        $entityManager->clear();
+
+        self::assertSame(2_000, $settlement->credited->minorUnits);
+        [$stored] = $this->service(ReturnRepository::class, ReturnRepository::class)->returnsOf('no-receipt:ada');
+        self::assertSame([true, ReturnReason::Damaged, 'scratched_disc'], [$stored->isReceiptless(), $stored->lines()[0]->reason, $stored->lines()[0]->shopReason]);
+    }
+
+    /**
      * The resellable units of a received return go back where they left, at the cost they left at: the logistics
      * module's costing, first in, first out, never values them at the day's cost.
      */

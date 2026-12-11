@@ -36,6 +36,8 @@ service of its `Restocking` port is asked to put the resellable units back. Each
 |---|---|
 | Requests, the return window from the placement or the last shipment, quantities left, a rate limit per customer, two requests of one order at once never holding the same units | Implemented and tested |
 | Returns without an account: the order number and the email address open a signed link, a wrong address refused like an unknown order | Implemented and tested |
+| The shop's own reasons of return, asked of the staff | Implemented and tested |
+| Returns without a receipt, refused by default: the lowest recent price, bounds per customer, store credit or exchange | Implemented and tested |
 | Authorization, questions to the customer, rejection, cancellation, expiry, reception and inspection | Implemented and tested |
 | Sets returned whole, specials undone, the delivery given back once per order | Implemented and tested |
 | Restocking through the `Restocking` port | Implemented and tested |

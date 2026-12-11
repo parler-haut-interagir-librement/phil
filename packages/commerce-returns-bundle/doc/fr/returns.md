@@ -172,6 +172,70 @@ rembourse qu'une fois : le remboursement d'un processeur est enregistré quand a
 La note de crédit d'un retour, partie de ligne comprise, est `ReturnCreditNotes::issue()` — voyez
 [Notes de crédit et bordereaux](credit-notes-and-slips.md).
 
+## Les raisons de la boutique
+
+Les raisons du module — défectueux, endommagé, mauvais article, non conforme à la description, changement d'avis,
+autre — disent si la boutique est fautive, ce qui décide des frais de remise en stock et du remboursement de la
+livraison. Une boutique tient sous elles une liste plus fine, la sienne, dans `shop_reasons.reasons`, par code :
+« disque rayé » sous `damaged`, « pièce manquante » sous `defective`.
+
+```yaml
+phil_commerce_returns:
+    shop_reasons:
+        required_from_staff: true
+        reasons: { scratched_disc: damaged, missing_parts: defective }
+```
+
+Une ligne en nomme une par `shop_reason`, et reçoit la raison du module qui est sous elle ; une ligne qui nomme à la
+fois une `shop_reason` et une autre `reason` est refusée. `ShopReasons::all()` les liste dans l'ordre de la boutique,
+pour une liste où choisir, et `ShopReason::labelKey()` donne la clé du libellé de chacune,
+`phil_commerce_returns.shop_reason.<code>`, que l'application traduit ; un bordereau imprime ce libellé, ou la raison
+du module quand la boutique n'en a donné aucun.
+
+```php
+$returns->request($order, [['line' => 'product:CD', 'quantity' => 1, 'shop_reason' => 'scratched_disc']], $at, byStaff: true);
+```
+
+Avec `required_from_staff`, la valeur par défaut, un retour demandé avec `byStaff: true` — au comptoir, depuis
+l'administration — nomme une des raisons de la boutique pour chaque ligne, ou est refusé. Une intégration, ou un client
+depuis le site de la boutique, peut encore donner la raison du module seule.
+
+## Retours sans reçu
+
+Un retour nomme sa commande, pour que ce qu'il rend soit ce qui a été payé. Sans reçu (LS-11), rien ne dit ce qui a été
+payé, ni que la marchandise a été achetée ici : elle est refusée sauf si `receiptless.mode` l'accepte.
+
+```yaml
+phil_commerce_returns:
+    receiptless:
+        mode: credit_or_exchange   # refused, credit_or_exchange or refund
+        price_days: 30             # each unit at its lowest price over these days
+        period_days: 30            # a customer's returns without a receipt counted over these days
+        max_returns: 1             # how many per period; ~ for no bound
+        max_value: 10000           # what they come to per period, in minor units; ~ for no bound
+```
+
+```php
+$return = $returns->requestWithoutReceipt($customer, Currency::of('CAD'), [
+    ['line' => 'product:DICE', 'quantity' => 2, 'reason' => ReturnReason::ChangedMind],
+], $at, byStaff: true);
+```
+
+- **Chaque unité vaut le plus bas prix auquel elle s'est vendue** pendant `price_days`, que donne le `RecentPrices` de
+  l'application : une unité achetée en solde ne revient jamais à son plein prix. Un article qui ne s'est pas vendu
+  pendant ces jours, ou pas dans cette devise, est refusé. Les frais de remise en stock s'appliquent comme à tout
+  retour.
+- **Chaque client est borné** sur `period_days` : `max_returns` retours, un par défaut, et `max_value` dans la devise du
+  retour ; un retour refusé, annulé ou expiré n'est pas compté. Les retours sans reçu du client sont verrouillés avant
+  d'être comptés, comme ceux d'une commande, pour que deux demandés en même temps ne passent jamais tous deux la borne.
+- **Aucun argent ne sort de la caisse par défaut** : en `credit_or_exchange`, `refund()` est refusé et le retour se
+  règle par `credit()` ou `exchange()` ; en `refund`, `refund()` ne trouve aucun paiement pour le reprendre, et toute la
+  valeur est le manque du règlement, que la caisse paie. Ce qu'un échange ne prend pas est aussi le manque.
+
+Un tel retour est gardé sous le numéro de commande `no-receipt:` suivi de l'identifiant du client, de 1 à 53 caractères
+visibles : `ReturnRepository::returnsOf('no-receipt:'.$customer)` les liste, et `ReturnRequest::isReceiptless()` les
+reconnaît. Il n'a pas de note de crédit, qui demande un reçu.
+
 ## Retours sans compte
 
 Une cliente qui a acheté sans compte n'a pas de compte pour ouvrir les retours de sa commande : `GuestReturns`,

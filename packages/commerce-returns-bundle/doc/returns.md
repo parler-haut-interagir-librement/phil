@@ -164,6 +164,67 @@ is recorded when its notification comes.
 The credit note of a return, part of a line included, is `ReturnCreditNotes::issue()` — see
 [Credit notes and slips](credit-notes-and-slips.md).
 
+## The shop's reasons
+
+The module's reasons — defective, damaged, wrong item, not as described, changed mind, other — say whether the shop is
+at fault, which decides the restocking fee and the delivery refund. A shop keeps a finer list of its own under them in
+`shop_reasons.reasons`, by code: a scratched disc under `damaged`, a missing part under `defective`.
+
+```yaml
+phil_commerce_returns:
+    shop_reasons:
+        required_from_staff: true
+        reasons: { scratched_disc: damaged, missing_parts: defective }
+```
+
+A line names one by `shop_reason`, and gets the module's reason under it; one naming both a `shop_reason` and another
+`reason` is refused. `ShopReasons::all()` lists them in the shop's order, for a list to pick from, and
+`ShopReason::labelKey()` gives the key of each label, `phil_commerce_returns.shop_reason.<code>`, which the application
+translates; a slip prints that label, or the module's reason when the shop gave none.
+
+```php
+$returns->request($order, [['line' => 'product:CD', 'quantity' => 1, 'shop_reason' => 'scratched_disc']], $at, byStaff: true);
+```
+
+With `required_from_staff`, the default, a return asked with `byStaff: true` — at the counter, from the back office —
+names one of the shop's reasons for each line, or is refused. An integration, or a customer from the shop's site, may
+still give the module's reason alone.
+
+## Returns without a receipt
+
+A return names its order, so that what it gives back is what was paid. Without a receipt (LS-11), nothing tells what
+was paid, nor that the goods were bought here: they are refused unless `receiptless.mode` takes them.
+
+```yaml
+phil_commerce_returns:
+    receiptless:
+        mode: credit_or_exchange   # refused, credit_or_exchange or refund
+        price_days: 30             # each unit at its lowest price over these days
+        period_days: 30            # a customer's returns without a receipt counted over these days
+        max_returns: 1             # how many per period; ~ for no bound
+        max_value: 10000           # what they come to per period, in minor units; ~ for no bound
+```
+
+```php
+$return = $returns->requestWithoutReceipt($customer, Currency::of('CAD'), [
+    ['line' => 'product:DICE', 'quantity' => 2, 'reason' => ReturnReason::ChangedMind],
+], $at, byStaff: true);
+```
+
+- **Each unit is worth the lowest price it sold at** over `price_days`, which the application's `RecentPrices` tells:
+  a unit bought on sale never comes back at its full price. A sellable that did not sell over the days, or not in that
+  currency, is refused. The restocking fee applies as to any return.
+- **Each customer is bounded** over `period_days`: `max_returns` returns, one by default, and `max_value` in the
+  return's currency; a rejected, cancelled or expired return is not counted. The customer's returns without a receipt
+  are locked before they are counted, as an order's are, so that two asked at once never both pass the bound.
+- **No money leaves the till by default**: with `credit_or_exchange`, `refund()` is refused and the return is settled
+  by `credit()` or `exchange()`; with `refund`, `refund()` finds no payment to take it back, and the whole value is the
+  settlement's shortfall, which the till pays out. What an exchange does not take is the shortfall as well.
+
+Such a return is kept under the order number `no-receipt:` and the customer's identifier, 1 to 53 visible characters:
+`ReturnRepository::returnsOf('no-receipt:'.$customer)` lists them, and `ReturnRequest::isReceiptless()` tells them. It
+has no credit note, which needs a receipt.
+
 ## Returns without an account
 
 A guest — who bought without an account — has no account to open her order's returns: `GuestReturns`, registered with

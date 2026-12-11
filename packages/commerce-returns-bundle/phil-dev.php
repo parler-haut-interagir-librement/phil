@@ -13,12 +13,6 @@ return [
         'excludePaths' => ['tests/Fuzz/*'],
         // La dette de phil/dev-tools v2 : ce que ses règles relèvent et qui reste à corriger.
         'ignoreErrors' => [
-            // à corriger : forme de tableau assignée différente du type de la propriété.
-            [
-                'identifier' => 'assign.propertyType',
-                'path' => 'src/Domain/Model/ReturnRequest.php',
-                'count' => 2,
-            ],
             // à corriger : API dépréciée de Symfony à remplacer.
             [
                 'identifier' => 'method.deprecatedInterface',

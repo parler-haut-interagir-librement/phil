@@ -92,7 +92,7 @@ final readonly class GuestReturns
      * Asks for a return of some lines of the order the link opens, as `Returns::request()` does; the requester held to
      * its rate limiter is the order, `guest:` and its number.
      *
-     * @param list<array{line: string, quantity: int, reason: ReturnReason}> $lines the order lines as `type:id`
+     * @param list<array{line: string, quantity: int, reason?: ReturnReason, shop_reason?: string}> $lines the order lines as `type:id`
      */
     public function request(#[SensitiveParameter] string $token, array $lines, DateTimeImmutable $at): ReturnRequest
     {

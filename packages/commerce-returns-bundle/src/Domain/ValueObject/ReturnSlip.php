@@ -14,7 +14,7 @@ use Phil\CommerceReturnsBundle\Domain\Rma\ReturnReason;
 final readonly class ReturnSlip
 {
     /**
-     * @param list<array{line: string, description: string, quantity: int, reason: ReturnReason}> $lines
+     * @param list<array{line: string, description: string, quantity: int, reason: ReturnReason, shop_reason?: ?string}> $lines
      */
     public function __construct(
         public string $number,

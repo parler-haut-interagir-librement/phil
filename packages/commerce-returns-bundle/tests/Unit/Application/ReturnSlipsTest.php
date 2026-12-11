@@ -74,7 +74,7 @@ final class ReturnSlipsTest extends TestCase
         self::assertSame('%PDF-slip', $slips->print($return->id, $this->at, 'fr'));
         [$slip, $locale] = $renderer->rendered[0];
         self::assertSame(['RS-00000001', $return->id, 'A-1', $this->at, 'fr', 'TRACK-1'], [$slip->number, $slip->returnId, $slip->orderNumber, $slip->printedAt, $locale, $slip->label?->tracking]);
-        self::assertSame([['line' => 'product:TEA', 'description' => 'Tea', 'quantity' => 2, 'reason' => ReturnReason::Defective], ['line' => 'product:MUG', 'description' => 'product:MUG', 'quantity' => 1, 'reason' => ReturnReason::Other]], $slip->lines);
+        self::assertSame([['line' => 'product:TEA', 'description' => 'Tea', 'quantity' => 2, 'reason' => ReturnReason::Defective, 'shop_reason' => null], ['line' => 'product:MUG', 'description' => 'product:MUG', 'quantity' => 1, 'reason' => ReturnReason::Other, 'shop_reason' => null]], $slip->lines);
         self::assertSame('RS-00000001', $return->slipNumber());
 
         self::assertSame('RS-00000001', $slips->slipFor($return->id, $this->at)->number, 'A later print keeps the number.');

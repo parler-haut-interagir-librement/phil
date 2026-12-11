@@ -71,6 +71,16 @@ son service quand elle active `guest_returns`.
 |---|---|
 | `emailOf(string $orderNumber): ?string` | Le courriel donné au paiement ; `null` quand la commande est inconnue ou qu'aucun n'a été donné |
 
+### `RecentPrices`
+
+`Phil\CommerceReturnsBundle\Application\Contract\RecentPrices` — les prix auxquels un article s'est vendu, tirés de
+l'historique des ventes ou des prix de l'application. Exigé quand `receiptless.mode` accepte les retours sans reçu : la
+construction du conteneur échoue sans un service de ce nom.
+
+| Méthode | Contrat |
+|---|---|
+| `lowestPrice(SellableReference $sellable, Currency $currency, DateTimeImmutable $since, DateTimeImmutable $until): ?Money` | Le plus bas prix d'une unité sur la période, dans cette devise ; `null` quand elle ne s'est pas vendue alors |
+
 ### `ReturnSlipRenderer`
 
 `Phil\CommerceReturnsBundle\Application\Contract\ReturnSlipRenderer` — produit un bordereau en PDF.
@@ -105,6 +115,11 @@ version comparée puis remplacée, dans la même transaction que le retour qu'el
 | `guest_returns.secret` | Le secret qui signe les liens, 32 octets ou plus ; requis quand c'est activé — une variable d'environnement, par exemple |
 | `guest_returns.link_minutes` | Combien de temps un lien ouvre les retours de la commande ; 1440, un jour, par défaut |
 | `guest_returns.rate_limiter` | Le service d'une fabrique de `symfony/rate-limiter` qui borne les liens demandés pour chaque commande ; `null`, la valeur par défaut, pour aucune |
+| `shop_reasons.reasons` | Les raisons de la boutique par code — de 1 à 32 lettres minuscules, chiffres et soulignés —, chacune avec la raison du module sous laquelle elle tombe ; aucune par défaut |
+| `shop_reasons.required_from_staff` | Si un retour demandé par le personnel en nomme une pour chaque ligne ; `true` par défaut |
+| `receiptless.mode` | `refused`, la valeur par défaut, `credit_or_exchange` ou `refund` : les retours sans reçu, l'application implémentant `RecentPrices` |
+| `receiptless.price_days`, `receiptless.period_days` | Jusqu'où remonter pour le plus bas prix d'une unité, et pour compter les retours sans reçu d'un client ; 30 jours chacun par défaut |
+| `receiptless.max_returns`, `receiptless.max_value` | Les bornes d'un client sur la période : 1 retour par défaut, et aucune borne sur la valeur, en unités mineures ; `null` pour aucune borne |
 
 Une limite de débit compte dans le stockage que nomme sa fabrique : derrière un répartiteur de charge, un stockage
 partagé par tous les serveurs, pour qu'un client ne puisse pas dépenser la limite une fois par serveur.
@@ -119,7 +134,7 @@ voyez [Retours](returns.md#événements).
 
 Les mots du bordereau sont les clés `phil_commerce_returns.slip.*` et `phil_commerce_returns.reason.*` du domaine
 `phil_commerce_returns`, traduites dans `translations/phil_commerce_returns.en.php` et `.fr.php` ; une application les
-remplace dans ses propres traductions.
+remplace dans ses propres traductions, et traduit ses propres raisons sous `phil_commerce_returns.shop_reason.<code>`.
 
 ## Services
 
@@ -129,3 +144,4 @@ remplace dans ses propres traductions.
 | `ReturnCreditNotes` | Émet la note de crédit d'un retour ; public — voyez [Notes de crédit et bordereaux](credit-notes-and-slips.md) |
 | `ReturnSlips` | Le bordereau d'un retour autorisé, et son PDF ; public, enregistré quand un moteur de rendu l'est |
 | `GuestReturns` | Les retours sans compte, par un lien signé ; public, enregistré avec `guest_returns` — voyez [Retours](returns.md) |
+| `ShopReasons` | Les raisons de retour de la boutique, pour une liste où choisir ; public — voyez [Retours](returns.md#les-raisons-de-la-boutique) |

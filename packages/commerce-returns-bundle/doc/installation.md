@@ -73,6 +73,15 @@ phil_commerce_returns:
     slips:
         prefix: 'RS-'
         digits: 8
+    shop_reasons:
+        required_from_staff: true # the staff names one of the shop's reasons for each line
+        reasons: {}               # by code, the module's reason each falls under: { scratched_disc: damaged }
+    receiptless:
+        mode: refused             # refused, credit_or_exchange or refund; the application implements RecentPrices otherwise
+        price_days: 30
+        period_days: 30
+        max_returns: 1            # ~ for no bound
+        max_value: ~              # in minor units; ~ for no bound
 ```
 
 A rate limit names a factory of `framework.rate_limiter`:

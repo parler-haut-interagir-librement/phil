@@ -11,13 +11,16 @@ Chaque type public du module.
 | `Domain\Model\ReturnOrderLock` | `final class`, entité Doctrine | Le verrou des retours d'une commande, sous une version |
 | `Domain\ValueObject\ReturnLine` | `final readonly class` | Une ligne d'un retour |
 | `Domain\ValueObject\ReturnPolicy` | `final readonly class` | Le délai et d'où il compte, les frais de remise en stock, le remboursement de la livraison, l'expiration |
+| `Domain\ValueObject\ReceiptlessPolicy` | `final readonly class` | Les retours sans reçu : le mode, les jours du plus bas prix, les bornes d'un client sur une période |
+| `Domain\ValueObject\ShopReason` | `final readonly class` | Une des raisons de la boutique, sous une des raisons du module |
 | `Domain\ValueObject\ReturnLabel` | `final readonly class` | L'étiquette d'un transporteur : transporteur, numéro de suivi, fichier |
 | `Domain\ValueObject\ReturnSlip` | `final readonly class` | Ce que dit un bordereau de retour |
 | `Domain\Event\ReturnStateChanged`, `ReturnSettled`, `ReturnCreditNoteIssued` | `final readonly class`, `DomainEvent` | Une étape, un règlement, une note de crédit |
-| `Domain\Rma\ReturnState`, `ReturnReason`, `ItemCondition`, `Resolution`, `DeliveryRefund` | énumérations | Les états, les raisons, les conditions, les règlements, quand la livraison est rendue |
+| `Domain\Rma\ReturnState`, `ReturnReason`, `ItemCondition`, `Resolution`, `DeliveryRefund`, `ReceiptlessMode` | énumérations | Les états, les raisons, les conditions, les règlements, quand la livraison est rendue, comment la marchandise sans reçu est acceptée |
 | `Domain\Exception\ReturnRefused` | `final class`, `DomainError` | Un retour refusé, ou une étape qu'il ne peut pas franchir |
 | `Domain\Repository\ReturnRepository` | interface | Les retours, les retours autorisés qui attendent depuis un moment, les notes de crédit, le verrou des retours d'une commande |
-| `Application\Returns` | `final readonly class` | La demande, les étapes, le règlement, l'expiration, les étiquettes, l'anonymisation |
+| `Application\Returns` | `final readonly class` | La demande, avec ou sans reçu, les étapes, le règlement, l'expiration, les étiquettes, l'anonymisation |
+| `Application\ShopReasons` | `final readonly class` | Les raisons de retour de la boutique, et la raison du module de chaque ligne |
 | `Application\ReturnValuation` | `final readonly class` | Ce qu'une demande reprend et ce qu'elle vaut : lignes, ensembles, promotions spéciales, livraison |
 | `Application\ReturnCreditNotes` | `final readonly class` | Émet la note de crédit d'un retour |
 | `Application\ReturnSlips` | `final readonly class` | Le bordereau d'un retour autorisé, numéroté, et son PDF |
@@ -31,6 +34,7 @@ Chaque type public du module.
 | `Application\Contract\SetParts`, `SpecialDiscounts`, `ShipmentDates` | interfaces | Les parties d'un ensemble, les promotions spéciales, la dernière expédition d'une commande |
 | `Application\Contract\ReturnLabels`, `ReturnSlipRenderer` | interfaces | L'étiquette d'un transporteur, un bordereau en PDF |
 | `Application\Contract\GuestContacts` | interface | Le courriel qu'une cliente sans compte a donné pour une commande |
+| `Application\Contract\RecentPrices` | interface | Le plus bas prix auquel un article s'est vendu sur une période |
 | `Infrastructure\Doctrine\DoctrineReturnRepository` | `final readonly class` | Le dépôt sur le gestionnaire d'entités |
 | `Infrastructure\StoredValue\StoredValueStoreCredit` | `final readonly class` | Le crédit en magasin par `phil/commerce-stored-value-bundle` |
 | `Infrastructure\Catalog\CatalogSetParts` | `final readonly class` | Les ensembles par `phil/commerce-catalog-bundle` |

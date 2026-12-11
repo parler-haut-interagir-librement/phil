@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cb58c78610e38d48b2c3efe60938f83a5f989cd6a203dd563913af1ab504be18 -->
+<!-- phil-dev source-sha256=a81f16a3426bdc1c5ed1c19c0b3f5d23f4b7f56d8dcd66d9e14c39bd021c2270 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,36 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.0-alpha.
+La prochaine version est la 0.2.1-alpha. Rien ne change au schéma : la raison de la boutique est gardée dans le JSON
+des lignes d'un retour, et un retour sans reçu sous le numéro de commande `no-receipt:` suivi du client.
+
+### Ajouté
+
+- Les raisons de retour propres à la boutique : `shop_reasons.reasons` les liste par code, chacune sous une des raisons
+  du module, qui dit si la boutique est fautive ; `ShopReasons` les liste, et une ligne en nomme une par `shop_reason`,
+  gardée dans `ReturnLine::$shopReason` et imprimée sur le bordereau d'après la traduction de
+  `phil_commerce_returns.shop_reason.<code>`. Avec `shop_reasons.required_from_staff`, activé par défaut, un retour
+  demandé avec `byStaff: true` en nomme une pour chaque ligne ; une intégration ou un client peut encore donner la
+  raison du module seule.
+- Les retours sans reçu (LS-11), refusés par défaut : `receiptless.mode` les accepte en `credit_or_exchange` ou en
+  `refund`. `Returns::requestWithoutReceipt()` estime chaque unité au plus bas prix auquel elle s'est vendue pendant
+  `receiptless.price_days`, d'après le nouveau `RecentPrices` de l'application, et tient chaque client à
+  `receiptless.max_returns` — un par défaut — et à `receiptless.max_value` sur `receiptless.period_days` ; les retours
+  sans reçu du client sont verrouillés avant d'être comptés. Un tel retour est refusé en remboursement sauf en mode
+  `refund`, et alors payé par la caisse comme le manque du règlement.
+- `ReturnRequest::isReceiptless()` et `ReturnRequest::RECEIPTLESS` ; `ReceiptlessPolicy`, `ReceiptlessMode`,
+  `ShopReason` ; `ReturnRefused::unknownShopReason()`, `shopReasonMissing()`, `shopReasonMismatch()`,
+  `reasonMissing()`, `receiptlessRefused()`, `noRecentPrice()`, `receiptlessLimit()` et `receiptlessRefund()`.
+
+### Modifié
+
+- `Returns::request()` et `GuestReturns::request()` prennent la `reason` d'une ligne ou sa `shop_reason`, et
+  `Returns::request()` un dernier argument, `byStaff`. `Returns` prend trois derniers arguments facultatifs : `reasons`,
+  `receiptless` et `prices`.
+- Une commande dont le numéro commence par `no-receipt:` ne reçoit aucun retour : elle lirait et verrouillerait les
+  retours sans reçu d'un client.
+
+## 0.2.0-alpha - 2026-12-08
 
 Un changement de contrat et de schéma en alpha, donc une version mineure : `ReturnRepository` gagne `lockOrder()`, et le
 module une table, `phil_commerce_return_order_lock`. La migration sur MySQL, qu'écrit `doctrine:migrations:diff` :

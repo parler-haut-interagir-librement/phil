@@ -43,8 +43,8 @@ final class ReturnRequestTest extends TestCase
             $return->orderNumber, $return->currency()->code, $return->restockingFee, $return->requestedAt, $return->state(), $return->resolution(), $return->note(), $return->changedAt(), $return->version(),
         ]);
         self::assertSame([
-            ['line' => 'product:TEA', 'quantity' => 2, 'reason' => 'defective', 'line_paid' => 1_725, 'line_quantity' => 3, 'returned_before' => 0, 'condition' => null],
-            ['line' => 'product:MUG', 'quantity' => 1, 'reason' => 'changed_mind', 'line_paid' => 1_380, 'line_quantity' => 1, 'returned_before' => 0, 'condition' => null],
+            ['line' => 'product:TEA', 'quantity' => 2, 'reason' => 'defective', 'line_paid' => 1_725, 'line_quantity' => 3, 'returned_before' => 0, 'condition' => null, 'shop_reason' => null],
+            ['line' => 'product:MUG', 'quantity' => 1, 'reason' => 'changed_mind', 'line_paid' => 1_380, 'line_quantity' => 1, 'returned_before' => 0, 'condition' => null, 'shop_reason' => null],
         ], array_map(static fn (ReturnLine $line): array => $line->toArray(), $return->lines()));
         self::assertSame([2, 1, 0], [$return->quantityOf('product:TEA'), $return->quantityOf('product:MUG'), $return->quantityOf('product:CUP')]);
     }
