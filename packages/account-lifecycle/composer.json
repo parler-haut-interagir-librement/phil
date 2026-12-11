@@ -1,0 +1,50 @@
+{
+    "name": "phil/account-lifecycle",
+    "description": "Warn inactive accounts, then delete them after a fair notice: two years and sixty days by default, reminders, a one-click keep-alive link, exemptions.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "account-lifecycle",
+        "inactive-accounts",
+        "data-retention",
+        "privacy",
+        "account-deletion",
+        "keep-alive"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-sodium": "*",
+        "psr/clock": "^1.0",
+        "psr/event-dispatcher": "^1.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.4",
+        "symfony/clock": "^8.2"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\AccountLifecycle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\AccountLifecycle\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}
