@@ -13,8 +13,9 @@ use Phil\IdentityProviderBundle\Domain\Oidc\TokenKind;
  * A token the provider issued, as a row of `phil_identity_token`: an access token by its `jti`, a refresh token by the
  * SHA-256 of its value; its family — every token from one authorization code —, client, account — none for a token
  * a client asked for itself by the `client_credentials` grant —, scopes, session, when and how the account
- * authenticated, when it was issued and expires, when a refresh token was rotated, when it was revoked, and the
- * resource it is for — null for the provider itself, whose userinfo it reads.
+ * authenticated, when it was issued and expires, when a refresh token was rotated, when it was revoked, the resource it
+ * is for — null for the provider itself, whose userinfo it reads —, and the accounts that act for its account, the
+ * nearest first — null when the account acts for itself.
  *
  * A rotated refresh token presented again is a reuse: the whole family is revoked (OAuth 2.0 Security Best Current
  * Practice, RFC 9700, section 4.14).
@@ -29,8 +30,9 @@ final class IssuedToken
     public const string TABLE = 'phil_identity_token';
 
     /**
-     * @param list<string> $scopes
-     * @param list<string> $methods
+     * @param list<string>      $scopes
+     * @param list<string>      $methods
+     * @param list<string>|null $actors
      */
     private function __construct(
         #[ORM\Id]
@@ -62,16 +64,19 @@ final class IssuedToken
         private ?DateTimeImmutable $revokedAt = null,
         #[ORM\Column(name: 'audience', length: 255, nullable: true)]
         private readonly ?string $audience = null,
+        #[ORM\Column(name: 'actors', type: 'json', nullable: true)]
+        private readonly ?array $actors = null,
     ) {
     }
 
     /**
      * @param list<string> $scopes
      * @param list<string> $methods
+     * @param list<string> $actors  the accounts that act for the account, the nearest first
      */
-    public static function issue(string $id, TokenKind $kind, string $family, string $clientId, ?string $accountId, array $scopes, ?string $sessionId, DateTimeImmutable $authTime, array $methods, DateTimeImmutable $issuedAt, DateTimeImmutable $expiresAt, ?string $audience = null): self
+    public static function issue(string $id, TokenKind $kind, string $family, string $clientId, ?string $accountId, array $scopes, ?string $sessionId, DateTimeImmutable $authTime, array $methods, DateTimeImmutable $issuedAt, DateTimeImmutable $expiresAt, ?string $audience = null, array $actors = []): self
     {
-        return new self($id, $kind, $family, $clientId, $accountId, $scopes, $sessionId, $authTime, $methods, $issuedAt, $expiresAt, null, null, $audience);
+        return new self($id, $kind, $family, $clientId, $accountId, $scopes, $sessionId, $authTime, $methods, $issuedAt, $expiresAt, null, null, $audience, [] === $actors ? null : $actors);
     }
 
     public static function idOfRefresh(string $value): string
@@ -113,6 +118,16 @@ final class IssuedToken
     public function audience(): ?string
     {
         return $this->audience;
+    }
+
+    /**
+     * The accounts that act for the account, the nearest first; empty when it acts for itself.
+     *
+     * @return list<string>
+     */
+    public function actors(): array
+    {
+        return $this->actors ?? [];
     }
 
     /**

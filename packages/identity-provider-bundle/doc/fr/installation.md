@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=10d7cd2aee81ef7cc1e44a70c0a77830cb8b1b2453114a45e736b6859522ee17 -->
+<!-- phil-dev source-sha256=144ffbcacc1586f2bae409b6316b2eb4665179b64d6b3bc018b4ba0fce1a3540 -->
 # Installation
 
 ```sh
@@ -30,6 +30,13 @@ Phil\IdentityProviderBundle\PhilIdentityProviderBundle::class => ['all' => true]
 
 Le bundle associe à Doctrine les tables des modules activés et préconfigure le hacheur de mots de passe de ses
 utilisateurs : Argon2id (`sodium`). Générez la migration des tables avec `bin/console doctrine:migrations:diff`.
+
+## Mise à niveau depuis 0.5
+
+- `phil_identity_code` et `phil_identity_token` gagnent la colonne nullable `actors` : lancez
+  `bin/console doctrine:migrations:diff` et migrez. Aucune ligne ne change ; un code ou un jeton sans elle ne nomme
+  aucun acteur.
+- `Tokens::introspect()` renvoie `array<string, mixed>`, son membre `act` étant un objet.
 
 ## Mise à niveau depuis 0.4
 

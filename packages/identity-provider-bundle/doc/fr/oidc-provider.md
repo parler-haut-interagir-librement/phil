@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ed750536a3359ad939202c101175ae7efc08d2012c9d1bdae79bfdbf95107ed6 -->
+<!-- phil-dev source-sha256=e5e8aa27e8153f33ace7ec31ed5315c45ab641dd0e89252b2cdde29164247ae9 -->
 # Fournisseur OpenID Connect
 
 Le module `oidc` fait du site un fournisseur OpenID Connect pour ses clients : d'autres sites et applications
@@ -257,6 +257,29 @@ d'un `id_token_hint` emploient tous le sujet du client. Changer le type change t
 connaissent. Userinfo prend le jeton d'accès dans l'en-tête `Authorization` ou, par `POST`, dans le membre
 `access_token` d'un corps de formulaire (RFC 6750), jamais dans la requête et jamais des deux façons.
 
+### Qui agit pour qui
+
+Une personne peut agir pour un autre compte — un parent pour un enfant — quand l'application le dit : elle donne à
+`Application\Contract\Delegations` un alias vers un service, comme celui de `phil/delegated-accounts`, qui répond à
+deux questions. `actingFor()` nomme les comptes pour lesquels la personne connectée agit dans la session ; `allows()`
+dit si un compte peut agir pour un autre à un moment donné. Sans un tel service, personne n'agit pour personne.
+
+Le code porte alors sur le compte représenté, et ses jetons nomment les acteurs dans la revendication `act` (RFC 8693,
+section 4.1) du jeton d'accès, du jeton d'identité et de l'introspection : le compte qui agit pour lui et, imbriqué
+dedans, celui qui agit par cet acteur, chacun par son `sub` pour le client.
+
+```json
+{"sub": "child", "act": {"sub": "parent"}}
+```
+
+La chaîne tient tant que chaque acteur est actif, qu'elle ne nomme aucun compte deux fois, qu'elle n'est pas plus longue
+que `oidc.actor_chain_limit` — 1 par défaut : un compte agit pour un autre, pas pour un compte qui agit déjà pour un
+troisième — et que l'application permet chacun de ses liens à ce moment. Elle est vérifiée quand le code est émis —
+sinon le client reçoit `access_denied` —, quand il est échangé et à chaque actualisation — sinon `invalid_grant`,
+l'actualisation révoquant la famille —, et à chaque introspection et requête userinfo — sinon `active: false` et
+`invalid_token`. Une délégation qui prend fin met ainsi fin aux jetons émis sous elle. L'événement
+`identity.oidc.tokens_issued` est enregistré pour le compte représenté, avec l'acteur le plus proche dans `actor`.
+
 ## Signatures JSON Web
 
 Chaque jeton que le fournisseur relit — les siens et les assertions de client — passe par `web-token/jwt-library` :
@@ -424,5 +447,5 @@ Le document de découverte annonce alors `backchannel_logout_supported` et `back
 ## Non implémenté
 
 L'enregistrement dynamique de clients, les objets de requête, le paramètre claims, la déconnexion par canal avant,
-l'échange de jetons et la revendication `act` (RFC 8693), un jeu de clés récupéré à partir du `jwks_uri` d'un client,
-le TLS mutuel et DPoP sont prévus.
+l'octroi d'échange de jetons (RFC 8693), un jeu de clés récupéré à partir du `jwks_uri` d'un client, le TLS mutuel et
+DPoP sont prévus.

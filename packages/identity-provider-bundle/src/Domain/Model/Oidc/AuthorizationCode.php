@@ -11,7 +11,8 @@ use Phil\IdentityProviderBundle\Domain\Model\Account\Account;
 /**
  * An authorization code, as a row of `phil_identity_code`: the SHA-256 of the code — never the code —, the client,
  * the account, the exact redirect address, the scopes, the nonce, the PKCE challenge if any, when and how the
- * account authenticated, the session, the family its tokens will belong to, when it expires and when it was used.
+ * account authenticated, the session, the family its tokens will belong to, when it expires, when it was used, and the
+ * accounts that act for the account, the nearest first — null when the account acts for itself.
  *
  * A code is used once: a second use revokes every token of its family (RFC 6749, section 4.1.2).
  */
@@ -23,8 +24,9 @@ final class AuthorizationCode
     public const string TABLE = 'phil_identity_code';
 
     /**
-     * @param list<string> $scopes
-     * @param list<string> $methods
+     * @param list<string>      $scopes
+     * @param list<string>      $methods
+     * @param list<string>|null $actors
      */
     private function __construct(
         #[ORM\Id]
@@ -54,16 +56,19 @@ final class AuthorizationCode
         private readonly DateTimeImmutable $expiresAt,
         #[ORM\Column(name: 'used_at', type: 'datetime_utc_immutable', nullable: true)]
         private ?DateTimeImmutable $usedAt = null,
+        #[ORM\Column(name: 'actors', type: 'json', nullable: true)]
+        private readonly ?array $actors = null,
     ) {
     }
 
     /**
      * @param list<string> $scopes
      * @param list<string> $methods
+     * @param list<string> $actors  the accounts that act for the account, the nearest first
      */
-    public static function issue(string $code, string $clientId, string $accountId, string $redirectUri, array $scopes, ?string $nonce, ?string $codeChallenge, DateTimeImmutable $authTime, array $methods, ?string $sessionId, string $family, DateTimeImmutable $expiresAt): self
+    public static function issue(string $code, string $clientId, string $accountId, string $redirectUri, array $scopes, ?string $nonce, ?string $codeChallenge, DateTimeImmutable $authTime, array $methods, ?string $sessionId, string $family, DateTimeImmutable $expiresAt, array $actors = []): self
     {
-        return new self(self::idOf($code), $clientId, $accountId, $redirectUri, $scopes, $nonce, $codeChallenge, $authTime, $methods, $sessionId, $family, $expiresAt);
+        return new self(self::idOf($code), $clientId, $accountId, $redirectUri, $scopes, $nonce, $codeChallenge, $authTime, $methods, $sessionId, $family, $expiresAt, null, [] === $actors ? null : $actors);
     }
 
     public static function idOf(string $code): string
@@ -84,6 +89,16 @@ final class AuthorizationCode
     public function accountId(): string
     {
         return $this->accountId;
+    }
+
+    /**
+     * The accounts that act for the account, the nearest first; empty when it acts for itself.
+     *
+     * @return list<string>
+     */
+    public function actors(): array
+    {
+        return $this->actors ?? [];
     }
 
     public function redirectUri(): string

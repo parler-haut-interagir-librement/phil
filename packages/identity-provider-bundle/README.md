@@ -38,14 +38,14 @@ people — no address of their connection, no token of a federated provider — 
 | Devices and sessions: list, one or all closed from another device, risky sign-in warned | Implemented and tested |
 | Recent activity: sign-ins, devices and sensitive changes of the account, read back from the audit trail | Implemented and tested |
 | Federated identities through the port `ExternalProvider`, linked without merging on an unverified address | Implemented and tested |
-| OpenID Connect provider: discovery, JWKS with rotation, signing keys from the database, files or a hardware security module, keys loaded once, code flow with PKCE, refresh rotation, userinfo, revocation, introspection, logout, back-channel logout, opaque and pairwise subjects, consent | Implemented and tested |
+| OpenID Connect provider: discovery, JWKS with rotation, signing keys from the database, files or a hardware security module, keys loaded once, code flow with PKCE, refresh rotation, userinfo, revocation, introspection, logout, back-channel logout, opaque and pairwise subjects, consent, the `act` claim (RFC 8693) of an account acting for another through the port `Delegations` | Implemented and tested |
 | Doctrine stores on SQLite, MySQL 8.4 and PostgreSQL 17; memory stores for tests | Implemented and tested |
 | Templates drawn with the recipes of the kit, Stimulus controllers for passkeys, their autofill and their signals | Implemented and tested |
 | Export and erasure of an account's data through `phil/privacy-bundle` when installed: sessions closed, tokens, passkeys, second factors and linked identities deleted, the account emptied but its identifier | Implemented and tested |
 | Audit trail through `phil/audit-bundle` when installed; secrets encrypted by the KeyManagement component, in clear only when the configuration says so | Implemented and tested |
 | OpenID Foundation conformance suite: Basic OP, Config OP and RP-Initiated Logout OP plans, in Docker | Run and passed — see [OpenID conformance](doc/openid-conformance.md) |
 | Certification by the OpenID Foundation, security review by someone else | Before use in production — see [Threat model](doc/threat-model.md) and [Reviewer guide](doc/security-review.md) |
-| Sign-in across devices by QR code, enterprise SSO (SAML), children's accounts with a guardian, guest accounts, service accounts, audited impersonation and the `act` claim (RFC 8693), dynamic client registration, request objects, SMS as a second factor, passkey-first registration, account deletion | Planned |
+| Sign-in across devices by QR code, enterprise SSO (SAML), children's accounts with a guardian, guest accounts, service accounts, audited impersonation, the token exchange grant (RFC 8693), dynamic client registration, request objects, SMS as a second factor, passkey-first registration, account deletion | Planned |
 
 ## Documentation
 

@@ -243,6 +243,28 @@ introspection, userinfo, the logout token and the check of an `id_token_hint` al
 Changing the type changes every subject the clients know. Userinfo takes the access token in the `Authorization`
 header or, by `POST`, in the `access_token` member of a form body (RFC 6750), never in the query and never both ways.
 
+### Who acts for whom
+
+A person may act for another account — a parent for a child — when the application says so: it aliases
+`Application\Contract\Delegations` to a service, such as the one of `phil/delegated-accounts`, which answers two
+questions. `actingFor()` names the accounts the signed-in person acts for in the session; `allows()` says whether one
+account may act for another at a moment. Without such a service, nobody acts for anybody.
+
+The code is then about the account acted for, and its tokens name the actors in the `act` claim (RFC 8693, section
+4.1) of the access token, of the ID token and of introspection: the account acting for it, and, nested in it, the one
+acting through that actor, each by its `sub` for the client.
+
+```json
+{"sub": "child", "act": {"sub": "parent"}}
+```
+
+The chain holds while every actor is active, names no account twice, is no longer than `oidc.actor_chain_limit` — 1 by
+default: an account acts for another, not for one that already acts for a third — and the application allows each of
+its links at that moment. It is checked when the code is issued — else the client gets `access_denied` —, when it is
+exchanged and at each refresh — else `invalid_grant`, the refresh revoking the family —, and at each introspection and
+userinfo request — else `active: false` and `invalid_token`. A delegation that ends thus ends the tokens issued under
+it. The event `identity.oidc.tokens_issued` is recorded for the account acted for, with the nearest actor in `actor`.
+
 ## JSON Web Signatures
 
 Every token the provider reads back — its own and the client assertions — goes through `web-token/jwt-library`:
@@ -402,5 +424,4 @@ The discovery document then announces `backchannel_logout_supported` and `backch
 ## Not implemented
 
 Dynamic client registration, request objects, the claims parameter, front-channel logout,
-token exchange and the `act` claim (RFC 8693), a key set fetched from a client's `jwks_uri`, mutual TLS, and DPoP are
-planned.
+the token exchange grant (RFC 8693), a key set fetched from a client's `jwks_uri`, mutual TLS, and DPoP are planned.

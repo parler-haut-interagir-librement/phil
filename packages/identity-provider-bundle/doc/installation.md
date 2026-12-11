@@ -26,6 +26,12 @@ Phil\IdentityProviderBundle\PhilIdentityProviderBundle::class => ['all' => true]
 The bundle maps the tables of the modules turned on for Doctrine and prepends the password hasher of its users:
 Argon2id (`sodium`). Generate the migration of the tables with `bin/console doctrine:migrations:diff`.
 
+## Upgrading from 0.5
+
+- `phil_identity_code` and `phil_identity_token` gain the nullable column `actors`: run
+  `bin/console doctrine:migrations:diff` and migrate. No row changes; a code or token without it names no actor.
+- `Tokens::introspect()` returns `array<string, mixed>`, its `act` member being an object.
+
 ## Upgrading from 0.4
 
 - `phil_identity_account` gains the nullable column `pending_email`: run `bin/console doctrine:migrations:diff` and

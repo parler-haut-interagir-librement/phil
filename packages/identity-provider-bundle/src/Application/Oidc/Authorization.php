@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\IdentityProviderBundle\Application\Oidc;
 
 use DateTimeImmutable;
+use Phil\IdentityProviderBundle\Application\Contract\Delegations;
 use Phil\IdentityProviderBundle\Application\Event\IdentityEventType;
 use Phil\IdentityProviderBundle\Application\Journal;
 use Phil\IdentityProviderBundle\Domain\Contract\ClientRepository;
@@ -24,11 +25,15 @@ use Symfony\Component\Uid\Ulid;
 /**
  * The authorization endpoint's decisions: the request read by `AuthorizationRequestParser`, the consent each account
  * gives each client — none asked of a first-party client —, and the code issued once the person is signed in and
- * consented, sent back with the state and the issuer (RFC 9207).
+ * consented, sent back with the state and the issuer (RFC 9207). When the person acts for another account, the code
+ * is about that account and names its actors; a chain the application no longer allows, or longer than the limit, is
+ * `access_denied`.
  */
 final readonly class Authorization
 {
     private AuthorizationRequestParser $parser;
+
+    private Actors $actors;
 
     public function __construct(
         private ClientRepository $clients,
@@ -36,8 +41,10 @@ final readonly class Authorization
         private ProviderSettings $settings,
         private ClockInterface $clock,
         private Journal $journal,
+        ?Delegations $delegations = null,
     ) {
         $this->parser = new AuthorizationRequestParser($settings->scopes, $settings->nonceWithoutPkce);
+        $this->actors = new Actors($delegations, $settings->actorChainLimit);
     }
 
     /**
@@ -117,12 +124,18 @@ final readonly class Authorization
      */
     public function issueCode(AuthorizationRequest $request, Account $account, DateTimeImmutable $authTime, array $methods, ?string $sessionId): string
     {
-        $code = Base64Url::encode(random_bytes(32));
         $now = $this->clock->now();
+        [$subject, $actors] = $this->actors->of($account->id(), $sessionId);
+
+        if (!$this->actors->hold($subject, $actors, $now)) {
+            return $this->errorRedirect($request, 'access_denied');
+        }
+
+        $code = Base64Url::encode(random_bytes(32));
         $this->grants->saveCode(AuthorizationCode::issue(
             $code,
             $request->clientId,
-            $account->id(),
+            $subject,
             $request->redirectUri,
             $request->scopes,
             $request->nonce,
@@ -132,6 +145,7 @@ final readonly class Authorization
             $sessionId,
             new Ulid()->toBase32(),
             $now->modify(\sprintf('+%d seconds', $this->settings->codeLifetime)),
+            $actors,
         ));
 
         return QueryString::append($request->redirectUri, array_filter(['code' => $code, 'state' => $request->state, 'iss' => $this->settings->issuer], static fn (?string $value): bool => null !== $value));
