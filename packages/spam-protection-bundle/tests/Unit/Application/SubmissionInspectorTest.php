@@ -208,6 +208,16 @@ final class SubmissionInspectorTest extends TestCase
         self::assertSame(['contact|old' => 1, 'contact|new' => 1], $limiter->counts, 'The former key is read, not counted.');
     }
 
+    public function testWhatAFormerKeyUsedAddsToTheNewKey(): void
+    {
+        $limiter = new CountingRateLimiter(2);
+        $inspector = $this->inspector(limiter: $limiter);
+        $inspector->inspect(new Submission('contact', null, null, null, [], 'old'));
+
+        self::assertFalse($inspector->inspect(new Submission('contact', null, null, null, [], 'new', ['old']))->has(Signal::RateLimited));
+        self::assertTrue($inspector->inspect(new Submission('contact', null, null, null, [], 'new', ['old']))->has(Signal::RateLimited), 'Two used in all.');
+    }
+
     private function inspector(int $proof = 0, ?ContentRules $content = null, ?int $limit = null, ?CountingRateLimiter $limiter = null): SubmissionInspector
     {
         return new SubmissionInspector(

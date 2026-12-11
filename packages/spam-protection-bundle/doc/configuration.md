@@ -54,9 +54,10 @@ phil_spam_protection:
     previous_secrets: ['%env(SPAM_PROTECTION_PREVIOUS_SECRET)%']
 ```
 
-The new tokens are signed under the new secret, and a form rendered before the rotation still comes back. A client
-that used up its rate limit under the old secret stays refused until that limit's window ends: the limiter reads the
-old count without adding to it. Drop the old secret once `timing.maximum` has passed and the limiter's window has
+The new tokens are signed under the new secret, and a form rendered before the rotation still comes back. What a
+client used of its rate limit under the old secret adds to what it uses under the new one until that limit's window
+ends: the limiter reads the old count without adding to it, and no window lets the client through twice its limit.
+Drop the old secret once `timing.maximum` has passed and the limiter's window has
 ended; a token it signed is then refused as a forged one is.
 
 ## Single-use tokens in production

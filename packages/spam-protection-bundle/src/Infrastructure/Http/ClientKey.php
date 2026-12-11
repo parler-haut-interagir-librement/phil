@@ -17,7 +17,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
  * IPv4 address it carries.
  *
  * **A rotation keeps the counts.** The active secret keys the hash a submission is counted by; the secrets it
- * replaced give the hashes the same client was counted by before, so that a client over its limit stays over it.
+ * replaced give the hashes the same client was counted by before, whose counts add to the new one.
  */
 final readonly class ClientKey
 {

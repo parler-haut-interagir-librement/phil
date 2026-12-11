@@ -11,8 +11,8 @@ namespace Phil\SpamProtectionBundle\Application;
 interface SubmissionRateLimiter
 {
     /**
-     * Counts one submission of the form by the client; `false` when it goes over the limit, under its key or under
-     * one it had before a rotation of the secret, which is read and never counted.
+     * Counts one submission of the form by the client; `false` when it goes over the limit. What the client used under
+     * the keys it had before a rotation of the secret, read and never counted, adds to what it used under its key.
      *
      * @param list<string> $formerClients
      */

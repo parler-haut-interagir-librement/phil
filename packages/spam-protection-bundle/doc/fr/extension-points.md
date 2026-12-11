@@ -40,8 +40,9 @@ interface SubmissionRateLimiter
 ```
 
 Compte un envoi et indique s'il reste dans la limite. `$formerClients` sont les clés que le client avait sous
-`previous_secrets` : elles sont lues, jamais comptées, et une seule au-delà de sa limite refuse. Le bundle adapte une
-fabrique de limiteurs de débit de Symfony (`SymfonySubmissionRateLimiter`), avec la portée et le client comme clé.
+`previous_secrets` : elles sont lues, jamais comptées, et ce qu'elles ont utilisé s'additionne à ce que le client a
+utilisé sous sa clé. Le bundle adapte une fabrique de limiteurs de débit de Symfony (`SymfonySubmissionRateLimiter`),
+avec la portée et le client comme clé.
 
 ## L'inspecteur hors des formulaires
 

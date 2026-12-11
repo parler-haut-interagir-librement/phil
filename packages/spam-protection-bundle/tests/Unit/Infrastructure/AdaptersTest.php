@@ -12,6 +12,7 @@ use Phil\SpamProtectionBundle\Tests\Unit\Fixture\KeyRecordingLockStore;
 use Phil\SpamProtectionBundle\Tests\Unit\Fixture\KeyRecordingPool;
 use Phil\SpamProtectionBundle\Tests\Unit\Fixture\RacingPool;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Cache\CacheItemInterface;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
@@ -208,6 +209,36 @@ final class AdaptersTest extends TestCase
         self::assertTrue($limiter->consume('signup', 'newer', ['old']));
         self::assertTrue($limiter->consume('contact', 'new', ['unknown']));
         self::assertFalse($limiter->consume('contact', 'new', ['unknown']), 'The key of the request is still counted.');
+    }
+
+    /**
+     * What the client used under its former keys adds to what it uses under the new one, under every policy.
+     *
+     * @param array<string, mixed> $policy
+     */
+    #[DataProvider('policies')]
+    public function testNoRotationLetsAClientThroughTwiceItsLimit(array $policy): void
+    {
+        $limiter = new SymfonySubmissionRateLimiter(new RateLimiterFactory(['id' => 'forms', 'limit' => 4, ...$policy], new InMemoryStorage()));
+
+        self::assertTrue($limiter->consume('contact', 'old'));
+        self::assertTrue($limiter->consume('contact', 'old'));
+        self::assertTrue($limiter->consume('contact', 'oldest'));
+        self::assertTrue($limiter->consume('contact', 'new', ['old', 'oldest']), 'Three used before, one left.');
+        self::assertFalse($limiter->consume('contact', 'new', ['old', 'oldest']), 'Four used in all.');
+        self::assertTrue($limiter->consume('contact', 'new'), 'Alone, the new key had used two of four.');
+        self::assertTrue($limiter->consume('contact', 'new'));
+        self::assertFalse($limiter->consume('contact', 'new'), 'The submission refused by the sum cost its token.');
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>}>
+     */
+    public static function policies(): iterable
+    {
+        yield 'fixed window' => [['policy' => 'fixed_window', 'interval' => '1 hour']];
+        yield 'sliding window' => [['policy' => 'sliding_window', 'interval' => '1 hour']];
+        yield 'token bucket' => [['policy' => 'token_bucket', 'rate' => ['interval' => '1 hour']]];
     }
 
     public function testTheClientKeyIsAKeyedHashOfTheAddress(): void
