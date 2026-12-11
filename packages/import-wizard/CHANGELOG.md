@@ -12,6 +12,8 @@ The next version is 0.2.1-alpha.
 
 ### Changed
 
+- `doc/extension-points.md` tells how the handler of an import guards a message handled twice: a `redeliver_timeout`
+  above the longest import, a lock of `symfony/lock` named after the import, and a mark of the imports done.
 - `doc/extension-points.md` tells how to hand a long import to a Messenger worker: one message per import, the
   messages a target queues for its records dispatched by batches through `BatchDispatcher`, and several workers on a
   transport of their own rather than `messenger:consume --concurrency`.

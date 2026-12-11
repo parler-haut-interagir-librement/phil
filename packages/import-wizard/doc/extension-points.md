@@ -128,6 +128,43 @@ For the workers:
 php bin/console messenger:consume import --time-limit=3600
 ```
 
+### An import handled twice
+
+Messenger delivers a message at least once. A worker stopped during an import never acknowledges its message, which
+goes to another worker: on Doctrine and Redis once `redeliver_timeout` has passed, at once on RabbitMQ. An import longer
+than `redeliver_timeout` is even handed to a second worker while the first still writes it. `Importer::commit()` checks
+the plan, not whether it was already written, so the handler of the import message guards it:
+
+- set the `redeliver_timeout` of the imports' transport above the longest import;
+- take a lock of `symfony/lock` named after the import, without waiting, so that a duplicate running at the same time
+  writes nothing, with a lifetime above the longest import;
+- mark the import done once committed, and check the mark first, so that a message delivered again afterwards writes
+  nothing either; a target that writes each record under an identifier drawn from the row stands the rest.
+
+```php
+use Symfony\Component\Lock\LockFactory;
+
+public function __invoke(RunImport $message): void
+{
+    $lock = $this->locks->createLock('import.'.$message->importId, 3600.0);
+
+    if (!$lock->acquire()) {
+        return; // another worker runs this import
+    }
+
+    try {
+        if ($this->imports->isDone($message->importId)) {
+            return;
+        }
+
+        $result = $this->importer->commit($this->plans->of($message->importId), $this->target, $message->fingerprint);
+        $this->imports->done($message->importId, $result);
+    } finally {
+        $lock->release();
+    }
+}
+```
+
 ## Targets to write
 
 These targets belong to the bundles that own the records, and are written there:

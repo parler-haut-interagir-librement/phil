@@ -158,6 +158,7 @@ Phil\NewsletterBundle\Application\Handler\SendConfirmationHandler
   argument 10: @clock
   argument 11: @phil_newsletter.mail_domains
   argument 12: @logger (null on invalid)
+  argument 13: @lock.factory (null on invalid)
 Phil\NewsletterBundle\Application\Handler\SendDeliveryHandler
   class: (none)
   public: no

@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Phil\NewsletterBundle\Tests\Unit\Application;
 
+use Override;
 use Phil\BounceParser\BounceKind;
 use Phil\BounceParser\BounceParser;
 use Phil\BounceParser\Verp;
 use Phil\NewsletterBundle\Application\Bounces\BounceHandler;
 use Phil\NewsletterBundle\Application\Bounces\BounceOutcome;
+use Phil\NewsletterBundle\Application\Contract\BounceMailbox;
 use Phil\NewsletterBundle\Application\Event\AudienceChanged;
 use Phil\NewsletterBundle\Application\Handler\FetchBouncesHandler;
 use Phil\NewsletterBundle\Application\Message\FetchBounces;
@@ -20,9 +22,12 @@ use Phil\NewsletterBundle\Domain\Model\Subscriber;
 use Phil\NewsletterBundle\Domain\ValueObject\Site;
 use Phil\NewsletterBundle\Infrastructure\Site\ConfiguredSite;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\Newsletter;
+use Phil\NewsletterBundle\Tests\Unit\Fixture\RecordingLockStore;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\ScriptedMailbox;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
+use Symfony\Component\Lock\LockFactory;
 
 #[CoversClass(BounceHandler::class)]
 #[CoversClass(BounceOutcome::class)]
@@ -117,6 +122,63 @@ final class BouncesTest extends TestCase
         self::assertSame(['7', '9'], $mailbox->acknowledged);
         self::assertSame(5, $mailbox->limit);
         self::assertSame(0, new FetchBouncesHandler(new ScriptedMailbox([]), $this->handler())(new FetchBounces(0)));
+    }
+
+    public function testTheMailboxIsReadUnderALockRefreshedAtEachMessage(): void
+    {
+        $store = new RecordingLockStore();
+        $mailbox = new ScriptedMailbox(['7' => 'nothing', '9' => 'nothing']);
+
+        self::assertSame(2, new FetchBouncesHandler($mailbox, $this->handler(), new LockFactory($store))(new FetchBounces(5)));
+        self::assertSame(['7', '9'], $mailbox->acknowledged);
+        self::assertSame([FetchBouncesHandler::LOCK], $store->resources);
+        self::assertSame([300.0, 300.0, 300.0], $store->ttls);
+        self::assertSame(1, $store->deleted);
+    }
+
+    public function testAReadingWhileAnotherHoldsTheLockHandlesNothing(): void
+    {
+        $locks = new LockFactory(new RecordingLockStore());
+        $held = $locks->createLock(FetchBouncesHandler::LOCK);
+        self::assertTrue($held->acquire());
+        $mailbox = new ScriptedMailbox(['7' => 'nothing']);
+        $handler = new FetchBouncesHandler($mailbox, $this->handler(), $locks);
+
+        self::assertSame(0, $handler(new FetchBounces(5)));
+        self::assertSame([], $mailbox->acknowledged);
+
+        $held->release();
+        self::assertSame(1, $handler(new FetchBounces(5)));
+        self::assertSame(['7'], $mailbox->acknowledged);
+    }
+
+    public function testTheLockIsReleasedWhenTheMailboxFails(): void
+    {
+        $store = new RecordingLockStore();
+        $locks = new LockFactory($store);
+        $mailbox = new class implements BounceMailbox {
+            #[Override]
+            public function unread(int $limit): iterable
+            {
+                yield '7' => 'nothing';
+            }
+
+            #[Override]
+            public function acknowledge(string $id): void
+            {
+                throw new RuntimeException('The mailbox is gone.');
+            }
+        };
+
+        try {
+            new FetchBouncesHandler($mailbox, $this->handler(), $locks)(new FetchBounces(5));
+            self::fail('Expected the failure of the mailbox.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame('The mailbox is gone.', $runtimeException->getMessage());
+        }
+
+        self::assertSame(1, $store->deleted);
+        self::assertTrue($locks->createLock(FetchBouncesHandler::LOCK)->acquire());
     }
 
     private function handler(): BounceHandler

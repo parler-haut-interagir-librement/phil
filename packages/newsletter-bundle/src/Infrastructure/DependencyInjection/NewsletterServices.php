@@ -200,7 +200,7 @@ final class NewsletterServices
                 ->factory([ImapBounceMailbox::class, 'overTls'])
                 ->args([self::string($imap['host']), self::integer($imap['port']), self::string($imap['user']), self::string($imap['password']), self::string($imap['folder']), true === $imap['delete']])
                 ->tag('kernel.reset', ['method' => 'reset']);
-            $services->set(FetchBouncesHandler::class)->args([service(BounceMailbox::class), service(BounceHandler::class)])->tag('messenger.message_handler');
+            $services->set(FetchBouncesHandler::class)->args([service(BounceMailbox::class), service(BounceHandler::class), service('lock.factory')->nullOnInvalid()])->tag('messenger.message_handler');
             $services->set(FetchBouncesCommand::class)->args([service(FetchBouncesHandler::class)])->tag('console.command', ['command' => 'phil:newsletter:fetch-bounces']);
         }
 
@@ -277,7 +277,7 @@ final class NewsletterServices
             ->args([
                 service(SubscriberRepository::class), service(MailingListRepository::class), service(TemplateRepository::class), service(SenderProfiles::class),
                 service(SignedLinks::class), service(NewsletterUrls::class), service(ContentRenderer::class), service(MessageComposer::class), service('twig'), service('mailer.transports'),
-                $clock, $checkMailDomain ? service(self::MAIL_DOMAINS) : null, service('logger')->nullOnInvalid(),
+                $clock, $checkMailDomain ? service(self::MAIL_DOMAINS) : null, service('logger')->nullOnInvalid(), service('lock.factory')->nullOnInvalid(),
             ])
             ->tag('messenger.message_handler');
         $services->set(DispatchDueCampaignsHandler::class)->args([service(Campaigns::class)])->tag('messenger.message_handler');

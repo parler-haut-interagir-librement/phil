@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b31ae39153ed34c9ef2d2a98868266c33075ffcbd8e4e404cc6d02811b32213d -->
+<!-- phil-dev source-sha256=65a63b19b4a2f53e1ca736a148ce726fb06d8330dc81f11206e6ee9282dc54b5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,6 +24,8 @@ La prochaine version est la 0.6.0-alpha.
 
 ### Modifié
 
+- `doc/delivery.md` demande `delivery.dedupe` dès qu'un *worker* traite les notifications, puisque Messenger peut livrer
+  deux fois un `SendNotification`, et dit que les canaux de diffusion restent hors de sa fenêtre.
 - `NotificationRepository::markDigested()` ne marque que les notifications qu'aucun résumé ne tient encore, et renvoie
   leurs identifiants ; il ne renvoyait rien. Un résumé marque ses notifications avant le départ du courriel, ne tient
   que celles qu'il a marquées, et les rend quand l'expéditeur lève une exception : quand deux résumés du même

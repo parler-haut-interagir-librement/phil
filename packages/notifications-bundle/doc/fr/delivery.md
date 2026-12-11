@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=54a90189aee608d87ab7313d905ecc1cbc7746c3fa479dff4c420dda78948594 -->
+<!-- phil-dev source-sha256=c5482d247626ec94002afb1285b2962e64eb1625e9096a8623721164f05c8c34 -->
 # Livraison
 
 Ce qui arrive à une notification pour un destinataire une fois son message traité : la fenêtre des doublons, la limite
@@ -166,6 +166,11 @@ Le stockage doit être partagé par chaque serveur, sinon chaque serveur enverra
 serveur — l'adaptateur de fichiers, APCu, tableau ou système de `symfony/cache`, ce que `cache.app` est par défaut — est
 refusé en production, sauf si `delivery.single_server` vaut `true`. Le stockage de verrous de `lock_factory` doit lui
 aussi être partagé.
+
+Activez `delivery.dedupe` dès qu'un *worker* traite les notifications. Messenger livre un message au moins une fois : un
+*worker* arrêté avant d'acquitter `SendNotification` le passe à un autre, et sans la fenêtre chaque destinataire reçoit
+la notification de nouveau. Les canaux de diffusion sont hors de la fenêtre : un `SendNotification` livré de nouveau
+après sa diffusion la publie encore.
 
 ## La limite de débit
 
