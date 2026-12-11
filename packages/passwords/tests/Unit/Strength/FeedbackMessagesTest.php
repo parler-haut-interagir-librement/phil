@@ -6,6 +6,7 @@ namespace Phil\Passwords\Tests\Unit\Strength;
 
 use Phil\Passwords\Strength\Feedback;
 use Phil\Passwords\Strength\FeedbackMessages;
+use Phil\Passwords\Strength\Score;
 use Phil\Passwords\Strength\Suggestion;
 use Phil\Passwords\Strength\Warning;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -53,7 +54,11 @@ final class FeedbackMessagesTest extends TestCase
 
             /** @var array<string, string> $catalogue */
             $catalogue = require \dirname(__DIR__, 3).'/translations/phil_passwords.'.$locale.'.php';
-            self::assertCount(\count(Warning::cases()) + \count(Suggestion::cases()), $catalogue);
+            self::assertCount(\count(Warning::cases()) + \count(Suggestion::cases()) + \count(Score::cases()), $catalogue);
+
+            foreach (Score::cases() as $score) {
+                self::assertNotSame('', $catalogue['score.'.$score->value] ?? '', 'the label of a score in the browser');
+            }
         }
     }
 }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0f25ce33ccc2a6ee0988747f68347d5fd840182c598cf5cdbbaee8850300814b -->
+<!-- phil-dev source-sha256=104ee54223b00e4c188a812d7fd3b73b7f66093429bf78c11b1fc7407491b787 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,6 +11,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.4.0-alpha : une troisième table, `phil_terms_reminder`, note les rappels du jour. Voir [Mise
 à niveau depuis 0.3](doc/fr/installation.md#mise-à-niveau-depuis-03).
+
+### Sécurité
+
+- Exige Symfony UX 3.9 (`symfony/ux-toolkit`, `symfony/ux-twig-component`), pour son durcissement des requêtes
+  auxquelles les composants répondent ; les versions antérieures ne sont plus acceptées.
 
 ### Ajouté
 

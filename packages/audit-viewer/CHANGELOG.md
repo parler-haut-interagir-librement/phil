@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.4-alpha.
 
+### Security
+
+- Requires Symfony UX 3.9 (`symfony/ux-twig-component`), for its hardening of the requests the components answer;
+  earlier versions are no longer accepted.
+
 ### Changed
 
 - Requires `phil/ddd-bundle` 0.3, the minor version published on 2026-12-01, and no earlier one.

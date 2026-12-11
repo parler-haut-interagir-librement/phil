@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9f8313a5dd711c692076d7c3798b280a469207b18009da072c1fefa3726ebf53 -->
+<!-- phil-dev source-sha256=e016f6539be6508be1ed03745358d75c5bbf2e6bfe5266b40be96f4d909d729e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/shifts-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige Symfony UX 3.9 (`symfony/ux-twig-component`), pour son durcissement des requêtes auxquelles les composants
+  répondent ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.1-alpha - 2026-12-02
 

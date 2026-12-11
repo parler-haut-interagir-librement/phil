@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=726e8a66b0ccbffd3b2cd491ffeb52654814dd8a54b7c2e246a75ca70051347a -->
+<!-- phil-dev source-sha256=155ce6c8d521af309d9c548c586a653f2c9dd6ff4b68d183fba62c6160fe3473 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,20 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+### Sécurité
+
+- Exige Symfony UX 3.9 (`symfony/ux-twig-component`), pour son durcissement des requêtes auxquelles les composants
+  répondent ; les versions antérieures ne sont plus acceptées.
+
+## Non publié
+
 La prochaine version est la 0.3.3-alpha.
 
 Pour mettre à jour : exécutez la migration qu'écrit `doctrine:migrations:diff`, qui élargit à 36 caractères les
 colonnes d'identifiants des tables de modération ; les lignes déjà présentes gardent leurs 32.
+
+### Sécurité
+
 
 ### Modifié
 

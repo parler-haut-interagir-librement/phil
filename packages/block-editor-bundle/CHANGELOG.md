@@ -12,6 +12,11 @@ The next version is 0.1.2-alpha.
 
 Development only.
 
+### Security
+
+- Requires Symfony UX 3.9 (`symfony/stimulus-bundle`), for its hardening of the requests the components answer; earlier
+  versions are no longer accepted.
+
 ### Changed
 
 - The development requirements ask for the latest minor of each dependency (`twig/twig` 3.31,

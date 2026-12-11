@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f3e7071b8b49be166a26b65efce333999f041777c7f70a9d3f13871ecc7df725 -->
+<!-- phil-dev source-sha256=57207237fe745b710a028e6cabfcd14ec25fc2cc7b0b648e2540bbd2cf098674 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/poll-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige Symfony UX 3.9 (`symfony/ux-toolkit`, `symfony/ux-twig-component`), pour son durcissement des requêtes
+  auxquelles les composants répondent ; les versions antérieures ne sont plus acceptées.
 
 ## 0.4.2-alpha - 2026-12-02
 

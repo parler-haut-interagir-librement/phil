@@ -33,7 +33,7 @@
         "symfony/http-kernel": "^8.2",
         "symfony/panther": "^2.4",
         "symfony/routing": "^8.2",
-        "symfony/stimulus-bundle": "^3.8",
+        "symfony/stimulus-bundle": "^3.9",
         "symfony/twig-bundle": "^8.2",
         "twig/twig": "^3.31.1"
     },

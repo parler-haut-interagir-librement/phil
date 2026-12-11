@@ -31,4 +31,9 @@ return [
     'suggestion.reversed_words' => 'Un mot à l’envers ne se devine pas beaucoup plus difficilement.',
     'suggestion.substitutions' => 'Les substitutions prévisibles comme « @ » au lieu de « a » n’aident pas beaucoup.',
     'suggestion.avoid_personal_information' => 'Évitez votre nom, votre adresse courriel, votre nom d’utilisateur et ce qui vous concerne.',
+    'score.0' => 'Très faible',
+    'score.1' => 'Faible',
+    'score.2' => 'Passable',
+    'score.3' => 'Robuste',
+    'score.4' => 'Très robuste',
 ];

@@ -31,4 +31,9 @@ return [
     'suggestion.reversed_words' => "Reversed words aren't much harder to guess.",
     'suggestion.substitutions' => 'Predictable substitutions like "@" instead of "a" don\'t help very much.',
     'suggestion.avoid_personal_information' => 'Avoid your name, email address, username and other information about you.',
+    'score.0' => 'Very weak',
+    'score.1' => 'Weak',
+    'score.2' => 'Fair',
+    'score.3' => 'Strong',
+    'score.4' => 'Very strong',
 ];

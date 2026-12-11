@@ -33,7 +33,7 @@
         "symfony/http-kernel": "^8.2",
         "symfony/routing": "^8.2",
         "symfony/translation-contracts": "^3.8",
-        "symfony/ux-twig-component": "^3.8",
+        "symfony/ux-twig-component": "^3.9",
         "twig/intl-extra": "^3.31",
         "twig/string-extra": "^3.24",
         "twig/twig": "^3.31.1"
@@ -57,7 +57,7 @@
         "symfony/translation": "^8.2",
         "symfony/twig-bridge": "^8.2",
         "symfony/twig-bundle": "^8.2",
-        "symfony/ux-toolkit": "^3.8",
+        "symfony/ux-toolkit": "^3.9",
         "symfony/yaml": "^8.2",
         "twig/extra-bundle": "^3.31",
         "twig/html-extra": "^3.31.1"

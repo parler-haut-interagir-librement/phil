@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d94c673cc007b583197e607d6fcf09db53652b20d546d741c2b74f454d85b42c -->
+<!-- phil-dev source-sha256=c697a9565ca68fa7f866ba42b99c15250423a35fc880bb5f8214c69592d1b1ef -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/email-templates-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige Symfony UX 3.9 (`symfony/ux-toolkit`, `symfony/ux-twig-component`), pour son durcissement des requêtes
+  auxquelles les composants répondent ; les versions antérieures ne sont plus acceptées.
 
 ## Non publié
 

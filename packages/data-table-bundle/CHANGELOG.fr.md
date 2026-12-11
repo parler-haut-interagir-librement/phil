@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a37e2b48f7c84f62ef8949ee7985136aa23de0c6f735aa1fb5459a488daf72fc -->
+<!-- phil-dev source-sha256=f5abaacaa6ecb90d1891558d18f127882d133018116bf852a20af7e465d6b766 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/data-table-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige Symfony UX 3.9 (`symfony/stimulus-bundle`, `symfony/ux-live-component`, `symfony/ux-twig-component`), pour son
+  durcissement des requêtes auxquelles les composants répondent ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.4-alpha - 2026-12-02
 

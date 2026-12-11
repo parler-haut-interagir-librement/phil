@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b12eb92c3f46e7854b95872aafaa6fbb38864caa5fc88c87dc42beabd7bfffe7 -->
+<!-- phil-dev source-sha256=bddfe558f9862f928340febe26ef0db81e4925f7ee9c0c8ef62d75e578d71a2d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/organizations-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige Symfony UX 3.9 (`symfony/ux-twig-component`), pour son durcissement des requêtes auxquelles les composants
+  répondent ; les versions antérieures ne sont plus acceptées.
 
 ## 0.3.1-alpha - 2026-12-01
 

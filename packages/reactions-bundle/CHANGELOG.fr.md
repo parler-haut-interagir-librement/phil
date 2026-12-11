@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ef7cfce2845c4ac9a0005818f219067770eb10fda672aef3fbb038e8a01af4a2 -->
+<!-- phil-dev source-sha256=0f28ebf1cc5173efdfd8dea7e0f00dbea2374e59fd08292a5b548717932932cb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/reactions-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige Symfony UX 3.9 (`symfony/stimulus-bundle`, `symfony/ux-live-component`, `symfony/ux-twig-component`), pour son
+  durcissement des requêtes auxquelles les composants répondent ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.2-alpha - 2026-12-02
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1e330ffa0498b8d55d00cd3631bfeaea3c19ff3dd65c5090111d5a1ac61e4a3e -->
+<!-- phil-dev source-sha256=5f18faf3034eba8215045c7a8e341900454b6b70d575444ee7a3ce5cd742d8e4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/error-tracking-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige Symfony UX 3.9 (`symfony/ux-twig-component`), pour son durcissement des requêtes auxquelles les composants
+  répondent ; les versions antérieures ne sont plus acceptées.
 
 ## Non publié
 

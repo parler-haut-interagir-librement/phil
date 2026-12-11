@@ -73,8 +73,8 @@
         "symfony/security-csrf": "^8.2",
         "symfony/translation": "^8.2",
         "symfony/twig-bundle": "^8.2",
-        "symfony/ux-toolkit": "^3.8",
-        "symfony/ux-twig-component": "^3.8",
+        "symfony/ux-toolkit": "^3.9",
+        "symfony/ux-twig-component": "^3.9",
         "twig/cssinliner-extra": "^3.26",
         "twig/html-extra": "^3.31.1",
         "twig/intl-extra": "^3.31"

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9b5bd150b596fcd604d2793143621f8083fd19c05616f0403f7fa7da7e7449e1 -->
+<!-- phil-dev source-sha256=c5e8e80ccd5f8c41e93cfac18a0c44ca028c2c6cabd9c45ed57f8a9bd89077a6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/pwa-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige Symfony UX 3.9 (`symfony/stimulus-bundle`), pour son durcissement des requêtes auxquelles les composants
+  répondent ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.2-alpha - 2026-11-25
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a477e44373795c40472560c0ca36a3660f8bd00e4fac623daa6dbeb3595ece1e -->
+<!-- phil-dev source-sha256=aed1f396dfcdc9767d88b2787d381b2cec0ec2e08feda491171980e8fa6f9853 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/library-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige Symfony UX 3.9 (`symfony/ux-twig-component`), pour son durcissement des requêtes auxquelles les composants
+  répondent ; les versions antérieures ne sont plus acceptées.
 
 ## Non publié
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=45e7f6f55dec758cffba25515784426bbe06307d2032d1517f56cd64800e5462 -->
+<!-- phil-dev source-sha256=99bb94ba7e0057fba8ba8747ef37c982737d8671186b7f8768f43e383d8c5abf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/ux-easyadmin-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Exige Symfony UX 3.9 (`symfony/ux-twig-component`), pour son durcissement des requêtes auxquelles les composants
+  répondent ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.1-alpha - 2026-11-25
 

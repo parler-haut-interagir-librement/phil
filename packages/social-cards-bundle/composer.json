@@ -51,7 +51,7 @@
         "symfony/rate-limiter": "^8.2",
         "symfony/security-core": "^8.2",
         "symfony/twig-bundle": "^8.2",
-        "symfony/ux-twig-component": "^3.8"
+        "symfony/ux-twig-component": "^3.9"
     },
     "suggest": {
         "ext-imagick": "For cards.renderer: imagick, the cards drawn with ImageMagick",

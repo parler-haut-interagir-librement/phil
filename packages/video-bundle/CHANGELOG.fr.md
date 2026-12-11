@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=febd94d79beeea66e7dd2f5c4af469ce59ab60a400983b5de8113a4933fc4926 -->
+<!-- phil-dev source-sha256=983b7a34f6a1dac6ee98b8811acd332754b9d082a175171232a80198421686e7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,11 @@ Tous les changements notables de `phil/video-bundle` sont consignés dans ce fic
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Sécurité
+
+- Exige Symfony UX 3.9 (`symfony/ux-twig-component`), pour son durcissement des requêtes auxquelles les composants
+  répondent ; les versions antérieures ne sont plus acceptées.
 
 ### Modifié
 

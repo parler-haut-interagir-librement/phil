@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.9.0-alpha.
 
+### Security
+
+- Requires Symfony UX 3.9 (`symfony/ux-image`, `symfony/ux-twig-component`), for its hardening of the requests the
+  components answer; earlier versions are no longer accepted.
+
 ### Added
 
 - The `SkipLink` recipe: a link past the blocks repeated on every page, to `#main` by default, first in the body and

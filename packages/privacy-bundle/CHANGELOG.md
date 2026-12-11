@@ -13,6 +13,11 @@ The next version is 0.6.0-alpha.
 To update: nothing, unless the register of anonymizations is turned on; its table then comes with the next
 `doctrine:migrations:diff`. `PrivacySchedule` takes a third, optional frequency.
 
+### Security
+
+- Requires Symfony UX 3.9 (`symfony/stimulus-bundle`), for its hardening of the requests the components answer; earlier
+  versions are no longer accepted.
+
 ### Added
 
 - The register of anonymizations of the Québec *Regulation respecting the anonymization of personal information*

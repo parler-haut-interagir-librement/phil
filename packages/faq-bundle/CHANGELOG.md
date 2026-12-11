@@ -6,6 +6,13 @@ All notable changes to `phil/faq-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- Requires Symfony UX 3.9 (`symfony/stimulus-bundle`, `symfony/ux-twig-component`), for its hardening of the requests
+  the components answer; earlier versions are no longer accepted.
+
 ## 0.2.0-alpha - 2026-12-08
 
 ### Security

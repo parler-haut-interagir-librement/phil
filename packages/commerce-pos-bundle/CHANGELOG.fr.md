@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=18de54dc52a7575f5e830fa02de8142c43e637ec6092fd9e6113062eb3ad2993 -->
+<!-- phil-dev source-sha256=83b46d61f1dd5241b2da974c6879807da3c35a3040d6f7399501ffc8d6f50fcf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,6 +11,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.2.0-alpha : `RegisterSaleRepository` a une nouvelle méthode, et quatre tables de
 nouvelles colonnes.
+
+### Sécurité
+
+- Exige Symfony UX 3.9 (`symfony/stimulus-bundle`), pour son durcissement des requêtes auxquelles les composants
+  répondent ; les versions antérieures ne sont plus acceptées.
 
 ### Ajouté
 

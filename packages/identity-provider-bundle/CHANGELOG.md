@@ -12,6 +12,8 @@ The next version is 0.6.0-alpha.
 
 ### Security
 
+- Requires Symfony UX 3.9 (`symfony/ux-twig-component`), for its hardening of the requests the components answer;
+  earlier versions are no longer accepted.
 - A passkey response is read and checked by `phil/webauthn`, the verification this bundle now shares with
   `phil/webauthn-step-up`: client data whose `crossOrigin` is anything but `false` counts as a cross-origin frame, where
   only `true` did, and authenticator data longer than 4096 bytes is refused before it is read.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d90480f8a70a9e9fb930d32a130be6d835d22e104664aae7a15435d60a799af4 -->
+<!-- phil-dev source-sha256=d3971223ced3cfe019f93063849e6f16c7e8397845b212929a54e39b7a62c862 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.9.0-alpha.
+
+### Sécurité
+
+- Exige Symfony UX 3.9 (`symfony/ux-image`, `symfony/ux-twig-component`), pour son durcissement des requêtes auxquelles
+  les composants répondent ; les versions antérieures ne sont plus acceptées.
 
 ### Ajouté
 
