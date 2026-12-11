@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Phil\WebauthnFixtures\OpenSsl;
+
 /*
  * What the shared development tooling reads of this package: its paths and its exceptions to the shared
  * configurations, nothing else.
@@ -15,7 +17,7 @@ return [
     'infection' => [
         'mutators' => [
             // OpenSsl calls OpenSSL and checks for its failures, which no test can provoke; it decides nothing else.
-            'global-ignore' => ['Phil\\WebauthnFixtures\\OpenSsl'],
+            'global-ignore' => [OpenSsl::class],
             // OpenSSL 3 makes RSA keys of 2048 bits when no size is given, and makes 2049 bits into 2048: leaving the size
             // out, or adding one to it, makes the same key. Taking one away makes a key PublicKey refuses.
             'ArrayItemRemoval' => [
