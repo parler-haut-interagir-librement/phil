@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2d1b4d21d4a622112fd6c8cb57c6d79fd9d5b18a8f42e89bc00f230c36a6e602 -->
+<!-- phil-dev source-sha256=08f3ee89c795b0300b49e5097b262bbb3b460bb2dc496c1761e7671c445ad8bc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/chat-community` seront consignés dans ce
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## 0.1.0-alpha - 2026-12-15
+## 0.1.0-alpha - 2026-12-11
 
 ### Ajouté
 

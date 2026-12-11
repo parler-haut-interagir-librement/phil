@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=96cdd8f804ec0d88e5e8d75737fe370544e3809893e5685474d01c73ae89c30b -->
+<!-- phil-dev source-sha256=20c31a4894a67cfe113a155db219f8029030b26114aa916c5785163fe392d175 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/document-preview` seront consignés dans 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## 0.1.0-alpha - 2026-12-15
+## 0.1.0-alpha - 2026-12-11
 
 ### Ajouté
 
