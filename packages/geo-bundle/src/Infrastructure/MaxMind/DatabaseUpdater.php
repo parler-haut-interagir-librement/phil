@@ -122,7 +122,7 @@ final readonly class DatabaseUpdater
         try {
             $this->download($archive, $account);
 
-            if (hash_file('sha256', $archive) !== $checksum) {
+            if (!hash_equals($checksum, (string) hash_file('sha256', $archive))) {
                 throw UpdateFailed::because('the archive does not match the checksum MaxMind published.');
             }
 

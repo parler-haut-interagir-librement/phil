@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=653d246188c37045dbfa33d9d623b4c0112326e5498cb53d736691262c473eaf -->
+<!-- phil-dev source-sha256=0df37e129ff5923237f94d4a8ccb7aac6433d67c3909c53f967d95877901b222 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,6 +26,8 @@ La prochaine version est la 0.2.0-alpha.
 
 - Le verrou d'une mise à jour est pris pour `lock_ttl` secondes au lieu d'aucune : avec un stockage dont les verrous
   expirent, comme Redis, la durée propre au stockage, 300 secondes pour Redis, n'écourte plus un téléchargement lent.
+- L'archive que MaxMind envoie est comparée à sa somme publiée par `hash_equals()`, ce que l'analyse de propagation
+  demande pour tout condensé : aucun secret n'est en jeu, et l'analyse n'a plus besoin d'une exception pour le fichier.
 
 ## 0.1.5-alpha - 2026-12-08
 

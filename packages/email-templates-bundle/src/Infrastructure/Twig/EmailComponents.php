@@ -235,6 +235,8 @@ final readonly class EmailComponents
 
     /**
      * An absolute address, checked and normalized: `http`, `https` or `mailto`, or `https` alone for an image.
+     *
+     * @psalm-taint-escape url_scheme
      */
     private function link(mixed $value, bool $httpsOnly = false): string
     {

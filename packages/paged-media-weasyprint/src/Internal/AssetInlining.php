@@ -104,6 +104,10 @@ final class AssetInlining
     /**
      * The real path of a relative reference, or null when it has a scheme, starts at a root, carries a query or a
      * fragment, or ends up outside the directory once its links and its `..` are resolved.
+     *
+     * @psalm-taint-escape file
+     * @psalm-taint-escape url_component
+     * @psalm-taint-escape url_path
      */
     private function resolve(string $reference): ?string
     {

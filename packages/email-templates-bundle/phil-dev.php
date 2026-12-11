@@ -138,8 +138,6 @@ return [
             'TaintedFile' => ['src/Infrastructure/Filesystem/DirectoryEmbedLoader.php'],
             // idem.
             'TaintedUrlComponent' => ['src/Infrastructure/Filesystem/DirectoryEmbedLoader.php'],
-            // link() lit l’adresse par phil/url et ne garde que http, https et mailto.
-            'TaintedUrlScheme' => ['src/Infrastructure/Twig/EmailComponents.php'],
         ],
     ],
 ];

@@ -31,11 +31,4 @@ return [
         // The search engine the bundle's other adapter talks to.
         'words' => ['Meilisearch'],
     ],
-    // Passe taint de Psalm (ronde 104) : les chemins relus, faux positifs nommés un à un.
-    'psalm' => [
-        'suppress' => [
-            // un fichier du répertoire des index, jamais une adresse ; le nom d'index passe par Index::check().
-            'TaintedSSRF' => ['src/LoupeIndex.php'],
-        ],
-    ],
 ];

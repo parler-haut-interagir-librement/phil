@@ -239,7 +239,7 @@
         "packages": "@php vendor/bin/phil-dev check-packages",
         "packages:next": "@php vendor/bin/phil-dev php next -- php vendor/bin/phil-dev check-packages",
         "phpstan": [
-            "vendor-bin/phpstan/vendor/bin/phpstan analyse --no-progress --memory-limit=1G",
+            "vendor-bin/phpstan/vendor/bin/phpstan analyse --no-progress --memory-limit=4G",
             "@php vendor/bin/phil-dev witnesses"
         ],
         "profiles": "@php tests/profile-install.php",

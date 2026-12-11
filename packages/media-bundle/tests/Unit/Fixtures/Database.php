@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Phil\MediaBundle\Tests\Unit\Fixtures;
 
+use Doctrine\DBAL\Configuration as DbalConfiguration;
 use Doctrine\DBAL\Driver\Middleware;
 use Doctrine\DBAL\DriverManager;
-use Doctrine\DBAL\Configuration as DbalConfiguration;
 use Doctrine\DBAL\Types\TypeRegistry;
 use Doctrine\ORM\Configuration;
 use Doctrine\ORM\EntityManager;

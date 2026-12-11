@@ -185,14 +185,4 @@ return [
             ],
         ],
     ],
-    // Passe taint de Psalm (ronde 104) : les chemins relus, faux positifs nommés un à un.
-    'psalm' => [
-        'suppress' => [
-            // path() refuse une clé vide, absolue ou qui a un segment .. ; la clé prend le nom réduit par
-            // FileInfo::safeFilename().
-            'TaintedFile' => ['src/Infrastructure/Storage/FilesystemStorage.php'],
-            // idem : un fichier du répertoire, jamais une adresse.
-            'TaintedSSRF' => ['src/Infrastructure/Storage/FilesystemStorage.php'],
-        ],
-    ],
 ];

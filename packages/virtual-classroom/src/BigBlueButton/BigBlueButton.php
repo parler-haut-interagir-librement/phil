@@ -227,9 +227,12 @@ final readonly class BigBlueButton implements VirtualClassroom
     }
 
     /**
-     * The address of a call: its query, then the checksum of the call's name, the query and the secret.
+     * The address of a call: its query, then the checksum of the call's name, the query and the secret. The address of
+     * the API comes from the configuration and each parameter is encoded, so none moves the request elsewhere.
      *
      * @param array<string, string> $parameters
+     *
+     * @psalm-taint-escape ssrf
      */
     public function signed(string $call, array $parameters): string
     {
