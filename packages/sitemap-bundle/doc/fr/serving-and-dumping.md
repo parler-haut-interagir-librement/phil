@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ac42aea47edd63bb8faba26c8f7b6abb9b6c758848935b8b3713ed4f4d9c0d2e -->
+<!-- phil-dev source-sha256=bf5a8a14b0fec05fa316b7cdd24fd0865a90b6d81d0c60f38cf9e50efe6891df -->
 # Servir et écrire
 
 ## Servi
@@ -39,6 +39,7 @@ bin/console phil:sitemap:dump --base-url=https://cdn.example.com
 |---|---|
 | `sitemap.{name}.xml` | un par fichier ; `sitemap.{name}.xml.gz` avec `--gzip` |
 | `sitemap.xml` | l'index, jamais compressé, qui pointe vers les fichiers sous l'URL de base |
+| `*.xml.br`, `*.xml.zst`, `*.xml.gz` | avec `precompress: true`, les copies compressées de chaque fichier XML, pour le serveur Web |
 
 L'URL de base est celle du routeur — `framework.router.default_uri` — sauf si `--base-url` en donne une autre. En
 ligne de commande, le routeur ne connaît aucun hôte à lui : **sans `default_uri` et sans `--base-url`, la commande
@@ -49,6 +50,31 @@ une mauvaise option de route — laisse l'écriture précédente entière. Chaqu
 temporaire à côté de sa place, puis renommé, l'index en dernier : un robot d'exploration ne lit jamais un demi-fichier,
 ni un index qui nomme un fichier pas encore là. Une écriture qui échoue — un disque plein, un répertoire non
 inscriptible — arrête la commande avec une erreur, supprime les fichiers temporaires et garde l'index précédent. Enfin,
-les fichiers `sitemap.*.xml` et `sitemap.*.xml.gz` d'une écriture précédente que la nouvelle n'a pas sont supprimés :
-une section disparue ne laisse aucun fichier derrière elle ; les autres fichiers du répertoire restent. Un déploiement
-lance l'écriture une fois la version en place.
+les fichiers `sitemap.*.xml` d'une écriture précédente que la nouvelle n'a pas sont supprimés, avec leurs copies
+`.br`, `.zst` et `.gz` et celles de l'index : une section disparue ne laisse aucun fichier derrière elle et un serveur
+Web n'envoie jamais une vieille copie ; les autres fichiers du répertoire restent. Un déploiement lance l'écriture une
+fois la version en place.
+
+## Précompressé
+
+Un serveur Web qui sert des fichiers précompressés envoie `sitemap.xml.br` à un robot qui accepte Brotli, sans
+compresser à chaque requête. Avec `precompress: true`, l'écriture passe chaque fichier XML au `CompressorInterface` de
+symfony/asset-mapper, qui en écrit les copies au niveau le plus fort, dans les formats de
+`framework.asset_mapper.precompress.formats` ou dans chaque format que le système prend en charge :
+
+```yaml
+framework:
+    asset_mapper:
+        precompress:
+            formats: [brotli, zstandard, gzip]
+
+phil_sitemap:
+    precompress: true
+```
+
+Les copies sont écrites à côté du fichier temporaire et renommées à leur place avant lui : une copie n'est jamais plus
+vieille que son fichier. Un compresseur qui échoue, une commande `brotli` ou `zstd` absente, arrête l'écriture comme
+une écriture qui échoue. Une section déjà compressée par `--gzip` ne l'est pas de nouveau. Caddy sert les copies avec
+`file_server { precompressed br zstd gzip }`.
+
+L'option demande symfony/asset-mapper, avec AssetMapper activé : sans lui, le conteneur refuse de se construire.

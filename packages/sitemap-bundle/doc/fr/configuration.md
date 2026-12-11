@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b4434cf12438f7322ff66f6ef4b25d6a4386c4420d2149658d8e39cf13582876 -->
+<!-- phil-dev source-sha256=18b9ee70d136170ce8088a46a2ef0c193e15cd137fbb2ff2b67811204c5f466f -->
 # Configuration
 
 Un exemple, avec chaque option ; les valeurs par défaut sont dans le tableau plus bas.
@@ -11,6 +11,7 @@ phil_sitemap:
     cache_max_age: 86400
     route_options: true
     allow_localhost: false
+    precompress: false
     defaults:
         priority: 0.5
         changefreq: weekly
@@ -25,6 +26,7 @@ phil_sitemap:
 | `cache_max_age` | `3600` | Les secondes pendant lesquelles les navigateurs et les caches partagés peuvent garder un plan de site servi ; `0` ne le laisse garder par aucun ([serving-and-dumping.md](serving-and-dumping.md)) |
 | `route_options` | `true` | Si les routes qui portent une option `sitemap` produisent des pages |
 | `allow_localhost` | `false` | Si les pages peuvent être sur `localhost` ou sous `.localhost` : `true` en développement et en test seulement |
+| `precompress` | `false` | Si `phil:sitemap:dump` écrit aussi les copies Brotli, Zstandard ou gzip de chaque fichier XML, par AssetMapper ([serving-and-dumping.md](serving-and-dumping.md#précompressé)) |
 | `defaults.priority` | `null` | De 0,0 à 1,0, par pas de 0,1 |
 | `defaults.changefreq` | `null` | `always`, `hourly`, `daily`, `weekly`, `monthly`, `yearly` ou `never` |
 | `defaults.lastmod` | `null` | `now` — l'heure de l'horloge — ou une date |

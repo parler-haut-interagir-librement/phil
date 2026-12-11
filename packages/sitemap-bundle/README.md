@@ -6,7 +6,8 @@ phil/sitemap-bundle brings phil/sitemap into a Symfony application. Three source
 carry a `sitemap` option, every service that implements `UrlProvider`, and the listeners of the `PopulateSitemap`
 event. A localized route gives one page per locale, each with the others as alternates. The bundle serves the index
 at `/sitemap.xml` and each file at `/sitemap.{name}.xml`, or writes them as files with `phil:sitemap:dump`, gzipped
-with `--gzip` and under another base URL with `--base-url`. A bad route option fails at once, as an
+with `--gzip`, under another base URL with `--base-url`, and with their Brotli, Zstandard and gzip copies for the web
+server when `precompress` is on. A bad route option fails at once, as an
 `InvalidRouteOption` naming the route.
 
 Use it in a Symfony site that wants its fixed routes and its database pages in one sitemap. A small site serves it on
@@ -25,6 +26,7 @@ class that implements `UrlProvider` is enough. The bundle gathers the pages, and
 | Providers, autoconfigured, and the `PopulateSitemap` event | Implemented and tested |
 | `/sitemap.xml` and `/sitemap.{name}.xml` | Implemented and tested |
 | `phil:sitemap:dump`, with `--gzip` and `--base-url` | Implemented and tested |
+| Precompressed copies of the dumped files, through AssetMapper | Implemented and tested |
 
 ## Documentation
 

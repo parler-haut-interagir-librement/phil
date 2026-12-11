@@ -148,6 +148,24 @@ final class SitemapBundleTest extends WebTestCase
     }
 
     /**
+     * The environment "precompress" turns AssetMapper on with gzip alone, which needs no command, and the option on.
+     */
+    public function testTheDumpedFilesAreCompressedByAssetMapper(): void
+    {
+        $directory = sys_get_temp_dir().'/phil-sitemap-dump-'.bin2hex(random_bytes(4));
+        $application = new Application(self::bootKernel(['environment' => 'precompress']));
+        $application->setAutoExit(false);
+
+        $code = $application->run(new ArrayInput(['command' => 'phil:sitemap:dump', 'directory' => $directory]), $output = new BufferedOutput());
+
+        self::assertSame(0, $code, $output->fetch());
+        self::assertSame((string) file_get_contents($directory.'/sitemap.xml'), gzdecode((string) file_get_contents($directory.'/sitemap.xml.gz')));
+        self::assertFileExists($directory.'/sitemap.pages.xml.gz');
+
+        new Filesystem()->remove($directory);
+    }
+
+    /**
      * What a command wrote, without a single blank: a console block wraps at the terminal's width — `COLUMNS`, up to
      * 120 — and cuts a word longer than a line, wherever the temporary directory's length makes the sentence break.
      */
