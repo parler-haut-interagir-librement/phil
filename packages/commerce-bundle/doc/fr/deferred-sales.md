@@ -147,4 +147,5 @@ l'application à annuler ; le bundle n'annule jamais de lui-même.
 Une rangée par vente dans `phil_commerce_deferred_sale`, par `order_number`, avec une colonne de version ; le dépôt en
 unités mineures avec sa devise ; `balance_trigger`, `stock_commitment`, `fulfilment` et `state` comme les valeurs de
 leurs énumérations ; `stock_committed` ; `opened_at`, `due_at`, `deposit_paid_at`, `balance_called_at`, `closed_at` ;
-`price_ceiling`, le prix garanti en unités mineures, nullable ; un index sur `state` et `due_at`, que `dueForBalance()` lit par DBAL, les numéros de commande seulement.
+`price_ceiling`, le prix garanti en unités mineures, nullable ; un index sur `state` et `due_at`, que
+`dueForBalance()` lit par DBAL, les numéros de commande seulement.

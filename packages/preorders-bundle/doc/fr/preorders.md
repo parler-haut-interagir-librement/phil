@@ -80,7 +80,7 @@ garanti**, même quand l'acheteur ajoute ensuite à sa commande.
 La garantie est confiée à la vente différée du noyau (`DeferredSales::guaranteePrice()`), qui l'applique elle-même,
 comme une remise sur la commande déjà passée : `DeferredSales::amountDue()` ne demande jamais plus que le prix garanti
 moins ce qui est payé, quoi que coûte la commande plus tard (livraison ou taxes recalculées, prix monté après le
-verrouillage), et la vente est réglée dès que ses paiements atteignent ce prix. `DeferredSale::guaranteeDiscount($total)`
-donne ce que la garantie retranche, pour le reçu. `Preorders::amountDue($order)` demande ce que demande le noyau ; une
-commande qui coûte moins demande moins. L'acompte est fixé quand la précommande est passée, et jamais au-dessus du prix
-garanti.
+verrouillage), et la vente est réglée dès que ses paiements atteignent ce prix.
+`DeferredSale::guaranteeDiscount($total)` donne ce que la garantie retranche, pour le reçu.
+`Preorders::amountDue($order)` demande ce que demande le noyau ; une commande qui coûte moins demande moins. L'acompte
+est fixé quand la précommande est passée, et jamais au-dessus du prix garanti.
