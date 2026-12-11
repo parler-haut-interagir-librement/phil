@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e16f9c17ed7b7405ffba7eca391ceaa129b9e4b2a1d2e5aee240dca944b5f353 -->
+<!-- phil-dev source-sha256=e000f739390c34020bbfc5760abef8073b9b34056c07b9ac9ab117d1f1df0a1c -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_identity_provider`. Chaque option a une valeur par défaut, sauf les
@@ -156,6 +156,7 @@ phil_identity_provider:
 | `oidc.client_authentication.clock_skew` | `60` | Secondes dont une heure d'une assertion de client peut être décalée, de 0 à 300. |
 | `oidc.client_authentication.assertion_max_lifetime` | `300` | Le plus loin devant, en secondes, que peut être l'expiration d'une assertion de client, de 1 à 3600 ; son `jti` est gardé aussi longtemps. |
 | `oidc.client_authentication.legacy_assertion_audiences` | `false` | Si une assertion de client peut aussi nommer le point de terminaison des jetons à l'origine de l'émetteur, et ses audiences dans un tableau ; désactivé, son `aud` est l'émetteur, sous forme de chaîne (draft-ietf-oauth-rfc7523bis). |
+| `oidc.actor_chain_limit` | `1` | Le plus grand nombre d'acteurs qu'un jeton nomme dans sa revendication `act` (RFC 8693), chacun imbriqué dans celui par lequel il agit, de 1 à 5 ; une chaîne plus longue est refusée. Voir [Qui agit pour qui](oidc-provider.md#qui-agit-pour-qui). |
 | `oidc.require_nonce_without_pkce` | `true` | Si une demande d'autorisation sans défi PKCE, d'un client enregistré avec `--pkce-optional`, doit porter un `nonce` (RFC 9700, section 2.1.1) ; `false` seulement pour une suite de tests qui joue un tel client sans `nonce`. |
 | `oidc.refresh_token_bound_to_session` | `true` | Si un jeton d'actualisation émis dans une session est refusé une fois la session fermée, au-delà de `sessions.idle_timeout` ou de `sessions.max_age` — l'actualisation la ferme alors —, ou plus vieille que `oidc.session_max_age`, sa famille révoquée ; une actualisation compte comme l'activité de la session. |
 | `oidc.session_max_age` | `null` | Secondes après l'ouverture d'une session au-delà desquelles ses jetons d'actualisation ne sont plus émis ni acceptés ; null pour aucune borne que la fin de la session. |

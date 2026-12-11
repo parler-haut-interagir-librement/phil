@@ -34,6 +34,17 @@ The next version is 0.6.0-alpha.
 
 ### Added
 
+- The `act` claim (RFC 8693, section 4.1): an account may act for another when the application aliases the new port
+  `Application\Contract\Delegations` to a service, such as the one of `phil/delegated-accounts`. The code is then about
+  the account acted for, and its access token, ID token and introspection name the actors in `act`, nested, each by its
+  `sub` for the client. The chain is checked when the code is issued (`access_denied`), exchanged and refreshed
+  (`invalid_grant`, a refresh revoking its family), introspected (`active: false`) and read by userinfo
+  (`invalid_token`): an actor disabled or removed, an account named twice, a delegation the application no longer
+  allows, or more actors than `oidc.actor_chain_limit` (1 by default, at most 5), and it is refused.
+  `AuthorizationCode::actors()`, `IssuedToken::actors()`, `Application\Oidc\Actors`,
+  `ProviderSettings::$actorChainLimit`, and the optional last arguments `delegations` of `Authorization` and `Tokens`.
+  `identity.oidc.tokens_issued` records the nearest actor in `actor`. See [Upgrading from
+  0.5](doc/installation.md#upgrading-from-05).
 - `Application\Contract\AfterResponse`, and the optional arguments `afterResponse` of `Accounts` and `AccountLinks`.
 - The recent activity page, `/account/activity` (route `phil_identity_provider_activity`): the sign-ins and failed
   attempts, devices and methods, and sensitive changes of the account over the last `activity.days` days, at most

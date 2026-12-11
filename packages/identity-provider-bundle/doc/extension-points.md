@@ -10,6 +10,7 @@ change them, and its CHANGELOG says how.
 | Give accounts identifiers of your own | Implement `Application\Contract\AccountIdGenerator` and name the service in `accounts.id_generator`: see [Identifiers](accounts.md#identifiers) |
 | Compare addresses by the rules of a mail provider | Implement `Application\Contract\AddressCanonicalizer` and name the service in `accounts.canonicalizer`: see [Addresses](accounts.md#addresses) |
 | Sign with a hardware security module or a key management service | Implement `Application\Contract\SigningKeySource`, its signers `Application\Contract\Signer`, and name the service in `oidc.signing_keys.service`: see [A hardware security module](oidc-provider.md#a-hardware-security-module) |
+| Let an account act for another | Alias `Application\Contract\Delegations` to your own service: who the signed-in person acts for, and whether a delegation holds at a moment; see [Who acts for whom](oidc-provider.md#who-acts-for-whom) |
 | Tell the clients otherwise that a session ended | Alias `Application\Contract\LogoutNotifier` to your own service |
 | Send text messages through another gateway | Implement `Application\Contract\SmsSender` and name the service in `sms.sender`; it sends at once, or queues identifiers only, never the code |
 | Point the links of the emails to each tenant's host | Alias `Application\Contract\LinkOrigin` to your own service: it generates each link on the host it chooses |

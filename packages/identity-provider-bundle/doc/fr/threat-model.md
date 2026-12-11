@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5c03332406d9018f0e58b1beb0ef0518308b9c5fb74467f7f2b44d829dfe5946 -->
+<!-- phil-dev source-sha256=cb8642bd9c2c1eb84c4321c1f87b239b7dbfd6c8b95db56e00cbb953b83f4f9f -->
 # Modèle de menaces
 
 Ce dont le bundle se défend, comment, et ce qu'il laisse à l'application. Une revue de sécurité par quelqu'un qui n'a pas
@@ -95,6 +95,7 @@ Ce dont le bundle se défend, comment, et ce qu'il laisse à l'application. Une 
 | Compromission de clé | Rotation avec publication avant l'emploi ; `rotate-keys --now` ; clés privées scellées par le composant KeyManagement quand il est configuré. |
 | Un client qui lit les jetons d'un autre | L'introspection et la révocation ne répondent que pour les jetons du client qui demande. |
 | Un compte désactivé qui garde son accès | L'introspection répond `active: false` pour les jetons d'un compte désactivé, comme userinfo les refuse. |
+| Une délégation qui survit à sa fin, ou un compte qui agit par une longue chaîne | Les acteurs d'un code ou d'un jeton sont gardés avec lui et vérifiés de nouveau à chaque échange, actualisation, introspection et requête userinfo : un acteur désactivé, une délégation que le service `Delegations` de l'application ne permet plus, un compte nommé deux fois ou plus d'acteurs que `oidc.actor_chain_limit` (1 par défaut), et le jeton est refusé, une actualisation révoquant sa famille. Sans service `Delegations`, un jeton qui nomme des acteurs est refusé. La revendication `act` nomme chaque acteur par son `sub` pour le client, jamais par son identifiant interne avec des sujets opaques. |
 | Un client désactivé qui garde son accès | Un client désactivé ne peut pas s'authentifier aux points de jeton, de révocation et d'introspection, et userinfo refuse les jetons qui lui ont été émis. |
 | Un client resté connecté après la fin de la session | Avec `oidc.backchannel_logout`, chaque client à qui la session a émis des jetons reçoit un jeton de déconnexion signé, réessayé par Messenger jusqu'à ce qu'il réponde ; le message ne porte que des identifiants, et le jeton est signé à l'envoi. |
 | Une adresse de déconnexion employée pour atteindre le réseau du fournisseur | L'adresse est enregistrée par la console, `https` et lue par `phil/url` ; aucune redirection n'est suivie, et chaque tentative est bornée par `oidc.backchannel_logout.timeout`. |

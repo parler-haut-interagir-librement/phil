@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eec871a926e241d71e39eed4c14d2e3cb49369696c4ef0430af009a9f95dca42 -->
+<!-- phil-dev source-sha256=493f613c9456f834572a8bf03db1af8fd7611e77cc918cb53254785e0d72d813 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -38,6 +38,17 @@ La prochaine version est la 0.6.0-alpha.
 
 ### Ajouté
 
+- La revendication `act` (RFC 8693, section 4.1) : un compte peut agir pour un autre quand l'application donne au
+  nouveau port `Application\Contract\Delegations` un alias vers un service, comme celui de `phil/delegated-accounts`. Le
+  code porte alors sur le compte représenté, et son jeton d'accès, son jeton d'identité et l'introspection nomment les
+  acteurs dans `act`, imbriqués, chacun par son `sub` pour le client. La chaîne est vérifiée quand le code est émis
+  (`access_denied`), échangé et actualisé (`invalid_grant`, une actualisation révoquant sa famille), lu par
+  l'introspection (`active: false`) et par userinfo (`invalid_token`) : un acteur désactivé ou supprimé, un compte nommé
+  deux fois, une délégation que l'application ne permet plus, ou plus d'acteurs que `oidc.actor_chain_limit` (1 par
+  défaut, 5 au plus), et elle est refusée. `AuthorizationCode::actors()`, `IssuedToken::actors()`,
+  `Application\Oidc\Actors`, `ProviderSettings::$actorChainLimit`, et les derniers arguments facultatifs `delegations`
+  d'`Authorization` et de `Tokens`. `identity.oidc.tokens_issued` enregistre l'acteur le plus proche dans `actor`. Voir
+  [Mise à niveau depuis 0.5](doc/fr/installation.md#mise-à-niveau-depuis-05).
 - `Application\Contract\AfterResponse`, et les arguments facultatifs `afterResponse` d'`Accounts` et d'`AccountLinks`.
 - La page d'activité récente, `/account/activity` (route `phil_identity_provider_activity`) : les connexions et
   tentatives échouées, les appareils et méthodes, et les changements sensibles du compte sur les `activity.days`

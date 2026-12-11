@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=85d62ee7834343281ba99d89245f4b96fcaa1fe1b0c193177f150f1184b6d27c -->
+<!-- phil-dev source-sha256=816647641797f40a6f6a262a262494d23032addfd0102c583536c3b0d0882dab -->
 # phil/identity-provider-bundle
 
 **Une brique d'identité ouverte pour Symfony : des comptes, un module par façon de se connecter et un fournisseur OpenID Connect.**
@@ -41,14 +41,14 @@ le minimum sur les personnes — aucune adresse de leur connexion, aucun jeton d
 | Appareils et sessions : liste, fermeture d'une session ou de toutes depuis un autre appareil, connexion risquée signalée | Implémenté et testé |
 | Activité récente : connexions, appareils et changements sensibles du compte, relus dans la piste d'audit | Implémenté et testé |
 | Identités fédérées par le port `ExternalProvider`, liées sans fusion sur une adresse non vérifiée | Implémenté et testé |
-| Fournisseur OpenID Connect : découverte, JWKS avec rotation, clés de signature de la base de données, de fichiers ou d'un module de sécurité matériel, clés chargées une seule fois, flux du code avec PKCE, rotation de l'actualisation, userinfo, révocation, introspection, déconnexion, déconnexion par canal arrière, sujets opaques et par paire, consentement | Implémenté et testé |
+| Fournisseur OpenID Connect : découverte, JWKS avec rotation, clés de signature de la base de données, de fichiers ou d'un module de sécurité matériel, clés chargées une seule fois, flux du code avec PKCE, rotation de l'actualisation, userinfo, révocation, introspection, déconnexion, déconnexion par canal arrière, sujets opaques et par paire, consentement, revendication `act` (RFC 8693) d'un compte qui agit pour un autre par le port `Delegations` | Implémenté et testé |
 | Magasins Doctrine sur SQLite, MySQL 8.4 et PostgreSQL 17 ; magasins en mémoire pour les tests | Implémenté et testé |
 | Gabarits dessinés avec les recettes du kit, des contrôleurs Stimulus pour les clés d'accès, leur saisie automatique et leurs signaux | Implémenté et testé |
 | Export et effacement des données d'un compte par `phil/privacy-bundle` quand il est installé : sessions fermées, jetons, clés d'accès, seconds facteurs et identités liées supprimés, compte vidé sauf son identifiant | Implémenté et testé |
 | Piste d'audit par `phil/audit-bundle` quand il est installé ; secrets chiffrés par le composant KeyManagement, en clair seulement quand la configuration le dit | Implémenté et testé |
 | Suite de conformité de l'OpenID Foundation : plans Basic OP, Config OP et RP-Initiated Logout OP, dans Docker | Exécutée et réussie — voir [Conformité OpenID](doc/fr/openid-conformance.md) |
 | Certification par l'OpenID Foundation, revue de sécurité par quelqu'un d'autre | Avant l'utilisation en production — voir [Modèle de menaces](doc/fr/threat-model.md) et [Guide du réviseur](doc/fr/security-review.md) |
-| Connexion entre appareils par code QR, authentification unique d'entreprise (SAML), comptes d'enfants avec un tuteur, comptes invités, comptes de service, usurpation d'identité auditée et revendication `act` (RFC 8693), enregistrement dynamique de clients, objets de requête, SMS comme deuxième facteur, inscription par clé d'accès d'abord, suppression de compte | Prévu |
+| Connexion entre appareils par code QR, authentification unique d'entreprise (SAML), comptes d'enfants avec un tuteur, comptes invités, comptes de service, usurpation d'identité auditée, octroi d'échange de jetons (RFC 8693), enregistrement dynamique de clients, objets de requête, SMS comme deuxième facteur, inscription par clé d'accès d'abord, suppression de compte | Prévu |
 
 ## Documentation
 

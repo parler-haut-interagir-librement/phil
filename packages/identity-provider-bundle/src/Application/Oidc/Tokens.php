@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\IdentityProviderBundle\Application\Oidc;
 
 use DateTimeImmutable;
+use Phil\IdentityProviderBundle\Application\Contract\Delegations;
 use Phil\IdentityProviderBundle\Application\Contract\SigningKeySource;
 use Phil\IdentityProviderBundle\Application\Event\IdentityEventType;
 use Phil\IdentityProviderBundle\Application\Exception\OAuthError;
@@ -61,9 +62,16 @@ use Symfony\Component\Uid\Ulid;
  *   reads userinfo.
  * - Revocation (RFC 7009) answers the same whether the token was known or not; introspection (RFC 7662) answers
  *   `active: false` for any token that is not the asking client's, and for the tokens of a disabled account.
+ * - A grant whose account another acts for names its actors in the `act` claim (RFC 8693, section 4.1) of the access
+ *   token, of the ID token and of introspection, each by its `sub` for the client. The chain is checked again at each
+ *   issuance, refresh, introspection and userinfo request: an actor disabled, a delegation the application no longer
+ *   allows, or more actors than the limit, and the grant is refused — a refresh revoking its family — or the token
+ *   inactive.
  */
 final readonly class Tokens
 {
+    private Actors $actors;
+
     public function __construct(
         private ClientRepository $clients,
         private GrantRepository $grants,
@@ -74,7 +82,9 @@ final readonly class Tokens
         private Journal $journal,
         private ?AccountSessionRepository $sessions = null,
         private ?Sessions $sessionBounds = null,
+        ?Delegations $delegations = null,
     ) {
+        $this->actors = new Actors($delegations, $settings->actorChainLimit);
     }
 
     /**
@@ -134,7 +144,11 @@ final readonly class Tokens
 
         $account = $this->activeAccount($grant->accountId());
 
-        return $this->issue($client, $account, $grant->scopes(), $grant->family(), $grant->sessionId(), $grant->authTime(), $grant->methods(), $grant->nonce(), $now, $audience);
+        if (!$this->actorsHold($account->id(), $grant->actors(), $now)) {
+            throw OAuthError::invalidGrant('The delegation of the code no longer holds.');
+        }
+
+        return $this->issue($client, $account, $grant->scopes(), $grant->family(), $grant->sessionId(), $grant->authTime(), $grant->methods(), $grant->nonce(), $now, $audience, $grant->actors());
     }
 
     /**
@@ -170,6 +184,12 @@ final readonly class Tokens
             throw OAuthError::invalidGrant('The session of the refresh token ended.');
         }
 
+        if (!$this->actorsHold((string) $token->accountId(), $token->actors(), $now)) {
+            $this->revokeFamily($token->family(), null, $now);
+
+            throw OAuthError::invalidGrant('The delegation of the refresh token no longer holds.');
+        }
+
         $audience = $this->audience($client, $resource);
         $scopes = $token->scopes();
 
@@ -192,7 +212,7 @@ final readonly class Tokens
 
         $account = $this->activeAccount((string) $token->accountId());
 
-        return $this->issue($client, $account, $scopes, $token->family(), $token->sessionId(), $token->authTime(), $token->methods(), null, $now, $audience);
+        return $this->issue($client, $account, $scopes, $token->family(), $token->sessionId(), $token->authTime(), $token->methods(), null, $now, $audience, $token->actors());
     }
 
     /**
@@ -270,7 +290,7 @@ final readonly class Tokens
     }
 
     /**
-     * @return array<string, bool|int|string>
+     * @return array<string, mixed>
      */
     public function introspect(Client $client, #[SensitiveParameter] string $token): array
     {
@@ -284,11 +304,11 @@ final readonly class Tokens
         $accountId = $issued->accountId();
         $account = null === $accountId ? null : $this->accounts->get($accountId);
 
-        if (null !== $accountId && (!$account instanceof Account || $account->isDisabled())) {
+        if (null !== $accountId && (!$account instanceof Account || $account->isDisabled() || !$this->actorsHold($accountId, $issued->actors(), $now))) {
             return ['active' => false];
         }
 
-        return [
+        return array_filter([
             'active' => true,
             'scope' => implode(' ', $issued->scopes()),
             'client_id' => $issued->clientId(),
@@ -298,12 +318,13 @@ final readonly class Tokens
             'exp' => $issued->expiresAt()->getTimestamp(),
             'iat' => $issued->issuedAt()->getTimestamp(),
             'iss' => $this->settings->issuer,
-        ];
+            'act' => $this->actClaim($issued->actors(), $client),
+        ], static fn (mixed $value): bool => null !== $value);
     }
 
     /**
      * The account and scopes of a bearer access token, for userinfo; refused once its account or its client is disabled,
-     * and for a token of another resource or of the `client_credentials` grant.
+     * once its delegation no longer holds, and for a token of another resource or of the `client_credentials` grant.
      *
      * @return array{Account, list<string>, string} the account, the scopes and the client of the token
      *
@@ -321,7 +342,7 @@ final readonly class Tokens
         $client = $this->clients->get($issued->clientId());
         $account = $this->accounts->get($accountId);
 
-        if (!$client instanceof Client || $client->isDisabled() || !$account instanceof Account || $account->isDisabled()) {
+        if (!$client instanceof Client || $client->isDisabled() || !$account instanceof Account || $account->isDisabled() || !$this->actorsHold($accountId, $issued->actors(), $this->clock->now())) {
             throw OAuthError::invalidToken();
         }
 
@@ -466,6 +487,36 @@ final readonly class Tokens
         return $bound instanceof DateTimeImmutable ? min($bound, $end) : $end;
     }
 
+    /**
+     * Whether the actors may still act for the account: each one active, and the chain allowed (`Actors::hold()`).
+     *
+     * @param list<string> $actors
+     */
+    private function actorsHold(string $accountId, array $actors, DateTimeImmutable $now): bool
+    {
+        foreach ($actors as $actor) {
+            $account = $this->accounts->get($actor);
+
+            if (!$account instanceof Account || $account->isDisabled()) {
+                return false;
+            }
+        }
+
+        return $this->actors->hold($accountId, $actors, $now);
+    }
+
+    /**
+     * @param list<string> $actors
+     *
+     * @return array<string, mixed>|null
+     */
+    private function actClaim(array $actors, Client $client): ?array
+    {
+        $subjects = new Subjects($this->settings);
+
+        return Actors::claim(array_map(static fn (string $actor): string => $subjects->of($actor, $client), $actors));
+    }
+
     private function activeAccount(string $accountId): Account
     {
         $account = $this->accounts->get($accountId);
@@ -502,17 +553,19 @@ final readonly class Tokens
     /**
      * @param list<string> $scopes
      * @param list<string> $methods
+     * @param list<string> $actors  the nearest first
      *
      * @return array<string, int|string>
      */
-    private function issue(Client $client, Account $account, array $scopes, string $family, ?string $sessionId, DateTimeImmutable $authTime, array $methods, ?string $nonce, DateTimeImmutable $now, ?string $audience = null): array
+    private function issue(Client $client, Account $account, array $scopes, string $family, ?string $sessionId, DateTimeImmutable $authTime, array $methods, ?string $nonce, DateTimeImmutable $now, ?string $audience, array $actors): array
     {
         $key = $this->keys->active();
         $jti = Base64Url::encode(random_bytes(24));
         $accessExpires = $now->modify(\sprintf('+%d seconds', $this->settings->accessTokenLifetime));
-        $rows = [IssuedToken::issue($jti, TokenKind::Access, $family, $client->id(), $account->id(), $scopes, $sessionId, $authTime, $methods, $now, $accessExpires, $audience)];
+        $rows = [IssuedToken::issue($jti, TokenKind::Access, $family, $client->id(), $account->id(), $scopes, $sessionId, $authTime, $methods, $now, $accessExpires, $audience, $actors)];
 
         $subject = new Subjects($this->settings)->of($account->id(), $client);
+        $act = $this->actClaim($actors, $client);
         $accessToken = Jws::encode(array_filter([
             'iss' => $this->settings->issuer,
             'sub' => $subject,
@@ -523,7 +576,8 @@ final readonly class Tokens
             'iat' => $now->getTimestamp(),
             'exp' => $accessExpires->getTimestamp(),
             'auth_time' => $authTime->getTimestamp(),
-        ], static fn (int|string $value): bool => '' !== $value), $key, ['typ' => 'at+jwt']);
+            'act' => $act,
+        ], static fn (mixed $value): bool => '' !== $value && null !== $value), $key, ['typ' => 'at+jwt']);
 
         $hash = hash('sha256', $accessToken, true);
         $idToken = Jws::encode(array_filter([
@@ -540,6 +594,7 @@ final readonly class Tokens
             'acr' => $this->settings->acr,
             'idp' => $this->settings->idp,
             'session_start' => $this->settings->sessionStart ? $this->sessionStart($sessionId) : null,
+            'act' => $act,
         ], static fn (mixed $value): bool => null !== $value), $key);
 
         $response = [
@@ -559,7 +614,7 @@ final readonly class Tokens
 
         if (\in_array('offline_access', $scopes, true) && $refreshExpires > $now) {
             $refresh = Base64Url::encode(random_bytes(32));
-            $rows[] = IssuedToken::issue(IssuedToken::idOfRefresh($refresh), TokenKind::Refresh, $family, $client->id(), $account->id(), $scopes, $sessionId, $authTime, $methods, $now, $refreshExpires, $audience);
+            $rows[] = IssuedToken::issue(IssuedToken::idOfRefresh($refresh), TokenKind::Refresh, $family, $client->id(), $account->id(), $scopes, $sessionId, $authTime, $methods, $now, $refreshExpires, $audience, $actors);
             $response['refresh_token'] = $refresh;
         }
 
@@ -573,7 +628,7 @@ final readonly class Tokens
             throw OAuthError::invalidGrant('The grant was presented again while its tokens were issued.');
         }
 
-        $this->journal->record(IdentityEventType::TokensIssued, $account->id(), ['client' => $client->id(), 'family' => $family]);
+        $this->journal->record(IdentityEventType::TokensIssued, $account->id(), array_filter(['client' => $client->id(), 'family' => $family, 'actor' => $actors[0] ?? null], static fn (?string $value): bool => null !== $value));
 
         return $response;
     }

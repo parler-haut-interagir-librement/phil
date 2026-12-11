@@ -331,9 +331,9 @@ abstract class RepositoryTestCase extends TestCase
     public function testGrants(): void
     {
         $now = new DateTimeImmutable('2026-11-14 10:00:00');
-        $this->grants()->saveCode(AuthorizationCode::issue('code', 'app', self::ADA, 'https://a/cb?x=1', ['openid'], 'nonce', 'challenge', $now, ['pwd'], str_repeat('s', 43), 'FAMILY0000000000000000000A', $now->modify('+60 seconds')));
+        $this->grants()->saveCode(AuthorizationCode::issue('code', 'app', self::ADA, 'https://a/cb?x=1', ['openid'], 'nonce', 'challenge', $now, ['pwd'], str_repeat('s', 43), 'FAMILY0000000000000000000A', $now->modify('+60 seconds'), [self::BOB]));
         $access = IssuedToken::issue('jti-1', TokenKind::Access, 'FAMILY0000000000000000000A', 'app', self::ADA, ['openid'], str_repeat('s', 43), $now, ['pwd'], $now, $now->modify('+10 minutes'));
-        $refresh = IssuedToken::issue(IssuedToken::idOfRefresh('r'), TokenKind::Refresh, 'FAMILY0000000000000000000A', 'other', self::ADA, ['openid', 'offline_access'], null, $now, [], $now->modify('+1 second'), $now->modify('+30 days'));
+        $refresh = IssuedToken::issue(IssuedToken::idOfRefresh('r'), TokenKind::Refresh, 'FAMILY0000000000000000000A', 'other', self::ADA, ['openid', 'offline_access'], null, $now, [], $now->modify('+1 second'), $now->modify('+30 days'), null, [self::BOB]);
         $foreign = IssuedToken::issue('jti-2', TokenKind::Access, 'FAMILY0000000000000000000B', 'app', self::BOB, [], null, $now, [], $now, $now->modify('+10 minutes'));
         $this->grants()->saveToken($refresh, $access, $foreign);
         $this->clear();
@@ -341,13 +341,16 @@ abstract class RepositoryTestCase extends TestCase
         $code = $this->grants()->code(AuthorizationCode::idOf('code'));
         self::assertNotNull($code);
         self::assertSame(['https://a/cb?x=1', 'nonce', 'challenge', ['pwd'], str_repeat('s', 43), false], [$code->redirectUri(), $code->nonce(), $code->codeChallenge(), $code->methods(), $code->sessionId(), $code->isUsed()]);
+        self::assertSame([self::BOB], $code->actors());
         $code->use($now);
         $this->grants()->saveCode($code);
         $this->clear();
         self::assertTrue($this->grants()->code(AuthorizationCode::idOf('code'))?->isUsed());
         self::assertNull($this->grants()->code('unknown'));
 
-        self::assertSame(TokenKind::Refresh, $this->grants()->token(IssuedToken::idOfRefresh('r'))?->kind());
+        $kept = $this->grants()->token(IssuedToken::idOfRefresh('r'));
+        self::assertSame([TokenKind::Refresh, [self::BOB]], [$kept?->kind(), $kept?->actors()]);
+        self::assertSame([], $this->grants()->token('jti-2')?->actors());
         self::assertSame(['jti-1', IssuedToken::idOfRefresh('r')], array_map(static fn (IssuedToken $token): string => $token->id(), $this->grants()->family('FAMILY0000000000000000000A')));
         self::assertSame(['jti-1', IssuedToken::idOfRefresh('r')], array_map(static fn (IssuedToken $token): string => $token->id(), $this->grants()->activeFor(self::ADA)));
         self::assertSame(['jti-1'], array_map(static fn (IssuedToken $token): string => $token->id(), $this->grants()->activeFor(self::ADA, 'app')));

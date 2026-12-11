@@ -25,7 +25,7 @@
 | `Application\AccountUser` | The account as Symfony Security sees it. |
 | `Application\Modules` | The modules turned on. |
 | `Application\Journal`, `Application\Event\IdentityEvent`, `Application\Event\IdentityEventType` | The events, written to the audit trail and dispatched. |
-| `Application\Contract\SecretCipher`, `ChallengeStore`, `SmsSender`, `AccountMailer`, `AuditRecorder`, `ActivityLog`, `Transactions`, `LinkOrigin`, `ClaimsProvider`, `LogoutNotifier`, `AccountIdGenerator`, `AddressCanonicalizer`, `SigningKeySource`, `Signer` | The ports. |
+| `Application\Contract\SecretCipher`, `ChallengeStore`, `SmsSender`, `AccountMailer`, `AuditRecorder`, `ActivityLog`, `Transactions`, `LinkOrigin`, `ClaimsProvider`, `Delegations`, `LogoutNotifier`, `AccountIdGenerator`, `AddressCanonicalizer`, `SigningKeySource`, `Signer` | The ports. |
 | `Infrastructure\Routing\RouterLinkOrigin` | The links of the emails generated on `public_origin`, and the boot refused in `prod` without it or `framework.trusted_hosts`. |
 | `Infrastructure\Security\RegistrationRateLimiter` | The limits of registration and the delay between two verification emails. |
 | `Infrastructure\Abuse\AbuseReports` | What the bundle reports to the channel of abuse of phil/rate-limit-bundle, registered when that bundle is installed. |

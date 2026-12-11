@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=18d9809d784e97cef98f61f8e6496fcf5556c85403500bbca29b06dc5bcf7611 -->
+<!-- phil-dev source-sha256=40839b2b556f630e6891469d54d9af232d72a298c77aee524ca4aef78e810cf1 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension ne sont stables qu'à partir de sa version 1.0. D'ici là, une version
@@ -11,6 +11,7 @@ mineure peut les changer, et son CHANGELOG dit comment.
 | Donner aux comptes vos propres identifiants | Implémentez `Application\Contract\AccountIdGenerator` et nommez le service dans `accounts.id_generator` : voir [Identifiants](accounts.md#identifiants) |
 | Comparer les adresses selon les règles d'un fournisseur de courriel | Implémentez `Application\Contract\AddressCanonicalizer` et nommez le service dans `accounts.canonicalizer` : voir [Adresses](accounts.md#adresses) |
 | Signer avec un module de sécurité matériel ou un service de gestion de clés | Implémentez `Application\Contract\SigningKeySource`, ses signeurs `Application\Contract\Signer`, et nommez le service dans `oidc.signing_keys.service` : voir [Un module de sécurité matériel](oidc-provider.md#un-module-de-sécurité-matériel) |
+| Laisser un compte agir pour un autre | Donnez à `Application\Contract\Delegations` un alias vers votre propre service : pour qui la personne connectée agit, et si une délégation tient à un moment donné ; voir [Qui agit pour qui](oidc-provider.md#qui-agit-pour-qui) |
 | Dire autrement aux clients qu'une session a pris fin | Donnez à `Application\Contract\LogoutNotifier` un alias vers votre propre service |
 | Envoyer des messages texte par une autre passerelle | Implémentez `Application\Contract\SmsSender` et nommez le service dans `sms.sender` ; il envoie sur-le-champ, ou met en file des identifiants seulement, jamais le code |
 | Mener les liens des courriels vers l'hôte de chaque locataire | Donnez à `Application\Contract\LinkOrigin` un alias vers votre propre service : il génère chaque lien sur l'hôte qu'il choisit |

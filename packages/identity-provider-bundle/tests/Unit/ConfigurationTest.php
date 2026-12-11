@@ -154,6 +154,7 @@ final class ConfigurationTest extends TestCase
                 'legacy_assertion_audiences' => false,
             ],
             'require_nonce_without_pkce' => true,
+            'actor_chain_limit' => 1,
             'refresh_token_bound_to_session' => true,
             'session_max_age' => null,
             'id_token' => [
@@ -228,6 +229,7 @@ final class ConfigurationTest extends TestCase
         yield 'oidc.client_authentication.clock_skew' => [['oidc', 'client_authentication', 'clock_skew'], 0, 300];
         yield 'oidc.client_authentication.assertion_max_lifetime' => [['oidc', 'client_authentication', 'assertion_max_lifetime'], 1, 3600];
         yield 'oidc.session_max_age' => [['oidc', 'session_max_age'], 1, null];
+        yield 'oidc.actor_chain_limit' => [['oidc', 'actor_chain_limit'], 1, 5];
         yield 'oidc.backchannel_logout.timeout' => [['oidc', 'backchannel_logout', 'timeout'], 1, 30];
         yield 'activity.days' => [['activity', 'days'], 1, 3660];
         yield 'activity.limit' => [['activity', 'limit'], 1, 500];
