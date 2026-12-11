@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2e855c46a46b52778fa8466b41d33a41fb90febcf5d07f299ed571fce1b77824 -->
+<!-- phil-dev source-sha256=ea04d53feaa5bd6dcd0f1ca679727509134de35511da42f1bfff4e017b501c42 -->
 # Installation
 
 ```sh
@@ -16,14 +16,22 @@ d'horloge PSR-20 — FrameworkBundle en inscrit un quand `symfony/clock` est ins
 
 ## Les tables
 
-Avec le magasin par défaut, `doctrine`, le bundle garde ses offres, ses codes et leurs usages dans trois tables de la
-connexion que nomme `connection` : `phil_coupons_offers`, `phil_coupons_codes` et `phil_coupons_redemptions`. Il les
-ajoute au schéma que l'ORM génère pour cette connexion, pour que les migrations les créent :
+Avec le magasin par défaut, `doctrine`, le bundle garde ses offres, ses codes et leurs usages dans quatre tables de la
+connexion que nomme `connection` : `phil_coupons_offers`, `phil_coupons_codes`, `phil_coupons_redemptions` et
+`phil_coupons_customer_uses`, qui garde le client de chaque usage d'un code une fois par client. Il les ajoute au
+schéma que l'ORM génère pour cette connexion, pour que les migrations les créent — la dernière aussi, après une mise à
+jour depuis la 0.1 :
 
 ```sh
 bin/console doctrine:migrations:diff
 bin/console doctrine:migrations:migrate
 ```
+
+## Les intégrations
+
+Avec `phil/commerce-bundle` installé et `next_order.offer` réglé, le bundle écoute son événement `OrderPurchased`.
+Avec `phil/notifications-bundle` inscrit, il envoie les codes comme notifications et déclare leur type. Les deux sont
+suggérés, jamais exigés.
 
 ## Le lien
 

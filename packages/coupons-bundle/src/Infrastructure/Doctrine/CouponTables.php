@@ -15,9 +15,11 @@ use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Types\Types;
 
 /**
- * The bundle's three tables: the offers, each kept in JSON; the codes, with the counts their claims change in one
- * `UPDATE` and the limits that `UPDATE` reads beside them, their terms kept in JSON; and the uses, one by code and
- * order. Dates are written in UTC, as text, so that no database moves them to its own time zone.
+ * The bundle's four tables: the offers, each kept in JSON; the codes, with the counts their claims change in one
+ * `UPDATE` and the limits that `UPDATE` reads beside them, their terms kept in JSON; the uses, one by code and order;
+ * and the customers of the codes once per customer, one by code and customer, whose primary key refuses a second use
+ * even to two orders placed at once. Dates are written in UTC, as text, so that no database moves them to its own time
+ * zone.
  *
  * On MySQL and MariaDB the text columns are stored with the `utf8mb4_bin` collation, so that they compare byte by byte,
  * as PostgreSQL and SQLite compare them.
@@ -29,6 +31,8 @@ final class CouponTables
     public const string CODES = 'phil_coupons_codes';
 
     public const string REDEMPTIONS = 'phil_coupons_redemptions';
+
+    public const string CUSTOMER_USES = 'phil_coupons_customer_uses';
 
     private function __construct()
     {
@@ -98,6 +102,15 @@ final class CouponTables
                 )
                 ->setPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('code', 'order_ref')->create())
                 ->setIndexes(Index::editor()->setUnquotedName('idx_phil_coupons_order')->setUnquotedColumnNames('order_ref')->create())
+                ->create());
+        }
+
+        if (!$schema->hasTable(self::CUSTOMER_USES)) {
+            $editor->addTable(Table::editor()
+                ->setUnquotedName(self::CUSTOMER_USES)
+                ->setColumns($text('code', 32), $text('customer', 128), $text('order_ref', 128))
+                ->setPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('code', 'customer')->create())
+                ->setIndexes(Index::editor()->setUnquotedName('idx_phil_coupons_customer_order')->setUnquotedColumnNames('order_ref')->create())
                 ->create());
         }
 

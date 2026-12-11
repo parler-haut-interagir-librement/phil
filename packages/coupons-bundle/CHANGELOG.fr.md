@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b3bfa1685b1a51f84304ad44f6810a5e71ba57b3bb918d0d7a2087be48d84eff -->
+<!-- phil-dev source-sha256=f330752be02d27e6c45fabc798f070644000d68fc7fd0a602d65471d32ef3c0e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,38 @@
 Tous les changements notables de `phil/coupons-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- Les codes une fois par client : `Terms::$oncePerCustomer`, des codes publics que chaque client utilise une fois. Un
+  invité doit se connecter (`Refusal::SignInRequired`), un client qui a déjà utilisé le code se le fait dire
+  (`Refusal::AlreadyUsed`), et deux commandes du même client passées en même temps comptent un seul usage, tenu par la
+  clé primaire d'une quatrième table, `phil_coupons_customer_uses`.
+- `Application\Imports` et `phil:coupons:import` : des codes choisis ailleurs importés d'un fichier CSV avec leurs
+  conditions, chaque ligne vérifiée avant qu'aucun code ne soit ajouté, les lignes refusées nommées par leur numéro ;
+  `--dry-run`, `--delimiter`, `--label`. Une cible de fuzz, `coupons-import`.
+- `Application\Distributions` et `phil:coupons:send` : un code à chaque personne d'une liste, qui le reçoit ; une
+  campagne envoyée de nouveau envoie les mêmes codes et ne tire que ceux qui manquent.
+  `Application\Contract\CouponSender` les envoie, et l'option `sender` nomme celui de l'application.
+- Avec `phil/notifications-bundle` inscrit, les codes sont envoyés comme notifications du type `phil_coupons.code`, que
+  le bundle déclare, formulées en anglais et en français ; `CouponSubjects` écrit un code, avec un lien vers
+  `notifications.route` où le code est appliqué.
+- Avec `phil/commerce-bundle` installé et `next_order.offer` réglé, le coupon de la prochaine commande est émis à chaque
+  `OrderPurchased` et envoyé à son client (`next_order.send`) ; un coupon qui ne peut pas être émis ou envoyé est
+  consigné et ne fait jamais échouer le paiement.
+
+### Modifié
+
+- `CouponStore` gagne `usedBy()`, et son `claim()` refuse un second usage d'un code une fois par client par le même
+  client, ou tout usage par un invité : un magasin de l'application les implémente. Les conditions gardées avant se
+  lisent comme ne valant pas une fois par client.
+- `redeem()` relit le motif quand une réclamation est perdue entre la vérification et le compte : `BudgetSpent` ou
+  `AlreadyUsed` quand c'est le motif, `Exhausted` sinon.
+- La table `phil_coupons_customer_uses` est ajoutée au schéma : lancez `doctrine:migrations:diff` après la mise à jour.
 
 ## 0.1.0-alpha - 2026-12-09
 

@@ -24,6 +24,10 @@ enum Refusal: string
     case BudgetSpent = 'budget_spent';
     /** The coupon was given to another customer. */
     case OtherCustomer = 'other_customer';
+    /** The customer used this code already, and it is once per customer. */
+    case AlreadyUsed = 'already_used';
+    /** The code is once per customer, and a guest cannot be told from another. */
+    case SignInRequired = 'sign_in_required';
     /** The coupon is for a first purchase only. */
     case FirstPurchaseOnly = 'first_purchase_only';
     /** Nothing in the purchase is covered by the coupon's offer, or its currency differs. */

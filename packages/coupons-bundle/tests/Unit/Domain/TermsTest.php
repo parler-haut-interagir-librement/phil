@@ -18,22 +18,45 @@ final class TermsTest extends TestCase
 {
     public function testTheDefaultsLimitNothing(): void
     {
-        self::assertSame(['max_uses' => null, 'customer' => null, 'first_purchase_only' => false, 'starts_at' => null, 'ends_at' => null, 'budget' => null, 'budget_currency' => null, 'label' => null], new Terms()->toArray());
+        self::assertSame(['max_uses' => null, 'customer' => null, 'first_purchase_only' => false, 'starts_at' => null, 'ends_at' => null, 'budget' => null, 'budget_currency' => null, 'label' => null, 'once_per_customer' => false], new Terms()->toArray());
     }
 
     public function testTermsAreReadBackAsTheyWereWritten(): void
     {
-        $terms = new Terms(5, 'member-1', true, Shop::at('2026-12-01 05:00:00 UTC'), Shop::at('2026-12-31 23:59:59 -05:00'), Shop::cad(10_000), 'Partner: café');
+        $terms = new Terms(5, 'member-1', true, Shop::at('2026-12-01 05:00:00 UTC'), Shop::at('2026-12-31 23:59:59 -05:00'), Shop::cad(10_000), 'Partner: café', true);
         $array = json_decode(json_encode($terms->toArray(), \JSON_THROW_ON_ERROR), true, flags: \JSON_THROW_ON_ERROR);
         self::assertIsArray($array);
 
-        self::assertSame(['max_uses' => 5, 'customer' => 'member-1', 'first_purchase_only' => true, 'starts_at' => '2026-12-01T05:00:00Z', 'ends_at' => '2027-01-01T04:59:59Z', 'budget' => 10_000, 'budget_currency' => 'CAD', 'label' => 'Partner: café'], $array);
+        self::assertSame(['max_uses' => 5, 'customer' => 'member-1', 'first_purchase_only' => true, 'starts_at' => '2026-12-01T05:00:00Z', 'ends_at' => '2027-01-01T04:59:59Z', 'budget' => 10_000, 'budget_currency' => 'CAD', 'label' => 'Partner: café', 'once_per_customer' => true], $array);
         $read = Terms::fromArray($array);
         self::assertSame($terms->toArray(), $read->toArray());
         self::assertSame('UTC', $read->endsAt?->getTimezone()->getName());
         self::assertEquals(Shop::at('2027-01-01 04:59:59 UTC'), $read->endsAt);
         self::assertEquals(Shop::cad(10_000), $read->budget);
         self::assertEquals(new Terms(), Terms::fromArray(new Terms()->toArray()));
+    }
+
+    public function testTermsWrittenBeforeTheLimitOncePerCustomerLimitNothingMore(): void
+    {
+        $written = new Terms(5)->toArray();
+        unset($written['once_per_customer']);
+
+        self::assertFalse(Terms::fromArray($written)->oncePerCustomer);
+    }
+
+    public function testALimitOncePerCustomerThatIsNotABooleanIsRefused(): void
+    {
+        $this->expectExceptionObject(InvalidCoupon::because('"once_per_customer" is not a boolean.'));
+
+        Terms::fromArray(['once_per_customer' => 1] + new Terms()->toArray());
+    }
+
+    public function testTermsForOneCustomerKeepTheirOtherLimits(): void
+    {
+        $terms = new Terms(5, 'member-1', true, Shop::at('2026-12-01 05:00:00 UTC'), Shop::at('2026-12-31 05:00:00 UTC'), Shop::cad(10_000), 'Mailing', true);
+
+        self::assertEquals(new Terms(5, 'member-2', true, Shop::at('2026-12-01 05:00:00 UTC'), Shop::at('2026-12-31 05:00:00 UTC'), Shop::cad(10_000), 'Mailing', true), $terms->forCustomer('member-2'));
+        self::assertEquals(new Terms(customer: 'member-2'), new Terms()->forCustomer('member-2'));
     }
 
     public function testTheLimitsOfTerms(): void

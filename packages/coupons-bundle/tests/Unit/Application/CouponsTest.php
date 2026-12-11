@@ -235,6 +235,48 @@ final class CouponsTest extends TestCase
         }
     }
 
+    public function testAClaimLostToTheSameCustomerSaysTheCodeWasUsed(): void
+    {
+        $store = new SpyStore(true, rival: 'order-0');
+        $coupons = new Coupons($store, $this->clock);
+        $coupons->define(Offer::percentage('spring', 20));
+        $coupons->create('SPRING26', 'spring', new Terms(oncePerCustomer: true));
+
+        try {
+            $coupons->redeem('SPRING26', 'order-1', Shop::purchase(customer: 'member-1'));
+            self::fail('The code was redeemed.');
+        } catch (CouponRefused $couponRefused) {
+            self::assertSame(Refusal::AlreadyUsed, $couponRefused->refusal);
+        }
+    }
+
+    public function testACodeOncePerCustomerServesEachCustomerOnce(): void
+    {
+        $this->coupons->create('SPRING26', 'spring', new Terms(oncePerCustomer: true));
+
+        self::assertSame(Refusal::SignInRequired, $this->coupons->check('SPRING26', Shop::purchase()));
+        self::assertInstanceOf(Accepted::class, $this->coupons->check('SPRING26', Shop::purchase(customer: 'member-1')));
+
+        $this->coupons->redeem('SPRING26', 'order-1', Shop::purchase(customer: 'member-1'));
+
+        self::assertSame(Refusal::AlreadyUsed, $this->coupons->check('SPRING26', Shop::purchase(customer: 'member-1')));
+        self::assertInstanceOf(Accepted::class, $this->coupons->check('SPRING26', Shop::purchase(customer: 'member-2')));
+        self::assertEquals(Shop::cad(2_000), $this->coupons->redeem('SPRING26', 'order-1', Shop::purchase(customer: 'member-1'))->discount);
+        self::assertSame(1, $this->store->find(Code::of('SPRING26'))?->uses);
+
+        $this->coupons->release('order-1');
+
+        self::assertInstanceOf(Accepted::class, $this->coupons->check('SPRING26', Shop::purchase(customer: 'member-1')));
+    }
+
+    public function testACodeForEveryoneServesTheSameCustomerAgain(): void
+    {
+        $this->coupons->create('SPRING26', 'spring');
+        $this->coupons->redeem('SPRING26', 'order-1', Shop::purchase(customer: 'member-1'));
+
+        self::assertInstanceOf(Accepted::class, $this->coupons->check('SPRING26', Shop::purchase(customer: 'member-1')));
+    }
+
     public function testACancelledOrderGivesItsUsesBack(): void
     {
         $this->coupons->create('SPRING26', 'spring', new Terms(1));

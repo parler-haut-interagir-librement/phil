@@ -76,6 +76,10 @@ final readonly class Coupons
             return $refusal;
         }
 
+        if ($coupon->terms->oncePerCustomer && null !== $purchase->customer && $this->store->usedBy($coupon->code, $purchase->customer)) {
+            return Refusal::AlreadyUsed;
+        }
+
         $offer = $this->store->offer($coupon->offer);
         $discount = $offer?->discountOn($purchase);
         $left = $coupon->budgetLeft();
@@ -119,7 +123,10 @@ final readonly class Coupons
         $redemption = new Redemption($accepted->coupon->code, $order, $purchase->customer, $accepted->discount, $this->clock->now());
 
         if (!$this->store->claim($redemption)) {
-            throw CouponRefused::because(Refusal::Exhausted, $accepted->coupon->code->value);
+            // Another order took the last use, or the customer's one, since the check: the reason is read again.
+            $refusal = $this->check($code, $purchase);
+
+            throw CouponRefused::because($refusal instanceof Refusal ? $refusal : Refusal::Exhausted, $accepted->coupon->code->value);
         }
 
         return $redemption;

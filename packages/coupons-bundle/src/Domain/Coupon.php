@@ -43,7 +43,8 @@ final readonly class Coupon
     }
 
     /**
-     * What the terms refuse, now, for this purchase; `null` when they accept it. The offer is checked apart.
+     * What the terms refuse, now, for this purchase; `null` when they accept it. The offer, and the uses of a code once
+     * per customer, are checked apart.
      */
     public function refusal(Purchase $purchase, DateTimeImmutable $now): ?Refusal
     {
@@ -53,6 +54,7 @@ final readonly class Coupon
             $this->terms->endsAt instanceof DateTimeImmutable && $now >= $this->terms->endsAt => Refusal::Expired,
             null !== $this->terms->maxUses && $this->uses >= $this->terms->maxUses => Refusal::Exhausted,
             null !== $this->terms->customer && $purchase->customer !== $this->terms->customer => Refusal::OtherCustomer,
+            $this->terms->oncePerCustomer && null === $purchase->customer => Refusal::SignInRequired,
             $this->terms->firstPurchaseOnly && !$purchase->firstPurchase => Refusal::FirstPurchaseOnly,
             default => null,
         };

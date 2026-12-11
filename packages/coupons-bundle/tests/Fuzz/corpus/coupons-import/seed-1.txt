@@ -1,0 +1,2 @@
+code,max_uses,customer,first_purchase_only,once_per_customer,starts_at,ends_at,label
+ABCD2345,3,member-1,1,true,2026-12-01T00:00:00-05:00,2027-01-01T04:59:59Z,Partner A

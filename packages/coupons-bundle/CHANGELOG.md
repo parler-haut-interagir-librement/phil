@@ -6,6 +6,38 @@ All notable changes to `phil/coupons-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- Codes once per customer: `Terms::$oncePerCustomer`, public codes each customer uses once. A guest is asked to sign in
+  (`Refusal::SignInRequired`), a customer who used the code already is told so (`Refusal::AlreadyUsed`), and two orders
+  of the same customer placed at once count one use, kept by the primary key of a fourth table,
+  `phil_coupons_customer_uses`.
+- `Application\Imports` and `phil:coupons:import`: codes chosen elsewhere imported from a CSV file with their terms,
+  every row checked before any code is added, the refused rows named by their number; `--dry-run`, `--delimiter`,
+  `--label`. A fuzz target, `coupons-import`.
+- `Application\Distributions` and `phil:coupons:send`: one code to each person of a list, sent to them; a campaign sent
+  again sends the same codes and draws only the missing ones. `Application\Contract\CouponSender` sends them, and the
+  option `sender` names the application's own.
+- With `phil/notifications-bundle` registered, the codes are sent as notifications of the type `phil_coupons.code`,
+  which the bundle declares, worded in English and French; `CouponSubjects` writes a code out, linked to
+  `notifications.route` with the code applied.
+- With `phil/commerce-bundle` installed and `next_order.offer` set, the coupon for the next order is issued at each
+  `OrderPurchased` and sent to its customer (`next_order.send`); a coupon that cannot be issued or sent is logged and
+  never fails the payment.
+
+### Changed
+
+- `CouponStore` gains `usedBy()`, and its `claim()` refuses a second use of a code once per customer by the same
+  customer, or any by a guest: a store of the application implements them. The terms kept before read as not once per
+  customer.
+- `redeem()` reads the reason again when a claim is lost between the check and the count: `BudgetSpent` or
+  `AlreadyUsed` when it is the reason, `Exhausted` otherwise.
+- The table `phil_coupons_customer_uses` is added to the schema: run `doctrine:migrations:diff` after the update.
+
 ## 0.1.0-alpha - 2026-12-09
 
 ### Added
