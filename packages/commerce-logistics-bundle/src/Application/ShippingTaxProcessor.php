@@ -13,6 +13,8 @@ use Phil\CommerceBundle\Domain\ValueObject\Adjustment;
 use Phil\CommerceLogisticsBundle\Application\Contract\LineShipping;
 use Phil\Money\Money;
 use Phil\Tax\MultiRateTaxCalculator;
+use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\Clock;
 
 /**
  * Taxes the delivery the order is charged, after the core's `TaxOrderProcessor`: GST and QST apply to delivery the
@@ -22,7 +24,12 @@ use Phil\Tax\MultiRateTaxCalculator;
  * with the rate's code and come from `shipping`.
  *
  * Lines that do not ship — a download, a service — take no share. When every shipped line is free, the charge
- * follows the first shipped line's category. Prices that include the taxes have them taken out, as for the lines.
+ * follows the first shipped line's category. Prices that include the taxes have them taken out, as for the lines, and
+ * the rates the order's tax exemption lifts are dropped while it holds.
+ *
+ * Revenu Québec, interpretation 00-0112425 (2001-02-19), and the CRA, GST/HST interpretation 52333 (2004-08-03): the
+ * delivery a seller charges takes the tax status of the goods, and one charge for goods of several statuses is shared
+ * by a reasonable method applied consistently (LTVQ, s. 53), the goods' value being one.
  */
 final readonly class ShippingTaxProcessor implements OrderProcessor
 {
@@ -32,6 +39,7 @@ final readonly class ShippingTaxProcessor implements OrderProcessor
         private TaxRateResolver $rates,
         private LineShipping $lineShipping = new EveryLineShipping(),
         private MultiRateTaxCalculator $calculator = new MultiRateTaxCalculator(),
+        private ?ClockInterface $clock = null,
     ) {
     }
 
@@ -59,9 +67,10 @@ final readonly class ShippingTaxProcessor implements OrderProcessor
         }
 
         $taxes = [];
+        $now = ($this->clock ?? Clock::get())->now();
 
         foreach ($this->shares($order, $charge) as [$category, $share]) {
-            $rates = $this->rates->ratesFor($category, $zone);
+            $rates = $order->taxRatesDue($this->rates->ratesFor($category, $zone), $now);
             $breakdown = $order->taxIncluded() ? $this->calculator->extract($share, $rates) : $this->calculator->calculate($share, $rates);
 
             foreach ($breakdown->lines as $taxLine) {

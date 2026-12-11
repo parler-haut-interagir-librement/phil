@@ -7,6 +7,7 @@ namespace Phil\CommerceBundle\Infrastructure\Pdf;
 use Phil\CommerceBundle\Domain\Adjustment\AdjustmentType;
 use Phil\CommerceBundle\Domain\Model\Receipt;
 use Phil\CommerceBundle\Domain\Receipt\DocumentKind;
+use Phil\CommerceBundle\Domain\ValueObject\BillingAddress;
 use Phil\Money\Money;
 use Phil\PagedMedia\Font\StandardFont;
 use Phil\PagedMedia\Font\TrueTypeFont;
@@ -14,14 +15,16 @@ use Phil\PagedMedia\Pdf\Conformance;
 use Phil\PagedMedia\Pdf\Document;
 use Phil\PagedMedia\Pdf\Metadata;
 use Phil\PagedMedia\Pdf\PageSize;
+use Phil\Tax\TaxExemption;
 
 /**
  * A receipt or a credit note as a PDF invoice: the issuer and its registration numbers, the document's number and
- * date, the order, each line with its options below it — the option's label and its value, or that it is drawn
+ * date, the order, who it is billed to, each line with its options below it — the option's label and its value, or that it is drawn
  * after payment —, the adjustments other than taxes, each tax by its code, and the total. Amounts are
  * written in the receipt's currency, named once; a credit note's are negative. A description too long for its column
  * goes on over the lines below, never over the amounts. The taxes the prices included come
- * after the total, each by its code and then their sum: the buyer sees what was paid in taxes, never added twice.
+ * after the total, each by its code and then their sum: the buyer sees what was paid in taxes, never added twice. A sale
+ * exempted on a proof says so last, with the taxes it lifted and the proof's number.
  *
  * The labels are English by default; an application printing in another language passes its own. Helvetica prints
  * the Western languages; an application whose names or labels need any other script passes a TrueType font and its
@@ -47,6 +50,8 @@ final readonly class ReceiptPdf
         'taxes_included' => 'Taxes included',
         'option' => '%s: %s',
         'to_draw' => 'drawn after payment',
+        'billed_to' => 'Billed to',
+        'exemption' => 'Exempt from %s, proof %s',
     ];
 
     private const float MARGIN = 54;
@@ -114,6 +119,8 @@ final readonly class ReceiptPdf
             $pdf->text(self::MARGIN, $y, $detail, 10, $this->font);
         }
 
+        $y = $this->billedTo($pdf, $y, $receipt->billingAddress());
+
         $y -= 2 * self::LINE;
         $this->header($pdf, $y, $right);
 
@@ -180,7 +187,44 @@ final readonly class ReceiptPdf
             $pdf->textRight($right, $y, Money::sum(...array_values($included))->toDecimal(), 10, $this->font);
         }
 
+        $this->exemption($pdf, $y, $right, $receipt->taxExemption());
+
         return $pdf->render();
+    }
+
+    /**
+     * Who the order is billed to, under the details: the baseline of its last line.
+     */
+    private function billedTo(Document $pdf, float $y, ?BillingAddress $address): float
+    {
+        if (!$address instanceof BillingAddress) {
+            return $y;
+        }
+
+        $y -= 1.5 * self::LINE;
+        $pdf->text(self::MARGIN, $y, $this->labels['billed_to'], 10, $this->bold);
+
+        foreach ([$address->name, ...$address->lines] as $line) {
+            $y -= self::LINE;
+            $pdf->text(self::MARGIN, $y, $line, 10, $this->font);
+        }
+
+        return $y;
+    }
+
+    private function exemption(Document $pdf, float $y, float $right, ?TaxExemption $exemption): void
+    {
+        if (!$exemption instanceof TaxExemption) {
+            return;
+        }
+
+        $mention = \sprintf($this->labels['exemption'], implode(', ', $exemption->codes), $exemption->number);
+        $y -= self::LINE / 2;
+
+        foreach (Document::wrap($mention, $right - self::MARGIN, 10, $this->font) as $line) {
+            $y = $this->room($pdf, $y, $right);
+            $pdf->text(self::MARGIN, $y, $line, 10, $this->font);
+        }
     }
 
     /**

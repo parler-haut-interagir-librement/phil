@@ -44,6 +44,8 @@ final class OrderMappingTest extends TestCase
             'adjustments' => ['adjustments', 'phil_commerce_adjustments', null, false, null],
             'taxZone' => ['tax_zone', 'string', 64, true, null],
             'taxIncluded' => ['tax_included', 'boolean', null, false, null],
+            'billingAddress' => ['billing_address', 'json', null, true, null],
+            'taxExemption' => ['tax_exemption', 'json', null, true, null],
             'channel' => ['channel', 'string', 64, true, null],
             'customerGroup' => ['customer_group', 'string', 64, true, null],
             'deliveryMethod' => ['delivery_method', 'string', 64, true, null],

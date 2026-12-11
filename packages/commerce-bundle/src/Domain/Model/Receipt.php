@@ -11,17 +11,21 @@ use Phil\CommerceBundle\Domain\Exception\ReceiptRefused;
 use Phil\CommerceBundle\Domain\Order\OrderState;
 use Phil\CommerceBundle\Domain\Receipt\DocumentKind;
 use Phil\CommerceBundle\Domain\ValueObject\Adjustment;
+use Phil\CommerceBundle\Domain\ValueObject\BillingAddress;
 use Phil\CommerceBundle\Domain\ValueObject\Issuer;
 use Phil\CommerceBundle\Domain\ValueObject\OrderLine;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
+use Phil\CommerceBundle\Domain\ValueObject\StoredTaxExemption;
 use Phil\Money\Currency;
 use Phil\Money\Money;
+use Phil\Tax\TaxExemption;
 
 /**
  * A receipt or a credit note: what was sold or given back, as it stood when issued, never edited afterwards.
  *
- * - **A receipt copies a placed order**: its lines, its adjustments and its issuer, so that a later change of a
- *   price, a rate or an address never reaches a receipt already issued.
+ * - **A receipt copies a placed order**: its lines, its adjustments, its issuer, its billing address and the tax
+ *   exemption that held when it was placed, so that a later change of a price, a rate, an address or a proof never
+ *   reaches a receipt already issued.
  * - **A credit note reverses a receipt**, rather than the receipt being edited: in whole, or for some of its lines,
  *   each with its own adjustments. The order's own adjustments — shipping, fees — go with the note that credits the
  *   last line left. Its amounts are those of the receipt, counted negatively.
@@ -47,6 +51,14 @@ final class Receipt
     /** @var array{name: string, address: list<string>, tax_numbers: array<string, string>} */
     #[ORM\Column(name: 'issuer', type: 'json')]
     private array $issuerData;
+
+    /** @var array{name: string, lines: list<string>}|null */
+    #[ORM\Column(name: 'billing_address', type: 'json', nullable: true)]
+    private ?array $billingAddress = null;
+
+    /** @var array{number: string, codes: list<string>, verified_at: string, valid_from: string, valid_until: string|null}|null */
+    #[ORM\Column(name: 'tax_exemption', type: 'json', nullable: true)]
+    private ?array $taxExemption = null;
 
     /**
      * @param array<string, OrderLine> $lines
@@ -87,11 +99,22 @@ final class Receipt
             $lines[$line->reference->value()] = $line;
         }
 
-        return new self($number, DocumentKind::Receipt, $order->number, null, $at, $order->currency, $issuer, $lines, $order->adjustments());
+        $receipt = new self($number, DocumentKind::Receipt, $order->number, null, $at, $order->currency, $issuer, $lines, $order->adjustments());
+        $receipt->billingAddress = $order->billingAddress()?->toArray();
+
+        $exemption = $order->taxExemption();
+
+        // An exemption that had lapsed when the order was placed lifted no tax: the receipt does not claim it.
+        if ($exemption instanceof TaxExemption && $exemption->holdsOn($order->placedAt() ?? $at)) {
+            $receipt->taxExemption = StoredTaxExemption::toArray($exemption);
+        }
+
+        return $receipt;
     }
 
     /**
-     * A credit note of the lines named, or of every line not credited yet; the receipt's issuer is kept.
+     * A credit note of the lines named, or of every line not credited yet; the receipt's issuer, billing address and
+     * exemption are kept.
      *
      * @param list<Receipt>                $creditNotes the receipt's credit notes issued before
      * @param list<SellableReference>|null $lines       the lines to credit, whole; every line left by default
@@ -129,7 +152,24 @@ final class Receipt
             }
         }
 
-        return new self($number, DocumentKind::CreditNote, $receipt->orderNumber, $receipt->number, $at, $receipt->currency, $receipt->issuer, $chosen, $adjustments);
+        $note = new self($number, DocumentKind::CreditNote, $receipt->orderNumber, $receipt->number, $at, $receipt->currency, $receipt->issuer, $chosen, $adjustments);
+        $note->billingAddress = $receipt->billingAddress;
+        $note->taxExemption = $receipt->taxExemption;
+
+        return $note;
+    }
+
+    public function billingAddress(): ?BillingAddress
+    {
+        return null === $this->billingAddress ? null : BillingAddress::fromArray($this->billingAddress);
+    }
+
+    /**
+     * The exemption that lifted taxes from the sale, which the receipt mentions with the number of its proof.
+     */
+    public function taxExemption(): ?TaxExemption
+    {
+        return null === $this->taxExemption ? null : StoredTaxExemption::fromArray($this->taxExemption);
     }
 
     /**

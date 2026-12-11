@@ -9,6 +9,7 @@ use Phil\CommerceBundle\Domain\Adjustment\AdjustmentType;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Model\Receipt;
 use Phil\CommerceBundle\Domain\ValueObject\Adjustment;
+use Phil\CommerceBundle\Domain\ValueObject\BillingAddress;
 use Phil\CommerceBundle\Domain\ValueObject\Issuer;
 use Phil\CommerceBundle\Domain\ValueObject\LineConfiguration;
 use Phil\CommerceBundle\Domain\ValueObject\OptionChoice;
@@ -26,6 +27,7 @@ use Phil\PagedMedia\Font\StandardFont;
 use Phil\PagedMedia\Font\TrueTypeFont;
 use Phil\PagedMedia\Pdf\Conformance;
 use Phil\PagedMedia\Pdf\PageSize;
+use Phil\Tax\TaxExemption;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -140,6 +142,52 @@ final class ReceiptPdfTest extends TestCase
         self::assertStringContainsString('(1.31) Tj', $output);
         self::assertSame([], $this->receiptWithoutIncludedTaxes()->includedTaxes());
         self::assertSame(['%s included', 'Taxes included'], [ReceiptPdf::LABELS['included'], ReceiptPdf::LABELS['taxes_included']]);
+    }
+
+    /**
+     * Who the order is billed to comes after the details, its name in bold; the exemption comes last, after the total,
+     * with the taxes it lifted and the number of the proof. The fixtures show neither: a receipt without them is
+     * printed as before.
+     */
+    public function testTheBillingAddressAndTheExemptionArePrinted(): void
+    {
+        $cad = Currency::of('CAD');
+        $order = Order::open('A-7', $cad);
+        $tea = SellableReference::of('product', 'TEA');
+        $order->add(Sellable::of($tea, 'Tea', Money::of(500, $cad), 'standard'), 1, Money::of(500, $cad));
+        $order->replaceAdjustments(AdjustmentType::Tax, [Adjustment::of(AdjustmentType::Tax, 'GST', Money::of(25, $cad), $tea)]);
+        $order->changeBillingAddress(BillingAddress::of('Boutique du De', ['12 rue Principale', 'Quebec QC']));
+        $order->exemptFromTax(TaxExemption::verified('1234567890 TQ 0001', ['QST', 'PST'], new DateTimeImmutable('2026-11-01 UTC'), new DateTimeImmutable('2026-11-01 UTC')));
+        $order->place(new DateTimeImmutable('2026-11-07 UTC'));
+
+        $receipt = Receipt::issue('R-7', $order, Issuer::of('Shop'), new DateTimeImmutable('2026-11-07 UTC'));
+
+        $output = $this->readable(new ReceiptPdf()->render($receipt));
+        $translated = $this->readable(new ReceiptPdf(['billed_to' => 'Facturé à', 'exemption' => 'Exempté de la %s, pièce %s'])->render($receipt));
+
+        self::assertStringContainsString("BT /F1 10 Tf 54 647 Td (Billed to) Tj ET\nBT /F2 10 Tf 54 633 Td (Boutique du De) Tj ET\nBT /F2 10 Tf 54 619 Td (12 rue Principale) Tj ET\nBT /F2 10 Tf 54 605 Td (Quebec QC) Tj ET\nBT /F1 10 Tf 54 577 Td (Description) Tj ET", $output);
+        self::assertStringContainsString("Td (5.25) Tj ET\nBT /F2 10 Tf 54 486 Td (Exempt from QST, PST, proof 1234567890TQ0001) Tj ET", $output);
+        self::assertStringContainsString("(Factur\xE9 \xE0) Tj", $translated);
+        self::assertStringContainsString("(Exempt\xE9 de la QST, PST, pi\xE8ce 1234567890TQ0001) Tj", $translated);
+        self::assertSame(['Billed to', 'Exempt from %s, proof %s'], [ReceiptPdf::LABELS['billed_to'], ReceiptPdf::LABELS['exemption']]);
+    }
+
+    /**
+     * A mention longer than the page is wide goes on over the lines below.
+     */
+    public function testALongExemptionMentionIsWrapped(): void
+    {
+        $cad = Currency::of('CAD');
+        $order = Order::open('A-8', $cad);
+        $order->add(Sellable::of(SellableReference::of('product', 'TEA'), 'Tea', Money::of(500, $cad), 'standard'), 1, Money::of(500, $cad));
+        $order->changeBillingAddress(BillingAddress::of('Boutique'));
+        $order->exemptFromTax(TaxExemption::verified(str_repeat('9', 64), ['GST', 'QST'], new DateTimeImmutable('2026-11-01 UTC'), new DateTimeImmutable('2026-11-01 UTC')));
+        $order->place(new DateTimeImmutable('2026-11-07 UTC'));
+
+        $output = $this->readable(new ReceiptPdf(['exemption' => 'This sale is exempt from %s on the proof of exemption the buyer gave, number %s'])->render(Receipt::issue('R-8', $order, Issuer::of('Shop'), new DateTimeImmutable('2026-11-07 UTC'))));
+
+        self::assertSame(1, preg_match('/Td \((This sale is exempt[^)]*)\) Tj ET\nBT \/F2 10 Tf 54 \S+ Td \(([^)]*)\) Tj ET/', $output, $lines));
+        self::assertSame('This sale is exempt from GST, QST on the proof of exemption the buyer gave, number '.str_repeat('9', 64), $lines[1].' '.$lines[2]);
     }
 
     public function testACreditNoteIsNegativeAndTranslated(): void

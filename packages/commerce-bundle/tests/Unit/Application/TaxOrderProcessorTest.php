@@ -4,18 +4,22 @@ declare(strict_types=1);
 
 namespace Phil\CommerceBundle\Tests\Unit\Application;
 
+use DateTimeImmutable;
 use Phil\CommerceBundle\Application\ConfiguredTaxRates;
 use Phil\CommerceBundle\Application\TaxOrderProcessor;
 use Phil\CommerceBundle\Domain\Adjustment\AdjustmentType;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\ValueObject\Adjustment;
+use Phil\CommerceBundle\Domain\ValueObject\BillingAddress;
 use Phil\CommerceBundle\Domain\ValueObject\Sellable;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use Phil\Tax\Exception\InvalidTaxRate;
+use Phil\Tax\TaxExemption;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(TaxOrderProcessor::class)]
 #[CoversClass(ConfiguredTaxRates::class)]
@@ -124,6 +128,40 @@ final class TaxOrderProcessorTest extends TestCase
         self::assertSame(2_999, $order->total()->minorUnits);
     }
 
+    /**
+     * A reseller exempted from the QST alone pays the GST on both lines, and the QST again once the exemption ends.
+     */
+    public function testTheRatesTheExemptionLiftsAreDroppedWhileItHolds(): void
+    {
+        $order = $this->order();
+        $order->changeTaxZone('QC');
+        $order->changeBillingAddress(BillingAddress::of('Boutique du Dé', ['12 rue Principale', 'Québec QC  G1R 1A1']));
+        $order->exemptFromTax(TaxExemption::verified('1234567890 TQ 0001', ['QST'], new DateTimeImmutable('2026-12-01'), new DateTimeImmutable('2026-12-01'), new DateTimeImmutable('2027-01-01')));
+
+        $clock = new MockClock('2026-12-31 23:59:59');
+
+        $this->processor($clock)->process($order);
+
+        self::assertSame([['product:dice', 'GST', 100], ['download:pdf', 'GST', 50]], $this->taxes($order));
+
+        $clock->modify('+1 second');
+        $this->processor($clock)->process($order);
+
+        self::assertSame(['GST', 'QST', 'GST', 'QST'], array_column($this->taxes($order), 1));
+    }
+
+    public function testAnExemptionNotYetValidLiftsNothing(): void
+    {
+        $order = $this->order();
+        $order->changeTaxZone('QC');
+        $order->changeBillingAddress(BillingAddress::of('Boutique du Dé'));
+        $order->exemptFromTax(TaxExemption::verified('R-1', ['GST', 'QST'], new DateTimeImmutable('2026-12-01'), new DateTimeImmutable('2027-01-01')));
+
+        $this->processor(new MockClock('2026-12-31 23:59:59'))->process($order);
+
+        self::assertCount(4, $this->taxes($order));
+    }
+
     public function testRunningItTwiceChangesNothing(): void
     {
         $order = $this->order();
@@ -154,12 +192,12 @@ final class TaxOrderProcessorTest extends TestCase
         new ConfiguredTaxRates(['goods' => ['QC' => ['GST' => '5,0']]]);
     }
 
-    private function processor(): TaxOrderProcessor
+    private function processor(?MockClock $clock = null): TaxOrderProcessor
     {
         return new TaxOrderProcessor(new ConfiguredTaxRates([
             'goods' => ['QC' => ['GST' => '5', 'QST' => '9.975'], 'ON' => ['HST' => '13']],
             'digital' => ['QC' => ['GST' => '5', 'QST' => '9.975']],
-        ]));
+        ]), clock: $clock);
     }
 
     private function order(): Order

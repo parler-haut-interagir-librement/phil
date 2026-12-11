@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=22a378d4241ad486d67e87723f7472c29537f65e632b758ec508f53d6a6b8de8 -->
+<!-- phil-dev source-sha256=72650c8dbc7f950d5d799584c8f0f3c30777ee9bfa0fd221084ea7c220dda61d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -29,10 +29,20 @@ livraison taxée.
   ouvert, un SKU qui accepte les commandes en attente et tout vendable autre qu'un produit sont toujours couverts ; ce
   que la commande retient déjà — une commande rouverte — compte. Requiert `phil/commerce-bundle` 0.5.6.
 
+- `ShippingTaxProcessor` retire les taux que lève l'exonération de taxe de la commande tant qu'elle tient, à
+  l'instant de son horloge, donnée comme quatrième argument, `$clock`. La livraison à un acheteur exonéré sur pièce
+  est exonérée comme les biens.
+- La documentation des taxes de livraison cite ses sources : la lettre d'interprétation 00-0112425 de Revenu Québec
+  (2001-02-19) et l'interprétation TPS/TVH 52333 de l'ARC (2004-08-03), qui font suivre à la livraison le statut
+  fiscal des biens et acceptent une répartition selon leur valeur appliquée de façon constante.
+
 ### Modifié
 
 - Des frais de livraison sont désormais taxés : une commande avec une zone de taxe et une livraison facturée gagne des
   ajustements `Tax`, et son total change. Une application qui taxait la livraison elle-même retire son processeur.
+- Exige `phil/commerce-bundle` 0.5.6 dans sa contrainte aussi, qui disait encore 0.5.5.
+- La description du `composer.json` nomme les limites de poids des boîtes et la livraison taxée comme les biens
+  qu'elle transporte.
 
 ## 0.4.0-alpha - 2026-12-08
 
@@ -222,15 +232,12 @@ colonnes, `forced_by` et `force_reason`, nulles pour les expéditions déjà là
 - Exige la dernière version mineure de chaque dépendance (`doctrine/orm` 3.8, `symfony/event-dispatcher-contracts`
   3.8, `symfony/http-client-contracts` 3.8, `symfony/polyfill-php86` 1.43, …) et de chaque dépendance de
   développement (`doctrine/dbal` 4.6, `doctrine/doctrine-bundle` 3.4, `doctrine/persistence` 4.2).
+- Il exige `phil/commerce-bundle` 0.5, la version mineure publiée le même soir.
 
 ### Corrigé
 
 - Il exige `phil/commerce-bundle` 0.4, la version publiée le 2026-11-20, à côté de laquelle son exigence de 0.2 ou
   0.3 l'empêchait de s'installer.
-
-### Modifié
-
-- Il exige `phil/commerce-bundle` 0.5, la version mineure publiée le même soir.
 
 ## 0.1.0-alpha - 2026-11-20
 

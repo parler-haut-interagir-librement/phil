@@ -16,6 +16,7 @@ use Phil\CommerceBundle\Domain\Exception\OrderLocked;
 use Phil\CommerceBundle\Domain\Exception\UnknownSellable;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Order\CartIssueKind;
+use Phil\CommerceBundle\Domain\ValueObject\BillingAddress;
 use Phil\CommerceBundle\Domain\ValueObject\CartIssue;
 use Phil\CommerceBundle\Domain\ValueObject\GiftOptions;
 use Phil\CommerceBundle\Domain\ValueObject\LineConfiguration;
@@ -26,6 +27,7 @@ use Phil\CommerceBundle\Domain\ValueObject\Sellable;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
 use Phil\Money\Currency;
 use Phil\Money\Money;
+use Phil\Tax\TaxExemption;
 
 /**
  * Where the modules meet the order: each change asks the sellable resolvers what is sold and the catalogues its
@@ -98,6 +100,25 @@ final readonly class OrderModifier
     public function changeTaxZone(Order $order, ?string $zone): void
     {
         $order->changeTaxZone($zone);
+        $this->recalculate($order);
+    }
+
+    /**
+     * Bills the order to another address, then recomputes: a tax exemption given for the former one no longer lifts
+     * any tax.
+     */
+    public function changeBillingAddress(Order $order, ?BillingAddress $address): void
+    {
+        $order->changeBillingAddress($address);
+        $this->recalculate($order);
+    }
+
+    /**
+     * Gives the cart the exemption the application verified on the buyer's proof, or takes it away, then recomputes.
+     */
+    public function exemptFromTax(Order $order, ?TaxExemption $exemption): void
+    {
+        $order->exemptFromTax($exemption);
         $this->recalculate($order);
     }
 

@@ -63,7 +63,24 @@ taxed with its category's rates in the order's zone, one `Tax` adjustment per ra
 rate's code, of origin `shipping` (`ShippingTaxProcessor::ORIGIN`). Delivery of a 30.00 book and a 10.00 game for 8.00
 in Quebec: 6.00 pays GST, 2.00 pays GST and QST. When every shipped line is free, the charge follows the first shipped
 line's category; an order with no line that ships, no tax zone or no charge pays no delivery tax. Prices that include
-their taxes have them taken out, in neutral adjustments, as for the lines.
+their taxes have them taken out, in neutral adjustments, as for the lines. The rates the order's tax exemption lifts
+are dropped while it holds, at the instant of the clock, as the core does for the lines.
+
+The rule follows the tax authorities' interpretations, not a rule of the bundle's own:
+
+- **Revenu Québec, interpretation letter 00-0112425 of 2001-02-19** (QST, sale FOB destination): delivery charges
+  are part of the sale price of the goods and follow their tax treatment; a global charge for taxable and zero-rated
+  goods is split by a method of calculation the seller sets, which must meet the reasonableness test of section 53 of
+  the Act respecting the Québec sales tax.
+- **Canada Revenue Agency, GST/HST interpretation 52333 of 2004-08-03** (application of GST/HST to delivery
+  charges): the delivery charge is part of the consideration for the goods and takes their GST/HST status; one charge
+  for goods of several statuses may be split by any fair and reasonable method — consideration, weight or volume —,
+  applied consistently from one period to the next and supported by the seller's records.
+
+The share by taxed bases is the consideration method, applied the same way to every order. Neither letter speaks of
+an order whose shipped lines are all free: the charge then follows the first shipped line's category, a choice of the
+bundle. An application that splits by weight or volume replaces the processor with its own. Both letters are
+interpretations, which bind neither authority.
 
 ## Storage
 

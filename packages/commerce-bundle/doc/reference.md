@@ -18,7 +18,7 @@ are the types of `phil/tax` ([taxes.md](taxes.md)).
 | `Exception\QuoteRefused` | `final class`, `DomainError` | A quote unknown, answered or expired; an order whose receipt is issued | Implemented and tested |
 | `Repository\QuoteRepository` | interface | Quotes | Implemented by `DoctrineQuoteRepository` |
 | `Repository\OrderRepository` | interface | Finds and stores orders | Implemented by `DoctrineOrderRepository` |
-| `Exception\OrderLocked` | `final class`, `DomainError` | A change or a move the order's state refuses; a cart quoted or placed with issues left | Implemented and tested |
+| `Exception\OrderLocked` | `final class`, `DomainError` | A change or a move the order's state refuses; a cart quoted or placed with issues left; an exemption without a billing address | Implemented and tested |
 | `Model\DeferredSale` | `final class`, Doctrine entity | A placed order paid later: deposit, trigger, stock commitment, fulfilment, due date, state | Implemented and tested |
 | `ValueObject\DeferredSalePolicy`, `ValueObject\Deposit` | `final readonly class` | How a sale is paid later; what is asked first | Implemented and tested |
 | `Deferred\BalanceTrigger`, `Deferred\StockCommitment`, `Deferred\Fulfilment`, `Deferred\DeferredSaleState` | string-backed enums | `Date`, `Shipment`, `Availability`, `Manual`; `OnOrder`, `OnBalance`; `OnDeposit`, `OnBalance`; the five states | Implemented and tested |
@@ -69,6 +69,8 @@ are the types of `phil/tax` ([taxes.md](taxes.md)).
 | `Model\OrderStateChange` | read-only Doctrine entity | One move of an order, journalled | Implemented and tested |
 | `Model\Refund`, `Refund\RefundState` | Doctrine entity, enum | A refund granted, executed or withdrawn | Implemented and tested |
 | `ValueObject\GiftOptions` | `final readonly class` | Wrapping, recycled wrap, message, hidden prices | Implemented and tested |
+| `ValueObject\BillingAddress` | `final readonly class` | Who the order is billed to: a name and its lines | Implemented and tested |
+| `ValueObject\StoredTaxExemption` | `final readonly class`, internal | A `TaxExemption` as the order and the receipt keep it in JSON | Implemented and tested |
 | `ValueObject\ManualDiscount` | `final readonly class` | A discount granted by hand, amount or share, on a line or the order | Implemented and tested |
 | `ValueObject\DocumentType` | `final readonly class` | A type of the register: code, prefix, digits, visibility | Implemented and tested |
 | `ValueObject\Identifier` | `final readonly class` | Checks a stable identifier, never an email address | Implemented and tested |
@@ -97,7 +99,7 @@ are the types of `phil/tax` ([taxes.md](taxes.md)).
 | `OrderModifier` | `final readonly class` | Changes an order through the ports and recomputes it; reviews a cart, which it places only without issues | Implemented and tested |
 | `PaymentMethods` | `final readonly class` | The payment methods accepted now: a gateway's, or paid offline | Implemented and tested |
 | `SellableOffers` | `final readonly class` | What a channel offers of a sellable, the strictest answer of every selection | Implemented and tested |
-| `TaxOrderProcessor` | `final readonly class`, `OrderProcessor` | Taxes each line with its options, after its promotions | Implemented and tested |
+| `TaxOrderProcessor` | `final readonly class`, `OrderProcessor` | Taxes each line with its options, after its promotions, less the rates the exemption lifts | Implemented and tested |
 | `LineOptions` | `final readonly class` | The options of a reference, from the `SellableOptions` of its type | Implemented and tested |
 | `OptionSupplementProcessor` | `final readonly class`, `OrderProcessor` | Charges what the options of each line add | Implemented and tested |
 | `OptionDraws` | `final readonly class` | Draws the options of a paid order | Implemented and tested |

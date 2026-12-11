@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=11fae04f4398b5a3aa3cb0ff7975cd9feecf23f4a78d4649b090967d35aab467 -->
+<!-- phil-dev source-sha256=11d7b639882dadee483bdc37b75aac46420e0fb43766b943611f9b08c093780b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -32,7 +32,6 @@ La prochaine version est la 0.5.0-alpha.
   Symfony UX Image.
 - `MediaExtension::signed()` : l'URL signée d'une version d'un média connu par son identifiant, comme la donne
   `media_url()`.
-
 - `MediaLibrary::publicOriginal()` : le fichier de la version courante tel qu'il est servi au public, une image
   dépouillée de ses métadonnées, gardé à côté des formats de sa version. Voir [L'original servi au public](doc/fr/library.md#loriginal-servi-au-public).
 - `MediaLibrary::pdfAttachments()` et `PdfAttachments` : les fichiers qu'un document PDF porte en lui, les doublons

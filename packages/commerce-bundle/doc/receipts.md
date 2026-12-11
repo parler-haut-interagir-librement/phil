@@ -77,6 +77,7 @@ $part = $entityManager->wrapInTransaction(fn () => $receipts->credit($receipt, $
 |---|---|
 | `number`, `kind`, `orderNumber`, `creditedReceipt`, `issuedAt` | Its identity; `creditedReceipt` is the receipt a credit note reverses |
 | `currency`, `issuer` | The order's currency; the issuer as it was |
+| `billingAddress()`, `taxExemption()` | Who the order was billed to, and the exemption that held when it was placed; `null` when none. A credit note keeps those of its receipt |
 | `lines()`, `adjustments()` | As they were on the order, configurations included, quantities and amounts positive |
 | `itemsTotal()`, `adjustmentsTotal(?AdjustmentType)`, `total()` | Negative on a credit note; neutral adjustments left out |
 | `taxes()` | Each tax by its code, neutral ones included, negative on a credit note |
@@ -85,8 +86,8 @@ $part = $entityManager->wrapInTransaction(fn () => $receipts->credit($receipt, $
 ## The PDF invoice
 
 `ReceiptPdf::render(Receipt)` returns a receipt or a credit note as a PDF: the issuer, its address and registration
-numbers, the document's number and date, the order, the receipt a credit note reverses, each line with its options
-below it, the subtotal, the
+numbers, the document's number and date, the order, the receipt a credit note reverses, who the order is billed to,
+each line with its options below it, the subtotal, the
 adjustments other than taxes, each tax by its code, and the total, amounts in the receipt's currency. A long
 receipt continues on new pages, the table's header repeated. A description too long for its column goes on over
 the lines below it, cut between words, and never runs into the quantity and the amounts.
@@ -97,6 +98,11 @@ Each option of a configured line is printed below the line, stood in: its label 
 When the prices included the taxes, the lines and the total are the prices paid, and the taxes come after the
 total: each by its code with the label `included` (`%s included`), then their sum with `taxes_included` (`Taxes
 included`). A French receipt passes `['included' => '%s incluse', 'taxes_included' => 'Taxes incluses']`.
+
+The billing address comes after the details, under the label `billed_to` (`Billed to`): the name, then each line. A
+sale exempted on a proof says so last, after the total, with the label `exemption` (`Exempt from %s, proof %s`): the
+codes of the taxes it lifted, then the proof's number. A receipt in another language passes both, as it passes the
+other labels.
 
 ```php
 return new Response($receiptPdf->render($receipt), 200, ['Content-Type' => 'application/pdf']);
@@ -142,7 +148,12 @@ With DoctrineBundle, a receipt or a credit note is one row of `phil_commerce_rec
 | `issued_at` | `DATETIME` | When it was issued |
 | `currency` | `CHAR(3)` | The order's currency |
 | `issuer` | JSON | Name, address, registration numbers |
+| `billing_address` | JSON, nullable | Who the order was billed to: name and lines |
+| `tax_exemption` | JSON, nullable | The exemption that held when the order was placed, as the order keeps it |
 | `lines`, `adjustments` | JSON (`phil_commerce_order_lines`, `phil_commerce_adjustments`) | As on the order |
+
+A table created before 0.5.6-alpha gains `billing_address` and `tax_exemption`, both nullable, null for the existing
+rows; `doctrine:migrations:diff` writes the migration.
 
 | Column of `phil_commerce_document_sequence` | Type | Holds |
 |---|---|---|

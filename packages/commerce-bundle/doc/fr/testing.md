@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d484edc2173fea57939c9089fe8870bb1cdad2cf0e41a9dc51cf555833e1ebfd -->
+<!-- phil-dev source-sha256=f55c0765d7e453a4da3a6bfb39073c8b6d6475fb85689cd431f2c84ad04812d1 -->
 # Tests
 
 ## Comment le bundle est testé
@@ -26,7 +26,7 @@ chaque heure est passée en argument.
 | `SellableReference`, `Sellable`, `PricingContext`, `Adjustment` | Les bornes des types, des identifiants et des libellés, les refus avec leurs messages |
 | La revue d'`OrderModifier`, `PaymentMethods` | Un nouveau prix pris et gardé jusqu'à ce qu'on en prenne acte, une ligne retirée ou en rupture gardée jusqu'à ce qu'elle soit retirée ou de nouveau vendue, un moyen retiré gardé jusqu'à ce qu'il soit remplacé ou de nouveau accepté, une ligne d'un type qu'aucun résolveur ne vend indisponible et sa soumission refusée, une ligne que le stock ne couvre plus indisponible jusqu'à ce qu'il la couvre, les lignes configurées d'un même vendable demandées ensemble au stock, un panier avec des problèmes refusé et ses problèmes gardés, les prix demandés au moment de la revue pour l'audience de la commande |
 | `OrderModifier` | Le résolveur du type répond seul, les prix demandés dans l'ordre pour toute la ligne, chaque processeur après chaque changement, les articles vendables inconnus, une ligne qu'aucune commande du canal ne peut contenir refusée, une que seul son lien direct atteint vendue |
-| `TaxOrderProcessor`, `ConfiguredTaxRates` | Chaque ligne par chaque taux de sa catégorie, après ses propres promotions seulement ; pas de zone, pas de taxe ; idempotent ; les pourcentages lus et refusés ; les taxes retirées des prix qui les incluent, neutres |
+| `TaxOrderProcessor`, `ConfiguredTaxRates` | Chaque ligne par chaque taux de sa catégorie, après ses propres promotions seulement ; pas de zone, pas de taxe ; idempotent ; les pourcentages lus et refusés ; les taxes retirées des prix qui les incluent, neutres ; les taux que lève une exonération retirés tant qu'elle tient |
 | `PaymentAttemptKey` | Les clés de commande et d'IP n'entrent jamais en collision ; les graphies IPv6 et les adresses d'un même /64 partagent une clé ; les longueurs de préfixe sur et à travers les frontières d'octets, de 1 à 128, effacent exactement les bits au-delà ; les adresses IPv4 mappées ; les refus |
 | `PaymentAttemptPolicy`, `PaymentAttemptState`, `PaymentAttemptDecision` | Les limites de la règle de la fenêtre, les trois champs d'un état, l'expiration, l'arrondi de `Retry-After`, la décision la plus restrictive |
 | `PaymentAttemptLimiter` | Le budget, les pénalités qui s'accumulent en une seule attente, le plafond, l'expiration qui repart d'un état vide, les tentatives pendant une attente non enregistrées, la durée de vie |

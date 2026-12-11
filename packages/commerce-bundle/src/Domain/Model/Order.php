@@ -14,6 +14,7 @@ use Phil\CommerceBundle\Domain\Exception\PaymentRefused;
 use Phil\CommerceBundle\Domain\Order\CartIssueKind;
 use Phil\CommerceBundle\Domain\Order\OrderState;
 use Phil\CommerceBundle\Domain\ValueObject\Adjustment;
+use Phil\CommerceBundle\Domain\ValueObject\BillingAddress;
 use Phil\CommerceBundle\Domain\ValueObject\CartIssue;
 use Phil\CommerceBundle\Domain\ValueObject\GiftOptions;
 use Phil\CommerceBundle\Domain\ValueObject\Identifier;
@@ -22,10 +23,13 @@ use Phil\CommerceBundle\Domain\ValueObject\ManualDiscount;
 use Phil\CommerceBundle\Domain\ValueObject\OrderLine;
 use Phil\CommerceBundle\Domain\ValueObject\Sellable;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
+use Phil\CommerceBundle\Domain\ValueObject\StoredTaxExemption;
 use Phil\DddBundle\Domain\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Exception\CurrencyMismatch;
 use Phil\Money\Money;
+use Phil\Tax\TaxExemption;
+use Phil\Tax\TaxRate;
 
 /**
  * An order being built: its lines, one per thing sold with its option values, and the adjustments the order
@@ -47,6 +51,9 @@ use Phil\Money\Money;
  * Beside its lines, an order keeps its customer, how it is offered as a gift, the wish list it buys from, the
  * discounts granted by hand, a status of the application's attached to its state, and its revision, which each
  * confirmed change of the placed order moves on.
+ *
+ * **A tax exemption verified on a proof goes with the billing address it was given for**: another address withdraws
+ * it, and placing the order freezes both, so that a later change of the proof never changes a past sale.
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'phil_commerce_order')]
@@ -74,6 +81,14 @@ final class Order
 
     #[ORM\Column(name: 'tax_included', type: 'boolean', options: ['default' => false])]
     private bool $taxIncluded = false;
+
+    /** @var array{name: string, lines: list<string>}|null */
+    #[ORM\Column(name: 'billing_address', type: 'json', nullable: true)]
+    private ?array $billingAddress = null;
+
+    /** @var array{number: string, codes: list<string>, verified_at: string, valid_from: string, valid_until: string|null}|null */
+    #[ORM\Column(name: 'tax_exemption', type: 'json', nullable: true)]
+    private ?array $taxExemption = null;
 
     #[ORM\Column(name: 'channel', length: 64, nullable: true)]
     private ?string $channel = null;
@@ -268,6 +283,62 @@ final class Order
     {
         $this->checkCart();
         $this->taxIncluded = $included;
+    }
+
+    public function billingAddress(): ?BillingAddress
+    {
+        return null === $this->billingAddress ? null : BillingAddress::fromArray($this->billingAddress);
+    }
+
+    /**
+     * Bills the order to another address, or to none with `null`: a tax exemption given for the former address is
+     * withdrawn, until the application verifies it again for the new one.
+     */
+    public function changeBillingAddress(?BillingAddress $address): void
+    {
+        $this->checkCart();
+
+        if ($address?->toArray() !== $this->billingAddress) {
+            $this->taxExemption = null;
+        }
+
+        $this->billingAddress = $address?->toArray();
+    }
+
+    /**
+     * The exemption the application verified for the buyer's proof, as the cart was last given it or as the order was
+     * placed with it; `null` when none.
+     */
+    public function taxExemption(): ?TaxExemption
+    {
+        return null === $this->taxExemption ? null : StoredTaxExemption::fromArray($this->taxExemption);
+    }
+
+    /**
+     * Gives the cart the exemption verified for the buyer, or takes it away with `null`; the order processors then drop
+     * the rates it lifts while it holds. It is given for the billing address the buyer entered, which must be known.
+     */
+    public function exemptFromTax(?TaxExemption $exemption): void
+    {
+        $this->checkCart();
+
+        if ($exemption instanceof TaxExemption && null === $this->billingAddress) {
+            throw OrderLocked::noBillingAddress($this->number);
+        }
+
+        $this->taxExemption = $exemption instanceof TaxExemption ? StoredTaxExemption::toArray($exemption) : null;
+    }
+
+    /**
+     * The rates still due on the cart at that instant: all of them, but those its exemption lifts while it holds.
+     *
+     * @param list<TaxRate> $rates
+     *
+     * @return list<TaxRate>
+     */
+    public function taxRatesDue(array $rates, DateTimeImmutable $at): array
+    {
+        return $this->taxExemption()?->remaining($rates, $at) ?? $rates;
     }
 
     /**

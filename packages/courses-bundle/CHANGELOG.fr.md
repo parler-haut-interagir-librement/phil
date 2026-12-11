@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e67287a465f1ff505182b2cd4945a556b720b635de03bcbdb996b30885c59a81 -->
+<!-- phil-dev source-sha256=9b55f8548d30c39e9d31c2ced92afb1ea9d15716b5181c35ae9511a37d36373e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -177,10 +177,10 @@ La prochaine version est la 0.7.0-alpha.
 
 ## 0.3.0-alpha - 2026-11-24
 
-Les paquets xAPI sont importés par le lecteur de phil/elearning-packages, les cours
-se suivent dans des parcours d'apprentissage, et une même formation donnée en plusieurs langues forme un groupe de
-cours équivalents. Une version mineure et non un correctif : cinq tables sont ajoutées, et `Completions` répond
-l'achèvement d'un cours équivalent et reçoit `Equivalences` comme deuxième argument.
+Les paquets xAPI sont importés par le lecteur de phil/elearning-packages, les cours se suivent dans des parcours
+d'apprentissage, et une même formation donnée en plusieurs langues forme un groupe de cours équivalents. Une version
+mineure et non un correctif : cinq tables sont ajoutées, et `Completions` répond l'achèvement d'un cours équivalent et
+reçoit `Equivalences` comme deuxième argument.
 
 ### Ajouté
 
