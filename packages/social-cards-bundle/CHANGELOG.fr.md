@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b464052cb1296eb586c4dfc8d2b61441c161fe764a039ab948fee2c38219567f -->
+<!-- phil-dev source-sha256=46dda945eb6046fa287114526e6025f42447374aa245898ff2ad83164e08fb28 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,8 @@ La prochaine version est la 0.1.5-alpha.
 - Exige `phil/safe-http` 0.3.0-alpha, publiée en même temps que cette version ; les versions antérieures ne sont plus
   acceptées.
 - Accepte `phil/safe-http` 0.4, la version mineure qu'ouvre sa branche principale, en plus de la 0.3.
+- Les dépendances de développement acceptent `phil/media-bundle` 0.5, la version mineure de sa branche principale, en
+  plus de la 0.4.
 
 ## 0.1.4-alpha - 2026-12-01
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aeec38cd71da14cddde4f34d6b09a58e0c75e6353dfd03fe6b26d45a09476fa2 -->
+<!-- phil-dev source-sha256=9dd0bf34428e2d77b5e7556708f3915e897f7479e3416763eca17c3973267c12 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,8 @@ Développement seulement.
 
 - Les prérequis de développement acceptent `phil/media-bundle` 0.3, la version mineure de sa branche principale et
   aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+- Les dépendances de développement acceptent `phil/media-bundle` 0.5, la version mineure de sa branche principale, en
+  plus de la 0.4.
 
 ## 0.1.1-alpha - 2026-11-18
 

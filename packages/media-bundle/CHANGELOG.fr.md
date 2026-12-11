@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=329b6bb23f143f17200597c170421b8e523eebff01e23dae78724f34a4531a6f -->
+<!-- phil-dev source-sha256=d47167ad1404db0c3704fcde9b53e9b4ce66fc23adae260bcefab5f736fb0a55 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,11 @@ La prochaine version est la 0.5.0-alpha.
 - Un journal PSR-3, le dernier argument de `MediaLibrary`, le service `logger` dans le bundle : une copie ratée de
   `copyOriginalTo()` qui ne peut être supprimée non plus devient un avertissement avec le média et le chemin, et c'est
   toujours l'échec de la copie qui est levé. `psr/log` passe des dépendances de développement aux dépendances.
+
+### Modifié
+
+- L'alias de la branche `main` est `0.5.x-dev`, la version mineure qu'ouvrent ces changements, pour que les paquets qui
+  exigent la 0.5 s'installent à côté de la branche principale.
 
 ## 0.4.0-alpha - 2026-12-08
 

@@ -35,7 +35,7 @@
         "symfony/dependency-injection": "^8.2"
     },
     "require-dev": {
-        "phil/media-bundle": "^0.4@dev",
+        "phil/media-bundle": "^0.4@dev || ^0.5@dev",
         "phil/upload-scan": "^0.1@dev",
         "phil/upload-scan-bundle": "^0.1@dev",
         "phpunit/phpunit": "^13.4",

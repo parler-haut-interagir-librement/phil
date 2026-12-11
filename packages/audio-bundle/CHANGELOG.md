@@ -19,6 +19,7 @@ The next version is 0.1.4-alpha.
 
 - The development requirements take `phil/url` 0.1.6-alpha, released beside this version; earlier versions are no longer
   accepted.
+- The development requirements accept `phil/media-bundle` 0.5, the minor version of its main branch, as well as 0.4.
 
 ## 0.1.3-alpha - 2026-12-01
 
