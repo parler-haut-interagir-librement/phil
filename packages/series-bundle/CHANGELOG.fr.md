@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=becdc6a3a2f9190fa461ff945aeaf77df69686698a4537f5140967f36733cc47 -->
+<!-- phil-dev source-sha256=1e806e7e4d550fc4d29dddbc3d391cd19e121896d2945eb9136eb103a7b2c72e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/series-bundle` seront consignés dans ce 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.0-alpha.
 
 ### Ajouté
 
