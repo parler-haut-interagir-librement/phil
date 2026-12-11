@@ -74,12 +74,14 @@ abstract class TenantDatabasesTestCase extends KernelTestCase
     }
 
     /**
-     * @param array<array-key, mixed> $options
+     * @param array<array-key, mixed> $options `transport`, the DSN of the Messenger transport of {@see TestKernel}
      */
     #[Override]
     protected static function createKernel(array $options = []): KernelInterface
     {
-        return new TestKernel('test', true, static::storedPlacements());
+        $transport = $options['transport'] ?? null;
+
+        return new TestKernel('test', true, static::storedPlacements(), \is_string($transport) ? $transport : null);
     }
 
     #[Override]
@@ -234,6 +236,26 @@ abstract class TenantDatabasesTestCase extends KernelTestCase
                 'invoice_label' => 'SELECT COUNT(*) FROM invoice_label WHERE invoice_id IN (SELECT id FROM invoice WHERE tenant_ref = ?)',
                 default => \sprintf('SELECT COUNT(*) FROM %s WHERE tenant_ref = ?', $table),
             }, [$tenant]);
+
+            return is_numeric($count) ? (int) $count : -1;
+        } finally {
+            $connection->close();
+        }
+    }
+
+    /**
+     * The messages of the Messenger table of one database, or null when the table does not exist there.
+     */
+    protected function messagesIn(string $database): ?int
+    {
+        $connection = $this->onDatabase($database);
+
+        try {
+            if (!$connection->createSchemaManager()->tablesExist(['messenger_messages'])) {
+                return null;
+            }
+
+            $count = $connection->fetchOne('SELECT COUNT(*) FROM messenger_messages');
 
             return is_numeric($count) ? (int) $count : -1;
         } finally {

@@ -7,6 +7,7 @@ Every public type of the package, by layer.
 | Type | Kind | Role |
 |---|---|---|
 | `ValueObject\DatabaseCredentials` | `final readonly class` | A user, a password, an optional host and port; checked, never dumped nor serialized |
+| `Exception\QueueFollowsTenant` | `LogicException`, `DomainError` | A Doctrine Messenger transport on the connection that follows the tenant |
 | `Exception\TenantSwitchInTransaction` | `LogicException`, `DomainError` | A tenant of another database entered inside an open transaction |
 | `Exception\TenantDatabaseUnavailable` | `RuntimeException`, `DomainError` | A tenant being moved, or whose database failed its last migration |
 | `Exception\TenantNotMoved` | `RuntimeException`, `DomainError` | A move that did not happen and was rolled back, or a placement that cannot change |
@@ -38,6 +39,7 @@ Every public type of the package, by layer.
 | `Availability\CacheTenantDatabaseAvailability` | `final readonly class`, `TenantDatabaseAvailability` | The suspensions in a PSR-6 pool; not durable |
 | `Availability\TenantAvailabilityGuard` | `final readonly class` | `check()`: throws `TenantDatabaseUnavailable` for a suspended tenant |
 | `Http\RefuseUnavailableTenant` | `final readonly class`, request listener | The `503` and its `Retry-After` |
+| `Messenger\RefuseTenantConnectionTransport` | `final readonly class`, Messenger transport factory, decorates DoctrineBundle's | Refuses a Doctrine transport on the connection that follows the tenant |
 | `Messenger\RefuseUnavailableTenantMiddleware` | `final readonly class`, Messenger middleware, `#[AsMessageMiddleware]` on every bus | Leaves the messages of a suspended tenant to the retry strategy |
 | `Messenger\RollBackOpenTransactionsMiddleware` | `final readonly class`, Messenger middleware, `#[AsMessageMiddleware]` on every bus | Rolls back the transactions a message a worker consumed left open, in the process that handled it, a child of `--concurrency` included |
 | `Migration\MigrationRunner` | `final readonly class` | The migration command once per database, at bounded concurrency, with a timeout |

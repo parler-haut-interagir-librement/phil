@@ -102,6 +102,35 @@ transaction first. It acts on the messages a worker consumed, which carry Messen
 dispatched, or received from the `sync://` transport inside a request or a command, runs in the transaction of that
 request or command, which ends it.
 
+### The queue stays off the connection that follows the tenant
+
+A Doctrine transport on the connection that follows the tenant, `doctrine://default` with the default `connection`,
+would write each message to the database of the tenant it was sent in: a message of a dedicated tenant lands in that
+tenant's database, where the worker, which reads the shared database, never finds it, and `auto_setup` creates a table
+of messages there on the way. The bundle decorates the Doctrine transport factory of DoctrineBundle,
+`RefuseTenantConnectionTransport`, which refuses to build such a transport with `QueueFollowsTenant`. The refusal comes
+as soon as the transport is built, before anything is written: when a worker or `messenger:setup-transports` starts,
+or at the first message sent to it. The DSN is read as the factory receives it, so a transport whose DSN comes from an
+environment variable is checked too.
+
+Put the queue on a connection of its own on the shared database, which the bundle leaves alone, or on Redis:
+
+```yaml
+doctrine:
+    dbal:
+        connections:
+            default: { url: '%env(DATABASE_URL)%' }      # follows the tenant
+            messenger: { url: '%env(DATABASE_URL)%' }    # the queue, always on the shared database
+
+framework:
+    messenger:
+        transports:
+            async: 'doctrine://messenger'                # or '%env(MESSENGER_TRANSPORT_DSN)%' on Redis
+```
+
+The message keeps the tenant's stamp: the worker enters the tenant of each message it receives, whichever database
+the tenant is in.
+
 ### `messenger:consume --concurrency`
 
 With `--concurrency=N`, the worker is a parent process that fetches the messages and hands each to one of at most N

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=67cc6d298714786216d37e84da831566cd1bce966aba40d6aa8cf5c1a43ccb04 -->
+<!-- phil-dev source-sha256=cefc3e87d32ffc48865fa913f92a7c10e3475c26cdf8604d27512cebae2ed9af -->
 # phil/tenancy-database-bundle
 
 **Une base de données pour chaque locataire, ou la base partagée, choisie à chaque requête sur une seule connexion Doctrine.**
@@ -34,6 +34,7 @@ MariaDB et PostgreSQL.
 | `DbalPlacementStore`, `DbalTenantDatabaseAvailability`, `StoreTables`, `StoreSchemaListener`, `PinnedConnection` | Implémenté et testé sur MySQL et PostgreSQL ; la disponibilité par défaut |
 | `TenantDatabaseAvailability`, `CacheTenantDatabaseAvailability`, `TenantAvailabilityGuard` | Implémenté et testé ; le pool de cache avec `availability: cache`, non durable |
 | `RefuseUnavailableTenant`, `RefuseUnavailableTenantMiddleware` | Implémenté et testé ; le `503` et la nouvelle tentative de Messenger |
+| `RefuseTenantConnectionTransport` | Implémenté et testé sur MySQL et PostgreSQL ; un transport Messenger Doctrine sur la connexion qui suit le locataire est refusé |
 | `MigrationRunner`, `phil:tenancy:database:migrate` | Implémenté et testé sur MySQL et PostgreSQL |
 | `TenantDatabaseCreator`, `phil:tenancy:database:create` | Implémenté et testé sur MySQL et PostgreSQL |
 | `TenantMover`, `CopyPlan`, `phil:tenancy:database:move` | Implémenté et testé sur MySQL et PostgreSQL |
@@ -46,7 +47,7 @@ MariaDB et PostgreSQL.
 |---|---|
 | [Installation](doc/fr/installation.md) | Les prérequis, l'installation, la connexion et l'ordre des bundles. |
 | [Configuration](doc/fr/configuration.md) | Chaque option, ce que chacune enregistre, avec un exemple. |
-| [La connexion de chaque locataire](doc/fr/connection.md) | Comment la connexion suit le locataire, les transactions, la table d'identité, les *workers*, Messenger, le cache et la sécurité de ligne. |
+| [La connexion de chaque locataire](doc/fr/connection.md) | Comment la connexion suit le locataire, les transactions, la table d'identité, les *workers*, Messenger et sa file, le cache et la sécurité de ligne. |
 | [Emplacements et suspensions dans la base de données](doc/fr/stores.md) | Les deux tables de la base partagée, leur migration, la connexion sur laquelle elles sont lues, et le pool de cache qui n'est pas durable. |
 | [Migrations et nouveaux locataires](doc/fr/migrations.md) | La migration de chaque base à concurrence bornée, un échec isolé et répondu par un `503`, et la base d'un nouveau locataire. |
 | [Déplacer un locataire](doc/fr/moving-tenants.md) | Le déplacement d'une base à une autre, étape par étape, sa vérification, son annulation et ses limites. |

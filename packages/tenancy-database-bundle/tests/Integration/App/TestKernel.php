@@ -36,10 +36,12 @@ final class TestKernel extends Kernel
     public const array DEDICATED = ['wholesale' => 'phil_tdb_wholesale', 'newcomer' => 'phil_tdb_newcomer'];
 
     /**
-     * @param bool $storedPlacements whether the placements are read from the table of the shared database, rather than
-     *                               from {@see MemoryPlacements}
+     * @param bool    $storedPlacements whether the placements are read from the table of the shared database, rather
+     *                                  than from {@see MemoryPlacements}
+     * @param ?string $transport        the DSN of the Messenger transport `async`, where {@see Ping} is sent; with it, a
+     *                                  connection `messenger` on the shared database, which does not follow the tenant
      */
-    public function __construct(string $environment, bool $debug, private readonly bool $storedPlacements = false)
+    public function __construct(string $environment, bool $debug, private readonly bool $storedPlacements = false, private readonly ?string $transport = null)
     {
         parent::__construct($environment, $debug);
     }
@@ -118,7 +120,7 @@ final class TestKernel extends Kernel
 
     private function fingerprint(): string
     {
-        return hash('xxh128', __DIR__.json_encode([self::connection(), $this->storedPlacements], \JSON_THROW_ON_ERROR));
+        return hash('xxh128', __DIR__.json_encode([self::connection(), $this->storedPlacements, $this->transport], \JSON_THROW_ON_ERROR));
     }
 
     private function configureContainer(ContainerConfigurator $container): void
@@ -133,8 +135,18 @@ final class TestKernel extends Kernel
             'trusted_hosts' => ['^[a-z]+\.test$'],
         ]);
 
+        if (null !== $this->transport) {
+            $container->extension('framework', ['messenger' => [
+                'transports' => ['async' => $this->transport],
+                'routing' => [Ping::class => 'async'],
+            ]]);
+        }
+
         $container->extension('doctrine', [
-            'dbal' => self::connection(),
+            'dbal' => null === $this->transport ? self::connection() : [
+                'default_connection' => 'default',
+                'connections' => ['default' => self::connection(), 'messenger' => self::connection()],
+            ],
             'orm' => [
                 'mappings' => [
                     'App' => [

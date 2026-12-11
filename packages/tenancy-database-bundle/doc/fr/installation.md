@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8bb5fa11c54c8317f3d0cb38833f378fc9ba19968e8e33a0d1451c565fff49b9 -->
+<!-- phil-dev source-sha256=45f42fcc51b0910e939cbb56a23ef5862166b7a31b0564aca538c18b12a82bc5 -->
 # Installation
 
 ```sh
@@ -39,7 +39,9 @@ même compte, sous son propre nom, à moins que `TenantCredentials` dise autre c
 
 Gardez à part, sur une connexion à elles qui ne suit pas le locataire :
 
-- le transport Messenger de Doctrine, s'il stocke les messages dans la base : sa table vit dans la base partagée ;
+- le transport Messenger de Doctrine, s'il stocke les messages dans la base : sa table vit dans la base partagée, et un
+  transport sur la connexion qui suit le locataire est refusé (voir
+  [Messenger](connection.md#la-file-reste-hors-de-la-connexion-qui-suit-le-locataire));
 - le stockage propre des emplacements de l'application, quand elle les lit dans une table — les stockages `dbal` du
   bundle ouvrent une connexion à eux fixée sur la base partagée, ou utilisent `store_connection` ;
 - tout ce que tous les locataires partagent, comme une table de sessions.

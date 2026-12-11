@@ -29,6 +29,7 @@ use Phil\TenancyDatabaseBundle\Infrastructure\Doctrine\TenantConnectionSwitch;
 use Phil\TenancyDatabaseBundle\Infrastructure\Doctrine\TenantDatabaseMiddleware;
 use Phil\TenancyDatabaseBundle\Infrastructure\Doctrine\TenantDatabaseRouter;
 use Phil\TenancyDatabaseBundle\Infrastructure\Http\RefuseUnavailableTenant;
+use Phil\TenancyDatabaseBundle\Infrastructure\Messenger\RefuseTenantConnectionTransport;
 use Phil\TenancyDatabaseBundle\Infrastructure\Messenger\RefuseUnavailableTenantMiddleware;
 use Phil\TenancyDatabaseBundle\Infrastructure\Messenger\RollBackOpenTransactionsMiddleware;
 use Phil\TenancyDatabaseBundle\Infrastructure\Migration\MigrationRunner;
@@ -98,6 +99,7 @@ final class PhilTenancyDatabaseBundleTest extends TestCase
         ], $listener->getTag('kernel.event_listener'));
 
         self::assertTrue($container->getDefinition(RefuseUnavailableTenantMiddleware::class)->isAutoconfigured(), 'Its #[AsMessageMiddleware] puts it on every bus.');
+        self::assertSame(['messenger.transport.doctrine.factory', null, 0, ContainerInterface::IGNORE_ON_INVALID_REFERENCE], $container->getDefinition(RefuseTenantConnectionTransport::class)->getDecoratedService(), 'Gone where DoctrineBundle declares no Doctrine transport.');
         self::assertSame('doctrine.dbal.default_connection', $this->id($container->getDefinition(TenantDatabaseCreator::class)->getArgument(0)));
         self::assertSame('doctrine.orm.default_entity_manager', $this->id($container->getDefinition(TenantMover::class)->getArgument(2)));
 
@@ -123,6 +125,7 @@ final class PhilTenancyDatabaseBundleTest extends TestCase
         self::assertSame([TenantDatabaseRouter::class], $this->arguments($container, TenantDatabaseMiddleware::class));
         self::assertSame([$placement, $availability], $this->arguments($container, TenantAvailabilityGuard::class));
         self::assertSame([TenantContext::class, TenantAvailabilityGuard::class], $this->arguments($container, RefuseUnavailableTenantMiddleware::class));
+        self::assertSame(['.inner', 'default'], $this->arguments($container, RefuseTenantConnectionTransport::class));
         self::assertSame([$placement], $this->arguments($container, MigrationTargets::class));
         self::assertSame([MigrationTargets::class, MigrationRunner::class], $this->arguments($container, MigrateTenantDatabasesCommand::class));
         self::assertSame([$placement, TenantDatabaseCreator::class, MigrationRunner::class], $this->arguments($container, CreateTenantDatabaseCommand::class));
@@ -220,6 +223,7 @@ final class PhilTenancyDatabaseBundleTest extends TestCase
         self::assertSame('doctrine.dbal.tenants_connection', $this->id($container->getDefinition(TenantConnectionSwitch::class)->getArgument(0)));
         self::assertSame('doctrine.orm.tenants_entity_manager', $this->id($container->getDefinition(TenantMover::class)->getArgument(2)));
         self::assertSame(30, $container->getDefinition(RefuseUnavailableTenant::class)->getArgument(2));
+        self::assertSame('tenants', $container->getDefinition(RefuseTenantConnectionTransport::class)->getArgument(1));
 
         $runner = $container->getDefinition(MigrationRunner::class);
         self::assertSame(['bin/console', 'app:migrate'], $runner->getArgument(0));
