@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=adb6461f6b28fdc979ac5f2c8321b0ecb39b4f990b4cfeaaa900f018a71fb10d -->
+<!-- phil-dev source-sha256=eb710c487d8a8b3763708fd67f84a9023d5ef4d47f22d64052878e024e4bdad1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,13 +13,10 @@ La prochaine version est la 0.1.2-alpha.
 
 Développement seulement.
 
-### Sécurité
-
-- Exige Symfony UX 3.9 (`symfony/stimulus-bundle`), pour son durcissement des requêtes auxquelles les composants
-  répondent ; les versions antérieures ne sont plus acceptées.
-
 ### Modifié
 
+- Les dépendances de développement exigent Symfony UX 3.9 (`symfony/stimulus-bundle`), pour son durcissement des
+  requêtes auxquelles les composants répondent.
 - Les dépendances de développement demandent la dernière version mineure de chaque dépendance (`twig/twig` 3.31,
   `symfony/stimulus-bundle` 3.8).
 - Les dépendances de développement exigent `twig/twig` 3.31.1 ou plus récent, qui corrige les avis sur son bac à sable
