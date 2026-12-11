@@ -223,6 +223,7 @@ final class TaxExemptionOnOrderTest extends TestCase
         yield 'name too long' => [str_repeat('é', 256), []];
         yield 'line too long' => ['Boutique', [str_repeat('a', 256)]];
         yield 'line break' => ["Boutique\ndu Dé", []];
+        yield 'trailing line break' => ['Boutique', ["12 rue Principale\n"]];
         yield 'control in a line' => ['Boutique', ["12 rue\tPrincipale"]];
         yield 'invalid UTF-8' => ["Boutique \xC3", []];
     }

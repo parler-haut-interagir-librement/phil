@@ -173,7 +173,8 @@ final class ReceiptPdfTest extends TestCase
     }
 
     /**
-     * A mention longer than the page is wide goes on over the lines below.
+     * A mention longer than the margins allow goes on over the lines below, each line as long as the width between the
+     * margins allows at the size it is printed in.
      */
     public function testALongExemptionMentionIsWrapped(): void
     {
@@ -181,13 +182,19 @@ final class ReceiptPdfTest extends TestCase
         $order = Order::open('A-8', $cad);
         $order->add(Sellable::of(SellableReference::of('product', 'TEA'), 'Tea', Money::of(500, $cad), 'standard'), 1, Money::of(500, $cad));
         $order->changeBillingAddress(BillingAddress::of('Boutique'));
-        $order->exemptFromTax(TaxExemption::verified(str_repeat('9', 64), ['GST', 'QST'], new DateTimeImmutable('2026-11-01 UTC'), new DateTimeImmutable('2026-11-01 UTC')));
+        $order->exemptFromTax(TaxExemption::verified('R-1', ['GST', 'QST'], new DateTimeImmutable('2026-11-01 UTC'), new DateTimeImmutable('2026-11-01 UTC')));
         $order->place(new DateTimeImmutable('2026-11-07 UTC'));
+        $label = 'This sale is exempt from %s as the buyer gave us a proof of it at the counter of our shop on the day of the sale, and it bears the number %s';
 
-        $output = $this->readable(new ReceiptPdf(['exemption' => 'This sale is exempt from %s on the proof of exemption the buyer gave, number %s'])->render(Receipt::issue('R-8', $order, Issuer::of('Shop'), new DateTimeImmutable('2026-11-07 UTC'))));
+        $output = $this->readable(new ReceiptPdf(['exemption' => $label])->render(Receipt::issue('R-8', $order, Issuer::of('Shop'), new DateTimeImmutable('2026-11-07 UTC'))));
 
         self::assertSame(1, preg_match('/Td \((This sale is exempt[^)]*)\) Tj ET\nBT \/F2 10 Tf 54 \S+ Td \(([^)]*)\) Tj ET/', $output, $lines));
-        self::assertSame('This sale is exempt from GST, QST on the proof of exemption the buyer gave, number '.str_repeat('9', 64), $lines[1].' '.$lines[2]);
+        self::assertSame(\sprintf($label, 'GST, QST', 'R-1'), $lines[1].' '.$lines[2]);
+        $width = 612 - 54 - 54;
+        $nextWord = strtok($lines[2], ' ');
+        self::assertIsString($nextWord);
+        self::assertLessThanOrEqual($width, StandardFont::Helvetica->width($lines[1], 10));
+        self::assertGreaterThan($width, StandardFont::Helvetica->width($lines[1].' '.$nextWord, 10));
     }
 
     public function testACreditNoteIsNegativeAndTranslated(): void

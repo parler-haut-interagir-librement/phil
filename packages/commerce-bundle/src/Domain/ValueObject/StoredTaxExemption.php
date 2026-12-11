@@ -48,7 +48,7 @@ final readonly class StoredTaxExemption
 
     private static function instant(string $stored): DateTimeImmutable
     {
-        $instant = DateTimeImmutable::createFromFormat('!'.self::FORMAT, $stored);
+        $instant = DateTimeImmutable::createFromFormat(self::FORMAT, $stored);
 
         if (false === $instant || $instant->format(self::FORMAT) !== $stored) {
             throw InvalidValue::because(\sprintf('"%s" is not an instant a tax exemption was stored with.', $stored));
