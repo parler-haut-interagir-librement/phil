@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=48de8cf8a30b9dba5cd199e8283427263355d2c0740f77e2309527e2d5829592 -->
+<!-- phil-dev source-sha256=71fb6c22bf26ac6645af0f130961199c8d113f84349e43aba8696a4cf9cb8a6d -->
 # Reprises
 
 Une lecture qui échoue parce que le tiers est occupé ou brièvement injoignable peut passer un instant plus tard. Avec
@@ -38,8 +38,8 @@ Une reprise part de l'adresse qui a échoué : après une redirection, l'adresse
 
 Avant la reprise `n`, comptée à partir de 0, le client attend une part au hasard de `min(maxDelay, baseDelay × 2ⁿ)`, la
 « gigue complète » du recul exponentiel : des clients qui ont échoué ensemble ne reviennent pas tous ensemble. Le
-`Retry-After` d'une `429` ou d'une `503`, en secondes ou en date HTTP, remplace ce tirage ; celui d'une autre réponse,
-ou illisible, est ignoré.
+`Retry-After` d'une `429` ou d'une `503`, en secondes ou en date HTTP (la forme IMF-fixdate, espaces et tabulations
+autour permis), remplace ce tirage ; celui d'une autre réponse, ou illisible, est ignoré.
 
 Chaque attente compte dans `maxDuration`, la durée totale de la lecture : une attente qui finirait après elle arrête les
 reprises, et la dernière réponse, ou la dernière erreur, est celle rendue. Un `Retry-After` d'une minute sur une

@@ -121,7 +121,7 @@ final class PhilRateLimitBundleTest extends TestCase
             'lock_factory' => 'lock.factory',
             'network' => ['enabled' => true, 'ipv4_prefix' => 16],
             'limiters' => [
-                'api' => ['policy' => 'sliding_window', 'limit' => 100, 'interval' => '1 minute', 'key' => 'user_or_ip', 'amount' => 2],
+                'api' => ['policy' => 'sliding_window', 'limit' => 100, 'interval' => '1 minute', 'key' => 'user_or_ip', 'amount' => 2, 'on_store_failure' => 'auto'],
                 'my-api' => ['policy' => 'fixed_window', 'limit' => 1, 'interval' => '1 second', 'amount' => 1],
                 'refill' => ['policy' => 'token_bucket', 'limit' => 3, 'rate' => ['interval' => '1 minute']],
                 'slow' => ['policy' => 'token_bucket', 'limit' => 3, 'rate' => ['interval' => '1 minute', 'amount' => 1]],

@@ -17,8 +17,11 @@ use PHPUnit\Framework\TestCase;
 use Random\Engine;
 use Random\Randomizer;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\HttpClient\DecoratorTrait;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
+use Symfony\Contracts\HttpClient\ResponseInterface;
 
 #[CoversClass(SafeHttpClient::class)]
 final class SafeHttpClientRetryTest extends TestCase
@@ -85,6 +88,28 @@ final class SafeHttpClientRetryTest extends TestCase
         self::assertSame([200, 'body 200'], [$response->status, $response->body]);
         self::assertCount(3, $this->sent);
         self::assertSame(0.6, $this->waited());
+    }
+
+    public function testTheAnswerThatIsRetriedIsCancelled(): void
+    {
+        $inner = new class(new MockHttpClient([self::answer(503), self::answer(200)])) implements HttpClientInterface {
+            use DecoratorTrait;
+
+            /** @var list<ResponseInterface> */
+            public array $sent = [];
+
+            /**
+             * @param array<array-key, mixed> $options
+             */
+            #[Override]
+            public function request(string $method, string $url, array $options = []): ResponseInterface
+            {
+                return $this->sent[] = $this->client->request($method, $url, $options);
+            }
+        };
+        new SafeHttpClient($inner, new Limits(), self::RESOLVE, new Retries(2), $this->clock)->get('https://example.com/feed');
+
+        self::assertSame([true, false], array_map(static fn (ResponseInterface $response): mixed => $response->getInfo('canceled'), $inner->sent));
     }
 
     public function testTheLastAnswerIsReturnedOnceTheRetriesAreSpent(): void

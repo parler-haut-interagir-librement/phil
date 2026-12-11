@@ -115,6 +115,7 @@ final class CircuitTransitionsTest extends TestCase
         self::assertFalse($this->load(['circuits' => ['http.payments' => self::POLICY]])->hasDefinition(CircuitsHealthCheck::class), 'auto, without the bundle');
         self::assertFalse($this->load(['circuits' => ['http.payments' => self::POLICY], 'integrations' => ['monitoring' => 'off']], monitoring: true)->hasDefinition(CircuitsHealthCheck::class));
         self::assertTrue($this->load(['circuits' => ['http.payments' => self::POLICY], 'integrations' => ['monitoring' => 'on']], monitoring: true)->hasDefinition(CircuitsHealthCheck::class));
+        self::assertTrue($this->load(['circuits' => ['http.payments' => self::POLICY], 'integrations' => ['monitoring' => 'auto']], monitoring: true)->hasDefinition(CircuitsHealthCheck::class));
     }
 
     public function testMonitoringOnWithoutItsBundleFailsTheBuild(): void

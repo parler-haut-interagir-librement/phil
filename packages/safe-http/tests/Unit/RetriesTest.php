@@ -85,6 +85,7 @@ final class RetriesTest extends TestCase
 
         self::assertSame(4.0, $retries->delay(0, 0.5, 503, 'Thu, 10 Dec 2026 12:00:04 GMT', $now));
         self::assertSame(0.0, $retries->delay(0, 0.5, 429, 'Thu, 10 Dec 2026 11:59:00 GMT', $now));
+        self::assertSame(4.0, $retries->delay(0, 0.5, 503, " \tThu, 10 Dec 2026 12:00:04 GMT\t ", $now), 'white space around');
     }
 
     /**
@@ -95,6 +96,8 @@ final class RetriesTest extends TestCase
         $now = new DateTimeImmutable('2026-12-10 12:00:00 UTC');
 
         yield 'negative' => ['-3', $now];
+        yield 'seconds on two lines' => ["7\n", $now];
+        yield 'a date on two lines' => ["Thu, 10 Dec 2026 12:00:04 GMT\n", $now];
         yield 'fraction' => ['1.5', $now];
         yield 'too many digits' => ['1234567890', $now];
         yield 'a word' => ['soon', $now];

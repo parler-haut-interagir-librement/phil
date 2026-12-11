@@ -45,6 +45,10 @@ return [
             'LessThanOrEqualTo' => [
                 'ignoreSourceCodeByRegex' => ['if \\(\\$remaining <= 0\\) \\{'],
             ],
+            // The same for a wait against the time left: a wait exactly equal to it never happens.
+            'GreaterThanOrEqualTo' => [
+                'ignoreSourceCodeByRegex' => ['if \\(\\$wait >= \\(\\$deadline - hrtime\\(true\\)\\) / 1e9\\) \\{'],
+            ],
             // Symfony's NoPrivateNetworkHttpClient reads this option to follow redirects itself, then hands 0 to the
             // client it wraps: the mock only ever sees 0, and the redirects followed here are counted by the tests.
             'IncrementInteger' => [

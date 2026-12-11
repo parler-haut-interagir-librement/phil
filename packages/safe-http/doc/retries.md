@@ -37,8 +37,8 @@ A retry starts from the address that failed: after a redirect, the address it le
 
 Before retry `n`, counted from 0, the client waits a random share of `min(maxDelay, baseDelay × 2ⁿ)`, the "full
 jitter" of exponential backoff: clients that failed together do not all come back together. The `Retry-After` of a
-`429` or a `503`, in seconds or as an HTTP date, replaces that draw; one of another answer, or one unreadable, is
-ignored.
+`429` or a `503`, in seconds or as an HTTP date (the IMF-fixdate form, spaces and tabs around allowed), replaces that
+draw; one of another answer, or one unreadable, is ignored.
 
 Every wait counts against `maxDuration`, the whole duration of the read: a wait that would end past it ends the
 retries, and the last answer, or the last error, is the one returned. A `Retry-After` of a minute on a read of ten

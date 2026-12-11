@@ -147,7 +147,7 @@ final readonly class SafeHttpClient implements ResetInterface
         $first = $url->toString();
         $deadline = hrtime(true) + $this->limits->maxDuration * 1e9;
         $redirects = [];
-        $retries = $this->retries->allows($method, $headers) ? $this->retries->max : 0;
+        $retryable = $this->retries->allows($method, $headers);
         $retried = 0;
 
         while (true) {
@@ -167,7 +167,7 @@ final readonly class SafeHttpClient implements ResetInterface
                 $location = $answered['location'][0] ?? null;
 
                 if (null === $location || !\in_array($status, self::REDIRECTS, true)) {
-                    if ($this->waitedToRetry($retried, $retries, $deadline, $status, $answered['retry-after'][0] ?? null)) {
+                    if ($this->waitedToRetry($retryable, $retried, $deadline, $status, $answered['retry-after'][0] ?? null)) {
                         $response->cancel();
                         ++$retried;
 
@@ -185,7 +185,7 @@ final readonly class SafeHttpClient implements ResetInterface
             } catch (ExceptionInterface $exception) {
                 $failure = $this->failure($exception, $url);
 
-                if ($this->isTransient($exception, $failure) && $this->waitedToRetry($retried, $retries, $deadline)) {
+                if ($this->isTransient($exception, $failure) && $this->waitedToRetry($retryable, $retried, $deadline)) {
                     ++$retried;
 
                     continue;
@@ -301,12 +301,13 @@ final readonly class SafeHttpClient implements ResetInterface
     }
 
     /**
-     * Waits before retry `$retried` when one remains, the answer is one that is retried (a transport error when there
-     * is no status), and the wait ends before the deadline; says whether it waited.
+     * Waits before retry `$retried` when the request may be sent again, a retry remains, the answer is one that is
+     * retried (a transport error when there is no status), and the wait ends before the deadline; says whether it
+     * waited.
      */
-    private function waitedToRetry(int $retried, int $retries, float $deadline, ?int $status = null, ?string $retryAfter = null): bool
+    private function waitedToRetry(bool $retryable, int $retried, float $deadline, ?int $status = null, ?string $retryAfter = null): bool
     {
-        if ($retried >= $retries || (null !== $status && !$this->retries->retriesStatus($status))) {
+        if (!$retryable || $retried >= $this->retries->max || (null !== $status && !$this->retries->retriesStatus($status))) {
             return false;
         }
 

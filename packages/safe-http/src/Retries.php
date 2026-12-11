@@ -37,7 +37,7 @@ final readonly class Retries
     /** The IMF-fixdate of RFC 9110 § 5.6.7, always in GMT; the obsolete forms fall back to the backoff. */
     private const string HTTP_DATE = 'D, d M Y H:i:s \G\M\T';
 
-    private const string HTTP_DATE_SHAPE = '/^[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2}:\d{2} GMT$/D';
+    private const string HTTP_DATE_SHAPE = '/^[ \t]*+[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2}:\d{2} GMT[ \t]*+$/D';
 
     public function __construct(
         public int $max = 0,
@@ -105,9 +105,8 @@ final readonly class Retries
      */
     private function retryAfter(string $value, ?DateTimeImmutable $now): ?float
     {
-        $value = trim($value);
-
-        if (1 === preg_match('/^\d{1,9}$/D', $value)) {
+        // Optional white space around the value, as RFC 9110 § 5.6.3 allows it; a float cast ignores it.
+        if (1 === preg_match('/^[ \t]*+\d{1,9}[ \t]*+$/D', $value)) {
             return (float) $value;
         }
 
@@ -116,7 +115,7 @@ final readonly class Retries
             return null;
         }
 
-        $date = DateTimeImmutable::createFromFormat(self::HTTP_DATE, $value, new DateTimeZone('UTC'));
+        $date = DateTimeImmutable::createFromFormat(self::HTTP_DATE, trim($value, " \t"), new DateTimeZone('UTC'));
 
         if (false === $date) {
             return null;
