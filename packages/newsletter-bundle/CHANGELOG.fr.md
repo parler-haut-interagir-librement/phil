@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4f7e1617ac2c03c6a62ab29fb917372e91b4891b5680aa417e4d67cc5882f445 -->
+<!-- phil-dev source-sha256=2d636c32e81a86883aea5dc3fa012599cf59bf02442487dc547d2eee22fdca0d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,12 @@ La prochaine version est la 0.6.0-alpha.
 
 ### Modifié
 
+- `FetchBouncesHandler` lit la boîte des rebonds sous le verrou `phil_newsletter.bounce_mailbox`, et
+  `SendConfirmationHandler` envoie la confirmation d'un abonnement sous un verrou qui lui est propre, tous deux tirés
+  de `lock.factory` quand l'application le définit : un second *worker* qui reçoit le même message en même temps, ou
+  la commande `phil:newsletter:fetch-bounces` à côté de la planification, ne traite rien, plutôt que de compter deux
+  fois chaque rebond temporaire ou d'envoyer deux fois la confirmation. `symfony/lock` est suggéré.
+  `doc/installation.md` dit ce que fait chaque *handler* d'un message traité deux fois.
 - `SendDeliveryHandler` réserve l'envoi avant toute autre chose : quand deux *workers* reçoivent le même
   `SendDelivery`, seul celui dont la réservation aboutit le vérifie, l'envoie et le compte. Chaque issue enregistre
   l'envoi, y compris un message retenu par la fenêtre d'envoi ou le rythme, et une exception le rend tel qu'il était.

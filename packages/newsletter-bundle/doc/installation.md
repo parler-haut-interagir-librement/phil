@@ -146,6 +146,26 @@ schedule is handled once.
 A worker checks `--time-limit` between messages and never stops one under way: set it longer than the slowest handler,
 so that a worker does not restart after nearly every message.
 
+### A message handled twice
+
+Messenger delivers a message at least once: a worker stopped before it acknowledges a message hands it to another, on
+Doctrine and Redis once `redeliver_timeout` has passed, at once on RabbitMQ, where both may run together. Each handler
+of the bundle stands it:
+
+| Message | Handled twice |
+|---|---|
+| `SendCampaign` | Each delivery is created once, under an identifier drawn from the campaign and the subscriber: a second pass queues nothing |
+| `SendDelivery` | The delivery is claimed before it is sent: only one worker sends it |
+| `DeliverAudienceWebhook` | Every attempt of an event carries the same `webhook-id`, by which the receiver drops a duplicate |
+| `FetchBounces` | Read under the lock `phil_newsletter.bounce_mailbox`: a second reader handles nothing, rather than counting each soft bounce twice |
+| `SendConfirmation` | Sent under a lock of its subscription: of two workers at once, one sends nothing; a message delivered again after the email left sends it again, with the same `Message-ID` |
+| `DispatchDueCampaigns` | A started campaign is no longer due; of two workers at once, the second cannot create the same send run, fails, and finds the campaign started when it retries |
+
+The two locks are taken from `lock.factory` when the application defines it, without waiting: install `symfony/lock`,
+and give it a store every worker shares, such as Redis or the database, when the workers run on several hosts. Set the
+`redeliver_timeout` of the `newsletter` transport above the longest `SendCampaign`, which resolves the whole segment
+before its last batch.
+
 ### The state of the schedule
 
 The bundle prepends `stateful: true` and `process_only_last_missed_run: true` to `scheduler.schedules.newsletter`. The

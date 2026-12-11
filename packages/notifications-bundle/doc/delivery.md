@@ -160,6 +160,11 @@ The store must be shared by every server, or each server would send once. A `cac
 filesystem, APCu, array or system adapter of `symfony/cache`, as `cache.app` is by default — is refused in the prod
 environment, unless `delivery.single_server` is `true`. The lock store of `lock_factory` must be shared as well.
 
+Enable `delivery.dedupe` as soon as a worker handles the notifications. Messenger delivers a message at least once: a
+worker stopped before it acknowledges `SendNotification` hands it to another, and without the window each recipient
+gets the notification again. The broadcast channels are outside the window: a `SendNotification` delivered again after
+its broadcast posts it again.
+
 ## The rate limit
 
 Each recipient gets a limited number of notifications outside the centre, counted by a limiter of

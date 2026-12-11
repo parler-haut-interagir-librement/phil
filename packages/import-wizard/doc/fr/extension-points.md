@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c11301303bb0dd2f7edc2aec9ddda11d22c43eef75f355928b6d1f2ffd131b25 -->
+<!-- phil-dev source-sha256=be2fbde304878453ed956f977e8368ef106f0d3b73244618fd6d4da74a461366 -->
 # Points d'extension
 
 La bibliothèque en est à ses versions `0.x` : les ports, les objets-valeurs et les exceptions peuvent changer dans une
@@ -130,6 +130,45 @@ Pour les *workers* :
 
 ```sh
 php bin/console messenger:consume import --time-limit=3600
+```
+
+### Une importation traitée deux fois
+
+Messenger livre un message au moins une fois. Un *worker* arrêté pendant une importation n'acquitte jamais son message,
+qui passe à un autre *worker* : sur Doctrine et Redis une fois `redeliver_timeout` écoulé, tout de suite sur RabbitMQ.
+Une importation plus longue que `redeliver_timeout` est même confiée à un second *worker* pendant que le premier
+l'écrit encore. `Importer::commit()` vérifie le plan, pas s'il a déjà été écrit : le *handler* du message d'importation
+s'en garde donc :
+
+- fixez le `redeliver_timeout` du transport des importations au-dessus de la plus longue importation ;
+- prenez un verrou de `symfony/lock` nommé d'après l'importation, sans attente, pour qu'un doublon qui tourne en même
+  temps n'écrive rien, avec une durée de vie au-dessus de la plus longue importation ;
+- marquez l'importation faite une fois confirmée, et vérifiez la marque d'abord, pour qu'un message livré de nouveau
+  plus tard n'écrive rien non plus ; une cible qui écrit chaque enregistrement sous un identifiant tiré de la ligne
+  supporte le reste.
+
+```php
+use Symfony\Component\Lock\LockFactory;
+
+public function __invoke(RunImport $message): void
+{
+    $lock = $this->locks->createLock('import.'.$message->importId, 3600.0);
+
+    if (!$lock->acquire()) {
+        return; // another worker runs this import
+    }
+
+    try {
+        if ($this->imports->isDone($message->importId)) {
+            return;
+        }
+
+        $result = $this->importer->commit($this->plans->of($message->importId), $this->target, $message->fingerprint);
+        $this->imports->done($message->importId, $result);
+    } finally {
+        $lock->release();
+    }
+}
 ```
 
 ## Les cibles à écrire

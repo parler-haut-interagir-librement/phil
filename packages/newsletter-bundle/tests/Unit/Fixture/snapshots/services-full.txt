@@ -160,6 +160,7 @@ Phil\NewsletterBundle\Application\Handler\FetchBouncesHandler
     ]
   argument 0: @Phil\NewsletterBundle\Application\Contract\BounceMailbox
   argument 1: @Phil\NewsletterBundle\Application\Bounces\BounceHandler
+  argument 2: @lock.factory (null on invalid)
 Phil\NewsletterBundle\Application\Handler\NewsletterSchedule
   class: (none)
   public: no
@@ -201,6 +202,7 @@ Phil\NewsletterBundle\Application\Handler\SendConfirmationHandler
   argument 10: @clock
   argument 11: NULL
   argument 12: @logger (null on invalid)
+  argument 13: @lock.factory (null on invalid)
 Phil\NewsletterBundle\Application\Handler\SendDeliveryHandler
   class: (none)
   public: no

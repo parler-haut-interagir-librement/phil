@@ -27,6 +27,8 @@ use Phil\NewsletterBundle\Domain\Model\Template;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\LockInterface;
 use Symfony\Component\Mailer\Transport\TransportInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Symfony\Component\Messenger\Exception\RecoverableMessageHandlingException;
@@ -48,6 +50,10 @@ use Twig\Environment;
  * thrown, and Messenger retries the `SendConfirmation` message, which carries identifiers only. A transport past the
  * limit of its own rate limiter throws a `RecoverableMessageHandlingException` instead, whose delay is the limiter's:
  * Messenger tries the message again once the limiter allows it, whatever its retry strategy.
+ *
+ * With a `LockFactory`, the confirmation of one subscription is sent under a lock: of two workers handed the same
+ * message at once, by a redelivery or a duplicate, the one that finds it held sends nothing. A message delivered again
+ * after the email left still sends it a second time, with the same `Message-ID`.
  */
 #[AsMessageHandler]
 final readonly class SendConfirmationHandler
@@ -57,6 +63,10 @@ final readonly class SendConfirmationHandler
     public const string BUILT_IN = '@PhilNewsletter/email/confirmation.html.twig';
 
     public const int LIFETIME = 604_800;
+
+    public const string LOCK = 'phil_newsletter.confirmation.';
+
+    private const float LOCK_TTL = 60.0;
 
     private LoggerInterface $logger;
 
@@ -74,11 +84,27 @@ final readonly class SendConfirmationHandler
         private ClockInterface $clock,
         private ?MailDomainResolver $mailDomains = null,
         ?LoggerInterface $logger = null,
+        private ?LockFactory $locks = null,
     ) {
         $this->logger = $logger ?? new NullLogger();
     }
 
     public function __invoke(SendConfirmation $message): void
+    {
+        $lock = $this->locks?->createLock(self::LOCK.hash('sha256', $message->subscriberId.'|'.$message->listId), self::LOCK_TTL);
+
+        if ($lock instanceof LockInterface && !$lock->acquire()) {
+            return;
+        }
+
+        try {
+            $this->confirm($message);
+        } finally {
+            $lock?->release();
+        }
+    }
+
+    private function confirm(SendConfirmation $message): void
     {
         $subscriber = $this->subscribers->get($message->subscriberId);
         $list = $this->lists->get($message->listId);

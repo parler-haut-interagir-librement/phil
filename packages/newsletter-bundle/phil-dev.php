@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Phil\NewsletterBundle\Application\Handler\SendConfirmationHandler;
+
 /*
  * What phil/dev-tools reads of this package: its paths and its exceptions to the shared configurations.
  */
@@ -142,6 +144,14 @@ return [
                 'ignoreSourceCodeByRegex' => [
                     'return array_map\\(Sql::string\\(\\.\\.\\.\\), \\$query->executeQuery\\(\\)->fetchFirstColumn\\(\\)\\);',
                 ],
+            ],
+            // A Symfony lock releases itself when it is destroyed, at the return of the handler or on an exception: the
+            // release in `finally` only says when, and no one can observe the difference.
+            'MethodCallRemoval' => [
+                'ignore' => [SendConfirmationHandler::class.'::__invoke'],
+            ],
+            'UnwrapFinally' => [
+                'ignore' => [SendConfirmationHandler::class.'::__invoke'],
             ],
         ],
     ],

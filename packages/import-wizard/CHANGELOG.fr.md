@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0473252de7823b15cae9f2c9b42204b5c099fcfcff540800d17fb5ea346c38e9 -->
+<!-- phil-dev source-sha256=176adee22210e6026f2a00c49b8e6dcd01a092385c70d686391c7bfb2d8f2ea5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,9 @@ La prochaine version est la 0.2.1-alpha.
 
 ### Modifié
 
+- `doc/extension-points.md` dit comment le *handler* d'une importation se garde d'un message traité deux fois : un
+  `redeliver_timeout` au-dessus de la plus longue importation, un verrou de `symfony/lock` nommé d'après l'importation,
+  et une marque des importations faites.
 - `doc/extension-points.md` explique comment confier une longue importation à un *worker* Messenger : un message par
   importation, les messages qu'une cible met en file pour ses enregistrements distribués par lots par
   `BatchDispatcher`, et plusieurs *workers* sur un transport à eux plutôt que `messenger:consume --concurrency`.

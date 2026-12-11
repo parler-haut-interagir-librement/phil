@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=15f67365bea3c8121addc49833804935d8c7328f4b4b0ca571481bb27880bca7 -->
+<!-- phil-dev source-sha256=2cbd1ad4aac1093fb7fba7f7bb35dc97a76a0021a5037865308e115f7cbcfd07 -->
 # Installation
 
 ```sh
@@ -149,6 +149,26 @@ tic de l'horaire soit traité une fois.
 
 Un *worker* vérifie `--time-limit` entre les messages et n'arrête jamais un message en cours : fixez-le plus long que le
 gestionnaire le plus lent, pour qu'un *worker* ne redémarre pas après presque chaque message.
+
+### Un message traité deux fois
+
+Messenger livre un message au moins une fois : un *worker* arrêté avant d'acquitter un message le passe à un autre, sur
+Doctrine et Redis une fois `redeliver_timeout` écoulé, tout de suite sur RabbitMQ, où les deux peuvent tourner
+ensemble. Chaque *handler* du paquet le supporte :
+
+| Message | Traité deux fois |
+|---|---|
+| `SendCampaign` | Chaque envoi est créé une seule fois, sous un identifiant tiré de la campagne et de l'abonné : un second passage ne met rien en file |
+| `SendDelivery` | L'envoi est réservé avant d'être fait : un seul *worker* l'envoie |
+| `DeliverAudienceWebhook` | Chaque tentative d'un événement porte le même `webhook-id`, par lequel le destinataire écarte un doublon |
+| `FetchBounces` | Lue sous le verrou `phil_newsletter.bounce_mailbox` : un second lecteur ne traite rien, plutôt que de compter deux fois chaque rebond temporaire |
+| `SendConfirmation` | Envoyée sous un verrou de son abonnement : de deux *workers* en même temps, l'un n'envoie rien ; un message livré de nouveau après le départ du courriel l'envoie encore, avec le même `Message-ID` |
+| `DispatchDueCampaigns` | Une campagne lancée n'est plus due ; de deux *workers* en même temps, le second ne peut pas créer la même exécution d'envoi, échoue, et trouve la campagne lancée à sa nouvelle tentative |
+
+Les deux verrous viennent de `lock.factory` quand l'application le définit, sans attente : installez `symfony/lock`, et
+donnez-lui un stockage que tous les *workers* partagent, comme Redis ou la base de données, quand ils tournent sur
+plusieurs hôtes. Fixez le `redeliver_timeout` du transport `newsletter` au-dessus du plus long `SendCampaign`, qui
+résout tout le segment avant son dernier lot.
 
 ### L'état de la planification
 

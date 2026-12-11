@@ -23,6 +23,8 @@ The next version is 0.6.0-alpha.
 
 ### Changed
 
+- `doc/delivery.md` asks for `delivery.dedupe` as soon as a worker handles the notifications, since Messenger may
+  deliver a `SendNotification` twice, and says that the broadcast channels stay outside its window.
 - `NotificationRepository::markDigested()` marks only the notifications no digest holds yet, and returns their
   identifiers; it returned nothing. A digest marks its notifications before the email goes, holds only those it marked,
   and gives them back when the sender throws: when two digests of the same recipient are built at once — two workers
