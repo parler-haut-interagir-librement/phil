@@ -204,6 +204,15 @@ final class PhilWebmentionBundleTest extends TestCase
         self::assertFalse($this->load([], ['PhilCommentsBundle' => 'x'])->hasDefinition(RepliesAsComments::class));
     }
 
+    public function testABundleListThatIsNoListRegistersNoIntegration(): void
+    {
+        $container = new ContainerBuilder();
+        $container->setParameter('kernel.bundles', 'PhilModerationBundle');
+        $this->extension()->load([], $container);
+
+        self::assertFalse($container->hasDefinition(MentionTarget::class));
+    }
+
     public function testTheSubjectsNeedTheCommentsBundle(): void
     {
         $this->expectExceptionObject(new LogicException('"phil_webmention.comments.subjects" turns replies into comments of phil/comments-bundle: register its bundle, or leave the option out.'));

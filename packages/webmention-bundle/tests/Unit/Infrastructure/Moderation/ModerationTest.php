@@ -80,7 +80,7 @@ final class ModerationTest extends TestCase
 
     public function testTheTitleIsCutToWhatTheQueueKeeps(): void
     {
-        $this->store->save(Web::mention('https://source.example/'.str_repeat('a', 300))->verified(MentionKind::Mention, null, '', null, false, Web::at()));
+        $this->store->save(Web::mention('https://source.example/'.str_repeat('%C3%A9', 300))->verified(MentionKind::Mention, null, '', null, false, Web::at()));
 
         self::assertSame(TargetView::MAX_TITLE_LENGTH, mb_strlen((string) $this->target->describe(Web::ID)?->title));
     }

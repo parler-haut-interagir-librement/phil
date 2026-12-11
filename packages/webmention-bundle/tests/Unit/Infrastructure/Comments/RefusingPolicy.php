@@ -11,10 +11,15 @@ use Phil\CommentsBundle\Domain\Model\Thread;
 use Phil\Resource\ResourceReference;
 
 /**
- * A policy of an application that lets nobody comment.
+ * A policy of an application that lets nobody comment, or only that one author not.
  */
-final class RefusingPolicy implements CommentPolicy
+final readonly class RefusingPolicy implements CommentPolicy
 {
+    public function __construct(
+        private ?ResourceReference $refused = null,
+    ) {
+    }
+
     #[Override]
     public function mayRead(ResourceReference $reader, ResourceReference $subject): bool
     {
@@ -24,7 +29,7 @@ final class RefusingPolicy implements CommentPolicy
     #[Override]
     public function mayComment(ResourceReference $author, ResourceReference $subject): bool
     {
-        return false;
+        return $this->refused instanceof ResourceReference && !$author->equals($this->refused);
     }
 
     #[Override]

@@ -47,9 +47,9 @@ final class RepliesAsCommentsTest extends TestCase
         $this->logger = new RecordedLogs();
     }
 
-    private function bridge(?ResourceReference $subject = null, bool $mayComment = true): RepliesAsComments
+    private function bridge(?ResourceReference $subject = null, bool $mayComment = true, ?ResourceReference $refused = null, bool $logged = true): RepliesAsComments
     {
-        $policy = $mayComment ? new DefaultCommentPolicy() : new RefusingPolicy();
+        $policy = $mayComment && !$refused instanceof ResourceReference ? new DefaultCommentPolicy() : new RefusingPolicy($refused);
         $comments = new Comments($this->threads, $this->comments, new MockClock(Web::at()), $policy, fn (): string => 'id-'.++$this->ids);
         $subjects = new readonly class($subject ?? ResourceReference::of('page', '42')) implements CommentSubjects {
             public function __construct(
@@ -64,7 +64,7 @@ final class RepliesAsCommentsTest extends TestCase
             }
         };
 
-        return new RepliesAsComments($this->store, $comments, $subjects, $this->logger);
+        return new RepliesAsComments($this->store, $comments, $subjects, $logged ? $this->logger : null);
     }
 
     private function reply(string $letter, ?string $parent = null, string $content = 'Hello', string $target = Web::TARGET, MentionKind $kind = MentionKind::Reply): Mention
@@ -190,6 +190,23 @@ final class RepliesAsCommentsTest extends TestCase
     {
         self::assertNull($this->show($this->bridge(mayComment: false), $this->reply('a')));
         self::assertSame([['warning', 'A Webmention reply could not become a comment: it stays a mention.', ['mention' => str_repeat('a', 32), 'reason' => 'The policy does not allow to comment on this resource.']]], $this->logger->records);
+    }
+
+    public function testARefusalWithoutLoggerIsSilent(): void
+    {
+        self::assertNull($this->show($this->bridge(mayComment: false, logged: false), $this->reply('a')));
+        self::assertSame([], $this->logger->records);
+    }
+
+    public function testARefusedParentLeavesItsRepliesWhereTheyAre(): void
+    {
+        $bridge = $this->bridge(refused: ResourceReference::of('webmention', str_repeat('a', 32)));
+        $child = $this->show($bridge, $this->reply('b', 'a'));
+
+        self::assertNull($this->show($bridge, $this->reply('a')));
+        self::assertSame($child, $this->store->find(str_repeat('b', 32))?->comment);
+        $this->assertInstanceOf(CommentLink::class, $child);
+        self::assertNotNull($this->comment($child));
     }
 
     public function testAWithdrawnReplyLosesItsComment(): void

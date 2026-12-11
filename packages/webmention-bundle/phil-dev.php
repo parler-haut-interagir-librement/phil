@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
+use Phil\WebmentionBundle\Application\Mentions;
 use Phil\WebmentionBundle\Application\Sending\Sender;
 use Phil\WebmentionBundle\Application\Source\SourcePage;
 use Phil\WebmentionBundle\Application\Verifier;
+use Phil\WebmentionBundle\Infrastructure\Comments\RepliesAsComments;
 
 /*
  * What the shared development tooling reads of this package: its paths and its exceptions to the shared
@@ -55,6 +57,15 @@ return [
             // same values.
             'PregMatchRemoveFlags' => [
                 'ignore' => [SourcePage::class.'::published'],
+            ],
+            // `$placed` is read by isset() only: a mention marked false is as placed as one marked true.
+            'TrueValue' => [
+                'ignore' => [Mentions::class.'::branch'],
+            ],
+            // The comment just written is the newest of its discussion: keeping only the author's is a guard should
+            // comments-bundle ever order them otherwise, not a different result.
+            'UnwrapArrayFilter' => [
+                'ignore' => [RepliesAsComments::class.'::write'],
             ],
         ],
     ],
