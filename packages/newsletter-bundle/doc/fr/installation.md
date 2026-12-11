@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4ff43f91fe8165282f6130b64791681c3bc96bb34ebe3ea5256bad20d52b4803 -->
+<!-- phil-dev source-sha256=15f67365bea3c8121addc49833804935d8c7328f4b4b0ca571481bb27880bca7 -->
 # Installation
 
 ```sh
@@ -133,6 +133,11 @@ php bin/console messenger:consume newsletter scheduler_newsletter --time-limit=3
 
 `NEWSLETTER_CONFIRMATION_TRANSPORT_DSN` nomme une autre file du même serveur, comme
 `doctrine://default?queue_name=newsletter_confirmation`, ou un serveur à part.
+
+Une campagne met ses messages en file par lots de 500 (`BatchDispatcher`), en une requête par lot sur les transports
+qui envoient plusieurs messages à la fois : Doctrine, Redis, AMQP et Amazon SQS. Sur Doctrine et SQLite, 2 500 messages
+prennent environ 50 ms par lots contre environ 1 s un à un (`QueueingBench`). Un autre transport les reçoit un à un,
+comme avant.
 
 Pour envoyer une campagne plus vite, lancez plusieurs *workers* sur `newsletter` plutôt que
 `messenger:consume --concurrency` : une livraison est un travail court, un courriel remis au transport du mailer, et

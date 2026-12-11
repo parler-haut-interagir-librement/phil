@@ -131,6 +131,10 @@ php bin/console messenger:consume newsletter scheduler_newsletter --time-limit=3
 `NEWSLETTER_CONFIRMATION_TRANSPORT_DSN` names another queue of the same server, such as
 `doctrine://default?queue_name=newsletter_confirmation`, or a server of its own.
 
+A campaign queues its messages by batches of 500 (`BatchDispatcher`), in one request per batch on the transports that
+send several messages at once: Doctrine, Redis, AMQP and Amazon SQS. On Doctrine and SQLite, 2,500 messages take about
+50 ms by batches against about 1 s one by one (`QueueingBench`). Another transport receives them one by one, as before.
+
 To send a campaign faster, run several workers on `newsletter` rather than `messenger:consume --concurrency`: a
 delivery is short work, one email handed to the mailer's transport, and with messages that short, the parent process
 of `--concurrency`, which takes each message from the transport and hands it to a child, becomes the slowest step. The

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7861cfdb6c123efa632d1f5f0d7b0ad272fcac9461967851963bb4acc583b0eb -->
+<!-- phil-dev source-sha256=fbeba5648f5d7a034ad6a66292c3f32c993463554d753d809139121061655da2 -->
 # Campagnes
 
 Une `Campaign` est un message à une liste, ou à un segment de celle-ci : un sujet, un préentête — la ligne que les
@@ -103,9 +103,16 @@ Envoyer une campagne démarre une exécution d'envoi et envoie un message `SendC
 l'exécution. Son *handler* demande les destinataires au `SegmentResolver` — chaque abonné de la liste qui peut recevoir,
 lu par pages de 500 — et crée un envoi par destinataire, sous l'exécution, dont l'identifiant est tiré de la campagne et
 de l'abonné, de sorte que traiter le message de nouveau ne met rien en file deux fois et qu'aucune exécution ultérieure
-de la campagne n'envoie deux fois au même destinataire ; chaque nouvel envoi reçoit un message `SendDelivery`. Une fois
+de la campagne n'envoie deux fois au même destinataire ; chaque nouvel envoi reçoit un message `SendDelivery`. Les
+messages partent par lots de 500 par le `BatchDispatcher` de Messenger : un transport qui envoie plusieurs messages à
+la fois — Doctrine, Redis, AMQP, Amazon SQS — fait une requête par lot plutôt qu'une par destinataire. Une fois
 qu'ils sont tous en file, l'exécution garde leur nombre. La planification `newsletter` démarre les campagnes planifiées
 chaque minute.
+
+Quand le transport refuse un lot, le *handler* échoue et Messenger réessaie `SendCampaign` : les envois déjà créés ne
+sont pas remis en file deux fois, de sorte que ceux du lot refusé attendent sans message, et l'exécution n'est jamais
+terminée. Mettez l'exécution en pause, puis reprenez-la : `SendRuns::resume()` remet en file chaque envoi qu'elle
+retient et qui reste à faire.
 
 Chaque `SendDelivery` vérifie de nouveau l'abonné : celui qui a quitté la liste, s'est mis en pause, a rebondi ou s'est
 plaint entre-temps est ignoré, tout comme tout le monde quand la campagne a été annulée. Hors de la fenêtre d'envoi du
@@ -164,7 +171,7 @@ rebonds et les plaintes d'un envoi viennent de la boîte des rebonds ou du webho
 une seule fois.
 
 Une exécution en pause n'envoie rien : chacun de ses messages qu'un *worker* reçoit reste en file. Rien ne la reprend
-sauf un opérateur : `SendRuns::resume()` remet en file ce que l'exécution retient, en file ou en échec, par pages de
+sauf un opérateur : `SendRuns::resume()` remet en file ce que l'exécution retient, en file ou en échec, par lots de
 500, distribue `SendRunResumed`, et le disjoncteur compte à partir de là. Il n'y a ni reprise automatique, ni montée
 progressive du rythme après elle, ni essai sur une partie du public avant le reste : une application qui les veut les
 construit sur ces services. `SendRuns::pause()` retient pour un opérateur une exécution en cours, avec la raison

@@ -6,6 +6,16 @@ All notable changes to `phil/import-wizard` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha.
+
+### Changed
+
+- `doc/extension-points.md` tells how to hand a long import to a Messenger worker: one message per import, the
+  messages a target queues for its records dispatched by batches through `BatchDispatcher`, and several workers on a
+  transport of their own rather than `messenger:consume --concurrency`.
+
 ## 0.2.0-alpha - 2026-12-08
 
 ### Security

@@ -20,6 +20,7 @@ use Phil\NewsletterBundle\Domain\Model\Campaign;
 use Phil\NewsletterBundle\Domain\Model\SendRun;
 use Phil\NewsletterBundle\Domain\ValueObject\BreakerPolicy;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\Messenger\BatchDispatcher;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
@@ -32,7 +33,7 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  */
 final readonly class SendRuns
 {
-    /** The deliveries queued again at a time, when a run is resumed. */
+    /** The deliveries queued at a time, in one batch of messages: when a campaign is sent and when a run is resumed. */
     public const int PAGE = 500;
 
     /**
@@ -158,15 +159,13 @@ final readonly class SendRuns
         }
 
         $this->events->dispatch(new SendRunResumed($run->id, $run->campaignId, $this->clock->now()));
+        $batches = new BatchDispatcher($this->bus);
         $after = null;
 
         do {
             $ids = $this->deliveries->pendingOfRun($run->id, $after, self::PAGE);
-
-            foreach ($ids as $id) {
-                $this->bus->dispatch(new SendDelivery($id));
-                $after = $id;
-            }
+            $batches->dispatch(array_map(static fn (string $id): SendDelivery => new SendDelivery($id), $ids));
+            $after = array_last($ids);
         } while (self::PAGE === \count($ids));
 
         $this->settle($run);

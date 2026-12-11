@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=380b23800cb388b7021a0842e9b9f24c490f82e3ef60a27b4f6eac59b96b5afb -->
+<!-- phil-dev source-sha256=c11301303bb0dd2f7edc2aec9ddda11d22c43eef75f355928b6d1f2ffd131b25 -->
 # Points d'extension
 
 La bibliothèque en est à ses versions `0.x` : les ports, les objets-valeurs et les exceptions peuvent changer dans une
@@ -91,6 +91,46 @@ public function current(string $type, array $keys): array
 Une cible écrit un lot dans une seule transaction quand elle le peut. L'importeur l'appelle depuis la requête ou le
 *worker* qui confirme l'importation ; une longue importation est confiée à un *worker* par l'application, avec
 l'identifiant du fichier stocké et celui de l'empreinte confirmée, jamais avec les lignes.
+
+## Une importation dans un *worker*
+
+L'application confie une longue importation à Messenger en un seul message, avec l'identifiant du fichier stocké et
+l'empreinte confirmée. Son *handler* planifie le fichier de nouveau et passe cette empreinte à `Importer::commit()`, qui
+refuse un plan qui a changé depuis l'aperçu.
+
+Une cible qui met un message en file pour chaque enregistrement qu'elle écrit — le courriel de bienvenue de chaque
+personne créée, par exemple — distribue ceux d'un lot ensemble par le `BatchDispatcher` de Messenger, plutôt qu'un
+`dispatch()` par enregistrement : les transports qui envoient plusieurs messages à la fois, Doctrine, Redis, AMQP et
+Amazon SQS, font alors une requête par lot. Sur Doctrine et SQLite, 2 500 messages prennent environ 50 ms par lots
+contre environ 1 s un à un (`QueueingBench` de `phil/newsletter-bundle`).
+
+```php
+use Symfony\Component\Messenger\BatchDispatcher;
+
+public function write(Batch $batch): array
+{
+    [$created, $errors] = $this->people->write($batch->rows);
+    new BatchDispatcher($this->bus)->dispatch(array_map(static fn (string $id): WelcomePerson => new WelcomePerson($id), $created));
+
+    return $errors;
+}
+```
+
+Pour les *workers* :
+
+- Donnez aux importations un transport à elles, à part des messages courts qu'une personne attend : une importation de
+  20 000 lignes occupe son *worker* pendant des minutes.
+- Pour mener plus d'importations à la fois, lancez plusieurs *workers* sur ce transport plutôt que
+  `messenger:consume --concurrency`. Dans Symfony 8.2.0, le processus parent de `--concurrency` attend un enfant occupé
+  à chacun de ses vidages, de sorte qu'un *handler* de plus de 15 secondes environ le gèle jusqu'à sa fin
+  (symfony/symfony#68459) ; et les messages d'un *handler* qui travaille par lots vont tous au même enfant, qui n'y
+  gagne rien.
+- Fixez `--time-limit` plus long que l'importation la plus lente : un *worker* le vérifie entre les messages, jamais
+  pendant l'un d'eux.
+
+```sh
+php bin/console messenger:consume import --time-limit=3600
+```
 
 ## Les cibles à écrire
 

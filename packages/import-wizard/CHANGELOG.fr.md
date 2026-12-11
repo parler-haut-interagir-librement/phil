@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fd1645d973b08c8d676bc83ca150f3070ee8f7180ffa0c044729f0c27512b49d -->
+<!-- phil-dev source-sha256=0473252de7823b15cae9f2c9b42204b5c099fcfcff540800d17fb5ea346c38e9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,15 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.0-alpha.
+La prochaine version est la 0.2.1-alpha.
+
+### Modifié
+
+- `doc/extension-points.md` explique comment confier une longue importation à un *worker* Messenger : un message par
+  importation, les messages qu'une cible met en file pour ses enregistrements distribués par lots par
+  `BatchDispatcher`, et plusieurs *workers* sur un transport à eux plutôt que `messenger:consume --concurrency`.
+
+## 0.2.0-alpha - 2026-12-08
 
 ### Sécurité
 

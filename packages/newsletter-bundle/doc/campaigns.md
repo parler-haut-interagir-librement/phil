@@ -98,8 +98,14 @@ Sending a campaign starts a send run and sends a `SendCampaign` message that nam
 handler asks the `SegmentResolver` for the recipients — every subscriber of the list who may receive, read in pages of
 500 — and creates one delivery per recipient, under the run, whose id is drawn from the campaign and the subscriber, so
 that handling the message again queues nothing twice and no later run of the campaign sends twice to one recipient;
-each new delivery gets a `SendDelivery` message. Once they are all queued, the run keeps how many it holds. The
+each new delivery gets a `SendDelivery` message. The messages leave by batches of 500 through Messenger's
+`BatchDispatcher`: a transport that sends several messages at once — Doctrine, Redis, AMQP, Amazon SQS — makes one
+request per batch rather than one per recipient. Once they are all queued, the run keeps how many it holds. The
 schedule `newsletter` starts the scheduled campaigns every minute.
+
+When the transport refuses a batch, the handler fails and Messenger retries `SendCampaign`: the deliveries already
+created are not queued twice, so those of the refused batch wait without a message, and the run is never completed.
+Pause the run, then resume it: `SendRuns::resume()` queues again every delivery it holds that is still to send.
 
 Each `SendDelivery` checks the subscriber again: one who left the list, paused, bounced or complained since is
 skipped, and so is everyone when the campaign was cancelled. Outside the profile's send window, the message is sent
@@ -152,7 +158,7 @@ refused nothing, and counts in none of them. `SendRunPaused` is dispatched with 
 mailbox or the provider's webhook, and each is counted once.
 
 A paused run sends nothing: each of its messages a worker receives is left queued. Nothing resumes it but an operator:
-`SendRuns::resume()` queues again what the run holds, queued or failed, in pages of 500, dispatches `SendRunResumed`,
+`SendRuns::resume()` queues again what the run holds, queued or failed, by batches of 500, dispatches `SendRunResumed`,
 and the breaker counts from there. There is no automatic resumption, no ramp of the pace after it, and no test of a
 part of the audience before the rest: an application that wants them builds them on these services. `SendRuns::pause()`
 holds a running run for an operator, with the reason `operator`; `cancel()` ends a running or paused run and skips
