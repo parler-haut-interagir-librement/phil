@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ba9d2734bc88ae679672c418d598718dd4e37cf4003de5c4dbb5a3ce45f75c81 -->
+<!-- phil-dev source-sha256=b7c517ddb7bf76a9f9cfe6ae6b675e005cfc88ed00916f4e7e4ca00cab41ad76 -->
 # Clés
 
 Une clé, c'est pour qui compte une requête. Un limiteur nomme sa stratégie par défaut avec `key` ; une règle en nomme
@@ -10,11 +10,28 @@ une autre avec la sienne.
 | `user` | `user:` et le HMAC-SHA-256 de l'identifiant de l'utilisateur connecté, normalisé ; aucune clé sans utilisateur |
 | `user_or_ip` | La clé `user`, sinon la clé `ip` |
 | `ip_route` | `ip_route:` et le HMAC-SHA-256 de la clé `ip` et du nom de la route, ou de son chemin sans route |
+| `token` | `token:` et le HMAC-SHA-256 du jeton porteur de `Authorization`, sa casse gardée ; pas de clé sans jeton porteur |
 | un identifiant de service | Ce que retourne `KeyResolver::keyOf()` du service |
 
-Les empreintes ont pour clé `secret`, le secret de l'application par défaut : le stockage ne contient jamais une adresse
-ni un courriel, et un même client donne la même clé d'une requête à l'autre. Changer le secret fait repartir chaque
-décompte à zéro.
+Les empreintes ont pour clé `secret`, le secret de l'application par défaut : le stockage ne contient jamais une adresse,
+un courriel ni un jeton, et un même client donne la même clé d'une requête à l'autre. Changer le secret fait repartir
+chaque décompte à zéro.
+
+## Jetons d'accès
+
+La stratégie `token` compte une application ou un appareil par le jeton d'accès qu'il envoie en `Authorization: Bearer`
+(RFC 6750), haché tel quel : un jeton est opaque, et sa casse compte. Elle lit l'en-tête avant le pare-feu, si bien
+qu'elle compte un jeton valide ou non ; un client qui invente un nouveau jeton à chaque requête lui échappe. Associez une
+règle `token` à une règle `ip` :
+
+```yaml
+phil_rate_limit:
+    limiters:
+        api_token: { policy: sliding_window, limit: 600, interval: '1 minute', key: token }
+        api_ip: { policy: sliding_window, limit: 1200, interval: '1 minute', key: ip }
+```
+
+Avec `phil/api-keys-bundle`, préférez sa propre clé, qui compte le jeton que le pare-feu a authentifié.
 
 ## Identifiants normalisés
 

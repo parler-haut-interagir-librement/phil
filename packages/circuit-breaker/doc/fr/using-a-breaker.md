@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c29bd4b1efff15f09105c1e29f1cec142671b074835bded76156012578e0f72e -->
+<!-- phil-dev source-sha256=d53a4de732abf1b6bf32507732a1a16468a548d83f11f5f42f64bc8ea1d5603e -->
 # Utiliser un disjoncteur
 
 ## Les appels à un tiers
@@ -63,6 +63,36 @@ monotone comme `hrtime()`, permet à une politique avec un seuil de lenteur de c
 
 Un circuit forcé ouvert par son forçage est indisponible quoi que disent ses compteurs, et n'inscrit rien : ses
 compteurs reprennent là où ils étaient quand le forçage est levé.
+
+## Les changements d'un circuit
+
+Avec un répartiteur PSR-14 en dernier argument, un disjoncteur distribue chaque changement de son circuit une fois le
+nouvel état enregistré, pour qu'un repli ne tourne jamais des jours sans être vu :
+
+| Événement | Quand | `previous` |
+|---|---|---|
+| `CircuitOpened` | Les échecs ou les appels lents atteignent leur taux, ou un appel d'essai échoue | `closed` ou `half_open` |
+| `CircuitHalfOpened` | La durée d'ouverture est écoulée : des appels d'essai passent | `open` |
+| `CircuitClosed` | Assez d'appels d'essai ont réussi | `half_open` |
+
+Chacun est un `CircuitTransition`, avec la `key` du circuit, son nouvel état `state`, son état précédent `previous` et
+l'instant `at`, selon l'horloge du disjoncteur. Un écouteur de l'interface entend les trois :
+
+```php
+use Phil\CircuitBreaker\Event\CircuitTransition;
+
+$breaker = new CircuitBreaker($key, $policy, $store, $override, $clock, $dispatcher);
+
+$listener = static function (CircuitTransition $transition) use ($logger): void {
+    $logger->warning('The circuit {circuit} is {state}.', ['circuit' => $transition->key->value, 'state' => $transition->state->value]);
+};
+```
+
+Un changement que seul le temps cause, un circuit ouvert qui passe en demi-ouverture, est distribué par l'appel qui
+l'enregistre : le premier `isAvailable()`, `state()` ou `record()` après la durée d'ouverture. Un `record()` qui passe le
+circuit en demi-ouverture puis l'ouvre ou le ferme de nouveau distribue les deux changements. Chaque processus qui fait
+un changement le distribue, si bien que deux processus en course sur un circuit peuvent le faire tous deux. Un forçage
+n'enregistre rien, et ne distribue rien.
 
 ## `CircuitBreakers`
 

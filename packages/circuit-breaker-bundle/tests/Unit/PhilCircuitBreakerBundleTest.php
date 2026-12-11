@@ -67,13 +67,13 @@ final class PhilCircuitBreakerBundleTest extends TestCase
         self::assertEquals([new Reference('cache.app')], $container->getDefinition(CacheCircuitStateStore::class)->getArguments());
         self::assertEquals(
             [new Reference(CacheCircuitStateStore::class), new Reference(CircuitOverrides::class), new Reference('clock')],
-            \array_slice($container->getDefinition(CircuitBreakers::class)->getArguments(), 1),
+            \array_slice($container->getDefinition(CircuitBreakers::class)->getArguments(), 1, 3),
         );
         self::assertEquals([new Reference('app.pool')], $this->load(['cache_pool' => 'app.pool', 'circuits' => ['http.payments' => self::POLICY]])->getDefinition(CacheCircuitStateStore::class)->getArguments());
 
         $custom = $this->load(['state_store' => 'app.circuits', 'clock' => 'app.clock', 'circuits' => ['http.payments' => self::POLICY]]);
         self::assertFalse($custom->hasDefinition(CacheCircuitStateStore::class));
-        self::assertEquals([new Reference('app.circuits'), new Reference(CircuitOverrides::class), new Reference('app.clock')], \array_slice($custom->getDefinition(CircuitBreakers::class)->getArguments(), 1));
+        self::assertEquals([new Reference('app.circuits'), new Reference(CircuitOverrides::class), new Reference('app.clock')], \array_slice($custom->getDefinition(CircuitBreakers::class)->getArguments(), 1, 3));
     }
 
     public function testTheCachePoolIsCheckedUnlessOnOneServerOrWithAStore(): void

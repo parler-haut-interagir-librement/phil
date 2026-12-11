@@ -24,11 +24,13 @@ return [
         ],
     ],
     'fuzz' => [
-        // The guard of the first address and of each redirect, on addresses nobody wrote, and the bounded reader of a
-        // request body, on ceilings, lengths and bodies nobody wrote, from the seeds of tests/Fuzz/corpus/<target>.
+        // The guard of the first address and of each redirect, on addresses nobody wrote, the bounded reader of a request
+        // body, on ceilings, lengths and bodies nobody wrote, and the wait read from a Retry-After nobody wrote, from the
+        // seeds of tests/Fuzz/corpus/<target>.
         'targets' => [
             'safe-http-addresses' => 'tests/Fuzz/safe-http-addresses.php',
             'safe-http-request-body' => 'tests/Fuzz/safe-http-request-body.php',
+            'safe-http-retry-after' => 'tests/Fuzz/safe-http-retry-after.php',
         ],
     ],
     'infection' => [
@@ -42,6 +44,10 @@ return [
             // read follows the deadline, so `<=` and `<` cannot be told apart.
             'LessThanOrEqualTo' => [
                 'ignoreSourceCodeByRegex' => ['if \\(\\$remaining <= 0\\) \\{'],
+            ],
+            // The same for a wait against the time left: a wait exactly equal to it never happens.
+            'GreaterThanOrEqualTo' => [
+                'ignoreSourceCodeByRegex' => ['if \\(\\$wait >= \\(\\$deadline - hrtime\\(true\\)\\) / 1e9\\) \\{'],
             ],
             // Symfony's NoPrivateNetworkHttpClient reads this option to follow redirects itself, then hands 0 to the
             // client it wraps: the mock only ever sees 0, and the redirects followed here are counted by the tests.

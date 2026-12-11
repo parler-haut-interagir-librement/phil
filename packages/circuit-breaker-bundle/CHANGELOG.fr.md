@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c19dc7c60380de99e659ae5bb65b2f141d72eca06b2a2146acc1c30a8c8ef218 -->
+<!-- phil-dev source-sha256=b372241fd1e9d3b4ad85b025196cc1b1cfca81e9604c9a60fcd740674a432286 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,22 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.1-alpha.
+La prochaine version est la 0.2.2-alpha.
+
+### Ajouté
+
+- Les disjoncteurs distribuent les changements de leurs circuits par le service `event_dispatcher`, quand il existe.
+- `CircuitTransitionLogger` : une ligne de journal par changement, sur le canal `circuit_breaker`, un avertissement quand
+  un circuit s'ouvre et une notice quand il passe en demi-ouverture ou se ferme.
+- `CircuitsHealthCheck`, pour `phil/monitoring-bundle` : dégradé tant qu'un circuit est ouvert ou à demi ouvert, en les
+  nommant, pour qu'un repli qui tourne des jours soit vu et signalé. `integrations.monitoring` vaut `auto`, par défaut,
+  `on` ou `off`.
+
+### Modifié
+
+- `phil/circuit-breaker-bundle` demande `psr/event-dispatcher` et `psr/log`.
+
+## 0.2.1-alpha - 2026-12-08
 
 ### Modifié
 

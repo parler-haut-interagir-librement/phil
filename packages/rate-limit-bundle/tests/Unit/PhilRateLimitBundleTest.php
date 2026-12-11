@@ -30,6 +30,7 @@ use Phil\RateLimitBundle\Infrastructure\IpAnonymizer\NetworkAddress;
 use Phil\RateLimitBundle\Infrastructure\IpAnonymizer\TruncatedClient;
 use Phil\RateLimitBundle\Infrastructure\Key\ClientIpKey;
 use Phil\RateLimitBundle\Infrastructure\Key\IpRouteKey;
+use Phil\RateLimitBundle\Infrastructure\Key\TokenKey;
 use Phil\RateLimitBundle\Infrastructure\Key\UserKey;
 use Phil\RateLimitBundle\Infrastructure\Key\UserOrIpKey;
 use Phil\RateLimitBundle\Infrastructure\RateLimiter\AttributeLimits;
@@ -57,7 +58,7 @@ final class PhilRateLimitBundleTest extends TestCase
 
         self::assertSame('phil_rate_limit', $this->extension()->getAlias());
         self::assertSame(
-            ['service_container', RateLimitServices::IP_KEY, RateLimitServices::USER_KEY, RateLimitServices::USER_OR_IP_KEY, RateLimitServices::IP_ROUTE_KEY, RateLimitServices::ABUSE_CLIENT, RateLimitServices::ABUSE_MEMORY, AbuseReporter::class, RateLimitHeaders::class, Limiters::class, KeyResolvers::class, RateLimitEnforcer::class, AttributeLimits::class, RateLimitListener::class, RateLimitCacheWarmer::class, TooManyRequestsResponder::class, RateLimitTypeExtension::class],
+            ['service_container', RateLimitServices::IP_KEY, RateLimitServices::USER_KEY, RateLimitServices::USER_OR_IP_KEY, RateLimitServices::IP_ROUTE_KEY, RateLimitServices::TOKEN_KEY, RateLimitServices::ABUSE_CLIENT, RateLimitServices::ABUSE_MEMORY, AbuseReporter::class, RateLimitHeaders::class, Limiters::class, KeyResolvers::class, RateLimitEnforcer::class, AttributeLimits::class, RateLimitListener::class, RateLimitCacheWarmer::class, TooManyRequestsResponder::class, RateLimitTypeExtension::class],
             array_keys($container->getDefinitions()),
         );
         self::assertSame([], $container->getParameter(RateLimitServices::REQUIRED_PARAMETER));
@@ -75,6 +76,9 @@ final class PhilRateLimitBundleTest extends TestCase
         self::assertSame(IpRouteKey::class, $container->getDefinition(RateLimitServices::IP_ROUTE_KEY)->getClass());
         self::assertEquals([new Reference(RateLimitServices::IP_KEY), '%kernel.secret%'], $container->getDefinition(RateLimitServices::IP_ROUTE_KEY)->getArguments());
         self::assertSame([RateLimitServices::KEY_TAG => [['strategy' => 'ip_route']]], $container->getDefinition(RateLimitServices::IP_ROUTE_KEY)->getTags());
+        self::assertSame(TokenKey::class, $container->getDefinition(RateLimitServices::TOKEN_KEY)->getClass());
+        self::assertSame(['%kernel.secret%'], $container->getDefinition(RateLimitServices::TOKEN_KEY)->getArguments());
+        self::assertSame([RateLimitServices::KEY_TAG => [['strategy' => 'token']]], $container->getDefinition(RateLimitServices::TOKEN_KEY)->getTags());
         self::assertSame([RateLimitServices::KEY_TAG => [[]]], $container->getAutoconfiguredInstanceof()[KeyResolver::class]->getTags());
 
         self::assertEquals([HeaderStyle::Draft], $container->getDefinition(RateLimitHeaders::class)->getArguments());
@@ -117,11 +121,11 @@ final class PhilRateLimitBundleTest extends TestCase
             'lock_factory' => 'lock.factory',
             'network' => ['enabled' => true, 'ipv4_prefix' => 16],
             'limiters' => [
-                'api' => ['policy' => 'sliding_window', 'limit' => 100, 'interval' => '1 minute', 'key' => 'user_or_ip', 'amount' => 2],
+                'api' => ['policy' => 'sliding_window', 'limit' => 100, 'interval' => '1 minute', 'key' => 'user_or_ip', 'amount' => 2, 'on_store_failure' => 'auto'],
                 'my-api' => ['policy' => 'fixed_window', 'limit' => 1, 'interval' => '1 second', 'amount' => 1],
                 'refill' => ['policy' => 'token_bucket', 'limit' => 3, 'rate' => ['interval' => '1 minute']],
                 'slow' => ['policy' => 'token_bucket', 'limit' => 3, 'rate' => ['interval' => '1 minute', 'amount' => 1]],
-                'login' => ['policy' => 'fixed_window', 'limit' => 5, 'interval' => '15 minutes', 'cache_pool' => 'cache.login', 'lock_factory' => 'lock.login'],
+                'login' => ['policy' => 'fixed_window', 'limit' => 5, 'interval' => '15 minutes', 'cache_pool' => 'cache.login', 'lock_factory' => 'lock.login', 'on_store_failure' => 'deny'],
                 'forms' => ['policy' => 'token_bucket', 'limit' => 3, 'rate' => ['interval' => '10 minutes', 'amount' => 2], 'storage' => 'app.storage'],
                 'monthly' => ['policy' => 'fixed_window', 'limit' => 1000, 'interval' => '1 month', 'anchor_at' => '2026-01-01'],
                 'open' => ['policy' => 'no_limit', 'observe' => true],
@@ -161,12 +165,13 @@ final class PhilRateLimitBundleTest extends TestCase
         $limiter = $container->getDefinition('phil_rate_limit.limiter.api');
         self::assertSame(SymfonyLimiter::class, $limiter->getClass());
         self::assertEquals([new Reference('phil_rate_limit.factory.api'), 60], $limiter->getArguments());
-        self::assertSame([RateLimitServices::LIMITER_TAG => [['name' => 'api', 'key' => 'user_or_ip', 'amount' => 2, 'observe' => false]]], $limiter->getTags());
+        self::assertSame([RateLimitServices::LIMITER_TAG => [['name' => 'api', 'key' => 'user_or_ip', 'amount' => 2, 'observe' => false, 'on_store_failure' => 'auto']]], $limiter->getTags());
         self::assertSame(900, $container->getDefinition('phil_rate_limit.limiter.login')->getArgument(1));
+        self::assertSame([RateLimitServices::LIMITER_TAG => [['name' => 'login', 'key' => 'ip', 'amount' => 1, 'observe' => false, 'on_store_failure' => 'deny']]], $container->getDefinition('phil_rate_limit.limiter.login')->getTags());
         self::assertNull($container->getDefinition('phil_rate_limit.limiter.forms')->getArgument(1));
         self::assertNull($container->getDefinition('phil_rate_limit.limiter.strict')->getArgument(1));
         self::assertEquals(new Reference('limiter.anonymous'), $container->getDefinition('phil_rate_limit.limiter.framework')->getArgument(0));
-        self::assertSame([RateLimitServices::LIMITER_TAG => [['name' => 'open', 'key' => 'ip', 'amount' => 1, 'observe' => true]]], $container->getDefinition('phil_rate_limit.limiter.open')->getTags());
+        self::assertSame([RateLimitServices::LIMITER_TAG => [['name' => 'open', 'key' => 'ip', 'amount' => 1, 'observe' => true, 'on_store_failure' => 'auto']]], $container->getDefinition('phil_rate_limit.limiter.open')->getTags());
 
         self::assertSame([
             'cache.limits' => 'phil_rate_limit.limiters.api (its cache pool)',

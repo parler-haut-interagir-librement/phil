@@ -37,6 +37,7 @@ configuration, Cache for the store, HttpClient for the decorated clients, HttpKe
 | [Installation](doc/installation.md) | Requirements, installing, the cache pool, upgrading from 0.1. |
 | [Configuration](doc/configuration.md) | Every key of `phil_circuit_breaker`, and the errors of a bad circuit. |
 | [HTTP clients](doc/http-clients.md) | A client behind its circuit: what is refused, what counts as a failure. |
+| [The changes of the circuits](doc/changes.md) | Each change dispatched as an event, logged, and read by the health check of `phil/monitoring-bundle`. |
 | [Extension points](doc/extension-points.md) | The store of states, the overrides, the parameter of the circuit keys. |
 | [Testing](doc/testing.md) | The bundle's tests, and how to test an application with circuits. |
 | [Reference](doc/reference.md) | Every class, service, tag, parameter and template of the bundle. |

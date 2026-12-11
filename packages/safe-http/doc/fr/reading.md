@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8129a18dc22543130cc7f8c5b3b8341b9e99e801cf3aeb2e0a2626e5120b6e0d -->
+<!-- phil-dev source-sha256=d03583415af8358471a3225d44136cc58370caf796bdc46bc1dee653e8a9a24b -->
 # Lecture
 
 ## Le client
@@ -8,6 +8,7 @@ $client = new SafeHttpClient(
     client: $httpClient,         // the transport; HttpClient::create() by default
     limits: new Limits(),        // what one read may cost
     resolve: [],                 // fixed addresses for host names, as curl's --resolve
+    retries: new Retries(),      // none by default: see retries.md
 );
 ```
 

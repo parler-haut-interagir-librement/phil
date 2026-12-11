@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7bfe254981ecc684cd25af1d3e9b32224731b02679694c361dad6cf5e738ffe1 -->
+<!-- phil-dev source-sha256=6e5f07b85998b1d4d3636d6100beebe20f1ce73c09aad4ce910a80155b709f2c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,6 +26,14 @@ La prochaine version est la 0.3.0-alpha.
   le service. Les signalements journalisés récemment vivent dans un pool de cache par le port `AbuseMemory`, le réseau
   vient du port `ClientAnonymizer`. phil/spam-protection-bundle, phil/standard-webhooks-bundle et
   phil/identity-provider-bundle s'y signalent aussi.
+- `on_store_failure` sur chaque limiteur : ce qu'il fait quand son stockage tombe — Redis ou la base injoignable, un
+  verrou impossible à prendre, toute `RuntimeException` du limiteur. `auto`, par défaut, refuse la soumission d'un
+  formulaire et une requête d'une méthode non sûre (un paiement, une inscription) et laisse passer une lecture sans la
+  compter ; `deny` refuse tout, `allow` laisse tout passer. Un refus répond 429 avec `Retry-After: 60` et sans en-tête de
+  limite, un formulaire montre son erreur. Chaque panne distribue `RateLimitStoreFailed` et journalise une erreur qui
+  nomme le limiteur, la route et le formulaire.
+- La stratégie de clé `token` : `token:` et le HMAC-SHA-256 du jeton porteur de `Authorization`, sous le secret du
+  bundle, sa casse gardée ; pas de clé sans jeton porteur.
 
 ### Modifié
 

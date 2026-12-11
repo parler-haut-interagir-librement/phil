@@ -73,8 +73,8 @@ final class LimitersPassTest extends TestCase
         new LimitersPass()->process($container);
 
         $limiters = $container->getDefinition(Limiters::class)->getArguments();
-        self::assertSame(['api' => ['key' => 'ip', 'amount' => 1, 'observe' => false]], $limiters[1]);
-        self::assertSame(['ip', 'user', 'user_or_ip', 'ip_route'], $container->getDefinition(KeyResolvers::class)->getArgument(1));
+        self::assertSame(['api' => ['key' => 'ip', 'amount' => 1, 'observe' => false, 'on_store_failure' => 'auto']], $limiters[1]);
+        self::assertSame(['ip', 'user', 'user_or_ip', 'ip_route', 'token'], $container->getDefinition(KeyResolvers::class)->getArgument(1));
     }
 
     public function testTheWarmerLearnsTheControllersWhoseIdIsNotAClass(): void
@@ -173,7 +173,7 @@ final class LimitersPassTest extends TestCase
             'phil_rate_limit.limiters.api.storage needs the service "app.storage"' => ['limiters' => ['api' => ['policy' => 'no_limit', 'storage' => 'app.storage']]],
             'phil_rate_limit.limiters.api.service needs the service "limiter.api"' => ['limiters' => ['api' => ['service' => 'limiter.api']]],
             'phil_rate_limit.abuse.cache_pool needs the service "cache.abuse"' => ['abuse' => ['cache_pool' => 'cache.abuse']],
-            'The key strategy "nobody" is neither ip, user, user_or_ip, ip_route nor a service.' => ['limiters' => ['api' => ['policy' => 'no_limit', 'key' => 'nobody']]],
+            'The key strategy "nobody" is neither ip, user, user_or_ip, ip_route, token nor a service.' => ['limiters' => ['api' => ['policy' => 'no_limit', 'key' => 'nobody']]],
             'The form "contact" is limited by "nope", which no limiter is named.' => ['forms' => ['contact' => 'nope']],
             'The key strategy "ghost" is neither' => ['limiters' => ['api' => ['policy' => 'no_limit']], 'forms' => ['contact' => [['limiter' => 'api'], ['limiter' => 'api', 'key' => 'ghost']]]],
             'The service "app.not_a_key" is a stdClass, which does not implement Phil\RateLimitBundle\Application\Contract\KeyResolver.' => ['limiters' => ['api' => ['policy' => 'no_limit', 'key' => 'app.not_a_key']]],
@@ -200,10 +200,12 @@ final class LimitersPassTest extends TestCase
             'The service "a" is tagged "phil_rate_limit.limiter" without a name' => [['a', ['name' => 'a b']]],
             'The service "a" is tagged "phil_rate_limit.limiter" without a name ' => [['a', ['name' => 3]]],
             'Two limiters are named "x": the services "a" and "b".' => [['a', ['name' => 'x']], ['b', ['name' => 'x']]],
-            'The limiter "x" takes a key strategy by name, an amount from one and observe as a boolean.' => [['a', ['name' => 'x', 'amount' => 0]]],
-            'The limiter "x" takes a key strategy by name, an amount from one and observe as a boolean. ' => [['a', ['name' => 'x', 'amount' => '2']]],
-            'The limiter "x" takes a key strategy by name, an amount from one and observe as a boolean.  ' => [['a', ['name' => 'x', 'key' => 3]]],
-            'The limiter "x" takes a key strategy by name, an amount from one and observe as a boolean.   ' => [['a', ['name' => 'x', 'observe' => 'yes']]],
+            'The limiter "x" takes a key strategy by name, an amount from one, observe as a boolean and on_store_failure as auto, deny or allow.' => [['a', ['name' => 'x', 'amount' => 0]]],
+            'The limiter "x" takes a key strategy by name, an amount from one, observe as a boolean and on_store_failure as auto, deny or allow. ' => [['a', ['name' => 'x', 'amount' => '2']]],
+            'The limiter "x" takes a key strategy by name, an amount from one, observe as a boolean and on_store_failure as auto, deny or allow.  ' => [['a', ['name' => 'x', 'key' => 3]]],
+            'The limiter "x" takes a key strategy by name, an amount from one, observe as a boolean and on_store_failure as auto, deny or allow.   ' => [['a', ['name' => 'x', 'observe' => 'yes']]],
+            'The limiter "x" takes a key strategy by name, an amount from one, observe as a boolean and on_store_failure as auto, deny or allow.    ' => [['a', ['name' => 'x', 'on_store_failure' => 'never']]],
+            'The limiter "x" takes a key strategy by name, an amount from one, observe as a boolean and on_store_failure as auto, deny or allow.     ' => [['a', ['name' => 'x', 'on_store_failure' => false]]],
             'The service "a" is a stdClass, which does not implement Phil\RateLimitBundle\Application\Contract\Limiter.' => [['a', ['name' => 'x'], stdClass::class]],
         ];
 
@@ -233,7 +235,7 @@ final class LimitersPassTest extends TestCase
         });
         new LimitersPass()->process($container);
 
-        self::assertSame(['x' => ['key' => 'ip', 'amount' => 1, 'observe' => false], 'y' => ['key' => 'ip', 'amount' => 1, 'observe' => false], 'z' => ['key' => 'ip', 'amount' => 1, 'observe' => false]], $container->getDefinition(Limiters::class)->getArgument(1));
+        self::assertSame(['x' => ['key' => 'ip', 'amount' => 1, 'observe' => false, 'on_store_failure' => 'auto'], 'y' => ['key' => 'ip', 'amount' => 1, 'observe' => false, 'on_store_failure' => 'auto'], 'z' => ['key' => 'ip', 'amount' => 1, 'observe' => false, 'on_store_failure' => 'auto']], $container->getDefinition(Limiters::class)->getArgument(1));
     }
 
     public function testALimiterInObservationIsKnown(): void
@@ -244,8 +246,8 @@ final class LimitersPassTest extends TestCase
         new LimitersPass()->process($container);
 
         self::assertSame([
-            'watched' => ['key' => 'ip', 'amount' => 1, 'observe' => true],
-            'tagged' => ['key' => 'ip', 'amount' => 1, 'observe' => true],
+            'watched' => ['key' => 'ip', 'amount' => 1, 'observe' => true, 'on_store_failure' => 'auto'],
+            'tagged' => ['key' => 'ip', 'amount' => 1, 'observe' => true, 'on_store_failure' => 'auto'],
         ], $container->getDefinition(Limiters::class)->getArgument(1));
     }
 

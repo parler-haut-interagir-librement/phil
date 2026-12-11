@@ -10,6 +10,9 @@ use Phil\SafeHttp\Exception\RefusedAddress;
 use Phil\SafeHttp\Exception\RefusedRedirect;
 use Phil\SafeHttp\Exception\TooManyRedirects;
 use Phil\Url\Url;
+use Random\Randomizer;
+use Symfony\Component\Clock\Clock;
+use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Component\HttpClient\NoPrivateNetworkHttpClient;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
@@ -35,7 +38,10 @@ use Symfony\Contracts\Service\ResetInterface;
  *   all in: past the limits' bytes or count of headers, the transfer is aborted;
  * - the body is read in chunks, only for the media types the rule reads, up to the limits' bytes or the rule's stop
  *   mark, and the transfer is then cancelled; a chunk is only kept up to the bytes that remain, so the body held never
- *   exceeds the limits' bytes.
+ *   exceeds the limits' bytes;
+ * - with `Retries`, a request that sends nothing twice is sent again after a transport error or an answer of `429`,
+ *   `502`, `503` or `504`, at most twice, after a wait drawn by exponential backoff or read from `Retry-After`, as long
+ *   as the wait fits in the whole duration; the last answer, or the last error, is the one returned.
  *
  * The client keeps nothing of a read: the addresses its guard resolved are forgotten by `reset()`, which a worker calls
  * between messages.
@@ -55,11 +61,16 @@ final readonly class SafeHttpClient implements ResetInterface
     /**
      * @param array<string, string> $resolve fixed addresses for host names, as curl's `--resolve`; still checked
      *                                       against the private networks
+     * @param ClockInterface|null   $clock   what waits between two attempts and dates a `Retry-After`; `Clock::get()`
+     *                                       when null, which a test freezes
      */
     public function __construct(
         ?HttpClientInterface $client = null,
         private Limits $limits = new Limits(),
         private array $resolve = [],
+        private Retries $retries = new Retries(),
+        private ?ClockInterface $clock = null,
+        private Randomizer $random = new Randomizer(),
     ) {
         $this->client = new NoPrivateNetworkHttpClient($client ?? HttpClient::create());
     }
@@ -136,6 +147,8 @@ final readonly class SafeHttpClient implements ResetInterface
         $first = $url->toString();
         $deadline = hrtime(true) + $this->limits->maxDuration * 1e9;
         $redirects = [];
+        $retryable = $this->retries->allows($method, $headers);
+        $retried = 0;
 
         while (true) {
             $remaining = ($deadline - hrtime(true)) / 1e9;
@@ -145,32 +158,22 @@ final readonly class SafeHttpClient implements ResetInterface
             }
 
             $address = $url->toString();
-            $limits = $this->limits;
 
             try {
-                $response = $this->client->request($method, $address, [
-                    'timeout' => min($this->limits->timeout, $remaining),
-                    'max_duration' => $remaining,
-                    'max_redirects' => 0,
-                    'buffer' => false,
-                    'resolve' => $this->resolve,
-                    // A proxy of the environment would resolve the host itself, past the address the guard checked.
-                    'proxy' => null,
-                    'no_proxy' => '*',
-                    // The request's own headers stay on the origin of its first address.
-                    'headers' => [...($this->sameOrigin($url, $origin) ? $headers : []), 'Accept' => $rule->accept, 'User-Agent' => $this->limits->userAgent],
-                    'body' => $body,
-                    // The headers as they arrive, before the transport has them all: thrown here, the transfer stops.
-                    'on_progress' => static function (int $downloaded, int $size, array $info) use ($limits, $address): void {
-                        self::checkHeaders($info['response_headers'] ?? [], $limits, $address);
-                    },
-                ]);
+                $response = $this->client->request($method, $address, $this->options($address, $remaining, $this->sameOrigin($url, $origin) ? $headers : [], $body, $rule));
                 $status = $response->getStatusCode();
                 self::checkHeaders($response->getInfo('response_headers'), $this->limits, $address);
                 $answered = $response->getHeaders(false);
                 $location = $answered['location'][0] ?? null;
 
                 if (null === $location || !\in_array($status, self::REDIRECTS, true)) {
+                    if ($this->waitedToRetry($retryable, $retried, $deadline, $status, $answered['retry-after'][0] ?? null)) {
+                        $response->cancel();
+                        ++$retried;
+
+                        continue;
+                    }
+
                     return $this->read($method, $url, $response, $status, $answered, $rule, $redirects);
                 }
 
@@ -180,13 +183,15 @@ final readonly class SafeHttpClient implements ResetInterface
                     throw RefusedRedirect::forRequest($method, $address, $status);
                 }
             } catch (ExceptionInterface $exception) {
-                $previous = $exception->getPrevious();
+                $failure = $this->failure($exception, $url);
 
-                if ($previous instanceof FetchFailed) {
-                    throw $previous;
+                if ($this->isTransient($exception, $failure) && $this->waitedToRetry($retryable, $retried, $deadline)) {
+                    ++$retried;
+
+                    continue;
                 }
 
-                throw 1 === preg_match('/^(?:Host|IP) ".*" is blocked for /', $exception->getMessage()) ? RefusedAddress::privateNetwork($url->toString(), $exception) : FetchFailed::transport($url->toString(), $exception);
+                throw $failure;
             }
 
             if (\count($redirects) >= $this->limits->maxRedirects) {
@@ -241,6 +246,81 @@ final readonly class SafeHttpClient implements ResetInterface
         }
 
         return new SafeResponse($url, $status, $headers, $body, $complete, $redirects);
+    }
+
+    /**
+     * The options of one request to one address.
+     *
+     * @param array<string, string> $headers the request's own headers, when the address is on the origin of the first
+     *
+     * @return array<string, mixed>
+     */
+    private function options(string $address, float $remaining, array $headers, string $body, ReadRule $rule): array
+    {
+        $limits = $this->limits;
+
+        return [
+            'timeout' => min($limits->timeout, $remaining),
+            'max_duration' => $remaining,
+            'max_redirects' => 0,
+            'buffer' => false,
+            'resolve' => $this->resolve,
+            // A proxy of the environment would resolve the host itself, past the address the guard checked.
+            'proxy' => null,
+            'no_proxy' => '*',
+            'headers' => [...$headers, 'Accept' => $rule->accept, 'User-Agent' => $limits->userAgent],
+            'body' => $body,
+            // The headers as they arrive, before the transport has them all: thrown here, the transfer stops.
+            'on_progress' => static function (int $downloaded, int $size, array $info) use ($limits, $address): void {
+                self::checkHeaders($info['response_headers'] ?? [], $limits, $address);
+            },
+        ];
+    }
+
+    /**
+     * The exception a failed request throws: the limit its headers passed, a private address refused, or the transport's
+     * error.
+     */
+    private function failure(ExceptionInterface $exception, Url $url): FetchFailed|RefusedAddress
+    {
+        $previous = $exception->getPrevious();
+
+        if ($previous instanceof FetchFailed) {
+            return $previous;
+        }
+
+        return 1 === preg_match('/^(?:Host|IP) ".*" is blocked for /', $exception->getMessage()) ? RefusedAddress::privateNetwork($url->toString(), $exception) : FetchFailed::transport($url->toString(), $exception);
+    }
+
+    /**
+     * Whether a failure may pass if the request is sent again: an error of the transport, not a limit nor a refusal.
+     */
+    private function isTransient(ExceptionInterface $exception, FetchFailed|RefusedAddress $failure): bool
+    {
+        return $failure instanceof FetchFailed && $failure !== $exception->getPrevious();
+    }
+
+    /**
+     * Waits before retry `$retried` when the request may be sent again, a retry remains, the answer is one that is
+     * retried (a transport error when there is no status), and the wait ends before the deadline; says whether it
+     * waited.
+     */
+    private function waitedToRetry(bool $retryable, int $retried, float $deadline, ?int $status = null, ?string $retryAfter = null): bool
+    {
+        if (!$retryable || $retried >= $this->retries->max || (null !== $status && !$this->retries->retriesStatus($status))) {
+            return false;
+        }
+
+        $clock = $this->clock ?? Clock::get();
+        $wait = $this->retries->delay($retried, $this->random->nextFloat(), $status, $retryAfter, $clock->now());
+
+        if ($wait >= ($deadline - hrtime(true)) / 1e9) {
+            return false;
+        }
+
+        $clock->sleep($wait);
+
+        return true;
     }
 
     private function sameOrigin(Url $url, Url $origin): bool

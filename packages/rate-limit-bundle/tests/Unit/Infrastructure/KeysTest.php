@@ -8,6 +8,7 @@ use Phil\IpAnonymizer\Truncation;
 use Phil\RateLimitBundle\Infrastructure\IpAnonymizer\NetworkAddress;
 use Phil\RateLimitBundle\Infrastructure\Key\ClientIpKey;
 use Phil\RateLimitBundle\Infrastructure\Key\IpRouteKey;
+use Phil\RateLimitBundle\Infrastructure\Key\TokenKey;
 use Phil\RateLimitBundle\Infrastructure\Key\UserKey;
 use Phil\RateLimitBundle\Infrastructure\Key\UserOrIpKey;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -21,6 +22,7 @@ use Symfony\Component\Security\Core\User\InMemoryUser;
 #[CoversClass(UserKey::class)]
 #[CoversClass(UserOrIpKey::class)]
 #[CoversClass(IpRouteKey::class)]
+#[CoversClass(TokenKey::class)]
 #[CoversClass(NetworkAddress::class)]
 final class KeysTest extends TestCase
 {
@@ -109,6 +111,29 @@ final class KeysTest extends TestCase
         self::assertSame($user->keyOf($request), $key->keyOf($request));
     }
 
+    public function testTheBearerTokenIsKeptAsAKeyedHash(): void
+    {
+        $key = new TokenKey('secret');
+        $hash = 'token:'.hash_hmac('sha256', 'abc.DEF-123_~+/=', hash_hkdf('sha256', 'secret', 32, 'phil_rate_limit.token_key'));
+
+        self::assertSame($hash, $key->keyOf($this->bearer('Bearer abc.DEF-123_~+/=')));
+        self::assertSame($hash, $key->keyOf($this->bearer('bearer   abc.DEF-123_~+/=  ')), 'the scheme in any case, the spaces around');
+        self::assertNotSame($hash, $key->keyOf($this->bearer('Bearer ABC.DEF-123_~+/=')), 'the token keeps its case');
+        self::assertNotSame($hash, new TokenKey('other')->keyOf($this->bearer('Bearer abc.DEF-123_~+/=')));
+        self::assertNotSame(new ClientIpKey('secret')->keyOf($this->request('203.0.113.7')), $key->keyOf($this->bearer('Bearer 203.0.113.7')));
+    }
+
+    public function testNoBearerTokenNoKey(): void
+    {
+        $key = new TokenKey('secret');
+
+        self::assertNull($key->keyOf(Request::create('/')));
+
+        foreach (['Basic YWxhZGRpbjpvcGVuc2VzYW1l', 'Bearer', 'Bearer ', 'Bearer a b', 'Bearertoken', 'XBearer token', 'Bearer token'."\n"] as $authorization) {
+            self::assertNull($key->keyOf($this->bearer($authorization)), $authorization);
+        }
+    }
+
     public function testTheAddressAndTheRouteTogether(): void
     {
         $ip = new ClientIpKey('secret');
@@ -134,6 +159,14 @@ final class KeysTest extends TestCase
         if (null === $address) {
             $request->server->remove('REMOTE_ADDR');
         }
+
+        return $request;
+    }
+
+    private function bearer(string $authorization): Request
+    {
+        $request = Request::create('/');
+        $request->headers->set('Authorization', $authorization);
 
         return $request;
     }

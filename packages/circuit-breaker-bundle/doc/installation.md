@@ -9,9 +9,11 @@
 | `phil/rate-limit` | `^0.1` | `StoreLocality`, which tells a cache pool local to each server from a shared one. |
 | `symfony/config`, `symfony/dependency-injection`, `symfony/http-kernel`, `symfony/http-foundation` | `^8.2` | The configuration, the services and the profiler collector. |
 | `psr/clock` | `^1.0` | The windows and open durations are measured on the application's clock. |
+| `psr/event-dispatcher`, `psr/log` | `^1.0`, `^3.0` | The changes of the circuits, dispatched and logged. |
 | `psr/cache` | `^3.0` | The default store of states, over a cache pool; not needed with a store of your own. |
 | `symfony/http-client` | `^8.2` | The clients put behind their circuits; not needed without `http_client`. |
 | `symfony/web-profiler-bundle` | `^8.2` | The profiler panel; nothing is collected without it. |
+| `phil/monitoring-bundle` | `^0.2` | The health check of the circuits; not added without it. |
 
 ## Installing
 

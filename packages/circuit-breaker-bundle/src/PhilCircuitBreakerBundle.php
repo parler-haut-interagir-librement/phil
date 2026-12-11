@@ -9,11 +9,17 @@ use Override;
 use Phil\CircuitBreaker\CircuitBreakers;
 use Phil\CircuitBreaker\CircuitOverrides;
 use Phil\CircuitBreaker\Contract\CircuitOverride;
+use Phil\CircuitBreaker\Event\CircuitClosed;
+use Phil\CircuitBreaker\Event\CircuitHalfOpened;
+use Phil\CircuitBreaker\Event\CircuitOpened;
 use Phil\CircuitBreakerBundle\Infrastructure\Cache\CacheCircuitStateStore;
 use Phil\CircuitBreakerBundle\Infrastructure\Configuration\ConfiguredCircuitBreakers;
 use Phil\CircuitBreakerBundle\Infrastructure\DependencyInjection\SharedStateGuard;
 use Phil\CircuitBreakerBundle\Infrastructure\HttpClient\CircuitBreakingHttpClient;
+use Phil\CircuitBreakerBundle\Infrastructure\Log\CircuitTransitionLogger;
+use Phil\CircuitBreakerBundle\Infrastructure\Monitoring\CircuitsHealthCheck;
 use Phil\CircuitBreakerBundle\Infrastructure\Profiler\CircuitBreakerDataCollector;
+use Phil\MonitoringBundle\PhilMonitoringBundle;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -39,12 +45,16 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_it
  *             slow_call_milliseconds: 2000   # optional: slow calls count too
  *             slow_call_rate_percent: 50
  *             http_client: payments.client
+ *     integrations:
+ *         monitoring: auto             # on, off: the health check of phil/monitoring-bundle
  * ```
  *
  * The bundle wires one breaker per declared circuit in `CircuitBreakers`, the states in a PSR-6 pool shared by the
  * workers or in the application's store — a pool local to each server is refused in the prod environment, unless
  * `single_server` says there is one —, the overrides tagged `OVERRIDE_TAG` asked together, the HTTP clients put
- * behind their circuits, and the profiler panel. The keys of the declared circuits are the parameter `CIRCUIT_KEYS`,
+ * behind their circuits, and the profiler panel. Each change of a circuit is dispatched as a PSR-14 event and logged on
+ * the `circuit_breaker` channel, and, with `phil/monitoring-bundle`, a health check degrades while a circuit is not
+ * closed. The keys of the declared circuits are the parameter `CIRCUIT_KEYS`,
  * for a bundle that derives something per circuit, such as a flag that forces it open.
  */
 final class PhilCircuitBreakerBundle extends AbstractBundle
@@ -61,6 +71,9 @@ final class PhilCircuitBreakerBundle extends AbstractBundle
     public const string CIRCUIT_KEYS = 'phil_circuit_breaker.circuit_keys';
 
     public const string HTTP_CLIENT_PREFIX = 'phil_circuit_breaker.http_client.';
+
+    /** The log channel of the changes of the circuits. */
+    public const string LOG_CHANNEL = 'circuit_breaker';
 
     #[Override]
     protected string $extensionAlias = 'phil_circuit_breaker';
@@ -114,6 +127,16 @@ final class PhilCircuitBreakerBundle extends AbstractBundle
                         ->end()
                     ->end()
                 ->end()
+                ->arrayNode('integrations')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->enumNode('monitoring')
+                            ->info('The health check of phil/monitoring-bundle, degraded while a circuit is open or half-open: auto when its bundle is registered, on to require it, off.')
+                            ->values(['auto', 'on', 'off'])
+                            ->defaultValue('auto')
+                        ->end()
+                    ->end()
+                ->end()
             ->end();
     }
 
@@ -164,7 +187,21 @@ final class PhilCircuitBreakerBundle extends AbstractBundle
 
         $services->set(CircuitBreakers::class)
             ->factory(ConfiguredCircuitBreakers::fromConfiguration(...))
-            ->args([$circuits, service($store), service(CircuitOverrides::class), service($this->id($config, 'clock'))]);
+            ->args([$circuits, service($store), service(CircuitOverrides::class), service($this->id($config, 'clock')), service('event_dispatcher')->nullOnInvalid()]);
+
+        $logger = $services->set(CircuitTransitionLogger::class)
+            ->args([service('logger')->ignoreOnInvalid()])
+            ->tag('monolog.logger', ['channel' => self::LOG_CHANNEL]);
+
+        foreach ([CircuitOpened::class, CircuitHalfOpened::class, CircuitClosed::class] as $event) {
+            $logger->tag('kernel.event_listener', ['event' => $event]);
+        }
+
+        if ($this->integratesMonitoring($builder, $config)) {
+            $services->set(CircuitsHealthCheck::class)
+                ->args([service(CircuitBreakers::class)])
+                ->tag(PhilMonitoringBundle::HEALTH_CHECK_TAG);
+        }
 
         foreach ($circuits as $key => $circuit) {
             $client = \is_array($circuit) ? ($circuit['http_client'] ?? null) : null;
@@ -180,6 +217,29 @@ final class PhilCircuitBreakerBundle extends AbstractBundle
         $services->set(CircuitBreakerDataCollector::class)
             ->args([service(CircuitBreakers::class)])
             ->tag('data_collector', ['template' => CircuitBreakerDataCollector::TEMPLATE, 'id' => 'phil_circuit_breaker']);
+    }
+
+    /**
+     * @param array<array-key, mixed> $config
+     */
+    private function integratesMonitoring(ContainerBuilder $builder, array $config): bool
+    {
+        $integrations = \is_array($config['integrations'] ?? null) ? $config['integrations'] : [];
+        $mode = $integrations['monitoring'] ?? 'auto';
+
+        if ('off' === $mode) {
+            return false;
+        }
+
+        if ($builder->hasExtension('phil_monitoring')) {
+            return true;
+        }
+
+        if ('on' === $mode) {
+            throw new InvalidConfigurationException('phil_circuit_breaker.integrations.monitoring is on, but the bundle of phil_monitoring is not registered.');
+        }
+
+        return false;
     }
 
     /**

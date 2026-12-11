@@ -12,10 +12,22 @@ The next version is 0.3.1-alpha.
 
 ### Added
 
+- `Retries` and the `retries` argument of `SafeHttpClient`: a request that fails is sent again, at most twice, after a
+  transport error or an answer of `429`, `502`, `503` or `504`. Only `GET`, `HEAD`, `PUT` and `DELETE` are retried, or
+  a request that carries an `Idempotency-Key`. The wait is drawn at random up to an exponential backoff, or read from
+  the `Retry-After` of a `429` or a `503`, in seconds or as a date; a wait that would end past the whole duration of
+  the read ends the retries, and the last answer or error is the one returned. Off by default.
+- The fuzz target `safe-http-retry-after`: any `Retry-After` gives a finite wait from 0 seconds, never an exception.
+- The `clock` argument of `SafeHttpClient`, a clock of `symfony/clock` that waits between two attempts and dates a
+  `Retry-After`, and `random`, the `Randomizer` of the backoff.
 - A test that the redirects are still followed here, each one guarded and counted against the limits, when the client
   `SafeHttpClient` decorates sets its own `max_redirects`: from Symfony 8.2.1, `NoPrivateNetworkHttpClient` follows up
   to that count when a request sets none, and every request of `SafeHttpClient` sets `0`.
 - A test that a body read up to the stop mark of its rule cancels its response, as a body past the limits does.
+
+### Changed
+
+- `phil/safe-http` requires `symfony/clock`.
 
 ## 0.3.0-alpha - 2026-12-08
 

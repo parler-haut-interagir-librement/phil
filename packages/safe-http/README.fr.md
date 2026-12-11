@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=66cc82514d0927777dcaa835dd76aa045de49500c238003e322fc9f4129000aa -->
+<!-- phil-dev source-sha256=5850814a518f16cd41729d3918718b51ccf8fb78ea849a85e93a3398c34ef35a -->
 # phil/safe-http
 
 **Reading other sites safely: an HTTP client on Symfony HttpClient that refuses private networks, follows redirects it checks itself, and bounds the time, the size and the redirects of what it reads; and the bodies other sites post, read to a ceiling before they are verified.**
@@ -44,6 +44,7 @@ un `404` d'un délai dépassé.
 |---|---|
 | [Installation](doc/fr/installation.md) | Les prérequis et l'installation. |
 | [Lecture](doc/fr/reading.md) | Le client, ses limites, les règles d'une lecture, l'envoi d'une requête avec des en-têtes et un corps, la réponse et les exceptions. |
+| [Reprises](doc/fr/retries.md) | Renvoyer une requête qui a échoué : laquelle, après quoi, et combien de temps attendre. |
 | [La garde](doc/fr/guard.md) | Ce qu'une adresse doit être, les redirections, les réseaux privés, et ce que la garde ne couvre pas. |
 | [Lire le corps d'une requête](doc/fr/request-body.md) | Le corps qu'un autre site envoie, lu jusqu'à un plafond avant d'être vérifié, et ce que le serveur borne. |
 | [Points d'extension](doc/fr/extension-points.md) | Le transport, les adresses fixes, et ce qui reste fermé. |

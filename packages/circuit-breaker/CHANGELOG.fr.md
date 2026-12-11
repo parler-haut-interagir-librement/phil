@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dcaade5bef01c55bd184f6050481024472fb8552f5fcb3d5b0180d700bd4e720 -->
+<!-- phil-dev source-sha256=cf4f827bceb4520ce702f92c2186a4d802d4e940bdcbe951e0395d6a7a53c99d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,22 @@
 Tous les changements notables de `phil/circuit-breaker` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Ajouté
+
+- Les événements `CircuitOpened`, `CircuitHalfOpened` et `CircuitClosed`, chacun un `CircuitTransition` avec la clé du
+  circuit, ses états nouveau et précédent et l'instant : `CircuitBreaker` les distribue, une fois le nouvel état gardé, par
+  le répartiteur PSR-14 qu'on lui donne en dernier argument. Un changement que seul le temps cause, un circuit ouvert
+  qui passe en demi-ouverture, est distribué par l'appel qui le garde ; un forçage ne distribue rien.
+
+### Modifié
+
+- `phil/circuit-breaker` demande `psr/event-dispatcher`.
+- `CircuitBreaker::record()` lit l'horloge une fois et garde l'état une fois, où il lisait l'horloge deux fois.
 
 ## 0.1.1-alpha - 2026-11-17
 

@@ -12,6 +12,7 @@ use Phil\CircuitBreaker\Contract\CircuitOverride;
 use Phil\CircuitBreaker\Contract\CircuitStateStore;
 use Phil\CircuitBreaker\Exception\InvalidCircuit;
 use Psr\Clock\ClockInterface;
+use Psr\EventDispatcher\EventDispatcherInterface;
 
 /**
  * The circuit breakers declared in the application configuration, one policy per key:
@@ -44,11 +45,12 @@ final class ConfiguredCircuitBreakers
         CircuitStateStore $store,
         CircuitOverride $override,
         ClockInterface $clock,
+        ?EventDispatcherInterface $events = null,
     ): CircuitBreakers {
         $breakers = [];
 
         foreach (self::policies($circuits) as [$key, $policy]) {
-            $breakers[] = new CircuitBreaker($key, $policy, $store, $override, $clock);
+            $breakers[] = new CircuitBreaker($key, $policy, $store, $override, $clock, $events);
         }
 
         return new CircuitBreakers($breakers);

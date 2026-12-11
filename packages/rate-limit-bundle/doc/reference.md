@@ -7,6 +7,7 @@
 | `Domain\ValueObject\Rule` | One rule of a route default or a form: limiter, amount, key strategy |
 | `Domain\ValueObject\Decision` | What a limiter answered, and which of two decisions leaves less |
 | `Domain\HeaderStyle` | `draft`, `legacy`, `both`, `none` |
+| `Domain\StoreFailure` | `auto`, `deny`, `allow`: what a limiter does when its storage fails |
 | `Domain\Exception\RateLimitException` | The marker of the bundle's exceptions |
 | `Domain\Exception\InvalidRateLimit` | A rule written wrong |
 | `Domain\Exception\UnknownLimiter` | A limiter or a key strategy nothing declares |
@@ -33,6 +34,7 @@
 | `Application\Event\AbuseDetected` | The event of a report of abuse |
 | `Application\Event\RateLimitExceeded` | The event of a refusal |
 | `Application\Event\RateLimitObserved` | The event of a refusal a limiter in observation did not enforce |
+| `Application\Event\RateLimitStoreFailed` | The event of a limiter whose storage failed, the request refused or let through |
 | `Application\Exception\TooManyRequests` | The `429` of a refusal |
 
 ## Infrastructure
@@ -44,7 +46,7 @@
 | `Infrastructure\Ban\CacheBanList` | The bans in a PSR-6 pool, each expiring with its ban |
 | `Infrastructure\Abuse\CacheAbuseMemory` | The reports of abuse logged lately in a PSR-6 pool, each expiring with its window |
 | `Infrastructure\Http\TooManyRequestsResponder` | `kernel.exception`: the problem in JSON or the page, for the bundle's refusals and those of Symfony's attribute |
-| `Infrastructure\Key\ClientIpKey`, `UserKey`, `UserOrIpKey`, `IpRouteKey` | The four key strategies |
+| `Infrastructure\Key\ClientIpKey`, `UserKey`, `UserOrIpKey`, `IpRouteKey`, `TokenKey` | The five key strategies |
 | `Infrastructure\IpAnonymizer\NetworkAddress` | The client's network with phil/ip-anonymizer |
 | `Infrastructure\IpAnonymizer\TruncatedClient` | The client's network in a report of abuse, with phil/ip-anonymizer |
 | `Infrastructure\RateLimiter\SymfonyLimiter` | A factory of symfony/rate-limiter as a limiter |

@@ -43,6 +43,7 @@ An error status is an answer, so that a link check can tell a `404` from a timeo
 |---|---|
 | [Installation](doc/installation.md) | Requirements and installing. |
 | [Reading](doc/reading.md) | The client, its limits, the rules of a read, sending a request with headers and a body, the answer and the exceptions. |
+| [Retries](doc/retries.md) | Sending a request that failed again: which, after what, and how long to wait. |
 | [The guard](doc/guard.md) | What an address must be, redirects, private networks, and what the guard does not cover. |
 | [Reading a request body](doc/request-body.md) | The body another site posts, read to a ceiling before it is verified, and what the server bounds. |
 | [Extension points](doc/extension-points.md) | The transport, fixed addresses, and what stays closed. |

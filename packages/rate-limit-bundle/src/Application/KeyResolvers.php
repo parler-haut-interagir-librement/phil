@@ -9,7 +9,7 @@ use Phil\RateLimitBundle\Domain\Exception\UnknownLimiter;
 use Psr\Container\ContainerInterface;
 
 /**
- * The key strategies by name: the bundle's four and every service implementing `KeyResolver`, by its service id.
+ * The key strategies by name: the bundle's five and every service implementing `KeyResolver`, by its service id.
  */
 final readonly class KeyResolvers
 {

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4515ae7cdf907f530104bfc45a57065ef085ed40477acf45a542e7bf21cdc6a2 -->
+<!-- phil-dev source-sha256=dc74f012ded4add56a2a65bb4478193e904263b2955decff001061c9d2f4ae56 -->
 # Installation
 
 ```sh
@@ -9,6 +9,7 @@ composer require phil/safe-http
 |---|---|---|
 | PHP | 8.5 ou plus récent, avec les extensions mbstring et URI | Les messages des exceptions, la résolution des redirections |
 | `phil/url` | ^0.1.6 | Les adresses |
+| `symfony/clock` | ^8.2 | Les attentes entre deux essais, et la date d'un `Retry-After` |
 | `symfony/http-client`, `symfony/http-client-contracts` | ^8.2, ^3.6 | Le transport et `NoPrivateNetworkHttpClient` |
 | `symfony/http-foundation` | ^8.2 | `IpUtils`, les plages privées |
 | `symfony/service-contracts` | ^3.6 | `ResetInterface` |

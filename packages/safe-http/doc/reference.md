@@ -6,6 +6,7 @@ Every public type of the package, with its role.
 |---|---|---|
 | `Phil\SafeHttp\SafeHttpClient` | `final readonly class`, reset | Reads an address within its limits, behind the guard: `get()`, `head()`, and `send()` of any method with headers and a body |
 | `Phil\SafeHttp\Limits` | `final readonly class` | The silence, the whole duration, the bytes, the redirects, the `User-Agent` and the headers of a read |
+| `Phil\SafeHttp\Retries` | `final readonly class` | When a failed request is sent again, and how long to wait |
 | `Phil\SafeHttp\ReadRule` | `final readonly class` | The `Accept`, the media types read, the stop mark |
 | `Phil\SafeHttp\SafeResponse` | `final readonly class` | The answer: address, redirects, status, headers, body |
 | `Phil\SafeHttp\AddressGuard` | `final class` | The check of a first address and of a redirect |

@@ -52,7 +52,7 @@ final class PhilRateLimitBundle extends AbstractBundle
         $children = $definition->rootNode()->children();
         $children
             ->scalarNode('secret')
-                ->info('The key of the hashes the ip, user and ip_route keys are kept as.')
+                ->info('The key of the hashes the ip, user, ip_route and token keys are kept as.')
                 ->defaultValue('%kernel.secret%')
                 ->cannotBeEmpty()
             ->end()
@@ -114,7 +114,7 @@ final class PhilRateLimitBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @phpstan-var array{secret: string, headers: string, error_template: string, cache_pool: string, lock_factory: string|null, single_server: bool, network: array{enabled: bool, ipv4_prefix: int, ipv6_prefix: int}, ban: array{enabled: bool, penalty: string|null, duration: string, cache_pool: string|null}, abuse: array{enabled: bool, window: string, cache_pool: string|null, ipv4_prefix: int, ipv6_prefix: int}, limiters: array<array-key, array{policy: string|null, service: string|null, limit: int|null, interval: string|null, rate: array{interval: string|null, amount: int}, anchor_at: string|null, limiters: list<string>, key: string, amount: int, cache_pool: string|null, storage: string|null, lock_factory: string|null, observe: bool}>, forms: array<array-key, mixed>} $config */
+        /** @phpstan-var array{secret: string, headers: string, error_template: string, cache_pool: string, lock_factory: string|null, single_server: bool, network: array{enabled: bool, ipv4_prefix: int, ipv6_prefix: int}, ban: array{enabled: bool, penalty: string|null, duration: string, cache_pool: string|null}, abuse: array{enabled: bool, window: string, cache_pool: string|null, ipv4_prefix: int, ipv6_prefix: int}, limiters: array<array-key, array{policy: string|null, service: string|null, limit: int|null, interval: string|null, rate: array{interval: string|null, amount: int}, anchor_at: string|null, limiters: list<string>, key: string, amount: int, cache_pool: string|null, storage: string|null, lock_factory: string|null, observe: bool, on_store_failure: string}>, forms: array<array-key, mixed>} $config */
         RateLimitServices::register($builder, $config);
     }
 
@@ -152,12 +152,13 @@ final class PhilRateLimitBundle extends AbstractBundle
                         ->end()
                         ->scalarNode('anchor_at')->info('A fixed window aligned on the calendar from this moment, for windows of a month or more.')->defaultNull()->end()
                         ->arrayNode('limiters')->info('The limiters of a compound one, each counted.')->scalarPrototype()->cannotBeEmpty()->end()->end()
-                        ->scalarNode('key')->info('Who a request counts for when a rule names no key: ip, user, user_or_ip, ip_route, or a KeyResolver service id.')->defaultValue('ip')->cannotBeEmpty()->end()
+                        ->scalarNode('key')->info('Who a request counts for when a rule names no key: ip, user, user_or_ip, ip_route, token, or a KeyResolver service id.')->defaultValue('ip')->cannotBeEmpty()->end()
                         ->integerNode('amount')->info('What one request consumes when a rule names no amount.')->min(1)->defaultValue(1)->end()
                         ->scalarNode('cache_pool')->info("The cache pool of this limiter's state, instead of the bundle's.")->defaultNull()->end()
                         ->scalarNode('storage')->info("The id of a StorageInterface service of this limiter's state, instead of a cache pool.")->defaultNull()->end()
                         ->scalarNode('lock_factory')->info("The lock factory of this limiter, instead of the bundle's: \"auto\" or a service id.")->defaultNull()->end()
                         ->booleanNode('observe')->info('Counts and reports without refusing: a refusal dispatches RateLimitObserved and logs a warning, and the request goes on.')->defaultFalse()->end()
+                        ->enumNode('on_store_failure')->info('When the storage fails: auto refuses a form or an unsafe method and lets a read through, deny refuses all, allow lets all through uncounted.')->values(['auto', 'deny', 'allow'])->defaultValue('auto')->end()
                     ->end()
                 ->end()
             ->end();

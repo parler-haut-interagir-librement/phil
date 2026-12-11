@@ -7,6 +7,7 @@ $client = new SafeHttpClient(
     client: $httpClient,         // the transport; HttpClient::create() by default
     limits: new Limits(),        // what one read may cost
     resolve: [],                 // fixed addresses for host names, as curl's --resolve
+    retries: new Retries(),      // none by default: see retries.md
 );
 ```
 

@@ -17,8 +17,9 @@ phil_rate_limit:
             policy: sliding_window     # fixed_window, sliding_window, token_bucket, compound or no_limit
             limit: 100
             interval: '1 minute'
-            key: ip                    # ip, user, user_or_ip, ip_route, or a KeyResolver service id
+            key: ip                    # ip, user, user_or_ip, ip_route, token, or a KeyResolver service id
             amount: 1
+            on_store_failure: auto     # auto, deny or allow: when the storage fails
         reset: { policy: fixed_window, limit: 5, interval: '15 minutes', key: ip_route, lock_factory: lock.factory }
         monthly: { policy: fixed_window, limit: 10000, interval: '1 month', anchor_at: '2026-01-01', key: user }
         contact: { policy: token_bucket, limit: 3, rate: { interval: '10 minutes', amount: 1 } }
@@ -47,7 +48,7 @@ phil_rate_limit:
 
 | Option | Default | Meaning |
 |---|---|---|
-| `secret` | `%kernel.secret%` | The secret the keys of the HMAC-SHA-256 of the `ip`, `user` and `ip_route` keys are derived from, one per strategy, by HKDF-SHA256 under `phil_rate_limit.client_ip_key`, `phil_rate_limit.user_key` and `phil_rate_limit.ip_route_key`. |
+| `secret` | `%kernel.secret%` | The secret the keys of the HMAC-SHA-256 of the `ip`, `user`, `ip_route` and `token` keys are derived from, one per strategy, by HKDF-SHA256 under `phil_rate_limit.client_ip_key`, `phil_rate_limit.user_key`, `phil_rate_limit.ip_route_key` and `phil_rate_limit.token_key`. |
 | `headers` | `draft` | `draft` writes `RateLimit-Policy` and `RateLimit`; `legacy` writes `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset`; `both`; `none` keeps `Retry-After` alone. |
 | `error_template` | `@PhilRateLimit/too_many_requests.html.twig` | The page of a refusal answered in HTML. |
 | `cache_pool` | `cache.app` | The cache pool of every limiter that names neither a pool nor a storage. |
@@ -100,6 +101,7 @@ and routes declared with Symfony's `#[RateLimit]` or `_rate_limit`.
 | `amount` | What a rule that names none consumes, `1` by default, never more than `limit`. |
 | `cache_pool`, `storage`, `lock_factory` | This limiter's own pool, storage service or lock factory. |
 | `observe` | `true` counts and reports without refusing: see [Observing a limit](#observing-a-limit). `false` by default. |
+| `on_store_failure` | What the limiter does when its storage fails: `auto`, `deny` or `allow`; see [When the storage fails](#when-the-storage-fails). `auto` by default. |
 
 Every limiter is built once when the container is built: a missing limit, an interval `symfony/rate-limiter` cannot
 read, an anchor on another policy, a compound of nothing or of an unknown limiter fails the build with the path of the
@@ -168,3 +170,39 @@ phil_rate_limit:
 
 `single_server: true` says the application runs on one server, and turns the check off. A limiter of the `no_limit`
 policy counts nothing and is not checked. A factory named by `service` belongs to the application.
+
+## When the storage fails
+
+A limiter counts in a storage — Redis, a database, a cache pool — and takes a lock. When the storage or the lock fails
+and the limiter throws a `RuntimeException` (a `RedisException`, a `PDOException`, the `LockAcquiringException` of a
+lock store that cannot be reached), the limiter cannot count, and `on_store_failure` says what it does:
+
+| Value | A read (`GET`, `HEAD`, `OPTIONS`) | A form's submission, a request of another method |
+|---|---|---|
+| `auto` (default) | Goes through, uncounted | Refused |
+| `deny` | Refused | Refused |
+| `allow` | Goes through, uncounted | Goes through, uncounted |
+
+`auto` refuses what letting through uncounted would open — a payment, a sign-up, a message, a login by form — and lets
+the reads through, so that the site does not go down with its storage. A limiter that guards a costly read, such as a
+search or an export, is better `deny`; one that guards a write nobody abuses, `allow`:
+
+```yaml
+phil_rate_limit:
+    limiters:
+        payments: { policy: fixed_window, limit: 5, interval: '1 minute' }                       # auto: refused
+        export: { policy: fixed_window, limit: 3, interval: '1 hour', on_store_failure: deny }
+        catalog: { policy: sliding_window, limit: 300, interval: '1 minute', on_store_failure: allow }
+```
+
+A refusal answers 429 with `Retry-After: 60` and no rate-limit header, as a limit reached does; a form shows its error.
+A request let through counts on no limiter and adds no header. Either way, the bundle dispatches
+`Application\Event\RateLimitStoreFailed`, with the limiter, whether it refused, the route and the form, and logs an
+error on the `rate_limit` channel with the failure as its `exception` — never the key. Alert on it: a limit that cannot
+count protects nothing.
+
+What a storage does when it fails is its own: a cache pool of `symfony/cache` catches the errors of its adapter, logs
+them on the `cache` channel and answers as if the key were new, so a limiter over a pool whose Redis is down starts a
+fresh count and lets the request through, whatever `on_store_failure` says. For the setting to apply, give the limiter
+a lock on the same server, which throws when it cannot be reached (`lock_factory` with a Redis or database store), or a
+`storage` of your own that throws.

@@ -61,6 +61,35 @@ threshold count the slow calls; `recordSuccess()` and `recordFailure()` report a
 A circuit forced open by its override is unavailable whatever its counters say, and records nothing: its counters
 resume where they were when the override is lifted.
 
+## The changes of a circuit
+
+Given a PSR-14 dispatcher as its last argument, a breaker dispatches each change of its circuit once the new state is
+stored, so that a fallback never runs for days unseen:
+
+| Event | When | `previous` |
+|---|---|---|
+| `CircuitOpened` | The failures or the slow calls reach their rate, or a trial call fails | `closed` or `half_open` |
+| `CircuitHalfOpened` | The open duration elapsed: trial calls pass | `open` |
+| `CircuitClosed` | Enough trial calls succeeded | `half_open` |
+
+Each is a `CircuitTransition`, with the circuit's `key`, its new `state`, its `previous` state and the instant `at`, by
+the breaker's clock. A listener of the interface hears all three:
+
+```php
+use Phil\CircuitBreaker\Event\CircuitTransition;
+
+$breaker = new CircuitBreaker($key, $policy, $store, $override, $clock, $dispatcher);
+
+$listener = static function (CircuitTransition $transition) use ($logger): void {
+    $logger->warning('The circuit {circuit} is {state}.', ['circuit' => $transition->key->value, 'state' => $transition->state->value]);
+};
+```
+
+A change that only time causes, an open circuit turning half-open, is dispatched by the call that stores it: the first
+`isAvailable()`, `state()` or `record()` after the open duration. A `record()` that both turns the circuit half-open and
+opens or closes it again dispatches both changes. Each process that makes a change dispatches it, so two processes
+racing on one circuit may both do. An override forces nothing into the store, and dispatches nothing.
+
 ## `CircuitBreakers`
 
 | Method | Returns |

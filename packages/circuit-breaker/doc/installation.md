@@ -6,6 +6,7 @@
 |---|---|---|
 | PHP | 8.5 or later | Readonly classes, typed constants, `new` without parentheses. |
 | `psr/clock` | `^1.0` | The windows and open durations are measured on a PSR-20 clock. |
+| `psr/event-dispatcher` | `^1.0` | The changes of a circuit are dispatched to a PSR-14 dispatcher, when one is given. |
 
 ## Installing
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=de1eca080bec69c2048745032fcda92b7cf95a6fa0f9f510669e176d2e54dbd9 -->
+<!-- phil-dev source-sha256=6fed168e0b7738561fef4965c128b1618a202d227363993bd69a70c69202fbec -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,12 +13,26 @@ La prochaine version est la 0.3.1-alpha.
 
 ### Ajouté
 
+- `Retries` et l'argument `retries` de `SafeHttpClient` : une requête qui échoue repart, deux fois au plus, après une
+  erreur de transport ou une réponse `429`, `502`, `503` ou `504`. Seules `GET`, `HEAD`, `PUT` et `DELETE` repartent,
+  ou une requête qui porte une `Idempotency-Key`. L'attente est tirée au hasard jusqu'à un recul exponentiel, ou lue
+  dans le `Retry-After` d'une `429` ou d'une `503`, en secondes ou en date ; une attente qui finirait après la durée
+  totale de la lecture arrête les reprises, et la dernière réponse ou la dernière erreur est celle rendue. Désactivé par
+  défaut.
+- La cible de fuzzing `safe-http-retry-after` : tout `Retry-After` donne une attente finie à partir de 0 seconde, jamais
+  une exception.
+- L'argument `clock` de `SafeHttpClient`, une horloge de `symfony/clock` qui attend entre deux essais et date un
+  `Retry-After`, et `random`, le `Randomizer` du recul.
 - Un test qui vérifie que les redirections sont toujours suivies ici, chacune gardée et comptée dans les limites, quand
   le client que décore `SafeHttpClient` fixe son propre `max_redirects` : depuis Symfony 8.2.1,
   `NoPrivateNetworkHttpClient` suit jusqu'à ce nombre quand une requête n'en fixe aucun, et chaque requête de
   `SafeHttpClient` fixe `0`.
 - Un test qui vérifie qu'un corps lu jusqu'à la marque d'arrêt de sa règle annule sa réponse, comme un corps qui dépasse
   les limites.
+
+### Modifié
+
+- `phil/safe-http` demande `symfony/clock`.
 
 ## 0.3.0-alpha - 2026-12-08
 

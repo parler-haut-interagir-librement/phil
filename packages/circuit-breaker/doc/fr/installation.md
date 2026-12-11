@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8aad81198b2125e3f730efa710d7f228b3cc8c20e8f77cf2fc1eec65bdf1c81a -->
+<!-- phil-dev source-sha256=32bd776ae52e8562a07e0e7bbf830829bdc5bfca4d1027561cc6fa473b63bf9c -->
 # Installation
 
 ## Prérequis
@@ -7,6 +7,7 @@
 |---|---|---|
 | PHP | 8.5 ou plus récent | Les classes en lecture seule, les constantes typées, `new` sans parenthèses. |
 | `psr/clock` | `^1.0` | Les fenêtres et les durées d'ouverture sont mesurées sur une horloge PSR-20. |
+| `psr/event-dispatcher` | `^1.0` | Les changements d'un circuit sont distribués à un répartiteur PSR-14, quand on en donne un. |
 
 ## Installer
 

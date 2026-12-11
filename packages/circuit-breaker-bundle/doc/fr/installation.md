@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6026185b5946576a813258721dafaf2dde5ff8e0bdf73687637c8dfc8171de5c -->
+<!-- phil-dev source-sha256=76a7d250a067c0b96a3d9969c21585c7f5139ee4731ca0da6fa0a3d5ccd4ffa0 -->
 # Installation
 
 ## Prérequis
@@ -10,9 +10,11 @@
 | `phil/rate-limit` | `^0.1` | `StoreLocality`, qui distingue un pool de cache local à chaque serveur d'un pool partagé. |
 | `symfony/config`, `symfony/dependency-injection`, `symfony/http-kernel`, `symfony/http-foundation` | `^8.2` | La configuration, les services et le collecteur du profileur. |
 | `psr/clock` | `^1.0` | Les fenêtres et les durées d'ouverture sont mesurées sur l'horloge de l'application. |
+| `psr/event-dispatcher`, `psr/log` | `^1.0`, `^3.0` | Les changements des circuits, distribués et journalisés. |
 | `psr/cache` | `^3.0` | Le stockage des états par défaut, sur un pool de cache ; inutile avec votre propre stockage. |
 | `symfony/http-client` | `^8.2` | Les clients placés derrière leurs circuits ; inutile sans `http_client`. |
 | `symfony/web-profiler-bundle` | `^8.2` | Le panneau du profileur ; rien n'est collecté sans lui. |
+| `phil/monitoring-bundle` | `^0.2` | Le contrôle de santé des circuits ; il n'est pas ajouté sans lui. |
 
 ## Installer
 

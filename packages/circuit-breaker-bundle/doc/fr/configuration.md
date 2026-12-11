@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1ebda262bda514e672fef1f88aa5d3f271170a9c489d791aff4666f85735e781 -->
+<!-- phil-dev source-sha256=d6ab3849c601521d0aad014edbb18648d5ca8b5d45a5ef2cfa3a8d6dd58c1aba -->
 # Configuration
 
 ## Toutes les clés
@@ -28,6 +28,9 @@ phil_circuit_breaker:
             slow_call_milliseconds: 2000 # a call that lasts longer is slow; null (the default) counts none
             slow_call_rate_percent: 50   # 1 to 100, 100 by default
             http_client: payments.client # the client to put behind the circuit, or null
+
+    integrations:
+        monitoring: auto               # auto, on or off: the health check of phil/monitoring-bundle
 ```
 
 ## `clock`
@@ -83,6 +86,14 @@ Avec au moins un circuit, le bundle enregistre `CircuitBreakers`, construit par
 stockage par défaut quand `state_store` vaut `null` ; un client décoré par `http_client` ; et le collecteur du
 profileur. Sans circuit, il n'enregistre aucun d'eux, et le paramètre des clés est une liste vide.
 
+## `integrations.monitoring`
+
+| | |
+|---|---|
+| Type | `auto`, `on` ou `off` |
+| Valeur par défaut | `auto` |
+| Effet | `CircuitsHealthCheck`, dégradé tant qu'un circuit est ouvert ou à demi ouvert : ajouté quand `phil/monitoring-bundle` est enregistré sous `auto`, exigé sous `on` — la construction échoue sans lui —, laissé de côté sous `off`. Voir [Les changements des circuits](changes.md). |
+
 ## Erreurs
 
 Chaque circuit est lu pendant la construction du conteneur : un circuit mal formé fait donc échouer `cache:clear` plutôt
@@ -95,6 +106,7 @@ que le premier appel à son tiers. Le message nomme le circuit :
 | `phil_circuit_breaker.circuits.<key>: A failure rate threshold is between 1 and 100 %; got 0.` | Un taux hors des bornes. |
 | `phil_circuit_breaker.circuits.<key>: The window of a circuit policy is at least 1; got 0.` | Une durée ou un nombre inférieur à 1. |
 | `phil_circuit_breaker.state_store must be a service id.` | Un identifiant de service qui n'est pas une chaîne. |
+| `phil_circuit_breaker.integrations.monitoring is on, but the bundle of phil_monitoring is not registered.` | `on` sans `phil/monitoring-bundle`. |
 | `phil_circuit_breaker.cache_pool: the pool "<id>" is local to each server, …` | En production, un pool sur le système de fichiers, APCu, un tableau ou l'adaptateur système, sans `single_server`. |
 
 Chacune est une `InvalidConfigurationException` ; celles qui concernent un circuit ont l'`InvalidCircuit` de la
