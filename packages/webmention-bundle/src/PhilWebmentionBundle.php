@@ -4,28 +4,43 @@ declare(strict_types=1);
 
 namespace Phil\WebmentionBundle;
 
+use LogicException;
 use Override;
+use Phil\CommentsBundle\Application\Comments;
+use Phil\ModerationBundle\Application\Contract\ModerationTarget;
+use Phil\ModerationBundle\Application\Reports;
 use Phil\SafeHttp\Limits;
 use Phil\SafeHttp\SafeHttpClient;
 use Phil\WebmentionBundle\Application\Contract\ApprovalPolicy;
 use Phil\WebmentionBundle\Application\Contract\TargetPolicy;
+use Phil\WebmentionBundle\Application\Event\MentionHeld;
+use Phil\WebmentionBundle\Application\Event\MentionShown;
+use Phil\WebmentionBundle\Application\Event\MentionWithdrawn;
 use Phil\WebmentionBundle\Application\HostTargetPolicy;
+use Phil\WebmentionBundle\Application\MentionEvents;
 use Phil\WebmentionBundle\Application\Mentions;
 use Phil\WebmentionBundle\Application\Receiver;
+use Phil\WebmentionBundle\Application\Retention;
 use Phil\WebmentionBundle\Application\Sending\EndpointDiscovery;
 use Phil\WebmentionBundle\Application\Sending\Sender;
 use Phil\WebmentionBundle\Application\TrustedSources;
 use Phil\WebmentionBundle\Application\Verifier;
 use Phil\WebmentionBundle\Domain\Contract\MentionStore;
+use Phil\WebmentionBundle\Infrastructure\Comments\MentionAuthors;
+use Phil\WebmentionBundle\Infrastructure\Comments\RepliesAsComments;
+use Phil\WebmentionBundle\Infrastructure\Console\PurgeCommand;
 use Phil\WebmentionBundle\Infrastructure\Console\VerifyCommand;
 use Phil\WebmentionBundle\Infrastructure\Doctrine\DbalMentionStore;
 use Phil\WebmentionBundle\Infrastructure\Doctrine\MentionSchemaListener;
 use Phil\WebmentionBundle\Infrastructure\Http\AdvertiseListener;
 use Phil\WebmentionBundle\Infrastructure\Http\ReceiveController;
 use Phil\WebmentionBundle\Infrastructure\Memory\InMemoryMentionStore;
+use Phil\WebmentionBundle\Infrastructure\Moderation\MentionTarget;
+use Phil\WebmentionBundle\Infrastructure\Moderation\QueueHeldMention;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\DependencyInjection\Reference;
@@ -34,15 +49,20 @@ use Symfony\Component\HttpKernel\KernelEvents;
 /**
  * Sends and receives Webmentions, alongside ActivityPub: the endpoint keeps each mention received for verification,
  * `phil:webmention:verify` reads the sources through phil/safe-http, the approval policy shows or holds them, and the
- * sender tells the pages a content links to.
+ * sender tells the pages a content links to. `phil:webmention:purge` erases the discarded mentions past their retention.
+ *
+ * With phil/moderation-bundle registered, a held mention waits in its one queue; with phil/comments-bundle registered
+ * and `comments.subjects` named, a shown reply becomes a comment of the page's resource.
  *
  * ```yaml
  * phil_webmention:
  *     hosts: [example.com]
  *     trusted_sources: [friend.example]
+ *     comments:
+ *         subjects: App\Webmention\PageSubjects
  * ```
  *
- * @phpstan-type Config array{enabled: bool, hosts: list<string>, trusted_sources: list<string>, approve_all: bool, max_due: positive-int, max_targets: positive-int, advertise: bool, user_agent: string, timeout: float, max_bytes: int, store: string, connection: string}
+ * @phpstan-type Config array{enabled: bool, hosts: list<string>, trusted_sources: list<string>, approve_all: bool, max_due: positive-int, max_targets: positive-int, retention_days: positive-int, advertise: bool, user_agent: string, timeout: float, max_bytes: int, store: string, connection: string, comments: array{subjects: ?string}}
  */
 final class PhilWebmentionBundle extends AbstractBundle
 {
@@ -82,6 +102,11 @@ final class PhilWebmentionBundle extends AbstractBundle
                     ->min(1)
                     ->defaultValue(50)
                 ->end()
+                ->integerNode('retention_days')
+                    ->info('How many days a rejected or gone mention is kept before phil:webmention:purge erases it.')
+                    ->min(1)
+                    ->defaultValue(Retention::DEFAULT_DAYS)
+                ->end()
                 ->booleanNode('advertise')
                     ->info('Names the endpoint by a Link header on the HTML pages that accept mentions.')
                     ->defaultTrue()
@@ -112,6 +137,15 @@ final class PhilWebmentionBundle extends AbstractBundle
                     ->info('The Doctrine DBAL connection of the table.')
                     ->cannotBeEmpty()
                     ->defaultValue('default')
+                ->end()
+                ->arrayNode('comments')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->scalarNode('subjects')
+                            ->info('The service, a CommentSubjects, that names the resource of a page: its shown replies become comments of phil/comments-bundle. None keeps them mentions.')
+                            ->defaultNull()
+                        ->end()
+                    ->end()
                 ->end()
             ->end();
     }
@@ -157,10 +191,12 @@ final class PhilWebmentionBundle extends AbstractBundle
         $services->set(Receiver::class)
             ->args([new Reference(MentionStore::class), new Reference(TargetPolicy::class), new Reference(ClockInterface::class), $config['max_due']])
             ->public();
+        $services->set(MentionEvents::class)->args([new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE)]);
         $services->set(Verifier::class)
-            ->args([new Reference(MentionStore::class), new Reference('phil_webmention.http_client'), new Reference(ApprovalPolicy::class), new Reference(ClockInterface::class)])
+            ->args([new Reference(MentionStore::class), new Reference('phil_webmention.http_client'), new Reference(ApprovalPolicy::class), new Reference(ClockInterface::class), new Reference(MentionEvents::class)])
             ->public();
-        $services->set(Mentions::class)->args([new Reference(MentionStore::class)])->public();
+        $services->set(Mentions::class)->args([new Reference(MentionStore::class), new Reference(MentionEvents::class)])->public();
+        $services->set(Retention::class)->args([new Reference(MentionStore::class), new Reference(ClockInterface::class), $config['retention_days']])->public();
         $services->set(EndpointDiscovery::class)->args([new Reference('phil_webmention.http_client')]);
         $services->set(Sender::class)
             ->args([new Reference('phil_webmention.http_client'), new Reference(EndpointDiscovery::class), $config['max_targets']])
@@ -170,11 +206,35 @@ final class PhilWebmentionBundle extends AbstractBundle
         $services->set(VerifyCommand::class)
             ->args([new Reference(Verifier::class)])
             ->tag('console.command', ['command' => 'phil:webmention:verify', 'description' => 'Verifies the Webmentions received and not yet verified']);
+        $services->set(PurgeCommand::class)
+            ->args([new Reference(Retention::class)])
+            ->tag('console.command', ['command' => 'phil:webmention:purge', 'description' => 'Erases the rejected and gone Webmentions past their retention']);
 
         if ($config['advertise']) {
             $services->set(AdvertiseListener::class)
                 ->args([new Reference(TargetPolicy::class), new Reference('router')])
                 ->tag('kernel.event_listener', ['event' => KernelEvents::RESPONSE]);
+        }
+
+        $bundles = $builder->hasParameter('kernel.bundles') ? (array) $builder->getParameter('kernel.bundles') : [];
+
+        if (interface_exists(ModerationTarget::class) && \array_key_exists('PhilModerationBundle', $bundles)) {
+            $services->set(MentionTarget::class)->args([new Reference(Mentions::class)])->tag('phil_moderation.target');
+            $services->set(QueueHeldMention::class)
+                ->args([new Reference(Reports::class)])
+                ->tag('kernel.event_listener', ['event' => MentionHeld::class]);
+        }
+
+        if (null !== $config['comments']['subjects']) {
+            if (!class_exists(Comments::class) || !\array_key_exists('PhilCommentsBundle', $bundles)) {
+                throw new LogicException('"phil_webmention.comments.subjects" turns replies into comments of phil/comments-bundle: register its bundle, or leave the option out.');
+            }
+
+            $services->set(RepliesAsComments::class)
+                ->args([new Reference(MentionStore::class), new Reference(Comments::class), new Reference($config['comments']['subjects']), new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)])
+                ->tag('kernel.event_listener', ['event' => MentionShown::class, 'method' => 'shown'])
+                ->tag('kernel.event_listener', ['event' => MentionWithdrawn::class, 'method' => 'withdrawn']);
+            $services->set(MentionAuthors::class)->args([new Reference(MentionStore::class)])->public();
         }
     }
 }

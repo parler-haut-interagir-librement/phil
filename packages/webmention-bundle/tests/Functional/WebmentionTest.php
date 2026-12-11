@@ -7,6 +7,7 @@ namespace Phil\WebmentionBundle\Tests\Functional;
 use Override;
 use Phil\Url\Url;
 use Phil\WebmentionBundle\Application\Mentions;
+use Phil\WebmentionBundle\Application\MentionThread;
 use Phil\WebmentionBundle\Application\Sending\Sender;
 use Phil\WebmentionBundle\Application\Sending\SendOutcome;
 use Phil\WebmentionBundle\Domain\Mention;
@@ -20,6 +21,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
@@ -53,10 +55,10 @@ final class WebmentionTest extends WebTestCase
         return $this->client->getResponse()->getStatusCode();
     }
 
-    private function verify(): string
+    private function verify(string $command = 'phil:webmention:verify'): string
     {
         $kernel = $this->client->getKernel();
-        $tester = new CommandTester(new Application($kernel)->find('phil:webmention:verify'));
+        $tester = new CommandTester(new Application($kernel)->find($command));
         $tester->execute([]);
 
         return (string) preg_replace('/\s+/', ' ', $tester->getDisplay());
@@ -101,6 +103,30 @@ final class WebmentionTest extends WebTestCase
         self::assertSame(202, $this->send('https://source.example/notes/1'));
         self::assertStringContainsString('1 mentions verified, gone: 1.', $this->verify());
         self::assertCount(1, $this->mentions()->shownFor(self::TARGET));
+    }
+
+    public function testARepliedReplyJoinsItsParentAndTheDiscardedArePurged(): void
+    {
+        $html = ['response_headers' => ['Content-Type' => 'text/html']];
+        OtherSites::$pages['GET https://friend.example/child'] = new MockResponse('<div class="h-entry"><a class="u-in-reply-to" href="https://friend.example/parent">re</a> <a href="http://localhost/post">post</a></div>', $html);
+        OtherSites::$pages['GET https://friend.example/parent'] = new MockResponse('<div class="h-entry"><a class="u-in-reply-to" href="http://localhost/post">re</a></div>', $html);
+
+        self::assertSame(202, $this->send('https://friend.example/child'));
+        self::assertSame(202, $this->send('https://source.example/missing'));
+        self::assertStringContainsString('2 mentions verified, approved: 1, rejected: 1.', $this->verify());
+        self::assertSame(202, $this->send('https://friend.example/parent'));
+        $this->verify();
+
+        $threads = $this->mentions()->threadsFor(self::TARGET);
+        self::assertCount(1, $threads);
+        self::assertSame('https://friend.example/parent', $threads[0]->mention->source->toString());
+        self::assertSame(['https://friend.example/child'], array_map(static fn (MentionThread $reply): string => $reply->mention->source->toString(), $threads[0]->replies));
+
+        self::assertStringContainsString('0 mentions erased.', $this->verify('phil:webmention:purge'));
+        $clock = self::getContainer()->get('clock');
+        $this->assertInstanceOf(MockClock::class, $clock);
+        $clock->modify('+31 days');
+        self::assertStringContainsString('1 mentions erased.', $this->verify('phil:webmention:purge'));
     }
 
     public function testThePagesNameTheEndpoint(): void

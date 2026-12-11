@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=62c74d0b99b4eb15ac6b56738293f820181ac72da02ca737c909d1e0d8d6c56b -->
+<!-- phil-dev source-sha256=b667d39cfaf45d8cb192a4c2dc92a421dcd3d2d5e297a9b8e6ac8d10cabff976 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -6,10 +6,11 @@ Chaque type public du paquet, avec son rôle.
 | Type | Rôle |
 |---|---|
 | `Phil\WebmentionBundle\PhilWebmentionBundle` | Le bundle : sa configuration `phil_webmention` et ses services. |
-| `Domain\Mention` | Une mention reçue : source, cible, statut, si elle est due, genre, auteur, extrait, dates ; ses transitions, `toArray()` et `fromArray()`. |
-| `Domain\MentionStatus` | En attente, retenue, approuvée, refusée, rejetée, disparue ; `isShown()`, `isDecided()`. |
+| `Domain\Mention` | Une mention reçue : source, cible, statut, si elle est due, genre, auteur, extrait, dates, le parent auquel elle répond, le commentaire qu'elle est devenue ; ses transitions, `answers()`, `settledAt()`, `toArray()` et `fromArray()`. |
+| `Domain\MentionStatus` | En attente, retenue, approuvée, refusée, rejetée, disparue ; `isShown()`, `isDecided()`, `isDiscarded()`. |
 | `Domain\MentionKind` | Mention, réponse, mention j'aime, partage, signet ; `ofClass()` lit une classe microformats2. |
 | `Domain\ValueObject\Author` | L'auteur d'une mention : un nom de 100 caractères au plus et une adresse publique. |
+| `Domain\ValueObject\CommentLink` | Le fil et le commentaire de `phil/comments-bundle` qu'une réponse montrée est devenue. |
 | `Domain\ValueObject\Text` | Du texte d'un autre site rendu sûr à garder, coupé à un nombre de caractères. |
 | `Domain\Contract\MentionStore` | Où les mentions sont gardées. |
 | `Domain\Exception\WebmentionException` | Toute exception du bundle. |
@@ -17,13 +18,19 @@ Chaque type public du paquet, avec son rôle.
 | `Domain\Exception\InvalidStoredMention` | Une mention gardée qui ne peut pas être relue. |
 | `Application\Receiver` | Le premier temps de la réception : la requête vérifiée, la mention gardée due. |
 | `Application\Verifier` | Le second temps : la source lue, son lien vérifié, son h-entry lu, la mention mise à jour. |
-| `Application\Mentions` | Les mentions montrées à côté d'une page, celles retenues, la décision d'un modérateur, l'effacement d'une mention. |
+| `Application\Mentions` | Les mentions montrées à côté d'une page, seules ou en fils, celles retenues, la décision d'un modérateur, l'effacement d'une mention. |
+| `Application\MentionThread` | Une mention montrée et les fils des réponses qui lui répondent. |
+| `Application\MentionEvents` | Annonce les changements de statut qui franchissent une ligne, par le répartiteur d'événements. |
+| `Application\Event\MentionHeld` | Une mention commence à attendre un modérateur. |
+| `Application\Event\MentionShown` | Une mention devient montrée. |
+| `Application\Event\MentionWithdrawn` | Une mention montrée cesse de l'être. |
+| `Application\Retention` | Efface les mentions rejetées et disparues au-delà de `retention_days`. |
 | `Application\Contract\TargetPolicy` | Quelles pages acceptent des mentions. |
 | `Application\Contract\ApprovalPolicy` | Si une mention vérifiée est montrée ou retenue. |
 | `Application\HostTargetPolicy` | Accepte toute page des hôtes donnés. |
 | `Application\TrustedSources` | Montre les mentions des domaines donnés, ou toutes. |
 | `Application\Source\SourcePage` | La page d'une source : si elle lie la cible, et les faits de son h-entry. |
-| `Application\Source\EntryFacts` | Genre, auteur, extrait et date d'un h-entry. |
+| `Application\Source\EntryFacts` | Genre, auteur, extrait, date et parent d'un h-entry. |
 | `Application\Source\Addresses` | Une adresse d'une page résolue selon le WHATWG URL Standard et lue par `phil/url`. |
 | `Application\Sending\EndpointDiscovery` | Trouve le point de réception d'une cible. |
 | `Application\Sending\Endpoint` | Un point de réception et l'endroit où il a été trouvé. |
@@ -35,6 +42,12 @@ Chaque type public du paquet, avec son rôle.
 | `Infrastructure\Http\ReceiveController` | Le point de réception, route `phil_webmention_receive`. |
 | `Infrastructure\Http\AdvertiseListener` | Nomme le point de réception par un en-tête `Link` sur les pages HTML des hôtes. |
 | `Infrastructure\Console\VerifyCommand` | `phil:webmention:verify`. |
+| `Infrastructure\Console\PurgeCommand` | `phil:webmention:purge`. |
+| `Infrastructure\Moderation\MentionTarget` | Les mentions comme cible `webmention` de `phil/moderation-bundle`. |
+| `Infrastructure\Moderation\QueueHeldMention` | Dépose chaque mention retenue dans la file de `phil/moderation-bundle`. |
+| `Infrastructure\Comments\CommentSubjects` | La ressource d'une page selon l'application, pour `phil/comments-bundle`. |
+| `Infrastructure\Comments\RepliesAsComments` | Copie chaque réponse montrée dans `phil/comments-bundle`, la déplace sous son parent, la supprime quand elle est retirée. |
+| `Infrastructure\Comments\MentionAuthors` | Les noms des auteurs `webmention:<id>` de ces commentaires. |
 | `Infrastructure\Doctrine\DbalMentionStore` | Les mentions dans une table, par Doctrine DBAL. |
 | `Infrastructure\Doctrine\MentionTables` | La table `phil_webmention_mentions`. |
 | `Infrastructure\Doctrine\MentionSchemaListener` | Ajoute la table au schéma que génère l'ORM. |

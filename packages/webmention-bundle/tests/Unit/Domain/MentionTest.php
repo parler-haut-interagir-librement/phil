@@ -11,6 +11,7 @@ use Phil\WebmentionBundle\Domain\Mention;
 use Phil\WebmentionBundle\Domain\MentionKind;
 use Phil\WebmentionBundle\Domain\MentionStatus;
 use Phil\WebmentionBundle\Domain\ValueObject\Author;
+use Phil\WebmentionBundle\Domain\ValueObject\CommentLink;
 use Phil\WebmentionBundle\Tests\Fixtures\Web;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -18,6 +19,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(Mention::class)]
 #[CoversClass(InvalidStoredMention::class)]
+#[CoversClass(CommentLink::class)]
 final class MentionTest extends TestCase
 {
     public function testAMentionIsReceivedPendingAndDue(): void
@@ -35,6 +37,86 @@ final class MentionTest extends TestCase
         self::assertNull($mention->author);
         self::assertSame('', $mention->content);
         self::assertNull($mention->published);
+        self::assertNull($mention->replyTo);
+        self::assertNull($mention->comment);
+    }
+
+    public function testAReplyToAnotherReplyNamesItsParent(): void
+    {
+        $parent = Web::url('https://other.example/notes/9');
+        $reply = Web::mention()->verified(MentionKind::Reply, null, '', null, true, Web::at(), $parent);
+
+        self::assertSame($parent, $reply->replyTo);
+        self::assertSame($parent, $reply->resent()->unreachable()->replyTo);
+        self::assertSame($parent, $reply->decided(false)->replyTo);
+        self::assertNull(Web::mention()->verified(MentionKind::Reply, null, '', null, true, Web::at(), Web::url(Web::SOURCE))->replyTo);
+        self::assertNull($reply->verified(MentionKind::Reply, null, '', null, true, Web::at())->replyTo);
+    }
+
+    public function testAMentionAnswersThePageOfItsParent(): void
+    {
+        $parent = Web::mention('https://other.example/notes/9', id: str_repeat('a', 32));
+        $reply = Web::mention()->verified(MentionKind::Reply, null, '', null, true, Web::at(), Web::url('https://other.example/notes/9'));
+
+        self::assertTrue($reply->answers($parent));
+        self::assertFalse($parent->answers($reply));
+        self::assertFalse($reply->answers(Web::mention('https://other.example/notes/8', id: str_repeat('b', 32))));
+        self::assertFalse($reply->answers(Mention::fromArray(['source' => 'https://other.example/notes/9'] + $reply->toArray())));
+    }
+
+    public function testTheCommentOfAReplyIsKeptAcrossItsChanges(): void
+    {
+        $link = CommentLink::of('thread-1', 'comment-1');
+        $linked = Web::mention()->verified(MentionKind::Reply, null, 'Hi', null, true, Web::at())->linkedTo($link);
+
+        self::assertSame($link, $linked->comment);
+        self::assertSame('Hi', $linked->content);
+        self::assertSame(MentionStatus::Approved, $linked->status);
+        self::assertSame($link, $linked->resent()->comment);
+        self::assertSame($link, $linked->resent()->verified(MentionKind::Reply, null, 'Hey', null, true, Web::at())->comment);
+        self::assertSame($link, $linked->decided(false)->comment);
+        self::assertNull($linked->linkedTo(null)->comment);
+        self::assertSame(['thread' => 'thread-1', 'comment' => 'comment-1'], $link->toArray());
+    }
+
+    public function testEveryValueIsKeptWhenTheCommentIsLinked(): void
+    {
+        $mention = Web::mention()->verified(MentionKind::Like, Author::of('Ada', null), 'Text', Web::at('2026-12-01 08:00:00'), true, Web::at('2026-12-05 11:00:00'), Web::url('https://other.example/9'))->resent();
+
+        self::assertSame(
+            array_replace($mention->toArray(), ['comment' => ['thread' => 't', 'comment' => 'c']]),
+            $mention->linkedTo(CommentLink::of('t', 'c'))->toArray(),
+        );
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function brokenLinks(): iterable
+    {
+        yield 'empty thread' => ['', 'c'];
+        yield 'empty comment' => ['t', ''];
+        yield 'long thread' => [str_repeat('t', 37), 'c'];
+        yield 'long comment' => ['t', str_repeat('c', 37)];
+    }
+
+    #[DataProvider('brokenLinks')]
+    public function testACommentIsLinkedByShortIdentifiers(string $thread, string $comment): void
+    {
+        $this->expectExceptionObject(InvalidStoredMention::because('a comment is linked by identifiers of 1 to 36 characters.'));
+
+        CommentLink::of($thread, $comment);
+    }
+
+    public function testTheLongestIdentifiersAreAccepted(): void
+    {
+        self::assertSame(str_repeat('t', 36), CommentLink::of(str_repeat('t', 36), str_repeat('c', 36))->thread);
+    }
+
+    public function testAMentionSettlesAtItsLastVerification(): void
+    {
+        self::assertEquals(Web::at(), Web::mention()->settledAt());
+        self::assertEquals(Web::at('2026-12-06 09:00:00'), Web::mention()->unlinked(false, Web::at('2026-12-06 09:00:00'))->settledAt());
     }
 
     public function testTheIdentifierIsThirtyTwoHexadecimalDigits(): void
@@ -135,10 +217,17 @@ final class MentionTest extends TestCase
             'author' => ['name' => 'Ada', 'url' => 'https://source.example/ada'],
             'content' => 'Text',
             'published' => '2026-12-01T08:00:00+00:00',
+            'reply_to' => null,
+            'comment' => null,
         ], $mention->toArray());
         self::assertEquals($mention, Mention::fromArray($mention->toArray()));
         self::assertEquals(Web::mention(), Mention::fromArray(Web::mention()->toArray()));
         self::assertEquals(Web::mention(target: 'http://localhost:8000/post'), Mention::fromArray(Web::mention(target: 'http://localhost:8000/post')->toArray()));
+
+        $reply = $mention->verified(MentionKind::Reply, null, '', null, true, Web::at(), Web::url('https://other.example/9'))->linkedTo(CommentLink::of('t', 'c'));
+        self::assertSame('https://other.example/9', $reply->toArray()['reply_to']);
+        self::assertEquals($reply, Mention::fromArray($reply->toArray()));
+        self::assertEquals($mention, Mention::fromArray(array_diff_key($mention->toArray(), ['reply_to' => true, 'comment' => true])));
     }
 
     /**
@@ -165,6 +254,11 @@ final class MentionTest extends TestCase
         yield 'author url not text' => [['author' => ['name' => 'Ada', 'url' => 3]] + $row, '"url" is not text.'];
         yield 'bad content' => [['content' => null] + $row, '"content" is not text.'];
         yield 'bad published' => [['published' => 12] + $row, '"published" is not text.'];
+        yield 'bad parent' => [['reply_to' => 'http://10.0.0.1/'] + $row, 'an address is not valid: '.self::urlError('http://10.0.0.1/')];
+        yield 'parent not text' => [['reply_to' => 3] + $row, '"reply_to" is not text.'];
+        yield 'bad comment' => [['comment' => 'c'] + $row, 'the comment is not an object.'];
+        yield 'comment without thread' => [['comment' => ['comment' => 'c']] + $row, '"thread" is not text.'];
+        yield 'comment without identifier' => [['comment' => ['thread' => 't']] + $row, '"comment" is not text.'];
     }
 
     private static function urlError(string $url): string

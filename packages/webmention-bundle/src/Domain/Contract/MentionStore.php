@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\WebmentionBundle\Domain\Contract;
 
+use DateTimeImmutable;
 use Phil\Url\Url;
 use Phil\WebmentionBundle\Domain\Mention;
 use Phil\WebmentionBundle\Domain\MentionStatus;
@@ -52,4 +53,11 @@ interface MentionStore
     public function withStatus(MentionStatus $status, int $limit): array;
 
     public function remove(string $id): void;
+
+    /**
+     * Erases the discarded mentions — rejected, or gone — that settled before this moment and are not due again.
+     *
+     * @return int how many were erased
+     */
+    public function purge(DateTimeImmutable $before): int;
 }

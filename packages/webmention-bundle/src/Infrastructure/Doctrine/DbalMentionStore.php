@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\WebmentionBundle\Infrastructure\Doctrine;
 
+use DateTimeImmutable;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
@@ -19,6 +20,9 @@ use Phil\WebmentionBundle\Domain\MentionStatus;
  * The mentions in the table of MentionTables, through Doctrine DBAL, each in JSON and read back through
  * `Mention::fromArray()`, which checks it again. The pair and the target are searched by their SHA-256; the row found
  * is compared again with the addresses asked, so that a collision could never give another page's mention.
+ *
+ * The purge reads the discarded mentions received before the moment — none verified later could have been received
+ * after it — and erases, in one transaction, those whose last verification is before it too.
  */
 final readonly class DbalMentionStore implements MentionStore
 {
@@ -100,14 +104,36 @@ final readonly class DbalMentionStore implements MentionStore
         $this->connection->delete(MentionTables::MENTIONS, ['id' => $id]);
     }
 
+    #[Override]
+    public function purge(DateTimeImmutable $before): int
+    {
+        $discarded = $this->mentions(
+            'SELECT mention FROM '.MentionTables::MENTIONS.' WHERE due = 0 AND status IN (?) AND received_at < ? ORDER BY received_at, id',
+            [[MentionStatus::Rejected->value, MentionStatus::Gone->value], $before],
+            [ArrayParameterType::STRING, Types::DATETIME_IMMUTABLE],
+        );
+        $ids = array_map(
+            static fn (Mention $mention): string => $mention->id,
+            array_filter($discarded, static fn (Mention $mention): bool => $mention->settledAt() < $before),
+        );
+
+        $this->connection->transactional(function () use ($ids): void {
+            foreach ($ids as $id) {
+                $this->connection->delete(MentionTables::MENTIONS, ['id' => $id]);
+            }
+        });
+
+        return \count($ids);
+    }
+
     private function pairHash(Url $source, Url $target): string
     {
         return hash('sha256', $source->toString()."\n".$target->toString());
     }
 
     /**
-     * @param list<mixed>                            $parameters
-     * @param list<ParameterType|ArrayParameterType> $types
+     * @param list<mixed>                                   $parameters
+     * @param list<ParameterType|ArrayParameterType|string> $types
      *
      * @return list<Mention>
      */

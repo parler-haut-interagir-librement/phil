@@ -10,8 +10,14 @@ change them, and its CHANGELOG says how.
 | Keep the mentions elsewhere | Implement `Domain\Contract\MentionStore` and alias it to your service |
 | Receive otherwise than by the route | Call `Receiver::receive()` |
 | Verify from a queue | Call `Verifier::verify()` for one mention, or `verifyDue()` |
-| Show and moderate | Call `Mentions::shownFor()`, `held()`, `decide()` and `forget()` |
+| Show and moderate | Call `Mentions::shownFor()`, `threadsFor()`, `held()`, `decide()` and `forget()` |
+| React when a mention waits, is shown or is withdrawn | Listen to `Application\Event\MentionHeld`, `MentionShown` or `MentionWithdrawn` |
+| Turn the replies of a page into comments | Implement `Infrastructure\Comments\CommentSubjects` and name it in `comments.subjects` |
+| Name the authors of those comments | Call `MentionAuthors::name()` from the `AuthorDirectory` of `phil/comments-bundle` |
+| Erase the discarded mentions from a queue | Call `Retention::purge()` |
 | Send | Call `Sender::send()`, `sendFor()` or `targets()` |
 
 A store keeps one mention by pair of source and target, gives those due and those of a target or a status the oldest
-received first, and counts those due. An approval policy is asked only while no moderator has decided.
+received first, counts those due, and purges the rejected and gone ones settled before a moment, never one due again.
+An approval policy is asked only while no moderator has decided. A `CommentSubjects` answers `null` for a page whose
+replies stay mentions.

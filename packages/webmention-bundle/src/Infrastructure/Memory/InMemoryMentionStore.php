@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\WebmentionBundle\Infrastructure\Memory;
 
+use DateTimeImmutable;
 use Override;
 use Phil\Url\Url;
 use Phil\WebmentionBundle\Domain\Contract\MentionStore;
@@ -70,6 +71,18 @@ final class InMemoryMentionStore implements MentionStore
     public function remove(string $id): void
     {
         unset($this->mentions[$id]);
+    }
+
+    #[Override]
+    public function purge(DateTimeImmutable $before): int
+    {
+        $purged = $this->sorted(static fn (Mention $mention): bool => !$mention->due && $mention->status->isDiscarded() && $mention->settledAt() < $before);
+
+        foreach ($purged as $mention) {
+            unset($this->mentions[$mention->id]);
+        }
+
+        return \count($purged);
     }
 
     public function reset(): void

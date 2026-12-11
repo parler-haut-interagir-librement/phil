@@ -15,7 +15,7 @@ return [
     'docs' => [
         'public' => true,
         'translations' => 'blocking',
-        'words' => ['webmention', 'Webmention', 'Webmentions', 'fuzzé'],
+        'words' => ['webmention', 'Webmention', 'Webmentions', 'fuzzé', 'Bridgy'],
     ],
     'phpstan' => [
         // The fuzz targets run inside nikic/php-fuzzer, which gives them `$config`; PHPStan knows neither.

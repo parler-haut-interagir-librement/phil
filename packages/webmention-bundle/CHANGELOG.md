@@ -6,6 +6,30 @@ All notable changes to `phil/webmention-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- Threads of replies: `SourcePage` reads the parent of an h-entry, its first `u-in-reply-to` that is neither the
+  target nor the page itself, kept as `Mention::$replyTo`; an entry that answers another page is a reply.
+  `Mentions::threadsFor()` gives the shown mentions as `MentionThread`s, rebuilt at each call, so that a reply received
+  before its parent joins it once the parent is shown; each mention appears once, even in a cycle.
+- `phil:webmention:purge` and `Retention`: the rejected and gone mentions erased once their last verification is older
+  than `retention_days` (30 by default), as the Quebec Law 25 asks; `MentionStore::purge()`,
+  `MentionStatus::isDiscarded()`, `Mention::settledAt()`.
+- `MentionHeld`, `MentionShown` and `MentionWithdrawn`, told by `Verifier` and `Mentions` through `MentionEvents` when a
+  change of status crosses a line.
+- With `phil/moderation-bundle` registered, the held mentions wait in its queue as the target `webmention`
+  (`MentionTarget`, `QueueHeldMention`); its decisions show or refuse them.
+- With `phil/comments-bundle` registered and `comments.subjects` naming a `CommentSubjects`, the shown replies become
+  comments of the page's resource (`RepliesAsComments`, `CommentLink`), a reply to a reply in its parent's thread,
+  moved there when the parent arrives after it, deleted when withdrawn; `MentionAuthors` names their authors.
+
+### Changed
+
+- `Verifier` and `Mentions` take a `MentionEvents`, and `MentionStore` gains `purge()`: a store of an application
+  implements it.
+
 ## 0.1.0-alpha - 2026-12-09
 
 ### Added

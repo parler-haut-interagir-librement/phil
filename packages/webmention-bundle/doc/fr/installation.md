@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6df6adb2fa784d3b110f613d15baacb9e87dea8a5b4406937e44253396461b9a -->
+<!-- phil-dev source-sha256=49b0ee959ece914103988213ed6676c4108bb3da9f55a5b316d0b9f43a6388a8 -->
 # Installation
 
 ```sh
@@ -47,3 +47,12 @@ bin/console phil:webmention:verify --limit=50
 
 Une mention attend cette commande avant de pouvoir être montrée. Le processus qui la lance devrait être celui qui peut
 joindre les autres sites : le point de réception, lui, ne le fait jamais.
+
+## La purge
+
+`phil:webmention:purge` efface les mentions rejetées et disparues plus vieilles que `retention_days`. Lancez-la une fois
+par jour :
+
+```sh
+bin/console phil:webmention:purge
+```

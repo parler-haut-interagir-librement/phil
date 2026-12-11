@@ -31,6 +31,8 @@
         "phil/safe-http": "^0.3.0@dev",
         "phil/url": "^0.1.6@dev",
         "psr/clock": "^1.0",
+        "psr/event-dispatcher": "^1.0",
+        "psr/log": "^3.0",
         "symfony/config": "^8.2",
         "symfony/console": "^8.2",
         "symfony/dependency-injection": "^8.2",
@@ -40,12 +42,19 @@
     },
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
+        "phil/comments-bundle": "^0.3@dev",
+        "phil/moderation-bundle": "^0.3@dev",
+        "phil/resource": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
-        "psr/log": "^3.0",
         "symfony/browser-kit": "^8.2",
         "symfony/clock": "^8.2",
+        "symfony/event-dispatcher": "^8.2",
         "symfony/framework-bundle": "^8.2",
         "symfony/http-client": "^8.2"
+    },
+    "suggest": {
+        "phil/comments-bundle": "To turn the shown replies into comments of the resource of their page",
+        "phil/moderation-bundle": "To wait the held mentions in the one queue of the moderation"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,

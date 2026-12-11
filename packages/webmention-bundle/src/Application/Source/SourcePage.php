@@ -24,6 +24,9 @@ use Phil\WebmentionBundle\Domain\ValueObject\Author;
  * `u-url`, or the property's own text and link), never another h-card of the page, which may be another author's; its
  * `e-content`, `p-content`, `p-summary` or `p-name` as an excerpt; its `dt-published`, read when it is an ISO 8601 date.
  * The kind is that of the first `u-in-reply-to`, `u-like-of`, `u-repost-of` or `u-bookmark-of` whose link is the target.
+ *
+ * The parent is the first `u-in-reply-to` that is neither the target nor the page itself: a reply to another reply,
+ * such as a comment of a thread that Bridgy relays. The entry is then a reply, unless a link to the target says more.
  */
 final readonly class SourcePage
 {
@@ -73,7 +76,29 @@ final readonly class SourcePage
             return new EntryFacts();
         }
 
-        return new EntryFacts($this->kind($entry, $target), $this->author($entry), $this->content($entry), $this->published($entry));
+        $parent = $this->parent($entry, $target);
+        $kind = $this->kind($entry, $target);
+
+        return new EntryFacts(
+            MentionKind::Mention === $kind && $parent instanceof Url ? MentionKind::Reply : $kind,
+            $this->author($entry),
+            $this->content($entry),
+            $this->published($entry),
+            $parent,
+        );
+    }
+
+    private function parent(Element $entry, Url $target): ?Url
+    {
+        foreach ($entry->querySelectorAll('.u-in-reply-to[href]') as $link) {
+            $parent = Addresses::resolve((string) $link->getAttribute('href'), $this->page);
+
+            if ($parent instanceof Url && !$this->isTarget($parent->toString(), $target) && Addresses::withoutFragment($parent) !== Addresses::withoutFragment($this->page)) {
+                return $parent;
+            }
+        }
+
+        return null;
     }
 
     private function kind(Element $entry, Url $target): MentionKind

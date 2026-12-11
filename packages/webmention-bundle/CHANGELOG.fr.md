@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=19b72d3e8b23b8ab81ef202a3510e28a2eef2005673ea0038035ddc160a5eff0 -->
+<!-- phil-dev source-sha256=c2a103227a6794be330c4622f6f601c339a9e1fd60c16b20563258348c63f1dc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,32 @@
 Tous les changements notables de `phil/webmention-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- Les fils de réponses : `SourcePage` lit le parent d'un h-entry, son premier `u-in-reply-to` qui n'est ni la cible ni
+  la page elle-même, gardé dans `Mention::$replyTo` ; une entrée qui répond à une autre page est une réponse.
+  `Mentions::threadsFor()` donne les mentions montrées en `MentionThread`, reconstruits à chaque appel, si bien qu'une
+  réponse reçue avant son parent le rejoint une fois le parent montré ; chaque mention paraît une fois, même dans un
+  cycle.
+- `phil:webmention:purge` et `Retention` : les mentions rejetées et disparues effacées une fois leur dernière
+  vérification plus vieille que `retention_days` (30 par défaut), comme la Loi 25 du Québec le demande ;
+  `MentionStore::purge()`, `MentionStatus::isDiscarded()`, `Mention::settledAt()`.
+- `MentionHeld`, `MentionShown` et `MentionWithdrawn`, annoncés par `Verifier` et `Mentions` par `MentionEvents` quand un
+  changement de statut franchit une ligne.
+- Avec `phil/moderation-bundle` inscrit, les mentions retenues attendent dans sa file comme cible `webmention`
+  (`MentionTarget`, `QueueHeldMention`) ; ses décisions les montrent ou les refusent.
+- Avec `phil/comments-bundle` inscrit et `comments.subjects` qui nomme un `CommentSubjects`, les réponses montrées
+  deviennent des commentaires de la ressource de la page (`RepliesAsComments`, `CommentLink`), une réponse à une réponse
+  dans le fil de son parent, déplacée là quand le parent arrive après elle, supprimée quand elle est retirée ;
+  `MentionAuthors` nomme leurs auteurs.
+
+### Modifié
+
+- `Verifier` et `Mentions` prennent un `MentionEvents`, et `MentionStore` gagne `purge()` : le magasin d'une application
+  l'implémente.
 
 ## 0.1.0-alpha - 2026-12-09
 

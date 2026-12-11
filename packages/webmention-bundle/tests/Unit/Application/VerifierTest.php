@@ -6,12 +6,16 @@ namespace Phil\WebmentionBundle\Tests\Unit\Application;
 
 use LogicException;
 use Phil\SafeHttp\SafeHttpClient;
+use Phil\WebmentionBundle\Application\Event\MentionHeld;
+use Phil\WebmentionBundle\Application\Event\MentionWithdrawn;
+use Phil\WebmentionBundle\Application\MentionEvents;
 use Phil\WebmentionBundle\Application\TrustedSources;
 use Phil\WebmentionBundle\Application\Verifier;
 use Phil\WebmentionBundle\Domain\Mention;
 use Phil\WebmentionBundle\Domain\MentionKind;
 use Phil\WebmentionBundle\Domain\MentionStatus;
 use Phil\WebmentionBundle\Infrastructure\Memory\InMemoryMentionStore;
+use Phil\WebmentionBundle\Tests\Fixtures\RecordedEvents;
 use Phil\WebmentionBundle\Tests\Fixtures\Web;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -159,5 +163,27 @@ final class VerifierTest extends TestCase
         self::assertTrue(new TrustedSources(['example.org', 'example'])->approves(Web::mention()));
         self::assertFalse(new TrustedSources(['other.example'])->approves(Web::mention()));
         self::assertFalse(new TrustedSources()->approves(Web::mention()));
+    }
+
+    public function testTheParentOfAReplyIsKept(): void
+    {
+        $page = '<div class="h-entry"><a class="u-in-reply-to" href="https://other.example/notes/9">parent</a><a href="https://example.com/post">post</a></div>';
+        $verified = $this->verifier(Web::client([Web::html($page)]))->verify(Web::mention());
+
+        self::assertSame(MentionKind::Reply, $verified->kind);
+        self::assertSame('https://other.example/notes/9', $verified->replyTo?->toString());
+    }
+
+    public function testAChangeOfStatusIsTold(): void
+    {
+        $recorded = new RecordedEvents();
+        $verifier = new Verifier($this->store, Web::client([Web::html(self::LINKING), Web::html('', 410)]), new TrustedSources(), new MockClock(Web::at()), new MentionEvents($recorded));
+
+        $held = $verifier->verify(Web::mention());
+        $shown = $held->decided(true);
+        $gone = $verifier->verify($shown->resent());
+
+        self::assertEquals([new MentionHeld($held), new MentionWithdrawn($shown->resent())], $recorded->events);
+        self::assertSame($gone, $this->store->find(Web::ID));
     }
 }
