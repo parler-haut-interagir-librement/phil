@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a7feedffbb9640a2a9b1684c2d773757b261c2e10246f81e132e17706e2d1510 -->
+<!-- phil-dev source-sha256=2cf0c2ef465ffabe22bfb10037f288a263b0c800a29cbc3d23649d4332e8eb3f -->
 # Référence
 
 | Type | Rôle |
@@ -6,6 +6,7 @@
 | `PhilLicensingBundle` | Le bundle, sa configuration et ses services. |
 | `Domain\Catalog\LicenseCatalog` | Les licences intégrées et celles de l'application. |
 | `Domain\Catalog\Requirement` | Ce qu'une licence exige. |
+| `Domain\Catalog\DataMining` | Un terme de la propriété IPTC « Data Mining », du vocabulaire PLUS. |
 | `Domain\Catalog\ResourceKind` | La nature d'une ressource attribuée. |
 | `Domain\Compliance\ViolationCode` | La raison pour laquelle une œuvre ne peut pas être publiée telle que déclarée. |
 | `Domain\Contract\Licensable` | Un objet de l'application qui tient lieu de son sujet. |
@@ -24,17 +25,20 @@
 | `Domain\Text` | Les vérifications des textes. |
 | `Domain\ValueObject\Attribution` | Le crédit d'une ressource. |
 | `Domain\ValueObject\ComplianceReport` | Les violations trouvées. |
+| `Domain\ValueObject\DataMiningReservation` | Ce qu'une œuvre ou le site dit de la fouille de son contenu. |
 | `Domain\ValueObject\License` | Une licence du catalogue. |
 | `Domain\ValueObject\SubjectReference` | Un sujet par type et identifiant. |
 | `Domain\ValueObject\Violation` | Une violation. |
 | `Application\AttributedResource` | Une ressource de la page avec sa licence. |
 | `Application\AttributionPage` | Ce que montre la page de licence et d'attribution. |
+| `Application\DataMiningReservations` | La réserve d'une œuvre, sinon celle du site. |
 | `Application\Event\ExportChecking` | Réparti à chaque vérification de la garde d'exportation. |
 | `Application\Exception\ExportBlocked` | Une exportation refusée. |
 | `Application\Exception\PrintSubjectRequired` | Une impression qui ne nomme aucune œuvre, refusée par l'impression stricte. |
 | `Application\ExportGuard` | La vérification avant une exportation. |
 | `Application\LicenseCompliance` | La vérification de conformité. |
 | `Infrastructure\Doctrine\DoctrineLicenseDeclarations` | Les déclarations par Doctrine. |
+| `Infrastructure\Http\TdmReservationHeaders` | Les en-têtes TDMRep de l'œuvre que nomme une réponse. |
 | `Infrastructure\Security\ExportVoter` | `PHIL_LICENSING_EXPORT`. |
 | `Infrastructure\Form\AttributionTransformer` | Entre une `Attribution` et ses champs. |
 | `Infrastructure\Form\AttributionType` | Le crédit d'une ressource sous forme de formulaire. |
@@ -47,6 +51,8 @@
 | `Infrastructure\Translation\CustomTermsWriter` | Le texte des conditions personnalisées, traduit. |
 | `Infrastructure\Translation\LicenseNames` | Les noms des licences et les messages, traduits. |
 | `Infrastructure\Twig\AttributionRenderer` | La page sous forme de fragment HTML. |
+| `Infrastructure\Twig\DataMiningExtension` | `phil_licensing_tdm_meta()`, les éléments `<meta>` de TDMRep. |
 | `Infrastructure\Twig\FinderExtension` | Les fonctions Twig de l'assistant de licence. |
 | `Infrastructure\Twig\LicensingExtension` | Les fonctions Twig. |
 | `Infrastructure\Ujo\AttributionDocument` | La page sous forme de document UJO (Universal JSON Output). |
+| `Infrastructure\Xmp\DataMiningXmp` | Le paquet XMP de la propriété IPTC « Data Mining » pour une image. |

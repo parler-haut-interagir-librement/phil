@@ -112,6 +112,25 @@ bundles of the kernel, and does not require it. `lastUpdate` is `gpc.last_update
 what the site does with the signal changes. A site that honours the signal some other way serves its own document with
 `documents`.
 
+## tdmrep.json
+
+The TDMRep protocol (W3C community group, final report of 2024-05-10) lets a rights holder say, at
+`/.well-known/tdmrep.json`, whether the text and data mining of its content is reserved, as article 4 of the EU
+directive 2019/790 allows, AI training among it, and under which policy mining may be licensed:
+
+```json
+[{"location":"/images/free/*","tdm-reservation":0},{"location":"/","tdm-reservation":1,"tdm-policy":"https://example.com/policies/tdm.json"}]
+```
+
+The rules come from `tdmrep.rules`, in their order: an agent applies the first whose `location` matches the path of a
+resource, so the most specific come first; a path no rule matches is neither reserved nor free. Each rule is checked
+when the container is built: a location that is not a path pattern, a policy that is not an `https://` URL or given to a
+rule that reserves nothing, and two rules of one location, which agents would never both apply, are refused. The
+document is served as `application/json`, with CORS.
+
+The `tdm-reservation` and `tdm-policy` headers of a response, and the `<meta>` elements of a page, prevail over the file
+for that resource; phil/licensing-bundle writes them for each work that declares its own reservation.
+
 ## WebFinger
 
 RFC 7033: see [WebFinger](webfinger.md).

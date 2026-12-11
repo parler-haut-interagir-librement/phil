@@ -122,6 +122,18 @@ final class PhilWellKnownBundleTest extends TestCase
         self::assertFalse($this->load($config, $bundles)->hasDefinition('phil_well_known.document.gpc.json'));
     }
 
+    public function testTdmRepJsonServesTheRulesInTheirOrder(): void
+    {
+        $container = $this->load(['tdmrep' => ['rules' => [
+            ['location' => '/images/free/*', 'reservation' => false],
+            ['location' => '/', 'policy' => 'https://example.com/policies/tdm.json'],
+        ]]]);
+
+        self::assertSame([StaticDocument::class, ['[{"location":"/images/free/*","tdm-reservation":0},{"location":"/","tdm-reservation":1,"tdm-policy":"https://example.com/policies/tdm.json"}]', 'application/json', true]], $this->document($container, 'tdmrep.json'));
+        self::assertFalse($this->load([])->hasDefinition('phil_well_known.document.tdmrep.json'));
+        self::assertFalse($this->load(['tdmrep' => ['enabled' => false, 'rules' => [['location' => 'bad']]]])->hasDefinition('phil_well_known.document.tdmrep.json'));
+    }
+
     public function testTheBundlesOfAKernelThatAreNoListServeNoGpcJson(): void
     {
         $container = new ContainerBuilder();
@@ -331,6 +343,14 @@ final class PhilWellKnownBundleTest extends TestCase
         yield 'a document at a bad path' => [['documents' => ['../a' => ['content' => 'a', 'content_type' => 'text/plain']]], '"../a" is not a well-known path'];
         yield 'a gpc date that is not a full-date' => [['gpc' => ['last_update' => '2026-11-21T00:00:00Z']], 'The last_update of gpc is an RFC 3339 full-date, such as "2026-11-21": "2026-11-21T00:00:00Z".'];
         yield 'a gpc date that is a number' => [['gpc' => ['last_update' => 20261121]], 'last_update'];
+        yield 'a tdmrep.json without rules' => [['tdmrep' => true], 'Invalid configuration for path "phil_well_known.tdmrep": A tdmrep.json holds from 1 to 1000 rules.'];
+        yield 'a tdmrep.json rule without location' => [['tdmrep' => ['rules' => [['reservation' => true]]]], 'location'];
+        yield 'a tdmrep.json rule at a relative location' => [['tdmrep' => ['rules' => [['location' => 'images']]]], 'The location of a tdmrep.json rule is a path starting with "/"'];
+        yield 'a tdmrep.json location that is no string' => [['tdmrep' => ['rules' => [['location' => 1]]]], 'location'];
+        yield 'a tdmrep.json policy over http' => [['tdmrep' => ['rules' => [['location' => '/', 'policy' => 'http://example.com/p.json']]]], 'The policy of a tdmrep.json rule is an https:// URL'];
+        yield 'a tdmrep.json policy without reservation' => [['tdmrep' => ['rules' => [['location' => '/', 'reservation' => false, 'policy' => 'https://example.com/p.json']]]], 'does not reserve mining'];
+        yield 'a tdmrep.json reservation in words' => [['tdmrep' => ['rules' => [['location' => '/', 'reservation' => 'yes']]]], 'reservation'];
+        yield 'two tdmrep.json rules of one location' => [['tdmrep' => ['rules' => [['location' => '/'], ['location' => '/']]]], 'The location "/" has two rules in tdmrep.json'];
         yield 'a gpc date the calendar lacks' => [['gpc' => ['enabled' => false, 'last_update' => '2026-02-30']], 'RFC 3339 full-date'];
     }
 

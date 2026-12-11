@@ -8,11 +8,13 @@ use DateTimeImmutable;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Mapping\Driver\AttributeDriver;
 use Doctrine\Persistence\Mapping\RuntimeReflectionService;
+use Phil\LicensingBundle\Domain\Catalog\DataMining;
 use Phil\LicensingBundle\Domain\Catalog\LicenseCatalog;
 use Phil\LicensingBundle\Domain\Catalog\ResourceKind;
 use Phil\LicensingBundle\Domain\Exception\InvalidLicensing;
 use Phil\LicensingBundle\Domain\Model\LicenseDeclaration;
 use Phil\LicensingBundle\Domain\ValueObject\Attribution;
+use Phil\LicensingBundle\Domain\ValueObject\DataMiningReservation;
 use Phil\LicensingBundle\Domain\ValueObject\SubjectReference;
 use Phil\LicensingBundle\Tests\Unit\Support\Declarations;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -38,6 +40,7 @@ final class LicenseDeclarationTest extends TestCase
         self::assertNull($declaration->designatedContent());
         self::assertNull($declaration->licenseText());
         self::assertSame([], $declaration->attributions());
+        self::assertNull($declaration->dataMining());
         self::assertNotSame($declaration->id, Declarations::of(LicenseCatalog::OGL)->id);
     }
 
@@ -68,6 +71,23 @@ final class LicenseDeclarationTest extends TestCase
         $declaration->describe(null, ' ', null, null, $fourth);
         self::assertNull($declaration->notice());
         self::assertNull($declaration->reservedMaterial());
+    }
+
+    public function testAWorkReservesItsMiningOrFollowsTheSite(): void
+    {
+        $declaration = Declarations::of(LicenseCatalog::ORC);
+        $reservation = DataMiningReservation::of(DataMining::ProhibitedSeeConstraint, 'https://example.com/p.json', 'Indexing only.');
+
+        $declaration->reserveDataMining($reservation, $first = new DateTimeImmutable('2026-12-11'));
+        self::assertEquals($reservation, $declaration->dataMining());
+        self::assertSame($first, $declaration->changedAt());
+
+        $declaration->reserveDataMining(DataMiningReservation::of(DataMining::Allowed), new DateTimeImmutable('2026-12-12'));
+        self::assertEquals(DataMiningReservation::of(DataMining::Allowed), $declaration->dataMining());
+
+        $declaration->reserveDataMining(null, $third = new DateTimeImmutable('2026-12-13'));
+        self::assertNull($declaration->dataMining());
+        self::assertSame($third, $declaration->changedAt());
     }
 
     public function testTheLimits(): void
@@ -116,6 +136,9 @@ final class LicenseDeclarationTest extends TestCase
             'productIdentity' => ['product_identity', 'text', null, true],
             'designatedContent' => ['designated_content', 'text', null, true],
             'licenseText' => ['license_text', 'text', null, true],
+            'dataMining' => ['data_mining', 'string', 64, true],
+            'tdmPolicy' => ['tdm_policy', 'text', null, true],
+            'dataMiningConstraints' => ['data_mining_constraints', 'text', null, true],
             'attributions' => ['attributions', 'json', null, false],
             'changedAt' => ['changed_at', 'datetime_immutable', null, false],
             'version' => ['version', 'integer', null, false],

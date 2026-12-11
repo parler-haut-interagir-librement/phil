@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c789c41b0d8e4661edf9be1cab5a62d0e63d96c12a1d726662a684f7f6e6c886 -->
+<!-- phil-dev source-sha256=20732eeca69f1d7451cdbbd78e89cd048fb7a8e7eecc32e00a750d0423edc8b7 -->
 # phil/licensing-bundle
 
 **La licence sous laquelle une œuvre est publiée, ce que cette licence demande et la page qui la présente : déclarée,
@@ -41,6 +41,7 @@ que l'application le fournit.
 | La page de licence et d'attribution sous forme de fragment HTML, en anglais et en français | Implémenté et testé |
 | La page sous forme de document UJO (Universal JSON Output), avec `phil/ujo` | Implémenté et testé |
 | La licence d'une œuvre en JSON-LD, avec `phil/structured-data` | Implémenté et testé |
+| La réserve de fouille de textes et de données, celle du site et celle de chaque œuvre : en-têtes et `<meta>` de TDMRep, propriété IPTC « Data Mining » en XMP | Implémenté et testé |
 
 ## Documentation
 
@@ -51,6 +52,7 @@ que l'application le fournit.
 | [Licences](doc/fr/licenses.md) | Le catalogue, ce qu'exige chaque licence et d'où cela vient. |
 | [Déclarations](doc/fr/declarations.md) | La déclaration d'une licence, les attributions, les limites, Doctrine. |
 | [La page d'attribution](doc/fr/attribution-page.md) | Le fragment HTML, les fonctions Twig, le document UJO, le JSON-LD. |
+| [Fouille de données](doc/fr/data-mining.md) | La réserve de fouille et d'entraînement d'IA, les en-têtes et `<meta>` de TDMRep, la propriété IPTC « Data Mining ». |
 | [Conformité](doc/fr/compliance.md) | Les vérifications, les violations, la garde d'exportation, son événement et son voter. |
 | [Impression](doc/fr/printing.md) | La garde des impressions, les sujets sans licence, l'impression stricte. |
 | [Le formulaire d'attribution](doc/fr/attribution-form.md) | Le crédit d'une ressource sous forme de formulaire, les modifications et « No modifications ». |

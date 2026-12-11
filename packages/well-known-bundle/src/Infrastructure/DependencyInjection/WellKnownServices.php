@@ -20,6 +20,8 @@ use Phil\WellKnownBundle\Domain\ValueObject\GpcSupport;
 use Phil\WellKnownBundle\Domain\ValueObject\MtaStsPolicy;
 use Phil\WellKnownBundle\Domain\ValueObject\NodeInfoSoftware;
 use Phil\WellKnownBundle\Domain\ValueObject\SecurityTxt;
+use Phil\WellKnownBundle\Domain\ValueObject\TdmRep;
+use Phil\WellKnownBundle\Domain\ValueObject\TdmRepRule;
 use Phil\WellKnownBundle\Infrastructure\Http\Document\AtprotoDidDocument;
 use Phil\WellKnownBundle\Infrastructure\Http\Document\ChangePasswordDocument;
 use Phil\WellKnownBundle\Infrastructure\Http\Document\DocumentResponses;
@@ -42,12 +44,13 @@ use Symfony\Component\DependencyInjection\Reference;
 
 /**
  * The services of the well-known documents: the controller and the route loader, always; each document its
- * configuration turns on, tagged with its path, `mta-sts.txt` among them; `gpc.json` while phil/privacy-bundle is registered in the kernel; the resolvers of WebFinger and the provider of NodeInfo; and the check
+ * configuration turns on, tagged with its path, `mta-sts.txt` among them; `gpc.json` while phil/privacy-bundle is registered in the kernel; `tdmrep.json`; the resolvers of WebFinger and the provider of NodeInfo; and the check
  * of the expiry of the security.txt, when phil/monitoring-bundle is installed.
  *
  * @phpstan-import-type ResourceConfig from StaticWebFingerResolver
  *
  * @phpstan-type SecurityTxtConfig array{contact: list<string>, expires: ?string, encryption: list<string>, acknowledgments: list<string>, preferred_languages: list<string>, canonical: list<string>, policy: list<string>, hiring: list<string>, csaf: list<string>, bug_bounty: ?bool, comments: list<string>, ...}
+ * @phpstan-type TdmRepRuleConfig array{location: string, reservation: bool, policy: ?string}
  * @phpstan-type JsonDocumentConfig array{enabled: bool, document: ?array<string, mixed>, file: ?string}
  * @phpstan-type WellKnownConfig array{
  *     cache_max_age: int,
@@ -55,6 +58,7 @@ use Symfony\Component\DependencyInjection\Reference;
  *     mta_sts: array{enabled: bool, mode: string, mx: list<string>, max_age: int},
  *     change_password: array{enabled: bool, route: ?string, parameters: array<string, string>, url: ?string},
  *     gpc: array{enabled: bool, last_update: ?string},
+ *     tdmrep: array{enabled: bool, rules: list<TdmRepRuleConfig>},
  *     webfinger: array{enabled: bool, resources: array<string, ResourceConfig>},
  *     nodeinfo: array{enabled: bool, path: string, software: array{name: string, version: string, repository: ?string, homepage: ?string}, protocols: list<string>, services: array{inbound: list<string>, outbound: list<string>}, open_registrations: bool, metadata: array<string, mixed>, provider: ?string},
  *     did: JsonDocumentConfig,
@@ -126,6 +130,10 @@ final class WellKnownServices
             self::document($container, 'gpc.json', StaticDocument::class, [json_encode(GpcSupport::since($config['gpc']['last_update'])->toArray(), DocumentResponses::FLAGS), self::JSON, true]);
         }
 
+        if ($config['tdmrep']['enabled']) {
+            self::document($container, 'tdmrep.json', StaticDocument::class, [json_encode(self::tdmRep($config['tdmrep']['rules'])->toArray(), DocumentResponses::FLAGS), self::JSON, true]);
+        }
+
         if ($config['webfinger']['enabled']) {
             $container->register(StaticWebFingerResolver::class, StaticWebFingerResolver::class)
                 ->setArguments([$config['webfinger']['resources']])
@@ -185,6 +193,18 @@ final class WellKnownServices
         }
 
         return new SecurityTxt($config['contact'], $expires, $config['encryption'], $config['acknowledgments'], $config['preferred_languages'], $config['canonical'], $config['policy'], $config['hiring'], $config['csaf'], $config['bug_bounty'], $config['comments']);
+    }
+
+    /**
+     * The TDMRep rules of the configuration, in their order.
+     *
+     * @param list<TdmRepRuleConfig> $rules
+     *
+     * @throws InvalidValue when a rule is wrong, or two share a location
+     */
+    public static function tdmRep(array $rules): TdmRep
+    {
+        return new TdmRep(array_map(static fn (array $rule): TdmRepRule => new TdmRepRule($rule['location'], $rule['reservation'], $rule['policy']), $rules));
     }
 
     /**

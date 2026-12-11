@@ -28,6 +28,10 @@ phil_well_known:
         parameters: { tab: security }
     gpc:
         last_update: '2026-11-21'
+    tdmrep:
+        rules:
+            - { location: '/images/free/*', reservation: false }
+            - { location: '/', policy: 'https://example.com/policies/tdm.json' }
     webfinger:
         resources:
             'acct:contact@example.com':
@@ -125,6 +129,18 @@ One of `route` and `url` is required.
 Unlike the other sections, `gpc` is on by default, and serves its document once two things hold: `last_update` is
 given, and the kernel registers phil/privacy-bundle, which honours the signal. Without that bundle, no route is added.
 See [Documents](documents.md#gpcjson).
+
+## tdmrep
+
+| Option | Default | Role |
+|---|---|---|
+| `rules` | `[]` | The rules, in their order; at least one, 1,000 at most, one per location |
+| `rules[].location` | required | A path pattern starting with `/`: `*` matches any characters, `$` ends the pattern; a `$` or a `*` of the path is written `%24` or `%2A` |
+| `rules[].reservation` | `true` | Whether the text and data mining of the matching paths is reserved; `false` says it is not |
+| `rules[].policy` | `null` | The `https://` URL of the TDM policy under which mining may be licensed; only with a reservation |
+
+Agents apply the first rule whose location matches a path: write the most specific first. See
+[Documents](documents.md#tdmrepjson).
 
 ## webfinger
 

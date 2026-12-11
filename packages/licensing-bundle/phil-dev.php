@@ -10,7 +10,7 @@ return [
     'docs' => [
         'public' => true,
         // The names of the licenses and of their parts, as their texts write them.
-        'words' => ['ORC', 'OGL', 'SPDX', 'ShareAlike'],
+        'words' => ['ORC', 'OGL', 'SPDX', 'ShareAlike', 'TDMRep', 'tdmrep', 'IPTC', 'ODRL'],
     ],
     'infection' => [
         'mutators' => [

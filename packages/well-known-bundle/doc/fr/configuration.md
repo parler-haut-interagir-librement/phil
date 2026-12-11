@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=127d51c9ace8319ca05be51b08b69ee540d70279f6c770215515645e8821d1f3 -->
+<!-- phil-dev source-sha256=9dc11370818bb490b20abd7f0c0f2c62341273cfb1189128efb059b84da51a15 -->
 # Configuration
 
 Un exemple, avec chaque document activé ; les valeurs par défaut sont dans les tableaux ci-dessous.
@@ -29,6 +29,10 @@ phil_well_known:
         parameters: { tab: security }
     gpc:
         last_update: '2026-11-21'
+    tdmrep:
+        rules:
+            - { location: '/images/free/*', reservation: false }
+            - { location: '/', policy: 'https://example.com/policies/tdm.json' }
     webfinger:
         resources:
             'acct:contact@example.com':
@@ -127,6 +131,18 @@ L'une de `route` et `url` est obligatoire.
 Contrairement aux autres sections, `gpc` est activée par défaut, et sert son document dès que deux conditions sont
 réunies : `last_update` est donné, et le noyau enregistre phil/privacy-bundle, qui respecte le signal. Sans ce bundle,
 aucune route n'est ajoutée. Voir [Documents](documents.md#gpcjson).
+
+## tdmrep
+
+| Option | Valeur par défaut | Rôle |
+|---|---|---|
+| `rules` | `[]` | Les règles, dans leur ordre ; au moins une, 1 000 au plus, une par emplacement |
+| `rules[].location` | obligatoire | Un motif de chemin qui commence par `/` : `*` correspond à n'importe quels caractères, `$` termine le motif ; un `$` ou un `*` du chemin s'écrit `%24` ou `%2A` |
+| `rules[].reservation` | `true` | Si la fouille de textes et de données des chemins correspondants est réservée ; `false` dit qu'elle ne l'est pas |
+| `rules[].policy` | `null` | L'URL `https://` de la politique TDM sous laquelle la fouille peut faire l'objet d'une licence ; seulement avec une réserve |
+
+Les agents appliquent la première règle dont l'emplacement correspond à un chemin : écrivez les plus précises
+d'abord. Voir [Documents](documents.md#tdmrepjson).
 
 ## webfinger
 

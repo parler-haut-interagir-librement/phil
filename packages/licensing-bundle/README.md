@@ -37,6 +37,7 @@ text. When a license asks for its text to go with the work, the declaration hold
 | The license and attribution page as an HTML fragment, in English and French | Implemented and tested |
 | The page as a UJO (Universal JSON Output) document, with `phil/ujo` | Implemented and tested |
 | The licensing of a work as JSON-LD, with `phil/structured-data` | Implemented and tested |
+| The reservation of text and data mining, the site's and each work's: TDMRep headers and `<meta>`, the XMP of IPTC "Data Mining" | Implemented and tested |
 
 ## Documentation
 
@@ -47,6 +48,7 @@ text. When a license asks for its text to go with the work, the declaration hold
 | [Licenses](doc/licenses.md) | The catalog, what each license requires and where it comes from. |
 | [Declarations](doc/declarations.md) | Declaring a license, the attributions, the limits, Doctrine. |
 | [The attribution page](doc/attribution-page.md) | The HTML fragment, the Twig functions, the UJO document, the JSON-LD. |
+| [Data mining](doc/data-mining.md) | The reservation of mining and AI training, the TDMRep headers and `<meta>`, IPTC "Data Mining". |
 | [Compliance](doc/compliance.md) | The checks, the violations, the export guard, its event and its voter. |
 | [Printing](doc/printing.md) | The guard of the prints, the unlicensed subjects, the strict printing. |
 | [The attribution form](doc/attribution-form.md) | The credit of a resource as a form, the changes and "No modifications". |

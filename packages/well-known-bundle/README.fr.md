@@ -1,11 +1,12 @@
-<!-- phil-dev source-sha256=4e6f4a3a74820d993e3f8bf7ebf97b32c199d1be8e75994a4a7116ec572b2ae0 -->
+<!-- phil-dev source-sha256=54f7fca4cf4c3385442e51592dfe19acf3e7e9dd1824769bbc325aeeff682dd4 -->
 # phil/well-known-bundle
 
 **Les adresses `/.well-known/` d'un site Symfony, chacune activée dans sa configuration.**
 
 phil/well-known-bundle sert les documents que d'autres logiciels cherchent à des adresses fixes d'un domaine (RFC
 8615) : comment signaler une vulnérabilité (`security.txt`), la politique MTA-STS du domaine de courriel
-(`mta-sts.txt`), où changer un mot de passe, que le site respecte le Global Privacy Control (`gpc.json`), ce que le site
+(`mta-sts.txt`), où changer un mot de passe, que le site respecte le Global Privacy Control (`gpc.json`), s'il réserve
+la fouille de textes et de données de son contenu, entraînement d'IA compris (`tdmrep.json`), ce que le site
 dit d'un compte (WebFinger), quel logiciel il fait tourner (NodeInfo), le document DID d'un identifiant `did:web` et les
 attestations qui lient le domaine à ses DID, le DID vers lequel se résout un identifiant AT Protocol, et les liens
 d'applications des applications iOS et Android. Des documents fixes de la configuration et des documents d'autres
@@ -29,6 +30,7 @@ n'importe quel bundle ajoute un document en implémentant `WellKnownDocument` av
 | `mta-sts.txt` (RFC 8461) | Implémenté, testé et soumis au fuzzing |
 | `change-password` | Implémenté et testé |
 | `gpc.json`, tant que phil/privacy-bundle est enregistré | Implémenté et testé |
+| `tdmrep.json` (TDMRep du W3C), la réserve de fouille de textes et de données par chemin | Implémenté, testé et soumis au fuzzing |
 | WebFinger (RFC 7033) : ressources `acct:` et `https:`, `rel`, résolveurs | Implémenté, testé et soumis au fuzzing |
 | NodeInfo 2.1 et son document de découverte, avec un port fournisseur | Implémenté et testé |
 | `did.json`, `did-configuration.json`, `atproto-did` | Implémenté et testé |

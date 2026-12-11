@@ -8,7 +8,20 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.2-alpha.
+The next version is 0.2.0-alpha: the table `phil_licensing_declaration` takes three columns, which the application's
+migrations add.
+
+### Added
+
+- The reservation of text and data mining, AI training among it (article 4 of the EU directive 2019/790): `DataMining`,
+  the terms of the PLUS vocabulary of the IPTC property "Data Mining", and `DataMiningReservation`, a term with the
+  address of a TDM policy and other constraints in words. The site's comes from the `data_mining` section; a
+  declaration keeps its own with `reserveDataMining()`, in the columns `data_mining`, `tdm_policy` and
+  `data_mining_constraints`, and `DataMiningReservations` gives the one that holds for a work.
+- The TDMRep headers `tdm-reservation` and `tdm-policy` (W3C community group, final report of 2024-05-10) on the
+  response whose request names its work in `_licensing_subject`, with `symfony/http-kernel`.
+- The Twig function `phil_licensing_tdm_meta()`, the TDMRep `<meta>` elements of a work or of the site.
+- `DataMiningXmp`, the XMP packet of an image with `plus:DataMining` and `plus:OtherConstraints`.
 
 ### Changed
 

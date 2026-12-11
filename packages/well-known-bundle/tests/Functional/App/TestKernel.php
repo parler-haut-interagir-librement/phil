@@ -92,6 +92,7 @@ final class TestKernel extends Kernel
             'mta_sts' => ['mode' => 'enforce', 'mx' => ['mx1.example.com', 'mx2.example.com']],
             'change_password' => ['route' => 'account_password', 'parameters' => ['tab' => 'security']],
             'gpc' => ['last_update' => '2026-11-21'],
+            'tdmrep' => ['rules' => [['location' => '/images/free/*', 'reservation' => false], ['location' => '/', 'policy' => 'https://example.com/policies/tdm.json']]],
             'webfinger' => ['resources' => [
                 'ACCT:site@EXAMPLE.com' => [
                     'aliases' => ['https://example.com/'],

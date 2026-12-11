@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=843577e1b4e3153b1b8b0843714fc8688d3d133897e945a3356f4dc8c55ad968 -->
+<!-- phil-dev source-sha256=075a8a7fe5f95bc1853819320700f0ecec62142470ce6d05d1653c51906a4d7d -->
 # Documents
 
 ## En-têtes
@@ -117,6 +117,27 @@ Le document est servi en `application/json`, avec CORS, seulement tant que le no
 refuse toute catégorie facultative de consentement à un navigateur qui envoie le signal ; le bundle le détecte parmi les
 bundles du noyau, et ne l'exige pas. `lastUpdate` est `gpc.last_update` de la configuration : changez-le quand ce que le
 site fait du signal change. Un site qui respecte le signal d'une autre façon sert son propre document avec `documents`.
+
+## tdmrep.json
+
+Le protocole TDMRep (groupe communautaire du W3C, rapport final du 2024-05-10) permet à un titulaire de droits de dire,
+à `/.well-known/tdmrep.json`, si la fouille de textes et de données de son contenu est réservée, comme le permet
+l'article 4 de la directive européenne 2019/790, entraînement d'IA compris, et sous quelle politique la fouille peut
+faire l'objet d'une licence :
+
+```json
+[{"location":"/images/free/*","tdm-reservation":0},{"location":"/","tdm-reservation":1,"tdm-policy":"https://example.com/policies/tdm.json"}]
+```
+
+Les règles viennent de `tdmrep.rules`, dans leur ordre : un agent applique la première dont le `location` correspond au
+chemin d'une ressource, donc les plus précises viennent d'abord ; un chemin qu'aucune règle ne couvre n'est ni réservé
+ni libre. Chaque règle est vérifiée à la construction du conteneur : un emplacement qui n'est pas un motif de chemin,
+une politique qui n'est pas une URL `https://` ou qui accompagne une règle qui ne réserve rien, et deux règles d'un même
+emplacement, que les agents n'appliqueraient jamais toutes les deux, sont refusés. Le document est servi en
+`application/json`, avec CORS.
+
+Les en-têtes `tdm-reservation` et `tdm-policy` d'une réponse, et les éléments `<meta>` d'une page, l'emportent sur le
+fichier pour cette ressource ; phil/licensing-bundle les écrit pour chaque œuvre qui déclare sa propre réserve.
 
 ## WebFinger
 
