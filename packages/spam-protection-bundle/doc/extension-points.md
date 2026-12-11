@@ -37,8 +37,8 @@ interface SubmissionRateLimiter
 ```
 
 Counts one submission and answers whether it stays within the limit. `$formerClients` are the keys the client had under
-`previous_secrets`: they are read, never counted, and one over its limit refuses. The bundle adapts a Symfony rate
-limiter factory (`SymfonySubmissionRateLimiter`), keyed by scope and client.
+`previous_secrets`: they are read, never counted, and what they used adds to what the client used under its key. The
+bundle adapts a Symfony rate limiter factory (`SymfonySubmissionRateLimiter`), keyed by scope and client.
 
 ## The inspector outside forms
 

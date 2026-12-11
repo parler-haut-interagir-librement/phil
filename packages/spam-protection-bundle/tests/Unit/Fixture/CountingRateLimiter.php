@@ -8,7 +8,7 @@ use Override;
 use Phil\SpamProtectionBundle\Application\SubmissionRateLimiter;
 
 /**
- * Accepts `limit` submissions per form and client, and records them; a former key read at its limit refuses.
+ * Accepts `limit` submissions per form and client, and records them; what former keys used adds to the count.
  */
 final class CountingRateLimiter implements SubmissionRateLimiter
 {
@@ -26,15 +26,16 @@ final class CountingRateLimiter implements SubmissionRateLimiter
     #[Override]
     public function consume(string $scope, string $client, array $formerClients = []): bool
     {
-        $key = $scope.'|'.$client;
-        $this->counts[$key] = ($this->counts[$key] ?? 0) + 1;
-        $accepted = $this->counts[$key] <= $this->limit;
+        $usedBefore = 0;
 
         foreach ($formerClients as $former) {
             $this->formerRead[] = $scope.'|'.$former;
-            $accepted = $accepted && ($this->counts[$scope.'|'.$former] ?? 0) < $this->limit;
+            $usedBefore += $this->counts[$scope.'|'.$former] ?? 0;
         }
 
-        return $accepted;
+        $key = $scope.'|'.$client;
+        $this->counts[$key] = ($this->counts[$key] ?? 0) + 1;
+
+        return $this->counts[$key] + $usedBefore <= $this->limit;
     }
 }

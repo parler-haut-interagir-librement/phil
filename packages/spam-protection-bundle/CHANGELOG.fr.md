@@ -26,8 +26,10 @@ La prochaine version est la 0.4.0-alpha.
 ### Modifié
 
 - `SubmissionRateLimiter::consume()` prend un troisième paramètre, `array $formerClients = []` : un limiteur maison
-  l'ajoute. `SymfonySubmissionRateLimiter` lit chaque ancienne clé par une demande de zéro jeton et refuse quand l'une
-  a épuisé sa limite, pour qu'un changement de secret ne libère jamais un client au-delà de sa limite.
+  l'ajoute. `SymfonySubmissionRateLimiter` lit chaque ancienne clé par une demande de zéro jeton et additionne ce
+  qu'elles ont utilisé à ce que la nouvelle clé a utilisé : aucune fenêtre ne laisse passer deux fois la limite d'un
+  client à cheval sur un changement de secret. Un envoi refusé par cette seule somme coûte quand même son jeton sous
+  la nouvelle clé.
 
 ## 0.3.2-alpha - 2026-12-01
 

@@ -55,9 +55,10 @@ phil_spam_protection:
     previous_secrets: ['%env(SPAM_PROTECTION_PREVIOUS_SECRET)%']
 ```
 
-Les nouveaux jetons sont signés sous le nouveau secret, et un formulaire rendu avant le changement revient encore. Un
-client qui avait épuisé sa limite de débit sous l'ancien secret reste refusé jusqu'à la fin de la fenêtre de cette
-limite : le limiteur lit l'ancien compte sans y ajouter. Retirez l'ancien secret une fois `timing.maximum` écoulé et la
+Les nouveaux jetons sont signés sous le nouveau secret, et un formulaire rendu avant le changement revient encore. Ce
+qu'un client a utilisé de sa limite de débit sous l'ancien secret s'additionne à ce qu'il utilise sous le nouveau
+jusqu'à la fin de la fenêtre de cette limite : le limiteur lit l'ancien compte sans y ajouter, et aucune fenêtre ne
+laisse passer deux fois la limite du client. Retirez l'ancien secret une fois `timing.maximum` écoulé et la
 fenêtre du limiteur terminée ; un jeton qu'il a signé est alors refusé comme un jeton forgé.
 
 ## Jetons à usage unique en production
