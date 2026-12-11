@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aed1f396dfcdc9767d88b2787d381b2cec0ec2e08feda491171980e8fa6f9853 -->
+<!-- phil-dev source-sha256=296beaa176f3c825287b72f3e96ac30abb5e81f9cd1a126571a120d0c45096a1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Exige Symfony UX 3.9 (`symfony/ux-twig-component`), pour son durcissement des requêtes auxquelles les composants
   répondent ; les versions antérieures ne sont plus acceptées.
+- Refuse `easycorp/easyadmin-bundle` avant 5.11 quand il est installé, la 5.11 échappant la valeur formatée de
+  `ColorField` dans son attribut `title` et bornant le numéro de page d'un index ; les avis corrigés en 5.10.1 et 5.10.2
+  (GHSA-c5xv-2j99-45jj, GHSA-79rr-99xc-qph7, GHSA-h56q-w6ch-5948, GHSA-mfxg-4563-r7p4, GHSA-h72x-jh3r-wmqj) restent
+  exclus.
 
 ## 0.1.3-alpha - 2026-12-08
 

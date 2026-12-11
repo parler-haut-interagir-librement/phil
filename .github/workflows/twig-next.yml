@@ -1,0 +1,67 @@
+# The tests of the packages built on EasyAdmin, on the next major version of Twig, which EasyAdmin 5.11 accepts. The
+# job never blocks: Twig 4 is a beta and the packages still require Twig 3, so the run reports what would break before
+# a package opens its constraint to Twig 4.
+#
+# The packages require twig/twig ^3.31.1: the root takes the beta under an inline alias inside that range, so the whole
+# graph installs on it. The alias names one version; TWIG_NEXT follows each new beta or release candidate by hand.
+# Every action is pinned to the commit of the version its comment names, and the checkout keeps no credential.
+name: twig-next
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: twig-next
+  cancel-in-progress: true
+
+env:
+  TWIG_NEXT: '4.0.0-beta1'
+  EASYADMIN_PACKAGES: >-
+    access-bundle audit-viewer content-bundle error-tracking-bundle faq-bundle helpdesk-bundle library-bundle
+    media-bundle moderation-bundle redirects-bundle reporting-bundle terms-bundle translation-bundle
+    upload-scan-bundle ux-easyadmin-bundle
+
+jobs:
+  easyadmin-packages:
+    name: EasyAdmin packages on the next Twig
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The extensions of the root Dockerfile, which the tests of the monorepo need.
+      - name: Set up PHP and Composer
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          coverage: none
+          extensions: intl, mbstring, zip, pdo_mysql, pdo_pgsql, gd, sodium
+
+      # A full update: a partial one keeps the locked Twig 3 of the packages that require it.
+      - name: Install with Twig ${{ env.TWIG_NEXT }}
+        run: |
+          composer require --no-update --no-interaction "twig/twig:${TWIG_NEXT} as 3.99.0"
+          composer update --no-interaction --no-progress --prefer-dist
+
+      - name: Run the tests of each package
+        run: |
+          failed=''
+          for package in ${EASYADMIN_PACKAGES}; do
+            echo "::group::${package}"
+            vendor/bin/phpunit "packages/${package}/tests" || failed="${failed} ${package}"
+            echo '::endgroup::'
+          done
+          if [ -n "${failed}" ]; then
+            echo "::warning::Failing on Twig ${TWIG_NEXT}:${failed}"
+            exit 1
+          fi

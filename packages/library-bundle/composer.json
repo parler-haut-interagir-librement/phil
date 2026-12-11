@@ -50,7 +50,7 @@
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/persistence": "^4.2",
-        "easycorp/easyadmin-bundle": "^5.10.4",
+        "easycorp/easyadmin-bundle": "^5.11",
         "phil/privacy-bundle": "^0.5@dev",
         "phil/stockroom": "^0.1@dev",
         "phil/stockroom-bundle": "^0.1@dev",
@@ -70,7 +70,7 @@
         "symfony/twig-bundle": "^8.2"
     },
     "conflict": {
-        "easycorp/easyadmin-bundle": "<5.10.4"
+        "easycorp/easyadmin-bundle": "<5.11"
     },
     "suggest": {
         "easycorp/easyadmin-bundle": "For the links of the library in an EasyAdmin back office",

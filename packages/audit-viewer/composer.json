@@ -14,7 +14,7 @@
     "homepage": "https://ph-il.ca",
     "require": {
         "php": ">=8.5",
-        "easycorp/easyadmin-bundle": "^5.10.4",
+        "easycorp/easyadmin-bundle": "^5.11",
         "phil/audit-bundle": "^0.1@dev || ^0.2@dev",
         "phil/ddd-bundle": "^0.3@dev",
         "psr/clock": "^1.0",

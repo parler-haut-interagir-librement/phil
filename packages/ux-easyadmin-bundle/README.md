@@ -21,7 +21,7 @@ leaves it to each dashboard instead.
 | Part | State |
 |---|---|
 | The theme: EasyAdmin's variables on the tokens of phil/ux-css, in EasyAdmin's cascade layers, light and dark | Implemented and tested |
-| The theme checked against EasyAdmin 5.10: every variable it sets declared by EasyAdmin, its colours computed by a real browser | Implemented and tested |
+| The theme checked against EasyAdmin 5.11: every variable it sets declared by EasyAdmin, its colours computed by a real browser | Implemented and tested |
 | The stylesheet mapped as `phil-ux-easyadmin/` in AssetMapper | Implemented and tested |
 | The stylesheet linked on every page of every dashboard, and `theme: false` | Implemented and tested |
 | The Flex recipe: the bundle registered, its configuration written | Implemented and tested |
@@ -54,7 +54,7 @@ stylesheet, written outside any layer:
 
 ## Requirements
 
-PHP 8.5 or later; EasyAdmin 5.10.4; Symfony 8.2's AssetMapper, configuration, dependency injection and HTTP kernel;
+PHP 8.5 or later; EasyAdmin 5.11; Symfony 8.2's AssetMapper, configuration, dependency injection and HTTP kernel;
 phil/ux-css 0.5 or later.
 
 ## Contributing

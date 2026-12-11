@@ -40,7 +40,7 @@
     },
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
-        "easycorp/easyadmin-bundle": "^5.10.4",
+        "easycorp/easyadmin-bundle": "^5.11",
         "phil/bot-detection-bundle": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/cache": "^8.2",
@@ -57,7 +57,7 @@
         "twig/twig": "^3.31.1"
     },
     "conflict": {
-        "easycorp/easyadmin-bundle": "<5.10.4"
+        "easycorp/easyadmin-bundle": "<5.11"
     },
     "suggest": {
         "easycorp/easyadmin-bundle": "For the links of the administration in an EasyAdmin back office",

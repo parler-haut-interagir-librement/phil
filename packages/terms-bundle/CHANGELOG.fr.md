@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=104ee54223b00e4c188a812d7fd3b73b7f66093429bf78c11b1fc7407491b787 -->
+<!-- phil-dev source-sha256=e39618e30651d24855ed58c1000493d53c4bb62fc11dc5775739fe0573814624 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,10 @@ La prochaine version est la 0.4.0-alpha : une troisième table, `phil_terms_remi
 
 - Exige Symfony UX 3.9 (`symfony/ux-toolkit`, `symfony/ux-twig-component`), pour son durcissement des requêtes
   auxquelles les composants répondent ; les versions antérieures ne sont plus acceptées.
+- Refuse `easycorp/easyadmin-bundle` avant 5.11 quand il est installé, la 5.11 échappant la valeur formatée de
+  `ColorField` dans son attribut `title` et bornant le numéro de page d'un index ; les avis corrigés en 5.10.1 et 5.10.2
+  (GHSA-c5xv-2j99-45jj, GHSA-79rr-99xc-qph7, GHSA-h56q-w6ch-5948, GHSA-mfxg-4563-r7p4, GHSA-h72x-jh3r-wmqj) restent
+  exclus.
 
 ### Ajouté
 

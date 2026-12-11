@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ccd760f2ba6b2e834b5ba0df952d08b72ccfe61ff5f78b696df91073fc00d579 -->
+<!-- phil-dev source-sha256=519116a04e8b7d1b2d3abaebaf5d07c98526b932fbe49a8de7e9692b28c2540d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,10 @@ La prochaine version est la 0.4.0-alpha.
 - Exige Symfony UX 3.9 (`symfony/stimulus-bundle`, `symfony/ux-live-component`, `symfony/ux-twig-component`), pour son
   durcissement des requêtes auxquelles les composants répondent ; les versions antérieures ne sont plus acceptées, même
   là où ils sont facultatifs : le conflit monte de 3.8.1 à 3.9.
+- Refuse `easycorp/easyadmin-bundle` avant 5.11 quand il est installé, la 5.11 échappant la valeur formatée de
+  `ColorField` dans son attribut `title` et bornant le numéro de page d'un index ; les avis corrigés en 5.10.1 et 5.10.2
+  (GHSA-c5xv-2j99-45jj, GHSA-79rr-99xc-qph7, GHSA-h56q-w6ch-5948, GHSA-mfxg-4563-r7p4, GHSA-h72x-jh3r-wmqj) restent
+  exclus.
 
 ### Ajouté
 
