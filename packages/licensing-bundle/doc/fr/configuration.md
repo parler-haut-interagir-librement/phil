@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d8cfdf61014df35e613936646f0e4ac51af2456e90e70471719365026004db83 -->
+<!-- phil-dev source-sha256=3fa02253691f13ce17fbf7e6cf6e172ecd5e6c06065ec4734576bec3e22a7588 -->
 # Configuration
 
 ```yaml
@@ -14,6 +14,14 @@ phil_licensing:
         strict: false
         # The subject types printed without a license: invoices, tickets, receipts.
         unlicensed_subjects: []
+    # What the site says of the text and data mining of its works, AI training among it; a work declares its own.
+    data_mining:
+        # The PLUS term of IPTC "Data Mining", such as DMI-PROHIBITED-AIMLTRAINING; DMI-UNSPECIFIED says nothing.
+        default: DMI-PROHIBITED-AIMLTRAINING
+        # The address of the TDM policy under which a reserved mining may be licensed.
+        policy: https://example.com/tdm-policy.json
+        # The other constraints, in words, which DMI-PROHIBITED-SEECONSTRAINT refers to.
+        constraints: ~
     # The licenses of the application, after the built-in ones, by code.
     licenses:
         house:
@@ -30,6 +38,9 @@ phil_licensing:
 | `template` | `@PhilLicensing/attribution.html.twig` | Le gabarit dont `AttributionRenderer` produit le rendu, avec `page` et `locale`. |
 | `printing.strict` | `false` | Refuse une impression de `phil/paged-media-bundle` qui ne nomme aucune œuvre ([Impression](printing.md)). |
 | `printing.unlicensed_subjects` | `[]` | Les types de sujets imprimés sans vérification, sans licence. |
+| `data_mining.default` | `DMI-UNSPECIFIED` | La réserve du site, un code de `DataMining` ([Fouille de données](data-mining.md)). |
+| `data_mining.policy` | `null` | L'adresse http ou https de la politique TDM ; seulement avec une interdiction. |
+| `data_mining.constraints` | `null` | Les autres contraintes, en mots ; obligatoires avec `DMI-PROHIBITED-SEECONSTRAINT`. |
 | `licenses.<code>.name` | requis | Le nom affiché quand `license.<code>` n'est pas traduit. |
 | `licenses.<code>.url` | `null` | Une adresse absolue http ou https du texte de la licence. |
 | `licenses.<code>.reference` | `null` | L'endroit où le texte est enregistré ou publié, quand aucune adresse ne le donne. |
@@ -37,7 +48,8 @@ phil_licensing:
 | `licenses.<code>.requirements` | `[]` | Des valeurs de `Requirement` : `attribution`, `license_notice`, `full_text`, `copyright_notice`, `share_alike`, `indicate_changes`, `reserved_material`, `product_identity`, `designated_content`, `non_commercial`, `no_derivatives`. |
 
 Un code compte de 1 à 64 lettres minuscules, chiffres, points et traits d'union, et ne peut pas être un code intégré.
-Une licence que le catalogue refuse fait échouer la construction du conteneur.
+Une licence que le catalogue refuse, et une réserve du site qu'il ne pourrait pas publier, font échouer la construction
+du conteneur.
 
 ## Les services
 
@@ -49,6 +61,9 @@ Une licence que le catalogue refuse fait échouer la construction du conteneur.
 | `RequirePrintSubject` | non | avec `phil/paged-media-bundle` et `printing.strict` |
 | `AttributionDocument` | oui | avec `phil/ujo` |
 | `LicenseStructuredData` | oui | avec `phil/structured-data` |
+| `DataMiningReservations` | oui | toujours ; les déclarations du dépôt quand il y en a un |
+| `TdmReservationHeaders` | non | avec `symfony/http-kernel` |
+| `DataMiningExtension` | non | avec TwigBundle |
 | `LicenseDeclarationRepository` (alias) | oui | avec DoctrineBundle ou `repository` |
 | `ExportGuard` | oui | avec un dépôt |
 | `AttributionRenderer` | oui | avec un dépôt et TwigBundle |

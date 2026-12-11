@@ -23,6 +23,8 @@
 | `…\Domain\ValueObject\NodeInfoUsage` | value object | The optional counts |
 | `…\Domain\ValueObject\Did` | value object | `of($did, $method)`, `did`, `method` |
 | `…\Domain\ValueObject\GpcSupport` | value object | `since($lastUpdate)`, `lastUpdate`, `toArray()` |
+| `…\Domain\ValueObject\TdmRep` | value object | `rules`, `MAX_RULES`, `toArray()` |
+| `…\Domain\ValueObject\TdmRepRule` | value object | `location`, `reserved`, `policy`, `MAX_LENGTH`, `toArray()` |
 | `…\Domain\Exception\WellKnownException` | interface | Every exception of the bundle |
 | `…\Domain\Exception\InvalidValue` | `InvalidArgumentException` | A value a document refuses |
 | `…\Infrastructure\Http\WellKnownController` | controller | Serves the document of the route, with its headers |

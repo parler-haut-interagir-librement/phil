@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d1767cb82176dfbef29d4bb7401d5cf6e4efb7918cf96b8fdc817042e3e08588 -->
+<!-- phil-dev source-sha256=a5a813ba234c3ba5bf13ceeb789ca6e3b4fcdcb7fb21bda3513793a55b3abc68 -->
 # Référence
 
 | Type | Nature | Rôle |
@@ -24,6 +24,8 @@
 | `…\Domain\ValueObject\NodeInfoUsage` | objet-valeur | Les nombres facultatifs |
 | `…\Domain\ValueObject\Did` | objet-valeur | `of($did, $method)`, `did`, `method` |
 | `…\Domain\ValueObject\GpcSupport` | objet-valeur | `since($lastUpdate)`, `lastUpdate`, `toArray()` |
+| `…\Domain\ValueObject\TdmRep` | objet-valeur | `rules`, `MAX_RULES`, `toArray()` |
+| `…\Domain\ValueObject\TdmRepRule` | objet-valeur | `location`, `reserved`, `policy`, `MAX_LENGTH`, `toArray()` |
 | `…\Domain\Exception\WellKnownException` | interface | Chaque exception du bundle |
 | `…\Domain\Exception\InvalidValue` | `InvalidArgumentException` | Une valeur qu'un document refuse |
 | `…\Infrastructure\Http\WellKnownController` | contrôleur | Sert le document de la route, avec ses en-têtes |

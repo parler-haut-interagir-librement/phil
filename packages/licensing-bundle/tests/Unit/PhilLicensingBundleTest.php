@@ -5,18 +5,22 @@ declare(strict_types=1);
 namespace Phil\LicensingBundle\Tests\Unit;
 
 use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
+use Phil\LicensingBundle\Application\DataMiningReservations;
 use Phil\LicensingBundle\Application\ExportGuard;
 use Phil\LicensingBundle\Application\LicenseCompliance;
+use Phil\LicensingBundle\Domain\Catalog\DataMining;
 use Phil\LicensingBundle\Domain\Catalog\LicenseCatalog;
 use Phil\LicensingBundle\Domain\Catalog\Requirement;
 use Phil\LicensingBundle\Domain\Contract\LicenseDeclarationRepository;
 use Phil\LicensingBundle\Domain\Exception\InvalidLicensing;
 use Phil\LicensingBundle\Domain\Finder\LicenseFinder;
+use Phil\LicensingBundle\Domain\ValueObject\DataMiningReservation;
 use Phil\LicensingBundle\Domain\ValueObject\License;
 use Phil\LicensingBundle\Infrastructure\Doctrine\DoctrineLicenseDeclarations;
 use Phil\LicensingBundle\Infrastructure\Form\AttributionType;
 use Phil\LicensingBundle\Infrastructure\Form\Finder\LicenseFinderStepType;
 use Phil\LicensingBundle\Infrastructure\Form\Finder\LicenseFinderType;
+use Phil\LicensingBundle\Infrastructure\Http\TdmReservationHeaders;
 use Phil\LicensingBundle\Infrastructure\PagedMedia\GuardPrintedWork;
 use Phil\LicensingBundle\Infrastructure\PagedMedia\RequirePrintSubject;
 use Phil\LicensingBundle\Infrastructure\Security\ExportVoter;
@@ -24,6 +28,7 @@ use Phil\LicensingBundle\Infrastructure\StructuredData\LicenseStructuredData;
 use Phil\LicensingBundle\Infrastructure\Translation\CustomTermsWriter;
 use Phil\LicensingBundle\Infrastructure\Translation\LicenseNames;
 use Phil\LicensingBundle\Infrastructure\Twig\AttributionRenderer;
+use Phil\LicensingBundle\Infrastructure\Twig\DataMiningExtension;
 use Phil\LicensingBundle\Infrastructure\Twig\FinderExtension;
 use Phil\LicensingBundle\Infrastructure\Twig\LicensingExtension;
 use Phil\LicensingBundle\Infrastructure\Ujo\AttributionDocument;
@@ -31,6 +36,7 @@ use Phil\LicensingBundle\PhilLicensingBundle;
 use Phil\PagedMediaBundle\Application\Event\PrintStarting;
 use Phil\PagedMediaBundle\Application\Event\UnnamedPrintStarting;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use Symfony\Bundle\SecurityBundle\SecurityBundle;
@@ -43,6 +49,7 @@ use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
+use Symfony\Component\HttpKernel\Event\ResponseEvent;
 
 #[CoversClass(PhilLicensingBundle::class)]
 final class PhilLicensingBundleTest extends TestCase
@@ -52,7 +59,7 @@ final class PhilLicensingBundleTest extends TestCase
         $container = $this->load([], []);
 
         self::assertSame('phil_licensing', $this->extension()->getAlias());
-        self::assertSame(['service_container', LicenseCatalog::class, LicenseCompliance::class, LicenseNames::class, LicenseFinder::class, CustomTermsWriter::class, AttributionType::class, LicenseFinderStepType::class, LicenseFinderType::class, AttributionDocument::class, LicenseStructuredData::class], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', LicenseCatalog::class, LicenseCompliance::class, LicenseNames::class, LicenseFinder::class, CustomTermsWriter::class, AttributionType::class, LicenseFinderStepType::class, LicenseFinderType::class, AttributionDocument::class, LicenseStructuredData::class, DataMiningReservations::class, TdmReservationHeaders::class], array_keys($container->getDefinitions()));
         self::assertSame([[]], $container->getDefinition(LicenseCatalog::class)->getArguments());
         self::assertEquals([new Reference(LicenseCatalog::class)], $container->getDefinition(LicenseCompliance::class)->getArguments());
         self::assertEquals([new Reference(LicenseCatalog::class), new Reference('translator', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(LicenseNames::class)->getArguments());
@@ -77,6 +84,58 @@ final class PhilLicensingBundleTest extends TestCase
         self::assertFalse($container->hasDefinition(RequirePrintSubject::class));
 
         self::assertFalse($container->hasAlias(LicenseDeclarationRepository::class));
+
+        $reservations = $container->getDefinition(DataMiningReservations::class);
+        self::assertTrue($reservations->isPublic());
+        self::assertNull($reservations->getArgument(1));
+        $site = $reservations->getArgument(0);
+        self::assertInstanceOf(Definition::class, $site);
+        self::assertSame([DataMiningReservation::class, 'of'], $site->getFactory());
+        self::assertEquals([new Definition(DataMining::class, ['DMI-UNSPECIFIED'])->setFactory([DataMining::class, 'from']), null, null], $site->getArguments());
+        self::assertEquals([new Reference(DataMiningReservations::class)], $container->getDefinition(TdmReservationHeaders::class)->getArguments());
+        self::assertSame(['kernel.event_listener' => [['event' => ResponseEvent::class]]], $container->getDefinition(TdmReservationHeaders::class)->getTags());
+        self::assertFalse($container->getDefinition(TdmReservationHeaders::class)->isPublic());
+        self::assertFalse($container->hasDefinition(DataMiningExtension::class));
+    }
+
+    public function testTheReservationOfTheSite(): void
+    {
+        $container = $this->load(['data_mining' => ['default' => 'DMI-PROHIBITED-SEECONSTRAINT', 'policy' => 'https://example.com/p.json', 'constraints' => 'Indexing only.']], ['DoctrineBundle' => DoctrineBundle::class, 'TwigBundle' => TwigBundle::class]);
+
+        $reservations = $container->getDefinition(DataMiningReservations::class);
+        self::assertEquals(new Reference(LicenseDeclarationRepository::class), $reservations->getArgument(1));
+        $site = $reservations->getArgument(0);
+        self::assertInstanceOf(Definition::class, $site);
+        self::assertEquals([new Definition(DataMining::class, ['DMI-PROHIBITED-SEECONSTRAINT'])->setFactory([DataMining::class, 'from']), 'https://example.com/p.json', 'Indexing only.'], $site->getArguments());
+
+        $extension = $container->getDefinition(DataMiningExtension::class);
+        self::assertEquals([new Reference(DataMiningReservations::class)], $extension->getArguments());
+        self::assertSame(['twig.attribute_extension' => [[]], 'twig.runtime' => [[]]], $extension->getTags());
+        self::assertFalse($extension->isPublic());
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, string}>
+     */
+    public static function badReservations(): iterable
+    {
+        yield 'an unknown term' => [['default' => 'DMI-MAYBE'], 'DMI-MAYBE'];
+        yield 'a policy without a prohibition' => [['default' => 'DMI-ALLOWED', 'policy' => 'https://example.com/p.json'], 'A TDM policy goes with a data mining prohibition, not with DMI-ALLOWED.'];
+        yield 'a policy that is no address' => [['default' => 'DMI-PROHIBITED', 'policy' => 'policy.json'], 'The TDM policy is an absolute http or https address.'];
+        yield 'a policy that is no string' => [['default' => 'DMI-PROHIBITED', 'policy' => 1], 'policy'];
+        yield 'constraints missing' => [['default' => 'DMI-PROHIBITED-SEECONSTRAINT'], 'DMI-PROHIBITED-SEECONSTRAINT names its data mining constraints.'];
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
+    #[DataProvider('badReservations')]
+    public function testAReservationTheSiteCannotPublishFailsTheBuild(array $config, string $message): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains($message);
+
+        $this->load(['data_mining' => $config], []);
     }
 
     public function testWithDoctrineTwigAndSecurityEverything(): void

@@ -5,17 +5,21 @@ declare(strict_types=1);
 namespace Phil\LicensingBundle;
 
 use Override;
+use Phil\LicensingBundle\Application\DataMiningReservations;
 use Phil\LicensingBundle\Application\ExportGuard;
 use Phil\LicensingBundle\Application\LicenseCompliance;
+use Phil\LicensingBundle\Domain\Catalog\DataMining;
 use Phil\LicensingBundle\Domain\Catalog\LicenseCatalog;
 use Phil\LicensingBundle\Domain\Catalog\Requirement;
 use Phil\LicensingBundle\Domain\Contract\LicenseDeclarationRepository;
 use Phil\LicensingBundle\Domain\Finder\LicenseFinder;
+use Phil\LicensingBundle\Domain\ValueObject\DataMiningReservation;
 use Phil\LicensingBundle\Domain\ValueObject\License;
 use Phil\LicensingBundle\Infrastructure\Doctrine\DoctrineLicenseDeclarations;
 use Phil\LicensingBundle\Infrastructure\Form\AttributionType;
 use Phil\LicensingBundle\Infrastructure\Form\Finder\LicenseFinderStepType;
 use Phil\LicensingBundle\Infrastructure\Form\Finder\LicenseFinderType;
+use Phil\LicensingBundle\Infrastructure\Http\TdmReservationHeaders;
 use Phil\LicensingBundle\Infrastructure\PagedMedia\GuardPrintedWork;
 use Phil\LicensingBundle\Infrastructure\PagedMedia\RequirePrintSubject;
 use Phil\LicensingBundle\Infrastructure\Security\ExportVoter;
@@ -23,6 +27,7 @@ use Phil\LicensingBundle\Infrastructure\StructuredData\LicenseStructuredData;
 use Phil\LicensingBundle\Infrastructure\Translation\CustomTermsWriter;
 use Phil\LicensingBundle\Infrastructure\Translation\LicenseNames;
 use Phil\LicensingBundle\Infrastructure\Twig\AttributionRenderer;
+use Phil\LicensingBundle\Infrastructure\Twig\DataMiningExtension;
 use Phil\LicensingBundle\Infrastructure\Twig\FinderExtension;
 use Phil\LicensingBundle\Infrastructure\Twig\LicensingExtension;
 use Phil\LicensingBundle\Infrastructure\Ujo\AttributionDocument;
@@ -38,6 +43,7 @@ use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 use Symfony\Component\Validator\Constraint;
 
@@ -50,10 +56,12 @@ use Symfony\Component\Validator\Constraint;
  * names. The page needs TwigBundle; the UJO document `phil/ujo`; the JSON-LD `phil/structured-data`; the voter
  * SecurityBundle. With `phil/paged-media-bundle`, the guard runs before each print that names its work, and the strict
  * printing refuses a print that names none. With `symfony/form` and `symfony/validator`, the attribution form and the
- * license finder in steps; the finder's decision tree itself is pure PHP.
+ * license finder in steps; the finder's decision tree itself is pure PHP. The reservation of text and data mining, the
+ * site's and each work's, goes out as TDMRep headers and `<meta>` elements, and as the IPTC "Data Mining" of images.
  *
  * @phpstan-type LicenseConfig array{name: string, url: string|null, reference: string|null, spdx: string|null, requirements: list<string>}
- * @phpstan-type Config array{repository: string|null, template: string, printing: array{strict: bool, unlicensed_subjects: list<string>}, licenses: array<array-key, LicenseConfig>}
+ * @phpstan-type DataMiningConfig array{default: string, policy: string|null, constraints: string|null}
+ * @phpstan-type Config array{repository: string|null, template: string, printing: array{strict: bool, unlicensed_subjects: list<string>}, data_mining: DataMiningConfig, licenses: array<array-key, LicenseConfig>}
  */
 final class PhilLicensingBundle extends AbstractBundle
 {
@@ -86,6 +94,27 @@ final class PhilLicensingBundle extends AbstractBundle
                             ->info('The subject types printed without a license: invoices, tickets, receipts.')
                             ->scalarPrototype()->cannotBeEmpty()->end()
                         ->end()
+                    ->end()
+                ->end()
+                ->arrayNode('data_mining')
+                    ->info('What the site says of the text and data mining of its works, AI training among it; a work declares its own.')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->enumNode('default')
+                            ->info('The PLUS term of IPTC "Data Mining", such as DMI-PROHIBITED-AIMLTRAINING; DMI-UNSPECIFIED says nothing.')
+                            ->values(array_map(static fn (DataMining $term): string => $term->value, DataMining::cases()))
+                            ->defaultValue(DataMining::Unspecified->value)
+                        ->end()
+                        ->stringNode('policy')->info('The address of the TDM policy under which a reserved mining may be licensed.')->defaultNull()->end()
+                        ->stringNode('constraints')->info('The other constraints, in words, which DMI-PROHIBITED-SEECONSTRAINT refers to.')->defaultNull()->end()
+                    ->end()
+                    ->validate()
+                        ->always(static function (array $config): array {
+                            /** @var DataMiningConfig $config */
+                            self::siteReservation($config);
+
+                            return $config;
+                        })
                     ->end()
                 ->end()
                 ->arrayNode('licenses')
@@ -178,6 +207,8 @@ final class PhilLicensingBundle extends AbstractBundle
             $repository = DoctrineLicenseDeclarations::class;
         }
 
+        $this->registerDataMining($builder, $config['data_mining'], null !== $repository);
+
         if (null === $repository) {
             return;
         }
@@ -205,6 +236,42 @@ final class PhilLicensingBundle extends AbstractBundle
 
         if (class_exists(Voter::class) && $this->hasBundle($builder, 'SecurityBundle')) {
             $builder->register(ExportVoter::class, ExportVoter::class)->setArguments([new Reference(ExportGuard::class)])->addTag('security.voter');
+        }
+    }
+
+    /**
+     * @param DataMiningConfig $config
+     */
+    private static function siteReservation(array $config): DataMiningReservation
+    {
+        return DataMiningReservation::of(DataMining::from($config['default']), $config['policy'], $config['constraints']);
+    }
+
+    /**
+     * The reservation of the mining: the site's and each work's, as TDMRep headers with symfony/http-kernel and as
+     * `<meta>` elements with TwigBundle.
+     *
+     * @param DataMiningConfig $config
+     */
+    private function registerDataMining(ContainerBuilder $builder, array $config, bool $declarations): void
+    {
+        $site = new Definition(DataMiningReservation::class, [new Definition(DataMining::class, [$config['default']])->setFactory([DataMining::class, 'from']), $config['policy'], $config['constraints']])
+            ->setFactory([DataMiningReservation::class, 'of']);
+        $builder->register(DataMiningReservations::class, DataMiningReservations::class)
+            ->setArguments([$site, $declarations ? new Reference(LicenseDeclarationRepository::class) : null])
+            ->setPublic(true);
+
+        if (class_exists(ResponseEvent::class)) {
+            $builder->register(TdmReservationHeaders::class, TdmReservationHeaders::class)
+                ->setArguments([new Reference(DataMiningReservations::class)])
+                ->addTag('kernel.event_listener', ['event' => ResponseEvent::class]);
+        }
+
+        if ($this->hasBundle($builder, 'TwigBundle')) {
+            $builder->register(DataMiningExtension::class, DataMiningExtension::class)
+                ->setArguments([new Reference(DataMiningReservations::class)])
+                ->addTag('twig.attribute_extension')
+                ->addTag('twig.runtime');
         }
     }
 

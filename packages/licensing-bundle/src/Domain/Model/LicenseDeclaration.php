@@ -6,16 +6,18 @@ namespace Phil\LicensingBundle\Domain\Model;
 
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
+use Phil\LicensingBundle\Domain\Catalog\DataMining;
 use Phil\LicensingBundle\Domain\Exception\InvalidLicensing;
 use Phil\LicensingBundle\Domain\Text;
 use Phil\LicensingBundle\Domain\ValueObject\Attribution;
+use Phil\LicensingBundle\Domain\ValueObject\DataMiningReservation;
 use Phil\LicensingBundle\Domain\ValueObject\License;
 use Phil\LicensingBundle\Domain\ValueObject\SubjectReference;
 use Symfony\Component\Uid\Uuid;
 
 /**
  * The license a work is published under, attached to its subject by type and identifier, with what the license asks
- * the work to declare and the attribution of each resource it uses.
+ * the work to declare, the attribution of each resource it uses and whether its mining is reserved.
  *
  * One subject has one declaration. The license is kept by its code, so that a license the application removes from
  * its catalog shows as a violation rather than a failure to read.
@@ -50,6 +52,15 @@ final class LicenseDeclaration
 
     #[ORM\Column(name: 'license_text', type: 'text', nullable: true)]
     private ?string $licenseText = null;
+
+    #[ORM\Column(name: 'data_mining', length: 64, nullable: true)]
+    private ?string $dataMining = null;
+
+    #[ORM\Column(name: 'tdm_policy', type: 'text', nullable: true)]
+    private ?string $tdmPolicy = null;
+
+    #[ORM\Column(name: 'data_mining_constraints', type: 'text', nullable: true)]
+    private ?string $dataMiningConstraints = null;
 
     /** @var list<array<array-key, mixed>> */
     #[ORM\Column(name: 'attributions', type: 'json')]
@@ -139,6 +150,25 @@ final class LicenseDeclaration
     public function attributions(): array
     {
         return array_map(Attribution::fromArray(...), $this->attributions);
+    }
+
+    /**
+     * What the work says of the mining of its content; `null` when it follows the site.
+     */
+    public function dataMining(): ?DataMiningReservation
+    {
+        return null === $this->dataMining ? null : DataMiningReservation::of(DataMining::from($this->dataMining), $this->tdmPolicy, $this->dataMiningConstraints);
+    }
+
+    /**
+     * Sets what the work says of the mining of its content, or, with `null`, lets it follow the site.
+     */
+    public function reserveDataMining(?DataMiningReservation $reservation, DateTimeImmutable $at): void
+    {
+        $this->dataMining = $reservation?->dataMining->value;
+        $this->tdmPolicy = $reservation?->policy;
+        $this->dataMiningConstraints = $reservation?->constraints;
+        $this->changedAt = $at;
     }
 
     public function changedAt(): DateTimeImmutable

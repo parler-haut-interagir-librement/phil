@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=67c903836bb109a9a23edf23f5f312587396db6faa3e8b4b0b5e528fe52c395a -->
+<!-- phil-dev source-sha256=674f62aeac4a3a5083eeaea42e0aef88a9b9b8a44057c0f4f4100cddc9f9c34a -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -29,6 +29,7 @@ Chaque cible lance `InvalidValue` sur ce qu'elle refuse, et rien d'autre :
 | `webfinger-query` | Du texte lu comme une requête WebFinger | La ressource se relit en la même URI |
 | `mta-sts-policy` | Un mode, un `max_age` et des motifs MX, un par ligne | Le fichier tient exactement les lignes de sa politique, chacune terminée par CRLF, et se relit en lui-même |
 | `security-txt-comments` | Des commentaires de `security.txt`, séparés par NUL | Chaque commentaire est écrit sur sa ligne après un `#`, et aucun n'ajoute de ligne, de champ ni de caractère qui peut terminer une ligne |
+| `tdmrep-rules` | Des règles de `tdmrep.json`, une par ligne : `1` ou `0`, un emplacement, une politique | Le fichier tient exactement les règles données, dans leur ordre ; chaque emplacement est un chemin ASCII dont le seul `$` le termine, donné une fois ; une politique est une URL `https://` à côté d'une réserve |
 
 Depuis la racine du monodépôt :
 

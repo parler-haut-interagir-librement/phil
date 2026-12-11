@@ -4,7 +4,8 @@
 
 phil/well-known-bundle serves the documents other software looks for at fixed addresses of a domain (RFC 8615): how to
 report a vulnerability (`security.txt`), the MTA-STS policy of the mail domain (`mta-sts.txt`), where to change a
-password, that the site honours the Global Privacy Control (`gpc.json`), what the site says of an account (WebFinger),
+password, that the site honours the Global Privacy Control (`gpc.json`), whether it reserves the text and data mining
+of its content, AI training among it (`tdmrep.json`), what the site says of an account (WebFinger),
 which software it runs (NodeInfo), the DID document of a `did:web` identifier and the credentials linking the domain to
 its DIDs, the DID an AT Protocol handle resolves to, and the app links of iOS and Android apps. Fixed documents of the
 configuration and documents of other bundles join them, each at its own exact route.
@@ -26,6 +27,7 @@ implementing `WellKnownDocument` with `#[AsWellKnownDocument]`.
 | `mta-sts.txt` (RFC 8461) | Implemented, tested and fuzzed |
 | `change-password` | Implemented and tested |
 | `gpc.json`, while phil/privacy-bundle is registered | Implemented and tested |
+| `tdmrep.json` (W3C TDMRep), the reservation of text and data mining by path | Implemented, tested and fuzzed |
 | WebFinger (RFC 7033): `acct:` and `https:` resources, `rel`, resolvers | Implemented, tested and fuzzed |
 | NodeInfo 2.1 and its discovery document, with a provider port | Implemented and tested |
 | `did.json`, `did-configuration.json`, `atproto-did` | Implemented and tested |

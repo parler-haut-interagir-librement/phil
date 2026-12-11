@@ -35,6 +35,7 @@
         "twig/twig": "^3.31.1"
     },
     "require-dev": {
+        "ext-dom": "*",
         "doctrine/dbal": "^4.6",
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/persistence": "^4.2",
@@ -45,6 +46,7 @@
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "roave/security-advisories": "dev-latest",
+        "symfony/event-dispatcher-contracts": "^3.8",
         "symfony/form": "^8.2",
         "symfony/framework-bundle": "^8.2",
         "symfony/http-foundation": "^8.2",
@@ -64,6 +66,7 @@
         "phil/structured-data": "For the licensing of a work as JSON-LD",
         "phil/ujo": "For the license and attribution page as a UJO (Universal JSON Output) document",
         "symfony/form": "For the attribution form and the license finder in steps, with symfony/validator",
+        "symfony/http-kernel": "For the TDMRep headers of a work on the response that names it",
         "symfony/security-bundle": "For the voter PHIL_LICENSING_EXPORT",
         "symfony/translation": "For the page and the messages in English and French",
         "symfony/twig-bundle": "For the license and attribution page as HTML",

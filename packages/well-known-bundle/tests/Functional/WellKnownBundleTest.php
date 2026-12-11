@@ -32,6 +32,7 @@ final class WellKnownBundleTest extends WebTestCase
         yield 'security.txt' => ['/.well-known/security.txt', 'text/plain; charset=utf-8', false];
         yield 'gpc.json' => ['/.well-known/gpc.json', 'application/json', true];
         yield 'mta-sts.txt' => ['/.well-known/mta-sts.txt', 'text/plain; charset=utf-8', false];
+        yield 'tdmrep.json' => ['/.well-known/tdmrep.json', 'application/json', true];
         yield 'nodeinfo' => ['/.well-known/nodeinfo', 'application/json', true];
         yield 'nodeinfo 2.1' => ['/nodeinfo/2.1', 'application/json; profile="http://nodeinfo.diaspora.software/ns/schema/2.1#"', true];
         yield 'did.json' => ['/.well-known/did.json', 'application/did+ld+json', true];
@@ -81,6 +82,7 @@ final class WellKnownBundleTest extends WebTestCase
         );
         self::assertSame('{"links":[{"rel":"http://nodeinfo.diaspora.software/ns/schema/2.1","href":"https://example.com/nodeinfo/2.1"}]}', $this->body($client, '/.well-known/nodeinfo'));
         self::assertSame('{"gpc":true,"lastUpdate":"2026-11-21"}', $this->body($client, '/.well-known/gpc.json'));
+        self::assertSame('[{"location":"/images/free/*","tdm-reservation":0},{"location":"/","tdm-reservation":1,"tdm-policy":"https://example.com/policies/tdm.json"}]', $this->body($client, '/.well-known/tdmrep.json'));
         self::assertSame("version: STSv1\r\nmode: enforce\r\nmx: mx1.example.com\r\nmx: mx2.example.com\r\nmax_age: 604800\r\n", $this->body($client, '/.well-known/mta-sts.txt'));
         self::assertSame(
             '{"version":"2.1","software":{"name":"example","version":"1.2.3","repository":"https://example.com/code"},"protocols":["activitypub"],"services":{"inbound":[],"outbound":["rss2.0"]},"openRegistrations":true,"usage":{"users":{"total":42,"activeMonth":7},"localPosts":1000},"metadata":{"nodeName":"Example"}}',

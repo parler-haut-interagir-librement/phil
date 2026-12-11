@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e01d22001abab610bb1780eacb057a2324ed01b3e27ab44ac8865c41313e89e0 -->
+<!-- phil-dev source-sha256=0da5c738f8be4f78b264f0e699beea455440aa8062ef2e5a93a98a6537bd580d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,14 @@ La prochaine version est la 0.1.3-alpha.
 
 ### Ajouté
 
+- `/.well-known/tdmrep.json` (TDMRep du W3C, rapport final du 2024-05-10), désactivé par défaut : la section `tdmrep`
+  liste les règles du site dans leur ordre, chacune un motif de chemin, si elle réserve la fouille de textes et de
+  données des chemins correspondants, entraînement d'IA compris, et l'URL `https://` de la politique TDM sous laquelle
+  la fouille peut faire l'objet d'une licence. Un emplacement qui n'est pas un motif de chemin, une politique qui n'est
+  pas une URL `https://` ou qui accompagne une règle qui ne réserve rien, et deux règles d'un même emplacement font
+  échouer la construction du conteneur (`TdmRep`, `TdmRepRule`).
+- La cible de fuzz `tdmrep-rules` : les règles sont refusées, ou écrites en un tableau JSON qui tient exactement les
+  règles données.
 - Les cibles de fuzz `mta-sts-policy` et `security-txt-comments` : une `MtaStsPolicy` est refusée, ou écrite en un
   fichier qui tient exactement ses lignes et se relit en lui-même ; les commentaires de `security.txt` sont refusés, ou
   écrits chacun sur sa ligne, sans ajouter de ligne ni de champ.

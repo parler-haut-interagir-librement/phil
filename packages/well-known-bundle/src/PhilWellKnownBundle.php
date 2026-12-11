@@ -25,7 +25,8 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 
 /**
  * The `/.well-known/` addresses of a site (RFC 8615), each turned on in the `phil_well_known` configuration: security.txt,
- * change-password, the MTA-STS policy, the support of the Global Privacy Control, WebFinger, NodeInfo, `did.json`, the DID configuration, the AT Protocol handle, the app links of
+ * change-password, the MTA-STS policy, the support of the Global Privacy Control, the text and data mining reservation
+ * of TDMRep, WebFinger, NodeInfo, `did.json`, the DID configuration, the AT Protocol handle, the app links of
  * Apple and Android, fixed documents, and the documents other bundles add with `#[AsWellKnownDocument]`.
  *
  * A value a document could not serve — a security.txt that expires, a contact that is not a URI, a DID that is not
@@ -53,6 +54,7 @@ final class PhilWellKnownBundle extends AbstractBundle
                 ->append($this->changePassword())
                 ->append($this->mtaSts())
                 ->append($this->gpc())
+                ->append($this->tdmRep())
                 ->append($this->webFinger())
                 ->append($this->nodeInfo())
                 ->append($this->jsonDocument('did', 'did.json, the DID document of a did:web identifier.', WellKnownServices::didDocument(...)))
@@ -178,6 +180,33 @@ final class PhilWellKnownBundle extends AbstractBundle
                     return $config;
                 })
             ->end();
+
+        return $node;
+    }
+
+    private function tdmRep(): ArrayNodeDefinition
+    {
+        $node = new TreeBuilder('tdmrep')->getRootNode();
+        $rule = $node->info('/.well-known/tdmrep.json (W3C TDMRep): whether the site reserves the text and data mining of its paths, AI training among them.')
+            ->canBeEnabled()
+            ->children()
+                ->arrayNode('rules')
+                    ->info('The rules in their order: agents apply the first whose location matches, so the most specific come first.')
+                    ->arrayPrototype();
+        $rule->children()
+            ->stringNode('location')->info('A path pattern, such as "/" or "/images/*.jpg": "*" matches any characters, "$" ends the pattern.')->isRequired()->end()
+            ->booleanNode('reservation')->info('Whether mining is reserved; false says it is not.')->defaultTrue()->end()
+            ->stringNode('policy')->info('The https:// URL of the TDM policy under which mining may be licensed; only for a reservation.')->defaultNull()->end()
+        ->end();
+
+        $node->validate()
+            ->ifTrue(static fn (array $config): bool => true === $config['enabled'])
+            ->then(static function (array $config): array {
+                /** @var array{rules: list<array{location: string, reservation: bool, policy: ?string}>} $config */
+                WellKnownServices::tdmRep($config['rules']);
+
+                return $config;
+            });
 
         return $node;
     }

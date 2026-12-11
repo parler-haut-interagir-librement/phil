@@ -8,7 +8,9 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
+use Phil\LicensingBundle\Application\DataMiningReservations;
 use Phil\LicensingBundle\Application\ExportGuard;
+use Phil\LicensingBundle\Domain\Catalog\DataMining;
 use Phil\LicensingBundle\Domain\Catalog\LicenseCatalog;
 use Phil\LicensingBundle\Domain\Catalog\ResourceKind;
 use Phil\LicensingBundle\Domain\Compliance\ViolationCode;
@@ -16,11 +18,13 @@ use Phil\LicensingBundle\Domain\Contract\LicenseDeclarationRepository;
 use Phil\LicensingBundle\Domain\Finder\LicenseFinder;
 use Phil\LicensingBundle\Domain\Model\LicenseDeclaration;
 use Phil\LicensingBundle\Domain\ValueObject\Attribution;
+use Phil\LicensingBundle\Domain\ValueObject\DataMiningReservation;
 use Phil\LicensingBundle\Domain\ValueObject\SubjectReference;
 use Phil\LicensingBundle\Domain\ValueObject\Violation;
 use Phil\LicensingBundle\Infrastructure\Form\AttributionType;
 use Phil\LicensingBundle\Infrastructure\Form\Finder\LicenseFinderData;
 use Phil\LicensingBundle\Infrastructure\Form\Finder\LicenseFinderType;
+use Phil\LicensingBundle\Infrastructure\Http\TdmReservationHeaders;
 use Phil\LicensingBundle\Infrastructure\Security\ExportVoter;
 use Phil\LicensingBundle\Infrastructure\StructuredData\LicenseStructuredData;
 use Phil\LicensingBundle\Infrastructure\Translation\LicenseNames;
@@ -33,8 +37,14 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Form\Flow\DataStorage\InMemoryDataStorage;
 use Symfony\Component\Form\Flow\FormFlowInterface;
 use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Event\ResponseEvent;
+use Symfony\Component\HttpKernel\HttpKernelInterface;
+use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Security\Core\Authentication\Token\NullToken;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Twig\Environment;
 
 /**
@@ -110,6 +120,46 @@ final class LicensingBundleTest extends KernelTestCase
         $names = $container->get(LicenseNames::class);
         self::assertInstanceOf(LicenseNames::class, $names);
         self::assertSame('Licence ORC', $names->name('orc', 'fr'));
+    }
+
+    public function testTheMiningOfAWorkIsReservedInItsHeadersAndItsPage(): void
+    {
+        $container = self::getContainer();
+        $catalog = $container->get(LicenseCatalog::class);
+        self::assertInstanceOf(LicenseCatalog::class, $catalog);
+        $declarations = $container->get(LicenseDeclarationRepository::class);
+        self::assertInstanceOf(LicenseDeclarationRepository::class, $declarations);
+        $free = LicenseDeclaration::declare(SubjectReference::of('book', 'free'), $catalog->get(LicenseCatalog::CC0), new DateTimeImmutable('2026-12-11'));
+        $free->reserveDataMining(DataMiningReservation::of(DataMining::Allowed), new DateTimeImmutable('2026-12-11'));
+
+        $declarations->add($free);
+        $manager = $container->get('doctrine.orm.entity_manager');
+        self::assertInstanceOf(EntityManagerInterface::class, $manager);
+        $manager->flush();
+        $manager->clear();
+
+        $reservations = $container->get(DataMiningReservations::class);
+        self::assertInstanceOf(DataMiningReservations::class, $reservations);
+        self::assertSame(DataMining::Allowed, $reservations->of(SubjectReference::of('book', 'free'))->dataMining);
+        self::assertSame(['tdm-reservation' => '1', 'tdm-policy' => 'https://example.com/tdm-policy.json'], $reservations->of(SubjectReference::of('book', 'other'))->tdmHeaders());
+
+        $dispatcher = $container->get('event_dispatcher');
+        self::assertInstanceOf(EventDispatcherInterface::class, $dispatcher);
+        $request = new Request();
+        $request->attributes->set(TdmReservationHeaders::ATTRIBUTE, SubjectReference::of('book', 'free'));
+
+        $response = new Response();
+        $kernel = self::$kernel;
+        self::assertInstanceOf(HttpKernelInterface::class, $kernel);
+        $dispatcher->dispatch(new ResponseEvent($kernel, $request, HttpKernelInterface::MAIN_REQUEST, $response), KernelEvents::RESPONSE);
+        self::assertSame(['0', null], [$response->headers->get('tdm-reservation'), $response->headers->get('tdm-policy')]);
+
+        $twig = $container->get('twig');
+        self::assertInstanceOf(Environment::class, $twig);
+        self::assertSame(
+            '<meta name="tdm-reservation" content="1"><meta name="tdm-policy" content="https://example.com/tdm-policy.json">',
+            $twig->createTemplate('{{ phil_licensing_tdm_meta() }}')->render(),
+        );
     }
 
     public function testListenersOfTheApplicationBlockAnExport(): void

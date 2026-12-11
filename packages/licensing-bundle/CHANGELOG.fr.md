@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8592497803b12e5d98c3c198cca23a181cf0aaa9311f13e753e223c19e39b10b -->
+<!-- phil-dev source-sha256=8938dbdc241f978c30a30cd98ced3083ff628c4770256cb42524925c79f6261c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,21 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.2-alpha.
+La prochaine version est la 0.2.0-alpha : la table `phil_licensing_declaration` prend trois colonnes, que les migrations
+de l'application ajoutent.
+
+### Ajouté
+
+- La réserve de fouille de textes et de données, entraînement d'IA compris (article 4 de la directive européenne
+  2019/790) : `DataMining`, les termes du vocabulaire PLUS de la propriété IPTC « Data Mining », et
+  `DataMiningReservation`, un terme avec l'adresse d'une politique TDM et d'autres contraintes en mots. Celle du site
+  vient de la section `data_mining` ; une déclaration garde la sienne avec `reserveDataMining()`, dans les colonnes
+  `data_mining`, `tdm_policy` et `data_mining_constraints`, et `DataMiningReservations` donne celle qui vaut pour une
+  œuvre.
+- Les en-têtes TDMRep `tdm-reservation` et `tdm-policy` (groupe communautaire du W3C, rapport final du 2024-05-10) sur
+  la réponse dont la requête nomme son œuvre dans `_licensing_subject`, avec `symfony/http-kernel`.
+- La fonction Twig `phil_licensing_tdm_meta()`, les éléments `<meta>` de TDMRep d'une œuvre ou du site.
+- `DataMiningXmp`, le paquet XMP d'une image avec `plus:DataMining` et `plus:OtherConstraints`.
 
 ### Modifié
 

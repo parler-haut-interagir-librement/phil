@@ -28,6 +28,7 @@ Each target throws `InvalidValue` on what it refuses, and nothing else:
 | `webfinger-query` | Text read as a WebFinger query | The resource reads back to the same URI |
 | `mta-sts-policy` | A mode, a `max_age` and MX patterns, one per line | The file holds exactly the lines of its policy, each ended by CRLF, and reads back to itself |
 | `security-txt-comments` | Comments of `security.txt`, separated by NUL | Each comment is written on its own line after a `#`, and none adds a line, a field or a character that may end a line |
+| `tdmrep-rules` | Rules of `tdmrep.json`, one per line: `1` or `0`, a location, a policy | The file holds exactly the rules given, in their order; each location is a path of ASCII whose only `$` ends it, given once; a policy is an `https://` URL beside a reservation |
 
 From the monorepo root:
 

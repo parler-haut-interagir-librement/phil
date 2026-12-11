@@ -12,6 +12,12 @@ The next version is 0.1.3-alpha.
 
 ### Added
 
+- `/.well-known/tdmrep.json` (W3C TDMRep, final report of 2024-05-10), off by default: the `tdmrep` section lists the
+  rules of the site in their order, each a path pattern, whether it reserves the text and data mining of the matching
+  paths, AI training among it, and the `https://` URL of the TDM policy under which mining may be licensed. A location
+  that is not a path pattern, a policy that is not an `https://` URL or given to a rule that reserves nothing, and two
+  rules of one location fail the container build (`TdmRep`, `TdmRepRule`).
+- The `tdmrep-rules` fuzz target: the rules are refused, or written as a JSON array of exactly the rules given.
 - The `mta-sts-policy` and `security-txt-comments` fuzz targets: an `MtaStsPolicy` is refused or written as a file of
   exactly its lines that reads back to itself; the comments of `security.txt` are refused or each written on a line of
   its own, without adding a line or a field.
