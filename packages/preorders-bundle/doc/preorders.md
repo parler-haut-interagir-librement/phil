@@ -69,8 +69,13 @@ dispatch `PreorderBilled`: run the command once per release, or under a lock of 
 
 ## The price guarantee
 
-The total of the order when it is placed, then after each change the buyer makes, is the announced total, kept with the
-pre-order. Once billed, `Preorders::amountDue($order)` asks what the core asks, less what the order costs beyond that
-total: shipping or taxes recalculated, a price raised after the lock. The balance never exceeds the announced price; an
-order that costs less asks less. Charge this amount, not `DeferredSales::amountDue()`, when the balance is called. The
-deposit is fixed when the pre-order is placed, from the announced total.
+The total of the order when it is placed is the announced total, kept with the pre-order; a change the buyer makes
+announces its new total only when it is lower. **The lowest total announced stays the price guaranteed**, even when the
+buyer later adds to the order.
+
+The guarantee is handed to the deferred sale of the core (`DeferredSales::guaranteePrice()`), which applies it itself,
+as a discount on the order already placed: `DeferredSales::amountDue()` never asks more than the guaranteed price less
+what was paid, whatever the order costs later (shipping or taxes recalculated, a price raised after the lock), and the
+sale is settled once its payments reach that price. `DeferredSale::guaranteeDiscount($total)` gives what the guarantee
+takes off, for the receipt. `Preorders::amountDue($order)` asks what the core asks; an order that costs less asks less.
+The deposit is fixed when the pre-order is placed, and never above the guaranteed price.

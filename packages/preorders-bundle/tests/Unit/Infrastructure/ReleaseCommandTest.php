@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\PreordersBundle\Tests\Unit\Infrastructure;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\CommerceBundle\Domain\ValueObject\Deposit;
 use Phil\PreordersBundle\Application\Preorders;
@@ -26,7 +27,7 @@ final class ReleaseCommandTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->preorders = new Preorders(new InMemoryPreorderStore(), new RecordingBilling(), new MockClock('2026-12-01 10:00:00'));
+        $this->preorders = new Preorders(new InMemoryPreorderStore(), new RecordingBilling(), new MockClock('2026-12-01 10:00:00'), noticePeriod: new DateInterval('PT0S'));
         $this->preorders->announce('deck', new DateTimeImmutable('2027-03-01'));
 
         foreach (['1', '2', '3'] as $number) {

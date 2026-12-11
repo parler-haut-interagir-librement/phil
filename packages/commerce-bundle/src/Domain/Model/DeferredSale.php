@@ -56,6 +56,9 @@ final class DeferredSale
     #[ORM\Column(name: 'closed_at', type: 'datetime_utc_immutable', nullable: true)]
     private ?DateTimeImmutable $closedAt = null;
 
+    #[ORM\Column(name: 'price_ceiling', type: 'bigint', nullable: true)]
+    private ?int $priceCeilingMinorUnits = null;
+
     #[ORM\Version]
     #[ORM\Column(name: 'version', type: 'integer')]
     private int $version = 1;
@@ -149,6 +152,31 @@ final class DeferredSale
         return $this->closedAt;
     }
 
+    /**
+     * The most the buyer pays for the order, once its price is guaranteed; `null` without a guarantee.
+     */
+    public function priceCeiling(): ?Money
+    {
+        return null === $this->priceCeilingMinorUnits ? null : Money::of($this->priceCeilingMinorUnits, Currency::of($this->currencyCode));
+    }
+
+    /**
+     * What the order costs the buyer: its total, or the guaranteed price when lower.
+     */
+    public function payableTotal(Money $total): Money
+    {
+        return $this->atMostTheCeiling($total);
+    }
+
+    /**
+     * What the guarantee takes off the order's total: the discount granted on the order already placed, for the
+     * receipt to show.
+     */
+    public function guaranteeDiscount(Money $total): Money
+    {
+        return $total->subtract($this->payableTotal($total));
+    }
+
     public function version(): int
     {
         return $this->version;
@@ -174,13 +202,14 @@ final class DeferredSale
     }
 
     /**
-     * What is to pay now: the rest of the deposit while it is awaited, the rest of the total once the balance is called,
-     * and nothing in between or once closed. Paying more than asked is never refused: the sale settles early.
+     * What is to pay now: the rest of the deposit while it is awaited, the rest of the payable total once the balance is
+     * called, and nothing in between or once closed. Paying more than asked is never refused: the sale settles early.
      */
     public function amountDue(Money $total, Money $paid): Money
     {
+        $total = $this->payableTotal($total);
         $owed = match ($this->state) {
-            DeferredSaleState::AwaitingDeposit => $this->deposit->subtract($paid),
+            DeferredSaleState::AwaitingDeposit => $this->atMostTheCeiling($this->deposit)->subtract($paid),
             DeferredSaleState::BalanceDue => $total->subtract($paid),
             default => Money::zero($total->currency),
         };
@@ -190,7 +219,7 @@ final class DeferredSale
 
     /**
      * Follows what the order's payments hold: the deposit is received once they reach it, and the sale is settled once
-     * they reach the order's total — committing the stock then, if it was not on the order.
+     * they reach the payable total — committing the stock then, if it was not on the order.
      *
      * @phpstan-impure
      *
@@ -202,6 +231,7 @@ final class DeferredSale
             return [];
         }
 
+        $total = $this->payableTotal($total);
         $events = [];
 
         if (!$this->depositPaidAt instanceof DateTimeImmutable && ($paid->compare($this->deposit) >= 0 || $paid->compare($total) >= 0)) {
@@ -221,6 +251,26 @@ final class DeferredSale
         }
 
         return $events;
+    }
+
+    /**
+     * Guarantees the buyer never pays more than `$ceiling` for the order, however its total changes later: the excess
+     * is taken off what the sale asks, as a discount on the order already placed. Of several guarantees, the lowest
+     * stands, so that a later, higher total never raises the price.
+     *
+     * @throws DeferredSaleRefused when the sale is closed, or the ceiling is not a positive amount in its currency
+     */
+    public function guaranteePrice(Money $ceiling): void
+    {
+        if ($this->state->isClosed()) {
+            throw DeferredSaleRefused::state($this->orderNumber, $this->state, 'guarantee its price');
+        }
+
+        if ($ceiling->currency->code !== $this->currencyCode || !$ceiling->isPositive()) {
+            throw DeferredSaleRefused::priceCeiling($this->orderNumber, $ceiling->toDecimal().' '.$ceiling->currency->code, $this->currencyCode);
+        }
+
+        $this->priceCeilingMinorUnits = min($this->priceCeilingMinorUnits ?? $ceiling->minorUnits, $ceiling->minorUnits);
     }
 
     /**
@@ -278,6 +328,13 @@ final class DeferredSale
         }
 
         return $events;
+    }
+
+    private function atMostTheCeiling(Money $amount): Money
+    {
+        $ceiling = $this->priceCeiling();
+
+        return $ceiling instanceof Money && $ceiling->isLessThan($amount) ? $ceiling : $amount;
     }
 
     private function commitStock(DateTimeImmutable $at): StockCommitted

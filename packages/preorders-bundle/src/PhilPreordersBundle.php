@@ -36,7 +36,7 @@ use Symfony\Component\DependencyInjection\Reference;
  *     store: doctrine
  *     connection: default
  *     stock_commitment: on_balance
- *     notice_period: P1D
+ *     notice_period: P7D
  * ```
  *
  * @phpstan-type Config array{enabled: bool, store: string, connection: string, stock_commitment: string, notice_period: string}
@@ -71,8 +71,8 @@ final class PhilPreordersBundle extends AbstractBundle
                     ->defaultValue('on_balance')
                 ->end()
                 ->scalarNode('notice_period')
-                    ->info('How long after the release notice the balance is called, an ISO 8601 duration: "PT0S" calls it at the next batch, "P1D" a day later.')
-                    ->defaultValue('PT0S')
+                    ->info('How long after the release notice the balance is called, an ISO 8601 duration: a week by default, "PT0S" to call it at the next batch.')
+                    ->defaultValue(Preorders::DEFAULT_NOTICE_PERIOD)
                     ->validate()
                         ->ifTrue(static fn (mixed $period): bool => !\is_string($period) || !self::isDuration($period))
                         ->thenInvalid('The notice period %s is not an ISO 8601 duration such as "P1D".')

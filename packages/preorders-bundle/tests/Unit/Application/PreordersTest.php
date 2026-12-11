@@ -58,7 +58,7 @@ final class PreordersTest extends TestCase
         $this->billing = new RecordingBilling();
         $this->clock = new MockClock('2026-12-01 10:00:00', 'UTC');
         $this->dispatcher = new RecordingDispatcher();
-        $this->preorders = new Preorders($this->store, $this->billing, $this->clock, $this->dispatcher);
+        $this->preorders = new Preorders($this->store, $this->billing, $this->clock, $this->dispatcher, new DateInterval('PT0S'));
     }
 
     public function testFromTheAnnouncementToTheBilling(): void
@@ -82,6 +82,7 @@ final class PreordersTest extends TestCase
         self::assertSame(PreorderState::Open, $this->preorders->find('1')?->state());
         self::assertEquals(new DateTimeImmutable('2027-03-01 09:00:00 UTC'), $this->preorders->find('1')->noticedAt());
         self::assertSame(['open 1 10:00'], $this->billing->calls);
+        self::assertSame(['1 30.00 10:00'], $this->billing->guarantees);
         self::assertSame(['1'], $this->preorders->release('deck'));
         self::assertSame([], $this->preorders->release('deck'));
 
@@ -362,7 +363,7 @@ final class PreordersTest extends TestCase
 
     public function testWithoutADispatcherNothingIsTold(): void
     {
-        $preorders = new Preorders($this->store, $this->billing, $this->clock);
+        $preorders = new Preorders($this->store, $this->billing, $this->clock, noticePeriod: new DateInterval('PT0S'));
         $preorders->announce('deck', new DateTimeImmutable('2027-03-01 UTC'));
         $preorders->postpone('deck', new DateTimeImmutable('2027-04-01 UTC'));
         $preorders->place(Orders::placed('1'), 'deck', Deposit::none());
@@ -429,7 +430,7 @@ final class PreordersTest extends TestCase
 
     public function testWithoutADispatcherThePreordersAreToldAndBilledAllTheSame(): void
     {
-        $preorders = new Preorders($this->store, $this->billing, $this->clock);
+        $preorders = new Preorders($this->store, $this->billing, $this->clock, noticePeriod: new DateInterval('PT0S'));
         $preorders->announce('deck', new DateTimeImmutable('2027-03-01 UTC'));
         $preorders->place(Orders::placed('1'), 'deck', Deposit::none());
 
@@ -468,36 +469,37 @@ final class PreordersTest extends TestCase
         new Preorders($this->store, $this->billing, $this->clock, $this->dispatcher, $period);
     }
 
-    public function testThePlacementAndEachChangeAnnounceTheTotal(): void
+    public function testTheBalanceWaitsAWeekByDefault(): void
+    {
+        $preorders = new Preorders($this->store, $this->billing, $this->clock);
+        $preorders->announce('deck', new DateTimeImmutable('2027-03-01 UTC'));
+        $preorders->place(Orders::placed('1'), 'deck', Deposit::none());
+
+        self::assertSame(['1'], $preorders->release('deck'));
+
+        $this->clock->modify('+7 days -1 second');
+        self::assertSame([], $preorders->release('deck'));
+
+        $this->clock->modify('+1 second');
+        self::assertSame(['1'], $preorders->release('deck'));
+        self::assertSame('P7D', Preorders::DEFAULT_NOTICE_PERIOD);
+    }
+
+    public function testThePlacementAndEachChangeGuaranteeTheLowestTotal(): void
     {
         $this->preorders->announce('deck', new DateTimeImmutable('2027-03-01 UTC'));
 
         self::assertEquals($this->cad(2_000), $this->preorders->place(Orders::placed('1', ['box' => 2]), 'deck', Deposit::none())->announcedTotal());
-        self::assertEquals($this->cad(3_000), $this->preorders->change(Orders::placed('1', ['box' => 3]))->announcedTotal());
-        self::assertEquals($this->cad(3_000), $this->store->findPreorder('1')?->announcedTotal());
+
+        $this->clock->modify('+1 hour');
+        self::assertEquals($this->cad(2_000), $this->preorders->change(Orders::placed('1', ['box' => 3]))->announcedTotal());
+        self::assertEquals($this->cad(1_000), $this->preorders->change(Orders::placed('1', ['box' => 1]))->announcedTotal());
+        self::assertEquals($this->cad(1_000), $this->store->findPreorder('1')?->announcedTotal());
+        self::assertSame(['open 1 10:00'], $this->billing->calls);
+        self::assertSame(['1 20.00 10:00', '1 20.00 11:00', '1 10.00 11:00'], $this->billing->guarantees);
     }
 
-    public function testTheBalanceNeverAsksMoreThanTheAnnouncedTotal(): void
-    {
-        $this->preorders->announce('deck', new DateTimeImmutable('2027-03-01 UTC'));
-        $this->preorders->place(Orders::placed('1', ['box' => 2]), 'deck', Deposit::share(2_000));
-
-        $repriced = Orders::placed('1', ['box' => 3]);
-
-        $this->billing->due['1'] = $this->cad(400);
-        self::assertEquals($this->cad(400), $this->preorders->amountDue($repriced));
-
-        $this->preorders->release('deck');
-        $this->preorders->release('deck');
-
-        $this->billing->due['1'] = $this->cad(2_600);
-        self::assertEquals($this->cad(1_600), $this->preorders->amountDue($repriced));
-
-        $this->billing->due['1'] = $this->cad(1_600);
-        self::assertEquals($this->cad(1_600), $this->preorders->amountDue(Orders::placed('1', ['box' => 2])));
-    }
-
-    public function testAnOrderThatIsNoPreorderIsAskedWhatTheCoreAsks(): void
+    public function testTheBuyerIsAskedWhatTheCoreAsks(): void
     {
         $this->billing->due['9'] = $this->cad(700);
 

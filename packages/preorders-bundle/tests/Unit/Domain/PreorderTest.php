@@ -118,11 +118,11 @@ final class PreorderTest extends TestCase
     {
         $preorder = Preorder::place('1', 'deck', [self::later('box')], Money::of(2_000, Currency::of('CAD')), new DateTimeImmutable());
 
-        $preorder->change([self::later('box', 3), $this->now('pdf')], $this->cad(4_000));
+        $preorder->change([self::later('box', 3), $this->now('pdf')], $this->cad(1_500));
 
         self::assertSame(3, $preorder->lines()[0]->quantity);
         self::assertSame('pdf', $preorder->lines()[1]->reference);
-        self::assertEquals($this->cad(4_000), $preorder->announcedTotal());
+        self::assertEquals($this->cad(1_500), $preorder->announcedTotal());
     }
 
     public function testAClosedPreorderKeepsItsLines(): void
@@ -246,35 +246,19 @@ final class PreorderTest extends TestCase
         self::assertSame('The buyer of the pre-order 1 is already told its release is out.', PreorderRefused::alreadyNoticed('1')->getMessage());
     }
 
-    /**
-     * @return iterable<string, array{int, int, int}>
-     */
-    public static function guaranteedBalances(): iterable
-    {
-        yield 'priced as announced' => [2_000, 1_600, 1_600];
-        yield 'priced lower' => [1_800, 1_400, 1_400];
-        yield 'priced higher: the excess comes off' => [2_300, 1_900, 1_600];
-        yield 'one cent higher' => [2_001, 1_601, 1_600];
-        yield 'the excess beyond what remains' => [5_000, 300, 0];
-        yield 'the excess exactly what remains' => [2_300, 300, 0];
-        yield 'settled' => [2_300, 0, 0];
-    }
-
-    #[DataProvider('guaranteedBalances')]
-    public function testTheBalanceNeverAsksMoreThanAnnounced(int $total, int $coreDue, int $guaranteed): void
-    {
-        $preorder = Preorder::place('1', 'deck', [self::later('box')], $this->cad(2_000), new DateTimeImmutable());
-        $preorder->notice(new DateTimeImmutable('2027-03-01'));
-        $preorder->bill(new DateTimeImmutable('2027-03-01'));
-
-        self::assertEquals($this->cad($guaranteed), $preorder->guaranteedAmountDue($this->cad($total), $this->cad($coreDue)));
-    }
-
-    public function testTheDepositStandsBeforeBilling(): void
+    public function testAChangeAnnouncesTheTotalOnlyWhenLower(): void
     {
         $preorder = Preorder::place('1', 'deck', [self::later('box')], $this->cad(2_000), new DateTimeImmutable());
 
-        self::assertEquals($this->cad(400), $preorder->guaranteedAmountDue($this->cad(3_000), $this->cad(400)));
+        $preorder->change([self::later('box', 3)], $this->cad(3_000));
+        self::assertEquals($this->cad(2_000), $preorder->announcedTotal());
+        self::assertSame(3, $preorder->lines()[0]->quantity);
+
+        $preorder->change([self::later('box')], $this->cad(2_000));
+        self::assertEquals($this->cad(2_000), $preorder->announcedTotal());
+
+        $preorder->change([self::later('box')], $this->cad(1_999));
+        self::assertEquals($this->cad(1_999), $preorder->announcedTotal());
     }
 
     public function testALineBuysAtLeastOne(): void

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7a792331173b4963fdf7e82042c10e9a896ca0bbca2bc1790f4fc71ccb5eb12a -->
+<!-- phil-dev source-sha256=b7bd0f5dc7c274b111837e1871a9e83c9506b8ae255a3fd97036a15e2183a6b2 -->
 # Précommandes
 
 Une sortie, c'est ce qui paraît plus tard : un livre, un paquet de cartes, la deuxième édition d'un jeu. D'ici là, on
@@ -73,9 +73,14 @@ de symfony/lock.
 
 ## La garantie de prix
 
-Le total de la commande quand elle est passée, puis après chaque changement fait par l'acheteur, est le total annoncé,
-gardé avec la précommande. Une fois facturée, `Preorders::amountDue($order)` demande ce que demande le noyau, moins ce
-que la commande coûte au-delà de ce total : livraison ou taxes recalculées, prix monté après le verrouillage. Le solde
-ne dépasse jamais le prix annoncé ; une commande qui coûte moins demande moins. Débitez ce montant, et non
-`DeferredSales::amountDue()`, quand le solde est appelé. L'acompte est fixé quand la précommande est passée, à partir
-du total annoncé.
+Le total de la commande quand elle est passée est le total annoncé, gardé avec la précommande ; un changement fait par
+l'acheteur n'annonce son nouveau total que s'il est plus bas. **Le plus bas des totaux annoncés reste le prix
+garanti**, même quand l'acheteur ajoute ensuite à sa commande.
+
+La garantie est confiée à la vente différée du noyau (`DeferredSales::guaranteePrice()`), qui l'applique elle-même,
+comme une remise sur la commande déjà passée : `DeferredSales::amountDue()` ne demande jamais plus que le prix garanti
+moins ce qui est payé, quoi que coûte la commande plus tard (livraison ou taxes recalculées, prix monté après le
+verrouillage), et la vente est réglée dès que ses paiements atteignent ce prix. `DeferredSale::guaranteeDiscount($total)`
+donne ce que la garantie retranche, pour le reçu. `Preorders::amountDue($order)` demande ce que demande le noyau ; une
+commande qui coûte moins demande moins. L'acompte est fixé quand la précommande est passée, et jamais au-dessus du prix
+garanti.

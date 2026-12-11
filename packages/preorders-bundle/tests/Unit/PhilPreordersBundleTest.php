@@ -88,7 +88,7 @@ final class PhilPreordersBundleTest extends TestCase
             new Reference(DeferredBilling::class),
             new Reference(ClockInterface::class),
             new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE),
-            new Definition(DateInterval::class)->setArguments(['PT0S']),
+            new Definition(DateInterval::class)->setArguments(['P7D']),
         ], $container->getDefinition(Preorders::class)->getArguments());
         self::assertEquals([new Reference(Preorders::class)], $container->getDefinition(ReleaseCommand::class)->getArguments());
         self::assertEquals(new Reference(DeferredSales::class), $container->getDefinition(CommerceDeferredBilling::class)->getArgument(0));

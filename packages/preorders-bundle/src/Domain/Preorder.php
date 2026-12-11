@@ -13,8 +13,9 @@ use Phil\PreordersBundle\Domain\Exception\PreorderRefused;
  * An order that waits for one release: its lines, some delivered as soon as they are bought, the others once the
  * release is out and the order billed. One release per order keeps one deferred balance per order.
  *
- * The total announced to the buyer, when they placed or changed the order, is kept: it is the price guarantee, the
- * most the balance asks however the order is priced at release. The release notice comes before the balance is called.
+ * The lowest total announced to the buyer, when they placed or changed the order, is kept: it is the price guarantee,
+ * the most they pay however the order is priced later, which the commerce core applies. The release notice comes
+ * before the balance is called.
  */
 final class Preorder
 {
@@ -89,23 +90,6 @@ final class Preorder
     }
 
     /**
-     * Caps what the core asks once the balance is called: the order may cost more at release than announced, never
-     * the buyer. Before billing the deposit stands as fixed at placement.
-     */
-    public function guaranteedAmountDue(Money $orderTotal, Money $coreAmountDue): Money
-    {
-        $excess = $orderTotal->subtract($this->announcedTotal);
-
-        if (PreorderState::Billed !== $this->state || !$excess->isPositive()) {
-            return $coreAmountDue;
-        }
-
-        $capped = $coreAmountDue->subtract($excess);
-
-        return $capped->isPositive() ? $capped : Money::zero($capped->currency);
-    }
-
-    /**
      * Whether the line of this reference may leave now: a line delivered on purchase at once, unless the pre-order
      * was withdrawn or cancelled; a line delivered on release once billed.
      */
@@ -124,7 +108,8 @@ final class Preorder
     }
 
     /**
-     * Replaces the lines after the buyer changed the order. The release must not be locked: the caller checks it.
+     * Replaces the lines after the buyer changed the order; the announced total is the new one only when lower. The
+     * release must not be locked: the caller checks it.
      *
      * @param list<PreorderLine> $lines
      *
@@ -135,7 +120,11 @@ final class Preorder
     {
         $this->open('be changed');
         $this->lines = self::checked($this->orderNumber, $lines);
-        $this->announcedTotal = self::checkedTotal($this->orderNumber, $announcedTotal);
+        $announcedTotal = self::checkedTotal($this->orderNumber, $announcedTotal);
+
+        if ($announcedTotal->isLessThan($this->announcedTotal)) {
+            $this->announcedTotal = $announcedTotal;
+        }
     }
 
     /**

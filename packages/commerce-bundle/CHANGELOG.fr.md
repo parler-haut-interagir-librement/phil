@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=25d1651acb25356ac80c2a5557d152ae4bfa9d638c34b83a92d2b738fdd8f7d7 -->
+<!-- phil-dev source-sha256=a9b1f1033ca5e8e6b192c7c297f8af1479db1dbf76456e703aec35f882360ee3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -28,6 +28,15 @@ La prochaine version est la 0.5.6-alpha.
   `OrderModifier::review()` demande à chacun si le stock couvre encore les unités de chaque vendable sur les lignes du
   panier, sans leur configuration, et garde un problème `Unavailable` sur ses lignes quand l'un dit non. Le `Stock` du
   module de logistique l'implémente. `OrderModifier` reçoit les stocks en neuvième argument, `$stocks`.
+- Une garantie de prix sur une vente différée : `DeferredSales::guaranteePrice(Order, Money, DateTimeImmutable)`
+  plafonne ce que l'acheteur paie pour la commande, le noyau retranchant l'excédent comme une remise sur la commande
+  déjà passée ; de plusieurs garanties, la plus basse tient. `amountDue()` ne demande jamais plus que le prix garanti
+  moins ce qui est payé, dépôt compris, et la vente se règle dès que ses paiements atteignent ce prix.
+  `DeferredSale::priceCeiling()`, `payableTotal()` et `guaranteeDiscount()` ; `DeferredSaleRefused::priceCeiling()`
+  pour un plafond qui n'est pas un montant positif dans la devise de la vente. phil/preorders-bundle lui confie le plus
+  bas des totaux annoncés à l'acheteur.
+- Une colonne `price_ceiling` de `phil_commerce_deferred_sale`, nullable, le prix garanti en unités mineures ; générez
+  sa migration avec `doctrine:migrations:diff`.
 
 ### Modifié
 

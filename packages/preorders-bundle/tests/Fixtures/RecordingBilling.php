@@ -20,6 +20,9 @@ final class RecordingBilling implements DeferredBilling
     /** @var list<string> */
     public array $calls = [];
 
+    /** @var list<string> the prices guaranteed, apart from the calls that move the sale */
+    public array $guarantees = [];
+
     /** @var array<array-key, BillingOutcome> */
     public array $outcomes = [];
 
@@ -30,6 +33,12 @@ final class RecordingBilling implements DeferredBilling
     public function open(Order $order, Deposit $deposit, DateTimeImmutable $at): void
     {
         $this->calls[] = 'open '.$order->number.' '.$at->format('H:i');
+    }
+
+    #[Override]
+    public function guaranteePrice(Order $order, Money $announcedTotal, DateTimeImmutable $at): void
+    {
+        $this->guarantees[] = $order->number.' '.$announcedTotal->toDecimal().' '.$at->format('H:i');
     }
 
     #[Override]

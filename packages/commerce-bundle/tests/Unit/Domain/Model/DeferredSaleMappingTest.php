@@ -59,6 +59,7 @@ final class DeferredSaleMappingTest extends TestCase
             'depositPaidAt' => ['deposit_paid_at', 'datetime_utc_immutable', null, true, null],
             'balanceCalledAt' => ['balance_called_at', 'datetime_utc_immutable', null, true, null],
             'closedAt' => ['closed_at', 'datetime_utc_immutable', null, true, null],
+            'priceCeilingMinorUnits' => ['price_ceiling', 'bigint', null, true, null],
             'version' => ['version', 'integer', null, false, null],
             'orderNumber' => ['order_number', 'string', 64, false, null],
             'trigger' => ['balance_trigger', 'string', 16, false, BalanceTrigger::class],

@@ -6,6 +6,31 @@ All notable changes to `phil/preorders-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `DeferredBilling::guaranteePrice()`: the price guarantee is handed to the deferred sale of phil/commerce-bundle when
+  a pre-order is placed and after each change, so that the core itself never asks more than the guaranteed price
+  (`DeferredSales::guaranteePrice()`, commerce-bundle 0.5.6-alpha). A port of your own implements it.
+- `Preorders::DEFAULT_NOTICE_PERIOD`.
+
+### Changed
+
+- The balance is called a week after the release notice by default: `notice_period` is `P7D`, and so is the last
+  argument of `Preorders`, instead of `PT0S`. Set `notice_period: PT0S` to bill at the next batch as before.
+- The price guaranteed is the lowest total announced to the buyer: a change that raises the order's total keeps the
+  announced total as it was (`Preorder::change()`, `announcedTotal()`).
+- `Preorders::amountDue()` asks what the core asks, which applies the guarantee; the deposit, too, is never above the
+  guaranteed price.
+- `phil/commerce-bundle` ^0.5.6.
+
+### Removed
+
+- `Preorder::guaranteedAmountDue()`: the core caps what it asks.
+
 ## 0.1.0-alpha - 2026-12-09
 
 ### Added

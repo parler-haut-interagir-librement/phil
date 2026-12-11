@@ -126,6 +126,74 @@ final class DeferredSaleTest extends TestCase
         );
     }
 
+    public function testTheLowestGuaranteedPriceCapsWhatTheSaleAsks(): void
+    {
+        [$sale] = DeferredSale::open($this->placed(), DeferredSalePolicy::preorder(Deposit::share(2_000)), $this->at);
+
+        self::assertNull($sale->priceCeiling());
+        self::assertEquals($this->cad(1_300), $sale->payableTotal($this->cad(1_300)));
+        self::assertEquals($this->cad(0), $sale->guaranteeDiscount($this->cad(1_300)));
+
+        $sale->guaranteePrice($this->cad(1_000));
+        $sale->guaranteePrice($this->cad(1_200));
+        self::assertEquals($this->cad(1_000), $sale->priceCeiling());
+        self::assertEquals($this->cad(1_000), $sale->payableTotal($this->cad(1_300)));
+        self::assertEquals($this->cad(1_000), $sale->payableTotal($this->cad(1_000)));
+        self::assertEquals($this->cad(900), $sale->payableTotal($this->cad(900)));
+        self::assertEquals($this->cad(300), $sale->guaranteeDiscount($this->cad(1_300)));
+
+        $sale->guaranteePrice($this->cad(999));
+        self::assertEquals($this->cad(999), $sale->priceCeiling());
+        self::assertEquals($this->cad(200), $sale->amountDue($this->cad(1_300), $this->cad(0)));
+
+        $sale->recordPaid($this->cad(200), $this->cad(1_300), $this->at);
+        $sale->callBalance(BalanceTrigger::Availability, $this->at);
+        self::assertEquals($this->cad(799), $sale->amountDue($this->cad(1_300), $this->cad(200)));
+        self::assertSame([], $sale->recordPaid($this->cad(998), $this->cad(1_300), $this->at));
+        self::assertSame(
+            [[DeferredSaleSettled::class, '1'], [StockCommitted::class, '1']],
+            $this->described($sale->recordPaid($this->cad(999), $this->cad(1_300), $this->at)),
+        );
+    }
+
+    public function testAGuaranteedPriceBelowTheDepositCapsTheDeposit(): void
+    {
+        [$sale] = DeferredSale::open($this->placed(), DeferredSalePolicy::preorder(Deposit::fixed($this->cad(800))), $this->at);
+        $sale->guaranteePrice($this->cad(500));
+
+        self::assertEquals($this->cad(500), $sale->amountDue($this->cad(1_000), $this->cad(0)));
+        self::assertEquals($this->cad(800), $sale->deposit);
+        self::assertSame(
+            [[DepositReceived::class, '1'], [DeferredSaleSettled::class, '1'], [StockCommitted::class, '1']],
+            $this->described($sale->recordPaid($this->cad(500), $this->cad(1_000), $this->at)),
+        );
+    }
+
+    public function testAClosedSaleGuaranteesNoPrice(): void
+    {
+        [$sale] = DeferredSale::open($this->placed(), DeferredSalePolicy::preorder(Deposit::none()), $this->at);
+        $sale->cancel($this->at);
+
+        $this->expectExceptionObject(DeferredSaleRefused::state('1', DeferredSaleState::Cancelled, 'guarantee its price'));
+        $sale->guaranteePrice($this->cad(500));
+    }
+
+    public function testTheGuaranteedPriceIsAPositiveAmountInTheCurrencyOfTheSale(): void
+    {
+        [$sale] = DeferredSale::open($this->placed(), DeferredSalePolicy::preorder(Deposit::none()), $this->at);
+
+        foreach ([$this->cad(0), $this->cad(-1), Money::of(500, Currency::of('USD'))] as $ceiling) {
+            try {
+                $sale->guaranteePrice($ceiling);
+                self::fail('The ceiling '.$ceiling->toDecimal().' was taken.');
+            } catch (DeferredSaleRefused $refused) {
+                self::assertSame(\sprintf('The price of 1 is guaranteed by a positive total in CAD, not %s %s.', $ceiling->toDecimal(), $ceiling->currency->code), $refused->getMessage());
+            }
+        }
+
+        self::assertNull($sale->priceCeiling());
+    }
+
     public function testACancelledSaleReleasesTheStockItHeld(): void
     {
         [$sale] = DeferredSale::open($this->placed(), DeferredSalePolicy::layaway(Deposit::none(), 10), $this->at);
