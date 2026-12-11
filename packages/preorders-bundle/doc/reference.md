@@ -7,7 +7,7 @@ Every public type of the package, with its role.
 | `Phil\PreordersBundle\PhilPreordersBundle` | The bundle: its configuration `phil_preorders` and its services. |
 | `Domain\Release` | A release: `announce()`, `postpone()`, `lock()`, `release()`, `cancel()`; `isLockedAt()`, `expectedOn()`, `locksAt()`. |
 | `Domain\ReleaseState` | `Announced`, `Locked`, `Released`, `Cancelled`; `isPending()`. |
-| `Domain\Preorder` | An order that waits for one release: `place()`, `change()`, `notice()`, `withdraw()`, `bill()`, `lapse()`, `cancel()`; `mayDeliver()`, `announcedTotal()`, the lowest announced, `noticedAt()`. |
+| `Domain\Preorder` | An order that waits for one release: `place()`, `change()`, `notice()`, `withdraw()`, `bill()`, `lapse()`, `cancel()`; `mayDeliver()`, `announcedTotal()`, the price guaranteed, `addedUnits()`, `noticedAt()`. |
 | `Domain\PreorderState` | `Open`, `Billed`, `Lapsed`, `Withdrawn`, `Cancelled`. |
 | `Domain\PreorderLine` | A line: the sellable reference, the quantity and the `Delivery`. |
 | `Domain\Delivery` | `OnPurchase` or `OnRelease`. |

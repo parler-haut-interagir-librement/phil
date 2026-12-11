@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fbfd1345e324ca3e1bedfac4526cd5b07a61b6cca96b84ec757bcf0edee7e184 -->
+<!-- phil-dev source-sha256=0410d857ef5081dda1ba5afed02aa035609477450d17c2f9b7be3cad51bf5126 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/identity-provider-apple-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Accepte `phil/safe-http` 0.4, la version mineure qu'ouvre sa branche principale, en plus de la 0.3.
 
 ## 0.1.0-alpha - 2026-12-08
 

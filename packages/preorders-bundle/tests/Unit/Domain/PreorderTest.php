@@ -118,7 +118,7 @@ final class PreorderTest extends TestCase
     {
         $preorder = Preorder::place('1', 'deck', [self::later('box')], Money::of(2_000, Currency::of('CAD')), new DateTimeImmutable());
 
-        $preorder->change([self::later('box', 3), $this->now('pdf')], $this->cad(1_500));
+        $preorder->change([self::later('box', 3), $this->now('pdf')], $this->cad(1_500), $this->cad(0));
 
         self::assertSame(3, $preorder->lines()[0]->quantity);
         self::assertSame('pdf', $preorder->lines()[1]->reference);
@@ -131,7 +131,7 @@ final class PreorderTest extends TestCase
         $preorder->withdraw(new DateTimeImmutable());
 
         $this->expectExceptionObject(PreorderRefused::preorder('1', PreorderState::Withdrawn, 'be changed'));
-        $preorder->change([self::later('box', 2)], $this->cad(2_000));
+        $preorder->change([self::later('box', 2)], $this->cad(2_000), $this->cad(0));
     }
 
     public function testAChangeIsCheckedAsAPlacement(): void
@@ -139,7 +139,7 @@ final class PreorderTest extends TestCase
         $preorder = Preorder::place('1', 'deck', [self::later('box')], Money::of(2_000, Currency::of('CAD')), new DateTimeImmutable());
 
         $this->expectExceptionObject(InvalidPreorder::because('The pre-order 1 waits for nothing: at least one line is delivered on release.'));
-        $preorder->change([$this->now('box')], $this->cad(2_000));
+        $preorder->change([$this->now('box')], $this->cad(2_000), $this->cad(0));
     }
 
     public function testAPreorderWaitsForSomething(): void
@@ -210,7 +210,7 @@ final class PreorderTest extends TestCase
         $preorder = Preorder::place('1', 'deck', [self::later('box')], $this->cad(2_000), new DateTimeImmutable());
 
         $this->expectExceptionObject(InvalidPreorder::because('The pre-order 1 announces a positive total, not 0.00.'));
-        $preorder->change([self::later('box', 2)], $this->cad(0));
+        $preorder->change([self::later('box', 2)], $this->cad(0), $this->cad(0));
     }
 
     public function testTheBuyerIsToldOnce(): void
@@ -246,19 +246,62 @@ final class PreorderTest extends TestCase
         self::assertSame('The buyer of the pre-order 1 is already told its release is out.', PreorderRefused::alreadyNoticed('1')->getMessage());
     }
 
-    public function testAChangeAnnouncesTheTotalOnlyWhenLower(): void
+    public function testTheLowestTotalHoldsOnlyForWhatWasAlreadyOrdered(): void
     {
-        $preorder = Preorder::place('1', 'deck', [self::later('box')], $this->cad(2_000), new DateTimeImmutable());
+        $preorder = Preorder::place('1', 'deck', [self::later('box', 2)], $this->cad(2_000), new DateTimeImmutable());
 
-        $preorder->change([self::later('box', 3)], $this->cad(3_000));
+        $preorder->change([self::later('box', 2)], $this->cad(2_400), $this->cad(0));
         self::assertEquals($this->cad(2_000), $preorder->announcedTotal());
+
+        $preorder->change([self::later('box', 3)], $this->cad(3_600), $this->cad(1_200));
+        self::assertEquals($this->cad(3_200), $preorder->announcedTotal());
         self::assertSame(3, $preorder->lines()[0]->quantity);
 
-        $preorder->change([self::later('box')], $this->cad(2_000));
-        self::assertEquals($this->cad(2_000), $preorder->announcedTotal());
+        $preorder->change([self::later('box', 3), self::later('cards')], $this->cad(3_100), $this->cad(500));
+        self::assertEquals($this->cad(3_100), $preorder->announcedTotal());
 
-        $preorder->change([self::later('box')], $this->cad(1_999));
-        self::assertEquals($this->cad(1_999), $preorder->announcedTotal());
+        $preorder->change([self::later('box')], $this->cad(3_200), $this->cad(0));
+        self::assertEquals($this->cad(3_100), $preorder->announcedTotal());
+
+        $preorder->change([self::later('box')], $this->cad(1_000), $this->cad(0));
+        self::assertEquals($this->cad(1_000), $preorder->announcedTotal());
+
+        $preorder->change([self::later('box', 2)], $this->cad(2_000), $this->cad(2_000));
+        self::assertEquals($this->cad(2_000), $preorder->announcedTotal());
+    }
+
+    /**
+     * @return iterable<string, array{int}>
+     */
+    public static function sharesNotAdded(): iterable
+    {
+        yield 'negative' => [-1];
+        yield 'above the total' => [2_001];
+    }
+
+    #[DataProvider('sharesNotAdded')]
+    public function testAChangeAddsAtMostItsTotal(int $minorUnits): void
+    {
+        $preorder = Preorder::place('1', 'deck', [self::later('box')], $this->cad(1_000), new DateTimeImmutable());
+
+        try {
+            $preorder->change([self::later('box', 2)], $this->cad(2_000), $this->cad($minorUnits));
+            self::fail('The share added was taken.');
+        } catch (InvalidPreorder $invalidPreorder) {
+            self::assertSame(\sprintf('The pre-order 1 adds 0 to 20.00, not %s.', $this->cad($minorUnits)->toDecimal()), $invalidPreorder->getMessage());
+        }
+
+        self::assertSame(1, $preorder->lines()[0]->quantity);
+        self::assertEquals($this->cad(1_000), $preorder->announcedTotal());
+    }
+
+    public function testTheUnitsAChangeAdds(): void
+    {
+        $preorder = Preorder::place('1', 'deck', [self::later('box', 2), $this->now('pdf')], $this->cad(2_000), new DateTimeImmutable());
+
+        self::assertSame([], $preorder->addedUnits([self::later('box', 2), $this->now('pdf')]));
+        self::assertSame([], $preorder->addedUnits([self::later('box')]));
+        self::assertSame(['box' => 1, 'cards' => 4], $preorder->addedUnits([self::later('box', 3), self::later('cards', 4), $this->now('pdf')]));
     }
 
     public function testALineBuysAtLeastOne(): void

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1f7bf90bb9b16a430299890b725f501c4bda920442400505056e7a4fe58fd5b6 -->
+<!-- phil-dev source-sha256=a76afa48e78380e1005fc1890c98c5536929bdff0c45b88dd7de3e4f7dbfbadf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/helpdesk-bundle` sont consignés dans ce 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.0-alpha.
 
 ### Ajouté
 
@@ -24,6 +26,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - `Helpdesk` reçoit le dépôt des courriels, `MailThreadRepository`, après l'indicateur de `workflow.announce` ; sans
   lui, aucun courriel n'est rattaché. `HelpdeskExtension` reçoit `TicketLinks` après l'annuaire des participants.
+- L'alias de la branche `main` est `0.2.x-dev`, la version mineure qu'ouvrent ces changements, pour que les paquets
+  qui exigent la 0.2 s'installent à côté de la branche principale.
 
 ## 0.1.3-alpha - 2026-12-08
 

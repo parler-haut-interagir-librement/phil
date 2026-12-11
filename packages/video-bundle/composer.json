@@ -21,7 +21,7 @@
     "homepage": "https://ph-il.ca",
     "require": {
         "php": ">=8.5",
-        "phil/safe-http": "^0.3.0@dev",
+        "phil/safe-http": "^0.3.0@dev || ^0.4@dev",
         "phil/timed-text": "^0.1.2@dev",
         "phil/url": "^0.1.6@dev",
         "psr/cache": "^3.0",

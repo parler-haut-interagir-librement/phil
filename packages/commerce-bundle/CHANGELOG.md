@@ -28,11 +28,12 @@ The next version is 0.5.6-alpha.
   lines, without their configuration, and keeps an `Unavailable` issue on its lines when one says no. The logistics
   module's `Stock` implements it. `OrderModifier` takes the stocks as its ninth argument, `$stocks`.
 - A price guarantee on a deferred sale: `DeferredSales::guaranteePrice(Order, Money, DateTimeImmutable)` caps what the
-  buyer pays for the order, the core taking the excess off as a discount on the order already placed; of several
-  guarantees the lowest stands. `amountDue()` never asks more than the guaranteed price less what was paid, the deposit
-  included, and the sale settles once its payments reach that price. `DeferredSale::priceCeiling()`,
-  `payableTotal()` and `guaranteeDiscount()`; `DeferredSaleRefused::priceCeiling()` for a ceiling that is not a
-  positive amount in the sale's currency. phil/preorders-bundle hands it the lowest total announced to the buyer.
+  buyer pays for the order, the core taking the excess off as a discount on the order already placed; a later guarantee
+  replaces the one before. `amountDue()` never asks more than the guaranteed price less what was paid, the deposit
+  included, and the sale settles once its payments reach that price. `DeferredSale::priceCeiling()`, `payableTotal()`
+  and `guaranteeDiscount()`; `DeferredSaleRefused::priceCeiling()` for a ceiling that is not a positive amount in the
+  sale's currency. phil/preorders-bundle hands it the price guaranteed: the lowest total announced for what was already
+  ordered, plus what the buyer added.
 - A nullable column `price_ceiling` of `phil_commerce_deferred_sale`, the guaranteed price in minor units; generate its
   migration with `doctrine:migrations:diff`.
 - A tax exemption verified on a proof, kept with the order: `Order::exemptFromTax()` gives the cart the `TaxExemption`
@@ -57,6 +58,7 @@ The next version is 0.5.6-alpha.
 - The cart review marks `Unavailable` a line of a type no resolver sells, instead of leaving it as the application
   priced it: such a cart is no longer quoted nor placed until a resolver sells the type or the line is removed. An
   application that adds lines of its own with `Order::add()` registers a `SellableResolver` for their type.
+- Accepts `phil/safe-http` 0.4, the minor version its main branch opens, as well as 0.3.
 
 ## 0.5.5-alpha - 2026-12-08
 

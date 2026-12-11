@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=91ee7b9b3d7801305d425dfbc4636b36ea3fddbb6b4f85bbe71ab4430947e5b8 -->
+<!-- phil-dev source-sha256=7d2e8914efb9f63af595472dc6e4d4caead7d4bf1e61a6603e22cbffd00fbd62 -->
 # Installation
 
 | Prérequis | Version | Pourquoi |
@@ -42,9 +42,9 @@ $index = new LoupeIndex(new LoupeFactory(), '/srv/search');   // or no directory
 
 Le verrou de chaque index est un fichier flock dans son répertoire. Des processus qui écrivent dans un même répertoire
 depuis plusieurs hôtes donnent une `LockFactory` dont ils partagent le magasin, en troisième argument ;
-`phil/search-bundle` donne celle que nomme `loupe.lock_factory`. Dans un tel magasin, un verrou vit au plus
+`phil/search-bundle` donne celle que nomme `loupe.lock.factory`. Dans un tel magasin, un verrou vit au plus
 `LoupeIndex::LOCK_TTL` secondes, une heure, ou le cinquième argument, `lockTtl:`, que `phil/search-bundle` tire de
-`loupe.lock_ttl`.
+`loupe.lock.ttl`.
 
 Un journal PSR-3, le quatrième argument, `logger:`, apprend qu'un ancien répertoire n'a pu être supprimé après une
 reconstruction ; `phil/search-bundle` donne le service `logger` quand il y en a un.

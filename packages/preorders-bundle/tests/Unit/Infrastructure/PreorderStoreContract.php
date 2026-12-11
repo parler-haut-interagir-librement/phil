@@ -68,7 +68,7 @@ abstract class PreorderStoreContract extends TestCase
         self::assertNull($kept->noticedAt());
         self::assertEquals(Money::of(9_007_199_254_740_994, Currency::of('JPY')), $kept->announcedTotal());
 
-        $preorder->change([new PreorderLine('product:bôx/2', 4, Delivery::OnRelease)], Money::of(9_007_199_254_740_993, Currency::of('JPY')));
+        $preorder->change([new PreorderLine('product:bôx/2', 4, Delivery::OnRelease)], Money::of(9_007_199_254_740_993, Currency::of('JPY')), Money::zero(Currency::of('JPY')));
         $preorder->notice(new DateTimeImmutable('2027-03-01 08:00:00.123456', new DateTimeZone('UTC')));
 
         $store->savePreorder($preorder);

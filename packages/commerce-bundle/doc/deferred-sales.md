@@ -62,7 +62,8 @@ discount on the order already placed, so that the application cannot charge the 
 
 - `amountDue()` asks at most the guaranteed price less what was paid, and a deposit never above it;
 - the sale is settled once its payments reach the guaranteed price, which the call checks at once;
-- of several guarantees, the lowest stands: a later, higher one changes nothing;
+- a later guarantee replaces the one before, higher or lower: the caller keeps what it guaranteed, as
+  phil/preorders-bundle keeps the lowest total for what was already ordered and adds what the buyer added;
 - `DeferredSale::priceCeiling()` gives the guaranteed price, `payableTotal($total)` what the order costs the buyer, and
   `guaranteeDiscount($total)` what the guarantee takes off, for the receipt to show.
 

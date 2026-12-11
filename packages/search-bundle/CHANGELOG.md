@@ -8,19 +8,22 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.3.1-alpha.
+The next version is 0.4.0-alpha.
 
 ### Added
 
 - `InvalidSearch::because()` takes the exception that caused the refusal, a file or a lock that failed below an
   adapter, as its second argument.
 
-- `loupe.lock_factory`, the service id of the Symfony Lock factory the writers of a Loupe index share, given to
-  `LoupeIndex` as its third argument, and `loupe.lock_ttl`, the seconds a lock lives at most in a store whose locks
-  expire, one hour by default, given as its fifth: processes on several hosts that write to one directory name a
-  factory whose store they share. Without a factory, the lock stays a flock file in the directory of each index.
+- `loupe.lock`, a node as in phil/backup-bundle: `factory`, the service id of the Symfony Lock factory the writers of a
+  Loupe index share, given to `LoupeIndex` as its third argument, and `ttl`, the seconds a lock lives at most in a store
+  whose locks expire, one hour by default, given as its fifth: processes on several hosts that write to one directory
+  name a factory whose store they share. Without a factory, the lock stays a flock file in the directory of each index.
 
 ### Changed
+
+- The alias of the `main` branch is `0.4.x-dev`, the minor version these changes open, so that the packages that
+  require 0.4 install beside the main branch.
 
 - `adapter: loupe` gives `LoupeIndex` the `logger` service, when there is one, as its fourth argument: with
   `phil/search-loupe` 0.2, an old directory that cannot be deleted is a warning in the log.

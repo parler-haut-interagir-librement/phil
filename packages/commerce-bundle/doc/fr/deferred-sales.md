@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=38d3b070b9a498a6d2f56be036c60bdf8e74a16fe06bba294e16305b22175af5 -->
+<!-- phil-dev source-sha256=2f00e85825b63e5bac4f7385d097a6120ccb9b10fb338af0c97581c735b88026 -->
 # Ventes différées
 
 Une vente différée est une commande passée payée plus tard : un dépôt d'abord, puis un solde appelé par un
@@ -64,7 +64,9 @@ mauvais montant :
 
 - `amountDue()` demande au plus le prix garanti moins ce qui est payé, et un dépôt jamais au-dessus ;
 - la vente est réglée dès que ses paiements atteignent le prix garanti, ce que l'appel vérifie tout de suite ;
-- de plusieurs garanties, la plus basse tient : une garantie plus haute, plus tard, ne change rien ;
+- une garantie plus tardive remplace la précédente, plus haute ou plus basse : l'appelant garde ce qu'il a garanti,
+  comme phil/preorders-bundle garde le plus bas total pour ce qui était déjà commandé et ajoute ce que l'acheteur a
+  ajouté ;
 - `DeferredSale::priceCeiling()` donne le prix garanti, `payableTotal($total)` ce que la commande coûte à l'acheteur,
   et `guaranteeDiscount($total)` ce que la garantie retranche, pour que le reçu l'affiche.
 

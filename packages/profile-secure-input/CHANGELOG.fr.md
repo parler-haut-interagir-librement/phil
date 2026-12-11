@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6b27d38de8341507629e2b4039fbb023f76fb276ecf3d1731971f84258ded9d5 -->
+<!-- phil-dev source-sha256=4fc44b7ca8ff0286f6c8c55236216387dfa2b50dce2396e71b11691909a4e8c3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,7 @@ La prochaine version est la 0.1.5-alpha.
 - Exige `phil/safe-http` 0.3.0-alpha, publiée en même temps que cette version ; les versions antérieures ne sont plus
   acceptées.
 - Accepte `phil/rate-limit-bundle` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
+- Accepte `phil/safe-http` 0.4, la version mineure qu'ouvre sa branche principale, en plus de la 0.3.
 
 ## 0.1.4-alpha - 2026-12-01
 

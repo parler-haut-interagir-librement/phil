@@ -93,7 +93,7 @@ final class PhilSearchBundleTest extends TestCase
         self::assertFalse($container->hasDefinition(SearchSchemaListener::class));
         self::assertNull($this->load([['adapter' => 'meilisearch', 'meilisearch' => ['url' => 'http://meili']]])->getDefinition(MeilisearchIndex::class)->getArgument(2));
 
-        foreach ([[['adapter' => 'meilisearch'], 'Meilisearch needs its URL: phil_search.meilisearch.url.'], [['batch' => 0], 'Should be greater than or equal to 1'], [['adapter' => 'elastic'], 'The value "elastic" is not allowed'], [['loupe' => ['directory' => '']], 'cannot contain an empty value'], [['loupe' => ['lock_ttl' => 0.5]], 'Should be greater than or equal to 1']] as [$config, $message]) {
+        foreach ([[['adapter' => 'meilisearch'], 'Meilisearch needs its URL: phil_search.meilisearch.url.'], [['batch' => 0], 'Should be greater than or equal to 1'], [['adapter' => 'elastic'], 'The value "elastic" is not allowed'], [['loupe' => ['directory' => '']], 'cannot contain an empty value'], [['loupe' => ['lock' => ['ttl' => 0.5]]], 'Should be greater than or equal to 1']] as [$config, $message]) {
             try {
                 $this->load([$config]);
                 self::fail($message);
@@ -169,7 +169,7 @@ final class PhilSearchBundleTest extends TestCase
         self::assertFalse($container->hasDefinition(SearchSchemaListener::class));
         self::assertSame('%kernel.project_dir%/var/loupe', $this->load([['adapter' => 'loupe']], LoupeIndexStub::class)->getDefinition(LoupeIndexStub::class)->getArgument(1));
         self::assertFalse($this->load([], LoupeIndexStub::class)->hasDefinition(LoupeIndexStub::class));
-        $shared = $this->load([['adapter' => 'loupe', 'loupe' => ['lock_factory' => 'lock.factory', 'lock_ttl' => 1]]], LoupeIndexStub::class)->getDefinition(LoupeIndexStub::class);
+        $shared = $this->load([['adapter' => 'loupe', 'loupe' => ['lock' => ['factory' => 'lock.factory', 'ttl' => 1]]]], LoupeIndexStub::class)->getDefinition(LoupeIndexStub::class);
         self::assertEquals([new Reference('lock.factory'), 1.0], [$shared->getArgument(2), $shared->getArgument(4)]);
         self::assertFalse($this->load([['loupe' => ['directory' => '/srv/search']]], 'Missing\\LoupeIndex')->hasDefinition('Missing\\LoupeIndex'), 'the package missing, another adapter');
 

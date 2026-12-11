@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ffbb95a9b86545c3e82fd2e45fe2a86ceca26f92da004ed3d0ecbd3af0af5b2c -->
+<!-- phil-dev source-sha256=b3931f70e8cbd9d3e4d0af5c3e1a4c45860c1e68947b2ed6ddf7a9dfd38247ab -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,7 @@ La prochaine version est la 0.1.2-alpha.
 
 - Exige `phil/safe-http` 0.3.0-alpha et `phil/url` 0.1.6-alpha, publiées en même temps que cette version ; les versions
   antérieures ne sont plus acceptées.
+- Accepte `phil/safe-http` 0.4, la version mineure qu'ouvre sa branche principale, en plus de la 0.3.
 
 ## 0.1.1-alpha - 2026-12-01
 

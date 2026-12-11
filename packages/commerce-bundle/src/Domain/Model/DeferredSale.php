@@ -255,8 +255,9 @@ final class DeferredSale
 
     /**
      * Guarantees the buyer never pays more than `$ceiling` for the order, however its total changes later: the excess
-     * is taken off what the sale asks, as a discount on the order already placed. Of several guarantees, the lowest
-     * stands, so that a later, higher total never raises the price.
+     * is taken off what the sale asks, as a discount on the order already placed. A later guarantee replaces the one
+     * before, higher or lower: the caller keeps what was guaranteed, as phil/preorders-bundle keeps the lowest total for
+     * what was already ordered and adds what the buyer added.
      *
      * @throws DeferredSaleRefused when the sale is closed, or the ceiling is not a positive amount in its currency
      */
@@ -270,7 +271,7 @@ final class DeferredSale
             throw DeferredSaleRefused::priceCeiling($this->orderNumber, $ceiling->toDecimal().' '.$ceiling->currency->code, $this->currencyCode);
         }
 
-        $this->priceCeilingMinorUnits = min($this->priceCeilingMinorUnits ?? $ceiling->minorUnits, $ceiling->minorUnits);
+        $this->priceCeilingMinorUnits = $ceiling->minorUnits;
     }
 
     /**

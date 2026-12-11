@@ -16,6 +16,7 @@ The next version is 0.4.0-alpha.
   for the KeyManagement component's envelope encryption, ahead of the envelope, both authenticated with the content
   ahead of its context (DM-1, cryptographic agility). Drafts sealed before, the envelope alone, still open; drafts
   sealed now do not open with an earlier release, which deletes them when read.
+- Accepts `phil/safe-http` 0.4, the minor version its main branch opens, as well as 0.3.
 
 ## 0.3.2-alpha - 2026-12-08
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=99d25b603c3aaf47db71593c3ad2ec1eedc1ef0f3f23833c02a8ca91ca4ff0e7 -->
+<!-- phil-dev source-sha256=9c8f5facd3584859491402eb6b6190fededdd6bfeae62b69682580ffe4d8fce7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.4-alpha.
+### Modifié
+
+- Accepte `phil/circuit-breaker` 0.2, la version mineure qu'ouvre sa branche principale, en plus de la 0.1.
+- Accepte `phil/circuit-breaker-bundle` 0.3, la version mineure qu'ouvre sa branche principale, en plus de la 0.2.
+
+## 0.1.4-alpha - 2026-12-08
 
 ### Sécurité
 

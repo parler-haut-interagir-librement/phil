@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5781de858f87bae929890878b09a726a98fbda03bba3d9b21931b405f942496b -->
+<!-- phil-dev source-sha256=829cec637802adc4f38bf3cc022b917f08504b70c7611f8a6eb134867e694c8a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -27,7 +27,10 @@ La prochaine version est la 0.2.0-alpha.
   les verrous expirent, comme Redis, la durée propre au stockage, 300 secondes pour Redis, n'écourte plus la copie
   d'un gros index dans un nouveau répertoire. Le fichier flock par défaut n'en tient pas compte.
 
-- Exige `phil/search-bundle` 0.3.1, dont `InvalidSearch::because()` porte désormais l'`IOException` d'un fichier de
+- L'alias de la branche `main` est `0.2.x-dev`, la version mineure qu'ouvrent ces changements, pour que les paquets
+  qui exigent la 0.2 s'installent à côté de la branche principale.
+
+- Exige `phil/search-bundle` 0.4, dont `InvalidSearch::because()` porte désormais l'`IOException` d'un fichier de
   champs qui ne peut être écrit et l'exception d'un verrou qui ne peut être pris.
 
 ## 0.1.4-alpha - 2026-12-08

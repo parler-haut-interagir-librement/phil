@@ -28,7 +28,7 @@
         "ext-openssl": "*",
         "ext-sodium": "*",
         "ext-zlib": "*",
-        "phil/safe-http": "^0.3.0@dev",
+        "phil/safe-http": "^0.3.0@dev || ^0.4@dev",
         "phil/url": "^0.1.6@dev",
         "psr/cache": "^3.0",
         "psr/clock": "^1.0",

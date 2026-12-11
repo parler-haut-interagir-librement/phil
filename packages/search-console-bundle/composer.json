@@ -24,7 +24,7 @@
         "php": ">=8.5",
         "ext-mbstring": "*",
         "doctrine/dbal": "^4.6",
-        "phil/safe-http": "^0.3.0@dev",
+        "phil/safe-http": "^0.3.0@dev || ^0.4@dev",
         "phil/search-console": "^0.1@dev",
         "psr/clock": "^1.0",
         "psr/container": "^2.0",

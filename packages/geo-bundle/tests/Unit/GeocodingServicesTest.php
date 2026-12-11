@@ -228,7 +228,7 @@ final class GeocodingServicesTest extends TestCase
 
         $mirror = $this->load(['ip_locator' => ['maxmind' => ['database' => 'city.mmdb', 'account_id' => '12345', 'license_key' => 'secret', 'edition' => 'GeoIP2-City', 'download_url' => 'https://mirror.example.com']]]);
         self::assertSame(['12345', 'secret', 'GeoIP2-City', 'https://mirror.example.com', null, 3_600.0], \array_slice($mirror->getDefinition('phil_geo.maxmind.updater')->getArguments(), 2));
-        $shared = $this->load(['ip_locator' => ['maxmind' => ['database' => 'city.mmdb', 'account_id' => '12345', 'license_key' => 'secret', 'lock_factory' => 'lock.factory', 'lock_ttl' => 1]]]);
+        $shared = $this->load(['ip_locator' => ['maxmind' => ['database' => 'city.mmdb', 'account_id' => '12345', 'license_key' => 'secret', 'lock' => ['factory' => 'lock.factory', 'ttl' => 1]]]]);
         self::assertEquals([new Reference('lock.factory'), 1.0], \array_slice($shared->getDefinition('phil_geo.maxmind.updater')->getArguments(), 6));
         self::assertSame([GeocodingServices::MAXMIND_EDITION, GeocodingServices::MAXMIND_DOWNLOAD_URL, GeocodingServices::MAXMIND_LOCK_TTL], [DatabaseUpdater::EDITION, DatabaseUpdater::BASE_URL, DatabaseUpdater::LOCK_TTL]);
         self::assertSame(['phil_geo.geocoder.', ['nominatim', 'google_maps', 'nrcan', 'photon', 'opencage', 'here', 'mapbox', 'azure_maps', 'adresses_quebec']], [GeocodingServices::ID_PREFIX, GeocodingServices::PROVIDERS]);
@@ -282,7 +282,7 @@ final class GeocodingServicesTest extends TestCase
         yield 'a MaxMind account without its key' => [['ip_locator' => ['maxmind' => ['database' => 'city.mmdb', 'account_id' => '1']]], 'A MaxMind download takes both the account and its licence key: set phil_geo.ip_locator.maxmind.account_id and license_key.'];
         yield 'a MaxMind key without its account' => [['ip_locator' => ['maxmind' => ['database' => 'city.mmdb', 'license_key' => 'k']]], 'A MaxMind download takes both the account and its licence key: set phil_geo.ip_locator.maxmind.account_id and license_key.'];
         yield 'a MaxMind account without a database' => [['ip_locator' => ['maxmind' => ['account_id' => '1', 'license_key' => 'k']]], 'A MaxMind account downloads a database to a path: set phil_geo.ip_locator.maxmind.database.'];
-        yield 'a MaxMind lock that never lives' => [['ip_locator' => ['maxmind' => ['lock_ttl' => 0.5]]], 'lock_ttl'];
+        yield 'a MaxMind lock that never lives' => [['ip_locator' => ['maxmind' => ['lock' => ['ttl' => 0.5]]]], 'ttl'];
         yield 'nominatim without a user agent' => [['geocoding' => ['providers' => ['nominatim']]], 'Nominatim asks for a user agent that names the site and how to reach it: set phil_geo.geocoding.nominatim.user_agent.'];
         yield 'google maps without a key' => [['geocoding' => ['providers' => ['nominatim', 'google_maps'], 'nominatim' => ['user_agent' => 'ua']]], 'Google Maps asks for a key: set phil_geo.geocoding.google_maps.api_key.'];
         yield 'opencage without a key' => [['geocoding' => ['providers' => ['opencage']]], 'OpenCage asks for a key: set phil_geo.geocoding.opencage.api_key.'];

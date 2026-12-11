@@ -485,18 +485,53 @@ final class PreordersTest extends TestCase
         self::assertSame('P7D', Preorders::DEFAULT_NOTICE_PERIOD);
     }
 
-    public function testThePlacementAndEachChangeGuaranteeTheLowestTotal(): void
+    public function testThePlacementAndEachChangeGuaranteeThePrice(): void
     {
         $this->preorders->announce('deck', new DateTimeImmutable('2027-03-01 UTC'));
 
         self::assertEquals($this->cad(2_000), $this->preorders->place(Orders::placed('1', ['box' => 2]), 'deck', Deposit::none())->announcedTotal());
 
         $this->clock->modify('+1 hour');
-        self::assertEquals($this->cad(2_000), $this->preorders->change(Orders::placed('1', ['box' => 3]))->announcedTotal());
+        self::assertEquals($this->cad(3_000), $this->preorders->change(Orders::placed('1', ['box' => 3]))->announcedTotal());
         self::assertEquals($this->cad(1_000), $this->preorders->change(Orders::placed('1', ['box' => 1]))->announcedTotal());
         self::assertEquals($this->cad(1_000), $this->store->findPreorder('1')?->announcedTotal());
         self::assertSame(['open 1 10:00'], $this->billing->calls);
-        self::assertSame(['1 20.00 10:00', '1 20.00 11:00', '1 10.00 11:00'], $this->billing->guarantees);
+        self::assertSame(['1 20.00 10:00', '1 30.00 11:00', '1 10.00 11:00'], $this->billing->guarantees);
+    }
+
+    public function testWhatTheBuyerAddsIsGuaranteedAtItsPriceThen(): void
+    {
+        $this->preorders->announce('deck', new DateTimeImmutable('2027-03-01 UTC'));
+        $this->preorders->place(Orders::priced('1', ['box' => [2, 1_000]]), 'deck', Deposit::none());
+
+        self::assertEquals($this->cad(2_000), $this->preorders->change(Orders::priced('1', ['box' => [2, 1_200]]))->announcedTotal());
+        self::assertEquals($this->cad(3_200), $this->preorders->change(Orders::priced('1', ['box' => [3, 1_200]]))->announcedTotal());
+        self::assertEquals($this->cad(3_100), $this->preorders->change(Orders::priced('1', ['box' => [3, 900], 'cards' => [1, 400]]))->announcedTotal());
+        self::assertEquals($this->cad(3_100), $this->preorders->change(Orders::priced('1', ['box' => [1, 5_000]]))->announcedTotal());
+    }
+
+    public function testWhatTheBuyerAddsCarriesItsShareOfTheTaxes(): void
+    {
+        $this->preorders->announce('deck', new DateTimeImmutable('2027-03-01 UTC'));
+        $this->preorders->place(Orders::priced('1', ['box' => [1, 1_000]], 150), 'deck', Deposit::none());
+
+        // 10.00 of 30.00 in items, a third of 33.01: 11.00 added to the 11.50 guaranteed.
+        self::assertEquals($this->cad(2_250), $this->preorders->change(Orders::priced('1', ['box' => [1, 2_000], 'pdf' => [1, 1_000]], 301))->announcedTotal());
+
+        // Two lines added before one kept: each counts.
+        self::assertEquals($this->cad(2_550), $this->preorders->change(Orders::priced('1', ['cards' => [1, 200], 'dice' => [1, 100], 'box' => [1, 2_000], 'pdf' => [1, 1_000]], 0))->announcedTotal());
+
+        // Free units add nothing.
+        self::assertEquals($this->cad(2_550), $this->preorders->change(Orders::priced('1', ['box' => [1, 2_000], 'pdf' => [1, 1_000], 'pin' => [2, 0]], 301))->announcedTotal());
+    }
+
+    public function testAnOrderGivenAwayAnnouncesNoTotal(): void
+    {
+        $this->preorders->announce('deck', new DateTimeImmutable('2027-03-01 UTC'));
+        $this->preorders->place(Orders::priced('1', ['box' => [1, 1_000]]), 'deck', Deposit::none());
+
+        $this->expectExceptionObject(InvalidPreorder::because('The pre-order 1 announces a positive total, not 0.00.'));
+        $this->preorders->change(Orders::priced('1', ['box' => [1, 0]]));
     }
 
     public function testTheBuyerIsAskedWhatTheCoreAsks(): void

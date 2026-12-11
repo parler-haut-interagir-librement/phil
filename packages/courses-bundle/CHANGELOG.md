@@ -22,6 +22,7 @@ The next version is 0.7.0-alpha.
   delivers again —, only the one whose write lands sends the reminder, tells who assigned the course, dispatches
   `ObligationOverdue` or `ObligationRenewed`, and renews the enrollment. The enrollment is renewed after the obligation
   is saved, no longer before.
+- Accepts `phil/safe-http` 0.4, the minor version its main branch opens, as well as 0.3.
 
 ## 0.6.1-alpha - 2026-12-08
 

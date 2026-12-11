@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ccd2b2b89baa89b1c9f403fad6f5481631ae34ee0b5af915e3fbef7b940a7b6b -->
+<!-- phil-dev source-sha256=f3bb221cbaa1e7901d73a1b8eade9075b4b141772b9940ef467b7a9f0b088b3a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -30,11 +30,11 @@ La prochaine version est la 0.5.6-alpha.
   module de logistique l'implémente. `OrderModifier` reçoit les stocks en neuvième argument, `$stocks`.
 - Une garantie de prix sur une vente différée : `DeferredSales::guaranteePrice(Order, Money, DateTimeImmutable)`
   plafonne ce que l'acheteur paie pour la commande, le noyau retranchant l'excédent comme une remise sur la commande
-  déjà passée ; de plusieurs garanties, la plus basse tient. `amountDue()` ne demande jamais plus que le prix garanti
-  moins ce qui est payé, dépôt compris, et la vente se règle dès que ses paiements atteignent ce prix.
-  `DeferredSale::priceCeiling()`, `payableTotal()` et `guaranteeDiscount()` ; `DeferredSaleRefused::priceCeiling()`
-  pour un plafond qui n'est pas un montant positif dans la devise de la vente. phil/preorders-bundle lui confie le plus
-  bas des totaux annoncés à l'acheteur.
+  déjà passée ; une garantie plus tardive remplace la précédente. `amountDue()` ne demande jamais plus que le prix
+  garanti moins ce qui est payé, dépôt compris, et la vente se règle dès que ses paiements atteignent ce prix.
+  `DeferredSale::priceCeiling()`, `payableTotal()` et `guaranteeDiscount()` ; `DeferredSaleRefused::priceCeiling()` pour
+  un plafond qui n'est pas un montant positif dans la devise de la vente. phil/preorders-bundle lui confie le prix
+  garanti : le plus bas total annoncé pour ce qui était déjà commandé, plus ce que l'acheteur a ajouté.
 - Une colonne `price_ceiling` de `phil_commerce_deferred_sale`, nullable, le prix garanti en unités mineures ; générez
   sa migration avec `doctrine:migrations:diff`.
 - Une exonération de taxe vérifiée sur pièce, gardée avec la commande : `Order::exemptFromTax()` donne au panier la
@@ -61,6 +61,7 @@ La prochaine version est la 0.5.6-alpha.
   que l'application l'a tarifée : un tel panier n'est plus soumis ni passé tant qu'un résolveur ne vend pas le type ou
   que la ligne n'est pas retirée. Une application qui ajoute ses propres lignes par `Order::add()` enregistre un
   `SellableResolver` pour leur type.
+- Accepte `phil/safe-http` 0.4, la version mineure qu'ouvre sa branche principale, en plus de la 0.3.
 
 ## 0.5.5-alpha - 2026-12-08
 

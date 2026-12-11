@@ -21,6 +21,10 @@ The next version is 0.2.0-alpha: it needs phil/commerce-bundle 0.5.6, for `Captu
 - The test against Stripe's test mode authorizes a PaymentIntent with the test card `pm_card_visa`, captures part of
   it and checks what Stripe received.
 
+### Changed
+
+- Accepts `phil/safe-http` 0.4, the minor version its main branch opens, as well as 0.3.
+
 ## 0.1.0-alpha - 2026-12-08
 
 ### Added

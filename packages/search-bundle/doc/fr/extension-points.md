@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a35e4c9551e0586e5dcf33112aed32217c37432516fba213cfe1503cb3dbfc80 -->
+<!-- phil-dev source-sha256=d396764a76fbf6b101cc408e4a4beea2b9ea8eac7e29df3699153508962ffc07 -->
 # Points d'extension
 
 Ce qu'une application implémente, remplace, configure ou utilise.
@@ -67,7 +67,7 @@ chaque reconstruction et avec `phil:search:synonyms`.
 |---|---|
 | `adapter` | `dbal`, `meilisearch` ou `loupe` |
 | `connection`, `meilisearch`, `loupe.directory` | L'endroit où chaque adaptateur garde les index |
-| `loupe.lock_factory`, `loupe.lock_ttl` | La fabrique Symfony Lock que partagent les processus qui écrivent dans un index Loupe, comme `lock.factory` pour des processus de plusieurs hôtes (un fichier flock dans le répertoire de chaque index par défaut), et les secondes que vit au plus un verrou dans un stockage dont les verrous expirent, 3 600 par défaut, au moins 1 |
+| `loupe.lock.factory`, `loupe.lock.ttl` | La fabrique Symfony Lock que partagent les processus qui écrivent dans un index Loupe, comme `lock.factory` pour des processus de plusieurs hôtes (un fichier flock dans le répertoire de chaque index par défaut), et les secondes que vit au plus un verrou dans un stockage dont les verrous expirent, 3 600 par défaut, au moins 1 |
 | `meilisearch.http_client`, `timeout`, `max_duration` | Le client HTTP qui appelle Meilisearch, `http_client` par défaut, et la durée qu'un appel peut prendre : 5 secondes d'attente d'un octet, 10 pour l'appel entier, par défaut |
 | `index_entities` | Comment chaque entité que modifie un `flush` de Doctrine est indexée : `outbox`, la valeur par défaut avec Meilisearch et Loupe, `direct`, la valeur par défaut avec la base de données, ou `none` |
 | `batch` | Le nombre de documents qu'une reconstruction écrit à la fois |

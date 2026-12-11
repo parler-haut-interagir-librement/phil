@@ -20,7 +20,7 @@
         "ext-mbstring": "*",
         "ext-uri": "*",
         "phil/markup": "^0.3.2@dev",
-        "phil/safe-http": "^0.3.0@dev",
+        "phil/safe-http": "^0.3.0@dev || ^0.4@dev",
         "phil/url": "^0.1.6@dev",
         "psr/clock": "^1.0",
         "symfony/http-client-contracts": "^3.8"

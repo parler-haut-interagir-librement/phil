@@ -25,7 +25,10 @@ The next version is 0.2.0-alpha.
   expire, such as Redis, the store's own lifetime, 300 seconds for Redis, no longer cuts short the copy of a large index
   into a new directory. The flock file of the default ignores it.
 
-- Requires `phil/search-bundle` 0.3.1, whose `InvalidSearch::because()` now carries the `IOException` of a file of
+- The alias of the `main` branch is `0.2.x-dev`, the minor version these changes open, so that the packages that
+  require 0.2 install beside the main branch.
+
+- Requires `phil/search-bundle` 0.4, whose `InvalidSearch::because()` now carries the `IOException` of a file of
   fields that cannot be written and the exception of a lock that cannot be taken.
 
 ## 0.1.4-alpha - 2026-12-08

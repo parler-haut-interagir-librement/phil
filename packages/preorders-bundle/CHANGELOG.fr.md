@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7110007b0b8e024e23152b579ad70e95e324b422e4e51002273298b696ef3541 -->
+<!-- phil-dev source-sha256=63f1210b7eb3a97c05b3422a8f850099bc70833b5ea918724f027ea7e6785abf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,32 +7,7 @@ Tous les changements notables de `phil/preorders-bundle` seront consignés dans 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
-
-### Ajouté
-
-- `DeferredBilling::guaranteePrice()` : la garantie de prix est confiée à la vente différée de phil/commerce-bundle
-  quand une précommande est passée et après chaque changement, pour que le noyau lui-même ne demande jamais plus que le
-  prix garanti (`DeferredSales::guaranteePrice()`, commerce-bundle 0.5.6-alpha). Un port maison l'implémente.
-- `Preorders::DEFAULT_NOTICE_PERIOD`.
-
-### Modifié
-
-- Le solde est appelé une semaine après l'avis de sortie par défaut : `notice_period` vaut `P7D`, comme le dernier
-  argument de `Preorders`, au lieu de `PT0S`. Mettez `notice_period: PT0S` pour facturer au lot suivant comme avant.
-- Le prix garanti est le plus bas des totaux annoncés à l'acheteur : un changement qui monte le total de la commande
-  laisse le total annoncé tel qu'il était (`Preorder::change()`, `announcedTotal()`).
-- `Preorders::amountDue()` demande ce que demande le noyau, qui applique la garantie ; l'acompte, lui aussi, n'est
-  jamais au-dessus du prix garanti.
-- `phil/commerce-bundle` ^0.5.6.
-
-### Retiré
-
-- `Preorder::guaranteedAmountDue()` : le noyau plafonne ce qu'il demande.
-
-## 0.1.0-alpha - 2026-12-09
+## 0.1.0-alpha - 2026-12-11
 
 ### Ajouté
 
@@ -48,13 +23,20 @@ La prochaine version est la 0.2.0-alpha.
   jamais été payé ; `phil:preorders:release`, avec `--batch` et `--cancel`.
 - L'avis de sortie : avant tout appel de solde, chaque acheteur de la sortie est avisé, par `ReleaseNoticeDue`
   (`Preorder::notice()`, `noticedAt()`) ; une précommande n'est jamais facturée sans lui, et le solde attend le délai
-  `notice_period` configuré (ISO 8601, `PT0S` par défaut), pendant lequel l'acheteur peut se retirer.
-- La garantie de prix : le total de la commande quand elle est passée ou changée par l'acheteur est gardé comme total
-  annoncé (`announcedTotal()`) ; `Preorders::amountDue()` ne demande jamais, une fois facturée, plus que ce total moins
-  ce qui est payé ; `DeferredBilling::amountDue()` lit ce que demande le noyau.
+  `notice_period` configuré, une durée ISO 8601, une semaine par défaut (`Preorders::DEFAULT_NOTICE_PERIOD`, `P7D`),
+  pendant lequel l'acheteur peut se retirer ; `PT0S` facture au lot suivant.
+- La garantie de prix : le total de la commande quand elle est passée est le prix garanti (`announcedTotal()`). Le plus
+  bas total ne vaut que pour ce qui était déjà commandé : un changement avant le verrouillage baisse le prix garanti
+  quand ce qui était commandé coûte moins, et ce que l'acheteur ajoute, une nouvelle ligne ou plus d'unités, s'y ajoute
+  à son prix d'alors, sa part du nouveau total (`Preorder::addedUnits()`).
+- `DeferredBilling::guaranteePrice()` : le prix garanti est confié à la vente différée de phil/commerce-bundle quand
+  une précommande est passée et après chaque changement, pour que le noyau lui-même ne demande jamais plus
+  (`DeferredSales::guaranteePrice()`) ; `Preorders::amountDue()` et `DeferredBilling::amountDue()` demandent ce que
+  demande le noyau, et l'acompte, lui aussi, n'est jamais au-dessus du prix garanti. Un port maison l'implémente.
 - Les événements `PreorderPlaced`, `PreorderWithdrawn`, `PreorderBilled`, `PreorderLapsed`, `PreorderCancelled`,
   `ReleaseOut` et `ReleasePostponed`, sans données personnelles.
 - Les magasins : Doctrine DBAL, en deux tables ajoutées au schéma de l'ORM, et en mémoire.
 - La configuration `phil_preorders` : `store`, `connection`, `stock_commitment` et `notice_period`.
+- `phil/commerce-bundle` ^0.5.6.
 - La documentation dans `doc/`, un fichier par sujet, indexée par le README, avec son jumeau français.
 - `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.

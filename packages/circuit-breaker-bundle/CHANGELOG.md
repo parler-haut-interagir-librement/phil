@@ -8,7 +8,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.2-alpha.
+The next version is 0.3.0-alpha.
 
 ### Added
 
@@ -22,6 +22,9 @@ The next version is 0.2.2-alpha.
 ### Changed
 
 - `phil/circuit-breaker-bundle` requires `psr/event-dispatcher` and `psr/log`.
+- The alias of the `main` branch is `0.3.x-dev`, the minor version these changes open, so that the packages that
+  require 0.3 install beside the main branch.
+- Requires `phil/circuit-breaker` 0.2, whose `CircuitBreaker` dispatches the changes of its circuits.
 
 ## 0.2.1-alpha - 2026-12-08
 

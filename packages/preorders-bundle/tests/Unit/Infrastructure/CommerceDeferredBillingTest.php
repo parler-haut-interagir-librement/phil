@@ -119,8 +119,8 @@ final class CommerceDeferredBillingTest extends TestCase
         $order = Orders::placed('1', ['box' => 2]);
         $billing->open($order, Deposit::share(2_000), $this->at);
 
-        $billing->guaranteePrice($order, Money::of(1_500, Currency::of('CAD')), $this->at);
         $billing->guaranteePrice($order, Money::of(1_800, Currency::of('CAD')), $this->at);
+        $billing->guaranteePrice($order, Money::of(1_500, Currency::of('CAD')), $this->at);
         self::assertEquals(Money::of(1_500, Currency::of('CAD')), $this->sales->find('1')?->priceCeiling());
 
         $this->pay($order, 400);

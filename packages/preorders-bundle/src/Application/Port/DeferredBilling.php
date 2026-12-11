@@ -21,8 +21,9 @@ interface DeferredBilling
     public function open(Order $order, Deposit $deposit, DateTimeImmutable $at): void;
 
     /**
-     * Guarantees the buyer never pays more than the total announced to them, the lowest of those announced standing:
-     * the core takes the excess off what it asks. A sale already settled or cancelled is left as it is.
+     * Guarantees the buyer never pays more than the price guaranteed to them, `Preorder::announcedTotal()`, which
+     * replaces the one guaranteed before: the core takes the excess off what it asks. A sale already settled or
+     * cancelled is left as it is.
      */
     public function guaranteePrice(Order $order, Money $announcedTotal, DateTimeImmutable $at): void;
 

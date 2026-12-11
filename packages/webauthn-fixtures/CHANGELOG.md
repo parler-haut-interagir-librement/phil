@@ -4,10 +4,9 @@
 
 All notable changes to `phil/webauthn-fixtures` will be documented in this file.
 
-Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles. Until the package is launched
-publicly, split to its public repository, this file keeps one "Added" section that describes the current state.
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## NEXT - YYYY-MM-DD
+## 0.1.0-alpha - 2026-12-11
 
 ### Added
 

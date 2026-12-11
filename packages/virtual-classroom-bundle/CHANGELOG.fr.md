@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4f140b5f93f7a56532d94f0fe8695bcfff35c5861c814b4995e6b313d23a74a0 -->
+<!-- phil-dev source-sha256=d9fdabc83217f8ce9c74172fd8525e4473f20fe18def68e66daf8f7496a19252 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,11 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.1.4-alpha.
+### Modifié
+
+- Accepte `phil/safe-http` 0.4, la version mineure qu'ouvre sa branche principale, en plus de la 0.3.
+
+## 0.1.4-alpha - 2026-12-08
 
 ### Modifié
 

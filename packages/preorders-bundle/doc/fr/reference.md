@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1283bf84cf2b0800a737e715779196c06dcb935dfe3a2fa05f3e19d6b4aab591 -->
+<!-- phil-dev source-sha256=852753e8524b9d7b54cde321ee651a3aec9706b7a960dfa601d87d934f12b953 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -8,7 +8,7 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\PreordersBundle\PhilPreordersBundle` | Le bundle : sa configuration `phil_preorders` et ses services. |
 | `Domain\Release` | Une sortie : `announce()`, `postpone()`, `lock()`, `release()`, `cancel()` ; `isLockedAt()`, `expectedOn()`, `locksAt()`. |
 | `Domain\ReleaseState` | `Announced`, `Locked`, `Released`, `Cancelled` ; `isPending()`. |
-| `Domain\Preorder` | Une commande qui attend une sortie : `place()`, `change()`, `notice()`, `withdraw()`, `bill()`, `lapse()`, `cancel()` ; `mayDeliver()`, `announcedTotal()`, le plus bas annoncé, `noticedAt()`. |
+| `Domain\Preorder` | Une commande qui attend une sortie : `place()`, `change()`, `notice()`, `withdraw()`, `bill()`, `lapse()`, `cancel()` ; `mayDeliver()`, `announcedTotal()`, le prix garanti, `addedUnits()`, `noticedAt()`. |
 | `Domain\PreorderState` | `Open`, `Billed`, `Lapsed`, `Withdrawn`, `Cancelled`. |
 | `Domain\PreorderLine` | Une ligne : la référence vendable, la quantité et la `Delivery`. |
 | `Domain\Delivery` | `OnPurchase` ou `OnRelease`. |

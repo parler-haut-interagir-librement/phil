@@ -8,7 +8,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.3.1-alpha.
+The next version is 0.4.0-alpha.
 
 ### Added
 
@@ -28,6 +28,8 @@ The next version is 0.3.1-alpha.
 ### Changed
 
 - `phil/safe-http` requires `symfony/clock`.
+- The alias of the `main` branch is `0.4.x-dev`, the minor version these changes open, so that the packages that
+  require 0.4 install beside the main branch.
 
 ## 0.3.0-alpha - 2026-12-08
 

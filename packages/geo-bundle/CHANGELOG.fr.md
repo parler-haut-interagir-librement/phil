@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0df37e129ff5923237f94d4a8ccb7aac6433d67c3909c53f967d95877901b222 -->
+<!-- phil-dev source-sha256=b9cd0f25696572cf507bbf72f8351d5f7798787d52e9b6ecb62fc143ac83931a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,18 +13,24 @@ La prochaine version est la 0.2.0-alpha.
 
 ### Ajouté
 
-- `ip_locator.maxmind.lock_ttl` et `DatabaseUpdater::LOCK_TTL`, le dernier argument correspondant de
+- `ip_locator.maxmind.lock.ttl` et `DatabaseUpdater::LOCK_TTL`, le dernier argument correspondant de
   `DatabaseUpdater` : les secondes que vit au plus le verrou de `phil:geo:maxmind:update` dans un stockage dont les
   verrous expirent, une heure par défaut, pour qu'un hôte qui meurt en le tenant ne bloque pas les mises à jour pour de
   bon. Le fichier flock par défaut n'en tient pas compte.
 
 ### Modifié
 
+- Le verrou de `phil:geo:maxmind:update` se règle dans un seul nœud, `ip_locator.maxmind.lock`, comme dans
+  phil/backup-bundle : `ip_locator.maxmind.lock_factory` devient `ip_locator.maxmind.lock.factory` ; renommez la clé
+  dans votre configuration.
+- L'alias de la branche `main` est `0.2.x-dev`, la version mineure qu'ouvrent ces changements, pour que les paquets
+  qui exigent la 0.2 s'installent à côté de la branche principale.
+
 - `symfony/lock` est suggéré, plus requis : seul un compte MaxMind, qui télécharge la base, en a besoin, et un tel
   compte sans le paquet est refusé avec le `composer require` à lancer. Une application qui règle
   `ip_locator.maxmind.account_id` exige elle-même `symfony/lock`.
 
-- Le verrou d'une mise à jour est pris pour `lock_ttl` secondes au lieu d'aucune : avec un stockage dont les verrous
+- Le verrou d'une mise à jour est pris pour `lock.ttl` secondes au lieu d'aucune : avec un stockage dont les verrous
   expirent, comme Redis, la durée propre au stockage, 300 secondes pour Redis, n'écourte plus un téléchargement lent.
 - L'archive que MaxMind envoie est comparée à sa somme publiée par `hash_equals()`, ce que l'analyse de propagation
   demande pour tout condensé : aucun secret n'est en jeu, et l'analyse n'a plus besoin d'une exception pour le fichier.

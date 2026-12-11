@@ -126,7 +126,7 @@ final class DeferredSaleTest extends TestCase
         );
     }
 
-    public function testTheLowestGuaranteedPriceCapsWhatTheSaleAsks(): void
+    public function testTheLastGuaranteedPriceCapsWhatTheSaleAsks(): void
     {
         [$sale] = DeferredSale::open($this->placed(), DeferredSalePolicy::preorder(Deposit::share(2_000)), $this->at);
 
@@ -134,8 +134,9 @@ final class DeferredSaleTest extends TestCase
         self::assertEquals($this->cad(1_300), $sale->payableTotal($this->cad(1_300)));
         self::assertEquals($this->cad(0), $sale->guaranteeDiscount($this->cad(1_300)));
 
-        $sale->guaranteePrice($this->cad(1_000));
         $sale->guaranteePrice($this->cad(1_200));
+        self::assertEquals($this->cad(1_200), $sale->priceCeiling());
+        $sale->guaranteePrice($this->cad(1_000));
         self::assertEquals($this->cad(1_000), $sale->priceCeiling());
         self::assertEquals($this->cad(1_000), $sale->payableTotal($this->cad(1_300)));
         self::assertEquals($this->cad(1_000), $sale->payableTotal($this->cad(1_000)));

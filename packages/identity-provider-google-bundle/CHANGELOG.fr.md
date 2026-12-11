@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=04c66d9fcd9521a23ca5768c5ba676cf073bb470cfa54415762f7ef156975255 -->
+<!-- phil-dev source-sha256=e8d8e7d940b6391ac911d02478c69eacb6a09f54db9f89f5c21b29a7e4717aac -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,13 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.2.0-alpha : le récepteur des événements de sécurité demande une fabrique de verrous, et
+### Modifié
+
+- Accepte `phil/safe-http` 0.4, la version mineure qu'ouvre sa branche principale, en plus de la 0.3.
+
+## 0.2.0-alpha - 2026-12-08
+
+Le récepteur des événements de sécurité demande une fabrique de verrous, et
 `ReplayGuard` et `SecurityEventReceived` changent.
 
 ### Ajouté

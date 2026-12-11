@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c8dbd1f6c2a00cfba8f0caeafbbebe9e0e2cae81a6e2e77fe8c83109a49df75d -->
+<!-- phil-dev source-sha256=782fe120ce93fe1aaab4b7d558520a47b5f6aae237d5197935c6f62e4c4a1485 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,12 @@
 Tous les changements notables de `phil/feed-import` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Accepte `phil/safe-http` 0.4, la version mineure qu'ouvre sa branche principale, en plus de la 0.3.
 
 ## 0.1.0-alpha - 2026-12-09
 

@@ -51,7 +51,7 @@
         "doctrine/orm": "^3.8",
         "minishlink/web-push": "^11.0.1",
         "nyholm/psr7": "^1.8",
-        "phil/circuit-breaker": "^0.1@dev",
+        "phil/circuit-breaker": "^0.1@dev || ^0.2@dev",
         "phil/idempotency": "^0.3@dev",
         "phil/standard-webhooks": "^0.1@dev",
         "phil/standard-webhooks-bundle": "^0.4@dev",

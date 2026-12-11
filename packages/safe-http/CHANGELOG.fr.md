@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6fed168e0b7738561fef4965c128b1618a202d227363993bd69a70c69202fbec -->
+<!-- phil-dev source-sha256=54feb60f02566a1d82528feb437c2c3023f1b1b5fa1df1349d2c5be6fd99ea6c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.1-alpha.
+La prochaine version est la 0.4.0-alpha.
 
 ### Ajouté
 
@@ -33,6 +33,8 @@ La prochaine version est la 0.3.1-alpha.
 ### Modifié
 
 - `phil/safe-http` demande `symfony/clock`.
+- L'alias de la branche `main` est `0.4.x-dev`, la version mineure qu'ouvrent ces changements, pour que les paquets
+  qui exigent la 0.4 s'installent à côté de la branche principale.
 
 ## 0.3.0-alpha - 2026-12-08
 
