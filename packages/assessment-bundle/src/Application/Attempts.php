@@ -174,7 +174,7 @@ final readonly class Attempts
 
             try {
                 $question = $this->question($attempt, $position);
-                $answer = $question->interaction instanceof ChoiceInteraction ? $question->interaction->answerShown($input, $attempt->id) : $question->interaction->answer($input);
+                $answer = $question->interaction instanceof ChoiceInteraction ? $question->interaction->answerShown($input, $attempt->seedFor($question->id)) : $question->interaction->answer($input);
 
                 if ($submit && $attempt->behaviour->isInteractive() && (0 === $attempt->triesLeft($position, $question) || true === $item->lastTry()?->answer->equals($answer))) {
                     continue;

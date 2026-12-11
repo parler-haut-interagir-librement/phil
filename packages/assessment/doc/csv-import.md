@@ -13,6 +13,9 @@ Questions come from a CSV file through phil/import-wizard: one row per question,
 | `choices` | `options`, `answers`, `choix`, `réponses`, `pairs`, `items` | the choices, the pairs `premise = target`, or the items in the right order, separated by `\|` |
 | `correct` | `correct answer`, `answer`, `right answer`, `bonne réponse`, `réponse`, `solution` | the right answers of the type, below |
 | `tolerance` | `margin`, `marge`, `tolérance` | the tolerance of a numeric question |
+| `unit` | `unité`, `units` | the unit of a numeric question, a symbol of `Unit` such as `m` or `kg` |
+| `equivalent_units` | `equivalent units`, `unités équivalentes` | yes or no: a numeric question converts an answer in another unit of the same dimension |
+| `draw` | `drawn`, `tirage`, `choix tirés` | how many choices each attempt shows of a single choice, two at least |
 | `partial_credit` | `partial`, `partial credit`, `note partielle`, `crédit partiel` | the partial credit, the type's default when empty |
 | `case_sensitive` | `case`, `casse`, `sensible à la casse` | yes or no, for a short answer and the gaps |
 | `feedback` | `rétroaction`, `commentaire`, `explanation`, `explication` | the feedback |

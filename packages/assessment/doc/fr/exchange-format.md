@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=98247242aef2dbf0a8a0696f02edcccd1ba19d23abb0ec06342b3836fd80ce4c -->
+<!-- phil-dev source-sha256=9994bb15a27ae0df5781c412d663d245b88abb1ee7dbc7cd8d29d2cae17128df -->
 # Format d'échange
 
 ## `phil-assessment/1`
@@ -40,9 +40,9 @@ limite de tentatives, aucune note de passage.
 | `single_choice`, `multiple_choice` | `choices` (`id`, `text`), `correct` (identifiants), `partial_credit`, `draw` (un choix unique : combien de choix une tentative montre) |
 | `true_false` | `correct` (`true` ou `false`) |
 | `short_answer` | `patterns` (`pattern`, `percent`), `case_sensitive`, `max_length`, `partial_credit` |
-| `numeric` | `expected`, `tolerance` |
+| `numeric` | `expected`, `tolerance`, `unit` (un symbole de `Unit`), `equivalent_units` (`true` pour convertir une réponse dans une autre unité de la même grandeur) |
 | `matching` | `premises`, `targets` (`id`, `text`), `pairs` (la cible de chaque prémisse), `partial_credit` |
-| `ordering` | `items` (`id`, `text`) dans le bon ordre, `partial_credit` |
+| `ordering` | `items` (`id`, `text`) dans le bon ordre, `partial_credit` (`all_or_nothing`, `per_part` ou `transitions`) |
 | `cloze` | `text` avec des trous `[[id]]`, `gaps` (`accepted`, `case_sensitive`) par identifiant, `partial_credit` |
 | `essay` | `max_length`, `guidance` |
 

@@ -35,8 +35,8 @@ interface Interaction
 
     /**
      * What a screen shows before the answer is sent: the options, never the expected answers. The order of the items
-     * to put in order and of the targets to match follows the seed — the attempt's identifier —, the same on every
-     * page of the attempt.
+     * to put in order and of the targets to match follows the seed — `Attempt::seedFor()`, the attempt's identifier
+     * with the question's —, the same on every page of the attempt.
      *
      * @return array<string, mixed>
      */

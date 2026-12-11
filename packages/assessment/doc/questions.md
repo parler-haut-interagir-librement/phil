@@ -14,14 +14,31 @@ The vocabulary follows the interactions of QTI 3.0, used as a checklist; the for
 | `multiple_choice` | `ChoiceInteraction` with `multiple` | a list of choice identifiers, kept once in the question's order | all or nothing, right minus wrong |
 | `true_false` | `TrueFalseInteraction` | `true` or `false` | all or nothing |
 | `short_answer` | `ShortAnswerInteraction`, 1 to 20 `AnswerPattern` | a text up to its length, 200 by default | all or nothing, per part |
-| `numeric` | `NumericInteraction`, a `Decimal` and its tolerance | a decimal, with a point or a comma | all or nothing |
+| `numeric` | `NumericInteraction`, a `Decimal`, its tolerance and its `Unit` if any | a decimal, with a point or a comma, and a unit for a question that has one | all or nothing |
 | `matching` | `MatchingInteraction`, 2 to 30 premises and 2 to 30 targets | the target of each premise, by identifier | all or nothing, per part |
-| `ordering` | `OrderingInteraction`, 2 to 30 items in the right order | every item identifier once, in an order | all or nothing, per part |
+| `ordering` | `OrderingInteraction`, 2 to 30 items in the right order | every item identifier once, in an order | all or nothing, per part, transitions |
 | `cloze` | `ClozeInteraction`, a text with 1 to 30 `[[id]]` gaps, each a `Gap` | the text of each gap, by identifier | all or nothing, per part |
 | `essay` | `EssayInteraction`, a length and the guidance of the markers | a non-empty text up to its length | per part, the mark given by hand |
 
 The first partial credit of a type is its default. A question declaring one its type does not accept is refused with
 an `InvalidQuestion`.
+
+An ordering question marked per part counts the items at their right position; marked by `transitions`, it counts the
+pairs of consecutive items that follow each other as in the right order, wherever the pair stands, out of one fewer
+than the items. For "write, revise, print, hand out", the answer "print, hand out, write, revise" keeps two transitions
+out of three, where per part it would have none: the step `ordering.transitions` gives the positions of the pairs kept,
+for a screen to mark them.
+
+### Units of a numeric question
+
+A numeric question may name the `Unit` of its expected number: `mm`, `cm`, `dm`, `m`, `km` for a length, `mg`, `g`,
+`kg`, `t` for a mass, `ms`, `s`, `min`, `h`, `d` for a time, `mL`, `cL`, `dL`, `L` for a volume, the litre also in lower
+case. An answer may then follow its number with a unit, `150 cm`; without one, it is in the question's. With
+`equivalentUnits`, an answer in another unit of the same dimension is converted exactly before it is compared, and the
+step `numeric.converted` shows the conversion: for 1.5 m, `150 cm` earns the points and `15 cm` shows `0.15 m`. An
+answer in a unit of another dimension earns nothing with the step `numeric.dimension`, and one in another unit the
+question does not admit with `numeric.unit_refused`. An unknown unit is refused with `answer.unknown_unit`. Temperatures
+are left out: their scales do not share a zero.
 
 ## Reading an answer
 
@@ -53,8 +70,9 @@ its stimulus by identifier; the attempt keeps the version of the stimulus it sho
 
 `presentation()` gives what a screen shows before the answer is final: the choices, the premises and the targets, the
 items to order, the text cut at its gaps, the lengths. It never holds the expected answers. The targets of a matching
-question and the items of an ordering question come in the order of a seed — the attempt's identifier —, the same on
-every page of the attempt, and an ordering question is never shown in its right order.
+question and the items of an ordering question come in the order of a seed — `Attempt::seedFor()`, the attempt's
+identifier with the question's —, the same on every page of the attempt, and an ordering question is never shown in
+its right order. Two questions whose choices share identifiers are not ordered nor drawn alike.
 
 ### Drawing the choices of a single choice
 

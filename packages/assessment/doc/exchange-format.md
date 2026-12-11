@@ -38,9 +38,9 @@ tries without penalty, no time limit, no limit of attempts, no pass mark.
 | `single_choice`, `multiple_choice` | `choices` (`id`, `text`), `correct` (identifiers), `partial_credit`, `draw` (a single choice: how many choices an attempt shows) |
 | `true_false` | `correct` (`true` or `false`) |
 | `short_answer` | `patterns` (`pattern`, `percent`), `case_sensitive`, `max_length`, `partial_credit` |
-| `numeric` | `expected`, `tolerance` |
+| `numeric` | `expected`, `tolerance`, `unit` (a symbol of `Unit`), `equivalent_units` (`true` to convert an answer in another unit of the same dimension) |
 | `matching` | `premises`, `targets` (`id`, `text`), `pairs` (the target of each premise), `partial_credit` |
-| `ordering` | `items` (`id`, `text`) in the right order, `partial_credit` |
+| `ordering` | `items` (`id`, `text`) in the right order, `partial_credit` (`all_or_nothing`, `per_part` or `transitions`) |
 | `cloze` | `text` with `[[id]]` gaps, `gaps` (`accepted`, `case_sensitive`) by identifier, `partial_credit` |
 | `essay` | `max_length`, `guidance` |
 

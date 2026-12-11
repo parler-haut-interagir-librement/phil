@@ -7,7 +7,7 @@
 | `Question` | One version of a question: identifier, version, stem, interaction, feedback, stimulus, tags; `type()`, `withVersion()`. |
 | `Stimulus` | One version of a text several questions share: identifier, version, title, text; `withVersion()`. |
 | `QuestionType` | The nine types; `partialCredits()`, `isMarkedByHand()`. |
-| `PartialCredit` | `AllOrNothing`, `PerPart`, `RightMinusWrong`. |
+| `PartialCredit` | `AllOrNothing`, `PerPart`, `RightMinusWrong`, `Transitions`. |
 | `Choice` | An option by identifier, with its text; `ids()` checks a list of them. |
 | `Answer` | An answer as its question read it; `text()`, `list()`, `map()`, `equals()`. |
 | `Identifier` | The rules of the identifiers and of the texts. |
@@ -21,7 +21,9 @@
 | `DrawShortfall` | A pool smaller than its draw: the choices available and the number asked. |
 | `TrueFalseInteraction` | A statement that is true or false. |
 | `ShortAnswerInteraction`, `AnswerPattern` | A few words compared to accepted patterns, each with its percent. |
-| `NumericInteraction` | A decimal within a tolerance. |
+| `NumericInteraction` | A decimal within a tolerance, in its `Unit` or an equivalent one if it admits them. |
+| `Unit` | A unit by its symbol: `tryFrom()`, `symbols()`, `convert()` within its dimension. |
+| `Dimension` | Length, mass, time or volume. |
 | `MatchingInteraction` | Premises matched to targets. |
 | `OrderingInteraction` | Items put back in order. |
 | `ClozeInteraction`, `Gap` | A text with gaps, each with the texts it accepts. |
@@ -61,7 +63,7 @@
 
 | Type | Role |
 |---|---|
-| `Attempt` | One person's attempt: `start()`, `record()`, `triesLeft()`, `end()`, `expireIfDue()`, `mark()`, `secondsLeft()`, `isPastDeadline()`, `item()`. |
+| `Attempt` | One person's attempt: `start()`, `record()`, `triesLeft()`, `end()`, `expireIfDue()`, `mark()`, `secondsLeft()`, `isPastDeadline()`, `item()`, `seedFor()` a question's seed. |
 | `AttemptItem` | A question of an attempt: the version it showed, its points, its stimulus, its tries, its mark by hand. |
 | `ItemTry` | An answer recorded, with its certainty and its instant. |
 | `ManualMark` | A mark given by hand, with its marker, its comment and its instant. |
@@ -78,7 +80,9 @@
 | `QuestionStatistics` | The figures of one version; `distinguishesPoorly()`. |
 | `DistractorAnalysis` | `of()`: the options of each choice question as the stronger and the weaker groups chose them; `groupSize()`: 27 % of the attempts, rounded half up. |
 | `DistractorTable` | The options of one version, the omitted answers of each group; `toReview()`. |
-| `ChoiceCount` | One option, whether it is right, its count in each group; `deservesReview()`. |
+| `ChoiceCount` | One option, whether it is right, its count in each group and the attempts of each shown it; `deservesReview()`. |
+| `MarkerAgreement` | `of()`: the exact agreement of two markers, the disagreements and the copies awaiting a second mark; `comparable()`, `percent()`. |
+| `Disagreement` | A copy marked differently, with both marks. |
 
 ## `Phil\Assessment\Format`
 

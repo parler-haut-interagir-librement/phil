@@ -6,6 +6,31 @@ All notable changes to `phil/assessment` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- `PartialCredit::Transitions`, for an ordering: a share per pair of consecutive items that follow each other as in the
+  right order, out of one fewer than the items, with the step `ordering.transitions` and the positions of the pairs
+  kept.
+- `Unit` and `Dimension`: a numeric question may name the unit of its expected number and admit equivalent units; an
+  answer in another unit of the same dimension is converted exactly before it is compared (`numeric.converted`), one in
+  a unit of another dimension earns nothing (`numeric.dimension`), as one in a unit the question does not admit
+  (`numeric.unit_refused`); an unknown unit is refused with `answer.unknown_unit`. Fields `unit` and
+  `equivalent_units` in the exchange format.
+- `MarkerAgreement` and `Disagreement`: the exact agreement of two markers on the copies both marked, the
+  disagreements to read again and, apart, the copies awaiting their second mark.
+- `Attempt::seedFor()`: the seed of a question in an attempt.
+- The CSV import reads `draw`, `unit` and `equivalent_units`.
+
+### Changed
+
+- The draw of a single choice and the order of the items and targets follow the attempt's identifier with the
+  question's, so that two questions whose choices share identifiers are not drawn and ordered alike. An attempt
+  started before keeps its answers, but may show other choices.
+- `DistractorAnalysis` counts an option left out of an attempt's draw only among the attempts shown it:
+  `ChoiceCount::$upperShown` and `$lowerShown`, and `deservesReview()` compares the shares of each group.
+
 ## 0.1.0-alpha - 2026-12-11
 
 ### Added

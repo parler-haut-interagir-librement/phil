@@ -77,6 +77,15 @@ final readonly class Attempt
         return new self($id, $assessment->id, $person, $now, $deadline, $assessment->behaviour, $assessment->behaviour->triesFor($accommodation), $items, $assessment->passMark);
     }
 
+    /**
+     * The seed of a question in this attempt, for its draw and the order of its items: the attempt's identifier with
+     * the question's, so that two questions whose choices share identifiers are not drawn and ordered alike.
+     */
+    public function seedFor(string $question): string
+    {
+        return $this->id."\0".$question;
+    }
+
     public function isEnded(): bool
     {
         return $this->endReason instanceof EndReason;

@@ -16,8 +16,10 @@ use Phil\Assessment\Exception\UnknownQuestion;
 use Phil\Assessment\Grading\ChoiceCount;
 use Phil\Assessment\Grading\DistractorAnalysis;
 use Phil\Assessment\Grading\DistractorTable;
+use Phil\Assessment\Interaction\ChoiceInteraction;
 use Phil\Assessment\Interaction\TrueFalseInteraction;
 use Phil\Assessment\Question\Answer;
+use Phil\Assessment\Question\Choice;
 use Phil\Assessment\Question\Question;
 use Phil\Assessment\Score\Decimal;
 use Phil\Assessment\Tests\Fixtures\Bank;
@@ -84,6 +86,42 @@ final class DistractorAnalysisTest extends TestCase
         self::assertSame([['a', '2', true, 2, 1], ['b', '3', true, 1, 1], ['c', '4', false, 2, 1], ['d', '5', true, 1, 1]], $this->rows($primes));
         self::assertSame(['c'], array_map(static fn (ChoiceCount $count): string => $count->choice, $primes->toReview()));
         self::assertSame(0, $primes->lowerOmitted);
+        self::assertSame([[3, 3], [3, 3], [3, 3], [3, 3]], array_map(static fn (ChoiceCount $count): array => [$count->upperShown, $count->lowerShown], $primes->choices));
+    }
+
+    public function testAChoiceLeftOutOfTheDrawCountsOnlyWhereItWasShown(): void
+    {
+        $interaction = new ChoiceInteraction([new Choice('a', 'A'), new Choice('b', 'B'), new Choice('c', 'C'), new Choice('d', 'D'), new Choice('e', 'E')], ['a'], draw: 2);
+        $this->bank->add(new Question('city', 1, 'Which?', $interaction));
+        $attempts = [];
+
+        foreach (range(0, 7) as $index) {
+            $attempts[] = $this->endedAttempt('a'.$index, (string) (80 - 10 * $index), ['city' => [['a']]]);
+        }
+
+        $table = DistractorAnalysis::of($attempts, $this->bank)[0];
+        $shown = static fn (Attempt $attempt): array => array_map(static fn (Choice $choice): string => $choice->id, $interaction->shown($attempt->seedFor('city')));
+        $expected = [];
+
+        foreach (['a', 'b', 'c', 'd', 'e'] as $choice) {
+            $expected[] = [
+                \count(array_filter(\array_slice($attempts, 0, 2), static fn (Attempt $attempt): bool => \in_array($choice, $shown($attempt), true))),
+                \count(array_filter(\array_slice($attempts, 6), static fn (Attempt $attempt): bool => \in_array($choice, $shown($attempt), true))),
+            ];
+        }
+
+        self::assertSame(2, $table->group);
+        self::assertSame($expected, array_map(static fn (ChoiceCount $count): array => [$count->upperShown, $count->lowerShown], $table->choices));
+        self::assertSame([2, 2], $expected[0]);
+        self::assertSame([2, 2], [array_sum(array_column(\array_slice($expected, 1), 0)), array_sum(array_column(\array_slice($expected, 1), 1))]);
+    }
+
+    public function testAWrongChoiceIsReviewedOnTheShareOfTheAttemptsShownIt(): void
+    {
+        self::assertTrue(new ChoiceCount('b', 'B', false, 1, 1, 1, 3)->deservesReview());
+        self::assertFalse(new ChoiceCount('b', 'B', false, 1, 2, 2, 4)->deservesReview());
+        self::assertFalse(new ChoiceCount('b', 'B', false, 1, 1, 3, 1)->deservesReview());
+        self::assertFalse(new ChoiceCount('b', 'B', true, 1, 1, 1, 3)->deservesReview());
     }
 
     public function testTheQuestionDoesNotRankTheAttemptsItIsJudgedBy(): void
@@ -193,7 +231,7 @@ final class DistractorAnalysisTest extends TestCase
      */
     private function endedAttempt(string $id, string $essay, array $tries, ?Behaviour $behaviour = null, int $capitalPoints = 1, int $version = 1): Attempt
     {
-        $points = ['capital' => $capitalPoints, 'primes' => 2, 'earth' => 1, 'pi' => 1];
+        $points = ['capital' => $capitalPoints, 'primes' => 2, 'earth' => 1, 'pi' => 1, 'city' => 1];
         $items = [new AttemptItem('essay', 1, Decimal::fromInt(100), manual: new ManualMark(Decimal::of($essay), 'marker', $this->now))];
 
         foreach ($tries as $question => $answers) {

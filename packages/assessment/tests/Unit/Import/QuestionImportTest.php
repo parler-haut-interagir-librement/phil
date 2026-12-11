@@ -261,7 +261,7 @@ final class QuestionImportTest extends TestCase
 
         self::assertSame('assessment-question', $profile->type);
         self::assertSame(['question_id'], $profile->naturalKey);
-        self::assertSame(['question_id', 'type', 'stem', 'choices', 'correct', 'tolerance', 'partial_credit', 'case_sensitive', 'feedback', 'stimulus', 'tags'], array_map(static fn (Column $column): string => $column->name, $profile->columns));
+        self::assertSame(['question_id', 'type', 'stem', 'choices', 'correct', 'tolerance', 'unit', 'equivalent_units', 'draw', 'partial_credit', 'case_sensitive', 'feedback', 'stimulus', 'tags'], array_map(static fn (Column $column): string => $column->name, $profile->columns));
         self::assertEquals($profile, ImportProfile::fromJson($profile->toJson(), [QuestionRowRule::class]));
         // Every column as a template and a mapping read it: its type, whether it is required, its headers and bounds.
         self::assertJsonStringEqualsJsonFile(\dirname(__DIR__, 2).'/Fixtures/question-import-profile.json', $profile->toJson());

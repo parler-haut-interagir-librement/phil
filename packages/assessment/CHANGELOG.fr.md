@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c8d87e9b838edcb4d3a1e407e6bdb001fa7a3d5b5493b65fd701d0c0dca8dec7 -->
+<!-- phil-dev source-sha256=2b06a677755e5f91b9780e0163211041431de63f014c4e357a58a7195acd9553 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,31 @@
 Tous les changements notables de `phil/assessment` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- `PartialCredit::Transitions`, pour une question d'ordre : une part par paire d'éléments consécutifs qui se suivent
+  comme dans le bon ordre, sur un de moins que le nombre d'éléments, avec l'étape `ordering.transitions` et les
+  positions des paires gardées.
+- `Unit` et `Dimension` : une question numérique peut nommer l'unité de son nombre attendu et admettre les unités
+  équivalentes ; une réponse dans une autre unité de la même grandeur est convertie exactement avant d'être comparée
+  (`numeric.converted`), une réponse dans une unité d'une autre grandeur n'obtient rien (`numeric.dimension`), comme une
+  réponse dans une unité que la question n'admet pas (`numeric.unit_refused`) ; une unité inconnue est refusée avec
+  `answer.unknown_unit`. Champs `unit` et `equivalent_units` dans le format d'échange.
+- `MarkerAgreement` et `Disagreement` : l'accord exact de deux correctrices sur les copies notées par les deux, les
+  désaccords à relire et, à part, les copies qui attendent leur seconde note.
+- `Attempt::seedFor()` : la graine d'une question dans une tentative.
+- L'import CSV lit `draw`, `unit` et `equivalent_units`.
+
+### Modifié
+
+- Le tirage d'un choix unique et l'ordre des éléments et des cibles suivent l'identifiant de la tentative avec celui
+  de la question, de sorte que deux questions dont les choix partagent des identifiants ne sont ni tirées ni ordonnées
+  pareil. Une tentative commencée avant garde ses réponses, mais peut montrer d'autres choix.
+- `DistractorAnalysis` ne compte un choix laissé hors du tirage d'une tentative que parmi les tentatives qui l'ont vu :
+  `ChoiceCount::$upperShown` et `$lowerShown`, et `deservesReview()` compare les parts de chaque groupe.
 
 ## 0.1.0-alpha - 2026-12-11
 

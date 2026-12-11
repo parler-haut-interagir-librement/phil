@@ -15,7 +15,7 @@
     {%- elseif item.type == 'short_answer' %}
     {{ solution.patterns|map(pattern => pattern.pattern)|join(' / ') }}
     {%- elseif item.type == 'numeric' %}
-    {{ solution.expected }} ± {{ solution.tolerance }}
+    {{ solution.expected }}{% if solution.unit is defined %} {{ solution.unit }}{% endif %} ± {{ solution.tolerance }}
     {%- elseif item.type == 'matching' %}
     {%- for premise in p.premises %}
     {{ premise.text }} → {{ (p.targets|filter(t => t.id == solution.pairs[premise.id])|first).text }}{{ loop.last ? '' : ';' }}

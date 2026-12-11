@@ -35,7 +35,7 @@
     <label for="{{ id }}-control">{{ 'question.your_answer'|trans({}, domain) }}</label>
     <input id="{{ id }}-control" type="text" name="{{ name }}" maxlength="{{ p.max_length }}" value="{{ item.answer is iterable ? '' : item.answer }}" autocomplete="off">
     {%- elseif item.type == 'numeric' %}
-    <label for="{{ id }}-control">{{ 'question.your_number'|trans({}, domain) }}</label>
+    <label for="{{ id }}-control">{{ 'question.your_number'|trans({}, domain) }}{% if p.unit is defined %} ({{ p.unit }}){% endif %}</label>
     <input id="{{ id }}-control" type="text" inputmode="decimal" name="{{ name }}" value="{{ item.answer is iterable ? '' : item.answer }}" autocomplete="off">
     {%- elseif item.type == 'matching' %}
     {%- for premise in p.premises %}

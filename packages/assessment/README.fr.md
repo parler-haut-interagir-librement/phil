@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8804fafd0aeec0d8b716ed0baddcdcf1cf8532052656bef1c0e93b500c7c7d33 -->
+<!-- phil-dev source-sha256=ff949cb4944f26650455660f3442a0f84e0806b4d9e2db735cfeb0e894296aba -->
 # phil/assessment
 
 **Faire passer des questionnaires et des examens : types de questions, rétroaction immédiate ou différée, notation selon
@@ -34,11 +34,13 @@ bibliothèque.
 | Partie | État |
 |---|---|
 | Les neuf types de questions, le crédit partiel déclaré par type, les notes expliquées | Implémenté et testé |
+| Questions d'ordre notées par enchaînements, réponses numériques en unités équivalentes | Implémenté et testé |
 | `Decimal` et `Fraction` : points, tolérances, pénalités et parts exacts | Implémenté et testé |
 | La banque versionnée, les stimuli partagés | Implémenté et testé |
 | Évaluations, comportements, notation selon la certitude, adaptations | Implémenté et testé |
 | Tentatives : l'échéance du serveur, essais, raisons de fin, notes données à la main | Implémenté et testé |
 | `Grader`, `ItemStatistics`, `DistractorAnalysis` : notes, facilité, discrimination et choix de chaque groupe | Implémenté et testé |
+| `MarkerAgreement` : l'accord exact de deux correctrices sur les mêmes copies | Implémenté et testé |
 | Le format `phil-assessment/1` et la tentative stockée | Implémenté et testé |
 | L'import CSV des questions par phil/import-wizard | Implémenté et testé |
 | Un adaptateur QTI 3.0, la sélection adaptative, les variantes aléatoires d'une question calculée | Pas écrit |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=54d98b9914f220da185693fb44fb91545268b49d8c995573925f0ecdf2d502a4 -->
+<!-- phil-dev source-sha256=971fe2754afa166c616ab4f16e1f66ee2ac03156352669724974ba5d618aad84 -->
 # Import CSV
 
 Les questions viennent d'un fichier CSV par phil/import-wizard : une ligne par question, selon son identifiant.
@@ -14,6 +14,9 @@ Les questions viennent d'un fichier CSV par phil/import-wizard : une ligne par q
 | `choices` | `options`, `answers`, `choix`, `réponses`, `pairs`, `items` | les choix, les paires `prémisse = cible`, ou les éléments dans le bon ordre, séparés par `\|` |
 | `correct` | `correct answer`, `answer`, `right answer`, `bonne réponse`, `réponse`, `solution` | les bonnes réponses du type, ci-dessous |
 | `tolerance` | `margin`, `marge`, `tolérance` | la tolérance d'une question numérique |
+| `unit` | `unité`, `units` | l'unité d'une question numérique, un symbole de `Unit` comme `m` ou `kg` |
+| `equivalent_units` | `equivalent units`, `unités équivalentes` | oui ou non : une question numérique convertit une réponse dans une autre unité de la même grandeur |
+| `draw` | `drawn`, `tirage`, `choix tirés` | combien de choix d'un choix unique chaque tentative montre, deux au moins |
 | `partial_credit` | `partial`, `partial credit`, `note partielle`, `crédit partiel` | le crédit partiel, la valeur par défaut du type si vide |
 | `case_sensitive` | `case`, `casse`, `sensible à la casse` | oui ou non, pour une réponse courte et les trous |
 | `feedback` | `rétroaction`, `commentaire`, `explanation`, `explication` | la rétroaction |

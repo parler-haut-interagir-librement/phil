@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=43ff33d77349147ac337e516143dad681d8d1c1d5f1631b61db74e385c1679c8 -->
+<!-- phil-dev source-sha256=c99ceffe11cddc06f63652295bba108bd6c1e68e79863b3b1d80fb4b2b45bf2e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,20 @@
 Tous les changements notables de `phil/assessment-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- Les messages des étapes `numeric.converted`, `numeric.dimension`, `numeric.unit_refused` et `ordering.transitions`,
+  et du refus `answer.unknown_unit` ; l'unité d'une question numérique à côté de son champ et dans son corrigé.
+
+### Modifié
+
+- Le tirage et l'ordre d'une question suivent `Attempt::seedFor()`, l'identifiant de la tentative avec celui de la
+  question.
+- La recette Flex écrit `phil_assessment: ~` et nomme les valeurs par défaut en commentaire, plutôt que de répéter
+  `grace_seconds`, `roles.grader` et `roles.manager`.
 
 ## 0.1.0-alpha - 2026-12-11
 

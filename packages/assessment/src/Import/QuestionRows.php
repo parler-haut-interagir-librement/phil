@@ -19,6 +19,7 @@ use Phil\Assessment\Interaction\NumericInteraction;
 use Phil\Assessment\Interaction\OrderingInteraction;
 use Phil\Assessment\Interaction\ShortAnswerInteraction;
 use Phil\Assessment\Interaction\TrueFalseInteraction;
+use Phil\Assessment\Interaction\Unit;
 use Phil\Assessment\Question\Choice;
 use Phil\Assessment\Question\PartialCredit;
 use Phil\Assessment\Question\Question;
@@ -74,10 +75,10 @@ final class QuestionRows
         $caseSensitive = true === ($values['case_sensitive'] ?? null);
 
         return match ($type) {
-            QuestionType::SingleChoice, QuestionType::MultipleChoice => new ChoiceInteraction(self::numbered($choices, 50), self::list($correct), QuestionType::MultipleChoice === $type, $partialCredit),
+            QuestionType::SingleChoice, QuestionType::MultipleChoice => new ChoiceInteraction(self::numbered($choices, 50), self::list($correct), QuestionType::MultipleChoice === $type, $partialCredit, self::draw($type, $values)),
             QuestionType::TrueFalse => new TrueFalseInteraction(self::truth($correct)),
             QuestionType::ShortAnswer => new ShortAnswerInteraction(self::patterns($correct), $caseSensitive, 200, $partialCredit),
-            QuestionType::Numeric => new NumericInteraction(self::decimal($correct, 'correct'), self::decimal(self::text($values, 'tolerance', '0'), 'tolerance')),
+            QuestionType::Numeric => new NumericInteraction(self::decimal($correct, 'correct'), self::decimal(self::text($values, 'tolerance', '0'), 'tolerance'), ...self::unit($values)),
             QuestionType::Matching => self::matching($choices, $partialCredit),
             QuestionType::Ordering => new OrderingInteraction(self::numbered($choices, 30), $partialCredit),
             QuestionType::Cloze => self::cloze(self::text($values, 'stem'), $correct, $caseSensitive, $partialCredit),
@@ -163,6 +164,39 @@ final class QuestionRows
         }
 
         return $patterns;
+    }
+
+    /**
+     * @param array<string, string|int|bool|DateTimeImmutable|null> $values
+     */
+    private static function draw(QuestionType $type, array $values): ?int
+    {
+        $draw = $values['draw'] ?? null;
+
+        if (\is_int($draw) && (QuestionType::SingleChoice !== $type || $draw < 2)) {
+            throw new InvalidRow('draw', 'Only a single choice draws its choices, two at least.');
+        }
+
+        return \is_int($draw) ? $draw : null;
+    }
+
+    /**
+     * The unit of a numeric question and whether it admits equivalent units.
+     *
+     * @param array<string, string|int|bool|DateTimeImmutable|null> $values
+     *
+     * @return array{?Unit, bool}
+     */
+    private static function unit(array $values): array
+    {
+        $symbol = self::text($values, 'unit');
+        $equivalent = true === ($values['equivalent_units'] ?? null);
+
+        if ('' === $symbol) {
+            return $equivalent ? throw new InvalidRow('equivalent_units', 'Only a numeric question with a unit admits equivalent units.') : [null, false];
+        }
+
+        return [Unit::tryFrom($symbol) ?? throw new InvalidRow('unit', \sprintf('A numeric question takes one of the units %s.', implode(', ', Unit::symbols()))), $equivalent];
     }
 
     private static function truth(string $cell): bool

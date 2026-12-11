@@ -26,6 +26,27 @@ final class QuestionRowsTest extends TestCase
         self::assertSame(['2'], $question->interaction->toArray()['correct']);
     }
 
+    public function testASingleChoiceReadsItsDraw(): void
+    {
+        $row = ['question_id' => 'q', 'type' => 'single_choice', 'stem' => 'S', 'choices' => 'A|B|C|D', 'correct' => '1', 'draw' => 3];
+
+        self::assertSame(3, QuestionRows::question($row)->interaction->toArray()['draw']);
+        self::assertArrayNotHasKey('draw', QuestionRows::question([...$row, 'draw' => null])->interaction->toArray());
+        $this->assertRefused([...$row, 'draw' => 1], 'draw', 'Only a single choice draws its choices, two at least.');
+        $this->assertRefused([...$row, 'type' => 'multiple_choice'], 'draw', 'Only a single choice draws its choices, two at least.');
+    }
+
+    public function testANumericQuestionReadsItsUnit(): void
+    {
+        $row = ['question_id' => 'q', 'type' => 'numeric', 'stem' => 'S', 'correct' => '1,5', 'unit' => 'm', 'equivalent_units' => true];
+
+        self::assertSame(['expected' => '1.5', 'tolerance' => '0', 'unit' => 'm', 'equivalent_units' => true], QuestionRows::question($row)->interaction->toArray());
+        self::assertSame(['expected' => '1.5', 'tolerance' => '0', 'unit' => 'L'], QuestionRows::question([...$row, 'unit' => 'l', 'equivalent_units' => false])->interaction->toArray());
+        self::assertSame(['expected' => '1.5', 'tolerance' => '0'], QuestionRows::question([...$row, 'unit' => null, 'equivalent_units' => null])->interaction->toArray());
+        $this->assertRefused([...$row, 'unit' => 'yd'], 'unit', 'A numeric question takes one of the units mm, cm, dm, m, km, mg, g, kg, t, ms, s, min, h, d, mL, cL, dL, L.');
+        $this->assertRefused([...$row, 'unit' => ' '], 'equivalent_units', 'Only a numeric question with a unit admits equivalent units.');
+    }
+
     /**
      * @return iterable<string, array{string, int, int}>
      */
@@ -97,7 +118,7 @@ final class QuestionRowsTest extends TestCase
     }
 
     /**
-     * @param array<string, string> $row
+     * @param array<string, string|int|bool|null> $row
      */
     private function assertRefused(array $row, string $column, string $detail): void
     {
