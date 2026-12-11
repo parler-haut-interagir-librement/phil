@@ -6,6 +6,17 @@ All notable changes to `phil/safe-http` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.1-alpha.
+
+### Added
+
+- A test that the redirects are still followed here, each one guarded and counted against the limits, when the client
+  `SafeHttpClient` decorates sets its own `max_redirects`: from Symfony 8.2.1, `NoPrivateNetworkHttpClient` follows up
+  to that count when a request sets none, and every request of `SafeHttpClient` sets `0`.
+- A test that a body read up to the stop mark of its rule cancels its response, as a body past the limits does.
+
 ## 0.3.0-alpha - 2026-12-08
 
 ### Added

@@ -7,7 +7,7 @@
 | PHP | 8.5 or later | Readonly classes, typed constants, `new` without parentheses, closures in attributes. |
 | `ext-mbstring` | any | The length of a public route's reason, in characters. |
 | `symfony/routing` | `^8.2` | The routes, their compiled tokens and requirements. |
-| `symfony/http-foundation` | `^8.2` | The request matchers Symfony's security uses, and the sample request they match. |
+| `symfony/http-foundation` | `^8.2.1` | The request matchers Symfony's security uses, and the sample request they match; from 8.2.1, a `$` no longer matches before a trailing newline. |
 
 `symfony/security-http` is not required: `#[IsGranted]` is read by name. The library is a development dependency.
 

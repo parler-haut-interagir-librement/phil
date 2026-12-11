@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a3566dbd047be3fcb440b4a2e8ac381ca5727d6501ec78c02e74aba3730c4b99 -->
+<!-- phil-dev source-sha256=9f96903e361c956aaf8f9537d08888714e9d6e42fe596777e79c766595b95c8e -->
 # Installation
 
 ## Prérequis
@@ -8,7 +8,7 @@
 | PHP | 8.5 ou plus récent | Classes en lecture seule, constantes typées, `new` sans parenthèses, fermetures dans les attributs. |
 | `ext-mbstring` | toute | La longueur de la raison d'une route publique, en caractères. |
 | `symfony/routing` | `^8.2` | Les routes, leurs jetons compilés et leurs exigences. |
-| `symfony/http-foundation` | `^8.2` | Les correspondants de requête qu'utilise la sécurité de Symfony, et la requête d'exemple qu'ils comparent. |
+| `symfony/http-foundation` | `^8.2.1` | Les correspondants de requête qu'utilise la sécurité de Symfony, et la requête d'exemple qu'ils comparent ; depuis 8.2.1, un `$` ne correspond plus devant un saut de ligne final. |
 
 `symfony/security-http` n'est pas requis : `#[IsGranted]` est lu par son nom. La bibliothèque est une dépendance de
 développement.
