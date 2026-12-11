@@ -11,8 +11,18 @@ return [
         'mutators' => [
             // The answer of a segment is a pure function of the segment and the tenant: keeping it for the next rows only
             // saves the hashing, and computing it again every time gives the same answer.
+            // The marks of an entity class are read from its attributes, which do not change: kept for the next flushes,
+            // they spare the reflection only.
             'AssignCoalesce' => [
-                'ignoreSourceCodeByRegex' => ['.*\\$this->admitted\\[\\$tenant\\] \\?\\?= .*'],
+                'ignoreSourceCodeByRegex' => [
+                    '.*\\$this->admitted\\[\\$tenant\\] \\?\\?= .*',
+                    '.*\\$this->marks\\[\\$entity::class\\] \\?\\?= .*',
+                ],
+            ],
+            // A ConsoleTerminateEvent, final, is built with a command: the null-safe call only satisfies the nullable
+            // return type of ConsoleEvent::getCommand().
+            'NullSafeMethodCall' => [
+                'ignoreSourceCodeByRegex' => ['.*\\$event->getCommand\\(\\)\\?->getName\\(\\).*'],
             ],
             // The identifier filter is reached only after the type filter, which a query sets with it and a subject always
             // has: the subject of a row that passes the one is never `null` for the other.

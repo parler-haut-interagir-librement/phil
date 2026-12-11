@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\AuditBundle;
 
+use Doctrine\ORM\Event\OnFlushEventArgs;
 use LogicException;
 use Override;
 use Phil\AuditBundle\Application\Anchoring;
@@ -13,6 +14,7 @@ use Phil\AuditBundle\Application\ChainStatus;
 use Phil\AuditBundle\Application\Contract\ActorResolver;
 use Phil\AuditBundle\Application\Contract\AuditNotifier;
 use Phil\AuditBundle\Application\Contract\TenantScope;
+use Phil\AuditBundle\Application\Contract\TransactionScope;
 use Phil\AuditBundle\Application\DashboardFeed;
 use Phil\AuditBundle\Application\Message\AuditRecorded;
 use Phil\AuditBundle\Application\TrailVerification;
@@ -20,6 +22,7 @@ use Phil\AuditBundle\Domain\Contract\AuditLogReader;
 use Phil\AuditBundle\Domain\Read\AuditQuery;
 use Phil\AuditBundle\Infrastructure\Anchor\JsonLinesAnchorStore;
 use Phil\AuditBundle\Infrastructure\Console\AnchorCommand;
+use Phil\AuditBundle\Infrastructure\Console\ConsoleAuditListener;
 use Phil\AuditBundle\Infrastructure\Console\FeedCommand;
 use Phil\AuditBundle\Infrastructure\Console\VerifyCommand;
 use Phil\AuditBundle\Infrastructure\DependencyInjection\ContextPass;
@@ -27,12 +30,16 @@ use Phil\AuditBundle\Infrastructure\Doctrine\AuditSchemaListener;
 use Phil\AuditBundle\Infrastructure\Doctrine\DbalAuditLogReader;
 use Phil\AuditBundle\Infrastructure\Doctrine\DbalAuditRowRepository;
 use Phil\AuditBundle\Infrastructure\Doctrine\DbalFeedCheckpoints;
+use Phil\AuditBundle\Infrastructure\Doctrine\EntityChangeListener;
 use Phil\AuditBundle\Infrastructure\Export\JsonLinesFactExporter;
 use Phil\AuditBundle\Infrastructure\Export\OtlpLogExporter;
 use Phil\AuditBundle\Infrastructure\Messenger\FeedOnRecorded;
+use Phil\AuditBundle\Infrastructure\Messenger\MessengerAuditListener;
 use Phil\AuditBundle\Infrastructure\Messenger\MessengerAuditNotifier;
 use Phil\AuditBundle\Infrastructure\Security\SecurityActorResolver;
+use Phil\AuditBundle\Infrastructure\Security\SecurityAuditListener;
 use Phil\AuditBundle\Infrastructure\Tenancy\TenancyTenantScope;
+use Phil\AuditBundle\Infrastructure\Transaction\TransactionIds;
 use Phil\AuditBundle\Infrastructure\Workflow\WorkflowAuditListener;
 use Phil\TenancyBundle\Application\TenantContext;
 use Phil\Url\Exception\InvalidUrl;
@@ -41,12 +48,20 @@ use ReflectionClass;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Event\ConsoleTerminateEvent;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\DependencyInjection\Reference;
+use Symfony\Component\Messenger\Event\SendMessageToTransportsEvent;
+use Symfony\Component\Messenger\Event\WorkerMessageFailedEvent;
+use Symfony\Component\Messenger\Event\WorkerMessageHandledEvent;
+use Symfony\Component\Messenger\Event\WorkerMessageReceivedEvent;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Component\Security\Http\Event\LoginFailureEvent;
+use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
+use Symfony\Component\Security\Http\Event\LogoutEvent;
 
 /**
  * An append-only, hash-chained audit trail that stays compatible with erasure: rows chained per segment in a table
@@ -63,12 +78,19 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
  *     dispatch_bus: messenger.bus.default     # each recorded row dispatched as an AuditRecorded message
  *     workflow_segment: workflow              # each transition of an Auditable subject recorded there
  *     site_segments: true                     # each tenant's rows in a chain of its own
+ *     transaction_id: true                    # the rows of one request, message or command linked together
+ *     sources:                                # events recorded by the bundle, each behind its key
+ *         doctrine: { segment: entities, ignore: [updatedAt], personal_values: App\Audit\PersonalValues }
+ *         security: { segment: security }
+ *         console: { segment: console, exclude: ['app:heartbeat'] }
+ *         messenger: { segment: messages, exclude: ['App\Message\Ping'] }
  *     feed:                                   # the facts sent to dashboards, identifiers only
  *         json_lines: '%kernel.logs_dir%/audit-facts.jsonl'
  *         # or otlp: { endpoint: 'https://collector.internal:4318/v1/logs', service_name: shop }
  *         # or exporter: App\Audit\MyFactExporter
  * ```
  *
+ * @phpstan-type SourcesConfig array{doctrine: array{enabled: bool, segment: string, ignore: list<string>, personal_values: ?string}, security: array{enabled: bool, segment: string}, console: array{enabled: bool, segment: string, exclude: list<string>}, messenger: array{enabled: bool, segment: string, exclude: list<class-string>}}
  * @phpstan-type FeedConfig array{name: string, batch: int, exporter: ?string, json_lines: ?string, otlp: array{endpoint: ?string, service_name: string, headers: array<string, string>, http_client: string}, checkpoints: ?string}
  */
 final class PhilAuditBundle extends AbstractBundle
@@ -112,6 +134,48 @@ final class PhilAuditBundle extends AbstractBundle
                 ->booleanNode('site_segments')
                     ->info("Whether the rows of each tenant go to a segment of that tenant's own, chained, anchored and verified on its own.")
                     ->defaultFalse()
+                ->end()
+                ->booleanNode('transaction_id')
+                    ->info('Whether each event carries, in its payload, the random identifier of the request, message or command it belongs to.')
+                    ->defaultFalse()
+                ->end()
+                ->arrayNode('sources')
+                    ->info('Events the bundle records by itself, each behind its own key; each needs a serializer.')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->arrayNode('doctrine')
+                            ->info('The changes of Auditable entities, once a flush succeeds.')
+                            ->canBeEnabled()
+                            ->children()
+                                ->scalarNode('segment')->defaultValue('entities')->cannotBeEmpty()->end()
+                                ->arrayNode('ignore')->info('Fields left out of every entity, beside those marked #[AuditIgnore].')->scalarPrototype()->end()->end()
+                                ->scalarNode('personal_values')->info('Service id of the PersonalValueKeeper the salts of #[AuditPersonal] fields go to; null, they are dropped.')->defaultNull()->end()
+                            ->end()
+                        ->end()
+                        ->arrayNode('security')
+                            ->info('Logins, failed logins, logouts and switches of user.')
+                            ->canBeEnabled()
+                            ->children()
+                                ->scalarNode('segment')->defaultValue('security')->cannotBeEmpty()->end()
+                            ->end()
+                        ->end()
+                        ->arrayNode('console')
+                            ->info('The end of each console command, with its exit code.')
+                            ->canBeEnabled()
+                            ->children()
+                                ->scalarNode('segment')->defaultValue('console')->cannotBeEmpty()->end()
+                                ->arrayNode('exclude')->info('Names of commands not recorded.')->scalarPrototype()->end()->end()
+                            ->end()
+                        ->end()
+                        ->arrayNode('messenger')
+                            ->info('Messages sent, handled and failed.')
+                            ->canBeEnabled()
+                            ->children()
+                                ->scalarNode('segment')->defaultValue('messages')->cannotBeEmpty()->end()
+                                ->arrayNode('exclude')->info('Message classes not recorded, with their subclasses.')->scalarPrototype()->end()->end()
+                            ->end()
+                        ->end()
+                    ->end()
                 ->end()
                 ->arrayNode('feed')
                     ->info('The facts of the trail — identifiers, never a payload — sent to dashboards through one exporter.')
@@ -164,7 +228,7 @@ final class PhilAuditBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{connection: ?string, serializer: ?string, anchor_writer: ?string, anchor_reader: ?string, anchor_file: ?string, dispatch_bus: ?string, workflow_segment: ?string, site_segments: bool, feed: FeedConfig} $config */
+        /** @var array{connection: ?string, serializer: ?string, anchor_writer: ?string, anchor_reader: ?string, anchor_file: ?string, dispatch_bus: ?string, workflow_segment: ?string, site_segments: bool, transaction_id: bool, sources: SourcesConfig, feed: FeedConfig} $config */
         $services = $container->services();
         $clock = new Reference('clock');
         $port = new ReflectionClass(DbalAuditRowRepository::class)->getInterfaceNames()[0];
@@ -194,11 +258,13 @@ final class PhilAuditBundle extends AbstractBundle
 
         if (null !== $config['serializer']) {
             $services->set(AuditTrail::class)
-                ->args([new Reference($port), new Reference($config['serializer']), $clock, $this->optional(TenantScope::class), $this->optional(AuditNotifier::class), $config['site_segments']])
+                ->args([new Reference($port), new Reference($config['serializer']), $clock, $this->optional(TenantScope::class), $this->optional(AuditNotifier::class), $config['site_segments'], $this->optional(TransactionScope::class)])
                 ->public();
         }
 
         $this->registerWorkflow($config['workflow_segment'], null !== $config['serializer'], $container);
+        $this->registerTransactions($config['transaction_id'], $container);
+        $this->registerSources($config['sources'], null !== $config['serializer'], $container);
 
         $services->set(TrailVerification::class)
             ->args([new Reference($port), null === $reader ? null : new Reference($reader)])
@@ -322,6 +388,89 @@ final class PhilAuditBundle extends AbstractBundle
         $container->services()->set(WorkflowAuditListener::class)
             ->args([new Reference(AuditTrail::class), $segment, $this->optional(ActorResolver::class)])
             ->tag('kernel.event_listener', ['event' => 'workflow.completed']);
+    }
+
+    /**
+     * The unit of work of each event: opened before any other listener of a request, a command or a message handled by
+     * a worker, closed after every other one.
+     */
+    private function registerTransactions(bool $enabled, ContainerConfigurator $container): void
+    {
+        if (!$enabled) {
+            return;
+        }
+
+        $services = $container->services();
+        $services->set(TransactionIds::class)
+            ->tag('kernel.event_listener', ['event' => 'kernel.request', 'method' => 'onRequest', 'priority' => 4096])
+            ->tag('kernel.event_listener', ['event' => 'kernel.terminate', 'method' => 'end', 'priority' => -4096])
+            ->tag('kernel.event_listener', ['event' => 'console.command', 'method' => 'begin', 'priority' => 4096])
+            ->tag('kernel.event_listener', ['event' => 'console.terminate', 'method' => 'end', 'priority' => -4096])
+            ->tag('kernel.event_listener', ['event' => WorkerMessageReceivedEvent::class, 'method' => 'begin', 'priority' => 4096])
+            ->tag('kernel.event_listener', ['event' => WorkerMessageHandledEvent::class, 'method' => 'end', 'priority' => -4096])
+            ->tag('kernel.event_listener', ['event' => WorkerMessageFailedEvent::class, 'method' => 'end', 'priority' => -4096])
+            ->tag('kernel.reset', ['method' => 'reset']);
+        $services->alias(TransactionScope::class, TransactionIds::class);
+    }
+
+    /**
+     * The sources turned on, each a listener that writes through the `AuditTrail`.
+     *
+     * @param SourcesConfig $sources
+     */
+    private function registerSources(array $sources, bool $recording, ContainerConfigurator $container): void
+    {
+        $needs = ['doctrine' => [OnFlushEventArgs::class, 'doctrine/orm'], 'security' => [LoginSuccessEvent::class, 'symfony/security-http'], 'console' => [ConsoleTerminateEvent::class, 'symfony/console'], 'messenger' => [SendMessageToTransportsEvent::class, 'symfony/messenger']];
+
+        foreach ($needs as $source => [$class, $package]) {
+            if (!$sources[$source]['enabled']) {
+                continue;
+            }
+
+            if (!$recording) {
+                throw new LogicException(\sprintf('phil_audit.sources.%s records through the AuditTrail: set phil_audit.serializer too.', $source));
+            }
+
+            if (!class_exists($class)) {
+                throw new LogicException(\sprintf('phil_audit.sources.%s listens to %s: composer require %s.', $source, $package, $package));
+            }
+        }
+
+        $services = $container->services();
+        $trail = new Reference(AuditTrail::class);
+        $actors = $this->optional(ActorResolver::class);
+
+        if ($sources['doctrine']['enabled']) {
+            $keeper = $sources['doctrine']['personal_values'];
+            $services->set(EntityChangeListener::class)
+                ->args([$trail, $sources['doctrine']['segment'], $sources['doctrine']['ignore'], $actors, null === $keeper ? null : new Reference($keeper)])
+                ->tag('doctrine.event_listener', ['event' => 'onFlush'])
+                ->tag('doctrine.event_listener', ['event' => 'postFlush'])
+                ->tag('kernel.reset', ['method' => 'reset']);
+        }
+
+        if ($sources['security']['enabled']) {
+            $services->set(SecurityAuditListener::class)
+                ->args([$trail, $sources['security']['segment']])
+                ->tag('kernel.event_listener', ['event' => LoginSuccessEvent::class, 'method' => 'onLoginSuccess'])
+                ->tag('kernel.event_listener', ['event' => LoginFailureEvent::class, 'method' => 'onLoginFailure'])
+                ->tag('kernel.event_listener', ['event' => LogoutEvent::class, 'method' => 'onLogout'])
+                ->tag('kernel.event_listener', ['event' => 'security.switch_user', 'method' => 'onSwitchUser']);
+        }
+
+        if ($sources['console']['enabled']) {
+            $services->set(ConsoleAuditListener::class)
+                ->args([$trail, $sources['console']['segment'], $sources['console']['exclude'], $actors])
+                ->tag('kernel.event_listener', ['event' => 'console.terminate']);
+        }
+
+        if ($sources['messenger']['enabled']) {
+            $services->set(MessengerAuditListener::class)
+                ->args([$trail, $sources['messenger']['segment'], $sources['messenger']['exclude'], $actors])
+                ->tag('kernel.event_listener', ['event' => SendMessageToTransportsEvent::class, 'method' => 'onSent'])
+                ->tag('kernel.event_listener', ['event' => WorkerMessageHandledEvent::class, 'method' => 'onHandled'])
+                ->tag('kernel.event_listener', ['event' => WorkerMessageFailedEvent::class, 'method' => 'onFailed']);
+        }
     }
 
     /**

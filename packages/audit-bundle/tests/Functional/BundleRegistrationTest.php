@@ -47,7 +47,7 @@ final class BundleRegistrationTest extends FunctionalTestCase
         $kernel = new TestKernel('test', true, ['foo' => true]);
 
         $this->expectException(InvalidConfigurationException::class);
-        $this->expectExceptionMessageIsOrContains('Unrecognized option "foo" under "phil_audit". Available options are "anchor_file", "anchor_reader", "anchor_writer", "connection", "dispatch_bus", "feed", "serializer", "site_segments", "workflow_segment".');
+        $this->expectExceptionMessageIsOrContains('Unrecognized option "foo" under "phil_audit". Available options are "anchor_file", "anchor_reader", "anchor_writer", "connection", "dispatch_bus", "feed", "serializer", "site_segments", "sources", "transaction_id", "workflow_segment".');
 
         $kernel->boot();
     }
