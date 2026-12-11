@@ -1,0 +1,1 @@
+{"customer":{"reference":"C-1","name":"Ann","email":null,"address":[]},"currency":"JPY","status":"void","lines":[{"description":"Thing","quantity":1,"unit_price":100,"taxes":[]}],"number":"INV-2","issued_on":"2026-12-01","terms":{"net_days":0,"discount_ppm":0,"discount_days":0},"payments":[],"discount_taken":null,"reminders":[],"void_reason":"Wrong customer"}
