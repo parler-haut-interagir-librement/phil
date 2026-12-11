@@ -9,6 +9,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+### Sécurité
+
+- Exige Symfony UX 3.9 (`symfony/ux-twig-component`), pour son durcissement des requêtes auxquelles les composants
+  répondent ; les versions antérieures ne sont plus acceptées.
+
 ### Modifié
 
 - Accepte `phil/safe-http` 0.4, la version mineure qu'ouvre sa branche principale, en plus de la 0.3.

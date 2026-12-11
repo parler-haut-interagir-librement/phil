@@ -11,6 +11,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.1.4-alpha.
 
+### Sécurité
+
+- Exige Symfony UX 3.9 (`symfony/ux-twig-component`), pour son durcissement des requêtes auxquelles les composants
+  répondent ; les versions antérieures ne sont plus acceptées.
+
 ### Modifié
 
 - Exige `phil/url` 0.1.6-alpha, publiée en même temps que cette version ; les versions antérieures ne sont plus

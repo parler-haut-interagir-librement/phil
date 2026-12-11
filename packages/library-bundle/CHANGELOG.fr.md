@@ -11,6 +11,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.1.3-alpha.
 
+### Sécurité
+
+- Exige Symfony UX 3.9 (`symfony/ux-twig-component`), pour son durcissement des requêtes auxquelles les composants
+  répondent ; les versions antérieures ne sont plus acceptées.
+
 ### Modifié
 
 - Les pages d'un titre reçoivent son identifiant avec `Requirement::UUID` de symfony/routing au lieu de leur propre

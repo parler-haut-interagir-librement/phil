@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.0-alpha: `RegisterSaleRepository` has a new method, and four tables new columns.
 
+### Security
+
+- Requires Symfony UX 3.9 (`symfony/stimulus-bundle`), for its hardening of the requests the components answer; earlier
+  versions are no longer accepted.
+
 ### Added
 
 - The drawer counted note by note: `CashSessions::close()` takes a `DrawerCount` — how many of each denomination —

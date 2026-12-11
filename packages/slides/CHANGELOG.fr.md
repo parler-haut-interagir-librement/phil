@@ -11,6 +11,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ### Sécurité
 
+- Exige Symfony UX 3.9 (`symfony/ux-toolkit`, `symfony/ux-twig-component`), pour son durcissement des requêtes
+  auxquelles les composants répondent ; les versions antérieures ne sont plus acceptées.
 - Exige `phil/markup` 0.3.2-alpha, qui borne la taille des tableaux qu'il rend ; les versions antérieures ne sont plus
   acceptées.
 

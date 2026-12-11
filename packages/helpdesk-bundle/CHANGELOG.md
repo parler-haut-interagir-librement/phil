@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.0-alpha.
 
+### Security
+
+- Requires Symfony UX 3.9 (`symfony/ux-twig-component`), for its hardening of the requests the components answer;
+  earlier versions are no longer accepted.
+
 ### Added
 
 - `Helpdesk::adopt()` takes a conversation that already exists as a request, nothing copied — the offline hand-off of

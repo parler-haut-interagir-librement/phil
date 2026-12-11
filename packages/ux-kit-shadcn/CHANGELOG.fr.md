@@ -11,6 +11,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.5.0-alpha.
 
+### Sécurité
+
+- Exige Symfony UX 3.9 (`symfony/ux-image`, `symfony/ux-toolkit`, `symfony/ux-twig-component`), pour son durcissement
+  des requêtes auxquelles les composants répondent ; les versions antérieures ne sont plus acceptées.
+
 ### Ajouté
 
 - Comme dans le kit PHIL UX, chaque diapositive d'un `Carousel` est nommée par sa position, « 2 of 5 » : `slideLabel`

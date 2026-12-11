@@ -11,6 +11,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.4.0-alpha.
 
+### Sécurité
+
+- Exige Symfony UX 3.9 (`symfony/stimulus-bundle`, `symfony/ux-live-component`, `symfony/ux-twig-component`), pour son
+  durcissement des requêtes auxquelles les composants répondent ; les versions antérieures ne sont plus acceptées, même
+  là où ils sont facultatifs : le conflit monte de 3.8.1 à 3.9.
+
 ### Ajouté
 
 - Une planification met en file le rapport d'une exécution une seule fois, quel que soit le nombre de livraisons de

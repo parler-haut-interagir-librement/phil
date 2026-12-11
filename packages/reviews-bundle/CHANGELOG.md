@@ -6,6 +6,13 @@ All notable changes to `phil/reviews-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Security
+
+- Requires Symfony UX 3.9 (`symfony/ux-twig-component`), for its hardening of the requests the components answer;
+  earlier versions are no longer accepted.
+
 ## 0.1.2-alpha - 2026-12-02
 
 ### Fixed

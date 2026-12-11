@@ -11,6 +11,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.4.0-alpha.
 
+### Sécurité
+
+- Exige Symfony UX 3.9 (`symfony/stimulus-bundle`), pour son durcissement des requêtes auxquelles les composants
+  répondent ; les versions antérieures ne sont plus acceptées.
+
 ### Modifié
 
 - Accepte `phil/spam-protection-bundle` 0.4.0-alpha, sortie le même jour, ainsi que 0.3.2.

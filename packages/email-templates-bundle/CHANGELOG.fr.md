@@ -13,6 +13,8 @@ La prochaine version est la 0.2.1-alpha.
 
 ### Sécurité
 
+- Exige Symfony UX 3.9 (`symfony/ux-toolkit`, `symfony/ux-twig-component`), pour son durcissement des requêtes
+  auxquelles les composants répondent ; les versions antérieures ne sont plus acceptées.
 - Exige `phil/markup` 0.3.2-alpha, qui borne la taille des tableaux qu'il rend ; les versions antérieures ne sont plus
   acceptées.
 - Exige `phil/content-bundle` 0.4.1-alpha, qui n'accepte plus les versions de `phil/markup` antérieures à son correctif

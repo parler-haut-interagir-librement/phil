@@ -11,6 +11,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 The next version is 0.4.0-alpha: a third table, `phil_terms_reminder`, notes the reminders of the day. See [Upgrading
 from 0.3](doc/installation.md#upgrading-from-03).
 
+### Security
+
+- Requires Symfony UX 3.9 (`symfony/ux-toolkit`, `symfony/ux-twig-component`), for its hardening of the requests the
+  components answer; earlier versions are no longer accepted.
+
 ### Added
 
 - A member is reminded of a version once a day of the site's time zone, `timezone` of the configuration (UTC by

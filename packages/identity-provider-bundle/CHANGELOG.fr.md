@@ -13,6 +13,8 @@ La prochaine version est la 0.6.0-alpha.
 
 ### Sécurité
 
+- Exige Symfony UX 3.9 (`symfony/ux-twig-component`), pour son durcissement des requêtes auxquelles les composants
+  répondent ; les versions antérieures ne sont plus acceptées.
 - Une réponse de clé d'accès est lue et vérifiée par `phil/webauthn`, la vérification que ce bundle partage maintenant
   avec `phil/webauthn-step-up` : des données client dont le `crossOrigin` est autre chose que `false` comptent comme un
   cadre d'une autre origine, là où seul `true` comptait, et des données d'authentificateur de plus de 4096 octets sont

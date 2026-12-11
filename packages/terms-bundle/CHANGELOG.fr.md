@@ -12,6 +12,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 La prochaine version est la 0.4.0-alpha : une troisième table, `phil_terms_reminder`, note les rappels du jour. Voir [Mise
 à niveau depuis 0.3](doc/fr/installation.md#mise-à-niveau-depuis-03).
 
+### Sécurité
+
+- Exige Symfony UX 3.9 (`symfony/ux-toolkit`, `symfony/ux-twig-component`), pour son durcissement des requêtes
+  auxquelles les composants répondent ; les versions antérieures ne sont plus acceptées.
+
 ### Ajouté
 
 - Un membre reçoit le rappel d'une version une fois par jour du fuseau du site, `timezone` de la configuration (UTC par

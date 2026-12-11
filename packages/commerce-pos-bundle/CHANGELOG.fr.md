@@ -12,6 +12,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 La prochaine version est la 0.2.0-alpha : `RegisterSaleRepository` a une nouvelle méthode, et quatre tables de
 nouvelles colonnes.
 
+### Sécurité
+
+- Exige Symfony UX 3.9 (`symfony/stimulus-bundle`), pour son durcissement des requêtes auxquelles les composants
+  répondent ; les versions antérieures ne sont plus acceptées.
+
 ### Ajouté
 
 - Le tiroir compté billet par billet : `CashSessions::close()` prend un `DrawerCount` — combien de chaque coupure —

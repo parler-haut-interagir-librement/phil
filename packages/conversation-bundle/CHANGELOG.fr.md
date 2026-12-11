@@ -15,6 +15,8 @@ Documentation seulement.
 
 ### Sécurité
 
+- Exige Symfony UX 3.9 (`symfony/ux-twig-component`), pour son durcissement des requêtes auxquelles les composants
+  répondent ; les versions antérieures ne sont plus acceptées.
 - [Le temps réel](doc/fr/integrations.md#temps-réel) demande un hub Mercure 1.1.7 ou plus récent, ou FrankenPHP 1.14.1
   ou plus récent pour son hub intégré : cette version corrige treize failles du hub, dont cinq élevées, qu'aucune version
   du bundle ni de ses dépendances ne referme.

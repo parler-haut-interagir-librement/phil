@@ -64,7 +64,7 @@
         "symfony/rate-limiter": "^8.2",
         "symfony/routing": "^8.2",
         "symfony/security-core": "^8.2",
-        "symfony/stimulus-bundle": "^3.8",
+        "symfony/stimulus-bundle": "^3.9",
         "symfony/translation": "^8.2",
         "symfony/translation-contracts": "^3.8",
         "symfony/twig-bridge": "^8.2",

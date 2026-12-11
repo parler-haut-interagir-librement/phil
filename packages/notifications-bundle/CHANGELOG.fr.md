@@ -11,6 +11,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.6.0-alpha.
 
+### Sécurité
+
+- Exige Symfony UX 3.9 (`symfony/ux-turbo`, `symfony/ux-twig-component`), pour son durcissement des requêtes auxquelles
+  les composants répondent ; les versions antérieures ne sont plus acceptées.
+
 ### Ajouté
 
 - `RenderedNotification` prend un `unsubscribeUrl`, le lien HTTPS absolu qui désabonne le destinataire sur-le-champ ;

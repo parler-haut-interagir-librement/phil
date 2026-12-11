@@ -68,16 +68,16 @@
         "symfony/http-kernel": "^8.2",
         "symfony/routing": "^8.2",
         "symfony/service-contracts": "^3.8",
-        "symfony/stimulus-bundle": "^3.8",
+        "symfony/stimulus-bundle": "^3.9",
         "symfony/twig-bridge": "^8.2",
         "symfony/twig-bundle": "^8.2",
-        "symfony/ux-live-component": "^3.8.1",
-        "symfony/ux-twig-component": "^3.8",
+        "symfony/ux-live-component": "^3.9",
+        "symfony/ux-twig-component": "^3.9",
         "symfony/yaml": "^8.2",
         "twig/twig": "^3.31.1"
     },
     "conflict": {
-        "symfony/ux-live-component": "<3.8.1"
+        "symfony/ux-live-component": "<3.9"
     },
     "suggest": {
         "phil/almanac": "To show computed dates — holidays, phases of the Moon — among the events",

@@ -9,6 +9,7 @@ use Phil\ReactionsBundle\Infrastructure\Twig\Components\ReactionsComponent;
 use Phil\ReactionsBundle\Tests\Functional\App\LiveRequestSwitches;
 use Phil\ReactionsBundle\Tests\Functional\App\TestKernel;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -19,8 +20,9 @@ use Symfony\Component\Routing\RouterInterface;
 use Symfony\UX\LiveComponent\Test\InteractsWithLiveComponents;
 
 /**
- * The component through the requests of LiveComponent, as strict as 3.8.1 is: served under its name only, never
- * rendered on a 422 raised before its action, and no `X-Live-Url` on a redirection.
+ * The component through the requests of LiveComponent, as strict as 3.9 is: served under its name only, by POST only,
+ * a malformed request answered 400 and not 500, never rendered on a 422 raised before its action, and no `X-Live-Url`
+ * on a redirection.
  */
 #[CoversClass(ReactionsComponent::class)]
 final class LiveRequestsTest extends WebTestCase
@@ -85,7 +87,7 @@ final class LiveRequestsTest extends WebTestCase
 
         $moved = $this->action($props, 'react', ['code' => 'spark', 'token' => 'csrf-token']);
         self::assertSame(Response::HTTP_OK, $moved->getStatusCode());
-        self::assertStringContainsString('/article', (string) $moved->headers->get('X-Live-Url'), 'the address of the page is kept');
+        self::assertFalse($moved->headers->has('X-Live-Url'), 'no prop is bound to the address: since 3.9, the page keeps its own');
 
         $this->switches()->redirectTo = '/login';
 
@@ -95,6 +97,37 @@ final class LiveRequestsTest extends WebTestCase
         self::assertSame('1', $redirected->headers->get('X-Live-Redirect'));
         self::assertSame('/login', $redirected->headers->get('Location'));
         self::assertFalse($redirected->headers->has('X-Live-Url'));
+    }
+
+    public function testAMethodOtherThanPostIsRefused(): void
+    {
+        $props = $this->props();
+
+        $response = $this->send('GET', $this->url(self::NAME, 'react'), ['props' => json_encode($props, \JSON_THROW_ON_ERROR)]);
+
+        self::assertSame(Response::HTTP_METHOD_NOT_ALLOWED, $response->getStatusCode());
+        self::assertStringNotContainsString('data-live-props-value', (string) $response->getContent());
+    }
+
+    #[DataProvider('malformedBodies')]
+    public function testAMalformedRequestIsABadRequest(string $data): void
+    {
+        $this->props();
+
+        $response = $this->send('POST', $this->url(self::NAME, 'react'), ['data' => $data]);
+
+        self::assertSame(Response::HTTP_BAD_REQUEST, $response->getStatusCode());
+        self::assertStringNotContainsString('data-live-props-value', (string) $response->getContent());
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function malformedBodies(): iterable
+    {
+        yield 'not JSON' => ['{"props": '];
+        yield 'props that are not a map' => ['{"props": "month"}'];
+        yield 'updates that are not a map' => ['{"props": {}, "updated": 3}'];
     }
 
     /**

@@ -53,7 +53,7 @@
         "symfony/http-kernel": "^8.2",
         "symfony/password-hasher": "^8.2",
         "symfony/rate-limiter": "^8.2",
-        "symfony/stimulus-bundle": "^3.8"
+        "symfony/stimulus-bundle": "^3.9"
     },
     "suggest": {
         "symfony/asset-mapper": "To serve the Stimulus controllers of the offline queue without a build step",

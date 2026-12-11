@@ -10,6 +10,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.3-alpha.
 
+### Security
+
+- Requires Symfony UX 3.9 (`symfony/stimulus-bundle`, `symfony/ux-live-component`, `symfony/ux-twig-component`), for its
+  hardening of the requests the components answer; earlier versions are no longer accepted, even where they are
+  optional: the conflict rises from 3.8.1 to 3.9.
+
 ### Changed
 
 - Requires `phil/doctrine-behaviours` 0.4.0-alpha, released beside this version; earlier versions are no longer

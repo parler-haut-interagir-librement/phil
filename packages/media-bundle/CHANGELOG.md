@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.5.0-alpha.
 
+### Security
+
+- Requires Symfony UX 3.9 (`symfony/ux-image`, `symfony/ux-twig-component`), for its hardening of the requests the
+  components answer; earlier versions are no longer accepted.
+
 ### Added
 
 - A PSR-3 logger, the last argument of `MediaLibrary`, the `logger` service in the bundle: a failed copy of

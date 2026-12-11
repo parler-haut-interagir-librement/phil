@@ -63,7 +63,7 @@
         "symfony/security-csrf": "^8.2",
         "symfony/translation": "^8.2",
         "symfony/twig-bundle": "^8.2",
-        "symfony/ux-twig-component": "^3.7",
+        "symfony/ux-twig-component": "^3.9",
         "twig/intl-extra": "^3.30",
         "twig/twig": "^3.31.1"
     },

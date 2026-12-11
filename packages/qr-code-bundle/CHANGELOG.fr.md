@@ -12,6 +12,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ### Sécurité
 
+- Exige Symfony UX 3.9 (`symfony/ux-twig-component`), pour son durcissement des requêtes auxquelles les composants
+  répondent ; les versions antérieures ne sont plus acceptées.
 - Exige `phil/qr-code` 0.1.2-alpha, qui vérifie les adresses d'un contenu courriel avec `phil/email-address` ; les
   versions antérieures ne sont plus acceptées.
 

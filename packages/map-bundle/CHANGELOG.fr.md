@@ -13,6 +13,9 @@ La prochaine version est la 0.2.2-alpha.
 
 ### Sécurité
 
+- Exige Symfony UX 3.9 (`symfony/stimulus-bundle`, `symfony/ux-leaflet-map`, `symfony/ux-map`,
+  `symfony/ux-twig-component`), pour son durcissement des requêtes auxquelles les composants répondent ; les versions
+  antérieures ne sont plus acceptées.
 - Exige `phil/geo` 0.1.2-alpha, dont les messages ne nomment plus l'adresse IP cherchée ; les versions antérieures ne
   sont plus acceptées.
 

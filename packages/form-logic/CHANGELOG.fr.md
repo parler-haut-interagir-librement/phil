@@ -13,6 +13,11 @@ La prochaine version est la 0.1.3-alpha.
 
 Développement seulement.
 
+### Sécurité
+
+- Exige Symfony UX 3.9 (`symfony/stimulus-bundle`), pour son durcissement des requêtes auxquelles les composants
+  répondent ; les versions antérieures ne sont plus acceptées.
+
 ### Modifié
 
 - Les dépendances de développement acceptent `phil/forms-bundle` 0.3, la version mineure de sa branche principale et
