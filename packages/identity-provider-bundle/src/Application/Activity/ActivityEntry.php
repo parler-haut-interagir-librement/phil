@@ -39,4 +39,14 @@ final readonly class ActivityEntry
 
         return \is_string($session) ? $session : null;
     }
+
+    /**
+     * The coarse name of the device, which the opening of a session records.
+     */
+    public function device(): ?string
+    {
+        $device = $this->fields['device'] ?? null;
+
+        return \is_string($device) ? $device : null;
+    }
 }

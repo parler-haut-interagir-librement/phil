@@ -11,13 +11,15 @@ use Phil\IdentityProviderBundle\Infrastructure\Routing\RouteLoader;
 use Phil\IdentityProviderBundle\Tests\Functional\App\TestKernel;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\MemoryActivity;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpKernel\KernelInterface;
 
 /**
  * The recent activity page, read from the application's own trail: a failed attempt, the sign-in with its device and
- * this session marked, a sensitive change, each in its group, the latest first; the account page links to it, and it
- * asks who you are first.
+ * this session marked, a sensitive change, each in its group, the latest first; signing out closes the session, whose
+ * device then comes from what its opening recorded; the account page links to it, and it asks who you are first, then
+ * a recent proof.
  */
 #[CoversClass(ActivityController::class)]
 #[CoversClass(RecentActivity::class)]
@@ -62,6 +64,34 @@ final class RecentActivityTest extends FunctionalTestCase
         self::assertStringContainsString('Account created', $items->eq(2)->text());
         self::assertStringContainsString('sensitive change', $items->eq(2)->text());
         self::assertSame('/account/sessions', $crawler->selectLink('Devices and sessions')->attr('href'));
+    }
+
+    public function testAClosedSessionKeepsTheDeviceItsOpeningRecorded(): void
+    {
+        $this->account();
+        $this->client->setServerParameter('HTTP_USER_AGENT', 'Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0');
+        $this->signIn();
+        $this->client->request('GET', '/logout');
+        $this->client->setServerParameter('HTTP_USER_AGENT', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36');
+        $this->signIn();
+
+        $items = $this->client->request('GET', '/account/activity')->filter('ol > li');
+
+        self::assertStringContainsString('Signed out', $items->eq(2)->text());
+        self::assertStringContainsString('— Firefox on Linux', $items->eq(2)->text());
+        self::assertStringContainsString('— Firefox on Linux', $items->eq(4)->text());
+        self::assertStringContainsString('— Chrome on Windows', $items->eq(1)->text());
+    }
+
+    public function testThePageAsksForARecentProof(): void
+    {
+        $this->account();
+        $this->signIn();
+        $this->service(MockClock::class, 'clock')->modify('+301 seconds');
+
+        $this->client->request('GET', '/account/activity');
+
+        self::assertResponseRedirects('/reauthenticate');
     }
 
     public function testAnAccountWithNothingToShowSaysSo(): void

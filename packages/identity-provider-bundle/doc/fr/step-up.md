@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=0e50e80cb4dc58d0727e91877599780ba626339f3dddfd494ea791361970a551 -->
+<!-- phil-dev source-sha256=171000b4d7679b489933e5d709b5af7f1c62c6c18565453811fed228d5ab2d55 -->
 # Réauthentification
 
 Les actions sensibles — changer l'adresse ou le mot de passe, ajouter ou retirer une clé d'accès, activer ou désactiver
 l'application d'authentification, de nouveaux codes de récupération, retirer un numéro de téléphone, fermer toutes les
-autres sessions, délier une identité fédérée — exigent une preuve récente de la méthode la plus forte du compte. Le
-bundle bâtit cela sur le mode sudo de Symfony Security 8.2.
+autres sessions, délier une identité fédérée — et la page d'activité récente exigent une preuve récente de la méthode la
+plus forte du compte. Le bundle bâtit cela sur le mode sudo de Symfony Security 8.2.
 
 ## Les preuves
 

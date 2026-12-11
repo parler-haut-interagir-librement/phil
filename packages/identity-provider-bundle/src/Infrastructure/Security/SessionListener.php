@@ -79,7 +79,7 @@ final readonly class SessionListener
         $this->tokens->setToken(null);
     }
 
-    #[AsEventListener(event: LogoutEvent::class)]
+    #[AsEventListener(event: LogoutEvent::class, priority: 8)]
     public function onLogout(LogoutEvent $event): void
     {
         $user = $event->getToken()?->getUser();

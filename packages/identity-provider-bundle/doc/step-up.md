@@ -2,8 +2,8 @@
 
 Sensitive actions — changing the address or the password, adding or removing a passkey, turning the authenticator
 application on or off, new recovery codes, removing a phone number, closing every other session, unlinking a federated
-identity — need a recent proof of the account's strongest method. The bundle builds this on the sudo mode of Symfony
-Security 8.2.
+identity — and the recent activity page need a recent proof of the account's strongest method. The bundle builds this on
+the sudo mode of Symfony Security 8.2.
 
 ## The proofs
 

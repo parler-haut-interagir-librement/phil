@@ -15,16 +15,20 @@ use Phil\IdentityProviderBundle\Application\Event\IdentityEventType;
 
 /**
  * The events {@see AuditBundleRecorder} wrote, read back from `phil/audit-bundle`: the rows of the segment whose actor
- * is the account, held to the current tenant by `AuditLog`. The payload is read only through the application's
- * `PayloadReader`, the inverse of its serializer; without one, each event comes with its action and instant alone.
+ * is the account, held to the current tenant by `AuditLog`. The payload is read through the application's
+ * `PayloadReader`, the inverse of its serializer, or else as JSON ({@see JsonPayloadReader}); a payload the reader
+ * cannot read leaves the event with its action and instant alone.
  */
 final readonly class AuditBundleActivityLog implements ActivityLog
 {
+    private PayloadReader $payloads;
+
     public function __construct(
         private AuditLog $log,
-        private ?PayloadReader $payloads = null,
+        ?PayloadReader $payloads = null,
         private string $segment = AuditBundleRecorder::SEGMENT,
     ) {
+        $this->payloads = $payloads ?? new JsonPayloadReader();
     }
 
     #[Override]
@@ -36,7 +40,7 @@ final readonly class AuditBundleActivityLog implements ActivityLog
             $type = IdentityEventType::tryFrom($row->facts->action ?? '');
 
             if ($type instanceof IdentityEventType) {
-                yield new ActivityEntry($type, $row->recordedAt, $this->payloads?->fields($row) ?? []);
+                yield new ActivityEntry($type, $row->recordedAt, $this->payloads->fields($row) ?? []);
             }
         }
     }

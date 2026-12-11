@@ -24,13 +24,13 @@ Turning the application off removes them.
 
 ## The second step
 
-When an account has a confirmed authenticator application, `SecondFactorListener` sends every request to
-`/two-factor` until the token holds a strong proof — `otp`, `hwk` or `mfa` —, whatever the first method was: a password,
-a sign-in link, a federated provider. The challenge page offers a code of the application, a recovery code and a
-passkey of the account. `OneTimeCodeAuthenticator` takes the code, authenticates the same account again with the proof
-`otp`, which Symfony Security 8.2 adds to the proofs the token already holds, and sends the person where they were
-going. Only routes named exactly stay reachable — the challenge, the code it posts, the sign-in with a passkey, and
-those of `open_routes` such as the logout route —, so that the person can sign out; no prefix opens a route, not even
-the underscore of the profiler's, which an application lists in `open_routes` in development if it wants the toolbar.
+When an account has a confirmed authenticator application, `SecondFactorListener` sends every request to `/two-factor`
+until the token holds a strong proof — `otp`, `sms`, `hwk`, `swk` or `mfa` —, whatever the first method was: a password,
+a sign-in link, a federated provider. The challenge page offers a code of the application, a recovery code and a passkey
+of the account. `OneTimeCodeAuthenticator` takes the code, authenticates the same account again with the proof `otp`,
+which Symfony Security 8.2 adds to the proofs the token already holds, and sends the person where they were going. Only
+routes named exactly stay reachable — the challenge, the code it posts, the sign-in with a passkey, and those of
+`open_routes` such as the logout route —, so that the person can sign out; no prefix opens a route, not even the
+underscore of the profiler's, which an application lists in `open_routes` in development if it wants the toolbar.
 
 The firewall's `login_throttling` applies to `OneTimeCodeAuthenticator` like to any authenticator.
