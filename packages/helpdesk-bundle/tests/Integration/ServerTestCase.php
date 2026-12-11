@@ -17,7 +17,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The help desk on a real server, read from the environment: its table and those of the conversations created, a request
- * opened, answered, assigned and resolved, the queues read by page and filter, the moments in UTC, and the erasure.
+ * opened, answered, assigned and resolved, the queues read by page and filter, the moments in UTC, and the erasure; a
+ * conversation adopted as a request and answered by mail.
  */
 abstract class ServerTestCase extends TestCase
 {
@@ -39,7 +40,7 @@ abstract class ServerTestCase extends TestCase
 
         $this->connection = DriverManager::getConnection(new DsnParser(['mysql' => 'pdo_mysql', 'postgresql' => 'pdo_pgsql', 'postgres' => 'pdo_pgsql'])->parse($url));
 
-        foreach ([HelpdeskTables::TICKET, ConversationTables::BLOCK, ConversationTables::RECEPTION, ConversationTables::MESSAGE, ConversationTables::PARTICIPANT, ConversationTables::CONVERSATION] as $table) {
+        foreach ([HelpdeskTables::MAIL, HelpdeskTables::TICKET, ConversationTables::BLOCK, ConversationTables::RECEPTION, ConversationTables::MESSAGE, ConversationTables::PARTICIPANT, ConversationTables::CONVERSATION] as $table) {
             $this->connection->executeStatement('DROP TABLE IF EXISTS '.$table);
         }
 
@@ -76,5 +77,23 @@ abstract class ServerTestCase extends TestCase
 
         self::assertSame(1, $desk->tickets->forget(Desk::id('ada')));
         self::assertNull($desk->tickets->find($first)?->requester());
+    }
+
+    public function testAnAdoptedRequestIsAnsweredByMail(): void
+    {
+        $desk = new Desk(['billing'], connection: $this->connection);
+        $chat = $desk->conversations->startOpen(Desk::id('visitor-1'), null, 'Are you open on Sunday?');
+        $ticket = $desk->helpdesk->adopt($chat->id, Desk::id('visitor-1'), Desk::queue('billing'));
+        $desk->helpdesk->reply($chat->id, Desk::id('agent-1'), 'Yes, from noon.');
+        $desk->helpdesk->noteMail($chat->id, '<Reply-1@Desk.example>');
+        $desk->helpdesk->noteMail($desk->open('bob'), 'reply-1@desk.example');
+
+        $answered = $desk->helpdesk->answerByMail(Desk::id('visitor-1'), 'Thanks!', 'answer-1@mail.example', null, ['other@mail.example', 'REPLY-1@desk.example']);
+
+        self::assertSame($ticket->conversation->value, $answered?->conversation->value);
+        self::assertSame(Status::Open, $answered->status());
+        self::assertCount(3, $desk->conversations->messages($chat->id, 10));
+        self::assertSame($chat->id->value, $desk->helpdesk->ofMail('answer-1@mail.example')?->conversation->value);
+        self::assertCount(2, $this->connection->fetchFirstColumn('SELECT message_id FROM '.HelpdeskTables::MAIL));
     }
 }

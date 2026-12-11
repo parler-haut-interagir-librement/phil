@@ -15,8 +15,10 @@
 |---|---|
 | `Domain\Model\Ticket` | A request: its conversation, queue, status, requester, assignee and moments |
 | `Domain\ValueObject\QueueName` | The name of a queue |
+| `Domain\ValueObject\MessageId` | The identifier of an email, from its headers |
 | `Domain\Ticket\Status` | `New`, `Open`, `Waiting`, `Resolved` or `Closed` |
-| `Domain\Repository\TicketRepository` | The store |
+| `Domain\Repository\TicketRepository` | The store of the requests |
+| `Domain\Repository\MailThreadRepository` | The store of the request each email belongs to |
 | `Domain\Exception\HelpdeskException` | What every failure of the help desk is |
 | `Domain\Exception\InvalidQueue` | A malformed or undeclared queue |
 | `Domain\Exception\TicketNotFound` | A request that does not exist or is not for the person asking |
@@ -27,7 +29,7 @@
 
 | Class | Role |
 |---|---|
-| `Application\Helpdesk` | The entry point: open, answer, withdraw, the desk, reply, canned replies, assign, move, transitions |
+| `Application\Helpdesk` | The entry point: open, adopt, answer, withdraw, the desk, reply, canned replies, assign, move, transitions, the mails of a request |
 | `Application\TicketWorkflow` | The state machine `phil_helpdesk_ticket` and its marking store |
 | `Application\Queues`, `Queue` | The queues of the configuration |
 | `Application\CannedReply` | A canned reply offered: its identifier and label |
@@ -40,17 +42,19 @@
 
 | Class | Role |
 |---|---|
-| `Infrastructure\Doctrine\HelpdeskTables` | The table, added to a `Schema` |
-| `Infrastructure\Doctrine\DbalTicketRepository` | The DBAL store |
-| `Infrastructure\Doctrine\SchemaListener` | Adds the table to the schema the ORM generates |
+| `Infrastructure\Doctrine\HelpdeskTables` | The tables, added to a `Schema` |
+| `Infrastructure\Doctrine\DbalTicketRepository` | The DBAL store of the requests |
+| `Infrastructure\Doctrine\DbalMailThreadRepository` | The DBAL store of the mails |
+| `Infrastructure\Doctrine\SchemaListener` | Adds the tables to the schema the ORM generates |
 | `Infrastructure\Security\RoleQueueAccess` | The agents of a queue by role |
 | `Infrastructure\Twig\TwigCannedReplies` | The canned replies of the configuration |
-| `Infrastructure\Twig\HelpdeskExtension` | `phil_helpdesk_kit()` and `phil_helpdesk_name()` |
+| `Infrastructure\Twig\HelpdeskExtension` | `phil_helpdesk_kit()`, `phil_helpdesk_name()` and `phil_helpdesk_link()` |
 | `Infrastructure\Twig\KitComponents` | The names of the recipes of the kit |
 | `Infrastructure\Http\RequesterController` | The requesters' pages |
 | `Infrastructure\Http\AgentController` | The agents' desk, also grafted on EasyAdmin |
 | `Infrastructure\Http\PageQuery` | The page of a list, read from the query string by `#[MapQueryString]` within its bounds |
 | `Infrastructure\Http\HelpdeskRequest` | The stateless CSRF check of the forms |
+| `Infrastructure\Http\TicketLinks` | The absolute link to a request for the person a mail goes to |
 | `Infrastructure\EasyAdmin\HelpdeskAdmin` | The link of a dashboard's menu, and the routes and layout inside a back office |
 | `Infrastructure\Notifications\NotifyAssignee` | Notifies an agent of a request assigned to them |
 | `Infrastructure\Privacy\HelpdeskPrivacy` | The export and the erasure |

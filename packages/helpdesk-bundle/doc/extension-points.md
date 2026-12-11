@@ -42,10 +42,12 @@ phil/conversation-bundle: the requesters and the agents are participants of the 
 application's event dispatcher: `workflow.phil_helpdesk_ticket.guard.<transition>` to hold a transition,
 `…completed.<transition>` to follow one. See [Requests](requests.md#the-workflow).
 
-## `TicketRepository`
+## `TicketRepository` and `MailThreadRepository`
 
-The store, in `Phil\HelpdeskBundle\Domain\Repository`, with its DBAL implementation. Another store implements it and
-is aliased to it; it keeps the moments in UTC and reads the queues latest change first.
+The stores of the requests and of their mails, in `Phil\HelpdeskBundle\Domain\Repository`, each with its DBAL
+implementation. Another store implements one and is aliased to it. The store of the requests keeps the moments in UTC
+and reads the queues latest change first; the store of the mails keeps the first request of a mail noted twice, and
+gives back the request of the first identifier it knows, in the order asked.
 
 ## Events
 

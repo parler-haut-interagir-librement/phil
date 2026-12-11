@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3a65fde8db7ca99d83b78a84d1ddaca3d8fdf078aa2656d739b9ed27914d0b3d -->
+<!-- phil-dev source-sha256=1f7bf90bb9b16a430299890b725f501c4bda920442400505056e7a4fe58fd5b6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,24 @@ Tous les changements notables de `phil/helpdesk-bundle` sont consignés dans ce 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+### Ajouté
+
+- `Helpdesk::adopt()` prend comme demande une conversation qui existe déjà, sans rien recopier — le relais hors ligne de
+  phil/live-chat l'appelle — ; le demandeur doit prendre part à la conversation.
+- Les réponses par courriel (VA22) : `noteMail()` note le `Message-ID` de chaque courriel d'une demande dans la nouvelle
+  table `phil_helpdesk_mail`, `ofMail()` trouve la demande à laquelle un courriel répond par `In-Reply-To`, puis par la
+  plus récente de ses `References`, et `answerByMail()` ajoute la réponse comme celle du demandeur, une fois par
+  courriel. Lancez `doctrine:migrations:diff` pour créer la table.
+- `TicketLinks` et la fonction Twig `phil_helpdesk_link()` (VA23) : le lien absolu vers une demande pour la personne à
+  qui va un courriel, la page du demandeur ou celle des agents.
+
+### Modifié
+
+- `Helpdesk` reçoit le dépôt des courriels, `MailThreadRepository`, après l'indicateur de `workflow.announce` ; sans
+  lui, aucun courriel n'est rattaché. `HelpdeskExtension` reçoit `TicketLinks` après l'annuaire des participants.
+
+## 0.1.3-alpha - 2026-12-08
 
 ### Sécurité
 

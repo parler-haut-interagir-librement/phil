@@ -39,6 +39,9 @@ between requests and are safe in a long-running worker.
 | The desk grafted on the dashboards of EasyAdmin | Implemented and tested |
 | The notification of an assignment through `phil/notifications-bundle` | Implemented and tested |
 | The export and the erasure of a member's requests through `phil/privacy-bundle` | Implemented and tested |
+| A conversation started elsewhere adopted as a request, nothing copied, as phil/live-chat's offline hand-off does | Implemented and tested |
+| Replies by email found by `In-Reply-To` or `References`, answered once per mail | Implemented and tested |
+| The absolute link to a request for the person a mail goes to, requester or agent | Implemented and tested |
 | An adapter of `CannedReplies` to the content templates of the application | Through the port, by the application |
 | The Flex recipe: the bundle, a queue and the routes | Written in `recipe/0.1`, for the recipes repository of PHIL |
 
