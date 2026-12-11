@@ -1,0 +1,1 @@
+<schedule><conference><title>Con</title><time_zone_name>America/Toronto</time_zone_name></conference><day index="1"><room name="Hall A"><event guid="a1" id="1"><date>2026-07-04T10:00:00-04:00</date><duration>00:45</duration><room>Hall A</room><title>Opening</title><persons><person id="1">Ada</person></persons></event></room></day></schedule>

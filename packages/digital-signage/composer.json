@@ -1,0 +1,59 @@
+{
+    "name": "phil/digital-signage",
+    "description": "Event screens as full-screen web pages: now and next by room from a frab schedule, shifts on duty and to fill, announcements, live by Mercure, offline.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "digital-signage",
+        "kiosk",
+        "frab",
+        "schedule",
+        "shifts",
+        "mercure",
+        "pwa"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-dom": "*",
+        "ext-libxml": "*",
+        "ext-mbstring": "*",
+        "phil/pwa-bundle": "^0.1@dev",
+        "psr/clock": "^1.0"
+    },
+    "require-dev": {
+        "phil/shifts": "^0.1@dev",
+        "phpunit/phpunit": "^13.4",
+        "symfony/clock": "^8.2",
+        "symfony/mercure": "^0.10"
+    },
+    "suggest": {
+        "phil/shifts": "To read the coverage of shift rosters as posts, through RosterPosts",
+        "symfony/mercure": "To tell the screens at once that their content changed, through MercureScreenUpdates"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\DigitalSignage\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\DigitalSignage\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

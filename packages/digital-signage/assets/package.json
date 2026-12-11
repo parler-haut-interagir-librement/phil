@@ -1,0 +1,24 @@
+{
+    "name": "@phil/digital-signage",
+    "description": "The screen controller reloads a signage page when its content changes, ticks its clock and shows when it was last updated while it is offline",
+    "version": "0.1.0",
+    "license": "MIT",
+    "type": "module",
+    "main": "src/screen_controller.js",
+    "symfony": {
+        "controllers": {
+            "screen": {
+                "main": "src/screen_controller.js",
+                "webpackMode": "eager",
+                "fetch": "eager",
+                "enabled": true
+            }
+        },
+        "importmap": {
+            "@hotwired/stimulus": "^3.0"
+        }
+    },
+    "peerDependencies": {
+        "@hotwired/stimulus": "^3.0"
+    }
+}

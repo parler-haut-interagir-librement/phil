@@ -1,0 +1,29 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `phil/digital-signage` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.0-alpha - 2026-12-15
+
+### Added
+
+- `FrabReader` reads a frab schedule, `schedule.xml` or `schedule.json`, into a `Programme` of rooms and talks: within
+  8 MiB, 200 rooms, 5,000 events and 50 persons an event, a schedule out of bounds refused whole with
+  `InvalidProgramme`, an XML document type refused before parsing; fuzz target `digital-signage-frab`.
+- `NowAndNext` gives each room its talk under way and the next one.
+- `Post`, `CoverageBoard` and `Coverage`: the posts under way and those to fill, critical first, within a look-ahead
+  window; `RosterPosts` reads phil/shifts rosters as posts, with the names `VolunteerNames` allows.
+- `Announcement` and `AnnouncementBoard`: messages by screen and time window, the urgent ones taking over a screen.
+- `Screen`, its `Zone`s, and `ScreenComposer`, which makes a `Snapshot` from the sources the zones need, with its
+  refresh time and its version.
+- `ScreenPage` writes the page of a screen, every text escaped, its words in `ScreenTexts`; the Stimulus controller
+  `phil--digital-signage--screen` reloads it when due or told, ticks the clock and shows when it was last updated
+  while offline.
+- `MercureScreenUpdates` and `ScreenBroadcaster` tell a screen only when its version changed, with no personal data
+  in the update; `ScreenPrecache` adds the screens' pages to the precache list of phil/pwa-bundle.
+- The package skeleton: `composer.json`, `phil-dev.php` and `composer-dependency-analyser.php`.
+- The documentation in `doc/`, one file per topic, indexed by the README.
+- `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.
