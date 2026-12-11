@@ -1,0 +1,11 @@
+# Les phrases de phil/currency-display. Une application les reformule par ses propres traductions de ces clés dans le
+# domaine phil_currency_display : %indicative% est le prix converti, %date% le jour du taux, %sale% le prix facturé et
+# %source% le nom d'une source que le paquet ne connaît pas.
+phil_currency_display:
+    indicative:
+        bank_of_canada: 'environ %indicative% au taux du %date% de la Banque du Canada'
+        european_central_bank: 'environ %indicative% au taux du %date% de la Banque centrale européenne'
+        other: 'environ %indicative% au taux du %date% (%source%)'
+    menu:
+        label: Devise
+        submit: Afficher les prix

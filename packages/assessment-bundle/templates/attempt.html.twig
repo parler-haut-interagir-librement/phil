@@ -1,0 +1,41 @@
+{#
+ # An attempt, a plain form that works without JavaScript: every question on one page, the time left by the server's
+ # clock above them. With JavaScript, the timer controller counts the time down where it is shown, and says it aloud only
+ # at a few moments, through a status region of its own; at zero it sends the attempt, which the server would close
+ # anyway. Nothing on the page tells an expected answer before the answer is final.
+ #
+ # Variables: view, refused, token.
+ #}
+{% extends assessment_layout %}
+{%- set domain = 'phil_assessment' -%}
+{%- set timer = 'phil--assessment-bundle--timer' -%}
+{% block title %}{{ view.title }}{% endblock %}
+{% block content %}
+<section class="phil-assessment isStack" lang="{{ app.request.locale|default('en') }}">
+    <h1>{{ view.title }}</h1>
+    {%- if refused is not null %}
+    <p class="isAlert isWarning" role="alert">{{ refused|trans({}, domain) }}</p>
+    {%- endif %}
+    <form id="phil-assessment-form" class="phil-assessment__form isStack" method="post" action="{{ path('phil_assessment_answer', {id: view.attempt.id}) }}" novalidate
+        {%- if view.secondsLeft is not null %} data-controller="{{ timer }}" data-{{ timer }}-seconds-value="{{ view.secondsLeft }}" data-{{ timer }}-messages-value="{{ {10: 'attempt.announce.minutes'|trans({'%count%': 10}, domain), 5: 'attempt.announce.minutes'|trans({'%count%': 5}, domain), 1: 'attempt.announce.minutes'|trans({'%count%': 1}, domain), 0: 'attempt.announce.ended'|trans({}, domain)}|json_encode }}"{% endif %}>
+        <input type="hidden" name="_token" value="{{ token }}">
+        {%- if view.secondsLeft is not null %}
+        <p class="phil-assessment__timer">
+            {{ 'attempt.time_left'|trans({}, domain) }}
+            <time data-{{ timer }}-target="display" datetime="PT{{ view.secondsLeft }}S">{{ '%d:%02d'|format(view.secondsLeft // 60, view.secondsLeft % 60) }}</time>
+            <span class="isMuted">({{ 'attempt.deadline'|trans({'%time%': view.attempt.deadline|date('H:i')}, domain) }})</span>
+        </p>
+        <p class="isVisuallyHidden" role="status" data-{{ timer }}-target="announcer"></p>
+        {%- endif %}
+        {%- for item in view.items %}
+        {{ include('@PhilAssessment/_question.html.twig', {item: item, interactive: view.isInteractive(), ended: false}) }}
+        {%- endfor %}
+        <div class="isCluster">
+            {%- if not view.isInteractive() %}
+            <button type="submit" name="action" value="save" class="isSecondary">{{ 'attempt.save'|trans({}, domain) }}</button>
+            {%- endif %}
+            <button type="submit" name="action" value="submit" data-{{ timer }}-target="submit">{{ 'attempt.submit'|trans({}, domain) }}</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

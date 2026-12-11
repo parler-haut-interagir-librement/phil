@@ -1,0 +1,48 @@
+{
+    "name": "phil/assessment",
+    "description": "Run quizzes and exams: question types, interactive or deferred feedback, certainty-based marking, a versioned question bank and per-person accommodations.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "assessment",
+        "quiz",
+        "question-bank",
+        "certainty-based-marking",
+        "grading",
+        "lms"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-mbstring": "*",
+        "phil/import-wizard": "^0.2@dev"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.4"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\Assessment\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\Assessment\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

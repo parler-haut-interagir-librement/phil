@@ -1,0 +1,1 @@
+{"format":"phil-assessment/1","questions":[{"id":"s","type":"short_answer","stem":"S","patterns":[{"pattern":"a*b*c","percent":50},{"pattern":"abc"}],"partial_credit":"per_part"},{"id":"o","type":"ordering","stem":"O","items":[{"id":"1","text":"A"},{"id":"2","text":"B"}]},{"id":"e","type":"essay","stem":"E"},{"id":"t","type":"true_false","stem":"T","correct":false}]}

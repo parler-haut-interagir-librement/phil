@@ -1,0 +1,40 @@
+{#
+ # The result of an attempt that ended: why it ended, the total, the pass, and each question with its mark, the steps
+ # that explain it, its feedback and its expected answers.
+ #
+ # Variables: view.
+ #}
+{% extends assessment_layout %}
+{%- set domain = 'phil_assessment' -%}
+{%- set result = view.result -%}
+{% block title %}{{ view.title }}{% endblock %}
+{% block content %}
+<section class="phil-assessment isStack" lang="{{ app.request.locale|default('en') }}">
+    <h1>{{ view.title }}</h1>
+    <p><span class="isBadge">{{ ('assessment.end.' ~ view.attempt.endReason.value)|trans({}, domain) }}</span></p>
+    <p class="phil-assessment__total">{{ 'result.total'|trans({'%mark%': result.total.toString(), '%maximum%': result.maximum.toString()}, domain) }}</p>
+    {%- if result.pending %}
+    <p class="isAlert isInfo" role="status">{{ 'result.pending'|trans({}, domain) }}</p>
+    {%- elseif result.passed is not null %}
+    <p class="isAlert {{ result.passed ? 'isSuccess' : 'isWarning' }}" role="status">{{ (result.passed ? 'result.passed' : 'result.not_passed')|trans({}, domain) }}</p>
+    {%- endif %}
+    {%- for item in view.items %}
+    {%- set mark = result.items[loop.index0] %}
+    <article class="phil-assessment__result isCard">
+        <h2>{{ item.position + 1 }}. {{ item.stem }}</h2>
+        <p>{{ mark.isPending() ? 'result.mark_pending'|trans({}, domain) : 'result.mark'|trans({'%mark%': mark.mark.toString(), '%maximum%': mark.maximum.toString()}, domain) }}</p>
+        <ul>
+            {%- for step in mark.steps %}
+            <li>{{ ('step.' ~ step.code)|trans(step.parameters|reduce((carry, value, key) => carry|merge({('%' ~ key ~ '%'): value}), {}), domain) }}</li>
+            {%- endfor %}
+        </ul>
+        {%- if item.feedback is not null and item.feedback.text is not empty %}
+        <p>{{ item.feedback.text }}</p>
+        {%- endif %}
+        {%- if item.solution is not empty %}
+        {{ include('@PhilAssessment/_solution.html.twig', {item: item}) }}
+        {%- endif %}
+    </article>
+    {%- endfor %}
+</section>
+{% endblock %}

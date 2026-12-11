@@ -1,0 +1,32 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `phil/accounting-export-bundle` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.0-alpha - 2026-12-15
+
+### Added
+
+- The package is named `phil/accounting-export-bundle`, under the namespace `Phil\AccountingExportBundle\`: it depends
+  on phil/commerce-bundle and is a Symfony bundle. Its skeleton was named `phil/accounting-export`, never published.
+- `Payout`: a deposit of the payment processor, its day and its amount, with the `Activity` it settles — sales and
+  refunds before their taxes, with each tax by rate code, fees, gift cards sold —; `expected()`, what the activity adds
+  up to.
+- `PayoutJournal`: one balanced entry per payout — the deposit, the sales, the refunds, each tax net of its refunds,
+  the fees, the gift cards, and the difference between the deposit and its activity —, one posting per account, none
+  at zero.
+- `ChartOfAccounts`, `Account`, `JournalEntry`, which never holds an entry that does not balance, and `Posting`.
+- `AccountingExporter`: the entries of the payouts of a period, in a format by its name; `PayoutSource`, which the
+  application implements; `JournalFormat`, with `CsvJournalFormat`, defused against formulas, `BeancountJournalFormat`
+  and `LedgerJournalFormat`.
+- `ReceiptActivity`: a receipt of phil/commerce-bundle as a sale, a credit note as a refund.
+- The command `phil:accounting:export`.
+- `AccountingExportExceptionInterface` and `InvalidEntry`.
+- The configuration `source` and `accounts`.
+- The fuzz target `accounting-csv`.
+- The package skeleton: `composer.json`, `phil-dev.php` and `composer-dependency-analyser.php`.
+- The documentation in `doc/`, one file per topic, indexed by the README.
+- `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.

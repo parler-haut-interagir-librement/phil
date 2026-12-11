@@ -1,0 +1,45 @@
+{
+    "name": "phil/json-canvas",
+    "description": "Read and write JSON Canvas 1.0 files as Obsidian writes them: unknown fields kept, ids and edges checked.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "canvas",
+        "json-canvas",
+        "obsidian",
+        "whiteboard"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-sodium": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.4"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\JsonCanvas\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\JsonCanvas\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

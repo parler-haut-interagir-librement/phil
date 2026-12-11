@@ -1,0 +1,45 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `phil/assessment-bundle` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.0-alpha - 2026-12-15
+
+### Added
+
+- `AssessmentTables` and `AssessmentSchemaListener`: the versions of the questions and stimuli, the assessments, the
+  accommodations and the attempts in five tables added to the schema the ORM generates, keys and identifiers compared
+  byte by byte on MySQL and MariaDB.
+- `DbalQuestionBankRepository`, `DbalAssessmentRepository` and `DbalAttemptRepository`: a version written once, an
+  attempt written over its revision so that two requests never overwrite each other, and added under its number among
+  the person's attempts, unique with the assessment and the person, so that two requests that start one at once never
+  add two.
+- `Attempts`: an attempt started or resumed within the attempts allowed, never more even when two requests start one at
+  once (the second resumes the attempt the first added), with the person's accommodation, its answers
+  recorded as the behaviour says, empty answers skipped and refused ones said by position — a choice left out of the
+  draw of the attempt among them —, closed at the server's deadline after its grace.
+- `Marking` and `BankAdministration`: attempts marked, essays marked by hand, the ended attempts and the statistics of
+  the questions; documents of the exchange format imported as new versions, CSV files of questions previewed then
+  imported through phil/import-wizard with the refused rows to correct, 1 MiB, 500 rows and 32 cells a row at most: a
+  file sent never read past 1 MiB and one byte, a larger one refused with 413 and an incomplete one with 422 before it
+  is read, each refusal translated.
+- `AttemptPresenter`, `AttemptView` and `ItemView`: what the screens show, the expected answers and the feedback only
+  once an answer is final.
+- The attempt screens in Twig, plain forms without JavaScript, keyboard first, with the classes of the PHIL UX kit, each
+  page in the layout `layout.html.twig` or the application's own named by `phil_assessment.layout`; the Stimulus timer
+  that counts the server's time down and says it aloud only at 10, 5 and 1 minutes and at the end.
+- The markers' pages and the administration of the bank: results, statistics, essays, versions, imports and
+  accommodations.
+- `AssessmentVoter`, `AssessmentGuard` and `CsrfProtectionPass`: who takes, answers, sees the results, marks and
+  manages; a CSRF token on every form; the pages refused without CSRF protection or Security.
+- `AssessmentPrivacy`: a person's attempts and accommodations exported and erased through the contracts of
+  phil/privacy-bundle.
+- `phil:assessment:import`, the translations in English and French, every count with a form for zero, and the Flex
+  recipe.
+- The browser test of the screens at 375 pixels, with axe-core and the stylesheet of the PHIL UX kit.
+- The documentation in `doc/`: installation, configuration, attempt screens, marking and administration, storage and
+  privacy, extension points, testing and reference.
+- `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.

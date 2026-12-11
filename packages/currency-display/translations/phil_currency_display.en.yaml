@@ -1,0 +1,11 @@
+# The sentences of phil/currency-display. An application rewords them with its own translations of these keys in the
+# phil_currency_display domain: %indicative% is the converted price, %date% the day of the rate, %sale% the price
+# charged and %source% the name of a source the package does not know.
+phil_currency_display:
+    indicative:
+        bank_of_canada: 'about %indicative% at the Bank of Canada rate of %date%'
+        european_central_bank: 'about %indicative% at the European Central Bank rate of %date%'
+        other: 'about %indicative% at the %source% rate of %date%'
+    menu:
+        label: Currency
+        submit: Show prices

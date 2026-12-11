@@ -1,0 +1,3 @@
+# The indicative prices of phil/currency-display: the Bank of Canada's rates, cached for the day in cache.app, and the
+# currencies CAD, USD and EUR in the menu. See vendor/phil/currency-display/doc/configuration.md for every option.
+phil_currency_display: ~

@@ -1,0 +1,57 @@
+{#
+ # The administration of the bank: the latest version of each question, the assessments, and the imports of a document
+ # of the exchange format or of a CSV file of questions.
+ #
+ # Variables: questions, assessments, page, token.
+ #}
+{% extends assessment_layout %}
+{%- set domain = 'phil_assessment' -%}
+{% block title %}{{ 'bank.title'|trans({}, domain) }}{% endblock %}
+{% block content %}
+<section class="phil-assessment isStack" lang="{{ app.request.locale|default('en') }}">
+    <h1>{{ 'bank.title'|trans({}, domain) }}</h1>
+    <h2>{{ 'bank.assessments'|trans({}, domain) }}</h2>
+    <ul>
+        {%- for assessment in assessments %}
+        <li><a href="{{ path('phil_assessment_bank_assessment', {id: assessment.id}) }}">{{ assessment.title }}</a> · <a href="{{ path('phil_assessment_grading', {assessment: assessment.id}) }}">{{ 'bank.results'|trans({}, domain) }}</a></li>
+        {%- else %}
+        <li>{{ 'bank.no_assessment'|trans({}, domain) }}</li>
+        {%- endfor %}
+    </ul>
+    <h2>{{ 'bank.questions'|trans({}, domain) }}</h2>
+    <table>
+        <thead>
+            <tr><th scope="col">{{ 'bank.identifier'|trans({}, domain) }}</th><th scope="col">{{ 'bank.type'|trans({}, domain) }}</th><th scope="col">{{ 'bank.version'|trans({}, domain) }}</th><th scope="col">{{ 'bank.stem'|trans({}, domain) }}</th></tr>
+        </thead>
+        <tbody>
+            {%- for question in questions %}
+            <tr>
+                <td><a href="{{ path('phil_assessment_bank_question', {id: question.id}) }}">{{ question.id }}</a></td>
+                <td>{{ ('type.' ~ question.type().value)|trans({}, domain) }}</td>
+                <td>{{ question.version }}</td>
+                <td>{{ question.stem|length > 80 ? question.stem|slice(0, 79) ~ '…' : question.stem }}</td>
+            </tr>
+            {%- else %}
+            <tr><td colspan="4">{{ 'bank.no_question'|trans({}, domain) }}</td></tr>
+            {%- endfor %}
+        </tbody>
+    </table>
+    <nav class="isCluster">
+        {%- if page > 1 %}
+        <a href="{{ path('phil_assessment_bank', {page: page - 1}) }}">{{ 'bank.previous'|trans({}, domain) }}</a>
+        {%- endif %}
+        {%- if questions|length == 100 %}
+        <a href="{{ path('phil_assessment_bank', {page: page + 1}) }}">{{ 'bank.next'|trans({}, domain) }}</a>
+        {%- endif %}
+    </nav>
+    <h2>{{ 'bank.import'|trans({}, domain) }}</h2>
+    <form method="post" action="{{ path('phil_assessment_bank_import') }}" enctype="multipart/form-data" class="isStack">
+        <input type="hidden" name="_token" value="{{ token }}">
+        <label for="phil-assessment-file">{{ 'bank.csv_file'|trans({}, domain) }}</label>
+        <input id="phil-assessment-file" type="file" name="file" accept=".csv,text/csv">
+        <label for="phil-assessment-document">{{ 'bank.document'|trans({}, domain) }}</label>
+        <textarea id="phil-assessment-document" name="document" rows="8"></textarea>
+        <button type="submit">{{ 'bank.import_submit'|trans({}, domain) }}</button>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,58 @@
+<!-- phil-dev source-sha256=db3fb3e0a7a57076d9a5ee88dbc6e92c0147845d00ac941a6c5e61c5cf2df4e6 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/assessment` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.0-alpha - 2026-12-15
+
+### Ajouté
+
+- `Question`, `Stimulus`, `QuestionType`, `PartialCredit`, `Choice` et `Answer` : une version d'une question avec son
+  énoncé, son interaction, sa rétroaction, son stimulus partagé et jusqu'à 20 étiquettes, des identifiants de 64
+  caractères au plus et des textes bornés.
+- Les neuf interactions, le vocabulaire de QTI 3.0 servant de liste de contrôle : un choix ou plusieurs parmi 2 à 50,
+  vrai ou faux, une réponse courte comparée à 1 à 20 motifs avec `*` et leur pourcentage, un nombre décimal dans une
+  tolérance, 2 à 30 prémisses appariées à des cibles, 2 à 30 éléments mis en ordre, un texte de 1 à 30 trous, et une
+  dissertation notée à la main. Chacune lit une réponse ou la refuse avec un code court, la note de façon déterministe
+  avec les étapes qui expliquent la note, et montre les options sans les réponses attendues, les cibles et les éléments
+  dans l'ordre du germe de la tentative et jamais dans le bon ordre.
+- Un choix unique qui tire ses choix : `draw` choix par tentative, le bon et des mauvais tirés par le germe de la
+  tentative, dans l'ordre de l'autrice ; `answerShown()` refuse un choix que la tentative n'a pas montré, et
+  `drawShortfall()` signale une réserve plus petite que le tirage.
+- Le crédit partiel déclaré par type : tout ou rien, par partie, bonnes moins mauvaises.
+- `Decimal` et `Fraction` : points, tolérances, pénalités et parts exacts, jamais des nombres à virgule flottante,
+  chaque note arrondie une seule fois, la moitié loin de zéro, au millionième.
+- `Behaviour`, `Certainty`, `Assessment`, `AssessmentItem` et `Accommodation` : notation différée ou interactive, 1 à 10
+  essais moyennant une pénalité, notation selon la certitude à 1, 2 ou 3 fois les points et à 0, −2 ou −6 fois ceux-ci,
+  1 à 500 questions, une limite de temps, des tentatives et une note de passage ; le temps supplémentaire et les essais
+  supplémentaires d'une personne.
+- `QuestionRepository`, `InMemoryQuestionRepository` et `QuestionBank` : la banque versionnée, une question corrigée
+  devenant la version suivante de la même question, une question d'un autre type refusée, une question qui ne diffère
+  pas n'ajoutant rien.
+- `Attempt` : les versions des questions et des stimuli, le comportement, la note de passage, les essais et l'échéance
+  gardés au départ ; les réponses enregistrées jusqu'à la fin, refusées après l'échéance du serveur et son délai de
+  grâce ; la fin et sa raison gardées — envoyée, temps écoulé, arrêt adaptatif — ; les dissertations notées à la main
+  une fois la tentative terminée.
+- `Grader`, `AttemptResult` et `ItemResult` : les notes expliquées pas à pas, le total, le total le plus élevé, les
+  réponses qui attendent une personne et la réussite.
+- `ItemStatistics` et `QuestionStatistics` : la facilité et la discrimination de chaque version d'une question, en
+  lecture seule, et les questions qui distinguent trop peu.
+- `DistractorAnalysis`, `DistractorTable` et `ChoiceCount` : pour chaque question à choix ou de type vrai ou faux, les
+  choix des 27 % forts et des 27 % faibles, classés sans la note de cette question, le premier essai d'une tentative
+  interactive, et les mauvais choix qui attirent plus le groupe fort.
+- `AssessmentDocument`, `QuestionFormat`, `AssessmentFormat` et `AttemptFormat` : le format d'échange
+  `phil-assessment/1` et la tentative stockée, lus dans 4 Mio et une profondeur de 32 avec le chemin de chaque faute,
+  réécrits à l'identique.
+- `QuestionImportProfile`, `QuestionRowRule` et `QuestionImportTarget` : le fichier CSV de questions par
+  phil/import-wizard, chaque ligne que la banque refuserait refusée dans la simulation avec sa cellule, les lignes
+  importées enregistrées comme nouvelles versions ; `QuestionImportProfile::limits()`, un fichier de 1 Mio, 500 lignes
+  et 32 cellules au plus, pour que la mémoire prise par la lecture d'un fichier reste bornée.
+- Les cibles de fuzzing du format d'échange et du fichier CSV de questions, et le banc d'essai de la notation, de la
+  lecture et des statistiques.
+- La documentation dans `doc/` : installation, questions, notation, banque et tentatives, format d'échange, import CSV,
+  points d'extension, tests et référence.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.

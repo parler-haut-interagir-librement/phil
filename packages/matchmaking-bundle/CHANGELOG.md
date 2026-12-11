@@ -1,0 +1,58 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `phil/matchmaking-bundle` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.0-alpha - 2026-12-15
+
+### Added
+
+- `Matchmaking`, the service: `draft()`, `submit()`, `edit()`, `extend()` and `close()` a search for partners as one
+  kind of `phil/listings` listing; `search()` finds the visible ones whose criteria meet the wanted ones and whose
+  place the searcher admits, newest first, never the searcher's own, a blocked author's, or one whose minimum age the
+  searcher does not meet, 1 000 listings read and 100 shown at most; `respond()`, `accept()`, `decline()` and
+  `withdraw()`; `sweep()` expires the searches past their expiry, reminds each author once before, and lets lapse the
+  applications past their deadline, 1 000 of each read at most.
+- Acceptance modes: `AcceptanceMode::Instant` introduces the members as soon as a response is sent,
+  `AcceptanceMode::Application` waits for the author until a deadline (`MatchmakingTerms`, 7 days by default); the
+  author picks the mode when drafting or editing, the site sets the default. `acceptanceOf()` reads it.
+- `decline()` takes a `DeclineReason` from a closed list; `declineReason()` gives it to the candidate alone. A lapsed
+  application is declined with `DeclineReason::NoAnswer`, which no author picks. The event `ResponseDeclined`.
+- `ResponseRecord`, what matchmaking keeps of each response: author, deadline, decision, decline reason, attendance.
+- Attendance for the organizer only: `noteAttendance()` with `Attendance` (came, excused, absent) for an introduced
+  partner, `attendance()` read by the author alone.
+- Response time on activation: `responseTimeOf()` gives a `ResponseTime`, the median of the author's latest 20
+  decisions (3 at least), when the site gives `ResponseTimeOptIns` and the author opted in.
+- `searchWidening()` with `WideningSearch` and `WideningStep`: up to five queries, each run once the searcher has
+  waited its minutes, every listing once, as `WidenedMatch` with the step that found it.
+- Introductions with mutual consent: `Introduction`, and the events `PartnersIntroduced` and `IntroductionEnded`,
+  identifiers only.
+- `PartnerQuery`, `PlacePreference` (online, near an area, near an area or online, areas compared case-folded),
+  `PartnerMatch` (the area without the exact place, never the author) and `SweepResult`.
+- `Participation`, asked before every step: `GuardianConsentParticipation`, a minor once a guardian consented through
+  `phil/guardian-consent`, asked again at the introduction; `AdultsOnlyParticipation`, a member of known age at least
+  the adult age.
+- `ContactCards`: contacts exchanged by QR code. `offer()` gives a `ContactCode` (15 minutes by default) for the
+  member, written by `ContactCodeSigner` as the address of the page `contact_url` signed by Symfony's `UriSigner`
+  under a key derived from `contact_secret`, in one spelling only; `exchange()` checks it, both members' participation and blocks, and keeps one `ContactExchange` per
+  pair; `mayShowContact()`, `annotate()` with a note only its author reads, `forget()` for both, `exchangesOf()`. The
+  event `ContactsExchanged`; the port `ContactExchanges`.
+- `PartnerListings` (listings and acceptance modes) and `ResponseRecords` (the records of the responses), apart;
+  `InMemoryPartnerListings` keeps both, with `InMemoryResponses` and `InMemoryContactExchanges`, for tests.
+- The `doctrine` store: `DbalPartnerListings`, `DbalResponseRecords`, `DbalResponses` and `DbalContactExchanges` in
+  four tables of `MatchmakingTables` under a prefix, on any platform Doctrine DBAL supports, keys compared byte by
+  byte on MySQL; `MatchmakingSchemaListener` adds them to the schema of the ORM's migrations; a row the bundle did not
+  write is refused with `StoredRowUnreadable`.
+- The event `ListingExpiresSoon` and the command `phil:matchmaking:sweep`.
+- The exceptions `MatchmakingException`, `ParticipationRefused`, `UnknownListing`, `UnknownResponse`,
+  `UnknownExchange`, `ExchangeRefused`, `InvalidContactCode`, `InvalidQuery` and `StoredRowUnreadable`.
+- `PhilMatchmakingBundle`: the configuration `phil_matchmaking` (kind, store, connection and table prefix, the bounds
+  of the kind, participation, guardian feature, adult age, default acceptance, answer days, response time, contact
+  secret, contact address and code lifetime),
+  checked when the container is built, and its services.
+- The fuzz targets `matchmaking-query` and `matchmaking-contact-code`, and the benchmark `MatchmakingBench`.
+- The documentation in `doc/`, one file per topic, indexed by the README.
+- `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.

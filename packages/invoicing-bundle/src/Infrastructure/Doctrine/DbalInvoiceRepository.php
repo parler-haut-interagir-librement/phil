@@ -1,0 +1,101 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Phil\InvoicingBundle\Infrastructure\Doctrine;
+
+use DateTimeImmutable;
+use Doctrine\DBAL\Connection;
+use Override;
+use Phil\InvoicingBundle\Domain\InvoiceStatus;
+use Phil\InvoicingBundle\Domain\Model\Invoice;
+use Phil\InvoicingBundle\Domain\Repository\InvoiceRepository;
+use Phil\InvoicingBundle\Infrastructure\Storage\InvoiceDocument;
+use UnexpectedValueException;
+
+/**
+ * The invoices in the table of InvoicingTables, through Doctrine DBAL. A save updates the row of the invoice and inserts
+ * it when there is none: the desk saves inside a transaction that read the invoice first, so two saves of one new
+ * draft never race.
+ */
+final readonly class DbalInvoiceRepository implements InvoiceRepository
+{
+    public function __construct(
+        private Connection $connection,
+    ) {
+    }
+
+    #[Override]
+    public function save(Invoice $invoice): void
+    {
+        $columns = [
+            'number' => $invoice->number(),
+            'customer_reference' => $invoice->customer->reference,
+            'status' => $invoice->status()->value,
+            'due_on' => $invoice->dueOn()?->format('Y-m-d'),
+            'document' => InvoiceDocument::encode($invoice),
+        ];
+
+        if (0 === $this->connection->update(InvoicingTables::INVOICES, $columns, ['id' => $invoice->id]) && !$this->find($invoice->id) instanceof Invoice) {
+            $this->connection->insert(InvoicingTables::INVOICES, ['id' => $invoice->id] + $columns);
+        }
+    }
+
+    #[Override]
+    public function find(string $id): ?Invoice
+    {
+        return $this->one('id', $id);
+    }
+
+    #[Override]
+    public function findByNumber(string $number): ?Invoice
+    {
+        return $this->one('number', $number);
+    }
+
+    #[Override]
+    public function ofCustomer(string $reference): array
+    {
+        return $this->invoices($this->connection->fetchAllAssociative('SELECT id, document FROM '.InvoicingTables::INVOICES.' WHERE customer_reference = ? ORDER BY id', [$reference]));
+    }
+
+    #[Override]
+    public function overdue(DateTimeImmutable $on, int $limit): array
+    {
+        return $this->invoices($this->connection->createQueryBuilder()
+            ->select('id', 'document')
+            ->from(InvoicingTables::INVOICES)
+            ->where('status = :open', 'due_on < :day')
+            ->orderBy('due_on')
+            ->addOrderBy('id')
+            ->setParameter('open', InvoiceStatus::Open->value)
+            ->setParameter('day', $on->format('Y-m-d'))
+            ->setMaxResults($limit)
+            ->fetchAllAssociative());
+    }
+
+    private function one(string $column, string $value): ?Invoice
+    {
+        return $this->invoices($this->connection->fetchAllAssociative('SELECT id, document FROM '.InvoicingTables::INVOICES.' WHERE '.$column.' = ?', [$value]))[0] ?? null;
+    }
+
+    /**
+     * @param array<array<string, mixed>> $rows
+     *
+     * @return list<Invoice>
+     */
+    private function invoices(array $rows): array
+    {
+        $invoices = [];
+
+        foreach ($rows as $row) {
+            if (!\is_string($row['id'] ?? null) || !\is_string($row['document'] ?? null)) {
+                throw new UnexpectedValueException('A row of the invoices has no identifier or no document.');
+            }
+
+            $invoices[] = InvoiceDocument::decode($row['id'], $row['document']);
+        }
+
+        return $invoices;
+    }
+}

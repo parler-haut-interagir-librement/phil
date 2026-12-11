@@ -1,0 +1,4 @@
+# The pages of the assessments, under the prefix of your choice.
+phil_assessment:
+    resource: '@PhilAssessmentBundle/config/routes.php'
+    prefix: /assessment

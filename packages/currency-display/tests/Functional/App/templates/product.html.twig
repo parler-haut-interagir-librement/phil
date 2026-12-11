@@ -1,0 +1,3 @@
+<p class="price">{{ price.toDecimal }} {{ price.currency.code }}</p>
+<p class="indicative">{{ price|indicative_price }}</p>
+{{ include('@PhilCurrencyDisplay/menu.html.twig') }}

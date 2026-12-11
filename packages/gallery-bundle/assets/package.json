@@ -1,0 +1,24 @@
+{
+    "name": "@phil/gallery-bundle",
+    "description": "The gallery viewer controller moves from one enlarged photo of a gallery to the next by the arrow keys and by a swipe, and says which photo is shown",
+    "version": "0.1.0",
+    "license": "MIT",
+    "type": "module",
+    "main": "src/gallery_viewer_controller.js",
+    "symfony": {
+        "controllers": {
+            "gallery-viewer": {
+                "main": "src/gallery_viewer_controller.js",
+                "webpackMode": "eager",
+                "fetch": "eager",
+                "enabled": true
+            }
+        },
+        "importmap": {
+            "@hotwired/stimulus": "^3.0"
+        }
+    },
+    "peerDependencies": {
+        "@hotwired/stimulus": "^3.0"
+    }
+}

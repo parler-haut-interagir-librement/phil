@@ -1,0 +1,38 @@
+<!-- phil-dev source-sha256=4ba7aa8468a31a86a1c94a6a75d46ed4b79d35189a6a87aa5d72ffbd030978db -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/invoicing-bundle` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.0-alpha - 2026-12-15
+
+### Ajouté
+
+- `Invoice` : rédigée pour un `Customer` dans une devise ; lignes ajoutées et retirées tant qu'elle est un brouillon ;
+  émise sous un numéro, un jour et des `PaymentTerms`, puis jamais modifiée ; paiements notés jusqu'au solde, chaque
+  référence une fois, le dernier la réglant ; l'escompte de règlement pris par le paiement du solde moins l'escompte
+  pendant sa période ; annulée tant que rien n'y a été payé ; relances notées par jour ; sous-total, taxes par code,
+  total, payé, solde et jours de retard.
+- `InvoiceLine` : une description, une quantité de 1 à 1 000 000, un prix unitaire avant taxes, négatif pour une
+  remise, et ses taux de phil/tax, arrondis sur la ligne.
+- `Customer`, copié sur la facture ; `Payment`, reçu un jour par un moyen ; `PaymentTerms`, les jours nets et un
+  escompte facultatif avec sa période ; `ReminderPolicy`, les jours de retard de chaque relance, 1, 7 et 30 par défaut.
+- `InvoiceDesk` : brouillon, lignes, émission sous le numéro suivant, envoi, paiements, annulation et exécution des
+  relances, chaque changement dans une transaction du stockage.
+- `InvoiceNumbers`, avec `RegisterInvoiceNumbers` sur le registre des documents de phil/commerce-bundle, où
+  `InvoiceDocumentTypes` déclare la série `invoice`, non listée ; `SequentialInvoiceNumbers` en mémoire.
+- `InvoiceSender`, que l'application implémente ; `InvoiceTransactions`, avec `DbalTransactions` et
+  `ImmediateTransactions`.
+- `InvoiceRepository`, avec `DbalInvoiceRepository` sur la table `phil_invoicing_invoices`, ajoutée au schéma que génère
+  l'ORM par `InvoicingSchemaListener`, et `InMemoryInvoiceRepository` ; `InvoiceDocument`, le JSON d'une facture
+  gardée, lu strictement.
+- La commande `phil:invoicing:remind`.
+- `InvoicingExceptionInterface`, `InvalidInvoice`, `InvoiceNotFound` et `InvoiceNotSent`.
+- La configuration `store`, `connection`, `number_prefix`, `number_digits`, `terms`, `reminder_days` et `sender`.
+- La cible de fuzz `invoicing-document`.
+- Le squelette du paquet : `composer.json`, `phil-dev.php` et `composer-dependency-analyser.php`.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.

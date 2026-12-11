@@ -1,0 +1,37 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `phil/invoicing-bundle` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.0-alpha - 2026-12-15
+
+### Added
+
+- `Invoice`: drafted for a `Customer` in one currency; lines added and removed while it is a draft; issued under a
+  number, a day and `PaymentTerms`, then never edited; payments recorded up to the balance, each reference once, the
+  last one settling it; the early payment discount taken by the payment of the balance less the discount within its
+  period; voided while nothing was paid on it; reminders recorded by day; subtotal, taxes by code, total, paid,
+  balance and days overdue.
+- `InvoiceLine`: a description, a quantity of 1 to 1 000 000, a unit price before taxes, negative for a discount, and
+  its rates of phil/tax, rounded on the line.
+- `Customer`, copied onto the invoice; `Payment`, received on a day by a method; `PaymentTerms`, net days and an
+  optional discount with its period; `ReminderPolicy`, the days past due of each reminder, 1, 7 and 30 by default.
+- `InvoiceDesk`: draft, lines, issue under the next number, send, payments, void and the reminder run, each change in
+  one transaction of the store.
+- `InvoiceNumbers`, with `RegisterInvoiceNumbers` on the document register of phil/commerce-bundle, where
+  `InvoiceDocumentTypes` declares the series `invoice`, unlisted; `SequentialInvoiceNumbers` in memory.
+- `InvoiceSender`, which the application implements; `InvoiceTransactions`, with `DbalTransactions` and
+  `ImmediateTransactions`.
+- `InvoiceRepository`, with `DbalInvoiceRepository` on the table `phil_invoicing_invoices`, added to the schema the ORM
+  generates by `InvoicingSchemaListener`, and `InMemoryInvoiceRepository`; `InvoiceDocument`, the JSON of a stored
+  invoice, read strictly.
+- The command `phil:invoicing:remind`.
+- `InvoicingExceptionInterface`, `InvalidInvoice`, `InvoiceNotFound` and `InvoiceNotSent`.
+- The configuration `store`, `connection`, `number_prefix`, `number_digits`, `terms`, `reminder_days` and `sender`.
+- The fuzz target `invoicing-document`.
+- The package skeleton: `composer.json`, `phil-dev.php` and `composer-dependency-analyser.php`.
+- The documentation in `doc/`, one file per topic, indexed by the README.
+- `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.

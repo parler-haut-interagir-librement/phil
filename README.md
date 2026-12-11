@@ -112,6 +112,8 @@ rules a change follows.
 | [`phil/glossary-bundle`](https://github.com/parler-haut-interagir-librement/glossary-bundle) | Explain your jargon where readers meet it: a glossary per language whose terms link to their definitions in your Symfony texts, and spellings to correct. |
 | [`phil/easy-read`](https://github.com/parler-haut-interagir-librement/easy-read) | Plain-language and easy-read versions of a content item, written for a named audience, checked by measurable rules, and validated by an editor and by its readers. |
 | [`phil/easy-read-bundle`](https://github.com/parler-haut-interagir-librement/easy-read-bundle) | phil/easy-read in Symfony: versions kept in Doctrine, forms to write and review them, and the validated version shown beside its source in Twig. |
+| [`phil/json-canvas`](https://github.com/parler-haut-interagir-librement/json-canvas) | Read and write JSON Canvas 1.0 files as Obsidian writes them: unknown fields kept, ids and edges checked. |
+| [`phil/document-preview`](https://github.com/parler-haut-interagir-librement/document-preview) | Preview a PDF, DOCX or ODT in the page without downloading it: converted by Gotenberg, first pages as images, PDF.js on demand. |
 
 ### Forms and protection
 
@@ -152,6 +154,7 @@ rules a change follows.
 | [`phil/calendar-sync`](https://github.com/parler-haut-interagir-librement/calendar-sync) | Busy times read from iCalendar feeds, CalDAV, Google Calendar and Microsoft Graph, and a site's events written to them. |
 | [`phil/measurement`](https://github.com/parler-haut-interagir-librement/measurement) | Store, convert and display units of measure exactly, temperatures included, with CLDR formats and the units each sales channel uses. |
 | [`phil/measurement-bundle`](https://github.com/parler-haut-interagir-librement/measurement-bundle) | Units of measure in Symfony: form types, validation constraints, a Doctrine column and Twig formatting, on top of phil/measurement. |
+| [`phil/currency-display`](https://github.com/parler-haut-interagir-librement/currency-display) | Show a price in the visitor's currency as an indication: exact rates from the Bank of Canada or the ECB, cached daily, the store's currency always charged. |
 
 ### Links, addresses and places
 
@@ -264,6 +267,10 @@ rules a change follows.
 | [`phil/verification-marks`](https://github.com/parler-haut-interagir-librement/verification-marks) | Marks that tell readers what is known of an account: a site linking back, a proven domain, a trusted verifier's statement, an organization's member, or a robot. |
 | [`phil/user-lists`](https://github.com/parler-haut-interagir-librement/user-lists) | Lists of members kept by a member: private by default or shared, the sources of a feed, the recipients of an invitation, never told to the members listed. |
 | [`phil/live-chat`](https://github.com/parler-haut-interagir-librement/live-chat) | Live chat between a site's visitors and its staff, on phil/conversation-bundle: a queue, agents who take and pass on chats, opening hours, and transcripts on request. |
+| [`phil/matchmaking-bundle`](https://github.com/parler-haut-interagir-librement/matchmaking-bundle) | Find partners through listings: criteria, place, introductions by mutual consent, guardian consent for minors, contacts swapped by signed QR code. |
+| [`phil/chat-community`](https://github.com/parler-haut-interagir-librement/chat-community) | Links a community to a chat service, Discord first: linked roles, mapped server roles, one-way mirrored events, announcements that ping no one by default. |
+| [`phil/assessment`](https://github.com/parler-haut-interagir-librement/assessment) | Run quizzes and exams: question types, interactive or deferred feedback, certainty-based marking, a versioned question bank and per-person accommodations. |
+| [`phil/assessment-bundle`](https://github.com/parler-haut-interagir-librement/assessment-bundle) | Quizzes and exams in Symfony: quiz screens, stored attempts and question bank administration, on top of phil/assessment. |
 
 ### Print and products
 
@@ -306,6 +313,9 @@ rules a change follows.
 | [`phil/milestones`](https://github.com/parler-haut-interagir-librement/milestones) | Unlock a goal's milestones as its counter grows (amount, people, day, entered value), and make an item only on enough orders before a deadline. |
 | [`phil/milestones-bundle`](https://github.com/parler-haut-interagir-librement/milestones-bundle) | Show supporters how close a goal is and unlock its milestones exactly once, counted from your Symfony events: Doctrine under a lock, Messenger, Twig bar. |
 | [`phil/abandoned-cart-bundle`](https://github.com/parler-haut-interagir-librement/abandoned-cart-bundle) | One reminder of a cart left behind, sent only with the customer's express consent: consent kept as proof, the order read again before sending, a short-lived link back to the cart and an unsubscribe link. |
+| [`phil/invoicing-bundle`](https://github.com/parler-haut-interagir-librement/invoicing-bundle) | Invoices outside the cart: numbered without gaps, due dates and early payment discounts, partial payments, voids and reminders. |
+| [`phil/accounting-export-bundle`](https://github.com/parler-haut-interagir-librement/accounting-export-bundle) | The store's sales and payments as accounting entries: one balanced entry per processor payout, written as CSV, Beancount or Ledger. |
+| [`phil/trade-in-bundle`](https://github.com/parler-haut-interagir-librement/trade-in-bundle) | Buy used items back against store credit or cash: a buylist priced per condition, quotes checked at inspection, and a purchase register. |
 
 ### Content and search
 
@@ -338,6 +348,7 @@ rules a change follows.
 | [`phil/series-bundle`](https://github.com/parler-haut-interagir-librement/series-bundle) | Publish articles, tutorials or lessons as a series: ordered entries and seasons, previous and next, reader progress, entries opened by date, in turn or by drip. |
 | [`phil/curated-lists`](https://github.com/parler-haut-interagir-librement/curated-lists) | Hand-picked, annotated lists of any content: private, closed or open to contributions, ranked or not, one item in many lists, exported as Markdown or OPML. |
 | [`phil/timeline-bundle`](https://github.com/parler-haut-interagir-librement/timeline-bundle) | Tell a story in dates: timelines of eras and parallel threads, dates as loose as "c. 1820" or "18XX", lists readable without script, a chronicle by place. |
+| [`phil/gallery-bundle`](https://github.com/parler-haut-interagir-librement/gallery-bundle) | Photo galleries on the media library: albums, smart albums, event albums, share links, moderated contributions. |
 
 ### Privacy, security and accessibility
 
@@ -387,6 +398,7 @@ rules a change follows.
 | [`phil/webauthn-step-up`](https://github.com/parler-haut-interagir-librement/webauthn-step-up) | Passkey confirmation before a sensitive action for standalone sites, on Symfony 8.2's sudo mode. |
 | [`phil/webauthn`](https://github.com/parler-haut-interagir-librement/webauthn) | Passkey verification without a WebAuthn framework: ES256, RS256 and EdDSA keys, bounded CBOR, client and authenticator data, signatures and counters. |
 | [`phil/webauthn-fixtures`](https://github.com/parler-haut-interagir-librement/webauthn-fixtures) | Software authenticators and CBOR writers for testing passkey code: ES256, RS256 and EdDSA keys, registrations, sign-ins and tampered answers. |
+| [`phil/account-lifecycle`](https://github.com/parler-haut-interagir-librement/account-lifecycle) | Warn inactive accounts, then delete them after a fair notice: two years and sixty days by default, reminders, a one-click keep-alive link, exemptions. |
 
 ### PHIL UX
 

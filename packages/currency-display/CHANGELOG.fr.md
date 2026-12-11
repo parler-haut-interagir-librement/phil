@@ -1,0 +1,42 @@
+<!-- phil-dev source-sha256=8b57ce4cff5ce4f872ebc4c8fe9120a06f9186c7212c2507ccd92026b3292a54 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/currency-display` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.0-alpha - 2026-12-15
+
+### Ajouté
+
+- `ExchangeRate` : un taux gardé comme rapport exact, lu d'une décimale d'au plus 15 chiffres de chaque côté de son
+  point ; son inverse exact, une chaîne par une devise intermédiaire, une conversion arrondie une fois, à la moitié
+  loin de zéro, à la précision de la devise d'arrivée, et le taux écrit en décimale.
+- Les ports `ExchangeRates` et `ReferenceRateSource`, `ReferenceQuotes` et `ReferenceRates` : toute paire croisée par
+  la devise de référence d'une source.
+- `BankOfCanadaRateSource` : le groupe Valet `FX_RATES_DAILY`, le dernier jour ouvrable au plus tard le jour demandé.
+- `EuropeanCentralBankRateSource` : les taux de référence des 90 derniers jours, lus sans DTD ni accès au réseau.
+- `EuropeanCentralBankHistoryRateSource` : tous les taux de référence depuis 1999, par l'archive ZIP de son fichier
+  CSV, refusée au-delà de 8 Mio, avec plus d'un fichier ou au-delà de 32 Mio décompressés.
+- `FixedRateSource`, pour des taux fixés par l'application.
+- `DailyCachedRateSource` : une réponse par jour dans un pool de cache, une semaine pour un jour passé, une heure pour
+  aujourd'hui.
+- `IndicativePricing` et `IndicativePrice` : le prix indicatif à côté du prix de la vente, ou rien.
+- `VisitorCurrency` : le choix du visiteur, puis la région de sa locale, puis la devise de la vente ; `offers()` et
+  `offered()` pour un menu.
+- `IndicativePriceFormatter` et `FormattedIndicativePrice` : les deux montants, la date du taux et sa source écrits
+  par ICU, deux dollars côte à côte nommés chacun par son pays.
+- `CurrencyDisplayException`, `InvalidRate`, `RateUnavailable` et `ConversionOutOfRange`.
+- `PhilCurrencyDisplayBundle` : la source de la configuration (Banque du Canada, Banque centrale européenne, son
+  historique ou un service de l'application) mise en cache pour la journée, et les services `ExchangeRates`,
+  `IndicativePricing`, `VisitorCurrency` et `IndicativePriceFormatter` ; sa recette Flex.
+- Le filtre Twig `indicative_price` : le prix indicatif en une phrase dans la langue de la page, tirée des traductions
+  du domaine `phil_currency_display`, en anglais et en français, qu'une application peut remplacer.
+- Le menu des devises : `currency_menu()`, le gabarit `@PhilCurrencyDisplay/menu.html.twig` et
+  `CurrencyChoiceController`, qui garde le choix un an dans un témoin et ne revient qu'à un chemin du site.
+- Les cibles de fuzz `currency-display-rates`, `currency-display-sources` et `currency-display-return`.
+- Le squelette du paquet : `composer.json`, `phil-dev.php` et `composer-dependency-analyser.php`.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.

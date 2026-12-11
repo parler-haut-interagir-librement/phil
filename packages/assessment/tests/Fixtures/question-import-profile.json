@@ -1,0 +1,197 @@
+{
+    "format": 1,
+    "type": "assessment-question",
+    "columns": [
+        {
+            "name": "question_id",
+            "type": "text",
+            "required": true,
+            "header": "question_id",
+            "aliases": [
+                "id",
+                "identifier",
+                "question id",
+                "identifiant",
+                "code"
+            ],
+            "maxLength": 64,
+            "choices": [],
+            "reference": null
+        },
+        {
+            "name": "type",
+            "type": "text",
+            "required": true,
+            "header": "type",
+            "aliases": [
+                "question type",
+                "kind",
+                "type de question"
+            ],
+            "maxLength": null,
+            "choices": [
+                "single_choice",
+                "multiple_choice",
+                "true_false",
+                "short_answer",
+                "numeric",
+                "matching",
+                "ordering",
+                "cloze",
+                "essay"
+            ],
+            "reference": null
+        },
+        {
+            "name": "stem",
+            "type": "text",
+            "required": true,
+            "header": "stem",
+            "aliases": [
+                "question",
+                "question text",
+                "text",
+                "énoncé",
+                "texte"
+            ],
+            "maxLength": 10000,
+            "choices": [],
+            "reference": null
+        },
+        {
+            "name": "choices",
+            "type": "text",
+            "required": false,
+            "header": "choices",
+            "aliases": [
+                "options",
+                "answers",
+                "choix",
+                "réponses",
+                "pairs",
+                "items"
+            ],
+            "maxLength": 20000,
+            "choices": [],
+            "reference": null
+        },
+        {
+            "name": "correct",
+            "type": "text",
+            "required": false,
+            "header": "correct",
+            "aliases": [
+                "correct answer",
+                "answer",
+                "right answer",
+                "bonne réponse",
+                "réponse",
+                "solution"
+            ],
+            "maxLength": 10000,
+            "choices": [],
+            "reference": null
+        },
+        {
+            "name": "tolerance",
+            "type": "decimal",
+            "required": false,
+            "header": "tolerance",
+            "aliases": [
+                "margin",
+                "marge",
+                "tolérance"
+            ],
+            "maxLength": null,
+            "choices": [],
+            "reference": null
+        },
+        {
+            "name": "partial_credit",
+            "type": "text",
+            "required": false,
+            "header": "partial_credit",
+            "aliases": [
+                "partial",
+                "partial credit",
+                "note partielle",
+                "crédit partiel"
+            ],
+            "maxLength": null,
+            "choices": [
+                "all_or_nothing",
+                "per_part",
+                "right_minus_wrong"
+            ],
+            "reference": null
+        },
+        {
+            "name": "case_sensitive",
+            "type": "boolean",
+            "required": false,
+            "header": "case_sensitive",
+            "aliases": [
+                "case",
+                "casse",
+                "sensible à la casse"
+            ],
+            "maxLength": null,
+            "choices": [],
+            "reference": null
+        },
+        {
+            "name": "feedback",
+            "type": "text",
+            "required": false,
+            "header": "feedback",
+            "aliases": [
+                "rétroaction",
+                "commentaire",
+                "explanation",
+                "explication"
+            ],
+            "maxLength": 10000,
+            "choices": [],
+            "reference": null
+        },
+        {
+            "name": "stimulus",
+            "type": "text",
+            "required": false,
+            "header": "stimulus",
+            "aliases": [
+                "passage",
+                "shared text",
+                "texte commun"
+            ],
+            "maxLength": 64,
+            "choices": [],
+            "reference": null
+        },
+        {
+            "name": "tags",
+            "type": "text",
+            "required": false,
+            "header": "tags",
+            "aliases": [
+                "tag",
+                "étiquettes",
+                "étiquette",
+                "category",
+                "catégorie"
+            ],
+            "maxLength": 1500,
+            "choices": [],
+            "reference": null
+        }
+    ],
+    "naturalKey": [
+        "question_id"
+    ],
+    "rules": [
+        {
+            "rule": "assessment-question"
+        }
+    ],
+    "mapping": null
+}

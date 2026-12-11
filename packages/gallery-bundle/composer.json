@@ -1,0 +1,72 @@
+{
+    "name": "phil/gallery-bundle",
+    "description": "Photo galleries on the media library: albums, smart albums, event albums, share links, moderated contributions.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "symfony-bundle",
+        "gallery",
+        "photos",
+        "albums",
+        "events",
+        "media"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-mbstring": "*",
+        "ext-sodium": "*",
+        "doctrine/dbal": "^4.6",
+        "doctrine/orm": "^3.8",
+        "phil/media-bundle": "^0.4@dev",
+        "psr/clock": "^1.0",
+        "symfony/clock": "^8.2",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/uid": "^8.2"
+    },
+    "require-dev": {
+        "ext-exif": "*",
+        "ext-gd": "*",
+        "phil/calendar-bundle": "^0.2@dev",
+        "phil/moderation-bundle": "^0.3@dev",
+        "phil/resource": "^0.1@dev",
+        "phil/slug": "^0.1@dev",
+        "phil/taxonomy-bundle": "^0.2@dev",
+        "phpunit/phpunit": "^13.4",
+        "symfony/routing": "^8.2",
+        "twig/twig": "^3.31.1"
+    },
+    "suggest": {
+        "ext-exif": "For the instant a photo was taken, read from its EXIF",
+        "phil/calendar-bundle": "For the contributions of the participants of an event",
+        "phil/moderation-bundle": "For contributions screened by the moderation queue",
+        "phil/taxonomy-bundle": "For smart albums by tag and category",
+        "twig/twig": "For gallery_images(), the images of the Gallery recipe of phil/ux-kit"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\GalleryBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\GalleryBundle\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

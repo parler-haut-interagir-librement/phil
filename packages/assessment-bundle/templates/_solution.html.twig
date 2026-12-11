@@ -1,0 +1,28 @@
+{#
+ # The expected answers of a question, shown once its answer is final.
+ #
+ # Variables: item.
+ #}
+{%- set domain = 'phil_assessment' -%}
+{%- set solution = item.solution -%}
+{%- set p = item.presentation -%}
+<p class="phil-assessment__solution">
+    {{ 'feedback.solution'|trans({}, domain) }}
+    {%- if item.type in ['single_choice', 'multiple_choice'] %}
+    {{ p.choices|filter(c => c.id in solution.correct)|map(c => c.text)|join(', ') }}
+    {%- elseif item.type == 'true_false' %}
+    {{ (solution.correct ? 'question.true' : 'question.false')|trans({}, domain) }}
+    {%- elseif item.type == 'short_answer' %}
+    {{ solution.patterns|map(pattern => pattern.pattern)|join(' / ') }}
+    {%- elseif item.type == 'numeric' %}
+    {{ solution.expected }} ± {{ solution.tolerance }}
+    {%- elseif item.type == 'matching' %}
+    {%- for premise in p.premises %}
+    {{ premise.text }} → {{ (p.targets|filter(t => t.id == solution.pairs[premise.id])|first).text }}{{ loop.last ? '' : ';' }}
+    {%- endfor %}
+    {%- elseif item.type == 'ordering' %}
+    {{ solution.order|map(id => (p.items|filter(entry => entry.id == id)|first).text)|join(' → ') }}
+    {%- elseif item.type == 'cloze' %}
+    {{ solution.gaps|map(accepted => accepted|join(' / '))|join('; ') }}
+    {%- endif %}
+</p>

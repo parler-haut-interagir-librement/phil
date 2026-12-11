@@ -1,0 +1,40 @@
+{#
+ # An assessment as its managers see it: its questions and their points, and the accommodations of its people, with the
+ # form that gives one.
+ #
+ # Variables: assessment, accommodations, refused, token.
+ #}
+{% extends assessment_layout %}
+{%- set domain = 'phil_assessment' -%}
+{% block title %}{{ assessment.title }}{% endblock %}
+{% block content %}
+<section class="phil-assessment isStack" lang="{{ app.request.locale|default('en') }}">
+    <h1>{{ assessment.title }}</h1>
+    <ol>
+        {%- for item in assessment.items %}
+        <li><a href="{{ path('phil_assessment_bank_question', {id: item.question}) }}">{{ item.question }}</a> — {{ 'question.points'|trans({'%count%': item.points.toString(), '%points%': item.points.toString()}, domain) }}</li>
+        {%- endfor %}
+    </ol>
+    <h2>{{ 'bank.accommodations'|trans({}, domain) }}</h2>
+    {%- if refused is not null %}
+    <p class="isAlert isDanger" role="alert">{{ refused|trans({}, domain) }}</p>
+    {%- endif %}
+    <ul>
+        {%- for accommodation in accommodations %}
+        <li>{{ 'bank.accommodation'|trans({'%person%': accommodation.person, '%minutes%': accommodation.extraSeconds // 60, '%tries%': accommodation.extraTries}, domain) }}</li>
+        {%- else %}
+        <li>{{ 'bank.no_accommodation'|trans({}, domain) }}</li>
+        {%- endfor %}
+    </ul>
+    <form method="post" action="{{ path('phil_assessment_bank_accommodation', {id: assessment.id}) }}" class="isStack">
+        <input type="hidden" name="_token" value="{{ token }}">
+        <label for="phil-assessment-person">{{ 'bank.person'|trans({}, domain) }}</label>
+        <input id="phil-assessment-person" type="text" name="person" required maxlength="191">
+        <label for="phil-assessment-minutes">{{ 'bank.extra_minutes'|trans({}, domain) }}</label>
+        <input id="phil-assessment-minutes" type="number" name="extra_minutes" min="0" max="1440" value="0">
+        <label for="phil-assessment-tries">{{ 'bank.extra_tries'|trans({}, domain) }}</label>
+        <input id="phil-assessment-tries" type="number" name="extra_tries" min="0" max="10" value="0">
+        <button type="submit">{{ 'bank.save_accommodation'|trans({}, domain) }}</button>
+    </form>
+</section>
+{% endblock %}

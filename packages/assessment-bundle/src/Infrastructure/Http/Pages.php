@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Phil\AssessmentBundle\Infrastructure\Http;
+
+use Symfony\Component\HttpFoundation\Response;
+use Twig\Environment;
+
+/**
+ * The bundle's pages rendered inside the layout they extend: the bundle's own, a whole HTML page, unless
+ * `phil_assessment.layout` names the application's, which defines the blocks `title` and `content`.
+ */
+final readonly class Pages
+{
+    public const string DEFAULT_LAYOUT = '@PhilAssessment/layout.html.twig';
+
+    public function __construct(
+        private Environment $twig,
+        private string $layout = self::DEFAULT_LAYOUT,
+    ) {
+    }
+
+    /**
+     * @param array<string, mixed> $context
+     */
+    public function render(string $template, array $context = [], int $status = Response::HTTP_OK): Response
+    {
+        return new Response($this->twig->render($template, ['assessment_layout' => $this->layout, ...$context]), $status);
+    }
+}

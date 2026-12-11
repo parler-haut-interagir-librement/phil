@@ -1,0 +1,41 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `phil/document-preview` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.0-alpha - 2026-12-15
+
+### Added
+
+- `Document`: the address a document is served at — only `http(s)` addresses and paths of the site, without a
+  fragment —, its title, its `DocumentFormat` and its size; `InvalidDocument` for what cannot be previewed.
+- `DocumentFormat`: PDF, DOCX and ODT, their media types and labels; only a PDF opens in the page as it is.
+- `FormatSniffer`: the format of an upload when its first bytes agree with its name — a PDF header in the first 1024
+  bytes, the uncompressed `mimetype` entry of an ODT, a ZIP archive for a DOCX —, or null.
+- `DocumentPreviewRenderer`: a PDF, or the PDF a DOCX or an ODT was converted to, in the browser's viewer, an `object`
+  named by its title, opened at a chosen page (`#page=`); where no viewer exists, the first pages as images, sized and
+  named by their page, and a message; the link to the document itself under it in every browser; a document without a
+  PDF as its link alone; every text escaped.
+- `PreviewAssets` and `PageImage`: the addresses of a kept preview's PDF and page images, from a closure the application
+  gives.
+- PDF.js on demand: with the address of its worker, the renderer wires the figure to the Stimulus controller
+  `phil--document-preview--pdf-viewer`, which, only where the browser has no PDF viewer, reveals a button that loads
+  PDF.js and draws up to fifty pages in place of the images, with `isEvalSupported: false`.
+- `Preview\DocumentPreviews`: the preview made once and kept with the media, under the media, the SHA-256 of the file
+  and the thumbnail options; `kept()` without making one, `forget()` with the media; `PreviewFailed` when it cannot be
+  made, kept or read.
+- `Gotenberg\GotenbergPreviewGenerator`: a DOCX or an ODT converted to PDF by LibreOffice in Gotenberg 9, the pages
+  counted, then the first ones drawn by the `render` stage, through the client of `phil/paged-media`, suggested.
+- `Preview\ThumbnailOptions`: from 1 to 20 first pages, as PNG or JPEG, at a chosen resolution; `Preview\ImageSize`
+  reads the size of a PNG or JPEG from its header.
+- `Preview\FilesystemPreviewStore`, written whole or not at all and read only by the names its manifest holds, and
+  `Preview\InMemoryPreviewStore`.
+- `PreviewLabels`: the link's text, the message, the units of a size, the text of a page image and the button's, in
+  English and in French or given by the application; sizes in SI units with one decimal.
+- The fuzz targets `document-preview-format` and `document-preview-image-size`.
+- The package skeleton: `composer.json`, `phil-dev.php` and `composer-dependency-analyser.php`.
+- The documentation in `doc/`, one file per topic, indexed by the README.
+- `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fd839b36ef1fcebcb3bc782242228b688e1072a10ee9abc684466ff471376de2 -->
+<!-- phil-dev source-sha256=a6d8f36def7c6b090ca247c768bab3d571d91332fcf1a5adc74a24d3a9a8d380 -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -114,6 +114,8 @@ règles que suit un changement.
 | [`phil/glossary-bundle`](https://github.com/parler-haut-interagir-librement/glossary-bundle) | Expliquez votre jargon là où vos lecteurs le croisent : un glossaire par langue dont les termes mènent à leur définition dans vos textes Symfony, et des graphies à corriger. |
 | [`phil/easy-read`](https://github.com/parler-haut-interagir-librement/easy-read) | Des versions en langage clair et en facile à lire d'un contenu, écrites pour un public nommé, vérifiées par des règles mesurables, et validées par un réviseur et par leurs lecteurs. |
 | [`phil/easy-read-bundle`](https://github.com/parler-haut-interagir-librement/easy-read-bundle) | phil/easy-read dans Symfony : des versions gardées dans Doctrine, des formulaires pour les écrire et les relire, et la version validée affichée à côté de sa source dans Twig. |
+| [`phil/json-canvas`](https://github.com/parler-haut-interagir-librement/json-canvas) | Lisez et écrivez des fichiers JSON Canvas 1.0 comme Obsidian les écrit : champs inconnus gardés, identifiants et arêtes vérifiés. |
+| [`phil/document-preview`](https://github.com/parler-haut-interagir-librement/document-preview) | Prévisualisez un PDF, un DOCX ou un ODT dans la page sans le télécharger : converti par Gotenberg, premières pages en images, PDF.js à la demande. |
 
 ### Formulaires et protection
 
@@ -154,6 +156,7 @@ règles que suit un changement.
 | [`phil/calendar-sync`](https://github.com/parler-haut-interagir-librement/calendar-sync) | Les plages occupées lues dans les flux iCalendar, CalDAV, Google Agenda et Microsoft Graph, et les événements d'un site écrits chez eux. |
 | [`phil/measurement`](https://github.com/parler-haut-interagir-librement/measurement) | Enregistrez, convertissez et affichez les unités de mesure exactement, températures comprises, avec les formats CLDR et les unités qu'emploie chaque canal de vente. |
 | [`phil/measurement-bundle`](https://github.com/parler-haut-interagir-librement/measurement-bundle) | Les unités de mesure dans Symfony : types de formulaire, contraintes de validation, une colonne Doctrine et un formatage Twig, par-dessus phil/measurement. |
+| [`phil/currency-display`](https://github.com/parler-haut-interagir-librement/currency-display) | Montrez un prix dans la devise du visiteur, à titre indicatif : taux exacts de la Banque du Canada ou de la BCE, gardés en cache pour la journée, la devise de la boutique toujours facturée. |
 
 ### Liens, adresses et lieux
 
@@ -266,6 +269,10 @@ règles que suit un changement.
 | [`phil/verification-marks`](https://github.com/parler-haut-interagir-librement/verification-marks) | Des marques qui disent aux lecteurs ce que l'on sait d'un compte : un site qui renvoie au profil, un domaine prouvé, la déclaration d'un vérificateur de confiance, le membre d'un organisme, ou un robot. |
 | [`phil/user-lists`](https://github.com/parler-haut-interagir-librement/user-lists) | Les listes de membres qu'un membre tient : privées par défaut ou partagées, les sources d'un fil, les destinataires d'une invitation, jamais annoncées aux membres qui y figurent. |
 | [`phil/live-chat`](https://github.com/parler-haut-interagir-librement/live-chat) | Clavardage en direct entre les visiteurs d'un site et son personnel, sur phil/conversation-bundle : une file d'attente, des agents qui prennent et passent les conversations, des heures d'ouverture et des transcriptions sur demande. |
+| [`phil/matchmaking-bundle`](https://github.com/parler-haut-interagir-librement/matchmaking-bundle) | Trouvez des partenaires par les annonces : critères, lieu, mises en contact par consentement mutuel, consentement du tuteur pour les mineurs, coordonnées échangées par code QR signé. |
+| [`phil/chat-community`](https://github.com/parler-haut-interagir-librement/chat-community) | Reliez une communauté à un service de clavardage, Discord d'abord : rôles liés, rôles du serveur associés, événements reflétés dans un seul sens, annonces qui ne notifient personne par défaut. |
+| [`phil/assessment`](https://github.com/parler-haut-interagir-librement/assessment) | Faites passer des questionnaires et des examens : types de questions, rétroaction immédiate ou différée, notation selon la certitude, banque de questions versionnée et accommodements par personne. |
+| [`phil/assessment-bundle`](https://github.com/parler-haut-interagir-librement/assessment-bundle) | Des questionnaires et des examens dans Symfony : pages des questionnaires, tentatives enregistrées et administration de la banque de questions, sur phil/assessment. |
 
 ### Impression et produits
 
@@ -308,6 +315,9 @@ règles que suit un changement.
 | [`phil/milestones`](https://github.com/parler-haut-interagir-librement/milestones) | Débloquez les jalons d'un but à mesure que son compteur grandit (montant, personnes, jour, valeur saisie), et ne fabriquez un article que si assez de commandes arrivent avant une échéance. |
 | [`phil/milestones-bundle`](https://github.com/parler-haut-interagir-librement/milestones-bundle) | Montrez à vos soutiens où en est un objectif et débloquez ses paliers une seule fois, comptés à partir de vos événements Symfony : Doctrine sous verrou, Messenger, barre Twig. |
 | [`phil/abandoned-cart-bundle`](https://github.com/parler-haut-interagir-librement/abandoned-cart-bundle) | Un seul rappel d'un panier laissé en plan, envoyé seulement avec le consentement exprès du client : consentement gardé en preuve, commande relue avant l'envoi, lien de retour au panier de courte durée et lien de désabonnement. |
+| [`phil/invoicing-bundle`](https://github.com/parler-haut-interagir-librement/invoicing-bundle) | Des factures hors du panier : numérotées sans trou, échéances et escomptes pour paiement hâtif, paiements partiels, annulations et relances. |
+| [`phil/accounting-export-bundle`](https://github.com/parler-haut-interagir-librement/accounting-export-bundle) | Les ventes et les paiements de la boutique en écritures comptables : une écriture équilibrée par versement du processeur, écrite en CSV, Beancount ou Ledger. |
+| [`phil/trade-in-bundle`](https://github.com/parler-haut-interagir-librement/trade-in-bundle) | Rachetez des articles usagés contre du crédit en boutique ou de l'argent : une liste de rachat par état, des offres vérifiées à l'inspection et un registre des achats. |
 
 ### Contenu et recherche
 
@@ -340,6 +350,7 @@ règles que suit un changement.
 | [`phil/series-bundle`](https://github.com/parler-haut-interagir-librement/series-bundle) | Publiez articles, tutoriels ou leçons en série : entrées et saisons ordonnées, précédent et suivant, progression du lecteur, entrées ouvertes par date, à tour de rôle ou au compte-gouttes. |
 | [`phil/curated-lists`](https://github.com/parler-haut-interagir-librement/curated-lists) | Des listes de contenus de toute sorte, choisis à la main et annotés : privées, fermées ou ouvertes aux contributions, classées ou non, un même élément dans plusieurs listes, exportées en Markdown ou en OPML. |
 | [`phil/timeline-bundle`](https://github.com/parler-haut-interagir-librement/timeline-bundle) | Raconter une histoire en dates : des lignes du temps d'ères et de fils parallèles, des dates aussi floues que « v. 1820 » ou « 18XX », des listes lisibles sans script, une chronique par lieu. |
+| [`phil/gallery-bundle`](https://github.com/parler-haut-interagir-librement/gallery-bundle) | Des galeries de photos sur la médiathèque : albums, albums intelligents, albums d'événement, liens de partage, contributions modérées. |
 
 ### Vie privée, sécurité et accessibilité
 
@@ -389,6 +400,7 @@ règles que suit un changement.
 | [`phil/webauthn-step-up`](https://github.com/parler-haut-interagir-librement/webauthn-step-up) | La clé d'accès redemandée avant une action sensible pour les sites autonomes, sur le mode sudo de Symfony 8.2. |
 | [`phil/webauthn`](https://github.com/parler-haut-interagir-librement/webauthn) | La vérification des clés d'accès sans cadriciel WebAuthn : clés ES256, RS256 et EdDSA, CBOR borné, données client et d'authentificateur, signatures et compteurs. |
 | [`phil/webauthn-fixtures`](https://github.com/parler-haut-interagir-librement/webauthn-fixtures) | Des authentificateurs logiciels et des écrivains CBOR pour tester le code des clés d'accès : clés ES256, RS256 et EdDSA, inscriptions, connexions et réponses altérées. |
+| [`phil/account-lifecycle`](https://github.com/parler-haut-interagir-librement/account-lifecycle) | Avertissez les comptes inactifs, puis supprimez-les après un préavis juste : deux ans et soixante jours par défaut, rappels, lien de maintien en un clic, exemptions. |
 
 ### PHIL UX
 

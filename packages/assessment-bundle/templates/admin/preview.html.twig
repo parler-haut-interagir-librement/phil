@@ -1,0 +1,31 @@
+{#
+ # The dry run of a CSV file of questions: what the import will do with each row and why a row is refused, and the
+ # button that imports the file as previewed.
+ #
+ # Variables: plan, csv, token.
+ #}
+{% extends assessment_layout %}
+{%- set domain = 'phil_assessment' -%}
+{% block title %}{{ 'bank.preview'|trans({}, domain) }}{% endblock %}
+{% block content %}
+<section class="phil-assessment isStack" lang="{{ app.request.locale|default('en') }}">
+    <h1>{{ 'bank.preview'|trans({}, domain) }}</h1>
+    <p>{{ 'bank.preview_counts'|trans({'%creates%': plan.creates(), '%updates%': plan.updates(), '%refusals%': plan.refusals()}, domain) }}</p>
+    {%- if plan.rejections is not empty %}
+    <h2>{{ 'bank.refused_rows'|trans({}, domain) }}</h2>
+    <ul>
+        {%- for rejection in plan.rejections %}
+        <li>{{ 'bank.line'|trans({'%line%': rejection.line}, domain) }} — {{ rejection.errors|map(error => plan.describe(error))|join('; ') }}</li>
+        {%- endfor %}
+    </ul>
+    {%- endif %}
+    {%- if plan.creates() + plan.updates() > 0 %}
+    <form method="post" action="{{ path('phil_assessment_bank_confirm') }}">
+        <input type="hidden" name="_token" value="{{ token }}">
+        <input type="hidden" name="fingerprint" value="{{ plan.fingerprint }}">
+        <input type="hidden" name="csv" value="{{ csv }}">
+        <button type="submit">{{ 'bank.confirm'|trans({}, domain) }}</button>
+    </form>
+    {%- endif %}
+</section>
+{% endblock %}
