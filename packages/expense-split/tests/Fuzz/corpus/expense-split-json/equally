@@ -1,0 +1,1 @@
+{"id":"g","name":"G","currency":"CAD","members":[{"id":"a","name":"A"},{"id":"b","name":"B"}],"expenses":[{"id":"e","title":"E","payer":"a","amount":"1.00","currency":"CAD","paidOn":"2026-12-11","split":{"method":"equally","members":["a","b"]}}],"settlements":[{"id":"s","from":"b","to":"a","amount":"0.50","at":"2026-12-11T00:00:00Z","note":"N"}]}
