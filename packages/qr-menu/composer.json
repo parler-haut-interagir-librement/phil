@@ -1,0 +1,49 @@
+{
+    "name": "phil/qr-menu",
+    "description": "Menus read from a QR code: allergens, sold-out items, accessible HTML, schema.org JSON-LD and printed cards.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "allergens",
+        "menu",
+        "qr-code",
+        "restaurant",
+        "schema-org"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-intl": "*",
+        "ext-mbstring": "*",
+        "phil/money": "^0.1@dev",
+        "phil/qr-code": "^0.1@dev"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.4"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\QrMenu\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\QrMenu\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}
