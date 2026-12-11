@@ -10,6 +10,7 @@ use Phil\CommerceCatalogBundle\PhilCommerceCatalogBundle;
 use Phil\CommerceLogisticsBundle\PhilCommerceLogisticsBundle;
 use Phil\CommercePromotionsBundle\PhilCommercePromotionsBundle;
 use Phil\CommerceReturnsBundle\Application\Contract\GuestContacts;
+use Phil\CommerceReturnsBundle\Application\Contract\RecentPrices;
 use Phil\CommerceReturnsBundle\Application\Contract\ReturnLabels;
 use Phil\CommerceReturnsBundle\Application\Contract\ReturnSlipRenderer;
 use Phil\CommerceReturnsBundle\Application\Contract\SetParts;
@@ -24,9 +25,14 @@ use Phil\CommerceReturnsBundle\Application\ReturnDocumentTypes;
 use Phil\CommerceReturnsBundle\Application\Returns;
 use Phil\CommerceReturnsBundle\Application\ReturnsGateway;
 use Phil\CommerceReturnsBundle\Application\ReturnSlips;
+use Phil\CommerceReturnsBundle\Application\ShopReasons;
 use Phil\CommerceReturnsBundle\Domain\Repository\ReturnRepository;
 use Phil\CommerceReturnsBundle\Domain\Rma\DeliveryRefund;
+use Phil\CommerceReturnsBundle\Domain\Rma\ReceiptlessMode;
+use Phil\CommerceReturnsBundle\Domain\Rma\ReturnReason;
+use Phil\CommerceReturnsBundle\Domain\ValueObject\ReceiptlessPolicy;
 use Phil\CommerceReturnsBundle\Domain\ValueObject\ReturnPolicy;
+use Phil\CommerceReturnsBundle\Domain\ValueObject\ShopReason;
 use Phil\CommerceReturnsBundle\Infrastructure\Catalog\CatalogSetParts;
 use Phil\CommerceReturnsBundle\Infrastructure\Doctrine\DoctrineReturnRepository;
 use Phil\CommerceReturnsBundle\Infrastructure\Logistics\LogisticsRestocking;
@@ -92,6 +98,44 @@ final class PhilCommerceReturnsBundleTest extends TestCase
         self::assertSame([[]], $container->getDefinition(ReturnsGateway::class)->getTag('phil_commerce.payment_gateway'));
         self::assertFalse($container->hasDefinition(StoredValueStoreCredit::class));
         self::assertArrayNotHasKey('$storeCredit', $returns->getArguments());
+        self::assertSame(ShopReasons::class, $this->referenced($returns->getArgument('$reasons')));
+        self::assertSame([[], true], $container->getDefinition(ShopReasons::class)->getArguments());
+        self::assertTrue($container->getDefinition(ShopReasons::class)->isPublic());
+        self::assertSame('phil_commerce_returns.receiptless', $this->referenced($returns->getArgument('$receiptless')));
+        self::assertSame([ReceiptlessPolicy::class, 'of'], $container->getDefinition('phil_commerce_returns.receiptless')->getFactory());
+        self::assertSame([ReceiptlessMode::Refused, 30, 30, 1, null], $container->getDefinition('phil_commerce_returns.receiptless')->getArguments());
+        self::assertNull($returns->getArgument('$prices'));
+    }
+
+    public function testTheShopsReasonsAreListed(): void
+    {
+        $container = $this->load(['shop_reasons' => ['required_from_staff' => false, 'reasons' => ['scratched_disc' => 'damaged', '42' => 'other']]]);
+
+        [$reasons, $required] = $container->getDefinition(ShopReasons::class)->getArguments();
+        self::assertFalse($required);
+        self::assertIsArray($reasons);
+        self::assertContainsOnlyInstancesOf(Definition::class, $reasons);
+        $listed = [];
+
+        foreach ($reasons as $reason) {
+            self::assertSame([[ShopReason::class, 'of'], ShopReason::class], [$reason->getFactory(), $reason->getClass()]);
+            $listed[] = [$reason->getArgument(0), $reason->getArgument(1)];
+        }
+
+        self::assertSame([['scratched_disc', ReturnReason::Damaged], ['42', ReturnReason::Other]], $listed);
+    }
+
+    public function testReturnsWithoutAReceiptAreValuedAtTheApplicationsPrices(): void
+    {
+        $container = $this->load(['receiptless' => ['mode' => 'credit_or_exchange', 'price_days' => 1, 'period_days' => 1, 'max_returns' => null, 'max_value' => 1]]);
+        $returns = $container->getDefinition(Returns::class);
+
+        self::assertSame([ReceiptlessMode::CreditOrExchange, 1, 1, null, 1], $container->getDefinition('phil_commerce_returns.receiptless')->getArguments());
+        $prices = $returns->getArgument('$prices');
+        self::assertInstanceOf(Reference::class, $prices);
+        self::assertSame([RecentPrices::class, ContainerInterface::EXCEPTION_ON_INVALID_REFERENCE], [(string) $prices, $prices->getInvalidBehavior()]);
+        self::assertSame(ReceiptlessMode::Refund, $this->load(['receiptless' => ['mode' => 'refund']])->getDefinition('phil_commerce_returns.receiptless')->getArgument(0));
+        self::assertSame(1, $this->load(['receiptless' => ['max_returns' => 1]])->getDefinition('phil_commerce_returns.receiptless')->getArgument(3));
     }
 
     public function testTheConfiguration(): void
@@ -128,6 +172,16 @@ final class PhilCommerceReturnsBundleTest extends TestCase
         yield 'guest returns without a secret' => [['guest_returns' => ['enabled' => true]]];
         yield 'guest returns with an empty secret' => [['guest_returns' => ['secret' => '']]];
         yield 'a link of no minute' => [['guest_returns' => ['secret' => str_repeat('s', 32), 'link_minutes' => 0]]];
+        yield 'a reason of the shop in capitals' => [['shop_reasons' => ['reasons' => ['Scratched' => 'damaged']]]];
+        yield 'a reason of the shop with a hyphen' => [['shop_reasons' => ['reasons' => ['scratched-disc' => 'damaged']]]];
+        yield 'a reason of the shop with a line feed' => [['shop_reasons' => ['reasons' => ["scratched\n" => 'damaged']]]];
+        yield 'a reason of the shop under no reason' => [['shop_reasons' => ['reasons' => ['scratched' => 'scratched']]]];
+        yield 'an unknown mode without a receipt' => [['receiptless' => ['mode' => 'always']]];
+        yield 'prices of no day' => [['receiptless' => ['price_days' => 0]]];
+        yield 'a period of no day' => [['receiptless' => ['period_days' => 0]]];
+        yield 'no return without a receipt' => [['receiptless' => ['max_returns' => 0]]];
+        yield 'a value of nothing' => [['receiptless' => ['max_value' => 0]]];
+        yield 'returns counted as text' => [['receiptless' => ['max_returns' => '2']]];
     }
 
     /**

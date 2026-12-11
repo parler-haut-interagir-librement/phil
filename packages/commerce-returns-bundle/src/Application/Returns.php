@@ -15,6 +15,7 @@ use Phil\CommerceBundle\Domain\Payment\PaymentState;
 use Phil\CommerceBundle\Domain\Repository\OrderRepository;
 use Phil\CommerceBundle\Domain\ValueObject\PaymentNotification;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
+use Phil\CommerceReturnsBundle\Application\Contract\RecentPrices;
 use Phil\CommerceReturnsBundle\Application\Contract\ReturnLabels;
 use Phil\CommerceReturnsBundle\Application\Contract\SetParts;
 use Phil\CommerceReturnsBundle\Application\Contract\ShipmentDates;
@@ -30,8 +31,12 @@ use Phil\CommerceReturnsBundle\Domain\Rma\ItemCondition;
 use Phil\CommerceReturnsBundle\Domain\Rma\Resolution;
 use Phil\CommerceReturnsBundle\Domain\Rma\ReturnReason;
 use Phil\CommerceReturnsBundle\Domain\Rma\ReturnState;
+use Phil\CommerceReturnsBundle\Domain\ValueObject\ReceiptlessPolicy;
 use Phil\CommerceReturnsBundle\Domain\ValueObject\ReturnLabel;
+use Phil\CommerceReturnsBundle\Domain\ValueObject\ReturnLine;
 use Phil\CommerceReturnsBundle\Domain\ValueObject\ReturnPolicy;
+use Phil\DddBundle\Domain\Exception\InvalidValue;
+use Phil\Money\Currency;
 use Phil\Money\Money;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Uid\Uuid;
@@ -43,7 +48,10 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  * Each unit returned is worth its share of what its order line came to, promotions and taxes on the line included; a
  * set comes back whole; a special loses its discount when one of its products comes back; the delivery charge is
  * given back once per order as the policy says — see `ReturnValuation`. A line returned in part keeps the rest
- * returnable, and a rejected, cancelled or expired return frees its units.
+ * returnable, and a rejected, cancelled or expired return frees its units. Goods come back without a receipt only when
+ * the shop's `ReceiptlessPolicy` takes them — see `requestWithoutReceipt()`.
+ *
+ * Each line says why it comes back: one of the shop's own reasons, kept in `ShopReasons`, or the module's reason alone.
  *
  * Each step dispatches a `ReturnStateChanged`, and a settlement a `ReturnSettled`, when an event dispatcher is given.
  */
@@ -53,9 +61,16 @@ final readonly class Returns
 
     private ReturnPolicy $policy;
 
+    private ShopReasons $reasons;
+
+    private ReceiptlessPolicy $receiptless;
+
     /**
-     * @param ReturnPolicy|null    $policy     the shop's rules; `ReturnPolicy::of()`'s defaults when none is given
-     * @param iterable<Restocking> $restocking
+     * @param ReturnPolicy|null      $policy      the shop's rules; `ReturnPolicy::of()`'s defaults when none is given
+     * @param iterable<Restocking>   $restocking
+     * @param ShopReasons|null       $reasons     the shop's own reasons of return; none when none is given
+     * @param ReceiptlessPolicy|null $receiptless the shop's rules of returns without a receipt; refused when none is given
+     * @param RecentPrices|null      $prices      the prices a unit returned without a receipt is valued at; refused without them
      */
     public function __construct(
         private OrderRepository $orders,
@@ -70,8 +85,13 @@ final readonly class Returns
         private ?ReturnLabels $labels = null,
         private ?RateLimiterFactoryInterface $limiter = null,
         private ?EventDispatcherInterface $dispatcher = null,
+        ?ShopReasons $reasons = null,
+        ?ReceiptlessPolicy $receiptless = null,
+        private ?RecentPrices $prices = null,
     ) {
         $this->policy = $policy ?? ReturnPolicy::of();
+        $this->reasons = $reasons ?? new ShopReasons();
+        $this->receiptless = $receiptless ?? ReceiptlessPolicy::of();
         $this->valuation = new ReturnValuation($sets, $specials);
     }
 
@@ -82,10 +102,16 @@ final readonly class Returns
      * of two requests of one order made at once, the second is refused when its unit of work is written, and the
      * caller retries it — see `ReturnRepository::lockOrder()`.
      *
-     * @param list<array{line: string, quantity: int, reason: ReturnReason}> $lines the order lines as `type:id`
+     * @param list<array{line: string, quantity: int, reason?: ReturnReason, shop_reason?: string}> $lines   the order lines as `type:id`, each with the module's reason, or the shop's
+     * @param bool                                                                                  $byStaff whether a member of the staff asks for it, who names one of the shop's reasons when it asks so
      */
-    public function request(Order $order, array $lines, DateTimeImmutable $at, ?string $requester = null): ReturnRequest
+    public function request(Order $order, array $lines, DateTimeImmutable $at, ?string $requester = null, bool $byStaff = false): ReturnRequest
     {
+        // That start marks the customers' returns without a receipt: an order named so would read and lock theirs.
+        if (str_starts_with($order->number, ReturnRequest::RECEIPTLESS)) {
+            throw InvalidValue::because(\sprintf('An order numbered %s cannot take returns: the start "%s" names the returns without a receipt.', $order->number, ReturnRequest::RECEIPTLESS));
+        }
+
         if (OrderState::Placed !== $order->state()) {
             throw ReturnRefused::notPlaced($order->number);
         }
@@ -101,15 +127,66 @@ final readonly class Returns
             throw ReturnRefused::tooLate($order->number, $this->policy->windowDays);
         }
 
-        if (null !== $requester && $this->limiter instanceof RateLimiterFactoryInterface && !$this->limiter->create($requester)->consume()->isAccepted()) {
-            throw ReturnRefused::tooManyRequests();
-        }
+        $asked = $this->reasons->resolve($lines, $byStaff);
+        $this->limit($requester);
 
         // The lock first, then the reads: a request made at the same time over the same reads is refused at its flush.
         $this->returns->lockOrder($order->number);
         $holding = array_values(array_filter($this->returns->returnsOf($order->number), static fn (ReturnRequest $return): bool => $return->state()->holds()));
-        $valued = $this->valuation->value($order, $lines, $holding, $this->policy->deliveryRefund);
+        $valued = $this->valuation->value($order, $asked, $holding, $this->policy->deliveryRefund);
         $return = ReturnRequest::request($order->number, $order->currency, $valued['lines'], $this->policy->restockingFee, $at, $valued['specialCharges'], $valued['deliveryRefund']);
+        $this->returns->addReturn($return);
+        $this->changed($return, null, $at);
+
+        return $return;
+    }
+
+    /**
+     * Asks for a return of goods without a receipt (LS-11), when the shop's policy takes them. Each unit is worth the
+     * lowest price it sold at over the policy's days, the restocking fee applying as to any return; the customer is
+     * held to the policy's number of such returns, and to their value in that currency, over its period. A requester
+     * is held to the rate limiter, when one is given. The customer's returns without a receipt are locked before they
+     * are counted, as an order's are: of two asked at once, the second is refused at its flush.
+     *
+     * Such a return is settled as store credit or by an exchange, and refunded only when the policy says so — with no
+     * order, no payment takes it back, and the whole value is the settlement's shortfall, for the till to pay out.
+     *
+     * @param string                                                                                $customer the customer's stable identifier, 1 to 53 visible ASCII characters
+     * @param list<array{line: string, quantity: int, reason?: ReturnReason, shop_reason?: string}> $lines    the sellables as `type:id`, as an order line names them
+     */
+    public function requestWithoutReceipt(string $customer, Currency $currency, array $lines, DateTimeImmutable $at, ?string $requester = null, bool $byStaff = false): ReturnRequest
+    {
+        if (!$this->receiptless->isEnabled() || !$this->prices instanceof RecentPrices) {
+            throw ReturnRefused::receiptlessRefused();
+        }
+
+        // The order number column holds 64 characters, the start included.
+        if (1 !== preg_match('/^[\x21-\x7E]{1,53}$/D', $customer)) {
+            throw InvalidValue::because('A customer returning goods without a receipt is named by 1 to 53 visible ASCII characters.');
+        }
+
+        $asked = $this->reasons->resolve($lines, $byStaff);
+        $this->limit($requester);
+
+        $key = ReturnRequest::RECEIPTLESS.$customer;
+        $this->returns->lockOrder($key);
+        $since = $at->modify(\sprintf('-%d days', $this->receiptless->periodDays));
+        $earlier = array_filter($this->returns->returnsOf($key), static fn (ReturnRequest $return): bool => $return->state()->holds() && $return->requestedAt > $since);
+        $pricedSince = $at->modify(\sprintf('-%d days', $this->receiptless->priceDays));
+        $returned = [];
+
+        foreach ($asked as $request) {
+            $unit = $this->prices->lowestPrice(SellableReference::fromValue($request['line']), $currency, $pricedSince, $at);
+
+            if (!$unit instanceof Money || !$unit->currency->equals($currency)) {
+                throw ReturnRefused::noRecentPrice($request['line'], $this->receiptless->priceDays);
+            }
+
+            $returned[] = ReturnLine::of($request['line'], $request['quantity'], $request['reason'], $unit->multiply($request['quantity'])->minorUnits, $request['quantity'], shopReason: $request['shop_reason']);
+        }
+
+        $return = ReturnRequest::request($key, $currency, $returned, $this->policy->restockingFee, $at);
+        $this->bound($return, $earlier);
         $this->returns->addReturn($return);
         $this->changed($return, null, $at);
 
@@ -235,6 +312,11 @@ final readonly class Returns
     public function refund(string $id, DateTimeImmutable $at): Settlement
     {
         $return = $this->get($id);
+
+        if ($return->isReceiptless() && !$this->receiptless->mode->allowsRefund()) {
+            throw ReturnRefused::receiptlessRefund($return->id);
+        }
+
         $value = $return->value();
         $this->resolve($return, Resolution::Refund, $at);
         [$refunds, $shortfall, $failures] = $this->refundTo($return, $value);
@@ -336,6 +418,37 @@ final readonly class Returns
         }
 
         return [$refunds, $amount, $failures];
+    }
+
+    /**
+     * Holds a requester to the rate limiter, when both are given.
+     */
+    private function limit(?string $requester): void
+    {
+        if (null !== $requester && $this->limiter instanceof RateLimiterFactoryInterface && !$this->limiter->create($requester)->consume()->isAccepted()) {
+            throw ReturnRefused::tooManyRequests();
+        }
+    }
+
+    /**
+     * Holds a return without a receipt to the customer's bounds over the period, its earlier returns counted.
+     *
+     * @param array<ReturnRequest> $earlier the customer's returns without a receipt still holding, over the period
+     */
+    private function bound(ReturnRequest $return, array $earlier): void
+    {
+        $value = $return->value()->minorUnits;
+
+        foreach ($earlier as $before) {
+            $value += $before->currency()->equals($return->currency()) ? $before->value()->minorUnits : 0;
+        }
+
+        $maxReturns = $this->receiptless->maxReturns;
+        $maxValue = $this->receiptless->maxValue;
+
+        if ((null !== $maxReturns && \count($earlier) >= $maxReturns) || (null !== $maxValue && $value > $maxValue)) {
+            throw ReturnRefused::receiptlessLimit($this->receiptless->periodDays);
+        }
     }
 
     /**

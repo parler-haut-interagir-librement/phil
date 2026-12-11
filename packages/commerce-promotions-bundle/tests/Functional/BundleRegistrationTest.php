@@ -6,6 +6,7 @@ namespace Phil\CommercePromotionsBundle\Tests\Functional;
 
 use LogicException;
 use Override;
+use Phil\CommercePromotionsBundle\Application\MarginFloor;
 use Phil\CommercePromotionsBundle\PhilCommercePromotionsBundle;
 use Phil\CommercePromotionsBundle\Tests\Functional\App\TestKernel;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -43,6 +44,7 @@ final class BundleRegistrationTest extends KernelTestCase
         self::assertSame('Phil\\CommercePromotionsBundle', $bundle->getNamespace());
         self::assertSame('phil_commerce_promotions', $bundle->getContainerExtension()?->getAlias());
         self::assertSame('phil_commerce', $kernel->getBundle('PhilCommerceBundle')->getContainerExtension()?->getAlias());
+        self::assertInstanceOf(MarginFloor::class, $kernel->getContainer()->get(MarginFloor::class));
 
         $kernel->shutdown();
     }

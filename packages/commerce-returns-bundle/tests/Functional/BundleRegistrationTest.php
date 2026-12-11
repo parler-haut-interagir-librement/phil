@@ -6,6 +6,8 @@ namespace Phil\CommerceReturnsBundle\Tests\Functional;
 
 use LogicException;
 use Override;
+use Phil\CommerceReturnsBundle\Application\ShopReasons;
+use Phil\CommerceReturnsBundle\Domain\Rma\ReturnReason;
 use Phil\CommerceReturnsBundle\PhilCommerceReturnsBundle;
 use Phil\CommerceReturnsBundle\Tests\Functional\App\TestKernel;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -43,6 +45,9 @@ final class BundleRegistrationTest extends KernelTestCase
         self::assertSame('Phil\\CommerceReturnsBundle', $bundle->getNamespace());
         self::assertSame('phil_commerce_returns', $bundle->getContainerExtension()?->getAlias());
         self::assertSame('phil_commerce', $kernel->getBundle('PhilCommerceBundle')->getContainerExtension()?->getAlias());
+        $reasons = $kernel->getContainer()->get(ShopReasons::class);
+        self::assertInstanceOf(ShopReasons::class, $reasons);
+        self::assertSame(ReturnReason::Damaged, $reasons->get('scratched_disc')->category);
 
         $kernel->shutdown();
     }

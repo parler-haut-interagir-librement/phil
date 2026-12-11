@@ -27,13 +27,19 @@ use Symfony\Component\Uid\Uuid;
  *
  * Its value is that of its lines, less the restocking fee of the lines the shop is not at fault for, less the
  * discounts of the specials it breaks, plus the delivery charge it gives back.
+ *
+ * A return without a receipt names no order: it is kept under `no-receipt:` and the customer's identifier, so that a
+ * customer's returns without a receipt are read, counted and locked as one order's are, with no column of its own.
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'phil_commerce_return')]
 #[ORM\Index(columns: ['order_number'])]
 final class ReturnRequest
 {
-    /** @var list<array{line: string, quantity: int, reason: string, line_paid: int, line_quantity: int, condition: ?string}> */
+    /** The start of the order number a return without a receipt is kept under, before the customer's identifier. */
+    public const string RECEIPTLESS = 'no-receipt:';
+
+    /** @var list<array{line: string, quantity: int, reason: string, line_paid: int, line_quantity: int, returned_before?: int, condition: ?string, shop_reason?: ?string}> */
     #[ORM\Column(name: 'lines', type: 'json')]
     private array $lines;
 
@@ -134,6 +140,14 @@ final class ReturnRequest
     public function lines(): array
     {
         return array_map(ReturnLine::fromArray(...), $this->lines);
+    }
+
+    /**
+     * Whether it came back without a receipt, under no order.
+     */
+    public function isReceiptless(): bool
+    {
+        return str_starts_with($this->orderNumber, self::RECEIPTLESS);
     }
 
     public function state(): ReturnState

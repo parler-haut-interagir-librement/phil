@@ -10,13 +10,16 @@ Every public type of the module.
 | `Domain\Model\ReturnOrderLock` | `final class`, Doctrine entity | The lock of an order's returns, under a version |
 | `Domain\ValueObject\ReturnLine` | `final readonly class` | One line of a return |
 | `Domain\ValueObject\ReturnPolicy` | `final readonly class` | The window and where it counts from, the restocking fee, the delivery refund, the expiry |
+| `Domain\ValueObject\ReceiptlessPolicy` | `final readonly class` | Returns without a receipt: the mode, the days of the lowest price, a customer's bounds over a period |
+| `Domain\ValueObject\ShopReason` | `final readonly class` | One of the shop's reasons, under one of the module's |
 | `Domain\ValueObject\ReturnLabel` | `final readonly class` | A carrier's label: carrier, tracking number, file |
 | `Domain\ValueObject\ReturnSlip` | `final readonly class` | What a return slip says |
 | `Domain\Event\ReturnStateChanged`, `ReturnSettled`, `ReturnCreditNoteIssued` | `final readonly class`, `DomainEvent` | A step, a settlement, a credit note |
-| `Domain\Rma\ReturnState`, `ReturnReason`, `ItemCondition`, `Resolution`, `DeliveryRefund` | enums | States, reasons, conditions, resolutions, when the delivery comes back |
+| `Domain\Rma\ReturnState`, `ReturnReason`, `ItemCondition`, `Resolution`, `DeliveryRefund`, `ReceiptlessMode` | enums | States, reasons, conditions, resolutions, when the delivery comes back, how goods without a receipt are taken |
 | `Domain\Exception\ReturnRefused` | `final class`, `DomainError` | A return refused, or a step it cannot take |
 | `Domain\Repository\ReturnRepository` | interface | Returns, the authorized ones waiting since a moment, credit notes, the lock of an order's returns |
-| `Application\Returns` | `final readonly class` | Requesting, the steps, settling, expiry, labels, anonymization |
+| `Application\Returns` | `final readonly class` | Requesting, with or without a receipt, the steps, settling, expiry, labels, anonymization |
+| `Application\ShopReasons` | `final readonly class` | The shop's reasons of return, and the module's reason of each line |
 | `Application\ReturnValuation` | `final readonly class` | What a request takes back and is worth: lines, sets, specials, delivery |
 | `Application\ReturnCreditNotes` | `final readonly class` | Issues the credit note of a return |
 | `Application\ReturnSlips` | `final readonly class` | The slip of an authorized return, numbered, and its PDF |
@@ -30,6 +33,7 @@ Every public type of the module.
 | `Application\Contract\SetParts`, `SpecialDiscounts`, `ShipmentDates` | interfaces | The parts of a set, the specials, an order's last shipment |
 | `Application\Contract\ReturnLabels`, `ReturnSlipRenderer` | interfaces | A carrier's label, a slip as a PDF |
 | `Application\Contract\GuestContacts` | interface | The email address a guest gave for an order |
+| `Application\Contract\RecentPrices` | interface | The lowest price a sellable sold at over a period |
 | `Infrastructure\Doctrine\DoctrineReturnRepository` | `final readonly class` | The repository on the entity manager |
 | `Infrastructure\StoredValue\StoredValueStoreCredit` | `final readonly class` | Store credit through `phil/commerce-stored-value-bundle` |
 | `Infrastructure\Catalog\CatalogSetParts` | `final readonly class` | Sets through `phil/commerce-catalog-bundle` |

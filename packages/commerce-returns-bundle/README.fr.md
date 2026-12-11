@@ -41,6 +41,8 @@ bordereaux. Un échange est un paiement du noyau de méthode `exchange`, pris en
 |---|---|
 | Les demandes, le délai depuis le passage ou la dernière expédition, les quantités restantes, une limite de débit par client, deux demandes d'une même commande en même temps qui ne retiennent jamais les mêmes unités | Implémenté et testé |
 | Les retours sans compte : le numéro de commande et le courriel ouvrent un lien signé, un mauvais courriel refusé comme une commande inconnue | Implémenté et testé |
+| Les raisons de retour propres à la boutique, exigées du personnel | Implémenté et testé |
+| Les retours sans reçu, refusés par défaut : le plus bas prix récent, des bornes par client, crédit ou échange | Implémenté et testé |
 | L'autorisation, les questions au client, le refus, l'annulation, l'expiration, la réception et l'inspection | Implémenté et testé |
 | Les ensembles retournés en entier, les promotions spéciales défaites, la livraison rendue une fois par commande | Implémenté et testé |
 | La remise en stock par le port `Restocking` | Implémenté et testé |

@@ -6,6 +6,36 @@ All notable changes to `phil/commerce-returns-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha. Nothing changes in the schema: the shop's reason is kept in the JSON of a return's
+lines, and a return without a receipt under the order number `no-receipt:` and the customer.
+
+### Added
+
+- The shop's own reasons of return: `shop_reasons.reasons` lists them by code, each under one of the module's reasons,
+  which says whether the shop is at fault; `ShopReasons` lists them, and a line names one by `shop_reason`, kept on
+  `ReturnLine::$shopReason` and printed on the slip from the translation of `phil_commerce_returns.shop_reason.<code>`.
+  With `shop_reasons.required_from_staff`, on by default, a return asked with `byStaff: true` names one for each line;
+  an integration or a customer may still give the module's reason alone.
+- Returns without a receipt (LS-11), refused by default: `receiptless.mode` takes them as `credit_or_exchange` or
+  `refund`. `Returns::requestWithoutReceipt()` values each unit at the lowest price it sold at over
+  `receiptless.price_days`, from the application's new `RecentPrices`, and holds each customer to
+  `receiptless.max_returns` — one by default — and `receiptless.max_value` over `receiptless.period_days`; the
+  customer's returns without a receipt are locked before they are counted. Such a return is refused as a refund unless
+  the mode is `refund`, and then paid out by the till as the settlement's shortfall.
+- `ReturnRequest::isReceiptless()` and `ReturnRequest::RECEIPTLESS`; `ReceiptlessPolicy`, `ReceiptlessMode`,
+  `ShopReason`; `ReturnRefused::unknownShopReason()`, `shopReasonMissing()`, `shopReasonMismatch()`,
+  `reasonMissing()`, `receiptlessRefused()`, `noRecentPrice()`, `receiptlessLimit()` and `receiptlessRefund()`.
+
+### Changed
+
+- `Returns::request()` and `GuestReturns::request()` take a line's `reason` or its `shop_reason`, and
+  `Returns::request()` a last argument, `byStaff`. `Returns` takes three optional last arguments: `reasons`,
+  `receiptless` and `prices`.
+- An order whose number starts with `no-receipt:` takes no return: it would read and lock a customer's returns
+  without a receipt.
+
 ## 0.2.0-alpha - 2026-12-08
 
 A change of contract and of schema in alpha, a minor bump: `ReturnRepository` gains `lockOrder()`, and the module a

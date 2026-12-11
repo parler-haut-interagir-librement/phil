@@ -40,8 +40,8 @@ final readonly class ReturnValuation
     }
 
     /**
-     * @param list<array{line: string, quantity: int, reason: ReturnReason}> $asked   the order lines as `type:id`
-     * @param list<ReturnRequest>                                            $holding the order's returns still holding units
+     * @param list<array{line: string, quantity: int, reason: ReturnReason, shop_reason?: ?string}> $asked   the order lines as `type:id`
+     * @param list<ReturnRequest>                                                                   $holding the order's returns still holding units
      *
      * @return array{lines: list<ReturnLine>, specialCharges: array<string, int>, deliveryRefund: int}
      */
@@ -84,7 +84,7 @@ final readonly class ReturnValuation
             }
 
             $paid = $this->paid($line, $adjustments[$request['line']] ?? []) + ($effects[$request['line']] ?? 0);
-            $lines[] = ReturnLine::of($request['line'], $request['quantity'], $request['reason'], $paid, $line->quantity, $line->quantity - $left);
+            $lines[] = ReturnLine::of($request['line'], $request['quantity'], $request['reason'], $paid, $line->quantity, $line->quantity - $left, $request['shop_reason'] ?? null);
             $back[$request['line']] = $request['quantity'];
             $shopsFault = $shopsFault && $request['reason']->isShopsFault();
         }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=78d1d079182fb14952210cd36ad211efc63c39ba15b39001c53fb756644312e2 -->
+<!-- phil-dev source-sha256=ddb176ac9f638413c88eda566a72d56eeca211a6976b16e340ad5b1cfd41a183 -->
 # Promotions
 
 Une promotion retranche quelque chose d'une commande : un pourcentage de chaque ligne admissible, un montant réparti
@@ -121,6 +121,25 @@ Chaque rabais garde son origine sur la commande : `promotion:<code>`, et `promot
 code l'a débloqué. Les origines sont figées avec la commande quand elle est passée, et c'est à partir d'elles que les
 utilisations sont comptées. Chaque code saisi est consulté une seule fois par évaluation, et les libellés sont lus une
 seule fois, en une requête, pour toutes les promotions essayées.
+
+## Le plancher de marge
+
+Un plancher (LS-08) empêche la marge d'une ligne de passer sous le minimum de la boutique une fois ses promotions
+cumulées. La marge se compte sur le prix, comme une boutique la lit : un plancher de 20 % sur des unités qui coûtent
+8,00 est de 10,00 — `coût / (1 − marge)`, arrondi au cent supérieur —, et le plancher d'une ligne est celui de toutes
+ses unités. Seule une ligne de produit dont le catalogue connaît le coût, dans la devise de la commande, en a un : sans
+coût, on ne sait rien de sa marge.
+
+- **`refuse`** : `PromotionProcessor` ramène les rabais de chaque ligne, dans l'ordre où ils ont été donnés, de sorte
+  que chacun garde ce que les précédents ont laissé au-dessus du plancher et que les derniers cèdent d'abord ; un
+  rabais à qui il ne reste rien est retiré. Un livre de règles de 30,00 qui coûte 20,00, avec 10 % puis 5,00 de rabais,
+  garde 3,00 et 2,00 à un plancher de 20 % : 25,00. Une ligne déjà vendue sous son plancher n'a aucun rabais.
+- **`warn`** : les rabais restent. `MarginFloor::breaches(order)` nomme chaque ligne que les promotions font passer sous
+  son plancher — un `MarginBreach` avec la ligne, ce qu'elle vaut, son plancher et son coût —, pour que la caisse le
+  montre avant la vente ou que l'administration le revoie.
+
+Une livraison gratuite, portée par la commande plutôt que par une ligne, n'est jamais réduite. Les rabais manuels du
+noyau viennent après les promotions et ne sont pas tenus au plancher.
 
 ## Codes et utilisations
 

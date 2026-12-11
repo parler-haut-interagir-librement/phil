@@ -65,7 +65,7 @@ final readonly class ReturnSlips
     }
 
     /**
-     * @return list<array{line: string, description: string, quantity: int, reason: ReturnReason}>
+     * @return list<array{line: string, description: string, quantity: int, reason: ReturnReason, shop_reason?: ?string}>
      */
     private function lines(ReturnRequest $return): array
     {
@@ -81,7 +81,7 @@ final readonly class ReturnSlips
         $lines = [];
 
         foreach ($return->lines() as $line) {
-            $lines[] = ['line' => $line->line, 'description' => $descriptions[$line->line] ?? $line->line, 'quantity' => $line->quantity, 'reason' => $line->reason];
+            $lines[] = ['line' => $line->line, 'description' => $descriptions[$line->line] ?? $line->line, 'quantity' => $line->quantity, 'reason' => $line->reason, 'shop_reason' => $line->shopReason];
         }
 
         return $lines;

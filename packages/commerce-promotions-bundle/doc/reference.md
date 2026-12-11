@@ -8,6 +8,8 @@ Every public type of the module.
 | `Domain\Model\Promotion` | `final class`, Doctrine entity, `Translatable` | What a promotion gives and when it applies |
 | `Domain\Model\PromotionTranslation` | `final class`, Doctrine entity, `Translation` | A promotion's label in one locale |
 | `Domain\Promotion\PromotionAction` | string-backed enum | Percent off, amount off, buy N pay X, bundle price, free shipping |
+| `Domain\Promotion\MarginFloorAction` | string-backed enum | What the margin floor does: warn, or refuse the discounts below it |
+| `Domain\ValueObject\MarginBreach` | `final readonly class` | A line the promotions take below the margin floor: what it comes to, its floor, its cost |
 | `Domain\ValueObject\BundleGroup` | `final readonly class` | A group of a bundle: its products and its units |
 | `Domain\Model\PromotionCode` | `final class`, Doctrine entity | A code unlocking a promotion, its uses claimed up to its limit |
 | `Domain\Model\PromotionRedemption` | `final class`, Doctrine entity | One promotion counted for one placed order, with its code and its customer |
@@ -17,7 +19,8 @@ Every public type of the module.
 | `Application\Contract\CustomerOwnership` | interface | Whether a customer owns one of some products, as the application keeps it |
 | `Application\PromotionEvaluator` | `final readonly class` | Which promotions an order gets, and their discounts with their origins; `originOf()` reads one back |
 | `Application\PromotionOrder` | `final class` | The order promotions are tried in: by code, then by their `after` lists |
-| `Application\PromotionProcessor` | `final readonly class`, the core's `OrderProcessor` | The promotion adjustments, before `TaxOrderProcessor` |
+| `Application\PromotionProcessor` | `final readonly class`, the core's `OrderProcessor` | The promotion adjustments, before `TaxOrderProcessor`, held to the margin floor when there is one |
+| `Application\MarginFloor` | `final readonly class` | The least margin a line keeps, from the catalogue's costs: `breaches()` names the lines below it, `enforce()` cuts the discounts back to it |
 | `Application\FreeShippingProcessor` | `final readonly class`, the core's `OrderProcessor` | The waiver of the delivery charge, after the logistics module's `ShippingProcessor` |
 | `Application\Promotions` | `final readonly class` | Batches of codes; uses counted once per placed order, from what it got |
 | `Application\PromotionTexts` | `final readonly class` | Labels in a locale, from stored translations; writes a translation |

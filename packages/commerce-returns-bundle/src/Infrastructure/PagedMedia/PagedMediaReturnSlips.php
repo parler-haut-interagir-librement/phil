@@ -6,6 +6,7 @@ namespace Phil\CommerceReturnsBundle\Infrastructure\PagedMedia;
 
 use Override;
 use Phil\CommerceReturnsBundle\Application\Contract\ReturnSlipRenderer;
+use Phil\CommerceReturnsBundle\Domain\Rma\ReturnReason;
 use Phil\CommerceReturnsBundle\Domain\ValueObject\ReturnLabel;
 use Phil\CommerceReturnsBundle\Domain\ValueObject\ReturnSlip;
 use Phil\PagedMedia\Font\StandardFont;
@@ -17,9 +18,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 /**
  * `ReturnSlipRenderer` on the native writer of `phil/paged-media`: a Letter page — more when the lines need them —
  * with the slip's number, the order and the return, the tracking number of the label, then each line's description,
- * units and reason, and what to do with the slip. Its words are the keys `phil_commerce_returns.slip.*` and
- * `phil_commerce_returns.reason.*` of the domain `phil_commerce_returns`, in the locale given, or in English without
- * a translator. It holds no state between two slips.
+ * units and reason, and what to do with the slip. Its words are the keys `phil_commerce_returns.slip.*`,
+ * `phil_commerce_returns.reason.*` and the shop's `phil_commerce_returns.shop_reason.*` of the domain
+ * `phil_commerce_returns`, in the locale given, or in English without a translator. It holds no state between two slips.
  */
 final readonly class PagedMediaReturnSlips implements ReturnSlipRenderer
 {
@@ -98,7 +99,7 @@ final readonly class PagedMediaReturnSlips implements ReturnSlipRenderer
             }
 
             $document->textRight($quantityAt + 30, $y, (string) $line['quantity'], self::SIZE);
-            $document->text($quantityAt + 50, $y, $this->word('phil_commerce_returns.reason.'.$line['reason']->value, $locale), self::SIZE);
+            $document->text($quantityAt + 50, $y, $this->reason($line['reason'], $line['shop_reason'] ?? null, $locale), self::SIZE);
 
             foreach ($wrapped as $text) {
                 $document->text(self::MARGIN, $y, $text, self::SIZE);
@@ -120,6 +121,23 @@ final readonly class PagedMediaReturnSlips implements ReturnSlipRenderer
         $document->line(self::MARGIN, $y - 4, $right, $y - 4, 0.5);
 
         return $y - self::LEADING - 4;
+    }
+
+    /**
+     * The shop's reason as the shop translated it; the module's reason under it when the shop gave it no label.
+     */
+    private function reason(ReturnReason $reason, ?string $shopReason, ?string $locale): string
+    {
+        if (null !== $shopReason) {
+            $key = 'phil_commerce_returns.shop_reason.'.$shopReason;
+            $label = $this->word($key, $locale);
+
+            if ($label !== $key) {
+                return $label;
+            }
+        }
+
+        return $this->word('phil_commerce_returns.reason.'.$reason->value, $locale);
     }
 
     private function word(string $key, ?string $locale): string

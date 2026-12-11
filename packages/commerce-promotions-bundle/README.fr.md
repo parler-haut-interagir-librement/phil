@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0668cbd64227b6e40dde2449c1d2d7b957a9ae203de7b8e8408cefe048d371bf -->
+<!-- phil-dev source-sha256=d73c4ecceed6cd5ed8c03e46987ab693c215055d6b94676be47c6665fe8048b1 -->
 # phil/commerce-promotions-bundle
 
 **Les promotions d'une boutique construite sur phil/commerce-bundle et son catalogue : un pourcentage de rabais, un
@@ -31,6 +31,7 @@ taxes du noyau, et la livraison gratuite comme un second, après le processeur q
 | Utilisations par client, produits possédés | Implémenté et testé |
 | Codes par lots, utilisations comptées une seule fois par commande | Implémenté et testé |
 | Libellés traduits | Implémenté et testé |
+| Plancher de marge des rabais cumulés, averti ou refusé | Implémenté et testé |
 | Le stockage sur Doctrine | Implémenté et testé |
 | Achetez X, obtenez Y entre deux listes, campagnes avec un budget, conditions d'un paquet de règles | Pas commencé |
 

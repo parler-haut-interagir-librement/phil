@@ -47,6 +47,38 @@ final class PagedMediaReturnSlipsTest extends TestCase
         self::assertContains(['phil_commerce_returns.slip.instructions', 'phil_commerce_returns', 'fr'], $translator->asked);
     }
 
+    /**
+     * A line the shop gave one of its reasons prints the shop's label, or the module's reason under it while the shop
+     * gave it none.
+     */
+    public function testAShopsReasonPrintsItsLabel(): void
+    {
+        $slip = new ReturnSlip('RS-1', '0190', 'A-1', new DateTimeImmutable('2026-11-03 10:00:00'), [
+            ['line' => 'product:T', 'description' => 'Short', 'quantity' => 1, 'reason' => ReturnReason::Damaged, 'shop_reason' => 'scratched'],
+            ['line' => 'product:U', 'description' => 'Other', 'quantity' => 1, 'reason' => ReturnReason::Defective, 'shop_reason' => 'unlabelled'],
+        ], null);
+        $translator = new class implements TranslatorInterface {
+            use TranslatorTrait {
+                trans as private translate;
+            }
+
+            /**
+             * @param array<array-key, mixed> $parameters
+             */
+            public function trans(?string $id, array $parameters = [], ?string $domain = null, ?string $locale = null): string
+            {
+                return 'phil_commerce_returns.shop_reason.scratched' === $id ? 'Scratched disc' : $this->translate($id, $parameters, $domain, $locale);
+            }
+        };
+
+        $page = implode('', $this->pages(new PagedMediaReturnSlips($translator)->render($slip)));
+
+        self::assertStringContainsString('(Scratched disc) Tj', $page);
+        self::assertStringNotContainsString('(phil_commerce_returns.reason.damaged) Tj', $page);
+        self::assertStringContainsString('(phil_commerce_returns.reason.defective) Tj', $page, "The unlabelled reason falls back on the module's reason under it.");
+        self::assertStringContainsString('(Damaged) Tj', implode('', $this->pages(new PagedMediaReturnSlips()->render($slip))));
+    }
+
     public function testManyLinesTakeMorePagesAndEnglishNeedsNoTranslator(): void
     {
         $pdf = new PagedMediaReturnSlips()->render($this->slip(60));

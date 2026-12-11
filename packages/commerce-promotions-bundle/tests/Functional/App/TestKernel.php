@@ -12,8 +12,8 @@ use Symfony\Component\HttpKernel\Kernel;
 
 /**
  * An application as small as the module needs: FrameworkBundle, DoctrineBundle on an in-memory SQLite database,
- * the core of commerce with GST and QST on goods, its catalogue, and the module with labels in French and English —
- * or the module without the core, when a test asks for it.
+ * the core of commerce with GST and QST on goods, its catalogue, and the module with labels in French and English and
+ * a margin floor that warns — or the module without the core, when a test asks for it.
  */
 final class TestKernel extends Kernel
 {
@@ -66,7 +66,7 @@ final class TestKernel extends Kernel
         if ($this->withCore) {
             $container->extension('doctrine', ['dbal' => ['url' => 'sqlite:///:memory:'], 'orm' => []]);
             $container->extension('phil_commerce', ['tax_rates' => ['goods' => ['QC' => ['GST' => '5', 'QST' => '9.975']]]]);
-            $container->extension('phil_commerce_promotions', ['translations' => ['locales' => ['fr' => ['en'], 'en' => []]]]);
+            $container->extension('phil_commerce_promotions', ['translations' => ['locales' => ['fr' => ['en'], 'en' => []]], 'margin_floor' => ['margin' => 200_000]]);
         }
     }
 }

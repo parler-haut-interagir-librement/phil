@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceReturnsBundle\Tests\Functional\App;
 
 use Override;
+use Phil\CommerceReturnsBundle\Application\Contract\RecentPrices;
 use Phil\CommerceReturnsBundle\Domain\Event\ReturnStateChanged;
 use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
@@ -65,7 +66,8 @@ final class TestKernel extends Kernel
 
         if ($this->withCore) {
             $container->extension('doctrine', ['dbal' => ['url' => 'sqlite:///:memory:'], 'orm' => []]);
-            $container->extension('phil_commerce_returns', ['expiry_days' => 14, 'logistics_restocking' => true]);
+            $container->extension('phil_commerce_returns', ['expiry_days' => 14, 'logistics_restocking' => true, 'shop_reasons' => ['reasons' => ['scratched_disc' => 'damaged']], 'receiptless' => ['mode' => 'credit_or_exchange']]);
+            $container->services()->set(RecentPrices::class, ListedPrices::class);
             $container->extension('phil_commerce_logistics', ['costing' => ['method' => 'fifo', 'currency' => 'CAD']]);
             $container->services()->set(ToldReturns::class)->public()->tag('kernel.event_listener', ['event' => ReturnStateChanged::class]);
         }

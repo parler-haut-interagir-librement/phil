@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=352cb3370f36c8c63c86ada209b3befbf847f39d1553f95b556a66dff6aa2119 -->
+<!-- phil-dev source-sha256=97f459d8e2da32bf41843aa3f2dd6664fca65416573dcbd36e852a1ba57068bd -->
 # Portée
 
 Les retours pour le noyau du commerce.
@@ -15,6 +15,8 @@ Les retours pour le noyau du commerce.
 | Bordereaux de retour | Un bordereau numéroté dans sa propre série, produit en PDF | Implémenté et testé ([credit-notes-and-slips.md](credit-notes-and-slips.md)) |
 | Étiquettes de retour | L'étiquette d'un transporteur par le port `ReturnLabels` | Implémenté et testé |
 | Retours sans compte | Le numéro de commande et le courriel ouvrent un lien signé ; un mauvais courriel refusé comme une commande inconnue | Implémenté et testé ([returns.md](returns.md)) |
+| Les raisons de la boutique | Une liste tenue par la boutique, chacune sous une des raisons du module, exigée du personnel, imprimée sur le bordereau | Implémenté et testé ([returns.md](returns.md#les-raisons-de-la-boutique)) |
+| Retours sans reçu | Refusés par défaut ; le plus bas prix récent, des bornes par client et par période, crédit ou échange sauf si les remboursements sont permis | Implémenté et testé ([returns.md](returns.md#retours-sans-reçu)) |
 | Événements | Chaque étape, chaque règlement, chaque note de crédit | Implémenté et testé |
 | Étiquettes des transporteurs du module de logistique | Un adaptateur de `ReturnLabels` sur les transporteurs de `phil/commerce-logistics-bundle`, qui a besoin de l'adresse du client comme origine d'un colis | Pas commencé : l'adaptateur d'une application sert le port en attendant |
 
@@ -36,4 +38,5 @@ Les retours pour le noyau du commerce.
   `phil/commerce-logistics-bundle`.
 - `ReturnLabels` : l'étiquette d'un transporteur ; l'adaptateur de l'application.
 - `GuestContacts` : le courriel qu'une cliente sans compte a donné pour une commande ; le paiement de l'application.
+- `RecentPrices` : le plus bas prix auquel un article s'est vendu ; l'historique des ventes de l'application.
 - `ReturnSlipRenderer` : un bordereau en PDF ; `PagedMediaReturnSlips` sur `phil/paged-media`.
