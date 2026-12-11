@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f936ead5dec21a5027a482b6a7248e46281102220f21419f57da22284e4e050e -->
+<!-- phil-dev source-sha256=745ffc0286ebb249f1670937d7919d022baeeaf44c691c69a4d50c5474cc9cc1 -->
 # Tests
 
 ## Les tests du paquet
@@ -10,7 +10,8 @@ vendor/bin/phpunit --no-configuration tests
 
 La suite unitaire, sous `tests/Unit`, s'exécute sans noyau : le domaine, les règles, l'exécuteur et les en-têtes sur des
 limiteurs en mémoire, les adaptateurs sur le vrai `symfony/rate-limiter`, la consommation de l'attribut de Symfony, les clés avec de vrais
-jetons et phil/ip-anonymizer, l'extension de formulaire sur le vrai composant de formulaire, le répondeur sur Twig et le
+jetons et phil/ip-anonymizer, les jetons porteurs de la clé `token`, un stockage qui tombe pour chaque valeur de
+`on_store_failure`, l'extension de formulaire sur le vrai composant de formulaire, le répondeur sur Twig et le
 traducteur, et la configuration du conteneur et sa passe de compilation sur un `ContainerBuilder`. La suite
 fonctionnelle, sous `tests/Functional`, démarre une application avec FrameworkBundle et TwigBundle : un contrôleur
 limité par les attributs de Symfony qui répond avec sa page en français, un attribut sans clé compté par la stratégie du

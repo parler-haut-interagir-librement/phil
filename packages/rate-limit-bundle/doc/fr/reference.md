@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a5813df1f2ebe164249a8d765fffc2ad6ef9f7d74737dc9fd9ae7c18a0420c38 -->
+<!-- phil-dev source-sha256=1012b9f212b046bf5f8d14b04c74484983557d231c806dd667254cc4d5c52b67 -->
 # Référence
 
 ## Domaine
@@ -8,6 +8,7 @@
 | `Domain\ValueObject\Rule` | Une règle d'une valeur par défaut de route ou d'un formulaire : limiteur, quantité, stratégie de clé |
 | `Domain\ValueObject\Decision` | Ce qu'a répondu un limiteur, et laquelle de deux décisions laisse le moins |
 | `Domain\HeaderStyle` | `draft`, `legacy`, `both`, `none` |
+| `Domain\StoreFailure` | `auto`, `deny`, `allow` : ce que fait un limiteur quand son stockage tombe |
 | `Domain\Exception\RateLimitException` | Le marqueur des exceptions du bundle |
 | `Domain\Exception\InvalidRateLimit` | Une règle mal écrite |
 | `Domain\Exception\UnknownLimiter` | Un limiteur ou une stratégie de clé que rien ne déclare |
@@ -34,6 +35,7 @@
 | `Application\Event\AbuseDetected` | L'événement d'un signalement d'abus |
 | `Application\Event\RateLimitExceeded` | L'événement d'un refus |
 | `Application\Event\RateLimitObserved` | L'événement d'un refus qu'un limiteur en observation n'a pas appliqué |
+| `Application\Event\RateLimitStoreFailed` | L'événement d'un limiteur dont le stockage est tombé, la requête refusée ou laissée passer |
 | `Application\Exception\TooManyRequests` | Le `429` d'un refus |
 
 ## Infrastructure
@@ -45,7 +47,7 @@
 | `Infrastructure\Ban\CacheBanList` | Les bannissements dans un pool PSR-6, chacun expirant avec son bannissement |
 | `Infrastructure\Abuse\CacheAbuseMemory` | Les signalements d'abus journalisés récemment dans un pool PSR-6, chacun expirant avec sa fenêtre |
 | `Infrastructure\Http\TooManyRequestsResponder` | `kernel.exception` : le problème en JSON ou la page, pour les refus du bundle et ceux de l'attribut de Symfony |
-| `Infrastructure\Key\ClientIpKey`, `UserKey`, `UserOrIpKey`, `IpRouteKey` | Les quatre stratégies de clé |
+| `Infrastructure\Key\ClientIpKey`, `UserKey`, `UserOrIpKey`, `IpRouteKey`, `TokenKey` | Les cinq stratégies de clé |
 | `Infrastructure\IpAnonymizer\NetworkAddress` | Le réseau du client avec phil/ip-anonymizer |
 | `Infrastructure\IpAnonymizer\TruncatedClient` | Le réseau du client dans un signalement d'abus, avec phil/ip-anonymizer |
 | `Infrastructure\RateLimiter\SymfonyLimiter` | Une fabrique de symfony/rate-limiter comme limiteur |

@@ -6,7 +6,8 @@ The suite `tests/Unit` tests the keys and their bounds; the policies, their boun
 arithmetic; every transition of the state machine to the second — the window that restarts, the open duration, the
 trial successes, the failure that opens a half-open circuit again, the outcome that races an open circuit —; the
 breaker over an in-memory store and a frozen clock, a state shared by two breakers of one key, a forced circuit that
-records nothing; the registry; and the overrides asked together.
+records nothing; each change of a circuit dispatched once, both changes of a call recorded after the open duration,
+none for a new window or an override; the registry; and the overrides asked together.
 
 From the monorepo root:
 

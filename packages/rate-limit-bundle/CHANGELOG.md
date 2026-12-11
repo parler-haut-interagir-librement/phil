@@ -24,6 +24,13 @@ The next version is 0.3.0-alpha.
   reports logged lately live in a cache pool through the `AbuseMemory` port, the network comes from the
   `ClientAnonymizer` port. phil/spam-protection-bundle, phil/standard-webhooks-bundle and
   phil/identity-provider-bundle report to it too.
+- `on_store_failure` on each limiter: what it does when its storage fails — Redis or the database unreachable, a lock
+  that cannot be taken, any `RuntimeException` of the limiter. `auto`, the default, refuses a form's submission and a
+  request of an unsafe method (a payment, a sign-up) and lets a read through uncounted; `deny` refuses all, `allow`
+  lets all through. A refusal answers 429 with `Retry-After: 60` and no rate-limit header, a form shows its error. Each
+  failure dispatches `RateLimitStoreFailed` and logs an error naming the limiter, the route and the form.
+- The `token` key strategy: `token:` and the HMAC-SHA-256 of the bearer token of `Authorization`, under the bundle's
+  secret, its case kept; no key without a bearer token.
 
 ### Changed
 

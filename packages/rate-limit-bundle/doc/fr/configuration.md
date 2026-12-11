@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d3dd16195725852d3759bda7ebecb7b3ef16c16297b6677b9cf1ff9544022fc5 -->
+<!-- phil-dev source-sha256=bdfb7d8632ebe41e4d3a677b3a2c8be3d23a688e1f0480271e92a93100996693 -->
 # Configuration
 
 ```yaml
@@ -18,8 +18,9 @@ phil_rate_limit:
             policy: sliding_window     # fixed_window, sliding_window, token_bucket, compound or no_limit
             limit: 100
             interval: '1 minute'
-            key: ip                    # ip, user, user_or_ip, ip_route, or a KeyResolver service id
+            key: ip                    # ip, user, user_or_ip, ip_route, token, or a KeyResolver service id
             amount: 1
+            on_store_failure: auto     # auto, deny or allow: when the storage fails
         reset: { policy: fixed_window, limit: 5, interval: '15 minutes', key: ip_route, lock_factory: lock.factory }
         monthly: { policy: fixed_window, limit: 10000, interval: '1 month', anchor_at: '2026-01-01', key: user }
         contact: { policy: token_bucket, limit: 3, rate: { interval: '10 minutes', amount: 1 } }
@@ -48,7 +49,7 @@ phil_rate_limit:
 
 | Option | Valeur par défaut | Sens |
 |---|---|---|
-| `secret` | `%kernel.secret%` | Le secret dont dérivent les clés du HMAC-SHA-256 des clés `ip`, `user` et `ip_route`, une par stratégie, par HKDF-SHA256 sous `phil_rate_limit.client_ip_key`, `phil_rate_limit.user_key` et `phil_rate_limit.ip_route_key`. |
+| `secret` | `%kernel.secret%` | Le secret dont dérivent les clés du HMAC-SHA-256 des clés `ip`, `user`, `ip_route` et `token`, une par stratégie, par HKDF-SHA256 sous `phil_rate_limit.client_ip_key`, `phil_rate_limit.user_key`, `phil_rate_limit.ip_route_key` et `phil_rate_limit.token_key`. |
 | `headers` | `draft` | `draft` écrit `RateLimit-Policy` et `RateLimit` ; `legacy` écrit `RateLimit-Limit`, `RateLimit-Remaining` et `RateLimit-Reset` ; `both` ; `none` garde `Retry-After` seul. |
 | `error_template` | `@PhilRateLimit/too_many_requests.html.twig` | La page d'un refus donné en HTML. |
 | `cache_pool` | `cache.app` | Le pool de cache de chaque limiteur qui ne nomme ni pool ni stockage. |
@@ -101,6 +102,7 @@ inscription), et les contrôleurs et les routes déclarés avec le `#[RateLimit]
 | `amount` | Ce que consomme une règle qui n'en nomme aucun, `1` par défaut, jamais plus que `limit`. |
 | `cache_pool`, `storage`, `lock_factory` | Le pool, le service de stockage ou la fabrique de verrous propres à ce limiteur. |
 | `observe` | `true` compte et signale sans refuser : voir [Observer une limite](#observer-une-limite). `false` par défaut. |
+| `on_store_failure` | Ce que fait le limiteur quand son stockage tombe : `auto`, `deny` ou `allow` ; voir [Quand le stockage tombe](#quand-le-stockage-tombe). `auto` par défaut. |
 
 Chaque limiteur est construit une fois à la construction du conteneur : une limite absente, un intervalle que
 `symfony/rate-limiter` ne sait pas lire, une ancre sur une autre politique, un composé de rien ou d'un limiteur inconnu
@@ -173,3 +175,41 @@ phil_rate_limit:
 `single_server: true` dit que l'application s'exécute sur un seul serveur, et désactive la vérification. Un limiteur de
 la politique `no_limit` ne compte rien et n'est pas vérifié. Une fabrique nommée par `service` appartient à
 l'application.
+
+## Quand le stockage tombe
+
+Un limiteur compte dans un stockage — Redis, une base de données, un pool de cache — et prend un verrou. Quand le
+stockage ou le verrou tombe et que le limiteur lève une `RuntimeException` (une `RedisException`, une `PDOException`,
+la `LockAcquiringException` d'un stockage de verrous injoignable), le limiteur ne peut pas compter, et
+`on_store_failure` dit ce qu'il fait :
+
+| Valeur | Une lecture (`GET`, `HEAD`, `OPTIONS`) | La soumission d'un formulaire, une requête d'une autre méthode |
+|---|---|---|
+| `auto` (défaut) | Passe, sans être comptée | Refusée |
+| `deny` | Refusée | Refusée |
+| `allow` | Passe, sans être comptée | Passe, sans être comptée |
+
+`auto` refuse ce que laisser passer sans compter ouvrirait — un paiement, une inscription, un message, une connexion
+par formulaire — et laisse passer les lectures, pour que le site ne tombe pas avec son stockage. Un limiteur qui garde
+une lecture coûteuse, comme une recherche ou un export, gagne à être `deny` ; un limiteur qui garde une écriture que
+personne n'abuse, `allow` :
+
+```yaml
+phil_rate_limit:
+    limiters:
+        payments: { policy: fixed_window, limit: 5, interval: '1 minute' }                       # auto: refused
+        export: { policy: fixed_window, limit: 3, interval: '1 hour', on_store_failure: deny }
+        catalog: { policy: sliding_window, limit: 300, interval: '1 minute', on_store_failure: allow }
+```
+
+Un refus répond 429 avec `Retry-After: 60` et sans en-tête de limite, comme une limite atteinte ; un formulaire montre
+son erreur. Une requête qui passe ne compte sur aucun limiteur et n'ajoute aucun en-tête. Dans les deux cas, le bundle
+distribue `Application\Event\RateLimitStoreFailed`, avec le limiteur, s'il a refusé, la route et le formulaire, et
+journalise une erreur sur le canal `rate_limit` avec la panne en `exception` — jamais la clé. Alertez dessus : une
+limite qui ne peut pas compter ne protège rien.
+
+Ce que fait un stockage quand il tombe lui appartient : un pool de cache de `symfony/cache` attrape les erreurs de son
+adaptateur, les journalise sur le canal `cache` et répond comme si la clé était neuve ; un limiteur sur un pool dont le
+Redis est tombé recommence donc un décompte et laisse passer la requête, quoi que dise `on_store_failure`. Pour que le
+réglage s'applique, donnez au limiteur un verrou sur le même serveur, qui lève une exception quand il est injoignable
+(`lock_factory` avec un stockage Redis ou en base), ou un `storage` à vous qui en lève une.

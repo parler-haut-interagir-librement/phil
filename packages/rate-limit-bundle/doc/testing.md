@@ -8,7 +8,7 @@ vendor/bin/phpunit --no-configuration tests
 ```
 
 The unit suite, under `tests/Unit`, runs without a kernel: the domain, the rules, the enforcer and the headers on
-limiters in memory, the adapters on the real `symfony/rate-limiter`, the consumption of Symfony's attribute, the keys with real tokens and phil/ip-anonymizer, the
+limiters in memory, the adapters on the real `symfony/rate-limiter`, the consumption of Symfony's attribute, the keys with real tokens and phil/ip-anonymizer, the bearer tokens of the `token` key, a storage that fails for each value of `on_store_failure`, the
 form extension on the real form component, the responder on Twig and the translator, and the container's configuration
 and compiler pass on a `ContainerBuilder`. The functional suite, under `tests/Functional`, boots an application with
 FrameworkBundle and TwigBundle: a controller limited by Symfony's attributes answered with its page in French, an

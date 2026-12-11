@@ -8,6 +8,7 @@ composer require phil/safe-http
 |---|---|---|
 | PHP | 8.5 or later, with the mbstring and URI extensions | The messages of the exceptions, the resolution of redirects |
 | `phil/url` | ^0.1.6 | The addresses |
+| `symfony/clock` | ^8.2 | The waits between two attempts, and the date of a `Retry-After` |
 | `symfony/http-client`, `symfony/http-client-contracts` | ^8.2, ^3.6 | The transport and `NoPrivateNetworkHttpClient` |
 | `symfony/http-foundation` | ^8.2 | `IpUtils`, the private ranges |
 | `symfony/service-contracts` | ^3.6 | `ResetInterface` |

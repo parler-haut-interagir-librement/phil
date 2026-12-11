@@ -6,8 +6,9 @@
 store and clock, the decorated clients, the tagged overrides and their autoconfiguration, the parameter of the keys,
 the collector — and the refusals of bad circuits; a compiled container where an autoconfigured override forces one
 circuit open; the cache store and the entries of another shape it reads as closed; a client behind its circuit through
-`MockHttpClient`, counting server and transport errors, refusing while open and closing again after a trial call; and
-the profiler collector.
+`MockHttpClient`, counting server and transport errors, refusing while open and closing again after a trial call;
+the profiler collector; the changes of a circuit dispatched through a compiled container and logged at their level;
+and the health check, its integration with `phil/monitoring-bundle` and its summary of the circuits not closed.
 
 From the monorepo root:
 

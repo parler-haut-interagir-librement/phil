@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5255a2526eb6bac95abbf9d81add5de3bfb788e8d58a580c6ec9bad8c2235f8f -->
+<!-- phil-dev source-sha256=3cd326e8d192d059e51154eebd7e9eb125016cf9b1bdd26851238d339b512069 -->
 # phil/circuit-breaker-bundle
 
 **Des circuits déclarés en configuration, leurs états partagés par les workers, et des clients HTTP derrière leurs
@@ -40,6 +40,7 @@ Cache pour le stockage, HttpClient pour les clients décorés, HttpKernel pour l
 | [Installation](doc/fr/installation.md) | Les prérequis, l'installation, le pool de cache, la mise à niveau depuis la 0.1. |
 | [Configuration](doc/fr/configuration.md) | Chaque clé de `phil_circuit_breaker`, et les erreurs d'un circuit mal formé. |
 | [Clients HTTP](doc/fr/http-clients.md) | Un client derrière son circuit : ce qui est refusé, ce qui compte comme un échec. |
+| [Les changements des circuits](doc/fr/changes.md) | Chaque changement distribué en événement, journalisé, et lu par le contrôle de santé de `phil/monitoring-bundle`. |
 | [Points d'extension](doc/fr/extension-points.md) | Le stockage des états, les forçages, le paramètre des clés de circuit. |
 | [Tests](doc/fr/testing.md) | Les tests du bundle, et comment tester une application dotée de circuits. |
 | [Référence](doc/fr/reference.md) | Chaque classe, service, étiquette, paramètre et gabarit du bundle. |

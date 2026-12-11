@@ -29,6 +29,7 @@ use Phil\RateLimitBundle\Infrastructure\IpAnonymizer\NetworkAddress;
 use Phil\RateLimitBundle\Infrastructure\IpAnonymizer\TruncatedClient;
 use Phil\RateLimitBundle\Infrastructure\Key\ClientIpKey;
 use Phil\RateLimitBundle\Infrastructure\Key\IpRouteKey;
+use Phil\RateLimitBundle\Infrastructure\Key\TokenKey;
 use Phil\RateLimitBundle\Infrastructure\Key\UserKey;
 use Phil\RateLimitBundle\Infrastructure\Key\UserOrIpKey;
 use Phil\RateLimitBundle\Infrastructure\RateLimiter\AttributeLimits;
@@ -54,7 +55,7 @@ use Throwable;
  * Every limiter's options are checked here, by building it once on a memory storage, so that a bad one fails the
  * container build; `LimitersPass` then checks that the storage, the lock factories and the key strategies exist.
  *
- * @phpstan-type LimiterConfig array{policy: string|null, service: string|null, limit: int|null, interval: string|null, rate: array{interval: string|null, amount: int}, anchor_at: string|null, limiters: list<string>, key: string, amount: int, cache_pool: string|null, storage: string|null, lock_factory: string|null, observe: bool}
+ * @phpstan-type LimiterConfig array{policy: string|null, service: string|null, limit: int|null, interval: string|null, rate: array{interval: string|null, amount: int}, anchor_at: string|null, limiters: list<string>, key: string, amount: int, cache_pool: string|null, storage: string|null, lock_factory: string|null, observe: bool, on_store_failure: string}
  * @phpstan-type Config array{
  *     secret: string,
  *     headers: string,
@@ -80,7 +81,7 @@ final class RateLimitServices
     /** The lock factory FrameworkBundle defines when `framework.lock` is enabled. */
     public const string DEFAULT_LOCK = 'lock.factory';
 
-    /** The tag of a limiter, with its `name` and, optionally, its default `key` and `amount` and `observe`. */
+    /** The tag of a limiter, with its `name` and, optionally, its default `key`, `amount`, `observe` and `on_store_failure`. */
     public const string LIMITER_TAG = 'phil_rate_limit.limiter';
 
     /** The tag Symfony's `#[RateLimit]` finds its limiters by, with their `name`. */
@@ -105,6 +106,8 @@ final class RateLimitServices
     public const string USER_OR_IP_KEY = 'phil_rate_limit.key.user_or_ip';
 
     public const string IP_ROUTE_KEY = 'phil_rate_limit.key.ip_route';
+
+    public const string TOKEN_KEY = 'phil_rate_limit.key.token';
 
     public const string NETWORK_ADDRESS = 'phil_rate_limit.network_address';
 
@@ -184,7 +187,7 @@ final class RateLimitServices
     }
 
     /**
-     * The four key strategies of the bundle, and the network of the addresses with `phil/ip-anonymizer`.
+     * The five key strategies of the bundle, and the network of the addresses with `phil/ip-anonymizer`.
      *
      * @param Config $config
      */
@@ -216,6 +219,9 @@ final class RateLimitServices
         $container->register(self::IP_ROUTE_KEY, IpRouteKey::class)
             ->setArguments([new Reference(self::IP_KEY), $config['secret']])
             ->addTag(self::KEY_TAG, ['strategy' => 'ip_route']);
+        $container->register(self::TOKEN_KEY, TokenKey::class)
+            ->setArguments([$config['secret']])
+            ->addTag(self::KEY_TAG, ['strategy' => 'token']);
     }
 
     /**
@@ -290,7 +296,7 @@ final class RateLimitServices
 
         $container->register('phil_rate_limit.limiter.'.$name, SymfonyLimiter::class)
             ->setArguments([new Reference($factory), $window])
-            ->addTag(self::LIMITER_TAG, ['name' => $name, 'key' => $limiter['key'], 'amount' => $limiter['amount'], 'observe' => $limiter['observe']]);
+            ->addTag(self::LIMITER_TAG, ['name' => $name, 'key' => $limiter['key'], 'amount' => $limiter['amount'], 'observe' => $limiter['observe'], 'on_store_failure' => $limiter['on_store_failure']]);
 
         return $required;
     }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b583f7bbdd96aa9fd8f6ff8ffda27026f09306fc6f8ae26939df16b50518d9cc -->
+<!-- phil-dev source-sha256=8e983dc376cd92c9892c04bce45dd9ce4022379d67b620569b67e0dd712eca26 -->
 # Référence
 
 | Type | Genre | Rôle |
@@ -11,6 +11,10 @@
 | `Phil\CircuitBreaker\CallOutcome` | `final readonly class` | Comment s'est passé un appel : `succeeded()` ou `failed()`, avec sa durée en millisecondes quand elle a été mesurée |
 | `Phil\CircuitBreaker\CircuitBreakers` | `final readonly class` | Les disjoncteurs d'une application par clé : `get()`, `has()`, `keys()` |
 | `Phil\CircuitBreaker\CircuitOverrides` | `final readonly class` | Plusieurs forçages interrogés ensemble ; vide, il ne force rien |
+| `Phil\CircuitBreaker\Event\CircuitTransition` | interface | Un changement d'un circuit : `key`, `state`, `previous`, `at` |
+| `Phil\CircuitBreaker\Event\CircuitOpened` | `final readonly class` | Le circuit s'est ouvert |
+| `Phil\CircuitBreaker\Event\CircuitHalfOpened` | `final readonly class` | Le circuit est passé en demi-ouverture |
+| `Phil\CircuitBreaker\Event\CircuitClosed` | `final readonly class` | Le circuit s'est fermé |
 | `Phil\CircuitBreaker\Contract\CircuitStateStore` | interface | L'endroit où vivent les états : `load()`, `save()` |
 | `Phil\CircuitBreaker\Contract\CircuitOverride` | interface | Si un opérateur a forcé l'ouverture d'un circuit : `isForcedOpen()` |
 | `Phil\CircuitBreaker\Exception\CircuitBreakerException` | interface | Chaque exception de la bibliothèque |

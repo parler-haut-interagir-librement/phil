@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=73dcac52d380adc35251d4e96d72b2984228b4606c46084c505ad2e4769f1866 -->
+<!-- phil-dev source-sha256=05af736c3faeef11d88cc2cc19be185c6bff98c48ce1097719454b9b86ea6bb9 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -7,6 +7,7 @@ Chaque type public du paquet, avec son rôle.
 |---|---|---|
 | `Phil\SafeHttp\SafeHttpClient` | `final readonly class`, réinitialisable | Lit une adresse dans ses limites, derrière la garde : `get()`, `head()`, et `send()` d'une méthode quelconque avec des en-têtes et un corps |
 | `Phil\SafeHttp\Limits` | `final readonly class` | Le silence, la durée totale, les octets, les redirections, le `User-Agent` et les en-têtes d'une lecture |
+| `Phil\SafeHttp\Retries` | `final readonly class` | Quand une requête qui a échoué repart, et combien de temps attendre |
 | `Phil\SafeHttp\ReadRule` | `final readonly class` | L'en-tête `Accept`, les types de média lus, la marque d'arrêt |
 | `Phil\SafeHttp\SafeResponse` | `final readonly class` | La réponse : adresse, redirections, statut, en-têtes, corps |
 | `Phil\SafeHttp\AddressGuard` | `final class` | La vérification d'une première adresse et d'une redirection |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5c578c15b8a6db09ebb0170e2572a4f33b5a3632dcf8e81e56d0730d53015c78 -->
+<!-- phil-dev source-sha256=d795b9d87398e3de8cde9792843f174d6efde4130f58b6a5ac8eab2bf8fde0fe -->
 # Tests
 
 ## Les tests du bundle
@@ -8,7 +8,9 @@ et l'horloge de l'application, les clients décorés, les forçages étiquetés 
 clés, le collecteur — et les refus des circuits mal formés ; un conteneur compilé où un forçage autoconfiguré force
 l'ouverture d'un circuit ; le stockage en cache et les entrées d'une autre forme qu'il lit comme fermées ; un client
 derrière son circuit par l'intermédiaire de `MockHttpClient`, qui compte les erreurs serveur et de transport, refuse
-tant que le circuit est ouvert et le referme après un appel d'essai ; et le collecteur du profileur.
+tant que le circuit est ouvert et le referme après un appel d'essai ; le collecteur du profileur ; les changements d'un
+circuit distribués par un conteneur compilé et journalisés à leur niveau ; et le contrôle de santé, son intégration à
+`phil/monitoring-bundle` et son résumé des circuits non fermés.
 
 Depuis la racine du monodépôt :
 
