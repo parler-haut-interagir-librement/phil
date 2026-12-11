@@ -1,0 +1,3 @@
+identifiant;type de question;énoncé;choix;bonne réponse;tolérance;étiquettes
+pi;numeric;Pi?;;"3,14";0.01;math
+pairs;matching;Match them.;France = Paris|Italy = Rome;;;

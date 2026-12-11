@@ -1,0 +1,3 @@
+question_id,type,stem,choices,correct
+capital,single_choice,Capital of France?,Paris|Lyon|Nice,1
+earth,true_false,The Earth is round.,,vrai

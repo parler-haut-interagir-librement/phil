@@ -1,0 +1,4 @@
+question_id,type,stem,choices,correct,partial_credit,case_sensitive
+cloze,cloze,The [[1]] sky over [[2]].,,blue;azure|Paris,per_part,yes
+author,short_answer,Who?,,Victor Hugo|*Hugo=50,per_part,no
+bad,single_choice,,A,9,,
