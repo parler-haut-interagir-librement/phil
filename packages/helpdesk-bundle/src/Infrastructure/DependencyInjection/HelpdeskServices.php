@@ -16,12 +16,15 @@ use Phil\HelpdeskBundle\Application\Event\TicketAssigned;
 use Phil\HelpdeskBundle\Application\Helpdesk;
 use Phil\HelpdeskBundle\Application\NoCannedReplies;
 use Phil\HelpdeskBundle\Application\Queues;
+use Phil\HelpdeskBundle\Domain\Repository\MailThreadRepository;
 use Phil\HelpdeskBundle\Domain\Repository\TicketRepository;
+use Phil\HelpdeskBundle\Infrastructure\Doctrine\DbalMailThreadRepository;
 use Phil\HelpdeskBundle\Infrastructure\Doctrine\DbalTicketRepository;
 use Phil\HelpdeskBundle\Infrastructure\Doctrine\SchemaListener;
 use Phil\HelpdeskBundle\Infrastructure\Http\AgentController;
 use Phil\HelpdeskBundle\Infrastructure\Http\HelpdeskRequest;
 use Phil\HelpdeskBundle\Infrastructure\Http\RequesterController;
+use Phil\HelpdeskBundle\Infrastructure\Http\TicketLinks;
 use Phil\HelpdeskBundle\Infrastructure\Notifications\NotifyAssignee;
 use Phil\HelpdeskBundle\Infrastructure\Privacy\HelpdeskPrivacy;
 use Phil\HelpdeskBundle\Infrastructure\Security\RoleQueueAccess;
@@ -38,7 +41,7 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Twig\Environment;
 
 /**
- * The bundle's services: the DBAL store, the queues, who works them, the canned replies, the entry point, the pages of
+ * The bundle's services: the DBAL stores of the requests and of their mails, the queues, who works them, the canned replies, the entry point, the pages of
  * the requesters and of the agents — grafted on the dashboards of EasyAdmin when it is registered —, the privacy part
  * when phil/privacy-bundle is installed and the notification of an assignment when phil/notifications-bundle is.
  *
@@ -62,6 +65,8 @@ final class HelpdeskServices
 
         $container->register(DbalTicketRepository::class, DbalTicketRepository::class)->setArguments([$connection]);
         $container->setAlias(TicketRepository::class, DbalTicketRepository::class)->setPublic(true);
+        $container->register(DbalMailThreadRepository::class, DbalMailThreadRepository::class)->setArguments([$connection]);
+        $container->setAlias(MailThreadRepository::class, DbalMailThreadRepository::class);
 
         $container->register(Queues::class, Queues::class)
             ->setFactory([Queues::class, 'fromDeclarations'])
@@ -87,6 +92,7 @@ final class HelpdeskServices
                 new Reference(CannedReplies::class),
                 new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE),
                 $config['workflow_announce'],
+                new Reference(MailThreadRepository::class),
             ])
             ->setPublic(true);
 
@@ -147,8 +153,9 @@ final class HelpdeskServices
 
         // The subdirectory of the Toolkit is read by KitSubdirectoryPass when the configuration names none.
         $container->register(KitComponents::class, KitComponents::class)->setArguments([$config['kit_subdirectory']]);
+        $container->register(TicketLinks::class, TicketLinks::class)->setArguments([new Reference('router')])->setPublic(true);
         $container->register(HelpdeskExtension::class, HelpdeskExtension::class)
-            ->setArguments([new Reference(KitComponents::class), new Reference(ParticipantDirectory::class)])
+            ->setArguments([new Reference(KitComponents::class), new Reference(ParticipantDirectory::class), new Reference(TicketLinks::class)])
             ->addTag('twig.attribute_extension')
             ->addTag('twig.runtime');
 

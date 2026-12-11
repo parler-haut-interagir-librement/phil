@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=710a96a6ac5b9dfc8428903d4a9df26f533d7b7e3901edcb89429ab7cd3e25ec -->
+<!-- phil-dev source-sha256=63f910d066a2db1d1ef37b154ab51b544038b770f5a030eaf9759865df903b0f -->
 # Points d'extension
 
 Le bundle est dans ses versions `0.x` : les ports, le workflow, les événements et les services ci-dessous peuvent
@@ -44,10 +44,12 @@ phil/conversation-bundle : les demandeurs et les agents sont des participants de
 répartiteur d'événements de l'application : `workflow.phil_helpdesk_ticket.guard.<transition>` pour retenir une
 transition, `…completed.<transition>` pour en suivre une. Voyez [Demandes](requests.md#le-workflow).
 
-## `TicketRepository`
+## `TicketRepository` et `MailThreadRepository`
 
-Le dépôt, dans `Phil\HelpdeskBundle\Domain\Repository`, avec son implémentation DBAL. Un autre dépôt l'implémente et en
-reçoit l'alias ; il garde les instants en UTC et lit les files en commençant par le dernier changement.
+Les dépôts des demandes et de leurs courriels, dans `Phil\HelpdeskBundle\Domain\Repository`, chacun avec son
+implémentation DBAL. Un autre dépôt en implémente un et en reçoit l'alias. Le dépôt des demandes garde les instants en
+UTC et lit les files en commençant par le dernier changement ; le dépôt des courriels garde la première demande d'un
+courriel noté deux fois, et rend la demande du premier identifiant qu'il connaît, dans l'ordre demandé.
 
 ## Événements
 

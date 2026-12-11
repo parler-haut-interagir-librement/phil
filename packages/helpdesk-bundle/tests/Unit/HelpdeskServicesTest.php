@@ -13,13 +13,16 @@ use Phil\HelpdeskBundle\Application\Contract\QueueAccess;
 use Phil\HelpdeskBundle\Application\Helpdesk;
 use Phil\HelpdeskBundle\Application\NoCannedReplies;
 use Phil\HelpdeskBundle\Application\Queues;
+use Phil\HelpdeskBundle\Domain\Repository\MailThreadRepository;
 use Phil\HelpdeskBundle\Domain\Repository\TicketRepository;
 use Phil\HelpdeskBundle\Infrastructure\DependencyInjection\HelpdeskServices;
+use Phil\HelpdeskBundle\Infrastructure\Doctrine\DbalMailThreadRepository;
 use Phil\HelpdeskBundle\Infrastructure\Doctrine\DbalTicketRepository;
 use Phil\HelpdeskBundle\Infrastructure\Doctrine\SchemaListener;
 use Phil\HelpdeskBundle\Infrastructure\Http\AgentController;
 use Phil\HelpdeskBundle\Infrastructure\Http\HelpdeskRequest;
 use Phil\HelpdeskBundle\Infrastructure\Http\RequesterController;
+use Phil\HelpdeskBundle\Infrastructure\Http\TicketLinks;
 use Phil\HelpdeskBundle\Infrastructure\Privacy\HelpdeskPrivacy;
 use Phil\HelpdeskBundle\Infrastructure\Security\RoleQueueAccess;
 use Phil\HelpdeskBundle\Infrastructure\Twig\HelpdeskExtension;
@@ -48,6 +51,8 @@ final class HelpdeskServicesTest extends TestCase
 
         self::assertEquals([$connection], $container->getDefinition(DbalTicketRepository::class)->getArguments());
         self::assertTrue($container->getAlias(TicketRepository::class)->isPublic());
+        self::assertEquals([$connection], $container->getDefinition(DbalMailThreadRepository::class)->getArguments());
+        self::assertSame(DbalMailThreadRepository::class, (string) $container->getAlias(MailThreadRepository::class));
         self::assertTrue($container->getDefinition(Queues::class)->isPublic());
 
         self::assertEquals([new Reference('security.authorization_checker', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(RoleQueueAccess::class)->getArguments());
@@ -65,6 +70,7 @@ final class HelpdeskServicesTest extends TestCase
             new Reference(CannedReplies::class),
             new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             false,
+            new Reference(MailThreadRepository::class),
         ], $helpdesk->getArguments());
         self::assertTrue($helpdesk->isPublic());
         self::assertTrue($this->load([[...self::CONFIG, 'workflow_announce' => true]])->getDefinition(Helpdesk::class)->getArgument(7), 'the application turns workflow.announce back on');
@@ -82,7 +88,9 @@ final class HelpdeskServicesTest extends TestCase
         $container = $this->load([self::CONFIG]);
 
         $extension = $container->getDefinition(HelpdeskExtension::class);
-        self::assertEquals([new Reference(KitComponents::class), new Reference(ParticipantDirectory::class)], $extension->getArguments());
+        self::assertEquals([new Reference(KitComponents::class), new Reference(ParticipantDirectory::class), new Reference(TicketLinks::class)], $extension->getArguments());
+        self::assertEquals([new Reference('router')], $container->getDefinition(TicketLinks::class)->getArguments());
+        self::assertTrue($container->getDefinition(TicketLinks::class)->isPublic());
         self::assertSame([[]], $extension->getTag('twig.attribute_extension'));
         self::assertSame([[]], $extension->getTag('twig.runtime'));
 

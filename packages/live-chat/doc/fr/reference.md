@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=66f315733a5b83bb3c39cad7484ff45befe1246df9831e2b952b43bdc06e2cd5 -->
+<!-- phil-dev source-sha256=718735de96336a1248b96b5a5e1168a8c8d14a9fb06840c1cacf6f243839834e -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -15,6 +15,7 @@ Chaque type public du paquet, avec son rôle.
 | `PlainTextTranscript` | Une transcription en texte brut, dans un fuseau horaire et avec les libellés de l'application. |
 | `AlwaysAvailable` | La disponibilité par défaut : toujours. |
 | `KeepInQueue` | Le relais hors ligne par défaut : le clavardage attend seulement dans la file. |
+| `HelpdeskHandoff` | Le relais hors ligne vers `phil/helpdesk-bundle` : la conversation du clavardage devient une demande d'une file. |
 | `InMemoryLiveChatStore` | Les clavardages en mémoire, pour les tests et les scripts. |
 | `Contract\LiveChatStoreInterface` | Où les clavardages sont gardés, chaque changement sur la version d'où il part. |
 | `Contract\AvailabilityInterface` | Si un agent peut répondre à un moment donné. |

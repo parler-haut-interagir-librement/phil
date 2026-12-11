@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ca18d5a7fc338c7ea1688464c02a99666575e36db7e8f2aedbc37d1375c02a71 -->
+<!-- phil-dev source-sha256=97aa4e6b79ea95f913343d8651a59996cb74935e51a582c948250be5839a6ffe -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension ne sont stables qu'à partir de sa version 1.0. D'ici là, une version
@@ -8,7 +8,7 @@ mineure peut les changer, et son CHANGELOG dit comment.
 |---|---|
 | Garder les clavardages ailleurs | Implémentez `Contract\LiveChatStoreInterface` et passez-le à `LiveChat`. |
 | Dire quand un agent peut répondre | Implémentez `Contract\AvailabilityInterface` et passez-le en `$availability`. |
-| Relayer un clavardage hors ligne au service d'assistance | Implémentez `Contract\OfflineHandoffInterface` et passez-le en `$offline`. |
+| Relayer un clavardage hors ligne au service d'assistance | Passez un `HelpdeskHandoff` en `$offline`, avec `phil/helpdesk-bundle` ; ou implémentez `Contract\OfflineHandoffInterface`. |
 | Envoyer la transcription par courriel | Implémentez `Contract\TranscriptMailerInterface` et passez-le en `$mailer`. |
 | Dire aux agents qu'un visiteur attend, mettre à jour la page de l'équipe | Écoutez `Event\ChatRequested`, `Event\ChatTaken`, `Event\ChatTransferred` et `Event\ChatClosed` sur le répartiteur PSR-14. |
 | Compter les transcriptions envoyées | Écoutez `Event\TranscriptSent`. |

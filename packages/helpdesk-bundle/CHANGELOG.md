@@ -6,6 +6,24 @@ All notable changes to `phil/helpdesk-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- `Helpdesk::adopt()` takes a conversation that already exists as a request, nothing copied — the offline hand-off of
+  phil/live-chat calls it —; the requester must take part in the conversation.
+- Replies by email (VA22): `noteMail()` notes the `Message-ID` of each mail of a request in the new table
+  `phil_helpdesk_mail`, `ofMail()` finds the request a mail replies to by `In-Reply-To`, then by the latest of its
+  `References`, and `answerByMail()` adds the reply as the requester's answer once per mail. Run
+  `doctrine:migrations:diff` to create the table.
+- `TicketLinks` and the Twig function `phil_helpdesk_link()` (VA23): the absolute link to a request for the person a
+  mail goes to, the requester's page or the agents'.
+
+### Changed
+
+- `Helpdesk` takes the store of the mails, `MailThreadRepository`, after the flag of `workflow.announce`; without it, no
+  mail is threaded. `HelpdeskExtension` takes `TicketLinks` after the directory of the participants.
+
 ## 0.1.3-alpha - 2026-12-08
 
 ### Security

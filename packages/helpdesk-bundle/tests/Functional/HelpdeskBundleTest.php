@@ -46,7 +46,7 @@ final class HelpdeskBundleTest extends WebTestCase
         $this->assertInstanceOf(Connection::class, $connection);
         $schemaManager = $connection->createSchemaManager();
 
-        foreach ([HelpdeskTables::TICKET, ConversationTables::BLOCK, ConversationTables::RECEPTION, ConversationTables::MESSAGE, ConversationTables::PARTICIPANT, ConversationTables::CONVERSATION] as $table) {
+        foreach ([HelpdeskTables::MAIL, HelpdeskTables::TICKET, ConversationTables::BLOCK, ConversationTables::RECEPTION, ConversationTables::MESSAGE, ConversationTables::PARTICIPANT, ConversationTables::CONVERSATION] as $table) {
             if ($schemaManager->tablesExist([$table])) {
                 $schemaManager->dropTable($table);
             }

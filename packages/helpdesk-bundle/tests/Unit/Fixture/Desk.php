@@ -20,6 +20,7 @@ use Phil\HelpdeskBundle\Application\Helpdesk;
 use Phil\HelpdeskBundle\Application\NoCannedReplies;
 use Phil\HelpdeskBundle\Application\Queues;
 use Phil\HelpdeskBundle\Domain\ValueObject\QueueName;
+use Phil\HelpdeskBundle\Infrastructure\Doctrine\DbalMailThreadRepository;
 use Phil\HelpdeskBundle\Infrastructure\Doctrine\DbalTicketRepository;
 use Phil\HelpdeskBundle\Infrastructure\Doctrine\HelpdeskTables;
 use Symfony\Component\Clock\MockClock;
@@ -28,7 +29,7 @@ use Symfony\Component\KeyManagement\KeyLoader\InMemoryKeyLoader;
 use Symfony\Component\KeyManagement\Local\SodiumKms;
 
 /**
- * The help desk over SQLite in memory, or the connection given, its tables and those of the conversations created: the
+ * The help desk over SQLite in memory, or the connection given, with the store of its mails, its tables and those of the conversations created: the
  * queues `billing` (ROLE_BILLING) and `tech` (ROLE_TECH, ROLE_ADMIN), the agent working the queues `FixedAccess`
  * names, a mock clock and a dispatcher that records every event, those of the workflow included.
  */
@@ -45,6 +46,8 @@ final readonly class Desk
     public FixedAccess $access;
 
     public DbalTicketRepository $tickets;
+
+    public DbalMailThreadRepository $mails;
 
     public Conversations $conversations;
 
@@ -65,6 +68,7 @@ final readonly class Desk
         $this->events = new RecordingListener($this->dispatcher);
         $this->access = new FixedAccess($worked);
         $this->tickets = new DbalTicketRepository($this->connection);
+        $this->mails = new DbalMailThreadRepository($this->connection);
         $sealer = new KeyManagementMessageSealer(new SodiumKms(new InMemoryKeyLoader(['k1' => str_repeat('k', 32)])), 'k1');
         $this->reception = new Reception(new DbalReceptionRepository($this->connection));
         $this->conversations = new Conversations(new DbalConversationRepository($this->connection, $sealer), $this->reception, $this->clock, $this->dispatcher);
@@ -72,7 +76,7 @@ final readonly class Desk
             'billing' => ['label' => 'queue.billing', 'roles' => ['ROLE_BILLING']],
             'tech' => ['label' => 'queue.tech', 'roles' => ['ROLE_TECH', 'ROLE_ADMIN']],
         ]);
-        $this->helpdesk = new Helpdesk($this->tickets, $this->conversations, $this->queues, $this->access, $this->clock, $cannedReplies, $this->dispatcher);
+        $this->helpdesk = new Helpdesk($this->tickets, $this->conversations, $this->queues, $this->access, $this->clock, $cannedReplies, $this->dispatcher, mails: $this->mails);
     }
 
     public static function sqlite(): Connection

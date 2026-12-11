@@ -15,6 +15,7 @@ use Phil\HelpdeskBundle\Domain\Model\Ticket;
 use Phil\HelpdeskBundle\Infrastructure\Doctrine\DbalTicketRepository;
 use Phil\HelpdeskBundle\Infrastructure\Doctrine\HelpdeskTables;
 use Phil\HelpdeskBundle\Infrastructure\EasyAdmin\HelpdeskAdmin;
+use Phil\HelpdeskBundle\Infrastructure\Http\TicketLinks;
 use Phil\HelpdeskBundle\Infrastructure\Notifications\NotifyAssignee;
 use Phil\HelpdeskBundle\Infrastructure\Privacy\HelpdeskPrivacy;
 use Phil\HelpdeskBundle\Infrastructure\Security\RoleQueueAccess;
@@ -34,7 +35,12 @@ use Phil\PrivacyBundle\Infrastructure\Testing\PersonalColumns;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use Symfony\Component\Config\FileLocator;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Routing\Generator\UrlGenerator;
+use Symfony\Component\Routing\Loader\PhpFileLoader;
+use Symfony\Component\Routing\RequestContext;
+use Symfony\Component\Routing\RouteCollection;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationCredentialsNotFoundException;
 use Twig\Environment;
@@ -46,6 +52,7 @@ use Twig\Loader\ArrayLoader;
 #[CoversClass(NotifyAssignee::class)]
 #[CoversClass(HelpdeskExtension::class)]
 #[CoversClass(KitComponents::class)]
+#[CoversClass(TicketLinks::class)]
 #[CoversClass(HelpdeskAdmin::class)]
 #[CoversClass(DbalTicketRepository::class)]
 #[CoversClass(HelpdeskTables::class)]
@@ -155,13 +162,44 @@ final class IntegrationsTest extends TestCase
 
     public function testTheTwigFunctionsNameTheRecipesAndTheParticipants(): void
     {
-        $extension = new HelpdeskExtension(new KitComponents('/ui/'), new IdentifierDirectory());
+        $extension = new HelpdeskExtension(new KitComponents('/ui/'), new IdentifierDirectory(), new TicketLinks($this->urls()));
 
         self::assertSame('ui:Button', $extension->kit('Button'));
         self::assertSame('Badge', new KitComponents()->name('Badge'));
         self::assertSame('ui:forms:Field', new KitComponents('ui/forms')->name('Field'), 'a nested directory names its recipes with colons');
         self::assertSame('ada', $extension->name(Desk::id('ada')));
         self::assertNull($extension->name(null));
+
+        $ticket = new Ticket(ConversationId::fromString('0193a3c4-1111-7000-8000-000000000001'), Desk::queue('billing'), Desk::id('ada'), new DateTimeImmutable('2026-11-13 10:00:00 UTC'));
+        self::assertSame('https://desk.example/help/0193a3c4-1111-7000-8000-000000000001', $extension->link($ticket, Desk::id('ada')));
+    }
+
+    public function testTheLinkOfARequestOpensItWhereTheRecipientMayReadIt(): void
+    {
+        $links = new TicketLinks($this->urls());
+        $id = '0193a3c4-1111-7000-8000-000000000001';
+        $ticket = new Ticket(ConversationId::fromString($id), Desk::queue('billing'), Desk::id('ada'), new DateTimeImmutable('2026-11-13 10:00:00 UTC'));
+        $forgotten = new Ticket(ConversationId::fromString($id), Desk::queue('billing'), null, new DateTimeImmutable('2026-11-13 10:00:00 UTC'));
+
+        self::assertSame('https://desk.example/help/'.$id, $links->for($ticket, Desk::id('ada')), "the requester's page, absolute");
+        self::assertSame('https://desk.example/admin/helpdesk/'.$id, $links->for($ticket, Desk::id('agent-1')), "the agents' page for anyone else");
+        self::assertSame('https://desk.example/admin/helpdesk/'.$id, $links->for($forgotten, Desk::id('ada')), "a requester forgotten is nobody's");
+    }
+
+    private function urls(): UrlGenerator
+    {
+        $loader = new PhpFileLoader(new FileLocator(\dirname(__DIR__, 3).'/config'));
+        $routes = new RouteCollection();
+        $requesters = $loader->load('routes.php');
+        $requesters->addPrefix('/help');
+
+        $agents = $loader->load('routes_agents.php');
+        $agents->addPrefix('/admin/helpdesk');
+
+        $routes->addCollection($requesters);
+        $routes->addCollection($agents);
+
+        return new UrlGenerator($routes, new RequestContext('', 'GET', 'desk.example', 'https'));
     }
 
     public function testTheDeskIsLinkedFromAnEasyAdminDashboard(): void

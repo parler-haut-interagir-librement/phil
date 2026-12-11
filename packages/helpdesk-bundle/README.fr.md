@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9c11b3dbc5a107cd435855d1e97c66e8f0608a7d54cd9476c0f48fd31870dfee -->
+<!-- phil-dev source-sha256=5a25f8608e02990b0b91672be63541a7543c6b356af1b0f9a33b3077c23a8a5b -->
 # phil/helpdesk-bundle
 
 **Un service d'assistance pour Symfony : des demandes qui sont des conversations, avec des files, des statuts et des réponses types.**
@@ -42,6 +42,9 @@ services ne gardent aucun état entre les requêtes et s'emploient sans risque d
 | Le bureau greffé sur les tableaux de bord d'EasyAdmin | Implémenté et testé |
 | La notification d'une assignation par `phil/notifications-bundle` | Implémenté et testé |
 | L'exportation et l'effacement des demandes d'un membre par `phil/privacy-bundle` | Implémenté et testé |
+| Une conversation commencée ailleurs adoptée comme demande, sans rien recopier, comme le fait le relais hors ligne de phil/live-chat | Implémenté et testé |
+| Les réponses par courriel trouvées par `In-Reply-To` ou `References`, une réponse par courriel | Implémenté et testé |
+| Le lien absolu vers une demande pour la personne à qui va un courriel, demandeur ou agent | Implémenté et testé |
 | Un adaptateur de `CannedReplies` vers les gabarits de contenu de l'application | Par le port, par l'application |
 | La recette Flex : le bundle, une file et les routes | Écrite dans `recipe/0.1`, pour le dépôt de recettes de PHIL |
 

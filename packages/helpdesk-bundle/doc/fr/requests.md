@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e110bf27b4bde41b84110b71f718718cd709f7e093b60e0cf2a3be3b49c912d7 -->
+<!-- phil-dev source-sha256=abde5561e543e52ed92bd0bd06e1f19dc3ae7e25c3e84bc75c64e9a6178985fb -->
 # Demandes
 
 ## Une demande est une conversation
@@ -17,6 +17,40 @@ $ticket = $helpdesk->open(ParticipantId::fromString('member-7'), QueueName::from
 La demande est nommée par l'identifiant de sa conversation, `$ticket->conversation`. Son sujet et ses messages sont ceux
 de la conversation : scellés au repos, lus et non lus, notifiés à ses participants. Une file non déclarée lève
 `InvalidQueue` ; un sujet ou un corps que les conversations refusent lève leur `InvalidConversation`.
+
+## Une conversation commencée ailleurs
+
+`adopt()` prend comme demande une conversation qui existe déjà, sans recopier ses messages : un clavardage de
+phil/live-chat laissé pendant que personne ne répondait, par exemple, dont le `HelpdeskHandoff` l'appelle. Le demandeur
+doit être un participant actif de la conversation, sinon l'appel lève le `NotAParticipant` des conversations ; une
+conversation qui est déjà une demande reste telle quelle, dans sa file.
+
+```php
+$ticket = $helpdesk->adopt($conversationId, ParticipantId::fromString('visitor-01JE…'), QueueName::fromString('support'));
+```
+
+La demande est nouvelle, assignée à personne, et `TicketOpened` est diffusé comme pour `open()`. Les agents de sa file
+répondent dans la conversation, où ses participants lisent déjà.
+
+## Les réponses par courriel
+
+Le service d'assistance note à quelle demande appartient chaque courriel, par son `Message-ID`, pour qu'une réponse
+trouve sa demande par `In-Reply-To` ou `References` (RFC 5322, section 3.6.4) même quand son objet est celui d'une
+autre :
+
+```php
+$helpdesk->noteMail($id, $sent->getHeaders()->get('Message-ID')->getBodyAsString()); // a mail sent about the request
+$helpdesk->ofMail($inReplyTo, $references);         // the request a mail replies to, or null
+$helpdesk->answerByMail($requester, $reply, $messageId, $inReplyTo, $references);
+```
+
+`ofMail()` cherche `In-Reply-To`, puis les cent dernières `References` en commençant par la plus récente ; les
+identifiants sont comparés sans chevrons et en minuscules, et celui qu'aucun serveur n'aurait pu écrire est laissé de
+côté. Un courriel déjà noté garde sa première demande : un identifiant contrefait ne déplace jamais un fil.
+`answerByMail()` ajoute la réponse comme celle du demandeur — la demande doit être la sienne et ne pas être fermée,
+comme sur sa page — et note le `Message-ID` de la réponse, si bien qu'un courriel remis deux fois reçoit une seule
+réponse ; il rend null quand le courriel ne répond à aucune demande, pour que l'application en ouvre une.
+phil/inbound-mail-bundle donne à un traitement ces en-têtes déjà lus.
 
 ## Le demandeur
 
@@ -89,6 +123,13 @@ transitions alors permises.
 `TicketOpened` suit chaque demande ouverte, `TicketAssigned` chaque assignation, les deux par identifiants seulement ;
 les messages d'une demande sont les `MessageSent` de phil/conversation-bundle, et ses changements de statut les
 événements du workflow.
+
+## Le lien vers une demande dans un courriel
+
+`TicketLinks::for($ticket, $recipient)`, ou `phil_helpdesk_link(ticket, recipient)` dans un gabarit Twig, écrit le lien
+absolu vers une demande pour la personne à qui va un courriel : la page du demandeur pour son demandeur, celle des
+agents pour toute autre personne. Un courriel lu sur un autre appareil ouvre la même demande là où son lecteur peut la
+voir. Hors d'une requête, dans un worker, le routeur bâtit le lien sur `framework.router.default_uri`.
 
 ## Les pages
 

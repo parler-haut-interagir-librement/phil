@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\HelpdeskBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
+use Doctrine\DBAL\Schema\Name\OptionallyQualifiedName;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
@@ -97,7 +98,13 @@ final class DbalTicketRepositoryTest extends TestCase
         $schema = HelpdeskTables::configure(Schema::editor()->create());
 
         self::assertTrue($schema->hasTable(HelpdeskTables::TICKET));
-        self::assertSame($schema, HelpdeskTables::configure($schema), 'a schema that has the table is left as it is');
+        self::assertTrue($schema->hasTable(HelpdeskTables::MAIL));
+        self::assertSame($schema, HelpdeskTables::configure($schema), 'a schema that has the tables is left as it is');
+
+        $withoutMail = $schema->edit()->dropTable(OptionallyQualifiedName::unquoted(HelpdeskTables::MAIL))->create();
+        $upgraded = HelpdeskTables::configure($withoutMail);
+        self::assertTrue($upgraded->hasTable(HelpdeskTables::MAIL), 'the table of the mails is added to a schema of an earlier version');
+        self::assertSame($withoutMail->getTable(HelpdeskTables::TICKET)->getColumns(), $upgraded->getTable(HelpdeskTables::TICKET)->getColumns());
 
         $manager = self::createStub(EntityManagerInterface::class);
         $manager->method('getConnection')->willReturn($connection);

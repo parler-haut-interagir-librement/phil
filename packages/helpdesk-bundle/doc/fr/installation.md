@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=249582b09015e22c6b02716bf140b178c4c8a9b6ef9abc377d9b5866ca16bf51 -->
+<!-- phil-dev source-sha256=18e7a1d76e0c8ca86bbc5aad2aed35885d6f5d023b2049263ea997de2bee4bd7 -->
 # Installation
 
 ## Prérequis
@@ -33,19 +33,19 @@ bureau des agents sous `/support-desk` dans `config/routes/phil_helpdesk.yaml`. 
 recettes de PHIL, lu une fois que l'application inscrit ce dépôt dans `extra.symfony.endpoint` ; sans cela,
 enregistrez le bundle et écrivez la configuration à la main.
 
-## La table
+## Les tables
 
-Le bundle garde une table par DBAL, `phil_helpdesk_ticket`, sur la connexion que nomme `phil_helpdesk.connection`. Avec
-l'ORM Doctrine, elle est ajoutée au schéma qu'il génère pour cette connexion, de sorte que les migrations de
-l'application la créent, à côté des tables des conversations :
+Le bundle garde deux tables par DBAL, `phil_helpdesk_ticket` et `phil_helpdesk_mail`, sur la connexion que nomme
+`phil_helpdesk.connection`. Avec l'ORM Doctrine, elles sont ajoutées au schéma qu'il génère pour cette connexion, de
+sorte que les migrations de l'application les créent, à côté des tables des conversations :
 
 ```sh
 bin/console doctrine:migrations:diff
 bin/console doctrine:migrations:migrate
 ```
 
-Sans l'ORM, `HelpdeskTables::configure()` l'ajoute à un `Schema`, comme `ConversationTables::configure()` le fait pour
-les conversations.
+Sans l'ORM, `HelpdeskTables::configure()` les ajoute à un `Schema`, chacune qui lui manque, comme
+`ConversationTables::configure()` le fait pour les conversations.
 
 | Colonne | Contenu |
 |---|---|
@@ -55,6 +55,14 @@ les conversations.
 | `requester` | L'identifiant de son demandeur, nul une fois ses données effacées |
 | `assignee` | L'identifiant de son agent, ou nul |
 | `opened_at`, `updated_at`, `closed_at` | Quand elle a été ouverte, changée en dernier et fermée, en UTC |
+
+`phil_helpdesk_mail`, la demande à laquelle appartient chaque courriel :
+
+| Colonne | Contenu |
+|---|---|
+| `message_id` | Le `Message-ID` du courriel, sans chevrons et en minuscules, sa clé primaire |
+| `conversation_id` | La demande à laquelle il appartient |
+| `noted_at` | Quand il a été noté, en UTC |
 
 ## Les routes
 

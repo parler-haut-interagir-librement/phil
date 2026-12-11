@@ -32,19 +32,19 @@ desk of the agents under `/support-desk` in `config/routes/phil_helpdesk.yaml`. 
 repository of PHIL, read once the application lists that repository in `extra.symfony.endpoint`; without it, register
 the bundle and write the configuration by hand.
 
-## The table
+## The tables
 
-The bundle keeps one table through DBAL, `phil_helpdesk_ticket`, on the connection `phil_helpdesk.connection` names.
-With the Doctrine ORM, it is added to the schema it generates for that connection, so that the application's migrations
-create it, beside the tables of the conversations:
+The bundle keeps two tables through DBAL, `phil_helpdesk_ticket` and `phil_helpdesk_mail`, on the connection
+`phil_helpdesk.connection` names. With the Doctrine ORM, they are added to the schema it generates for that connection,
+so that the application's migrations create them, beside the tables of the conversations:
 
 ```sh
 bin/console doctrine:migrations:diff
 bin/console doctrine:migrations:migrate
 ```
 
-Without the ORM, `HelpdeskTables::configure()` adds it to a `Schema`, as `ConversationTables::configure()` does for the
-conversations.
+Without the ORM, `HelpdeskTables::configure()` adds them to a `Schema`, each one it lacks, as
+`ConversationTables::configure()` does for the conversations.
 
 | Column | Holds |
 |---|---|
@@ -54,6 +54,14 @@ conversations.
 | `requester` | The identifier of its requester, null once their data is erased |
 | `assignee` | The identifier of its agent, or null |
 | `opened_at`, `updated_at`, `closed_at` | When it was opened, last changed and closed, in UTC |
+
+`phil_helpdesk_mail`, the request each email belongs to:
+
+| Column | Holds |
+|---|---|
+| `message_id` | The `Message-ID` of the mail, without angle brackets and in lowercase, its primary key |
+| `conversation_id` | The request it belongs to |
+| `noted_at` | When it was noted, in UTC |
 
 ## The routes
 

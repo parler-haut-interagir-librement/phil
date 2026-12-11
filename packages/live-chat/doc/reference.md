@@ -14,6 +14,7 @@ Every public type of the package, with its role.
 | `PlainTextTranscript` | A transcript as plain text, in a time zone and with the application's labels. |
 | `AlwaysAvailable` | The default availability: always. |
 | `KeepInQueue` | The default offline hand-off: the chat only waits in the queue. |
+| `HelpdeskHandoff` | The offline hand-off to `phil/helpdesk-bundle`: the chat's conversation becomes a request of a queue. |
 | `InMemoryLiveChatStore` | The chats in memory, for tests and scripts. |
 | `Contract\LiveChatStoreInterface` | Where the chats are kept, each change over the version it was made from. |
 | `Contract\AvailabilityInterface` | Whether an agent may answer at a moment. |

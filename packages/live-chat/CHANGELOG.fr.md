@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a5097d9ea3c2af8c538bd091267dfe892dce2b48bb042345962d8746060d08a5 -->
+<!-- phil-dev source-sha256=de6f2348ecfde56ece240573ef295ba3f4b24aead94e29335ad38943fb6e8d3d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/live-chat` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- `HelpdeskHandoff`, le relais hors ligne vers `phil/helpdesk-bundle` : la conversation d'un clavardage ouvert quand
+  personne ne répond devient une demande de la file qu'il nomme, par `Helpdesk::adopt()`, sans rien recopier. Le service
+  d'assistance est suggéré, et exigé en développement.
 
 ## 0.1.0-alpha - 2026-12-11
 

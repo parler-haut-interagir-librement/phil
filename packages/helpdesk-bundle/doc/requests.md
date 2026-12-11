@@ -17,6 +17,38 @@ The request is named by its conversation's identifier, `$ticket->conversation`. 
 the conversation: sealed at rest, read and unread, notified to its participants. An undeclared queue throws
 `InvalidQueue`; a subject or a body the conversations refuse throws their `InvalidConversation`.
 
+## A conversation started elsewhere
+
+`adopt()` takes a conversation that already exists as a request, without copying its messages: a live chat of
+phil/live-chat left while nobody answered, say, whose `HelpdeskHandoff` calls it. The requester must be an active
+participant of the conversation, or the call throws `NotAParticipant` of the conversations; a conversation that is a
+request already stays as it is, in its queue.
+
+```php
+$ticket = $helpdesk->adopt($conversationId, ParticipantId::fromString('visitor-01JE…'), QueueName::fromString('support'));
+```
+
+The request is new, assigned to nobody, and `TicketOpened` is dispatched as for `open()`. The agents of its queue answer
+in the conversation, where its participants already read.
+
+## Replies by email
+
+The help desk notes which request each email belongs to, by its `Message-ID`, so that a reply finds its request through
+`In-Reply-To` or `References` (RFC 5322, section 3.6.4) even when its subject is that of another:
+
+```php
+$helpdesk->noteMail($id, $sent->getHeaders()->get('Message-ID')->getBodyAsString()); // a mail sent about the request
+$helpdesk->ofMail($inReplyTo, $references);         // the request a mail replies to, or null
+$helpdesk->answerByMail($requester, $reply, $messageId, $inReplyTo, $references);
+```
+
+`ofMail()` looks up `In-Reply-To`, then the latest hundred `References` from the latest; identifiers are compared
+without angle brackets and in lowercase, and one no server could have written is passed over. A mail noted already keeps
+its first request: a forged identifier never moves a thread. `answerByMail()` adds the reply as the requester's answer
+— the request must be theirs and not closed, as on its page — and notes the reply's own `Message-ID`, so that a mail
+handed twice is answered once; it gives back null when the mail replies to no request, for the application to open one.
+phil/inbound-mail-bundle gives a handler these headers already read.
+
 ## The requester
 
 ```php
@@ -86,6 +118,13 @@ transitions then enabled.
 
 `TicketOpened` follows each request opened, `TicketAssigned` each assignment, both by identifiers only; the messages
 of a request are the `MessageSent` of phil/conversation-bundle, and its changes of status the events of the workflow.
+
+## The link to a request in a mail
+
+`TicketLinks::for($ticket, $recipient)`, or `phil_helpdesk_link(ticket, recipient)` in a Twig template, writes the
+absolute link to a request for the person a mail goes to: the requester's page for its requester, the agents' page for
+anyone else. A mail read on another device opens the same request where its reader may see it. Outside a request, in a
+worker, the router builds the link on `framework.router.default_uri`.
 
 ## The pages
 

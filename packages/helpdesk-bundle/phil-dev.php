@@ -7,14 +7,24 @@ declare(strict_types=1);
  */
 return [
     'paths' => ['src', 'tests'],
+    'fuzz' => [
+        // The identifier of an email, read from the headers of any mail a stranger sends.
+        // phil-dev keys the targets of every package by name: this one carries the package's, so as not to replace another's.
+        'targets' => [
+            'helpdesk-message-id' => 'tests/Fuzz/helpdesk-message-id.php',
+        ],
+        'corpus' => 'tests/Fuzz/corpus',
+    ],
     // The name of the package.
     'docs' => ['public' => true, 'words' => ['helpdesk']],
     'phpstan' => [
+        // The fuzz targets run inside nikic/php-fuzzer, which gives them `$config`; PHPStan knows neither.
+        'excludePaths' => ['tests/Fuzz/*'],
         'ignoreErrors' => [
-            // The repository stays in Domain\Repository, as Arkitect requires of the ports of a domain's models.
+            // The repositories stay in Domain\Repository, as Arkitect requires of the ports of a domain's models.
             [
                 'identifier' => 'symplify.requiredInterfaceContractNamespace',
-                'paths' => ['src/Domain/Repository/TicketRepository.php'],
+                'paths' => ['src/Domain/Repository/TicketRepository.php', 'src/Domain/Repository/MailThreadRepository.php'],
             ],
         ],
     ],
@@ -24,6 +34,21 @@ return [
             'TrueValue' => [
                 'ignoreSourceCodeByRegex' => [
                     '.*self::column\\(.conversation_id., Types::STRING, true, 36\\).*',
+                    '.*self::column\\(.message_id., Types::STRING, true, MessageId::MAX_LENGTH\\).*',
+                ],
+            ],
+            // The identifier is trimmed of its line breaks before the match: without `D`, `$` has no final newline to
+            // stop before.
+            'PregMatchRemoveFlags' => [
+                'ignoreSourceCodeByRegex' => [
+                    '.*preg_match\\(.*x21-\\\\x3B.*\\{1,250\\}\\$/D., \\$value\\).*',
+                ],
+            ],
+            // The lookup of the mails keeps only the identifiers asked, in their order: the filter of the query bounds the
+            // rows read, and reads the same request without it.
+            'ConcatOperandRemoval' => [
+                'ignoreSourceCodeByRegex' => [
+                    '.*.SELECT message_id, conversation_id FROM .\\.HelpdeskTables::MAIL\\.. WHERE message_id IN \\(\\?\\).,.*',
                 ],
             ],
             // The pages need Twig, the router and the CSRF manager, which every installation the tests can build has

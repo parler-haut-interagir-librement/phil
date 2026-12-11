@@ -7,7 +7,7 @@ change them, and its CHANGELOG says how.
 |---|---|
 | Keep the chats elsewhere | Implement `Contract\LiveChatStoreInterface` and pass it to `LiveChat`. |
 | Say when an agent may answer | Implement `Contract\AvailabilityInterface` and pass it as `$availability`. |
-| Hand an offline chat to the help desk | Implement `Contract\OfflineHandoffInterface` and pass it as `$offline`. |
+| Hand an offline chat to the help desk | Pass a `HelpdeskHandoff` as `$offline`, with `phil/helpdesk-bundle`; or implement `Contract\OfflineHandoffInterface`. |
 | Send the transcript by email | Implement `Contract\TranscriptMailerInterface` and pass it as `$mailer`. |
 | Tell the agents a visitor waits, update the staff page | Listen to `Event\ChatRequested`, `Event\ChatTaken`, `Event\ChatTransferred` and `Event\ChatClosed` on the PSR-14 dispatcher. |
 | Count the transcripts sent | Listen to `Event\TranscriptSent`. |

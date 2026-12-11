@@ -6,6 +6,14 @@ All notable changes to `phil/live-chat` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- `HelpdeskHandoff`, the offline hand-off to `phil/helpdesk-bundle`: the conversation of a chat opened while nobody
+  answers becomes a request of the queue it names, through `Helpdesk::adopt()`, nothing copied. The help desk is
+  suggested, and required in development.
+
 ## 0.1.0-alpha - 2026-12-11
 
 ### Added
