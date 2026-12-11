@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d6df3c579ebbcf3a5621eb6aa7a150ca54e236446bfce73c23a66984d8480caf -->
+<!-- phil-dev source-sha256=a110a49b54f65a51bca7ac56d77cdb810dbcf000ed2ce5591403528e771d6838 -->
 # Activité récente
 
 La page `/account/activity` montre à un compte ce qu'il a traversé ces derniers temps, pour que son titulaire repère
@@ -9,9 +9,13 @@ d'audit ; elle n'enregistre rien de son côté.
 ## Ce que la page montre
 
 Les événements du compte sur les `activity.days` derniers jours, le plus récent d'abord, au plus `activity.limit`,
-chacun avec son groupe, sa date et, quand sa session est encore ouverte, l'appareil de cette session ; la session
-courante est marquée. Un lien mène à la page du compte et, avec le module `sessions`, aux appareils et sessions, pour
-changer le mot de passe et fermer les autres sessions.
+chacun avec son groupe, sa date et l'appareil de sa session ; la session courante est marquée. Un lien mène à la page
+du compte et, avec le module `sessions`, aux appareils et sessions, pour changer le mot de passe et fermer les autres
+sessions.
+
+La page dit où et quand le compte sert, ce qui vaut autant pour quelqu'un devant un ordinateur laissé sans surveillance
+que pour son titulaire : elle demande une preuve récente, comme les actions sensibles ([step-up.md](step-up.md)). Passé
+`step_up.lifetime` secondes depuis la dernière preuve, elle envoie la personne à `/reauthenticate`, puis la ramène.
 
 | Groupe | Événements |
 |---|---|
@@ -24,11 +28,18 @@ fournisseur (jetons émis à chaque rafraîchissement, jetons révoqués par un 
 montré (une adresse vérifiée après avoir été posée) et l'effacement du compte. `IdentityEventType::activityKind()` dit
 où va chaque événement ; `null` pour un événement laissé de côté.
 
-L'appareil d'un événement vient des sessions ouvertes du compte, par l'identifiant de session que l'événement a
-enregistré : la piste ne garde que des identifiants, jamais l'appareil lui-même, si bien qu'un événement d'une session
-fermée depuis s'affiche sans lui. Les identifiants d'un événement — la session, le fournisseur d'un compte lié, le
-client d'un consentement — ne sont lus que si l'application donne à `phil/audit-bundle` un `PayloadReader`, l'inverse
-de son sérialiseur ; sans lui, chaque événement montre seulement sa nature et sa date.
+L'appareil d'un événement vient de l'identifiant de session que l'événement a enregistré : l'appareil de cette session
+tant qu'elle est ouverte et, une fois fermée, l'appareil que `identity.session.opened` a enregistré — le nom grossier
+de la page des sessions, comme « Firefox on Linux », une famille de navigateur et une famille de système, jamais une
+version, une adresse ni l'agent utilisateur lui-même. Un événement d'une session ouverte avant la période que lit la
+page, et fermée depuis, s'affiche sans lui.
+
+Les identifiants d'un événement — la session, son appareil, le fournisseur d'un compte lié, le client d'un
+consentement — sont lus par le `PayloadReader` de l'application pour `phil/audit-bundle`, l'inverse de son
+sérialiseur. Sans lui, `JsonPayloadReader` lit une charge écrite en objet JSON, l'encodage qu'écrivent la plupart des
+sérialiseurs canoniques : ses champs scalaires par nom, ses valeurs imbriquées laissées de côté, et rien d'une charge
+dans un autre encodage, imbriquée sur plus de deux niveaux ou de plus de 4096 octets. Un événement dont le lecteur ne
+peut lire la charge s'affiche avec sa nature et sa date seulement.
 
 ## Où elle lit
 

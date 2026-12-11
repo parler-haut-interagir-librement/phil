@@ -1,0 +1,55 @@
+{
+    "name": "phil/webauthn-fixtures",
+    "description": "Software authenticators and CBOR writers for testing passkey code: ES256, RS256 and EdDSA keys, registrations, sign-ins and tampered answers.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "webauthn",
+        "passkeys",
+        "testing",
+        "fixtures",
+        "cbor"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-openssl": "*",
+        "ext-sodium": "*"
+    },
+    "require-dev": {
+        "phil/webauthn": "^0.1@dev",
+        "phpunit/phpunit": "^13.4"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\WebauthnFixtures\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\WebauthnFixtures\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "policy": {
+            "advisories": {
+                "block": true
+            }
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

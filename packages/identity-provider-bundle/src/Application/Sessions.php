@@ -30,8 +30,9 @@ use Psr\Clock\ClockInterface;
  * the last sighting is written at most once every `touchInterval` seconds, an idle session may close up to that many
  * seconds early.
  *
- * A sign-in from a device the account never used, when it has signed in before, is risky: the session is marked, the
- * event is written, and the account is warned by email.
+ * The opening is written with the coarse name of its device, so that the recent activity page still names it once the
+ * session is closed. A sign-in from a device the account never used, when it has signed in before, is risky: the
+ * session is marked, the event is written, and the account is warned by email.
  */
 final readonly class Sessions
 {
@@ -60,7 +61,7 @@ final readonly class Sessions
         $risky = $this->sessions->hasAny($account->id()) && !$this->sessions->knowsDevice($account->id(), $device);
         $session = AccountSession::open(Base64Url::encode(random_bytes(32)), $account->id(), $device, $methods, $risky, $this->clock->now());
         $this->sessions->save($session);
-        $this->journal->record(IdentityEventType::SessionOpened, $account->id(), ['session' => $session->id(), 'risky' => $risky]);
+        $this->journal->record(IdentityEventType::SessionOpened, $account->id(), ['session' => $session->id(), 'device' => $session->device(), 'risky' => $risky]);
 
         if ($risky) {
             $this->journal->record(IdentityEventType::RiskySignIn, $account->id(), ['session' => $session->id()]);

@@ -19,7 +19,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The events read back from phil/audit-bundle: the account's rows of the segment, from the start of the period, the
- * latest first, an action the bundle does not know skipped, and the payload read only through a `PayloadReader`.
+ * latest first, an action the bundle does not know skipped, and the payload read through the application's
+ * `PayloadReader`, or else as JSON.
  */
 #[CoversClass(AuditBundleActivityLog::class)]
 final class AuditBundleActivityLogTest extends TestCase
@@ -70,6 +71,20 @@ final class AuditBundleActivityLogTest extends TestCase
         $entries = [...new AuditBundleActivityLog(new AuditLog($reader), $payloads, 'accounts')->entries(self::ADA, new DateTimeImmutable('2026-11-01'))];
 
         self::assertEquals([new ActivityEntry(IdentityEventType::SessionOpened, new DateTimeImmutable('2026-11-10 09:00:00'), ['session' => 'payload'])], $entries);
+    }
+
+    public function testWithoutAReaderOfItsOwnThePayloadIsReadAsJson(): void
+    {
+        $reader = new RecordingAuditLogReader([
+            ['identity', '2026-11-10 09:00:00', IdentityEventType::SessionOpened->value, self::ADA, '{"action":"identity.session.opened","device":"Firefox on Linux","risky":false,"session":"s1"}'],
+            ['identity', '2026-11-10 10:00:00', IdentityEventType::SessionClosed->value, self::ADA, 'session=s1'],
+        ]);
+
+        $entries = [...new AuditBundleActivityLog(new AuditLog($reader))->entries(self::ADA, new DateTimeImmutable('2026-11-01'))];
+
+        self::assertSame([], $entries[0]->fields);
+        self::assertSame('Firefox on Linux', $entries[1]->device());
+        self::assertSame('s1', $entries[1]->session());
     }
 
     public function testAPayloadOfAVersionTheReaderDoesNotReadComesWithoutFields(): void

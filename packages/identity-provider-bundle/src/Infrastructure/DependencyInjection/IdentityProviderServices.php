@@ -730,7 +730,8 @@ final class IdentityProviderServices
                 ->setArguments([new Reference(Sessions::class), new Reference('security.token_storage')])
                 ->addTag('kernel.event_listener', ['event' => KernelEvents::REQUEST, 'method' => 'onRequest', 'priority' => 7])
                 ->addTag('kernel.event_listener', ['event' => LoginSuccessEvent::class, 'method' => 'onLoginSuccess', 'priority' => -16])
-                ->addTag('kernel.event_listener', ['event' => LogoutEvent::class, 'method' => 'onLogout']);
+                // Before Symfony's SessionLogoutListener (priority 0) empties the PHP session that holds the row's id.
+                ->addTag('kernel.event_listener', ['event' => LogoutEvent::class, 'method' => 'onLogout', 'priority' => 8]);
         }
 
         if (\in_array(Modules::STEP_UP, $modules, true)) {

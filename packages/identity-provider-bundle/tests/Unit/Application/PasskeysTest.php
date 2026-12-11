@@ -16,9 +16,9 @@ use Phil\IdentityProviderBundle\Domain\WebAuthn\AttestationType;
 use Phil\IdentityProviderBundle\Domain\WebAuthn\RelyingParty;
 use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemoryPasskeyRepository;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\ArrayChallengeStore;
-use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Authenticator;
-use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Cbor;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Services;
+use Phil\WebauthnFixtures\CborEncoder;
+use Phil\WebauthnFixtures\Device;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -43,7 +43,7 @@ final class PasskeysTest extends TestCase
     public function testRegistrationThenSignIn(): void
     {
         $account = $this->services->account();
-        $authenticator = new Authenticator();
+        $authenticator = new Device();
         $options = $this->passkeys->registrationOptions($account);
 
         self::assertIsString($options['challenge']);
@@ -82,7 +82,7 @@ final class PasskeysTest extends TestCase
         $store = new InMemoryPasskeyRepository();
         $passkeys = new Passkeys(new RelyingParty('example.com', 'Example', ['https://example.com'], attestation: new AttestationPolicy('direct', backup: 'forbidden')), $store, $this->services->accounts, $this->challenges, $this->services->journal, $this->services->clock);
         $account = $this->services->account();
-        $synced = new Authenticator(flags: 0x0D);
+        $synced = new Device(flags: 0x0D);
         $options = $passkeys->registrationOptions($account);
         self::assertIsString($options['challenge']);
         self::assertSame('direct', $options['attestation']);
@@ -96,10 +96,10 @@ final class PasskeysTest extends TestCase
 
         $stored = static fn (): array => self::stored($store, $account->id());
         self::assertSame([], $stored());
-        $bound = new Authenticator();
+        $bound = new Device();
         $options = $passkeys->registrationOptions($account);
         self::assertIsString($options['challenge']);
-        $passkey = $passkeys->register($account, $bound->registerAttested($options['challenge'], static fn (string $signed, Authenticator $self): array => ['alg' => -7, 'sig' => Cbor::bytes($self->signature($signed))], 'packed', str_repeat("\x07", 16)), 'Bound');
+        $passkey = $passkeys->register($account, $bound->registerAttested($options['challenge'], static fn (string $signed, Device $self): array => ['alg' => -7, 'sig' => CborEncoder::bytes($self->signature($signed))], 'packed', str_repeat("\x07", 16)), 'Bound');
         self::assertSame(['packed', AttestationType::Self, '07070707-0707-0707-0707-070707070707', false], [$passkey->attestationFormat(), $passkey->attestationType(), $passkey->aaguid(), $passkey->isBackupEligible()]);
         self::assertSame(['passkey' => $passkey->id(), 'aaguid' => '07070707-0707-0707-0707-070707070707', 'backup_eligible' => false, 'synced' => false, 'attestation' => 'self'], $this->services->audit->last()[2]);
         self::assertSame([AttestationType::Self], array_map(static fn (Passkey $stored): AttestationType => $stored->attestationType(), $stored()));
@@ -119,7 +119,7 @@ final class PasskeysTest extends TestCase
     {
         $account = $this->services->account();
         $bob = $this->services->account('bob@example.com');
-        $authenticator = new Authenticator();
+        $authenticator = new Device();
         $options = $this->passkeys->registrationOptions($account);
         self::assertIsString($options['challenge']);
 
@@ -134,7 +134,7 @@ final class PasskeysTest extends TestCase
     public function testRegistrationRefusals(): void
     {
         $account = $this->services->account();
-        $authenticator = new Authenticator();
+        $authenticator = new Device();
         $register = function (callable|string $json, string $name = 'Phone') use ($account): void {
             $options = $this->passkeys->registrationOptions($account);
             self::assertIsString($options['challenge']);
@@ -158,7 +158,7 @@ final class PasskeysTest extends TestCase
     {
         $account = $this->services->account();
         $bob = $this->services->account('bob@example.com');
-        $authenticator = new Authenticator();
+        $authenticator = new Device();
         $options = $this->passkeys->registrationOptions($account);
         self::assertIsString($options['challenge']);
         $this->passkeys->register($account, $authenticator->register($options['challenge']), 'Phone');
@@ -170,7 +170,7 @@ final class PasskeysTest extends TestCase
             $this->passkeys->signIn($answer, $expected);
         };
 
-        $this->assertRefused('passkey.refused', static fn () => $signIn(static fn (string $c): string => new Authenticator()->sign($c)));
+        $this->assertRefused('passkey.refused', static fn () => $signIn(static fn (string $c): string => new Device()->sign($c)));
         $this->assertRefused('passkey.refused', static fn () => $signIn(static fn (string $c): string => $authenticator->sign($c, $bob->id())));
         $this->assertRefused('passkey.refused', static fn () => $signIn(static fn (string $c): string => $authenticator->sign('other')));
         $this->assertRefused('passkey.refused', static fn () => $signIn(static fn (string $c): string => $authenticator->sign($c), $bob));
@@ -186,8 +186,8 @@ final class PasskeysTest extends TestCase
     public function testRenameAndRemove(): void
     {
         $account = $this->services->account();
-        $first = new Authenticator();
-        $second = new Authenticator();
+        $first = new Device();
+        $second = new Device();
 
         foreach ([$first, $second] as $authenticator) {
             $options = $this->passkeys->registrationOptions($account);
@@ -218,8 +218,8 @@ final class PasskeysTest extends TestCase
     public function testTheSignalsNameThePasskeysThatRemainAndTheCurrentNames(): void
     {
         $account = $this->services->account();
-        $first = new Authenticator();
-        $second = new Authenticator();
+        $first = new Device();
+        $second = new Device();
 
         $signals = $this->passkeys->signals($account);
         self::assertSame('example.com', $signals->rpId);

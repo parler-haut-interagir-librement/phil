@@ -15,8 +15,8 @@ use Phil\IdentityProviderBundle\Domain\Exception\MalformedInput;
 use Phil\IdentityProviderBundle\Domain\Exception\VerificationFailed;
 use Phil\IdentityProviderBundle\Domain\Jose\SigningAlgorithm;
 use Phil\IdentityProviderBundle\Domain\WebAuthn\RelyingParty;
-use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Authenticator;
-use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Cbor;
+use Phil\WebauthnFixtures\CborEncoder;
+use Phil\WebauthnFixtures\Device;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -149,7 +149,7 @@ final class LimitsTest extends TestCase
     public function testAnAssertionIsOfTheChallengeAndTheOriginItIsGiven(): void
     {
         $relyingParty = new RelyingParty('example.com', 'Example', ['https://example.com']);
-        $authenticator = new Authenticator();
+        $authenticator = new Device();
         $coseKey = $authenticator->coseKey();
         [$clientData, $authData, $signature] = $authenticator->assertion('challenge');
 
@@ -166,9 +166,9 @@ final class LimitsTest extends TestCase
         $relyingParty = new RelyingParty('example.com', 'Example', ['https://example.com']);
 
         foreach ([
-            [new Authenticator(rpId: 'other.example'), 'The response is for another relying party.', $relyingParty],
-            [new Authenticator(flags: 0x00), 'The user was not present.', $relyingParty],
-            [new Authenticator(flags: 0x01), 'The user was not verified.', new RelyingParty('example.com', 'Example', ['https://example.com'], true)],
+            [new Device(rpId: 'other.example'), 'The response is for another relying party.', $relyingParty],
+            [new Device(flags: 0x00), 'The user was not present.', $relyingParty],
+            [new Device(flags: 0x01), 'The user was not verified.', new RelyingParty('example.com', 'Example', ['https://example.com'], true)],
         ] as [$authenticator, $message, $party]) {
             $response = json_decode($authenticator->register('challenge'), true);
             self::assertIsArray($response);
@@ -190,7 +190,7 @@ final class LimitsTest extends TestCase
     public function testAnAttestationObjectIsAtMost16384Bytes(): void
     {
         $relyingParty = new RelyingParty('example.com', 'Example', ['https://example.com']);
-        $clientData = new Authenticator()->clientData('webauthn.create', 'challenge');
+        $clientData = new Device()->clientData('webauthn.create', 'challenge');
 
         foreach ([[RelyingParty::MAX_ATTESTATION_OBJECT, 'The CBOR item is followed by more bytes.'], [RelyingParty::MAX_ATTESTATION_OBJECT + 1, 'The attestation object is too long.']] as [$length, $message]) {
             try {
@@ -205,9 +205,9 @@ final class LimitsTest extends TestCase
     public function testARegistrationWithoutACredentialIsRefused(): void
     {
         $relyingParty = new RelyingParty('example.com', 'Example', ['https://example.com']);
-        $authenticator = new Authenticator();
+        $authenticator = new Device();
         $authData = hash('sha256', 'example.com', true)."\x01\x00\x00\x00\x00";
-        $attestation = Cbor::encode(['fmt' => 'none', 'attStmt' => [], 'authData' => Cbor::bytes($authData)]);
+        $attestation = CborEncoder::encode(['fmt' => 'none', 'attStmt' => [], 'authData' => CborEncoder::bytes($authData)]);
 
         $this->expectException(VerificationFailed::class);
         $this->expectExceptionMessageIsOrContains('The registration carries no credential.');

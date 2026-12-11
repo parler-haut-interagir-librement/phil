@@ -6,10 +6,10 @@ namespace Phil\WebauthnStepUp\Tests\Unit;
 
 use InvalidArgumentException;
 use Phil\Webauthn\PublicKey;
+use Phil\WebauthnFixtures\Authenticator;
 use Phil\WebauthnStepUp\RelyingParty;
 use Phil\WebauthnStepUp\SensitiveAction;
 use Phil\WebauthnStepUp\StoredCredential;
-use Phil\WebauthnStepUp\Tests\Support\Authenticator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

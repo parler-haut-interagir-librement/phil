@@ -26,7 +26,7 @@ use Phil\IdentityProviderBundle\Infrastructure\Security\SecondFactorListener;
 use Phil\IdentityProviderBundle\Infrastructure\Security\SessionChallengeStore;
 use Phil\IdentityProviderBundle\Infrastructure\Security\SessionListener;
 use Phil\IdentityProviderBundle\Infrastructure\Security\StepUpVoter;
-use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Authenticator;
+use Phil\WebauthnFixtures\Device;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\DomCrawler\Crawler;
@@ -146,7 +146,7 @@ final class SecurityFlowTest extends FunctionalTestCase
         self::assertSame('localhost', $options['rp']['id'] ?? null);
         self::assertIsString($options['challenge']);
 
-        $authenticator = new Authenticator('localhost', 'http://localhost');
+        $authenticator = new Device('localhost', 'http://localhost');
         $this->client->request('POST', '/account/passkeys/register?name=Laptop', server: ['HTTP_X_CSRF_TOKEN' => $token, 'CONTENT_TYPE' => 'application/json'], content: $authenticator->register($options['challenge']));
         self::assertResponseStatusCodeSame(201);
         $created = json_decode($this->content(), true);
@@ -213,7 +213,7 @@ final class SecurityFlowTest extends FunctionalTestCase
         $options = json_decode($this->content(), true);
         self::assertIsArray($options);
         self::assertIsString($options['challenge']);
-        $this->client->request('POST', '/account/passkeys/register?name=Laptop', server: ['HTTP_X_CSRF_TOKEN' => $token, 'CONTENT_TYPE' => 'application/json'], content: new Authenticator('localhost', 'http://localhost')->register($options['challenge']));
+        $this->client->request('POST', '/account/passkeys/register?name=Laptop', server: ['HTTP_X_CSRF_TOKEN' => $token, 'CONTENT_TYPE' => 'application/json'], content: new Device('localhost', 'http://localhost')->register($options['challenge']));
         self::assertResponseStatusCodeSame(201);
 
         $crawler = $this->client->request('GET', '/account');

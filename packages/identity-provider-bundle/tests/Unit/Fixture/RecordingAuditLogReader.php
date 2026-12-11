@@ -27,14 +27,16 @@ final class RecordingAuditLogReader implements AuditLogReader
     private array $rows = [];
 
     /**
-     * @param list<array{string, string, string, string}> $rows segment, instant, action, actor
+     * @param list<array{0: string, 1: string, 2: string, 3: string, 4?: string}> $rows segment, instant, action, actor,
+     *                                                                                  and the payload, `payload` if left out
      */
     public function __construct(array $rows)
     {
         $heads = [];
 
-        foreach ($rows as [$segment, $at, $action, $actor]) {
-            $heads[$segment] = AuditRow::append($heads[$segment] ?? null, $segment, RowKind::Event, new DateTimeImmutable($at), 'v1', 'payload', Facts::of($action, $actor));
+        foreach ($rows as $row) {
+            [$segment, $at, $action, $actor] = $row;
+            $heads[$segment] = AuditRow::append($heads[$segment] ?? null, $segment, RowKind::Event, new DateTimeImmutable($at), 'v1', $row[4] ?? 'payload', Facts::of($action, $actor));
             $this->rows[] = $heads[$segment];
         }
     }

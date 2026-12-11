@@ -64,6 +64,7 @@
         "phil/privacy-bundle": "^0.5@dev",
         "phil/rate-limit-bundle": "^0.2@dev",
         "phil/ux-kit": ">=0.5.0-alpha <1.0",
+        "phil/webauthn-fixtures": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "roave/security-advisories": "dev-latest",

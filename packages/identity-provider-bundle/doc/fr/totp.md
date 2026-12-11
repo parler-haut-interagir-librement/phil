@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d2d08022bc164de5bf0fab6308f527c2cd8ee32c5e68889536b9332a5522c6b3 -->
+<!-- phil-dev source-sha256=b76f77ade5b5743b78afa0999fd5c1a81d739b80335d8ac2a0335bc079a19db1 -->
 # Application d'authentification et codes de récupération
 
 ## L'application d'authentification
@@ -28,13 +28,13 @@ l'application les retire.
 ## La deuxième étape
 
 Quand un compte a une application d'authentification confirmée, `SecondFactorListener` envoie chaque requête à
-`/two-factor` jusqu'à ce que le jeton détienne une preuve forte — `otp`, `hwk` ou `mfa` —, quelle qu'ait été la
-première méthode : un mot de passe, un lien de connexion, un fournisseur fédéré. La page du défi offre un code de
+`/two-factor` jusqu'à ce que le jeton détienne une preuve forte — `otp`, `sms`, `hwk`, `swk` ou `mfa` —, quelle qu'ait
+été la première méthode : un mot de passe, un lien de connexion, un fournisseur fédéré. La page du défi offre un code de
 l'application, un code de récupération et une clé d'accès du compte. `OneTimeCodeAuthenticator` prend le code,
 authentifie de nouveau le même compte avec la preuve `otp`, que Symfony Security 8.2 ajoute aux preuves que le jeton
 détient déjà, et envoie la personne là où elle allait. Seules les routes nommées exactement restent joignables — le
 défi, le code qu'il envoie, la connexion par clé d'accès et celles de `open_routes` comme la route de déconnexion —, de
-sorte que la personne peut se déconnecter ; aucun préfixe n'ouvre une route, pas même le trait de soulignement de
-celles du profileur, qu'une application inscrit dans `open_routes` en développement si elle veut la barre d'outils.
+sorte que la personne peut se déconnecter ; aucun préfixe n'ouvre une route, pas même le trait de soulignement de celles
+du profileur, qu'une application inscrit dans `open_routes` en développement si elle veut la barre d'outils.
 
 Le `login_throttling` du pare-feu s'applique à `OneTimeCodeAuthenticator` comme à n'importe quel authentificateur.

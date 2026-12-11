@@ -12,8 +12,8 @@ use Phil\IdentityProviderBundle\Infrastructure\Http\PasskeyController;
 use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemoryPasskeyRepository;
 use Phil\IdentityProviderBundle\Infrastructure\Security\PasskeyAuthenticator;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\ArrayChallengeStore;
-use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Authenticator;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Services;
+use Phil\WebauthnFixtures\Device;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -88,7 +88,7 @@ final class PasskeyBodyTest extends TestCase
     public function testASyncedPasskeyIsASoftwareKeyAndAVerifiedOneAlsoASecondFactor(): void
     {
         foreach ([[0x05, ['hwk', 'user', 'mfa']], [0x1D, ['swk', 'user', 'mfa']], [0x19, ['swk', 'user']]] as [$flags, $methods]) {
-            $authenticator = new Authenticator(flags: $flags);
+            $authenticator = new Device(flags: $flags);
             $account = $this->services->account(email: \sprintf('%d@example.com', $flags));
             $options = $this->passkeys->registrationOptions($account);
             \assert(\is_string($options['challenge']));

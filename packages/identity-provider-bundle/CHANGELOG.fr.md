@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=db26cd6cb2f1166f5333793e93dabe6608538ec59031e244182db927b9d30c45 -->
+<!-- phil-dev source-sha256=5a75f731b8efa8872f66c2818e1affe00005909b351d2b3874a967c81f907c74 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,7 +17,10 @@ La prochaine version est la 0.6.0-alpha.
   avec `phil/webauthn-step-up` : des données client dont le `crossOrigin` est autre chose que `false` comptent comme un
   cadre d'une autre origine, là où seul `true` comptait, et des données d'authentificateur de plus de 4096 octets sont
   refusées avant d'être lues.
-
+- Se déconnecter ferme la ligne de la session, comme le dit `sessions.md` : `SessionListener::onLogout()` passait après
+  le `SessionLogoutListener` de Symfony, qui avait déjà vidé la session PHP où se trouve l'identifiant de la ligne, si
+  bien que la session restait ouverte dans la liste des appareils et sessions jusqu'à son délai d'inactivité ou son âge
+  maximal. Il écoute maintenant à la priorité 8.
 - L'inscription et le mot de passe oublié répondent dans le même temps à une adresse connue et à une adresse inconnue :
   les courriels du bundle sont rendus et envoyés au `kernel.terminate`, une fois la réponse partie, par
   `AfterResponseAccountMailer`, qui décore `AccountMailer` ; une réinitialisation est alors cherchée, signée et envoyée,
@@ -37,10 +40,16 @@ La prochaine version est la 0.6.0-alpha.
 - La page d'activité récente, `/account/activity` (route `phil_identity_provider_activity`) : les connexions et
   tentatives échouées, les appareils et méthodes, et les changements sensibles du compte sur les `activity.days`
   derniers jours, au plus `activity.limit`, le plus récent d'abord, chacun avec son groupe, sa date et l'appareil de sa
-  session tant qu'elle est ouverte, liée depuis la page du compte. Elle lit ce que le paquet écrit déjà dans
-  `phil/audit-bundle`, par `AuditBundleActivityLog`, ou un `Application\Contract\ActivityLog` de l'application nommé
-  dans `activity.log` ; le module `activity` n'est actif que s'il y a un journal à lire. `RecentActivity`,
-  `ActivityEntry`, `ActivityKind` et `IdentityEventType::activityKind()`, qui dit où va chaque événement.
+  session, liée depuis la page du compte, derrière une preuve récente (`step_up.attribute`). Elle lit ce que le paquet
+  écrit déjà dans `phil/audit-bundle`, par `AuditBundleActivityLog`, ou un `Application\Contract\ActivityLog` de
+  l'application nommé dans `activity.log` ; le module `activity` n'est actif que s'il y a un journal à lire.
+  `RecentActivity`, `ActivityEntry` (avec `session()` et `device()`), `ActivityKind` et
+  `IdentityEventType::activityKind()`, qui dit où va chaque événement.
+- `identity.session.opened` enregistre le nom grossier de l'appareil de la session (`device`, comme « Firefox on
+  Linux »), pour que la page d'activité récente le nomme encore une fois la session fermée.
+- `Infrastructure\Audit\JsonPayloadReader`, le `PayloadReader` sur lequel `AuditBundleActivityLog` se rabat quand
+  l'application n'en donne pas : une charge écrite en objet JSON d'au plus 4096 octets, lue comme ses champs
+  scalaires, ses valeurs imbriquées laissées de côté.
 - Avec phil/rate-limit-bundle, `Infrastructure\Abuse\AbuseReports` signale à son canal d'abus commun une connexion
   ratée à un compte connu, un compte verrouillé, un jeton de rafraîchissement réutilisé, une connexion refusée par
   `login_throttling` et une inscription refusée par ses limites, sans le compte ; le canal nomme le client par son
@@ -53,7 +62,9 @@ La prochaine version est la 0.6.0-alpha.
   lieu de dire si l'utilisateur a été vérifié.
 - Une connexion par une clé d'accès synchronisée entre appareils inscrit la preuve RFC 8176 `swk` au lieu de `hwk`, la
   règle que suit `phil/webauthn-step-up` : les deux comptent parmi les preuves fortes, et l'`amr` d'un jeton
-  d'identité dit laquelle c'était.
+  d'identité dit laquelle c'était. Un client ou une application qui exige `hwk` dans l'`amr` pour reconnaître une clé
+  d'accès doit accepter `swk` aussi, sinon les clés synchronisées par une plateforme (trousseau iCloud, gestionnaire de
+  mots de passe de Google) ne passent plus.
 - Le bundle exige `phil/webauthn`.
 - Exige `phil/passwords` 0.4.0-alpha, publiée en même temps que cette version, dont le dictionnaire des mots de passe
   courants est la liste mesurée de SecLists ; les versions antérieures ne sont plus acceptées.

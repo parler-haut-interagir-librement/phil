@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4b29a78e24b9626521d5bb68eadc633743ab078ef5061c3bd0fe1d8e7b825390 -->
+<!-- phil-dev source-sha256=fd839b36ef1fcebcb3bc782242228b688e1072a10ee9abc684466ff471376de2 -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -388,6 +388,7 @@ règles que suit un changement.
 | [`phil/guardian-consent`](https://github.com/parler-haut-interagir-librement/guardian-consent) | Le consentement parental des membres sous l'âge du consentement : tranches d'âge par juridiction, consentement par fonction par lien courriel signé, preuves datées et retrait. |
 | [`phil/webauthn-step-up`](https://github.com/parler-haut-interagir-librement/webauthn-step-up) | La clé d'accès redemandée avant une action sensible pour les sites autonomes, sur le mode sudo de Symfony 8.2. |
 | [`phil/webauthn`](https://github.com/parler-haut-interagir-librement/webauthn) | La vérification des clés d'accès sans cadriciel WebAuthn : clés ES256, RS256 et EdDSA, CBOR borné, données client et d'authentificateur, signatures et compteurs. |
+| [`phil/webauthn-fixtures`](https://github.com/parler-haut-interagir-librement/webauthn-fixtures) | Des authentificateurs logiciels et des écrivains CBOR pour tester le code des clés d'accès : clés ES256, RS256 et EdDSA, inscriptions, connexions et réponses altérées. |
 
 ### PHIL UX
 

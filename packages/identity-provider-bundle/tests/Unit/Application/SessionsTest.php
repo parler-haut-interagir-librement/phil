@@ -36,7 +36,7 @@ final class SessionsTest extends TestCase
         $first = $sessions->open($account, 'Firefox on Linux', ['pwd']);
         self::assertSame(43, \strlen($first->id()));
         self::assertFalse($first->isRisky());
-        self::assertSame([IdentityEventType::SessionOpened->value, $account->id(), ['session' => $first->id(), 'risky' => false]], array_last($services->audit->records));
+        self::assertSame([IdentityEventType::SessionOpened->value, $account->id(), ['session' => $first->id(), 'device' => 'Firefox on Linux', 'risky' => false]], array_last($services->audit->records));
         self::assertSame([], $mailer->sent);
 
         $same = $sessions->open($account, 'Firefox on Linux', ['hwk']);
