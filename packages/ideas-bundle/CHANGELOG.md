@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.0-alpha.
+
 ### Added
 
 - The Twig templates `@PhilIdeas/ideas.html.twig`, `idea.html.twig` and `support.html.twig`, with a layout of their
