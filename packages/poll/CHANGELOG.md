@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.1.2-alpha.
+
 ### Added
 
 - `AntiPlurality`, named `anti_plurality`, on ranked ballots: the option fewest ballots put last comes first, ties

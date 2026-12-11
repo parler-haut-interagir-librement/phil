@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0b469d81931665b182037eec859142a825ccf7bc0e51e100034aea916828879b -->
+<!-- phil-dev source-sha256=0cf9274590004428b377b9609e9d5022412ee42941f087a872c2a8ded401144c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/error-tracking-bundle` sont consignés da
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.1.5-alpha.
 
 ### Sécurité
 

@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.1.5-alpha.
+
 ### Security
 
 - Requires Symfony UX 3.9 (`symfony/ux-twig-component`), for its hardening of the requests the components answer;

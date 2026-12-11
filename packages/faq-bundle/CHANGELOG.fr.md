@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6d93b62cff022542debe381b147f0fb5ab2a6abc98844fc12548211595c0d1ea -->
+<!-- phil-dev source-sha256=1d9065b4b958e8c494f7041e91bad0570109ccd0df40da47ca224f83a51d47f1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/faq-bundle` sont consignés dans ce fichi
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.1-alpha.
 
 ### Sécurité
 
