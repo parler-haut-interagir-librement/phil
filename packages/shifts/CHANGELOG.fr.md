@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a61ea976e8421991ded9ff7249ce3e061acf84083422e0e2d4fa7b32766b4267 -->
+<!-- phil-dev source-sha256=13bfd819458cfdf7a6b1c85647d6f8ba4e1bede3e870b2f75b18f25c129b07eb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/shifts` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `SimultaneousAllocation` : les places de 1 à 20 quarts qui se chevauchent attribuées ensemble parmi leurs intéressés,
+  par le flot de coût minimal de `phil/assignment`, désormais exigé — un bénévole en obtient un au plus, le plus de
+  places possible sont pourvues, les premiers intérêts de chaque bénévole d'abord, et ceux qui restent de côté tirés
+  d'une graine faite des identifiants des quarts ; un bénévole déjà confirmé dans l'un d'eux n'en reçoit pas un autre.
 
 ## 0.1.0-alpha - 2026-11-27
 

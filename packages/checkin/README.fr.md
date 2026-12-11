@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=adc23e79a390869d24033064e24e116e00e302b699decea9bca446f2b66b3761 -->
+<!-- phil-dev source-sha256=ef7a2f3cbb427ea92feaa4ee06e0fa6b058c568a38dd7ab6aab88864d7f19d65 -->
 # phil/checkin
 
 **L'enregistrement à l'entrée d'un événement ou d'un lieu : un code lu à une porte, décidé aussitôt, enregistré une
@@ -33,6 +33,7 @@ C'est une bibliothèque PHP simple dont les seuls prérequis sont `psr/clock` et
 | `CheckInDesk` : résoudre, décider, inscrire une fois par identifiant de lecture, décider de nouveau après une course | Implémenté et testé |
 | Manifestes hors ligne d'empreintes à clé, lecture des journaux, synchronisation avec conflits | Implémenté et testé |
 | Un registre en mémoire pour les tests | Implémenté et testé |
+| Le bilan des passes de plusieurs jours, d'après les admissions qu'un registre relit | Implémenté et testé |
 | Un bundle Symfony : un registre Doctrine, les points de terminaison, le contrôleur Stimulus du guichet avec son journal hors ligne | Implémenté dans `phil/checkin-bundle` |
 
 ## Documentation

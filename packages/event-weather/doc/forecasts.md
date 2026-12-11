@@ -46,6 +46,27 @@ without altering its content or intent: show its `event`, `headline`, `descripti
 their `severity` and the `effective` and `expires` instants, never summarized nor machine-translated — see
 [Showing alerts](licences.md#showing-alerts).
 
+## After dusk
+
+An outdoor event that runs into the evening needs light. `Darkness::during()` says how much of it falls after dusk:
+
+```php
+use Phil\EventWeather\Darkness;
+
+$darkness = Darkness::during($location, $start, $end);
+
+$darkness->minutes;          // the event's minutes
+$darkness->minutesAfterDusk; // those after the civil dusk and before the next dawn
+$darkness->from;             // when it gets dark within the event; null when it never does
+```
+
+It reads the Sun's times of `phil/almanac` at the event's coordinates, in the time zone of its start, the civil
+twilight by default — the Sun's centre 6° below the horizon, past which an activity outdoors needs light; pass
+`Twilight::Nautical` or `Twilight::Astronomical` for a darker sky. Every night of an event over several days counts.
+Under the midnight sun nothing is dark, in the polar night everything is. An event is read over 31 days at most, in the
+years 1000 to 3000; past that, or ending before it starts, it is refused with `InvalidArgument`. No request is sent:
+the times are computed.
+
 ## Rendering
 
 The library writes no markup and no script. A page renders the periods its own way, the alerts first, and the

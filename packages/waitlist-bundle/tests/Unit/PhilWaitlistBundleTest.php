@@ -14,6 +14,7 @@ use Phil\WaitlistBundle\Domain\Contract\EntryRepository;
 use Phil\WaitlistBundle\Domain\Contract\WaitlistRepository;
 use Phil\WaitlistBundle\Domain\Event\EntryJoined;
 use Phil\WaitlistBundle\Domain\Event\OfferAccepted;
+use Phil\WaitlistBundle\Domain\Event\OfferExtended;
 use Phil\WaitlistBundle\Domain\Event\OfferLapsed;
 use Phil\WaitlistBundle\Domain\Event\PlaceOffered;
 use Phil\WaitlistBundle\Infrastructure\Console\LapseOffersCommand;
@@ -108,8 +109,8 @@ final class PhilWaitlistBundleTest extends TestCase
         self::assertSame([PlaceOffered::class => 'waitlist.offered', OfferLapsed::class => 'waitlist.lapsed'], $notifier->getArgument(3));
         self::assertSame([['event' => PlaceOffered::class], ['event' => OfferLapsed::class]], $notifier->getTag('kernel.event_listener'));
 
-        $all = $this->load([['notifications' => ['joined' => 'waitlist.joined', 'accepted' => 'waitlist.accepted']]])->getDefinition(WaitlistNotifier::class);
-        self::assertSame([EntryJoined::class => 'waitlist.joined', PlaceOffered::class => 'waitlist.offered', OfferAccepted::class => 'waitlist.accepted', OfferLapsed::class => 'waitlist.lapsed'], $all->getArgument(3));
+        $all = $this->load([['notifications' => ['joined' => 'waitlist.joined', 'extended' => 'waitlist.extended', 'accepted' => 'waitlist.accepted']]])->getDefinition(WaitlistNotifier::class);
+        self::assertSame([EntryJoined::class => 'waitlist.joined', PlaceOffered::class => 'waitlist.offered', OfferExtended::class => 'waitlist.extended', OfferAccepted::class => 'waitlist.accepted', OfferLapsed::class => 'waitlist.lapsed'], $all->getArgument(3));
     }
 
     public function testWithoutATypeThereIsNoNotifier(): void

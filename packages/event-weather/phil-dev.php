@@ -35,9 +35,27 @@ return [
             'LessThanNegotiation' => [
                 'ignoreSourceCodeByRegex' => ['&& \\$point->longitude < \\(\\$xj - \\$xi\\).*'],
             ],
+            // `Darkness`: a start at a dusk is dark from that dusk, whichever way the bound compares; the solar days read
+            // are a margin of a day around the event, one more changing nothing; two lit spans a minute apart merged or
+            // not leave the same light. A crossing holds both its moments or neither: one test stands for the two.
+            'LessThanOrEqualTo' => [
+                'ignoreSourceCodeByRegex' => [
+                    'for \\(\\$day = \\$start->modify\\(.*',
+                    'if \\(null !== \\$last && \\$dawn <= .*',
+                ],
+            ],
+            'IncrementInteger' => [
+                'ignoreSourceCodeByRegex' => ['if \\(null !== \\$span && \\$span\\[0\\] instanceof .*'],
+            ],
+            'DecrementInteger' => [
+                'ignoreSourceCodeByRegex' => ['if \\(null !== \\$span && \\$span\\[0\\] instanceof .*'],
+            ],
             // `number_format()` writes a negative zero as `0`: the sign of zero changes nothing.
             'LessThan' => [
-                'ignoreSourceCodeByRegex' => ['return number_format\\(\\(\\$degrees < 0 \\? -1 : 1\\).*'],
+                'ignoreSourceCodeByRegex' => [
+                    'return number_format\\(\\(\\$degrees < 0 \\? -1 : 1\\).*',
+                    'if \\(\\$dawn <= \\$from && \\$from < \\$dusk\\) \\{',
+                ],
             ],
         ],
     ],
@@ -53,7 +71,7 @@ return [
         // The CAP alerts are read with the XML parser of PHP's DOM extension, which is outside the default and falls in
         // the Forbidden layer, as the other readers of the DOM extension allow it.
         'ruleset' => [
-            'PhilEventWeather' => ['DefaultAllowed', 'PhilGeo', 'PhilUrl', 'Forbidden'],
+            'PhilEventWeather' => ['DefaultAllowed', 'PhilAlmanac', 'PhilGeo', 'PhilUrl', 'Forbidden'],
         ],
     ],
     'phpstan' => [

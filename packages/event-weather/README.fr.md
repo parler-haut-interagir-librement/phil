@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1a08f1e3f3d0028733ce946ff5a336d52276f18b8dc5ebef6343eb0da18d9e87 -->
+<!-- phil-dev source-sha256=9cb7b1d6e981fed57fe3a58380e1791da559c7fba7981824ab1cfcd097ce7e7e -->
 # phil/event-weather
 
 **Affichez les prévisions et les alertes météo d'un événement extérieur sur sa page, à partir du service météo de son lieu.**
@@ -18,10 +18,10 @@ langue que donne la source, comme l'exige la licence d'Environnement et Changeme
 [Afficher les alertes](doc/fr/licences.md#afficher-les-alertes).
 
 C'est une bibliothèque PHP simple, bâtie sur les contrats du client HTTP de Symfony, une horloge PSR-20 et un
-journaliseur PSR-3, avec `phil/geo` et `phil/url`. L'application lui donne un client HTTP enveloppé dans le
-`CachingHttpClient` de Symfony, qui respecte l'en-tête `Expires` des fournisseurs et revalide avec
+journaliseur PSR-3, avec `phil/almanac`, `phil/geo` et `phil/url`. L'application lui donne un client HTTP enveloppé
+dans le `CachingHttpClient` de Symfony, qui respecte l'en-tête `Expires` des fournisseurs et revalide avec
 `If-Modified-Since`, et sa propre identification pour le `User-Agent`. Le paquet lit aussi les alertes du Common
-Alerting Protocol 1.2.
+Alerting Protocol 1.2, et dit combien de minutes d'un événement tombent après le crépuscule.
 
 La conception : `EventWeather` essaie les `Contract\ForecastProvider` dans l'ordre, interroge la première
 `Contract\AlertSource` du lieu et retourne un `EventForecast` — son `Availability`, ses `ForecastPeriod`, ses
@@ -38,6 +38,7 @@ La conception : `EventWeather` essaie les `Contract\ForecastProvider` dans l'ord
 | Environnement Canada : alertes météo publiques dont la zone contient l'événement, depuis MSC GeoMet | Implémenté et testé |
 | MET Norway : Locationforecast 2.0, horaire puis aux six heures, neuf jours à l'avance | Implémenté et testé |
 | Alertes du Common Alerting Protocol 1.2, par langue | Implémenté et testé |
+| Les minutes d'un événement après le crépuscule, d'après les heures du Soleil de `phil/almanac` | Implémenté et testé |
 | Cache qui respecte `Expires` et `If-Modified-Since`, par le `CachingHttpClient` de Symfony | Implémenté et testé |
 | Prévisions quotidiennes d'Environnement Canada, au-delà de son horizon horaire | Pas commencé : MET Norway couvre ces jours |
 | Alertes de MET Norway (MetAlerts) pour la Norvège | Pas commencé |
@@ -47,7 +48,7 @@ La conception : `EventWeather` essaie les `Contract\ForecastProvider` dans l'ord
 | Document | Contenu |
 |---|---|
 | [Installation](doc/fr/installation.md) | Les prérequis, l'installation, le cache, l'identification, les services. |
-| [Prévisions](doc/fr/forecasts.md) | Comment un fournisseur est choisi, la disponibilité d'une prévision, les périodes et les alertes. |
+| [Prévisions](doc/fr/forecasts.md) | Comment un fournisseur est choisi, la disponibilité d'une prévision, les périodes et les alertes, les minutes après le crépuscule. |
 | [Fournisseurs](doc/fr/providers.md) | Environnement Canada et MET Norway : ce que chacun sert, comment on l'interroge, ce qui est lu. |
 | [Licences et mentions de source](doc/fr/licences.md) | Les licences et les conditions de chaque fournisseur, la mention de source à afficher et la façon dont une page affiche une alerte. |
 | [Alertes CAP](doc/fr/cap.md) | La lecture des documents du Common Alerting Protocol 1.2. |

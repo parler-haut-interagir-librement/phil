@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9e8474ff25108e9c8bc87cf4ef81552bd14a9cae38a4d116a3b974d3e33f6b2a -->
+<!-- phil-dev source-sha256=0c243085df356ba554e5e336f8ce491aea08c81bcbab3d561846883f35e5a9c4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,16 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.1-alpha.
+La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- `DoctrineCheckInLedger` implémente `Phil\Checkin\Contract\AdmissionHistory` : les admissions de titres d'accès
+  relues dans l'ordre de leur lecture, pour le bilan des passes de plusieurs jours de `phil/checkin`. Avec
+  `store: doctrine` ou `memory`, le registre est aussi l'alias d'`AdmissionHistory` ; le registre propre à une
+  application en fait l'alias lui-même.
+
+## 0.2.1-alpha - 2026-12-08
 
 ### Modifié
 

@@ -17,6 +17,7 @@
         "ext-dom": "*",
         "ext-libxml": "*",
         "ext-mbstring": "*",
+        "phil/almanac": "^0.2@dev",
         "phil/geo": "^0.1.2@dev",
         "phil/url": "^0.1.6@dev",
         "psr/clock": "^1.0",

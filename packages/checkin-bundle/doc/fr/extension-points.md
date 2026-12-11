@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e43afb3b868fe9f72473d46fbb1c857a75edbf5602f98c5ee61a4317bf4a68ed -->
+<!-- phil-dev source-sha256=0819e49a2f9808578e22980186ba3384a9eac8c9ec862317c316987de2f89f9b -->
 # Points d'extension
 
 ## Résolveurs
@@ -114,7 +114,9 @@ sont ceux du bundle : le module apporte ce qu'est un titre d'accès, rien d'autr
 
 `store` nomme un service qui implémente `Phil\Checkin\Contract\CheckInLedger` pour garder les enregistrements ailleurs
 que dans la table du bundle. `DoctrineCheckInLedger` sert de référence : une clé primaire sur l'identifiant de la
-lecture et une clé unique sur le titre d'accès et la séquence.
+lecture et une clé unique sur le titre d'accès et la séquence. Un registre qui implémente aussi
+`Phil\Checkin\Contract\AdmissionHistory`, pour le bilan des passes de plusieurs jours, en reçoit l'alias de
+l'application ; les registres du bundle le reçoivent d'office.
 
 ## Voter
 

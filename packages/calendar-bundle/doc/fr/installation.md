@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ac2f0b803753ad07ce17563ff1b7706ab5123c5ea24dfe0ccbef6699201349f6 -->
+<!-- phil-dev source-sha256=c0c1f2e379b5c6916943e2c574275b17e6e45ff38002d372488608e760334d64 -->
 # Installation
 
 | Prérequis | Version | Pourquoi |
@@ -57,6 +57,9 @@ Sans `PhilRecurrenceBundle`, le conteneur ne se construit pas : le bundle le dit
 phil_calendar:
     default_timezone: America/Toronto   # a new event's time zone, an IANA identifier; UTC when left out
     name: Agenda                        # the calendar's name in its iCalendar file; none when left out
+    reminders:                          # the reminders the feeds give every event; none by default
+        - { minutes: 30 }               # 30 minutes before the start
+        - { minutes: 15, before: end }  # 15 minutes before the end
     first_weekday: 1                    # the day weeks start on in the views, 1 Monday to 7 Sunday
     kit_subdirectory: ~                 # where the recipes of the PHIL UX kit are; the Toolkit's subdirectory when null
     budget:

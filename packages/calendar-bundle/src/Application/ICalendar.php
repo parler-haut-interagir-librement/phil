@@ -9,13 +9,14 @@ use DateTimeInterface;
 use DateTimeZone;
 use Phil\CalendarBundle\Domain\Model\Event;
 use Phil\CalendarBundle\Domain\ValueObject\Occurrence;
+use Phil\CalendarBundle\Domain\ValueObject\Reminder;
 use Phil\Recurrence\RecurrenceRule;
 
 /**
  * Events as an iCalendar file (RFC 5545), what calendars subscribe to: a `VEVENT` each, its start and end in its time
  * zone — by its IANA name, which calendars read without a `VTIMEZONE` —, whole days as dates, its rule, the dates
- * added to it (`RDATE`) and the occurrences taken away (`EXDATE`), its texts escaped, cancelled events said so. A
- * rule's end is of the start's kind, as RFC 5545 asks: a day next to whole days, a UTC time next to a time. Lines longer
+ * added to it (`RDATE`) and the occurrences taken away (`EXDATE`), its texts escaped, cancelled events said so, the
+ * reminders asked as `VALARM`s, before the start or the end, except on a cancelled event. A rule's end is of the start's kind, as RFC 5545 asks: a day next to whole days, a UTC time next to a time. Lines longer
  * than 75 octets are folded, never inside a character; lines end with CRLF.
  */
 final class ICalendar
@@ -27,13 +28,14 @@ final class ICalendar
 
     /**
      * @param iterable<Event> $events
+     * @param list<Reminder>  $reminders
      */
-    public static function of(iterable $events, DateTimeInterface $stamp, string $product = '-//PHIL//phil/calendar-bundle//EN', ?string $name = null): string
+    public static function of(iterable $events, DateTimeInterface $stamp, string $product = '-//PHIL//phil/calendar-bundle//EN', ?string $name = null, array $reminders = []): string
     {
         $lines = self::head($product, $name);
 
         foreach ($events as $event) {
-            array_push($lines, ...self::event($event, $stamp));
+            array_push($lines, ...self::event($event, $stamp, $reminders));
         }
 
         return self::calendar($lines);
@@ -44,13 +46,14 @@ final class ICalendar
      * identifier the occurrence's — `Occurrence::id()` —, so that one date of a series stands alone.
      *
      * @param iterable<Occurrence> $occurrences
+     * @param list<Reminder>       $reminders
      */
-    public static function ofOccurrences(iterable $occurrences, DateTimeInterface $stamp, string $product = '-//PHIL//phil/calendar-bundle//EN', ?string $name = null): string
+    public static function ofOccurrences(iterable $occurrences, DateTimeInterface $stamp, string $product = '-//PHIL//phil/calendar-bundle//EN', ?string $name = null, array $reminders = []): string
     {
         $lines = self::head($product, $name);
 
         foreach ($occurrences as $occurrence) {
-            array_push($lines, ...self::event($occurrence->event, $stamp, $occurrence));
+            array_push($lines, ...self::event($occurrence->event, $stamp, $reminders, $occurrence));
         }
 
         return self::calendar($lines);
@@ -81,9 +84,11 @@ final class ICalendar
     }
 
     /**
+     * @param list<Reminder> $reminders
+     *
      * @return list<string>
      */
-    private static function event(Event $event, DateTimeInterface $stamp, ?Occurrence $occurrence = null): array
+    private static function event(Event $event, DateTimeInterface $stamp, array $reminders, ?Occurrence $occurrence = null): array
     {
         [$start, $end] = $occurrence instanceof Occurrence ? [$occurrence->start, $occurrence->end] : [$event->start(), $event->end()];
         $lines = [
@@ -117,7 +122,20 @@ final class ICalendar
             $lines[] = 'CATEGORIES:'.implode(',', array_map(self::text(...), $event->tags()));
         }
 
-        return [...$lines, 'STATUS:'.($event->isCancelled() ? 'CANCELLED' : 'CONFIRMED'), 'END:VEVENT'];
+        $lines[] = 'STATUS:'.($event->isCancelled() ? 'CANCELLED' : 'CONFIRMED');
+
+        if (!$event->isCancelled()) {
+            foreach ($reminders as $reminder) {
+                // A display alarm requires its description (RFC 5545 §3.6.6): the event's title.
+                $lines[] = 'BEGIN:VALARM';
+                $lines[] = 'ACTION:DISPLAY';
+                $lines[] = 'DESCRIPTION:'.self::text($event->title());
+                $lines[] = $reminder->trigger();
+                $lines[] = 'END:VALARM';
+            }
+        }
+
+        return [...$lines, 'END:VEVENT'];
     }
 
     /**

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1111579c5d07021ca7e80911c6d5d4f5bc439879e201c9b338a1aafabf17cb8b -->
+<!-- phil-dev source-sha256=ac6705f8b5a42f4830efe989b4caabec9e62a35b4e783db69ba9e1b394fe1724 -->
 # Référence
 
 | Type | Rôle |
@@ -7,6 +7,7 @@
 | `EventForecast` | Ce qu'affiche une page : disponibilité, périodes, alertes, mentions de source |
 | `Availability` | S'il y a une prévision, et sinon pourquoi |
 | `EventLocation` | Les coordonnées et le pays d'un événement |
+| `Darkness` | Les minutes d'un événement après le crépuscule, et le moment où la nuit tombe |
 | `Contact` | L'identification de l'application, le `User-Agent` des requêtes |
 | `Forecast` | La prévision d'un fournisseur : mention de source, heure d'émission, périodes |
 | `ForecastPeriod` | Le temps d'un intervalle, en UTC et en unités métriques |

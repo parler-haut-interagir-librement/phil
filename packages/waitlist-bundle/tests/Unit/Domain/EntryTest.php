@@ -150,6 +150,41 @@ final class EntryTest extends TestCase
         $this->offered()->accept($this->at('2026-11-01 14:00:00'));
     }
 
+    public function testAnOfferIsExtendedBeforeItsDeadline(): void
+    {
+        $entry = $this->offered();
+        $entry->extendOffer($this->at('2026-11-01 13:59:59'), $this->at('2026-11-01 14:00:01'));
+
+        self::assertSame(EntryStatus::Offered, $entry->status());
+        self::assertEquals($this->at('2026-11-01 14:00:01'), $entry->offerExpiresAt());
+        self::assertEquals($this->at('2026-11-01 13:00:00'), $entry->offeredAt());
+        self::assertFalse($entry->hasExpiredAt($this->at('2026-11-01 14:00:00')));
+    }
+
+    public function testALapsedOfferIsNotExtended(): void
+    {
+        $this->expectException(InvalidWaitlist::class);
+        $this->expectExceptionMessageIsOrContains('An offer is extended before its deadline.');
+
+        $this->offered()->extendOffer($this->at('2026-11-01 14:00:00'), $this->at('2026-11-02'));
+    }
+
+    public function testAnOfferIsExtendedToALaterDeadline(): void
+    {
+        $this->expectException(InvalidWaitlist::class);
+        $this->expectExceptionMessageIsOrContains('An offer is extended to a later deadline.');
+
+        $this->offered()->extendOffer($this->at('2026-11-01 13:30:00'), $this->at('2026-11-01 14:00:00'));
+    }
+
+    public function testOnlyAnOfferIsExtended(): void
+    {
+        $this->expectException(InvalidWaitlist::class);
+        $this->expectExceptionMessageIsOrContains('Only an offer is extended, not an entry waiting.');
+
+        $this->entry()->extendOffer($this->at(), $this->at('2026-11-02'));
+    }
+
     public function testOnlyAnOfferIsAccepted(): void
     {
         $this->expectException(InvalidWaitlist::class);

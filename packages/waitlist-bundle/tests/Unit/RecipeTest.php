@@ -31,7 +31,7 @@ final class RecipeTest extends TestCase
         $configuration = $extension->getConfiguration([], new ContainerBuilder());
         self::assertNotNull($configuration);
         self::assertSame(
-            ['offer_window' => 172_800, 'max_places' => 10, 'policy' => 'first_in_line', 'batch' => 100, 'notifications' => ['joined' => null, 'offered' => 'waitlist.offered', 'accepted' => null, 'lapsed' => 'waitlist.lapsed']],
+            ['offer_window' => 172_800, 'max_places' => 10, 'policy' => 'first_in_line', 'batch' => 100, 'notifications' => ['joined' => null, 'offered' => 'waitlist.offered', 'extended' => null, 'accepted' => null, 'lapsed' => 'waitlist.lapsed']],
             new Processor()->processConfiguration($configuration, [[]]),
         );
     }

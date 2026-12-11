@@ -112,6 +112,24 @@ final class DoctrineCheckInLedgerTest extends TestCase
         self::assertSame(['T-2', 'T-3', 'T-1'], array_keys($this->ledger->attendances(['T-2', 'T-3', 'T-1'])));
     }
 
+    public function testTheAdmissionsOfCredentialsAreReadInTheOrderScanned(): void
+    {
+        $late = $this->checkIn('s1', 'T-1', Direction::In, ScanOutcome::Admitted, Attendance::none(), 1200);
+        $this->ledger->append($late);
+        $this->ledger->append($this->checkIn('s2', 'T-1', Direction::In, ScanOutcome::AlreadyAdmitted, Attendance::none(), 1000));
+        $this->ledger->append($this->checkIn('s3', 'T-1', Direction::Out, ScanOutcome::CheckedOut, $this->ledger->attendance('T-1'), 1300));
+
+        $tied = $this->checkIn('s5', '42', Direction::In, ScanOutcome::Admitted, Attendance::none(), 1000);
+        $this->ledger->append($tied);
+        $first = $this->checkIn('s4', 'T-2', Direction::In, ScanOutcome::Admitted, Attendance::none(), 1000);
+        $this->ledger->append($first);
+        $this->ledger->append($this->checkIn('s6', 'T-3', Direction::In, ScanOutcome::Admitted, Attendance::none(), 900));
+
+        self::assertEquals([$first, $tied, $late], $this->ledger->admissionsOf(['T-1', 'T-2', '42']));
+        self::assertSame([], $this->ledger->admissionsOf([]));
+        self::assertSame([], $this->ledger->admissionsOf(['T-9']));
+    }
+
     public function testAScanIdentifierIsRecordedOnceAndASequenceOncePerCredential(): void
     {
         $this->ledger->append($this->checkIn('s1', 'T-1', Direction::In, ScanOutcome::Admitted, Attendance::none(), 1000));

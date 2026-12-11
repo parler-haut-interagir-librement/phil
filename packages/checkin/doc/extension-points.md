@@ -81,6 +81,19 @@ interface CheckInLedger
 `InMemoryCheckInLedger` is the reference behaviour, for tests. `phil/checkin-bundle` ships a ledger over a Doctrine
 connection.
 
+A ledger that keeps its check-ins implements `Contract\AdmissionHistory` beside it, so that a report reads them back:
+
+```php
+interface AdmissionHistory
+{
+    /** @param list<string> $credentialIds @return list<CheckIn> */
+    public function admissionsOf(array $credentialIds): array;
+}
+```
+
+`admissionsOf()` answers the admissions of the credentials asked, in the order they were scanned, then of their scan
+identifiers, without refusals nor check-outs; nothing for an empty list.
+
 ## `CredentialCatalog`
 
 The credentials an application can list, for offline devices:

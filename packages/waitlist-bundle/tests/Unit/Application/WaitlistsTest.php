@@ -17,6 +17,7 @@ use Phil\WaitlistBundle\Domain\Event\EntryJoined;
 use Phil\WaitlistBundle\Domain\Event\EntryLeft;
 use Phil\WaitlistBundle\Domain\Event\OfferAccepted;
 use Phil\WaitlistBundle\Domain\Event\OfferDeclined;
+use Phil\WaitlistBundle\Domain\Event\OfferExtended;
 use Phil\WaitlistBundle\Domain\Event\OfferLapsed;
 use Phil\WaitlistBundle\Domain\Event\PlaceOffered;
 use Phil\WaitlistBundle\Domain\Event\WaitlistDrawn;
@@ -43,6 +44,7 @@ use UnexpectedValueException;
 #[CoversClass(PlaceOffered::class)]
 #[CoversClass(OfferAccepted::class)]
 #[CoversClass(OfferDeclined::class)]
+#[CoversClass(OfferExtended::class)]
 #[CoversClass(OfferLapsed::class)]
 #[CoversClass(EntryLeft::class)]
 #[CoversClass(WaitlistDrawn::class)]
@@ -317,6 +319,72 @@ final class WaitlistsTest extends TestCase
         }
 
         self::assertSame(EntryStatus::Offered, $entry->status());
+    }
+
+    public function testAnExtendedOfferKeepsItsPlacesPastTheOldDeadline(): void
+    {
+        $service = $this->service();
+        $waitlist = $service->open('session', 'S-1');
+        $entry = $this->join($service, $waitlist, 'account-1');
+        $next = $this->join($service, $waitlist, 'account-2');
+        $service->release($waitlist->id, 1);
+        $this->events->events = [];
+        $this->entries->saved = [];
+        $this->clock->modify('+1800 seconds');
+        $deadline = $this->clock->now()->modify('+2 hours');
+
+        self::assertSame($entry, $service->extend($entry->id, $deadline));
+
+        self::assertEquals($deadline, $entry->offerExpiresAt());
+        self::assertSame(['OfferExtended '.$entry->id], $this->events->names());
+        self::assertSame([$entry->id], $this->entries->refreshed);
+        self::assertSame([$entry->id.' locked'], $this->entries->saved);
+
+        $this->clock->modify('+1 hour');
+
+        self::assertSame(0, $service->lapseExpired());
+        self::assertSame(EntryStatus::Offered, $entry->status());
+        self::assertSame(EntryStatus::Waiting, $next->status());
+        self::assertEquals(new ListCount(1, 1, 0), $service->count($waitlist->id));
+
+        self::assertSame($entry, $service->accept($entry->id));
+    }
+
+    public function testOnlyARunningOfferIsExtendedToALaterDeadline(): void
+    {
+        $service = $this->service();
+        $waitlist = $service->open('session', 'S-1');
+        $entry = $this->join($service, $waitlist, 'account-1');
+
+        try {
+            $service->extend($entry->id, $this->clock->now()->modify('+1 day'));
+            self::fail('A waiting entry has no offer.');
+        } catch (WaitlistRefused $waitlistRefused) {
+            self::assertSame(RefusalReason::NoOffer, $waitlistRefused->reason);
+        }
+
+        $service->release($waitlist->id, 1);
+        $deadline = $entry->offerExpiresAt();
+        self::assertNotNull($deadline);
+
+        try {
+            $service->extend($entry->id, $deadline);
+            self::fail('The same deadline extends nothing.');
+        } catch (InvalidWaitlist $invalidWaitlist) {
+            self::assertSame('An offer is extended to a later deadline.', $invalidWaitlist->getMessage());
+        }
+
+        $this->clock->modify('+3600 seconds');
+
+        try {
+            $service->extend($entry->id, $this->clock->now()->modify('+1 day'));
+            self::fail('The deadline has come.');
+        } catch (WaitlistRefused $waitlistRefused) {
+            self::assertSame(RefusalReason::OfferExpired, $waitlistRefused->reason);
+        }
+
+        self::assertEquals($deadline, $entry->offerExpiresAt());
+        self::assertSame([], array_filter($this->events->names(), static fn (string $name): bool => str_starts_with($name, 'OfferExtended')));
     }
 
     public function testADeclinedOfferGoesToTheNext(): void

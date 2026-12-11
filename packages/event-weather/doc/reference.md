@@ -6,6 +6,7 @@
 | `EventForecast` | What a page shows: availability, periods, alerts, attributions |
 | `Availability` | Whether there is a forecast, and why not |
 | `EventLocation` | The coordinates and country of an event |
+| `Darkness` | The minutes of an event after dusk, and when it gets dark |
 | `Contact` | The application's identification, the `User-Agent` of the requests |
 | `Forecast` | One provider's forecast: attribution, time of issue, periods |
 | `ForecastPeriod` | The weather of a stretch of time, in UTC and metric units |

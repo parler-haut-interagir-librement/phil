@@ -29,6 +29,7 @@ It is a plain PHP library whose only requirements are `psr/clock` and the sodium
 | `CheckInDesk`: resolve, decide, record once per scan identifier, decide again after a race | Implemented and tested |
 | Offline manifests of keyed fingerprints, read of the journals, synchronisation with conflicts | Implemented and tested |
 | An in-memory ledger for tests | Implemented and tested |
+| The report of the passes of several days, from the admissions a ledger reads back | Implemented and tested |
 | A Symfony bundle: a Doctrine ledger, the endpoints, the desk's Stimulus controller with its offline journal | Implemented in `phil/checkin-bundle` |
 
 ## Documentation

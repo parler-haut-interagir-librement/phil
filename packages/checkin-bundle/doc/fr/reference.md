@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ad62c338a3b1b5cde85551b3d662a308766eafd5b175bc058a46d812a916d6aa -->
+<!-- phil-dev source-sha256=77bd10e252be5588225f1c8d3ad2799ce2c8bfff9f752df85dd15ecf48f9bdc1 -->
 # Référence
 
 | Classe | Rôle |
@@ -11,7 +11,7 @@
 | `Infrastructure\DependencyInjection\CsrfProtectionPass` | Arrête un conteneur sans protection CSRF. |
 | `Infrastructure\DependencyInjection\CredentialCatalogPass` | Désactive les services hors ligne sans catalogue nommé ni étiqueté. |
 | `Infrastructure\Catalog\CredentialCatalogs` | Les catalogues étiquetés, interrogés ensemble dans leur ordre. |
-| `Infrastructure\Doctrine\DoctrineCheckInLedger` | Le registre dans `phil_checkin_scan` ; `configureSchema()`. |
+| `Infrastructure\Doctrine\DoctrineCheckInLedger` | Le registre dans `phil_checkin_scan` ; `admissionsOf()`, `configureSchema()`. |
 | `Infrastructure\Doctrine\CheckInSchemaListener` | Ajoute la table au schéma que génère l'ORM. |
 | `Infrastructure\Http\CheckinController` | Les points de terminaison de lecture, de manifeste et de synchronisation. |
 | `Infrastructure\Http\CheckinRequest` | Si une requête vient du contrôleur du poste ; `cookieName()`. |
@@ -34,6 +34,7 @@
 | `Phil\CheckinBundle\Infrastructure\Catalog\CredentialCatalogs` | Les catalogues étiquetés, interrogés ensemble, quand `catalog` est nul et qu'un est étiqueté. |
 | `Phil\Checkin\AdmissionPolicy` | La politique de `policy`. |
 | `Phil\Checkin\Contract\CheckInLedger` | L'alias du registre de `store`. |
+| `Phil\Checkin\Contract\AdmissionHistory` | L'alias du registre de `store` quand c'est `doctrine` ou `memory`. |
 | `Phil\Checkin\Offline\OfflineSync` | Avec un catalogue, nommé ou étiqueté, seulement. |
 | `Phil\CheckinBundle\Infrastructure\Http\DeskConfig` | Pour les pages du poste. |
 

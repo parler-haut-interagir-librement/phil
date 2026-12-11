@@ -3,7 +3,7 @@
 ## Requirements
 
 PHP 8.5 or later, with `ext-dom`, `ext-libxml` and `ext-mbstring` for the CAP reader. The library requires the Symfony
-HTTP client contracts, `psr/clock`, `psr/log`, `phil/geo` and `phil/url`; an application installs an HTTP client, such
+HTTP client contracts, `psr/clock`, `psr/log`, `phil/almanac`, `phil/geo` and `phil/url`; an application installs an HTTP client, such
 as `symfony/http-client`, a cache, such as `symfony/cache`, and a clock, such as `symfony/clock`.
 
 ## Installing

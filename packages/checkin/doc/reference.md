@@ -19,7 +19,7 @@
 | `CheckInDesk` | The online check-in; `scan()`. |
 | `ScanResult` | What the desk answers; `collided()` for a scan identifier recorded for another scan. |
 | `CredentialResolvers` | Several resolvers asked in their order. |
-| `InMemoryCheckInLedger` | A ledger for tests; `all()`. |
+| `InMemoryCheckInLedger` | A ledger for tests; `all()`, `admissionsOf()`. |
 
 ## `Phil\Checkin\Contract`
 
@@ -27,7 +27,14 @@
 |---|---|
 | `CredentialResolver` | Finds the credential of a code. |
 | `CheckInLedger` | Keeps the check-ins and the attendances. |
+| `AdmissionHistory` | Reads back the admissions of credentials, for a report. |
 | `CredentialCatalog` | Lists the credentials of a checkpoint, finds one by identifier. |
+
+## `Phil\Checkin\Report`
+
+| Type | Role |
+|---|---|
+| `PassReport` | What became of the passes of several days: the days each came, the passes of each day, how many came on so many days. |
 
 ## `Phil\Checkin\Offline`
 

@@ -110,7 +110,8 @@ bundle's: the module brings what a credential is, nothing else.
 
 `store` names a service implementing `Phil\Checkin\Contract\CheckInLedger` to keep check-ins elsewhere than in the
 bundle's table. `DoctrineCheckInLedger` is the reference: a primary key on the scan identifier and a unique key on the
-credential and sequence.
+credential and sequence. A ledger that also implements `Phil\Checkin\Contract\AdmissionHistory`, for the report of
+the passes of several days, is aliased as such by the application; the bundle's own ledgers are.
 
 ## Voter
 

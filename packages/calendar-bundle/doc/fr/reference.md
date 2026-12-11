@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7ef12fb7eab918a384bfc7456c10db5ede89974028c8b08c75c79162cb2933e6 -->
+<!-- phil-dev source-sha256=4a87cd4e28aeda235422aed09365cb11b3cac0ad3cb6b48457e45b1760b204f1 -->
 # Référence
 
 | Type | Nature | Rôle |
@@ -9,6 +9,7 @@
 | `Domain\Model\Venue` | entité | L'endroit où les événements ont lieu : un lieu propre ou une fiche du répertoire |
 | `Domain\ValueObject\Occurrence` | `final readonly class` | Une occurrence d'un événement |
 | `Domain\ValueObject\Member` | `final readonly class` | Une personne de l'application, `kind:reference` |
+| `Domain\ValueObject\Reminder` | `final readonly class` | Un rappel tant de minutes avant le début ou la fin d'un événement, un `VALARM` des flux |
 | `Domain\Model\EventTranslation`, `VenueTranslation` | entité | Le titre et la description d'un événement, le nom d'un lieu, dans une locale |
 | `Domain\Model\Attendance` | entité | Un membre qui participe à une occurrence, ou à toutes |
 | `Domain\Exception\AttendanceRefused` | exception | Une participation refusée, et sa `reason` |

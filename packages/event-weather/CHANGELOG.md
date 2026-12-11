@@ -6,6 +6,17 @@ All notable changes to `phil/event-weather` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `Darkness::during()`: the minutes of an event after the civil dusk and before the next dawn, or after another
+  twilight's, from the Sun's times of `phil/almanac`, now required; the event's minutes, and the moment it gets dark
+  within it. Nothing is dark under the midnight sun, everything in the polar night; an event is read over 31 days at
+  most, in the years 1000 to 3000.
+
 ## 0.1.3-alpha - 2026-12-08
 
 ### Security

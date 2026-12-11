@@ -6,6 +6,7 @@ namespace Phil\CheckinBundle\Tests\Unit;
 
 use DateTimeZone;
 use Phil\Checkin\AdmissionPolicy;
+use Phil\Checkin\Contract\AdmissionHistory;
 use Phil\Checkin\Contract\CheckInLedger;
 use Phil\Checkin\Contract\CredentialCatalog;
 use Phil\Checkin\Contract\CredentialResolver;
@@ -72,6 +73,7 @@ final class PhilCheckinBundleTest extends TestCase
         self::assertEquals([$connection, new Reference(DoctrineCheckInLedger::class)], $container->getDefinition(CheckInSchemaListener::class)->getArguments());
         self::assertSame(['doctrine.event_listener' => [['event' => 'postGenerateSchema', 'connection' => 'default']]], $container->getDefinition(CheckInSchemaListener::class)->getTags());
         self::assertSame(DoctrineCheckInLedger::class, (string) $container->getAlias(CheckInLedger::class));
+        self::assertSame(DoctrineCheckInLedger::class, (string) $container->getAlias(AdmissionHistory::class));
 
         self::assertEquals([new TaggedIteratorArgument('phil_checkin.credential_resolver')], $container->getDefinition(CredentialResolvers::class)->getArguments());
         self::assertSame([0, true], $container->getDefinition(AdmissionPolicy::class)->getArguments());
@@ -160,11 +162,13 @@ final class PhilCheckinBundleTest extends TestCase
         self::assertSame(InMemoryCheckInLedger::class, (string) $memory->getAlias(CheckInLedger::class));
         self::assertSame(InMemoryCheckInLedger::class, $memory->getDefinition(InMemoryCheckInLedger::class)->getClass());
         self::assertFalse($memory->hasDefinition(DoctrineCheckInLedger::class));
+        self::assertSame(InMemoryCheckInLedger::class, (string) $memory->getAlias(AdmissionHistory::class));
 
         $own = $this->load(['store' => 'app.ledger']);
         self::assertSame('app.ledger', (string) $own->getAlias(CheckInLedger::class));
         self::assertFalse($own->hasDefinition(DoctrineCheckInLedger::class));
         self::assertFalse($own->hasDefinition(InMemoryCheckInLedger::class));
+        self::assertFalse($own->hasAlias(AdmissionHistory::class), 'the application says whether its ledger reads its admissions back');
         self::assertEquals(new Reference('app.ledger'), $own->getDefinition(CheckpointDesks::class)->getArgument(1));
     }
 

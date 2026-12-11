@@ -14,10 +14,11 @@ page to say whether to bring an umbrella.
 An alert is never summarized nor machine-translated: a page shows its text as issued, in the language the source gives,
 as Environment and Climate Change Canada's licence requires — see [Showing alerts](doc/licences.md#showing-alerts).
 
-It is a plain PHP library on the HTTP client contracts of Symfony, a PSR-20 clock and a PSR-3 logger, with `phil/geo`
-and `phil/url`. The application gives it an HTTP client wrapped in Symfony's `CachingHttpClient`, which honours the
-providers' `Expires` and revalidates with `If-Modified-Since`, and its own identification for the `User-Agent`. It also
-reads Common Alerting Protocol 1.2 alerts.
+It is a plain PHP library on the HTTP client contracts of Symfony, a PSR-20 clock and a PSR-3 logger, with
+`phil/almanac`, `phil/geo` and `phil/url`. The application gives it an HTTP client wrapped in Symfony's
+`CachingHttpClient`, which honours the providers' `Expires` and revalidates with `If-Modified-Since`, and its own
+identification for the `User-Agent`. It also reads Common Alerting Protocol 1.2 alerts, and says how many minutes of an
+event fall after dusk.
 
 The design: `EventWeather` tries the `Contract\ForecastProvider`s in order and asks the first `Contract\AlertSource` of
 the place, and returns an `EventForecast` — its `Availability`, `ForecastPeriod`s, `WeatherAlert`s and `Attribution`s;
@@ -33,6 +34,7 @@ the place, and returns an `EventForecast` — its `Availability`, `ForecastPerio
 | Environment Canada: public weather alerts whose area contains the event, from MSC GeoMet | Implemented and tested |
 | MET Norway: Locationforecast 2.0, hourly then six-hourly, nine days ahead | Implemented and tested |
 | Common Alerting Protocol 1.2 alerts, by language | Implemented and tested |
+| The minutes of an event after dusk, from the Sun's times of `phil/almanac` | Implemented and tested |
 | Caching that honours `Expires` and `If-Modified-Since`, through Symfony's `CachingHttpClient` | Implemented and tested |
 | Environment Canada's daily forecasts, beyond its hourly horizon | Not started: MET Norway covers those days |
 | MET Norway's alerts (MetAlerts) for Norway | Not started |
@@ -42,7 +44,7 @@ the place, and returns an `EventForecast` — its `Availability`, `ForecastPerio
 | Document | What it covers |
 |---|---|
 | [Installation](doc/installation.md) | Requirements, installing, the cache, the identification, the services. |
-| [Forecasts](doc/forecasts.md) | How a provider is chosen, the availability of a forecast, periods and alerts. |
+| [Forecasts](doc/forecasts.md) | How a provider is chosen, the availability of a forecast, periods and alerts, the minutes after dusk. |
 | [Providers](doc/providers.md) | Environment Canada and MET Norway: what each serves, how it is asked, what is read. |
 | [Licences and attribution](doc/licences.md) | The licences and terms of each provider, the attribution to show, and how a page shows an alert. |
 | [CAP alerts](doc/cap.md) | Reading Common Alerting Protocol 1.2 documents. |

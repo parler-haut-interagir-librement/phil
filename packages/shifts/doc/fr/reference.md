@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=86d531a0e7ef3e31b228ab24e0ec7d492399bcc65bc11acb5eab717ac1fafbd2 -->
+<!-- phil-dev source-sha256=db1302be0c9a453d1fc7fcb406d4c571972261abb93f93eaec3a0cb6aa98d739 -->
 # Référence
 
 ## `Phil\Shifts\Shift`
@@ -25,6 +25,7 @@
 |---|---|
 | `InterestAllocator` | Choisit qui reçoit les places libres parmi les intéressés ; `choose()`. |
 | `FairAllocator` | D'abord ceux qui détiennent le moins de minutes, puis le plus ancien intérêt, puis l'identifiant. |
+| `SimultaneousAllocation` | Attribue ensemble des quarts simultanés, par `phil/assignment` ; `allocate()`. |
 
 ## `Phil\Shifts\Swap`
 

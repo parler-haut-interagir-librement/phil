@@ -22,7 +22,8 @@
     "homepage": "https://ph-il.ca",
     "require": {
         "php": ">=8.5",
-        "ext-mbstring": "*"
+        "ext-mbstring": "*",
+        "phil/assignment": "^0.1@dev"
     },
     "require-dev": {
         "phpunit/phpunit": "^13.4"

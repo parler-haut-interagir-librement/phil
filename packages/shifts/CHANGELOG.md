@@ -6,6 +6,17 @@ All notable changes to `phil/shifts` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `SimultaneousAllocation`: the places of 1 to 20 shifts that overlap one another allocated together among their
+  interested, through the minimum-cost flow of `phil/assignment`, now required — a volunteer gets one of them at most,
+  as many places as can be are filled, each volunteer's earliest interests first, and those left out drawn from a seed
+  of the shifts' identifiers; a volunteer already confirmed in one of them is not given another.
+
 ## 0.1.0-alpha - 2026-11-27
 
 ### Added

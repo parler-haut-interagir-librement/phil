@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=59af83cbeeef90688db243b1e1868bf59f580f1878b09b232fad27a667579096 -->
+<!-- phil-dev source-sha256=303946bb44ad9b839adf583ab4e27c3a7ae6fd8cc3183a720abd103223bbe477 -->
 # Référence
 
 | Type | Rôle |
@@ -10,9 +10,9 @@
 | `Domain\Status\WaitlistMode` | File, tirage |
 | `Domain\Contract\WaitlistRepository` | Le port des listes et du verrou de liste |
 | `Domain\Contract\EntryRepository` | Le port des entrées |
-| `Domain\Event\EntryJoined`, `PlaceOffered`, `OfferAccepted`, `OfferDeclined`, `OfferLapsed`, `EntryLeft`, `WaitlistDrawn` | Les événements des changements, avec des identifiants seulement |
+| `Domain\Event\EntryJoined`, `PlaceOffered`, `OfferExtended`, `OfferAccepted`, `OfferDeclined`, `OfferLapsed`, `EntryLeft`, `WaitlistDrawn` | Les événements des changements, avec des identifiants seulement |
 | `Domain\Exception\InvalidWaitlist` | Une valeur ou un changement refusé |
-| `Application\Waitlists` | Ouvre des listes ; inscrit, remet, offre, accepte, refuse, quitte, fait expirer, tire, reprend, ferme ; donne les positions et les décomptes |
+| `Application\Waitlists` | Ouvre des listes ; inscrit, remet, offre, prolonge les offres, accepte, refuse, quitte, fait expirer, tire, reprend, ferme ; donne les positions et les décomptes |
 | `Application\Standing` | Où en est une entrée : état, position, échéance |
 | `Application\ListCount` | Les places d'une liste : en attente, offertes, gardées |
 | `Application\Contract\OfferPolicy` | Le port qui choisit les entrées en attente à qui offrir des places |

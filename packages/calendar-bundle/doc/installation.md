@@ -56,6 +56,9 @@ Without `PhilRecurrenceBundle` the container does not build: the bundle says so.
 phil_calendar:
     default_timezone: America/Toronto   # a new event's time zone, an IANA identifier; UTC when left out
     name: Agenda                        # the calendar's name in its iCalendar file; none when left out
+    reminders:                          # the reminders the feeds give every event; none by default
+        - { minutes: 30 }               # 30 minutes before the start
+        - { minutes: 15, before: end }  # 15 minutes before the end
     first_weekday: 1                    # the day weeks start on in the views, 1 Monday to 7 Sunday
     kit_subdirectory: ~                 # where the recipes of the PHIL UX kit are; the Toolkit's subdirectory when null
     budget:

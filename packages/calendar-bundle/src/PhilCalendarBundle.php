@@ -25,6 +25,7 @@ use Phil\CalendarBundle\Application\View\CalendarViews;
 use Phil\CalendarBundle\Application\View\EventItems;
 use Phil\CalendarBundle\Application\View\HostLabels;
 use Phil\CalendarBundle\Application\View\Items;
+use Phil\CalendarBundle\Domain\ValueObject\Reminder;
 use Phil\CalendarBundle\Infrastructure\Console\ImportAlmanacCommand;
 use Phil\CalendarBundle\Infrastructure\Console\RefreshTagsCommand;
 use Phil\CalendarBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
@@ -58,6 +59,7 @@ use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\DependencyInjection\Reference;
@@ -135,6 +137,24 @@ final class PhilCalendarBundle extends AbstractBundle
                 ->scalarNode('name')
                     ->info("The calendar's name in its iCalendar feed.")
                     ->defaultNull()
+                ->end()
+                ->arrayNode('reminders')
+                    ->info('The reminders the feeds give every event, each so many minutes before its start or its end: [{minutes: 30}, {minutes: 15, before: end}].')
+                    ->arrayPrototype()
+                        ->children()
+                            ->integerNode('minutes')
+                                ->info('How long before, from 0 to 40,320 minutes (four weeks).')
+                                ->isRequired()
+                                ->min(0)
+                                ->max(Reminder::MAX_MINUTES)
+                            ->end()
+                            ->enumNode('before')
+                                ->info('What it comes before: the start or the end of the event.')
+                                ->values(['start', 'end'])
+                                ->defaultValue('start')
+                            ->end()
+                        ->end()
+                    ->end()
                 ->end()
                 ->scalarNode('kit_subdirectory')
                     ->info('Where the recipes of the PHIL UX kit are, under the components directory; the subdirectory of "ux_toolkit" when null. To set in an environment without the Toolkit.')
@@ -255,8 +275,16 @@ final class PhilCalendarBundle extends AbstractBundle
             ->tag('monolog.logger', ['channel' => 'phil_calendar'])
             ->public();
         $services->set(Venues::class)->autowire()->public();
+        /** @var list<array{minutes: int, before: 'start'|'end'}> $configuredReminders */
+        $configuredReminders = $config['reminders'];
+        $reminders = array_map(
+            static fn (array $reminder): Definition => new Definition(Reminder::class)
+                ->setFactory([Reminder::class, 'end' === $reminder['before'] ? 'beforeEnd' : 'beforeStart'])
+                ->setArguments([$reminder['minutes']]),
+            $configuredReminders,
+        );
         $services->set(CalendarFeedController::class)
-            ->args([new Reference(Calendar::class), new Reference('clock'), $config['name']])
+            ->args([new Reference(Calendar::class), new Reference('clock'), $config['name'], $reminders])
             ->tag('controller.service_arguments')
             ->public();
 
@@ -301,7 +329,7 @@ final class PhilCalendarBundle extends AbstractBundle
             ->args([new Reference(Calendar::class), new Reference(DoctrineAttendanceRepository::class), new Reference(DoctrineEventRepository::class), new Reference(CalendarChoices::class)])
             ->public();
         $services->set(PersonalFeedController::class)
-            ->args([new Reference(PersonalFeeds::class), new Reference(PersonalCalendar::class), new Reference('clock'), $config['name']])
+            ->args([new Reference(PersonalFeeds::class), new Reference(PersonalCalendar::class), new Reference('clock'), $config['name'], $reminders])
             ->tag('controller.service_arguments')
             ->public();
 

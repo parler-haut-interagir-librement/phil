@@ -15,6 +15,7 @@ use Phil\WaitlistBundle\Domain\Contract\EntryRepository;
 use Phil\WaitlistBundle\Domain\Contract\WaitlistRepository;
 use Phil\WaitlistBundle\Domain\Event\EntryJoined;
 use Phil\WaitlistBundle\Domain\Event\OfferAccepted;
+use Phil\WaitlistBundle\Domain\Event\OfferExtended;
 use Phil\WaitlistBundle\Domain\Event\OfferLapsed;
 use Phil\WaitlistBundle\Domain\Event\PlaceOffered;
 use Phil\WaitlistBundle\Domain\Model\Waitlist;
@@ -85,6 +86,7 @@ final class PhilWaitlistBundle extends AbstractBundle implements CompilerPassInt
                     ->children()
                         ->scalarNode('joined')->info('When an entry joins a list.')->defaultNull()->end()
                         ->scalarNode('offered')->info('When an entry is offered places.')->defaultValue('waitlist.offered')->end()
+                        ->scalarNode('extended')->info("When an entry's offer is held until a later deadline.")->defaultNull()->end()
                         ->scalarNode('accepted')->info('When an entry accepts its offer.')->defaultNull()->end()
                         ->scalarNode('lapsed')->info("When an entry's offer lapses.")->defaultValue('waitlist.lapsed')->end()
                     ->end()
@@ -128,7 +130,7 @@ final class PhilWaitlistBundle extends AbstractBundle implements CompilerPassInt
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{offer_window: int, max_places: int, policy: key-of<self::POLICIES>, batch: int, notifications: array{joined: ?string, offered: ?string, accepted: ?string, lapsed: ?string}} $config */
+        /** @var array{offer_window: int, max_places: int, policy: key-of<self::POLICIES>, batch: int, notifications: array{joined: ?string, offered: ?string, extended: ?string, accepted: ?string, lapsed: ?string}} $config */
         $services = $container->services();
 
         // Each adapter is the default of the ports it implements; the service reads the ports, so that an application
@@ -170,13 +172,14 @@ final class PhilWaitlistBundle extends AbstractBundle implements CompilerPassInt
     }
 
     /**
-     * @param array{joined: ?string, offered: ?string, accepted: ?string, lapsed: ?string} $types
+     * @param array{joined: ?string, offered: ?string, extended: ?string, accepted: ?string, lapsed: ?string} $types
      */
     private function notifications(array $types, ContainerConfigurator $container): void
     {
         $byEvent = array_filter([
             EntryJoined::class => $types['joined'],
             PlaceOffered::class => $types['offered'],
+            OfferExtended::class => $types['extended'],
             OfferAccepted::class => $types['accepted'],
             OfferLapsed::class => $types['lapsed'],
         ], static fn (?string $type): bool => null !== $type);

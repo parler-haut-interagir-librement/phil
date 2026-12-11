@@ -9,9 +9,9 @@
 | `Domain\Status\WaitlistMode` | Queue, draw |
 | `Domain\Contract\WaitlistRepository` | The port of the lists and of the list's lock |
 | `Domain\Contract\EntryRepository` | The port of the entries |
-| `Domain\Event\EntryJoined`, `PlaceOffered`, `OfferAccepted`, `OfferDeclined`, `OfferLapsed`, `EntryLeft`, `WaitlistDrawn` | The events of the changes, with identifiers only |
+| `Domain\Event\EntryJoined`, `PlaceOffered`, `OfferExtended`, `OfferAccepted`, `OfferDeclined`, `OfferLapsed`, `EntryLeft`, `WaitlistDrawn` | The events of the changes, with identifiers only |
 | `Domain\Exception\InvalidWaitlist` | A value or a change refused |
-| `Application\Waitlists` | Opens lists; joins, releases, offers, accepts, declines, leaves, lapses, draws, reclaims, closes; gives positions and counts |
+| `Application\Waitlists` | Opens lists; joins, releases, offers, extends offers, accepts, declines, leaves, lapses, draws, reclaims, closes; gives positions and counts |
 | `Application\Standing` | Where an entry stands: status, position, deadline |
 | `Application\ListCount` | A list's places: waiting, offered, held |
 | `Application\Contract\OfferPolicy` | The port that picks the waiting entries to offer places to |

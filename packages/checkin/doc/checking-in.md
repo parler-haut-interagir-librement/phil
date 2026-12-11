@@ -52,6 +52,32 @@ follows the same order.
 `version` that counts the admissions and check-outs recorded. An `Admitted` check-in adds an entry and puts the
 holder inside; a `CheckedOut` one lets them out; a refusal changes nothing.
 
+## The passes of several days
+
+A weekend or festival pass lets its holder in on several days. `Report\PassReport` says what became of them: on which
+days each pass came in, how many came each day, and how many came on no day, one, two… or every day — who used the
+whole pass, and who could have bought a day.
+
+```php
+use Phil\Checkin\Report\PassReport;
+
+$report = PassReport::of($passIds, ['2026-07-10', '2026-07-11', '2026-07-12'], new DateTimeZone('America/Toronto'), $ledger->admissionsOf($passIds));
+
+$report->daysByPass;         // ['P-1' => ['2026-07-10', '2026-07-12'], 'P-2' => [], …]
+$report->passesByDay();      // ['2026-07-10' => 412, …]
+$report->passesByDaysCome(); // [0 => 31, 1 => 120, 2 => 207, 3 => 642]
+$report->everyDay();         // the passes that came every day
+$report->never();            // those that never came
+$report->admissionsOutside;  // their admissions on no day of the report
+```
+
+A pass came on a day when it was admitted at least once that day, at any checkpoint, in the time zone given — the
+event's, so that an admission at 23:30 counts on its evening. An admission made offline counts as the holder met it at
+the door. Refusals, check-outs and the credentials that are not passes are left out. The passes are credential
+identifiers, those never scanned included; the days are 1 to 31 dates. The check-ins come from a ledger that
+implements `Contract\AdmissionHistory`, as `InMemoryCheckInLedger` and the Doctrine ledger of `phil/checkin-bundle` do,
+or from any other source.
+
 ## The desk
 
 `CheckInDesk::scan()` resolves the code, reads the attendance, decides and records a `CheckIn`, refusals included:

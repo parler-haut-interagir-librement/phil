@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=71b4e00b04588df1065ae93a97a5013e7294798ed8df4131b8ff864edfb87316 -->
+<!-- phil-dev source-sha256=2850578483c986cc69859152f93be40621d945020c0936455f3fa7b5e147faec -->
 # Points d'extension
 
 Ce qu'une application implémente, étiquette, remplace ou utilise. Les règles et leurs occurrences sont celles de
@@ -82,6 +82,7 @@ l'application : une garde retient une approbation ou un refus, un écouteur les 
 | `first_weekday` | Le jour où commencent les semaines dans les vues |
 | `kit_subdirectory` | L'endroit où sont installées les recettes du kit PHIL UX, quand le Symfony UX Toolkit n'est pas activé pour le dire |
 | `name` | Le nom des flux iCalendar, celui du calendrier et ceux des membres |
+| `reminders` | Les rappels que les flux iCalendar donnent à chaque événement, avant son début ou sa fin |
 | `privacy_member_kind` | Le genre de membre dont une personne concernée de `phil/privacy-bundle` est la référence |
 | `translations.locales` | Les locales dans lesquelles les événements et les lieux sont montrés, et leurs chaînes de repli |
 

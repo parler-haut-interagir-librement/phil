@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=89c69fcc2e3c4d7b581557e814857ac6f72b46d284ace8cfc2bd09e4f6a619f2 -->
+<!-- phil-dev source-sha256=4971d50adb74293167dd7634160b59ca9218585914907e9d31cfe6c1b3d84fc9 -->
 # phil/shifts
 
 **Des quarts de bénévolat sans double réservation : quarts fixes, par tâche ou par durée, inscription, affectation ou attribution selon l'intérêt, une réserve et un tableau d'échange.**
@@ -35,6 +35,7 @@ JSON `phil-shifts/1`, lu dans des limites et réécrit à l'identique.
 | Quarts : fixes, par tâche, par durée ; places, réserve, rôle, critique, pondération | Implémenté et testé |
 | Listes : inscription, affectation, intérêt, désistement et promotion depuis la réserve | Implémenté et testé |
 | `FairAllocator`, `Conflicts` et `ServedHours` | Implémenté et testé |
+| `SimultaneousAllocation` : des quarts simultanés attribués ensemble, par `phil/assignment` | Implémenté et testé |
 | Le tableau d'échange : offrir, prendre, approuver, refuser, annuler, offres périmées | Implémenté et testé |
 | Le format `phil-shifts/1` et les listes et offres stockées | Implémenté et testé |
 | Quarts récurrents, attestation imprimable d'heures | Non écrit |
@@ -71,7 +72,7 @@ $hours = ServedHours::of('bob', [$roster], $afterTheEvent);   // 180 minutes, 18
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, avec `ext-mbstring`.
+PHP 8.5 ou une version plus récente, avec `ext-mbstring`, et `phil/assignment`.
 
 ## Contribuer
 

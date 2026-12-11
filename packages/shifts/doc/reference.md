@@ -24,6 +24,7 @@
 |---|---|
 | `InterestAllocator` | Chooses who gets the free places among the interested; `choose()`. |
 | `FairAllocator` | The fewest minutes held first, then the earliest interest, then by identifier. |
+| `SimultaneousAllocation` | Allocates simultaneous shifts together, through `phil/assignment`; `allocate()`. |
 
 ## `Phil\Shifts\Swap`
 

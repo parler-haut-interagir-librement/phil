@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fe805cf26ae2c9c42792e4fbf5069c9f217e1e4beb363c6d65de823b9a6363bc -->
+<!-- phil-dev source-sha256=5aa6f07b3b8b6dc93cd3527865eb02b1f7aad599c66d3526fa052bd40e52932b -->
 # Référence
 
 ## `Phil\Checkin`
@@ -20,7 +20,7 @@
 | `CheckInDesk` | L'enregistrement en ligne ; `scan()`. |
 | `ScanResult` | Ce que répond le guichet ; `collided()` pour un identifiant de lecture inscrit pour une autre lecture. |
 | `CredentialResolvers` | Plusieurs résolveurs interrogés dans leur ordre. |
-| `InMemoryCheckInLedger` | Un registre pour les tests ; `all()`. |
+| `InMemoryCheckInLedger` | Un registre pour les tests ; `all()`, `admissionsOf()`. |
 
 ## `Phil\Checkin\Contract`
 
@@ -28,7 +28,14 @@
 |---|---|
 | `CredentialResolver` | Trouve le titre d'accès d'un code. |
 | `CheckInLedger` | Garde les enregistrements et les fréquentations. |
+| `AdmissionHistory` | Relit les admissions de titres d'accès, pour un bilan. |
 | `CredentialCatalog` | Liste les titres d'accès d'un point de contrôle, en trouve un par identifiant. |
+
+## `Phil\Checkin\Report`
+
+| Type | Rôle |
+|---|---|
+| `PassReport` | Ce que sont devenues les passes de plusieurs jours : les jours de chacune, les passes de chaque jour, combien sont entrées tant de jours. |
 
 ## `Phil\Checkin\Offline`
 
