@@ -15,6 +15,7 @@ use Phil\TenancyDatabaseBundle\Tests\Integration\App\ClearRecorder;
 use Phil\TenancyDatabaseBundle\Tests\Integration\App\Entity\Invoice;
 use Phil\TenancyDatabaseBundle\Tests\Integration\App\Entity\Party;
 use Phil\TenancyDatabaseBundle\Tests\Integration\App\MemoryPlacements;
+use Phil\TenancyDatabaseBundle\Tests\Integration\App\Ping;
 use Phil\TenancyDatabaseBundle\Tests\Integration\App\TestKernel;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -22,6 +23,8 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Symfony\Component\HttpKernel\TerminableInterface;
+use Symfony\Component\Messenger\Envelope;
+use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Contracts\Service\ResetInterface;
 
 /**
@@ -273,6 +276,21 @@ trait TenantDatabasesTests
         $again = $this->command('phil:tenancy:database:move');
         self::assertSame(0, $again->execute(['tenant' => 'retail', 'target' => self::MOVED]));
         self::assertStringContainsString('The tenant "retail" lives in phil_tdb_moved already.', $again->getDisplay());
+    }
+
+    /**
+     * The queue on the connection that follows the tenant: a message sent in a dedicated tenant is written to the
+     * tenant's database, where the worker, on the shared database, never reads it.
+     */
+    public function testAMessageSentOnTheTenantConnectionLandsInTheTenantDatabase(): void
+    {
+        self::ensureKernelShutdown();
+        self::bootKernel(['transport' => 'doctrine://default']);
+
+        $this->in('wholesale', fn (): Envelope => $this->service('messenger.default_bus', MessageBusInterface::class)->dispatch(new Ping('wholesale')));
+
+        self::assertSame(1, $this->messagesIn(TestKernel::DEDICATED['wholesale']));
+        self::assertNull($this->messagesIn(TestKernel::SHARED));
     }
 
     private function request(string $path, string $host): Response
