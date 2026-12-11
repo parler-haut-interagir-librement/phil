@@ -8,6 +8,7 @@ use Phil\LocalPickup\AgreedPickupPoint;
 use Phil\LocalPickup\Exception\InvalidPickup;
 use Phil\LocalPickup\PickupPoint;
 use Phil\LocalPickup\PickupPointKind;
+use Phil\LocalPickup\PickupService;
 use Phil\LocalPickup\Tests\Support\Fixture;
 use Phil\Reservation\Bookable;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -26,6 +27,18 @@ final class PickupPointTest extends TestCase
         self::assertSame(120, $point->preparationMinutes);
         self::assertSame(168, $point->holdHours);
         self::assertTrue($point->accepting);
+        self::assertSame([PickupService::Counter], $point->services);
+        self::assertTrue($point->offers(PickupService::Counter));
+        self::assertFalse($point->offers(PickupService::Curbside));
+    }
+
+    public function testItOffersTheServicesItNames(): void
+    {
+        $point = new PickupPoint('main', 'Main', PickupPointKind::Store, 'stock', 'Here', new Bookable(), services: [PickupService::Curbside, PickupService::Counter]);
+
+        self::assertTrue($point->offers(PickupService::Counter));
+        self::assertTrue($point->offers(PickupService::Curbside));
+        self::assertFalse(new PickupPoint('main', 'Main', PickupPointKind::Store, 'stock', 'Here', new Bookable(), services: [PickupService::Curbside])->offers(PickupService::Counter));
     }
 
     public function testTheAgreedCopyKeepsWhatTheCustomerAgreedTo(): void
@@ -105,6 +118,8 @@ final class PickupPointTest extends TestCase
         yield 'negative preparation' => [static fn (): PickupPoint => new PickupPoint('main', 'Main', PickupPointKind::Store, 'stock', 'Here', $bookable, 30, -1), 'preparation time is between 0 and 43200'];
         yield 'long preparation' => [static fn (): PickupPoint => new PickupPoint('main', 'Main', PickupPointKind::Store, 'stock', 'Here', $bookable, 30, 43_201), 'preparation time'];
         yield 'no hold' => [static fn (): PickupPoint => new PickupPoint('main', 'Main', PickupPointKind::Store, 'stock', 'Here', $bookable, 30, 0, 0), 'hold period is between 1 and 2160'];
+        yield 'no service' => [static fn (): PickupPoint => new PickupPoint('main', 'Main', PickupPointKind::Store, 'stock', 'Here', $bookable, services: []), 'The services of the pickup point are one or more of PickupService, each once.'];
+        yield 'a service twice' => [static fn (): PickupPoint => new PickupPoint('main', 'Main', PickupPointKind::Store, 'stock', 'Here', $bookable, services: [PickupService::Curbside, PickupService::Counter, PickupService::Curbside]), 'services of the pickup point'];
         yield 'long hold' => [static fn (): PickupPoint => new PickupPoint('main', 'Main', PickupPointKind::Store, 'stock', 'Here', $bookable, 30, 0, 2_161), 'hold period'];
     }
 

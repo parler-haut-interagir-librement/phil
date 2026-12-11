@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a12826877293b8a22436cdd0c0156c79086b1daafeda840f04989ed1eb87b4a3 -->
+<!-- phil-dev source-sha256=58e306d5cc00bb2feaadd5241581d225387f6a368f436b155e5a9fa96c889342 -->
 # La vie d'un ramassage
 
 ## Les états
@@ -21,8 +21,16 @@ $pickup = $pickups->place('WEB-1042', 'customer-7', $point, $slot, new DateTimeI
 Le numéro de commande compte jusqu'à 64 lettres, chiffres, `_`, `.`, `#`, `/` ou `-` ; il ne contient jamais `:`. Le
 client est l'identifiant opaque par lequel les demandes de vie privée de l'application désignent les gens. La personne
 qui ramasse est celle que le client désigne pour ramasser à sa place, le cas échéant. Le passage refuse un point qui
-n'accepte aucune commande (`point_closed`), une commande qui a déjà un ramassage (`already_placed`) et une plage qui a
-une raison quelconque (`slot`).
+n'accepte aucune commande (`point_closed`), un service que le point n'offre pas (`service_not_offered`), une commande
+qui a déjà un ramassage (`already_placed`) et une plage qui a une raison quelconque (`slot`).
+
+Le service est la façon dont le client ramasse : au comptoir, ou à l'auto, où le personnel lui apporte la commande à sa
+voiture. Sans `service:`, le ramassage prend le premier service du point. Le ramassage le garde dans `$service`, que
+lisent l'`ArrivalNotifier` et l'avis : une arrivée à l'auto envoie quelqu'un dehors.
+
+```php
+$pickup = $pickups->place('WEB-1043', 'customer-7', $point, $slot, new DateTimeImmutable(), service: PickupService::Curbside);
+```
 
 ## Prêt, et l'avis
 

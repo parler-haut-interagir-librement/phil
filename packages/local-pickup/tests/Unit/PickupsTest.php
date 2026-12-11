@@ -12,6 +12,7 @@ use Phil\LocalPickup\Pickup;
 use Phil\LocalPickup\PickupPoint;
 use Phil\LocalPickup\PickupPointKind;
 use Phil\LocalPickup\Pickups;
+use Phil\LocalPickup\PickupService;
 use Phil\LocalPickup\PickupSlots;
 use Phil\LocalPickup\PickupState;
 use Phil\LocalPickup\Tests\Support\Fixture;
@@ -152,6 +153,28 @@ final class PickupsTest extends TestCase
         $this->expectExceptionMessageIsOrContains('No pickup is kept for the order "WEB-9".');
 
         $this->pickups->get('WEB-9');
+    }
+
+    public function testThePickupTakesTheServiceChosenOrThePointsFirst(): void
+    {
+        $point = new PickupPoint('store-main', 'Main store', PickupPointKind::Store, 'main-backroom', 'Here', Fixture::point()->slots, services: [PickupService::Curbside, PickupService::Counter]);
+
+        self::assertSame(PickupService::Curbside, $this->pickups->place('WEB-1', 'customer-7', $point, Fixture::slot('2026-11-24 14:00'), Fixture::at('2026-11-24 09:00'))->service);
+        self::assertSame(PickupService::Counter, $this->pickups->place('WEB-2', 'customer-7', $point, Fixture::slot('2026-11-24 14:00'), Fixture::at('2026-11-24 09:00'), service: PickupService::Counter)->service);
+        self::assertSame(PickupService::Counter, $this->pickups->place('WEB-3', 'customer-7', Fixture::point(), Fixture::slot('2026-11-24 15:00'), Fixture::at('2026-11-24 09:00'))->service);
+    }
+
+    public function testAServiceThePointDoesNotOfferIsRefused(): void
+    {
+        try {
+            $this->pickups->place('WEB-1', 'customer-7', Fixture::point(), Fixture::slot('2026-11-24 14:00'), Fixture::at('2026-11-24 09:00'), service: PickupService::Curbside);
+            self::fail('The point hands orders over at its counter only.');
+        } catch (PickupRefused $pickupRefused) {
+            self::assertSame('service_not_offered', $pickupRefused->reason);
+            self::assertSame('The pickup point "store-main" does not offer the service "curbside".', $pickupRefused->getMessage());
+        }
+
+        self::assertNull($this->store->find('WEB-1'));
     }
 
     private function place(?string $collector = null): Pickup

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6eea2a8e30ddb27d0c9822bef3c523e86625718dcf8395130f4efd3d15f3cf71 -->
+<!-- phil-dev source-sha256=5d1858f621f493d90e44e339061f1c4d56b0c42494264d87f43dba35d8743b88 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -20,10 +20,11 @@ Chaque type public du paquet, avec son rôle.
 
 | Type | Rôle |
 |---|---|
-| `PickupPoint` | Le comptoir d'un magasin ou un kiosque de congrès : emplacement de stock, plages, temps de préparation, délai de garde. |
+| `PickupPoint` | Le comptoir d'un magasin ou un kiosque de congrès : emplacement de stock, plages, temps de préparation, délai de garde, services. |
 | `PickupPointKind` | `Store` ou `ConventionBooth`. |
+| `PickupService` | `Counter` ou `Curbside` : comment un point remet une commande. |
 | `AgreedPickupPoint` | La copie du point que garde une commande dès qu'elle est passée. |
-| `Pickup` | Le ramassage d'une commande : point, plage, état, garde, empreinte du code, tentatives, arrivée, personne qui ramasse. |
+| `Pickup` | Le ramassage d'une commande : point, plage, service, état, garde, empreinte du code, tentatives, arrivée, personne qui ramasse. |
 | `PickupState` | `Preparing`, `Ready`, `PickedUp`, `Expired` ; `holdsSlot()`. |
 | `ArrivalSource` | `Automatic` ou `Manual`. |
 | `ExpiryOutcome` | `CancelAndRefund` ou `Restock`. |

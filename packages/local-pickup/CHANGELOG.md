@@ -6,6 +6,22 @@ All notable changes to `phil/local-pickup` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Added
+
+- Several services per pickup point: `PickupService`, `Counter` or `Curbside`, and `PickupPoint::$services`, the ways
+  a point hands orders over, the counter alone by default; `PickupPoint::offers()`. `Pickups::place()` takes the
+  service the customer chose, the point's first one otherwise, and refuses one the point does not offer with the
+  reason `service_not_offered`. The pickup keeps it in `Pickup::$service`, for the staff told of an arrival and for
+  the notice.
+
+### Changed
+
+- A stored pickup row holds `service`; a row stored before has none and is read back as placed at the counter.
+
 ## 0.1.1-alpha - 2026-12-08
 
 ### Security

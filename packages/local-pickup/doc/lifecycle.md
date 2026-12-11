@@ -19,8 +19,17 @@ $pickup = $pickups->place('WEB-1042', 'customer-7', $point, $slot, new DateTimeI
 
 The order number is up to 64 letters, digits, `_`, `.`, `#`, `/` or `-`; it never holds `:`. The customer is the
 opaque identifier the application's privacy requests name people by. The collector is the person the customer
-designates to collect in their place, if any. Placing refuses a point that takes no order (`point_closed`), an order
-that has a pickup already (`already_placed`) and a slot with any reason (`slot`).
+designates to collect in their place, if any. Placing refuses a point that takes no order (`point_closed`), a service
+the point does not offer (`service_not_offered`), an order that has a pickup already (`already_placed`) and a slot with
+any reason (`slot`).
+
+The service is how the customer collects: at the counter, or at the curb, where the staff brings the order out to
+their car. Without `service:`, the pickup takes the point's first service. The pickup keeps it in `$service`, which
+the `ArrivalNotifier` and the notice read: an arrival at the curb sends someone outside.
+
+```php
+$pickup = $pickups->place('WEB-1043', 'customer-7', $point, $slot, new DateTimeImmutable(), service: PickupService::Curbside);
+```
 
 ## Ready, and the notice
 

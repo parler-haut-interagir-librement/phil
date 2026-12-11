@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\LocalPickup\Exception;
 
+use Phil\LocalPickup\PickupService;
 use Phil\LocalPickup\PickupState;
 use Phil\Reservation\Violation;
 use RuntimeException;
@@ -28,6 +29,11 @@ final class PickupRefused extends RuntimeException implements LocalPickupExcepti
     public static function pointClosed(string $point): self
     {
         return new self(\sprintf('The pickup point "%s" takes no new order.', $point), 'point_closed');
+    }
+
+    public static function serviceNotOffered(string $point, PickupService $service): self
+    {
+        return new self(\sprintf('The pickup point "%s" does not offer the service "%s".', $point, $service->value), 'service_not_offered');
     }
 
     public static function alreadyPlaced(string $order): self

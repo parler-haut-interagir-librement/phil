@@ -9,7 +9,8 @@ collect it to the moment the staff hands it over, or the hold period ends.
 **Pickup points.** A `PickupPoint` is a store's counter or a convention booth, tied to the stock location its goods are
 taken from. Its slots are those of a [phil/reservation](https://packagist.org/packages/phil/reservation) resource:
 the capacity is the number of orders a slot takes, the hours and rules are when customers may come. An order is ready
-no sooner than the point's preparation time.
+no sooner than the point's preparation time. A point hands orders over at its counter, at the curb, or both, and each
+pickup keeps the service its customer chose.
 
 **The agreed point stays.** Placing an order copies the point onto it — name, address, stock location, time zone and
 hold period. A point that changes, closes or is no longer allowed afterwards changes nothing for the orders already
@@ -45,7 +46,7 @@ the restocking — and keeps no state between calls, so its services are safe in
 
 | Part | State |
 |---|---|
-| Pickup points, the agreed copy kept on the order, slots with capacity and preparation time | Implemented and tested |
+| Pickup points, the agreed copy kept on the order, slots with capacity and preparation time, counter and curbside services | Implemented and tested |
 | States, the hold period, the stored row read back | Implemented, tested and fuzzed |
 | The ready notice from a worker, by a message carrying the order number only | Implemented and tested |
 | Codes: random, HMAC digest only, QR payload, attempt limit, single use | Implemented, tested and fuzzed |

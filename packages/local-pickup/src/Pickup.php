@@ -12,7 +12,8 @@ use Phil\LocalPickup\Internal\Check;
 use Phil\Reservation\Interval;
 
 /**
- * The pickup of one order: the point agreed, the slot booked, where it stands, and the digest of its code.
+ * The pickup of one order: the point agreed, the slot booked, the service chosen, where it stands, and the digest of
+ * its code.
  *
  * It keeps the keyed digest of its code, never the code. Its store keeps what toArray() gives and rebuilds it with
  * fromArray(). Instants are kept to the second and compared as timestamps.
@@ -27,6 +28,7 @@ final class Pickup
         public readonly string $customer,
         public readonly AgreedPickupPoint $point,
         public readonly Interval $slot,
+        public readonly PickupService $service,
         public readonly DateTimeImmutable $placedAt,
         public private(set) PickupState $state,
         public private(set) ?string $collector,
@@ -47,13 +49,14 @@ final class Pickup
      * @param string  $customer  the opaque identifier of the customer, as the application's privacy requests name them
      * @param ?string $collector the name of the person the customer designates to collect in their place
      */
-    public static function place(string $order, string $customer, AgreedPickupPoint $point, Interval $slot, DateTimeImmutable $at, ?string $collector = null): self
+    public static function place(string $order, string $customer, AgreedPickupPoint $point, Interval $slot, DateTimeImmutable $at, ?string $collector = null, PickupService $service = PickupService::Counter): self
     {
         return new self(
             Check::order($order),
             Check::opaque('customer', $customer),
             $point,
             $slot,
+            $service,
             $at,
             PickupState::Preparing,
             null === $collector ? null : Check::text('collector name', $collector),
@@ -194,6 +197,7 @@ final class Pickup
             'customer' => $this->customer,
             'point' => $this->point->toArray(),
             'slot' => [$this->slot->from, $this->slot->until],
+            'service' => $this->service->value,
             'placed_at' => $this->placedAt->getTimestamp(),
             'state' => $this->state->value,
             'collector' => $this->collector,
@@ -241,6 +245,13 @@ final class Pickup
             throw InvalidPickup::because('arrival of the pickup', 'is one of ArrivalSource');
         }
 
+        // A row stored before 0.1.2 has no service: its order was placed at the counter, the only one there was.
+        $service = PickupService::tryFrom(self::optionalString($data, 'service') ?? PickupService::Counter->value);
+
+        if (null === $service) {
+            throw InvalidPickup::because('service of the pickup', 'is one of PickupService');
+        }
+
         $digest = self::optionalString($data, 'code_digest');
         $collector = self::optionalString($data, 'collector');
         $attempts = $data['failed_attempts'] ?? null;
@@ -266,6 +277,7 @@ final class Pickup
             Check::opaque('customer', self::string($data, 'customer')),
             $point,
             Interval::ofTimestamps($slot[0], $slot[1], $zone),
+            $service,
             self::moment($data, 'placed_at', $zone) ?? throw InvalidPickup::because('placing moment of the pickup', 'is a timestamp'),
             $state,
             null === $collector ? null : Check::text('collector name', $collector),

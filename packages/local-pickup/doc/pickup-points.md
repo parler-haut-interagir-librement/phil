@@ -39,6 +39,7 @@ $booth = new PickupPoint(
 | `preparationMinutes` | The time an order needs before it is ready: no slot starts sooner after the order is placed. | 0 to 43,200 (thirty days). |
 | `holdHours` | How long a ready order waits at the counter. | 1 to 2,160 (ninety days). |
 | `accepting` | Whether the point takes new orders. | |
+| `services` | How it hands orders over: `PickupService::Counter`, `Curbside` — brought out to the customer's car —, or both; the first is the one offered by default. | One or more, each once; `[Counter]` by default. |
 
 A point is configuration: the application builds it from its own records, and the library never stores it.
 
