@@ -39,7 +39,7 @@
         "ext-pdo": "*",
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/orm": "^3.8",
-        "phil/notifications-bundle": "^0.5@dev",
+        "phil/notifications-bundle": "^0.5@dev || ^0.6@dev",
         "phil/privacy-bundle": "^0.5@dev",
         "phil/ux-kit": "^0.8@dev",
         "phpunit/phpunit": "^13.4",

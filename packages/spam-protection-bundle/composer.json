@@ -42,7 +42,7 @@
         "ext-pdo_sqlite": "*",
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
-        "phil/rate-limit-bundle": "^0.2@dev",
+        "phil/rate-limit-bundle": "^0.3@dev",
         "phpunit/phpunit": "^13.4",
         "roave/security-advisories": "dev-latest",
         "symfony/cache": "^8.2",

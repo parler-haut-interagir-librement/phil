@@ -33,6 +33,7 @@ The next version is 0.1.1-alpha.
 
 - Without `gtin_index`, the catalogue lookup reads the `GtinIndex` service when there is one: the `DbalGtinIndex` that
   `phil/commerce-catalog-bundle` 0.1.5-alpha declares, so that GTINs and ISBNs are found with no configuration.
+- Accepts `phil/rate-limit-bundle` 0.3, the minor version its main branch opens, as well as 0.2.
 
 ## 0.1.0-alpha - 2026-12-09
 

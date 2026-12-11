@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6085d54cf7059a6a97f0df7b42c8358f50359bc17688b9d34304aab5a35a9649 -->
+<!-- phil-dev source-sha256=765fb7454a5ded5267b6fa9e9f5fc99b152e4e88fff3b7f90bdc4858af6d096c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -30,6 +30,8 @@ La prochaine version est la 0.4.0-alpha.
   qu'elles ont utilisé à ce que la nouvelle clé a utilisé : aucune fenêtre ne laisse passer deux fois la limite d'un
   client à cheval sur un changement de secret. Un envoi refusé par cette seule somme coûte quand même son jeton sous
   la nouvelle clé.
+- Le signalement au canal commun d'abus demande `phil/rate-limit-bundle` 0.3, la première version qui a
+  `AbuseReporter`.
 
 ## 0.3.2-alpha - 2026-12-01
 

@@ -35,7 +35,7 @@
         "doctrine/dbal": "^4.6",
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/persistence": "^4.2",
-        "phil/notifications-bundle": "^0.5@dev",
+        "phil/notifications-bundle": "^0.5@dev || ^0.6@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "symfony/clock": "^8.2",

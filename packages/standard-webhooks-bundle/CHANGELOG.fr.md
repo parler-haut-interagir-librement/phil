@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=87457aacf7afa5f9c5f5941bea7f6236dccc251480262448e93dedf2792005e7 -->
+<!-- phil-dev source-sha256=fa61073742fa72aa0eed94b05d1ed86b9e44392a6744c9c533effaa7de2b0c6f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,11 @@ La prochaine version est la 0.5.0-alpha.
 - Avec phil/rate-limit-bundle, chaque livraison que refuse `VerifiedWebhookResolver` est signalée à son canal d'abus
   commun : `standard_webhooks.too_large`, `standard_webhooks.malformed`, et `standard_webhooks.rejected` avec sa
   raison ; le canal nomme l'expéditeur par son réseau anonymisé. Le résolveur prend le rapporteur en dernier argument.
+
+### Modifié
+
+- Le signalement au canal commun d'abus demande `phil/rate-limit-bundle` 0.3, la première version qui a
+  `AbuseReporter`.
 
 ## 0.4.2-alpha - 2026-12-08
 

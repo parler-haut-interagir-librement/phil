@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6be63e7b7d1543c091ee7c566dfc1f2ef65c9d9147257915ce968f9819ff4e8b -->
+<!-- phil-dev source-sha256=b924dddc92590e60902f36d9cf62ae78fe602cd6e1a03058c99eadc497e62eb8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,6 +24,8 @@ La prochaine version est la 0.4.0-alpha.
   dans `data/dictionaries/LICENSE-SecLists` ; il remplace la liste écrite pour la bibliothèque. Chacune est toujours
   notée `Weak` au plus. `password` est désormais premier, devant `123456`, et les rangs des autres entrées changent :
   `qwertyuiop`, 2 112e, est noté `Weak` plutôt que `VeryWeak`.
+- L'alias de la branche `main` est `0.4.x-dev`, la version mineure qu'ouvrent ces changements, pour que les paquets
+  qui exigent la 0.4 s'installent à côté de la branche principale.
 
 ## 0.3.0-alpha - 2026-12-08
 

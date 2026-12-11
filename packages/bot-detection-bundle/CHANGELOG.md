@@ -20,6 +20,7 @@ The next version is 0.1.2-alpha.
 
 - The Node tests resolve `@hotwired/stimulus` to their stub with a synchronous hook given to `module.registerHooks()`,
   on the loading thread, instead of `module.register()`, which Node deprecates (DEP0205).
+- Reporting to the common channel of abuse needs `phil/rate-limit-bundle` 0.3, the first version with `AbuseReporter`.
 
 ## 0.1.1-alpha - 2026-11-17
 

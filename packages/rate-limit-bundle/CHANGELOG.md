@@ -37,6 +37,8 @@ The next version is 0.3.0-alpha.
 - The network keys, `network` in the configuration, keep /24 in IPv4 and /48 in IPv6 by default instead of /32 and
   /64: the defaults of `phil/ip-anonymizer`, and the networks a report of abuse names, so that a banned key is the
   network the operator sees.
+- The alias of the `main` branch is `0.3.x-dev`, the minor version these changes open, so that the packages that
+  require 0.3 install beside the main branch.
 
 ## 0.2.1-alpha - 2026-12-01
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f17d7987c4f17b3ff49ed6c05a625b5f60579d997fb8007fcc69af33f18ce995 -->
+<!-- phil-dev source-sha256=8175da1919326ff1e2eadc2a422ded32d2b3bcca0b1c1ba8dcd7d6bc66ec4545 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,8 @@ La prochaine version est la 0.4.0-alpha.
   que partagent deux chiffrements. Une valeur scellée avant, sans nom, s'ouvre toujours sous son ancien contexte, avec
   le premier chiffrement qui l'ouvre. Un `VersionCipher` de l'application ajoute `algorithm()` ; une version scellée
   maintenant ne s'ouvre pas avec une version antérieure. Voir [Mises à niveau](doc/upgrading.md).
+- L'alias de la branche `main` est `0.4.x-dev`, la version mineure qu'ouvrent ces changements, pour que les paquets
+  qui exigent la 0.4 s'installent à côté de la branche principale.
 
 ## 0.3.2-alpha - 2026-12-08
 

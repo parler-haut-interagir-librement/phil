@@ -59,7 +59,7 @@
         "phil/certificates-bundle": "^0.3@dev",
         "phil/commerce-bundle": "^0.5@dev",
         "phil/money": "^0.1@dev",
-        "phil/notifications-bundle": "^0.5@dev",
+        "phil/notifications-bundle": "^0.5@dev || ^0.6@dev",
         "phil/organizations-bundle": "^0.3@dev",
         "phil/privacy-bundle": "^0.5@dev",
         "phil/reporting-bundle": "^0.3@dev",
