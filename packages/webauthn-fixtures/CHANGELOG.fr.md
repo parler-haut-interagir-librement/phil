@@ -1,14 +1,13 @@
-<!-- phil-dev source-sha256=45057ad0744032fd7327ccbb412c2ebaa6552fc2b85e99f4bf37d5c787f02419 -->
+<!-- phil-dev source-sha256=e466561007d183dd46b9f61a15378225629e6d33f3de731a1345323945760f18 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
 
 Tous les changements notables de `phil/webauthn-fixtures` sont consignés dans ce fichier.
 
-Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/). Jusqu'au lancement public
-du paquet, scindé vers son dépôt public, ce fichier garde une seule section « Ajouté » qui décrit l'état actuel.
+Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## NEXT - YYYY-MM-DD
+## 0.1.0-alpha - 2026-12-11
 
 ### Ajouté
 
