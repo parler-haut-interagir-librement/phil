@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=955824da15e85e0382f6ec950cd6657ecb90c86ce40265cf8cf3ee5ecbcf5d28 -->
+<!-- phil-dev source-sha256=e10a0238fedd2ff52560eaaf690f29e5c931d60116817cac73e8ae7174fb7bdb -->
 # Commandes
 
 Une commande se construit ligne par ligne, puis ses ajustements sont recalculés par les processeurs de commande. Le
@@ -50,6 +50,8 @@ $orders->add($order);                       // OrderRepository; the application 
 | `changeQuantity(Order, SellableReference, int $quantity, PricingContext)` | Redonne un prix à la ligne pour la nouvelle quantité, recalcule |
 | `remove(Order, SellableReference)` | Retire la ligne et ses ajustements, recalcule |
 | `changeTaxZone(Order, ?string $zone)` | Fixe la zone pour laquelle les taux de taxe sont lus, recalcule |
+| `changeBillingAddress(Order, ?BillingAddress)` | Facture la commande à une autre adresse, ce qui retire son exonération de taxe, recalcule |
+| `exemptFromTax(Order, ?TaxExemption)` | Donne au panier l'exonération vérifiée sur la pièce de l'acheteur, ou la retire, recalcule ([taxes.md](taxes.md#exonérations-vérifiées-sur-pièce)) |
 | `changeAudience(Order, ?string $channel, ?string $customerGroup, PricingContext)` | Fixe par qui et à qui la commande est vendue, redonne un prix à chaque ligne pour eux, recalcule |
 | `chooseDeliveryMethod(Order, ?string $method)` | Enregistre le mode de livraison que l'acheteur a choisi, recalcule |
 | `enterCode(Order, string $code)`, `removeCode(Order, string $code)` | Enregistre ou abandonne un code de promotion que l'acheteur a saisi, recalcule |
@@ -96,6 +98,9 @@ $orders->add($order);                       // OrderRepository; the application 
 | `adjustmentsByLine(?AdjustmentType)` | Les ajustements sur les lignes, tous ou d'un type, indexés par la valeur de la référence de la ligne, lus en une passe : ce qu'utilise un processeur qui visite chaque ligne au lieu d'un `lineAdjustments()` par ligne |
 | `itemsTotal()`, `adjustmentsTotal(?AdjustmentType)`, `total()` | Calculés chaque fois ; les ajustements neutres sont exclus des sommes |
 | `taxIncluded()`, `changeTaxIncluded(bool)` | Si les prix incluent les taxes ; un panier seulement |
+| `billingAddress(): ?BillingAddress`, `changeBillingAddress(?BillingAddress)` | À qui la commande est facturée ; une autre adresse, ou aucune, retire l'exonération ; un panier seulement |
+| `taxExemption(): ?TaxExemption`, `exemptFromTax(?TaxExemption)` | L'exonération vérifiée sur la pièce de l'acheteur ; `OrderLocked` sans adresse de facturation ; un panier seulement |
+| `taxRatesDue(list<TaxRate>, DateTimeImmutable $at): list<TaxRate>` | Les taux encore dus à cet instant : tous, moins ceux que lève l'exonération tant qu'elle tient |
 | `includedTax()` | Les ajustements de taxe neutres : les taxes que les prix incluent |
 | `state()`, `placedAt()`, `cancelledAt()` | Où en est la commande, et quand elle a changé d'état |
 | `quote()` | Un panier d'au moins une ligne, sans problème qui reste, devient une soumission : figé jusqu'à ce qu'il soit passé ou rouvert |
@@ -221,6 +226,8 @@ des valeurs de la commande, stockées dans deux colonnes JSON de types propres, 
 | `adjustments` | JSON (`phil_commerce_adjustments`) | Chaque ajustement : le type, le libellé, le montant en unités mineures, la devise, la ligne avec l'empreinte d'une ligne configurée, neutre, l'origine (une rangée qui ne l'a pas n'en a aucune) |
 | `tax_zone` | `VARCHAR(64)`, nullable | La zone pour laquelle les taux de taxe sont lus |
 | `tax_included` | `BOOLEAN`, faux par défaut | Si les prix unitaires incluent les taxes |
+| `billing_address` | JSON, nullable | À qui la commande est facturée : le nom et les lignes |
+| `tax_exemption` | JSON, nullable | L'exonération vérifiée sur pièce : le numéro, les codes, quand elle a été vérifiée, la période où elle tient, des instants à la microseconde avec leur décalage |
 | `channel`, `customer_group` | `VARCHAR(64)`, nullable | Par qui et à qui la commande est vendue |
 | `delivery_method` | `VARCHAR(64)`, nullable | Le mode de livraison choisi |
 | `payment_method` | `VARCHAR(64)`, nullable | Le moyen de paiement choisi |
@@ -240,7 +247,8 @@ des valeurs de la commande, stockées dans deux colonnes JSON de types propres, 
 
 - **L'application crée la table avec ses migrations** : `doctrine:migrations:diff` voit le mappage comme celui de ses
   propres entités. Une table créée avant la 0.5.5-alpha gagne `payment_method`, nulle pour les lignes existantes, et
-  `issues`, que la migration remplit de `[]`.
+  `issues`, que la migration remplit de `[]`. Une table créée avant la 0.5.6-alpha gagne `billing_address` et
+  `tax_exemption`, qui peuvent être nulles, nulles pour les lignes existantes.
 - **`add()` ne fait que planifier** : l'application valide son unité de travail, et un changement apporté à une
   commande trouvée est écrit avec ce même commit.
 - **Une valeur stockée qu'aucun code n'aurait pu écrire** — une ligne sans quantité, une devise inconnue — est
@@ -254,6 +262,7 @@ des valeurs de la commande, stockées dans deux colonnes JSON de types propres, 
 | `Sellable::of(SellableReference, string $description, Money $unitPrice, string $taxCategory, ?OptionSet $options)` | Une référence sans configuration, une description, un prix unitaire de zéro ou plus, une catégorie de taxe ; aucune option par défaut, `withOptions()` |
 | `PricingContext::of(int $quantity, DateTimeImmutable $at, ?string $customerGroup, ?string $channel)` | Au moins une unité ; un groupe ou un canal, quand il est donné, a un nom |
 | `Adjustment::of(AdjustmentType, string $label, Money $amount, ?SellableReference $line, bool $neutral, ?string $origin)` | Un libellé que montre le reçu ; un montant signé ; une origine de 1 à 255 caractères ASCII visibles, ou aucune |
+| `BillingAddress::of(string $name, list<string> $lines)` | Un nom et au plus 8 lignes, chacune de 1 à 255 caractères sur une ligne, jamais vide |
 
 Chaque refus lève `InvalidValue` de `phil/ddd-bundle`. `LineNotInOrder` et `UnknownSellable` implémentent son
 `DomainError`.

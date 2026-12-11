@@ -9,7 +9,8 @@ use Rector\Php55\Rector\String_\StringClassNameToClassConstantRector;
  */
 return [
     'paths' => ['src', 'tests'],
-    'docs' => ['public' => true],
+    // Revenu Québec and the reasonableness test of its letter, cited where delivery taxes are documented.
+    'docs' => ['public' => true, 'words' => ['Revenu', 'raisonnabilité']],
     'phpstan' => [
         // The fuzz targets run inside nikic/php-fuzzer, which gives them `$config`; PHPStan knows neither.
         'excludePaths' => ['tests/Fuzz/*'],

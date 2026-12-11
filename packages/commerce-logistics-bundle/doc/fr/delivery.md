@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ce747f5b9d73088af7e7f52566e452fdcb3bce7b516a146bbf247a12f9b6d55b -->
+<!-- phil-dev source-sha256=4d13f127d141d72d1a1821badd995d024c637458e3b23c48897bf30d2c33b5f5 -->
 # Livraison
 
 Un mode de livraison est une façon dont une commande parvient à son acheteur : l'expédition par un transporteur, la
@@ -68,7 +68,26 @@ parts fassent les frais. Chaque part est taxée aux taux de sa catégorie dans l
 d'un livre de 30,00 et d'un jeu de 10,00 pour 8,00 au Québec : 6,00 paient la TPS, 2,00 la TPS et la TVQ. Quand toutes
 les lignes expédiées sont gratuites, les frais suivent la catégorie de la première ; une commande sans ligne expédiée,
 sans zone de taxe ou sans frais ne paie aucune taxe de livraison. Des prix taxes comprises en voient les taxes
-retirées, en ajustements neutres, comme pour les lignes.
+retirées, en ajustements neutres, comme pour les lignes. Les taux que lève l'exonération de taxe de la commande sont
+retirés tant qu'elle tient, à l'instant de l'horloge, comme le fait le noyau pour les lignes.
+
+La règle suit les interprétations des autorités fiscales, et non une règle propre au bundle :
+
+- **Revenu Québec, lettre d'interprétation 00-0112425 du 2001-02-19** (TVQ, vente FAB destination) : les frais de
+  livraison font partie intégrante du prix de vente des biens et en suivent le traitement fiscal ; un montant global
+  pour des biens taxables et détaxés est ventilé par une méthode de calcul que fixe le vendeur, qui doit respecter le
+  critère de raisonnabilité de l'article 53 de la Loi sur la taxe de vente du Québec.
+- **Agence du revenu du Canada, interprétation TPS/TVH 52333 du 2004-08-03** (application de la TPS/TVH aux frais de
+  livraison) : les frais de livraison font partie de la contrepartie des biens et en prennent le statut ; des frais
+  uniques pour des biens de plusieurs statuts peuvent être répartis par toute méthode juste et raisonnable — la
+  contrepartie, le poids ou le volume —, appliquée de façon constante d'une période à l'autre et appuyée par les
+  registres du vendeur.
+
+La part selon les bases taxées est la méthode de la contrepartie, appliquée de la même façon à chaque commande.
+Aucune des deux lettres ne parle d'une commande dont toutes les lignes expédiées sont gratuites : les frais suivent
+alors la catégorie de la première ligne expédiée, un choix du bundle. Une application qui répartit selon le poids ou
+le volume remplace le processeur par le sien. Les deux lettres sont des interprétations, qui ne lient ni l'une ni
+l'autre autorité.
 
 ## Stockage
 

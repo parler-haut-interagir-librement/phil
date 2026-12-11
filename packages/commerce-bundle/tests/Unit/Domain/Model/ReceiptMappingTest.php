@@ -43,6 +43,8 @@ final class ReceiptMappingTest extends TestCase
         self::assertSame([
             'currencyCode' => ['currency', 'string', 3, false, true],
             'issuerData' => ['issuer', 'json', null, false, null],
+            'billingAddress' => ['billing_address', 'json', null, true, null],
+            'taxExemption' => ['tax_exemption', 'json', null, true, null],
             'number' => ['number', 'string', 32, false, null],
             'kind' => ['kind', 'string', 16, false, null],
             'orderNumber' => ['order_number', 'string', 64, false, null],

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a9b1f1033ca5e8e6b192c7c297f8af1479db1dbf76456e703aec35f882360ee3 -->
+<!-- phil-dev source-sha256=ccd2b2b89baa89b1c9f403fad6f5481631ae34ee0b5af915e3fbef7b940a7b6b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -37,8 +37,25 @@ La prochaine version est la 0.5.6-alpha.
   bas des totaux annoncés à l'acheteur.
 - Une colonne `price_ceiling` de `phil_commerce_deferred_sale`, nullable, le prix garanti en unités mineures ; générez
   sa migration avec `doctrine:migrations:diff`.
+- Une exonération de taxe vérifiée sur pièce, gardée avec la commande : `Order::exemptFromTax()` donne au panier la
+  `TaxExemption` de phil/tax, seulement une fois son adresse de facturation connue
+  (`OrderLocked::noBillingAddress()`), et `taxExemption()` la relit. `Order::billingAddress()` et
+  `changeBillingAddress()` tiennent à qui la commande est facturée, une `BillingAddress` d'un nom et d'au plus huit
+  lignes ; une autre adresse, ou aucune, retire l'exonération. Passer la commande fige les deux.
+  `OrderModifier::changeBillingAddress()` et `exemptFromTax()` recalculent.
+- `Order::taxRatesDue()` : les taux encore dus à un instant, moins ceux que lève l'exonération tant qu'elle tient.
+  `TaxOrderProcessor` les retire à l'instant de son horloge, le service `clock` quand il y en a un, donnée comme
+  troisième argument, `$clock`.
+- Un reçu copie l'adresse de facturation de la commande, et son exonération si elle tenait quand la commande a été
+  passée ; `Receipt::billingAddress()` et `taxExemption()`, que gardent ses notes de crédit. `ReceiptPdf` imprime à
+  qui la commande est facturée après les détails, libellé `billed_to`, et l'exonération après le total, avec les taxes
+  qu'elle a levées et le numéro de la pièce, libellé `exemption`.
+- Des colonnes `billing_address` et `tax_exemption` de `phil_commerce_order` et de `phil_commerce_receipt`, en JSON,
+  qui peuvent être nulles ; générez leur migration avec `doctrine:migrations:diff`.
 
 ### Modifié
+
+- Exige phil/tax 0.1.1, pour `TaxExemption`.
 
 - La revue du panier marque `Unavailable` une ligne d'un type qu'aucun résolveur ne vend, au lieu de la laisser telle
   que l'application l'a tarifée : un tel panier n'est plus soumis ni passé tant qu'un résolveur ne vend pas le type ou

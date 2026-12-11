@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e09ed740428803e7584f8abf17a4bfeb1074f960a9b8c7f1e03c352469f1bd88 -->
+<!-- phil-dev source-sha256=d77730521d35d14f8d7d534a2f7bcf9a0628bc375f5a3b02dac1ce1cf93ce8ec -->
 # Reçus et notes de crédit
 
 Une commande passée reçoit **un seul reçu** : une copie de ce qui a été vendu, tel que c'était au moment de
@@ -79,6 +79,7 @@ $part = $entityManager->wrapInTransaction(fn () => $receipts->credit($receipt, $
 |---|---|
 | `number`, `kind`, `orderNumber`, `creditedReceipt`, `issuedAt` | Son identité ; `creditedReceipt` est le reçu qu'annule une note de crédit |
 | `currency`, `issuer` | La devise de la commande ; l'émetteur tel qu'il était |
+| `billingAddress()`, `taxExemption()` | À qui la commande a été facturée, et l'exonération qui tenait quand elle a été passée ; `null` quand il n'y en a pas. Une note de crédit garde celles de son reçu |
 | `lines()`, `adjustments()` | Tels qu'ils étaient sur la commande, configurations comprises, quantités et montants positifs |
 | `itemsTotal()`, `adjustmentsTotal(?AdjustmentType)`, `total()` | Négatifs sur une note de crédit ; ajustements neutres exclus |
 | `taxes()` | Chaque taxe par son code, taxes neutres comprises, négatives sur une note de crédit |
@@ -87,11 +88,11 @@ $part = $entityManager->wrapInTransaction(fn () => $receipts->credit($receipt, $
 ## La facture PDF
 
 `ReceiptPdf::render(Receipt)` retourne un reçu ou une note de crédit en PDF : l'émetteur, son adresse et ses numéros
-d'inscription, le numéro et la date du document, la commande, le reçu qu'annule une note de crédit, chaque ligne avec
-ses options en dessous, le sous-total, les ajustements autres que les taxes, chaque taxe par son code et le total,
-les montants dans la devise du reçu. Un long reçu se poursuit sur de nouvelles pages, l'en-tête du tableau répété.
-Une description trop longue pour sa colonne se poursuit sur les lignes en dessous, coupée entre les mots, et ne
-déborde jamais sur la quantité et les montants.
+d'inscription, le numéro et la date du document, la commande, le reçu qu'annule une note de crédit, à qui la commande
+est facturée, chaque ligne avec ses options en dessous, le sous-total, les ajustements autres que les taxes, chaque taxe
+par son code et le total, les montants dans la devise du reçu. Un long reçu se poursuit sur de nouvelles pages,
+l'en-tête du tableau répété. Une description trop longue pour sa colonne se poursuit sur les lignes en dessous, coupée
+entre les mots, et ne déborde jamais sur la quantité et les montants.
 
 Chaque option d'une ligne configurée est imprimée sous la ligne, en retrait : son libellé et ce qu'elle contient,
 avec le libellé `option` (`%s: %s`), ou `to_draw` (`drawn after payment`) pour une valeur pas encore tirée
@@ -100,6 +101,11 @@ avec le libellé `option` (`%s: %s`), ou `to_draw` (`drawn after payment`) pour 
 Quand les prix incluaient les taxes, les lignes et le total sont les prix payés, et les taxes viennent après le
 total : chacune par son code avec le libellé `included` (`%s included`), puis leur somme avec `taxes_included`
 (`Taxes included`). Un reçu en français passe `['included' => '%s incluse', 'taxes_included' => 'Taxes incluses']`.
+
+L'adresse de facturation vient après les détails, sous le libellé `billed_to` (`Billed to`) : le nom, puis chaque
+ligne. Une vente exonérée sur pièce le dit en dernier, après le total, avec le libellé `exemption` (`Exempt from %s,
+proof %s`) : les codes des taxes qu'elle a levées, puis le numéro de la pièce. Un reçu dans une autre langue passe
+les deux, comme il passe les autres libellés.
 
 ```php
 return new Response($receiptPdf->render($receipt), 200, ['Content-Type' => 'application/pdf']);
@@ -146,7 +152,12 @@ rangée de `phil_commerce_document_sequence`.
 | `issued_at` | `DATETIME` | Quand il a été émis |
 | `currency` | `CHAR(3)` | La devise de la commande |
 | `issuer` | JSON | Le nom, l'adresse, les numéros d'inscription |
+| `billing_address` | JSON, nullable | À qui la commande a été facturée : le nom et les lignes |
+| `tax_exemption` | JSON, nullable | L'exonération qui tenait quand la commande a été passée, comme la commande la garde |
 | `lines`, `adjustments` | JSON (`phil_commerce_order_lines`, `phil_commerce_adjustments`) | Comme sur la commande |
+
+Une table créée avant la 0.5.6-alpha gagne `billing_address` et `tax_exemption`, qui peuvent être nulles, nulles
+pour les lignes existantes ; `doctrine:migrations:diff` écrit la migration.
 
 | Colonne de `phil_commerce_document_sequence` | Type | Contient |
 |---|---|---|

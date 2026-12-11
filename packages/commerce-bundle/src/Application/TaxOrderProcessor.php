@@ -11,6 +11,8 @@ use Phil\CommerceBundle\Domain\Adjustment\AdjustmentType;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\ValueObject\Adjustment;
 use Phil\Tax\MultiRateTaxCalculator;
+use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\Clock;
 
 /**
  * Taxes each line on its subtotal with what its options add, after its promotions and its proration, with the rates the
@@ -22,12 +24,15 @@ use Phil\Tax\MultiRateTaxCalculator;
  *
  * When the order's prices include the taxes, the taxes are taken out of each line instead, and their adjustments
  * are neutral: shown on the receipt, never added to the total.
+ *
+ * The rates the order's tax exemption lifts are dropped while it holds, at the clock's instant.
  */
 final readonly class TaxOrderProcessor implements OrderProcessor
 {
     public function __construct(
         private TaxRateResolver $rates,
         private MultiRateTaxCalculator $calculator = new MultiRateTaxCalculator(),
+        private ?ClockInterface $clock = null,
     ) {
     }
 
@@ -38,6 +43,7 @@ final readonly class TaxOrderProcessor implements OrderProcessor
         $adjustments = [];
 
         if (null !== $zone) {
+            $now = ($this->clock ?? Clock::get())->now();
             $promotions = $order->adjustmentsByLine(AdjustmentType::Promotion);
             $options = $order->adjustmentsByLine(AdjustmentType::Option);
             $prorations = $order->adjustmentsByLine(AdjustmentType::Proration);
@@ -49,7 +55,7 @@ final readonly class TaxOrderProcessor implements OrderProcessor
                     $base = $base->add($adjustment->amount);
                 }
 
-                $rates = $this->rates->ratesFor($line->taxCategory, $zone);
+                $rates = $order->taxRatesDue($this->rates->ratesFor($line->taxCategory, $zone), $now);
                 $breakdown = $order->taxIncluded() ? $this->calculator->extract($base, $rates) : $this->calculator->calculate($base, $rates);
 
                 foreach ($breakdown->lines as $taxLine) {

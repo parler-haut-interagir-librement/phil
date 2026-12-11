@@ -353,6 +353,7 @@ final class PhilCommerceBundle extends AbstractBundle
         // No priority: the modules place their processors before or after it by its class.
         $services->set(TaxOrderProcessor::class)
             ->args([service(TaxRateResolver::class)])
+            ->arg('$clock', service('clock')->nullOnInvalid())
             ->tag(self::ORDER_PROCESSOR_TAG);
         $services->set(LineOptions::class)->args([tagged_iterator(self::SELLABLE_OPTIONS_TAG)]);
         // Before the taxes, which tax what the options add.

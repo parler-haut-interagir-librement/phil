@@ -1,6 +1,6 @@
 {
     "name": "phil/commerce-logistics-bundle",
-    "description": "Stock, shipments and delivery for a Symfony shop on phil/commerce-bundle: every movement journaled, reservations, carriers' rates and labels, convention stock.",
+    "description": "Stock, shipments and delivery for a Symfony shop on phil/commerce-bundle: every movement journaled, reservations, carriers' rates and labels, box weight limits, delivery taxed as the goods it carries, convention stock.",
     "license": "MIT",
     "type": "symfony-bundle",
     "keywords": [
@@ -27,7 +27,7 @@
         "php": ">=8.5",
         "ext-mbstring": "*",
         "doctrine/orm": "^3.8",
-        "phil/commerce-bundle": "^0.5.5@dev",
+        "phil/commerce-bundle": "^0.5.6@dev",
         "phil/ddd-bundle": "^0.3@dev",
         "phil/money": "^0.1@dev",
         "phil/tax": "^0.1@dev",

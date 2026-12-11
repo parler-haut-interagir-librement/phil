@@ -35,8 +35,24 @@ The next version is 0.5.6-alpha.
   positive amount in the sale's currency. phil/preorders-bundle hands it the lowest total announced to the buyer.
 - A nullable column `price_ceiling` of `phil_commerce_deferred_sale`, the guaranteed price in minor units; generate its
   migration with `doctrine:migrations:diff`.
+- A tax exemption verified on a proof, kept with the order: `Order::exemptFromTax()` gives the cart the `TaxExemption`
+  of phil/tax, only once its billing address is known (`OrderLocked::noBillingAddress()`), and `taxExemption()` reads
+  it back. `Order::billingAddress()` and `changeBillingAddress()` hold who the order is billed to, a
+  `BillingAddress` of a name and at most eight lines; another address, or none, withdraws the exemption. Placing the
+  order freezes both. `OrderModifier::changeBillingAddress()` and `exemptFromTax()` recompute.
+- `Order::taxRatesDue()`: the rates still due at an instant, less those the exemption lifts while it holds.
+  `TaxOrderProcessor` drops them at the instant of its clock, the `clock` service when there is one, given as its third
+  argument, `$clock`.
+- A receipt copies the order's billing address, and its exemption if it held when the order was placed;
+  `Receipt::billingAddress()` and `taxExemption()`, kept by its credit notes. `ReceiptPdf` prints who the order is
+  billed to after the details, label `billed_to`, and the exemption after the total, with the taxes it lifted and the
+  proof's number, label `exemption`.
+- Nullable columns `billing_address` and `tax_exemption` of `phil_commerce_order` and of `phil_commerce_receipt`, in
+  JSON; generate their migration with `doctrine:migrations:diff`.
 
 ### Changed
+
+- Requires phil/tax 0.1.1, for `TaxExemption`.
 
 - The cart review marks `Unavailable` a line of a type no resolver sells, instead of leaving it as the application
   priced it: such a cart is no longer quoted nor placed until a resolver sells the type or the line is removed. An

@@ -12,7 +12,9 @@ use Phil\CommerceBundle\Application\OrderModifier;
 use Phil\CommerceBundle\Application\Receipts;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Model\Receipt;
+use Phil\CommerceBundle\Domain\Repository\OrderRepository;
 use Phil\CommerceBundle\Domain\Repository\ReceiptRepository;
+use Phil\CommerceBundle\Domain\ValueObject\BillingAddress;
 use Phil\CommerceBundle\Domain\ValueObject\PricingContext;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
 use Phil\CommerceBundle\Infrastructure\Doctrine\DoctrineDocumentNumbering;
@@ -20,6 +22,7 @@ use Phil\CommerceBundle\Infrastructure\Doctrine\DoctrineReceiptRepository;
 use Phil\CommerceBundle\PhilCommerceBundle;
 use Phil\Money\Currency;
 use Phil\Money\Money;
+use Phil\Tax\TaxExemption;
 use PHPUnit\Framework\Attributes\CoversClass;
 use RuntimeException;
 
@@ -66,6 +69,38 @@ final class ReceiptFlowTest extends FunctionalTestCase
         self::assertNull($repository->receiptOf('2026-0009'));
         self::assertSame(['CN-00000002', 'CN-00000001'], array_map(static fn (Receipt $credit): string => $credit->number, $repository->creditNotesOf('R-00000001')), 'The credit notes come in the order they were issued.');
         self::assertSame([], $repository->creditNotesOf('R-00000002'));
+    }
+
+    /**
+     * A reseller exempted from the QST pays the GST alone; the order and its receipt keep the billing address and the
+     * exemption through their rows.
+     */
+    public function testAnExemptOrderAndItsReceiptKeepTheExemptionThroughTheirRows(): void
+    {
+        $modifier = $this->service(OrderModifier::class, OrderModifier::class);
+        $address = BillingAddress::of('Boutique du Dé', ['12 rue Principale', 'Québec QC  G1R 1A1']);
+        $exemption = TaxExemption::verified('1234567890 TQ 0001', ['QST'], new DateTimeImmutable('2026-01-05T14:00:00.250000+00:00'), new DateTimeImmutable('2026-01-01T00:00:00-05:00'));
+        $order = Order::open('2026-0007', Currency::of('CAD'));
+        $modifier->add($order, SellableReference::of('product', 'dice'), 1, PricingContext::of(1, new DateTimeImmutable()));
+        $modifier->changeTaxZone($order, 'QC');
+        $modifier->changeBillingAddress($order, $address);
+        $modifier->exemptFromTax($order, $exemption);
+        $modifier->place($order, new DateTimeImmutable());
+        $this->service(OrderRepository::class, OrderRepository::class)->add($order);
+        $receipts = $this->service(Receipts::class, Receipts::class);
+        $this->entityManager->wrapInTransaction(static fn (): Receipt => $receipts->issue($order, new DateTimeImmutable()));
+        $this->entityManager->clear();
+
+        $storedOrder = $this->service(OrderRepository::class, OrderRepository::class)->find('2026-0007');
+        $storedReceipt = $this->service(ReceiptRepository::class, ReceiptRepository::class)->receiptOf('2026-0007');
+
+        self::assertNotNull($storedOrder);
+        self::assertNotNull($storedReceipt);
+        self::assertSame(['GST'], array_keys($storedReceipt->taxes()));
+        self::assertEquals($address, $storedOrder->billingAddress());
+        self::assertEquals($exemption, $storedOrder->taxExemption());
+        self::assertEquals($address, $storedReceipt->billingAddress());
+        self::assertEquals($exemption, $storedReceipt->taxExemption());
     }
 
     /**

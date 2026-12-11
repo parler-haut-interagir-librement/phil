@@ -1,11 +1,12 @@
-<!-- phil-dev source-sha256=0c014ae19242a8a9396d79071b4e00571f73fe195d111f879fb6d54cd784c216 -->
+<!-- phil-dev source-sha256=352ed9c3cd275dea83672af4e3d557545fbb01b2a0ebaacbe726bff79cb422bd -->
 # Taxes
 
 Les taux, les lignes, les ventilations et le calculateur à plusieurs taux sont les types de `phil/tax`, que le bundle
 exige : des taux en parties par million, chaque taxe sur la même base, arrondie à la demie la plus éloignée de zéro
 sur sa propre ligne, et des ventilations qu'une note de crédit annule exactement. La documentation de cette
 bibliothèque les décrit. Le bundle ajoute le port qui dit quels taux s'appliquent à une vente, les taux qu'il lit
-dans sa configuration, et le processeur qui taxe chaque ligne d'une commande.
+dans sa configuration, le processeur qui taxe chaque ligne d'une commande, et l'exonération vérifiée sur pièce
+qu'une commande garde avec son adresse de facturation.
 
 | Type | Paquet | Rôle |
 |---|---|---|
@@ -15,6 +16,8 @@ dans sa configuration, et le processeur qui taxe chaque ligne d'une commande.
 | `Phil\Tax\TaxRate` | `phil/tax` | Un code et une part en parties par million ; la taxe sur une base |
 | `Phil\Tax\TaxBreakdown`, `Phil\Tax\TaxLine` | `phil/tax` | Les lignes sur une base, les totaux, l'annulation |
 | `Phil\Tax\MultiRateTaxCalculator` | `phil/tax` | Chaque taux sur la même base, une ligne chacun |
+| `Phil\Tax\TaxExemption` | `phil/tax` | Une exonération vérifiée sur pièce : son numéro, les codes qu'elle lève, sa période |
+| `Phil\CommerceBundle\Domain\ValueObject\BillingAddress` | ce bundle | À qui la commande est facturée, comme l'imprime le reçu |
 
 ## Exemple
 
@@ -39,7 +42,8 @@ $credit = $breakdown->reversed();                // what a credit note carries
   **après son calcul au prorata**, les ajustements `Proration` qu'un module d'abonnement met sur cette ligne ; les
   promotions sur toute la commande, les frais et la livraison ne font pas partie de la base d'une ligne ;
 - les taux sont ceux que donne `TaxRateResolver` pour la catégorie de taxe de la ligne dans la zone de taxe de la
-  commande ;
+  commande, moins ceux que lève l'exonération de la commande tant qu'elle tient
+  ([plus bas](#exonérations-vérifiées-sur-pièce)) ;
 - un ajustement `Tax` par ligne et par taux, libellé avec le code du taux ;
 - une commande sans zone de taxe ne porte aucun ajustement de taxe ;
 - l'exécuter de nouveau remplace ses ajustements : il n'ajoute jamais une taxe deux fois.
@@ -61,6 +65,33 @@ Les mêmes prix unitaires servent dans les deux cas : basculer la commande recal
 
 Un processeur de promotions doit s'exécuter avant lui : son étiquette le nomme,
 `['before' => TaxOrderProcessor::class]`.
+
+## Exonérations vérifiées sur pièce
+
+Un revendeur qui donne ses numéros d'inscription à la TPS et à la TVQ, ou un acheteur muni d'un certificat
+d'exonération, ne paie ni l'une ni l'autre une fois la pièce vérifiée par le vendeur. L'application la vérifie, puis
+donne au panier la `TaxExemption` de `phil/tax`, que décrit la page de cette bibliothèque sur le choix des taux :
+
+```php
+use Phil\CommerceBundle\Domain\ValueObject\BillingAddress;
+use Phil\Tax\TaxExemption;
+
+$orders->changeBillingAddress($order, BillingAddress::of('Boutique du Dé', ['12 rue Principale', 'Québec QC  G1R 1A1']));
+$orders->exemptFromTax($order, TaxExemption::verified('1234567890 TQ 0001', ['QST'], $verifiedAt, $validFrom, $validUntil));
+$order->taxRatesDue($rates, $now);   // GST alone while the exemption holds
+```
+
+- **Elle exige l'adresse de facturation pour laquelle elle est donnée** : `exemptFromTax()` sur un panier qui n'en a
+  pas lève `OrderLocked`. **Une autre adresse, ou aucune, la retire** : l'application vérifie de nouveau la pièce pour
+  la nouvelle adresse. La même adresse saisie de nouveau la garde.
+- **`TaxOrderProcessor` retire les taux qu'elle lève tant qu'elle tient**, à l'instant de son horloge — le service
+  `clock` quand l'application en a un, celle du système sinon. Hors de sa période, chaque taux s'applique. Le
+  `ShippingTaxProcessor` du module de logistique fait de même pour la livraison.
+- **Passer la commande fige les deux**, comme elle fige les lignes : un changement ultérieur de la pièce ne change
+  jamais une vente passée.
+- **Le reçu les copie** : l'adresse de facturation, et l'exonération si elle tenait quand la commande a été passée ;
+  son PDF imprime à qui la commande est facturée et mentionne l'exonération, les taxes qu'elle a levées et le numéro
+  de la pièce ([receipts.md](receipts.md#la-facture-pdf)). Une note de crédit garde celles de son reçu.
 
 ## `TaxRateResolver`
 
@@ -84,4 +115,5 @@ alias de son propre adaptateur vers le port, dont le contrat est dans [extension
 - Si un vendeur doit percevoir des taxes (inscription, seuils des petits fournisseurs).
 - Quel territoire taxe une vente (lieu de fourniture, emplacement de l'acheteur pour les ventes numériques).
 - Les mentions légales d'un reçu (numéros d'inscription).
+- Les pièces d'exonération acceptées, leur vérification, et l'adresse de facturation qui décide.
 - Les taux en vigueur : les taux changent par la loi, et l'application ou son moteur de taxes les tient.

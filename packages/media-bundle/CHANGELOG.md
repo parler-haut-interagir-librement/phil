@@ -29,7 +29,6 @@ The next version is 0.5.0-alpha.
 - `media_source(media, format)` in Twig: `{id}/{version}/{format}`, the source of a raster image for Symfony UX Image.
 - `MediaExtension::signed()`: the signed URL of a version of a medium known by its identifier, as `media_url()` gives
   it.
-
 - `MediaLibrary::publicOriginal()`: the current version's file as the public is served it, an image stripped of its
   metadata, kept beside the formats of its version. See [The original the public is served](doc/library.md#the-original-the-public-is-served).
 - `MediaLibrary::pdfAttachments()` and `PdfAttachments`: the files a PDF document carries inside it, duplicates of a

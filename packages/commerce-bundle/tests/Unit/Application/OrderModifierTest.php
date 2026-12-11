@@ -21,12 +21,14 @@ use Phil\CommerceBundle\Domain\Exception\UnknownSellable;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Order\OrderState;
 use Phil\CommerceBundle\Domain\ValueObject\Adjustment;
+use Phil\CommerceBundle\Domain\ValueObject\BillingAddress;
 use Phil\CommerceBundle\Domain\ValueObject\PricingContext;
 use Phil\CommerceBundle\Domain\ValueObject\Sellable;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
 use Phil\DddBundle\Domain\Exception\DomainError;
 use Phil\Money\Currency;
 use Phil\Money\Money;
+use Phil\Tax\TaxExemption;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -108,6 +110,22 @@ final class OrderModifierTest extends TestCase
 
         $modifier->recalculate($order);
         self::assertCount(4, $this->processed);
+    }
+
+    public function testTheBillingAddressAndTheExemptionRecalculate(): void
+    {
+        $order = $this->order();
+        $modifier = $this->modifier();
+        $modifier->add($order, SellableReference::of('product', 'dice'), 1, $this->context());
+
+        $modifier->changeBillingAddress($order, BillingAddress::of('Boutique du Dé'));
+        self::assertEquals(BillingAddress::of('Boutique du Dé'), $order->billingAddress());
+        self::assertCount(2, $this->processed);
+
+        $exemption = TaxExemption::verified('R-1', ['QST'], new DateTimeImmutable('2026-12-01'), new DateTimeImmutable('2026-12-01'));
+        $modifier->exemptFromTax($order, $exemption);
+        self::assertEquals($exemption, $order->taxExemption());
+        self::assertCount(3, $this->processed);
     }
 
     /**

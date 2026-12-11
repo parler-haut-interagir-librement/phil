@@ -11,8 +11,8 @@ use Phil\DddBundle\Domain\Exception\DomainError;
 
 /**
  * A change an order in its state no longer allows: lines and adjustments change only in a cart, draws are recorded
- * only on a placed order, a cart with issues left is neither quoted nor placed, and a state moves only along its
- * transitions.
+ * only on a placed order, a cart with issues left is neither quoted nor placed, a tax exemption needs the billing
+ * address it is given for, and a state moves only along its transitions.
  */
 final class OrderLocked extends DomainException implements DomainError
 {
@@ -29,6 +29,11 @@ final class OrderLocked extends DomainException implements DomainError
     public static function transition(string $number, OrderState $from, OrderState $to): self
     {
         return new self(\sprintf('The order %s is %s: it cannot become %s.', $number, $from->value, $to->value));
+    }
+
+    public static function noBillingAddress(string $number): self
+    {
+        return new self(\sprintf('The order %s has no billing address: a tax exemption is given for the address the buyer bills to.', $number));
     }
 
     public static function empty(string $number): self

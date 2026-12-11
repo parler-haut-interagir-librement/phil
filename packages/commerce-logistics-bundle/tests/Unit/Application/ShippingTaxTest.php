@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceLogisticsBundle\Tests\Unit\Application;
 
+use DateTimeImmutable;
 use Override;
 use Phil\CommerceBundle\Application\ConfiguredTaxRates;
 use Phil\CommerceBundle\Application\Port\TaxRateResolver;
@@ -11,15 +12,18 @@ use Phil\CommerceBundle\Application\TaxOrderProcessor;
 use Phil\CommerceBundle\Domain\Adjustment\AdjustmentType;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\ValueObject\Adjustment;
+use Phil\CommerceBundle\Domain\ValueObject\BillingAddress;
 use Phil\CommerceBundle\Domain\ValueObject\Sellable;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
 use Phil\CommerceLogisticsBundle\Application\ShippingTaxProcessor;
 use Phil\CommerceLogisticsBundle\Tests\Unit\Support\TypedLineShipping;
 use Phil\Money\Currency;
 use Phil\Money\Money;
+use Phil\Tax\TaxExemption;
 use Phil\Tax\TaxRate;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(ShippingTaxProcessor::class)]
 final class ShippingTaxTest extends TestCase
@@ -187,6 +191,28 @@ final class ShippingTaxTest extends TestCase
         $this->process($order);
 
         self::assertSame([['ALL', -34, null], ['ALL', -33, null], ['ALL', -33, null]], $this->shippingTaxes($order));
+    }
+
+    /**
+     * The delivery of goods to a reseller exempted from the QST pays the GST alone, until the exemption ends.
+     */
+    public function testTheRatesTheExemptionLiftsAreDroppedWhileItHolds(): void
+    {
+        $order = $this->order(['goods' => 2_000], 1_000);
+        $order->changeBillingAddress(BillingAddress::of('Boutique du Dé'));
+        $order->exemptFromTax(TaxExemption::verified('1234567890 TQ 0001', ['QST'], new DateTimeImmutable('2026-12-01'), new DateTimeImmutable('2026-12-01'), new DateTimeImmutable('2027-01-01')));
+
+        $clock = new MockClock('2026-12-31 23:59:59');
+        $processor = new ShippingTaxProcessor($this->rates(), clock: $clock);
+
+        $processor->process($order);
+
+        self::assertSame([['GST', 50, null]], $this->shippingTaxes($order));
+
+        $clock->modify('+1 second');
+        $processor->process($order);
+
+        self::assertSame([['GST', 50, null], ['QST', 100, null]], $this->shippingTaxes($order));
     }
 
     private function process(Order $order, ?TypedLineShipping $lineShipping = null): void

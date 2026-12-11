@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1e8f860e6e4727d20ed24554711f9b798cd0570c752dff53f04a7e81b9624c3d -->
+<!-- phil-dev source-sha256=640443b9c466f920a7f3fbee895ef517d49ac705dc1203d40f5d38e4a672eda9 -->
 # Référence
 
 Chaque type public du bundle, par couche, et les parties de la conception qui ne sont pas encore commencées. Les
@@ -19,7 +19,7 @@ lignes, les ventilations et leur calculateur sont les types de `phil/tax` ([taxe
 | `Exception\QuoteRefused` | `final class`, `DomainError` | Une soumission inconnue, répondue ou expirée ; une commande dont le reçu est émis | Implémenté et testé |
 | `Repository\QuoteRepository` | interface | Les soumissions | Implémenté par `DoctrineQuoteRepository` |
 | `Repository\OrderRepository` | interface | Trouve et stocke les commandes | Implémenté par `DoctrineOrderRepository` |
-| `Exception\OrderLocked` | `final class`, `DomainError` | Un changement ou un passage que refuse l'état de la commande ; un panier soumis ou passé avec des problèmes qui restent | Implémenté et testé |
+| `Exception\OrderLocked` | `final class`, `DomainError` | Un changement ou un passage que refuse l'état de la commande ; un panier soumis ou passé avec des problèmes qui restent ; une exonération sans adresse de facturation | Implémenté et testé |
 | `Model\DeferredSale` | `final class`, entité Doctrine | Une commande passée payée plus tard : dépôt, déclencheur, engagement du stock, livraison, échéance, état | Implémenté et testé |
 | `ValueObject\DeferredSalePolicy`, `ValueObject\Deposit` | `final readonly class` | Comment une vente est payée plus tard ; ce qui est demandé d'abord | Implémenté et testé |
 | `Deferred\BalanceTrigger`, `Deferred\StockCommitment`, `Deferred\Fulfilment`, `Deferred\DeferredSaleState` | énumérations adossées à une chaîne | `Date`, `Shipment`, `Availability`, `Manual` ; `OnOrder`, `OnBalance` ; `OnDeposit`, `OnBalance` ; les cinq états | Implémenté et testé |
@@ -70,6 +70,8 @@ lignes, les ventilations et leur calculateur sont les types de `phil/tax` ([taxe
 | `Model\OrderStateChange` | entité Doctrine en lecture seule | Un passage d'une commande, journalisé | Implémenté et testé |
 | `Model\Refund`, `Refund\RefundState` | entité Doctrine, énumération | Un remboursement accordé, exécuté ou retiré | Implémenté et testé |
 | `ValueObject\GiftOptions` | `final readonly class` | L'emballage, l'emballage recyclé, le message, les prix cachés | Implémenté et testé |
+| `ValueObject\BillingAddress` | `final readonly class` | À qui la commande est facturée : un nom et ses lignes | Implémenté et testé |
+| `ValueObject\StoredTaxExemption` | `final readonly class`, interne | Une `TaxExemption` comme la commande et le reçu la gardent en JSON | Implémenté et testé |
 | `ValueObject\ManualDiscount` | `final readonly class` | Un rabais accordé à la main, montant ou part, sur une ligne ou sur la commande | Implémenté et testé |
 | `ValueObject\DocumentType` | `final readonly class` | Un type du registre : code, préfixe, chiffres, visibilité | Implémenté et testé |
 | `ValueObject\Identifier` | `final readonly class` | Vérifie un identifiant stable, jamais une adresse de courriel | Implémenté et testé |
@@ -98,7 +100,7 @@ lignes, les ventilations et leur calculateur sont les types de `phil/tax` ([taxe
 | `OrderModifier` | `final readonly class` | Change une commande par les ports et la recalcule ; revoit un panier, qu'il ne passe que sans problème | Implémenté et testé |
 | `PaymentMethods` | `final readonly class` | Les moyens de paiement acceptés maintenant : celui d'une passerelle, ou payé hors ligne | Implémenté et testé |
 | `SellableOffers` | `final readonly class` | Ce qu'un canal offre d'un article vendable, la réponse la plus stricte de chaque sélection | Implémenté et testé |
-| `TaxOrderProcessor` | `final readonly class`, `OrderProcessor` | Taxe chaque ligne avec ses options, après ses promotions | Implémenté et testé |
+| `TaxOrderProcessor` | `final readonly class`, `OrderProcessor` | Taxe chaque ligne avec ses options, après ses promotions, moins les taux que lève l'exonération | Implémenté et testé |
 | `LineOptions` | `final readonly class` | Les options d'une référence, tirées du `SellableOptions` de son type | Implémenté et testé |
 | `OptionSupplementProcessor` | `final readonly class`, `OrderProcessor` | Facture ce qu'ajoutent les options de chaque ligne | Implémenté et testé |
 | `OptionDraws` | `final readonly class` | Tire les options d'une commande payée | Implémenté et testé |
