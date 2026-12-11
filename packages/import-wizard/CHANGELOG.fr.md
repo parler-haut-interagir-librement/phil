@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=176adee22210e6026f2a00c49b8e6dcd01a092385c70d686391c7bfb2d8f2ea5 -->
+<!-- phil-dev source-sha256=37e738794f0476f07265ae18d8a49796b2cf4dd246df06e05e9ba425d3406e3e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,9 +9,36 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.1-alpha.
+La prochaine version est la 0.3.0-alpha : les ajouts ci-dessous changent les constructeurs et l'empreinte.
+
+### Ajouté
+
+- `Column::$missing` : les cellules qui disent que la valeur de cette colonne est inconnue, `ND` pour une quantité
+  alors qu'un code de collection garde `ND`. Une cellule marquée inconnue est laissée hors des valeurs, pour qu'une mise
+  à jour garde la valeur de l'enregistrement, et nommée dans `PlannedRow::$unknown` et `PreviewLine::$unknown` ; dans
+  une colonne obligatoire, elle est refusée avec `Reason::Unknown`. `Column::read()` lit une cellule, vide ou inconnue
+  comprise, et `Column::isUnknown()` reconnaît une marque.
+- `Pivot`, gardé dans `ImportProfile::$pivot`, et `PivotedRowSource` : un fichier d'une ligne par livre et d'une
+  colonne par dépôt et par champ, `Québec_stock`, `Lévis_reserved`, lu comme une ligne par livre et par dépôt, quel que
+  soit l'ordre des colonnes. Un fichier déjà d'une ligne par groupe, un fichier de lignes refusées, est lu tel quel.
+- `Total`, gardé dans `ImportProfile::$total`, et `ImportPlan::$total`, un `TotalCheck` : la ligne de total d'un
+  bordereau n'est ni écrite ni refusée, et son nombre est comparé à la somme de la colonne sur les lignes écrites —
+  `difference()`, `matches()`. Une deuxième ligne de total est refusée avec `Reason::SecondTotal`.
+- `SpreadsheetRowSource` : une feuille d'un classeur XLSX ou ODS lue par `phil/spreadsheet`, suggéré et exigé en
+  développement seulement, dans les mêmes `SourceLimits` qu'un fichier CSV.
+- `StackedRowSource` et `SourceFile` : jusqu'à 32 fichiers lus comme un seul, leurs en-têtes réunis, chaque fichier
+  donnant à ses lignes les cellules qu'il déclare, le dépôt d'un fichier de stock.
+- `RowOrigin` dans `SourceRow::$origin`, `PlannedRow::$origin`, `RowRejection::$origin` et `PreviewLine::$origin` :
+  le fichier, la ligne et le groupe d'où vient une ligne d'une source combinée. Le fichier des lignes refusées l'écrit
+  dans `import_line`.
 
 ### Modifié
+
+- L'empreinte d'un plan couvre les colonnes inconnues et l'origine de chaque ligne, l'origine de chaque refus et la
+  vérification du total : un plan prévisualisé avec la 0.2 et écrit avec cette version est refusé comme changé, pour
+  le prévisualiser de nouveau.
+- `ImportProfile::toArray()` écrit `pivot` et `total`, null quand le profil n'en a pas, et `Column::toArray()` écrit
+  `missing`. Un profil écrit par la 0.2 se relit pareil.
 
 - `doc/extension-points.md` dit comment le *handler* d'une importation se garde d'un message traité deux fois : un
   `redeliver_timeout` au-dessus de la plus longue importation, un verrou de `symfony/lock` nommé d'après l'importation,

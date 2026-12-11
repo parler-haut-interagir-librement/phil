@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=872125dcdbd19aa80f18924720a6b82ec9c579c29689049545e7faad1299135a -->
+<!-- phil-dev source-sha256=a54c8e7df04f3f13770acf5e2ba7a6ab2e4cefa0bf93869198ce104ffec84c18 -->
 # Installation
 
 ## Prérequis
@@ -6,6 +6,8 @@
 - PHP 8.5 ou une version plus récente, avec `ext-filter` et `ext-mbstring`.
 - Aucun autre paquet : la bibliothèque lit et écrit le CSV elle-même, et n'écrit des enregistrements qu'à travers la
   cible que lui donne une application.
+- `phil/spreadsheet`, suggéré, pour lire les feuilles XLSX et ODS avec `SpreadsheetRowSource` :
+  `composer require phil/spreadsheet`.
 
 ## Installer
 

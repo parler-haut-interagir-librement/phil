@@ -57,6 +57,18 @@ final class ProfileData
     /**
      * @param array<array-key, mixed> $data
      *
+     * @return array<array-key, mixed>|null
+     */
+    public static function optionalArray(array $data, string $key, string $path): ?array
+    {
+        $value = $data[$key] ?? null;
+
+        return null === $value || \is_array($value) ? $value : throw self::wrong($path.'.'.$key, 'an object');
+    }
+
+    /**
+     * @param array<array-key, mixed> $data
+     *
      * @return list<string>
      */
     public static function strings(array $data, string $key, string $path): array

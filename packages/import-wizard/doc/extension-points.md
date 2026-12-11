@@ -181,9 +181,11 @@ These targets belong to the bundles that own the records, and are written there:
 
 ## Sources
 
-`CsvRowSource` reads CSV. An adapter reads any other format — a sheet of a workbook, rows from an API — by
-implementing `RowSource`: `headers()` returns the trimmed header cells, `rows()` the `SourceRow`s after it, each with
-the physical line the person will look for, blank rows included, in order. The planner reads the rows once.
+`CsvRowSource` reads CSV, `SpreadsheetRowSource` a sheet of an XLSX or ODS workbook; `StackedRowSource` reads several
+sources as one and `PivotedRowSource` a source with a column per group and field. An adapter reads any other format —
+rows from an API — by implementing `RowSource`: `headers()` returns the trimmed header cells, `rows()` the `SourceRow`s
+after it, each with the physical line the person will look for, blank rows included, in order. The planner reads the
+rows once.
 
 ## Rules
 
@@ -193,8 +195,8 @@ its `CellError`s; `name()`, `toArray()` and `fromArray()` serialise it with the 
 
 ## Options
 
-- `Column`: type, required, header, aliases, length, choices, reference.
-- `ImportProfile`: type, columns, natural key, rules, mapping.
+- `Column`: type, required, header, aliases, length, choices, reference, unknown marks.
+- `ImportProfile`: type, columns, natural key, rules, mapping, pivot, total.
 - `CsvDialect`: delimiter, quote, encoding, byte order mark, formula guard.
 - `SourceLimits`: bytes, rows, cells a row, cells of the file.
 - `Importer`: the size of a batch.

@@ -8,10 +8,33 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.1-alpha.
+The next version is 0.3.0-alpha: the additions below change the constructors and the fingerprint.
+
+### Added
+
+- `Column::$missing`: the cells that mean the value of that column is unknown, `ND` for a quantity while a collection
+  code keeps `ND`. A cell marked unknown is left out of the values, so that an update keeps the record's value, and
+  named in `PlannedRow::$unknown` and `PreviewLine::$unknown`; in a required column it is refused with
+  `Reason::Unknown`. `Column::read()` reads a cell, empty or unknown included, and `Column::isUnknown()` tells a mark.
+- `Pivot`, kept in `ImportProfile::$pivot`, and `PivotedRowSource`: a file with one row per book and one column per
+  warehouse and field, `Québec_stock`, `Lévis_reserved`, read as one row per book and warehouse, whatever the order of
+  the columns. A file already one row per group, a file of rejected rows, is read as it is.
+- `Total`, kept in `ImportProfile::$total`, and `ImportPlan::$total`, a `TotalCheck`: the total row of a delivery note
+  is neither written nor refused, and its number is compared with the sum of the column over the rows written —
+  `difference()`, `matches()`. A second total row is refused with `Reason::SecondTotal`.
+- `SpreadsheetRowSource`: a sheet of an XLSX or ODS workbook read through `phil/spreadsheet`, suggested and required
+  in development only, within the same `SourceLimits` as a CSV file.
+- `StackedRowSource` and `SourceFile`: up to 32 files read as one, their headers united, each file giving its rows the
+  cells it declares, the warehouse of a stock file.
+- `RowOrigin` in `SourceRow::$origin`, `PlannedRow::$origin`, `RowRejection::$origin` and `PreviewLine::$origin`: the
+  file, line and group a row of a combined source comes from. The file of rejected rows writes it in `import_line`.
 
 ### Changed
 
+- The fingerprint of a plan covers the unknown columns and the origin of each row, the origin of each refusal and the
+  total check: a plan previewed with 0.2 and written with this version is refused as changed, to preview again.
+- `ImportProfile::toArray()` writes `pivot` and `total`, null when the profile has none, and `Column::toArray()`
+  writes `missing`. A profile written by 0.2 reads back the same.
 - `doc/extension-points.md` tells how the handler of an import guards a message handled twice: a `redeliver_timeout`
   above the longest import, a lock of `symfony/lock` named after the import, and a mark of the imports done.
 - `doc/extension-points.md` tells how to hand a long import to a Messenger worker: one message per import, the

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=be2fbde304878453ed956f977e8368ef106f0d3b73244618fd6d4da74a461366 -->
+<!-- phil-dev source-sha256=567f00c4c6cbfd75009bc2f31843702507dad3c4852a566dff1621a311c0dd2e -->
 # Points d'extension
 
 La bibliothèque en est à ses versions `0.x` : les ports, les objets-valeurs et les exceptions peuvent changer dans une
@@ -187,10 +187,11 @@ Ces cibles appartiennent aux bundles qui possèdent les enregistrements, et s'é
 
 ## Sources
 
-`CsvRowSource` lit le CSV. Un adaptateur lit tout autre format — une feuille d'un classeur, des lignes venues d'une
-API — en implémentant `RowSource` : `headers()` retourne les cellules d'en-tête sans espaces de bordure, `rows()` les
-`SourceRow` qui suivent, chacune avec la ligne physique que la personne cherchera, lignes vides comprises, dans
-l'ordre. Le planificateur lit les lignes une seule fois.
+`CsvRowSource` lit le CSV, `SpreadsheetRowSource` une feuille d'un classeur XLSX ou ODS ; `StackedRowSource` lit
+plusieurs sources comme une seule et `PivotedRowSource` une source d'une colonne par groupe et par champ. Un adaptateur
+lit tout autre format — des lignes venues d'une API — en implémentant `RowSource` : `headers()` retourne les cellules
+d'en-tête sans espaces de bordure, `rows()` les `SourceRow` qui suivent, chacune avec la ligne physique que la
+personne cherchera, lignes vides comprises, dans l'ordre. Le planificateur lit les lignes une seule fois.
 
 ## Règles
 
@@ -200,8 +201,8 @@ retourne ses `CellError` ; `name()`, `toArray()` et `fromArray()` la sérialisen
 
 ## Options
 
-- `Column` : type, obligatoire, en-tête, alias, longueur, choix, référence.
-- `ImportProfile` : type, colonnes, clé naturelle, règles, correspondance.
+- `Column` : type, obligatoire, en-tête, alias, longueur, choix, référence, marques d'inconnu.
+- `ImportProfile` : type, colonnes, clé naturelle, règles, correspondance, pivot, total.
 - `CsvDialect` : délimiteur, guillemet, encodage, marque d'ordre des octets, protection des formules.
 - `SourceLimits` : octets, lignes, cellules par ligne, cellules du fichier.
 - `Importer` : la taille d'un lot.

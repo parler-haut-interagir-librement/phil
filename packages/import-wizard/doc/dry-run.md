@@ -60,15 +60,17 @@ foreach ($plan->preview() as $line) {
 | `headers` | the headers of the file |
 | `newColumns` | the `NewColumn`s: the headers the mapping replayed does not name, with the column guessed and the first values |
 | `goneHeaders` | the headers the mapping replayed names that the file lacks |
-| `fingerprint` | a SHA-256 of the profile, the mapping, the headers, each row's line, action, values and changes, and each refusal |
+| `total` | the `TotalCheck` of a profile with a `Total`: the sum computed over the rows written, the total declared, the line of the total row; `difference()`, `matches()` |
+| `fingerprint` | a SHA-256 of the profile, the mapping, the headers, each row's line, action, values, changes, unknown columns and origin, each refusal and the total |
 | `creates()`, `updates()`, `refusals()` | the counts |
 | `unchanged()` | the updates that change nothing, when the target tells the values of its records |
-| `preview()` | every row that is not blank, in the order of the file, as a `PreviewLine`: line, action, errors, changes |
+| `preview()` | every row that is not blank, in the order of the file, as a `PreviewLine`: line, action, errors, changes, unknown columns, origin |
 | `describe($error)` | the English sentence of an error, with the header of its column |
 
 A `PlannedRow` holds its physical line, its action, its `NaturalKey`, the values of the mapped columns by name, the
-line of the row of the file each of its references points to (`dependsOn`), its cells as written, and, for an update,
-its `changes`.
+line of the row of the file each of its references points to (`dependsOn`), its cells as written, for an update its
+`changes`, the columns whose cell says the value is unknown (`unknown`), and, from a combined source, its `origin`: the
+file, line and group it comes from.
 
 ## The reasons
 
@@ -91,6 +93,8 @@ file, and the line of the other row involved. The value of a `Reason` is a stabl
 | `reference-rejected` | a reference to a row of the file that is refused, whose line is given |
 | `date-order` | an end date before its start date; the detail names the start column |
 | `refused-by-target` | a row the target refused, with the target's own words |
+| `unknown` | a cell marked unknown in a required column |
+| `second-total` | a total row after the first, whose line is given |
 
 ## Writing
 
@@ -121,7 +125,8 @@ $csv = RejectedRowsFile::csv($plan, $result->rejections);
 The file holds, for each refused row, its line in the file imported (`import_line`), its errors (`import_errors`, each
 `Header: reason`, separated by ` | `), then its cells under the headers of the file. The person corrects the cells and
 imports the file again with the same profile: the two first columns map to no column and are ignored. Without
-`$result->rejections`, the file holds the rejections of the plan.
+`$result->rejections`, the file holds the rejections of the plan. For a row of a combined source, `import_line` is its
+origin — `stock-levis.csv:3`, `2 [Lévis]` — rather than its number in the combined source.
 
 ```csv
 import_line,import_errors,Email,First name,Last name

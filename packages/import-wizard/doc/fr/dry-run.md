@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=72513fffcb5cb626d4bb298f981614fea685a1f7c108493a7beb22b498ff7de4 -->
+<!-- phil-dev source-sha256=e177ece9260c04a61db6ca8849cf8776356721848b006325e833669d261f786c -->
 # L'essai à blanc
 
 Rien n'est importé sans essai à blanc : `Importer::commit()` prend un `ImportPlan`, et seul `ImportPlanner::plan()` en
@@ -64,15 +64,17 @@ foreach ($plan->preview() as $line) {
 | `headers` | les en-têtes du fichier |
 | `newColumns` | les `NewColumn` : les en-têtes que la correspondance rejouée ne nomme pas, avec la colonne devinée et les premières valeurs |
 | `goneHeaders` | les en-têtes que la correspondance rejouée nomme et qui manquent au fichier |
-| `fingerprint` | un SHA-256 du profil, de la correspondance, des en-têtes, de la ligne, de l'action, des valeurs et des changements de chaque ligne, et de chaque refus |
+| `total` | le `TotalCheck` d'un profil qui a un `Total` : la somme calculée sur les lignes écrites, le total annoncé, la ligne du total ; `difference()`, `matches()` |
+| `fingerprint` | un SHA-256 du profil, de la correspondance, des en-têtes, de la ligne, de l'action, des valeurs, des changements, des colonnes inconnues et de l'origine de chaque ligne, de chaque refus et du total |
 | `creates()`, `updates()`, `refusals()` | les décomptes |
 | `unchanged()` | les mises à jour qui ne changent rien, quand la cible donne les valeurs de ses enregistrements |
-| `preview()` | chaque ligne qui n'est pas vide, dans l'ordre du fichier, sous forme de `PreviewLine` : ligne, action, erreurs, changements |
+| `preview()` | chaque ligne qui n'est pas vide, dans l'ordre du fichier, sous forme de `PreviewLine` : ligne, action, erreurs, changements, colonnes inconnues, origine |
 | `describe($error)` | la phrase anglaise d'une erreur, avec l'en-tête de sa colonne |
 
 Une `PlannedRow` contient sa ligne physique, son action, sa `NaturalKey`, les valeurs des colonnes en correspondance
 par nom, la ligne de la ligne du fichier vers laquelle pointe chacune de ses références (`dependsOn`), ses cellules
-telles qu'écrites, et, pour une mise à jour, ses `changes`.
+telles qu'écrites, pour une mise à jour ses `changes`, les colonnes dont la cellule dit la valeur inconnue (`unknown`),
+et, d'une source combinée, son `origin` : le fichier, la ligne et le groupe d'où elle vient.
 
 ## Les raisons
 
@@ -95,6 +97,8 @@ fichier, et la ligne de l'autre ligne en cause. La valeur d'une `Reason` est un 
 | `reference-rejected` | une référence à une ligne du fichier qui est refusée, dont la ligne est donnée |
 | `date-order` | une date de fin antérieure à sa date de début ; le détail nomme la colonne de début |
 | `refused-by-target` | une ligne que la cible a refusée, avec les propres mots de la cible |
+| `unknown` | une cellule marquée inconnue dans une colonne obligatoire |
+| `second-total` | une ligne de total après la première, dont la ligne est donnée |
 
 ## Écrire
 
@@ -126,7 +130,8 @@ Le fichier contient, pour chaque ligne refusée, sa ligne dans le fichier import
 (`import_errors`, chacune sous la forme `Header: reason`, séparées par ` | `), puis ses cellules sous les en-têtes du
 fichier. La personne corrige les cellules et importe de nouveau le fichier avec le même profil : les deux premières
 colonnes ne correspondent à aucune colonne et sont ignorées. Sans `$result->rejections`, le fichier contient les refus
-du plan.
+du plan. Pour une ligne d'une source combinée, `import_line` est son origine — `stock-levis.csv:3`,
+`2 [Lévis]` — plutôt que son numéro dans la source combinée.
 
 ```csv
 import_line,import_errors,Email,First name,Last name

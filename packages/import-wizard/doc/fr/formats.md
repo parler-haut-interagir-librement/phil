@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7ee261167d06b2c4d12bbfc1ccf996f2571327470a6b192b7439153a75c59d16 -->
+<!-- phil-dev source-sha256=db7aab89862d022d37eb656b8cf94072602c8ea30a070c65e23914c90f76e081 -->
 # Formats
 
 ## Le CSV lu
@@ -42,6 +42,42 @@ cellules, 50 Mio ; 8 Mio de Windows-1252 convertis en UTF-8, 55 Mio. Jusqu'à la
 courtes atteignait 137 Mio, au-delà des 128 Mio qu'a souvent un processus PHP. Donnez au processus qui lit les imports
 au moins 128 Mio avec les limites par défaut, ou resserrez-les aux fichiers attendus, comme le font les profils
 des [fichiers de questions](question-files.md) : un questionnaire lit 1 Mio, 300 lignes et 32 cellules par ligne.
+
+## Classeurs
+
+`SpreadsheetRowSource` lit une feuille d'un classeur XLSX ou ODS par `phil/spreadsheet`, un paquet suggéré à exiger à
+côté : `SpreadsheetRowSource::xlsx($path, $sheet)` lit la première feuille, ou celle nommée, d'un fichier XLSX ; le
+constructeur prend tout `SpreadsheetReader`. Chaque cellule est lue comme le texte que lit un profil : un nombre entier
+par ses chiffres, une date en `YYYY-MM-DD`, une date et une heure en `YYYY-MM-DD HH:MM:SS`, oui et non en `1` et `0`.
+La ligne d'une rangée est son numéro dans la feuille, et l'en-tête est la première rangée qui n'est pas vide.
+
+La feuille est lue en entier une fois quand la source est créée, dans les mêmes `SourceLimits` qu'un fichier CSV — ses
+octets, ses lignes, ses colonnes et ses cellules —, puis de nouveau par `rows()`, une rangée à la fois : le fichier ne
+doit pas changer entre les deux. Les `ReadLimits` du lecteur bornent l'archive. Un fichier illisible, une feuille
+absente ou une feuille sans en-tête est refusé avec `SourceRefused`.
+
+## Plusieurs fichiers
+
+`StackedRowSource` lit plusieurs fichiers comme un seul, jusqu'à 32 : le stock de deux dépôts, chacun dans son
+fichier. Chaque `SourceFile` a un nom et peut donner à chacune de ses lignes les mêmes cellules — le dépôt dont parle
+un fichier, quand le fichier ne le dit pas :
+
+```php
+use Phil\ImportWizard\Source\SourceFile;
+use Phil\ImportWizard\Source\StackedRowSource;
+
+$source = new StackedRowSource([
+    new SourceFile('stock-quebec.csv', CsvRowSource::fromFile($quebec), ['Dépôt' => 'Québec']),
+    new SourceFile('stock-levis.csv', CsvRowSource::fromFile($levis), ['Dépôt' => 'Lévis']),
+]);
+```
+
+Les en-têtes sont réunis : deux en-têtes qui se replient pareil sont une seule colonne, quel que soit leur ordre dans
+chaque fichier. Les lignes de chaque fichier suivent celles du fichier d'avant, numérotées de nouveau ; l'`origin` de
+chaque ligne, une `RowOrigin`, garde le nom de son fichier et sa ligne dans celui-ci, pour que l'aperçu et le fichier
+des lignes refusées pointent vers le fichier à corriger — `stock-levis.csv:3`. Un fichier qui a déjà un en-tête que
+nomment ses cellules données, deux fichiers du même nom, ou plus de colonnes réunies que `SourceLimits::$maxColumns`
+sont refusés avec `SourceRefused`.
 
 ## Le CSV écrit
 

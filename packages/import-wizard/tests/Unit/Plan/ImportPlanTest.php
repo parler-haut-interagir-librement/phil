@@ -182,8 +182,9 @@ final class ImportPlanTest extends TestCase
         $expected = hash('sha256', json_encode([
             LmsProfiles::people()->withMapping($mapping)->toArray(),
             ['Email'],
-            [[2, 'create', ['n' => '12', 'ok' => '1', 'on' => '2026-11-19', 'none' => null, 'name' => 'x'], null], [4, 'update', [], [['name', 'y', null]]]],
-            [[3, [['email', 'not-an-email', 2]]]],
+            [[2, 'create', ['n' => '12', 'ok' => '1', 'on' => '2026-11-19', 'none' => null, 'name' => 'x'], null, [], null], [4, 'update', [], [['name', 'y', null]], [], null]],
+            [[3, [['email', 'not-an-email', 2]], null]],
+            null,
         ], \JSON_THROW_ON_ERROR));
 
         self::assertSame($expected, $plan->fingerprint);

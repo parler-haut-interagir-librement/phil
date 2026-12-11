@@ -11,7 +11,8 @@ use Phil\ImportWizard\Plan\RowRejection;
 
 /**
  * The rows refused, as a CSV file to correct and import again: two columns first, the line of each row in the file
- * imported and its errors, one per cell, then the headers and cells of the file as they were written. Imported again
+ * imported — for a row of a combined source, its file, line and group — and its errors, one per cell, then the headers
+ * and cells of the file as they were written. Imported again
  * with the same profile, the two first columns map to nothing and are ignored.
  */
 final class RejectedRowsFile
@@ -34,7 +35,7 @@ final class RejectedRowsFile
 
         foreach ($rejections ?? $plan->rejections as $rejection) {
             $errors = implode(' | ', array_map($plan->describe(...), $rejection->errors));
-            $rows[] = [(string) $rejection->line, $errors, ...array_pad($rejection->cells, $width, '')];
+            $rows[] = [$rejection->origin?->describe() ?? (string) $rejection->line, $errors, ...array_pad($rejection->cells, $width, '')];
         }
 
         return CsvWriter::write($rows, $dialect);
