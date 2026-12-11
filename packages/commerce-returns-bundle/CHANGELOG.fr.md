@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a81f16a3426bdc1c5ed1c19c0b3f5d23f4b7f56d8dcd66d9e14c39bd021c2270 -->
+<!-- phil-dev source-sha256=4245561667f0e804aba84fb765155ee62d555716598329af95e2ec00570e05c4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,8 +9,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.1-alpha. Rien ne change au schéma : la raison de la boutique est gardée dans le JSON
-des lignes d'un retour, et un retour sans reçu sous le numéro de commande `no-receipt:` suivi du client.
+La prochaine version est la 0.2.1-alpha.
+
+Rien ne change au schéma : la raison de la boutique est gardée dans le JSON des lignes d'un retour, et un retour sans
+reçu sous le numéro de commande `no-receipt:` suivi du client.
 
 ### Ajouté
 

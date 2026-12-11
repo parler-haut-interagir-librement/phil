@@ -11,6 +11,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Changed
 
 - Accepts `phil/safe-http` 0.4, the minor version its main branch opens, as well as 0.3.
+- Requires `phil/identity-provider-bundle` 0.6.0-alpha, released beside this version; earlier versions are no longer
+  accepted.
 
 ## 0.2.0-alpha - 2026-12-08
 

@@ -8,8 +8,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.1-alpha. Nothing changes in the schema: the shop's reason is kept in the JSON of a return's
-lines, and a return without a receipt under the order number `no-receipt:` and the customer.
+The next version is 0.2.1-alpha.
+
+Nothing changes in the schema: the shop's reason is kept in the JSON of a return's lines, and a return without a
+receipt under the order number `no-receipt:` and the customer.
 
 ### Added
 
