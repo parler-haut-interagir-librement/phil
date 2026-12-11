@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c4920d5048e262bb9697b161f1bb7bcc28d4342aeff49d8e99ce8af0c73c18e9 -->
+<!-- phil-dev source-sha256=7fe3a51b365ccc77fb49522c7a185c628f088073f481cb46c21e6bf448e8ecfd -->
 # Configuration
 
 Chaque clé de `phil_backup`, avec sa valeur par défaut :
@@ -14,6 +14,7 @@ phil_backup:
     key: null                                   # '%env(PHIL_BACKUP_KEY)%'; required unless allow_unencrypted
     allow_unencrypted: false                    # true, backups without a key are written in clear; with a key, older ones in clear are read
     media: {}                                   # { uploads: '%kernel.project_dir%/public/uploads' }
+    require_media_manifest: false               # true, a media archive without a manifest (phil/backup 0.1) is refused
     rotation: { last: 0, daily: 0, weekly: 0, monthly: 0 }
     restore:
         production_environments: [prod]
@@ -39,6 +40,7 @@ phil_backup:
 | `key` | chaîne ou null | `null` | La clé de sauvegarde, 32 octets aléatoires en base64 ; lue lorsqu'une commande en a besoin pour la première fois, ce qui permet une variable d'environnement. Exigée sauf si `allow_unencrypted` est vrai. |
 | `allow_unencrypted` | booléen | `false` | Si les sauvegardes peuvent être écrites en clair lorsque `key` est null. Une clé, lorsqu'elle est donnée, est toujours utilisée, et une sauvegarde en clair est alors refusée par `phil:backup:restore` et `phil:backup:verify` — quiconque peut écrire dans le stockage des sauvegardes aurait pu l'y déposer — sauf si cette option est vraie, pour les sauvegardes écrites avant la clé. |
 | `media` | table d'un nom vers un répertoire | `{}` | Les répertoires de médias sauvegardés à côté de la base de données, chacun sous un nom formé de lettres, de chiffres, de `-` et de `_`. |
+| `require_media_manifest` | booléen | `false` | Si `phil:backup:restore` et `phil:backup:verify` refusent une archive des médias écrite avant l'arrivée des manifestes, par phil/backup 0.1 : sans manifeste, un fichier remplacé ou supprimé depuis ne peut pas être reconnu. À activer une fois que tous les jeux gardés ont été écrits par phil/backup 0.2.0-alpha ou une version plus récente. |
 | `rotation.last`, `daily`, `weekly`, `monthly` | entiers, 0 ou plus | `0` | Le nombre de jeux que garde chaque règle après chaque `phil:backup:create` ; tous à zéro, chaque jeu est gardé. Voir la rotation de phil/backup (`doc/rotation.md` de ce paquet). |
 | `restore.production_environments` | liste de chaînes | `[prod]` | Les environnements du noyau dans lesquels une restauration exige `PHIL_BACKUP_ALLOW_PRODUCTION_RESTORE` ; voir [restore-protection.md](restore-protection.md). |
 | `restore.keep_before_restore` | entier, 1 ou plus | `3` | Le nombre de jeux étiquetés `before-restore` gardés une fois une restauration réussie ; les plus anciens sont supprimés. |
@@ -54,7 +56,7 @@ phil_backup:
 |---|---|---|---|
 | `Phil\BackupBundle\Infrastructure\Process\ProcessCommandRunner` | — | privé | À partir de `binaries`, de `timeout`, de `warn_after` et de `grace_period`, avec le service `logger` sur le canal `backup` et le service `event_dispatcher` lorsqu'ils existent. |
 | `phil_backup.database_client` | `DatabaseClient` | privé | Construit par `DatabaseClients::forConnection()` à partir de `connection` et de l'exécuteur (`PhilBackupBundle::DATABASE_CLIENT`). |
-| `Phil\Backup\Storage\BackupDirectory`, `Phil\Backup\Media\MediaArchive` | — | privé | À partir de `directory` et de `media`. |
+| `Phil\Backup\Storage\BackupDirectory`, `Phil\Backup\Media\MediaArchive` | — | privé | À partir de `directory`, de `media` et de `require_media_manifest`. |
 | `Phil\Backup\Encryption\BackupKey`, `BackupCipher` | — | privé | Seulement avec une `key` : `BackupKey::fromBase64()` de la clé, et le chiffreur qui l'utilise. |
 | `Phil\Backup\Rotation\RotationPolicy` | — | privé | Seulement lorsqu'une règle est supérieure à zéro. |
 | `Phil\Backup\Restore\RestoreGuard` | — | privé | À partir de `%kernel.environment%` et de `restore.production_environments`. |

@@ -39,6 +39,13 @@ the inventory names it, so that 80 files listed and one removed give `files` 79,
 and `inventoried()` 80. A file still there that cannot be read is another matter: the backup fails with
 `The media file /srv/shop/public/uploads/poster.jpg is there but cannot be read.`
 
+**A directory removed while the archive is written** is noted and skipped the same way. Each directory is listed
+before it is archived: one gone between the listing of its parent and its own is left out, with whatever it held, and
+the manifest keeps its path with a trailing slash, `vanished uploads/2025/`. Its files were never listed, so it counts
+for none in `inventoried()`. A directory gone before it could even be told from a file is noted as a file, without the
+slash. A configured directory removed before it is listed is archived empty, as one that does not exist yet, and one
+still there that cannot be listed fails the backup.
+
 The tree is walked one directory at a time, as the archive is written: only the names of the directories being
 walked are held in memory, never the whole tree, so the memory an archive takes follows the size of the directories
 on the way, not the number of files in the store.
@@ -81,7 +88,7 @@ file is kept with it, for the manifest.
 
 The last entry of an archive, `.phil-manifest`, lists what `write()` found: a header line, `phil-media-manifest 1`,
 then one line per file in the order written, `file <SHA-256> <path>` for a file archived and `vanished <path>` for one
-removed before it could be read. A path escapes `%`, line feed and carriage return as `%25`, `%0A` and `%0D`, as
+removed before it could be read, or a directory removed before it could be listed, its path ending with a slash. A path escapes `%`, line feed and carriage return as `%25`, `%0A` and `%0D`, as
 BagIt manifests do, so that one line always holds one path. Its name cannot be a media name, which holds no dot.
 
 `verify()`, and so `extract()` and a restore, compare the files the archive holds with it before anything is written,
@@ -99,8 +106,17 @@ whose lines do not follow the format, is refused too. The manifest stays in the 
 a gap against what was there the night of the backup.
 
 `MediaInventory` gives `files`, the files archived, `vanished`, the paths removed while the archive was written, and
-`inventoried()`, the two together. An archive written before manifests existed is read without one: `manifest` is
-false, and nothing is known of the files that vanished from it.
+`inventoried()`, the files archived and the files removed, directories aside. An archive written before manifests
+existed is read without one: `manifest` is false, and nothing is known of the files that vanished from it. To refuse
+such an archive at the test and the restore, give `requireManifest: true`:
+
+```php
+new MediaArchive(['uploads' => '/srv/shop/public/uploads'], requireManifest: true);
+```
+
+`verify()`, `extract()` and a restore then fail before anything is written, with
+`The media archive … holds no manifest: written by an earlier release, it cannot show that no file was replaced or
+removed, and this configuration requires one.` Turn it on once every set kept was written by 0.2.0-alpha or later.
 
 ## The tar format
 

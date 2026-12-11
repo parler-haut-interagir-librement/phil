@@ -10,7 +10,7 @@ use Phil\Backup\Exception\BackupFailed;
 /**
  * The manifest that ends a media archive, `.phil-manifest`: a header line, then one line per file listed when the
  * archive was written, in the order written — `file <SHA-256> <path>` for a file archived, `vanished <path>` for one
- * removed after its directory was listed, before it could be read. A path escapes `%`, line feed and carriage return
+ * removed after its directory was listed, before it could be read, the path of a directory ending with a slash. A path escapes `%`, line feed and carriage return
  * as `%25`, `%0A` and `%0D`, as BagIt manifests do, so that one line holds one path whatever its bytes.
  *
  * Written, it waits in a temporary stream that spills to a file past 2 MiB; read, it is compared line by line with
@@ -157,6 +157,14 @@ final class MediaManifest
             implode('; ', \array_slice($mismatches, 0, self::NAMED_MISMATCHES)),
             $more > 0 ? \sprintf('; and %d more', $more) : '',
         ));
+    }
+
+    /**
+     * The refusal of an archive without a manifest where one is required.
+     */
+    public static function required(string $archive): BackupFailed
+    {
+        return BackupFailed::because(\sprintf('The media archive %s holds no manifest: written by an earlier release, it cannot show that no file was replaced or removed, and this configuration requires one.', $archive));
     }
 
     /**

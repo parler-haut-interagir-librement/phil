@@ -23,6 +23,13 @@ The next version is 0.2.0-alpha.
   `BackupSet::$mediaInventory` gives for the set `create()` returns and `Verification::$mediaInventory` at the restore
   test. A file still there that cannot be read fails the backup with its own message,
   `The media file … is there but cannot be read.`
+- A media directory removed while the archive is written, between the listing of its parent and its own, is left out
+  and noted the same way, its path ending with a slash, `vanished uploads/2025/`, instead of failing the backup; it
+  counts for no file in `inventoried()`. Each directory is listed before it is archived, so the archive never holds a
+  directory that vanished. A configured directory removed before it is listed is archived empty.
+- `MediaArchive` takes `requireManifest` as its second argument, false by default: true, `verify()`, `extract()`, a
+  restore and a restore test refuse an archive written before manifests, which cannot show that no file was replaced
+  or removed.
 - `TarWriter::addFile()` and the new `addStream()` give the SHA-256 of the content written, read back from the archive;
   `TarReader::read()` gives its visitor a digest function too, and its copy function also copies into a stream.
 

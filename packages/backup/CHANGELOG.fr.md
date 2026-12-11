@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=767e153950dad1681460ac33796573275f79bfc59885b23626e78d189b8cfcfc -->
+<!-- phil-dev source-sha256=9c2f6898dd402c40bbc1e94173e806ac5914932597074ceabdc9f1b4924bb674 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -25,6 +25,14 @@ La prochaine version est la 0.2.0-alpha.
   `inventoried()`), que `BackupSet::$mediaInventory` donne pour le jeu que retourne `create()` et
   `Verification::$mediaInventory` au test de restauration. Un fichier toujours là qui ne peut pas être lu fait échouer
   la sauvegarde avec son propre message, `The media file … is there but cannot be read.`
+- Un répertoire de médias supprimé pendant l'écriture de l'archive, entre la liste de son parent et la sienne, est
+  laissé de côté et noté de la même façon, son chemin finissant par une barre oblique, `vanished uploads/2025/`, au
+  lieu de faire échouer la sauvegarde ; il ne compte pour aucun fichier dans `inventoried()`. Chaque répertoire est
+  listé avant d'être archivé : l'archive ne contient jamais un répertoire disparu. Un répertoire configuré supprimé
+  avant d'être listé est archivé vide.
+- `MediaArchive` prend `requireManifest` en deuxième argument, faux par défaut : vrai, `verify()`, `extract()`, une
+  restauration et un test de restauration refusent une archive écrite avant l'arrivée des manifestes, qui ne peut pas
+  montrer qu'aucun fichier n'a été remplacé ni supprimé.
 - `TarWriter::addFile()` et la nouvelle `addStream()` donnent le SHA-256 du contenu écrit, relu dans l'archive ;
   `TarReader::read()` donne aussi à son visiteur une fonction d'empreinte, et sa fonction de copie copie aussi dans un
   flux.

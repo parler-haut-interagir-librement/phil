@@ -11,6 +11,7 @@ use Phil\Backup\Exception\InvalidBackupValue;
 use Phil\Backup\Media\MediaArchive;
 use Phil\Backup\Media\MediaInventory;
 use Phil\Backup\Media\MediaManifest;
+use Phil\Backup\Media\MediaTree;
 use Phil\Backup\Media\TarEntry;
 use Phil\Backup\Media\TarReader;
 use Phil\Backup\Media\TarWriter;
@@ -24,6 +25,7 @@ use RecursiveIteratorIterator;
 use SplFileInfo;
 
 require_once __DIR__.'/../Fixture/stat.php';
+require_once __DIR__.'/../Fixture/scandir.php';
 
 /**
  * Named media directories archived and written back, elsewhere, without leaving them.
@@ -35,6 +37,7 @@ require_once __DIR__.'/../Fixture/stat.php';
 #[CoversClass(MediaArchive::class)]
 #[CoversClass(MediaInventory::class)]
 #[CoversClass(MediaManifest::class)]
+#[CoversClass(MediaTree::class)]
 final class MediaArchiveTest extends TestCase
 {
     private string $directory;
@@ -476,6 +479,90 @@ final class MediaArchiveTest extends TestCase
             $this->manifest($this->directory.'/media.tar'),
         );
         self::assertEquals($inventory, $archive->verify($this->directory.'/media.tar'), 'The archive keeps what vanished.');
+    }
+
+    #[RunInSeparateProcess]
+    public function testADirectoryRemovedWhileTheTreeIsArchivedIsNotedAndSkipped(): void
+    {
+        $source = $this->directory.'/source';
+        $other = $this->directory.'/other';
+
+        foreach (['early', 'gone/inner'] as $directory) {
+            mkdir($source.'/'.$directory, 0o755, true);
+        }
+
+        mkdir($other);
+
+        foreach (['a.pdf', 'early/x.pdf', 'gone/y.pdf', 'gone/inner/w.pdf', 'z.pdf'] as $file) {
+            file_put_contents($source.'/'.$file, $file);
+        }
+
+        Vanishing::$beforeStat = static function (string $path) use ($source): void {
+            if ($source.'/a.pdf' === $path) {
+                Files::remove($source.'/early');
+            }
+        };
+        Vanishing::$beforeScandir = static function (string $path) use ($source, $other): void {
+            if (\in_array($path, [$source.'/gone', $other], true)) {
+                Files::remove($path);
+            }
+        };
+
+        $archive = new MediaArchive(['media' => $source, 'other' => $other]);
+        $inventory = $archive->write($this->directory.'/media.tar');
+
+        self::assertEquals(new MediaInventory(2, ['media/early', 'media/gone/']), $inventory, 'One gone before its kind was known, as a file; one between its listing and its own, as a directory.');
+        self::assertSame(3, $inventory->inventoried(), 'A directory that vanished counts for nothing.');
+        self::assertSame(
+            "phil-media-manifest 1\nfile ".hash('sha256', 'a.pdf')." media/a.pdf\nvanished media/early\nvanished media/gone/\nfile ".hash('sha256', 'z.pdf')." media/z.pdf\n",
+            $this->manifest($this->directory.'/media.tar'),
+        );
+
+        $names = [];
+        new TarReader($this->directory.'/media.tar')->read(static function (TarEntry $entry) use (&$names): void {
+            $names[] = $entry->name;
+        });
+        self::assertSame(['media/', 'media/a.pdf', 'media/z.pdf', 'other/', MediaManifest::NAME], $names, 'A directory removed before its listing is archived empty.');
+        self::assertEquals($inventory, $archive->verify($this->directory.'/media.tar'), 'The archive keeps what vanished.');
+
+        $target = $this->directory.'/target';
+        mkdir($target.'/stale', 0o755, true);
+        file_put_contents($target.'/stale/old.pdf', 'old');
+        Vanishing::$beforeScandir = static function (string $path) use ($target): void {
+            if ($target.'/stale' === $path) {
+                Files::remove($path);
+            }
+        };
+
+        self::assertSame(0, new MediaArchive(['media' => $target, 'other' => $this->directory.'/target-other'])->prune($this->directory.'/media.tar'), 'A directory removed while it is pruned leaves nothing to prune.');
+        self::assertDirectoryDoesNotExist($target.'/stale');
+    }
+
+    public function testAnArchiveWithoutAManifestIsRefusedWhenOneIsRequired(): void
+    {
+        file_put_contents($this->directory.'/a', 'a');
+        $writer = TarWriter::create($this->directory.'/media.tar');
+        $writer->addDirectory('media', 0o755, 0);
+        $writer->addFile('media/a', $this->directory.'/a', 0o644, 0);
+        $writer->close();
+
+        self::assertEquals(new MediaInventory(1, [], false), new MediaArchive(['media' => $this->directory.'/target'])->verify($this->directory.'/media.tar'), 'Read by default.');
+
+        $archive = new MediaArchive(['media' => $this->directory.'/target'], requireManifest: true);
+
+        foreach (['verify' => $archive->verify(...), 'extract' => $archive->extract(...)] as $method => $read) {
+            try {
+                $read($this->directory.'/media.tar');
+                self::fail($method);
+            } catch (BackupFailed $backupFailed) {
+                self::assertSame(\sprintf('The media archive %s/media.tar holds no manifest: written by an earlier release, it cannot show that no file was replaced or removed, and this configuration requires one.', $this->directory), $backupFailed->getMessage());
+            }
+        }
+
+        self::assertDirectoryDoesNotExist($this->directory.'/target', 'Nothing is written.');
+
+        $archive->write($this->directory.'/new.tar');
+        self::assertEquals(new MediaInventory(0), $archive->verify($this->directory.'/new.tar'), 'An archive with its manifest passes.');
     }
 
     public function testAFileStillThereThatCannotBeReadFailsTheArchive(): void

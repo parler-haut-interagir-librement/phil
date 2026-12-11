@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ce41867217ce4dfa2c07ed50bf5a384a32f96740eabc54db538ac768806a2f33 -->
+<!-- phil-dev source-sha256=d16e5bec76e71ca4099e8d3e071ed21ba669b77b833ab2b2f05f850091e32a5e -->
 # Commandes
 
 ## `phil:backup:create`
@@ -26,8 +26,12 @@ The expired backup shop-20261031-031500 is removed.
 ```
 
 Un fichier de médias supprimé après le listage de son répertoire, avant d'avoir pu être lu, est laissé hors de
-l'archive et nommé, et le compte dit combien des fichiers inventoriés l'archive contient. Un fichier toujours là mais
-illisible fait échouer la sauvegarde.
+l'archive et nommé, et le compte dit combien des fichiers inventoriés l'archive contient. Un répertoire supprimé avant
+d'avoir pu être listé est laissé de côté avec ses fichiers et nommé de la même façon, `The media directory uploads/2025
+was removed while the archive was written; the backup does not hold it.` ; ses fichiers, jamais listés, ne sont pas
+dans le compte. Les dix premiers chemins supprimés sont nommés et le reste compté,
+`And 2 more removed while the archive was written.` Un fichier ou un répertoire toujours là mais illisible fait
+échouer la sauvegarde.
 
 Un échec — un outil absent, une base de données qui refuse la connexion, un répertoire où l'on ne peut pas écrire — est
 affiché, et la commande se termine avec `1` ; aucun fichier du jeu raté ne reste.
@@ -89,9 +93,10 @@ The media archive of shop-20261107-031500 reads whole: 1283 of 1284 inventoried 
 The media file uploads/flyer.pdf was removed while the archive was written; the backup does not hold it.
 ```
 
-Les fichiers que l'archive dit supprimés pendant son écriture sont nommés de nouveau. Une archive écrite par
-phil/backup avant la 0.2.0-alpha n'a pas de manifeste : la commande donne son nombre de fichiers et dit qu'elle ne peut
-pas savoir lesquels ont été supprimés.
+Les fichiers et répertoires que l'archive dit supprimés pendant son écriture sont nommés de nouveau, dix au plus, le
+reste compté. Une archive écrite par phil/backup avant la 0.2.0-alpha n'a pas de manifeste : la commande donne son
+nombre de fichiers et dit qu'elle ne peut pas savoir lesquels ont été supprimés, ou, avec
+`require_media_manifest: true`, la refuse et sort avec `1`.
 
 Une sauvegarde SQLite est restaurée dans un fichier temporaire et passe `PRAGMA integrity_check`. La sauvegarde d'un
 serveur est restaurée dans `verify.database` ; sans cette base, la commande le signale et teste le reste. Un échec se
