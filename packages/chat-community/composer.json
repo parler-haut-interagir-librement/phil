@@ -1,0 +1,54 @@
+{
+    "name": "phil/chat-community",
+    "description": "Links a community to a chat service, Discord first: linked roles, mapped server roles, one-way mirrored events, announcements that ping no one by default.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "chat",
+        "community",
+        "discord",
+        "linked-roles",
+        "scheduled-events",
+        "notifier"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-mbstring": "*",
+        "psr/clock": "^1.0",
+        "psr/log": "^3.0",
+        "symfony/discord-notifier": "^8.2",
+        "symfony/http-client-contracts": "^3.8",
+        "symfony/notifier": "^8.2"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.4",
+        "symfony/clock": "^8.2",
+        "symfony/http-client": "^8.2"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\ChatCommunity\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\ChatCommunity\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}
