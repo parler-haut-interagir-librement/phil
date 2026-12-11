@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dcd826b4c57f34438d8a24fa1cd916d3e0b4d65762014bb9685668733585d077 -->
+<!-- phil-dev source-sha256=cb7fc5e7a094e21e60e0d27924d12546fb71cdd8b79df270b4906f2fb8a163e7 -->
 # Dépouillement
 
 Une `CountingMethod` lit les bulletins une seule fois, dans leur ordre, et retourne un `Result` :
@@ -62,6 +62,16 @@ place, et une option qui bat toutes les autres — le gagnant de Condorcet, quan
 est le nombre d'options qu'une option bat. Deux options dont aucune ne bat l'autre peuvent se trouver à des places
 différentes, quand d'autres options battent l'une et pas l'autre.
 
+## Le dépouillement anti-pluralité
+
+`AntiPlurality`, nommée `anti_plurality`, dépouille les bulletins classés par leurs dernières places : l'option que le
+moins de bulletins mettent en dernier vient en premier, une option acceptable pour le plus grand nombre, comme le fait
+`anti_plurality` de pref-voting. Un classement complet donne une dernière place à sa dernière option ; un classement qui
+laisse de côté une seule option met celle-ci en dernier ; un classement plus court ne dit pas quelle option est la
+dernière et n'en donne aucune, mais il compte parmi les bulletins. Le score est le nombre de dernières places, et les
+options à égalité partagent leur place pour que le groupe tranche : neuf personnes classent trois thèmes, cinq mettent
+« narration » en dernier, trois « dialogue » et une « décor », et le choix est « décor ».
+
 ## Le dépouillement d'une échelle
 
 `ScaleCount`, nommé `scale`, dépouille les notes d'une échelle et en est la méthode par défaut. Le score d'une note est
@@ -83,7 +93,7 @@ groupes sont des entiers exacts ; arrondir le score revient à l'affichage.
 
 | Méthode | Temps | Mémoire |
 |---|---|---|
-| `choices`, `borda`, `scale`, `nps` | une passe, proportionnelle aux choix | les scores |
+| `choices`, `borda`, `anti_plurality`, `scale`, `nps` | une passe, proportionnelle aux choix | les scores |
 | `instant_runoff` | une passe pour regrouper, puis une passe sur les classements distincts à chaque tour | les classements distincts |
 | `schulze` | une passe pour regrouper, les paires de chaque classement distinct, puis le cube du nombre d'options | les classements distincts et deux tableaux carrés |
 

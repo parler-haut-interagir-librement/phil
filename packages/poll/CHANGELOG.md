@@ -6,6 +6,14 @@ All notable changes to `phil/poll` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- `AntiPlurality`, named `anti_plurality`, on ranked ballots: the option fewest ballots put last comes first, ties
+  sharing their place. A complete ranking, or one that leaves out a single option, gives a last place; a shorter one
+  gives none. `CountingMethods::defaults()` holds it.
+
 ## 0.1.1-alpha - 2026-11-15
 
 ### Added

@@ -7,7 +7,7 @@ twice — and the checks of a ballot, with their messages; the count of choices,
 runoff, with its majority, its transfers, its exhausted ballots, its ties broken by the latest round where the tied
 options differ and then by the declared order, and its tie of every option; the Borda count; the Schulze method on
 the example of its author, on a cycle, on partial rankings and on two options neither of which beats the other; the
-places shared by tied options; and the registry of methods.
+anti-plurality count, with its complete, one-short and shorter rankings; the places shared by tied options; and the registry of methods.
 
 From the monorepo root:
 

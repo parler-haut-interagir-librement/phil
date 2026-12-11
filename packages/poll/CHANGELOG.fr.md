@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=160f2549f5ae3d84c183ad7ccddd29c3c54348c14e205f32f96f55a4f3ef8492 -->
+<!-- phil-dev source-sha256=f2e56de38895f867891a9b95af44b8edf9d5e962dfceddf3283684d737a7a6b1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/poll` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- `AntiPlurality`, nommée `anti_plurality`, sur les bulletins classés : l'option que le moins de bulletins mettent en
+  dernier vient en premier, les ex æquo partageant leur place. Un classement complet, ou qui laisse de côté une seule
+  option, donne une dernière place ; un classement plus court n'en donne aucune. `CountingMethods::defaults()` la
+  contient.
 
 ## 0.1.1-alpha - 2026-11-15
 
