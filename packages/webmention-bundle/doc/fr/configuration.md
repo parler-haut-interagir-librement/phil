@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e49afb4ac8c7cb79a0f31e6dae1a46bc2c12d9b48e1b5aa754549b17b83cb005 -->
+<!-- phil-dev source-sha256=35aa16c9229ca2091ac9e72761822cda818f49cf1ffd0f509bf21ee194353ae6 -->
 # Configuration
 
 La configuration du bundle vit sous `phil_webmention` :
@@ -12,12 +12,15 @@ phil_webmention:
     approve_all: false
     max_due: 1000
     max_targets: 50
+    retention_days: 30
     advertise: true
     user_agent: 'PhilWebmention/0.1'
     timeout: 5.0
     max_bytes: 1048576
     store: doctrine
     connection: default
+    comments:
+        subjects: null
 ```
 
 | Option | Défaut | Ce qu'elle fait |
@@ -28,9 +31,13 @@ phil_webmention:
 | `approve_all` | `false` | Montre toute mention vérifiée tout de suite, pour un site qui modère après coup. |
 | `max_due` | `1000` | Combien de mentions peuvent attendre leur vérification ; au-delà, le point de réception répond `429` avec `Retry-After`. |
 | `max_targets` | `50` | Combien de cibles `Sender::sendFor()` prévient, au plus, pour un contenu et sa version précédente. |
+| `retention_days` | `30` | Combien de jours, au moins 1, une mention rejetée ou disparue est gardée avant que `phil:webmention:purge` l'efface. |
 | `advertise` | `true` | Nomme le point de réception par un en-tête `Link` sur les pages HTML réussies de `hosts`. |
 | `user_agent` | `PhilWebmention/0.1` | Le `User-Agent` des lectures et des envois. |
 | `timeout` | `5.0` | Combien de secondes, de 0,1 à 60, un autre site peut rester muet ; une lecture entière dure au plus le double. |
 | `max_bytes` | `1048576` | Combien d'octets d'une page sont lus, de 1 Kio à 64 Mio ; une page plus longue est lue jusque-là. |
 | `store` | `doctrine` | Où les mentions sont gardées : `doctrine`, ou `memory` pour les tests. |
 | `connection` | `default` | La connexion Doctrine DBAL de la table. |
+| `comments.subjects` | `null` | Le service, un `Infrastructure\Comments\CommentSubjects`, qui nomme la ressource d'une page : ses réponses montrées deviennent des commentaires de `phil/comments-bundle`, dont le bundle doit être inscrit. `null` les garde comme mentions. |
+
+Avec `phil/moderation-bundle` inscrit, rien de plus à configurer : une mention retenue attend dans sa file.

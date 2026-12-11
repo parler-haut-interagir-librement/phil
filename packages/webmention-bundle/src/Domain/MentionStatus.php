@@ -33,4 +33,13 @@ enum MentionStatus: string
     {
         return self::Approved === $this || self::Refused === $this;
     }
+
+    /**
+     * Whether nothing of the mention is shown nor waits: its verification rejected it, or its page is gone. The purge
+     * erases it once the retention is past.
+     */
+    public function isDiscarded(): bool
+    {
+        return self::Rejected === $this || self::Gone === $this;
+    }
 }

@@ -101,4 +101,33 @@ abstract class MentionStoreContract extends TestCase
         self::assertNotNull($store->find(str_repeat('b', 32)));
         self::assertSame(1, $store->countDue());
     }
+
+    public function testTheDiscardedMentionsPastTheMomentArePurged(): void
+    {
+        $store = $this->store();
+        $old = '2026-11-01 10:00:00';
+        $mention = static fn (string $letter, string $time = '2026-11-01 10:00:00'): Mention => Web::mention('https://source.example/'.$letter, id: str_repeat($letter, 32), time: $time);
+
+        $store->save($mention('a')->unreachable());
+        $store->save($mention('b')->unlinked(true, Web::at('2026-11-20 10:00:00')));
+        $store->save($mention('c')->unreachable()->resent());
+        $store->save($mention('d')->verified(MentionKind::Mention, null, '', null, false, Web::at($old)));
+        $store->save($mention('e')->decided(false));
+        $store->save($mention('f', '2026-11-10 00:00:00')->unreachable());
+        $store->save($mention('9')->unlinked(true, Web::at('2026-11-05 10:00:00')));
+        $store->save($mention('8', '2026-11-15 10:00:00')->unreachable());
+        $store->save($mention('7')->unlinked(false, Web::at('2026-11-10 00:00:00')));
+
+        self::assertSame(2, $store->purge(Web::at('2026-11-10 00:00:00')));
+        self::assertNull($store->find(str_repeat('a', 32)));
+        self::assertNull($store->find(str_repeat('9', 32)));
+
+        foreach (['b', 'c', 'd', 'e', 'f', '8', '7'] as $kept) {
+            self::assertNotNull($store->find(str_repeat($kept, 32)), $kept);
+        }
+
+        self::assertSame(0, $store->purge(Web::at('2026-11-10 00:00:00')));
+        self::assertSame(4, $store->purge(Web::at('2026-12-01 00:00:00')));
+        self::assertNotNull($store->find(str_repeat('c', 32)));
+    }
 }

@@ -76,6 +76,13 @@ final class ValuesTest extends TestCase
         self::assertSame([MentionStatus::Approved, MentionStatus::Refused], array_values($decided));
     }
 
+    public function testOnlyARejectedOrGoneMentionIsDiscarded(): void
+    {
+        $discarded = array_filter(MentionStatus::cases(), static fn (MentionStatus $status): bool => $status->isDiscarded());
+
+        self::assertSame([MentionStatus::Rejected, MentionStatus::Gone], array_values($discarded));
+    }
+
     public function testTheReasonsOfARefusal(): void
     {
         self::assertSame('The parameter "source" is missing.', MentionRefused::missing('source')->getMessage());

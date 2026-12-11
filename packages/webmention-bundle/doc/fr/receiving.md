@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ce7d6e2fbdeaf5f1c7c12e204f1c692b5ff34c1fa50dc22ff4bb9e6e962ad409 -->
+<!-- phil-dev source-sha256=116f867013c80e935bfbcfcac5cc499937e0c4bccc3f0f12ea2c1be6618c2e79 -->
 # Réception
 
 ## Le point de réception
@@ -43,7 +43,8 @@ Les faits viennent du premier `h-entry` de la page, et de lui seul :
 
 | Fait | Lu dans |
 |---|---|
-| Genre | Le premier lien `u-in-reply-to`, `u-like-of`, `u-repost-of` ou `u-bookmark-of` vers la cible : réponse, mention j'aime, partage, signet ; une simple mention sinon |
+| Genre | Le premier lien `u-in-reply-to`, `u-like-of`, `u-repost-of` ou `u-bookmark-of` vers la cible : réponse, mention j'aime, partage, signet ; une réponse quand l'entrée répond à une autre page ; une simple mention sinon |
+| Parent | Le premier `u-in-reply-to` qui n'est ni la cible ni la page elle-même : la réponse à laquelle celle-ci répond, comme un commentaire d'un fil que Bridgy relaie |
 | Auteur | Son `p-author` : le `p-name` et l'`u-url` d'un `h-card`, ou le texte et le lien de la propriété elle-même ; jamais un autre `h-card` de la page, qui peut être celui d'une autre personne |
 | Extrait | Son `e-content` ou `p-content`, sinon son `p-summary`, sinon son `p-name`, en texte, 500 caractères au plus |
 | Date | Son `dt-published`, son `datetime` ou son texte, quand c'est une date ISO 8601 |
@@ -57,6 +58,7 @@ photo n'est pas gardée.
 | Appel | Fait |
 |---|---|
 | `Mentions::shownFor($target)` | Les mentions approuvées d'une page, la plus ancienne reçue d'abord |
+| `Mentions::threadsFor($target)` | Les mêmes mentions en fils : chaque `MentionThread` tient une mention et les réponses qui lui répondent |
 | `Mentions::held($limit)` | Les mentions qui attendent un modérateur |
 | `Mentions::decide($id, true)` / `decide($id, false)` | Approuve ou refuse une mention ; les vérifications suivantes gardent la décision |
 | `Mentions::forget($id)` | Efface une mention, avec le nom et l'adresse de son auteur |
@@ -65,6 +67,57 @@ Un gabarit montre ce qu'il veut d'une `Mention` : `kind`, `author->name`, `autho
 `source`. Chaque texte est brut : laissez Twig l'échapper. Un lien vers la source ou l'auteur devrait porter
 `rel="nofollow ugc"`.
 
-`forget()` laisse la même source renvoyer sa mention ; un modérateur qui ne veut jamais la montrer la refuse plutôt. Une
-mention disparue ou rejetée reste dans la table jusqu'à ce qu'elle soit effacée : une application qui ne les garde
-qu'un temps les efface selon un calendrier.
+`forget()` laisse la même source renvoyer sa mention ; un modérateur qui ne veut jamais la montrer la refuse plutôt.
+
+## Les fils
+
+Une réponse dont le parent est la page d'une autre mention montrée de la même cible est montrée sous elle, quel que soit
+l'ordre de leur arrivée : `threadsFor()` reconstruit les fils à chaque appel, si bien qu'une réponse reçue avant son
+parent le rejoint dès que le parent est montré. D'ici là, et tant que son parent est retenu, refusé ou disparu, la
+réponse reste seule. Chaque mention paraît une fois, même dans un cycle de réponses, qui commence à la plus ancienne.
+
+## La purge
+
+Une mention rejetée ou disparue garde l'adresse, et peut-être le nom, de quelqu'un qui n'a jamais demandé à être montré
+ici. `phil:webmention:purge`, ou `Retention::purge()`, efface celles dont la dernière vérification — ou la réception,
+quand aucune n'a lu leur source — est plus vieille que `retention_days`, 30 par défaut, comme la Loi 25 du Québec le
+demande des renseignements personnels dont la fin est accomplie. Une mention retenue, montrée ou refusée n'est jamais
+purgée, ni une renvoyée et due. Lancez-la chaque jour :
+
+```sh
+bin/console phil:webmention:purge
+```
+
+## Les événements
+
+Quand un répartiteur d'événements est inscrit, `Verifier` et `Mentions` annoncent chaque changement qui franchit une
+ligne, une fois :
+
+| Événement | Quand |
+|---|---|
+| `MentionHeld` | Une mention commence à attendre un modérateur |
+| `MentionShown` | Une mention devient montrée : approuvée à sa vérification, ou par un modérateur |
+| `MentionWithdrawn` | Une mention montrée cesse de l'être : refusée, disparue ou effacée ; l'événement la tient telle qu'elle était montrée |
+
+## Avec phil/moderation-bundle
+
+Quand `PhilModerationBundle` est inscrit, les mentions sont sa cible `webmention` : chaque mention retenue attend dans
+sa file unique, déposée comme le bac à sable dépose le premier message d'un membre, et la file montre d'où elle vient et
+son extrait. L'approuver ou la rétablir la montre ; la masquer ou la retirer la refuse, si bien que la même source qui
+la renvoie reste cachée. Une mention rejetée ou disparue n'existe plus pour la file.
+
+## Avec phil/comments-bundle
+
+Quand `PhilCommentsBundle` est inscrit et que `comments.subjects` nomme un `CommentSubjects`, chaque réponse montrée
+devient un commentaire de la ressource que ce service donne à sa page, par l'auteur `webmention:<id de la mention>` : son
+extrait, puis l'adresse de sa source. Les mentions j'aime, les partages, les signets et les simples mentions restent des
+mentions.
+
+- Une réponse à une réponse déjà copiée lui répond dans le même fil ; sinon, elle ouvre un fil sur la page.
+- Quand un parent arrive après ses réponses, leurs commentaires passent dans son fil : chaque réponse paraît une fois.
+- Une réponse retirée voit son commentaire supprimé.
+
+La `CommentPolicy` de l'application doit laisser les auteurs `webmention` commenter ces ressources ; un refus est
+journalisé en avertissement et la réponse reste une mention. `MentionAuthors::name()` donne le nom que son
+`AuthorDirectory` montre pour eux. Un commentaire garde l'extrait de la réponse au moment où elle a été montrée : une
+vérification plus tardive ne le modifie pas.

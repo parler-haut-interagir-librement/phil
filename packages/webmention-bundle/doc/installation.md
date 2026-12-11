@@ -45,3 +45,11 @@ bin/console phil:webmention:verify --limit=50
 
 A mention waits for this command before it can be shown. The worker that runs it should be the one that may reach
 other sites: the endpoint itself never does.
+
+## The purge
+
+`phil:webmention:purge` erases the rejected and gone mentions older than `retention_days`. Run it once a day:
+
+```sh
+bin/console phil:webmention:purge
+```

@@ -1,0 +1,2 @@
+h
+<article class="h-entry"><a class="u-in-reply-to" href="https://other.example/notes/9#c1">parent</a> <a class="u-in-reply-to" href="https://example.com/post">post</a><p class="e-content">Re</p></article>

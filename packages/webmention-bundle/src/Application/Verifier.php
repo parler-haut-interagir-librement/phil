@@ -23,6 +23,8 @@ use Psr\Clock\ClockInterface;
  * - 2xx without a link to the target: rejected, or gone when it was verified before.
  * - 2xx with a link: the facts of its h-entry are kept, and the approval policy says whether it is shown or held,
  *   unless a moderator decided already.
+ *
+ * A mention that starts waiting for a moderator, becomes shown or stops being shown is told by MentionEvents.
  */
 final readonly class Verifier
 {
@@ -33,6 +35,7 @@ final readonly class Verifier
         private SafeHttpClient $client,
         private ApprovalPolicy $approval,
         private ClockInterface $clock,
+        private MentionEvents $events = new MentionEvents(),
     ) {
     }
 
@@ -60,6 +63,7 @@ final readonly class Verifier
     {
         $verified = $this->read($mention);
         $this->store->save($verified);
+        $this->events->dispatch($mention, $verified);
 
         return $verified;
     }
@@ -88,6 +92,6 @@ final readonly class Verifier
 
         $facts = $page->facts($mention->target);
 
-        return $mention->verified($facts->kind, $facts->author, $facts->content, $facts->published, $this->approval->approves($mention), $this->clock->now());
+        return $mention->verified($facts->kind, $facts->author, $facts->content, $facts->published, $this->approval->approves($mention), $this->clock->now(), $facts->replyTo);
     }
 }

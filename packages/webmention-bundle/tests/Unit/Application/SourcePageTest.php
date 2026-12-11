@@ -173,4 +173,49 @@ final class SourcePageTest extends TestCase
         self::assertNull(Addresses::resolve('mailto:a@example.com', Web::url(Web::SOURCE), true));
         self::assertSame('https://example.com/post', Addresses::withoutFragment(Web::url('https://example.com/post#a#b')));
     }
+
+    public function testAReplyToAnotherReplyNamesItsParent(): void
+    {
+        $facts = $this->page('<div class="h-entry"><a class="u-in-reply-to" href="https://example.com/post">post</a> <a class="u-in-reply-to" href="/notes/0#c2">parent</a> <a href="https://example.com/post">post</a></div>')->facts(Web::url(Web::TARGET));
+
+        self::assertSame(MentionKind::Reply, $facts->kind);
+        self::assertSame('https://source.example/notes/0#c2', $facts->replyTo?->toString());
+    }
+
+    public function testAnEntryAnsweringAnotherPageIsAReply(): void
+    {
+        $facts = $this->page('<div class="h-entry"><a class="u-in-reply-to" href="https://other.example/notes/9">parent</a> <a href="https://example.com/post">post</a></div>')->facts(Web::url(Web::TARGET));
+
+        self::assertSame(MentionKind::Reply, $facts->kind);
+        self::assertSame('https://other.example/notes/9', $facts->replyTo?->toString());
+    }
+
+    public function testALinkToTheTargetSaysMoreThanTheParent(): void
+    {
+        $facts = $this->page('<div class="h-entry"><a class="u-in-reply-to" href="https://other.example/notes/9">parent</a> <a class="u-like-of" href="https://example.com/post">post</a></div>')->facts(Web::url(Web::TARGET));
+
+        self::assertSame(MentionKind::Like, $facts->kind);
+        self::assertSame('https://other.example/notes/9', $facts->replyTo?->toString());
+    }
+
+    #[TestWith(['<a class="u-in-reply-to" href="https://example.com/post#comments">post</a>', MentionKind::Reply])]
+    #[TestWith(['<a class="u-in-reply-to" href="https://source.example/notes/1#top">itself</a>', MentionKind::Mention])]
+    #[TestWith(['<a class="u-in-reply-to" href="http://10.0.0.1/">private</a>', MentionKind::Mention])]
+    #[TestWith(['<a class="u-in-reply-to" href="http://localhost/notes">local</a>', MentionKind::Mention])]
+    #[TestWith(['<a class="u-in-reply-to">no address</a>', MentionKind::Mention])]
+    #[TestWith(['<a class="u-repost-of" href="https://other.example/notes/9">repost</a>', MentionKind::Mention])]
+    public function testThereIsNoParent(string $link, MentionKind $kind): void
+    {
+        $facts = $this->page('<div class="h-entry">'.$link.' <a href="https://example.com/post">post</a></div>')->facts(Web::url(Web::TARGET));
+
+        self::assertNull($facts->replyTo);
+        self::assertSame($kind, $facts->kind);
+    }
+
+    public function testTheFirstParentIsKept(): void
+    {
+        $facts = $this->page('<div class="h-entry"><a class="u-in-reply-to" href="http://10.0.0.1/">private</a><a class="u-in-reply-to" href="https://other.example/1">one</a><a class="u-in-reply-to" href="https://other.example/2">two</a></div>')->facts(Web::url(Web::TARGET));
+
+        self::assertSame('https://other.example/1', $facts->replyTo?->toString());
+    }
 }
