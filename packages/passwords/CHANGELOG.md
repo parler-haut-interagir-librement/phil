@@ -12,6 +12,9 @@ The next version is 0.4.0-alpha.
 
 ### Added
 
+- The labels of the five scores, `score.0` to `score.4` in the `phil_passwords` domain, and how to show the strength in
+  the browser with the `password-strength` recipe of Symfony UX 3.9 as a hint, never as a gate: its entropy is not the
+  estimator's score.
 - `bin/import-common-passwords.php` replaces the dictionary of common passwords with the first 3 000 distinct entries
   of a measured list of SecLists (MIT), in the order of the breaches, with the commit, the copyright line and the
   licence of SecLists ([data](doc/data.md)).

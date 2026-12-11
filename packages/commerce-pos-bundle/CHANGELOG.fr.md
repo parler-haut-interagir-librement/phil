@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=18de54dc52a7575f5e830fa02de8142c43e637ec6092fd9e6113062eb3ad2993 -->
+<!-- phil-dev source-sha256=83b46d61f1dd5241b2da974c6879807da3c35a3040d6f7399501ffc8d6f50fcf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)

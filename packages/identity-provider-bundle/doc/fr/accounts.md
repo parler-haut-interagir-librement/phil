@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cbffd50246e4cf853e80f50ee20930ec8f66f382767fdeb9a80a05a22cf2f276 -->
+<!-- phil-dev source-sha256=8aab41be0d91f0b11b54f1c3c95b35f7262a4361f4738bf910a5fd3e92c9def6 -->
 # Comptes et mots de passe
 
 ## Comptes
@@ -210,6 +210,12 @@ compte comptant parmi les premières hypothèses de l'attaquant, et, avec `passw
 Passwords, interrogé par k-anonymat. Une source de fuites qui ne répond pas ne fait pas refuser le mot de passe. Les
 raisons reviennent sous forme de clés de traduction : `password.too_short`, `password.too_long`, `password.too_weak`,
 `password.breached`.
+
+Pour montrer la force pendant la saisie, surchargez `account/register.html.twig`, `account/reset.html.twig` et
+`account/account.html.twig` et enveloppez le champ dans la recette `password-strength` du kit commun du Symfony UX
+Toolkit, comme [`phil/passwords` le montre](../../../passwords/doc/fr/strength.md#dans-le-navigateur) : le `low` de la
+jauge réglé sur `password.min_score`, et aucun `minScore`. La recette suit l'entropie de symfony/validator, pas
+l'estimateur que le bundle vérifie : sa note n'est qu'une indication, et le serveur reste juge.
 
 Les mots de passe sont hachés par le hacheur de mots de passe de Symfony Security : le bundle préconfigure `sodium` —
 Argon2id — pour `AccountUser`, et l'application peut l'ajuster dans `security.password_hashers`.

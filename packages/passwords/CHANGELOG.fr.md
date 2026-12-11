@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b924dddc92590e60902f36d9cf62ae78fe602cd6e1a03058c99eadc497e62eb8 -->
+<!-- phil-dev source-sha256=c8c92879b7657586c89a503b0bea828867b19052b5706dcfbd5a0bde82404ffd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,9 @@ La prochaine version est la 0.4.0-alpha.
 
 ### Ajouté
 
+- Les libellés des cinq notes, `score.0` à `score.4` dans le domaine `phil_passwords`, et la façon de montrer la force
+  dans le navigateur avec la recette `password-strength` de Symfony UX 3.9, comme indication et jamais comme barrière :
+  son entropie n'est pas la note de l'estimateur.
 - `bin/import-common-passwords.php` remplace le dictionnaire des mots de passe courants par les 3 000 premières
   entrées distinctes d'une liste mesurée de SecLists (MIT), dans l'ordre des fuites, avec le commit, la ligne de droit
   d'auteur et la licence de SecLists ([données](doc/fr/data.md)).

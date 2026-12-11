@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=26ecfb961e492a6eb78461a48dab928620864d010e7f832860a34b464b6a5342 -->
+<!-- phil-dev source-sha256=a1fdc13a94dcc48d833627eb2e5be7a08ed22590a5040961848e6fb07d9568ce -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,14 +9,19 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+### Sécurité
+
+- Exige Symfony UX 3.9 (`symfony/ux-twig-component`), pour son durcissement des requêtes auxquelles les composants
+  répondent ; les versions antérieures ne sont plus acceptées.
+
+## Non publié
+
 La prochaine version est la 0.1.3-alpha.
 
 Documentation seulement.
 
 ### Sécurité
 
-- Exige Symfony UX 3.9 (`symfony/ux-twig-component`), pour son durcissement des requêtes auxquelles les composants
-  répondent ; les versions antérieures ne sont plus acceptées.
 - [Le temps réel](doc/fr/integrations.md#temps-réel) demande un hub Mercure 1.1.7 ou plus récent, ou FrankenPHP 1.14.1
   ou plus récent pour son hub intégré : cette version corrige treize failles du hub, dont cinq élevées, qu'aucune version
   du bundle ni de ses dépendances ne referme.

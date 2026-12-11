@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0569f474ed290faab2217353c994ce3a35db748743356b31e2730a3efcddb6d6 -->
+<!-- phil-dev source-sha256=118518814498a165c69c82bc2bf7a121c24366830fd4e81d7130dfac23d6590f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,13 +9,18 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.2-alpha.
-
 ### Sécurité
 
 - Exige Symfony UX 3.9 (`symfony/stimulus-bundle`, `symfony/ux-leaflet-map`, `symfony/ux-map`,
   `symfony/ux-twig-component`), pour son durcissement des requêtes auxquelles les composants répondent ; les versions
   antérieures ne sont plus acceptées.
+
+## Non publié
+
+La prochaine version est la 0.2.2-alpha.
+
+### Sécurité
+
 - Exige `phil/geo` 0.1.2-alpha, dont les messages ne nomment plus l'adresse IP cherchée ; les versions antérieures ne
   sont plus acceptées.
 

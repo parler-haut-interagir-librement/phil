@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=983a201e16101a413035487e79d9094c99a75d13cea523169151e7341778ecb0 -->
+<!-- phil-dev source-sha256=6740a4945870e51add87f161820b25c8d75621e05427b0f47b927b279d845125 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Exige Symfony UX 3.9 (`symfony/ux-toolkit`, `symfony/ux-twig-component`), pour son durcissement des requêtes
   auxquelles les composants répondent ; les versions antérieures ne sont plus acceptées.
+
+## Non publié
+
+### Sécurité
+
 - Exige `phil/markup` 0.3.2-alpha, qui borne la taille des tableaux qu'il rend ; les versions antérieures ne sont plus
   acceptées.
 

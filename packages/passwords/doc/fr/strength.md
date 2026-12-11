@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ba73c4ddf60fa6ffdb46a224e04dcfd1c6b9c9d47088d4e3da4bb6604b809e2e -->
+<!-- phil-dev source-sha256=3fc6f7278fd089a476daa6ad261cc78c8b18103b96feb0bbb1baba226b252df5 -->
 # Estimer la robustesse
 
 ## L'estimation
@@ -81,6 +81,27 @@ Les données de l'utilisateur deviennent un dictionnaire à part, `user_inputs`,
 et ses parties de trois caractères ou plus découpées sur `@` et les espaces, et en suites de lettres et de chiffres.
 Jusqu'à 32 données sont gardées, chacune coupée à 64 caractères. Un mot de passe construit sur elles reçoit
 l'avertissement `UserInput`.
+
+## Dans le navigateur
+
+La recette `password-strength` du kit commun du Symfony UX Toolkit (3.9) note un mot de passe pendant la saisie et
+dessine une jauge et un libellé de 0 à 4. Sa note n'est pas celle de `StrengthEstimator` : elle suit l'entropie de la
+contrainte `PasswordStrength` de symfony/validator, qui demande 60 bits pour une note de 1, si bien qu'un mot de passe
+de huit caractères que l'estimateur juge `Fair` peut s'afficher comme très faible. Servez-vous-en comme d'une
+indication à côté du champ, jamais comme d'une barrière : laissez son `minScore` vide, pour que le navigateur ne refuse
+jamais un mot de passe que le serveur accepte, et gardez `MinimumStrength` sur le serveur.
+
+```twig
+<div data-controller="password-strength"
+     data-password-strength-labels-value="{{ ['score.0', 'score.1', 'score.2', 'score.3', 'score.4']|map(k => k|trans({}, 'phil_passwords'))|json_encode }}">
+    {{ form_row(form.plainPassword, {attr: {'data-password-strength-target': 'input', autocomplete: 'new-password'}}) }}
+    <meter data-password-strength-target="meter" min="0" max="4" low="2" optimum="4" aria-hidden="true"></meter>
+    <p data-password-strength-target="label" aria-live="polite"></p>
+</div>
+```
+
+Donnez au `low` de la jauge le `minScore` de `MinimumStrength`, pour qu'elle passe au rouge là où le serveur refuserait.
+La recette s'installe par `php bin/console ux:install password-strength --kit=common`.
 
 ## Bornes
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1b527449c476767c650d7a2e79f438cfd118cde61b9722950a9f585c0fc65f94 -->
+<!-- phil-dev source-sha256=d6d006e8ca8797511e104cfb94356564d30edef7ffec0c94052c750d6e67c358 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,12 +9,17 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.0-alpha.
-
 ### Sécurité
 
 - Exige Symfony UX 3.9 (`symfony/stimulus-bundle`, `symfony/ux-twig-component`), pour son durcissement des requêtes
   auxquelles les composants répondent ; les versions antérieures ne sont plus acceptées.
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Sécurité
+
 - Exige `phil/markup` 0.3.2-alpha, qui borne la taille des tableaux qu'il rend ; les versions antérieures ne sont plus
   acceptées.
 

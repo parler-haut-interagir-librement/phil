@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f5a025ef7849b83c83f62b067da6bc6038c36617d3935ebef2844468329cf0e2 -->
+<!-- phil-dev source-sha256=560b1b5a4a52097cb602ccec4b61ad0009eec08fdcb70d5bc600cda3455fda0c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Exige Symfony UX 3.9 (`symfony/ux-twig-component`), pour son durcissement des requêtes auxquelles les composants
   répondent ; les versions antérieures ne sont plus acceptées.
+
+## Non publié
+
+### Sécurité
+
 - Exige `phil/qr-code` 0.1.2-alpha, qui vérifie les adresses d'un contenu courriel avec `phil/email-address` ; les
   versions antérieures ne sont plus acceptées.
 

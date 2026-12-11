@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1e330ffa0498b8d55d00cd3631bfeaea3c19ff3dd65c5090111d5a1ac61e4a3e -->
+<!-- phil-dev source-sha256=5f18faf3034eba8215045c7a8e341900454b6b70d575444ee7a3ce5cd742d8e4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,12 +9,17 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.4-alpha.
-
 ### Sécurité
 
 - Exige Symfony UX 3.9 (`symfony/ux-twig-component`), pour son durcissement des requêtes auxquelles les composants
   répondent ; les versions antérieures ne sont plus acceptées.
+
+## Non publié
+
+La prochaine version est la 0.1.4-alpha.
+
+### Sécurité
+
 - Exige `phil/ip-anonymizer` 0.1.1-alpha, qui ne laisse plus passer l'adresse IPv4 d'un client par une adresse 6to4,
   Teredo ou NAT64 ; les versions antérieures ne sont plus acceptées.
 - Exige `phil/error-tracking` 0.1.2-alpha, qui n'accepte plus les versions de `phil/ip-anonymizer` antérieures à son

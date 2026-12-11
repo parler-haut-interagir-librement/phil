@@ -202,6 +202,12 @@ attacker's first guesses, and, with `password.breach_check`, be absent from Pwne
 breach source that does not answer does not refuse the password. The reasons go back as translation keys:
 `password.too_short`, `password.too_long`, `password.too_weak`, `password.breached`.
 
+To show the strength while it is typed, override `account/register.html.twig`, `account/reset.html.twig` and
+`account/account.html.twig` and wrap the field in the `password-strength` recipe of the common kit of the Symfony UX
+Toolkit, as [`phil/passwords` shows](../../passwords/doc/strength.md#in-the-browser): the meter's `low` set to
+`password.min_score`, and no `minScore`. The recipe follows the entropy of symfony/validator, not the estimator the
+bundle checks, so its score is only a hint; the server stays the judge.
+
 Passwords are hashed by the password hasher of Symfony Security: the bundle prepends `sodium` — Argon2id — for
 `AccountUser`, and the application may tune it in `security.password_hashers`.
 

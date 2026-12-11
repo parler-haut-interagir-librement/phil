@@ -78,6 +78,27 @@ The user inputs become a dictionary of their own, `user_inputs`, ranked in their
 three characters or more split on `@` and whitespace and into runs of letters and digits. Up to 32 inputs are kept,
 each cut to 64 characters. A password built on them gets the warning `UserInput`.
 
+## In the browser
+
+The `password-strength` recipe of the common kit of the Symfony UX Toolkit (3.9) rates a password as it is typed and
+draws a meter and a label from 0 to 4. Its score is not the one of `StrengthEstimator`: it follows the entropy of the
+`PasswordStrength` constraint of symfony/validator, which needs 60 bits for a score of 1, so an eight-character
+password that the estimator calls `Fair` may read as very weak. Use it as a hint beside the field, never as a gate:
+leave its `minScore` unset, so the browser never refuses a password the server accepts, and keep `MinimumStrength` on
+the server.
+
+```twig
+<div data-controller="password-strength"
+     data-password-strength-labels-value="{{ ['score.0', 'score.1', 'score.2', 'score.3', 'score.4']|map(k => k|trans({}, 'phil_passwords'))|json_encode }}">
+    {{ form_row(form.plainPassword, {attr: {'data-password-strength-target': 'input', autocomplete: 'new-password'}}) }}
+    <meter data-password-strength-target="meter" min="0" max="4" low="2" optimum="4" aria-hidden="true"></meter>
+    <p data-password-strength-target="label" aria-live="polite"></p>
+</div>
+```
+
+Set the meter's `low` to the `minScore` of `MinimumStrength`, so that it turns from red where the server would refuse.
+The recipe is installed with `php bin/console ux:install password-strength --kit=common`.
+
 ## Bounds
 
 | Bound | Value | Why |
