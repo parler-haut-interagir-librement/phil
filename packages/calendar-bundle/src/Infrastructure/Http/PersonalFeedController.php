@@ -9,6 +9,7 @@ use Phil\CalendarBundle\Application\PersonalCalendar;
 use Phil\CalendarBundle\Application\PersonalFeeds;
 use Phil\CalendarBundle\Domain\ValueObject\Member;
 use Phil\CalendarBundle\Domain\ValueObject\Occurrence;
+use Phil\CalendarBundle\Domain\ValueObject\Reminder;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -24,11 +25,15 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final readonly class PersonalFeedController
 {
+    /**
+     * @param list<Reminder> $reminders the reminders of every occurrence
+     */
     public function __construct(
         private PersonalFeeds $feeds,
         private PersonalCalendar $calendar,
         private ClockInterface $clock,
         private ?string $name = null,
+        private array $reminders = [],
     ) {
     }
 
@@ -42,7 +47,7 @@ final readonly class PersonalFeedController
 
         $now = $this->clock->now();
         $occurrences = $this->calendar->occurrences($member, $now->modify('-1 month'), $now->modify('+1 year'));
-        $tag = hash('xxh128', implode("\n", [$this->name ?? '', ...array_map(static fn (Occurrence $occurrence): string => \sprintf('%s:%d', $occurrence->id(), $occurrence->event->version()), $occurrences)]));
+        $tag = hash('xxh128', implode("\n", [$this->name ?? '', ...array_map(static fn (Reminder $reminder): string => $reminder->trigger(), $this->reminders), ...array_map(static fn (Occurrence $occurrence): string => \sprintf('%s:%d', $occurrence->id(), $occurrence->event->version()), $occurrences)]));
 
         $unchanged = $this->private(new Response());
         $unchanged->setEtag($tag);
@@ -51,7 +56,7 @@ final readonly class PersonalFeedController
             return $unchanged;
         }
 
-        $response = $this->private(new Response(ICalendar::ofOccurrences($occurrences, $now, name: $this->name), Response::HTTP_OK, [
+        $response = $this->private(new Response(ICalendar::ofOccurrences($occurrences, $now, name: $this->name, reminders: $this->reminders), Response::HTTP_OK, [
             'Content-Type' => ICalendar::MEDIA_TYPE.'; charset=utf-8',
             'Content-Disposition' => 'inline; filename=calendar.ics',
         ]));

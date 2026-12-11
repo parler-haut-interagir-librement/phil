@@ -6,6 +6,7 @@ namespace Phil\CalendarBundle\Infrastructure\Http;
 
 use Phil\CalendarBundle\Application\Calendar;
 use Phil\CalendarBundle\Domain\Model\Event;
+use Phil\CalendarBundle\Domain\ValueObject\Reminder;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -17,14 +18,19 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * Calendars poll the address: the answer carries an entity tag made of the events it holds and their versions, and a
  * client or a shared cache that sends it back is answered `304 Not Modified` without the file being written. The file
- * changes when an event is changed, or enters or leaves the year.
+ * changes when an event is changed, or enters or leaves the year, or when the name or the reminders are configured
+ * otherwise.
  */
 final readonly class CalendarFeedController
 {
+    /**
+     * @param list<Reminder> $reminders the reminders of every event
+     */
     public function __construct(
         private Calendar $calendar,
         private ClockInterface $clock,
         private ?string $name = null,
+        private array $reminders = [],
     ) {
     }
 
@@ -33,7 +39,7 @@ final readonly class CalendarFeedController
         $now = $this->clock->now();
         [$kind, $reference] = $this->host($request);
         $events = $this->calendar->events($now->modify('-1 month'), $now->modify('+1 year'), $kind, $reference, $this->tag($request));
-        $tag = hash('xxh128', implode("\n", [$this->name ?? '', ...array_map(static fn (Event $event): string => \sprintf('%s:%d', $event->id, $event->version()), $events)]));
+        $tag = hash('xxh128', implode("\n", [$this->name ?? '', ...array_map(static fn (Reminder $reminder): string => $reminder->trigger(), $this->reminders), ...array_map(static fn (Event $event): string => \sprintf('%s:%d', $event->id, $event->version()), $events)]));
 
         $unchanged = $this->cached(new Response(), $tag);
 
@@ -41,7 +47,7 @@ final readonly class CalendarFeedController
             return $unchanged;
         }
 
-        return $this->cached(new ICalendarResponse($events, $now, $this->name), $tag);
+        return $this->cached(new ICalendarResponse($events, $now, $this->name, reminders: $this->reminders), $tag);
     }
 
     /**

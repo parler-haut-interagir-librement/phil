@@ -73,6 +73,7 @@ $waitlists->reclaim($waitlist->id, 3); // the places taken back, at most those h
 | Call | When | Then |
 |---|---|---|
 | `accept($entryId)` | Before the deadline | `OfferAccepted`: the application gives the participant the places |
+| `extend($entryId, $deadline)` | Before the deadline | `OfferExtended`: the offer is held until the later deadline |
 | `decline($entryId)` | While the offer is held | The places go to the next entries |
 | `leave($entryId)` | Waiting or holding an offer | The places of an offer go to the next entries |
 | `lapseExpired()`, or `phil:waitlist:lapse` | After the deadline | The offer lapses, its places go to the next entries |
@@ -80,6 +81,16 @@ $waitlists->reclaim($waitlist->id, 3); // the places taken back, at most those h
 `accept()` and `decline()` refuse an entry that holds no offer, with `RefusalReason::NoOffer`; `accept()` refuses an
 offer whose deadline has come, with `RefusalReason::OfferExpired`, even before the command has lapsed it. An entry out
 of the list stays out: a lapsed offer does not put the entry back in line.
+
+`extend()` gives an entry more time — a participant who asked, a payment that is late — without its places ever going
+back to the list: the deadline moves under the list's lock, so the lapse due at the old deadline finds an offer still
+running and leaves it be. It refuses an entry without an offer with `RefusalReason::NoOffer`, an offer whose deadline
+has come with `RefusalReason::OfferExpired`, and a deadline that is not later than the current one with
+`InvalidWaitlist`:
+
+```php
+$waitlists->extend($entry->id, $entry->offerExpiresAt()->modify('+1 day'));
+```
 
 Accepting is where the waiting list ends and the application begins: the application listens to `OfferAccepted`, or
 acts after `accept()` returns, and gives the places — a registration confirmed, a ticket issued, an order allowed.
@@ -130,6 +141,7 @@ The services keep no state between requests: they are safe in a worker, such as 
 |---|---|
 | `EntryJoined` | An entry joined a list |
 | `PlaceOffered` | An entry was offered places, held until its deadline |
+| `OfferExtended` | An entry's offer was held until a later deadline |
 | `OfferAccepted` | An entry accepted its offer |
 | `OfferDeclined` | An entry declined its offer |
 | `OfferLapsed` | An offer's deadline passed without an answer |

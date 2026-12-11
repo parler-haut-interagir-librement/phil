@@ -10,7 +10,7 @@
 | `Infrastructure\DependencyInjection\CsrfProtectionPass` | Stops a container without CSRF protection. |
 | `Infrastructure\DependencyInjection\CredentialCatalogPass` | Turns the offline services off without a catalog named or tagged. |
 | `Infrastructure\Catalog\CredentialCatalogs` | The tagged catalogs asked together, in their order. |
-| `Infrastructure\Doctrine\DoctrineCheckInLedger` | The ledger in `phil_checkin_scan`; `configureSchema()`. |
+| `Infrastructure\Doctrine\DoctrineCheckInLedger` | The ledger in `phil_checkin_scan`; `admissionsOf()`, `configureSchema()`. |
 | `Infrastructure\Doctrine\CheckInSchemaListener` | Adds the table to the schema the ORM generates. |
 | `Infrastructure\Http\CheckinController` | The scan, manifest and synchronisation endpoints. |
 | `Infrastructure\Http\CheckinRequest` | Whether a request comes from the desk controller; `cookieName()`. |
@@ -33,6 +33,7 @@
 | `Phil\CheckinBundle\Infrastructure\Catalog\CredentialCatalogs` | The tagged catalogs asked together, when `catalog` is null and one is tagged. |
 | `Phil\Checkin\AdmissionPolicy` | The policy of `policy`. |
 | `Phil\Checkin\Contract\CheckInLedger` | Alias of the ledger of `store`. |
+| `Phil\Checkin\Contract\AdmissionHistory` | Alias of the ledger of `store` when it is `doctrine` or `memory`. |
 | `Phil\Checkin\Offline\OfflineSync` | With a catalog, named or tagged, only. |
 | `Phil\CheckinBundle\Infrastructure\Http\DeskConfig` | For the pages of the desk. |
 

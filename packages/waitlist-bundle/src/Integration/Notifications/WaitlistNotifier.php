@@ -10,13 +10,14 @@ use Phil\NotificationsBundle\Domain\ValueObject\SubjectReference;
 use Phil\WaitlistBundle\Domain\Contract\EntryRepository;
 use Phil\WaitlistBundle\Domain\Event\EntryJoined;
 use Phil\WaitlistBundle\Domain\Event\OfferAccepted;
+use Phil\WaitlistBundle\Domain\Event\OfferExtended;
 use Phil\WaitlistBundle\Domain\Event\OfferLapsed;
 use Phil\WaitlistBundle\Domain\Event\PlaceOffered;
 use Phil\WaitlistBundle\Domain\Model\Entry;
 
 /**
  * Tells an entry's participant what happened to it, through phil/notifications-bundle: a place offered, an offer
- * lapsed, and, when the application names their types, an entry joined or an offer accepted. Each notification is
+ * lapsed, and, when the application names their types, an entry joined, an offer extended or an offer accepted. Each notification is
  * about the entry, `waitlist_entry:<id>`, with the list's identifier as data: the application's subject resolver
  * writes what it says, such as the subject and the offer's deadline, when it is shown.
  *
@@ -38,7 +39,7 @@ final readonly class WaitlistNotifier
     ) {
     }
 
-    public function __invoke(EntryJoined|PlaceOffered|OfferAccepted|OfferLapsed $event): void
+    public function __invoke(EntryJoined|PlaceOffered|OfferExtended|OfferAccepted|OfferLapsed $event): void
     {
         $type = $this->types[$event::class] ?? null;
 
@@ -57,7 +58,8 @@ final readonly class WaitlistNotifier
             $entry->participant(),
             new SubjectReference(self::SUBJECT, $entry->id),
             ['waitlist' => $event->waitlistId],
-            dedupeKey: $type.':'.$entry->id,
+            // Each extension moves the deadline: its own key, so that a second one is not taken for the first.
+            dedupeKey: $type.':'.$entry->id.($event instanceof OfferExtended ? ':'.$entry->offerExpiresAt()?->getTimestamp() : ''),
         );
     }
 }

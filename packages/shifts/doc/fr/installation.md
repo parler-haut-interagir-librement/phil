@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=44995f6341f2eb4546098270e79d7278bbb5fcb02053e405d44c8ba751c8a842 -->
+<!-- phil-dev source-sha256=ffd83bb7cccd1e1917369b74df34b36ab155b7924de3193ab2763947ea5c3d20 -->
 # Installation
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, avec `ext-mbstring`.
+PHP 8.5 ou une version plus récente, avec `ext-mbstring`, et `phil/assignment`, qui attribue les quarts simultanés.
 
 ## Installer
 

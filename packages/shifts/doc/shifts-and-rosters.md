@@ -70,6 +70,27 @@ use Phil\Shifts\Hours\ServedHours;
 $roster = $roster->allocate(new FairAllocator(), ServedHours::held($otherRosters), $now);
 ```
 
+Simultaneous shifts — the stations of one time slot, each overlapping every other — are allocated together by
+`SimultaneousAllocation`, so that a volunteer interested in several gets one of them at most, and as many places as can
+be are filled: a volunteer interested in the bar and the desk goes to the bar when the desk has another taker. It is the
+minimum-cost flow of `phil/assignment`, each volunteer ranking the shifts in the order they expressed their interest:
+among the allocations that fill the most places, the one that gives each their earliest choices. When the interested
+outnumber the places, a draw from a seed of the shifts' identifiers says who is left out, the same for the same
+rosters; the minutes held are not weighed.
+
+```php
+use Phil\Shifts\Allocation\SimultaneousAllocation;
+use Phil\Shifts\Roster\Conflicts;
+
+$allocation = new SimultaneousAllocation(new Conflicts(restMinutes: 30));
+[$desk, $bar, $cloakroom] = $allocation->allocate([$desk, $bar, $cloakroom], $now);
+```
+
+The shifts are 1 to 20 distinct shifts in the `Interest` mode, still open, each overlapping every other as the
+`Conflicts` given tell, the rest they ask included; others are refused with `InvalidShift` or `ShiftRefused`. A
+volunteer already confirmed in one of them is not given another; those allocated stay interested in the others, which
+`Conflicts` tells apart.
+
 ## Conflicts
 
 `Conflicts` lists the shifts a volunteer holds that a new one would overlap: two fixed shifts whose windows meet, or

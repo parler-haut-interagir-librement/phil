@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a949256c0da50210a1ae8dbfbfa267bb4ce8fa8a747d997acebc7e3b70c44197 -->
+<!-- phil-dev source-sha256=f586f8309caef224afa2bdaa450240ca17de8e0bf330df7624efed226f014008 -->
 # Enregistrer les entrées
 
 ## Codes
@@ -54,6 +54,33 @@ script suit le même ordre.
 `Attendance` est la situation d'un titre d'accès : ses `entries`, si son détenteur est `inside`, `lastEntryAt`, et une
 `version` qui compte les admissions et les sorties inscrites. Un enregistrement `Admitted` ajoute une entrée et place le
 détenteur à l'intérieur ; un enregistrement `CheckedOut` le fait sortir ; un refus ne change rien.
+
+## Les passes de plusieurs jours
+
+Une passe de fin de semaine ou de festival fait entrer son détenteur plusieurs jours. `Report\PassReport` dit ce
+qu'elles sont devenues : les jours où chaque passe est entrée, combien sont entrées chaque jour, et combien sont
+entrées aucun jour, un, deux… ou tous les jours — qui a utilisé la passe entière, et qui aurait pu acheter une journée.
+
+```php
+use Phil\Checkin\Report\PassReport;
+
+$report = PassReport::of($passIds, ['2026-07-10', '2026-07-11', '2026-07-12'], new DateTimeZone('America/Toronto'), $ledger->admissionsOf($passIds));
+
+$report->daysByPass;         // ['P-1' => ['2026-07-10', '2026-07-12'], 'P-2' => [], …]
+$report->passesByDay();      // ['2026-07-10' => 412, …]
+$report->passesByDaysCome(); // [0 => 31, 1 => 120, 2 => 207, 3 => 642]
+$report->everyDay();         // the passes that came every day
+$report->never();            // those that never came
+$report->admissionsOutside;  // their admissions on no day of the report
+```
+
+Une passe est entrée un jour quand elle a été admise au moins une fois ce jour-là, à n'importe quel point de contrôle,
+dans le fuseau horaire donné — celui de l'événement, pour qu'une admission à 23 h 30 compte pour sa soirée. Une
+admission faite hors ligne compte comme le détenteur l'a vécue à la porte. Les refus, les sorties et les titres d'accès
+qui ne sont pas des passes sont laissés de côté. Les passes sont des identifiants de titres d'accès, y compris celles
+jamais lues ; les jours sont de 1 à 31 dates. Les enregistrements viennent d'un registre qui implémente
+`Contract\AdmissionHistory`, comme `InMemoryCheckInLedger` et le registre Doctrine de `phil/checkin-bundle`, ou de
+toute autre source.
 
 ## Le guichet
 

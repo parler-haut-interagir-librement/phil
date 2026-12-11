@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8dcb25eafb9694cb784f4b834c9ba27085571279bec004239f497b2974f6ac56 -->
+<!-- phil-dev source-sha256=356b914044f2432de456692ed54d5170985ff3fd555d295165925591bb744274 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,9 +9,16 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.1-alpha.
+La prochaine version est la 0.2.0-alpha.
 
-Développement seulement.
+### Ajouté
+
+- `Waitlists::extend()` garde une offre jusqu'à une échéance plus tardive, sous le verrou de la liste : l'entrée garde
+  ses places, et l'offre n'expire qu'à la nouvelle échéance, jamais à l'ancienne. Une entrée sans offre est refusée avec
+  `RefusalReason::NoOffer`, une offre dont l'échéance est venue avec `RefusalReason::OfferExpired`, une échéance qui
+  n'est pas plus tardive avec `InvalidWaitlist`. L'événement `OfferExtended` suit, et l'option
+  `notifications.extended` nomme son type de notification, nul par défaut ; chaque prolongation est une notification à
+  part.
 
 ### Modifié
 

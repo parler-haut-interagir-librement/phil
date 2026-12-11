@@ -24,6 +24,7 @@ use Phil\CalendarBundle\Domain\Choice\ChoiceSource;
 use Phil\CalendarBundle\Domain\Exception\InvalidEvent;
 use Phil\CalendarBundle\Domain\Model\Event;
 use Phil\CalendarBundle\Domain\ValueObject\Member;
+use Phil\CalendarBundle\Domain\ValueObject\Reminder;
 use Phil\CalendarBundle\Infrastructure\Form\CalendarChoiceType;
 use Phil\CalendarBundle\Infrastructure\Http\PersonalFeedController;
 use Phil\CalendarBundle\Infrastructure\Privacy\CalendarPrivacy;
@@ -138,6 +139,9 @@ final class PersonalFeedTest extends TestCase
         $named = (string) $controller->ics(new Request(), $secret)->getEtag();
         self::assertNotSame($named, (string) new PersonalFeedController($this->feeds, $this->personal, $this->clock)->ics(new Request(), $secret)->getEtag(), 'the name is in the tag');
         self::assertNotSame($named, (string) new PersonalFeedController($this->feeds, $this->personal, $this->clock, 'Autre')->ics(new Request(), $secret)->getEtag());
+        $reminded = new PersonalFeedController($this->feeds, $this->personal, $this->clock, 'Le Club', [Reminder::beforeEnd(10)])->ics(new Request(), $secret);
+        self::assertSame(4, substr_count((string) $reminded->getContent(), "TRIGGER;RELATED=END:-PT10M\r\n"), 'a reminder for each occurrence');
+        self::assertNotSame($named, (string) $reminded->getEtag(), 'the reminders are in the tag');
 
         // Revoked, unknown, malformed: not found, and private still.
         $this->feeds->revoke($this->ana);

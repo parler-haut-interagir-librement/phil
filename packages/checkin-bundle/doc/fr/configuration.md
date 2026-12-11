@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ec1e9f0c9eccc5d62d7ad622ea7d98cac301cb4432cd8cd030a2c5e88ba4f4e5 -->
+<!-- phil-dev source-sha256=74c022b65e7be8ba39984e449c0fa6236c3583a55b42ddd51dc0717c06450966 -->
 # Configuration
 
 ```yaml
@@ -29,7 +29,7 @@ phil_checkin:
 | Clé | Effet |
 |---|---|
 | `enabled` | Désactivé, chaque point de terminaison répond `{"error": "disabled"}` avec 404 ; les services existent encore pour l'usage propre de l'application. |
-| `store` | `doctrine` enregistre `DoctrineCheckInLedger` sur `connection`, et son écouteur de schéma quand l'ORM est installé. `memory` garde les enregistrements dans le processus, pour les tests. Toute autre valeur est l'identifiant de service du registre de l'application. Le registre a l'alias `CheckInLedger`. |
+| `store` | `doctrine` enregistre `DoctrineCheckInLedger` sur `connection`, et son écouteur de schéma quand l'ORM est installé. `memory` garde les enregistrements dans le processus, pour les tests. Toute autre valeur est l'identifiant de service du registre de l'application. Le registre a l'alias `CheckInLedger`, et `AdmissionHistory` pour `doctrine` et `memory`. |
 | `catalog` | Le catalogue des appareils hors ligne : il donne ses manifestes à `CheckpointDesks`, enregistre `OfflineSync`, ouvre les points de terminaison de manifeste et de synchronisation, et indique au contrôleur qu'il peut passer hors ligne. Nul, il interroge ensemble les services étiquetés `phil_checkin.credential_catalog`, que la configuration automatique étiquette ; sans aucun, les postes n'enregistrent qu'en ligne et ces points de terminaison répondent 404. |
 | `policy` | La `AdmissionPolicy` du poste, des manifestes et de la synchronisation. |
 | `rules` | La règle d'admission de chaque point de contrôle, ci-dessous. |

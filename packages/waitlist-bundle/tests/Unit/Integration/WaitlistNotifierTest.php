@@ -13,6 +13,7 @@ use Phil\NotificationsBundle\Application\NotificationType;
 use Phil\NotificationsBundle\Application\NotificationTypes;
 use Phil\WaitlistBundle\Domain\Event\EntryJoined;
 use Phil\WaitlistBundle\Domain\Event\OfferAccepted;
+use Phil\WaitlistBundle\Domain\Event\OfferExtended;
 use Phil\WaitlistBundle\Domain\Event\OfferLapsed;
 use Phil\WaitlistBundle\Domain\Event\PlaceOffered;
 use Phil\WaitlistBundle\Domain\Model\Entry;
@@ -67,6 +68,22 @@ final class WaitlistNotifierTest extends TestCase
         $notifier(new PlaceOffered($this->entry->id, $waitlistId));
 
         self::assertSame(['waitlist.joined', 'waitlist.accepted', 'waitlist.lapsed'], array_map(static fn (object $message): string => $message instanceof SendNotification ? $message->type : '', $this->bus->sent));
+    }
+
+    public function testEachExtensionOfAnOfferIsANotificationOfItsOwn(): void
+    {
+        $notifier = $this->notifierFor([OfferExtended::class => 'waitlist.extended'], 'waitlist.extended');
+        $waitlistId = $this->entry->waitlist()->id;
+        $this->entry->offer(new DateTimeImmutable('2026-11-01 12:00:00 UTC'), new DateTimeImmutable('2026-11-01 13:00:00 UTC'));
+        $this->entry->extendOffer(new DateTimeImmutable('2026-11-01 12:30:00 UTC'), new DateTimeImmutable('2026-11-01 15:00:00 UTC'));
+
+        $notifier(new OfferExtended($this->entry->id, $waitlistId));
+        $notifier(new PlaceOffered($this->entry->id, $waitlistId));
+
+        self::assertSame(
+            ['waitlist.extended:'.$this->entry->id.':1793545200'],
+            array_map(static fn (object $message): ?string => $message instanceof SendNotification ? $message->dedupeKey : null, $this->bus->sent),
+        );
     }
 
     public function testATypeNotDeclaredOrAMissingEntrySendsNothing(): void

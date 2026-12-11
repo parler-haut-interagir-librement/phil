@@ -6,6 +6,18 @@ All notable changes to `phil/checkin` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `Report\PassReport`: what became of the passes of several days — the days each pass came in, in the event's time
+  zone, the passes of each day, how many came on no day, one, two or every day, those that came every day and those
+  that never came, and their admissions on no day of the report; 1 to 31 days.
+- `Contract\AdmissionHistory::admissionsOf()`: the admissions of credentials read back in the order scanned, for a
+  report; implemented by `InMemoryCheckInLedger`.
+
 ## 0.1.1-alpha - 2026-12-08
 
 ### Changed

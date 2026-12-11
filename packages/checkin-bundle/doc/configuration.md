@@ -28,7 +28,7 @@ phil_checkin:
 | Key | Effect |
 |---|---|
 | `enabled` | Off, every endpoint answers `{"error": "disabled"}` with 404; the services still exist for the application's own use. |
-| `store` | `doctrine` registers `DoctrineCheckInLedger` on `connection`, and its schema listener when the ORM is installed. `memory` keeps check-ins in the process, for tests. Any other value is the service id of the application's ledger. The ledger is aliased as `CheckInLedger`. |
+| `store` | `doctrine` registers `DoctrineCheckInLedger` on `connection`, and its schema listener when the ORM is installed. `memory` keeps check-ins in the process, for tests. Any other value is the service id of the application's ledger. The ledger is aliased as `CheckInLedger`, and as `AdmissionHistory` for `doctrine` and `memory`. |
 | `catalog` | The catalog of the offline devices: it gives `CheckpointDesks` its manifests, registers `OfflineSync`, opens the manifest and synchronisation endpoints, and tells the controller it may go offline. Null asks together the services tagged `phil_checkin.credential_catalog`, which autoconfiguration tags; without any, the desks check in online only and those endpoints answer 404. |
 | `policy` | The `AdmissionPolicy` of the desk, the manifests and the synchronisation. |
 | `rules` | The admission rule of each checkpoint, below. |

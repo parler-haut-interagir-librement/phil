@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Phil\CalendarBundle\Application\Calendar;
 use Phil\CalendarBundle\Application\EventDraft;
+use Phil\CalendarBundle\Domain\ValueObject\Reminder;
 use Phil\CalendarBundle\Infrastructure\Http\CalendarFeedController;
 use Phil\CalendarBundle\Infrastructure\Http\ICalendarResponse;
 use Phil\CalendarBundle\Tests\Unit\Fixtures\InMemoryEvents;
@@ -109,5 +110,23 @@ final class CalendarFeedControllerTest extends TestCase
         self::assertNotSame($tag, new CalendarFeedController($calendar, $clock, 'Autre')->ics(Request::create('/calendar.ics'))->getEtag(), 'another name, another tag');
         self::assertNotSame($tag, new CalendarFeedController($this->calendar(), $clock, 'Le Club')->ics(Request::create('/calendar.ics'))->getEtag(), 'other events of the same versions, another tag');
         self::assertSame(200, $controller->ics(Request::create('/calendar.ics', server: ['HTTP_IF_NONE_MATCH' => '"other"']))->getStatusCode());
+    }
+
+    public function testTheConfiguredRemindersAreInTheFileAndItsTag(): void
+    {
+        $clock = new readonly class implements ClockInterface {
+            public function now(): DateTimeImmutable
+            {
+                return new DateTimeImmutable('2026-11-03 12:00', new DateTimeZone('UTC'));
+            }
+        };
+        $calendar = $this->calendar();
+        $plain = new CalendarFeedController($calendar, $clock, 'Le Club')->ics(Request::create('/calendar.ics?host=association:42'));
+        $reminded = new CalendarFeedController($calendar, $clock, 'Le Club', [Reminder::beforeEnd(15)])->ics(Request::create('/calendar.ics?host=association:42'));
+
+        self::assertStringContainsString("BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Soirée\r\nTRIGGER;RELATED=END:-PT15M\r\nEND:VALARM\r\n", (string) $reminded->getContent());
+        self::assertStringNotContainsString('VALARM', (string) $plain->getContent());
+        self::assertNotSame($plain->getEtag(), $reminded->getEtag(), 'other reminders, another tag');
+        self::assertNotSame($reminded->getEtag(), new CalendarFeedController($calendar, $clock, 'Le Club', [Reminder::beforeStart(15)])->ics(Request::create('/calendar.ics?host=association:42'))->getEtag());
     }
 }

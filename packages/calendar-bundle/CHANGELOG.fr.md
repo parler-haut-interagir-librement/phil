@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=75a66efecb3f9525956403f79ef54ed0da21c0fa5cc3d330314ae70b20e94a41 -->
+<!-- phil-dev source-sha256=ecbfecc23408249f036a5aceb01fcfaf8ea2a877831a3b27637892de0560b5df -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,15 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.3-alpha.
+La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- Des rappels dans les flux iCalendar : l'option `reminders` donne à chaque événement qui n'est pas annulé un `VALARM`
+  tant de minutes avant son début ou avant sa fin, `TRIGGER;RELATED=END` (RFC 5545 §3.8.6.3), de 0 à 40 320 minutes ;
+  `Reminder::beforeStart()` et `Reminder::beforeEnd()`, et l'argument `$reminders` de `ICalendar::of()`,
+  `ICalendar::ofOccurrences()` et `ICalendarResponse`, pour le fichier propre à une application. Les rappels font partie
+  de l'étiquette d'entité des deux flux.
 
 ### Sécurité
 

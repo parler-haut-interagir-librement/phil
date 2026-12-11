@@ -32,6 +32,7 @@ read within bounds and written back the same.
 | Shifts: fixed, task, duration; places, reserve, role, critical, weight | Implemented and tested |
 | Rosters: sign-up, assignment, interest, withdrawal and promotion from the reserve | Implemented and tested |
 | `FairAllocator`, `Conflicts` and `ServedHours` | Implemented and tested |
+| `SimultaneousAllocation`: simultaneous shifts allocated together, through `phil/assignment` | Implemented and tested |
 | The swap board: offer, take, approve, refuse, cancel, stale offers | Implemented and tested |
 | The format `phil-shifts/1` and the stored rosters and offers | Implemented and tested |
 | Recurring shifts, a printable certificate of hours | Not written |
@@ -68,7 +69,7 @@ $hours = ServedHours::of('bob', [$roster], $afterTheEvent);   // 180 minutes, 18
 
 ## Requirements
 
-PHP 8.5 or later, with `ext-mbstring`.
+PHP 8.5 or later, with `ext-mbstring`, and `phil/assignment`.
 
 ## Contributing
 

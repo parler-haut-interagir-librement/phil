@@ -13,6 +13,10 @@ return [
         'mutators' => [
             // The ORM only asks whether the refresh hint is set, never what it holds (UnitOfWork::createEntity() tests it with
             // isset()): `false` refreshes the entities as `true` does.
+            // An entry whose offer is extended holds a deadline: the null-safe call only serves the type of the getter.
+            'NullSafeMethodCall' => [
+                'ignoreSourceCodeByRegex' => ['.*\\$entry->offerExpiresAt\\(\\)\\?->getTimestamp\\(\\).*'],
+            ],
             'TrueValue' => [
                 'ignoreSourceCodeByRegex' => ['.*->setHint\\(Query::HINT_REFRESH, true\\).*'],
             ],

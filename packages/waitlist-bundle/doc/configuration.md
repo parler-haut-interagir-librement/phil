@@ -13,6 +13,7 @@ phil_waitlist:
     notifications:
         joined: ~
         offered: waitlist.offered
+        extended: ~
         accepted: ~
         lapsed: waitlist.lapsed
 ```
@@ -25,6 +26,7 @@ phil_waitlist:
 | `batch` | `100` | The most entries read at a time: waiting entries when places free up, offers and lists when offers lapse, entries listed; from 1 to 10,000. |
 | `notifications.joined` | `null` | The notification type sent when an entry joins a list; `null` sends none. |
 | `notifications.offered` | `waitlist.offered` | The notification type sent when an entry is offered places. |
+| `notifications.extended` | `null` | The notification type sent when an entry's offer is held until a later deadline; each extension is its own notification. |
 | `notifications.accepted` | `null` | The notification type sent when an entry accepts its offer. |
 | `notifications.lapsed` | `waitlist.lapsed` | The notification type sent when an entry's offer lapses. |
 

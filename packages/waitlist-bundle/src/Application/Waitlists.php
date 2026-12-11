@@ -15,6 +15,7 @@ use Phil\WaitlistBundle\Domain\Event\EntryJoined;
 use Phil\WaitlistBundle\Domain\Event\EntryLeft;
 use Phil\WaitlistBundle\Domain\Event\OfferAccepted;
 use Phil\WaitlistBundle\Domain\Event\OfferDeclined;
+use Phil\WaitlistBundle\Domain\Event\OfferExtended;
 use Phil\WaitlistBundle\Domain\Event\OfferLapsed;
 use Phil\WaitlistBundle\Domain\Event\PlaceOffered;
 use Phil\WaitlistBundle\Domain\Event\WaitlistDrawn;
@@ -273,6 +274,38 @@ final readonly class Waitlists
         });
 
         $this->dispatch(new OfferAccepted($entry->id, $waitlist->id));
+
+        return $entry;
+    }
+
+    /**
+     * Holds the offer of an entry until a later deadline. The entry keeps its places all along: the deadline moves under
+     * the list's lock, so the lapse that would have come at the old one finds an offer still running.
+     *
+     * @throws NotFound        when the entry does not exist
+     * @throws WaitlistRefused when the entry holds no offer, or its deadline has come
+     * @throws InvalidWaitlist when the new deadline is not later than the one it replaces
+     */
+    public function extend(string $entryId, DateTimeImmutable $deadline): Entry
+    {
+        $entry = $this->entry($entryId);
+        $waitlist = $entry->waitlist();
+        $this->waitlists->exclusively($waitlist, function () use ($entry, $deadline): void {
+            $this->entries->refresh($entry);
+            $now = $this->clock->now();
+
+            if (EntryStatus::Offered !== $entry->status()) {
+                throw new WaitlistRefused(RefusalReason::NoOffer);
+            }
+
+            if ($entry->hasExpiredAt($now)) {
+                throw new WaitlistRefused(RefusalReason::OfferExpired);
+            }
+
+            $entry->extendOffer($now, $deadline);
+            $this->entries->save($entry);
+        });
+        $this->dispatch(new OfferExtended($entry->id, $waitlist->id));
 
         return $entry;
     }

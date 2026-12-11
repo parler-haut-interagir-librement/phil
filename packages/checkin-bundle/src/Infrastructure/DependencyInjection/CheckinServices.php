@@ -7,6 +7,7 @@ namespace Phil\CheckinBundle\Infrastructure\DependencyInjection;
 use DateTimeZone;
 use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
 use Phil\Checkin\AdmissionPolicy;
+use Phil\Checkin\Contract\AdmissionHistory;
 use Phil\Checkin\Contract\CheckInLedger;
 use Phil\Checkin\Contract\CredentialCatalog;
 use Phil\Checkin\Contract\CredentialResolver;
@@ -81,6 +82,12 @@ final readonly class CheckinServices
         $policy = new Reference(AdmissionPolicy::class);
 
         $container->setAlias(CheckInLedger::class, (string) $ledger);
+
+        // The application's own ledger reads its admissions back if it says so, by aliasing it itself.
+        if (\in_array((string) $ledger, [InMemoryCheckInLedger::class, DoctrineCheckInLedger::class], true)) {
+            $container->setAlias(AdmissionHistory::class, (string) $ledger);
+        }
+
         $container->register(CredentialResolvers::class, CredentialResolvers::class)
             ->setArguments([new TaggedIteratorArgument(self::RESOLVER_TAG)]);
         $container->register(AdmissionPolicy::class, AdmissionPolicy::class)

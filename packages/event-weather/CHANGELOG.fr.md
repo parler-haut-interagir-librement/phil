@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b17ad093bf44c6bcc6b68c36cafca37ec1e55ca0d08927a6c4ae0df30ac2197c -->
+<!-- phil-dev source-sha256=f183ebba356bcffef5c0d454c19ae51945f10f9da538314857c0282e28553781 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,16 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.3-alpha.
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `Darkness::during()` : les minutes d'un événement après le crépuscule civil et avant l'aube suivante, ou après la fin
+  d'un autre crépuscule, d'après les heures du Soleil de `phil/almanac`, désormais exigé ; les minutes de l'événement,
+  et le moment où la nuit tombe pendant celui-ci. Rien n'est sombre sous le soleil de minuit, tout l'est dans la nuit
+  polaire ; un événement est lu sur 31 jours au plus, dans les années 1000 à 3000.
+
+## 0.1.3-alpha - 2026-12-08
 
 ### Sécurité
 

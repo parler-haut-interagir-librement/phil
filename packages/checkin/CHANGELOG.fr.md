@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2af85f62262ffd5fcad5439e78673cfdfe4d4fac270611e06d64cd747ce2b524 -->
+<!-- phil-dev source-sha256=42c32dbf91903c4a7396cc10438d8a7350eb5d519061e3db91113033d37907f0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,18 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.1-alpha.
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `Report\PassReport` : ce que sont devenues les passes de plusieurs jours — les jours où chaque passe est entrée,
+  dans le fuseau horaire de l'événement, les passes de chaque jour, combien sont entrées aucun jour, un, deux ou tous
+  les jours, celles entrées tous les jours et celles jamais entrées, et leurs admissions hors des jours du bilan ; de
+  1 à 31 jours.
+- `Contract\AdmissionHistory::admissionsOf()` : les admissions de titres d'accès relues dans l'ordre de leur lecture,
+  pour un bilan ; implémenté par `InMemoryCheckInLedger`.
+
+## 0.1.1-alpha - 2026-12-08
 
 ### Modifié
 

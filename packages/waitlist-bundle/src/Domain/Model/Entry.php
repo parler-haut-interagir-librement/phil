@@ -192,6 +192,26 @@ final class Entry
     }
 
     /**
+     * Moves the deadline of the offer it holds later: its places stay offered to it, and lapse only at the new deadline.
+     *
+     * @throws InvalidWaitlist when it holds no offer, its deadline has come, or the new one is not later
+     */
+    public function extendOffer(DateTimeImmutable $now, DateTimeImmutable $deadline): void
+    {
+        $this->assertStatus(EntryStatus::Offered, 'Only an offer is extended');
+
+        if ($this->hasExpiredAt($now)) {
+            throw InvalidWaitlist::because('An offer is extended before its deadline.');
+        }
+
+        if ($deadline <= $this->offerExpiresAt) {
+            throw InvalidWaitlist::because('An offer is extended to a later deadline.');
+        }
+
+        $this->offerExpiresAt = $deadline;
+    }
+
+    /**
      * @throws InvalidWaitlist when it holds no offer, or its deadline has come
      */
     public function accept(DateTimeImmutable $now): void

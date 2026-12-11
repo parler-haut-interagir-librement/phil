@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=19f3723a84b1c2a82725a6456428452789f32db02af656b5e466e9b21ca662c8 -->
+<!-- phil-dev source-sha256=0239b9ba4281526be97439e30a1758bceaf88ad16c0be266a1bdb5d767f9eaf6 -->
 # Notifications
 
 Quand phil/notifications-bundle est installé et activé, le bundle informe chaque participant de ce qui est arrivé à son
-entrée : une place offerte, une offre expirée et, si on les nomme, une entrée inscrite ou une offre acceptée. Sans lui,
-rien n'est envoyé, et les événements restent disponibles pour les écouteurs de l'application.
+entrée : une place offerte, une offre expirée et, si on les nomme, une entrée inscrite, une offre prolongée ou une offre
+acceptée. Sans lui, rien n'est envoyé, et les événements restent disponibles pour les écouteurs de l'application.
 
 ## Déclarer les types
 
@@ -30,6 +30,7 @@ phil_waitlist:
         offered: waitlist.offered
         lapsed: waitlist.lapsed
         joined: waitlist.joined    # declare it too
+        extended: ~
         accepted: ~
 ```
 

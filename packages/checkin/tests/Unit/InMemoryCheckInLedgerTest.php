@@ -60,9 +60,27 @@ final class InMemoryCheckInLedgerTest extends TestCase
         self::assertSame(2, $ledger->attendance('T-1')->entries);
     }
 
-    private function checkIn(string $id, string $credential, ScanOutcome $outcome, Attendance $seen): CheckIn
+    public function testTheAdmissionsOfCredentialsAreReadInTheOrderScanned(): void
     {
-        $at = new DateTimeImmutable('2026-11-08 10:00');
+        $ledger = new InMemoryCheckInLedger();
+        $late = $this->checkIn('s1', 'T-1', ScanOutcome::Admitted, Attendance::none(), '2026-11-08 12:00');
+        $ledger->append($late);
+        $ledger->append($this->checkIn('s2', 'T-1', ScanOutcome::AlreadyAdmitted, Attendance::none(), '2026-11-08 09:00'));
+
+        $early = $this->checkIn('s4', '42', ScanOutcome::Admitted, Attendance::none(), '2026-11-08 09:00');
+        $ledger->append($early);
+        $tied = $this->checkIn('s3', 'T-2', ScanOutcome::Admitted, Attendance::none(), '2026-11-08 09:00');
+        $ledger->append($tied);
+        $ledger->append($this->checkIn('s5', 'T-3', ScanOutcome::Admitted, Attendance::none(), '2026-11-08 08:00'));
+
+        self::assertSame([$tied, $early, $late], $ledger->admissionsOf(['T-1', 'T-2', '42']));
+        self::assertSame([], $ledger->admissionsOf([]));
+        self::assertSame([], $ledger->admissionsOf(['T-9']));
+    }
+
+    private function checkIn(string $id, string $credential, ScanOutcome $outcome, Attendance $seen, string $at = '2026-11-08 10:00'): CheckIn
+    {
+        $at = new DateTimeImmutable($at);
 
         return CheckIn::decided(ScanId::of($id), Credential::of($credential, maxEntries: null), CheckpointId::of('hall'), Direction::In, $outcome, DeviceId::of('d1'), $at, $at, $seen);
     }

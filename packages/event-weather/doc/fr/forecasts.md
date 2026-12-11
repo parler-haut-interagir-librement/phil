@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5fdd30f39f7edd9383bbf8867fda0b22902d622bd3491cd4bfd026cca82656a4 -->
+<!-- phil-dev source-sha256=89aecc838638c8982731917d32469a57b83206a6557fc0f59d84ba2c4093c1d7 -->
 # Prévisions
 
 ## L'événement
@@ -49,6 +49,28 @@ Une `WeatherAlert` garde les textes du fournisseur tels qu'émis — la licence 
 alerte soit reproduite sans en altérer le contenu ni l'intention : affichez son `event`, son `headline`, sa
 `description` et son `instruction` tels quels, avec sa `severity` et les instants `effective` et `expires`, jamais résumés ni traduits automatiquement — voir
 [Afficher les alertes](licences.md#afficher-les-alertes).
+
+## Après le crépuscule
+
+Un événement en plein air qui se prolonge en soirée a besoin d'éclairage. `Darkness::during()` dit quelle part tombe
+après le crépuscule :
+
+```php
+use Phil\EventWeather\Darkness;
+
+$darkness = Darkness::during($location, $start, $end);
+
+$darkness->minutes;          // the event's minutes
+$darkness->minutesAfterDusk; // those after the civil dusk and before the next dawn
+$darkness->from;             // when it gets dark within the event; null when it never does
+```
+
+Elle lit les heures du Soleil de `phil/almanac` aux coordonnées de l'événement, dans le fuseau horaire de son début,
+avec le crépuscule civil par défaut — le centre du Soleil à 6° sous l'horizon, au-delà duquel une activité en plein air
+a besoin d'éclairage ; passez `Twilight::Nautical` ou `Twilight::Astronomical` pour un ciel plus sombre. Chaque nuit
+d'un événement de plusieurs jours compte. Sous le soleil de minuit, rien n'est sombre ; dans la nuit polaire, tout
+l'est. Un événement est lu sur 31 jours au plus, dans les années 1000 à 3000 ; au-delà, ou s'il finit avant de
+commencer, il est refusé avec `InvalidArgument`. Aucune requête n'est envoyée : les heures sont calculées.
 
 ## Le rendu
 

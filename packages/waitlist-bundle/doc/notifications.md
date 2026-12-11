@@ -1,8 +1,8 @@
 # Notifications
 
 With phil/notifications-bundle installed and enabled, the bundle tells each participant what happened to their entry:
-a place offered, an offer lapsed, and, when named, an entry joined or an offer accepted. Without it, nothing is sent,
-and the events remain for the application's own listeners.
+a place offered, an offer lapsed, and, when named, an entry joined, an offer extended or an offer accepted. Without it,
+nothing is sent, and the events remain for the application's own listeners.
 
 ## Declaring the types
 
@@ -29,6 +29,7 @@ phil_waitlist:
         offered: waitlist.offered
         lapsed: waitlist.lapsed
         joined: waitlist.joined    # declare it too
+        extended: ~
         accepted: ~
 ```
 

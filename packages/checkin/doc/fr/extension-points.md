@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d2581d8f3c5d1a4612d4ae19b8a15e71882242dfd3f07c1a3f29c04cffe00901 -->
+<!-- phil-dev source-sha256=bbbcf3c60b45fc928cf7409efb940456822cb76938678c614a614016b1569935 -->
 # Points d'extension
 
 La bibliothèque a trois ports, des interfaces de `Phil\Checkin\Contract`. Leurs adaptateurs appartiennent à
@@ -83,6 +83,19 @@ interface CheckInLedger
 
 `InMemoryCheckInLedger` est le comportement de référence, pour les tests. `phil/checkin-bundle` fournit un registre sur
 une connexion Doctrine.
+
+Un registre qui garde ses enregistrements implémente aussi `Contract\AdmissionHistory`, pour qu'un bilan les relise :
+
+```php
+interface AdmissionHistory
+{
+    /** @param list<string> $credentialIds @return list<CheckIn> */
+    public function admissionsOf(array $credentialIds): array;
+}
+```
+
+`admissionsOf()` répond les admissions des titres d'accès demandés, dans l'ordre où ils ont été lus, puis de leurs
+identifiants de lecture, sans les refus ni les sorties ; rien pour une liste vide.
 
 ## `CredentialCatalog`
 

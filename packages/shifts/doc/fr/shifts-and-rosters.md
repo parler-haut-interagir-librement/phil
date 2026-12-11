@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2333ab74952c8218c16783d26b8ea6bf98e63a70b92adb9a8d67475ff9b80279 -->
+<!-- phil-dev source-sha256=b8eb385fdb9678e3210d6c6bdcd268e2479e1f96e84562f5a61345072a9cf52b -->
 # Quarts et listes
 
 ## Les types de quarts
@@ -70,6 +70,27 @@ use Phil\Shifts\Hours\ServedHours;
 
 $roster = $roster->allocate(new FairAllocator(), ServedHours::held($otherRosters), $now);
 ```
+
+Les quarts simultanés — les postes d'une même plage, chacun chevauchant tous les autres — sont attribués ensemble par
+`SimultaneousAllocation`, de sorte qu'un bénévole intéressé par plusieurs en obtienne un au plus, et que le plus de
+places possible soient pourvues : un bénévole intéressé par le bar et l'accueil va au bar quand l'accueil a un autre
+preneur. C'est le flot de coût minimal de `phil/assignment`, chaque bénévole classant les quarts dans l'ordre où il a
+exprimé son intérêt : parmi les attributions qui pourvoient le plus de places, celle qui donne à chacun ses premiers
+choix. Quand les intéressés sont plus nombreux que les places, un tirage à partir d'une graine faite des identifiants
+des quarts dit qui reste de côté, le même pour les mêmes listes ; les minutes détenues ne sont pas pesées.
+
+```php
+use Phil\Shifts\Allocation\SimultaneousAllocation;
+use Phil\Shifts\Roster\Conflicts;
+
+$allocation = new SimultaneousAllocation(new Conflicts(restMinutes: 30));
+[$desk, $bar, $cloakroom] = $allocation->allocate([$desk, $bar, $cloakroom], $now);
+```
+
+Les quarts sont de 1 à 20 quarts distincts du mode `Interest`, encore ouverts, chacun chevauchant tous les autres selon
+les `Conflicts` donnés, repos demandé compris ; les autres sont refusés avec `InvalidShift` ou `ShiftRefused`. Un
+bénévole déjà confirmé dans l'un d'eux n'en reçoit pas un autre ; ceux qui reçoivent une place restent intéressés par
+les autres, que `Conflicts` distingue.
 
 ## Les conflits
 

@@ -2,7 +2,7 @@
 
 ## Requirements
 
-PHP 8.5 or later, with `ext-mbstring`.
+PHP 8.5 or later, with `ext-mbstring`, and `phil/assignment`, which allocates simultaneous shifts.
 
 ## Installing
 

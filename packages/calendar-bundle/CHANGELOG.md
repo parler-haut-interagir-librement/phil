@@ -8,7 +8,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.3-alpha.
+The next version is 0.3.0-alpha.
+
+### Added
+
+- Reminders in the iCalendar feeds: the `reminders` option gives every event that is not cancelled a `VALARM` so many
+  minutes before its start or before its end, `TRIGGER;RELATED=END` (RFC 5545 §3.8.6.3), from 0 to 40,320 minutes;
+  `Reminder::beforeStart()` and `Reminder::beforeEnd()`, and the `$reminders` argument of `ICalendar::of()`,
+  `ICalendar::ofOccurrences()` and `ICalendarResponse`, for an application's own file. The reminders are in the entity
+  tag of both feeds.
 
 ### Security
 

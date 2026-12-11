@@ -8,6 +8,7 @@
 | `Domain\Model\Venue` | entity | Where events take place: a place of its own or a listing of the directory |
 | `Domain\ValueObject\Occurrence` | `final readonly class` | One occurrence of an event |
 | `Domain\ValueObject\Member` | `final readonly class` | A person of the application, `kind:reference` |
+| `Domain\ValueObject\Reminder` | `final readonly class` | A reminder so many minutes before an event's start or end, a `VALARM` of the feeds |
 | `Domain\Model\EventTranslation`, `VenueTranslation` | entity | An event's title and description, a venue's name, in one locale |
 | `Domain\Model\Attendance` | entity | A member who attends an occurrence, or every one |
 | `Domain\Exception\AttendanceRefused` | exception | An attendance refused, and its `reason` |

@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace Phil\Checkin;
 
 use Override;
+use Phil\Checkin\Contract\AdmissionHistory;
 use Phil\Checkin\Contract\CheckInLedger;
 
 /**
  * A ledger in the memory of one process, for tests and demonstrations: what it records is lost with the process and
  * shared with no other.
  */
-final class InMemoryCheckInLedger implements CheckInLedger
+final class InMemoryCheckInLedger implements CheckInLedger, AdmissionHistory
 {
     /** @var array<string, CheckIn> */
     private array $checkIns = [];
@@ -59,6 +60,19 @@ final class InMemoryCheckInLedger implements CheckInLedger
         $this->attendances[$checkIn->credentialId] = $attendance->after($checkIn);
 
         return true;
+    }
+
+    #[Override]
+    public function admissionsOf(array $credentialIds): array
+    {
+        $asked = array_flip($credentialIds);
+        $admissions = array_filter(
+            $this->checkIns,
+            static fn (CheckIn $checkIn): bool => ScanOutcome::Admitted === $checkIn->outcome && isset($asked[$checkIn->credentialId]),
+        );
+        usort($admissions, static fn (CheckIn $a, CheckIn $b): int => [$a->scannedAt, $a->id->value] <=> [$b->scannedAt, $b->id->value]);
+
+        return $admissions;
     }
 
     /**

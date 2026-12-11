@@ -8,9 +8,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.1-alpha.
+The next version is 0.2.0-alpha.
 
-Development only.
+### Added
+
+- `Waitlists::extend()` holds an offer until a later deadline, under the list's lock: the entry keeps its places, and
+  the offer lapses only at the new deadline, never at the old one. An entry without an offer is refused with
+  `RefusalReason::NoOffer`, an offer whose deadline has come with `RefusalReason::OfferExpired`, a deadline that is not
+  later with `InvalidWaitlist`. The `OfferExtended` event follows, and the `notifications.extended` option names its
+  notification type, null by default; each extension is its own notification.
 
 ### Changed
 

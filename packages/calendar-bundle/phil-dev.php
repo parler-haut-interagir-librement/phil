@@ -127,6 +127,12 @@ return [
                     '.*preg_match\\(\'/\\^\\[\\\\w\\.:-\\]\\{1,64\\}\\$/D\', \\$subject->value\\).*',
                 ],
             ],
+            // A response is private when it is not made public: Symfony writes `private` beside `no-cache` all the same.
+            'MethodCallRemoval' => [
+                'ignoreSourceCodeByRegex' => [
+                    '\\$response->setPrivate\\(\\);',
+                ],
+            ],
             // The memos of an event (recurrence, end of series): without the `from` key, the memo never serves and the
             // value is computed again, identical.
             'ArrayItemRemoval' => [

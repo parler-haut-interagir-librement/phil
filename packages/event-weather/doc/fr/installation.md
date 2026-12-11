@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=c930267c4d6cb866ce17ce9bd5a597bdc5df3d88db490140768ab2a78c22d40e -->
+<!-- phil-dev source-sha256=bc5cded6e510c49d62bb1840bf6065834e7024ee4eae4da3e3841ae7040b398a -->
 # Installation
 
 ## Prérequis
 
 PHP 8.5 ou une version plus récente, avec `ext-dom`, `ext-libxml` et `ext-mbstring` pour le lecteur CAP. La
-bibliothèque exige les contrats du client HTTP de Symfony, `psr/clock`, `psr/log`, `phil/geo` et `phil/url` ;
+bibliothèque exige les contrats du client HTTP de Symfony, `psr/clock`, `psr/log`, `phil/almanac`, `phil/geo` et `phil/url` ;
 l'application installe un client HTTP, comme `symfony/http-client`, un cache, comme `symfony/cache`, et une horloge,
 comme `symfony/clock`.
 

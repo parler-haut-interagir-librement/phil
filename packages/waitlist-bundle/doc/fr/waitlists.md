@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2ed4b753319f829b0f5a593c32f9a0965d0b0d1a51a637548a881b771de882f3 -->
+<!-- phil-dev source-sha256=a001f0346c44667fa2a4364aa9d181489dc9a1927622eb217083cae8c0cae9f0 -->
 # Listes d'attente
 
 Tout passe par le service `Phil\WaitlistBundle\Application\Waitlists`.
@@ -77,6 +77,7 @@ $waitlists->reclaim($waitlist->id, 3); // the places taken back, at most those h
 | Appel | Quand | Ensuite |
 |---|---|---|
 | `accept($entryId)` | Avant l'échéance | `OfferAccepted` : l'application donne les places au participant |
+| `extend($entryId, $deadline)` | Avant l'échéance | `OfferExtended` : l'offre est gardée jusqu'à l'échéance plus tardive |
 | `decline($entryId)` | Tant que l'offre est détenue | Les places vont aux entrées suivantes |
 | `leave($entryId)` | En attente ou détenant une offre | Les places d'une offre vont aux entrées suivantes |
 | `lapseExpired()`, ou `phil:waitlist:lapse` | Après l'échéance | L'offre expire, ses places vont aux entrées suivantes |
@@ -84,6 +85,16 @@ $waitlists->reclaim($waitlist->id, 3); // the places taken back, at most those h
 `accept()` et `decline()` refusent une entrée qui ne détient aucune offre, avec `RefusalReason::NoOffer` ; `accept()`
 refuse une offre dont l'échéance est arrivée, avec `RefusalReason::OfferExpired`, même avant que la commande l'ait fait
 expirer. Une entrée sortie de la liste reste dehors : une offre expirée ne remet pas l'entrée dans la file.
+
+`extend()` donne plus de temps à une entrée — un participant qui l'a demandé, un paiement en retard — sans que ses
+places retournent jamais à la liste : l'échéance change sous le verrou de la liste, si bien que l'expiration prévue à
+l'ancienne échéance trouve une offre toujours en cours et la laisse. Il refuse une entrée sans offre avec
+`RefusalReason::NoOffer`, une offre dont l'échéance est arrivée avec `RefusalReason::OfferExpired`, et une échéance qui
+n'est pas plus tardive que l'actuelle avec `InvalidWaitlist` :
+
+```php
+$waitlists->extend($entry->id, $entry->offerExpiresAt()->modify('+1 day'));
+```
 
 Accepter, c'est là où finit la liste d'attente et où commence l'application : l'application écoute `OfferAccepted`, ou
 agit après le retour de `accept()`, et donne les places — une inscription confirmée, un billet émis, une commande
@@ -138,6 +149,7 @@ FrankenPHP.
 |---|---|
 | `EntryJoined` | Une entrée s'est inscrite sur une liste |
 | `PlaceOffered` | Des places ont été offertes à une entrée, détenues jusqu'à son échéance |
+| `OfferExtended` | L'offre d'une entrée a été gardée jusqu'à une échéance plus tardive |
 | `OfferAccepted` | Une entrée a accepté son offre |
 | `OfferDeclined` | Une entrée a refusé son offre |
 | `OfferLapsed` | L'échéance d'une offre est passée sans réponse |

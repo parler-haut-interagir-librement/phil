@@ -75,6 +75,7 @@ a guard holds an approval or a refusal, a listener follows them. See [Proposals]
 | `first_weekday` | The day weeks start on in the views |
 | `kit_subdirectory` | Where the recipes of the PHIL UX kit are installed, when the Symfony UX Toolkit is not enabled to say it |
 | `name` | The name of the iCalendar feeds, the calendar's and the members' |
+| `reminders` | The reminders the iCalendar feeds give every event, before its start or its end |
 | `privacy_member_kind` | The kind of member a data subject of `phil/privacy-bundle` is |
 | `translations.locales` | The locales events and venues are shown in, and their fallback chains |
 

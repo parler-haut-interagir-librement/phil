@@ -30,6 +30,7 @@ use Phil\CalendarBundle\Domain\Repository\CalendarChoiceRepository;
 use Phil\CalendarBundle\Domain\Repository\EventRepository;
 use Phil\CalendarBundle\Domain\Repository\PersonalFeedTokenRepository;
 use Phil\CalendarBundle\Domain\Repository\VenueRepository;
+use Phil\CalendarBundle\Domain\ValueObject\Reminder;
 use Phil\CalendarBundle\Infrastructure\Console\ImportAlmanacCommand;
 use Phil\CalendarBundle\Infrastructure\Console\RefreshTagsCommand;
 use Phil\CalendarBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
@@ -66,6 +67,7 @@ use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
@@ -86,7 +88,7 @@ final class PhilCalendarBundleTest extends TestCase
         self::assertEquals([new Reference(Calendar::class), new Reference(DoctrineAttendanceRepository::class), new Reference(DoctrineEventRepository::class), new Reference(CalendarChoices::class)], $container->getDefinition(PersonalCalendar::class)->getArguments());
         self::assertEquals([new Reference(DoctrineCalendarChoiceRepository::class), new Reference('clock')], $container->getDefinition(CalendarChoices::class)->getArguments());
         self::assertEquals([new Reference(DoctrinePersonalFeedTokenRepository::class), new Reference('clock')], $container->getDefinition(PersonalFeeds::class)->getArguments());
-        self::assertEquals([new Reference(PersonalFeeds::class), new Reference(PersonalCalendar::class), new Reference('clock'), 'Le Club'], $container->getDefinition(PersonalFeedController::class)->getArguments());
+        self::assertEquals([new Reference(PersonalFeeds::class), new Reference(PersonalCalendar::class), new Reference('clock'), 'Le Club', []], $container->getDefinition(PersonalFeedController::class)->getArguments());
         self::assertTrue($container->getDefinition(PersonalFeedController::class)->hasTag('controller.service_arguments'));
         self::assertEquals([new Reference(CalendarChoices::class), new Reference(PersonalFeeds::class), new Reference(DoctrineAttendanceRepository::class), new Reference(DoctrineEventRepository::class), 'member'], $container->getDefinition(CalendarPrivacy::class)->getArguments());
         self::assertTrue($container->getDefinition(CalendarPrivacy::class)->hasTag('phil_privacy.exporter'));
@@ -140,7 +142,7 @@ final class PhilCalendarBundleTest extends TestCase
         self::assertEquals([new Reference(Calendar::class)], $container->getDefinition(RefreshTagsCommand::class)->getArguments());
         self::assertTrue($container->getDefinition(RefreshTagsCommand::class)->hasTag('console.command'));
         self::assertTrue($container->getDefinition(Calendar::class)->isPublic());
-        self::assertEquals([new Reference(Calendar::class), new Reference('clock'), 'Le Club'], $container->getDefinition(CalendarFeedController::class)->getArguments());
+        self::assertEquals([new Reference(Calendar::class), new Reference('clock'), 'Le Club', []], $container->getDefinition(CalendarFeedController::class)->getArguments());
         self::assertTrue($container->getDefinition(CalendarFeedController::class)->hasTag('controller.service_arguments'));
         self::assertTrue($container->getDefinition(CalendarFeedController::class)->isPublic());
         self::assertEquals([new Reference('doctrine.orm.entity_manager')], $container->getDefinition(DoctrineEventRepository::class)->getArguments());
@@ -156,6 +158,46 @@ final class PhilCalendarBundleTest extends TestCase
     /**
      * The almanac's dates are a source only where an almanac is registered.
      */
+    public function testTheFeedsGiveTheConfiguredReminders(): void
+    {
+        $container = $this->load([['reminders' => [['minutes' => 30], ['minutes' => 15, 'before' => 'end'], ['minutes' => 0, 'before' => 'start']]]]);
+        $container->getDefinition(CalendarFeedController::class)->setPublic(true);
+        $container->getDefinition(PersonalFeedController::class)->setPublic(true);
+
+        foreach ([CalendarFeedController::class => 3, PersonalFeedController::class => 4] as $controller => $position) {
+            $reminders = $container->getDefinition($controller)->getArgument($position);
+            self::assertIsArray($reminders);
+            self::assertEquals(
+                [[[Reminder::class, 'beforeStart'], [30]], [[Reminder::class, 'beforeEnd'], [15]], [[Reminder::class, 'beforeStart'], [0]]],
+                array_map(static fn (mixed $reminder): array => $reminder instanceof Definition ? [$reminder->getFactory(), $reminder->getArguments()] : [], $reminders),
+            );
+            self::assertInstanceOf(Definition::class, $reminders[0]);
+            self::assertSame(Reminder::class, $reminders[0]->getClass());
+        }
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>}>
+     */
+    public static function invalidReminders(): iterable
+    {
+        yield 'no minutes' => [['before' => 'end']];
+        yield 'below none' => [['minutes' => -1]];
+        yield 'past four weeks' => [['minutes' => 40_321]];
+        yield 'before something else' => [['minutes' => 5, 'before' => 'middle']];
+    }
+
+    /**
+     * @param array<string, mixed> $reminder
+     */
+    #[DataProvider('invalidReminders')]
+    public function testAReminderIsRefusedOutOfItsBounds(array $reminder): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->load([['reminders' => [$reminder]]]);
+    }
+
     public function testTheAlmanacIsASourceWhenItIsThere(): void
     {
         $without = $this->load([]);

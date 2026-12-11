@@ -7,12 +7,16 @@ namespace Phil\CalendarBundle\Tests\Unit\Application;
 use DateTimeImmutable;
 use DateTimeZone;
 use Phil\CalendarBundle\Application\ICalendar;
+use Phil\CalendarBundle\Domain\Exception\InvalidEvent;
 use Phil\CalendarBundle\Domain\Model\Event;
+use Phil\CalendarBundle\Domain\ValueObject\Occurrence;
+use Phil\CalendarBundle\Domain\ValueObject\Reminder;
 use Phil\Recurrence\RecurrenceRule;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ICalendar::class)]
+#[CoversClass(Reminder::class)]
 final class ICalendarTest extends TestCase
 {
     public function testEventsAreAnICalendarFile(): void
@@ -123,5 +127,61 @@ final class ICalendarTest extends TestCase
         $controls = implode('', array_map(chr(...), [...range(0, 9), 11, 12, ...range(14, 31), 127]));
         $kept = Event::schedule('a'.$controls.'~Ā€b', new DateTimeImmutable('2026-11-10 15:00', $zone), new DateTimeImmutable('2026-11-10 16:00', $zone));
         self::assertSame('SUMMARY:a~Ā€b', explode("\r\n", ICalendar::of([$kept], new DateTimeImmutable()))[9], 'every control character left out, the rest kept');
+    }
+
+    public function testRemindersComeBeforeTheStartOrTheEndExceptOnACancelledEvent(): void
+    {
+        $zone = new DateTimeZone('America/Toronto');
+        $workshop = Event::schedule('Atelier; peinture', new DateTimeImmutable('2026-11-10 19:00', $zone), new DateTimeImmutable('2026-11-10 22:00', $zone));
+        $cancelled = Event::schedule('Annulé', new DateTimeImmutable('2026-11-11 19:00', $zone), new DateTimeImmutable('2026-11-11 22:00', $zone));
+        $cancelled->cancel();
+
+        $reminders = [Reminder::beforeStart(30), Reminder::beforeEnd(15), Reminder::beforeEnd(0)];
+        $alarms = [
+            'STATUS:CONFIRMED',
+            'BEGIN:VALARM',
+            'ACTION:DISPLAY',
+            'DESCRIPTION:Atelier\; peinture',
+            'TRIGGER:-PT30M',
+            'END:VALARM',
+            'BEGIN:VALARM',
+            'ACTION:DISPLAY',
+            'DESCRIPTION:Atelier\; peinture',
+            'TRIGGER;RELATED=END:-PT15M',
+            'END:VALARM',
+            'BEGIN:VALARM',
+            'ACTION:DISPLAY',
+            'DESCRIPTION:Atelier\; peinture',
+            'TRIGGER;RELATED=END:PT0M',
+            'END:VALARM',
+            'END:VEVENT',
+        ];
+
+        $lines = explode("\r\n", ICalendar::of([$workshop, $cancelled], new DateTimeImmutable('2026-11-03 12:00 UTC'), reminders: $reminders));
+        self::assertSame($alarms, \array_slice($lines, 10, 17));
+        self::assertSame(['STATUS:CANCELLED', 'END:VEVENT', 'END:VCALENDAR'], \array_slice($lines, 33, 3));
+
+        $occurrence = new Occurrence($workshop, $workshop->start(), $workshop->end());
+        $own = explode("\r\n", ICalendar::ofOccurrences([$occurrence], new DateTimeImmutable('2026-11-03 12:00 UTC'), reminders: $reminders));
+        self::assertSame($alarms, \array_slice($own, 10, 17));
+        self::assertNotContains('BEGIN:VALARM', explode("\r\n", ICalendar::of([$workshop], new DateTimeImmutable())));
+    }
+
+    public function testAReminderComesUpToFourWeeksBefore(): void
+    {
+        self::assertSame('TRIGGER:-PT40320M', Reminder::beforeStart(40_320)->trigger());
+        self::assertSame([40_320, true], [Reminder::beforeEnd(40_320)->minutes, Reminder::beforeEnd(40_320)->beforeEnd]);
+        self::assertSame('TRIGGER:PT0M', Reminder::beforeStart(0)->trigger());
+
+        foreach ([-1, 40_321] as $minutes) {
+            foreach ([Reminder::beforeStart(...), Reminder::beforeEnd(...)] as $reminder) {
+                try {
+                    $reminder($minutes);
+                    self::fail(\sprintf('%d minutes is out of bounds.', $minutes));
+                } catch (InvalidEvent $invalidEvent) {
+                    self::assertSame('A reminder comes 0 to 40320 minutes before the start or the end of an event.', $invalidEvent->getMessage());
+                }
+            }
+        }
     }
 }

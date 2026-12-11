@@ -21,6 +21,7 @@ use Override;
 use Phil\Checkin\Attendance;
 use Phil\Checkin\CheckIn;
 use Phil\Checkin\CheckpointId;
+use Phil\Checkin\Contract\AdmissionHistory;
 use Phil\Checkin\Contract\CheckInLedger;
 use Phil\Checkin\DeviceId;
 use Phil\Checkin\Direction;
@@ -39,8 +40,10 @@ use Phil\Checkin\ScanOutcome;
  * the credential, the checkpoint and the device take `utf8mb4` and `utf8mb4_bin`, so that the attendance of the
  * credential `Badge-7` is never folded with that of `badge-7`; PostgreSQL's default collations are deterministic and
  * SQLite compares bytes, so their columns keep the default.
+ *
+ * @phpstan-type Row array{id: string, credential_id: string, checkpoint: string, direction: string, outcome: string, device: string, scanned_at: int|string, recorded_at: int|string, sequence: int|string|null, offline: bool|int|string, conflict: ?string}
  */
-final readonly class DoctrineCheckInLedger implements CheckInLedger
+final readonly class DoctrineCheckInLedger implements CheckInLedger, AdmissionHistory
 {
     public const string TABLE = 'phil_checkin_scan';
 
@@ -85,13 +88,30 @@ final readonly class DoctrineCheckInLedger implements CheckInLedger
     #[Override]
     public function find(ScanId $id): ?CheckIn
     {
-        /** @var array{id: string, credential_id: string, checkpoint: string, direction: string, outcome: string, device: string, scanned_at: int|string, recorded_at: int|string, sequence: int|string|null, offline: bool|int|string, conflict: ?string}|false $row */
+        /** @var Row|false $row */
         $row = $this->connection->fetchAssociative('SELECT * FROM '.self::TABLE.' WHERE id = ?', [$id->value]);
 
-        if (false === $row) {
-            return null;
-        }
+        return false === $row ? null : $this->restore($row);
+    }
 
+    #[Override]
+    public function admissionsOf(array $credentialIds): array
+    {
+        /** @var list<Row> $rows */
+        $rows = $this->connection->fetchAllAssociative(
+            'SELECT * FROM '.self::TABLE.' WHERE credential_id IN (?) AND outcome = ? ORDER BY scanned_at, id',
+            [$credentialIds, ScanOutcome::Admitted->value],
+            [ArrayParameterType::STRING, ParameterType::STRING],
+        );
+
+        return array_map($this->restore(...), $rows);
+    }
+
+    /**
+     * @param Row $row
+     */
+    private function restore(array $row): CheckIn
+    {
         return CheckIn::restore(
             ScanId::of($row['id']),
             $row['credential_id'],
