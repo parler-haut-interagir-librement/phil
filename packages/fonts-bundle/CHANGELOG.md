@@ -19,6 +19,7 @@ Development only.
 - The development requirements ask for the latest minor of each dependency (`twig/twig` 3.31).
 - The development requirements take `twig/twig` 3.31.1 or later, which fixes the advisories of its sandbox published on
   2026-11-24.
+- The development requirements accept `phil/media-bundle` 0.5, the minor version of its main branch, as well as 0.4.
 
 ## 0.1.1-alpha - 2026-11-18
 

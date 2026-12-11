@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0f28ebf1cc5173efdfd8dea7e0f00dbea2374e59fd08292a5b548717932932cb -->
+<!-- phil-dev source-sha256=153456e30fbddd329306efef57e5163570ad896b84e9c03a1251fd7f4d6be903 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 - Exige Symfony UX 3.9 (`symfony/stimulus-bundle`, `symfony/ux-live-component`, `symfony/ux-twig-component`), pour son
   durcissement des requêtes auxquelles les composants répondent ; les versions antérieures ne sont plus acceptées.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/media-bundle` 0.5, la version mineure de sa branche principale, en
+  plus de la 0.4.
 
 ## 0.1.2-alpha - 2026-12-02
 

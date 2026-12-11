@@ -6,6 +6,14 @@ All notable changes to `phil/document-import-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+Development only.
+
+### Changed
+
+- The development requirements accept `phil/media-bundle` 0.5, the minor version of its main branch, as well as 0.4.
+
 ## 0.1.1-alpha - 2026-12-08
 
 Documentation and development only.

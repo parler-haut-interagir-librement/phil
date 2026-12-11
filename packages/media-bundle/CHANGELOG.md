@@ -21,6 +21,11 @@ The next version is 0.5.0-alpha.
   `copyOriginalTo()` that cannot be removed either is a warning with the medium and the path, and the copy's failure
   is still what is thrown. `psr/log` moves from the development requirements to the requirements.
 
+### Changed
+
+- The alias of the `main` branch is `0.5.x-dev`, the minor version these changes open, so that the packages that require
+  0.5 install beside the main branch.
+
 ## 0.4.0-alpha - 2026-12-08
 
 ### Added

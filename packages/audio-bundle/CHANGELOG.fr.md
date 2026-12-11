@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dc7fde53e3ec73c55e5542a9cba170719d4453a5d8c1d71fccb2309cbf5ed8c7 -->
+<!-- phil-dev source-sha256=2b119fae1c37065c588abc5f20358bd4bf6c6af2b018c17c43e02fe846ae635f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,8 @@ La prochaine version est la 0.1.4-alpha.
 
 - Les prérequis de développement prennent `phil/url` 0.1.6-alpha, publiée en même temps que cette version ; les versions
   antérieures ne sont plus acceptées.
+- Les dépendances de développement acceptent `phil/media-bundle` 0.5, la version mineure de sa branche principale, en
+  plus de la 0.4.
 
 ## 0.1.3-alpha - 2026-12-01
 

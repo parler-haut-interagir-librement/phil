@@ -13,6 +13,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - Requires Symfony UX 3.9 (`symfony/stimulus-bundle`, `symfony/ux-live-component`, `symfony/ux-twig-component`), for its
   hardening of the requests the components answer; earlier versions are no longer accepted.
 
+### Changed
+
+- The development requirements accept `phil/media-bundle` 0.5, the minor version of its main branch, as well as 0.4.
+
 ## 0.1.2-alpha - 2026-12-02
 
 ### Changed

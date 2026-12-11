@@ -16,6 +16,7 @@ Development only.
 
 - The development requirements accept `phil/media-bundle` 0.3, the minor version of its main branch and no earlier one,
   so that the package installs on its own beside that bundle.
+- The development requirements accept `phil/media-bundle` 0.5, the minor version of its main branch, as well as 0.4.
 
 ## 0.1.1-alpha - 2026-11-18
 
