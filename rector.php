@@ -32,4 +32,8 @@ foreach (glob(__DIR__.'/packages/*/composer.json') ?: [] as $file) {
     }
 }
 
-return $shared(__DIR__);
+// A fresh worktree starts with an empty `var/rector` cache, so a run analyses every file of the monorepo while other
+// rounds share the machine under `nice`. Rector's defaults (48 files per job, 120 s per job, one worker per core) then
+// let a job outlive its timeout, and the run ends on "Some parallel jobs have not finished". Smaller jobs re-arm the
+// timeout more often, the longer timeout absorbs the slow ones, and four workers leave cores to the other rounds.
+return $shared(__DIR__)->withParallel(timeoutSeconds: 600, maxNumberOfProcess: 4, jobSize: 16);
