@@ -21,26 +21,38 @@ final readonly class Subscriptions
     }
 
     /**
-     * Subscribes an address to a back-in-stock alert of a SKU; the active subscription it already has is returned
-     * as is.
+     * Subscribes an address to a back-in-stock alert of a SKU; the active subscription it already has keeps its place,
+     * and takes the locale of this request when one is given.
+     *
+     * @param ?string $locale the language the customer subscribes in, which the alert is written in
      */
-    public function subscribeBackInStock(string $sku, EmailAddress $email, DateTimeImmutable $at): Subscription
+    public function subscribeBackInStock(string $sku, EmailAddress $email, DateTimeImmutable $at, ?string $locale = null): Subscription
     {
-        return $this->store->findActive(SubscriptionKind::BackInStock, $sku, $email)
-            ?? $this->add(new Subscription(Subscription::newId(), SubscriptionKind::BackInStock, $sku, $email, $at));
+        $existing = $this->store->findActive(SubscriptionKind::BackInStock, $sku, $email);
+
+        if ($existing instanceof Subscription && (null === $locale || $locale === $existing->locale)) {
+            return $existing;
+        }
+
+        return $this->add($existing instanceof Subscription
+            ? new Subscription($existing->id, SubscriptionKind::BackInStock, $sku, $email, $existing->subscribedAt, locale: $locale)
+            : new Subscription(Subscription::newId(), SubscriptionKind::BackInStock, $sku, $email, $at, locale: $locale));
     }
 
     /**
      * Subscribes an address to an alert when the price of a SKU falls to a threshold or below; an active
-     * subscription it already has keeps its place and takes the new threshold.
+     * subscription it already has keeps its place and takes the new threshold, and the locale of this request when one
+     * is given.
+     *
+     * @param ?string $locale the language the customer subscribes in, which the alert is written in
      */
-    public function subscribePriceDrop(string $sku, EmailAddress $email, Price $threshold, DateTimeImmutable $at): Subscription
+    public function subscribePriceDrop(string $sku, EmailAddress $email, Price $threshold, DateTimeImmutable $at, ?string $locale = null): Subscription
     {
         $existing = $this->store->findActive(SubscriptionKind::PriceDrop, $sku, $email);
 
         return $this->add($existing instanceof Subscription
-            ? new Subscription($existing->id, SubscriptionKind::PriceDrop, $sku, $email, $existing->subscribedAt, $threshold)
-            : new Subscription(Subscription::newId(), SubscriptionKind::PriceDrop, $sku, $email, $at, $threshold));
+            ? new Subscription($existing->id, SubscriptionKind::PriceDrop, $sku, $email, $existing->subscribedAt, $threshold, locale: $locale ?? $existing->locale)
+            : new Subscription(Subscription::newId(), SubscriptionKind::PriceDrop, $sku, $email, $at, $threshold, locale: $locale));
     }
 
     /**

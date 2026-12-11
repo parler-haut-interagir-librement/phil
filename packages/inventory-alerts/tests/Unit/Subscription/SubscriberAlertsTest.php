@@ -6,6 +6,7 @@ namespace Phil\InventoryAlerts\Tests\Unit\Subscription;
 
 use DateTimeImmutable;
 use Phil\EmailAddress\EmailAddress;
+use Phil\InventoryAlerts\Contract\SellableSkus;
 use Phil\InventoryAlerts\Contract\SubscriptionStore;
 use Phil\InventoryAlerts\Exception\InvalidInput;
 use Phil\InventoryAlerts\Internal\Check;
@@ -247,6 +248,55 @@ final class SubscriberAlertsTest extends TestCase
         $properties = array_map(static fn (ReflectionProperty $property): string => $property->getName(), new ReflectionClass(Wave::class)->getProperties());
 
         self::assertSame(['kind', 'sku', 'subscriptions', 'full', 'price'], $properties);
+    }
+
+    public function testASkuNotOnSaleTellsNobodyAndKeepsItsSubscribers(): void
+    {
+        $this->subscribe(3);
+        $this->priceDrop(1_000, 'CAD', new DateTimeImmutable('2026-11-21 09:00'));
+        $sellable = new class implements SellableSkus {
+            /** @var list<string> */
+            public array $asked = [];
+
+            public bool $onSale = false;
+
+            public function isSellable(string $sku): bool
+            {
+                $this->asked[] = $sku;
+
+                return $this->onSale;
+            }
+        };
+        $alerts = new SubscriberAlerts($this->store, $this->notifier, new WavePolicy(1, 1, 500), $sellable);
+
+        self::assertNull($alerts->restocked('MUG', 5, new DateTimeImmutable()));
+        self::assertNull($alerts->priceChanged('MUG', new Price(900, 'CAD'), new DateTimeImmutable()));
+        self::assertSame(['MUG', 'MUG'], $sellable->asked);
+        self::assertSame([], $this->store->limits);
+        self::assertSame([], $this->notifier->waves);
+
+        foreach ($this->store->rows as $row) {
+            self::assertTrue($row->isActive());
+        }
+
+        $sellable->onSale = true;
+        $onSale = new SubscriberAlerts($this->store, $this->notifier, new WavePolicy(1, 1, 500), $sellable);
+
+        $restocked = $onSale->restocked('MUG', 5, new DateTimeImmutable());
+        $cheaper = $onSale->priceChanged('MUG', new Price(900, 'CAD'), new DateTimeImmutable());
+
+        self::assertInstanceOf(Wave::class, $restocked);
+        self::assertInstanceOf(Wave::class, $cheaper);
+        self::assertCount(3, $restocked->subscriptions);
+        self::assertCount(1, $cheaper->subscriptions);
+    }
+
+    public function testNoUnitAsksNothingOfTheCatalogue(): void
+    {
+        $sellable = self::createMock(SellableSkus::class);
+        $sellable->expects(self::never())->method('isSellable');
+
+        self::assertNull(new SubscriberAlerts($this->store, $this->notifier, sellable: $sellable)->restocked('MUG', 0, new DateTimeImmutable()));
     }
 
     public function testTheSkuIsChecked(): void

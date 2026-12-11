@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=79701d91d1678153ed1201e130ade11cc12d2f8f0faeaf28fbac7d86dc7eaed5 -->
+<!-- phil-dev source-sha256=f29a2301526126806f24cacef724152dd031ec8654e39640298c6488433c9d00 -->
 # Installation
 
 ## Prérequis
@@ -26,7 +26,7 @@ services.
 | Une tâche de nuit, ou une personne demande les commandes à passer | `ReplenishmentPlanner` | `StockLevelSource` |
 | Après une vente, une réservation, un décompte ou un transfert | `LowStockMonitor` | `StockLevelSource`, `LowStockThresholds`, `LowStockStateStore`, `StaffNotifier` |
 | Un client s'abonne, ou suit un lien de désabonnement | `Subscriptions` | `SubscriptionStore`, `UnsubscribeTokens` |
-| Du stock est reçu, ou un prix change | `SubscriberAlerts` | `SubscriptionStore`, `SubscriberNotifier` |
+| Du stock est reçu, ou un prix change | `SubscriberAlerts` | `SubscriptionStore`, `SubscriberNotifier`, et `SellableSkus` pour ne prévenir que d'une UGS en vente |
 
 ```php
 use Phil\InventoryAlerts\LowStock\LowStockMonitor;

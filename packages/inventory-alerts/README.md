@@ -25,7 +25,8 @@ falls again after rising above its threshold.
 tells them **by waves in the order of subscription**, a few subscribers per unit, so three units do not reach a
 thousand people at once; when its price falls to a customer's threshold, the same mechanism tells them. A
 subscription **ends once its alert is sent**, the **one-click unsubscription** link deletes it, and the address serves
-no other purpose. An alert says what happened, never how many units are left.
+no other purpose. An alert says what happened, never how many units are left; it is written in the **language the
+customer subscribed in**, and sent **only while the SKU is on sale**.
 
 The library reads and writes only through **ports** — the stock levels, the thresholds, the situations told, the
 subscriptions, and the two notifiers — and keeps no state between calls, so its services are safe in a long-running

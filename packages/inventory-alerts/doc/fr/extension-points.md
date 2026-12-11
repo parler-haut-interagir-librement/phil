@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e2442655bc7ab149163bae6ba85afa716fceedaddcb95c95d2bfb846d6d35b12 -->
+<!-- phil-dev source-sha256=fd7c0f714916437ed8c3cdb9aa72945ba6023d1cd98a5c4ae25666fe7dc3a211 -->
 # Points d'extension
 
 La bibliothèque en est à ses versions `0.x` : les ports, les objets-valeurs et les exceptions peuvent changer dans une
@@ -14,6 +14,7 @@ version mineure, ce que dit le journal des changements. Ils sont destinés à ê
 | `Contract\StaffNotifier` | le courriel ou les notifications de l'application | envoie un sommaire au personnel d'un emplacement |
 | `Contract\SubscriptionStore` | une table de l'application | garde les abonnements, en ordre |
 | `Contract\SubscriberNotifier` | le courriel de l'application | envoie une vague d'alertes, avec les liens de désabonnement |
+| `Contract\SellableSkus` | un adaptateur au catalogue, facultatif | dit si une UGS est en vente, avant toute alerte à son sujet |
 
 ## La source de stock
 
@@ -68,12 +69,43 @@ d'une vague, relus par le *handler*. Une adresse ne voyage jamais dans un messag
 
 Un notificateur d'abonnés construit chaque message à partir de l'abonnement : l'UGS, le type, le nouveau prix d'une
 baisse de prix, et le lien de désabonnement de `Subscriptions::unsubscribeToken()`, dans le corps et dans les
-en-têtes `List-Unsubscribe` et `List-Unsubscribe-Post`. Il n'ajoute rien d'autre à l'historique de l'adresse.
+en-têtes `List-Unsubscribe` et `List-Unsubscribe-Post`, dans la `locale` de l'abonnement, ou dans la langue par défaut
+de la boutique quand il n'en a pas. Il n'ajoute rien d'autre à l'historique de l'adresse.
+
+## Le catalogue
+
+`SellableSkus::isSellable()` dit si une UGS est offerte et peut être commandée maintenant, là où les alertes envoient
+le client. Avec `phil/commerce-catalog-bundle`, un adaptateur lit l'offre du produit dans le canal des alertes ; la
+bibliothèque ne dépend jamais de ce bundle.
+
+```php
+use Phil\CommerceCatalogBundle\Application\ProductAvailability;
+use Phil\CommerceCatalogBundle\Domain\Repository\ProductRepository;
+use Phil\InventoryAlerts\Contract\SellableSkus;
+
+final readonly class CatalogSellableSkus implements SellableSkus
+{
+    public function __construct(
+        private ProductRepository $products,
+        private ProductAvailability $availability, // a variant's offer is also its family's
+        private string $channel,
+    ) {
+    }
+
+    public function isSellable(string $sku): bool
+    {
+        $product = $this->products->find($sku);
+
+        return null !== $product && $this->availability->of($product, $this->channel)->orderable;
+    }
+}
+```
 
 ## Le magasin d'abonnements
 
 `SubscriptionStore` garde ce que contient un `Subscription` et rien de plus : identifiant, type, UGS, adresse
-(`EmailAddress::toString()`), date d'abonnement, montant et devise du seuil, date de notification. L'identifiant est un
+(`EmailAddress::toString()`), date d'abonnement, montant et devise du seuil, date de notification, et locale (jusqu'à
+35 caractères, nullable). L'identifiant est un
 UUID v7 de 36 caractères, ou 32 caractères hexadécimaux pour un abonnement pris avant la 0.1.2.
 
 - `save()` insère ou remplace selon l'identifiant ; `find()` et `findActive()` en lisent un.

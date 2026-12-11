@@ -6,6 +6,25 @@ All notable changes to `phil/inventory-alerts` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.3-alpha.
+
+### Added
+
+- Alerts only about a SKU on sale: given the new port `Contract\SellableSkus` as its fourth argument,
+  `SubscriberAlerts` tells nobody about a SKU the catalogue does not offer — hidden, withdrawn or not orderable —, and
+  its subscriptions stay active until the application calls again once the SKU is offered. Without it, every SKU is
+  taken as on sale, as before.
+- The locale of a subscription, the language its alert is written in: `Subscription::$locale`, a language tag of at
+  most 35 characters such as `fr` or `fr-CA`, given to `Subscriptions::subscribeBackInStock()` and
+  `subscribePriceDrop()`. Subscribing again takes the locale of the new request when one is given, and keeps the place.
+
+### Changed
+
+- A `SubscriptionStore` keeps the locale of each subscription, a nullable column of up to 35 characters; a
+  subscription made before has none, and its alert is written in the shop's default language.
+
 ## 0.1.2-alpha - 2026-12-08
 
 ### Changed
