@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d266e2fe1244c0c1353a0666fed0e8e91351a194dfe4c471fad63b5014fcb084 -->
+<!-- phil-dev source-sha256=cac539523c23a2e81193ed0d6135d93ec3fb33321e9a2bc11c57771ebfc2c56e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -35,6 +35,7 @@ La prochaine version est la 0.1.1-alpha.
 
 - Sans `gtin_index`, la recherche du catalogue lit le service `GtinIndex` quand il existe : le `DbalGtinIndex` que
   déclare `phil/commerce-catalog-bundle` 0.1.5-alpha, de sorte que les GTIN et les ISBN sont trouvés sans configuration.
+- Accepte `phil/rate-limit-bundle` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
 
 ## 0.1.0-alpha - 2026-12-09
 

@@ -20,6 +20,8 @@ The next version is 0.4.0-alpha.
   letters, digits, `.`, `_` and `-`, or a name two ciphers share. A value sealed before, without a name, still opens
   under its former context, with the first cipher that opens it. A `VersionCipher` of the application adds
   `algorithm()`; a version sealed now does not open with an earlier release. See [Upgrading](doc/upgrading.md).
+- The alias of the `main` branch is `0.4.x-dev`, the minor version these changes open, so that the packages that
+  require 0.4 install beside the main branch.
 
 ## 0.3.2-alpha - 2026-12-08
 

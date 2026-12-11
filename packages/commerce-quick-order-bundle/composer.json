@@ -29,7 +29,7 @@
         "phil/barcode": "^0.1@dev",
         "phil/commerce-bundle": "^0.5.5@dev",
         "phil/commerce-catalog-bundle": "^0.1.4@dev",
-        "phil/rate-limit-bundle": "^0.2@dev",
+        "phil/rate-limit-bundle": "^0.2@dev || ^0.3@dev",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
         "symfony/http-foundation": "^8.2"

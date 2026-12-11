@@ -27,6 +27,7 @@ The next version is 0.4.0-alpha.
   it. `SymfonySubmissionRateLimiter` reads each former key with a request of no token and adds what they used to what
   the new key used: no window lets a client through twice its limit by straddling a rotation of the secret. A
   submission refused by that sum alone still costs its token under the new key.
+- Reporting to the common channel of abuse needs `phil/rate-limit-bundle` 0.3, the first version with `AbuseReporter`.
 
 ## 0.3.2-alpha - 2026-12-01
 

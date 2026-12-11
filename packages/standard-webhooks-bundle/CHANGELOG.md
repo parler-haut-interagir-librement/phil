@@ -17,6 +17,10 @@ The next version is 0.5.0-alpha.
   reason; the channel names the sender by its anonymized network. The resolver takes the reporter as its last
   argument.
 
+### Changed
+
+- Reporting to the common channel of abuse needs `phil/rate-limit-bundle` 0.3, the first version with `AbuseReporter`.
+
 ## 0.4.2-alpha - 2026-12-08
 
 ### Added

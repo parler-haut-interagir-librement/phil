@@ -30,6 +30,8 @@ The next version is 0.6.0-alpha.
   and gives them back when the sender throws: when two digests of the same recipient are built at once — two workers
   without a shared lock, a `SendDigest` Messenger delivers again —, no notification goes in both. The DBAL store marks
   each notification by its own conditional update.
+- The alias of the `main` branch is `0.6.x-dev`, the minor version these changes open, so that the packages that
+  require 0.6 install beside the main branch.
 
 ## 0.5.2-alpha - 2026-12-08
 

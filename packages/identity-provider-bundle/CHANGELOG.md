@@ -63,6 +63,7 @@ The next version is 0.6.0-alpha.
 - The bundle requires `phil/webauthn`.
 - Requires `phil/passwords` 0.4.0-alpha, released beside this version, whose dictionary of common passwords is the
   measured list of SecLists; earlier versions are no longer accepted.
+- Reporting to the common channel of abuse needs `phil/rate-limit-bundle` 0.3, the first version with `AbuseReporter`.
 
 ### Removed
 

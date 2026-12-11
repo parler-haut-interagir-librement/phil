@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5a75f731b8efa8872f66c2818e1affe00005909b351d2b3874a967c81f907c74 -->
+<!-- phil-dev source-sha256=0257429a62bee3c1b6aeb0a59e39802406ff3fbb9c4a0342054bfac2bdf3a512 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -68,6 +68,8 @@ La prochaine version est la 0.6.0-alpha.
 - Le bundle exige `phil/webauthn`.
 - Exige `phil/passwords` 0.4.0-alpha, publiée en même temps que cette version, dont le dictionnaire des mots de passe
   courants est la liste mesurée de SecLists ; les versions antérieures ne sont plus acceptées.
+- Le signalement au canal commun d'abus demande `phil/rate-limit-bundle` 0.3, la première version qui a
+  `AbuseReporter`.
 
 ### Retiré
 

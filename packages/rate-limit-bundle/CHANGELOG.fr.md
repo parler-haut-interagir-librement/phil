@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6e5f07b85998b1d4d3636d6100beebe20f1ce73c09aad4ce910a80155b709f2c -->
+<!-- phil-dev source-sha256=d08e46f8e7a3accec361b40fb7b40e9c050ddacf2055fddeb088eec489b724ec -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -40,6 +40,8 @@ La prochaine version est la 0.3.0-alpha.
 - Les clés réseau, `network` dans la configuration, gardent /24 en IPv4 et /48 en IPv6 par défaut au lieu de /32 et
   /64 : les défauts de `phil/ip-anonymizer`, et les réseaux que nomme un signalement d'abus, si bien qu'une clé bannie
   est le réseau que voit l'exploitant.
+- L'alias de la branche `main` est `0.3.x-dev`, la version mineure qu'ouvrent ces changements, pour que les paquets
+  qui exigent la 0.3 s'installent à côté de la branche principale.
 
 ## 0.2.1-alpha - 2026-12-01
 

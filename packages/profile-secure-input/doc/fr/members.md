@@ -1,8 +1,9 @@
-<!-- phil-dev source-sha256=164dfa79e18174c98713c2da1077c1fafae290b0176247f8f36677da14364243 -->
+<!-- phil-dev source-sha256=e750b57947b38e547ac693ebe212c10a913b9a31d4266737fd6f507008296933 -->
 # Membres
 
 Chaque membre est un paquet indépendant, publié sur Packagist et versionné séparément. Le profil l'exige à sa dernière
-version mineure publiée, à partir de la version dont il a besoin pour les correctifs.
+version mineure publiée, à partir de la version dont il a besoin pour les correctifs, et accepte la version mineure
+suivante qu'ouvre sa branche principale.
 
 ## `phil/url-bundle` — les adresses que les gens saisissent
 
@@ -28,7 +29,7 @@ version mineure publiée, à partir de la version dont il a besoin pour les corr
 
 ## `phil/rate-limit-bundle` — la fréquence des requêtes d'un client
 
-- **Contrainte :** `^0.2`. **Apporte :** `phil/rate-limit`.
+- **Contrainte :** `^0.2 || ^0.3`. **Apporte :** `phil/rate-limit`.
 - **Rôle :** des limites déclarées dans la configuration et sur les contrôleurs, les routes et les formulaires ; une
   requête refusée reçoit une réponse 429 avec les en-têtes RateLimit standard.
 - **Ajoute :** `#[RateLimit]`, la configuration `phil_rate_limit`, le gabarit de refus ; et, depuis

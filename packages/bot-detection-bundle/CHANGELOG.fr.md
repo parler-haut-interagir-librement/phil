@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c95f2c14b33f3166c7063dd2c591f6fb4ee25455586f973dabdc171bad12cfc2 -->
+<!-- phil-dev source-sha256=33b939c497a0994d936f4767653c1c32e169f7b54240615e0f38cd6c348012d6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,8 @@ La prochaine version est la 0.1.2-alpha.
 - Les tests Node résolvent `@hotwired/stimulus` vers leur substitut par un hook synchrone donné à
   `module.registerHooks()`, sur le fil de chargement, au lieu de `module.register()`, que Node marque obsolète
   (DEP0205).
+- Le signalement au canal commun d'abus demande `phil/rate-limit-bundle` 0.3, la première version qui a
+  `AbuseReporter`.
 
 ## 0.1.1-alpha - 2026-11-17
 

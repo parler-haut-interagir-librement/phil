@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=65a63b19b4a2f53e1ca736a148ce726fb06d8330dc81f11206e6ee9282dc54b5 -->
+<!-- phil-dev source-sha256=225cd75d770f3d6b8417e6b7bb5363414bf3ed8887acebef97d59effb01b9c52 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -32,6 +32,8 @@ La prochaine version est la 0.6.0-alpha.
   destinataire sont construits en même temps — deux *workers* sans verrou partagé, un `SendDigest` que Messenger livre
   de nouveau —, aucune notification ne va dans les deux. Le magasin DBAL marque chaque notification par sa propre mise
   à jour conditionnelle.
+- L'alias de la branche `main` est `0.6.x-dev`, la version mineure qu'ouvrent ces changements, pour que les paquets
+  qui exigent la 0.6 s'installent à côté de la branche principale.
 
 ## 0.5.2-alpha - 2026-12-08
 

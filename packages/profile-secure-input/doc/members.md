@@ -1,7 +1,8 @@
 # Members
 
 Each member is an independent package, published on Packagist and released on its own. The profile requires it at its
-latest published minor version, from the release whose fixes the profile relies on.
+latest published minor version, from the release whose fixes the profile relies on, and accepts the next minor version
+its main branch opens.
 
 ## `phil/url-bundle` — the addresses people type
 
@@ -24,7 +25,7 @@ latest published minor version, from the release whose fixes the profile relies 
 
 ## `phil/rate-limit-bundle` — how often a client may ask
 
-- **Constraint:** `^0.2`. **Brings:** `phil/rate-limit`.
+- **Constraint:** `^0.2 || ^0.3`. **Brings:** `phil/rate-limit`.
 - **Role:** limits declared in the configuration and on controllers, routes and forms; a refused request gets a 429
   answer with the standard RateLimit headers.
 - **Adds:** `#[RateLimit]`, the configuration `phil_rate_limit`, the refusal template; and, from `phil/rate-limit`, a

@@ -20,6 +20,11 @@ The next version is 0.2.0-alpha.
 - `ChainedRetentionDurations`: the periods of several `RetentionDurations`, source after source, two periods of the
   same identifier refused with the reason `duplicate_retention`.
 
+### Changed
+
+- The alias of the `main` branch is `0.2.x-dev`, the minor version these changes open, so that the packages that
+  require 0.2 install beside the main branch.
+
 ## 0.1.1-alpha - 2026-12-08
 
 ### Security

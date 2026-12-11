@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=166c9872a6c29ade7c4f07d76d83368a23b337f5ddbcddd67222b4b129cf0977 -->
+<!-- phil-dev source-sha256=9431009a25b8220aa2b2403a7a1d9069a1096eee55cca9bda2766f140b455ca7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,14 @@ Tous les changements notables de `phil/mentions-bundle` sont consignés dans ce 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.4-alpha.
+
+### Modifié
+
+- Accepte `phil/notifications-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.2.
+
+## 0.2.3-alpha - 2026-12-08
 
 ### Sécurité
 

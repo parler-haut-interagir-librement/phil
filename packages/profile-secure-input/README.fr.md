@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=727e1264148b08c91defb87350d62630f8567dc4aa8326008171f190fac9f62e -->
+<!-- phil-dev source-sha256=a3a727729f4679beb267f6faa016b2a417e6e44be7fda86e47d18bc13d82eea0 -->
 # phil/profile-secure-input
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/profile-secure-input/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/profile-secure-input)
@@ -23,7 +23,7 @@ exige ce membre seul.
 |---|---|---|---|
 | `phil/url-bundle` | `^0.2` | `phil/url`, `phil/enums` | Chaque adresse saisie par une personne est lue par l'analyseur WHATWG de PHP, normalisée et typée avant d'être stockée : un champ de formulaire de lien, une contrainte de validation, un type de colonne Doctrine. |
 | `phil/safe-http` | `^0.3` | `phil/url` | Quand l'application va chercher une adresse donnée par un utilisateur — un aperçu, un fil, un webhook —, le client refuse les réseaux privés, vérifie chaque redirection et borne le temps et la taille. |
-| `phil/rate-limit-bundle` | `^0.2` | `phil/rate-limit` | Des limites déclarées sur les contrôleurs, les routes et les formulaires répondent 429 avec les en-têtes RateLimit standard, et le conteneur refuse un limiteur qui compte dans un stockage que chaque serveur garde pour lui. |
+| `phil/rate-limit-bundle` | `^0.2 \|\| ^0.3` | `phil/rate-limit` | Des limites déclarées sur les contrôleurs, les routes et les formulaires répondent 429 avec les en-têtes RateLimit standard, et le conteneur refuse un limiteur qui compte dans un stockage que chaque serveur garde pour lui. |
 | `phil/spam-protection-bundle` | `^0.3.2` | `phil/spam-protection`, `phil/bot-detection-bundle`, `phil/rate-limit` | Le pourriel reste hors des formulaires sans captcha, sans tiers et sans pistage : jetons signés, temps de remplissage, petite preuve de travail, règles de contenu. |
 | `phil/upload-scan-bundle` | `^0.1.3` | `phil/upload-scan` | Chaque fichier téléversé passe par un antivirus pendant la validation du formulaire ; un fichier infecté est mis en quarantaine, hors d'atteinte. |
 

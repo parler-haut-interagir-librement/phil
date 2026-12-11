@@ -20,7 +20,7 @@ given by visitors. An application that needs only one of these guards requires t
 |---|---|---|---|
 | `phil/url-bundle` | `^0.2` | `phil/url`, `phil/enums` | Every address a person types is read by PHP's WHATWG parser, normalised and typed before it is stored: a link form field, a validation constraint, a Doctrine column type. |
 | `phil/safe-http` | `^0.3` | `phil/url` | When the application fetches an address a user gave — a preview, a feed, a webhook —, the client refuses private networks, checks each redirect and bounds time and size. |
-| `phil/rate-limit-bundle` | `^0.2` | `phil/rate-limit` | Limits declared on controllers, routes and forms answer 429 with the standard RateLimit headers, and the container refuses a limiter that counts in a store each server keeps for itself. |
+| `phil/rate-limit-bundle` | `^0.2 \|\| ^0.3` | `phil/rate-limit` | Limits declared on controllers, routes and forms answer 429 with the standard RateLimit headers, and the container refuses a limiter that counts in a store each server keeps for itself. |
 | `phil/spam-protection-bundle` | `^0.3.2` | `phil/spam-protection`, `phil/bot-detection-bundle`, `phil/rate-limit` | Spam is kept out of forms without a captcha, a third party or tracking: signed tokens, filling time, a small proof of work, content rules. |
 | `phil/upload-scan-bundle` | `^0.1.3` | `phil/upload-scan` | Each uploaded file goes through an antivirus as the form is validated; an infected file is quarantined out of reach. |
 

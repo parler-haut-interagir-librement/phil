@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4abcd48cfeb48123a71ea2ba80ee70666b9b6444810f2431c90b301804fb58bf -->
+<!-- phil-dev source-sha256=d9c02ba2775b471d52307621de2fc81a2d17d17e95977290ca21c738fc48a1e1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,7 @@ Développement seulement.
 
 - Les dépendances de développement acceptent `phil/commerce-subscription-bundle` 0.3, la version mineure de sa branche
   principale et aucune plus ancienne, pour que le paquet s'installe seul à côté de ce bundle.
+- Accepte `phil/rate-limit-bundle` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que 0.2.
 
 ## 0.1.2-alpha - 2026-11-29
 

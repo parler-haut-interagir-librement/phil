@@ -90,9 +90,10 @@ final class ProfileTest extends KernelTestCase
         // The fix the application relies on: the page of the quarantine checks its token without a session.
         self::assertSame('^0.2', $this->constraints()['phil/url-bundle']);
         self::assertSame('^0.1.3', $this->constraints()['phil/upload-scan-bundle']);
+        self::assertSame('^0.2 || ^0.3', $this->constraints()['phil/rate-limit-bundle']);
 
         foreach ($this->constraints() as $package => $constraint) {
-            self::assertMatchesRegularExpression('/^\^0\.\d+(\.\d+)?$/', $constraint, $package.' follows its latest published minor, without a stability flag.');
+            self::assertMatchesRegularExpression('/^\^0\.\d+(\.\d+)?( \|\| \^0\.\d+)?$/', $constraint, $package.' follows its latest published minor, or the next one its main branch opens too, without a stability flag.');
         }
     }
 

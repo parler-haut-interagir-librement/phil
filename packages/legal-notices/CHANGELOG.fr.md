@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1f74dbc5405e6e6db41d3e9a5d0f19e8a13f0c11dd9c266d30e8bd013f30c2de -->
+<!-- phil-dev source-sha256=3e37d9e6c909d0d3c21084492165e37530371bf52df730671f4ba5eedbd7417b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,11 @@ La prochaine version est la 0.2.0-alpha.
   sauvegarde. Voir [Sauvegardes](doc/fr/reference.md#sauvegardes).
 - `ChainedRetentionDurations` : les durées de plusieurs `RetentionDurations`, source après source, deux durées du même
   identifiant refusées avec la raison `duplicate_retention`.
+
+### Modifié
+
+- L'alias de la branche `main` est `0.2.x-dev`, la version mineure qu'ouvrent ces changements, pour que les paquets
+  qui exigent la 0.2 s'installent à côté de la branche principale.
 
 ## 0.1.1-alpha - 2026-12-08
 

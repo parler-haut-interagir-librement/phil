@@ -18,7 +18,7 @@
         "symfony/dependency-injection": "^8.2"
     },
     "require-dev": {
-        "phil/rate-limit-bundle": "^0.2@dev",
+        "phil/rate-limit-bundle": "^0.3@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "roave/security-advisories": "dev-latest",

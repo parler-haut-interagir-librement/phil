@@ -22,6 +22,8 @@ The next version is 0.4.0-alpha.
   order measured in breaches, under the MIT licence of SecLists, copied in `data/dictionaries/LICENSE-SecLists`; it
   replaces the list written for the library. Each still scores `Weak` at most. `password` now ranks first, ahead of
   `123456`, and the ranks of other entries change: `qwertyuiop`, 2 112th, scores `Weak` rather than `VeryWeak`.
+- The alias of the `main` branch is `0.4.x-dev`, the minor version these changes open, so that the packages that
+  require 0.4 install beside the main branch.
 
 ## 0.3.0-alpha - 2026-12-08
 
