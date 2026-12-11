@@ -1,0 +1,47 @@
+<!-- phil-dev source-sha256=21daa61ec59ab66b03737a4ad5a39ee72696ea2087a2faaa9cdb36fd6cfd4cf4 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/gallery-bundle` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.0-alpha - 2026-12-15
+
+### Ajouté
+
+- `Album` : son titre et sa description, son propriétaire, sa visibilité (`public`, `members`, `private`), l'événement
+  du calendrier qu'il montre, qui y ajoute (`closed`, `members`, `participants`), sa règle intelligente, sa couverture,
+  et son secret de partage, gardé comme son SHA-256.
+- `Photo` : un média de phil/media-bundle à une place dans son album, gardé dans une colonne de type `phil_media` ; sa
+  légende, son texte de remplacement, l'instant de sa prise, son contributeur et son statut (`pending`, `published`,
+  `hidden`). Rien n'est montré sans texte de remplacement, celui de la photo ou celui de son média.
+- `SmartRule` : les étiquettes qu'a chaque photo, les catégories dont elle est dans l'une, et une période, bornes
+  comprises.
+- `Galleries` : albums créés, révisés, restreints, liés à un événement, ouverts aux contributions, rendus intelligents
+  et retirés ; photos ajoutées, décrites, déplacées, approuvées, masquées et retirées ; la couverture ; un lien de
+  partage de 256 bits aléatoires, montré une seule fois, qu'un nouveau révoque.
+- `Contributions` : les photos de tout membre qui voit un album, ou des participants de son événement, chacune retenue
+  pour approbation ; au plus `max_pending` en attente par membre et par album.
+- `GalleryPages` : les albums listés à un visiteur, ceux d'un événement, les photos d'un album, par son lien de partage
+  aussi, et les contributions en attente ; un album intelligent ne puise que dans les albums ordinaires que le visiteur
+  verrait listés.
+- `AlbumPage` et `PhotoView`.
+- `CaptureDate` : l'instant où une photo a été prise, tiré de `DateTimeOriginal` et `OffsetTimeOriginal` de son EXIF.
+- `GalleryMaintenance` : l'effacement d'un compte ; contributions en attente retirées, autres anonymisées, albums au
+  remplaçant.
+- `GalleryRepository`, avec `DoctrineGalleryRepository` et `InMemoryGalleryRepository`.
+- `GalleryPolicy` et `ConfiguredGalleryPolicy` ; `EventParticipants` et `CalendarEventParticipants`, tirés des présences
+  de phil/calendar-bundle ; `PhotoTerms` et `TaxonomyPhotoTerms`, de phil/taxonomy-bundle ; `ContributionScreen` et
+  `ModeratedContributions`, avec `GalleryModerationTarget`, pour phil/moderation-bundle.
+- `gallery_images()`, les images de la recette `Gallery` de phil/ux-kit.
+- Le contrôleur Stimulus `gallery-viewer` : les flèches, Début, Fin et un glissement passent d'une photo agrandie à la
+  suivante, dans l'ordre de lecture, et l'annonceur dit quelle photo est montrée ; tests sous Node.
+- `GalleryException`, `InvalidGallery`, `AlbumNotFound`, `PhotoNotFound`, `AccessDenied` et `ContributionRefused`.
+- La configuration `store`, `entity_manager`, `policy`, `editors`, `members_create_albums`, `max_photos`,
+  `max_pending`, `participants`, `calendar_member_kind`, `moderation` et `stand_in`.
+- La cible de fuzz `gallery-smart-rule`.
+- Le squelette du paquet : `composer.json`, `phil-dev.php` et `composer-dependency-analyser.php`.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.
