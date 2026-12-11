@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7cc299f45dbeeb28375d247ae91f4365b3728cb65d021e8ee83230040b1fa63e -->
+<!-- phil-dev source-sha256=397f54d5b324c4dd00631c55341e5984e59f8e63621f35dfb6bfddea2bf63cb0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/qr-menu` seront consignés dans ce fichie
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## 0.1.0-alpha - 2026-12-15
+## 0.1.0-alpha - 2026-12-11
 
 ### Ajouté
 

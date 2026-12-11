@@ -26,7 +26,7 @@
         "ext-dom": "*",
         "ext-libxml": "*",
         "ext-mbstring": "*",
-        "phil/pwa-bundle": "^0.1@dev",
+        "phil/pwa-bundle": "^0.1.3@dev",
         "psr/clock": "^1.0"
     },
     "require-dev": {

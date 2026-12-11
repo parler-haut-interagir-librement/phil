@@ -24,7 +24,7 @@
         "ext-intl": "*",
         "ext-mbstring": "*",
         "phil/money": "^0.1@dev",
-        "phil/qr-code": "^0.1@dev"
+        "phil/qr-code": "^0.1.2@dev"
     },
     "require-dev": {
         "phpunit/phpunit": "^13.4"

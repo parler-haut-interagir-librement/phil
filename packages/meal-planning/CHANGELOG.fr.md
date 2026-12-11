@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=31f230e910b6357214d92adab6d8a06e563e766b3cdc3c45131da17a6e64b00c -->
+<!-- phil-dev source-sha256=c57d522c8ded4d76614ba4dd14ed3e83116af14640855a542e3c740029223749 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/meal-planning` seront consignés dans ce 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## 0.1.0-alpha - 2026-12-15
+## 0.1.0-alpha - 2026-12-11
 
 ### Ajouté
 
