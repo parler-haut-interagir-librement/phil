@@ -39,6 +39,8 @@ The next version is 0.5.0-alpha: a minor bump, since an order's total changes on
   total changes. An application that taxed delivery itself removes its own processor.
 - Requires `phil/commerce-bundle` 0.5.6 in its constraint too, which still read 0.5.5.
 - The description in `composer.json` names the box weight limits and the delivery taxed as the goods it carries.
+- A test proves that `CanadaPostCarrier` cancels an answer too large once it has read past the limit, through a test
+  client that keeps the responses it returns.
 
 ## 0.4.0-alpha - 2026-12-08
 
