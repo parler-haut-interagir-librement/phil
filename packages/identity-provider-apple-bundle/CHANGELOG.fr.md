@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0410d857ef5081dda1ba5afed02aa035609477450d17c2f9b7be3cad51bf5126 -->
+<!-- phil-dev source-sha256=1806f5eb417012b37fbaae2b196331678a869f99b6283253ccaef0f2ba0faeb6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -12,6 +12,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ### Modifié
 
 - Accepte `phil/safe-http` 0.4, la version mineure qu'ouvre sa branche principale, en plus de la 0.3.
+- Exige `phil/identity-provider-bundle` 0.6.0-alpha, publiée en même temps que cette version ; les versions antérieures
+  ne sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-12-08
 

@@ -15,6 +15,7 @@ The next version is 0.1.5-alpha.
 - Requires `phil/safe-http` 0.3.0-alpha, released beside this version; earlier versions are no longer accepted.
 - Accepts `phil/rate-limit-bundle` 0.3, the minor version its main branch opens, as well as 0.2.
 - Accepts `phil/safe-http` 0.4, the minor version its main branch opens, as well as 0.3.
+- Accepts `phil/spam-protection-bundle` 0.4, released beside this version, as well as 0.3.
 
 ## 0.1.4-alpha - 2026-12-01
 
