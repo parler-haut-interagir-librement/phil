@@ -1,0 +1,15 @@
+{#
+    The currency menu: a form that works without JavaScript. The choice only changes the indicative prices; the sale
+    stays in its own currency.
+#}
+{% set menu = currency_menu() %}
+<form class="phil-currency-menu" method="post" action="{{ path('phil_currency_display_choose') }}">
+    <input type="hidden" name="return" value="{{ app.request.requestUri|default('/') }}">
+    <label for="phil-currency-menu-currency">{{ 'phil_currency_display.menu.label'|trans({}, 'phil_currency_display') }}</label>
+    <select id="phil-currency-menu-currency" name="currency">
+        {% for code, name in menu.currencies %}
+            <option value="{{ code }}"{% if code == menu.selected %} selected{% endif %}>{{ name }} ({{ code }})</option>
+        {% endfor %}
+    </select>
+    <button type="submit">{{ 'phil_currency_display.menu.submit'|trans({}, 'phil_currency_display') }}</button>
+</form>

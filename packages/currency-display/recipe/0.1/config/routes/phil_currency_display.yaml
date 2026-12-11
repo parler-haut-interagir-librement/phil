@@ -1,0 +1,5 @@
+# The answer of the currency menu, which keeps the visitor's choice in a cookie: POST /currency.
+phil_currency_display:
+    resource: '@PhilCurrencyDisplayBundle/config/routes.php'
+    prefix: /currency
+    trailing_slash_on_root: false
