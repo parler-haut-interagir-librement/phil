@@ -13,17 +13,21 @@ uses together. One offer has many codes, each with its limits: a code on a flyer
 member.
 
 While the customer pays, `Coupons::check()` says what a code gives the purchase, or why it gives nothing — unknown,
-withdrawn, not open yet, expired, used up, budget spent, given to someone else, for a first purchase only, or covering
-nothing in the purchase —, a reason the application tells the customer in their words, translated in English and
-French. Nothing is counted then: `Coupons::redeem()` counts the use **once the order is placed**, in one atomic step
-that never lets two orders placed at once go past a limit, and `Coupons::release()` gives it back if the order is
-cancelled.
+withdrawn, not open yet, expired, used up, budget spent, given to someone else, used already by this customer, for a
+first purchase only, or covering nothing in the purchase —, a reason the application tells the customer in their
+words, translated in English and French. Nothing is counted then: `Coupons::redeem()` counts the use **once the order
+is placed**, in one atomic step that never lets two orders placed at once go past a limit, and `Coupons::release()`
+gives it back if the order is cancelled.
 
 Codes are read as a person types them — lowercase, spaces and hyphens dropped — and generated codes leave out the
 characters a person confuses when reading them aloud. A **batch** never fills more than a hundredth of the codes its
 format allows, so that a code cannot be found by trying its neighbours, and a withdrawn code is never given again. A
-**link** such as `/donate?coupon=SPRING-26` keeps the code in the session, through the sign-in, until the checkout. Once
-an order is confirmed, `NextOrderCoupons` issues a code for the same customer's next order.
+**link** such as `/donate?coupon=SPRING-26` keeps the code in the session, through the sign-in, until the checkout. A
+code may be **once per customer**: public, but each customer uses it once.
+
+Codes chosen elsewhere are **imported** from a CSV file, every row checked before any is added. A **campaign** hands
+one code to each person of a list and sends it, through `phil/notifications-bundle`; sent again, it sends the same
+codes. With `phil/commerce-bundle`, each order paid issues a code for the same customer's next order, sent to them.
 
 ## Status
 
@@ -33,9 +37,12 @@ an order is confirmed, `NextOrderCoupons` issues a code for the same customer's 
 | Offers (percentage, amount, unlock), coupons and their terms, the check and its reasons | Implemented and tested |
 | The uses counted once the order is placed, in one atomic step, and given back on cancellation | Implemented and tested |
 | Codes read leniently, generated in batches, `phil:coupons:generate` | Implemented, tested and fuzzed |
-| The link that keeps a code in the session, the next-order coupon | Implemented and tested |
-| The offers, codes and uses in Doctrine DBAL (three tables, added to the ORM's schema) or in memory | Implemented and tested |
-| An administration page, the import of codes from CSV, the sending of codes to a list through `phil/notifications-bundle` | Not written |
+| Codes once per customer, counted in one atomic step | Implemented and tested |
+| The import of codes from CSV, `phil:coupons:import` | Implemented, tested and fuzzed |
+| Codes sent to a list through `phil/notifications-bundle`, `phil:coupons:send` | Implemented and tested |
+| The link that keeps a code in the session, the next-order coupon, issued and sent at each `OrderPurchased` of `phil/commerce-bundle` | Implemented and tested |
+| The offers, codes and uses in Doctrine DBAL (four tables, added to the ORM's schema) or in memory | Implemented and tested |
+| An administration page | Not written |
 
 ## Documentation
 
@@ -43,9 +50,9 @@ an order is confirmed, `NextOrderCoupons` issues a code for the same customer's 
 |---|---|
 | [Installation](doc/installation.md) | Requirements, installing and the tables. |
 | [Configuration](doc/configuration.md) | Every option, with an example. |
-| [Coupons](doc/coupons.md) | Offers, codes and their terms, the check, the uses, batches, links and the next-order coupon. |
+| [Coupons](doc/coupons.md) | Offers, codes and their terms, the check, the uses, batches, imports, links, codes sent to a list and the next-order coupon. |
 | [Extension points](doc/extension-points.md) | The services to replace, and when they are stable. |
-| [Testing](doc/testing.md) | The bundle's tests and its fuzz target. |
+| [Testing](doc/testing.md) | The bundle's tests and its fuzz targets. |
 | [Reference](doc/reference.md) | Every class and service of the bundle. |
 
 ## Quick start

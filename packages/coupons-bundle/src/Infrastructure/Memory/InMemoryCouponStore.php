@@ -86,7 +86,8 @@ final class InMemoryCouponStore implements CouponStore
 
         if (null === $coupon || $coupon->archived || isset($this->redemptions[$key])
             || (null !== $coupon->terms->maxUses && $coupon->uses >= $coupon->terms->maxUses)
-            || (null !== $coupon->terms->budget && $coupon->spent + $redemption->discount->minorUnits > $coupon->terms->budget->minorUnits)) {
+            || (null !== $coupon->terms->budget && $coupon->spent + $redemption->discount->minorUnits > $coupon->terms->budget->minorUnits)
+            || ($coupon->terms->oncePerCustomer && (null === $redemption->customer || $this->usedBy($coupon->code, $redemption->customer)))) {
             return false;
         }
 
@@ -100,6 +101,12 @@ final class InMemoryCouponStore implements CouponStore
     public function redemption(Code $code, string $order): ?Redemption
     {
         return $this->redemptions[$this->key($code, $order)] ?? null;
+    }
+
+    #[Override]
+    public function usedBy(Code $code, string $customer): bool
+    {
+        return array_any($this->redemptions, static fn (Redemption $redemption): bool => $redemption->code->value === $code->value && $customer === $redemption->customer);
     }
 
     #[Override]

@@ -16,7 +16,7 @@ return [
         'words' => ['cryptographiquement', 'fuzzé'],
     ],
     'phpstan' => [
-        // The fuzz target runs inside nikic/php-fuzzer, which gives it `$config`; PHPStan knows neither.
+        // The fuzz targets run inside nikic/php-fuzzer, which gives them `$config`; PHPStan knows neither.
         'excludePaths' => ['tests/Fuzz/*'],
     ],
     'deptrac' => [
@@ -24,9 +24,12 @@ return [
         'allow' => ['^Doctrine\\\\DBAL\\\\.*'],
     ],
     'fuzz' => [
-        // The reading of a code as a person typed it, on texts nobody wrote, from the seeds of tests/Fuzz/corpus/<target>.
+        // On texts nobody wrote, from the seeds of tests/Fuzz/corpus/<target>.
         'targets' => [
+            // The reading of a code as a person typed it.
             'coupons-code' => 'tests/Fuzz/coupons-code.php',
+            // The import of a CSV file of codes, its cells read as terms.
+            'coupons-import' => 'tests/Fuzz/coupons-import.php',
         ],
     ],
     'infection' => [

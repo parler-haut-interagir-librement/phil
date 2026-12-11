@@ -4,25 +4,37 @@ declare(strict_types=1);
 
 namespace Phil\CouponsBundle\Tests\Unit;
 
+use Phil\CommerceBundle\Domain\Event\OrderPurchased;
 use Phil\CouponsBundle\Application\Batches;
 use Phil\CouponsBundle\Application\Coupons;
+use Phil\CouponsBundle\Application\Distributions;
+use Phil\CouponsBundle\Application\Imports;
 use Phil\CouponsBundle\Application\NextOrderCoupons;
 use Phil\CouponsBundle\Domain\CodeFormat;
 use Phil\CouponsBundle\Domain\Contract\CouponStore;
+use Phil\CouponsBundle\Infrastructure\Commerce\NextOrderOnPurchase;
 use Phil\CouponsBundle\Infrastructure\Console\GenerateCommand;
+use Phil\CouponsBundle\Infrastructure\Console\ImportCommand;
+use Phil\CouponsBundle\Infrastructure\Console\SendCommand;
 use Phil\CouponsBundle\Infrastructure\Doctrine\CouponSchemaListener;
 use Phil\CouponsBundle\Infrastructure\Doctrine\DbalCouponStore;
 use Phil\CouponsBundle\Infrastructure\Http\CouponLinkListener;
 use Phil\CouponsBundle\Infrastructure\Http\PendingCoupon;
 use Phil\CouponsBundle\Infrastructure\Memory\InMemoryCouponStore;
+use Phil\CouponsBundle\Infrastructure\Notifications\CouponSubjects;
+use Phil\CouponsBundle\Infrastructure\Notifications\NotificationsCouponSender;
 use Phil\CouponsBundle\PhilCouponsBundle;
+use Phil\NotificationsBundle\Application\Notifications;
+use Phil\NotificationsBundle\PhilNotificationsBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
+use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
 
 #[CoversClass(PhilCouponsBundle::class)]
@@ -74,6 +86,80 @@ final class PhilCouponsBundleTest extends TestCase
         self::assertSame([['command' => 'phil:coupons:generate', 'description' => 'Generates a batch of promo codes for an offer']], $container->getDefinition(GenerateCommand::class)->getTag('console.command'));
         self::assertEquals([new Reference(PendingCoupon::class), 'coupon'], $container->getDefinition(CouponLinkListener::class)->getArguments());
         self::assertSame([['event' => 'kernel.request']], $container->getDefinition(CouponLinkListener::class)->getTag('kernel.event_listener'));
+        self::assertEquals([$store, $clock], $container->getDefinition(Imports::class)->getArguments());
+        self::assertTrue($container->getDefinition(Imports::class)->isPublic());
+        self::assertEquals([new Reference(Imports::class)], $container->getDefinition(ImportCommand::class)->getArguments());
+        self::assertSame([['command' => 'phil:coupons:import', 'description' => 'Imports promo codes for an offer from a CSV file']], $container->getDefinition(ImportCommand::class)->getTag('console.command'));
+        self::assertFalse($container->hasDefinition(Distributions::class));
+        self::assertFalse($container->hasDefinition(SendCommand::class));
+        self::assertFalse($container->hasDefinition(NotificationsCouponSender::class));
+        self::assertFalse($container->hasDefinition(CouponSubjects::class));
+        self::assertFalse($container->hasDefinition(NextOrderOnPurchase::class));
+    }
+
+    public function testWithTheNotificationsTheCodesAreSentAsNotifications(): void
+    {
+        $container = $this->load([['link_parameter' => 'code', 'notifications' => ['route' => 'app_shop']]], ['PhilNotificationsBundle' => PhilNotificationsBundle::class]);
+
+        self::assertEquals([new Reference(Notifications::class)], $container->getDefinition(NotificationsCouponSender::class)->getArguments());
+        self::assertEquals([new Reference(CouponStore::class), new Reference('router', ContainerInterface::NULL_ON_INVALID_REFERENCE), 'app_shop', 'code'], $container->getDefinition(CouponSubjects::class)->getArguments());
+        self::assertTrue($container->getDefinition(CouponSubjects::class)->isAutoconfigured());
+        self::assertEquals([new Reference(CouponStore::class), new Reference(Batches::class), new Reference(NotificationsCouponSender::class)], $container->getDefinition(Distributions::class)->getArguments());
+        self::assertTrue($container->getDefinition(Distributions::class)->isPublic());
+        self::assertEquals([new Reference(Distributions::class)], $container->getDefinition(SendCommand::class)->getArguments());
+        self::assertSame([['command' => 'phil:coupons:send', 'description' => 'Sends a promo code to each person of a list']], $container->getDefinition(SendCommand::class)->getTag('console.command'));
+    }
+
+    public function testBundlesThatAreNotAListSendNothing(): void
+    {
+        $container = new ContainerBuilder();
+        $container->setParameter('kernel.bundles', 'PhilNotificationsBundle');
+        $this->extension()->load([], $container);
+
+        self::assertFalse($container->hasDefinition(NotificationsCouponSender::class));
+    }
+
+    public function testTheNotificationsCanBeTurnedOff(): void
+    {
+        $container = $this->load([['notifications' => false]], ['PhilNotificationsBundle' => PhilNotificationsBundle::class]);
+
+        self::assertFalse($container->hasDefinition(NotificationsCouponSender::class));
+        self::assertFalse($container->hasDefinition(Distributions::class));
+    }
+
+    public function testTheApplicationsSenderReplacesTheNotifications(): void
+    {
+        $container = $this->load([['sender' => 'app.coupon_sender', 'next_order' => ['offer' => 'thank-you']]], ['PhilNotificationsBundle' => PhilNotificationsBundle::class]);
+
+        self::assertFalse($container->hasDefinition(NotificationsCouponSender::class));
+        self::assertEquals(new Reference('app.coupon_sender'), $container->getDefinition(Distributions::class)->getArgument(2));
+        self::assertEquals(new Reference('app.coupon_sender'), $container->getDefinition(NextOrderOnPurchase::class)->getArgument(1));
+    }
+
+    public function testAnOfferForTheNextOrderListensToThePaidOrders(): void
+    {
+        $container = $this->load([['next_order' => ['offer' => 'thank-you']]], ['PhilNotificationsBundle' => PhilNotificationsBundle::class]);
+
+        self::assertEquals([new Reference(NextOrderCoupons::class), new Reference(NotificationsCouponSender::class), new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(NextOrderOnPurchase::class)->getArguments());
+        self::assertSame([['event' => OrderPurchased::class]], $container->getDefinition(NextOrderOnPurchase::class)->getTag('kernel.event_listener'));
+        self::assertNull($this->load([['next_order' => ['offer' => 'thank-you']]])->getDefinition(NextOrderOnPurchase::class)->getArgument(1));
+        self::assertNull($this->load([['next_order' => ['offer' => 'thank-you', 'send' => false]]], ['PhilNotificationsBundle' => PhilNotificationsBundle::class])->getDefinition(NextOrderOnPurchase::class)->getArgument(1));
+    }
+
+    public function testTheCodeIsANotificationTypeOfItsOwn(): void
+    {
+        $extension = $this->extension();
+        self::assertInstanceOf(PrependExtensionInterface::class, $extension);
+
+        $container = new ContainerBuilder();
+        $container->registerExtension(new PhilNotificationsBundle()->getContainerExtension() ?? self::fail('The notifications have no extension.'));
+
+        $extension->prepend($container);
+        self::assertSame([['types' => ['phil_coupons.code' => ['channels' => ['site', 'email'], 'digest' => false]]]], $container->getExtensionConfig('phil_notifications'));
+
+        $alone = new ContainerBuilder();
+        $extension->prepend($alone);
+        self::assertSame([], $alone->getExtensionConfig('phil_notifications'));
     }
 
     public function testEveryOption(): void
@@ -137,11 +223,13 @@ final class PhilCouponsBundleTest extends TestCase
     }
 
     /**
-     * @param list<array<string, mixed>> $configs
+     * @param list<array<string, mixed>>  $configs
+     * @param array<string, class-string> $bundles
      */
-    private function load(array $configs): ContainerBuilder
+    private function load(array $configs, array $bundles = []): ContainerBuilder
     {
         $container = new ContainerBuilder();
+        $container->setParameter('kernel.bundles', $bundles);
         $this->extension()->load($configs, $container);
 
         return $container;

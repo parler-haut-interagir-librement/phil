@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5bec73f0b7242b33aa3c9d914a19cef39919c246465533fe2028ad41f64a7e73 -->
+<!-- phil-dev source-sha256=de533aa639558e27f1a269d52b352e827e824d372d424dfbc8476b06911ef588 -->
 # Tests
 
 ## Les tests du paquet
@@ -13,19 +13,22 @@ Doctrine est testé sur SQLite en mémoire, contre le même contrat que le magas
 chaque réclamation tient lieu d'une commande passée entre la vérification et le compte. La suite fonctionnelle, sous
 `tests/Functional`, démarre une petite application — FrameworkBundle avec une session et un traducteur,
 DoctrineBundle sur SQLite et le bundle — et définit, vérifie, utilise et rend des codes, suit un lien jusqu'au
-paiement, émet un coupon de prochaine commande et lance la commande. Dans le monodépôt, Infection tient le paquet à
+paiement, émet un coupon de prochaine commande et lance la commande. L'envoi par `phil/notifications-bundle` est testé
+sur un bus qui garde ses messages, l'écouteur de `phil/commerce-bundle` avec l'événement seul, et l'import sur des
+fichiers CSV que les tests écrivent. Dans le monodépôt, Infection tient le paquet à
 100 % des mutants couverts.
 
-## Cible de fuzz
+## Cibles de fuzz
 
 | Cible | Ce qu'elle vérifie |
 |---|---|
 | `coupons-code` | La lecture d'un code tapé n'échoue jamais, donne de 4 à 32 lettres majuscules et chiffres — le texte sans ses espaces, tabulations et traits d'union, en majuscules — et relit ses propres groupes |
+| `coupons-import` | L'import d'un fichier CSV ne refuse un fichier que par `InvalidCoupon`, jamais par un autre échec, et les conditions de chaque code qu'il accepte se relisent comme elles ont été écrites |
 
-Les graines sont dans `tests/Fuzz/corpus/coupons-code`.
+Les graines sont dans `tests/Fuzz/corpus/<cible>`.
 
 ```sh
-composer fuzz -- coupons-code
+composer fuzz -- coupons-code coupons-import
 ```
 
 ## Tester du code qui utilise le bundle

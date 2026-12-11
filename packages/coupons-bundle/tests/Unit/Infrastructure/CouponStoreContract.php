@@ -144,6 +144,54 @@ abstract class CouponStoreContract extends TestCase
         self::assertSame(0, $store->find(Code::of('SPRING26'))?->uses);
     }
 
+    public function testACodeOncePerCustomerIsClaimedOnceByEachCustomer(): void
+    {
+        $store = $this->store();
+        $store->add(Shop::coupon(terms: new Terms(oncePerCustomer: true)));
+        $store->add(Shop::coupon('OTHER123'));
+
+        self::assertFalse($store->usedBy(Code::of('SPRING26'), 'member-1'));
+        self::assertTrue($store->claim(Shop::redemption()));
+        self::assertTrue($store->usedBy(Code::of('SPRING26'), 'member-1'));
+        self::assertFalse($store->usedBy(Code::of('SPRING26'), 'member-2'));
+        self::assertFalse($store->usedBy(Code::of('OTHER123'), 'member-1'));
+        self::assertFalse($store->claim(Shop::redemption(order: 'order-2')));
+        self::assertFalse($store->claim(Shop::redemption(order: 'order-3', customer: null)));
+        self::assertTrue($store->claim(Shop::redemption(order: 'order-4', customer: 'member-2')));
+        self::assertSame(2, $store->find(Code::of('SPRING26'))?->uses);
+        self::assertNull($store->redemption(Code::of('SPRING26'), 'order-2'));
+
+        $store->release('order-1');
+
+        self::assertFalse($store->usedBy(Code::of('SPRING26'), 'member-1'));
+        self::assertTrue($store->claim(Shop::redemption(order: 'order-5')));
+        self::assertTrue($store->usedBy(Code::of('SPRING26'), 'member-1'));
+    }
+
+    public function testACodeForEveryoneIsClaimedAgainByTheSameCustomer(): void
+    {
+        $store = $this->store();
+        $store->add(Shop::coupon());
+
+        self::assertTrue($store->claim(Shop::redemption()));
+        self::assertTrue($store->claim(Shop::redemption(order: 'order-2')));
+        self::assertTrue($store->usedBy(Code::of('SPRING26'), 'member-1'));
+    }
+
+    public function testACodeOncePerCustomerOverItsLimitTakesNoUseOfItsCustomer(): void
+    {
+        $store = $this->store();
+        $store->add(Shop::coupon(terms: new Terms(1, oncePerCustomer: true)));
+
+        self::assertTrue($store->claim(Shop::redemption()));
+        self::assertFalse($store->claim(Shop::redemption(order: 'order-2', customer: 'member-2')));
+        self::assertFalse($store->usedBy(Code::of('SPRING26'), 'member-2'));
+
+        $store->release('order-1');
+
+        self::assertTrue($store->claim(Shop::redemption(order: 'order-2', customer: 'member-2')));
+    }
+
     public function testACancelledOrderGivesItsUsesBack(): void
     {
         $store = $this->store();

@@ -21,7 +21,8 @@ use Phil\Money\Money;
 /**
  * The offers, coupons and uses in the tables of CouponTables, through Doctrine DBAL. A claim is one conditional
  * `UPDATE`, which counts the use only while the code is open, under its limit of uses and within its budget: two orders
- * placed at once never use a code beyond them, whatever the database's isolation level.
+ * placed at once never use a code beyond them, whatever the database's isolation level. A code once per customer
+ * also takes a row of its customer, which a primary key keeps to one.
  */
 final readonly class DbalCouponStore implements CouponStore
 {
@@ -90,33 +91,13 @@ final readonly class DbalCouponStore implements CouponStore
     #[Override]
     public function claim(Redemption $redemption): bool
     {
-        return $this->connection->transactional(function () use ($redemption): bool {
-            if ($this->redemption($redemption->code, $redemption->order) instanceof Redemption) {
-                return false;
-            }
-
-            $amount = $redemption->discount->minorUnits;
-            $counted = $this->connection->executeStatement(
-                'UPDATE '.CouponTables::CODES.' SET uses = uses + 1, spent = spent + ? WHERE code = ? AND archived = 0'
-                .' AND (max_uses IS NULL OR uses < max_uses) AND (budget IS NULL OR spent + ? <= budget)',
-                [$amount, $redemption->code->value, $amount],
-            );
-
-            if (1 !== $counted) {
-                return false;
-            }
-
-            $this->connection->insert(CouponTables::REDEMPTIONS, [
-                'code' => $redemption->code->value,
-                'order_ref' => $redemption->order,
-                'customer' => $redemption->customer,
-                'discount' => $amount,
-                'currency' => $redemption->discount->currency->code,
-                'redeemed_at' => Values::date($redemption->redeemedAt),
-            ]);
-
-            return true;
-        });
+        try {
+            return $this->connection->transactional(fn (): bool => $this->count($redemption));
+        } catch (UniqueConstraintViolationException) {
+            // The order claimed the code already, or the customer of a code once per customer did: the transaction is
+            // rolled back, the first claim alone counts.
+            return false;
+        }
     }
 
     #[Override]
@@ -125,6 +106,12 @@ final readonly class DbalCouponStore implements CouponStore
         $row = $this->connection->fetchAssociative('SELECT * FROM '.CouponTables::REDEMPTIONS.' WHERE code = ? AND order_ref = ?', [$code->value, $order]);
 
         return false === $row ? null : $this->redemptionOf($row);
+    }
+
+    #[Override]
+    public function usedBy(Code $code, string $customer): bool
+    {
+        return false !== $this->connection->fetchOne('SELECT 1 FROM '.CouponTables::REDEMPTIONS.' WHERE code = ? AND customer = ?', [$code->value, $customer]);
     }
 
     #[Override]
@@ -144,9 +131,56 @@ final readonly class DbalCouponStore implements CouponStore
             }
 
             $this->connection->delete(CouponTables::REDEMPTIONS, ['order_ref' => $order]);
+            $this->connection->delete(CouponTables::CUSTOMER_USES, ['order_ref' => $order]);
 
             return $released;
         });
+    }
+
+    /**
+     * The claim, inside its transaction: the conditional `UPDATE` checks the limits of the code; a code once per
+     * customer then takes its customer's row, and the use its row, whose primary keys refuse a second customer's use
+     * and a second claim of the order by an exception that rolls the `UPDATE` back.
+     */
+    private function count(Redemption $redemption): bool
+    {
+        $terms = $this->connection->fetchOne('SELECT terms FROM '.CouponTables::CODES.' WHERE code = ?', [$redemption->code->value]);
+
+        if (false === $terms) {
+            return false;
+        }
+
+        $once = Terms::fromArray($this->decode($terms))->oncePerCustomer;
+
+        if ($once && (null === $redemption->customer || $this->usedBy($redemption->code, $redemption->customer))) {
+            return false;
+        }
+
+        $amount = $redemption->discount->minorUnits;
+        $counted = $this->connection->executeStatement(
+            'UPDATE '.CouponTables::CODES.' SET uses = uses + 1, spent = spent + ? WHERE code = ? AND archived = 0'
+            .' AND (max_uses IS NULL OR uses < max_uses) AND (budget IS NULL OR spent + ? <= budget)',
+            [$amount, $redemption->code->value, $amount],
+        );
+
+        if (1 !== $counted) {
+            return false;
+        }
+
+        if ($once) {
+            $this->connection->insert(CouponTables::CUSTOMER_USES, ['code' => $redemption->code->value, 'customer' => $redemption->customer, 'order_ref' => $redemption->order]);
+        }
+
+        $this->connection->insert(CouponTables::REDEMPTIONS, [
+            'code' => $redemption->code->value,
+            'order_ref' => $redemption->order,
+            'customer' => $redemption->customer,
+            'discount' => $amount,
+            'currency' => $redemption->discount->currency->code,
+            'redeemed_at' => Values::date($redemption->redeemedAt),
+        ]);
+
+        return true;
     }
 
     /**

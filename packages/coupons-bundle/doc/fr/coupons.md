@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=88d8158162bc5df554ee896919fa38fe6c36df5f25b6a15c71d10453c61b6798 -->
+<!-- phil-dev source-sha256=9208b8c2e21e9b9e0823c7023d8b3d44a3413780b31d343823d2ecf541508b90 -->
 # Coupons
 
 ## Les offres
@@ -36,8 +36,13 @@ $coupons->create('BENEVOLES-2026', 'members', new Terms(
     endsAt: new DateTimeImmutable('2027-01-01'),   // excluded
     budget: Money::of(50_000, Currency::of('CAD')),// discount, all uses together
     label: 'Volunteers',
+    oncePerCustomer: true,                         // each customer once
 ));
 ```
+
+Un code **une fois par client** reste public — imprimé sur un dépliant, affiché sur une page — mais chaque client
+l'utilise une fois. Un invité ne se distingue pas d'un autre, alors le code lui demande de se connecter. Un usage rendu
+par `release()` permet au client d'utiliser le code de nouveau.
 
 Un code n'est jamais pris deux fois, même une fois retiré : `Coupons::archive()` lui fait refuser tout achat et le
 garde, pour qu'un vieux dépliant ne donne jamais une nouvelle offre.
@@ -62,7 +67,7 @@ if ($result instanceof Refusal) {
 }
 ```
 
-Les conditions sont vérifiées d'abord, dans cet ordre, puis l'offre :
+Les conditions sont vérifiées d'abord, dans cet ordre, puis les usages du client, puis l'offre :
 
 | Refus | Quand |
 |---|---|
@@ -72,7 +77,9 @@ Les conditions sont vérifiées d'abord, dans cet ordre, puis l'offre :
 | `Expired` | À partir de `endsAt` |
 | `Exhausted` | `maxUses` achats l'ont utilisé |
 | `OtherCustomer` | Il a été donné à un autre client, ou l'achat n'en a aucun |
+| `SignInRequired` | Il vaut une fois par client, et l'achat n'a pas de client |
 | `FirstPurchaseOnly` | Il vaut pour un premier achat seulement |
+| `AlreadyUsed` | Il vaut une fois par client, et le client l'a déjà utilisé |
 | `NotApplicable` | L'offre ne couvre rien dans l'achat, son montant ou le budget est dans une autre devise, ou l'offre n'existe plus |
 | `BudgetSpent` | Le budget a donné tout son rabais |
 
@@ -93,9 +100,11 @@ $coupons->release($orderNumber);
 
 `redeem()` vérifie le code de nouveau, puis compte l'usage et son rabais en une seule étape atomique : un seul `UPDATE`
 conditionnel, qui ne compte rien si le code a été retiré, a atteint sa limite ou dépasserait son budget depuis sa
-vérification. Il lance alors `CouponRefused`, avec le motif, `Exhausted` quand une autre commande a pris le dernier
-usage ou le reste du budget entre les deux. La même commande et le même code ne sont comptés qu'une fois : un second
-appel rend l'usage déjà compté. `release()` rend chaque usage que la commande a compté, et le code peut servir de
+vérification. Un code une fois par client prend aussi une ligne de son client, dont la clé primaire en refuse une
+seconde, même à deux commandes du même client passées en même temps. Il lance alors `CouponRefused`, avec le motif lu de
+nouveau : `Exhausted` ou `BudgetSpent` quand une autre commande a pris le dernier usage ou le reste du budget entre les
+deux, `AlreadyUsed` quand c'était celle du client. La même commande et le même code ne sont comptés qu'une fois : un
+second appel rend l'usage déjà compté. `release()` rend chaque usage que la commande a compté, et le code peut servir de
 nouveau.
 
 ## Les lots
@@ -132,20 +141,75 @@ $pendingCoupon->forget();
 Le lien ne vérifie jamais le code : un texte qui ne peut pas en être un est ignoré, et l'existence du code comme ce
 qu'il donne sont vérifiés à l'achat.
 
-## Le coupon de la prochaine commande
+## Les imports
 
-Une fois une commande confirmée, l'application appelle `NextOrderCoupons::issue()` depuis ce qui écoute ses commandes
-confirmées — avec `phil/commerce-bundle`, son événement `OrderPurchased` :
+Les codes choisis ailleurs — imprimés par un partenaire, vendus par une billetterie — viennent dans un fichier CSV :
+une première ligne de noms de colonnes, puis une ligne par code. `code` est la seule colonne exigée ; `max_uses`,
+`customer`, `first_purchase_only`, `once_per_customer`, `starts_at`, `ends_at` et `label` règlent ses conditions, une
+cellule vide ne fixant aucune limite. Une date porte son décalage, `2026-12-31T23:59:59-05:00` ou
+`2027-01-01T04:59:59Z` ; un oui ou un non s'écrit `1` ou `0`, `true` ou `false`.
+
+```csv
+code,max_uses,ends_at,label
+PARTNER-A-2026,100,2027-01-01T00:00:00-05:00,Partner A
+PARTNER-B-2026,50,,Partner B
+```
+
+```sh
+bin/console phil:coupons:import members codes.csv --dry-run
+bin/console phil:coupons:import members codes.csv --delimiter=";" --label="Import of December"
+```
+
+Chaque ligne est vérifiée avant qu'aucun code ne soit ajouté, et une seule ligne refusée n'en ajoute aucun : l'erreur
+nomme chaque ligne refusée par son numéro, la première ligne étant la 1, vingt au plus. Un code présent deux fois dans
+le fichier, ou déjà gardé, est refusé. Un import compte de 1 à 10 000 codes. `--delimiter` prend `,`, `;` — qu'écrivent
+les tableurs en français — ou `\t` ; une marque d'ordre des octets est permise, et le fichier est lu en UTF-8. `--label`
+étiquette les lignes qui n'en ont pas, pour retrouver l'import. `Application\Imports` fait de même à partir de lignes
+que l'application lit elle-même.
+
+## Les codes envoyés à une liste
+
+`Distributions::distribute()` remet un code à chaque personne d'une liste — les membres d'un club, les bénévoles d'un
+événement — et le lui envoie :
 
 ```php
-#[AsEventListener]
-public function __invoke(OrderPurchased $event): void
-{
-    $coupon = $this->nextOrder->issue($event->orderNumber, $event->customer);
-    // send $coupon?->code->grouped() to the customer
-}
+$distributions->distribute('volunteers-2026', 'members', $memberIds, new Terms(maxUses: 1, label: 'Volunteers'));
+```
+
+```sh
+bin/console phil:coupons:send volunteers-2026 members recipients.txt --max-uses=1 --ends-at=2027-01-01T00:00:00-05:00
+```
+
+Les destinataires sont les identifiants stables des membres de l'application : jusqu'à 128 lettres, chiffres, `_`,
+`.`, `:` et `-`, un par ligne dans le fichier de la commande. Chaque code ne sert qu'à son destinataire, sauf avec
+`--shared` (`personal: false`). La commande n'affiche jamais les codes.
+
+Une campagne est nommée une fois, par jusqu'à 64 lettres minuscules, chiffres, `.`, `_` et `-`, et le code de chaque
+personne est gardé sous son nom : une campagne envoyée de nouveau, après un échec par exemple, envoie les mêmes codes et
+ne tire que ceux qui manquent. Une campagne ne tire pas plus de codes qu'un lot de son format peut en contenir. Chaque
+destinataire est vérifié avant qu'aucun code ne soit tiré.
+
+Avec `phil/notifications-bundle` inscrit, les codes sont envoyés comme notifications du type `phil_coupons.code`, que
+le bundle déclare — sur le site et par courriel, jamais laissées à un résumé — et sur les canaux que chaque
+destinataire a choisis. La notification désigne le coupon par son code, écrit au moment où elle est montrée ou
+envoyée, avec un lien vers `notifications.route` où le code est appliqué ; un code retiré depuis ne montre aucun
+libellé. Son titre et son corps sont les clés `phil_coupons.code.title` et `phil_coupons.code.body` du domaine
+`phil_notifications`, en anglais et en français, avec le code comme `%subject%`. Le même code n'est notifié qu'une fois
+à la même personne dans la fenêtre des doublons. Un autre `sender` envoie les codes à la façon de l'application.
+
+## Le coupon de la prochaine commande
+
+Avec `phil/commerce-bundle` installé et `next_order.offer` réglé, le bundle écoute `OrderPurchased`, l'événement d'une
+commande payée en entier : il émet le coupon de la prochaine commande du client et, avec un expéditeur, le lui envoie.
+L'écouteur s'exécute pendant que le paiement est appliqué : un coupon qui ne peut pas être émis ou envoyé est consigné
+comme avertissement, et ne fait jamais échouer le paiement. Le coupon d'un invité est émis sans être envoyé : le reçu
+le montre en appelant de nouveau `NextOrderCoupons::issue()`, qui rend le coupon déjà émis.
+
+```php
+$coupon = $nextOrder->issue($orderNumber, $customerId);   // the same coupon at each call for this order
 ```
 
 Le coupon donne `next_order.offer`, une fois, au même client, pendant `next_order.valid_days` jours. Appelé de nouveau
-pour la même commande, l'émetteur rend le coupon déjà émis. Le coupon d'un invité, `customer: null`, peut servir à
-quiconque le détient. Sans offre configurée, `issue()` rend `null`.
+pour la même commande, l'émetteur rend le coupon déjà émis, pour qu'une application qui l'appelle aussi depuis son
+propre écouteur n'en émette jamais deux. Le coupon d'un invité, `customer: null`, peut servir à quiconque le détient.
+Sans offre configurée, `issue()` rend `null`.

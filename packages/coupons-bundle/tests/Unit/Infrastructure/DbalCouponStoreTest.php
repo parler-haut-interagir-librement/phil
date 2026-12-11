@@ -13,6 +13,7 @@ use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\Index;
 use Doctrine\DBAL\Schema\Index\IndexedColumn;
 use Doctrine\DBAL\Schema\Index\IndexType;
+use Doctrine\DBAL\Schema\Name\UnqualifiedName;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Types\Types;
 use Override;
@@ -192,6 +193,45 @@ final class DbalCouponStoreTest extends CouponStoreContract
         self::assertSame(0, $this->store()->find(Code::of('SPRING26'))?->uses);
     }
 
+    public function testTheSameCustomerClaimingAtTheSameMomentCountsOnce(): void
+    {
+        $this->store()->add(Shop::coupon(terms: new Terms(oncePerCustomer: true)));
+        // The row another order of the same customer took between the reading of the uses and the claim.
+        $this->connection->insert(CouponTables::CUSTOMER_USES, ['code' => 'SPRING26', 'customer' => 'member-1', 'order_ref' => 'order-0']);
+
+        self::assertFalse($this->store()->claim(Shop::redemption()));
+        self::assertFalse($this->connection->isTransactionActive());
+        self::assertSame(0, $this->store()->find(Code::of('SPRING26'))?->uses);
+        self::assertNull($this->store()->redemption(Code::of('SPRING26'), 'order-1'));
+    }
+
+    public function testTheSameOrderClaimingAtTheSameMomentCountsOnce(): void
+    {
+        $this->store()->add(Shop::coupon());
+        $this->connection->executeStatement('CREATE TRIGGER rival BEFORE INSERT ON '.CouponTables::REDEMPTIONS
+            ." WHEN NEW.order_ref = 'order-1' BEGIN INSERT INTO ".CouponTables::REDEMPTIONS
+            ." VALUES ('SPRING26', 'order-1', NULL, 0, 'CAD', '2026-12-05T10:00:00Z'); END");
+
+        self::assertFalse($this->store()->claim(Shop::redemption()));
+        self::assertSame(0, $this->store()->find(Code::of('SPRING26'))?->uses);
+    }
+
+    public function testACustomerOfACodeOncePerCustomerIsKeptWithTheOrder(): void
+    {
+        $this->store()->add(Shop::coupon(terms: new Terms(oncePerCustomer: true)));
+        $this->store()->claim(Shop::redemption(order: 'order-2', customer: 'member-2'));
+        $this->store()->claim(Shop::redemption());
+
+        self::assertSame([['code' => 'SPRING26', 'customer' => 'member-1', 'order_ref' => 'order-1'], ['code' => 'SPRING26', 'customer' => 'member-2', 'order_ref' => 'order-2']], $this->connection->fetchAllAssociative('SELECT * FROM '.CouponTables::CUSTOMER_USES.' ORDER BY customer'));
+        $terms = $this->connection->fetchOne('SELECT terms FROM '.CouponTables::CODES);
+        self::assertIsString($terms);
+        self::assertStringContainsString('"once_per_customer":true', $terms);
+
+        $this->store()->release('order-1');
+
+        self::assertSame([['code' => 'SPRING26', 'customer' => 'member-2', 'order_ref' => 'order-2']], $this->connection->fetchAllAssociative('SELECT * FROM '.CouponTables::CUSTOMER_USES));
+    }
+
     public function testAFailedReleaseGivesNothingBack(): void
     {
         $this->store()->add(Shop::coupon());
@@ -252,13 +292,22 @@ final class DbalCouponStoreTest extends CouponStoreContract
         self::assertSame(Types::BIGINT, $redemptions->getColumn('discount')->getTypeName());
         self::assertSame(20, $redemptions->getColumn('redeemed_at')->getLength());
         self::assertFalse($redemptions->getColumn('customer')->getNotnull());
+
+        $customers = $schema->getTable(CouponTables::CUSTOMER_USES);
+        self::assertSame(['code', 'customer', 'order_ref'], $this->names($customers->getColumns()));
+        self::assertSame(['code', 'customer'], array_map(static fn (UnqualifiedName $name): string => $name->toString(), $customers->getPrimaryKeyConstraint()?->getColumnNames() ?? []));
+        self::assertSame(['order_ref'], $this->columns($customers->getIndex('idx_phil_coupons_customer_order')));
+        self::assertSame(32, $customers->getColumn('code')->getLength());
+        self::assertSame(128, $customers->getColumn('customer')->getLength());
+        self::assertSame(128, $customers->getColumn('order_ref')->getLength());
+        self::assertTrue($customers->getColumn('customer')->getNotnull());
     }
 
     public function testEachMissingTableIsAdded(): void
     {
         $full = CouponTables::configure(Schema::editor()->create());
 
-        foreach ([CouponTables::OFFERS, CouponTables::CODES, CouponTables::REDEMPTIONS] as $table) {
+        foreach ([CouponTables::OFFERS, CouponTables::CODES, CouponTables::REDEMPTIONS, CouponTables::CUSTOMER_USES] as $table) {
             $schema = $full->edit()->dropTableByUnquotedName($table)->create();
             self::assertFalse($schema->hasTable($table));
             self::assertTrue(CouponTables::configure($schema)->hasTable($table));
@@ -269,7 +318,7 @@ final class DbalCouponStoreTest extends CouponStoreContract
     {
         $schema = CouponTables::configure(Schema::editor()->create(), new MySQLPlatform());
 
-        foreach ([CouponTables::CODES => 'code', CouponTables::OFFERS => 'id', CouponTables::REDEMPTIONS => 'order_ref'] as $table => $column) {
+        foreach ([CouponTables::CODES => 'code', CouponTables::OFFERS => 'id', CouponTables::REDEMPTIONS => 'order_ref', CouponTables::CUSTOMER_USES => 'customer'] as $table => $column) {
             self::assertSame('utf8mb4_bin', $schema->getTable($table)->getColumn($column)->getCollation());
             self::assertSame('utf8mb4', $schema->getTable($table)->getColumn($column)->getCharset());
         }

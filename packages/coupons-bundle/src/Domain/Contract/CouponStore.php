@@ -43,7 +43,8 @@ interface CouponStore
 
     /**
      * Counts the use, in one atomic step: one more use and the discount added to what the code spent, unless the
-     * code is archived, reached its limit of uses, or would go past its budget. `false`, and nothing counted, then.
+     * code is archived, reached its limit of uses, or would go past its budget, or is once per customer and its
+     * customer used it already or is a guest. `false`, and nothing counted, then.
      */
     public function claim(Redemption $redemption): bool;
 
@@ -51,6 +52,11 @@ interface CouponStore
      * The use of a code by an order, if counted.
      */
     public function redemption(Code $code, string $order): ?Redemption;
+
+    /**
+     * Whether a use of the code by this customer is counted.
+     */
+    public function usedBy(Code $code, string $customer): bool;
 
     /**
      * Gives back every use the order counted, each in one atomic step, and returns them by code; none when it counted none.

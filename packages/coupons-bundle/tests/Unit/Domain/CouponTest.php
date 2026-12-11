@@ -82,6 +82,16 @@ final class CouponTest extends TestCase
         self::assertSame(Refusal::OtherCustomer, $coupon->refusal(Shop::purchase(), Shop::at()));
     }
 
+    public function testACouponOncePerCustomerRefusesAGuest(): void
+    {
+        $coupon = Shop::coupon(terms: new Terms(firstPurchaseOnly: true, oncePerCustomer: true));
+
+        self::assertNull($coupon->refusal(Shop::purchase(customer: 'member-1', first: true), Shop::at()));
+        self::assertSame(Refusal::SignInRequired, $coupon->refusal(Shop::purchase(first: true), Shop::at()));
+        self::assertSame(Refusal::SignInRequired, $coupon->refusal(Shop::purchase(), Shop::at()));
+        self::assertSame(Refusal::OtherCustomer, Shop::coupon(terms: new Terms(customer: 'member-1', oncePerCustomer: true))->refusal(Shop::purchase(), Shop::at()));
+    }
+
     public function testACouponForAFirstPurchaseRefusesTheOthers(): void
     {
         $coupon = Shop::coupon(terms: new Terms(firstPurchaseOnly: true));

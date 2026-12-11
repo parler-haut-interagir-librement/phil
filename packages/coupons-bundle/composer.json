@@ -34,14 +34,22 @@
     },
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
+        "phil/commerce-bundle": "^0.5@dev",
+        "phil/notifications-bundle": "^0.5@dev || ^0.6@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "symfony/browser-kit": "^8.2",
         "symfony/clock": "^8.2",
         "symfony/framework-bundle": "^8.2",
+        "symfony/messenger": "^8.2",
         "symfony/routing": "^8.2",
         "symfony/translation": "^8.2",
         "symfony/translation-contracts": "^3.8"
+    },
+    "suggest": {
+        "phil/commerce-bundle": "To issue the coupon for the next order at each order paid",
+        "phil/notifications-bundle": "To send codes to a list of members, and the coupon for the next order to its customer",
+        "psr/log": "To log a coupon for the next order that could not be issued or sent"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,

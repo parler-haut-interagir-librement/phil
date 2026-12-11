@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=efd994d946f5a26ba3655698329fb0de46609edd62e24e998d814f9bddef8369 -->
+<!-- phil-dev source-sha256=04ca1475a34446c7b279f955a784a30d1c621e5f60d344a7189c83ba36b001a1 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension ne sont stables qu'à partir de sa version 1.0. D'ici là, une version
@@ -7,6 +7,8 @@ mineure peut les changer, et son CHANGELOG dit comment.
 | Pour | Faites |
 |---|---|
 | Garder les coupons ailleurs | Implémentez `Domain\Contract\CouponStore` et pointez l'alias vers votre service ; son `claim()` doit compter un usage en une seule étape atomique, comme `DbalCouponStore` le fait d'un seul `UPDATE` conditionnel |
-| Émettre le coupon de la prochaine commande à partir de vos commandes | Appelez `Application\NextOrderCoupons::issue()` depuis l'écouteur de vos commandes confirmées |
+| Émettre le coupon de la prochaine commande à partir de vos commandes | Appelez `Application\NextOrderCoupons::issue()` depuis l'écouteur de vos commandes confirmées ; avec `phil/commerce-bundle`, le bundle écoute déjà `OrderPurchased` |
+| Envoyer les codes à votre façon | Implémentez `Application\Contract\CouponSender`, en lançant `CouponNotSent` quand il ne le peut pas, et nommez son service dans `sender` |
+| Formuler autrement le code notifié | Redéfinissez les clés `phil_coupons.code.title` et `.body` du domaine `phil_notifications` |
 | Formuler un refus autrement | Redéfinissez les clés `coupon.refused.*` du domaine de traduction `phil_coupons` dans les traductions de l'application |
 | Tirer les codes d'un autre générateur | Construisez `Application\Batches` avec votre propre `Random\Randomizer` ; gardez un moteur cryptographiquement sûr hors des tests |

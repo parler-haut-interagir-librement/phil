@@ -14,7 +14,7 @@ use Phil\CouponsBundle\Infrastructure\Memory\InMemoryCouponStore;
 
 /**
  * A store in memory that counts the coupons added and the codes looked for, and whose claims, when it loses them, are
- * always lost to another order placed between the check and the claim.
+ * always lost to another order placed between the check and the claim: `$rival`, by the same customer, when named.
  */
 final class SpyStore implements CouponStore
 {
@@ -25,6 +25,7 @@ final class SpyStore implements CouponStore
     public function __construct(
         private readonly bool $loses = false,
         public readonly InMemoryCouponStore $store = new InMemoryCouponStore(),
+        private readonly ?string $rival = null,
     ) {
     }
 
@@ -70,7 +71,17 @@ final class SpyStore implements CouponStore
     #[Override]
     public function claim(Redemption $redemption): bool
     {
+        if (null !== $this->rival) {
+            $this->store->claim(new Redemption($redemption->code, $this->rival, $redemption->customer, $redemption->discount, $redemption->redeemedAt));
+        }
+
         return !$this->loses && $this->store->claim($redemption);
+    }
+
+    #[Override]
+    public function usedBy(Code $code, string $customer): bool
+    {
+        return $this->store->usedBy($code, $customer);
     }
 
     #[Override]
