@@ -17,6 +17,14 @@ return [
         // The fuzz targets run inside nikic/php-fuzzer, which gives them `$config`; PHPStan knows neither.
         'excludePaths' => ['tests/Fuzz/*'],
     ],
+    'infection' => [
+        'mutators' => [
+            // One byte past the limit is enough to tell an oversized CSV; reading two past it refuses the same files.
+            'IncrementInteger' => [
+                'ignoreSourceCodeByRegex' => ['.*\\$csv = \\$zip->getFromIndex\\(0, self::MAX_CSV_BYTES \\+ 1\\);'],
+            ],
+        ],
+    ],
     'fuzz' => [
         // Any rate text: refused or exact, its inverse exact; any answer of either bank: rates or "unavailable"; any
         // page to go back to after the menu: a path of the site or its home.
