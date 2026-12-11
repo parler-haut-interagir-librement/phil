@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\SeriesBundle\Tests\Unit;
 
+use Phil\FollowBundle\Application\Activities;
 use Phil\SeriesBundle\Application\ReaderPrivacy;
 use Phil\SeriesBundle\Application\ReadingTracker;
 use Phil\SeriesBundle\Application\SeriesCatalog;
@@ -12,11 +13,14 @@ use Phil\SeriesBundle\Application\SeriesJsonLd;
 use Phil\SeriesBundle\Application\SeriesNavigation;
 use Phil\SeriesBundle\Application\SeriesSeasons;
 use Phil\SeriesBundle\Domain\Contract\SeriesRepositoryInterface;
+use Phil\SeriesBundle\Domain\Event\EntryAdded;
 use Phil\SeriesBundle\Domain\Exception\TargetNotAllowed;
 use Phil\SeriesBundle\Domain\Model\Entry;
 use Phil\SeriesBundle\Domain\ValueObject\Target;
 use Phil\SeriesBundle\Infrastructure\Doctrine\DoctrineSeriesRepository;
+use Phil\SeriesBundle\Infrastructure\Follow\NotifySeriesFollowers;
 use Phil\SeriesBundle\Infrastructure\Memory\InMemorySeriesRepository;
+use Phil\SeriesBundle\Infrastructure\Privacy\SeriesPrivacy;
 use Phil\SeriesBundle\PhilSeriesBundle;
 use Phil\SeriesBundle\Tests\Unit\Fixture\AssertsThrown;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -114,6 +118,35 @@ final class PhilSeriesBundleTest extends TestCase
         self::assertSame([str_repeat('a', 64), 'a.b_c-1'], $this->load([['target_types' => [str_repeat('a', 64), 'a.b_c-1']]])->getDefinition(SeriesEntries::class)->getArgument(3));
     }
 
+    public function testThePrivacyPartIsRegisteredWithItsTags(): void
+    {
+        $privacy = $this->load([])->getDefinition(SeriesPrivacy::class);
+
+        self::assertEquals([new Reference(ReaderPrivacy::class)], $privacy->getArguments());
+        self::assertSame(['phil_privacy.exporter' => [[]], 'phil_privacy.eraser' => [[]]], $privacy->getTags());
+    }
+
+    public function testTheFollowersAreToldOnlyWhenTheFollowBundleIsRegistered(): void
+    {
+        self::assertFalse($this->load([])->hasDefinition(NotifySeriesFollowers::class));
+        self::assertFalse($this->load([], ['PhilFollowBundle' => 'App', 'Other' => 'App'], false)->hasDefinition(NotifySeriesFollowers::class));
+        self::assertFalse($this->load([['followers' => ['enabled' => false]]], ['PhilFollowBundle' => 'App'])->hasDefinition(NotifySeriesFollowers::class));
+        self::assertFalse($this->load([], ['Other' => 'App'])->hasDefinition(NotifySeriesFollowers::class));
+
+        $listener = $this->load([], ['Other' => 'App', 'PhilFollowBundle' => 'App'])->getDefinition(NotifySeriesFollowers::class);
+        self::assertEquals([new Reference(Activities::class), 'phil_series.series'], $listener->getArguments());
+        self::assertSame(['kernel.event_listener' => [['event' => EntryAdded::class]]], $listener->getTags());
+
+        $listener = $this->load([['followers' => ['subject_type' => 'course.series']]], ['PhilFollowBundle' => 'App'])->getDefinition(NotifySeriesFollowers::class);
+        self::assertSame('course.series', $listener->getArgument(1));
+
+        foreach (['Series', '', str_repeat('a', 65), "a\n"] as $type) {
+            self::assertThrown(InvalidConfigurationException::class, 'A subject type is 1 to 64 lowercase ASCII letters', fn (): ContainerBuilder => $this->load([['followers' => ['subject_type' => $type]]]));
+        }
+
+        self::assertSame(str_repeat('a', 64), $this->load([['followers' => ['subject_type' => str_repeat('a', 64)]]], ['PhilFollowBundle' => 'App'])->getDefinition(NotifySeriesFollowers::class)->getArgument(1));
+    }
+
     public function testTheDoctrineMappingIsPrepended(): void
     {
         $extension = $this->extension();
@@ -175,10 +208,17 @@ final class PhilSeriesBundleTest extends TestCase
 
     /**
      * @param list<array<string, mixed>> $configs
+     * @param array<string, string>|null $bundles the kernel's bundles, none set when null
+     * @param bool                       $asArray false to set them as a string, as no kernel does
      */
-    private function load(array $configs): ContainerBuilder
+    private function load(array $configs, ?array $bundles = null, bool $asArray = true): ContainerBuilder
     {
         $container = new ContainerBuilder();
+
+        if (null !== $bundles) {
+            $container->setParameter('kernel.bundles', $asArray ? $bundles : implode(',', array_keys($bundles)));
+        }
+
         $this->extension()->load($configs, $container);
 
         return $container;

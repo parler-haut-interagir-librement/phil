@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Phil\SeriesBundle;
 
 use Override;
+use Phil\FollowBundle\Application\Activities;
+use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Phil\SeriesBundle\Application\ReaderPrivacy;
 use Phil\SeriesBundle\Application\ReadingTracker;
 use Phil\SeriesBundle\Application\SeriesCatalog;
@@ -13,8 +15,11 @@ use Phil\SeriesBundle\Application\SeriesJsonLd;
 use Phil\SeriesBundle\Application\SeriesNavigation;
 use Phil\SeriesBundle\Application\SeriesSeasons;
 use Phil\SeriesBundle\Domain\Contract\SeriesRepositoryInterface;
+use Phil\SeriesBundle\Domain\Event\EntryAdded;
 use Phil\SeriesBundle\Infrastructure\Doctrine\DoctrineSeriesRepository;
+use Phil\SeriesBundle\Infrastructure\Follow\NotifySeriesFollowers;
 use Phil\SeriesBundle\Infrastructure\Memory\InMemorySeriesRepository;
+use Phil\SeriesBundle\Infrastructure\Privacy\SeriesPrivacy;
 use Symfony\Component\Clock\Clock;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -25,8 +30,9 @@ use Symfony\Component\DependencyInjection\Reference;
 
 /**
  * Series of contents in a Symfony application — articles, tutorials, lessons, episodes —: ordered entries and seasons,
- * a table of contents, previous and next, the status and cadence of a series, each member's progress, and entries
- * opened by date, in turn or by drip.
+ * a table of contents, previous and next, the status and cadence of a series, each member's progress, entries opened
+ * by date, in turn or by drip, the notice to the followers of a series through phil/follow-bundle, and the reader's
+ * part of an access or erasure request through phil/privacy-bundle.
  *
  * ```yaml
  * phil_series:
@@ -35,6 +41,11 @@ use Symfony\Component\DependencyInjection\Reference;
  */
 final class PhilSeriesBundle extends AbstractBundle
 {
+    /** The tags phil/privacy-bundle gathers its exporters and erasers by. */
+    public const string EXPORTER_TAG = 'phil_privacy.exporter';
+
+    public const string ERASER_TAG = 'phil_privacy.eraser';
+
     #[Override]
     protected string $extensionAlias = 'phil_series';
 
@@ -66,6 +77,24 @@ final class PhilSeriesBundle extends AbstractBundle
                         ->end()
                     ->end()
                 ->end()
+                ->arrayNode('followers')
+                    ->info('The notice to the followers of a series at each new entry, through phil/follow-bundle.')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->booleanNode('enabled')
+                            ->info('Publishes an activity on the series at each new entry, when phil/follow-bundle is registered.')
+                            ->defaultTrue()
+                        ->end()
+                        ->scalarNode('subject_type')
+                            ->info('The subject type members follow a series by.')
+                            ->defaultValue(NotifySeriesFollowers::SUBJECT)
+                            ->validate()
+                                ->ifTrue(static fn (mixed $type): bool => !\is_string($type) || 1 !== preg_match('/^[a-z][a-z0-9_.-]{0,63}$/D', $type))
+                                ->thenInvalid('A subject type is 1 to 64 lowercase ASCII letters, digits, ".", "_" or "-", starting with a letter: %s.')
+                            ->end()
+                        ->end()
+                    ->end()
+                ->end()
             ->end();
     }
 
@@ -88,7 +117,7 @@ final class PhilSeriesBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{enabled: bool, store: string, entity_manager: string, target_types: list<string>} $config */
+        /** @var array{enabled: bool, store: string, entity_manager: string, target_types: list<string>, followers: array{enabled: bool, subject_type: string}} $config */
         $builder->setParameter('phil_series.enabled', $config['enabled']);
 
         if (!$config['enabled']) {
@@ -117,5 +146,17 @@ final class PhilSeriesBundle extends AbstractBundle
         $services->set(ReadingTracker::class)->args([$repository, $clock, $events])->public();
         $services->set(ReaderPrivacy::class)->args([$repository])->public();
         $services->set(SeriesJsonLd::class)->args([$clock])->public();
+
+        if (interface_exists(PersonalDataEraser::class)) {
+            $services->set(SeriesPrivacy::class)->args([new Reference(ReaderPrivacy::class)])->tag(self::EXPORTER_TAG)->tag(self::ERASER_TAG);
+        }
+
+        $bundles = $builder->hasParameter('kernel.bundles') ? $builder->getParameter('kernel.bundles') : [];
+
+        if ($config['followers']['enabled'] && class_exists(Activities::class) && \is_array($bundles) && \array_key_exists('PhilFollowBundle', $bundles)) {
+            $services->set(NotifySeriesFollowers::class)
+                ->args([new Reference(Activities::class), $config['followers']['subject_type']])
+                ->tag('kernel.event_listener', ['event' => EntryAdded::class]);
+        }
     }
 }

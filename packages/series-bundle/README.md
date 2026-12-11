@@ -30,10 +30,12 @@ an erasure request.
 | `SeriesSeasons`, `SeriesEntries`: seasons and entries ordered by before and after, a target once per series | Implemented and tested |
 | `SeriesNavigation`: table of contents, previous and next, the series of a target, the next entry expected | Implemented and tested |
 | `ReadingTracker`: starts, readings counted in every series, progress, entries opened by date, in turn or by drip | Implemented and tested |
-| `ReaderPrivacy`: export and erasure of a member | Implemented and tested |
+| `ReaderPrivacy`: export and erasure of a member; `SeriesPrivacy` for phil/privacy-bundle | Implemented and tested |
+| `NotifySeriesFollowers`: the followers of a series told of each new entry through phil/follow-bundle | Implemented and tested |
 | `SeriesJsonLd`: `CreativeWorkSeries` and `isPartOf` of schema.org | Implemented and tested |
 | `DoctrineSeriesRepository`, `InMemorySeriesRepository` | Implemented and tested, on SQLite |
-| Twig templates of the UX kit (table of contents, previous and next, progress bar), example controllers | Not part of the bundle yet: the application writes its pages |
+| Twig templates of the table of contents, with the reader's progress, and of previous and next, in English and French | Implemented and tested |
+| Controllers | Not written: the application renders the templates from its own controllers |
 
 ## Documentation
 
@@ -42,7 +44,8 @@ an erasure request.
 | [Installation](doc/installation.md) | Requirements, enabling the bundle, the tables. |
 | [Configuration](doc/configuration.md) | Every option, with an example. |
 | [Series and entries](doc/series-and-entries.md) | Series, seasons, entries, their order, the table of contents and the structured data. |
-| [Reading and progress](doc/reading-and-progress.md) | Readings, progress, the ways entries open, export and erasure. |
+| [Reading and progress](doc/reading-and-progress.md) | Readings, progress, the ways entries open, export and erasure, followers. |
+| [Templates](doc/templates.md) | The Twig templates of the table of contents and of previous and next, their variables and blocks. |
 | [Extension points](doc/extension-points.md) | The events, the store, and what the application adds. |
 | [Testing](doc/testing.md) | The bundle's tests and its benchmark. |
 | [Reference](doc/reference.md) | Every class and service of the bundle. |

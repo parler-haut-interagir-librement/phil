@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=66265014ba45d1f1020f429586dddd16c68f30e6fdac6317fe034186d0bafd85 -->
+<!-- phil-dev source-sha256=0a38b722bd9dafbb969359989aedb9afbdd2967f8f39a4258fef4bd9457c5a1f -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les services marqués publics peuvent être pris du conteneur.
@@ -24,6 +24,7 @@ Chaque type public du paquet, avec son rôle. Les services marqués publics peuv
 |---|---|
 | `Application\Contract\IdeasPolicyInterface` | Qui soumet et appuie sur un tableau, et qui le modère. |
 | `Infrastructure\Policy\OpenIdeasPolicy` | La politique par défaut : tout le monde participe, les membres configurés modèrent. |
+| `Integration\Privacy\IdeasPrivacy` | Le module `ideas` de phil/privacy-bundle : l'effacement d'un membre par `IdeasMaintenance::forgetMember()`. Enregistré quand ce bundle est installé. |
 | `Application\Contract\BoardRulesInterface` | Le budget d'appuis et le seuil de réponse d'un tableau. |
 | `Infrastructure\Defaults\ConfiguredBoardRules` | Par défaut : les nombres de `phil_ideas`, remplacés tableau par tableau. |
 | `Application\Contract\ConsultationPollsInterface` | Les sondages auxquels une consultation est soumise. |
@@ -57,3 +58,10 @@ Tous dans `Domain\Event`, ne portant que des identifiants : `IdeaSubmitted`, `Id
 
 Toutes dans `Domain\Exception`, qui implémentent `IdeasExceptionInterface` : `InvalidIdea`, `IdeaNotFound`,
 `ConsultationNotFound`, `ActionNotAllowed`, `SupportRefused`.
+
+| Gabarit | Rôle |
+|---|---|
+| `@PhilIdeas/ideas.html.twig` | Les idées d'un tableau, avec leurs ordres, leurs statuts et leurs pages. |
+| `@PhilIdeas/idea.html.twig` | La page d'une idée : sa réponse et son historique. |
+| `@PhilIdeas/support.html.twig` | Le bouton qui appuie une idée ou retire l'appui. |
+| `@PhilIdeas/layout.html.twig` | La mise en page du bundle. |

@@ -11,6 +11,7 @@ change them, and its CHANGELOG says how.
 | Keep the ideas elsewhere | Alias `Domain\Contract\IdeaRepositoryInterface` to your own service; the contract tests of `tests/Unit/Infrastructure/RepositoryContract.php` describe what it must do |
 | Weigh the supports and the age otherwise | Name a `Phil\Ranking\Ranker` service under `ranker` |
 | React to a change | Listen to the events of `Domain\Event`: notifications of the followers, search, activity feeds |
+| Change the pages | Override the templates or their blocks, as [Templates](templates.md) explains |
 | Run the maintenance on your own schedule | Call `Application\IdeasMaintenance` and `Application\Consultations::closeDue()`, or run `phil:ideas:maintain` |
 
 The services the bundle registers hold no state between requests; a service that replaces one must hold none either,

@@ -67,3 +67,16 @@ $privacy->forget($memberId); // removes every start and reading, in one transact
 
 The package keeps of a member only the series they started and the targets they read. A member is a stable identifier,
 never an email address.
+
+With phil/privacy-bundle installed, `SeriesPrivacy` answers for the module `series` in an access or erasure request,
+the data subject being the member: the export lists their starts and readings, the erasure deletes both. A subject that
+cannot be a member, such as an email address, has nothing here.
+
+## Followers
+
+With phil/follow-bundle registered, `NotifySeriesFollowers` publishes an activity `entry.added` on the series, subject
+`phil_series.series` and the series' identifier, at each `EntryAdded`; follow-bundle then notifies each follower
+through phil/notifications-bundle, at the level they chose. The activity takes the identifier `series-entry:` and the
+entry's, so an event dispatched twice reaches each follower once. Members follow a series with
+`Follows::follow($member, new SubjectReference('phil_series.series', $seriesId))`; `followers.enabled: false` turns the
+notice off.

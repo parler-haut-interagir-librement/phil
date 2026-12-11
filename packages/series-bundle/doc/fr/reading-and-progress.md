@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ab5a82c99feae4c139b5eaf2fb1285407913bda3fc140c8d098b398b2243f669 -->
+<!-- phil-dev source-sha256=0637be7606490091282a2862427219ebea2542901fcd3cdfc0cb7343d36b8510 -->
 # Lecture et progression
 
 ## Les lectures
@@ -69,3 +69,16 @@ $privacy->forget($memberId); // removes every start and reading, in one transact
 
 Le paquet ne garde d'un membre que les séries qu'il a commencées et les cibles qu'il a lues. Un membre est un
 identifiant stable, jamais une adresse courriel.
+
+Avec phil/privacy-bundle installé, `SeriesPrivacy` répond pour le module `series` dans une demande d'accès ou
+d'effacement, la personne concernée étant le membre : l'export liste ses débuts et ses lectures, l'effacement retire les
+deux. Une personne qui ne peut pas être un membre, une adresse courriel par exemple, n'a rien ici.
+
+## Abonnés
+
+Avec phil/follow-bundle enregistré, `NotifySeriesFollowers` publie une activité `entry.added` sur la série, sujet
+`phil_series.series` et l'identifiant de la série, à chaque `EntryAdded` ; follow-bundle avise ensuite chaque abonné
+par phil/notifications-bundle, au niveau qu'il a choisi. L'activité prend l'identifiant `series-entry:` suivi de celui
+de l'entrée, de sorte qu'un événement envoyé deux fois rejoint chaque abonné une seule fois. Les membres suivent une
+série par `Follows::follow($member, new SubjectReference('phil_series.series', $seriesId))` ;
+`followers.enabled: false` éteint l'avis.

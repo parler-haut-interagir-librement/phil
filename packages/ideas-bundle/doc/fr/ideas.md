@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ecf6320383f18682c16b1bd269ff6a6526f27718247a452f5ac963d15eeb30aa -->
+<!-- phil-dev source-sha256=639b0b543f8cc7d05835702f3cd2c6521b6163c883348604d89558ec0b847081 -->
 # Utiliser les idées
 
 Chaque partie de la boîte à idées a son propre service, public dans le conteneur. Les services prennent des
@@ -169,3 +169,7 @@ Sans répartiteur d'événements dans le conteneur, les services tournent de la 
 `IdeasMaintenance::forgetMember('member-9')` retire les appuis du membre, 500 à la fois, et relit les comptes de ses
 idées ; ses idées, les mises à jour et réponses qu'il a écrites et les consultations qu'il a ouvertes ou fermées vont
 au remplaçant, `deleted-member` par défaut. Elle rend le nombre de valeurs qui ont changé de mains.
+
+Avec phil/privacy-bundle installé, `IdeasPrivacy` fait de même pour le module `ideas` d'une demande d'effacement, la
+personne concernée étant le membre, et rapporte les appuis retirés et les auteurs donnés au remplaçant. Une personne qui
+ne peut pas être un membre, une adresse courriel par exemple, n'a rien ici.

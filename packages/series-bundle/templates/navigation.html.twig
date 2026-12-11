@@ -1,0 +1,19 @@
+{#
+    The links "previous" and "next" of an entry in its series, from SeriesNavigation::neighbours(). The application
+    includes it on the page of the content:
+      neighbours      the Neighbours
+      series_title    the title of the series
+      series_url      the address of the table of contents
+      entry_urls      the address of each entry's content, by entry id; the title alone when absent
+#}
+{% trans_default_domain 'phil_series' %}
+{% set entry_urls = entry_urls|default({}) %}
+<nav class="phil-series-navigation" aria-label="{{ 'navigation.label'|trans({title: series_title}) }}">
+    {% if neighbours.previous is not null %}
+        <span>{{ 'navigation.previous'|trans }} {% if entry_urls[neighbours.previous.id] is defined %}<a href="{{ entry_urls[neighbours.previous.id] }}" rel="prev">{{ neighbours.previous.title }}</a>{% else %}{{ neighbours.previous.title }}{% endif %}</span>
+    {% endif %}
+    <a href="{{ series_url }}">{{ 'navigation.position'|trans({title: series_title, position: neighbours.current.position, total: neighbours.total}) }}</a>
+    {% if neighbours.next is not null %}
+        <span>{{ 'navigation.next'|trans }} {% if entry_urls[neighbours.next.id] is defined %}<a href="{{ entry_urls[neighbours.next.id] }}" rel="next">{{ neighbours.next.title }}</a>{% else %}{{ neighbours.next.title }}{% endif %}</span>
+    {% endif %}
+</nav>

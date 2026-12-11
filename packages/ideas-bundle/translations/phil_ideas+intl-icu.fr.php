@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'ideas.sorts' => 'Ordre des idées',
+    'ideas.statuses' => 'Statut des idées',
+    'ideas.empty' => 'Aucune idée pour l’instant.',
+    'ideas.pages' => 'Pages',
+    'ideas.previous' => 'Précédente',
+    'ideas.next' => 'Suivante',
+    'idea_sort.hot' => 'Populaires',
+    'idea_sort.top' => 'Les plus appuyées',
+    'idea_sort.new' => 'Nouvelles',
+    'idea_sort.active' => 'Actives',
+    'idea_status.open' => 'Ouverte',
+    'idea_status.under_review' => 'À l’étude',
+    'idea_status.planned' => 'Prévue',
+    'idea_status.in_progress' => 'En cours',
+    'idea_status.done' => 'Faite',
+    'idea_status.declined' => 'Refusée',
+    'idea_status.merged' => 'Fusionnée',
+    'idea.supports' => '{count, plural, =0 {aucun appui} one {# appui} other {# appuis}}',
+    'idea.responded' => 'réponse donnée',
+    'idea.edited' => 'modifiée',
+    'idea.back' => 'Toutes les idées',
+    'idea.merged_from' => '« {title} » a été fusionnée dans cette idée ; ses appuis comptent ici.',
+    'idea.response' => 'Réponse officielle',
+    'idea.awaiting_response' => 'Cette idée a atteint le seuil d’appuis : une réponse s’en vient.',
+    'idea.updates' => 'Historique',
+    'update.status' => 'De {from} à {to}',
+    'update.response' => 'Réponse',
+    'support.add' => 'Appuyer « {title} »',
+    'support.withdraw' => 'Retirer l’appui à « {title} »',
+];

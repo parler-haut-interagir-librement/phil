@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9a296b241d6ffb10ef0f77049eeb075701282a290aabfe6022628e63eafc31f7 -->
+<!-- phil-dev source-sha256=becdc6a3a2f9190fa461ff945aeaf77df69686698a4537f5140967f36733cc47 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,21 @@
 Tous les changements notables de `phil/series-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- Les gabarits Twig `@PhilSeries/series.html.twig` et `navigation.html.twig`, avec leur propre mise en page et leurs
+  messages en anglais et en français dans le domaine `phil_series` : la table des matières par saison, avec l'état de
+  chaque entrée pour le lecteur, une barre de progression, la prochaine entrée à lire et la date où une entrée
+  verrouillée ouvre ; les liens précédente et suivante avec la place de l'entrée dans sa série. L'application donne
+  l'adresse de chaque entrée et met ses formulaires dans le bloc `series_actions`.
+- `NotifySeriesFollowers` : avec phil/follow-bundle enregistré, une activité `entry.added` publiée sur la série à chaque
+  `EntryAdded`, sous l'identifiant de l'entrée, pour que follow-bundle avise chaque abonné une fois ; options
+  `followers.enabled` et `followers.subject_type` (`phil_series.series`).
+- `SeriesPrivacy` : avec phil/privacy-bundle installé, le module `series` d'une demande d'accès ou d'effacement, les
+  débuts et les lectures du membre exportés, puis retirés.
 
 ## 0.1.0-alpha - 2026-12-08
 

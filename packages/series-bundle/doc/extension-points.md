@@ -5,9 +5,10 @@ change them, and its CHANGELOG says how.
 
 | To | Do |
 |---|---|
-| Tell the followers of a series of a new entry | Listen to `EntryAdded` |
+| Tell the followers of a series of a new entry | Install phil/follow-bundle: `NotifySeriesFollowers` publishes the activity; or listen to `EntryAdded` |
 | Follow the status of a series | Listen to `SeriesStatusChanged` |
 | Give a certificate or a badge for a series finished | Listen to `SeriesFinished` |
+| Change the pages | Override the templates or their blocks, as [Templates](templates.md) explains |
 | Keep the series elsewhere | Implement `SeriesRepositoryInterface` and alias it to your service |
 
 ## The events

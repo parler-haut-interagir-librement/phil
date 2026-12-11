@@ -6,6 +6,19 @@ All notable changes to `phil/ideas-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- The Twig templates `@PhilIdeas/ideas.html.twig`, `idea.html.twig` and `support.html.twig`, with a layout of their
+  own and their English and French messages in the `phil_ideas` domain: the ideas of a board with their orders, status
+  filters, supports and pages; an idea's page with the notice of a merged idea, its official response or the notice of
+  the threshold reached, and its history; the support button, a plain form with `aria-pressed`, shown only while the
+  idea is considered. The body shows as plain text until the application overrides the `idea_body` block; its forms go
+  in `submit_idea`, `idea_actions` and `comments`.
+- `IdeasPrivacy`: with phil/privacy-bundle installed, the module `ideas` of an erasure request, through
+  `IdeasMaintenance::forgetMember()`.
+
 ## 0.1.0-alpha - 2026-12-08
 
 ### Added

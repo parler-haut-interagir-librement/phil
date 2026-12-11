@@ -6,6 +6,21 @@ All notable changes to `phil/series-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Added
+
+- The Twig templates `@PhilSeries/series.html.twig` and `navigation.html.twig`, with a layout of their own and their
+  English and French messages in the `phil_series` domain: the table of contents by season, with the reader's state of
+  each entry, a progress bar, the next entry to read and the date a locked entry opens; the links previous and next
+  with the place of the entry in its series. The application gives the address of each entry and puts its forms in the
+  `series_actions` block.
+- `NotifySeriesFollowers`: with phil/follow-bundle registered, an activity `entry.added` published on the series at
+  each `EntryAdded`, under the entry's identifier, so that follow-bundle tells each follower once; options
+  `followers.enabled` and `followers.subject_type` (`phil_series.series`).
+- `SeriesPrivacy`: with phil/privacy-bundle installed, the module `series` of an access or erasure request, the starts
+  and readings of the member exported, then deleted.
+
 ## 0.1.0-alpha - 2026-12-08
 
 ### Added

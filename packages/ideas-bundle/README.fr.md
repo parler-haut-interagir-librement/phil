@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0685882dfa7d6e47c58ab2f21eaf6b0d68aeca49997f6b00c21facf8e150403a -->
+<!-- phil-dev source-sha256=865b06dae2aa9bcb83fb43dd7efb480868fa0cc567d9698b22943a3b5076d33c -->
 # phil/ideas-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ideas-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ideas-bundle)
@@ -40,7 +40,9 @@ Chaque changement est envoyé comme événement PSR-14 qui ne porte que des iden
 | Le magasin Doctrine ORM, et un magasin en mémoire pour les tests | Implémenté et testé |
 | La commande `phil:ideas:maintain` : clés Hot, consultations échues | Implémenté et testé |
 | L'oubli d'un membre effacé | Implémenté et testé |
-| Les gabarits Twig du kit PHIL UX et des contrôleurs d'exemple | Non écrit : l'application affiche les idées |
+| Les gabarits Twig d'un tableau, d'une idée et du bouton d'appui, en anglais et en français | Implémenté et testé |
+| L'effacement d'un membre pour phil/privacy-bundle | Implémenté et testé |
+| Les contrôleurs | Non écrit : l'application affiche les gabarits depuis ses propres contrôleurs |
 | Les abonnés avisés de chaque statut par phil/follow-bundle et phil/notifications-bundle | Non écrit : écoutez les événements |
 | Les doublons proposés par phil/duplicate-detector | Non écrit |
 
@@ -51,6 +53,7 @@ Chaque changement est envoyé comme événement PSR-14 qui ne porte que des iden
 | [Installation](doc/fr/installation.md) | Les prérequis, l'installation, les paquets facultatifs, les tables. |
 | [Configuration](doc/fr/configuration.md) | Chaque option, avec un exemple. |
 | [Utiliser les idées](doc/fr/ideas.md) | Les idées, les appuis et les budgets, les statuts et les réponses, le seuil, les fusions, les listes, les consultations, les événements, l'effacement. |
+| [Gabarits](doc/fr/templates.md) | Les gabarits Twig d'un tableau, d'une idée et du bouton d'appui, leurs variables et leurs blocs. |
 | [Points d'extension](doc/fr/extension-points.md) | Les services à remplacer, les événements, et quand c'est stable. |
 | [Tests](doc/fr/testing.md) | Les tests du bundle, et comment tester le code qui utilise les idées. |
 | [Référence](doc/fr/reference.md) | Chaque classe et chaque service du bundle. |

@@ -24,7 +24,9 @@ use Phil\IdeasBundle\Infrastructure\Doctrine\DoctrineIdeaRepository;
 use Phil\IdeasBundle\Infrastructure\Memory\InMemoryIdeaRepository;
 use Phil\IdeasBundle\Infrastructure\Policy\OpenIdeasPolicy;
 use Phil\IdeasBundle\Integration\Poll\PollBundleConsultations;
+use Phil\IdeasBundle\Integration\Privacy\IdeasPrivacy;
 use Phil\PollBundle\Application\Polls;
+use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Phil\Ranking\Ranker;
 use Symfony\Component\Clock\Clock;
 use Symfony\Component\Config\Definition\Builder\NodeBuilder;
@@ -52,6 +54,9 @@ use Symfony\Component\DependencyInjection\Reference;
  */
 final class PhilIdeasBundle extends AbstractBundle
 {
+    /** The tag phil/privacy-bundle gathers its erasers by. */
+    public const string ERASER_TAG = 'phil_privacy.eraser';
+
     #[Override]
     protected string $extensionAlias = 'phil_ideas';
 
@@ -213,6 +218,10 @@ final class PhilIdeasBundle extends AbstractBundle
         $services->set(Merges::class)->args([$box, $clock, $events])->public();
         $services->set(IdeaPages::class)->args([$box])->public();
         $services->set(IdeasMaintenance::class)->args([$box, $clock, $events, $config['stand_in']])->public();
+
+        if (interface_exists(PersonalDataEraser::class)) {
+            $services->set(IdeasPrivacy::class)->args([new Reference(IdeasMaintenance::class)])->tag(self::ERASER_TAG);
+        }
 
         $consultations = $this->consultations($config['consultations'], $container);
 

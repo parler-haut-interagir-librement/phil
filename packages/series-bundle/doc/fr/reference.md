@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5b3706bc892f019cb1ef85aef38e31ea3dab4faeafeea15970998ff9b9640622 -->
+<!-- phil-dev source-sha256=60c6cec6c53cffd8bce95b31e1341112f72bf5a50d9d91cb162f24bed58a9d8f -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -39,3 +39,11 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\SeriesBundle\Domain\Exception\TargetNotAllowed` | Un type non accepté, une cible déjà dans la série, ou la lecture d'une cible d'aucune série. |
 | `Phil\SeriesBundle\Infrastructure\Doctrine\DoctrineSeriesRepository` | Le magasin dans Doctrine. |
 | `Phil\SeriesBundle\Infrastructure\Memory\InMemorySeriesRepository` | Le magasin en mémoire, pour les tests. |
+| `Phil\SeriesBundle\Infrastructure\Privacy\SeriesPrivacy` | Le module `series` de phil/privacy-bundle : les débuts et les lectures d'un membre exportés et effacés. Enregistré quand ce bundle est installé. |
+| `Phil\SeriesBundle\Infrastructure\Follow\NotifySeriesFollowers` | Publie une activité sur la série pour phil/follow-bundle à chaque nouvelle entrée. Enregistré quand ce bundle l'est. |
+
+| Gabarit | Rôle |
+|---|---|
+| `@PhilSeries/series.html.twig` | La table des matières, avec la progression du lecteur. |
+| `@PhilSeries/navigation.html.twig` | Les liens précédente et suivante d'une entrée. |
+| `@PhilSeries/layout.html.twig` | La mise en page du bundle. |

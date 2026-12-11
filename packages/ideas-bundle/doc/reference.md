@@ -23,6 +23,7 @@ Every public type of the package, with its role. The services marked public can 
 |---|---|
 | `Application\Contract\IdeasPolicyInterface` | Who submits and supports on a board, and who moderates it. |
 | `Infrastructure\Policy\OpenIdeasPolicy` | The default policy: everyone takes part, the configured members moderate. |
+| `Integration\Privacy\IdeasPrivacy` | The module `ideas` of phil/privacy-bundle: the erasure of a member through `IdeasMaintenance::forgetMember()`. Registered when that bundle is installed. |
 | `Application\Contract\BoardRulesInterface` | The budget of supports and the response threshold of a board. |
 | `Infrastructure\Defaults\ConfiguredBoardRules` | The default: the numbers of `phil_ideas`, replaced board by board. |
 | `Application\Contract\ConsultationPollsInterface` | The polls a consultation is put to. |
@@ -56,3 +57,10 @@ All in `Domain\Event`, carrying identifiers only: `IdeaSubmitted`, `IdeaRevised`
 
 All in `Domain\Exception`, implementing `IdeasExceptionInterface`: `InvalidIdea`, `IdeaNotFound`,
 `ConsultationNotFound`, `ActionNotAllowed`, `SupportRefused`.
+
+| Template | Role |
+|---|---|
+| `@PhilIdeas/ideas.html.twig` | The ideas of a board, with their orders, statuses and pages. |
+| `@PhilIdeas/idea.html.twig` | An idea's page: its response and its history. |
+| `@PhilIdeas/support.html.twig` | The button that supports an idea or withdraws the support. |
+| `@PhilIdeas/layout.html.twig` | The bundle's own layout. |
