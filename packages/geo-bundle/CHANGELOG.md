@@ -12,17 +12,22 @@ The next version is 0.2.0-alpha.
 
 ### Added
 
-- `ip_locator.maxmind.lock_ttl` and `DatabaseUpdater::LOCK_TTL`, the matching last argument of `DatabaseUpdater`: the
+- `ip_locator.maxmind.lock.ttl` and `DatabaseUpdater::LOCK_TTL`, the matching last argument of `DatabaseUpdater`: the
   seconds the lock of `phil:geo:maxmind:update` lives at most in a store whose locks expire, one hour by default, so
   that a host that dies holding it does not block the updates for good. The flock file of the default ignores it.
 
 ### Changed
 
+- The lock of `phil:geo:maxmind:update` is set in one node, `ip_locator.maxmind.lock`, as in phil/backup-bundle:
+  `ip_locator.maxmind.lock_factory` becomes `ip_locator.maxmind.lock.factory`; rename the key in your configuration.
+- The alias of the `main` branch is `0.2.x-dev`, the minor version these changes open, so that the packages that
+  require 0.2 install beside the main branch.
+
 - `symfony/lock` is suggested, no longer required: only a MaxMind account, which downloads the database, needs it,
   and such an account without the package is refused with the `composer require` to run. An application that sets
   `ip_locator.maxmind.account_id` requires `symfony/lock` itself.
 
-- The lock of an update is taken for `lock_ttl` seconds in place of none: with a store whose locks expire, such as
+- The lock of an update is taken for `lock.ttl` seconds in place of none: with a store whose locks expire, such as
   Redis, the store's own lifetime, 300 seconds for Redis, no longer cuts short a slow download.
 - The archive MaxMind sends is compared with its published checksum by `hash_equals()`, which the taint analysis asks
   for any digest: no secret is at stake, and the analysis no longer needs an exception for the file.

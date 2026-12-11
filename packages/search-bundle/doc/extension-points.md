@@ -65,7 +65,7 @@ with `phil:search:synonyms`.
 |---|---|
 | `adapter` | `dbal`, `meilisearch` or `loupe` |
 | `connection`, `meilisearch`, `loupe.directory` | Where each adapter keeps the indexes |
-| `loupe.lock_factory`, `loupe.lock_ttl` | The Symfony Lock factory the writers of a Loupe index share, such as `lock.factory` for processes on several hosts — a flock file in the directory of each index by default —, and the seconds a lock lives at most in a store whose locks expire, 3,600 by default, at least 1 |
+| `loupe.lock.factory`, `loupe.lock.ttl` | The Symfony Lock factory the writers of a Loupe index share, such as `lock.factory` for processes on several hosts — a flock file in the directory of each index by default —, and the seconds a lock lives at most in a store whose locks expire, 3,600 by default, at least 1 |
 | `meilisearch.http_client`, `timeout`, `max_duration` | The HTTP client that calls Meilisearch, `http_client` by default, and how long a call may take: 5 seconds of wait for a byte, 10 for the whole call, by default |
 | `index_entities` | How every entity a Doctrine flush changes is indexed: `outbox`, the default with Meilisearch and Loupe, `direct`, the default with the database, or `none` |
 | `batch` | How many documents a rebuild writes at a time |

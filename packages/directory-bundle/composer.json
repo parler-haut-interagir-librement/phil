@@ -29,7 +29,7 @@
         "phil/content-bundle": "^0.4.1@dev",
         "phil/ddd-bundle": "^0.3@dev",
         "phil/geo": "^0.1.2@dev",
-        "phil/geo-bundle": "^0.1.5@dev",
+        "phil/geo-bundle": "^0.1.5@dev || ^0.2@dev",
         "phil/indexing-consent": "^0.1@dev",
         "phil/locale-dimensions": "^0.1@dev",
         "phil/sitemap": "^0.1.1@dev",

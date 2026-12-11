@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c9e300feaa5b1024a3049274de08ca1a8b19c862c39a84b5181f1c35abf416d9 -->
+<!-- phil-dev source-sha256=2a7f0883395ae9a762dba2190ba05fd86a736f2b5da9bb49c3a017bf28b284e7 -->
 # Géocodage
 
 ```yaml
@@ -77,8 +77,8 @@ phil_geo:
 | `ip_locator.maxmind.account_id`, `license_key` | aucune | Le compte MaxMind avec lequel `phil:geo:maxmind:update` télécharge : les deux ou aucun, et seulement avec une `database` ; ensemble, ils enregistrent la commande |
 | `ip_locator.maxmind.edition` | `GeoLite2-City` | L'édition téléchargée : `GeoIP2-City` sur un compte payant |
 | `ip_locator.maxmind.download_url` | celle de MaxMind | |
-| `ip_locator.maxmind.lock_factory` | aucune | L'identifiant du service de la fabrique de Symfony Lock sous laquelle s'exécute `phil:geo:maxmind:update`, comme `lock.factory` ; sans elle, un fichier flock à côté de la base |
-| `ip_locator.maxmind.lock_ttl` | `3600` | Les secondes que vit au plus le verrou dans un stockage dont les verrous expirent, au moins 1 : plus que le téléchargement le plus lent. Le fichier flock n'en tient pas compte |
+| `ip_locator.maxmind.lock.factory` | aucune | L'identifiant du service de la fabrique de Symfony Lock sous laquelle s'exécute `phil:geo:maxmind:update`, comme `lock.factory` ; sans elle, un fichier flock à côté de la base |
+| `ip_locator.maxmind.lock.ttl` | `3600` | Les secondes que vit au plus le verrou dans un stockage dont les verrous expirent, au moins 1 : plus que le téléchargement le plus lent. Le fichier flock n'en tient pas compte |
 | `ip_locator.ipstack.access_key` | aucune | Enregistre le localisateur ipstack |
 | `ip_locator.ipstack.base_url` | `https://api.ipstack.com` | `http://api.ipstack.com` pour un forfait qui ne répond qu'en HTTP simple, ce qui envoie en clair l'adresse IP du visiteur et la clé d'accès |
 
@@ -173,10 +173,10 @@ compte et la clé de licence ; quand c'est la somme de contrôle conservée à c
 Tout échec (un compte refusé, une archive qui ne correspond pas, un fichier qui n'est pas de l'édition demandée) laisse
 la base en place et retire ses fichiers temporaires, et la commande échoue en donnant la raison. Une seule mise à jour
 s'exécute à la fois : elle tient un verrou de Symfony Lock nommé d'après le chemin de la base, et une deuxième exécution
-(un cron et une mise à jour forcée) échoue aussitôt sans toucher aux fichiers de la première. Sans `lock_factory`, le
+(un cron et une mise à jour forcée) échoue aussitôt sans toucher aux fichiers de la première. Sans `lock.factory`, le
 verrou est un fichier flock à côté de la base, `sf.phil_geo.maxmind-` suivi d'un hachage ; des hôtes qui mettent à jour
 une même base sur un stockage partagé, où flock peut ne pas tenir, nomment une fabrique dont ils partagent le magasin,
-comme `lock.factory` sur Redis ou la base de données ; le verrou y expire après `lock_ttl` secondes, pour qu'un hôte qui
+comme `lock.factory` sur Redis ou la base de données ; le verrou y expire après `lock.ttl` secondes, pour qu'un hôte qui
 meurt en le tenant ne bloque pas les mises à jour pour de bon. La commande a besoin de `symfony/lock` : un compte
 MaxMind sans lui est refusé. Exécutez-la chaque jour, puisque MaxMind publie GeoLite2 deux fois par semaine :
 

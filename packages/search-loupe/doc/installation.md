@@ -39,9 +39,9 @@ $index = new LoupeIndex(new LoupeFactory(), '/srv/search');   // or no directory
 ```
 
 The lock of each index is a flock file in its directory. Processes that write to one directory from several hosts give
-a `LockFactory` whose store they share, as the third argument; `phil/search-bundle` gives the one `loupe.lock_factory`
+a `LockFactory` whose store they share, as the third argument; `phil/search-bundle` gives the one `loupe.lock.factory`
 names. In such a store a lock lives `LoupeIndex::LOCK_TTL` seconds at most, an hour, or the fifth argument, `lockTtl:`,
-which `phil/search-bundle` takes from `loupe.lock_ttl`.
+which `phil/search-bundle` takes from `loupe.lock.ttl`.
 
 A PSR-3 logger, the fourth argument, `logger:`, hears of an old directory that cannot be deleted after a rebuild;
 `phil/search-bundle` gives the `logger` service when there is one.

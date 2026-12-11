@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=409fa1624bed5e7d560d2eb4ab2953c6de578c907251597223e8b8e52d168bf5 -->
+<!-- phil-dev source-sha256=770f4f34d198f8dad5bfa7aa45187a97655178ab82c208d63d252cbb0a5347b1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,20 +9,24 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.1-alpha.
+La prochaine version est la 0.4.0-alpha.
 
 ### Ajouté
 
 - `InvalidSearch::because()` prend en deuxième argument l'exception à l'origine du refus, un fichier ou un verrou qui a
   échoué sous un adaptateur.
 
-- `loupe.lock_factory`, l'identifiant de service de la fabrique Symfony Lock que partagent les processus qui écrivent
-  dans un index Loupe, donnée à `LoupeIndex` en troisième argument, et `loupe.lock_ttl`, les secondes que vit au plus un
-  verrou dans un stockage dont les verrous expirent, une heure par défaut, donnée en cinquième : des processus de
+- `loupe.lock`, un nœud comme dans phil/backup-bundle : `factory`, l'identifiant de service de la fabrique Symfony Lock
+  que partagent les processus qui écrivent dans un index Loupe, donnée à `LoupeIndex` en troisième argument, et `ttl`,
+  les secondes que vit au plus un verrou dans un stockage dont les verrous expirent, une heure par défaut, donnée en
+  cinquième : des processus de
   plusieurs hôtes qui écrivent dans un même répertoire nomment une fabrique dont ils partagent le stockage. Sans
   fabrique, le verrou reste un fichier flock dans le répertoire de chaque index.
 
 ### Modifié
+
+- L'alias de la branche `main` est `0.4.x-dev`, la version mineure qu'ouvrent ces changements, pour que les paquets
+  qui exigent la 0.4 s'installent à côté de la branche principale.
 
 - `adapter: loupe` donne à `LoupeIndex` le service `logger`, quand il y en a un, en quatrième argument : avec
   `phil/search-loupe` 0.2, un ancien répertoire qui ne peut être supprimé devient un avertissement dans le journal.

@@ -2,7 +2,7 @@
 
 | Type | Kind | Role |
 |---|---|---|
-| `PhilSearchBundle` | `final class`, `AbstractBundle` | Alias `phil_search`; `PROVIDER_TAG`, `SYNONYM_PROVIDER_TAG`; `LOUPE_INDEX` and `LOUPE_FACTORY`, the classes `adapter: loupe` registers, and `LOUPE_LOCK_TTL`, the default of `loupe.lock_ttl`; `SYNONYM_STORE` and `FILE_SYNONYM_STORE`, those of `phil/search-synonyms` |
+| `PhilSearchBundle` | `final class`, `AbstractBundle` | Alias `phil_search`; `PROVIDER_TAG`, `SYNONYM_PROVIDER_TAG`; `LOUPE_INDEX` and `LOUPE_FACTORY`, the classes `adapter: loupe` registers, and `LOUPE_LOCK_TTL`, the default of `loupe.lock.ttl`; `SYNONYM_STORE` and `FILE_SYNONYM_STORE`, those of `phil/search-synonyms` |
 | `Domain\ValueObject\Document`, `Index`, `SearchQuery`, `SearchResult`, `FacetValue` | values | A document; an index name; a query, its filters, facets, language and terms; a page of results and its facets; a value of a facet and its count |
 | `Domain\ValueObject\Phrase`, `SynonymRule` | values | How words are compared; a rule of synonyms, equivalent or one-way |
 | `Domain\Exception\SearchException`, `InvalidSearch` | exceptions | Everything the bundle throws |
