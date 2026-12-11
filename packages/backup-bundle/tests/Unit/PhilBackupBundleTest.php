@@ -68,7 +68,7 @@ final class PhilBackupBundleTest extends TestCase
         self::assertSame([['channel' => 'backup']], $container->getDefinition(ProcessCommandRunner::class)->getTag('monolog.logger'));
         self::assertEquals([new Reference('database_connection'), new Reference(ProcessCommandRunner::class)], $container->getDefinition(PhilBackupBundle::DATABASE_CLIENT)->getArguments());
         self::assertSame(['%kernel.project_dir%/var/backup'], $container->getDefinition(BackupDirectory::class)->getArguments());
-        self::assertSame([[]], $container->getDefinition(MediaArchive::class)->getArguments());
+        self::assertSame([[], false], $container->getDefinition(MediaArchive::class)->getArguments(), 'An archive without a manifest is still read.');
         self::assertSame(['%kernel.environment%', ['prod']], $container->getDefinition(RestoreGuard::class)->getArguments());
         self::assertFalse($container->hasDefinition(BackupCipher::class));
         self::assertFalse($container->hasDefinition(RotationPolicy::class));
@@ -127,6 +127,7 @@ final class PhilBackupBundleTest extends TestCase
             'grace_period' => 30,
             'key' => '%env(PHIL_BACKUP_KEY)%',
             'media' => ['my-uploads' => '/srv/uploads', 'Documents_2' => '/srv/documents'],
+            'require_media_manifest' => true,
             'rotation' => ['last' => 3, 'daily' => 0, 'weekly' => 0, 'monthly' => 12],
             'restore' => ['production_environments' => ['prod', 'live'], 'keep_before_restore' => 1],
             'verify' => ['database' => 'shop_restore_test'],
@@ -135,7 +136,7 @@ final class PhilBackupBundleTest extends TestCase
         self::assertSame([['pg_dump' => '/opt/pg/bin/pg_dump', 'mariadb-dump' => '/opt/mariadb/bin/mariadb-dump'], 600, 0.0, 30], \array_slice($container->getDefinition(ProcessCommandRunner::class)->getArguments(), 0, 4));
         self::assertEquals(new Reference('doctrine.dbal.legacy_connection'), $container->getDefinition(PhilBackupBundle::DATABASE_CLIENT)->getArgument(0));
         self::assertSame(['/backups'], $container->getDefinition(BackupDirectory::class)->getArguments());
-        self::assertSame([['my-uploads' => '/srv/uploads', 'Documents_2' => '/srv/documents']], $container->getDefinition(MediaArchive::class)->getArguments());
+        self::assertSame([['my-uploads' => '/srv/uploads', 'Documents_2' => '/srv/documents'], true], $container->getDefinition(MediaArchive::class)->getArguments());
         self::assertSame(['%kernel.environment%', ['prod', 'live']], $container->getDefinition(RestoreGuard::class)->getArguments());
         self::assertSame([3, 0, 0, 12], $container->getDefinition(RotationPolicy::class)->getArguments());
         self::assertSame([BackupKey::class, 'fromBase64'], $container->getDefinition(BackupKey::class)->getFactory());

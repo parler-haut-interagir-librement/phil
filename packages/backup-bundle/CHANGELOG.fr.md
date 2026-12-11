@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cd803f72645ab6546f40466ac88beed25ebeafe7fbece17ad6fe601d1f9d3a79 -->
+<!-- phil-dev source-sha256=fb6a36af8737e9dead70f777f4b669053f61131adfe66e7d6e19ee873b18dc64 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,13 @@ La prochaine version est la 0.2.0-alpha.
   « 1283 of 1284 inventoried file(s) », et nomment chaque fichier supprimé pendant l'écriture de l'archive, que la
   sauvegarde ne contient pas. Le test d'une archive écrite avant les manifestes dit qu'il ne peut pas savoir quels
   fichiers ont été supprimés.
+- Ils nomment aussi chaque répertoire de médias supprimé pendant l'écriture de l'archive, entre la liste de son parent
+  et la sienne, que la sauvegarde ne contient pas avec ses fichiers ; ils nomment les dix premiers chemins supprimés et
+  comptent le reste, « And 2 more removed while the archive was written. », pour qu'une arborescence supprimée pendant
+  la sauvegarde n'inonde pas la sortie.
+- `require_media_manifest`, faux par défaut : vrai, `phil:backup:restore` et `phil:backup:verify` refusent une archive
+  des médias écrite avant l'arrivée des manifestes, par phil/backup 0.1, qui ne peut pas montrer qu'aucun fichier n'a
+  été remplacé ni supprimé.
 
 ### Modifié
 

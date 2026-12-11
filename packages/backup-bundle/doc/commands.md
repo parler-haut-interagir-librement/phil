@@ -24,8 +24,11 @@ The expired backup shop-20261031-031500 is removed.
 ```
 
 A media file removed after its directory was listed, before it could be read, is left out of the archive and named,
-and the count says how many of the files inventoried the archive holds. A file still there that cannot be read fails
-the backup.
+and the count says how many of the files inventoried the archive holds. A directory removed before it could be listed
+is left out with its files and named the same way, `The media directory uploads/2025 was removed while the archive was
+written; the backup does not hold it.`; its files, never listed, are not in the count. The first ten paths removed are
+named and the rest counted, `And 2 more removed while the archive was written.` A file or a directory still there that
+cannot be read fails the backup.
 
 A failure — a missing tool, a database that refuses the connection, a directory that cannot be written — is printed
 and the command exits with `1`; no file of the failed set is left.
@@ -85,8 +88,9 @@ The media archive of shop-20261107-031500 reads whole: 1283 of 1284 inventoried 
 The media file uploads/flyer.pdf was removed while the archive was written; the backup does not hold it.
 ```
 
-The files the archive says were removed while it was written are named again. An archive written by phil/backup
-before 0.2.0-alpha has no manifest: the command gives its number of files and says it cannot tell which were removed.
+The files and directories the archive says were removed while it was written are named again, ten at most, the rest
+counted. An archive written by phil/backup before 0.2.0-alpha has no manifest: the command gives its number of files
+and says it cannot tell which were removed, or, with `require_media_manifest: true`, refuses it and exits with `1`.
 
 A SQLite backup is restored into a temporary file and passes `PRAGMA integrity_check`. A server's backup is
 restored into `verify.database`; without one, the command says so and tests the rest. A failure exits with `1`. See

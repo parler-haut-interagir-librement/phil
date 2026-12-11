@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8dc6792a8468c900675b4548861e003166e1fa2da62a6cc776853f8e5b246927 -->
+<!-- phil-dev source-sha256=fcc1a168992e40acaa047e32712087d0c990a046d975285868e2ca9dbdca4b02 -->
 # Fichiers médias
 
 ## Répertoires nommés
@@ -45,6 +45,14 @@ garde son chemin comme `vanished`, et l'inventaire le nomme, de sorte que 80 fic
 est une autre affaire : la sauvegarde échoue avec
 `The media file /srv/shop/public/uploads/poster.jpg is there but cannot be read.`
 
+**Un répertoire supprimé pendant l'écriture de l'archive** est noté et sauté de la même façon. Chaque répertoire est
+listé avant d'être archivé : celui qui disparaît entre la liste de son parent et la sienne est laissé de côté, avec ce
+qu'il contenait, et le manifeste garde son chemin suivi d'une barre oblique, `vanished uploads/2025/`. Ses fichiers
+n'ont jamais été listés : il ne compte pour aucun dans `inventoried()`. Un répertoire disparu avant même d'avoir pu
+être distingué d'un fichier est noté comme un fichier, sans la barre. Un répertoire configuré supprimé avant d'être
+listé est archivé vide, comme celui qui n'existe pas encore, et celui qui est toujours là mais ne peut pas être listé
+fait échouer la sauvegarde.
+
 L'arborescence est parcourue un répertoire à la fois, à mesure que l'archive s'écrit : seuls les noms des répertoires
 en cours de parcours sont gardés en mémoire, jamais toute l'arborescence, si bien que la mémoire que prend une
 archive suit la taille des répertoires sur le chemin, et non le nombre de fichiers du stockage.
@@ -88,7 +96,8 @@ le manifeste.
 
 La dernière entrée d'une archive, `.phil-manifest`, liste ce que `write()` a trouvé : une ligne d'en-tête,
 `phil-media-manifest 1`, puis une ligne par fichier dans l'ordre d'écriture, `file <SHA-256> <chemin>` pour un fichier
-archivé et `vanished <chemin>` pour un fichier supprimé avant d'avoir pu être lu. Un chemin échappe `%`, le saut de
+archivé et `vanished <chemin>` pour un fichier supprimé avant d'avoir pu être lu, ou un répertoire supprimé avant
+d'avoir pu être listé, son chemin finissant par une barre oblique. Un chemin échappe `%`, le saut de
 ligne et le retour de chariot en `%25`, `%0A` et `%0D`, comme les manifestes BagIt, pour qu'une ligne contienne
 toujours un seul chemin. Son nom ne peut pas être un nom de médias, qui ne contient aucun point.
 
@@ -109,8 +118,18 @@ après le manifeste, ou un manifeste dont les lignes ne suivent pas le format, e
 l'archive, pour que le soutien puisse expliquer un écart par rapport à ce qui était là la nuit de la sauvegarde.
 
 `MediaInventory` donne `files`, les fichiers archivés, `vanished`, les chemins supprimés pendant l'écriture de
-l'archive, et `inventoried()`, les deux ensemble. Une archive écrite avant l'arrivée des manifestes se lit sans
-manifeste : `manifest` est faux, et rien n'est connu des fichiers qui en ont disparu.
+l'archive, et `inventoried()`, les fichiers archivés et les fichiers supprimés, répertoires à part. Une archive écrite
+avant l'arrivée des manifestes se lit sans manifeste : `manifest` est faux, et rien n'est connu des fichiers qui en ont
+disparu. Pour refuser une telle archive au test et à la restauration, passez `requireManifest: true` :
+
+```php
+new MediaArchive(['uploads' => '/srv/shop/public/uploads'], requireManifest: true);
+```
+
+`verify()`, `extract()` et une restauration échouent alors avant toute écriture, avec
+`The media archive … holds no manifest: written by an earlier release, it cannot show that no file was replaced or
+removed, and this configuration requires one.` Activez-le une fois que tous les jeux gardés ont été écrits par la
+0.2.0-alpha ou une version plus récente.
 
 ## Le format tar
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=976f422cf4d78c7f8ac374d552d82ec8451f85e07fd7bc47eeb12dfce541c1c5 -->
+<!-- phil-dev source-sha256=ddcd58762765612f91b4336cdda1039824feab68e2a616a539b19db8aee6b890 -->
 # Référence de l'API
 
 Chaque type sous `Phil\Backup\`. « Implémenté » signifie implémenté et couvert par des tests unitaires.
@@ -14,7 +14,7 @@ Chaque type sous `Phil\Backup\`. « Implémenté » signifie implémenté et cou
 | `Database\SqliteClient`, `MysqlClient`, `PostgresqlClient` | Le client de chaque plateforme | Implémenté |
 | `Encryption\BackupKey` | `fromBase64()`, `generate()`, `toBase64()`, `$bytes` | Implémenté |
 | `Encryption\BackupCipher` | `__construct($key, $tightenOpenDirectory = true)` ; `encrypt($source, $target)`, `decrypt($source, $target)`, chacun par un fichier temporaire lisible par son seul propriétaire ; `EXTENSION` | Implémenté |
-| `Media\MediaArchive` | `isEmpty()`, `write()`, `verify()`, `extract()`, `prune()` | Implémenté |
+| `Media\MediaArchive` | constructeur `($directories, $requireManifest = false)` ; `isEmpty()`, `write()`, `verify()`, `extract()`, `prune()` | Implémenté |
 | `Media\MediaInventory` | `$files`, `$vanished`, `$manifest` ; `inventoried()` | Implémenté |
 | `Media\TarWriter` | `create()`, `addDirectory()`, `addFile()` (null pour un fichier disparu, sinon son SHA-256), `addStream()`, `close()`, `discard()` | Implémenté |
 | `Media\TarReader` | `read($visitor)`, le visiteur recevant chaque entrée, une fonction de copie et une fonction d'empreinte | Implémenté |

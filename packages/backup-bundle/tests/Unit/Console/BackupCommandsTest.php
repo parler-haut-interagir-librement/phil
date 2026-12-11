@@ -280,6 +280,51 @@ final class BackupCommandsTest extends TestCase
         );
     }
 
+    public function testTheTestNamesTenRemovedPathsAndCountsTheRest(): void
+    {
+        $set = $this->backups->create(new DateTimeImmutable('2026-11-07 03:15:00 UTC'));
+        $manifest = "phil-media-manifest 1\nfile ".hash('sha256', 'jpeg')." uploads/poster.jpg\nvanished uploads/2025/\n";
+        $named = "The media directory uploads/2025 was removed while the archive was written; the backup does not hold it.\n";
+
+        for ($i = 1; $i <= 11; ++$i) {
+            $manifest .= 'vanished uploads/'.$i.".pdf\n";
+
+            if ($i <= 9) {
+                $named .= 'The media file uploads/'.$i.".pdf was removed while the archive was written; the backup does not hold it.\n";
+            }
+        }
+
+        $this->media($set->media, $manifest);
+
+        $tester = new CommandTester(new VerifyBackupCommand($this->backups));
+        self::assertSame(Command::SUCCESS, $tester->execute([]));
+        self::assertStringEndsWith(
+            "The media archive of app-20261107-031500 reads whole: 1 of 12 inventoried file(s).\n".$named."And 2 more removed while the archive was written.\n",
+            $tester->getDisplay(),
+            'The directory counts for no file.',
+        );
+
+        $this->media($set->media, "phil-media-manifest 1\nfile ".hash('sha256', 'jpeg')." uploads/poster.jpg\n".implode('', array_map(static fn (int $i): string => 'vanished uploads/'.$i.".pdf\n", range(1, 10))));
+        self::assertSame(Command::SUCCESS, $tester->execute([]));
+        self::assertStringEndsWith("uploads/10.pdf was removed while the archive was written; the backup does not hold it.\n", $tester->getDisplay(), 'Ten are named, none counted.');
+    }
+
+    public function testTheTestRefusesAnArchiveWithoutAManifestWhenOneIsRequired(): void
+    {
+        $set = $this->backups->create(new DateTimeImmutable('2026-11-07 03:15:00 UTC'));
+        $this->media($set->media, null);
+        $backups = new Backups(
+            new SqliteClient($this->database, new ProcessCommandRunner()),
+            new BackupDirectory($this->directory.'/backup'),
+            new BackupCipher($this->key),
+            new MediaArchive(['uploads' => $this->directory.'/uploads'], requireManifest: true),
+        );
+
+        $tester = new CommandTester(new VerifyBackupCommand($backups));
+        self::assertSame(Command::FAILURE, $tester->execute([]));
+        self::assertStringContainsString('holds no manifest: written by an earlier release, it cannot show that no file was replaced or removed, and this configuration requires one.', $tester->getDisplay());
+    }
+
     public function testTheTestOfAnArchiveWithoutAManifestSaysWhatItCannotTell(): void
     {
         $set = $this->backups->create(new DateTimeImmutable('2026-11-07 03:15:00 UTC'));

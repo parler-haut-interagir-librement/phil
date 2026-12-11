@@ -13,6 +13,7 @@ phil_backup:
     key: null                                   # '%env(PHIL_BACKUP_KEY)%'; required unless allow_unencrypted
     allow_unencrypted: false                    # true, backups without a key are written in clear; with a key, older ones in clear are read
     media: {}                                   # { uploads: '%kernel.project_dir%/public/uploads' }
+    require_media_manifest: false               # true, a media archive without a manifest (phil/backup 0.1) is refused
     rotation: { last: 0, daily: 0, weekly: 0, monthly: 0 }
     restore:
         production_environments: [prod]
@@ -38,6 +39,7 @@ phil_backup:
 | `key` | string or null | `null` | The backup key, 32 random bytes in base64; read when a command first needs it, so an environment variable works. Required unless `allow_unencrypted` is true. |
 | `allow_unencrypted` | boolean | `false` | Whether backups may be written in clear when `key` is null. A key, when given, is always used, and a backup in clear is then refused by `phil:backup:restore` and `phil:backup:verify` — anyone able to write to the backup storage could have put it there — unless this is true, for the backups written before the key. |
 | `media` | map of name to directory | `{}` | Media directories backed up beside the database, each by a name of letters, digits, `-` and `_`. |
+| `require_media_manifest` | boolean | `false` | Whether `phil:backup:restore` and `phil:backup:verify` refuse a media archive written before manifests, by phil/backup 0.1: without one, a file replaced or removed since cannot be told. Turn it on once every set kept was written by phil/backup 0.2.0-alpha or later. |
 | `rotation.last`, `daily`, `weekly`, `monthly` | integers, 0 or more | `0` | How many sets each rule keeps after each `phil:backup:create`; all zero, every set is kept. See phil/backup's rotation (`doc/rotation.md` of that package). |
 | `restore.production_environments` | list of strings | `[prod]` | Kernel environments in which a restore needs `PHIL_BACKUP_ALLOW_PRODUCTION_RESTORE`; see [restore-protection.md](restore-protection.md). |
 | `restore.keep_before_restore` | integer, 1 or more | `3` | How many sets labelled `before-restore` are kept once a restore succeeds; the older ones are removed. |
@@ -53,7 +55,7 @@ phil_backup:
 |---|---|---|---|
 | `Phil\BackupBundle\Infrastructure\Process\ProcessCommandRunner` | — | private | From `binaries`, `timeout`, `warn_after` and `grace_period`, with the `logger` service on the `backup` channel and the `event_dispatcher` service when they exist. |
 | `phil_backup.database_client` | `DatabaseClient` | private | Built by `DatabaseClients::forConnection()` from `connection` and the runner (`PhilBackupBundle::DATABASE_CLIENT`). |
-| `Phil\Backup\Storage\BackupDirectory`, `Phil\Backup\Media\MediaArchive` | — | private | From `directory` and `media`. |
+| `Phil\Backup\Storage\BackupDirectory`, `Phil\Backup\Media\MediaArchive` | — | private | From `directory`, `media` and `require_media_manifest`. |
 | `Phil\Backup\Encryption\BackupKey`, `BackupCipher` | — | private | Only with a `key`: `BackupKey::fromBase64()` of the key, and the cipher over it. |
 | `Phil\Backup\Rotation\RotationPolicy` | — | private | Only when a rule is above zero. |
 | `Phil\Backup\Restore\RestoreGuard` | — | private | From `%kernel.environment%` and `restore.production_environments`. |

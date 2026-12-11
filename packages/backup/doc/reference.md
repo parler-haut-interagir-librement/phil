@@ -13,7 +13,7 @@ Every type under `Phil\Backup\`. "Implemented" means implemented and covered by 
 | `Database\SqliteClient`, `MysqlClient`, `PostgresqlClient` | The client of each platform | Implemented |
 | `Encryption\BackupKey` | `fromBase64()`, `generate()`, `toBase64()`, `$bytes` | Implemented |
 | `Encryption\BackupCipher` | `__construct($key, $tightenOpenDirectory = true)`; `encrypt($source, $target)`, `decrypt($source, $target)`, each through a temporary file readable by its owner alone; `EXTENSION` | Implemented |
-| `Media\MediaArchive` | `isEmpty()`, `write()`, `verify()`, `extract()`, `prune()` | Implemented |
+| `Media\MediaArchive` | constructor `($directories, $requireManifest = false)`; `isEmpty()`, `write()`, `verify()`, `extract()`, `prune()` | Implemented |
 | `Media\MediaInventory` | `$files`, `$vanished`, `$manifest`; `inventoried()` | Implemented |
 | `Media\TarWriter` | `create()`, `addDirectory()`, `addFile()` (null for a file gone, else its SHA-256), `addStream()`, `close()`, `discard()` | Implemented |
 | `Media\TarReader` | `read($visitor)`, the visitor given each entry, a copy function and a digest function | Implemented |

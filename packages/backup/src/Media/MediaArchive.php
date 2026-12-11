@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace Phil\Backup\Media;
 
 use Closure;
-use Generator;
 use Phil\Backup\Exception\BackupFailed;
 use Phil\Backup\Exception\InvalidBackupValue;
-use SplFileInfo;
 use Throwable;
 
 /**
@@ -24,7 +22,9 @@ use Throwable;
  * The archive ends with its manifest, `.phil-manifest`, a name no media directory can take: the SHA-256 of every file
  * by path, and the path of every file removed after its directory was listed, before it could be read. It is compared
  * with the files the archive holds before anything is restored, so that a file replaced by another of the same size,
- * or missing, is named with its reason. An archive written before manifests existed is read without one.
+ * or missing, is named with its reason. An archive written before manifests existed is read without one, unless the
+ * manifest is required. A directory removed after its parent was listed, before it could be listed itself, is noted in
+ * the manifest by its path and a trailing slash, as a file removed before it could be read is by its path.
  */
 final readonly class MediaArchive
 {
@@ -35,10 +35,13 @@ final readonly class MediaArchive
     private const int RESTORED_MODE_MASK = 0o775;
 
     /**
-     * @param array<string, string> $directories each name to its directory
+     * @param array<string, string> $directories     each name to its directory
+     * @param bool                  $requireManifest whether an archive written before manifests is refused: without
+     *                                               one, a file replaced or removed since cannot be told
      */
     public function __construct(
         private array $directories,
+        private bool $requireManifest = false,
     ) {
         foreach (array_keys($directories) as $name) {
             if (1 !== preg_match('/^[A-Za-z0-9_-]+$/D', $name)) {
@@ -81,8 +84,14 @@ final readonly class MediaArchive
         foreach ($this->directories as $name => $directory) {
             $writer->addDirectory($name, 0o755, is_dir($directory) ? (int) filemtime($directory) : 0);
 
-            foreach ($this->entries($directory) as $relative => $entry) {
+            foreach (MediaTree::entries($directory) as $relative => $entry) {
                 $path = $name.'/'.$relative;
+
+                if (str_ends_with($relative, '/')) {
+                    $manifest->add($path, null);
+
+                    continue;
+                }
 
                 if ($entry->isDir()) {
                     $writer->addDirectory($path, (int) $entry->getPerms(), (int) $entry->getMTime());
@@ -143,7 +152,7 @@ final readonly class MediaArchive
         });
 
         if (null === $compared) {
-            return new MediaInventory($files, [], false);
+            return $this->requireManifest ? throw MediaManifest::required($file) : new MediaInventory($files, [], false);
         }
 
         [$mismatches, $vanished] = $compared;
@@ -227,7 +236,7 @@ final readonly class MediaArchive
         $removed = 0;
 
         foreach ($held as $base => $paths) {
-            foreach ($this->entries($base, true) as $relative => $entry) {
+            foreach (MediaTree::entries($base, true) as $relative => $entry) {
                 if (isset($paths[$relative])) {
                     continue;
                 }
@@ -302,54 +311,5 @@ final readonly class MediaArchive
         }
 
         return [$this->directories[$name], implode('/', $segments)];
-    }
-
-    /**
-     * The directories and regular files under the directory, by relative path, each directory before its entries
-     * sorted by name, and the entries removed since their directory was listed; with `everything`, links and special
-     * files too, never followed, and each directory after its entries, so that it is emptied before it is reached.
-     * Only the names of the directories being walked are held.
-     *
-     * @return Generator<string, SplFileInfo>
-     */
-    private function entries(string $directory, bool $everything = false): Generator
-    {
-        if (is_dir($directory)) {
-            yield from $this->walk(rtrim($directory, '/'), '', $everything);
-        }
-    }
-
-    /**
-     * The entries under the directory at the relative path of the root, as `entries()` gives them.
-     *
-     * @return Generator<string, SplFileInfo>
-     */
-    private function walk(string $root, string $relative, bool $everything): Generator
-    {
-        $path = '' === $relative ? $root : $root.'/'.$relative;
-        $names = @scandir($path, \SCANDIR_SORT_NONE);
-
-        if (false === $names) {
-            throw BackupFailed::because(\sprintf('The media directory %s cannot be read whole: %s cannot be listed.', $root, $path));
-        }
-
-        $names = array_diff($names, ['.', '..']);
-        sort($names, \SORT_STRING);
-
-        foreach ($names as $name) {
-            $entry = new SplFileInfo($path.'/'.$name);
-            $child = '' === $relative ? $name : $relative.'/'.$name;
-            if (!$everything && !$entry->isLink() && ($entry->isDir() || $entry->isFile() || !file_exists($entry->getPathname()))) {
-                yield $child => $entry;
-            }
-
-            if (!$entry->isLink() && $entry->isDir()) {
-                yield from $this->walk($root, $child, $everything);
-            }
-
-            if ($everything) {
-                yield $child => $entry;
-            }
-        }
     }
 }

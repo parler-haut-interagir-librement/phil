@@ -111,6 +111,10 @@ final class PhilBackupBundle extends AbstractBundle
                     ->scalarPrototype()->cannotBeEmpty()->end()
                     ->defaultValue([])
                 ->end()
+                ->booleanNode('require_media_manifest')
+                    ->info('Whether phil:backup:restore and phil:backup:verify refuse a media archive written before manifests, by phil/backup 0.1: without one, a file replaced or removed since cannot be told.')
+                    ->defaultFalse()
+                ->end()
                 ->arrayNode('rotation')
                     ->info('How many backups to keep by each rule, after each phil:backup:create; all zero, every backup is kept.')
                     ->addDefaultsIfNotSet()
@@ -184,7 +188,7 @@ final class PhilBackupBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{connection: string, directory: string, binaries: array<string, string>, timeout: ?float, warn_after: float, grace_period: float, key: ?string, allow_unencrypted: bool, media: array<string, string>, rotation: array{last: int, daily: int, weekly: int, monthly: int}, restore: array{production_environments: list<string>, keep_before_restore: int}, lock: array{enabled: bool, factory: ?string, ttl: float}, monitor: array{max_age_hours: int}, verify: array{database: ?string}} $config */
+        /** @var array{connection: string, directory: string, binaries: array<string, string>, timeout: ?float, warn_after: float, grace_period: float, key: ?string, allow_unencrypted: bool, media: array<string, string>, require_media_manifest: bool, rotation: array{last: int, daily: int, weekly: int, monthly: int}, restore: array{production_environments: list<string>, keep_before_restore: int}, lock: array{enabled: bool, factory: ?string, ttl: float}, monitor: array{max_age_hours: int}, verify: array{database: ?string}} $config */
         $rotation = $config['rotation'];
 
         // Built once here so that a bad media name fails the container build rather than the first backup.
@@ -202,7 +206,7 @@ final class PhilBackupBundle extends AbstractBundle
             ->factory(DatabaseClients::forConnection(...))
             ->args([new Reference($config['connection']), new Reference(ProcessCommandRunner::class)]);
         $services->set(BackupDirectory::class)->args([$config['directory']]);
-        $services->set(MediaArchive::class)->args([$config['media']]);
+        $services->set(MediaArchive::class)->args([$config['media'], $config['require_media_manifest']]);
         $services->set(RestoreGuard::class)->args(['%kernel.environment%', $config['restore']['production_environments']]);
 
         $cipher = null;
