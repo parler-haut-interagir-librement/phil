@@ -1,0 +1,34 @@
+<!-- phil-dev source-sha256=32903e45a3fd2b85a43a437fe9aacb6a1ce8685956a673da3f4bbe39d31b16fa -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/digital-signage` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.0-alpha - 2026-12-15
+
+### Ajouté
+
+- `FrabReader` lit un horaire frab, `schedule.xml` ou `schedule.json`, en un `Programme` de salles et de
+  présentations : dans 8 Mio, 200 salles, 5 000 événements et 50 personnes par événement, un horaire hors bornes
+  refusé en entier avec `InvalidProgramme`, une déclaration de type de document XML refusée avant l'analyse ; cible
+  de fuzz `digital-signage-frab`.
+- `NowAndNext` donne à chaque salle sa présentation en cours et la suivante.
+- `Post`, `CoverageBoard` et `Coverage` : les postes en cours et ceux à combler, critiques d'abord, dans une fenêtre
+  d'anticipation ; `RosterPosts` lit les listes de phil/shifts comme des postes, avec les noms que `VolunteerNames`
+  permet.
+- `Announcement` et `AnnouncementBoard` : des messages par écran et par fenêtre horaire, les urgents prenant tout
+  l'écran.
+- `Screen`, ses `Zone`, et `ScreenComposer`, qui fait un `Snapshot` depuis les sources dont les zones ont besoin, avec
+  son heure de rafraîchissement et sa version.
+- `ScreenPage` écrit la page d'un écran, chaque texte échappé, ses mots dans `ScreenTexts` ; le contrôleur Stimulus
+  `phil--digital-signage--screen` la recharge à l'échéance ou sur avis, fait avancer l'horloge et affiche l'heure de
+  la dernière mise à jour hors ligne.
+- `MercureScreenUpdates` et `ScreenBroadcaster` ne préviennent un écran que quand sa version a changé, sans donnée
+  personnelle dans la mise à jour ; `ScreenPrecache` ajoute les pages des écrans à la liste de précache de
+  phil/pwa-bundle.
+- Le squelette du paquet : `composer.json`, `phil-dev.php` et `composer-dependency-analyser.php`.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a6d8f36def7c6b090ca247c768bab3d571d91332fcf1a5adc74a24d3a9a8d380 -->
+<!-- phil-dev source-sha256=14c962e30b114e63ee611b439e4a946531af99bf6677e4ff3673ab554bb3cf69 -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -116,6 +116,7 @@ règles que suit un changement.
 | [`phil/easy-read-bundle`](https://github.com/parler-haut-interagir-librement/easy-read-bundle) | phil/easy-read dans Symfony : des versions gardées dans Doctrine, des formulaires pour les écrire et les relire, et la version validée affichée à côté de sa source dans Twig. |
 | [`phil/json-canvas`](https://github.com/parler-haut-interagir-librement/json-canvas) | Lisez et écrivez des fichiers JSON Canvas 1.0 comme Obsidian les écrit : champs inconnus gardés, identifiants et arêtes vérifiés. |
 | [`phil/document-preview`](https://github.com/parler-haut-interagir-librement/document-preview) | Prévisualisez un PDF, un DOCX ou un ODT dans la page sans le télécharger : converti par Gotenberg, premières pages en images, PDF.js à la demande. |
+| [`phil/mind-map`](https://github.com/parler-haut-interagir-librement/mind-map) | Des cartes mentales en arbres de sujets à réserver : plans OPML, Markdown, Freeplane et UJO, et JSON Canvas. |
 
 ### Formulaires et protection
 
@@ -273,6 +274,9 @@ règles que suit un changement.
 | [`phil/chat-community`](https://github.com/parler-haut-interagir-librement/chat-community) | Reliez une communauté à un service de clavardage, Discord d'abord : rôles liés, rôles du serveur associés, événements reflétés dans un seul sens, annonces qui ne notifient personne par défaut. |
 | [`phil/assessment`](https://github.com/parler-haut-interagir-librement/assessment) | Faites passer des questionnaires et des examens : types de questions, rétroaction immédiate ou différée, notation selon la certitude, banque de questions versionnée et accommodements par personne. |
 | [`phil/assessment-bundle`](https://github.com/parler-haut-interagir-librement/assessment-bundle) | Des questionnaires et des examens dans Symfony : pages des questionnaires, tentatives enregistrées et administration de la banque de questions, sur phil/assessment. |
+| [`phil/digital-signage`](https://github.com/parler-haut-interagir-librement/digital-signage) | Des écrans d'événement en pages web plein écran : en cours et à suivre par salle depuis un horaire frab, quarts en poste et à combler, annonces, en direct par Mercure, hors ligne. |
+| [`phil/expense-split`](https://github.com/parler-haut-interagir-librement/expense-split) | Les dépenses partagées d'un groupe : partages au cent près, taux de change figés, litiges et plan de règlement. |
+| [`phil/meal-planning`](https://github.com/parler-haut-interagir-librement/meal-planning) | Planifiez les repas d'un événement : menus par service, allergènes et régimes demandés au besoin seulement, portions, liste d'achats, étiquettes d'assiettes, tout ce qui est recueilli purgé après l'événement. |
 
 ### Impression et produits
 
@@ -318,6 +322,7 @@ règles que suit un changement.
 | [`phil/invoicing-bundle`](https://github.com/parler-haut-interagir-librement/invoicing-bundle) | Des factures hors du panier : numérotées sans trou, échéances et escomptes pour paiement hâtif, paiements partiels, annulations et relances. |
 | [`phil/accounting-export-bundle`](https://github.com/parler-haut-interagir-librement/accounting-export-bundle) | Les ventes et les paiements de la boutique en écritures comptables : une écriture équilibrée par versement du processeur, écrite en CSV, Beancount ou Ledger. |
 | [`phil/trade-in-bundle`](https://github.com/parler-haut-interagir-librement/trade-in-bundle) | Rachetez des articles usagés contre du crédit en boutique ou de l'argent : une liste de rachat par état, des offres vérifiées à l'inspection et un registre des achats. |
+| [`phil/qr-menu`](https://github.com/parler-haut-interagir-librement/qr-menu) | Des menus lus par code QR : allergènes, articles épuisés, HTML accessible, JSON-LD schema.org et cartes imprimées. |
 
 ### Contenu et recherche
 

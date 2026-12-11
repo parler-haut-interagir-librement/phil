@@ -1,0 +1,1 @@
+{"schedule":{"conference":{"title":"Con","time_zone_name":"Europe/Berlin","rooms":[{"name":"Ada"}],"days":[{"index":1,"rooms":{"Ada":[{"guid":"g1","id":7,"date":"2026-12-27T11:00:00+01:00","duration":"01:30","room":"Ada","title":"Talk","persons":[{"public_name":"Grace"}]}]}}]}}}

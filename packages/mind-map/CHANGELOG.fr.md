@@ -1,0 +1,31 @@
+<!-- phil-dev source-sha256=36dfed304c0afe04edae46a3edb41bdf5c4e0b9dcd62d15751cd268a5bb42ae2 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/mind-map` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.0-alpha - 2026-12-15
+
+### Ajouté
+
+- `MindMap` : un arbre de sujets sous une racine, toujours valide — identifiants uniques, au plus 64 niveaux et
+  10 000 sujets — ; trouver les sujets, leurs parents et leurs profondeurs, les identifiants sous un sujet, un
+  identifiant neuf, et ajouter, renommer, replier, déplacer et retirer des sujets par identifiant.
+- `Topic` : une ligne de texte brut, son identifiant, ses enfants et s'il est replié ; `normalizeText()` pour ce qu'un
+  rédacteur a tapé.
+- `MindMapJson` : la forme rangée d'une carte, stricte, chaque identifiant et chaque repli gardés.
+- `Opml`, `MarkdownOutline` et `Freeplane` : OPML 2.0, les plans Markdown de Markmap et les fichiers `.mm` de
+  Freeplane et de FreeMind, lus et écrits avec leurs replis ; Freeplane garde ses identifiants.
+- `UjoOutline` : une carte en document UJO d'un bloc de liste, et retour.
+- `CanvasExport` : une carte mise en page comme un JSON Canvas, chaque niveau une colonne, les replis dans
+  `mind-map:folded`.
+- `OutlineHtml` : une carte en liste imbriquée qui se replie dans des `<details>`, lue au clavier et au lecteur d'écran
+  sans script.
+- `MindMapException`, `InvalidMindMap`, qui nomme l'endroit, et `UnknownTopic`.
+- La cible de fuzz `mind-map-files`.
+- Le squelette du paquet : `composer.json`, `phil-dev.php` et `composer-dependency-analyser.php`.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.

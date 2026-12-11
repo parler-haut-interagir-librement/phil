@@ -114,6 +114,7 @@ rules a change follows.
 | [`phil/easy-read-bundle`](https://github.com/parler-haut-interagir-librement/easy-read-bundle) | phil/easy-read in Symfony: versions kept in Doctrine, forms to write and review them, and the validated version shown beside its source in Twig. |
 | [`phil/json-canvas`](https://github.com/parler-haut-interagir-librement/json-canvas) | Read and write JSON Canvas 1.0 files as Obsidian writes them: unknown fields kept, ids and edges checked. |
 | [`phil/document-preview`](https://github.com/parler-haut-interagir-librement/document-preview) | Preview a PDF, DOCX or ODT in the page without downloading it: converted by Gotenberg, first pages as images, PDF.js on demand. |
+| [`phil/mind-map`](https://github.com/parler-haut-interagir-librement/mind-map) | Mind maps as trees of topics with ids to lease: OPML, Markdown, Freeplane and UJO outlines, and JSON Canvas. |
 
 ### Forms and protection
 
@@ -271,6 +272,9 @@ rules a change follows.
 | [`phil/chat-community`](https://github.com/parler-haut-interagir-librement/chat-community) | Links a community to a chat service, Discord first: linked roles, mapped server roles, one-way mirrored events, announcements that ping no one by default. |
 | [`phil/assessment`](https://github.com/parler-haut-interagir-librement/assessment) | Run quizzes and exams: question types, interactive or deferred feedback, certainty-based marking, a versioned question bank and per-person accommodations. |
 | [`phil/assessment-bundle`](https://github.com/parler-haut-interagir-librement/assessment-bundle) | Quizzes and exams in Symfony: quiz screens, stored attempts and question bank administration, on top of phil/assessment. |
+| [`phil/digital-signage`](https://github.com/parler-haut-interagir-librement/digital-signage) | Event screens as full-screen web pages: now and next by room from a frab schedule, shifts on duty and to fill, announcements, live by Mercure, offline. |
+| [`phil/expense-split`](https://github.com/parler-haut-interagir-librement/expense-split) | A group's shared expenses: splits to the cent, frozen exchange rates, disputes and a settlement plan. |
+| [`phil/meal-planning`](https://github.com/parler-haut-interagir-librement/meal-planning) | Plan an event's meals: menus by course, allergens and diets asked only as needed, portions, shopping list, plate labels, all intake purged after the event. |
 
 ### Print and products
 
@@ -316,6 +320,7 @@ rules a change follows.
 | [`phil/invoicing-bundle`](https://github.com/parler-haut-interagir-librement/invoicing-bundle) | Invoices outside the cart: numbered without gaps, due dates and early payment discounts, partial payments, voids and reminders. |
 | [`phil/accounting-export-bundle`](https://github.com/parler-haut-interagir-librement/accounting-export-bundle) | The store's sales and payments as accounting entries: one balanced entry per processor payout, written as CSV, Beancount or Ledger. |
 | [`phil/trade-in-bundle`](https://github.com/parler-haut-interagir-librement/trade-in-bundle) | Buy used items back against store credit or cash: a buylist priced per condition, quotes checked at inspection, and a purchase register. |
+| [`phil/qr-menu`](https://github.com/parler-haut-interagir-librement/qr-menu) | Menus read from a QR code: allergens, sold-out items, accessible HTML, schema.org JSON-LD and printed cards. |
 
 ### Content and search
 
