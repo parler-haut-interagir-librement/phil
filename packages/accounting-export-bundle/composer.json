@@ -1,0 +1,53 @@
+{
+    "name": "phil/accounting-export-bundle",
+    "description": "The store's sales and payments as accounting entries: one balanced entry per processor payout, written as CSV, Beancount or Ledger.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "symfony-bundle",
+        "accounting",
+        "bookkeeping",
+        "beancount",
+        "ledger",
+        "payouts",
+        "reconciliation"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "phil/commerce-bundle": "^0.5@dev",
+        "phil/money": "^0.1@dev",
+        "symfony/config": "^8.2",
+        "symfony/console": "^8.2",
+        "symfony/dependency-injection": "^8.2"
+    },
+    "require-dev": {
+        "ext-mbstring": "*",
+        "phpunit/phpunit": "^13.4"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\AccountingExportBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\AccountingExportBundle\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}
