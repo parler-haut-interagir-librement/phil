@@ -184,6 +184,7 @@ final class ReceiptPdfTest extends TestCase
         $order->changeBillingAddress(BillingAddress::of('Boutique'));
         $order->exemptFromTax(TaxExemption::verified('R-1', ['GST', 'QST'], new DateTimeImmutable('2026-11-01 UTC'), new DateTimeImmutable('2026-11-01 UTC')));
         $order->place(new DateTimeImmutable('2026-11-07 UTC'));
+
         $label = 'This sale is exempt from %s as the buyer gave us a proof of it at the counter of our shop on the day of the sale, and it bears the number %s';
 
         $output = $this->readable(new ReceiptPdf(['exemption' => $label])->render(Receipt::issue('R-8', $order, Issuer::of('Shop'), new DateTimeImmutable('2026-11-07 UTC'))));
