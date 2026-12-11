@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5701ff055fca866b09e637d330994e1f29b23a0808a35d34831a9876358ab8e7 -->
+<!-- phil-dev source-sha256=9040ffd1992787e52f19318c2dd1582d1485398f764fd5cacb197ae960efed55 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,8 @@ La prochaine version est la 0.2.1-alpha.
 
 ### Sécurité
 
+- Exige `phil/poll-bundle` 0.4.3-alpha, publiée en même temps que cette version, qui exige Symfony UX 3.9 ; les versions
+  antérieures ne sont plus acceptées.
 - Exige Symfony UX 3.9 (`symfony/ux-twig-component`), pour son durcissement des requêtes auxquelles les composants
   répondent ; les versions antérieures ne sont plus acceptées.
 

@@ -12,6 +12,8 @@ The next version is 0.2.0-alpha.
 
 ### Security
 
+- Requires `phil/conversation-bundle` 0.1.4-alpha, released beside this version, which requires Symfony UX 3.9; earlier
+  versions are no longer accepted.
 - Requires Symfony UX 3.9 (`symfony/ux-twig-component`), for its hardening of the requests the components answer;
   earlier versions are no longer accepted.
 

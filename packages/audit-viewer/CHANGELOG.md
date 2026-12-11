@@ -17,6 +17,7 @@ The next version is 0.1.4-alpha.
 
 ### Changed
 
+- Accepts `phil/audit-bundle` 0.2, released beside this version, as well as 0.1.
 - Requires `phil/ddd-bundle` 0.3, the minor version published on 2026-12-01, and no earlier one.
 
 ## 0.1.3-alpha - 2026-11-26

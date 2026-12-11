@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5e74ea4cb80ca726bf8443d3bf8466698862f9fcb6ced1e1d3d8cd4949c8b424 -->
+<!-- phil-dev source-sha256=2246443aa4ffb585f1ec634ea8bd8fc556ecf939093af75f32243d222a6b1bcb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,8 @@ La prochaine version est la 0.2.0-alpha.
 
 ### Sécurité
 
+- Exige `phil/conversation-bundle` 0.1.4-alpha, publiée en même temps que cette version, qui exige Symfony UX 3.9 ; les
+  versions antérieures ne sont plus acceptées.
 - Exige Symfony UX 3.9 (`symfony/ux-twig-component`), pour son durcissement des requêtes auxquelles les composants
   répondent ; les versions antérieures ne sont plus acceptées.
 
