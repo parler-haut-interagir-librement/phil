@@ -16,8 +16,6 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## 0.2.2-alpha - 2026-12-08
 
-La prochaine version est la 0.2.2-alpha.
-
 ### Sécurité
 
 

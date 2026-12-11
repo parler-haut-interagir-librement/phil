@@ -16,8 +16,6 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## 0.1.3-alpha - 2026-12-08
 
-La prochaine version est la 0.1.3-alpha.
-
 ### Modifié
 
 - Les pages d'un titre reçoivent son identifiant avec `Requirement::UUID` de symfony/routing au lieu de leur propre

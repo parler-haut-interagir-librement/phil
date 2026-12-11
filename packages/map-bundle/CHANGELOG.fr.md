@@ -17,8 +17,6 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## 0.2.2-alpha - 2026-12-08
 
-La prochaine version est la 0.2.2-alpha.
-
 ### Sécurité
 
 - Exige `phil/geo` 0.1.2-alpha, dont les messages ne nomment plus l'adresse IP cherchée ; les versions antérieures ne

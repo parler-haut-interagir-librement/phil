@@ -16,8 +16,6 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## 0.2.0-alpha - 2026-12-08
 
-La prochaine version est la 0.2.0-alpha.
-
 ### Sécurité
 
 - Exige `phil/markup` 0.3.2-alpha, qui borne la taille des tableaux qu'il rend ; les versions antérieures ne sont plus

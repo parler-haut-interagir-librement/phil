@@ -16,8 +16,6 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## 0.3.3-alpha - 2026-12-08
 
-La prochaine version est la 0.3.3-alpha.
-
 Pour mettre à jour : exécutez la migration qu'écrit `doctrine:migrations:diff`, qui élargit à 36 caractères les
 colonnes d'identifiants des tables de modération ; les lignes déjà présentes gardent leurs 32.
 
