@@ -1,0 +1,96 @@
+{#
+    The ideas of a board, from IdeaPages::list() or IdeaPages::roadmap(). The application renders it from its own
+    controller:
+      board           the title of the board
+      ideas           the ideas of the page
+      sort            the IdeaSort of the listing
+      sort_urls       the address of each other order, by the value of its IdeaSort; no choice by default
+      status_urls     the address of the listing kept to each status, by the value of its IdeaStatus; none by default
+      status          the IdeaStatus the listing is kept to, when it is
+      idea_urls       the address of each idea's page, by idea id; the title alone when absent
+      names           the names shown for member identifiers; the identifier when absent
+      supported       the ids of the ideas the member supports, from Supports::supportedAmong(); none by default
+      support_url     the address the support form of an idea is sent to, by idea id; no button when absent
+      token           the CSRF token of the support forms, with support_url
+      previous_url    the address of the previous page, when there is one
+      next_url        the address of the next page, when there is one
+      layout          a layout defining the "head", "title" and "content" blocks; the bundle's own by default
+    The "submit_idea" block is where the application puts its link or form to submit an idea: the bundle has no route
+    of its own.
+#}
+{% extends layout|default('@PhilIdeas/layout.html.twig') %}
+
+{% trans_default_domain 'phil_ideas' %}
+
+{% set names = names|default({}) %}
+{% set supported = supported|default([]) %}
+{% set support_url = support_url|default({}) %}
+{% set idea_urls = idea_urls|default({}) %}
+
+{% block title %}{{ board }}{% endblock %}
+
+{% block content %}
+    <h1>{{ board }}</h1>
+
+    {% block submit_idea %}{% endblock %}
+
+    {% if sort_urls|default({}) is not empty %}
+        <nav aria-label="{{ 'ideas.sorts'|trans }}">
+            <ul>
+                {% for value, url in sort_urls %}
+                    <li>
+                        {% if value == sort.value %}
+                            <strong aria-current="page">{{ ('idea_sort.' ~ value)|trans }}</strong>
+                        {% else %}
+                            <a href="{{ url }}">{{ ('idea_sort.' ~ value)|trans }}</a>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </nav>
+    {% endif %}
+
+    {% if status_urls|default({}) is not empty %}
+        <nav aria-label="{{ 'ideas.statuses'|trans }}">
+            <ul>
+                {% for value, url in status_urls %}
+                    <li>
+                        {% if status|default(null) is not null and value == status.value %}
+                            <strong aria-current="page">{{ ('idea_status.' ~ value)|trans }}</strong>
+                        {% else %}
+                            <a href="{{ url }}">{{ ('idea_status.' ~ value)|trans }}</a>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </nav>
+    {% endif %}
+
+    {% if ideas is empty %}
+        <p>{{ 'ideas.empty'|trans }}</p>
+    {% else %}
+        <ul>
+            {% for idea in ideas %}
+                <li>
+                    {% if support_url[idea.id] is defined %}
+                        {{ include('@PhilIdeas/support.html.twig', {idea: idea, supported: idea.id in supported, action: support_url[idea.id], token: token}) }}
+                    {% else %}
+                        <span>{{ 'idea.supports'|trans({count: idea.supports}) }}</span>
+                    {% endif %}
+                    · {% if idea_urls[idea.id] is defined %}<a href="{{ idea_urls[idea.id] }}">{{ idea.title }}</a>{% else %}{{ idea.title }}{% endif %}
+                    · <span class="status">{{ ('idea_status.' ~ idea.status.value)|trans }}</span>
+                    {% if idea.response is not null %}· {{ 'idea.responded'|trans }}{% endif %}
+                    · {{ names[idea.author]|default(idea.author) }},
+                    <time datetime="{{ idea.createdAt|date('Y-m-d\\TH:i:sP') }}">{{ idea.createdAt|date('Y-m-d') }}</time>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    {% if previous_url|default(null) is not null or next_url|default(null) is not null %}
+        <nav aria-label="{{ 'ideas.pages'|trans }}">
+            {% if previous_url|default(null) is not null %}<a href="{{ previous_url }}" rel="prev">{{ 'ideas.previous'|trans }}</a>{% endif %}
+            {% if next_url|default(null) is not null %}<a href="{{ next_url }}" rel="next">{{ 'ideas.next'|trans }}</a>{% endif %}
+        </nav>
+    {% endif %}
+{% endblock %}

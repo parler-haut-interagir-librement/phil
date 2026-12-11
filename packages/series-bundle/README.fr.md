@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e7d154ce913700edc94698ab570a21f49f7450109e7b62856508720dc2ba0e2e -->
+<!-- phil-dev source-sha256=390cfd214093eb119ca5353011196f0bb8ed45e05a9be1d8932c49dc64adf481 -->
 # phil/series-bundle
 
 **Publiez articles, tutoriels ou leçons en série : entrées et saisons ordonnées, précédent et suivant, progression du
@@ -33,10 +33,12 @@ répond à une demande d'accès, et son effacement à une demande d'effacement.
 | `SeriesSeasons`, `SeriesEntries` : saisons et entrées ordonnées par avant et après, une cible une fois par série | Implémenté et testé |
 | `SeriesNavigation` : table des matières, précédent et suivant, les séries d'une cible, la prochaine entrée attendue | Implémenté et testé |
 | `ReadingTracker` : débuts, lectures comptées dans chaque série, progression, entrées ouvertes par date, à tour de rôle ou au compte-gouttes | Implémenté et testé |
-| `ReaderPrivacy` : export et effacement d'un membre | Implémenté et testé |
+| `ReaderPrivacy` : export et effacement d'un membre ; `SeriesPrivacy` pour phil/privacy-bundle | Implémenté et testé |
+| `NotifySeriesFollowers` : les abonnés d'une série avisés de chaque nouvelle entrée par phil/follow-bundle | Implémenté et testé |
 | `SeriesJsonLd` : `CreativeWorkSeries` et `isPartOf` de schema.org | Implémenté et testé |
 | `DoctrineSeriesRepository`, `InMemorySeriesRepository` | Implémenté et testé, sur SQLite |
-| Gabarits Twig du kit UX (table des matières, précédent et suivant, barre de progression), contrôleurs d'exemple | Pas encore dans le bundle : l'application écrit ses pages |
+| Gabarits Twig de la table des matières, avec la progression du lecteur, et de précédente et suivante, en anglais et en français | Implémenté et testé |
+| Contrôleurs | Non écrit : l'application affiche les gabarits depuis ses propres contrôleurs |
 
 ## Documentation
 
@@ -45,7 +47,8 @@ répond à une demande d'accès, et son effacement à une demande d'effacement.
 | [Installation](doc/fr/installation.md) | Les prérequis, l'activation du bundle, les tables. |
 | [Configuration](doc/fr/configuration.md) | Chaque option, avec un exemple. |
 | [Séries et entrées](doc/fr/series-and-entries.md) | Séries, saisons, entrées, leur ordre, la table des matières et les données structurées. |
-| [Lecture et progression](doc/fr/reading-and-progress.md) | Lectures, progression, les façons d'ouvrir les entrées, export et effacement. |
+| [Lecture et progression](doc/fr/reading-and-progress.md) | Lectures, progression, les façons d'ouvrir les entrées, export et effacement, abonnés. |
+| [Gabarits](doc/fr/templates.md) | Les gabarits Twig de la table des matières et de précédente et suivante, leurs variables et leurs blocs. |
 | [Points d'extension](doc/fr/extension-points.md) | Les événements, le magasin, et ce que l'application ajoute. |
 | [Tests](doc/fr/testing.md) | Les tests du bundle et son banc d'essai. |
 | [Référence](doc/fr/reference.md) | Chaque classe et chaque service du bundle. |

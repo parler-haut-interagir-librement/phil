@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cfab81e6e4d34f5d367ee2a7f4855403e3610590085c5cffe17b69aa35380470 -->
+<!-- phil-dev source-sha256=06f93f9076202f71f2efc0bf09a728a492aa56069a1d4ec1d084fff7ca09c924 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,20 @@
 Tous les changements notables de `phil/ideas-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- Les gabarits Twig `@PhilIdeas/ideas.html.twig`, `idea.html.twig` et `support.html.twig`, avec leur propre mise en
+  page et leurs messages en anglais et en français dans le domaine `phil_ideas` : les idées d'un tableau avec leurs
+  ordres, leurs filtres de statut, leurs appuis et leurs pages ; la page d'une idée avec l'avis d'une idée fusionnée,
+  sa réponse officielle ou l'avis du seuil atteint, et son historique ; le bouton d'appui, un simple formulaire avec
+  `aria-pressed`, montré seulement tant que l'idée est considérée. Le texte s'affiche en texte brut tant que
+  l'application ne remplace pas le bloc `idea_body` ; ses formulaires vont dans `submit_idea`, `idea_actions` et
+  `comments`.
+- `IdeasPrivacy` : avec phil/privacy-bundle installé, le module `ideas` d'une demande d'effacement, par
+  `IdeasMaintenance::forgetMember()`.
 
 ## 0.1.0-alpha - 2026-12-08
 

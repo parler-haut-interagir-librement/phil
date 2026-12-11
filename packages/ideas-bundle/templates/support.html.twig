@@ -1,0 +1,21 @@
+{#
+    The button that supports an idea, or withdraws the support, for Supports::support() and Supports::withdraw(). The
+    application includes it where the idea shows, and handles the form in its own controller:
+      idea            the Idea
+      supported       whether the member supports it, from Supports::supportedAmong() for a page of buttons
+      action          the address the form is sent to
+      token           the CSRF token of the form
+    Plain HTML: the form works without JavaScript; a Stimulus controller may send it in the background and flip
+    aria-pressed. An idea no longer considered — done, declined, merged — takes no support, so the count shows alone.
+#}
+{% trans_default_domain 'phil_ideas' %}
+{% if idea.status.isConsidered %}
+    <form method="post" action="{{ action }}" class="phil-ideas-support">
+        <input type="hidden" name="_token" value="{{ token }}">
+        <button type="submit" aria-pressed="{{ supported ? 'true' : 'false' }}" aria-label="{{ (supported ? 'support.withdraw' : 'support.add')|trans({title: idea.title}) }}">
+            {{ 'idea.supports'|trans({count: idea.supports}) }}
+        </button>
+    </form>
+{% else %}
+    <span>{{ 'idea.supports'|trans({count: idea.supports}) }}</span>
+{% endif %}

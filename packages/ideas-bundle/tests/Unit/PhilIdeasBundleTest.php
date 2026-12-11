@@ -23,6 +23,7 @@ use Phil\IdeasBundle\Infrastructure\Doctrine\DoctrineIdeaRepository;
 use Phil\IdeasBundle\Infrastructure\Memory\InMemoryIdeaRepository;
 use Phil\IdeasBundle\Infrastructure\Policy\OpenIdeasPolicy;
 use Phil\IdeasBundle\Integration\Poll\PollBundleConsultations;
+use Phil\IdeasBundle\Integration\Privacy\IdeasPrivacy;
 use Phil\IdeasBundle\PhilIdeasBundle;
 use Phil\IdeasBundle\Tests\Unit\Fixture\FakePolls;
 use Phil\IdeasBundle\Tests\Unit\Fixture\Policy;
@@ -98,6 +99,11 @@ final class PhilIdeasBundleTest extends TestCase
         self::assertSame(IdeasMaintenance::class, $this->reference($command->getArgument(0)));
         self::assertNull($command->getArgument(1));
         self::assertSame([['command' => 'phil:ideas:maintain', 'description' => MaintainCommand::DESCRIPTION]], $command->getTag('console.command'));
+
+        $eraser = $container->getDefinition(IdeasPrivacy::class);
+        self::assertSame([IdeasMaintenance::class], array_map($this->reference(...), $eraser->getArguments()));
+        self::assertSame([[]], $eraser->getTag('phil_privacy.eraser'));
+        self::assertSame(['phil_privacy.eraser'], array_keys($eraser->getTags()));
     }
 
     public function testEveryOptionSet(): void

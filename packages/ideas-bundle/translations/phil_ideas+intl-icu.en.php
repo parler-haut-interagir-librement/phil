@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'ideas.sorts' => 'Order of the ideas',
+    'ideas.statuses' => 'Status of the ideas',
+    'ideas.empty' => 'No idea yet.',
+    'ideas.pages' => 'Pages',
+    'ideas.previous' => 'Previous',
+    'ideas.next' => 'Next',
+    'idea_sort.hot' => 'Hot',
+    'idea_sort.top' => 'Top',
+    'idea_sort.new' => 'New',
+    'idea_sort.active' => 'Active',
+    'idea_status.open' => 'Open',
+    'idea_status.under_review' => 'Under review',
+    'idea_status.planned' => 'Planned',
+    'idea_status.in_progress' => 'In progress',
+    'idea_status.done' => 'Done',
+    'idea_status.declined' => 'Declined',
+    'idea_status.merged' => 'Merged',
+    'idea.supports' => '{count, plural, =0 {no support} one {# support} other {# supports}}',
+    'idea.responded' => 'answered',
+    'idea.edited' => 'edited',
+    'idea.back' => 'All the ideas',
+    'idea.merged_from' => '“{title}” was merged into this idea; its supports count here.',
+    'idea.response' => 'Official response',
+    'idea.awaiting_response' => 'This idea reached the threshold of supports: a response is coming.',
+    'idea.updates' => 'History',
+    'update.status' => 'From {from} to {to}',
+    'update.response' => 'Response',
+    'support.add' => 'Support “{title}”',
+    'support.withdraw' => 'Withdraw the support of “{title}”',
+];

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="{{ app.request.locale|default('en') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %}</title>
+    {% block head %}{% endblock %}
+    <style>
+        .phil-ideas { font-family: system-ui, sans-serif; max-width: 48rem; margin: 0 auto; padding: 1rem; }
+        .phil-ideas nav ul { display: flex; flex-wrap: wrap; gap: 1rem; list-style: none; padding: 0; }
+        .phil-ideas .status { border: 1px solid currentColor; border-radius: .3rem; padding: 0 .3rem; font-size: .9em; }
+        .phil-ideas .response { border-left: .4rem solid #1565c0; padding: .5rem 1rem; }
+        .phil-ideas .notice { border-left: .4rem solid #ef6c00; padding: .5rem 1rem; }
+    </style>
+</head>
+<body>
+    <main class="phil-ideas">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

@@ -1,0 +1,76 @@
+{#
+    The table of contents of a series, from SeriesNavigation::tableOfContents(), with the reader's progress from
+    ReadingTracker::progress() when there is a reader. The application renders it from its own controller:
+      toc             the TableOfContents
+      progress        the ReadingProgress of the reader; none for a visitor
+      next_expected   the date the next entry is expected, from SeriesNavigation::nextExpected(); none by default
+      entry_urls      the address of each entry's content, by entry id; the title alone when absent
+      layout          a layout defining the "head", "title" and "content" blocks; the bundle's own by default
+    A locked entry shows its title without a link, with the date it opens when that date is known. The "series_actions"
+    block is where the application puts its forms (start, follow): the bundle has no route of its own.
+#}
+{% extends layout|default('@PhilSeries/layout.html.twig') %}
+
+{% trans_default_domain 'phil_series' %}
+
+{% set entry_urls = entry_urls|default({}) %}
+{% set states = {} %}
+{% if progress|default(null) is not null %}
+    {% for entry_progress in progress.entries %}{% set states = states|merge({(entry_progress.entry.id): entry_progress}) %}{% endfor %}
+{% endif %}
+
+{% macro entry(entry, number, states, entry_urls) %}
+    {% set entry_progress = states[entry.id]|default(null) %}
+    {% set locked = entry_progress is not null and entry_progress.state.value == 'locked' %}
+    <li{% if entry_progress is not null %} class="{{ entry_progress.state.value }}"{% endif %} value="{{ number }}">
+        {% if entry_urls[entry.id] is defined and not locked %}<a href="{{ entry_urls[entry.id] }}">{{ entry.title }}</a>{% else %}{{ entry.title }}{% endif %}
+        {% if entry_progress is not null %}
+            · {{ ('entry_state.' ~ entry_progress.state.value)|trans({}, 'phil_series') }}
+            {% if locked and entry_progress.opensAt is not null %}· {{ 'entry.opens_at'|trans({}, 'phil_series') }} <time datetime="{{ entry_progress.opensAt|date('Y-m-d\\TH:i:sP') }}">{{ entry_progress.opensAt|date('Y-m-d') }}</time>{% endif %}
+        {% endif %}
+    </li>
+{% endmacro %}
+
+{% block title %}{{ toc.series.title }}{% endblock %}
+
+{% block content %}
+    {% import _self as series %}
+    <h1>{{ toc.series.title }}</h1>
+    <p>
+        {{ ('series_status.' ~ toc.series.status.value)|trans }}
+        · {{ 'series.entries'|trans({count: toc.entries|length}) }}
+        {% if next_expected|default(null) is not null %}· {{ 'series.next_expected'|trans }} <time datetime="{{ next_expected|date('Y-m-d\\TH:i:sP') }}">{{ next_expected|date('Y-m-d') }}</time>{% endif %}
+    </p>
+
+    {% if progress|default(null) is not null %}
+        <p>
+            <label for="phil-series-progress">{{ 'progress.label'|trans({read: progress.read, total: progress.total}) }}</label>
+            <progress id="phil-series-progress" max="{{ progress.total }}" value="{{ progress.read }}">{{ progress.percent }} %</progress>
+        </p>
+        {% if progress.isFinished %}
+            <p class="notice" role="status">{{ 'progress.finished'|trans }}</p>
+        {% elseif progress.next is not null %}
+            <p>{{ 'progress.next'|trans }} {% if entry_urls[progress.next.id] is defined %}<a href="{{ entry_urls[progress.next.id] }}">{{ progress.next.title }}</a>{% else %}{{ progress.next.title }}{% endif %}</p>
+        {% endif %}
+    {% endif %}
+
+    {% block series_actions %}{% endblock %}
+
+    {% if toc.entries is empty %}
+        <p>{{ 'series.empty'|trans }}</p>
+    {% elseif toc.seasons is not empty %}
+        {% for season in toc.seasons %}
+            <section aria-labelledby="season-{{ season.id }}">
+                <h2 id="season-{{ season.id }}">{{ season.title }}</h2>
+                {% set season_entries = toc.entriesOf(season) %}
+                {% if season_entries is empty %}
+                    <p>{{ 'season.empty'|trans }}</p>
+                {% else %}
+                    <ol>{% for entry in season_entries %}{{ series.entry(entry, toc.numberInSeason(entry), states, entry_urls) }}{% endfor %}</ol>
+                {% endif %}
+            </section>
+        {% endfor %}
+    {% else %}
+        <ol>{% for entry in toc.entries %}{{ series.entry(entry, toc.numberInSeason(entry), states, entry_urls) }}{% endfor %}</ol>
+    {% endif %}
+{% endblock %}

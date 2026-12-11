@@ -36,14 +36,20 @@
     "require-dev": {
         "phil/poll": "^0.1.1@dev",
         "phil/poll-bundle": "^0.4@dev",
+        "phil/privacy-bundle": "^0.5@dev",
         "phil/resource": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/cache": "^8.2",
-        "symfony/console": "^8.2"
+        "symfony/console": "^8.2",
+        "symfony/translation": "^8.2",
+        "symfony/twig-bridge": "^8.2",
+        "twig/twig": "^3.31.1"
     },
     "suggest": {
         "phil/poll-bundle": "Runs the consultations, a choice among ideas by a poll, through phil_ideas.consultations.",
-        "symfony/console": "Refreshes the Hot keys and closes the consultations fallen due with the command phil:ideas:maintain."
+        "phil/privacy-bundle": "For the erasure of a member's supports, and the handing of their ideas to the stand-in.",
+        "symfony/console": "Refreshes the Hot keys and closes the consultations fallen due with the command phil:ideas:maintain.",
+        "symfony/twig-bundle": "For the templates of a board, of an idea and of the support button."
     },
     "minimum-stability": "dev",
     "prefer-stable": true,

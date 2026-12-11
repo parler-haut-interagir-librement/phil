@@ -1,0 +1,80 @@
+{#
+    An idea's page, from Ideas::show() and Statuses::history(). The application renders it from its own
+    controller:
+      idea            the Idea, the canonical one when the asked idea was merged
+      updates         its status changes and responses, the oldest first; none by default
+      merged_from     the title of the idea asked for, when it was merged into this one
+      supported       whether the member supports it; false by default
+      support_url     the address the support form is sent to; no button when absent
+      token           the CSRF token of the support form, with support_url
+      names           the names shown for member identifiers; the identifier when absent
+      board_url       the address of the board, for the way back; none by default
+      layout          a layout defining the "head", "title" and "content" blocks; the bundle's own by default
+    The body shows as plain text until the application overrides the "idea_body" block, with its own Markdown
+    rendering; its forms go in "idea_actions" (edit, change of status, merge) and "comments".
+#}
+{% extends layout|default('@PhilIdeas/layout.html.twig') %}
+
+{% trans_default_domain 'phil_ideas' %}
+
+{% set names = names|default({}) %}
+
+{% block title %}{{ idea.title }}{% endblock %}
+
+{% block content %}
+    {% if board_url|default(null) is not null %}<p><a href="{{ board_url }}">{{ 'idea.back'|trans }}</a></p>{% endif %}
+
+    {% if merged_from|default(null) is not null %}
+        <p class="notice" role="status">{{ 'idea.merged_from'|trans({title: merged_from}) }}</p>
+    {% endif %}
+
+    <h1>{{ idea.title }}</h1>
+    <p>
+        <span class="status">{{ ('idea_status.' ~ idea.status.value)|trans }}</span>
+        · {{ names[idea.author]|default(idea.author) }},
+        <time datetime="{{ idea.createdAt|date('Y-m-d\\TH:i:sP') }}">{{ idea.createdAt|date('Y-m-d') }}</time>
+        {% if idea.editedAt is not null %}· {{ 'idea.edited'|trans }}{% endif %}
+    </p>
+
+    {% if support_url|default(null) is not null %}
+        {{ include('@PhilIdeas/support.html.twig', {idea: idea, supported: supported|default(false), action: support_url, token: token}) }}
+    {% else %}
+        <p>{{ 'idea.supports'|trans({count: idea.supports}) }}</p>
+    {% endif %}
+
+    {% block idea_body %}<p style="white-space: pre-line">{{ idea.body }}</p>{% endblock %}
+
+    {% if idea.response is not null %}
+        <section class="response" aria-labelledby="response">
+            <h2 id="response">{{ 'idea.response'|trans }}</h2>
+            <p style="white-space: pre-line">{{ idea.response }}</p>
+            <p>{{ names[idea.respondedBy]|default(idea.respondedBy) }}, <time datetime="{{ idea.respondedAt|date('Y-m-d\\TH:i:sP') }}">{{ idea.respondedAt|date('Y-m-d') }}</time></p>
+        </section>
+    {% elseif idea.isAwaitingResponse %}
+        <p class="notice">{{ 'idea.awaiting_response'|trans }}</p>
+    {% endif %}
+
+    {% block idea_actions %}{% endblock %}
+
+    {% if updates|default([]) is not empty %}
+        <section aria-labelledby="updates">
+            <h2 id="updates">{{ 'idea.updates'|trans }}</h2>
+            <ol>
+                {% for update in updates %}
+                    <li>
+                        {% if update.to is not null %}
+                            {{ 'update.status'|trans({from: ('idea_status.' ~ update.from.value)|trans, to: ('idea_status.' ~ update.to.value)|trans}) }}
+                        {% else %}
+                            {{ 'update.response'|trans }}
+                        {% endif %}
+                        · {{ names[update.author]|default(update.author) }},
+                        <time datetime="{{ update.createdAt|date('Y-m-d\\TH:i:sP') }}">{{ update.createdAt|date('Y-m-d') }}</time>
+                        {% if update.text is not null %}<p style="white-space: pre-line">{{ update.text }}</p>{% endif %}
+                    </li>
+                {% endfor %}
+            </ol>
+        </section>
+    {% endif %}
+
+    {% block comments %}{% endblock %}
+{% endblock %}

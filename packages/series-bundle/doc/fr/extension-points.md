@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=995291c02cce34424689a68eabae6022f3c9a4a9e81eee5344dabf5b3110157a -->
+<!-- phil-dev source-sha256=5a0f3741ee043f65fbdab290099c48978af17ebe4e945f50881fc06c8be3ba22 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension ne sont stables qu'à partir de sa version 1.0. D'ici là, une version
@@ -6,9 +6,10 @@ mineure peut les changer, et son CHANGELOG dit comment.
 
 | Pour | Faites |
 |---|---|
-| Aviser les abonnés d'une série d'une nouvelle entrée | Écoutez `EntryAdded` |
+| Aviser les abonnés d'une série d'une nouvelle entrée | Installez phil/follow-bundle : `NotifySeriesFollowers` publie l'activité ; ou écoutez `EntryAdded` |
 | Suivre le statut d'une série | Écoutez `SeriesStatusChanged` |
 | Donner un certificat ou un badge pour une série terminée | Écoutez `SeriesFinished` |
+| Changer les pages | Remplacez les gabarits ou leurs blocs, comme l'explique [Gabarits](templates.md) |
 | Garder les séries ailleurs | Implémentez `SeriesRepositoryInterface` et donnez son alias à votre service |
 
 ## Les événements

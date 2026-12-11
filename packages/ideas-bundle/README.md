@@ -36,7 +36,9 @@ and runs in a worker.
 | The Doctrine ORM store, and a memory store for tests | Implemented and tested |
 | The command `phil:ideas:maintain`: Hot keys, consultations fallen due | Implemented and tested |
 | Forgetting an erased member | Implemented and tested |
-| Twig templates of the PHIL UX kit and sample controllers | Not written: the application renders the ideas |
+| Twig templates of a board, of an idea and of the support button, in English and French | Implemented and tested |
+| The erasure of a member for phil/privacy-bundle | Implemented and tested |
+| Controllers | Not written: the application renders the templates from its own controllers |
 | Followers told of each status through phil/follow-bundle and phil/notifications-bundle | Not written: listen to the events |
 | Duplicates proposed by phil/duplicate-detector | Not written |
 
@@ -47,6 +49,7 @@ and runs in a worker.
 | [Installation](doc/installation.md) | Requirements, installing, the optional packages, the tables. |
 | [Configuration](doc/configuration.md) | Every option, with an example. |
 | [Using the ideas](doc/ideas.md) | Ideas, supports and budgets, statuses and responses, the threshold, merges, lists, consultations, events, erasure. |
+| [Templates](doc/templates.md) | The Twig templates of a board, of an idea and of the support button, their variables and blocks. |
 | [Extension points](doc/extension-points.md) | The services to replace, the events, and when they are stable. |
 | [Testing](doc/testing.md) | The bundle's tests, and how to test code that uses the ideas. |
 | [Reference](doc/reference.md) | Every class and service of the bundle. |

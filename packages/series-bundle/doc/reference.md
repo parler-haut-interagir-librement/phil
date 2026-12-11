@@ -38,3 +38,11 @@ Every public type of the package, with its role.
 | `Phil\SeriesBundle\Domain\Exception\TargetNotAllowed` | A type not accepted, a target already in the series, or a reading of a target of no series. |
 | `Phil\SeriesBundle\Infrastructure\Doctrine\DoctrineSeriesRepository` | The store in Doctrine. |
 | `Phil\SeriesBundle\Infrastructure\Memory\InMemorySeriesRepository` | The store in memory, for tests. |
+| `Phil\SeriesBundle\Infrastructure\Privacy\SeriesPrivacy` | The module `series` of phil/privacy-bundle: a member's starts and readings exported and erased. Registered when that bundle is installed. |
+| `Phil\SeriesBundle\Infrastructure\Follow\NotifySeriesFollowers` | Publishes an activity on the series for phil/follow-bundle at each new entry. Registered when that bundle is. |
+
+| Template | Role |
+|---|---|
+| `@PhilSeries/series.html.twig` | The table of contents, with the reader's progress. |
+| `@PhilSeries/navigation.html.twig` | The links previous and next of an entry. |
+| `@PhilSeries/layout.html.twig` | The bundle's own layout. |

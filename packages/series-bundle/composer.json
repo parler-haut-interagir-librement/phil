@@ -34,8 +34,20 @@
     },
     "require-dev": {
         "doctrine/dbal": "^4.6",
+        "phil/follow-bundle": "^0.2@dev",
+        "phil/notifications-bundle": "^0.6@dev",
+        "phil/privacy-bundle": "^0.5@dev",
         "phpunit/phpunit": "^13.4",
-        "symfony/cache": "^8.2"
+        "symfony/cache": "^8.2",
+        "symfony/messenger": "^8.2",
+        "symfony/translation": "^8.2",
+        "symfony/twig-bridge": "^8.2",
+        "twig/twig": "^3.31.1"
+    },
+    "suggest": {
+        "phil/follow-bundle": "To tell the followers of a series of each new entry",
+        "phil/privacy-bundle": "For a member's starts and readings in the export and the erasure of their data",
+        "symfony/twig-bundle": "For the templates of the table of contents and of the links previous and next"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
