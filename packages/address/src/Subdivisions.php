@@ -59,7 +59,7 @@ final class Subdivisions
 
         if (!isset(self::$lists[$name])) {
             $file = self::DATA.'/'.$name.'.php';
-            self::$lists[$name] = 1 === preg_match('/[\/\\\\]/', $name) || !is_file($file) ? [] : self::read($file);
+            self::$lists[$name] = is_file($file) ? self::read($file) : [];
         }
 
         return $name;
@@ -67,15 +67,18 @@ final class Subdivisions
 
     /**
      * The file of a list, named as commerceguys/addressing names it: the country, then a parent of up to three letters
-     * as it is — `BR-AC` —, or a dash per parent and a hash of them — `CN--…` — deeper down.
+     * or digits as it is — `BR-AC` —, or a dash per parent and a hash of them — `CN--…` — deeper down. Any other
+     * parent is hashed too, so that the name never holds a separator or a dot.
      *
      * @param list<string> $parents
+     *
+     * @psalm-taint-escape include
      */
     private static function file(string $country, array $parents): string
     {
         return match (true) {
             [] === $parents => $country,
-            1 === \count($parents) && \strlen($parents[0]) <= 3 => $country.'-'.$parents[0],
+            1 === \count($parents) && 1 === preg_match('/^[A-Za-z0-9]{1,3}$/D', $parents[0]) => $country.'-'.$parents[0],
             default => $country.str_repeat('-', \count($parents)).hash('tiger128,3', implode('-', $parents)),
         };
     }

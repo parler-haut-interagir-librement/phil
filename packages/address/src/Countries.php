@@ -13,7 +13,9 @@ use Symfony\Component\Intl\Countries as IntlCountries;
 final class Countries
 {
     /**
-     * The code in capitals, when it is a country's.
+     * The code in capitals, when it is a country's: two letters, which name a data file without leaving its directory.
+     *
+     * @psalm-taint-escape include
      */
     public static function code(string $country): string
     {

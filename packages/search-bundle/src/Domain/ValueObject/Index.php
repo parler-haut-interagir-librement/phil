@@ -11,6 +11,9 @@ use Phil\SearchBundle\Domain\Exception\InvalidSearch;
  */
 final readonly class Index
 {
+    /**
+     * @psalm-taint-escape ssrf
+     */
     public static function check(string $index): string
     {
         if (1 !== preg_match('/^[a-z][a-z0-9_]{0,63}$/D', $index)) {

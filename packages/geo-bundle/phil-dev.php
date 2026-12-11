@@ -44,11 +44,4 @@ return [
     ],
     // The package is released from its own repository: its CHANGELOG uses every section.
     'docs' => ['public' => true],
-    // Passe taint de Psalm (ronde 104) : les chemins relus, faux positifs nommés un à un.
-    'psalm' => [
-        'suppress' => [
-            // la somme comparée est celle que MaxMind publie : aucun secret à deviner.
-            'TaintedTimingComparison' => ['src/Infrastructure/MaxMind/DatabaseUpdater.php'],
-        ],
-    ],
 ];

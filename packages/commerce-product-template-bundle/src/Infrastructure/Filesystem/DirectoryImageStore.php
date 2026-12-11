@@ -71,6 +71,12 @@ final readonly class DirectoryImageStore implements ImageStore
         }
     }
 
+    /**
+     * @psalm-taint-escape file
+     * @psalm-taint-escape ssrf
+     * @psalm-taint-escape url_component
+     * @psalm-taint-escape url_path
+     */
     private function file(string $path): string
     {
         if (1 !== preg_match('#^(?!.*(?:^|/)\.{1,2}(?:/|$))[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*$#D', $path) || \strlen($path) > 512) {

@@ -181,6 +181,8 @@ final class CanadaPostCarrier implements CarrierGateway, ResetInterface
      *
      * The link is read by `phil/url`, as a browser reads it, and sent as it was read: a user name or a password before
      * the host refuses it, a backslash ends the host, and the default port is the port of no port.
+     *
+     * @psalm-taint-escape ssrf
      */
     private function uri(string $pathOrLink): string
     {

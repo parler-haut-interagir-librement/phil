@@ -85,6 +85,12 @@ final readonly class FilesystemStorage implements StreamingMediaStorage
         }
     }
 
+    /**
+     * @psalm-taint-escape file
+     * @psalm-taint-escape ssrf
+     * @psalm-taint-escape url_component
+     * @psalm-taint-escape url_path
+     */
     private function path(string $key): string
     {
         if ('' === $key || str_starts_with($key, '/') || \in_array('..', explode('/', $key), true)) {

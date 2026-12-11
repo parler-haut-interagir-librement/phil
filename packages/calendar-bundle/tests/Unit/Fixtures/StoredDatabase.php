@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\CalendarBundle\Tests\Unit\Fixtures;
 
-use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Configuration as DbalConfiguration;
+use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Types\TypeRegistry;
 use Doctrine\ORM\Configuration;
 use Doctrine\ORM\EntityManager;

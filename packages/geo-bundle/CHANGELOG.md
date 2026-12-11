@@ -24,6 +24,8 @@ The next version is 0.2.0-alpha.
 
 - The lock of an update is taken for `lock_ttl` seconds in place of none: with a store whose locks expire, such as
   Redis, the store's own lifetime, 300 seconds for Redis, no longer cuts short a slow download.
+- The archive MaxMind sends is compared with its published checksum by `hash_equals()`, which the taint analysis asks
+  for any digest: no secret is at stake, and the analysis no longer needs an exception for the file.
 
 ## 0.1.5-alpha - 2026-12-08
 

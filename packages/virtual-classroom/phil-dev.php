@@ -86,12 +86,4 @@ return [
         // The fuzz target runs inside the fuzzer, which gives it what PHPStan does not know.
         'excludePaths' => ['tests/Fuzz/*'],
     ],
-    // Passe taint de Psalm (ronde 104) : les chemins relus, faux positifs nommés un à un.
-    'psalm' => [
-        'suppress' => [
-            // l'adresse de l'API vient de la configuration, le nom de l'appel est une constante et la requête est
-            // encodée par http_build_query() (BigBlueButton::signed()).
-            'TaintedSSRF' => ['src/Http/BoundedHttp.php'],
-        ],
-    ],
 ];
