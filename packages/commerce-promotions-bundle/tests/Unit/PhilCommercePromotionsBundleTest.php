@@ -8,13 +8,16 @@ use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
 use LogicException;
 use Phil\CommerceBundle\Application\ManualDiscountProcessor;
 use Phil\CommerceBundle\Application\TaxOrderProcessor;
+use Phil\CommerceCatalogBundle\Application\Contract\ProductCosts;
 use Phil\CommercePromotionsBundle\Application\Contract\CustomerOwnership;
 use Phil\CommercePromotionsBundle\Application\FreeShippingProcessor;
+use Phil\CommercePromotionsBundle\Application\MarginFloor;
 use Phil\CommercePromotionsBundle\Application\PromotionEvaluator;
 use Phil\CommercePromotionsBundle\Application\PromotionProcessor;
 use Phil\CommercePromotionsBundle\Application\Promotions;
 use Phil\CommercePromotionsBundle\Application\PromotionTexts;
 use Phil\CommercePromotionsBundle\Domain\Contract\PromotionRepository;
+use Phil\CommercePromotionsBundle\Domain\Promotion\MarginFloorAction;
 use Phil\CommercePromotionsBundle\Infrastructure\Doctrine\DoctrinePromotionRepository;
 use Phil\CommercePromotionsBundle\PhilCommercePromotionsBundle;
 use Phil\DoctrineBehaviours\Translations;
@@ -60,6 +63,57 @@ final class PhilCommercePromotionsBundleTest extends TestCase
         self::assertSame(DoctrinePromotionRepository::class, (string) $container->getAlias(PromotionRepository::class));
         self::assertTrue($container->getAlias(PromotionRepository::class)->isPublic());
         self::assertSame('doctrine.orm.entity_manager', $this->ids([$container->getDefinition(DoctrinePromotionRepository::class)->getArgument(0)])[0]);
+    }
+
+    public function testWithoutAMarginFloorDiscountsAreNotHeld(): void
+    {
+        $container = $this->load([]);
+
+        self::assertFalse($container->hasDefinition(MarginFloor::class));
+        self::assertSame([], $container->getDefinition(PromotionProcessor::class)->getArguments());
+    }
+
+    public function testAMarginFloorHoldsTheDiscounts(): void
+    {
+        $container = $this->load(['margin_floor' => ['margin' => 200_000, 'action' => 'refuse']]);
+
+        $floor = $container->getDefinition(MarginFloor::class);
+        self::assertTrue($floor->isPublic());
+        self::assertSame([ProductCosts::class, 'int', MarginFloorAction::class], $this->ids($floor->getArguments()));
+        self::assertSame([200_000, MarginFloorAction::Refuse], [$floor->getArgument(1), $floor->getArgument(2)]);
+        $floorArgument = $container->getDefinition(PromotionProcessor::class)->getArgument('$floor');
+        self::assertInstanceOf(Reference::class, $floorArgument);
+        self::assertSame(MarginFloor::class, (string) $floorArgument);
+    }
+
+    public function testAMarginFloorWarnsByDefault(): void
+    {
+        $container = $this->load(['margin_floor' => ['margin' => 0]]);
+
+        self::assertSame(MarginFloorAction::Warn, $container->getDefinition(MarginFloor::class)->getArgument(2));
+    }
+
+    public function testAMarginFloorNamesItsMargin(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->load(['margin_floor' => ['action' => 'warn']]);
+    }
+
+    public function testAMarginFloorIsUnderOneHundredPercent(): void
+    {
+        self::assertSame(999_999, $this->load(['margin_floor' => ['margin' => 999_999]])->getDefinition(MarginFloor::class)->getArgument(1));
+
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->load(['margin_floor' => ['margin' => 1_000_000]]);
+    }
+
+    public function testAMarginFloorIsNeverNegative(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->load(['margin_floor' => ['margin' => -1]]);
     }
 
     public function testWithoutLocalesPromotionsKeepTheirOwnLabels(): void

@@ -29,6 +29,7 @@ free shipping as a second one after the processor that computes the delivery cha
 | Uses per customer, products owned | Implemented and tested |
 | Codes in batches, uses counted once per order | Implemented and tested |
 | Translated labels | Implemented and tested |
+| Margin floor of the stacked discounts, warned or refused | Implemented and tested |
 | Storage on Doctrine | Implemented and tested |
 | Buy X get Y across two lists, campaigns with a budget, conditions from a rules package | Not started |
 

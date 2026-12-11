@@ -8,13 +8,16 @@ use LogicException;
 use Override;
 use Phil\CommerceBundle\Application\ManualDiscountProcessor;
 use Phil\CommerceBundle\Application\TaxOrderProcessor;
+use Phil\CommerceCatalogBundle\Application\Contract\ProductCosts;
 use Phil\CommercePromotionsBundle\Application\Contract\CustomerOwnership;
 use Phil\CommercePromotionsBundle\Application\FreeShippingProcessor;
+use Phil\CommercePromotionsBundle\Application\MarginFloor;
 use Phil\CommercePromotionsBundle\Application\PromotionEvaluator;
 use Phil\CommercePromotionsBundle\Application\PromotionProcessor;
 use Phil\CommercePromotionsBundle\Application\Promotions;
 use Phil\CommercePromotionsBundle\Application\PromotionTexts;
 use Phil\CommercePromotionsBundle\Domain\Contract\PromotionRepository;
+use Phil\CommercePromotionsBundle\Domain\Promotion\MarginFloorAction;
 use Phil\CommercePromotionsBundle\Infrastructure\Doctrine\DoctrinePromotionRepository;
 use Phil\DoctrineBehaviours\Translations;
 use Phil\LocaleDimensions\DeclaredLocales;
@@ -35,11 +38,13 @@ use Symfony\Component\DependencyInjection\Reference;
  *
  * The module plugs into `phil/commerce-bundle` and `phil/commerce-catalog-bundle`, and refuses to load without them.
  * With DoctrineBundle, promotions, their translations, codes, redemptions and uses per customer are mapped and stored.
+ * A margin floor, read from the catalogue's costs, warns of or refuses the stacked discounts that take a line below it.
  *
  * ```yaml
  * phil_commerce_promotions:
  *     translations:
  *         locales: { fr_CA: [fr], fr: [en], en: [] }
+ *     margin_floor: { margin: 200000, action: refuse }
  * ```
  */
 final class PhilCommercePromotionsBundle extends AbstractBundle
@@ -72,6 +77,23 @@ final class PhilCommercePromotionsBundle extends AbstractBundle
                                     return $locales;
                                 })
                             ->end()
+                        ->end()
+                    ->end()
+                ->end()
+                ->arrayNode('margin_floor')
+                    ->info("The least margin a line keeps once its promotions are stacked, read from the catalogue's costs.")
+                    ->canBeEnabled()
+                    ->children()
+                        ->integerNode('margin')
+                            ->info('The least margin on the discounted price, in parts per million: 200000 for 20 %.')
+                            ->isRequired()
+                            ->min(0)
+                            ->max(999_999)
+                        ->end()
+                        ->enumNode('action')
+                            ->info('warn: the discounts stay, and MarginFloor::breaches() names the lines; refuse: they are cut back to the floor, the last promotion first.')
+                            ->values(array_map(static fn (MarginFloorAction $action): string => $action->value, MarginFloorAction::cases()))
+                            ->defaultValue(MarginFloorAction::Warn->value)
                         ->end()
                     ->end()
                 ->end()
@@ -115,7 +137,7 @@ final class PhilCommercePromotionsBundle extends AbstractBundle
             return;
         }
 
-        /** @var array{translations: array{locales: array<string, list<string>>}} $config */
+        /** @var array{translations: array{locales: array<string, list<string>>}, margin_floor: array{enabled: false, action: string}|array{enabled: true, margin: int, action: string}} $config */
         $locales = $config['translations']['locales'];
 
         if ([] === $locales) {
@@ -138,9 +160,19 @@ final class PhilCommercePromotionsBundle extends AbstractBundle
         ]);
         // Before the core's taxes, which tax each line once discounted; before the manual discounts and the delivery
         // charge, which read what the promotions took off.
-        $services->set(PromotionProcessor::class)->autowire()->tag('phil_commerce.order_processor', [
+        $processor = $services->set(PromotionProcessor::class)->autowire()->tag('phil_commerce.order_processor', [
             'before' => [TaxOrderProcessor::class, ManualDiscountProcessor::class, FreeShippingProcessor::SHIPPING_PROCESSOR],
         ]);
+
+        $floor = $config['margin_floor'];
+
+        if ($floor['enabled']) {
+            $services->set(MarginFloor::class)
+                ->args([new Reference(ProductCosts::class), $floor['margin'], MarginFloorAction::from($floor['action'])])
+                ->public();
+            $processor->arg('$floor', new Reference(MarginFloor::class));
+        }
+
         // After the delivery charge it waives, before the taxes.
         $services->set(FreeShippingProcessor::class)->tag('phil_commerce.order_processor', [
             'after' => [PromotionProcessor::class, FreeShippingProcessor::SHIPPING_PROCESSOR],

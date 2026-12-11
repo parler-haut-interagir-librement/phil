@@ -12,13 +12,15 @@ use Psr\Clock\ClockInterface;
 
 /**
  * The core's order processor for promotions: it replaces the order's promotion adjustments with what the promotions
- * give now. It runs before the core's `TaxOrderProcessor`, so that each line is taxed once discounted.
+ * give now, held to the margin floor when one is given. It runs before the core's `TaxOrderProcessor`, so that each
+ * line is taxed once discounted.
  */
 final readonly class PromotionProcessor implements OrderProcessor
 {
     public function __construct(
         private PromotionEvaluator $evaluator,
         private ClockInterface $clock,
+        private ?MarginFloor $floor = null,
     ) {
     }
 
@@ -31,6 +33,6 @@ final readonly class PromotionProcessor implements OrderProcessor
             array_push($adjustments, ...$applied['adjustments']);
         }
 
-        $order->replaceAdjustments(AdjustmentType::Promotion, $adjustments);
+        $order->replaceAdjustments(AdjustmentType::Promotion, $this->floor?->enforce($order, $adjustments) ?? $adjustments);
     }
 }

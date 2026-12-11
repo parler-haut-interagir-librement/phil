@@ -114,6 +114,24 @@ unlocked it. The origins are frozen with the order when it is placed, and they a
 Each code entered is looked up once per evaluation, and the labels are read once, in one query, for every promotion
 tried.
 
+## The margin floor
+
+A floor (LS-08) keeps a line's margin from going under the shop's minimum once its promotions are stacked. The margin
+is on the price, as a shop reads it: a floor of 20 % on units that cost 8.00 is 10.00 — `cost / (1 − margin)`,
+rounded up to the cent —, and a line's floor is that of all its units. Only a product line whose cost the catalogue
+knows, in the order's currency, has one: without a cost, nothing is known of its margin.
+
+- **`refuse`**: `PromotionProcessor` cuts the discounts of each line back, in the order they were given, so that each
+  keeps what the ones before it left above the floor and the last ones give way first; a discount left with nothing
+  is dropped. A rulebook of 30.00 costing 20.00, with 10 % off then 5.00 off, keeps 3.00 and 2.00 at a floor of 20 %:
+  25.00. A line priced under its floor already gets no discount.
+- **`warn`**: the discounts stay. `MarginFloor::breaches(order)` names each line the promotions take below its floor —
+  a `MarginBreach` with the line, what it comes to, its floor and its cost —, for the till to show before the sale or
+  the back office to review.
+
+A free shipping, on the order rather than on a line, is never cut. The manual discounts of the core come after the
+promotions and are not held to the floor.
+
 ## Codes and uses
 
 - `PromotionCode::of(code, promotion, usageLimit)`: 3 to 64 uppercase letters, digits, `_` or `-`; `1` use for a

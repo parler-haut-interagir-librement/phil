@@ -34,3 +34,4 @@ limits, so a code or a customer limited in uses never gets one use too many.
 | `Promotions` | Creates batches of codes, and counts the uses of a placed order; public |
 | `PromotionTexts` | Reads labels in a locale and writes their translations; public. See [Configuration](configuration.md) |
 | `PromotionEvaluator` | What an order gets, for a preview; `originOf()` reads the promotion and code back from a discount |
+| `MarginFloor` | With `margin_floor`, the lines an order's promotions take below the floor, for a warning; public |
