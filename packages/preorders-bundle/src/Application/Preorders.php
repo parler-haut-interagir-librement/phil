@@ -33,8 +33,8 @@ use Psr\EventDispatcher\EventDispatcherInterface;
 /**
  * Pre-orders billed at release: a release is announced with an estimated date; orders wait for it, editable until it
  * locks, with a deposit due at once; when it comes out, each buyer is told, then their balances are called in batches,
- * never above the lowest total announced to them, a ceiling the commerce core applies. Lines delivered on purchase
- * leave at once, the others once billed.
+ * never above the price guaranteed to them, a ceiling the commerce core applies. Lines delivered on purchase leave at
+ * once, the others once billed.
  */
 final readonly class Preorders
 {
@@ -131,8 +131,9 @@ final readonly class Preorders
     }
 
     /**
-     * Follows the order after the buyer changed it, until the release locks: its new total is announced, and the lowest
-     * of the totals announced stays the price guaranteed.
+     * Follows the order after the buyer changed it, until the release locks: its new total is announced. What was
+     * already ordered keeps the lowest total announced for it; what the buyer adds is guaranteed at its price now, its
+     * share of the new total, taxes and adjustments included.
      *
      * @param list<string> $deliveredOnPurchase the sellable references of the lines that leave at once
      *
@@ -144,7 +145,8 @@ final readonly class Preorders
         $now = $this->clock->now();
         $preorder = $this->preorder($order->number);
         $this->open($this->releaseOf($preorder->releaseKey), $now, 'change its pre-orders');
-        $preorder->change($this->lines($order, $deliveredOnPurchase), $order->total());
+        $lines = $this->lines($order, $deliveredOnPurchase);
+        $preorder->change($lines, $order->total(), $this->addedShare($order, $preorder->addedUnits($lines)));
         $this->billing->guaranteePrice($order, $preorder->announcedTotal(), $now);
         $this->store->savePreorder($preorder);
 
@@ -353,6 +355,29 @@ final readonly class Preorders
         }
 
         return $lines;
+    }
+
+    /**
+     * The share of the order's total for the added units, by their part of the items' total, rounded down.
+     *
+     * @param array<string, positive-int> $addedUnits
+     */
+    private function addedShare(Order $order, array $addedUnits): Money
+    {
+        $added = 0;
+
+        foreach ($order->lines() as $line) {
+            $added += $line->unitPrice->minorUnits * ($addedUnits[$line->reference->value()] ?? 0);
+        }
+
+        $items = $order->itemsTotal()->minorUnits;
+        $total = $order->total();
+
+        if ($added <= 0 || $items <= 0) {
+            return Money::zero($total->currency);
+        }
+
+        return $total->allocate($added, $items - $added)[0];
     }
 
     /**

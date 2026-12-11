@@ -13,9 +13,9 @@ use Phil\PreordersBundle\Domain\Exception\PreorderRefused;
  * An order that waits for one release: its lines, some delivered as soon as they are bought, the others once the
  * release is out and the order billed. One release per order keeps one deferred balance per order.
  *
- * The lowest total announced to the buyer, when they placed or changed the order, is kept: it is the price guarantee,
- * the most they pay however the order is priced later, which the commerce core applies. The release notice comes
- * before the balance is called.
+ * The price guarantee, the most the buyer pays however the order is priced later, is kept and applied by the commerce
+ * core: the lowest total announced for what was already ordered, plus what each change adds at its price then. The
+ * release notice comes before the balance is called.
  */
 final class Preorder
 {
@@ -76,6 +76,9 @@ final class Preorder
         return $this->closedAt;
     }
 
+    /**
+     * The price guaranteed: what the buyer was announced, lowered by a cheaper total, raised by what they added.
+     */
     public function announcedTotal(): Money
     {
         return $this->announcedTotal;
@@ -108,23 +111,56 @@ final class Preorder
     }
 
     /**
-     * Replaces the lines after the buyer changed the order; the announced total is the new one only when lower. The
-     * release must not be locked: the caller checks it.
+     * Replaces the lines after the buyer changed the order. The lowest total holds only for what was already ordered:
+     * what the change adds, `$added`, the share of the new total for the added units, is guaranteed at its price now
+     * (decisions of the 2026-12-11, question 47 of round 112). The release must not be locked: the caller checks it.
      *
      * @param list<PreorderLine> $lines
      *
      * @throws InvalidPreorder
      * @throws PreorderRefused
      */
-    public function change(array $lines, Money $announcedTotal): void
+    public function change(array $lines, Money $announcedTotal, Money $added): void
     {
         $this->open('be changed');
-        $this->lines = self::checked($this->orderNumber, $lines);
+        $lines = self::checked($this->orderNumber, $lines);
         $announcedTotal = self::checkedTotal($this->orderNumber, $announcedTotal);
 
-        if ($announcedTotal->isLessThan($this->announcedTotal)) {
-            $this->announcedTotal = $announcedTotal;
+        if ($added->isNegative() || $added->isGreaterThan($announcedTotal)) {
+            throw InvalidPreorder::because(\sprintf('The pre-order %s adds 0 to %s, not %s.', $this->orderNumber, $announcedTotal->toDecimal(), $added->toDecimal()));
         }
+
+        $alreadyOrdered = $announcedTotal->subtract($added);
+        $this->lines = $lines;
+        $this->announcedTotal = ($alreadyOrdered->isLessThan($this->announcedTotal) ? $alreadyOrdered : $this->announcedTotal)->add($added);
+    }
+
+    /**
+     * The units of each reference the change adds to the lines kept: a new reference, or a larger quantity.
+     *
+     * @param list<PreorderLine> $lines
+     *
+     * @return array<string, positive-int>
+     */
+    public function addedUnits(array $lines): array
+    {
+        $ordered = [];
+
+        foreach ($this->lines as $line) {
+            $ordered[$line->reference] = $line->quantity;
+        }
+
+        $added = [];
+
+        foreach ($lines as $line) {
+            $units = $line->quantity - ($ordered[$line->reference] ?? 0);
+
+            if ($units > 0) {
+                $added[$line->reference] = $units;
+            }
+        }
+
+        return $added;
     }
 
     /**

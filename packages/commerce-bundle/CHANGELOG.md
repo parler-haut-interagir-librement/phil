@@ -28,11 +28,12 @@ The next version is 0.5.6-alpha.
   lines, without their configuration, and keeps an `Unavailable` issue on its lines when one says no. The logistics
   module's `Stock` implements it. `OrderModifier` takes the stocks as its ninth argument, `$stocks`.
 - A price guarantee on a deferred sale: `DeferredSales::guaranteePrice(Order, Money, DateTimeImmutable)` caps what the
-  buyer pays for the order, the core taking the excess off as a discount on the order already placed; of several
-  guarantees the lowest stands. `amountDue()` never asks more than the guaranteed price less what was paid, the deposit
-  included, and the sale settles once its payments reach that price. `DeferredSale::priceCeiling()`,
-  `payableTotal()` and `guaranteeDiscount()`; `DeferredSaleRefused::priceCeiling()` for a ceiling that is not a
-  positive amount in the sale's currency. phil/preorders-bundle hands it the lowest total announced to the buyer.
+  buyer pays for the order, the core taking the excess off as a discount on the order already placed; a later guarantee
+  replaces the one before. `amountDue()` never asks more than the guaranteed price less what was paid, the deposit
+  included, and the sale settles once its payments reach that price. `DeferredSale::priceCeiling()`, `payableTotal()`
+  and `guaranteeDiscount()`; `DeferredSaleRefused::priceCeiling()` for a ceiling that is not a positive amount in the
+  sale's currency. phil/preorders-bundle hands it the price guaranteed: the lowest total announced for what was already
+  ordered, plus what the buyer added.
 - A nullable column `price_ceiling` of `phil_commerce_deferred_sale`, the guaranteed price in minor units; generate its
   migration with `doctrine:migrations:diff`.
 - A tax exemption verified on a proof, kept with the order: `Order::exemptFromTax()` gives the cart the `TaxExemption`

@@ -69,9 +69,15 @@ dispatch `PreorderBilled`: run the command once per release, or under a lock of 
 
 ## The price guarantee
 
-The total of the order when it is placed is the announced total, kept with the pre-order; a change the buyer makes
-announces its new total only when it is lower. **The lowest total announced stays the price guaranteed**, even when the
-buyer later adds to the order.
+The total of the order when it is placed is the announced total, kept with the pre-order as the price guaranteed
+(`announcedTotal()`). **The lowest total holds only for what was already ordered**: a change the buyer makes before the
+lock lowers the price guaranteed when what they had ordered now costs less, and what they add, a new line or more units
+of a line, is added to it at its price then.
+
+What a change adds is its share of the new total, taxes and other adjustments included: the order's total times the
+added units' part of the items' total, rounded down. A guarantee of 20.00 for two boxes at 10.00, raised to 12.00 before
+a third is added, becomes 20.00 + 12.00 = 32.00, not 36.00; had the price dropped to 9.00, it would become 27.00.
+Removing a line or units lowers the guarantee only when the order then costs less than it.
 
 The guarantee is handed to the deferred sale of the core (`DeferredSales::guaranteePrice()`), which applies it itself,
 as a discount on the order already placed: `DeferredSales::amountDue()` never asks more than the guaranteed price less

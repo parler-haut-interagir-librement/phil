@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b7bd0f5dc7c274b111837e1871a9e83c9506b8ae255a3fd97036a15e2183a6b2 -->
+<!-- phil-dev source-sha256=9587cdde9dbe54db1a637ad4f3d379e7db23257c5c3d5cfea226490ab102b479 -->
 # Précommandes
 
 Une sortie, c'est ce qui paraît plus tard : un livre, un paquet de cartes, la deuxième édition d'un jeu. D'ici là, on
@@ -73,9 +73,16 @@ de symfony/lock.
 
 ## La garantie de prix
 
-Le total de la commande quand elle est passée est le total annoncé, gardé avec la précommande ; un changement fait par
-l'acheteur n'annonce son nouveau total que s'il est plus bas. **Le plus bas des totaux annoncés reste le prix
-garanti**, même quand l'acheteur ajoute ensuite à sa commande.
+Le total de la commande quand elle est passée est le total annoncé, gardé avec la précommande comme prix garanti
+(`announcedTotal()`). **Le plus bas total ne vaut que pour ce qui était déjà commandé** : un changement fait par
+l'acheteur avant le verrouillage baisse le prix garanti quand ce qu'il avait commandé coûte maintenant moins, et ce qu'il
+ajoute, une nouvelle ligne ou plus d'unités d'une ligne, s'y ajoute à son prix d'alors.
+
+Ce qu'un changement ajoute est sa part du nouveau total, taxes et autres ajustements compris : le total de la commande
+multiplié par la part des unités ajoutées dans le total des articles, arrondi vers le bas. Une garantie de 20,00 pour
+deux boîtes à 10,00, montées à 12,00 avant l'ajout d'une troisième, devient 20,00 + 12,00 = 32,00, et non 36,00 ; si le
+prix était descendu à 9,00, elle deviendrait 27,00.
+Retirer une ligne ou des unités ne baisse la garantie que si la commande coûte alors moins qu'elle.
 
 La garantie est confiée à la vente différée du noyau (`DeferredSales::guaranteePrice()`), qui l'applique elle-même,
 comme une remise sur la commande déjà passée : `DeferredSales::amountDue()` ne demande jamais plus que le prix garanti

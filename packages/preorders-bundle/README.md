@@ -12,8 +12,8 @@ delivered on purchase, a PDF for instance, leave at once, the others once the or
 - One release per order, so one deferred balance per order; 100 lines at most.
 - A lock at a set time or by hand: no new pre-order and no change after it, but withdrawal until billed.
 - A release notice to every buyer before any balance is called, a week ahead by default.
-- A price guarantee: the buyer never pays more than the lowest total announced to them, a ceiling the commerce core
-  applies.
+- A price guarantee: the buyer never pays more than the lowest total announced for what they ordered, plus what they
+  added at its price then, a ceiling the commerce core applies.
 - A date postponed with an event for the buyers; a release given up cancels its open pre-orders.
 - A pre-order whose deposit was never paid lapses at release instead of being billed.
 - Doctrine DBAL and in-memory stores; `phil:preorders:release`, which takes up where it stopped.
