@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Phil\WebauthnFixtures;
 
 use Closure;
-use RuntimeException;
 
 /**
  * A software authenticator with a state: a P-256 key of its own, a credential identifier and a counter that moves at
@@ -22,8 +21,7 @@ final class Device
 
     public int $counter = 0;
 
-    /** @var array{x: string, y: string} */
-    private readonly array $point;
+    private readonly string $coseKey;
 
     private readonly string $privateKey;
 
@@ -38,21 +36,14 @@ final class Device
         public bool $counts = true,
         public int $flags = 0x05,
     ) {
-        $key = openssl_pkey_new(['private_key_type' => \OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
-        $details = false === $key ? false : openssl_pkey_get_details($key);
-
-        if (false === $key || !openssl_pkey_export($key, $private) || !\is_string($private) || !\is_array($details) || !\is_array($details['ec']) || !\is_string($details['ec']['x']) || !\is_string($details['ec']['y'])) {
-            throw new RuntimeException('OpenSSL could not make a P-256 key.');
-        }
-
-        $this->privateKey = $private;
-        $this->point = ['x' => str_pad($details['ec']['x'], 32, "\0", \STR_PAD_LEFT), 'y' => str_pad($details['ec']['y'], 32, "\0", \STR_PAD_LEFT)];
+        [$this->privateKey, $key] = OpenSsl::make(['private_key_type' => \OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
+        $this->coseKey = CoseKey::ec2(...OpenSsl::point($key));
         $this->credentialId = $credentialId ?? random_bytes(16);
     }
 
     public function coseKey(): string
     {
-        return CborEncoder::encode([1 => 2, 3 => -7, -1 => 1, -2 => CborEncoder::bytes($this->point['x']), -3 => CborEncoder::bytes($this->point['y'])]);
+        return $this->coseKey;
     }
 
     public function authenticatorData(int $flags, ?string $attested = null): string
@@ -82,7 +73,7 @@ final class Device
      */
     public function registerAttested(string $challenge, Closure $statement, string $format = 'packed', ?string $aaguid = null): string
     {
-        $attested = ($aaguid ?? random_bytes(16)).pack('n', \strlen($this->credentialId)).$this->credentialId.$this->coseKey();
+        $attested = ($aaguid ?? random_bytes(16)).pack('n', \strlen($this->credentialId)).$this->credentialId.$this->coseKey;
         $authData = $this->authenticatorData($this->flags | self::ATTESTED, $attested);
         $clientData = $this->clientData('webauthn.create', $challenge);
 
@@ -97,11 +88,7 @@ final class Device
      */
     public function signature(string $bytes): string
     {
-        if (!openssl_sign($bytes, $signature, $this->privateKey, \OPENSSL_ALGO_SHA256) || !\is_string($signature)) {
-            throw new RuntimeException('OpenSSL could not sign.');
-        }
-
-        return $signature;
+        return OpenSsl::sign($bytes, $this->privateKey);
     }
 
     /**

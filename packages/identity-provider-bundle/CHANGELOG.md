@@ -44,7 +44,8 @@ The next version is 0.6.0-alpha.
 - `identity.session.opened` records the coarse name of the session's device (`device`, such as "Firefox on Linux"),
   so that the recent activity page still names it once the session is closed.
 - `Infrastructure\Audit\JsonPayloadReader`, the `PayloadReader` that `AuditBundleActivityLog` falls back on when the
-  application gives none: a payload written as a flat JSON object of at most 4096 bytes, read as its scalar fields.
+  application gives none: a payload written as a JSON object of at most 4096 bytes, read as its scalar fields, its
+  nested values left out.
 - With phil/rate-limit-bundle, `Infrastructure\Abuse\AbuseReports` reports to its common channel of abuse a failed
   sign-in to a known account, an account locked, a refresh token reused, a sign-in refused by `login_throttling` and
   a registration refused by its limits, without the account; the channel names the client by its anonymized network.

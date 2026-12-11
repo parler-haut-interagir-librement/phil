@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=91a589647a4901cd2cea63d2b75cbc63fc132ff6e671be74262bb5fe43cea5f1 -->
+<!-- phil-dev source-sha256=a110a49b54f65a51bca7ac56d77cdb810dbcf000ed2ce5591403528e771d6838 -->
 # Activité récente
 
 La page `/account/activity` montre à un compte ce qu'il a traversé ces derniers temps, pour que son titulaire repère
@@ -36,9 +36,10 @@ page, et fermée depuis, s'affiche sans lui.
 
 Les identifiants d'un événement — la session, son appareil, le fournisseur d'un compte lié, le client d'un
 consentement — sont lus par le `PayloadReader` de l'application pour `phil/audit-bundle`, l'inverse de son
-sérialiseur. Sans lui, `JsonPayloadReader` lit une charge écrite en objet JSON plat, l'encodage qu'écrivent la plupart
-des sérialiseurs canoniques : ses champs scalaires par nom, rien d'une charge dans un autre encodage, imbriquée ou de
-plus de 4096 octets. Un événement dont le lecteur ne peut lire la charge s'affiche avec sa nature et sa date seulement.
+sérialiseur. Sans lui, `JsonPayloadReader` lit une charge écrite en objet JSON, l'encodage qu'écrivent la plupart des
+sérialiseurs canoniques : ses champs scalaires par nom, ses valeurs imbriquées laissées de côté, et rien d'une charge
+dans un autre encodage, imbriquée sur plus de deux niveaux ou de plus de 4096 octets. Un événement dont le lecteur ne
+peut lire la charge s'affiche avec sa nature et sa date seulement.
 
 ## Où elle lit
 

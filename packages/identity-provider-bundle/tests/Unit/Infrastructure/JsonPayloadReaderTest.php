@@ -13,8 +13,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The default reader of the recent activity: a flat JSON object read back, its scalar fields by name, and anything
- * else — another encoding, a list, a nested value, an oversized payload — read as no fields at all.
+ * The default reader of the recent activity: a JSON object read back, its scalar fields by name, its nested values
+ * left out, and anything else — another encoding, a list, a payload nested deeper, an oversized one — read as no
+ * fields at all.
  */
 #[CoversClass(JsonPayloadReader::class)]
 final class JsonPayloadReaderTest extends TestCase
@@ -32,9 +33,9 @@ final class JsonPayloadReaderTest extends TestCase
         self::assertSame([], new JsonPayloadReader()->fields($this->row('{}')));
     }
 
-    public function testANumericNameIsLeftOut(): void
+    public function testANumericNameAndANestedValueAreLeftOut(): void
     {
-        self::assertSame(['session' => 's1'], new JsonPayloadReader()->fields($this->row('{"7":"x","session":"s1"}')));
+        self::assertSame(['session' => 's1', 'client' => null], new JsonPayloadReader()->fields($this->row('{"7":"x","session":"s1","device":{"name":"Firefox"},"client":null,"methods":["pwd"]}')));
     }
 
     public function testAPayloadAtTheLimitIsRead(): void
@@ -53,7 +54,7 @@ final class JsonPayloadReaderTest extends TestCase
         yield 'another encoding' => ['session=s1'];
         yield 'a scalar' => ['"s1"'];
         yield 'a list' => ['["s1","s2"]'];
-        yield 'a nested value' => ['{"session":{"id":"s1"}}'];
+        yield 'nested deeper' => ['{"session":{"id":{"value":"s1"}}}'];
         yield 'past the limit' => ['{"session":"'.str_repeat('a', JsonPayloadReader::MAX_BYTES - 13).'"}'];
     }
 

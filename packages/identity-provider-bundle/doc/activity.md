@@ -34,9 +34,10 @@ itself. An event of a session opened before the period the page reads, and since
 
 The identifiers of an event — the session, its device, the provider of a linked account, the client of a consent —
 are read through the application's `PayloadReader` for `phil/audit-bundle`, the inverse of its serializer. Without
-one, `JsonPayloadReader` reads a payload written as a flat JSON object, the encoding most canonical serializers
-write: its scalar fields by name, nothing from a payload in another encoding, nested, or longer than 4096 bytes. An
-event whose payload the reader cannot read shows its kind and date alone.
+one, `JsonPayloadReader` reads a payload written as a JSON object, the encoding most canonical serializers write:
+its scalar fields by name, its nested values left out, and nothing from a payload in another encoding, nested more
+than two levels deep, or longer than 4096 bytes. An event whose payload the reader cannot read shows its kind and date
+alone.
 
 ## Where it reads
 

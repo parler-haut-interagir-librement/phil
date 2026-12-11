@@ -6,14 +6,14 @@ namespace Phil\WebauthnFixtures;
 
 use BackedEnum;
 use InvalidArgumentException;
-use OpenSSLAsymmetricKey;
 use RuntimeException;
 use SodiumException;
 
 /**
  * An authenticator that holds a key of one algorithm — ES256, RS256 or EdDSA —, writes its public key as COSE and as
  * SPKI, and answers a sign-in as a browser serializes it, with any part of the answer replaced or tampered with. The
- * keys are made once per algorithm and process: RSA keys are slow to generate.
+ * keys are shared, made once per algorithm and process, since RSA keys are slow to generate; an authenticator made with
+ * `shared: false` has a key of its own, for a test that needs two keys of one algorithm.
  */
 final class Authenticator
 {
@@ -26,14 +26,19 @@ final class Authenticator
 
     public readonly int $algorithm;
 
-    /** @var array<int, array{string, string}> the private and public halves, by algorithm */
+    /** @var array<int, array{non-empty-string, string}> the private and public halves, by algorithm */
     private static array $keys = [];
+
+    /** @var ?array{non-empty-string, string} */
+    private ?array $ownKeys = null;
 
     /**
      * @param int|BackedEnum $algorithm a COSE identifier, or an enum backed by one
      */
-    public function __construct(int|BackedEnum $algorithm = self::ES256)
-    {
+    public function __construct(
+        int|BackedEnum $algorithm = self::ES256,
+        private readonly bool $shared = true,
+    ) {
         $identifier = $algorithm instanceof BackedEnum ? $algorithm->value : $algorithm;
 
         $this->algorithm = \in_array($identifier, [self::ES256, self::RS256, self::EdDSA], true)
@@ -43,13 +48,13 @@ final class Authenticator
 
     public function cose(): string
     {
-        [, $public] = $this->keys();
+        if (self::EdDSA === $this->algorithm) {
+            return CoseKey::okp($this->keys()[1]);
+        }
 
-        return match ($this->algorithm) {
-            self::EdDSA => CborWriter::map([1 => 1, 3 => -8, -1 => 6, -2 => CborWriter::bytes($public)]),
-            self::ES256 => CborWriter::map([1 => 2, 3 => -7, -1 => 1, -2 => CborWriter::bytes($this->ec()['x']), -3 => CborWriter::bytes($this->ec()['y'])]),
-            default => CborWriter::map([1 => 3, 3 => -257, -1 => CborWriter::bytes($this->rsa()['n']), -2 => CborWriter::bytes($this->rsa()['e'])]),
-        };
+        $key = OpenSsl::publicKey($this->keys()[1]);
+
+        return self::ES256 === $this->algorithm ? CoseKey::ec2(...OpenSsl::point($key)) : CoseKey::rsa(...OpenSsl::rsa($key));
     }
 
     public function spki(): string
@@ -64,15 +69,7 @@ final class Authenticator
     {
         [$private] = $this->keys();
 
-        if (self::EdDSA === $this->algorithm) {
-            return sodium_crypto_sign_detached($input, '' !== $private ? $private : throw new RuntimeException('No key.'));
-        }
-
-        if (!openssl_sign($input, $signature, $private, \OPENSSL_ALGO_SHA256) || !\is_string($signature)) {
-            throw new RuntimeException('OpenSSL could not sign.');
-        }
-
-        return $signature;
+        return self::EdDSA === $this->algorithm ? sodium_crypto_sign_detached($input, $private) : OpenSsl::sign($input, $private);
     }
 
     /**
@@ -142,63 +139,28 @@ final class Authenticator
     }
 
     /**
-     * @return array{string, string}
+     * @return array{non-empty-string, string} the private half, a PEM or an Ed25519 secret key, and the public half
      */
     private function keys(): array
     {
-        if (isset(self::$keys[$this->algorithm])) {
-            return self::$keys[$this->algorithm];
-        }
+        return $this->shared ? self::$keys[$this->algorithm] ??= $this->generate() : $this->ownKeys ??= $this->generate();
+    }
 
+    /**
+     * @return array{non-empty-string, string}
+     */
+    private function generate(): array
+    {
         if (self::EdDSA === $this->algorithm) {
             $pair = sodium_crypto_sign_keypair();
 
-            return self::$keys[$this->algorithm] = [sodium_crypto_sign_secretkey($pair), sodium_crypto_sign_publickey($pair)];
+            return [sodium_crypto_sign_secretkey($pair), sodium_crypto_sign_publickey($pair)];
         }
 
-        $key = openssl_pkey_new(self::ES256 === $this->algorithm
+        [$private, $key] = OpenSsl::make(self::ES256 === $this->algorithm
             ? ['private_key_type' => \OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']
-            : ['private_key_type' => \OPENSSL_KEYTYPE_RSA, 'private_key_bits' => 2048]);
+            : ['private_key_bits' => 2048]); // RSA, OpenSSL's default type
 
-        if (false === $key || !openssl_pkey_export($key, $private)) {
-            throw new RuntimeException('OpenSSL could not make a key.');
-        }
-
-        $details = openssl_pkey_get_details($key);
-
-        if (false === $details || !\is_string($private) || !\is_string($details['key'])) {
-            throw new RuntimeException('OpenSSL could not read the key.');
-        }
-
-        return self::$keys[$this->algorithm] = [$private, $details['key']];
-    }
-
-    /**
-     * @return array{x: string, y: string}
-     */
-    private function ec(): array
-    {
-        /** @var array{ec: array{x: string, y: string}} $details */
-        $details = openssl_pkey_get_details($this->publicKey($this->keys()[1]));
-
-        return ['x' => str_pad($details['ec']['x'], 32, "\x00", \STR_PAD_LEFT), 'y' => str_pad($details['ec']['y'], 32, "\x00", \STR_PAD_LEFT)];
-    }
-
-    /**
-     * @return array{n: string, e: string}
-     */
-    private function rsa(): array
-    {
-        /** @var array{rsa: array{n: string, e: string}} $details */
-        $details = openssl_pkey_get_details($this->publicKey($this->keys()[1]));
-
-        return $details['rsa'];
-    }
-
-    private function publicKey(string $pem): OpenSSLAsymmetricKey
-    {
-        $key = openssl_pkey_get_public($pem);
-
-        return false !== $key ? $key : throw new RuntimeException('No key.');
+        return [$private, OpenSsl::publicPem($key)];
     }
 }

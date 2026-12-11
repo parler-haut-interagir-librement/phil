@@ -11,9 +11,9 @@ publicly, split to its public repository, this file keeps one "Added" section th
 
 ### Added
 
-- `Authenticator`: an ES256, RS256 or EdDSA key, made once per algorithm and process, written as COSE and as SPKI, and
-  sign-ins as `PublicKeyCredential.toJSON()` writes them, with every part an argument and a callable to tamper with
-  the answer; base64url and PEM-to-DER helpers.
+- `Authenticator`: an ES256, RS256 or EdDSA key, made once per algorithm and process or its own (`shared: false`),
+  written as COSE and as SPKI, and sign-ins as `PublicKeyCredential.toJSON()` writes them, with every part an argument
+  and a callable to tamper with the answer; base64url and PEM-to-DER helpers.
 - `Device`: a P-256 passkey with its credential identifier and counter, registrations with or without an attestation
   statement, sign-ins in JSON or as raw parts, and a counter that moves forward or stays at zero.
 - `CborEncoder`, which writes PHP values as CBOR, and `CborWriter`, which writes items one by one for malformed input.

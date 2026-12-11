@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c65b86491019fbb93d6ac36b653b645d451c11e53ff4dede52d1f75fffeb20f3 -->
+<!-- phil-dev source-sha256=5a75f731b8efa8872f66c2818e1affe00005909b351d2b3874a967c81f907c74 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -48,8 +48,8 @@ La prochaine version est la 0.6.0-alpha.
 - `identity.session.opened` enregistre le nom grossier de l'appareil de la session (`device`, comme « Firefox on
   Linux »), pour que la page d'activité récente le nomme encore une fois la session fermée.
 - `Infrastructure\Audit\JsonPayloadReader`, le `PayloadReader` sur lequel `AuditBundleActivityLog` se rabat quand
-  l'application n'en donne pas : une charge écrite en objet JSON plat d'au plus 4096 octets, lue comme ses champs
-  scalaires.
+  l'application n'en donne pas : une charge écrite en objet JSON d'au plus 4096 octets, lue comme ses champs
+  scalaires, ses valeurs imbriquées laissées de côté.
 - Avec phil/rate-limit-bundle, `Infrastructure\Abuse\AbuseReports` signale à son canal d'abus commun une connexion
   ratée à un compte connu, un compte verrouillé, un jeton de rafraîchissement réutilisé, une connexion refusée par
   `login_throttling` et une inscription refusée par ses limites, sans le compte ; le canal nomme le client par son

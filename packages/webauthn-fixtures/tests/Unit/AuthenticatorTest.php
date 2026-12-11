@@ -6,6 +6,7 @@ namespace Phil\WebauthnFixtures\Tests\Unit;
 
 use InvalidArgumentException;
 use Phil\Webauthn\Algorithm;
+use Phil\Webauthn\Cbor;
 use Phil\Webauthn\PublicKey;
 use Phil\Webauthn\Verifier;
 use Phil\WebauthnFixtures\Authenticator;
@@ -46,6 +47,10 @@ final class AuthenticatorTest extends TestCase
         self::assertSame($algorithm, PublicKey::fromSpki($authenticator->spki())->algorithm);
         self::assertTrue($fromCose->verify('bytes', $authenticator->sign('bytes')));
         self::assertSame($authenticator->cose(), new Authenticator($algorithm)->cose(), 'One key per algorithm and process.');
+        $own = new Authenticator($algorithm, shared: false);
+        self::assertNotSame($authenticator->cose(), $own->cose());
+        self::assertSame($own->cose(), $own->cose(), 'A key of its own, kept.');
+        self::assertTrue(PublicKey::fromCose($own->cose())->verify('bytes', $own->sign('bytes')));
 
         $answer = $authenticator->assert(self::CHALLENGE, signCount: 7);
         /** @var array{response: array{signature: string}} $json */
@@ -55,6 +60,17 @@ final class AuthenticatorTest extends TestCase
 
         self::assertSame(7, $verified->signCount);
         self::assertTrue($verified->userVerified);
+    }
+
+    public function testTheRsaKeyHasA2048BitModulus(): void
+    {
+        $cose = Cbor::decode(new Authenticator(Algorithm::RS256, shared: false)->cose());
+
+        self::assertIsArray($cose);
+        self::assertIsString($cose[-1]);
+        self::assertSame(256, \strlen($cose[-1]));
+        self::assertGreaterThanOrEqual(0x80, \ord($cose[-1][0]));
+        self::assertSame("\x01\x00\x01", $cose[-2]);
     }
 
     public function testTheAnswerAsABrowserWritesIt(): void
