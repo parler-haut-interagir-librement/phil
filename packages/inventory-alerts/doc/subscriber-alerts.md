@@ -11,12 +11,17 @@ use Phil\InventoryAlerts\Subscription\Price;
 
 $email = EmailAddress::parse($form['email']);
 
-$subscriptions->subscribeBackInStock('MUG-BLUE', $email, $now);
-$subscriptions->subscribePriceDrop('MUG-BLUE', $email, new Price(1_999, 'CAD'), $now); // at 19.99 CAD or less
+$subscriptions->subscribeBackInStock('MUG-BLUE', $email, $now, locale: $request->getLocale());
+$subscriptions->subscribePriceDrop('MUG-BLUE', $email, new Price(1_999, 'CAD'), $now, 'fr-CA'); // at 19.99 CAD or less
 ```
 
 An address has at most one active subscription per SKU and kind. Subscribing again returns the back-in-stock
-subscription it has; a price-drop subscription keeps its place and takes the new threshold. A `Price` is in the minor
+subscription it has; a price-drop subscription keeps its place and takes the new threshold. Either keeps its place and
+takes the locale of the new request when one is given.
+
+The locale is the language the customer subscribed in — a language tag such as `fr` or `fr-CA`, as the application
+names its locales, at most 35 characters —, and the alert is written in it. A subscription made without one, or before
+0.1.3, has none: the notifier writes it in the shop's default language. A `Price` is in the minor
 units of an ISO 4217 currency, and a price is at or below a threshold only in the same currency.
 
 ## Waves
@@ -41,6 +46,17 @@ $wave = $alerts->restocked('MUG-BLUE', available: 3, at: $now);
 if (null !== $wave && $wave->full) {
     // Schedule the next wave in an hour if units remain.
 }
+```
+
+## Only a SKU on sale
+
+Given the catalogue's `SellableSkus` as its fourth argument, `SubscriberAlerts` tells nobody about a SKU that is not on
+sale — hidden, withdrawn or not orderable —: `restocked()` and `priceChanged()` return null without reading the store,
+and the subscriptions stay active. The application calls again once the SKU is offered, as it does after receiving
+units. Without `SellableSkus`, every SKU is taken as on sale.
+
+```php
+$alerts = new SubscriberAlerts($store, $notifier, new WavePolicy(), $sellableSkus);
 ```
 
 The library checks again what the store returns — active, same SKU and kind, threshold reached — and sorts it again

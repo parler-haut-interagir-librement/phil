@@ -8,6 +8,7 @@ use Phil\LocalPickup\ArrivalSource;
 use Phil\LocalPickup\Exception\InvalidPickup;
 use Phil\LocalPickup\Exception\PickupRefused;
 use Phil\LocalPickup\Pickup;
+use Phil\LocalPickup\PickupService;
 use Phil\LocalPickup\PickupState;
 use Phil\LocalPickup\Tests\Support\Fixture;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -260,6 +261,7 @@ final class PickupTest extends TestCase
             'customer' => 'customer-7',
             'point' => Fixture::point()->agreed()->toArray(),
             'slot' => [Fixture::at('2026-11-24 14:00')->getTimestamp(), Fixture::at('2026-11-24 14:30')->getTimestamp()],
+            'service' => 'counter',
             'placed_at' => Fixture::at('2026-11-24 09:00')->getTimestamp(),
             'state' => 'ready',
             'collector' => null,
@@ -295,6 +297,8 @@ final class PickupTest extends TestCase
         yield 'slot backwards' => [['slot' => [2, 2]] + $placed, 'The slot of the pickup'];
         yield 'slot before the epoch' => [['slot' => [-1, 2]] + $placed, 'The slot of the pickup'];
         yield 'slot past the year 9999' => [['slot' => [1, Pickup::LAST_MOMENT + 1]] + $placed, 'The slot of the pickup'];
+        yield 'unknown service' => [['service' => 'drone'] + $placed, 'The service of the pickup is one of PickupService.'];
+        yield 'service as number' => [['service' => 1] + $placed, 'The field "service" of the pickup is a string or null.'];
         yield 'unknown state' => [['state' => 'lost'] + $placed, 'The state of the pickup is one of PickupState.'];
         yield 'state missing' => [array_diff_key($placed, ['state' => true]), 'The field "state" of the pickup is a string.'];
         yield 'unknown arrival' => [['arrival' => 'teleport'] + $placed, 'The arrival of the pickup is one of ArrivalSource.'];
@@ -340,6 +344,25 @@ final class PickupTest extends TestCase
         Pickup::fromArray($row);
     }
 
+    public function testItKeepsTheServiceChosen(): void
+    {
+        $curbside = Pickup::place('WEB-1', 'customer-7', Fixture::point()->agreed(), Fixture::slot('2026-11-24 14:00'), Fixture::at('2026-11-24 09:00'), service: PickupService::Curbside);
+
+        self::assertSame(PickupService::Curbside, $curbside->service);
+        self::assertSame('curbside', $curbside->toArray()['service']);
+        self::assertSame(PickupService::Curbside, Pickup::fromArray($curbside->toArray())->service);
+        self::assertSame(PickupService::Counter, $this->placed()->service);
+    }
+
+    public function testARowStoredWithoutAServiceWasPlacedAtTheCounter(): void
+    {
+        $row = $this->placed()->toArray();
+        unset($row['service']);
+
+        self::assertSame(PickupService::Counter, Pickup::fromArray($row)->service);
+        self::assertSame(PickupService::Counter, Pickup::fromArray(['service' => null] + $row)->service);
+    }
+
     public function testItReadsTheBoundsOfAStoredRow(): void
     {
         $row = ['slot' => [0, Pickup::LAST_MOMENT], 'placed_at' => 0] + $this->placed()->toArray();
@@ -348,6 +371,36 @@ final class PickupTest extends TestCase
         self::assertSame(0, $pickup->slot->from);
         self::assertSame(Pickup::LAST_MOMENT, $pickup->slot->until);
         self::assertSame(0, $pickup->placedAt->getTimestamp());
+
+        $ready = ['ready_at' => Pickup::LAST_MOMENT, 'hold_until' => Pickup::LAST_MOMENT] + $this->ready()->toArray();
+
+        self::assertSame(Pickup::LAST_MOMENT, Pickup::fromArray($ready)->readyAt?->getTimestamp());
+    }
+
+    public function testAPickupMadeReadyAwaitsItsNotice(): void
+    {
+        self::assertFalse($this->ready()->notified);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function digestsOutOfShape(): iterable
+    {
+        $digest = str_repeat('ab', 32);
+
+        yield 'a character before' => ['0'.$digest];
+        yield 'a character after' => [$digest.'0'];
+        yield 'a line feed after' => [$digest."\n"];
+    }
+
+    #[DataProvider('digestsOutOfShape')]
+    public function testADigestIsExactlySixtyFourDigits(string $digest): void
+    {
+        $this->expectException(InvalidPickup::class);
+        $this->expectExceptionMessageIsOrContains('The code digest is 64');
+
+        $this->ready()->issueCode($digest);
     }
 
     private function placed(?string $collector = null): Pickup

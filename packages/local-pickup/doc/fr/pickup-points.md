@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f440c919da0b0696d5b8f986f00c9da5803b2d9b50d1fdcecdedab038b906efd -->
+<!-- phil-dev source-sha256=cef407ca8ee4e5a2a911ba423797955b8e65e574d4ce25973f274a6216729f3d -->
 # Points de ramassage et plages
 
 ## Un point de ramassage
@@ -40,6 +40,7 @@ $booth = new PickupPoint(
 | `preparationMinutes` | Le temps dont une commande a besoin avant d'être prête : aucune plage ne commence plus tôt après le passage de la commande. | De 0 à 43 200 (trente jours). |
 | `holdHours` | Combien de temps une commande prête attend au comptoir. | De 1 à 2 160 (quatre-vingt-dix jours). |
 | `accepting` | Si le point accepte de nouvelles commandes. | |
+| `services` | Comment il remet les commandes : `PickupService::Counter`, `Curbside` — apportée à la voiture du client —, ou les deux ; le premier est celui offert par défaut. | Un ou plusieurs, chacun une fois ; `[Counter]` par défaut. |
 
 Un point est de la configuration : l'application le construit à partir de ses propres enregistrements, et la
 bibliothèque ne le stocke jamais.

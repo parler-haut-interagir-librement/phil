@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7a8087d5ee1b4ec279af2b1211e48d57c8f20076eb06f9f3c966984cd883a940 -->
+<!-- phil-dev source-sha256=e97d988c785dd3f571b928da575f7afd3a3b5f6a1f892c127a484435603faa47 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,23 @@ Tous les changements notables de `phil/local-pickup` sont consignés dans ce fic
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Ajouté
+
+- Plusieurs services par point de ramassage : `PickupService`, `Counter` ou `Curbside`, et `PickupPoint::$services`,
+  les façons dont un point remet les commandes, le comptoir seul par défaut ; `PickupPoint::offers()`.
+  `Pickups::place()` prend le service que le client a choisi, sinon le premier du point, et refuse celui que le point
+  n'offre pas avec la raison `service_not_offered`. Le ramassage le garde dans `Pickup::$service`, pour le personnel
+  avisé d'une arrivée et pour l'avis.
+
+### Modifié
+
+- Une ligne de ramassage enregistrée contient `service` ; une ligne enregistrée avant n'en a pas et se relit comme
+  passée au comptoir.
+
+## 0.1.1-alpha - 2026-12-08
 
 ### Sécurité
 

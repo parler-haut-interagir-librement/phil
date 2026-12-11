@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=105731ace86c05596722c6068f3ebf4ab55936264665d44c1d648344c56d6f3d -->
+<!-- phil-dev source-sha256=dc50162a86efe436fd4e569c6465f9018356ac6db1fea5fb7696854326316756 -->
 # phil/local-pickup
 
 **Permettez aux clients de ramasser leur commande en magasin ou à un kiosque de congrès : plages avec capacité, avis de
@@ -11,7 +11,8 @@ ramasser jusqu'au moment où le personnel la remet, ou jusqu'à la fin du délai
 l'emplacement de stock d'où viennent les marchandises. Ses plages sont celles d'une ressource de
 [phil/reservation](https://packagist.org/packages/phil/reservation) : la capacité est le nombre de commandes qu'une
 plage accepte, les heures et les règles disent quand les clients peuvent venir. Une commande est prête au plus tôt après
-le temps de préparation du point.
+le temps de préparation du point. Un point remet les commandes au comptoir, à l'auto, ou les deux, et chaque ramassage
+garde le service que son client a choisi.
 
 **Le point convenu demeure.** Passer une commande copie le point sur elle : nom, adresse, emplacement de stock, fuseau
 horaire et délai de garde. Un point qui change, ferme ou n'est plus autorisé ensuite ne change rien aux commandes déjà
@@ -50,7 +51,7 @@ de longue durée.
 
 | Partie | État |
 |---|---|
-| Les points de ramassage, la copie convenue gardée sur la commande, les plages avec capacité et temps de préparation | Implémenté et testé |
+| Les points de ramassage, la copie convenue gardée sur la commande, les plages avec capacité et temps de préparation, les services au comptoir et à l'auto | Implémenté et testé |
 | Les états, le délai de garde, la ligne stockée relue | Implémenté, testé et soumis au fuzzing |
 | L'avis de disponibilité envoyé par un *worker*, par un message qui porte le numéro de commande seulement | Implémenté et testé |
 | Les codes : aléatoires, empreinte HMAC seulement, charge utile du code QR, limite de tentatives, usage unique | Implémenté, testé et soumis au fuzzing |

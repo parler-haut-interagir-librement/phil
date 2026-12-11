@@ -9,9 +9,11 @@ use Phil\CommerceCatalogBundle\Domain\Exception\CatalogRefused;
 use Phil\CommerceCatalogBundle\Domain\Model\Product;
 use Phil\CommerceCatalogBundle\Domain\Product\ProductKind;
 use Phil\CommerceCatalogBundle\Tests\Unit\Support\InMemoryProducts;
+use Phil\DddBundle\Domain\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ProductVariants::class)]
@@ -162,6 +164,101 @@ final class ProductVariantsTest extends TestCase
         $gone->withdraw();
 
         self::assertSame([2_200, 3_100], $this->range());
+    }
+
+    public function testOnlyTheMissingCombinationsAreProposed(): void
+    {
+        $this->variants->create($this->shirt, 'SHIRT-M-RED', ['size' => 'M', 'colour' => 'red']);
+        $this->variants->create($this->shirt, 'SHIRT-L-BLUE', ['colour' => 'blue', 'size' => 'L']);
+        $this->variants->create($this->shirt, 'SHIRT-S-RED', ['size' => 'S', 'colour' => 'red'])->withdraw();
+
+        self::assertSame([
+            ['size' => 'S', 'colour' => 'blue'],
+            ['size' => 'M', 'colour' => 'blue'],
+            ['size' => 'L', 'colour' => 'red'],
+        ], $this->variants->missingCombinations($this->shirt, ['colour' => ['red', 'blue', 'red'], 'size' => ['S', 'M', 'L']]));
+    }
+
+    public function testAnAxisLeftOutTakesTheValuesOfTheVariantsStillSold(): void
+    {
+        $this->variants->create($this->shirt, 'SHIRT-M-RED', ['size' => 'M', 'colour' => 'red']);
+        $this->variants->create($this->shirt, 'SHIRT-L-BLUE', ['size' => 'L', 'colour' => 'blue']);
+        $this->variants->create($this->shirt, 'SHIRT-XL-GREEN', ['size' => 'XL', 'colour' => 'green'])->withdraw();
+
+        // The values of the variants still sold, in the order of their SKUs: L before M, blue before red.
+        self::assertSame([
+            ['size' => 'L', 'colour' => 'red'],
+            ['size' => 'M', 'colour' => 'blue'],
+        ], $this->variants->missingCombinations($this->shirt));
+        self::assertSame([
+            ['size' => 'L', 'colour' => 'black'],
+            ['size' => 'M', 'colour' => 'black'],
+        ], $this->variants->missingCombinations($this->shirt, ['colour' => ['black']]));
+    }
+
+    public function testAVariantIsMatchedByItsValuesWhateverTheOrderOfTheAxes(): void
+    {
+        $this->variants->create($this->shirt, 'SHIRT-M-RED', ['size' => 'M', 'colour' => 'red']);
+        $this->shirt->defineAxes(['colour', 'size']);
+
+        self::assertSame([['colour' => 'red', 'size' => 'S']], $this->variants->missingCombinations($this->shirt, ['colour' => ['red'], 'size' => ['S', 'M']]));
+    }
+
+    public function testAVariantMadeBeforeAnAxisWasAddedHasNoneOfItsCombinations(): void
+    {
+        $this->variants->create($this->shirt, 'SHIRT-M-RED', ['size' => 'M', 'colour' => 'red']);
+        $this->shirt->defineAxes(['size', 'colour', 'fabric']);
+
+        self::assertSame([['size' => 'M', 'colour' => 'red', 'fabric' => 'wool']], $this->variants->missingCombinations($this->shirt, ['fabric' => ['wool']]));
+    }
+
+    public function testNothingIsMissingWithoutAxesOrValues(): void
+    {
+        $mug = $this->products->find('MUG');
+        self::assertInstanceOf(Product::class, $mug);
+
+        self::assertSame([], $this->variants->missingCombinations($mug));
+        self::assertSame([], $this->variants->missingCombinations($this->shirt));
+        self::assertSame([], $this->variants->missingCombinations($this->shirt, ['size' => [], 'colour' => ['red']]));
+    }
+
+    public function testAsManyCombinationsAsTheLimitAreListed(): void
+    {
+        $values = array_map(strval(...), range(1, 100));
+        $limit = $this->variants->missingCombinations($this->shirt, ['size' => $values, 'colour' => \array_slice($values, 0, 10)]);
+
+        self::assertCount(ProductVariants::MAX_COMBINATIONS, $limit);
+        self::assertSame(['size' => '1', 'colour' => '1'], $limit[0]);
+        self::assertSame(['size' => '1', 'colour' => '2'], $limit[1]);
+        self::assertSame(['size' => '100', 'colour' => '10'], $limit[999]);
+    }
+
+    /**
+     * @return iterable<string, array{array<string, list<string>>, string}>
+     */
+    public static function refusedValues(): iterable
+    {
+        yield 'unknown axis' => [['size' => ['M'], 'fabric' => ['wool'], 'cut' => ['slim']], 'The family SHIRT has the axes size, colour only; fabric, cut is not one.'];
+        yield 'blank value' => [['size' => ['M', ' ']], 'A variant of SHIRT gives its axis size a value of 1 to 64 characters, not blank.'];
+        yield 'long value' => [['colour' => [str_repeat('é', 65)]], 'A variant of SHIRT gives its axis colour a value of 1 to 64 characters, not blank.'];
+        yield 'too many' => [['size' => array_map(strval(...), range(1, 1_001)), 'colour' => ['red']], 'The values given for SHIRT cross into 1001 combinations; 1000 at most are listed.'];
+    }
+
+    /**
+     * @param array<string, list<string>> $values
+     */
+    #[DataProvider('refusedValues')]
+    public function testValuesNoVariantCouldTakeAreRefused(array $values, string $message): void
+    {
+        $this->expectException(InvalidValue::class);
+        $this->expectExceptionMessageIsOrContains($message);
+
+        $this->variants->missingCombinations($this->shirt, $values);
+    }
+
+    public function testALongestValueIsAccepted(): void
+    {
+        self::assertSame([['size' => str_repeat('é', 64), 'colour' => 'red']], $this->variants->missingCombinations($this->shirt, ['size' => [str_repeat('é', 64)], 'colour' => ['red']]));
     }
 
     /**

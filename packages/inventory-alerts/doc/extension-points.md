@@ -13,6 +13,7 @@ said in the changelog. They are meant to be stable from `1.0`.
 | `Contract\StaffNotifier` | the application's mail or notifications | sends a digest to the staff of a location |
 | `Contract\SubscriptionStore` | a table of the application | keeps the subscriptions, in order |
 | `Contract\SubscriberNotifier` | the application's mail | sends a wave of alerts, with the unsubscription links |
+| `Contract\SellableSkus` | an adapter to the catalogue, optional | says whether a SKU is on sale, before any alert about it |
 
 ## The stock source
 
@@ -65,12 +66,43 @@ travels in a message.
 
 A subscriber notifier builds each message from the subscription: the SKU, the kind, the new price of a price drop,
 and the unsubscription link from `Subscriptions::unsubscribeToken()`, in the body and in the `List-Unsubscribe` and
-`List-Unsubscribe-Post` headers. It adds nothing else to the address's history.
+`List-Unsubscribe-Post` headers, in the subscription's `locale`, or the shop's default language when it has none. It
+adds nothing else to the address's history.
+
+## The catalogue
+
+`SellableSkus::isSellable()` says whether a SKU is offered and orderable now, where the alerts send the customer. With
+`phil/commerce-catalog-bundle`, an adapter reads the product's offer in the channel of the alerts; the library never
+depends on that bundle.
+
+```php
+use Phil\CommerceCatalogBundle\Application\ProductAvailability;
+use Phil\CommerceCatalogBundle\Domain\Repository\ProductRepository;
+use Phil\InventoryAlerts\Contract\SellableSkus;
+
+final readonly class CatalogSellableSkus implements SellableSkus
+{
+    public function __construct(
+        private ProductRepository $products,
+        private ProductAvailability $availability, // a variant's offer is also its family's
+        private string $channel,
+    ) {
+    }
+
+    public function isSellable(string $sku): bool
+    {
+        $product = $this->products->find($sku);
+
+        return null !== $product && $this->availability->of($product, $this->channel)->orderable;
+    }
+}
+```
 
 ## The subscription store
 
 `SubscriptionStore` keeps what a `Subscription` holds and nothing more: identifier, kind, SKU, address
-(`EmailAddress::toString()`), subscription date, threshold amount and currency, notification date. The identifier is a
+(`EmailAddress::toString()`), subscription date, threshold amount and currency, notification date, and locale (up to 35
+characters, nullable). The identifier is a
 UUID v7 of 36 characters, or 32 hexadecimal characters for a subscription made before 0.1.2.
 
 - `save()` inserts or replaces by identifier; `find()` and `findActive()` read one.

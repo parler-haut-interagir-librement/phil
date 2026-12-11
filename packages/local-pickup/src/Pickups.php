@@ -34,14 +34,22 @@ final readonly class Pickups
     /**
      * Books the slot for a placed order, at the point as it is now.
      *
-     * @param ?string $collector the name of the person the customer designates to collect in their place
+     * @param ?string        $collector the name of the person the customer designates to collect in their place
+     * @param ?PickupService $service   how the customer collects; the point's first service when none is chosen
      *
-     * @throws PickupRefused when the point takes no order, the order has a pickup already, or the slot is refused
+     * @throws PickupRefused when the point takes no order or does not offer the service, the order has a pickup
+     *                       already, or the slot is refused
      */
-    public function place(string $order, string $customer, PickupPoint $point, Interval $slot, DateTimeImmutable $now, ?string $collector = null): Pickup
+    public function place(string $order, string $customer, PickupPoint $point, Interval $slot, DateTimeImmutable $now, ?string $collector = null, ?PickupService $service = null): Pickup
     {
         if (!$point->accepting) {
             throw PickupRefused::pointClosed($point->code);
+        }
+
+        $service ??= $point->services[0];
+
+        if (!$point->offers($service)) {
+            throw PickupRefused::serviceNotOffered($point->code, $service);
         }
 
         if ($this->pickups->find($order) instanceof Pickup) {
@@ -54,7 +62,7 @@ final readonly class Pickups
             throw PickupRefused::slot($order, $decision->violations);
         }
 
-        $pickup = Pickup::place($order, $customer, $point->agreed(), $slot, $now, $collector);
+        $pickup = Pickup::place($order, $customer, $point->agreed(), $slot, $now, $collector, $service);
         $this->pickups->save($pickup);
 
         return $pickup;

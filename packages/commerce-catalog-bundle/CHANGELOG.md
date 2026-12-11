@@ -24,6 +24,9 @@ The next version is 0.1.5-alpha.
   from the same row, and `basePriceUntil()`; `StruckPrices::of()` takes a `ListedProduct` as well as a `Product`, and
   strikes through beside it the price it would beside the product, without loading the entity.
   `ReferencePrice::baseUntil()` is the rule both share.
+- `ProductVariants::missingCombinations()`: the combinations of values no variant of a family has yet, withdrawn ones
+  included, for a form that creates only the missing variants. It crosses the values given for each axis, or those of
+  the variants still sold for an axis left out, and lists 1,000 combinations at most (`MAX_COMBINATIONS`).
 
 ### Changed
 

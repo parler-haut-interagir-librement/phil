@@ -23,7 +23,7 @@ share in a long-running worker. A framework registers them as services.
 | A nightly job, or a person asks for the orders to place | `ReplenishmentPlanner` | `StockLevelSource` |
 | After a sale, a reservation, a count or a transfer | `LowStockMonitor` | `StockLevelSource`, `LowStockThresholds`, `LowStockStateStore`, `StaffNotifier` |
 | A customer subscribes, or follows an unsubscription link | `Subscriptions` | `SubscriptionStore`, `UnsubscribeTokens` |
-| Stock is received, or a price changes | `SubscriberAlerts` | `SubscriptionStore`, `SubscriberNotifier` |
+| Stock is received, or a price changes | `SubscriberAlerts` | `SubscriptionStore`, `SubscriberNotifier`, and `SellableSkus` to tell only about a SKU on sale |
 
 ```php
 use Phil\InventoryAlerts\LowStock\LowStockMonitor;

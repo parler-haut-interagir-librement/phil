@@ -81,6 +81,83 @@ final class SubscriptionsTest extends TestCase
         self::assertSame(2_000, $first->threshold?->amount);
     }
 
+    public function testASubscriptionKeepsTheLocaleItWasMadeIn(): void
+    {
+        $email = EmailAddress::parse('ana@example.org');
+        $at = new DateTimeImmutable('2026-11-21 09:00');
+        $first = $this->subscriptions->subscribeBackInStock('MUG', $email, $at, 'fr-CA');
+
+        self::assertSame('fr-CA', $first->locale);
+        self::assertSame($first, $this->subscriptions->subscribeBackInStock('MUG', $email, new DateTimeImmutable(), 'fr-CA'));
+        self::assertSame($first, $this->subscriptions->subscribeBackInStock('MUG', $email, new DateTimeImmutable()));
+
+        $english = $this->subscriptions->subscribeBackInStock('MUG', $email, new DateTimeImmutable('2026-11-25'), 'en');
+
+        self::assertSame([$first->id, $at, 'en', SubscriptionKind::BackInStock, null], [$english->id, $english->subscribedAt, $english->locale, $english->kind, $english->threshold]);
+        self::assertSame([$first->id => $english], $this->store->rows);
+        self::assertSame('en', $english->notified($at)->locale);
+        self::assertNull($this->subscriptions->subscribeBackInStock('CAP', $email, $at)->locale);
+    }
+
+    public function testAPriceDropSubscriptionTakesTheNewLocaleOrKeepsItsOwn(): void
+    {
+        $email = EmailAddress::parse('ana@example.org');
+        $first = $this->subscriptions->subscribePriceDrop('MUG', $email, new Price(2_000, 'CAD'), new DateTimeImmutable(), 'fr');
+
+        self::assertSame('fr', $first->locale);
+        self::assertSame('fr', $this->subscriptions->subscribePriceDrop('MUG', $email, new Price(1_900, 'CAD'), new DateTimeImmutable())->locale);
+        self::assertSame('en-CA', $this->subscriptions->subscribePriceDrop('MUG', $email, new Price(1_800, 'CAD'), new DateTimeImmutable(), 'en-CA')->locale);
+        self::assertNull($this->subscriptions->subscribePriceDrop('CAP', $email, new Price(1_800, 'CAD'), new DateTimeImmutable())->locale);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function locales(): iterable
+    {
+        yield 'a language' => ['fr'];
+        yield 'a language and region' => ['fr-CA'];
+        yield 'as ICU names it' => ['zh_Hant_TW'];
+        yield 'eight letters' => ['abcdefgh'];
+        yield 'a subtag of one character' => ['en-x-a'];
+        yield 'a region of digits' => ['es-419'];
+        yield 'thirty-five bytes' => ['en-'.str_repeat('abcdefg-', 3).'abcdefgh'];
+    }
+
+    #[DataProvider('locales')]
+    public function testALanguageTagIsAccepted(string $locale): void
+    {
+        self::assertSame($locale, Check::locale($locale));
+        self::assertSame($locale, $this->subscription(SubscriptionKind::BackInStock, null, $locale)->locale);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function refusedLocales(): iterable
+    {
+        yield 'empty' => [''];
+        yield 'one letter' => ['f'];
+        yield 'nine letters' => ['abcdefghi'];
+        yield 'a digit first' => ['1fr'];
+        yield 'a subtag of nine' => ['fr-abcdefghi'];
+        yield 'an empty subtag' => ['fr--CA'];
+        yield 'a trailing hyphen' => ['fr-'];
+        yield 'a space' => ['fr CA'];
+        yield 'a line feed after' => ["fr\n"];
+        yield 'a prefix' => [' fr'];
+        yield 'thirty-six bytes' => ['eng-'.str_repeat('abcdefg-', 3).'abcdefgh'];
+    }
+
+    #[DataProvider('refusedLocales')]
+    public function testAnythingElseIsRefusedAsALocale(string $locale): void
+    {
+        $this->expectException(InvalidInput::class);
+        $this->expectExceptionMessageIsOrContains('The locale must be a language tag such as "fr" or "fr-CA", at most 35 characters.');
+
+        $this->subscription(SubscriptionKind::BackInStock, null, $locale);
+    }
+
     public function testBackInStockAndPriceDropAreSeparateSubscriptions(): void
     {
         $email = EmailAddress::parse('ana@example.org');
@@ -244,8 +321,8 @@ final class SubscriptionsTest extends TestCase
         self::assertFalse(new Price(500, 'USD')->isAtOrBelow($threshold));
     }
 
-    private function subscription(SubscriptionKind $kind, ?Price $threshold = null): Subscription
+    private function subscription(SubscriptionKind $kind, ?Price $threshold = null, ?string $locale = null): Subscription
     {
-        return new Subscription(Subscription::newId(), $kind, 'MUG', EmailAddress::parse('ana@example.org'), new DateTimeImmutable('2026-11-21 09:00'), $threshold);
+        return new Subscription(Subscription::newId(), $kind, 'MUG', EmailAddress::parse('ana@example.org'), new DateTimeImmutable('2026-11-21 09:00'), $threshold, locale: $locale);
     }
 }

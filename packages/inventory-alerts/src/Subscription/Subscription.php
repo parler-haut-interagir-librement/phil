@@ -13,6 +13,9 @@ use Symfony\Component\Uid\Uuid;
 /**
  * A customer's explicit request to be told once about a SKU. The address serves this alert only; the subscription
  * ends when the alert is sent, or with the one-click unsubscription.
+ *
+ * Its locale is the language the customer subscribed in, the one its alert is written in; none for a subscription
+ * made before 0.1.3, which the notifier writes in the shop's default language.
  */
 final readonly class Subscription
 {
@@ -30,12 +33,17 @@ final readonly class Subscription
         public DateTimeImmutable $subscribedAt,
         public ?Price $threshold = null,
         public ?DateTimeImmutable $notifiedAt = null,
+        public ?string $locale = null,
     ) {
         if (1 !== preg_match('/^'.self::ID.'$/D', $id)) {
             throw InvalidInput::because('subscription identifier', 'must be a lowercase UUID, or 32 lowercase hexadecimal characters');
         }
 
         Check::code('SKU', $sku);
+
+        if (null !== $locale) {
+            Check::locale($locale);
+        }
 
         if ((SubscriptionKind::PriceDrop === $kind) !== ($threshold instanceof Price)) {
             throw InvalidInput::because('price threshold', 'must be given for a price-drop alert, and only for one');
@@ -57,6 +65,6 @@ final readonly class Subscription
 
     public function notified(DateTimeImmutable $at): self
     {
-        return new self($this->id, $this->kind, $this->sku, $this->email, $this->subscribedAt, $this->threshold, $at);
+        return new self($this->id, $this->kind, $this->sku, $this->email, $this->subscribedAt, $this->threshold, $at, $this->locale);
     }
 }

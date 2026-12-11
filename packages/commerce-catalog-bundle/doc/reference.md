@@ -20,7 +20,7 @@ Every public type of the module.
 | `Domain\Repository\PriceBookRepository` | interface | Finds and stores price books; the active ones by code |
 | `Application\Contract\CommunityCopyLedger` | interface | Keeps the funding and the claims of community copies, and locks a product for a claim |
 | `Application\ProductSellables` | `final readonly class`, the core's `SellableResolver` | Products sold under the type `product`, described in the buyer's locale; families never |
-| `Application\ProductVariants` | `final readonly class` | A family's variants: created, found by their values, the choices they offer, their attributes with the family's, what the family passes down, their range of prices |
+| `Application\ProductVariants` | `final readonly class` | A family's variants: created, found by their values, the choices they offer, their attributes with the family's, what the family passes down, their range of prices, the combinations still missing |
 | `Application\PriceRuleSellables` | `final readonly class`, the core's `SellableResolver` and `SellableOptions` | A price the buyer chose, under `pay_what_you_want`, as the amount option `price`, and a community copy, under `community_copy` |
 | `Application\CommunityCopies` | `final readonly class`, a listener of the core's `OrderPurchased` | Community copies funded by paid orders, counted and claimed |
 | `Application\CompositeProducts` | `final readonly class` | Composite products: their parts checked, and read from an order line |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=213dee347ba1c1572dd309e01c8a4a7274166f2ffab385e88354bb367c4782ee -->
+<!-- phil-dev source-sha256=19fe35a15ac57d8d0163409f98060bf16046d4d26af927517dec52c28826074c -->
 # phil/inventory-alerts
 
 **Savoir quand réapprovisionner et qui prévenir : points de commande, stock de sécurité, min/max et quantité économique de commande, alertes de stock bas par emplacement, alertes facultatives de retour en stock et de baisse de prix.**
@@ -27,7 +27,8 @@ son seuil.
 `SubscriberAlerts` le prévient **par vagues, dans l'ordre d'abonnement**, quelques abonnés par unité, pour que trois
 unités n'atteignent pas mille personnes d'un coup ; quand son prix tombe au seuil d'un client, le même mécanisme le
 prévient. Un abonnement **prend fin une fois son alerte envoyée**, le lien de **désabonnement en un clic** le
-supprime, et l'adresse ne sert à rien d'autre. Une alerte dit ce qui s'est passé, jamais combien d'unités restent.
+supprime, et l'adresse ne sert à rien d'autre. Une alerte dit ce qui s'est passé, jamais combien d'unités restent ;
+elle est écrite **dans la langue où le client s'est abonné**, et envoyée **seulement tant que l'UGS est en vente**.
 
 La bibliothèque lit et écrit uniquement par des **ports** — les niveaux de stock, les seuils, les situations
 signalées, les abonnements et les deux notificateurs — et ne garde aucun état entre les appels : ses services sont

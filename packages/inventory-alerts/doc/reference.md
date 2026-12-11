@@ -37,7 +37,7 @@
 |---|---|
 | `Subscriptions` | `subscribeBackInStock()`, `subscribePriceDrop()`, `unsubscribeToken()`, `unsubscribe()`, `purgeNotified()`. |
 | `SubscriberAlerts` | `restocked()`, `priceChanged()`: sends a wave and ends its subscriptions. |
-| `Subscription` | Identifier, kind, SKU, address, date, threshold, notification date; `newId()`, `isActive()`, `notified()`. |
+| `Subscription` | Identifier, kind, SKU, address, date, threshold, notification date, locale; `newId()`, `isActive()`, `notified()`. |
 | `SubscriptionKind` | `BackInStock`, `PriceDrop`. |
 | `Price` | An amount in minor units and an ISO 4217 currency; `isAtOrBelow()`. |
 | `Wave` | The subscriptions told together, `full`, the new price; `subscriptionIds()`. |
@@ -54,6 +54,7 @@
 | `StaffNotifier` | Sends a low-stock digest. |
 | `SubscriptionStore` | Keeps the subscriptions. |
 | `SubscriberNotifier` | Sends a wave of subscriber alerts. |
+| `SellableSkus` | Says whether a SKU is on sale; optional. |
 
 ## `Phil\InventoryAlerts\Exception`
 

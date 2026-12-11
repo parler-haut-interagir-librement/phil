@@ -29,6 +29,19 @@ final class Check
         return $value;
     }
 
+    /**
+     * A language tag of BCP 47 as an application names its locales — "fr", "fr-CA", "zh_Hant_TW" —, at most 35 bytes,
+     * the longest tag RFC 5646 asks every implementation to keep.
+     */
+    public static function locale(string $value): string
+    {
+        if (\strlen($value) > 35 || 1 !== preg_match('/^[A-Za-z]{2,8}(?:[-_][A-Za-z0-9]{1,8})*$/D', $value)) {
+            throw InvalidInput::because('locale', 'must be a language tag such as "fr" or "fr-CA", at most 35 characters');
+        }
+
+        return $value;
+    }
+
     public static function quantity(string $field, float $value, float $max = self::MAX_UNITS): float
     {
         if (!is_finite($value) || $value < 0.0 || $value > $max) {

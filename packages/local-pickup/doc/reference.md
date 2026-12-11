@@ -19,10 +19,11 @@ Every public type of the package, with its role.
 
 | Type | Role |
 |---|---|
-| `PickupPoint` | A store's counter or a convention booth: stock location, slots, preparation time, hold period. |
+| `PickupPoint` | A store's counter or a convention booth: stock location, slots, preparation time, hold period, services. |
 | `PickupPointKind` | `Store` or `ConventionBooth`. |
+| `PickupService` | `Counter` or `Curbside`: how a point hands an order over. |
 | `AgreedPickupPoint` | The copy of the point an order keeps from the moment it is placed. |
-| `Pickup` | One order's pickup: point, slot, state, hold, code digest, attempts, arrival, collector. |
+| `Pickup` | One order's pickup: point, slot, service, state, hold, code digest, attempts, arrival, collector. |
 | `PickupState` | `Preparing`, `Ready`, `PickedUp`, `Expired`; `holdsSlot()`. |
 | `ArrivalSource` | `Automatic` or `Manual`. |
 | `ExpiryOutcome` | `CancelAndRefund` or `Restock`. |

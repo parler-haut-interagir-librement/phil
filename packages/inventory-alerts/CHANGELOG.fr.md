@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=809b0b8c4e6c22083785378796578a92ed2823f8328db78b757a47675d86e1f6 -->
+<!-- phil-dev source-sha256=41c677e9c7e98499866e45f3daa794da20e3cf5d0045d7c7389aeb865a262431 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,25 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.2-alpha.
+La prochaine version est la 0.1.3-alpha.
+
+### Ajouté
+
+- Des alertes seulement au sujet d'une UGS en vente : avec le nouveau port `Contract\SellableSkus` comme quatrième
+  argument, `SubscriberAlerts` ne prévient personne d'une UGS que le catalogue n'offre pas — cachée, retirée ou qu'on ne
+  peut pas commander —, et ses abonnements restent actifs jusqu'à ce que l'application rappelle une fois l'UGS offerte.
+  Sans lui, toute UGS est tenue pour en vente, comme avant.
+- La locale d'un abonnement, la langue dans laquelle son alerte est écrite : `Subscription::$locale`, une étiquette de
+  langue d'au plus 35 caractères comme `fr` ou `fr-CA`, remise à `Subscriptions::subscribeBackInStock()` et à
+  `subscribePriceDrop()`. S'abonner de nouveau prend la locale de la nouvelle demande quand elle en donne une, et garde
+  la place.
+
+### Modifié
+
+- Un `SubscriptionStore` garde la locale de chaque abonnement, une colonne nullable d'au plus 35 caractères ; un
+  abonnement pris avant n'en a pas, et son alerte est écrite dans la langue par défaut de la boutique.
+
+## 0.1.2-alpha - 2026-12-08
 
 ### Modifié
 

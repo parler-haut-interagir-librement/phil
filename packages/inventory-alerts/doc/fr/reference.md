@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5cb9376998cbdabd3efa8fffc1d4f9ce2fd4320e114c5303c7c4606bda636e7b -->
+<!-- phil-dev source-sha256=ed3fe9a84c8b9c0a7245a5f7a3ee09d56a730f3871153f7c5314e0795916645f -->
 # Référence
 
 ## `Phil\InventoryAlerts\Stock`
@@ -38,7 +38,7 @@
 |---|---|
 | `Subscriptions` | `subscribeBackInStock()`, `subscribePriceDrop()`, `unsubscribeToken()`, `unsubscribe()`, `purgeNotified()`. |
 | `SubscriberAlerts` | `restocked()`, `priceChanged()` : envoie une vague et met fin à ses abonnements. |
-| `Subscription` | Identifiant, type, UGS, adresse, date, seuil, date de notification ; `newId()`, `isActive()`, `notified()`. |
+| `Subscription` | Identifiant, type, UGS, adresse, date, seuil, date de notification, locale ; `newId()`, `isActive()`, `notified()`. |
 | `SubscriptionKind` | `BackInStock`, `PriceDrop`. |
 | `Price` | Un montant en unités mineures et une devise ISO 4217 ; `isAtOrBelow()`. |
 | `Wave` | Les abonnements prévenus ensemble, `full`, le nouveau prix ; `subscriptionIds()`. |
@@ -55,6 +55,7 @@
 | `StaffNotifier` | Envoie un sommaire de stock bas. |
 | `SubscriptionStore` | Garde les abonnements. |
 | `SubscriberNotifier` | Envoie une vague d'alertes aux abonnés. |
+| `SellableSkus` | Dit si une UGS est en vente ; facultatif. |
 
 ## `Phil\InventoryAlerts\Exception`
 

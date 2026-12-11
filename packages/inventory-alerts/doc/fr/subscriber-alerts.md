@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=78e83397fc7f38a6d6ded85c49d400670d8d6e167545ac63b9dc348cd888d3c9 -->
+<!-- phil-dev source-sha256=3088d7ceb715e96ecbe47a6419ce0e9838eb57a9fe16b48b2588f9e79f879314 -->
 # Alertes aux abonnés
 
 ## S'abonner
@@ -12,13 +12,17 @@ use Phil\InventoryAlerts\Subscription\Price;
 
 $email = EmailAddress::parse($form['email']);
 
-$subscriptions->subscribeBackInStock('MUG-BLUE', $email, $now);
-$subscriptions->subscribePriceDrop('MUG-BLUE', $email, new Price(1_999, 'CAD'), $now); // at 19.99 CAD or less
+$subscriptions->subscribeBackInStock('MUG-BLUE', $email, $now, locale: $request->getLocale());
+$subscriptions->subscribePriceDrop('MUG-BLUE', $email, new Price(1_999, 'CAD'), $now, 'fr-CA'); // at 19.99 CAD or less
 ```
 
 Une adresse a au plus un abonnement actif par UGS (unité de gestion de stock) et par type. S'abonner de nouveau renvoie
 l'abonnement de retour en stock qu'elle a déjà ; un abonnement de baisse de prix garde sa place et prend le nouveau
-seuil. Un `Price` est en unités mineures d'une devise ISO 4217, et un prix n'est au seuil ou en dessous que dans la
+seuil. L'un et l'autre gardent leur place et prennent la locale de la nouvelle demande quand elle en donne une.
+
+La locale est la langue dans laquelle le client s'est abonné — une étiquette de langue comme `fr` ou `fr-CA`, telle que
+l'application nomme ses locales, d'au plus 35 caractères —, et l'alerte est écrite dans cette langue. Un abonnement pris
+sans locale, ou avant la 0.1.3, n'en a pas : le notificateur l'écrit dans la langue par défaut de la boutique. Un `Price` est en unités mineures d'une devise ISO 4217, et un prix n'est au seuil ou en dessous que dans la
 même devise.
 
 ## Vagues
@@ -45,6 +49,17 @@ $wave = $alerts->restocked('MUG-BLUE', available: 3, at: $now);
 if (null !== $wave && $wave->full) {
     // Schedule the next wave in an hour if units remain.
 }
+```
+
+## Seulement une UGS en vente
+
+Avec le `SellableSkus` du catalogue comme quatrième argument, `SubscriberAlerts` ne prévient personne d'une UGS qui
+n'est pas en vente — cachée, retirée ou qu'on ne peut pas commander — : `restocked()` et `priceChanged()` renvoient
+null sans lire le magasin, et les abonnements restent actifs. L'application rappelle une fois l'UGS offerte, comme elle
+le fait après avoir reçu des unités. Sans `SellableSkus`, toute UGS est tenue pour en vente.
+
+```php
+$alerts = new SubscriberAlerts($store, $notifier, new WavePolicy(), $sellableSkus);
 ```
 
 La bibliothèque vérifie de nouveau ce que renvoie le magasin de données — actif, même UGS et même type, seuil atteint
