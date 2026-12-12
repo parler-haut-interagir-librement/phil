@@ -14,6 +14,7 @@ use Phil\CommercePosBundle\Domain\Model\CashSession;
 use Phil\CommercePosBundle\Domain\Model\HeldSale;
 use Phil\CommercePosBundle\Domain\Model\ImportedSale;
 use Phil\CommercePosBundle\Domain\Model\Layaway;
+use Phil\CommercePosBundle\Domain\Model\LineNote;
 use Phil\CommercePosBundle\Domain\Model\Register;
 use Phil\CommercePosBundle\Domain\Model\RegisterSale;
 use Phil\CommercePosBundle\Domain\Model\SalePreset;
@@ -280,5 +281,29 @@ final readonly class DoctrinePosRepository implements RegisterRepository, CashSe
     public function terminalPaymentsToReview(string $session): array
     {
         return $this->entityManager->getRepository(TerminalPayment::class)->findBy(['session' => $session, 'needsReview' => true], ['presentedAt' => 'ASC', 'payment' => 'ASC']);
+    }
+
+    #[Override]
+    public function findLineNote(string $orderNumber, string $line): ?LineNote
+    {
+        return $this->entityManager->find(LineNote::class, ['orderNumber' => $orderNumber, 'line' => $line]);
+    }
+
+    #[Override]
+    public function addLineNote(LineNote $note): void
+    {
+        $this->entityManager->persist($note);
+    }
+
+    #[Override]
+    public function removeLineNote(LineNote $note): void
+    {
+        $this->entityManager->remove($note);
+    }
+
+    #[Override]
+    public function lineNotesOf(string $orderNumber): array
+    {
+        return $this->entityManager->getRepository(LineNote::class)->findBy(['orderNumber' => $orderNumber], ['line' => 'ASC']);
     }
 }

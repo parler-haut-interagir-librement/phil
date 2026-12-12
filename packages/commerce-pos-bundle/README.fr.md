@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=64557a6be06f39aae174d77a4e995025c039b993d28d824c41c5a5d640053a79 -->
+<!-- phil-dev source-sha256=0efb0a49ea261f9743b9e1a143585b210f2a8e46de8f456b63f501f7e91f56f2 -->
 # phil/commerce-pos-bundle
 
 **Une caisse pour la vente au comptoir : tiroirs-caisses, quarts, comptages de caisse, terminaux connectés, mises de
@@ -44,10 +44,11 @@ révision.
 | L'argent comptant avec arrondi et monnaie rendue, les méthodes enregistrées, les paiements partagés, les remboursements | Implémenté et testé |
 | Les terminaux connectés pilotés par le serveur, un statut que l'adaptateur ne connaît pas mis de côté pour vérification, le port et l'adaptateur factice | Implémenté et testé |
 | Les ventes en attente terminées à la caisse principale, les pourboires, « Vous économisez » d'après les prix barrés, les préréglages de vente, l'afficheur client | Implémenté et testé |
+| Les notes de ligne, le paiement par code QR, les étiquettes de remise lues au lecteur, le reçu thermique en 32 ou 48 colonnes | Implémenté et testé |
 | Les mises de côté : acompte, versements, achèvement, annulation | Implémenté et testé |
 | Les tirages saisis au comptoir, les billets, le changement de caissier par NIP | Implémenté et testé |
 | Les ventes hors ligne : la file d'attente IndexedDB, l'importation, le recalcul des prix sur le serveur | Implémenté et testé |
-| Les périphériques : tiroir-caisse, imprimante de reçus, lecteur de codes | Pas commencé |
+| Les périphériques : tiroir-caisse, l'envoi à l'imprimante de reçus, la saisie du lecteur de codes | Pas commencé |
 
 ## Documentation
 
@@ -58,6 +59,7 @@ révision.
 | [Caisses principale et mobile](doc/fr/devices.md) | Une caisse principale par lieu, la vente d'un vendeur terminée au comptoir, le changement de caissier par NIP. |
 | [Terminaux connectés](doc/fr/terminals.md) | Les débits pilotés par le serveur, les notifications, les remboursements, l'écriture d'un adaptateur, le terminal factice. |
 | [Au comptoir](doc/fr/counter.md) | Les préréglages de vente, l'afficheur client, les tirages saisis à la main, les billets, le rapport des écarts de caisse. |
+| [Reçus](doc/fr/receipts.md) | Les notes de ligne, le paiement par code QR, les étiquettes de remise, le reçu thermique en 32 ou 48 colonnes. |
 | [Mises de côté](doc/fr/layaways.md) | Les acomptes, les versements, l'achèvement et l'annulation. |
 | [Ventes hors ligne](doc/fr/offline.md) | La file d'attente dans le navigateur, l'importation, le recalcul des prix et les écarts. |
 | [Portée](doc/fr/scope.md) | Ce que le module contient, ce qu'il ne fait pas encore, et les ports du noyau qu'il implémente. |

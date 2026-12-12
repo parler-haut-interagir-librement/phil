@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=65f7bbc3cec52444ad112050faff487928d01e747196ff787929c24c2bd34060 -->
+<!-- phil-dev source-sha256=cd668f38955701405f19bba5d0f87e513c425aee5dac773ba570a677df3e60d9 -->
 # Référence
 
 Chaque type public du module.
@@ -18,11 +18,14 @@ Chaque type public du module.
 | `Domain\Model\SessionPayment` | `final class`, entité Doctrine | Un paiement reçu dans une session |
 | `Domain\Model\HeldSale` | `final class`, entité Doctrine | Un panier mis en attente |
 | `Domain\Model\Layaway` | `final class`, entité Doctrine | De la marchandise mise de côté contre un acompte |
+| `Domain\Model\LineNote` | `final class`, entité Doctrine | Une note libre sur une ligne d'un panier |
 | `Domain\Exception\OfflineSaleForbidden` | `final class`, `DomainError` | Une vente hors ligne que la porte a refusée |
 | `Domain\Model\ImportedSale` | `final class`, entité Doctrine | Une vente hors ligne importée, et son écart |
 | `Domain\Session\SessionState`, `CashMovementKind`, `Domain\Layaway\LayawayState` | énumérations | Les états et les sortes |
 | `Domain\ValueObject\CashRounding` | `final readonly class` | L'arrondi de l'argent comptant à un incrément |
 | `Domain\ValueObject\DrawerCount` | `final readonly class` | Un tiroir compté billet par billet |
+| `Domain\ValueObject\DiscountLabel` | `final readonly class` | Une étiquette de remise : son code-barres, la remise et le motif |
+| `Domain\Receipt\ReceiptWidth` | énumération | `Narrow`, 32 colonnes, ou `Wide`, 48 |
 | `Domain\Exception\UnknownTerminalStatus` | `final class`, `DomainError` | Une notification de terminal vérifiée dont l'adaptateur ne connaît pas le statut |
 | `Domain\Exception\PosRefused` | `final class`, `DomainError` | Une opération que la caisse a refusée |
 | `Domain\Exception\CashierPinRefused` | `final class`, `DomainError` | Un NIP refusé : changement désactivé, mauvais NIP, trop de tentatives (`retryAfter`) |
@@ -47,6 +50,10 @@ Chaque type public du module.
 | `Application\TerminalCharge` | `final readonly class` | Ce qu'on demande à un terminal de débiter |
 | `Application\SalePresets` | `final readonly class` | Créer, lister et appliquer les préréglages |
 | `Application\CustomerDisplay`, `DisplayedCart` | `final readonly class` | Ce que montre l'afficheur client |
+| `Application\LineNotes` | `final readonly class` | Écrire et lire les notes des lignes d'un panier |
+| `Application\QrPayments`, `QrPayment` | `final readonly class` | Le paiement par code QR : le présenter, le régler dans la session |
+| `Application\DiscountLabels` | `final readonly class` | Lire et appliquer les étiquettes de remise |
+| `Application\ThermalReceipt`, `ReceiptWording` | `final readonly class` | Le reçu thermique et ses mots |
 | `Application\TillDraws`, `PendingDraw` | `final readonly class` | Les tirages saisis au comptoir |
 | `Application\CashDifferences`, `CashDifferenceReport` | `final readonly class` | Le rapport des écarts de caisse |
 | `Application\CashierSwitch` | `final readonly class` | Le changement de caissier par NIP |

@@ -14,6 +14,7 @@ use Phil\CommercePosBundle\Domain\Model\CashSession;
 use Phil\CommercePosBundle\Domain\Model\HeldSale;
 use Phil\CommercePosBundle\Domain\Model\ImportedSale;
 use Phil\CommercePosBundle\Domain\Model\Layaway;
+use Phil\CommercePosBundle\Domain\Model\LineNote;
 use Phil\CommercePosBundle\Domain\Model\Register;
 use Phil\CommercePosBundle\Domain\Model\RegisterSale;
 use Phil\CommercePosBundle\Domain\Model\SalePreset;
@@ -39,6 +40,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ImportedSale::class)]
 #[CoversClass(Terminal::class)]
 #[CoversClass(TerminalPayment::class)]
+#[CoversClass(LineNote::class)]
 #[CoversClass(SalePreset::class)]
 #[CoversClass(CashierPin::class)]
 final class MappingTest extends TestCase
@@ -149,6 +151,11 @@ final class MappingTest extends TestCase
             'processorReference' => ['processor_reference', 'string', 255, false, null],
             'presentedAt' => ['presented_at', 'datetime_utc_immutable', null, false, null],
         ]], $this->table(TerminalPayment::class));
+        self::assertSame(['phil_commerce_pos_line_note', ['orderNumber', 'line'], [
+            'orderNumber' => ['order_number', 'string', 64, false, null],
+            'line' => ['line', 'string', 191, false, null],
+            'note' => ['note', 'string', 64, false, null],
+        ]], $this->table(LineNote::class));
         self::assertSame(['phil_commerce_pos_sale_preset', ['code'], [
             'active' => ['active', 'boolean', null, false, null],
             'code' => ['code', 'string', 32, false, null],
@@ -206,6 +213,7 @@ final class MappingTest extends TestCase
         $preset = SalePreset::of(str_repeat('p', 32), str_repeat('l', 64), str_repeat('c', 64), str_repeat('g', 64));
         $pin = CashierPin::of(str_repeat('u', 255), str_repeat('h', 255), $at);
         $presetSale = RegisterSale::of('B-1', $session, 'ada', $at, null, $preset->code);
+        $note = LineNote::of(str_repeat('o', 64), str_repeat('l', 191), str_repeat('n', 64));
 
         $lengths = [
             [Register::class, 'code', $register->code], [Register::class, 'name', $register->name()], [Register::class, 'location', (string) $register->location()], [Register::class, 'channel', (string) $register->channel()],
@@ -221,6 +229,7 @@ final class MappingTest extends TestCase
             [SalePreset::class, 'code', $preset->code], [SalePreset::class, 'label', $preset->label()], [SalePreset::class, 'channel', (string) $preset->channel()], [SalePreset::class, 'customerGroup', (string) $preset->customerGroup()],
             [CashierPin::class, 'user', $pin->user], [CashierPin::class, 'hash', $pin->hash()],
             [RegisterSale::class, 'preset', (string) $presetSale->preset],
+            [LineNote::class, 'orderNumber', $note->orderNumber], [LineNote::class, 'line', $note->line], [LineNote::class, 'note', $note->note()],
         ];
 
         foreach ($lengths as [$class, $field, $value]) {

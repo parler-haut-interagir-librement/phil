@@ -161,4 +161,24 @@ final class PosRefused extends DomainException implements DomainError
     {
         return new self(\sprintf('The cash difference of the session %s is approved by someone other than the person who closed it.', $session));
     }
+
+    public static function noSuchLine(string $orderNumber, string $line): self
+    {
+        return new self(\sprintf('The order %s has no line %s.', $orderNumber, $line));
+    }
+
+    public static function notAQrMethod(string $method): self
+    {
+        return new self(\sprintf('"%s" is not a method the register shows as a QR code.', $method));
+    }
+
+    public static function noPaymentPage(string $method): self
+    {
+        return new self(\sprintf('The gateway of "%s" gives no payment page to show as a QR code.', $method));
+    }
+
+    public static function labelAlreadyApplied(string $code, string $orderNumber): self
+    {
+        return new self(\sprintf('The discount label %s is already applied there in the order %s.', $code, $orderNumber));
+    }
 }

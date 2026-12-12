@@ -39,10 +39,11 @@ server, and keeps any difference for review.
 | Cash with rounding and change, recorded methods, split payments, refunds | Implemented and tested |
 | Connected terminals driven by the server, a status the adapter does not know set aside for review, the port and the fake adapter | Implemented and tested |
 | Held sales finished at the main register, tips, "You save" from the prices struck through, sale presets, the customer display | Implemented and tested |
+| Line notes, payment by QR code, discount labels read by the scanner, the thermal receipt in 32 or 48 columns | Implemented and tested |
 | Layaways: deposit, instalments, completion, cancellation | Implemented and tested |
 | Draws entered at the counter, tickets, the cashier switch by PIN | Implemented and tested |
 | Offline sales: the IndexedDB queue, the import, re-pricing on the server | Implemented and tested |
-| Peripherals: cash drawer, receipt printer, scanner | Not started |
+| Peripherals: cash drawer, sending to the receipt printer, the scanner's input | Not started |
 
 ## Documentation
 
@@ -53,6 +54,7 @@ server, and keeps any difference for review.
 | [Main and mobile registers](doc/devices.md) | One main register per location, a seller's sale finished at the counter, the cashier switch by PIN. |
 | [Connected terminals](doc/terminals.md) | Charges driven by the server, notifications, refunds, writing an adapter, the fake terminal. |
 | [At the counter](doc/counter.md) | Sale presets, the customer display, draws entered by hand, tickets, the cash-difference report. |
+| [Receipts](doc/receipts.md) | Line notes, payment by QR code, discount labels, the thermal receipt in 32 or 48 columns. |
 | [Layaways](doc/layaways.md) | Deposits, instalments, completion and cancellation. |
 | [Offline sales](doc/offline.md) | The queue in the browser, the import, re-pricing and discrepancies. |
 | [Scope](doc/scope.md) | What the module holds, what it does not yet, and the ports of the core it implements. |

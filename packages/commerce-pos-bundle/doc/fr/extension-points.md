@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ca53ec3259b1f99db5e8edc14929404f39b5689833cec9327632d3d15132fbb2 -->
+<!-- phil-dev source-sha256=6d415666480bbd8b596724e0d80ddcae3e64d6f84dcfb74b056ada74e50e824d -->
 # Points d'extension
 
 Ce que le module branche dans `phil/commerce-bundle`, et ce qu'une application implémente, configure ou utilise. Les
@@ -63,6 +63,9 @@ lui, rien n'est économisé. Voir [La caisse](register.md#-vous-économisez-).
 | `terminals.method` | La méthode de paiement du noyau des terminaux connectés, `card_present` par défaut |
 | `terminals.fake` | Enregistre l'adaptateur de terminal factice, pour les tests et le développement |
 | `cashier_pin.enabled`, `cashier_pin.limiter` | Le changement de caissier par NIP, et l'identifiant de service de la fabrique de son limiteur de débit |
+| `qr_payment_methods` | Les moyens en ligne du noyau que la caisse peut montrer en code QR ; aucun par défaut |
+| `discount_labels` | Les étiquettes que lit le lecteur, par code-barres : un montant ou une part en moins, et un motif |
+| `receipt` | Les mots du reçu thermique, son séparateur décimal, et comment se lit chaque moyen de paiement |
 
 ## Les services et le navigateur
 
@@ -70,5 +73,6 @@ lui, rien n'est économisé. Voir [La caisse](register.md#-vous-économisez-).
 |---|---|
 | `Registers`, `CashSessions`, `RegisterCheckout`, `RegisterPayments`, `Layaways`, `OfflineSales` | La caisse dans le code ; publics — voir [La caisse](register.md) et [Mises de côté](layaways.md) |
 | `TerminalPayments`, `SalePresets`, `CustomerDisplay`, `TillDraws`, `CashDifferences`, `CashierSwitch` | Publics — voir [terminals.md](terminals.md), [counter.md](counter.md) et [devices.md](devices.md) |
+| `LineNotes`, `QrPayments`, `DiscountLabels`, `ThermalReceipt` | Publics — voir [receipts.md](receipts.md) |
 | `OfflineSaleController`, `TerminalNotificationController` | Routés par l'application ([installation.md](installation.md#routage)) |
 | La file d'attente hors ligne | Le script propre à la caisse émet `pos:sale` avec la vente ; le contrôleur `offline-queue` la garde dans la base IndexedDB que nomme sa valeur `database`, l'envoie à sa valeur `url`, et émet `flushed` avec les décomptes |

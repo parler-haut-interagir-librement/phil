@@ -61,6 +61,9 @@ it, nothing is saved. See [The register](register.md#you-save).
 | `terminals.method` | The core's payment method of the connected terminals, `card_present` by default |
 | `terminals.fake` | Registers the fake terminal adapter, for tests and development |
 | `cashier_pin.enabled`, `cashier_pin.limiter` | The cashier switch by PIN, and the service id of its rate limiter factory |
+| `qr_payment_methods` | The core's online methods the register may show as a QR code; none by default |
+| `discount_labels` | The labels the scanner reads, by barcode: an amount or a share off, and a reason |
+| `receipt` | The words of the thermal receipt, its decimal separator, and how each payment method reads |
 
 ## Services and the browser
 
@@ -68,5 +71,6 @@ it, nothing is saved. See [The register](register.md#you-save).
 |---|---|
 | `Registers`, `CashSessions`, `RegisterCheckout`, `RegisterPayments`, `Layaways`, `OfflineSales` | The register in code; public — see [The register](register.md) and [Layaways](layaways.md) |
 | `TerminalPayments`, `SalePresets`, `CustomerDisplay`, `TillDraws`, `CashDifferences`, `CashierSwitch` | Public — see [terminals.md](terminals.md), [counter.md](counter.md) and [devices.md](devices.md) |
+| `LineNotes`, `QrPayments`, `DiscountLabels`, `ThermalReceipt` | Public — see [receipts.md](receipts.md) |
 | `OfflineSaleController`, `TerminalNotificationController` | Routed by the application ([installation.md](installation.md#routing)) |
 | The offline queue | The register's own script dispatches `pos:sale` with the sale; the controller `offline-queue` keeps it in the IndexedDB database its `database` value names, sends it to its `url` value, and dispatches `flushed` with the counts |
