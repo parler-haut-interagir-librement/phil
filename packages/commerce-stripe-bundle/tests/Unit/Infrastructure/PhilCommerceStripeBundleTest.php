@@ -8,6 +8,7 @@ use LogicException;
 use Phil\CommerceStripeBundle\Infrastructure\DependencyInjection\StripeServices;
 use Phil\CommerceStripeBundle\Infrastructure\Payment\CheckoutPages;
 use Phil\CommerceStripeBundle\Infrastructure\Payment\StripePaymentGateway;
+use Phil\CommerceStripeBundle\Infrastructure\Payment\StripeSavedMethods;
 use Phil\CommerceStripeBundle\Infrastructure\Stripe\StripeApi;
 use Phil\CommerceStripeBundle\Infrastructure\Stripe\StripeNotifications;
 use Phil\CommerceStripeBundle\Infrastructure\Stripe\WebhookSignature;
@@ -41,6 +42,7 @@ final class PhilCommerceStripeBundleTest extends TestCase
         self::assertTrue($container->hasDefinition(StripePaymentGateway::class));
         self::assertFalse($container->hasDefinition(StripeTerminal::class));
         self::assertSame([[]], $container->getDefinition(StripePaymentGateway::class)->getTag('phil_commerce.payment_gateway'));
+        self::assertSame(StripeApi::class, $this->id($container->getDefinition(StripeSavedMethods::class)->getArgument(0)));
         self::assertSame([['method' => 'reset']], $container->getDefinition(StripeServices::HTTP)->getTag('kernel.reset'));
         self::assertSame([['channel' => 'payment']], $container->getDefinition(StripeApi::class)->getTag('monolog.logger'));
 
@@ -138,6 +140,7 @@ final class PhilCommerceStripeBundleTest extends TestCase
 
         self::assertTrue($container->hasDefinition(StripeApi::class));
         self::assertFalse($container->hasDefinition(StripePaymentGateway::class));
+        self::assertFalse($container->hasDefinition(StripeSavedMethods::class));
         self::assertTrue($container->hasDefinition(StripeTerminal::class));
     }
 

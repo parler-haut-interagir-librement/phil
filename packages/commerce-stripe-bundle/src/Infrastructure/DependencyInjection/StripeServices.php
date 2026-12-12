@@ -8,6 +8,7 @@ use LogicException;
 use Phil\CommercePosBundle\Application\Contract\PaymentTerminal;
 use Phil\CommerceStripeBundle\Infrastructure\Payment\CheckoutPages;
 use Phil\CommerceStripeBundle\Infrastructure\Payment\StripePaymentGateway;
+use Phil\CommerceStripeBundle\Infrastructure\Payment\StripeSavedMethods;
 use Phil\CommerceStripeBundle\Infrastructure\Stripe\StripeApi;
 use Phil\CommerceStripeBundle\Infrastructure\Stripe\StripeNotifications;
 use Phil\CommerceStripeBundle\Infrastructure\Stripe\WebhookSignature;
@@ -98,6 +99,9 @@ final readonly class StripeServices
                 $config['online']['manual_capture'],
             ])
             ->addTag(self::GATEWAY_TAG);
+
+        $container->register(StripeSavedMethods::class, StripeSavedMethods::class)
+            ->setArguments([new Reference(StripeApi::class)]);
     }
 
     /**

@@ -61,6 +61,46 @@ is left to pay on the order. Stripe holds a card authorization for about seven d
 `payment_intent.canceled` cancels the payment. A hosted Checkout page captures at once: `manual_capture` with
 `checkout` fails when the container is built.
 
+## Charging a saved card without the buyer
+
+A campaign's balance, an instalment: the buyer saved a card once, and agreed to be charged later without being there.
+`StripeSavedMethods`, registered with the online gateway, saves it in three steps:
+
+```php
+$customer = $savedMethods->customer($buyer->id);              // once per buyer: cus_…, to keep
+[$setupIntent, $clientSecret] = $savedMethods->setUp($customer, 'card', $consent->id);
+// The page confirms the SetupIntent with the Payment Element and $clientSecret, stating what will be charged.
+$saved = $savedMethods->saved($setupIntent);                  // a SavedPaymentMethod once it succeeded, null before
+```
+
+`customer()` gives Stripe the application's own reference of the buyer in the metadata `phil_customer`, and nothing
+else; it refuses an email or anything but 1 to 64 letters, digits, `_`, `.`, `:` or `-`. Then
+`Payments::chargeOffSession($order, $saved, $now)` charges it:
+
+| Request | Value |
+|---|---|
+| `POST /v1/payment_intents` | `customer`, `payment_method`, `off_session=true`, `confirm=true`, and `capture_method=manual` with `online.manual_capture` |
+| `metadata` | `phil_payment`, `phil_order`, `phil_channel` and `phil_off_session=true` |
+| `Idempotency-Key` header | `phil-payment-<payment id>`: charged again, the payment is charged once |
+
+**A card the bank declines, or one that asks the buyer to authenticate**, is answered by Stripe with a 402 and the
+PaymentIntent it created: the payment is named by it, and its `payment_intent.payment_failed` fails the payment, which
+frees its share of the order. The application then asks the buyer to come back and pay. A refusal without a
+PaymentIntent — an unknown customer — throws `StripeRequestFailed`, and no payment is stored.
+
+A hosted Checkout reads the notifications of sessions, not of PaymentIntents: with `checkout`, the gateway does not
+declare the charge, and `Payments` refuses it.
+
+## What the gateway declares
+
+`StripePaymentGateway` implements `DeclaresCapabilities` by its configuration:
+
+| Configuration | Capabilities |
+|---|---|
+| Any | `Refund`, `PartialRefund` |
+| `online.manual_capture` | `DelayedCapture`, `PartialCapture` |
+| No `checkout` | `OffSessionCharge` |
+
 ## A Checkout Session
 
 With `online.checkout.enabled`, `start()` creates a hosted Checkout Session in `payment` mode instead: one line of the

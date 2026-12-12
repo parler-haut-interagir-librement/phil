@@ -1,0 +1,2 @@
+t=1795176000,v1=0000000000000000000000000000000000000000000000000000000000000000
+{"id":"evt_1QFuzzOffSession","object":"event","type":"payment_intent.payment_failed","livemode":false,"data":{"object":{"id":"pi_3QTestOffSession0001","object":"payment_intent","amount":1500,"currency":"cad","status":"requires_payment_method","metadata":{"phil_channel":"online","phil_off_session":"true"}}}}

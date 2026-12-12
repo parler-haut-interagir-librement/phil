@@ -1,0 +1,11 @@
+{
+  "id": "cus_QTestCustomer0001",
+  "object": "customer",
+  "created": 1795176000,
+  "email": null,
+  "livemode": false,
+  "metadata": {
+    "phil_customer": "customer-42"
+  },
+  "name": null
+}

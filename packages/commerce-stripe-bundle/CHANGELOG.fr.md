@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c40345bef88874511d93e4f0af3bab1e59aced8ec8e3397b400426f8222cdf7b -->
+<!-- phil-dev source-sha256=dca1d97ce39f3d62bda23cd313afacdc09763a7f7b1e8ee6b79e378ece4ad725 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,28 @@
 Tous les changements notables de `phil/commerce-stripe-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha. Elle demande phil/commerce-bundle 0.5.7, pour `OffSessionGateway` et
+`DeclaresCapabilities`.
+
+### Ajouté
+
+- Prélever une carte enregistrée sans l'acheteur (v2-038) : `StripePaymentGateway`, maintenant une
+  `OffSessionGateway`, crée et confirme un PaymentIntent avec `off_session`, le client et le moyen de paiement
+  enregistrés, et la métadonnée `phil_off_session`, sous la clé d'idempotence `phil-payment-<id du paiement>` ; avec
+  `online.manual_capture`, il ne fait qu'autoriser. Un prélèvement que Stripe refuse avec un PaymentIntent — une carte
+  refusée, une authentification exigée — le nomme encore, et son `payment_intent.payment_failed` est lu comme un
+  échec ; l'essai raté d'un acheteur reste ignoré. Pas avec un Checkout hébergé.
+- `StripeSavedMethods`, un service de la passerelle en ligne : `customer()` crée une fois le client Stripe d'une
+  référence opaque de l'application ; `setUp()` crée un SetupIntent pour l'usage hors session et répond son secret
+  client ; `saved()` lit un SetupIntent réussi comme un `SavedPaymentMethod`.
+- Capacités déclarées : `StripePaymentGateway` implémente `DeclaresCapabilities` — les remboursements, entiers ou
+  partiels, toujours ; une capture plus tard, entière ou partielle, avec `online.manual_capture` ; un prélèvement sans
+  l'acheteur sans Checkout hébergé.
+- `StripeRequestFailed::$paymentIntent`, le PaymentIntent d'une requête refusée, lu dans l'erreur de Stripe.
+- Le test contre le mode test de Stripe enregistre `pm_card_visa` par un SetupIntent et le prélève hors session.
 
 ## 0.2.0-alpha - 2026-12-11
 

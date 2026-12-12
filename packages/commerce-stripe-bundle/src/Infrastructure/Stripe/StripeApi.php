@@ -144,7 +144,7 @@ final readonly class StripeApi
                 'request' => $requestId ?? '-',
             ]);
 
-            throw StripeRequestFailed::refused($method, $logged, $response->status, $error->string('type'), $error->string('code'), $requestId);
+            throw StripeRequestFailed::refused($method, $logged, $response->status, $error->string('type'), $error->string('code'), $requestId, $error->id('payment_intent', 'pi_'));
         }
 
         if (!$object instanceof StripeObject) {

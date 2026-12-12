@@ -1,0 +1,17 @@
+{
+  "id": "seti_1QTestSetup0001",
+  "object": "setup_intent",
+  "client_secret": "seti_1QTestSetup0001_secret_QTestSecret",
+  "created": 1795176000,
+  "customer": "cus_QTestCustomer0001",
+  "livemode": false,
+  "metadata": {
+    "phil_channel": "online"
+  },
+  "payment_method": "pm_1QTestCard0001",
+  "payment_method_types": [
+    "card"
+  ],
+  "status": "succeeded",
+  "usage": "off_session"
+}

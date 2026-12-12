@@ -15,7 +15,7 @@ Subscribe each endpoint to the events of its table only:
 
 | Side | Address | Events |
 |---|---|---|
-| Online, PaymentIntent | `https://shop.example/commerce/webhooks/card` | `payment_intent.processing`, `payment_intent.amount_capturable_updated`, `payment_intent.succeeded`, `payment_intent.canceled`, `refund.created`, `refund.updated`, `charge.dispute.created`, `charge.dispute.closed` |
+| Online, PaymentIntent | `https://shop.example/commerce/webhooks/card` | `payment_intent.processing`, `payment_intent.amount_capturable_updated`, `payment_intent.succeeded`, `payment_intent.canceled`, `payment_intent.payment_failed`, `refund.created`, `refund.updated`, `charge.dispute.created`, `charge.dispute.closed` |
 | Online, Checkout | `https://shop.example/commerce/webhooks/card` | `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `refund.created`, `refund.updated`, `charge.dispute.created`, `charge.dispute.closed` |
 | Readers | `https://shop.example/register/terminal-notifications` | `payment_intent.processing`, `payment_intent.succeeded`, `payment_intent.canceled`, `refund.created`, `refund.updated`, `charge.dispute.created`, `charge.dispute.closed` |
 
@@ -31,6 +31,7 @@ objects the bundle does not read.
 | `payment_intent.amount_capturable_updated` | authorized |
 | `payment_intent.succeeded` | captured, for its `amount_received`: less than the amount once a capture took part of it |
 | `payment_intent.canceled` | cancelled |
+| `payment_intent.payment_failed` | failed, for a charge without the buyer (metadata `phil_off_session`); ignored otherwise |
 | `checkout.session.completed` | captured when paid; processing while an asynchronous payment is on its way |
 | `checkout.session.async_payment_succeeded` | captured |
 | `checkout.session.async_payment_failed` | failed |
@@ -42,8 +43,9 @@ objects the bundle does not read.
 The notification's id is the event's id, so that an event sent twice applies once. A refund's is the refund's own id:
 Stripe may announce one refund by `refund.created` and again by `refund.updated`, and it is counted once.
 
-`payment_intent.payment_failed` is ignored: the buyer may try another card on the same PaymentIntent, which then
-succeeds or is cancelled. A payment never settled is abandoned by phil/commerce-bundle's `Payments::abandonStale()`.
+A buyer's failed attempt, `payment_intent.payment_failed` without `phil_off_session`, is ignored: they may try another
+card on the same PaymentIntent, which then succeeds or is cancelled. A charge without the buyer has no one to try
+again: its failure fails the payment. A payment never settled is abandoned by phil/commerce-bundle's `Payments::abandonStale()`.
 
 Any other verified event is ignored: an event of a type outside the side's table, a refund that has not succeeded yet,
 an event about a payment of the other side, a refund or a dispute of a PaymentIntent no Checkout Session of the gateway

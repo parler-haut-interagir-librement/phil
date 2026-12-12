@@ -10,8 +10,9 @@ packages:
 
 - **online**, the `PaymentGateway` of phil/commerce-bundle: a PaymentIntent the page confirms with Stripe's Payment
   Element, or a hosted Checkout page, always for the payment's own amount — never an amount taken from the request —,
-  a payment authorized first and captured later for part or all of it, the rest released, refunds under the
-  idempotency key the bundle gives, and Stripe's webhooks verified and read;
+  a payment authorized first and captured later for part or all of it, the rest released, a card saved once and
+  charged later without the buyer, refunds under the idempotency key the bundle gives, and Stripe's webhooks verified
+  and read;
 - **at the till**, the `PaymentTerminal` of phil/commerce-pos-bundle: Stripe Terminal readers driven from the server,
   so the till runs no script of Stripe and never holds a key; a charge presented, withdrawn, refunded, and the
   webhooks read.
@@ -25,7 +26,8 @@ the events the adapter needs are read, and any other is acknowledged as ignored.
 
 | Part | State |
 |---|---|
-| `StripePaymentGateway`: PaymentIntent or Checkout Session, capture later, refunds, webhooks | Implemented and tested |
+| `StripePaymentGateway`: PaymentIntent or Checkout Session, capture later, charge without the buyer, refunds, webhooks, declared capabilities | Implemented and tested |
+| `StripeSavedMethods`: a card saved by a SetupIntent for off-session charges | Implemented and tested |
 | `StripeTerminal`: server-driven Stripe Terminal readers, refunds, webhooks | Implemented and tested |
 | `StripeApi`, `WebhookSignature`, `StripeNotifications`: the REST API over phil/safe-http, the signature, the events | Implemented, tested and fuzzed |
 | Configuration and Flex recipe | Implemented and tested |
@@ -37,7 +39,7 @@ the events the adapter needs are read, and any other is acknowledged as ignored.
 |---|---|
 | [Installation](doc/installation.md) | Requirements, the keys, the bundle, the routes of the webhooks. |
 | [Configuration](doc/configuration.md) | Every option, with its default. |
-| [Online payments](doc/online.md) | PaymentIntent or Checkout, the methods, capturing later, the amounts, refunds. |
+| [Online payments](doc/online.md) | PaymentIntent or Checkout, the methods, capturing later, charging a saved card without the buyer, what the gateway declares, the amounts, refunds. |
 | [Webhooks](doc/webhooks.md) | The endpoints to create at Stripe, the events read, what each one does. |
 | [Stripe Terminal](doc/terminal.md) | Readers driven from the server: presenting, cancelling, refunding. |
 | [Security](doc/security.md) | Keys, signatures, replays, amounts, logs. |

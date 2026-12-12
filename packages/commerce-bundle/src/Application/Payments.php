@@ -6,19 +6,24 @@ namespace Phil\CommerceBundle\Application;
 
 use DateTimeImmutable;
 use Phil\CommerceBundle\Application\Port\CapturingGateway;
+use Phil\CommerceBundle\Application\Port\DeclaresCapabilities;
+use Phil\CommerceBundle\Application\Port\OffSessionGateway;
 use Phil\CommerceBundle\Application\Port\PaymentGateway;
 use Phil\CommerceBundle\Domain\Event\OrderPurchased;
 use Phil\CommerceBundle\Domain\Exception\PaymentRefused;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Model\Payment;
 use Phil\CommerceBundle\Domain\Order\OrderState;
+use Phil\CommerceBundle\Domain\Payment\GatewayCapability;
 use Phil\CommerceBundle\Domain\Payment\OrderPaymentState;
 use Phil\CommerceBundle\Domain\Payment\PaymentState;
 use Phil\CommerceBundle\Domain\Repository\OrderRepository;
 use Phil\CommerceBundle\Domain\Repository\PaymentRepository;
+use Phil\CommerceBundle\Domain\ValueObject\GatewayCapabilities;
 use Phil\CommerceBundle\Domain\ValueObject\OrderPayments;
 use Phil\CommerceBundle\Domain\ValueObject\PaymentNotification;
 use Phil\CommerceBundle\Domain\ValueObject\PaymentStart;
+use Phil\CommerceBundle\Domain\ValueObject\SavedPaymentMethod;
 use Phil\Money\Money;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\Clock;
@@ -34,6 +39,10 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  * - **A refund is asked here and recorded when the processor confirms it.**
  * - **An authorized payment is captured here**, for part or all of it, through a `CapturingGateway`; the capture is
  *   recorded when the processor confirms it, and the rest, released, frees its share of the order.
+ * - **A saved payment method is charged without the buyer** through an `OffSessionGateway`, its state coming from the
+ *   processor's notifications like any other payment's.
+ * - **What a gateway does not declare is refused before it is asked**: a partial refund, a capture, a partial
+ *   capture, a charge without the buyer (`capabilities()`).
  *
  * - **Two payments started at once cannot both take the same share**: each start moves the order's version on,
  *   so the second commit over the same copy of the order is refused as stale.
@@ -78,20 +87,53 @@ final readonly class Payments
         }
 
         $gateway = $this->gateway($method);
-        $payable = OrderPayments::of($order, $this->payments->forOrder($order->number))->payable();
-        $amount ??= $payable;
-
-        if (!$amount->isPositive() || $amount->isGreaterThan($payable)) {
-            throw PaymentRefused::amount('A payment', $this->show($amount), $this->show($payable));
-        }
-
-        $payment = Payment::create($order, $method, $amount, $at);
+        $payment = Payment::create($order, $method, $this->payable($order, $amount), $at);
         $order->countPaymentStart();
         $start = $gateway->start($payment, $order);
         $payment->handOver($start);
         $this->payments->add($payment);
 
         return [$payment, $start];
+    }
+
+    /**
+     * Charges a payment method the buyer saved, without them, through the gateway of its method: the balance of a
+     * crowdfunding campaign, an instalment. The payment is processing until the processor's notification says it
+     * completed or failed — a card the bank declines, or one that asks the buyer to authenticate, fails.
+     *
+     * The application charges only what the buyer agreed to, and keeps that consent with the saved method.
+     *
+     * @param Money|null $amount part of what is left to pay; all of it by default
+     *
+     * @return Payment the payment, stored with the next commit
+     */
+    public function chargeOffSession(Order $order, SavedPaymentMethod $saved, DateTimeImmutable $at, ?Money $amount = null): Payment
+    {
+        if (OrderState::Placed !== $order->state()) {
+            throw PaymentRefused::orderNotPlaced($order->number);
+        }
+
+        $gateway = $this->gateway($saved->method);
+
+        if (!$gateway instanceof OffSessionGateway) {
+            throw PaymentRefused::offSessionNotSupported($saved->method);
+        }
+
+        $this->require($gateway, $saved->method, GatewayCapability::OffSessionCharge);
+        $payment = Payment::create($order, $saved->method, $this->payable($order, $amount), $at);
+        $order->countPaymentStart();
+        $payment->handOver($gateway->chargeOffSession($payment, $order, $saved));
+        $this->payments->add($payment);
+
+        return $payment;
+    }
+
+    /**
+     * What the gateway of the method declares it does, or what its ports say when it declares nothing.
+     */
+    public function capabilities(string $method): GatewayCapabilities
+    {
+        return $this->capabilitiesOf($this->gateway($method));
     }
 
     /**
@@ -181,14 +223,7 @@ final readonly class Payments
             throw PaymentRefused::notOfflineMethod($method);
         }
 
-        $payable = OrderPayments::of($order, $this->payments->forOrder($order->number))->payable();
-        $amount ??= $payable;
-
-        if (!$amount->isPositive() || $amount->isGreaterThan($payable)) {
-            throw PaymentRefused::amount('A payment', $this->show($amount), $this->show($payable));
-        }
-
-        $payment = Payment::declareOffline($order, $method, $amount, $at);
+        $payment = Payment::declareOffline($order, $method, $this->payable($order, $amount), $at);
         $order->countPaymentStart();
         $this->payments->add($payment);
 
@@ -253,7 +288,14 @@ final readonly class Payments
             return;
         }
 
-        $this->gateway($payment->method)->refund($payment, $amount, $idempotencyKey);
+        $gateway = $this->gateway($payment->method);
+        $this->require($gateway, $payment->method, GatewayCapability::Refund);
+
+        if ($amount->isLessThan($payment->amount)) {
+            $this->require($gateway, $payment->method, GatewayCapability::PartialRefund);
+        }
+
+        $gateway->refund($payment, $amount, $idempotencyKey);
     }
 
     /**
@@ -276,6 +318,12 @@ final readonly class Payments
             throw PaymentRefused::captureNotSupported($payment->method);
         }
 
+        $this->require($gateway, $payment->method, GatewayCapability::DelayedCapture);
+
+        if ($amount->isLessThan($payment->amount)) {
+            $this->require($gateway, $payment->method, GatewayCapability::PartialCapture);
+        }
+
         $gateway->capture($payment, $amount);
     }
 
@@ -294,6 +342,48 @@ final readonly class Payments
         }
 
         $this->dispatcher?->dispatch(new OrderPurchased($order->number, $order->channel(), $order->customer(), $order->total(), $at));
+    }
+
+    /**
+     * What is left to pay on the order, or the part of it asked.
+     */
+    private function payable(Order $order, ?Money $amount): Money
+    {
+        $payable = OrderPayments::of($order, $this->payments->forOrder($order->number))->payable();
+        $amount ??= $payable;
+
+        if (!$amount->isPositive() || $amount->isGreaterThan($payable)) {
+            throw PaymentRefused::amount('A payment', $this->show($amount), $this->show($payable));
+        }
+
+        return $amount;
+    }
+
+    private function require(PaymentGateway $gateway, string $method, GatewayCapability $capability): void
+    {
+        if (!$this->capabilitiesOf($gateway)->has($capability)) {
+            throw PaymentRefused::notDeclared($method, $capability);
+        }
+    }
+
+    private function capabilitiesOf(PaymentGateway $gateway): GatewayCapabilities
+    {
+        if ($gateway instanceof DeclaresCapabilities) {
+            return $gateway->capabilities();
+        }
+
+        $capabilities = [GatewayCapability::Refund, GatewayCapability::PartialRefund];
+
+        if ($gateway instanceof CapturingGateway) {
+            $capabilities[] = GatewayCapability::DelayedCapture;
+            $capabilities[] = GatewayCapability::PartialCapture;
+        }
+
+        if ($gateway instanceof OffSessionGateway) {
+            $capabilities[] = GatewayCapability::OffSessionCharge;
+        }
+
+        return GatewayCapabilities::of(...$capabilities);
     }
 
     private function gateway(string $method): PaymentGateway

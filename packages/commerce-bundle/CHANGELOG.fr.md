@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2bf7fad8e4a08ad030dd21e635836b2b6d9ef2b7f4ed37cba98fb8a8c4ca5d3f -->
+<!-- phil-dev source-sha256=1f2268e81ffa3a3e2f6c01fab1074455689c0301c19d435d560bdb9f86454f18 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,25 @@
 Tous les changements notables de `phil/commerce-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.7-alpha.
+
+### Ajouté
+
+- Prélever un moyen de paiement enregistré sans l'acheteur (v2-038) : `Payments::chargeOffSession(Order,
+  SavedPaymentMethod, DateTimeImmutable, ?Money)` crée un paiement de la commande passée, pour ce qui reste à payer ou
+  une part, et le demande à la passerelle du moyen enregistré, par le nouveau port
+  `Application\Port\OffSessionGateway`, une `PaymentGateway` avec `chargeOffSession()`. Son état vient des
+  notifications du processeur : un prélèvement refusé le fait échouer et libère sa part. `SavedPaymentMethod` tient le
+  moyen et les références du processeur pour le client et pour le moyen de paiement ;
+  `PaymentRefused::offSessionNotSupported()` refuse une passerelle sans le port.
+- Capacités déclarées : une passerelle qui implémente le nouveau port `Application\Port\DeclaresCapabilities` répond
+  une `GatewayCapabilities` de cas de `GatewayCapability` (`Refund`, `PartialRefund`, `DelayedCapture`,
+  `PartialCapture`, `OffSessionCharge`), et `Payments` refuse ce qu'elle ne déclare pas avant de le lui demander, par
+  `PaymentRefused::notDeclared()`. Une passerelle qui ne déclare rien est lue par ses ports, comme avant.
+  `Payments::capabilities(string $method)` donne ce que fait la passerelle d'un moyen.
 
 ## 0.5.6-alpha - 2026-12-11
 
