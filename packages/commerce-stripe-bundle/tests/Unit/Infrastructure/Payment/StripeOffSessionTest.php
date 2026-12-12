@@ -308,6 +308,7 @@ final class StripeOffSessionTest extends TestCase
         yield 'no id' => ['{"client_secret":"seti_1QTestSetup0001_secret_x"}'];
         yield 'no secret' => ['{"id":"seti_1QTestSetup0001"}'];
         yield 'the secret of another' => ['{"id":"seti_1QTestSetup0001","client_secret":"seti_1QTestSetup0002_secret_x"}'];
+        yield 'the id without the secret marker' => ['{"id":"seti_1QTestSetup0001","client_secret":"seti_1QTestSetup0001x"}'];
         yield 'the secret before the id' => ['{"id":"seti_1QTestSetup0001","client_secret":"x_seti_1QTestSetup0001_secret_x"}'];
     }
 
@@ -353,6 +354,16 @@ final class StripeOffSessionTest extends TestCase
         $saved = $this->methods()->saved('seti_1QTestSetup0001');
 
         self::assertEquals($this->saved(), $saved);
+    }
+
+    /**
+     * The type is the first string of `payment_method_types`, whatever comes before it.
+     */
+    public function testTheTypeIsTheFirstStringOfTheTypes(): void
+    {
+        $this->stripe->answer('GET', '/v1/setup_intents/seti_1QTestSetup0001', (string) json_encode(FakeStripe::object('setup_intent', ['payment_method_types' => [7, 'acss_debit', 'card']])));
+
+        self::assertSame('acss_debit', $this->methods()->saved('seti_1QTestSetup0001')?->method);
     }
 
     public function testASetupNotYetSucceededSavedNothing(): void
