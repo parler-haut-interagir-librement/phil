@@ -59,6 +59,25 @@ Allowed, `localhost` is the only single name accepted: `http://127.0.0.1/`, `htt
 `http://intranet/` stay refused. The other rules — no user name, no port 0 — hold as well. Leave the argument out in
 production: an address a visitor gives must not name the server itself.
 
+## Resolving a reference
+
+`resolve()` resolves an address written relative to this one — a link of an imported page against its base — as a
+browser resolves a link, then reads the result as `fromString()` does: normalised, and refused when it is no address
+`fromString()` accepts.
+
+```php
+$base = Url::fromString('https://revue.example/dossiers/hiver/');
+
+$base->resolve('programme.pdf');       // https://revue.example/dossiers/hiver/programme.pdf
+$base->resolve('../ete/');             // https://revue.example/dossiers/ete/
+$base->resolve('/apropos');            // https://revue.example/apropos
+$base->resolve('//cdn.example/a.js');  // https://cdn.example/a.js
+$base->resolve('mailto:redaction@revue.example'); // InvalidUrl: another scheme
+```
+
+A reference longer than 2048 characters is refused before it is resolved. `allowLocalhost` is given again for a result
+on `localhost`.
+
 ## Normalisation
 
 | Read | Kept as |
