@@ -242,11 +242,16 @@ final class XlsxSheetParser
 
         $number = Values::parseNumber(trim($value)) ?? throw ReadRefused::malformed($this->part, 'has a number cell that holds no number');
         $kind = $this->dateStyles[$this->style] ?? null;
-        $date = null === $kind ? null : ExcelDate::date((float) $number, $this->date1904);
+        $date = match ($kind) {
+            null => null,
+            CellType::Time => ExcelDate::time((float) $number),
+            default => ExcelDate::date((float) $number, $this->date1904),
+        };
 
         return match (true) {
             !$date instanceof DateTimeImmutable => Cell::number($number),
             CellType::Date === $kind => Cell::date($date),
+            CellType::Time === $kind => Cell::time($date),
             default => Cell::dateTime($date),
         };
     }

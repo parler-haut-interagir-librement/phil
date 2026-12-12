@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c774ce7e6ec11f7b29e294c0ce2f47647a417779283abcc76f2de1c11cfcb95c -->
+<!-- phil-dev source-sha256=02b0108da2b1ed3a31943838d29a3005bf1ed1589971d7241519e074d19fb765 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les types marqués internes ne font pas partie de l'API publique.
@@ -7,10 +7,13 @@ Chaque type public du paquet, avec son rôle. Les types marqués internes ne fon
 
 | Type | Rôle |
 |---|---|
-| `Cell` | Une cellule : `type` et `value`. `text()`, `number()` (fini), `boolean()`, `date()` (minuit), `dateTime()`, `empty()` ; `from(mixed)` type une valeur PHP par son type PHP ; `isEmpty()`. Un texte vide est une cellule vide. |
-| `CellType` | `Empty`, `Text`, `Number`, `Boolean`, `Date`, `DateTime`. |
+| `Cell` | Une cellule : `type` et `value`. `text()`, `number()` (fini), `boolean()`, `date()` (minuit), `dateTime()`, `time()` (une heure du jour), `empty()` ; `from(mixed)` type une valeur PHP par son type PHP ; `isEmpty()`. Un texte vide est une cellule vide. |
+| `CellType` | `Empty`, `Text`, `Number`, `Boolean`, `Date`, `DateTime`, `Time`. |
+| `CellRange` | Un rectangle de cellules : `firstRow`, `lastRow` (à partir de 1), `firstColumn`, `lastColumn` (à partir de 0) ; `fromReference('A2:A4')`, `reference()`, `isSingleCell()`, `contains($row, $column)`, `overlaps(CellRange)` ; `ROWS`, `COLUMNS`. |
+| `DefinedName` | Un nom d'un classeur : `name`, `reference`, `sheet` (null pour tout le classeur), `hidden` ; `referencedSheet()`, `range()`. |
+| `DefinedNames` | Les noms d'un classeur, dénombrables et itérables : `names` ; `find($name, ?$sheet)`, le nom propre à la feuille d'abord. |
 | `Column` | Une colonne à écrire : `code`, `label` (le code quand null), `width` en caractères (1 à 255) ; `heading(Headings)`. |
-| `Sheet` | Une feuille à écrire : `name` (1 à 31 caractères qu'un tableur permet), `rows` (tout itérable de tableaux, lu une seule fois), `columns` ; `nameFrom(string)` fait un nom valide ; `NAME_LENGTH` vaut 31. |
+| `Sheet` | Une feuille à écrire : `name` (1 à 31 caractères qu'un tableur permet), `rows` (tout itérable de tableaux, lu une seule fois), `columns`, `mergedCells` (une liste de `CellRange`, écrite en XLSX seulement) ; `nameFrom(string)` fait un nom valide ; `NAME_LENGTH` vaut 31. |
 | `Workbook` | Les feuilles d'un fichier à écrire, au moins une, avec des noms distincts : `sheets` ; `single($name, $rows, $columns)`. |
 | `Headings` | `Labels`, `Codes`, `None` : la ligne d'en-tête écrite. |
 | `RowRange` | Les lignes de données écrites : `first` (à partir de 1), `last` (null pour toutes les lignes). |
@@ -40,10 +43,10 @@ Chaque type public du paquet, avec son rôle. Les types marqués internes ne fon
 | Type | Rôle |
 |---|---|
 | `Xlsx\XlsxWriter` | Écrit un classeur Office Open XML par des fichiers temporaires : `temporaryDirectory`, `rowLimit` (au plus `ROW_LIMIT`, 1 048 576) ; `COLUMN_LIMIT` 16 384. |
-| `Xlsx\XlsxReader` | Lit les lignes d'un classeur, transitoire ou strict, nœud par nœud depuis l'archive. |
+| `Xlsx\XlsxReader` | Lit les lignes d'un classeur, transitoire ou strict, nœud par nœud depuis l'archive ; `mergedCells(string $path, ?string $sheet)`, `definedNames(string $path)`. |
 | `Xlsx\XlsxSheetParser` | Interne. Les lignes d'une partie de feuille de calcul. |
-| `Xlsx\ExcelDate` | Interne. Les numéros de série des dates, dans les systèmes 1900 et 1904. |
-| `Xlsx\NumberFormats` | Interne. Quels formats de nombre montrent une date, ou une date et heure. |
+| `Xlsx\ExcelDate` | Interne. Les numéros de série des dates, dans les systèmes 1900 et 1904, et les fractions de journée des heures. |
+| `Xlsx\NumberFormats` | Interne. Quels formats de nombre montrent une date, une date et heure, ou une heure du jour. |
 | `Xlsx\XlsxText` | Interne. Les textes d'un classeur échappés pour XML et `_xHHHH_`, et leur longueur. |
 | `Xlsx\CellReference` | Interne. Les lettres d'une colonne. |
 
@@ -77,4 +80,4 @@ Chaque type public du paquet, avec son rôle. Les types marqués internes ne fon
 | `Internal\SheetRows` | La ligne d'en-tête et les lignes de données qu'un écrivain écrit. |
 | `Internal\BufferedFile`, `Internal\Output` | Les fichiers temporaires, les archives et les flux des écrivains. |
 | `Internal\FormulaGuard` | Les textes qu'un tableur exécuterait comme une formule. |
-| `Internal\Values` | Les textes des nombres et des dates, et l'analyse des nombres et des dates ISO. |
+| `Internal\Values` | Les textes des nombres, des dates et des heures, et l'analyse des nombres, des dates ISO et des durées ODS. |

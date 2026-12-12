@@ -40,6 +40,9 @@ included. The file is one sheet, named after the file without its extension. A r
 - a number under a date format is a date, or a date and time when the format shows a time, in UTC, to the millisecond;
   the 1900 date system — with its 29 February 1900 that never was — and the 1904 one are both read. A date cell of
   the strict schema, written in ISO 8601, is read the same way;
+- a number under a format that shows a time and no day, such as `hh:mm`, is a time of day: `0.625` is 15:00, `0` is
+  midnight, and the day of a larger number is dropped, as the spreadsheet shows it. The same number under a number
+  format stays a number, and an elapsed time such as `[h]:mm` — hours past a day — stays a number of days;
 - a boolean is a boolean;
 - a formula is not run: the cell gives the value the spreadsheet saved with it.
 
@@ -52,9 +55,34 @@ included. The file is one sheet, named after the file without its extension. A r
 - a float, percentage or currency cell is a number;
 - a date cell is a date, or a date and time when it has a time;
 - a boolean cell is a boolean;
-- a time of day is the text it shows;
+- a time cell under a day, such as `PT15H00M00S`, is a time of day; a longer one is an elapsed time, read as the text
+  it shows;
 - a row or a cell a spreadsheet repeats gives that many rows or cells; repeated empty ones, which a spreadsheet
   writes to the end of the sheet, only move the count.
+
+## Merged cells and names, in XLSX
+
+Two more reads of `XlsxReader`, outside the contract the formats share:
+
+- `mergedCells(string $path, ?string $sheet = null)`: the blocks of merged cells of a sheet, a list of `CellRange`.
+  Their value is that of their top left cell, which `rows()` gives; their other cells are empty. A catalogue whose
+  category `Papeterie` spans `A2:A4` can so propose it for rows 2 to 4, and for those only. The blocks count against
+  `maxCells`.
+- `definedNames(string $path)`: the names of the workbook, a `DefinedNames` of `DefinedName`s — `name`, `reference`
+  as the workbook writes it, `sheet` it belongs to (null for the whole workbook), `hidden`; `referencedSheet()` and
+  `range()` give the cells it refers to, null for a formula, several ranges or `#REF!`.
+
+A name may belong to one sheet only: two sheets of an order template may each name their own `Adresse`.
+`DefinedNames::find($name, $sheet)` finds it as a spreadsheet does, the sheet's own name first, then the workbook's,
+without regard to case; with no sheet, only a name of the whole workbook is found.
+
+```php
+use Phil\Spreadsheet\Xlsx\XlsxReader;
+
+$names = new XlsxReader()->definedNames($path);
+$delivery = $names->find('Adresse', 'Livraison');   // Livraison!$B$6, wherever the template moved it
+$cell = $delivery?->range();                        // row 6, column 1
+```
 
 ## The limits
 

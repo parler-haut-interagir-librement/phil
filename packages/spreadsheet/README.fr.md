@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8e4cadb937908a8f2f7ff0cf96be9f63d44ad5b93128482cc1b4591892dfcd37 -->
+<!-- phil-dev source-sha256=92e00786184448f8c1af8acb9df27f5c307738bf4f554539bd339c0d92111569 -->
 # phil/spreadsheet
 
 **Lit et écrit du CSV, du XLSX et de l'ODS en mémoire constante, avec des types de cellule explicites, une protection
@@ -11,9 +11,9 @@ employée est celle d'une ligne et d'un fragment, quel que soit le nombre de lig
 réponses s'exécute dans une tâche d'arrière-plan sans que la mémoire grandisse.
 
 Chaque cellule a un type que le code énonce, jamais deviné d'après son texte : un texte, un nombre, un booléen, une
-date, une date et heure, ou rien. Un code postal ou un code de produit écrit comme texte garde ses zéros de tête et
-est relu comme texte. Un texte qu'un tableur exécuterait comme une formule — `=`, `+`, `-`, `@`, une tabulation ou un
-retour chariot au début — reste un texte par défaut (OWASP, injection CSV).
+date, une date et heure, une heure du jour, ou rien. Un code postal ou un code de produit écrit comme texte garde ses
+zéros de tête et est relu comme texte. Un texte qu'un tableur exécuterait comme une formule — `=`, `+`, `-`, `@`, une
+tabulation ou un retour chariot au début — reste un texte par défaut (OWASP, injection CSV).
 
 Les lecteurs reçoivent des fichiers que personne n'a vérifiés : la taille du fichier, les entrées d'une archive, les
 octets de chaque partie à mesure qu'ils sont décompressés, les lignes, les colonnes et les cellules sont bornés ; une
@@ -21,7 +21,9 @@ entrée hors de la racine de l'archive, une déclaration de type de document et 
 n'est jamais extrait sur le disque.
 
 La bibliothèque écrit des tables de données : ni formules, ni graphiques, ni mise en forme riche, seulement, au plus,
-une ligne d'en-tête en gras et figée et des largeurs de colonne.
+une ligne d'en-tête en gras et figée, des largeurs de colonne et des cellules fusionnées. D'un classeur XLSX, elle lit
+aussi les cellules fusionnées d'une feuille et les noms définis, chacun avec la feuille à laquelle il appartient : un
+gabarit se remplit ainsi par ses noms plutôt que par des coordonnées.
 
 ## État
 

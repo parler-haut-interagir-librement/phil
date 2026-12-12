@@ -122,7 +122,7 @@ final class XlsxWriterTest extends TestCase
         self::assertStringContainsString('Type="'.$type.'officeDocument" Target="xl/workbook.xml"', $parts['_rels/.rels']);
 
         $styles = $this->xml($parts['xl/styles.xml']);
-        self::assertSame(6, $styles->getElementsByTagName('cellXfs')->item(0)?->getElementsByTagName('xf')->length);
+        self::assertSame(7, $styles->getElementsByTagName('cellXfs')->item(0)?->getElementsByTagName('xf')->length);
         self::assertStringContainsString('<numFmt numFmtId="164" formatCode="yyyy-mm-dd"/><numFmt numFmtId="165" formatCode="yyyy-mm-dd hh:mm:ss"/>', $parts['xl/styles.xml']);
         self::assertStringContainsString('<font><b/><sz val="11"/></font>', $parts['xl/styles.xml']);
     }

@@ -33,10 +33,48 @@ final class Values
             return $date->format('Y-m-d');
         }
 
-        $text = $date->format('Y-m-d').$timeSeparator.$date->format('H:i:s');
+        return $date->format('Y-m-d').$timeSeparator.self::time($date);
+    }
+
+    /**
+     * The time of day of a date as `15:00:00`, its fraction of a second only when it has one.
+     */
+    public static function time(DateTimeImmutable $date): string
+    {
         $micro = $date->format('u');
 
-        return '000000' === $micro ? $text : $text.'.'.rtrim($micro, '0');
+        return $date->format('H:i:s').('000000' === $micro ? '' : '.'.rtrim($micro, '0'));
+    }
+
+    /**
+     * The time of day of a date as the ISO 8601 duration since midnight an ODS time cell holds: `PT15H00M00S`.
+     */
+    public static function duration(DateTimeImmutable $date): string
+    {
+        $micro = $date->format('u');
+
+        return $date->format('\P\TH\Hi\Ms').('000000' === $micro ? '' : '.'.rtrim($micro, '0')).'S';
+    }
+
+    /**
+     * The time of day of an ISO 8601 duration such as `PT15H00M00S`, as ODS time cells hold it, or null when the text
+     * is no duration or lasts a day or more: an elapsed time is no time of day.
+     */
+    public static function timeOfDuration(string $text): ?Cell
+    {
+        if (1 !== preg_match('/^P(?:0+Y)?(?:0+M)?(?:0+D)?T(?=\d)(?:(\d{1,9})H)?(?:(\d{1,9})M)?(?:(\d{1,9})(?:[.,](\d{1,9}))?S)?$/D', $text, $match, \PREG_UNMATCHED_AS_NULL)) {
+            return null;
+        }
+
+        $seconds = (int) $match[1] * 3600 + (int) $match[2] * 60 + (int) $match[3];
+
+        if ($seconds >= 86400) {
+            return null;
+        }
+
+        $micro = (int) substr(str_pad($match[4] ?? '', 6, '0'), 0, 6);
+
+        return Cell::time(new DateTimeImmutable('@'.$seconds)->setMicrosecond($micro));
     }
 
     /**

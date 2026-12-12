@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /*
- * The XLSX worksheet parser on XML nobody wrote, within small limits, with two shared texts and two date styles: each
+ * The XLSX worksheet parser on XML nobody wrote, within small limits, with two shared texts and three date styles: each
  * read returns rows or throws a ReadRefused; nothing else escapes, no document type is ever expanded, every row lies
  * within the limits, and no row ends with an empty cell.
  *
@@ -28,7 +28,7 @@ $limits = new ReadLimits(maxRows: 64, maxColumns: 32, maxCells: 512);
 /** @var PhpFuzzer\Config $config */
 $config->setTarget(static function (string $input) use ($limits): void {
     $reader = SafeXmlReader::fromString($input, 'sheet.xml', 8192);
-    $parser = new XlsxSheetParser(['a', 'b'], [1 => CellType::Date, 2 => CellType::DateTime], false, $limits, 'sheet.xml');
+    $parser = new XlsxSheetParser(['a', 'b'], [1 => CellType::Date, 2 => CellType::DateTime, 3 => CellType::Time], false, $limits, 'sheet.xml');
 
     try {
         foreach ($parser->rows($reader) as $row) {

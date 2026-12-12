@@ -28,8 +28,9 @@ use Phil\Spreadsheet\WriteOptions;
  *
  * A text is an inline string, never a formula; a text a spreadsheet would run as one when edited is marked with the
  * format's quote prefix, which keeps it text, unless the options turn the guard off. Numbers and booleans keep their
- * kind; dates are serial numbers formatted `yyyy-mm-dd` or `yyyy-mm-dd hh:mm:ss`, from 1900-03-01. The heading row is
- * bold and frozen. A sheet holds at most 1,048,576 rows and 16,384 columns, a text 32,767 characters.
+ * kind; dates are serial numbers formatted `yyyy-mm-dd` or `yyyy-mm-dd hh:mm:ss`, from 1900-03-01, and a time of day the
+ * fraction of a day formatted `hh:mm:ss`. The heading row is bold and frozen; the merged cells of a sheet are written
+ * after its rows. A sheet holds at most 1,048,576 rows and 16,384 columns, a text 32,767 characters.
  */
 final readonly class XlsxWriter implements SpreadsheetWriter
 {
@@ -54,6 +55,8 @@ final readonly class XlsxWriter implements SpreadsheetWriter
     private const int STYLE_HEADING = 4;
 
     private const int STYLE_QUOTED_HEADING = 5;
+
+    private const int STYLE_TIME = 6;
 
     private string $directory;
 
@@ -127,7 +130,7 @@ final readonly class XlsxWriter implements SpreadsheetWriter
                 $file->write($this->row(++$number, $cells, $options->guardFormulas, false, $letters));
             }
 
-            $file->write('</sheetData></worksheet>');
+            $file->write('</sheetData>'.$this->mergedCells($sheet).'</worksheet>');
             $file->close();
         } finally {
             $file->discard();
@@ -145,6 +148,25 @@ final readonly class XlsxWriter implements SpreadsheetWriter
         }
 
         return '' === $xml ? '' : '<cols>'.$xml.'</cols>';
+    }
+
+    private function mergedCells(Sheet $sheet): string
+    {
+        if ([] === $sheet->mergedCells) {
+            return '';
+        }
+
+        $xml = '<mergeCells count="'.\count($sheet->mergedCells).'">';
+
+        foreach ($sheet->mergedCells as $block) {
+            if ($block->lastRow > $this->rowLimit) {
+                throw WriteFailed::because(\sprintf('The merged cells %s go past the %d rows of an XLSX sheet.', $block->reference(), $this->rowLimit));
+            }
+
+            $xml .= '<mergeCell ref="'.$block->reference().'"/>';
+        }
+
+        return $xml.'</mergeCells>';
     }
 
     /**
@@ -190,7 +212,11 @@ final readonly class XlsxWriter implements SpreadsheetWriter
     {
         return match (true) {
             \is_bool($value) => '<c r="'.$reference.'" t="b"><v>'.($value ? '1' : '0').'</v></c>',
-            $value instanceof DateTimeImmutable => '<c r="'.$reference.'" s="'.(CellType::Date === $cell->type ? self::STYLE_DATE : self::STYLE_DATE_TIME).'"><v>'.Values::number(ExcelDate::serial($value)).'</v></c>',
+            $value instanceof DateTimeImmutable => match ($cell->type) {
+                CellType::Date => '<c r="'.$reference.'" s="'.self::STYLE_DATE.'"><v>'.Values::number(ExcelDate::serial($value)).'</v></c>',
+                CellType::Time => '<c r="'.$reference.'" s="'.self::STYLE_TIME.'"><v>'.Values::number(ExcelDate::fraction($value)).'</v></c>',
+                default => '<c r="'.$reference.'" s="'.self::STYLE_DATE_TIME.'"><v>'.Values::number(ExcelDate::serial($value)).'</v></c>',
+            },
             default => '<c r="'.$reference.'"><v>'.Values::number($value).'</v></c>',
         };
     }
@@ -247,7 +273,8 @@ final readonly class XlsxWriter implements SpreadsheetWriter
     }
 
     /**
-     * The styles, by index: 0 the default, 1 a date, 2 a date and time, 3 a quoted text, 4 a heading, 5 a quoted heading.
+     * The styles, by index: 0 the default, 1 a date, 2 a date and time, 3 a quoted text, 4 a heading, 5 a quoted heading,
+     * 6 a time of day, under the built-in format 21, `hh:mm:ss`.
      */
     private function styles(): string
     {
@@ -260,13 +287,14 @@ final readonly class XlsxWriter implements SpreadsheetWriter
             .'<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>'
             .'<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
             .'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-            .'<cellXfs count="6">'
+            .'<cellXfs count="7">'
             .\sprintf($xf, 0, 0, '')
             .\sprintf($xf, 164, 0, ' applyNumberFormat="1"')
             .\sprintf($xf, 165, 0, ' applyNumberFormat="1"')
             .\sprintf($xf, 0, 0, ' quotePrefix="1"')
             .\sprintf($xf, 0, 1, ' applyFont="1"')
             .\sprintf($xf, 0, 1, ' applyFont="1" quotePrefix="1"')
+            .\sprintf($xf, 21, 0, ' applyNumberFormat="1"')
             .'</cellXfs>'
             .'<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
             .'</styleSheet>';

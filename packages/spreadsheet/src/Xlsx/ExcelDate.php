@@ -74,4 +74,31 @@ final class ExcelDate
 
         return DateTimeImmutable::createFromTimestamp($seconds)->setMicrosecond($milliseconds % 1000 * 1000);
     }
+
+    /**
+     * The fraction of a day a time of day writes, 0 at midnight.
+     */
+    public static function fraction(DateTimeImmutable $time): int|float
+    {
+        [$hour, $minute, $second, $micro] = array_map(intval(...), explode(' ', $time->format('G i s u')));
+        $seconds = $hour * 3600 + $minute * 60 + $second;
+
+        return 0 === $seconds && 0 === $micro ? 0 : ($seconds + $micro / 1_000_000) / 86400;
+    }
+
+    /**
+     * The time of day of a serial number, to the millisecond: its fraction of a day, whatever its day, as a cell under a
+     * time format shows it; null for a negative number, which a spreadsheet shows as no time.
+     */
+    public static function time(float $serial): ?DateTimeImmutable
+    {
+        if ($serial < 0) {
+            return null;
+        }
+
+        // A fraction that rounds to a whole day is the midnight that starts the next one.
+        $milliseconds = (int) round(($serial - floor($serial)) * 86_400_000) % 86_400_000;
+
+        return DateTimeImmutable::createFromTimestamp(intdiv($milliseconds, 1000))->setMicrosecond($milliseconds % 1000 * 1000);
+    }
 }

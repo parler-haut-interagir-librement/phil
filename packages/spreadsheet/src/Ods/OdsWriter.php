@@ -26,9 +26,9 @@ use Phil\Spreadsheet\WriteOptions;
  * when writing fails, and the temporary files are removed either way.
  *
  * Every cell carries its type: a text is a string cell, which a spreadsheet never runs as a formula, so the guard
- * against formulas has nothing to change in this format. Numbers, booleans and dates keep their kind, dates formatted
- * `yyyy-mm-dd` or `yyyy-mm-dd hh:mm:ss`. The heading row is bold. A sheet holds at most 1,048,576 rows and 16,384
- * columns.
+ * against formulas has nothing to change in this format. Numbers, booleans, dates and times of day keep their kind,
+ * dates formatted `yyyy-mm-dd` or `yyyy-mm-dd hh:mm:ss`, times `hh:mm:ss`. The heading row is bold. The merged cells of
+ * a sheet are not written: its values are. A sheet holds at most 1,048,576 rows and 16,384 columns.
  */
 final readonly class OdsWriter implements SpreadsheetWriter
 {
@@ -168,9 +168,11 @@ final readonly class OdsWriter implements SpreadsheetWriter
                 null === $value => '<table:table-cell/>',
                 \is_string($value) => '<table:table-cell'.$textStyle.' office:value-type="string">'.OdsText::paragraphs($value).'</table:table-cell>',
                 \is_bool($value) => '<table:table-cell office:value-type="boolean" office:boolean-value="'.($value ? 'true' : 'false').'"/>',
-                $value instanceof DateTimeImmutable => CellType::Date === $cell->type
-                    ? '<table:table-cell table:style-name="ce1" office:value-type="date" office:date-value="'.Values::date($value).'"/>'
-                    : '<table:table-cell table:style-name="ce2" office:value-type="date" office:date-value="'.Values::date($value, 'T').'"/>',
+                $value instanceof DateTimeImmutable => match ($cell->type) {
+                    CellType::Date => '<table:table-cell table:style-name="ce1" office:value-type="date" office:date-value="'.Values::date($value).'"/>',
+                    CellType::Time => '<table:table-cell table:style-name="ce4" office:value-type="time" office:time-value="'.Values::duration($value).'"/>',
+                    default => '<table:table-cell table:style-name="ce2" office:value-type="date" office:date-value="'.Values::date($value, 'T').'"/>',
+                },
                 default => '<table:table-cell office:value-type="float" office:value="'.Values::number($value).'"/>',
             };
         }
@@ -179,19 +181,22 @@ final readonly class OdsWriter implements SpreadsheetWriter
     }
 
     /**
-     * The styles of the dates, of the headings and of the column widths.
+     * The styles of the dates, of the times of day, of the headings and of the column widths.
      *
      * @param array<string, array{string, float}> $widths the name of each column style and its width in characters
      */
     private function automaticStyles(array $widths): string
     {
         $day = '<number:year number:style="long"/><number:text>-</number:text><number:month number:style="long"/><number:text>-</number:text><number:day number:style="long"/>';
+        $time = '<number:hours number:style="long"/><number:text>:</number:text><number:minutes number:style="long"/><number:text>:</number:text><number:seconds number:style="long"/>';
         $xml = '<office:automatic-styles>'
             .'<number:date-style style:name="N1">'.$day.'</number:date-style>'
-            .'<number:date-style style:name="N2">'.$day.'<number:text> </number:text><number:hours number:style="long"/><number:text>:</number:text><number:minutes number:style="long"/><number:text>:</number:text><number:seconds number:style="long"/></number:date-style>'
+            .'<number:date-style style:name="N2">'.$day.'<number:text> </number:text>'.$time.'</number:date-style>'
+            .'<number:time-style style:name="N3">'.$time.'</number:time-style>'
             .'<style:style style:name="ce1" style:family="table-cell" style:data-style-name="N1"/>'
             .'<style:style style:name="ce2" style:family="table-cell" style:data-style-name="N2"/>'
-            .'<style:style style:name="ce3" style:family="table-cell"><style:text-properties fo:font-weight="bold"/></style:style>';
+            .'<style:style style:name="ce3" style:family="table-cell"><style:text-properties fo:font-weight="bold"/></style:style>'
+            .'<style:style style:name="ce4" style:family="table-cell" style:data-style-name="N3"/>';
 
         foreach ($widths as [$name, $width]) {
             $xml .= '<style:style style:name="'.$name.'" style:family="table-column"><style:table-column-properties style:column-width="'.Values::number(round($width * self::CHARACTER_WIDTH, 3)).'cm"/></style:style>';

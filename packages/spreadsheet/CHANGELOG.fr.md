@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=339cf637b1f685ff8e54065cad8ab4e3e230e86754f1dbd2e06bb82e4ab9270a -->
+<!-- phil-dev source-sha256=4050ce23be17a9cf7c8313ec5af0d797380607de413a53265f7409a3a67162cb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,33 @@
 Tous les changements notables de `phil/spreadsheet` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Ajouté
+
+- `CellType::Time` et `Cell::time()` : une heure du jour sans jour, comme une heure limite de livraison. XLSX l'écrit
+  comme la fraction d'une journée formatée `hh:mm:ss`, ODS comme une cellule d'heure, CSV comme `15:00:00` ; le lecteur
+  XLSX lit ainsi un nombre sous un format qui montre une heure et pas de jour — `0.625` vaut 15 h, `0` minuit — et le
+  lecteur ODS une cellule d'heure de moins d'une journée.
+- Les cellules fusionnées en XLSX : `CellRange`, un rectangle de cellules lu ou écrit comme `A2:A4` ;
+  `Sheet::$mergedCells`, écrites après les lignes d'une feuille XLSX, une cellule seule ou deux blocs qui se
+  chevauchent refusés ; `XlsxReader::mergedCells()`, les blocs d'une feuille, comptés dans `maxCells`.
+- Les noms définis en XLSX : `XlsxReader::definedNames()` donne un `DefinedNames` de `DefinedName`, chacun avec la
+  feuille à laquelle il appartient ; `DefinedNames::find()` cherche un nom depuis une feuille comme un tableur, le nom
+  propre à la feuille d'abord, puis celui du classeur ; `DefinedName::range()` et `referencedSheet()` donnent les
+  cellules qu'il désigne.
+- La cible de fuzzing `spreadsheet-references`, sur les références des plages et des noms.
+
+### Modifié
+
+- Un nombre sous un format d'heure sans jour, intégré ou déclaré, est une heure du jour, et non plus une date et heure
+  au 1899-12-30 ; seul le format intégré 22 est une date et heure.
+- Un nombre sous un format de durée écoulée comme `[h]:mm`, ou l'intégré 46, est un nombre de jours, et non plus une
+  date.
+- Une cellule d'heure ODS de moins d'une journée est une heure du jour, et non plus le texte qu'elle montre ; une plus
+  longue reste son texte.
+- La partie des styles XLSX a un septième style, pour les heures du jour.
 
 ## 0.1.0-alpha - 2026-11-27
 

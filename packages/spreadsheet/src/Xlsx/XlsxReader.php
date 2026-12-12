@@ -6,8 +6,11 @@ namespace Phil\Spreadsheet\Xlsx;
 
 use Generator;
 use Override;
+use Phil\Spreadsheet\CellRange;
 use Phil\Spreadsheet\CellType;
 use Phil\Spreadsheet\Contract\SpreadsheetReader;
+use Phil\Spreadsheet\DefinedName;
+use Phil\Spreadsheet\DefinedNames;
 use Phil\Spreadsheet\Exception\ReadRefused;
 use Phil\Spreadsheet\Format;
 use Phil\Spreadsheet\Internal\Archive;
@@ -20,8 +23,10 @@ use XMLReader;
  * the limits bound.
  *
  * A text is a text, a number a number, a boolean a boolean; a number under a date format is a date, or a date and time
- * when the format shows a time, in UTC to the millisecond. A formula gives the value saved with it. An error such as
- * `#DIV/0!` is read as its text.
+ * when the format shows a time, in UTC to the millisecond, and a time of day under a format that shows no day. A
+ * formula gives the value saved with it. An error such as `#DIV/0!` is read as its text.
+ *
+ * Besides the rows, it reads the merged cells of a sheet and the names of the workbook, with the sheet each belongs to.
  */
 final readonly class XlsxReader implements SpreadsheetReader
 {
@@ -57,12 +62,7 @@ final readonly class XlsxReader implements SpreadsheetReader
 
         try {
             $workbook = $this->workbook($archive);
-            $part = null === $sheet ? reset($workbook['sheets']) : ($workbook['sheets'][$sheet] ?? null);
-
-            if (null === $part || false === $part) {
-                throw ReadRefused::because(\sprintf('The workbook has no sheet "%s".', mb_scrub(mb_substr((string) $sheet, 0, 100), 'UTF-8')));
-            }
-
+            $part = $this->sheetPart($workbook['sheets'], $sheet);
             $parser = new XlsxSheetParser(
                 null === $workbook['sharedStrings'] ? [] : $this->sharedStrings($archive, $workbook['sharedStrings']),
                 null === $workbook['styles'] ? [] : $this->dateStyles($archive, $workbook['styles']),
@@ -83,9 +83,83 @@ final readonly class XlsxReader implements SpreadsheetReader
     }
 
     /**
-     * The workbook's sheets — their part by their name, in order —, its shared texts, its styles and its date system.
+     * The blocks of merged cells of a sheet, in the order the sheet lists them. Their value is that of their top left
+     * cell, which `rows()` gives; the other cells of a block are empty.
      *
-     * @return array{sheets: array<string, string>, sharedStrings: string|null, styles: string|null, date1904: bool}
+     * @param string|null $sheet the sheet's name, the first sheet when null
+     *
+     * @return list<CellRange>
+     *
+     * @throws ReadRefused when the file cannot be read, goes over a limit, is unsafe, or has no such sheet
+     */
+    public function mergedCells(string $path, ?string $sheet = null): array
+    {
+        $archive = Archive::open($path, $this->limits);
+
+        try {
+            $part = $this->sheetPart($this->workbook($archive)['sheets'], $sheet);
+            $reader = $archive->xml($part);
+            $blocks = [];
+
+            try {
+                while ($reader->read()) {
+                    if (XMLReader::ELEMENT !== $reader->xml->nodeType || 'mergeCell' !== $reader->xml->localName) {
+                        continue;
+                    }
+
+                    if (\count($blocks) >= $this->limits->maxCells) {
+                        throw ReadRefused::overLimit('The number of merged blocks', $this->limits->maxCells);
+                    }
+
+                    $blocks[] = CellRange::fromReference((string) $reader->attribute('ref')) ?? throw ReadRefused::malformed($part, 'merges cells it does not name');
+                }
+            } finally {
+                $reader->close();
+            }
+
+            return $blocks;
+        } finally {
+            $archive->close();
+        }
+    }
+
+    /**
+     * The names of the workbook, in the order it declares them, each with the sheet it belongs to.
+     *
+     * @throws ReadRefused when the file cannot be read, goes over a limit, or is unsafe
+     */
+    public function definedNames(string $path): DefinedNames
+    {
+        $archive = Archive::open($path, $this->limits);
+
+        try {
+            return new DefinedNames($this->workbook($archive)['names']);
+        } finally {
+            $archive->close();
+        }
+    }
+
+    /**
+     * @param array<string, string> $sheets
+     *
+     * @throws ReadRefused when there is no such sheet
+     */
+    private function sheetPart(array $sheets, ?string $sheet): string
+    {
+        $part = null === $sheet ? reset($sheets) : ($sheets[$sheet] ?? null);
+
+        if (null === $part || false === $part) {
+            throw ReadRefused::because(\sprintf('The workbook has no sheet "%s".', mb_scrub(mb_substr((string) $sheet, 0, 100), 'UTF-8')));
+        }
+
+        return $part;
+    }
+
+    /**
+     * The workbook's sheets — their part by their name, in order —, its names, its shared texts, its styles and its
+     * date system.
+     *
+     * @return array{sheets: array<string, string>, names: list<DefinedName>, sharedStrings: string|null, styles: string|null, date1904: bool}
      */
     private function workbook(Archive $archive): array
     {
@@ -103,6 +177,8 @@ final readonly class XlsxReader implements SpreadsheetReader
 
         $reader = $archive->xml($main);
         $declared = [];
+        /** @var list<array{string, string, string|null, bool}> $names */
+        $names = [];
         $date1904 = false;
 
         try {
@@ -115,6 +191,8 @@ final readonly class XlsxReader implements SpreadsheetReader
                     $date1904 = \in_array($reader->attribute('date1904'), ['1', 'true'], true);
                 } elseif ('sheet' === $reader->xml->localName) {
                     $declared[] = [(string) $reader->attribute('name'), (string) $reader->attribute('id')];
+                } elseif ('definedName' === $reader->xml->localName) {
+                    $names[] = [(string) $reader->attribute('name'), $reader->text(), $reader->attribute('localSheetId'), \in_array($reader->attribute('hidden'), ['1', 'true'], true)];
                 }
             }
         } finally {
@@ -145,7 +223,37 @@ final readonly class XlsxReader implements SpreadsheetReader
             }
         }
 
-        return ['sheets' => $sheets, 'sharedStrings' => $sharedStrings, 'styles' => $styles, 'date1904' => $date1904];
+        return ['sheets' => $sheets, 'names' => $this->names($names, array_column($declared, 0), $main), 'sharedStrings' => $sharedStrings, 'styles' => $styles, 'date1904' => $date1904];
+    }
+
+    /**
+     * The names of the workbook, each with the sheet it belongs to: a name of one sheet gives the sheet's position among
+     * all the sheets declared, charts included.
+     *
+     * @param list<array{string, string, string|null, bool}> $names  name, reference, position of its sheet, hidden
+     * @param list<string>                                   $sheets the names of the sheets declared, in order
+     *
+     * @return list<DefinedName>
+     */
+    private function names(array $names, array $sheets, string $main): array
+    {
+        $defined = [];
+
+        foreach ($names as [$name, $reference, $position, $hidden]) {
+            $owner = null;
+
+            if (null !== $position) {
+                $owner = 1 === preg_match('/^\d{1,5}$/D', $position) ? ($sheets[(int) $position] ?? null) : null;
+
+                if (null === $owner) {
+                    throw ReadRefused::malformed($main, \sprintf('gives the name "%s" to a sheet it does not have', mb_scrub(mb_substr($name, 0, 100), 'UTF-8')));
+                }
+            }
+
+            $defined[] = new DefinedName($name, $reference, $owner, $hidden);
+        }
+
+        return $defined;
     }
 
     /**

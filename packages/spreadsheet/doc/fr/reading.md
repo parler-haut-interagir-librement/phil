@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e0d1bcd064c18fddc058e55f1e4bd8308ea19231ab204681308e9773ceb883b0 -->
+<!-- phil-dev source-sha256=4b31f53f760c74fe0e7d07ab52ecd784619fabc2c57ae94e590d2c61cc4b243a -->
 # Lecture
 
 ## Les lecteurs
@@ -46,6 +46,10 @@ sans son extension. Un enregistrement qui n'est pas en UTF-8 est refusé.
 - un nombre sous un format de date est une date, ou une date et heure quand le format montre une heure, en UTC, à la
   milliseconde près ; le système de dates 1900 — avec son 29 février 1900 qui n'a jamais existé — et celui de 1904 sont
   tous deux lus. Une cellule de date du schéma strict, écrite en ISO 8601, est lue de la même façon ;
+- un nombre sous un format qui montre une heure et pas de jour, comme `hh:mm`, est une heure du jour : `0.625` vaut
+  15 h, `0` minuit, et le jour d'un nombre plus grand est abandonné, comme le tableur l'affiche. Le même nombre sous un
+  format de nombre reste un nombre, et une durée écoulée comme `[h]:mm` — des heures au-delà d'une journée — reste un
+  nombre de jours ;
 - un booléen est un booléen ;
 - une formule n'est pas exécutée : la cellule donne la valeur que le tableur a enregistrée avec elle.
 
@@ -58,9 +62,34 @@ sans son extension. Un enregistrement qui n'est pas en UTF-8 est refusé.
 - une cellule flottante, de pourcentage ou de devise est un nombre ;
 - une cellule de date est une date, ou une date et heure quand elle a une heure ;
 - une cellule booléenne est un booléen ;
-- une heure du jour est le texte qu'elle montre ;
+- une cellule d'heure de moins d'une journée, comme `PT15H00M00S`, est une heure du jour ; une plus longue est une
+  durée écoulée, lue comme le texte qu'elle montre ;
 - une ligne ou une cellule qu'un tableur répète donne autant de lignes ou de cellules ; les lignes et cellules vides
   répétées, qu'un tableur écrit jusqu'à la fin de la feuille, ne font que déplacer le compte.
+
+## Cellules fusionnées et noms, en XLSX
+
+Deux lectures de plus de `XlsxReader`, hors du contrat que les formats partagent :
+
+- `mergedCells(string $path, ?string $sheet = null)` : les blocs de cellules fusionnées d'une feuille, une liste de
+  `CellRange`. Leur valeur est celle de leur cellule en haut à gauche, que `rows()` donne ; leurs autres cellules sont
+  vides. Un catalogue dont la catégorie `Papeterie` couvre `A2:A4` peut ainsi la proposer pour les lignes 2 à 4, et
+  pour elles seules. Les blocs comptent dans `maxCells`.
+- `definedNames(string $path)` : les noms du classeur, un `DefinedNames` de `DefinedName` — `name`, `reference` telle
+  que le classeur l'écrit, `sheet` à laquelle il appartient (null pour tout le classeur), `hidden` ; `referencedSheet()`
+  et `range()` donnent les cellules qu'il désigne, null pour une formule, plusieurs plages ou `#REF!`.
+
+Un nom peut n'appartenir qu'à une feuille : deux feuilles d'un gabarit de commande peuvent nommer chacune leur
+`Adresse`. `DefinedNames::find($name, $sheet)` le trouve comme un tableur, le nom propre à la feuille d'abord, puis
+celui du classeur, sans égard à la casse ; sans feuille, seul un nom de tout le classeur est trouvé.
+
+```php
+use Phil\Spreadsheet\Xlsx\XlsxReader;
+
+$names = new XlsxReader()->definedNames($path);
+$delivery = $names->find('Adresse', 'Livraison');   // Livraison!$B$6, wherever the template moved it
+$cell = $delivery?->range();                        // row 6, column 1
+```
 
 ## Les limites
 

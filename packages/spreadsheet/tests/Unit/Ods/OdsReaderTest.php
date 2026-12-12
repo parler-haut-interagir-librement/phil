@@ -75,6 +75,7 @@ final class OdsReaderTest extends TestCase
             .'<table:table-cell office:value-type="date" office:date-value="2026-11-21T14:30:05.25"/>'
             .'<table:table-cell office:value-type="time" office:time-value="PT14H30M00S"><text:p>14:30</text:p></table:table-cell>'
             .'<table:table-cell office:value-type="time" office:time-value="PT01H"/>'
+            .'<table:table-cell office:value-type="time" office:time-value="PT36H00M00S"><text:p>36:00</text:p></table:table-cell>'
             .'<table:table-cell><text:p>untyped</text:p></table:table-cell>'
             .'<table:table-cell office:value-type="void"/>'
             .'<table:covered-table-cell office:value-type="float" office:value="1"/>'
@@ -92,8 +93,9 @@ final class OdsReaderTest extends TestCase
             'boolean:true',
             'date:2026-11-21T00:00:00.000+00:00',
             'date-time:2026-11-21T14:30:05.250+00:00',
-            'text:14:30',
-            'text:PT01H',
+            'time:1970-01-01T14:30:00.000+00:00',
+            'time:1970-01-01T01:00:00.000+00:00',
+            'text:36:00',
             'text:untyped',
             'empty:',
             'number:1',

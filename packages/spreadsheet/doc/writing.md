@@ -10,7 +10,11 @@ A `Workbook` holds one `Sheet` or several, in order, with distinct names whateve
 - its **rows**, any `iterable` of arrays, read once, in order, while the file is written. A generator keeps the memory
   of one row; the keys of a row are ignored;
 - its **columns**, a list of `Column`: the `code` a program reads, the `label` a person reads, and a `width` in
-  characters, from 1 to 255. The columns give the heading row and the widths; a sheet without columns has neither.
+  characters, from 1 to 255. The columns give the heading row and the widths; a sheet without columns has neither;
+- its **merged cells**, a list of `CellRange`: blocks shown as one cell, such as `new CellRange(2, 0, 4, 0)` for
+  `A2:A4`, counted by the rows of the file — the heading row is row 1. A block holds more than one cell, two blocks
+  never overlap, and a block's value is that of its top left cell. Only XLSX writes them: an ODS sheet gets the values
+  without the merge, and CSV has none.
 
 `Workbook::single($name, $rows, $columns)` is the workbook of one sheet.
 
@@ -25,6 +29,7 @@ A `Cell` has a `CellType` and a value. The type is stated by the code, never gue
 | `Boolean` | a boolean | `Cell::boolean()`, or any PHP boolean |
 | `Date` | a `DateTimeImmutable` at midnight | `Cell::date()` |
 | `DateTime` | a `DateTimeImmutable` | `Cell::dateTime()`, or any `DateTimeInterface` |
+| `Time` | a `DateTimeImmutable` on 1970-01-01, in UTC | `Cell::time()`: a time of day, without a day |
 | `Empty` | null | `Cell::empty()`, null, or an empty string |
 
 A row may hold cells, PHP values, or both: `Cell::from()` turns a PHP value into a cell by its PHP type alone, so the
@@ -32,7 +37,8 @@ string `'00123'` stays a text with its zeros, and `'42'` stays a text too. Any o
 than a date — is refused with an `InvalidSpreadsheet`, as are an infinite number and `NAN`.
 
 A date is written at its wall-clock time, its time zone dropped: spreadsheets have no time zones. Convert a date to the
-zone the reader of the file expects before writing it.
+zone the reader of the file expects before writing it. A time of day — a delivery cut-off, an opening hour — keeps the
+wall-clock time of the date given and drops its day: its type, not its day, tells it from a date and time.
 
 ## The options
 
@@ -66,8 +72,8 @@ enclosure (`"`), the line ending (`\r\n` or `\n`) and the UTF-8 byte order mark 
 with a comma.
 
 A CSV file has no types and one sheet: a workbook of more than one sheet is refused. A number is written as `12.5`, a
-boolean as `TRUE` or `FALSE`, a date as `2026-11-21`, a date and time as `2026-11-21 14:30:00`, with its fraction of a
-second when it has one. A failure half way leaves the rows already written in the stream.
+boolean as `TRUE` or `FALSE`, a date as `2026-11-21`, a date and time as `2026-11-21 14:30:00`, a time of day as
+`15:00:00`, with its fraction of a second when it has one. A failure half way leaves the rows already written in the stream.
 
 ### XLSX
 
@@ -79,7 +85,9 @@ temporary files are removed either way; they go to the directory given to the wr
   as the format's `_xHHHH_` escapes.
 - A number and a boolean keep their kind.
 - A date is a serial number formatted `yyyy-mm-dd`, a date and time one formatted `yyyy-mm-dd hh:mm:ss`. The format
-  writes the days from 1900-03-01 to 9999-12-31: a date outside them is refused.
+  writes the days from 1900-03-01 to 9999-12-31: a date outside them is refused. A time of day is the fraction of a
+  day, `0.625` for 15:00, formatted `hh:mm:ss`; midnight is `0`.
+- The merged cells follow the rows; a block past the most rows of the writer is refused.
 - The heading row is bold and frozen; the columns with a width have it.
 - A sheet holds at most 1,048,576 rows, the heading row included, and 16,384 columns; a text at most 32,767 characters.
   Past them, the workbook is refused with a `WriteFailed`. The writer's second argument lowers the most rows of a
@@ -96,7 +104,8 @@ stream.
 - A text is a string cell, one paragraph per line, with its tabs and the spaces XML would collapse kept; the control
   characters XML cannot hold become U+FFFD.
 - A number is a float cell, a boolean a boolean cell, a date a date cell formatted `yyyy-mm-dd` or
-  `yyyy-mm-dd hh:mm:ss`, at any year.
+  `yyyy-mm-dd hh:mm:ss`, at any year, a time of day a time cell, `PT15H00M00S`, formatted `hh:mm:ss`.
+- The merged cells are not written: the values of their cells are.
 - The heading row is bold; the columns with a width have it, at 0.2 cm a character.
 - A sheet holds at most 1,048,576 rows, the heading row included — fewer when the writer's second argument says so —
   and 16,384 columns.

@@ -110,11 +110,12 @@ return [
         'excludePaths' => ['tests/Fuzz/*'],
     ],
     'fuzz' => [
-        // The readers of the files people upload, on bytes nobody wrote, from the seeds of tests/Fuzz/corpus/spreadsheet-*.
+        // The readers of the files people upload and the references of their ranges, on bytes nobody wrote, from the seeds of tests/Fuzz/corpus/spreadsheet-*.
         'targets' => [
             'spreadsheet-csv' => 'tests/Fuzz/csv.php',
             'spreadsheet-xlsx-sheet' => 'tests/Fuzz/xlsx-sheet.php',
             'spreadsheet-ods-content' => 'tests/Fuzz/ods-content.php',
+            'spreadsheet-references' => 'tests/Fuzz/references.php',
         ],
     ],
 ];

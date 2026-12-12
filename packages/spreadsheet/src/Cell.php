@@ -63,6 +63,16 @@ final readonly class Cell
     }
 
     /**
+     * A time of day: the wall-clock time of the date given, to the microsecond, its day and its time zone dropped.
+     */
+    public static function time(DateTimeInterface $time): self
+    {
+        [$hour, $minute, $second, $micro] = array_map(intval(...), explode(' ', $time->format('G i s u')));
+
+        return new self(CellType::Time, new DateTimeImmutable('@0')->setTime($hour, $minute, $second, $micro));
+    }
+
+    /**
      * The cell of a PHP value, by its PHP type alone: a string is a text, an integer or a float a number, a boolean a
      * boolean, a date a date and time, null an empty cell, and a cell itself.
      *

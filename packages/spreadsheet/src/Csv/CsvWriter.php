@@ -76,7 +76,11 @@ final readonly class CsvWriter implements SpreadsheetWriter
             null === $value => '',
             \is_string($value) => $guardFormulas && FormulaGuard::isRisky($value) ? "'".$value : $value,
             \is_bool($value) => $value ? 'TRUE' : 'FALSE',
-            $value instanceof DateTimeImmutable => CellType::Date === $cell->type ? Values::date($value) : Values::date($value, ' '),
+            $value instanceof DateTimeImmutable => match ($cell->type) {
+                CellType::Date => Values::date($value),
+                CellType::Time => Values::time($value),
+                default => Values::date($value, ' '),
+            },
             default => Values::number($value),
         };
     }
