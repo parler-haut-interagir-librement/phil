@@ -9,6 +9,7 @@ use Phil\TextDiff\ChangeKind;
 use Phil\TextDiff\Diff;
 use Phil\TextDiff\Exception\InvalidConfiguration;
 use Phil\TextDiff\Exception\TextDiffException;
+use Phil\TextDiff\Myers;
 use Phil\TextDiff\Operation;
 use Phil\TextDiff\OperationKind;
 use Phil\TextDiff\TextDiff;
@@ -20,6 +21,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(Diff::class)]
 #[CoversClass(Change::class)]
 #[CoversClass(InvalidConfiguration::class)]
+#[CoversClass(Myers::class)]
+#[CoversClass(Operation::class)]
 final class DiffTest extends TestCase
 {
     public function testComparesWordsByDefault(): void

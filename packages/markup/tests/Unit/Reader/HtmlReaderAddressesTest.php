@@ -58,7 +58,7 @@ final class HtmlReaderAddressesTest extends TestCase
 
     public function testAnchorsSchemesAndAddressesThatResolveToNoWebAddressStay(): void
     {
-        $reading = new HtmlReader()->read('<html><head><base href="https://revue.example/a/"></head><body><h2 id="notes">Notes</h2><p><a href="#notes">n</a> <a href="mailto:redaction@revue.example">m</a> <a href="//localhost/x">l</a> <a href="javascript:x">j</a> <a href="https://autre.example/b">b</a> <a href="/apropos">p</a> <a href=" c ">c</a></p></body></html>');
+        $reading = new HtmlReader()->read('<html><head><base href="https://revue.example/a/"></head><body><h2 id="notes">Notes</h2><p><a href="#notes">n</a> <a href="mailto:redaction@revue.example">m</a> <a href="//localhost/x">l</a> <a href="javascript:x">j</a> <a href="https://autre.example/b">b</a> <a href="/apropos">p</a> <a href=" c ">c</a> <a href="docs/v2:final.pdf">v</a></p></body></html>');
         $html = HtmlRenderer::default()->render($reading->document);
 
         self::assertStringContainsString('<a href="#notes">n</a>', $html);
@@ -67,6 +67,7 @@ final class HtmlReaderAddressesTest extends TestCase
         self::assertStringContainsString('<a href="https://autre.example/b">b</a>', $html);
         self::assertStringContainsString('<a href="https://revue.example/apropos">p</a>', $html);
         self::assertStringContainsString('<a href="https://revue.example/a/c">c</a>', $html);
+        self::assertStringContainsString('<a href="https://revue.example/a/docs/v2:final.pdf">v</a>', $html);
         self::assertSame([LossReason::RefusedScheme, LossReason::RefusedScheme], array_map(static fn (Loss $loss): LossReason => $loss->reason, $reading->losses));
     }
 
@@ -95,6 +96,8 @@ final class HtmlReaderAddressesTest extends TestCase
         yield 'nothing alike' => ['horaire', '<h2 id="billetterie">Billetterie</h2>', null];
         yield 'a similarity of 0.7' => ['abcdefghij', '<h2 id="abcdefgxyz">x</h2>', 'abcdefgxyz'];
         yield 'a similarity of 0.6' => ['abcdefghij', '<h2 id="abcdefwxyz">x</h2>', null];
+        yield 'a similarity of 0.64' => ['abcdefghijk', '<h2 id="abcdefgwxyz">x</h2>', null];
+        yield 'after an identifier of another length' => ['billeterie', '<h2 id="programme-complet-de-la-saison">x</h2><h2 id="billetterie">y</h2>', 'billetterie'];
         yield 'the most alike' => ['abcdefghij', '<h2 id="abcdefgxyz">x</h2><h2 id="abcdefghix">y</h2><h2 id="abcdefghyz">z</h2>', 'abcdefghix'];
         yield 'the first on a tie' => ['abcdefghij', '<h2 id="abcdefghiz">x</h2><h2 id="abcdefghiy">y</h2>', 'abcdefghiz'];
         yield 'a longer identifier' => ['abcdefg', '<h2 id="abcdefghij">x</h2>', 'abcdefghij'];
