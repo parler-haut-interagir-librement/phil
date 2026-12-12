@@ -11,7 +11,8 @@ use Phil\PreordersBundle\Domain\Exception\PreorderRefused;
 /**
  * A product, an edition or a batch that comes out later and is pre-ordered until then. Its date is an estimate shown
  * to the buyers and may be postponed; its lock, at a set time or by hand, closes the pre-orders to new buyers and to
- * changes before it comes out. Its pre-orders are billed when it comes out.
+ * changes before it comes out. The lock is a soft close: its time may be moved, and a locked release reopened, until it
+ * comes out. Its pre-orders are billed when it comes out.
  */
 final class Release
 {
@@ -125,6 +126,46 @@ final class Release
     }
 
     /**
+     * Sets, moves or clears the lock time of a release still open at `$at`: the soft close shown to the buyers.
+     *
+     * @param DateTimeImmutable|null $locksAt after `$at`, at the latest the expected date; null keeps the pre-orders open
+     *
+     * @throws InvalidPreorder
+     * @throws PreorderRefused
+     */
+    public function scheduleLock(?DateTimeImmutable $locksAt, DateTimeImmutable $at): void
+    {
+        $this->pending('have its lock moved');
+
+        if ($this->isLockedAt($at)) {
+            throw PreorderRefused::locked($this->key);
+        }
+
+        $this->locksAt = $this->checkedLock($locksAt, $at);
+    }
+
+    /**
+     * Undoes the lock, by hand or by time, before the release comes out: the pre-orders are taken and changed again
+     * until the new lock time.
+     *
+     * @param DateTimeImmutable|null $locksAt after `$at`, at the latest the expected date; null keeps the pre-orders open
+     *
+     * @throws InvalidPreorder
+     * @throws PreorderRefused
+     */
+    public function reopen(?DateTimeImmutable $locksAt, DateTimeImmutable $at): void
+    {
+        $this->pending('be reopened');
+
+        if (!$this->isLockedAt($at)) {
+            throw PreorderRefused::notLocked($this->key);
+        }
+
+        $this->locksAt = $this->checkedLock($locksAt, $at);
+        $this->state = ReleaseState::Announced;
+    }
+
+    /**
      * The release is out: its pre-orders are to bill.
      *
      * @throws PreorderRefused
@@ -145,6 +186,24 @@ final class Release
     {
         $this->pending('be given up');
         $this->state = ReleaseState::Cancelled;
+    }
+
+    private function checkedLock(?DateTimeImmutable $locksAt, DateTimeImmutable $at): ?DateTimeImmutable
+    {
+        if (!$locksAt instanceof DateTimeImmutable) {
+            return null;
+        }
+
+        // A lock time already past would close the pre-orders at once, which is lock(), not a schedule.
+        if ($locksAt <= $at) {
+            throw InvalidPreorder::because(\sprintf('The release "%s" cannot lock at a time already past.', $this->key));
+        }
+
+        if ($locksAt > $this->expectedOn) {
+            throw InvalidPreorder::because(\sprintf('The release "%s" cannot lock after its expected date.', $this->key));
+        }
+
+        return $locksAt;
     }
 
     private function pending(string $step): void

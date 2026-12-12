@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ea3ce2c2bf60b947150d46e3bb2b15e4adaae263138812fc975598b097fb0af5 -->
+<!-- phil-dev source-sha256=f6d34af7a20149a29ffae326ef8f2b51bc922420ca4ecdbf3000fe44d1ed8fa5 -->
 # phil/preorders-bundle
 
 **Prenez des précommandes pour ce qui sort plus tard : un acompte maintenant, le solde facturé à la sortie, des
@@ -7,13 +7,16 @@ commandes modifiables jusqu'au verrouillage, les articles numériques livrés au
 phil/preorders-bundle est un bundle Symfony.
 
 Une sortie est annoncée avec une date estimée. Les commandes l'attendent avec un acompte, par les ventes différées de
-phil/commerce-bundle, et restent modifiables jusqu'à son verrouillage ; à sa sortie, chaque acheteur est avisé, puis leurs soldes sont appelés
-par lots.
-Les lignes livrées à l'achat, un PDF par exemple, partent tout de suite, les autres une fois la commande facturée.
+phil/commerce-bundle, et restent modifiables jusqu'à son verrouillage ; à sa sortie, chaque acheteur est avisé, puis
+leurs soldes sont appelés par lots. Les lignes livrées à l'achat, un PDF par exemple, partent tout de suite, les autres
+une fois la commande facturée.
 
 - Une sortie par commande, donc un seul solde différé par commande ; 100 lignes au plus.
 - Un verrouillage à une heure fixée ou à la main : plus de nouvelle précommande ni de changement ensuite, mais le
-  retrait reste possible jusqu'à la facturation.
+  retrait reste possible jusqu'à la facturation. Le verrouillage est une fermeture douce : son heure peut être déplacée
+  et une sortie verrouillée rouverte, jusqu'à sa sortie.
+- Des rappels avant le verrouillage, deux semaines avant et chaque semaine par défaut, que chaque acheteur peut
+  arrêter ; `phil:preorders:remind`.
 - Un avis de sortie à chaque acheteur avant tout appel de solde, une semaine avant par défaut.
 - Une garantie de prix : l'acheteur ne paie jamais plus que le plus bas des totaux annoncés pour ce qu'il a commandé,
   plus ce qu'il a ajouté à son prix d'alors, un plafond que le noyau commerce applique.
@@ -28,6 +31,7 @@ Les lignes livrées à l'achat, un PDF par exemple, partent tout de suite, les a
 | `PhilPreordersBundle` et sa configuration `phil_preorders` | Implémenté et testé |
 | Sorties, précommandes, facturation à la sortie, `phil:preorders:release` | Implémenté et testé |
 | Avis de sortie avant le solde, garantie de prix | Implémenté et testé |
+| Rappels avant le verrouillage, fermeture douce déplacée ou défaite | Implémenté et testé |
 | Magasins Doctrine DBAL et en mémoire | Implémenté et testé |
 
 ## Documentation

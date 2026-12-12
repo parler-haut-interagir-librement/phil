@@ -15,7 +15,8 @@ use Phil\PreordersBundle\Domain\Exception\PreorderRefused;
  *
  * The price guarantee, the most the buyer pays however the order is priced later, is kept and applied by the commerce
  * core: the lowest total announced for what was already ordered, plus what each change adds at its price then. The
- * release notice comes before the balance is called.
+ * release notice comes before the balance is called. Until the lock, the buyer may be reminded that it comes, unless
+ * they stopped the reminders.
  */
 final class Preorder
 {
@@ -33,6 +34,8 @@ final class Preorder
         private PreorderState $state,
         private ?DateTimeImmutable $noticedAt,
         private ?DateTimeImmutable $closedAt,
+        private ?DateTimeImmutable $remindedAt,
+        private bool $remindersStopped,
     ) {
     }
 
@@ -43,7 +46,7 @@ final class Preorder
      */
     public static function place(string $orderNumber, string $releaseKey, array $lines, Money $announcedTotal, DateTimeImmutable $at): self
     {
-        return new self($orderNumber, $releaseKey, self::checked($orderNumber, $lines), $at, self::checkedTotal($orderNumber, $announcedTotal), PreorderState::Open, null, null);
+        return new self($orderNumber, $releaseKey, self::checked($orderNumber, $lines), $at, self::checkedTotal($orderNumber, $announcedTotal), PreorderState::Open, null, null, null, false);
     }
 
     /**
@@ -53,9 +56,9 @@ final class Preorder
      *
      * @internal
      */
-    public static function restore(string $orderNumber, string $releaseKey, array $lines, DateTimeImmutable $placedAt, Money $announcedTotal, PreorderState $state, ?DateTimeImmutable $noticedAt, ?DateTimeImmutable $closedAt): self
+    public static function restore(string $orderNumber, string $releaseKey, array $lines, DateTimeImmutable $placedAt, Money $announcedTotal, PreorderState $state, ?DateTimeImmutable $noticedAt, ?DateTimeImmutable $closedAt, ?DateTimeImmutable $remindedAt, bool $remindersStopped): self
     {
-        return new self($orderNumber, $releaseKey, $lines, $placedAt, $announcedTotal, $state, $noticedAt, $closedAt);
+        return new self($orderNumber, $releaseKey, $lines, $placedAt, $announcedTotal, $state, $noticedAt, $closedAt, $remindedAt, $remindersStopped);
     }
 
     /**
@@ -90,6 +93,19 @@ final class Preorder
     public function noticedAt(): ?DateTimeImmutable
     {
         return $this->noticedAt;
+    }
+
+    /**
+     * When the buyer was last reminded that the release locks; `null` until then.
+     */
+    public function remindedAt(): ?DateTimeImmutable
+    {
+        return $this->remindedAt;
+    }
+
+    public function remindersStopped(): bool
+    {
+        return $this->remindersStopped;
     }
 
     /**
@@ -177,6 +193,30 @@ final class Preorder
         }
 
         $this->noticedAt = $at;
+    }
+
+    /**
+     * Records that the buyer is reminded that the release locks. The caller checks the release is still open.
+     *
+     * @throws PreorderRefused
+     */
+    public function remind(DateTimeImmutable $at): void
+    {
+        $this->open('be reminded');
+
+        if ($this->remindersStopped) {
+            throw PreorderRefused::remindersStopped($this->orderNumber);
+        }
+
+        $this->remindedAt = $at;
+    }
+
+    /**
+     * The buyer unsubscribes from the reminders of this pre-order, whatever its state; they are not asked again.
+     */
+    public function stopReminders(): void
+    {
+        $this->remindersStopped = true;
     }
 
     /**
